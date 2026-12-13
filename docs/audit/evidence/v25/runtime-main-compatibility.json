@@ -1,0 +1,2543 @@
+{
+  "schema": "hia.audit.runtime-main13867-typed-fbf1-static-compatibility.v1",
+  "reviewer": "runtime_agent_audit",
+  "sealed_at_utc": "2026-12-13 10:10:19 UTC",
+  "scope": "READ_ONLY_SOURCE_AND_API_METADATA; no product edits, no merge/ref/CI, no original job logs, no tests",
+  "conclusion": "EXPLICIT_SELECTION_SCOPES_COMPATIBLE; INTEGRATED_TREE_NOT_BUILT_OR_QUALIFIED; OFFICIAL_TYPED_CATALOG_AND_FUTURE_PAIR_PENDING",
+  "identities": {
+    "main": {
+      "commit": "13867ae583a924c8b969216fb89fe423967b6cda",
+      "tree": "4737c98962f9c438a36a392256dca39df3825a44",
+      "parents": [
+        "7f0d5f16ed0a44fd111e906aad73dbc7cf90ec0d",
+        "26cc5c6bd983fe8ddcf3f8711393aa16fe6a0e98"
+      ]
+    },
+    "base": {
+      "commit": "23aa91f83e29c2da9f7cf70516b797fdf91fac92",
+      "tree": "fcbbc9c38fd8d1a379257c72c25a1a7c9ac7897f"
+    },
+    "typed_preview": {
+      "commit": "fbf1a551202bdb0b3270f331b08ff9485e5a64db",
+      "tree": "88b61de3e8bb880c8411e80e75ecd1901e644b94",
+      "sole_parent": "23aa91f83e29c2da9f7cf70516b797fdf91fac92",
+      "authors": 6,
+      "generated_catalog_and_workflows": false,
+      "qualification": false
+    },
+    "main_hepta": {
+      "commit": "7486880f39d0b422bf724475ac9d61ed9ebdc82b",
+      "tree": "6f45fc642d03dc3500229b86b32540424cc42929",
+      "both_workflow_pins": true,
+      "catalog_byte_identical_to_main": true
+    },
+    "base_hepta": {
+      "commit": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+      "from_exact_23aa_workflows": true
+    },
+    "future_typed_pair": {
+      "hepta_product_commit": null,
+      "worker_sha256": null,
+      "backend_sha256": null,
+      "catalog_sha256": null,
+      "qualified": false
+    }
+  },
+  "graph": {
+    "status": "diverged",
+    "ahead": 2,
+    "behind": 14,
+    "merge_base": "7f0d5f16ed0a44fd111e906aad73dbc7cf90ec0d",
+    "three_dot_paths": 15,
+    "actual_endpoint_paths": 27,
+    "proof": {
+      "counts": {
+        "base": {
+          "files": 5365,
+          "bytes": 163747320,
+          "tree": "fcbbc9c38fd8d1a379257c72c25a1a7c9ac7897f"
+        },
+        "main": {
+          "files": 5362,
+          "bytes": 163119298,
+          "tree": "4737c98962f9c438a36a392256dca39df3825a44"
+        },
+        "preview": {
+          "files": 5366,
+          "bytes": 163787917,
+          "tree": "88b61de3e8bb880c8411e80e75ecd1901e644b94"
+        }
+      },
+      "typed_changes": [
+        {
+          "path": "docs/HIA_TYPED_WORKSPACE_PROVIDER_V1.md",
+          "base": null,
+          "main": null,
+          "typed": {
+            "mode": "100644",
+            "git_blob": "3f91845ea9f4d78d1777537f7c0a6714c3a50016",
+            "bytes": 6280
+          },
+          "existing_base_path_changed_on_main": false
+        },
+        {
+          "path": "src/mcp/hia_contract_tests.rs",
+          "base": {
+            "mode": "100644",
+            "git_blob": "75edca3343dca6310af8d02621900a195528089b",
+            "bytes": 20443
+          },
+          "main": {
+            "mode": "100644",
+            "git_blob": "ebe60939221ff83c0aae9fe1aef2e3c5178ef1c3",
+            "bytes": 11684
+          },
+          "typed": {
+            "mode": "100644",
+            "git_blob": "8ca2959072968f625b4f3cd8cbedb251c65b8b59",
+            "bytes": 25406
+          },
+          "existing_base_path_changed_on_main": true
+        },
+        {
+          "path": "src/mcp/hia_provider.rs",
+          "base": {
+            "mode": "100644",
+            "git_blob": "81dd43bb92a480e90f938e881912441c18b2f08b",
+            "bytes": 45540
+          },
+          "main": {
+            "mode": "100644",
+            "git_blob": "bfbedd1f794b773bb67c778aeb59dd7c9e9db4dd",
+            "bytes": 29289
+          },
+          "typed": {
+            "mode": "100644",
+            "git_blob": "6f27d09e16511668dc4f7b47d0a49843046db8df",
+            "bytes": 52850
+          },
+          "existing_base_path_changed_on_main": true
+        },
+        {
+          "path": "src/mcp/hia_provider_tests.rs",
+          "base": {
+            "mode": "100644",
+            "git_blob": "0e1d954e5b628385c37575706a5ff5bb1646c57b",
+            "bytes": 146531
+          },
+          "main": {
+            "mode": "100644",
+            "git_blob": "51a8ee545ecff9f3e6412d92656743bab8eb70e2",
+            "bytes": 56089
+          },
+          "typed": {
+            "mode": "100644",
+            "git_blob": "91a7878e29a3d7e56659450c6541d910189972be",
+            "bytes": 165001
+          },
+          "existing_base_path_changed_on_main": true
+        },
+        {
+          "path": "src/mcp/server.rs",
+          "base": {
+            "mode": "100644",
+            "git_blob": "cfd05394f316599affb9d92cdcdc52843a229df8",
+            "bytes": 199876
+          },
+          "main": {
+            "mode": "100644",
+            "git_blob": "6f886e51ffd6bb704824fa00e4459037ef35e0b5",
+            "bytes": 196704
+          },
+          "typed": {
+            "mode": "100644",
+            "git_blob": "2ed44940f6690b00495a04974436812322acf634",
+            "bytes": 201380
+          },
+          "existing_base_path_changed_on_main": true
+        },
+        {
+          "path": "src/mcp/server_tests.rs",
+          "base": {
+            "mode": "100644",
+            "git_blob": "2a2efe2b763b46858aca4bc3f19fa25caf138387",
+            "bytes": 52476
+          },
+          "main": {
+            "mode": "100644",
+            "git_blob": "615810ea7c0570c655473f02789ff200ecc05826",
+            "bytes": 48845
+          },
+          "typed": {
+            "mode": "100644",
+            "git_blob": "3f67a8e5c0d9907a84bbd69ab48cac499db70be8",
+            "bytes": 54546
+          },
+          "existing_base_path_changed_on_main": true
+        }
+      ],
+      "three_dot_diff_scope": "merge_base_7f0d_to_main_not_endpoint_diff",
+      "actual_endpoint_differences": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "before": {
+            "mode": "100644",
+            "git_blob": "ec8264e52494654dc760178f2768ee3c92aa9fb3",
+            "bytes": 24398
+          },
+          "after": {
+            "mode": "100644",
+            "git_blob": "362d59d08f453d487b443438eb4e57e05307228f",
+            "bytes": 24380
+          }
+        },
+        {
+          "path": ".github/workflows/hia-audited-candidate-integration.yml",
+          "before": {
+            "mode": "100644",
+            "git_blob": "7aab1ce3883197ecb373852681e04609e0f53749",
+            "bytes": 10104
+          },
+          "after": {
+            "mode": "100644",
+            "git_blob": "649bcbaeb680d5f2bc350997d9549c557966cb5f",
+            "bytes": 10084
+          }
+        },
+        {
+          "path": ".github/workflows/hia-common-native-integration.yml",
+          "before": {
+            "mode": "100644",
+            "git_blob": "4ddd8d8f47154749914bc79f1a7ef4368c97232d",
+            "bytes": 8866
+          },
+          "after": {
+            "mode": "100644",
+            "git_blob": "e9124a134e174c11fc87885a49b93e6c4496c6e9",
+            "bytes": 9061
+          }
+        },
+        {
+          "path": "config/hia-worker-arm64-object.example.json",
+          "before": {
+            "mode": "100644",
+            "git_blob": "31f011f4cd56678ee5e38d23f41d47bb13ab7e95",
+            "bytes": 658
+          },
+          "after": null
+        },
+        {
+          "path": "config/hia-worker-selfhost-shared-execution.example.json",
+          "before": null,
+          "after": {
+            "mode": "100644",
+            "git_blob": "54dee9202e92989c7e9692daa1a415b0f92639ee",
+            "bytes": 876
+          }
+        },
+        {
+          "path": "config/hia-worker-selfhost-shared.example.json",
+          "before": {
+            "mode": "100644",
+            "git_blob": "139af08ba176306196ea32cf81a830f557ae7bf5",
+            "bytes": 801
+          },
+          "after": {
+            "mode": "100644",
+            "git_blob": "0115308f4b5e0644c0c31f1ac56cd33919b61898",
+            "bytes": 803
+          }
+        },
+        {
+          "path": "config/hia-worker-selfhost.example.json",
+          "before": {
+            "mode": "100644",
+            "git_blob": "9775a62abb88dbdbaf31a4764d134026c92b333f",
+            "bytes": 741
+          },
+          "after": {
+            "mode": "100644",
+            "git_blob": "49734f38b1e20a56aae4ef0c03f98db8b149f575",
+            "bytes": 741
+          }
+        },
+        {
+          "path": "config/hia-worker.example.json",
+          "before": {
+            "mode": "100644",
+            "git_blob": "1d39cfcf6a956e3a7a9facab04271e132cf49873",
+            "bytes": 565
+          },
+          "after": {
+            "mode": "100644",
+            "git_blob": "c415df2061159a121eb68ea69e11e13a0e60ded0",
+            "bytes": 565
+          }
+        },
+        {
+          "path": "deploy/contracts/hepta-hia-agent-native-v1.json",
+          "before": {
+            "mode": "100644",
+            "git_blob": "fab2101e1eb07026bc34f56fb6b50e0493863c43",
+            "bytes": 250503
+          },
+          "after": {
+            "mode": "100644",
+            "git_blob": "3d33da0a069c5beb7c7bc6447de5fbfd7509f76c",
+            "bytes": 229201
+          }
+        },
+        {
+          "path": "docs/HIA_AGENT_NATIVE_MCP.md",
+          "before": {
+            "mode": "100644",
+            "git_blob": "43fbbad37015f4489308015b3819633280f603c6",
+            "bytes": 61954
+          },
+          "after": {
+            "mode": "100644",
+            "git_blob": "00070ab97f6391ed8185b5f45443c97b2e365426",
+            "bytes": 28511
+          }
+        },
+        {
+          "path": "docs/HIA_EXECUTION_SSH_TRUST_V1.md",
+          "before": {
+            "mode": "100644",
+            "git_blob": "4dad8b84b9b86ab5f7dfc79f418c1ff41555d305",
+            "bytes": 6058
+          },
+          "after": null
+        },
+        {
+          "path": "docs/rea-native/compatibility/REA_6_8_0_LEDGER.json",
+          "before": {
+            "mode": "100644",
+            "git_blob": "574e54b713226fd31660c81b352402fd8aab32ed",
+            "bytes": 792075
+          },
+          "after": {
+            "mode": "100644",
+            "git_blob": "c16a286a5eb6b692834c0ad55460f7b2f643579f",
+            "bytes": 792075
+          }
+        },
+        {
+          "path": "scripts/test_runtime_ci_contract.py",
+          "before": {
+            "mode": "100644",
+            "git_blob": "eef46ceb6563625a4f8e597f66acedf08f4d3f47",
+            "bytes": 5315
+          },
+          "after": {
+            "mode": "100644",
+            "git_blob": "ec184270dcaf8bb64aafff6d388eb6038b81f683",
+            "bytes": 5243
+          }
+        },
+        {
+          "path": "src/mcp/hia_contract_tests.rs",
+          "before": {
+            "mode": "100644",
+            "git_blob": "75edca3343dca6310af8d02621900a195528089b",
+            "bytes": 20443
+          },
+          "after": {
+            "mode": "100644",
+            "git_blob": "ebe60939221ff83c0aae9fe1aef2e3c5178ef1c3",
+            "bytes": 11684
+          }
+        },
+        {
+          "path": "src/mcp/hia_provider.rs",
+          "before": {
+            "mode": "100644",
+            "git_blob": "81dd43bb92a480e90f938e881912441c18b2f08b",
+            "bytes": 45540
+          },
+          "after": {
+            "mode": "100644",
+            "git_blob": "bfbedd1f794b773bb67c778aeb59dd7c9e9db4dd",
+            "bytes": 29289
+          }
+        },
+        {
+          "path": "src/mcp/hia_provider_tests.rs",
+          "before": {
+            "mode": "100644",
+            "git_blob": "0e1d954e5b628385c37575706a5ff5bb1646c57b",
+            "bytes": 146531
+          },
+          "after": {
+            "mode": "100644",
+            "git_blob": "51a8ee545ecff9f3e6412d92656743bab8eb70e2",
+            "bytes": 56089
+          }
+        },
+        {
+          "path": "src/mcp/hia_tool_catalog.json",
+          "before": {
+            "mode": "100644",
+            "git_blob": "edae36c21fc14912848b791a6e3e0fe415034f9e",
+            "bytes": 251409
+          },
+          "after": {
+            "mode": "100644",
+            "git_blob": "bb5f79a894badded03d1b11f8cf4322d994c2e6f",
+            "bytes": 230107
+          }
+        },
+        {
+          "path": "src/mcp/runtime/config.rs",
+          "before": {
+            "mode": "100644",
+            "git_blob": "a8c1a322c4572569d4875308f80c97140fb1a409",
+            "bytes": 30815
+          },
+          "after": {
+            "mode": "100644",
+            "git_blob": "5a56b470e567436de5dc0df00606465e28ca4646",
+            "bytes": 29342
+          }
+        },
+        {
+          "path": "src/mcp/runtime/config_tests.rs",
+          "before": {
+            "mode": "100644",
+            "git_blob": "27d14556a7865dd6e77649005d643e068bd63375",
+            "bytes": 25769
+          },
+          "after": {
+            "mode": "100644",
+            "git_blob": "645cb720e7c4c14774060aec7b782ef691211c9b",
+            "bytes": 21470
+          }
+        },
+        {
+          "path": "src/mcp/runtime/ssh.rs",
+          "before": {
+            "mode": "100644",
+            "git_blob": "37bd2a7e68cadfa0351925d97b5a0cd4d5b0b525",
+            "bytes": 21259
+          },
+          "after": {
+            "mode": "100644",
+            "git_blob": "74380655b7f45dae868ea094542da42953fa24cb",
+            "bytes": 20418
+          }
+        },
+        {
+          "path": "src/mcp/runtime/ssh_execution_trust.rs",
+          "before": {
+            "mode": "100644",
+            "git_blob": "ba5f5d168edd54c4a5d8a8e17cb96158e54799b8",
+            "bytes": 6783
+          },
+          "after": null
+        },
+        {
+          "path": "src/mcp/runtime/ssh_execution_trust_tests.rs",
+          "before": {
+            "mode": "100644",
+            "git_blob": "6dde3b35ebf8f850c49cf531b75b7ee5b29c5d13",
+            "bytes": 12056
+          },
+          "after": null
+        },
+        {
+          "path": "src/mcp/server.rs",
+          "before": {
+            "mode": "100644",
+            "git_blob": "cfd05394f316599affb9d92cdcdc52843a229df8",
+            "bytes": 199876
+          },
+          "after": {
+            "mode": "100644",
+            "git_blob": "6f886e51ffd6bb704824fa00e4459037ef35e0b5",
+            "bytes": 196704
+          }
+        },
+        {
+          "path": "src/mcp/server_tests.rs",
+          "before": {
+            "mode": "100644",
+            "git_blob": "2a2efe2b763b46858aca4bc3f19fa25caf138387",
+            "bytes": 52476
+          },
+          "after": {
+            "mode": "100644",
+            "git_blob": "615810ea7c0570c655473f02789ff200ecc05826",
+            "bytes": 48845
+          }
+        },
+        {
+          "path": "src/mcp/weight_artifact_cohort_tests.rs",
+          "before": {
+            "mode": "100644",
+            "git_blob": "3f61528bb348c9834900369c0f53da457b81824c",
+            "bytes": 20288
+          },
+          "after": {
+            "mode": "100644",
+            "git_blob": "11a3f7cd1f8793d6aaf9849c98b9572b9c7efd71",
+            "bytes": 20174
+          }
+        },
+        {
+          "path": "tests/hia_native_helper_mcp_integration.py",
+          "before": {
+            "mode": "100644",
+            "git_blob": "fcdaf474466f2fc08ef239a90f9c13c83f818325",
+            "bytes": 399522
+          },
+          "after": {
+            "mode": "100644",
+            "git_blob": "0140402002ee9ca4a1b84a0bedfa96f07ebd78eb",
+            "bytes": 122347
+          }
+        },
+        {
+          "path": "tests/test_hia_native_helper_mcp_integration.py",
+          "before": {
+            "mode": "100644",
+            "git_blob": "47f04894cfb27c6a16319c8e76e2ecbe4b207a04",
+            "bytes": 177527
+          },
+          "after": {
+            "mode": "100644",
+            "git_blob": "02b19aa489cf524b428e8bff9c63b36c33e4b621",
+            "bytes": 56301
+          }
+        }
+      ],
+      "product_tree_or_ref_mutated": false
+    },
+    "merge_attempted": false
+  },
+  "profile_fields": {
+    "method": "Lexical fields within actual HiaWorkerProfile, not AST or compilation",
+    "values": {
+      "main": [
+        {
+          "name": "host",
+          "type": "String"
+        },
+        {
+          "name": "python_executable",
+          "type": "String"
+        },
+        {
+          "name": "working_directory",
+          "type": "String"
+        },
+        {
+          "name": "state_root",
+          "type": "String"
+        },
+        {
+          "name": "artifact_roots",
+          "type": "Vec<String>"
+        },
+        {
+          "name": "worker_sha256",
+          "type": "String"
+        },
+        {
+          "name": "backend_sha256",
+          "type": "String"
+        },
+        {
+          "name": "catalog_sha256",
+          "type": "String"
+        },
+        {
+          "name": "native_helpers_manifest",
+          "type": "Option<String>"
+        },
+        {
+          "name": "native_helpers_sha256",
+          "type": "Option<String>"
+        },
+        {
+          "name": "selfhost_compiler_manifest",
+          "type": "Option<String>"
+        },
+        {
+          "name": "selfhost_compiler_sha256",
+          "type": "Option<String>"
+        },
+        {
+          "name": "selfhost_delivery_profile",
+          "type": "Option<String>"
+        },
+        {
+          "name": "selfhost_execution_profile",
+          "type": "Option<String>"
+        },
+        {
+          "name": "timeout_seconds",
+          "type": "u64"
+        },
+        {
+          "name": "memory_max_bytes",
+          "type": "u64"
+        }
+      ],
+      "base": [
+        {
+          "name": "host",
+          "type": "String"
+        },
+        {
+          "name": "python_executable",
+          "type": "String"
+        },
+        {
+          "name": "working_directory",
+          "type": "String"
+        },
+        {
+          "name": "state_root",
+          "type": "String"
+        },
+        {
+          "name": "artifact_roots",
+          "type": "Vec<String>"
+        },
+        {
+          "name": "worker_sha256",
+          "type": "String"
+        },
+        {
+          "name": "backend_sha256",
+          "type": "String"
+        },
+        {
+          "name": "catalog_sha256",
+          "type": "String"
+        },
+        {
+          "name": "native_helpers_manifest",
+          "type": "Option<String>"
+        },
+        {
+          "name": "native_helpers_sha256",
+          "type": "Option<String>"
+        },
+        {
+          "name": "selfhost_compiler_manifest",
+          "type": "Option<String>"
+        },
+        {
+          "name": "selfhost_compiler_sha256",
+          "type": "Option<String>"
+        },
+        {
+          "name": "selfhost_delivery_profile",
+          "type": "Option<String>"
+        },
+        {
+          "name": "selfhost_execution_profile",
+          "type": "Option<SelfhostExecutionProfile>"
+        },
+        {
+          "name": "hosted_scalar_object_profile",
+          "type": "Option<HostedScalarObjectProfile>"
+        },
+        {
+          "name": "hosted_scalar_object_owner_profile",
+          "type": "Option<HostedScalarObjectOwnerProfile>"
+        },
+        {
+          "name": "hosted_scalar_object_lowering_manifest",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_lowering_manifest_sha256",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_container_manifest",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_container_manifest_sha256",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_core_admission_manifest",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_core_admission_manifest_sha256",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_json_decode_manifest",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_json_decode_manifest_sha256",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_json_canonical_manifest",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_json_canonical_manifest_sha256",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_packet_manifest",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_packet_manifest_sha256",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_proof_profile",
+          "type": "Option<HostedScalarObjectProofProfile>"
+        },
+        {
+          "name": "timeout_seconds",
+          "type": "u64"
+        },
+        {
+          "name": "memory_max_bytes",
+          "type": "u64"
+        }
+      ],
+      "typed": [
+        {
+          "name": "host",
+          "type": "String"
+        },
+        {
+          "name": "python_executable",
+          "type": "String"
+        },
+        {
+          "name": "working_directory",
+          "type": "String"
+        },
+        {
+          "name": "state_root",
+          "type": "String"
+        },
+        {
+          "name": "artifact_roots",
+          "type": "Vec<String>"
+        },
+        {
+          "name": "worker_sha256",
+          "type": "String"
+        },
+        {
+          "name": "backend_sha256",
+          "type": "String"
+        },
+        {
+          "name": "catalog_sha256",
+          "type": "String"
+        },
+        {
+          "name": "native_helpers_manifest",
+          "type": "Option<String>"
+        },
+        {
+          "name": "native_helpers_sha256",
+          "type": "Option<String>"
+        },
+        {
+          "name": "selfhost_compiler_manifest",
+          "type": "Option<String>"
+        },
+        {
+          "name": "selfhost_compiler_sha256",
+          "type": "Option<String>"
+        },
+        {
+          "name": "selfhost_delivery_profile",
+          "type": "Option<String>"
+        },
+        {
+          "name": "selfhost_execution_profile",
+          "type": "Option<SelfhostExecutionProfile>"
+        },
+        {
+          "name": "hosted_scalar_object_profile",
+          "type": "Option<HostedScalarObjectProfile>"
+        },
+        {
+          "name": "hosted_scalar_object_owner_profile",
+          "type": "Option<HostedScalarObjectOwnerProfile>"
+        },
+        {
+          "name": "hosted_scalar_object_lowering_manifest",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_lowering_manifest_sha256",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_container_manifest",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_container_manifest_sha256",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_core_admission_manifest",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_core_admission_manifest_sha256",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_json_decode_manifest",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_json_decode_manifest_sha256",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_json_canonical_manifest",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_json_canonical_manifest_sha256",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_packet_manifest",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_packet_manifest_sha256",
+          "type": "Option<String>"
+        },
+        {
+          "name": "hosted_scalar_object_proof_profile",
+          "type": "Option<HostedScalarObjectProofProfile>"
+        },
+        {
+          "name": "typed_scalar_workspace_profile",
+          "type": "Option<TypedScalarWorkspaceProfile>"
+        },
+        {
+          "name": "typed_scalar_workspace_graph_manifest",
+          "type": "Option<String>"
+        },
+        {
+          "name": "typed_scalar_workspace_graph_manifest_sha256",
+          "type": "Option<String>"
+        },
+        {
+          "name": "typed_scalar_workspace_object_manifest",
+          "type": "Option<String>"
+        },
+        {
+          "name": "typed_scalar_workspace_object_manifest_sha256",
+          "type": "Option<String>"
+        },
+        {
+          "name": "typed_scalar_workspace_linker_manifest",
+          "type": "Option<String>"
+        },
+        {
+          "name": "typed_scalar_workspace_linker_manifest_sha256",
+          "type": "Option<String>"
+        },
+        {
+          "name": "timeout_seconds",
+          "type": "u64"
+        },
+        {
+          "name": "memory_max_bytes",
+          "type": "u64"
+        }
+      ]
+    }
+  },
+  "catalog_comparison": {
+    "main": {
+      "catalog_sha256": "817b39a7d164c4bc181853599ad632b1b6dd4c7f2babeda2ab3603c5094422ba",
+      "tool_count": 11,
+      "requirements": {
+        "primary_codegen": "hia-direct",
+        "optimization_decision_owner": "agent",
+        "implicit_profitability_passes": false,
+        "llvm_codegen_fallback": false,
+        "external_assembler_fallback": false,
+        "retained_reference_is_authority": false
+      }
+    },
+    "base": {
+      "requirements": {
+        "primary_codegen": "hia-direct",
+        "optimization_decision_owner": "agent",
+        "implicit_profitability_passes": false,
+        "llvm_codegen_fallback": false,
+        "external_assembler_fallback": false,
+        "retained_reference_is_authority": false
+      }
+    },
+    "tools": [
+      {
+        "name": "hia_describe",
+        "keys": [
+          "name",
+          "description",
+          "inputSchema",
+          "outputSchema",
+          "annotations"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "input_schema_equal": true,
+        "input_changes": [],
+        "output_changes": [],
+        "description_changed": false
+      },
+      {
+        "name": "hia_artifact",
+        "keys": [
+          "name",
+          "description",
+          "inputSchema",
+          "outputSchema",
+          "annotations"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "input_schema_equal": true,
+        "input_changes": [],
+        "output_changes": [],
+        "description_changed": false
+      },
+      {
+        "name": "hia_read",
+        "keys": [
+          "name",
+          "description",
+          "inputSchema",
+          "outputSchema",
+          "annotations"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "input_schema_equal": true,
+        "input_changes": [],
+        "output_changes": [],
+        "description_changed": false
+      },
+      {
+        "name": "hia_context",
+        "keys": [
+          "name",
+          "description",
+          "inputSchema",
+          "outputSchema",
+          "annotations"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "input_schema_equal": true,
+        "input_changes": [],
+        "output_changes": [],
+        "description_changed": false
+      },
+      {
+        "name": "hia_inspect",
+        "keys": [
+          "name",
+          "description",
+          "inputSchema",
+          "outputSchema",
+          "annotations"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "input_schema_equal": true,
+        "input_changes": [],
+        "output_changes": [],
+        "description_changed": false
+      },
+      {
+        "name": "hia_candidate",
+        "keys": [
+          "name",
+          "description",
+          "inputSchema",
+          "outputSchema",
+          "annotations"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "input_schema_equal": true,
+        "input_changes": [],
+        "output_changes": [],
+        "description_changed": false
+      },
+      {
+        "name": "hia_verify",
+        "keys": [
+          "name",
+          "description",
+          "inputSchema",
+          "outputSchema",
+          "annotations"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "input_schema_equal": true,
+        "input_changes": [],
+        "output_changes": [
+          {
+            "path": "/properties/result/allOf",
+            "before": [
+              {
+                "if": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "hosted_scalar_object_proof_profile"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "target_triple"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "object_format"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "hosted_scalar_object_owner_profile"
+                      ]
+                    }
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "target_triple",
+                    "object_format"
+                  ],
+                  "anyOf": [
+                    {
+                      "required": [
+                        "hosted_scalar_object_proof_profile"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "hosted_scalar_object_owner_profile"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "hosted_scalar_object_proof_profile"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "hosted_scalar_object_proof_profile",
+                    "target_triple",
+                    "object_format"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "target_triple"
+                  ],
+                  "properties": {
+                    "target_triple": {
+                      "const": "arm64-apple-macos13"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "object_format": {
+                      "const": "MACHO64"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "target_triple"
+                  ],
+                  "properties": {
+                    "target_triple": {
+                      "const": "aarch64-linux-android"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "object_format": {
+                      "const": "ELF64"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "hosted_scalar_object_owner_profile"
+                  ],
+                  "not": {
+                    "required": [
+                      "hosted_scalar_object_proof_profile"
+                    ]
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "subject": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "const": "core"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "checks": {
+                      "maxItems": 1,
+                      "items": {
+                        "properties": {
+                          "claim": {
+                            "const": "core_admission"
+                          },
+                          "subject": {
+                            "properties": {
+                              "kind": {
+                                "const": "core"
+                              }
+                            }
+                          },
+                          "checker": {
+                            "properties": {
+                              "method": {
+                                "const": "core_admission"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "checks": {
+                      "contains": {
+                        "properties": {
+                          "checker": {
+                            "properties": {
+                              "method": {
+                                "const": "arm64-scalar-supplied-object-smt-v1"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "hosted_scalar_object_proof_profile",
+                    "target_triple",
+                    "object_format"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "hosted_scalar_object_proof_profile"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "subject": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "const": "core"
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "const": "native_artifact"
+                            },
+                            "backend_profile": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,191}$"
+                                },
+                                "sha256": {
+                                  "type": "string",
+                                  "pattern": "^[0-9a-f]{64}$"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "sha256"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "native_artifact": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,191}$"
+                                },
+                                "sha256": {
+                                  "type": "string",
+                                  "pattern": "^[0-9a-f]{64}$"
+                                },
+                                "uri": {
+                                  "type": "string",
+                                  "pattern": "^hia://artifacts/[A-Za-z0-9][A-Za-z0-9._~-]{0,191}$"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "sha256",
+                                "uri"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "build_receipt": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,191}$"
+                                },
+                                "sha256": {
+                                  "type": "string",
+                                  "pattern": "^[0-9a-f]{64}$"
+                                },
+                                "uri": {
+                                  "type": "string",
+                                  "pattern": "^hia://artifacts/[A-Za-z0-9][A-Za-z0-9._~-]{0,191}$"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "sha256",
+                                "uri"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "kind",
+                            "backend_profile",
+                            "native_artifact",
+                            "build_receipt"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    "checks": {
+                      "maxItems": 1,
+                      "items": {
+                        "oneOf": [
+                          {
+                            "properties": {
+                              "claim": {
+                                "const": "core_admission"
+                              },
+                              "subject": {
+                                "properties": {
+                                  "kind": {
+                                    "const": "core"
+                                  }
+                                }
+                              },
+                              "checker": {
+                                "properties": {
+                                  "method": {
+                                    "const": "core_admission"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "properties": {
+                              "claim": {
+                                "const": "lowering_refinement"
+                              },
+                              "subject": {
+                                "properties": {
+                                  "kind": {
+                                    "const": "native_artifact"
+                                  },
+                                  "base_program": {
+                                    "const": null
+                                  },
+                                  "base_core_sha256": {
+                                    "const": null
+                                  }
+                                }
+                              },
+                              "checker": {
+                                "properties": {
+                                  "method": {
+                                    "const": "arm64-scalar-supplied-object-smt-v1"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ],
+            "after": {
+              "absent": true
+            }
+          },
+          {
+            "path": "/properties/result/properties/checks/items/properties/checker/properties/method/enum",
+            "before": [
+              "core_admission",
+              "canonical_core_identity",
+              "finite_domain",
+              "compositional_scalar_effect",
+              "context_budget_exhausted",
+              "checked_explicit_machine_choices",
+              "canonical_lowering_unsupported",
+              "complete_native_rederivation",
+              "independent_safe_core_machine_validation",
+              "independent_selfhost_scalar_shared_validation",
+              "arm64-scalar-supplied-object-smt-v1"
+            ],
+            "after": [
+              "core_admission",
+              "canonical_core_identity",
+              "finite_domain",
+              "compositional_scalar_effect",
+              "context_budget_exhausted",
+              "checked_explicit_machine_choices",
+              "canonical_lowering_unsupported",
+              "complete_native_rederivation",
+              "independent_safe_core_machine_validation",
+              "independent_selfhost_scalar_shared_validation"
+            ]
+          },
+          {
+            "path": "/properties/result/properties/hosted_scalar_object_owner_profile",
+            "before": {
+              "type": "string",
+              "enum": [
+                "hepta.hia.program.arm64-scalar-hia-lowering-object.v1",
+                "hepta.hia.program.arm64-scalar-hia-lowering-object.v2",
+                "hepta.hia.program.arm64-scalar-hia-lowering-object.v3"
+              ]
+            },
+            "after": {
+              "absent": true
+            }
+          },
+          {
+            "path": "/properties/result/properties/hosted_scalar_object_proof_profile",
+            "before": {
+              "const": "hepta.hia.arm64-scalar-supplied-object-semantics.v1"
+            },
+            "after": {
+              "absent": true
+            }
+          },
+          {
+            "path": "/properties/result/properties/object_format",
+            "before": {
+              "type": "string",
+              "enum": [
+                "MACHO64",
+                "ELF64"
+              ]
+            },
+            "after": {
+              "absent": true
+            }
+          },
+          {
+            "path": "/properties/result/properties/target_triple",
+            "before": {
+              "type": "string",
+              "enum": [
+                "arm64-apple-macos13",
+                "aarch64-linux-android"
+              ]
+            },
+            "after": {
+              "absent": true
+            }
+          }
+        ],
+        "description_changed": true
+      },
+      {
+        "name": "hia_emit",
+        "keys": [
+          "name",
+          "description",
+          "inputSchema",
+          "outputSchema",
+          "annotations"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "input_schema_equal": true,
+        "input_changes": [],
+        "output_changes": [
+          {
+            "path": "/properties/result/allOf",
+            "before": [
+              {
+                "if": {
+                  "properties": {
+                    "codegen_backend": {
+                      "const": "hia-selfhost"
+                    }
+                  }
+                },
+                "then": {
+                  "if": {
+                    "required": [
+                      "selfhost_delivery_profile"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "linker_used": {
+                        "const": true
+                      }
+                    }
+                  },
+                  "else": {
+                    "properties": {
+                      "linker_used": {
+                        "const": false
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "selfhost_delivery_profile"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "codegen_backend": {
+                      "const": "hia-selfhost"
+                    },
+                    "linker_used": {
+                      "const": true
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "hosted_scalar_object_profile"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "hosted_scalar_object_proof_profile"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "hosted_scalar_object_owner_profile"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "target_triple"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "object_format"
+                      ]
+                    }
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "hosted_scalar_object_profile",
+                    "target_triple",
+                    "object_format"
+                  ],
+                  "properties": {
+                    "codegen_backend": {
+                      "type": "string",
+                      "enum": [
+                        "hia-direct",
+                        "hia-native-arm64"
+                      ]
+                    },
+                    "linker_used": {
+                      "const": false
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "hosted_scalar_object_owner_profile"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "codegen_backend": {
+                      "const": "hia-native-arm64"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "codegen_backend": {
+                      "const": "hia-native-arm64"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "hosted_scalar_object_owner_profile",
+                    "hosted_scalar_object_profile",
+                    "target_triple",
+                    "object_format"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "hosted_scalar_object_profile"
+                  ],
+                  "properties": {
+                    "hosted_scalar_object_profile": {
+                      "const": "hepta.hia.program.macos-arm64-scalar-object-hosted.v1"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "target_triple": {
+                      "const": "arm64-apple-macos13"
+                    },
+                    "object_format": {
+                      "const": "MACHO64"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "hosted_scalar_object_profile"
+                  ],
+                  "properties": {
+                    "hosted_scalar_object_profile": {
+                      "const": "hepta.hia.program.android-arm64-scalar-object-hosted.v1"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "target_triple": {
+                      "const": "aarch64-linux-android"
+                    },
+                    "object_format": {
+                      "const": "ELF64"
+                    }
+                  }
+                }
+              }
+            ],
+            "after": [
+              {
+                "if": {
+                  "properties": {
+                    "codegen_backend": {
+                      "const": "hia-selfhost"
+                    }
+                  }
+                },
+                "then": {
+                  "if": {
+                    "required": [
+                      "selfhost_delivery_profile"
+                    ]
+                  },
+                  "then": {
+                    "properties": {
+                      "linker_used": {
+                        "const": true
+                      }
+                    }
+                  },
+                  "else": {
+                    "properties": {
+                      "linker_used": {
+                        "const": false
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "required": [
+                    "selfhost_delivery_profile"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "codegen_backend": {
+                      "const": "hia-selfhost"
+                    },
+                    "linker_used": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "path": "/properties/result/properties/codegen_backend/enum",
+            "before": [
+              "hia-direct",
+              "hia-selfhost",
+              "hia-native-arm64"
+            ],
+            "after": [
+              "hia-direct",
+              "hia-selfhost"
+            ]
+          },
+          {
+            "path": "/properties/result/properties/hosted_scalar_object_owner_profile",
+            "before": {
+              "type": "string",
+              "enum": [
+                "hepta.hia.program.arm64-scalar-hia-lowering-object.v1",
+                "hepta.hia.program.arm64-scalar-hia-lowering-object.v2",
+                "hepta.hia.program.arm64-scalar-hia-lowering-object.v3"
+              ]
+            },
+            "after": {
+              "absent": true
+            }
+          },
+          {
+            "path": "/properties/result/properties/hosted_scalar_object_profile",
+            "before": {
+              "type": "string",
+              "enum": [
+                "hepta.hia.program.macos-arm64-scalar-object-hosted.v1",
+                "hepta.hia.program.android-arm64-scalar-object-hosted.v1"
+              ]
+            },
+            "after": {
+              "absent": true
+            }
+          },
+          {
+            "path": "/properties/result/properties/hosted_scalar_object_proof_profile",
+            "before": {
+              "const": "hepta.hia.arm64-scalar-supplied-object-semantics.v1"
+            },
+            "after": {
+              "absent": true
+            }
+          },
+          {
+            "path": "/properties/result/properties/object_format",
+            "before": {
+              "type": "string",
+              "enum": [
+                "MACHO64",
+                "ELF64"
+              ]
+            },
+            "after": {
+              "absent": true
+            }
+          },
+          {
+            "path": "/properties/result/properties/target_triple",
+            "before": {
+              "type": "string",
+              "enum": [
+                "arm64-apple-macos13",
+                "aarch64-linux-android"
+              ]
+            },
+            "after": {
+              "absent": true
+            }
+          }
+        ],
+        "description_changed": true
+      },
+      {
+        "name": "hia_evaluate",
+        "keys": [
+          "name",
+          "description",
+          "inputSchema",
+          "outputSchema",
+          "annotations"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "input_schema_equal": true,
+        "input_changes": [],
+        "output_changes": [],
+        "description_changed": false
+      },
+      {
+        "name": "hia_adopt",
+        "keys": [
+          "name",
+          "description",
+          "inputSchema",
+          "outputSchema",
+          "annotations"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "input_schema_equal": true,
+        "input_changes": [],
+        "output_changes": [],
+        "description_changed": false
+      },
+      {
+        "name": "hia_rollback",
+        "keys": [
+          "name",
+          "description",
+          "inputSchema",
+          "outputSchema",
+          "annotations"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": true,
+          "idempotentHint": true,
+          "openWorldHint": true
+        },
+        "input_schema_equal": true,
+        "input_changes": [],
+        "output_changes": [],
+        "description_changed": false
+      }
+    ]
+  },
+  "router_comparison": [
+    {
+      "name": "hia_describe",
+      "main_router_found": true,
+      "main_router_description_equal_catalog": true,
+      "typed_router_present": true,
+      "typed_vs_main_description_equal": true,
+      "typed_vs_base_description_equal": true,
+      "annotations_main_typed_equal": true
+    },
+    {
+      "name": "hia_artifact",
+      "main_router_found": true,
+      "main_router_description_equal_catalog": true,
+      "typed_router_present": true,
+      "typed_vs_main_description_equal": true,
+      "typed_vs_base_description_equal": true,
+      "annotations_main_typed_equal": true
+    },
+    {
+      "name": "hia_read",
+      "main_router_found": true,
+      "main_router_description_equal_catalog": true,
+      "typed_router_present": true,
+      "typed_vs_main_description_equal": true,
+      "typed_vs_base_description_equal": true,
+      "annotations_main_typed_equal": true
+    },
+    {
+      "name": "hia_context",
+      "main_router_found": true,
+      "main_router_description_equal_catalog": true,
+      "typed_router_present": true,
+      "typed_vs_main_description_equal": true,
+      "typed_vs_base_description_equal": true,
+      "annotations_main_typed_equal": true
+    },
+    {
+      "name": "hia_inspect",
+      "main_router_found": true,
+      "main_router_description_equal_catalog": true,
+      "typed_router_present": true,
+      "typed_vs_main_description_equal": true,
+      "typed_vs_base_description_equal": true,
+      "annotations_main_typed_equal": true
+    },
+    {
+      "name": "hia_candidate",
+      "main_router_found": true,
+      "main_router_description_equal_catalog": true,
+      "typed_router_present": true,
+      "typed_vs_main_description_equal": false,
+      "typed_vs_base_description_equal": false,
+      "annotations_main_typed_equal": true
+    },
+    {
+      "name": "hia_verify",
+      "main_router_found": true,
+      "main_router_description_equal_catalog": true,
+      "typed_router_present": true,
+      "typed_vs_main_description_equal": false,
+      "typed_vs_base_description_equal": false,
+      "annotations_main_typed_equal": true
+    },
+    {
+      "name": "hia_emit",
+      "main_router_found": true,
+      "main_router_description_equal_catalog": true,
+      "typed_router_present": true,
+      "typed_vs_main_description_equal": false,
+      "typed_vs_base_description_equal": false,
+      "annotations_main_typed_equal": true
+    },
+    {
+      "name": "hia_evaluate",
+      "main_router_found": true,
+      "main_router_description_equal_catalog": true,
+      "typed_router_present": true,
+      "typed_vs_main_description_equal": true,
+      "typed_vs_base_description_equal": true,
+      "annotations_main_typed_equal": true
+    },
+    {
+      "name": "hia_adopt",
+      "main_router_found": true,
+      "main_router_description_equal_catalog": true,
+      "typed_router_present": true,
+      "typed_vs_main_description_equal": true,
+      "typed_vs_base_description_equal": true,
+      "annotations_main_typed_equal": true
+    },
+    {
+      "name": "hia_rollback",
+      "main_router_found": true,
+      "main_router_description_equal_catalog": true,
+      "typed_router_present": true,
+      "typed_vs_main_description_equal": true,
+      "typed_vs_base_description_equal": true,
+      "annotations_main_typed_equal": true
+    }
+  ],
+  "deployment_hashes": {
+    "embedded_catalog_raw_sha256": "93117a7d1bc48a7626d244f45910c567492e34cb69ce7b4fd626f66985d8f1f4",
+    "deployment_tools_canonical_sha256": "817b39a7d164c4bc181853599ad632b1b6dd4c7f2babeda2ab3603c5094422ba",
+    "declared_deployment_tools_sha256": "817b39a7d164c4bc181853599ad632b1b6dd4c7f2babeda2ab3603c5094422ba",
+    "source": "deploy/mcp_tool_contract.py make_contract canonical(tools); src/mcp/hia_contract.rs sha256(CATALOG_BYTES)",
+    "same_digest_namespace": false
+  },
+  "ci_metadata_only": {
+    "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs?head_sha=13867ae583a924c8b969216fb89fe423967b6cda&per_page=100",
+    "total_count": 4,
+    "returned_count": 4,
+    "runs": [
+      {
+        "id": 49078340919,
+        "name": "Repository Hygiene",
+        "event": "push",
+        "head_sha": "13867ae583a924c8b969216fb89fe423967b6cda",
+        "status": "completed",
+        "conclusion": "success",
+        "attempt": 1,
+        "path": ".github/workflows/repository-hygiene.yml",
+        "created_at": "2026-12-13T06:46:27Z",
+        "updated_at": "2026-12-13T07:03:23Z"
+      },
+      {
+        "id": 49078341005,
+        "name": "Hepta Runtime CI",
+        "event": "push",
+        "head_sha": "13867ae583a924c8b969216fb89fe423967b6cda",
+        "status": "completed",
+        "conclusion": "success",
+        "attempt": 1,
+        "path": ".github/workflows/ci.yml",
+        "created_at": "2026-12-13T06:46:27Z",
+        "updated_at": "2026-12-13T08:09:04Z"
+      },
+      {
+        "id": 49078340905,
+        "name": "HIA audited candidate native integration",
+        "event": "push",
+        "head_sha": "13867ae583a924c8b969216fb89fe423967b6cda",
+        "status": "completed",
+        "conclusion": "success",
+        "attempt": 1,
+        "path": ".github/workflows/hia-audited-candidate-integration.yml",
+        "created_at": "2026-12-13T06:46:27Z",
+        "updated_at": "2026-12-13T08:13:12Z"
+      },
+      {
+        "id": 49078340757,
+        "name": "Push on main",
+        "event": "dynamic",
+        "head_sha": "13867ae583a924c8b969216fb89fe423967b6cda",
+        "status": "completed",
+        "conclusion": "success",
+        "attempt": 1,
+        "path": "dynamic/github-code-scanning/codeql",
+        "created_at": "2026-12-13T06:46:26Z",
+        "updated_at": "2026-12-13T08:08:32Z"
+      }
+    ],
+    "job_log_reads": 0,
+    "artifact_reads": 0,
+    "actual_test_counts": null,
+    "actual_skip_counts": null
+  },
+  "source_index": [
+    {
+      "group": "main",
+      "path": "src/mcp/hia_provider.rs",
+      "commit": "13867ae583a924c8b969216fb89fe423967b6cda",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 29289,
+      "sha256": "9407f1cc12373695a0f8efee76272f9098ded2d27e9b20db81f0d874aceed6fd",
+      "git_blob": "bfbedd1f794b773bb67c778aeb59dd7c9e9db4dd",
+      "full_blob_read": true
+    },
+    {
+      "group": "main",
+      "path": "src/mcp/hia_provider_tests.rs",
+      "commit": "13867ae583a924c8b969216fb89fe423967b6cda",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 56089,
+      "sha256": "1008566158b69408020c266a68f69cd8e9433e35b42aff54dd6a3840eb680bed",
+      "git_blob": "51a8ee545ecff9f3e6412d92656743bab8eb70e2",
+      "full_blob_read": true
+    },
+    {
+      "group": "main",
+      "path": "src/mcp/hia_tool_catalog.json",
+      "commit": "13867ae583a924c8b969216fb89fe423967b6cda",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 230107,
+      "sha256": "93117a7d1bc48a7626d244f45910c567492e34cb69ce7b4fd626f66985d8f1f4",
+      "git_blob": "bb5f79a894badded03d1b11f8cf4322d994c2e6f",
+      "full_blob_read": true
+    },
+    {
+      "group": "main",
+      "path": "src/mcp/hia_contract.rs",
+      "commit": "13867ae583a924c8b969216fb89fe423967b6cda",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 11795,
+      "sha256": "b2f4d999b837a1a6874afe46f5c77933cb191792f8355e693c5d72c92a5d931f",
+      "git_blob": "bc7cd5a8aa1e7b90f46589950aba16b8d47b77cf",
+      "full_blob_read": true
+    },
+    {
+      "group": "main",
+      "path": "src/mcp/hia_contract_tests.rs",
+      "commit": "13867ae583a924c8b969216fb89fe423967b6cda",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 11684,
+      "sha256": "da0083abbdc2cce8c98d8680e5386bea4af8940a798a0cb684f93d8f219fa1e6",
+      "git_blob": "ebe60939221ff83c0aae9fe1aef2e3c5178ef1c3",
+      "full_blob_read": true
+    },
+    {
+      "group": "main",
+      "path": "src/mcp/server.rs",
+      "commit": "13867ae583a924c8b969216fb89fe423967b6cda",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 196704,
+      "sha256": "e9e8e246aafe65fb0f535833b4b5d703977ffaa363a06afa83d9e74559828d34",
+      "git_blob": "6f886e51ffd6bb704824fa00e4459037ef35e0b5",
+      "full_blob_read": true
+    },
+    {
+      "group": "main",
+      "path": "src/mcp/server_tests.rs",
+      "commit": "13867ae583a924c8b969216fb89fe423967b6cda",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 48845,
+      "sha256": "4936d30854827ffc5c8338190e9d6319c6c2f9bd8d03115d4cdb380fe8b712ec",
+      "git_blob": "615810ea7c0570c655473f02789ff200ecc05826",
+      "full_blob_read": true
+    },
+    {
+      "group": "main",
+      "path": "deploy/contracts/hepta-hia-agent-native-v1.json",
+      "commit": "13867ae583a924c8b969216fb89fe423967b6cda",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 229201,
+      "sha256": "342afa666b7480c00d73c5d30958f16089a971f99442c30b16cb1f9d38d82744",
+      "git_blob": "3d33da0a069c5beb7c7bc6447de5fbfd7509f76c",
+      "full_blob_read": true
+    },
+    {
+      "group": "main",
+      "path": "deploy/hia_mcp_catalog.py",
+      "commit": "13867ae583a924c8b969216fb89fe423967b6cda",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "git_blob": "23cebd30c1dc598d48ca818f5ffaef4f1f5ae36b",
+      "sha256": "9b15904a2e9b7848505b1d5b985d3a2098a17ed96484ecf6ae575fbfec68ec37",
+      "bytes": 4881,
+      "full_blob_read": true
+    },
+    {
+      "group": "main",
+      "path": "deploy/mcp_tool_contract.py",
+      "commit": "13867ae583a924c8b969216fb89fe423967b6cda",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "git_blob": "f44a5233e12816c0b641da080f947d7225dff0e1",
+      "sha256": "b94224b8f5d0b922a534a98d9234c6ba5ba7cc030b01a284813f468f512fa560",
+      "bytes": 4903,
+      "full_blob_read": true
+    },
+    {
+      "group": "main",
+      "path": "docs/HIA_AGENT_NATIVE_MCP.md",
+      "commit": "13867ae583a924c8b969216fb89fe423967b6cda",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 28511,
+      "sha256": "30923ce4d6308d3b4c90f07249aa2647eac55ab82fe23221be2ffb4bd72bafcb",
+      "git_blob": "00070ab97f6391ed8185b5f45443c97b2e365426",
+      "full_blob_read": true
+    },
+    {
+      "group": "main",
+      "path": ".github/workflows/hia-common-native-integration.yml",
+      "commit": "13867ae583a924c8b969216fb89fe423967b6cda",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 9061,
+      "sha256": "abf9876fff854fca66dd18548244e2894018ad39963278e1db87d8fda4f2837a",
+      "git_blob": "e9124a134e174c11fc87885a49b93e6c4496c6e9",
+      "full_blob_read": true
+    },
+    {
+      "group": "main",
+      "path": ".github/workflows/hia-audited-candidate-integration.yml",
+      "commit": "13867ae583a924c8b969216fb89fe423967b6cda",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 10084,
+      "sha256": "0b8a074021d29a42a1d741fb15b04748dd917a714f6465f71de8044d76771ec2",
+      "git_blob": "649bcbaeb680d5f2bc350997d9549c557966cb5f",
+      "full_blob_read": true
+    },
+    {
+      "group": "main",
+      "path": ".github/workflows/ci.yml",
+      "commit": "13867ae583a924c8b969216fb89fe423967b6cda",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 24380,
+      "sha256": "d0498750678f3a91a370d18e2c0e0350772c55ea9868f7a9ee3c3d6a44adda6f",
+      "git_blob": "362d59d08f453d487b443438eb4e57e05307228f",
+      "full_blob_read": true
+    },
+    {
+      "group": "main",
+      "path": "tests/hia_native_helper_mcp_integration.py",
+      "commit": "13867ae583a924c8b969216fb89fe423967b6cda",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 122347,
+      "sha256": "7226dcc6c31db713955a9c38b0334a94f1a26986dc53ca58d4ec92c3a05069bd",
+      "git_blob": "0140402002ee9ca4a1b84a0bedfa96f07ebd78eb",
+      "full_blob_read": true
+    },
+    {
+      "group": "main",
+      "path": "tests/test_hia_native_helper_mcp_integration.py",
+      "commit": "13867ae583a924c8b969216fb89fe423967b6cda",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 56301,
+      "sha256": "0fa06a12f8ebfbd98604ee70a0ad684cbd18a7dcb67f5a7d24a792d961efabee",
+      "git_blob": "02b19aa489cf524b428e8bff9c63b36c33e4b621",
+      "full_blob_read": true
+    },
+    {
+      "group": "main",
+      "path": "config/hia-worker-selfhost-shared-execution.example.json",
+      "commit": "13867ae583a924c8b969216fb89fe423967b6cda",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 876,
+      "sha256": "52b49887272d868234f25fac39d18ebda1fba22d6534b8e7f90c9ca41a0e8d8b",
+      "git_blob": "54dee9202e92989c7e9692daa1a415b0f92639ee",
+      "full_blob_read": true
+    },
+    {
+      "group": "main",
+      "path": "src/mcp/runtime/config.rs",
+      "commit": "13867ae583a924c8b969216fb89fe423967b6cda",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 29342,
+      "sha256": "3e35a9741717ae626c8def3225ed7da142e22ba01281762509f2ddc7d1197593",
+      "git_blob": "5a56b470e567436de5dc0df00606465e28ca4646",
+      "full_blob_read": true
+    },
+    {
+      "group": "main",
+      "path": "src/mcp/runtime/ssh.rs",
+      "commit": "13867ae583a924c8b969216fb89fe423967b6cda",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 20418,
+      "sha256": "6031e44f85a3709ac368ffc4d954ae533d75d93509efb313b096fbbc121633a3",
+      "git_blob": "74380655b7f45dae868ea094542da42953fa24cb",
+      "full_blob_read": true
+    },
+    {
+      "group": "base",
+      "path": "src/mcp/hia_provider.rs",
+      "commit": "23aa91f83e29c2da9f7cf70516b797fdf91fac92",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 45540,
+      "sha256": "17d8fe41498c8a768aea5e9ece1724fef8c5d72e608f31ba1f9dc2ee70fbcac5",
+      "git_blob": "81dd43bb92a480e90f938e881912441c18b2f08b",
+      "full_blob_read": true
+    },
+    {
+      "group": "base",
+      "path": "src/mcp/hia_tool_catalog.json",
+      "commit": "23aa91f83e29c2da9f7cf70516b797fdf91fac92",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 251409,
+      "sha256": "1487a2ca985e5b99951cc1e2b4bd900c4ff3a4d8de04e64777d564762472f91a",
+      "git_blob": "edae36c21fc14912848b791a6e3e0fe415034f9e",
+      "full_blob_read": true
+    },
+    {
+      "group": "base",
+      "path": ".github/workflows/hia-common-native-integration.yml",
+      "commit": "23aa91f83e29c2da9f7cf70516b797fdf91fac92",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 8866,
+      "sha256": "262c7ae3905c7814045132a7af968b0cf50d9111e6cdd2a3c269bdad7bc3f5ae",
+      "git_blob": "4ddd8d8f47154749914bc79f1a7ef4368c97232d",
+      "full_blob_read": true
+    },
+    {
+      "group": "base",
+      "path": ".github/workflows/hia-audited-candidate-integration.yml",
+      "commit": "23aa91f83e29c2da9f7cf70516b797fdf91fac92",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 10104,
+      "sha256": "2101774f1547850105b7b3b4ed5875da65392d3e639d4e59ad085c2d812ccf05",
+      "git_blob": "7aab1ce3883197ecb373852681e04609e0f53749",
+      "full_blob_read": true
+    },
+    {
+      "group": "base",
+      "path": "src/mcp/hia_contract_tests.rs",
+      "commit": "23aa91f83e29c2da9f7cf70516b797fdf91fac92",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 20443,
+      "sha256": "2330c099176466e76c1f18a3b07bc95d0b5d1eda6fce5ce732ed5de19bcacb0f",
+      "git_blob": "75edca3343dca6310af8d02621900a195528089b",
+      "full_blob_read": true
+    },
+    {
+      "group": "base",
+      "path": "src/mcp/server_tests.rs",
+      "commit": "23aa91f83e29c2da9f7cf70516b797fdf91fac92",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 52476,
+      "sha256": "0791681dcaebf5c5497c113f553d5268b5c00bb95bac2e2f95ecc90245932bba",
+      "git_blob": "2a2efe2b763b46858aca4bc3f19fa25caf138387",
+      "full_blob_read": true
+    },
+    {
+      "group": "typed",
+      "path": "docs/HIA_TYPED_WORKSPACE_PROVIDER_V1.md",
+      "commit": "fbf1a551202bdb0b3270f331b08ff9485e5a64db",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 6280,
+      "sha256": "c29b798d39972786241f9b14f9c31e0750838a2e476273ddccdb9e792f14c919",
+      "git_blob": "3f91845ea9f4d78d1777537f7c0a6714c3a50016",
+      "full_blob_read": true
+    },
+    {
+      "group": "typed",
+      "path": "src/mcp/hia_contract_tests.rs",
+      "commit": "fbf1a551202bdb0b3270f331b08ff9485e5a64db",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 25406,
+      "sha256": "2bf54d47dc55119ba351244d4b704ca8b0061b8746132c69dce613ddabb51f62",
+      "git_blob": "8ca2959072968f625b4f3cd8cbedb251c65b8b59",
+      "full_blob_read": true
+    },
+    {
+      "group": "typed",
+      "path": "src/mcp/hia_provider.rs",
+      "commit": "fbf1a551202bdb0b3270f331b08ff9485e5a64db",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 52850,
+      "sha256": "5ea2bfa7f2efbeca2d19927e8d0dcef99accfd200bbf95fb5beefaa62367eb7d",
+      "git_blob": "6f27d09e16511668dc4f7b47d0a49843046db8df",
+      "full_blob_read": true
+    },
+    {
+      "group": "typed",
+      "path": "src/mcp/hia_provider_tests.rs",
+      "commit": "fbf1a551202bdb0b3270f331b08ff9485e5a64db",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 165001,
+      "sha256": "321b0d9fa6ae62d0005be2cc1a8aa3419d94040ed73e7eba557504470c747122",
+      "git_blob": "91a7878e29a3d7e56659450c6541d910189972be",
+      "full_blob_read": true
+    },
+    {
+      "group": "typed",
+      "path": "src/mcp/server.rs",
+      "commit": "fbf1a551202bdb0b3270f331b08ff9485e5a64db",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 201380,
+      "sha256": "fdfd559151cb94218fd6d3593c284dec94745620a4947efcd123011c1732288e",
+      "git_blob": "2ed44940f6690b00495a04974436812322acf634",
+      "full_blob_read": true
+    },
+    {
+      "group": "typed",
+      "path": "src/mcp/server_tests.rs",
+      "commit": "fbf1a551202bdb0b3270f331b08ff9485e5a64db",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 54546,
+      "sha256": "501f18db7a7156d10866e7f1d1522f3d95663189c6ff88787f21cbe188850c89",
+      "git_blob": "3f67a8e5c0d9907a84bbd69ab48cac499db70be8",
+      "full_blob_read": true
+    },
+    {
+      "group": "hepta-pinned",
+      "path": "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "commit": "7486880f39d0b422bf724475ac9d61ed9ebdc82b",
+      "repository": "TrillionniumFoundation/Hepta",
+      "bytes": 230107,
+      "sha256": "93117a7d1bc48a7626d244f45910c567492e34cb69ce7b4fd626f66985d8f1f4",
+      "git_blob": "bb5f79a894badded03d1b11f8cf4322d994c2e6f",
+      "full_blob_read": true
+    }
+  ],
+  "original_api_blobs": [
+    {
+      "key": "main-commit",
+      "full_get_exact": true,
+      "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/commits/13867ae583a924c8b969216fb89fe423967b6cda",
+      "bytes": 2831,
+      "sha256": "212e90a21e821e0cf0f4b2d158710a0cd2e4bec4ad1ba2dd3c80eb0e678fc1f3",
+      "git_blob": "73c3559089164722a2430fb610a2b01ac1d39f6e",
+      "created_git_blob": "73c3559089164722a2430fb610a2b01ac1d39f6e"
+    },
+    {
+      "key": "base-commit",
+      "full_get_exact": true,
+      "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/commits/23aa91f83e29c2da9f7cf70516b797fdf91fac92",
+      "bytes": 1271,
+      "sha256": "f52fb18936db5d7d415d6cc422d9fcfed38541bfb6d3010e6f54b02105ed89d6",
+      "git_blob": "7232fd7dd4f92f02c6ef98e68915d3d4f124aa61",
+      "created_git_blob": "7232fd7dd4f92f02c6ef98e68915d3d4f124aa61"
+    },
+    {
+      "key": "preview-commit",
+      "full_get_exact": true,
+      "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/commits/fbf1a551202bdb0b3270f331b08ff9485e5a64db",
+      "bytes": 1890,
+      "sha256": "1ea0a3b0b0b5b33552d512505a99ac4f1dabdf83c8326075e28dd7d4ac161cfb",
+      "git_blob": "1a1440e663ec60c395fb2efb3aef347c851051f8",
+      "created_git_blob": "1a1440e663ec60c395fb2efb3aef347c851051f8"
+    },
+    {
+      "key": "compare-23aa-main",
+      "full_get_exact": true,
+      "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/compare/23aa91f83e29c2da9f7cf70516b797fdf91fac92...13867ae583a924c8b969216fb89fe423967b6cda",
+      "bytes": 123306,
+      "sha256": "629c1fef0ecf979892f3890691e5f6c56ac112894faa1f8f6c829cabc36d2c88",
+      "git_blob": "51b474ad03e71e97888f84d064013963aa4e7494",
+      "created_git_blob": "51b474ad03e71e97888f84d064013963aa4e7494"
+    },
+    {
+      "key": "compare-23aa-preview",
+      "full_get_exact": true,
+      "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/compare/23aa91f83e29c2da9f7cf70516b797fdf91fac92...fbf1a551202bdb0b3270f331b08ff9485e5a64db",
+      "bytes": 77939,
+      "sha256": "92e414e34958e591b0fd9bb45deb0954aead12864568583bdef1b3bce686bafc",
+      "git_blob": "7dfcab0673ee557dc9a4a38da28b40a2b7c781bd",
+      "created_git_blob": "7dfcab0673ee557dc9a4a38da28b40a2b7c781bd"
+    },
+    {
+      "key": "main-tree",
+      "full_get_exact": true,
+      "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/trees/4737c98962f9c438a36a392256dca39df3825a44?recursive=1",
+      "bytes": 1828167,
+      "sha256": "41bdf7d42ab53f8f51f9a57c8201f3acdf2ea2bcf07571e22a0b900e73c5dcc8",
+      "git_blob": "b2d780e0f57c3555f8eb1c86c40ab7b6747aac4d",
+      "created_git_blob": "b2d780e0f57c3555f8eb1c86c40ab7b6747aac4d"
+    },
+    {
+      "key": "base-tree",
+      "full_get_exact": true,
+      "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/trees/fcbbc9c38fd8d1a379257c72c25a1a7c9ac7897f?recursive=1",
+      "bytes": 1828957,
+      "sha256": "b4257112ddc3e90042caa1eec3c005cdf298ec7c2f4497b957577c1557e16fc6",
+      "git_blob": "181148d80561cebf8c215194b5a4f0c0b9fcc451",
+      "created_git_blob": "181148d80561cebf8c215194b5a4f0c0b9fcc451"
+    },
+    {
+      "key": "main-workflow-runs",
+      "full_get_exact": true,
+      "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs?head_sha=13867ae583a924c8b969216fb89fe423967b6cda&per_page=100",
+      "bytes": 56186,
+      "sha256": "dd6f50f57104080cc86d438017e15ade2f9ffc22b7a09c1d14d68de4d3c4e8cd",
+      "git_blob": "c20c1b42f030204bf9b34837d9d7fe19ad07c072",
+      "created_git_blob": "c20c1b42f030204bf9b34837d9d7fe19ad07c072"
+    },
+    {
+      "key": "hepta-pinned-commit",
+      "full_get_exact": true,
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/7486880f39d0b422bf724475ac9d61ed9ebdc82b",
+      "bytes": 1753,
+      "sha256": "5b6f1a52178440ecc90fca26af14f78706846090279c4b9e96a06640c679248d",
+      "git_blob": "0a73439e450ec34a73240ebb12f681de14f7b4d9",
+      "created_git_blob": "0a73439e450ec34a73240ebb12f681de14f7b4d9"
+    }
+  ],
+  "qualification_result": null,
+  "merged": false,
+  "new_ci": false,
+  "source_modified": false,
+  "precision_corrections": [
+    "15 paths in GitHub three-dot compare are merge-base→main; the exact endpoint trees differ at 27 paths.",
+    "23aa already contains explicit scalar execution through a finite enum; main's Option<String> is not first support relative to 23aa.",
+    "Deployment canonical-tools SHA and embedded catalog raw-byte SHA are different objects.",
+    "Four API success conclusions and the merge title do not replace raw logs or establish Typed qualification."
+  ],
+  "findings": [
+    {
+      "id": "selection",
+      "text_zh": "main/23aa/Typed的HiaWorkerProfile分别16/31/38字段。main无审计栈15项ARM字段或新7项Typed字段，deny_unknown_fields不允许将这些字段默默选择。"
+    },
+    {
+      "id": "scalar",
+      "text_zh": "两侧执行wire值均为selfhost-scalar-shared-execution-v1。main精确校验值、shared delivery和compiler pair，固定argv并绑定profile/request，completed evaluate/adopt须同标记，未选执行的shared仍拒绝；23aa已有同语义enum。"
+    },
+    {
+      "id": "catalog",
+      "text_zh": "main和fbf1继承的23aa catalog都缺workspace/executable/Typed marker；11输入schema逐对象相等，main输出缺23aa的ARM扩展。不能以main旧catalog闭合Typed新正控。"
+    },
+    {
+      "id": "typed",
+      "text_zh": "Typed七字段全有或全无、三manifest不同且受许可，与旧helpers/compiler/delivery/execution/ARM互斥。仅workspace import、无base单core_admission、canonical未执行ELF。结果要求hia-native-typed-modules/linker=true及执行/采用/LLVM/assembler=false；completed evaluate/adopt/rollback拒绝。"
+    },
+    {
+      "id": "routes",
+      "text_zh": "main和Typed均11路由及相同annotations。main全部description与自身catalog一致；Typed仅candidate/verify/emit三description不同，待新官方catalog。名称/权限不变不证明格式已接通。"
+    },
+    {
+      "id": "restack",
+      "text_zh": "六Typed作者中的五个已有文件在main均不同：provider/tests、contract tests、server/tests；新doc两侧缺席。另有SSH trust、ARM示例、CI/harness/派生/取消fixture差异。只识别静态重叠，不称实际合并冲突；不能整文件覆盖任一侧后继承另一侧资格。"
+    },
+    {
+      "id": "pair",
+      "text_zh": "main两workflow固定Hepta748688，catalog与该Hepta逐字一致；23aa固定048。main audited3flags，23aa8flags且共享flag拼写不同。安装pins、实际harness和报告不可跨pair复用。"
+    },
+    {
+      "id": "measurement",
+      "text_zh": "main源码定义pure-u8 256输入pair、5-query fresh proof/fullRX/RAX、同adoption owner重放、held/future lease跨rollback、release拒绝；仍明确未知外部成本与net benefit=false。本轮只读源码与run API，未读这些原测量。"
+    }
+  ],
+  "main_audited_flags": [
+    "--selfhost-object-producer",
+    "--selfhost-scalar-shared-producer",
+    "--selfhost-scalar-shared-execution"
+  ],
+  "base_audited_flags": [
+    "--selfhost-object-producer",
+    "--selfhost-scalar-shared",
+    "--selfhost-scalar-shared-execution",
+    "--hosted-arm64-objects",
+    "--hosted-arm64-object-proofs",
+    "--hosted-arm64-native-owners",
+    "--hosted-arm64-native-core-owners",
+    "--hosted-arm64-native-json-core-owners"
+  ],
+  "defined_budgets": {
+    "job_minutes": 45,
+    "cold_seconds": 180,
+    "cold_cleanup_seconds": 3
+  },
+  "next_pair_requirements": [
+    "Preserve main13867, audited23aa and authorfbf1 identities; choose an explicit successor basis and review the composition rather than modifying frozen evidence.",
+    "Copy the officially generated catalog from the actual future Hepta product and bind its actual installed worker/backend/catalog and owner identities; do not substitute 748688 or 048 pins.",
+    "Compose the five overlapping Rust files and real workflow/harness flags, preserve scalar selection and Typed refusal plus ARM/SSH trust, scan complete callers, run official family/REA generation and formatter/source/tree guards; 229 OPEN stays unchanged.",
+    "Use the new source's normal complete Rust/schema/router and actual installed/MCP gates. Keep Typed output unexecuted. No positive test suppression and no borrowed old evidence.",
+    "Fine-grained main CI evidence belongs to the original log owner. This review read only run summary metadata and no original logs/artifacts."
+  ],
+  "read_scope": {
+    "full_source_bytes_fetched_and_hash_checked": 32,
+    "semantic_full": [
+      "main provider",
+      "main hia_contract",
+      "Typed added profile/validation/result route and guide",
+      "main added scalar execution harness path"
+    ],
+    "semantic_targeted": [
+      "HIA routes in main/Typed server",
+      "base enum/validation/argv/result",
+      "main added provider-test sections; previous Typed full review remains separately scoped",
+      "two workflows",
+      "catalog structural comparison",
+      "deploy digest functions",
+      "main scalar/pair doc sections"
+    ],
+    "not_claimed": [
+      "entire unrelated server implementation",
+      "all repository source bodies",
+      "all test bodies re-reviewed in this pass",
+      "AST/compiler/test/native execution",
+      "job logs or artifacts"
+    ],
+    "previous_typed_review": "4a6d838eedea52b4bbe23ced407801540edcf661",
+    "pure_v8_full_tree_rebuild": true
+  },
+  "exact_schema_scope": {
+    "main": {
+      "candidate_formats": [
+        "hia-asm.v1",
+        "core-json"
+      ],
+      "emit_kinds": [
+        "object",
+        "shared"
+      ],
+      "emit_backends": [
+        "hia-direct",
+        "hia-selfhost"
+      ],
+      "emit_additional_properties": false,
+      "verify_additional_properties": false,
+      "typed_marker_present": false
+    },
+    "base": {
+      "candidate_formats": [
+        "hia-asm.v1",
+        "core-json"
+      ],
+      "emit_kinds": [
+        "object",
+        "shared"
+      ],
+      "emit_backends": [
+        "hia-direct",
+        "hia-selfhost",
+        "hia-native-arm64"
+      ],
+      "emit_additional_properties": false,
+      "verify_additional_properties": false,
+      "typed_marker_present": false
+    }
+  }
+}

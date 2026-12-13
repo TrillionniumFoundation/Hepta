@@ -1,0 +1,624 @@
+{
+  "schema": "hepta.audit.root.original-derived-slice-activation-review.v1",
+  "status": "ACCEPTED_FIXED_READBACK_CONTROLLER_NOT_PRODUCT_QUALIFICATION",
+  "author": {
+    "git_blob": "ea01127afbbb4eb432c173a3db5f9328638091cf",
+    "bytes": 199912,
+    "sha256": "fa61a67cb908870a072a53c7430e77d273a558cb4f5d68f7791281493e57e1b3"
+  },
+  "peer": {
+    "git_blob": "7c482b40b510c31a9862bb205af82847773731c0",
+    "bytes": 17299,
+    "sha256": "475856677b06ab0ec834227dc038d357d9959226c5ca2f3bb0dc48f6e585c8af"
+  },
+  "actual_before": {
+    "commit": {
+      "sha": "e669e12bbd4edd86d742ba22a70dd4a70a17415b",
+      "node_id": "C_kwDOVVyclNoAKGU2NjllMTJiYmQ0ZWRkODZkNzQyYmEyMmE3MGRkNGE3MGExNzQxNWI",
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/e669e12bbd4edd86d742ba22a70dd4a70a17415b",
+      "html_url": "https://github.com/TrillionniumFoundation/Hepta/commit/e669e12bbd4edd86d742ba22a70dd4a70a17415b",
+      "author": {
+        "name": "Qian QI",
+        "email": "102159240+ProfHepta@users.noreply.github.com",
+        "date": "2026-12-13T10:56:16Z"
+      },
+      "committer": {
+        "name": "Qian QI",
+        "email": "102159240+ProfHepta@users.noreply.github.com",
+        "date": "2026-12-13T10:56:16Z"
+      },
+      "tree": {
+        "sha": "7c3ad4cc9bf920c65fbf7d67b8ea941f4690a51a",
+        "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/7c3ad4cc9bf920c65fbf7d67b8ea941f4690a51a"
+      },
+      "message": "[skip ci] audit: preserve exact original prefix evidence on failed slice copies",
+      "parents": [
+        {
+          "sha": "7bd3adc7a15a42cf48c4e5a93d04f8847403a358",
+          "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/7bd3adc7a15a42cf48c4e5a93d04f8847403a358",
+          "html_url": "https://github.com/TrillionniumFoundation/Hepta/commit/7bd3adc7a15a42cf48c4e5a93d04f8847403a358"
+        }
+      ],
+      "verification": {
+        "verified": false,
+        "reason": "unsigned",
+        "signature": null,
+        "payload": null,
+        "verified_at": null
+      }
+    },
+    "ref": {
+      "ref": "refs/heads/audit/unified-de049-derived-source-slices-a6095",
+      "node_id": "REF_kwDOVVyclNoAOnJlZnMvaGVhZHMvYXVkaXQvdW5pZmllZC1kZTA0OS1kZXJpdmVkLXNvdXJjZS1zbGljZXMtYTYwOTU",
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/refs/heads/audit/unified-de049-derived-source-slices-a6095",
+      "object": {
+        "sha": "e669e12bbd4edd86d742ba22a70dd4a70a17415b",
+        "type": "commit",
+        "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/e669e12bbd4edd86d742ba22a70dd4a70a17415b"
+      }
+    },
+    "tree_sha": "7c3ad4cc9bf920c65fbf7d67b8ea941f4690a51a"
+  },
+  "after_tree": "41e971c542c3515f1605013dea1b50a60c1d244c",
+  "strict_patch": [
+    {
+      "path": ".github/workflows/small-original-zip-a6095.yml",
+      "hunks": 2
+    },
+    {
+      "path": "audit-controller/small-original-input.json",
+      "hunks": 2
+    }
+  ],
+  "three_after_bytes_hashed": true,
+  "actual_after_tree_fully_read": true,
+  "only_two_paths_changed": true,
+  "python_method_byte_unchanged": true,
+  "input_checks": {
+    "changed_roots": [
+      "binding_finalized",
+      "original_zip_git_blob",
+      "central_observation",
+      "probe_evidence",
+      "member_bindings"
+    ],
+    "six_actual_original_central_rows_equal": true,
+    "workflow_hash_bound": true,
+    "method_unchanged": true
+  },
+  "six_complete_files_have_exact_fifteen_gapless_ranges": true,
+  "consumer_author": {
+    "git_blob": "792c03011a3c796f8a423a15dcfe16e599ddeb35",
+    "bytes": 260250,
+    "sha256": "b7c90705a2b06662b949b82a10f11e30dfd8f1d128b211890782436e4c80f442"
+  },
+  "root_consumer_controls": {
+    "schema": "hepta.audit.fixed-generated-source-slice-synthetic-controls.v1",
+    "total": 72,
+    "passed": 72,
+    "failed": 0,
+    "expected_fragment_accepts": 5,
+    "expected_refusals": 67,
+    "controls": [
+      {
+        "name": "full128KiB_partial_fragment",
+        "expected": "ACCEPT_FRAGMENT_ONLY",
+        "observed": "ACCEPT_FRAGMENT_ONLY",
+        "passed": true
+      },
+      {
+        "name": "short_catalog_tail_fragment",
+        "expected": "ACCEPT_FRAGMENT_ONLY",
+        "observed": "ACCEPT_FRAGMENT_ONLY",
+        "passed": true
+      },
+      {
+        "name": "short_helper_object_tail_fragment",
+        "expected": "ACCEPT_FRAGMENT_ONLY",
+        "observed": "ACCEPT_FRAGMENT_ONLY",
+        "passed": true
+      },
+      {
+        "name": "partial_binary_split_need_not_be_UTF8",
+        "expected": "ACCEPT_FRAGMENT_ONLY",
+        "observed": "ACCEPT_FRAGMENT_ONLY",
+        "passed": true
+      },
+      {
+        "name": "support_first_fragment_is_only_fragment",
+        "expected": "ACCEPT_FRAGMENT_ONLY",
+        "observed": "ACCEPT_FRAGMENT_ONLY",
+        "passed": true
+      },
+      {
+        "name": "singleton_full_original_member_rejects_synthetic_wrong_full_SHA",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: single-fragment complete member identity",
+        "passed": true
+      },
+      {
+        "name": "disabled_actual_binding",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual carrier binding pending",
+        "passed": true
+      },
+      {
+        "name": "actual_sources_null",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: all three exact controller source files",
+        "passed": true
+      },
+      {
+        "name": "wrong_read_mode",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: explicit fixed member-slice mode",
+        "passed": true
+      },
+      {
+        "name": "missing_actual_tree_pin",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: independent actual controller pins",
+        "passed": true
+      },
+      {
+        "name": "wrong_actual_tree",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual complete three-file controller tree",
+        "passed": true
+      },
+      {
+        "name": "wrong_actual_commit_tree_API",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual Git commit/tree/sole parent",
+        "passed": true
+      },
+      {
+        "name": "multiple_actual_commit_parents",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual Git commit/tree/sole parent",
+        "passed": true
+      },
+      {
+        "name": "wrong_actual_parent_pin",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual Git commit/tree/sole parent",
+        "passed": true
+      },
+      {
+        "name": "missing_source_file",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: all three exact controller source files",
+        "passed": true
+      },
+      {
+        "name": "extra_source_file",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: all three exact controller source files",
+        "passed": true
+      },
+      {
+        "name": "changed_method_with_recomputed_tree",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual method/input/workflow hashes",
+        "passed": true
+      },
+      {
+        "name": "wrong_workflow_pin",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual method/input/workflow hashes",
+        "passed": true
+      },
+      {
+        "name": "actual_input_still_disabled",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual finalized source input",
+        "passed": true
+      },
+      {
+        "name": "input_wrong_original_file_hash",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual six source pins and fifteen intervals",
+        "passed": true
+      },
+      {
+        "name": "input_wrong_fifteen_piece_partition",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual six source pins and fifteen intervals",
+        "passed": true
+      },
+      {
+        "name": "input_wrong_original_directory",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual accepted directory and six member rows",
+        "passed": true
+      },
+      {
+        "name": "input_wrong_member_local_header_offset",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual accepted directory and six member rows",
+        "passed": true
+      },
+      {
+        "name": "input_wrong_probe_log",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual accepted probe raw_log_sha256",
+        "passed": true
+      },
+      {
+        "name": "input_missing_probe_receipt",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual probe acceptance reference",
+        "passed": true
+      },
+      {
+        "name": "input_original_failure_cannot_turn_success",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual input original outcomes",
+        "passed": true
+      },
+      {
+        "name": "negative_slice_index",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: fixed slice index",
+        "passed": true
+      },
+      {
+        "name": "sixteenth_slice_index",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: fixed slice index",
+        "passed": true
+      },
+      {
+        "name": "wrong_full_log_identity",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: complete retained log identity",
+        "passed": true
+      },
+      {
+        "name": "header_wrong_member",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: fixed source slice header",
+        "passed": true
+      },
+      {
+        "name": "header_wrong_full_source_SHA",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: fixed source slice header",
+        "passed": true
+      },
+      {
+        "name": "header_wrong_source_mode",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: fixed source slice header",
+        "passed": true
+      },
+      {
+        "name": "header_wrong_CRC",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: fixed source slice header",
+        "passed": true
+      },
+      {
+        "name": "header_falsely_complete_member",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: fixed source slice header",
+        "passed": true
+      },
+      {
+        "name": "header_extra_field",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: fixed source slice header",
+        "passed": true
+      },
+      {
+        "name": "wrong_first_chunk_offset",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: exact next chunk offset",
+        "passed": true
+      },
+      {
+        "name": "wrong_chunk_size",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: exact chunk length",
+        "passed": true
+      },
+      {
+        "name": "bad_base64",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "BASE64_ALPHABET_OR_PADDING",
+        "passed": true
+      },
+      {
+        "name": "truncated_final_terminal",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: complete files/result/terminal",
+        "passed": true
+      },
+      {
+        "name": "duplicate_result",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: unique ordered result",
+        "passed": true
+      },
+      {
+        "name": "publication_error_marker",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: no bytes after final result",
+        "passed": true
+      },
+      {
+        "name": "raw_bytes_after_result",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: no bytes after final result",
+        "passed": true
+      },
+      {
+        "name": "result_time_at_deadline",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual final timing",
+        "passed": true
+      },
+      {
+        "name": "terminal_time_at_deadline",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual final timing",
+        "passed": true
+      },
+      {
+        "name": "terminal_INCOMPLETE",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: completed carrier samples",
+        "passed": true
+      },
+      {
+        "name": "result_wrong_raw_tally",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: exact final framing tally",
+        "passed": true
+      },
+      {
+        "name": "result_old_stdout_limit",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: exact final framing tally",
+        "passed": true
+      },
+      {
+        "name": "result_old_raw_limit",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: exact final framing tally",
+        "passed": true
+      },
+      {
+        "name": "result_false_full_zip_members",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: no whole ZIP member claim",
+        "passed": true
+      },
+      {
+        "name": "result_claims_source_accepted",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: one fragment is not six source bodies",
+        "passed": true
+      },
+      {
+        "name": "result_claims_qualification",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: no promotion",
+        "passed": true
+      },
+      {
+        "name": "result_new_native",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: zero new execution new_native",
+        "passed": true
+      },
+      {
+        "name": "result_partial_member",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: complete member locally retained, upload bytes not independently read",
+        "passed": true
+      },
+      {
+        "name": "result_full_member_prefix_differs",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: complete carrier member digest",
+        "passed": true
+      },
+      {
+        "name": "result_member_receipt_differs",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: exact result slice receipt",
+        "passed": true
+      },
+      {
+        "name": "outer_job_failure",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual successful terminal API",
+        "passed": true
+      },
+      {
+        "name": "outer_run_failure",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual successful terminal API",
+        "passed": true
+      },
+      {
+        "name": "outer_run_queued",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual successful terminal API",
+        "passed": true
+      },
+      {
+        "name": "outer_run_in_progress",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual successful terminal API",
+        "passed": true
+      },
+      {
+        "name": "outer_wrong_matrix_name",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual independent matrix job",
+        "passed": true
+      },
+      {
+        "name": "outer_wrong_branch",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual separate source-slice branch",
+        "passed": true
+      },
+      {
+        "name": "outer_reader_step_failed",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual successful reader step after final flush",
+        "passed": true
+      },
+      {
+        "name": "outer_upload_step_skipped",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: actual successful provenance upload",
+        "passed": true
+      },
+      {
+        "name": "original_job_failure",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: raw original job API",
+        "passed": true
+      },
+      {
+        "name": "original_step_missing",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: raw original step Prepare and bind the independent exact source metadata input",
+        "passed": true
+      },
+      {
+        "name": "original_artifact_wrong_digest",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: raw original artifact API",
+        "passed": true
+      },
+      {
+        "name": "original_commit_wrong_tree",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: raw original controller commit API",
+        "passed": true
+      },
+      {
+        "name": "API_aggregate_over128KiB",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: exact aggregate API framing at most128KiB",
+        "passed": true
+      },
+      {
+        "name": "assembly_missing_all_fragments",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: exactly fifteen original slice inputs",
+        "passed": true
+      },
+      {
+        "name": "assembly_fourteen_fragments",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: exactly fifteen original slice inputs",
+        "passed": true
+      },
+      {
+        "name": "assembly_wrong_interval_order",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: ordered unique fifteen interval bindings",
+        "passed": true
+      },
+      {
+        "name": "assembly_duplicate_original_job",
+        "expected": "REJECT",
+        "observed": "REJECT",
+        "error": "Unified original framing: fifteen distinct original matrix job bindings",
+        "passed": true
+      }
+    ],
+    "synthetic_only": true,
+    "actual_slice_logs_used": 0,
+    "actual_new_archive_bytes_used": 0,
+    "actual_original_four_API_texts_used_as_fixture_data": true,
+    "full_six_source_positive_assembly_tested": false,
+    "reason_no_positive_full_assembly": "The six actual source bodies have not been recovered. Tests never substitute synthetic body hashes for fixed original pins.",
+    "no_tests_of_Python_or_product": true,
+    "qualification_pass": false
+  },
+  "root_probe_review": {
+    "git_blob": "703c2fbc028bbb72142f94a766ecdfbc01ac50fb",
+    "bytes": 10364,
+    "sha256": "5a98dc875f9a64b2c8470c91e8771c07ed81b0ff7c9a56e1a77dea53e4a7d91f"
+  },
+  "actual_original_source_bytes_read": 0,
+  "new_original_logs_requested": 0,
+  "qualification_pass": false,
+  "local_review_invocation_corrections": [
+    "Coverage validator uses the schema field size; the initial incorrect bytes field lookup rejected without changing production input.",
+    "Controls require producer paths mapped to text and API stems mapped to text; two incorrectly shaped caller arguments rejected. Final invocation matches the documented function and returns 72/72. Production reader and controls unchanged."
+  ]
+}

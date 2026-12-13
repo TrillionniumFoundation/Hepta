@@ -1,0 +1,480 @@
+{
+  "schema": "hepta.audit.independent-main-typed-generator-description-review.v1",
+  "reviewer": "/root/verifier_platform_audit",
+  "reviewed_at_utc": "2026-12-13 11:31:33 UTC",
+  "result": "NO_CONFIRMED_STATIC_BLOCKER_IN_ONE_PATH_TWO_DESCRIPTION_DELTA",
+  "subject": {
+    "bytes": 211951,
+    "sha256": "d26eecf8840a65eeb583ee282074ebeb8e7f75161b8a5acf8397185e0504350f",
+    "git_blob": "84be5cbef839f12d5d9a44c57ad9cd97cb7b5617"
+  },
+  "actual_basis": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "commit": "fd3d7c0e84352f8f3d70cb82a21d88d37b669841",
+    "tree": "c53cdbd93cdffce86ea26d5bb8df8988f52bcb1f",
+    "sole_parent": "42342a19b03aa5d442a12023dd9697ab581f7e3e",
+    "changed_file": {
+      "path": "tools/generate_hia_agent_native_contract.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c3ade72baa2894c0a8d69e2cb0f18704c3f01419",
+      "size": 65989,
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/c3ade72baa2894c0a8d69e2cb0f18704c3f01419"
+    }
+  },
+  "delta": {
+    "paths": 1,
+    "hunks": 2,
+    "bytes": 5416,
+    "sha256": "24f8b8edc0571e8f09ea922aaa40faac255935e7f5304a1124397052eb021b40",
+    "git_blob": "4dc23ed142fbb1125158550ac7afec3e5bd27205"
+  },
+  "source_before_after": [
+    {
+      "path": "tools/generate_hia_agent_native_contract.py",
+      "before": {
+        "bytes": 65989,
+        "sha256": "bc5fcdcfc1e4bb6a36536eddbc93fcc9dcb0f9c545da6cc301da04c0fee32346",
+        "git_blob": "c3ade72baa2894c0a8d69e2cb0f18704c3f01419"
+      },
+      "after": {
+        "bytes": 62529,
+        "sha256": "7efeeabb8eb2eec2535992da94d1b1c501fe2560dba413c5dc14673930fba7d4",
+        "git_blob": "b8a4dcc54bd7f54e1610f8f2c783c86ebe64f0c0"
+      }
+    }
+  ],
+  "independent_immutable_reads": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "patch",
+        "bytes": 5416,
+        "sha256": "24f8b8edc0571e8f09ea922aaa40faac255935e7f5304a1124397052eb021b40",
+        "git_blob": "4dc23ed142fbb1125158550ac7afec3e5bd27205"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "before",
+        "bytes": 65989,
+        "sha256": "bc5fcdcfc1e4bb6a36536eddbc93fcc9dcb0f9c545da6cc301da04c0fee32346",
+        "git_blob": "c3ade72baa2894c0a8d69e2cb0f18704c3f01419"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "main-catalog",
+        "bytes": 230107,
+        "sha256": "93117a7d1bc48a7626d244f45910c567492e34cb69ce7b4fd626f66985d8f1f4",
+        "git_blob": "bb5f79a894badded03d1b11f8cf4322d994c2e6f"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "new-server",
+        "bytes": 198208,
+        "sha256": "83b8a266fc52b0d929a5e16a1c9ed15fe406e0d113fbeec2ef23cec028495025",
+        "git_blob": "070f9798aae4e7fe0c443c6e7fba1db83ee6edac"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "new-generator",
+        "git_blob": "b8a4dcc54bd7f54e1610f8f2c783c86ebe64f0c0",
+        "bytes": 62529,
+        "sha256": "7efeeabb8eb2eec2535992da94d1b1c501fe2560dba413c5dc14673930fba7d4"
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "name": "service",
+        "git_blob": "d80a2482ccc285eb7aec9629180503fc1e11b360",
+        "bytes": 199235,
+        "sha256": "2a2101e33cb6f0a4bd8c01e40cc77b67c4642b76a7794355009782574c301bfd"
+      }
+    }
+  ],
+  "strict_text_checks": {
+    "strict_forward_reconstruction": true,
+    "all_after_bytes_equal": true,
+    "masked_non_description_source_equal": true,
+    "all_eleven_argument_suffixes_identical": true,
+    "changed_description_values": [
+      "hia_verify",
+      "hia_emit"
+    ],
+    "source_literal_scan_only_not_Python_AST": true,
+    "own_masked_source_sha256": "f378cd901fe73ba6079d81abe5c2ff5545e818c65de3aef8cc77c1eed5089be5"
+  },
+  "all_eleven_description_checks": [
+    {
+      "name": "hia_describe",
+      "changed_description": false,
+      "argument_suffix_equal": true,
+      "main_prefix_exact": true,
+      "typed_suffix_present": false,
+      "after_description_sha256": "644bd5179839fa14ae7c0ef0db54c8c793ebd19326cb508c6cdef578a16dfd0f"
+    },
+    {
+      "name": "hia_artifact",
+      "changed_description": false,
+      "argument_suffix_equal": true,
+      "main_prefix_exact": true,
+      "typed_suffix_present": false,
+      "after_description_sha256": "18fe383fddf34334d46eeecb5db890be465fd03a7d68d7d7a49caa4cea215792"
+    },
+    {
+      "name": "hia_read",
+      "changed_description": false,
+      "argument_suffix_equal": true,
+      "main_prefix_exact": true,
+      "typed_suffix_present": false,
+      "after_description_sha256": "ca75768915c80ffb638306197f038d0eefb1201d4105d8c3e8338de751fa4f4d"
+    },
+    {
+      "name": "hia_context",
+      "changed_description": false,
+      "argument_suffix_equal": true,
+      "main_prefix_exact": true,
+      "typed_suffix_present": false,
+      "after_description_sha256": "46dcc683ffbf2302b253a615e085fd9d4700fb38dc3b86e8c1c79cc77ac0d3fc"
+    },
+    {
+      "name": "hia_inspect",
+      "changed_description": false,
+      "argument_suffix_equal": true,
+      "main_prefix_exact": true,
+      "typed_suffix_present": false,
+      "after_description_sha256": "8312ad99f9baaba6342de50911210e0e69b4d6eca2f2f12c7d46755f785c69e9"
+    },
+    {
+      "name": "hia_candidate",
+      "changed_description": false,
+      "argument_suffix_equal": true,
+      "main_prefix_exact": true,
+      "typed_suffix_present": true,
+      "after_description_sha256": "73d9e2dce404350e9d6984941ae21360385f3e4816fd78ac64d37381a45c4063"
+    },
+    {
+      "name": "hia_verify",
+      "changed_description": true,
+      "argument_suffix_equal": true,
+      "main_prefix_exact": true,
+      "typed_suffix_present": true,
+      "after_description_sha256": "593619f841f3d9c245b3df8002436e87855b00050bbe5d4dd45c023941f1d855"
+    },
+    {
+      "name": "hia_emit",
+      "changed_description": true,
+      "argument_suffix_equal": true,
+      "main_prefix_exact": true,
+      "typed_suffix_present": true,
+      "after_description_sha256": "8ab0dbd420cbbe889aec8c0f1460be64b86fc61320e9aa61afe327f573bc2005"
+    },
+    {
+      "name": "hia_evaluate",
+      "changed_description": false,
+      "argument_suffix_equal": true,
+      "main_prefix_exact": true,
+      "typed_suffix_present": false,
+      "after_description_sha256": "f90dd349f149e15d75734ae9841e2ae1f0a3733f3838b4a9d4333d0dc42afe1f"
+    },
+    {
+      "name": "hia_adopt",
+      "changed_description": false,
+      "argument_suffix_equal": true,
+      "main_prefix_exact": true,
+      "typed_suffix_present": false,
+      "after_description_sha256": "ad189d3f0dfa46844d196e82b1c8cbe0598f01e3e09d4f954e13e60b08661a1b"
+    },
+    {
+      "name": "hia_rollback",
+      "changed_description": false,
+      "argument_suffix_equal": true,
+      "main_prefix_exact": true,
+      "typed_suffix_present": false,
+      "after_description_sha256": "20d9efa53fdcfcb99badcf3222f9258b789fe165f4be0faad6dea81afca0b48f"
+    }
+  ],
+  "actual_main_raw_catalog_description_rows": [
+    {
+      "name": "hia_describe",
+      "description_sha256": "644bd5179839fa14ae7c0ef0db54c8c793ebd19326cb508c6cdef578a16dfd0f",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "input_schema_present": true,
+      "output_schema_present": true
+    },
+    {
+      "name": "hia_artifact",
+      "description_sha256": "18fe383fddf34334d46eeecb5db890be465fd03a7d68d7d7a49caa4cea215792",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "input_schema_present": true,
+      "output_schema_present": true
+    },
+    {
+      "name": "hia_read",
+      "description_sha256": "ca75768915c80ffb638306197f038d0eefb1201d4105d8c3e8338de751fa4f4d",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "input_schema_present": true,
+      "output_schema_present": true
+    },
+    {
+      "name": "hia_context",
+      "description_sha256": "46dcc683ffbf2302b253a615e085fd9d4700fb38dc3b86e8c1c79cc77ac0d3fc",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "input_schema_present": true,
+      "output_schema_present": true
+    },
+    {
+      "name": "hia_inspect",
+      "description_sha256": "8312ad99f9baaba6342de50911210e0e69b4d6eca2f2f12c7d46755f785c69e9",
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "input_schema_present": true,
+      "output_schema_present": true
+    },
+    {
+      "name": "hia_candidate",
+      "description_sha256": "fb253bcb11aa903826275bbf7f707424b10c64112517576aa6e6309d7fc54fa0",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "input_schema_present": true,
+      "output_schema_present": true
+    },
+    {
+      "name": "hia_verify",
+      "description_sha256": "be8c7d0d4d33232d36da3922a62b9e501d90691bfea5cd9664090175035cfcc9",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "input_schema_present": true,
+      "output_schema_present": true
+    },
+    {
+      "name": "hia_emit",
+      "description_sha256": "54b1b08e5be504d5427f143a6aa5c0c665ef9ccb36472198561e2d5f5a729ce3",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "input_schema_present": true,
+      "output_schema_present": true
+    },
+    {
+      "name": "hia_evaluate",
+      "description_sha256": "f90dd349f149e15d75734ae9841e2ae1f0a3733f3838b4a9d4333d0dc42afe1f",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "input_schema_present": true,
+      "output_schema_present": true
+    },
+    {
+      "name": "hia_adopt",
+      "description_sha256": "ad189d3f0dfa46844d196e82b1c8cbe0598f01e3e09d4f954e13e60b08661a1b",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "input_schema_present": true,
+      "output_schema_present": true
+    },
+    {
+      "name": "hia_rollback",
+      "description_sha256": "20d9efa53fdcfcb99badcf3222f9258b789fe165f4be0faad6dea81afca0b48f",
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "input_schema_present": true,
+      "output_schema_present": true
+    }
+  ],
+  "actual_main_based_Rust_source": {
+    "git_blob": "070f9798aae4e7fe0c443c6e7fba1db83ee6edac",
+    "bytes": 198208,
+    "sha256": "83b8a266fc52b0d929a5e16a1c9ed15fe406e0d113fbeec2ef23cec028495025",
+    "handlers": [
+      {
+        "name": "hia_describe",
+        "exact_description_equal": true,
+        "same_named_schema_route": true,
+        "source_offset": 18017
+      },
+      {
+        "name": "hia_artifact",
+        "exact_description_equal": true,
+        "same_named_schema_route": true,
+        "source_offset": 18871
+      },
+      {
+        "name": "hia_read",
+        "exact_description_equal": true,
+        "same_named_schema_route": true,
+        "source_offset": 19836
+      },
+      {
+        "name": "hia_context",
+        "exact_description_equal": true,
+        "same_named_schema_route": true,
+        "source_offset": 20689
+      },
+      {
+        "name": "hia_inspect",
+        "exact_description_equal": true,
+        "same_named_schema_route": true,
+        "source_offset": 21565
+      },
+      {
+        "name": "hia_candidate",
+        "exact_description_equal": true,
+        "same_named_schema_route": true,
+        "source_offset": 22350
+      },
+      {
+        "name": "hia_verify",
+        "exact_description_equal": true,
+        "same_named_schema_route": true,
+        "source_offset": 23671
+      },
+      {
+        "name": "hia_emit",
+        "exact_description_equal": true,
+        "same_named_schema_route": true,
+        "source_offset": 25540
+      },
+      {
+        "name": "hia_evaluate",
+        "exact_description_equal": true,
+        "same_named_schema_route": true,
+        "source_offset": 27981
+      },
+      {
+        "name": "hia_adopt",
+        "exact_description_equal": true,
+        "same_named_schema_route": true,
+        "source_offset": 29231
+      },
+      {
+        "name": "hia_rollback",
+        "exact_description_equal": true,
+        "same_named_schema_route": true,
+        "source_offset": 30427
+      }
+    ],
+    "compiled_or_qualified": false
+  },
+  "findings": [
+    {
+      "topic": "Exact scope",
+      "conclusion": "The actual primary before c3ade65989B and separately fetched full patch4dc23 were compared byte-for-byte with the bundle. Applying all two hunks reconstructs separately fetched b8a4dcc62529B exactly. Masking only the description literal spans makes the complete before/after files identical. The only changed descriptions are hia_verify and hia_emit."
+    },
+    {
+      "topic": "Eleven named contracts unchanged by this patch",
+      "conclusion": "For all11 tools the complete source argument suffix, including input/output expressions and annotations, is byte-equal before/after. All global dependency definitions, ARM schemas, target constraints, positive/negative cases and generator operations are outside the two changed spans and are unchanged. This check does not claim that the existing wider Hepta schemas equal main's historical schemas."
+    },
+    {
+      "topic": "Actual main prefix plus explicit Typed suffix",
+      "conclusion": "Independently GET the actual main raw catalog bb5f79(230107B). Every new description has its full actual-main description as exact prefix. Only candidate/verify/emit append the fixed reviewed Typed suffix; candidate was already present and is not changed here. Independently GET actual main-based authoring server070f979(198208B), extracted each of the11 ordinary Rust description literals without Rust execution, and compared each complete description with the Python adjacent literals. All11 are byte-equal and retain matching named input/output schema routes."
+    },
+    {
+      "topic": "Proof and executable-output boundaries",
+      "conclusion": "The verify suffix limits the explicit Typed profile to core_admission/core subject/base_program=null and explicitly does not expand v1-v7 proof, equivalence, encoding, cross-module machine refinement or execution. The emit suffix describes retained original workspace/Core/module sources/packets/objects/raw build receipt/unexecuted ELF and same-candidate receipt/replay boundaries. No new execution or validation behavior is implemented by changing these strings."
+    },
+    {
+      "topic": "ARM detail is no longer in the generic description, not removed from the product",
+      "conclusion": "The removed paragraphs described optional ARM selections unavailable to the actual main-based Runtime configuration. The actual unchanged service d80a248 was separately fetched; its existing conditional hosted_arm64_object_guide, hosted_arm64_object_proof_guide and native_arm64_owner_guide registrations remain. All ARM schemas and implementation references in the generator remain byte-equal. This review does not claim ARM has been requalified or removed."
+    },
+    {
+      "topic": "No generated-catalog claim",
+      "conclusion": "The actual new catalog/source-generation bodies were not executed, synthesized, fetched as valid originals, or accepted here. Exact source-literal parity does not establish generated11-object parity, worker/backend/install hashes, Runtime catalog/family/REA parity, compilation or a qualified pair. Those remain pending."
+    }
+  ],
+  "unchanged_resource_registration": {
+    "service_git_blob": "d80a2482ccc285eb7aec9629180503fc1e11b360",
+    "excerpt": "elfhost_shared_guide\"] = self.store.put(\n                _agent_resource_path(\"docs/HIA_AGENT_SELFHOST_SHARED_V1.md\").read_bytes(), \"discovery\")\n        if self.hosted_scalar is not None:\n            self.resources[\"hosted_arm64_object_guide\"] = self.store.put(\n                _agent_resource_path(\"docs/HIA_AGENT_ARM64_OBJECT_V1.md\").read_bytes(), \"discovery\")\n        if self._hosted_scalar_proof():\n            self.resources[\"hosted_arm64_object_proof_guide\"] = self.store.put(\n                _agent_resource_path(\"docs/HIA_AGENT_ARM64_OBJECT_PROOF_V1.md\").read_bytes(), \"discovery\")\n        if self.hosted_scalar is not None and self.hosted_scalar.owner_profile is not None:\n            self.resources[\"native_arm64_owner_guide\"] = self.store.put(\n                _agent_resource_path(\"docs/HIA_ARM64_NATIVE_SCALAR_LOWERING.md\").read_bytes(), \"discovery\")\n        if self.typed_workspace is not None:\n            self.resources[\"typed_workspace_elf_guide\"] = self.store.put(\n                _agent_resource_path(\"docs/HIA_AGENT_TYPED_WORKSPACE_ELF_V1.md\").read_bytes(), \"discovery\")\n        from .hia_agent_macro_discovery import macro_policy_guidance\n        self.resources[\"macro_policy\"] = self.store.json(macro_policy_guidance(self.identities), \"discovery\")\n        if self.typed_workspace is not None:\n            from .hia_typed_workspace_agent import discovery_examples\n            examples = discovery_examples()\n        else:\n            examples = self._examples(\"hepta.hia.program.v8\" if self.producer is not None or\n               ",
+    "guide_bodies_re_read_by_this_review": false,
+    "service_file_changed": false
+  },
+  "limits": {
+    "reviewed_scope": "Full5416-byte2hunk delta, all11 adjacent description literals and complete suffix identity, separately read actual main catalog descriptions and exact Rust description spans. Unchanged generator implementation is reused rather than re-audited.",
+    "complete_after_hash_verified": true,
+    "full_new_generated_JSON_comparison": false,
+    "official_generation": false,
+    "two_round_idempotence": false,
+    "source_AST": false,
+    "Rust_compile": false,
+    "product_tests": false,
+    "qualification": false,
+    "source_ref_changes": false,
+    "CI_start": false,
+    "h_or_devices": false,
+    "current_new_derived_bodies_read": 0,
+    "original_failure_evidence_modified": false
+  },
+  "pending": {
+    "root_static_review": true,
+    "independent_static_review": true,
+    "actual_source_publication": null,
+    "official_generation": null,
+    "two_round_stability": null,
+    "new_hepta_product_commit": null,
+    "catalog_sha256": null,
+    "worker_sha256": null,
+    "backend_sha256": null,
+    "installation_digest": null,
+    "runtime_exact_catalog_copy": null,
+    "runtime_family_and_rea_generation": null,
+    "rustfmt": null,
+    "positive_controls": null,
+    "actual_runtime_hepta_pair": null,
+    "old_failures_preserved": true,
+    "qualification_state": "NOT_REVERIFIED"
+  }
+}

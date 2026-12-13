@@ -1,0 +1,1726 @@
+{
+  "schema": "hepta.audit.runtime-peer-metadata65-final-controller-review.v1",
+  "reviewer": "runtime_agent_audit",
+  "status": "COMPLETE_FINAL_DISABLED_BYTES_NO_CONFIRMED_STATIC_BLOCKER",
+  "scope": "Read-only immutable Git originals, strict text/byte/tree reconstruction and lexical declarations. No Python, AST, loader, generator, qualification, h/LAN, job log/API, ref or CI operation.",
+  "reviewed_bundle": {
+    "bytes": 447962,
+    "sha256": "ed552b1fb7136c1cc2519eff29802eb9ca8fc9a9c23ffa4e954845a60866f9e4",
+    "git_blob": "bfb6ea74cadbe95ce2ccaa8d017b327afa952d94"
+  },
+  "reviewed_index": {
+    "bytes": 8269,
+    "sha256": "14b7d97bc552f03c50cf31c698a74ea9f7320164bff16d94c81ed4da5d68691c",
+    "git_blob": "79a6333b04591613ee66e9e5558c47e26802c17a"
+  },
+  "full_read_references": [
+    {
+      "path": "audit-controller/sealed-inputs/unified-authoring-input.json",
+      "bytes": 1537876,
+      "sha256": "79aa892ded4b639ad91363057458d0c496d5b304bac38480ba35fdb3e64b010f",
+      "git_blob": "fb32c1ca9cc061d2d7c481a0cc369cbb5f0466e3",
+      "template_enabled": false,
+      "environment_binding_finalized": false,
+      "actual_generated_product": null
+    },
+    {
+      "bytes": 818742,
+      "sha256": "a87b26882614f719726bf234dae6fb5c2226a06ed7a70a613cbc7069a2d39db1",
+      "git_blob": "95bb5e629bc54f5c7fa4b7d32e6392c3a45f29c8",
+      "repository": "TrillionniumFoundation/Hepta",
+      "schema": "path -> {mode,size,sha256,git_blob}",
+      "source_commit": "33bc191ca295e12ed76ba5a9aa47ca5d87f0d752",
+      "source_tree": "53b0c6b84987495ee95d0b86e0f85cadc1acf37c",
+      "files": 3279,
+      "source_bytes": 85674995,
+      "phase": "Actual published authored source BEFORE new official generation; not the future generated source map.",
+      "full_GET_verified": true
+    },
+    {
+      "bytes": 1283946,
+      "sha256": "02bfbebee6883071dc7662978892e976e78d882fb0eaefad3114680cd557cd16",
+      "git_blob": "85871b17d2e0c71d08c0746de101eee2dbfd9cc2",
+      "paths": 6,
+      "hunks": 90,
+      "repository": "TrillionniumFoundation/Hepta",
+      "content_transport": "COMPLETE_FULL_GIT_BLOB",
+      "full_GET_verified": true
+    },
+    {
+      "bytes": 31254,
+      "sha256": "da2494353332b0f39358d14c71dacd987a499abf75b3e270f2048b143d9ed235",
+      "git_blob": "24a89fe119e90c0d7e185eb3a72da64a3cc89b98",
+      "paths": 4,
+      "hunks": 25,
+      "content": "diff --git a/.github/workflows/hia-typed-workspace-unified-metadata-a6095.yml b/.github/workflows/hia-typed-workspace-unified-metadata-a6095.yml\nindex 2fd4e40d22992750d19a1ade15521388635719e8..03ed5f7e91879588a7c3c02254c54f62b8c57a4f 100644\n--- a/.github/workflows/hia-typed-workspace-unified-metadata-a6095.yml\n+++ b/.github/workflows/hia-typed-workspace-unified-metadata-a6095.yml\n@@ -1,8 +1,8 @@\n+name: HIA unified borrowed resource module metadata only\n-name: HIA unified Typed packet v4 metadata only\n on:\n   push:\n     branches:\n+      - audit/typed-workspace-borrowed-resource-metadata-a6095\n-      - audit/typed-workspace-packet-v4-metadata-a6095\n permissions:\n   contents: read\n concurrency:\n@@ -10,7 +10,7 @@\n   cancel-in-progress: false\n jobs:\n   metadata:\n+    if: ${{ false && github.repository == 'TrillionniumFoundation/Hepta' }}\n-    if: ${{ true && github.repository == 'TrillionniumFoundation/Hepta' }}\n     runs-on: ubuntu-latest\n     timeout-minutes: 12\n     steps:\n@@ -76,6 +76,7 @@\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/docs/HIA_AGENT_TYPED_WORKSPACE_ELF_V1.md\n+            ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/docs/HIA_BORROWED_MODULES_V1.md\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/docs/HIA_REAL_COMPILER_HELPER_MODULES_V2.md\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/docs/HIA_SCALAR_HELPER_NATIVE_FRONTEND_V3.md\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/docs/HIA_SCALAR_HELPER_NATIVE_PACKET_V4.md\n@@ -84,11 +85,16 @@\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/docs/HIA_TYPED_SCALAR_MODULES_V1.md\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/docs/HIA_V8_LEAF_TRANSLATION_V1.md\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/agent_journal.hepta\n+            ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/borrowed_module_frontend.hepta\n+            ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/borrowed_module_linker.hepta\n+            ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/borrowed_module_object.hepta\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/scalar_helper_module_frontend.hepta\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/examples/hia_bootstrap/scalar_helper_module_object.hepta\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/hepta/hia_agent_contract.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/hepta/hia_agent_service.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/hepta/hia_agent_worker.py\n+            ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/hepta/hia_borrowed_module_native.py\n+            ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/hepta/hia_borrowed_modules.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/hepta/hia_compiler_producer.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/hepta/hia_core_admission_sources.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/hepta/hia_core_module_graph_image.py\n@@ -105,25 +111,37 @@\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/hepta/hia_typed_workspace_agent.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/hepta/hia_typed_workspace_producer.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/hepta/hia_v8_leaf_translation.py\n+            ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tests/hia_borrowed_owned_adapter.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tests/test_hia_agent_installed_resources.py\n+            ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tests/test_hia_borrowed_modules_native.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tests/test_hia_integrated_workflow.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tests/test_hia_scalar_helper_modules_native.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tests/test_hia_scalar_helper_native_frontend.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tests/test_hia_scalar_helper_native_packet.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tests/test_hia_scalar_modules_native.py\n+            ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tests/test_hia_selfhost_keyword_modules.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tests/test_hia_typed_workspace_agent.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tests/test_hia_typed_workspace_installed_pipeline.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tests/test_hia_typed_workspace_scope_sources.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tests/test_hia_v8_leaf_translation.py\n+            ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tools/build_hia_borrowed_module_frontend.py\n+            ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tools/build_hia_borrowed_module_linker.py\n+            ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tools/build_hia_borrowed_module_object.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tools/build_hia_json_preflight.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tools/build_hia_scalar_helper_module_frontend.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tools/build_hia_scalar_helper_module_object.py\n+            ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tools/compile_hia_borrowed_modules.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tools/compile_hia_scalar_helper_modules.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tools/compile_hia_scalar_helper_native_frontend.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tools/compile_hia_scalar_helper_native_packet.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tools/compile_hia_scalar_modules.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tools/generate_hia_agent_native_contract.py\n+            ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tools/generate_hia_borrowed_module_frontend.py\n+            ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tools/generate_hia_borrowed_module_linker.py\n+            ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tools/generate_hia_borrowed_module_object.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tools/generate_hia_scalar_helper_module_frontend.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tools/generate_hia_scalar_helper_module_object.py\n+            ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tools/hia_compiler_borrowed_workspace.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tools/hia_compiler_scalar_helper_workspace.py\n             ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tools/hia_selfhost_contract.py\n+            ${{ runner.temp }}/hepta-typed-workspace-unified-github-metadata-${{ github.run_id }}-${{ github.run_attempt }}/Hepta-metadata-attempt01/tools/qualify_hia_selfhost_keyword_bundle.py\ndiff --git a/audit-controller/github_unified_collect_v1.py b/audit-controller/github_unified_collect_v1.py\nindex bb70c8892eea165a682b2497a021405d8355121d..e3341b79641be7ffa9c57eea56d3f2405990d160 100644\n--- a/audit-controller/github_unified_collect_v1.py\n+++ b/audit-controller/github_unified_collect_v1.py\n@@ -126,8 +126,8 @@\n           \"original controller method changed\")\n     output=Path(config[\"output\"]);candidate=Path(config[\"candidate\"])\n     declared=sorted(config[\"authoring_paths\"]+config[\"derived_paths\"])\n+    require(len(declared)==75 and len(set(declared))==75\n+      and len(config[\"authoring_paths\"])==65 and len(config[\"derived_paths\"])==10\n-    require(len(declared)==57 and len(set(declared))==57\n-      and len(config[\"authoring_paths\"])==50 and len(config[\"derived_paths\"])==7\n       and declared==config[\"allowed_source_changes\"] and config[\"enabled\"] is True,\n       \"exact50 authored plus7 allowed generated paths required\")\n     # Capture raw files before parsing any possibly partial result JSON.\n@@ -188,7 +188,7 @@\n         changed_paths=sorted(name for name in source if source[name]!=base_source.get(name))\n         unchanged_derived=sorted(set(config[\"derived_paths\"])-set(changed_paths))\n         require(set(config[\"authoring_paths\"])<=set(changed_paths)<=set(declared),\n+          \"actual source changes outside65authors plus10derived\")\n-          \"actual source changes outside50authors plus7derived\")\n         require(freeze[\"published_base_commit\"]==projection[\"published_parent\"]==BASE\n           and freeze[\"published_base_tree\"]==projection[\"parent_tree\"]==TREE\n           and projection[\"candidate_tree\"]==freeze[\"tree\"]\n@@ -216,14 +216,14 @@\n           \"source qualification deferral must remain identity-bound pending, never PASS\")\n         require(len(source_raw)==freeze[\"source_manifest\"][\"bytes\"]\n           and sha(source_raw)==freeze[\"source_manifest\"][\"sha256\"]\n+          and len(source)==freeze[\"source_count\"]==config[\"expected_candidate_file_count\"]==3284\n+          and freeze[\"closure_file_count\"]==config[\"expected_source_closure\"]==1087\n-          and len(source)==freeze[\"source_count\"]==config[\"expected_candidate_file_count\"]==3268\n-          and freeze[\"closure_file_count\"]==config[\"expected_source_closure\"]==1071\n           and sum(row[\"size\"] for row in source.values())==freeze[\"source_bytes\"],\n           \"complete frozen candidate map differs\")\n         authority_raw,_=regular(output/\"source-authority-expanded.json\")\n         authority=json.loads(authority_raw)\n+        require(authority[\"closure_file_count\"]==1087\n+          and len(authority[\"source_authority\"])+1==1087\n-        require(authority[\"closure_file_count\"]==1071\n-          and len(authority[\"source_authority\"])+1==1071\n           and sorted(authority[\"source_authority\"])==config[\"expected_authority_paths\"]\n           and all(name in source and source[name][\"sha256\"]==value\n                   for name,value in authority[\"source_authority\"].items()),\n@@ -232,7 +232,7 @@\n         index_record=json.loads(index_raw)\n         require(freeze[\"deterministic_index\"]=={\"path\":str(output/\"deterministic-index.json\"),\n             \"bytes\":len(index_raw),\"sha256\":sha(index_raw)}\n+          and index_record[\"tree\"]==freeze[\"tree\"] and index_record[\"source_count\"]==3284\n-          and index_record[\"tree\"]==freeze[\"tree\"] and index_record[\"source_count\"]==3268\n           and index_record[\"changed_paths\"]==changed_paths\n           and index_record[\"objects_written\"]=={\n             name:source[name][\"git_blob\"] for name in changed_paths}\n@@ -255,7 +255,7 @@\n               and projection[\"files\"][name]=={**row,\"artifact_relative_path\":\"Hepta-metadata-attempt01/\"+name},\n               \"publication bytes/modes differ: \"+name)\n             publication.append(\"Hepta-metadata-attempt01/\"+name)\n+        require(summary[\"generation_rounds\"]==2 and summary[\"generation_commands\"]==18\n-        require(summary[\"generation_rounds\"]==2 and summary[\"generation_commands\"]==12\n           and summary[\"idempotent\"] is True and summary[\"core_import_closure_exact\"] is True\n           and summary[\"qualification_pass\"] is False\n           and summary[\"prior_qualification_inherited\"] is False,\n@@ -269,7 +269,8 @@\n             captured_reference(task,command[\"stdout\"])\n             captured_reference(task,command[\"stderr\"])\n         for field in (\"source_manifest\",\"patch\",\"generated_authority\",\"actual_loader\",\n+                      \"component_capacity\",\"packet_component_capacity\",\"borrowed_object_capacity\",\n+                      \"borrowed_frontend_capacity\",\"borrowed_linker_capacity\",\"deferred_source_qualification\",\n-                      \"component_capacity\",\"packet_component_capacity\",\"deferred_source_qualification\",\n                       \"publication_projection\",\"deterministic_index\",\"generated_output_inventory\"):\n             captured_reference(task,freeze[field])\n         loader=json.loads(regular(output/\"actual-loader-inventory.json\")[0])\n@@ -312,6 +313,8 @@\n       md+\"actual-loader-inventory.json\",md+\"authoring-ast.json\",\n       md+\"helper-module-component-capacity.json\",md+\"deferred-source-qualification.json\",\n       md+\"packet-module-component-capacity.json\",\n+      md+\"borrowed-object-component-capacity.json\",md+\"borrowed-frontend-component-capacity.json\",\n+      md+\"borrowed-linker-component-capacity.json\",\n       md+\"private-capacity-probe.json\",\"evidence/preparation/input-adaptation.json\"]\n     # Small complete original command streams are useful; larger Git listings,\n     # full maps/patches and generated source files remain in the original artifact.\ndiff --git a/audit-controller/github_unified_metadata_workload_v1.py b/audit-controller/github_unified_metadata_workload_v1.py\nindex cd6fa91050d725c747a7fa08690040aae5846965..78b1545266571defd2d4b9d4d48924af2e56a7c7 100644\n--- a/audit-controller/github_unified_metadata_workload_v1.py\n+++ b/audit-controller/github_unified_metadata_workload_v1.py\n@@ -1,4 +1,4 @@\n+\"\"\"Independent metadata for exact9e6 plus65 reviewed authors; no qualification is inherited.\"\"\"\n-\"\"\"Independent metadata for exact9e6 plus50 reviewed authors; no qualification is inherited.\"\"\"\n from __future__ import annotations\n import ast\n from hashlib import sha1, sha256\n@@ -426,21 +426,25 @@\n             ast_rows.append({\"path\": row[\"path\"], \"test_executed\": False})\n     create(OUT / \"authoring-ast.json\", wire(ast_rows))\n     core_closure()\n+    # Only affected official authoring commands are run here. The complete77-component\n-    # Only affected official authoring commands are run here. The complete74-component\n     # loop and full Core qualification remain unmodified in the product workflow.\n     component_order = CONFIG[\"official_generator_order\"]\n+    require(type(component_order) is list and len(component_order) == 77\n+            and len(set(component_order)) == 77,\n+            \"exact 72 retained plus five reviewed module generator additions required\")\n-    require(type(component_order) is list and len(component_order) == 74\n-            and len(set(component_order)) == 74,\n-            \"exact 72 retained plus helper object and packet frontend generator order required\")\n     workflow = (ROOT / \".github/workflows/hia-core.yml\").read_text()\n     actual_order = workflow.split(\"for component in \", 1)[1].split(\"; do\", 1)[0].split()\n     require(actual_order == component_order, \"official source loop differs\")\n     old_workflow = (donor / \".github/workflows/hia-core.yml\").read_text()\n     old_order = old_workflow.split(\"for component in \", 1)[1].split(\"; do\", 1)[0].split()\n     require(len(old_order) == 72 and [name for name in component_order\n+            if name not in {\"scalar_helper_module_object\", \"scalar_helper_module_frontend\",\n+                            \"borrowed_module_object\", \"borrowed_module_frontend\", \"borrowed_module_linker\"}] == old_order\n-            if name not in {\"scalar_helper_module_object\", \"scalar_helper_module_frontend\"}] == old_order\n             and component_order.count(\"scalar_helper_module_object\") == 1\n             and component_order.count(\"scalar_helper_module_frontend\") == 1\n+            and component_order.count(\"borrowed_module_object\") == 1\n+            and component_order.count(\"borrowed_module_frontend\") == 1\n+            and component_order.count(\"borrowed_module_linker\") == 1\n             and component_order.count(\"scalar_module_object\") == 1\n             and component_order.count(\"selfhost_keyword_modules\") == 1,\n             \"retained official component order changed\")\n@@ -450,20 +454,23 @@\n     old_generators = {\"tools/generate_hia_\" + name + \".py\" for name in old_order}\n     require(len(old_hia) == CONFIG[\"retained_hia_count\"], \"retained HIA inventory differs\")\n     paths |= set(CONFIG[\"derived_paths\"])\n+    require(len(paths) == CONFIG[\"expected_candidate_file_count\"] == 3284,\n-    require(len(paths) == CONFIG[\"expected_candidate_file_count\"] == 3268,\n             \"expected complete unified source path count differs\")\n     arguments = [\n         [\"-B\", \"tools/generate_hia_agent_native_contract.py\"],\n         [\"-B\", \"-m\", \"tools.generate_hia_scalar_helper_module_object\"],\n         [\"-B\", \"-m\", \"tools.generate_hia_scalar_helper_module_frontend\"],\n+        [\"-B\", \"-m\", \"tools.generate_hia_borrowed_module_object\"],\n+        [\"-B\", \"-m\", \"tools.generate_hia_borrowed_module_frontend\"],\n+        [\"-B\", \"-m\", \"tools.generate_hia_borrowed_module_linker\"],\n         [\"-B\", \"-m\", \"tools.generate_hia_agent_journal\"],\n         [\"-B\", \"tests/test_hia_selfhost_language_coverage.py\", \"--generate-inventory\"],\n         [\"-B\", \"tools/generate_hia_selfhost_contract.py\"],\n     ]\n     require(arguments == CONFIG[\"generation_arguments\"],\n+            \"nine reviewed official generation commands differ\")\n-            \"six reviewed official generation commands differ\")\n     generation = [[sys.executable, *command] for command in arguments]\n+    require(CONFIG[\"official_generation_commands_per_round\"] == len(generation) == 9,\n-    require(CONFIG[\"official_generation_commands_per_round\"] == len(generation) == 6,\n             \"scoped official generation count differs\")\n     round_maps = []\n     for iteration in (1, 2):\n@@ -487,12 +494,15 @@\n         \"docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json\",\n         \"examples/hia_bootstrap/agent_journal.hepta\",\n         \"examples/hia_bootstrap/scalar_helper_module_object.hepta\",\n+        \"examples/hia_bootstrap/scalar_helper_module_frontend.hepta\",\n+        \"examples/hia_bootstrap/borrowed_module_object.hepta\",\n+        \"examples/hia_bootstrap/borrowed_module_frontend.hepta\",\n+        \"examples/hia_bootstrap/borrowed_module_linker.hepta\"},\n+        \"exact ten generated paths required\")\n-        \"examples/hia_bootstrap/scalar_helper_module_frontend.hepta\"},\n-        \"exact seven generated paths required\")\n     require(all(row[\"path\"] in written and written[row[\"path\"]][\"sha256\"] == row[\"after\"][\"sha256\"]\n                 for row in changes), \"authored bytes changed\")\n+    require(len([name for name in paths if name.endswith(\".hepta\")]) == len(old_hia) + 5,\n+            \"only the five reviewed helper and borrowed HIA components are new\")\n-    require(len([name for name in paths if name.endswith(\".hepta\")]) == len(old_hia) + 2,\n-            \"only the reviewed helper object and packet frontend HIA components are new\")\n     require(all(round_maps[1][path] == expected[path] for path in unchanged_paths),\n             \"retained HIA/compiler/generator/package sources changed\")\n     create(OUT / \"retained-source-preservation.json\", wire({\n@@ -522,6 +532,9 @@\n     run([sys.executable, \"-B\", \"tools/generate_hia_selfhost_contract.py\", \"--check\"], cwd=ROOT)\n     run([sys.executable, \"-B\", \"-m\", \"tools.generate_hia_scalar_helper_module_object\", \"--check\"], cwd=ROOT)\n     run([sys.executable, \"-B\", \"-m\", \"tools.generate_hia_scalar_helper_module_frontend\", \"--check\"], cwd=ROOT)\n+    run([sys.executable, \"-B\", \"-m\", \"tools.generate_hia_borrowed_module_object\", \"--check\"], cwd=ROOT)\n+    run([sys.executable, \"-B\", \"-m\", \"tools.generate_hia_borrowed_module_frontend\", \"--check\"], cwd=ROOT)\n+    run([sys.executable, \"-B\", \"-m\", \"tools.generate_hia_borrowed_module_linker\", \"--check\"], cwd=ROOT)\n     capacity_inspector = \"\"\"import json,sys\n from pathlib import Path\n from hashlib import sha256\n@@ -561,6 +574,12 @@\n                               \"helper-module-component-capacity.json\")\n     record_component_capacity(\"examples/hia_bootstrap/scalar_helper_module_frontend.hepta\",\n                               \"packet-module-component-capacity.json\")\n+    record_component_capacity(\"examples/hia_bootstrap/borrowed_module_object.hepta\",\n+                              \"borrowed-object-component-capacity.json\")\n+    record_component_capacity(\"examples/hia_bootstrap/borrowed_module_frontend.hepta\",\n+                              \"borrowed-frontend-component-capacity.json\")\n+    record_component_capacity(\"examples/hia_bootstrap/borrowed_module_linker.hepta\",\n+                              \"borrowed-linker-component-capacity.json\")\n     loader = \"\"\"import json,sys,unittest\n from pathlib import Path\n root=Path(sys.argv[1]);sys.path.insert(0,str(root))\n@@ -598,9 +617,9 @@\n     changed_for_index = sorted(path for path, row in after.items()\n                                if expected.get(path) != row)\n     require(set(CONFIG[\"authoring_paths\"]) <= set(changed_for_index) <= allowed\n+            and len(CONFIG[\"authoring_paths\"]) == 65 and len(allowed) == 75\n-            and len(CONFIG[\"authoring_paths\"]) == 50 and len(allowed) == 57\n             and sorted(allowed) == CONFIG[\"allowed_source_changes\"],\n+            \"deterministic index must contain all65 authors and only ten allowed derived outputs\")\n-            \"deterministic index must contain all50 authors and only seven allowed derived outputs\")\n     unchanged_derived = sorted(set(CONFIG[\"derived_paths\"]) - set(changed_for_index))\n     actual_hashes = []\n     for path in changed_for_index:\n@@ -723,7 +742,7 @@\n     authority_record = json.loads(authority_raw)\n     authority = authority_record[\"source_authority\"]\n     require(sorted(authority) == CONFIG[\"expected_authority_paths\"]\n+            and len(authority) + 1 == CONFIG[\"expected_source_closure\"] == 1087,\n-            and len(authority) + 1 == CONFIG[\"expected_source_closure\"] == 1071,\n             \"complete new authority path set or denominator differs\")\n     require(all(path in after and after[path][\"sha256\"] == value\n                 for path, value in authority.items()), \"actual expanded authority differs\")\n@@ -791,6 +810,9 @@\n         \"generated_output_inventory\": artifact(OUT / \"generated-output-inventory.json\"),\n         \"component_capacity\": artifact(OUT / \"helper-module-component-capacity.json\"),\n         \"packet_component_capacity\": artifact(OUT / \"packet-module-component-capacity.json\"),\n+        \"borrowed_object_capacity\": artifact(OUT / \"borrowed-object-component-capacity.json\"),\n+        \"borrowed_frontend_capacity\": artifact(OUT / \"borrowed-frontend-component-capacity.json\"),\n+        \"borrowed_linker_capacity\": artifact(OUT / \"borrowed-linker-component-capacity.json\"),\n         \"deferred_source_qualification\": artifact(OUT / \"deferred-source-qualification.json\"),\n         \"donor_actual_index_tree\": donor_index_tree, \"donor_actual_head\": head_before.decode(\"ascii\")}\n     publication_paths = sorted(allowed)\n@@ -816,7 +838,7 @@\n     return {\"status\": \"PASS\", \"scope\": \"METADATA_ONLY_NOT_QUALIFICATION\",\n             \"candidate\": frozen, \"actual_loader\": loaded[\"rows\"],\n             \"generation_rounds\": 2, \"generation_commands\": 2 * len(generation),\n+            \"final_checker_commands\": 6, \"capacity_inspector_commands\": 5,\n-            \"final_checker_commands\": 3, \"capacity_inspector_commands\": 2,\n             \"authority_inspector_commands\": 1, \"loader_commands\": 1,\n             \"idempotent\": True, \"core_import_closure_exact\": True,\n             \"core_source_qualification\": deferred_core, \"qualification_pass\": False,\ndiff --git a/audit-controller/github_unified_prepare_v1.py b/audit-controller/github_unified_prepare_v1.py\nindex c0782241cd76fe60343e6a4defc491921ef6729e..48cc412b17a82f252b2d992ea56006fc77be6839 100644\n--- a/audit-controller/github_unified_prepare_v1.py\n+++ b/audit-controller/github_unified_prepare_v1.py\n@@ -4,9 +4,9 @@\n from pathlib import Path,PurePosixPath\n BASE=\"9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1\"\n TREE=\"aecd65cf36d4d9ad3096b9f843591550da30e7f4\"\n-PAYLOAD_BLOB=\"92c0b7f8c73b89ce6450716094409db622074fac\"\n-PAYLOAD_SHA=\"9856fb3615ca8ec5d42094d3b9a3ea8e3982881616c395d03159cd09b79b5ef0\"\n-PAYLOAD_SIZE=1304027\n+PAYLOAD_BLOB=\"fb32c1ca9cc061d2d7c481a0cc369cbb5f0466e3\"\n+PAYLOAD_SHA=\"79aa892ded4b639ad91363057458d0c496d5b304bac38480ba35fdb3e64b010f\"\n+PAYLOAD_SIZE=1537876\n CONTROLLER_PARENT=BASE\n BASE_MAP_SHA=\"3dcde60cb206ba4bba2b316e53d975964e9b36194cbf72eac6099a35c75cb1e8\"\n BASE_MAP_SIZE=808843\n@@ -79,7 +79,7 @@\n     require(os.environ.get(\"GITHUB_ACTIONS\")==\"true\"\n       and os.environ.get(\"GITHUB_REPOSITORY\")==\"TrillionniumFoundation/Hepta\"\n       and os.environ.get(\"GITHUB_EVENT_NAME\")==\"push\"\n-      and os.environ.get(\"GITHUB_REF\")==\"refs/heads/audit/typed-workspace-packet-v4-metadata-a6095\",\n+      and os.environ.get(\"GITHUB_REF\")==\"refs/heads/audit/typed-workspace-borrowed-resource-metadata-a6095\",\n       \"explicit reviewed controller-only branch push required\")\n     require(sys.version_info[:3]==(3,14,10) and platform.system()==\"Linux\"\n       and platform.machine()==\"x86_64\" and sys.byteorder==\"little\"\n@@ -155,12 +155,12 @@\n       and original_config[\"base_manifest_sha256\"]==BASE_MAP_SHA\n       and original_config[\"base_manifest_bytes\"]==BASE_MAP_SIZE\n       and original_config[\"base_manifest_git_blob\"]==BASE_MAP_BLOB\n-      and len(original_config[\"changes\"])==50 and len(original_config[\"derived_paths\"])==7\n-      and original_config[\"expected_candidate_file_count\"]==3268\n-      and original_config[\"expected_source_closure\"]==1071\n+      and len(original_config[\"changes\"])==65 and len(original_config[\"derived_paths\"])==10\n+      and original_config[\"expected_candidate_file_count\"]==3284\n+      and original_config[\"expected_source_closure\"]==1087\n       and original_config[\"authoring_paths\"]==manifest[\"authored_paths\"]\n       and original_config[\"derived_paths\"]==manifest[\"official_generated_paths\"],\n-      \"exact50-author/seven-derived source-bound/unbound-environment template required\")\n+      \"exact65-author/ten-derived source-bound/unbound-environment template required\")\n     changes={}\n     for row in original_config[\"changes\"]:\n         name=safe(row[\"path\"]);data=row[\"content\"].encode(\"utf-8\")\n",
+      "scope": "Workflow/collector/workload/prepare only. Full six-file patch also includes exact manifest and complete author-input deltas."
+    },
+    {
+      "path": ".github/workflows/hia-typed-workspace-unified-metadata-a6095.yml",
+      "before": {
+        "bytes": 14128,
+        "sha256": "d7ce5816c48f10be353ecb2998c6fe9572bec49914f7abce981690814af05c74",
+        "git_blob": "2fd4e40d22992750d19a1ade15521388635719e8"
+      },
+      "after": {
+        "bytes": 17594,
+        "sha256": "2096cb94aacade226ae848794452791be8a9a4b466522b51d95c4ce957f2702d",
+        "git_blob": "03ed5f7e91879588a7c3c02254c54f62b8c57a4f"
+      }
+    },
+    {
+      "path": "audit-controller/github_unified_collect_v1.py",
+      "before": {
+        "bytes": 26920,
+        "sha256": "2b7e0ed9482184e7ce772affe8c902cf1c43bbbb00d093cbfbee25c48fc1aba8",
+        "git_blob": "bb70c8892eea165a682b2497a021405d8355121d"
+      },
+      "after": {
+        "bytes": 27179,
+        "sha256": "2f25805b7be802d9e178257015a72f9cb4386c1dc98c308514f4bfb33d3bd664",
+        "git_blob": "e3341b79641be7ffa9c57eea56d3f2405990d160"
+      }
+    },
+    {
+      "path": "audit-controller/github_unified_metadata_launcher_v1.py",
+      "before": {
+        "bytes": 5302,
+        "sha256": "a377ba76f0ae90aba9ffd5d8ebe92bbe52d204a4da1b2b97cd2e7fb8928ad20b",
+        "git_blob": "86ce1a7519b78f99c0f1a84516acf001ed340fd6"
+      },
+      "after": {
+        "bytes": 5302,
+        "sha256": "a377ba76f0ae90aba9ffd5d8ebe92bbe52d204a4da1b2b97cd2e7fb8928ad20b",
+        "git_blob": "86ce1a7519b78f99c0f1a84516acf001ed340fd6"
+      }
+    },
+    {
+      "path": "audit-controller/github_unified_metadata_workload_v1.py",
+      "before": {
+        "bytes": 50005,
+        "sha256": "0d000178e082a829c474c8ce546add0c75388dd3bb37c99cced1ad64e2d0e389",
+        "git_blob": "cd6fa91050d725c747a7fa08690040aae5846965"
+      },
+      "after": {
+        "bytes": 51776,
+        "sha256": "63e74e1356320eda73ac99483f059dc90cd3234fedbb5dd06d7b29bdd74ed3c5",
+        "git_blob": "78b1545266571defd2d4b9d4d48924af2e56a7c7"
+      }
+    },
+    {
+      "path": "audit-controller/github_unified_prepare_v1.py",
+      "before": {
+        "bytes": 23960,
+        "sha256": "d9783b1b0c820aa16fe2520a091cfeb37af83d36999c07486b66c5ca047942ee",
+        "git_blob": "c0782241cd76fe60343e6a4defc491921ef6729e"
+      },
+      "after": {
+        "bytes": 23967,
+        "sha256": "53e86bfce95eb8b57a10ad31f091d106f872b57107e05b200c95ad0e07a8a6fe",
+        "git_blob": "48cc412b17a82f252b2d992ea56006fc77be6839"
+      }
+    },
+    {
+      "path": "audit-controller/method-manifest.json",
+      "before": {
+        "bytes": 40461,
+        "sha256": "71c62cc9047ff33040b5736acb4b191e6222f9df7c9cc131f9b7f203aad2ee54",
+        "git_blob": "f2eb47686b277b626813012d3a8e0152d889b309"
+      },
+      "after": {
+        "bytes": 61452,
+        "sha256": "46894c22578a944bc8b64fa68b94da4d66d598b6c03a44456ff6705015a5ec9b",
+        "git_blob": "d505ea69a9e0cc3ec035e9a6b674df36bfb55cd4"
+      }
+    },
+    {
+      "path": "audit-controller/sealed-inputs/base-source-manifest.json",
+      "before": {
+        "bytes": 808843,
+        "sha256": "3dcde60cb206ba4bba2b316e53d975964e9b36194cbf72eac6099a35c75cb1e8",
+        "git_blob": "8c0e155a637eedbf1a38b840c9587e3a55ae51fb",
+        "content_transport": "EXACT_FULL_GIT_BLOB_REFERENCE_NO_TRUNCATION",
+        "repository": "TrillionniumFoundation/Hepta",
+        "full_GET_verified": true
+      },
+      "after": {
+        "bytes": 808843,
+        "sha256": "3dcde60cb206ba4bba2b316e53d975964e9b36194cbf72eac6099a35c75cb1e8",
+        "git_blob": "8c0e155a637eedbf1a38b840c9587e3a55ae51fb",
+        "content_transport": "EXACT_FULL_GIT_BLOB_REFERENCE_NO_TRUNCATION",
+        "repository": "TrillionniumFoundation/Hepta",
+        "full_GET_verified": true
+      }
+    },
+    {
+      "path": "audit-controller/sealed-inputs/unified-authoring-input.json",
+      "before": {
+        "bytes": 1304027,
+        "sha256": "9856fb3615ca8ec5d42094d3b9a3ea8e3982881616c395d03159cd09b79b5ef0",
+        "git_blob": "92c0b7f8c73b89ce6450716094409db622074fac",
+        "content_transport": "EXACT_FULL_GIT_BLOB_REFERENCE_NO_TRUNCATION",
+        "repository": "TrillionniumFoundation/Hepta",
+        "full_GET_verified": true
+      },
+      "after": {
+        "bytes": 1537876,
+        "sha256": "79aa892ded4b639ad91363057458d0c496d5b304bac38480ba35fdb3e64b010f",
+        "git_blob": "fb32c1ca9cc061d2d7c481a0cc369cbb5f0466e3",
+        "content_transport": "EXACT_FULL_GIT_BLOB_REFERENCE_NO_TRUNCATION",
+        "repository": "TrillionniumFoundation/Hepta",
+        "full_GET_verified": true
+      }
+    }
+  ],
+  "actual_source": {
+    "controller_before": {
+      "commit": "cb1d421ce91bce978822610627dc5e8876c2b685",
+      "tree": "8a5250344e105523adac3b493df31e66b92f0abf",
+      "sole_parent": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+      "complete_tree": true
+    },
+    "source_preview": {
+      "commit": "33bc191ca295e12ed76ba5a9aa47ca5d87f0d752",
+      "tree": "53b0c6b84987495ee95d0b86e0f85cadc1acf37c",
+      "sole_parent": "aa089d4355f186012282455df34b366225802443",
+      "branch": "audit/hia-borrowed-resource-modules-a6095",
+      "files": 3279,
+      "bytes": 85674995,
+      "source_review_only": true,
+      "generated_product": false,
+      "qualification": false,
+      "description_parent": {
+        "commit": "aa089d4355f186012282455df34b366225802443",
+        "tree": "b563586ccf3fc0a80f675375c41a889ac0dfb391",
+        "sole_parent": "fd3d7c0e84352f8f3d70cb82a21d88d37b669841"
+      }
+    },
+    "product_parent": {
+      "commit": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+      "tree": "aecd65cf36d4d9ad3096b9f843591550da30e7f4",
+      "files": 3237,
+      "source_bytes": 85070975
+    },
+    "independent_actual_tree_checks": {
+      "cb1d_entries": 12,
+      "cb1d_blobs": 8,
+      "author_entries": 3596,
+      "author_blobs": 3279,
+      "all_paths_modes_sizes_blobs_match": true
+    },
+    "actual_original_API_small": [
+      {
+        "name": "cb1d-commit",
+        "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/cb1d421ce91bce978822610627dc5e8876c2b685",
+        "raw": "{\"sha\":\"cb1d421ce91bce978822610627dc5e8876c2b685\",\"node_id\":\"C_kwDOVVyclNoAKGNiMWQ0MjFjZTkxYmNlOTc4ODIyNjEwNjI3ZGM1ZTg4NzZjMmI2ODU\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/cb1d421ce91bce978822610627dc5e8876c2b685\",\"html_url\":\"https://github.com/TrillionniumFoundation/Hepta/commit/cb1d421ce91bce978822610627dc5e8876c2b685\",\"author\":{\"name\":\"Qian QI\",\"email\":\"102159240+ProfHepta@users.noreply.github.com\",\"date\":\"2026-12-13T09:49:04Z\"},\"committer\":{\"name\":\"Qian QI\",\"email\":\"102159240+ProfHepta@users.noreply.github.com\",\"date\":\"2026-12-13T09:49:04Z\"},\"tree\":{\"sha\":\"8a5250344e105523adac3b493df31e66b92f0abf\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/8a5250344e105523adac3b493df31e66b92f0abf\"},\"message\":\"audit: verify packet v4 authoring in isolated metadata controller\\n\\nBind all 50 authored inputs and seven allowed generated outputs to exact reviewed sources. Preserve original qualification gates and budgets; metadata does not qualify the product.\",\"parents\":[{\"sha\":\"9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1\",\"html_url\":\"https://github.com/TrillionniumFoundation/Hepta/commit/9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1\"}],\"verification\":{\"verified\":false,\"reason\":\"unsigned\",\"signature\":null,\"payload\":null,\"verified_at\":null}}",
+        "value": {
+          "sha": "cb1d421ce91bce978822610627dc5e8876c2b685",
+          "node_id": "C_kwDOVVyclNoAKGNiMWQ0MjFjZTkxYmNlOTc4ODIyNjEwNjI3ZGM1ZTg4NzZjMmI2ODU",
+          "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/cb1d421ce91bce978822610627dc5e8876c2b685",
+          "html_url": "https://github.com/TrillionniumFoundation/Hepta/commit/cb1d421ce91bce978822610627dc5e8876c2b685",
+          "author": {
+            "name": "Qian QI",
+            "email": "102159240+ProfHepta@users.noreply.github.com",
+            "date": "2026-12-13T09:49:04Z"
+          },
+          "committer": {
+            "name": "Qian QI",
+            "email": "102159240+ProfHepta@users.noreply.github.com",
+            "date": "2026-12-13T09:49:04Z"
+          },
+          "tree": {
+            "sha": "8a5250344e105523adac3b493df31e66b92f0abf",
+            "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/8a5250344e105523adac3b493df31e66b92f0abf"
+          },
+          "message": "audit: verify packet v4 authoring in isolated metadata controller\n\nBind all 50 authored inputs and seven allowed generated outputs to exact reviewed sources. Preserve original qualification gates and budgets; metadata does not qualify the product.",
+          "parents": [
+            {
+              "sha": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+              "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+              "html_url": "https://github.com/TrillionniumFoundation/Hepta/commit/9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1"
+            }
+          ],
+          "verification": {
+            "verified": false,
+            "reason": "unsigned",
+            "signature": null,
+            "payload": null,
+            "verified_at": null
+          }
+        },
+        "identity": {
+          "bytes": 1422,
+          "sha256": "5481d24c0152bf1c10e9ef6f6090d246353733ee7972dbbe0621429037d276ed",
+          "git_blob": "1f7d50d8236de62f532659a2d9b7f4923e8b7147"
+        }
+      },
+      {
+        "name": "cb1d-tree",
+        "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/8a5250344e105523adac3b493df31e66b92f0abf?recursive=1",
+        "raw": "{\"sha\":\"8a5250344e105523adac3b493df31e66b92f0abf\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/8a5250344e105523adac3b493df31e66b92f0abf\",\"tree\":[{\"path\":\".github\",\"mode\":\"040000\",\"type\":\"tree\",\"sha\":\"a6b7e6beb57ec8d25d1825ba03ecc058bd33bdf1\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/a6b7e6beb57ec8d25d1825ba03ecc058bd33bdf1\"},{\"path\":\".github/workflows\",\"mode\":\"040000\",\"type\":\"tree\",\"sha\":\"dcf4efe62c481146b3ac585744391524f83cdaad\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/dcf4efe62c481146b3ac585744391524f83cdaad\"},{\"path\":\".github/workflows/hia-typed-workspace-unified-metadata-a6095.yml\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"2fd4e40d22992750d19a1ade15521388635719e8\",\"size\":14128,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/2fd4e40d22992750d19a1ade15521388635719e8\"},{\"path\":\"audit-controller\",\"mode\":\"040000\",\"type\":\"tree\",\"sha\":\"d38f234c67c855e56990b45c96842169fe41a067\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/d38f234c67c855e56990b45c96842169fe41a067\"},{\"path\":\"audit-controller/github_unified_collect_v1.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"bb70c8892eea165a682b2497a021405d8355121d\",\"size\":26920,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/bb70c8892eea165a682b2497a021405d8355121d\"},{\"path\":\"audit-controller/github_unified_metadata_launcher_v1.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"86ce1a7519b78f99c0f1a84516acf001ed340fd6\",\"size\":5302,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/86ce1a7519b78f99c0f1a84516acf001ed340fd6\"},{\"path\":\"audit-controller/github_unified_metadata_workload_v1.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"cd6fa91050d725c747a7fa08690040aae5846965\",\"size\":50005,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/cd6fa91050d725c747a7fa08690040aae5846965\"},{\"path\":\"audit-controller/github_unified_prepare_v1.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"c0782241cd76fe60343e6a4defc491921ef6729e\",\"size\":23960,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/c0782241cd76fe60343e6a4defc491921ef6729e\"},{\"path\":\"audit-controller/method-manifest.json\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"f2eb47686b277b626813012d3a8e0152d889b309\",\"size\":40461,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/f2eb47686b277b626813012d3a8e0152d889b309\"},{\"path\":\"audit-controller/sealed-inputs\",\"mode\":\"040000\",\"type\":\"tree\",\"sha\":\"1b6c87bec35d29515a72aea072aa301e45c3d33d\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/1b6c87bec35d29515a72aea072aa301e45c3d33d\"},{\"path\":\"audit-controller/sealed-inputs/base-source-manifest.json\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"8c0e155a637eedbf1a38b840c9587e3a55ae51fb\",\"size\":808843,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/8c0e155a637eedbf1a38b840c9587e3a55ae51fb\"},{\"path\":\"audit-controller/sealed-inputs/unified-authoring-input.json\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"92c0b7f8c73b89ce6450716094409db622074fac\",\"size\":1304027,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/92c0b7f8c73b89ce6450716094409db622074fac\"}],\"truncated\":false}",
+        "value": {
+          "sha": "8a5250344e105523adac3b493df31e66b92f0abf",
+          "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/8a5250344e105523adac3b493df31e66b92f0abf",
+          "tree": [
+            {
+              "path": ".github",
+              "mode": "040000",
+              "type": "tree",
+              "sha": "a6b7e6beb57ec8d25d1825ba03ecc058bd33bdf1",
+              "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/a6b7e6beb57ec8d25d1825ba03ecc058bd33bdf1"
+            },
+            {
+              "path": ".github/workflows",
+              "mode": "040000",
+              "type": "tree",
+              "sha": "dcf4efe62c481146b3ac585744391524f83cdaad",
+              "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/dcf4efe62c481146b3ac585744391524f83cdaad"
+            },
+            {
+              "path": ".github/workflows/hia-typed-workspace-unified-metadata-a6095.yml",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "2fd4e40d22992750d19a1ade15521388635719e8",
+              "size": 14128,
+              "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/2fd4e40d22992750d19a1ade15521388635719e8"
+            },
+            {
+              "path": "audit-controller",
+              "mode": "040000",
+              "type": "tree",
+              "sha": "d38f234c67c855e56990b45c96842169fe41a067",
+              "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/d38f234c67c855e56990b45c96842169fe41a067"
+            },
+            {
+              "path": "audit-controller/github_unified_collect_v1.py",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "bb70c8892eea165a682b2497a021405d8355121d",
+              "size": 26920,
+              "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/bb70c8892eea165a682b2497a021405d8355121d"
+            },
+            {
+              "path": "audit-controller/github_unified_metadata_launcher_v1.py",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "86ce1a7519b78f99c0f1a84516acf001ed340fd6",
+              "size": 5302,
+              "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/86ce1a7519b78f99c0f1a84516acf001ed340fd6"
+            },
+            {
+              "path": "audit-controller/github_unified_metadata_workload_v1.py",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "cd6fa91050d725c747a7fa08690040aae5846965",
+              "size": 50005,
+              "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/cd6fa91050d725c747a7fa08690040aae5846965"
+            },
+            {
+              "path": "audit-controller/github_unified_prepare_v1.py",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "c0782241cd76fe60343e6a4defc491921ef6729e",
+              "size": 23960,
+              "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/c0782241cd76fe60343e6a4defc491921ef6729e"
+            },
+            {
+              "path": "audit-controller/method-manifest.json",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "f2eb47686b277b626813012d3a8e0152d889b309",
+              "size": 40461,
+              "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/f2eb47686b277b626813012d3a8e0152d889b309"
+            },
+            {
+              "path": "audit-controller/sealed-inputs",
+              "mode": "040000",
+              "type": "tree",
+              "sha": "1b6c87bec35d29515a72aea072aa301e45c3d33d",
+              "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/1b6c87bec35d29515a72aea072aa301e45c3d33d"
+            },
+            {
+              "path": "audit-controller/sealed-inputs/base-source-manifest.json",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "8c0e155a637eedbf1a38b840c9587e3a55ae51fb",
+              "size": 808843,
+              "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/8c0e155a637eedbf1a38b840c9587e3a55ae51fb"
+            },
+            {
+              "path": "audit-controller/sealed-inputs/unified-authoring-input.json",
+              "mode": "100644",
+              "type": "blob",
+              "sha": "92c0b7f8c73b89ce6450716094409db622074fac",
+              "size": 1304027,
+              "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/92c0b7f8c73b89ce6450716094409db622074fac"
+            }
+          ],
+          "truncated": false
+        },
+        "identity": {
+          "bytes": 3282,
+          "sha256": "9a3478d1af2ba46a9cc0252d9d9cc404c26a0e8e1123930bdcefbcba2f2d6d7e",
+          "git_blob": "25ab89ec76fd969139b14e37390c009e7cdd8ea0"
+        }
+      },
+      {
+        "name": "33bc-commit",
+        "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/33bc191ca295e12ed76ba5a9aa47ca5d87f0d752",
+        "raw": "{\"sha\":\"33bc191ca295e12ed76ba5a9aa47ca5d87f0d752\",\"node_id\":\"C_kwDOVVyclNoAKDMzYmMxOTFjYTI5NWUxMmVkNzZiYTVhOWFhNDdjYTVkODdmMGQ3NTI\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/33bc191ca295e12ed76ba5a9aa47ca5d87f0d752\",\"html_url\":\"https://github.com/TrillionniumFoundation/Hepta/commit/33bc191ca295e12ed76ba5a9aa47ca5d87f0d752\",\"author\":{\"name\":\"Qian QI\",\"email\":\"102159240+ProfHepta@users.noreply.github.com\",\"date\":\"2026-12-13T11:35:19Z\"},\"committer\":{\"name\":\"Qian QI\",\"email\":\"102159240+ProfHepta@users.noreply.github.com\",\"date\":\"2026-12-13T11:35:19Z\"},\"tree\":{\"sha\":\"53b0c6b84987495ee95d0b86e0f85cadc1acf37c\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/53b0c6b84987495ee95d0b86e0f85cadc1acf37c\"},\"message\":\"fix(hia): include bounded keyword phase diagnostics in unified candidate [skip ci]\\n\\nIntegrate the exact reviewed diagnostic producer and source controls from 585906d. Preserve the original 38-case matrix, 180-second deadline, cleanup allowance, concurrency and acceptance conditions. The unified source contains 65 author paths; official generation and native qualification remain pending.\",\"parents\":[{\"sha\":\"aa089d4355f186012282455df34b366225802443\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/aa089d4355f186012282455df34b366225802443\",\"html_url\":\"https://github.com/TrillionniumFoundation/Hepta/commit/aa089d4355f186012282455df34b366225802443\"}],\"verification\":{\"verified\":false,\"reason\":\"unsigned\",\"signature\":null,\"payload\":null,\"verified_at\":null}}",
+        "value": {
+          "sha": "33bc191ca295e12ed76ba5a9aa47ca5d87f0d752",
+          "node_id": "C_kwDOVVyclNoAKDMzYmMxOTFjYTI5NWUxMmVkNzZiYTVhOWFhNDdjYTVkODdmMGQ3NTI",
+          "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/33bc191ca295e12ed76ba5a9aa47ca5d87f0d752",
+          "html_url": "https://github.com/TrillionniumFoundation/Hepta/commit/33bc191ca295e12ed76ba5a9aa47ca5d87f0d752",
+          "author": {
+            "name": "Qian QI",
+            "email": "102159240+ProfHepta@users.noreply.github.com",
+            "date": "2026-12-13T11:35:19Z"
+          },
+          "committer": {
+            "name": "Qian QI",
+            "email": "102159240+ProfHepta@users.noreply.github.com",
+            "date": "2026-12-13T11:35:19Z"
+          },
+          "tree": {
+            "sha": "53b0c6b84987495ee95d0b86e0f85cadc1acf37c",
+            "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/53b0c6b84987495ee95d0b86e0f85cadc1acf37c"
+          },
+          "message": "fix(hia): include bounded keyword phase diagnostics in unified candidate [skip ci]\n\nIntegrate the exact reviewed diagnostic producer and source controls from 585906d. Preserve the original 38-case matrix, 180-second deadline, cleanup allowance, concurrency and acceptance conditions. The unified source contains 65 author paths; official generation and native qualification remain pending.",
+          "parents": [
+            {
+              "sha": "aa089d4355f186012282455df34b366225802443",
+              "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/aa089d4355f186012282455df34b366225802443",
+              "html_url": "https://github.com/TrillionniumFoundation/Hepta/commit/aa089d4355f186012282455df34b366225802443"
+            }
+          ],
+          "verification": {
+            "verified": false,
+            "reason": "unsigned",
+            "signature": null,
+            "payload": null,
+            "verified_at": null
+          }
+        },
+        "identity": {
+          "bytes": 1564,
+          "sha256": "7526bd91faa967cb29e590b814ae51d9da4f60a4b2edd97ca9a774508f22f2c5",
+          "git_blob": "3047164c7dedf7b5e50bac1daadf3c5edaacd839"
+        }
+      }
+    ],
+    "actual33bc_tree_original": {
+      "bytes": 985639,
+      "sha256": "0a8bcdbd234e77bab0849ed9e146cc035a14da80cef626ae65479b331fe21954",
+      "git_blob": "4c083df569073c92639bea29cc95e96c053d5d7a",
+      "full_GET_equal": true,
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/53b0c6b84987495ee95d0b86e0f85cadc1acf37c?recursive=1"
+    }
+  },
+  "pure_byte_reconstruction": {
+    "schema": "hepta.audit.pure-v8-frozen-metadata-reconstruction.v1",
+    "controller_before_tree": "8a5250344e105523adac3b493df31e66b92f0abf",
+    "controller_after_tree": "50aeb46bd13c93e00a5e1ed831d7ae3ccfbd7008",
+    "strict_paths": 6,
+    "strict_hunks": 90,
+    "author_count": 65,
+    "derived_count": 10,
+    "publication_count": 75,
+    "published_author_tree": "53b0c6b84987495ee95d0b86e0f85cadc1acf37c",
+    "author_files": 3279,
+    "author_bytes": 85674995,
+    "selectors": 22,
+    "declared_test_IDs": 129,
+    "semantic_tests_executed": 0,
+    "Python_AST_or_generation_executed": false,
+    "generated_product_tree": null,
+    "qualification_pass": false
+  },
+  "logic_patch_reconstruction": {
+    "paths": 4,
+    "hunks": 25,
+    "rows": [
+      {
+        "path": ".github/workflows/hia-typed-workspace-unified-metadata-a6095.yml",
+        "hunks": 5,
+        "before": "2fd4e40d22992750d19a1ade15521388635719e8",
+        "after": "03ed5f7e91879588a7c3c02254c54f62b8c57a4f"
+      },
+      {
+        "path": "audit-controller/github_unified_collect_v1.py",
+        "hunks": 7,
+        "before": "bb70c8892eea165a682b2497a021405d8355121d",
+        "after": "e3341b79641be7ffa9c57eea56d3f2405990d160"
+      },
+      {
+        "path": "audit-controller/github_unified_metadata_workload_v1.py",
+        "hunks": 10,
+        "before": "cd6fa91050d725c747a7fa08690040aae5846965",
+        "after": "78b1545266571defd2d4b9d4d48924af2e56a7c7"
+      },
+      {
+        "path": "audit-controller/github_unified_prepare_v1.py",
+        "hunks": 3,
+        "before": "c0782241cd76fe60343e6a4defc491921ef6729e",
+        "after": "48cc412b17a82f252b2d992ea56006fc77be6839"
+      }
+    ]
+  },
+  "original_helper_prefixes_unchanged": [
+    {
+      "path": "audit-controller/github_unified_prepare_v1.py",
+      "function": "require",
+      "bytes": 65,
+      "sha256": "b509d6553af67925b691064575cc6a44ff58a39778fa364f77eabee150bc6c55"
+    },
+    {
+      "path": "audit-controller/github_unified_prepare_v1.py",
+      "function": "sha",
+      "bytes": 54,
+      "sha256": "63f11ff77698b4c0fd8e72b0a39a921973df984c60fe718f889a4fee3e422ca9"
+    },
+    {
+      "path": "audit-controller/github_unified_prepare_v1.py",
+      "function": "blob",
+      "bytes": 92,
+      "sha256": "5363212b1ae4adcf267bd7dde0a866a2ef96c75ddaf2e036bbbbd099f69bd152"
+    },
+    {
+      "path": "audit-controller/github_unified_prepare_v1.py",
+      "function": "wire",
+      "bytes": 116,
+      "sha256": "8afe49d2fc3607eb19ac02f6f7fa99c3bb00ab343180c89af2954a6ceb61ca49"
+    },
+    {
+      "path": "audit-controller/github_unified_prepare_v1.py",
+      "function": "remaining",
+      "bytes": 152,
+      "sha256": "08c2458642f77416951db95145de1a4b6c4425921a8435eb53d02af597da6b31"
+    },
+    {
+      "path": "audit-controller/github_unified_prepare_v1.py",
+      "function": "create",
+      "bytes": 154,
+      "sha256": "c291dd109f2127a25620a6c32bf048e2d23ddcc63d47a89e2f46aa13ad8a0de8"
+    },
+    {
+      "path": "audit-controller/github_unified_prepare_v1.py",
+      "function": "regular",
+      "bytes": 754,
+      "sha256": "df40328992d1caf35df12a96a011a0ddaca16ff87a79cd0b4efada2009fcadcb"
+    },
+    {
+      "path": "audit-controller/github_unified_prepare_v1.py",
+      "function": "artifact",
+      "bytes": 120,
+      "sha256": "a744a4e8a9f669b8992cecf6192b57a8560c58c7818e38c33c2c1e39cc476e52"
+    },
+    {
+      "path": "audit-controller/github_unified_prepare_v1.py",
+      "function": "safe",
+      "bytes": 313,
+      "sha256": "ced8a8c7b724d582f6553cb0718f778511338b1d5e59d7f4306d36dd2fc6e412"
+    },
+    {
+      "path": "audit-controller/github_unified_prepare_v1.py",
+      "function": "command",
+      "bytes": 1216,
+      "sha256": "cbff5902d1e6c0c6427cbb8b8017fa4df51f6e667231f26b81579abb54f1f98f"
+    },
+    {
+      "path": "audit-controller/github_unified_metadata_workload_v1.py",
+      "function": "require",
+      "bytes": 84,
+      "sha256": "2429c987aa496b6407da2d32d33685b1ebf5dc8b61b5bf95d1f68e0457a22745"
+    },
+    {
+      "path": "audit-controller/github_unified_metadata_workload_v1.py",
+      "function": "wire",
+      "bytes": 158,
+      "sha256": "91883ee63c27ecc41eaa4fa1ebb827f63b9e76c2e19fb2b4fc9ecfb924c39835"
+    },
+    {
+      "path": "audit-controller/github_unified_metadata_workload_v1.py",
+      "function": "create",
+      "bytes": 159,
+      "sha256": "a7487b24ec323d6d24b3c642f23b01b84d943a28dd219c2779cdcbdace0df9c2"
+    },
+    {
+      "path": "audit-controller/github_unified_metadata_workload_v1.py",
+      "function": "artifact",
+      "bytes": 156,
+      "sha256": "ce2c1591ae5d6e7dfa62cb53aa1d926caca2cb9867e7c8316ad153561dc2ec3f"
+    },
+    {
+      "path": "audit-controller/github_unified_metadata_workload_v1.py",
+      "function": "digest",
+      "bytes": 53,
+      "sha256": "d77f209c6ddef0af819a0ac986ec99d566b037357f411dc723be9a1d856d447e"
+    },
+    {
+      "path": "audit-controller/github_unified_metadata_workload_v1.py",
+      "function": "blob",
+      "bytes": 100,
+      "sha256": "55a08c9d516fb87817037a191056d5115b99697fca5f611dcb268be549062d71"
+    },
+    {
+      "path": "audit-controller/github_unified_metadata_workload_v1.py",
+      "function": "remaining",
+      "bytes": 160,
+      "sha256": "435096d167869de484cdbc1ebe495441811de0a6d6ec5964b92ac1169d353bdc"
+    },
+    {
+      "path": "audit-controller/github_unified_metadata_workload_v1.py",
+      "function": "regular",
+      "bytes": 849,
+      "sha256": "bb1abc48a12eb10c4719b21918aba92f97b9f55ae536633591e8e407e4cc17e9"
+    },
+    {
+      "path": "audit-controller/github_unified_metadata_workload_v1.py",
+      "function": "safe_relative",
+      "bytes": 441,
+      "sha256": "2b145573e5173eae46c22851641e5d09c20d458da5010dbac6db4ca08b2bc83d"
+    },
+    {
+      "path": "audit-controller/github_unified_metadata_workload_v1.py",
+      "function": "snapshot",
+      "bytes": 379,
+      "sha256": "ad984e826641e0cf41b5d50f86d729724b5f30ed03b4a0fd95257a812964d4dd"
+    },
+    {
+      "path": "audit-controller/github_unified_metadata_workload_v1.py",
+      "function": "run",
+      "bytes": 2676,
+      "sha256": "3030fd53dee5db93949316ccbe84fc7e8f2165db8f4d8f805ed05e2a4f890de1"
+    },
+    {
+      "path": "audit-controller/github_unified_metadata_workload_v1.py",
+      "function": "git",
+      "bytes": 297,
+      "sha256": "44a55f6f095c8e7448d55589daa6b27eb6b027f1bac700a61df9958d3ce872e5"
+    },
+    {
+      "path": "audit-controller/github_unified_metadata_workload_v1.py",
+      "function": "flattened_alternates",
+      "bytes": 1036,
+      "sha256": "ee2fe1c9cffc6c0eef6826abd539b9ff4e4e82a097c04575b3cf0aedc5ea0d26"
+    },
+    {
+      "path": "audit-controller/github_unified_metadata_workload_v1.py",
+      "function": "index_rows",
+      "bytes": 439,
+      "sha256": "82028adbcaadc63bfd3e9e032d967572d4458ea198aa46674318b9074e9b75a1"
+    },
+    {
+      "path": "audit-controller/github_unified_metadata_workload_v1.py",
+      "function": "core_closure",
+      "bytes": 2255,
+      "sha256": "f440e42247bc0f0b9d4464cb998d936a655aaec04c4d0d46c8cb8dfb7d8158b7"
+    },
+    {
+      "path": "audit-controller/github_unified_metadata_workload_v1.py",
+      "function": "private_capacity_preflight",
+      "bytes": 4065,
+      "sha256": "3c9cb50367dda39372b58092fb5baac04c64f2616efdda49dd73b58153558d83"
+    },
+    {
+      "path": "audit-controller/github_unified_collect_v1.py",
+      "function": "require",
+      "bytes": 65,
+      "sha256": "b509d6553af67925b691064575cc6a44ff58a39778fa364f77eabee150bc6c55"
+    },
+    {
+      "path": "audit-controller/github_unified_collect_v1.py",
+      "function": "sha",
+      "bytes": 54,
+      "sha256": "63f11ff77698b4c0fd8e72b0a39a921973df984c60fe718f889a4fee3e422ca9"
+    },
+    {
+      "path": "audit-controller/github_unified_collect_v1.py",
+      "function": "blob",
+      "bytes": 92,
+      "sha256": "5363212b1ae4adcf267bd7dde0a866a2ef96c75ddaf2e036bbbbd099f69bd152"
+    },
+    {
+      "path": "audit-controller/github_unified_collect_v1.py",
+      "function": "wire",
+      "bytes": 116,
+      "sha256": "8afe49d2fc3607eb19ac02f6f7fa99c3bb00ab343180c89af2954a6ceb61ca49"
+    },
+    {
+      "path": "audit-controller/github_unified_collect_v1.py",
+      "function": "remaining",
+      "bytes": 91,
+      "sha256": "0157c41d94638887c117b0ad6caaaa1c1d21e7f8c0791ad22244177dc6698ab1"
+    },
+    {
+      "path": "audit-controller/github_unified_collect_v1.py",
+      "function": "regular",
+      "bytes": 761,
+      "sha256": "65127f183dbfd2df819cdf00a84d7e0044427e86fe3c5fb559e4b1f52fc1ea23"
+    },
+    {
+      "path": "audit-controller/github_unified_collect_v1.py",
+      "function": "relative",
+      "bytes": 297,
+      "sha256": "28ca3d3464a3aa22fab2e667b5b27d898604c54403912378957646b417b4d5c5"
+    },
+    {
+      "path": "audit-controller/github_unified_collect_v1.py",
+      "function": "record",
+      "bytes": 111,
+      "sha256": "5351e762e13691057617952717e5c4c78c3f5fbaa1d332945cf9b67d5852cc2a"
+    },
+    {
+      "path": "audit-controller/github_unified_collect_v1.py",
+      "function": "line",
+      "bytes": 139,
+      "sha256": "b24e391b8da4492a4de0c12fe527f26446f969b15cbdb7a4cb640733b0697253"
+    },
+    {
+      "path": "audit-controller/github_unified_collect_v1.py",
+      "function": "emit_raw",
+      "bytes": 276,
+      "sha256": "0e14734668faedcfd10c4c94a69316b66ba032152847436c47004bd32680c7de"
+    },
+    {
+      "path": "audit-controller/github_unified_collect_v1.py",
+      "function": "emit",
+      "bytes": 73,
+      "sha256": "c3fe94160092dbacbfc3841a025aeb8eded1dc116ad8c0f54dd104d206d01635"
+    },
+    {
+      "path": "audit-controller/github_unified_collect_v1.py",
+      "function": "frames",
+      "bytes": 455,
+      "sha256": "db846b4a5cc1acabdd1fb1050042002b541c00f681a6ea5971873525ce2d644a"
+    },
+    {
+      "path": "audit-controller/github_unified_collect_v1.py",
+      "function": "create",
+      "bytes": 154,
+      "sha256": "c291dd109f2127a25620a6c32bf048e2d23ddcc63d47a89e2f46aa13ad8a0de8"
+    },
+    {
+      "path": "audit-controller/github_unified_collect_v1.py",
+      "function": "captured_reference",
+      "bytes": 518,
+      "sha256": "29aea53868b3a8741abd90beea1bdb36ca68e016a600de7ccbcf4fbdff344cdb"
+    },
+    {
+      "path": "audit-controller/github_unified_collect_v1.py",
+      "function": "capture_retained",
+      "bytes": 1472,
+      "sha256": "be52631b7d3fb37eec8952c544c8dbae6d597c40f356a9faeca4ab1af26d6041"
+    }
+  ],
+  "original_owner": {
+    "bytes": 17601,
+    "collector_verifies_original_receipt_and_request_bytes": true,
+    "git_blob": "6f600ab75894859b9840c0311cc8891a67b6c53a",
+    "path": "tools/hia_selfhost_process_owner.py",
+    "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+    "unchanged": true
+  },
+  "unchanged_launcher": "86ce1a7519b78f99c0f1a84516acf001ed340fd6",
+  "source_authority": {
+    "source_literal_rows": 867,
+    "source_unique_paths": 856,
+    "source_duplicate_count": 11,
+    "package_python_paths": 230,
+    "authority_exact": 1086,
+    "closure_including_support_self": 1087,
+    "Core_literal": 39,
+    "pre_generation_missing": [
+      "examples/hia_bootstrap/borrowed_module_frontend.hepta",
+      "examples/hia_bootstrap/borrowed_module_linker.hepta",
+      "examples/hia_bootstrap/borrowed_module_object.hepta",
+      "examples/hia_bootstrap/scalar_helper_module_frontend.hepta",
+      "examples/hia_bootstrap/scalar_helper_module_object.hepta"
+    ],
+    "all65authors_in_authority": true,
+    "all65authors_differ_from_base": true,
+    "workflow_exact75source_uploads": 75,
+    "AST_or_loader": false
+  },
+  "source_inventory_review": {
+    "complete65_authored_content_hashes_recomputed": true,
+    "all65_base_before_pins_compared_to_complete3237_base_map": true,
+    "actual_33bc_full3596_tree_entries_3279_blobs_compared": true,
+    "current_generated_product_tree": null,
+    "authored_source_is_not_generated_or_qualified": true,
+    "Core39": "The complete current CORE_ADMISSION_SOURCE_FILES literal matches the input's39 entries and the preceding cb1d list. The original runtime AST-walk/boundary equality check is unchanged and must run under the future metadata; this review did not execute that walk.",
+    "lexical_selector_rows": [
+      {
+        "selector": "tests.test_hia_borrowed_modules_native.BorrowedModuleNativeTests",
+        "path": "tests/test_hia_borrowed_modules_native.py",
+        "class_bases": "unittest.TestCase",
+        "count": 4,
+        "exact_test_ids": [
+          "tests.test_hia_borrowed_modules_native.BorrowedModuleNativeTests.test_actual_f15_to_f37_native_relocation_packet_and_full_u64",
+          "tests.test_hia_borrowed_modules_native.BorrowedModuleNativeTests.test_exact_selection_warm_custody_and_separate_OS_trap_entry",
+          "tests.test_hia_borrowed_modules_native.BorrowedModuleNativeTests.test_native_resource_origin_signature_profile_and_descriptor_refusals",
+          "tests.test_hia_borrowed_modules_native.BorrowedModuleNativeTests.test_owned_lengths_full_u64_checked_shift_and_sixteen_slot_call"
+        ],
+        "source_has_load_tests": false
+      },
+      {
+        "selector": "tests.test_hia_borrowed_modules_native.BorrowedModuleSourceTests",
+        "path": "tests/test_hia_borrowed_modules_native.py",
+        "class_bases": "unittest.TestCase",
+        "count": 5,
+        "exact_test_ids": [
+          "tests.test_hia_borrowed_modules_native.BorrowedModuleSourceTests.test_actual_f15_f37_have_unmodified_bodies_and_real_admitted_shape",
+          "tests.test_hia_borrowed_modules_native.BorrowedModuleSourceTests.test_ambient_and_manifest_text_refuse_before_loading_any_owner",
+          "tests.test_hia_borrowed_modules_native.BorrowedModuleSourceTests.test_independent_packet_extents_explicit_signature_and_installed_resources",
+          "tests.test_hia_borrowed_modules_native.BorrowedModuleSourceTests.test_official_documents_keep_original_compiler_and_JSON_limits",
+          "tests.test_hia_borrowed_modules_native.BorrowedModuleSourceTests.test_old_scalar_profiles_and_real_f47_remain_outside_borrowed_slice"
+        ],
+        "source_has_load_tests": false
+      },
+      {
+        "selector": "tests.test_hia_core_module_graph_native.CoreModuleGraphSourceTests",
+        "path": "tests/test_hia_core_module_graph_native.py",
+        "class_bases": "unittest.TestCase",
+        "count": 3,
+        "exact_test_ids": [
+          "tests.test_hia_core_module_graph_native.CoreModuleGraphSourceTests.test_failed_full_profile_retains_original_child_evidence_before_assertion",
+          "tests.test_hia_core_module_graph_native.CoreModuleGraphSourceTests.test_generation_and_complete_independent_VM_result",
+          "tests.test_hia_core_module_graph_native.CoreModuleGraphSourceTests.test_independent_VM_retains_earlier_import_and_export_refusal_before_late_duplicate"
+        ],
+        "source_has_load_tests": false
+      },
+      {
+        "selector": "tests.test_hia_elf_linker.ElfLinkerSourceTests",
+        "path": "tests/test_hia_elf_linker.py",
+        "class_bases": "unittest.TestCase",
+        "count": 2,
+        "exact_test_ids": [
+          "tests.test_hia_elf_linker.ElfLinkerSourceTests.test_checked_in_linker_and_filter_are_exact_ordinary_Core",
+          "tests.test_hia_elf_linker.ElfLinkerSourceTests.test_common_data_support_has_an_explicit_bounded_contract"
+        ],
+        "source_has_load_tests": false
+      },
+      {
+        "selector": "tests.test_hia_installed_fixture_resources.InstalledFixtureRoleInventoryTests",
+        "path": "tests/test_hia_installed_fixture_resources.py",
+        "class_bases": "unittest.TestCase",
+        "count": 1,
+        "exact_test_ids": [
+          "tests.test_hia_installed_fixture_resources.InstalledFixtureRoleInventoryTests.test_explicit_whole_package_copy_fixtures_cover_all_current_roles"
+        ],
+        "source_has_load_tests": false
+      },
+      {
+        "selector": "tests.test_hia_integrated_workflow.CoreWorkflowContractTests",
+        "path": "tests/test_hia_integrated_workflow.py",
+        "class_bases": "unittest.TestCase",
+        "count": 24,
+        "exact_test_ids": [
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_actual_failure_archive_runs_after_cold_failure_without_continuing_test_steps",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_actual_native_ci_requires_complete_nonempty_execution_and_zero_anomalies",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_actual_native_ci_retains_original_applications_and_all_core_region_controls",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_actual_source_ci_requires_complete_nonempty_execution_and_zero_anomalies",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_actual_source_generator_shell_refuses_mutation_and_first_failed_generator",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_arm64_encoding_ci_retains_source_cold_selection_and_zero_anomalies",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_arm64_object_container_ci_keeps_exact_cold_and_complete_execution",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_arm64_scalar_lowering_ci_keeps_exact_cold_and_complete_execution",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_borrowed_module_CI_keeps_real_owners_profiles_and_cold",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_candidate_budget_ci_requires_complete_bundle_composition_and_zero_anomalies",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_complete_nominal_ci_retains_every_native_owner_and_rejects_incomplete_runs",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_core_arm64_composition_ci_requires_matching_cold_and_complete_execution",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_core_json_arm64_composition_ci_requires_matching_cold_and_complete_execution",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_execution_budget_ci_requires_both_journals_and_zero_anomalies",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_journal_ci_requires_complete_nonempty_execution_and_zero_anomalies",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_native_helper_frontend_ci_retains_prior_owners_and_cold",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_native_helper_packet_CI_preserves_legacy_profiles_and_cold",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_original_core_caller_inventories_match_complete_loaded_tests",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_real_compiler_helper_modules_ci_keeps_v1_and_matching_cold",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_release_install_ci_requires_complete_nonempty_execution_and_zero_anomalies",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_retirement_ci_requires_complete_execution_and_zero_anomalies",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_typed_scalar_modules_ci_retains_generation_cold_and_complete_execution",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_worker_helper_ci_requires_cold_composition_and_zero_anomalies",
+          "tests.test_hia_integrated_workflow.CoreWorkflowContractTests.test_worker_request_ci_requires_complete_nonempty_execution_and_zero_anomalies"
+        ],
+        "source_has_load_tests": false
+      },
+      {
+        "selector": "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleNativeTests",
+        "path": "tests/test_hia_scalar_helper_modules_native.py",
+        "class_bases": "unittest.TestCase",
+        "count": 4,
+        "exact_test_ids": [
+          "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleNativeTests.test_effect_signature_and_v1_namespace_cannot_resolve_each_other",
+          "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleNativeTests.test_helper_fixed_schema_pairing_before_entries_and_warm_custody",
+          "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleNativeTests.test_native_VM_correspondence_full_width_effects_and_atomic_refusal",
+          "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleNativeTests.test_real_compiler_caller_and_callee_full_u64"
+        ],
+        "source_has_load_tests": false
+      },
+      {
+        "selector": "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleSourceTests",
+        "path": "tests/test_hia_scalar_helper_modules_native.py",
+        "class_bases": "unittest.TestCase",
+        "count": 5,
+        "exact_test_ids": [
+          "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleSourceTests.test_Core_VM_declared_effect_symbol_and_atomic_refusals",
+          "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleSourceTests.test_ambient_manifest_key_presence_refuses_before_selection",
+          "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleSourceTests.test_complete_22_word_frame_and_effect_declaration",
+          "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleSourceTests.test_official_generated_helper_and_original_capacities",
+          "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleSourceTests.test_real_original_compiler_functions_are_not_rewritten"
+        ],
+        "source_has_load_tests": false
+      },
+      {
+        "selector": "tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendNativeTests",
+        "path": "tests/test_hia_scalar_helper_native_frontend.py",
+        "class_bases": "unittest.TestCase",
+        "count": 3,
+        "exact_test_ids": [
+          "tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendNativeTests.test_frontend_compiler_schema_and_warm_custody_before_entries",
+          "tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendNativeTests.test_native_frontend_refusal_never_falls_back_or_publishes",
+          "tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendNativeTests.test_real_helpers_native_representation_preserves_objects_and_full_u64"
+        ],
+        "source_has_load_tests": false
+      },
+      {
+        "selector": "tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendSourceTests",
+        "path": "tests/test_hia_scalar_helper_native_frontend.py",
+        "class_bases": "unittest.TestCase",
+        "count": 2,
+        "exact_test_ids": [
+          "tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendSourceTests.test_incomplete_fourth_selection_refuses_before_any_image_mapping",
+          "tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendSourceTests.test_partial_module_representation_does_not_fabricate_or_admit_an_import"
+        ],
+        "source_has_load_tests": false
+      },
+      {
+        "selector": "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketNativeTests",
+        "path": "tests/test_hia_scalar_helper_native_packet.py",
+        "class_bases": "unittest.TestCase",
+        "count": 4,
+        "exact_test_ids": [
+          "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketNativeTests.test_actual_f47_dependency_assembly_remains_rejected_by_helper_object",
+          "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketNativeTests.test_native_original_type_effect_words_names_and_limits",
+          "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketNativeTests.test_real_f98_f96_new_HIA_packet_matches_original_objects_and_full_result",
+          "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketNativeTests.test_reserved_profile_and_actual_identity_refusals_never_publish"
+        ],
+        "source_has_load_tests": false
+      },
+      {
+        "selector": "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests",
+        "path": "tests/test_hia_scalar_helper_native_packet.py",
+        "class_bases": "unittest.TestCase",
+        "count": 5,
+        "exact_test_ids": [
+          "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests.test_explicit_selection_and_empty_ambient_refuse_before_mapping",
+          "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests.test_independent_VM_full_frame_and_real_partial_import_not_admitted",
+          "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests.test_official_source_and_original_compiler_limits",
+          "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests.test_packet_extents_and_installed_resource_registration",
+          "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests.test_real_f47_resources_CFG_and_recursive_dependency_stay_outside_profile"
+        ],
+        "source_has_load_tests": false
+      },
+      {
+        "selector": "tests.test_hia_scalar_modules_native.ScalarModuleNativeTests",
+        "path": "tests/test_hia_scalar_modules_native.py",
+        "class_bases": "unittest.TestCase",
+        "count": 6,
+        "exact_test_ids": [
+          "tests.test_hia_scalar_modules_native.ScalarModuleNativeTests.test_changed_callee_and_HIA_owned_exact_type_ABI_matching",
+          "tests.test_hia_scalar_modules_native.ScalarModuleNativeTests.test_full_byte_VM_correspondence_and_original_per_object_capacity",
+          "tests.test_hia_scalar_modules_native.ScalarModuleNativeTests.test_native_full_width_late_type_unsupported_and_no_output_refusals",
+          "tests.test_hia_scalar_modules_native.ScalarModuleNativeTests.test_real_HIA_caller_callee_symbols_relocations_and_execution",
+          "tests.test_hia_scalar_modules_native.ScalarModuleNativeTests.test_real_selection_pins_pairing_before_entries_and_warm_custody",
+          "tests.test_hia_scalar_modules_native.ScalarModuleNativeTests.test_source_tree_CLI_original_graph_refusals_and_new_path_only"
+        ],
+        "source_has_load_tests": false
+      },
+      {
+        "selector": "tests.test_hia_scalar_modules_native.ScalarModuleSourceTests",
+        "path": "tests/test_hia_scalar_modules_native.py",
+        "class_bases": "unittest.TestCase",
+        "count": 6,
+        "exact_test_ids": [
+          "tests.test_hia_scalar_modules_native.ScalarModuleSourceTests.test_Core_VM_full_width_and_late_declaration_refusals_leave_output",
+          "tests.test_hia_scalar_modules_native.ScalarModuleSourceTests.test_ambient_selector_presence_refuses_before_selection_even_when_empty",
+          "tests.test_hia_scalar_modules_native.ScalarModuleSourceTests.test_full_typed_packet_matches_independent_u64_frame",
+          "tests.test_hia_scalar_modules_native.ScalarModuleSourceTests.test_generated_component_retains_original_compiler_caps",
+          "tests.test_hia_scalar_modules_native.ScalarModuleSourceTests.test_independent_Core_VM_emits_an_actual_single_body_object",
+          "tests.test_hia_scalar_modules_native.ScalarModuleSourceTests.test_partial_module_renderer_does_not_gain_a_fake_verified_body"
+        ],
+        "source_has_load_tests": false
+      },
+      {
+        "selector": "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests",
+        "path": "tests/test_hia_selfhost_keyword_modules.py",
+        "class_bases": "unittest.TestCase",
+        "count": 14,
+        "exact_test_ids": [
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_complete_keyword_inventory_exact_lengths_ids_and_bytes",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_existing_maximal_regions_do_not_overlap_table",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_generated_match_function_is_byte_identical",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_generated_sources_are_current_and_under_unchanged_caps",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_keyword_subjects_cover_every_occupied_byte_and_length_policy",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_lookup_fixture_is_independently_admitted",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_only_entry_keyword_and_scanner_call_change",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_phase_activity_archive_failure_keeps_original_index_exception",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_phase_activity_child_failure_retains_actual_stage_and_original_streams",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_phase_activity_dispatch_failure_never_claims_actual_start",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_phase_activity_distinguishes_native_exit_from_pending_archive",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_phase_activity_failed_atomic_write_preserves_last_original_snapshot",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_phase_activity_rejects_regression_bad_identity_terminal_and_byte_overflow",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_scanner_control_flow_and_first_refusal_order_preserved"
+        ],
+        "source_has_load_tests": false
+      },
+      {
+        "selector": "tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests",
+        "path": "tests/test_hia_typed_workspace_agent.py",
+        "class_bases": "unittest.TestCase",
+        "count": 3,
+        "exact_test_ids": [
+          "tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests.test_real_installed_one_request_worker_binds_three_owners_and_original_replays",
+          "tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests.test_service_public_flow_preserves_real_raw_bytes_and_exact_replay_entries",
+          "tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests.test_service_rejects_foreign_receipts_execution_and_partial_publication"
+        ],
+        "source_has_load_tests": false
+      },
+      {
+        "selector": "tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentSourceTests",
+        "path": "tests/test_hia_typed_workspace_agent.py",
+        "class_bases": "unittest.TestCase",
+        "count": 3,
+        "exact_test_ids": [
+          "tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentSourceTests.test_default_domain_refuses_typed_import_and_executable_before_image_calls",
+          "tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentSourceTests.test_new_data_shapes_do_not_grant_operator_or_execution_authority",
+          "tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentSourceTests.test_partial_or_mixed_worker_selection_is_rejected_before_any_scope"
+        ],
+        "source_has_load_tests": false
+      },
+      {
+        "selector": "tests.test_hia_typed_workspace_installed_pipeline.TypedWorkspaceInstalledNativeTests",
+        "path": "tests/test_hia_typed_workspace_installed_pipeline.py",
+        "class_bases": "unittest.TestCase",
+        "count": 3,
+        "exact_test_ids": [
+          "tests.test_hia_typed_workspace_installed_pipeline.TypedWorkspaceInstalledNativeTests.test_actual_three_owners_preserve_source_objects_and_separate_installed_identity",
+          "tests.test_hia_typed_workspace_installed_pipeline.TypedWorkspaceInstalledNativeTests.test_exact_core_mismatch_and_original_source_guard_do_not_reach_byte_owners",
+          "tests.test_hia_typed_workspace_installed_pipeline.TypedWorkspaceInstalledNativeTests.test_real_sdist_wheel_installed_api_and_resource_drift_without_tools"
+        ],
+        "source_has_load_tests": false
+      },
+      {
+        "selector": "tests.test_hia_typed_workspace_installed_pipeline.TypedWorkspaceInstalledSourceTests",
+        "path": "tests/test_hia_typed_workspace_installed_pipeline.py",
+        "class_bases": "unittest.TestCase",
+        "count": 2,
+        "exact_test_ids": [
+          "tests.test_hia_typed_workspace_installed_pipeline.TypedWorkspaceInstalledSourceTests.test_absent_and_empty_worker_scopes_refuse_before_graph_or_mapping",
+          "tests.test_hia_typed_workspace_installed_pipeline.TypedWorkspaceInstalledSourceTests.test_source_public_contract_failure_cannot_fall_back_to_installed_scope"
+        ],
+        "source_has_load_tests": false
+      },
+      {
+        "selector": "tests.test_hia_typed_workspace_scope_sources.TypedWorkspaceScopeSourceTests",
+        "path": "tests/test_hia_typed_workspace_scope_sources.py",
+        "class_bases": "unittest.TestCase",
+        "count": 3,
+        "exact_test_ids": [
+          "tests.test_hia_typed_workspace_scope_sources.TypedWorkspaceScopeSourceTests.test_original_none_scopes_restore_nested_tokens_after_an_exception",
+          "tests.test_hia_typed_workspace_scope_sources.TypedWorkspaceScopeSourceTests.test_original_producers_alias_the_canonical_contextvars",
+          "tests.test_hia_typed_workspace_scope_sources.TypedWorkspaceScopeSourceTests.test_public_graph_and_selection_use_the_same_fixed_image_class"
+        ],
+        "source_has_load_tests": false
+      },
+      {
+        "selector": "tests.test_hia_v8_leaf_translation.V8LeafSmtTests",
+        "path": "tests/test_hia_v8_leaf_translation.py",
+        "class_bases": "unittest.TestCase",
+        "count": 7,
+        "exact_test_ids": [
+          "tests.test_hia_v8_leaf_translation.V8LeafSmtTests.test_boolean_and_unit_return_values_share_the_original_signature",
+          "tests.test_hia_v8_leaf_translation.V8LeafSmtTests.test_checked_operation_order_preserves_the_first_trap_code",
+          "tests.test_hia_v8_leaf_translation.V8LeafSmtTests.test_forged_scope_projection_and_nested_authority_are_rejected",
+          "tests.test_hia_v8_leaf_translation.V8LeafSmtTests.test_receipt_rebinds_raw_and_full_original_not_only_selected_canonical",
+          "tests.test_hia_v8_leaf_translation.V8LeafSmtTests.test_unsigned_compare_is_not_a_signed_compare_after_wrap_cast",
+          "tests.test_hia_v8_leaf_translation.V8LeafSmtTests.test_wrapping_cancellation_signed_and_unsigned",
+          "tests.test_hia_v8_leaf_translation.V8LeafSmtTests.test_wrong_scalar_rewrite_replays_the_original_v8"
+        ],
+        "source_has_load_tests": false
+      },
+      {
+        "selector": "tests.test_hia_v8_leaf_translation.V8LeafSourceTests",
+        "path": "tests/test_hia_v8_leaf_translation.py",
+        "class_bases": "unittest.TestCase",
+        "count": 20,
+        "exact_test_ids": [
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_changed_source_cannot_promote_a_synthetic_terminal",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_explicit_raw_bytes_and_function_are_required",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_late_synthetic_terminal_is_not_a_proof",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_legacy_v1_v7_whitelist_and_receipt_schema_are_unchanged",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_native_manifest_presence_refuses_before_admission_or_source_read",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_old_primitive_version_and_structured_projection_are_not_new_raw_v8",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_original_replay_mismatch_cannot_promote_a_synthetic_counterexample",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_projection_is_rechecked_before_the_old_query",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_public_selection_and_full_signature_are_preserved",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_raw_identity_and_independently_reverified_projection_stay_separate",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_real_empty_worker_scope_is_refused_without_owner_loading",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_real_f96_effects_and_f98_call_remain_unknown",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_resources_and_explicit_null_return_loans_are_not_erased",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_scope_presence_query_never_checks_bound_objects",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_selection_after_legacy_return_refuses_before_subject_hash_or_replay",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_selection_during_final_source_observation_cannot_be_accepted",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_timeout_is_bounded_before_query",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_valid_acyclic_branch_is_still_outside_new_leaf_domain",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_whole_original_is_verified_before_extracting_valid_leaf",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_wrong_legacy_subject_cannot_promote_a_synthetic_terminal"
+        ],
+        "source_has_load_tests": false
+      }
+    ],
+    "selector_result": "22 exact classes/129 unique declared IDs independently extracted from complete fixed source; all selected classes directly subclass unittest.TestCase, no module load_tests function was found in those module texts. This is not loader execution.",
+    "keyword_count": "Whole KeywordModuleSourceTests class has14 definitions:8 existing plus6 new diagnostics. It was absent from the preceding21-selector/115-ID list; new denominator129 is correct, not121.",
+    "new_candidate_file_count_guard": 3284,
+    "all_authoring_paths_changed_and_within_authority": true
+  },
+  "generation_review": {
+    "command_order": [
+      [
+        "-B",
+        "tools/generate_hia_agent_native_contract.py"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_scalar_helper_module_object"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_scalar_helper_module_frontend"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_borrowed_module_object"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_borrowed_module_frontend"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_borrowed_module_linker"
+      ],
+      [
+        "-B",
+        "-m",
+        "tools.generate_hia_agent_journal"
+      ],
+      [
+        "-B",
+        "tests/test_hia_selfhost_language_coverage.py",
+        "--generate-inventory"
+      ],
+      [
+        "-B",
+        "tools/generate_hia_selfhost_contract.py"
+      ]
+    ],
+    "rounds": 2,
+    "commands_each_round": 9,
+    "total_generation_commands": 18,
+    "official_generator_entrypoints": [
+      {
+        "path": "tools/generate_hia_agent_native_contract.py",
+        "bytes": 62529,
+        "sha256": "7efeeabb8eb2eec2535992da94d1b1c501fe2560dba413c5dc14673930fba7d4",
+        "git_blob": "b8a4dcc54bd7f54e1610f8f2c783c86ebe64f0c0",
+        "output_binding_excerpts": [
+          {
+            "line": 18,
+            "text": "ROOT = Path(__file__).resolve().parents[1] / 'docs'"
+          },
+          {
+            "line": 21,
+            "text": "parser.add_argument('--runtime-checkout', type=Path,"
+          },
+          {
+            "line": 23,
+            "text": "options = parser.parse_args()"
+          },
+          {
+            "line": 538,
+            "text": "catalog_path.write_bytes(catalog_bytes)"
+          },
+          {
+            "line": 979,
+            "text": "(ROOT / 'HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json').write_text(json.dumps(report, indent=2) + '\\n')"
+          }
+        ]
+      },
+      {
+        "path": "tools/generate_hia_scalar_helper_module_object.py",
+        "bytes": 10003,
+        "sha256": "72bb87e879b90f854f015d55d1ab964c8a059cca7210ce633479ead9b95ad49b",
+        "git_blob": "5538766c8133452a93a2c71e90e4608bdcbfced0",
+        "output_binding_excerpts": [
+          {
+            "line": 18,
+            "text": "SOURCE_PATH = Path(__file__).resolve().parents[1] / 'examples/hia_bootstrap/scalar_helper_module_object.hepta'"
+          },
+          {
+            "line": 237,
+            "text": "        SOURCE_PATH.write_text(source)"
+          }
+        ]
+      },
+      {
+        "path": "tools/generate_hia_scalar_helper_module_frontend.py",
+        "bytes": 14237,
+        "sha256": "2a2f3d1f349ecba04b00c30939b3ca8a66917adef4db1a635d254f8977caf327",
+        "git_blob": "198bcb697aff45c4d1545d1c33aafeffbe4df258",
+        "output_binding_excerpts": [
+          {
+            "line": 20,
+            "text": "SOURCE_PATH = (Path(__file__).resolve().parents[1] /"
+          },
+          {
+            "line": 361,
+            "text": "        SOURCE_PATH.write_bytes(raw)"
+          }
+        ]
+      },
+      {
+        "path": "tools/generate_hia_borrowed_module_object.py",
+        "bytes": 12156,
+        "sha256": "2d0b2a8ee07b4bf1e3114bb2235f824e2de11b45514873c1bd970be415b9fcc4",
+        "git_blob": "7878ef52a80749dc8cb72e4c4777df8c00227542",
+        "output_binding_excerpts": [
+          {
+            "line": 22,
+            "text": "SOURCE_PATH = Path(__file__).resolve().parents[1] / 'examples/hia_bootstrap/borrowed_module_object.hepta'"
+          },
+          {
+            "line": 274,
+            "text": "        SOURCE_PATH.write_text(source)"
+          }
+        ]
+      },
+      {
+        "path": "tools/generate_hia_borrowed_module_frontend.py",
+        "bytes": 6728,
+        "sha256": "f6907be1cde8c585105deae160026d8bac36ab102ddad762c4e24dbf485e2907",
+        "git_blob": "214c44146c3ceaaa2e95f7591b1b00b4d621329c",
+        "output_binding_excerpts": [
+          {
+            "line": 19,
+            "text": "SOURCE_PATH = Path(__file__).resolve().parents[1] / 'examples/hia_bootstrap/borrowed_module_frontend.hepta'"
+          },
+          {
+            "line": 159,
+            "text": "        SOURCE_PATH.write_bytes(raw)"
+          }
+        ]
+      },
+      {
+        "path": "tools/generate_hia_borrowed_module_linker.py",
+        "bytes": 8788,
+        "sha256": "62e66b2d2e362399ccc6161d83dd1f33458e50b0afabd16a8e355ac120ce0ff3",
+        "git_blob": "8c6ccd6bec22a26b55694f82cd3a3856a2cff6f9",
+        "output_binding_excerpts": [
+          {
+            "line": 23,
+            "text": "SOURCE_PATH = Path(__file__).resolve().parents[1] / 'examples/hia_bootstrap/borrowed_module_linker.hepta'"
+          },
+          {
+            "line": 222,
+            "text": "        SOURCE_PATH.write_bytes(raw)"
+          }
+        ]
+      },
+      {
+        "path": "tools/generate_hia_agent_journal.py",
+        "bytes": 27259,
+        "sha256": "541c0f32779513030e19826a66afaf5ed73fa7338c24ee4e988cddde0b2b7a67",
+        "git_blob": "0a887c0898f101c72ebb19364ff27a0d0094d5f6",
+        "output_binding_excerpts": [
+          {
+            "line": 23,
+            "text": "SOURCE_PATH = 'examples/hia_bootstrap/agent_journal.hepta'"
+          },
+          {
+            "line": 746,
+            "text": "    path.write_text(render_assembly(document()))"
+          }
+        ]
+      },
+      {
+        "path": "tests/test_hia_selfhost_language_coverage.py",
+        "bytes": 97831,
+        "sha256": "31a6ccc6e74b54b89a6119f45e1162de3280343ae6663fcbce64e2d9658b4634",
+        "git_blob": "0e0840a26450e43de97caa8a7119fc56b82c3887",
+        "output_binding_excerpts": [
+          {
+            "line": 29,
+            "text": "ROOT = Path(__file__).resolve().parents[1]"
+          },
+          {
+            "line": 33,
+            "text": "COVERAGE_PATH = \"docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json\""
+          },
+          {
+            "line": 67,
+            "text": "def write_json(path, value):"
+          },
+          {
+            "line": 68,
+            "text": "    Path(path).write_text(json.dumps(value, indent=2, sort_keys=True) + \"\\n\")"
+          },
+          {
+            "line": 881,
+            "text": "def semantic_contract(contract):"
+          },
+          {
+            "line": 885,
+            "text": "def coverage_manifest():"
+          },
+          {
+            "line": 962,
+            "text": "            \"semantic_support_sha256\": digest(canonical(semantic_contract(contract))),"
+          },
+          {
+            "line": 1082,
+            "text": "    expected = coverage_manifest()"
+          },
+          {
+            "line": 1084,
+            "text": "        raise AssertionError(\"language inventory is stale; regenerate from coverage_manifest after review\")"
+          },
+          {
+            "line": 1125,
+            "text": "        write_json(directory / \"independent-reference.json\", reference)"
+          },
+          {
+            "line": 1133,
+            "text": "        (directory / \"compiler.hepta\").write_bytes(compiler_source)"
+          },
+          {
+            "line": 1144,
+            "text": "        (directory / \"compiler-mutated.hepta\").write_bytes(modified)"
+          },
+          {
+            "line": 1165,
+            "text": "            (case_directory / OWNER).write_text(archive_token)"
+          },
+          {
+            "line": 1202,
+            "text": "        write_json(output, report)"
+          },
+          {
+            "line": 1387,
+            "text": "        manifest = coverage_manifest()"
+          },
+          {
+            "line": 1521,
+            "text": "    write_json(output.with_suffix(\".assertions.json\"), {"
+          },
+          {
+            "line": 1539,
+            "text": "    args = parser.parse_args()"
+          },
+          {
+            "line": 1541,
+            "text": "        write_json(ROOT / COVERAGE_PATH, coverage_manifest())"
+          }
+        ]
+      },
+      {
+        "path": "tools/generate_hia_selfhost_contract.py",
+        "bytes": 1029,
+        "sha256": "fa752ad75b91575419f6a389049f17a171abbb3647e2a4a0ad0bd334dd7ba980",
+        "git_blob": "8697f63b20f2817b3cc6071c60946e5f9bb2fbc3",
+        "output_binding_excerpts": [
+          {
+            "line": 9,
+            "text": "ROOT = Path(__file__).resolve().parents[1]"
+          },
+          {
+            "line": 18,
+            "text": "    args = parser.parse_args()"
+          },
+          {
+            "line": 23,
+            "text": "        (ROOT / CONTRACT_PATH).write_text(json.dumps(contract, indent=2, sort_keys=True) + \"\\n\")"
+          }
+        ]
+      }
+    ],
+    "component_order": {
+      "new_components": [
+        "scalar_helper_module_object",
+        "scalar_helper_module_frontend",
+        "borrowed_module_object",
+        "borrowed_module_frontend",
+        "borrowed_module_linker"
+      ],
+      "complete_order": [
+        "core_workspace_pipeline",
+        "core_workspace_facts",
+        "core_workspace_facts_cli",
+        "core_workspace_materialize",
+        "core_workspace_cli",
+        "capability_renaming",
+        "core_module_graph",
+        "scalar_module_object",
+        "scalar_helper_module_object",
+        "scalar_helper_module_frontend",
+        "borrowed_module_object",
+        "borrowed_module_frontend",
+        "borrowed_module_linker",
+        "core_workspace_json",
+        "core_workspace_json_cli",
+        "agent_identity",
+        "agent_slice",
+        "elf_linker",
+        "native_filter",
+        "core_json_cli",
+        "agent_stdio",
+        "agent_snapshot",
+        "agent_snapshot_json",
+        "agent_snapshot_json_cli",
+        "sha256_stream",
+        "native_observer",
+        "sha256",
+        "json_preflight",
+        "json_decode",
+        "json_canonical",
+        "core_json_frontend",
+        "selfhost",
+        "selfhost_keyword_modules",
+        "agent_binary64",
+        "agent_data_json",
+        "instruction_policy",
+        "program_shape",
+        "function_shape",
+        "artifact_publication",
+        "core_admission_cli",
+        "core_admission",
+        "agent_binary64_format",
+        "core_patch",
+        "core_patch_cli",
+        "core_patch_result_cli",
+        "composite_types",
+        "task_helpers",
+        "composite_functions",
+        "composite_constructor",
+        "composite_outer",
+        "worker_request",
+        "release_install",
+        "release_selection",
+        "retirement_state",
+        "agent_journal",
+        "execution_budget",
+        "candidate_budget",
+        "source_build",
+        "nominal_json",
+        "slot_ledger",
+        "cli_control",
+        "cli_format",
+        "json_wire",
+        "worker_report",
+        "machine_encoding",
+        "arm64_encoding",
+        "arm64_object_container",
+        "arm64_scalar_packet",
+        "machine_state",
+        "machine_instructions",
+        "machine_plan",
+        "core_lowering",
+        "core_emitter",
+        "byte_wrapper",
+        "machine_object",
+        "execution_observation",
+        "continuation"
+      ],
+      "old_order": [
+        "core_workspace_pipeline",
+        "core_workspace_facts",
+        "core_workspace_facts_cli",
+        "core_workspace_materialize",
+        "core_workspace_cli",
+        "capability_renaming",
+        "core_module_graph",
+        "scalar_module_object",
+        "core_workspace_json",
+        "core_workspace_json_cli",
+        "agent_identity",
+        "agent_slice",
+        "elf_linker",
+        "native_filter",
+        "core_json_cli",
+        "agent_stdio",
+        "agent_snapshot",
+        "agent_snapshot_json",
+        "agent_snapshot_json_cli",
+        "sha256_stream",
+        "native_observer",
+        "sha256",
+        "json_preflight",
+        "json_decode",
+        "json_canonical",
+        "core_json_frontend",
+        "selfhost",
+        "selfhost_keyword_modules",
+        "agent_binary64",
+        "agent_data_json",
+        "instruction_policy",
+        "program_shape",
+        "function_shape",
+        "artifact_publication",
+        "core_admission_cli",
+        "core_admission",
+        "agent_binary64_format",
+        "core_patch",
+        "core_patch_cli",
+        "core_patch_result_cli",
+        "composite_types",
+        "task_helpers",
+        "composite_functions",
+        "composite_constructor",
+        "composite_outer",
+        "worker_request",
+        "release_install",
+        "release_selection",
+        "retirement_state",
+        "agent_journal",
+        "execution_budget",
+        "candidate_budget",
+        "source_build",
+        "nominal_json",
+        "slot_ledger",
+        "cli_control",
+        "cli_format",
+        "json_wire",
+        "worker_report",
+        "machine_encoding",
+        "arm64_encoding",
+        "arm64_object_container",
+        "arm64_scalar_packet",
+        "machine_state",
+        "machine_instructions",
+        "machine_plan",
+        "core_lowering",
+        "core_emitter",
+        "byte_wrapper",
+        "machine_object",
+        "execution_observation",
+        "continuation"
+      ],
+      "old_generator_overlay": []
+    },
+    "output_scope": "Exactly ten derived paths: catalog+schema2, helperobject+packetfrontend2, borrowedobject/frontend/linker3, journal1, coverage1, support1. Five new HIA files are generated before coverage/support. All65 authored files and outside-scope old source are checked every round.",
+    "stable_rounds": "Complete source snapshots must match for both rounds. Five component --check calls plus support --check remain six checker commands, then five capacity observations under the old capacity bounds.",
+    "journal_dependency": "Actual unchanged0a887c catalog_program reads freshly generated catalog, confirms eleven tool names and embeds four digest words. Catalog precedes journal in both rounds.",
+    "catalog_guard": "Eleven tool names/order and annotations preserved. Only candidate format and emit output enum additions admitted; actual design-time report must bind current generator/catalog,22 schemas,all checks and runtime_catalog_check=not_run. Output schema implementation remains official generator source, not handwritten catalog.",
+    "no_Runtime_or_native_promotion": true,
+    "original72_component_loop_and189_HIA_preserved": "The77-name product component loop removes exactly five new names to reproduce the original72-name loop. No old component-generator path is an author override. The method checks189 retained HIA plus five new HIA and leaves complete Core/source/formal qualification to unchanged product CI."
+  },
+  "boundary_review": {
+    "preparation": "60 seconds; each original Git child<=10. Uses exact sealed1,537,876B input and808,843B map, canonical local same-FD full size/SHA/Git+stat observations and final rereads. No HTTP input fetch or fallback. Complete actual donor3237 files/85,070,975B reconstructed and raw map byte-compared.",
+    "full_controller": "Only8 files. Current manifest enabled=false and workflow false guard. Runtime actual controller parent must be9e6;33bc remains source author preview identity. Unbound template remains disabled until real prepare fills only enumerated environment fields.",
+    "metadata": "Original owner180 seconds +3 cleanup unchanged; generator/loader<=30, Git<=15 and all remaining budget shared. Original launcher accepted predicate is byte-identical, requiring actual exit0 before deadline, no timeout, supervisor0 and successful cleanup/ECHILD. No new qualification or time limit.",
+    "index": "Source objects are built from exact verified stdin, each returned Git blob compared. Whole3284-row private index must match all modes/blobs; no git add or stat-cache reliance. Original donor HEAD/index/source and methods/tools checked before and after.",
+    "collector": "60 seconds; raw files inventoried before possibly partial JSON parsing. Full retained raw<=32MiB, individual<=16MiB,members<=512. Actual owner/request/launcher/summary/command stream refs, maps/authority/index and all75 publication bytes/modes are verified. Future generated IDs/pair remain null.",
+    "success": "Collector requires original GitHub metadata step success AND original owner/launcher/workload success AND complete custody. No early inline PASS overrides a later external failure. Actual command stdout/stderr path/size/SHA refs are reread, allcommands exit0/no timeout.2generation maps must equal final raw source map.",
+    "inline": "14 mandatory priority paths unchanged, now three extra optional borrowed capacity originals. Selection retains complete files only, skips>128KiB and counts actual encoded frames before emission.448KiB framing cap,3072B chunks and final remaining check unchanged. New successful publication_file_count is75; on failure it stays0. Old reader policy must be separately bound/updated before reading a future result.",
+    "logging": "448KiB+4*8192=491520B covers the declared bounded first-party frames/markers below the524288 ceiling; total GitHub infrastructure log is not promised. Omitted large files remain externally unread."
+  },
+  "known_precision_items": [
+    {
+      "severity": "nonblocking_diagnostic_text",
+      "path": "audit-controller/github_unified_collect_v1.py",
+      "line": 132,
+      "observation": "Error text still says exact50 authored plus7 allowed generated paths, while the immediately preceding executable predicate strictly requires75 unique=65+10 and exact allowed source paths. This stale diagnostic text does not weaken or misdirect the actual admission checks."
+    },
+    {
+      "severity": "remaining_observation_boundary",
+      "observation": "The final compact writer has been strictly reviewed. Root's historical cb1d50 summary declaration145950B remains history, not rewritten. Future65 compact summary size and whether it fits131072B and aggregate458752B selection are still unobserved. The collector is unchanged and must keep omitting complete oversized files rather than truncate them or declare them externally read."
+    }
+  ],
+  "review_selfcheck_correction": {
+    "previous_attempt": "Unrestricted top-level regex counted def ids inside main's literal loader program; that was a reviewer lexical selection error, not a controller finding.",
+    "correction": "Compare complete real helper-prefix sections before each first top-level main. This excludes embedded program strings in main.",
+    "all_actual_helper_prefix_functions": 41
+  },
+  "not_done": [
+    "No original job log/run/jobs/artifacts API retrieval",
+    "No Python/AST/loader/test/generator execution",
+    "No actual new summary size, generated output or capacity observed",
+    "No fresh source/pair qualification",
+    "No ref/commit/branch/CI activation",
+    "No original metadata/qualification result altered or inherited"
+  ],
+  "qualified": false,
+  "confirmed_static_blockers": [],
+  "pending_summary_delta": false,
+  "body_checkpoint_preserved": {
+    "bytes": 114698,
+    "sha256": "f5b3bbb9da77749a16e0441844c8e26425c56d7f1045eba84eab0a766a08ba7c",
+    "git_blob": "f5e4f306bc258c9eebb4b10acc968f0dd8f71d8a"
+  },
+  "final_reviewed_bundle": {
+    "bytes": 417501,
+    "sha256": "7f6de8a26194b1781c50f46523cd559ee48712b49567c86d0f3bdd7a33b482f8",
+    "git_blob": "145bf8f2dd8ea4d8ac178ad8d4267de6c35ca6eb"
+  },
+  "final_disabled_controller": {
+    "tree": "e02fa83c9fd6cd70bb11c33ad8922b625b29804c",
+    "sole_parent": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+    "branch": "audit/typed-workspace-borrowed-resource-metadata-a6095",
+    "enabled": false,
+    "workflow_gate_false": true,
+    "actual_commit": null,
+    "actual_run": null,
+    "actual_job": null
+  },
+  "summary_only_increment": {
+    "original_bfb6_body_preserved": true,
+    "full_get_review": {
+      "bytes": 417501,
+      "sha256": "7f6de8a26194b1781c50f46523cd559ee48712b49567c86d0f3bdd7a33b482f8",
+      "git_blob": "145bf8f2dd8ea4d8ac178ad8d4267de6c35ca6eb"
+    },
+    "strict_minimal_patch": {
+      "bytes": 1612,
+      "sha256": "d16e1c931a0efce27effc21a516f942e9e91174685ea954d22eaa6fd942ac0b2",
+      "git_blob": "71710c9d21386398ad7a5b16733f7b3eb7475525"
+    },
+    "strict_minimal_patch_full": "diff --git a/audit-controller/github_unified_metadata_workload_v1.py b/audit-controller/github_unified_metadata_workload_v1.py\nindex 78b1545266571defd2d4b9d4d48924af2e56a7c7..eb14be3553e3d3955151a1ca761a0b3d1c59e8b1 100644\n--- a/audit-controller/github_unified_metadata_workload_v1.py\n+++ b/audit-controller/github_unified_metadata_workload_v1.py\n@@ -858,4 +858,6 @@\n         summary.update(seconds=time.monotonic() - STARTED, commands=COMMANDS,\n                        private_capacity_probe=CAPACITY)\n         if OUT is not None:\n-            create(OUT / \"summary.json\", wire(summary))\n+            create(OUT / \"summary.json\", (json.dumps(\n+                summary, sort_keys=True, separators=(\",\", \":\"), ensure_ascii=False,\n+                allow_nan=False) + \"\\n\").encode(\"utf-8\"))\ndiff --git a/audit-controller/method-manifest.json b/audit-controller/method-manifest.json\nindex d505ea69a9e0cc3ec035e9a6b674df36bfb55cd4..0347c1540b2b7e31842ddf605d4bf5156c7e8d0c 100644\n--- a/audit-controller/method-manifest.json\n+++ b/audit-controller/method-manifest.json\n@@ -620,9 +620,9 @@\n       \"git_blob\": \"86ce1a7519b78f99c0f1a84516acf001ed340fd6\"\n     },\n     \"github_unified_metadata_workload_v1.py\": {\n-      \"bytes\": 51776,\n-      \"sha256\": \"63e74e1356320eda73ac99483f059dc90cd3234fedbb5dd06d7b29bdd74ed3c5\",\n-      \"git_blob\": \"78b1545266571defd2d4b9d4d48924af2e56a7c7\"\n+      \"bytes\": 51916,\n+      \"sha256\": \"662c1416ff0835c8b46b9b4142e0d076ee217692371de0484542b53cb3b0bc3c\",\n+      \"git_blob\": \"eb14be3553e3d3955151a1ca761a0b3d1c59e8b1\"\n     },\n     \"github_unified_prepare_v1.py\": {\n       \"bytes\": 23967,\n",
+    "strict_composed_patch_from_actual_cb1d": {
+      "bytes": 1284387,
+      "sha256": "ca6cf47dbca6ddfd489b95f80cc9a0aae79e802f73299e3b006024db20b7bbc9",
+      "git_blob": "6529eb0593b9d11ace8638de98a9f19a2e64c8c0"
+    },
+    "independent_reconstruction": {
+      "schema": "hepta.audit.runtime-peer-metadata65-compact-increment-reconstruction.v1",
+      "before_tree": "50aeb46bd13c93e00a5e1ed831d7ae3ccfbd7008",
+      "after_tree": "e02fa83c9fd6cd70bb11c33ad8922b625b29804c",
+      "full_files": 8,
+      "minimal": {
+        "paths": [
+          "audit-controller/github_unified_metadata_workload_v1.py",
+          "audit-controller/method-manifest.json"
+        ],
+        "hunks": 2
+      },
+      "complete_from_actual_cb1d": {
+        "paths": [
+          ".github/workflows/hia-typed-workspace-unified-metadata-a6095.yml",
+          "audit-controller/github_unified_collect_v1.py",
+          "audit-controller/github_unified_metadata_workload_v1.py",
+          "audit-controller/github_unified_prepare_v1.py",
+          "audit-controller/method-manifest.json",
+          "audit-controller/sealed-inputs/unified-authoring-input.json"
+        ],
+        "hunks": 91
+      },
+      "other_files_byte_equal": 6,
+      "only_writer_call_changed": true,
+      "manifest_only_three_workload_identity_values": true,
+      "shared_wire_byte_identical": true,
+      "new_workload": {
+        "bytes": 51916,
+        "sha256": "662c1416ff0835c8b46b9b4142e0d076ee217692371de0484542b53cb3b0bc3c",
+        "git_blob": "eb14be3553e3d3955151a1ca761a0b3d1c59e8b1"
+      },
+      "new_manifest": {
+        "bytes": 61452,
+        "sha256": "961954bb79ca7a828448ba373d37a1a74a08e56350dabf2fcecb68c94f0717e9",
+        "git_blob": "0347c1540b2b7e31842ddf605d4bf5156c7e8d0c"
+      },
+      "same_data_sorted_keys_unicode_nan_refusal_utf8_and_LF": true,
+      "new_actual_summary_bytes": null,
+      "within128KiB_inline_cap": null,
+      "Python_or_AST_executed": false,
+      "qualified": false
+    },
+    "final_8_file_identities": [
+      {
+        "path": ".github/workflows/hia-typed-workspace-unified-metadata-a6095.yml",
+        "mode": "100644",
+        "bytes": 17594,
+        "sha256": "2096cb94aacade226ae848794452791be8a9a4b466522b51d95c4ce957f2702d",
+        "git_blob": "03ed5f7e91879588a7c3c02254c54f62b8c57a4f"
+      },
+      {
+        "path": "audit-controller/github_unified_collect_v1.py",
+        "mode": "100644",
+        "bytes": 27179,
+        "sha256": "2f25805b7be802d9e178257015a72f9cb4386c1dc98c308514f4bfb33d3bd664",
+        "git_blob": "e3341b79641be7ffa9c57eea56d3f2405990d160"
+      },
+      {
+        "path": "audit-controller/github_unified_metadata_launcher_v1.py",
+        "mode": "100644",
+        "bytes": 5302,
+        "sha256": "a377ba76f0ae90aba9ffd5d8ebe92bbe52d204a4da1b2b97cd2e7fb8928ad20b",
+        "git_blob": "86ce1a7519b78f99c0f1a84516acf001ed340fd6"
+      },
+      {
+        "path": "audit-controller/github_unified_metadata_workload_v1.py",
+        "mode": "100644",
+        "bytes": 51916,
+        "sha256": "662c1416ff0835c8b46b9b4142e0d076ee217692371de0484542b53cb3b0bc3c",
+        "git_blob": "eb14be3553e3d3955151a1ca761a0b3d1c59e8b1"
+      },
+      {
+        "path": "audit-controller/github_unified_prepare_v1.py",
+        "mode": "100644",
+        "bytes": 23967,
+        "sha256": "53e86bfce95eb8b57a10ad31f091d106f872b57107e05b200c95ad0e07a8a6fe",
+        "git_blob": "48cc412b17a82f252b2d992ea56006fc77be6839"
+      },
+      {
+        "path": "audit-controller/method-manifest.json",
+        "mode": "100644",
+        "bytes": 61452,
+        "sha256": "961954bb79ca7a828448ba373d37a1a74a08e56350dabf2fcecb68c94f0717e9",
+        "git_blob": "0347c1540b2b7e31842ddf605d4bf5156c7e8d0c"
+      },
+      {
+        "path": "audit-controller/sealed-inputs/base-source-manifest.json",
+        "mode": "100644",
+        "bytes": 808843,
+        "sha256": "3dcde60cb206ba4bba2b316e53d975964e9b36194cbf72eac6099a35c75cb1e8",
+        "git_blob": "8c0e155a637eedbf1a38b840c9587e3a55ae51fb"
+      },
+      {
+        "path": "audit-controller/sealed-inputs/unified-authoring-input.json",
+        "mode": "100644",
+        "bytes": 1537876,
+        "sha256": "79aa892ded4b639ad91363057458d0c496d5b304bac38480ba35fdb3e64b010f",
+        "git_blob": "fb32c1ca9cc061d2d7c481a0cc369cbb5f0466e3"
+      }
+    ],
+    "original_shared_wire": "Exactly unchanged: json.dumps(sort_keys=True,indent=2,ensure_ascii=False,allow_nan=False)+LF, UTF-8.",
+    "new_summary_only": "Same summary object at the same create-only finally writer, sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False,UTF-8+LF. It changes whitespace only, not keys/values/order, exception handling, success or deadline.",
+    "exact_manifest_scope": "Only workload bytes/SHA256/Git identity values change. Other six files, sealed input/map, source authors and all guards remain byte-equal.",
+    "consumers": "Original launcher json.loads(summary_path.read_bytes()) and original collector json.loads(summary_raw) accept formatting whitespace independently; both bind the actual original raw summary byte length and SHA. The original request/workload SHA chain is updated through actual manifest-driven prepare.",
+    "observed_future_size": null,
+    "actual_inline_fit": null,
+    "old_summary_body_not_read_or_rewritten": true,
+    "no_budget_or_collector_selection_change": true,
+    "no_Python_execution": true
+  },
+  "final_conclusion_zh": [
+    "已独立完整核对 bfb6 主体与145bf最终小后继，未发现本范围确认静态阻断；这不等于实际metadata或资格通过。",
+    "实际cb1d8before与33bc完整源树原Git对账相符；基线6paths90hunks与小增量2paths2hunks均严格重放；从actualcb1d到最终6paths91hunks亦逐字匹配。",
+    "65作者/10官方派生/75发布范围、22selector/129定义、9×2官方生成、Core39、1086+self1087均从完整源码及固定输入独立重数。0AST/loader/semantic tests。",
+    "最终summary仅空白紧凑化，原字段/值和raw引用链保留；新tree为e02fa83c9fd6cd70bb11c33ad8922b625b29804c。原180+3及全部child/collector/inline/retained限制不变；workflow与manifest仍双disabled。",
+    "存在一个非阻断的旧错误文字：collector实际执行检查65+10=75，但其同一require的提示还写50+7。该文字不影响真实守卫；此review没有自行修改它。"
+  ]
+}

@@ -1,0 +1,1571 @@
+{
+  "schema": "hepta.audit.cb1d50.actual-first-inline-custody-index.v1",
+  "status": "SELECTED_ORIGINAL_BYTES_RECOVERED_WITH_EXPLICIT_READ_DEPTH_HOLD",
+  "frozen_at_utc": "2026-12-13 11:45:17 UTC",
+  "original_log": {
+    "bytes": 416107,
+    "sha256": "6853e49bbcd4ea0239aa45a9a03d2f975e910ec82de9f4d0509f8bcaabf14281",
+    "git_blob": "55c82f0ad276cb2b9646071453f49c095563de63"
+  },
+  "original_api_capture": {
+    "bytes": 19777,
+    "sha256": "61b6b99c4ed8e233b3d64f3c955e86b6fd0957a7b7b05a19a8c22f0de12ee453",
+    "git_blob": "0eec7211b5cbd86b30c94c3e4c91b02c422d5c13"
+  },
+  "complete_originals_bundle": {
+    "bytes": 292433,
+    "sha256": "66f7e93cee338becc5a4e77aa678a46dd141bf6d871ea719ac784a7b75c63d57",
+    "git_blob": "af1cb2cebae0de4d67af8b7f8b46d90a1de2ab72"
+  },
+  "complete_actual_reader_binding": {
+    "bytes": 450279,
+    "sha256": "636ea3d798780016260e14e62c6d53908626f89c6922f38d95fdeec1d809297d",
+    "git_blob": "13f8ddd4a4a57473b6c9c9d58fa003beec174439"
+  },
+  "reader": {
+    "bundle": {
+      "bytes": 322558,
+      "sha256": "1866afecc521cf4eb432cc5e9cb1778722884d03a28dd9835b9a3785bd4d1ae6",
+      "git_blob": "1721eef2f6facd373dbbbd8b886f3aea6936529b"
+    },
+    "source": "787b98358b74ca72dc8551a2acdd8abaac0c029d",
+    "source_sha256": "49f06abaa6f6d1be8fffda49cdd6662f70984bcb8ef36b9ed47b968f7b0d5899",
+    "algorithm_changed": false,
+    "dependencies_unchanged": true,
+    "synthetic_controls_rerun": 0
+  },
+  "actual_run": {
+    "head": "cb1d421ce91bce978822610627dc5e8876c2b685",
+    "tree": "8a5250344e105523adac3b493df31e66b92f0abf",
+    "run_id": 49094766467,
+    "job_id": 151019132953,
+    "attempt": 1,
+    "run_conclusion": "success",
+    "job_conclusion": "success",
+    "api_step_records": 13,
+    "required_outer_steps": [
+      {
+        "name": "Prepare and bind the independent exact source metadata input",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-12-13T11:37:05Z",
+        "completed_at": "2026-12-13T11:37:06Z"
+      },
+      {
+        "name": "Run original owned metadata boundaries, 180 seconds plus 3 cleanup",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-12-13T11:37:06Z",
+        "completed_at": "2026-12-13T11:37:28Z"
+      },
+      {
+        "name": "Preserve bounded original small records; retain all full bytes separately",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-12-13T11:37:28Z",
+        "completed_at": "2026-12-13T11:37:29Z"
+      },
+      {
+        "name": "Retain original evidence and exact scoped source bytes",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9,
+        "started_at": "2026-12-13T11:37:29Z",
+        "completed_at": "2026-12-13T11:37:31Z"
+      }
+    ]
+  },
+  "original_artifact": {
+    "id": 16672162829,
+    "name": "hia-typed-workspace-unified-metadata-49094766467-1",
+    "bytes": 6039961,
+    "sha256": "0d1bdfa649f60c2c30f4ee8701e3ffb52acc70eb43bae59e400550991810de90",
+    "run_id": 49094766467,
+    "head_sha": "cb1d421ce91bce978822610627dc5e8876c2b685",
+    "expired": false
+  },
+  "selected_bytes": {
+    "files": 197,
+    "raw_bytes": 160630,
+    "chunks": 138,
+    "protocol_records": 534,
+    "framed_utf8_bytes": 360450,
+    "all_full_utf8_sha_git_identities": true,
+    "json_files": 19,
+    "command_stream_files": 176,
+    "metadata_stream_files": 2,
+    "commands_represented": 91,
+    "zero_byte_files": 99
+  },
+  "mandatory": {
+    "complete": false,
+    "full_read_count": 13,
+    "required_count": 14,
+    "missing": [
+      "evidence/metadata-attempt01/summary.json"
+    ],
+    "summary_original_reference": {
+      "bytes": 145950,
+      "path": "/home/runner/work/_temp/hepta-typed-workspace-unified-github-metadata-49094766467-1/evidence/metadata-attempt01/summary.json",
+      "sha256": "0b3f416da0a0c8647edeae729becd31aa8c364383bc6df2ba97020d161230e0c"
+    },
+    "summary_body_full_read": false,
+    "source_of_reference": "Complete original launcher-summary.json. Declared summary145950B exceeds frozen inline single-member131072B; no summary body or omission-reason inventory was received."
+  },
+  "stream_read_depth": {
+    "all_returncodes_independently_checked": false,
+    "reason": "Full workload summary.json is absent. Retained raw streams do not establish the missing command records or returncode list.",
+    "missing_streams_for_observed_command_numbers": [
+      {
+        "command": 1,
+        "stdout_present": false,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 4,
+        "stdout_present": false,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 84,
+        "stdout_present": false,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 86,
+        "stdout_present": false,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 88,
+        "stdout_present": false,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 90,
+        "stdout_present": false,
+        "stderr_present": true,
+        "partial_present": false
+      }
+    ],
+    "coverage": [
+      {
+        "command": 0,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 1,
+        "stdout_present": false,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 2,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 3,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 4,
+        "stdout_present": false,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 5,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 6,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 7,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 8,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 9,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 10,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 11,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 12,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 13,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 14,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 15,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 16,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 17,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 18,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 19,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 20,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 21,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 22,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 23,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 24,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 25,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 26,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 27,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 28,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 29,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 30,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 31,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 32,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 33,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 34,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 35,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 36,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 37,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 38,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 39,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 40,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 41,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 42,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 43,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 44,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 45,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 46,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 47,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 48,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 49,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 50,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 51,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 52,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 53,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 54,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 55,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 56,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 57,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 58,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 59,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 60,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 61,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 62,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 63,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 64,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 65,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 66,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 67,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 68,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 69,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 70,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 71,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 72,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 73,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 74,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 75,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 76,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 77,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 78,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 79,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 80,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 81,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 82,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 83,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 84,
+        "stdout_present": false,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 85,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 86,
+        "stdout_present": false,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 87,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 88,
+        "stdout_present": false,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 89,
+        "stdout_present": true,
+        "stderr_present": true,
+        "partial_present": false
+      },
+      {
+        "command": 90,
+        "stdout_present": false,
+        "stderr_present": true,
+        "partial_present": false
+      }
+    ]
+  },
+  "original_json_index": [
+    {
+      "path": "evidence/metadata-attempt01/owned-result.json",
+      "bytes": 1928,
+      "sha256": "0850064fb3073c2e9d86f05e76221be7f298bea2652fbabb4e2a9821252dc1ab",
+      "git_blob": "611d734237e07c8e8c016c832e011e0029420972"
+    },
+    {
+      "path": "evidence/metadata-attempt01/process-owner.json",
+      "bytes": 1408,
+      "sha256": "dffd7cfee474dcfcb6a4ad5239cceda0791b1d1b79618a466786c1244f1075ee",
+      "git_blob": "f5b9911b4bdeaeab5949ed3c65891b77ab8643e0"
+    },
+    {
+      "path": "evidence/metadata-attempt01/launcher-summary.json",
+      "bytes": 4039,
+      "sha256": "b0fe1052a8035254e863bd4dfcba6f40994364577bb361c53319336e75b51b20",
+      "git_blob": "893d2e111ac286aeb9782b7a192c36e7b6a1e22c"
+    },
+    {
+      "path": "evidence/metadata-attempt01/process-owner.json.request.json",
+      "bytes": 1675,
+      "sha256": "89fce81c494595d282d7fe2a0b3c823e4c5a416c696bcbd508ea8e0f208036b4",
+      "git_blob": "7646a1cda17cfc9efb0f3cb49d7768ad324cb95a"
+    },
+    {
+      "path": "evidence/metadata-attempt01/candidate-freeze.json",
+      "bytes": 14929,
+      "sha256": "4b4aa4f8bab6306109f049e779894916a061ab60f6ca719b2d8d0bb6d5bdf4ca",
+      "git_blob": "b7f4ceab8bf24aa32d50b952c5390af225021223"
+    },
+    {
+      "path": "evidence/metadata-attempt01/generated-authority.json",
+      "bytes": 1394,
+      "sha256": "fc002410ab7c78b9131966557e191c67a2933288a3b7e215c582ccd3145c13c9",
+      "git_blob": "900e94a688d09fee130c3b258a92de994e6f0901"
+    },
+    {
+      "path": "evidence/metadata-attempt01/generated-output-inventory.json",
+      "bytes": 2289,
+      "sha256": "8228601eb83472d0a8d815d29cb244f0bf52150e186304e5d23344d6d8a526bd",
+      "git_blob": "daaa971c07e67df7d1016ab03d71d9988477c13f"
+    },
+    {
+      "path": "evidence/metadata-attempt01/publication-projection.json",
+      "bytes": 27418,
+      "sha256": "4734cda7f506092321058c375c1a4043cf4bf71214778bfc21844efd5e126955",
+      "git_blob": "90586a7c01e3634dae44ebb0d8a019e13930165d"
+    },
+    {
+      "path": "evidence/metadata-attempt01/catalog-interface-delta.json",
+      "bytes": 1145,
+      "sha256": "259588a98461d1e7bd7f474c7e9c9a748d13a49b7ce554c718e363b5a824361e",
+      "git_blob": "b9c056cf5f1f0554ce61c26475e5ddbe061fdd98"
+    },
+    {
+      "path": "evidence/preparation/preparation-summary.json",
+      "bytes": 10056,
+      "sha256": "ff5667dc3284638ab166ae8bb4ac086e4115182474c51af88b2d3bec113f3eca",
+      "git_blob": "c9e4b1bd964bb95827ad29951246d2030640ae30"
+    },
+    {
+      "path": "evidence/preparation/controller-source-binding.json",
+      "bytes": 1641,
+      "sha256": "5c4cce5e8f762def6201fddc03463b7c28607677252db6d9db61caf934194912",
+      "git_blob": "09364d93c273e7ae61df94d6bd44725aea959265"
+    },
+    {
+      "path": "evidence/metadata-attempt01/core-import-closure.json",
+      "bytes": 3627,
+      "sha256": "442298993f0a150a262a421cfac6f007094b208710509054f512b3747bab7048",
+      "git_blob": "03ca9d530b05778d1c9c11577d1c69e9bb989602"
+    },
+    {
+      "path": "evidence/metadata-attempt01/actual-loader-inventory.json",
+      "bytes": 23814,
+      "sha256": "497e66e1aaccc22c85aef8230dd14634116da64cb8ea2375ef7c5746b76cd84c",
+      "git_blob": "cd88f7bb7616b2b12add560317cd5f76647eab34"
+    },
+    {
+      "path": "evidence/metadata-attempt01/authoring-ast.json",
+      "bytes": 3733,
+      "sha256": "4cf0449ad77de1cc9573a8e553a4cfca911e100593f1f4a8ae13f8158e62416c",
+      "git_blob": "7d33fdae58089923a524c96961a9bdffe31ad137"
+    },
+    {
+      "path": "evidence/metadata-attempt01/helper-module-component-capacity.json",
+      "bytes": 10314,
+      "sha256": "4cf41b419ca95fb325b358ac9da1663f091063db96fa4fd791f089eef512cae6",
+      "git_blob": "0bb60500ea5e8dc7aecb2b80c5d61f04dbeb2860"
+    },
+    {
+      "path": "evidence/metadata-attempt01/deferred-source-qualification.json",
+      "bytes": 559,
+      "sha256": "3e660c5c9b615df92280e7d626cbd49b7d0d48e9e0fd3464791c9d91dc491a1a",
+      "git_blob": "6e180b552de66a99bf84493505dd4f95847bce52"
+    },
+    {
+      "path": "evidence/metadata-attempt01/packet-module-component-capacity.json",
+      "bytes": 7117,
+      "sha256": "e45c780509725602356483a8e1e6996bcad6714da84a8c90a13460cdc24dfc1c",
+      "git_blob": "b68d3c3d7352d5527c46f0238e0e01284689123e"
+    },
+    {
+      "path": "evidence/metadata-attempt01/private-capacity-probe.json",
+      "bytes": 422,
+      "sha256": "25da82b40f2b4e494edd7d10100b92af6ed6b99570ec2f3996326cef87f24a51",
+      "git_blob": "5c3708792dd98c8199ebfd408ada436e5d257b0f"
+    },
+    {
+      "path": "evidence/preparation/input-adaptation.json",
+      "bytes": 1273,
+      "sha256": "54fe264009aefb6279c17d125e03199a1f717bb27f09029b82935c07e3d930f2",
+      "git_blob": "08dbc2c0292932a540202749cb7bd1e432547cea"
+    }
+  ],
+  "custody_checks": {
+    "controller_tree_recomputed": "8a5250344e105523adac3b493df31e66b92f0abf",
+    "base_tree_recomputed": "aecd65cf36d4d9ad3096b9f843591550da30e7f4",
+    "complete_frozen_input_authoring_body_bytes": 1304027,
+    "author_input_count": 50,
+    "author_joins": [
+      {
+        "path": ".github/workflows/hia-core.yml",
+        "mode": "100644",
+        "size": 69904,
+        "sha256": "b933778170ff34dc8000e3d303d7f679168897f5ba90ce62b2278a91b26aa163",
+        "git_blob": "19dd9aeebe87b6d1dc7086563e7cb2fab49b7a0f",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": ".github/workflows/hia-formal.yml",
+        "mode": "100644",
+        "size": 4319,
+        "sha256": "17f23947a311614b68c7e67c5e3ab11c488cabdd1a77e82da9e9396c2219fa6d",
+        "git_blob": "673297c2dd235f079f97841610c6ca6e5c44bdd4",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "MANIFEST.in",
+        "mode": "100644",
+        "size": 9351,
+        "sha256": "0684e4a9fec79c0791fac68f644e342f1bd937f29e62898a2790b713b3016b67",
+        "git_blob": "ead204e9eee5b6877b41ae5827b75d45c2118fd8",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "docs/HIA_AGENT_TYPED_WORKSPACE_ELF_V1.md",
+        "mode": "100644",
+        "size": 8059,
+        "sha256": "93f8d5ccc754fa8c76071306626663da9f1e2724cb3ba95df528fc2d3d35e400",
+        "git_blob": "ca4762c8c5762c9412a425e45e0b9577c9c0f19d",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "docs/HIA_REAL_COMPILER_HELPER_MODULES_V2.md",
+        "mode": "100644",
+        "size": 6537,
+        "sha256": "49806ae12996004686c2daa99a4d8e7e595deca7da473cca60b054051ca5fb82",
+        "git_blob": "89086efe419294c68de8cc4261b234ce728afa48",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "docs/HIA_SCALAR_HELPER_NATIVE_FRONTEND_V3.md",
+        "mode": "100644",
+        "size": 6429,
+        "sha256": "4a83ea11fb96deaec3ddfa1fce74cad88a39b0cd88f3151a1eaa383400a8d0cf",
+        "git_blob": "d3ea6a322de0c8d7f0fc1d9f89957f218cb6d135",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "docs/HIA_SCALAR_HELPER_NATIVE_PACKET_V4.md",
+        "mode": "100644",
+        "size": 13456,
+        "sha256": "668a5dbe3a5f8f9c363c29dd36dcc07f5ca0da3ccb51c111de45df49c8de5a2a",
+        "git_blob": "a446cc426ea9084568b8b3fee23684470ee4e520",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "docs/HIA_TYPED_SCALAR_MODULES_V1.md",
+        "mode": "100644",
+        "size": 9549,
+        "sha256": "12eb0f6de4d0bddd9d4e9db5d358110d9cc0410ab2087dd995ea20f9ad2935dd",
+        "git_blob": "8acdd6f5f6af8d4e4e389eecb66314227446c874",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "docs/HIA_V8_LEAF_TRANSLATION_V1.md",
+        "mode": "100644",
+        "size": 10042,
+        "sha256": "3fcf6a00880733ab18c1a33da807d976ed916122ab7c3572d1dd37fa112b76d3",
+        "git_blob": "21a822c9bb2108efa9cf63a31f513d123b041914",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "hepta/hia_agent_contract.py",
+        "mode": "100644",
+        "size": 27744,
+        "sha256": "3b3c5b3acc89153ca1bc17af9c52b26803a2daab6ac58792ec4267a6d13c932d",
+        "git_blob": "f749a0f1c0d87e8ae60f4454e4169cd39c39db03",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "hepta/hia_agent_service.py",
+        "mode": "100644",
+        "size": 199235,
+        "sha256": "2a2101e33cb6f0a4bd8c01e40cc77b67c4642b76a7794355009782574c301bfd",
+        "git_blob": "d80a2482ccc285eb7aec9629180503fc1e11b360",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "hepta/hia_agent_worker.py",
+        "mode": "100644",
+        "size": 17795,
+        "sha256": "d6618311fd4b3767ee25a670f53b13afc90472771db4e4cbcb2dbae7eb5f6b79",
+        "git_blob": "9035a10507b6ffb6e5f4870bc0f4cc2d64ba728a",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "hepta/hia_compiler_producer.py",
+        "mode": "100644",
+        "size": 8427,
+        "sha256": "758bef704b0b2c91731b7797405def198abd56d23130801bbccd7a821e165488",
+        "git_blob": "737f1172559f2e53ecea5b44b80c3357d7af52cd",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "hepta/hia_core_admission_sources.py",
+        "mode": "100644",
+        "size": 2272,
+        "sha256": "10c7b472d20e6b33f8cde1173f3b25318c6626d593dc3e5d6bf87cfe4e1ad436",
+        "git_blob": "0fba23c2028bea9a7b44801cddc4076aec213bf4",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "hepta/hia_core_module_graph_image.py",
+        "mode": "100644",
+        "size": 2415,
+        "sha256": "8441b6562181755529a60f4784a84c544935c6ceb6b4d0ceb1733a7bbc6d5359",
+        "git_blob": "21410bf29a29642d713aacf0c0d0d6424464b678",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "hepta/hia_core_module_graph_native.py",
+        "mode": "100644",
+        "size": 9544,
+        "sha256": "67d07b7d1f48fcea7e75c3ef9c3154a10a5dfcd5e69a82099d02b2e41c01d8a0",
+        "git_blob": "409d092cde0324ee816494e270aa355bb1b7baee",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "hepta/hia_hosted_scalar_producer.py",
+        "mode": "100644",
+        "size": 34261,
+        "sha256": "99cfb97d7c2b4f9561beb2b83f9b8e5edf80ad53eedeec532cfe49832efd1852",
+        "git_blob": "e707c31bf11f90a7b37b04015e755577d8352349",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "hepta/hia_native_helpers.py",
+        "mode": "100644",
+        "size": 50665,
+        "sha256": "d572d24de6c49e4d3ee62b07a5929fd25988480663e8f9cec3148e001d01e089",
+        "git_blob": "c9fc2ef944adfab5da983f3ed0998795e3a3e82c",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "hepta/hia_producer_scope_state.py",
+        "mode": "100644",
+        "size": 569,
+        "sha256": "f942b2f4b37ab925e95c7bbf82ee93277dbee1ff56d303ad429438d5ec05c939",
+        "git_blob": "3cf4acbc6e4c0a91b1e6d67a7c982b23e0d763c0",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "hepta/hia_scalar_helper_module_frontend_native.py",
+        "mode": "100644",
+        "size": 4922,
+        "sha256": "3693d597006e122c011aaf7d038b8b7be7255a771dcdd784a8a2102edd2e17f4",
+        "git_blob": "dd559325f8b0763dba4328325600d6c181c9a8ca",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "hepta/hia_scalar_helper_modules.py",
+        "mode": "100644",
+        "size": 2856,
+        "sha256": "acf95905f787f2c8fd5cff69e67d6d6fe8a7e005dadfb12cbcefe9fdfbe29fb2",
+        "git_blob": "37af2312646452174edc563b70a7e74e6b389b36",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "hepta/hia_scalar_helper_native_frontend.py",
+        "mode": "100644",
+        "size": 1476,
+        "sha256": "c07764dadef95a2bc6a5ef4fae25ddfba78d08ea576965fb84e78e5317f15750",
+        "git_blob": "bbfda533a188dabd89dd85b76bfc4dc66a80b4f1",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "hepta/hia_scalar_helper_native_packet.py",
+        "mode": "100644",
+        "size": 1548,
+        "sha256": "19fbbdfad52ce6669de20753f04ea4972de59352a5ef41a19d1826579f97d750",
+        "git_blob": "9f3531bcd7e81f015cebf1790a9bf85a860fb2b5",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "hepta/hia_scalar_module_object_native.py",
+        "mode": "100644",
+        "size": 8764,
+        "sha256": "f99dda3a5b4c0a9f62f5e8ff6a4db254a97a844f6b855c89afcad1a7e395d39a",
+        "git_blob": "1de90ac8619921dd6c5878824247b10bf61568c2",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "hepta/hia_scalar_modules.py",
+        "mode": "100644",
+        "size": 31346,
+        "sha256": "6ace9384a161c756bbaa6412964d4078ce6c7ce35bc5c69f5a70ce573bfc016b",
+        "git_blob": "54d85a6601ebdd50e5d16246674d8836360699a1",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "hepta/hia_typed_workspace_agent.py",
+        "mode": "100644",
+        "size": 27861,
+        "sha256": "c3cdb28241e19e3e62dd29a944db36f6bdc73733c3780a1820d35ffe9cf5c126",
+        "git_blob": "beac8f6c67700223de3d3cd6fa9daff6126a8ed9",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "hepta/hia_typed_workspace_producer.py",
+        "mode": "100644",
+        "size": 8685,
+        "sha256": "46965285e09d0f0e53b81dfa27cbfa580c7050fbe2564224c282b736badab05c",
+        "git_blob": "01d85147500cba4ada9c4467a3ff42f65bab7ab4",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "hepta/hia_v8_leaf_translation.py",
+        "mode": "100644",
+        "size": 22577,
+        "sha256": "ead490407727e7ded9337ad05d77999d614609f371f714ce75db577aa732b85e",
+        "git_blob": "8b901f651e89ee1a36c1d8950d79dcfc7bbf21f3",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "tests/test_hia_agent_installed_resources.py",
+        "mode": "100644",
+        "size": 50985,
+        "sha256": "4761c6b560818def1121ed16a4bf50f54c1283e0f057513d19612f2fc14d53c5",
+        "git_blob": "7e1edeaea43193a5633415e082821218d5763e24",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "tests/test_hia_integrated_workflow.py",
+        "mode": "100644",
+        "size": 32812,
+        "sha256": "70f6c18ee7ab0794379fd2ee3b5d9242eb35aff8cab53154e9620e05d43000d2",
+        "git_blob": "6e72503f6f158a5b6abec2b58ff84e2fe45a130c",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "tests/test_hia_scalar_helper_modules_native.py",
+        "mode": "100644",
+        "size": 26147,
+        "sha256": "a67149ee9458a7948f61f72baede3a10b3b1edb42b13093af2c3d20e656c5a45",
+        "git_blob": "a8ae79b4c3b616dcd3a73557e96869fa600553b2",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "tests/test_hia_scalar_helper_native_frontend.py",
+        "mode": "100644",
+        "size": 15123,
+        "sha256": "9eed394bbd017fc82671ed56600f4c3adea56e1db1f086b4330c42a5c40cdfea",
+        "git_blob": "b55a26caf35a837ee0f46f8d68407f8ecec6bfef",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "tests/test_hia_scalar_helper_native_packet.py",
+        "mode": "100644",
+        "size": 32968,
+        "sha256": "d9628d83a7274252acecea42bd6290db8d25a507bc7d5cde8ab5f732d684379b",
+        "git_blob": "01239a71fc8c602d8a15892cdab5bf9ef949876a",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "tests/test_hia_scalar_modules_native.py",
+        "mode": "100644",
+        "size": 47272,
+        "sha256": "7abe99e54bfec93b65676f54f1fedc301131a39e301fefbdeac65cb15c539288",
+        "git_blob": "7404e70e616a1671725a153d4dda050aa096a0d0",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "tests/test_hia_typed_workspace_agent.py",
+        "mode": "100644",
+        "size": 55151,
+        "sha256": "1523626acda852ae7c866a26e4715d3d8c9e0f733019f4a04266879dd484f18e",
+        "git_blob": "6a130e519ce9e5a0cfc1743d15b8672b65431d73",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "tests/test_hia_typed_workspace_installed_pipeline.py",
+        "mode": "100644",
+        "size": 30918,
+        "sha256": "1072287c74bfeffcd14891038494e304d10910712e862119908f96b3093c123d",
+        "git_blob": "a05e859c9ecea0f454d7aa55bcbe91d102af387c",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "tests/test_hia_typed_workspace_scope_sources.py",
+        "mode": "100644",
+        "size": 4317,
+        "sha256": "1d6fe99294588e5f0181bb0e34aad682b49ccdfab49d4e43fb0d6e1c86b98fef",
+        "git_blob": "2f660b0b7e26372d7bb49fb3af925d10fc2e8fe1",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "tests/test_hia_v8_leaf_translation.py",
+        "mode": "100644",
+        "size": 29301,
+        "sha256": "681bdb2243c63fa3464cf81af97b90cd8f58f2476e16b4fc8c7867f8d52e3d66",
+        "git_blob": "84a18dc1680cb412695784bff9cb4243f3b3234f",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "tools/build_hia_json_preflight.py",
+        "mode": "100644",
+        "size": 9991,
+        "sha256": "294b24424ab1d1311b0981ab726d32a5eb979ca5776480999d54e9205ba8dbfd",
+        "git_blob": "61bdc995a18de68a7e161e9635d59f44b9e15260",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "tools/build_hia_scalar_helper_module_frontend.py",
+        "mode": "100644",
+        "size": 699,
+        "sha256": "08469a4418674aa5c326ceae03fad7903700abccb42136f0d8a2de89d23e8c9a",
+        "git_blob": "de6a2d082ec23cc7410ceb1c1031cb7d645f6607",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "tools/build_hia_scalar_helper_module_object.py",
+        "mode": "100644",
+        "size": 818,
+        "sha256": "d86a63a400196436d0324b7f7bc8c3bdb80f587990e539c10f9a0ea5006c472f",
+        "git_blob": "4066a57c4c171e8cd21192c4be5f788b70cf75d5",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "tools/compile_hia_scalar_helper_modules.py",
+        "mode": "100644",
+        "size": 1213,
+        "sha256": "6f0a8ee41523cdbfa552317e60e47a6fe4f4e0f920d1512963ed426b582b4c55",
+        "git_blob": "29676a400e8657d2afa3f3a4a686c1af1dabe9ea",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "tools/compile_hia_scalar_helper_native_frontend.py",
+        "mode": "100644",
+        "size": 1283,
+        "sha256": "503067ab7f17c7c0fa789dd36f1a8ea405acbe82108295c54eadf8f96269e3c5",
+        "git_blob": "279bfd845f8eafe2e8d5cf0cdf38de6da1a0dcca",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "tools/compile_hia_scalar_helper_native_packet.py",
+        "mode": "100644",
+        "size": 1365,
+        "sha256": "f73efbcb6e81e8b3def0163c4dcfde7f783747d6d9306392ec1ff547eece4d5b",
+        "git_blob": "3b6afeb7a5377f2d6ea4a9b098ef322a71c3285e",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "tools/compile_hia_scalar_modules.py",
+        "mode": "100644",
+        "size": 1186,
+        "sha256": "a71d601cbd8b2081c055cea43acce8b35a5dd9eaa560c70509f4ec544b141f69",
+        "git_blob": "cf05066864a1b6db371aa654f4c357f71ab7f329",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "tools/generate_hia_agent_native_contract.py",
+        "mode": "100644",
+        "size": 65989,
+        "sha256": "bc5fcdcfc1e4bb6a36536eddbc93fcc9dcb0f9c545da6cc301da04c0fee32346",
+        "git_blob": "c3ade72baa2894c0a8d69e2cb0f18704c3f01419",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "tools/generate_hia_scalar_helper_module_frontend.py",
+        "mode": "100644",
+        "size": 14237,
+        "sha256": "2a2f3d1f349ecba04b00c30939b3ca8a66917adef4db1a635d254f8977caf327",
+        "git_blob": "198bcb697aff45c4d1545d1c33aafeffbe4df258",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "tools/generate_hia_scalar_helper_module_object.py",
+        "mode": "100644",
+        "size": 10003,
+        "sha256": "72bb87e879b90f854f015d55d1ab964c8a059cca7210ce633479ead9b95ad49b",
+        "git_blob": "5538766c8133452a93a2c71e90e4608bdcbfced0",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "tools/hia_compiler_scalar_helper_workspace.py",
+        "mode": "100644",
+        "size": 5447,
+        "sha256": "fc1b92af67d04e873a2dd8f36beae2c243881e2101285dbf94191bc5d0b86a3e",
+        "git_blob": "1be90f89210342e84f160af89d37f96baf103755",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      },
+      {
+        "path": "tools/hia_selfhost_contract.py",
+        "mode": "100644",
+        "size": 125484,
+        "sha256": "90986b75a259b9d2b42134a2415e5ca1feb96ea57e0bee8fd02f0db6f8ddfa0a",
+        "git_blob": "249aeaaed355ad9070ec6b1615c96ed0d251fc5b",
+        "actual_current_body_read": false,
+        "authored_input_body_read": true,
+        "original_projection_match": true
+      }
+    ],
+    "generated_projection_count": 7,
+    "generated_joins": [
+      {
+        "path": "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json",
+        "git_blob": "81af8abc8d34b68e37b565eeba21c00e0fd7bd74",
+        "mode": "100644",
+        "sha256": "281c9c0c6f9c1d73e1df04d9f1663e790c54fe7df1f7be9f700f5b68f1e6a7a3",
+        "size": 31153,
+        "current_body_read": false,
+        "original_inventory_and_projection_match": true
+      },
+      {
+        "path": "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+        "git_blob": "0a4065ab187700eb01abb127c85b77d1e3930f69",
+        "mode": "100644",
+        "sha256": "53948f3e8db116fa5e9afb0448e28101cdfc8fa99620f6ffac93f3409e1fdfdd",
+        "size": 331248,
+        "current_body_read": false,
+        "original_inventory_and_projection_match": true
+      },
+      {
+        "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+        "git_blob": "f796fc869b188061979c6d8d415789082699e4a6",
+        "mode": "100644",
+        "sha256": "74163fba4a66b052abd207a4c48ea08633d708fa0129548aa040a8526ebd3cbc",
+        "size": 200450,
+        "current_body_read": false,
+        "original_inventory_and_projection_match": true
+      },
+      {
+        "path": "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json",
+        "git_blob": "1af5d59067250603e6523287000b1fd21cdb3938",
+        "mode": "100644",
+        "sha256": "95894f53d9fa8fb896b560820c7e9a5f2dcab3dd7c21ba373e4f7281f483811c",
+        "size": 176641,
+        "current_body_read": false,
+        "original_inventory_and_projection_match": true
+      },
+      {
+        "path": "examples/hia_bootstrap/agent_journal.hepta",
+        "git_blob": "11a15bae97b7771ee87278052c0dce0723d9868a",
+        "mode": "100644",
+        "sha256": "37f98d61838f8b141315b035570015b822b994877787cdb5beabe4074708f956",
+        "size": 403953,
+        "current_body_read": false,
+        "original_inventory_and_projection_match": true
+      },
+      {
+        "path": "examples/hia_bootstrap/scalar_helper_module_frontend.hepta",
+        "git_blob": "f219a5aa5c606ea32c58b573fc30f55a0f0e79c9",
+        "mode": "100644",
+        "sha256": "0beb17db521d16a4a20511f737c69624a584b7d361b9cfa4d83d440aedae53e2",
+        "size": 197152,
+        "current_body_read": false,
+        "original_inventory_and_projection_match": true
+      },
+      {
+        "path": "examples/hia_bootstrap/scalar_helper_module_object.hepta",
+        "git_blob": "a4ac6aac17f77d154258a77008238de8aa263af1",
+        "mode": "100644",
+        "sha256": "e2bb66eea8c3fe551d16795f536be7a95d0a2672fea703fbb3bf1e7d58be0bc0",
+        "size": 266635,
+        "current_body_read": false,
+        "original_inventory_and_projection_match": true
+      }
+    ],
+    "reported_candidate_projection_tree_recomputed": "7b0d11ac722ed44ad4a719c0dede37a27c0c4c80",
+    "projection_based_on_reported_generated_hashes_not_seven_bodies": true,
+    "current_full_map_read": false,
+    "projected_source_files": 3268,
+    "projected_source_bytes": 86057910,
+    "original_owner_request_receipt_launcher_join": true,
+    "owner_scope": "original process owner/ECHILD receipt only; historical_descendant_inventory_complete remains false",
+    "owner_qualification_seconds": 180,
+    "owner_cleanup_seconds": 3,
+    "owner_exit0": true,
+    "owner_cleanup_elapsed_ns": 7609565,
+    "launcher_seconds": 21.788541552999998,
+    "runtime_input_hash_observed_from_original_references": "a21dd00b089c89c4eb996c6b7b60de631058109d8b6bdd26f092b17d06590e1b",
+    "runtime_input_body_read": false,
+    "summary_original_reference": {
+      "bytes": 145950,
+      "path": "/home/runner/work/_temp/hepta-typed-workspace-unified-github-metadata-49094766467-1/evidence/metadata-attempt01/summary.json",
+      "sha256": "0b3f416da0a0c8647edeae729becd31aa8c364383bc6df2ba97020d161230e0c"
+    },
+    "summary_body_read": false,
+    "loader_selectors": 19,
+    "loader_unique_ids": 105,
+    "loader_test_executions": 0,
+    "original_generation_status_declaration": "PASS",
+    "full_workload_summary_missing": true,
+    "deferred_full_core": {
+      "accepted_as_pass": false,
+      "command": [
+        "python",
+        "-B",
+        "tools/check_hia_core_only.py"
+      ],
+      "executed_by_metadata": false,
+      "job": "source",
+      "reason": "Full source qualification remains in the unconditional product Source CI; no metadata timeout is enlarged.",
+      "result": "PENDING",
+      "schema": "hepta.audit.deferred-product-source-qualification.v1",
+      "status": "DEFERRED_TO_ORIGINAL_SOURCE_CI",
+      "workflow": ".github/workflows/hia-core.yml",
+      "workflow_sha256": "b933778170ff34dc8000e3d303d7f679168897f5ba90ce62b2278a91b26aa163"
+    },
+    "actual_product_acceptance": false,
+    "qualification_pass": false
+  },
+  "actual_controller_sources": [
+    {
+      "path": ".github/workflows/hia-typed-workspace-unified-metadata-a6095.yml",
+      "bytes": 14128,
+      "sha256": "d7ce5816c48f10be353ecb2998c6fe9572bec49914f7abce981690814af05c74",
+      "git_blob": "2fd4e40d22992750d19a1ade15521388635719e8",
+      "mode": "100644",
+      "independently_full_git_read": true
+    },
+    {
+      "path": "audit-controller/github_unified_collect_v1.py",
+      "bytes": 26920,
+      "sha256": "2b7e0ed9482184e7ce772affe8c902cf1c43bbbb00d093cbfbee25c48fc1aba8",
+      "git_blob": "bb70c8892eea165a682b2497a021405d8355121d",
+      "mode": "100644",
+      "independently_full_git_read": true
+    },
+    {
+      "path": "audit-controller/github_unified_metadata_launcher_v1.py",
+      "bytes": 5302,
+      "sha256": "a377ba76f0ae90aba9ffd5d8ebe92bbe52d204a4da1b2b97cd2e7fb8928ad20b",
+      "git_blob": "86ce1a7519b78f99c0f1a84516acf001ed340fd6",
+      "mode": "100644",
+      "independently_full_git_read": true
+    },
+    {
+      "path": "audit-controller/github_unified_metadata_workload_v1.py",
+      "bytes": 50005,
+      "sha256": "0d000178e082a829c474c8ce546add0c75388dd3bb37c99cced1ad64e2d0e389",
+      "git_blob": "cd6fa91050d725c747a7fa08690040aae5846965",
+      "mode": "100644",
+      "independently_full_git_read": true
+    },
+    {
+      "path": "audit-controller/github_unified_prepare_v1.py",
+      "bytes": 23960,
+      "sha256": "d9783b1b0c820aa16fe2520a091cfeb37af83d36999c07486b66c5ca047942ee",
+      "git_blob": "c0782241cd76fe60343e6a4defc491921ef6729e",
+      "mode": "100644",
+      "independently_full_git_read": true
+    },
+    {
+      "path": "audit-controller/method-manifest.json",
+      "bytes": 40461,
+      "sha256": "71c62cc9047ff33040b5736acb4b191e6222f9df7c9cc131f9b7f203aad2ee54",
+      "git_blob": "f2eb47686b277b626813012d3a8e0152d889b309",
+      "mode": "100644",
+      "independently_full_git_read": true
+    },
+    {
+      "path": "audit-controller/sealed-inputs/base-source-manifest.json",
+      "bytes": 808843,
+      "sha256": "3dcde60cb206ba4bba2b316e53d975964e9b36194cbf72eac6099a35c75cb1e8",
+      "git_blob": "8c0e155a637eedbf1a38b840c9587e3a55ae51fb",
+      "mode": "100644",
+      "independently_full_git_read": true
+    },
+    {
+      "path": "audit-controller/sealed-inputs/unified-authoring-input.json",
+      "bytes": 1304027,
+      "sha256": "9856fb3615ca8ec5d42094d3b9a3ea8e3982881616c395d03159cd09b79b5ef0",
+      "git_blob": "92c0b7f8c73b89ce6450716094409db622074fac",
+      "mode": "100644",
+      "independently_full_git_read": true
+    }
+  ],
+  "completeness_hold": {
+    "original_full_workload_summary": false,
+    "full_runtime_input_body": false,
+    "current_complete_source_manifest": false,
+    "current_seven_generated_source_bodies": false,
+    "complete_candidate_patch": false,
+    "original_retained_inventory": false,
+    "original_collector_receipt": false,
+    "original_whole_zip_bytes": false,
+    "original_zip_crc": false,
+    "metadata_outputs_accepted": false,
+    "product_accepted": false,
+    "source_cold_native_solver_device_qualification": false
+  },
+  "no_new_operations": {
+    "original_job_log_calls": 0,
+    "original_run_jobs_artifacts_api_calls": 0,
+    "archive_downloads": 0,
+    "h": 0,
+    "product_executions": 0,
+    "qualification_reruns": 0,
+    "refs_or_ci": 0
+  },
+  "next_actual_read_requirements": {
+    "artifact_pin": {
+      "id": 16672162829,
+      "name": "hia-typed-workspace-unified-metadata-49094766467-1",
+      "bytes": 6039961,
+      "sha256": "0d1bdfa649f60c2c30f4ee8701e3ffb52acc70eb43bae59e400550991810de90",
+      "run_id": 49094766467,
+      "head_sha": "cb1d421ce91bce978822610627dc5e8876c2b685",
+      "expired": false
+    },
+    "existing_missing_refs": [
+      {
+        "bytes": 145950,
+        "path": "/home/runner/work/_temp/hepta-typed-workspace-unified-github-metadata-49094766467-1/evidence/metadata-attempt01/summary.json",
+        "sha256": "0b3f416da0a0c8647edeae729becd31aa8c364383bc6df2ba97020d161230e0c"
+      },
+      {
+        "bytes": 816215,
+        "path": "/home/runner/work/_temp/hepta-typed-workspace-unified-github-metadata-49094766467-1/evidence/metadata-attempt01/full-source-manifest.json",
+        "sha256": "c16f9c4ed6eea0a6582cf2b5d5e09c4303b21a7b4c4bf358b66f4d82abdbb48a"
+      },
+      {
+        "bytes": 1160791,
+        "path": "/home/runner/work/_temp/hepta-typed-workspace-unified-github-metadata-49094766467-1/evidence/metadata-attempt01/candidate.patch",
+        "sha256": "411d3014d2b4fcf535c7911426e5497d9af8c5ce603f96ba038bfc146680509c"
+      }
+    ],
+    "seven_generated_pin_source": "Complete selected generated-output-inventory.json in original bundle; seven body hashes are observations, not proof of received bodies.",
+    "retained_inventory": {
+      "bytes": 72281,
+      "git_blob": "f9bcb439204f0ddf76990833813950c8a876a5cf",
+      "sha256": "b558ace6d9afb55ca89c0e4cfd1844d0820d4d01bc47dc85d6ffaa4f8b1b4a33"
+    },
+    "collector_receipt": {
+      "path": "/home/runner/work/_temp/hepta-typed-workspace-unified-github-metadata-49094766467-1/evidence/transport/inline-originals.json",
+      "bytes": 76221,
+      "sha256": "d7da68771678285634200bba792bd81b67a053df8bdac15cc9f00016e539d368",
+      "git_blob": "df9332424984bf95717d480a2e168b56ebff8caf"
+    },
+    "no_new_carrier_implemented": true
+  }
+}

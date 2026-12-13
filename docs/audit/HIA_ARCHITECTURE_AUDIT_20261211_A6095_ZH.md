@@ -1,7 +1,7 @@
 # HIA 全仓架构审计与实施结果
 
 审计日期：2026-12-11（America/New_York；执行记录同时保留 UTC）。
-后续状态快照：2026-12-13T09:35:42Z。16文件模块包前端42342已发布；封存输入e877 metadata成功、关键词原180秒超时证据已恢复；43作者生成与两原件读取仍排队。最新状态见第23节；第1–22节均为对应时间的历史观察。
+后续状态快照：2026-12-13T12:05:34Z。借用资源模块与当前main基础Runtime候选已发布；原43/50选中原件已核验；新65生成、15段原正文取回与Host诊断已启用且仍排队。最新状态见第24节；第1–23节保留各自时间的历史观察。
 
 核心架构结论固定于 Hepta **a7a68d6f06dac75012c8d49970a3984231c27a42** 和 hepta-runtime **c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876**；后继 Runtime 修复 **46ee84c1810709fa28b0791a64f13d8303ffe542** 与 Hepta CLI 控制修复 **c6d8ea6d0a6406a43aaa4227992510ee8f3374d3** 的独立状态见第 11 节。这份文档与公开证据是独立的文档提交；不会把文档提交或后继提交当成已运行原资格的源码身份。
 
@@ -1328,3 +1328,53 @@ f47自身9块，完整闭包为14函数／55块／335操作，包含原允许的
 43作者ef60原run49088766304／job151000256578仍queued。Host9ff与de049的501eb原件读取任务在各自最近完整API观察中仍queued、0步骤、0终态日志请求；排队原因未知。[原始观察](evidence/v24/original-readers-queued.json)。Host843原prepare失败和0新对象不变；新设备运行0。Runtime六作者fbf1已发布，但官方新目录、完整派生、Rust CI和新的实际安装配对仍未接合。
 
 已有旧consumer七条普通验证作业及旧Runtime23aa／Hepta048配对结果保留。全后端/Core／规范作者源迁移、一般跨平台系统接口、实现级证明、真实agent/NDU净收益仍开放；这些不能通过扩大预算、重写失败或把定义数改叫通过数来关闭。
+
+
+## 24. V25：借用资源和当前主线 Runtime 已发布，新65源进入独立生成
+
+快照：**2026-12-13T12:05:34Z**。第1–23节保持为各自历史观察；本节、[V25完整架构结论](HIA_ARCHITECTURE_DECISIONS_V25_ZH.md)与JSON `latest_followup_v25`描述当前状态。代码、生成、定义加载、测试执行和设备验收分别记账。
+
+### 24.1 实际源码与根审
+
+| 项目 | 实际身份 | 已有结果 | 仍须验收 |
+| --- | --- | --- | --- |
+| Hepta统一作者源 | 33bc191 / tree53b0c6b8 | 3279文件，85674995B；65作者路径 | 新65官方生成与同源资格 |
+| 当前main基础Runtime | 666101e / sole parent13867 | 六路径；16原字段＋7Typed；13新增定义 | 实际新catalog、Rust CI、安装配对 |
+| 借用资源模块 | fd3d7c0 | 20文件；保留f15→f37；2函数/2块/76操作 | 3个新资源HIA生成；Source/cold/Native |
+| 官方工具说明 | aa089d4 | 两段说明；11工具schema与ARM资源保持 | 新官方目录完整JSON对齐 |
+| 关键词诊断 | 585906d，已并入33bc | 两文件；原38项、180+3保持 | 实际阶段时间与具体超时首因 |
+
+[实际提交和完整树](evidence/v25/source-runtime-publication.json) · [资源模块根审](evidence/v25/resource-module-root-review.json) · [Runtime main兼容性](evidence/v25/runtime-main-compatibility.json) · [六路径根审](evidence/v25/runtime-main-typed-root-review.json) · [官方说明独审](evidence/v25/generator-description-peer-review.json)。
+
+新资源片保留mutbuf内部16字节slot和effect mask14，新增有限模块对象/链接路径和u64借用适配器。入口描述符及桥接核对对象、符号、签名/effect和镜像；完整工作区/Core/模块图由构建回执及adapter另核，不能据此证明外部指针有效。原测试qualification_seconds=2，清理和外层另有边界，没有独立native RAM限制。五个新增HIA资源（含v4的两个）仍须官方生成；全Core与规范作者源迁移未完成。
+
+Runtime候选保留实际main的16字段及原类型，增加7项全有或全无、默认关闭的Typed配置；没有恢复旧分支额外15项ARM配置。三套原测试文件作为完整前缀保留，13新增定义尚未执行。Typed仅compile-only x64 ELF与Core admission，不启用evaluate/adopt/rollback，不继承旧机器证明。
+
+### 24.2 原43和原50的真实读取范围
+
+| 原运行 | 原件和实际观察 | 未读取或未执行 |
+| --- | --- | --- |
+| ef60 / run49088766304 / job151000256578 | 70原件，260139B，115chunks；原metadata23.857883606秒PASS；79命令记录rc0；17类95IDs；0测试 | 109条命令流正文、完整map、6派生正文、collector receipt、ZIP |
+| cb1d / run49094766467 / job151019132953 | 197原件，160630B，138chunks；19JSON＋176命令流＋2外层流；19类105IDs；0测试；原owner/launcher PASS | 原summary145950B未inline；6条stdout缺失，故不能称91命令返回码全部独立核验；完整map、7派生正文、collector receipt、ZIP |
+
+Root分别重新解码全部选中原字节。ef60的60+19读取器控制与661个引用核验是审计控制，不是产品测试。cb1d再次从原准备记录绑定真实task/input摘要，严格解析19JSON，保留未知历史；其投影tree7b0d11ac／3268文件／86057910B依报告hash重构，不能叫完整源接受。原43、原50成功均不资格化新65。
+
+[原43根审](evidence/v25/ef60-root-original-review.json) · [原43正文](evidence/v25/ef60-originals.json) · [原50根审](evidence/v25/cb1d-root-original-review.json) · [原50正文](evidence/v25/cb1d-originals.json) · [原50索引](evidence/v25/cb1d-original-custody-index.json)。
+
+### 24.3 新65控制器已实际启用
+
+独立控制器 [ea293ee](https://github.com/TrillionniumFoundation/Hepta/commit/ea293ee06c0f2512c38243340f0f7f02c00a078c)，tree `84bf1e67967f152daeae6cdf599ead48c4f11a1c`，唯一父与产品checkout仍为9e6；33bc是被精确重构的作者并集来源。完整控制树8文件，Root全部GET并重算树，独立复审确认65作者＋10允许派生＝75路径、22 selectors／129 IDs、Core39、authority1086/self1087、9条官方生成命令各运行两轮。预期生成后3284文件不是实测。
+
+针对原50 summary超128KiB，后继只改变新summary的JSON空白，保留全部字段/值、排序、Unicode、非有限数拒绝、UTF-8/LF及create-only写入。共享序列化和其他文件格式不变；实际新大小和是否可inline仍未知。Root另把collector旧“50作者＋7派生”错误提示修正为65＋10，实际检查原已正确。原180+3、child、collector和448KiB全帧边界保持。新run49106885661／job151057458823在12:03:20Z为queued、0steps、0原日志请求；这不代表生成或资格通过。[根审](evidence/v25/unified65-controller-root-review.json) · [独立复核](evidence/v25/unified65-controller-peer-review.json) · [实际发布](evidence/v25/unified65-controller-publication.json) · [原API](evidence/v25/unified65-initial-original-apis.json)。
+
+### 24.4 原派生正文与Host首因
+
+原probe501eb成功，Root重建实际3文件控制树、唯一父和6个完整frame，共121472B；central观察271成员、声明raw20857236B，尚未解压成员或独立重算全ZIP。已启用 [fea2d43](https://github.com/TrillionniumFoundation/Hepta/commit/fea2d43cbe26ec883e2dbf5a45b8bf6a6ec28c46) 固定15段只读任务，唯一父e669，原方法33020B逐字保持，max-parallel2、60+3、448KiB不变。Root72个纯V8控制通过（5接受片段、67拒绝），仍无实际六正文正例拼接。run49106276605原15jobs在最近快照均queued；只在整matrix成功及逐件CRC/SHA/Git/UTF8通过后接受六正文，不把片段成功改写为完整源或资格成功。[根审](evidence/v25/derived-slices-root-activation-review.json) · [实际发布](evidence/v25/derived-slices-activation-publication.json)。
+
+Host843原小ZIP现由Root独立解码321093压缩字节、36成员、958995原字节；8条原准备命令及16流全部匹配。原prepare在2.302762635秒失败，已修正的解释器身份通过，后续依赖文件普通文件/UID/mode/link/size复合检查失败。原路径和具体子条件没有记录，不推测库名。新 [6427740](https://github.com/TrillionniumFoundation/Hepta/commit/6427740d7330c2857243411ef86f976e49cb6c5c)只增加当前位置、lstat和traceback诊断，保留正式方法与期限；run49102841802／job151044665676仍queued、0step。新22对象与新设备运行仍为0。[Host原件根审](evidence/v25/host048-original-root-review.json) · [完整原件](evidence/v25/host048-originals.json) · [新诊断](evidence/v25/host-dependency-diagnostic-root-review.json)。
+
+### 24.5 完整目标和下一次接受条件
+
+先取得新65实际官方源与完整map，再做同源Source/Formal/cold/安装/Native/MCP；把真实新catalog接到666101并完成Rust CI与安装配对；依据Host原诊断关闭首因、产出对象后再做Mac/Android ABI及实际字节/结果验收。资源片须先实际资格，再扩展CFG/store/join/分配/更一般模块和规范作者源。原关键词超时需要新阶段记录定位，不调整原38项或180+3。全实现证明、通用OS/ABI与手机GPU/NPU、真实模型NDU净收益和代表性性能仍开放。
+
+独立文案复审纠正了“基于main”与“合入main”、入口描述符与完整图绑定、qualification两秒与总过程期限这三项范围。[精度复核](evidence/v25/architecture-precision-peer-review.json)。全目标未闭合，REA仍229 OPEN／0 qualified／NOT_REVERIFIED；没有凭代码提交、定义数、旧资格或作业排队勾选完成。[完整当前阻塞](HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.json) · [V25架构答复](HIA_ARCHITECTURE_DECISIONS_V25_ZH.md)。

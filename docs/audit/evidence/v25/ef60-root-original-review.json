@@ -1,0 +1,4071 @@
+{
+  "schema": "hepta.audit.root.ef60-original-metadata-readback.v1",
+  "status": "ORIGINAL_SELECTED_BYTES_AND_CUSTODY_JOINS_VERIFIED_NOT_QUALIFICATION",
+  "reader": {
+    "git_blob": "0be0e32af528e75559acfb34578b74e9d7ed413d",
+    "bytes": 297895,
+    "sha256": "09506464b641b7274d3a69fdb43ab5edf3953b5fe373a36bfc0d686d20fe0bd4"
+  },
+  "peer": {
+    "git_blob": "e0d39b693e8042c6f180950e80e1abbed98f53e4",
+    "bytes": 14624,
+    "sha256": "1d66d06ecc1c6224d1787ce1f6866f1d0f17140bacfbe1f3547634efa9efec73"
+  },
+  "original_log": {
+    "git_blob": "a794bb9ed1ef099992b24c1823d9263e3298d884",
+    "bytes": 454407,
+    "sha256": "16ed0e3d8d45390d9cefcf777a46a7e464d89705d538e6b371ed7b8867d3fd60"
+  },
+  "original_terminal_apis": {
+    "git_blob": "bf5877281a34b390484fe86a316da4ce0561b061",
+    "bytes": 19852,
+    "sha256": "363dca39d64da63dfa23af3e3d0eb9b46444d618dd3780e5a01b7f6a28da6408"
+  },
+  "author_originals": {
+    "git_blob": "e18c146d0959d74ccc5007dae36ee261caf69212",
+    "bytes": 299998,
+    "sha256": "826cba32cf255721ea82a4e6de8728a0f3c22d5362f1138194c6a5782c048869"
+  },
+  "root_strict_replay": [
+    {
+      "path": "unified_metadata_inline_reader_v1.js",
+      "hunks": 2
+    }
+  ],
+  "root_synthetic_controls": {
+    "baseline": {
+      "schema": "hepta.audit.unified-inline-reader-synthetic-controls.v1",
+      "synthetic_only": true,
+      "pure_V8": true,
+      "original_logs_used": 0,
+      "original_artifacts_used": 0,
+      "CI_or_product_or_device_execution": 0,
+      "cases": 60,
+      "accepted_controls": 14,
+      "rejected_controls": 46,
+      "passed": 60,
+      "failed": 0,
+      "results": [
+        {
+          "name": "all14_complete_but_receipt_fullmap_generated_and_qualification_still_unread",
+          "expected": "ACCEPT_BYTE_READBACK",
+          "actual": "ACCEPT_BYTE_READBACK",
+          "passed": true
+        },
+        {
+          "name": "mandatory_omitted_has_exact_inventory_identity_without_reason_invention",
+          "expected": "ACCEPT_BYTE_READBACK",
+          "actual": "ACCEPT_BYTE_READBACK",
+          "passed": true
+        },
+        {
+          "name": "inventory_unread_is_not_treated_as_empty_missing_control_list",
+          "expected": "ACCEPT_BYTE_READBACK",
+          "actual": "ACCEPT_BYTE_READBACK",
+          "passed": true
+        },
+        {
+          "name": "failed_original_metadata_is_preserved",
+          "expected": "ACCEPT_BYTE_READBACK",
+          "actual": "ACCEPT_BYTE_READBACK",
+          "passed": true
+        },
+        {
+          "name": "late_failed_collector_rejects_earlier_PASS_as_success",
+          "expected": "ACCEPT_BYTE_READBACK",
+          "actual": "ACCEPT_BYTE_READBACK",
+          "passed": true
+        },
+        {
+          "name": "single_BOM_before_each_original_timestamp",
+          "expected": "ACCEPT_BYTE_READBACK",
+          "actual": "ACCEPT_BYTE_READBACK",
+          "passed": true
+        },
+        {
+          "name": "noise_lines_CRLF_and_timestamp_wrapper_preserve_original_log_hash",
+          "expected": "ACCEPT_BYTE_READBACK",
+          "actual": "ACCEPT_BYTE_READBACK",
+          "passed": true
+        },
+        {
+          "name": "zero_length_member_uses_no_CHUNK",
+          "expected": "ACCEPT_BYTE_READBACK",
+          "actual": "ACCEPT_BYTE_READBACK",
+          "passed": true
+        },
+        {
+          "name": "multiple_exact3072_chunks_and_final_tail",
+          "expected": "ACCEPT_BYTE_READBACK",
+          "actual": "ACCEPT_BYTE_READBACK",
+          "passed": true
+        },
+        {
+          "name": "raw_binary_stream_is_not_silently_UTF8_rewritten",
+          "expected": "ACCEPT_BYTE_READBACK",
+          "actual": "ACCEPT_BYTE_READBACK",
+          "passed": true
+        },
+        {
+          "name": "lossless_original_ns_and_raw_bytes_both_retained",
+          "expected": "ACCEPT_BYTE_READBACK",
+          "actual": "ACCEPT_BYTE_READBACK",
+          "passed": true
+        },
+        {
+          "name": "partial_or_duplicate_original_JSON_not_promoted_to_parsed_evidence",
+          "expected": "ACCEPT_BYTE_READBACK",
+          "actual": "ACCEPT_BYTE_READBACK",
+          "passed": true
+        },
+        {
+          "name": "explicit_observed_input_and_task_root_pin_join",
+          "expected": "ACCEPT_BYTE_READBACK",
+          "actual": "ACCEPT_BYTE_READBACK",
+          "passed": true
+        },
+        {
+          "name": "ordered_command_stream_paths",
+          "expected": "ACCEPT_BYTE_READBACK",
+          "actual": "ACCEPT_BYTE_READBACK",
+          "passed": true
+        },
+        {
+          "name": "disabled_binding_rejects_before_read",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: DISABLED_BINDING"
+        },
+        {
+          "name": "original_log_identity_mismatch",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: raw identity original complete job log"
+        },
+        {
+          "name": "transport_error_is_not_raw_success",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: complete raw record original complete job log"
+        },
+        {
+          "name": "actual_run_still_in_progress",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: actual terminal APIs required"
+        },
+        {
+          "name": "actual_job_still_in_progress",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: actual terminal APIs required"
+        },
+        {
+          "name": "wrong_actual_controller_source",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: actual run source and workflow"
+        },
+        {
+          "name": "wrong_actual_controller_parent",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: actual fixed controller ancestry"
+        },
+        {
+          "name": "incomplete_jobs_collection",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: complete collection jobs"
+        },
+        {
+          "name": "duplicate_job_ID_in_complete_collection",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: unique IDs jobs"
+        },
+        {
+          "name": "duplicate_required_step",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: unique original step Preserve bounded original small records; retain all full bytes separately"
+        },
+        {
+          "name": "single_object_jobs_URL_not_accepted",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: exact API URL original jobs collection"
+        },
+        {
+          "name": "API_raw_digest_mismatch",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: raw identity original run"
+        },
+        {
+          "name": "duplicate_API_JSON_key",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: duplicate JSON key original run"
+        },
+        {
+          "name": "artifact_pin_is_mandatory_when_artifact_was_observed",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: object observed artifact pin"
+        },
+        {
+          "name": "wrong_original_artifact_size_pin",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: exact observed artifact pin"
+        },
+        {
+          "name": "duplicate_artifact_ID",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: unique IDs artifacts"
+        },
+        {
+          "name": "old_attempt_not_new_observation",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: observed original first attempt required"
+        },
+        {
+          "name": "missing_BEGIN",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: frames between BEGIN and END only"
+        },
+        {
+          "name": "missing_END",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: complete initial/final framing"
+        },
+        {
+          "name": "duplicate_BEGIN",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: unique initial BEGIN"
+        },
+        {
+          "name": "duplicate_END",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: frames between BEGIN and END only"
+        },
+        {
+          "name": "duplicate_protocol_JSON_key",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: duplicate JSON key protocol HIA_METADATA_INLINE_BEGIN"
+        },
+        {
+          "name": "double_original_line_start_BOM",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: at most one original line-start BOM"
+        },
+        {
+          "name": "unknown_metadata_marker",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: unknown metadata protocol label HIA_METADATA_UNDECLARED"
+        },
+        {
+          "name": "unexpected_selected_path",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: unexpected selected path"
+        },
+        {
+          "name": "path_traversal",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: canonical relative path"
+        },
+        {
+          "name": "out_of_order_command_stream",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: unique original selected-file ordering"
+        },
+        {
+          "name": "member_larger_than_original128KiB_selection",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: bounded identity selected member"
+        },
+        {
+          "name": "encoded_frames_exceed_original448KiB",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: complete encoded frame bound"
+        },
+        {
+          "name": "wrong_next_chunk_offset",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: next original chunk offset"
+        },
+        {
+          "name": "wrong_chunk_size",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: exact original chunk size"
+        },
+        {
+          "name": "noncanonical_base64_unused_bits",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: BASE64_NONCANONICAL_UNUSED_BITS"
+        },
+        {
+          "name": "invalid_base64_alphabet",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: BASE64_ALPHABET_OR_PADDING"
+        },
+        {
+          "name": "missing_chunk",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: complete original member"
+        },
+        {
+          "name": "repeated_chunk",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: next original chunk offset"
+        },
+        {
+          "name": "END_header_changes",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: unchanged original member END"
+        },
+        {
+          "name": "raw_bytes_not_matching_declared_identity",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: same identity whole member bytes/SHA/Git"
+        },
+        {
+          "name": "END_extra_member",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: exact END selected-member count"
+        },
+        {
+          "name": "END_raw_total_changes",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: exact BEGIN/END framing totals"
+        },
+        {
+          "name": "END_qualification_upgraded",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: END original scope"
+        },
+        {
+          "name": "outer_success_requirement_removed",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: END original scope"
+        },
+        {
+          "name": "wrong_original_receipt_task_path",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: receipt original task suffix"
+        },
+        {
+          "name": "inventory_reference_digest_disagrees_with_actual_bytes",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: same identity inlined original inventory"
+        },
+        {
+          "name": "missing_mandatory_count_not_faked_as_complete",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: BEGIN bounds and read depth"
+        },
+        {
+          "name": "wrong_actual_input_pin",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: actual frozen input pin"
+        },
+        {
+          "name": "wrong_observed_task_root_pin",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: observed original task root"
+        }
+      ],
+      "qualification_pass": false
+    },
+    "additional": {
+      "schema": "hepta.audit.ef60-inline-policy-controls.v1",
+      "synthetic_only": true,
+      "pure_V8": true,
+      "original_logs_used": 0,
+      "original_artifacts_used": 0,
+      "CI_or_product_or_device_execution": 0,
+      "cases": 19,
+      "accepted_controls": 3,
+      "rejected_controls": 16,
+      "passed": 19,
+      "failed": 0,
+      "results": [
+        {
+          "name": "success_requires_exact49",
+          "expected": "ACCEPT_BYTE_READBACK",
+          "actual": "ACCEPT_BYTE_READBACK",
+          "passed": true
+        },
+        {
+          "name": "failed_metadata_preserves_exact0",
+          "expected": "ACCEPT_BYTE_READBACK",
+          "actual": "ACCEPT_BYTE_READBACK",
+          "passed": true
+        },
+        {
+          "name": "late_collector_FAIL_preserves_prior49_without_acceptance",
+          "expected": "ACCEPT_BYTE_READBACK",
+          "actual": "ACCEPT_BYTE_READBACK",
+          "passed": true
+        },
+        {
+          "name": "success_rejects_publication_count_0",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: original publication count declaration"
+        },
+        {
+          "name": "success_rejects_publication_count_46",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: original publication count declaration"
+        },
+        {
+          "name": "success_rejects_publication_count_48",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: original publication count declaration"
+        },
+        {
+          "name": "success_rejects_publication_count_50",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: original publication count declaration"
+        },
+        {
+          "name": "success_rejects_publication_count_57",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: original publication count declaration"
+        },
+        {
+          "name": "failed_metadata_rejects_nonzero_publication_count_1",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: original publication count declaration"
+        },
+        {
+          "name": "failed_metadata_rejects_nonzero_publication_count_46",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: original publication count declaration"
+        },
+        {
+          "name": "failed_metadata_rejects_nonzero_publication_count_49",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: original publication count declaration"
+        },
+        {
+          "name": "failed_metadata_rejects_nonzero_publication_count_57",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: original publication count declaration"
+        },
+        {
+          "name": "ef60_reader_rejects_e877_fixed_binding",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: fixed original execution"
+        },
+        {
+          "name": "e877_reader_rejects_ef60_fixed_binding",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: fixed original execution"
+        },
+        {
+          "name": "ef60_rejects_old_workflow_name",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: actual run source and workflow"
+        },
+        {
+          "name": "ef60_rejects_old_branch",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: actual run source and workflow"
+        },
+        {
+          "name": "ef60_rejects_old_run_job_identity",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: fixed original execution"
+        },
+        {
+          "name": "ef60_rejects_old_tree_in_commit_API",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: actual fixed controller ancestry"
+        },
+        {
+          "name": "ef60_does_not_admit_packet50_optional_path",
+          "expected": "REJECT",
+          "actual": "REJECT",
+          "passed": true,
+          "message": "Error: Unified metadata framing: unexpected selected path"
+        }
+      ],
+      "qualification_pass": false
+    }
+  },
+  "root_actual_bytes": [
+    {
+      "path": "evidence/metadata-attempt01/owned-result.json",
+      "bytes": 1932,
+      "sha256": "32626301c82550a82276fa81a387b080ea59dc4a7c95816463ff861e8e8241d5",
+      "git_blob": "cf2e30f82d2240c22992bce42748cc4aedc34f12"
+    },
+    {
+      "path": "evidence/metadata-attempt01/process-owner.json",
+      "bytes": 1412,
+      "sha256": "93a1b3b288fb9d4a702db1dc26e4369a21a42a3be4651df81eb13fd626ac9f83",
+      "git_blob": "ae0894b53010fd42de40e5295c1577b6c6196791"
+    },
+    {
+      "path": "evidence/metadata-attempt01/launcher-summary.json",
+      "bytes": 4039,
+      "sha256": "0842d2f397b56276677aa5992076719ef79b7548eddba0eaa3e9ef39134a7a7c",
+      "git_blob": "f99e269da53a5f829ff2adb7f2f5aff147a7458f"
+    },
+    {
+      "path": "evidence/metadata-attempt01/summary.json",
+      "bytes": 127135,
+      "sha256": "a8917ecf7f509c79307685825a3f35da0ba1303f476e2f0c13670503a9f8887d",
+      "git_blob": "9584c71584151128b1e8b835f4411427efeea770"
+    },
+    {
+      "path": "evidence/metadata-attempt01/process-owner.json.request.json",
+      "bytes": 1675,
+      "sha256": "1f59479ea257f90a4ac7181a6311e3290bcf1016779bdc0be8735e715744d984",
+      "git_blob": "ed9824577a32c77e533ac3ac909ec329cd9ae3dc"
+    },
+    {
+      "path": "evidence/metadata-attempt01/metadata.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/metadata.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/candidate-freeze.json",
+      "bytes": 13280,
+      "sha256": "58550d3f8f1344420fe7624c199ff686eca43f05f165be69ebdf5dd25192a17a",
+      "git_blob": "a02f205ecb514027f9cf859a5980cc3657952956"
+    },
+    {
+      "path": "evidence/metadata-attempt01/generated-authority.json",
+      "bytes": 1328,
+      "sha256": "1dda5dabadc7c0f96057239ddd6974e2e2c2f0808b7f34e0839cfcf7f8b6f520",
+      "git_blob": "182175378df041f3cd9821d9438f11389816b80c"
+    },
+    {
+      "path": "evidence/metadata-attempt01/generated-output-inventory.json",
+      "bytes": 2023,
+      "sha256": "07f534a733672c8b3016ca760883a23e72772f12f5b8b1fa30f060a5d51de57c",
+      "git_blob": "342ecc2eb67302e5c7ac7977a742e28596c63849"
+    },
+    {
+      "path": "evidence/metadata-attempt01/publication-projection.json",
+      "bytes": 23663,
+      "sha256": "020bc5f1cd788a4c4fd8c88a8b279ea368a1a7c6b4f3c76365e949608a2bd972",
+      "git_blob": "ac377078733dccc9efb20a9295b416c9c8a696fa"
+    },
+    {
+      "path": "evidence/metadata-attempt01/catalog-interface-delta.json",
+      "bytes": 1145,
+      "sha256": "259588a98461d1e7bd7f474c7e9c9a748d13a49b7ce554c718e363b5a824361e",
+      "git_blob": "b9c056cf5f1f0554ce61c26475e5ddbe061fdd98"
+    },
+    {
+      "path": "evidence/preparation/preparation-summary.json",
+      "bytes": 10097,
+      "sha256": "d0a47a3488698aadeac7ca8110c1ebaf37a6919452950958ab1dd5139d90c081",
+      "git_blob": "d004eb5599490bb96f10eaf0707b757d44c65b37"
+    },
+    {
+      "path": "evidence/preparation/controller-source-binding.json",
+      "bytes": 1641,
+      "sha256": "03d77d73fa4d31fa6a8d66a51b3a2c16a5d0f53946f7b1cd1c8b34d616def7db",
+      "git_blob": "d29832247a0edf8f318ba88c4eef31369c3e6996"
+    },
+    {
+      "path": "evidence/metadata-attempt01/core-import-closure.json",
+      "bytes": 3525,
+      "sha256": "3510fa6546d62ef7727a9f1d27ed51b8b6dfc63dce8d2d703d271c36a61c2e71",
+      "git_blob": "55c70aaa611e5476496deacf7747c2bf05ef7bd5"
+    },
+    {
+      "path": "evidence/metadata-attempt01/actual-loader-inventory.json",
+      "bytes": 21746,
+      "sha256": "7c37e1e69e9e89a83d1b614b9433ec2dae285a76bd5bbcb5da941e63f520f682",
+      "git_blob": "ffa0d47ed8900f3eb0580d6d2141a6679c0b6a1d"
+    },
+    {
+      "path": "evidence/metadata-attempt01/authoring-ast.json",
+      "bytes": 3140,
+      "sha256": "ecf695facfdb352f178c8254c88d56aa7b2a39863cc6905ee55b1079d2cd3634",
+      "git_blob": "57f1b7d3ae4e76cb98ab7af88aa9b7692e222cb9"
+    },
+    {
+      "path": "evidence/metadata-attempt01/helper-module-component-capacity.json",
+      "bytes": 10314,
+      "sha256": "4cf41b419ca95fb325b358ac9da1663f091063db96fa4fd791f089eef512cae6",
+      "git_blob": "0bb60500ea5e8dc7aecb2b80c5d61f04dbeb2860"
+    },
+    {
+      "path": "evidence/metadata-attempt01/deferred-source-qualification.json",
+      "bytes": 559,
+      "sha256": "b5c8158be75fc36687373216279579cb8da3f142953c91bdf616b6c051955081",
+      "git_blob": "cf21cb3f13c4810efbe8550aea69bb4a52e933d0"
+    },
+    {
+      "path": "evidence/metadata-attempt01/private-capacity-probe.json",
+      "bytes": 422,
+      "sha256": "5e457bc2ff0367398d95668a282954c737cab548f332f3ada1ccbdcdf0473bf4",
+      "git_blob": "4ef4b0807eae88350e0783006ba9b8abb8893f81"
+    },
+    {
+      "path": "evidence/preparation/input-adaptation.json",
+      "bytes": 1273,
+      "sha256": "cd1d8e1f398b52e5b575ef018102bd94f04d16b85af33b3c20d98cd489a6fcc5",
+      "git_blob": "118cf588fccd2410c48db9dd66e0acaa87cf36d0"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-00.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-00.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-01.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-02.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-02.stdout",
+      "bytes": 41,
+      "sha256": "d8e7298248f931203c49d1f9431a0748b86521e0062349b65feac9f4abdf39a8",
+      "git_blob": "dd9e46afbfa883a71e1134f0fdf5c8fb45ee4088"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-03.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-03.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-04.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-05.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-05.stdout",
+      "bytes": 41,
+      "sha256": "d8e7298248f931203c49d1f9431a0748b86521e0062349b65feac9f4abdf39a8",
+      "git_blob": "dd9e46afbfa883a71e1134f0fdf5c8fb45ee4088"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-06.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-06.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-07.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-07.stdout",
+      "bytes": 380,
+      "sha256": "19194e2b78d190b240bdb584f48fdd179832587ec53e51cc996962e0146b9146",
+      "git_blob": "6a8b6b7a378e4ce1b479cba4033a3c7b4269d65e"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-08.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-08.stdout",
+      "bytes": 166,
+      "sha256": "90a4a96c7bc6972e2d84349e3c8761e16da6cb7ebb853dc861dd09266071c9a1",
+      "git_blob": "609b3f7d071bd2fc4d139b8a18166da46d821877"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-09.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-09.stdout",
+      "bytes": 27,
+      "sha256": "3eea3c617f3613fad11c75bee132995f1b1c9f451e3dcdadb057aa9ea692285b",
+      "git_blob": "ca8114fdbdf67a46fa09dd42555c72c86e098876"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-10.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-10.stdout",
+      "bytes": 136,
+      "sha256": "20ba56c9660b758b217af1b0b7b4a4162846d25a1e599ebaa4efd9350e1dd9f2",
+      "git_blob": "291438fa859283322ef624392fbeba158b293849"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-11.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-11.stdout",
+      "bytes": 168,
+      "sha256": "1d92e627666373a3fb3a936b5e6f845ace1c902b82530abc63eb450b8d393e10",
+      "git_blob": "abd3fee9b984091f71d0caaba1d9454fe3ff76f7"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-12.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-12.stdout",
+      "bytes": 380,
+      "sha256": "19194e2b78d190b240bdb584f48fdd179832587ec53e51cc996962e0146b9146",
+      "git_blob": "6a8b6b7a378e4ce1b479cba4033a3c7b4269d65e"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-13.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-13.stdout",
+      "bytes": 166,
+      "sha256": "90a4a96c7bc6972e2d84349e3c8761e16da6cb7ebb853dc861dd09266071c9a1",
+      "git_blob": "609b3f7d071bd2fc4d139b8a18166da46d821877"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-14.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-14.stdout",
+      "bytes": 27,
+      "sha256": "3eea3c617f3613fad11c75bee132995f1b1c9f451e3dcdadb057aa9ea692285b",
+      "git_blob": "ca8114fdbdf67a46fa09dd42555c72c86e098876"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-15.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-15.stdout",
+      "bytes": 136,
+      "sha256": "20ba56c9660b758b217af1b0b7b4a4162846d25a1e599ebaa4efd9350e1dd9f2",
+      "git_blob": "291438fa859283322ef624392fbeba158b293849"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-16.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-16.stdout",
+      "bytes": 168,
+      "sha256": "1d92e627666373a3fb3a936b5e6f845ace1c902b82530abc63eb450b8d393e10",
+      "git_blob": "abd3fee9b984091f71d0caaba1d9454fe3ff76f7"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-17.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-17.stdout",
+      "bytes": 168,
+      "sha256": "b1fc606f6163fa064c5afc86f8584c32739929ec181a884e72f1cfe2af9f7563",
+      "git_blob": "9ba3efd4bedabc5362b5d17e5fa60c62921eedc7"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-18.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-18.stdout",
+      "bytes": 166,
+      "sha256": "90a4a96c7bc6972e2d84349e3c8761e16da6cb7ebb853dc861dd09266071c9a1",
+      "git_blob": "609b3f7d071bd2fc4d139b8a18166da46d821877"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-19.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-19.stdout",
+      "bytes": 7430,
+      "sha256": "cddbaeaa05f4f360365d41da5bdeee339a5971e00b04af0af19ccfe08dd1bacd",
+      "git_blob": "29ab0b81f1b5f80d8ca05f53b9448897d71fcb9c"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-20.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-20.stdout",
+      "bytes": 20026,
+      "sha256": "2d7323ec9a658daef5c157f58a7f128bbfeecc68c22caa81cd6e356124b7a5a8",
+      "git_blob": "22c573031597e6e75038515641c4c05c8a4f1c69"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-21.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-21.stdout",
+      "bytes": 41,
+      "sha256": "ebfbd9deb1f286cd21ddd8de3057de677364947b243399092039fc53d351a630",
+      "git_blob": "48ec3ffc1d240948fb56c10243183a1b5d842b18"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-22.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-22.stdout",
+      "bytes": 41,
+      "sha256": "6fdfd2d8eb002b33dcc79dae53b266920d27e8a9df2cb295a4eab730b7eea41a",
+      "git_blob": "86a5b024d8b608ac6e8b892e42de217ce391bf64"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-23.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-23.stdout",
+      "bytes": 41,
+      "sha256": "038d343d49e7914f083641ae242443ec3df615bbab8fa55423c6923a258a9d37",
+      "git_blob": "4ae4debbc156328b283761b3bd331f038005fe96"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-24.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-24.stdout",
+      "bytes": 41,
+      "sha256": "f3af3aaf963774c38ddac3da9a3bb9fa30814fcfdf02b6e58534540031df8a75",
+      "git_blob": "c0ca23f63b2c976297d5cc455c8ef574ea356ca4"
+    },
+    {
+      "path": "evidence/metadata-attempt01/command-25.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    }
+  ],
+  "root_custody_join": {
+    "schema": "hepta.audit.ef60-original-custody-joins.v1",
+    "status": "SELECTED_ORIGINAL_BYTE_JOINS_VERIFIED_METADATA_ONLY",
+    "source_bodies_rehashed": 70,
+    "strict_json_originals": 19,
+    "checks": [
+      "unique original evidence/metadata-attempt01/owned-result.json",
+      "original bytes evidence/metadata-attempt01/owned-result.json",
+      "unique original evidence/metadata-attempt01/process-owner.json",
+      "original bytes evidence/metadata-attempt01/process-owner.json",
+      "unique original evidence/metadata-attempt01/launcher-summary.json",
+      "original bytes evidence/metadata-attempt01/launcher-summary.json",
+      "unique original evidence/metadata-attempt01/summary.json",
+      "original bytes evidence/metadata-attempt01/summary.json",
+      "unique original evidence/metadata-attempt01/process-owner.json.request.json",
+      "original bytes evidence/metadata-attempt01/process-owner.json.request.json",
+      "unique original evidence/metadata-attempt01/metadata.stdout",
+      "original bytes evidence/metadata-attempt01/metadata.stdout",
+      "unique original evidence/metadata-attempt01/metadata.stderr",
+      "original bytes evidence/metadata-attempt01/metadata.stderr",
+      "unique original evidence/metadata-attempt01/candidate-freeze.json",
+      "original bytes evidence/metadata-attempt01/candidate-freeze.json",
+      "unique original evidence/metadata-attempt01/generated-authority.json",
+      "original bytes evidence/metadata-attempt01/generated-authority.json",
+      "unique original evidence/metadata-attempt01/generated-output-inventory.json",
+      "original bytes evidence/metadata-attempt01/generated-output-inventory.json",
+      "unique original evidence/metadata-attempt01/publication-projection.json",
+      "original bytes evidence/metadata-attempt01/publication-projection.json",
+      "unique original evidence/metadata-attempt01/catalog-interface-delta.json",
+      "original bytes evidence/metadata-attempt01/catalog-interface-delta.json",
+      "unique original evidence/preparation/preparation-summary.json",
+      "original bytes evidence/preparation/preparation-summary.json",
+      "unique original evidence/preparation/controller-source-binding.json",
+      "original bytes evidence/preparation/controller-source-binding.json",
+      "unique original evidence/metadata-attempt01/core-import-closure.json",
+      "original bytes evidence/metadata-attempt01/core-import-closure.json",
+      "unique original evidence/metadata-attempt01/actual-loader-inventory.json",
+      "original bytes evidence/metadata-attempt01/actual-loader-inventory.json",
+      "unique original evidence/metadata-attempt01/authoring-ast.json",
+      "original bytes evidence/metadata-attempt01/authoring-ast.json",
+      "unique original evidence/metadata-attempt01/helper-module-component-capacity.json",
+      "original bytes evidence/metadata-attempt01/helper-module-component-capacity.json",
+      "unique original evidence/metadata-attempt01/deferred-source-qualification.json",
+      "original bytes evidence/metadata-attempt01/deferred-source-qualification.json",
+      "unique original evidence/metadata-attempt01/private-capacity-probe.json",
+      "original bytes evidence/metadata-attempt01/private-capacity-probe.json",
+      "unique original evidence/preparation/input-adaptation.json",
+      "original bytes evidence/preparation/input-adaptation.json",
+      "unique original evidence/metadata-attempt01/command-00.stderr",
+      "original bytes evidence/metadata-attempt01/command-00.stderr",
+      "unique original evidence/metadata-attempt01/command-00.stdout",
+      "original bytes evidence/metadata-attempt01/command-00.stdout",
+      "unique original evidence/metadata-attempt01/command-01.stderr",
+      "original bytes evidence/metadata-attempt01/command-01.stderr",
+      "unique original evidence/metadata-attempt01/command-02.stderr",
+      "original bytes evidence/metadata-attempt01/command-02.stderr",
+      "unique original evidence/metadata-attempt01/command-02.stdout",
+      "original bytes evidence/metadata-attempt01/command-02.stdout",
+      "unique original evidence/metadata-attempt01/command-03.stderr",
+      "original bytes evidence/metadata-attempt01/command-03.stderr",
+      "unique original evidence/metadata-attempt01/command-03.stdout",
+      "original bytes evidence/metadata-attempt01/command-03.stdout",
+      "unique original evidence/metadata-attempt01/command-04.stderr",
+      "original bytes evidence/metadata-attempt01/command-04.stderr",
+      "unique original evidence/metadata-attempt01/command-05.stderr",
+      "original bytes evidence/metadata-attempt01/command-05.stderr",
+      "unique original evidence/metadata-attempt01/command-05.stdout",
+      "original bytes evidence/metadata-attempt01/command-05.stdout",
+      "unique original evidence/metadata-attempt01/command-06.stderr",
+      "original bytes evidence/metadata-attempt01/command-06.stderr",
+      "unique original evidence/metadata-attempt01/command-06.stdout",
+      "original bytes evidence/metadata-attempt01/command-06.stdout",
+      "unique original evidence/metadata-attempt01/command-07.stderr",
+      "original bytes evidence/metadata-attempt01/command-07.stderr",
+      "unique original evidence/metadata-attempt01/command-07.stdout",
+      "original bytes evidence/metadata-attempt01/command-07.stdout",
+      "unique original evidence/metadata-attempt01/command-08.stderr",
+      "original bytes evidence/metadata-attempt01/command-08.stderr",
+      "unique original evidence/metadata-attempt01/command-08.stdout",
+      "original bytes evidence/metadata-attempt01/command-08.stdout",
+      "unique original evidence/metadata-attempt01/command-09.stderr",
+      "original bytes evidence/metadata-attempt01/command-09.stderr",
+      "unique original evidence/metadata-attempt01/command-09.stdout",
+      "original bytes evidence/metadata-attempt01/command-09.stdout",
+      "unique original evidence/metadata-attempt01/command-10.stderr",
+      "original bytes evidence/metadata-attempt01/command-10.stderr",
+      "unique original evidence/metadata-attempt01/command-10.stdout",
+      "original bytes evidence/metadata-attempt01/command-10.stdout",
+      "unique original evidence/metadata-attempt01/command-11.stderr",
+      "original bytes evidence/metadata-attempt01/command-11.stderr",
+      "unique original evidence/metadata-attempt01/command-11.stdout",
+      "original bytes evidence/metadata-attempt01/command-11.stdout",
+      "unique original evidence/metadata-attempt01/command-12.stderr",
+      "original bytes evidence/metadata-attempt01/command-12.stderr",
+      "unique original evidence/metadata-attempt01/command-12.stdout",
+      "original bytes evidence/metadata-attempt01/command-12.stdout",
+      "unique original evidence/metadata-attempt01/command-13.stderr",
+      "original bytes evidence/metadata-attempt01/command-13.stderr",
+      "unique original evidence/metadata-attempt01/command-13.stdout",
+      "original bytes evidence/metadata-attempt01/command-13.stdout",
+      "unique original evidence/metadata-attempt01/command-14.stderr",
+      "original bytes evidence/metadata-attempt01/command-14.stderr",
+      "unique original evidence/metadata-attempt01/command-14.stdout",
+      "original bytes evidence/metadata-attempt01/command-14.stdout",
+      "unique original evidence/metadata-attempt01/command-15.stderr",
+      "original bytes evidence/metadata-attempt01/command-15.stderr",
+      "unique original evidence/metadata-attempt01/command-15.stdout",
+      "original bytes evidence/metadata-attempt01/command-15.stdout",
+      "unique original evidence/metadata-attempt01/command-16.stderr",
+      "original bytes evidence/metadata-attempt01/command-16.stderr",
+      "unique original evidence/metadata-attempt01/command-16.stdout",
+      "original bytes evidence/metadata-attempt01/command-16.stdout",
+      "unique original evidence/metadata-attempt01/command-17.stderr",
+      "original bytes evidence/metadata-attempt01/command-17.stderr",
+      "unique original evidence/metadata-attempt01/command-17.stdout",
+      "original bytes evidence/metadata-attempt01/command-17.stdout",
+      "unique original evidence/metadata-attempt01/command-18.stderr",
+      "original bytes evidence/metadata-attempt01/command-18.stderr",
+      "unique original evidence/metadata-attempt01/command-18.stdout",
+      "original bytes evidence/metadata-attempt01/command-18.stdout",
+      "unique original evidence/metadata-attempt01/command-19.stderr",
+      "original bytes evidence/metadata-attempt01/command-19.stderr",
+      "unique original evidence/metadata-attempt01/command-19.stdout",
+      "original bytes evidence/metadata-attempt01/command-19.stdout",
+      "unique original evidence/metadata-attempt01/command-20.stderr",
+      "original bytes evidence/metadata-attempt01/command-20.stderr",
+      "unique original evidence/metadata-attempt01/command-20.stdout",
+      "original bytes evidence/metadata-attempt01/command-20.stdout",
+      "unique original evidence/metadata-attempt01/command-21.stderr",
+      "original bytes evidence/metadata-attempt01/command-21.stderr",
+      "unique original evidence/metadata-attempt01/command-21.stdout",
+      "original bytes evidence/metadata-attempt01/command-21.stdout",
+      "unique original evidence/metadata-attempt01/command-22.stderr",
+      "original bytes evidence/metadata-attempt01/command-22.stderr",
+      "unique original evidence/metadata-attempt01/command-22.stdout",
+      "original bytes evidence/metadata-attempt01/command-22.stdout",
+      "unique original evidence/metadata-attempt01/command-23.stderr",
+      "original bytes evidence/metadata-attempt01/command-23.stderr",
+      "unique original evidence/metadata-attempt01/command-23.stdout",
+      "original bytes evidence/metadata-attempt01/command-23.stdout",
+      "unique original evidence/metadata-attempt01/command-24.stderr",
+      "original bytes evidence/metadata-attempt01/command-24.stderr",
+      "unique original evidence/metadata-attempt01/command-24.stdout",
+      "original bytes evidence/metadata-attempt01/command-24.stdout",
+      "unique original evidence/metadata-attempt01/command-25.stderr",
+      "original bytes evidence/metadata-attempt01/command-25.stderr",
+      "70 selected complete originals",
+      "19 original JSON bodies use strict duplicate-key and lossless reader",
+      "actual task from complete preparation",
+      "owned result joins exact owner receipt SHA",
+      "owner and owned result join exact request SHA",
+      "owned result retains exact parsed receipt fields",
+      "original metadata owner completed without timeout",
+      "actual original owner implementation pin",
+      "unchanged metadata owner 180 plus 3",
+      "exact nanosecond request interval",
+      "actual original exit precedes original deadline",
+      "original cleanup observation complete and ECHILD",
+      "original cleanup observation inside original cleanup end",
+      "historical descendant completeness remains false",
+      "original owner no interruption or event overflow",
+      "owner original output paths",
+      "empty original metadata wrapper streams read exactly",
+      "launcher owned original task-relative path",
+      "launcher owned original byte/SHA reference join",
+      "launcher summary original task-relative path",
+      "launcher summary original byte/SHA reference join",
+      "launcher metadata scope and four method observations stable",
+      "launcher exact four observed method inputs",
+      "original preparation/adaptation/launcher input identity join",
+      "launcher frozen input observation join",
+      "original request exact frozen input argument",
+      "sealed template original identity retained",
+      "sealed base-map original identity retained",
+      "actual local input transport record not HTTP",
+      "preparation method identity github_unified_prepare_v1.py",
+      "preparation method identity github_unified_metadata_workload_v1.py",
+      "launcher actual method identity github_unified_metadata_workload_v1.py",
+      "preparation method identity github_unified_metadata_launcher_v1.py",
+      "launcher actual method identity github_unified_metadata_launcher_v1.py",
+      "preparation method identity github_unified_collect_v1.py",
+      "launcher fixed actual owner observation",
+      "controller original commit/tree/sole-parent joins actual fixed Git",
+      "product parent distinct from isolated controller",
+      "exact eight controller files",
+      "actual controller tree original .github/workflows/hia-typed-workspace-unified-metadata-a6095.yml",
+      "actual controller tree original audit-controller/github_unified_collect_v1.py",
+      "actual controller tree original audit-controller/github_unified_metadata_launcher_v1.py",
+      "actual controller tree original audit-controller/github_unified_metadata_workload_v1.py",
+      "actual controller tree original audit-controller/github_unified_prepare_v1.py",
+      "actual controller tree original audit-controller/method-manifest.json",
+      "actual controller tree original audit-controller/sealed-inputs/base-source-manifest.json",
+      "actual controller tree original audit-controller/sealed-inputs/unified-authoring-input.json",
+      "original summary metadata PASS within original budget",
+      "79 original command records zero exit and not timeout",
+      "metadata execution and qualification boundaries unchanged",
+      "launcher does not claim qualification",
+      "complete candidate embedded in original summary equals standalone freeze",
+      "exact metadata command roles",
+      "original official generation round 1 command 0",
+      "generator 7 stdout task-relative path",
+      "generator 7 stdout byte/SHA reference join",
+      "generator 7 stderr task-relative path",
+      "generator 7 stderr byte/SHA reference join",
+      "original official generation round 1 command 1",
+      "generator 8 stdout task-relative path",
+      "generator 8 stdout byte/SHA reference join",
+      "generator 8 stderr task-relative path",
+      "generator 8 stderr byte/SHA reference join",
+      "original official generation round 1 command 2",
+      "generator 9 stdout task-relative path",
+      "generator 9 stdout byte/SHA reference join",
+      "generator 9 stderr task-relative path",
+      "generator 9 stderr byte/SHA reference join",
+      "original official generation round 1 command 3",
+      "generator 10 stdout task-relative path",
+      "generator 10 stdout byte/SHA reference join",
+      "generator 10 stderr task-relative path",
+      "generator 10 stderr byte/SHA reference join",
+      "original official generation round 1 command 4",
+      "generator 11 stdout task-relative path",
+      "generator 11 stdout byte/SHA reference join",
+      "generator 11 stderr task-relative path",
+      "generator 11 stderr byte/SHA reference join",
+      "original official generation round 2 command 0",
+      "generator 12 stdout task-relative path",
+      "generator 12 stdout byte/SHA reference join",
+      "generator 12 stderr task-relative path",
+      "generator 12 stderr byte/SHA reference join",
+      "original official generation round 2 command 1",
+      "generator 13 stdout task-relative path",
+      "generator 13 stdout byte/SHA reference join",
+      "generator 13 stderr task-relative path",
+      "generator 13 stderr byte/SHA reference join",
+      "original official generation round 2 command 2",
+      "generator 14 stdout task-relative path",
+      "generator 14 stdout byte/SHA reference join",
+      "generator 14 stderr task-relative path",
+      "generator 14 stderr byte/SHA reference join",
+      "original official generation round 2 command 3",
+      "generator 15 stdout task-relative path",
+      "generator 15 stdout byte/SHA reference join",
+      "generator 15 stderr task-relative path",
+      "generator 15 stderr byte/SHA reference join",
+      "original official generation round 2 command 4",
+      "generator 16 stdout task-relative path",
+      "generator 16 stdout byte/SHA reference join",
+      "generator 16 stderr task-relative path",
+      "generator 16 stderr byte/SHA reference join",
+      "two original official final checks",
+      "original command stream path 0 stdout",
+      "command 0 stdout task-relative path",
+      "command 0 stdout byte/SHA reference join",
+      "original command stream path 0 stderr",
+      "command 0 stderr task-relative path",
+      "command 0 stderr byte/SHA reference join",
+      "original command stream path 1 stdout",
+      "command 1 stdout task-relative path",
+      "original command stream path 1 stderr",
+      "command 1 stderr task-relative path",
+      "command 1 stderr byte/SHA reference join",
+      "original command stream path 2 stdout",
+      "command 2 stdout task-relative path",
+      "command 2 stdout byte/SHA reference join",
+      "original command stream path 2 stderr",
+      "command 2 stderr task-relative path",
+      "command 2 stderr byte/SHA reference join",
+      "original command stream path 3 stdout",
+      "command 3 stdout task-relative path",
+      "command 3 stdout byte/SHA reference join",
+      "original command stream path 3 stderr",
+      "command 3 stderr task-relative path",
+      "command 3 stderr byte/SHA reference join",
+      "original command stream path 4 stdout",
+      "command 4 stdout task-relative path",
+      "original command stream path 4 stderr",
+      "command 4 stderr task-relative path",
+      "command 4 stderr byte/SHA reference join",
+      "original command stream path 5 stdout",
+      "command 5 stdout task-relative path",
+      "command 5 stdout byte/SHA reference join",
+      "original command stream path 5 stderr",
+      "command 5 stderr task-relative path",
+      "command 5 stderr byte/SHA reference join",
+      "original command stream path 6 stdout",
+      "command 6 stdout task-relative path",
+      "command 6 stdout byte/SHA reference join",
+      "original command stream path 6 stderr",
+      "command 6 stderr task-relative path",
+      "command 6 stderr byte/SHA reference join",
+      "original command stream path 7 stdout",
+      "command 7 stdout task-relative path",
+      "command 7 stdout byte/SHA reference join",
+      "original command stream path 7 stderr",
+      "command 7 stderr task-relative path",
+      "command 7 stderr byte/SHA reference join",
+      "original command stream path 8 stdout",
+      "command 8 stdout task-relative path",
+      "command 8 stdout byte/SHA reference join",
+      "original command stream path 8 stderr",
+      "command 8 stderr task-relative path",
+      "command 8 stderr byte/SHA reference join",
+      "original command stream path 9 stdout",
+      "command 9 stdout task-relative path",
+      "command 9 stdout byte/SHA reference join",
+      "original command stream path 9 stderr",
+      "command 9 stderr task-relative path",
+      "command 9 stderr byte/SHA reference join",
+      "original command stream path 10 stdout",
+      "command 10 stdout task-relative path",
+      "command 10 stdout byte/SHA reference join",
+      "original command stream path 10 stderr",
+      "command 10 stderr task-relative path",
+      "command 10 stderr byte/SHA reference join",
+      "original command stream path 11 stdout",
+      "command 11 stdout task-relative path",
+      "command 11 stdout byte/SHA reference join",
+      "original command stream path 11 stderr",
+      "command 11 stderr task-relative path",
+      "command 11 stderr byte/SHA reference join",
+      "original command stream path 12 stdout",
+      "command 12 stdout task-relative path",
+      "command 12 stdout byte/SHA reference join",
+      "original command stream path 12 stderr",
+      "command 12 stderr task-relative path",
+      "command 12 stderr byte/SHA reference join",
+      "original command stream path 13 stdout",
+      "command 13 stdout task-relative path",
+      "command 13 stdout byte/SHA reference join",
+      "original command stream path 13 stderr",
+      "command 13 stderr task-relative path",
+      "command 13 stderr byte/SHA reference join",
+      "original command stream path 14 stdout",
+      "command 14 stdout task-relative path",
+      "command 14 stdout byte/SHA reference join",
+      "original command stream path 14 stderr",
+      "command 14 stderr task-relative path",
+      "command 14 stderr byte/SHA reference join",
+      "original command stream path 15 stdout",
+      "command 15 stdout task-relative path",
+      "command 15 stdout byte/SHA reference join",
+      "original command stream path 15 stderr",
+      "command 15 stderr task-relative path",
+      "command 15 stderr byte/SHA reference join",
+      "original command stream path 16 stdout",
+      "command 16 stdout task-relative path",
+      "command 16 stdout byte/SHA reference join",
+      "original command stream path 16 stderr",
+      "command 16 stderr task-relative path",
+      "command 16 stderr byte/SHA reference join",
+      "original command stream path 17 stdout",
+      "command 17 stdout task-relative path",
+      "command 17 stdout byte/SHA reference join",
+      "original command stream path 17 stderr",
+      "command 17 stderr task-relative path",
+      "command 17 stderr byte/SHA reference join",
+      "original command stream path 18 stdout",
+      "command 18 stdout task-relative path",
+      "command 18 stdout byte/SHA reference join",
+      "original command stream path 18 stderr",
+      "command 18 stderr task-relative path",
+      "command 18 stderr byte/SHA reference join",
+      "original command stream path 19 stdout",
+      "command 19 stdout task-relative path",
+      "command 19 stdout byte/SHA reference join",
+      "original command stream path 19 stderr",
+      "command 19 stderr task-relative path",
+      "command 19 stderr byte/SHA reference join",
+      "original command stream path 20 stdout",
+      "command 20 stdout task-relative path",
+      "command 20 stdout byte/SHA reference join",
+      "original command stream path 20 stderr",
+      "command 20 stderr task-relative path",
+      "command 20 stderr byte/SHA reference join",
+      "original command stream path 21 stdout",
+      "command 21 stdout task-relative path",
+      "command 21 stdout byte/SHA reference join",
+      "original command stream path 21 stderr",
+      "command 21 stderr task-relative path",
+      "command 21 stderr byte/SHA reference join",
+      "original command stream path 22 stdout",
+      "command 22 stdout task-relative path",
+      "command 22 stdout byte/SHA reference join",
+      "original command stream path 22 stderr",
+      "command 22 stderr task-relative path",
+      "command 22 stderr byte/SHA reference join",
+      "original command stream path 23 stdout",
+      "command 23 stdout task-relative path",
+      "command 23 stdout byte/SHA reference join",
+      "original command stream path 23 stderr",
+      "command 23 stderr task-relative path",
+      "command 23 stderr byte/SHA reference join",
+      "original command stream path 24 stdout",
+      "command 24 stdout task-relative path",
+      "command 24 stdout byte/SHA reference join",
+      "original command stream path 24 stderr",
+      "command 24 stderr task-relative path",
+      "command 24 stderr byte/SHA reference join",
+      "original command stream path 25 stdout",
+      "command 25 stdout task-relative path",
+      "original command stream path 25 stderr",
+      "command 25 stderr task-relative path",
+      "command 25 stderr byte/SHA reference join",
+      "original command stream path 26 stdout",
+      "command 26 stdout task-relative path",
+      "original command stream path 26 stderr",
+      "command 26 stderr task-relative path",
+      "original command stream path 27 stdout",
+      "command 27 stdout task-relative path",
+      "original command stream path 27 stderr",
+      "command 27 stderr task-relative path",
+      "original command stream path 28 stdout",
+      "command 28 stdout task-relative path",
+      "original command stream path 28 stderr",
+      "command 28 stderr task-relative path",
+      "original command stream path 29 stdout",
+      "command 29 stdout task-relative path",
+      "original command stream path 29 stderr",
+      "command 29 stderr task-relative path",
+      "original command stream path 30 stdout",
+      "command 30 stdout task-relative path",
+      "original command stream path 30 stderr",
+      "command 30 stderr task-relative path",
+      "original command stream path 31 stdout",
+      "command 31 stdout task-relative path",
+      "original command stream path 31 stderr",
+      "command 31 stderr task-relative path",
+      "original command stream path 32 stdout",
+      "command 32 stdout task-relative path",
+      "original command stream path 32 stderr",
+      "command 32 stderr task-relative path",
+      "original command stream path 33 stdout",
+      "command 33 stdout task-relative path",
+      "original command stream path 33 stderr",
+      "command 33 stderr task-relative path",
+      "original command stream path 34 stdout",
+      "command 34 stdout task-relative path",
+      "original command stream path 34 stderr",
+      "command 34 stderr task-relative path",
+      "original command stream path 35 stdout",
+      "command 35 stdout task-relative path",
+      "original command stream path 35 stderr",
+      "command 35 stderr task-relative path",
+      "original command stream path 36 stdout",
+      "command 36 stdout task-relative path",
+      "original command stream path 36 stderr",
+      "command 36 stderr task-relative path",
+      "original command stream path 37 stdout",
+      "command 37 stdout task-relative path",
+      "original command stream path 37 stderr",
+      "command 37 stderr task-relative path",
+      "original command stream path 38 stdout",
+      "command 38 stdout task-relative path",
+      "original command stream path 38 stderr",
+      "command 38 stderr task-relative path",
+      "original command stream path 39 stdout",
+      "command 39 stdout task-relative path",
+      "original command stream path 39 stderr",
+      "command 39 stderr task-relative path",
+      "original command stream path 40 stdout",
+      "command 40 stdout task-relative path",
+      "original command stream path 40 stderr",
+      "command 40 stderr task-relative path",
+      "original command stream path 41 stdout",
+      "command 41 stdout task-relative path",
+      "original command stream path 41 stderr",
+      "command 41 stderr task-relative path",
+      "original command stream path 42 stdout",
+      "command 42 stdout task-relative path",
+      "original command stream path 42 stderr",
+      "command 42 stderr task-relative path",
+      "original command stream path 43 stdout",
+      "command 43 stdout task-relative path",
+      "original command stream path 43 stderr",
+      "command 43 stderr task-relative path",
+      "original command stream path 44 stdout",
+      "command 44 stdout task-relative path",
+      "original command stream path 44 stderr",
+      "command 44 stderr task-relative path",
+      "original command stream path 45 stdout",
+      "command 45 stdout task-relative path",
+      "original command stream path 45 stderr",
+      "command 45 stderr task-relative path",
+      "original command stream path 46 stdout",
+      "command 46 stdout task-relative path",
+      "original command stream path 46 stderr",
+      "command 46 stderr task-relative path",
+      "original command stream path 47 stdout",
+      "command 47 stdout task-relative path",
+      "original command stream path 47 stderr",
+      "command 47 stderr task-relative path",
+      "original command stream path 48 stdout",
+      "command 48 stdout task-relative path",
+      "original command stream path 48 stderr",
+      "command 48 stderr task-relative path",
+      "original command stream path 49 stdout",
+      "command 49 stdout task-relative path",
+      "original command stream path 49 stderr",
+      "command 49 stderr task-relative path",
+      "original command stream path 50 stdout",
+      "command 50 stdout task-relative path",
+      "original command stream path 50 stderr",
+      "command 50 stderr task-relative path",
+      "original command stream path 51 stdout",
+      "command 51 stdout task-relative path",
+      "original command stream path 51 stderr",
+      "command 51 stderr task-relative path",
+      "original command stream path 52 stdout",
+      "command 52 stdout task-relative path",
+      "original command stream path 52 stderr",
+      "command 52 stderr task-relative path",
+      "original command stream path 53 stdout",
+      "command 53 stdout task-relative path",
+      "original command stream path 53 stderr",
+      "command 53 stderr task-relative path",
+      "original command stream path 54 stdout",
+      "command 54 stdout task-relative path",
+      "original command stream path 54 stderr",
+      "command 54 stderr task-relative path",
+      "original command stream path 55 stdout",
+      "command 55 stdout task-relative path",
+      "original command stream path 55 stderr",
+      "command 55 stderr task-relative path",
+      "original command stream path 56 stdout",
+      "command 56 stdout task-relative path",
+      "original command stream path 56 stderr",
+      "command 56 stderr task-relative path",
+      "original command stream path 57 stdout",
+      "command 57 stdout task-relative path",
+      "original command stream path 57 stderr",
+      "command 57 stderr task-relative path",
+      "original command stream path 58 stdout",
+      "command 58 stdout task-relative path",
+      "original command stream path 58 stderr",
+      "command 58 stderr task-relative path",
+      "original command stream path 59 stdout",
+      "command 59 stdout task-relative path",
+      "original command stream path 59 stderr",
+      "command 59 stderr task-relative path",
+      "original command stream path 60 stdout",
+      "command 60 stdout task-relative path",
+      "original command stream path 60 stderr",
+      "command 60 stderr task-relative path",
+      "original command stream path 61 stdout",
+      "command 61 stdout task-relative path",
+      "original command stream path 61 stderr",
+      "command 61 stderr task-relative path",
+      "original command stream path 62 stdout",
+      "command 62 stdout task-relative path",
+      "original command stream path 62 stderr",
+      "command 62 stderr task-relative path",
+      "original command stream path 63 stdout",
+      "command 63 stdout task-relative path",
+      "original command stream path 63 stderr",
+      "command 63 stderr task-relative path",
+      "original command stream path 64 stdout",
+      "command 64 stdout task-relative path",
+      "original command stream path 64 stderr",
+      "command 64 stderr task-relative path",
+      "original command stream path 65 stdout",
+      "command 65 stdout task-relative path",
+      "original command stream path 65 stderr",
+      "command 65 stderr task-relative path",
+      "original command stream path 66 stdout",
+      "command 66 stdout task-relative path",
+      "original command stream path 66 stderr",
+      "command 66 stderr task-relative path",
+      "original command stream path 67 stdout",
+      "command 67 stdout task-relative path",
+      "original command stream path 67 stderr",
+      "command 67 stderr task-relative path",
+      "original command stream path 68 stdout",
+      "command 68 stdout task-relative path",
+      "original command stream path 68 stderr",
+      "command 68 stderr task-relative path",
+      "original command stream path 69 stdout",
+      "command 69 stdout task-relative path",
+      "original command stream path 69 stderr",
+      "command 69 stderr task-relative path",
+      "original command stream path 70 stdout",
+      "command 70 stdout task-relative path",
+      "original command stream path 70 stderr",
+      "command 70 stderr task-relative path",
+      "original command stream path 71 stdout",
+      "command 71 stdout task-relative path",
+      "original command stream path 71 stderr",
+      "command 71 stderr task-relative path",
+      "original command stream path 72 stdout",
+      "command 72 stdout task-relative path",
+      "original command stream path 72 stderr",
+      "command 72 stderr task-relative path",
+      "original command stream path 73 stdout",
+      "command 73 stdout task-relative path",
+      "original command stream path 73 stderr",
+      "command 73 stderr task-relative path",
+      "original command stream path 74 stdout",
+      "command 74 stdout task-relative path",
+      "original command stream path 74 stderr",
+      "command 74 stderr task-relative path",
+      "original command stream path 75 stdout",
+      "command 75 stdout task-relative path",
+      "original command stream path 75 stderr",
+      "command 75 stderr task-relative path",
+      "original command stream path 76 stdout",
+      "command 76 stdout task-relative path",
+      "original command stream path 76 stderr",
+      "command 76 stderr task-relative path",
+      "original command stream path 77 stdout",
+      "command 77 stdout task-relative path",
+      "original command stream path 77 stderr",
+      "command 77 stderr task-relative path",
+      "original command stream path 78 stdout",
+      "command 78 stdout task-relative path",
+      "original command stream path 78 stderr",
+      "command 78 stderr task-relative path",
+      "49 of 158 complete original command streams available",
+      "no selected command stream omitted from digest join",
+      "complete loader original joins summary without executing tests",
+      "17 exact selected definition classes",
+      "actual loaded exact IDs tests.test_hia_core_module_graph_native.CoreModuleGraphSourceTests",
+      "actual loaded exact IDs tests.test_hia_elf_linker.ElfLinkerSourceTests",
+      "actual loaded exact IDs tests.test_hia_installed_fixture_resources.InstalledFixtureRoleInventoryTests",
+      "actual loaded exact IDs tests.test_hia_integrated_workflow.CoreWorkflowContractTests",
+      "actual loaded exact IDs tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleNativeTests",
+      "actual loaded exact IDs tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleSourceTests",
+      "actual loaded exact IDs tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendNativeTests",
+      "actual loaded exact IDs tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendSourceTests",
+      "actual loaded exact IDs tests.test_hia_scalar_modules_native.ScalarModuleNativeTests",
+      "actual loaded exact IDs tests.test_hia_scalar_modules_native.ScalarModuleSourceTests",
+      "actual loaded exact IDs tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests",
+      "actual loaded exact IDs tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentSourceTests",
+      "actual loaded exact IDs tests.test_hia_typed_workspace_installed_pipeline.TypedWorkspaceInstalledNativeTests",
+      "actual loaded exact IDs tests.test_hia_typed_workspace_installed_pipeline.TypedWorkspaceInstalledSourceTests",
+      "actual loaded exact IDs tests.test_hia_typed_workspace_scope_sources.TypedWorkspaceScopeSourceTests",
+      "actual loaded exact IDs tests.test_hia_v8_leaf_translation.V8LeafSmtTests",
+      "actual loaded exact IDs tests.test_hia_v8_leaf_translation.V8LeafSourceTests",
+      "95 unique loaded definitions only",
+      "actual static Core closure 38 without Source qualification",
+      "full original Source qualification remains pending",
+      "actual source authority observation 1062 plus support self",
+      "original candidate reported tree/count/bytes",
+      "exact original 43 plus 6 publication",
+      "original candidate path domains match fixed manifest",
+      "original exact 49 publication domain",
+      "complete publication and generated fingerprint record sizes",
+      "generated fingerprint joins original publication docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json",
+      "generated fingerprint joins original publication docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "generated fingerprint joins original publication docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "generated fingerprint joins original publication docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json",
+      "generated fingerprint joins original publication examples/hia_bootstrap/agent_journal.hepta",
+      "generated fingerprint joins original publication examples/hia_bootstrap/scalar_helper_module_object.hepta",
+      "unread full source-map references agree, not byte acceptance",
+      "unpublished and unqualified candidate retained",
+      "original donor/base source observations",
+      "freeze actual_loader task-relative path",
+      "freeze actual_loader byte/SHA reference join",
+      "freeze publication_projection task-relative path",
+      "freeze publication_projection byte/SHA reference join",
+      "freeze generated_output_inventory task-relative path",
+      "freeze generated_output_inventory byte/SHA reference join",
+      "freeze generated_authority task-relative path",
+      "freeze generated_authority byte/SHA reference join",
+      "freeze component_capacity task-relative path",
+      "freeze component_capacity byte/SHA reference join",
+      "authority catalog diagnostic task-relative path",
+      "authority catalog diagnostic byte/SHA reference join",
+      "original catalog remains wire-shape only, no Runtime or installed qualification"
+    ],
+    "reference_joins": [
+      {
+        "label": "launcher owned original",
+        "path": "evidence/metadata-attempt01/owned-result.json",
+        "bytes": 1932,
+        "sha256": "32626301c82550a82276fa81a387b080ea59dc4a7c95816463ff861e8e8241d5",
+        "git_blob": "cf2e30f82d2240c22992bce42748cc4aedc34f12"
+      },
+      {
+        "label": "launcher summary original",
+        "path": "evidence/metadata-attempt01/summary.json",
+        "bytes": 127135,
+        "sha256": "a8917ecf7f509c79307685825a3f35da0ba1303f476e2f0c13670503a9f8887d",
+        "git_blob": "9584c71584151128b1e8b835f4411427efeea770"
+      },
+      {
+        "label": "generator 7 stdout",
+        "path": "evidence/metadata-attempt01/command-07.stdout",
+        "bytes": 380,
+        "sha256": "19194e2b78d190b240bdb584f48fdd179832587ec53e51cc996962e0146b9146",
+        "git_blob": "6a8b6b7a378e4ce1b479cba4033a3c7b4269d65e"
+      },
+      {
+        "label": "generator 7 stderr",
+        "path": "evidence/metadata-attempt01/command-07.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "generator 8 stdout",
+        "path": "evidence/metadata-attempt01/command-08.stdout",
+        "bytes": 166,
+        "sha256": "90a4a96c7bc6972e2d84349e3c8761e16da6cb7ebb853dc861dd09266071c9a1",
+        "git_blob": "609b3f7d071bd2fc4d139b8a18166da46d821877"
+      },
+      {
+        "label": "generator 8 stderr",
+        "path": "evidence/metadata-attempt01/command-08.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "generator 9 stdout",
+        "path": "evidence/metadata-attempt01/command-09.stdout",
+        "bytes": 27,
+        "sha256": "3eea3c617f3613fad11c75bee132995f1b1c9f451e3dcdadb057aa9ea692285b",
+        "git_blob": "ca8114fdbdf67a46fa09dd42555c72c86e098876"
+      },
+      {
+        "label": "generator 9 stderr",
+        "path": "evidence/metadata-attempt01/command-09.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "generator 10 stdout",
+        "path": "evidence/metadata-attempt01/command-10.stdout",
+        "bytes": 136,
+        "sha256": "20ba56c9660b758b217af1b0b7b4a4162846d25a1e599ebaa4efd9350e1dd9f2",
+        "git_blob": "291438fa859283322ef624392fbeba158b293849"
+      },
+      {
+        "label": "generator 10 stderr",
+        "path": "evidence/metadata-attempt01/command-10.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "generator 11 stdout",
+        "path": "evidence/metadata-attempt01/command-11.stdout",
+        "bytes": 168,
+        "sha256": "1d92e627666373a3fb3a936b5e6f845ace1c902b82530abc63eb450b8d393e10",
+        "git_blob": "abd3fee9b984091f71d0caaba1d9454fe3ff76f7"
+      },
+      {
+        "label": "generator 11 stderr",
+        "path": "evidence/metadata-attempt01/command-11.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "generator 12 stdout",
+        "path": "evidence/metadata-attempt01/command-12.stdout",
+        "bytes": 380,
+        "sha256": "19194e2b78d190b240bdb584f48fdd179832587ec53e51cc996962e0146b9146",
+        "git_blob": "6a8b6b7a378e4ce1b479cba4033a3c7b4269d65e"
+      },
+      {
+        "label": "generator 12 stderr",
+        "path": "evidence/metadata-attempt01/command-12.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "generator 13 stdout",
+        "path": "evidence/metadata-attempt01/command-13.stdout",
+        "bytes": 166,
+        "sha256": "90a4a96c7bc6972e2d84349e3c8761e16da6cb7ebb853dc861dd09266071c9a1",
+        "git_blob": "609b3f7d071bd2fc4d139b8a18166da46d821877"
+      },
+      {
+        "label": "generator 13 stderr",
+        "path": "evidence/metadata-attempt01/command-13.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "generator 14 stdout",
+        "path": "evidence/metadata-attempt01/command-14.stdout",
+        "bytes": 27,
+        "sha256": "3eea3c617f3613fad11c75bee132995f1b1c9f451e3dcdadb057aa9ea692285b",
+        "git_blob": "ca8114fdbdf67a46fa09dd42555c72c86e098876"
+      },
+      {
+        "label": "generator 14 stderr",
+        "path": "evidence/metadata-attempt01/command-14.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "generator 15 stdout",
+        "path": "evidence/metadata-attempt01/command-15.stdout",
+        "bytes": 136,
+        "sha256": "20ba56c9660b758b217af1b0b7b4a4162846d25a1e599ebaa4efd9350e1dd9f2",
+        "git_blob": "291438fa859283322ef624392fbeba158b293849"
+      },
+      {
+        "label": "generator 15 stderr",
+        "path": "evidence/metadata-attempt01/command-15.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "generator 16 stdout",
+        "path": "evidence/metadata-attempt01/command-16.stdout",
+        "bytes": 168,
+        "sha256": "1d92e627666373a3fb3a936b5e6f845ace1c902b82530abc63eb450b8d393e10",
+        "git_blob": "abd3fee9b984091f71d0caaba1d9454fe3ff76f7"
+      },
+      {
+        "label": "generator 16 stderr",
+        "path": "evidence/metadata-attempt01/command-16.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 0 stdout",
+        "path": "evidence/metadata-attempt01/command-00.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 0 stderr",
+        "path": "evidence/metadata-attempt01/command-00.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 1 stderr",
+        "path": "evidence/metadata-attempt01/command-01.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 2 stdout",
+        "path": "evidence/metadata-attempt01/command-02.stdout",
+        "bytes": 41,
+        "sha256": "d8e7298248f931203c49d1f9431a0748b86521e0062349b65feac9f4abdf39a8",
+        "git_blob": "dd9e46afbfa883a71e1134f0fdf5c8fb45ee4088"
+      },
+      {
+        "label": "command 2 stderr",
+        "path": "evidence/metadata-attempt01/command-02.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 3 stdout",
+        "path": "evidence/metadata-attempt01/command-03.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 3 stderr",
+        "path": "evidence/metadata-attempt01/command-03.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 4 stderr",
+        "path": "evidence/metadata-attempt01/command-04.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 5 stdout",
+        "path": "evidence/metadata-attempt01/command-05.stdout",
+        "bytes": 41,
+        "sha256": "d8e7298248f931203c49d1f9431a0748b86521e0062349b65feac9f4abdf39a8",
+        "git_blob": "dd9e46afbfa883a71e1134f0fdf5c8fb45ee4088"
+      },
+      {
+        "label": "command 5 stderr",
+        "path": "evidence/metadata-attempt01/command-05.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 6 stdout",
+        "path": "evidence/metadata-attempt01/command-06.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 6 stderr",
+        "path": "evidence/metadata-attempt01/command-06.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 7 stdout",
+        "path": "evidence/metadata-attempt01/command-07.stdout",
+        "bytes": 380,
+        "sha256": "19194e2b78d190b240bdb584f48fdd179832587ec53e51cc996962e0146b9146",
+        "git_blob": "6a8b6b7a378e4ce1b479cba4033a3c7b4269d65e"
+      },
+      {
+        "label": "command 7 stderr",
+        "path": "evidence/metadata-attempt01/command-07.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 8 stdout",
+        "path": "evidence/metadata-attempt01/command-08.stdout",
+        "bytes": 166,
+        "sha256": "90a4a96c7bc6972e2d84349e3c8761e16da6cb7ebb853dc861dd09266071c9a1",
+        "git_blob": "609b3f7d071bd2fc4d139b8a18166da46d821877"
+      },
+      {
+        "label": "command 8 stderr",
+        "path": "evidence/metadata-attempt01/command-08.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 9 stdout",
+        "path": "evidence/metadata-attempt01/command-09.stdout",
+        "bytes": 27,
+        "sha256": "3eea3c617f3613fad11c75bee132995f1b1c9f451e3dcdadb057aa9ea692285b",
+        "git_blob": "ca8114fdbdf67a46fa09dd42555c72c86e098876"
+      },
+      {
+        "label": "command 9 stderr",
+        "path": "evidence/metadata-attempt01/command-09.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 10 stdout",
+        "path": "evidence/metadata-attempt01/command-10.stdout",
+        "bytes": 136,
+        "sha256": "20ba56c9660b758b217af1b0b7b4a4162846d25a1e599ebaa4efd9350e1dd9f2",
+        "git_blob": "291438fa859283322ef624392fbeba158b293849"
+      },
+      {
+        "label": "command 10 stderr",
+        "path": "evidence/metadata-attempt01/command-10.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 11 stdout",
+        "path": "evidence/metadata-attempt01/command-11.stdout",
+        "bytes": 168,
+        "sha256": "1d92e627666373a3fb3a936b5e6f845ace1c902b82530abc63eb450b8d393e10",
+        "git_blob": "abd3fee9b984091f71d0caaba1d9454fe3ff76f7"
+      },
+      {
+        "label": "command 11 stderr",
+        "path": "evidence/metadata-attempt01/command-11.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 12 stdout",
+        "path": "evidence/metadata-attempt01/command-12.stdout",
+        "bytes": 380,
+        "sha256": "19194e2b78d190b240bdb584f48fdd179832587ec53e51cc996962e0146b9146",
+        "git_blob": "6a8b6b7a378e4ce1b479cba4033a3c7b4269d65e"
+      },
+      {
+        "label": "command 12 stderr",
+        "path": "evidence/metadata-attempt01/command-12.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 13 stdout",
+        "path": "evidence/metadata-attempt01/command-13.stdout",
+        "bytes": 166,
+        "sha256": "90a4a96c7bc6972e2d84349e3c8761e16da6cb7ebb853dc861dd09266071c9a1",
+        "git_blob": "609b3f7d071bd2fc4d139b8a18166da46d821877"
+      },
+      {
+        "label": "command 13 stderr",
+        "path": "evidence/metadata-attempt01/command-13.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 14 stdout",
+        "path": "evidence/metadata-attempt01/command-14.stdout",
+        "bytes": 27,
+        "sha256": "3eea3c617f3613fad11c75bee132995f1b1c9f451e3dcdadb057aa9ea692285b",
+        "git_blob": "ca8114fdbdf67a46fa09dd42555c72c86e098876"
+      },
+      {
+        "label": "command 14 stderr",
+        "path": "evidence/metadata-attempt01/command-14.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 15 stdout",
+        "path": "evidence/metadata-attempt01/command-15.stdout",
+        "bytes": 136,
+        "sha256": "20ba56c9660b758b217af1b0b7b4a4162846d25a1e599ebaa4efd9350e1dd9f2",
+        "git_blob": "291438fa859283322ef624392fbeba158b293849"
+      },
+      {
+        "label": "command 15 stderr",
+        "path": "evidence/metadata-attempt01/command-15.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 16 stdout",
+        "path": "evidence/metadata-attempt01/command-16.stdout",
+        "bytes": 168,
+        "sha256": "1d92e627666373a3fb3a936b5e6f845ace1c902b82530abc63eb450b8d393e10",
+        "git_blob": "abd3fee9b984091f71d0caaba1d9454fe3ff76f7"
+      },
+      {
+        "label": "command 16 stderr",
+        "path": "evidence/metadata-attempt01/command-16.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 17 stdout",
+        "path": "evidence/metadata-attempt01/command-17.stdout",
+        "bytes": 168,
+        "sha256": "b1fc606f6163fa064c5afc86f8584c32739929ec181a884e72f1cfe2af9f7563",
+        "git_blob": "9ba3efd4bedabc5362b5d17e5fa60c62921eedc7"
+      },
+      {
+        "label": "command 17 stderr",
+        "path": "evidence/metadata-attempt01/command-17.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 18 stdout",
+        "path": "evidence/metadata-attempt01/command-18.stdout",
+        "bytes": 166,
+        "sha256": "90a4a96c7bc6972e2d84349e3c8761e16da6cb7ebb853dc861dd09266071c9a1",
+        "git_blob": "609b3f7d071bd2fc4d139b8a18166da46d821877"
+      },
+      {
+        "label": "command 18 stderr",
+        "path": "evidence/metadata-attempt01/command-18.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 19 stdout",
+        "path": "evidence/metadata-attempt01/command-19.stdout",
+        "bytes": 7430,
+        "sha256": "cddbaeaa05f4f360365d41da5bdeee339a5971e00b04af0af19ccfe08dd1bacd",
+        "git_blob": "29ab0b81f1b5f80d8ca05f53b9448897d71fcb9c"
+      },
+      {
+        "label": "command 19 stderr",
+        "path": "evidence/metadata-attempt01/command-19.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 20 stdout",
+        "path": "evidence/metadata-attempt01/command-20.stdout",
+        "bytes": 20026,
+        "sha256": "2d7323ec9a658daef5c157f58a7f128bbfeecc68c22caa81cd6e356124b7a5a8",
+        "git_blob": "22c573031597e6e75038515641c4c05c8a4f1c69"
+      },
+      {
+        "label": "command 20 stderr",
+        "path": "evidence/metadata-attempt01/command-20.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 21 stdout",
+        "path": "evidence/metadata-attempt01/command-21.stdout",
+        "bytes": 41,
+        "sha256": "ebfbd9deb1f286cd21ddd8de3057de677364947b243399092039fc53d351a630",
+        "git_blob": "48ec3ffc1d240948fb56c10243183a1b5d842b18"
+      },
+      {
+        "label": "command 21 stderr",
+        "path": "evidence/metadata-attempt01/command-21.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 22 stdout",
+        "path": "evidence/metadata-attempt01/command-22.stdout",
+        "bytes": 41,
+        "sha256": "6fdfd2d8eb002b33dcc79dae53b266920d27e8a9df2cb295a4eab730b7eea41a",
+        "git_blob": "86a5b024d8b608ac6e8b892e42de217ce391bf64"
+      },
+      {
+        "label": "command 22 stderr",
+        "path": "evidence/metadata-attempt01/command-22.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 23 stdout",
+        "path": "evidence/metadata-attempt01/command-23.stdout",
+        "bytes": 41,
+        "sha256": "038d343d49e7914f083641ae242443ec3df615bbab8fa55423c6923a258a9d37",
+        "git_blob": "4ae4debbc156328b283761b3bd331f038005fe96"
+      },
+      {
+        "label": "command 23 stderr",
+        "path": "evidence/metadata-attempt01/command-23.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 24 stdout",
+        "path": "evidence/metadata-attempt01/command-24.stdout",
+        "bytes": 41,
+        "sha256": "f3af3aaf963774c38ddac3da9a3bb9fa30814fcfdf02b6e58534540031df8a75",
+        "git_blob": "c0ca23f63b2c976297d5cc455c8ef574ea356ca4"
+      },
+      {
+        "label": "command 24 stderr",
+        "path": "evidence/metadata-attempt01/command-24.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "command 25 stderr",
+        "path": "evidence/metadata-attempt01/command-25.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "label": "freeze actual_loader",
+        "path": "evidence/metadata-attempt01/actual-loader-inventory.json",
+        "bytes": 21746,
+        "sha256": "7c37e1e69e9e89a83d1b614b9433ec2dae285a76bd5bbcb5da941e63f520f682",
+        "git_blob": "ffa0d47ed8900f3eb0580d6d2141a6679c0b6a1d"
+      },
+      {
+        "label": "freeze publication_projection",
+        "path": "evidence/metadata-attempt01/publication-projection.json",
+        "bytes": 23663,
+        "sha256": "020bc5f1cd788a4c4fd8c88a8b279ea368a1a7c6b4f3c76365e949608a2bd972",
+        "git_blob": "ac377078733dccc9efb20a9295b416c9c8a696fa"
+      },
+      {
+        "label": "freeze generated_output_inventory",
+        "path": "evidence/metadata-attempt01/generated-output-inventory.json",
+        "bytes": 2023,
+        "sha256": "07f534a733672c8b3016ca760883a23e72772f12f5b8b1fa30f060a5d51de57c",
+        "git_blob": "342ecc2eb67302e5c7ac7977a742e28596c63849"
+      },
+      {
+        "label": "freeze generated_authority",
+        "path": "evidence/metadata-attempt01/generated-authority.json",
+        "bytes": 1328,
+        "sha256": "1dda5dabadc7c0f96057239ddd6974e2e2c2f0808b7f34e0839cfcf7f8b6f520",
+        "git_blob": "182175378df041f3cd9821d9438f11389816b80c"
+      },
+      {
+        "label": "freeze component_capacity",
+        "path": "evidence/metadata-attempt01/helper-module-component-capacity.json",
+        "bytes": 10314,
+        "sha256": "4cf41b419ca95fb325b358ac9da1663f091063db96fa4fd791f089eef512cae6",
+        "git_blob": "0bb60500ea5e8dc7aecb2b80c5d61f04dbeb2860"
+      },
+      {
+        "label": "authority catalog diagnostic",
+        "path": "evidence/metadata-attempt01/catalog-interface-delta.json",
+        "bytes": 1145,
+        "sha256": "259588a98461d1e7bd7f474c7e9c9a748d13a49b7ce554c718e363b5a824361e",
+        "git_blob": "b9c056cf5f1f0554ce61c26475e5ddbe061fdd98"
+      }
+    ],
+    "original_metadata": {
+      "status": "PASS",
+      "seconds": 23.857883606,
+      "commands": 79,
+      "command_record_exit0": 79,
+      "actual_tests_executed": 0,
+      "compiler_executions": 0,
+      "generation_commands": 10,
+      "generation_rounds": 2,
+      "idempotent_original_declaration": true,
+      "loaded_selectors": 17,
+      "loaded_unique_test_definitions": 95,
+      "core_static_closure_members": 38,
+      "source_authority_members": 1062,
+      "source_authority_with_self": 1063,
+      "qualification": false,
+      "runtime_pair": "PENDING_NEW_PAIR"
+    },
+    "original_owner": {
+      "status": "OWNED_PROCESS_COMPLETED",
+      "returncode": 0,
+      "supervisor_returncode": 0,
+      "timed_out": false,
+      "qualification_seconds": 180,
+      "cleanup_seconds": 3,
+      "started_ns": "88375503943",
+      "deadline_ns": "268375503943",
+      "exit_observed_ns": "112372845305",
+      "cleanup_started_ns": "112372849052",
+      "cleanup_elapsed_ns": "10825694",
+      "cleanup": {
+        "attempted": true,
+        "complete": true,
+        "deadline_exceeded": false,
+        "elapsed_ns": 10825694,
+        "errors": [],
+        "leader_reaped": true,
+        "observed_echild": true,
+        "remaining_direct_children": [],
+        "started_ns": 112372849052
+      },
+      "historical_descendant_inventory_complete": false,
+      "generic_owner_qualification_label_is_not_native_qualification": true
+    },
+    "actual_original_bindings": {
+      "task_root": "/home/runner/work/_temp/hepta-typed-workspace-unified-github-metadata-49088766304-1",
+      "adapted_input": {
+        "bytes": 1219030,
+        "path": "/home/runner/work/_temp/hepta-typed-workspace-unified-github-metadata-49088766304-1/frozen-inputs/metadata-input.json",
+        "sha256": "72e4e6b94a3556027061cbbf73bd79352ee6a61a3afa4b6d3baef4867e3b24ac",
+        "body_independently_read": false
+      },
+      "sealed_template": {
+        "bytes": 1216667,
+        "path": "/home/runner/work/_temp/hepta-typed-workspace-unified-github-metadata-49088766304-1/frozen-inputs/original-metadata-input-template.json",
+        "sha256": "00a3f1d67baf587a3f709e6f68c7de076531dc158d7b2eaf9d6dfa4c9ab40afe",
+        "body_independently_read_in_this_recovery": false
+      },
+      "base_source_map": {
+        "bytes": 808843,
+        "path": "/home/runner/work/_temp/hepta-typed-workspace-unified-github-metadata-49088766304-1/frozen-inputs/base-source-manifest.json",
+        "sha256": "3dcde60cb206ba4bba2b316e53d975964e9b36194cbf72eac6099a35c75cb1e8",
+        "body_independently_read_in_this_recovery": false
+      }
+    },
+    "generated_commands": [
+      {
+        "index": 7,
+        "round": 1,
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python",
+          "-B",
+          "tools/generate_hia_agent_native_contract.py"
+        ],
+        "stdout": {
+          "path": "evidence/metadata-attempt01/command-07.stdout",
+          "bytes": 380,
+          "sha256": "19194e2b78d190b240bdb584f48fdd179832587ec53e51cc996962e0146b9146",
+          "git_blob": "6a8b6b7a378e4ce1b479cba4033a3c7b4269d65e",
+          "complete_bytes_read": true,
+          "reference_only": false
+        },
+        "stderr": {
+          "path": "evidence/metadata-attempt01/command-07.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "complete_bytes_read": true,
+          "reference_only": false
+        }
+      },
+      {
+        "index": 8,
+        "round": 1,
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python",
+          "-B",
+          "-m",
+          "tools.generate_hia_scalar_helper_module_object"
+        ],
+        "stdout": {
+          "path": "evidence/metadata-attempt01/command-08.stdout",
+          "bytes": 166,
+          "sha256": "90a4a96c7bc6972e2d84349e3c8761e16da6cb7ebb853dc861dd09266071c9a1",
+          "git_blob": "609b3f7d071bd2fc4d139b8a18166da46d821877",
+          "complete_bytes_read": true,
+          "reference_only": false
+        },
+        "stderr": {
+          "path": "evidence/metadata-attempt01/command-08.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "complete_bytes_read": true,
+          "reference_only": false
+        }
+      },
+      {
+        "index": 9,
+        "round": 1,
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python",
+          "-B",
+          "-m",
+          "tools.generate_hia_agent_journal"
+        ],
+        "stdout": {
+          "path": "evidence/metadata-attempt01/command-09.stdout",
+          "bytes": 27,
+          "sha256": "3eea3c617f3613fad11c75bee132995f1b1c9f451e3dcdadb057aa9ea692285b",
+          "git_blob": "ca8114fdbdf67a46fa09dd42555c72c86e098876",
+          "complete_bytes_read": true,
+          "reference_only": false
+        },
+        "stderr": {
+          "path": "evidence/metadata-attempt01/command-09.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "complete_bytes_read": true,
+          "reference_only": false
+        }
+      },
+      {
+        "index": 10,
+        "round": 1,
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python",
+          "-B",
+          "tests/test_hia_selfhost_language_coverage.py",
+          "--generate-inventory"
+        ],
+        "stdout": {
+          "path": "evidence/metadata-attempt01/command-10.stdout",
+          "bytes": 136,
+          "sha256": "20ba56c9660b758b217af1b0b7b4a4162846d25a1e599ebaa4efd9350e1dd9f2",
+          "git_blob": "291438fa859283322ef624392fbeba158b293849",
+          "complete_bytes_read": true,
+          "reference_only": false
+        },
+        "stderr": {
+          "path": "evidence/metadata-attempt01/command-10.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "complete_bytes_read": true,
+          "reference_only": false
+        }
+      },
+      {
+        "index": 11,
+        "round": 1,
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python",
+          "-B",
+          "tools/generate_hia_selfhost_contract.py"
+        ],
+        "stdout": {
+          "path": "evidence/metadata-attempt01/command-11.stdout",
+          "bytes": 168,
+          "sha256": "1d92e627666373a3fb3a936b5e6f845ace1c902b82530abc63eb450b8d393e10",
+          "git_blob": "abd3fee9b984091f71d0caaba1d9454fe3ff76f7",
+          "complete_bytes_read": true,
+          "reference_only": false
+        },
+        "stderr": {
+          "path": "evidence/metadata-attempt01/command-11.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "complete_bytes_read": true,
+          "reference_only": false
+        }
+      },
+      {
+        "index": 12,
+        "round": 2,
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python",
+          "-B",
+          "tools/generate_hia_agent_native_contract.py"
+        ],
+        "stdout": {
+          "path": "evidence/metadata-attempt01/command-12.stdout",
+          "bytes": 380,
+          "sha256": "19194e2b78d190b240bdb584f48fdd179832587ec53e51cc996962e0146b9146",
+          "git_blob": "6a8b6b7a378e4ce1b479cba4033a3c7b4269d65e",
+          "complete_bytes_read": true,
+          "reference_only": false
+        },
+        "stderr": {
+          "path": "evidence/metadata-attempt01/command-12.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "complete_bytes_read": true,
+          "reference_only": false
+        }
+      },
+      {
+        "index": 13,
+        "round": 2,
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python",
+          "-B",
+          "-m",
+          "tools.generate_hia_scalar_helper_module_object"
+        ],
+        "stdout": {
+          "path": "evidence/metadata-attempt01/command-13.stdout",
+          "bytes": 166,
+          "sha256": "90a4a96c7bc6972e2d84349e3c8761e16da6cb7ebb853dc861dd09266071c9a1",
+          "git_blob": "609b3f7d071bd2fc4d139b8a18166da46d821877",
+          "complete_bytes_read": true,
+          "reference_only": false
+        },
+        "stderr": {
+          "path": "evidence/metadata-attempt01/command-13.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "complete_bytes_read": true,
+          "reference_only": false
+        }
+      },
+      {
+        "index": 14,
+        "round": 2,
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python",
+          "-B",
+          "-m",
+          "tools.generate_hia_agent_journal"
+        ],
+        "stdout": {
+          "path": "evidence/metadata-attempt01/command-14.stdout",
+          "bytes": 27,
+          "sha256": "3eea3c617f3613fad11c75bee132995f1b1c9f451e3dcdadb057aa9ea692285b",
+          "git_blob": "ca8114fdbdf67a46fa09dd42555c72c86e098876",
+          "complete_bytes_read": true,
+          "reference_only": false
+        },
+        "stderr": {
+          "path": "evidence/metadata-attempt01/command-14.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "complete_bytes_read": true,
+          "reference_only": false
+        }
+      },
+      {
+        "index": 15,
+        "round": 2,
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python",
+          "-B",
+          "tests/test_hia_selfhost_language_coverage.py",
+          "--generate-inventory"
+        ],
+        "stdout": {
+          "path": "evidence/metadata-attempt01/command-15.stdout",
+          "bytes": 136,
+          "sha256": "20ba56c9660b758b217af1b0b7b4a4162846d25a1e599ebaa4efd9350e1dd9f2",
+          "git_blob": "291438fa859283322ef624392fbeba158b293849",
+          "complete_bytes_read": true,
+          "reference_only": false
+        },
+        "stderr": {
+          "path": "evidence/metadata-attempt01/command-15.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "complete_bytes_read": true,
+          "reference_only": false
+        }
+      },
+      {
+        "index": 16,
+        "round": 2,
+        "argv": [
+          "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python",
+          "-B",
+          "tools/generate_hia_selfhost_contract.py"
+        ],
+        "stdout": {
+          "path": "evidence/metadata-attempt01/command-16.stdout",
+          "bytes": 168,
+          "sha256": "1d92e627666373a3fb3a936b5e6f845ace1c902b82530abc63eb450b8d393e10",
+          "git_blob": "abd3fee9b984091f71d0caaba1d9454fe3ff76f7",
+          "complete_bytes_read": true,
+          "reference_only": false
+        },
+        "stderr": {
+          "path": "evidence/metadata-attempt01/command-16.stderr",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "complete_bytes_read": true,
+          "reference_only": false
+        }
+      }
+    ],
+    "command_streams": [
+      {
+        "command": 0,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-00.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 0,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-00.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 1,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-01.stdout",
+        "bytes": 345292,
+        "sha256": "66addb04dbad9c85c36da7fad778789f4e17915109ec149de2fbf8f0013edd3c",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 1,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-01.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 2,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-02.stdout",
+        "bytes": 41,
+        "sha256": "d8e7298248f931203c49d1f9431a0748b86521e0062349b65feac9f4abdf39a8",
+        "git_blob": "dd9e46afbfa883a71e1134f0fdf5c8fb45ee4088",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 2,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-02.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 3,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-03.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 3,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-03.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 4,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-04.stdout",
+        "bytes": 345292,
+        "sha256": "66addb04dbad9c85c36da7fad778789f4e17915109ec149de2fbf8f0013edd3c",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 4,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-04.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 5,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-05.stdout",
+        "bytes": 41,
+        "sha256": "d8e7298248f931203c49d1f9431a0748b86521e0062349b65feac9f4abdf39a8",
+        "git_blob": "dd9e46afbfa883a71e1134f0fdf5c8fb45ee4088",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 5,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-05.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 6,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-06.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 6,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-06.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 7,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-07.stdout",
+        "bytes": 380,
+        "sha256": "19194e2b78d190b240bdb584f48fdd179832587ec53e51cc996962e0146b9146",
+        "git_blob": "6a8b6b7a378e4ce1b479cba4033a3c7b4269d65e",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 7,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-07.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 8,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-08.stdout",
+        "bytes": 166,
+        "sha256": "90a4a96c7bc6972e2d84349e3c8761e16da6cb7ebb853dc861dd09266071c9a1",
+        "git_blob": "609b3f7d071bd2fc4d139b8a18166da46d821877",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 8,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-08.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 9,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-09.stdout",
+        "bytes": 27,
+        "sha256": "3eea3c617f3613fad11c75bee132995f1b1c9f451e3dcdadb057aa9ea692285b",
+        "git_blob": "ca8114fdbdf67a46fa09dd42555c72c86e098876",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 9,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-09.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 10,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-10.stdout",
+        "bytes": 136,
+        "sha256": "20ba56c9660b758b217af1b0b7b4a4162846d25a1e599ebaa4efd9350e1dd9f2",
+        "git_blob": "291438fa859283322ef624392fbeba158b293849",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 10,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-10.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 11,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-11.stdout",
+        "bytes": 168,
+        "sha256": "1d92e627666373a3fb3a936b5e6f845ace1c902b82530abc63eb450b8d393e10",
+        "git_blob": "abd3fee9b984091f71d0caaba1d9454fe3ff76f7",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 11,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-11.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 12,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-12.stdout",
+        "bytes": 380,
+        "sha256": "19194e2b78d190b240bdb584f48fdd179832587ec53e51cc996962e0146b9146",
+        "git_blob": "6a8b6b7a378e4ce1b479cba4033a3c7b4269d65e",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 12,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-12.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 13,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-13.stdout",
+        "bytes": 166,
+        "sha256": "90a4a96c7bc6972e2d84349e3c8761e16da6cb7ebb853dc861dd09266071c9a1",
+        "git_blob": "609b3f7d071bd2fc4d139b8a18166da46d821877",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 13,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-13.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 14,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-14.stdout",
+        "bytes": 27,
+        "sha256": "3eea3c617f3613fad11c75bee132995f1b1c9f451e3dcdadb057aa9ea692285b",
+        "git_blob": "ca8114fdbdf67a46fa09dd42555c72c86e098876",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 14,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-14.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 15,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-15.stdout",
+        "bytes": 136,
+        "sha256": "20ba56c9660b758b217af1b0b7b4a4162846d25a1e599ebaa4efd9350e1dd9f2",
+        "git_blob": "291438fa859283322ef624392fbeba158b293849",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 15,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-15.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 16,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-16.stdout",
+        "bytes": 168,
+        "sha256": "1d92e627666373a3fb3a936b5e6f845ace1c902b82530abc63eb450b8d393e10",
+        "git_blob": "abd3fee9b984091f71d0caaba1d9454fe3ff76f7",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 16,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-16.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 17,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-17.stdout",
+        "bytes": 168,
+        "sha256": "b1fc606f6163fa064c5afc86f8584c32739929ec181a884e72f1cfe2af9f7563",
+        "git_blob": "9ba3efd4bedabc5362b5d17e5fa60c62921eedc7",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 17,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-17.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 18,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-18.stdout",
+        "bytes": 166,
+        "sha256": "90a4a96c7bc6972e2d84349e3c8761e16da6cb7ebb853dc861dd09266071c9a1",
+        "git_blob": "609b3f7d071bd2fc4d139b8a18166da46d821877",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 18,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-18.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 19,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-19.stdout",
+        "bytes": 7430,
+        "sha256": "cddbaeaa05f4f360365d41da5bdeee339a5971e00b04af0af19ccfe08dd1bacd",
+        "git_blob": "29ab0b81f1b5f80d8ca05f53b9448897d71fcb9c",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 19,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-19.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 20,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-20.stdout",
+        "bytes": 20026,
+        "sha256": "2d7323ec9a658daef5c157f58a7f128bbfeecc68c22caa81cd6e356124b7a5a8",
+        "git_blob": "22c573031597e6e75038515641c4c05c8a4f1c69",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 20,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-20.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 21,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-21.stdout",
+        "bytes": 41,
+        "sha256": "ebfbd9deb1f286cd21ddd8de3057de677364947b243399092039fc53d351a630",
+        "git_blob": "48ec3ffc1d240948fb56c10243183a1b5d842b18",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 21,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-21.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 22,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-22.stdout",
+        "bytes": 41,
+        "sha256": "6fdfd2d8eb002b33dcc79dae53b266920d27e8a9df2cb295a4eab730b7eea41a",
+        "git_blob": "86a5b024d8b608ac6e8b892e42de217ce391bf64",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 22,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-22.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 23,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-23.stdout",
+        "bytes": 41,
+        "sha256": "038d343d49e7914f083641ae242443ec3df615bbab8fa55423c6923a258a9d37",
+        "git_blob": "4ae4debbc156328b283761b3bd331f038005fe96",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 23,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-23.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 24,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-24.stdout",
+        "bytes": 41,
+        "sha256": "f3af3aaf963774c38ddac3da9a3bb9fa30814fcfdf02b6e58534540031df8a75",
+        "git_blob": "c0ca23f63b2c976297d5cc455c8ef574ea356ca4",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 24,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-24.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 25,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-25.stdout",
+        "bytes": 41,
+        "sha256": "15519b90885acfd19cb949eff6c8da18b84f01e60f4031a7524817768f6b2cf7",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 25,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-25.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "complete_bytes_read": true,
+        "reference_only": false
+      },
+      {
+        "command": 26,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-26.stdout",
+        "bytes": 41,
+        "sha256": "f9be185019e54bb54a481c39207cec051c05b25db78127982f8f33877a51f523",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 26,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-26.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 27,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-27.stdout",
+        "bytes": 41,
+        "sha256": "d45c4f77d407dfc5b4ab371781afecc08d59439d0fa19e38747929d655567821",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 27,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-27.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 28,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-28.stdout",
+        "bytes": 41,
+        "sha256": "05f02692206592c99a3e1b1130019bbbbfe8ef146fd3fc2d923b865d1dedf9a6",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 28,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-28.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 29,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-29.stdout",
+        "bytes": 41,
+        "sha256": "9bbdbdf3029db9f961d957160d73679919e3038994d9110c6f7130324e7ee7ae",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 29,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-29.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 30,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-30.stdout",
+        "bytes": 41,
+        "sha256": "e35e6e1919200b8c9b51a030288d838b24ec8613299307a92849c18c5f94a99b",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 30,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-30.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 31,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-31.stdout",
+        "bytes": 41,
+        "sha256": "6103238a624d128875ee7fffc1fd40e58e2446b150c22706172e92ee1349cf0c",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 31,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-31.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 32,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-32.stdout",
+        "bytes": 41,
+        "sha256": "1b62a0fdd7b6942a5536400b9b23c0a8219a892e1d25ea01a00466ad8d674710",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 32,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-32.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 33,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-33.stdout",
+        "bytes": 41,
+        "sha256": "d1378abc79427f02aa06ccfdaed7b30dedc9819b8620325094a08577a268d87a",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 33,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-33.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 34,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-34.stdout",
+        "bytes": 41,
+        "sha256": "d656da3e83b13e45e281671cb5320be0594a0b4489c6dac64a03e41161097d87",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 34,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-34.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 35,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-35.stdout",
+        "bytes": 41,
+        "sha256": "0b84b9a626856dd51f658d69abb59a0072cb45f08bde5317e6fba0a1116588e5",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 35,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-35.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 36,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-36.stdout",
+        "bytes": 41,
+        "sha256": "98b89c2292bd2fca7f9b2773b6c06178b34fa9e17996e098e4f3e0b78ab015f3",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 36,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-36.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 37,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-37.stdout",
+        "bytes": 41,
+        "sha256": "2d8e89b63487ad0248f1ccff097f169ee98f9805161531640d539e388843d37f",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 37,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-37.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 38,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-38.stdout",
+        "bytes": 41,
+        "sha256": "8daf57fda583d52dbe3287d875ff42b4774e746ae49debf4692aeae60a11b798",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 38,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-38.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 39,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-39.stdout",
+        "bytes": 41,
+        "sha256": "84a1ffb911459137980a9d4e75d262c0fbf8fdcca9e650ac3198608b95bc9396",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 39,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-39.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 40,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-40.stdout",
+        "bytes": 41,
+        "sha256": "cc15e746ced3d30ca886851eaa3317f469739da47647768aceb4ec76475992b1",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 40,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-40.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 41,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-41.stdout",
+        "bytes": 41,
+        "sha256": "8e62d96ac1363b5114baefbf11644557ba1e1479590b7fc816db0805720dfbb1",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 41,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-41.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 42,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-42.stdout",
+        "bytes": 41,
+        "sha256": "b5fe49b01b6b9d456091c4d0360cb7b3882982a66385fcfae77ffedccedd5700",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 42,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-42.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 43,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-43.stdout",
+        "bytes": 41,
+        "sha256": "f76690b419310e5f8143f58b3119142c261a63a70a5985208e1f9505fd86627a",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 43,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-43.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 44,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-44.stdout",
+        "bytes": 41,
+        "sha256": "61c0f9f382f45bbc8f559f1f5c70b74f8119f9c7ad7c3ce93899a248893ad2dd",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 44,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-44.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 45,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-45.stdout",
+        "bytes": 41,
+        "sha256": "87d791100463a88b92b954171c482b8f03b91cda8091e438030769c25bd1b765",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 45,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-45.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 46,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-46.stdout",
+        "bytes": 41,
+        "sha256": "e3e0673c8adb97301e8e9e1fd3c34ad4970d5631dcedd9b087f39e11d76bbdd6",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 46,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-46.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 47,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-47.stdout",
+        "bytes": 41,
+        "sha256": "1cea0977108c6c312f4b1938b6ffe99790914af70f9d7281a20a59c3fec92adc",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 47,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-47.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 48,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-48.stdout",
+        "bytes": 41,
+        "sha256": "9e66a549b789e629b912de8e27b80338ab25f33244d67a38536b06487b784c8d",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 48,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-48.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 49,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-49.stdout",
+        "bytes": 41,
+        "sha256": "d6898424d5abb91860eaf0a74d9b8c1c6e3b2c66c1f7a1236a940158ca353bfc",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 49,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-49.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 50,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-50.stdout",
+        "bytes": 41,
+        "sha256": "92f5d4a3553d814efae398333e77c8b11e962e64e6fcc821d5c1f8faeab4e252",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 50,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-50.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 51,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-51.stdout",
+        "bytes": 41,
+        "sha256": "58acbe094313276d095bc139242b6b3b4536f29eb4bc2aa0663f779c6500fcc3",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 51,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-51.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 52,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-52.stdout",
+        "bytes": 41,
+        "sha256": "afb7ad0ae99c30612f252cebe145d7317182251fc788b86e94ae0dbda826ec1e",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 52,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-52.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 53,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-53.stdout",
+        "bytes": 41,
+        "sha256": "a71d8a110e948ee2ecc8d9d7bef866b16953387b598f27cde00303e6ef53a790",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 53,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-53.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 54,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-54.stdout",
+        "bytes": 41,
+        "sha256": "5aa3f57b69e24f451db9f3884685fd51f46a155ebb38c758bc280f9752dcde2d",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 54,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-54.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 55,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-55.stdout",
+        "bytes": 41,
+        "sha256": "0b6aeb54c19cb4f458ceec1eadd1c58c8cd1a0953393f542baf1ddff258f72c5",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 55,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-55.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 56,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-56.stdout",
+        "bytes": 41,
+        "sha256": "0812c009e90559d088e979f769b5614e189f753a4212190fa39202e6bc2d400c",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 56,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-56.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 57,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-57.stdout",
+        "bytes": 41,
+        "sha256": "4c80033d61f66ed48c514475eb020bab85b467a0d18eb6fb8db404ee324e401f",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 57,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-57.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 58,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-58.stdout",
+        "bytes": 41,
+        "sha256": "1e96c7ed3cc7cc133621ef1744ceba56af49167faa569770f2487f4c4eaaeac2",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 58,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-58.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 59,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-59.stdout",
+        "bytes": 41,
+        "sha256": "37920076283691b828e32e51c900fb16cee6b4ba2a93cf979f87f7c690cab9f7",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 59,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-59.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 60,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-60.stdout",
+        "bytes": 41,
+        "sha256": "e10a9e015e61e6a8405c381c24d40cb2f39b16e8bbf3be86216bba7a38867a87",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 60,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-60.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 61,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-61.stdout",
+        "bytes": 41,
+        "sha256": "77606c348c22e6cbff88e346b280fed28b06b9a37fd98a90188b03b850b0c5c2",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 61,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-61.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 62,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-62.stdout",
+        "bytes": 41,
+        "sha256": "27c679801fb1c637ce9527540f91f951b1004febeb607afed4aafea755db29d6",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 62,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-62.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 63,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-63.stdout",
+        "bytes": 41,
+        "sha256": "bbbc2dcca80d3933a7d52c8c781a4c2bf10858bde93cd2a1e81b81eea9a5ff51",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 63,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-63.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 64,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-64.stdout",
+        "bytes": 41,
+        "sha256": "d07f06f7e545e602cc29aa4a80ae665781129c30e2842ec397bd854a2020c015",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 64,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-64.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 65,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-65.stdout",
+        "bytes": 41,
+        "sha256": "a224f94aa50d1cd9a22f76ad365e38d68366da692936367d004d11d939ed5160",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 65,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-65.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 66,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-66.stdout",
+        "bytes": 41,
+        "sha256": "df98866a1296c3f0f99412e89b9b2fdcafee64f6bbd3c00678ef84f4b47fb6f8",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 66,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-66.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 67,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-67.stdout",
+        "bytes": 41,
+        "sha256": "16cf9ce461ffede8d88445dac7111b04142b59abc90b47e9b1191e200d73d72e",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 67,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-67.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 68,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-68.stdout",
+        "bytes": 41,
+        "sha256": "9d381fe5e0a98b18f1eec03c64ab598c91f01a1cf84944d8f710a92ddb3495b3",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 68,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-68.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 69,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-69.stdout",
+        "bytes": 41,
+        "sha256": "27df004c0cfc2280413bd4403d4a117c503aea7d67de9ff42df2366e7c91827a",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 69,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-69.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 70,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-70.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 70,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-70.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 71,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-71.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 71,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-71.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 72,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-72.stdout",
+        "bytes": 347430,
+        "sha256": "702212e506be3f314aaf8c3e0e37843271dd786a1064c68a721e89329c43ef2f",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 72,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-72.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 73,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-73.stdout",
+        "bytes": 41,
+        "sha256": "1a4db64644d9e281f91b065648b85bbbe08dca81d8a57766765768ff45a50d50",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 73,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-73.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 74,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-74.stdout",
+        "bytes": 347430,
+        "sha256": "702212e506be3f314aaf8c3e0e37843271dd786a1064c68a721e89329c43ef2f",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 74,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-74.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 75,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-75.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 75,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-75.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 76,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-76.stdout",
+        "bytes": 872737,
+        "sha256": "df5bc3ea3dc97c90d9eb11ed3fb137e2df345956ad98207ee09c96e4cf15a5dd",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 76,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-76.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 77,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-77.stdout",
+        "bytes": 1895,
+        "sha256": "26cea19f4c6bf7aa1ee5f1c82659575449862cf5a5a22f7f47bc291ce09da405",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 77,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-77.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 78,
+        "stream": "stdout",
+        "path": "evidence/metadata-attempt01/command-78.stdout",
+        "bytes": 199671,
+        "sha256": "b21e237cc254c1dd63f41af5d7c3d71190b8c9a7f1eb16573ff6c104873979c7",
+        "complete_bytes_read": false,
+        "reference_only": true
+      },
+      {
+        "command": 78,
+        "stream": "stderr",
+        "path": "evidence/metadata-attempt01/command-78.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "complete_bytes_read": false,
+        "reference_only": true
+      }
+    ],
+    "command_stream_read_depth": {
+      "required_by_complete_summary": 158,
+      "complete_original_bodies_read_and_joined": 49,
+      "remaining_reference_only": 109
+    },
+    "candidate_observations": {
+      "tree": "3ee00de3eba17668c16fd3f7699c4898c9eca3a7",
+      "files": 3260,
+      "source_bytes": 85778494,
+      "authored_paths": 43,
+      "generated_paths": 6,
+      "publication_paths": 49,
+      "full_map": {
+        "bytes": 814278,
+        "path": "/home/runner/work/_temp/hepta-typed-workspace-unified-github-metadata-49088766304-1/evidence/metadata-attempt01/full-source-manifest.json",
+        "sha256": "f1d1f27a5ec63f64cd95b3019cd3506e7640f2cc7fcc3e38f94ea566c299470e",
+        "git_blob": "bd18617060fa71824170d7fd1212f47c544a8e99",
+        "complete_body_read": false
+      },
+      "publication_manifest_body_read": true,
+      "generated_fingerprint_inventory_body_read": true,
+      "generated_source_bodies_read": 0,
+      "candidate_source_acceptance": false
+    },
+    "original_qualification": false,
+    "product_acceptance": false,
+    "caveats": [
+      "All hashes above are calculated over original UTF-8 bytes; parsed JSON is never reserialized as original evidence.",
+      "Complete metadata command records and selected streams do not supply the 109 unread command stream bodies.",
+      "Original full source-map, deterministic index, complete patch, six generated bodies, collector receipt, retained inventory and ZIP remain unread.",
+      "No metadata, Source, native, solver, Rust, MCP, SSH or product code was executed by this join function."
+    ]
+  },
+  "root_original_job_log_requests_total": 1,
+  "repeat_original_log_requests": 0,
+  "local_root_invocation_correction": "The first custody join passed the tree API envelope instead of its eight-file path map and correctly rejected before claim evaluation; the second used the verified blob map. Production reader and original bytes were unchanged.",
+  "native_or_Source_or_solver_or_Rust_or_device_tests": 0,
+  "source_acceptance": false,
+  "qualification": false
+}

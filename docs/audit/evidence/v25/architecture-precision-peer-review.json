@@ -1,0 +1,182 @@
+{
+  "schema": "hepta.audit.v25-architecture-static-scope-review.v1",
+  "repository": "TrillionniumFoundation/Hepta",
+  "role": "backend_selfhost_audit",
+  "status": "THREE_CONFIRMED_SCOPE_WORDING_CORRECTIONS",
+  "subject": {
+    "bytes": 17984,
+    "sha256": "d51dee925363bf94e2d4ebbbb43f0aca7821ea14a702b791f9be421c83e281fc",
+    "git_blob": "006b923462de1ae4fae896c453a4e4114ac3692e",
+    "full_original_text_read": true,
+    "document": "V25 architecture reply draft",
+    "product_source_edited": false
+  },
+  "scope": {
+    "full_draft_read": true,
+    "focus": [
+      "language independence versus complete product selfhost",
+      "borrowed resource ABI ownership and observation limits",
+      "fair Rust comparisons",
+      "real versus synthetic NDU gains",
+      "platform evidence limits",
+      "22 selectors / 129 declared definitions versus execution"
+    ],
+    "current_CI_status_authority": "Root final JSON; this review performs no CI lookup and predicts no 65-author outcome",
+    "historical_counts_reaudited": false,
+    "external_documentation_reaudited": false
+  },
+  "confirmed_corrections": [
+    {
+      "id": "V25-MAIN-SCOPE",
+      "severity": "wording_scope_conflict",
+      "document_line": 5,
+      "original": "Runtime 的 Typed 接口已接到实际 main",
+      "evidence": "The same paragraph says 尚未合 main 或启用生产. Section 3 line 41 accurately says 本轮Runtime基于实际main13867集成; section 9 identifies 666101 as a candidate.",
+      "correction": "Runtime 的 Typed 接口已基于实际 main13867 完成接合，候选提交 666101e；尚未合入 main 或启用生产。",
+      "limit": "This is a confirmed conflict in the draft's publication wording, not an observation that main was changed. No new main-ref request was made."
+    },
+    {
+      "id": "V25-DESCRIPTOR-GRAPH",
+      "severity": "confirmed_attribution_error",
+      "document_line": 35,
+      "original": "描述符绑定图、签名、effect和镜像",
+      "evidence": [
+        "unpack_linked(payload,objects,entry_symbol,argument_count) validates the 256-byte descriptor, ELF bounds, object/symbol indexes and actual 13-byte wrapper; its returned binding carries signature/effect and image/descriptor/payload hashes. It has no workspace or graph input.",
+        "build_borrowed_workspace separately stores workspace_sha256, core_sha256 and native_graph_receipt beside entry_abi and descriptor/payload identities.",
+        "The owned adapter separately checks the original workspace and canonical internal Core, graph mapping and entry module, then matches ABI object index, signature and effect mask to that Core."
+      ],
+      "sources": [
+        {
+          "path": "hepta/hia_borrowed_module_native.py",
+          "git_blob": "ba6d38438d0b6031e5864ac2d3c22b2e950cb221",
+          "lines": [
+            175,
+            226
+          ]
+        },
+        {
+          "path": "hepta/hia_borrowed_modules.py",
+          "git_blob": "b03778645470d5a206559d587750a27f3bc20872",
+          "lines": [
+            243,
+            299
+          ]
+        },
+        {
+          "path": "tests/hia_borrowed_owned_adapter.py",
+          "git_blob": "cc6a1cbd6c9c59b51de708330b8d6114bba03abd",
+          "lines": [
+            107,
+            174
+          ]
+        }
+      ],
+      "correction": "入口描述符与桥接检查绑定实际对象/符号、签名、effect和镜像；工作区、完整内部Core和模块图另由构建回执及adapter复核。两者均不能证明任意外部指针有效。",
+      "limit": "Do not attribute the complete graph-to-Core-to-image chain to the descriptor alone, or treat a descriptor as storage ownership."
+    },
+    {
+      "id": "V25-TWO-SECOND-BOUND",
+      "severity": "confirmed_lifecycle_scope_error",
+      "document_line": 35,
+      "original": "原owned过程有两秒期限",
+      "evidence": [
+        "The actual borrowed tests call run_owned(..., qualification_seconds=2), retain original cleanup and require before-deadline exit, no timeout, complete cleanup and ECHILD.",
+        "The unchanged owner has CLEANUP_SECONDS=3; its request deadline is started+qualification_seconds, while the outer wait bound is qualification_seconds+cleanup_seconds+2, with a separate cleanup wait on transport expiry.",
+        "Therefore 2 seconds is the qualification clock, not a two-second total process/transport/cleanup wall-clock promise."
+      ],
+      "sources": [
+        {
+          "path": "tests/test_hia_borrowed_modules_native.py",
+          "git_blob": "bd063eb92f63d9d63c0868b0290cfbb8f01479ef",
+          "lines": [
+            430,
+            442
+          ]
+        },
+        {
+          "path": "tools/hia_selfhost_process_owner.py",
+          "bytes": 17601,
+          "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+          "git_blob": "6f600ab75894859b9840c0311cc8891a67b6c53a",
+          "lines": [
+            260,
+            308
+          ]
+        }
+      ],
+      "correction": "owned观察采用2秒qualification期限，清理和外层运输保留原独立边界；没有独立native RAM上限。参考实现16MiB不能写成原生内存隔离。",
+      "limit": "No change to the owner implementation, timers or actual test expectations is requested."
+    }
+  ],
+  "remaining_scope_assessment": {
+    "language_and_selfhost": "No further confirmed scope error. Independent language semantics and finite direct backends are distinguished from complete compiler/backend/Core/service/author-source ownership and seed trust.",
+    "resource_semantics": "The draft correctly says f15/f37 were already HIA, preserves 2 functions / 2 blocks / 76 operations / one call, 16-byte mutbuf slots and mask 14, and leaves broader resource/CFG support pending.",
+    "fairness": "No further confirmed scope error in rejecting unconditional absolute security or universal strict performance superiority, allowing Rust verification tools, and separating target speed from search/proof/build costs.",
+    "NDU": "The draft explicitly distinguishes the historical zero-model selector experiment and ordinary NDU CI from real-model net gains; no new real-model benefit is asserted. This turn does not re-read all historical NDU evidence.",
+    "platform": "The draft distinguishes limited historical target/device runs, synthetic 22-object consumer controls, new producer output and new device execution. It does not transfer old target qualification to the current source.",
+    "inventories": {
+      "input_git_blob": "fb32c1ca9cc061d2d7c481a0cc369cbb5f0466e3",
+      "author_paths": 65,
+      "generated_paths": 10,
+      "publication_union": 75,
+      "selector_count": 22,
+      "declared_definition_count": 129,
+      "generated_and_loaded_in_this_review": false,
+      "executed_tests": 0,
+      "actual_new_metadata_outcome": null,
+      "actual_generated_tree": null,
+      "source_map_git_blob": "95bb5e629bc54f5c7fa4b7d32e6392c3a45f29c8",
+      "actual_authoring_map_files": 3279,
+      "actual_authoring_map_bytes": 85674995,
+      "conditional_after_generation_count": 3284
+    },
+    "compact_summary": "The future 65-author summary serialization is only whitespace changed; the draft correctly preserves all values, old originals, existing caps and unknown actual size. The independent Runtime review of that separate controller is not a V25 product qualification."
+  },
+  "source_identities": [
+    {
+      "path": "hepta/hia_borrowed_module_native.py",
+      "bytes": 19414,
+      "sha256": "0507f217156ab46749f53a034a13d5c9315c194cf995a01b4702571313c35788",
+      "git_blob": "ba6d38438d0b6031e5864ac2d3c22b2e950cb221"
+    },
+    {
+      "path": "hepta/hia_borrowed_modules.py",
+      "bytes": 17791,
+      "sha256": "8be5f3457fea0555b48946ca37e4d6cf05c038d107740471754b755ae3e87e0f",
+      "git_blob": "b03778645470d5a206559d587750a27f3bc20872"
+    },
+    {
+      "path": "tests/hia_borrowed_owned_adapter.py",
+      "bytes": 15675,
+      "sha256": "8cae84a870b2360caed23e1da49bcb9a65a354361222bf956a6a426a670a39db",
+      "git_blob": "cc6a1cbd6c9c59b51de708330b8d6114bba03abd"
+    },
+    {
+      "path": "tests/test_hia_borrowed_modules_native.py",
+      "bytes": 44115,
+      "sha256": "dea40bd013288e08bbce749f6a95167aba702fb08b67542471a60b07f2705fb1",
+      "git_blob": "bd063eb92f63d9d63c0868b0290cfbb8f01479ef"
+    }
+  ],
+  "exact_owner_identity": {
+    "bytes": 17601,
+    "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+    "git_blob": "6f600ab75894859b9840c0311cc8891a67b6c53a"
+  },
+  "operations": {
+    "new_h_requests": 0,
+    "local_exec": 0,
+    "python": 0,
+    "AST": 0,
+    "generation": 0,
+    "loader": 0,
+    "Source": 0,
+    "cold": 0,
+    "Native": 0,
+    "solver": 0,
+    "CI_requests": 0,
+    "ref_changes": 0,
+    "product_source_changes": 0
+  },
+  "conclusion": "After these three wording corrections, no additional confirmed factual/scope error was identified in the assigned architecture-review scope. This is a static document review and not a requalification of historical or future products."
+}
