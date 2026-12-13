@@ -1,0 +1,196 @@
+"""Run the frozen wire corpus with an explicitly source-qualified rebuild.
+
+The historical executable, fixtures, and qualifier remain unchanged. Results
+from this entry never qualify the unavailable historical executable.
+"""
+from __future__ import annotations
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+import traceback
+
+PROFILE = {
+    "id": "d022-rust195-source-reference-20261213-v1",
+    "source_commit": "d022649c64b48fb2a43263faf90103a9a8957b94",
+    "source_tree": "d1fde2b0f5855dc20e9a0e5791ac88aef97a759d",
+    "source_files": 5319,
+    "source_map_sha256": "4b74e1ec90eb2277669b1ba72a2fef76f36e2947c85f11875dea3eba83a6eece",
+    "cargo_lock_sha256": "b868d2529f17dfb78ba390e078eb281a98d9850e4eaa12245739fec43ec97823",
+    "rustc_commit": "59807616e1fa2540724bfbac14d7976d7e4a3860",
+    "rustc_version": "1.95.0",
+    "rustc_binary_sha256": "bff349e72704ff70bc08a234a3847338e797065bbedde5e556808bc87b7bf7c6",
+    "cargo_binary_sha256": "841072d1d92f9e841d9ba5b0814182a0adf064acf4527cd120967b7bc49dcb66",
+    "compiled_registry_packages": 309,
+    "registry_source_files": 11389,
+    "registry_source_bytes": 147973467,
+    "registry_custody_sha256": "4da8835d3b8ec3bcc20933a43c48fdd26624c105abbc4e79b50a422926d442ed",
+    "reference_bytes": 24681616,
+    "reference_sha256": "823dbf53e24e7317b6fa826ed0f426d973ea8888e5fbcd76f033274fc6405a21",
+    "historical_reference_sha256": "beb253af13ab729bd8c25c96f2d4b80a2c931c905ad33559ef8997f4cabf43c7",
+    "historical_binary_identity": False,
+    "compiler_correctness_proved": False,
+}
+ORIGINALS = {
+    "tools/qualify_hia_mcp_service_protocol.py": "058266f4e6bde42896febc93bdb6aeccd232f3927e0821985f80437007425564",
+    "tools/read_hia_mcp_service_protocol.py": "8313f775e0ed010561a4ed815dd6ee852c6709b7a5584ce8dabc6be2a1a1c706",
+    "tests/hia_mcp_stream_cases.py": "6b524d259d0c5ce17cbd87cc33ea79a3075bab290e5d59b62cb37748b54012cc",
+    "tests/fixtures/hia_mcp_sdk_wire_profiles.json": "c449aec12a7fd41d5b46af7cb4348ddf61a29743c2c635330633a25ca96348f3",
+    "tests/fixtures/hia_mcp_sdk_wire_cases.json": "2b0b8b4d0df13384ee99d0809449748ef24c0c26931c9c8636b8892e2ca6b2e8",
+}
+QUALIFIER = "tools/qualify_hia_mcp_service_protocol.py"
+READER = "tools/read_hia_mcp_service_protocol.py"
+PROFILES = "tests/fixtures/hia_mcp_sdk_wire_profiles.json"
+CASES = "tests/fixtures/hia_mcp_sdk_wire_cases.json"
+STREAM = "tests/hia_mcp_stream_cases.py"
+
+def require(value, message):
+    if not value:
+        raise ValueError("source-qualified protocol reference: " + message)
+
+def pin(raw):
+    return {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}
+
+def exact_edits(original, edits):
+    """Select exact declarations with a unique, complete byte inverse."""
+    selected = original
+    for before, after in edits:
+        require(before != after and selected.count(before) == 1, "nonunique original declaration")
+        selected = selected.replace(before, after, 1)
+    inverse = selected
+    for before, after in reversed(edits):
+        require(inverse.count(after) == 1, "nonunique inverse declaration")
+        inverse = inverse.replace(after, before, 1)
+    require(inverse == original, "complete source inverse differs")
+    return selected
+
+def checked_originals(root):
+    result = {}
+    for name, expected in ORIGINALS.items():
+        path = root / name
+        require(path.is_file() and not path.is_symlink(), "not an ordinary original: " + name)
+        raw = path.read_bytes()
+        require(sha256(raw).hexdigest() == expected, "original source or fixture changed: " + name)
+        result[name] = raw
+    require(len(json.loads(result[CASES])) == 1050, "frozen wire corpus count differs")
+    return result
+
+def select_sources(originals):
+    old = PROFILE["historical_reference_sha256"].encode()
+    new = PROFILE["reference_sha256"].encode()
+    profiles = exact_edits(originals[PROFILES], [(old, new)])
+    old_value, new_value = json.loads(originals[PROFILES]), json.loads(profiles)
+    require(old_value["reference_runtime_sha256"] == old.decode(), "historical profile identity differs")
+    new_value["reference_runtime_sha256"] = old.decode()
+    require(new_value == old_value, "wire comparison profile changed")
+    profile_hash = sha256(profiles).hexdigest().encode()
+    gate = exact_edits(originals[QUALIFIER], [
+        (b"REFERENCE_SHA256 = '" + old + b"'", b"REFERENCE_SHA256 = '" + new + b"'"),
+        (b"PROFILES_SHA256 = '" + ORIGINALS[PROFILES].encode() + b"'", b"PROFILES_SHA256 = '" + profile_hash + b"'"),
+        (b"'HIA_MCP_SERVICE_PROTOCOL_V1'", b"'HIA_MCP_SERVICE_PROTOCOL_SOURCE_REFERENCE_V1'"),
+    ])
+    reader = exact_edits(originals[READER], [
+        (b"'hepta.hia.mcp-protocol-independent-readback.v1'",
+         b"'hepta.hia.mcp-protocol-source-reference-independent-readback.v1'"),
+    ])
+    return {**originals, QUALIFIER: gate, READER: reader, PROFILES: profiles,
+            "tools/__init__.py": b"", "tests/__init__.py": b""}
+
+def admit_reference(path):
+    require(path.is_file() and not path.is_symlink(), "reference is not an ordinary file")
+    actual = pin(path.read_bytes())
+    require(actual == {"bytes": PROFILE["reference_bytes"], "sha256": PROFILE["reference_sha256"]},
+            "reference bytes differ from this explicit rebuild profile")
+    return actual
+
+def child_command(selection, relative, arguments):
+    launcher = ("import runpy,sys;sys.path.insert(0,sys.argv[1]);"
+                "p=sys.argv[2];sys.argv=sys.argv[2:];runpy.run_path(p,run_name='__main__')")
+    return [sys.executable, "-I", "-B", "-c", launcher, str(selection),
+            str(selection / relative), *arguments]
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--selection-dir", type=Path, required=True)
+    parser.add_argument("--service", type=Path, required=True)
+    parser.add_argument("--service-sha256", required=True)
+    parser.add_argument("--reference", type=Path, required=True)
+    parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path, required=True)
+    parser.add_argument("--manifest-sha256", required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args(argv)
+    root = Path(__file__).resolve().parents[1]
+    originals = checked_originals(root)
+    reference = args.reference.resolve()
+    reference_pin = admit_reference(reference)
+    selection, output = args.selection_dir.absolute(), args.output.absolute()
+    require(not selection.exists() and not output.exists(), "fresh selection and output directories required")
+    require(selection != output and selection not in output.parents and output not in selection.parents,
+            "selection and output must be separate")
+    require(root not in selection.parents and root not in output.parents,
+            "qualification outputs must be outside the immutable source tree")
+    selected = select_sources(originals)
+    selection.mkdir(mode=0o700, parents=False)
+    for name, raw in selected.items():
+        path = selection / name
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with path.open("xb") as handle:
+            handle.write(raw)
+    record = {
+        "schema": "hepta.hia.mcp-protocol-source-reference-selection.v1",
+        "profile": PROFILE,
+        "source_entry": pin(Path(__file__).read_bytes()),
+        "originals": {name: pin(raw) for name, raw in originals.items()},
+        "selected": {name: pin(raw) for name, raw in selected.items()},
+        "full_source_inverse_checked": True,
+        "original_wire_corpus_unchanged": True,
+        "original_stream_corpus_unchanged": True,
+        "comparison_profile_only_reference_artifact_changed": True,
+        "expected_cases": 1146,
+        "worker_threads": 4,
+        "ordinary_case_timeout_seconds": 15,
+        "stream_case_timeout_seconds": 90,
+        "historical_fixed_reference_gate_qualified": False,
+    }
+    (selection / "SELECTION.json").write_text(json.dumps(record, sort_keys=True, indent=2) + "\n")
+    result = {"schema": "hepta.hia.mcp-protocol-source-reference-result.v1",
+              "profile_id": PROFILE["id"], "passed": False,
+              "historical_fixed_reference_gate_qualified": False,
+              "whole_worker_and_platform_qualified": False}
+    try:
+        arguments = ["--service", str(args.service.resolve()), "--service-sha256", args.service_sha256,
+                     "--reference", str(reference), "--config", str(args.config.resolve()),
+                     "--manifest", str(args.manifest.resolve()), "--manifest-sha256", args.manifest_sha256,
+                     "--output", str(output)]
+        command = child_command(selection, QUALIFIER, arguments)
+        result["qualifier_returncode"] = subprocess.run(command, cwd=selection, check=False).returncode
+        status = json.loads((output / "status.json").read_bytes())
+        require(status["schema"] == "HIA_MCP_SERVICE_PROTOCOL_SOURCE_REFERENCE_V1",
+                "wrong selected report scope")
+        require(status["expected_count"] == 1146, "complete frozen corpus was not selected")
+        require(status["pins"]["reference"] == PROFILE["reference_sha256"], "wrong executed reference")
+        if status["phase"] == "completed":
+            command = child_command(selection, READER, ["--evidence", str(output),
+                                     "--output", str(selection / "INDEPENDENT_READBACK.json")])
+            result["reader_returncode"] = subprocess.run(command, cwd=selection, check=False).returncode
+        require(checked_originals(root) == originals, "original source changed during qualification")
+        require(admit_reference(reference) == reference_pin, "reference changed during qualification")
+        require(all((selection / name).read_bytes() == raw for name, raw in selected.items()),
+                "selected source changed during qualification")
+        result.update(status=status, original_and_selected_sources_unchanged=True)
+        result["passed"] = (result["qualifier_returncode"] == 0 and result.get("reader_returncode") == 0
+                            and status["phase"] == "completed" and status["count"] == 1146
+                            and status["failed"] == 0 and status["passed"] is True)
+    except BaseException:
+        result["error"] = traceback.format_exc()
+        raise
+    finally:
+        (selection / "SOURCE_REFERENCE_RESULT.json").write_text(json.dumps(result, sort_keys=True, indent=2) + "\n")
+        print(json.dumps({k: v for k, v in result.items() if k != "status"}, sort_keys=True))
+    return 0 if result["passed"] else 1
+
+if __name__ == "__main__":
+    raise SystemExit(main())
