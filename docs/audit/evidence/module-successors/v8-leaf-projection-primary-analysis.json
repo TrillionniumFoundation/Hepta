@@ -1,0 +1,76 @@
+{
+  "schema": "hepta.audit.v8-leaf-v7-projection-primary-analysis.v1",
+  "base": {
+    "commit": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+    "tree": "aecd65cf36d4d9ad3096b9f843591550da30e7f4"
+  },
+  "source_inventory": [
+    {
+      "path": "hepta/hia_schema.py",
+      "bytes": 5652,
+      "sha256": "b6bd0864fbe2a90e8f2f705da1d81c8b1afae001d8608f54f8f1fca477cdf253",
+      "git_blob": "28a7de9d1317a720f09e066427631b957bfdf16b"
+    },
+    {
+      "path": "hepta/hia_opcodes.py",
+      "bytes": 20723,
+      "sha256": "05d09dad1057b9a929389ac80de1fddf533652e63160434ace41818c22f0289b",
+      "git_blob": "eb2d086258503e6e4e9b5aa16ccb059eebe1d4b3"
+    },
+    {
+      "path": "hepta/hia_program.py",
+      "bytes": 45247,
+      "sha256": "76a222745e13fe29825a661be206243f137ada7b57292b07ab7513a40146fb92",
+      "git_blob": "5d0027f4453759e4156a3496e64215c441a727e4"
+    },
+    {
+      "path": "hepta/hia_program_runtime.py",
+      "bytes": 29957,
+      "sha256": "ce39be78627f253447f1d4e4b3272ba6689c594c31b22e3be204b1fcfea2ca56",
+      "git_blob": "dd24880949eef55aa7516ddafe9e023c09ec48d6"
+    },
+    {
+      "path": "hepta/hia_translation_validation.py",
+      "bytes": 25421,
+      "sha256": "1b3bc18ad72609cf8f89ae9efe657e1e5f532d438120f8c5535e7cbb85619eeb",
+      "git_blob": "2dfae4cfe055404ac8b7febe94210635c01f4265"
+    },
+    {
+      "path": "hepta/hia_scalar_call_validation.py",
+      "bytes": 12129,
+      "sha256": "76265b09c7819e29b8e6e5ff3df3e26abdb2d04cf2fd06d27b64d88cc59d9f04",
+      "git_blob": "66d18f7644154c79f8f7b33bc927fa6c09f7db36"
+    },
+    {
+      "path": "hepta/hia_scalar_proof_contract.py",
+      "bytes": 11147,
+      "sha256": "bfdd4258a4979b9db9173595acb6456b2afd120268619fd34fa720272f730ff0",
+      "git_blob": "a1e3088c22ead8cc3071f2426c183fefbb339c8d"
+    },
+    {
+      "path": "tests/test_hia_translation_validation.py",
+      "bytes": 17045,
+      "sha256": "eca5c0af7e058a90f1b28b1a0ba98bf52c0c4963767325f683640822a6a987ea",
+      "git_blob": "84b54b2893ddad98ec6db7194515ef77f84a81f8"
+    },
+    {
+      "path": "examples/hia_bootstrap/selfhost.hepta",
+      "bytes": 466227,
+      "sha256": "afe63724c1df9cd8aeccdac8909c345ce2fd589815a8aea563cec45e96773b76",
+      "git_blob": "87bcf08aeec70fb62379ad18ec1e7d7169167685"
+    }
+  ],
+  "report_markdown": "# v8 primitive leaf 的显式语义投影：独立静态分析\n\n## 结论与本轮实现边界\n\n可以建立一个独立的新 profile 和入口，复用现有 v1–v7 的 SMT 运算编码；不能只扩大 QUALIFIED_CORE_SCHEMAS。Root 本轮授权的是最保守第一层 A：原完整 v8 已验证、原公开 scalar leaf、一个 block、无 call/resource/return_loans、effects 仅 [] 或 trap。f96 的 read/write 声明及 f98 的 call 必须仍返回 unknown。\n\n新入口需保存原始 v8 raw bytes 与 canonical Core 两种身份，构造证明专用 v7 投影并独立重验，返回自己的 subject/scope 与嵌套原 v7 证据。原 translation 白名单及 hia_scalar_proof_contract.py 的旧契约均保持原字节。新模块须自有外层 scope/来源绑定；不能用一个未登记的新名称强接旧封闭 _MODULES/_PROPERTIES。\n\n本分析没有新 AST、程序执行、Z3、测试、生成、设备或 CI。以下“可证明”指在现有可信 Python verifier/encoder/VM/Z3 假设下的受限语义论证，不是机器证明了投影器或整个编译器。\n\n## 精确源码事实\n\n基线：Hepta 9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1 / aecd65cf36d4d9ad3096b9f843591550da30e7f4。附表固定每个实际 Git blob、原字节数与 SHA。完整 selfhost 源只针对 f96/f98 两段做正文阅读，不声称重审整编译器。\n\n| 事实 | 精确位置 | 推论 |\n|---|---|---|\n| v8 相对 v7 增加 parameter_loan_returns | hia_schema.py 的 _FEATURE_ORDER / PRIMITIVE_FEATURES | 没有另设 v8 整数算术表。 |\n| SCALARS、位宽和 scalar opcode 共用 | hia_opcodes.py:16–34、148–214 | i/u8/16/32/64、isize/usize=64、bool/unit，必须保留原有符号/位宽。 |\n| loan-return 新检查在函数声明、资源来源和 call 处 | hia_program.py:523–549、720–776、889–923 | 所选 leaf 无资源返回、无 return_loans、无 call 时这些分支不可达。 |\n| 验证器先完整检查原 Core，再拒 v8 | hia_translation_validation.py:381–415 | 当前 unknown 是明确资格范围，不是 admission 不存在。 |\n| 现 _OPS 有27种 scalar操作 | hia_translation_validation.py:38–45、167–301 | 新入口可只重用现有编码，进一步限为单块。 |\n| VM scalar operation 不按 v7/v8 分支 | hia_program_runtime.py:213–265 | 原 op/type/attrs/order 不变，标量逐步值及首 trap 观察有具体相同语义依据。 |\n| 原 proof scope 写明 v1–v7，来源闭包封闭 | hia_scalar_proof_contract.py:26–72、123–172 | 必须独立新外层 scope，不能把旧 proved 回执改原 SHA 后冒充 v8。 |\n| 另有有限真实 direct-call 证明器 | hia_scalar_call_validation.py:1–29、32–96、108–128 | 项目并非没有 call proof；但它也使用旧 v1–v7 白名单，本片不能借用为 v8 call 资格。 |\n\n## A：闭合域与投影\n\n1. 第一入口可只接明确 bytes 类型的 primitive v8 Core，沿现有 8 MiB/262144节点/64深度 admission；workspace、composite 不作隐式适配。\n2. before/after 两个完整原程序先调用 verify_program。不能先删掉无关的非法函数再验证；原 selected function 必须在两侧实际 scalar_entrypoints 中，完整参数/返回签名相等。\n3. 所选函数一个 entry block，entry 参数等原 fn.params；终结符仅 ret 或显式 trap；拒绝 jump/branch/loops/多块。\n4. 参数、block参数、全部 op 输出和 returns 均为现有 SCALARS。opcode 仅旧 _OPS；call/buffer/borrow/loan/owner/chain/capability 全拒绝。return_loans 字段存在即拒绝，即使全 null。\n5. 原 effects 必须为 [] 或 trap；不擦除 read/write，也不放宽原类型、attrs、arity、常量范围或 SSA 守卫。\n6. 沿旧32参数/16返回/2048操作和 solver 上限，block收紧为1；原 caller 总监督/清理不增加。\n\n定义 pi(P,f)：保留原 module，schema 明确为 v7，functions=[原 f 的精确副本]，exports=[f]。原 f 的 op/attrs/SSA/类型/效果/顺序/term 一字不改。原完整 Core 和公开可调用判定仍属于外层 subject；其他 exports 不在证明范围。投影仅为证明材料，不能替换生产源或授权发布/执行。\n\n论证：所选 leaf 没有 call，无法观察移出投影的其他函数；没有资源类型/操作，v8 loan-return 差异不可达；同一类型/op/attrs/order 走同一 VM 标量语义。以 op 顺序归纳，原程序与 pi 的对应局部环境值相同，首个指定 trap 相同，ret 值相同。这个桥接论证依赖完整原验证、严格 domain 和确定性投影；不是仅把 schema 改字串就自动成立。\n\n## 实际 f96 / f98 与必须保留的 unknown\n\n本基线 examples/hia_bootstrap/selfhost.hepta 的 f96 是单块纯标量指令体：对 u64 检查 [1,4] 或 [10,15]，以 select 返回 1/0；但它声明 effects(read,write,trap)。A 不能把这两个额外声明擦掉，因此 f96 必须是 unknown。f98 声明相同效果，而且实际 call f96，随后把 5 和 16 纳入 predicate；它至少同时违反 no-call 与 effects 条件，也必须 unknown。\n\nf96 单块正文 486 B、SHA256 9b77a9bd0e30e0943b53a500420d474dbb05d8dec4d60594a1c68fbca5030953；f98 正文 430 B、SHA256 5e2ebb36d0c333fed8c9bb89b68c642b55dd1dd74dcedf9dbba0c119588d10c0。此处只是源码读审，不是新运行结果。\n\n未来另一个明确 profile 可研究删除 proof-only leaf 的多余 declared read/write：原 verifier 在 hia_program.py:829–832 只要求实际 required_effects 是声明集合子集，VM 标量执行不消费声明权限。然而这需要单独的适用域、效果投影规则与原始声明记录；还不能改原生产 typed symbol 的 effect mask 或借用 ABI 资格。它不是本轮 A，不会偷偷加入实现。\n\n## 原始身份、投影身份和旧 proof 契约\n\n旧 finish_scalar_proof 的封闭 _MODULES / _PROPERTIES 及 qualified primitive v1-v7 假设必须原样保留。现有入口返回的 before_sha256 / after_sha256 是投影 v7 的 canonical 身份，不能改成原 v8 SHA 后继续沿用其 proved 含义。\n\n| 对象 | 必须绑定的身份 | 限制 |\n|---|---|---|\n| 调用者提交的两份 bytes | 原 bytes 大小和 SHA256 | 新接口先只接 bytes；dict/VerifiedProgram 不伪造 raw 历史。 |\n| 原完整 v8 canonical Core | schema、canonical bytes/SHA、public function、完整 scalar signature | 先完整 admission 再摘取；其他 exports 不获证明。 |\n| 证明专用 v7 投影 | canonical bytes/SHA、固定 rule、所选函数完全不变 | 投影重新 verify；不替换原生产物。 |\n| 旧 checker 结果 | 嵌套原 evidence、v7 subject、旧 scope/solver/source | 不覆盖 subject，serialized receipt 不授权。 |\n| 新检查器 | 新 profile/schema、投影代码及旧闭包的前后 SHA | 磁盘哈希不证明已加载内存或实现无错。 |\n\n若旧结果 disproved，应在原 v8 上以相同参数再次 canonical-interpreter replay，核原观察与投影观察一致；不一致返回 unknown。有限 replay 不等于 UNSAT 的全输入桥接证明。UNSAT 的含义依赖受限域和逐指令语义保持论证。\n\n外部新 receipt 必须重绑定原 bytes、重做 admission/projection/query；不要再重复调用旧 verify_receipt 造成两次 proof。新 subject/scope 和嵌套旧 scope 必须与新计算结果相符；动态 wall time 不是来源身份，预算不因重算扩大。\n\n## 仍未建立的性质\n\n| 情况 | 本片结果 / 原因 |\n|---|---|\n| 有 call，包括 f98 | unknown；未投影 call closure、调用图或跨函数首 trap。 |\n| f96 的 read/write 声明 | unknown；A 不删除声明效果。 |\n| return_loans（即使全 null）、view/buffer/owner/cap/chain/loan | unknown；标量算术相同不消除 v8 所有权语义。 |\n| 多块、branch/jump、循环、递归 | unknown；新 A 不使用旧 checker 更宽的 acyclic CFG。 |\n| workspace/composite | unknown；materializer 结果不能充当 primitive raw 历史。 |\n| typed symbol/import signature/effect mask/frame ABI | 未证明；需实际 typed producer/linker 的独立约束。 |\n| undefined symbol、PLT32、relocation、对象/loaded text | 未证明；Core query 未消费这些字节。 |\n| frontend/packet/graph/object/linker owner | 本片不授权 owner，也不继承其资格。 |\n| 全局安全、全输入正常返回、性能 | 不由 return/first-trap equivalence 得出；等价允许相同 trap。 |\n\n## 最小实施与有区分力的控制\n\n新增独立模块与显式 API，不改变旧 checker 或 proof-contract。新增说明文档和 Source 接线，源清单依实际 generator 规则派生；正式生成/闭包/AST/资格待 Root 审阅后，不能先报预测 PASS。实际父暂定真实 9e6，其他正在进行的 helper/controller 不是已继承资格。\n\n控制应至少区分：\n\n- 完整原 v8 admission 先于摘取：未选函数非法也拒绝；不存在/私有 function、签名不同、非 primitive raw 拒绝。\n- 单块、全 scalar、no call/return_loans/effects 守卫都在 solver 前；f96/f98 精确例须 unknown，不因为调用了已知 predicate 而通过。\n- 投影函数深度全等原函数，只有 schema/functions/exports 受控改变；投影独立重验。篡改 return/类型/attrs/order/投影哈希不能接受。\n- 等价例使用 wrap 恒等；反例包括 unsigned vs signed compare、checked 溢出/首次 trap，避免仅重复实现的字符串断言。\n- 原 raw 与 canonical 分开：空白变体 canonical 可同，但原 raw SHA 不同；不能把旧 receipt 用于另一 raw 提交。\n- SAT 在原 v8 replay；原/投影观察不一致、solver unknown、来源变化均不能升 proved/disproved。\n- verifier 重算后严格比 subject/scope/投影/嵌套旧 proof；删除 unproved obligations、改 execution_authority 或借旧 v7 receipt 均拒。\n- 旧 v1–v7 validator 对 v8 仍原理由 unknown，旧 source/contract 字节保持；新增 receipt 是另一 schema，不能被旧调用者默默视为 proof。\n\n以上只是将要编写的控制定义，不是已执行结果。源码 mock 只验证拒绝/调度/身份，不能充当实际 Z3 或 native 资格。新 SMT 控制必须在真实 solver 可用时单独运行并保留原结果；本轮没有运行。\n\n## 阅读范围与持久身份\n\n九份 primary source 均按实际 Git blob 与完整字节 SHA 取回。语义关键块、旧 translation 全文和 scope 全文已读；selfhost 只读 f96/f98，不称全文 compiler 审查。报告附 source_inventory，和固定 helper 两段身份。无新执行、无修改原源、无 refs、无 CI；后续作者稿与本静态分析独立保存。\n",
+  "execution": {
+    "ast": 0,
+    "tests": 0,
+    "solver": 0,
+    "native": 0,
+    "device": 0,
+    "ci": 0,
+    "h": 0,
+    "ref_mutations": 0
+  },
+  "implementation": "NOT_AUTHORED_YET; separate explicit profile A only",
+  "qualification": "UNQUALIFIED"
+}

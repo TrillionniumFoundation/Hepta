@@ -1,0 +1,54 @@
+{
+  "schema": "hepta.audit.typed-discovery-v2.independent-delta-review.v1",
+  "reviewer": "verifier_platform_audit",
+  "at_utc": "2026-12-13 03:07:10 UTC",
+  "conclusion": "NO_CONFIRMED_STATIC_BLOCKER_IN_REVIEWED_SCOPE",
+  "prior_review": {
+    "git_blob": "55154267da17bad9ae812d3f57a7d4cdb1369474",
+    "bytes": 9724,
+    "sha256": "1618b6f0d033e2e25abfb1d82f9e6549a7641037ed057d74eb915b7d03b2ea29"
+  },
+  "new_bundle": {
+    "bytes": 490328,
+    "sha256": "c4437e6e6f2ede82552f010633fa6528577359051115def998fb321a07354b30",
+    "git_blob": "1e086b90989b1eae3b21023f65bb252303bbbef2"
+  },
+  "delta": {
+    "bytes": 1104,
+    "sha256": "1ed006b0502f43e75732ded6ce1fc139ec871a0864e9d7532d0c0e3185e65edc",
+    "git_blob": "db25161c7d440c2e30b5a0bbf6b03604f03f2a33"
+  },
+  "checks": {
+    "one_document_one_hunk_strict_replay": true,
+    "complete_three_path_six_hunk_replay": true,
+    "full_after_identity_checks": true,
+    "two_python_paths_byte_identical_to_v1": true,
+    "source_parent": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+    "base_tree": "aecd65cf36d4d9ad3096b9f843591550da30e7f4",
+    "projected_three_authored_tree": "1c9ba87d1b25ece11551b20b93a324006bdf3c1a",
+    "files": 3237,
+    "bytes": 85074275,
+    "official_generation_performed": false
+  },
+  "closed_notes": [
+    "The guide now explicitly says it invokes no Typed graph/object/linker owner, while retaining the guide may use the already selected native artifact store. This accurately covers AgentStore.put's original native store-hash/store-put paths.",
+    "Metadata now distinguishes existing source-distribution MANIFEST inclusion from the actual setup.py wheel resource walker driven by DISCOVERY_FILES."
+  ],
+  "remaining_scope": "Prior schema/rejection/installed resource/source identity conclusions are unchanged. No new backend profile, caller field, native owner configuration or default is added.",
+  "pending": [
+    "actual official generation and derived/source identity",
+    "fresh installed discovery/rejection controls",
+    "actual new worker/backend pins and Runtime pair",
+    "matching-source qualifications"
+  ],
+  "actions": {
+    "h": 0,
+    "AST": 0,
+    "tests": 0,
+    "generation": 0,
+    "native": 0,
+    "CI": 0,
+    "ref_mutations": 0
+  },
+  "qualification": false
+}

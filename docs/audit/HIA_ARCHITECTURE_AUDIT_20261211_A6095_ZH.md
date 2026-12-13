@@ -1,7 +1,7 @@
 # HIA 全仓架构审计与实施结果
 
 审计日期：2026-12-11（America/New_York；执行记录同时保留 UTC）。
-后续状态快照：2026-12-13T02:41:28Z。Typed 原始元数据已完整验收并发布产品9e6/PR1297，专项资格链7974正在排队；Runtime b5af原PR两条分支的两种特性模式及release均通过，旧push失败保留，23aa修复独立验证中；Host048与consumer环境修复已发布。最新实施见第17节。较早各节保留原始源码、时间和结果，不代表当前待办。
+后续状态快照：2026-12-13T03:32:44Z。Runtime23aa自己的原push与PR exact-head均通过两feature模式及release，原merge/audited独立进行；消费端原模式修复成功后因输出字段名失败，新7dd6391已发布；Typed NDU原门通过，其他资格仍待运行。新原生frontend与Typed发现稿完成静态审查。最新实施见第18节。早期各节保留原观察，不代表当前待办。
 
 核心架构结论固定于 Hepta **a7a68d6f06dac75012c8d49970a3984231c27a42** 和 hepta-runtime **c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876**；后继 Runtime 修复 **46ee84c1810709fa28b0791a64f13d8303ffe542** 与 Hepta CLI 控制修复 **c6d8ea6d0a6406a43aaa4227992510ee8f3374d3** 的独立状态见第 11 节。这份文档与公开证据是独立的文档提交；不会把文档提交或后继提交当成已运行原资格的源码身份。
 
@@ -971,3 +971,81 @@ helper-v2的15作者文件已绑定实际9e6父树，8个现存before逐字匹�
 本轮独立main读取仍为Hepta`4eb5d1242f49745f5bceb2134e2db5f189952478`与Runtime`7f0d5f16ed0a44fd111e906aad73dbc7cf90ec0d`。[原API比较](evidence/current-main-ref-comparison.json)。所有新源码保持审阅分支/草稿PR；未合并main，未激活生产。这次文档提交自身不是产品资格。
 
 本次新控制器的实际commit/ref/run/job原API见[发布与排队原件](evidence/v18-publication-and-queue-receipt.json)；23aa原push/PR exact于02:39:33 UTC均进入no-default测试step20，其merge/audited仍排队，尚无新终态日志，[原CI进度](evidence/runtime-successors/cancellation-fixture-original-ci-progress.json)。
+
+
+## 18. Runtime 修复原始通过、消费端字段修复和下一段 HIA 所有权
+
+本节快照：**2026-12-13T03:32:44Z**。第17节及更早记录按原时间保留；当前状态以本节和结构化报告的 latest_followup_v19 为准。已发布源码、静态作者稿、实际运行结果分别记录。
+
+### 18.1 Runtime 新修复自己的 push 与 PR exact-head 已通过
+
+23aa的原push run49050337818/job150877649675于02:49:02 UTC完成SUCCESS；原PR run49050340835的exact-head job150877658033于03:05:23 UTC完成SUCCESS。两份完整原日志分别为1,333,486与1,333,479字节，均只请求一次，保全后全文回读核hash。两条实际checkout均为23aa。
+
+| 原门 | push的结果 | PR exact-head的结果 |
+| --- | --- | --- |
+| CI contract |6通过 |6通过 |
+| all-features |2794通过，0失败，46跳过 |2794通过，0失败，46跳过 |
+| no-default-features |2749通过，0失败，34跳过 |2749通过，0失败，34跳过 |
+| HIA与信任测试 |每模式95与12逐名通过 |每模式95与12逐名通过 |
+| 旧失败fixture |两模式0.081/0.104秒通过 |两模式0.086/0.107秒通过 |
+| release取消/恢复及背压 |通过 |通过 |
+
+[Push索引](evidence/runtime-successors/fixture-flush-push-original-index.json)、[逐项核对](evidence/runtime-successors/fixture-flush-push-semantic.json)、[原日志](evidence/runtime-successors/fixture-flush-push-original.log)、[原API](evidence/runtime-successors/fixture-flush-push-original-api.json)；[PR exact索引](evidence/runtime-successors/fixture-flush-pr-exact-index.json)、[逐项核对](evidence/runtime-successors/fixture-flush-pr-exact-semantic.json)、[原日志](evidence/runtime-successors/fixture-flush-pr-exact.log)、[原API](evidence/runtime-successors/fixture-flush-pr-exact-original-api.json)。
+
+两条release镜像SHA256均为c1f3a2379763c37624e5c54b18d6e9c1a7cd58c5a6bf8011bb7efd6a01d40d92。原JSON的纳秒整数保留为原始UTF-8字符串，未先转JavaScript Number再声称逐字原件；artifact身份已核，ZIP未下载。
+
+修复仍只是测试写入后显式await flush再经另一FD准入，未改生产守卫、断言、时限和重试策略。旧b5af原push的唯一fixture失败仍保留。23aa PR整体尚不能称作通过：prospective-merge job150877658348，以及独立audited run49050340733/job150877657574已经启动，尚未收尾。上述两条成功不替代它们，也不证明新设备或Typed新源码的配对。
+
+### 18.2 消费端模式收紧已生效，原输出字段失败已精确修复
+
+原dc77/run49052079042/job150883271450实际FAIL。mode receipt报告同UID1001、单link、17,856字节Python文件从0777收紧到0755，字节身份比较true；该环境修复不等于consumer或ARM资格。本次完整读取210,479字节原日志，按固定协议恢复53条记录对应的7份原始文件，共99,712字节。每份均核长度、canonical base64、SHA256和Git blob，原JSON文本不改写。[完整原记录与诊断](evidence/048744-six-owner/consumer-mode-original-output-key-failure.json)、[原日志](evidence/048744-six-owner/consumer-mode-original-output-key-failure.log)。
+
+21条准备命令在summary中报告返回0且无timeout；7.509197898秒是prepare整体到failure记录的耗时，不是21条命令耗时之和，但未另外完整读取42份命令stdout/stderr，也未下载解释器前后原始二进制。不能扩大这两项核验范围。真正使prepare失败的是末尾写GITHUB_OUTPUT时使用prepared_sha256，而原common要求名称匹配[a-z_]+。summary先前的PREPARED不能覆盖随后ValueError: one output field；generation仍SKIPPED，collector失败，upload成功，最终七文件产品未生成。
+
+修复7dd63911c156c6299c41d4c3b0f577d84db34852的完整tree为543d2e27ccc1acddc074204533b61b7fd779bcfc，唯一父dc77。producer及workflow reader同时改为prepared_sha，common与plan的父身份改为真实dc77，methods manifest刷新这四个变更文件的pin。合计5路径7hunks，10文件完整树回读一致，三个写入名与三个读取名一致。原正则、换行/value守卫、GITHUB_OUTPUT所有权、权限修复、source payload/authority、generator、collector及90/30/3时限全部不变。[Root发布审查](evidence/048744-six-owner/consumer-output-key-root-publication.json)、[独立完整审查](evidence/048744-six-owner/consumer-output-key-independent.json)。
+
+新[run49060029352](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49060029352)/job150909175570排队中。它是新源码运行，旧dc77没有重跑。另一条Host048 successor647fb58/run49056982464现已实际FAIL：03:22:49–03:23:05 UTC，prepare原outcome=failure、exit1，producer_has_not_run=true、launch=null，produce SKIPPED。prepare的API success来自continue-on-error，不能据此签通过。原完整31,263字节日志及三份API已回读；artifact16652994319为303,063字节、SHA256 f7077c851d055d99601a45f5c50f9815ae7ce8024f951fd28b59cda8d0b2725f，upload称26文件。8,073字节preparation-summary尚未读取，精确首因UNKNOWN，正在准备固定原ZIP读取，不重跑producer。[该次原失败、日志和API](evidence/048744-six-owner/hosted-producer-v3-original-failure.json)。更早f390失败仍缺stat，不能借consumer的stat补填。新22个目标对象、新七文件consumer产品及新设备执行均未接受。
+
+### 18.3 Typed 的 NDU 原门与 v8 证明边界
+
+9e6原NDU run49055460836/job150894309230于02:40:05 UTC完成SUCCESS。完整26,293字节原日志和API已回读，实际checkout9e6，snapshot、guard-controls、reference、prepare、native与publication步骤成功。日志未打印新测试分母或真实agent优化净收益值；37文件artifact身份已核，ZIP未下载。[原始索引](evidence/module-successors/typed-original-ndu-index.json)、[完整日志](evidence/module-successors/typed-original-ndu.log)。
+
+这里仅增加“NDU既有机制的原工作流通过”，不改变第6节对模型调用、搜索总成本和实际净收益不足的判断。9e6普通Core/Formal与7974专项Source32→新cold→Native6仍独立等待，Core完整Source门的DEFERRED/PENDING不是通过。
+
+实际9e6的[hia_translation_validation.py](https://github.com/TrillionniumFoundation/Hepta/blob/9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1/hepta/hia_translation_validation.py)将QUALIFIED_CORE_SCHEMAS固定为v1到v7。Typed/helper输入为Core v8，两个输入均通过verify_program完整重新准入后，该入口仍因v8 schema返回unknown，原因为core_schema_outside_qualified_v1_v7_profile。这里只讨论该标量translation入口，不能由此说仓库完全不存在其他call-proof入口；旧profile成功也不证明Typed跨模块调用或最终链接字节。
+
+没有扩大原白名单。下一步准备单独声明已验证v8到重新验证v7的有限语义投影，保留原始v8完整身份，先限制公开leaf、单block、无call/resource/return_loans和至多trap效果。含read/write声明的真实f96及含call的f98仍应unknown；覆盖它们需要权限上界、调用组合及实现语义的额外证明义务。此方案不是已取得的证明。
+
+### 18.4 下一段真实所有权：原生逐模块文本渲染
+
+完整10作者文件、22hunks、44,403字节patch已经Root逐字审阅、严格重构并核对全部before/after。6个现存before精确等于实际9e6或已审helper作者overlay，4个新路径不存在；实际helper产品父仍为空。[完整作者稿](evidence/module-successors/helper-native-frontend-authoring.json)、[Root静态审查](evidence/module-successors/helper-native-frontend-root-review.json)、[三生产文件独立审查](evidence/module-successors/helper-native-frontend-production-independent.json)、[测试/CLI/CI独立审查](evidence/module-successors/helper-native-frontend-controls-independent.json)。
+
+新路径显式选择graph、helper-object、linker及已有core-frontend四个HIA原生组件，四个compiler digest一致后才进入原生调用。既有构造器可能先映射经检查的可信代码，因此只能说首次entry前一致，不能说任何映射前一致。每个真实partial module Core JSON交给HIA frontend生成汇编文本，entry模块用原elf表示，其余flat；helper对象和linker继续负责接口、机器码、符号及重定位。新入口缺frontend直接拒绝；已选frontend失败不会回退Python renderer。
+
+原JSON、汇编、packet和对象逐模块保留，receipt记录输入字节/hash、表示profile和第四组件身份。Python仍负责JSON/Core准入、graph结果物化、函数与import/export抽取、JSON序列化、HIAMODC2封装及文件发布。本次仅移动文本渲染。
+
+新增2个Source、3个Native和1个workflow控制定义：未解析import不得伪造函数体，缺第四组件在映射前拒绝；实际f98→f96的汇编/packet/object/ELF须与旧v2逐字一致；核真实ctypes entry计数、E8/PLT32-4重定位、完整u64返回；原生拒绝不得回退或发布；错误compiler/schema及warm镜像变更在entry前拒绝。沿用原2秒owned u64 observer和20秒compiler时限。loader的三个warm缓存项通过实际选中对象计数，退出时恢复。
+
+实际compiler的125函数span分析找到8个f96/f98直接caller、11处call。只有f98→f96在当前helper slice内，其他7个caller含9至62个block以及资源/缓冲类型，因此两个helper不能代表整套compiler的多对象闭环。当前稿尚未AST、正式生成、加载测试、cold或Native执行；预计source/closure是待检验断言。必须先接受原helper-v2元数据真实产物并发布产品，再重基此稿。
+
+### 18.5 Agent 发现稿及后续验收
+
+另一份3路径6hunks的v2稿将Typed说明纳入DISCOVERY_FILES和hia_describe资源；把组件名误当可选backend的调用仍返回E_HIA_PROFILE，并给已有choose_supported_profile诊断。11工具schema和可选backend集合不变，没有Typed graph/object/linker执行授权。既有native artifact store若已被选择，保存guide仍可能调用它，所以文档仅声明不调用Typed三组件。[完整作者稿](evidence/module-successors/typed-discovery-v2-authoring.json)、[首轮独审](evidence/module-successors/typed-discovery-v1-independent.json)、[v2增量独审](evidence/module-successors/typed-discovery-v2-independent.json)。
+
+MANIFEST.in既有条目解决sdist输入，setup.py实际按DISCOVERY_FILES复制wheel资源；新登记覆盖后者，尚未构建或验收新wheel。三作者文件属于源码身份闭包，需官方生成器重建、实际查询新worker/backend，不沿用父安装digest。agent_contract.py与helper作者文件重叠，必须保留真实helper after新增的清单。
+
+| 接下来的门 | 关闭所需实际证据 |
+| --- | --- |
+| Runtime23aa |原merge及audited分别完成，精确checkout/pair和完整日志 |
+| Typed9e6 |普通Core/Formal、专项Source32、新cold、Native6均绑定实际9e6 |
+| helper-v2 |原metadata完整产物、双轮一致、真实产品，再Source/Native |
+| 原生frontend与发现稿 |在真实helper产品叠加、官方生成、新Source/cold/Native、安装资源与身份核验 |
+| 新ARM平台 |原producer/consumer方法成功，取得22真实对象后在实际设备执行 |
+| v8证明 |独立scope和原始身份、严格拒绝、真实solver/反例及独立check |
+| 更广目标 |一般CFG/资源/内存、自身作者工具、hosted所有权、持久恢复、完整ABI/系统接口、全成本NDU与代表工作负载 |
+
+本轮新文档路径仍核在实际源码资格闭包之外，文档不产生产品通过结果；源码与控制器保持审阅分支，未合并main或激活生产。
+
+[本轮原发布与排队观察](evidence/v19-publication-and-observation.json)。
+
+本节前25路径投影的五项精度修正见[独立审查](evidence/v19-independent-precision-review.json)；随后新Host原FAIL由Root另行读取并补入，首因仍待原summary。[v8投影的精确源码分析](evidence/module-successors/v8-leaf-projection-primary-analysis.json)不构成已运行证明。

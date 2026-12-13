@@ -1,0 +1,203 @@
+{
+  "schema": "hepta.audit.typed-discovery.independent-static-review.v1",
+  "reviewer": "verifier_platform_audit",
+  "at_utc": "2026-12-13 03:05:15 UTC",
+  "conclusion": "NO_CONFIRMED_STATIC_INTEGRATION_BLOCKER_WITH_DOCUMENTATION_SCOPE_NOTE",
+  "review_bundle": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "bytes": 485072,
+    "sha256": "631447e3fbb0222b7eefb0a14b6b1097a4642ee1aa6656ce112d5c0c9a7dac5e",
+    "git_blob": "6e8eb8e6807e1f1295deb44d3fcb7c809f8a32f8"
+  },
+  "patch": {
+    "bytes": 7089,
+    "sha256": "d92e75a95a21fc1e6d16f74cd31b9d214af01a8e7b44cbe3b3b21af5449a3056",
+    "git_blob": "7a116a1a48338033e4a89cb247f792e97ff9f166"
+  },
+  "source": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "published_commit": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+    "tree": "aecd65cf36d4d9ad3096b9f843591550da30e7f4",
+    "parent": "bd2e6a9bdb44a1a40f9eecb2eb55f3af7329c3ab",
+    "files": 3237,
+    "bytes": 85070975,
+    "full_source_map": {
+      "bytes": 808843,
+      "sha256": "3dcde60cb206ba4bba2b316e53d975964e9b36194cbf72eac6099a35c75cb1e8",
+      "git_blob": "8c0e155a637eedbf1a38b840c9587e3a55ae51fb"
+    },
+    "source_only_not_live_interface_identity": true
+  },
+  "reconstruction": {
+    "strict_replay": true,
+    "changed_files": 3,
+    "hunks": 6,
+    "before_tree": "aecd65cf36d4d9ad3096b9f843591550da30e7f4",
+    "projected_authored_tree": "0b0d90dbc7467bd4c472cab50b9e680fb9b3c71c",
+    "files": 3237,
+    "base_bytes": 85070975,
+    "authored_bytes": 85074099,
+    "official_generated_candidate": false
+  },
+  "authored_files": [
+    {
+      "path": "docs/HIA_TYPED_SCALAR_MODULES_V1.md",
+      "mode": "100644",
+      "before": {
+        "bytes": 7015,
+        "sha256": "d07f741fcb0f45de5e7c0b73c46689062212374917b6240724244fbd0c3a013a",
+        "git_blob": "bf52d763986040b4236ec51752a2d90910ffe24c"
+      },
+      "after": {
+        "bytes": 9373,
+        "sha256": "e661076a906a7ec6122af40ac4436405f9dbd23a072e3a12252c7484a3910f20",
+        "git_blob": "4c6c98d32660a588dde5e9dba921be55b1a36bf1"
+      }
+    },
+    {
+      "path": "hepta/hia_agent_contract.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 26697,
+        "sha256": "74e52b994f90f6a2861e13d7534d98d53dc9089912cbb00537b35be22be19d63",
+        "git_blob": "ec07c06832efff86fa83862121daa8fef5586363"
+      },
+      "after": {
+        "bytes": 26735,
+        "sha256": "33f7d46af057c993c37634ca71d7d9823b2aa460d8751770d30351ff581beb82",
+        "git_blob": "39013715390ef2da93f63b1abc47bd3618c1a172"
+      }
+    },
+    {
+      "path": "hepta/hia_agent_service.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 181920,
+        "sha256": "8c0b169ae4348394f821b914af5b5939e00ac22beb57c6c67a97bd3359b3d29e",
+        "git_blob": "b18f458817c42e6e66d39d164511f39a1236f386"
+      },
+      "after": {
+        "bytes": 182648,
+        "sha256": "983a5dabc4f21ded1c61e70dc88cd149603080a1a99b7fdceb0cb122b9c35291",
+        "git_blob": "365db70a2d290dc0450701f4e436dc55fa378999"
+      }
+    }
+  ],
+  "unchanged_catalog": {
+    "bytes": 251409,
+    "sha256": "1487a2ca985e5b99951cc1e2b4bd900c4ff3a4d8de04e64777d564762472f91a",
+    "git_blob": "edae36c21fc14912848b791a6e3e0fe415034f9e",
+    "tool_count": 11,
+    "new_tools": 0,
+    "new_caller_fields": 0
+  },
+  "actual_baseline_anchor": {
+    "full_map": {
+      "bytes": 808843,
+      "sha256": "3dcde60cb206ba4bba2b316e53d975964e9b36194cbf72eac6099a35c75cb1e8",
+      "git_blob": "8c0e155a637eedbf1a38b840c9587e3a55ae51fb"
+    },
+    "retained_original_bundle": "83f8ce07e16ebe669765ba6e8e14ef880b58d4bb",
+    "all_three_before_contents_equal_actual_map_sha_and_git_blob": true
+  },
+  "scope_of_read": [
+    "Full 7,089-byte patch and three before/after identities; strict replay of all six hunks.",
+    "Changed service registration, diagnostics, describe selector, return schema and manifest-resource assembly contexts.",
+    "Actual installed worker discovery hashing function and exact setup.py resource-copy hook.",
+    "Actual catalog describe input/output/error schemas; AgentRejected/reject and resource-path functions.",
+    "Actual AgentStore.put and artifact-store native selection functions for the documentation boundary.",
+    "No full re-review of the Typed compiler, Runtime provider, all Agent service methods or prior qualification."
+  ],
+  "findings": [
+    {
+      "id": "RESOURCE_REGISTRATION",
+      "status": "CONSISTENT",
+      "detail": "The existing guide is registered as typed_scalar_modules_guide through the same source/package resource lookup and immutable discovery store path. It is reachable via the manifest resources map and direct backend-section resource array; neither adds a selectable profile."
+    },
+    {
+      "id": "INSTALLED_IDENTITY",
+      "status": "CONSISTENT",
+      "detail": "The new DISCOVERY_FILES entry makes installation_manifest hash the guide. setup.py independently parses that tuple as literal source data and copies it into hepta/_data/docs. Existing MANIFEST.in separately includes the document in source distributions. The new tuple entry, not MANIFEST.in alone, closes wheel resource copying.",
+      "resulting_identity": "New worker identity is expected; applicable backend identity and real Runtime pairing must be obtained after official generation/install. Parent identity/qualification is not inherited."
+    },
+    {
+      "id": "DESCRIBE_REJECTION",
+      "status": "CONSISTENT",
+      "detail": "Actual catalog permits a nonempty <=192-character backend_profile string. The Typed component name reaches the existing selected-profile mismatch branch, keeps E_HIA_PROFILE, and uses the already allowed choose_supported_profile retry_action. Unknown selectors still follow the original rejection; cursor rejection precedes it; successful profile selection/defaults are unchanged.",
+      "no_schema_expansion": true
+    },
+    {
+      "id": "NO_TYPED_BACKEND_ACTIVATION",
+      "status": "CONSISTENT",
+      "detail": "No graph/object/linker owner selection, native image mapping, Typed workspace intake, output_kind, caller field or new backend profile is added. The describe response still contains only self.profiles['backend']; catalog bytes and all original tool schemas are unchanged."
+    },
+    {
+      "id": "NATIVE_CALL_WORDING",
+      "status": "DOCUMENTATION_SCOPE_CLARIFICATION_RECOMMENDED",
+      "location": "docs/HIA_TYPED_SCALAR_MODULES_V1.md new Agent discovery and selection boundary paragraph",
+      "original_phrase": "This guide adds no selectable backend profile, owner mapping, native call, or execution authority.",
+      "evidence": [
+        "The added resource performs self.store.put(..., 'discovery') through the existing AgentStore path.",
+        "Actual hepta/hia_agent_store.py _native_artifact_admission checks HEPTA_HIA_AGENT_ARTIFACT_STORE_MANIFEST.",
+        "AgentStore.put calls native store-hash and, for a new artifact, store-put when that existing administrator selection is active."
+      ],
+      "recommendation": "Limit the native-call statement to the Typed graph/object/linker pipeline; do not promise zero native entries under every existing store configuration.",
+      "functional_scope": "This is a wording bound, not evidence that Typed became an Agent backend or that the native store path changed."
+    },
+    {
+      "id": "PROOF_AND_RESULT_BOUNDARY",
+      "status": "CONSISTENT_WITH_RETAINED_PRIMARY_SOURCE",
+      "detail": "The added documentation separates core-workspace.v1/module v8 input from ordinary Core candidate intake and object/shared Agent output from standalone linked executables. Existing translation qualification remains v1-v7 with calls/resources outside the scalar profile; no proof whitelist or acceptance contract changes are authored."
+    },
+    {
+      "id": "GENERATION_AND_QUALIFICATION",
+      "status": "PENDING",
+      "detail": "All three authored paths require actual official source-identity/contract generation and checks. The projected 0b0d90 tree is only the three-file authored tree. Fresh installed discovery/rejection controls, real identity query, matching-source qualification and Runtime re-pinning are pending.",
+      "original_11_schemas_unchanged_in_authoring": true,
+      "qualification_transfer": false
+    }
+  ],
+  "exact_support_sources": [
+    {
+      "path": "hepta/hia_agent_store.py",
+      "bytes": 21825,
+      "sha256": "d51503beefbf043075deb7e626f1810b42d8842a51da21f4f71abddf1a3f0f9e",
+      "git_blob": "95a31480933b4c6de151b88cf7e4cc5a35e407d0"
+    },
+    {
+      "path": "MANIFEST.in",
+      "bytes": 8959,
+      "sha256": "0f5fda2fc40944f8b1ec76ff5d26c9fe193741c62e024425c091f344530aa939",
+      "git_blob": "298c6293ea8bbba1c7713957a1eda83628b6a967"
+    },
+    {
+      "path": "setup.py",
+      "bytes": 2779,
+      "sha256": "03ad094d7dae3db5d5683b5d104272367d250676c5244ca0764251b7df64b241",
+      "git_blob": "bda87353d6882c1865867c350a318724bed09455"
+    },
+    {
+      "path": "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "bytes": 251409,
+      "sha256": "1487a2ca985e5b99951cc1e2b4bd900c4ff3a4d8de04e64777d564762472f91a",
+      "git_blob": "edae36c21fc14912848b791a6e3e0fe415034f9e"
+    }
+  ],
+  "evidence_limits": {
+    "frozen_authoring_enabled": false,
+    "code_static_only": true,
+    "source_tree_projection_not_a_qualified_tree": true,
+    "source_tests": 0,
+    "native_entries": 0,
+    "solver": 0,
+    "cold": 0,
+    "installed_worker_calls": 0,
+    "device_execution": 0,
+    "h_calls": 0,
+    "python_AST": 0,
+    "official_generation": 0,
+    "CI_runs": 0,
+    "Git_ref_mutations": 0,
+    "performed": "Immutable Git GET, existing exact source-map join, V8 byte/hash/diff/tree checks and static source reading."
+  }
+}

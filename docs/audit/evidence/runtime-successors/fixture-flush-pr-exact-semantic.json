@@ -1,0 +1,2711 @@
+{
+  "schema": "hepta.audit.runtime.original-flush-pr-exact-semantic.v1",
+  "status": "ORIGINAL_JOB_SUCCESS_RUN_NOT_TERMINAL",
+  "source": {
+    "commit": "23aa91f83e29c2da9f7cf70516b797fdf91fac92",
+    "tree": "fcbbc9c38fd8d1a379257c72c25a1a7c9ac7897f",
+    "sole_parent": "b5afc92f1fe5ac4168f9db61baadc730791b4341"
+  },
+  "run": {
+    "id": 49050340835,
+    "event": "pull_request",
+    "attempt": 1,
+    "status": "in_progress",
+    "conclusion": null
+  },
+  "job": {
+    "id": 150877658033,
+    "run_id": 49050340835,
+    "name": "Rust exact-head validation",
+    "started_at": "2026-12-13T01:30:52Z",
+    "completed_at": "2026-12-13T03:05:23Z",
+    "status": "completed",
+    "conclusion": "success",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-12-13T01:30:52Z",
+        "completed_at": "2026-12-13T01:30:53Z"
+      },
+      {
+        "name": "Checkout exact source HEAD",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-12-13T01:30:53Z",
+        "completed_at": "2026-12-13T01:30:56Z"
+      },
+      {
+        "name": "Verify checked-out source identity",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-12-13T01:30:56Z",
+        "completed_at": "2026-12-13T01:30:56Z"
+      },
+      {
+        "name": "Install pinned Rust toolchain",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-12-13T01:30:56Z",
+        "completed_at": "2026-12-13T01:31:05Z"
+      },
+      {
+        "name": "Local qualification guard regressions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-12-13T01:31:05Z",
+        "completed_at": "2026-12-13T01:31:11Z"
+      },
+      {
+        "name": "Format",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-12-13T01:31:11Z",
+        "completed_at": "2026-12-13T01:31:14Z"
+      },
+      {
+        "name": "Check all targets",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-12-13T01:31:14Z",
+        "completed_at": "2026-12-13T01:34:15Z"
+      },
+      {
+        "name": "Check all targets without remote filesystem",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-12-13T01:34:15Z",
+        "completed_at": "2026-12-13T01:35:44Z"
+      },
+      {
+        "name": "Clippy",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9,
+        "started_at": "2026-12-13T01:35:44Z",
+        "completed_at": "2026-12-13T01:37:14Z"
+      },
+      {
+        "name": "Clippy without remote filesystem",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10,
+        "started_at": "2026-12-13T01:37:14Z",
+        "completed_at": "2026-12-13T01:38:42Z"
+      },
+      {
+        "name": "Install pinned nextest",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11,
+        "started_at": "2026-12-13T01:38:42Z",
+        "completed_at": "2026-12-13T01:48:07Z"
+      },
+      {
+        "name": "Install integration test tools",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12,
+        "started_at": "2026-12-13T01:48:07Z",
+        "completed_at": "2026-12-13T01:48:18Z"
+      },
+      {
+        "name": "Test in isolated processes",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13,
+        "started_at": "2026-12-13T01:48:18Z",
+        "completed_at": "2026-12-13T02:24:06Z"
+      },
+      {
+        "name": "Descriptor-relative file safety",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14,
+        "started_at": "2026-12-13T02:24:06Z",
+        "completed_at": "2026-12-13T02:24:07Z"
+      },
+      {
+        "name": "Frozen REA local mapping checks",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15,
+        "started_at": "2026-12-13T02:24:07Z",
+        "completed_at": "2026-12-13T02:24:07Z"
+      },
+      {
+        "name": "REA qualification evidence regressions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 16,
+        "started_at": "2026-12-13T02:24:07Z",
+        "completed_at": "2026-12-13T02:24:16Z"
+      },
+      {
+        "name": "Control-plane regression",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17,
+        "started_at": "2026-12-13T02:24:16Z",
+        "completed_at": "2026-12-13T02:25:40Z"
+      },
+      {
+        "name": "X230 qualification evidence regressions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 18,
+        "started_at": "2026-12-13T02:25:40Z",
+        "completed_at": "2026-12-13T02:25:45Z"
+      },
+      {
+        "name": "Unbounded ingress and collector regressions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 19,
+        "started_at": "2026-12-13T02:25:45Z",
+        "completed_at": "2026-12-13T02:26:02Z"
+      },
+      {
+        "name": "Test without remote filesystem in isolated processes",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 20,
+        "started_at": "2026-12-13T02:26:02Z",
+        "completed_at": "2026-12-13T02:54:18Z"
+      },
+      {
+        "name": "Release build",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 21,
+        "started_at": "2026-12-13T02:54:18Z",
+        "completed_at": "2026-12-13T03:05:18Z"
+      },
+      {
+        "name": "Release JavaScript MCP cancellation and recovery",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 22,
+        "started_at": "2026-12-13T03:05:18Z",
+        "completed_at": "2026-12-13T03:05:18Z"
+      },
+      {
+        "name": "Retain JavaScript cancellation evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 23,
+        "started_at": "2026-12-13T03:05:18Z",
+        "completed_at": "2026-12-13T03:05:19Z"
+      },
+      {
+        "name": "Release binary REA parser and Linux syscall-denial smoke",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 24,
+        "started_at": "2026-12-13T03:05:19Z",
+        "completed_at": "2026-12-13T03:05:19Z"
+      },
+      {
+        "name": "Independent Python ZIP writer to shipped Rust worker static checks",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 25,
+        "started_at": "2026-12-13T03:05:19Z",
+        "completed_at": "2026-12-13T03:05:19Z"
+      },
+      {
+        "name": "Retain independent static ZIP fixtures and result",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 26,
+        "started_at": "2026-12-13T03:05:19Z",
+        "completed_at": "2026-12-13T03:05:20Z"
+      },
+      {
+        "name": "Release MCP replies under stderr backpressure",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 27,
+        "started_at": "2026-12-13T03:05:20Z",
+        "completed_at": "2026-12-13T03:05:21Z"
+      },
+      {
+        "name": "Retain original stderr backpressure evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 28,
+        "started_at": "2026-12-13T03:05:21Z",
+        "completed_at": "2026-12-13T03:05:22Z"
+      },
+      {
+        "name": "Post Checkout exact source HEAD",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 56,
+        "started_at": "2026-12-13T03:05:22Z",
+        "completed_at": "2026-12-13T03:05:22Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 57,
+        "started_at": "2026-12-13T03:05:22Z",
+        "completed_at": "2026-12-13T03:05:22Z"
+      }
+    ]
+  },
+  "workflow": {
+    "path": ".github/workflows/ci.yml",
+    "identity": {
+      "bytes": 24398,
+      "sha256": "28110dd1a49a0e5a28353fe5ba1f2dc1c2b6550477685fd0b355e114a7902a05",
+      "git_blob": "ec8264e52494654dc760178f2768ee3c92aa9fb3"
+    },
+    "timeout_minutes": 150,
+    "cargo_jobs": 1,
+    "nextest_retries": 0,
+    "test_threads": 1
+  },
+  "log": {
+    "bytes": 1333479,
+    "sha256": "194d1a60048a9f92e5c97a99e6e67e05356aaa54fc65104dbd8b43d208251337",
+    "git_blob": "c5dd22c080b7634f51517b18edd604f629d888f4",
+    "full_original_get_readback": true,
+    "job_log_retrievals": 1
+  },
+  "checkout": [
+    {
+      "line": 134,
+      "raw": "2026-12-13T01:30:56.4369173Z HEAD is now at 23aa91f test: flush the owner fixture before synchronous admission"
+    },
+    {
+      "line": 168,
+      "raw": "2026-12-13T01:30:56.6029738Z \u001b[36;1mprintf 'SOURCE_HEAD_SHA=%s\\n' \"$EXPECTED_HEAD_SHA\"\u001b[0m"
+    },
+    {
+      "line": 175,
+      "raw": "2026-12-13T01:30:56.6178642Z SOURCE_HEAD_SHA=23aa91f83e29c2da9f7cf70516b797fdf91fac92"
+    }
+  ],
+  "ci_contract6": {
+    "count": 6,
+    "rows": [
+      {
+        "line": 213,
+        "name": "test_each_lane_keeps_locked_feature_matrix_and_isolated_tests",
+        "raw": "2026-12-13T01:31:05.6615084Z test_each_lane_keeps_locked_feature_matrix_and_isolated_tests (test_runtime_ci_contract.RuntimeCiContractTests.test_each_lane_keeps_locked_feature_matrix_and_isolated_tests) ... ok"
+      },
+      {
+        "line": 214,
+        "name": "test_guard_regressions_run_in_each_lane",
+        "raw": "2026-12-13T01:31:05.6617815Z test_guard_regressions_run_in_each_lane (test_runtime_ci_contract.RuntimeCiContractTests.test_guard_regressions_run_in_each_lane) ... ok"
+      },
+      {
+        "line": 215,
+        "name": "test_head_is_checkout_bound_before_rust",
+        "raw": "2026-12-13T01:31:05.6620307Z test_head_is_checkout_bound_before_rust (test_runtime_ci_contract.RuntimeCiContractTests.test_head_is_checkout_bound_before_rust) ... ok"
+      },
+      {
+        "line": 216,
+        "name": "test_local_runner_keeps_both_feature_modes_and_zero_retries",
+        "raw": "2026-12-13T01:31:05.6622168Z test_local_runner_keeps_both_feature_modes_and_zero_retries (test_runtime_ci_contract.RuntimeCiContractTests.test_local_runner_keeps_both_feature_modes_and_zero_retries) ... ok"
+      },
+      {
+        "line": 217,
+        "name": "test_main_push_and_pull_request_trigger_ci",
+        "raw": "2026-12-13T01:31:05.6624333Z test_main_push_and_pull_request_trigger_ci (test_runtime_ci_contract.RuntimeCiContractTests.test_main_push_and_pull_request_trigger_ci) ... ok"
+      },
+      {
+        "line": 218,
+        "name": "test_merge_is_independently_checkout_bound",
+        "raw": "2026-12-13T01:31:05.6626107Z test_merge_is_independently_checkout_bound (test_runtime_ci_contract.RuntimeCiContractTests.test_merge_is_independently_checkout_bound) ... ok"
+      }
+    ],
+    "ran_original_lines": [
+      "2026-12-13T01:31:05.6626107Z test_merge_is_independently_checkout_bound (test_runtime_ci_contract.RuntimeCiContractTests.test_merge_is_independently_checkout_bound) ... ok",
+      "2026-12-13T01:31:05.6627073Z ",
+      "2026-12-13T01:31:05.6627317Z ----------------------------------------------------------------------",
+      "2026-12-13T01:31:05.6627869Z Ran 6 tests in 0.002s",
+      "2026-12-13T01:31:05.6628096Z ",
+      "2026-12-13T01:31:05.6628217Z OK",
+      "2026-12-13T01:31:05.7154914Z test_denies_external_hard_link_to_mutable_source (test_source_byte_boundary.SourceBytesTests.test_denies_external_hard_link_to_mutable_source) ... ok"
+    ]
+  },
+  "modes": [
+    {
+      "mode": "all-features",
+      "line": 4875,
+      "raw": "2026-12-13T02:24:06.2550708Z      Summary [ 289.798s] 2794 tests run: 2794 passed, 46 skipped",
+      "seconds": 289.798,
+      "executed": 2794,
+      "passed": 2794,
+      "failed": 0,
+      "skipped": 46,
+      "complete_executed_row_ordinal_and_binary_name_uniqueness": true,
+      "hia95": {
+        "expected_names_from_original_full_log": "2ce0c0ecbf7e768b019c3c5f1e7618b19d6d4290",
+        "groups": {
+          "mcp::hia_contract": 21,
+          "mcp::hia_provider": 70,
+          "mcp::runtime::effect_owner_fence": 1,
+          "mcp::server::server_tests::hia_registered_execution_routes_keep_selection_out_of_caller_arguments": 1,
+          "mcp::server::server_tests::hia_registered_native_arm_owner_routes_keep_selection_out_of_caller_arguments": 1,
+          "mcp::server::server_tests::hia_registered_router_metadata_matches_the_reviewed_catalog": 1
+        },
+        "rows": [
+          {
+            "line": 2433,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 354,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::a_missing_selected_conditional_branch_adds_no_constraint",
+            "raw": "2026-12-13T02:19:23.8533405Z         PASS [   0.007s] ( 354/2794) hepta-runtime mcp::hia_contract::tests::a_missing_selected_conditional_branch_adds_no_constraint"
+          },
+          {
+            "line": 2434,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 355,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::a_new_schema_constraint_cannot_be_silently_ignored",
+            "raw": "2026-12-13T02:19:23.8601350Z         PASS [   0.007s] ( 355/2794) hepta-runtime mcp::hia_contract::tests::a_new_schema_constraint_cannot_be_silently_ignored"
+          },
+          {
+            "line": 2435,
+            "status": "PASS",
+            "seconds": 0.058,
+            "ordinal": 356,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::accepted_operations_cannot_claim_a_completed_result",
+            "raw": "2026-12-13T02:19:23.9177702Z         PASS [   0.058s] ( 356/2794) hepta-runtime mcp::hia_contract::tests::accepted_operations_cannot_claim_a_completed_result"
+          },
+          {
+            "line": 2436,
+            "status": "PASS",
+            "seconds": 0.062,
+            "ordinal": 357,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::all_tools_expose_the_exact_reviewed_schemas",
+            "raw": "2026-12-13T02:19:23.9796615Z         PASS [   0.062s] ( 357/2794) hepta-runtime mcp::hia_contract::tests::all_tools_expose_the_exact_reviewed_schemas"
+          },
+          {
+            "line": 2437,
+            "status": "PASS",
+            "seconds": 0.057,
+            "ordinal": 358,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::arbitrary_executables_and_unknown_nested_authority_are_not_tool_arguments",
+            "raw": "2026-12-13T02:19:24.0367444Z         PASS [   0.057s] ( 358/2794) hepta-runtime mcp::hia_contract::tests::arbitrary_executables_and_unknown_nested_authority_are_not_tool_arguments"
+          },
+          {
+            "line": 2438,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 359,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::conditional_boolean_branches_validate_only_the_selected_branch",
+            "raw": "2026-12-13T02:19:24.0438148Z         PASS [   0.007s] ( 359/2794) hepta-runtime mcp::hia_contract::tests::conditional_boolean_branches_validate_only_the_selected_branch"
+          },
+          {
+            "line": 2439,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 360,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::conditional_branches_without_if_do_not_constrain_instances",
+            "raw": "2026-12-13T02:19:24.0507103Z         PASS [   0.007s] ( 360/2794) hepta-runtime mcp::hia_contract::tests::conditional_branches_without_if_do_not_constrain_instances"
+          },
+          {
+            "line": 2440,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 361,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::conditional_delivery_validates_only_the_selected_then_or_else_branch",
+            "raw": "2026-12-13T02:19:24.0574603Z         PASS [   0.007s] ( 361/2794) hepta-runtime mcp::hia_contract::tests::conditional_delivery_validates_only_the_selected_then_or_else_branch"
+          },
+          {
+            "line": 2441,
+            "status": "PASS",
+            "seconds": 0.059,
+            "ordinal": 362,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::emission_cannot_claim_execution_adoption_or_a_hidden_compiler",
+            "raw": "2026-12-13T02:19:24.1164312Z         PASS [   0.059s] ( 362/2794) hepta-runtime mcp::hia_contract::tests::emission_cannot_claim_execution_adoption_or_a_hidden_compiler"
+          },
+          {
+            "line": 2442,
+            "status": "PASS",
+            "seconds": 0.058,
+            "ordinal": 363,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::equivalence_and_refinement_cannot_omit_their_actual_subjects",
+            "raw": "2026-12-13T02:19:24.1749580Z         PASS [   0.058s] ( 363/2794) hepta-runtime mcp::hia_contract::tests::equivalence_and_refinement_cannot_omit_their_actual_subjects"
+          },
+          {
+            "line": 2443,
+            "status": "PASS",
+            "seconds": 0.059,
+            "ordinal": 364,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::every_proof_outcome_carries_its_scope_without_global_authority",
+            "raw": "2026-12-13T02:19:24.2342834Z         PASS [   0.059s] ( 364/2794) hepta-runtime mcp::hia_contract::tests::every_proof_outcome_carries_its_scope_without_global_authority"
+          },
+          {
+            "line": 2444,
+            "status": "PASS",
+            "seconds": 0.06,
+            "ordinal": 365,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::legacy_proofs_and_missing_scope_or_checker_identity_are_rejected",
+            "raw": "2026-12-13T02:19:24.2946259Z         PASS [   0.060s] ( 365/2794) hepta-runtime mcp::hia_contract::tests::legacy_proofs_and_missing_scope_or_checker_identity_are_rejected"
+          },
+          {
+            "line": 2445,
+            "status": "PASS",
+            "seconds": 0.058,
+            "ordinal": 366,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::lowering_plan_and_native_proofs_retain_the_exact_selected_subject",
+            "raw": "2026-12-13T02:19:24.3531599Z         PASS [   0.058s] ( 366/2794) hepta-runtime mcp::hia_contract::tests::lowering_plan_and_native_proofs_retain_the_exact_selected_subject"
+          },
+          {
+            "line": 2446,
+            "status": "PASS",
+            "seconds": 0.062,
+            "ordinal": 367,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::maximum_escaped_read_page_fits_the_actual_dual_content_wire_limit",
+            "raw": "2026-12-13T02:19:24.4148505Z         PASS [   0.062s] ( 367/2794) hepta-runtime mcp::hia_contract::tests::maximum_escaped_read_page_fits_the_actual_dual_content_wire_limit"
+          },
+          {
+            "line": 2447,
+            "status": "PASS",
+            "seconds": 0.059,
+            "ordinal": 368,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::proof_results_cannot_erase_obligations_or_claim_global_safety",
+            "raw": "2026-12-13T02:19:24.4737240Z         PASS [   0.059s] ( 368/2794) hepta-runtime mcp::hia_contract::tests::proof_results_cannot_erase_obligations_or_claim_global_safety"
+          },
+          {
+            "line": 2448,
+            "status": "PASS",
+            "seconds": 0.008,
+            "ordinal": 369,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::resource_uris_are_exact_opaque_names_and_pages_are_bounded",
+            "raw": "2026-12-13T02:19:24.4812762Z         PASS [   0.008s] ( 369/2794) hepta-runtime mcp::hia_contract::tests::resource_uris_are_exact_opaque_names_and_pages_are_bounded"
+          },
+          {
+            "line": 2449,
+            "status": "PASS",
+            "seconds": 0.058,
+            "ordinal": 370,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::reviewed_selfhost_emit_conditions_bind_shared_and_object_delivery",
+            "raw": "2026-12-13T02:19:24.5393367Z         PASS [   0.058s] ( 370/2794) hepta-runtime mcp::hia_contract::tests::reviewed_selfhost_emit_conditions_bind_shared_and_object_delivery"
+          },
+          {
+            "line": 2450,
+            "status": "PASS",
+            "seconds": 0.064,
+            "ordinal": 371,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::six_owner_core_metadata_does_not_create_raw_intake_or_machine_proof_claims",
+            "raw": "2026-12-13T02:19:24.6032528Z         PASS [   0.064s] ( 371/2794) hepta-runtime mcp::hia_contract::tests::six_owner_core_metadata_does_not_create_raw_intake_or_machine_proof_claims"
+          },
+          {
+            "line": 2451,
+            "status": "PASS",
+            "seconds": 0.058,
+            "ordinal": 372,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::version_numbers_remain_lossless_and_bounded",
+            "raw": "2026-12-13T02:19:24.6608893Z         PASS [   0.058s] ( 372/2794) hepta-runtime mcp::hia_contract::tests::version_numbers_remain_lossless_and_bounded"
+          },
+          {
+            "line": 2452,
+            "status": "PASS",
+            "seconds": 0.065,
+            "ordinal": 373,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::versioned_arm_owner_catalog_retains_eleven_closed_caller_schemas",
+            "raw": "2026-12-13T02:19:24.7262544Z         PASS [   0.065s] ( 373/2794) hepta-runtime mcp::hia_contract::tests::versioned_arm_owner_catalog_retains_eleven_closed_caller_schemas"
+          },
+          {
+            "line": 2453,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 374,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::vocabulary_checks_nested_and_unselected_conditional_branches",
+            "raw": "2026-12-13T02:19:24.7330995Z         PASS [   0.007s] ( 374/2794) hepta-runtime mcp::hia_contract::tests::vocabulary_checks_nested_and_unselected_conditional_branches"
+          },
+          {
+            "line": 2454,
+            "status": "PASS",
+            "seconds": 0.057,
+            "ordinal": 375,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::absent_native_helper_selection_preserves_legacy_profile_bytes",
+            "raw": "2026-12-13T02:19:24.7905637Z         PASS [   0.057s] ( 375/2794) hepta-runtime mcp::hia_provider::tests::absent_native_helper_selection_preserves_legacy_profile_bytes"
+          },
+          {
+            "line": 2455,
+            "status": "PASS",
+            "seconds": 0.057,
+            "ordinal": 376,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::adoption_requires_a_fresh_generation_without_assuming_adjacent_versions",
+            "raw": "2026-12-13T02:19:24.8476342Z         PASS [   0.057s] ( 376/2794) hepta-runtime mcp::hia_provider::tests::adoption_requires_a_fresh_generation_without_assuming_adjacent_versions"
+          },
+          {
+            "line": 2456,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 377,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::canonical_request_digest_matches_python_unicode_encoding",
+            "raw": "2026-12-13T02:19:24.8542296Z         PASS [   0.007s] ( 377/2794) hepta-runtime mcp::hia_provider::tests::canonical_request_digest_matches_python_unicode_encoding"
+          },
+          {
+            "line": 2457,
+            "status": "PASS",
+            "seconds": 0.058,
+            "ordinal": 378,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::capture_paths_use_the_profile_host_and_reject_foreign_roots_or_authority",
+            "raw": "2026-12-13T02:19:24.9124475Z         PASS [   0.058s] ( 378/2794) hepta-runtime mcp::hia_provider::tests::capture_paths_use_the_profile_host_and_reject_foreign_roots_or_authority"
+          },
+          {
+            "line": 2458,
+            "status": "PASS",
+            "seconds": 0.056,
+            "ordinal": 379,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::code_and_profile_changes_do_not_allocate_a_fresh_mutation_key",
+            "raw": "2026-12-13T02:19:24.9686823Z         PASS [   0.056s] ( 379/2794) hepta-runtime mcp::hia_provider::tests::code_and_profile_changes_do_not_allocate_a_fresh_mutation_key"
+          },
+          {
+            "line": 2459,
+            "status": "PASS",
+            "seconds": 0.059,
+            "ordinal": 380,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::completed_emission_binds_the_selected_producer_and_selfhost_object_scope",
+            "raw": "2026-12-13T02:19:25.0281401Z         PASS [   0.059s] ( 380/2794) hepta-runtime mcp::hia_provider::tests::completed_emission_binds_the_selected_producer_and_selfhost_object_scope"
+          },
+          {
+            "line": 2460,
+            "status": "PASS",
+            "seconds": 0.064,
+            "ordinal": 381,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::completed_hosted_objects_bind_the_exact_target_format_and_no_execution_scope",
+            "raw": "2026-12-13T02:19:25.0922148Z         PASS [   0.064s] ( 381/2794) hepta-runtime mcp::hia_provider::tests::completed_hosted_objects_bind_the_exact_target_format_and_no_execution_scope"
+          },
+          {
+            "line": 2461,
+            "status": "PASS",
+            "seconds": 0.059,
+            "ordinal": 382,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::completed_selfhost_execution_binds_selected_markers_and_worker_identity",
+            "raw": "2026-12-13T02:19:25.1510459Z         PASS [   0.059s] ( 382/2794) hepta-runtime mcp::hia_provider::tests::completed_selfhost_execution_binds_selected_markers_and_worker_identity"
+          },
+          {
+            "line": 2462,
+            "status": "PASS",
+            "seconds": 0.059,
+            "ordinal": 383,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::completed_shared_emission_requires_its_selected_profile_and_exact_output_scope",
+            "raw": "2026-12-13T02:19:25.2099399Z         PASS [   0.059s] ( 383/2794) hepta-runtime mcp::hia_provider::tests::completed_shared_emission_requires_its_selected_profile_and_exact_output_scope"
+          },
+          {
+            "line": 2463,
+            "status": "PASS",
+            "seconds": 0.059,
+            "ordinal": 384,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::completed_version_reports_cannot_replay_or_skip_an_epoch",
+            "raw": "2026-12-13T02:19:25.2686070Z         PASS [   0.059s] ( 384/2794) hepta-runtime mcp::hia_provider::tests::completed_version_reports_cannot_replay_or_skip_an_epoch"
+          },
+          {
+            "line": 2464,
+            "status": "PASS",
+            "seconds": 0.058,
+            "ordinal": 385,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::equivalent_capture_spelling_does_not_change_a_bound_original_request",
+            "raw": "2026-12-13T02:19:25.3262121Z         PASS [   0.058s] ( 385/2794) hepta-runtime mcp::hia_provider::tests::equivalent_capture_spelling_does_not_change_a_bound_original_request"
+          },
+          {
+            "line": 2465,
+            "status": "PASS",
+            "seconds": 0.057,
+            "ordinal": 386,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::exact_replay_retains_the_same_owner_but_changed_payload_collides",
+            "raw": "2026-12-13T02:19:25.3836191Z         PASS [   0.057s] ( 386/2794) hepta-runtime mcp::hia_provider::tests::exact_replay_retains_the_same_owner_but_changed_payload_collides"
+          },
+          {
+            "line": 2466,
+            "status": "PASS",
+            "seconds": 0.009,
+            "ordinal": 387,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::hosted_scalar_profiles_are_closed_and_exclude_all_native_selections",
+            "raw": "2026-12-13T02:19:25.3931971Z         PASS [   0.009s] ( 387/2794) hepta-runtime mcp::hia_provider::tests::hosted_scalar_profiles_are_closed_and_exclude_all_native_selections"
+          },
+          {
+            "line": 2467,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 388,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::hosted_scalar_profiles_refuse_completed_execution_and_slot_changes",
+            "raw": "2026-12-13T02:19:25.4006540Z         PASS [   0.007s] ( 388/2794) hepta-runtime mcp::hia_provider::tests::hosted_scalar_profiles_refuse_completed_execution_and_slot_changes"
+          },
+          {
+            "line": 2468,
+            "status": "PASS",
+            "seconds": 0.06,
+            "ordinal": 389,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::hosted_scalar_proof_emission_retains_its_selection_without_execution_authority",
+            "raw": "2026-12-13T02:19:25.4609652Z         PASS [   0.060s] ( 389/2794) hepta-runtime mcp::hia_provider::tests::hosted_scalar_proof_emission_retains_its_selection_without_execution_authority"
+          },
+          {
+            "line": 2469,
+            "status": "PASS",
+            "seconds": 0.073,
+            "ordinal": 390,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::hosted_scalar_proof_method_and_solver_identity_cannot_upgrade_unknown_results",
+            "raw": "2026-12-13T02:19:25.5343879Z         PASS [   0.073s] ( 390/2794) hepta-runtime mcp::hia_provider::tests::hosted_scalar_proof_method_and_solver_identity_cannot_upgrade_unknown_results"
+          },
+          {
+            "line": 2470,
+            "status": "PASS",
+            "seconds": 0.011,
+            "ordinal": 391,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::hosted_scalar_proof_profile_is_closed_and_requires_its_hosted_target",
+            "raw": "2026-12-13T02:19:25.5450396Z         PASS [   0.011s] ( 391/2794) hepta-runtime mcp::hia_provider::tests::hosted_scalar_proof_profile_is_closed_and_requires_its_hosted_target"
+          },
+          {
+            "line": 2471,
+            "status": "PASS",
+            "seconds": 0.073,
+            "ordinal": 392,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::hosted_scalar_proof_results_bind_both_core_and_native_target_selections",
+            "raw": "2026-12-13T02:19:25.6178811Z         PASS [   0.073s] ( 392/2794) hepta-runtime mcp::hia_provider::tests::hosted_scalar_proof_results_bind_both_core_and_native_target_selections"
+          },
+          {
+            "line": 2472,
+            "status": "PASS",
+            "seconds": 0.062,
+            "ordinal": 393,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::hosted_scalar_proof_scope_refuses_other_claims_and_unselected_methods",
+            "raw": "2026-12-13T02:19:25.6801865Z         PASS [   0.062s] ( 393/2794) hepta-runtime mcp::hia_provider::tests::hosted_scalar_proof_scope_refuses_other_claims_and_unselected_methods"
+          },
+          {
+            "line": 2473,
+            "status": "PASS",
+            "seconds": 0.061,
+            "ordinal": 394,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::hosted_scalar_proof_selection_binds_both_request_paths_without_changing_authority",
+            "raw": "2026-12-13T02:19:25.7411150Z         PASS [   0.061s] ( 394/2794) hepta-runtime mcp::hia_provider::tests::hosted_scalar_proof_selection_binds_both_request_paths_without_changing_authority"
+          },
+          {
+            "line": 2474,
+            "status": "PASS",
+            "seconds": 0.061,
+            "ordinal": 395,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::hosted_scalar_selection_binds_query_and_mutation_identity_without_new_authority",
+            "raw": "2026-12-13T02:19:25.8020046Z         PASS [   0.061s] ( 395/2794) hepta-runtime mcp::hia_provider::tests::hosted_scalar_selection_binds_query_and_mutation_identity_without_new_authority"
+          },
+          {
+            "line": 2475,
+            "status": "PASS",
+            "seconds": 0.059,
+            "ordinal": 396,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::hosted_scalar_verification_only_accepts_completed_core_subject_admission",
+            "raw": "2026-12-13T02:19:25.8606513Z         PASS [   0.059s] ( 396/2794) hepta-runtime mcp::hia_provider::tests::hosted_scalar_verification_only_accepts_completed_core_subject_admission"
+          },
+          {
+            "line": 2476,
+            "status": "PASS",
+            "seconds": 0.069,
+            "ordinal": 397,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::maximum_utf8_capture_survives_json_escaping_within_the_full_worker_bound",
+            "raw": "2026-12-13T02:19:25.9300295Z         PASS [   0.069s] ( 397/2794) hepta-runtime mcp::hia_provider::tests::maximum_utf8_capture_survives_json_escaping_within_the_full_worker_bound"
+          },
+          {
+            "line": 2477,
+            "status": "PASS",
+            "seconds": 0.022,
+            "ordinal": 398,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_arm_owner_configuration_requires_a_complete_closed_selection",
+            "raw": "2026-12-13T02:19:25.9524573Z         PASS [   0.022s] ( 398/2794) hepta-runtime mcp::hia_provider::tests::native_arm_owner_configuration_requires_a_complete_closed_selection"
+          },
+          {
+            "line": 2478,
+            "status": "PASS",
+            "seconds": 0.089,
+            "ordinal": 399,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_arm_owner_core_and_supplied_object_results_bind_selection_independently",
+            "raw": "2026-12-13T02:19:26.0413199Z         PASS [   0.089s] ( 399/2794) hepta-runtime mcp::hia_provider::tests::native_arm_owner_core_and_supplied_object_results_bind_selection_independently"
+          },
+          {
+            "line": 2479,
+            "status": "PASS",
+            "seconds": 0.07,
+            "ordinal": 400,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_arm_owner_emission_binds_its_exact_backend_marker_target_and_scope",
+            "raw": "2026-12-13T02:19:26.1109583Z         PASS [   0.070s] ( 400/2794) hepta-runtime mcp::hia_provider::tests::native_arm_owner_emission_binds_its_exact_backend_marker_target_and_scope"
+          },
+          {
+            "line": 2480,
+            "status": "PASS",
+            "seconds": 0.011,
+            "ordinal": 401,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_arm_owner_manifest_pairs_retain_the_remote_installation_policy",
+            "raw": "2026-12-13T02:19:26.1216475Z         PASS [   0.011s] ( 401/2794) hepta-runtime mcp::hia_provider::tests::native_arm_owner_manifest_pairs_retain_the_remote_installation_policy"
+          },
+          {
+            "line": 2481,
+            "status": "PASS",
+            "seconds": 0.066,
+            "ordinal": 402,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_arm_owner_markers_do_not_grant_proof_or_execution_authority",
+            "raw": "2026-12-13T02:19:26.1875942Z         PASS [   0.066s] ( 402/2794) hepta-runtime mcp::hia_provider::tests::native_arm_owner_markers_do_not_grant_proof_or_execution_authority"
+          },
+          {
+            "line": 2482,
+            "status": "PASS",
+            "seconds": 0.068,
+            "ordinal": 403,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_arm_owner_pins_bind_query_and_mutation_without_new_caller_authority",
+            "raw": "2026-12-13T02:19:26.2553835Z         PASS [   0.068s] ( 403/2794) hepta-runtime mcp::hia_provider::tests::native_arm_owner_pins_bind_query_and_mutation_without_new_caller_authority"
+          },
+          {
+            "line": 2483,
+            "status": "PASS",
+            "seconds": 0.079,
+            "ordinal": 404,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_core_arm_owner_admission_does_not_grant_machine_proof_or_execution_authority",
+            "raw": "2026-12-13T02:19:26.3349143Z         PASS [   0.079s] ( 404/2794) hepta-runtime mcp::hia_provider::tests::native_core_arm_owner_admission_does_not_grant_machine_proof_or_execution_authority"
+          },
+          {
+            "line": 2484,
+            "status": "PASS",
+            "seconds": 0.009,
+            "ordinal": 405,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_core_arm_owner_manifest_retains_the_existing_installation_path_and_digest_policy",
+            "raw": "2026-12-13T02:19:26.3444000Z         PASS [   0.009s] ( 405/2794) hepta-runtime mcp::hia_provider::tests::native_core_arm_owner_manifest_retains_the_existing_installation_path_and_digest_policy"
+          },
+          {
+            "line": 2485,
+            "status": "PASS",
+            "seconds": 0.067,
+            "ordinal": 406,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_core_arm_owner_pins_bind_fixed_argv_and_request_identity_without_caller_selection",
+            "raw": "2026-12-13T02:19:26.4115208Z         PASS [   0.067s] ( 406/2794) hepta-runtime mcp::hia_provider::tests::native_core_arm_owner_pins_bind_fixed_argv_and_request_identity_without_caller_selection"
+          },
+          {
+            "line": 2486,
+            "status": "PASS",
+            "seconds": 0.105,
+            "ordinal": 407,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_core_arm_owner_results_bind_the_selected_version_beyond_the_schema_enum",
+            "raw": "2026-12-13T02:19:26.5166578Z         PASS [   0.105s] ( 407/2794) hepta-runtime mcp::hia_provider::tests::native_core_arm_owner_results_bind_the_selected_version_beyond_the_schema_enum"
+          },
+          {
+            "line": 2487,
+            "status": "PASS",
+            "seconds": 0.057,
+            "ordinal": 408,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_core_arm_owner_versions_require_their_exact_complete_selection",
+            "raw": "2026-12-13T02:19:26.5738720Z         PASS [   0.057s] ( 408/2794) hepta-runtime mcp::hia_provider::tests::native_core_arm_owner_versions_require_their_exact_complete_selection"
+          },
+          {
+            "line": 2488,
+            "status": "PASS",
+            "seconds": 0.011,
+            "ordinal": 409,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_helper_profiles_require_paired_pins_and_disjoint_admitted_paths",
+            "raw": "2026-12-13T02:19:26.5848843Z         PASS [   0.011s] ( 409/2794) hepta-runtime mcp::hia_provider::tests::native_helper_profiles_require_paired_pins_and_disjoint_admitted_paths"
+          },
+          {
+            "line": 2489,
+            "status": "PASS",
+            "seconds": 0.06,
+            "ordinal": 410,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_helpers_are_fixed_admin_inputs_and_change_the_existing_mutation_identity_body",
+            "raw": "2026-12-13T02:19:26.6448248Z         PASS [   0.060s] ( 410/2794) hepta-runtime mcp::hia_provider::tests::native_helpers_are_fixed_admin_inputs_and_change_the_existing_mutation_identity_body"
+          },
+          {
+            "line": 2490,
+            "status": "PASS",
+            "seconds": 0.082,
+            "ordinal": 411,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_json_packet_arm_owner_absence_preserves_default_v1_v2_and_fixed_argv",
+            "raw": "2026-12-13T02:19:26.7272162Z         PASS [   0.082s] ( 411/2794) hepta-runtime mcp::hia_provider::tests::native_json_packet_arm_owner_absence_preserves_default_v1_v2_and_fixed_argv"
+          },
+          {
+            "line": 2491,
+            "status": "PASS",
+            "seconds": 0.013,
+            "ordinal": 412,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_json_packet_arm_owner_manifest_pairs_retain_path_and_digest_admission",
+            "raw": "2026-12-13T02:19:26.7403087Z         PASS [   0.013s] ( 412/2794) hepta-runtime mcp::hia_provider::tests::native_json_packet_arm_owner_manifest_pairs_retain_path_and_digest_admission"
+          },
+          {
+            "line": 2492,
+            "status": "PASS",
+            "seconds": 0.079,
+            "ordinal": 413,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_json_packet_arm_owner_pins_change_request_identity_but_keep_mutation_owner",
+            "raw": "2026-12-13T02:19:26.8190539Z         PASS [   0.079s] ( 413/2794) hepta-runtime mcp::hia_provider::tests::native_json_packet_arm_owner_pins_change_request_identity_but_keep_mutation_owner"
+          },
+          {
+            "line": 2493,
+            "status": "PASS",
+            "seconds": 0.135,
+            "ordinal": 414,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_json_packet_arm_owner_results_bind_v3_beyond_schema_valid_versions",
+            "raw": "2026-12-13T02:19:26.9541685Z         PASS [   0.135s] ( 414/2794) hepta-runtime mcp::hia_provider::tests::native_json_packet_arm_owner_results_bind_v3_beyond_schema_valid_versions"
+          },
+          {
+            "line": 2494,
+            "status": "PASS",
+            "seconds": 0.13,
+            "ordinal": 415,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_json_packet_arm_owner_selection_is_complete_closed_and_version_specific",
+            "raw": "2026-12-13T02:19:27.0844989Z         PASS [   0.130s] ( 415/2794) hepta-runtime mcp::hia_provider::tests::native_json_packet_arm_owner_selection_is_complete_closed_and_version_specific"
+          },
+          {
+            "line": 2495,
+            "status": "PASS",
+            "seconds": 0.092,
+            "ordinal": 416,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_json_packet_arm_owner_selection_retains_core_proof_and_execution_boundaries",
+            "raw": "2026-12-13T02:19:27.1769605Z         PASS [   0.092s] ( 416/2794) hepta-runtime mcp::hia_provider::tests::native_json_packet_arm_owner_selection_retains_core_proof_and_execution_boundaries"
+          },
+          {
+            "line": 2496,
+            "status": "PASS",
+            "seconds": 0.059,
+            "ordinal": 417,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_machine_proofs_bind_the_exact_artifact_and_build_receipt",
+            "raw": "2026-12-13T02:19:27.2362170Z         PASS [   0.059s] ( 417/2794) hepta-runtime mcp::hia_provider::tests::native_machine_proofs_bind_the_exact_artifact_and_build_receipt"
+          },
+          {
+            "line": 2497,
+            "status": "PASS",
+            "seconds": 0.057,
+            "ordinal": 418,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::observation_failure_keeps_original_operation_and_schema_without_transport_secrets",
+            "raw": "2026-12-13T02:19:27.2932255Z         PASS [   0.057s] ( 418/2794) hepta-runtime mcp::hia_provider::tests::observation_failure_keeps_original_operation_and_schema_without_transport_secrets"
+          },
+          {
+            "line": 2498,
+            "status": "PASS",
+            "seconds": 0.056,
+            "ordinal": 419,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::only_the_installed_admin_command_and_pins_enter_the_process_owner",
+            "raw": "2026-12-13T02:19:27.3495059Z         PASS [   0.056s] ( 419/2794) hepta-runtime mcp::hia_provider::tests::only_the_installed_admin_command_and_pins_enter_the_process_owner"
+          },
+          {
+            "line": 2499,
+            "status": "PASS",
+            "seconds": 0.056,
+            "ordinal": 420,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::pre_execution_admission_errors_offer_correction_without_an_operation_claim",
+            "raw": "2026-12-13T02:19:27.4056338Z         PASS [   0.056s] ( 420/2794) hepta-runtime mcp::hia_provider::tests::pre_execution_admission_errors_offer_correction_without_an_operation_claim"
+          },
+          {
+            "line": 2500,
+            "status": "PASS",
+            "seconds": 0.008,
+            "ordinal": 421,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::profiles_fail_closed_on_missing_pins_root_overlap_and_disallowed_writes",
+            "raw": "2026-12-13T02:19:27.4141257Z         PASS [   0.008s] ( 421/2794) hepta-runtime mcp::hia_provider::tests::profiles_fail_closed_on_missing_pins_root_overlap_and_disallowed_writes"
+          },
+          {
+            "line": 2501,
+            "status": "PASS",
+            "seconds": 0.057,
+            "ordinal": 422,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::rollback_result_must_restore_the_requested_retained_generation",
+            "raw": "2026-12-13T02:19:27.4716558Z         PASS [   0.057s] ( 422/2794) hepta-runtime mcp::hia_provider::tests::rollback_result_must_restore_the_requested_retained_generation"
+          },
+          {
+            "line": 2502,
+            "status": "PASS",
+            "seconds": 0.056,
+            "ordinal": 423,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::runtime_operation_is_bound_to_the_complete_original_process",
+            "raw": "2026-12-13T02:19:27.5278943Z         PASS [   0.056s] ( 423/2794) hepta-runtime mcp::hia_provider::tests::runtime_operation_is_bound_to_the_complete_original_process"
+          },
+          {
+            "line": 2503,
+            "status": "PASS",
+            "seconds": 0.061,
+            "ordinal": 424,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::scalar_shared_emission_preserves_selected_format_and_nonexecution_scope",
+            "raw": "2026-12-13T02:19:27.5885196Z         PASS [   0.061s] ( 424/2794) hepta-runtime mcp::hia_provider::tests::scalar_shared_emission_preserves_selected_format_and_nonexecution_scope"
+          },
+          {
+            "line": 2504,
+            "status": "PASS",
+            "seconds": 0.062,
+            "ordinal": 425,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::scalar_shared_proof_method_is_bound_to_its_selected_delivery",
+            "raw": "2026-12-13T02:19:27.6506083Z         PASS [   0.062s] ( 425/2794) hepta-runtime mcp::hia_provider::tests::scalar_shared_proof_method_is_bound_to_its_selected_delivery"
+          },
+          {
+            "line": 2505,
+            "status": "PASS",
+            "seconds": 0.059,
+            "ordinal": 426,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::scalar_shared_selection_is_fixed_and_retains_original_request_owner",
+            "raw": "2026-12-13T02:19:27.7093128Z         PASS [   0.059s] ( 426/2794) hepta-runtime mcp::hia_provider::tests::scalar_shared_selection_is_fixed_and_retains_original_request_owner"
+          },
+          {
+            "line": 2506,
+            "status": "PASS",
+            "seconds": 0.011,
+            "ordinal": 427,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::scalar_shared_selection_requires_exact_profile_and_paired_compiler",
+            "raw": "2026-12-13T02:19:27.7200531Z         PASS [   0.011s] ( 427/2794) hepta-runtime mcp::hia_provider::tests::scalar_shared_selection_requires_exact_profile_and_paired_compiler"
+          },
+          {
+            "line": 2507,
+            "status": "PASS",
+            "seconds": 0.059,
+            "ordinal": 428,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::scoped_checker_receipts_bind_the_selected_native_helper_installation",
+            "raw": "2026-12-13T02:19:27.7796876Z         PASS [   0.059s] ( 428/2794) hepta-runtime mcp::hia_provider::tests::scoped_checker_receipts_bind_the_selected_native_helper_installation"
+          },
+          {
+            "line": 2508,
+            "status": "PASS",
+            "seconds": 0.06,
+            "ordinal": 429,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::scoped_checker_selection_digest_cannot_be_replayed_across_installations",
+            "raw": "2026-12-13T02:19:27.8395434Z         PASS [   0.060s] ( 429/2794) hepta-runtime mcp::hia_provider::tests::scoped_checker_selection_digest_cannot_be_replayed_across_installations"
+          },
+          {
+            "line": 2509,
+            "status": "PASS",
+            "seconds": 0.062,
+            "ordinal": 430,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::scoped_proof_claims_cannot_rebind_request_or_checker_identity",
+            "raw": "2026-12-13T02:19:27.9011221Z         PASS [   0.062s] ( 430/2794) hepta-runtime mcp::hia_provider::tests::scoped_proof_claims_cannot_rebind_request_or_checker_identity"
+          },
+          {
+            "line": 2510,
+            "status": "PASS",
+            "seconds": 0.059,
+            "ordinal": 431,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::selected_selfhost_execution_preserves_emit_scope_and_version_compare_and_swap",
+            "raw": "2026-12-13T02:19:27.9600770Z         PASS [   0.059s] ( 431/2794) hepta-runtime mcp::hia_provider::tests::selected_selfhost_execution_preserves_emit_scope_and_version_compare_and_swap"
+          },
+          {
+            "line": 2511,
+            "status": "PASS",
+            "seconds": 0.06,
+            "ordinal": 432,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::selfhost_execution_binds_both_request_paths_without_new_mutation_authority",
+            "raw": "2026-12-13T02:19:28.0204644Z         PASS [   0.060s] ( 432/2794) hepta-runtime mcp::hia_provider::tests::selfhost_execution_binds_both_request_paths_without_new_mutation_authority"
+          },
+          {
+            "line": 2512,
+            "status": "PASS",
+            "seconds": 0.009,
+            "ordinal": 433,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::selfhost_execution_requires_closed_admin_selection_and_existing_shared_pins",
+            "raw": "2026-12-13T02:19:28.0293384Z         PASS [   0.009s] ( 433/2794) hepta-runtime mcp::hia_provider::tests::selfhost_execution_requires_closed_admin_selection_and_existing_shared_pins"
+          },
+          {
+            "line": 2513,
+            "status": "PASS",
+            "seconds": 0.01,
+            "ordinal": 434,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::selfhost_profiles_require_paired_pins_and_disjoint_admitted_paths",
+            "raw": "2026-12-13T02:19:28.0397364Z         PASS [   0.010s] ( 434/2794) hepta-runtime mcp::hia_provider::tests::selfhost_profiles_require_paired_pins_and_disjoint_admitted_paths"
+          },
+          {
+            "line": 2514,
+            "status": "PASS",
+            "seconds": 0.061,
+            "ordinal": 435,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::selfhost_selection_binds_fixed_argv_profile_and_existing_request_owner",
+            "raw": "2026-12-13T02:19:28.1009335Z         PASS [   0.061s] ( 435/2794) hepta-runtime mcp::hia_provider::tests::selfhost_selection_binds_fixed_argv_profile_and_existing_request_owner"
+          },
+          {
+            "line": 2515,
+            "status": "PASS",
+            "seconds": 0.057,
+            "ordinal": 436,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::shared_delivery_binds_profile_request_and_fixed_worker_argv",
+            "raw": "2026-12-13T02:19:28.1583738Z         PASS [   0.057s] ( 436/2794) hepta-runtime mcp::hia_provider::tests::shared_delivery_binds_profile_request_and_fixed_worker_argv"
+          },
+          {
+            "line": 2516,
+            "status": "PASS",
+            "seconds": 0.009,
+            "ordinal": 437,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::shared_delivery_refuses_unknown_profiles_and_unpaired_compiler_selection",
+            "raw": "2026-12-13T02:19:28.1670592Z         PASS [   0.009s] ( 437/2794) hepta-runtime mcp::hia_provider::tests::shared_delivery_refuses_unknown_profiles_and_unpaired_compiler_selection"
+          },
+          {
+            "line": 2517,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 438,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::shared_profile_cannot_accept_completed_evaluation_or_adoption",
+            "raw": "2026-12-13T02:19:28.1743011Z         PASS [   0.007s] ( 438/2794) hepta-runtime mcp::hia_provider::tests::shared_profile_cannot_accept_completed_evaluation_or_adoption"
+          },
+          {
+            "line": 2518,
+            "status": "PASS",
+            "seconds": 0.057,
+            "ordinal": 439,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::terminal_report_must_bind_exactly_the_selected_native_helpers",
+            "raw": "2026-12-13T02:19:28.2314965Z         PASS [   0.057s] ( 439/2794) hepta-runtime mcp::hia_provider::tests::terminal_report_must_bind_exactly_the_selected_native_helpers"
+          },
+          {
+            "line": 2519,
+            "status": "PASS",
+            "seconds": 0.067,
+            "ordinal": 440,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::unselected_execution_markers_cannot_enable_default_or_arm_execution",
+            "raw": "2026-12-13T02:19:28.2983551Z         PASS [   0.067s] ( 440/2794) hepta-runtime mcp::hia_provider::tests::unselected_execution_markers_cannot_enable_default_or_arm_execution"
+          },
+          {
+            "line": 2520,
+            "status": "PASS",
+            "seconds": 0.057,
+            "ordinal": 441,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::valid_schema_cannot_rebind_a_read_result_to_another_artifact",
+            "raw": "2026-12-13T02:19:28.3552265Z         PASS [   0.057s] ( 441/2794) hepta-runtime mcp::hia_provider::tests::valid_schema_cannot_rebind_a_read_result_to_another_artifact"
+          },
+          {
+            "line": 2521,
+            "status": "PASS",
+            "seconds": 0.059,
+            "ordinal": 442,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::version_epoch_exhaustion_cannot_be_reported_as_completed",
+            "raw": "2026-12-13T02:19:28.4147703Z         PASS [   0.059s] ( 442/2794) hepta-runtime mcp::hia_provider::tests::version_epoch_exhaustion_cannot_be_reported_as_completed"
+          },
+          {
+            "line": 2522,
+            "status": "PASS",
+            "seconds": 0.058,
+            "ordinal": 443,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::worker_report_replay_cannot_restore_an_unscoped_legacy_proof",
+            "raw": "2026-12-13T02:19:28.4728725Z         PASS [   0.058s] ( 443/2794) hepta-runtime mcp::hia_provider::tests::worker_report_replay_cannot_restore_an_unscoped_legacy_proof"
+          },
+          {
+            "line": 2523,
+            "status": "PASS",
+            "seconds": 0.058,
+            "ordinal": 444,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::zero_exit_is_not_a_domain_result_and_every_report_identity_is_checked",
+            "raw": "2026-12-13T02:19:28.5305567Z         PASS [   0.058s] ( 444/2794) hepta-runtime mcp::hia_provider::tests::zero_exit_is_not_a_domain_result_and_every_report_identity_is_checked"
+          },
+          {
+            "line": 3324,
+            "status": "PASS",
+            "seconds": 0.008,
+            "ordinal": 1245,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::effect_owner_fence::tests::hia_routes_retain_native_owner_admission_and_never_relaunch_an_existing_binding",
+            "raw": "2026-12-13T02:19:49.6946214Z         PASS [   0.008s] (1245/2794) hepta-runtime mcp::runtime::effect_owner_fence::tests::hia_routes_retain_native_owner_admission_and_never_relaunch_an_existing_binding"
+          },
+          {
+            "line": 4554,
+            "status": "PASS",
+            "seconds": 0.075,
+            "ordinal": 2475,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::server::server_tests::hia_registered_execution_routes_keep_selection_out_of_caller_arguments",
+            "raw": "2026-12-13T02:23:34.8960097Z         PASS [   0.075s] (2475/2794) hepta-runtime mcp::server::server_tests::hia_registered_execution_routes_keep_selection_out_of_caller_arguments"
+          },
+          {
+            "line": 4555,
+            "status": "PASS",
+            "seconds": 0.078,
+            "ordinal": 2476,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::server::server_tests::hia_registered_native_arm_owner_routes_keep_selection_out_of_caller_arguments",
+            "raw": "2026-12-13T02:23:34.9740147Z         PASS [   0.078s] (2476/2794) hepta-runtime mcp::server::server_tests::hia_registered_native_arm_owner_routes_keep_selection_out_of_caller_arguments"
+          },
+          {
+            "line": 4556,
+            "status": "PASS",
+            "seconds": 0.078,
+            "ordinal": 2477,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::server::server_tests::hia_registered_router_metadata_matches_the_reviewed_catalog",
+            "raw": "2026-12-13T02:23:35.0522723Z         PASS [   0.078s] (2477/2794) hepta-runtime mcp::server::server_tests::hia_registered_router_metadata_matches_the_reviewed_catalog"
+          }
+        ]
+      },
+      "trust12": {
+        "rows": [
+          {
+            "line": 3284,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 1205,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::config::tests::execution_ssh_trust_default_is_omitted_and_explicit_none_normalizes_identically",
+            "raw": "2026-12-13T02:19:49.3863210Z         PASS [   0.007s] (1205/2794) hepta-runtime mcp::runtime::config::tests::execution_ssh_trust_default_is_omitted_and_explicit_none_normalizes_identically"
+          },
+          {
+            "line": 3285,
+            "status": "PASS",
+            "seconds": 0.008,
+            "ordinal": 1206,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::config::tests::execution_ssh_trust_is_in_normalized_policy_and_file_configuration_identity",
+            "raw": "2026-12-13T02:19:49.3939554Z         PASS [   0.008s] (1206/2794) hepta-runtime mcp::runtime::config::tests::execution_ssh_trust_is_in_normalized_policy_and_file_configuration_identity"
+          },
+          {
+            "line": 3286,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 1207,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::config::tests::execution_ssh_trust_is_paired_and_rejects_invalid_fixed_values",
+            "raw": "2026-12-13T02:19:49.4010153Z         PASS [   0.007s] (1207/2794) hepta-runtime mcp::runtime::config::tests::execution_ssh_trust_is_paired_and_rejects_invalid_fixed_values"
+          },
+          {
+            "line": 4452,
+            "status": "PASS",
+            "seconds": 0.008,
+            "ordinal": 2373,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_cancellation_drops_real_snapshot_without_detached_continuation",
+            "raw": "2026-12-13T02:23:01.6409703Z         PASS [   0.008s] (2373/2794) hepta-runtime mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_cancellation_drops_real_snapshot_without_detached_continuation"
+          },
+          {
+            "line": 4453,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 2374,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_expired_request_never_enters_transport_submission",
+            "raw": "2026-12-13T02:23:01.6478237Z         PASS [   0.007s] (2374/2794) hepta-runtime mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_expired_request_never_enters_transport_submission"
+          },
+          {
+            "line": 4454,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 2375,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_none_preserves_direct_argv_and_has_no_snapshot",
+            "raw": "2026-12-13T02:23:01.6546034Z         PASS [   0.007s] (2375/2794) hepta-runtime mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_none_preserves_direct_argv_and_has_no_snapshot"
+          },
+          {
+            "line": 4455,
+            "status": "PASS",
+            "seconds": 2.009,
+            "ordinal": 2376,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_original_deadline_drops_real_snapshot_before_continuation",
+            "raw": "2026-12-13T02:23:03.6641690Z         PASS [   2.009s] (2376/2794) hepta-runtime mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_original_deadline_drops_real_snapshot_before_continuation"
+          },
+          {
+            "line": 4456,
+            "status": "PASS",
+            "seconds": 0.009,
+            "ordinal": 2377,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_rejects_drift_and_retains_original_snapshot_bytes",
+            "raw": "2026-12-13T02:23:03.6731884Z         PASS [   0.009s] (2377/2794) hepta-runtime mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_rejects_drift_and_retains_original_snapshot_bytes"
+          },
+          {
+            "line": 4457,
+            "status": "PASS",
+            "seconds": 0.009,
+            "ordinal": 2378,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_rejects_empty_oversized_and_partial_selection",
+            "raw": "2026-12-13T02:23:03.6826180Z         PASS [   0.009s] (2378/2794) hepta-runtime mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_rejects_empty_oversized_and_partial_selection"
+          },
+          {
+            "line": 4458,
+            "status": "PASS",
+            "seconds": 0.008,
+            "ordinal": 2379,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_rejects_links_special_files_and_permissive_modes",
+            "raw": "2026-12-13T02:23:03.6908094Z         PASS [   0.008s] (2379/2794) hepta-runtime mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_rejects_links_special_files_and_permissive_modes"
+          },
+          {
+            "line": 4459,
+            "status": "PASS",
+            "seconds": 0.008,
+            "ordinal": 2380,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_selects_only_the_immutable_private_snapshot",
+            "raw": "2026-12-13T02:23:03.6985102Z         PASS [   0.008s] (2380/2794) hepta-runtime mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_selects_only_the_immutable_private_snapshot"
+          },
+          {
+            "line": 4460,
+            "status": "PASS",
+            "seconds": 0.013,
+            "ordinal": 2381,
+            "total": 2794,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_snapshot_is_held_by_the_original_transport_owner",
+            "raw": "2026-12-13T02:23:03.7116863Z         PASS [   0.013s] (2381/2794) hepta-runtime mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_snapshot_is_held_by_the_original_transport_owner"
+          }
+        ]
+      },
+      "prior_push_failed_fixture": [
+        {
+          "line": 4583,
+          "status": "PASS",
+          "seconds": 0.086,
+          "ordinal": 2504,
+          "total": 2794,
+          "binary": "hepta-runtime",
+          "name": "mcp::weight_artifact::cohort::tests::cancelled_rpc_retains_both_owner_guard_and_store_lock_through_late_rename",
+          "raw": "2026-12-13T02:23:47.6365925Z         PASS [   0.086s] (2504/2794) hepta-runtime mcp::weight_artifact::cohort::tests::cancelled_rpc_retains_both_owner_guard_and_store_lock_through_late_rename"
+        }
+      ],
+      "summary": {
+        "line": 4875,
+        "raw": "2026-12-13T02:24:06.2550708Z      Summary [ 289.798s] 2794 tests run: 2794 passed, 46 skipped"
+      },
+      "command": {
+        "line": 1800,
+        "raw_lines": [
+          "2026-12-13T01:48:18.8352041Z \u001b[36;1mcargo nextest run --locked --all-targets --all-features \\\u001b[0m",
+          "2026-12-13T01:48:18.8352576Z \u001b[36;1m  --test-threads 1 --retries 0 --no-fail-fast\u001b[0m",
+          "2026-12-13T01:48:18.8394945Z shell: /usr/bin/bash -e {0}"
+        ]
+      }
+    },
+    {
+      "mode": "no-default-features",
+      "line": 8574,
+      "raw": "2026-12-13T02:54:18.9860840Z      Summary [ 285.064s] 2749 tests run: 2749 passed, 34 skipped",
+      "seconds": 285.064,
+      "executed": 2749,
+      "passed": 2749,
+      "failed": 0,
+      "skipped": 34,
+      "complete_executed_row_ordinal_and_binary_name_uniqueness": true,
+      "hia95": {
+        "expected_names_from_original_full_log": "2ce0c0ecbf7e768b019c3c5f1e7618b19d6d4290",
+        "groups": {
+          "mcp::hia_contract": 21,
+          "mcp::hia_provider": 70,
+          "mcp::runtime::effect_owner_fence": 1,
+          "mcp::server::server_tests::hia_registered_execution_routes_keep_selection_out_of_caller_arguments": 1,
+          "mcp::server::server_tests::hia_registered_native_arm_owner_routes_keep_selection_out_of_caller_arguments": 1,
+          "mcp::server::server_tests::hia_registered_router_metadata_matches_the_reviewed_catalog": 1
+        },
+        "rows": [
+          {
+            "line": 6170,
+            "status": "PASS",
+            "seconds": 0.006,
+            "ordinal": 347,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::a_missing_selected_conditional_branch_adds_no_constraint",
+            "raw": "2026-12-13T02:49:41.1668687Z         PASS [   0.006s] ( 347/2749) hepta-runtime mcp::hia_contract::tests::a_missing_selected_conditional_branch_adds_no_constraint"
+          },
+          {
+            "line": 6171,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 348,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::a_new_schema_constraint_cannot_be_silently_ignored",
+            "raw": "2026-12-13T02:49:41.1735676Z         PASS [   0.007s] ( 348/2749) hepta-runtime mcp::hia_contract::tests::a_new_schema_constraint_cannot_be_silently_ignored"
+          },
+          {
+            "line": 6172,
+            "status": "PASS",
+            "seconds": 0.058,
+            "ordinal": 349,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::accepted_operations_cannot_claim_a_completed_result",
+            "raw": "2026-12-13T02:49:41.2314413Z         PASS [   0.058s] ( 349/2749) hepta-runtime mcp::hia_contract::tests::accepted_operations_cannot_claim_a_completed_result"
+          },
+          {
+            "line": 6173,
+            "status": "PASS",
+            "seconds": 0.06,
+            "ordinal": 350,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::all_tools_expose_the_exact_reviewed_schemas",
+            "raw": "2026-12-13T02:49:41.2915404Z         PASS [   0.060s] ( 350/2749) hepta-runtime mcp::hia_contract::tests::all_tools_expose_the_exact_reviewed_schemas"
+          },
+          {
+            "line": 6174,
+            "status": "PASS",
+            "seconds": 0.057,
+            "ordinal": 351,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::arbitrary_executables_and_unknown_nested_authority_are_not_tool_arguments",
+            "raw": "2026-12-13T02:49:41.3490263Z         PASS [   0.057s] ( 351/2749) hepta-runtime mcp::hia_contract::tests::arbitrary_executables_and_unknown_nested_authority_are_not_tool_arguments"
+          },
+          {
+            "line": 6175,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 352,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::conditional_boolean_branches_validate_only_the_selected_branch",
+            "raw": "2026-12-13T02:49:41.3557584Z         PASS [   0.007s] ( 352/2749) hepta-runtime mcp::hia_contract::tests::conditional_boolean_branches_validate_only_the_selected_branch"
+          },
+          {
+            "line": 6176,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 353,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::conditional_branches_without_if_do_not_constrain_instances",
+            "raw": "2026-12-13T02:49:41.3626984Z         PASS [   0.007s] ( 353/2749) hepta-runtime mcp::hia_contract::tests::conditional_branches_without_if_do_not_constrain_instances"
+          },
+          {
+            "line": 6177,
+            "status": "PASS",
+            "seconds": 0.006,
+            "ordinal": 354,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::conditional_delivery_validates_only_the_selected_then_or_else_branch",
+            "raw": "2026-12-13T02:49:41.3691638Z         PASS [   0.006s] ( 354/2749) hepta-runtime mcp::hia_contract::tests::conditional_delivery_validates_only_the_selected_then_or_else_branch"
+          },
+          {
+            "line": 6178,
+            "status": "PASS",
+            "seconds": 0.056,
+            "ordinal": 355,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::emission_cannot_claim_execution_adoption_or_a_hidden_compiler",
+            "raw": "2026-12-13T02:49:41.4254416Z         PASS [   0.056s] ( 355/2749) hepta-runtime mcp::hia_contract::tests::emission_cannot_claim_execution_adoption_or_a_hidden_compiler"
+          },
+          {
+            "line": 6179,
+            "status": "PASS",
+            "seconds": 0.056,
+            "ordinal": 356,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::equivalence_and_refinement_cannot_omit_their_actual_subjects",
+            "raw": "2026-12-13T02:49:41.4815085Z         PASS [   0.056s] ( 356/2749) hepta-runtime mcp::hia_contract::tests::equivalence_and_refinement_cannot_omit_their_actual_subjects"
+          },
+          {
+            "line": 6180,
+            "status": "PASS",
+            "seconds": 0.057,
+            "ordinal": 357,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::every_proof_outcome_carries_its_scope_without_global_authority",
+            "raw": "2026-12-13T02:49:41.5388788Z         PASS [   0.057s] ( 357/2749) hepta-runtime mcp::hia_contract::tests::every_proof_outcome_carries_its_scope_without_global_authority"
+          },
+          {
+            "line": 6181,
+            "status": "PASS",
+            "seconds": 0.06,
+            "ordinal": 358,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::legacy_proofs_and_missing_scope_or_checker_identity_are_rejected",
+            "raw": "2026-12-13T02:49:41.5991255Z         PASS [   0.060s] ( 358/2749) hepta-runtime mcp::hia_contract::tests::legacy_proofs_and_missing_scope_or_checker_identity_are_rejected"
+          },
+          {
+            "line": 6182,
+            "status": "PASS",
+            "seconds": 0.059,
+            "ordinal": 359,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::lowering_plan_and_native_proofs_retain_the_exact_selected_subject",
+            "raw": "2026-12-13T02:49:41.6577958Z         PASS [   0.059s] ( 359/2749) hepta-runtime mcp::hia_contract::tests::lowering_plan_and_native_proofs_retain_the_exact_selected_subject"
+          },
+          {
+            "line": 6183,
+            "status": "PASS",
+            "seconds": 0.062,
+            "ordinal": 360,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::maximum_escaped_read_page_fits_the_actual_dual_content_wire_limit",
+            "raw": "2026-12-13T02:49:41.7196619Z         PASS [   0.062s] ( 360/2749) hepta-runtime mcp::hia_contract::tests::maximum_escaped_read_page_fits_the_actual_dual_content_wire_limit"
+          },
+          {
+            "line": 6184,
+            "status": "PASS",
+            "seconds": 0.058,
+            "ordinal": 361,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::proof_results_cannot_erase_obligations_or_claim_global_safety",
+            "raw": "2026-12-13T02:49:41.7774527Z         PASS [   0.058s] ( 361/2749) hepta-runtime mcp::hia_contract::tests::proof_results_cannot_erase_obligations_or_claim_global_safety"
+          },
+          {
+            "line": 6185,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 362,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::resource_uris_are_exact_opaque_names_and_pages_are_bounded",
+            "raw": "2026-12-13T02:49:41.7843994Z         PASS [   0.007s] ( 362/2749) hepta-runtime mcp::hia_contract::tests::resource_uris_are_exact_opaque_names_and_pages_are_bounded"
+          },
+          {
+            "line": 6186,
+            "status": "PASS",
+            "seconds": 0.057,
+            "ordinal": 363,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::reviewed_selfhost_emit_conditions_bind_shared_and_object_delivery",
+            "raw": "2026-12-13T02:49:41.8414443Z         PASS [   0.057s] ( 363/2749) hepta-runtime mcp::hia_contract::tests::reviewed_selfhost_emit_conditions_bind_shared_and_object_delivery"
+          },
+          {
+            "line": 6187,
+            "status": "PASS",
+            "seconds": 0.061,
+            "ordinal": 364,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::six_owner_core_metadata_does_not_create_raw_intake_or_machine_proof_claims",
+            "raw": "2026-12-13T02:49:41.9028983Z         PASS [   0.061s] ( 364/2749) hepta-runtime mcp::hia_contract::tests::six_owner_core_metadata_does_not_create_raw_intake_or_machine_proof_claims"
+          },
+          {
+            "line": 6188,
+            "status": "PASS",
+            "seconds": 0.056,
+            "ordinal": 365,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::version_numbers_remain_lossless_and_bounded",
+            "raw": "2026-12-13T02:49:41.9589613Z         PASS [   0.056s] ( 365/2749) hepta-runtime mcp::hia_contract::tests::version_numbers_remain_lossless_and_bounded"
+          },
+          {
+            "line": 6189,
+            "status": "PASS",
+            "seconds": 0.061,
+            "ordinal": 366,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::versioned_arm_owner_catalog_retains_eleven_closed_caller_schemas",
+            "raw": "2026-12-13T02:49:42.0204741Z         PASS [   0.061s] ( 366/2749) hepta-runtime mcp::hia_contract::tests::versioned_arm_owner_catalog_retains_eleven_closed_caller_schemas"
+          },
+          {
+            "line": 6190,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 367,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_contract::tests::vocabulary_checks_nested_and_unselected_conditional_branches",
+            "raw": "2026-12-13T02:49:42.0271756Z         PASS [   0.007s] ( 367/2749) hepta-runtime mcp::hia_contract::tests::vocabulary_checks_nested_and_unselected_conditional_branches"
+          },
+          {
+            "line": 6191,
+            "status": "PASS",
+            "seconds": 0.057,
+            "ordinal": 368,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::absent_native_helper_selection_preserves_legacy_profile_bytes",
+            "raw": "2026-12-13T02:49:42.0840220Z         PASS [   0.057s] ( 368/2749) hepta-runtime mcp::hia_provider::tests::absent_native_helper_selection_preserves_legacy_profile_bytes"
+          },
+          {
+            "line": 6192,
+            "status": "PASS",
+            "seconds": 0.057,
+            "ordinal": 369,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::adoption_requires_a_fresh_generation_without_assuming_adjacent_versions",
+            "raw": "2026-12-13T02:49:42.1416353Z         PASS [   0.057s] ( 369/2749) hepta-runtime mcp::hia_provider::tests::adoption_requires_a_fresh_generation_without_assuming_adjacent_versions"
+          },
+          {
+            "line": 6193,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 370,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::canonical_request_digest_matches_python_unicode_encoding",
+            "raw": "2026-12-13T02:49:42.1488889Z         PASS [   0.007s] ( 370/2749) hepta-runtime mcp::hia_provider::tests::canonical_request_digest_matches_python_unicode_encoding"
+          },
+          {
+            "line": 6194,
+            "status": "PASS",
+            "seconds": 0.06,
+            "ordinal": 371,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::capture_paths_use_the_profile_host_and_reject_foreign_roots_or_authority",
+            "raw": "2026-12-13T02:49:42.2088088Z         PASS [   0.060s] ( 371/2749) hepta-runtime mcp::hia_provider::tests::capture_paths_use_the_profile_host_and_reject_foreign_roots_or_authority"
+          },
+          {
+            "line": 6195,
+            "status": "PASS",
+            "seconds": 0.057,
+            "ordinal": 372,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::code_and_profile_changes_do_not_allocate_a_fresh_mutation_key",
+            "raw": "2026-12-13T02:49:42.2659605Z         PASS [   0.057s] ( 372/2749) hepta-runtime mcp::hia_provider::tests::code_and_profile_changes_do_not_allocate_a_fresh_mutation_key"
+          },
+          {
+            "line": 6196,
+            "status": "PASS",
+            "seconds": 0.06,
+            "ordinal": 373,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::completed_emission_binds_the_selected_producer_and_selfhost_object_scope",
+            "raw": "2026-12-13T02:49:42.3263198Z         PASS [   0.060s] ( 373/2749) hepta-runtime mcp::hia_provider::tests::completed_emission_binds_the_selected_producer_and_selfhost_object_scope"
+          },
+          {
+            "line": 6197,
+            "status": "PASS",
+            "seconds": 0.064,
+            "ordinal": 374,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::completed_hosted_objects_bind_the_exact_target_format_and_no_execution_scope",
+            "raw": "2026-12-13T02:49:42.3903527Z         PASS [   0.064s] ( 374/2749) hepta-runtime mcp::hia_provider::tests::completed_hosted_objects_bind_the_exact_target_format_and_no_execution_scope"
+          },
+          {
+            "line": 6198,
+            "status": "PASS",
+            "seconds": 0.059,
+            "ordinal": 375,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::completed_selfhost_execution_binds_selected_markers_and_worker_identity",
+            "raw": "2026-12-13T02:49:42.4498963Z         PASS [   0.059s] ( 375/2749) hepta-runtime mcp::hia_provider::tests::completed_selfhost_execution_binds_selected_markers_and_worker_identity"
+          },
+          {
+            "line": 6199,
+            "status": "PASS",
+            "seconds": 0.059,
+            "ordinal": 376,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::completed_shared_emission_requires_its_selected_profile_and_exact_output_scope",
+            "raw": "2026-12-13T02:49:42.5094630Z         PASS [   0.059s] ( 376/2749) hepta-runtime mcp::hia_provider::tests::completed_shared_emission_requires_its_selected_profile_and_exact_output_scope"
+          },
+          {
+            "line": 6200,
+            "status": "PASS",
+            "seconds": 0.059,
+            "ordinal": 377,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::completed_version_reports_cannot_replay_or_skip_an_epoch",
+            "raw": "2026-12-13T02:49:42.5690389Z         PASS [   0.059s] ( 377/2749) hepta-runtime mcp::hia_provider::tests::completed_version_reports_cannot_replay_or_skip_an_epoch"
+          },
+          {
+            "line": 6201,
+            "status": "PASS",
+            "seconds": 0.057,
+            "ordinal": 378,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::equivalent_capture_spelling_does_not_change_a_bound_original_request",
+            "raw": "2026-12-13T02:49:42.6264378Z         PASS [   0.057s] ( 378/2749) hepta-runtime mcp::hia_provider::tests::equivalent_capture_spelling_does_not_change_a_bound_original_request"
+          },
+          {
+            "line": 6202,
+            "status": "PASS",
+            "seconds": 0.058,
+            "ordinal": 379,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::exact_replay_retains_the_same_owner_but_changed_payload_collides",
+            "raw": "2026-12-13T02:49:42.6841202Z         PASS [   0.058s] ( 379/2749) hepta-runtime mcp::hia_provider::tests::exact_replay_retains_the_same_owner_but_changed_payload_collides"
+          },
+          {
+            "line": 6203,
+            "status": "PASS",
+            "seconds": 0.009,
+            "ordinal": 380,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::hosted_scalar_profiles_are_closed_and_exclude_all_native_selections",
+            "raw": "2026-12-13T02:49:42.6933606Z         PASS [   0.009s] ( 380/2749) hepta-runtime mcp::hia_provider::tests::hosted_scalar_profiles_are_closed_and_exclude_all_native_selections"
+          },
+          {
+            "line": 6204,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 381,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::hosted_scalar_profiles_refuse_completed_execution_and_slot_changes",
+            "raw": "2026-12-13T02:49:42.7004755Z         PASS [   0.007s] ( 381/2749) hepta-runtime mcp::hia_provider::tests::hosted_scalar_profiles_refuse_completed_execution_and_slot_changes"
+          },
+          {
+            "line": 6205,
+            "status": "PASS",
+            "seconds": 0.06,
+            "ordinal": 382,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::hosted_scalar_proof_emission_retains_its_selection_without_execution_authority",
+            "raw": "2026-12-13T02:49:42.7608235Z         PASS [   0.060s] ( 382/2749) hepta-runtime mcp::hia_provider::tests::hosted_scalar_proof_emission_retains_its_selection_without_execution_authority"
+          },
+          {
+            "line": 6206,
+            "status": "PASS",
+            "seconds": 0.074,
+            "ordinal": 383,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::hosted_scalar_proof_method_and_solver_identity_cannot_upgrade_unknown_results",
+            "raw": "2026-12-13T02:49:42.8347952Z         PASS [   0.074s] ( 383/2749) hepta-runtime mcp::hia_provider::tests::hosted_scalar_proof_method_and_solver_identity_cannot_upgrade_unknown_results"
+          },
+          {
+            "line": 6207,
+            "status": "PASS",
+            "seconds": 0.01,
+            "ordinal": 384,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::hosted_scalar_proof_profile_is_closed_and_requires_its_hosted_target",
+            "raw": "2026-12-13T02:49:42.8451951Z         PASS [   0.010s] ( 384/2749) hepta-runtime mcp::hia_provider::tests::hosted_scalar_proof_profile_is_closed_and_requires_its_hosted_target"
+          },
+          {
+            "line": 6208,
+            "status": "PASS",
+            "seconds": 0.073,
+            "ordinal": 385,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::hosted_scalar_proof_results_bind_both_core_and_native_target_selections",
+            "raw": "2026-12-13T02:49:42.9183285Z         PASS [   0.073s] ( 385/2749) hepta-runtime mcp::hia_provider::tests::hosted_scalar_proof_results_bind_both_core_and_native_target_selections"
+          },
+          {
+            "line": 6209,
+            "status": "PASS",
+            "seconds": 0.063,
+            "ordinal": 386,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::hosted_scalar_proof_scope_refuses_other_claims_and_unselected_methods",
+            "raw": "2026-12-13T02:49:42.9816818Z         PASS [   0.063s] ( 386/2749) hepta-runtime mcp::hia_provider::tests::hosted_scalar_proof_scope_refuses_other_claims_and_unselected_methods"
+          },
+          {
+            "line": 6210,
+            "status": "PASS",
+            "seconds": 0.061,
+            "ordinal": 387,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::hosted_scalar_proof_selection_binds_both_request_paths_without_changing_authority",
+            "raw": "2026-12-13T02:49:43.0432016Z         PASS [   0.061s] ( 387/2749) hepta-runtime mcp::hia_provider::tests::hosted_scalar_proof_selection_binds_both_request_paths_without_changing_authority"
+          },
+          {
+            "line": 6211,
+            "status": "PASS",
+            "seconds": 0.062,
+            "ordinal": 388,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::hosted_scalar_selection_binds_query_and_mutation_identity_without_new_authority",
+            "raw": "2026-12-13T02:49:43.1051461Z         PASS [   0.062s] ( 388/2749) hepta-runtime mcp::hia_provider::tests::hosted_scalar_selection_binds_query_and_mutation_identity_without_new_authority"
+          },
+          {
+            "line": 6212,
+            "status": "PASS",
+            "seconds": 0.059,
+            "ordinal": 389,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::hosted_scalar_verification_only_accepts_completed_core_subject_admission",
+            "raw": "2026-12-13T02:49:43.1644970Z         PASS [   0.059s] ( 389/2749) hepta-runtime mcp::hia_provider::tests::hosted_scalar_verification_only_accepts_completed_core_subject_admission"
+          },
+          {
+            "line": 6213,
+            "status": "PASS",
+            "seconds": 0.07,
+            "ordinal": 390,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::maximum_utf8_capture_survives_json_escaping_within_the_full_worker_bound",
+            "raw": "2026-12-13T02:49:43.2341917Z         PASS [   0.070s] ( 390/2749) hepta-runtime mcp::hia_provider::tests::maximum_utf8_capture_survives_json_escaping_within_the_full_worker_bound"
+          },
+          {
+            "line": 6214,
+            "status": "PASS",
+            "seconds": 0.022,
+            "ordinal": 391,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_arm_owner_configuration_requires_a_complete_closed_selection",
+            "raw": "2026-12-13T02:49:43.2563817Z         PASS [   0.022s] ( 391/2749) hepta-runtime mcp::hia_provider::tests::native_arm_owner_configuration_requires_a_complete_closed_selection"
+          },
+          {
+            "line": 6215,
+            "status": "PASS",
+            "seconds": 0.089,
+            "ordinal": 392,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_arm_owner_core_and_supplied_object_results_bind_selection_independently",
+            "raw": "2026-12-13T02:49:43.3455277Z         PASS [   0.089s] ( 392/2749) hepta-runtime mcp::hia_provider::tests::native_arm_owner_core_and_supplied_object_results_bind_selection_independently"
+          },
+          {
+            "line": 6216,
+            "status": "PASS",
+            "seconds": 0.071,
+            "ordinal": 393,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_arm_owner_emission_binds_its_exact_backend_marker_target_and_scope",
+            "raw": "2026-12-13T02:49:43.4161761Z         PASS [   0.071s] ( 393/2749) hepta-runtime mcp::hia_provider::tests::native_arm_owner_emission_binds_its_exact_backend_marker_target_and_scope"
+          },
+          {
+            "line": 6217,
+            "status": "PASS",
+            "seconds": 0.01,
+            "ordinal": 394,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_arm_owner_manifest_pairs_retain_the_remote_installation_policy",
+            "raw": "2026-12-13T02:49:43.4266746Z         PASS [   0.010s] ( 394/2749) hepta-runtime mcp::hia_provider::tests::native_arm_owner_manifest_pairs_retain_the_remote_installation_policy"
+          },
+          {
+            "line": 6218,
+            "status": "PASS",
+            "seconds": 0.066,
+            "ordinal": 395,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_arm_owner_markers_do_not_grant_proof_or_execution_authority",
+            "raw": "2026-12-13T02:49:43.4928333Z         PASS [   0.066s] ( 395/2749) hepta-runtime mcp::hia_provider::tests::native_arm_owner_markers_do_not_grant_proof_or_execution_authority"
+          },
+          {
+            "line": 6219,
+            "status": "PASS",
+            "seconds": 0.069,
+            "ordinal": 396,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_arm_owner_pins_bind_query_and_mutation_without_new_caller_authority",
+            "raw": "2026-12-13T02:49:43.5618302Z         PASS [   0.069s] ( 396/2749) hepta-runtime mcp::hia_provider::tests::native_arm_owner_pins_bind_query_and_mutation_without_new_caller_authority"
+          },
+          {
+            "line": 6220,
+            "status": "PASS",
+            "seconds": 0.08,
+            "ordinal": 397,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_core_arm_owner_admission_does_not_grant_machine_proof_or_execution_authority",
+            "raw": "2026-12-13T02:49:43.6422473Z         PASS [   0.080s] ( 397/2749) hepta-runtime mcp::hia_provider::tests::native_core_arm_owner_admission_does_not_grant_machine_proof_or_execution_authority"
+          },
+          {
+            "line": 6221,
+            "status": "PASS",
+            "seconds": 0.01,
+            "ordinal": 398,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_core_arm_owner_manifest_retains_the_existing_installation_path_and_digest_policy",
+            "raw": "2026-12-13T02:49:43.6517532Z         PASS [   0.010s] ( 398/2749) hepta-runtime mcp::hia_provider::tests::native_core_arm_owner_manifest_retains_the_existing_installation_path_and_digest_policy"
+          },
+          {
+            "line": 6222,
+            "status": "PASS",
+            "seconds": 0.066,
+            "ordinal": 399,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_core_arm_owner_pins_bind_fixed_argv_and_request_identity_without_caller_selection",
+            "raw": "2026-12-13T02:49:43.7181973Z         PASS [   0.066s] ( 399/2749) hepta-runtime mcp::hia_provider::tests::native_core_arm_owner_pins_bind_fixed_argv_and_request_identity_without_caller_selection"
+          },
+          {
+            "line": 6223,
+            "status": "PASS",
+            "seconds": 0.102,
+            "ordinal": 400,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_core_arm_owner_results_bind_the_selected_version_beyond_the_schema_enum",
+            "raw": "2026-12-13T02:49:43.8203175Z         PASS [   0.102s] ( 400/2749) hepta-runtime mcp::hia_provider::tests::native_core_arm_owner_results_bind_the_selected_version_beyond_the_schema_enum"
+          },
+          {
+            "line": 6224,
+            "status": "PASS",
+            "seconds": 0.057,
+            "ordinal": 401,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_core_arm_owner_versions_require_their_exact_complete_selection",
+            "raw": "2026-12-13T02:49:43.8772235Z         PASS [   0.057s] ( 401/2749) hepta-runtime mcp::hia_provider::tests::native_core_arm_owner_versions_require_their_exact_complete_selection"
+          },
+          {
+            "line": 6225,
+            "status": "PASS",
+            "seconds": 0.01,
+            "ordinal": 402,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_helper_profiles_require_paired_pins_and_disjoint_admitted_paths",
+            "raw": "2026-12-13T02:49:43.8876332Z         PASS [   0.010s] ( 402/2749) hepta-runtime mcp::hia_provider::tests::native_helper_profiles_require_paired_pins_and_disjoint_admitted_paths"
+          },
+          {
+            "line": 6226,
+            "status": "PASS",
+            "seconds": 0.059,
+            "ordinal": 403,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_helpers_are_fixed_admin_inputs_and_change_the_existing_mutation_identity_body",
+            "raw": "2026-12-13T02:49:43.9462514Z         PASS [   0.059s] ( 403/2749) hepta-runtime mcp::hia_provider::tests::native_helpers_are_fixed_admin_inputs_and_change_the_existing_mutation_identity_body"
+          },
+          {
+            "line": 6227,
+            "status": "PASS",
+            "seconds": 0.08,
+            "ordinal": 404,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_json_packet_arm_owner_absence_preserves_default_v1_v2_and_fixed_argv",
+            "raw": "2026-12-13T02:49:44.0259386Z         PASS [   0.080s] ( 404/2749) hepta-runtime mcp::hia_provider::tests::native_json_packet_arm_owner_absence_preserves_default_v1_v2_and_fixed_argv"
+          },
+          {
+            "line": 6228,
+            "status": "PASS",
+            "seconds": 0.013,
+            "ordinal": 405,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_json_packet_arm_owner_manifest_pairs_retain_path_and_digest_admission",
+            "raw": "2026-12-13T02:49:44.0387170Z         PASS [   0.013s] ( 405/2749) hepta-runtime mcp::hia_provider::tests::native_json_packet_arm_owner_manifest_pairs_retain_path_and_digest_admission"
+          },
+          {
+            "line": 6229,
+            "status": "PASS",
+            "seconds": 0.077,
+            "ordinal": 406,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_json_packet_arm_owner_pins_change_request_identity_but_keep_mutation_owner",
+            "raw": "2026-12-13T02:49:44.1154701Z         PASS [   0.077s] ( 406/2749) hepta-runtime mcp::hia_provider::tests::native_json_packet_arm_owner_pins_change_request_identity_but_keep_mutation_owner"
+          },
+          {
+            "line": 6230,
+            "status": "PASS",
+            "seconds": 0.133,
+            "ordinal": 407,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_json_packet_arm_owner_results_bind_v3_beyond_schema_valid_versions",
+            "raw": "2026-12-13T02:49:44.2486687Z         PASS [   0.133s] ( 407/2749) hepta-runtime mcp::hia_provider::tests::native_json_packet_arm_owner_results_bind_v3_beyond_schema_valid_versions"
+          },
+          {
+            "line": 6231,
+            "status": "PASS",
+            "seconds": 0.132,
+            "ordinal": 408,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_json_packet_arm_owner_selection_is_complete_closed_and_version_specific",
+            "raw": "2026-12-13T02:49:44.3808930Z         PASS [   0.132s] ( 408/2749) hepta-runtime mcp::hia_provider::tests::native_json_packet_arm_owner_selection_is_complete_closed_and_version_specific"
+          },
+          {
+            "line": 6232,
+            "status": "PASS",
+            "seconds": 0.097,
+            "ordinal": 409,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_json_packet_arm_owner_selection_retains_core_proof_and_execution_boundaries",
+            "raw": "2026-12-13T02:49:44.4776833Z         PASS [   0.097s] ( 409/2749) hepta-runtime mcp::hia_provider::tests::native_json_packet_arm_owner_selection_retains_core_proof_and_execution_boundaries"
+          },
+          {
+            "line": 6233,
+            "status": "PASS",
+            "seconds": 0.062,
+            "ordinal": 410,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::native_machine_proofs_bind_the_exact_artifact_and_build_receipt",
+            "raw": "2026-12-13T02:49:44.5400380Z         PASS [   0.062s] ( 410/2749) hepta-runtime mcp::hia_provider::tests::native_machine_proofs_bind_the_exact_artifact_and_build_receipt"
+          },
+          {
+            "line": 6234,
+            "status": "PASS",
+            "seconds": 0.061,
+            "ordinal": 411,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::observation_failure_keeps_original_operation_and_schema_without_transport_secrets",
+            "raw": "2026-12-13T02:49:44.6008020Z         PASS [   0.061s] ( 411/2749) hepta-runtime mcp::hia_provider::tests::observation_failure_keeps_original_operation_and_schema_without_transport_secrets"
+          },
+          {
+            "line": 6235,
+            "status": "PASS",
+            "seconds": 0.059,
+            "ordinal": 412,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::only_the_installed_admin_command_and_pins_enter_the_process_owner",
+            "raw": "2026-12-13T02:49:44.6598375Z         PASS [   0.059s] ( 412/2749) hepta-runtime mcp::hia_provider::tests::only_the_installed_admin_command_and_pins_enter_the_process_owner"
+          },
+          {
+            "line": 6236,
+            "status": "PASS",
+            "seconds": 0.06,
+            "ordinal": 413,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::pre_execution_admission_errors_offer_correction_without_an_operation_claim",
+            "raw": "2026-12-13T02:49:44.7200968Z         PASS [   0.060s] ( 413/2749) hepta-runtime mcp::hia_provider::tests::pre_execution_admission_errors_offer_correction_without_an_operation_claim"
+          },
+          {
+            "line": 6237,
+            "status": "PASS",
+            "seconds": 0.009,
+            "ordinal": 414,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::profiles_fail_closed_on_missing_pins_root_overlap_and_disallowed_writes",
+            "raw": "2026-12-13T02:49:44.7286487Z         PASS [   0.009s] ( 414/2749) hepta-runtime mcp::hia_provider::tests::profiles_fail_closed_on_missing_pins_root_overlap_and_disallowed_writes"
+          },
+          {
+            "line": 6238,
+            "status": "PASS",
+            "seconds": 0.06,
+            "ordinal": 415,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::rollback_result_must_restore_the_requested_retained_generation",
+            "raw": "2026-12-13T02:49:44.7883452Z         PASS [   0.060s] ( 415/2749) hepta-runtime mcp::hia_provider::tests::rollback_result_must_restore_the_requested_retained_generation"
+          },
+          {
+            "line": 6239,
+            "status": "PASS",
+            "seconds": 0.059,
+            "ordinal": 416,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::runtime_operation_is_bound_to_the_complete_original_process",
+            "raw": "2026-12-13T02:49:44.8470946Z         PASS [   0.059s] ( 416/2749) hepta-runtime mcp::hia_provider::tests::runtime_operation_is_bound_to_the_complete_original_process"
+          },
+          {
+            "line": 6240,
+            "status": "PASS",
+            "seconds": 0.061,
+            "ordinal": 417,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::scalar_shared_emission_preserves_selected_format_and_nonexecution_scope",
+            "raw": "2026-12-13T02:49:44.9078115Z         PASS [   0.061s] ( 417/2749) hepta-runtime mcp::hia_provider::tests::scalar_shared_emission_preserves_selected_format_and_nonexecution_scope"
+          },
+          {
+            "line": 6241,
+            "status": "PASS",
+            "seconds": 0.063,
+            "ordinal": 418,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::scalar_shared_proof_method_is_bound_to_its_selected_delivery",
+            "raw": "2026-12-13T02:49:44.9713672Z         PASS [   0.063s] ( 418/2749) hepta-runtime mcp::hia_provider::tests::scalar_shared_proof_method_is_bound_to_its_selected_delivery"
+          },
+          {
+            "line": 6242,
+            "status": "PASS",
+            "seconds": 0.06,
+            "ordinal": 419,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::scalar_shared_selection_is_fixed_and_retains_original_request_owner",
+            "raw": "2026-12-13T02:49:45.0317088Z         PASS [   0.060s] ( 419/2749) hepta-runtime mcp::hia_provider::tests::scalar_shared_selection_is_fixed_and_retains_original_request_owner"
+          },
+          {
+            "line": 6243,
+            "status": "PASS",
+            "seconds": 0.01,
+            "ordinal": 420,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::scalar_shared_selection_requires_exact_profile_and_paired_compiler",
+            "raw": "2026-12-13T02:49:45.0416889Z         PASS [   0.010s] ( 420/2749) hepta-runtime mcp::hia_provider::tests::scalar_shared_selection_requires_exact_profile_and_paired_compiler"
+          },
+          {
+            "line": 6244,
+            "status": "PASS",
+            "seconds": 0.061,
+            "ordinal": 421,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::scoped_checker_receipts_bind_the_selected_native_helper_installation",
+            "raw": "2026-12-13T02:49:45.1023354Z         PASS [   0.061s] ( 421/2749) hepta-runtime mcp::hia_provider::tests::scoped_checker_receipts_bind_the_selected_native_helper_installation"
+          },
+          {
+            "line": 6245,
+            "status": "PASS",
+            "seconds": 0.061,
+            "ordinal": 422,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::scoped_checker_selection_digest_cannot_be_replayed_across_installations",
+            "raw": "2026-12-13T02:49:45.1634864Z         PASS [   0.061s] ( 422/2749) hepta-runtime mcp::hia_provider::tests::scoped_checker_selection_digest_cannot_be_replayed_across_installations"
+          },
+          {
+            "line": 6246,
+            "status": "PASS",
+            "seconds": 0.062,
+            "ordinal": 423,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::scoped_proof_claims_cannot_rebind_request_or_checker_identity",
+            "raw": "2026-12-13T02:49:45.2258737Z         PASS [   0.062s] ( 423/2749) hepta-runtime mcp::hia_provider::tests::scoped_proof_claims_cannot_rebind_request_or_checker_identity"
+          },
+          {
+            "line": 6247,
+            "status": "PASS",
+            "seconds": 0.058,
+            "ordinal": 424,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::selected_selfhost_execution_preserves_emit_scope_and_version_compare_and_swap",
+            "raw": "2026-12-13T02:49:45.2841364Z         PASS [   0.058s] ( 424/2749) hepta-runtime mcp::hia_provider::tests::selected_selfhost_execution_preserves_emit_scope_and_version_compare_and_swap"
+          },
+          {
+            "line": 6248,
+            "status": "PASS",
+            "seconds": 0.06,
+            "ordinal": 425,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::selfhost_execution_binds_both_request_paths_without_new_mutation_authority",
+            "raw": "2026-12-13T02:49:45.3438213Z         PASS [   0.060s] ( 425/2749) hepta-runtime mcp::hia_provider::tests::selfhost_execution_binds_both_request_paths_without_new_mutation_authority"
+          },
+          {
+            "line": 6249,
+            "status": "PASS",
+            "seconds": 0.009,
+            "ordinal": 426,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::selfhost_execution_requires_closed_admin_selection_and_existing_shared_pins",
+            "raw": "2026-12-13T02:49:45.3526551Z         PASS [   0.009s] ( 426/2749) hepta-runtime mcp::hia_provider::tests::selfhost_execution_requires_closed_admin_selection_and_existing_shared_pins"
+          },
+          {
+            "line": 6250,
+            "status": "PASS",
+            "seconds": 0.01,
+            "ordinal": 427,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::selfhost_profiles_require_paired_pins_and_disjoint_admitted_paths",
+            "raw": "2026-12-13T02:49:45.3629503Z         PASS [   0.010s] ( 427/2749) hepta-runtime mcp::hia_provider::tests::selfhost_profiles_require_paired_pins_and_disjoint_admitted_paths"
+          },
+          {
+            "line": 6251,
+            "status": "PASS",
+            "seconds": 0.06,
+            "ordinal": 428,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::selfhost_selection_binds_fixed_argv_profile_and_existing_request_owner",
+            "raw": "2026-12-13T02:49:45.4235289Z         PASS [   0.060s] ( 428/2749) hepta-runtime mcp::hia_provider::tests::selfhost_selection_binds_fixed_argv_profile_and_existing_request_owner"
+          },
+          {
+            "line": 6252,
+            "status": "PASS",
+            "seconds": 0.057,
+            "ordinal": 429,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::shared_delivery_binds_profile_request_and_fixed_worker_argv",
+            "raw": "2026-12-13T02:49:45.4807592Z         PASS [   0.057s] ( 429/2749) hepta-runtime mcp::hia_provider::tests::shared_delivery_binds_profile_request_and_fixed_worker_argv"
+          },
+          {
+            "line": 6253,
+            "status": "PASS",
+            "seconds": 0.008,
+            "ordinal": 430,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::shared_delivery_refuses_unknown_profiles_and_unpaired_compiler_selection",
+            "raw": "2026-12-13T02:49:45.4892072Z         PASS [   0.008s] ( 430/2749) hepta-runtime mcp::hia_provider::tests::shared_delivery_refuses_unknown_profiles_and_unpaired_compiler_selection"
+          },
+          {
+            "line": 6254,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 431,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::shared_profile_cannot_accept_completed_evaluation_or_adoption",
+            "raw": "2026-12-13T02:49:45.4960814Z         PASS [   0.007s] ( 431/2749) hepta-runtime mcp::hia_provider::tests::shared_profile_cannot_accept_completed_evaluation_or_adoption"
+          },
+          {
+            "line": 6255,
+            "status": "PASS",
+            "seconds": 0.057,
+            "ordinal": 432,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::terminal_report_must_bind_exactly_the_selected_native_helpers",
+            "raw": "2026-12-13T02:49:45.5530800Z         PASS [   0.057s] ( 432/2749) hepta-runtime mcp::hia_provider::tests::terminal_report_must_bind_exactly_the_selected_native_helpers"
+          },
+          {
+            "line": 6256,
+            "status": "PASS",
+            "seconds": 0.067,
+            "ordinal": 433,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::unselected_execution_markers_cannot_enable_default_or_arm_execution",
+            "raw": "2026-12-13T02:49:45.6201090Z         PASS [   0.067s] ( 433/2749) hepta-runtime mcp::hia_provider::tests::unselected_execution_markers_cannot_enable_default_or_arm_execution"
+          },
+          {
+            "line": 6257,
+            "status": "PASS",
+            "seconds": 0.057,
+            "ordinal": 434,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::valid_schema_cannot_rebind_a_read_result_to_another_artifact",
+            "raw": "2026-12-13T02:49:45.6771518Z         PASS [   0.057s] ( 434/2749) hepta-runtime mcp::hia_provider::tests::valid_schema_cannot_rebind_a_read_result_to_another_artifact"
+          },
+          {
+            "line": 6258,
+            "status": "PASS",
+            "seconds": 0.059,
+            "ordinal": 435,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::version_epoch_exhaustion_cannot_be_reported_as_completed",
+            "raw": "2026-12-13T02:49:45.7358276Z         PASS [   0.059s] ( 435/2749) hepta-runtime mcp::hia_provider::tests::version_epoch_exhaustion_cannot_be_reported_as_completed"
+          },
+          {
+            "line": 6259,
+            "status": "PASS",
+            "seconds": 0.057,
+            "ordinal": 436,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::worker_report_replay_cannot_restore_an_unscoped_legacy_proof",
+            "raw": "2026-12-13T02:49:45.7932742Z         PASS [   0.057s] ( 436/2749) hepta-runtime mcp::hia_provider::tests::worker_report_replay_cannot_restore_an_unscoped_legacy_proof"
+          },
+          {
+            "line": 6260,
+            "status": "PASS",
+            "seconds": 0.056,
+            "ordinal": 437,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::hia_provider::tests::zero_exit_is_not_a_domain_result_and_every_report_identity_is_checked",
+            "raw": "2026-12-13T02:49:45.8497068Z         PASS [   0.056s] ( 437/2749) hepta-runtime mcp::hia_provider::tests::zero_exit_is_not_a_domain_result_and_every_report_identity_is_checked"
+          },
+          {
+            "line": 7061,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 1238,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::effect_owner_fence::tests::hia_routes_retain_native_owner_admission_and_never_relaunch_an_existing_binding",
+            "raw": "2026-12-13T02:50:06.7943715Z         PASS [   0.007s] (1238/2749) hepta-runtime mcp::runtime::effect_owner_fence::tests::hia_routes_retain_native_owner_admission_and_never_relaunch_an_existing_binding"
+          },
+          {
+            "line": 8291,
+            "status": "PASS",
+            "seconds": 0.075,
+            "ordinal": 2468,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::server::server_tests::hia_registered_execution_routes_keep_selection_out_of_caller_arguments",
+            "raw": "2026-12-13T02:53:51.9758781Z         PASS [   0.075s] (2468/2749) hepta-runtime mcp::server::server_tests::hia_registered_execution_routes_keep_selection_out_of_caller_arguments"
+          },
+          {
+            "line": 8292,
+            "status": "PASS",
+            "seconds": 0.075,
+            "ordinal": 2469,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::server::server_tests::hia_registered_native_arm_owner_routes_keep_selection_out_of_caller_arguments",
+            "raw": "2026-12-13T02:53:52.0508863Z         PASS [   0.075s] (2469/2749) hepta-runtime mcp::server::server_tests::hia_registered_native_arm_owner_routes_keep_selection_out_of_caller_arguments"
+          },
+          {
+            "line": 8293,
+            "status": "PASS",
+            "seconds": 0.078,
+            "ordinal": 2470,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::server::server_tests::hia_registered_router_metadata_matches_the_reviewed_catalog",
+            "raw": "2026-12-13T02:53:52.1290775Z         PASS [   0.078s] (2470/2749) hepta-runtime mcp::server::server_tests::hia_registered_router_metadata_matches_the_reviewed_catalog"
+          }
+        ]
+      },
+      "trust12": {
+        "rows": [
+          {
+            "line": 7021,
+            "status": "PASS",
+            "seconds": 0.008,
+            "ordinal": 1198,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::config::tests::execution_ssh_trust_default_is_omitted_and_explicit_none_normalizes_identically",
+            "raw": "2026-12-13T02:50:06.4828964Z         PASS [   0.008s] (1198/2749) hepta-runtime mcp::runtime::config::tests::execution_ssh_trust_default_is_omitted_and_explicit_none_normalizes_identically"
+          },
+          {
+            "line": 7022,
+            "status": "PASS",
+            "seconds": 0.008,
+            "ordinal": 1199,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::config::tests::execution_ssh_trust_is_in_normalized_policy_and_file_configuration_identity",
+            "raw": "2026-12-13T02:50:06.4913891Z         PASS [   0.008s] (1199/2749) hepta-runtime mcp::runtime::config::tests::execution_ssh_trust_is_in_normalized_policy_and_file_configuration_identity"
+          },
+          {
+            "line": 7023,
+            "status": "PASS",
+            "seconds": 0.008,
+            "ordinal": 1200,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::config::tests::execution_ssh_trust_is_paired_and_rejects_invalid_fixed_values",
+            "raw": "2026-12-13T02:50:06.4995856Z         PASS [   0.008s] (1200/2749) hepta-runtime mcp::runtime::config::tests::execution_ssh_trust_is_paired_and_rejects_invalid_fixed_values"
+          },
+          {
+            "line": 8189,
+            "status": "PASS",
+            "seconds": 0.008,
+            "ordinal": 2366,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_cancellation_drops_real_snapshot_without_detached_continuation",
+            "raw": "2026-12-13T02:53:18.6840496Z         PASS [   0.008s] (2366/2749) hepta-runtime mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_cancellation_drops_real_snapshot_without_detached_continuation"
+          },
+          {
+            "line": 8190,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 2367,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_expired_request_never_enters_transport_submission",
+            "raw": "2026-12-13T02:53:18.6910331Z         PASS [   0.007s] (2367/2749) hepta-runtime mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_expired_request_never_enters_transport_submission"
+          },
+          {
+            "line": 8191,
+            "status": "PASS",
+            "seconds": 0.007,
+            "ordinal": 2368,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_none_preserves_direct_argv_and_has_no_snapshot",
+            "raw": "2026-12-13T02:53:18.6978890Z         PASS [   0.007s] (2368/2749) hepta-runtime mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_none_preserves_direct_argv_and_has_no_snapshot"
+          },
+          {
+            "line": 8192,
+            "status": "PASS",
+            "seconds": 2.009,
+            "ordinal": 2369,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_original_deadline_drops_real_snapshot_before_continuation",
+            "raw": "2026-12-13T02:53:20.7075588Z         PASS [   2.009s] (2369/2749) hepta-runtime mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_original_deadline_drops_real_snapshot_before_continuation"
+          },
+          {
+            "line": 8193,
+            "status": "PASS",
+            "seconds": 0.009,
+            "ordinal": 2370,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_rejects_drift_and_retains_original_snapshot_bytes",
+            "raw": "2026-12-13T02:53:20.7168827Z         PASS [   0.009s] (2370/2749) hepta-runtime mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_rejects_drift_and_retains_original_snapshot_bytes"
+          },
+          {
+            "line": 8194,
+            "status": "PASS",
+            "seconds": 0.009,
+            "ordinal": 2371,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_rejects_empty_oversized_and_partial_selection",
+            "raw": "2026-12-13T02:53:20.7259717Z         PASS [   0.009s] (2371/2749) hepta-runtime mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_rejects_empty_oversized_and_partial_selection"
+          },
+          {
+            "line": 8195,
+            "status": "PASS",
+            "seconds": 0.008,
+            "ordinal": 2372,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_rejects_links_special_files_and_permissive_modes",
+            "raw": "2026-12-13T02:53:20.7342697Z         PASS [   0.008s] (2372/2749) hepta-runtime mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_rejects_links_special_files_and_permissive_modes"
+          },
+          {
+            "line": 8196,
+            "status": "PASS",
+            "seconds": 0.008,
+            "ordinal": 2373,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_selects_only_the_immutable_private_snapshot",
+            "raw": "2026-12-13T02:53:20.7418891Z         PASS [   0.008s] (2373/2749) hepta-runtime mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_selects_only_the_immutable_private_snapshot"
+          },
+          {
+            "line": 8197,
+            "status": "PASS",
+            "seconds": 0.013,
+            "ordinal": 2374,
+            "total": 2749,
+            "binary": "hepta-runtime",
+            "name": "mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_snapshot_is_held_by_the_original_transport_owner",
+            "raw": "2026-12-13T02:53:20.7547093Z         PASS [   0.013s] (2374/2749) hepta-runtime mcp::runtime::ssh::execution_trust::tests::execution_ssh_trust_snapshot_is_held_by_the_original_transport_owner"
+          }
+        ]
+      },
+      "prior_push_failed_fixture": [
+        {
+          "line": 8320,
+          "status": "PASS",
+          "seconds": 0.107,
+          "ordinal": 2497,
+          "total": 2749,
+          "binary": "hepta-runtime",
+          "name": "mcp::weight_artifact::cohort::tests::cancelled_rpc_retains_both_owner_guard_and_store_lock_through_late_rename",
+          "raw": "2026-12-13T02:54:04.6931385Z         PASS [   0.107s] (2497/2749) hepta-runtime mcp::weight_artifact::cohort::tests::cancelled_rpc_retains_both_owner_guard_and_store_lock_through_late_rename"
+        }
+      ],
+      "summary": {
+        "line": 8574,
+        "raw": "2026-12-13T02:54:18.9860840Z      Summary [ 285.064s] 2749 tests run: 2749 passed, 34 skipped"
+      },
+      "command": {
+        "line": 5770,
+        "raw_lines": [
+          "2026-12-13T02:26:02.8044954Z \u001b[36;1mcargo nextest run --locked --all-targets --no-default-features \\\u001b[0m",
+          "2026-12-13T02:26:02.8045554Z \u001b[36;1m  --test-threads 1 --retries 0 --no-fail-fast\u001b[0m",
+          "2026-12-13T02:26:02.8087079Z shell: /usr/bin/bash -e {0}"
+        ]
+      }
+    }
+  ],
+  "release": {
+    "binary_sha256": "c1f3a2379763c37624e5c54b18d6e9c1a7cd58c5a6bf8011bb7efd6a01d40d92",
+    "json_original_rows": [
+      {
+        "line": 8919,
+        "original_json_utf8": "{\"phase\":\"runtime_copy_verified\",\"unix_ns\":1797131118658159033,\"monotonic_ns\":5704311747989,\"sha256\":\"c1f3a2379763c37624e5c54b18d6e9c1a7cd58c5a6bf8011bb7efd6a01d40d92\"}",
+        "raw": "2026-12-13T03:05:18.6585223Z {\"phase\":\"runtime_copy_verified\",\"unix_ns\":1797131118658159033,\"monotonic_ns\":5704311747989,\"sha256\":\"c1f3a2379763c37624e5c54b18d6e9c1a7cd58c5a6bf8011bb7efd6a01d40d92\"}"
+      },
+      {
+        "line": 8920,
+        "original_json_utf8": "{\"phase\":\"baseline_mcp_worker_succeeded\",\"unix_ns\":1797131118733695803,\"monotonic_ns\":5704387283997,\"owner_pid\":84499}",
+        "raw": "2026-12-13T03:05:18.7339334Z {\"phase\":\"baseline_mcp_worker_succeeded\",\"unix_ns\":1797131118733695803,\"monotonic_ns\":5704387283997,\"owner_pid\":84499}"
+      },
+      {
+        "line": 8921,
+        "original_json_utf8": "{\"phase\":\"owned_worker_sigstop_confirmed\",\"unix_ns\":1797131118750088421,\"monotonic_ns\":5704403676536,\"worker_pid\":84511,\"worker_start_ticks\":570440}",
+        "raw": "2026-12-13T03:05:18.7502364Z {\"phase\":\"owned_worker_sigstop_confirmed\",\"unix_ns\":1797131118750088421,\"monotonic_ns\":5704403676536,\"worker_pid\":84511,\"worker_start_ticks\":570440}"
+      },
+      {
+        "line": 8922,
+        "original_json_utf8": "{\"phase\":\"cancellation_observed\",\"unix_ns\":1797131118771595642,\"monotonic_ns\":5704425183686,\"passed\":true,\"elapsed_seconds\":0.021472536}",
+        "raw": "2026-12-13T03:05:18.7718710Z {\"phase\":\"cancellation_observed\",\"unix_ns\":1797131118771595642,\"monotonic_ns\":5704425183686,\"passed\":true,\"elapsed_seconds\":0.021472536}"
+      },
+      {
+        "line": 8923,
+        "original_json_utf8": "{\"phase\":\"same_owner_recovery_succeeded\",\"unix_ns\":1797131118782408473,\"monotonic_ns\":5704435996687}",
+        "raw": "2026-12-13T03:05:18.7826179Z {\"phase\":\"same_owner_recovery_succeeded\",\"unix_ns\":1797131118782408473,\"monotonic_ns\":5704435996687}"
+      },
+      {
+        "line": 8924,
+        "original_json_utf8": "{\"qualified\":true,\"qualification\":\"/home/runner/work/_temp/rea-javascript-cancellation/qualification.json\",\"qualification_sha256\":\"7d341056436e09ab660041f88edab5c14db7c065d1ae4f0dddeb70fcf64eda5c\",\"cleanup\":{\"worker_present_before_harness_cleanup\":false,\"manual_worker_sigkill_sent\":false,\"worker_proc_absent_before_parent_close\":true,\"parent_alive_before_close\":true,\"owner_children_before_close\":[],\"parent\":{\"owner_pid\":84499,\"shutdown\":\"stdin_eof\",\"exit_code\":0,\"owner_reaped\":true,\"reader_threads_joined\":true,\"reader_errors\":[]},\"observed_worker_absent_at_end\":true}}",
+        "raw": "2026-12-13T03:05:18.8141977Z {\"qualified\":true,\"qualification\":\"/home/runner/work/_temp/rea-javascript-cancellation/qualification.json\",\"qualification_sha256\":\"7d341056436e09ab660041f88edab5c14db7c065d1ae4f0dddeb70fcf64eda5c\",\"cleanup\":{\"worker_present_before_harness_cleanup\":false,\"manual_worker_sigkill_sent\":false,\"worker_proc_absent_before_parent_close\":true,\"parent_alive_before_close\":true,\"owner_children_before_close\":[],\"parent\":{\"owner_pid\":84499,\"shutdown\":\"stdin_eof\",\"exit_code\":0,\"owner_reaped\":true,\"reader_threads_joined\":true,\"reader_errors\":[]},\"observed_worker_absent_at_end\":true}}"
+      },
+      {
+        "line": 9108,
+        "original_json_utf8": "{\"report\": \"/home/runner/work/_temp/mcp-diagnostic-backpressure/report.json\", \"bytes\": 5613, \"sha256\": \"fb26b7846985865bcb56df028fd2918ab99e66bbcef52044a1211a1bae7310a6\", \"status\": \"PASS\", \"all_replies_before_stderr_release\": true, \"source_commit\": \"23aa91f83e29c2da9f7cf70516b797fdf91fac92\", \"image_sha256\": \"c1f3a2379763c37624e5c54b18d6e9c1a7cd58c5a6bf8011bb7efd6a01d40d92\", \"case_summary\": [{\"trace_enabled\": false, \"before_release_elapsed_ns\": 52394585, \"after_release_elapsed_ns\": 223117, \"actual_audit_trace_seen\": false, \"dispatch_refused\": true, \"returncode\": 0, \"error\": null}, {\"trace_enabled\": true, \"before_release_elapsed_ns\": 51549306, \"after_release_elapsed_ns\": 82084, \"actual_audit_trace_seen\": true, \"dispatch_refused\": true, \"returncode\": 0, \"error\": null}]}",
+        "raw": "2026-12-13T03:05:21.2606050Z {\"report\": \"/home/runner/work/_temp/mcp-diagnostic-backpressure/report.json\", \"bytes\": 5613, \"sha256\": \"fb26b7846985865bcb56df028fd2918ab99e66bbcef52044a1211a1bae7310a6\", \"status\": \"PASS\", \"all_replies_before_stderr_release\": true, \"source_commit\": \"23aa91f83e29c2da9f7cf70516b797fdf91fac92\", \"image_sha256\": \"c1f3a2379763c37624e5c54b18d6e9c1a7cd58c5a6bf8011bb7efd6a01d40d92\", \"case_summary\": [{\"trace_enabled\": false, \"before_release_elapsed_ns\": 52394585, \"after_release_elapsed_ns\": 223117, \"actual_audit_trace_seen\": false, \"dispatch_refused\": true, \"returncode\": 0, \"error\": null}, {\"trace_enabled\": true, \"before_release_elapsed_ns\": 51549306, \"after_release_elapsed_ns\": 82084, \"actual_audit_trace_seen\": true, \"dispatch_refused\": true, \"returncode\": 0, \"error\": null}]}"
+      }
+    ],
+    "raw_json_handling": "Original UTF8 JSON retained; no unsafe nanosecond reserialization.",
+    "artifact_api": {
+      "total_count": 3,
+      "artifacts": [
+        {
+          "id": 16652852496,
+          "node_id": "MDg6QXJ0aWZhY3QxNjY1Mjg1MjQ5Ng==",
+          "name": "rea-js-cancellation-runtime-head-ci-19cf4c05652763f4224c696e0671e5c2c13f8dd5-1",
+          "size_in_bytes": 12358,
+          "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/artifacts/16652852496",
+          "archive_download_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/artifacts/16652852496/zip",
+          "expired": false,
+          "digest": "sha256:d52f06bddcdf54993ed9b516e7dbbf7b2d44f6c343e3b28febd88f70e8d144a0",
+          "created_at": "2026-12-13T03:05:19Z",
+          "updated_at": "2026-12-13T03:05:19Z",
+          "expires_at": "2026-12-27T03:05:19Z",
+          "workflow_run": {
+            "id": 49050340835,
+            "repository_id": 1400900949,
+            "head_repository_id": 1400900949,
+            "head_branch": "fix/cohort-owner-fixture-flush-a6095",
+            "head_sha": "23aa91f83e29c2da9f7cf70516b797fdf91fac92"
+          }
+        },
+        {
+          "id": 16652478902,
+          "node_id": "MDg6QXJ0aWZhY3QxNjY1MjQ3ODkwMg==",
+          "name": "rea-zip-preview-19cf4c05652763f4224c696e0671e5c2c13f8dd5-1",
+          "size_in_bytes": 5376,
+          "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/artifacts/16652478902",
+          "archive_download_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/artifacts/16652478902/zip",
+          "expired": false,
+          "digest": "sha256:9c5771476d6353e83a825bbd57a0d4f9952a8718b34716d9b278e7a0e4997332",
+          "created_at": "2026-12-13T03:05:20Z",
+          "updated_at": "2026-12-13T03:05:20Z",
+          "expires_at": "2026-12-27T03:05:20Z",
+          "workflow_run": {
+            "id": 49050340835,
+            "repository_id": 1400900949,
+            "head_repository_id": 1400900949,
+            "head_branch": "fix/cohort-owner-fixture-flush-a6095",
+            "head_sha": "23aa91f83e29c2da9f7cf70516b797fdf91fac92"
+          }
+        },
+        {
+          "id": 16652394269,
+          "node_id": "MDg6QXJ0aWZhY3QxNjY1MjM5NDI2OQ==",
+          "name": "mcp-diagnostic-backpressure-runtime-head-ci-19cf4c05652763f4224c696e0671e5c2c13f8dd5-1",
+          "size_in_bytes": 5386,
+          "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/artifacts/16652394269",
+          "archive_download_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/artifacts/16652394269/zip",
+          "expired": false,
+          "digest": "sha256:47d6bcfb692a53ee2f7579411fb07f39aa7f3deb1ae4bbac2ecfffb882270f3d",
+          "created_at": "2026-12-13T03:05:21Z",
+          "updated_at": "2026-12-13T03:05:21Z",
+          "expires_at": "2026-12-27T03:05:21Z",
+          "workflow_run": {
+            "id": 49050340835,
+            "repository_id": 1400900949,
+            "head_repository_id": 1400900949,
+            "head_branch": "fix/cohort-owner-fixture-flush-a6095",
+            "head_sha": "23aa91f83e29c2da9f7cf70516b797fdf91fac92"
+          }
+        }
+      ]
+    },
+    "artifact_zip_downloaded": false
+  },
+  "qualification_scope": {
+    "exact_23aa_pr_lane_only": true,
+    "prospective_merge_qualified_here": false,
+    "audited_pair_qualified_here": false,
+    "selected_trust_live": false,
+    "arm64_target_execution": false,
+    "old_b5af_push_failure_preserved": true
+  },
+  "actions": {
+    "new_tests": 0,
+    "reruns": 0,
+    "cancellations": 0,
+    "ref_writes": 0
+  }
+}

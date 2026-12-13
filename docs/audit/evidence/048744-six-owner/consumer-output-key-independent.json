@@ -1,0 +1,383 @@
+{
+  "schema": "hepta.audit.consumer-output-key-fix.independent-review.v1",
+  "reviewer": "verifier_platform_audit",
+  "reviewed_at_utc": "2026-12-13 03:01:34 UTC",
+  "conclusion": "NO_CONFIRMED_STATIC_BLOCKER",
+  "scope": "Independent immutable Git/V8 source and evidence review; no product execution or qualification.",
+  "subjects": {
+    "fix_bundle": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "bytes": 1270053,
+      "sha256": "bf6c8171209d5ea6e146d6db5c2f6b859a68f303dc22df99ea8362e4895c4042",
+      "git_blob": "7801322f2be85a6989c4109a9acf5dfd3ce22885"
+    },
+    "original_failure_bundle": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "bytes": 143276,
+      "sha256": "95cb832f1c790283ffe01f29ed12d8efa2b60d748216a8d3c524ba4289e38c24",
+      "git_blob": "6d63d5dd2e7ec4f0a3569768b66464aa77d38029"
+    },
+    "original_log": {
+      "git_blob": "12e44b01cdb56e5850080e53a9f16104df7eb790",
+      "new_log_download": false
+    },
+    "original_commit": "dc77a35d14dba210949cdfcbeb375b06372a6c17",
+    "original_tree": "a42c813daacdeb28de725b06ba60479846cd3ede",
+    "original_run": 49052079042,
+    "original_job": 150883271450,
+    "attempt": 1,
+    "candidate": {
+      "tree": "543d2e27ccc1acddc074204533b61b7fd779bcfc",
+      "sole_parent": "dc77a35d14dba210949cdfcbeb375b06372a6c17",
+      "branch": "audit/retained-consumer-bd2-python-mode-a6095",
+      "publish_with_expected_sha": "dc77a35d14dba210949cdfcbeb375b06372a6c17",
+      "new_commit": null,
+      "new_run": null,
+      "enabled_text_unreferenced": true,
+      "no_ref_written": true
+    },
+    "strict_patch": {
+      "bytes": 5332,
+      "sha256": "687c9b35a24046b638c5a57de6f3cfa91f02d117e0811018dd73ce616b534732",
+      "git_blob": "6ff637c6cb70c7c7d9e9d87f65d311b494cd2650",
+      "changed_paths": 5,
+      "hunks": 7
+    }
+  },
+  "actual_before_readback": {
+    "commit_api": {
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/dc77a35d14dba210949cdfcbeb375b06372a6c17",
+      "bytes": 1592,
+      "sha256": "0343d6cbb08431536a419b12bdc1a85ff8b88c75065cb68cf5238218bc9c8502",
+      "git_blob": "2a60ae069443b91e810c3b8209cec0a12f465dfc",
+      "raw": "{\"sha\":\"dc77a35d14dba210949cdfcbeb375b06372a6c17\",\"node_id\":\"C_kwDOVVyclNoAKGRjNzdhMzVkMTRkYmEyMTA5NDljZGZjYmViMzc1YjA2MzcyYTZjMTc\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/dc77a35d14dba210949cdfcbeb375b06372a6c17\",\"html_url\":\"https://github.com/TrillionniumFoundation/Hepta/commit/dc77a35d14dba210949cdfcbeb375b06372a6c17\",\"author\":{\"name\":\"Qian QI\",\"email\":\"102159240+ProfHepta@users.noreply.github.com\",\"date\":\"2026-12-13T01:37:22Z\"},\"committer\":{\"name\":\"Qian QI\",\"email\":\"102159240+ProfHepta@users.noreply.github.com\",\"date\":\"2026-12-13T01:37:22Z\"},\"tree\":{\"sha\":\"a42c813daacdeb28de725b06ba60479846cd3ede\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/a42c813daacdeb28de725b06ba60479846cd3ede\"},\"message\":\"audit: tighten owned runner Python mode before unchanged consumer guards\\n\\nRetain full before and after interpreter bytes and stat around one same-FD 0777-to-0755 change on the fixed isolated runner path. Preserve original tool guards, official metadata method, budgets, and failed-attempt evidence.\\n\\nRoot review: 9a80d0c0f99fd554028682f965277669834ed1ab\\nIndependent review: 5569c2d64201cf7b9d046993cb8409c29cc3b20b\",\"parents\":[{\"sha\":\"1e3c63583ff2166d003de70f60bd9fe431b63175\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/1e3c63583ff2166d003de70f60bd9fe431b63175\",\"html_url\":\"https://github.com/TrillionniumFoundation/Hepta/commit/1e3c63583ff2166d003de70f60bd9fe431b63175\"}],\"verification\":{\"verified\":false,\"reason\":\"unsigned\",\"signature\":null,\"payload\":null,\"verified_at\":null}}"
+    },
+    "tree_api": {
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/a42c813daacdeb28de725b06ba60479846cd3ede?recursive=1",
+      "bytes": 3545,
+      "sha256": "b9f99e29c5f79d4d705f0dca62ad99db1d94cc95535b21f65e4fe0e11cbab720",
+      "git_blob": "3b0e35f6f1f6335570658342f8617fa3e9191479",
+      "raw": "{\"sha\":\"a42c813daacdeb28de725b06ba60479846cd3ede\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/a42c813daacdeb28de725b06ba60479846cd3ede\",\"tree\":[{\"path\":\".github\",\"mode\":\"040000\",\"type\":\"tree\",\"sha\":\"f37cee8bc46365ff9369b99d915dca0c75dce903\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/f37cee8bc46365ff9369b99d915dca0c75dce903\"},{\"path\":\".github/workflows\",\"mode\":\"040000\",\"type\":\"tree\",\"sha\":\"dc820be12ed68eb73b444440210031a4c1d307c7\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/dc820be12ed68eb73b444440210031a4c1d307c7\"},{\"path\":\".github/workflows/hia-retained-consumer-metadata-a6095.yml\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"7b785c6de4a288fa8ca77ca9954f50fdca2eb6cf\",\"size\":3667,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/7b785c6de4a288fa8ca77ca9954f50fdca2eb6cf\"},{\"path\":\"audit-controller\",\"mode\":\"040000\",\"type\":\"tree\",\"sha\":\"13daf24c6afcb00f348b7af915e1544b5192a395\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/13daf24c6afcb00f348b7af915e1544b5192a395\"},{\"path\":\"audit-controller/authored-input.json\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"46cdcf93d86c04a614fd7f23c3519bf9178513b3\",\"size\":408239,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/46cdcf93d86c04a614fd7f23c3519bf9178513b3\"},{\"path\":\"audit-controller/authored-source-inventory.json\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"03dfc0ee0fb2985d03ccb7582d6a24af23340c68\",\"size\":542502,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/03dfc0ee0fb2985d03ccb7582d6a24af23340c68\"},{\"path\":\"audit-controller/metadata-plan.json\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"400797d357e0dbb9131b03fdbec89e203b73ba13\",\"size\":6454,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/400797d357e0dbb9131b03fdbec89e203b73ba13\"},{\"path\":\"audit-controller/method-manifest.json\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"8be6fab8cff7a85700902dde77b110cb053695b9\",\"size\":2453,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/8be6fab8cff7a85700902dde77b110cb053695b9\"},{\"path\":\"audit-controller/prepare_retained_consumer_contract_v1.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"0576e61d19a70483d1d45782392278e86d1d44ed\",\"size\":22098,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/0576e61d19a70483d1d45782392278e86d1d44ed\"},{\"path\":\"audit-controller/retained_consumer_hosted_collect_v1.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"f1dc917810fa981b50a87870fec9727c50de99b5\",\"size\":23614,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/f1dc917810fa981b50a87870fec9727c50de99b5\"},{\"path\":\"audit-controller/retained_consumer_hosted_common_v1.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"04c746abbb0ffcc5bdf95306677d7e84fede92c0\",\"size\":25567,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/04c746abbb0ffcc5bdf95306677d7e84fede92c0\"},{\"path\":\"audit-controller/retained_consumer_hosted_prepare_v1.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"aa245f26348b4c1492df33b82a37deccfb24eacb\",\"size\":19861,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/aa245f26348b4c1492df33b82a37deccfb24eacb\"},{\"path\":\"audit-controller/source-authority-paths.json\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"7a25d6c352fa9633a566ee9a4d06913f9289589a\",\"size\":45744,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/7a25d6c352fa9633a566ee9a4d06913f9289589a\"}],\"truncated\":false}"
+    },
+    "all_five_changed_before_blobs_full_GET_and_exact": true,
+    "all_ten_before_contents_bound_to_actual_tree_by_exact_Git_blob": true,
+    "unchanged_five_not_redownloaded_when_identical_bytes_already_available": true
+  },
+  "reconstruction": {
+    "strict_hunk_replay": {
+      "files": [
+        {
+          "path": ".github/workflows/hia-retained-consumer-metadata-a6095.yml",
+          "hunks": 1,
+          "added": false
+        },
+        {
+          "path": "audit-controller/metadata-plan.json",
+          "hunks": 1,
+          "added": false
+        },
+        {
+          "path": "audit-controller/method-manifest.json",
+          "hunks": 3,
+          "added": false
+        },
+        {
+          "path": "audit-controller/retained_consumer_hosted_common_v1.py",
+          "hunks": 1,
+          "added": false
+        },
+        {
+          "path": "audit-controller/retained_consumer_hosted_prepare_v1.py",
+          "hunks": 1,
+          "added": false
+        }
+      ],
+      "totalHunks": 7,
+      "before_tree": "a42c813daacdeb28de725b06ba60479846cd3ede",
+      "after_tree": "543d2e27ccc1acddc074204533b61b7fd779bcfc"
+    },
+    "all_after_lengths_sha256_git_blobs_checked": true,
+    "true_NUL_tree_rebuilt_for_before_and_after": true,
+    "complete_file_count": 10,
+    "changed_files": [
+      {
+        "path": ".github/workflows/hia-retained-consumer-metadata-a6095.yml",
+        "mode": "100644",
+        "before": {
+          "bytes": 3667,
+          "sha256": "7ce9aa6590a4ad4d0959822b3f9b2cace377c8babb881fdc5ec401230380af3e",
+          "git_blob": "7b785c6de4a288fa8ca77ca9954f50fdca2eb6cf"
+        },
+        "after": {
+          "bytes": 3664,
+          "sha256": "9c4e9a71cbbcb68250a49675cde20d6060cf89ec21994ca09847837d65a96eae",
+          "git_blob": "c3235ced5f1d8e14905ffe383fb49f397c1ce7bb"
+        },
+        "actual_before_blob_get_matches": true
+      },
+      {
+        "path": "audit-controller/metadata-plan.json",
+        "mode": "100644",
+        "before": {
+          "bytes": 6454,
+          "sha256": "f309f8022c44bcd8a9c63a0f242313d7f9c5e04946af8ca0eff7d1c11a54c330",
+          "git_blob": "400797d357e0dbb9131b03fdbec89e203b73ba13"
+        },
+        "after": {
+          "bytes": 6454,
+          "sha256": "33f338adb74c8d7185993ad86888a7239a696e555ae1f784461f65d60a3d230a",
+          "git_blob": "8f8edf90f37599adb4825da4e790d3fa67f7e76e"
+        },
+        "actual_before_blob_get_matches": true
+      },
+      {
+        "path": "audit-controller/method-manifest.json",
+        "mode": "100644",
+        "before": {
+          "bytes": 2453,
+          "sha256": "73ea3413083f93b5829306e9b37247907019f66cbb99e67c19455fed2cb89436",
+          "git_blob": "8be6fab8cff7a85700902dde77b110cb053695b9"
+        },
+        "after": {
+          "bytes": 2453,
+          "sha256": "75b1d5dc8c272074533796c496bfa68eb0c8b8d261993fbcd63465eb744bf53a",
+          "git_blob": "0b34775527f97b0b3f8fa5f83a728581477a8e14"
+        },
+        "actual_before_blob_get_matches": true
+      },
+      {
+        "path": "audit-controller/retained_consumer_hosted_common_v1.py",
+        "mode": "100644",
+        "before": {
+          "bytes": 25567,
+          "sha256": "2abbed033fc049c09d5b2b36c10759ee2c2068e9e2db02561b07a359fa8794c5",
+          "git_blob": "04c746abbb0ffcc5bdf95306677d7e84fede92c0"
+        },
+        "after": {
+          "bytes": 25567,
+          "sha256": "a42a4176f98fe0836490fe36b2ce96142eb1621fa0ebad60c29103f0862498d7",
+          "git_blob": "c19bd0744810557b191c2171dfff955fb39e2852"
+        },
+        "actual_before_blob_get_matches": true
+      },
+      {
+        "path": "audit-controller/retained_consumer_hosted_prepare_v1.py",
+        "mode": "100644",
+        "before": {
+          "bytes": 19861,
+          "sha256": "2901c616bc3e63a177a647262f9757e389c6e38bc6107665ef53e0f43335ed7a",
+          "git_blob": "aa245f26348b4c1492df33b82a37deccfb24eacb"
+        },
+        "after": {
+          "bytes": 19858,
+          "sha256": "8031d0d40599f83a79d85e5bdf67460f3322ab0fde33ef44e564e7e0369faef5",
+          "git_blob": "b41b5f95b26c59d977c5bbb7ca300ba3ebe9c763"
+        },
+        "actual_before_blob_get_matches": true
+      }
+    ],
+    "unchanged_files": [
+      {
+        "path": "audit-controller/authored-input.json",
+        "bytes": 408239,
+        "sha256": "4b92ec661dc2f188257cfc959bbcc4b2744af9bc2f50933b62e78fddb8421a02",
+        "git_blob": "46cdcf93d86c04a614fd7f23c3519bf9178513b3"
+      },
+      {
+        "path": "audit-controller/authored-source-inventory.json",
+        "bytes": 542502,
+        "sha256": "cf3d057545d7cc1fd7e771fdf280c3a8857e56183263191e267e9cc6feb35a85",
+        "git_blob": "03dfc0ee0fb2985d03ccb7582d6a24af23340c68"
+      },
+      {
+        "path": "audit-controller/prepare_retained_consumer_contract_v1.py",
+        "bytes": 22098,
+        "sha256": "399fa07d49d8b1aaaf8e057d43bf8932c93c232482849f10f68df9ebb89fb4ca",
+        "git_blob": "0576e61d19a70483d1d45782392278e86d1d44ed"
+      },
+      {
+        "path": "audit-controller/retained_consumer_hosted_collect_v1.py",
+        "bytes": 23614,
+        "sha256": "5dbb7f2de31e4a6eb51090aacf684692edba21d5641e8fbf2bd9b1b0b4b7e170",
+        "git_blob": "f1dc917810fa981b50a87870fec9727c50de99b5"
+      },
+      {
+        "path": "audit-controller/source-authority-paths.json",
+        "bytes": 45744,
+        "sha256": "85aa9548f1f7fc4f49af29810e2c56a2dbd87248f9c99fa540e24f28b6d26b6e",
+        "git_blob": "7a25d6c352fa9633a566ee9a4d06913f9289589a"
+      }
+    ],
+    "method_manifest_entries_checked": [
+      {
+        "path": ".github/workflows/hia-retained-consumer-metadata-a6095.yml",
+        "exact": true
+      },
+      {
+        "path": "audit-controller/authored-input.json",
+        "exact": true
+      },
+      {
+        "path": "audit-controller/authored-source-inventory.json",
+        "exact": true
+      },
+      {
+        "path": "audit-controller/metadata-plan.json",
+        "exact": true
+      },
+      {
+        "path": "audit-controller/prepare_retained_consumer_contract_v1.py",
+        "exact": true
+      },
+      {
+        "path": "audit-controller/retained_consumer_hosted_collect_v1.py",
+        "exact": true
+      },
+      {
+        "path": "audit-controller/retained_consumer_hosted_common_v1.py",
+        "exact": true
+      },
+      {
+        "path": "audit-controller/retained_consumer_hosted_prepare_v1.py",
+        "exact": true
+      },
+      {
+        "path": "audit-controller/source-authority-paths.json",
+        "exact": true
+      }
+    ],
+    "manifest_covers_all_nine_other_paths_exactly": true,
+    "manifest_self_digest_not_required": true
+  },
+  "original_failure_review": {
+    "seven_inline_original_bytes_checks": [
+      {
+        "path": "evidence/collection/validation-failure.json",
+        "bytes": 883,
+        "sha256": "72f06b37e0186bac540ab6770ab1085f8c56f33e1abab1db6bb865d67f348476",
+        "git_blob": "213608aece6f0db07c4ad414e4b56b54aab8cdaf",
+        "exact": true
+      },
+      {
+        "path": "evidence/preparation/failure.json",
+        "bytes": 41260,
+        "sha256": "cc3d1f7c8578524f1e2933e67341e8c012d8973fc0b148467d66ba5526d0e21b",
+        "git_blob": "f71dbf18a7e02ffaf67fcfa7953a81039a17173a",
+        "exact": true
+      },
+      {
+        "path": "evidence/preparation/python-mode-repair/after.json",
+        "bytes": 2849,
+        "sha256": "6adacf83ab521960ad90f8c4e5837a645b6a1ade1844de4fc22f92d0d7cfd7dc",
+        "git_blob": "beaacdd1fd3968cd8aae9a6f93bfc797d273e5a3",
+        "exact": true
+      },
+      {
+        "path": "evidence/preparation/python-mode-repair/before.json",
+        "bytes": 1846,
+        "sha256": "95c0d78e51ef1517075d0ad9029d4f11728b97c72cb200a54ccb37113b2d1976",
+        "git_blob": "e675b51c2def345b805162b7f19f15ab56cf81d3",
+        "exact": true
+      },
+      {
+        "path": "evidence/preparation/python-mode-repair/receipt.json",
+        "bytes": 3191,
+        "sha256": "c8b01a73e205b9557e6ed470c8a6616f64bac475b696dd6352581562dde86da9",
+        "git_blob": "2881306dd36bbf090ed5e909630784e50df79bfe",
+        "exact": true
+      },
+      {
+        "path": "evidence/preparation/summary.json",
+        "bytes": 40047,
+        "sha256": "56ffef631dc0b40966b0dc250108fdf122be15eb01db581ff8b31e3fb84e890f",
+        "git_blob": "bc7353a950e3b6ceaaafc22c305232a52de25ccd",
+        "exact": true
+      },
+      {
+        "path": "evidence/prepared-source.json",
+        "bytes": 9636,
+        "sha256": "cf833e38b54340ee9f623aed9b986cb75d67cced638284af830076d852335d91",
+        "git_blob": "2d7452cdb76bf6e8bc7ae6fbca67eecd1e4de053",
+        "exact": true
+      }
+    ],
+    "actual_error": "ValueError: one output field",
+    "exact_call": "c.github_output(\"prepared_sha256\", c.identity(c.wire(prepared))[\"sha256\"])",
+    "exact_guard": "re.fullmatch(\"[a-z_]+\", name) and \"\\n\" not in value and \"\\r\" not in value",
+    "cause": "The output key contains decimal digits, which the original guard correctly rejects.",
+    "original_prepare": "failure",
+    "original_generation": "skipped",
+    "original_collector": "failure",
+    "original_upload": "success",
+    "original_job_result": "failure",
+    "pre_output_summary_PREPARED_is_not_actual_step_success": true,
+    "reported_command_count": 21,
+    "all_reported_command_returncodes_zero_and_not_timed_out": true,
+    "raw_command_streams_independently_read": false,
+    "python_mode_receipt_status": "MODE_TIGHTENED_NOT_QUALIFIED",
+    "receipt_modes": {
+      "before": "0777",
+      "after": "0755",
+      "uid": 1001,
+      "nlink": 1,
+      "bytes": 17856
+    },
+    "receipt_reports_full_binary_bytes_unchanged": true,
+    "binary_artifact_bytes_independently_read": false,
+    "old_failure_is_preserved": true
+  },
+  "findings": [
+    {
+      "id": "OUTPUT_KEY",
+      "status": "CLOSED_IN_SOURCE",
+      "evidence": "Prepare emits prepared_sha; workflow PREPARED_SHA reads steps.prepare.outputs.prepared_sha; the unchanged collector verifies this 64-character digest against original prepared-source bytes.",
+      "guard_preserved": "The complete github_output body is byte-identical. All output names remain task, generation_binding and prepared_sha; newline, owned-regular-single-link output-file and remaining-deadline guards are unchanged.",
+      "static_reason": "prepared_sha consists solely of lowercase ASCII letters and underscore; prepared_sha256 does not."
+    },
+    {
+      "id": "PARENT_CHAIN",
+      "status": "CONSISTENT",
+      "evidence": "Both metadata-plan.controller_parent and common.CONTROLLER_PARENT equal dc77. The actual before commit tree is a42c and its own parent is 1e3. New candidate has not been created; sole parent and expected-old CAS are dc77.",
+      "product_unchanged": "Consumer bd2e/ac7 and producer 048/146b identities are unchanged; controller ancestry is not a product qualification."
+    },
+    {
+      "id": "MANIFEST",
+      "status": "CONSISTENT",
+      "evidence": "All nine non-manifest paths match exact bytes/SHA256/Git blob. Only workflow/common/prepare/plan entries change; manifest is the fifth changed path."
+    },
+    {
+      "id": "BOUNDARIES",
+      "status": "UNCHANGED",
+      "evidence": "Original generation wrapper, collector, authored input, authored inventory and source-authority paths are byte-identical. The official commands, two rounds/check-only/final seven publication paths, private readers, fixed-tool guard and mode-repair logic are unchanged.",
+      "budgets": {
+        "whole_seconds": 90,
+        "command_seconds": 30,
+        "capture_cleanup_seconds": 3
+      },
+      "failure_semantics": "Always-run collector retains original outcomes; prepare/generation failure or missing digest cannot be upgraded to success. Original failure remains separately preserved."
+    }
+  ],
+  "execution": {
+    "new_AST": 0,
+    "new_tests": 0,
+    "new_generation": 0,
+    "new_processes": 0,
+    "h_calls": 0,
+    "new_CI": 0,
+    "ref_mutations": 0,
+    "new_qualification": false,
+    "performed": [
+      "Git immutable reads",
+      "UTF-8 byte and SHA256/Git-object checks",
+      "strict diff replay in V8",
+      "complete ten-file Git-tree reconstruction",
+      "static call/consumer and original inline-evidence inspection"
+    ]
+  },
+  "limitations": [
+    "No runtime behavior of the new controller is claimed; subsequent actual metadata must pass independently.",
+    "The reported 21 command statuses and Python before/after receipt were inspected; the 42 command streams and binary artifact bytes were not independently fetched.",
+    "No new seven-path product tree, 22-object production, Mac result or Android result is established.",
+    "The candidate is enabled text in an unreferenced review bundle; only Root may create the new commit and CAS the existing controller branch."
+  ]
+}
