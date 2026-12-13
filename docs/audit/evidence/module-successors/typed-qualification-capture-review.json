@@ -1,0 +1,234 @@
+{
+  "schema": "hepta.audit.root-typed-hosted-capture-review.v2",
+  "status": "STATIC_BLOCKER_CLOSED_DISABLED_NO_PRODUCT_QUALIFICATION",
+  "basis": {
+    "v1_blob": "5d1c83aa1b1d037f6fb0264a51362c038f5c5eda",
+    "v1_independent": "6445def8edbc8eaed53814c217e0b9e320c4fc21",
+    "v2_blob": "d75050d7ee055e3381cb559b2ba6532e8770807c",
+    "v2_bytes": 211034,
+    "v2_sha256": "8ff4a1d81f9a87a3eed20df801bb2b584374ea9383dbbf10da0a9152d924ffcd",
+    "v2_independent": "55c216acb51c5c26cb925dad37f08ad51cdbd2d3"
+  },
+  "original_static_finding": {
+    "status": "CONFIRMED_STATIC_STARTUP_BLOCKER_NOT_EXECUTED",
+    "draft": "5d1c83aa1b1d037f6fb0264a51362c038f5c5eda",
+    "product_owner": {
+      "commit": "bd2e6a9bdb44a1a40f9eecb2eb55f3af7329c3ab",
+      "path": "tools/hia_selfhost_process_owner.py",
+      "bytes": 17601,
+      "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+      "git_blob": "6f600ab75894859b9840c0311cc8891a67b6c53a",
+      "maximum_qualification_seconds": 180
+    },
+    "draft_transport_values": {
+      "source32": 135,
+      "cold": 210,
+      "native6": 195
+    },
+    "finding": "The draft passes 210 and 195 as run_owned qualification_seconds; actual product run_owned rejects values above180 before launching. Preserve product and six original gates. A separately reviewed external transport wrapper is required.",
+    "executed": false,
+    "product_changes": false
+  },
+  "root_checks": [
+    {
+      "path": "audit-controller/github_typed_qualification_collect_v1.py",
+      "hunks": 1,
+      "bytes": 15875,
+      "sha256": "de5a619b5bcfb8b73a9b783b826e4b3cd30a527f62eb93f9aa243e13b6bfe588",
+      "git_blob": "93810e1e6c9f4574d7ea0c91e9de613c76669517"
+    },
+    {
+      "path": "audit-controller/github_typed_qualification_context_v1.py",
+      "hunks": 1,
+      "bytes": 21662,
+      "sha256": "ce646378f510f699fe9c749ecb09a883253b8ba8730d4be9e7720f3c625f309f",
+      "git_blob": "e67fad8ed7fc0c3914a4587ac589e0ca59987254"
+    },
+    {
+      "path": "audit-controller/github_typed_qualification_driver_v1.py",
+      "hunks": 2,
+      "bytes": 21874,
+      "sha256": "ac5c7ea49a74ec565e40f8298e7b2df5545035f092f94df8d36f6a2e9517cbdd",
+      "git_blob": "e500da86c58d4b6d64eb50c7506d5f78836c5d4f"
+    },
+    {
+      "path": "audit-controller/method-manifest.json",
+      "hunks": 2,
+      "bytes": 2489,
+      "sha256": "2c4467bd5d5db94ca1908dc1a7812c032f70c9676b51e5ede452dac28b9e97d5",
+      "git_blob": "f9e39b238d9d3c25781d94a6d5f7da30c2828125"
+    }
+  ],
+  "source_review": {
+    "v1_new_adapters_full_read": true,
+    "real_product_owner_full_read": true,
+    "v2_delta_full_read": true,
+    "six_original_gate_bodies_byte_identical": true,
+    "nine_other_files_byte_identical": true,
+    "computed_controller_tree": "159f86dad0266b29168ed258ff40be341db1f6ac",
+    "outer_capture_independent_of_product_180_second_ceiling": true,
+    "inner_formal_owner_required_and_unchanged": true,
+    "outer_custody_scope": "own leader and both raw pipes only; no subreaper/ECHILD/descendant-custody claim",
+    "late_flush_or_failed_step_never_pass": true
+  },
+  "independent_review": {
+    "schema": "hepta.audit.independent-typed-hosted-capture-review.v2",
+    "status": "NO_CONFIRMED_STATIC_BLOCKER_IN_REVIEWED_REVISION",
+    "reviewer": "verifier_platform_audit",
+    "basis": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "review_blob": "d75050d7ee055e3381cb559b2ba6532e8770807c",
+      "bytes": 211034,
+      "sha256": "8ff4a1d81f9a87a3eed20df801bb2b584374ea9383dbbf10da0a9152d924ffcd",
+      "original_review_blob": "5d1c83aa1b1d037f6fb0264a51362c038f5c5eda",
+      "original_independent_review": "6445def8edbc8eaed53814c217e0b9e320c4fc21"
+    },
+    "operations": {
+      "Git_read": true,
+      "V8_exact_byte_and_text_replay": true,
+      "Python_AST": false,
+      "Python_execution": false,
+      "source_tests": false,
+      "cold": false,
+      "native": false,
+      "solver": false,
+      "h": false,
+      "CI": false,
+      "ref_mutations": false
+    },
+    "identity": {
+      "controller_tree": "159f86dad0266b29168ed258ff40be341db1f6ac",
+      "strict_paths": 4,
+      "strict_hunks": 6,
+      "all13_complete_files_verified": true,
+      "all9_declared_unchanged_byte_identical": true,
+      "all6_original_gate_files_byte_identical_to_original_ef3c_v2": true,
+      "manifest_all10_method_identities_match": true,
+      "original_short_index_prefixes_validated_against_exact_blob_ids": true,
+      "checker_header_expansion_is_not_a_change_to_original_patch": true
+    },
+    "closed_finding": {
+      "id": "TYPED-HOST-TRANSPORT-180-01",
+      "original_preserved": true,
+      "original_static_condition": "The original controller passed cold=210/native=195 as product run_owned qualification_seconds, exceeding the immutable product maximum180 before dispatch.",
+      "revision": "The outer driver now uses a separate Popen and raw-pipe capture. No outer import or call of product run_owned remains.",
+      "product_owner_unchanged": true,
+      "formal_accepted_owner_predicate_byte_identical": true
+    },
+    "capture_review": {
+      "path": "audit-controller/github_typed_qualification_context_v1.py",
+      "functions": [
+        "accepted_capture",
+        "capture_entry"
+      ],
+      "own_leader_and_pipes_only": true,
+      "watchdogs": {
+        "source32": 135,
+        "cold": 210,
+        "native6": 195
+      },
+      "cleanup_seconds": 3,
+      "one_shared_capture_cleanup_deadline": true,
+      "timeout_streams": "Keep each latest non-None cumulative TimeoutExpired output/stderr independently; never concatenate prefixes. Later non-None drain results replace that stream.",
+      "success_requires": [
+        "actual returncode0",
+        "no timeout",
+        "observed exit before original capture deadline",
+        "both pipe EOF",
+        "own leader reaped",
+        "same exact dispatch artifact reference",
+        "actual phase and exact watchdog",
+        "no capture exception",
+        "elapsed including retained raw stream writes within watchdog"
+      ],
+      "scope_limits": [
+        "No subreaper or ECHILD claim for outer capture.",
+        "No complete descendant inventory or containment claim.",
+        "Timeout cleanup signals only its own Popen leader; formal owner remains the unchanged inner launcher/observer.",
+        "Any capture timeout/error/incomplete EOF or late write is a failed outer entry and stops the chain; it cannot substitute for the actual formal owner."
+      ]
+    },
+    "chain_review": {
+      "prior_driver": "Uses the new capture predicate, original dispatch schema, phase/cwd, limits, prepared/binding and stdout/stderr references; original artifact bytes are reread.",
+      "collector": "Requires actual original four step outcomes, exact argv reconstructed from phase/binding/current method directory, request==dispatch, capture stream refs, independent unchanged formal owner and actual raw summaries.",
+      "formal_limits": {
+        "source_seconds": 120,
+        "cold_seconds": 180,
+        "native_seconds": 180,
+        "native_command_seconds": 150,
+        "compiler_seconds": 20,
+        "own_ELF_and_u64_child_seconds": 2,
+        "cleanup_seconds": 3,
+        "cold_capture_watchdog_seconds": 195
+      },
+      "original_summary_fields_reviewed": [
+        "Source32 tree/tests_run/test_ids/binding_sha256/zero anomalies",
+        "Native6 source_tree/current cold and compiler/test_command_seconds150/compiler_child_seconds20/selection and retained fixture manifest",
+        "Cold source_tree/formal_outcome/actual owner/11 outer checks/5049 nested checks/38 complete phases/1040 source closure/full raw reports and actual six generations"
+      ],
+      "single_fresh_cold": true,
+      "matching_native_from_current_chain_only": true,
+      "final_flush_deadline_checks_unchanged": true,
+      "late_failure_marker_or_failed_GitHub_step_refuses_collection": true
+    },
+    "unchanged_scope": {
+      "product_parent": "bd2e6a9bdb44a1a40f9eecb2eb55f3af7329c3ab",
+      "parent_tree": "ac7b49753e4df6bd04a03503cbd3432778d7bce0",
+      "actual_host_observation_not_private_identity": true,
+      "source_export_HEAD_honestly_unborn": true,
+      "private_index_and_live_HEAD_index_guards_retained": true,
+      "full_Core_source_CI_status": "DEFERRED_TO_ORIGINAL_SOURCE_CI/PENDING; not accepted as PASS",
+      "prepare_workflow_plan_byte_identical": true
+    },
+    "not_established": {
+      "controller_commit": null,
+      "product_commit": null,
+      "product_tree": null,
+      "metadata_job_final_outcome": null,
+      "actual_run_ids": null,
+      "qualification_pass": false
+    },
+    "disposition": "The confirmed outer-budget static blocker is closed in this revision. No additional confirmed static blocker was found in this incremental review or the preserved prior review of collector q fields and original six-method linkage. Disabled plan and workflow remain disabled; binding and actual execution require separate root action."
+  },
+  "limits": {
+    "source_seconds": 120,
+    "cold_seconds": 180,
+    "native_seconds": 180,
+    "native_command_seconds": 150,
+    "compiler_seconds": 20,
+    "own_ELF_and_u64_child_seconds": 2,
+    "cleanup_seconds": 3,
+    "cold_capture_watchdog_seconds": 195
+  },
+  "not_established": {
+    "controller_commit": null,
+    "actual_typed_product_commit": null,
+    "actual_typed_product_tree": null,
+    "metadata_job_final_outcome": null,
+    "new_source_cold_native_qualification": false,
+    "full_Core_CI": false,
+    "general_module_ABI": false,
+    "selfhost_core_closure": false
+  },
+  "actual_metadata": {
+    "controller": "a57d439744de2051eddc4e6a6cb4c706312b7063",
+    "run": 49033231157,
+    "job": 150821924805,
+    "last_observation": "queued",
+    "runner_name": "",
+    "steps_observed": 0,
+    "queue_cause": "UNKNOWN",
+    "rerun_or_cancel_issued": false
+  },
+  "operations": {
+    "source_read": true,
+    "strict_patch_replay": true,
+    "python": false,
+    "tests": false,
+    "cold": false,
+    "native": false,
+    "CI_launch": false,
+    "refs": false
+  },
+  "disposition": "Accept static adapter revision only. Keep plan and workflow disabled until original metadata terminal receipts and actual product identities are available. Original v1 remains preserved."
+}

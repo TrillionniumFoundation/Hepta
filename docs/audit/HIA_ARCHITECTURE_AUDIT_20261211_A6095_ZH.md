@@ -1,7 +1,7 @@
 # HIA 全仓架构审计与实施结果
 
 审计日期：2026-12-11（America/New_York；执行记录同时保留 UTC）。
-后续状态快照：2026-12-12T21:59:00Z。Keyword已发布并通过原始Source；Typed已按真实父树重基；Runtime新metadata失败已定位。最新实施见第14节，工作顺序见第12节。较早各节保留各自时间、源码与原始失败，其中的过往待办不代表当前状态。
+后续状态快照：2026-12-12T23:56:07Z。Keyword 两个原始 Core 工作流完整通过；Runtime b5af 已发布且两模式原始 95 项 HIA 测试通过；Typed 原 metadata 失败待定位。最新实施见第 15 节。较早各节保留各自源码、时间和原始失败，不代表当前待办。
 
 核心架构结论固定于 Hepta **a7a68d6f06dac75012c8d49970a3984231c27a42** 和 hepta-runtime **c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876**；后继 Runtime 修复 **46ee84c1810709fa28b0791a64f13d8303ffe542** 与 Hepta CLI 控制修复 **c6d8ea6d0a6406a43aaa4227992510ee8f3374d3** 的独立状态见第 11 节。这份文档与公开证据是独立的文档提交；不会把文档提交或后继提交当成已运行原资格的源码身份。
 
@@ -823,3 +823,59 @@ Root及独立复核分别重建修改。方法仅两文件／五hunks变化：�
 
 但部署catalog61325aad不同于审计候选，不能推断部署commit。随后原资源、backend、language三次首段请求均返回MCP超时，无正文或应用终态；没有重试、candidate、emit、evaluate、adopt或SSH探测。只能确认manifest发现成功，不能确认定义已交付，也不能把超时解释为语言能力缺失。[发现原件](evidence/runtime-93269/live-discovery.json)、[三次原超时](evidence/runtime-93269/live-discovery-original-timeouts.json)。
 
+
+## 15. 原始完整 CI、Runtime 发布与剩余资格
+
+本节快照为 2026-12-12T23:56:07Z。材料读取、源码发布、测试通过和设备执行分别记录，不互相替代。
+
+### 15.1 Keyword 原始门完成
+
+bd2/ac7 的原 PR run49028317004 与 push run49028262987 均已完整成功，各含 Source26 步、Native82 步；82 是工作流步骤数。完整 PR Native 日志 538,844 字节已保全、全文回读，实际 prospective merge e1a98dbc 的树等于 ac7。matching cold、模块矩阵及普通调用链均在原作业内通过，metadata 原 PENDING 原件不改写。Formal、NDU 通过，NDU 仅证明其有限机制。这闭合专用 Keyword 切片，不证明一般模块 ABI、资源语义和全语言自举。
+
+[Native 核对](evidence/module-successors/keyword-original-native-ci.json)、[完整日志](evidence/module-successors/keyword-original-native-ci.log)。
+
+### 15.2 Runtime 六组件接口发布，HIA95 两模式通过
+
+[Runtime b5af / PR459](https://github.com/TrillionniumFoundation/hepta-runtime/pull/459) 实际父为 93269，完整树 46cca9 含 5,365 文件、163,747,206 字节、13 处修改；完整树及各源字节已核实。实际格式化 25 hunks、142 处引用已独立审阅。既有 11 项 HIA 工具及默认 v1/v2 保留，v3 显式携带六组 manifest/digest 并绑定 048 producer。
+
+[原 run49039216282](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49039216282) / job150841336792 成功，完整日志明确 checkout b5af。all-features/no-default-features 各运行同一组 95 个 HIA 测试，均 0 failed/0 ignored，不能宣传为 190 个不同测试。105,054 字节原日志已回读；artifact 名称中的 merge 字符串不能覆盖实际 checkout。
+
+原 b498 失败保留；后续 58581 的 prepare/metadata 成功与 collector/job 失败分别保存。固定原件重建及实际格式化审阅支持源码发布，不把原 collector FAIL 改写为 PASS；原 parent 错字仅用外部 erratum 对账。
+
+Source136 专用 controller 仍禁用审阅，四组 11/90/29/6、mapper exit0、parity OPEN/exit3。原 180/60/3 秒及尾部保留 15 秒不变；不重复已通过的 HIA95 编译。新 broad、common/audited、Trust12、二进制及 stdio 各取自身真实结果，旧 93269 资格不转移。REA 仍为 229 OPEN/0 qualified/NOT_REVERIFIED。
+
+[发布核对](evidence/runtime-successors/six-owner-publication-root.json)、[实际格式化与调用者](evidence/runtime-successors/six-owner-actual-formatted-callers.json)、[原 HIA95](evidence/runtime-successors/six-owner-original-hia95-ci.json)、[原日志](evidence/runtime-successors/six-owner-original-hia95-ci.log)。
+
+### 15.3 Typed 原 metadata 失败，产品父仍未知
+
+[原 run49033231157](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49033231157) / job150821924805 的 prepare 成功、metadata 与 inline collector 失败、artifact 上传成功。产品 commit/tree 仍为空。两次巨大原日志下载均 Transport closed，无日志正文，首因 UNKNOWN。
+
+只读 controller15a44a / run49041608406 仅取固定原 artifact16643979658，不重跑资格。固定 reader/decoder 已审；128 成员、32 MiB raw、16 MiB 单件、5 MiB ZIP 上限不变。若首次真实原件不满足限制，保留拒绝后依据实际中央目录考虑精确例外，不静默扩限。
+
+另一个尚未执行的资格适配器存在静态问题：外层 210/195 秒被传给最高接受 180 秒的产品 owner。现已将外层改为独立进程领导者和原始管道捕获，Source120/cold180/Native150、whole180、cleanup3 等原边界不变。这不是已经证实的原 metadata 失败原因。13 作者文件、六份正式方法及真实产品资格仍待原 metadata 成功。
+
+[原失败/API/读取错误](evidence/module-successors/typed-original-metadata-failure.json)、[外层捕获静态修复](evidence/module-successors/typed-qualification-capture-review.json)。
+
+### 15.4 048 原大报告读全，新平台任务已发布
+
+只读 carrier54ea 成功。Root 从完整原日志还原 3,374,633 字节 ZIP，核全部 9 成员长度、CRC 和摘要。原 33,390,025 字节 qualification.json 已全文读取：5,049 true 检查、1,017 源文件、38 成功阶段、6 generations，原 B1=B2=B3 相同；报告明确 whole_HIA_language_self_hosted=false、compiler_correctness_formally_proved=false。原外层 130.895563233 秒与 nested 自报时间分别保存，不替换为私有较短观察。读取旧材料没有新增资格。[完整 nested 核对](evidence/048744-six-owner/complete-original-nested-read.json)。
+
+新 producer eb657a / run49041774631 已发布，唯父 048，完整 11 文件树已核实；启用只更新实际原件身份及 workflow 输入摘要。新 runner 必须实际观察环境、工具所有权、完整源闭包。54 条历史路径按原字节 create-only 材料化，不声称与历史连续 custody。计划 22 个新 ARM 对象不等于设备执行。
+
+Consumer 六份作者源码已独立复核；官方契约 metadata controller68f303 / run49042561230 已发布，唯父 bd2。只在原 90/30/3 边界内核实际完整源清单、官方生成两轮和 check-only。最终七路径和产品树待原运行给出；Source8、Mac/Android 执行和新 Runtime 配对均未通过，历史 868 输入不转移。
+
+[Producer 启用](evidence/048744-six-owner/hosted-subject-producer-activation.json)、[Consumer metadata 启用](evidence/048744-six-owner/retained-consumer-metadata-activation.json)。
+
+### 15.5 实际编译器 helper-v2 完整作者稿
+
+15 路径、32 hunks 已 Root 严格重构并独立复核，采用实际编译器 f96 integer_type、f98 scalar_type 原函数体及 read/write/trap effects；f98 实际调用 f96。新增比较、布尔/select 六种纯操作及明确 v2 槽 ABI、签名/effect 覆盖。原 v1 ABI、生成器和容量保持。
+
+新测试检查 E8/PLT32、unsigned 高位、两侧布尔/select、v1/v2 隔离、warm custody、full-u64 observer。Source5/Native4 只是尚未加载执行的定义数；三代机器码、完整 u64 输出等均为待检验条件。依赖尚未生成的实际 Typed 产品父，不使用预测树造产品提交。没有 AST、正式生成、cold 或 native 执行。一般 CFG、内存、资源、递归及全后端迁移仍未闭合。[完整静态核对](evidence/module-successors/compiler-helper-v2-root.json)。
+
+### 15.6 执行次序与文档旧基线
+
+并行推进 Typed 原失败定位、Source136 controller 审查和缺失门、新平台 producer/consumer 实际材料、b5af 其余原 CI；实际 Typed 产品父成立后继续 helper-v2。每个结果保留真实源码、原运行及失败边界。
+
+旧文档 push Core49032350390 的 Source 成功，Native 的 test_explicit_target_parsing_keeps_selected_arm_emission_refused 失败：期待 native helper selections，实际返回 selected backend requires target x86_64-unknown-linux-gnu。它属于文档分支继承的旧源码，不是 bd2/b5af 新回归；另一个原 PR Core 仍在执行。本批文档不改写原结果。
+
+此批仅新增报告和证据，所有路径须核在源码资格闭包外。文档提交使用 GitHub 官方支持的 [skip ci] 避免再次触发同一批长期源码作业；它不会产生通过结果，required checks 可能保持 Pending。PR 保持 draft，不合并 main，不激活部署。
