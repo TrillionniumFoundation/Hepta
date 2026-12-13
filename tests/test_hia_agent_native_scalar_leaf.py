@@ -242,7 +242,7 @@ class NativeLeafAgentTests(unittest.TestCase):
                 result = self.client.call("hia_emit", session.arguments(
                     candidate=candidate, backend_profile=session.backend, output_kind="shared",
                     codegen=codegen, verification_receipts=[]), expected_status="rejected")
-            self.assertIn(result["error"]["code"], {"E_HIA_SELFHOST_PROFILE", "E_HIA_REJECTED"})
+            self.assertIn(result["error"]["code"], {"E_HIA_SELFHOST_PROFILE", "E_HIA_NATIVE_LEAF"})
 
     def test_fresh_semantic_refutation_has_no_load_or_call(self):
         from hepta.hia_agent_runner import run_native_batch

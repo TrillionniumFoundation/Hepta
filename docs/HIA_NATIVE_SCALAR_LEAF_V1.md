@@ -22,6 +22,10 @@ live intervals: an operand used at an operation cannot share that operation's
 destination register, even if this is the operand's last use. Dead values can
 share a later definition's register.
 
+The public Core API retains its existing 128-byte ASCII identifier limit.
+The native binary frame has its own 192-byte export-name bound, tested directly
+without broadening Core admission.
+
 The HIA producer independently validates the serialized frame, references,
 register tags, live intervals, operation inventory, constant bounds, reserved
 fields, and export name before writing output. The host verifies Core and the

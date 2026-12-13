@@ -16,6 +16,8 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'docs/HIA_AGENT_SELFHOST_SCALAR_LEAF_V1.md',
+    'tests/test_hia_agent_native_scalar_leaf.py',
     'docs/HIA_NATIVE_SCALAR_LEAF_V1.md',
     'examples/hia_bootstrap/scalar_leaf_native.hepta',
     'tools/generate_hia_scalar_leaf_native.py',

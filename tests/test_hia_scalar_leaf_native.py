@@ -277,11 +277,16 @@ class NativeScalarLeafConsumerTests(unittest.TestCase):
     def test_maximum_operation_and_export_name_boundaries_are_actual_objects(self):
         core, mapping = bounded_chain(64)
         self.assert_all_u8(core, mapping, lambda value: value + 63, "maximum-operations")
-        named, registers = fixture(name="x" * 192)
+        # Core identifiers stop at 128 bytes; the raw HIA frame separately
+        # admits 192 and is exercised without Core by the frame test module.
+        named, registers = fixture(name="x" * 128)
         image = self.image(named, registers)
-        self.assertEqual(image.export, "x" * 192)
+        self.assertEqual(image.export, "x" * 128)
         self.assertEqual(image.object_bytes, emit_scalar_leaf(
             named, machine_plan=plan_for(named, registers)).object_bytes)
+        overlong, overlong_mapping = fixture(name="x" * 129)
+        with self.assertRaisesRegex(ValueError, "E_HIA_NAME"):
+            plan_for(overlong, overlong_mapping)
         too_many, too_many_mapping = bounded_chain(65)
         with self.assertRaises(ValueError):
             self.emit(too_many, plan_for(too_many, too_many_mapping))

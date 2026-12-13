@@ -224,7 +224,8 @@ PROOF_CHECKER = obj({
                    'compositional_scalar_effect', 'context_budget_exhausted',
                    'checked_explicit_machine_choices', 'canonical_lowering_unsupported',
                    'complete_native_rederivation', 'independent_safe_core_machine_validation',
-                   'independent_selfhost_scalar_shared_validation'),
+                   'independent_selfhost_scalar_shared_validation',
+                   'independent_selfhost_scalar_leaf_validation'),
     'installation': INSTALLATION,
     'native_selection_sha256': SHA,
     'python': obj({'implementation': text(64), 'version': text(64)}),
@@ -588,6 +589,9 @@ validate_case('hia_verify', 'outputSchema', scoped_response, True, 'verify.compl
 shared_scope = copy.deepcopy(scoped_response)
 shared_scope['result']['checks'][0]['checker']['method'] = 'independent_selfhost_scalar_shared_validation'
 validate_case('hia_verify', 'outputSchema', shared_scope, True, 'verify.selfhost_shared_method_shape')
+leaf_scope = copy.deepcopy(scoped_response)
+leaf_scope['result']['checks'][0]['checker']['method'] = 'independent_selfhost_scalar_leaf_validation'
+validate_case('hia_verify', 'outputSchema', leaf_scope, True, 'verify.selfhost_leaf_method_shape')
 shared_scope['result']['checks'][0]['checker']['method'] = 'unqualified_shared_method'
 validate_case('hia_verify', 'outputSchema', shared_scope, False, 'verify.reject_unknown_shared_method')
 bad = copy.deepcopy(scoped_response)
