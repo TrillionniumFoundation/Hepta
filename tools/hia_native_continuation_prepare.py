@@ -1,6 +1,8 @@
 """Prepare the complete current native profile with exact original program inverses."""
 from __future__ import annotations
 import ast
+from contextlib import contextmanager
+from contextvars import ContextVar
 from copy import deepcopy
 from hashlib import sha256
 from types import FunctionType, ModuleType
@@ -188,6 +190,7 @@ EXECUTED_SOURCE = Path(__file__).read_bytes()
 PHASE_INPUTS = tuple(dict.fromkeys((SELF, inputs.SELF, inputs.FIXTURE, inputs.ARCHIVE,
     *inputs.SUPPORT, *inputs.READER_BYTES, AUTHORITY, COLD, TABLE, CATALOG, OWNER,
     'MANIFEST.in', 'tools/hia_selfhost_contract.py')))
+_CONSTRUCTION_SOURCES = ContextVar('native_continuation_construction_sources', default=None)
 
 
 def require(value, message):
@@ -201,13 +204,49 @@ def check_phase_inputs(read, physical_read):
                 'preparation callback substituted a complete author input: ' + name)
 
 
+@contextmanager
+def construction_source_scope():
+    """Share one descriptor owner only while constructing an author namespace."""
+    require(_CONSTRUCTION_SOURCES.get() is None,
+            'native source construction scopes must not overlap')
+    held = []
+    token = _CONSTRUCTION_SOURCES.set(held)
+    try:
+        yield held
+    finally:
+        try:
+            require(_CONSTRUCTION_SOURCES.get() is held and len(held) <= 1,
+                    'complete construction source owner was replaced')
+            if held:
+                require(type(held[0]) is inputs.SourceInputs and held[0].root == ROOT,
+                        'construction source scope belongs to another physical owner')
+                held[0].verify()
+        finally:
+            _CONSTRUCTION_SOURCES.reset(token)
+
+
+def construction_source_owner():
+    held = _CONSTRUCTION_SOURCES.get()
+    require(held is None or type(held) is list and len(held) <= 1,
+            'complete construction source scope differs')
+    if not held:
+        selected = inputs.SourceInputs(ROOT)
+        if held is not None:
+            held.append(selected)
+    else:
+        selected = held[0]
+    require(type(selected) is inputs.SourceInputs and selected.root == ROOT,
+            'construction source owner belongs to another physical domain')
+    return selected
+
+
 def source_selection(read):
     raw = read(inputs.SELF)
     require(inputs.ROOT == ROOT and Path(inputs.__file__).resolve(strict=True) == ROOT / inputs.SELF
             and raw == inputs.EXECUTED_SOURCE and (ROOT / inputs.SELF).read_bytes() == raw,
             'complete native source owner differs from its executing source')
     source.loaded_functions(inputs, raw)
-    selected = inputs.SourceInputs(ROOT)
+    selected = construction_source_owner()
     check_phase_inputs(read, selected.capture.read)
     selected.verify()
     return selected
@@ -449,13 +488,14 @@ def main():
     return preparation().main()
 
 def preparation():
-    capture = _capture()
-    relation(capture.take)
-    raw = _parent(workspace, capture.take)
-    module = encoder._execute(preparation_program(raw), name='tools._scalar_leaf_preparation', path=ROOT / SELF, additions={'_leaf_catalog_pins': _catalog_pins, '_leaf_author_pins': _author_pins, '_leaf_catalogs': _catalogs, '_leaf_authority': _authority, '_leaf_cold_catalog': _cold_catalog, '_leaf_relation_pin': _relation_pin, '_continuation_retained_read': _continuation_retained_read})
-    require(module.PROFILE == PROFILE and module.MODULE == MODULE and (module.SELF == SELF) and (module.TEST == TEST), 'selected preparation public identity differs')
-    capture.verify()
-    return module
+    with construction_source_scope():
+        capture = _capture()
+        relation(capture.take)
+        raw = _parent(workspace, capture.take)
+        module = encoder._execute(preparation_program(raw), name='tools._scalar_leaf_preparation', path=ROOT / SELF, additions={'_leaf_catalog_pins': _catalog_pins, '_leaf_author_pins': _author_pins, '_leaf_catalogs': _catalogs, '_leaf_authority': _authority, '_leaf_cold_catalog': _cold_catalog, '_leaf_relation_pin': _relation_pin, '_continuation_retained_read': _continuation_retained_read})
+        require(module.PROFILE == PROFILE and module.MODULE == MODULE and (module.SELF == SELF) and (module.TEST == TEST), 'selected preparation public identity differs')
+        capture.verify()
+        return module
 
 def _select(first, edits):
     chosen = deepcopy(first)

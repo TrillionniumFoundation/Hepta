@@ -53,6 +53,12 @@ class NativeContinuationPreparationTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(shape(actual[name]), shape(original[name]))
         changed = deepcopy(actual['preparation'])
+        self.assertEqual(len(changed.body), 1)
+        self.assertIsInstance(changed.body[0], ast.With)
+        self.assertEqual(len(changed.body[0].items), 1)
+        self.assertEqual(shape(changed.body[0].items[0].context_expr),
+                         shape(ast.parse('construction_source_scope()', mode='eval').body))
+        changed.body = changed.body[0].body
         data = next(node for node in ast.walk(changed) if isinstance(node, ast.Dict)
                     and any(isinstance(key, ast.Constant) and key.value == '_continuation_retained_read'
                             for key in node.keys))
@@ -113,6 +119,60 @@ class NativeContinuationPreparationTests(unittest.TestCase):
         with patch.object(current.inputs, 'SourceInputs', lambda *args, **kwargs: None):
             with self.assertRaises(ValueError):
                 current.source_selection(lambda name: (ROOT / name).read_bytes())
+
+    def test_construction_scope_shares_one_owner_and_releases_it_before_author_execution(self):
+        made = []
+        class Owner:
+            def __init__(self, root):
+                self.root, self.verified = root, 0
+                made.append(self)
+            def verify(self):
+                self.verified += 1
+        with patch.object(current.inputs, 'SourceInputs', Owner):
+            with current.construction_source_scope():
+                first = current.construction_source_owner()
+                self.assertIs(current.construction_source_owner(), first)
+                self.assertEqual(len(made), 1)
+            self.assertIsNone(current._CONSTRUCTION_SOURCES.get())
+            self.assertEqual(first.verified, 1)
+            with current.construction_source_scope():
+                second = current.construction_source_owner()
+                self.assertIsNot(first, second)
+            self.assertEqual(len(made), 2)
+            self.assertEqual(second.verified, 1)
+            self.assertIsNot(current.construction_source_owner(),
+                             current.construction_source_owner())
+
+    def test_construction_scope_restores_context_on_failure_and_rejects_overlap(self):
+        with self.assertRaisesRegex(RuntimeError, 'author construction refused'):
+            with current.construction_source_scope():
+                with self.assertRaisesRegex(ValueError, 'must not overlap'):
+                    with current.construction_source_scope():
+                        self.fail('nested construction source scope admitted')
+                raise RuntimeError('author construction refused')
+        self.assertIsNone(current._CONSTRUCTION_SOURCES.get())
+
+    def test_construction_scope_terminal_readback_is_mandatory_on_exception(self):
+        verified = []
+        class Owner:
+            def __init__(self, root):
+                self.root = root
+            def verify(self):
+                verified.append(self)
+                raise ValueError('source changed during namespace construction')
+        with patch.object(current.inputs, 'SourceInputs', Owner):
+            with self.assertRaisesRegex(ValueError, 'source changed during namespace construction'):
+                with current.construction_source_scope():
+                    owner = current.construction_source_owner()
+                    raise RuntimeError('construction also failed')
+        self.assertEqual(verified, [owner])
+        self.assertIsNone(current._CONSTRUCTION_SOURCES.get())
+
+    def test_construction_scope_context_replacement_is_refused(self):
+        with self.assertRaisesRegex(ValueError, 'source owner was replaced'):
+            with current.construction_source_scope():
+                current._CONSTRUCTION_SOURCES.set([])
+        self.assertIsNone(current._CONSTRUCTION_SOURCES.get())
 
     def test_unreviewed_parent_and_historical_domain_are_rejected(self):
         with self.assertRaises(ValueError):
