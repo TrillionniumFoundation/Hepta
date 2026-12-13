@@ -1,0 +1,399 @@
+{
+  "schema": "hepta.runtime.later-status-and-idempotency-review.v1",
+  "reviewer": "verifier_platform_audit",
+  "prior_review": {
+    "git_blob": "46a85859e4c551559d8be18a19fe9fbb901aaa5c",
+    "bytes": 53146,
+    "sha256": "169eb54dac16e000f801073e0255593918494af6c89c3ebed53f27bec1a3b590"
+  },
+  "baselines": {
+    "main": "388d6685cab454080ddbe18b1998600a28bb0060",
+    "candidate": "21df9ece5d33ae2267cb434e9152b456469d463d",
+    "live_runtime": null,
+    "historical_runner": null
+  },
+  "evidence_provenance": "Parent reports the live facts. This reviewer reads fixed Git source only and does not request live APIs, original logs or credentials.",
+  "later_status_analysis": {
+    "source": "parent-supplied later original status key inventory",
+    "keys": [
+      "at_unix_ms",
+      "audit_recorded",
+      "automatic_retry",
+      "cancelled",
+      "exit_code",
+      "job_id",
+      "launch_error",
+      "launch_nonce",
+      "state",
+      "terminal_publication_confirmed",
+      "terminal_publication_protocol",
+      "timed_out"
+    ],
+    "asserted_values": {
+      "job_id_matches_original": true,
+      "state": "failed",
+      "exit_code": 127,
+      "terminal_publication_protocol": 1,
+      "terminal_publication_confirmed": true
+    },
+    "absent_fields": [
+      "status_authoritative",
+      "effect_outcome",
+      "outcome",
+      "output_complete",
+      "output_durable",
+      "log_bytes",
+      "log_synced",
+      "log_errors",
+      "log_truncated",
+      "scratch_cleanup"
+    ],
+    "first_failing_source_expression": "status[\"output_complete\"] != true",
+    "line": 85,
+    "source_git_blob": "7c63ebc2564a31a013e7692c06147712a9f81c91",
+    "not_reached": [
+      "nonce validation",
+      "exit-state consistency",
+      "stored/seen/truncation/error/sync checks",
+      "optional scratch_cleanup validation"
+    ],
+    "optional_absence_accepted": [
+      "scratch_cleanup"
+    ],
+    "first_initial_observation_reconstructed": false
+  },
+  "current_interpreter_parent_report": {
+    "private_path_included": false,
+    "current_regular_file": true,
+    "bytes": 8020928,
+    "mode": "0755",
+    "sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+    "independently_read_by_this_reviewer": false,
+    "historical_enoent_unchanged": true
+  },
+  "expected_key_calculation": {
+    "condition": "if the live Runtime uses the reviewed canonical identity algorithm; original key has not been supplied",
+    "canonical_key_input": "{\"readonly_request_sha256\":\"288457d6c23f4c0e6679a7d67014a8f92c05fc3a62a0d8a5eef20c8862ab75c4\",\"tool\":\"hia_describe\"}",
+    "expected_idempotency_key": "hia-agent-a847bcac75e6abdfaf842657b9762ea414371a2dd7fe816022c9d706af9e94b2"
+  },
+  "identity_body_equality": {
+    "equal": true,
+    "bytes": 950,
+    "sha256": "ac7b6da94e03d611730e8aa9cf9edd7a44676ec8ea0d66a1384ae379592e9d7d"
+  },
+  "additional_source_identities": [
+    {
+      "path": "src/mcp/hia_contract.rs",
+      "base": "main",
+      "git_blob": "bc7cd5a8aa1e7b90f46589950aba16b8d47b77cf",
+      "bytes": 11795,
+      "sha256": "b2f4d999b837a1a6874afe46f5c77933cb191792f8355e693c5d72c92a5d931f"
+    },
+    {
+      "path": "src/mcp/runtime/config.rs",
+      "git_blob": "5a56b470e567436de5dc0df00606465e28ca4646",
+      "bytes": 29342,
+      "sha256": "3e35a9741717ae626c8def3225ed7da142e22ba01281762509f2ddc7d1197593"
+    },
+    {
+      "path": "src/mcp/hia_provider_tests.rs",
+      "base": "main",
+      "git_blob": "a6c2a7e9e13b3f9ea9b95768760221bc18d9d400",
+      "bytes": 68186,
+      "sha256": "06e257b486cb042dc41472c574b587316adc762a039c3256acd7cc6736d2a073"
+    },
+    {
+      "path": "src/mcp/hia_provider_tests.rs",
+      "base": "candidate",
+      "git_blob": "9ec1331d3759e716c6ad1a8bfb9545e2e4955252",
+      "bytes": 89287,
+      "sha256": "92e36f0f17112cd57d547cd1e0768a7f8b17e87488ee6b770ad4e4d3d3fabbb6"
+    },
+    {
+      "path": "src/mcp/hia_tool_catalog.json",
+      "git_blob": "e0cbddea9aa36af2a0e02cd9a2aa85d8d48c023f",
+      "bytes": 232780,
+      "sha256": "a2dc2e8b9754ea484c7ec9c3fa3dfb60ba0a45c568cf4f6106183536cdd43807"
+    }
+  ],
+  "describe_schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "section": {
+        "type": "string",
+        "enum": [
+          "manifest",
+          "language",
+          "backend",
+          "examples",
+          "diagnostics",
+          "plans"
+        ]
+      },
+      "language_schema": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "backend_profile": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 192
+      },
+      "cursor": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "max_bytes": {
+        "type": "integer",
+        "minimum": 512,
+        "maximum": 65536
+      }
+    },
+    "required": [
+      "section"
+    ],
+    "additionalProperties": false
+  },
+  "no_worker_profile_operations_in_hia_catalog": [
+    {
+      "name": "hia_describe",
+      "input_property_names": [
+        "section",
+        "language_schema",
+        "backend_profile",
+        "cursor",
+        "max_bytes"
+      ]
+    },
+    {
+      "name": "hia_artifact",
+      "input_property_names": [
+        "catalog_sha256",
+        "request_key",
+        "artifact_profile",
+        "source"
+      ]
+    },
+    {
+      "name": "hia_read",
+      "input_property_names": [
+        "catalog_sha256",
+        "artifact",
+        "cursor",
+        "max_bytes"
+      ]
+    },
+    {
+      "name": "hia_context",
+      "input_property_names": [
+        "catalog_sha256",
+        "request_key",
+        "compiler_profile",
+        "target_profile",
+        "baseline_program",
+        "workload",
+        "objective",
+        "budget"
+      ]
+    },
+    {
+      "name": "hia_inspect",
+      "input_property_names": [
+        "catalog_sha256",
+        "context",
+        "program",
+        "view",
+        "selector",
+        "cursor",
+        "max_bytes"
+      ]
+    },
+    {
+      "name": "hia_candidate",
+      "input_property_names": [
+        "catalog_sha256",
+        "context",
+        "request_key",
+        "change"
+      ]
+    },
+    {
+      "name": "hia_verify",
+      "input_property_names": [
+        "catalog_sha256",
+        "context",
+        "request_key",
+        "candidate",
+        "base_program",
+        "validation_profile",
+        "subject",
+        "claims"
+      ]
+    },
+    {
+      "name": "hia_emit",
+      "input_property_names": [
+        "catalog_sha256",
+        "context",
+        "request_key",
+        "candidate",
+        "backend_profile",
+        "output_kind",
+        "codegen",
+        "verification_receipts"
+      ]
+    },
+    {
+      "name": "hia_evaluate",
+      "input_property_names": [
+        "catalog_sha256",
+        "context",
+        "request_key",
+        "baseline_artifact",
+        "candidate_artifact",
+        "build_receipt",
+        "verification_receipts"
+      ]
+    },
+    {
+      "name": "hia_adopt",
+      "input_property_names": [
+        "catalog_sha256",
+        "context",
+        "request_key",
+        "target_slot",
+        "expected_current",
+        "candidate_artifact",
+        "evaluation_receipt",
+        "verification_receipts"
+      ]
+    },
+    {
+      "name": "hia_rollback",
+      "input_property_names": [
+        "catalog_sha256",
+        "context",
+        "request_key",
+        "target_slot",
+        "expected_current",
+        "retained_generation",
+        "reason"
+      ]
+    }
+  ],
+  "source_excerpts": [
+    {
+      "path": "src/native_observation_wire.rs",
+      "baseline": "main388d",
+      "start": 71,
+      "end": 183,
+      "text": "pub(super) fn terminal_proof(status: &Value, job_id: &str) -> Result<Option<TerminalProof>> {\n\trequire_job_id(status, job_id)?;\n\tlet state = status[\"state\"]\n\t\t.as_str()\n\t\t.context(\"runtime status state missing\")?;\n\tif !matches!(state, \"succeeded\" | \"failed\" | \"cancelled\" | \"timed_out\")\n\t\t|| status[\"status_authoritative\"] == false\n\t\t|| status[\"effect_outcome\"] == \"unknown\"\n\t\t|| status[\"outcome\"] == \"unknown\"\n\t{\n\t\treturn Ok(None);\n\t}\n\tif status[\"terminal_publication_protocol\"] != 1\n\t\t|| status[\"terminal_publication_confirmed\"] != true\n\t\t|| status[\"output_complete\"] != true\n\t\t|| status[\"output_durable\"] != true\n\t{\n\t\tbail!(\"runtime terminal output has no complete durable publication witness\");\n\t}\n\tlet nonce = status[\"launch_nonce\"]\n\t\t.as_str()\n\t\t.context(\"runtime launch nonce missing\")?;\n\tif nonce.len() != 32 || !nonce.bytes().all(|b| b.is_ascii_hexdigit()) {\n\t\tbail!(\"runtime terminal launch nonce invalid\");\n\t}\n\tlet exit_code = i32::try_from(\n\t\tstatus[\"exit_code\"]\n\t\t\t.as_i64()\n\t\t\t.context(\"terminal exit code missing\")?,\n\t)?;\n\tlet timed_out = status[\"timed_out\"]\n\t\t.as_bool()\n\t\t.context(\"terminal timeout flag missing\")?;\n\tlet cancelled = status[\"cancelled\"]\n\t\t.as_bool()\n\t\t.context(\"terminal cancellation flag missing\")?;\n\tlet expected_state = if timed_out {\n\t\t\"timed_out\"\n\t} else if cancelled {\n\t\t\"cancelled\"\n\t} else if exit_code == 0 {\n\t\t\"succeeded\"\n\t} else {\n\t\t\"failed\"\n\t};\n\tif state != expected_state {\n\t\tbail!(\"runtime terminal state and original exit outcome disagree\");\n\t}\n\tlet stream_bytes = |name: &str| -> Result<u64> {\n\t\tlet bytes = status[\"log_bytes\"][name][\"stored\"]\n\t\t\t.as_u64()\n\t\t\t.context(\"terminal stored-byte count missing\")?;\n\t\tif status[\"log_bytes\"][name][\"seen\"].as_u64() != Some(bytes)\n\t\t\t|| status[\"log_truncated\"][name] != false\n\t\t\t|| status[\"log_errors\"].get(name) != Some(&Value::Null)\n\t\t\t|| status[\"log_synced\"][name] != true\n\t\t{\n\t\t\tbail!(\"runtime terminal stream is incomplete, truncated or not durable\");\n\t\t}\n\t\tOk(bytes)\n\t};\n\tOk(Some(TerminalProof {\n\t\tstate: state.to_owned(),\n\t\texit_code,\n\t\tlaunch_nonce: nonce.to_owned(),\n\t\tat_unix_ms: status[\"at_unix_ms\"]\n\t\t\t.as_u64()\n\t\t\t.context(\"terminal publication time missing\")?,\n\t\tstdout_bytes: stream_bytes(\"stdout\")?,\n\t\tstderr_bytes: stream_bytes(\"stderr\")?,\n\t\tscratch_cleanup: scratch_cleanup(status, job_id, nonce)?,\n\t}))\n}\n\nfn scratch_cleanup(status: &Value, job_id: &str, nonce: &str) -> Result<Option<Value>> {\n\tlet Some(value) = status\n\t\t.get(\"scratch_cleanup\")\n\t\t.filter(|value| !value.is_null())\n\telse {\n\t\treturn Ok(None);\n\t};\n\tlet removed = value[\"removed\"]\n\t\t.as_bool()\n\t\t.context(\"scratch removal flag absent\")?;\n\tlet durable = value[\"durable\"]\n\t\t.as_bool()\n\t\t.context(\"scratch durability flag absent\")?;\n\tlet group_stopped = value[\"original_process_group_stopped\"]\n\t\t.as_bool()\n\t\t.context(\"scratch original-group observation absent\")?;\n\tlet reaped = value[\"original_child_reaped\"]\n\t\t.as_bool()\n\t\t.context(\"scratch original-child wait absent\")?;\n\tlet state = value[\"state\"]\n\t\t.as_str()\n\t\t.context(\"scratch cleanup state absent\")?;\n\tif value[\"schema\"] != \"hepta.rea.engine-scratch-cleanup.v1\"\n\t\t|| value[\"job_id\"] != job_id\n\t\t|| value[\"launch_nonce\"] != nonce\n\t\t|| value[\"directory\"] != \"engine-scratch\"\n\t\t|| value[\"device\"].as_u64().is_none()\n\t\t|| value[\"inode\"].as_u64().is_none_or(|n| n == 0)\n\t\t|| value[\"worker_adopted\"].as_bool().is_none()\n\t\t|| !matches!(state, \"removed\" | \"retained\" | \"incomplete\")\n\t\t|| (removed && !(group_stopped && reaped))\n\t\t|| (durable && !removed)\n\t\t|| (state == \"removed\" && !(removed && durable && group_stopped && reaped))\n\t\t|| (state == \"retained\" && (removed || durable))\n\t\t|| (state == \"incomplete\" && (!(group_stopped && reaped) || durable))\n\t{\n\t\tbail!(\"engine scratch receipt is not bound to the original owner and stopped group\");\n\t}\n\tOk(Some(value.clone()))\n"
+    },
+    {
+      "path": "src/mcp/hia_provider.rs",
+      "baseline": "main388d",
+      "start": 26,
+      "end": 70,
+      "text": "#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]\n#[serde(deny_unknown_fields)]\npub struct HiaWorkerProfile {\n\tpub host: String,\n\tpub python_executable: String,\n\t/// Trusted installed Hepta source root. No caller-controlled PYTHONPATH is accepted.\n\tpub working_directory: String,\n\t/// Private store shared by this configured operator authority across sessions.\n\tpub state_root: String,\n\t#[serde(default)]\n\tpub artifact_roots: Vec<String>,\n\t/// Exact sorted source inventory returned by the installed worker's manifest command.\n\tpub worker_sha256: String,\n\tpub backend_sha256: String,\n\tpub catalog_sha256: String,\n\t/// Optional administrator-selected manifest for pinned native helper images.\n\t/// Omitted legacy fields must not change durable profile/request identities.\n\t#[serde(default, skip_serializing_if = \"Option::is_none\")]\n\tpub native_helpers_manifest: Option<String>,\n\t#[serde(default, skip_serializing_if = \"Option::is_none\")]\n\tpub native_helpers_sha256: Option<String>,\n\t/// Select an administrator-pinned producer, independently of native helpers.\n\t/// Explicit leaf delivery requires the leaf manifest; other profiles keep the compiler manifest.\n\t/// The digest pins the exact manifest bytes; the selected manifest pins its native image.\n\t#[serde(default, skip_serializing_if = \"Option::is_none\")]\n\tpub selfhost_compiler_manifest: Option<String>,\n\t#[serde(default, skip_serializing_if = \"Option::is_none\")]\n\tpub selfhost_compiler_sha256: Option<String>,\n\t/// Explicit finite shared delivery; absence preserves the canonical object producer.\n\t#[serde(default, skip_serializing_if = \"Option::is_none\")]\n\tpub selfhost_delivery_profile: Option<String>,\n\t/// Execution is a separate administrator capability; omission preserves existing identities.\n\t#[serde(default, skip_serializing_if = \"Option::is_none\")]\n\tpub selfhost_execution_profile: Option<String>,\n\t#[serde(default = \"default_timeout\")]\n\tpub timeout_seconds: u64,\n\t#[serde(default = \"default_memory\")]\n\tpub memory_max_bytes: u64,\n}\n\nfn default_timeout() -> u64 {\n\t120\n}\nfn default_memory() -> u64 {\n\t1024 * 1024 * 1024\n"
+    },
+    {
+      "path": "src/mcp/hia_provider.rs",
+      "baseline": "main388d",
+      "start": 329,
+      "end": 450,
+      "text": "pub(super) fn prepare_request(\n\tconfig: &RuntimeConfig,\n\ttool: &str,\n\tmut arguments: Value,\n\tworkdir: &Path,\n) -> Result<PreparedRequest> {\n\tvalidate_profile(config)?;\n\thia_contract::validate_input(tool, &arguments)?;\n\tlet transport_arguments_sha256 = sha256(&canonical(&arguments)?);\n\tlet profile = config\n\t\t.hia_worker\n\t\t.as_ref()\n\t\t.context(\"HIA tools are disabled; configure a pinned HIA worker\")?\n\t\t.clone();\n\tif tool != \"hia_describe\"\n\t\t&& tool != \"hia_resource_read\"\n\t\t&& arguments[\"catalog_sha256\"] != profile.catalog_sha256\n\t{\n\t\tbail!(\"HIA catalog changed; discover the current contract before creating a request\");\n\t}\n\tif tool == \"hia_artifact\" {\n\t\tnormalize_capture_path(&mut arguments, workdir, &profile, config)?;\n\t}\n\tlet profile_sha256 = sha256(&canonical(&serde_json::to_value(&profile)?)?);\n\tlet body = json!({\n\t\t\"schema\":\"hia-agent-worker-request-v1\", \"tool\":tool, \"arguments\":arguments,\n\t\t\"profile_sha256\":profile_sha256, \"catalog_sha256\":profile.catalog_sha256,\n\t});\n\tlet request_sha256 = sha256(&canonical(&body)?);\n\tlet worker = WorkerRequest {\n\t\tschema: \"hia-agent-worker-request-v1\".into(),\n\t\ttool: tool.into(),\n\t\targuments,\n\t\trequest_sha256: request_sha256.clone(),\n\t\tprofile_sha256,\n\t\tcatalog_sha256: profile.catalog_sha256.clone(),\n\t};\n\t// Payload and profile are deliberately absent for mutations: an altered\n\t// request with the same tool/key must collide in the durable owner.\n\tlet identity = match worker.arguments.get(\"request_key\").and_then(Value::as_str) {\n\t\tSome(key) => json!({\"tool\":tool,\"key\":key}),\n\t\tNone => json!({\"tool\":tool,\"readonly_request_sha256\":request_sha256}),\n\t};\n\tlet key = format!(\"hia-agent-{}\", sha256(&canonical(&identity)?));\n\tlet mut args = vec![\n\t\t\"-B\".into(),\n\t\t\"-E\".into(),\n\t\t\"-s\".into(),\n\t\t\"-m\".into(),\n\t\t\"hepta.hia_agent_worker\".into(),\n\t\t\"--state-root\".into(),\n\t\tprofile.state_root.clone(),\n\t\t\"--expected-worker-sha256\".into(),\n\t\tprofile.worker_sha256.clone(),\n\t\t\"--expected-backend-sha256\".into(),\n\t\tprofile.backend_sha256.clone(),\n\t\t\"--expected-catalog-sha256\".into(),\n\t\tprofile.catalog_sha256.clone(),\n\t];\n\tfor root in &profile.artifact_roots {\n\t\targs.extend([\"--artifact-root\".into(), root.clone()]);\n\t}\n\tif let (Some(manifest), Some(digest)) = (\n\t\t&profile.native_helpers_manifest,\n\t\t&profile.native_helpers_sha256,\n\t) {\n\t\targs.extend([\n\t\t\t\"--native-helpers-manifest\".into(),\n\t\t\tmanifest.clone(),\n\t\t\t\"--expected-native-helpers-sha256\".into(),\n\t\t\tdigest.clone(),\n\t\t]);\n\t}\n\tif let (Some(manifest), Some(digest)) = (\n\t\t&profile.selfhost_compiler_manifest,\n\t\t&profile.selfhost_compiler_sha256,\n\t) {\n\t\targs.extend([\n\t\t\t\"--selfhost-compiler-manifest\".into(),\n\t\t\tmanifest.clone(),\n\t\t\t\"--selfhost-compiler-sha256\".into(),\n\t\t\tdigest.clone(),\n\t\t]);\n\t}\n\tif let Some(delivery) = &profile.selfhost_delivery_profile {\n\t\targs.extend([\"--selfhost-delivery-profile\".into(), delivery.clone()]);\n\t}\n\tif let Some(execution) = &profile.selfhost_execution_profile {\n\t\targs.extend([\"--selfhost-execution-profile\".into(), execution.clone()]);\n\t}\n\targs.push(\"--request-json-stdin\".into());\n\tlet mut stdin = String::from_utf8(canonical(&serde_json::to_value(&worker)?)?)?;\n\tstdin.push('\\n');\n\tif stdin.len() > MAX_WORKER_BYTES {\n\t\tbail!(\"HIA worker request exceeds 512 KiB\");\n\t}\n\tlet params = ProcessStartParams {\n\t\thost: profile.host.clone(),\n\t\texecutable: profile.python_executable.clone(),\n\t\targs,\n\t\tcwd: Some(profile.working_directory.clone()),\n\t\tenv: BTreeMap::from([\n\t\t\t(\"LC_ALL\".into(), \"C.UTF-8\".into()),\n\t\t\t// Preserve the original caller spelling even when path resolution\n\t\t\t// normalizes a registered SSH URI before sending it to the worker.\n\t\t\t(\n\t\t\t\t\"HIA_TRANSPORT_ARGUMENTS_SHA256\".into(),\n\t\t\t\ttransport_arguments_sha256,\n\t\t\t),\n\t\t]),\n\t\tstdin: Some(stdin),\n\t\ttimeout_seconds: Some(profile.timeout_seconds),\n\t\tidempotency_key: Some(key),\n\t\tnice: Some(0),\n\t\tcpu_quota_percent: Some(100),\n\t\tmemory_max_bytes: Some(profile.memory_max_bytes),\n\t};\n\tOk(PreparedRequest {\n\t\tparams,\n\t\tworker,\n\t\tprofile,\n\t})\n"
+    },
+    {
+      "path": "src/mcp/hia_provider.rs",
+      "baseline": "candidate21df",
+      "start": 76,
+      "end": 96,
+      "text": "\t/// The fixed graph/object/linker composition is seven fields, all present or all absent.\n\t/// Omitted fields preserve the old profile and durable request serialization.\n\t#[serde(default, skip_serializing_if = \"Option::is_none\")]\n\tpub typed_scalar_workspace_profile: Option<TypedScalarWorkspaceProfile>,\n\t#[serde(default, skip_serializing_if = \"Option::is_none\")]\n\tpub typed_scalar_workspace_graph_manifest: Option<String>,\n\t#[serde(default, skip_serializing_if = \"Option::is_none\")]\n\tpub typed_scalar_workspace_graph_manifest_sha256: Option<String>,\n\t#[serde(default, skip_serializing_if = \"Option::is_none\")]\n\tpub typed_scalar_workspace_object_manifest: Option<String>,\n\t#[serde(default, skip_serializing_if = \"Option::is_none\")]\n\tpub typed_scalar_workspace_object_manifest_sha256: Option<String>,\n\t#[serde(default, skip_serializing_if = \"Option::is_none\")]\n\tpub typed_scalar_workspace_linker_manifest: Option<String>,\n\t#[serde(default, skip_serializing_if = \"Option::is_none\")]\n\tpub typed_scalar_workspace_linker_manifest_sha256: Option<String>,\n\t#[serde(default = \"default_timeout\")]\n\tpub timeout_seconds: u64,\n\t#[serde(default = \"default_memory\")]\n\tpub memory_max_bytes: u64,\n}\n"
+    },
+    {
+      "path": "src/mcp/runtime/jobs.rs",
+      "baseline": "main388d",
+      "start": 1749,
+      "end": 1846,
+      "text": "struct RequestBinding<'a> {\n\targs: &'a [String],\n\tcpu_quota_percent: Option<u16>,\n\tcwd: Option<&'a str>,\n\tenv: &'a BTreeMap<String, String>,\n\texecutable: &'a str,\n\thost: &'a str,\n\tmemory_max_bytes: Option<u64>,\n\tnice: Option<u8>,\n\tstdin: Option<&'a str>,\n\ttimeout_seconds: Option<u64>,\n}\nfn request_binding(params: &ProcessStartParams) -> RequestBinding<'_> {\n\tRequestBinding {\n\t\targs: &params.args,\n\t\tcpu_quota_percent: params.cpu_quota_percent,\n\t\tcwd: params.cwd.as_deref(),\n\t\tenv: &params.env,\n\t\texecutable: &params.executable,\n\t\thost: &params.host,\n\t\tmemory_max_bytes: params.memory_max_bytes,\n\t\tnice: params.nice,\n\t\tstdin: params.stdin.as_deref(),\n\t\ttimeout_seconds: params.timeout_seconds,\n\t}\n}\nstruct RequestHashWriter(Sha256);\nimpl Write for RequestHashWriter {\n\tfn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {\n\t\tself.0.update(bytes);\n\t\tOk(bytes.len())\n\t}\n\tfn flush(&mut self) -> std::io::Result<()> {\n\t\tOk(())\n\t}\n}\npub(crate) fn request_digest(params: &ProcessStartParams) -> Result<String> {\n\tlet mut writer = RequestHashWriter(Sha256::new());\n\tserde_json::to_writer(&mut writer, &request_binding(params))?;\n\tlet digest = writer.0.finalize();\n\tlet mut hex = String::with_capacity(64);\n\tconst HEX: &[u8; 16] = b\"0123456789abcdef\";\n\tfor byte in digest {\n\t\thex.push(HEX[(byte >> 4) as usize] as char);\n\t\thex.push(HEX[(byte & 15) as usize] as char);\n\t}\n\tOk(hex)\n}\n\n// Retain the old prefix only for readable legacy metadata. New idempotent\n// requests compare all 256 bits, and legacy bindings never silently relaunch.\nfn fingerprint(digest: &str) -> u64 {\n\tdigest\n\t\t.get(..16)\n\t\t.and_then(|prefix| u64::from_str_radix(prefix, 16).ok())\n\t\t.unwrap_or(0)\n}\nfn verify_reuse_binding(\n\texisting: &JobRecord,\n\tkey: &str,\n\tlegacy_fingerprint: u64,\n\tfull_digest: &str,\n) -> Result<()> {\n\t// Old 64-bit-only records remain inspectable, but do not establish a\n\t// collision-resistant authorization to restart a physical process.\n\tif existing.request_digest.is_none() {\n\t\tbail!(\"legacy idempotency record lacks full request binding; reconcile without replay\");\n\t}\n\tif existing.request_fingerprint != legacy_fingerprint\n\t\t|| existing.request_digest.as_deref() != Some(full_digest)\n\t{\n\t\tbail!(\"idempotency key `{key}` is already bound to a different request\");\n\t}\n\tOk(())\n}\n\nfn admit_observation_only_reuse(record: &JobRecord) -> Result<()> {\n\tmatch record.launch_state.as_str() {\n\t\t\"launched\" => Ok(()),\n\t\t\"pending\" | \"launch_failed\" => bail!(\n\t\t\t\"durable launch outcome indeterminate: reconcile original remote effect without replay\"\n\t\t),\n\t\t_ => bail!(\"unknown durable job launch state; no replay permitted\"),\n\t}\n}\n\nfn matches_request(record: &JobRecord, digest: &str) -> Result<bool> {\n\tlet expected = record.request_digest.as_ref().context(\n\t\t\"legacy idempotency binding lacks a full digest; inspect existing job_id instead of relaunching\",\n\t)?;\n\tOk(expected.as_str() == digest\n\t\t&& verify_reuse_binding(\n\t\t\trecord,\n\t\t\trecord.idempotency_key.as_deref().unwrap_or(\"\"),\n\t\t\tfingerprint(digest),\n\t\t\tdigest,\n\t\t)\n\t\t.is_ok())\n"
+    },
+    {
+      "path": "src/mcp/runtime/jobs.rs",
+      "baseline": "main388d",
+      "start": 3835,
+      "end": 3841,
+      "text": "fn check_binding(record: &JobRecord) -> Result<()> {\n\tlet host = runtime_config()?.host(&record.host)?;\n\tverify_host_binding(record, &host.ssh_target, &host.remote_state_dir)?;\n\tif host.ssh_target != record.ssh_target || host.execution_mode != record.execution_mode {\n\t\tbail!(\"host binding changed; refusing to operate an old job\");\n\t}\n\tOk(())\n"
+    },
+    {
+      "path": "src/mcp/runtime/jobs.rs",
+      "baseline": "main388d",
+      "start": 4072,
+      "end": 4085,
+      "text": "fn reconcile_retry_allowed(record: &JobRecord) -> bool {\n\tif admit_observation_only_reuse(record).is_ok() {\n\t\treturn false;\n\t}\n\t// The administrator-pinned jobctl first checks the same job ID and full\n\t// request digest. Operator helpers never relaunch an uncertain old record.\n\trecord.system_jobctl\n\t\t&& record.execution_mode == ExecutionMode::Isolated\n\t\t&& matches!(record.launch_state.as_str(), \"pending\" | \"launch_failed\")\n}\n\nfn unavailable_status(job_id: &str) -> Value {\n\tjson!({\"job_id\":job_id,\"state\":\"status_unavailable\",\"outcome\":\"unknown\",\n        \"status_authoritative\":false,\"automatic_retry\":false})\n"
+    },
+    {
+      "path": "src/mcp/runtime/jobs.rs",
+      "baseline": "main388d",
+      "start": 4228,
+      "end": 4278,
+      "text": "pub async fn observe_request(params: ProcessStartParams) -> Result<Option<String>> {\n\t// Revoking new execution must not prevent observing a previously admitted\n\t// request. Preserve its original identity, digest and physical binding.\n\tmatch params.idempotency_key.as_deref() {\n\t\tSome(key) if !key.trim().is_empty() && key.len() <= 256 => {}\n\t\t_ => bail!(\"request observation requires its original nonempty idempotency key\"),\n\t}\n\truntime_config()?.host(&params.host)?;\n\tlet lane = start_lock(&params.host, params.idempotency_key.as_deref())?;\n\tlet mut guard = Some(lane.lock().await);\n\tlet key = params\n\t\t.idempotency_key\n\t\t.as_deref()\n\t\t.context(\"request observation requires its original idempotency key\")?;\n\tlet Some(existing) = find_idempotent_async(&params.host, key).await? else {\n\t\treturn Ok(None);\n\t};\n\tlet digest = request_digest(&params)?;\n\tif !matches_request(&existing, &digest)? {\n\t\tbail!(\"idempotency key `{key}` is already bound to a different request\");\n\t}\n\tcheck_binding(&existing)?;\n\t// Even pending isolated/jobctl records are observation-only here. In\n\t// particular, do not use start_job's optional launch reconciliation path.\n\tlet status = read_reuse_status(&existing, false, &mut guard, status_record(&existing, 0)).await;\n\tOk(Some(serde_json::to_string_pretty(&json!({\n\t\t\"observation_only\": true,\n\t\t\"reused\": true,\n\t\t\"retried_launch\": false,\n\t\t\"launch\": null,\n\t\t\"job\": existing,\n\t\t\"status\": status,\n\t}))?))\n}\n\npub async fn start_job(params: ProcessStartParams) -> Result<String> {\n\tstart_job_with_policy(params, true, |_| Ok(())).await\n}\n\n/// Checked native entry never relaunches an existing uncertain binding. Only\n/// a new job can consume this one-shot callback at the actual SSH spawn.\npub(crate) async fn start_job_with_entry<F, G>(\n\tparams: ProcessStartParams,\n\tenter: F,\n) -> Result<String>\nwhere\n\tF: FnOnce(&ProcessStartParams) -> Result<G> + Send + 'static,\n\tG: Send + 'static,\n{\n\tstart_job_with_policy(params, false, enter).await\n}\n"
+    },
+    {
+      "path": "src/mcp/runtime/jobs.rs",
+      "baseline": "main388d",
+      "start": 4290,
+      "end": 4335,
+      "text": "\tlet lane = start_lock(&params.host, params.idempotency_key.as_deref())?;\n\tlet mut start_guard = Some(Arc::new(lane.lock_owned().await));\n\t// Cross-process owner fence: retain the shared admission lock from\n\t// idempotency lookup through durable intent, launch and response.\n\tlet _owner_admission = super::effect_owner_fence::admit_new_effect().await?;\n\tlet owner_admission = Arc::new(_owner_admission);\n\t// The freshly promoted controller must not relaunch a process_start key\n\t// previously accepted by V4. Perform the private predecessor lookup while\n\t// the shared epoch-bound admission lock is held, BEFORE any new job ID or\n\t// launch intent is allocated. Unknown/corrupt old history fails closed.\n\tif owner_admission.has_predecessor_state() {\n\t\tlet replay_owner = owner_admission.clone();\n\t\tlet replay_host = params.host.clone();\n\t\tlet replay_key = params.idempotency_key.clone();\n\t\tstart_io(&start_guard, &owner_admission, move || {\n\t\t\treplay_owner.require_new_process_identity(&replay_host, replay_key.as_deref())\n\t\t})\n\t\t.await?;\n\t}\n\t// Serialize and hash the full binding once, including potentially large stdin.\n\t// Both reuse checks and new metadata retain this same complete SHA256 value.\n\tlet digest = request_digest(&params)?;\n\tlet request_fingerprint = fingerprint(&digest);\n\tif let Some(key) = params.idempotency_key.as_deref() {\n\t\tif let Some(mut existing) = find_idempotent_async(&params.host, key).await? {\n\t\t\tif !matches_request(&existing, &digest)? {\n\t\t\t\tbail!(\"idempotency key `{key}` is already bound to a different request\");\n\t\t\t}\n\t\t\tcheck_binding(&existing)?;\n\t\t\tlet retry = allow_reconcile_launch && reconcile_retry_allowed(&existing);\n\t\t\tlet launch = if retry {\n\t\t\t\trequire_operation_intent(\n\t\t\t\t\tstart_audit(\n\t\t\t\t\t\t\"process_start_reconcile_intent\",\n\t\t\t\t\t\t&params.host,\n\t\t\t\t\t\t&existing.id,\n\t\t\t\t\t\t&json!({\"phase\":\"intent\",\"remote_operation_submitted\":false}),\n\t\t\t\t\t\t&start_guard,\n\t\t\t\t\t\t&owner_admission,\n\t\t\t\t\t)\n\t\t\t\t\t.await,\n\t\t\t\t)?;\n\t\t\t\tSome(launch_record(&mut existing, &params, &start_guard, &owner_admission).await?)\n\t\t\t} else {\n\t\t\t\tNone\n\t\t\t};\n"
+    },
+    {
+      "path": "src/mcp/runtime/config.rs",
+      "baseline": "main388d",
+      "start": 107,
+      "end": 137,
+      "text": "#[derive(Debug, Clone, Deserialize, Serialize)]\npub struct RuntimeConfig {\n\t#[serde(default = \"default_state_dir\")]\n\tpub state_dir: PathBuf,\n\t/// Absolute roots exposed through the inherited Octofs local file tools.\n\t/// Empty denies local file access while runtime mode is enabled.\n\t#[serde(default)]\n\tpub controller_workspace_roots: Vec<PathBuf>,\n\t#[serde(default)]\n\tpub hosts: BTreeMap<String, HostConfig>,\n\t/// Named administrator-owned model workers; absent disables all weight tools.\n\t#[serde(default, skip_serializing_if = \"BTreeMap::is_empty\")]\n\tpub weight_workers: BTreeMap<String, crate::mcp::weight_config::WeightWorkerProfile>,\n\t/// Fixed read-only static analyzers, pinned by executable, version and SHA-256.\n\t#[serde(default, skip_serializing_if = \"BTreeMap::is_empty\")]\n\tpub rea_static_profiles: BTreeMap<String, crate::mcp::rea_provider::ReaStaticProfile>,\n\t/// Pinned HIA installation and private operator artifact namespace; absent disables HIA.\n\t#[serde(default, skip_serializing_if = \"Option::is_none\")]\n\tpub hia_worker: Option<crate::mcp::hia_provider::HiaWorkerProfile>,\n}\n\n// The installed value has no mutable accessor or interior-mutable policy fields.\n// Keep its derived digest beside that exact value; neither can be replaced by a\n// later installation. Laziness preserves startup without observation pooling,\n// including configurations whose normalized paths cannot be JSON serialized.\nstruct InstalledRuntimeConfig {\n\tconfig: RuntimeConfig,\n\tload_provenance: Option<config_identity::LoadProvenance>,\n\t#[cfg(any(target_os = \"linux\", test))]\n\tpolicy_digest: OnceLock<std::result::Result<[u8; 32], serde_json::Error>>,\n}\n"
+    },
+    {
+      "path": "src/mcp/runtime/config.rs",
+      "baseline": "main388d",
+      "start": 475,
+      "end": 545,
+      "text": "pub fn init_runtime(config: RuntimeConfig) -> Result<()> {\n\tinit_runtime_at(config, None, &RUNTIME_CONFIG, &CONTROLLER_OWNER)\n}\n\n/// Opt-in private evidence for this initialization, never an MCP response.\n/// A receipt records installed configuration, not listener or worker readiness.\npub fn init_runtime_with_private_receipt(loaded: LoadedRuntimeConfig) -> Result<()> {\n\tinit_runtime_with_private_receipt_at(loaded, &RUNTIME_CONFIG, &CONTROLLER_OWNER).map(|_| ())\n}\n\nfn init_runtime_with_private_receipt_at(\n\tloaded: LoadedRuntimeConfig,\n\truntime: &OnceLock<InstalledRuntimeConfig>,\n\tcontroller_owner: &OnceLock<ControllerLocks>,\n) -> Result<PathBuf> {\n\tconfig_identity::require_supported_platform()?;\n\tlet (config, provenance) = loaded.into_parts();\n\tinit_runtime_at(config, Some(provenance), runtime, controller_owner)?;\n\t// Both sets must have succeeded. In particular, a partial initialization\n\t// must not be turned into a positive receipt by inspecting only runtime.\n\tlet installed = runtime\n\t\t.get()\n\t\t.context(\"runtime configuration was not installed\")?;\n\tlet owner = controller_owner\n\t\t.get()\n\t\t.context(\"controller ownership was not installed\")?;\n\tconfig_identity::publish_private_receipt(installed, owner)\n}\n\nfn init_runtime_at(\n\tmut config: RuntimeConfig,\n\tprovenance: Option<config_identity::LoadProvenance>,\n\truntime: &OnceLock<InstalledRuntimeConfig>,\n\tcontroller_owner: &OnceLock<ControllerLocks>,\n) -> Result<()> {\n\tconfig.validate()?;\n\tconfig.state_dir = prepare_controller_state_dir(&config.state_dir)?;\n\tlet owner = claim_controller_state_dir(&config.state_dir)?;\n\t// State files and the audit trail must not become readable by other\n\t// local users under a permissive process umask. Never chmod a symlink.\n\tfor name in [\"jobs\", \"audit\"] {\n\t\tlet dir = config.state_dir.join(name);\n\t\tstd::fs::create_dir_all(&dir)?;\n\t\tif !std::fs::symlink_metadata(&dir)?.file_type().is_dir() {\n\t\t\tbail!(\"controller state subdirectory {name} must not be a symlink\");\n\t\t}\n\t\t#[cfg(unix)]\n\t\t{\n\t\t\tuse std::os::unix::fs::PermissionsExt;\n\t\t\tstd::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700))?;\n\t\t}\n\t}\n\tlet mut installed = InstalledRuntimeConfig::new(config);\n\tinstalled.load_provenance = provenance;\n\truntime\n\t\t.set(installed)\n\t\t.map_err(|_| anyhow!(\"runtime config was already initialized\"))?;\n\tcontroller_owner\n\t\t.set(owner)\n\t\t.map_err(|_| anyhow!(\"controller owner lock was already initialized\"))\n}\n\npub fn runtime_config() -> Result<&'static RuntimeConfig> {\n\tRUNTIME_CONFIG\n\t\t.get()\n\t\t.map(|installed| &installed.config)\n\t\t.ok_or_else(|| anyhow!(\"runtime tools are disabled; start with --runtime-config <file>\"))\n}\n\npub fn maybe_runtime_config() -> Option<&'static RuntimeConfig> {\n\tRUNTIME_CONFIG.get().map(|installed| &installed.config)\n"
+    },
+    {
+      "path": "src/mcp/hia_provider_tests.rs",
+      "baseline": "main388d",
+      "start": 482,
+      "end": 539,
+      "text": "fn exact_replay_retains_the_same_owner_but_changed_payload_collides() {\n\tlet config = config();\n\tlet first = prepare_request(\n\t\t&config,\n\t\t\"hia_artifact\",\n\t\tartifact_request(\"first\"),\n\t\tPath::new(\"/controller\"),\n\t)\n\t.unwrap();\n\tlet repeat = prepare_request(\n\t\t&config,\n\t\t\"hia_artifact\",\n\t\tartifact_request(\"first\"),\n\t\tPath::new(\"/controller\"),\n\t)\n\t.unwrap();\n\tlet changed = prepare_request(\n\t\t&config,\n\t\t\"hia_artifact\",\n\t\tartifact_request(\"different\"),\n\t\tPath::new(\"/controller\"),\n\t)\n\t.unwrap();\n\tassert_eq!(first.params.idempotency_key, repeat.params.idempotency_key);\n\tassert_eq!(\n\t\tsuper::super::runtime::jobs::request_digest(&first.params).unwrap(),\n\t\tsuper::super::runtime::jobs::request_digest(&repeat.params).unwrap()\n\t);\n\tassert_eq!(first.params.idempotency_key, changed.params.idempotency_key);\n\tassert_ne!(\n\t\tsuper::super::runtime::jobs::request_digest(&first.params).unwrap(),\n\t\tsuper::super::runtime::jobs::request_digest(&changed.params).unwrap()\n\t);\n\tassert_ne!(first.worker.request_sha256, changed.worker.request_sha256);\n}\n\n#[test]\nfn code_and_profile_changes_do_not_allocate_a_fresh_mutation_key() {\n\tlet mut config = config();\n\tlet before = prepare_request(\n\t\t&config,\n\t\t\"hia_artifact\",\n\t\tartifact_request(\"input\"),\n\t\tPath::new(\"/controller\"),\n\t)\n\t.unwrap();\n\tconfig.hia_worker.as_mut().unwrap().worker_sha256 = \"d\".repeat(64);\n\tlet after = prepare_request(\n\t\t&config,\n\t\t\"hia_artifact\",\n\t\tartifact_request(\"input\"),\n\t\tPath::new(\"/controller\"),\n\t)\n\t.unwrap();\n\tassert_eq!(before.params.idempotency_key, after.params.idempotency_key);\n\tassert_ne!(before.worker.profile_sha256, after.worker.profile_sha256);\n\tassert_ne!(before.params.stdin, after.params.stdin);\n}\n"
+    },
+    {
+      "path": "src/mcp/hia_provider_tests.rs",
+      "baseline": "candidate21df",
+      "start": 2161,
+      "end": 2206,
+      "text": "#[test]\nfn typed_workspace_absence_preserves_legacy_serialization_and_request_bytes() {\n\tfor original in [\n\t\tconfig(),\n\t\tnative_config(),\n\t\tselfhost_config(),\n\t\tshared_selfhost_config(),\n\t\texecuting_shared_selfhost_config(),\n\t\tleaf_selfhost_config(false),\n\t\tleaf_selfhost_config(true),\n\t] {\n\t\tlet serialized = serde_json::to_value(&original).unwrap();\n\t\tassert!(TYPED_WORKSPACE_FIELDS\n\t\t\t.iter()\n\t\t\t.all(|field| serialized[\"hia_worker\"].get(*field).is_none()));\n\t\tlet mut raw = serialized.clone();\n\t\tfor field in TYPED_WORKSPACE_FIELDS {\n\t\t\traw[\"hia_worker\"][field] = Value::Null;\n\t\t}\n\t\tlet explicit_none: RuntimeConfig = serde_json::from_value(raw).unwrap();\n\t\tassert_eq!(serde_json::to_value(&explicit_none).unwrap(), serialized);\n\t\tlet a = prepare_request(\n\t\t\t&original,\n\t\t\t\"hia_artifact\",\n\t\t\tartifact_request(\"same input\"),\n\t\t\tPath::new(\"/controller\"),\n\t\t)\n\t\t.unwrap();\n\t\tlet b = prepare_request(\n\t\t\t&explicit_none,\n\t\t\t\"hia_artifact\",\n\t\t\tartifact_request(\"same input\"),\n\t\t\tPath::new(\"/controller\"),\n\t\t)\n\t\t.unwrap();\n\t\tassert_eq!(a.params.args, b.params.args);\n\t\tassert_eq!(a.params.stdin, b.params.stdin);\n\t\tassert_eq!(a.worker.request_sha256, b.worker.request_sha256);\n\t\tassert_eq!(a.worker.profile_sha256, b.worker.profile_sha256);\n\t\tassert!(!a\n\t\t\t.params\n\t\t\t.args\n\t\t\t.iter()\n\t\t\t.any(|arg| arg.starts_with(\"--typed-scalar-workspace-\")));\n\t}\n}\n"
+    }
+  ],
+  "conclusion_markdown": "# Later original status and durable describe identity\n\n## Result\n\nEvidence-only: no confirmed implementation defect in the inspected authentication or durable identity path. The current interface has a real availability limitation for an explicitly desired fresh read after a same-profile repair, but it does not promise that retry operation. No product patch or unit-test patch was made. Prior review 46a85859e4c551559d8be18a19fe9fbb901aaa5c remains unchanged.\n\n## Exact later-status failure\n\nUsing the parent's complete later status key inventory, matching original job_id, state=failed, protocol=1 and confirmed=true, terminal_proof first fails at native_observation_wire.rs:85: status[\"output_complete\"] != true. The field is ABSENT. serde_json's index yields Null, which is not equal to true. output_durable is also absent but the OR has already short-circuited; the nonce, outcome consistency, stream checks and optional scratch check have not been reached.\n\nThe preceding clause rejects explicit status_authoritative=false or an explicit unknown outcome; absent fields do not trigger it. scratch_cleanup is optional, so its absence would not itself fail. This finding explains only the later status and does not reconstruct the initial observation. It does not backfill any old evidence.\n\nThe parent now observes the historical interpreter path as a current regular 8,020,928-byte mode0755 file, SHA256 e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f. No private path is copied. Current presence supersedes any present-tense missing-file inference. The historical Nov9 ENOENT remains a separate fact.\n\n## Exact identity chain\n\nC denotes recursive sorted-key canonical JSON; H denotes SHA256.\n\nP = H(C(serialized HiaWorkerProfile)).\nR = H(C({schema:hia-agent-worker-request-v1, tool, arguments, profile_sha256:P, catalog_sha256})).\nFor describe, K = \"hia-agent-\" + H(C({tool, readonly_request_sha256:R})).\n\nThe process owner additionally hashes full ProcessStart fields (args, CPU quota, cwd, environment, executable, host, memory, nice, stdin and timeout). That process digest is distinct from R. Durable lookup/reuse keeps the original host/key, compares the complete digest and verifies physical host binding.\n\nHiaWorkerProfile includes interpreter PATH, working directory, state root, artifact roots, worker/backend/catalog hashes, selected manifest paths/hashes and profiles, and limits. Candidate21df adds optional Typed fields with None omitted. The canonical R/K body is byte-identical in main388d and candidate21df. Interpreter file content hash/mode/mtime, Runtime Git commit and wall-clock time are not independently included in P. Thus an in-place repair or restart with unchanged serialized profile/arguments does not create a new K.\n\nThe describe schema accepts section, language_schema, backend_profile, cursor and max_bytes; there is no request_key, fresh/refresh nonce or worker-profile operation. It rejects other properties. Query selections are not Runtime deployment-profile updates. hia_adopt/rollback manage retained candidate generations in an optimization context, not the fixed Runtime worker profile.\n\n## Practical least-change recovery boundary\n\n1. Existing operation: preserve the historical job/receipt and reconcile it without relaunching. Its incomplete capture cannot be promoted by current file presence, health, empty EOF or exit127 alone.\n2. Genuine new deployment: an independently authorized administrator workflow may install a correctly pinned deployment and initialize Runtime with its actual changed path/source/manifest profile. That gives a different P and therefore a different read-only identity, while leaving history intact. It still requires normal authorization/admission and a fresh valid worker report; a different key is not permission.\n3. No caller-only generation/reload API exists in the reviewed HIA contract. Runtime configuration is an immutable initialization OnceLock; changing a file on disk is not a live reload. A new process with the same profile still uses the same key. No restart, config edit or new describe is performed or authorized by this review.\n4. For a desired fresh read after repairing the SAME path with the SAME pins, there is no supported freshness operation today. Artificially changing pagination, tool selection, a digest or the job registry is not a deployment-generation mechanism and is not proposed as recovery.\n5. If same-profile fresh discovery becomes an explicit requirement, a separate narrow design could introduce an administrator-selected, versioned observation generation with absence preserving legacy identity. It must not automatically renew on errors, timestamps or file changes. This is a prospective contract addition, not a finding that the current authentication guard is wrong.\n\nFor mutating tools, K instead hashes only {tool,key}; profile and payload intentionally remain outside K. The same explicit mutation key after a deployment/payload change therefore collides on the full process digest rather than allocating another owner. HIA execute first observes the original; its new-entry race uses start_job_with_policy(false). It has no terminal-failure retry branch. The generic process-start reconciliation branch is limited to separately selected isolated jobctl pending/launch_failed records, not a HIA fresh-read mechanism.\n\n## Tests and remaining evidence\n\nExisting exact-replay, changed-profile collision and omitted-field identity tests were read, not run. If a new freshness contract is authorized, useful real unit tests would cover: omitted generation byte-identical legacy request/key; identical explicit generation deterministic reuse; distinct admitted generation producing distinct readonly keys; same explicit mutation key retaining collision across profile/generation; unknown/failed original observations never automatically launch; and unchanged complete/durable proof refusal. No such feature or test was implemented here.\n\nThe supplied HIA request hash yields a conditional expected key recorded in this receipt under the reviewed formula. The original stored key and live loaded profile digest were not supplied, so equality is not claimed. A private digest-only comparison of live installed profile, original profile/request/process digests and the stored key is the next useful evidence; no paths, credentials, new tool requests or code-version inference are needed. Live Runtime and original runner versions remain unbound.\n",
+  "disposition": "EVIDENCE_ONLY_NO_CONFIRMED_IMPLEMENTATION_DEFECT; SAME_PROFILE_FRESH_READ_HAS_NO_CURRENT_CONTRACT_ENTRY",
+  "product_patch": null,
+  "unit_test_patch": null,
+  "tests_run": 0,
+  "constraints": {
+    "h_calls": 0,
+    "actions_calls": 0,
+    "original_log_requests": 0,
+    "live_api_reads": 0,
+    "credential_reads": 0,
+    "python_or_ast_or_rust_executions": 0,
+    "test_executions": 0,
+    "deployments": 0,
+    "product_source_mutations": 0,
+    "refs_changed": 0,
+    "ci_started": 0,
+    "guard_weakening": false
+  }
+}
