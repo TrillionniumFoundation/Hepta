@@ -45,6 +45,7 @@ RELATED_INPUTS = ('examples/hia_bootstrap/carrier_cell_policy.hepta', 'examples/
 SCHEMA = 'hepta.hia.bootstrap-carrier-service-predecessor.v1'
 SCOPE = 'EXPLICIT_PREDECESSOR_446_PORT_9_METHOD_DOMAIN'
 TYPED_SERVICE_CURRENT = {'bytes': 281820, 'sha256': 'f8d2f4789d348606cabb9eebb5992f59398e146efcb67e17fdc64c17499b0760', 'git_blob': 'a6b01c23dab278e03bab2b52268d906de7f75d0a'}
+INTEGRATED_SERVICE_CURRENT = {'bytes': 330634, 'sha256': 'c04126ec136c2b5f7d2f1e9234ba65f2f5065aa0965d652d0d73b00e750ecaf9', 'git_blob': '4b5b5794f72ff2ea51ec3e558fcc4a9fc6f1f5d2'}
 _EXECUTED_PATH = Path(__file__).resolve()
 _EXECUTED_SOURCE = _EXECUTED_PATH.read_bytes()
 
@@ -318,6 +319,9 @@ def verify_unchanged(history):
     if identity(history['captures'][DISCOVERY_SERVICE_RELATION['source']][0]) == TYPED_SERVICE_CURRENT:
         from tools import hia_behavior_typed_service_successor as typed_service
         typed_service.verify_history(history)
+    elif identity(history['captures'][DISCOVERY_SERVICE_RELATION['source']][0]) == INTEGRATED_SERVICE_CURRENT:
+        from tools import hia_behavior_integrated_service_successor as integrated_service
+        integrated_service.verify_history(history)
 
 
 def prepare(root, supplied=None, *, take=Path.read_bytes):
@@ -370,6 +374,9 @@ def prepare(root, supplied=None, *, take=Path.read_bytes):
     typed_service = None
     if identity(captures[DISCOVERY_SERVICE_RELATION['source']][0]) == TYPED_SERVICE_CURRENT:
         from tools.hia_behavior_typed_service_successor import Selection
+        typed_service = Selection(root, take, captures)
+    elif identity(captures[DISCOVERY_SERVICE_RELATION['source']][0]) == INTEGRATED_SERVICE_CURRENT:
+        from tools.hia_behavior_integrated_service_successor import Selection
         typed_service = Selection(root, take, captures)
     initial = dict(captures)
     _verify_current(root, take, captures, initial)
@@ -452,7 +459,10 @@ def prepare(root, supplied=None, *, take=Path.read_bytes):
                 step['physical_current_source'] = step.pop('actual_source')
                 step['comparison_source'] = identity(discovery_input)
                 step['comparison_is_physical_source'] = False
-                preparation['typed_service_input_successor'] = typed_service.report
+                if identity(discovery_actual) == INTEGRATED_SERVICE_CURRENT:
+                    preparation['integrated_service_input_successor'] = typed_service.report
+                else:
+                    preparation['typed_service_input_successor'] = typed_service.report
         finally:
             if inner is not None:
                 behavior.verify_unchanged(inner)

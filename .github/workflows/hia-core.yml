@@ -940,7 +940,7 @@ jobs:
         timeout-minutes: 30
         run: |
           set -euo pipefail
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_behavior_import_gate 2>&1 | tee "$RUNNER_TEMP/hia-service-verification-import-entry-controls.log"
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_behavior_import_gate tests.test_hia_behavior_integrated_service_successor 2>&1 | tee "$RUNNER_TEMP/hia-service-verification-import-entry-controls.log"
           python -B tools/qualify_hia_behavior_imports.py --source . --output "$RUNNER_TEMP/hia-service-verification-imports" 2>&1 | tee "$RUNNER_TEMP/hia-service-verification-imports.log"
       - name: Preserve verification import capsule contracts
         if: always()
