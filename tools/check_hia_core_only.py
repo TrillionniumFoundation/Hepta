@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import sys
+from urllib.parse import urlsplit
 ROOT=Path(__file__).resolve().parents[1]
 if __package__ in {None, ''}:
     sys.path.insert(0, str(ROOT))
@@ -23,6 +24,23 @@ FORBIDDEN_MODULES=frozenset({
 # names; changing those names would not be a source migration.
 ACTIVE_SOURCE_ROOTS = frozenset({'examples', 'tests', 'formal', 'benchmarks'})
 CORE_SOURCE_SCHEMA = re.compile(r'hepta\.hia\.(?:program|composite)\.v[0-9]+\Z')
+
+
+
+def _without_remote_urls(text):
+    """Remote source links do not name files in the checked local tree."""
+    def replace(match):
+        token = match.group()
+        try:
+            target = urlsplit(token)
+        except ValueError:
+            return token
+        if target.scheme in ('http', 'https') and target.hostname:
+            return ' '
+        return token
+    # Closing link/quote delimiters retain even immediately adjacent local
+    # commands. Malformed or hostless URL text keeps its original scrutiny.
+    return re.sub(r"""https?://[^\s<>`"'()]+""", replace, text, flags=re.IGNORECASE)
 
 
 def _is_active_json_source(path, relative):
@@ -135,7 +153,7 @@ def check(root=ROOT):
             # Capture the complete path before checking Python references;
             # a .py or .py.txt prefix cannot stand in for .py.txt.gz or .py.old.
             # Final periods are prose punctuation, as in the original match.
-            for token in re.findall(r'\b(?:tools|tests)/[\w/.-]+',text):
+            for token in re.findall(r'\b(?:tools|tests)/[\w/.-]+', _without_remote_urls(text)):
                 reference = token.rstrip('.')
                 if re.search(r'\.py\b', reference) and not (root/reference).is_file():
                     problems.append(f'{p.relative_to(root)}: absent documented script {reference}')

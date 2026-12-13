@@ -10,6 +10,61 @@ from tools.check_hia_core_only import check, ROOT
 
 class CoreOnlyTests(unittest.TestCase):
 
+    def test_remote_source_links_do_not_hide_adjacent_missing_local_commands(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ('pyproject.toml', 'docs/HIA_CORE_ONLY_SCOPE.json'):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / name, target)
+            remote = '[Historical source](https://github.com/example/repository/blob/' + 'a' * 40 + '/tools/remote.py)\n'
+            document = root / 'docs/START.md'
+            document.write_text(remote)
+            self.assertEqual(check(root)['status'], 'PASS')
+            document.write_text(remote + 'Run python tools/missing_local.py\n')
+            with self.assertRaisesRegex(ValueError, 'absent documented script tools/missing_local.py'):
+                check(root)
+
+
+    def test_remote_url_delimiters_keep_adjacent_local_artifact_checks(self):
+        for remote in (
+                '[source](https://example.invalid/tools/remote.py)',
+                '<https://example.invalid/tests/remote.py>',
+                '"https://example.invalid/tests/remote.py"',
+                "'https://example.invalid/tools/remote.py'",
+                'HTTPS://example.invalid/tools/remote.py '):
+            with self.subTest(remote=remote), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                for name in ('pyproject.toml', 'docs/HIA_CORE_ONLY_SCOPE.json'):
+                    target = root / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(ROOT / name, target)
+                note = root / 'docs/START.md'
+                note.write_text(remote)
+                self.assertEqual(check(root)['status'], 'PASS')
+                note.write_text(remote + 'tools/missing_local.py.txt.gz')
+                with self.assertRaisesRegex(ValueError,
+                        r'absent documented script tools/missing_local\.py\.txt\.gz'):
+                    check(root)
+
+    def test_source_commit_marker_and_hostless_url_keep_local_path_checks(self):
+        for document in ('docs/START.md', 'docs/evidence/REVIEW.md'):
+            for reference in ('Run python tools/missing_local.py',
+                              'https:///tools/missing_local.py'):
+                with self.subTest(document=document, reference=reference), tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    for name in ('pyproject.toml', 'docs/HIA_CORE_ONLY_SCOPE.json'):
+                        target = root / name
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copyfile(ROOT / name, target)
+                    note = root / document
+                    note.parent.mkdir(parents=True, exist_ok=True)
+                    note.write_text('Source: `' + 'a' * 40 + '`.\n' + reference)
+                    with self.assertRaisesRegex(ValueError,
+                            r'absent documented script tools/missing_local\.py'):
+                        check(root)
+
+
     def test_retained_python_fixture_documentation_resolves_the_complete_path(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
