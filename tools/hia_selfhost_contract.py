@@ -4812,7 +4812,11 @@ SOURCE_FILES = (
     'tools/hia_scalar_workspace_native_prepare.py',
     'tests/test_hia_scalar_workspace_native_prepare.py',
     'tools/export_hia_scalar_workspace_bootstrap.py',
+    'tools/author_hia_scalar_workspace_distribution_frontend.py',
+    'tools/bind_hia_scalar_workspace_delivery.py',
     'tests/test_hia_scalar_workspace_export.py',
+    'tests/test_hia_scalar_workspace_frontend.py',
+    'tests/test_hia_scalar_workspace_delivery.py',
 )
 
 
