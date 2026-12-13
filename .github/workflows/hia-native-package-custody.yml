@@ -14,7 +14,66 @@ jobs:
           python-version: '3.14'
       - name: Install the original caller inventory dependencies
         run: python -m pip install jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0
+      - name: Check the current encoder source domain and original phase author
+        run: |
+          set -euo pipefail
+          python -I -B tools/hia_native_encoder_profile.py --check-profile
+          python -I -B tools/generate_hia_current_phase_catalog_successor.py
+      - name: Prepare the complete retained 1884-source package domain
+        env:
+          GIT_NO_LAZY_FETCH: '0'
+        run: |
+          set -euo pipefail
+          umask 022
+          retained="$RUNNER_TEMP/hia-package-1884"
+          git init -q "$retained"
+          git -C "$retained" remote add origin https://github.com/TrillionniumFoundation/Hepta.git
+          git -C "$retained" config remote.origin.promisor true
+          git -C "$retained" config remote.origin.partialclonefilter blob:none
+          git -C "$retained" fetch --no-tags --depth=1 --filter=blob:none origin 067c17302ea5a4ef9e2520b21e6c939665908b09
+          git -C "$retained" checkout --detach 067c17302ea5a4ef9e2520b21e6c939665908b09
+          test "$(git -C "$retained" rev-parse HEAD)" = 067c17302ea5a4ef9e2520b21e6c939665908b09
+          test "$(git -C "$retained" rev-parse HEAD^{tree})" = 6d463258a7e96b615bb000a17d9476c3b910f9c9
+          test -z "$(git -C "$retained" status --porcelain=v1 --untracked-files=all)"
+          # This is the encoder relation's exact public predecessor, not a
+          # substitute current product or a source of current qualification.
+          python -B - <<'PY'
+          import os
+          from pathlib import Path
+          from tools import hia_native_encoder_profile as current
+          from tools import hia_native_encoder_source_successor as source
+          capture = current._capture()
+          relation = source.relation(capture.take)
+          source.require(relation['source_base'] == {
+              'head': '067c17302ea5a4ef9e2520b21e6c939665908b09',
+              'tree': '6d463258a7e96b615bb000a17d9476c3b910f9c9'},
+              'retained package checkout differs from the complete encoder predecessor')
+          retained = Path(os.environ['RUNNER_TEMP']) / 'hia-package-1884'
+          # Preserve every original assertion and its complete supervisor.
+          # A changed current control must receive its own reviewed relation;
+          # it cannot be hidden by running the older checkout instead.
+          controls = (
+              'tools/generate_hia_native_package_development_successor.py',
+              'tools/hia_native_package_development_successor.py',
+              'tools/hia_native_package_cli_test_domains.py',
+              'tools/qualify_hia_native_package_test_domains.py',
+              'tests/test_hia_native_package_development_successor.py',
+              'tests/test_hia_native_package_optional_target_successor.py',
+              'tests/test_hia_native_package_test_domains.py',
+              'tests/test_hia_native_package_cli_test_domains.py',
+              'tests/test_hia_native_package_custody.py',
+              'tests/test_hia_native_package_imports.py',
+              'tests/test_hia_native_package_source_history.py',
+              'tests/test_hia_native_package_development.py',
+              'tests/test_hia_native_package_cli_history.py',
+          )
+          for name in controls:
+              source.require(capture.take(name) == (retained / name).read_bytes(),
+                  'complete current and retained package control differ: ' + name)
+          capture.verify()
+          PY
       - name: Materialize the exact retained original producer
+        working-directory: ${{ runner.temp }}/hia-package-1884
         run: |
           set -euo pipefail
           if ! GIT_NO_LAZY_FETCH=1 git --no-replace-objects cat-file -e 036a05d9ac86884b0a2402999b27e927998ac8c7^{commit}; then
@@ -24,6 +83,7 @@ jobs:
           GIT_NO_LAZY_FETCH=1 git --no-replace-objects cat-file blob 036a05d9ac86884b0a2402999b27e927998ac8c7:tools/build_hia_default_release.py > /dev/null
           test "$(GIT_NO_LAZY_FETCH=1 git --no-replace-objects rev-parse 036a05d9ac86884b0a2402999b27e927998ac8c7:tools/build_hia_default_release.py)" = 73172d50d1f1317e7ab54d5c37d8b05cb163e978
       - name: Materialize the declared public package author sources
+        working-directory: ${{ runner.temp }}/hia-package-1884
         run: |
           set -euo pipefail
           python -B - <<'PY'
@@ -70,7 +130,8 @@ jobs:
                             'complete_blobs_read_without_fetching': sum(len(names) for _, names in sources)},
                            sort_keys=True))
           PY
-      - name: Check the original package and phase authors without fetching
+      - name: Check the retained package and phase authors without fetching
+        working-directory: ${{ runner.temp }}/hia-package-1884
         env:
           GIT_NO_LAZY_FETCH: '1'
         run: |
@@ -90,7 +151,8 @@ jobs:
           git -C "$historical" config remote.origin.partialclonefilter blob:none
           git -C "$historical" fetch --no-tags --depth=1 --filter=blob:none origin c648a02f8adef36b10885fed5fa58a74378183c2
           git -C "$historical" checkout --detach c648a02f8adef36b10885fed5fa58a74378183c2
-      - name: Current package data and retained comparison inputs
+      - name: All unchanged package comparison controls in their retained 1884-source domain
+        working-directory: ${{ runner.temp }}/hia-package-1884
         run: |
           set -euo pipefail
           python -B tools/run_hia_unittest_gate.py \
@@ -98,8 +160,18 @@ jobs:
             tests.test_hia_native_package_optional_target_successor \
             tests.test_hia_native_package_test_domains \
             tests.test_hia_native_package_cli_test_domains
-      - name: All original custody controls and strict current package admission
+      - name: All original custody controls and strict retained 1884-source admission
+        working-directory: ${{ runner.temp }}/hia-package-1884
         run: |
           set -euo pipefail
           python -B tools/qualify_hia_native_package_test_domains.py \
             --historical-root "$RUNNER_TEMP/hia-package-c648"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+      - name: Current encoder custody and source-domain refusal controls
+        run: |
+          set -euo pipefail
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_native_encoder_profile
+      - name: Strict current native source contract
+        run: |
+          set -euo pipefail
+          python -I -B tools/hia_native_encoder_profile.py --current-contract
