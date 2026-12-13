@@ -16,7 +16,7 @@
 | Runtime leaf 原冻结候选 | `4fa469049b256c6e7be12107d37565fb1c340ab3` | 新 Cargo 两配置各 59 项通过；独立 v3 驱动取得真实本机 MCP 生命周期 PASS |
 | Runtime 当前修复候选 | `07924d0829d47ad5c2bc30ec4fda80b7415c4c81` | [PR #461](https://github.com/TrillionniumFoundation/hepta-runtime/pull/461)；仅改两个验收文件，51 项控制通过；自己的完整官方门待终态 |
 | ARM 原生候选 | `e857745f58af1d253158047b5130b1995ccaef57` | 原 Linux 门已通过，跨宿主 CLI 缺陷另行修复 |
-| ARM proof 跨宿主修复 | `837f428583b8c2c781385220b2e18531b9cfc2ed` | [PR #1298](https://github.com/TrillionniumFoundation/Hepta/pull/1298) 已正常推进；Linux 21+12、Mac 6+2 实际 CLI+12 适配器通过；新同源 classic cold 11/5,049 通过；新官方门待终态 |
+| ARM 原生生产与跨宿主修复 | `837f428583b8c2c781385220b2e18531b9cfc2ed` | [PR #1298](https://github.com/TrillionniumFoundation/Hepta/pull/1298) 已正常推进；原 proof/adapter 与新 classic cold 11/5,049 通过；新生产 22 个对象，两台真机共 1,736 次调用通过；新官方门待终态 |
 | 另一路更大原生重写快照 | `ce6da18ea09206692bcc4c7b38050ef2cbe975e5` | 原生安装、Worker、MCP 等实现已存在；其完整交付资格与本次 ac8 联调分开 |
 
 共同 Hepta tree：`c13edbbf427c654d3bb57204d96d7ae7f738225a`。完整 3,207 文件清单 SHA256：`53004e4b0b4b52f43da9251e5ddfd41c904ccea96148c67a6ffefc9675cbce5e`。
@@ -81,7 +81,7 @@ Linux ARM 首次测试驱动漏建证据父目录，21 个 setUp 错误的原 FA
 | 层次 | 验收问题 | 当前判断 |
 | --- | --- | --- |
 | 编译器自举 | 当前 HIA 编译器能否从当前源重建后继并执行真实程序？ | 有限 profile 已有实际证据 |
-| 后端归属 | 机器计划政策、指令与对象字节是否由 HIA 代码产生？ | x86-64 leaf 新路径已有本机及原官方 Core 证据；e857 有有限 HIA ARM 生产器源码与原 Linux CI，837 新 proof/cold 另列 |
+| 后端归属 | 机器计划政策、指令与对象字节是否由 HIA 代码产生？ | x86-64 leaf 新路径已有本机及原官方 Core 证据；837 的六个 HIA 组件新生产 22 个 ARM 对象，并取得两台真机的绑定消费记录 |
 | 全产品闭环 | 普通安装、调用、持久化、恢复、发布与退役是否全迁入 HIA？ | 未完成 |
 
 经典自举器为 125 个函数、1,470 个块、8,136 个操作，原上限分别为 128、1,536、8,192，操作余量只有 56。b99917c0 的显式 keyword 模块候选拆出关键词初始化，并由 HIA packer 组合；语义编译器降为 7,737 个操作，余量 455，净减少 399 个操作，未提高原上限。
@@ -283,7 +283,17 @@ Mac 历史实验观察了 X0、保留寄存器、SP、栈对齐和实际加载�
 
 上述 proof/adapter 公开快照之后，又对精确 `837f4285` 单独执行了新的 Linux classic cold。原作业 `1a26ea89dc0-10ced-12bcf` 成功退出；11 项外层和 5,049 项内部检查全部通过，80.595 秒，原 180+3 预算不变。3,231 源文件前后保持相同；B1/B2/B3 均为 `9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e`，修改源的 M1 不同、M2=M3。根审计独立确认原作业终态和 122,328 字节 cold 报告身份，SHA256 为 `595f9cf44960d6241b299c0ef3d203fc3ca7a87cb57c767b08a221381af2ea2a`。这取得新源码自身的 classic cold 依据；没有重复已通过的 CLI/adapter 门，也没有宣称整个 ARM 目标链或官方 CI 已通过。[新 cold 原始结果与全部命名检查](https://github.com/TrillionniumFoundation/Hepta/tree/a4f4ed05948411fdc0b62e6fbbafcc25dbe41cb5/docs/audit/evidence/arm64-cli-adapter-837f4285/cold-v1)。33.6 MB 内部完整观察原件保留并给出哈希，未声称全部已公开。
 
-另外，e857 原 CI 的约 875 MB 工件本轮只核对了元数据，没有独立逐个读取其中 22 个 retained 目标对象，也没有取得与那组原生生产器产物逐一绑定的 Mac/Android 真机消费者资格。837 的两个 Mac proof 用例使用独立 fixture；它们验证对象检查入口，不能代替执行这 22 个 HIA 生产对象。这一具体目标消费缺口继续保留。[原生 ARM 审计及其未闭范围](https://github.com/TrillionniumFoundation/Hepta/blob/2ff6e331929f9c2ed7350924402d05f1124b16bb/docs/audit/evidence/arm-native-e857745f/ARM_NATIVE_AUDIT.md)。
+e857 原 CI 约 875 MB 工件的历史边界仍保留：本轮只核对其元数据，没有取回并逐个复核原 22 个 retained 对象；837 的早期两个 Mac proof fixture 也不替代这些历史原件。随后本轮从精确 837 源码另外生产并消费了新的一组对象，结论只属于下述新来源。[旧归档的审计边界](https://github.com/TrillionniumFoundation/Hepta/blob/2ff6e331929f9c2ed7350924402d05f1124b16bb/docs/audit/evidence/arm-native-e857745f/ARM_NATIVE_AUDIT.md)。
+
+### 837 新对象的两台真机资格
+
+以同一 `837f4285` / tree `a776963e320ae41b522c78125d241a101bed17a2` 和上述新 cold 的 B3 为固定来源，Linux x86-64 上实际运行 JSON decode、canonicalize、Core admission、scalar packet、ARM lowering、object container 六个 HIA 组件，为 macOS/Android 各生产 11 个对象。两个目标的原 180+3 秒 owner 均成功退出并完整回收；实际用时约 60.320 秒和 59.974 秒，每目标 135 个 worker 进程。该生产阶段未执行 ARM 目标字节。严格保留包固定全部 22 行、210 个文件及六组件 source/image/compiler pins，manifest SHA256 为 `b3347bb50f6edc4117d60e4790f82dea9a6af413674f86ce10a7cb28c849e287`。[新生产摘要与完整二进制保留包](evidence/arm64-six-owner-837f4285/README.md)。
+
+随后 Mac ARM64 和 Android ARM64 真实消费者分别在原 90 秒、240 秒整体预算内完成 11 个程序、868 次函数调用，共 1,736 次，所有完整 X0 结果与独立整数参考一致。原 summary SHA256 分别为 `9141f1dc42d132da1823823c68989253608f7ae23732c8d0fca8fc2bde1795ee`、`8ce41afdcf1ef4e3cf731725c2efe2607bdf6acbb130e6e90a659e97e9714a99`。两台均绑定对象、最终链接函数和加载前后字节，观察 x18、x19–x29、SP 恢复和对齐，并核对 3,231 文件来源前后不变。Mac 观察到执行前后 RX 映射；Android 未观察实际映射权限，仅核对 ELF 段声明，不能借用 Mac 的结论。[Mac 原摘要](evidence/arm64-six-owner-837f4285/PUBLIC_MAC_SUMMARY.json)、[Android 原摘要](evidence/arm64-six-owner-837f4285/PUBLIC_ANDROID_SUMMARY.json)、[根审计独立复核](evidence/arm64-six-owner-837f4285/ROOT_PLATFORM_REVIEW.json)。
+
+Android v1 原作业在 compile-assembly 阶段因 `/tmp` 用户配额不足失败，目标程序调用数为零；原 FAIL、诊断和后继 v2 都已保留。只把 TMPDIR 移到独占任务目录后，探针成功，独立 v2 以原 240 秒预算（包含 45 秒清理预留）通过并确认设备目录清理；没有修改源码、消费者或延长预算。Mac 与 Android 整体观察分别约 3.290 秒、3.192 秒，这些值不是性能基准。
+
+因此，**精确 837 新生产的有限 ARM 对象缺少真机绑定消费记录这一项已闭合**。旧 e857 原归档仍未恢复，新的 ac8 + 837 共同树仍须自己的同源资格和 Runtime 配对；本组不授予 ARM 宿主编译器自举、全部 ABI/FP/SIMD、手机应用或整个发布资格，也不替代 supplied-object 形式化检查或官方 CI。
 
 ### 大分支中的 ARM 原生宿主能力
 
@@ -304,7 +314,7 @@ Android 也不止有早期标量用例。ce6 的 host4 文档保留指定 Androi
 | 优先级 | 工作 | 关闭条件 |
 | --- | --- | --- |
 | P0 | 闭合 ac8 / 079 原官方门与合入 | ac8 集成、新 cold、4fa/ac8 本地生命周期已通过；完成剩余 native 与 079 自身 harness、官方 MCP/SSH 及完整 CI；核对实际合并树 |
-| P0 | 合流 ARM 原生生产器与跨宿主修复 | 837 自己的 proof、adapter 和新 cold 已通过；继续取得其完整官方资格，完成与 ac8 的精确合流及共同消费者绑定；原生生产器的原 22 个目标对象及其物理消费者仍须核验 |
+| P0 | 合流 ARM 原生生产器与跨宿主修复 | 837 自己的 proof、adapter、新 cold、新 22 对象及两台真机 1,736 次绑定调用已通过；仍须其完整官方资格、与 ac8 精确合流后的同源资格及 Runtime 配对；旧 e857 归档未恢复的历史事实保留 |
 | P1 | 普通安装与生产升级 | 安装包资源完整、目标设备身份一致；升级、旧租约、回滚、恢复和退役有实际结果 |
 | P1 | 模块化 core 与作者工具的整套交付 | ce6 已有有限模块、对象链接和 typed workspace；将这些实际路径组成同源合格产品，补齐所需 ABI/包能力与作者工具，逐项迁移宿主职责并禁止相关回落 |
 | P1 | ARM64/Windows 与设备交付 | 真实目标分别验收 ABI、装载、异常、线程和系统接口；GPU/NPU 单列后端 |

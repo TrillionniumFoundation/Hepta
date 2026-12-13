@@ -1651,7 +1651,13 @@
     {
       "id": "B05",
       "title": "Cross-platform same-source delivery",
-      "status": "open"
+      "status": "open",
+      "new_bounded_closure": {
+        "source": "837f428583b8c2c781385220b2e18531b9cfc2ed",
+        "scope": "22 newly produced six-owner objects and 868 + 868 physical consumer calls",
+        "status": "closed_bounded"
+      },
+      "remaining": "A new ac8 plus ARM integrated source requires its own same-source qualification, Runtime pairing and device/product delivery gates; historical e857 archive recovery is separate."
     },
     {
       "id": "B06",
@@ -1932,7 +1938,7 @@
     "scoped_api_equals_worker_cli": true,
     "old_1a55_producer_reused": false
   },
-  "observation_utc": "2026-12-13 09:38:00 UTC",
+  "observation_utc": "2026-12-13 10:22:00 UTC",
   "evidence": {
     "common_linux_commit": "ee2466f8e22d1301b80c9b162a94a1dcab600daf",
     "common_linux_summary_sha256": "915e73c0e70f66e2aa080f8d5e7953b7dba6a9dda48599b48e07464bff8219d2",
@@ -1960,6 +1966,57 @@
       "public_summary_sha256": "bd6ef07a7645cfaf84cce12c550b3b09609c0622e2a4d7af734e2062e2d204ac",
       "root_independent_public_summary_read": true,
       "full_nested_raw_published": false
+    },
+    "arm_837_new_six_owner_platforms": {
+      "directory": "docs/audit/evidence/arm64-six-owner-837f4285",
+      "source": "837f428583b8c2c781385220b2e18531b9cfc2ed",
+      "readme": "README.md",
+      "files": {
+        "PRODUCER_TRANSFER.json": {
+          "bytes": 714,
+          "sha256": "35fb307afc754eb66ee91c7111bd333aea38ca75d109f89d9ef2bf3f37df1743"
+        },
+        "PUBLIC_ANDROID_SUMMARY.json": {
+          "bytes": 20618,
+          "sha256": "88444b47c73c6feddcb67dc5aac2f8ce3866b067353517eb3eb521a278d5ef95"
+        },
+        "PUBLIC_MAC_SUMMARY.json": {
+          "bytes": 11746,
+          "sha256": "eb074f82d3583b03e7b30aa6c320895e62c83690af777a5b6c00af1f164bb8bd"
+        },
+        "PUBLIC_PRODUCER_SUMMARY.json": {
+          "bytes": 4588,
+          "sha256": "9de5b69bf530ea52ea89a9614775c4fa7277d5d6eb736e001d4a7aa65e9cbe01"
+        },
+        "ROOT_PLATFORM_REVIEW.json": {
+          "bytes": 1642,
+          "sha256": "fe2b28b1e1a048b337384827146ff0c4b216ee751c16fafcba2e5d589d608f64"
+        },
+        "android-original-evidence.zip": {
+          "bytes": 613304,
+          "sha256": "ef17405fa4aec813692d71e49443fef28e7aeb2d9569eb3faf04ce761fbf6b71"
+        },
+        "mac-original-evidence.zip": {
+          "bytes": 531297,
+          "sha256": "2659a09c093e66b861e63e11191d8936fda951c6e21f14b57944e39b5c633c44"
+        },
+        "source-manifest.json": {
+          "bytes": 406144,
+          "sha256": "c82dfff53655ace5028c94a34d1b4614928c39f2ef31f81939e8837c73ce8ccf"
+        },
+        "strict-reader.json": {
+          "bytes": 1748,
+          "sha256": "6913fad8912baa54b74e7ed00c92db9c6202d9347a64e86a23500fc481e2fa58"
+        },
+        "subjects-bundle.zip": {
+          "bytes": 528040,
+          "sha256": "f0f521e043f7f1ce326c5a9eb885c369621a5e2311cc56f5d4d2d049a0710628"
+        }
+      },
+      "binary_archives_published_as_binary_git_blobs": true,
+      "original_inherited_owner_environment_published": false,
+      "original_raw_device_serial_published": false,
+      "binding_paths_retained_in_raw_artifacts": true
     }
   },
   "preserved_failures": [
@@ -1999,6 +2056,21 @@
       "source": "b99917c0358956ce653837136d72f3f4c64d4242",
       "status": "FAIL",
       "cause": "Original 180-second push qualification timeout; later original PR same tree passed."
+    },
+    {
+      "scope": "New exact-837 Android retained consumer v1",
+      "source": "837f428583b8c2c781385220b2e18531b9cfc2ed",
+      "error": "ValueError: E_HIA_ANDROID_SCALAR_QUALIFICATION: command failed: compile-assembly",
+      "job_id": "1a26ee15596-10ced-12f8e",
+      "native_invocations": 0,
+      "status": "FAIL",
+      "summary_sha256": "6c6082eacf98d769b015de0cd3fd3643a9b54ca2e48a7f34c0c08fc70e9bc2da",
+      "cause": "compile-assembly stderr: Disk quota exceeded; storage diagnosis isolated system /tmp user quota before any target program invocation.",
+      "correction": "TMPDIR moved from quota-exhausted system tmpfs to an owned ordinary task directory; no source or budget changes",
+      "source_or_budget_changed": false,
+      "original_failure_not_rewritten": true,
+      "successor_job": "1a26ee509ce-10ced-12fd4",
+      "public_archive": "docs/audit/evidence/arm64-six-owner-837f4285/android-original-evidence.zip"
     }
   ],
   "owned_cache_cleanup": {
@@ -2024,15 +2096,16 @@
       "formal_job": 150981365333,
       "status": "source_success_native_in_progress",
       "source_step": null,
-      "observation_utc": "2026-12-13 09:38:00 UTC",
-      "native_step": "Explicit selfhost scalar execution, ownership and refusal gates",
-      "native_step_number": 17,
+      "observation_utc": "2026-12-13 10:22:00 UTC",
+      "native_step": "step 64 in progress; root original-job observation",
+      "native_step_number": 64,
       "formal_conclusion": "success",
       "ndu_run": 49082790139,
       "ndu_job": 150981364771,
       "ndu_conclusion": "success",
       "original_run_head": "ac8d09cc80808d2e6bbbe22e47b9f6d0f0426db6",
-      "run_attempt": 1
+      "run_attempt": 1,
+      "observation_source": "root read of original job; no rerun"
     },
     "runtime_4fa": {
       "common_run": 49084365631,
@@ -2083,7 +2156,9 @@
       "helper_run": 49090454966,
       "hygiene_run": 49090454959,
       "status": "original_PR_runs_queued",
-      "original_4fa_results_not_transferred": true
+      "original_4fa_results_not_transferred": true,
+      "observation_utc": "2026-12-13 10:22:00 UTC",
+      "full_gate_observation": "queued"
     },
     "hepta_leaf_1a55": {
       "head": "1a55c26233c0585b39e415d06e4ab65b79831916",
@@ -2107,7 +2182,7 @@
       "ndu_job": 151013062063,
       "run_attempt": 1,
       "status": "original_PR_gates_queued",
-      "observation_utc": "2026-12-13 09:38:00 UTC",
+      "observation_utc": "2026-12-13 10:22:00 UTC",
       "historical_e857_results_not_transferred": true
     }
   },
@@ -2370,7 +2445,133 @@
       "each_original_object_independently_verified": false,
       "exact_producer_bound_mac_android_execution_observed_by_this_audit": false,
       "fresh_837_proof_fixtures_substitute_for_these_objects": false,
-      "status": "open_source_bound_target_consumer_evidence"
+      "status": "historical_e857_original_artifact_not_recovered_new_837_batch_qualified_separately",
+      "scope": "Original e857 CI objects only; the separately recorded new 837 batch does not recover or relabel these historical originals."
+    },
+    "fresh_837_six_owner_platform_qualification": {
+      "source": "837f428583b8c2c781385220b2e18531b9cfc2ed",
+      "tree": "a776963e320ae41b522c78125d241a101bed17a2",
+      "status": "PASS_BOUNDED_NEW_PRODUCTION_AND_PHYSICAL_CONSUMERS",
+      "source_files": 3231,
+      "source_manifest": {
+        "bytes": 406144,
+        "sha256": "c82dfff53655ace5028c94a34d1b4614928c39f2ef31f81939e8837c73ce8ccf"
+      },
+      "retained_manifest_sha256": "b3347bb50f6edc4117d60e4790f82dea9a6af413674f86ce10a7cb28c849e287",
+      "retained_files": 210,
+      "retained_objects": 22,
+      "programs_per_target": 11,
+      "target_calls_per_platform": 868,
+      "total_target_function_calls": 1736,
+      "same_source_before_after": true,
+      "matching_cold_sha256": "595f9cf44960d6241b299c0ef3d203fc3ca7a87cb57c767b08a221381af2ea2a",
+      "compiler_sha256": "9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e",
+      "producer_jobs": {
+        "android": "1a26ed22f2e-10ced-12e79",
+        "finalize": "1a26ed37a3c-10ced-12e94",
+        "macos": "1a26ed0e88d-10ced-12e61",
+        "prepare": "1a26ed04379-10ced-12e57"
+      },
+      "producer_targets": [
+        {
+          "target": "arm64-apple-macos13",
+          "elapsed_ns": 60320000312,
+          "worker_processes": 135,
+          "qualification_seconds": 180,
+          "cleanup_seconds": 3,
+          "status": "OWNED_PROCESS_COMPLETED",
+          "returncode": 0,
+          "timed_out": false,
+          "exit_observed_before_deadline": true,
+          "cleanup_complete": true,
+          "original_owner_sha256": "1882c5445cf94fbd4c42d2e2019d11897ca44c55f5bc40cc13c003e87cc0d702",
+          "returned_owner_sha256": "c6f5a15540a4fd38d23fb8423fc480dcc5f414c00c670744f1d8353821aa393b",
+          "production_result_sha256": "a4d28c717aaf7bc4a001232f91332c5fe010a770e6f09d6fc65fe0f54c3ddfe8"
+        },
+        {
+          "target": "aarch64-linux-android",
+          "elapsed_ns": 59974416980,
+          "worker_processes": 135,
+          "qualification_seconds": 180,
+          "cleanup_seconds": 3,
+          "status": "OWNED_PROCESS_COMPLETED",
+          "returncode": 0,
+          "timed_out": false,
+          "exit_observed_before_deadline": true,
+          "cleanup_complete": true,
+          "original_owner_sha256": "aae87f528ed61c375ffa401c33ac49de0661da9abeb5d507b32b55a204ce93b4",
+          "returned_owner_sha256": "02d4c333cd26341b0288809c6e43e66ed1749fce747acab67b58fb92162d8ac4",
+          "production_result_sha256": "87b6721e5d2fc3e714acc9b17de6af0dea95507282cdf5ecb5285fb6dedf6e3c"
+        }
+      ],
+      "producer_target_native_calls": 0,
+      "mac": {
+        "job": "1a26edba555-10ced-12f20",
+        "status": "PASS",
+        "whole_seconds": 90,
+        "wall_seconds": 3.2899074158631265,
+        "summary_sha256": "9141f1dc42d132da1823823c68989253608f7ae23732c8d0fca8fc2bde1795ee",
+        "observer_stdout_sha256": "944e5e7b6ace5533b14df6780fd88148b32557afb1cd37efab9c1cbd6f7a1e39",
+        "full_x0_expected_cases": 868,
+        "integer_saved_registers_and_sp_checked": true,
+        "object_linked_loaded_bytes_bound": true,
+        "loaded_bytes_before_after_equal": true,
+        "loaded_mapping_permissions_observed": "RX before and after; permanent immutability not proved"
+      },
+      "android": {
+        "job": "1a26ee509ce-10ced-12fd4",
+        "status": "PASS",
+        "whole_seconds": 240,
+        "cleanup_reserved_within_whole_seconds": 45,
+        "wall_seconds": 3.192405809648335,
+        "summary_sha256": "8ce41afdcf1ef4e3cf731725c2efe2607bdf6acbb130e6e90a659e97e9714a99",
+        "observer_stdout_sha256": "f7be5748d5a4c938cf47835e5c928044e4153873827e79a80ad5cdf3291ef858",
+        "full_x0_expected_cases": 868,
+        "integer_saved_registers_and_sp_checked": true,
+        "object_linked_loaded_bytes_bound": true,
+        "loaded_bytes_before_after_equal": true,
+        "loaded_mapping_permissions_observed": false,
+        "device_cleanup_confirmed": true,
+        "original_failed_attempt": {
+          "error": "ValueError: E_HIA_ANDROID_SCALAR_QUALIFICATION: command failed: compile-assembly",
+          "job_id": "1a26ee15596-10ced-12f8e",
+          "native_invocations": 0,
+          "status": "FAIL",
+          "summary_sha256": "6c6082eacf98d769b015de0cd3fd3643a9b54ca2e48a7f34c0c08fc70e9bc2da"
+        },
+        "repair": "TMPDIR moved from quota-exhausted system tmpfs to an owned ordinary task directory; no source or budget changes"
+      },
+      "root_independent_review": {
+        "bytes": 1642,
+        "sha256": "fe2b28b1e1a048b337384827146ff0c4b216ee751c16fafcba2e5d589d608f64"
+      },
+      "evidence_directory": "docs/audit/evidence/arm64-six-owner-837f4285",
+      "archives": {
+        "subjects-bundle.zip": {
+          "bytes": 528040,
+          "sha256": "f0f521e043f7f1ce326c5a9eb885c369621a5e2311cc56f5d4d2d049a0710628"
+        },
+        "mac-original-evidence.zip": {
+          "bytes": 531297,
+          "sha256": "2659a09c093e66b861e63e11191d8936fda951c6e21f14b57944e39b5c633c44"
+        },
+        "android-original-evidence.zip": {
+          "bytes": 613304,
+          "sha256": "ef17405fa4aec813692d71e49443fef28e7aeb2d9569eb3faf04ce761fbf6b71"
+        }
+      },
+      "source_manifest_outside_strict_bundle": true,
+      "original_e857_artifact_recovered": false,
+      "old_e857_custody_proved": false,
+      "target_object_reemitted_by_consumers": false,
+      "whole_abi_formal_proof": false,
+      "fp_simd_registers_observed": false,
+      "refinement_proof": false,
+      "arm_host_compiler_selfhosting": false,
+      "runtime_mcp_ssh_joint_qualification": false,
+      "whole_release_qualified": false,
+      "benchmark": false,
+      "ac8_plus_837_same_source_qualification_transferred": false
     }
   },
   "selfhost_limits": {
