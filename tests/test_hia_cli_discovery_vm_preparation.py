@@ -160,11 +160,58 @@ class CliVmPreparationTests(unittest.TestCase):
         self.assertEqual(selected.WORK_BYTES, 131072)
         self.assertIs(selected._prepared_cli_vm, held.vm_preparation)
         self.assertTrue(held.vm_preparation_ast['complete_inverse_identical'])
+        self.assertTrue(all(count > 0 for count in
+                            held.vm_preparation_ast['loaded_dependency_functions'].values()))
         self.assertEqual(set(held.captured), {preparation.SELF, *preparation.SOURCE_PINS})
         self.assertEqual(held.vm_preparation.report()['fresh_machines'], 0)
         held.captured[history.CONTROL] += b'\n'
         with self.assertRaisesRegex(ValueError, 'preparation source differs'):
             preparation.select_controls(held, current)
+
+    def test_changed_loaded_preparation_bodies_are_refused_before_selection(self):
+        class Held:
+            root = ROOT
+            def capture(self, name):
+                return (self.root / name).read_bytes()
+        current = ModuleType('tools._test_loaded_current_controls')
+        current.__dict__.update(vars(controls))
+        current._current_capabilities = history.current_capabilities
+        def changed(*args, **kwargs):
+            raise AssertionError('changed body must not execute')
+        for owner, name in ((preparation.Preparation, '__call__'),
+                            (preparation.metadata, 'prepare_runtime_program'),
+                            (preparation.dispatch, 'prepare_runtime_dispatch'),
+                            (preparation.dispatch, 'fresh_machine'),
+                            (preparation.dispatch.RuntimeDispatch, 'new_machine')):
+            with self.subTest(name=name), patch.object(owner, name, changed):
+                with self.assertRaisesRegex(ValueError, 'loaded complete|loaded complete original'):
+                    preparation.select_controls(Held(), current)
+        for function in (preparation.Preparation.__call__,
+                         preparation.metadata.prepare_runtime_program,
+                         preparation.dispatch.prepare_runtime_dispatch):
+            original_code = function.__code__
+            try:
+                function.__code__ = changed.__code__
+                with self.assertRaisesRegex(ValueError, 'loaded complete|loaded complete original'):
+                    preparation.select_controls(Held(), current)
+            finally:
+                function.__code__ = original_code
+
+    def test_loaded_property_static_method_and_default_bindings_are_refused(self):
+        prepared = preparation.metadata
+        dispatch = preparation.dispatch
+        raw_metadata = (ROOT / 'hepta/hia_program_runtime_prepared.py').read_bytes()
+        raw_dispatch = (ROOT / 'hepta/hia_program_runtime_dispatch.py').read_bytes()
+        with patch.object(prepared._PreparedRuntimeProgram, 'sha256', property(lambda self: 'changed')):
+            with self.assertRaisesRegex(ValueError, 'loaded complete function'):
+                preparation.loaded_preparation_functions(prepared, raw_metadata)
+        method = vars(dispatch.RuntimeDispatch)['_original_invoke']
+        with patch.object(dispatch.RuntimeDispatch, '_original_invoke', method.__func__):
+            with self.assertRaisesRegex(ValueError, 'loaded static method'):
+                preparation.loaded_preparation_functions(dispatch, raw_dispatch)
+        with patch.object(dispatch._handler, '__defaults__', (123,)):
+            with self.assertRaisesRegex(ValueError, 'loaded function defaults'):
+                preparation.loaded_preparation_functions(dispatch, raw_dispatch)
 
 
 if __name__ == '__main__':
