@@ -2,10 +2,10 @@
 from pathlib import Path
 from hashlib import sha256
 import json,os,shutil,subprocess,sys,tarfile,tempfile,unittest,zipfile
-from hepta.hia_agent_contract import DISCOVERY_FILES, NATIVE_SOURCE_FILES, SOURCE_BUILD_FILES, COMPILER_BUILD_FILES, SCALAR_LEAF_BUILD_FILES, PUBLICATION_BUILD_FILES, installation_manifest, BACKEND_BUILD_FILES, EMITTER_BUILD_FILES, BYTE_WRAPPER_BUILD_FILES, MACHINE_OBJECT_BUILD_FILES, EXECUTION_OBSERVATION_BUILD_FILES, CONTINUATION_BUILD_FILES
+from hepta.hia_agent_contract import DISCOVERY_FILES, NATIVE_SOURCE_FILES, SOURCE_BUILD_FILES, COMPILER_BUILD_FILES, SCALAR_LEAF_BUILD_FILES, PUBLICATION_BUILD_FILES, installation_manifest, BACKEND_BUILD_FILES, EMITTER_BUILD_FILES, BYTE_WRAPPER_BUILD_FILES, MACHINE_OBJECT_BUILD_FILES, EXECUTION_OBSERVATION_BUILD_FILES, CONTINUATION_BUILD_FILES, OBJECT_VALIDATION_FILES
 from hepta.hia_agent_store import wire
 ROOT=Path(__file__).resolve().parents[1]
-RESOURCES=(tuple('docs/'+n for n in DISCOVERY_FILES)+NATIVE_SOURCE_FILES+SOURCE_BUILD_FILES+COMPILER_BUILD_FILES+SCALAR_LEAF_BUILD_FILES+PUBLICATION_BUILD_FILES) + BACKEND_BUILD_FILES + EMITTER_BUILD_FILES + BYTE_WRAPPER_BUILD_FILES + MACHINE_OBJECT_BUILD_FILES + EXECUTION_OBSERVATION_BUILD_FILES + CONTINUATION_BUILD_FILES
+RESOURCES=(tuple('docs/'+n for n in DISCOVERY_FILES)+NATIVE_SOURCE_FILES+SOURCE_BUILD_FILES+COMPILER_BUILD_FILES+SCALAR_LEAF_BUILD_FILES+PUBLICATION_BUILD_FILES) + BACKEND_BUILD_FILES + EMITTER_BUILD_FILES + BYTE_WRAPPER_BUILD_FILES + MACHINE_OBJECT_BUILD_FILES + EXECUTION_OBSERVATION_BUILD_FILES + CONTINUATION_BUILD_FILES + OBJECT_VALIDATION_FILES
 # Source-distribution test inputs and standalone guides are not installed
 # Agent resources and must not expand production discovery or _data roles.
 SDIST_SUPPORT_FILES=(
@@ -567,7 +567,7 @@ assert not blocked.intersection(sys.modules)
             self.assertFalse((case/'published').exists())
 
     def test_installed_publication_missing_build_assets_refuse_before_filesystem_effects(self):
-        for index,name in enumerate(PUBLICATION_BUILD_FILES):
+        for index,name in enumerate((*PUBLICATION_BUILD_FILES,*SCALAR_LEAF_BUILD_FILES,*OBJECT_VALIDATION_FILES)):
             source=self.installed/'hepta/_data'/name;held=source.with_suffix(source.suffix+'.held')
             source.rename(held)
             try:
@@ -582,7 +582,9 @@ assert not blocked.intersection(sys.modules)
         manifest=self.publication/'build.json';original_manifest=manifest.read_bytes()
         targets=[self.installed/'hepta/artifact_publication_native.py',
                  self.installed/'hepta/_data/docs/HIA_SELFHOST_CORE_SUPPORT.json',
-                 self.publication/'hia-artifact']
+                 self.publication/'hia-artifact',
+                 *(self.installed/'hepta/_data'/name
+                   for name in (*SCALAR_LEAF_BUILD_FILES,*OBJECT_VALIDATION_FILES))]
         for index,target in enumerate(targets):
             original=target.read_bytes();target.write_bytes(original+b'\n')
             try:

@@ -225,7 +225,8 @@ PROOF_CHECKER = obj({
                    'checked_explicit_machine_choices', 'canonical_lowering_unsupported',
                    'complete_native_rederivation', 'independent_safe_core_machine_validation',
                    'independent_selfhost_scalar_shared_validation',
-                   'independent_selfhost_scalar_leaf_validation'),
+                   'independent_selfhost_scalar_leaf_validation',
+                   'arm64-scalar-supplied-object-smt-v1'),
     'installation': INSTALLATION,
     'native_selection_sha256': SHA,
     'python': obj({'implementation': text(64), 'version': text(64)}),
@@ -248,6 +249,36 @@ VERIFICATION = obj({
     'assumptions_artifact': ARTIFACT, 'evidence_artifact': ARTIFACT,
 })
 
+HOSTED_MACOS = 'hepta.hia.program.macos-arm64-scalar-object-hosted.v1'
+HOSTED_ANDROID = 'hepta.hia.program.android-arm64-scalar-object-hosted.v1'
+ARM_OBJECT_PROOF = 'hepta.hia.arm64-scalar-supplied-object-semantics.v1'
+ARM_NATIVE_OWNER = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v1'
+ARM_CORE_NATIVE_OWNER = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v2'
+ARM_JSON_CORE_NATIVE_OWNER = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v3'
+ARM_OWNER_FIELD = {'hosted_scalar_object_owner_profile': enum(
+    ARM_NATIVE_OWNER, ARM_CORE_NATIVE_OWNER, ARM_JSON_CORE_NATIVE_OWNER)}
+ARM_PROOF_FIELDS = {
+    'hosted_scalar_object_proof_profile': {'const': ARM_OBJECT_PROOF},
+    'target_triple': enum('arm64-apple-macos13', 'aarch64-linux-android'),
+    'object_format': enum('MACHO64', 'ELF64'),
+}
+ARM_PROOF_TARGET_BINDING = [
+    {'if': {'anyOf': [{'required': [name]} for name in (*ARM_PROOF_FIELDS, *ARM_OWNER_FIELD)]},
+     'then': {'required': ['target_triple', 'object_format'],
+              'anyOf': [{'required': ['hosted_scalar_object_proof_profile']},
+                        {'required': ['hosted_scalar_object_owner_profile']}]}},
+    {'if': {'required': ['hosted_scalar_object_proof_profile']},
+     'then': {'required': list(ARM_PROOF_FIELDS)}},
+    {'if': {'required': ['target_triple'],
+            'properties': {'target_triple': {'const': 'arm64-apple-macos13'}}},
+     'then': {'properties': {'object_format': {'const': 'MACHO64'}}}},
+    {'if': {'required': ['target_triple'],
+            'properties': {'target_triple': {'const': 'aarch64-linux-android'}}},
+     'then': {'properties': {'object_format': {'const': 'ELF64'}}}},
+]
+ARM_OBJECT_METHOD = {'properties': {'checker': {'properties': {
+    'method': {'const': 'arm64-scalar-supplied-object-smt-v1'}}}}}
+
 tool('hia_verify',
      'Check explicit claims using a discovered validation profile. Results distinguish Core '
      'admission, behavioral equivalence and Core-to-machine refinement. Every check carries its '
@@ -259,7 +290,23 @@ tool('hia_verify',
      'plan. Native lowering_refinement independently checks retained object/final ELF bytes only '
      'within the discovered shared-only unsigned scalar acyclic Safe Core profile; outside it '
      'the result is unsupported. It never regenerates the proof inputs. Obtain required '
-     'receipts before emission/adoption; do not substitute model assertions.',
+     'receipts before emission/adoption; do not substitute model assertions. The finite hosted '
+     'ARM64 object producers remain Core-admission-only by default. A separately selected '
+     'administrator proof profile permits one native_artifact lowering_refinement claim for '
+     'an exact retained unsigned scalar Mach-O/ELF object, using the independent A64/Core model '
+     'and a fresh bounded public-CLI terminal. Original inputs, owner reports and all five '
+     'SMT2 obligations remain artifacts. Unknown, unsupported, late or incomplete results '
+     'cannot prove refinement. A selected HIA ARM64 lowerer/container owner is named in result '
+     'metadata for both Core admission and object proof; that selection marker does not itself '
+     'mean an owner was invoked or machine code was proved. With the separately selected '
+     'v2 Core/ARM composition, Core-only verification retains a completed HIA admission '
+     'observation for the exact canonical input and three owner identities; durable replay '
+     'returns that original observation without claiming a new entry. Explicit v3 adds pinned '
+     'HIA JSON and Core-to-packet owners. The two raw Core artifact intake callers keep the original depth-128 gate, '
+     'then depth-64 Core decode/canonicalize/detach/admission. Retained raw/canonical bytes and '
+     'six identities bind that observation; raw intake invokes no packet, lowering or container entry. '
+     'Public dict snapshots and Agent envelopes remain hosted. Intake is not a parser refinement proof. ARM encoding/equivalence and '
+     'execution/adoption remain unavailable.',
      obj(common(request_key=IDENT, candidate=ARTIFACT, base_program=nullable(ARTIFACT),
                 validation_profile=PROFILE, subject=VERIFY_SUBJECT,
                 claims={**array(enum('core_admission', 'behavior_equivalence', 'lowering_refinement',
@@ -273,7 +320,30 @@ tool('hia_verify',
               'then': {'properties': {'subject': NATIVE_SUBJECT}}},
          ]}),
      obj({'candidate': ARTIFACT, 'subject': VERIFY_SUBJECT, 'verification_receipt': ARTIFACT,
-          'checks': array(VERIFICATION, 16, 1), 'adopted': {'const': False}}))
+          'checks': array(VERIFICATION, 16, 1), 'adopted': {'const': False}, **ARM_PROOF_FIELDS, **ARM_OWNER_FIELD},
+         required=['candidate', 'subject', 'verification_receipt', 'checks', 'adopted'],
+         allOf=[*ARM_PROOF_TARGET_BINDING,
+                {'if': {'required': ['hosted_scalar_object_owner_profile'],
+                        'not': {'required': ['hosted_scalar_object_proof_profile']}},
+                 'then': {'properties': {
+                     'subject': CORE_SUBJECT,
+                     'checks': {'maxItems': 1, 'items': {'properties': {
+                         'claim': {'const': 'core_admission'},
+                         'subject': {'properties': {'kind': {'const': 'core'}}},
+                         'checker': {'properties': {'method': {'const': 'core_admission'}}}}}}}}},
+                {'if': {'properties': {'checks': {'contains': ARM_OBJECT_METHOD}}},
+                 'then': {'required': list(ARM_PROOF_FIELDS)}},
+                {'if': {'required': ['hosted_scalar_object_proof_profile']},
+                 'then': {'properties': {
+                     'subject': {'oneOf': [CORE_SUBJECT, NATIVE_SUBJECT]},
+                     'checks': {'maxItems': 1, 'items': {'oneOf': [
+                         {'properties': {'claim': {'const': 'core_admission'},
+                            'subject': {'properties': {'kind': {'const': 'core'}}},
+                            'checker': {'properties': {'method': {'const': 'core_admission'}}}}},
+                         {'properties': {'claim': {'const': 'lowering_refinement'},
+                            'subject': {'properties': {'kind': {'const': 'native_artifact'},
+                                'base_program': {'const': None}, 'base_core_sha256': {'const': None}}},
+                            **ARM_OBJECT_METHOD['properties']}}]}}}}}]))
 
 CANONICAL = obj({'kind': {'const': 'canonical'}, 'lowering_profile': PROFILE})
 PLAN = obj({'kind': {'const': 'agent_plan'}, 'plan_profile': PROFILE,
@@ -290,12 +360,32 @@ tool('hia_emit',
      'shared linkage and fresh independent supplied-byte proof before publication. That profile '
      'alone does not enable evaluation or adoption. A separate operator-selected '
       'selfhost-scalar-shared-execution-v1 enables bounded pure-u8 execution with fresh proof and '
-      'complete live-image binding on every load. Callers cannot choose an executable, compiler pin '
-     'or delivery/execution profile. The separately selected selfhost-scalar-leaf-v1 accepts only '
+     'complete live-image binding on every load. The separately selected selfhost-scalar-leaf-v1 accepts only '
      'explicit_scalar_leaf with a complete v1 register-plan artifact; its HIA generator owns '
      'frame admission, encoding and object bytes. Fresh LEAF_LAYOUT final-byte proof is mandatory. '
      'selfhost-scalar-leaf-execution-v1 separately enables fresh proof/load execution for that layout. '
-     'No implicit optimizer, '
+     'An administrator may separately select a finite '
+     'hosted macOS ARM64 or Android ARM64 scalar object producer: primitive v8, one function '
+     'and block, u8/u32/u64 const and wrapping add/sub/mul, canonical object only. Those '
+     'profiles provide Core admission by default. A separately selected administrator ARM '
+     'supplied-object proof profile enables scoped lowering_refinement through hia_verify '
+     'after emission; encoding/equivalence, evaluation, adoption and rollback remain unavailable. '
+     'An additional administrator-only owner selection can use the existing HIA whole-function '
+     'scalar lowerer and HIA object container on Linux x86-64, with two pinned manifests and '
+     'one matching compiler identity. Its result is hia-native-arm64 and retains both complete '
+     'owner identities and the actual public-builder receipt. Selection or execution failure '
+     'does not fall back to Python emission. A separately selected v2 composition also pins '
+     'the existing HIA Core admission image with the same compiler. Its versioned receipt '
+     'retains the actual successful canonical Core admission observation and all three owners; '
+     'hosted JSON decoding, finite-target checks and marshalling remain explicit. The v1 '
+     'selection still refuses Core admission/helper composition. Explicit v3 also selects the '
+     'existing HIA JSON decoder, canonicalizer and Core-to-HIALOW01 packet owner with the same compiler. '
+     'Only service raw artifact intake claims its JSON entries; public dict/Program builder inputs retain '
+     'their hosted history. After Core admission, emission invokes packet, lowerer and container once each. '
+     'The versioned receipt binds all six owners and a separate original raw-intake observation. '
+     'Completed replay does not reissue those three owners. No ARM target code is executed. '
+     'Callers cannot choose a target, executable, compiler pin '
+     'or delivery/execution profile. No implicit optimizer, '
      'LLVM codegen or external assembler fallback is permitted. Shared output may use a separately '
      'identified linker. Reverify actual Core/plan bytes; build success does not claim execution '
      'or whole-language refinement. The build receipt retains the actual emitted object artifact '
@@ -306,10 +396,14 @@ tool('hia_emit',
                 verification_receipts=array(ARTIFACT, 16))),
      obj({'candidate': ARTIFACT, 'native_artifact': ARTIFACT, 'build_receipt': ARTIFACT,
           'backend_profile': PROFILE, 'target_profile': PROFILE,
-          'codegen_backend': enum('hia-direct', 'hia-selfhost'), 'llvm_codegen_used': {'const': False},
+          'codegen_backend': enum('hia-direct', 'hia-selfhost', 'hia-native-arm64'), 'llvm_codegen_used': {'const': False},
           'external_assembler_used': {'const': False}, 'linker_used': {'type': 'boolean'},
           'native_execution_observed': {'const': False}, 'adopted': {'const': False},
-          'selfhost_delivery_profile': enum('selfhost-scalar-shared-v1', 'selfhost-scalar-leaf-v1')},
+          'selfhost_delivery_profile': enum('selfhost-scalar-shared-v1', 'selfhost-scalar-leaf-v1'),
+          'hosted_scalar_object_profile': enum(HOSTED_MACOS, HOSTED_ANDROID),
+          'hosted_scalar_object_proof_profile': {'const': ARM_OBJECT_PROOF}, **ARM_OWNER_FIELD,
+          'target_triple': enum('arm64-apple-macos13', 'aarch64-linux-android'),
+          'object_format': enum('MACHO64', 'ELF64')},
          required=['candidate', 'native_artifact', 'build_receipt', 'backend_profile', 'target_profile',
                    'codegen_backend', 'llvm_codegen_used', 'external_assembler_used', 'linker_used',
                    'native_execution_observed', 'adopted'],
@@ -319,7 +413,26 @@ tool('hia_emit',
                           'else': {'properties': {'linker_used': {'const': False}}}}},
                 {'if': {'required': ['selfhost_delivery_profile']},
                  'then': {'properties': {'codegen_backend': {'const': 'hia-selfhost'},
-                                         'linker_used': {'const': True}}}}]))
+                                         'linker_used': {'const': True}}}},
+                {'if': {'anyOf': [{'required': [name]} for name in
+                                  ('hosted_scalar_object_profile', 'hosted_scalar_object_proof_profile',
+                                   'hosted_scalar_object_owner_profile', 'target_triple', 'object_format')]},
+                 'then': {'required': ['hosted_scalar_object_profile', 'target_triple', 'object_format'],
+                          'properties': {'codegen_backend': enum('hia-direct', 'hia-native-arm64'),
+                                         'linker_used': {'const': False}}}},
+                {'if': {'required': ['hosted_scalar_object_owner_profile']},
+                 'then': {'properties': {'codegen_backend': {'const': 'hia-native-arm64'}}}},
+                {'if': {'properties': {'codegen_backend': {'const': 'hia-native-arm64'}}},
+                 'then': {'required': ['hosted_scalar_object_owner_profile', 'hosted_scalar_object_profile',
+                                       'target_triple', 'object_format']}},
+                {'if': {'required': ['hosted_scalar_object_profile'],
+                        'properties': {'hosted_scalar_object_profile': {'const': HOSTED_MACOS}}},
+                 'then': {'properties': {'target_triple': {'const': 'arm64-apple-macos13'},
+                                         'object_format': {'const': 'MACHO64'}}}},
+                {'if': {'required': ['hosted_scalar_object_profile'],
+                        'properties': {'hosted_scalar_object_profile': {'const': HOSTED_ANDROID}}},
+                 'then': {'properties': {'target_triple': {'const': 'aarch64-linux-android'},
+                                         'object_format': {'const': 'ELF64'}}}}]))
 
 tool('hia_evaluate',
      'Evaluate one immutable baseline/candidate pair under the retained workload, target, '
@@ -546,6 +659,70 @@ for key, value in (('codegen_backend', 'hia-direct'), ('linker_used', False),
     bad = copy.deepcopy(selected_shared)
     bad['result'][key] = value
     validate_case('hia_emit', 'outputSchema', bad, False, 'emit.shared_reject_' + key)
+for name, target, fmt in ((HOSTED_MACOS, 'arm64-apple-macos13', 'MACHO64'),
+                          (HOSTED_ANDROID, 'aarch64-linux-android', 'ELF64')):
+    selected_hosted = copy.deepcopy(completed)
+    selected_hosted['result'].update(hosted_scalar_object_profile=name,
+                                     target_triple=target, object_format=fmt)
+    validate_case('hia_emit', 'outputSchema', selected_hosted, True, 'emit.hosted_' + fmt)
+    selected_owner = copy.deepcopy(selected_hosted)
+    selected_owner['result'].update(codegen_backend='hia-native-arm64',
+                                   hosted_scalar_object_owner_profile=ARM_NATIVE_OWNER)
+    validate_case('hia_emit', 'outputSchema', selected_owner, True, 'emit.native_owner_' + fmt)
+    selected_owner_proof = copy.deepcopy(selected_owner)
+    selected_owner_proof['result']['hosted_scalar_object_proof_profile'] = ARM_OBJECT_PROOF
+    validate_case('hia_emit', 'outputSchema', selected_owner_proof, True, 'emit.native_owner_proof_' + fmt)
+    composed_owner = copy.deepcopy(selected_owner)
+    composed_owner['result']['hosted_scalar_object_owner_profile'] = ARM_CORE_NATIVE_OWNER
+    validate_case('hia_emit', 'outputSchema', composed_owner, True, 'emit.core_native_owner_' + fmt)
+    composed_proof = copy.deepcopy(selected_owner_proof)
+    composed_proof['result']['hosted_scalar_object_owner_profile'] = ARM_CORE_NATIVE_OWNER
+    validate_case('hia_emit', 'outputSchema', composed_proof, True, 'emit.core_native_owner_proof_' + fmt)
+    for response, label in ((composed_owner, 'core'), (composed_proof, 'proof')):
+        json_owner = copy.deepcopy(response)
+        json_owner['result']['hosted_scalar_object_owner_profile'] = ARM_JSON_CORE_NATIVE_OWNER
+        validate_case('hia_emit', 'outputSchema', json_owner, True,
+                      'emit.json_core_native_owner_' + label + '_' + fmt)
+    for key, value in (('hosted_scalar_object_owner_profile', 'hepta.hia.program.arm64-scalar-hia-lowering-object.v4'),
+                       ('codegen_backend', 'hia-direct'), ('linker_used', True),
+                       ('native_execution_observed', True)):
+        bad = copy.deepcopy(composed_owner)
+        bad['result'][key] = value
+        validate_case('hia_emit', 'outputSchema', bad, False,
+                      'emit.core_native_owner_' + fmt + '_reject_' + key)
+    for key in ('hosted_scalar_object_owner_profile', 'hosted_scalar_object_profile', 'target_triple', 'object_format'):
+        bad = copy.deepcopy(selected_owner)
+        del bad['result'][key]
+        validate_case('hia_emit', 'outputSchema', bad, False, 'emit.native_owner_' + fmt + '_require_' + key)
+    for key, value in (('hosted_scalar_object_owner_profile', None),
+                       ('hosted_scalar_object_owner_profile', 'unqualified-owner'),
+                       ('codegen_backend', 'hia-direct'), ('codegen_backend', 'hia-selfhost'),
+                       ('linker_used', True), ('native_execution_observed', True),
+                       ('selfhost_delivery_profile', 'selfhost-scalar-shared-v1')):
+        bad = copy.deepcopy(selected_owner)
+        bad['result'][key] = value
+        validate_case('hia_emit', 'outputSchema', bad, False, 'emit.native_owner_' + fmt + '_reject_' + key + '_' + str(value))
+    selected_proof = copy.deepcopy(selected_hosted)
+    selected_proof['result']['hosted_scalar_object_proof_profile'] = ARM_OBJECT_PROOF
+    validate_case('hia_emit', 'outputSchema', selected_proof, True, 'emit.hosted_proof_' + fmt)
+    for key in ('hosted_scalar_object_profile', 'target_triple', 'object_format'):
+        bad = copy.deepcopy(selected_proof)
+        del bad['result'][key]
+        validate_case('hia_emit', 'outputSchema', bad, False, 'emit.hosted_proof_' + fmt + '_require_' + key)
+    bad = copy.deepcopy(selected_proof)
+    bad['result']['hosted_scalar_object_proof_profile'] = 'unqualified-proof'
+    validate_case('hia_emit', 'outputSchema', bad, False, 'emit.hosted_proof_' + fmt + '_reject_profile')
+    for key in ('hosted_scalar_object_profile', 'target_triple', 'object_format'):
+        bad = copy.deepcopy(selected_hosted)
+        del bad['result'][key]
+        validate_case('hia_emit', 'outputSchema', bad, False, 'emit.hosted_' + fmt + '_require_' + key)
+    for key, value in (('codegen_backend', 'hia-selfhost'), ('linker_used', True),
+            ('target_triple', 'aarch64-linux-android' if fmt == 'MACHO64' else 'arm64-apple-macos13'),
+            ('object_format', 'ELF64' if fmt == 'MACHO64' else 'MACHO64'),
+            ('selfhost_delivery_profile', 'selfhost-scalar-shared-v1')):
+        bad = copy.deepcopy(selected_hosted)
+        bad['result'][key] = value
+        validate_case('hia_emit', 'outputSchema', bad, False, 'emit.hosted_' + fmt + '_reject_' + key)
 for key in ['llvm_codegen_used', 'external_assembler_used', 'native_execution_observed', 'adopted']:
     bad = copy.deepcopy(completed)
     bad['result'][key] = True
@@ -586,6 +763,87 @@ scoped_response = {'contract_version': 'hepta.hia.agent-native.v1', 'request_id'
                    'status': 'completed', 'result': {'candidate': ref, 'subject': {'kind': 'core'},
                    'verification_receipt': ref, 'checks': [scoped_check], 'adopted': False}}
 validate_case('hia_verify', 'outputSchema', scoped_response, True, 'verify.complete_proof_scope')
+for target, fmt in (('arm64-apple-macos13', 'MACHO64'), ('aarch64-linux-android', 'ELF64')):
+    arm_core = copy.deepcopy(scoped_response)
+    arm_core['result'].update(hosted_scalar_object_proof_profile=ARM_OBJECT_PROOF,
+                             target_triple=target, object_format=fmt)
+    validate_case('hia_verify', 'outputSchema', arm_core, True, 'verify.arm_core_' + fmt)
+    arm_native = copy.deepcopy(arm_core)
+    native_subject = {'kind': 'native_artifact', 'backend_profile': profile,
+                      'native_artifact': ref, 'build_receipt': ref}
+    arm_native['result']['subject'] = native_subject
+    arm_check = arm_native['result']['checks'][0]
+    arm_check['subject'].update(native_subject)
+    arm_check['claim'] = arm_check['property']['id'] = 'lowering_refinement'
+    arm_check['checker']['method'] = 'arm64-scalar-supplied-object-smt-v1'
+    validate_case('hia_verify', 'outputSchema', arm_native, True, 'verify.arm_native_' + fmt)
+    owner_core = copy.deepcopy(scoped_response)
+    owner_core['result'].update(hosted_scalar_object_owner_profile=ARM_NATIVE_OWNER,
+                                target_triple=target, object_format=fmt)
+    validate_case('hia_verify', 'outputSchema', owner_core, True, 'verify.native_owner_core_' + fmt)
+    owner_proof = copy.deepcopy(arm_native)
+    owner_proof['result']['hosted_scalar_object_owner_profile'] = ARM_NATIVE_OWNER
+    validate_case('hia_verify', 'outputSchema', owner_proof, True, 'verify.native_owner_proof_' + fmt)
+    owner_core_with_proof = copy.deepcopy(arm_core)
+    owner_core_with_proof['result']['hosted_scalar_object_owner_profile'] = ARM_NATIVE_OWNER
+    validate_case('hia_verify', 'outputSchema', owner_core_with_proof, True, 'verify.native_owner_core_with_proof_' + fmt)
+    for label, response in (('core', owner_core), ('proof', owner_proof),
+                            ('core_with_proof', owner_core_with_proof)):
+        composed = copy.deepcopy(response)
+        composed['result']['hosted_scalar_object_owner_profile'] = ARM_CORE_NATIVE_OWNER
+        validate_case('hia_verify', 'outputSchema', composed, True,
+                      'verify.core_native_owner_' + label + '_' + fmt)
+    for label, response in (('core', owner_core), ('proof', owner_proof),
+                            ('core_with_proof', owner_core_with_proof)):
+        json_owner = copy.deepcopy(response)
+        json_owner['result']['hosted_scalar_object_owner_profile'] = ARM_JSON_CORE_NATIVE_OWNER
+        validate_case('hia_verify', 'outputSchema', json_owner, True,
+                      'verify.json_core_native_owner_' + label + '_' + fmt)
+    json_owner = copy.deepcopy(owner_proof)
+    json_owner['result']['hosted_scalar_object_owner_profile'] = ARM_JSON_CORE_NATIVE_OWNER
+    del json_owner['result']['hosted_scalar_object_proof_profile']
+    validate_case('hia_verify', 'outputSchema', json_owner, False,
+                  'verify.json_core_native_owner_' + fmt + '_cannot_imply_machine_proof')
+    composed = copy.deepcopy(owner_proof)
+    composed['result']['hosted_scalar_object_owner_profile'] = ARM_CORE_NATIVE_OWNER
+    del composed['result']['hosted_scalar_object_proof_profile']
+    validate_case('hia_verify', 'outputSchema', composed, False,
+                  'verify.core_native_owner_' + fmt + '_cannot_imply_machine_proof')
+    composed = copy.deepcopy(owner_core)
+    composed['result']['hosted_scalar_object_owner_profile'] = 'hepta.hia.program.arm64-scalar-hia-lowering-object.v4'
+    validate_case('hia_verify', 'outputSchema', composed, False,
+                  'verify.core_native_owner_' + fmt + '_reject_unknown_version')
+    for key in ('hosted_scalar_object_owner_profile', 'target_triple', 'object_format'):
+        bad = copy.deepcopy(owner_core)
+        del bad['result'][key]
+        validate_case('hia_verify', 'outputSchema', bad, False, 'verify.native_owner_core_' + fmt + '_require_' + key)
+    for key, value in (('hosted_scalar_object_owner_profile', None),
+                       ('hosted_scalar_object_owner_profile', 'unqualified-owner'),
+                       ('target_triple', 'aarch64-linux-android' if fmt == 'MACHO64' else 'arm64-apple-macos13'),
+                       ('object_format', 'ELF64' if fmt == 'MACHO64' else 'MACHO64')):
+        bad = copy.deepcopy(owner_core)
+        bad['result'][key] = value
+        validate_case('hia_verify', 'outputSchema', bad, False, 'verify.native_owner_core_' + fmt + '_reject_' + key + '_' + str(value))
+    bad = copy.deepcopy(owner_proof)
+    del bad['result']['hosted_scalar_object_proof_profile']
+    validate_case('hia_verify', 'outputSchema', bad, False, 'verify.native_owner_' + fmt + '_cannot_imply_proof')
+    for key in ARM_PROOF_FIELDS:
+        bad = copy.deepcopy(arm_native)
+        del bad['result'][key]
+        validate_case('hia_verify', 'outputSchema', bad, False, 'verify.arm_' + fmt + '_require_' + key)
+    for key, value in (('target_triple', 'aarch64-linux-android' if fmt == 'MACHO64' else 'arm64-apple-macos13'),
+                       ('object_format', 'ELF64' if fmt == 'MACHO64' else 'MACHO64'),
+                       ('hosted_scalar_object_proof_profile', 'unqualified-proof')):
+        bad = copy.deepcopy(arm_native)
+        bad['result'][key] = value
+        validate_case('hia_verify', 'outputSchema', bad, False, 'verify.arm_' + fmt + '_reject_' + key)
+    bad = copy.deepcopy(arm_native)
+    bad['result']['checks'][0]['checker']['method'] = 'independent_safe_core_machine_validation'
+    validate_case('hia_verify', 'outputSchema', bad, False, 'verify.arm_' + fmt + '_reject_x86_method')
+    bad = copy.deepcopy(arm_native)
+    for key in ARM_PROOF_FIELDS:
+        del bad['result'][key]
+    validate_case('hia_verify', 'outputSchema', bad, False, 'verify.arm_' + fmt + '_require_opt_in')
 shared_scope = copy.deepcopy(scoped_response)
 shared_scope['result']['checks'][0]['checker']['method'] = 'independent_selfhost_scalar_shared_validation'
 validate_case('hia_verify', 'outputSchema', shared_scope, True, 'verify.selfhost_shared_method_shape')

@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Finite same-Core Linux reference / hosted macOS arm64 scalar qualification.
+"""Finite same-Core Linux reference and macOS arm64 scalar qualification.
 
 This is an explicit native test, not an installation permit, selfhost route,
 refinement proof, or benchmark. Source controls may import fixtures without
 running native code. The caller supplies an exact file-hash manifest for the
 source tree; independently compare that manifest to the reviewed source.
+The explicit retained mode consumes original six-owner worker objects; it does
+not map Linux HIA images or invoke an object producer on the Mac. Its separate
+90-second whole bound also requires the original external process terminal.
 """
 from __future__ import annotations
 
@@ -20,7 +23,9 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-MODES = ("linux-x86_64-reference", "macos-arm64-scalar-object-hosted")
+MODES = ("linux-x86_64-reference", "macos-arm64-scalar-object-hosted",
+         "macos-arm64-scalar-object-retained-six-owner")
+RETAINED_WHOLE_SECONDS = 90
 CTYPE = {"u8": "uint8_t", "u32": "uint32_t", "u64": "uint64_t"}
 
 
@@ -119,9 +124,21 @@ def fixture_files():
     return files
 
 
-def source_snapshot(source, manifest):
+def source_snapshot(source, manifest, *, expected_tree=None):
     require(type(manifest) is dict and 1 <= len(manifest) <= 10000, "bounded source hash map")
-    observed = {}
+    observed, source_rows = {}, {}
+    if expected_tree is not None:
+        from tools.hia_arm64_scalar_subjects import digest, _tree
+        require(digest(expected_tree, 40), "explicit consumer source Git tree")
+        actual = set()
+        for member in source.rglob("*"):
+            relative = member.relative_to(source)
+            if relative.parts[0] == ".git":
+                continue
+            require(not member.is_symlink(), "ordinary complete consumer source")
+            if member.is_file():
+                actual.add(relative.as_posix())
+        require(actual == set(manifest), "exact complete consumer source inventory")
     for relative, expected in sorted(manifest.items()):
         require(type(relative) is str and type(expected) is str and len(expected) == 64,
                 "exact source manifest record")
@@ -129,13 +146,27 @@ def source_snapshot(source, manifest):
         require(not Path(relative).is_absolute() and ".." not in Path(relative).parts
                 and path.resolve().is_relative_to(source) and not path.is_symlink()
                 and path.is_file(), "ordinary in-tree source member")
-        observed[relative] = file_hash(path)
+        if expected_tree is None:
+            observed[relative] = file_hash(path)
+        else:
+            from hashlib import sha1
+            raw = path.read_bytes()
+            observed[relative] = sha256(raw).hexdigest()
+            source_rows[relative] = {
+                "mode": "100755" if path.stat().st_mode & 0o111 else "100644",
+                "size": len(raw), "sha256": observed[relative],
+                "git_blob": sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()}
         require(observed[relative] == expected, "source hash differs: " + relative)
     require(all(name in observed for name in
                 ("hepta/hia_program.py", "hepta/clang_capture.py",
                  "hepta/hia_program_native.py", "docs/HIA_SELFHOST_CORE_SUPPORT.json")),
             "source manifest must bind current Core, capture and native route")
-    return {"files": observed, "sha256": sha256(canonical(observed)).hexdigest()}
+    result = {"files": observed, "sha256": sha256(canonical(observed)).hexdigest()}
+    if expected_tree is not None:
+        actual_tree = _tree(source_rows)
+        require(actual_tree == expected_tree, "actual complete consumer source tree differs")
+        result.update(git_tree=actual_tree, scope="complete-tracked-tree")
+    return result
 
 
 def macho_function(image, name, length):
@@ -258,9 +289,16 @@ def main(argv=None):
     parser.add_argument("--output", type=Path)
     parser.add_argument("--source-root", type=Path, default=ROOT)
     parser.add_argument("--source-manifest", type=Path)
+    parser.add_argument("--source-tree", help="Exact consumer tree; required for retained six-owner objects")
+    parser.add_argument("--retained-subjects", type=Path)
+    parser.add_argument("--retained-subjects-sha256")
+    parser.add_argument("--sdk-path", type=Path, help="Previously observed Apple SDK for retained mode")
     args = parser.parse_args(argv)
     if args.prepare_fixtures is not None:
-        require(not any((args.mode, args.fixtures, args.output, args.source_manifest)), "prepare-only arguments")
+        require(not any((args.mode, args.fixtures, args.output, args.source_manifest,
+                         args.source_tree, args.retained_subjects, args.retained_subjects_sha256,
+                         args.sdk_path)),
+                "prepare-only arguments")
         args.prepare_fixtures.mkdir(parents=True, exist_ok=False)
         for name, payload in fixture_files().items():
             (args.prepare_fixtures / name).write_bytes(payload)
@@ -270,10 +308,17 @@ def main(argv=None):
     # directory once; the production API still requires an ordinary parent.
     args.output = args.output.resolve()
     args.fixtures = args.fixtures.resolve()
-    mac = args.mode == MODES[1]
+    retained_mode = args.mode == MODES[2]
+    require(bool(args.retained_subjects) == retained_mode
+            and bool(args.retained_subjects_sha256) == retained_mode
+            and bool(args.source_tree) == retained_mode
+            and bool(args.sdk_path) == retained_mode, "exact retained-subject mode and pins")
+    mac = args.mode != MODES[0]
     require((sys.platform == "darwin" and platform.machine() == "arm64") if mac
             else (sys.platform == "linux" and platform.machine() == "x86_64"), "actual matching native host")
     source = args.source_root.resolve()
+    require(not retained_mode or source == ROOT, "retained consumer must use its actual source root")
+    require(not retained_mode or sys.dont_write_bytecode, "retained consumer requires Python -B")
     require(not args.output.resolve().is_relative_to(source), "keep evidence outside source tree")
     args.output.mkdir(parents=True, exist_ok=False)
     report = {"schema": "hepta.hia.macos-arm64-scalar-native-qualification.v1",
@@ -281,14 +326,29 @@ def main(argv=None):
               "platform": platform.platform(), "source_root": str(source), "commands": [],
               "self_hosted": False, "refinement_proof": False, "whole_release_qualified": False,
               "benchmark": False, "detached_descendant_containment": False}
+    started = time.monotonic()
+    deadline = started + RETAINED_WHOLE_SECONDS if retained_mode else None
+    subjects = None
+    if retained_mode:
+        report.update(whole_timeout_seconds=RETAINED_WHOLE_SECONDS,
+                      whole_deadline_scope="cooperative IO plus required external90s terminal",
+                      target_object_reemitted=False, native_owner_images_mapped_on_target=False)
+    def remaining():
+        available = float("inf") if deadline is None else deadline - time.monotonic()
+        require(available > 0, "retained consumer original whole deadline expired")
+        return available
     def save():
+        report["wall_seconds"] = time.monotonic() - started
         (args.output / "summary.json").write_bytes(canonical(report))
     def capture(label, command, timeout):
         row = {"label": label, "argv": command, "timeout_seconds": timeout, "status": "STARTED"}
         report["commands"].append(row); save()
         started = time.monotonic()
+        effective = timeout if deadline is None else min(timeout, remaining() - 3)
+        require(effective > 0, "no original whole budget for command and capture cleanup")
+        row["effective_timeout_seconds"] = effective
         try:
-            result = run_bounded(command, cwd=args.output, timeout=timeout,
+            result = run_bounded(command, cwd=args.output, timeout=effective,
                                  stdout_limit=1024 * 1024, stderr_limit=1024 * 1024)
             out = result.raw_stdout if result.raw_stdout is not None else result.stdout.encode()
             err = result.raw_stderr if result.raw_stderr is not None else result.stderr.encode()
@@ -310,12 +370,17 @@ def main(argv=None):
                 row[stream + "_sha256"] = sha256(raw).hexdigest()
                 row[stream + "_retained_bytes"] = len(raw)
             save()
-        require(row["wall_seconds"] <= timeout, "command returned after its original wall budget")
+        require(row["wall_seconds"] <= effective, "command returned after its original wall budget")
+        remaining()
         require(result.returncode == 0, "native command failed: " + label)
         return result.stdout
     try:
-        source_manifest = json.loads(args.source_manifest.read_bytes())
-        before = source_snapshot(source, source_manifest)
+        source_manifest_raw = args.source_manifest.read_bytes()
+        source_manifest = json.loads(source_manifest_raw)
+        if retained_mode:
+            sys.path.insert(0, str(source))
+        before = source_snapshot(source, source_manifest, expected_tree=args.source_tree)
+        report["consumer_source_manifest_sha256"] = sha256(source_manifest_raw).hexdigest()
         report["source_before"] = before
         support = {p: file_hash(ROOT / p) for p in (
             "tools/qualify_hia_macos_arm64_scalar.py", "tools/macos_arm64_scalar_observer.c",
@@ -324,7 +389,11 @@ def main(argv=None):
         sys.path.insert(0, str(source))
         from hepta.clang_capture import run_bounded
         from hepta.hia_program import verify_program, execute_program
-        if mac:
+        if retained_mode:
+            from tools.hia_arm64_scalar_subjects import RetainedScalarSubjects
+            require("tools/hia_arm64_scalar_subjects.py" in source_manifest,
+                    "consumer source binds strict retained-subject reader")
+        elif mac:
             from hepta.hia_arm64_scalar import build_macos_arm64_scalar_object as build, emit_macos_arm64_scalar_object as emit
             require("hepta/hia_arm64_scalar.py" in source_manifest
                     and "hepta/hia_machine_aarch64_macho.py" in source_manifest, "manifest binds new hosted producer")
@@ -338,6 +407,12 @@ def main(argv=None):
             require((args.fixtures / name).read_bytes() == payload, "exact frozen fixture bytes")
         report["fixture_sha256"] = {name: sha256(raw).hexdigest() for name, raw in frozen.items()}
         workload, texts, artifacts = fixtures(), [], {}
+        if retained_mode:
+            subjects = RetainedScalarSubjects(args.retained_subjects, args.retained_subjects_sha256,
+                target="arm64-apple-macos13", consumer_source=source_manifest,
+                workload=workload, fixtures=frozen)
+            report["retained_subjects_before"] = subjects.check()
+            remaining()
         report["builds"] = []
         for fixture in workload:
             raw = (args.fixtures / (fixture["name"] + ".core.json")).read_bytes()
@@ -346,10 +421,18 @@ def main(argv=None):
                 result = execute_program(checked, fixture["name"], case["arguments"], max_steps=128)
                 require(result["status"] == "returned" and result["values"] == [case["expected"]],
                         "independent current Core execution differs from modular reference")
-            image = emit(checked)
             path = args.output / (fixture["name"] + ".o")
-            built = build(raw, path) if mac else build(raw, path, kind="object")
-            require(path.read_bytes() == image.object_bytes, "public builder matches direct emitter bytes")
+            if subjects is None:
+                image = emit(checked)
+                built = build(raw, path) if mac else build(raw, path, kind="object")
+                require(path.read_bytes() == image.object_bytes, "public builder matches direct emitter bytes")
+            else:
+                image = subjects.object(fixture["name"])
+                with path.open("xb") as stream:
+                    stream.write(image.object_bytes)
+                require(path.read_bytes() == image.object_bytes, "retained object copied without re-emission")
+                built = image.receipt
+            remaining()
             report["builds"].append(built)
             texts.append(image.text_bytes if mac else b"")
             artifacts[path.name] = file_hash(path)
@@ -365,11 +448,19 @@ def main(argv=None):
         require(compiler is not None, "ordinary pre-existing platform C compiler")
         compiler = str(Path(compiler).resolve())
         report["compiler_sha256"] = file_hash(compiler)
+        if retained_mode:
+            require(args.sdk_path.is_absolute() and args.sdk_path.is_dir(),
+                    "explicit existing pre-observed Apple SDK")
+            sdk = args.sdk_path.resolve(strict=True)
+            report["sdk"] = {"path": str(sdk), "full_tree_hashed": False,
+                             "scope": "pre-observed trusted platform SDK"}
         capture("compiler-version", [compiler, "--version"], 10)
         executable = args.output / "observer"
         command = [compiler, "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror"]
         if mac:
             command += ["-arch", "arm64", "-mmacosx-version-min=13.0", str(assembly)]
+        if retained_mode:
+            command += ["-isysroot", str(sdk)]
         command += [str(observer), *[str(args.output / name) for name in artifacts], "-o", str(executable)]
         capture("link-observer", command, 30)
         if mac:
@@ -381,7 +472,7 @@ def main(argv=None):
         report["artifact_before"] = artifacts
         output = capture("native-observer", [str(executable)], 20)
         report["observation"] = validate_observer(output, workload, texts, mac)
-        report["source_after"] = source_snapshot(source, source_manifest)
+        report["source_after"] = source_snapshot(source, source_manifest, expected_tree=args.source_tree)
         report["observer_source_after"] = {p: file_hash(ROOT / p) for p in support}
         report["artifact_after"] = {name: file_hash(args.output / name) for name in artifacts}
         require(report["source_after"] == before and report["observer_source_after"] == support
@@ -389,6 +480,12 @@ def main(argv=None):
                 "source, observer, compiler or artifact changed")
         require(all((args.fixtures / name).read_bytes() == raw for name, raw in frozen.items()),
                 "shared fixture changed during qualification")
+        require(args.source_manifest.read_bytes() == source_manifest_raw, "source manifest changed")
+        if subjects is not None:
+            report["retained_subjects_after"] = subjects.check()
+            require(report["retained_subjects_after"] == report["retained_subjects_before"],
+                    "retained inputs changed during target observation")
+        remaining()
         report.update(status="PASS", source_files_stable=True,
                       mac_object_final_loaded_text_bound=mac,
                       linux_reference_functional_only=not mac,

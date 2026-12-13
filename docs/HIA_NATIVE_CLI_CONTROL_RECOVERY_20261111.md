@@ -1,5 +1,30 @@
 # Current canonical-source CLI integration
 
+## Explicit object targets
+
+The hosted `hia build --backend native --target TARGET` entry and
+`hepta.hia_core_api.build_core(..., target=TARGET)` share an explicit target
+dispatcher. The default remains `x86_64-unknown-linux-gnu`. The two additional
+choices, `arm64-apple-macos13` and `aarch64-linux-android`, invoke the existing
+finite hosted scalar object builders. They accept object output only, without
+an external linker or extra build options; unsupported Core stays refused.
+
+The generated native argv and formatter images expose the same three choices
+and preserve the original exact help/error oracle. Native effect 11 forwards
+the actual selected target to the same dispatcher. Selecting
+`HEPTA_HIA_CLI_MANIFEST` still forbids ARM emission: the ARM builders explicitly
+reject native-helper selections, including that CLI selector. They never clear
+the environment or retry through the hosted parser or an x86 producer. The
+target help states that ARM objects require the hosted CLI without native
+helpers. The separately pinned `selfhost` backend remains Linux x86 object
+only. MCP profiles, ARM instruction semantics and deployment are not expanded.
+
+The CLI bundle's owner-source receipt includes `hepta/hia_core_api.py`, which
+owns this target dispatch and the shared parser/generator target constants.
+New source and native qualification must bind these generated images and the
+complete current source tree; the historical observations below do not qualify
+this extension.
+
 This continuation uses `.hepta` sources and preserves all current CLI features,
 including `--backend selfhost`, both explicit operator pins, root-level parser
 constraint diagnostics, and direct-emitter refusal on the selected selfhost
@@ -61,7 +86,7 @@ effect. This table names the remaining action semantics explicitly.
 | verify | Bounded read, verify, report, output, exit | `verify_program`, VerifiedProgram.report and JSON |
 | inspect | Bounded read, verify, inspect, output | `verify_program`, `inspect_program`, returned object and JSON |
 | normalize | Verify and obtain normalized object, optional publication, output | VerifiedProgram.as_dict, `publish_program`, artifact IO and JSON |
-| build | Admit target/backend/kind/output options, verify, build, output-before-ok and exit | `build_program_machine` and its remaining compiler/backend owners, object publication and JSON |
+| build | Admit target/backend/kind/output options, verify, build, output-before-ok and exit | `build_core` explicit target dispatcher, existing selected backend and publication owners, and JSON; ARM remains refused with native-helper selections |
 | patch | Input/request limits, decode/apply order, optional publication and receipt fields | `decode_json`, `apply_program_patch`, program objects, `publish_program`, JSON |
 | impact | Read/decode/analyze sequence and receipt/output composition | `decode_json`, `analyze_patch_impact`, returned program/receipt/impact objects and JSON |
 | edit-query | Function/block/value/field selection, split positions, query/publication flow | Raw Python string slices, `prepare_edit`, `publish_json_view`, filesystem and JSON |
