@@ -153,6 +153,11 @@ def _platform_verify(held):
             'platform selected source or complete relation author changed')
 
 
+def _prepared_vm_controls(held, controls):
+    from tools.hia_cli_discovery_vm_preparation import select_controls
+    return select_controls(held, controls)
+
+
 def select_nodes(raw, edits):
     """Select exact statements/expressions and reverse the complete original AST."""
     original = ast.parse(raw)
@@ -199,6 +204,7 @@ HISTORY_EXPRESSIONS = (
      "_native_bridge(self)", 1),
 )
 HISTORY_STATEMENTS = (
+    ('controls = self.controls()', 'controls = _prepared_vm_controls(self, self.controls())', 1),
     ("self._optional_successor_record = json.dumps(optional_successor, sort_keys=True, separators=(',', ':'))",
      "self._optional_successor_record = json.dumps(optional_successor, sort_keys=True, separators=(',', ':'))\n"
      "self._platform_history = _open_platform(self)", 1),
@@ -222,7 +228,7 @@ def history_module():
                  '_retained_scope': previous.SCOPE,
                  '_open_platform': _open_platform, '_assembly_project': _assembly_project,
                  '_current_relation': _current_relation, '_native_bridge': _native_bridge,
-                 '_platform_verify': _platform_verify}
+                 '_platform_verify': _platform_verify, '_prepared_vm_controls': _prepared_vm_controls}
     exec(compile(selected, namespace['__file__'], 'exec'), namespace)
     native_current_capabilities = namespace['current_capabilities']
     namespace['current_capabilities'] = lambda: extend_capabilities(native_current_capabilities())
@@ -320,4 +326,8 @@ def scope_report(held):
         'physical_custody': 'ORIGINAL_COMPLETE_BYTES_AND_MODES_WITH_FOUR_NATIVE_DESCRIPTOR_INPUTS',
         'current_hia_generation': copy.deepcopy(CURRENT_GENERATION),
         'historical_qualification_transferred': False,
+        'explicit_vm_preparation': ({'complete_control_ast': held.vm_preparation_ast,
+                                    **held.vm_preparation.report()}
+                                   if hasattr(held, 'vm_preparation') else None),
     }
+
