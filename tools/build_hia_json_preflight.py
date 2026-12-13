@@ -72,6 +72,10 @@ def admit_cold_build(compiler_bytes: bytes, cold_bytes: bytes):
 
 
 CANDIDATES = {
+    'arm64-encoding': ('arm64_encoding', 'arm64-encoding'),
+    'arm64-object-container': ('arm64_object_container', 'arm64-object-container'),
+    'arm64-scalar-lowering': ('arm64_scalar_lowering', 'arm64-scalar-lowering'),
+    'arm64-scalar-packet': ('arm64_scalar_packet', 'arm64-scalar-packet'),
     'agent-query': ('agent_query', 'agent-query'),
     'cli-inspect': ('cli_inspect', 'cli-inspect'),
     'agent-native-metadata': ('agent_native_metadata', 'agent-native-metadata'),
