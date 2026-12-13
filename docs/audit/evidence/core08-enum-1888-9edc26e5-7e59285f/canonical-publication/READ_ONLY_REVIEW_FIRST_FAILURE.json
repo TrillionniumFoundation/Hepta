@@ -1,0 +1,48 @@
+{
+  "schema": "hepta.audit.read-only-asset-review-first-attempt.v1",
+  "original_job_id": "1a270ea6589-10ced-14b49",
+  "status": {
+    "at_unix_ms": 1797190741058,
+    "audit_recorded": true,
+    "automatic_retry": false,
+    "cancelled": false,
+    "exit_code": 1,
+    "job_id": "1a270ea6589-10ced-14b49",
+    "launch_nonce": "fd9883364a9d02872f74bd065d551bd8",
+    "log_bytes": {
+      "stderr": {
+        "seen": 268,
+        "stored": 268
+      },
+      "stdout": {
+        "seen": 0,
+        "stored": 0
+      }
+    },
+    "log_errors": {
+      "stderr": null,
+      "stdout": null
+    },
+    "log_synced": {
+      "stderr": true,
+      "stdout": true
+    },
+    "log_truncated": {
+      "stderr": false,
+      "stdout": false
+    },
+    "output_complete": true,
+    "output_durable": true,
+    "state": "failed",
+    "terminal_publication_confirmed": true,
+    "terminal_publication_protocol": 1,
+    "timed_out": false
+  },
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 29, in <module>\n    assert p.is_file() and not p.is_symlink() and old.is_file() and not old.is_symlink()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+  "diagnosis": "Read-only review looked directly under the projection root. The existing projector publishes its thirteen assets below output/delivery. Its unchanged source explicitly documents and implements this location.",
+  "corrected_review_job_id": "1a270ebebcd-10ced-14b63",
+  "correction": "Append /delivery to the read-only review input, with a fresh evidence output directory. No product bytes, report paths, admission condition, or native execution changed.",
+  "native_execution_by_review": false,
+  "original_canonical_success_rewritten": false
+}
