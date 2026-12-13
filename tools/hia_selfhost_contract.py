@@ -4771,6 +4771,8 @@ SOURCE_FILES = (
     'tests/test_hia_caller_inventory.py',
     'tests/test_hia_agent_selfhost_producer.py',
     'tests/test_hia_ndu_contract_types.py',
+    'tests/hia_ndu_contract_types_scope.py',
+    'tests/fixtures/hia_ndu_contract_types_aeea22d7.json.gz',
     'tests/test_hia_android_arm64_scalar.py',
     'tools/qualify_hia_android_arm64_scalar.py',
     'tools/android_arm64_scalar_observer.c',
