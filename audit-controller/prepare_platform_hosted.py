@@ -32,8 +32,8 @@ from platform_producer_common import (
 )
 
 REPOSITORY = "TrillionniumFoundation/Hepta"
-BRANCH = "refs/heads/audit/048-six-owner-platform-subjects-dependency-observation-a6095"
-CONTROLLER_PARENT = "843b8de4a1e8fae444071c4c9ec0d71b11256021"
+BRANCH = "refs/heads/audit/048-six-owner-platform-jsonschema-mode-a6095"
+CONTROLLER_PARENT = "6427740d7330c2857243411ef86f976e49cb6c5c"
 ORIGINAL_ROOT = Path("/home/runner/work/_temp")
 PYTHON_ARGV = "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python"
 PYTHON_RESOLVED = "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python3.14"
@@ -664,6 +664,171 @@ def materialize_originals(config, small, nested):
     return written
 
 
+def prepare_jsonschema_script_environment(config, result):
+    """Narrow one fixed entry-point mode; preserve the original dependency guard."""
+    fixed = "/opt/hostedtoolcache/Python/3.14.10/x64/bin/jsonschema"
+    expected_policy = {
+        "schema": "hepta.audit.host048-jsonschema-script-mode-policy.v1",
+        "path": fixed, "distribution": "jsonschema", "version": "4.26.0",
+        "allowed_modes_octal": ["0755", "0757", "0775", "0777"],
+        "remove_mode_bits_octal": "0022", "maximum_bytes": 4096,
+        "mutation_requires_current_euid_owner": True,
+        "content_write_allowed": False, "owner_change_allowed": False,
+        "sudo_allowed": False, "recursive_change_allowed": False,
+        "observations": None,
+    }
+    state = {
+        "schema": "hepta.audit.host048-jsonschema-script-environment.v1",
+        "status": "FAIL", "phase": "policy", "path": fixed,
+        "actual_uid": os.getuid(), "actual_euid": os.geteuid(),
+        "before": None, "after": None, "mode_calls_attempted": 0,
+        "mode_calls_returned": 0, "confirmed_mode_changes": None,
+        "content_write_operations": 0, "owner_change_operations": 0,
+        "sudo_operations": 0, "recursive_operations": 0,
+        "original_dependency_guard_passed": False,
+        "all_dependency_checks_complete": False, "qualification": False,
+        "other_dependencies": "NOT_OBSERVED_BY_THIS_FUNCTION",
+    }
+    result["jsonschema_script_environment"] = state
+    path, fd = Path(fixed), None
+
+    def parents():
+        remaining()
+        rows = []
+        for parent in reversed(path.parents):
+            remaining()
+            current = parent.lstat()
+            require(stat.S_ISDIR(current.st_mode), "fixed script parent must not be a symlink")
+            rows.append({"path": str(parent), "stat": identity(current)})
+        require(path.resolve(strict=True) == path, "fixed script must have no symlink component")
+        return rows
+
+    try:
+        remaining()
+        require(config.get("jsonschema_script_mode_policy") == expected_policy,
+                "exact single-script mode policy required")
+        uid = os.geteuid()
+        require(os.getuid() == uid and uid > 0
+                and os.environ.get("GITHUB_ACTIONS") == "true"
+                and os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted",
+                "ordinary actual GitHub-hosted runner required")
+        state["phase"] = "distribution-entry"
+        distribution = importlib.metadata.distribution("jsonschema")
+        require(distribution.version == "4.26.0" and distribution.files is not None,
+                "fixed JSONSchema distribution and file inventory required")
+        matches = []
+        for item in distribution.files:
+            remaining()
+            located = Path(distribution.locate_file(item))
+            require(located.is_absolute(), "distribution must locate absolute installed files")
+            if os.path.normpath(str(located)) == fixed:
+                require(located.resolve(strict=True) == path,
+                        "distribution entry must resolve to the fixed script")
+                matches.append({"item": str(item), "located_path": str(located)})
+        require(len(matches) == 1, "one actual distribution.files entry for fixed script required")
+        state["distribution"] = {"name": "jsonschema", "version": distribution.version,
+                                  "entry": matches[0]}
+        state["phase"] = "before-capture"
+        state["parents_before"] = parents()
+        before = path.lstat()
+        before_stat = identity(before)
+        state["named_before_stat"] = before_stat
+        mode = stat.S_IMODE(before.st_mode)
+        require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+                and before.st_uid in (0, uid) and 0 < before.st_size <= 4096
+                and mode in (0o755, 0o757, 0o775, 0o777),
+                "only fixed ordinary single-link 0755-plus-write script is eligible")
+        wanted = mode & ~0o022
+        if mode != wanted:
+            require(before.st_uid == uid, "only current-euid-owned script may be narrowed")
+        remaining()
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        require(identity(os.fstat(fd)) == before_stat, "fixed script changed before FD capture")
+        with os.fdopen(fd, "rb", closefd=False) as stream:
+            before_raw = stream.read(4097)
+        require(len(before_raw) == before.st_size
+                and identity(os.fstat(fd)) == before_stat
+                and identity(path.lstat()) == before_stat
+                and parents() == state["parents_before"],
+                "complete stable before capture required")
+        state["before"] = {"path": fixed, "bytes": len(before_raw),
+                           "sha256": hashlib.sha256(before_raw).hexdigest(),
+                           "git_blob": sha_blob(before_raw), "stat": before_stat}
+        state["before_bytes"] = save(OUTPUT / "jsonschema-script-before.bin", before_raw)
+        state["before_record"] = save_json(OUTPUT / "jsonschema-script-before.json", state["before"])
+        state["phase"] = "same-fd-mode"
+        remaining()
+        require(identity(os.fstat(fd)) == before_stat and identity(path.lstat()) == before_stat
+                and parents() == state["parents_before"], "script changed before optional fchmod")
+        if mode != wanted:
+            state["operation"] = {"name": "fchmod", "before_mode": mode, "requested_mode": wanted}
+            remaining()
+            state["mode_calls_attempted"] = 1
+            os.fchmod(fd, wanted)
+            state["mode_calls_returned"] = 1
+        else:
+            state["operation"] = {"name": "NONE_ALREADY_NON022", "mode": mode}
+        state["phase"] = "after-capture"
+        remaining()
+        after_stat = identity(os.fstat(fd))
+        state["fd_after_mode_stat"] = after_stat
+        expected = list(before_stat)
+        expected[2] &= ~0o022
+        require(after_stat[:8] == expected[:8]
+                and (mode != wanted or after_stat == before_stat),
+                "only the requested mode and its ctime may change")
+        os.lseek(fd, 0, os.SEEK_SET)
+        with os.fdopen(fd, "rb", closefd=False) as stream:
+            after_raw = stream.read(4097)
+        state["fd_after_capture_stat"] = identity(os.fstat(fd))
+        state["named_after_capture_stat"] = identity(path.lstat())
+        state["parents_after"] = parents()
+        state["after"] = {"path": fixed, "bytes": len(after_raw),
+                          "sha256": hashlib.sha256(after_raw).hexdigest(),
+                          "git_blob": sha_blob(after_raw), "stat": after_stat}
+        state["after_bytes"] = save(OUTPUT / "jsonschema-script-after.bin", after_raw)
+        state["after_record"] = save_json(OUTPUT / "jsonschema-script-after.json", state["after"])
+        require(after_raw == before_raw and state["fd_after_capture_stat"] == after_stat
+                and state["named_after_capture_stat"] == after_stat
+                and state["parents_after"] == state["parents_before"],
+                "same-FD complete bytes and named after identity must agree")
+        state["confirmed_mode_changes"] = int(mode != wanted)
+        state["phase"] = "unchanged-dependency-read-file"
+        remaining()
+        accepted_raw, accepted = read_file(path, 4096, dependency=True)
+        require(accepted_raw == before_raw
+                and accepted == {key: state["after"][key] for key in ("path", "bytes", "sha256", "stat")}
+                and identity(os.fstat(fd)) == after_stat and identity(path.lstat()) == after_stat
+                and parents() == state["parents_before"],
+                "original dependency guard and same after custody must pass")
+        state["original_dependency_guard_passed"] = True
+        state["accepted_by_original_guard"] = accepted
+        state["status"], state["phase"] = "PREPARED_FIXED_ENTRY_ONLY", "complete"
+        remaining()
+        result["jsonschema_script_environment_record"] = save_json(
+            OUTPUT / "jsonschema-script-environment.original.json", state)
+        remaining()
+    except BaseException as error:
+        state["status"] = "FAIL"
+        state["failed_phase"] = state["phase"]
+        state["error"] = {"type": type(error).__name__, "message": str(error),
+                          "traceback": traceback.format_exc()}
+        # No rollback, second mutation, privilege escalation or continuation.
+        # A failure before after-capture leaves confirmed_mode_changes unknown.
+        try:
+            if time.monotonic_ns() < DEADLINE and "jsonschema_script_environment_record" not in result:
+                result["jsonschema_script_environment_record"] = save_json(
+                    OUTPUT / "jsonschema-script-environment.original.json", state)
+            elif "jsonschema_script_environment_record" not in result:
+                state["record_not_attempted"] = "original deadline exhausted"
+        except BaseException as record_error:
+            state["record_error"] = {"type": type(record_error).__name__, "message": str(record_error)}
+        raise
+    finally:
+        if fd is not None:
+            os.close(fd)
+
+
 def observe_dependencies(result):
     # These are diagnostic named-path snapshots, not the internal read_file
     # fstat sample or an atomic proof about concurrent filesystem changes.
@@ -974,7 +1139,7 @@ def main():
         controller_parent = command([git, "-C", str(controller), "show", "-s", "--format=%P", "HEAD"],
                                     controller, "controller-parent")
         require(controller_parent == (CONTROLLER_PARENT + "\n").encode(),
-                "independent controller must retain the exact failed v4 parent")
+                "independent controller must retain the exact failed dependency-observation parent")
         result["capacity"] = capacity_observation()
         mapping, metadata = observe_source(source, git)
         result["source_files"] = len(mapping)
@@ -991,6 +1156,7 @@ def main():
         require(document(probe) == {"version": "3.14.10", "implementation": "CPython",
                                     "resolved": str(resolved_python)},
                 "same Python cannot start under original closed producer environment")
+        prepare_jsonschema_script_environment(config, result)
         dependencies = observe_dependencies(result)
         token = os.environ.get("GH_READ_TOKEN")
         require(type(token) is str and token, "scoped Actions read token required")
