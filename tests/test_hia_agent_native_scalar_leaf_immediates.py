@@ -198,10 +198,18 @@ class ImmediateLeafSelectionTests(unittest.TestCase):
                     "selfhost_delivery_profile": DELIVERY, "selfhost_execution_profile": EXECUTION}
             selected = selection(value)
             validate_selection(selected)
-            validate_selected_manifests(selected)
+            # These are version/tuple controls. The selected Runtime's real
+            # pinned reader is loaded only by the separate preflight integration.
+            with patch("tools.hia_candidate_preflight.read_json", return_value=(value, {})) as read:
+                validate_selected_manifests(selected)
+                read.assert_called_once_with(path, "selected selfhost_compiler",
+                                             selected["selfhost_compiler_sha256"])
             for key in value:
-                with self.subTest(key=key), self.assertRaises(ValueError):
-                    validate_selected_manifests(selection({**value, key: "wrong"}))
+                changed = {**value, key: "wrong"}
+                with self.subTest(key=key), \
+                     patch("tools.hia_candidate_preflight.read_json", return_value=(changed, {})), \
+                     self.assertRaises(ValueError):
+                    validate_selected_manifests(selection(changed))
             for changed in ({**selected, "selfhost_execution_profile": LEAF_V1.execution},
                             {**selected, "selfhost_delivery_profile": "selfhost-scalar-leaf-v2"}):
                 with self.subTest(selection=changed), self.assertRaises(ValueError):
