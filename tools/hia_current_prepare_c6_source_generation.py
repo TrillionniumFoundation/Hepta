@@ -54,7 +54,11 @@ NATIVE_CHECK_SOURCES = (
     "tools/hia_enum_workspace_native_profile.py",
     "tools/hia_enum_workspace_source_successor.py",
     "tests/fixtures/hia_enum_workspace_source_successor_v1.json")
-SOURCES = tuple(dict.fromkeys((SELF, HISTORY, HISTORY_AUTHOR, CAPTURE_SOURCE, *NATIVE_CHECK_SOURCES,
+UNIFIED_NATIVE_CHECK_SOURCES = (*NATIVE_CHECK_SOURCES,
+    "tools/hia_unified_runtime_native_profile.py",
+    "tools/hia_unified_runtime_source_successor.py",
+    "tests/fixtures/hia_unified_runtime_source_successor_v1.json")
+SOURCES = tuple(dict.fromkeys((SELF, HISTORY, HISTORY_AUTHOR, CAPTURE_SOURCE, *UNIFIED_NATIVE_CHECK_SOURCES,
     release_contract.NATIVE_AUTHORITY, *retained.SOURCES)))
 
 
@@ -479,6 +483,41 @@ def current_native_source_map(read):
     return actual, contract
 
 
+def unified_native_source_map(read):
+    """The explicit 1889 domain; the retained 1888 entry remains unchanged."""
+    from tools import hia_current_constructor_release_binding as binding
+    for name in UNIFIED_NATIVE_CHECK_SOURCES:
+        read(name)
+    selected, historical = binding.unified_source_relation(read)
+    require(selected["native_addition"] == binding.unified_source.NATIVE_ADDITION
+            and selected["native_changes"] == list(binding.unified_source.NATIVE_CHANGES)
+            and historical["native_sources"] == list(binding.enum_source.NATIVE_SOURCES)
+            and len(historical["native_sources"]) == 3,
+            "complete unified ledger/wire/enum source relation differs")
+    contract = release_contract.validate_release_contract(ROOT)
+    contract_raw = read(support.SUPPORT)
+    authority_raw = read(release_contract.NATIVE_AUTHORITY)
+    names = tuple(release_contract.load_native_source_authority(ROOT / release_contract.NATIVE_AUTHORITY))
+    files = contract["source_identity"]["files"]
+    require(release_contract.source_domain(contract) == "native"
+            and json.loads(contract_raw) == contract
+            and tuple(json.loads(authority_raw)["paths"]) == names
+            and len(names) == len(set(names)) == 1889
+            and type(files) is dict and len(files) == 1888
+            and set(names) == set(files) | {support.SUPPORT}
+            and support.SUPPORT not in files
+            and binding.unified_source.NATIVE_ADDITION in files
+            and set(binding.unified_source.NATIVE_CHANGES) <= set(files),
+            "complete unified native authority/cold source distinction differs")
+    actual = {name: pin(read(name))["sha256"] for name in names}
+    require({name: digest for name, digest in actual.items() if name != support.SUPPORT} == files
+            and actual[support.SUPPORT] == pin(contract_raw)["sha256"]
+            and read(support.SUPPORT) == contract_raw
+            and read(release_contract.NATIVE_AUTHORITY) == authority_raw,
+            "actual complete unified native bytes differ from the original validator")
+    return actual, contract
+
+
 def capture_source_generation(read, report, *, _author_memo=None):
     """Run the full frozen reader on named history, then bind actual new inputs."""
     require(read(SELF) == EXECUTED_SOURCE, "executing c6 source-generation reader differs")
@@ -537,12 +576,12 @@ def capture_source_generation(read, report, *, _author_memo=None):
             if name not in PATHS:
                 require(domains[field][name] == frozen[field][name],
                         "an unregistered frozen input changed: " + name)
-    native_sources, contract = current_native_source_map(read)
+    native_sources, contract = unified_native_source_map(read)
     require(pin(read(support.SUPPORT)) == pin(actual[support.SUPPORT]),
             "complete current native source contract differs")
-    # The unchanged validator excludes the contract itself from its 1887-entry
-    # files map. The explicit 1888-entry enum authority binds it separately;
-    # its complete 1885/1884 encoder predecessor remains a named comparison.
+    # The unchanged validator excludes the contract itself from its 1888-entry
+    # files map. The explicit 1889 authority binds it separately. Its complete
+    # 1888/1887 enum and 1885/1884 encoder domains remain named comparisons.
     # This does not transfer the old Python or native execution qualification.
     for name, value in captures.items():
         require(read(name) == value, "terminal c6 physical comparison input changed")
@@ -561,9 +600,14 @@ def capture_source_generation(read, report, *, _author_memo=None):
         "native_contract": {"path": support.SUPPORT, "identity": pin(actual[support.SUPPORT]),
             "authority": {"path": release_contract.NATIVE_AUTHORITY,
                           "identity": pin(read(release_contract.NATIVE_AUTHORITY))},
-            "source_files": 1887, "authority_paths": 1888,
-            "source_profile": "native-enum-workspace-1888-stage37-v1",
+            "source_files": 1888, "authority_paths": 1889,
+            "source_profile": "native-unified-runtime-1889-stage37-v1",
+            "retained_enum_domain": {"source_files": 1887, "authority_paths": 1888},
             "retained_encoder_domain": {"source_files": 1884, "authority_paths": 1885},
+            "unified_source_relation": {
+                "path": "tests/fixtures/hia_unified_runtime_source_successor_v1.json",
+                "identity": pin(read("tests/fixtures/hia_unified_runtime_source_successor_v1.json")),
+                "historical_qualification_transferred": False},
             "enum_source_relation": {
                 "path": "tests/fixtures/hia_enum_workspace_source_successor_v1.json",
                 "identity": pin(read("tests/fixtures/hia_enum_workspace_source_successor_v1.json")),

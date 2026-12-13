@@ -21,6 +21,8 @@ from tools import hia_scalar_workspace_native_prepare as workspace
 from tools import hia_native_encoder_profile as encoders
 from tools import hia_enum_workspace_native_profile as enum_profile
 from tools import hia_enum_workspace_source_successor as enum_source
+from tools import hia_unified_runtime_native_profile as unified_profile
+from tools import hia_unified_runtime_source_successor as unified_source
 from tools import hia_current_prepare_compiler_binding as compiler
 from tools import hia_current_publication_root_binding as root_binding
 from tools import hia_current_publication_policy_binding as policy_binding
@@ -348,18 +350,60 @@ def enum_source_relation(read):
     return selected
 
 
+def unified_source_relation(read):
+    """Current physical inputs and separate complete A9/acc84 comparisons."""
+    _checked_module(sys.modules[__name__], read)
+    for module in (unified_profile, unified_source):
+        _checked_module(module, read)
+    selected = unified_source.relation(read)
+    captures = {name: read(name) for name in unified_source.RELATIONS}
+
+    def a9_comparison_read(name):
+        actual = read(name)
+        if name in captures:
+            require(actual == captures[name],
+                    "current unified input changed during A9 comparison: " + name)
+            return unified_source.predecessor(actual, name, selected)
+        return actual
+
+    historical = enum_source_relation(a9_comparison_read)
+    for name in ENUM_REGISTRATION_RELATIONS:
+        a9 = a9_comparison_read(name)
+        require(enum_registration_predecessor(name, a9) ==
+                unified_source.enum_input(captures[name], name, selected),
+                "complete unified/A9/acc84 registration paths disagree")
+    require(all(read(name) == raw for name, raw in captures.items()),
+            "terminal unified comparison input changed")
+    return selected, historical
+
+
 class DevelopmentRegistration:
-    """Actual captures and an explicit complete cfa0 comparison view."""
+    """Actual 1889 captures with separate complete A9, acc84 and cfa0 views."""
     def __init__(self, owner):
         self.owner = owner
+        self.unified_relation, self.enum_relation = unified_source_relation(owner.read)
+        self._unified_relation = constructors.canonical(self.unified_relation)
+        self._enum_relation = constructors.canonical(self.enum_relation)
         self.current = {name: owner.read(name) for name in REGISTRATION_RELATIONS}
+        self.a9 = {name: (unified_source.predecessor(raw, name, self.unified_relation)
+                         if name in unified_source.RELATIONS else raw)
+                   for name, raw in self.current.items()}
         self.previous = {name: registration_project(name, raw, inverse=True)
-                         for name, raw in self.current.items()}
-        require(all(registration_project(name, raw, inverse=False) == self.current[name]
+                         for name, raw in self.a9.items()}
+        require(all(registration_project(name, raw, inverse=False) == self.a9[name]
                     for name, raw in self.previous.items()),
                 "complete development registration forward replay differs")
-        self._current, self._previous = dict(self.current), dict(self.previous)
+        self._current, self._a9, self._previous = (
+            dict(self.current), dict(self.a9), dict(self.previous))
         self.verify()
+
+    def a9_comparison_read(self, name):
+        actual = self.owner.read(name)
+        require(constructors.canonical(self.unified_relation) == self._unified_relation,
+                "complete unified source relation changed during comparison")
+        if name in unified_source.RELATIONS:
+            return unified_source.predecessor(actual, name, self.unified_relation)
+        return actual
 
     def comparison_read(self, name):
         actual = self.owner.read(name)
@@ -369,15 +413,18 @@ class DevelopmentRegistration:
         return actual
 
     def enum_comparison_read(self, name):
-        actual = self.owner.read(name)
+        actual = self.a9_comparison_read(name)
         if name in ENUM_REGISTRATION_RELATIONS:
-            require(actual == self.current[name],
-                    "current registration changed during enum comparison")
+            require(actual == self.a9[name],
+                    "A9 registration changed during enum comparison")
             return enum_registration_predecessor(name, actual)
         return actual
 
     def verify(self):
-        require(self.current == self._current and self.previous == self._previous
+        require(self.current == self._current and self.a9 == self._a9
+                and self.previous == self._previous
+                and constructors.canonical(self.unified_relation) == self._unified_relation
+                and constructors.canonical(self.enum_relation) == self._enum_relation
                 and all(self.owner.read(name) == raw for name, raw in self.current.items()),
                 "actual development registration capture or relation changed")
         self.owner.physical.verify()
@@ -387,13 +434,19 @@ class DevelopmentRegistration:
         return {"schema": "hepta.hia.current-constructor-development-registration.v1",
             "retained_source_commit": REGISTRATION_BASE,
             "actual_current": {name: pin(raw) for name, raw in self.current.items()},
+            "explicit_a9_comparison": {name: pin(raw) for name, raw in self.a9.items()},
             "explicit_cfa_comparison": {name: pin(raw) for name, raw in self.previous.items()},
             "complete_inverse_and_forward_replay": True,
-            "source_registration_additions": [*REGISTRATION_NAMES, *ENUM_REGISTRATION_NAMES],
+            "source_registration_additions": [
+                *REGISTRATION_NAMES, *ENUM_REGISTRATION_NAMES, *unified_source.SUPPORT_SOURCES],
             "enum_source": {"commit": ENUM_SOURCE_COMMIT, "tree": ENUM_SOURCE_TREE},
+            "unified_source": {
+                "predecessor_head": unified_source.BASE_HEAD,
+                "predecessor_tree": unified_source.BASE_TREE,
+                "relation": {"path": unified_source.PROFILE, **unified_source.PROFILE_PIN}},
             "complete_registration_composition": {
-                "constructor_then_enum": "current -> constructor1885 -> cfa0",
-                "enum_then_constructor": "current -> acc84 -> cfa0",
+                "constructor_then_enum": "current1889 -> A9 -> constructor1885 -> cfa0",
+                "enum_then_constructor": "current1889 -> A9 -> acc84 -> cfa0",
                 "intermediate_inputs_are_named_comparisons": True},
             "physical_capture_rewritten": False,
             "comparison_is_current_physical_source": False,
@@ -414,7 +467,7 @@ class ConstructorInputs:
         self.captures = {}
         self.modules = (sys.modules[__name__], constructors, workspace,
                         workspace.catalog, workspace.catalogs, encoders, encoders.source,
-                        enum_profile, enum_source)
+                        enum_profile, enum_source, unified_profile, unified_source)
         for module in self.modules:
             _checked_module(module, self.read)
         require(self.read(SELF) == EXECUTED_SOURCE, "executing constructor selection differs")
@@ -423,15 +476,19 @@ class ConstructorInputs:
         # The normal complete catalog author verifies all 37 stages, 153
         # publications, source membership and the exact 36-stage predecessor.
         self.registration = DevelopmentRegistration(self)
-        self.enum_relation = enum_source_relation(self.read)
-        self.catalog = enum_profile._catalogs(SimpleNamespace(
-            take=self.registration.enum_comparison_read, verify=self.registration.verify))
-        require(self.catalog["native_source_count"] == 1888
-                and self.catalog["native_cold_source_count"] == 1887
+        self.unified_relation = deepcopy(self.registration.unified_relation)
+        self.enum_relation = deepcopy(self.registration.enum_relation)
+        self.catalog = unified_profile._catalogs(SimpleNamespace(
+            take=self.read, verify=self.registration.verify))
+        require(self.catalog["native_source_count"] == 1889
+                and self.catalog["native_cold_source_count"] == 1888
+                and self.catalog["retained_enum_domain"] ==
+                    {"native_sources": 1888, "cold_sources": 1887,
+                     "stages": 37, "publications": 153}
                 and self.catalog["retained_encoder_domain"] ==
                     {"native_sources": 1885, "cold_sources": 1884,
                      "stages": 37, "publications": 153},
-                "complete current enum catalog domain differs")
+                "complete current unified catalog domain differs")
         table = self.read(constructors.TABLE)
         rows = table.splitlines(keepends=True)
         require(rows[0] == b"stage\t37\t153\n", "complete current catalog header differs")
@@ -448,6 +505,7 @@ class ConstructorInputs:
         self._profile = constructors.canonical(self.profile)
         self._catalog = constructors.canonical(self.catalog)
         self._enum_relation = constructors.canonical(self.enum_relation)
+        self._unified_relation = constructors.canonical(self.unified_relation)
         self.verify()
 
     def read(self, name):
@@ -471,7 +529,8 @@ class ConstructorInputs:
         require(self.current == self._current and self.previous == self._previous
                 and constructors.canonical(self.profile) == self._profile
                 and constructors.canonical(self.catalog) == self._catalog
-                and constructors.canonical(self.enum_relation) == self._enum_relation,
+                and constructors.canonical(self.enum_relation) == self._enum_relation
+                and constructors.canonical(self.unified_relation) == self._unified_relation,
                 "complete constructor maps or source relations changed")
         self.registration.verify()
         outer = _outer()
@@ -507,11 +566,14 @@ class ConstructorInputs:
                 "constructor_stage36": pin(self.constructor_table),
                 "stages": 37, "publications": 153,
                 "normal_complete_author_replayed": True,
-                "native_source_profile": enum_profile.PROFILE,
-                "native_sources": 1888, "native_cold_sources": 1887,
+                "native_source_profile": unified_profile.PROFILE,
+                "native_sources": 1889, "native_cold_sources": 1888,
+                "retained_enum_domain": deepcopy(self.catalog["retained_enum_domain"]),
                 "retained_encoder_domain": deepcopy(self.catalog["retained_encoder_domain"]),
                 "enum_workspace_source_relation": deepcopy(
-                    self.catalog["enum_workspace_source_relation"])},
+                    self.catalog["enum_workspace_source_relation"]),
+                "unified_runtime_source_relation": deepcopy(
+                    self.catalog["unified_runtime_source_relation"])},
             "physical_inputs": {
                 name: dict(pin(raw), identity=list(self.physical.rows[name][1]))
                 for name, raw in sorted(self.captures.items())},

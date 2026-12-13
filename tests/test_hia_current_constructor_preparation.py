@@ -512,10 +512,14 @@ class CurrentConstructorPreparationSourceTests(unittest.TestCase):
             {"production_files": 18, "native_qualification_inputs": 57, "source_control_files": 4})
         self.assertEqual(set(value["complete_history_relations"]), set(generation.PATHS))
         self.assertTrue(value["native_contract"]["normal_source_domain_check_passed"])
-        self.assertEqual(value["native_contract"]["source_files"], 1887)
-        self.assertEqual(value["native_contract"]["authority_paths"], 1888)
+        self.assertEqual(value["native_contract"]["source_files"], 1888)
+        self.assertEqual(value["native_contract"]["authority_paths"], 1889)
         self.assertEqual(value["native_contract"]["source_profile"],
-                         "native-enum-workspace-1888-stage37-v1")
+                         "native-unified-runtime-1889-stage37-v1")
+        self.assertEqual(value["native_contract"]["retained_enum_domain"],
+                         {"source_files": 1887, "authority_paths": 1888})
+        self.assertFalse(value["native_contract"]["unified_source_relation"][
+            "historical_qualification_transferred"])
         self.assertEqual(value["native_contract"]["retained_encoder_domain"],
                          {"source_files": 1884, "authority_paths": 1885})
         self.assertFalse(value["native_contract"]["enum_source_relation"][
@@ -995,9 +999,11 @@ class CurrentEnumConstructorCompositionSourceTests(unittest.TestCase):
         return (current.ROOT / name).read_bytes()
 
     def test_both_complete_registration_paths_reach_the_same_original_bytes(self):
-        selected = current.enum_source_relation(self.read)
+        unified, selected = current.unified_source_relation(self.read)
         for name in current.ENUM_REGISTRATION_RELATIONS:
-            actual = self.read(name)
+            physical = self.read(name)
+            actual = current.unified_source.predecessor(physical, name, unified)
+            self.assertNotEqual(actual, physical)
             constructor_first = current.registration_project(name, actual, inverse=True)
             enum_only = current.enum_registration_predecessor(name, actual)
             enum_first = current.enum_source.predecessor(enum_only, name, selected)
@@ -1010,8 +1016,9 @@ class CurrentEnumConstructorCompositionSourceTests(unittest.TestCase):
         self.assertEqual(len(current.REGISTRATION_NAMES), 12)
 
     def test_composed_registration_refuses_changes_in_either_complete_block(self):
+        unified, _ = current.unified_source_relation(self.read)
         for name, row in current.ENUM_REGISTRATION_RELATIONS.items():
-            raw = self.read(name)
+            raw = current.unified_source.predecessor(self.read(name), name, unified)
             for changed in (raw + b"\n",
                             raw.replace(row["additions"].encode(), b"", 1),
                             raw.replace(current.REGISTRATION_RELATIONS[name][
@@ -1022,10 +1029,12 @@ class CurrentEnumConstructorCompositionSourceTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         current.enum_registration_predecessor(name, changed)
 
-    def test_actual_native_source_map_has_only_the_three_declared_enum_additions(self):
-        sources, contract = generation.current_native_source_map(self.read)
-        self.assertEqual(len(sources), 1888)
-        self.assertEqual(len(contract["source_identity"]["files"]), 1887)
+    def test_actual_native_source_map_keeps_all_three_enum_owners_and_one_ledger(self):
+        sources, contract = generation.unified_native_source_map(self.read)
+        self.assertEqual(len(sources), 1889)
+        self.assertEqual(len(contract["source_identity"]["files"]), 1888)
+        self.assertIn(current.unified_source.NATIVE_ADDITION, sources)
+        self.assertTrue(set(current.unified_source.NATIVE_CHANGES).issubset(sources))
         self.assertEqual(set(sources), set(contract["source_identity"]["files"]) |
                          {generation.support.SUPPORT})
         self.assertTrue(set(current.enum_source.NATIVE_SOURCES).issubset(sources))
@@ -1033,7 +1042,7 @@ class CurrentEnumConstructorCompositionSourceTests(unittest.TestCase):
             raw = self.read(name)
             return raw + b"\n" if name == current.enum_source.NATIVE_SOURCES[0] else raw
         with self.assertRaises(ValueError):
-            generation.current_native_source_map(changed)
+            generation.unified_native_source_map(changed)
         def omitted(name):
             raw = self.read(name)
             if name == generation.release_contract.NATIVE_AUTHORITY:
@@ -1042,7 +1051,112 @@ class CurrentEnumConstructorCompositionSourceTests(unittest.TestCase):
                 return current.constructors.canonical(value)
             return raw
         with self.assertRaises(ValueError):
-            generation.current_native_source_map(omitted)
+            generation.unified_native_source_map(omitted)
+
+
+class CurrentUnifiedConstructorCompositionSourceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.inputs = current.ConstructorInputs()
+
+    def read(self, name):
+        return (current.ROOT / name).read_bytes()
+
+    def test_current_capture_keeps_ledger_and_changed_wire_bytes(self):
+        owner = self.inputs
+        self.assertEqual(owner.catalog["native_source_count"], 1889)
+        self.assertEqual(owner.catalog["native_cold_source_count"], 1888)
+        self.assertEqual(owner.catalog["retained_enum_domain"],
+            {"native_sources": 1888, "cold_sources": 1887,
+             "stages": 37, "publications": 153})
+        for name in (current.unified_source.NATIVE_ADDITION,
+                     *current.unified_source.NATIVE_CHANGES):
+            self.assertEqual(owner.captures[name], self.read(name))
+            self.assertEqual(owner.physical.rows[name][0], self.read(name))
+        for name in current.unified_source.NATIVE_CHANGES:
+            self.assertNotEqual(owner.registration.a9_comparison_read(name),
+                                owner.read(name))
+        record = owner.record()
+        self.assertEqual(record["normal_catalog_relation"]["native_source_profile"],
+                         current.unified_profile.PROFILE)
+        for name in ("physical_capture_rewritten", "historical_qualification_transferred",
+                     "native_execution_claimed", "whole_cold_qualified",
+                     "whole_native_delivery_qualified"):
+            self.assertIs(record[name], False)
+        owner.verify()
+
+    def test_registration_is_current_then_a9_then_original_full_source(self):
+        registration = self.inputs.registration
+        for name in current.REGISTRATION_RELATIONS:
+            self.assertEqual(registration.current[name], self.read(name))
+            self.assertEqual(current.registration_project(
+                name, registration.previous[name], inverse=False), registration.a9[name])
+            if name in current.unified_source.REGISTRATIONS:
+                self.assertNotEqual(registration.current[name], registration.a9[name])
+                self.assertEqual(current.pin(registration.a9[name]),
+                                 current.unified_source.BASE_ENDPOINTS[name])
+                self.assertEqual(registration.enum_comparison_read(name),
+                    current.enum_registration_predecessor(name, registration.a9[name]))
+                with self.assertRaises(ValueError):
+                    current.registration_project(name, registration.current[name], inverse=True)
+        registration.verify()
+
+    def test_actual_callback_cannot_substitute_a9_wire_for_physical_current(self):
+        name = current.unified_source.NATIVE_CHANGES[0]
+        previous = self.inputs.registration.a9_comparison_read(name)
+        observed = []
+        def comparison(path):
+            observed.append(path)
+            return previous if path == name else self.read(path)
+        with self.assertRaisesRegex(ValueError, "callback differs from physical bytes"):
+            current.ConstructorInputs(read=comparison)
+        self.assertIn(name, observed)
+        self.inputs.verify()
+
+    def test_warm_unified_relation_and_registration_cannot_be_replaced(self):
+        owner = self.inputs
+        changed = deepcopy(owner.unified_relation)
+        changed["qualification"]["native_execution_qualified"] = True
+        with patch.object(owner, "unified_relation", changed):
+            with self.assertRaisesRegex(ValueError, "maps or source relations changed"):
+                owner.verify()
+        registration = owner.registration
+        changed = deepcopy(registration.unified_relation)
+        changed["native_changes"] = []
+        with patch.object(registration, "unified_relation", changed):
+            with self.assertRaisesRegex(ValueError, "relation changed"):
+                registration.a9_comparison_read(current.unified_source.NATIVE_CHANGES[0])
+        owner.verify()
+
+    def test_old_1888_entry_remains_closed_and_new_owner_source_is_required(self):
+        with self.assertRaises(ValueError):
+            current.enum_source_relation(self.read)
+        with self.assertRaises(ValueError):
+            generation.current_native_source_map(self.read)
+        for changed_name in (current.unified_source.NATIVE_ADDITION,
+                             *current.unified_source.NATIVE_CHANGES):
+            def changed(name):
+                raw = self.read(name)
+                return raw + b"\n" if name == changed_name else raw
+            with self.subTest(path=changed_name):
+                with self.assertRaises(ValueError):
+                    generation.unified_native_source_map(changed)
+        self.inputs.verify()
+
+    def test_loaded_unified_source_declarations_are_checked(self):
+        with patch.object(current.unified_source, "SUPPORT_SOURCES",
+                          (*current.unified_source.SUPPORT_SOURCES, "unowned.hepta")):
+            with self.assertRaisesRegex(ValueError, "source declaration changed"):
+                current.unified_source_relation(self.read)
+        self.inputs.verify()
+
+    def test_a9_operation_lifetime_implementation_is_wholly_retained(self):
+        from hashlib import sha256
+        marker = b"class _BridgeOperationOwner:"
+        self.assertEqual(current.EXECUTED_SOURCE.count(marker), 1)
+        body = marker + current.EXECUTED_SOURCE.split(marker, 1)[1]
+        self.assertEqual(sha256(body).hexdigest(),
+                         "2cee78c0b1e69a5ec3abed9e9da55bdcdf4c32087666fe9bd94a40fa79d90752")
 
 
 class CurrentNativeSupplierSourceTests(unittest.TestCase):
