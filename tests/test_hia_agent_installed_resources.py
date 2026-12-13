@@ -11,6 +11,8 @@ RESOURCES=(tuple('docs/'+n for n in DISCOVERY_FILES)+NATIVE_SOURCE_FILES+SOURCE_
 SDIST_SUPPORT_FILES=('tests/fixtures/hia_compiler_rename_reference.json.gz',
                      'docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md')
 BUNDLED_SOURCE_BINDINGS={
+    'scalar_helper_module_object':('hepta.hia_scalar_module_object_native','helper-object'),
+    'elf_static_linker':('hepta.hia_scalar_module_object_native','linker'),
     'cli_control':('hepta.hia_cli_native','control'),
     'cli_format':('hepta.hia_cli_native','format'),
     'composite_function_admit':('hepta.hia_composite_functions_native','admit'),

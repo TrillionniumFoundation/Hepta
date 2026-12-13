@@ -332,6 +332,42 @@ class ScalarModuleSourceTests(unittest.TestCase):
                             linker_manifest=None, linker_manifest_sha256=None)
                 self.assertFalse(output.exists())
 
+        # Local builders return Path objects; the public selection API still
+        # requires explicit text. Refusal must precede any file read or load.
+        from hepta.hia_native_helpers import _path
+        manifest = ROOT / 'native-path-contract-only' / 'manifest.json'
+        self.assertEqual(_path(manifest.as_posix()), manifest)
+
+        class UncoerciblePath:
+            def __str__(self):
+                raise AssertionError('manifest input was string-coerced')
+            def __fspath__(self):
+                raise AssertionError('manifest input was path-coerced')
+
+        text_error = 'explicit text without control characters'
+        location_error = 'absolute or relative to its pinned manifest'
+        cases = (
+            ('Path', manifest, text_error),
+            ('bytes', manifest.as_posix().encode(), text_error),
+            ('non-text', UncoerciblePath(), text_error),
+            ('empty', '', text_error),
+            ('NUL', manifest.as_posix() + '\0', text_error),
+            ('newline', manifest.as_posix() + '\n', text_error),
+            ('relative', 'manifest.json', location_error),
+            ('parent', manifest.parent.as_posix() + '/../manifest.json', location_error),
+        )
+        with patch('hepta.hia_scalar_module_object_native._read',
+                   side_effect=AssertionError('invalid path reached file read')) as read, \
+                patch('hepta.hia_scalar_module_object_native._installed_json_image',
+                      side_effect=AssertionError('invalid path reached image load')) as load:
+            for role in ('graph', 'object', 'linker'):
+                for label, value, message in cases:
+                    with self.subTest(role=role, path=label), \
+                            self.assertRaisesRegex(ValueError, message):
+                        ModuleImageSelection(role, value, '0' * 64)
+            read.assert_not_called()
+            load.assert_not_called()
+
     def test_partial_module_renderer_does_not_gain_a_fake_verified_body(self):
         from hepta.hia_agent_assembly import _render_assembly_document
         from hepta.hia_program import HIAProgramRejected
@@ -369,10 +405,10 @@ class ScalarModuleNativeTests(unittest.TestCase):
             cls.manifests[role] = (path, sha256(path.read_bytes()).hexdigest())
         cls.options = {}
         for role, (path, digest) in cls.manifests.items():
-            cls.options[role + '_manifest'] = path
+            cls.options[role + '_manifest'] = path.as_posix()
             cls.options[role + '_manifest_sha256'] = digest
-        cls.selected = {role: ModuleImageSelection(role, *values)
-                        for role, values in cls.manifests.items()}
+        cls.selected = {role: ModuleImageSelection(role, path.as_posix(), digest)
+                        for role, (path, digest) in cls.manifests.items()}
         for selected in cls.selected.values():
             assert isinstance(selected.native._entry, ctypes._CFuncPtr)
         identities = {role: dict(value.identity) for role, value in cls.selected.items()}
@@ -715,14 +751,14 @@ class ScalarModuleNativeTests(unittest.TestCase):
         path, digest = self.clone_selection('object', 'compiler-mismatch',
                                            lambda value: value.update(compiler_sha256='0' * 64))
         wrong = dict(self.options)
-        wrong.update(object_manifest=path, object_manifest_sha256=digest)
+        wrong.update(object_manifest=path.as_posix(), object_manifest_sha256=digest)
         stack, counts = self.observe_entries()
         with stack, self.assertRaisesRegex(ValueError, 'same compiler'):
             build_scalar_workspace(project(), self.folder/'bad-compiler', entry='entry', **wrong)
         self.assertEqual(counts, {'graph': 0, 'module_object': 0, 'linker': 0})
         for role in ('graph', 'object', 'linker'):
             path, digest = self.clone_selection(role, 'warm-drift-' + role)
-            selected = ModuleImageSelection(role, path, digest)
+            selected = ModuleImageSelection(role, path.as_posix(), digest)
             self.assertIsInstance(selected.native._entry, ctypes._CFuncPtr)
             image = path.parent / 'image.bin'
             data = image.read_bytes()

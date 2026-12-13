@@ -221,12 +221,13 @@ class ScalarHelperModuleNativeTests(unittest.TestCase):
                                 ('linker', 'elf-linker'), ('v1_object', 'scalar-module-object')):
             path = build(cls.folder/('build-'+role), cls.compiler, cls.cold, candidate=candidate)
             cls.manifests[role] = (path, sha256(path.read_bytes()).hexdigest())
-        cls.options = {role + suffix: values[index]
-                       for role, values in cls.manifests.items() if role != 'v1_object'
-                       for index, suffix in enumerate(('_manifest', '_manifest_sha256'))}
+        cls.options = {role + suffix: value
+                       for role, (path, digest) in cls.manifests.items() if role != 'v1_object'
+                       for suffix, value in (('_manifest', path.as_posix()),
+                                             ('_manifest_sha256', digest))}
         roles = {'graph': 'graph', 'object': 'helper-object', 'linker': 'linker', 'v1_object': 'object'}
-        cls.selected = {key: ModuleImageSelection(roles[key], *values)
-                        for key, values in cls.manifests.items()}
+        cls.selected = {key: ModuleImageSelection(roles[key], path.as_posix(), digest)
+                        for key, (path, digest) in cls.manifests.items()}
         cls.checked = assemble_program(HELPER_SOURCE.read_bytes())
         for selected in cls.selected.values():
             assert isinstance(selected.native._entry, ctypes._CFuncPtr)
@@ -402,21 +403,23 @@ class ScalarHelperModuleNativeTests(unittest.TestCase):
             build_scalar_helper_workspace(workspace, self.folder/'bad-pin', entry='entry', **wrong)
         self.assertEqual(counts, {'graph': 0, 'module_object': 0, 'linker': 0})
         wrong = dict(self.options)
-        wrong['object_manifest'], wrong['object_manifest_sha256'] = self.manifests['v1_object']
+        path, digest = self.manifests['v1_object']
+        wrong.update(object_manifest=path.as_posix(), object_manifest_sha256=digest)
         stack, counts = self.observe_entries()
         with stack, self.assertRaisesRegex(ValueError, 'invalid typed module image manifest'):
             build_scalar_helper_workspace(workspace, self.folder/'no-v1-fallback', entry='entry', **wrong)
         self.assertEqual(counts, {'graph': 0, 'module_object': 0, 'linker': 0})
         path, digest = self.clone_selection('object', 'wrong-compiler',
             lambda value: value.update(compiler_sha256='0'*64))
-        wrong = dict(self.options); wrong.update(object_manifest=path, object_manifest_sha256=digest)
+        wrong = dict(self.options); wrong.update(object_manifest=path.as_posix(), object_manifest_sha256=digest)
         stack, counts = self.observe_entries()
         with stack, self.assertRaisesRegex(ValueError, 'same compiler'):
             build_scalar_helper_workspace(workspace, self.folder/'compiler-refusal', entry='entry', **wrong)
         self.assertEqual(counts, {'graph': 0, 'module_object': 0, 'linker': 0})
         for role in ('graph', 'object', 'linker'):
             path, digest = self.clone_selection(role, 'warm-'+role)
-            selected = ModuleImageSelection('helper-object' if role == 'object' else role, path, digest)
+            selected = ModuleImageSelection('helper-object' if role == 'object' else role,
+                                            path.as_posix(), digest)
             self.assertIsInstance(selected.native._entry, ctypes._CFuncPtr)
             image = path.parent/'image.bin'; raw = image.read_bytes()
             image.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))

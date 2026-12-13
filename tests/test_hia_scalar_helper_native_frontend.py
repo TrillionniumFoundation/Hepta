@@ -84,13 +84,14 @@ class ScalarHelperFrontendNativeTests(unittest.TestCase):
                                 ('linker', 'elf-linker'), ('frontend', 'core-frontend')):
             path = build(cls.folder / ('build-' + role), cls.compiler, cls.cold, candidate=candidate)
             cls.manifests[role] = (path, sha256(path.read_bytes()).hexdigest())
-        cls.options = {role + suffix: values[index]
-                       for role, values in cls.manifests.items()
-                       for index, suffix in enumerate(('_manifest', '_manifest_sha256'))}
+        cls.options = {role + suffix: value
+                       for role, (path, digest) in cls.manifests.items()
+                       for suffix, value in (('_manifest', path.as_posix()),
+                                             ('_manifest_sha256', digest))}
         roles = {'graph': 'graph', 'object': 'helper-object',
                  'linker': 'linker', 'frontend': 'core-frontend'}
-        cls.selected = {key: ModuleImageSelection(roles[key], *values)
-                        for key, values in cls.manifests.items()}
+        cls.selected = {key: ModuleImageSelection(roles[key], path.as_posix(), digest)
+                        for key, (path, digest) in cls.manifests.items()}
         for selected in cls.selected.values():
             assert isinstance(selected.native._entry, ctypes._CFuncPtr)
         identities = {key: dict(value.identity) for key, value in cls.selected.items()}
@@ -220,7 +221,7 @@ class ScalarHelperFrontendNativeTests(unittest.TestCase):
                 ('wrong-frontend-compiler', lambda value: value.update(compiler_sha256='0' * 64)),
                 ('wrong-frontend-schema', lambda value: value.update(schema='hepta.hia.scalar-helper-module-object-native.v2'))):
             manifest, digest = self.clone_selection('frontend', label, mutate)
-            options = dict(self.options, frontend_manifest=manifest, frontend_manifest_sha256=digest)
+            options = dict(self.options, frontend_manifest=manifest.as_posix(), frontend_manifest_sha256=digest)
             destination = self.folder / (label + '-unpublished')
             stack, counts = self.observed_entries()
             with stack, self.assertRaises(ValueError):
@@ -230,7 +231,7 @@ class ScalarHelperFrontendNativeTests(unittest.TestCase):
             self.assertFalse(destination.exists())
             legacy.write_json(self.folder / (label + '-actual-counts.json'), counts)
         manifest, digest = self.clone_selection('frontend', 'warm-frontend-custody')
-        selected = ModuleImageSelection('core-frontend', manifest, digest)
+        selected = ModuleImageSelection('core-frontend', manifest.as_posix(), digest)
         image = manifest.parent / 'image.bin'
         raw = image.read_bytes()
         image.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))

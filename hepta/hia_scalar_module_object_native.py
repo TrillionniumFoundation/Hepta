@@ -19,15 +19,20 @@ from .hia_core_json_frontend_native import (
     NativeCoreJsonFrontend, SOURCE as FRONTEND_SOURCE, SCHEMA as FRONTEND_SCHEMA,
 )
 
-SOURCE = _source_resource_path('examples/hia_bootstrap/scalar_module_object.hepta')
+SOURCES = {
+    'object': _source_resource_path('examples/hia_bootstrap/scalar_module_object.hepta'),
+    'helper-object': _source_resource_path('examples/hia_bootstrap/scalar_helper_module_object.hepta'),
+    'linker': _source_resource_path('examples/hia_bootstrap/elf_static_linker.hepta'),
+}
+SOURCE = SOURCES['object']
 SCHEMA = 'hepta.hia.scalar-module-object-native.v1'
 PROFILE = 'hia.scalar-module-slots.v1-linux-x86_64'
-HELPER_SOURCE = _source_resource_path('examples/hia_bootstrap/scalar_helper_module_object.hepta')
+HELPER_SOURCE = SOURCES['helper-object']
 HELPER_SCHEMA = 'hepta.hia.scalar-helper-module-object-native.v2'
 HELPER_PROFILE = 'hia.scalar-helper-slots.v2-linux-x86_64'
 NATIVE_RENDER_PROFILE = 'hia.scalar-helper-native-render.v3-linux-x86_64'
 HELPER_MAGIC = int.from_bytes(b'HIAMODC2', 'little')
-LINK_SOURCE = _source_resource_path('examples/hia_bootstrap/elf_static_linker.hepta')
+LINK_SOURCE = SOURCES['linker']
 LINK_SCHEMA = 'hepta.hia.elf-linker-native.v1'
 MAGIC = int.from_bytes(b'HIAMODC1', 'little')
 LIMIT = 1 << 20

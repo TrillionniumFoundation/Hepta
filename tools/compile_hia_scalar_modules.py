@@ -15,7 +15,7 @@ def main():
     args = parser.parse_args()
     with args.source.open('rb') as stream:
         raw = stream.read((8 << 20) + 1)
-    options = {role + '_manifest': getattr(args, role + '_manifest')
+    options = {role + '_manifest': getattr(args, role + '_manifest').as_posix()
                for role in ('graph', 'object', 'linker')}
     options.update({role + '_manifest_sha256': getattr(args, role + '_manifest_sha256')
                     for role in ('graph', 'object', 'linker')})
