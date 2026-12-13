@@ -2,86 +2,44 @@
 
 HIA has an independent typed abstract-assembly language, direct machine-code paths and a bounded selfhosting compiler. Whole backend/Core/product migration, unconditional safety and universal Rust/C++ performance superiority remain unestablished.
 
-[Chinese architecture audit](audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.md) · [Structured evidence and blockers](audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.json)
+[Chinese architecture audit](audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.md) · [Current blockers and evidence](audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.json)
 
-Snapshot: **2026-12-12T23:56:07Z**. Every qualification retains its exact source and execution identity. Documentation does not qualify new source or activate production.
+Snapshot: **2026-12-13T00:59:17Z**. Source publication, generation, qualification, artifact recovery and deployment are separate events.
 
-## Published source and actual results
+## Published products
 
-| Slice | Source | Current acceptance |
+| Source | Actual acceptance | Remaining boundary |
 | --- | --- | --- |
-| Separate native keyword modules | [bd2e6a9 / PR1296](https://github.com/TrillionniumFoundation/Hepta/pull/1296), tree ac7b497 | 19 paths published; full generated tree verified. Both original Core runs completed Source26 and Native82 steps successfully. Original Formal and NDU passed; NDU is a mechanism check. |
-| Six HIA roles: JSON decode, canonicalization, Core admission, packet, ARM lowering and container | [0487447 / PR1295](https://github.com/TrillionniumFoundation/Hepta/pull/1295), tree 146b819 | Source95, matching cold11/5049/38, Native20/7/6 and original broad Source/Native CI passed. New Runtime pairing and fresh device route remain pending. |
-| Request-owned execution SSH trust | [93269cf / PR458](https://github.com/TrillionniumFoundation/hepta-runtime/pull/458), tree 8f8f47c | Original integration with 53e, both broad Rust lanes and selected private groups passed. Complete caller-review bytes and private stdio/publication details are now read. Live explicit-trust route remains unverified. |
-| Typed scalar module objects | Actual parent bd2e6a9; no product commit | 13 author files strictly rebased. Actual metadata and collector failed; original diagnostics are being recovered. Source32, matching cold and Native6 remain unrun. |
-| Runtime six-owner successor | [b5afc92 / PR459](https://github.com/TrillionniumFoundation/hepta-runtime/pull/459), tree46cca9c; parent93269 and fixed Hepta048 | Actual13-file source reviewed and published. Original HIA95 passed in both feature modes; new broad/common/audited integration remains queued at this snapshot. |
+| Keyword bd2/ac7, [PR1296](https://github.com/TrillionniumFoundation/Hepta/pull/1296) | Both original Core runs completed Source26 and Native82 steps; Formal and NDU passed | General modules and whole selfhost are not inferred |
+| Six native owners048/146b, [PR1295](https://github.com/TrillionniumFoundation/Hepta/pull/1295) | Original Source/cold/native passed; complete original33,390,025-byte nested report read | Fresh platform objects and device acceptance pending |
+| Runtime b5af/46cca9, [PR459](https://github.com/TrillionniumFoundation/hepta-runtime/pull/459) | Full5365-file source verified; original HIA95 passed in each feature mode; hygiene, common and audited passed | Broad push failed one cancellation test; PR lanes pending; no new target-device execution inferred |
 
-Main refs were checked again: Hepta 4eb5d124 and Runtime 7f0d5f16 remain unchanged. These feature commits are not claimed as merged main releases.
+Common actually checked out b5af/048. Source90, cold outer11, language1242, report assertions10 and ten MCP/SSH/native-consumer checks passed. Separate audited original job150841336553 also passed all eight options and104 true integration checks, including32 in four v3 six-owner scenes. Its93,040,858-byte artifact is identified but not downloaded; raw worker/query/object evidence is not inferred from summary assertions. [Common](audit/evidence/runtime-successors/six-owner-original-common-ci.json) · [Audited and broad](audit/evidence/runtime-successors/six-owner-original-broad-audited-ci.json).
 
-## Keyword source qualification and module scope
+Broad push49039188709 failed:2794 tests ran,2793 passed,1 failed,46 skipped. No-default/release stages skipped. The cancellation test unwrapped “effect owner record has an unsafe length” at weight_artifact_cohort_tests.rs:392; underlying cause is under code review, not a timeout. HIA95 and trust12 within this original run passed. [Projection](audit/evidence/runtime-successors/six-owner-original-broad-audited-projection.json) · [Complete push log](audit/evidence/runtime-successors/six-owner-original-broad-push.log).
 
-The published source contains 3,229 files /84,710,966 bytes and 19 changed paths. All published content, the complete tree and sole 048 parent were checked. An unchanged coverage file returned with the metadata materials is not a twentieth modification.
+Hygiene actually covered catalog11, the same29 REA methods inside its362-test suite, and the real229-tool mapper exit0. The original broad log now proves CI-contract6 passed. Source136 v2 stays **disabled and unexecuted**. Only the missing real-library parity CLI was activated as21313e0/treee1bac5 for [run49048286105](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49048286105), queued when read; expected original exit3. [Single-CLI activation](audit/evidence/runtime-successors/real-parity-cli-activation.json). REA remains229 OPEN/0 qualified/NOT_REVERIFIED. [Coverage](audit/evidence/runtime-successors/six-owner-source-coverage.json) · [Hygiene](audit/evidence/runtime-successors/six-owner-original-hygiene-ci.json).
 
-Original [Core PR run49028317004](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49028317004), Source job150806039062, completed all 26 steps. Its actual prospective-merge checkout e1a98dbc has exactly the ac7b497 tree. The separate 16-test keyword group and 607-test broad source group passed; groups are not summed as distinct tests. Official generation, the unconditional complete Core check, contract/coverage checks and final clean diff passed. This actual Source result discharges the earlier metadata deferral without rewriting its original PENDING record.
+## Typed repair
 
-The source gate still reports whole_native_delivery_qualified=false. The keyword table, compiler core and bundle packer use a bounded protocol; this does not establish general module ABI, unlimited compiler capacity or canonical HIA authoring.
+Original a57d/run49033231157 remains FAILURE. All149 original ZIP members were decoded and CRC/SHA-checked after retaining the original128-member refusal and reviewing a fixed-artifact149 exception. First38 commands returned0; official generation ran twice with equal maps and checks passed. Command38 returned2 from git diff --cached --check: a new blank line at EOF in tests/test_hia_scalar_modules_native.py:788. It was not a timeout. Collector preservation_complete=true and deliberate nonzero return correctly preserved the failure. Publication0; tests executed0; actual loader counts6/20/1/3/2/6.
 
-[Original Source evidence](audit/evidence/module-successors/keyword-original-source-ci.json) · [Complete original log](audit/evidence/module-successors/keyword-original-source-ci.log) · [Publication readback](audit/evidence/module-successors/keyword-publication-original.json)
+Exactly one extra terminal LF was removed, preserving the final LF, every assertion and the other12 authors. New controller **e06eb5f**, tree04f00a, sole parent/productbd2, is published for [run49046932070](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49046932070), now completed SUCCESS with job150866495205: preparation, metadata, collection and upload passed. Artifact16647163493 is4,565,316 bytes. One full-log read returned0 bytes/Transport closed and was not retried; a fixed original-artifact reader is being prepared. Actual complete command count,16 generated files and full source map still require original-byte acceptance before publishing the Typed product. Source32/cold/Native6 remain pending. [Actual API and read failure](audit/evidence/module-successors/typed-eof-original-api.json). [Original cause](audit/evidence/module-successors/typed-original-metadata-root-cause.json) · [Repair](audit/evidence/module-successors/typed-eof-repair-root.json).
 
-## Six-owner originals and new target execution
+## Platform repairs
 
-048's original [Core run48994784763](https://github.com/TrillionniumFoundation/Hepta/actions/runs/48994784763) completed Source and all 79 Native steps. Its c42e57fd prospective merge has the same 146b source tree. The53 unittest output groups are not summed as unique tests.
+Producer eb657 failed because its positional config was relative. Actual prepare outcome=failure despite continue-on-error API conclusion=success; production skipped, artifacts0. Repair **f390d77**, sole parent048, changes the absolute argument and route/hash bindings only: three files/four hunks, all six methods and budgets unchanged. [Run49045952501](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49045952501) also ended FAILURE: prepare failed, production skipped. Artifact16647477554 exists at287,105 bytes, but the exact new exception remains UNKNOWN until its original preparation summary is read. No22 objects were produced. [New original failure](audit/evidence/048744-six-owner/hosted-producer-absolute-path-original-failure.json). [Original failure](audit/evidence/048744-six-owner/hosted-producer-original-failure.json) · [Repair](audit/evidence/048744-six-owner/hosted-producer-absolute-path-repair.json).
 
-The small original extraction was fully decoded:53 selected raw members include six component manifests, images, build/compile receipts and two worker installation queries with typed receipts. Their byte/source relationships were checked. No new image was executed in that readback.
+Consumer68f failed when preinstalled Python met a private-file composite identity guard. The specific original stat predicate was not recorded. Commands=[], generation skipped, collection/upload failed, artifacts0; no final seven-file product. The fixed Python/Git dependency class and early-failure preservation were reviewed and published as1e3c635/tree5f6784, parent68f with separate productbd2 checkout. [Run49048104219](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49048104219) was queued when read; private readers, the official generator,90/30/3 and final7 checks remain. [Repair activation](audit/evidence/048744-six-owner/consumer-tools-repair-activation.json). [Original failure](audit/evidence/048744-six-owner/consumer-original-tool-identity-failure.json).
 
-Hosted original cold recorded 130.895563233 seconds under 180+3,11 outer checks and 1,017 closure files. Its console reports 5049 nested checks and its phase index 38 successful phases. This is distinct from the earlier private77.318765/80.442373-second observations.
+New ARM objects/device executions remain0; historical11-program/868-input results do not qualify this new source.
 
-The full 33,390,025-byte nested report has now been recovered and checked against its exact SHA. It records5049 true checks,1017 source paths,38 completed phases and all six generation identities. Its five historical API files match the earlier extraction byte-for-byte. This is complete original readback, not a new cold run or continuous historical custody.
+## Next source work and scope
 
-The separately published [producer eb657a5 / run49041774631](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49041774631) will observe the actual current048 environment and produce11 new objects for each ARM target under the unchanged owners and limits. New objects and Mac/Android execution remain pending. [Complete original nested review](audit/evidence/048744-six-owner/complete-original-nested-read.json) · [Producer activation](audit/evidence/048744-six-owner/hosted-subject-producer-activation.json).
+Helper-v2 has15 authored paths, five Source/four Native definitions, all unexecuted. Its15 after files are unaffected by the Typed legacy test's one-LF repair. Bind an actual Typed product/full map before generation and qualification.
 
-[Original component/worker review](audit/evidence/048744-six-owner/original-retained-components.json) · [Six-owner index](audit/evidence/048744-six-owner/index.json)
+Canonical HIA authoring, general module/memory/resource/CFG semantics, durable product callers, full platform interfaces, implementation-level proof and full-cost NDU/performance remain open. Existing formal results are conditional; NDU has not established real Agent net benefit. FP/SIMD, JNI/Bionic apps, GPU/NPU, Windows PE and phone-hosted compilation remain unestablished.
 
-## Runtime results, precise preparation failure and live discovery
+The inherited documentation-source push49032350390 Native CLI assertion failure is preserved; it is not a bd2/b5af result. These documentation updates do not qualify source, merge main or activate production.
 
-93269's common/audited integration used53e and default SSH trust. Each broad Rust lane passed 2,786 all-feature tests with 46 skips and 2,741 no-default-feature tests with 34 skips. The 87 HIA and 12 trust names passed in both modes; modes/lanes are not added as unique tests. These results do not qualify explicit trust-file/SHA execution.
-
-The complete 543,599-byte caller review contains 60 references, including 52 Rust references across 22 files; 14 complete Rust caller files were reviewed. This closes the full inventory-byte gap, not every semantic or live route obligation. Original private binary publication and 23,753-byte stdio records were also read. That stdio run passed in 3.781894322 seconds with 124 tools,11 HIA tools, zero SSH calls and one installation query.
-
-[Full caller readback](audit/evidence/runtime-93269/full-caller-readback.json) · [Private publication](audit/evidence/runtime-93269/private-binary-publication.json) · [Original private stdio](audit/evidence/runtime-93269/private-stdio-original.json)
-
-The first Runtime metadata attempt b498 failed before candidate freeze. All 31 subprocess commands returned zero, but the guard found 12 index changes instead of 13. The actual common workflow contained the new 048 pin/blob4ddd8d8; the temporary index retained old blob5abcf1c. No unexpected path was present. Owner exit1 was not a timeout; cleanup completed. The collector preserved the failure with zero publication files. The exact internal Git stat-cache cause is not established. The successor58581 used deterministic byte-to-index binding and completed metadata, while its collector/job failed. That original failure and unknown collector cause remain preserved. Its reported parent typo is recorded externally; no original JSON was rewritten.
-
-[Original first metadata failure](audit/evidence/runtime-successors/six-owner-original-metadata-failure.json)
-
-After full original artifact decoding, source review and readback, b5af was published with5,365 files /163,747,206 bytes and13 changes. Root checked all actual publication files, the complete Git tree,25 formatter hunks and the142-row actual caller/reference inventory. [Source acceptance/publication](audit/evidence/runtime-successors/six-owner-publication-root.json) · [Actual formatted callers](audit/evidence/runtime-successors/six-owner-actual-formatted-callers.json).
-
-Original [HIA contract run49039216282](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49039216282), job150841336792, checked out exactb5af and passed95 HIA controls in each feature mode, with0failed/0ignored. They are95 controls under two configurations, not190 distinct controls. Trust12, public stdio, SSH and paired target execution require their own results. No duplicate95-control campaign is scheduled solely to reproduce this report. [Original95 review](audit/evidence/runtime-successors/six-owner-original-hia95-ci.json) · [Full log](audit/evidence/runtime-successors/six-owner-original-hia95-ci.log).
-
-A separate readonly live manifest discovery succeeded. The returned catalog 61325aad differs from audited candidate catalogs; no deployed commit is inferred. Three first-page definition reads then timed out with no definition bytes or application terminal. No retry, candidate creation, code execution, SSH probe or adoption was issued.
-
-[Live discovery](audit/evidence/runtime-93269/live-discovery.json) · [Original definition-read timeouts](audit/evidence/runtime-93269/live-discovery-original-timeouts.json)
-
-## Remaining implementation
-
-Typed scalar modules are rebased on the actual keyword parent. Their finite slice covers pure one-block unsigned/bool functions, typed imports/exports, real HIA-to-HIA relocations and linked objects. The planned 129-definition control does not establish arbitrary workspaces or a general selfhost compiler. Source32, matching cold and Native6 remain unrun; the complete Core Source gate stays unconditional.
-
-[Typed rebase](audit/evidence/module-successors/typed-actual-keyword-rebase-root.json) · [Independent method review](audit/evidence/module-successors/typed-actual-keyword-rebase-independent.json)
-
-Both original keyword Core runs now completed. The full original PR Native log records82 steps, cold11/11,5163 nested checks, the actual fixed point and keyword-module qualification PASS. Its54 unittest groups are not summed as independent tests. [Original Native review](audit/evidence/module-successors/keyword-original-native-ci.json) · [Full log](audit/evidence/module-successors/keyword-original-native-ci.log).
-
-Typed metadata run49033231157/job150821924805 failed metadata and collection after successful preparation. Two full-log requests returned Transport closed. The separate fixed-original carrier15a44/run49041608406 preserves those original failures and does not rerun metadata. The cause remains unknown until the original diagnostic bytes are read. [Original failure](audit/evidence/module-successors/typed-original-metadata-failure.json).
-
-A different, unexecuted qualification adapter had a statically confirmed startup bug: its outer210/195 capture values exceeded the product owner's180 ceiling. The revised separate outer capture preserves the inner formal owner, all six gate bodies and original limits. That static correction is not the observed metadata failure cause or its repair. It remains disabled until an actual product exists. [Adapter review](audit/evidence/module-successors/typed-qualification-capture-review.json).
-
-The real-compiler helper-v2 author draft now has15 files,5 Source and4 Native definitions, packaging and CI registration. It preserves actualf96/f98 bodies and read/write/trap declarations; new controls cover unsigned high-bit predicates, full-width effect signatures, profile separation, actual E8/PLT32 relocations and a full-u64 observation. It remains ungenerated/unexecuted and has no actual Typed parent. Hosted source/Core admission remains; memory/resource/CFG support and general selfhost closure are open. [Root source review](audit/evidence/module-successors/compiler-helper-v2-root.json).
-
-The separate consumer metadata controller68f3039/run49042561230 materializes six reviewed files on actualbd2 and runs only the official contract generator twice plus its check. Its final seven-file product, Source8 and devices remain unqualified. Producer048 and consumerbd2 stay distinct. [Consumer binding](audit/evidence/048744-six-owner/retained-consumer-metadata-activation.json).
-
-Immediate work continues on the original Typed failure, its actual product and qualification, Runtime Source136 and048 pairing, and fresh target objects plus consumer execution. Canonical HIA authoring, general module/control-flow ABI, durable ordinary product callers, complete platform/system interfaces, independently checked proofs and representative full-cost performance remain broader work.
-
-Formal results cover specified abstract models and finite byte obligations. NDU CI is a mechanism check, not measured Agent net benefit. Historical Mac/Android 11-program/868-input campaigns remain finite. Full FP/SIMD, JNI/Bionic applications, GPU/NPU, Windows native PE and phone-hosted compilation are unestablished. Runtime migration remains 229 OPEN /0 qualified /NOT_REVERIFIED.
-
-The inherited documentation-source push run49032350390 passed Source but failed a Native CLI refusal-message assertion. That original failure is retained and is not a bd2 or b5af result. The other original documentation PR Core was still running at this snapshot. Documentation updates do not convert either result into a pass.
-
-[Previous immutable snapshot](https://github.com/TrillionniumFoundation/Hepta/blob/6c9e06492cbaf6401a35fe3c4ba9fd6b76f932ad/docs/CURRENT.md)
+[Previous immutable snapshot](https://github.com/TrillionniumFoundation/Hepta/blob/eafbf9a709a2721c61cd3702c05b30fed7c18bc0/docs/CURRENT.md)

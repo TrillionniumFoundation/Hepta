@@ -1,7 +1,7 @@
 # HIA 全仓架构审计与实施结果
 
 审计日期：2026-12-11（America/New_York；执行记录同时保留 UTC）。
-后续状态快照：2026-12-12T23:56:07Z。Keyword 两个原始 Core 工作流完整通过；Runtime b5af 已发布且两模式原始 95 项 HIA 测试通过；Typed 原 metadata 失败待定位。最新实施见第 15 节。较早各节保留各自源码、时间和原始失败，不代表当前待办。
+后续状态快照：2026-12-13T00:59:17Z。Keyword 原完整 CI、Runtime HIA95 双模式与 common/audited 集成已通过；Typed EOF 修复后实际元数据作业成功，原始产物正在读取；Runtime 大测试唯一失败和平台适配继续修复。最新实施见第 16 节。较早各节保留原始源码、时间和结果，不代表当前待办。
 
 核心架构结论固定于 Hepta **a7a68d6f06dac75012c8d49970a3984231c27a42** 和 hepta-runtime **c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876**；后继 Runtime 修复 **46ee84c1810709fa28b0791a64f13d8303ffe542** 与 Hepta CLI 控制修复 **c6d8ea6d0a6406a43aaa4227992510ee8f3374d3** 的独立状态见第 11 节。这份文档与公开证据是独立的文档提交；不会把文档提交或后继提交当成已运行原资格的源码身份。
 
@@ -846,7 +846,7 @@ Source136 专用 controller 仍禁用审阅，四组 11/90/29/6、mapper exit0�
 
 [发布核对](evidence/runtime-successors/six-owner-publication-root.json)、[实际格式化与调用者](evidence/runtime-successors/six-owner-actual-formatted-callers.json)、[原 HIA95](evidence/runtime-successors/six-owner-original-hia95-ci.json)、[原日志](evidence/runtime-successors/six-owner-original-hia95-ci.log)。
 
-### 15.3 Typed 原 metadata 失败，产品父仍未知
+### 15.3 Typed 原 metadata 失败，产品提交与树仍未生成
 
 [原 run49033231157](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49033231157) / job150821924805 的 prepare 成功、metadata 与 inline collector 失败、artifact 上传成功。产品 commit/tree 仍为空。两次巨大原日志下载均 Transport closed，无日志正文，首因 UNKNOWN。
 
@@ -879,3 +879,21 @@ Consumer 六份作者源码已独立复核；官方契约 metadata controller68f
 旧文档 push Core49032350390 的 Source 成功，Native 的 test_explicit_target_parsing_keeps_selected_arm_emission_refused 失败：期待 native helper selections，实际返回 selected backend requires target x86_64-unknown-linux-gnu。它属于文档分支继承的旧源码，不是 bd2/b5af 新回归；另一个原 PR Core 仍在执行。本批文档不改写原结果。
 
 此批仅新增报告和证据，所有路径须核在源码资格闭包外。文档提交使用 GitHub 官方支持的 [skip ci] 避免再次触发同一批长期源码作业；它不会产生通过结果，required checks 可能保持 Pending。PR 保持 draft，不合并 main，不激活部署。
+
+## 16. 实际失败定位、修复发布与已有覆盖
+
+本节快照为 2026-12-13T00:59:17Z。新修复不改写旧失败，未生成的产品与未执行的资格仍为空。
+
+**Typed 首因已确认。**固定 carrier 原日志与七份 API 恢复了 3,568,565 字节原 ZIP。首次默认128成员检查拒绝后，依据实际149成员中央目录，仅增加固定artifact/大小/SHA的149例外。全部149成员、11,699,901字节 raw 完成结构、CRC、长度和SHA核验。原metadata39条命令的前38条均退出0，官方三项生成两轮源图逐字相同，生成检查通过；最后 git diff --cached --check 返回2，68字节原stdout指向 tests/test_hia_scalar_modules_native.py:788 的末尾空行。非超时，原owner清理完成。Collector preservation_complete=true，按设计返回1保留metadata失败，publication0。Loader实际6/20/1/3/2/6，测试执行仍0。
+
+修复只删除测试文件最后一个LF，45,264→45,263字节，仍保留最终LF和全部断言；其余十二作者文件不变。新[e06eb5f / run49046932070](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49046932070)已发布，六文件完整树04f00a，唯父和独立产品checkout均bd2，原a57d/ref不改。Workload/launcher/collector、180/30/15/3、确定性index、diff检查、16路径/3237文件/1040闭包及Core DEFERRED/PENDING全部保留。新run49046932070/job150866495205现已实际SUCCESS，prepare/metadata/collector/upload四项全部成功。原artifact16647163493为4,565,316字节，SHA a3a294120d424554df7691a8e269c6b01ca62e3d89fedba4987f29274df40e2a。一份专用完整log请求返回0字节Transport closed，已保存且不重试；固定原ZIP读取继续。成功流程在旧command38后还有命令，不能把旧失败的39条前缀当完整成功总数。实际16生成文件、完整源图及产品树须由新原件验收，不接收旧失败产物。Helper-v2十五份after不变，待实际Typed产品后重绑完整before-map。[新原API与读取错误](evidence/module-successors/typed-eof-original-api.json)。[原诊断](evidence/module-successors/typed-original-metadata-root-cause.json)、[修复核对](evidence/module-successors/typed-eof-repair-root.json)。
+
+**Runtime common 已完整通过。**原run49039216228/job150841336667真实checkout b5af/048，Source90、cold outer11、language1242、report assertions10与实际MCP/SSH/native consumer十项布尔检查分别通过。Common只有原disposable-sshd选项，不能冒充audited八选项/v3资格。随后独立audited原run49039216249/job150841336553也SUCCESS，原b5af/048、八个选项和104项true检查已全文核；其中四个v3六组件场景共32项。大artifact93,040,858字节仅核身份，未下载nested worker/query/object原件；不据摘要宣布新Mac/Android执行。原push broad49039188709则FAIL：2,794执行、2,793通过、1失败、46 skipped，exit100；no-default/release均跳过。唯一失败为cancelled_rpc_retains_both_owner_guard_and_store_lock_through_late_rename，在weight_artifact_cohort_tests.rs:392 unwrap了unsafe owner-record length，0.013秒且非timeout。代码首因继续审阅，原HIA95/trust12均逐名PASS。[原broad/audited索引](evidence/runtime-successors/six-owner-original-broad-audited-ci.json)、[逐项原证据](evidence/runtime-successors/six-owner-original-broad-audited-projection.json)。[原索引](evidence/runtime-successors/six-owner-original-common-ci.json)、[原日志](evidence/runtime-successors/six-owner-original-common-ci.log)。
+
+原hygiene也通过。逐名核对确认catalog11由hygiene通过、Source90由common通过、REA29是hygiene362大套中相同的29个方法，真实229库mapper exit0也有原记录。原push完整日志确认CI-contract6六项通过。真实默认库的独立parity CLI exit3仍缺，两个合成工具的fixture不能替代它。完整Source136 v2保持禁用；只为缺项发布21313e0/treee1bac5、唯父b5af的六文件独立控制器，原run49048286105读取时排队。仅执行一次真实库--require-parity，保留原60+3、15秒最终核对预留；新监督120+3，预期实际exit3，完整5365文件原映射前后逐字核。不重复11/90/29/6、mapper0或95。[单CLI启用](evidence/runtime-successors/real-parity-cli-activation.json)。REA仍229 OPEN/0 qualified/NOT_REVERIFIED。[Hygiene](evidence/runtime-successors/six-owner-original-hygiene-ci.json)、[覆盖核对](evidence/runtime-successors/six-owner-source-coverage.json)。
+
+**两项平台适配失败已定位。**Producer eb657的prepare真实outcome=failure：相对配置参数被绝对路径守卫拒绝；API conclusion因continue-on-error显示success，但produce skipped、最终gate失败、artifact0。修复仅改quoted绝对位置参数，并同步新分支/prepare/input身份。新[f390d77 / run49045952501](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49045952501)已发布，唯父048，三文件四hunks，八文件及六方法和预算不变；原run现已FAIL，prepare原exit1，produce skipped，上传原287,105字节artifact16647477554成功，最终guard失败。原summary3,509字节尚未读取，精确exception/stat仍UNKNOWN，不能从API continue-on-error的success猜准备已成功，也不猜Python为首因。固定原小ZIP读取在准备，未重跑producer。[新原失败](evidence/048744-six-owner/hosted-producer-absolute-path-original-failure.json)。[原失败](evidence/048744-six-owner/hosted-producer-original-failure.json)、[路径修复](evidence/048744-six-owner/hosted-producer-absolute-path-repair.json)。
+
+Consumer68f在c.tool(sys.executable)读取托管Python时被private-file的regular/nlink/owner/mode/size合取检查拒绝。原日志无具体stat，子条件未知；commands=[]，TASK尚未创建，官方生成skipped，后续collector/upload因无目录文件失败，artifact0。新稿为固定预安装Python/Git建立明确工具类别并保全早期stat/异常；私有输入守卫、产品官方生成器、预算和final7保持。Root与独立二审完成后已发布1e3c635/tree5f6784，控制器父68f、产品仍独立bd2；run49048104219读取时queued。21 hunks严格重放、十文件完整GET，启用只改workflow/plan/manifest；还没有新最终七文件产品或设备结果。[修复启用](evidence/048744-six-owner/consumer-tools-repair-activation.json)。[原失败完整核对](evidence/048744-six-owner/consumer-original-tool-identity-failure.json)。
+
+结构化报告将旧blockers移入明确历史字段，再更新当前数组；第15.3标题已澄清“产品提交与树仍未生成”，已知基线父bd2不再写成未知。当前继续Typed成功原件→实际产品→Source32/cold/Native6、平台失败原件与修复→新22对象→设备、Runtime唯一原broad失败修复与parity缺项，再将helper-v2绑定实际产品。全套HIA作者源、一般模块/内存/资源/CFG、产品恢复、完整平台接口、实现级证明及全成本NDU/性能仍开放。

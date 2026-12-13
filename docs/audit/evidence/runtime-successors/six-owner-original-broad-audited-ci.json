@@ -1,0 +1,349 @@
+{
+  "schema": "hepta.audit.b5af-original-broad-audited-index.v1",
+  "state": "ORIGINAL_TERMINAL_RESULTS_AND_PENDING_PR_SNAPSHOT",
+  "asof": {
+    "current_time": "2026-12-13 00:51:10 UTC"
+  },
+  "product": {
+    "commit": "b5afc92f1fe5ac4168f9db61baadc730791b4341",
+    "tree": "46cca9c8d36c5464f3c215f4ebd8081786c8c732",
+    "hepta_commit": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5"
+  },
+  "original_apis": {
+    "bytes": 76457,
+    "sha256": "31e2061755a6c608e9d62a4c77ddfe0ee1620040e82105d7aff57244f312c599",
+    "git_blob": "f589e7e9ed35df37ff777d170aa6c015c84014f0"
+  },
+  "semantic_projection": {
+    "bytes": 58138,
+    "sha256": "19a298cca9429f0ecfedfcd7bbd2deca4da94e63d6259ddff84c85e0d9edca57",
+    "git_blob": "f97fa17bb96fc81ff32f98446264c6077a504156"
+  },
+  "original_complete_logs": [
+    {
+      "job_id": 150841247633,
+      "bytes": 650006,
+      "sha256": "0f7a671302b3152820d008e6d0ec56f6adf8d0ec89e9d7e0575d6ab5c6a6550a",
+      "git_blob": "d3587e66b0ffe11cacba6772e1f773746b315826",
+      "utf8_characters": 649944,
+      "lines": 4967,
+      "fetch_count": 1,
+      "complete_git_get_equal": true
+    },
+    {
+      "job_id": 150841336553,
+      "bytes": 145176,
+      "sha256": "c8c274b052ff814a14db4c60ae40bcaab2e4ed48942f8a1c974dadcf7677602b",
+      "git_blob": "b0ef834a1c07a78025ead0b1237b5b383bcedca9",
+      "utf8_characters": 145014,
+      "lines": 1583,
+      "fetch_count": 1,
+      "complete_git_get_equal": true
+    }
+  ],
+  "push": {
+    "run": 49039188709,
+    "event": "push",
+    "attempt": 1,
+    "run_conclusion": "failure",
+    "actual_checkout": "b5afc92f1fe5ac4168f9db61baadc730791b4341",
+    "checkout_line": 175,
+    "jobs": [
+      {
+        "id": 150841247633,
+        "name": "Rust exact-head validation",
+        "head_sha": "b5afc92f1fe5ac4168f9db61baadc730791b4341",
+        "status": "completed",
+        "conclusion": "failure",
+        "started_at": "2026-12-12T23:59:52Z",
+        "completed_at": "2026-12-13T00:40:46Z",
+        "current_steps": [],
+        "failed_steps": [
+          {
+            "name": "Test in isolated processes",
+            "status": "completed",
+            "conclusion": "failure",
+            "number": 13,
+            "started_at": "2026-12-13T00:12:49Z",
+            "completed_at": "2026-12-13T00:40:42Z"
+          }
+        ],
+        "skipped_steps": [
+          {
+            "number": 14,
+            "name": "Descriptor-relative file safety"
+          },
+          {
+            "number": 15,
+            "name": "Frozen REA local mapping checks"
+          },
+          {
+            "number": 16,
+            "name": "REA qualification evidence regressions"
+          },
+          {
+            "number": 17,
+            "name": "Control-plane regression"
+          },
+          {
+            "number": 18,
+            "name": "X230 qualification evidence regressions"
+          },
+          {
+            "number": 19,
+            "name": "Unbounded ingress and collector regressions"
+          },
+          {
+            "number": 20,
+            "name": "Test without remote filesystem in isolated processes"
+          },
+          {
+            "number": 21,
+            "name": "Release build"
+          },
+          {
+            "number": 22,
+            "name": "Release JavaScript MCP cancellation and recovery"
+          },
+          {
+            "number": 24,
+            "name": "Release binary REA parser and Linux syscall-denial smoke"
+          },
+          {
+            "number": 25,
+            "name": "Independent Python ZIP writer to shipped Rust worker static checks"
+          },
+          {
+            "number": 27,
+            "name": "Release MCP replies under stderr backpressure"
+          }
+        ],
+        "all_steps_success": false
+      },
+      {
+        "id": 150841248835,
+        "name": "Rust prospective-merge validation",
+        "head_sha": "b5afc92f1fe5ac4168f9db61baadc730791b4341",
+        "status": "completed",
+        "conclusion": "skipped",
+        "started_at": "2026-12-12T23:16:48Z",
+        "completed_at": "2026-12-12T23:16:47Z",
+        "current_steps": [],
+        "failed_steps": [],
+        "skipped_steps": [],
+        "all_steps_success": false
+      }
+    ],
+    "ci_contract6": {
+      "status": "PASS",
+      "tests": 6,
+      "seconds": 0.001,
+      "method_names_exact_match_b5af": true,
+      "original_log_lines": [
+        203,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        221,
+        223
+      ]
+    },
+    "all_features": {
+      "executed": 2794,
+      "passed": 2793,
+      "failed": 1,
+      "skipped": 46,
+      "nextest_seconds": 276.882,
+      "exit": 100,
+      "hia95_all_pass": true,
+      "trust12_all_pass": true
+    },
+    "first_failure": {
+      "name": "mcp::weight_artifact::cohort::tests::cancelled_rpc_retains_both_owner_guard_and_store_lock_through_late_rename",
+      "location": "src/mcp/weight_artifact_cohort_tests.rs:392:14",
+      "message": "called `Result::unwrap()` on an `Err` value: effect owner record has an unsafe length",
+      "seconds": 0.013,
+      "not_timeout": true,
+      "underlying_cause": "CODE_REVIEW_PENDING"
+    },
+    "no_default_features": "SKIPPED",
+    "release": "SKIPPED"
+  },
+  "audited": {
+    "run": 49039216249,
+    "event": "pull_request",
+    "attempt": 1,
+    "run_conclusion": "success",
+    "jobs": [
+      {
+        "id": 150841336553,
+        "name": "Audited candidate cold, language, MCP and native lease integration",
+        "head_sha": "b5afc92f1fe5ac4168f9db61baadc730791b4341",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-13T00:04:31Z",
+        "completed_at": "2026-12-13T00:36:28Z",
+        "current_steps": [],
+        "failed_steps": [],
+        "skipped_steps": [],
+        "all_steps_success": true
+      }
+    ],
+    "actual_checkouts": {
+      "runtime": "b5afc92f1fe5ac4168f9db61baadc730791b4341",
+      "hepta": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+      "original_log_lines": [
+        141,
+        276
+      ]
+    },
+    "source_controls": {
+      "tests": 90,
+      "seconds": 1.034,
+      "status": "OK"
+    },
+    "cold": {
+      "outer_checks": 11,
+      "all_pass": true,
+      "nested_report_not_read": true
+    },
+    "language": {
+      "checks": 1242,
+      "all_pass": true,
+      "report_tests": 10,
+      "report_test_seconds": 0.003
+    },
+    "integration": {
+      "status": "PASS",
+      "checks": 104,
+      "all_true": true,
+      "eight_original_flags": [
+        "--selfhost-object-producer",
+        "--selfhost-scalar-shared",
+        "--selfhost-scalar-shared-execution",
+        "--hosted-arm64-objects",
+        "--hosted-arm64-object-proofs",
+        "--hosted-arm64-native-owners",
+        "--hosted-arm64-native-core-owners",
+        "--hosted-arm64-native-json-core-owners"
+      ],
+      "v3_four_scenes_checks": 32,
+      "six_cold_components_asserted": true,
+      "raw_report_and_queries_not_read": true
+    },
+    "artifact": {
+      "id": 16647348168,
+      "name": "hia-audited-native-7b1444c955dc7753ea2e972586c30818402ac8e8-1",
+      "size_in_bytes": 93040858,
+      "digest": "sha256:00a81262e8ecd09fe0dcf622da2961656fa92dfe9f0c7b419638f8374a697e96",
+      "expired": false,
+      "api_head_sha": "b5afc92f1fe5ac4168f9db61baadc730791b4341",
+      "original_log_upload_matches_api": true,
+      "bytes_downloaded": false
+    },
+    "actual_target_execution_not_claimed": true,
+    "new_selected_ssh_trust_not_claimed": true
+  },
+  "pr_broad": {
+    "run": 49039216252,
+    "event": "pull_request",
+    "attempt": 1,
+    "status": "in_progress",
+    "conclusion": null,
+    "jobs": [
+      {
+        "id": 150841336639,
+        "name": "Rust exact-head validation",
+        "head_sha": "b5afc92f1fe5ac4168f9db61baadc730791b4341",
+        "status": "in_progress",
+        "conclusion": null,
+        "started_at": "2026-12-13T00:03:04Z",
+        "completed_at": null,
+        "current_steps": [
+          {
+            "name": "Test in isolated processes",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 13,
+            "started_at": "2026-12-13T00:19:12Z",
+            "completed_at": null
+          }
+        ],
+        "failed_steps": [],
+        "skipped_steps": [],
+        "all_steps_success": false
+      },
+      {
+        "id": 150841336951,
+        "name": "Rust prospective-merge validation",
+        "head_sha": "b5afc92f1fe5ac4168f9db61baadc730791b4341",
+        "status": "in_progress",
+        "conclusion": null,
+        "started_at": "2026-12-13T00:04:04Z",
+        "completed_at": null,
+        "current_steps": [
+          {
+            "name": "Test in isolated processes",
+            "status": "in_progress",
+            "conclusion": null,
+            "number": 13,
+            "started_at": "2026-12-13T00:21:39Z",
+            "completed_at": null
+          }
+        ],
+        "failed_steps": [],
+        "skipped_steps": [],
+        "all_steps_success": false
+      }
+    ],
+    "pending_job_logs_not_fetched": true,
+    "prospective_actual_checkout_not_yet_read": true
+  },
+  "original_budgets": {
+    "broad": {
+      "workflow": ".github/workflows/ci.yml",
+      "bytes": 24398,
+      "sha256": "28110dd1a49a0e5a28353fe5ba1f2dc1c2b6550477685fd0b355e114a7902a05",
+      "git_blob": "ec8264e52494654dc760178f2768ee3c92aa9fb3",
+      "job_timeout_minutes": 150,
+      "original_command": "cargo nextest run --locked --all-targets --all-features --test-threads 1 --retries 0 --no-fail-fast",
+      "parallel_compile_jobs": 1,
+      "incremental": 0,
+      "nextest_version": "0.9.137",
+      "workflow_has_no_explicit_per_test_timeout": true,
+      "no_default_features_definition_retained": true
+    },
+    "audited": {
+      "workflow": ".github/workflows/hia-audited-candidate-integration.yml",
+      "bytes": 10104,
+      "sha256": "2101774f1547850105b7b3b4ed5875da65392d3e639d4e59ad085c2d812ccf05",
+      "git_blob": "7aab1ce3883197ecb373852681e04609e0f53749",
+      "job_timeout_minutes": 45,
+      "cold_wall_seconds": 180,
+      "cold_cleanup_seconds": 3,
+      "no_budget_changed": true
+    }
+  },
+  "prior_common": {
+    "run": 49039216228,
+    "job": 150841336667,
+    "index_git_blob": "8028805ac1e9d294e3a3b5c0d9e2f2583a97de15",
+    "original_log_git_blob": "35083eb73132e427cc36ccb27888a4a0dd1447b5",
+    "not_re_fetched": true
+  },
+  "source136_v2_stays_disabled": true,
+  "only_remaining_real_parity_cli_not_run_by_this_task": true,
+  "readback_depth": "Complete original log bytes and original API bytes retained. Summary JSON and exact named result rows parsed; large cold/worker artifacts have not been fetched.",
+  "actions": {
+    "new_h": 0,
+    "new_tests": 0,
+    "new_qualification": 0,
+    "rerun": 0,
+    "cancel": 0,
+    "refs": 0,
+    "CI": 0
+  }
+}

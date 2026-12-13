@@ -1,0 +1,809 @@
+{
+  "schema": "hepta.audit.b5af-source136-original-coverage-review.v1",
+  "status": "PARTIAL_ACTUAL_COVERAGE_EXPLICIT_REMAINING_ITEMS_NO_EXECUTION",
+  "source": {
+    "commit": "b5afc92f1fe5ac4168f9db61baadc730791b4341",
+    "tree": "46cca9c8d36c5464f3c215f4ebd8081786c8c732",
+    "producer": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5"
+  },
+  "conclusion": {
+    "verified_actual_suites": [
+      11,
+      90,
+      29
+    ],
+    "verified_actual_mapper_exit": 0,
+    "ci_contract6": "Defined and mandatory in original broad lanes; original log confirmation delegated to Root, not duplicated.",
+    "remaining_exact_invocation": "Default published repository check-mapping --require-parity actual process exit 3 has no evidence in the original workflows/logs reviewed. Fixture return 3 is real but narrower.",
+    "recommended_avoid_duplicate_work": "Do not launch the complete Source136 controller to repeat the already observed suites. First use Root original broad log to close six-case coverage. If the exact real-repository parity CLI obligation remains required, only that missing bounded command needs separate consideration.",
+    "new_source136_wrapper_not_executed": true,
+    "disabled_v2_not_relabelled_PASS": true
+  },
+  "coverage": [
+    {
+      "selection": "hia-catalog",
+      "expected_tests": 11,
+      "source136_command": [
+        "python",
+        "-I",
+        "-B",
+        "tests/hia_mcp_catalog_tests.py",
+        "-v"
+      ],
+      "workflow_definitions": [
+        {
+          "path": ".github/workflows/repository-hygiene.yml",
+          "lines": [
+            153,
+            166
+          ],
+          "command": "python3 -B tests/hia_mcp_catalog_tests.py -v"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "lines": [
+            78,
+            85,
+            370,
+            377
+          ],
+          "lane_scope": "both exact-head and prospective merge"
+        }
+      ],
+      "actual_log_status": "PASS_IN_ORIGINAL_HYGIENE",
+      "actual": {
+        "run": 49039216209,
+        "job": 150841336901,
+        "source_commit": "b5afc92f1fe5ac4168f9db61baadc730791b4341",
+        "test_rows": 11,
+        "all_exact_source_test_names_matched": true,
+        "ran_line": "2026-12-13T00:07:56.1346803Z Ran 11 tests in 0.353s",
+        "ok_line": "2026-12-13T00:07:56.1347156Z OK",
+        "seconds": 0.353
+      },
+      "caveat": "The original hygiene invocation uses -B without -I. It executes the same 11 source tests, but is not represented as the new isolated Source136 wrapper or identical argv."
+    },
+    {
+      "selection": "joint-source-controls",
+      "expected_tests": 90,
+      "source136_command": [
+        "python",
+        "-I",
+        "-B",
+        "tests/test_hia_native_helper_mcp_integration.py",
+        "-v"
+      ],
+      "workflow_definitions": [
+        {
+          "path": ".github/workflows/hia-common-native-integration.yml",
+          "line": 88
+        },
+        {
+          "path": ".github/workflows/hia-audited-candidate-integration.yml",
+          "line": 110
+        }
+      ],
+      "actual_log_status": "PASS_IN_ORIGINAL_COMMON",
+      "actual": {
+        "run": 49039216228,
+        "job": 150841336667,
+        "source_commit": "b5afc92f1fe5ac4168f9db61baadc730791b4341",
+        "tests": 90,
+        "seconds": 1.378,
+        "pure_OK": true,
+        "log_blob": "35083eb73132e427cc36ccb27888a4a0dd1447b5",
+        "log_lines": [
+          567,
+          676,
+          678
+        ],
+        "unique_successful_rows": 90
+      },
+      "caveat": "Audited has the same definition; common original PASS is sufficient for this selected source suite. No audited terminal is inferred."
+    },
+    {
+      "selection": "rea-mapping-controls",
+      "expected_tests": 29,
+      "source136_command": [
+        "python",
+        "-I",
+        "-B",
+        "tests/rea_compatibility_ledger_tests.py",
+        "-v"
+      ],
+      "workflow_definitions": [
+        {
+          "path": ".github/workflows/repository-hygiene.yml",
+          "line": 94,
+          "command": "python3 -B -m unittest discover -s tests -p 'rea_*tests.py' -v"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "lines": [
+            125,
+            131,
+            423,
+            429
+          ],
+          "scope": "direct file plus larger REA discovery in both broad lanes"
+        }
+      ],
+      "actual_log_status": "ALL_29_EXACT_CASES_PASS_WITHIN_ORIGINAL_HYGIENE_362_SUITE",
+      "actual": {
+        "run": 49039216209,
+        "job": 150841336901,
+        "module": "rea_compatibility_ledger_tests.LedgerIntegrityTests",
+        "test_rows": 29,
+        "all_exact_source_test_names_matched": true,
+        "log_lines": [
+          1902,
+          1930
+        ],
+        "outer_suite_tests": 362,
+        "outer_suite_seconds": 8.846,
+        "outer_suite_final": "OK",
+        "outer_suite_log_lines": [
+          2202,
+          2204
+        ]
+      },
+      "caveat": "29 actual named methods are individually matched; 362 is the enclosing discovery denominator and is not relabeled as 29. Original command uses discovery/-B, not the new direct/-I invocation."
+    },
+    {
+      "selection": "runtime-ci-contract",
+      "expected_tests": 6,
+      "source136_command": [
+        "python",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts",
+        "-p",
+        "test_runtime_ci_contract.py",
+        "-v"
+      ],
+      "workflow_definitions": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "lines": [
+            78,
+            81,
+            96,
+            370,
+            373
+          ],
+          "scope": "unconditional guard-regression step in both lanes, before fmt/check/clippy/nextest, no continue-on-error"
+        }
+      ],
+      "actual_log_status": "BROAD_WORKFLOW_MANDATORY_COVERAGE_RAW_LOG_NOT_YET_READ_BY_THIS_REVIEW",
+      "actual": {
+        "hygiene_log_has_RuntimeCiContractTests": false,
+        "common_does_not_select_this_file": true,
+        "source_has_exact_six_methods": [
+          "test_each_lane_keeps_locked_feature_matrix_and_isolated_tests",
+          "test_guard_regressions_run_in_each_lane",
+          "test_head_is_checkout_bound_before_rust",
+          "test_local_runner_keeps_both_feature_modes_and_zero_retries",
+          "test_main_push_and_pull_request_trigger_ci",
+          "test_merge_is_independently_checkout_bound"
+        ],
+        "root_has_reported_existing_broad_lanes_beyond_guard_step": true,
+        "root_report_is_not_substituted_for_full_log": true
+      },
+      "caveat": "Root is collecting original broad terminal/log evidence. This reviewer did not fetch or poll the broad jobs and does not yet assert an independently read six-test PASS."
+    },
+    {
+      "selection": "rea-mapping",
+      "expected_exit": 0,
+      "source136_command": [
+        "python",
+        "-B",
+        "scripts/rea_compatibility_ledger.py",
+        "check-mapping"
+      ],
+      "workflow_definitions": [
+        {
+          "path": ".github/workflows/repository-hygiene.yml",
+          "lines": [
+            90,
+            94
+          ]
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "lines": [
+            126,
+            424
+          ]
+        }
+      ],
+      "actual_log_status": "PASS_IN_ORIGINAL_HYGIENE_WITH_CURRENT_229_LEDGER",
+      "actual": {
+        "run": 49039216209,
+        "job": 150841336901,
+        "command_log_line": 1833,
+        "result_log_line": 1837,
+        "original_raw_result_line": "2026-12-13T00:07:44.0199073Z {\"by_family\": {\"adb\": {\"qualified_tools\": 0, \"upstream_tools\": 24}, \"android\": {\"qualified_tools\": 0, \"upstream_tools\": 5}, \"apktool\": {\"qualified_tools\": 0, \"upstream_tools\": 2}, \"application\": {\"qualified_tools\": 0, \"upstream_tools\": 18}, \"artifact\": {\"qualified_tools\": 0, \"upstream_tools\": 23}, \"browser\": {\"qualified_tools\": 0, \"upstream_tools\": 12}, \"direct\": {\"qualified_tools\": 0, \"upstream_tools\": 41}, \"electron\": {\"qualified_tools\": 0, \"upstream_tools\": 6}, \"enhanced\": {\"qualified_tools\": 0, \"upstream_tools\": 15}, \"firmware\": {\"qualified_tools\": 0, \"upstream_tools\": 2}, \"flutter\": {\"qualified_tools\": 0, \"upstream_tools\": 2}, \"frida\": {\"qualified_tools\": 0, \"upstream_tools\": 9}, \"javascript-runtime\": {\"qualified_tools\": 0, \"upstream_tools\": 2}, \"jeb\": {\"qualified_tools\": 0, \"upstream_tools\": 4}, \"managed\": {\"qualified_tools\": 0, \"upstream_tools\": 7}, \"native\": {\"qualified_tools\": 0, \"upstream_tools\": 32}, \"pcap\": {\"qualified_tools\": 0, \"upstream_tools\": 2}, \"session\": {\"qualified_tools\": 0, \"upstream_tools\": 23}}, \"families\": 18, \"implementation_counts\": {\"absent\": 187, \"partial_operation\": 23, \"related_facility\": 19}, \"mapping_check\": \"PASS\", \"native_interfaces\": 37, \"open_tools\": 229, \"parity_gate\": \"OPEN\", \"published_tools\": 229, \"qualified_tools\": 0, \"raw_reference_authenticity\": \"NOT_REVERIFIED\"}",
+        "result": {
+          "by_family": {
+            "adb": {
+              "qualified_tools": 0,
+              "upstream_tools": 24
+            },
+            "android": {
+              "qualified_tools": 0,
+              "upstream_tools": 5
+            },
+            "apktool": {
+              "qualified_tools": 0,
+              "upstream_tools": 2
+            },
+            "application": {
+              "qualified_tools": 0,
+              "upstream_tools": 18
+            },
+            "artifact": {
+              "qualified_tools": 0,
+              "upstream_tools": 23
+            },
+            "browser": {
+              "qualified_tools": 0,
+              "upstream_tools": 12
+            },
+            "direct": {
+              "qualified_tools": 0,
+              "upstream_tools": 41
+            },
+            "electron": {
+              "qualified_tools": 0,
+              "upstream_tools": 6
+            },
+            "enhanced": {
+              "qualified_tools": 0,
+              "upstream_tools": 15
+            },
+            "firmware": {
+              "qualified_tools": 0,
+              "upstream_tools": 2
+            },
+            "flutter": {
+              "qualified_tools": 0,
+              "upstream_tools": 2
+            },
+            "frida": {
+              "qualified_tools": 0,
+              "upstream_tools": 9
+            },
+            "javascript-runtime": {
+              "qualified_tools": 0,
+              "upstream_tools": 2
+            },
+            "jeb": {
+              "qualified_tools": 0,
+              "upstream_tools": 4
+            },
+            "managed": {
+              "qualified_tools": 0,
+              "upstream_tools": 7
+            },
+            "native": {
+              "qualified_tools": 0,
+              "upstream_tools": 32
+            },
+            "pcap": {
+              "qualified_tools": 0,
+              "upstream_tools": 2
+            },
+            "session": {
+              "qualified_tools": 0,
+              "upstream_tools": 23
+            }
+          },
+          "families": 18,
+          "implementation_counts": {
+            "absent": 187,
+            "partial_operation": 23,
+            "related_facility": 19
+          },
+          "mapping_check": "PASS",
+          "native_interfaces": 37,
+          "open_tools": 229,
+          "parity_gate": "OPEN",
+          "published_tools": 229,
+          "qualified_tools": 0,
+          "raw_reference_authenticity": "NOT_REVERIFIED"
+        },
+        "exit_zero_basis": "set -euo pipefail step continued into discovery and original step/job succeeded"
+      },
+      "caveat": "Successful inventory mapping does not close parity or authenticate raw upstream evidence."
+    },
+    {
+      "selection": "rea-parity-remains-open",
+      "expected_exit": 3,
+      "source136_command": [
+        "python",
+        "-B",
+        "scripts/rea_compatibility_ledger.py",
+        "check-mapping",
+        "--require-parity"
+      ],
+      "workflow_definitions": [],
+      "actual_log_status": "FIXTURE_RETURN3_BRANCH_PASS_BUT_DEFAULT_REPOSITORY_CLI_EXIT3_NOT_OBSERVED",
+      "actual": {
+        "fixture_test": "test_offline_check_retains_strict_parity_gate_and_rejects_cache_argument",
+        "fixture_actual_ok_line": "2026-12-13T00:07:45.9779426Z test_offline_check_retains_strict_parity_gate_and_rejects_cache_argument (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_retains_strict_parity_gate_and_rejects_cache_argument) ... ok",
+        "test_source_lines": [
+          220,
+          222,
+          283,
+          288
+        ],
+        "fixture_tools": 2,
+        "invocation": "ledger.main([\"check-mapping\", \"--root\", str(root), \"--require-parity\"])",
+        "actual_return3_assertion_executed_in_original_hygiene": true,
+        "real_published_229_tool_default_root": false,
+        "standalone_cli_process": false
+      },
+      "static": {
+        "all_fifteen_published_workflows_scanned": true,
+        "explicit_flag_occurrences": 0,
+        "production_branch_source": "scripts/rea_compatibility_ledger.py",
+        "production_branch_lines": [
+          614,
+          622
+        ],
+        "expected_exit_with_actual_open229": 3,
+        "expectation_is_not_actual_execution": true
+      },
+      "caveat": "Do not relabel the synthetic fixture's main() return 3 as a real default-root CLI process exit 3. The real repository mapping0 result plus unchanged branch establish an expectation, not an executed additional gate."
+    }
+  ],
+  "original_evidence": {
+    "hygiene_log": {
+      "bytes": 423016,
+      "sha256": "13b306325a8fe6d70d727fbdac9a90132275ca800f98f21ec33b10a25e59fdc3",
+      "git_blob": "b2fdd3d822028cb1b15c63bdb816fe4332af3601"
+    },
+    "hygiene_root_review": {
+      "bytes": 6365,
+      "sha256": "a25adf7af73895353fc00c65c024037b91f97d426e2f536c9d58628784bdf16e",
+      "git_blob": "09bba541f005ba2b94ac9f5342800202443c6c22"
+    },
+    "common_log": {
+      "bytes": 136432,
+      "sha256": "7100aff2fb7d4c7d69e8fa4d1146cf1ddfbb974e9d0490189eeaee110ba8dd2f",
+      "git_blob": "35083eb73132e427cc36ccb27888a4a0dd1447b5"
+    },
+    "common_index": {
+      "bytes": 10125,
+      "sha256": "9cbca79f52067456e5d9e589d3cd86945e8cddca1eebbc676d29ec3ff9259b73",
+      "git_blob": "8028805ac1e9d294e3a3b5c0d9e2f2583a97de15"
+    }
+  },
+  "workflow_inspection": {
+    "all_fifteen_exact_published_files_read_and_hashed": true,
+    "source_map": "322549fab4b9d15fa75c62cb142197699e9855de",
+    "files": [
+      {
+        "path": ".github/workflows/ci.yml",
+        "sha256": "28110dd1a49a0e5a28353fe5ba1f2dc1c2b6550477685fd0b355e114a7902a05",
+        "git_blob": "ec8264e52494654dc760178f2768ee3c92aa9fb3",
+        "bytes": 24398,
+        "explicit_require_parity_lines": []
+      },
+      {
+        "path": ".github/workflows/cloud-compute.yml",
+        "sha256": "4a175ad95098e722ea9c3cb3b0b338a959824fa2ebee8265345a555d9ffe1f76",
+        "git_blob": "732a873b06794874dc408a090d86829b2b61811c",
+        "bytes": 1062,
+        "explicit_require_parity_lines": []
+      },
+      {
+        "path": ".github/workflows/hia-audited-candidate-integration.yml",
+        "sha256": "2101774f1547850105b7b3b4ed5875da65392d3e639d4e59ad085c2d812ccf05",
+        "git_blob": "7aab1ce3883197ecb373852681e04609e0f53749",
+        "bytes": 10104,
+        "explicit_require_parity_lines": []
+      },
+      {
+        "path": ".github/workflows/hia-common-native-integration.yml",
+        "sha256": "262c7ae3905c7814045132a7af968b0cf50d9111e6cdd2a3c269bdad7bc3f5ae",
+        "git_blob": "4ddd8d8f47154749914bc79f1a7ef4368c97232d",
+        "bytes": 8866,
+        "explicit_require_parity_lines": []
+      },
+      {
+        "path": ".github/workflows/hia-native-helper-contract.yml",
+        "sha256": "c58dc005df5164494926f52dd6158d4ef9986fae8c0668843f94c2db78edbe87",
+        "git_blob": "421ee74995f8ca056387096b190f97099ab17eba",
+        "bytes": 3210,
+        "explicit_require_parity_lines": []
+      },
+      {
+        "path": ".github/workflows/operator-parity.yml",
+        "sha256": "5e5d65c82fcd590a6b210b994561986f4c2e0164d5b5168675148ebd1900026f",
+        "git_blob": "ae0f27e03ab0b4eb3bcdce5f50636eaa69ebdc00",
+        "bytes": 22256,
+        "explicit_require_parity_lines": []
+      },
+      {
+        "path": ".github/workflows/rea-browser-real.yml",
+        "sha256": "102364f8e9af438c2e7f607c89846101c485a2cc14166294b6686d8231cd0cb3",
+        "git_blob": "cab72205e3626dab166993f48d53773d7259ff2b",
+        "bytes": 7951,
+        "explicit_require_parity_lines": []
+      },
+      {
+        "path": ".github/workflows/rea-crosshost-preview.yml",
+        "sha256": "45d86d23843a04e3f4c5be4a2e24447f6715a5f39a070b223235dde90494e3ba",
+        "git_blob": "c23482cadee1d07a611dc4d7df8157b36f37de2c",
+        "bytes": 3078,
+        "explicit_require_parity_lines": []
+      },
+      {
+        "path": ".github/workflows/rea-gdb-real.yml",
+        "sha256": "bbcae06913ad8f74a6d44efc5ea4679f0674f7acaa2b4cbbe6644b8be28efe58",
+        "git_blob": "fa0e66f51438692720b7505216eb0b27731da74c",
+        "bytes": 5376,
+        "explicit_require_parity_lines": []
+      },
+      {
+        "path": ".github/workflows/rea-ghidra-real.yml",
+        "sha256": "5bfc698b93bf11a62073c01548a6078dfd493a19852a1f4d209679c961de5c21",
+        "git_blob": "99dbca513fbaa19dcc553fcf8c836ce3d1075ec5",
+        "bytes": 5164,
+        "explicit_require_parity_lines": []
+      },
+      {
+        "path": ".github/workflows/rea-real-apk.yml",
+        "sha256": "48d2d28ab8caca525a6aea55a2513e420970526acaaaedb979cf69bb039fab43",
+        "git_blob": "a8e35874db0d5353b20a459d510c93894b54de3b",
+        "bytes": 7805,
+        "explicit_require_parity_lines": []
+      },
+      {
+        "path": ".github/workflows/rea-reference.yml",
+        "sha256": "5f3ef32612fec37415bfb04ee8b5ee6a7a911dc8eb04107d1bb06a77e60f2646",
+        "git_blob": "27da9521ac78d816b3362143c499442a2558a442",
+        "bytes": 5154,
+        "explicit_require_parity_lines": []
+      },
+      {
+        "path": ".github/workflows/release.yml",
+        "sha256": "d4a1bae5a9ed6b9e9b8bbe14f7152be41c7d57ab722e3ed457ca083db6ceef13",
+        "git_blob": "50cebfbd543f6d182cbd97995e52dc6313b9a3ba",
+        "bytes": 4872,
+        "explicit_require_parity_lines": []
+      },
+      {
+        "path": ".github/workflows/repository-hygiene.yml",
+        "sha256": "6af73b57259e24d5f01f4716d609cb4ecfa54e1f1fc4f498da850d924d911323",
+        "git_blob": "90b1baf16a41eac0d6a2164fff76ef9101eee0f4",
+        "bytes": 10350,
+        "explicit_require_parity_lines": []
+      },
+      {
+        "path": ".github/workflows/runtime-capacity-shadow.yml",
+        "sha256": "aa31209025463d83a6a1eb72f59f094e5514f05de1c1cb3cf8ec095ddc586cda",
+        "git_blob": "06fc25103b8a070c5424a107ac04896d7d6023b8",
+        "bytes": 744,
+        "explicit_require_parity_lines": []
+      }
+    ],
+    "scope": "Complete direct workflow command/flag scan plus the relevant test and mapper source. This is not a claimed arbitrary transitive callgraph proof."
+  },
+  "exact_source_test_inventories": {
+    "catalog11": {
+      "methods": [
+        "test_all_operation_hints_require_the_original_boolean_type",
+        "test_complete_catalog_without_cursor_preserves_supported_capture_shapes",
+        "test_complete_registered_catalog_and_frozen_contract_still_match",
+        "test_contract_count_requires_integer_type",
+        "test_independent_equal_typed_index_remains_valid",
+        "test_independent_index_boolean_number_aliases_are_rejected",
+        "test_malformed_definitions_and_annotations_fail_as_contract_errors",
+        "test_missing_duplicate_or_additional_hia_routes_are_rejected",
+        "test_nested_schema_number_cannot_be_replaced_with_boolean",
+        "test_nonterminal_catalog_page_is_not_a_complete_registration",
+        "test_schema_boolean_cannot_be_replaced_with_equal_python_integer"
+      ],
+      "rows": [
+        {
+          "raw": "2026-12-13T00:07:55.7875403Z test_contract_count_requires_integer_type (__main__.ContractIndexTests.test_contract_count_requires_integer_type) ... ok",
+          "line": 2356,
+          "p": "test_contract_count_requires_integer_type (__main__.ContractIndexTests.test_contract_count_requires_integer_type) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:55.7973632Z test_independent_equal_typed_index_remains_valid (__main__.ContractIndexTests.test_independent_equal_typed_index_remains_valid) ... ok",
+          "line": 2357,
+          "p": "test_independent_equal_typed_index_remains_valid (__main__.ContractIndexTests.test_independent_equal_typed_index_remains_valid) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:55.8089331Z test_independent_index_boolean_number_aliases_are_rejected (__main__.ContractIndexTests.test_independent_index_boolean_number_aliases_are_rejected) ... ok",
+          "line": 2358,
+          "p": "test_independent_index_boolean_number_aliases_are_rejected (__main__.ContractIndexTests.test_independent_index_boolean_number_aliases_are_rejected) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:55.9844482Z test_all_operation_hints_require_the_original_boolean_type (__main__.HiaCatalogTests.test_all_operation_hints_require_the_original_boolean_type) ... ok",
+          "line": 2359,
+          "p": "test_all_operation_hints_require_the_original_boolean_type (__main__.HiaCatalogTests.test_all_operation_hints_require_the_original_boolean_type) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:55.9979227Z test_complete_catalog_without_cursor_preserves_supported_capture_shapes (__main__.HiaCatalogTests.test_complete_catalog_without_cursor_preserves_supported_capture_shapes) ... ok",
+          "line": 2360,
+          "p": "test_complete_catalog_without_cursor_preserves_supported_capture_shapes (__main__.HiaCatalogTests.test_complete_catalog_without_cursor_preserves_supported_capture_shapes) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:56.0211736Z test_complete_registered_catalog_and_frozen_contract_still_match (__main__.HiaCatalogTests.test_complete_registered_catalog_and_frozen_contract_still_match) ... ok",
+          "line": 2361,
+          "p": "test_complete_registered_catalog_and_frozen_contract_still_match (__main__.HiaCatalogTests.test_complete_registered_catalog_and_frozen_contract_still_match) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:56.0368632Z test_malformed_definitions_and_annotations_fail_as_contract_errors (__main__.HiaCatalogTests.test_malformed_definitions_and_annotations_fail_as_contract_errors) ... ok",
+          "line": 2362,
+          "p": "test_malformed_definitions_and_annotations_fail_as_contract_errors (__main__.HiaCatalogTests.test_malformed_definitions_and_annotations_fail_as_contract_errors) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:56.0382782Z test_missing_duplicate_or_additional_hia_routes_are_rejected (__main__.HiaCatalogTests.test_missing_duplicate_or_additional_hia_routes_are_rejected) ... ok",
+          "line": 2363,
+          "p": "test_missing_duplicate_or_additional_hia_routes_are_rejected (__main__.HiaCatalogTests.test_missing_duplicate_or_additional_hia_routes_are_rejected) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:56.0414663Z test_nested_schema_number_cannot_be_replaced_with_boolean (__main__.HiaCatalogTests.test_nested_schema_number_cannot_be_replaced_with_boolean) ... ok",
+          "line": 2364,
+          "p": "test_nested_schema_number_cannot_be_replaced_with_boolean (__main__.HiaCatalogTests.test_nested_schema_number_cannot_be_replaced_with_boolean) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:56.0455723Z test_nonterminal_catalog_page_is_not_a_complete_registration (__main__.HiaCatalogTests.test_nonterminal_catalog_page_is_not_a_complete_registration) ... ok",
+          "line": 2365,
+          "p": "test_nonterminal_catalog_page_is_not_a_complete_registration (__main__.HiaCatalogTests.test_nonterminal_catalog_page_is_not_a_complete_registration) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:56.1344458Z test_schema_boolean_cannot_be_replaced_with_equal_python_integer (__main__.HiaCatalogTests.test_schema_boolean_cannot_be_replaced_with_equal_python_integer) ... ok",
+          "line": 2366,
+          "p": "test_schema_boolean_cannot_be_replaced_with_equal_python_integer (__main__.HiaCatalogTests.test_schema_boolean_cannot_be_replaced_with_equal_python_integer) ... ok"
+        }
+      ]
+    },
+    "ledger29": {
+      "methods": [
+        "test_authenticated_catalog_requires_both_independent_profiles",
+        "test_auxiliary_cli_is_separate_from_published_tool_count_and_detects_drift",
+        "test_catalog_compaction_preserves_string_and_number_tokens",
+        "test_discovery_cannot_be_used_as_provider_qualification",
+        "test_duplicate_json_members_are_not_silently_overwritten",
+        "test_handwritten_pass_is_refused_in_interfaces_auxiliary_and_gate_declarations",
+        "test_having_no_external_dependencies_does_not_close_code_or_differential_blockers",
+        "test_malformed_catalog_is_not_hashed_as_valid",
+        "test_mapping_cannot_declare_a_passed_qualification",
+        "test_mapping_cannot_invent_an_upstream_tool_or_native_handler",
+        "test_mapping_cannot_rename_partial_to_equivalent",
+        "test_nonfinite_constants_are_refused",
+        "test_offline_check_binds_immutable_snapshot_beyond_name_digest",
+        "test_offline_check_binds_observation_and_probe_bytes",
+        "test_offline_check_cannot_hide_cli_coverage_by_emptying_auxiliary_map",
+        "test_offline_check_detects_stale_source_bytes_and_unmapped_handlers",
+        "test_offline_check_needs_no_cache_network_process_or_current_git_head",
+        "test_offline_check_rejects_count_name_order_and_index_drift",
+        "test_offline_check_rejects_row_and_summary_fake_qualification",
+        "test_offline_check_reprojects_mapping_even_if_mapping_digest_is_updated",
+        "test_offline_check_retains_strict_parity_gate_and_rejects_cache_argument",
+        "test_operation_candidate_is_not_a_qualification_without_receipts",
+        "test_optional_empty_index_preserves_inventory_and_fake_pass_is_rejected",
+        "test_raw_pin_update_cannot_hide_wrong_catalog_semantic_digest",
+        "test_reference_byte_tamper_is_refused_before_classification",
+        "test_relative_paths_and_symlink_escapes_are_refused",
+        "test_restore_rejects_duplicate_zip_members_without_network",
+        "test_runtime_inventory_detects_added_and_deleted_native_handlers",
+        "test_unknown_mapping_gate_is_refused"
+      ],
+      "rows": [
+        {
+          "raw": "2026-12-13T00:07:45.8821830Z test_authenticated_catalog_requires_both_independent_profiles (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_authenticated_catalog_requires_both_independent_profiles) ... ok",
+          "line": 1902,
+          "p": "test_authenticated_catalog_requires_both_independent_profiles (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_authenticated_catalog_requires_both_independent_profiles) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:45.8851037Z test_auxiliary_cli_is_separate_from_published_tool_count_and_detects_drift (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_auxiliary_cli_is_separate_from_published_tool_count_and_detects_drift) ... ok",
+          "line": 1903,
+          "p": "test_auxiliary_cli_is_separate_from_published_tool_count_and_detects_drift (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_auxiliary_cli_is_separate_from_published_tool_count_and_detects_drift) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:45.8853646Z test_catalog_compaction_preserves_string_and_number_tokens (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_catalog_compaction_preserves_string_and_number_tokens) ... ok",
+          "line": 1904,
+          "p": "test_catalog_compaction_preserves_string_and_number_tokens (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_catalog_compaction_preserves_string_and_number_tokens) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:45.8859380Z test_discovery_cannot_be_used_as_provider_qualification (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_discovery_cannot_be_used_as_provider_qualification) ... ok",
+          "line": 1905,
+          "p": "test_discovery_cannot_be_used_as_provider_qualification (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_discovery_cannot_be_used_as_provider_qualification) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:45.8861719Z test_duplicate_json_members_are_not_silently_overwritten (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_duplicate_json_members_are_not_silently_overwritten) ... ok",
+          "line": 1906,
+          "p": "test_duplicate_json_members_are_not_silently_overwritten (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_duplicate_json_members_are_not_silently_overwritten) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:45.9026560Z test_handwritten_pass_is_refused_in_interfaces_auxiliary_and_gate_declarations (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_handwritten_pass_is_refused_in_interfaces_auxiliary_and_gate_declarations) ... ok",
+          "line": 1907,
+          "p": "test_handwritten_pass_is_refused_in_interfaces_auxiliary_and_gate_declarations (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_handwritten_pass_is_refused_in_interfaces_auxiliary_and_gate_declarations) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:45.9029825Z test_having_no_external_dependencies_does_not_close_code_or_differential_blockers (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_having_no_external_dependencies_does_not_close_code_or_differential_blockers) ... ok",
+          "line": 1908,
+          "p": "test_having_no_external_dependencies_does_not_close_code_or_differential_blockers (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_having_no_external_dependencies_does_not_close_code_or_differential_blockers) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:45.9032401Z test_malformed_catalog_is_not_hashed_as_valid (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_malformed_catalog_is_not_hashed_as_valid) ... ok",
+          "line": 1909,
+          "p": "test_malformed_catalog_is_not_hashed_as_valid (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_malformed_catalog_is_not_hashed_as_valid) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:45.9034488Z test_mapping_cannot_declare_a_passed_qualification (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_mapping_cannot_declare_a_passed_qualification) ... ok",
+          "line": 1910,
+          "p": "test_mapping_cannot_declare_a_passed_qualification (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_mapping_cannot_declare_a_passed_qualification) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:45.9036802Z test_mapping_cannot_invent_an_upstream_tool_or_native_handler (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_mapping_cannot_invent_an_upstream_tool_or_native_handler) ... ok",
+          "line": 1911,
+          "p": "test_mapping_cannot_invent_an_upstream_tool_or_native_handler (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_mapping_cannot_invent_an_upstream_tool_or_native_handler) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:45.9039299Z test_mapping_cannot_rename_partial_to_equivalent (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_mapping_cannot_rename_partial_to_equivalent) ... ok",
+          "line": 1912,
+          "p": "test_mapping_cannot_rename_partial_to_equivalent (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_mapping_cannot_rename_partial_to_equivalent) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:45.9041257Z test_nonfinite_constants_are_refused (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_nonfinite_constants_are_refused) ... ok",
+          "line": 1913,
+          "p": "test_nonfinite_constants_are_refused (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_nonfinite_constants_are_refused) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:45.9102229Z test_offline_check_binds_immutable_snapshot_beyond_name_digest (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_binds_immutable_snapshot_beyond_name_digest) ... ok",
+          "line": 1914,
+          "p": "test_offline_check_binds_immutable_snapshot_beyond_name_digest (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_binds_immutable_snapshot_beyond_name_digest) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:45.9181596Z test_offline_check_binds_observation_and_probe_bytes (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_binds_observation_and_probe_bytes) ... ok",
+          "line": 1915,
+          "p": "test_offline_check_binds_observation_and_probe_bytes (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_binds_observation_and_probe_bytes) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:45.9240394Z test_offline_check_cannot_hide_cli_coverage_by_emptying_auxiliary_map (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_cannot_hide_cli_coverage_by_emptying_auxiliary_map) ... ok",
+          "line": 1916,
+          "p": "test_offline_check_cannot_hide_cli_coverage_by_emptying_auxiliary_map (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_cannot_hide_cli_coverage_by_emptying_auxiliary_map) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:45.9315070Z test_offline_check_detects_stale_source_bytes_and_unmapped_handlers (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_detects_stale_source_bytes_and_unmapped_handlers) ... ok",
+          "line": 1917,
+          "p": "test_offline_check_detects_stale_source_bytes_and_unmapped_handlers (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_detects_stale_source_bytes_and_unmapped_handlers) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:45.9418353Z test_offline_check_needs_no_cache_network_process_or_current_git_head (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_needs_no_cache_network_process_or_current_git_head) ... ok",
+          "line": 1918,
+          "p": "test_offline_check_needs_no_cache_network_process_or_current_git_head (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_needs_no_cache_network_process_or_current_git_head) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:45.9485372Z test_offline_check_rejects_count_name_order_and_index_drift (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_rejects_count_name_order_and_index_drift) ... ok",
+          "line": 1919,
+          "p": "test_offline_check_rejects_count_name_order_and_index_drift (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_rejects_count_name_order_and_index_drift) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:45.9616069Z test_offline_check_rejects_row_and_summary_fake_qualification (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_rejects_row_and_summary_fake_qualification) ... ok",
+          "line": 1920,
+          "p": "test_offline_check_rejects_row_and_summary_fake_qualification (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_rejects_row_and_summary_fake_qualification) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:45.9685646Z test_offline_check_reprojects_mapping_even_if_mapping_digest_is_updated (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_reprojects_mapping_even_if_mapping_digest_is_updated) ... ok",
+          "line": 1921,
+          "p": "test_offline_check_reprojects_mapping_even_if_mapping_digest_is_updated (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_reprojects_mapping_even_if_mapping_digest_is_updated) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:45.9779426Z test_offline_check_retains_strict_parity_gate_and_rejects_cache_argument (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_retains_strict_parity_gate_and_rejects_cache_argument) ... ok",
+          "line": 1922,
+          "p": "test_offline_check_retains_strict_parity_gate_and_rejects_cache_argument (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_retains_strict_parity_gate_and_rejects_cache_argument) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:45.9853142Z test_operation_candidate_is_not_a_qualification_without_receipts (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_operation_candidate_is_not_a_qualification_without_receipts) ... ok",
+          "line": 1923,
+          "p": "test_operation_candidate_is_not_a_qualification_without_receipts (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_operation_candidate_is_not_a_qualification_without_receipts) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:46.0249081Z test_optional_empty_index_preserves_inventory_and_fake_pass_is_rejected (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_optional_empty_index_preserves_inventory_and_fake_pass_is_rejected) ... ok",
+          "line": 1924,
+          "p": "test_optional_empty_index_preserves_inventory_and_fake_pass_is_rejected (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_optional_empty_index_preserves_inventory_and_fake_pass_is_rejected) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:46.0268536Z test_raw_pin_update_cannot_hide_wrong_catalog_semantic_digest (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_raw_pin_update_cannot_hide_wrong_catalog_semantic_digest) ... ok",
+          "line": 1925,
+          "p": "test_raw_pin_update_cannot_hide_wrong_catalog_semantic_digest (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_raw_pin_update_cannot_hide_wrong_catalog_semantic_digest) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:46.0283000Z test_reference_byte_tamper_is_refused_before_classification (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_reference_byte_tamper_is_refused_before_classification) ... ok",
+          "line": 1926,
+          "p": "test_reference_byte_tamper_is_refused_before_classification (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_reference_byte_tamper_is_refused_before_classification) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:46.0289274Z test_relative_paths_and_symlink_escapes_are_refused (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_relative_paths_and_symlink_escapes_are_refused) ... ok",
+          "line": 1927,
+          "p": "test_relative_paths_and_symlink_escapes_are_refused (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_relative_paths_and_symlink_escapes_are_refused) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:46.0300218Z test_restore_rejects_duplicate_zip_members_without_network (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_restore_rejects_duplicate_zip_members_without_network) ... ok",
+          "line": 1928,
+          "p": "test_restore_rejects_duplicate_zip_members_without_network (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_restore_rejects_duplicate_zip_members_without_network) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:46.0318490Z test_runtime_inventory_detects_added_and_deleted_native_handlers (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_runtime_inventory_detects_added_and_deleted_native_handlers) ... ok",
+          "line": 1929,
+          "p": "test_runtime_inventory_detects_added_and_deleted_native_handlers (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_runtime_inventory_detects_added_and_deleted_native_handlers) ... ok"
+        },
+        {
+          "raw": "2026-12-13T00:07:46.0320661Z test_unknown_mapping_gate_is_refused (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_unknown_mapping_gate_is_refused) ... ok",
+          "line": 1930,
+          "p": "test_unknown_mapping_gate_is_refused (rea_compatibility_ledger_tests.LedgerIntegrityTests.test_unknown_mapping_gate_is_refused) ... ok"
+        }
+      ]
+    },
+    "ci6": {
+      "methods": [
+        "test_each_lane_keeps_locked_feature_matrix_and_isolated_tests",
+        "test_guard_regressions_run_in_each_lane",
+        "test_head_is_checkout_bound_before_rust",
+        "test_local_runner_keeps_both_feature_modes_and_zero_retries",
+        "test_main_push_and_pull_request_trigger_ci",
+        "test_merge_is_independently_checkout_bound"
+      ],
+      "actual_rows_in_currently_read_logs": 0
+    }
+  },
+  "inspected_test_and_mapper_files": [
+    {
+      "path": "tests/rea_compatibility_ledger_tests.py",
+      "bytes": 25766,
+      "git_blob": "290d8c8b2287f2407fa1b81154e5973b2f67de42",
+      "mode": "100644",
+      "sha256": "e3de52b9e725ecca0f4a7206de2869d60d60fbec1ade1432cbe51eccc11c568c"
+    },
+    {
+      "path": "tests/hia_mcp_catalog_tests.py",
+      "bytes": 6407,
+      "git_blob": "17923180e9773b3854a963c6b5a42a952e95fcbc",
+      "mode": "100644",
+      "sha256": "6ce846df783a10bd43727b7489bdd9adfb08ec65ce3c9749771d70341743bbff"
+    },
+    {
+      "path": "scripts/test_runtime_ci_contract.py",
+      "bytes": 5315,
+      "git_blob": "eef46ceb6563625a4f8e597f66acedf08f4d3f47",
+      "mode": "100644",
+      "sha256": "25f59336e188d660b766d6cab4b4f96fafe806a11e9bbea3b87181da116fc26b"
+    },
+    {
+      "path": "scripts/rea_compatibility_ledger.py",
+      "bytes": 35925,
+      "git_blob": "de03a8cde67595b6f99c505c01540b61da6cf052",
+      "mode": "100644",
+      "sha256": "3e6ccb06e7a41f39e7a5ce1d27adff62e37fc3302ee585f514de350d7113478a"
+    }
+  ],
+  "distinct_rust_scope": {
+    "hia95": "The original helper workflow contains cargo test hia_ in two feature modes; these 95 Rust results do not substitute for any Python source selection. No repeated Rust is proposed."
+  },
+  "prior_source_controller": {
+    "review": "f5140c223be2d16d97c7074304fed10aec7b3205",
+    "disabled": true,
+    "not_launched": true,
+    "independent_review": "945bfb47fad695e9f90ae424bdcfab442ccabf6f"
+  },
+  "activity": {
+    "h": 0,
+    "ast": 0,
+    "new_tests": 0,
+    "new_processes": 0,
+    "new_ci": 0,
+    "refs_changed": 0
+  }
+}
