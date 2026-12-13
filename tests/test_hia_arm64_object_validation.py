@@ -295,6 +295,15 @@ print('consumer import closure has no machine producer')
         self.assertTrue(result["process"]["cleanup_confirmed"])
         self.assertEqual(result["owner_before"]["validation_owner_helpers"]["sha256"],
                          sha256(Path(validation.__file__).read_bytes()).hexdigest())
+        helper = ("windows_capture.py" if os.name == "nt" else
+                  "darwin_capture.py" if sys.platform == "darwin" else None)
+        if helper is not None:
+            identity = result["owner_before"]["platform_process_capture"]
+            self.assertEqual(identity["file"], helper)
+            self.assertEqual(identity["sha256"], sha256(
+                Path(command.clang_capture.__file__).with_name(helper).read_bytes()).hexdigest())
+        else:
+            self.assertNotIn("platform_process_capture", result["owner_before"])
         self.assertFalse(result["process"]["detached_descendant_containment"])
         self.assertLess(result["elapsed_seconds"], result["timeout_ms"] / 1000)
         self.assertEqual((self.root / "attempt" / "candidate.o").read_bytes(), obj.read_bytes())
@@ -303,6 +312,23 @@ print('consumer import closure has no machine producer')
         self.assertFalse(json.loads((self.root / "attempt" / "queries" / "validation.json").read_text())["ok"])
         with self.assertRaises(FileExistsError):
             command.check(source, obj, self.root / "attempt", target=TARGETS[1])
+
+    def test_command_inherits_native_helper_selection_and_refuses_it(self):
+        source, obj = self._command_inputs()
+        selected = str(self.root / "selected-helper-not-opened.json")
+        with patch.dict(os.environ, {"HEPTA_HIA_CORE_ADMISSION_MANIFEST": selected}):
+            result = command.check(source, obj, self.root / "selected", target=TARGETS[1])
+            self.assertEqual(os.environ["HEPTA_HIA_CORE_ADMISSION_MANIFEST"], selected)
+        self.assertFalse(result["ok"])
+        self.assertIn("does not accept selected native helpers", result["error"]["message"])
+        self.assertTrue(result["process"]["started"])
+        self.assertTrue(result["process"]["leader_reaped"])
+        self.assertTrue(result["process"]["cleanup_confirmed"])
+        self.assertEqual(result["process"]["returncode"], 1)
+        self.assertFalse(result["validation"]["ok"])
+        self.assertEqual(result["validation"]["obligations"], [])
+        self.assertEqual(result["published_receipt_sha256"],
+                         sha256((self.root / "selected" / "attempt.json").read_bytes()).hexdigest())
 
     def test_command_pin_failure_preserves_capture_and_original_reason(self):
         source, obj = self._command_inputs()

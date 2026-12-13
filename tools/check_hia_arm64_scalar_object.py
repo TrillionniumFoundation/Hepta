@@ -41,10 +41,18 @@ def _now():
 
 
 def _owner_identity(budget):
-    return {"tool": capture_regular(Path(__file__).resolve(), 1024 * 1024, budget),
-            "process_capture": capture_regular(Path(clang_capture.__file__).resolve(), 1024 * 1024, budget),
-            "validation_owner_helpers": capture_regular(Path(validator_module.__file__).resolve(), 1024 * 1024, budget)}
-
+    capture_path = Path(clang_capture.__file__).resolve()
+    identity = {"tool": capture_regular(Path(__file__).resolve(), 1024 * 1024, budget),
+                "process_capture": capture_regular(capture_path, 1024 * 1024, budget),
+                "validation_owner_helpers": capture_regular(Path(validator_module.__file__).resolve(), 1024 * 1024, budget)}
+    # The dispatcher launches these existing platform owners from separate
+    # source files. Bind the selected helper before and after its lifecycle.
+    helper = ("windows_capture.py" if os.name == "nt" else
+              "darwin_capture.py" if sys.platform == "darwin" else None)
+    if helper is not None:
+        identity["platform_process_capture"] = {
+            "file": helper, **capture_regular(capture_path.with_name(helper), 1024 * 1024, budget)}
+    return identity
 
 def _import_locations():
     return {name: str(Path(sys.modules[name].__file__).resolve()) for name in (
@@ -162,8 +170,7 @@ def check(source, object_path, output, *, target, timeout_ms=15000, expected_sha
         record["process"]["started"] = None
         completed = clang_capture.run_bounded(
             argv, input_text=request_text, timeout=child_timeout,
-            stdout_limit=65536, stderr_limit=131072, stdin_limit=16384,
-            env=dict(os.environ))
+            stdout_limit=65536, stderr_limit=131072, stdin_limit=16384)
         record["process"].update(returncode=completed.returncode, leader_reaped=True,
                                   cleanup_confirmed=True, started=True, launch_state="completed")
         _streams(destination, completed.raw_stdout if completed.raw_stdout is not None else completed.stdout.encode(),
