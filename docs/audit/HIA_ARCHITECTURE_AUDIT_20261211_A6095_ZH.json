@@ -2,8 +2,8 @@
   "schema": "hepta.hia.architecture-audit.v2",
   "audit_date": "2026-12-11",
   "timezone": "America/New_York",
-  "snapshot_utc": "2026-12-13T16:17:29Z",
-  "status": "CONTINUING_ACTUAL_MAIN_INTEGRATION_AND_ORIGINAL_FAILURE_REPAIR",
+  "snapshot_utc": "2026-12-13T18:08:54Z",
+  "status": "CONTINUING_PROFILE_GUIDED_FIX_AND_ORIGINAL_CLIPPY_FAILURE_REPAIR",
   "hepta": {
     "commit": "a7a68d6f06dac75012c8d49970a3984231c27a42",
     "full_source_manifest_sha256": "5baaaad4c0fbf4b7868e691ef8d7d4aa0eb2364710ef593d2c7d346829a6b352",
@@ -10696,7 +10696,7 @@
     "production_activation": false,
     "publication_API_receipt": "docs/audit/evidence/v18-publication-and-queue-receipt.json"
   },
-  "current_operational_state_pointer": "/latest_followup_v27",
+  "current_operational_state_pointer": "/latest_followup_v28",
   "older_followup_sections_are_historical": true,
   "latest_followup_v19": {
     "snapshot_utc": "2026-12-13T03:32:44Z",
@@ -14778,5 +14778,687 @@
     "sha256": "2d431d25f338b484247adb64be16f04352b2923922c0904889504710610f0740",
     "historical_operational_pointer": "/latest_followup_v26",
     "older_documentation_fields_preserved": true
+  },
+  "previous_snapshot_before_v28": "2026-12-13T16:17:29Z",
+  "latest_followup_v28": {
+  "schema": "hepta.audit.followup.v28",
+  "status": "PUBLISHED_SOURCE_FIXES_PARENT_FORMAL_PASS_RUNTIME_CLIPPY_FAILURE_AND_PENDING_GENERATION",
+  "snapshot_utc": "2026-12-13T18:08:54Z",
+  "latest_handed_off_observation_utc": "2026-12-13T18:08:54Z",
+  "freeze_pending_Root": false,
+  "scope_rule": "Every result is bound to its original source, job, target, profile and read depth. Historical objects remain unchanged. Source publication, author-only commits, metadata, test definitions, diagnostic execution and qualification are distinct. This payload is added under latest_followup_v28; it does not rewrite prior followups.",
+  "architecture": {
+    "document": "docs/audit/HIA_ARCHITECTURE_DECISIONS_V28_ZH.md",
+    "finite_independent_language": true,
+    "direct_machine_backend_finite": true,
+    "finite_selfhost_observed": true,
+    "whole_Core_backend_author_tools_service_all_devices_closed": false,
+    "MachinePlan_already_exists": true,
+    "NDU_retained64_model_calls": 0,
+    "real_model_net_gain_proved": false,
+    "Lean_114_abstract_not_whole_implementation": true,
+    "absolute_safety_claimed": false,
+    "universal_Rust_CPP_speedup_claimed": false,
+    "mixed_benchmark_scope_preserved": true,
+    "one_binary_all_devices_claimed": false,
+    "Typed_three_owners_and_borrowed_four_roles_distinct": true
+  },
+  "actual_sources": {
+    "Hepta": {
+      "commit": "dbeb7559c148af938892b84fa227f24ac223ccf2",
+      "tree": "cf0eb2d237b70b834536f225b3bdc23b340bf3f3",
+      "parent": "1c4fced9cd07eb86bd8933c81ffcace756d7b4e4",
+      "files": 3303,
+      "bytes": 87537945,
+      "root_published_at": "2026-12-13T17:30Z",
+      "published_at_precision": "Root handoff minute only; seconds not asserted",
+      "root_review": {
+        "repository": "TrillionniumFoundation/Hepta",
+        "git_blob": "6a25b1c48425ffcff9de84ff61b49b0662553ac4",
+        "bytes": 1101,
+        "sha256": "d9b9b9bdfc3d324715a87604682da5d6760951a05c5b734f97761399d9d8737c"
+      },
+      "successor_Core": {
+        "run": 49140793024,
+        "source_job": 151165016353,
+        "native_job": 151165015996,
+        "status": "in_progress",
+        "observed_at": "2026-12-13T18:08:54Z",
+        "terminal": null,
+        "source_completed_step_records": 23,
+        "source_total_step_records": 26,
+        "native_completed_step_records": 13,
+        "native_total_step_records": 89,
+        "successful_source_stages": [
+          "execution request fixture controls",
+          "official regeneration",
+          "Core-only check",
+          "selfhost contract",
+          "language inventory",
+          "git diff --exit-code"
+        ],
+        "main_Source_suite": "in_progress"
+      },
+      "successor_Formal": {
+        "run": 49140793029,
+        "job": 151165015469,
+        "status": "completed",
+        "observed_at": "2026-12-13T18:08:54Z",
+        "terminal": "SUCCESS_OWN_EXACT_RUN",
+        "conclusion": "success",
+        "unique_ok_tests": 152,
+        "original_observation": {
+          "bytes": 58542,
+          "sha256": "9582bb5fa4ef70085ba04b94ee55b1b250e793dfaedeedf61241ff15c979adef",
+          "git_blob": "d8cc18742bf2acd9c8e4283e77b4ebae4997f424"
+        },
+        "parent_pass_transferred": false
+      },
+      "publication": {
+        "bytes": 8361,
+        "sha256": "75e0604fcbd3452c0119d0382ac338568b0e99e4b6f0cff4574949225465acda",
+        "git_blob": "59a44918c0e4b02e219f46f602a2e3da85dfa6ad"
+      }
+    },
+    "Runtime": {
+      "commit": "fee4c1b6407e6c6f7a865ed27e4b23ac8f728823",
+      "tree": "a38a54af4bcb96dcb4e4670823407d267c0eb3aa",
+      "parent": "347b839de327c9bef308d97f48dde26a3ebb21ca",
+      "files": 5365,
+      "bytes": 163313373,
+      "changed_Rust_files": 4,
+      "original_fmt_blocks": 53,
+      "other_paths_unchanged": 5361,
+      "publication": {
+        "repository": "TrillionniumFoundation/hepta-runtime",
+        "git_blob": "e091df37abc173fa84d7bc5a57e773d68c829e1b",
+        "bytes": 4989,
+        "sha256": "0f77e36f53c012a0b786c1ddd13e79151bee0b5d7afb023b99f7f21cf42372df"
+      }
+    }
+  },
+  "author_only_word_unroll": {
+    "commit": "6e0909949a1340a1f9a8861ac09895d13614bba5",
+    "tree": "1d182984d86805ae8622e5c6f94f0050740240a3",
+    "parent": "dbeb7559c148af938892b84fa227f24ac223ccf2",
+    "referenced_product_branch": null,
+    "files": 3303,
+    "bytes": 87538479,
+    "path": "tools/generate_hia_json_preflight.py",
+    "hunks": 1,
+    "author_only": true,
+    "generated_bodies_in_view": "OLD_UNCHANGED",
+    "actual_new_generation_run": null,
+    "actual_new_generated_tree": null,
+    "actual_new_ticks": null,
+    "conditional_predicted_ticks": [
+      1219508,
+      1391493,
+      1073453
+    ],
+    "prediction_is_actual_result": false,
+    "target_official_output_paths": 30,
+    "commands_per_round": 27,
+    "rounds": 2,
+    "budgets_unchanged": true,
+    "static_body_consumers": 20,
+    "conditional_maximum": {
+      "functions": 93,
+      "blocks": 1497,
+      "operations": 6518
+    },
+    "whole_compiler_original_unchanged": {
+      "functions": 125,
+      "blocks": 1470,
+      "operations": 8136
+    },
+    "metadata_draft": "being prepared by Runtime; no actual run at this handoff",
+    "metadata_transport": {
+      "candidate_only": true,
+      "generated_outputs": 30,
+      "fixed_evidence_only_summary": 1,
+      "posts": 31,
+      "all_31_bodies_preflight_before_POST": true,
+      "summary_not_in_product_tree": true,
+      "collector_inline_cap_unchanged": true,
+      "summary_all_original_fields_preserved": true
+    }
+  },
+  "actual_original_results": {
+    "parent_1c4f": {
+      "primary": {
+        "git_blob": "2992447f4d0891df01ac2962dad282a4f871a5fd",
+        "bytes": 86741,
+        "sha256": "d4e1cba5600b6a2f88a3c9b1ac2b9ea8e0ec3455f2298293db29509c3cf77b38"
+      },
+      "source": {
+        "run": 49137792711,
+        "job": 151155469420,
+        "conclusion": "failure",
+        "test_methods": 5,
+        "success_methods": 1,
+        "errored_methods": 4,
+        "error_records": 5,
+        "Core": "SKIPPED",
+        "later_Source95": "SKIPPED",
+        "original_log": "0f699b53db27925dc3818ec85c13899738ab93c6"
+      },
+      "native": {
+        "run": 49137792711,
+        "job": 151155469581,
+        "status": "in_progress",
+        "observed_at": "2026-12-13T18:08:54Z",
+        "completed_step_records": 49,
+        "total_step_records": 89,
+        "conclusion": null,
+        "original_log_requests": 0
+      },
+      "formal": {
+        "run": 49137792693,
+        "job": 151155469330,
+        "status": "completed",
+        "conclusion": "success",
+        "api_records": 15,
+        "unique_ok_tests": 152,
+        "test_groups": [
+          7,
+          112,
+          21,
+          12
+        ],
+        "Lean_kernel_checked_abstract_models": 114,
+        "loaded_qualifier_reported_cases": 3,
+        "finite_Linux_x64_native_inside_112_and_loaded": true,
+        "A64_instruction_execution": false,
+        "artifact": {
+          "id": 16686985930,
+          "bytes": 5221536,
+          "body_read": false
+        },
+        "independent_acceptance": {
+          "bytes": 22052,
+          "sha256": "8622e5e531c1e7843d787eb3fe92fecb9db4f0505b5b86223b03ed2ef2eb6554",
+          "git_blob": "0ced9c3244f6af191460477859c31444b2aa177f"
+        },
+        "transfer_to_dbeb": false
+      }
+    },
+    "Source58": {
+      "source": "347b839de327c9bef308d97f48dde26a3ebb21ca",
+      "run": 49132703141,
+      "job": 151139308084,
+      "total_unique": 58,
+      "non_Typed": 51,
+      "Typed": 7,
+      "all_ok": true,
+      "seconds": 1.078,
+      "transferred_to_fee4c": false,
+      "summary_bytes": 84147,
+      "summary_command_and_full_maps_separately_read": false,
+      "primary": "407ef10eaab4bf1a0223f94712c606f4cfd81c3b",
+      "peer": "043ff7616f49917d56ad20fa5065c165c97c8a56"
+    },
+    "old_Source95": {
+      "run": 49121507063,
+      "total": 95,
+      "successful": 93,
+      "errors": 2,
+      "error": "E_HIA_BUDGET_STEPS",
+      "original_step_limit": 2000000,
+      "Core": "NOT_RUN",
+      "cold": "NOT_RUN",
+      "original_failures_preserved": true,
+      "source_tree_prefix": "4ff0e463"
+    },
+    "VM_diagnostic": {
+      "run": 49132951325,
+      "source_controller": "256a4ac3de12ebb2e5b0e09daa29bea3ae5581b0",
+      "methods": 2,
+      "successful_methods": 2,
+      "machines": 3,
+      "actual_ticks": [
+        2118626,
+        2405303,
+        1921693
+      ],
+      "diagnostic_limit": 4000000,
+      "original_product_limit": 2000000,
+      "original_assertions_unchanged": true,
+      "qualification": false,
+      "root": "6ead5b10cdf2ca609d15f17ce831f11873e4226e",
+      "peer": "83b2c47dd951b183f2021fe8bc3df8121382c145"
+    },
+    "original_fmt": {
+      "source": "643cfd372e2907dddd0879d30fd2d705b9a8e45c",
+      "run": 49129194645,
+      "job": 151128010964,
+      "fmt_returncode": 1,
+      "remaining_commands": "4_NOT_RUN",
+      "failure_preserved": true
+    },
+    "dbeb_Formal": {
+      "source": "dbeb7559c148af938892b84fa227f24ac223ccf2",
+      "run": 49140793029,
+      "job": 151165015469,
+      "unique_ok_tests": 152,
+      "groups": [
+        7,
+        112,
+        21,
+        12
+      ],
+      "abstract_model_theorems": 114,
+      "loaded_examples_reported": 3,
+      "artifact_bytes": 5221610,
+      "artifact_body_read": false,
+      "primary": {
+        "bytes": 58542,
+        "sha256": "9582bb5fa4ef70085ba04b94ee55b1b250e793dfaedeedf61241ff15c979adef",
+        "git_blob": "d8cc18742bf2acd9c8e4283e77b4ebae4997f424"
+      },
+      "original_log": {
+        "bytes": 72962,
+        "sha256": "e59681c7bb628d29736b60d3ad7a1ab103522c329ecb5b593bde8132762954a5",
+        "git_blob": "ab288907f11a95af41cd13e54583d7fbb69755aa"
+      },
+      "scope": "Finite exact-source workflow only, no A64 execution or entire Core/backend/ABI/TCB proof."
+    }
+  },
+  "published_independent_jobs": {
+    "Runtime_compile": {
+      "publication": {
+        "repository": "TrillionniumFoundation/hepta-runtime",
+        "git_blob": "d35c6996fd03799b9a3c6817809781933dc32a0c",
+        "bytes": 19866,
+        "sha256": "8309778e3233229f4444ce4e2a60ef1e1b5f54755f12d6a92edee15af40f0597"
+      },
+      "controller": "d8b22ea18f32d2fa24605823dd4822c38f7449c6",
+      "controller_tree": "96f35fe07727ba63766aaea32830d083fd239e6c",
+      "controller_parent": "c65b1508b41608dbb48fc236eb6d3d7253c31c02",
+      "source": "fee4c1b6407e6c6f7a865ed27e4b23ac8f728823",
+      "tree": "a38a54af4bcb96dcb4e4670823407d267c0eb3aa",
+      "run": 49139513458,
+      "job": 151160918815,
+      "status": "completed",
+      "observed_at": "2026-12-13T17:59:06Z",
+      "conclusion": "failure",
+      "Source58_only_parent347_pass": true,
+      "Source58_transferred_to_fee4c": false,
+      "terminal": {
+        "deadline_monotonic_ns": 8434438465436,
+        "exit_code": 1,
+        "failure": {
+          "bytes": 200007,
+          "git_blob": "dca2db5ca3083f372d00748d26bcf5c39de7c3eb",
+          "path": "compile-only-failure.json",
+          "sha256": "26ce19c734c53395bf9ba467cd348c9924880485893753b3edca8d5f350651fa"
+        },
+        "first_failure": {
+          "command_count": 34,
+          "message": "original command returned 101: clippy-all",
+          "monotonic_ns": 298583324980,
+          "phase": "clippy-all",
+          "type": "ObservationError"
+        },
+        "monotonic_ns": 300910719509,
+        "prior_success_markers_are_not_authority": true,
+        "qualified": false,
+        "schema": "runtime.fixed-rust-compile-only.v1",
+        "status": "COMPILE_ONLY_FAILED"
+      },
+      "original_observation": {
+        "bytes": 41107,
+        "sha256": "88ba6ef410c0043dfccff9d40d71539fe8939903299b0c46f15e3af4e1e3ecc0",
+        "git_blob": "6a91504c849dd53205494f73bd494b6a3f6e2fe5"
+      },
+      "fmt_and_both_checks": "passed by audited fail-fast command order; individual retained command bodies not yet read",
+      "last_clippy": "NOT_RUN",
+      "original_log_requests": 1,
+      "original_artifact_body_read": false
+    },
+    "Host": {
+      "source": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+      "source_tree": "146b81935adce50218282855464ccdf1cb8f92ec",
+      "controller": "ff02fc344ad258d88b46f1d7122084ad067c89e6",
+      "controller_tree": "6765133b1437ab02925987cd29438e2e1f4702d8",
+      "run": 49138842838,
+      "job": 151158800305,
+      "status": "completed",
+      "observed_at": "2026-12-13T17:59:06Z",
+      "conclusion": "success",
+      "new_objects": null,
+      "new_Mac_or_Android_execution": 0,
+      "qualification": false,
+      "earlier_publication_and_initial_queue": {
+        "bytes": 18795,
+        "sha256": "9c75fcf6ed328b83a20b4444aa7666c73fe1e70222876db39d74263b32af437f",
+        "git_blob": "3521f673b7612d673500f3a97b566dcfc09c0a16"
+      },
+      "later_observation_raw_pin_pending_Root_freeze": false,
+      "new_objects_independently_accepted": 0,
+      "original_observation": {
+        "bytes": 37922,
+        "sha256": "b07acf7940d18828340a32e10696e0a98f11879468e4508f9cfe11636c788fbf",
+        "git_blob": "6f4caaa086ede4063109e71a20b0b04947367cc9"
+      },
+      "original_log_requests": 1,
+      "original_log_outcome": "Transport closed; not retried",
+      "archive_bytes": 38867833,
+      "archive_body_read": false
+    },
+    "Runtime_artifact_readback": {
+      "controller": "f5e37abecd3471f0b9efae6349947fc1a4952404",
+      "tree": "416f3cbec469890f5b7ac8c7cb225df383f0df70",
+      "run": 49144712862,
+      "job": 151177556237,
+      "status": "queued",
+      "purpose": "Read the exact original failed artifact only; no compile rerun.",
+      "observed_at": "2026-12-13T18:08:54Z"
+    }
+  },
+  "loaded_definitions": {
+    "metadata_selectors": 27,
+    "total": 156,
+    "Source": 99,
+    "Native": 50,
+    "SMT": 7,
+    "executed_by_metadata": 0,
+    "Journal_separate": {
+      "Source": 4,
+      "Native": 18
+    },
+    "Source_job_main_subset": 95,
+    "other_four_Source_in_native_leaf_module": true,
+    "normal_CI_has_required_entrypoints": true,
+    "normal_CI_not_equivalent_to_old_separate_Source120_Core180_owner_receipts": true,
+    "Native_uses_same_fresh_cold": true
+  },
+  "readback_complete": {
+    "Runtime_original_fmt": {
+      "archive_declared_members": 184,
+      "central_bytes": 22028,
+      "old_full_reader_limit": 128,
+      "old_refusal_preserved": true,
+      "selected_members": 4,
+      "selected_raw_bytes": 228762,
+      "selected_all_CRC_and_SHA": true,
+      "unselected_180_all_CRC_claimed": false,
+      "receipt": "634b7e91c6082c1848b525292a89ae0b55987894"
+    },
+    "old_de049_e877": {
+      "run": 49106276605,
+      "total_jobs": 15,
+      "all_jobs_and_run_success": true,
+      "original_log_requests_each": 1,
+      "complete_files": 6,
+      "raw_bytes": 1406698,
+      "gapless_SHA_Git_CRC_UTF8_verified": true,
+      "whole_ZIP_independent_rehash": false,
+      "full_map_and_collector_receipt_read": false,
+      "index": "055c55ae0b0fa8ee7460d0849631cc8b42a913ad",
+      "full": "fbf7baa107e287dbc78a1a8c3a88ce992b0f28ec",
+      "not_current_new30_qualification": true
+    }
+  },
+  "unqualified": {
+    "dbeb_successor_CI": "Source and Native incomplete; own Formal152 accepted",
+    "fee4c_compile_and_Runtime_pair": true,
+    "word_unroll_generated_tree_and_ticks": true,
+    "whole_Core_backend_implementation_refinement": true,
+    "universal_ABI_ISA_safety": true,
+    "TCB_elimination": true,
+    "Host22_new_objects": true,
+    "new_Mac_Android_execution": true,
+    "whole_selfhost_author_tools_service": true,
+    "real_model_NDU_net_benefit": true,
+    "universal_Rust_CPP_performance_superiority": true
+  },
+  "remaining_order": [
+    "Observe exact dbeb ordinary CI and original1c4f Native; retain actual fee4c Clippy failure and Host workflow success without broad qualification transfer.",
+    "Review and run the separate original-budget 30-output/27x2 official generation for author-only6e; bind all actual bytes/tree before source qualification.",
+    "Validate unchanged2M behavior and relevant consumers on the actual new generated source; conditional ticks/capacities are not passes.",
+    "Read original fee4c Clippy diagnostics and fix the exact cause; complete remaining original compile checks and later Runtime/Hepta installation and ordinary MCP/SSH scenarios for the exact pair.",
+    "Read the successful old048 producer artifact and bind all actual22 platform objects before actual target ABI/tool/hardware/output/cleanup verification.",
+    "Continue general resource/call/authoring ownership closure and property-specific machine-byte proof, then representative agent/NDU/performance experiments."
+  ],
+  "REA": {
+    "OPEN": 229,
+    "qualified": 0,
+    "status": "NOT_REVERIFIED"
+  },
+  "all_blockers_closed": false,
+  "continuous_40_hours_claimed": false,
+  "hourly_automation_created": false,
+  "documentation": {
+    "historical_sections_unchanged": true,
+    "append_report_section": 27,
+    "prior_CURRENT_git_blob": "933006da719fef32aaa2414b0fe0cd6192b13107",
+    "prior_report_git_blob": "c540a4c5d3f3d7c156126f15f1ffe8711ea87588",
+    "prior_facts_git_blob": "21fdf5124e622af3a8674ea23c5e64c84fde899c",
+    "prior_current_pointer": "/latest_followup_v27",
+    "proposed_current_pointer": "/latest_followup_v28",
+    "new_product_qualification_from_documentation": false,
+    "evidence_directory": "docs/audit/evidence/v28",
+    "no_duplicate_large_original_bundles": false,
+    "Root_freezes_latest_raw_observation_and_snapshot_before_publish": true,
+    "evidence_files": [
+      {
+        "path": "docs/audit/evidence/v28/hepta-published-source.json",
+        "bytes": 704,
+        "sha256": "5e53ec88cfe5340d7985a1be1b9f9f2a6e85a67ebadb985ea9c9174a331c0671",
+        "git_blob": "8e131e3b7df1576eb7b6eb3b27fad2493d8d067a"
+      },
+      {
+        "path": "docs/audit/evidence/v28/runtime-format-publication.json",
+        "bytes": 637,
+        "sha256": "c68ccd20133cfce6b4288816cb691f0e153bb63ec24f17740a27bf9938d0c833",
+        "git_blob": "47513031e8eb65d0306e83b9bba457ac7a51f16a"
+      },
+      {
+        "path": "docs/audit/evidence/v28/reference-vm-actual-diagnostic.json",
+        "bytes": 833,
+        "sha256": "58866289715aedff14de266b81beba428bc09a8da145691769438493cf61f576",
+        "git_blob": "1f75bc1e4af1f108beb08ccb0a3dd623d38de005"
+      },
+      {
+        "path": "docs/audit/evidence/v28/current-functional-entry-map.json",
+        "bytes": 668,
+        "sha256": "74679b8661c503e9ca6265d9670d42c679aa1d24cbba0599f33f847d070ffd2f",
+        "git_blob": "fdd57353484369a39180e75a7b2783f614ebd7ef"
+      },
+      {
+        "path": "docs/audit/evidence/v28/host-048-dependency-modes.json",
+        "bytes": 1577,
+        "sha256": "715d5e07da12caaf83a84e30d9af0b60d2d059d9f10181417aa13bf54bab302a",
+        "git_blob": "7b828c4c4fa71a61ba3929c55aedaa5d766261d6"
+      },
+      {
+        "path": "docs/audit/evidence/v28/runtime-fee4c-compile-publication.json",
+        "bytes": 1516,
+        "sha256": "5ea54031715e8b3169c8ddc9e492d79a98603bcdd1b4e19f17ba681a8f933a92",
+        "git_blob": "fab412f0dc1b8fe54a5f5b14fa566a64e14c39d4"
+      },
+      {
+        "path": "docs/audit/evidence/v28/hepta-current-normal-CI.json",
+        "bytes": 1725,
+        "sha256": "e146ada1de1bf2ab34ff1d7987c4c011f3d3258e4fe651b9678f9f9e1869b7cb",
+        "git_blob": "3206645a45cd379635a4074ac090b79a55f95f0c"
+      },
+      {
+        "path": "docs/audit/evidence/v28/runtime-source58-acceptance.json",
+        "bytes": 855,
+        "sha256": "1eb368f3f9c846ef475c58691e0fff9a142bbe3a80ec64ed6226f5db65f2a6d9",
+        "git_blob": "6e1139b73ccd4d67ebf2054434c68f9d0f095585"
+      },
+      {
+        "path": "docs/audit/evidence/v28/runtime-original-fmt-four-members.json",
+        "bytes": 673,
+        "sha256": "62283462fb6b213dc49b5a750125a8f5db956e8dd368676bb1217e91a7cf02eb",
+        "git_blob": "1790ebd539cb1e691b4a2c8ad46ebb6d8bc57322"
+      },
+      {
+        "path": "docs/audit/evidence/v28/old-derived-six-file-readback.json",
+        "bytes": 966,
+        "sha256": "893a246c7d3507c496e63b0a535993f1e81c84fe25af9d3de64875f624fa60e8",
+        "git_blob": "9b6e99cb747b1581cb00c06ddcaf9b75aefc0eb9"
+      },
+      {
+        "path": "docs/audit/evidence/v28/execution-request-fixture-fix.json",
+        "bytes": 2448,
+        "sha256": "77b26a88bb5cb00ffc93d060352534b6b0bdf305470fbc370fe481936712a3ed",
+        "git_blob": "6b1e05bb14423d75ad9d871eb1442df2ec2642f4"
+      },
+      {
+        "path": "docs/audit/evidence/v28/decisions-observation-index.json",
+        "bytes": 16370,
+        "sha256": "e462a41ee9d426b453690e38b7715fa02a291b719321477c5789508cfe58833e",
+        "git_blob": "218abb8af0e304d6c1857877b22e729fb570ec76"
+      },
+      {
+        "path": "docs/audit/evidence/v28/json-preflight-word-unroll-authoring.json",
+        "bytes": 4209,
+        "sha256": "08ce8baad2801e5752f00a4f2787f7c98847e072f4def5f0a7c340f3f9f8d58c",
+        "git_blob": "99e767918d7fe88a91a77a9b81e4acaf06c0f619"
+      },
+      {
+        "path": "docs/audit/evidence/v28/formal-exact1c4f-acceptance.json",
+        "bytes": 2672,
+        "sha256": "1f5fffa9e8f7adc9a670bc88d96d3e68949039f1d1dcf6b98932237c36c6040b",
+        "git_blob": "6aa3d6213098506c631c873cfe9b48bf9b5fb92e"
+      }
+    ],
+    "durable_exact_evidence_retained_as_tree_blobs": [
+      {
+        "path": "docs/audit/evidence/v28/originals/hepta-source-1c4f-publication.json",
+        "source_store_key": "hepta_integrated_source_publication_raw",
+        "bytes": 56254,
+        "sha256": "b50c41aa92e40d13d3e0854412a5a13be285537396578dd7e925eb7fc5db347c",
+        "git_blob": "04cd730e2f51ee53f13ef3adafd1c88bf6931e51"
+      },
+      {
+        "path": "docs/audit/evidence/v28/originals/hepta-dbeb-fixture-publication.json",
+        "source_store_key": "hepta_request_fixture_publication_raw",
+        "bytes": 8361,
+        "sha256": "75e0604fcbd3452c0119d0382ac338568b0e99e4b6f0cff4574949225465acda",
+        "git_blob": "59a44918c0e4b02e219f46f602a2e3da85dfa6ad"
+      },
+      {
+        "path": "docs/audit/evidence/v28/originals/runtime-fee4c-format-publication.json",
+        "source_store_key": "runtime_fmt_source_publication_raw",
+        "bytes": 4989,
+        "sha256": "0f77e36f53c012a0b786c1ddd13e79151bee0b5d7afb023b99f7f21cf42372df",
+        "git_blob": "e091df37abc173fa84d7bc5a57e773d68c829e1b"
+      },
+      {
+        "path": "docs/audit/evidence/v28/originals/runtime-fee4c-compile-observation.json",
+        "source_store_key": "runtime_fee4c_compile_observation_raw",
+        "bytes": 41107,
+        "sha256": "88ba6ef410c0043dfccff9d40d71539fe8939903299b0c46f15e3af4e1e3ecc0",
+        "git_blob": "6a91504c849dd53205494f73bd494b6a3f6e2fe5"
+      },
+      {
+        "path": "docs/audit/evidence/v28/originals/runtime-fee4c-original-job.log",
+        "source_store_key": "runtime_fee4c_compile_log_raw",
+        "bytes": 41291,
+        "sha256": "d6414b084e64275a4a562db2fc84a80f1da0f82adc0278ef49060397787d1658",
+        "git_blob": "a94f6bdeaf12c02876770f1afd4ec8233bd05423"
+      },
+      {
+        "path": "docs/audit/evidence/v28/originals/host-048-terminal-observation.json",
+        "source_store_key": "host_dependency_terminal_observation_raw",
+        "bytes": 37922,
+        "sha256": "b07acf7940d18828340a32e10696e0a98f11879468e4508f9cfe11636c788fbf",
+        "git_blob": "6f4caaa086ede4063109e71a20b0b04947367cc9"
+      },
+      {
+        "path": "docs/audit/evidence/v28/originals/hepta-1c4f-formal-observation.json",
+        "source_store_key": "hepta_normal_ci_observation_raw",
+        "bytes": 86741,
+        "sha256": "d4e1cba5600b6a2f88a3c9b1ac2b9ea8e0ec3455f2298293db29509c3cf77b38",
+        "git_blob": "2992447f4d0891df01ac2962dad282a4f871a5fd"
+      },
+      {
+        "path": "docs/audit/evidence/v28/originals/hepta-1c4f-formal-peer.json",
+        "source_store_key": "formal_exact_peer_raw",
+        "bytes": 22052,
+        "sha256": "8622e5e531c1e7843d787eb3fe92fecb9db4f0505b5b86223b03ed2ef2eb6554",
+        "git_blob": "0ced9c3244f6af191460477859c31444b2aa177f"
+      },
+      {
+        "path": "docs/audit/evidence/v28/originals/runtime-source58-observation.json",
+        "source_store_key": "actual_source58_observation_raw",
+        "bytes": 127381,
+        "sha256": "48ca40eeea8c231031dfc4ffe9857fef974130ae174d3e324caee41c65469e01",
+        "git_blob": "407ef10eaab4bf1a0223f94712c606f4cfd81c3b"
+      },
+      {
+        "path": "docs/audit/evidence/v28/originals/reference-vm-observation.json",
+        "source_store_key": "vm_root_observation_raw",
+        "bytes": 388940,
+        "sha256": "8361bd000e2a7af9462dce097e2978ad623cc6439eb8f66360300e24f17e530d",
+        "git_blob": "6ead5b10cdf2ca609d15f17ce831f11873e4226e"
+      },
+      {
+        "path": "docs/audit/evidence/v28/originals/current-workflow-coverage.json",
+        "source_store_key": "normal_workflow_coverage_raw",
+        "bytes": 38873,
+        "sha256": "bf85fcc7d93403d3082a880f622658b14f149c845cb68cf11431169b8b3f2072",
+        "git_blob": "e9745afb04af803c01835a0fa74ce20ba57205ba"
+      },
+      {
+        "path": "docs/audit/evidence/v28/originals/word-unroll-author.json",
+        "source_store_key": "preflight_unroll_author_raw",
+        "bytes": 253118,
+        "sha256": "413b3cced83ad8b749d71e5a8733492f1917dbe0947d7639f1e64330bdfadc5c",
+        "git_blob": "a6f30dd67acbef398aff9e134fa32ca483b8c066"
+      },
+      {
+        "path": "docs/audit/evidence/v28/originals/word-unroll-peer.json",
+        "source_store_key": "preflight_unroll_peer_raw",
+        "bytes": 94537,
+        "sha256": "1cdb14df0c1732a874d5af7c84275cf75b742df55536bcb8c5c12df204cd603b",
+        "git_blob": "173b5dcbf3c4893acd140b2026f3e7ad605d3462"
+      },
+      {
+        "path": "docs/audit/evidence/v28/originals/old15slice-readback-index.json",
+        "source_store_key": "old15slice_complete_index_raw",
+        "bytes": 10101,
+        "sha256": "518e56d1eeff9a43d66e2f42dba444f8c3c948c2faa822e733299ee7fb0db6ff",
+        "git_blob": "055c55ae0b0fa8ee7460d0849631cc8b42a913ad"
+      },
+      {
+        "path": "docs/audit/evidence/v28/originals/hepta-1c4f-original-source.log",
+        "source_store_key": "hepta_integrated_source_log_raw",
+        "bytes": 59599,
+        "sha256": "b8e4acd1aa871af59c154e4b67940f996caeaaaae894db8501923c2aae16bf4c",
+        "git_blob": "0f699b53db27925dc3818ec85c13899738ab93c6"
+      },
+      {
+        "path": "docs/audit/evidence/v28/originals/hepta-1c4f-original-formal.log",
+        "source_store_key": "hepta_integrated_formal_log_raw",
+        "bytes": 72999,
+        "sha256": "8ba5d56a78a537248d26e49f84588456e3463459064555fc0bf67d1572eab304",
+        "git_blob": "1638c7a19d0195d7178cf3c211ba20d3fb6ad4ae"
+      },
+      {
+        "path": "docs/audit/evidence/v28/originals/hepta-dbeb-formal-observation.json",
+        "bytes": 58542,
+        "sha256": "9582bb5fa4ef70085ba04b94ee55b1b250e793dfaedeedf61241ff15c979adef",
+        "git_blob": "d8cc18742bf2acd9c8e4283e77b4ebae4997f424"
+      },
+      {
+        "path": "docs/audit/evidence/v28/originals/hepta-dbeb-original-formal.log",
+        "bytes": 72962,
+        "sha256": "e59681c7bb628d29736b60d3ad7a1ab103522c329ecb5b593bde8132762954a5",
+        "git_blob": "ab288907f11a95af41cd13e54583d7fbb69755aa"
+      },
+      {
+        "path": "docs/audit/evidence/v28/originals/hepta-current-jobs.json",
+        "bytes": 76139,
+        "sha256": "c868a72e808416da0fc27948cb2c0a1f9d20fe5c20036bcb7f4217d1f42663aa",
+        "git_blob": "3a978a8084c1713eec917d7e0ec67cfd27515611"
+      }
+    ]
   }
+}
 }
