@@ -1,0 +1,95 @@
+{
+  "candidate_pins": {
+    "tests/test_hia_current_constructor_preparation.py": "cc7d7723a726d80b0cff6d766f82d9fd3200379628ad11373ed69dede7ea42e0",
+    "tools/hia_current_constructor_release_binding.py": "8274f86b3e0ac00abb7601a81471877e8331e81bc7d77f278a18650a9228562b"
+  },
+  "cleanup_seconds": 3,
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "tools/generate_hia_current_prepare_c6_source_history.py",
+        "--predecessors",
+        "/home/qq/hia-audit-38b4-20261213/cfa0-ordinary-prepare-38b4/source-history-preimages-v1",
+        "--check"
+      ],
+      "child_reaped": true,
+      "elapsed_seconds": 0.24476828798651695,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 234,
+        "sha256": "6c57eb73da5f5a94eea5a43936b310229a74165ac630d768b38b4c51ec6efff5"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "tools/generate_hia_selfhost_contract.py",
+        "--check"
+      ],
+      "child_reaped": true,
+      "elapsed_seconds": 0.3610270442441106,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 179,
+        "sha256": "46c09ca454490686d8c3a2023fa54a1dcbe2f12b3233462d6171ca556d40fefe"
+      },
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_current_constructor_preparation"
+      ],
+      "child_reaped": true,
+      "elapsed_seconds": 143.93996895756572,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 13363,
+        "sha256": "521ad2b3cece86e7d7f72880b42b1685dfde0605a208fecece65dbc7df8c4bbe"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false
+    }
+  ],
+  "elapsed_seconds": 146.1745153181255,
+  "native_authority_unchanged": true,
+  "native_calls": 0,
+  "ordinary_started": false,
+  "passed": true,
+  "patch": {
+    "bytes": 38757,
+    "sha256": "dc1f520de2db97e7eead36489a2531421065e5163b1c816fe7001b5415a11d33"
+  },
+  "schema": "hepta.audit.current-bridge-operation-source-gate.v1",
+  "source_after": {
+    "bytes": 1392370,
+    "sha256": "810c506a20ef1f33a228dfbc0ca22df01a4f7d28c89acec0ce82922ea073e1c2"
+  },
+  "source_before": {
+    "bytes": 1392370,
+    "sha256": "810c506a20ef1f33a228dfbc0ca22df01a4f7d28c89acec0ce82922ea073e1c2"
+  },
+  "source_count": 11002,
+  "source_gate_seconds": 900,
+  "source_head": "23ec3ab4f31461977cb8694cd7d0b35c5c8d1692",
+  "source_unchanged": true
+}

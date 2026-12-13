@@ -22,20 +22,20 @@
 
 本节是当前状态；此前尝试和失败保留在[完整机器记录](HIA_ARCHITECTURE_AUDIT_20261213_38B4.json)及 Git 历史，不用旧版本的绿色结果替代后继验收。
 
-观察：2026-12-13 16:55:55 EST / 2026-12-13 21:55:55 UTC。
+观察：2026-12-13 18:24 EST / 2026-12-13 23:24 UTC。
 
 | 工作 | 当前事实 | 下一项实际门 |
 | --- | --- | --- |
-| 1888 原生链 9edc26e5 | cold、五阶段发布/安装/自重建、正常七阶段13产物和有限nominal消费者已通过；原外层终态已补齐根复核 | 最终统一来源的默认双配置与完整服务验收 |
-| 普通构造 A8 / 23ec3ab4 | 47源码控制通过；368次实际native、2183当前captures、三个图各两遍通过，148.004秒；原1830+3/单次120不变 | 新消费者组合的原900秒源码门及1830秒完整普通入口；旧B4 timeout保留 |
-| Runtime a041bfc4 | jobs=1后继四组目标测试242通过、10466按表达式过滤；release及5323源/319registry包身份通过，实际ELF 24685872B | 新来源的完整Runtime门；不继承69d或45ce的资格 |
-| 完整协议 a041 / c703 | 原1146项已完整执行：1142一致、4失败；启动正向预检通过，原作业exit1、无超时；根按冻结判据重算全部原行得到同样结论 | 修复三项native原始输入准入差异；单独版本化BOM历史断言，原失败保留 |
-| HIA 持久账本 c50bb173 | 实际当前B3直接生成107165B机器码；16项原生/持久化/中断控制通过 | 注册最终native来源域，接入真实Worker与被认证的终态观察 |
-| 私有账本 helper ce8a38df | 9项控制、50次实际子进程（18成功、32预期拒绝）及16项journal回归通过；根核对319原件及每次输出 | FrozenOwner持久化→helper→原JobRecord→唯一启动整链，保留UNKNOWN占用 |
-| Runtime 原任务owner | 未冻结开发源的14项目标控制通过、2721按表达式过滤，helper hook尚未启用；根已完整读原结果和日志 | helper接线、fsync后启动前deadline检查及实际恢复控制 |
-| Worker退役/回收 | 持久纯状态组件已有；真实lease终态、选择/回滚引用与回收授权整链仍未完成 | 被认证的终态与实际资源身份闭合后才释放、退役和确认目录缺席 |
+| 完整外层协议 4af1 / c5b / a041 | 1,146项全部完成、0差异，原作业exit0、361.187秒；原15/90秒单项限制与四路并发不变；根读取8,022份案例原件并重算全部判据 | 资格限当前外层协议/分帧；统一版本的完整业务及普通交付仍须验收 |
+| 普通构造 A9 / 6e711135 | 完整3条源码命令通过，其中59项测试；总146.175秒，原900秒不变。单次调用共享实际reader，原四层/三层函数及finally完整保留 | 消费新的1889 cold/post/13产品原件，完成368实际门与1830秒完整普通入口 |
+| 1888 原生链 9edc26e5 | cold、五阶段发布/安装/自重建、正常七阶段13产物及有限nominal消费者已通过 | 作为已完成历史基线；不转授给1889 |
+| 统一1889后继 / a3ada195草稿 | A9、严格wire服务和原生ledger源码已固定；登记与新来源关系继续实现，尚无新cold/产品资格 | 1889 authority / 1888 cold真实冷启动、post、13产品、普通入口和默认双配置 |
+| Runtime 8c7bb34 | 实际c703 release已生成；四组目标门仍在运行。真实MCP已到native BOUND与JobRecord，但首个Worker在启动前因stdin接线错误失败，原exit1保留 | 从已经打开的原stdin文件句柄捕获并核对原请求；独立后继验收真实Worker |
+| HIA账本 c50 / helper ce8 | 16项原生/持久中断及9项helper控制已通过；真实接线已观察到BOUND和私有租约持久化 | 原owner、租约、真实Worker、被认证终态及恢复整链 |
+| 任务归属范围 | 原owner优先于新选择；UNKNOWN保留原job/lease。现有保证限定同一持久controller状态目录 | 跨状态目录需要显式任务归属继承协议，不能自动视为同一namespace |
+| Worker退役与回收 | 真实终态、选择/回滚引用与回收授权尚未整链验收 | 被认证的终态和实际资源身份闭合后释放、退役及确认目录缺席 |
 
-独立复核和全部原失败见[当前证据索引](evidence/root-review-20261213-2155-38b4/README.md)。main最近只读观察仍为Hepta f501602a、Runtime388d6685；这些候选结果不代表主线合并或生产启用。
+独立复核和原失败见[当前证据索引](evidence/root-review-20261213-2320-38b4/README.md)。23:17 UTC再次只读确认main仍为Hepta f501602a、Runtime 388d6685；候选通过不代表已经合入主线或生产启用。
 
 ### 已经完成的实质修复与验证
 
@@ -53,11 +53,15 @@
 
 ### 本次新增的可核对结果
 
-- **固定参考与完整协议：** [a8e2ee9f](https://github.com/TrillionniumFoundation/Hepta/commit/a8e2ee9f32f25b4644238e39c292bdb0d8499612)在执行前登记了a041实际参考二进制、锁定依赖和来源推导的初始化信息，保留原1050 wire + 96 framing/control、四路并发、15/90秒单项限制。实际完整门355.554秒结束，4项失败；根取回全部1146行原记录及独立reader结果，重新构造全部冻结输入身份并重算相同判据。20处wire顺序差异仍保留，只有原来明确允许的pipeline使用完整消息关联比较。前三个输入准入差异和一项BOM旧断言分别处理，不能把旧FAIL改写成PASS。
+- **完整协议的已验证后继：** [4af1a081](https://github.com/TrillionniumFoundation/Hepta/commit/4af1a0814eb171ef727da438334d8d85398ec84d)在schema/canonical处理前对完整原wire输入作准入检查，并严格匹配原SDK描述跨度；实际HIA编译器产生session组件，原生packer与独立交付检查器产生9,910,821字节服务。23个服务角色保持原字节，session为明确新组件。配合[c5b689e7](https://github.com/TrillionniumFoundation/Hepta/commit/c5b689e7055b399ab6e65ffcbfc4be4409f13a24)的显式stdio单首BOM来源配置，在固定a041参照下完整1,146项全部通过，361.187秒，所有10个测试源和供应物前后不变。根独立读取全部案例输入203,211,289字节及stdout 61,975,067字节，核对8,022个输入/输出/配置文件并重算全部原判据；18处原wire顺序差异只在原允许的pipeline规则内作完整消息关联。原c703/历史framing配置的4项失败仍保持失败。完整8,070成员归档及每成员哈希见[证据目录](evidence/root-review-20261213-2320-38b4/whole-protocol/CAPSULE.json)。
+
+- **BOM来源单独说明：** 单首BOM不是RFC要求所有接收方必须接受的语法。c5b保留历史默认配置，另以a041来源和既有00861引入行为登记显式配置；输入字节不变，正例必须完整初始化并成功ping。HTTP严格拒绝的既有策略不变。首次根数据observer错误要求这个已版本化reader的schema字节仍完全相同，先行失败；修正为核对唯一schema改动及完整逆变换后重读全部原案例，不重跑服务、不改变比较判据，原observer失败也公开保留。
 
 - **持久状态的新实现：** [c50bb173](https://github.com/TrillionniumFoundation/Hepta/commit/c50bb173fc085b4591b9135aaa7b5134aebf1f61)提供HIA原生lease/退役状态转换与持久intent/snapshot协议；[ce8a38df](https://github.com/TrillionniumFoundation/Hepta/commit/ce8a38df1f242d2edd655f60a881c7651f010faf)提供固定operator配置下的私有helper。实现绑定完整subject/collection/worker inventory/authority，并保留原lease/body/job；UNKNOWN持续占用，helper只有bind/observe/fence，没有释放或删除入口。Python仍负责捕获、锁、文件I/O与执行边界；这不是整套host作者已经HIA化。真实中断控制覆盖进程退出与持久化边界，不等于断电或整机崩溃证明。
 
-- **普通入口的具体开销修复：** [23ec3ab4](https://github.com/TrillionniumFoundation/Hepta/commit/23ec3ab4f31461977cb8694cd7d0b35c5c8d1692)让同一次reader初始化拥有一次完整输入构造，五个检查者各自保留实际physical读取、回调及完整比较；不缓存验证结论。新来源域明确消费9ed真实cold、post-release和正常publication，保留旧1885来源区别。新368实际门已通过，完整普通入口尚待后继消费者组合验收。
+- **普通入口的具体开销修复：** [23ec3ab4](https://github.com/TrillionniumFoundation/Hepta/commit/23ec3ab4f31461977cb8694cd7d0b35c5c8d1692)已完成47源码控制和368实际native调用；后续组合的原900秒源码门仍超时，故继续定位真实重复构造。[6e711135](https://github.com/TrillionniumFoundation/Hepta/commit/6e7111358cf738a4cbae58d1a1c5573b5b7303e8)把同一同步bridge调用的四次load/三次predecessor reader构造收束为一个实际owner，每层原函数体、defaults、finally及物理验证都保留，无跨调用缓存。完整3条来源命令通过，59项测试、总146.175秒；原900秒不变，11,002文件前后映射一致。首次有限控制因原factory的future-annotations编译标志未纳入预期代码比较而零测试失败，修复完整编译来源后12项有限控制通过；两次原记录保留。A9只取得源码门资格；新的统一1889源码必须消费自己的cold/post与产品原件，再验收普通入口。
+
+- **真实Worker新发现：** [8c7bb34](https://github.com/TrillionniumFoundation/hepta-runtime/commit/8c7bb34cee42b28335051320e52a2268f85e340f)已接入FrozenOwner与私有ledger。实际MCP测试在原生BOUND、私有租约和JobRecord持久化之后，因旧runner已把stdin移入文件而新entry仍读取request字段，在Worker启动前退出127；外层原1549f退出1且未超时。根独立确认原外层终态，完整读取原RESULT、BINARY-READY、子进程exit、8字节stderr和私有lease原件，并读到对应源码。正在修复真实文件句柄线路，不改变旧失败/占用，也不重放原请求。当前设计限定同一持久controller namespace；换目录后的任务继承另需协议。
 
 - **旧45ce原件补齐：** root已经逐字核对[20a4bce7](https://github.com/TrillionniumFoundation/Hepta/commit/20a4bce73f36ce3b382f95822e6710037d40246d)的59个公开文件、46片完整archive及51个成员，确认原101/101/8/8目标测试与实际ELF来源。它的controller启动失败仍保持失败，不因归档完整而获得a041或新Worker资格。
 
@@ -98,7 +102,7 @@ B1=B2=B3 支持重复构建；修改源的 M1/M2/M3 支持源码因果关系。�
 
 来源包括[语言覆盖](https://github.com/TrillionniumFoundation/Hepta/blob/9edc26e5e1af676d639a956b95bd8268ebc9b9cd/docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json)、[自举元数据](https://github.com/TrillionniumFoundation/Hepta/blob/9edc26e5e1af676d639a956b95bd8268ebc9b9cd/docs/HIA_NATIVE_SELFHOST_METADATA.json)、[ELF 链接范围](https://github.com/TrillionniumFoundation/Hepta/blob/9edc26e5e1af676d639a956b95bd8268ebc9b9cd/docs/HIA_NATIVE_ELF_LINKER.md)。
 
-当前发现的运行链缺口具体落在入口职责上：安装绑定器生成固定 Worker/helper 路径，而 release selector 的持久选择记录尚未驱动真实 Worker 切换；Store 已有 generation、slot 和 lease，进程内 retirement 也有 at-most-once 资源释放及不确定结果隔离，但没有因此获得重启后的持久 retirement/已安装 release 回收。
+当前运行链正在从有限组件推进至真实入口：8c7把固定安装subject、原任务owner与原生lease账本接入Runtime，实际接线已到BOUND和JobRecord，但首个Worker被stdin文件/字段不一致阻断。完整选择切换、被认证终态、跨namespace继承、持久retirement与已安装release回收仍须单独完成；Store已有generation、slot和lease不自动解决这些缺口。
 
 若目标明确包括“作者工具也全 HIA”，Python AST/Builder 的生成和再生成职责必须迁移或由已验证的 HIA 作者入口取代。删除 generator、删除参考实现或将资格字段写成 true 都不能完成这项迁移。独立测试工具可以继续以别的语言存在；它们是否属于用户要求删除的产品范围，应以真实执行和维护依赖判定，不能只按扩展名统计。
 

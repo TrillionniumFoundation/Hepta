@@ -1,0 +1,297 @@
+{
+  "build_ready": {
+    "bytes": 1800,
+    "path": "/home/qian-qi/hia-audit-38b4-20261211/core06-actual-release-38b4/lifecycle-observation-v2/BINARY-READY.original.json",
+    "sha256": "2f42712d045820eddac132e51b92e83d28ae6b24b7c8264a3f62eca6643209de"
+  },
+  "calls": [
+    {
+      "arguments": {
+        "max_bytes": 65536,
+        "section": "manifest"
+      },
+      "arguments_sha256": "eb539c4ed476ea71e8511f86fc56934911c859b1deddbfe3ed40c689c08b0489",
+      "attempts": [
+        {
+          "elapsed_ns": 1344322719,
+          "response": {
+            "id": 3,
+            "jsonrpc": "2.0",
+            "result": {
+              "content": [
+                {
+                  "text": "{\"contract_version\":\"hepta.hia.agent-native.v1\",\"error\":{\"code\":\"HIA_WORKER_TERMINATED\",\"details_artifact\":null,\"message\":\"Original worker terminated without a successful bound domain report. Its operation remains available through process_status/read; do not relaunch it.\",\"phase\":\"runtime_observation\",\"retry_action\":\"observe_original\"},\"operation\":{\"host\":\"loopback\",\"job_id\":\"1a271b0cd7f-177c1e-1\",\"report_artifact\":null,\"request_sha256\":\"9027d4b3ccd672bd2fc38f969f0145f0e9cae4e8e421632b63866ce8bea851f2\"},\"request_id\":\"hia_9027d4b3ccd672bd2fc38f969f0145f0e9cae4e8e421632b63866ce8bea851f2\",\"status\":\"unknown\"}",
+                  "type": "text"
+                }
+              ],
+              "isError": true,
+              "structuredContent": {
+                "contract_version": "hepta.hia.agent-native.v1",
+                "error": {
+                  "code": "HIA_WORKER_TERMINATED",
+                  "details_artifact": null,
+                  "message": "Original worker terminated without a successful bound domain report. Its operation remains available through process_status/read; do not relaunch it.",
+                  "phase": "runtime_observation",
+                  "retry_action": "observe_original"
+                },
+                "operation": {
+                  "host": "loopback",
+                  "job_id": "1a271b0cd7f-177c1e-1",
+                  "report_artifact": null,
+                  "request_sha256": "9027d4b3ccd672bd2fc38f969f0145f0e9cae4e8e421632b63866ce8bea851f2"
+                },
+                "request_id": "hia_9027d4b3ccd672bd2fc38f969f0145f0e9cae4e8e421632b63866ce8bea851f2",
+                "status": "unknown"
+              }
+            }
+          }
+        }
+      ],
+      "deadline_monotonic": 730582.981305872,
+      "elapsed_ns": 1344366732,
+      "finished_monotonic_ns": 730464325672523,
+      "session": "initial",
+      "started_monotonic_ns": 730462981305391,
+      "tag": "manifest",
+      "tool": "hia_describe"
+    }
+  ],
+  "checks": {
+    "MCP_initialize_initial": true,
+    "actual_binary_complete_hash": true,
+    "bounded_MCP_line_buffer": true,
+    "complete_actual_installation_equals_subject": true,
+    "complete_inventory_digest": true,
+    "exact_ROG_subject": true,
+    "exact_c703_compiled_catalog": true,
+    "exact_clean_source_before": true,
+    "exact_explicit_c703_binary_source": true,
+    "exact_private_helper_configuration": true,
+    "exact_source_unchanged": true,
+    "fixed_runtime_configuration": true,
+    "installation_directories_owned": true,
+    "installation_no_symlink_directories": true,
+    "installation_regular_unique_files": true,
+    "native_ledger_wire_extent": true,
+    "only_offline_initialization_before_business": true,
+    "original_worker_120_second_budget": true,
+    "real_router_input_hia_adopt": true,
+    "real_router_input_hia_artifact": true,
+    "real_router_input_hia_candidate": true,
+    "real_router_input_hia_context": true,
+    "real_router_input_hia_describe": true,
+    "real_router_input_hia_emit": true,
+    "real_router_input_hia_evaluate": true,
+    "real_router_input_hia_inspect": true,
+    "real_router_input_hia_read": true,
+    "real_router_input_hia_rollback": true,
+    "real_router_input_hia_verify": true,
+    "registered_hia_adopt": true,
+    "registered_hia_artifact": true,
+    "registered_hia_candidate": true,
+    "registered_hia_context": true,
+    "registered_hia_describe": true,
+    "registered_hia_emit": true,
+    "registered_hia_evaluate": true,
+    "registered_hia_inspect": true,
+    "registered_hia_read": true,
+    "registered_hia_rollback": true,
+    "registered_hia_verify": true,
+    "unchanged_original_tool_arguments": true
+  },
+  "configuration": {
+    "bytes": 2346,
+    "path": "/home/qian-qi/hia-audit-38b4-20261211/core06-actual-release-38b4/lifecycle-observation-v2/runtime-config.original.json",
+    "sha256": "9018f2d51bdfcaa2330e4c840c954b2f8600dfab9cd7fdaf90d15aea3764fdbf"
+  },
+  "driver": {
+    "path": "/home/qian-qi/hia-audit-38b4-20261211/core06-actual-release-38b4/lifecycle-driver-v2/qualify_local_release_owner.py",
+    "sha256": "4561e93bc21782b30f6a0ddc245f027c1df15e8fabd2219a5c7f5f192af11cba"
+  },
+  "elapsed_ns": 3177942443,
+  "error": "Traceback (most recent call last):\n  File \"/home/qian-qi/hia-audit-38b4-20261211/core06-actual-release-38b4/lifecycle-driver-v2/qualify_local_release_owner.py\", line 313, in <module>\n    try:main()\n        ~~~~^^\n  File \"/home/qian-qi/hia-audit-38b4-20261211/core06-actual-release-38b4/lifecycle-driver-v2/qualify_local_release_owner.py\", line 240, in main\n    discovered=completed(desc,\"actual_native_discovery_completed\");require(discovered[\"catalog_sha256\"]==CAT,\"discovered_catalog\")\n  File \"/home/qian-qi/hia-audit-38b4-20261211/core06-actual-release-38b4/lifecycle-driver-v2/qualify_local_release_owner.py\", line 163, in completed\n    require(type(value) is dict and value.get(\"status\")==\"completed\",label);return value[\"result\"]\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qian-qi/hia-audit-38b4-20261211/core06-actual-release-38b4/lifecycle-driver-v2/qualify_local_release_owner.py\", line 19, in require\n    if not condition:raise AssertionError(label)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: actual_native_discovery_completed\n",
+  "finished_unix_ns": 1797203743291409174,
+  "helper_configuration": {
+    "bytes": 2890,
+    "path": "/home/qian-qi/hia-audit-38b4-20261211/core06-actual-release-38b4/lifecycle-observation-v2/release-ledger-config.original.json",
+    "sha256": "9f2cf9d1684498b171b1102d4a66d56d5d4f3b4168937046dfe61433e01d904b"
+  },
+  "installation_before": {
+    "bytes": 166770,
+    "path": "/home/qian-qi/hia-audit-38b4-20261211/core06-actual-release-38b4/lifecycle-observation-v2/INSTALLATION-BEFORE.json",
+    "sha256": "09b1d70da9cfa8cf08a9a6150cc1cc2df7bbcf03668b969f09c031ce1a06a145"
+  },
+  "scope": {
+    "cross_namespace_exactly_once": false,
+    "full_language_safety": false,
+    "full_search_cost_complete": false,
+    "local_development": true,
+    "native_controller_jobctl": false,
+    "native_lease_policy": true,
+    "native_worker_supplier": "original c703 installation with separately prepared ROG immutable subject",
+    "net_benefit_claim": false,
+    "official_protocol_gate": false,
+    "release_or_deletion_authorized": false,
+    "runtime_source": "8c7bb34cee42b28335051320e52a2268f85e340f",
+    "runtime_tree": "112996ea2cd56136149ee614eefd7dba66e68c5b",
+    "same_persistent_controller_namespace": true
+  },
+  "sessions": [
+    {
+      "argv": [
+        "/home/qian-qi/hia-audit-38b4-20261211/evidence/runtime/core06-release-owner-38b4/ledger-targeted-build-v2/hepta-runtime-core06-c703",
+        "mcp",
+        "--path",
+        "/home/qian-qi/hia-audit-38b4-20261211/core06-actual-release-38b4",
+        "--runtime-config",
+        "/home/qian-qi/hia-audit-38b4-20261211/core06-actual-release-38b4/configuration-v1/runtime-config.json"
+      ],
+      "closed_unix_ns": 1797203743121409690,
+      "configuration": "/home/qian-qi/hia-audit-38b4-20261211/core06-actual-release-38b4/configuration-v1/runtime-config.json",
+      "configuration_sha256": "9018f2d51bdfcaa2330e4c840c954b2f8600dfab9cd7fdaf90d15aea3764fdbf",
+      "controller_exit": 0,
+      "pid": 1539102,
+      "started_unix_ns": 1797203741720588607,
+      "tag": "initial"
+    }
+  ],
+  "snapshots": [
+    {
+      "bytes": 693,
+      "path": "/home/qian-qi/hia-audit-38b4-20261211/core06-actual-release-38b4/lifecycle-observation-v2/snapshots/before.json",
+      "sha256": "50bc2f272e8243b59fa9902d71d20c69013e297f7460d859f99e9aea7bebe5a3"
+    },
+    {
+      "bytes": 3639,
+      "path": "/home/qian-qi/hia-audit-38b4-20261211/core06-actual-release-38b4/lifecycle-observation-v2/snapshots/attempt-final.json",
+      "sha256": "be00409a42835d998ec8d08871ae91d65dc17a7a9a6965632a93716df9fafbc3"
+    }
+  ],
+  "source_after": {
+    "bytes": 1165339,
+    "path": "/home/qian-qi/hia-audit-38b4-20261211/core06-actual-release-38b4/lifecycle-observation-v2/SOURCE-AFTER.json",
+    "sha256": "3554cf3c4f4b11f9821078993d0a305c80bc5a4a90e70f9a8812da4dbcc12d96"
+  },
+  "source_before": {
+    "bytes": 1165339,
+    "path": "/home/qian-qi/hia-audit-38b4-20261211/core06-actual-release-38b4/lifecycle-observation-v2/SOURCE-BEFORE.json",
+    "sha256": "3554cf3c4f4b11f9821078993d0a305c80bc5a4a90e70f9a8812da4dbcc12d96"
+  },
+  "started_unix_ns": 1797203740113621670,
+  "state_after_attempt": {
+    "controller_jobs": {
+      "1a271b0cd7f-177c1e-1.json": {
+        "bytes": 1705,
+        "mode": 384,
+        "sha256": "4b68ef85eb70c50810e3ccd3630cea16986f17b1a5bf2fc97873f13311f22ffc"
+      }
+    },
+    "lease_journal": {
+      "identity.json": {
+        "bytes": 580,
+        "mode": 384,
+        "sha256": "d678427d0abb0631788df6aee358b213d8d8337d3bc8fa0ab6e3f663b5cb633b"
+      },
+      "ledger.bin": {
+        "bytes": 464,
+        "mode": 384,
+        "sha256": "f89d2c578e169629fa3d183a8d72d74e29771425aa38a19c68a30ffbb2a96569"
+      },
+      "ledger.lock": {
+        "bytes": 0,
+        "mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "subject.json": {
+        "bytes": 138279,
+        "mode": 384,
+        "sha256": "9151451a5e88309a9c0cd9b47637b2f44fc62b48d2de5b30dcae850e4b6b1f3a"
+      }
+    },
+    "owners": {
+      "hia-agent-ee5b9497e9140ad7605adac871a34e147ce0988ebb61088b4516e40a3a9421da.json": {
+        "bytes": 156509,
+        "mode": 384,
+        "sha256": "3c1402c4b030e67569a79f82d8acdfaeb5936337c79ebbe4f57ec1fae7064594"
+      },
+      "hia-agent-ee5b9497e9140ad7605adac871a34e147ce0988ebb61088b4516e40a3a9421da.lease.json": {
+        "bytes": 2905,
+        "mode": 384,
+        "sha256": "b97e0222653ccc9de7211d23f2de60a329dba4b749c5d0ea330c034a5db34cbc"
+      },
+      "hia-agent-ee5b9497e9140ad7605adac871a34e147ce0988ebb61088b4516e40a3a9421da.lock": {
+        "bytes": 0,
+        "mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    "remote_jobs": {
+      "jobs/1a271b0cd7f-177c1e-1/exit.json": {
+        "bytes": 522,
+        "mode": 384,
+        "sha256": "cb4dd5a9c424cd152c96e4ca84405b6ced6b410185fe8119b620f29e4274e2de"
+      },
+      "jobs/1a271b0cd7f-177c1e-1/exit.witness.json": {
+        "bytes": 206,
+        "mode": 384,
+        "sha256": "63a6102c29eebaff89a2528973d4f1d158283a92ee9f783c2bbc7974fe0b1046"
+      },
+      "jobs/1a271b0cd7f-177c1e-1/launch.json": {
+        "bytes": 95,
+        "mode": 384,
+        "sha256": "b0da78344497d6283fc56d04983806cb4b5d4cd3f614fec6b06c9a885b797ade"
+      },
+      "jobs/1a271b0cd7f-177c1e-1/launch.lock": {
+        "bytes": 0,
+        "mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "jobs/1a271b0cd7f-177c1e-1/owner-intent.json": {
+        "bytes": 330,
+        "mode": 384,
+        "sha256": "466b6e12d100ce5ff0f9ad2fedb79b06e4724c2f3f140d184966bbe4876fa626"
+      },
+      "jobs/1a271b0cd7f-177c1e-1/owner.lock": {
+        "bytes": 0,
+        "mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "jobs/1a271b0cd7f-177c1e-1/request.json": {
+        "bytes": 150784,
+        "mode": 384,
+        "sha256": "4e1babe58768ba22722e0dbea585dbaa9b4c799030332eef4538510a4d7fe376"
+      },
+      "jobs/1a271b0cd7f-177c1e-1/runner.py": {
+        "bytes": 63949,
+        "mode": 448,
+        "sha256": "2f261350e5cb246174118b1e58df78e002cd821cf232f13bd67e0de253032459"
+      },
+      "jobs/1a271b0cd7f-177c1e-1/started.json": {
+        "bytes": 330,
+        "mode": 384,
+        "sha256": "466b6e12d100ce5ff0f9ad2fedb79b06e4724c2f3f140d184966bbe4876fa626"
+      },
+      "jobs/1a271b0cd7f-177c1e-1/stderr.log": {
+        "bytes": 8,
+        "mode": 384,
+        "sha256": "76a6f29cfc36841a2153c69bdf2ac639124bae86a8947344b3bd1003e7015436"
+      },
+      "jobs/1a271b0cd7f-177c1e-1/stdin.bin": {
+        "bytes": 368,
+        "mode": 384,
+        "sha256": "4f264080cbbdd5bd8b955fff7367128776994bb9f6e2ea077190a46ff5aa37f9"
+      },
+      "jobs/1a271b0cd7f-177c1e-1/stdout.log": {
+        "bytes": 0,
+        "mode": 384,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "status": "HOLD",
+  "subject": {
+    "bytes": 138279,
+    "path": "/home/qian-qi/hia-audit-38b4-20261211/core06-actual-release-38b4/lifecycle-observation-v2/worker-release-subject.original.json",
+    "sha256": "9151451a5e88309a9c0cd9b47637b2f44fc62b48d2de5b30dcae850e4b6b1f3a"
+  }
+}

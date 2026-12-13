@@ -2,24 +2,24 @@
 
 保留明确入口、来源依赖和退出条件；资格只属于其精确来源。CORE-01 与 CORE-02 可并行，CORE-03 消费匹配 cold/post，CORE-04 验收服务，CORE-05/06 接续真实生命周期。已经通过的门只在来源改变或具体未决风险要求时重做。
 
-观察：2026-12-13 16:55:55 EST / 2026-12-13 21:55:55 UTC。
+观察：2026-12-13 18:24 EST / 2026-12-13 23:24 UTC。
 
 | 工作 | 当前事实 | 下一项实际门 |
 | --- | --- | --- |
-| 1888 原生链 9edc26e5 | cold、五阶段发布/安装/自重建、正常七阶段13产物和有限nominal消费者已通过；原外层终态已补齐根复核 | 最终统一来源的默认双配置与完整服务验收 |
-| 普通构造 A8 / 23ec3ab4 | 47源码控制通过；368次实际native、2183当前captures、三个图各两遍通过，148.004秒；原1830+3/单次120不变 | 新消费者组合的原900秒源码门及1830秒完整普通入口；旧B4 timeout保留 |
-| Runtime a041bfc4 | jobs=1后继四组目标测试242通过、10466按表达式过滤；release及5323源/319registry包身份通过，实际ELF 24685872B | 新来源的完整Runtime门；不继承69d或45ce的资格 |
-| 完整协议 a041 / c703 | 原1146项已完整执行：1142一致、4失败；启动正向预检通过，原作业exit1、无超时；根按冻结判据重算全部原行得到同样结论 | 修复三项native原始输入准入差异；单独版本化BOM历史断言，原失败保留 |
-| HIA 持久账本 c50bb173 | 实际当前B3直接生成107165B机器码；16项原生/持久化/中断控制通过 | 注册最终native来源域，接入真实Worker与被认证的终态观察 |
-| 私有账本 helper ce8a38df | 9项控制、50次实际子进程（18成功、32预期拒绝）及16项journal回归通过；根核对319原件及每次输出 | FrozenOwner持久化→helper→原JobRecord→唯一启动整链，保留UNKNOWN占用 |
-| Runtime 原任务owner | 未冻结开发源的14项目标控制通过、2721按表达式过滤，helper hook尚未启用；根已完整读原结果和日志 | helper接线、fsync后启动前deadline检查及实际恢复控制 |
-| Worker退役/回收 | 持久纯状态组件已有；真实lease终态、选择/回滚引用与回收授权整链仍未完成 | 被认证的终态与实际资源身份闭合后才释放、退役和确认目录缺席 |
+| 完整外层协议 4af1 / c5b / a041 | 1,146项全部完成、0差异，原作业exit0、361.187秒；原15/90秒单项限制与四路并发不变；根读取8,022份案例原件并重算全部判据 | 资格限当前外层协议/分帧；统一版本的完整业务及普通交付仍须验收 |
+| 普通构造 A9 / 6e711135 | 完整3条源码命令通过，其中59项测试；总146.175秒，原900秒不变。单次调用共享实际reader，原四层/三层函数及finally完整保留 | 消费新的1889 cold/post/13产品原件，完成368实际门与1830秒完整普通入口 |
+| 1888 原生链 9edc26e5 | cold、五阶段发布/安装/自重建、正常七阶段13产物及有限nominal消费者已通过 | 作为已完成历史基线；不转授给1889 |
+| 统一1889后继 / a3ada195草稿 | A9、严格wire服务和原生ledger源码已固定；登记与新来源关系继续实现，尚无新cold/产品资格 | 1889 authority / 1888 cold真实冷启动、post、13产品、普通入口和默认双配置 |
+| Runtime 8c7bb34 | 实际c703 release已生成；四组目标门仍在运行。真实MCP已到native BOUND与JobRecord，但首个Worker在启动前因stdin接线错误失败，原exit1保留 | 从已经打开的原stdin文件句柄捕获并核对原请求；独立后继验收真实Worker |
+| HIA账本 c50 / helper ce8 | 16项原生/持久中断及9项helper控制已通过；真实接线已观察到BOUND和私有租约持久化 | 原owner、租约、真实Worker、被认证终态及恢复整链 |
+| 任务归属范围 | 原owner优先于新选择；UNKNOWN保留原job/lease。现有保证限定同一持久controller状态目录 | 跨状态目录需要显式任务归属继承协议，不能自动视为同一namespace |
+| Worker退役与回收 | 真实终态、选择/回滚引用与回收授权尚未整链验收 | 被认证的终态和实际资源身份闭合后释放、退役及确认目录缺席 |
 
-本次原件与独立回读见[当前证据索引](../evidence/root-review-20261213-2155-38b4/README.md)。尚未合入主线或启用生产。
+本次完整原件与根复核见[当前证据索引](../evidence/root-review-20261213-2320-38b4/README.md)。统一1889后继未取得冷链、普通交付或默认双配置资格；当前继续执行，无定时续研替代任务。
 
 ## CORE-01 · A · 完成 ordinary native prepare 的真实整入口
 
-当前普通入口已有完整reader与HIA作者。23ec3ab4完成47来源控制和新368实际native调用、2183当前captures；完整ordinary prepare仍待验收，旧B4的900秒timeout保留。
+当前普通入口已有完整reader与HIA作者。23ec3ab4的47来源/368实际native为已完成历史基线；6e711135的完整59项源码门以146.175秒通过原900限制，实际native调用为0。最终1889后继须先取得自己的cold/post/13产品，再完成新368与完整ordinary prepare；旧B4/B5 timeout全部保留。
 
 **入口/证据：** [tools/hia_native_final_proof_consumer_prepare.py](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/tools/hia_native_final_proof_consumer_prepare.py) — prepare(root, write=False); main() 默认不带 --write 或 --suite；[docs/HIA_CURRENT_PUBLICATION_ROOT_ORDINARY.md](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/docs/HIA_CURRENT_PUBLICATION_ROOT_ORDINARY.md) — Entry points and acceptance；保留旧 f787 / AI job1a26870cb1b-10ced-c0f7 的1830秒timeout。
 
