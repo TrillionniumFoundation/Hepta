@@ -38,7 +38,7 @@ jobs:
         timeout-minutes: 2
         env:
           GH_READ_TOKEN: ${{ github.token }}
-          INPUT_SHA: d991e9c5789226eb41b3bec90d492e75e93cb4f2edb7261fbe79ff032b23f683
+          INPUT_SHA: bf1f43fe555ea6c031b51f2e8e7dfb8d48e4f7dd4860dcff320a84e28b61622e
           FIXED_SLICE: ${{ matrix.slice }}
         run: timeout --signal=TERM --kill-after=3s 60s python -I -B controller/audit-controller/read_small_original_zip.py controller/audit-controller/small-original-input.json "$INPUT_SHA" "$FIXED_SLICE"
       - name: Preserve exact original bytes and independent slice provenance

@@ -341,11 +341,12 @@ def member_slice(raw,config,selected):
                         if not part:break
                         start=count;count+=len(part)
                         require(count<=info.file_size,"selected original member grew")
-                        copy.write(part);digest.update(part);git.update(part)
+                        digest.update(part);git.update(part)
                         crc=binascii.crc32(part,crc)&0xffffffff
+                        RESULT["archive_decompressed"]=True
+                        require(copy.write(part)==len(part),"selected member copy was short")
                         left=max(start,offset);right=min(count,offset+length)
                         if left<right:pieces.append(part[left-start:right-start])
-                        RESULT["archive_decompressed"]=True
         finally:
             RESULT["selected_member_prefix"]={"bytes":count,
               "sha256":digest.hexdigest(),"crc32":crc,"complete":False}
