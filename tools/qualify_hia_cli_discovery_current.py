@@ -16,7 +16,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 if __package__ in (None, ''):
     sys.path.insert(0, str(ROOT))
-from tools.hia_cli_discovery_source_history import SourceHistory, QUALIFIER, CALLER_QUALIFIER, selected_ast
+from tools.hia_cli_discovery_source_history import QUALIFIER, CALLER_QUALIFIER, selected_ast
+from tools.hia_cli_discovery_platform_scope import SourceHistory, scope_report
 
 SELF = 'tools/qualify_hia_cli_discovery_current.py'
 CALLER_ENTRY = 'tools/qualify_hia_cli_discovery_current_callers.py'
@@ -126,6 +127,7 @@ def main(argv=None, *, callers=False, caller_source=None):
         cleanup = original.CLEANUP_SECONDS if callers else original['CLEANUP_SECONDS']
         source = CALLER_QUALIFIER if callers else QUALIFIER
         report = history.report()
+        report['platform_input_scope'] = scope_report(history)
         report.update(original_qualifier_path=source,
                       original_qualifier_sha256=sha256(history.captured[source]).hexdigest(),
                       original_group_seconds=seconds, original_cleanup_seconds=cleanup,

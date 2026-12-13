@@ -571,13 +571,15 @@ jobs:
               'tests.test_hia_service_read_native.ServiceReadSourceTests',
               'tests.test_hia_context_protocol',
           )
-          suite = unittest.defaultTestLoader.loadTestsFromNames(names)
-          expected = suite.countTestCases()
-          result = unittest.TextTestRunner(verbosity=2).run(suite)
-          complete = result.testsRun == expected and expected > 0
-          clean = not (result.errors or result.failures or result.skipped or
-                       result.expectedFailures or result.unexpectedSuccesses)
-          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
+          from tools.hia_cli_discovery_platform_scope import registered_source_tests
+          with registered_source_tests():
+              suite = unittest.defaultTestLoader.loadTestsFromNames(names)
+              expected = suite.countTestCases()
+              result = unittest.TextTestRunner(verbosity=2).run(suite)
+              complete = result.testsRun == expected and expected > 0
+              clean = not (result.errors or result.failures or result.skipped or
+                           result.expectedFailures or result.unexpectedSuccesses)
+              raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
           PY
       - name: Exact evaluation worker terminal source admission
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
