@@ -228,7 +228,8 @@ class CompleteOriginalInputSuite(unittest.TestSuite):
         self.root, self.kind = Path(root), kind
 
     def run(self, result, debug=False):
-        context = comparison_view if self.kind == 'cli' else original_wheel_view
+        from tools.hia_native_package_cli_test_domains import original_control_comparison_view
+        context = original_control_comparison_view if self.kind == 'cli' else original_wheel_view
         with context(self.root):
             return super().run(result, debug=debug)
 

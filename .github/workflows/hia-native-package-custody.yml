@@ -29,6 +29,7 @@ jobs:
           python -B - <<'PY'
           import json, os, re, subprocess
           from tools import hia_native_package_development_successor as selected
+          from tools import hia_native_package_cli_test_domains as cli_domains
           raw = (selected.ROOT / selected.PROFILE).read_bytes()
           selected.require(selected.pin(raw) == selected.PROFILE_PIN,
                            'complete package comparison profile differs before preparation')
@@ -40,6 +41,8 @@ jobs:
                selected.CATALOG_INPUTS +
                (selected.SELF, selected.AUTHOR, selected.TEST, selected.DOCUMENT)),
               (selected.BASE_COMMIT, selected.CONTROLS),
+              (cli_domains.CURRENT_CLI_SOURCE_BASE['head'], cli_domains.CURRENT_CLI_PATHS),
+              (cli_domains.CURRENT_CLI_RETAINED_HEAD, cli_domains.CURRENT_CLI_PATHS),
           )
           online = {**os.environ, 'GIT_NO_LAZY_FETCH': '0', 'GIT_OPTIONAL_LOCKS': '0'}
           offline = {**os.environ, 'GIT_NO_LAZY_FETCH': '1', 'GIT_OPTIONAL_LOCKS': '0'}
