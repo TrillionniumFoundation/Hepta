@@ -101,5 +101,117 @@ class SourceReferenceProfileTests(unittest.TestCase):
                                        "--evidence", "/evidence"])
 
 
+    def test_preflight_requires_successful_expected_initialization_and_ping(self):
+        gate = {"__name__": "preflight_control", "__file__": str(ROOT / selected.QUALIFIER)}
+        exec(compile(self.projected[selected.QUALIFIER], str(ROOT / selected.QUALIFIER), "exec"), gate)
+        profiles = json.loads(self.projected[selected.PROFILES])
+        def valid(kind):
+            return {"returncode": 0, "messages": [
+                {"jsonrpc": "2.0", "id": "init", "result": profiles[kind + "_initialization_profile"]},
+                {"jsonrpc": "2.0", "id": "ping", "result": {}}]}
+        left, right = valid("reference"), valid("native")
+        check = lambda a, b: selected.successful_preflight(a, b, gate, profiles, ["init", "ping"])
+        self.assertTrue(check(left, right))
+        for broken in ({"returncode": 0, "messages": []},
+                       {"returncode": 1, "messages": left["messages"]},
+                       {"timeout": True}, {"returncode": 0, "parse_error": "invalid JSON"}):
+            with self.subTest(broken=broken):
+                self.assertFalse(check(broken, broken))
+        wrong_id = json.loads(json.dumps(right))
+        wrong_id["messages"][1]["id"] = "wrong"
+        self.assertFalse(check(left, wrong_id))
+        wrong_identity = json.loads(json.dumps(left))
+        wrong_identity["messages"][0]["result"]["serverInfo"]["version"] = "unqualified"
+        self.assertFalse(check(wrong_identity, right))
+        wrong_capability = json.loads(json.dumps(right))
+        wrong_capability["messages"][0]["result"]["capabilities"]["unexpected"] = {}
+        self.assertFalse(check(left, wrong_capability))
+        # A general equivalence gate also compares matching error responses.
+        # Startup admission requires successful initialization and a successful ping.
+        for broken_init in ({"jsonrpc": "2.0", "id": "init", "result": {}},
+                            {"jsonrpc": "2.0", "id": "init",
+                             "error": {"code": -32603, "message": "same failure"}},
+                            {"jsonrpc": "2.0", "id": "init"}):
+            with self.subTest(broken_init=broken_init):
+                a, b = json.loads(json.dumps(left)), json.loads(json.dumps(right))
+                a["messages"][0] = b["messages"][0] = broken_init
+                self.assertFalse(check(a, b))
+        for broken_ping in ({"jsonrpc": "2.0", "id": "ping", "result": {"unexpected": True}},
+                            {"jsonrpc": "2.0", "id": "ping",
+                             "error": {"code": -32603, "message": "same failure"}}):
+            with self.subTest(broken_ping=broken_ping):
+                a, b = json.loads(json.dumps(left)), json.loads(json.dumps(right))
+                a["messages"][1] = b["messages"][1] = broken_ping
+                self.assertFalse(check(a, b))
+        wrong_version = json.loads(json.dumps(left))
+        wrong_version["messages"][0]["result"]["protocolVersion"] = "2026-07-28"
+        self.assertFalse(check(wrong_version, right))
+
+    def test_preflight_retains_real_child_bytes_and_refuses_empty_and_failed_children(self):
+        profiles = json.loads(self.projected[selected.PROFILES])
+        messages = {kind: [
+            {"jsonrpc": "2.0", "id": "init", "result": profiles[kind + "_initialization_profile"]},
+            {"jsonrpc": "2.0", "id": "ping", "result": {}}]
+            for kind in ("reference", "native")}
+        for mode, expected in (("valid", True), ("empty", False),
+                               ("nonzero", False), ("invalid-json", False)):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                selection = root / "selection"
+                selection.mkdir()
+                config, manifest, executable = root / "config.json", root / "manifest.json", root / "fixture"
+                config.write_text(json.dumps({"state_dir": "/original-state",
+                    "controller_workspace_roots": ["/original-root"]}))
+                manifest.write_text("{}\n")
+                program = "\n".join((
+                    "#!/usr/bin/python3",
+                    "import json,sys",
+                    "data=sys.stdin.buffer.read()",
+                    "assert b'initialize' in data and b'ping' in data",
+                    "kind='reference' if sys.argv[1]=='mcp' else 'native'",
+                    "messages=" + repr(messages),
+                    "mode=" + repr(mode),
+                    "if mode=='invalid-json':",
+                    " print('not-json')",
+                    "elif mode!='empty':",
+                    " for message in messages[kind]: print(json.dumps(message))",
+                    "sys.stderr.write('fixture diagnostic\\n')",
+                    "raise SystemExit(7 if mode=='nonzero' else 0)",
+                    "",
+                ))
+                executable.write_text(program)
+                executable.chmod(0o700)
+                image_pin = selected.pin(executable.read_bytes())
+                manifest_hash = sha256(manifest.read_bytes()).hexdigest()
+                config_before = config.read_bytes()
+                result = selected.startup_preflight(selection, self.projected,
+                    service=executable, service_sha256=image_pin["sha256"],
+                    reference=executable, reference_pin=image_pin,
+                    config=config, manifest=manifest, manifest_sha256=manifest_hash)
+                self.assertEqual(result["passed"], expected)
+                self.assertTrue(result["inputs_unchanged"])
+                self.assertFalse(result["full_protocol_qualified"])
+                self.assertFalse(result["business_calls_requested"])
+                self.assertEqual(config.read_bytes(), config_before)
+                evidence = selection / "STARTUP_PREFLIGHT"
+                self.assertEqual(json.loads((evidence / "RESULT.json").read_bytes()), result)
+                raw = (evidence / "input.bin").read_bytes()
+                self.assertEqual(selected.pin(raw), result["input"])
+                self.assertEqual(len(raw.splitlines()), 3)
+                for kind, row in result["results"].items():
+                    self.assertEqual(selected.pin((evidence / (kind + ".stdout")).read_bytes()), row["stdout"])
+                    self.assertEqual(selected.pin((evidence / (kind + ".stderr")).read_bytes()), row["stderr"])
+                    derived = json.loads((evidence / (kind + "-config.json")).read_bytes())
+                    self.assertEqual(derived["state_dir"], str(evidence / (kind + "-state")))
+                    self.assertEqual(derived["controller_workspace_roots"], [str(evidence)])
+                    self.assertEqual(row["returncode"], 7 if mode == "nonzero" else 0)
+                with self.assertRaisesRegex(ValueError, "preflight service identity differs"):
+                    selected.startup_preflight(selection, self.projected,
+                        service=executable, service_sha256="0" * 64,
+                        reference=executable, reference_pin=image_pin,
+                        config=config, manifest=manifest, manifest_sha256=manifest_hash)
+
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

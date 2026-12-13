@@ -111,6 +111,113 @@ def child_command(selection, relative, arguments):
     return [sys.executable, "-I", "-B", "-c", launcher, str(selection),
             str(selection / relative), *arguments]
 
+
+def successful_preflight(left, right, gate, profiles, expected_ids):
+    """Require real successful responses; matching empty failures never qualify."""
+    if expected_ids != ["init", "ping"] or left.get("returncode") != 0 or right.get("returncode") != 0:
+        return False
+    for kind, actual in (("reference", left), ("native", right)):
+        expected = [
+            {"jsonrpc": "2.0", "id": "init",
+             "result": profiles[kind + "_initialization_profile"]},
+            {"jsonrpc": "2.0", "id": "ping", "result": {}},
+        ]
+        if actual.get("messages") != expected:
+            return False
+    return gate["compare_case"]("startup-preflight", left, right, profiles, expected_ids)
+
+
+def startup_preflight(selection, selected, *, service, service_sha256,
+                      reference, reference_pin, config, manifest, manifest_sha256):
+    """Run the unchanged initialize/ready/ping framing case before the full corpus."""
+    from datetime import datetime, timezone
+    import os
+    import time
+
+    paths = {"reference": reference, "native": service,
+             "config": config, "manifest": manifest}
+    before = {name: pin(path.read_bytes()) for name, path in paths.items()}
+    require(before["reference"] == reference_pin, "preflight reference identity differs")
+    require(before["native"]["sha256"] == service_sha256, "preflight service identity differs")
+    require(before["manifest"]["sha256"] == manifest_sha256, "preflight manifest identity differs")
+    gate = {"__name__": "source_reference_startup_preflight",
+            "__file__": str(selection / QUALIFIER)}
+    exec(compile(selected[QUALIFIER], str(selection / QUALIFIER), "exec"), gate)
+    profiles = json.loads(selected[PROFILES])
+    name, raw, expected_ids = next(item for item in gate["framing_cases"]()
+                                   if item[0] == "crlf-frames")
+    require(expected_ids == ["init", "ping"], "frozen startup message identities differ")
+    out = selection / "STARTUP_PREFLIGHT"
+    out.mkdir(mode=0o700)
+    (out / "input.bin").write_bytes(raw)
+    baseline = json.loads(config.read_bytes())
+    env = {key: value for key, value in os.environ.items() if not key.startswith(
+        ("HEPTA_HIA_", "HIA_LOCAL_MCP_", "HIA_TRANSPORT_", "HEPTA_EFFECT_OWNER_"))}
+    env["RUST_LOG"] = "warn"
+    report = {
+        "schema": "hepta.hia.mcp-source-reference-startup-preflight.v1",
+        "passed": False, "full_protocol_qualified": False,
+        "historical_fixed_reference_gate_qualified": False,
+        "business_calls_requested": False, "case": name,
+        "started": datetime.now(timezone.utc).isoformat(),
+        "input": pin(raw), "inputs": before, "expected_ids": expected_ids,
+        "timeout_seconds_per_process": 15,
+        "results": {},
+    }
+    try:
+        for kind in ("reference", "native"):
+            cfg = json.loads(json.dumps(baseline))
+            cfg["state_dir"] = str(out / (kind + "-state"))
+            cfg["controller_workspace_roots"] = [str(out)]
+            private_config = out / (kind + "-config.json")
+            private_config.write_text(json.dumps(cfg))
+            private_config.chmod(0o600)
+            cmd = ([str(reference), "mcp", "--path", str(out),
+                    "--runtime-config", str(private_config),
+                    "--hia-controller-manifest", str(manifest),
+                    "--hia-controller-sha256", manifest_sha256] if kind == "reference" else
+                   [str(service), str(private_config), pin(private_config.read_bytes())["sha256"],
+                    str(manifest), manifest_sha256])
+            row = {"command": cmd, "configuration": pin(private_config.read_bytes())}
+            started = time.monotonic()
+            stdout, stderr = b"", b""
+            try:
+                process = subprocess.run(cmd, input=raw, capture_output=True, timeout=15,
+                    cwd=out, env={**env, "PATH": "/usr/bin" if kind == "reference" else ""})
+                stdout, stderr = process.stdout, process.stderr
+                row["returncode"] = process.returncode
+                try:
+                    messages = [json.loads(line) for line in stdout.splitlines()]
+                    require(all(type(message) is dict for message in messages),
+                            "startup stdout contains a non-object message")
+                    row["messages"] = messages
+                except (ValueError, UnicodeError):
+                    row["parse_error"] = traceback.format_exc()
+            except subprocess.TimeoutExpired as error:
+                stdout, stderr = error.stdout or b"", error.stderr or b""
+                row["timeout"] = True
+            except OSError:
+                row["launch_error"] = traceback.format_exc()
+            finally:
+                (out / (kind + ".stdout")).write_bytes(stdout)
+                (out / (kind + ".stderr")).write_bytes(stderr)
+                row.update(stdout=pin(stdout), stderr=pin(stderr),
+                           seconds=time.monotonic() - started)
+                report["results"][kind] = row
+        report["inputs_unchanged"] = all(pin(path.read_bytes()) == before[name]
+                                         for name, path in paths.items())
+        report["comparison_passed"] = successful_preflight(
+            report["results"]["reference"], report["results"]["native"],
+            gate, profiles, expected_ids)
+        report["passed"] = report["inputs_unchanged"] and report["comparison_passed"]
+    except BaseException:
+        report["error"] = traceback.format_exc()
+        raise
+    finally:
+        report["finished"] = datetime.now(timezone.utc).isoformat()
+        (out / "RESULT.json").write_text(json.dumps(report, sort_keys=True, indent=2) + "\n")
+    return report
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--selection-dir", type=Path, required=True)
@@ -149,6 +256,8 @@ def main(argv=None):
         "original_wire_corpus_unchanged": True,
         "original_stream_corpus_unchanged": True,
         "comparison_profile_only_reference_artifact_changed": True,
+        "startup_preflight_required": True,
+        "startup_preflight_full_protocol_claim": False,
         "expected_cases": 1146,
         "worker_threads": 4,
         "ordinary_case_timeout_seconds": 15,
@@ -161,6 +270,13 @@ def main(argv=None):
               "historical_fixed_reference_gate_qualified": False,
               "whole_worker_and_platform_qualified": False}
     try:
+        result["startup_preflight"] = startup_preflight(
+            selection, selected, service=args.service.resolve(),
+            service_sha256=args.service_sha256, reference=reference,
+            reference_pin=reference_pin, config=args.config.resolve(),
+            manifest=args.manifest.resolve(), manifest_sha256=args.manifest_sha256)
+        require(result["startup_preflight"]["passed"],
+                "paired startup preflight failed; complete corpus was not launched")
         arguments = ["--service", str(args.service.resolve()), "--service-sha256", args.service_sha256,
                      "--reference", str(reference), "--config", str(args.config.resolve()),
                      "--manifest", str(args.manifest.resolve()), "--manifest-sha256", args.manifest_sha256,
