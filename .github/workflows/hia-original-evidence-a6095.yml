@@ -1,0 +1,89 @@
+name: Recover fixed original Typed and keyword failure evidence
+on:
+  push:
+    branches:
+      - audit/typed-native-original-failures-a6095
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: hia-failed-original-readback-a6095-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  read_native6:
+    if: ${{ true && github.repository == 'TrillionniumFoundation/Hepta' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Checkout only the isolated four-file read-only controller
+        uses: actions/checkout@v4
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: ${{ github.sha }}
+          path: controller
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Select pinned parser runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Recover only fixed original failure records
+        timeout-minutes: 4
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+          INPUT_SHA: 3a6275d0ed0e0aab71caa0d22782f63547fa0af7c8ef79df96ae9c8f41064733
+        run: timeout --signal=TERM --kill-after=3s 180s python -I -B controller/audit-controller/read_original_ci_artifact.py controller/audit-controller/original-readback-input.json "$INPUT_SHA"
+      - name: Retain originals and read-only transport provenance
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-failed-original-typed-native6-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
+          path: |
+            ${{ runner.temp }}/hepta-failed-qualification-readback-typed-native6-${{ github.run_id }}-${{ github.run_attempt }}/api/
+            ${{ runner.temp }}/hepta-failed-qualification-readback-typed-native6-${{ github.run_id }}-${{ github.run_attempt }}/originals/
+            ${{ runner.temp }}/hepta-failed-qualification-readback-typed-native6-${{ github.run_id }}-${{ github.run_attempt }}/input-original.json
+            ${{ runner.temp }}/hepta-failed-qualification-readback-typed-native6-${{ github.run_id }}-${{ github.run_attempt }}/method-original.py
+            ${{ runner.temp }}/hepta-failed-qualification-readback-typed-native6-${{ github.run_id }}-${{ github.run_attempt }}/central-directory-observation.json
+            ${{ runner.temp }}/hepta-failed-qualification-readback-typed-native6-${{ github.run_id }}-${{ github.run_attempt }}/readback-result.json
+  read_keyword:
+    needs: read_native6
+    if: ${{ always() && true && github.repository == 'TrillionniumFoundation/Hepta' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Checkout only the isolated four-file read-only controller
+        uses: actions/checkout@v4
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: ${{ github.sha }}
+          path: controller
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Select pinned parser runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Recover only fixed original failure records
+        timeout-minutes: 4
+        env:
+          GH_READ_TOKEN: ${{ github.token }}
+          INPUT_SHA: 325d421615ad7ec1594fdbeb9820b2d31fff7f7f8030ea861eab9b8eda0b732a
+        run: timeout --signal=TERM --kill-after=3s 180s python -I -B controller/audit-controller/read_original_ci_artifact.py controller/audit-controller/keyword-original-readback-input.json "$INPUT_SHA"
+      - name: Retain originals and read-only transport provenance
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-failed-original-keyword-matrix-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1
+          path: |
+            ${{ runner.temp }}/hepta-failed-qualification-readback-keyword-matrix-${{ github.run_id }}-${{ github.run_attempt }}/api/
+            ${{ runner.temp }}/hepta-failed-qualification-readback-keyword-matrix-${{ github.run_id }}-${{ github.run_attempt }}/originals/
+            ${{ runner.temp }}/hepta-failed-qualification-readback-keyword-matrix-${{ github.run_id }}-${{ github.run_attempt }}/input-original.json
+            ${{ runner.temp }}/hepta-failed-qualification-readback-keyword-matrix-${{ github.run_id }}-${{ github.run_attempt }}/method-original.py
+            ${{ runner.temp }}/hepta-failed-qualification-readback-keyword-matrix-${{ github.run_id }}-${{ github.run_attempt }}/central-directory-observation.json
+            ${{ runner.temp }}/hepta-failed-qualification-readback-keyword-matrix-${{ github.run_id }}-${{ github.run_attempt }}/readback-result.json
