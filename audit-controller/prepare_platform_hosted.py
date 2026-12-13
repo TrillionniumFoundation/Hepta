@@ -32,11 +32,12 @@ from platform_producer_common import (
 )
 
 REPOSITORY = "TrillionniumFoundation/Hepta"
-BRANCH = "refs/heads/audit/048-six-owner-platform-subjects-python-root-a6095"
+BRANCH = "refs/heads/audit/048-six-owner-platform-subjects-sudo-canonical-a6095"
+CONTROLLER_PARENT = "647fb5848a9d0bc9b0f9d4841f8fafcd89d061f6"
 ORIGINAL_ROOT = Path("/home/runner/work/_temp")
 PYTHON_ARGV = "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python"
 PYTHON_RESOLVED = "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python3.14"
-PYTHON_PROVISION_SHA = "baea557962bb88ad1ad07d91ae541b8feccae3e6ec6c1a4d2d2675be7022217b"
+PYTHON_PROVISION_SHA = "96fc9d39493585803a905238d5663189ef5e075ca23ed36f010aad974a7e8f87"
 METHODS_SHA = "27bb3fb8fe6c2d3a6f859e550c84d7895ce0088333440c0ec36ab80e62e126ba"
 NESTED_PATH = "retained-original-root/hia-cold.cold/qualification.json"
 NESTED_BYTES = 33390025
@@ -232,15 +233,22 @@ def prepare_python_environment(config, result):
             bootstrap = Path("/usr/bin/python3").resolve(strict=True)
             require(str(bootstrap) == "/usr/bin/python3.14", "fixed preinstalled stdlib bootstrap")
             state["root_tools"], state["root_tool_lstats"] = {}, {}
-            for label, fixed in (("bootstrap", str(bootstrap)), ("sudo", "/usr/bin/sudo")):
+            state["sudo_alias_before_trace"] = {}
+            sudo_alias = namespace["observe_sudo_alias"](DEADLINE, state["sudo_alias_before_trace"])
+            state["sudo_alias_before"] = sudo_alias
+            sudo = sudo_alias["resolved"]
+            for label, fixed in (("bootstrap", str(bootstrap)), ("sudo", sudo)):
                 state["root_tool_lstats"][label] = identity(Path(fixed).lstat())
                 _tool_raw, tool = read_file(fixed, 32 << 20, trusted_python=True)
                 require(tool["stat"][2] & 0o111, "root bootstrap tool must be executable")
                 state["root_tools"][label] = tool
+            state["sudo_alias_before_exec_trace"] = {}
+            require(namespace["observe_sudo_alias"](DEADLINE, state["sudo_alias_before_exec_trace"])
+                    == sudo_alias, "fixed sudo alias changed before the root request")
             request = {"schema": "hepta.audit.host048-python-root-request.v1",
                 "target": PYTHON_RESOLVED, "caller_uid": current_uid, "deadline_ns": DEADLINE,
                 "before": before, "bootstrap": state["root_tools"]["bootstrap"],
-                "sudo": state["root_tools"]["sudo"]}
+                "sudo": state["root_tools"]["sudo"], "sudo_alias": sudo_alias}
             request_raw = wire(request)
             state["request"] = save(OUTPUT / "python-root-request.json", request_raw)
             state["privileged_operation_requested"] = True
@@ -248,7 +256,7 @@ def prepare_python_environment(config, result):
             try:
                 # No shell, no env preservation and no GitHub token. The child
                 # records effective UID0/SUDO_UID before its only permitted mutation.
-                returned = command(["/usr/bin/sudo", "-n", "--", str(bootstrap),
+                returned = command([sudo, "-n", "--", str(bootstrap),
                     "-I", "-S", "-B", "-c", helper_raw.decode("utf-8"),
                     request_raw.decode("utf-8")], OUTPUT, "provision-fixed-python", closed)
                 child = document(returned)
@@ -257,6 +265,7 @@ def prepare_python_environment(config, result):
                         and child.get("status") == "PROVISIONED"
                         and child.get("actual_uid") == 0 and child.get("actual_euid") == 0
                         and child.get("sudo_uid") == current_uid
+                        and child.get("sudo_alias_binding") == sudo_alias
                         and child.get("original_deadline_ns") == DEADLINE
                         and child.get("before") == before
                         and child.get("final_path_matches_fd") is True
@@ -292,9 +301,12 @@ def prepare_python_environment(config, result):
             require(child.get("after") == state["after"]
                     and child.get("final_fd_stat") == state["after"]["stat"],
                     "original root report must match the unprivileged after read")
-            for label, fixed in (("bootstrap", str(bootstrap)), ("sudo", "/usr/bin/sudo")):
+            for label, fixed in (("bootstrap", str(bootstrap)), ("sudo", sudo)):
                 _tool_raw, again = read_file(fixed, 32 << 20, trusted_python=True)
                 require(again == state["root_tools"][label], "root bootstrap tool changed")
+            state["sudo_alias_after_trace"] = {}
+            require(namespace["observe_sudo_alias"](DEADLINE, state["sudo_alias_after_trace"])
+                    == sudo_alias, "fixed sudo alias changed after the root request")
         if initially_compliant:
             state["after_trace"] = {}
             after_raw, after = namespace["capture"](PYTHON_RESOLVED, DEADLINE, state["after_trace"])
@@ -902,7 +914,8 @@ def main():
                 "actual controller checkout differs")
         controller_parent = command([git, "-C", str(controller), "show", "-s", "--format=%P", "HEAD"],
                                     controller, "controller-parent")
-        require(controller_parent == (COMMIT + "\n").encode(), "independent controller parent must be048")
+        require(controller_parent == (CONTROLLER_PARENT + "\n").encode(),
+                "independent controller must retain the exact failed v3 parent")
         result["capacity"] = capacity_observation()
         mapping, metadata = observe_source(source, git)
         result["source_files"] = len(mapping)

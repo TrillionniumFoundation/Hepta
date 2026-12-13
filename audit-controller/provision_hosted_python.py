@@ -47,8 +47,64 @@ def directory_key(value):
     return [value.st_dev, value.st_ino, value.st_mode, value.st_uid, value.st_gid]
 
 
-def anchored_open(path, trace):
-    require(path in (TARGET, BOOTSTRAP, SUDO), "fixed executable allowlist")
+
+def observe_sudo_alias(deadline, trace):
+    """Observe only the fixed requested alias; never guess its canonical target."""
+    check(deadline)
+    requested = SUDO
+    observed = os.lstat(requested)
+    trace["requested"] = requested
+    trace["requested_lstat"] = identity(observed)
+    require(observed.st_uid == 0
+            and (stat.S_ISREG(observed.st_mode) or stat.S_ISLNK(observed.st_mode)),
+            "requested sudo must be a root-owned regular file or symlink")
+    link = os.readlink(requested) if stat.S_ISLNK(observed.st_mode) else None
+    trace["requested_link"] = link
+    require(link is None or (type(link) is str and 0 < len(link) <= 4096),
+            "bounded requested sudo link")
+    resolved = os.path.realpath(requested, strict=True)
+    trace["resolved"] = resolved
+    require(type(resolved) is str and resolved.startswith("/")
+            and len(resolved) <= 4096 and os.path.normpath(resolved) == resolved,
+            "actual normalized canonical sudo path")
+    trace["resolved_lstat"] = identity(os.lstat(resolved))
+    directories, seen = [], set()
+    for named in (requested, resolved):
+        current = "/"
+        names = [current]
+        for part in named.split("/")[1:-1]:
+            current = current.rstrip("/") + "/" + part
+            names.append(current)
+        for name in names:
+            if name in seen:
+                continue
+            check(deadline)
+            seen.add(name)
+            value = os.lstat(name)
+            trace.setdefault("directories", []).append({"path": name, "stat": identity(value)})
+            require(stat.S_ISDIR(value.st_mode) and value.st_uid == 0
+                    and not value.st_mode & 0o022
+                    and os.path.realpath(name, strict=True) == name,
+                    "canonical sudo and requested alias need stable root-owned nonwritable parents")
+            directories.append({"path": name, "key": directory_key(value)})
+    check(deadline)
+    require(identity(os.lstat(requested)) == identity(observed)
+            and (os.readlink(requested) if stat.S_ISLNK(observed.st_mode) else None) == link
+            and os.path.realpath(requested, strict=True) == resolved,
+            "requested sudo alias changed during observation")
+    for item in directories:
+        require(directory_key(os.lstat(item["path"])) == item["key"],
+                "sudo parent directory changed during observation")
+    return {"requested": requested, "requested_lstat": identity(observed),
+            "requested_link": link, "resolved": resolved, "parents": directories}
+
+
+def anchored_open(path, trace, *, sudo_path=None):
+    require(path in (TARGET, BOOTSTRAP, SUDO)
+            or (type(sudo_path) is str and path == sudo_path), "fixed executable allowlist")
+    if sudo_path is not None:
+        require(path == sudo_path and os.path.realpath(SUDO, strict=True) == path,
+                "canonical executable must still resolve from the fixed sudo alias")
     parts = path.split("/")[1:]
     flags = os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW
     parents, fd = [], None
@@ -66,6 +122,9 @@ def anchored_open(path, trace):
         trace["file_lstat"] = identity(before)
         trace["directories"] = [{"path": name, "stat": identity(os.fstat(pfd))}
                                 for name, pfd, _, _ in parents]
+        if sudo_path is not None:
+            require(all(os.fstat(pfd).st_uid == 0 and not os.fstat(pfd).st_mode & 0o022
+                        for _, pfd, _, _ in parents), "canonical sudo parent custody")
         require(stat.S_ISREG(before.st_mode) and 0 < before.st_size <= MAX_BYTES,
                 "bounded regular fixed executable")
         fd = os.open(parts[-1], flags, dir_fd=parent)
@@ -130,20 +189,31 @@ def close_anchor(fd, parents):
             os.close(opened)
 
 
-def capture(path, deadline, trace):
+def capture(path, deadline, trace, *, sudo_path=None):
     """Observation only: this deliberately does not assert a trusted UID/mode."""
-    fd, parents = anchored_open(path, trace)
+    fd, parents = anchored_open(path, trace, sudo_path=sudo_path)
     try:
         return read_open(path, fd, parents, deadline)
     finally:
         close_anchor(fd, parents)
 
 
-def root_tool(path, expected, deadline, trace):
-    raw, observed = capture(path, deadline, trace)
+def root_tool(path, expected, deadline, trace, *, sudo_binding=None):
+    sudo_path = None
+    if sudo_binding is not None:
+        trace["alias_before"] = {}
+        actual = observe_sudo_alias(deadline, trace["alias_before"])
+        require(actual == sudo_binding and path == actual["resolved"],
+                "root child must independently observe the same fixed sudo alias")
+        sudo_path = actual["resolved"]
+    raw, observed = capture(path, deadline, trace, sudo_path=sudo_path)
     require(observed == expected and observed["stat"][3] == 0
             and not observed["stat"][2] & 0o022
             and observed["stat"][2] & 0o111, "observed root bootstrap tool differs")
+    if sudo_binding is not None:
+        trace["alias_after"] = {}
+        require(observe_sudo_alias(deadline, trace["alias_after"]) == sudo_binding,
+                "fixed sudo alias changed during root-tool capture")
     return observed
 
 
@@ -161,7 +231,7 @@ def main():
         require(len(sys.argv) == 2 and len(sys.argv[1]) <= 16384, "one bounded frozen request")
         request = json.loads(sys.argv[1])
         require(type(request) is dict and set(request) == {
-            "schema", "target", "caller_uid", "deadline_ns", "before", "bootstrap", "sudo"},
+            "schema", "target", "caller_uid", "deadline_ns", "before", "bootstrap", "sudo", "sudo_alias"},
             "exact request fields")
         require(request["schema"] == "hepta.audit.host048-python-root-request.v1"
                 and request["target"] == TARGET, "fixed target request")
@@ -187,7 +257,12 @@ def main():
             signal.signal(name, interrupted)
         result["bootstrap_trace"], result["sudo_trace"] = {}, {}
         root_tool(BOOTSTRAP, request["bootstrap"], deadline, result["bootstrap_trace"])
-        root_tool(SUDO, request["sudo"], deadline, result["sudo_trace"])
+        require(type(request["sudo_alias"]) is dict and type(request["sudo"]) is dict
+                and request["sudo"].get("path") == request["sudo_alias"].get("resolved"),
+                "observed sudo canonical identity is required")
+        root_tool(request["sudo"]["path"], request["sudo"], deadline, result["sudo_trace"],
+                  sudo_binding=request["sudo_alias"])
+        result["sudo_alias_binding"] = request["sudo_alias"]
         result["target_trace"] = {}
         fd, parents = anchored_open(TARGET, result["target_trace"])
         actual = os.fstat(fd)
