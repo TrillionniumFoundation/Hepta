@@ -1,4 +1,4 @@
-"""Observe the exact33bc donor and actual new tools; no generation or qualification yet."""
+"""Observe exact33bc and Python/Git for the separate bounded VM diagnostic."""
 from __future__ import annotations
 import hashlib,importlib.util,json,os,sys,time,traceback
 from pathlib import Path
@@ -44,15 +44,7 @@ def main():
     git=str(Path(selected).resolve(strict=True))
     tools={"python":c.binary(sys.executable),"git":c.binary(git)}
     versions={"python":sys.version}
-    for name,argv in (("git",[git,"--version"]),("clang",["/usr/bin/clang-20","--version"]),
-                     ("gcc",["/usr/bin/gcc","--version"]),("ld",["/usr/bin/ld","--version"]),
-                     ("cargo",["cargo","--version"]),("rustc",["rustc","--version"])):
-        selected=__import__("shutil").which(argv[0]);c.require(selected is not None,"actual tool absent: "+name)
-        versions[name]=c.command([selected,*argv[1:]],donor,allow_stderr=True).decode()
-        tools[name]=c.binary(selected)
-        tools[name]["selected_command"]=selected
-        tools[name]["scope"]="observed resolved launcher bytes; cold retains its own actual execution toolchain"
-    c.require("clang version 20." in versions["clang"],"original qualified Clang20 required")
+    versions["git"]=c.command([git,"--version"],donor,allow_stderr=True).decode()
     private=c.OUT/"donor-private.index";c.create(private,donor_index)
     commit_raw=c.git(git,donor,["cat-file","commit",c.AUTHOR_COMMIT],index=private)
     c.require(hashlib.sha1(b"commit "+str(len(commit_raw)).encode()+b"\0"+commit_raw).hexdigest()==c.AUTHOR_COMMIT,
@@ -75,8 +67,8 @@ def main():
     c.require(hashlib.sha1(b"commit "+str(len(controller_raw)).encode()+b"\0"+controller_raw).hexdigest()==controller_head,
       "actual raw controller commit differs")
     headers=controller_raw.split(b"\n\n",1)[0].splitlines()
-    c.require([x[7:].decode() for x in headers if x.startswith(b"parent ")]==[c.AUTHOR_COMMIT],
-      "controller is not the approved independent child of33bc")
+    c.require([x[7:].decode() for x in headers if x.startswith(b"parent ")]==[c.CONTROLLER_PARENT],
+      "controller is not the approved independent child of original55c")
     tree_raw=c.git(git,controller,["ls-tree","-rz",controller_tree])
     entries={}
     for part in tree_raw.split(b"\0"):
@@ -88,7 +80,7 @@ def main():
     expected.update({"audit-controller/"+n:pin["git_blob"] for n,pin in manifest["sealed"].items()})
     expected[manifest["workflow"]["path"]]=manifest["workflow"]["git_blob"]
     expected["audit-controller/method-manifest.json"]=c.blob(manifest_raw)
-    c.require(entries==expected and len(entries)==14,"independent controller-only14-file tree differs")
+    c.require(entries==expected and len(entries)==13,"independent controller-only13-file tree differs")
     c.create(c.OUT/"controller-commit.raw",controller_raw)
     c.create(c.OUT/"controller-tree.raw",tree_raw)
     c.require(c.regular(donor/".git/HEAD")[0]==donor_head
@@ -101,7 +93,7 @@ def main():
       "per_user_quota":"NOT_ESTABLISHED_BY_STATVFS","guarantee_of_future_space":False}
     c.require(space["filesystem_available_bytes"]>=2*1024*1024*1024,"insufficient observed output space")
     initial={"schema":"hepta.audit.unified65-initial-source-binding.v1","status":"OBSERVED",
-      "scope":"ACTUAL_NEW_HOST_BINDING_NOT_GENERATION_OR_QUALIFICATION",
+      "scope":"ACTUAL_NEW_HOST_BINDING_FOR_DIAGNOSTIC_NOT_QUALIFICATION",
       "task":str(TASK),"author":p["author"],"subject":p["subject"],"source":str(donor),
       "donor_head":c.art(TASK/"frozen-inputs/donor-HEAD.bin"),
       "donor_index":c.art(TASK/"frozen-inputs/donor-index.bin"),

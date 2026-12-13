@@ -1,4 +1,4 @@
-"""Read completed original phases and preserve raw files; collection runs no qualification."""
+"""Preserve preparation and reference-VM diagnostic originals; no qualification."""
 from __future__ import annotations
 import hashlib,importlib.util,json,os,sys,time,traceback
 from pathlib import Path
@@ -50,13 +50,6 @@ def collect_inventory(task,manifest):
             for name in files:
                 path=Path(directory)/name
                 names.add(c.safe(path.relative_to(task).as_posix()))
-    # Fixed nested lifecycle files are small originals. The potentially large
-    # qualification JSON, six images and full cold workspace stay in the archive.
-    cold=task/"qualifications/cold-attempt01/hia-cold.cold"
-    for name in ("request.json","process-owner.json","process-owner.json.request.json",
-                 "process-owner.json.stdout.log","process-owner.json.stderr.log","stdout.log","stderr.log"):
-        path=cold/name
-        if path.exists() or path.is_symlink():names.add(c.safe(path.relative_to(task).as_posix()))
     c.require(len(names)<=MAX_MEMBERS,"bounded small-original inventory exceeds512 members")
     members={};total=0
     for name in sorted(names):
@@ -65,27 +58,30 @@ def collect_inventory(task,manifest):
         members[name]=pin
     return members,total
 def priority_names():
-    result=["evidence/preparation/failure.json","evidence/preparation/summary.json",
-      "evidence/initial-source.json","evidence/prepared-source.json"]
-    for phase in c.PHASES:
-        dr="evidence/phase-"+phase+"/";out="qualifications/"+phase+"-attempt01/"
-        result.extend([dr+"failure.json",dr+"result.json",dr+"transport-capture.json",dr+"dispatch.json",
-          dr+"entry.stderr",dr+"entry.stdout"])
-        result.append(out+("summary.json" if phase=="cold" else "qualification-summary.json"))
-        if phase!="cold":
-            result.extend(out+n for n in ("owned-result.json","launcher-summary.json",
-              "process-owner.json","process-owner.json.request.json","workload.stderr","workload.stdout"))
-        else:
-            result.extend(out+n for n in ("command.json","cli.stderr","cli.stdout","hia-cold.json",
-              "generation-files.json","phase-index-original.json","hia-cold.cold/process-owner.json",
-              "hia-cold.cold/process-owner.json.request.json","hia-cold.cold/stdout.log","hia-cold.cold/stderr.log"))
-    result.extend(("qualifications/core-attempt01/core.stdout","qualifications/core-attempt01/core.stderr",
-      "qualifications/core-attempt01/core-command.json","qualifications/source95-attempt01/selected-source-test-ids.json"))
+    # Diagnostic failure/counters precede preparation logs, so bounded inline
+    # transport prioritizes the new observation instead of old qualification.
+    result=["evidence/preparation/failure.json"]
+    dr="evidence/phase-reference_vm_diagnostic/"
+    out="qualifications/reference_vm_diagnostic-attempt01/"
+    result.extend(dr+n for n in ("failure.json","result.json","transport-capture.json","dispatch.json",
+      "post-capture-identity.json","entry.stderr","entry.stdout"))
+    result.extend(out+n for n in ("qualification-summary.json","owned-result.json","launcher-summary.json",
+      "process-owner.json","process-owner.json.request.json","workload.stderr","workload.stdout",
+      "vm-profile-index.json","selected-source-test-ids.json"))
+    for index in range(3):
+        result.extend(out+("vm-%02d."%index)+suffix for suffix in
+          ("latest.json","original-limit.json","input.json","returned-output.bin"))
+    result.extend(("evidence/preparation/summary.json","evidence/initial-source.json","evidence/prepared-source.json"))
+    dr="evidence/phase-materialize/";out="qualifications/materialize-attempt01/"
+    result.extend(dr+n for n in ("failure.json","result.json","transport-capture.json","dispatch.json",
+      "entry.stderr","entry.stdout"))
+    result.extend(out+n for n in ("qualification-summary.json","owned-result.json","launcher-summary.json",
+      "process-owner.json","process-owner.json.request.json","workload.stderr","workload.stdout"))
     return list(dict.fromkeys(result))
 
 def main():
     c.reset_clock(60)
-    c.require(len(sys.argv)==8,"actual prepared SHA, initial SHA and five original step outcomes required")
+    c.require(len(sys.argv)==6,"actual prepared SHA, initial SHA and three original step outcomes required")
     prepared_expected=sys.argv[1];initial_expected=sys.argv[2]
     outcomes=dict(zip(("prepare",*c.PHASES),sys.argv[3:]))
     c.require(all(v in ("success","failure","cancelled","skipped") for v in outcomes.values()),
@@ -97,7 +93,7 @@ def main():
     members,total=collect_inventory(task,manifest)
     inventory={"schema":"hepta.audit.unified65-qualification-original-inventory.v1",
       "scope":"ORIGINAL_BYTES_NOT_QUALIFICATION","files":members,"file_count":len(members),
-      "raw_bytes":total,"large_cold_workspace_not_in_this_inventory":True,
+      "raw_bytes":total,"cold_execution_in_this_controller":False,
       "artifact_zip_not_yet_created_or_read":True,"no_raw_original_truncated":True}
     inventory_path=transport/"retained-original-inventory.json";c.create(inventory_path,c.wire(inventory))
     inventory_pin=record(inventory_path)
@@ -121,36 +117,15 @@ def main():
             try:
                 c.require(outcomes[phase]=="success","original "+phase+" step was not successful")
                 r,ref,binding=d.prior_driver(phase,prepared)
-                if phase=="source95":
+                if phase=="reference_vm_diagnostic":
                     c.require(original_phase_pass["materialize"]
                       and binding["materialization_predecessor"]==results["materialize"]["result"],
-                      "Source95 does not depend on the accepted fresh materialization")
-                elif phase=="core":
-                    c.require(original_phase_pass["source95"]
-                      and binding["source_predecessor"]==results["source95"]["original_artifacts"]["summary"]
-                      and binding["source_predecessor_owner"]==results["source95"]["original_artifacts"]["owned"]
-                      and binding["hosted_source_predecessor"]==results["source95"]["result"],
-                      "complete Core does not depend on the same actual Source95")
-                elif phase=="cold":
-                    c.require(original_phase_pass["source95"] and original_phase_pass["core"]
-                      and binding["source_predecessor"]==results["source95"]["original_artifacts"]["summary"]
-                      and binding["source_predecessor_owner"]==results["source95"]["original_artifacts"]["owned"]
-                      and binding["core_predecessor"]==results["core"]["original_artifacts"]["summary"]
-                      and binding["core_predecessor_owner"]==results["core"]["original_artifacts"]["owned"]
-                      and binding["hosted_core_predecessor"]==results["core"]["result"],
-                      "cold does not depend on both same-source original prerequisites")
+                      "diagnostic does not depend on accepted exact4ff0 materialization")
                 results[phase]={"result":ref,"binding":r["binding"],"original_artifacts":r["original_artifacts"],
                   "gate":r["gate"]}
                 bindings[phase]=binding;original_phase_pass[phase]=True
             except BaseException as e:
                 phase_errors[phase]={"type":type(e).__name__,"message":str(e),"traceback":traceback.format_exc()}
-        if original_phase_pass["cold"]:
-            observation=d.original_json(results["cold"]["original_artifacts"]["summary"])
-            for row in (observation["nested_report"],*observation["retained_generation_files"]):
-                path=Path(row["path"])
-                c.require(path.is_relative_to(task/"qualifications/cold-attempt01/hia-cold.cold"),
-                  "cold large original escaped its fresh task")
-                data=d.artifact(row);large[c.safe(path.relative_to(task).as_posix())]=c.record_bytes(data)
         _,_,source_map=c.expected_map(HERE,p)
         c.require(d.artifact(prepared["source_manifest"])==c.regular(HERE/"expected-source-manifest.json",2*1024*1024)[0],
           "source-map custody differs")
@@ -165,7 +140,8 @@ def main():
     available_priority=[n for n in priority if n in members]
     order=available_priority+[n for n in sorted(members) if n not in set(available_priority)]
     base={"schema":"hepta.audit.unified65-qualification-inline-originals.v1",
-      "scope":"NEW_SOURCE95_COMPLETE_CORE_ONE_FRESH_COLD_ORIGINAL_READBACK",
+      "scope":"REFERENCE_VM_DIAGNOSTIC_ORIGINAL_READBACK","qualification_pass":False,
+      "original_2m_failure_relabelled":False,
       "status":"PASS" if chain_pass else "FAIL","original_chain_pass":chain_pass,
       "original_step_outcomes":outcomes,"original_phase_pass":original_phase_pass,
       "bootstrap_pass":bootstrap_pass,"controller_commit":environment["controller_commit"],
@@ -173,16 +149,17 @@ def main():
       "source_author":p["author"],"subject":p["subject"],"actual_product_commit":None,
       "initial_sha256":initial_expected if c.hex_value(initial_expected,64) else None,
       "prepared_sha256":None if prepared_raw is None else c.sha(prepared_raw),
-      "source95_accepted":original_phase_pass["source95"],"Source95_expected_tests":95,
-      "complete_Core_accepted":original_phase_pass["core"],"fresh_cold_accepted":original_phase_pass["cold"],
-      "cold_native_execution_is_part_of_cold_not_module_unittests":True,
+      "diagnostic_methods_completed":original_phase_pass["reference_vm_diagnostic"],"diagnostic_expected_tests":2,
+      "original_reference_max_steps":2000000,"diagnostic_max_steps":4000000,
+      "source95_accepted":False,"complete_Core_accepted":False,"fresh_cold_accepted":False,
+      "cold_execution_in_this_controller":False,
       "module_native_tests_executed":0,"solver_executed":False,
       "Formal_exact_product_HEAD_qualified":False,"ordinary_product_Source_workflow_qualified":False,
       "metadata_qualification_inherited":False,"collector_executed_qualification":False,
       "phase_order":list(c.PHASES),"limits":c.LIMITS,"capture_limits":c.CAPTURES,
       "retained_original_inventory":{"path":str(inventory_path),**inventory_pin},
       "retained_small_file_count":len(members),"retained_small_raw_bytes":total,
-      "large_cold_originals":large,"large_cold_originals_inlined":False,
+      "large_cold_originals":{},"large_cold_originals_inlined":False,
       "raw_integer_fields_not_reserialized_as_original_bytes":True,
       "chunk_bytes":CHUNK_BYTES,"member_inline_limit":MAX_INLINE_MEMBER,
       "encoded_inline_limit":MAX_INLINE_BYTES,"artifact_zip_created_or_read":False}
@@ -242,6 +219,7 @@ def main():
     emit_raw(end);c.remaining()
     terminal={"schema":"hepta.audit.unified65-qualification-collection-terminal.v1",
       "status":"PASS" if chain_pass else "FAIL","preservation_complete":True,
+      "qualification_pass":False,"original_2m_failure_relabelled":False,
       "original_chain_pass":chain_pass,"receipt_sha256":c.sha(receipt_raw),
       "seconds_after_frames_and_END_flush":time.monotonic()-START,
       "collector_deadline_seconds":60,"formal_owner_inherited_from_capture":False}

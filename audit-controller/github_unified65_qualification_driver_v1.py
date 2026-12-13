@@ -1,4 +1,4 @@
-"""Run one closed new-qualification phase, with separate capture and formal ownership."""
+"""Run exact preparation or a fixed reference-VM diagnostic; never grant qualification."""
 from __future__ import annotations
 import hashlib,importlib.util,json,os,sys,time,traceback
 from pathlib import Path
@@ -21,7 +21,8 @@ INITIAL_RAW=None
 INITIAL=None
 PREPARED_RAW=None
 RESULT={"schema":"hepta.audit.unified65-phase-result.v1","status":"FAIL",
-  "authoritative_only_with_successful_driver_step_and_original_owner":True}
+  "authoritative_only_with_successful_driver_step_and_original_owner":True,
+  "qualification_pass":False,"reference_vm_diagnostic_only":True}
 ANOMALIES=("failures","errors","skipped","expected_failures","unexpected_successes")
 
 def raw_json(path,limit=16*1024*1024):
@@ -60,7 +61,7 @@ def load_initial(plan_raw,p,manifest_raw,environment):
 def load_prepared(p):
     raw,value=raw_json(TASK/"evidence/prepared-source.json")
     c.require(value["schema"]=="hepta.audit.unified65-materialized-source.v1"
-      and value["status"]=="PREPARED" and value["scope"]=="BYTE_EXACT_SOURCE_READY_FOR_NEW_QUALIFICATION"
+      and value["status"]=="PREPARED" and value["scope"]=="BYTE_EXACT_SOURCE_READY_FOR_REFERENCE_VM_DIAGNOSTIC"
       and value["task"]==str(TASK) and Path(value["source"])==TASK/"Hepta-qualification-source"
       and value["subject"]==p["subject"] and value["source_tree"]==c.SUBJECT_TREE
       and value["source_files"]==3284 and value["source_bytes"]==86819881
@@ -104,8 +105,7 @@ def verify_source(prepared,source_map,check_semantic=True):
 
 def closed_environment():
     return {"PATH":"/usr/bin:/bin","HOME":str(TASK/"home"),"LANG":"C.UTF-8",
-      "LC_ALL":"C.UTF-8","TZ":"UTC","PYTHONDONTWRITEBYTECODE":"1",
-      "CLANG":"/usr/bin/clang-20","HEPTA_CLANG":"/usr/bin/clang-20"}
+      "LC_ALL":"C.UTF-8","TZ":"UTC","PYTHONDONTWRITEBYTECODE":"1"}
 
 def owner_originals(out,owner,seconds,command,cwd,environment,implementation_sha):
     request_path=out/"process-owner.json.request.json";receipt_path=out/"process-owner.json"
@@ -138,7 +138,7 @@ def accepted_original(B,prepared,binding_ref):
     if phase!="cold":
         q=read("qualification-summary.json","summary")
         owner=read("owned-result.json","owned");launch=read("launcher-summary.json","launcher")
-        seconds=120 if phase=="source95" else 180
+        seconds=120 if phase=="reference_vm_diagnostic" else 180
         c.require(q["status"]==launch["status"]=="passed" and q["binding_sha256"]==binding_ref["sha256"]
           and launch["summary_sha256"]==refs["summary"]["sha256"]
           and launch["owned_result_sha256"]==refs["owned"]["sha256"]
@@ -176,101 +176,71 @@ def accepted_original(B,prepared,binding_ref):
               "source_tests_executed":0,"cold_executed":False,"qualification_pass":False}
         c.require(q["tree"]==c.SUBJECT_TREE and q["source_unchanged"] is True
           and q["raw_head_index_and_semantic_tree_unchanged"] is True,"original source identity changed")
-        if phase=="source95":
-            expected=[name for row in B["selectors"] for name in row["test_ids"]]
-            c.require(q["schema"]=="hepta.audit.unified65-source-controls.v1"
-              and B["selectors"]==prepared["source_selectors"] and q["tests_run"]==95
-              and q["expected_tests"]==95 and q["test_ids"]==expected and len(set(expected))==95
-              and no_anomalies(q) and launch["test_count"]==95
-              and launch["source_manifest_sha256"]==B["source_manifest"]["sha256"],
-              "exact14 classes/95 Source tests did not pass without anomalies")
-            refs["selected_ids"]=c.art(out/"selected-source-test-ids.json")
-            return refs,{"scope":"SOURCE95","tests_run":95,"test_ids":expected,"zero_anomalies":True,
-              "qualification_seconds":120,"cleanup_seconds":3,"module_native_tests_executed":0,"solver_executed":False}
-        c.require(phase=="core" and q["schema"]=="hepta.audit.unified65-complete-core-controls.v1"
-          and q["full_core_command_exit"]==0 and q["full_core_command_timed_out"] is False
-          and q["full_core_result"]["schema"]=="hepta.hia.core-only-source-check.v1"
-          and q["full_core_result"]["status"]=="PASS"
-          and q["full_core_result"]["whole_native_delivery_qualified"] is False,
-          "actual original complete Core command did not pass")
-        raw_core=c.regular(out/"core.stdout")[0]
-        c.require(json.loads(raw_core)==q["full_core_result"] and c.sha(raw_core)==q["full_core_stdout_sha256"]
-          and c.sha(c.regular(out/"core.stderr")[0])==q["full_core_stderr_sha256"],
-          "complete Core raw stdout/stderr differs")
-        cmd=read("core-command.json","core_command")
-        c.require(cmd["argv"]==[B["python"],"-B",str(Path(B["source"])/"tools/check_hia_core_only.py")]
-          and cmd["cwd"]==B["source"] and cmd["new_owner_seconds"]==180 and cmd["cleanup_seconds"]==3
-          and cmd["timeout_source"]=="remaining original owner deadline" and 0<cmd["child_timeout_seconds"]<=180,
-          "new complete Core owner/command differs")
-        refs["core_stdout"]=c.art(out/"core.stdout");refs["core_stderr"]=c.art(out/"core.stderr")
-        return refs,{"scope":"COMPLETE_CORE_SOURCE_CHECK","result":q["full_core_result"],
-          "new_outer_qualification_seconds":180,"cleanup_seconds":3,
-          "original_metadata_30_seconds_not_inherited":True,"native_delivery_qualified":False}
-    q=read("summary.json","summary")
-    c.require(q["schema"]=="hepta.audit.unified65-matching-cold-observation.v1" and q["status"]=="passed"
-      and q["formal_outcome"]=="PASS" and q["binding_sha256"]==binding_ref["sha256"]
-      and q["source_tree"]==c.SUBJECT_TREE and q["source_unchanged"] is True
-      and q["raw_head_index_and_semantic_tree_unchanged"] is True
-      and q["outer_checks"]==11 and q["nested_checks"]==5049 and q["phase_count"]==38
-      and q["source_closure_files"]==1087 and c.accepted_owner(q["owner"],180),"original fresh cold did not pass")
-    c.require(Path(q["cold_report"]["path"])==out/"hia-cold.json"
-      and Path(q["nested_report"]["path"])==out/"hia-cold.cold/qualification.json",
-      "cold reports are not this fresh chain's originals")
-    outer=original_json(q["cold_report"]);nested=original_json(q["nested_report"])
-    contract_raw=c.regular(Path(B["source"])/"docs/HIA_SELFHOST_CORE_SUPPORT.json")[0]
-    closure={**json.loads(contract_raw)["source_identity"]["files"],
-      "docs/HIA_SELFHOST_CORE_SUPPORT.json":c.sha(contract_raw)}
-    c.require(len(closure)==1087 and outer["process_owner"]==q["owner"]
-      and outer["status"]=="COLD_SELFHOST_REPLAY_PASS" and outer["source_manifest"]==closure
-      and outer["qualification_wall_limit_seconds"]==180 and outer["cleanup_wall_limit_seconds"]==3
-      and len(outer["checks"])==11 and all(v is True for v in outer["checks"].values())
-      and outer["nested_report_sha256"]==q["nested_report"]["sha256"]
-      and outer["nested_report"]==q["nested_report"]["path"]
-      and nested["status"]=="SELF_HOSTED_FIXED_CORE_PASS" and nested["source_manifest"]==closure
-      and nested["checkout"]["kind"]=="source_export" and len(nested["checks"])==5049
-      and all(v is True for v in nested["checks"].values()),"complete raw cold/nested report differs")
-    phases=original_json(q["phase_index"])
-    c.require(Path(q["phase_index"]["path"])==out/"hia-cold.cold/qualification.evidence/phase-index.json"
-      and len(phases["phases"])==38 and phases["completed"]==38 and phases["exceptions"]==0
-      and all(r["state"]=="completed" and r["report_status"]=="PASS" for r in phases["phases"]),
-      "all38 original cold phases required")
-    bh=q["generation_sha256"];mh=q["modified_generation_sha256"]
-    c.require(len(bh)==len(mh)==3 and bh[0]==bh[1]==bh[2] and mh[0]!=mh[1]
-      and mh[1]==mh[2] and mh[2]!=bh[2],"actual cold fixed point/control differs")
-    expected_generations=[]
-    for prefix,rows in (("B",nested["generations"]),("M",nested["modified_generations"])):
-        for index,row in enumerate(rows,1):
-            path=Path(row["produced_image"]);c.require(path.is_relative_to(out/"hia-cold.cold"),"generation escaped fresh cold")
-            raw=c.regular(path,64*1024*1024)[0];c.require(c.sha(raw)==row["produced_sha256"],"actual generation bytes changed")
-            expected_generations.append({"label":prefix+str(index),"path":str(path),"bytes":len(raw),"sha256":c.sha(raw)})
-    c.require(q["retained_generation_files"]==expected_generations
-      and raw_json(out/"generation-files.json")[1]==expected_generations,"six actual original images differ")
-    owner_dir=out/"hia-cold.cold"
-    request_raw,request=raw_json(owner_dir/"process-owner.json.request.json",262144)
-    receipt_raw,receipt=raw_json(owner_dir/"process-owner.json",4*1024*1024)
-    expected_command=[B["python"],"-I","-S","-B",str(owner_dir/"source/tools/qualify_hia_selfhost.py"),
-      "--output",str(owner_dir/"qualification.json")]
-    expected_env={"PATH":"/usr/bin:/bin","HOME":str(owner_dir/"home"),"TMPDIR":str(owner_dir/"tmp"),
-      "LANG":"C.UTF-8","LC_ALL":"C.UTF-8","TZ":"UTC"}
-    c.require(q["owner"]=={**receipt,"supervisor_returncode":0,"receipt_sha256":c.sha(receipt_raw)}
-      and receipt["request_sha256"]==c.sha(request_raw) and receipt["implementation_sha256"]==B["owner_sha256"]
-      and request["implementation_sha256"]==B["owner_sha256"] and request["command"]==expected_command
-      and request["cwd"]==str(owner_dir/"home") and request["env"]==expected_env
-      and request["qualification_seconds"]==180 and request["cleanup_seconds"]==3
-      and request["deadline_ns"]-request["started_ns"]==180000000000
-      and request["stdout_path"]==str(owner_dir/"stdout.log")
-      and request["stderr_path"]==str(owner_dir/"stderr.log")
-      and request["receipt_path"]==str(owner_dir/"process-owner.json"),"actual cold owner/request chain differs")
-    refs.update(outer=q["cold_report"],nested=q["nested_report"],phases=q["phase_index"],
-      process_owner=c.art(owner_dir/"process-owner.json"),
-      process_owner_request=c.art(owner_dir/"process-owner.json.request.json"),
-      nested_stdout=c.art(owner_dir/"stdout.log"),nested_stderr=c.art(owner_dir/"stderr.log"),
-      generation_files=c.art(out/"generation-files.json"),cli_stdout=c.art(out/"cli.stdout"),
-      cli_stderr=c.art(out/"cli.stderr"))
-    return refs,{"scope":"ONE_FRESH_SELFHOST_COLD","outer_checks":11,"nested_checks":5049,
-      "phases":38,"closure_files":1087,"qualification_seconds":180,"cleanup_seconds":3,
-      "CLI_capture_watchdog_seconds":195,"generation_sha256":bh,"modified_generation_sha256":mh,
-      "actual_native_selfhost_execution":True,"module_native_unittests_executed":0,"solver_executed":False}
+        c.require(phase=="reference_vm_diagnostic","only the fixed reference-VM diagnostic is admitted")
+        expected=[name for row in B["selectors"] for name in row["test_ids"]]
+        c.require(q["schema"]=="hepta.audit.unified65-reference-vm-diagnostic.v1"
+          and B["selectors"]==prepared["source_selectors"] and q["tests_run"]==2
+          and q["expected_tests"]==2 and q["test_ids"]==expected and len(set(expected))==2
+          and no_anomalies(q) and launch["test_count"]==2
+          and q["original_reference_max_steps"]==2000000 and q["diagnostic_max_steps"]==4000000
+          and q["original_2m_failure_relabelled"] is False and q["qualification_pass"] is False
+          and q["original_VM_class_restored"] is True
+          and q["profiled_machine_count"]==3 and q["profiled_case_machine_counts"]==[1,2]
+          and launch["qualification_pass"] is False
+          and launch["source_manifest_sha256"]==B["source_manifest"]["sha256"],
+          "two original methods did not complete under the fixed diagnostic policy")
+        profile=q["diagnostic_profile"];c.require(Path(profile["path"])==out/"vm-profile-index.json",
+          "profile index path differs")
+        raw_profile=artifact(profile)
+        c.require(c.blob(raw_profile)==profile["git_blob"],"profile index Git identity differs")
+        prof=json.loads(raw_profile)
+        c.require(prof["schema"]=="hepta.audit.reference-vm-profile-index.v1"
+          and prof["scope"]=="DIAGNOSTIC_ONLY" and prof["expected_test_ids"]==expected
+          and prof["actual_test_order"]==expected and prof["machine_count"]==3
+          and prof["actual_machine_counts"]==[1,2] and prof["original_max_steps"]==2000000
+          and prof["diagnostic_max_steps"]==4000000 and prof["qualification_pass"] is False
+          and prof["original_2m_failure_relabelled"] is False,"raw profile index differs")
+        observations=[]
+        for index,row in enumerate(prof["machines"]):
+            ref=row["observation"]
+            c.require(row["machine_index"]==index and row["root_invocation_ended"] is True
+              and row["VM_returned"] is True and Path(ref["path"])==out/("vm-%02d.latest.json"%index),
+              "original diagnostic invocation was incomplete")
+            raw_observation=artifact(ref);c.require(c.blob(raw_observation)==ref["git_blob"],"observation Git identity differs")
+            v=json.loads(raw_observation)
+            c.require(v["schema"]=="hepta.audit.reference-vm-machine-observation.v1"
+              and v["machine_index"]==index and v["test_id"]==expected[0 if index==0 else 1]
+              and v["root_invocation_ended"] is True and v["VM_returned"] is True
+              and v["terminal_total_known"] is True and v["terminal_total_steps"]==row["terminal_total_steps"]
+              and v["last_observed_steps"]==v["terminal_total_steps"]
+              and type(v["terminal_total_steps"]) is int and 0<v["terminal_total_steps"]<=4000000
+              and v["current_HIA_call_stack"]==[] and v["first_exception_before_unwind"] is None
+              and sum(r["exclusive_ticks"] for r in v["function_counts"].values())==v["terminal_total_steps"]
+              and v["original_reference_max_steps"]==2000000 and v["diagnostic_max_steps"]==4000000
+              and v["actual_heap_limit"]==16777216 and v["actual_call_depth_limit"]==256
+              and v["qualification_pass"] is False and v["original_2m_failure_relabelled"] is False,
+              "terminal original VM counter or diagnostic scope differs")
+            if v["terminal_total_steps"]>2000000:
+                threshold=v["original_limit_first_crossing"]
+                c.require(threshold["step"]==2000001 and threshold["HIA_call_stack"],
+                  "exact original-limit crossing was not preserved")
+                frozen=out/("vm-%02d.original-limit.json"%index)
+                threshold_value=json.loads(c.regular(frozen,131072)[0])
+                c.require(threshold_value["last_observed_steps"]==2000001
+                  and threshold_value["original_limit_first_crossing"]==threshold,
+                  "frozen original-limit observation differs")
+            observations.append(ref)
+        for row in prof["raw_artifacts"]:
+            path=Path(row["path"])
+            c.require(path.parent==out and path.name.startswith("vm-"),"diagnostic raw file escaped original output")
+            raw=artifact(row);c.require(c.blob(raw)==row["git_blob"],"diagnostic original raw Git identity differs")
+        refs["selected_ids"]=c.art(out/"selected-source-test-ids.json")
+        refs["diagnostic_profile"]=profile;refs["machine_observations"]=observations
+        return refs,{"scope":"REFERENCE_VM_DIAGNOSTIC_ONLY","tests_run":2,"test_ids":expected,
+          "profiled_machines":3,"original_reference_max_steps":2000000,"diagnostic_max_steps":4000000,
+          "qualification_seconds":120,"cleanup_seconds":3,"module_native_tests_executed":0,
+          "solver_executed":False,"qualification_pass":False,"original_2m_failure_relabelled":False}
+    raise ValueError("cold and Core are outside this diagnostic controller")
 
 def prior_driver(phase,prepared):
     path=TASK/"evidence"/("phase-"+phase)/"result.json";raw,result=raw_json(path)
@@ -294,8 +264,7 @@ def prior_driver(phase,prepared):
       and B["owner_sha256"]==json.loads(artifact(prepared["source_manifest"]))["tools/hia_selfhost_process_owner.py"]["sha256"],
       "same-chain original source/tool/owner differs")
     request=original_json(result["transport_request"]);captured=original_json(result["transport_capture"])
-    entry="unified65_matching_cold_observer_v1.py" if phase=="cold" else (
-      "unified65_source95_launcher_v1.py" if phase=="source95" else "unified65_owned_launcher_v1.py")
+    entry="unified65_source95_launcher_v1.py" if phase=="reference_vm_diagnostic" else "unified65_owned_launcher_v1.py"
     command=[B["python"],"-I","-B",str(TASK/"methods"/entry),result["binding"]["path"],result["binding"]["sha256"]]
     c.require(c.accepted_capture(captured,c.CAPTURES[phase],result["transport_request"],phase)
       and request["schema"]=="hepta.audit.unified65-entry-capture-request.v1" and request["phase"]==phase
@@ -312,7 +281,7 @@ def prior_driver(phase,prepared):
 def binding(p,manifest,source_map,prepared):
     methods=TASK/"methods";output=TASK/"qualifications"/(PHASE+"-attempt01")
     source=INITIAL["source"] if PHASE=="materialize" else prepared["source"]
-    seconds=120 if PHASE=="source95" else 180
+    seconds=120 if PHASE=="reference_vm_diagnostic" else 180
     B={"schema":"hepta.audit.unified65."+PHASE+"-binding.v1","status":"PREEXECUTION","phase":PHASE,
       "task":str(TASK),"source":source,"subject":p["subject"],"source_tree":c.SUBJECT_TREE,
       "published_base":c.AUTHOR_COMMIT,"base_tree":c.AUTHOR_TREE,
@@ -341,34 +310,18 @@ def binding(p,manifest,source_map,prepared):
           patch_sha256=prepared["patch_sha256"])
         previous,previous_ref,_=prior_driver("materialize",prepared)
         B["materialization_predecessor"]=previous_ref
-        if PHASE=="source95":
-            workload="unified65_source95_workload_v1.py";B.update(test_count=95,selectors=p["source_selectors"])
-        elif PHASE=="core":
-            prior,prior_ref,_=prior_driver("source95",prepared)
-            workload="unified65_core_workload_v1.py"
-            B.update(source_predecessor=prior["original_artifacts"]["summary"],
-              source_predecessor_owner=prior["original_artifacts"]["owned"],hosted_source_predecessor=prior_ref,
-              core_checker_sha256=source_map["tools/check_hia_core_only.py"]["sha256"])
-        else:
-            c.require(PHASE=="cold","closed phase required")
-            source_prior,source_ref,_=prior_driver("source95",prepared)
-            core_prior,core_ref,_=prior_driver("core",prepared)
-            workload=None
-            B.update(observer=str(methods/"unified65_matching_cold_observer_v1.py"),
-              source_predecessor=source_prior["original_artifacts"]["summary"],
-              source_predecessor_owner=source_prior["original_artifacts"]["owned"],hosted_source_predecessor=source_ref,
-              core_predecessor=core_prior["original_artifacts"]["summary"],
-              core_predecessor_owner=core_prior["original_artifacts"]["owned"],hosted_core_predecessor=core_ref,
-              replay_sha256=source_map["tools/replay_hia_selfhost_cold.py"]["sha256"],
-              qualifier_sha256=source_map["tools/qualify_hia_selfhost.py"]["sha256"])
+        c.require(PHASE=="reference_vm_diagnostic","Core/cold are not diagnostic phases")
+        workload="unified65_source95_workload_v1.py"
+        profile_name="unified65_reference_vm_profile_v1.py"
+        B.update(test_count=2,selectors=p["source_selectors"],diagnostic=p["reference_vm_diagnostic"],
+          profile_method={"path":str(methods/profile_name),**manifest["methods"][profile_name]})
     if workload is not None:B["workload"]=str(methods/workload)
     B["methods"]=[{"path":str(methods/name),"bytes":pin["bytes"],"sha256":pin["sha256"]}
       for name,pin in manifest["methods"].items()]
     path=methods/(PHASE+"-binding-v1.json")
     c.require(not path.exists() and not output.exists(),"phase already bound or attempted")
     raw=c.wire(B);c.create(path,raw)
-    entry="unified65_matching_cold_observer_v1.py" if PHASE=="cold" else (
-      "unified65_source95_launcher_v1.py" if PHASE=="source95" else "unified65_owned_launcher_v1.py")
+    entry="unified65_source95_launcher_v1.py" if PHASE=="reference_vm_diagnostic" else "unified65_owned_launcher_v1.py"
     return B,path,raw,[sys.executable,"-I","-B",str(methods/entry),str(path),c.sha(raw)]
 
 def main():
@@ -408,11 +361,22 @@ def main():
       transport_capture=c.art(DRIVER/"transport-capture.json"),transport_request=request_ref,
       transport_elapsed_seconds=time.monotonic()-dispatch_start,transport_is_not_the_formal_owner=True,
       original_limits=c.LIMITS,step_entry_stdout=c.art(DRIVER/"entry.stdout"),step_entry_stderr=c.art(DRIVER/"entry.stderr"))
+    c.reset_clock(60)
+    # Even a failed/timed-out diagnostic capture is followed by a separate
+    # bounded identity observation. No failed owner is promoted by these checks.
+    if prepared is not None:
+        verify_source(prepared,source_map,check_semantic=False)
+        verify_donor(before);current_methods(manifest);c.methods(HERE)
+        identity_post={"schema":"hepta.audit.reference-vm-post-capture-identity.v1",
+          "subject":p["subject"],"source_unchanged":True,"raw_HEAD_index_unchanged":True,
+          "donor_unchanged":True,"methods_unchanged":True,
+          "capture_status":captured["status"],"qualification_pass":False}
+        c.create(DRIVER/"post-capture-identity.json",c.wire(identity_post))
+        RESULT["post_capture_identity"]=c.art(DRIVER/"post-capture-identity.json")
     c.require(c.accepted_capture(captured,c.CAPTURES[PHASE],request_ref,PHASE)
       and captured["stdout"]==RESULT["step_entry_stdout"] and captured["stderr"]==RESULT["step_entry_stderr"]
       and RESULT["transport_elapsed_seconds"]<=c.CAPTURES[PHASE],
       "entry capture failed or was late; no qualification result inferred")
-    c.reset_clock(60)
     c.require(c.regular(binding_path)[0]==binding_raw,"phase binding changed")
     if PHASE=="materialize":
         PREPARED_RAW,prepared=raw_json(Path(B["output"])/"prepared-source.json")
@@ -430,13 +394,15 @@ def main():
       source_unchanged=True,raw_head_index_and_semantic_tree_unchanged=True,methods_and_binding_unchanged=True,
       source_head_kind="unborn_source_export",actual_product_commit=None,formal_product_HEAD_pending=True,
       ordinary_product_Source_workflow_qualified=False,module_native_tests_executed=0,solver_executed=False,
-      cold_execution_in_this_phase=PHASE=="cold",seconds=time.monotonic()-START)
+      cold_execution_in_this_phase=False,qualification_pass=False,
+      original_2m_failure_relabelled=False,seconds=time.monotonic()-START)
     c.remaining();c.create(DRIVER/"result.json",c.wire(RESULT))
     if PHASE=="materialize":
         with Path(os.environ["GITHUB_OUTPUT"]).open("a") as stream:stream.write("prepared_sha256="+c.sha(PREPARED_RAW)+"\n")
     notice={"status":RESULT["status"],"phase":PHASE,"gate_scope":gate["scope"],"seconds":RESULT["seconds"],
       "tests_run":gate.get("tests_run"),"cold_checks":gate.get("nested_checks"),
-      "actual_product_commit":None,"full_original_result":c.art(DRIVER/"result.json")}
+      "actual_product_commit":None,"qualification_pass":False,
+      "full_original_result":c.art(DRIVER/"result.json")}
     c.notice(notice)
     c.remaining();return 0
 

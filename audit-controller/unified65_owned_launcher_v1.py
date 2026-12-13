@@ -1,4 +1,4 @@
-"""One fixed materialization/Core owner. Capture is a separate outer observation."""
+"""One unchanged180+3 materialization owner; not a source/native qualification."""
 from __future__ import annotations
 import hashlib,importlib.util,json,os,sys,time
 from pathlib import Path
@@ -6,7 +6,7 @@ os.umask(0o077)
 path=Path(sys.argv[1]);raw=path.read_bytes()
 if hashlib.sha256(raw).hexdigest()!=sys.argv[2]:raise SystemExit("exact phase binding SHA differs")
 b=json.loads(raw);phase=b["phase"];source=Path(b["source"]);output=Path(b["output"])
-if phase not in ("materialize","core") or b["qualification_seconds"]!=180 or b["cleanup_seconds"]!=3:
+if phase!="materialize" or b["qualification_seconds"]!=180 or b["cleanup_seconds"]!=3:
     raise SystemExit("fixed independent phase and180+3 required")
 if output.exists():raise SystemExit("new phase output required")
 for row in b["methods"]:
@@ -38,16 +38,13 @@ accepted=(owned.get("status")=="OWNED_PROCESS_COMPLETED" and owned.get("returnco
     and owned.get("cleanup",{}).get("observed_echild") is True
     and type(summary) is dict and summary.get("status")=="passed"
     and summary.get("binding_sha256")==sys.argv[2])
-if phase=="materialize":
-    accepted=accepted and summary.get("subject_tree")==b["subject"]["tree"] and summary.get("donor_unchanged") is True and summary.get("generation_commands")==9 and summary.get("qualification_pass") is False
-else:
-    accepted=accepted and summary.get("tree")==b["source_tree"] and summary.get("full_core_command_exit")==0 and summary.get("full_core_result",{}).get("status")=="PASS" and summary.get("source_unchanged") is True and summary.get("raw_head_index_and_semantic_tree_unchanged") is True
+accepted=accepted and summary.get("subject_tree")==b["subject"]["tree"] and summary.get("donor_unchanged") is True and summary.get("generation_commands")==9 and summary.get("qualification_pass") is False
 result={"schema":"hepta.audit.unified65-owned-launcher.v1","status":"passed" if accepted else "failed",
     "phase":phase,"qualification_seconds":180,"cleanup_seconds":3,"binding_sha256":sys.argv[2],
     "summary_sha256":hashlib.sha256(summary_path.read_bytes()).hexdigest() if summary_path.is_file() else None,
     "owned_result_sha256":hashlib.sha256((output/"owned-result.json").read_bytes()).hexdigest(),
     "owner_status":owned.get("status"),"owner_returncode":owned.get("returncode"),
-    "seconds":time.monotonic()-started,"scope":"BYTE_EXACT_MATERIALIZATION_ONLY" if phase=="materialize" else "FULL_CORE_SOURCE_CHECK_ONLY",
+    "seconds":time.monotonic()-started,"scope":"BYTE_EXACT_MATERIALIZATION_ONLY",
     "native_module_tests_executed":0,"solver_executed":False}
 (output/"launcher-summary.json").write_text(json.dumps(result,indent=2,sort_keys=True)+"\n")
 print(json.dumps(result,sort_keys=True),flush=True)

@@ -1,5 +1,7 @@
+"""Two unchanged unittest methods under a private fixed4m reference-VM diagnostic."""
 from __future__ import annotations
-import hashlib, json, os, stat, subprocess, sys, time, traceback, unittest
+import hashlib, importlib.util, json, os, stat, subprocess, sys, time, traceback, unittest
+from unittest import mock
 from pathlib import Path
 
 binding_path=Path(sys.argv[1])
@@ -121,15 +123,26 @@ def cases(suite):
         else:result.append(case)
     return result
 
-SUMMARY={"schema":"hepta.audit.unified65-source-controls.v1","status":"started",
-    "tree":B["source_tree"],"published_base":B["published_base"],"expected_tests":95,
-    "qualification_scope":"source/domain/VM controls only","native_qualification_performed":False,
-    "solver_qualification_performed":False,"qualification_seconds":120,"cleanup_seconds":3}
+SUMMARY={"schema":"hepta.audit.unified65-reference-vm-diagnostic.v1","status":"started",
+    "tree":B["source_tree"],"published_base":B["published_base"],"expected_tests":2,
+    "scope":"REFERENCE_VM_DIAGNOSTIC_ONLY","qualification_pass":False,
+    "original_reference_max_steps":2000000,"diagnostic_max_steps":4000000,
+    "original_2m_failure_relabelled":False,"wall_time_includes_instrumentation":True,
+    "native_qualification_performed":False,"solver_qualification_performed":False,
+    "qualification_seconds":120,"cleanup_seconds":3}
+PROFILES=None
+RUNTIME=None
+ORIGINAL_MACHINE=None
+DEADLINE_NS=None
 SOURCE_BEFORE=None
 META_BEFORE=None
 try:
-    if B["test_count"]!=95 or B["qualification_seconds"]!=120 or B["cleanup_seconds"]!=3:
-        raise ValueError("frozen Source95 bounds differ")
+    if (B["phase"]!="reference_vm_diagnostic" or B["test_count"]!=2
+        or B["qualification_seconds"]!=120 or B["cleanup_seconds"]!=3
+        or B["diagnostic"]["original_reference_max_steps"]!=2000000
+        or B["diagnostic"]["diagnostic_max_steps"]!=4000000
+        or B["diagnostic"]["retry_or_step_escalation"] is not False):
+        raise ValueError("fixed two-method diagnostic bounds differ")
     if sys.flags.isolated!=1 or not sys.dont_write_bytecode:
         raise ValueError("isolated no-bytecode source workload required")
     if any(key.startswith("HEPTA_HIA_") and key.endswith("_MANIFEST") for key in os.environ):
@@ -149,7 +162,8 @@ try:
         or request.get("qualification_seconds")!=120 or request.get("cleanup_seconds")!=3
         or request.get("implementation_sha256")!=B["owner_sha256"]
         or request.get("deadline_ns")-request.get("started_ns")!=120_000_000_000):
-        raise ValueError("original whole Source95 owner deadline differs")
+        raise ValueError("original120+3 owner deadline differs")
+    DEADLINE_NS=request["deadline_ns"]
     SOURCE_BEFORE=source_inventory()
     save("source-before.json",SOURCE_BEFORE)
     META_BEFORE=metadata("before")
@@ -163,7 +177,7 @@ try:
         selected=cases(loaded)
         names=[case.id() for case in selected]
         if loader.errors or len(names)!=row["count"] or names!=row["test_ids"]:
-            raise ValueError("frozen Source95 selector IDs differ: "+row["selector"])
+            raise ValueError("exact original diagnostic method ID differs: "+row["selector"])
         for case in selected:
             module=sys.modules[case.__class__.__module__]
             expected=SOURCE/(case.__class__.__module__.replace(".","/")+".py")
@@ -171,23 +185,64 @@ try:
                 raise ValueError("source test imported from another checkout")
         suite.addTests(selected)
         actual.extend(names)
-    if len(actual)!=95 or len(set(actual))!=95:
-        raise ValueError("exact nonempty Source95 denominator differs")
-    save("selected-source-test-ids.json",{"count":95,"test_ids":actual,"selectors":B["selectors"]})
-    result=unittest.TextTestRunner(verbosity=2).run(suite)
+    if len(actual)!=2 or len(set(actual))!=2 or actual!=B["diagnostic"]["exact_test_ids"]:
+        raise ValueError("exact two original diagnostic IDs differ")
+    save("selected-source-test-ids.json",{"count":2,"test_ids":actual,"selectors":B["selectors"],
+        "diagnostic_only":True,"qualification_pass":False})
+    profiler_path=Path(B["profile_method"]["path"])
+    profiler_raw,_=read_regular(profiler_path)
+    if (len(profiler_raw)!=B["profile_method"]["bytes"]
+        or digest(profiler_raw)!=B["profile_method"]["sha256"]):
+        raise ValueError("fixed private profiler changed")
+    spec=importlib.util.spec_from_file_location("unified65_private_vm_profile",profiler_path)
+    profiler=importlib.util.module_from_spec(spec);sys.modules[spec.name]=profiler;spec.loader.exec_module(profiler)
+    from hepta import hia_program_runtime as runtime
+    RUNTIME=runtime;ORIGINAL_MACHINE=runtime._Machine
+    if Path(runtime.__file__).resolve()!=(SOURCE/"hepta/hia_program_runtime.py").resolve():
+        raise ValueError("reference VM imported from another source")
+    if list(profiler.EXPECTED_IDS)!=actual or profiler.ORIGINAL_STEPS!=2000000 or profiler.DIAGNOSTIC_STEPS!=4000000:
+        raise ValueError("private profiler policy differs")
+    PROFILES=profiler.DiagnosticProfiles(runtime,OUT)
+    class DiagnosticResult(unittest.TextTestResult):
+        def startTest(self,test):
+            PROFILES.begin_case(test.id())
+            super().startTest(test)
+        def stopTest(self,test):
+            try:PROFILES.end_case(test.id())
+            finally:super().stopTest(test)
+    with mock.patch.object(runtime,"_Machine",PROFILES.machine_type):
+        result=unittest.TextTestRunner(verbosity=2,resultclass=DiagnosticResult).run(suite)
+    if runtime._Machine is not ORIGINAL_MACHINE:
+        raise ValueError("private VM class alias was not restored")
+    SUMMARY["original_VM_class_restored"]=True
     SUMMARY.update(tests_run=result.testsRun,test_ids=actual,
         failures=[{"test":case.id(),"detail":detail} for case,detail in result.failures],
         errors=[{"test":case.id(),"detail":detail} for case,detail in result.errors],
         skipped=[{"test":case.id(),"reason":reason} for case,reason in result.skipped],
         expected_failures=[{"test":case.id(),"detail":detail} for case,detail in result.expectedFailures],
         unexpected_successes=[case.id() for case in result.unexpectedSuccesses])
-    if (result.testsRun!=95 or not result.wasSuccessful() or result.errors or result.failures
+    if (result.testsRun!=2 or not result.wasSuccessful() or result.errors or result.failures
         or result.skipped or result.expectedFailures or result.unexpectedSuccesses):
-        raise AssertionError("complete frozen Source95 did not pass")
+        raise AssertionError("two original methods did not both complete inside the fixed diagnostic window")
+    if ([PROFILES.case_counts[name] for name in profiler.EXPECTED_IDS]!=[1,2]
+        or len(PROFILES.machines)!=3 or not all(m.diagnostic_root_ended for m in PROFILES.machines)):
+        raise ValueError("complete original diagnostic invocation set differs")
     SUMMARY["status"]="passed"
 except BaseException as error:
     SUMMARY.update(status="failed",error_type=type(error).__name__,error=str(error),traceback=traceback.format_exc())
 finally:
+    try:
+        if PROFILES is not None:
+            profile_ref,profile_value=PROFILES.finish()
+            SUMMARY["diagnostic_profile"]=profile_ref
+            SUMMARY["profiled_machine_count"]=profile_value["machine_count"]
+            SUMMARY["profiled_case_machine_counts"]=profile_value["actual_machine_counts"]
+        if RUNTIME is not None:
+            SUMMARY["original_VM_class_restored"]=RUNTIME._Machine is ORIGINAL_MACHINE
+            if RUNTIME._Machine is not ORIGINAL_MACHINE:raise ValueError("private diagnostic VM class remains patched")
+    except BaseException as error:
+        SUMMARY.update(status="failed",profile_finalization_error_type=type(error).__name__,
+            profile_finalization_error=str(error),profile_finalization_traceback=traceback.format_exc())
     try:
         if SOURCE_BEFORE is not None:
             after=source_inventory()
@@ -207,9 +262,13 @@ finally:
     except BaseException as error:
         SUMMARY.update(status="failed",postcheck_error_type=type(error).__name__,
             postcheck_error=str(error),postcheck_traceback=traceback.format_exc())
+    if DEADLINE_NS is not None and time.monotonic_ns()>=DEADLINE_NS:
+        SUMMARY.update(status="failed",deadline_exceeded=True)
     SUMMARY["seconds"]=time.monotonic()-STARTED
     SUMMARY["binding_sha256"]=digest(binding_raw)
     save("qualification-summary.json",SUMMARY)
     print(json.dumps({key:SUMMARY.get(key) for key in
         ("status","tests_run","expected_tests","seconds","error_type","error","postcheck_error")},sort_keys=True),flush=True)
+if DEADLINE_NS is not None and time.monotonic_ns()>=DEADLINE_NS:
+    SUMMARY["status"]="failed"
 sys.exit(0 if SUMMARY["status"]=="passed" else 1)

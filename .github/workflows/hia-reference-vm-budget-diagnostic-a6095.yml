@@ -1,0 +1,83 @@
+name: HIA exact4ff0 reference VM budget diagnostic
+on:
+  push:
+    branches:
+      - audit/hia-reference-vm-budget-diagnostic-a6095
+permissions:
+  contents: read
+concurrency:
+  group: hia-reference-vm-diagnostic-a6095-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  diagnostic:
+    # Independent diagnostic only; activation requires both this guard and plan.enabled.
+    if: ${{ true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout this isolated thirteen-file diagnostic controller
+        uses: actions/checkout@v4
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: ${{ github.sha }}
+          path: controller
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Select the unchanged Python pin
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - name: Refuse a disabled plan and select exact33bc
+        id: select
+        timeout-minutes: 2
+        run: python -I -B controller/audit-controller/github_unified65_qualification_prepare_v1.py --select-source
+      - name: Checkout actual33bc and its sole parent
+        uses: actions/checkout@v4
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: ${{ steps.select.outputs.author_commit }}
+          path: source-author
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Install the unchanged pinned Python dependencies
+        timeout-minutes: 2
+        run: python -m pip --disable-pip-version-check --retries 0 --timeout 30 install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+      - name: Observe exact author HEAD index and Python Git
+        id: prepare
+        timeout-minutes: 2
+        run: python -I -B controller/audit-controller/github_unified65_qualification_prepare_v1.py --prepare
+      - name: Materialize exact4ff0 under unchanged180 plus3
+        id: materialize
+        timeout-minutes: 6
+        env:
+          INITIAL_SHA: ${{ steps.prepare.outputs.initial_sha256 }}
+        run: python -I -B controller/audit-controller/github_unified65_qualification_driver_v1.py materialize "$INITIAL_SHA"
+      - name: Diagnose two original reference VM methods once under120 plus3
+        id: reference_vm_diagnostic
+        timeout-minutes: 5
+        env:
+          PREPARED_SHA: ${{ steps.materialize.outputs.prepared_sha256 }}
+        run: python -I -B controller/audit-controller/github_unified65_qualification_driver_v1.py reference_vm_diagnostic "$PREPARED_SHA"
+      - name: Retain original diagnostic outcomes and complete bounded bytes
+        id: collect
+        if: always() && steps.select.outcome == 'success'
+        timeout-minutes: 2
+        env:
+          PREPARED_SHA: ${{ steps.materialize.outputs.prepared_sha256 }}
+          INITIAL_SHA: ${{ steps.prepare.outputs.initial_sha256 }}
+        run: python -I -B controller/audit-controller/github_unified65_qualification_collect_v1.py "$PREPARED_SHA" "$INITIAL_SHA" "${{ steps.prepare.outcome }}" "${{ steps.materialize.outcome }}" "${{ steps.reference_vm_diagnostic.outcome }}"
+      - name: Retain exact diagnostic inputs streams profiles and owners
+        if: always()
+        timeout-minutes: 3
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-reference-vm-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 14
+          compression-level: 1
+          path: |
+            ${{ runner.temp }}/hepta-reference-vm-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
+            ${{ runner.temp }}/hepta-reference-vm-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}/qualifications/
+            ${{ runner.temp }}/hepta-reference-vm-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}/frozen-inputs/
+            ${{ runner.temp }}/hepta-reference-vm-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}/methods/

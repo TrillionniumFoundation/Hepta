@@ -1,3 +1,4 @@
+"""Original120+3 owner for a private reference-VM diagnostic, not Source95."""
 from __future__ import annotations
 import hashlib,json,os,sys,time
 from pathlib import Path
@@ -6,6 +7,11 @@ binding_path=Path(sys.argv[1])
 raw=binding_path.read_bytes()
 if hashlib.sha256(raw).hexdigest()!=sys.argv[2]:raise SystemExit("binding SHA differs")
 binding=json.loads(raw)
+if (binding["phase"]!="reference_vm_diagnostic" or binding["test_count"]!=2
+    or binding["qualification_seconds"]!=120 or binding["cleanup_seconds"]!=3
+    or binding["diagnostic"]["original_reference_max_steps"]!=2000000
+    or binding["diagnostic"]["diagnostic_max_steps"]!=4000000):
+    raise SystemExit("fixed diagnostic request differs")
 source=Path(binding["source"])
 output=Path(binding["output"])
 if output.exists():raise SystemExit("attempt output already exists")
@@ -40,11 +46,18 @@ passed=(result.get("status")=="OWNED_PROCESS_COMPLETED" and result.get("returnco
     and result.get("cleanup",{}).get("observed_echild") is True
     and result.get("cleanup",{}).get("leader_reaped") is True
     and type(summary) is dict and summary.get("status")=="passed"
+    and summary.get("schema")=="hepta.audit.unified65-reference-vm-diagnostic.v1"
+    and summary.get("qualification_pass") is False and summary.get("original_2m_failure_relabelled") is False
+    and summary.get("original_VM_class_restored") is True
+    and summary.get("profiled_machine_count")==3 and summary.get("profiled_case_machine_counts")==[1,2]
     and summary.get("tests_run")==binding["test_count"]
     and summary.get("source_unchanged") is True
     and summary.get("raw_head_index_and_semantic_tree_unchanged") is True
 )
-receipt={"schema":"hepta.audit.unified65-source-owned-result.v1",
+receipt={"schema":"hepta.audit.unified65-reference-vm-owned-result.v1",
+    "scope":"REFERENCE_VM_DIAGNOSTIC_ONLY","qualification_pass":False,
+    "original_reference_max_steps":2000000,"diagnostic_max_steps":4000000,
+    "original_2m_failure_relabelled":False,
     "status":"passed" if passed else "failed","source_tree":binding["source_tree"],
     "test_count":binding["test_count"],"qualification_seconds":120,"cleanup_seconds":3,
     "owner_status":result.get("status"),"owner_returncode":result.get("returncode"),

@@ -1,4 +1,4 @@
-"""One fresh byte-exact source materialization for new qualification, not a metadata replay."""
+"""Byte-exact4ff0 preparation for one reference-VM diagnostic; no qualification."""
 from __future__ import annotations
 import hashlib,importlib.util,json,os,subprocess,sys,time,traceback
 from pathlib import Path
@@ -55,7 +55,7 @@ def owned_git(binary,source,args,index=None,input_bytes=None,limit=15):
     return owned_command([binary,"--no-replace-objects","-C",str(source),*args],source,env,
       limit=limit,input_bytes=input_bytes)
 SUMMARY={"schema":"hepta.audit.unified65-materialization.v1","status":"failed",
-  "scope":"NEW_QUALIFICATION_SOURCE_PREPARATION_NOT_OLD_METADATA_RERUN",
+  "scope":"REFERENCE_VM_DIAGNOSTIC_SOURCE_PREPARATION_NOT_QUALIFICATION",
   "subject_tree":B["subject"]["tree"],"generation_commands":0,"generation_rounds":1,
   "source_tests_executed":0,"native_module_tests_executed":0,
   "native_compiler_executions":0,"cold_executed":False,"solver_executed":False,
@@ -159,7 +159,7 @@ try:
         c.require(len(data)==row["bytes"] and c.sha(data)==row["sha256"],"method changed after materialization")
     c.require(c.regular(BPATH)[0]==BRAW,"materialization binding changed")
     prepared={"schema":"hepta.audit.unified65-materialized-source.v1","status":"PREPARED",
-      "scope":"BYTE_EXACT_SOURCE_READY_FOR_NEW_QUALIFICATION",
+      "scope":"BYTE_EXACT_SOURCE_READY_FOR_REFERENCE_VM_DIAGNOSTIC",
       "task":str(task),"source":str(source),"subject":B["subject"],
       "source_tree":tree,"source_files":3284,"source_bytes":86819881,
       "source_manifest":B["source_manifest"],"source_physical_modes":{"100644":0o600,"100755":0o700},
