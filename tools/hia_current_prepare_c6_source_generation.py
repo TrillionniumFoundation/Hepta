@@ -12,7 +12,7 @@ import gzip
 import json
 from pathlib import Path, PurePosixPath
 import sys
-from types import CodeType, FunctionType
+from types import CodeType, FunctionType, SimpleNamespace
 
 from tools import hia_current_prepare_source_generation as retained
 from tools import hia_release_contract as release_contract
@@ -52,8 +52,155 @@ SOURCES = tuple(dict.fromkeys((SELF, HISTORY, HISTORY_AUTHOR, *NATIVE_CHECK_SOUR
     release_contract.NATIVE_AUTHORITY, *retained.SOURCES)))
 
 
+
+def _author_value(value, seen, held):
+    """Snapshot mutable author data without invoking user equality methods."""
+    kind = type(value)
+    if kind in (type(None), bool, int, str, bytes):
+        return (kind, value)
+    if kind is float:
+        return (kind, value.hex())
+    held.append(value)
+    if id(value) in seen:
+        return ("recursive", kind, id(value))
+    seen = seen | {id(value)}
+    if kind in (tuple, list):
+        return (kind, tuple(_author_value(item, seen, held) for item in value))
+    if kind is dict:
+        return (kind, tuple((_author_value(key, seen, held),
+                             _author_value(item, seen, held)) for key, item in value.items()))
+    if kind in (set, frozenset):
+        rows = [_author_value(item, seen, held) for item in value]
+        return (kind, tuple(sorted(rows, key=repr)))
+    if kind is FunctionType:
+        return (kind, id(value), value.__code__,
+                _author_value(value.__defaults__, seen, held),
+                _author_value(value.__kwdefaults__, seen, held),
+                tuple(_author_value(cell.cell_contents, seen, held)
+                      for cell in (value.__closure__ or ())))
+    if kind is type:
+        return (kind, id(value), tuple(id(item) for item in value.__mro__),
+                tuple((name, _author_value(item, seen, held))
+                      for name, item in vars(value).items()
+                      if type(item) in (FunctionType, staticmethod, classmethod,
+                                        dict, list, set, tuple)))
+    if kind in (staticmethod, classmethod):
+        return (kind, _author_value(value.__func__, seen, held))
+    # Modules, immutable code/regex objects and external types retain their
+    # actual object identity. Strong references above prohibit id reuse.
+    return ("identity", kind, id(value))
+
+
+class _SourceAuthorScope:
+    """Reuse authored strings inside one relation, never admission/custody.
+
+    Every original wrap still checks its complete base and freshly admits its
+    complete output. The only reused value is the immutable string returned by
+    the unchanged wrappers author, keyed by all three complete string arguments.
+    """
+    def __init__(self, read):
+        from tools import hia_current_prepare_compiler_binding as compiler
+        self.read = read
+        self.outer = compiler._outer()
+        self.physical = self.outer.Capture(ROOT)
+        admission = products.admission
+        author = sys.modules[admission.wrappers.__module__]
+        functions = (admission.wrap, admission.wrappers,
+            author.render_assembly, author._parse_assembly_document,
+            author.compact_authoring_cfg, author.total_scalar_functions,
+            admission.verify_program)
+        modules = {sys.modules[__name__], products, retained, admission, author}
+        for function in functions:
+            modules.add(compiler._function_code(function, read, self.outer))
+        for cls in author.RequestBuilder.__mro__:
+            if cls is object:
+                continue
+            module = sys.modules.get(cls.__module__)
+            require(module is not None and vars(module).get(cls.__name__) is cls,
+                    "complete source author class identity differs")
+            self.outer._checked_ndu_module(module, read)
+            modules.add(module)
+        # The retained function bodies, including their own reads and guards,
+        # are copied only after full source/executed-body checks.
+        for module in (products, retained, admission):
+            self.outer._checked_ndu_module(module, read)
+        self.sources = {}
+        ordered = sorted(modules, key=lambda item: item.__name__)
+        for module in ordered:
+            name = Path(module.__file__).resolve(strict=True).relative_to(ROOT).as_posix()
+            raw = self.physical.read(name)
+            require(read(name) == raw, "source author callback is not physical: " + name)
+            self.sources[name] = raw
+        self.namespaces = [(module, self.outer.HISTORY._namespace(module)) for module in ordered]
+        self.held = []
+        self.values = [(module, _author_value(dict(vars(module)), set(), self.held))
+                       for module in ordered]
+        self._counts = {"generated": 0, "reused": 0, "uncached": 0}
+        cache = {}
+
+        def wrappers(text, source, module):
+            require(type(text) is str and type(source) is str and type(module) is str,
+                    "complete immutable source-author arguments required")
+            self.verify()
+            key = (text, source, module)
+            if key in cache:
+                result = cache[key]
+                self._counts["reused"] += 1
+            else:
+                result = admission.wrappers(text, source, module)
+                require(type(result) is str, "source author returned mutable output")
+                self._counts["generated"] += 1
+                if len(cache) < 2 and sum(map(len, key)) <= 2 << 20 and len(result) <= 1 << 20:
+                    cache[key] = result
+                else:
+                    self._counts["uncached"] += 1
+            self.verify()
+            return result
+
+        def namespace(module, **overrides):
+            chosen = dict(vars(module), **overrides)
+            for name, value in vars(module).items():
+                if type(value) is FunctionType and value.__globals__ is vars(module):
+                    selected = FunctionType(value.__code__, chosen, name,
+                                            value.__defaults__, value.__closure__)
+                    selected.__kwdefaults__ = value.__kwdefaults__
+                    chosen[name] = selected
+            return chosen
+
+        admitted = namespace(admission, wrappers=wrappers)
+        admitted["TRANSFORMS"] = {name: admitted[function.__name__]
+                                  for name, function in admission.TRANSFORMS.items()}
+        product_namespace = namespace(products, admission=SimpleNamespace(**admitted))
+        self.products = SimpleNamespace(**product_namespace)
+        retained_namespace = namespace(retained, products=self.products)
+        self.retained = SimpleNamespace(**retained_namespace)
+        self.verify()
+
+    def verify(self):
+        for name, raw in self.sources.items():
+            require(self.physical.read(name) == raw and self.read(name) == raw,
+                    "complete source author bytes changed: " + name)
+        for module, before in self.namespaces:
+            require(sys.modules.get(module.__name__) is module,
+                    "complete source author module identity changed")
+            self.outer.HISTORY._verify_namespace(module, before)
+        for module, before in self.values:
+            require(_author_value(dict(vars(module)), set(), []) == before,
+                    "complete source author data/defaults/closure changed")
+        self.physical.verify()
+
+    def counts(self):
+        self.verify()
+        return dict(self._counts)
+
+
 def source_predecessors(read=None):
-    return retained.source_predecessors(read)
+    read = retained.default_read if read is None else read
+    author = _SourceAuthorScope(read)
+    try:
+        return author.retained.source_predecessors(read)
+    finally:
+        author.verify()
 
 
 def project(name, raw, relation, *, inverse):
@@ -191,8 +338,9 @@ def capture_source_generation(read, report):
                 "physical c6 comparison input changed")
         return previous.get(name, value)
 
+    author = _SourceAuthorScope(read)
     historical = {}
-    retained.capture_frozen_source_generation(comparison_read, historical)
+    author.retained.capture_frozen_source_generation(comparison_read, historical)
     frozen = json.loads(read(retained.FREEZE))
     domains = {}
     for field, count in (("production_files", 18), ("native_qualification_inputs", 57),
@@ -244,7 +392,7 @@ def capture_source_generation(read, report):
             "current_physical_execution_qualification": False},
         "reference_comparisons": {
             "original_construction": retained._capture_comparison(
-                read, products.construction(read), products.RECORDED_SOURCE, 158),
+                read, author.products.construction(read), products.RECORDED_SOURCE, 158),
             "previous_physical_replay": retained._capture_comparison(
                 read, retained_physical._REPORT_VALUE, retained_physical.RECORDED_SOURCE, 162)},
         "historical_records_requalified": False,
@@ -254,3 +402,4 @@ def capture_source_generation(read, report):
         "predecessor_buffers_used_only_for_named_comparison": True,
     }
     report["historical_reference_role"] = historical["historical_reference_role"]
+    author.verify()

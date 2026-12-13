@@ -21,6 +21,106 @@ class CurrentConstructorPreparationSourceTests(unittest.TestCase):
         cls.inputs = replay.RootInputs()
         cls.history = json.loads(gzip.decompress((current.ROOT / generation.HISTORY).read_bytes()))
 
+
+    def test_scoped_author_reuses_text_with_fresh_complete_admission(self):
+        import sys
+        admission = generation.products.admission
+        scope = generation._SourceAuthorScope(lambda name: (current.ROOT / name).read_bytes())
+        actual = (current.ROOT / admission.ADAPTER).read_bytes()
+        base = admission.predecessor(admission.ADAPTER, actual)
+        calls = []
+        prior = sys.getprofile()
+        def observe(frame, event, arg):
+            if event == "call" and frame.f_code is admission.check_program.__code__:
+                calls.append(frame.f_code)
+            if prior is not None:
+                prior(frame, event, arg)
+        sys.setprofile(observe)
+        try:
+            for _ in range(2):
+                self.assertEqual(scope.products.admission.adapter_transform(base), actual)
+        finally:
+            sys.setprofile(prior)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(scope.counts(), {"generated": 1, "reused": 1, "uncached": 0})
+        self.assertIs(generation.products.admission, admission)
+        self.assertIs(admission.wrappers.__globals__,
+                      vars(sys.modules[admission.wrappers.__module__]))
+
+    def test_scoped_author_keys_complete_strings_and_bounds_storage(self):
+        admission = generation.products.admission
+        scope = generation._SourceAuthorScope(lambda name: (current.ROOT / name).read_bytes())
+        actual = (current.ROOT / admission.ADAPTER).read_bytes()
+        base = admission.predecessor(admission.ADAPTER, actual)
+        header, text = base.decode("ascii").split("\n", 1)
+        text = header + "\n" + text.replace("fn f0(", "fn f0_before_compiler_admission(", 1)
+        source = admission.policy()
+        wrapped = scope.products.admission.wrap.__globals__["wrappers"]
+        first = wrapped(text, source, "prepare_compiler_admission")
+        self.assertEqual(first, wrapped(text, source, "prepare_compiler_admission"))
+        self.assertEqual(first, wrapped(text, source, "different_module_argument"))
+        changed = source.replace("return 4294967293", "return 4294967294", 1)
+        self.assertNotEqual(changed, source)
+        result = wrapped(text, changed, "prepare_compiler_admission")
+        self.assertNotEqual(result, first)
+        self.assertEqual(result, admission.wrappers(text, changed, "prepare_compiler_admission"))
+        self.assertEqual(result, wrapped(text, changed, "prepare_compiler_admission"))
+        self.assertEqual(scope.counts(), {"generated": 4, "reused": 1, "uncached": 2})
+
+    def test_scoped_author_rechecks_callback_after_warm_reuse(self):
+        admission = generation.products.admission
+        changed = {}
+        def read(name):
+            return changed.get(name, (current.ROOT / name).read_bytes())
+        scope = generation._SourceAuthorScope(read)
+        actual = (current.ROOT / admission.ADAPTER).read_bytes()
+        base = admission.predecessor(admission.ADAPTER, actual)
+        self.assertEqual(scope.products.admission.adapter_transform(base), actual)
+        name = "tools/generate_hia_core_register_bindings.py"
+        raw = read(name)
+        changed[name] = raw[:-1] + bytes((raw[-1] ^ 1,))
+        with self.assertRaisesRegex(ValueError, "source author bytes changed"):
+            scope.products.admission.adapter_transform(base)
+        changed.clear()
+        scope.verify()
+
+    def test_scoped_author_rejects_in_place_loaded_constant_change(self):
+        admission = generation.products.admission
+        scope = generation._SourceAuthorScope(lambda name: (current.ROOT / name).read_bytes())
+        actual = (current.ROOT / admission.ADAPTER).read_bytes()
+        base = admission.predecessor(admission.ADAPTER, actual)
+        self.assertEqual(scope.products.admission.adapter_transform(base), actual)
+        with patch.dict(admission.BASE_SHA, {admission.ADAPTER: "0" * 64}):
+            with self.assertRaisesRegex(ValueError, "source author data/defaults/closure changed"):
+                scope.verify()
+        scope.verify()
+
+    def test_scoped_author_rejects_loaded_function_and_class_changes(self):
+        import sys
+        admission = generation.products.admission
+        scope = generation._SourceAuthorScope(lambda name: (current.ROOT / name).read_bytes())
+        author = sys.modules[admission.wrappers.__module__]
+        original = author.wrappers.__defaults__
+        try:
+            author.wrappers.__defaults__ = ("changed",)
+            with self.assertRaises(ValueError):
+                scope.verify()
+        finally:
+            author.wrappers.__defaults__ = original
+        with patch.object(author.RequestBuilder, "expr", lambda self, node: None):
+            with self.assertRaisesRegex(ValueError, "source author data/defaults/closure changed"):
+                scope.verify()
+        scope.verify()
+
+    def test_scoped_native_relations_equal_complete_original_generation(self):
+        read = lambda name: (current.ROOT / name).read_bytes()
+        before = generation.retained.source_predecessors(read)
+        after = generation.source_predecessors(read)
+        self.assertEqual(before, after)
+        self.assertEqual(set(after[0]), set(generation.NATIVE_PATHS))
+        for name, earlier in after[0].items():
+            self.assertNotEqual(earlier, read(name))
+
     def test_complete_eleven_source_and_root_inverse(self):
         selected = self.inputs.constructor_inputs
         relation = self.inputs.root_relation
