@@ -8,6 +8,7 @@ JSON driver also passes the three existing authenticated reference-wheel inputs
 through its original environment filter; every other HEPTA selector stays removed.
 """
 from __future__ import annotations
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -22,6 +23,21 @@ from tools.hia_cli_discovery_platform_scope import SourceHistory, scope_report
 SELF = 'tools/qualify_hia_cli_discovery_current.py'
 CALLER_ENTRY = 'tools/qualify_hia_cli_discovery_current_callers.py'
 _EXECUTED_SOURCE = Path(__file__).read_bytes()
+
+
+@contextmanager
+def installed_source_scope(request_path, *, callers=False):
+    """Select current package inputs only for the original installed group."""
+    if callers:
+        yield None
+        return
+    request = json.loads(Path(request_path).read_bytes())
+    if type(request) is not dict or request.get('group') != 'installed':
+        yield None
+        return
+    from tools import hia_current_encoder_caller as current
+    with current.current_scope(ROOT) as domain:
+        yield domain
 
 
 def selected_qualifier(history, *, callers=False):
@@ -80,7 +96,16 @@ def selected_qualifier(history, *, callers=False):
             setattr(tests, name.rsplit('.', 1)[1], module)
         try:
             history.verify()
-            result = original_child(request)
+            with installed_source_scope(request, callers=callers) as domain:
+                result = original_child(request)
+                if domain is not None:
+                    domain.verify()
+                    history.installed_current_source_scope = {
+                        'scope': 'EXPLICIT_CURRENT_PACKAGE_INPUTS',
+                        'source_profile': domain.source_profile,
+                        'native_sources': len(domain.native),
+                        'native_cold_sources': len(domain.cold),
+                        'qualification': dict(domain.profile['qualification'])}
             history.verify()
             return result
         finally:
@@ -128,6 +153,8 @@ def main(argv=None, *, callers=False, caller_source=None):
         source = CALLER_QUALIFIER if callers else QUALIFIER
         report = history.report()
         report['platform_input_scope'] = scope_report(history)
+        report['installed_current_source_scope'] = getattr(
+            history, 'installed_current_source_scope', None)
         report.update(original_qualifier_path=source,
                       original_qualifier_sha256=sha256(history.captured[source]).hexdigest(),
                       original_group_seconds=seconds, original_cleanup_seconds=cleanup,

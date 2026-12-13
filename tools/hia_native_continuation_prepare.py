@@ -217,7 +217,10 @@ def _relation_pin():
 
 
 def retained_selection(capture, selected):
-    held = inputs.SourceInputs(ROOT, read=capture.take)
+    # The complete historical tree includes executable Git files. Its own
+    # descriptor owner admits their exact modes; the original preparation
+    # capture keeps its existing source-mode domain and terminal verification.
+    held = inputs.SourceInputs(ROOT)
     require(selected == dict(held.spec, source_relations=held.spec['author_relations']),
             'historical physical comparison belongs to another native domain')
     with held.materialize() as target:

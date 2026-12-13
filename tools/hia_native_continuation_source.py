@@ -36,6 +36,7 @@ PREPARE = 'tools/hia_native_continuation_prepare.py'
 OBSERVER = 'tools/capture_hia_native_continuation_source_manifest.py'
 TEST = 'tests/test_hia_native_continuation_source.py'
 PREPARE_TEST = 'tests/test_hia_native_continuation_prepare.py'
+REGISTRATION_TEST = 'tests/test_hia_native_continuation_registration.py'
 FIXTURE = 'tests/fixtures/hia_native_continuation_source_v1.json'
 ARCHIVE = 'tests/fixtures/hia_native_continuation_retained_v1.json.gz'
 PROFILE_PIN = None
@@ -45,7 +46,7 @@ PROFILE = 'native-continuation-explicit-source-v1'
 AUTHORITY, COLD, CONTRACT = leaf.AUTHORITY, leaf.COLD, leaf.CONTRACT
 TABLE, CATALOG, OWNER = leaf.TABLE, leaf.CATALOG, leaf.OWNER
 ORIGINAL_TEST = 'tests/test_hia_scalar_leaf_native_prepare.py'
-SUPPORT = (AUTHOR, PREPARE, OBSERVER, TEST, PREPARE_TEST)
+SUPPORT = (AUTHOR, PREPARE, OBSERVER, TEST, PREPARE_TEST, REGISTRATION_TEST)
 READERS = (physical, lineage, package, identity, splices, leaf, process_owner)
 READER_BYTES = {Path(module.__file__).relative_to(ROOT).as_posix():
                 Path(module.__file__).read_bytes() for module in READERS}
@@ -83,10 +84,19 @@ def original_ids(raw):
 
 
 def historical_names(index, read):
-    names = physical.source_names(index, read('tools/hia_selfhost_contract.py'), read('MANIFEST.in'))
-    require(ORIGINAL_TEST in names and leaf.SELF in names and leaf.FIXTURE in names,
+    observed = set()
+    def original(name):
+        require(name in index, 'original native reader requested an absent Git input: ' + name)
+        observed.add(name)
+        return read(name)
+    names = set(physical.source_names(index, original('tools/hia_selfhost_contract.py'), original('MANIFEST.in')))
+    selected = leaf.relation(original)
+    names.update(observed)
+    for field in ('retained_reads', 'retained_dependencies', 'retained_selection'):
+        names.update(selected[field])
+    require(names <= set(index) and ORIGINAL_TEST in names and leaf.SELF in names and leaf.FIXTURE in names,
             'complete original stage-38 source scope is absent')
-    return names
+    return sorted(names)
 
 
 def complete_native(authority_raw, cold_raw):
@@ -206,7 +216,7 @@ class SourceInputs:
             require(pin(self.current(name)) == native['inputs'][name],
                     'complete current native input differs: ' + name)
         current_inventory = leaf.workspace._source_files(self.current('tools/hia_selfhost_contract.py'))
-        manifest = package.manifest_names(self.current('MANIFEST.in'))
+        manifest = list(package.manifest_names(self.current('MANIFEST.in')))
         require(value['registration'] == {'source_files': list(current_inventory), 'manifest': manifest}
                 and all(current_inventory.count(name) == manifest.count(name) == 1
                         for name in (SELF, FIXTURE, ARCHIVE, *SUPPORT)),
