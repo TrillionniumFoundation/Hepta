@@ -58,8 +58,14 @@ def source_program():
     at = instruction(o, phase, at, 18, 64, 0, 0, 16, 0, 16)
     at = branch(o, phase, at, 7, 14)''')
     raw = replace_once(raw, '''    # cmpl $64, %eax
-    at = instruction(o, phase, at, 18, 32, 0, 0, 16, 0, 64)''', '''    # Minimum executable page plus the complete outside-image ABI descriptor.
-    at = instruction(o, phase, at, 18, 32, 0, 0, 16, 0, 4352)''')
+    at = instruction(o, phase, at, 18, 32, 0, 0, 16, 0, 64)
+    # jb invalid
+    at = branch(o, phase, at, 2, 14)
+    # cmpl $WIRE_LIMIT, %eax''', '''    # Minimum executable page plus the complete outside-image ABI descriptor.
+    at = instruction(o, phase, at, 18, 32, 0, 0, 16, 0, 4352)
+    # jb invalid
+    at = branch(o, phase, at, 2, 14)
+    # cmpl $WIRE_LIMIT, %eax''')
     constants = {name: getattr(scalar, name) for name in (
         'BAD', 'BUNDLE_LIMIT', 'MAPPING_BYTES', 'META', 'WIRE_LIMIT',
         'JSON_OFFSET', 'JSON_BYTES', 'WORK_OFFSET', 'WORKSPACE_BYTES',
