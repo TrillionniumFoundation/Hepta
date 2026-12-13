@@ -1,50 +1,20 @@
-# 整套 Core 闭环：精确 c703 的最短执行清单
+# HIA 整套 core 闭环计划
 
-审查对象固定为 `c70309069c56a222cd08d1cea93c6a50d159deb7`（tree `8bd22ba053564a0d85b8f9915cd90c53462cf924`），不是对正在变化的分支或当前 CI 作状态推断。原版本先列建议验收条件；本次补充下表中的原始执行记录复核与当前修复状态。未满足的退出条件继续保留。
+保留明确入口、来源依赖和退出条件；资格只属于其精确来源。CORE-01 与 CORE-02 可并行，CORE-03 消费匹配 cold/post，CORE-04 验收服务，CORE-05/06 接续真实生命周期。已经通过的门只在来源改变或具体未决风险要求时重做。
 
-**已闭合的历史问题不再列入：** authority/cold/contract 为 **1885/1884/1884**，authority 多出的 support contract 是刻意分域；漏 `cold_sha256_alias_prefix.hepta` 和旧 Worker pin 已在 c703 修复。主线/7e、旧 ce6 和旧组件回执不自动赋予 c703 完整交付资格。
+观察：2026-12-13 15:22:55 EST / 2026-12-13 20:22:55 UTC。
 
-分类：**A**＝实现已有、缺同源整链证据；**B**＝尚未闭合的实现或职责；**C**＝外部目标环境。Linux 交付按实际来源依赖推进：**01/02 可并行，03 消费匹配的 02，04 消费 03**；随后闭合 **05→06**。作者和完整语言范围 **07/08** 可并行实施；目标后端就绪后再做 **09**。任何改动产生新来源，后续资格都绑定新来源。
-
-**避免重复运行：** 02 是来源依赖，不必成为额外的一次执行。若 03 的首次普通构建已完整执行同源 cold/post 链，应直接保管并消费该原嵌套回执；第二次 public 调用只沿原有 `--reuse-cold-for-false` 机制复用，不能伪造或改标冷报告。
-
-## 原件复核后的当前状态
-
-### 新进度（2026-12-13 14:35 EST / 19:35 UTC）
-
-当前仍未完成全系统闭环。新结果各自绑定来源，不能拼成一条已通过的整套验收。
-
-| 工作 | 本轮实际结果 | 未完成范围 |
+| 工作 | 当前事实 | 下一项实际门 |
 | --- | --- | --- |
-| 1888 原生链 9edc26e5 | post、release、安装、校验、安装源码重建五阶段成功，1967.525秒；首次与重建包335935663字节及205字节回执完全同，10992全源未变 | 默认双配置与完整Worker/MCP仍未通过该新来源验收 |
-| 枚举消费者 7e59285f | 原外层成功终态已确认；root全解194成员/4434279字节，独立ELF/加载字节/5120完整RAX公式及13拒绝例复核通过 | 有限v7与x86范围；根未重新执行native |
-| 构造逻辑 A7 785af4c7 | 30源码控制、368实际native、2154 captures和15检查全通过，152.955秒；1830+3/120秒预算及物理读取检查保持 | B4组合待原900秒源码门及1830秒普通入口；B3旧超时保留 |
-| Runtime 45ce | release成功；独立保管及依赖核对通过；实际协议预检中native正常，参考程序exit2拒绝controller参数，完整1146启动0 | 正在d022完整controller链上做最小c703新来源，须单独构建/预检/协议验收 |
-| Runtime69d原件 | root全读237成员/156993655字节及141309143字节报告；112断言、十x86进程/1030观测/4120完整RAX/50有界证明记录相符；八ARM原终态和40查询相符 | ARM该组目标执行false；所选包无x86原查询文本；45ce官方CI49151425348另行观察 |
+| 1888 原生链 9edc26e5 | cold、post、发布、安装、校验、自重建及正常13产物生产已通过 | 统一最终来源的默认双配置与完整服务验收 |
+| 正常交付合并 acc84f382 | 相对9ed只6路径；4正常资产和2原完整构建文件精确合并；18来源控制通过；1888 native输入未变 | 普通入口修复收敛后进行必要整门；新默认双配置尚未启动 |
+| 普通构造 A7/B4 | A7组件368实际native、2154 captures通过；B4原900秒源码门仍timeout，普通1830秒入口未启动 | 修复多层完整reader重复构造，保留实际读取和所有原检查 |
+| Runtime a041bfc4 | 12路径最小来源修复已独立核验；原构建被8GiB OOM终止，原unit已结束；jobs=1后继执行中 | 四组原定向测试、实际release及源码/依赖身份，然后原完整协议 |
+| Runtime45ce原CI | 原run49151425348已进入in_progress，尚无conclusion | 继续原run；不继承69d的成功 |
+| 完整协议 | 45ce实际预检因controller参数不支持被拒；完整1146语料未启动；此前失败保留 | a041实际二进制合格后登记闭合profile，先正向预检再完整原门 |
+| Worker切换/退役 | selection、Store lease、GenerationLease及MCP ticket lease存在；选择记录尚未驱动真实Worker，持久release退役事务未完成 | 连接collection/Worker两个subject与原durable request owner，实际中断/重启恢复 |
 
-完整新增原件：[1888发布重建](https://github.com/TrillionniumFoundation/Hepta/tree/b1ef2b41c69e1f284205a07ce51e1d9a721efabb/docs/audit/evidence/core08-enum-1888-9edc26e5-7e59285f/post-release-continuation)、[协议两次失败](https://github.com/TrillionniumFoundation/Hepta/tree/71a2f499ba0df363592fd5eb77d0d9055e5a5cb6/docs/audit/evidence/protocol-c703-source-reference-45ce-38b4)、[Runtime官方原件](https://github.com/TrillionniumFoundation/hepta-runtime/tree/a94c88c438e4dacea9fd80e36d0eb168f50e40e1/docs/audit/evidence/runtime69d-official-audited-20261213)。
-
-根审计复核源代码、完整原输出、失败记录与机器可读进度见 [root-review-20261213-1935-38b4](../evidence/root-review-20261213-1935-38b4/README.md)。根未重新读整个335MB包，完整包字节比较由原执行owner完成。两次协议失败均保留：第一次是根观察器混淆源码摘要与ELF摘要、未启动两端；第二次才是实际CLI不支持。新的source reference不能忽略controller参数或迁移旧绿色结果。
-
-
-以下保留18:36 UTC历史基线，当前以新增进度为准。
-
-
-更新观察：2026-12-13 13:36 EST / 18:36 UTC。c703 原134文件ZIP及精确publication derivation报告已公开；根审计完整重读公开ZIP的134成员CRC、size和SHA。下列6e42后继和Runtime官方门不改标c703历史资格。
-
-**入口校正：** 前版误将保留的 `hia_native_final_release_prepare` 内层作为当前普通入口。两个正式caller实际使用 `hia_native_final_proof_consumer_prepare`，其公开prepare/main选择37路径、50关系reader。历史内层失败保留，不作为当前正式入口失败；停止为旧内层造新wrapper。以下CORE-01已改为真实当前入口。
-
-| 项目 | 已确认事实 | 剩余动作 |
-| --- | --- | --- |
-| CORE-01 | A5 0da10e04 原368次native、三图各两次/CAS与15检查PASS，144.664秒，2154 captures、10986完整源及物理身份同；20源码控制通过 | B3原source-command仍900秒超时，普通CLI未启动；60秒profile定位跨scope重复作者生成，保留每次检查与1830+3整门 |
-| CORE-02 | c703 原19 families、60阶段 cold 与 post 通过；B/M固定点及源变更控制有效 | 精确原件直接复用，不能为表格重复执行 |
-| CORE-03 | 精确6e42两默认配置完整PASS；每组native/reference为1/0，完成安装后自重建、实际pip与七CLI；公开ZIP210成员和10976完整前后源清单已由root复核 | 该默认交付阻塞已闭合；大包本体未由root重新整包读取，原c703失败与whole-delivery=false保留 |
-| CORE-04 | c703续接39语义/36新业务、11路由PASS；273原件及39 jobs/677 RPC/36原deadline已完整关联；4c4e预检11控制及实际不匹配拒绝通过 | 原1146/1040 FAIL保留；45ce显式契约四组定向Rust检查通过，release构建中，新固定binary/full protocol尚未通过 |
-| CORE-05 | ffe986离线整入口24.853秒PASS；root完整375原件160.3MB、SQLite十表122行、28请求摘要/86工件引用/分页和三次lease语义已复核 | 仍需native Worker/selector实际衔接、真实中断恢复和持久retirement；hosted策略与未决fixture保留 |
-| CORE-08 | 9edc26e5新1888来源cold完整PASS：60相位、19类双编译器、479890nodes、B/M固定点；7e592正常nominal+原7消费者内层PASS | 外层状态待AI SSH恢复对账；新1888 post、普通发布/安装后重建、双默认分发及公共v7入口仍待独立门 |
-| CORE-06/07/09 | 本次有限门不扩大其资格 | 保留持久retirement、作者工具与全部目标平台各自退出条件 |
-
-c703 source-generation preparation的11调用与CORE-01的14图ordinary prepare是不同入口。精确c703较窄范围的通过不因cfa不同入口失败而失效，也不自动赋予cfa或修复后继资格。根审计完整读取原chain/build/default失败报告和独立复核；记录定位与摘要见主审计JSON的 `larger_native_integration.retained_c703_original_qualification_review`。原链仍明确whole-native-delivery、whole-stack-HIA、production均为false。
+独立复核和原失败记录见[当前证据索引](../evidence/root-review-20261213-2022-38b4/README.md)。main最近只读观察仍为Hepta f501602a、Runtime388d6685；候选资格不代表已经合入或生产启用。
 
 ## CORE-01 · A · 完成 ordinary native prepare 的真实整入口
 
@@ -68,7 +38,7 @@ HIA冷构建、冷调度器、原/修改编译器链和source-bootstrap入口已
 
 **入口/证据：** [docs/HIA_NATIVE_SELFHOST_METADATA.json](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/docs/HIA_NATIVE_SELFHOST_METADATA.json) — /required_replay; /native_cold_qualification; /native_source_bootstrap; /native_delivery_status/final_native_only_cold_install_rebuild_and_interface_gates_required；[tools/hia_native_encoder_profile.py](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/tools/hia_native_encoder_profile.py) — --current-contract（只证明当前contract，不代表cold）；[examples/hia_bootstrap/cold_source_bootstrap_entry.hepta](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/examples/hia_bootstrap/cold_source_bootstrap_entry.hepta) — hia-source-bootstrap。
 
-**依赖：** CORE-01。
+**依赖：** 可与 CORE-01 并行；使用自己的完整匹配来源及实际 cold/post 回执。9ed 已独立完成；来源依赖不要求重复执行。
 
 **最小动作：** 依required_replay调用 hia-cold-build、hia-cold，再由同一次真实cold产物进入 hia-source-bootstrap；使用完整当前authority及实际B3。
 
