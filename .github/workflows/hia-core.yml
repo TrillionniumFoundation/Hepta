@@ -273,11 +273,13 @@ jobs:
       - name: HIA-owned scalar leaf frame, independent bytes and full-RAX gates
         env:
           HEPTA_HIA_SOURCE_BUILD_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_LEAF_V2_EVIDENCE: ${{ runner.temp }}/hia-leaf-v2-fixture
         run: >-
           python -B tools/run_hia_unittest_gate.py
           tests.test_hia_scalar_leaf_native
           tests.test_hia_scalar_leaf_frame_native
           tests.test_hia_agent_native_scalar_leaf
+          tests.test_hia_scalar_leaf_immediates_native
       - name: Native applications and actual Core memory controls
         run: |
           python -B - <<'PYTEST'
@@ -938,6 +940,7 @@ jobs:
             ${{ runner.temp }}/hia-language.assertions.json
             ${{ runner.temp }}/hia-language.evidence/
             ${{ runner.temp }}/hia-language.json
+            ${{ runner.temp }}/hia-leaf-v2-fixture/
             ${{ runner.temp }}/hia-llvm.asc
             ${{ runner.temp }}/hia-module-projects/
             ${{ runner.temp }}/hia-nominal-fixture/

@@ -16,6 +16,12 @@ CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
 PROFILE = 'selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
+    'docs/HIA_NATIVE_SCALAR_LEAF_IMMEDIATES_V2.md',
+    'examples/hia_bootstrap/scalar_leaf_immediates_native.hepta',
+    'tools/generate_hia_scalar_leaf_immediates_native.py',
+    'tools/hia_scalar_leaf_immediates_policy.py',
+    'tools/build_hia_scalar_leaf_immediates_native.py',
+    'tests/test_hia_scalar_leaf_immediates_native.py',
     'docs/HIA_AGENT_SELFHOST_SCALAR_LEAF_V1.md',
     'tests/test_hia_agent_native_scalar_leaf.py',
     'docs/HIA_NATIVE_SCALAR_LEAF_V1.md',
@@ -867,6 +873,30 @@ def file_digests(root=ROOT):
 
 def support_contract(root=ROOT):
     return {
+        'native_scalar_leaf_immediates': {
+            'profile': 'hepta.hia.native-pure-u8-leaf-producer.x86_64.v2',
+            'source': 'examples/hia_bootstrap/scalar_leaf_immediates_native.hepta',
+            'target': 'x86_64-unknown-linux-gnu',
+            'wire_magic': 'HIALFV02',
+            'manifest_schema': 'hepta.hia.native-scalar-leaf-producer.v2',
+            'selection': 'separate explicit API and v2 operator manifest; v1 unchanged',
+            'plan_schema': 'hepta.hia.scalar-leaf-plan.v2',
+            'scalar_instruction_profile': 'hia.safe-core.pure-u8-scalar-leaf.immediate-alu.v1',
+            'constant_forms': ['materialize64', 'embedded_only'],
+            'operation_forms': ['register', 'rhs_simm8', 'rhs_simm32'],
+            'immediate_operations': ['int.add.wrap', 'int.sub.wrap', 'bit.and', 'bit.or', 'bit.xor'],
+            'signed_immediate_literal_ranges': {'rhs_simm8': [0, 127], 'rhs_simm32': [0, 255]},
+            'maximum_operations': 64, 'output_bytes': 4096, 'workspace_bytes': 4096,
+            'native_owners': ['frame and form admission', 'inclusive register lifetimes',
+                              'all embedded-constant uses', 'instruction and ELF bytes'],
+            'hosted_owners': ['public Core admission', 'explicit-plan serialization',
+                              'source and executable custody', 'build and installation'],
+            'independent_final_byte_proof_required_before_execution': True,
+            'plan_search_or_register_allocation': False,
+            'mcp_profile_added_or_default_changed': False,
+            'support_declaration_is_execution_evidence': False,
+            'whole_compiler_soundness_or_performance_superiority_proved': False,
+        },
         'native_static_elf_linker': {
             'profile': 'hepta.hia.elf-static-linker.v2-common-data',
             'source': 'examples/hia_bootstrap/elf_static_linker.hepta',
