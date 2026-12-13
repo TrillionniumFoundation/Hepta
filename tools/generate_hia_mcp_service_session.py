@@ -83,15 +83,22 @@ def service_session(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         if session_get(w, 56) == 0:
             return tool_missing(o, session_id(s, o, w))
         # The independent SDK owns typed envelope and known-field admission.
-        # Preserve its raw argument span; schema, canonical Value projection,
-        # the serialized argument bound and owner admission remain mandatory.
+        # Known HIA tools also require the original complete wire admission
+        # before any schema, canonical Value, audit or job-owner dispatch.
+        # The SDK's additional history tools retain their separate policy.
+        if session_get(w, 56) <= 11:
+            if session_hia_wire(s, o, w, 5, session_get(w, 56)) == 0:
+                return tool_wire(o, session_id(s, o, w))
         return session_dispatch(o, w, 2, modern)
     if role == 8:
         uri = session_get(w, 48)
         if session_hia_uri(s, span_at(uri)) == 0:
             return session_nonhia(s, o, w, modern)
-        # The SDK has already supplied a typed URI span. Resource policy is
-        # enforced after the owner assembles its canonical resource arguments.
+        # The SDK has already supplied a typed URI span.
+        # Admit the original whole HIA wire before resource arguments are
+        # assembled; the later URI and owner policies remain mandatory.
+        if session_hia_wire(s, o, w, 8, 0) == 0:
+            return resource_wire(o, session_id(s, o, w))
         return session_dispatch(o, w, 5, modern)
     return session_method(s, o, w)
 
@@ -252,6 +259,28 @@ def session_nonhia(s:readbuf, o:mutbuf, w:mutbuf, modern:u64) -> u32:
         store(o, at + index, byte(s, start + index))
         index = index + 1
     return string_error_close(o, at + size)
+
+def session_hia_wire(s:readbuf, o:mutbuf, w:mutbuf, role:u64, tool:u64) -> u64:
+    result = widen(route(s, o, w))
+    if result != 88:
+        return 0
+    if get(o, 8) != role or get(o, 80) != 0:
+        return 0
+    if role == 5 and get(o, 56) != tool:
+        return 0
+    if get(o, 16) != choose(session_get(w, 64) == 1, 3, 4):
+        return 0
+    id = session_get(w, 24)
+    if get(o, 24) != span_at(id) or get(o, 32) != span_size(id):
+        return 0
+    params = session_get(w, 40)
+    if get(o, 40) != span_at(params) or get(o, 48) != span_size(params):
+        return 0
+    arguments = session_get(w, 48)
+    argument_at = choose(arguments == 0, 0, span_at(arguments))
+    if get(o, 64) != argument_at or get(o, 72) != span_size(arguments):
+        return 0
+    return 1
 '''
 
 
