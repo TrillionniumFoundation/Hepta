@@ -4,12 +4,25 @@
   "user_timezone": "America/New_York",
   "all_goal_blockers_closed": false,
   "main_observations": {
-    "Hepta": "4eb5d1242f49745f5bceb2134e2db5f189952478",
-    "hepta-runtime": "13867ae583a924c8b969216fb89fe423967b6cda",
+    "Hepta": "44db61ca06b9094353f4294f667818fd7a178c40",
+    "hepta-runtime": "388d6685cab454080ddbe18b1998600a28bb0060",
     "latest_root_head_recheck": {
-      "utc": "2026-12-13 12:20:53 UTC",
-      "hepta": "4eb5d1242f49745f5bceb2134e2db5f189952478",
-      "runtime": "13867ae583a924c8b969216fb89fe423967b6cda"
+      "utc": "2026-12-13 12:43:31 UTC",
+      "hepta": "44db61ca06b9094353f4294f667818fd7a178c40",
+      "runtime": "388d6685cab454080ddbe18b1998600a28bb0060",
+      "hepta_tree": "c13edbbf427c654d3bb57204d96d7ae7f738225a",
+      "runtime_tree": "ec4119c4fe1e2890d67b642d302bcba87c85f170",
+      "qualified_candidate_tree_match": {
+        "hepta": "ac8d09cc80808d2e6bbbe22e47b9f6d0f0426db6",
+        "runtime": "07924d0829d47ad5c2bc30ec4fda80b7415c4c81"
+      },
+      "performed_by_this_root": false,
+      "later_7e_e2_40ae_merged": false,
+      "runtime_original_official_five_runs_pass": true
+    },
+    "earlier_baseline": {
+      "Hepta": "4eb5d1242f49745f5bceb2134e2db5f189952478",
+      "hepta-runtime": "13867ae583a924c8b969216fb89fe423967b6cda"
     }
   },
   "common_candidate": {
@@ -1641,7 +1654,12 @@
     {
       "id": "B03",
       "title": "Whole native product closure",
-      "status": "open"
+      "status": "open",
+      "closure_plan_source": "c70309069c56a222cd08d1cea93c6a50d159deb7",
+      "closure_plan_path": "docs/audit/plans/CORE_CLOSURE_PLAN_C703_38B4.md",
+      "current_larger_metadata_same_at_cfa": true,
+      "ordinary_prepare_cfa": "isolated source preparation started; no qualification result yet",
+      "existing_c703_original_receipts": "located; independent review in progress, presence alone is not PASS"
     },
     {
       "id": "B04",
@@ -1663,17 +1681,54 @@
     {
       "id": "B06",
       "title": "General performance superiority",
-      "status": "not_established"
+      "status": "not_established",
+      "literal_goal": "Strict performance superiority for every program and device is not established and cannot be guaranteed just by selecting a source language.",
+      "next_actions": [
+        "Select actual workload/target/ABI and preserve exact C++/Rust optimized baselines and original callers.",
+        "Measure paired outcomes on controlled hardware with equal observable behavior; retain variation and confidence intervals.",
+        "Report one-time search/proof/build/deployment cost and recurring runtime separately, with a declared amortization horizon."
+      ],
+      "closure_criteria": "A scoped, reproducible workload-specific advantage with equivalent semantics and ABI; this does not close the user's unqualified all-programs claim."
     },
     {
       "id": "B07",
       "title": "Whole-language and checker soundness",
-      "status": "open"
+      "status": "open",
+      "bounded_arm_source": "7e9761f656f1ebb271f60927faa6514afbc70fcd",
+      "source_artifacts_read": [
+        "hepta/hia_arm64_object_format.py",
+        "hepta/hia_arm64_object_validation.py",
+        "hepta/hia_arm64_object_machine.py"
+      ],
+      "modeled_arm_profile": "one function/block; at most 6 u8/u32/u64 parameters, one result and 64 const/wrapping arithmetic operations",
+      "stack_assumption_bytes": 576,
+      "object_checker_final_image_checked": false,
+      "object_checker_loaded_image_checked": false,
+      "next_exit_conditions": [
+        "Bind an explicit ARM execution-before-authorization gate to proven Core, target/ABI, checker and actual final/loaded subject; retain object-only refusal rules.",
+        "Establish implementation-to-model refinement or independently checkable certificates for actual decoder, Core evaluator and machine transitions.",
+        "Compose specification, transformation, encoding, linking, loading and caller/OS assumptions for only the claimed language and target scope."
+      ]
     },
     {
       "id": "B08",
       "title": "NDU net macro benefit",
-      "status": "open"
+      "status": "open",
+      "current_implementation": "Bounded ranking/evaluation and native HIA evaluator exist; an advantage for the complete macro policy has not been established.",
+      "next_actions": [
+        "Instrument each original provider and tool attempt with request identity, monotonic timing and available provider usage; preserve unknown costs as unknown.",
+        "Freeze representative tasks and success criteria, compare with ordinary/greedy policies under identical budgets and candidate information, and separate training from held-out evaluation.",
+        "Measure generated-code behavior/performance separately from Agent scheduling overhead; include failed searches and all one-time optimization costs.",
+        "Admit a net-benefit claim only for the stated workload and amortization horizon after correctness and measurement criteria pass."
+      ],
+      "closure_criteria": "Predeclared held-out campaign with a qualified baseline, complete authenticated cost observations, matched budgets and independently retained outcomes; no universal optimizer superiority claim.",
+      "latest_actual_union_metric": {
+        "name": "artifact_bytes",
+        "baseline": 13168,
+        "candidate": 13168,
+        "outcome": "unchanged",
+        "NDU_macro_causation": false
+      }
     },
     {
       "id": "B09",
@@ -1688,12 +1743,24 @@
     {
       "id": "B11",
       "title": "Selfhost and Agent access to low-overhead leaf plans",
-      "status": "common_7e_and_40ae_local_union_pass_full_Rust_v1_14_failures_environment_and_test_fixture_successor_in_progress_official_pending"
+      "status": "common_7e_40ae_local_union_pass_119f_all_features_2781_pass_no_default_running_original_40ae_fail_preserved_official_pending"
     },
     {
       "id": "B12",
       "title": "Native CLI new backend and target synchronization",
       "status": "closed_bounded_qualified_and_merged"
+    },
+    {
+      "id": "B13",
+      "title": "Current session default HIA discovery deployment",
+      "status": "CLOSED_BOUNDED_CURRENT_READONLY_DISCOVERY_DIAGNOSED",
+      "observed_request_id": "hia_288457d6c23f4c0e6679a7d67014a8f92c05fc3a62a0d8a5eef20c8862ab75c4",
+      "original_job": "1a1be0a6eb4-138b0-7f7",
+      "original_terminal": "failed exit127 missing pinned interpreter",
+      "current_filesystem_state": "pinned interpreter and sources currently present",
+      "next_action": "Read current allowed profile/install identities and prepare a separately qualified matching installation/configuration repair without replaying or relabelling the original request.",
+      "closure": "A distinct read-only request under the same pinned profile completed; the original 8192-byte manifest request retains its historical failed launch. No deployment or permissions changed.",
+      "remaining": "Deployment of current new capabilities belongs to B10; no general runtime or native execution qualification is inferred."
     }
   ],
   "common_local_qualification": {
@@ -1939,7 +2006,7 @@
     "scoped_api_equals_worker_cli": true,
     "old_1a55_producer_reused": false
   },
-  "observation_utc": "2026-12-13 12:42:30 UTC",
+  "observation_utc": "2026-12-13 13:21:09 UTC",
   "evidence": {
     "common_linux_commit": "ee2466f8e22d1301b80c9b162a94a1dcab600daf",
     "common_linux_summary_sha256": "915e73c0e70f66e2aa080f8d5e7953b7dba6a9dda48599b48e07464bff8219d2",
@@ -2332,6 +2399,1611 @@
           "workflow_id": 372714241
         }
       ]
+    },
+    "current_1243_snapshot": {
+      "schema": "hepta.audit.original-ci-readonly-refresh.v1",
+      "observation_started_utc": "2026-12-13 12:42:26 UTC",
+      "observation_finished_utc": "2026-12-13 12:43:31 UTC",
+      "actions": {
+        "github_reads_only": true,
+        "rerun": false,
+        "cancel": false,
+        "ref_write": false,
+        "native_or_solver": false
+      },
+      "main": {
+        "TrillionniumFoundation/Hepta": {
+          "ref": "refs/heads/main",
+          "sha": "44db61ca06b9094353f4294f667818fd7a178c40",
+          "tree": "c13edbbf427c654d3bb57204d96d7ae7f738225a",
+          "parents": [
+            "4eb5d1242f49745f5bceb2134e2db5f189952478",
+            "ac8d09cc80808d2e6bbbe22e47b9f6d0f0426db6"
+          ],
+          "commit_date": "2026-12-13T12:26:46Z",
+          "message": "Merge qualified bounded HIA native leaf and selfhost integration (#1299)\n\nAccept the fixed ac8 source tree after original PR Core/formal/NDU and paired Runtime 079 common/audited/full CI passed. Preserve the original push deadline failure and shared-execution retention limitation in the PR audit. This merge does not activate production or qualify later immediate-v2/ARM/preflight candidates."
+        },
+        "TrillionniumFoundation/hepta-runtime": {
+          "ref": "refs/heads/main",
+          "sha": "388d6685cab454080ddbe18b1998600a28bb0060",
+          "tree": "ec4119c4fe1e2890d67b642d302bcba87c85f170",
+          "parents": [
+            "13867ae583a924c8b969216fb89fe423967b6cda",
+            "07924d0829d47ad5c2bc30ec4fda80b7415c4c81"
+          ],
+          "commit_date": "2026-12-13T12:26:57Z",
+          "message": "Merge qualified HIA native leaf integration and bounded harness lifecycle (#461)\n\nOriginal common, audited, helper, hygiene and complete Rust CI passed for exact 079 and its prospective merge. Both feature modes used isolated nextest processes, one thread and zero retries; original skips and shared-execution byte-retention limitation remain explicit. This source merge does not change installed production configuration or qualify subsequent ARM/retention candidates."
+        }
+      },
+      "pull_requests": {
+        "TrillionniumFoundation/Hepta#1301": {
+          "number": 1301,
+          "head": "e2cd33240dcf50f92512ccdb38bd4916fcf92706",
+          "head_ref": "audit/hia-retained-worker-role-20261213-38b4",
+          "base": "4eb5d1242f49745f5bceb2134e2db5f189952478",
+          "base_ref": "main",
+          "state": "open",
+          "draft": true,
+          "merged": false,
+          "mergeable": true,
+          "mergeable_state": "unstable",
+          "merge_commit_sha": "2e325cdc89355ae506a0868305010522a1f82176",
+          "updated_at": "2026-12-13T12:21:54Z"
+        },
+        "TrillionniumFoundation/hepta-runtime#462": {
+          "number": 462,
+          "head": "40ae83582389a2879a5c0d8299819a2046021a4e",
+          "head_ref": "audit/hia-common-arm-leaf-20261213-38b4",
+          "base": "13867ae583a924c8b969216fb89fe423967b6cda",
+          "base_ref": "main",
+          "state": "open",
+          "draft": true,
+          "merged": false,
+          "mergeable": true,
+          "mergeable_state": "unstable",
+          "merge_commit_sha": "a5c9bc1e108a4e551d04807d1193816ec0848358",
+          "updated_at": "2026-12-13T11:36:11Z"
+        }
+      },
+      "original_runs": [
+        {
+          "group": "hepta_e2_push",
+          "repository": "TrillionniumFoundation/Hepta",
+          "id": 49107464107,
+          "name": "HIA formal and final machine bytes",
+          "event": "push",
+          "status": "queued",
+          "conclusion": null,
+          "head_sha": "e2cd33240dcf50f92512ccdb38bd4916fcf92706",
+          "head_branch": "audit/hia-retained-worker-role-20261213-38b4",
+          "run_attempt": 1,
+          "created_at": "2026-12-13T12:06:27Z",
+          "updated_at": "2026-12-13T12:06:27Z",
+          "html_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49107464107"
+        },
+        {
+          "group": "hepta_e2_push",
+          "repository": "TrillionniumFoundation/Hepta",
+          "id": 49107464052,
+          "name": "HIA Core-only",
+          "event": "push",
+          "status": "queued",
+          "conclusion": null,
+          "head_sha": "e2cd33240dcf50f92512ccdb38bd4916fcf92706",
+          "head_branch": "audit/hia-retained-worker-role-20261213-38b4",
+          "run_attempt": 1,
+          "created_at": "2026-12-13T12:06:26Z",
+          "updated_at": "2026-12-13T12:06:26Z",
+          "html_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49107464052"
+        },
+        {
+          "group": "hepta_e2_pr",
+          "repository": "TrillionniumFoundation/Hepta",
+          "id": 49107468988,
+          "name": "HIA Core-only",
+          "event": "pull_request",
+          "status": "queued",
+          "conclusion": null,
+          "head_sha": "e2cd33240dcf50f92512ccdb38bd4916fcf92706",
+          "head_branch": "audit/hia-retained-worker-role-20261213-38b4",
+          "run_attempt": 1,
+          "created_at": "2026-12-13T12:06:30Z",
+          "updated_at": "2026-12-13T12:06:30Z",
+          "html_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49107468988"
+        },
+        {
+          "group": "hepta_e2_pr",
+          "repository": "TrillionniumFoundation/Hepta",
+          "id": 49107469194,
+          "name": "HIA NDU feedback mechanism gates (research)",
+          "event": "pull_request",
+          "status": "queued",
+          "conclusion": null,
+          "head_sha": "e2cd33240dcf50f92512ccdb38bd4916fcf92706",
+          "head_branch": "audit/hia-retained-worker-role-20261213-38b4",
+          "run_attempt": 1,
+          "created_at": "2026-12-13T12:06:30Z",
+          "updated_at": "2026-12-13T12:06:30Z",
+          "html_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49107469194"
+        },
+        {
+          "group": "hepta_e2_pr",
+          "repository": "TrillionniumFoundation/Hepta",
+          "id": 49107468836,
+          "name": "HIA formal and final machine bytes",
+          "event": "pull_request",
+          "status": "queued",
+          "conclusion": null,
+          "head_sha": "e2cd33240dcf50f92512ccdb38bd4916fcf92706",
+          "head_branch": "audit/hia-retained-worker-role-20261213-38b4",
+          "run_attempt": 1,
+          "created_at": "2026-12-13T12:06:30Z",
+          "updated_at": "2026-12-13T12:06:30Z",
+          "html_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49107468836"
+        },
+        {
+          "group": "hepta_7e_pr",
+          "repository": "TrillionniumFoundation/Hepta",
+          "id": 49103775000,
+          "name": "HIA Core-only",
+          "event": "pull_request",
+          "status": "queued",
+          "conclusion": null,
+          "head_sha": "7e9761f656f1ebb271f60927faa6514afbc70fcd",
+          "head_branch": "audit/hia-retained-worker-role-20261213-38b4",
+          "run_attempt": 1,
+          "created_at": "2026-12-13T11:26:38Z",
+          "updated_at": "2026-12-13T11:26:38Z",
+          "html_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49103775000"
+        },
+        {
+          "group": "hepta_7e_pr",
+          "repository": "TrillionniumFoundation/Hepta",
+          "id": 49103774972,
+          "name": "HIA formal and final machine bytes",
+          "event": "pull_request",
+          "status": "queued",
+          "conclusion": null,
+          "head_sha": "7e9761f656f1ebb271f60927faa6514afbc70fcd",
+          "head_branch": "audit/hia-retained-worker-role-20261213-38b4",
+          "run_attempt": 1,
+          "created_at": "2026-12-13T11:26:38Z",
+          "updated_at": "2026-12-13T11:26:38Z",
+          "html_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49103774972"
+        },
+        {
+          "group": "hepta_7e_pr",
+          "repository": "TrillionniumFoundation/Hepta",
+          "id": 49103774982,
+          "name": "HIA NDU feedback mechanism gates (research)",
+          "event": "pull_request",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "7e9761f656f1ebb271f60927faa6514afbc70fcd",
+          "head_branch": "audit/hia-retained-worker-role-20261213-38b4",
+          "run_attempt": 1,
+          "created_at": "2026-12-13T11:26:38Z",
+          "updated_at": "2026-12-13T11:39:02Z",
+          "html_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49103774982"
+        },
+        {
+          "group": "runtime_40ae_pr",
+          "repository": "TrillionniumFoundation/hepta-runtime",
+          "id": 49104667579,
+          "name": "HIA native helper contract",
+          "event": "pull_request",
+          "status": "queued",
+          "conclusion": null,
+          "head_sha": "40ae83582389a2879a5c0d8299819a2046021a4e",
+          "head_branch": "audit/hia-common-arm-leaf-20261213-38b4",
+          "run_attempt": 1,
+          "created_at": "2026-12-13T11:36:14Z",
+          "updated_at": "2026-12-13T11:36:14Z",
+          "html_url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49104667579"
+        },
+        {
+          "group": "runtime_40ae_pr",
+          "repository": "TrillionniumFoundation/hepta-runtime",
+          "id": 49104667596,
+          "name": "HIA common candidate native integration",
+          "event": "pull_request",
+          "status": "queued",
+          "conclusion": null,
+          "head_sha": "40ae83582389a2879a5c0d8299819a2046021a4e",
+          "head_branch": "audit/hia-common-arm-leaf-20261213-38b4",
+          "run_attempt": 1,
+          "created_at": "2026-12-13T11:36:14Z",
+          "updated_at": "2026-12-13T11:36:14Z",
+          "html_url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49104667596"
+        },
+        {
+          "group": "runtime_40ae_pr",
+          "repository": "TrillionniumFoundation/hepta-runtime",
+          "id": 49104667576,
+          "name": "HIA audited candidate native integration",
+          "event": "pull_request",
+          "status": "queued",
+          "conclusion": null,
+          "head_sha": "40ae83582389a2879a5c0d8299819a2046021a4e",
+          "head_branch": "audit/hia-common-arm-leaf-20261213-38b4",
+          "run_attempt": 1,
+          "created_at": "2026-12-13T11:36:14Z",
+          "updated_at": "2026-12-13T11:36:14Z",
+          "html_url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49104667576"
+        },
+        {
+          "group": "runtime_40ae_pr",
+          "repository": "TrillionniumFoundation/hepta-runtime",
+          "id": 49104667581,
+          "name": "Repository Hygiene",
+          "event": "pull_request",
+          "status": "queued",
+          "conclusion": null,
+          "head_sha": "40ae83582389a2879a5c0d8299819a2046021a4e",
+          "head_branch": "audit/hia-common-arm-leaf-20261213-38b4",
+          "run_attempt": 1,
+          "created_at": "2026-12-13T11:36:14Z",
+          "updated_at": "2026-12-13T11:36:16Z",
+          "html_url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49104667581"
+        },
+        {
+          "group": "runtime_40ae_pr",
+          "repository": "TrillionniumFoundation/hepta-runtime",
+          "id": 49104667612,
+          "name": "Hepta Runtime CI",
+          "event": "pull_request",
+          "status": "queued",
+          "conclusion": null,
+          "head_sha": "40ae83582389a2879a5c0d8299819a2046021a4e",
+          "head_branch": "audit/hia-common-arm-leaf-20261213-38b4",
+          "run_attempt": 1,
+          "created_at": "2026-12-13T11:36:14Z",
+          "updated_at": "2026-12-13T11:36:26Z",
+          "html_url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49104667612"
+        }
+      ],
+      "queue_inspection": {
+        "run_id": 49107468988,
+        "head_sha": "e2cd33240dcf50f92512ccdb38bd4916fcf92706",
+        "jobs": [
+          {
+            "id": 151059280439,
+            "name": "native",
+            "status": "queued",
+            "conclusion": null,
+            "created_at": "2026-12-13T12:06:30Z",
+            "api_started_at": "2026-12-13T12:06:30Z",
+            "completed_at": null,
+            "labels": [
+              "ubuntu-latest"
+            ],
+            "runner_id": 0,
+            "runner_name": "",
+            "runner_group_id": 0,
+            "runner_group_name": "",
+            "steps": [],
+            "head_sha": "e2cd33240dcf50f92512ccdb38bd4916fcf92706"
+          },
+          {
+            "id": 151059280878,
+            "name": "source",
+            "status": "queued",
+            "conclusion": null,
+            "created_at": "2026-12-13T12:06:31Z",
+            "api_started_at": "2026-12-13T12:06:31Z",
+            "completed_at": null,
+            "labels": [
+              "ubuntu-latest"
+            ],
+            "runner_id": 0,
+            "runner_name": "",
+            "runner_group_id": 0,
+            "runner_group_name": "",
+            "steps": [],
+            "head_sha": "e2cd33240dcf50f92512ccdb38bd4916fcf92706"
+          }
+        ],
+        "workflow_ref": "e2cd33240dcf50f92512ccdb38bd4916fcf92706",
+        "workflow_path": ".github/workflows/hia-core.yml",
+        "explicit_concurrency_key_present": false,
+        "interpretation": "Two jobs already exist and remain queued with ubuntu-latest labels, runner_id=0, empty runner names and no steps. API started_at equals creation time but does not establish runner execution. About 37 minutes elapsed since creation at this observation. Workflow contains no explicit concurrency block. The response does not expose the scheduler's cause; runner availability, account limits or other organization-level constraints are not inferred.",
+        "root_cause_established": false
+      },
+      "source_boundaries": {
+        "runtime_pr_462_advanced_from_40ae": false,
+        "original_7e_runs_not_transferred_to_e2": true,
+        "main_merges_have_exact_ac8_and_079_trees": true,
+        "merge_commit_messages_are_author_statements_not_independent_full_CI_qualification": true,
+        "mergeability_observation_note": "The normalized PR metadata read earlier returned mergeable=false. A later raw GET in this same observation returned true/unstable. Both raw responses are retained in function stores; no merge was attempted."
+      }
+    },
+    "merged_079_original": {
+      "evidence_sha256": "dbcb21607d0ea3416df882ca92c0c3c056b435162fb52e18715afd4868aa1634",
+      "report": {
+        "schema": "hepta.audit.original-079-ci-and-actual-merge.v1",
+        "observation_started_utc": "2026-12-13 12:45:48 UTC",
+        "observation_finished_utc": "2026-12-13 12:47:36 UTC",
+        "read_only": true,
+        "rerun": false,
+        "cancel": false,
+        "ref_write": false,
+        "original_runs": [
+          {
+            "id": 49090454954,
+            "name": "HIA common candidate native integration",
+            "head_sha": "07924d0829d47ad5c2bc30ec4fda80b7415c4c81",
+            "event": "pull_request",
+            "run_attempt": 1,
+            "status": "completed",
+            "conclusion": "success",
+            "created_at": "2026-12-13T09:03:23Z",
+            "updated_at": "2026-12-13T11:08:13Z",
+            "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49090454954",
+            "jobs": [
+              {
+                "id": 151005521556,
+                "name": "Fixed candidate cold, language, MCP and native lease integration",
+                "status": "completed",
+                "conclusion": "success",
+                "head_sha": "07924d0829d47ad5c2bc30ec4fda80b7415c4c81",
+                "started_at": "2026-12-13T10:58:12Z",
+                "completed_at": "2026-12-13T11:08:13Z",
+                "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49090454954/job/151005521556",
+                "all_reported_steps_conclusions": [
+                  {
+                    "number": 1,
+                    "name": "Set up job",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 2,
+                    "name": "Checkout exact Runtime candidate",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 3,
+                    "name": "Checkout the frozen Hepta candidate",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 4,
+                    "name": "Restore original reviewed catalog checker source",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 5,
+                    "name": "Preserve candidate source identities",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 6,
+                    "name": "Install qualification Python",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 7,
+                    "name": "Install native prerequisites and real OpenSSH",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 8,
+                    "name": "Reject foreign cold sources and cached or hidden import substitutions",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 9,
+                    "name": "Install pinned Runtime toolchain",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 10,
+                    "name": "Build the exact Runtime candidate",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 11,
+                    "name": "Original source-only cold replay with unchanged 180-second budget",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 12,
+                    "name": "Language qualification from the same Hepta source",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 13,
+                    "name": "Real stdio MCP, SSH worker, native image and consumer lifecycle",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 14,
+                    "name": "Preserve original stage outcomes",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 15,
+                    "name": "Retain raw qualification reports, source exports and MCP records",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 28,
+                    "name": "Post Install qualification Python",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 29,
+                    "name": "Post Checkout the frozen Hepta candidate",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 30,
+                    "name": "Post Checkout exact Runtime candidate",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 31,
+                    "name": "Complete job",
+                    "status": "completed",
+                    "conclusion": "success"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": 49090454977,
+            "name": "HIA audited candidate native integration",
+            "head_sha": "07924d0829d47ad5c2bc30ec4fda80b7415c4c81",
+            "event": "pull_request",
+            "run_attempt": 1,
+            "status": "completed",
+            "conclusion": "success",
+            "created_at": "2026-12-13T09:03:23Z",
+            "updated_at": "2026-12-13T11:21:14Z",
+            "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49090454977",
+            "jobs": [
+              {
+                "id": 151005521564,
+                "name": "Audited candidate cold, language, MCP and native lease integration",
+                "status": "completed",
+                "conclusion": "success",
+                "head_sha": "07924d0829d47ad5c2bc30ec4fda80b7415c4c81",
+                "started_at": "2026-12-13T10:59:54Z",
+                "completed_at": "2026-12-13T11:21:13Z",
+                "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49090454977/job/151005521564",
+                "all_reported_steps_conclusions": [
+                  {
+                    "number": 1,
+                    "name": "Set up job",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 2,
+                    "name": "Checkout exact Runtime candidate",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 3,
+                    "name": "Checkout the frozen Hepta candidate",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 4,
+                    "name": "Restore original reviewed catalog checker source",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 5,
+                    "name": "Preserve candidate source identities",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 6,
+                    "name": "Install qualification Python",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 7,
+                    "name": "Install native prerequisites and real OpenSSH",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 8,
+                    "name": "Reject foreign cold sources and cached or hidden import substitutions",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 9,
+                    "name": "Install pinned Runtime toolchain",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 10,
+                    "name": "Build the exact Runtime candidate",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 11,
+                    "name": "Original source-only cold replay with unchanged 180-second budget",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 12,
+                    "name": "Language qualification from the same Hepta source",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 13,
+                    "name": "Real stdio MCP, SSH worker, native image and consumer lifecycle",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 14,
+                    "name": "Preserve original stage outcomes",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 15,
+                    "name": "Retain raw qualification reports, source exports and MCP records",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 28,
+                    "name": "Post Install qualification Python",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 29,
+                    "name": "Post Checkout the frozen Hepta candidate",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 30,
+                    "name": "Post Checkout exact Runtime candidate",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 31,
+                    "name": "Complete job",
+                    "status": "completed",
+                    "conclusion": "success"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": 49090454966,
+            "name": "HIA native helper contract",
+            "head_sha": "07924d0829d47ad5c2bc30ec4fda80b7415c4c81",
+            "event": "pull_request",
+            "run_attempt": 1,
+            "status": "completed",
+            "conclusion": "success",
+            "created_at": "2026-12-13T09:03:23Z",
+            "updated_at": "2026-12-13T11:14:06Z",
+            "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49090454966",
+            "jobs": [
+              {
+                "id": 151005521696,
+                "name": "Exact-source HIA provider and catalog controls",
+                "status": "completed",
+                "conclusion": "success",
+                "head_sha": "07924d0829d47ad5c2bc30ec4fda80b7415c4c81",
+                "started_at": "2026-12-13T11:00:32Z",
+                "completed_at": "2026-12-13T11:14:06Z",
+                "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49090454966/job/151005521696",
+                "all_reported_steps_conclusions": [
+                  {
+                    "number": 1,
+                    "name": "Set up job",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 2,
+                    "name": "Checkout exact candidate",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 3,
+                    "name": "Retain original source identity",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 4,
+                    "name": "Install pinned Rust toolchain",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 5,
+                    "name": "Check original source formatting",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 6,
+                    "name": "HIA provider and schema controls with all features",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 7,
+                    "name": "HIA provider and schema controls without remote filesystem",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 8,
+                    "name": "Confirm tested source remains unchanged",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 9,
+                    "name": "Retain original logs and source identity",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 18,
+                    "name": "Post Checkout exact candidate",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 19,
+                    "name": "Complete job",
+                    "status": "completed",
+                    "conclusion": "success"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": 49090454959,
+            "name": "Repository Hygiene",
+            "head_sha": "07924d0829d47ad5c2bc30ec4fda80b7415c4c81",
+            "event": "pull_request",
+            "run_attempt": 1,
+            "status": "completed",
+            "conclusion": "success",
+            "created_at": "2026-12-13T09:03:23Z",
+            "updated_at": "2026-12-13T11:04:12Z",
+            "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49090454959",
+            "jobs": [
+              {
+                "id": 151005524273,
+                "name": "repository-hygiene",
+                "status": "completed",
+                "conclusion": "success",
+                "head_sha": "07924d0829d47ad5c2bc30ec4fda80b7415c4c81",
+                "started_at": "2026-12-13T11:00:56Z",
+                "completed_at": "2026-12-13T11:04:11Z",
+                "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49090454959/job/151005524273",
+                "all_reported_steps_conclusions": [
+                  {
+                    "number": 1,
+                    "name": "Set up job",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 2,
+                    "name": "Checkout exact source and retained history",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 3,
+                    "name": "Verify exact checkout",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 4,
+                    "name": "Verify complete historical source custody",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 5,
+                    "name": "Both bridge entry points and standalone deployment",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 6,
+                    "name": "GNOME extension package and private config",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 7,
+                    "name": "Retained X230 qualification harnesses",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 8,
+                    "name": "Install qualification schema dependency",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 9,
+                    "name": "Retained REA evidence consumers",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 10,
+                    "name": "Retained DC evidence consumers",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 11,
+                    "name": "Retained successor source contracts",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 12,
+                    "name": "Current typed MCP contract and active consumers",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 13,
+                    "name": "Install pinned Cargo",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 14,
+                    "name": "Check package source closure and retired paths",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 15,
+                    "name": "Retain source custody report",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 30,
+                    "name": "Post Checkout exact source and retained history",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 31,
+                    "name": "Complete job",
+                    "status": "completed",
+                    "conclusion": "success"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": 49090454996,
+            "name": "Hepta Runtime CI",
+            "head_sha": "07924d0829d47ad5c2bc30ec4fda80b7415c4c81",
+            "event": "pull_request",
+            "run_attempt": 1,
+            "status": "completed",
+            "conclusion": "success",
+            "created_at": "2026-12-13T09:03:23Z",
+            "updated_at": "2026-12-13T12:21:31Z",
+            "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49090454996",
+            "jobs": [
+              {
+                "id": 151005599830,
+                "name": "Rust prospective-merge validation",
+                "status": "completed",
+                "conclusion": "success",
+                "head_sha": "07924d0829d47ad5c2bc30ec4fda80b7415c4c81",
+                "started_at": "2026-12-13T11:00:10Z",
+                "completed_at": "2026-12-13T12:14:40Z",
+                "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49090454996/job/151005599830",
+                "all_reported_steps_conclusions": [
+                  {
+                    "number": 1,
+                    "name": "Set up job",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 2,
+                    "name": "Checkout GitHub prospective merge",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 3,
+                    "name": "Verify checked-out merge identity",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 4,
+                    "name": "Install pinned Rust toolchain",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 5,
+                    "name": "Local qualification guard regressions",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 6,
+                    "name": "Format",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 7,
+                    "name": "Check all targets",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 8,
+                    "name": "Check all targets without remote filesystem",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 9,
+                    "name": "Clippy",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 10,
+                    "name": "Clippy without remote filesystem",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 11,
+                    "name": "Install pinned nextest",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 12,
+                    "name": "Install integration test tools",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 13,
+                    "name": "Test in isolated processes",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 14,
+                    "name": "Test without remote filesystem in isolated processes",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 15,
+                    "name": "Descriptor-relative file safety",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 16,
+                    "name": "Frozen REA local mapping checks",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 17,
+                    "name": "REA qualification evidence regressions",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 18,
+                    "name": "Control-plane regression",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 19,
+                    "name": "X230 qualification evidence regressions",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 20,
+                    "name": "Release build",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 21,
+                    "name": "Release JavaScript MCP cancellation and recovery",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 22,
+                    "name": "Retain JavaScript cancellation evidence",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 23,
+                    "name": "Release MCP replies under stderr backpressure",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 24,
+                    "name": "Retain original stderr backpressure evidence",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 48,
+                    "name": "Post Checkout GitHub prospective merge",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 49,
+                    "name": "Complete job",
+                    "status": "completed",
+                    "conclusion": "success"
+                  }
+                ]
+              },
+              {
+                "id": 151005600019,
+                "name": "Rust exact-head validation",
+                "status": "completed",
+                "conclusion": "success",
+                "head_sha": "07924d0829d47ad5c2bc30ec4fda80b7415c4c81",
+                "started_at": "2026-12-13T11:01:12Z",
+                "completed_at": "2026-12-13T12:21:30Z",
+                "url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49090454996/job/151005600019",
+                "all_reported_steps_conclusions": [
+                  {
+                    "number": 1,
+                    "name": "Set up job",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 2,
+                    "name": "Checkout exact source HEAD",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 3,
+                    "name": "Verify checked-out source identity",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 4,
+                    "name": "Install pinned Rust toolchain",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 5,
+                    "name": "Local qualification guard regressions",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 6,
+                    "name": "Format",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 7,
+                    "name": "Check all targets",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 8,
+                    "name": "Check all targets without remote filesystem",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 9,
+                    "name": "Clippy",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 10,
+                    "name": "Clippy without remote filesystem",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 11,
+                    "name": "Install pinned nextest",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 12,
+                    "name": "Install integration test tools",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 13,
+                    "name": "Test in isolated processes",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 14,
+                    "name": "Descriptor-relative file safety",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 15,
+                    "name": "Frozen REA local mapping checks",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 16,
+                    "name": "REA qualification evidence regressions",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 17,
+                    "name": "Control-plane regression",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 18,
+                    "name": "X230 qualification evidence regressions",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 19,
+                    "name": "Unbounded ingress and collector regressions",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 20,
+                    "name": "Test without remote filesystem in isolated processes",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 21,
+                    "name": "Release build",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 22,
+                    "name": "Release JavaScript MCP cancellation and recovery",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 23,
+                    "name": "Retain JavaScript cancellation evidence",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 24,
+                    "name": "Release binary REA parser and Linux syscall-denial smoke",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 25,
+                    "name": "Independent Python ZIP writer to shipped Rust worker static checks",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 26,
+                    "name": "Retain independent static ZIP fixtures and result",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 27,
+                    "name": "Release MCP replies under stderr backpressure",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 28,
+                    "name": "Retain original stderr backpressure evidence",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 56,
+                    "name": "Post Checkout exact source HEAD",
+                    "status": "completed",
+                    "conclusion": "success"
+                  },
+                  {
+                    "number": 57,
+                    "name": "Complete job",
+                    "status": "completed",
+                    "conclusion": "success"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "full_job_log_identity": [
+          {
+            "job_id": 151005599830,
+            "decoded_log_utf8_bytes": 1298296,
+            "decoded_log_sha256": "43af8209234e6724deb526520aa260be7cc44b79154ee32951929233fb9dce9e",
+            "line_count": 8861,
+            "full_original_decoded_log_retained_in_functions_store": "merged-ci-log-text-151005599830",
+            "summary_lines": [
+              {
+                "line": 4829,
+                "text": "2026-12-13T11:43:01.1904761Z      Summary [ 270.292s] 2746 tests run: 2746 passed, 46 skipped"
+              },
+              {
+                "line": 7588,
+                "text": "2026-12-13T12:05:11.0315894Z      Summary [ 268.478s] 2701 tests run: 2701 passed, 34 skipped"
+              }
+            ],
+            "all_features": {
+              "passed": 2746,
+              "failed": 0,
+              "skipped": 46
+            },
+            "no_default_features": {
+              "passed": 2701,
+              "failed": 0,
+              "skipped": 34
+            },
+            "original_nextest_arguments": [
+              "--locked",
+              "--all-targets",
+              "--test-threads",
+              "1",
+              "--retries",
+              "0",
+              "--no-fail-fast"
+            ],
+            "selected_original_lines": [
+              {
+                "line": 108,
+                "text": "2026-12-13T11:00:14.0727758Z [command]/usr/bin/git rev-parse --verify --quiet ad068653e7480e00827b7aa1133c6c68ddf057eb^{object}"
+              },
+              {
+                "line": 134,
+                "text": "2026-12-13T11:00:14.5444892Z HEAD is now at ad06865 Merge 07924d0829d47ad5c2bc30ec4fda80b7415c4c81 into 13867ae583a924c8b969216fb89fe423967b6cda"
+              },
+              {
+                "line": 166,
+                "text": "2026-12-13T11:00:14.6908073Z ##[group]Run test \"$(git rev-parse HEAD)\" = \"$EXPECTED_MERGE_SHA\""
+              },
+              {
+                "line": 167,
+                "text": "2026-12-13T11:00:14.6909527Z test \"$(git rev-parse HEAD)\" = \"$EXPECTED_MERGE_SHA\""
+              },
+              {
+                "line": 309,
+                "text": "2026-12-13T11:00:29.8407962Z ##[group]Run cargo check --locked --all-targets --all-features"
+              },
+              {
+                "line": 310,
+                "text": "2026-12-13T11:00:29.8408241Z cargo check --locked --all-targets --all-features"
+              },
+              {
+                "line": 955,
+                "text": "2026-12-13T11:02:48.4266355Z ##[group]Run cargo check --locked --all-targets --no-default-features"
+              },
+              {
+                "line": 956,
+                "text": "2026-12-13T11:02:48.4266666Z cargo check --locked --all-targets --no-default-features"
+              },
+              {
+                "line": 1006,
+                "text": "2026-12-13T11:03:57.1230950Z ##[group]Run cargo clippy --locked --all-targets --all-features -- -D warnings"
+              },
+              {
+                "line": 1007,
+                "text": "2026-12-13T11:03:57.1231601Z cargo clippy --locked --all-targets --all-features -- -D warnings"
+              },
+              {
+                "line": 1015,
+                "text": "2026-12-13T11:05:00.7502122Z ##[group]Run cargo clippy --locked --all-targets --no-default-features -- -D warnings"
+              },
+              {
+                "line": 1016,
+                "text": "2026-12-13T11:05:00.7502479Z cargo clippy --locked --all-targets --no-default-features -- -D warnings"
+              },
+              {
+                "line": 1802,
+                "text": "2026-12-13T11:13:26.9901758Z cargo nextest run --locked --all-targets --all-features \\"
+              },
+              {
+                "line": 1803,
+                "text": "2026-12-13T11:13:26.9901991Z   --test-threads 1 --retries 0 --no-fail-fast"
+              },
+              {
+                "line": 4829,
+                "text": "2026-12-13T11:43:01.1904761Z      Summary [ 270.292s] 2746 tests run: 2746 passed, 46 skipped"
+              },
+              {
+                "line": 4832,
+                "text": "2026-12-13T11:43:01.1966772Z cargo nextest run --locked --all-targets --no-default-features \\"
+              },
+              {
+                "line": 4833,
+                "text": "2026-12-13T11:43:01.1967017Z   --test-threads 1 --retries 0 --no-fail-fast"
+              },
+              {
+                "line": 7588,
+                "text": "2026-12-13T12:05:11.0315894Z      Summary [ 268.478s] 2701 tests run: 2701 passed, 34 skipped"
+              },
+              {
+                "line": 8416,
+                "text": "2026-12-13T12:06:26.4288614Z ##[group]Run cargo build --locked --all-features --release --bins --examples"
+              },
+              {
+                "line": 8417,
+                "text": "2026-12-13T12:06:26.4288933Z cargo build --locked --all-features --release --bins --examples"
+              }
+            ]
+          },
+          {
+            "job_id": 151005600019,
+            "decoded_log_utf8_bytes": 1315922,
+            "decoded_log_sha256": "67ab041d7447ae45504bda9848c7b50bf03e9f54646c6e4653123763912d0106",
+            "line_count": 9057,
+            "full_original_decoded_log_retained_in_functions_store": "merged-ci-log-text-151005600019",
+            "summary_lines": [
+              {
+                "line": 4827,
+                "text": "2026-12-13T11:45:32.3517668Z      Summary [ 278.510s] 2746 tests run: 2746 passed, 46 skipped"
+              },
+              {
+                "line": 8478,
+                "text": "2026-12-13T12:12:21.9002826Z      Summary [ 274.556s] 2701 tests run: 2701 passed, 34 skipped"
+              }
+            ],
+            "all_features": {
+              "passed": 2746,
+              "failed": 0,
+              "skipped": 46
+            },
+            "no_default_features": {
+              "passed": 2701,
+              "failed": 0,
+              "skipped": 34
+            },
+            "original_nextest_arguments": [
+              "--locked",
+              "--all-targets",
+              "--test-threads",
+              "1",
+              "--retries",
+              "0",
+              "--no-fail-fast"
+            ],
+            "selected_original_lines": [
+              {
+                "line": 108,
+                "text": "2026-12-13T11:01:16.8127478Z [command]/usr/bin/git rev-parse --verify --quiet 07924d0829d47ad5c2bc30ec4fda80b7415c4c81^{object}"
+              },
+              {
+                "line": 134,
+                "text": "2026-12-13T11:01:17.3197305Z HEAD is now at 07924d0 test(hia): export leaf evidence after the bounded lifecycle"
+              },
+              {
+                "line": 166,
+                "text": "2026-12-13T11:01:17.4680708Z ##[group]Run test \"$(git rev-parse HEAD)\" = \"$EXPECTED_HEAD_SHA\""
+              },
+              {
+                "line": 167,
+                "text": "2026-12-13T11:01:17.4681189Z test \"$(git rev-parse HEAD)\" = \"$EXPECTED_HEAD_SHA\""
+              },
+              {
+                "line": 307,
+                "text": "2026-12-13T11:01:33.9523429Z ##[group]Run cargo check --locked --all-targets --all-features"
+              },
+              {
+                "line": 308,
+                "text": "2026-12-13T11:01:33.9523989Z cargo check --locked --all-targets --all-features"
+              },
+              {
+                "line": 953,
+                "text": "2026-12-13T11:04:04.1456996Z ##[group]Run cargo check --locked --all-targets --no-default-features"
+              },
+              {
+                "line": 954,
+                "text": "2026-12-13T11:04:04.1457421Z cargo check --locked --all-targets --no-default-features"
+              },
+              {
+                "line": 1004,
+                "text": "2026-12-13T11:05:16.8696702Z ##[group]Run cargo clippy --locked --all-targets --all-features -- -D warnings"
+              },
+              {
+                "line": 1005,
+                "text": "2026-12-13T11:05:16.8697219Z cargo clippy --locked --all-targets --all-features -- -D warnings"
+              },
+              {
+                "line": 1013,
+                "text": "2026-12-13T11:06:28.3221838Z ##[group]Run cargo clippy --locked --all-targets --no-default-features -- -D warnings"
+              },
+              {
+                "line": 1014,
+                "text": "2026-12-13T11:06:28.3222498Z cargo clippy --locked --all-targets --no-default-features -- -D warnings"
+              },
+              {
+                "line": 1800,
+                "text": "2026-12-13T11:15:32.9781113Z cargo nextest run --locked --all-targets --all-features \\"
+              },
+              {
+                "line": 1801,
+                "text": "2026-12-13T11:15:32.9781451Z   --test-threads 1 --retries 0 --no-fail-fast"
+              },
+              {
+                "line": 4827,
+                "text": "2026-12-13T11:45:32.3517668Z      Summary [ 278.510s] 2746 tests run: 2746 passed, 46 skipped"
+              },
+              {
+                "line": 5722,
+                "text": "2026-12-13T11:47:13.3289203Z cargo nextest run --locked --all-targets --no-default-features \\"
+              },
+              {
+                "line": 5723,
+                "text": "2026-12-13T11:47:13.3289566Z   --test-threads 1 --retries 0 --no-fail-fast"
+              },
+              {
+                "line": 8478,
+                "text": "2026-12-13T12:12:21.9002826Z      Summary [ 274.556s] 2701 tests run: 2701 passed, 34 skipped"
+              },
+              {
+                "line": 8479,
+                "text": "2026-12-13T12:12:21.9067476Z ##[group]Run cargo build --locked --all-features --release --bins --examples"
+              },
+              {
+                "line": 8480,
+                "text": "2026-12-13T12:12:21.9067926Z cargo build --locked --all-features --release --bins --examples"
+              }
+            ]
+          }
+        ],
+        "merged_pull_requests": [
+          {
+            "repository": "TrillionniumFoundation/hepta-runtime",
+            "number": 461,
+            "head": "07924d0829d47ad5c2bc30ec4fda80b7415c4c81",
+            "base": "13867ae583a924c8b969216fb89fe423967b6cda",
+            "merged": true,
+            "state": "closed",
+            "draft": false,
+            "merged_at": "2026-12-13T12:26:58Z",
+            "merged_by": "ProfHepta",
+            "merge_commit_sha": "388d6685cab454080ddbe18b1998600a28bb0060",
+            "url": "https://github.com/TrillionniumFoundation/hepta-runtime/pull/461"
+          },
+          {
+            "repository": "TrillionniumFoundation/Hepta",
+            "number": 1299,
+            "head": "ac8d09cc80808d2e6bbbe22e47b9f6d0f0426db6",
+            "base": "4eb5d1242f49745f5bceb2134e2db5f189952478",
+            "merged": true,
+            "state": "closed",
+            "draft": false,
+            "merged_at": "2026-12-13T12:26:47Z",
+            "merged_by": "ProfHepta",
+            "merge_commit_sha": "44db61ca06b9094353f4294f667818fd7a178c40",
+            "url": "https://github.com/TrillionniumFoundation/Hepta/pull/1299"
+          }
+        ],
+        "source_identity": {
+          "runtime_original_head": "07924d0829d47ad5c2bc30ec4fda80b7415c4c81",
+          "runtime_prospective_head": "ad068653e7480e00827b7aa1133c6c68ddf057eb",
+          "runtime_actual_main_merge": "388d6685cab454080ddbe18b1998600a28bb0060",
+          "runtime_exact_prospective_actual_tree": "ec4119c4fe1e2890d67b642d302bcba87c85f170",
+          "hepta_pr1299_head": "ac8d09cc80808d2e6bbbe22e47b9f6d0f0426db6",
+          "hepta_actual_main_merge": "44db61ca06b9094353f4294f667818fd7a178c40",
+          "hepta_candidate_and_actual_main_tree": "c13edbbf427c654d3bb57204d96d7ae7f738225a",
+          "source_objects_and_original_checkout_lines_independently_read": true
+        },
+        "scope": {
+          "full_log_fetched": true,
+          "complete_raw_log_contents_manually_reviewed": false,
+          "original_commands_checkout_and_summaries_reviewed": true,
+          "raw_logs_privately_retained_no_new_native_execution": true,
+          "skip_counts_preserved": true,
+          "qualification_transferred_to_40ae": false,
+          "qualification_transferred_to_e2_or_7e": false,
+          "production_activation_claimed": false
+        }
+      },
+      "root_original_run_and_full_job_api_read": true,
+      "evidence_commit": "9357680db3de7e60f12fb62ed5e234fc7ae8ddc2",
+      "evidence_directory": "docs/audit/evidence/merged-ac8-079-original-ci",
+      "full_original_logs_public": true,
+      "archive_sha256": "916eb780029e83161391c7ef57adc200efdb9202ef4f6f0267864719b63e9b22"
+    },
+    "runtime_131554": {
+      "observed_utc": "2026-12-13 13:15:54 UTC",
+      "original_40ae": [
+        {
+          "id": 49104667579,
+          "name": "HIA native helper contract",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 110,
+          "jobs_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs/49104667579/jobs",
+          "logs_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs/49104667579/logs",
+          "workflow_id": 414532928
+        },
+        {
+          "id": 49104667596,
+          "name": "HIA common candidate native integration",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 698,
+          "jobs_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs/49104667596/jobs",
+          "logs_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs/49104667596/logs",
+          "workflow_id": 414551484
+        },
+        {
+          "id": 49104667612,
+          "name": "Hepta Runtime CI",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "run_number": 2235,
+          "jobs_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs/49104667612/jobs",
+          "logs_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs/49104667612/logs",
+          "workflow_id": 372714241
+        },
+        {
+          "id": 49104667581,
+          "name": "Repository Hygiene",
+          "status": "completed",
+          "conclusion": "cancelled",
+          "run_number": 833,
+          "jobs_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs/49104667581/jobs",
+          "logs_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs/49104667581/logs",
+          "workflow_id": 419227548
+        },
+        {
+          "id": 49104667576,
+          "name": "HIA audited candidate native integration",
+          "status": "in_progress",
+          "conclusion": null,
+          "run_number": 50,
+          "jobs_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs/49104667576/jobs",
+          "logs_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs/49104667576/logs",
+          "workflow_id": 449345828
+        }
+      ],
+      "new_119f": [
+        {
+          "id": 49111542215,
+          "name": "HIA common candidate native integration",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 701,
+          "jobs_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs/49111542215/jobs",
+          "logs_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs/49111542215/logs",
+          "workflow_id": 414551484
+        },
+        {
+          "id": 49111542355,
+          "name": "Repository Hygiene",
+          "status": "pending",
+          "conclusion": null,
+          "run_number": 837,
+          "jobs_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs/49111542355/jobs",
+          "logs_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs/49111542355/logs",
+          "workflow_id": 419227548
+        },
+        {
+          "id": 49111542185,
+          "name": "HIA audited candidate native integration",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 54,
+          "jobs_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs/49111542185/jobs",
+          "logs_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs/49111542185/logs",
+          "workflow_id": 449345828
+        },
+        {
+          "id": 49111542190,
+          "name": "HIA native helper contract",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 113,
+          "jobs_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs/49111542190/jobs",
+          "logs_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs/49111542190/logs",
+          "workflow_id": 414532928
+        },
+        {
+          "id": 49111542192,
+          "name": "Hepta Runtime CI",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 2239,
+          "jobs_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs/49111542192/jobs",
+          "logs_url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/actions/runs/49111542192/logs",
+          "workflow_id": 372714241
+        }
+      ],
+      "manual_rerun": false,
+      "manual_cancel": false
     }
   },
   "arm_native_candidate": {
@@ -3496,6 +5168,47 @@
       "branch_ref_last_observed_at_utc": "2026-12-13 11:43:31 UTC",
       "live_ref_unchanged_at_final_read": true,
       "metadata_bytes_unchanged_across_exact_parent_diff": true
+    },
+    "current_head_readonly_refresh": {
+      "observed_utc": "2026-12-13 13:04:01 UTC",
+      "commit": "cfa0afb0dea802671abaed5d10fb637b398dffae",
+      "tree": "a231e79c10b95124ce9b7141d7a43da5366383b6",
+      "parents": [
+        "c70309069c56a222cd08d1cea93c6a50d159deb7",
+        "bf861c0f2e1ade7c0acf604e63712cb7e6ae0da8"
+      ],
+      "changed_paths_from_first_parent": [
+        ".github/workflows/hia-formal.yml"
+      ],
+      "native_metadata_blob": "3da3d9284451db1ecdc9962a75d983a7b3ae0001",
+      "native_metadata_same_as_c703": true,
+      "claims": {
+        "compiler_correctness_formally_proved": false,
+        "native_execution_is_security_sandboxed": false,
+        "support_declaration_is_execution_evidence": false,
+        "whole_HIA_language_self_hosted": false
+      },
+      "native_delivery_status": {
+        "final_native_only_cold_install_rebuild_and_interface_gates_required": true,
+        "production_activation_claimed": false,
+        "whole_native_qualified": false
+      },
+      "source_bootstrap_whole_native_delivery_qualified": false,
+      "commit_message_control_passes_are_author_statements": true,
+      "original_new_control_or_cold_receipts_retrieved": false,
+      "qualification_transferred_from_7e": false,
+      "closed_historical_source_contract_mismatch_not_reopened": true
+    },
+    "next_closure_plan": {
+      "source": "c70309069c56a222cd08d1cea93c6a50d159deb7",
+      "md_sha256": "e6b0aa43ee7068e8b1887fbe304c03278680cb9b06b1b7e4a3df2432f610fe4d",
+      "json_sha256": "7c474e45ce68d1d6dc7ddbcf368aaba48ab693eaff85099f66850cc432b524e2",
+      "root_full_md_read": true,
+      "root_actual_native_metadata_fields_read": true,
+      "stated_conditions_are_proposals_not_passes": true,
+      "known_qualified_matching_nested_cold_must_be_reused_without_duplicate_run": true,
+      "evidence_commit": "9357680db3de7e60f12fb62ed5e234fc7ae8ddc2",
+      "path": "docs/audit/plans/CORE_CLOSURE_PLAN_C703_38B4.md"
     }
   },
   "ndu": {
@@ -4926,7 +6639,7 @@
       "root_original_panic_projection_read": true
     },
     "whole_rust_test_directory_successor": {
-      "status": "MINIMAL_TEST_HELPER_PATCH_READ_FULL_VALIDATION_PENDING",
+      "status": "PUBLISHED_119F_ORIGINAL_TWO_MODE_VALIDATION_RUNNING",
       "parent": "40ae83582389a2879a5c0d8299819a2046021a4e",
       "patch_sha256": "15d9936d0675167fc163ca351f2828f2d2615647cf8543a746904f0c26bddc60",
       "changed_path": "src/mcp/rea_evidence_file_tests.rs",
@@ -4934,8 +6647,439 @@
       "root_patch_read": true,
       "original_cases_changed": false,
       "full_gate_pass": false,
-      "short_directory_preflight": "reported by runtime_agent; original receipt pending root read",
-      "original_failure_preserved": true
+      "short_directory_preflight": "PASS; complete original preparation record read in v2 report and independently reviewed",
+      "original_failure_preserved": true,
+      "source": "119f8f8ee173f1142f689e028a717f79f25ab121"
+    },
+    "validation_successor": {
+      "source": "119f8f8ee173f1142f689e028a717f79f25ab121",
+      "tree": "38effbc7aad12a68dc3f91df46e3b6e08ff20cab",
+      "parent": "40ae83582389a2879a5c0d8299819a2046021a4e",
+      "paired_hepta": "7e9761f656f1ebb271f60927faa6514afbc70fcd",
+      "original_full_job": "1a26f72cead-10ced-13986",
+      "status": "ALL_FEATURES_PASS_NO_DEFAULT_RUNNING",
+      "no_default_status": "STARTED",
+      "original_source_manifest": {
+        "files": 5365,
+        "object_format": "sha1",
+        "sha256": "c65c81cea09c40219892b5cd5f0e92585c1605779aa0360d8d5413d3dfbfbce5"
+      },
+      "changed_files": [
+        "docs/rea-native/compatibility/REA_6_8_0_LEDGER.json",
+        "src/mcp/rea_evidence_file_tests.rs"
+      ],
+      "independent_source_review_sha256": "f66e8595d29db81d53c196368abea48f57f5c5aaa501a08eceaea9574060b04b",
+      "independent_source_review": {
+        "schema": "hepta.audit.runtime-test-tempfix-independent-review.v1",
+        "status": "GO_NO_STATIC_BLOCKER_FOUND",
+        "scope": "Read-only source and existing-observation review; no Rust compilation, native or qualification test was run by this reviewer.",
+        "source_parent": "40ae83582389a2879a5c0d8299819a2046021a4e",
+        "reviewed_worktree": "$ROG_TASK_ROOT/runtime-common-arm-leaf-tempfix-38b4",
+        "reviewed_paths": [
+          "docs/rea-native/compatibility/REA_6_8_0_LEDGER.json",
+          "src/mcp/rea_evidence_file_tests.rs"
+        ],
+        "patch": {
+          "bytes": 978,
+          "sha256": "15d9936d0675167fc163ca351f2828f2d2615647cf8543a746904f0c26bddc60"
+        },
+        "rust_file": {
+          "path": "src/mcp/rea_evidence_file_tests.rs",
+          "sha256": "567d842149d927739762d0d60a914457129126feb0d2fa7242d9b45f465a10c2",
+          "all_bytes_outside_temporary_helper_equal_parent": true,
+          "test_functions_before": 23,
+          "test_functions_after": 23
+        },
+        "corpus": {
+          "reference_path": "tests/fixtures/rea_evidence_file/reference-r2.json",
+          "reference_sha256": "6dc5bd82db299b79d8c99f877dc0136b578fcf1c55d97a2ff9b24d42cf4c56a8",
+          "reference_all_bytes_equal_parent": true,
+          "cases": 19,
+          "original_outcome_counts": {
+            "exact": 15,
+            "representation_boundaries": 4
+          },
+          "large_input_bytes": 8392715,
+          "large_input_sha256": "49125845856c7d0a224a474da0e6b4492d8c4ccc0bef3b7750e02feca2494dbe",
+          "large_input_reconstructed_from_original_fixture_generator_in_memory": true,
+          "case_bodies_and_assertions_unchanged": true
+        },
+        "socket_bound": {
+          "selected_temp_base_encoded_bytes_max": 64,
+          "prefix": "rea-json-",
+          "prefix_bytes": 9,
+          "random_characters": 6,
+          "random_source": "Cargo.lock pins tempfile 3.27.0; installed crate src/lib.rs:195 NUM_RAND_CHARS=6, :230 Builder default uses it.",
+          "socket_filename": "socket.json",
+          "socket_filename_bytes": 11,
+          "separators": 2,
+          "max_path_bytes": 92,
+          "max_with_terminating_nul": 93,
+          "linux_sun_path_bytes": 108,
+          "within_linux_limit": true,
+          "source": "Only UnixListener::bind pathname in this helper's consumer is the socket case at src/mcp/rea_evidence_file_tests.rs:149.",
+          "long_base_policy": "More than 64 encoded bytes falls back to the prior /tmp root; an unavailable/quota-limited root still fails rather than skipping a case.",
+          "short_base_observation": {
+            "available_bytes": 273555169280,
+            "base": "$RUNTIME_SHORT_TMPDIR",
+            "base_bytes": 19,
+            "bound_socket_bytes": 103,
+            "changed_path": "src/mcp/rea_evidence_file_tests.rs",
+            "mode": "0o700",
+            "new_file_sha256": "567d842149d927739762d0d60a914457129126feb0d2fa7242d9b45f465a10c2",
+            "original_corpus_bytes": 8392715,
+            "original_corpus_sha256": "49125845856c7d0a224a474da0e6b4492d8c4ccc0bef3b7750e02feca2494dbe",
+            "probe_cleanup_confirmed": true,
+            "same_filesystem_as_task": true,
+            "schema": "hepta.audit.short-owned-test-temp-preflight.v1",
+            "socket_bound": true,
+            "source_base": "40ae83582389a2879a5c0d8299819a2046021a4e",
+            "status": "PASS",
+            "uid": 1000
+          }
+        },
+        "platforms": {
+          "module_gate": "src/mcp/rea_evidence_file.rs:1281 #[cfg(all(test, target_os = \"linux\"))]",
+          "windows_or_other_os_compiles_changed_helper": false,
+          "new_os_specific_imports": false,
+          "rust_version": "1.95",
+          "non_linux_build_or_execution_claimed": false
+        },
+        "other_tests_and_configuration": {
+          "all_other_Rust_test_files_unchanged": true,
+          "original_13_socket_failure_tests_unchanged": true,
+          "Cargo_lock_toml_and_workflows_unchanged": true,
+          "ssh_control_path_guard": "src/mcp/runtime/ssh_observation_pool.rs:42 CONTROL_SOCKET_PATH_BYTES = 108 - 17 - 1; unchanged",
+          "remaining_full_matrix_must_observe_its_own_terminal": true
+        },
+        "ledger": {
+          "path": "docs/rea-native/compatibility/REA_6_8_0_LEDGER.json",
+          "sha256": "934ca8f882018d627cf66e0791d0c2556dec8a7aab5f40f53ff99ad4a73a72f6",
+          "changed_leaves": [
+            {
+              "path": "/runtime/source_files/190/bytes",
+              "before": 38056,
+              "after": 38279
+            },
+            {
+              "path": "/runtime/source_files/190/sha256",
+              "before": "5b769db0f4cc3701fd38dcc03d6ac35c06236286309363e2678b9a2ef5e76a4c",
+              "after": "567d842149d927739762d0d60a914457129126feb0d2fa7242d9b45f465a10c2"
+            },
+            {
+              "path": "/runtime/source_manifest_sha256",
+              "before": "ae7b38518e01fe9f4dbe93feb9ea37803eee9ca7c8de3ed49bfb72703fb8c109",
+              "after": "cb93f93349da852b8f05be578d02104363b78888ebbead7ed676965ad070165c"
+            }
+          ],
+          "only_test_bytes_test_hash_and_runtime_source_manifest_changed": true,
+          "qualification_summary_gates_and_tools_unchanged": true
+        },
+        "observed_original_preflight_terminal": {
+          "at_unix_ms": 1797165412185,
+          "audit_recorded": true,
+          "automatic_retry": false,
+          "cancelled": false,
+          "exit_code": 0,
+          "job_id": "1a26f67e043-10ced-138f0",
+          "launch_nonce": "8a54f6e1c2da50831fc9cd97e0f444ca",
+          "log_bytes": {
+            "stderr": {
+              "seen": 43,
+              "stored": 43
+            },
+            "stdout": {
+              "seen": 3543,
+              "stored": 3543
+            }
+          },
+          "log_errors": {
+            "stderr": null,
+            "stdout": null
+          },
+          "log_synced": {
+            "stderr": true,
+            "stdout": true
+          },
+          "log_truncated": {
+            "stderr": false,
+            "stdout": false
+          },
+          "output_complete": true,
+          "output_durable": true,
+          "state": "succeeded",
+          "terminal_publication_confirmed": true,
+          "terminal_publication_protocol": 1,
+          "timed_out": false
+        },
+        "readonly_review_jobs": [
+          {
+            "at_unix_ms": 1797165890129,
+            "audit_recorded": true,
+            "automatic_retry": false,
+            "cancelled": false,
+            "exit_code": 0,
+            "job_id": "1a26f6f32f9-10ced-13952",
+            "launch_nonce": "f997a85815c6127e6e45fea089b95caa",
+            "log_bytes": {
+              "stderr": {
+                "seen": 0,
+                "stored": 0
+              },
+              "stdout": {
+                "seen": 6565,
+                "stored": 6565
+              }
+            },
+            "log_errors": {
+              "stderr": null,
+              "stdout": null
+            },
+            "log_synced": {
+              "stderr": true,
+              "stdout": true
+            },
+            "log_truncated": {
+              "stderr": false,
+              "stdout": false
+            },
+            "output_complete": true,
+            "output_durable": true,
+            "state": "succeeded",
+            "terminal_publication_confirmed": true,
+            "terminal_publication_protocol": 1,
+            "timed_out": false
+          },
+          {
+            "at_unix_ms": 1797165937693,
+            "audit_recorded": true,
+            "automatic_retry": false,
+            "cancelled": false,
+            "exit_code": 0,
+            "job_id": "1a26f6feba8-10ced-1395c",
+            "launch_nonce": "212a01a6eac9f513dc0f4798a90af028",
+            "log_bytes": {
+              "stderr": {
+                "seen": 0,
+                "stored": 0
+              },
+              "stdout": {
+                "seen": 6466,
+                "stored": 6466
+              }
+            },
+            "log_errors": {
+              "stderr": null,
+              "stdout": null
+            },
+            "log_synced": {
+              "stderr": true,
+              "stdout": true
+            },
+            "log_truncated": {
+              "stderr": false,
+              "stdout": false
+            },
+            "output_complete": true,
+            "output_durable": true,
+            "state": "succeeded",
+            "terminal_publication_confirmed": true,
+            "terminal_publication_protocol": 1,
+            "timed_out": false
+          }
+        ],
+        "limitations": [
+          "This is source review and confirmation of the existing preflight, not successful full Runtime qualification.",
+          "All original full-matrix failures remain preserved and are not overwritten by this review.",
+          "No existing or new native/Runtime qualification is transferred to a different source identity."
+        ]
+      },
+      "initial_report": {
+        "build_cache_provenance": {
+          "cache_is_not_qualification": true,
+          "initial_source": "40ae83582389a2879a5c0d8299819a2046021a4e",
+          "normal_cargo_rebuild_of_changed_inputs_required": true,
+          "original_debug_profiles": true,
+          "target": "$ROG_TASK_ROOT/runtime-common-arm-leaf-full-target-40ae-38b4"
+        },
+        "cleanup_reserve_seconds": 10,
+        "commands": [],
+        "current_command": "test_all_features",
+        "debug_profile_overrides_present": false,
+        "elapsed_seconds": 0.7769329439615831,
+        "environment": {
+          "CARGO_BUILD_JOBS": "1",
+          "CARGO_INCREMENTAL": "0",
+          "CARGO_TARGET_DIR": "$ROG_TASK_ROOT/runtime-common-arm-leaf-full-target-40ae-38b4",
+          "CARGO_TERM_COLOR": "never",
+          "GIT_CONFIG_GLOBAL": "/dev/null",
+          "GIT_CONFIG_NOSYSTEM": "1",
+          "GIT_NO_REPLACE_OBJECTS": "1",
+          "RUSTUP_TOOLCHAIN": "1.95.0",
+          "TMPDIR": "$RUNTIME_SHORT_TMPDIR"
+        },
+        "predecessor": {
+          "all_features": {
+            "failed": 14,
+            "passed": 2767,
+            "run": 2781,
+            "skipped": 46
+          },
+          "job": "1a26f435737-10ced-13669",
+          "no_default_features": "NOT_RUN",
+          "report_sha256": "da9c3f11e6db628b7f9955068a2c32d0bb7d002b204f4b91e2288f1a3b9cb73d",
+          "source": "40ae83582389a2879a5c0d8299819a2046021a4e",
+          "status": "HOLD"
+        },
+        "preparation_fix": {
+          "available_bytes": 273555169280,
+          "base": "$RUNTIME_SHORT_TMPDIR",
+          "base_bytes": 19,
+          "bound_socket_bytes": 103,
+          "changed_path": "src/mcp/rea_evidence_file_tests.rs",
+          "mode": "0o700",
+          "new_file_sha256": "567d842149d927739762d0d60a914457129126feb0d2fa7242d9b45f465a10c2",
+          "original_corpus_bytes": 8392715,
+          "original_corpus_sha256": "49125845856c7d0a224a474da0e6b4492d8c4ccc0bef3b7750e02feca2494dbe",
+          "probe_cleanup_confirmed": true,
+          "same_filesystem_as_task": true,
+          "schema": "hepta.audit.short-owned-test-temp-preflight.v1",
+          "socket_bound": true,
+          "source_base": "40ae83582389a2879a5c0d8299819a2046021a4e",
+          "status": "PASS",
+          "uid": 1000
+        },
+        "resources_before": {
+          "available_disk_bytes": 273520193536,
+          "cargo_jobs": 1,
+          "memory_bytes": {
+            "MemAvailable": 19517571072,
+            "MemTotal": 131738951680,
+            "SwapFree": 94208,
+            "SwapTotal": 8589930496
+          },
+          "requested_cpu_quota_percent": 400,
+          "requested_memory_max_bytes": 8589934592
+        },
+        "runner": {
+          "path": "$ROG_TASK_ROOT/audit-rust-tools/bin/cargo-nextest",
+          "sha256": "e5a7a990c08c34dec5184f30fc3cbc21860f0a0dc89d0aa09efd19b53e910aa8",
+          "version": "0.9.137"
+        },
+        "schema": "hepta.audit.runtime-original-rust-test-commands.v1",
+        "scope": {
+          "full_CI_qualified": false,
+          "local_actual_commands": true,
+          "normal_debug_profiles_retained": true,
+          "production_authority": false,
+          "prospective_merge_qualified": false,
+          "retry_count": 0,
+          "test_threads": 1
+        },
+        "source_before": {
+          "files": 5365,
+          "object_format": "sha1",
+          "sha256": "c65c81cea09c40219892b5cd5f0e92585c1605779aa0360d8d5413d3dfbfbce5"
+        },
+        "source_commit": "119f8f8ee173f1142f689e028a717f79f25ab121",
+        "source_guard_sha256": "c2d932a528a7dd8c79a825be5aa94b7ea358cda38680a563b9d18a503cc8fa4f",
+        "source_tree": "38effbc7aad12a68dc3f91df46e3b6e08ff20cab",
+        "status": "STARTED",
+        "supervisor_budget_seconds": 9000,
+        "versions": [
+          {
+            "command": [
+              "rustc",
+              "--version"
+            ],
+            "duration_seconds": 0.077,
+            "exit_code": 0,
+            "log": "rustc-version.log",
+            "log_bytes": 36,
+            "log_sha256": "f4d034f5660bb49f22bfcba3f3445be67e25b704c193ff421b53863b4faee148",
+            "name": "rustc",
+            "outcome": "pass"
+          },
+          {
+            "command": [
+              "cargo",
+              "--version"
+            ],
+            "duration_seconds": 0.051,
+            "exit_code": 0,
+            "log": "cargo-version.log",
+            "log_bytes": 36,
+            "log_sha256": "c10ec31b8c6e6e2693cf65fc1971b41edbc3da1ae7db6f9f3f36c4823f8dcab5",
+            "name": "cargo",
+            "outcome": "pass"
+          },
+          {
+            "command": [
+              "cargo",
+              "nextest",
+              "--version"
+            ],
+            "duration_seconds": 0.025,
+            "exit_code": 0,
+            "log": "nextest-version.log",
+            "log_bytes": 171,
+            "log_sha256": "f9bbf8f98ffb4c662e103de86c7afbec7f846fb9eb4b8cb7e5d5e9c05a06ee8e",
+            "name": "nextest",
+            "outcome": "pass"
+          },
+          {
+            "command": [
+              "rg",
+              "--version"
+            ],
+            "duration_seconds": 0.026,
+            "exit_code": 0,
+            "log": "ripgrep-version.log",
+            "log_bytes": 143,
+            "log_sha256": "2f910a4a75f3996e64897acb6fa8af5c0d5ed311339743746d30c8f7c8f82fb8",
+            "name": "ripgrep",
+            "outcome": "pass"
+          },
+          {
+            "command": [
+              "/usr/bin/python3",
+              "-B",
+              "-c",
+              "import jsonschema; print(jsonschema.__version__)"
+            ],
+            "duration_seconds": 0.101,
+            "exit_code": 0,
+            "log": "python-jsonschema-version.log",
+            "log_bytes": 194,
+            "log_sha256": "660851d21bb5255558f453573ce84759e4b1a42c6a55e2270023fb16144f8a9a",
+            "name": "python-jsonschema",
+            "outcome": "pass"
+          }
+        ],
+        "worktree": "$ROG_TASK_ROOT/runtime-common-arm-leaf-tempfix-38b4"
+      },
+      "root_original_running_status_read": true,
+      "root_full_public_commit_delta_read": true,
+      "original_commands_changed": false,
+      "old_failure_preserved": true,
+      "old_joint_execution_relabelled": false,
+      "official_CI_pass": false,
+      "all_features": {
+        "passed": 2781,
+        "failed": 0,
+        "skipped": 46,
+        "reported_test_seconds": 360.394,
+        "full_command_seconds": 1296.987,
+        "log_bytes": 419393,
+        "log_sha256": "98c779b669e1fa829498dab57a15d905e07c9f48073067c4b8957f7cf32bcdce",
+        "source_after": {
+          "files": 5365,
+          "sha256": "c65c81cea09c40219892b5cd5f0e92585c1605779aa0360d8d5413d3dfbfbce5",
+          "unchanged": true
+        }
+      },
+      "first_mode_original_report_sha256": "96546239c696d68223ab5c1d8d6926eb2f50b714d3dc2b60f69b495e1c000a3a",
+      "root_complete_first_mode_report_read": true
     }
   },
   "source_assertion_successor": {
@@ -5263,7 +7407,160 @@
   "current_selected_candidates": {
     "hepta_source_fix": "e2cd33240dcf50f92512ccdb38bd4916fcf92706",
     "hepta_machine_qualification": "7e9761f656f1ebb271f60927faa6514afbc70fcd",
-    "runtime": "40ae83582389a2879a5c0d8299819a2046021a4e",
-    "larger_native_last_read": "c70309069c56a222cd08d1cea93c6a50d159deb7"
+    "runtime": "119f8f8ee173f1142f689e028a717f79f25ab121",
+    "larger_native_last_read": "cfa0afb0dea802671abaed5d10fb637b398dffae",
+    "runtime_joint_qualified_source": "40ae83582389a2879a5c0d8299819a2046021a4e"
+  },
+  "live_default_mcp_discovery": {
+    "observed_utc": "2026-12-13 13:00:13 UTC",
+    "request": {
+      "section": "manifest",
+      "max_bytes": 8192
+    },
+    "response": {
+      "contract_version": "hepta.hia.agent-native.v1",
+      "error": {
+        "code": "HIA_OBSERVATION_UNAVAILABLE",
+        "details_artifact": null,
+        "message": "Complete terminal output could not be authenticated. stage=initial_publication cause=publication_invalid elapsed_us=472869 initial_us=472869 read_us=0 final_us=0 page_reads=0 validated_pages=0 windows=0 prefix_stdout=0 prefix_stderr=0. Observe this exact original request; a disconnected observation does not establish termination.",
+        "phase": "runtime_observation",
+        "retry_action": "observe_original"
+      },
+      "operation": {
+        "host": "x230",
+        "job_id": "1a1be0a6eb4-138b0-7f7",
+        "report_artifact": null,
+        "request_sha256": "288457d6c23f4c0e6679a7d67014a8f92c05fc3a62a0d8a5eef20c8862ab75c4"
+      },
+      "request_id": "hia_288457d6c23f4c0e6679a7d67014a8f92c05fc3a62a0d8a5eef20c8862ab75c4",
+      "status": "unknown",
+      "error_code": "INVALID_ARGUMENT"
+    },
+    "original_job_status": {
+      "at_unix_ms": 1794189718554,
+      "audit_recorded": true,
+      "automatic_retry": false,
+      "cancelled": false,
+      "exit_code": 127,
+      "job_id": "1a1be0a6eb4-138b0-7f7",
+      "launch_error": "[Errno 2] No such file or directory: '$PINNED_LEGACY_INTERPRETER'",
+      "launch_nonce": "d2f62673985c2b619fee01f3be2ebba6",
+      "state": "failed",
+      "terminal_publication_confirmed": true,
+      "terminal_publication_protocol": 1,
+      "timed_out": false
+    },
+    "original_stdout_bytes": 0,
+    "original_stderr_bytes": 0,
+    "original_terminal_utc": "2026-11-09T02:01:58.554Z",
+    "fresh_launch_claimed": false,
+    "current_install_path_existence_confirmed": true,
+    "isolated_joint_pass_replaced": false,
+    "investigation_status": "CURRENT_PROFILE_DISCOVERY_PASS_ORIGINAL_FAILED_ATTEMPT_RETAINED",
+    "root_normalization_failure_on_first_read_preserved": true,
+    "read_only_repeated_manifest_observation": true,
+    "current_path_missing": false,
+    "current_install_source_relationship": "Current configured cwd and nested release are present with matching worker/backend/catalog bytes; distinct Git HEADs/support contracts are not interchangeable.",
+    "fresh_independent_read": {
+      "request": {
+        "section": "manifest",
+        "max_bytes": 6144
+      },
+      "request_id": "hia_1392fe7bfa92111b481dfa1048329fe6f94bded002d56a54ff26efdf178725f4",
+      "job": "1a26f826a39-10ced-13a8a",
+      "terminal": {
+        "at_unix_ms": 1797167149284,
+        "audit_recorded": true,
+        "automatic_retry": false,
+        "cancelled": false,
+        "exit_code": 0,
+        "job_id": "1a26f826a39-10ced-13a8a",
+        "launch_nonce": "6a339fba7fdbeb03f82d5a4a1ad9b21a",
+        "log_bytes": {
+          "stderr": {
+            "seen": 0,
+            "stored": 0
+          },
+          "stdout": {
+            "seen": 1525,
+            "stored": 1525
+          }
+        },
+        "log_errors": {
+          "stderr": null,
+          "stdout": null
+        },
+        "log_synced": {
+          "stderr": true,
+          "stdout": true
+        },
+        "log_truncated": {
+          "stderr": false,
+          "stdout": false
+        },
+        "output_complete": true,
+        "output_durable": true,
+        "state": "succeeded",
+        "terminal_publication_confirmed": true,
+        "terminal_publication_protocol": 1,
+        "timed_out": false
+      },
+      "full_original_worker_response": {
+        "backend_sha256": "929d12c5e99c8df5cc8c138aad7e9d527560b31dd8953126beec0a2920f0febe",
+        "catalog_sha256": "61325aadc2fa6740c84037227c9410f5e299267d908cfbbd0be6b05eedfbfbf8",
+        "complete": true,
+        "profile_sha256": "697defc1481eceb601c23d14c7f15013dbb2b94fe1cc1a3de75eb44f572ac28d",
+        "request_sha256": "1392fe7bfa92111b481dfa1048329fe6f94bded002d56a54ff26efdf178725f4",
+        "response": {
+          "contract_version": "hepta.hia.agent-native.v1",
+          "request_id": "r-9723f48bbd974f245a1f830b359b44968eb9c2774ae1b450c1c7c7701d9423c0",
+          "result": {
+            "artifact_profiles": [
+              {
+                "id": "hia-artifact-v1",
+                "sha256": "446331ac5e87a161a49a3df0330aabf3d38273b481c4637ebc15ff28635c1d1a"
+              }
+            ],
+            "backend_profiles": [
+              {
+                "id": "hia-backend-v1",
+                "sha256": "8014880ee9d746896b56ca255831d2722a47cc2a93364eb5a5ef70e4bad6c8ee"
+              }
+            ],
+            "catalog_sha256": "61325aadc2fa6740c84037227c9410f5e299267d908cfbbd0be6b05eedfbfbf8",
+            "language_catalogs": [
+              {
+                "id": "hepta.hia.program.v8",
+                "sha256": "1b2680291060df62d51179b38628fbbc9e7a1af30e17990e4e120502af2b5d32"
+              }
+            ],
+            "manifest": {
+              "id": "a-7f9b7e5f5bb041c2aa4977e6cdc4b8db",
+              "sha256": "d05cf5c78bed8da1cb9486f307097e4a2303780dd76da1c7ee44bafbee08969c",
+              "uri": "hia://artifacts/55e2e5105fec409f842905c2cbf9272e"
+            },
+            "next_cursor": null,
+            "resources": [
+              {
+                "id": "a-7f9b7e5f5bb041c2aa4977e6cdc4b8db",
+                "sha256": "d05cf5c78bed8da1cb9486f307097e4a2303780dd76da1c7ee44bafbee08969c",
+                "uri": "hia://artifacts/55e2e5105fec409f842905c2cbf9272e"
+              }
+            ]
+          },
+          "status": "completed"
+        },
+        "schema": "hia-agent-worker-report-v1",
+        "tool": "hia_describe",
+        "worker_sha256": "7f767953145e722f4cf62cbb4e3617fa2f9b388f3940ad926b5bb9a7309ae642"
+      },
+      "root_complete_stdout_read": true,
+      "stdout_bytes": 1525
+    },
+    "old_attempt_rewritten": false,
+    "production_configuration_changed": false,
+    "current_7e_or_119f_deployment_qualified": false,
+    "public_evidence_summary_sha256": "ea48342681be5acbc8bbd5741c4b94a3f6f83fe7962fd607fc4b0d5029ab3025",
+    "publication_directory": "docs/audit/evidence/current-hia-discovery-20261213"
   }
 }
