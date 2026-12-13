@@ -23,6 +23,93 @@ class CurrentConstructorPreparationSourceTests(unittest.TestCase):
 
 
 
+    def test_source_author_module_passes_original_loaded_code_guard(self):
+        read = lambda name: (current.ROOT / name).read_bytes()
+        self.assertEqual(outer._checked_ndu_module(generation, read),
+                         generation.EXECUTED_SOURCE)
+        self.assertIs(type(vars(generation._SourceAuthorMemo)["_identity"]), staticmethod)
+        memo = generation._SourceAuthorMemo()
+        self.assertFalse(memo.is_closed())
+        memo.close()
+        self.assertTrue(memo.is_closed())
+
+    def test_source_author_capture_checks_complete_entry_body_and_attribute_domain(self):
+        read = lambda name: (current.ROOT / name).read_bytes()
+        capture = outer.Capture
+        invoked = []
+        original = capture.read
+        def replacement(self, name):
+            invoked.append(name)
+            return original(self, name)
+        with patch.object(capture, "read", replacement):
+            with self.assertRaisesRegex(ValueError, "Capture method differs: read"):
+                generation._SourceAuthorScope(read)
+        self.assertEqual(invoked, [])
+        with patch.object(capture, "audit_marker", "new class attribute", create=True):
+            with self.assertRaisesRegex(ValueError, "Capture attribute domain differs"):
+                generation._SourceAuthorScope(read)
+        generation._SourceAuthorScope(read).verify()
+
+    def test_source_author_scope_rejects_warm_capture_methods_before_io(self):
+        admission = generation.products.admission
+        read = lambda name: (current.ROOT / name).read_bytes()
+        scope = generation._SourceAuthorScope(read)
+        actual = read(admission.ADAPTER)
+        base = admission.predecessor(admission.ADAPTER, actual)
+        self.assertEqual(scope.products.admission.adapter_transform(base), actual)
+        capture = outer.Capture
+        for method in ("read", "verify"):
+            with self.subTest(method=method):
+                invoked = []
+                original = vars(capture)[method]
+                def replacement(self, *args):
+                    invoked.append(method)
+                    return original(self, *args)
+                with patch.object(capture, method, replacement):
+                    with self.assertRaisesRegex(ValueError, "source author data/defaults/closure changed"):
+                        scope.products.admission.adapter_transform(base)
+                self.assertEqual(invoked, [])
+                scope.verify()
+
+    def test_source_author_memo_rejects_warm_capture_before_construction_or_io(self):
+        import sys
+        admission = generation.products.admission
+        read = lambda name: (current.ROOT / name).read_bytes()
+        memo = generation._SourceAuthorMemo()
+        try:
+            scope = generation._SourceAuthorScope(read, memo=memo)
+            actual = read(admission.ADAPTER)
+            base = admission.predecessor(admission.ADAPTER, actual)
+            self.assertEqual(scope.products.admission.adapter_transform(base), actual)
+            capture = outer.Capture
+            for method in ("__init__", "read", "verify"):
+                with self.subTest(method=method):
+                    invoked, constructed = [], []
+                    original = vars(capture)[method]
+                    constructor_code = capture.__init__.__code__
+                    prior = sys.getprofile()
+                    def replacement(self, *args):
+                        invoked.append(method)
+                        return original(self, *args)
+                    def observe(frame, event, arg):
+                        if event == "call" and frame.f_code is constructor_code:
+                            constructed.append(frame.f_code)
+                        if prior is not None:
+                            prior(frame, event, arg)
+                    try:
+                        sys.setprofile(observe)
+                        with patch.object(capture, method, replacement):
+                            with self.assertRaisesRegex(ValueError, "source author memo complete author data/defaults/closure changed"):
+                                memo.verify()
+                    finally:
+                        sys.setprofile(prior)
+                    self.assertEqual(invoked, [])
+                    self.assertEqual(constructed, [])
+                    memo.verify()
+        finally:
+            memo.close()
+        self.assertTrue(memo.is_closed())
+
     def test_shared_author_memo_reuses_two_strings_with_fresh_each_call_admission(self):
         import sys
         admission = generation.products.admission
@@ -64,7 +151,7 @@ class CurrentConstructorPreparationSourceTests(unittest.TestCase):
         finally:
             sys.setprofile(prior)
             memo.close()
-        self.assertTrue(memo.closed)
+        self.assertTrue(memo.is_closed())
         # A separate caller must actually generate both strings again.
         next_memo = generation._SourceAuthorMemo()
         try:
@@ -101,7 +188,7 @@ class CurrentConstructorPreparationSourceTests(unittest.TestCase):
             second.verify()
         finally:
             memo.close()
-        self.assertTrue(memo.closed)
+        self.assertTrue(memo.is_closed())
         with self.assertRaisesRegex(ValueError, "source author memo is closed"):
             second.products.admission.adapter_transform(base)
         with self.assertRaisesRegex(ValueError, "source author memo is closed"):
@@ -119,7 +206,7 @@ class CurrentConstructorPreparationSourceTests(unittest.TestCase):
             class DifferentCapture(outer.Capture):
                 pass
             with patch.object(outer, "Capture", DifferentCapture):
-                with self.assertRaisesRegex(ValueError, "another complete capture/author domain"):
+                with self.assertRaisesRegex(ValueError, "complete source author Capture owner differs"):
                     generation._SourceAuthorScope(read, memo=memo)
             first.verify()
         finally:
@@ -164,7 +251,7 @@ class CurrentConstructorPreparationSourceTests(unittest.TestCase):
                 raise RuntimeError("owner rejected")
             finally:
                 memo.close()
-        self.assertTrue(memo.closed)
+        self.assertTrue(memo.is_closed())
         with self.assertRaisesRegex(ValueError, "source author memo is closed"):
             scope.products.admission.adapter_transform(base)
 
@@ -186,7 +273,7 @@ class CurrentConstructorPreparationSourceTests(unittest.TestCase):
         finally:
             sys.setprofile(prior)
         self.assertEqual(len(created), 1)
-        self.assertTrue(created[0].closed)
+        self.assertTrue(created[0].is_closed())
         with self.assertRaisesRegex(ValueError, "source author memo is closed"):
             created[0].verify()
 

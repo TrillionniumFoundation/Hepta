@@ -12,7 +12,7 @@ import gzip
 import json
 from pathlib import Path, PurePosixPath
 import sys
-from types import CodeType, FunctionType, SimpleNamespace
+from types import CodeType, FunctionType, ModuleType, SimpleNamespace
 
 from tools import hia_current_prepare_source_generation as retained
 from tools import hia_release_contract as release_contract
@@ -45,10 +45,13 @@ retained_physical = retained.retained_physical
 support = retained.support
 require, pin, canonical = products.require, products.pin, products.canonical
 HISTORY_AUTHOR = "tools/generate_hia_current_prepare_c6_source_history.py"
+CAPTURE_SOURCE = "tests/hia_current_caller_input_profile.py"
+CAPTURE_PIN = {"bytes": 18504,
+               "sha256": "d592c7453e429858be8dcae5c3b6e04dc4572fc1942aadefa520d39e0306bf41"}
 NATIVE_CHECK_SOURCES = (
     "tools/hia_release_contract.py", "tools/hia_native_worker_source_authority.py",
     "tools/generate_hia_source_release_cold_admit.py", "tools/hia_selfhost_contract.py")
-SOURCES = tuple(dict.fromkeys((SELF, HISTORY, HISTORY_AUTHOR, *NATIVE_CHECK_SOURCES,
+SOURCES = tuple(dict.fromkeys((SELF, HISTORY, HISTORY_AUTHOR, CAPTURE_SOURCE, *NATIVE_CHECK_SOURCES,
     release_contract.NATIVE_AUTHORITY, *retained.SOURCES)))
 
 
@@ -95,6 +98,57 @@ def _author_value(value, seen, held):
     return ("identity", kind, id(value))
 
 
+def _capture_owner(read, outer):
+    """Bind the retained physical reader before invoking any of its methods."""
+    from tools import hia_current_prepare_compiler_binding as compiler
+    module = sys.modules.get("tests.hia_current_caller_input_profile")
+    capture = outer.Capture
+    require(type(module) is ModuleType and type(capture) is type
+            and capture is vars(module).get("Capture")
+            and capture.__module__ == module.__name__
+            and capture.__mro__ == (capture, object),
+            "complete source author Capture owner differs")
+    path = Path(module.__file__).resolve(strict=True)
+    raw = read(CAPTURE_SOURCE)
+    require(path == ROOT / CAPTURE_SOURCE and module.ROOT == ROOT
+            and module._EXECUTED_PATH == path and raw == module._EXECUTED_SOURCE
+            and pin(raw) == CAPTURE_PIN,
+            "complete source author Capture defining source differs")
+    # Only this pinned plain class body is executed to form a comparison class.
+    # The retained module, its decorated unrelated functions and all real reader
+    # objects remain untouched. No reference class is used for physical I/O.
+    code = compiler._class_code(raw, path, "Capture")
+    reference = __build_class__(FunctionType(code, vars(module)), "Capture")
+    actual, expected = vars(capture), vars(reference)
+    require(actual.keys() == expected.keys(),
+            "complete source author Capture attribute domain differs")
+    for name, value in expected.items():
+        observed = actual[name]
+        if type(value) is FunctionType:
+            require(type(observed) is FunctionType
+                    and observed.__globals__ is vars(module)
+                    and outer.LOADED._code_shape(observed.__code__) ==
+                        outer.LOADED._code_shape(value.__code__)
+                    and observed.__defaults__ == value.__defaults__
+                    and observed.__kwdefaults__ == value.__kwdefaults__
+                    and observed.__closure__ is value.__closure__ is None,
+                    "complete source author Capture method differs: " + name)
+        elif name in ("__dict__", "__weakref__"):
+            require(type(observed) is type(value)
+                    and observed.__objclass__ is capture,
+                    "complete source author Capture descriptor differs: " + name)
+        else:
+            require(_author_value(observed, set(), []) ==
+                    _author_value(value, set(), []),
+                    "complete source author Capture attribute differs: " + name)
+    require(compiler._function_code(module._read, read, outer) is module
+            and module._read.__defaults__ is None
+            and module._read.__kwdefaults__ is None
+            and module._read.__closure__ is None,
+            "complete source author physical-read function differs")
+    return module
+
+
 class _SourceAuthorMemo:
     """One caller's two immutable author strings, never a verified result.
 
@@ -114,8 +168,7 @@ class _SourceAuthorMemo:
         self._namespaces = ()
         self._values = ()
 
-    @property
-    def closed(self):
+    def is_closed(self):
         return self._closed
 
     def _require_open(self):
@@ -161,10 +214,8 @@ class _SourceAuthorMemo:
         require(sys.modules.get(self._outer.__name__) is self._outer
                 and self._outer.Capture is self._capture_type,
                 "source author memo capture owner changed")
-        physical = self._capture_type(ROOT)
-        for name, raw, stamp in self._sources:
-            require(physical.read(name) == raw and physical.rows[name][1] == stamp,
-                    "source author memo physical source changed: " + name)
+        # This includes the complete Capture class/MRO/method snapshots and
+        # executes before constructing a new Capture or calling its I/O.
         for module, before in self._namespaces:
             require(sys.modules.get(module.__name__) is module,
                     "source author memo module identity changed")
@@ -172,6 +223,10 @@ class _SourceAuthorMemo:
         for module, before in self._values:
             require(_author_value(dict(vars(module)), set(), []) == before,
                     "source author memo complete author data/defaults/closure changed")
+        physical = self._capture_type(ROOT)
+        for name, raw, stamp in self._sources:
+            require(physical.read(name) == raw and physical.rows[name][1] == stamp,
+                    "source author memo physical source changed: " + name)
         physical.verify()
 
     def close(self):
@@ -203,14 +258,16 @@ class _SourceAuthorScope:
         from tools import hia_current_prepare_compiler_binding as compiler
         self.read = read
         self.outer = compiler._outer()
-        self.physical = self.outer.Capture(ROOT)
+        capture_module = _capture_owner(read, self.outer)
+        self._capture_type = capture_module.Capture
+        self.physical = self._capture_type(ROOT)
         admission = products.admission
         author = sys.modules[admission.wrappers.__module__]
         functions = (admission.wrap, admission.wrappers,
             author.render_assembly, author._parse_assembly_document,
             author.compact_authoring_cfg, author.total_scalar_functions,
             admission.verify_program)
-        modules = {sys.modules[__name__], products, retained, admission, author}
+        modules = {sys.modules[__name__], products, retained, admission, author, capture_module}
         for function in functions:
             modules.add(compiler._function_code(function, read, self.outer))
         for cls in author.RequestBuilder.__mro__:
@@ -284,9 +341,12 @@ class _SourceAuthorScope:
     def verify(self):
         if self._memo is not None:
             self._memo._require_open()
-        for name, raw in self.sources.items():
-            require(self.physical.read(name) == raw and self.read(name) == raw,
-                    "complete source author bytes changed: " + name)
+        require(sys.modules.get(self.outer.__name__) is self.outer
+                and self.outer.Capture is self._capture_type
+                and type(self.physical) is self._capture_type,
+                "complete source author Capture owner changed")
+        # Check complete loaded owners, especially same-class method mutations,
+        # before trusting any physical.read/verify call on this scope.
         for module, before in self.namespaces:
             require(sys.modules.get(module.__name__) is module,
                     "complete source author module identity changed")
@@ -294,6 +354,9 @@ class _SourceAuthorScope:
         for module, before in self.values:
             require(_author_value(dict(vars(module)), set(), []) == before,
                     "complete source author data/defaults/closure changed")
+        for name, raw in self.sources.items():
+            require(self.physical.read(name) == raw and self.read(name) == raw,
+                    "complete source author bytes changed: " + name)
         self.physical.verify()
         if self._memo is not None:
             self._memo._verify_scope(self)
