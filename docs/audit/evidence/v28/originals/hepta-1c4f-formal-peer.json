@@ -1,0 +1,465 @@
+{
+  "schema": "hepta.audit.exact1c4f-formal-scope-independent-acceptance.v1",
+  "reviewer": "verifier_platform_audit",
+  "decision": "ACCEPT_EXACT_ORIGINAL_FORMAL_RESULT_WITH_EXPLICIT_SCOPE",
+  "confirmed_static_blockers_within_reviewed_acceptance_scope": [],
+  "subject": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "commit": "1c4fced9cd07eb86bd8933c81ffcace756d7b4e4",
+    "tree": "c5c3cdc8d17671cd1ad5d3bcf6f843a210ee3632",
+    "later_commit_excluded": "dbeb7559c148af938892b84fa227f24ac223ccf2",
+    "applies_only_to_original_commit": true,
+    "qualified_whole_product": false
+  },
+  "evidence": {
+    "original_log": {
+      "git_blob": "1638c7a19d0195d7178cf3c211ba20d3fb6ad4ae",
+      "bytes": 72999,
+      "sha256": "8ba5d56a78a537248d26e49f84588456e3463459064555fc0bf67d1572eab304",
+      "read_from_sealed_git_blob": true,
+      "new_original_log_requests": 0
+    },
+    "root_observation": {
+      "git_blob": "2992447f4d0891df01ac2962dad282a4f871a5fd",
+      "bytes": 86741,
+      "sha256": "d4e1cba5600b6a2f88a3c9b1ac2b9ea8e0ec3455f2298293db29509c3cf77b38",
+      "embedded_raw_api_fields": [
+        "actual_formal_run_raw",
+        "actual_formal_attempt_raw",
+        "actual_formal_jobs_raw",
+        "actual_formal_artifacts_raw"
+      ]
+    },
+    "published_source_map": {
+      "git_blob": "a264c5182a856e9b18ac8d8e74efffeccdbde05d",
+      "bytes": 824519,
+      "sha256": "7a137d5de544de0ad0d9a93615a86bc39178aec92cc36e1dd22f99fd2c559e96",
+      "binding_receipt": "04cd730e2f51ee53f13ef3adafd1c88bf6931e51",
+      "this_review_recomputed_complete_source_tree": false
+    },
+    "source_files": [
+      {
+        "path": ".github/workflows/hia-formal.yml",
+        "bytes": 4319,
+        "sha256": "17f23947a311614b68c7e67c5e3ab11c488cabdd1a77e82da9e9396c2219fa6d",
+        "git_blob": "673297c2dd235f079f97841610c6ca6e5c44bdd4"
+      },
+      {
+        "path": "tools/run_hia_unittest_gate.py",
+        "bytes": 1309,
+        "sha256": "269ae81a37262fc2ddc7437b02371f4f3b4aebb7e2f68c6596bf5ae1d7d91282",
+        "git_blob": "e75ad2f4ce1400190fb87564e5dbf52effa511e1"
+      },
+      {
+        "path": "tools/qualify_hia_formal_inventory.py",
+        "bytes": 13926,
+        "sha256": "df33d10b4bba4ad1fc03026063d43092fb3bfc6ade7a6941f203d3eeb518e102",
+        "git_blob": "d0311ac153686081a4b4591f11da2bfd07e3a619"
+      },
+      {
+        "path": "tools/qualify_hia_selected_formal.py",
+        "bytes": 20613,
+        "sha256": "f0fa4994e631cb912cbce2d2785650ea989992883e8afcffbd381553f16a704f",
+        "git_blob": "9b8a54ad45d0c19a5aac7cc6455331504fab6df4"
+      },
+      {
+        "path": "tools/qualify_hia_register_safety.py",
+        "bytes": 17390,
+        "sha256": "f5d2b313e5eb7d7ac2fc8fe7f84ce48b3389c4f570c79e3046785512417dc1b1",
+        "git_blob": "ab67093dabd7b7e9863495b79b76f18726326196"
+      },
+      {
+        "path": "tools/qualify_hia_initialization_prefix.py",
+        "bytes": 8167,
+        "sha256": "8a544e058ee6c39221758411149574f0d5b8770cdbe68dbe043994ed294541f6",
+        "git_blob": "9e28a737f661220425351b93e1d0bf41f0cc980a"
+      },
+      {
+        "path": "tools/qualify_hia_safe_core_loaded.py",
+        "bytes": 7973,
+        "sha256": "dccab7d22736a1b21c44008ada940aa0f3e5ad58dddfcf85660702b63f97462f",
+        "git_blob": "43d403ce8f72db61e52038bbc59aef3735a3dd74"
+      },
+      {
+        "path": "hepta/hia_v8_leaf_translation.py",
+        "bytes": 22577,
+        "sha256": "ead490407727e7ded9337ad05d77999d614609f371f714ce75db577aa732b85e",
+        "git_blob": "8b901f651e89ee1a36c1d8950d79dcfc7bbf21f3"
+      },
+      {
+        "path": "tests/test_hia_v8_leaf_translation.py",
+        "bytes": 29301,
+        "sha256": "681bdb2243c63fa3464cf81af97b90cd8f58f2476e16b4fc8c7867f8d52e3d66",
+        "git_blob": "84a18dc1680cb412695784bff9cb4243f3b3234f"
+      },
+      {
+        "path": "tests/test_hia_arm64_object_validation.py",
+        "bytes": 21708,
+        "sha256": "89626246d3e7093b6cfbd8851d00ea5fb019e3f1c1858f939e149fe3aa5bb91f",
+        "git_blob": "957a6900e1d454890cc1112455edb0292c7e5512"
+      },
+      {
+        "path": "tests/test_hia_agent_arm64_object_proof.py",
+        "bytes": 20775,
+        "sha256": "68c63bc6ade5333affe681da985db7c06ed9eeaf25078df5c552aba6cf688f7a",
+        "git_blob": "d32804519c864c3ecd8ad9ffcb4d2afd9ded3a08"
+      },
+      {
+        "path": "hepta/hia_arm64_object_validation.py",
+        "bytes": 18385,
+        "sha256": "38a71f4becabc865415ad8d2f211a38e1f9a8bd510eaf70155e5b6e95eb2047b",
+        "git_blob": "239ed2b4d473d0ae5cd108b38a89e5d5f4eea034"
+      }
+    ],
+    "retained_artifact": {
+      "id": 16686985930,
+      "name": "hia-formal-1c4fced9cd07eb86bd8933c81ffcace756d7b4e4-1",
+      "bytes": 5221536,
+      "api_digest": "sha256:008ad6f747ff0fbffb11efd669bd4bcfd38c5b660730e11cda17c1e7d1d8bd5d",
+      "expired": false,
+      "independently_downloaded": false,
+      "compressed_bytes_rehashed": false,
+      "member_bodies_read": false
+    }
+  },
+  "original_authority": {
+    "event": "push",
+    "branch": "audit/hia-current-main-integrated-a6095",
+    "workflow": ".github/workflows/hia-formal.yml",
+    "run_id": 49137792693,
+    "attempt": 1,
+    "job_id": 151155469330,
+    "run_status": "completed",
+    "run_conclusion": "success",
+    "job_status": "completed",
+    "job_conclusion": "success",
+    "started_at": "2026-12-13T17:10:38Z",
+    "completed_at": "2026-12-13T17:12:22Z",
+    "actual_api_step_records": 15,
+    "all_15_completed_success": true,
+    "actual_step_numbers": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      23,
+      24,
+      25
+    ],
+    "step_count_includes_post_steps_and_complete_job": true,
+    "raw_log_checkout_full_sha_matches_run_and_expected_head": true,
+    "raw_log_checkout_lines": [
+      121,
+      124
+    ],
+    "new_actions_api_requests": 0
+  },
+  "independent_recount": {
+    "method": "Strip each log timestamp and ANSI color for parsing only; retain the sealed original unchanged. Match complete unittest 'test... (fully.qualified.id) ... ok' records, then compare each successive Ran-N/OK group and Root's complete ID/result list.",
+    "original_log_modified": false,
+    "total_unique_test_methods": 152,
+    "total_ok": 152,
+    "duplicate_ids": 0,
+    "groups": [
+      {
+        "summary_line": 340,
+        "reported_count": 7,
+        "independently_parsed_count": 7,
+        "seconds": 0.661,
+        "all_records_ok": true,
+        "following_summary": "OK",
+        "module_counts": {
+          "tests.test_hia_v8_leaf_translation": 7
+        }
+      },
+      {
+        "summary_line": 468,
+        "reported_count": 112,
+        "independently_parsed_count": 112,
+        "seconds": 14.568,
+        "all_records_ok": true,
+        "following_summary": "OK",
+        "module_counts": {
+          "tests.test_hia_formal_inventory": 7,
+          "tests.test_hia_safe_core": 31,
+          "tests.test_hia_safe_core_artifact": 16,
+          "tests.test_hia_proof_source_inventory": 5,
+          "tests.test_hia_safe_core_loader_contract": 3,
+          "tests.test_hia_safe_core_unsigned_casts": 6,
+          "tests.test_hia_safe_core_cmovne": 4,
+          "tests.test_hia_safe_core_loaded": 5,
+          "tests.test_hia_scalar_leaf": 10,
+          "tests.test_hia_scalar_leaf_immediates": 15,
+          "tests.test_hia_selfhost_scalar_shared": 10
+        }
+      },
+      {
+        "summary_line": 508,
+        "reported_count": 21,
+        "independently_parsed_count": 21,
+        "seconds": 15.802,
+        "all_records_ok": true,
+        "following_summary": "OK",
+        "module_counts": {
+          "tests.test_hia_arm64_object_validation": 21
+        }
+      },
+      {
+        "summary_line": 561,
+        "reported_count": 12,
+        "independently_parsed_count": 12,
+        "seconds": 17.947,
+        "all_records_ok": true,
+        "following_summary": "OK",
+        "module_counts": {
+          "tests.test_hia_agent_arm64_object_proof": 12
+        }
+      }
+    ],
+    "normalized_id_result_list": {
+      "bytes": 21719,
+      "sha256": "af16a7af3ecb4255234641d16c92b5504a60a9efcf29383beae7d6e674a6ef17",
+      "wire": "JSON.stringify(array of {id,result}) followed by LF; exact same order as original log",
+      "equal_to_root_individual_tests": true
+    },
+    "no_log_error_failure_records": true,
+    "subtests_are_not_additional_test_method_ids": true,
+    "unittest_gate_source_requires_positive_count_exact_testsRun_and_no_skips_errors_failures_expectedFailures_unexpectedSuccesses": true
+  },
+  "accepted_scopes": [
+    {
+      "gate": "Complete retained Lean inventory",
+      "log_lines": [
+        300
+      ],
+      "observed": {
+        "ok": true,
+        "status": "kernel_checked_abstract_models",
+        "theorem_count": 114
+      },
+      "scope": "The exact workflow successfully ran the pinned inventory qualifier against all seven retained abstract Lean models at this checkout, including qualified theorem/axiom inventory and its mutation rejection. This is acceptance of the original kernel-check result reported by the successful original job.",
+      "source_contract": "The qualifier pins the model source profile, complete inventory/import dependency order, Lean executable/support files and checkout before/after; clears prior .olean output, checks every theorem's printed axioms against propext/Quot.sound/Classical.choice, and requires the semantic mutation to be rejected.",
+      "model_names": [
+        "HiaSelectedCore",
+        "HiaRegisterSafety",
+        "HiaCapabilityRenaming",
+        "HiaCapabilityLifecycle",
+        "HiaCapabilityBorrow",
+        "HiaInitializationPrefix",
+        "HiaNduBudgetErasure"
+      ],
+      "not_established": "No theorem here proves that the entire Python admission checker, exporter, compiler, object/ELF parser, processor or whole HIA implementation refines these models. Individual expanded Lean/axiom artifacts were not independently read in this review."
+    },
+    {
+      "gate": "Actual selected Core / register safety / initialization prefix",
+      "log_lines": [
+        317,
+        318,
+        319
+      ],
+      "observed": {
+        "selected": {
+          "ok": true,
+          "status": "passed",
+          "core_sha256": "dc4bd02b9ef128369c341128ccf151e2e844ca5a1d4addc9024b605cdc4ff340",
+          "negative_controls": 2,
+          "native_cases": 0
+        },
+        "register": {
+          "ok": true,
+          "theorems": 14,
+          "negative_controls": 3,
+          "vm_cases": 272
+        },
+        "initialization": {
+          "status": "passed",
+          "theorems": 16,
+          "negative_controls": 3,
+          "wall_ns": 4087787315
+        }
+      },
+      "scope": "Selected Core binds a reverified one-block two-u32-argument wrapping-add/sub program to its positional-register Lean export and two mutations. Register safety covers the explicit straight-line u32 model and unused-literal deletion with 272 fixed VM cases. Initialization covers contiguous unit-step Nat-indexed byte filling and three rejected incorrect schedules.",
+      "qualifiers_ran_in_original_set_eu_loop_without_clang": true,
+      "not_established": "Selected native_cases is exactly zero because --clang was not selected. Logical register growth is not physical register allocation. The register optimization does not preserve budget-stop behavior. The initialization model does not prove arbitrary production CFG, allocation/aliasing/lifetime or machine-width refinement.",
+      "counts_are_not_additive_independent_theorems": "114 inventory and the selected/register/init reports are different reports with related models; this receipt does not sum 114+14+16 into a new theorem count."
+    },
+    {
+      "gate": "Explicit primitive-v8 leaf SMT projection",
+      "count": 7,
+      "log_summary_line": 340,
+      "profile": "hia.v8-leaf-v7-projection-return-traps.v1",
+      "scope": "The seven real SMT controls passed, including equivalence cases, unsigned high-bit distinction, first trap order, original-v8 counterexample replay, raw/full-original identity rebinding and forged receipt/scope refusal. Success uses a reverified v7 projection of the unchanged selected original function and retains the original full v8 identity.",
+      "domain": "Selected public primitive scalar leaf, one block, no call/resource types/return_loans, effects at most trap; compares all inputs of the selected signature under the identified trusted implementation.",
+      "native_selection_policy": "Manifest-key presence including empty values and active helper scopes are refused at the specified boundaries. The implementation does not hold an atomic lock across all phases and assumes selection stays unchanged inside each phase.",
+      "not_established": "No proof of the projection implementation or Python/Z3 soundness, v8 call closures/other exports/returned loans, Typed module linking/frame ABI, code generation/ISA, totality, physical budgets or performance. f96 read/write and f98 call remain outside this leaf profile. Serialized receipts grant no execution authority."
+    },
+    {
+      "gate": "Safe-Core/final-byte/scalar proof and negative controls",
+      "count": 112,
+      "log_summary_line": 468,
+      "scope": "All 112 uniquely named controls in the exact eleven workflow-selected modules completed OK. The tests cover scoped exact supplied/final bytes, loader and source-identity guards, arithmetic/ABI and mutation cases, and selected Linux x86-64 scalar/loaded examples.",
+      "not_established": "This is neither the ordinary Native50 suite nor a universal compiler/backend/ABI proof. It would be inaccurate to describe the whole Formal job as purely abstract/no native execution: these selected tests and the separate loaded qualifier do exercise bounded native examples. Their detailed artifact bodies were not independently recovered here."
+    },
+    {
+      "gate": "Supplied ARM64 object semantics",
+      "count": 21,
+      "log_summary_line": 508,
+      "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+      "scope": "Mach-O arm64-apple-macos13 and ELF64 aarch64-linux-android supplied object bytes were checked by the selected Python/Z3 semantics. The test suite includes eleven portable Core fixtures in both formats, independent noncanonical object bytes, negative formats/targets/instructions, solver/source/deadline refusal and bounded public command custody.",
+      "primitive_core_domain": "Exactly one primitive v8 function, one straight-line block, at most six u8/u32/u64 arguments, one unsigned result, no effects, at most 64 const/add.wrap/sub.wrap/mul.wrap operations.",
+      "modeled_obligations": [
+        "caller precondition is satisfiable",
+        "stack accesses stay within owned initialized frame",
+        "integer callee state and SP are preserved",
+        "complete straight line returns to restored LR",
+        "full x0 equals zero-extended Core result"
+      ],
+      "assumptions": "Live private nonwrapping 576-byte stack below aligned SP; valid aligned LR and unchanged mapped text; arbitrary entry integer register high bits; trusted identified Python admission/object/decoder/Core models, CPython and Z3. Source hashes identify files and do not attest correspondence to loaded memory.",
+      "not_established": "No ARM64 instruction execution or actual Mac/Android device run, no final or loaded ARM image validation, no whole Arm ISA/ABI/FP-SIMD/stack-exhaustion/side-channel/process-safety proof or adoption authority."
+    },
+    {
+      "gate": "Explicit Agent ARM64 proof through public CLI",
+      "count": 12,
+      "log_summary_line": 561,
+      "scope": "The explicit proof-selection controls and real bounded public CLI owner tests passed for the two hosted ARM object profiles. Positive tests bind original supplied bytes, solver queries and original terminal/cleanup/evidence, reject re-emission, and verify retained replay and corruption refusal.",
+      "not_established": "This public Hepta service/CLI path is not ordinary Runtime MCP/SSH qualification, not Typed three-owner/borrowed four-role execution, not ARM device execution and not global safety or execution authority. Synthetic capture/deadline failures are negative controls only.",
+      "original_query_and_owner_bodies_read_by_this_review": false
+    },
+    {
+      "gate": "Fresh proof bound to actual loaded executable bytes",
+      "log_lines": [
+        576
+      ],
+      "observed": {
+        "ok": true,
+        "status": "passed",
+        "cases": 3,
+        "elapsed_seconds": 1.3348715839999983,
+        "error": null
+      },
+      "source_contract": "Exact checkout before/after; scalar_add, guarded_update, read_byte; independent supplied object/final-byte validation before loading; pin sealed image, bind the actual entry/mapping before and after finite calls, close loader/fd afterward.",
+      "scope": "The original successful job reports three fixed loaded examples passing this contract at exact 1c4f. Their distinct program/profile names and binding-before/after logic are independently checked in the pinned qualifier source.",
+      "not_established": "The reviewer did not independently recover the three result.json files, raw mapped bytes, query files or per-call outputs. This closes the original reported loaded-example gate, not a new universal native execution or whole backend theorem."
+    }
+  ],
+  "retained_limitations": {
+    "artifact_body_unread": true,
+    "individual_lean_axiom_and_smt_query_artifacts_not_replayed_here": true,
+    "full_loaded_byte_artifacts_not_independently_compared_here": true,
+    "whole_Core_soundness": false,
+    "whole_compiler_backend_linker_refinement": false,
+    "complete_abi_isa_safety": false,
+    "trusted_computing_base_eliminated": false,
+    "adversarial_host_or_concurrency_attestation": false,
+    "universal_resource_or_termination_guarantee": false,
+    "absolute_Rust_safety_or_performance_superiority": false,
+    "current_Core_Source95_Native50_cold_Mac_Android_22objects_or_Runtime_qualification_inferred": false,
+    "transfer_to_later_dbeb_commit": false
+  },
+  "closure_statement_zh": "接受 exact 1c4f 的原 Formal 作业成功及其明确受限的各层结果：114 retained abstract models、152 个唯一测试全 OK、三条实际 Core/寄存器/初始化报告和 3 个 loaded 示例报告。此次闭合的是这条原 Formal lane 的证据和范围，不是全产品资格，也不抵消同头 Source 的早期失败或给后继 dbeb 自动转签。",
+  "reviewed_depth": {
+    "full_sealed_log_and_embedded_run_attempt_jobs_artifacts_raw": true,
+    "full_source_bytes_hash_checked": [
+      ".github/workflows/hia-formal.yml",
+      "tools/run_hia_unittest_gate.py",
+      "tools/qualify_hia_formal_inventory.py",
+      "tools/qualify_hia_selected_formal.py",
+      "tools/qualify_hia_register_safety.py",
+      "tools/qualify_hia_initialization_prefix.py",
+      "tools/qualify_hia_safe_core_loaded.py",
+      "hepta/hia_v8_leaf_translation.py",
+      "tests/test_hia_v8_leaf_translation.py",
+      "tests/test_hia_arm64_object_validation.py",
+      "tests/test_hia_agent_arm64_object_proof.py",
+      "hepta/hia_arm64_object_validation.py"
+    ],
+    "full_text_scope_read": [
+      ".github/workflows/hia-formal.yml",
+      "tools/run_hia_unittest_gate.py",
+      "tools/qualify_hia_formal_inventory.py",
+      "tools/qualify_hia_selected_formal.py",
+      "tools/qualify_hia_register_safety.py",
+      "tools/qualify_hia_initialization_prefix.py",
+      "tools/qualify_hia_safe_core_loaded.py",
+      "tests/test_hia_arm64_object_validation.py",
+      "tests/test_hia_agent_arm64_object_proof.py",
+      "hepta/hia_arm64_object_validation.py"
+    ],
+    "focused_current_reread": [
+      "hepta/hia_v8_leaf_translation.py: admission/domain/claim/assumption boundaries; full bytes identity checked",
+      "tests/test_hia_v8_leaf_translation.py: complete V8LeafSmtTests class; full bytes identity checked"
+    ],
+    "not_repeated": "No broad architecture audit or complete reread of all 112 test implementation bodies."
+  },
+  "selected_original_log_excerpts": [
+    {
+      "line": 121,
+      "text": "HEAD is now at 1c4fced Generate integrated leaf and typed-module HIA sources from current-main authoring"
+    },
+    {
+      "line": 124,
+      "text": "1c4fced9cd07eb86bd8933c81ffcace756d7b4e4"
+    },
+    {
+      "line": 300,
+      "text": "{\"schema\": \"hepta.hia.formal-inventory.v1\", \"ok\": true, \"status\": \"kernel_checked_abstract_models\", \"theorem_count\": 114}"
+    },
+    {
+      "line": 317,
+      "text": "{\"ok\": true, \"status\": \"passed\", \"core_sha256\": \"dc4bd02b9ef128369c341128ccf151e2e844ca5a1d4addc9024b605cdc4ff340\", \"negative_controls\": 2, \"native_cases\": 0}"
+    },
+    {
+      "line": 318,
+      "text": "{\"ok\": true, \"theorems\": 14, \"negative_controls\": 3, \"vm_cases\": 272}"
+    },
+    {
+      "line": 319,
+      "text": "{\"status\": \"passed\", \"theorems\": 16, \"negative_controls\": 3, \"wall_ns\": 4087787315}"
+    },
+    {
+      "line": 340,
+      "text": "Ran 7 tests in 0.661s"
+    },
+    {
+      "line": 468,
+      "text": "Ran 112 tests in 14.568s"
+    },
+    {
+      "line": 508,
+      "text": "Ran 21 tests in 15.802s"
+    },
+    {
+      "line": 561,
+      "text": "Ran 12 tests in 17.947s"
+    },
+    {
+      "line": 576,
+      "text": "{\"ok\": true, \"status\": \"passed\", \"cases\": 3, \"elapsed_seconds\": 1.3348715839999983, \"error\": null}"
+    },
+    {
+      "line": 607,
+      "text": "Artifact name is valid!"
+    },
+    {
+      "line": 613,
+      "text": "SHA256 digest of uploaded artifact zip is 008ad6f747ff0fbffb11efd669bd4bcfd38c5b660730e11cda17c1e7d1d8bd5d"
+    }
+  ],
+  "new_activity": {
+    "Git_reads_and_pure_V8_text_hash_checks_only": true,
+    "python_AST_or_product_execution": 0,
+    "new_CI": 0,
+    "ref_changes": 0,
+    "Actions_poll": 0,
+    "original_job_log_requests": 0,
+    "artifact_downloads": 0
+  }
+}
