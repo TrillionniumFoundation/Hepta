@@ -94,9 +94,9 @@ def release_alias_source():
     and its complete digest check remain the only file-writing path.
     """
     from tools.generate_hia_worker_install_mcp_profile import RELEASE_ALIASES
-    from tools.generate_hia_worker_install_workspace import WORKSPACE_ALIASES
+    from tools.generate_hia_worker_install_workspace import ALL_WORKSPACE_ALIASES
     choices=[]
-    for source,name,mode in (*RELEASE_ALIASES,*WORKSPACE_ALIASES):
+    for source,name,mode in (*RELEASE_ALIASES,*ALL_WORKSPACE_ALIASES):
         payload=(source+'\0'+name).encode('ascii')
         checks=[]
         for at in range(0,len(payload),8):

@@ -76,8 +76,14 @@ NATIVE_VALUE_EXTENSIONS = {
 NATIVE_VALUE_PREDECESSOR_SHA256 = 'cf2f4102190d7059288d3728cbd09bb06deb60ca891fb5ee78532483566f0a14'
 
 
+NATIVE_SCALAR_WORKSPACE_DAGS = (*NATIVE_VALUE_DAGS, 'scalar_workspace')
+NATIVE_SCALAR_WORKSPACE_EXTENSIONS = {**NATIVE_VALUE_EXTENSIONS, 'scalar_workspace': 37}
+
+
 def catalog_layout(names):
     """Choose one complete base domain; retired recipes cannot mix with it."""
+    if tuple(names) == NATIVE_SCALAR_WORKSPACE_DAGS:
+        return BASE_GROUPS, NATIVE_SCALAR_WORKSPACE_EXTENSIONS, 'current-native-scalar-workspace-thirty-seven'
     if tuple(names) == NATIVE_VALUE_DAGS:
         return BASE_GROUPS, NATIVE_VALUE_EXTENSIONS, 'current-native-values-thirty-six'
     retired = {'future', 'generation_lease'}

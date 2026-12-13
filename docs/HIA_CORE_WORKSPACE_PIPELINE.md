@@ -84,6 +84,62 @@ exact output prefix; stdout is not transactional publication. Check the exit
 status before publishing. The hosted route checks successful output before
 creating its new output directory; existing output paths are not overwritten.
 
+## Finite typed modules across independent images
+
+The registered `scalar_workspace` release DAG adds the separate native product
+`hia-workspace-scalar-link`. It accepts the same workspace JSON on stdin and one
+public, no-argument entry name. It emits an ELF executable on stdout without
+executing it:
+
+```sh
+/absolute/installed/hia-workspace-scalar-link entry < workspace.json > program
+```
+
+The product calls five HIA owners: the existing workspace JSON materializer,
+mandatory complete Core admission, a graph/type-bound per-module projector,
+the original typed scalar module producer, and the existing static linker.
+The syscall carrier only transports bounded buffers and sequences these calls.
+It contains no JSON, symbol, type, instruction or relocation policy, performs no
+filesystem opens or subprocess launches, and requires no Python runtime.
+
+This route has the explicit `hia.scalar-module-slots.v1-linux-x86_64` ABI. Its
+source domain is primitive Core v8, one block per function, one unsigned scalar
+or Boolean result, no effects, and an acyclic call graph. Scalar types are
+`u8`, `u16`, `u32`, `u64`, `usize` and `bool`; operations are constants,
+wrapping arithmetic, bitwise operations and direct calls within that domain.
+The projector preserves each real body and emits only its used cross-module
+imports. The module producer independently validates every complete body,
+import signature and export signature. The linker retains the original typed
+symbol namespace, unresolved-symbol checks and PLT32 relocation checks.
+
+Every module image still has at most 128 definition-plus-import records,
+16 parameters per function, 2,048 scalar values and a 1-MiB source, output and
+workspace envelope. The workspace graph still has at most 1,024 definitions;
+this product admits at most 64 module images and keeps the linker's 8-MiB wire
+and output limits and 16-MiB state. The actual `2 + 127 = 129`-definition control
+therefore crosses the previous whole-image boundary through separately checked
+images. It does not increase any compiler's per-image limit. The five-image
+product packer has a separate `5 * 1 MiB + 4096` bundle envelope.
+
+Standalone status codes retain the workspace convention above. Input and all
+intermediate outputs stay private until every native owner succeeds; the final
+stdout write still has ordinary partial-I/O semantics. The command provides no
+adoption authority and adds no MCP tool. The protocol-03 installer publishes a
+digest-bound `hia-workspace-scalar-link` alias and
+`scalar-workspace-toolchain.json`, binding the actual executable, package and
+every HIA/carrier source. It keeps `hia-workspace-compile` and its descriptor.
+
+The ordinary native release DAG captures all inputs, compiles each role twice,
+compares complete images, runs the HIA packer, checks the entire five-image ELF,
+and recaptures sources before publication. Registration adds stage 37 while
+preserving all complete prior 36 stage rows. Development controls exercise the
+129-definition case, complete unsigned 64-bit results, all 16 ordered argument
+slots, unchanged caller bytes after a callee edit, ABI/type/relocation refusals,
+original capacity boundaries, mandatory Core rejection and copied execution
+without a host runtime. These are component controls. Matching merged-source
+cold, actual ordinary release/wheel construction, installed Worker/MCP and
+installed-source reconstruction remain separate acceptance gates.
+
 ## Required evidence and remaining closure
 
 Independent VM bytes and refusal canaries precede a fresh native seed. Native
