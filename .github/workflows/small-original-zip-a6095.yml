@@ -1,20 +1,26 @@
-name: Read fixed unified metadata ZIP directory and range identities
+name: Read fixed original generated source byte slices
 on:
   push:
     branches:
-      - audit/unified-de049-bounded-original-a6095
+      - audit/unified-de049-derived-source-slices-a6095
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: small-original-zip-a6095-${{ github.repository }}-${{ github.ref }}
+  group: small-original-source-slices-a6095-${{ github.repository }}-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   transport_original:
-    # Root-reviewed initial directory probe for one fixed original artifact.
-    if: ${{ true && github.repository == 'TrillionniumFoundation/Hepta' }}
+    # Disabled until the one original probe supplies every exact central/member binding.
+    if: ${{ false && github.repository == 'TrillionniumFoundation/Hepta' }}
+    name: Read fixed original source slice ${{ matrix.slice }}
     runs-on: ubuntu-latest
     timeout-minutes: 4
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        slice: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
     steps:
       - name: Checkout only the isolated three-file carrier
         uses: actions/checkout@v4
@@ -28,27 +34,28 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.14.10'
-      - name: Observe fixed unified ZIP directory and ranges within sixty seconds
+      - name: Read one fixed source slice within sixty seconds
         timeout-minutes: 2
         env:
           GH_READ_TOKEN: ${{ github.token }}
-          INPUT_SHA: 4623c18423958fdcc5b6cca2693c272522913979fec50ad869e05fd2ead6706b
-        run: timeout --signal=TERM --kill-after=3s 60s python -I -B controller/audit-controller/read_small_original_zip.py controller/audit-controller/small-original-input.json "$INPUT_SHA"
-      - name: Preserve bounded original bytes and transport provenance
+          INPUT_SHA: d991e9c5789226eb41b3bec90d492e75e93cb4f2edb7261fbe79ff032b23f683
+          FIXED_SLICE: ${{ matrix.slice }}
+        run: timeout --signal=TERM --kill-after=3s 60s python -I -B controller/audit-controller/read_small_original_zip.py controller/audit-controller/small-original-input.json "$INPUT_SHA" "$FIXED_SLICE"
+      - name: Preserve exact original bytes and independent slice provenance
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: unified-bounded-original-${{ github.run_id }}-${{ github.run_attempt }}
+          name: unified-generated-source-slice-${{ matrix.slice }}-${{ github.run_id }}-${{ github.run_attempt }}
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
           path: |
-            ${{ runner.temp }}/hepta-unified-bounded-original-${{ github.run_id }}-${{ github.run_attempt }}/api/
-            ${{ runner.temp }}/hepta-unified-bounded-original-${{ github.run_id }}-${{ github.run_attempt }}/original-artifact.zip*
-            ${{ runner.temp }}/hepta-unified-bounded-original-${{ github.run_id }}-${{ github.run_attempt }}/input-original.json
-            ${{ runner.temp }}/hepta-unified-bounded-original-${{ github.run_id }}-${{ github.run_attempt }}/method-original.py
-            ${{ runner.temp }}/hepta-unified-bounded-original-${{ github.run_id }}-${{ github.run_attempt }}/transport-result.json
-            ${{ runner.temp }}/hepta-unified-bounded-original-${{ github.run_id }}-${{ github.run_attempt }}/central-directory-observation.json
-            ${{ runner.temp }}/hepta-unified-bounded-original-${{ github.run_id }}-${{ github.run_attempt }}/zip-range-observation.json
-            ${{ runner.temp }}/hepta-unified-bounded-original-${{ github.run_id }}-${{ github.run_attempt }}/originals/
-            ${{ runner.temp }}/hepta-unified-bounded-original-${{ github.run_id }}-${{ github.run_attempt }}/original-zip-range.bin
+            ${{ runner.temp }}/hepta-unified-generated-slice-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.slice }}/api/
+            ${{ runner.temp }}/hepta-unified-generated-slice-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.slice }}/original-artifact.zip*
+            ${{ runner.temp }}/hepta-unified-generated-slice-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.slice }}/input-original.json
+            ${{ runner.temp }}/hepta-unified-generated-slice-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.slice }}/method-original.py
+            ${{ runner.temp }}/hepta-unified-generated-slice-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.slice }}/transport-result.json
+            ${{ runner.temp }}/hepta-unified-generated-slice-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.slice }}/central-directory-observation.json
+            ${{ runner.temp }}/hepta-unified-generated-slice-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.slice }}/selected-original-member.bin*
+            ${{ runner.temp }}/hepta-unified-generated-slice-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.slice }}/member-slice.bin
+            ${{ runner.temp }}/hepta-unified-generated-slice-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.slice }}/member-readback.json
