@@ -35,14 +35,36 @@ def _input_class():
     chosen = constructor._selected(raw, (
         ('schema="hepta.hia.current-prepare-source-generation-binding.v1"',
          'schema="hepta.hia.current-prepare-source-generation-binding.c6-v1"'),
+        ('generation.source_predecessors(self.read)',
+         'generation.source_predecessors(self.read, _author_memo=_source_author_memo)'),
+        ('physical_evidence.checked_record(self.read)',
+         'physical_evidence.checked_record(self.read, _author_memo=_source_author_memo)'),
+        ('generation.capture_source_generation(self.read, selection)',
+         'generation.capture_source_generation(self.read, selection, _author_memo=_source_author_memo)'),
     ))
     namespace = dict(vars(historical), __name__=__name__, SELF=SELF,
         EXECUTED_SOURCE=EXECUTED_SOURCE, generation=generation,
         physical_evidence=physical_evidence)
     code = previous._class_code(chosen, historical.__file__,
                                 "CurrentPrepareSourceGenerationInputs")
-    return __build_class__(FunctionType(code, namespace),
+    selected = __build_class__(FunctionType(code, namespace),
         "CurrentPrepareSourceGenerationInputs", previous.CurrentPrepareInputs)
+
+    class CurrentPrepareSourceGenerationInputs(selected):
+        def __init__(self, root=ROOT, read=None, *, physical=None):
+            # This local owner spans exactly this initializer, including its
+            # nested physical readback.  It is never stored on the reader.
+            memo = generation._SourceAuthorMemo()
+            try:
+                original = selected.__init__
+                private = dict(original.__globals__, _source_author_memo=memo)
+                initialize = FunctionType(original.__code__, private, original.__name__,
+                                          original.__defaults__, original.__closure__)
+                initialize.__kwdefaults__ = original.__kwdefaults__
+                initialize(self, root, read, physical=physical)
+            finally:
+                memo.close()
+    return CurrentPrepareSourceGenerationInputs
 
 
 def _retained_namespace():

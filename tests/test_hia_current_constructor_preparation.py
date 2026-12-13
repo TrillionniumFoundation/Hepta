@@ -22,6 +22,174 @@ class CurrentConstructorPreparationSourceTests(unittest.TestCase):
         cls.history = json.loads(gzip.decompress((current.ROOT / generation.HISTORY).read_bytes()))
 
 
+
+    def test_shared_author_memo_reuses_two_strings_with_fresh_each_call_admission(self):
+        import sys
+        admission = generation.products.admission
+        actual = {name: (current.ROOT / name).read_bytes()
+                  for name in (admission.ADAPTER, admission.PACKER)}
+        bases = {name: admission.predecessor(name, raw) for name, raw in actual.items()}
+        reads = [[], []]
+        def first_read(name):
+            reads[0].append(name)
+            return (current.ROOT / name).read_bytes()
+        def second_read(name):
+            reads[1].append(name)
+            return (current.ROOT / name).read_bytes()
+        memo = generation._SourceAuthorMemo()
+        counts = {"wrapper": 0, "wrap": 0, "check": 0}
+        codes = {admission.wrappers.__code__: "wrapper", admission.wrap.__code__: "wrap",
+                 admission.check_program.__code__: "check"}
+        prior = sys.getprofile()
+        def observe(frame, event, arg):
+            if event == "call" and frame.f_code in codes:
+                counts[codes[frame.f_code]] += 1
+            if prior is not None:
+                prior(frame, event, arg)
+        scopes = []
+        try:
+            sys.setprofile(observe)
+            for read in (first_read, second_read):
+                scope = generation._SourceAuthorScope(read, memo=memo)
+                scopes.append(scope)
+                for name in actual:
+                    self.assertEqual(scope.products.admission.TRANSFORMS[name](bases[name]),
+                                     actual[name])
+            self.assertEqual(counts, {"wrapper": 2, "wrap": 4, "check": 4})
+            self.assertEqual(scopes[0].counts(), {"generated": 2, "reused": 0, "uncached": 0})
+            self.assertEqual(scopes[1].counts(), {"generated": 0, "reused": 2, "uncached": 0})
+            self.assertIsNot(scopes[0].physical, scopes[1].physical)
+            self.assertIsNot(scopes[0].read, scopes[1].read)
+            self.assertTrue(reads[0] and reads[1])
+        finally:
+            sys.setprofile(prior)
+            memo.close()
+        self.assertTrue(memo.closed)
+        # A separate caller must actually generate both strings again.
+        next_memo = generation._SourceAuthorMemo()
+        try:
+            fresh = generation._SourceAuthorScope(first_read, memo=next_memo)
+            for name in actual:
+                self.assertEqual(fresh.products.admission.TRANSFORMS[name](bases[name]),
+                                 actual[name])
+            self.assertEqual(fresh.counts(), {"generated": 2, "reused": 0, "uncached": 0})
+        finally:
+            next_memo.close()
+
+    def test_shared_author_memo_checks_each_callback_and_closes_after_failure(self):
+        admission = generation.products.admission
+        actual = (current.ROOT / admission.ADAPTER).read_bytes()
+        base = admission.predecessor(admission.ADAPTER, actual)
+        changed = {}
+        def first_read(name):
+            return (current.ROOT / name).read_bytes()
+        def second_read(name):
+            return changed.get(name, (current.ROOT / name).read_bytes())
+        memo = generation._SourceAuthorMemo()
+        try:
+            first = generation._SourceAuthorScope(first_read, memo=memo)
+            self.assertEqual(first.products.admission.adapter_transform(base), actual)
+            second = generation._SourceAuthorScope(second_read, memo=memo)
+            self.assertEqual(second.products.admission.adapter_transform(base), actual)
+            self.assertEqual(second.counts()["reused"], 1)
+            name = "tools/generate_hia_core_register_bindings.py"
+            raw = second_read(name)
+            changed[name] = raw[:-1] + bytes((raw[-1] ^ 1,))
+            with self.assertRaisesRegex(ValueError, "source author bytes changed"):
+                second.products.admission.adapter_transform(base)
+            changed.clear()
+            second.verify()
+        finally:
+            memo.close()
+        self.assertTrue(memo.closed)
+        with self.assertRaisesRegex(ValueError, "source author memo is closed"):
+            second.products.admission.adapter_transform(base)
+        with self.assertRaisesRegex(ValueError, "source author memo is closed"):
+            generation._SourceAuthorScope(first_read, memo=memo)
+
+    def test_shared_author_memo_rejects_a_different_capture_owner(self):
+        admission = generation.products.admission
+        read = lambda name: (current.ROOT / name).read_bytes()
+        memo = generation._SourceAuthorMemo()
+        try:
+            first = generation._SourceAuthorScope(read, memo=memo)
+            actual = read(admission.ADAPTER)
+            base = admission.predecessor(admission.ADAPTER, actual)
+            self.assertEqual(first.products.admission.adapter_transform(base), actual)
+            class DifferentCapture(outer.Capture):
+                pass
+            with patch.object(outer, "Capture", DifferentCapture):
+                with self.assertRaisesRegex(ValueError, "another complete capture/author domain"):
+                    generation._SourceAuthorScope(read, memo=memo)
+            first.verify()
+        finally:
+            memo.close()
+
+    def test_shared_author_memo_rejects_changed_loaded_author_between_scopes(self):
+        import sys
+        from types import FunctionType
+        admission = generation.products.admission
+        author = sys.modules[admission.wrappers.__module__]
+        read = lambda name: (current.ROOT / name).read_bytes()
+        memo = generation._SourceAuthorMemo()
+        try:
+            first = generation._SourceAuthorScope(read, memo=memo)
+            actual = read(admission.ADAPTER)
+            base = admission.predecessor(admission.ADAPTER, actual)
+            self.assertEqual(first.products.admission.adapter_transform(base), actual)
+            with patch.object(author.RequestBuilder, "__doc__", "another author domain"):
+                with self.assertRaisesRegex(ValueError, "another complete capture/author domain"):
+                    generation._SourceAuthorScope(read, memo=memo)
+            original = admission.wrappers
+            duplicate = FunctionType(original.__code__, original.__globals__, original.__name__,
+                                     original.__defaults__, original.__closure__)
+            duplicate.__kwdefaults__ = original.__kwdefaults__
+            with patch.object(author, "wrappers", duplicate), patch.object(admission, "wrappers", duplicate):
+                with self.assertRaisesRegex(ValueError, "another complete capture/author domain"):
+                    generation._SourceAuthorScope(read, memo=memo)
+            first.verify()
+        finally:
+            memo.close()
+
+    def test_shared_author_memo_failure_exit_retires_private_views(self):
+        admission = generation.products.admission
+        read = lambda name: (current.ROOT / name).read_bytes()
+        memo = generation._SourceAuthorMemo()
+        with self.assertRaisesRegex(RuntimeError, "owner rejected"):
+            try:
+                scope = generation._SourceAuthorScope(read, memo=memo)
+                actual = read(admission.ADAPTER)
+                base = admission.predecessor(admission.ADAPTER, actual)
+                self.assertEqual(scope.products.admission.adapter_transform(base), actual)
+                raise RuntimeError("owner rejected")
+            finally:
+                memo.close()
+        self.assertTrue(memo.closed)
+        with self.assertRaisesRegex(ValueError, "source author memo is closed"):
+            scope.products.admission.adapter_transform(base)
+
+    def test_current_initializer_closes_its_local_memo_on_original_refusal(self):
+        import sys
+        from tools import hia_current_prepare_c6_source_generation_binding as selected
+        created = []
+        prior = sys.getprofile()
+        def observe(frame, event, arg):
+            if event == "return" and frame.f_code is generation._SourceAuthorMemo.__init__.__code__:
+                created.append(frame.f_locals["self"])
+            if prior is not None:
+                prior(frame, event, arg)
+        sys.setprofile(observe)
+        try:
+            with self.assertRaisesRegex(ValueError, "callback differs from actual complete bytes"):
+                selected.CurrentPrepareSourceGenerationInputs(
+                    current.ROOT, lambda name: b"not the actual source")
+        finally:
+            sys.setprofile(prior)
+        self.assertEqual(len(created), 1)
+        self.assertTrue(created[0].closed)
+        with self.assertRaisesRegex(ValueError, "source author memo is closed"):
+            created[0].verify()
+
     def test_scoped_author_reuses_text_with_fresh_complete_admission(self):
         import sys
         admission = generation.products.admission

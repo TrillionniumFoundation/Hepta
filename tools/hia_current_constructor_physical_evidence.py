@@ -30,7 +30,7 @@ _REPORT_BYTES = gzip.decompress((ROOT / REPORT).read_bytes()) if _manifest is no
 _REPORT_VALUE = replay.json.loads(_REPORT_BYTES) if _REPORT_BYTES else None
 
 
-def checked_record(read=None):
+def checked_record(read=None, *, _author_memo=None):
     read = (lambda name: (ROOT / name).read_bytes()) if read is None else read
     require(MANIFEST_PIN is not None and _manifest is not None,
             "new complete c6 physical evidence has not been admitted")
@@ -65,7 +65,7 @@ def checked_record(read=None):
                 "complete_captured_inputs_unchanged", "complete_current_graph_replays_identical",
                 "complete_source_author_inverses_verified")),
             "current component evidence broadened its qualification")
-    inputs = replay.RootInputs(read)
+    inputs = replay.RootInputs(read, _author_memo=_author_memo)
     require(record["source_binding"] == inputs.record()
             and record["observer"] == pin(inputs.read(OBSERVER))
             and record["binding"] == pin(inputs.read(replay.SELF))

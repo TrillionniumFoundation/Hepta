@@ -47,7 +47,7 @@ def graph_path(stage):
 
 class RootInputs:
     """Actual captures plus complete, separately named source relations."""
-    def __init__(self, read=None):
+    def __init__(self, read=None, *, _author_memo=None):
         self.take = (lambda name: (ROOT / name).read_bytes()) if read is None else read
         self.captures, self.physical_stamps = {}, {}
         require(self.read(SELF) == EXECUTED_SOURCE, "executing current component reader differs")
@@ -60,9 +60,18 @@ class RootInputs:
         self.current = dict(self.root_relation.current)
         self.previous = dict(self.root_relation.original_predecessors)
         self._current, self._previous = dict(self.current), dict(self.previous)
-        self.native_predecessors, self.native_reference = generation.source_predecessors(self.read)
-        selected = {}
-        generation.capture_source_generation(self.read, selected)
+        own_memo = _author_memo is None
+        memo = generation._SourceAuthorMemo() if own_memo else _author_memo
+        require(type(memo) is generation._SourceAuthorMemo,
+                "one explicit current component author memo is required")
+        try:
+            self.native_predecessors, self.native_reference = generation.source_predecessors(
+                self.read, _author_memo=memo)
+            selected = {}
+            generation.capture_source_generation(self.read, selected, _author_memo=memo)
+        finally:
+            if own_memo:
+                memo.close()
         self.source_generation = selected
         self._source_generation = canonical(selected)
         self.expected = self._expected_observations()

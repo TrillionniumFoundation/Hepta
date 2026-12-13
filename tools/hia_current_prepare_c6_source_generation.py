@@ -95,6 +95,98 @@ def _author_value(value, seen, held):
     return ("identity", kind, id(value))
 
 
+class _SourceAuthorMemo:
+    """One caller's two immutable author strings, never a verified result.
+
+    Every borrower owns its own physical Capture and read callback.  Shared
+    entries are accepted only under the same complete source and executing
+    author identity; a different identity is refused instead of starting a new
+    cache epoch.  No callback, Capture or admitted program is stored here.
+    """
+    def __init__(self):
+        self._closed = False
+        self._cache = {}
+        self._binding = None
+        self._held = []
+        self._outer = None
+        self._capture_type = None
+        self._sources = ()
+        self._namespaces = ()
+        self._values = ()
+
+    @property
+    def closed(self):
+        return self._closed
+
+    def _require_open(self):
+        require(self._closed is False, "source author memo is closed")
+
+    @staticmethod
+    def _identity(scope):
+        return (id(scope.outer), id(type(scope.physical)),
+                tuple((name, raw, scope.physical.rows[name][1])
+                      for name, raw in scope.sources.items()),
+                tuple((id(module), value) for module, value in scope.values))
+
+    def _bind(self, scope):
+        self._require_open()
+        identity = self._identity(scope)
+        if self._binding is None:
+            self._binding = identity
+            self._outer = scope.outer
+            self._capture_type = type(scope.physical)
+            self._sources = tuple((name, raw, scope.physical.rows[name][1])
+                                  for name, raw in scope.sources.items())
+            self._namespaces = tuple(scope.namespaces)
+            self._values = tuple(scope.values)
+            self._held.extend(scope.held)
+            self._held.extend((self._outer, self._capture_type,
+                               *(module for module, _ in self._values)))
+        else:
+            require(identity == self._binding,
+                    "source author memo belongs to another complete capture/author domain")
+        self.verify()
+
+    def _verify_scope(self, scope):
+        self._require_open()
+        require(self._binding is not None and self._identity(scope) == self._binding,
+                "source author memo capture or author identity changed")
+
+    def verify(self):
+        self._require_open()
+        if self._binding is None:
+            require(not self._cache and not self._held,
+                    "unbound source author memo has retained entries")
+            return
+        require(sys.modules.get(self._outer.__name__) is self._outer
+                and self._outer.Capture is self._capture_type,
+                "source author memo capture owner changed")
+        physical = self._capture_type(ROOT)
+        for name, raw, stamp in self._sources:
+            require(physical.read(name) == raw and physical.rows[name][1] == stamp,
+                    "source author memo physical source changed: " + name)
+        for module, before in self._namespaces:
+            require(sys.modules.get(module.__name__) is module,
+                    "source author memo module identity changed")
+            self._outer.HISTORY._verify_namespace(module, before)
+        for module, before in self._values:
+            require(_author_value(dict(vars(module)), set(), []) == before,
+                    "source author memo complete author data/defaults/closure changed")
+        physical.verify()
+
+    def close(self):
+        self._require_open()
+        try:
+            self.verify()
+        finally:
+            self._closed = True
+            self._cache.clear()
+            self._held.clear()
+            self._binding = None
+            self._outer = self._capture_type = None
+            self._sources = self._namespaces = self._values = ()
+
+
 class _SourceAuthorScope:
     """Reuse authored strings inside one relation, never admission/custody.
 
@@ -102,7 +194,12 @@ class _SourceAuthorScope:
     complete output. The only reused value is the immutable string returned by
     the unchanged wrappers author, keyed by all three complete string arguments.
     """
-    def __init__(self, read):
+    def __init__(self, read, *, memo=None):
+        require(memo is None or type(memo) is _SourceAuthorMemo,
+                "one explicit source author memo is required")
+        if memo is not None:
+            memo._require_open()
+        self._memo = None
         from tools import hia_current_prepare_compiler_binding as compiler
         self.read = read
         self.outer = compiler._outer()
@@ -140,7 +237,7 @@ class _SourceAuthorScope:
         self.values = [(module, _author_value(dict(vars(module)), set(), self.held))
                        for module in ordered]
         self._counts = {"generated": 0, "reused": 0, "uncached": 0}
-        cache = {}
+        cache = {} if memo is None else memo._cache
 
         def wrappers(text, source, module):
             require(type(text) is str and type(source) is str and type(module) is str,
@@ -179,8 +276,14 @@ class _SourceAuthorScope:
         retained_namespace = namespace(retained, products=self.products)
         self.retained = SimpleNamespace(**retained_namespace)
         self.verify()
+        if memo is not None:
+            memo._bind(self)
+            self._memo = memo
+            self.verify()
 
     def verify(self):
+        if self._memo is not None:
+            self._memo._require_open()
         for name, raw in self.sources.items():
             require(self.physical.read(name) == raw and self.read(name) == raw,
                     "complete source author bytes changed: " + name)
@@ -192,15 +295,17 @@ class _SourceAuthorScope:
             require(_author_value(dict(vars(module)), set(), []) == before,
                     "complete source author data/defaults/closure changed")
         self.physical.verify()
+        if self._memo is not None:
+            self._memo._verify_scope(self)
 
     def counts(self):
         self.verify()
         return dict(self._counts)
 
 
-def source_predecessors(read=None):
+def source_predecessors(read=None, *, _author_memo=None):
     read = retained.default_read if read is None else read
-    author = _SourceAuthorScope(read)
+    author = _SourceAuthorScope(read, memo=_author_memo)
     try:
         return author.retained.source_predecessors(read)
     finally:
@@ -303,7 +408,7 @@ def current_native_source_map(read):
     return actual, contract
 
 
-def capture_source_generation(read, report):
+def capture_source_generation(read, report, *, _author_memo=None):
     """Run the full frozen reader on named history, then bind actual new inputs."""
     require(read(SELF) == EXECUTED_SOURCE, "executing c6 source-generation reader differs")
     checked_frozen_reader(read)
@@ -342,7 +447,7 @@ def capture_source_generation(read, report):
                 "physical c6 comparison input changed")
         return previous.get(name, value)
 
-    author = _SourceAuthorScope(read)
+    author = _SourceAuthorScope(read, memo=_author_memo)
     historical = {}
     author.retained.capture_frozen_source_generation(comparison_read, historical)
     frozen = json.loads(read(retained.FREEZE))
