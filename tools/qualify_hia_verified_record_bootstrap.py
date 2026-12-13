@@ -20,8 +20,7 @@ import traceback
 
 from tools.qualify_hia_selfhost import SOURCE, build_seed, compile_stage, source_manifest
 
-EXPECTED_BYTES = 641344
-EXPECTED_SHA256 = "acb6478d1a466d17210611c5fcbbd5aeec3109b0813e917f0bb5c8419f3c33a9"
+from tools.hia_selfhost_compiler_profiles import LEGACY, PROFILES, compiler_profile
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -42,7 +41,7 @@ def save(path, value):
     temporary.replace(path)
 
 
-def bootstrap(output):
+def bootstrap(output, *, profile=LEGACY):
     if not __debug__:
         raise ValueError("component bootstrap requires enabled assertions")
     if sys.version_info[:2] not in ((3, 11), (3, 12), (3, 13), (3, 14)):
@@ -55,6 +54,7 @@ def bootstrap(output):
         raise ValueError("bootstrap evidence must be outside the source tree")
     before = manifest()
     source = SOURCE.read_bytes()
+    selected = compiler_profile(source, expected=profile)
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
     save(output / "source-manifest.json", before)
     report = {
@@ -64,7 +64,7 @@ def bootstrap(output):
         "source": {"path": str(SOURCE), "bytes": len(source), "sha256": sha256(source).hexdigest()},
         "source_manifest": before, "python": sys.version,
         "python_binary": pin(Path(sys.executable).resolve()),
-        "expected_compiler": {"bytes": EXPECTED_BYTES, "sha256": EXPECTED_SHA256},
+        "expected_compiler": selected["image"], "compiler_profile": selected,
         "generations": [], "seed": None,
     }
     started = time.monotonic_ns()
@@ -93,8 +93,8 @@ def bootstrap(output):
             unchanged()
             if actual != report["expected_compiler"]:
                 raise AssertionError({"generation": label, "expected": report["expected_compiler"], "actual": actual})
-            if (receipt.get("produced_bytes") != EXPECTED_BYTES
-                    or receipt.get("produced_sha256") != EXPECTED_SHA256
+            if (receipt.get("produced_bytes") != selected["image"]["bytes"]
+                    or receipt.get("produced_sha256") != selected["image"]["sha256"]
                     or receipt.get("forbidden_compiler_modules_loaded") != []
                     or receipt.get("source_unchanged") is not True):
                 raise AssertionError("native generation receipt differs: " + label)
@@ -207,6 +207,7 @@ def publish_evidence(directory):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--profile", choices=tuple(PROFILES), default=LEGACY)
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--output", type=Path)
     group.add_argument("--publish-evidence", type=Path)
@@ -214,4 +215,4 @@ if __name__ == "__main__":
     if args.publish_evidence is not None:
         publish_evidence(args.publish_evidence)
     else:
-        bootstrap(args.output)
+        bootstrap(args.output, profile=args.profile)

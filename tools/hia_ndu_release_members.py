@@ -19,7 +19,7 @@ SELF_BYTES = SELF.read_bytes()
 LEAF_CONTRACT = "docs/HIA_NATIVE_NDU_EVALUATOR_BUILD.json"
 LEAF_CONTRACT_SHA256 = "9d04ec9fab8a0f0ce2d467a951793fc92a890baae8cae985ab9cbfe7476b89a2"
 RANK_CONTRACT = "docs/HIA_NATIVE_NDU_RANK_BUILD.json"
-RANK_CONTRACT_SHA256 = "d0a4b5d83dd0f6802728adf19cd4b2e2349af72416c894420e612cb1fdd232fd"
+RANK_CONTRACT_SHA256 = "8d43912c52c73e6e8d49c3f94a53b2419a264fddfc76169bd55f27d8d3e23da2"
 
 # role, public Store member, unchanged installed resource, exact file mode.
 MEMBERS = (
@@ -49,7 +49,7 @@ def resource_name(public):
 
 
 def expected_members(leaf_raw, rank_raw):
-    """Derive all eight identities from the two unchanged whole contracts."""
+    """Derive all eight identities from the historical leaf and the current construction contract."""
     if (type(leaf_raw) is not bytes or type(rank_raw) is not bytes
             or sha256(leaf_raw).hexdigest() != LEAF_CONTRACT_SHA256
             or sha256(rank_raw).hexdigest() != RANK_CONTRACT_SHA256):

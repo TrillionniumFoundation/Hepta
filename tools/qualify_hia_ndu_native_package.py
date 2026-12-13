@@ -11,6 +11,66 @@ import time
 import zipfile
 
 
+
+def _component_source_snapshot(root):
+    """Hash the same complete physical domain recorded by the wheel producer."""
+    import stat
+    result = {}
+    for path in sorted(Path(root).rglob("*")):
+        if "__pycache__" in path.parts or path.name.endswith(".pyc"):
+            continue
+        if path.is_file() or path.is_symlink():
+            info = path.lstat()
+            if not stat.S_ISREG(info.st_mode):
+                raise ValueError("component source is not a physical regular file")
+            raw = path.read_bytes()
+            result[str(path.relative_to(root))] = {
+                "bytes": len(raw), "sha256": sha256(raw).hexdigest(),
+                "mode": stat.S_IMODE(info.st_mode)}
+    return result
+
+
+def _check_component_source_snapshot(source, expected):
+    if type(expected) is not dict or not expected:
+        raise ValueError("complete component source snapshot is missing")
+    for name, row in expected.items():
+        if (type(name) is not str or type(row) is not dict
+                or set(row) != {"bytes", "sha256", "mode"}
+                or type(row["bytes"]) is not int or row["bytes"] < 0
+                or type(row["mode"]) is not int
+                or type(row["sha256"]) is not str
+                or len(row["sha256"]) != 64
+                or any(c not in "0123456789abcdef" for c in row["sha256"])):
+            raise ValueError("component source snapshot extent or digest is malformed")
+    if _component_source_snapshot(source) != expected:
+        raise ValueError("complete physical component source changed")
+
+
+def _admit_component_source(source, component, previous, take):
+    """Admit the named current wheel report; retain the original older path."""
+    if previous.get("schema") != "hepta.hia.ndu-native-component-wheel.v1":
+        if previous.get("status") != "PASS" or previous.get("source_unchanged") is not True:
+            raise ValueError("actual native construction did not complete")
+        return None
+    required = {
+        "status": "PASS", "scope": "DEVELOPMENT_ONLY_COMPONENT_WHEEL",
+        "physical_inputs_unchanged": True, "matching_current_cold": False,
+        "whole_native_delivery_qualified": False, "retained_runner_unchanged": True,
+        "installed_bytes_modes_restored": True, "source_tree_fallback_used": False,
+        "original_installed_methods": 17, "default_entries": 3,
+        "rank_mutation_controls": 97}
+    if any(type(previous.get(key)) is not type(value) or previous[key] != value
+           for key, value in required.items()):
+        raise ValueError("named native wheel component report is incomplete")
+    before_raw = take(Path(component) / "source-before.json")
+    after_raw = take(Path(component) / "source-after.json")
+    if type(before_raw) is not bytes or type(after_raw) is not bytes or before_raw != after_raw:
+        raise ValueError("complete before/after component source snapshots differ")
+    expected = json.loads(before_raw)
+    _check_component_source_snapshot(source, expected)
+    return expected
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, required=True)
@@ -44,8 +104,7 @@ def main():
         raise ValueError("NDU controls imported a foreign package builder")
     component = args.component.resolve(strict=True)
     previous = json.loads(take(component / "result.json"))
-    if previous.get("status") != "PASS" or previous.get("source_unchanged") is not True:
-        raise ValueError("actual native construction did not complete")
+    source_snapshot = _admit_component_source(source, component, previous, take)
     previous_policy = json.loads(take(component / "native-package-report.json"))
     compiler = take(args.compiler)
     policy = take(source / POLICY)
@@ -185,6 +244,8 @@ def main():
                                  "before_hex": prior.hex(), "after_hex": value.hex()}]})
         call("short-zip-output:" + name, packet, len(base) - 1, expected_code=16,
              reconstruction=reconstruction)
+    if source_snapshot is not None:
+        _check_component_source_snapshot(source, source_snapshot)
     if any(path.read_bytes() != raw for path, raw in captured.items()):
         raise ValueError("native NDU qualification input changed before the terminal readback")
     pins = {str(path): {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}
@@ -195,6 +256,8 @@ def main():
               "accepted": sum(row["accepted"] for row in records),
               "refused": sum(not row["accepted"] for row in records),
               "original_99_payloads_individually_checked": True,
+              "component_report_schema": previous.get("schema"),
+              "complete_physical_source_snapshots_rechecked": source_snapshot is not None,
               "complete_case_inputs_recoverable": True, "physical_inputs_unchanged": True,
               "input_pins": pins, "independent_compile_receipt": receipt,
               "seconds": time.monotonic() - started}

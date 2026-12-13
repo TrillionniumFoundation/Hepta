@@ -17,7 +17,7 @@ KIT_PACKER="ndu_rank_source_kit_packer.hepta"
 KIT_POLICY="source_ndu_rank_release_kit.hepta"
 SOURCE_KIT_INPUTS=tuple(PROGRAMS+name for name in (KIT_PACKER,KIT_POLICY,"source_release_kit.hepta","source_build_packer.hepta","selfhost.hepta"))
 CONTRACT="docs/HIA_NATIVE_NDU_RANK_BUILD.json"
-PROFILE="hepta.hia.ndu-rank-native-construction-records.v4"
+PROFILE="hepta.hia.ndu-rank-native-construction-records.v5"
 CONTRACT_PRODUCT="_hia_ndu_rank_build.json"
 NORMALIZER_PRODUCT="hia-nominal-constructor"
 THRESHOLD_SHA256="735f15939ea8fbf91283013a1719773d01018683e1fdb417c3f18ce22f2f1706"
@@ -27,7 +27,7 @@ PRODUCTS={
  "normalizer":"_hia_ndu_normalizer.elf","proof":"_hia_ndu_public_proof.elf",
  "threshold":"_hia_ndu_threshold.hiadat",
 }
-from tools.hia_ndu_release_members import public_name
+from tools.hia_ndu_release_members import public_name, RANK_CONTRACT_SHA256
 PUBLIC_PRODUCTS = {role: public_name(name) for role, name in PRODUCTS.items()}
 PUBLIC_CONTRACT_PRODUCT = public_name(CONTRACT_PRODUCT)
 ROLES=("main","tasks","r1","r2","r3","r4","r5","r6","r7","r8","r9","r10","r11","r12","r13","r14","r15","r16","r17","r19","r20")
@@ -65,6 +65,8 @@ THRESHOLD_SOURCES=tuple(PROGRAMS+f"ndu_rank_threshold_{i:02d}.hiadat" for i in r
 
 
 def checked_contract(raw):
+    if type(raw)is not bytes or sha256(raw).hexdigest()!=RANK_CONTRACT_SHA256:
+        raise ValueError("current complete NDU construction contract bytes differ")
     value=json.loads(raw)
     if type(value)is not dict or value.get("schema")!=PROFILE:
         raise ValueError("current complete NDU construction contract differs")
@@ -84,6 +86,20 @@ def checked_contract(raw):
     return value
 
 
+def _check_construction_inputs(contract,seed,compiler,normalizer):
+    """Bind the actual constructor, flat compiler and normalizer before execution."""
+    expected=contract["current_construction"]
+    for role,raw in (("compiler",seed),("compiler_image",compiler),("normalizer",normalizer)):
+        pin=expected[role]
+        if (type(raw)is not bytes or len(raw)!=pin["bytes"]
+                or sha256(raw).hexdigest()!=pin["sha256"]):
+            raise ValueError("current NDU construction input differs: "+role)
+    source=expected["compiler_source"]
+    if (source["path"]!=PROGRAMS+"selfhost.hepta"
+            or contract["source_files"].get(source["path"])!=source["sha256"]):
+        raise ValueError("current NDU compiler source binding differs")
+
+
 def identity_record(kind,raw):
     return struct.pack("<8sQQ32sQ",b"HIANKI01",kind,len(raw),sha256(raw).digest(),0)
 
@@ -101,11 +117,12 @@ def frame(magic,parts,*,engine=False,owner=False,payload=False,records=b""):
 def stage_ndu_rank(work,seed,compile_sources,call,compiler,normalizer,publish):
     from tools.build_hia_native_store_release import release_sources
     builds=release_sources(seed,compile_sources,call)
+    contract_raw=builds.capture_sources({"contract":CONTRACT})["contract"]
+    contract=checked_contract(contract_raw)
+    _check_construction_inputs(contract,seed,compiler,normalizer)
     named={name+".hepta":PROGRAMS+name+".hepta"for name in NATIVE_NAMES}
     _,flats,source_raw=builds(named)
     raws={name:flats[name+".hepta"]for name in NATIVE_NAMES}
-    contract_raw=builds.capture_sources({"contract":CONTRACT})["contract"]
-    contract=checked_contract(contract_raw)
     chunk_named={str(i):name for i,name in enumerate(THRESHOLD_SOURCES)}
     chunks=builds.capture_sources(chunk_named)
     threshold=b"".join(chunks[str(i)]for i in range(11))
@@ -177,6 +194,14 @@ def append_rank_recipe(r,*,root):
     contract=checked_contract(raw)
     contract_node=r.source(CONTRACT)
     r.node(9,(contract_node,),bytes.fromhex(sha256(raw).hexdigest()))
+    # The native installed rebuild consumes the same three actual byte identities.
+    for role,product in (("compiler","hia-source-build"),
+                         ("compiler_image","selfhost.image.bin"),
+                         ("normalizer",NORMALIZER_PRODUCT)):
+        image=r.import_product(product)
+        pin=contract["current_construction"][role]
+        r.node(9,(image,),bytes.fromhex(pin["sha256"]))
+        r.node(8,(r.node(17,(image,)),r.literal(struct.pack("<Q",pin["bytes"]))))
     captured={}
     for name,pin in contract["source_files"].items():
         captured[name]=r.source(name)

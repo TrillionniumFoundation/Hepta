@@ -18,10 +18,10 @@ import time
 
 CONTRACT = "docs/HIA_NATIVE_NDU_RANK_BUILD.json"
 CONTRACT_RESOURCE = "_hia_ndu_rank_build.json"
-CONTRACT_SHA256 = "d0a4b5d83dd0f6802728adf19cd4b2e2349af72416c894420e612cb1fdd232fd"
+CONTRACT_SHA256 = "8d43912c52c73e6e8d49c3f94a53b2419a264fddfc76169bd55f27d8d3e23da2"
 SELF = Path(__file__)
 SELF_BYTES = SELF.read_bytes()
-PROFILE = "hepta.hia.ndu-rank-native-construction-records.v4"
+PROFILE = "hepta.hia.ndu-rank-native-construction-records.v5"
 NAMES = {
     "engine": "_hia_ndu_rank_engine.bin",
     "context": "_hia_ndu_rank_context.bin",

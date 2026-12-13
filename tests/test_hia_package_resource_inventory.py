@@ -38,7 +38,7 @@ def resource_admission(root):
     # only declare already-packaged source data and remove duplicate copies;
     # execute agent_resources from the actual source after authenticating it.
     reviewed = raw
-    relations = (('9bb5d8bffc705f630de783f7b9e25fd2e82c6597f25f3c456f059a561612370b', 'dc1dad449e43a3e4ae8fbf7c6692ebd459d03a376e791247367ceed9049a9189', b"                             'hia_carrier_cell_abi.json']})", b"                             'hia_carrier_cell_abi.json',\n                             'native/core_exception_mechanical.c',\n                             'native/verified_record_mechanical.c',\n                             'native/CORE_EXCEPTION_CPYTHON_NOTICE.txt',\n                             'native/VERIFIED_RECORD_CPYTHON_NOTICE.txt',\n                             'native/CPYTHON_LICENSE.txt']})"), ('dc1dad449e43a3e4ae8fbf7c6692ebd459d03a376e791247367ceed9049a9189', 'c665df306dc9c673b566dd12ed639cb3c9fd37d12ecb6ffdb411d08ee58e05ca', b'        for name in names + executable_capture_resources(names) + nominal_program_resources(names) + VM_INTEGER_DIVREM_RESOURCES + VM_INTEGER_ARITHMETIC_RESOURCES + VM_INTEGER_SCALAR_RESOURCES + NOMINAL_BYTE_BOUNDARY_RESOURCES + CARRIER_POLICY_RESOURCES:', b'        for name in names + executable_capture_resources(names) + nominal_program_resources(names) + VM_INTEGER_DIVREM_RESOURCES + VM_INTEGER_ARITHMETIC_RESOURCES + VM_INTEGER_SCALAR_RESOURCES + NOMINAL_BYTE_BOUNDARY_RESOURCES:'))
+    relations = (("02b0d85ab00ca090a20ba9891b884ffd3b03c1a966b290c6cc8269096ae1b030", "9bb5d8bffc705f630de783f7b9e25fd2e82c6597f25f3c456f059a561612370b", "make_release_tree(self, base_dir, files):\n        contract = 'docs/HIA_SELFHOST_CORE_SUPPORT.json'\n        manifest = json.loads((ROOT / contract).read_bytes())['source_identity']['files']\n        super().make_release_tree(base_dir, sorted(set(files) | set(manifest) | {contract}".encode(), "run(self):\n        super().run()\n        helper_spec = spec_from_file_location(\n            '_hepta_native_sdist_build', ROOT / 'tools/hia_native_sdist.py')\n        helper = module_from_spec(helper_spec)\n        helper_spec.loader.exec_module(helper)\n        for archive in self.archive_files:\n            helper.stamp_source_distribution(Path(archive), root=ROOT)\n\n    def make_release_tree(self, base_dir, files):\n        contract = 'docs/HIA_SELFHOST_CORE_SUPPORT.json'\n        manifest = json.loads((ROOT / contract).read_bytes())['source_identity']['files']\n        helper_spec = spec_from_file_location(\n            '_hepta_native_sdist_build', ROOT / 'tools/hia_native_sdist.py')\n        helper = module_from_spec(helper_spec)\n        helper_spec.loader.exec_module(helper)\n        super().make_release_tree(\n            base_dir, sorted(set(files) | set(manifest) | {contract} | set(helper.REQUIRED)".encode()), ('9bb5d8bffc705f630de783f7b9e25fd2e82c6597f25f3c456f059a561612370b', 'dc1dad449e43a3e4ae8fbf7c6692ebd459d03a376e791247367ceed9049a9189', b"                             'hia_carrier_cell_abi.json']})", b"                             'hia_carrier_cell_abi.json',\n                             'native/core_exception_mechanical.c',\n                             'native/verified_record_mechanical.c',\n                             'native/CORE_EXCEPTION_CPYTHON_NOTICE.txt',\n                             'native/VERIFIED_RECORD_CPYTHON_NOTICE.txt',\n                             'native/CPYTHON_LICENSE.txt']})"), ('dc1dad449e43a3e4ae8fbf7c6692ebd459d03a376e791247367ceed9049a9189', 'c665df306dc9c673b566dd12ed639cb3c9fd37d12ecb6ffdb411d08ee58e05ca', b'        for name in names + executable_capture_resources(names) + nominal_program_resources(names) + VM_INTEGER_DIVREM_RESOURCES + VM_INTEGER_ARITHMETIC_RESOURCES + VM_INTEGER_SCALAR_RESOURCES + NOMINAL_BYTE_BOUNDARY_RESOURCES + CARRIER_POLICY_RESOURCES:', b'        for name in names + executable_capture_resources(names) + nominal_program_resources(names) + VM_INTEGER_DIVREM_RESOURCES + VM_INTEGER_ARITHMETIC_RESOURCES + VM_INTEGER_SCALAR_RESOURCES + NOMINAL_BYTE_BOUNDARY_RESOURCES:'))
     for current, prior, before, after in relations:
         if sha256(reviewed).hexdigest() == current:
             if reviewed.count(after) != 1:
@@ -60,6 +60,27 @@ def resource_admission(root):
     module = ast.Module(body=selected, type_ignores=[])
     exec(compile(module, str(ROOT / "setup.py"), "exec"), namespace)
     return namespace["agent_resources"]()
+
+
+def original_resource_producer(raw):
+    """Derive the complete fixed producer for the retained original assertions."""
+    current = (36698, "8fd46b95221c8890250127cd89fb24bbdf426eecfd9602a8bdf15dea99596a6a")
+    previous = (36639, "dc57d5fd034cc8e76dbb63078f6e4ebfa1180ca6ba751cc56bdce30b9465e20c")
+    if type(raw) is not bytes:
+        raise AssertionError("resource history needs immutable complete source")
+    if (len(raw), sha256(raw).hexdigest()) == previous:
+        return raw
+    if (len(raw), sha256(raw).hexdigest()) != current:
+        raise AssertionError("unreviewed current resource producer")
+    offset = 15096
+    inserted = "ervice_bootstrap_word.hepta',\n    'examples/hia_bootstrap/s".encode()
+    if raw[offset:offset + len(inserted)] != inserted:
+        raise AssertionError("resource successor insertion differs")
+    restored = raw[:offset] + raw[offset + len(inserted):]
+    if ((len(restored), sha256(restored).hexdigest()) != previous
+            or restored[:offset] + inserted + restored[offset:] != raw):
+        raise AssertionError("complete resource predecessor relation differs")
+    return restored
 
 
 def changed_declaration(raw, symbol, entry):
@@ -94,7 +115,10 @@ class PackageResourceInventoryTests(unittest.TestCase):
 
     def test_current_admission_keeps_every_original_resource_once(self):
         before = declarations(self.previous())
-        current = (ROOT / "hepta/hia_agent_contract.py").read_bytes()
+        physical = (ROOT / "hepta/hia_agent_contract.py").read_bytes()
+        # Keep every original assertion on its exact complete Git predecessor.
+        # The separate current-source method below checks the added Word input.
+        current = original_resource_producer(physical)
         after = declarations(current)
         self.assertEqual(after["SOURCE_BUILD_FILES"], before["SOURCE_BUILD_FILES"])
         for name in SYMBOLS:
@@ -111,6 +135,32 @@ class PackageResourceInventoryTests(unittest.TestCase):
         self.assertEqual(actual.count(SELFHOST), 1)
         for name in actual:
             self.assertTrue((ROOT / name).is_file(), name)
+
+    def test_current_inventory_retains_original_and_one_reviewed_word(self):
+        current = (ROOT / "hepta/hia_agent_contract.py").read_bytes()
+        previous = original_resource_producer(current)
+        before, after = declarations(previous), declarations(current)
+        resource = "examples/hia_bootstrap/service_bootstrap_word.hepta"
+        for symbol in SYMBOLS:
+            if symbol != "NATIVE_SOURCE_FILES":
+                self.assertEqual(after[symbol], before[symbol])
+        self.assertEqual(after["NATIVE_SOURCE_FILES"].count(resource), 1)
+        self.assertEqual(tuple(x for x in after["NATIVE_SOURCE_FILES"] if x != resource),
+                         before["NATIVE_SOURCE_FILES"])
+        old_names, actual = self.admit(previous), self.admit(current)
+        self.assertEqual(set(actual), set(old_names) | {resource})
+        self.assertEqual(len(actual), len(old_names) + 1)
+        self.assertEqual(len(actual), len(set(actual)))
+        self.assertEqual(actual.count(SELFHOST), 1)
+        self.assertTrue((ROOT / resource).is_file())
+        self.assertIn("include " + resource, (ROOT / "MANIFEST.in").read_text().splitlines())
+
+    def test_current_resource_history_refuses_unknown_or_mutable_bytes(self):
+        current = (ROOT / "hepta/hia_agent_contract.py").read_bytes()
+        for raw in (current + b" ", current[:-1], bytearray(current)):
+            with self.subTest(type=type(raw).__name__, size=len(raw)):
+                with self.assertRaises(AssertionError):
+                    original_resource_producer(raw)
 
     def test_duplicate_within_one_group_still_refuses(self):
         raw = (ROOT / "hepta/hia_agent_contract.py").read_bytes()
