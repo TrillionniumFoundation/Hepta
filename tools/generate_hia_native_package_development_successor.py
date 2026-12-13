@@ -46,6 +46,7 @@ def predecessors(physical):
         raw = (ROOT / name).read_bytes()
         successor.require(successor.pin(raw) == expected, 'complete predecessor relation changed: ' + name)
         inputs[name] = raw
+    successor.checked_catalog_additions(lambda name: inputs[name])
     from tools import hia_native_final_source_profile as final
     borrowed, primitive, public = (json.loads(inputs[name]) for name in (
         'tests/fixtures/hia_typed_borrowed_package_source_successor_v1.json',
@@ -58,6 +59,7 @@ def predecessors(physical):
             layers = (primitive, borrowed)
         else:
             operation = 'inverse_cold' if name == successor.COLD_FILES else 'inverse_authority'
+            raw = successor.catalog_predecessor(raw, cold=name == successor.COLD_FILES)
             raw = getattr(final, operation)(raw)
             raw = getattr(final.previous, operation)(raw)
             layers = (public, borrowed)
@@ -88,7 +90,7 @@ def generate(*, write=False, replace_pending=False):
     head = git('rev-parse', ref).decode().strip()
     tree = git('rev-parse', head + '^{tree}').decode().strip()
     names = successor.COMPARISONS + successor.CONTROLS
-    physical = {name: (ROOT / name).read_bytes() for name in names}
+    physical = {name: (ROOT / name).read_bytes() for name in (*names, *successor.CATALOG_INPUTS)}
     for name, raw in physical.items():
         successor.require(git('show', head + ':' + name) == raw,
                           'commit complete comparison source before authoring: ' + name)

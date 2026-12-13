@@ -56,8 +56,51 @@ class PackageDevelopmentComparisonTests(unittest.TestCase):
             raw = selected.sources[name]
             self.assertEqual(successor.history.pin(raw), profile['unchanged_inputs'][name])
             self.assertEqual(len(json.loads(raw)[key]), count)
-        self.assertEqual(len(json.loads(selected.physical[successor.AUTHORITY])['paths']), 1878)
-        self.assertEqual(len(json.loads(selected.physical[successor.COLD_FILES])['files']), 1877)
+        self.assertEqual(len(json.loads(selected.physical[successor.AUTHORITY])['paths']), 1879)
+        self.assertEqual(len(json.loads(selected.physical[successor.COLD_FILES])['files']), 1878)
+
+    def test_named_constructor_catalog_addition_preserves_exact_prior_endpoints(self):
+        from tools import hia_native_final_source_profile as final
+        for name, cold, expected, count in (
+                (successor.AUTHORITY, False, final.AUTHORITY_PIN, 1878),
+                (successor.COLD_FILES, True, final.COLD_PIN, 1877)):
+            with self.subTest(path=name):
+                current = self.comparison.physical[name]
+                retained = successor.catalog_predecessor(current, cold=cold)
+                self.assertEqual((len(retained), sha256(retained).hexdigest()), expected)
+                key = 'files' if cold else 'paths'
+                self.assertEqual(len(json.loads(retained)[key]), count)
+                self.assertEqual(set(json.loads(current)[key]) - set(json.loads(retained)[key]),
+                                 set(successor.CATALOG_ADDITION_PINS))
+                self.assertFalse(set(json.loads(retained)[key]) - set(json.loads(current)[key]))
+
+    def test_catalog_inverse_rejects_missing_duplicate_unrelated_and_reordered_paths(self):
+        addition = next(iter(successor.CATALOG_ADDITION_PINS))
+        for name, cold in ((successor.AUTHORITY, False), (successor.COLD_FILES, True)):
+            value = json.loads(self.comparison.physical[name])
+            key = 'files' if cold else 'paths'
+            other = next(item for item in value[key]
+                         if item not in successor.CATALOG_ADDITION_PINS and item != successor.CONTRACT)
+            variants = {
+                'missing': [item for item in value[key] if item != addition],
+                'duplicate': sorted([*value[key], addition]),
+                'unrelated': sorted('docs/UNDECLARED_NATIVE_SOURCE.json' if item == other else item
+                                    for item in value[key]),
+                'reordered': list(reversed(value[key])),
+            }
+            for label, paths in variants.items():
+                with self.subTest(path=name, mutation=label), self.assertRaises(ValueError):
+                    successor.catalog_predecessor(successor.canonical(dict(value, **{key: paths})), cold=cold)
+            with self.subTest(path=name, mutation='encoding'), self.assertRaises(ValueError):
+                successor.catalog_predecessor(self.comparison.physical[name] + b' ', cold=cold)
+
+    def test_complete_constructor_addition_and_source_relation_bytes_cannot_be_substituted(self):
+        captured = {name: (ROOT / name).read_bytes() for name in successor.CATALOG_INPUTS}
+        successor.checked_catalog_additions(captured.__getitem__)
+        for name, raw in captured.items():
+            with self.subTest(path=name), self.assertRaises(ValueError):
+                changed = {**captured, name: raw[:-1] + b' '}
+                successor.checked_catalog_additions(changed.__getitem__)
 
     def test_named_optional_fixture_runs_original_comparison_and_restores_current_inputs(self):
         before = {name: (ROOT / name).read_bytes() for name in successor.COMPARISONS + successor.CONTROLS}
@@ -85,7 +128,7 @@ class PackageDevelopmentComparisonTests(unittest.TestCase):
         observed = successor.current_inventory_observation()
         self.assertEqual(observed['development_count'], 28)
         self.assertEqual(observed['additional_development_paths'], list(successor.ADDITIONS))
-        self.assertEqual((observed['native_source_count'], observed['cold_source_count']), (1878, 1877))
+        self.assertEqual((observed['native_source_count'], observed['cold_source_count']), (1879, 1878))
         self.assertEqual(observed['status'], successor.STATUS)
         self.assertTrue(all(value is False for value in observed['qualification'].values()))
         if observed['contract_status'] == 'HOLD_FOR_SAME_SOURCE_NATIVE_CONTRACT':

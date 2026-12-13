@@ -1,4 +1,4 @@
-"""Exact package comparison inputs after six development-source additions.
+"""Exact package comparisons after six development and one native catalog addition.
 
 Physical captures remain current. Only the named retained optional-target
 comparison receives a materialized historical data view. Current native
@@ -30,7 +30,7 @@ PROFILE = 'tests/fixtures/hia_native_package_development_successor_v1.json'
 PROFILE_PIN = {'bytes': 37921, 'sha256': '04d4bc51c353d4c590939ec9bd6e676d5ad15e0af7d82f6b4ec1cbdfe78a755f'}
 BASE_COMMIT = '589b7f63c4d0942660a85b42ebb1c3e651b4519b'
 SCHEMA = 'hepta.hia.native-package-development-comparison-successor.v1'
-SCOPE = 'EXACT_SIX_DEVELOPMENT_ADDITIONS_AND_RETAINED_OPTIONAL_COMPARISONS'
+SCOPE = 'EXACT_SIX_DEVELOPMENT_ADDITIONS_ONE_NATIVE_CATALOG_ADDITION_AND_RETAINED_OPTIONAL_COMPARISONS'
 STATUS = 'SOURCE_COMPARISON_ONLY_NATIVE_QUALIFICATION_HOLD'
 SOURCE = original.SOURCE
 AUTHORITY = 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json'
@@ -46,7 +46,17 @@ ADDITIONS = (
     'examples/hia_bootstrap/selfhost_borrowed_projector.hepta',
     'tools/hia_selfhost_borrowed_coordinator.S',
 )
+CATALOG_PARENT = 'docs/HIA_CURRENT_CONSTRUCTOR_CONSUMERS_SOURCE_V1.json'
+CATALOG_PARENT_PIN = {'bytes': 29496, 'sha256': '10983805900ade33584da6410e737f4d4b8b53b0f7cc98ae9a21644c2ce3dcea'}
+CATALOG_ADDITION_PINS = {
+    'docs/HIA_CURRENT_CONSTRUCTOR_CONSUMERS_V1.json': {'bytes': 3638, 'sha256': '3e67b022392291e7d81beb11d27eee670b5769c9da744310374f09f2be570134'},
+}
+CATALOG_INPUTS = (CATALOG_PARENT, *CATALOG_ADDITION_PINS)
+RETAINED_NATIVE_SOURCE_COUNT = 1878
+CURRENT_NATIVE_SOURCE_COUNT = RETAINED_NATIVE_SOURCE_COUNT + len(CATALOG_ADDITION_PINS)
 PARENTS = {
+    CATALOG_PARENT: CATALOG_PARENT_PIN,
+    **CATALOG_ADDITION_PINS,
     'tools/hia_native_final_source_profile.py': {'bytes': 16473, 'sha256': 'd3c5d9fdc5e8c5da995384590fa14a6d96ed0cf2c42c52523d9743f9d2cca196'},
     'tools/hia_native_retirement_source_profile.py': {'bytes': 15692, 'sha256': '6ea29caea5e8a193dda25724e5d1d83a9e8f76db7aec025d0376f438fb677516'},
     'docs/HIA_NATIVE_SOURCE_COMPOSITION.json': {'bytes': 8172, 'sha256': '1a67fbc4f09a40e8c61f26344446cc98f686c319a098466573d3fa30a5849e06'},
@@ -103,6 +113,51 @@ def template(raw):
     result, count = re.subn(rb'(?m)^PROFILE_PIN = [^\n]+$', b'PROFILE_PIN = None', raw)
     require(count == 1, 'one complete package comparison profile binding required')
     return result
+
+
+def checked_catalog_additions(read):
+    """Validate the already published constructor relation and complete metadata."""
+    raw = read(CATALOG_PARENT)
+    require(pin(raw) == CATALOG_PARENT_PIN,
+            'complete constructor catalog source relation differs')
+    selected = json.loads(raw, object_pairs_hook=pairs)
+    require(canonical(selected) == raw
+            and selected['schema'] == 'hepta.hia.current-constructor-consumer-sources.v1'
+            and selected['profile'] == 'constructor-dispatch-v99'
+            and selected['additions'] == CATALOG_ADDITION_PINS,
+            'constructor catalog additions differ from their complete source relation')
+    for name, expected in CATALOG_ADDITION_PINS.items():
+        require(pin(read(name)) == expected,
+                'complete constructor catalog addition differs: ' + name)
+
+
+def catalog_predecessor(raw, *, cold):
+    """Undo only the named catalog addition, preserving the complete old endpoint."""
+    from tools import hia_native_final_source_profile as final
+    require(type(raw) is bytes, 'complete immutable current catalog required')
+    value = json.loads(raw, object_pairs_hook=pairs)
+    key = 'files' if cold else 'paths'
+    fields = {'schema', 'mode', 'files'} if cold else {'schema', 'paths'}
+    schema = ('hepta.hia.native-source-files.v1' if cold
+              else 'hepta.hia.native-source-authority.v1')
+    names = value.get(key) if type(value) is dict else None
+    require(type(value) is dict and set(value) == fields and value['schema'] == schema
+            and (not cold or value['mode'] == 'native_only')
+            and type(names) is list and all(type(name) is str for name in names)
+            and len(names) == CURRENT_NATIVE_SOURCE_COUNT - int(cold)
+            and names == sorted(set(names)) and canonical(value) == raw
+            and set(CATALOG_ADDITION_PINS) <= set(names)
+            and ((CONTRACT not in names) if cold else (CONTRACT in names)),
+            'complete current constructor catalog domain differs')
+    parent = canonical(dict(value, **{key: [name for name in names
+                                           if name not in CATALOG_ADDITION_PINS]}))
+    expected = final.COLD_PIN if cold else final.AUTHORITY_PIN
+    require(pin(parent) == {'bytes': expected[0], 'sha256': expected[1]},
+            'complete retained final catalog endpoint differs')
+    replay = canonical(dict(json.loads(parent),
+                            **{key: sorted([*json.loads(parent)[key], *CATALOG_ADDITION_PINS])}))
+    require(replay == raw, 'complete constructor catalog forward replay differs')
+    return parent
 
 
 def declarations(raw, name):
@@ -177,6 +232,7 @@ class Comparison:
             require(Path(module.__file__).resolve() == ROOT / name
                     and history._read(ROOT / name)[0] == self.support.take(name) == executed,
                     'package comparison imported support differs: ' + name)
+        checked_catalog_additions(self.current.take)
         self.physical, self.previous = {}, {}
         for name, row in selected['source_relations'].items():
             require(row['path'] == name, 'package comparison relation path differs')
@@ -185,6 +241,8 @@ class Comparison:
             require(engine.project(prior, row, reverse=False) == actual,
                     'complete package comparison forward replay differs: ' + name)
             self.physical[name], self.previous[name] = actual, prior
+        for name in (AUTHORITY, COLD_FILES):
+            catalog_predecessor(self.physical[name], cold=name == COLD_FILES)
         legacy = json.loads(self.support.take(original.PROFILE), object_pairs_hook=pairs)
         for name in COMPARISONS:
             expected = (legacy['source_relations'][name]['current_source'] if name == SOURCE
@@ -337,8 +395,8 @@ def current_inventory_observation(root=ROOT):
             'current package classifier differs from executing source')
     authority = json.loads(capture.take(AUTHORITY), object_pairs_hook=pairs)['paths']
     cold = json.loads(capture.take(COLD_FILES), object_pairs_hook=pairs)['files']
-    require(len(authority) == len(set(authority)) == 1878
-            and len(cold) == len(set(cold)) == 1877
+    require(len(authority) == len(set(authority)) == CURRENT_NATIVE_SOURCE_COUNT
+            and len(cold) == len(set(cold)) == CURRENT_NATIVE_SOURCE_COUNT - 1
             and set(authority) == set(cold) | {CONTRACT},
             'current package catalog source-only domain differs')
     expected = set(declarations(selected.sources[original.DEVELOPMENT], 'EXPECTED')) | set(ADDITIONS)
