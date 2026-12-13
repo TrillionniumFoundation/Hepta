@@ -18,6 +18,7 @@ import re
 import stat
 import sys
 import tempfile
+from types import CodeType, FunctionType
 
 ROOT = Path(__file__).resolve().parents[1]
 if __package__ in (None, ''):
@@ -48,6 +49,7 @@ TABLE, CATALOG, OWNER = leaf.TABLE, leaf.CATALOG, leaf.OWNER
 ORIGINAL_TEST = 'tests/test_hia_scalar_leaf_native_prepare.py'
 SUPPORT = (AUTHOR, PREPARE, OBSERVER, TEST, PREPARE_TEST, REGISTRATION_TEST)
 READERS = (physical, lineage, package, identity, splices, leaf, process_owner)
+PACKAGE_SCOPE = ('Selection', 'extend_caller_profile', 'current_sdist_support')
 READER_BYTES = {Path(module.__file__).relative_to(ROOT).as_posix():
                 Path(module.__file__).read_bytes() for module in READERS}
 QUALIFICATION = {
@@ -118,6 +120,45 @@ def complete_native(authority_raw, cold_raw):
     return paths, files
 
 
+def package_loaded_functions(raw, bindings):
+    """Check every original body using explicitly held package binding objects."""
+    from hepta import hia_loaded_source as loaded
+    require(set(bindings) == set(vars(package)), 'complete package binding inventory differs')
+    code = compile(raw, package.__file__, 'exec', dont_inherit=True,
+                   optimize=sys.flags.optimize)
+    codes = {item.co_name: item for item in code.co_consts if type(item) is CodeType}
+
+    def check(function, expected, decorators):
+        if isinstance(function, (staticmethod, classmethod)):
+            function = function.__func__
+        if decorators:
+            require(len(decorators) == 1 and isinstance(decorators[0], ast.Name)
+                    and decorators[0].id == 'contextmanager', 'undeclared package source decorator')
+            wrapped = getattr(function, '__wrapped__', None)
+            reference = contextmanager(lambda: None)
+            require(type(function) is FunctionType and function.__closure__ is not None
+                    and len(function.__closure__) == 1
+                    and function.__closure__[0].cell_contents is wrapped
+                    and loaded._code_shape(function.__code__) == loaded._code_shape(reference.__code__),
+                    'complete original package context owner differs')
+            function = wrapped
+        require(type(function) is FunctionType and function.__globals__ is vars(package)
+                and loaded._code_shape(function.__code__) == loaded._code_shape(expected),
+                'loaded complete original package function differs')
+
+    for node in ast.parse(raw).body:
+        if isinstance(node, ast.FunctionDef):
+            check(bindings.get(node.name), codes[node.name], node.decorator_list)
+        elif isinstance(node, ast.ClassDef):
+            cls = bindings.get(node.name)
+            require(type(cls) is type, 'complete original package class differs')
+            methods = {item.co_name: item for item in codes[node.name].co_consts
+                       if type(item) is CodeType}
+            for method in node.body:
+                if isinstance(method, ast.FunctionDef):
+                    check(vars(cls).get(method.name), methods[method.name], method.decorator_list)
+
+
 class Stage38Inputs:
     """Named historical data; the underlying physical capture stays current."""
     def __init__(self, source_inputs):
@@ -132,6 +173,7 @@ class SourceInputs:
     """Hold actual descriptors; inverse bytes are separately named Git data."""
     def __init__(self, root=ROOT, *, read=None):
         self.root = Path(root).absolute()
+        self.package_originals = tuple(getattr(package, name) for name in PACKAGE_SCOPE)
         callback = None if read is None else lambda path: read(path.relative_to(self.root).as_posix())
         self.capture = physical.Capture(self.root, take=callback)
         require(self.capture.read(SELF) == EXECUTED_SOURCE,
@@ -230,7 +272,8 @@ class SourceInputs:
             require(row['path'] == name and splices.project(actual, row, reverse=True) == original
                     and splices.project(original, row, reverse=False) == actual,
                     'frontend author inverse does not compose through the real stage-38 bytes')
-        self._owners = (self.root, self.capture, self.spec, self.history, self.base, self.old_index)
+        self._owners = (self.root, self.capture, self.spec, self.history, self.base, self.old_index,
+                        self.package_originals)
         self._capture_maps = self.capture.files, self.capture.parents
         self.verify()
 
@@ -277,10 +320,35 @@ class SourceInputs:
                 'historical native source differs from its actual Git blob: ' + name)
         return raw
 
+    def verify_package_reader(self, raw):
+        originals = dict(zip(PACKAGE_SCOPE, self.package_originals))
+        require(len(self.package_originals) == len(PACKAGE_SCOPE),
+                'complete original package binding owner differs')
+        if all(getattr(package, name) is value for name, value in originals.items()):
+            identity.loaded_functions(package, raw)
+            return
+        current = sys.modules.get('tools.hia_current_encoder_caller')
+        require(current is not None, 'undeclared current package source scope')
+        selected = current._CURRENT.get()
+        require(type(selected) is current.CurrentDomain and selected.continuation is self
+                and selected.root == self.root and current.ROOT == self.root
+                and current._ORIGINAL_SELECTION is originals['Selection']
+                and package.Selection is current.CurrentSelection
+                and package.extend_caller_profile is current.extend_caller_profile
+                and package.current_sdist_support is current.current_sdist_support,
+                'undeclared current package source bindings')
+        current_raw = self.current(current.SELF)
+        require(current_raw == current.EXECUTED_SOURCE,
+                'current package scope differs from its complete committed reader')
+        identity.loaded_functions(current, current_raw)
+        package_loaded_functions(raw, dict(vars(package), **originals))
+
     def verify(self):
-        require((self.root, self.capture, self.spec, self.history, self.base, self.old_index) == self._owners
+        require((self.root, self.capture, self.spec, self.history, self.base, self.old_index,
+                 self.package_originals) == self._owners
                 and all(left is right for left, right in zip(
-                    (self.capture, self.spec, self.history, self.base, self.old_index), self._owners[1:]))
+                    (self.capture, self.spec, self.history, self.base, self.old_index,
+                     self.package_originals), self._owners[1:]))
                 and self.capture.files is self._capture_maps[0]
                 and self.capture.parents is self._capture_maps[1]
                 and canonical(self.spec) == self._spec and canonical(self.history) == self._history,
@@ -293,7 +361,10 @@ class SourceInputs:
             name = Path(module.__file__).relative_to(ROOT).as_posix()
             raw = self.capture.read(name)
             require(raw == READER_BYTES[name], 'native continuation reader changed')
-            identity.loaded_functions(module, raw)
+            if module is package:
+                self.verify_package_reader(raw)
+            else:
+                identity.loaded_functions(module, raw)
         for name in self.history['absent']:
             require(not os.path.lexists(self.root / name), 'retired native comparison input reappeared')
         self.capture.verify()

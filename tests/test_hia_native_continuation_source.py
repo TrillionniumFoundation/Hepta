@@ -62,6 +62,37 @@ class NativeContinuationSourceTests(unittest.TestCase):
         self.assertTrue(all(value is False for value in source.QUALIFICATION.values()))
         self.assertEqual(source.BASE_HEAD, 'ad80d119f23ee2b2397df896daadff71a930fe84')
 
+    def test_complete_original_package_bindings_are_checked_after_explicit_selection(self):
+        raw = (ROOT / source.package.SELF).read_bytes()
+        bindings = dict(vars(source.package))
+        source.package_loaded_functions(raw, bindings)
+        with patch.object(source.package, 'Selection', object()):
+            source.package_loaded_functions(raw, bindings)
+            with self.assertRaises(ValueError):
+                source.package_loaded_functions(raw, vars(source.package))
+        with self.assertRaises(ValueError):
+            source.package_loaded_functions(raw, {})
+
+    def test_original_package_class_and_function_bodies_cannot_be_replaced(self):
+        raw = (ROOT / source.package.SELF).read_bytes()
+        bindings = dict(vars(source.package))
+        with patch.object(source.package.Selection, 'verify', lambda self: None):
+            with self.assertRaises(ValueError):
+                source.package_loaded_functions(raw, bindings)
+        bindings['extend_caller_profile'] = lambda *args, **kwargs: {}
+        with self.assertRaises(ValueError):
+            source.package_loaded_functions(raw, bindings)
+
+    def test_unowned_package_binding_replacement_is_refused(self):
+        held = source.SourceInputs.__new__(source.SourceInputs)
+        held.root = ROOT
+        held.package_originals = tuple(getattr(source.package, name) for name in source.PACKAGE_SCOPE)
+        raw = (ROOT / source.package.SELF).read_bytes()
+        held.verify_package_reader(raw)
+        with patch.object(source.package, 'Selection', object()):
+            with self.assertRaisesRegex(ValueError, 'undeclared current package source'):
+                held.verify_package_reader(raw)
+
     def test_template_accepts_one_complete_binding_only(self):
         raw = (ROOT / source.SELF).read_bytes()
         self.assertEqual(source.template(raw).count(b'\nPROFILE_PIN = None\n'), 1)
