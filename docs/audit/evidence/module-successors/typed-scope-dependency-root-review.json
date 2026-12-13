@@ -1,0 +1,154 @@
+{
+  "schema": "hepta.audit.typed-scope-dependency-root-review.v1",
+  "verdict": "NO_CONFIRMED_STATIC_BLOCKER_IN_NINE_AUTHORED_FILES",
+  "subject": {
+    "git_blob": "b0cc129e62f272e9082ec11c233bd8a71fe7aaca",
+    "bytes": 366279,
+    "sha256": "bafc5b54624f8a9cba0451e1df83c9449f9c0c4cdd8cde5b9bce1016f29488e3"
+  },
+  "root_review": {
+    "full_patch_read": true,
+    "strict_replay": [
+      {
+        "path": "hepta/hia_producer_scope_state.py",
+        "hunks": 1
+      },
+      {
+        "path": "hepta/hia_compiler_producer.py",
+        "hunks": 2
+      },
+      {
+        "path": "hepta/hia_hosted_scalar_producer.py",
+        "hunks": 2
+      },
+      {
+        "path": "hepta/hia_native_helpers.py",
+        "hunks": 3
+      },
+      {
+        "path": "hepta/hia_core_module_graph_image.py",
+        "hunks": 1
+      },
+      {
+        "path": "hepta/hia_core_module_graph_native.py",
+        "hunks": 2
+      },
+      {
+        "path": "hepta/hia_scalar_module_object_native.py",
+        "hunks": 1
+      },
+      {
+        "path": "hepta/hia_core_admission_sources.py",
+        "hunks": 2
+      },
+      {
+        "path": "tests/test_hia_typed_workspace_scope_sources.py",
+        "hunks": 1
+      }
+    ],
+    "all_before_provenance_matched": true,
+    "original_graph_constants_exception_and_class_extraction_exact": true,
+    "original_inventory_test_and_safe_scalar_consumers_actual_9e6_unchanged": true,
+    "peer_input_pins_matched": 46,
+    "peer_candidate_names_match_author": true
+  },
+  "independent_reviews": [
+    {
+      "git_blob": "b88e56269c3caa38b7e944ca1de66c7d943d397e",
+      "bytes": 8373,
+      "sha256": "3b4e119a3b86631fba113e21204a6d00811be628287980bb84818e7581320578"
+    },
+    {
+      "git_blob": "60490c0476ad3a70be1d4e846ff6c77d6c847c47",
+      "bytes": 139326,
+      "sha256": "ff2e1af982be9aaa51b0a838e1ddf9ff783ef72ce80e3768b18e6b3f80d04b4c"
+    },
+    {
+      "git_blob": "327e444040f2eb135306dcc8e00ed0954b52ec53",
+      "bytes": 9464,
+      "sha256": "21e55480e197e327b6068c3703649c49ec647f7a9079266ca9bb8ee54d638aea"
+    }
+  ],
+  "source_semantics": {
+    "canonical_ContextVars_reuse_original_names_and_None_defaults": true,
+    "old_get_set_reset_bodies_unchanged": true,
+    "alias_identity_scope": "one normal import lifetime; not live reload",
+    "original_native_graph_allocation_entry_bounds_unchanged": true,
+    "public_graph_and_ModuleImageSelection_alias_same_class": true,
+    "original_patch_target_class_run_preserved": true,
+    "pure_scope_presence_query_byte_unchanged": true
+  },
+  "closure": {
+    "original": 34,
+    "candidate_lexical": 38,
+    "added": [
+      "hia_core_json_frontend_native.py",
+      "hia_core_module_graph_image.py",
+      "hia_producer_scope_state.py",
+      "hia_scalar_module_object_native.py"
+    ],
+    "original_six_boundaries": [
+      {
+        "file": "hia_program.py",
+        "context": [
+          "execute_program"
+        ]
+      },
+      {
+        "file": "hia_opcodes.py",
+        "context": [
+          "validate_execution_observation"
+        ]
+      },
+      {
+        "file": "hia_worker_bundle.py",
+        "context": [
+          "NativeWorkerBundleBinding",
+          "__init__"
+        ]
+      },
+      {
+        "file": "hia_worker_scheduling_bundle.py",
+        "context": [
+          "NativeWorkerSchedulingBinding",
+          "__init__"
+        ]
+      },
+      {
+        "file": "hia_worker_scheduling_bundle.py",
+        "context": [
+          "NativeWorkerSchedulingBinding",
+          "capture_base"
+        ]
+      },
+      {
+        "file": "hia_worker_scheduling_bundle.py",
+        "context": [
+          "NativeWorkerSchedulingBinding",
+          "capture_scheduler"
+        ]
+      }
+    ],
+    "independent_lexical_traversal_not_AST": true,
+    "actual_AST_gate": "PENDING"
+  },
+  "new_tests": {
+    "definitions": 3,
+    "loader_executed": false,
+    "tests_executed": false,
+    "final_SOURCE_FILES_and_Source_selector_pending": true
+  },
+  "limitations": {
+    "actual_combined_parent": null,
+    "actual_generated_catalog": null,
+    "actual_worker_backend_pair": null,
+    "AST_import_native_cold_solver_execution": false,
+    "service_wide_qualification": false,
+    "old_qualification_inherited": false,
+    "arbitrary_rebinding_or_reload_compatibility_claimed": false
+  },
+  "next": "Compose the exact reviewed source layers on the actual accepted parent, wire Source authority/selectors, regenerate official contracts and execute original closure/source/native/installed gates.",
+  "main_merge": false,
+  "production_activation": false,
+  "qualification_pass": false
+}

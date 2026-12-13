@@ -1,0 +1,1229 @@
+{
+  "schema": "hepta.audit.docs-v21-review-draft.v1",
+  "snapshot_utc": "2026-12-13T05:07:56Z",
+  "scope": "Frozen historical observation cutoff; newer arrivals will remain separate until reviewed.",
+  "actual_parent": "6c451e2c250021855adbcdab1cff2ea6a95285ec",
+  "actual_parent_tree": "8fce400e642999c0361b1baea9461c170ea66867",
+  "current": {
+    "path": "docs/CURRENT.md",
+    "content": "# HIA: current implementation and acceptance\n\nHIA has an independent typed abstract-assembly language, direct machine-code paths and a bounded selfhosting compiler. Whole backend/Core/product migration, unconditional safety and universal Rust/C++ performance superiority remain unestablished.\n\n[Chinese architecture audit](audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.md) · [Current blockers and evidence](audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.json)\n\nSnapshot: **2026-12-13T05:07:56Z**. This page and audit section 20 are the latest state. Each original run keeps its own source, result and readback boundary.\n\n## Published products\n\n| Source | Actual evidence | Remaining gates |\n| --- | --- | --- |\n| Keyword bd2/ac7, [PR1296](https://github.com/TrillionniumFoundation/Hepta/pull/1296) | Both original Core runs passed their Source and Native workflow steps; Formal/NDU passed | General module/Core migration remains open |\n| Typed 9e6ffec/aecd65, [PR1297](https://github.com/TrillionniumFoundation/Hepta/pull/1297) | Original metadata accepted;16 exact changed files published; original NDU passed | Original Core push Source/Native both FAILED on resource registration; repair generation and new acceptance pending |\n| Retained ARM64 consumer e857745/d72f4d2, [PR1298](https://github.com/TrillionniumFoundation/Hepta/pull/1298) | Original metadata generation/collection passed; exact7-file product published on bd2 | Ordinary Source8/native/formal/NDU and fresh objects/devices pending |\n| Six native owners048/146b, [PR1295](https://github.com/TrillionniumFoundation/Hepta/pull/1295) | Original Source/cold/native passed; complete33,390,025-byte nested report read | Fresh platform objects/device acceptance pending |\n| Runtime b5af/46cca9, [PR459](https://github.com/TrillionniumFoundation/hepta-runtime/pull/459) | Common/audited, both PR lanes and both feature modes/release passed | Its original push's one failed fixture is retained |\n| Runtime23aa91f/fcbbc9, [PR460](https://github.com/TrillionniumFoundation/hepta-runtime/pull/460) | Its own original push, PR exact, prospective merge and paired audited gates all passed | Whole Runtime HIA migration, real-library parity and new Typed/platform integrations remain open |\n\n## Actual Runtime repair results\n\nThe original23aa push and PR exact jobs checked out23aa. Each passed CI-contract6, all-features2794/0failed/46skipped and no-default2749/0failed/34skipped. HIA95 and trust12 were checked by exact names in each mode. The formerly failed cancellation fixture passed in both modes of each job. Release cancellation/recovery and diagnostic backpressure passed; both release image hashes are c1f3a2379763c37624e5c54b18d6e9c1a7cd58c5a6bf8011bb7efd6a01d40d92.\n\n[Push index](audit/evidence/runtime-successors/fixture-flush-push-original-index.json) · [Push semantic readback](audit/evidence/runtime-successors/fixture-flush-push-semantic.json) · [Push original log](audit/evidence/runtime-successors/fixture-flush-push-original.log) · [PR exact index](audit/evidence/runtime-successors/fixture-flush-pr-exact-index.json) · [PR exact readback](audit/evidence/runtime-successors/fixture-flush-pr-exact-semantic.json) · [PR exact original log](audit/evidence/runtime-successors/fixture-flush-pr-exact.log).\n\nThe fix still consists of an explicit Tokio flush before another FD reads the fixture. It does not weaken owner checks or assert crash durability. The older b5af push failure remains evidence. The original audited job now has its own successful result below. The final prospective-merge job now has its own successful result below; new devices remain independently unqualified. Release JSON nanosecond fields remain original strings, and artifact ZIPs were not downloaded.\n\nThe original audited run49050340733/job150877657574 completed successfully at03:44:21 UTC with actual Runtime23aa and Hepta048 checkouts. Its complete145,154-byte original log reports Source90 in1.249s, cold11/11, language1242/1242 and10 current-invocation assertions, plus the original eight integration flags. Its104 named Boolean report checks all succeeded;104 is not a unittest or independent solver-query denominator. Root matched148 retained raw rows to the original log. The93,050,678-byte artifact was not downloaded, so nested cold reports and raw worker/query members are not claimed read. [Original index](audit/evidence/runtime-successors/fixture-flush-audited-index.json) · [Semantic readback](audit/evidence/runtime-successors/fixture-flush-audited-semantic.json) · [Complete original log](audit/evidence/runtime-successors/fixture-flush-audited-original.log).\n\nThe original prospective-merge job150877658348 completed successfully at04:36:12 UTC. Its actual checkout19cf4c0 has the same fcbbc9 tree as23aa, confirmed by original Git API. It independently passed CI-contract6, all-features2794/0failed/46skipped and no-default2749/0failed/34skipped, with95 HIA and12 trust tests in each mode and the original cancellation fixture passing twice. Root checked the full1,315,852-byte log, all2794/2749 sequential unique PASS rows,243 retained raw evidence rows and four original API bodies. Release cancellation, same-owner recovery and diagnostic backpressure passed with the same c1f3a237…1d40d92 binary. Nanosecond JSON remains original text; artifact ZIPs were not downloaded. [Merge index](audit/evidence/runtime-successors/fixture-flush-pr-merge-index.json) · [Semantic readback](audit/evidence/runtime-successors/fixture-flush-pr-merge-semantic.json) · [Complete original log](audit/evidence/runtime-successors/fixture-flush-pr-merge-original.log).\n\nThe actual real-library parity result remains229 OPEN/0 qualified/NOT_REVERIFIED, exit3. [Original evidence](audit/evidence/runtime-successors/real-parity-cli-original.json).\n\n## Typed qualification and proof boundary\n\nTyped9e6 has3237 source files/85,070,975 bytes/1040 closure files. It is a bounded Linux x86-64 primitive scalar module profile; Python still owns admission, framing and publication. [Product acceptance](audit/evidence/module-successors/typed-product-root-acceptance.json) · [Original ZIP](audit/evidence/module-successors/typed-eof-original.zip).\n\nIts original NDU run49055460836/job150894309230 succeeded with the exact9e6 checkout. The complete log supports the mechanism gates; it prints no new benchmark denominator or real-agent net-benefit result. The37-file artifact ZIP was not downloaded. [Original NDU index](audit/evidence/module-successors/typed-original-ndu-index.json) · [Original log](audit/evidence/module-successors/typed-original-ndu.log).\n\n[Separate qualification49056849391](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49056849391) still awaits its unchanged Source32 → fresh matching-source cold → Native6. Normal Core Source remains independently required. Metadata/NDU success cannot substitute for those gates.\n\nOriginal Core push49055448535 is now terminal FAILURE in both source150894266471 and native150894266156. The source group ran614 tests with one failure; the native applications group ran292 with one failure. Both failures are the unchanged test_sdist_manifest_explicitly_preserves_every_agent_resource: MANIFEST.in includes docs/HIA_TYPED_SCALAR_MODULES_V1.md, but DISCOVERY_FILES omitted it. Later Typed Native6 was not reached. [Failure index](audit/evidence/module-successors/typed-original-core-two-failures.json) · [Original Source log](audit/evidence/module-successors/typed-original-core-source-failure.log) · [Original Native log](audit/evidence/module-successors/typed-original-core-native-failure.log).\n\nThe6855 repair adds exactly one38-byte line to hepta/hia_agent_contract.py. Original tests, MANIFEST, setup, service and guide remain unchanged. Discovery resources17→18 and worker resources160→161 match the existing163 manifest includes after two sdist support members. New installed worker/backend identities must be generated. [Author](audit/evidence/module-successors/typed-resource-registration-authoring.json) · [Independent resource review](audit/evidence/module-successors/typed-resource-registration-independent.json).\n\nThe first disabled controller8c7 had a static list-order mismatch; it never executed. Revision76ac uses sorted(unchanged_derived) only for canonical report comparison and refreshes its method hash, preserving the original ordered config check. Root and independent review replayed6 files/40 hunks and the two-hunk correction. Controller d0c4f8e/tree0da443, sole parent9e6, published original run49068986078/job150937888976, queued at its observation. Two official generation rounds must retain five publication members/two differences and reproduce catalog/schema/coverage byte-for-byte. Original180+3/30/15/60-second and32 MiB/512-member/3072-byte limits remain. Five Source methods are only loader definitions; complete Core Source remains an unchanged separate gate. [Controller review](audit/evidence/module-successors/typed-resource-metadata-v2-independent.json) · [Root publication](audit/evidence/module-successors/typed-resource-metadata-publication.json).\n\nAt04:59:19 UTC, original Core PR and Formal PR/push were in progress with null conclusions; helper metadata was queued. The separate Source32/cold/Native6 chain is queued at its own recorded observation. No nonterminal original logs were fetched. [Current original API snapshot](audit/evidence/module-successors/typed-original-ci-observation-0459.json).\n\nActual9e6 Typed uses Core v8. The existing scalar translation validator's explicit qualified schemas are v1–v7; after both inputs pass full verify_program admission, a v8 schema still returns unknown with core_schema_outside_qualified_v1_v7_profile. Its scalar profile excludes calls/resources. No whitelist has been widened and no final linked-code or whole-input proof is claimed. [Exact validator](https://github.com/TrillionniumFoundation/Hepta/blob/9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1/hepta/hia_translation_validation.py).\n\nA new standalone seven-file v8 leaf draft now has Root static review. It fully readmits both original v8 inputs, restricts a public one-block scalar leaf, freshly verifies an unchanged-function v7 projection, and preserves the old receipt as separate nested evidence. Any SAT counterexample must replay on both original v8 programs. It refuses every native manifest key including empty values and every helper scope including an empty worker scope, because selected native identities are outside its recorded Python-only admission policy. These checks observe boundaries and do not hold an atomic selection lock. Real f96 read/write effects and f98 calls remain outside this first slice. Source20 and SMT7 remain definitions. Controller15414b6/tree5db49, sole parent9e6, has published original run49066860970/job150931132847, queued at its observation. It expects two official rounds and nine publication members/eight differences; no new solver or machine-refinement result is claimed. [Controller review](audit/evidence/module-successors/v8-leaf-metadata-independent.json) · [Root publication](audit/evidence/module-successors/v8-leaf-metadata-publication.json). [Full v2 authoring](audit/evidence/module-successors/v8-leaf-v2-authoring.json) · [Root review](audit/evidence/module-successors/v8-leaf-v2-root-review.json) · [Independent review](audit/evidence/module-successors/v8-leaf-v2-independent.json).\n\n## Platform consumer published; device production pending\n\nOriginal dc77 consumer run49052079042 failed after same-UID single-link Python mode tightening0777→0755 succeeded with unchanged17,856-byte content, because prepared_sha256 violated its existing output-name guard. Its seven inline files and failed original log remain preserved. This failure has not been rewritten as success. [Original failure](audit/evidence/048744-six-owner/consumer-mode-original-output-key-failure.json).\n\nSuccessor7dd changed the key to prepared_sha and preserved source/generator/budget guards. Its own original49060029352/job150909175570 succeeded. Root read the2,678,838-byte log and strictly decoded26 inline files/1,886,847 raw bytes. All627 chunks, offsets, canonical base64, UTF-8, SHA256 and Git identities matched. Two support-generation rounds plus the original check returned zero within90/30/3 bounds. This owner receipt records its process group and reaped leader without an ECHILD observation. Preparation records21 zero-return commands, but42 separate streams and Python binary before/after bytes were not individually read.\n\nThe actual7-file diff was replayed through32 hunks. The full3231-file/84,782,279-byte tree was recomputed and checked remotely. Contract semantics remain unchanged; source authority adds exactly the retained-subject test and tool. Commit e857745/tree d72f4d2, sole parentbd2, is published as draft PR1298. Its five ordinary push/PR runs remain queued at the recorded observation. Source8 is RetainedArm64SubjectsSourceTests, not eight executed controls. Root subsequently verified prospective commit df68eded has the same d72f4d2 tree and bd2/e857 parents. Actual CI job checkout remains unobserved; the older API snapshot retains its earlier unread boundary. [Original success and exact inline files](audit/evidence/048744-six-owner/consumer-output-key-original-success.json) · [Complete log](audit/evidence/048744-six-owner/consumer-output-key-original-success.log) · [Root acceptance](audit/evidence/048744-six-owner/consumer-retained-product-root-acceptance.json) · [Independent acceptance](audit/evidence/048744-six-owner/consumer-retained-product-independent.json) · [Actual publication](audit/evidence/048744-six-owner/consumer-retained-product-publication.json).\n\nDistinct Host048 producer647fb/run49056982464 failed during preparation; production was skipped. Its8,073-byte preparation summary remains unread, so the first cause is UNKNOWN. A consumer mode receipt cannot diagnose the host's missing original stat. [Host original failure/log/APIs](audit/evidence/048744-six-owner/hosted-producer-v3-original-failure.json).\n\nCarrier4474b51/run49062862494 is queued to recover only that original303,063-byte ZIP. Its21 framing and59 decoder method controls do not constitute ZIP recovery or producer qualification. No new22 objects or Mac/Android executions are accepted. [Carrier method review](audit/evidence/048744-six-owner/hosted-producer-v3-zip-method-review.json) · [Original platform observations](audit/evidence/048744-six-owner/consumer-and-host-original-observation-0455.json).\n\n## Remaining product acceptance\n\nHelper-v2 metadata controller5714195/run49057464552 remains queued. The15 authored inputs are unchanged. Its actual generated product, counts and qualification remain unobserved.\n\nThe next10-file/22-hunk draft moves each real module's assembly spelling to the existing HIA Core JSON frontend. It requires four explicit images with the same compiler before entry, retains exact input/output bytes and rejects selected frontend errors without a hosted-render fallback. Python admission/materialization/framing/publication remain. Two Source, three Native and one workflow control are defined; none has run. [Full authoring](audit/evidence/module-successors/helper-native-frontend-authoring.json) · [Root static review](audit/evidence/module-successors/helper-native-frontend-root-review.json) · [Three-production-file independent review](audit/evidence/module-successors/helper-native-frontend-production-independent.json) · [Controls independent review](audit/evidence/module-successors/helper-native-frontend-controls-independent.json).\n\nA separate three-file draft makes the Typed guide discoverable and gives precise unavailable-profile diagnostics through the existing11 tools. It adds no selectable Typed backend or new caller fields. Its guide may use the already selected native artifact store; it does not invoke Typed graph/object/linker owners. Actual installed-worker identity, resource/wheel qualification and Runtime pairing remain pending. [Full v2 authoring](audit/evidence/module-successors/typed-discovery-v2-authoring.json) · [Original independent review](audit/evidence/module-successors/typed-discovery-v1-independent.json) · [v2 clarification review](audit/evidence/module-successors/typed-discovery-v2-independent.json).\n\nBoth drafts must be rebased on the actual accepted helper product, composed without overwriting its source inventory and regenerated by the official tools. Their static reviews are not published product or execution qualification.\n\n### Installed Typed MCP implementation now in source review\n\nThe read-only discovery draft is now followed by actual default-off compile-only route code. Its fixed profile is hepta.hia.agent.typed-scalar-workspace-elf.v1. The shared pipeline uses the selected three graph/object/linker owners, freshly verifies the whole workspace and compares its canonical Core bytes with the retained candidate before object/linker entry. It retains original workspace, Core, graph receipt, every module assembly/packet/object, final unexecuted ELF and build receipt. The original public source-tree current_sources contract remains unchanged; the installed entry explicitly binds worker/catalog/backend and three owner identities before each byte entry and after final publication. [Shared v2 authors](audit/evidence/module-successors/typed-installed-shared-v2-authoring.json) · [Shared independent review](audit/evidence/module-successors/typed-installed-shared-v2-independent.json).\n\nThe fixed selection/producer and worker wiring are also authored. Seven administrator fields are all present or all absent, exclude old producer/helper selections, and share the original one-request scope. The installation identity selects the actual Typed backend, and the missing ELF linker HIA source is registered for packaging. The pure scope-presence query includes the two new Typed markers. The worker/contract patch actually has six hunks across two files; a dispatch message's seven-hunk count is corrected in the observation record. [Producer authors](audit/evidence/module-successors/typed-installed-producer-v1-authoring.json) · [Worker/contract authors](audit/evidence/module-successors/typed-worker-contract-authoring.json) · [Root review](audit/evidence/module-successors/typed-installed-root-review.json) · [Producer/query independent review](audit/evidence/module-successors/typed-installed-producer-independent.json).\n\nActual service/helper/contract/schema-generator/guide/MANIFEST source now exists in the corrected six-file51b6 checkpoint,42 hunks. Root read the full helper and service/schema changes and replayed the patch. Its default-off compile-only workload contains schema and entry, with artifact_bytes/core_admission objectives. It retains raw workspace separately from canonical Core and binds context/candidate/worker/catalog/backend before objects. Build retains3N+4 files, at most64 modules/196 files/64 MiB, including an unexecuted ELF and build.json.\n\nCompleted emit replay validates retained bytes/current identities without graph/object/linker reentry; verification replay performs fresh graph admission. This profile refuses old producer fallback and evaluate/adopt/rollback/slot paths. The existing store remains a trust boundary. The original e457 bundle accidentally carried an unrelated old authoring-result record;51b6 preserves and marks that record invalid, correcting evidence only. All six author files and current42-hunk patch remain unchanged. No previous result is transferred. [Corrected service/schema source](audit/evidence/module-successors/typed-mcp-service-schema-authoring.json) · [Root review](audit/evidence/module-successors/typed-mcp-service-schema-root-review.json).\n\nInstalled controls0ff define two Source and three Native methods, including four installed-child subcases. They use real sdist→wheel→pip and an isolated child outside source/tools, compare raw retained bytes and count actual native entries. For the two-module fixture, admission plus build expects graph2/object2/linker1; build.native_entries.graph=1 counts only the builder, not the whole MCP request. None has executed. [Control authors](audit/evidence/module-successors/typed-installed-controls-authoring.json) · [Independent review](audit/evidence/module-successors/typed-installed-controls-independent.json).\n\nThe nine-file b0cc dependency split moves two original ContextVars into one pure state module and the graph image bridge into a low-level module. Original producer get/set/reset and names/defaultNone remain; both producer aliases reference the same objects within a normal import lifetime. Public graph and selector reference the same class; original native class body, limits and high-level function bodies remain. Independent lexical traversal reproduces original34 and candidate38 relative-import files with the same six exclusions. Root matched46 input identities and all candidate names. This is not an actual AST test. Three new Source definitions and final combined inventory/selector acceptance remain pending. [Full source](audit/evidence/module-successors/typed-scope-dependency-authoring.json) · [Root review](audit/evidence/module-successors/typed-scope-dependency-root-review.json) · [Complete independent graph](audit/evidence/module-successors/typed-scope-dependency-full-graph.json).\n\nRust routing, official catalog/schema generation, the actual combined parent, installed tests, native/MCP gates and a matching Runtime pair remain pending. The current published product has no new default-on route. No future parent, worker/backend/catalog digest, generated tree or Runtime pair is invented.\n\nA separate four-file registration draft now carries Source/workflow wiring for these installed controls and the three scope controls. It preserves the reviewed pipeline/test bytes; Root has received the draft but has not reviewed this additional wiring at this snapshot. Actual combined parent/generation/loader/qualification remain null. [Registration authors](audit/evidence/module-successors/typed-installed-pipeline-registration-authoring.json).\n\nCanonical HIA authoring, general memory/resource/CFG modules, remaining hosted owners, durable callers, full target ABI/system interfaces, independent implementation refinement and full-cost NDU/performance remain open. FP/SIMD, JNI/Bionic apps, GPU/NPU, Windows PE and phone-hosted compilation remain unestablished.\n\n## Repository ownership and cleanup\n\nSource work remains on review branches; no main merge or production activation is performed. [Previous immutable snapshot](https://github.com/TrillionniumFoundation/Hepta/blob/6c451e2c250021855adbcdab1cff2ea6a95285ec/docs/CURRENT.md).\n\n[Latest original readback and queue observations](audit/evidence/v21-original-observation.json).\n\n[Previous snapshot's independent precision review](audit/evidence/v19-independent-precision-review.json) · [v8 projection primary-source analysis](audit/evidence/module-successors/v8-leaf-projection-primary-analysis.json).\n",
+    "git_blob": "06c3f18d6c4ecdc65bd9db5e223accae12edc982",
+    "bytes": 23077,
+    "sha256": "f6310bae4d3db1f8f7461b7ae8f20410d76c91b0ab48bb673bcbe41d5b03722d"
+  },
+  "report_added_section": "\n## 20. 原始修复验收、设备消费产品与 Typed MCP 源码（2026-12-13T05:07:56Z）\n\n本节是最新状态；第1–19节保留各自原始源码、观察时间和失败记录。本次闭合了几个明确的实现或验收阻塞，整套HIA后端/Core/Runtime自举、全部设备支持、完整证明和真实agent优化收益仍未闭合。\n\n### 20.1 Runtime23aa四条原始验证链通过\n\n23aa的原push、PR exact、PR prospective merge和Runtime23aa/Hepta048配对audited均有各自原始成功结果。最后merge job150877658348在04:36:12 UTC完成；实际checkout19cf4c0经原Git API确认树fcbbc9与23aa一致。Root读取完整1,315,852字节日志及API，核对两模式全部2,794/2,749条有序且唯一的PASS记录和243条保留证据行。两模式分别跳过46/34项、失败0；每种模式包含95项HIA和12项trust，原取消fixture均通过。Release取消、同owner恢复和诊断背压通过，二进制SHA256仍为c1f3a237…1d40d92。[Merge索引](evidence/runtime-successors/fixture-flush-pr-merge-index.json) · [语义及原始行](evidence/runtime-successors/fixture-flush-pr-merge-semantic.json) · [完整日志](evidence/runtime-successors/fixture-flush-pr-merge-original.log) · [原API](evidence/runtime-successors/fixture-flush-pr-merge-original-apis.json)。\n\n修复是在另一个文件描述符读取fixture前显式执行Tokio flush，没有减弱owner检查，也不等于断电持久性。旧b5af原push失败保留。超出JavaScript安全整数范围的纳秒JSON仍为原始字符串。Artifact ZIP未下载；这四条成功链不验证新Typed路由或全Runtime重写，真实库替代仍为229 OPEN、0 qualified、NOT_REVERIFIED、exit3。[原parity结果](evidence/runtime-successors/real-parity-cli-original.json)。\n\n### 20.2 Typed原Core失败定位，最小修复进入官方生成\n\n9e6原Core push49055448535已失败。Source150894266471在614项中失败1项，Native150894266156的应用测试组在292项中失败1项。二者均为未改动的test_sdist_manifest_explicitly_preserves_every_agent_resource：MANIFEST.in列入Typed指南，但DISCOVERY_FILES遗漏。后续Typed Native6尚未执行。这是实际产品注册错误。[失败索引及原API](evidence/module-successors/typed-original-core-two-failures.json) · [Source日志](evidence/module-successors/typed-original-core-source-failure.log) · [Native日志](evidence/module-successors/typed-original-core-native-failure.log)。\n\n6855仅在hepta/hia_agent_contract.py加入一行38字节注册，不改原测试、MANIFEST、setup、service或guide。静态集合由17→18个指南、160→161项资源，加2个sdist支持成员后匹配163项manifest。安装身份会变，旧worker/backend散列不能继承。[完整作者](evidence/module-successors/typed-resource-registration-authoring.json) · [独立资源审查](evidence/module-successors/typed-resource-registration-independent.json)。\n\n首版禁用controller8c7另有静态错误：writer排序三个“不变生成文件”，collector却与未排序literal直接比较。它没有执行，不能称为已观察运行失败。76ac只让canonical report比较使用sorted，并更新方法散列；原config顺序校验不变。Root与独立审查严格重放6路径40hunks及v1→v2的2路径2hunks，其他4文件和payload原字节不变。隔离controller d0c4f8ec/tree0da443/parent9e6已发布；原run49068986078/job150937888976在记录时queued。[原问题稿](evidence/module-successors/typed-resource-metadata-v1-blocked.json) · [修订稿](evidence/module-successors/typed-resource-metadata-v2-controller.json) · [独立审查](evidence/module-successors/typed-resource-metadata-v2-independent.json) · [Root激活](evidence/module-successors/typed-resource-metadata-root-activation.json) · [实际发布](evidence/module-successors/typed-resource-metadata-publication.json)。\n\n流程要求官方两轮生成及幂等，5个publication成员仅2处差异；catalog/schema/language coverage必须重生为父版本原字节。原180+3、单生成30、Git15、prepare/collector60秒及32 MiB/512文件/3072字节chunk界限不变。3237文件/1040闭包是待验预期；5个Source方法只是loader盘点，完整Core Source仍为独立原CI。04:59:19观察到原Core PR与Formal PR/push正在执行、结论null；helper和独立Source32→fresh cold→Native6保持各自未完成状态。[原CI观察](evidence/module-successors/typed-original-ci-observation-0459.json)。\n\n### 20.3 ARM64保留对象消费代码已发布为PR1298\n\n7dd的原run49060029352/job150909175570成功。Root读取完整2,678,838字节原日志，严格恢复26个inline文件、1,886,847原字节、627个chunk；offset、canonical base64、UTF-8、SHA256、Git blob及BEGIN/END索引均吻合。两轮官方support生成加原check共3命令全部返回0，生成约0.988秒，保持90/30/3原界限。该owner收据记录进程组和leader回收，没有ECHILD观察。Preparation记录21命令全0，但42条独立stream和Python前后原始二进制没有分别读回。[成功原材料](evidence/048744-six-owner/consumer-output-key-original-success.json) · [完整日志](evidence/048744-six-owner/consumer-output-key-original-success.log)。\n\nRoot重放实际7文件32hunks，重算3231文件/84,782,279字节的最终tree d72f4d2并核对远端全树。Support除source_identity外的语义不变，新增authority恰为保留对象工具与测试。e857745以bd2为唯一父提交发布到[PR1298](https://github.com/TrillionniumFoundation/Hepta/pull/1298)。普通Source8、Native、Formal、NDU均未获得原始终态。Root另核对prospective commit df68eded的tree与产品相同、parents为bd2/e857，但实际job checkout仍未观察。[Root验收](evidence/048744-six-owner/consumer-retained-product-root-acceptance.json) · [独立验收](evidence/048744-six-owner/consumer-retained-product-independent.json) · [实际发布](evidence/048744-six-owner/consumer-retained-product-publication.json)。\n\nHost048生产器是另一身份链：647fb原prepare失败、生产未开始，8073字节summary未读取，第一原因仍UNKNOWN。4474b51 carrier只恢复原303063字节ZIP，在记录时queued。不能用consumer chmod/stat推断Host失败，新的22个对象和Mac/Android执行均未验收。[当前平台原观察](evidence/048744-six-owner/consumer-and-host-original-observation-0455.json)。\n\n### 20.4 v8 leaf进入metadata，Source/SMT尚未执行\n\n七文件有限leaf作者进入controller15414b6/tree5db49/parent9e6；原run49066860970/job150931132847在记录时queued。Source20、SMT7仍是定义，官方生成预期9个publication成员/8处实际变化，coverage须原字节不变。旧v1–v7白名单不变，未把Python准入假设转移给native owner。Native manifest空值及空worker scope也拒绝；边界观察不是原子selection锁，f96读写effects和f98调用仍不在首个leaf切片内。[完整控制器](evidence/module-successors/v8-leaf-metadata-controller.json) · [独立审查](evidence/module-successors/v8-leaf-metadata-independent.json) · [Root激活](evidence/module-successors/v8-leaf-metadata-root-activation.json) · [实际发布](evidence/module-successors/v8-leaf-metadata-publication.json)。\n\n### 20.5 Typed MCP服务与schema已写出，完整组合与Runtime资格待闭合\n\n51b6含真实helper/service/contract/generator/guide/MANIFEST六路径、42hunks，Root已完整静态阅读关键新代码并严格重放。原e457证据误带旧048控制器缓存结果；51b6保留并标记INVALID_UNRELATED_CACHED_RESULT，仅纠正证据说明，六个作者文件与补丁字节全部未变。旧缓存没有用作当前patch或资格结果。[纠正后源码](evidence/module-successors/typed-mcp-service-schema-authoring.json) · [Root审查](evidence/module-successors/typed-mcp-service-schema-root-review.json)。\n\n默认关闭的compile-only profile仍使用原11工具/权限，7个管理员字段全有或全无。Workload只有schema/entry，不虚构baseline/cases，目标仅artifact_bytes/core_admission。服务分别保留raw workspace和canonical Core，绑定上下文、candidate、entry、graph及当前安装身份，再进入实际graph/object/linker。Build保留3N+4文件，上限64模块/196文件/64 MiB，包含未执行ELF与原build.json。Completed emit重放核对原字节/当前身份而不重入图/对象/链接；verify重放需要fresh graph准入。该profile拒绝evaluate/adopt/rollback/slot与旧producer fallback。现有store仍是信任边界，不宣称防御特权数据库任意篡改。\n\n0ff定义2个Source、3个Native方法，installed child覆盖4个子情形，实际流程为sdist→wheel→pip并在源码/tools之外用隔离进程加载。它比较原workspace/Core、2组source/packet/object及ELF。两模块fixture的admission加build应观察graph2/object2/linker1；build.native_entries.graph=1仅代表build内部，不能说整次MCP只有一次图准入。这些控制尚未执行。[安装控制](evidence/module-successors/typed-installed-controls-authoring.json) · [独立审查](evidence/module-successors/typed-installed-controls-independent.json)。\n\nb0cc显式拆出pure state与底层graph image，避免新custody经旧producer或高层graph拉入禁止的Core依赖。原producer共享同一ContextVar对象，名称/defaultNone/get/set/reset不变；public graph与selector共享同一类，原类体、协议常量和容量上限原样。Root及两份独立审查未确认9路径15hunks中有新的静态阻断。Backend从真实9e6与显式overlay独立词法遍历，重现旧34、新38依赖及原6排除边界；Root核对46个输入身份和集合。它不等于AST测试已通过；3个新Source方法及完整组合inventory/selector验收仍待完成。[完整作者](evidence/module-successors/typed-scope-dependency-authoring.json) · [Root](evidence/module-successors/typed-scope-dependency-root-review.json) · [Backend摘要](evidence/module-successors/typed-scope-dependency-backend-independent.json) · [完整词法图](evidence/module-successors/typed-scope-dependency-full-graph.json) · [Verifier窄审](evidence/module-successors/typed-scope-dependency-verifier-independent.json)。\n\nRust路由、官方catalog/schema重生、真实组合父提交、安装worker/backend/catalog身份和匹配Runtime pair未闭合；helper-v2原metadata仍queued，不能凭草稿指定已生成产品。后续以实际验收源码组合补丁，保留各层inventory变化，运行原AST、Source、native、installed与MCP门禁。任何旧来源的PASS都不转移到新组合。\n\n\n收到的新登记片f7cc为安装控制和scope控制补充SOURCE_FILES/workflow接线，本快照尚未完成Root对此附加接线的审查，真实父提交、生成、loader和资格仍为空。[登记源码](evidence/module-successors/typed-installed-pipeline-registration-authoring.json)。\n\n### 20.6 原目标与下一步\n\n全Core/后端闭环需要继续消除hosted所有权，并验证真实产品调用方；跨平台需要各目标ABI、系统接口和设备执行，不只生成对象。证明需要明确规格、可信基和实现精化，性能需要代表性负载、编译预算和agent完整搜索成本。本次未建立绝对安全或普遍快于Rust/C++的结论，没有合并main或启用生产默认值。[当前原观察](evidence/v21-original-observation.json)。\n",
+  "report_header": "后续状态快照：2026-12-13T05:07:56Z。Runtime23aa四条原始验证链已通过；ARM64保留对象消费产品e857已发布PR1298。Typed原Core Source/Native因资源注册遗漏失败，最小修复已进入隔离官方生成。Typed MCP服务/schema与依赖拆分已有实际源码和静态复核，完整组合、Rust路由、安装及配对资格仍未闭合。最新见第20节；早期各节保留原观察。",
+  "latest_facts": {
+    "snapshot_utc": "2026-12-13T05:07:56Z",
+    "authoritative_current_operational_state": true,
+    "source_scope": "Original immutable products and separately authored, unqualified successors. Docs-only snapshot; no prior result transferred to a new source.",
+    "runtime": {
+      "source": "23aa91f83e29c2da9f7cf70516b797fdf91fac92",
+      "tree": "fcbbc9c38fd8d1a379257c72c25a1a7c9ac7897f",
+      "pair_producer_source": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+      "original_push": "PASS_PREVIOUSLY_READ",
+      "original_PR_exact": "PASS_PREVIOUSLY_READ",
+      "original_audited": {
+        "run": 49050340733,
+        "job": 150877657574,
+        "attempt": 1,
+        "conclusion": "success",
+        "completed_at": "2026-12-13T03:44:21Z",
+        "source_tests": 90,
+        "source_seconds": 1.249,
+        "cold_summary": {
+          "passed": 11,
+          "total": 11,
+          "nested_reports_read": false
+        },
+        "language_summary": {
+          "passed": 1242,
+          "total": 1242,
+          "invocation_assertions": 10
+        },
+        "integration_flags": 8,
+        "named_report_booleans": 104,
+        "booleans_are_test_denominator": false,
+        "all_named_report_booleans_true": true,
+        "artifact": {
+          "id": 16653724676,
+          "bytes": 93050678,
+          "sha256": "ca8613530d44a704eefd8ed5ebf2854d266e9327a559dc262e2fd5674cb2f33c",
+          "downloaded": false
+        },
+        "evidence_index": "e8c212d47291ef3df4378668980e1011849525a6"
+      },
+      "original_PR_merge": {
+        "run": 49050340835,
+        "job": 150877658348,
+        "status": "SUCCESS",
+        "conclusion": "success",
+        "actual_checkout": "19cf4c05652763f4224c696e0671e5c2c13f8dd5",
+        "actual_tree": "fcbbc9c38fd8d1a379257c72c25a1a7c9ac7897f",
+        "actual_tree_same_as_23aa": true,
+        "completed_at_utc": "2026-12-13T04:36:12Z",
+        "original_log": {
+          "bytes": 1315852,
+          "sha256": "d555880348be03e1d36a045fe8e64a6978034115e67a96a11feb0132dadbacca",
+          "git_blob": "f7d14a740721abd2c35db670b31194269922d146"
+        },
+        "original_api_bundle": {
+          "bytes": 37439,
+          "sha256": "ec9bdb74afabd93580bd0187cdb7d2e6013f74f276d5f998f6da24ce5e89c284",
+          "git_blob": "5eb988437aaa3bb39261fd21d88a541bddc2a9c4"
+        },
+        "semantic_projection": {
+          "bytes": 134531,
+          "sha256": "8b7d2d5cfe639e96f087a563da463216d040dcaae41f7dd8c7e026224e8a9ebe",
+          "git_blob": "c9aa1721f92e30b77322b85fb56d6f5ed4d43277"
+        },
+        "facts": {
+          "ci_contract_tests": 6,
+          "all_features": {
+            "passed": 2794,
+            "skipped": 46,
+            "seconds": 301.976,
+            "hia": 95,
+            "trust": 12
+          },
+          "no_default_features": {
+            "passed": 2749,
+            "skipped": 34,
+            "seconds": 331.3,
+            "hia": 95,
+            "trust": 12
+          },
+          "original_cancelled_rpc_fixture_both_modes": "PASS",
+          "release_binary_sha256": "c1f3a2379763c37624e5c54b18d6e9c1a7cd58c5a6bf8011bb7efd6a01d40d92",
+          "release_cancellation_and_same_owner_recovery": "PASS",
+          "stderr_backpressure": "PASS"
+        },
+        "root_complete_rows_verified": [
+          {
+            "total": 2794,
+            "pass": 2794,
+            "hia": 95,
+            "trust": 12,
+            "ordinals_sequential": true,
+            "names_unique": true
+          },
+          {
+            "total": 2749,
+            "pass": 2749,
+            "hia": 95,
+            "trust": 12,
+            "ordinals_sequential": true,
+            "names_unique": true
+          }
+        ],
+        "root_original_rows_verified": 243,
+        "artifact_archives_read": false
+      },
+      "old_b5af_push_failure_retained": true,
+      "new_device_qualification": false,
+      "whole_Runtime_HIA": false,
+      "REA": {
+        "OPEN": 229,
+        "qualified": 0,
+        "status": "NOT_REVERIFIED"
+      },
+      "four_original_lanes_success": true
+    },
+    "typed_published": {
+      "status": "PRODUCT_PUBLISHED_ORIGINAL_NDU_PASS_CORE_FORMAL_AND_TYPED_QUALIFICATION_PENDING",
+      "seconds": 16.998222308000003,
+      "commands": 42,
+      "all_command_exit_zero": true,
+      "source_count": 3237,
+      "source_bytes": 85070975,
+      "source_tree": "aecd65cf36d4d9ad3096b9f843591550da30e7f4",
+      "closure_count": 1040,
+      "product_commit": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+      "core_source_qualification": "ORIGINAL_CORE_PUSH_SOURCE_AND_NATIVE_FAILED_RESOURCE_REGISTRATION",
+      "qualification_pass": false,
+      "original_index": "04cab08fd9023d5ce94b24d8d8d5f15e40204352",
+      "archive_members": 164,
+      "archive_raw_bytes": 14947870,
+      "root_review": "f4f308cbf18b142abeffd5657eb44ca4d69984b9",
+      "independent_acceptance": "0d75920e5a4957af03467df47aae3b75bf001114",
+      "actual_product_commit": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+      "Source32": "PENDING",
+      "cold": "PENDING",
+      "Native6": "PENDING",
+      "metadata_status": "PASS",
+      "product_tree": "aecd65cf36d4d9ad3096b9f843591550da30e7f4",
+      "product_parent": "bd2e6a9bdb44a1a40f9eecb2eb55f3af7329c3ab",
+      "draft_PR": 1297,
+      "qualification_controller": {
+        "commit": "7974d68b031475285fd615c43073d1a16795dd50",
+        "tree": "5ee0dbf6995e1a41a433b085cc7e1d892d8d783d",
+        "sole_parent": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+        "run_id": 49056849391,
+        "status": "QUEUED",
+        "root_review": "1bae10107c1cf8b539b6895dfc8403329458452e",
+        "limits": {
+          "source_seconds": 120,
+          "cold_seconds": 180,
+          "native_seconds": 180,
+          "native_command_seconds": 150,
+          "compiler_seconds": 20,
+          "own_ELF_and_u64_child_seconds": 2,
+          "cleanup_seconds": 3,
+          "cold_capture_watchdog_seconds": 195
+        },
+        "job_id": 150898896108
+      },
+      "metadata_tests_executed": 0,
+      "metadata_compiler_executions": 0,
+      "ndu_original": {
+        "run": 49055460836,
+        "job": 150894309230,
+        "status": "SUCCESS",
+        "source": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+        "index": "2523735ef7b9f744a60afaed0635de9a5ae5e7f1",
+        "full_log": "c637532f1ef753b72e9cde5a52c99c443093139b",
+        "new_test_denominator": null,
+        "new_agent_net_benefit": null,
+        "artifact_ZIP_read": false
+      },
+      "normal_Core_Formal": {
+        "original_Core_push": {
+          "run": 49055448535,
+          "source_job": 150894266471,
+          "native_job": 150894266156,
+          "conclusion": "failure",
+          "same_original_test_failure": true,
+          "source_tests": 614,
+          "native_application_tests": 292,
+          "failures_each": 1,
+          "later_Typed_Native6_reached": false,
+          "evidence": "ac857f50c36d51fe244c173bc4977e62ee909a3a"
+        },
+        "remaining_original_snapshot": {
+          "git_blob": "69ffb5705aafc797c45b24bc209371bfb64e5679",
+          "bytes": 129982,
+          "sha256": "01d27cfcf86dcf53a5d63b3975a62e2de82bb3e97099e12cad89f6c15d3d6117"
+        },
+        "remaining_original": [
+          {
+            "run": 49055460721,
+            "kind": "run",
+            "status": "in_progress",
+            "conclusion": null,
+            "jobs": null
+          },
+          {
+            "run": 49055460721,
+            "kind": "jobs",
+            "status": null,
+            "conclusion": null,
+            "jobs": [
+              {
+                "id": 150894309120,
+                "status": "in_progress",
+                "conclusion": null,
+                "active_steps": [
+                  {
+                    "number": 10,
+                    "name": "Run python -B tools/replay_hia_selfhost_cold.py --output \"$RUNNER_TEMP/hia-cold.json\""
+                  }
+                ]
+              },
+              {
+                "id": 150894309298,
+                "status": "in_progress",
+                "conclusion": null,
+                "active_steps": [
+                  {
+                    "number": 15,
+                    "name": "Regenerate actual HIA sources"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "run": 49055460737,
+            "kind": "run",
+            "status": "in_progress",
+            "conclusion": null,
+            "jobs": null
+          },
+          {
+            "run": 49055460737,
+            "kind": "jobs",
+            "status": null,
+            "conclusion": null,
+            "jobs": [
+              {
+                "id": 150894308912,
+                "status": "in_progress",
+                "conclusion": null,
+                "active_steps": [
+                  {
+                    "number": 6,
+                    "name": "Replay original actual-Core and initialization mutation gates"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "run": 49055448559,
+            "kind": "run",
+            "status": "in_progress",
+            "conclusion": null,
+            "jobs": null
+          },
+          {
+            "run": 49055448559,
+            "kind": "jobs",
+            "status": null,
+            "conclusion": null,
+            "jobs": [
+              {
+                "id": 150894265888,
+                "status": "in_progress",
+                "conclusion": null,
+                "active_steps": [
+                  {
+                    "number": 9,
+                    "name": "Explicit Agent ARM64 proof through the actual bounded public CLI"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "run": 49057464552,
+            "kind": "run",
+            "status": "queued",
+            "conclusion": null,
+            "jobs": null
+          },
+          {
+            "run": 49057464552,
+            "kind": "jobs",
+            "status": null,
+            "conclusion": null,
+            "jobs": [
+              {
+                "id": 150900930569,
+                "status": "queued",
+                "conclusion": null,
+                "active_steps": []
+              }
+            ]
+          }
+        ],
+        "original_logs_fetched_for_nonterminal": 0
+      },
+      "dedicated_qualification_observation": {
+        "run": 49056849391,
+        "job": 150898896108,
+        "status": "queued",
+        "conclusion": null,
+        "source": "7974d68b031475285fd615c43073d1a16795dd50",
+        "log_fetched": false
+      }
+    },
+    "helper_v2": {
+      "before_review": "1edd8df6b17493e9587d5c9ec049e5090119ba21",
+      "existing_before_exact": 8,
+      "new_paths": 7,
+      "metadata": "PUBLISHED_QUEUED",
+      "native": "NOT_RUN",
+      "actual_parent_commit": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+      "metadata_draft": "2b1d800696e6b27a1f769184ec489b38e2202340",
+      "expected_final_paths": 18,
+      "expected_source_count": 3245,
+      "expected_closure": 1048,
+      "actual_generated_counts": null,
+      "controller_commit": "5714195b02ac093c3225a81a31b6a6d63925b2db",
+      "controller_tree": "8d276a1e058cd230de5a35b93f8b0a503e05db82",
+      "run_id": 49057464552,
+      "root_activation": "a99e698f25e0558baa8f78ca8e3cb05309054789",
+      "independent_review": "3bc7da4396a9fc4049abafaf95de4c2357c7867c",
+      "latest_original_observation": {
+        "observed_at_utc": "2026-12-13 04:08:27 UTC",
+        "run": 49057464552,
+        "kind": "helper_metadata_only",
+        "head_sha": "5714195b02ac093c3225a81a31b6a6d63925b2db",
+        "attempt": 1,
+        "event": "push",
+        "status": "queued",
+        "conclusion": null,
+        "jobs": [
+          {
+            "id": 150900930569,
+            "name": "metadata",
+            "status": "queued",
+            "conclusion": null,
+            "runner_name": "",
+            "started_at": "2026-12-13T02:39:23Z",
+            "workflow_steps_completed": 0,
+            "workflow_steps_declared": 0,
+            "active_steps": []
+          }
+        ]
+      }
+    },
+    "frontend_previous": {
+      "bundle": "97e0f5001b1f8d9eec22b48b023d094349dd9914",
+      "root_review": "40232cf7feb837a57137615d26332d83ea358040",
+      "production_review": "034cc95ad21fe4d016f8eaee72e3bbef030c1125",
+      "controls_review": "6353392368057b78372f0f4a9ac29d8fe6cc4fee",
+      "authors": 10,
+      "hunks": 22,
+      "added_test_definitions": {
+        "Source": 2,
+        "Native": 3,
+        "workflow": 1
+      },
+      "actual_parent": null,
+      "generated_tree": null,
+      "qualified": false,
+      "hosted_remainder": [
+        "JSON/Core admission",
+        "graph result materialization",
+        "module selection",
+        "typed import/export extraction",
+        "Core JSON serialization",
+        "HIAMODC2 packet packing",
+        "filesystem custody/publication"
+      ]
+    },
+    "installed_typed_route": {
+      "profile": "hepta.hia.agent.typed-scalar-workspace-elf.v1",
+      "status": "SHARED_PRODUCER_WORKER_SERVICE_SCHEMA_AND_DEPENDENCY_SOURCES_REVIEWED_RUNTIME_AND_QUALIFICATION_PENDING",
+      "source_bundles": {
+        "interface": "d54393227f002f8580707dc5768724cf51684f7c",
+        "shared_pipeline_v2": "ada1937345cfd002584a5e97f92419f8d7f31e02",
+        "producer_v1": "f53efe4b691c7355e1beb7130da99e4b4d4f72ed",
+        "pure_query_combination": "27e3009a0e05ad611749e9d95077066e3e925924",
+        "worker_contract": "2575050d4b98035016c60a2894c1ebb6c96ef598"
+      },
+      "root_review": "3a64e76248d5f8f21c36af23b023be68337ed388",
+      "worker_contract_actual_hunks": 6,
+      "fixed_native_roles": [
+        "graph",
+        "object",
+        "linker"
+      ],
+      "operator_fields": 7,
+      "compile_only": true,
+      "emitted_ELF_executed": false,
+      "existing_source_tree_guards_preserved": true,
+      "separate_installed_identity": true,
+      "installed_binding_checked_before_each_native_entry_and_after_build_json": true,
+      "service_catalog_Runtime_complete": false,
+      "new_tool_names": 0,
+      "published_default_changed": false,
+      "actual_parent": null,
+      "actual_generated_tree": null,
+      "actual_catalog_sha256": null,
+      "actual_installed_worker_sha256": null,
+      "actual_backend_sha256": null,
+      "qualified_Runtime_pair": null,
+      "service_schema": {
+        "corrected_authors": "51b6b2e4c9f36ccd14840f3a271a5d3427f6f3d6",
+        "root_review": {
+          "git_blob": "c8220973f6cbdbb82010cb9eb844c578e8a607f8",
+          "bytes": 4339,
+          "sha256": "4426e60bdf6594c284dfb1bfb4aa08e2b30f697d685003d6b4e658beafe7c1f9"
+        },
+        "actual_patch_files": 6,
+        "actual_patch_hunks": 42,
+        "invalid_unrelated_cached_record_retained": true,
+        "source_bytes_unchanged_by_evidence_correction": true,
+        "whole_MCP_graph_entry_count_not_claimed_from_build_internal_count": true,
+        "ordinary_MCP_execution": false,
+        "source_authored": true,
+        "actual_catalog_generated": false,
+        "actual_AST_import_tests": false,
+        "tool_names_count": 11,
+        "artifact_upper_bounds": {
+          "modules": 64,
+          "files": 196,
+          "bytes": 67108864
+        }
+      },
+      "installed_controls": {
+        "authors": {
+          "git_blob": "0ff04c7b02d724f59509d173beb7065599fdc89c",
+          "bytes": 169590,
+          "sha256": "fdb7d0168097a15c1c0a99d949dd0cf88b250444a8adb97cfd242208ba5081ce"
+        },
+        "independent_review": {
+          "git_blob": "4deff0f581ea77d37f945d362f809fc036bc719f",
+          "bytes": 3287,
+          "sha256": "b31039f4f55fab5f6c3a8f8618f934ccce18d58f583953fa53afff0cfb1988cd"
+        },
+        "Source_definitions": 2,
+        "Native_definitions": 3,
+        "installed_child_subcases": 4,
+        "executed": 0,
+        "fixture_expected_admission_plus_build_entries": {
+          "graph": 2,
+          "object": 2,
+          "linker": 1
+        }
+      },
+      "dependency_split": {
+        "authors": {
+          "git_blob": "b0cc129e62f272e9082ec11c233bd8a71fe7aaca",
+          "bytes": 366279,
+          "sha256": "bafc5b54624f8a9cba0451e1df83c9449f9c0c4cdd8cde5b9bce1016f29488e3"
+        },
+        "root_review": {
+          "git_blob": "41bb3802a0c9596ac895e1b6ce118c7776d0d217",
+          "bytes": 4606,
+          "sha256": "6f2fe276532350abea75b7ede61e8171d2c1c4b75b2bccda3f4ab26393bda0cb"
+        },
+        "original_relative_closure": 34,
+        "candidate_lexical_closure": 38,
+        "actual_AST_executed": false,
+        "new_Source_definitions": 3,
+        "new_tests_executed": 0,
+        "backend": {
+          "git_blob": "b88e56269c3caa38b7e944ca1de66c7d943d397e",
+          "bytes": 8373,
+          "sha256": "3b4e119a3b86631fba113e21204a6d00811be628287980bb84818e7581320578"
+        },
+        "full_graph": {
+          "git_blob": "60490c0476ad3a70be1d4e846ff6c77d6c847c47",
+          "bytes": 139326,
+          "sha256": "ff2e1af982be9aaa51b0a838e1ddf9ff783ef72ce80e3768b18e6b3f80d04b4c"
+        },
+        "verifier": {
+          "git_blob": "327e444040f2eb135306dcc8e00ed0954b52ec53",
+          "bytes": 9464,
+          "sha256": "21e55480e197e327b6068c3703649c49ec647f7a9079266ca9bb8ee54d638aea"
+        },
+        "original_boundaries": 6,
+        "normal_import_lifetime_only": true
+      },
+      "additional_registration_draft": {
+        "authors": {
+          "git_blob": "f7cc192a0bb6a1a8ba5eca326f6d1bd473225469",
+          "bytes": 536444,
+          "sha256": "eb4181bebab62809b3633e1f8819c62a47f087a3770509bf24b4c9e8415ccbfd"
+        },
+        "scope": "Source inventory and workflow registration authored; Root current snapshot has not yet reviewed this additional wiring.",
+        "actual_product_parent": null,
+        "execution": false
+      }
+    },
+    "v8_leaf": {
+      "bundle": "c50d42582ccb677f0d62e53ec69749014f73ad47",
+      "root_review": "cac9fd843c4f32e1cccd56369b40d04bfca65eff",
+      "base": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+      "author_tree": "4410e2bf5c45c0db3ed71f0e0f0ef8a04fc16f56",
+      "author_tree_is_generated_product": false,
+      "paths": 7,
+      "full_patch_hunks": 7,
+      "v1_v2_delta_hunks": 17,
+      "original_whole_v8_admission": true,
+      "fresh_unchanged_leaf_v7_projection": true,
+      "legacy_whitelist_changed": false,
+      "original_v8_SAT_replay_required": true,
+      "native_manifest_keys_including_empty": "REFUSED",
+      "all_existing_native_scopes_including_empty_worker": "REFUSED",
+      "guard_is_atomic_lock": false,
+      "source_definitions": 20,
+      "SMT_definitions": 7,
+      "actual_executions": 0,
+      "official_generation": "ORIGINAL_METADATA_QUEUED",
+      "f96_read_write_f98_call": "UNKNOWN_OUTSIDE_PROFILE",
+      "final_machine_code_refinement": false,
+      "whole_implementation_soundness": false,
+      "independent_review": "dd07eb523338987b5e13ddac230b65c2eb2fbe3f",
+      "metadata_controller": {
+        "commit": "15414b6a58df8635b60882feb69c4fadeb27bf3c",
+        "tree": "5db49eeaca02635fb81df6f58b151bc7153fa7d1",
+        "parent": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+        "run": 49066860970,
+        "job": 150931132847,
+        "status": "queued",
+        "run_attempt": 1,
+        "root_activation": {
+          "git_blob": "ed0db2244886af0f230f8e0c355e2f40785d843c",
+          "bytes": 4832,
+          "sha256": "cdeac843abb13146dd68d3f8dfc431b8a30cb4e8817dbb97f7839eff7beb97ef"
+        },
+        "publication": {
+          "git_blob": "90193ffe6e666d3e54464ea6d46cbed72d604e06",
+          "bytes": 20403,
+          "sha256": "5c1e3829fb15cd2564fc2d1429def0e903ec8ed5259197a6b90f342aa11509ba"
+        },
+        "generated_product": null,
+        "Source20": null,
+        "SMT7": null
+      }
+    },
+    "platform": {
+      "previous": {
+        "host048": {
+          "producer_original_root_cause": {
+            "preparation_status": "FAIL",
+            "error": "current_ref(resolved_python, 32 << 20, trusted_python=True) rejected composite custody guard in read_file",
+            "trusted_python_requires_root_owner": true,
+            "actual_python_stat_retained": false,
+            "failed_conjunct": "UNKNOWN_UNRECORDED",
+            "consumer_python_stat_not_transferred": true,
+            "metadata_commands_observed": 5,
+            "original_failure_preserved": true,
+            "qualification": false
+          },
+          "producer_repair": {
+            "commit": "647fb5848a9d0bc9b0f9d4841f8fafcd89d061f6",
+            "tree": "12ba1db973a27b61c964a6291ebb74d2277e8f79",
+            "sole_parent": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+            "run_id": 49056982464,
+            "status": "ORIGINAL_V3_FAILURE_PREPARE_FAILED_PRODUCE_SKIPPED_SUMMARY_UNREAD",
+            "root_review": "87ee75a31f493cac66ad66fbaaca27d37ca4b968",
+            "independent_review": "326bf127b269fd78ed6dffc33e1a9c27b44fb0c3",
+            "formal_methods_unchanged": 6,
+            "actual_sudo": null,
+            "actual_before_after": null,
+            "whole_descendant_cleanup_proved": false
+          },
+          "status": "ORIGINAL_V3_FAILURE_PREPARE_FAILED_PRODUCE_SKIPPED_SUMMARY_UNREAD",
+          "specific_original_failed_stat_conjunct": "UNKNOWN",
+          "original_v3_failure": {
+            "receipt": "c724521c4f5536e1b82e550f846c2c9e5af9c0af",
+            "source": "647fb5848a9d0bc9b0f9d4841f8fafcd89d061f6",
+            "run": 49056982464,
+            "job": 150899341103,
+            "attempt": 1,
+            "actual_prepare": "FAILURE",
+            "prepare_API_success_is_continue_on_error": true,
+            "producer_has_not_run": true,
+            "produce": "SKIPPED",
+            "log": {
+              "bytes": 31263,
+              "sha256": "aa27bc8e1f9fbbbb9f859bef2733aa9bd1945b9428e24c063fbd549403fe2aa3",
+              "git_blob": "1e3d3699f2c61872fc52e40b26ac4361e5df9988"
+            },
+            "artifact": {
+              "id": 16652994319,
+              "bytes": 303063,
+              "sha256": "f7077c851d055d99601a45f5c50f9815ae7ce8024f951fd28b59cda8d0b2725f",
+              "decoded": false
+            },
+            "preparation_summary": {
+              "bytes": 8073,
+              "sha256": "eeba501befe89fa2d33709d8e32d9bf29f7405c56fab1f951bd0de528ea7e088",
+              "read": false
+            },
+            "first_cause": "UNKNOWN",
+            "original_rerun": false
+          }
+        },
+        "consumer_original": {
+          "source": "dc77a35d14dba210949cdfcbeb375b06372a6c17",
+          "run": 49052079042,
+          "job": 150883271450,
+          "status": "FAILURE",
+          "receipt": "6d63d5dd2e7ec4f0a3569768b66464aa77d38029",
+          "log": "12e44b01cdb56e5850080e53a9f16104df7eb790",
+          "mode_tightening_reported": "0777_TO_0755",
+          "mode_receipt_content_identity": true,
+          "raw_binary_bytes_downloaded": false,
+          "inline_original_files": 7,
+          "inline_original_bytes": 99712,
+          "all_42_command_streams_individually_read": false,
+          "actual_failure": "prepared_sha256 does not match original [a-z_]+ output-key guard",
+          "generation": "SKIPPED",
+          "failure_record_whole_seconds": 7.509197898,
+          "failure_seconds_is_command_sum": false
+        },
+        "consumer_successor": {
+          "source": "7dd63911c156c6299c41d4c3b0f577d84db34852",
+          "tree": "543d2e27ccc1acddc074204533b61b7fd779bcfc",
+          "sole_parent": "dc77a35d14dba210949cdfcbeb375b06372a6c17",
+          "run": 49060029352,
+          "job": 150909175570,
+          "status": "QUEUED",
+          "branch": "audit/retained-consumer-bd2-python-mode-a6095",
+          "paths": 5,
+          "hunks": 7,
+          "complete_tree_files": 10,
+          "root_review": "302972bbd06312c312ed980d5600ac26206a3f23",
+          "independent_review": "d49d1f0228777f8aa38cca71fb3b92afc5684a2f",
+          "old_guards_and_limits_unchanged": true,
+          "actual_qualification": false
+        },
+        "new_objects_accepted": 0,
+        "new_devices_executed": 0
+      },
+      "consumer_output_key_run": {
+        "run": 49060029352,
+        "job": 150909175570,
+        "status": "SUCCESS",
+        "controller": "7dd63911c156c6299c41d4c3b0f577d84db34852",
+        "log": "895eca76f3f28a6ba7c65b38a80c81b3cc52e286",
+        "full_log_bytes": 2678838,
+        "inline_files": 26,
+        "inline_chunks": 627,
+        "inline_raw_bytes": 1886847,
+        "owner_observation": "process group/reaped leader; not ECHILD",
+        "original_preparation_commands": 21,
+        "original_preparation_separate_streams_read": false,
+        "original_Python_binary_bytes_read": false,
+        "artifact_ZIP_read": false
+      },
+      "host_failure_cause": "UNKNOWN",
+      "original_preparation_summary_read": false,
+      "original_ZIP_carrier": {
+        "commit": "4474b51bd41e07cd4cdb791be18128a9b1a8e761",
+        "tree": "0aac4181ddbf53e78c97730d6ac378b1c735e884",
+        "run": 49062862494,
+        "job": 150918306243,
+        "artifact_id": 16652994319,
+        "artifact_bytes": 303063,
+        "source_failure_retained": true,
+        "decoded": false,
+        "last_observation": {
+          "clock_before_read": "2026-12-13T04:55:37Z",
+          "response_cached_by": "2026-12-13T04:56:29Z",
+          "source_receipt": "6cb59962194e668aa545e473824bd970d7911876",
+          "exact_response_second_not_invented": true
+        },
+        "status": "queued"
+      },
+      "new_devices_executed": 0,
+      "consumer_product": {
+        "source": "e857745f58af1d253158047b5130b1995ccaef57",
+        "tree": "d72f4d2316694fc432504bcf12b9d9d1e3bed6ee",
+        "parent": "bd2e6a9bdb44a1a40f9eecb2eb55f3af7329c3ab",
+        "PR": 1298,
+        "root_acceptance": {
+          "git_blob": "1a9fd77ae4a3e01d487af93e6cd35a6d91755c2b",
+          "bytes": 6099,
+          "sha256": "3ce6a353c6bb697a61cd632ff8d545d386b7e373dd74e6b29137c2fd01417168"
+        },
+        "publication": {
+          "git_blob": "6bd143a900409aac5fd50e9e5bcecf73a2f9e919",
+          "bytes": 55104,
+          "sha256": "1473ee38319826c037cf11c35c9920788fe1ca7f34e9ff0298fc49348c357c5a"
+        },
+        "metadata_original_run": 49060029352,
+        "metadata_original_job": 150909175570,
+        "metadata_original_success": true,
+        "qualified_new_objects": 0,
+        "qualified_new_devices": 0,
+        "original_log": "895eca76f3f28a6ba7c65b38a80c81b3cc52e286",
+        "strict_inline": {
+          "files": 26,
+          "chunks": 627,
+          "raw_bytes": 1886847
+        },
+        "original_collection_owner_scope": "process group plus reaped leader; no ECHILD claim",
+        "preparation_individual_streams_read": false,
+        "Python_original_before_after_bytes_read": false,
+        "ordinary_CI_observation": {
+          "git_blob": "6cb59962194e668aa545e473824bd970d7911876",
+          "bytes": 156235,
+          "sha256": "57bad58c998e4f57476d51ce29644df9a1515d02cb7b624d456b3b1b3f5bb830"
+        },
+        "prospective_tree_verified": true,
+        "actual_job_checkout_observed": false,
+        "branch": "feat/hia-retained-arm64-subjects-a6095",
+        "draft_PR": 1298,
+        "files": 3231,
+        "source_bytes": 84782279,
+        "changed_paths": 7,
+        "patch_hunks": 32,
+        "source_tests_definitions": 8,
+        "ordinary_CI_status": "QUEUED_AT_ORIGINAL_OBSERVATION",
+        "prospective_commit": "df68ededed12d14eb1b1543f399d916bfd811211",
+        "prospective_tree_equals_product": true
+      },
+      "current_original_observation": {
+        "git_blob": "6cb59962194e668aa545e473824bd970d7911876",
+        "bytes": 156235,
+        "sha256": "57bad58c998e4f57476d51ce29644df9a1515d02cb7b624d456b3b1b3f5bb830"
+      }
+    },
+    "original_observation_receipt": {
+      "path": "docs/audit/evidence/v21-original-observation.json",
+      "git_blob": "b21649b2d3938bc13a2e14bf71a89dd9a501f26d",
+      "bytes": 60307,
+      "sha256": "b8a69966d5a4558b217c03eb6492a845623fa427e8580c08a26106da05f4ddee"
+    },
+    "whole_goal_closed": false,
+    "main_merge": false,
+    "production_activation": false,
+    "resource_registration": {
+      "author": "6855f9210a81ed11dec33e79309aac01d20c9438",
+      "authored_paths": [
+        "hepta/hia_agent_contract.py"
+      ],
+      "added_bytes": 38,
+      "unchanged_original_tests": true,
+      "unchanged_MANIFEST": true,
+      "expected_resource_counts": {
+        "discovery": 18,
+        "resources": 161,
+        "sdist_support": 2,
+        "manifest": 163
+      },
+      "actual_worker_backend_pins": null,
+      "controller": "d0c4f8ecb8edeeb807bdd5ab36b04bcf090b14ac",
+      "tree": "0da4432d0ea010229b0d302d92b28159cd4708d4",
+      "run": 49068986078,
+      "job": 150937888976,
+      "status": "queued",
+      "original_attempt": 1,
+      "metadata_generation": null,
+      "Source5": null,
+      "qualified_product_commit": null,
+      "source_review": "NO_CONFIRMED_STATIC_BLOCKER",
+      "controller_review": {
+        "git_blob": "67ce81bd9239645dee992af72a8722f35418dddd",
+        "bytes": 13992,
+        "sha256": "004758db30850424742ad7d96a774402eabd825e5a37e570ba98ccae4aba0f29"
+      },
+      "root_activation": {
+        "git_blob": "803056f5661820f28e5e70bebdd67279642f66fa",
+        "bytes": 3606,
+        "sha256": "d66d79c0451123cd4bd86ba182503c203caca1a6cecb2bb0a61be976eb234b4b"
+      },
+      "publication": {
+        "git_blob": "ca21a323d938d769e5a6d451b86ec6f8358a5342",
+        "bytes": 20843,
+        "sha256": "7a7ab618099b0abdf02f92ec0015999f06f4f18cf98d7051976478c7f8f25fda"
+      },
+      "v1_static_mismatch": "Canonical writer sorted(set) versus literal collector list; v2 only sorts report comparison.",
+      "v1_executed": false,
+      "old_source_native_failures_preserved": true
+    }
+  },
+  "current_blockers": [
+    {
+      "priority": "P0",
+      "subject": "Runtime23aa own source and paired gates",
+      "status": "CLOSED_FOR_FOUR_ORIGINAL_23AA_FIXTURE_REPAIR_GATES_WHOLE_RUNTIME_OPEN",
+      "source": "23aa91f83e29c2da9f7cf70516b797fdf91fac92",
+      "producer": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+      "old_b5af_push_failure_retained": true,
+      "actual_new_device_qualification": false,
+      "audited_run": 49050340733,
+      "audited_job": 150877657574,
+      "audited_artifact_downloaded": false,
+      "original_merge_run": 49050340835,
+      "original_merge_job": 150877658348,
+      "original_merge_actual_checkout": "19cf4c05652763f4224c696e0671e5c2c13f8dd5"
+    },
+    {
+      "priority": "P1",
+      "subject": "Typed module ABI and function capacity",
+      "status": "ACTUAL_9E6_NDU_PASS_CORE_PUSH_SOURCE_NATIVE_FAIL_RESOURCE_REPAIR_METADATA_QUEUED",
+      "source": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+      "tree": "aecd65cf36d4d9ad3096b9f843591550da30e7f4",
+      "actual_product_commit": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+      "general_module_ABI_qualified": false,
+      "resource_fix_run": 49068986078,
+      "repair_qualified": false
+    },
+    {
+      "priority": "P1",
+      "subject": "Actual compiler helper modules",
+      "status": "15_AUTHORS_BOUND_TO_9E6_METADATA_QUEUED",
+      "actual_helper_product_commit": null,
+      "generated_counts": null,
+      "qualification": false
+    },
+    {
+      "priority": "P1",
+      "subject": "Native per-module Core JSON rendering",
+      "status": "10_PATH_22_HUNK_AUTHORING_AND_STATIC_REVIEWS_COMPLETE_ACTUAL_PARENT_GENERATION_QUALIFICATION_PENDING",
+      "native_owner_count": 4,
+      "new_source_definitions": 2,
+      "new_native_definitions": 3,
+      "executed_new_tests": 0,
+      "whole_selfhost": false
+    },
+    {
+      "priority": "P1",
+      "subject": "Typed Agent discovery and executable interface",
+      "status": "INSTALLED_PIPELINE_PRODUCER_WORKER_SERVICE_SCHEMA_DEPENDENCY_REVIEWED_RUNTIME_QUALIFICATION_PENDING",
+      "tools": 11,
+      "new_selectable_profile": false,
+      "new_installed_identity": null,
+      "new_runtime_repin": null,
+      "actual_new_product": null,
+      "seven_operator_fields_authored": true,
+      "old_tool_schemas_unchanged_in_published_products": true,
+      "schema_variant_source_authored": true,
+      "actual_generated_catalog_pending": true
+    },
+    {
+      "priority": "P1",
+      "subject": "Canonical HIA authoring and remaining hosted Core/backend owners",
+      "status": "OPEN",
+      "remaining": [
+        "JSON/Core admission",
+        "graph materialization and interface extraction",
+        "canonical source authoring and generators",
+        "general CFG/resource/memory/module ABI",
+        "framing and product publication"
+      ]
+    },
+    {
+      "priority": "P1",
+      "subject": "Normal product callers, durability, recovery and release",
+      "status": "OPEN",
+      "bounded_original_gates_do_not_close_product": true
+    },
+    {
+      "priority": "P2",
+      "subject": "Fresh target production and complete ABI/system/install acceptance",
+      "status": "CONSUMER_E857_PRODUCT_PUBLISHED_ORDINARY_CI_PENDING_HOST048_CAUSE_UNKNOWN",
+      "new048_objects_accepted": 0,
+      "new_device_execution": 0,
+      "old_host_failed_conjunct": "UNKNOWN",
+      "new_host_failure_first_cause": "UNKNOWN",
+      "new_host_receipt": "c724521c4f5536e1b82e550f846c2c9e5af9c0af",
+      "original_zip_carrier": {
+        "commit": "4474b51bd41e07cd4cdb791be18128a9b1a8e761",
+        "run": 49062862494,
+        "job": 150918306243,
+        "readback_complete": false
+      },
+      "consumer_product_commit": "e857745f58af1d253158047b5130b1995ccaef57",
+      "consumer_metadata_pass": true
+    },
+    {
+      "priority": "P2",
+      "subject": "Proof profile and implementation refinement",
+      "status": "EXPLICIT_V8_LEAF_V2_REVIEWED_METADATA_QUEUED_SOURCE20_SMT7_PENDING",
+      "old_whitelist_changed": false,
+      "linked_machine_code_refinement_proved": false,
+      "independent_whole_implementation_proof": false,
+      "source_definitions": 20,
+      "SMT_definitions": 7,
+      "executed_new_tests": 0
+    },
+    {
+      "priority": "P2",
+      "subject": "Real NDU agent net benefit with full costs",
+      "status": "UNESTABLISHED",
+      "new9e6_original_mechanism_run": "PASS",
+      "new_agent_net_benefit_measured": null
+    },
+    {
+      "priority": "P2",
+      "subject": "Representative workload performance",
+      "status": "UNESTABLISHED"
+    },
+    {
+      "priority": "BROADER_PRODUCT_GOAL",
+      "subject": "Whole Runtime HIA migration and REA replacement",
+      "status": "OPEN",
+      "REA_OPEN": 229,
+      "REA_qualified": 0,
+      "REA_status": "NOT_REVERIFIED"
+    },
+    {
+      "priority": "UNCONDITIONAL_REQUIREMENT",
+      "subject": "Absolute safety",
+      "status": "NOT_ESTABLISHED"
+    },
+    {
+      "priority": "UNCONDITIONAL_REQUIREMENT",
+      "subject": "Universal Rust/C++ speed superiority",
+      "status": "NOT_ESTABLISHED"
+    }
+  ],
+  "root_observation": {
+    "git_blob": "b21649b2d3938bc13a2e14bf71a89dd9a501f26d",
+    "bytes": 60307,
+    "sha256": "b8a69966d5a4558b217c03eb6492a845623fa427e8580c08a26106da05f4ddee"
+  },
+  "evidence": [
+    {
+      "path": "docs/audit/evidence/runtime-successors/fixture-flush-pr-merge-index.json",
+      "cache": "runtime_23aa_merge_final_index_text",
+      "git_blob": "a0f4e34c04454c69501e66f6dd0bc9c229692074",
+      "bytes": 2092,
+      "sha256": "f08ec5a3b0a6fa64682e61a98edbfef34b86871f47f057f99d435b42bbb355ed"
+    },
+    {
+      "path": "docs/audit/evidence/runtime-successors/fixture-flush-pr-merge-original-apis.json",
+      "cache": "runtime_23aa_merge_final_apis_text",
+      "git_blob": "5eb988437aaa3bb39261fd21d88a541bddc2a9c4",
+      "bytes": 37439,
+      "sha256": "ec9bdb74afabd93580bd0187cdb7d2e6013f74f276d5f998f6da24ce5e89c284"
+    },
+    {
+      "path": "docs/audit/evidence/runtime-successors/fixture-flush-pr-merge-semantic.json",
+      "cache": "runtime_23aa_merge_final_semantic_text",
+      "git_blob": "c9aa1721f92e30b77322b85fb56d6f5ed4d43277",
+      "bytes": 134531,
+      "sha256": "8b7d2d5cfe639e96f087a563da463216d040dcaae41f7dd8c7e026224e8a9ebe"
+    },
+    {
+      "path": "docs/audit/evidence/runtime-successors/fixture-flush-pr-merge-original.log",
+      "cache": "runtime_23aa_merge_final_log_text",
+      "git_blob": "f7d14a740721abd2c35db670b31194269922d146",
+      "bytes": 1315852,
+      "sha256": "d555880348be03e1d36a045fe8e64a6978034115e67a96a11feb0132dadbacca"
+    },
+    {
+      "path": "docs/audit/evidence/048744-six-owner/consumer-output-key-original-success.json",
+      "cache": "consumer_output_key_original_inline_bundle_text",
+      "git_blob": "a8d55a2d26d20a2cb25889a2064ebbe874be7e74",
+      "bytes": 2054641,
+      "sha256": "7dc87983c1856ba2e2f6e5a71ca60beaa8779d3a7463989294f292e37dda0f07"
+    },
+    {
+      "path": "docs/audit/evidence/048744-six-owner/consumer-output-key-original-success.log",
+      "cache": "consumer_output_key_original_log_text",
+      "git_blob": "895eca76f3f28a6ba7c65b38a80c81b3cc52e286",
+      "bytes": 2678838,
+      "sha256": "e958992cc29242f8242f94dc90680ba28877b5bcf2c6693bcf9d4b7530449a08"
+    },
+    {
+      "path": "docs/audit/evidence/048744-six-owner/consumer-retained-product-root-acceptance.json",
+      "cache": "consumer_output_key_root_acceptance_text",
+      "git_blob": "1a9fd77ae4a3e01d487af93e6cd35a6d91755c2b",
+      "bytes": 6099,
+      "sha256": "3ce6a353c6bb697a61cd632ff8d545d386b7e373dd74e6b29137c2fd01417168"
+    },
+    {
+      "path": "docs/audit/evidence/048744-six-owner/consumer-retained-product-independent.json",
+      "cache": "consumer_output_key_independent_acceptance_text",
+      "git_blob": "a9190c1cb08573095742f7c663e80032a0b23227",
+      "bytes": 39248,
+      "sha256": "f1772285b6c3a6393f9807aaa6a69267944fd976bad317cbe7cecab900ed855c"
+    },
+    {
+      "path": "docs/audit/evidence/048744-six-owner/consumer-retained-product-publication.json",
+      "cache": "consumer_output_key_product_publication_record_text",
+      "git_blob": "6bd143a900409aac5fd50e9e5bcecf73a2f9e919",
+      "bytes": 55104,
+      "sha256": "1473ee38319826c037cf11c35c9920788fe1ca7f34e9ff0298fc49348c357c5a"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-original-core-two-failures.json",
+      "cache": "typed_original_core_two_failure_index_text",
+      "git_blob": "ac857f50c36d51fe244c173bc4977e62ee909a3a",
+      "bytes": 214401,
+      "sha256": "87deeddfc12e71d4e82b6ee56c84fc09ddf3d0dd3055ec46162e9a7ee2e8ee3c"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-original-core-source-failure.log",
+      "cache": "typed_original_core_source_failure_text",
+      "git_blob": "b892010b4304973e68edbb2eb015f66e9ae99774",
+      "bytes": 240757,
+      "sha256": "7ec8aed6b6ce950cfe3359a9e991aefc6a0de0c2ca7af2d64016222454965937"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-original-core-native-failure.log",
+      "cache": "typed_original_core_native_failure_text",
+      "git_blob": "6a3d96fe03490dd3191758c9c7ef3f33351de041",
+      "bytes": 168990,
+      "sha256": "122df654cf61ea7600ff7bf2f51aaa5c07f15ab211b53f9947f2dcd9d8768551"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-resource-registration-authoring.json",
+      "cache": "typed_resource_registration_fix_author_text",
+      "git_blob": "6855f9210a81ed11dec33e79309aac01d20c9438",
+      "bytes": 65651,
+      "sha256": "a2a4e35297880530f45cbeb8dd6c2991a4863367b5b8f5b5c423f7461a3cc107"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-resource-registration-independent.json",
+      "cache": "typed_resource_registration_independent_text",
+      "git_blob": "19e1fd2697e1b708b53fadc9918e52018a5bc1a7",
+      "bytes": 9852,
+      "sha256": "800923f0bb4a41631dc58801da9dede7f19fa4e7719e40f956eb97f300c21996"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-resource-metadata-v1-blocked.json",
+      "cache": "typed_resource_metadata_disabled_bundle_text",
+      "git_blob": "8c7acdebfe301e0180f2bf3a55c57aa870364a14",
+      "bytes": 334424,
+      "sha256": "a75a57a3aafc36537f5e8b6cd041fe7abaf9795eb7bc25114938141d6130b63d"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-resource-metadata-v2-controller.json",
+      "cache": "typed_resource_metadata_v2_text",
+      "git_blob": "76ac4ccda9f465ce31445ef78125840fb2b079a0",
+      "bytes": 398228,
+      "sha256": "263b837a505349a5d0eb2a5b44b2feef93736bda702518f256116bfee22b6896"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-resource-metadata-v2-independent.json",
+      "cache": "typed_resource_metadata_v2_independent_text",
+      "git_blob": "67ce81bd9239645dee992af72a8722f35418dddd",
+      "bytes": 13992,
+      "sha256": "004758db30850424742ad7d96a774402eabd825e5a37e570ba98ccae4aba0f29"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-resource-metadata-root-activation.json",
+      "cache": "typed_resource_metadata_root_activation_review_text",
+      "git_blob": "803056f5661820f28e5e70bebdd67279642f66fa",
+      "bytes": 3606,
+      "sha256": "d66d79c0451123cd4bd86ba182503c203caca1a6cecb2bb0a61be976eb234b4b"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-resource-metadata-publication.json",
+      "cache": "typed_resource_metadata_root_publication_record_text",
+      "git_blob": "ca21a323d938d769e5a6d451b86ec6f8358a5342",
+      "bytes": 20843,
+      "sha256": "7a7ab618099b0abdf02f92ec0015999f06f4f18cf98d7051976478c7f8f25fda"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/v8-leaf-metadata-controller.json",
+      "cache": "v8_metadata_disabled_bundle_text",
+      "git_blob": "c90969af339a5a5cfdb6ff26ae6bba2b21f34b62",
+      "bytes": 647351,
+      "sha256": "a806d9c0c81e43cdb765c76a5d48bb2b4bdb8487ee450c9361fc18931b1dd708"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/v8-leaf-metadata-independent.json",
+      "cache": "v8_metadata_independent_review_text",
+      "git_blob": "fefd821dea40d618ced00e0cae58853acecc85fa",
+      "bytes": 23718,
+      "sha256": "556c71d9ac6d6ef49c33c84229cf6e519c47feb7f9060c239f96720f561106d0"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/v8-leaf-metadata-root-activation.json",
+      "cache": "v8_metadata_root_activation_review_text",
+      "git_blob": "ed0db2244886af0f230f8e0c355e2f40785d843c",
+      "bytes": 4832,
+      "sha256": "cdeac843abb13146dd68d3f8dfc431b8a30cb4e8817dbb97f7839eff7beb97ef"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/v8-leaf-metadata-publication.json",
+      "cache": "v8_metadata_root_publication_record_text",
+      "git_blob": "90193ffe6e666d3e54464ea6d46cbed72d604e06",
+      "bytes": 20403,
+      "sha256": "5c1e3829fb15cd2564fc2d1429def0e903ec8ed5259197a6b90f342aa11509ba"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-mcp-service-schema-authoring.json",
+      "cache": "typed_mcp_service_schema_corrected_text",
+      "git_blob": "51b6b2e4c9f36ccd14840f3a271a5d3427f6f3d6",
+      "bytes": 748967,
+      "sha256": "a95773dd18ae0dc381b060eebe2d5afe122b1000b0d9bbdd9466314b6a36d6f1"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-mcp-service-schema-root-review.json",
+      "cache": "typed_mcp_service_schema_root_review_text",
+      "git_blob": "c8220973f6cbdbb82010cb9eb844c578e8a607f8",
+      "bytes": 4339,
+      "sha256": "4426e60bdf6594c284dfb1bfb4aa08e2b30f697d685003d6b4e658beafe7c1f9"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-installed-controls-authoring.json",
+      "cache": "typed_installed_controls_author_text",
+      "git_blob": "0ff04c7b02d724f59509d173beb7065599fdc89c",
+      "bytes": 169590,
+      "sha256": "fdb7d0168097a15c1c0a99d949dd0cf88b250444a8adb97cfd242208ba5081ce"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-installed-controls-independent.json",
+      "cache": "typed_installed_controls_independent_text",
+      "git_blob": "4deff0f581ea77d37f945d362f809fc036bc719f",
+      "bytes": 3287,
+      "sha256": "b31039f4f55fab5f6c3a8f8618f934ccce18d58f583953fa53afff0cfb1988cd"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-scope-dependency-authoring.json",
+      "cache": "typed_native_scope_dependency_fix_text",
+      "git_blob": "b0cc129e62f272e9082ec11c233bd8a71fe7aaca",
+      "bytes": 366279,
+      "sha256": "bafc5b54624f8a9cba0451e1df83c9449f9c0c4cdd8cde5b9bce1016f29488e3"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-scope-dependency-backend-independent.json",
+      "cache": "typed_scope_backend_independent_text",
+      "git_blob": "b88e56269c3caa38b7e944ca1de66c7d943d397e",
+      "bytes": 8373,
+      "sha256": "3b4e119a3b86631fba113e21204a6d00811be628287980bb84818e7581320578"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-scope-dependency-full-graph.json",
+      "cache": "typed_scope_backend_fullgraph_text",
+      "git_blob": "60490c0476ad3a70be1d4e846ff6c77d6c847c47",
+      "bytes": 139326,
+      "sha256": "ff2e1af982be9aaa51b0a838e1ddf9ff783ef72ce80e3768b18e6b3f80d04b4c"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-scope-dependency-verifier-independent.json",
+      "cache": "typed_scope_verifier_independent_text",
+      "git_blob": "327e444040f2eb135306dcc8e00ed0954b52ec53",
+      "bytes": 9464,
+      "sha256": "21e55480e197e327b6068c3703649c49ec647f7a9079266ca9bb8ee54d638aea"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-scope-dependency-root-review.json",
+      "cache": "typed_native_scope_dependency_root_review_text",
+      "git_blob": "41bb3802a0c9596ac895e1b6ce118c7776d0d217",
+      "bytes": 4606,
+      "sha256": "6f2fe276532350abea75b7ede61e8171d2c1c4b75b2bccda3f4ab26393bda0cb"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-original-ci-observation-0459.json",
+      "cache": "typed_original_ci_0459_text",
+      "git_blob": "69ffb5705aafc797c45b24bc209371bfb64e5679",
+      "bytes": 129982,
+      "sha256": "01d27cfcf86dcf53a5d63b3975a62e2de82bb3e97099e12cad89f6c15d3d6117"
+    },
+    {
+      "path": "docs/audit/evidence/048744-six-owner/consumer-and-host-original-observation-0455.json",
+      "cache": "consumer_host_original_0455_text",
+      "git_blob": "6cb59962194e668aa545e473824bd970d7911876",
+      "bytes": 156235,
+      "sha256": "57bad58c998e4f57476d51ce29644df9a1515d02cb7b624d456b3b1b3f5bb830"
+    },
+    {
+      "path": "docs/audit/evidence/module-successors/typed-installed-pipeline-registration-authoring.json",
+      "cache": "typed_installed_wiring_draft_text",
+      "git_blob": "f7cc192a0bb6a1a8ba5eca326f6d1bd473225469",
+      "bytes": 536444,
+      "sha256": "eb4181bebab62809b3633e1f8819c62a47f087a3770509bf24b4c9e8415ccbfd"
+    },
+    {
+      "path": "docs/audit/evidence/v21-original-observation.json",
+      "cache": "docs_v21_observation_text",
+      "git_blob": "b21649b2d3938bc13a2e14bf71a89dd9a501f26d",
+      "bytes": 60307,
+      "sha256": "b8a69966d5a4558b217c03eb6492a845623fa427e8580c08a26106da05f4ddee"
+    }
+  ],
+  "validation": {
+    "snapshot": "2026-12-13T05:07:56Z",
+    "relative_links": 344,
+    "fragment_links": 0,
+    "evidence_files": 36,
+    "main_files": 3,
+    "source_authorities_checked": 3,
+    "historical_v20_preserved": true,
+    "old_report_unchanged_except_current_header": true,
+    "all_placeholders_resolved": true
+  },
+  "later_arrivals_not_promoted": {
+    "runtime_route": "17d678245af71276c6f47a0f0f24bdd14da78a80",
+    "Typed_PR_and_Formal_terminal_logs": "Agent reported terminal after cutoff; original logs being read, no claim here."
+  },
+  "main_merge": false,
+  "production_activation": false,
+  "precision_correction": {
+    "previous_draft": "a4bd6d33efaf992faf8e0c9a2afa7d8ea7bb3b52",
+    "changed_pointer": "/latest_followup_v21/platform/original_ZIP_carrier/last_observation",
+    "before": "2026-12-13T04:03Z",
+    "after": {
+      "clock_before_read": "2026-12-13T04:55:37Z",
+      "response_cached_by": "2026-12-13T04:56:29Z",
+      "source_receipt": "6cb59962194e668aa545e473824bd970d7911876",
+      "exact_response_second_not_invented": true
+    },
+    "cutoff_unchanged": true,
+    "all_other_review_contents_unchanged": true
+  }
+}

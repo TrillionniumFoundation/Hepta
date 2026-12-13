@@ -1,0 +1,311 @@
+{
+  "schema": "hepta.audit.typed-resource-registration.controller-independent-static-review.v2",
+  "reviewer": "verifier_platform_audit",
+  "review_time_utc": "2026-12-13T04:52:19Z",
+  "result": "NO_CONFIRMED_STATIC_BLOCKER_IN_REVIEWED_SCOPE",
+  "candidate_status": "DISABLED_UNEXECUTED_REVIEW_DRAFT",
+  "inputs": {
+    "v1_bundle": {
+      "git_blob": "8c7acdebfe301e0180f2bf3a55c57aa870364a14",
+      "bytes": 334424,
+      "sha256": "a75a57a3aafc36537f5e8b6cd041fe7abaf9795eb7bc25114938141d6130b63d"
+    },
+    "v2_bundle": {
+      "git_blob": "76ac4ccda9f465ce31445ef78125840fb2b079a0",
+      "bytes": 398228,
+      "sha256": "263b837a505349a5d0eb2a5b44b2feef93736bda702518f256116bfee22b6896"
+    },
+    "v1_to_v2_delta": {
+      "bytes": 1888,
+      "sha256": "6f1d06c283858483e281a6b86f5bdd423996703e3b6a6a1f1cfe9ee918237e22",
+      "git_blob": "451aef5a9772604b723454736e052f3d8a40f1d1"
+    },
+    "complete_delta": {
+      "bytes": 48151,
+      "sha256": "f280990544faedd78bd07bf8538d3b37e04094ad35c4a76504bef36fbc7dd320",
+      "git_blob": "e696076de329416375ab38ed8957be998bd551bd"
+    },
+    "fixed_source_payload": {
+      "bytes": 35841,
+      "sha256": "137fbd62fc84f574535440d9b30d4476f9181f2f9a48ecc92158d07f6613901a",
+      "git_blob": "75380ac9840b0e1bff546fd884436b778d9e1558"
+    },
+    "source_repair_review": {
+      "git_blob": "19e1fd2697e1b708b53fadc9918e52018a5bc1a7",
+      "bytes": 9852,
+      "sha256": "800923f0bb4a41631dc58801da9dede7f19fa4e7719e40f956eb97f300c21996"
+    },
+    "prior_controller_review": {
+      "git_blob": "fefd821dea40d618ced00e0cae58853acecc85fa",
+      "bytes": 23718,
+      "sha256": "556c71d9ac6d6ef49c33c84229cf6e519c47feb7f9060c239f96720f561106d0"
+    }
+  },
+  "review_scope": {
+    "changed_methods": "All changed workflow, launcher, prepare, workload and collector scopes and manifest; unchanged helper implementations reused from exact prior c909 authoring bytes after independent byte comparison.",
+    "v2_delta": "Both complete hunks read; both after files hashed; original config order check and original sorted workload outputs checked.",
+    "strict_full_replay": {
+      "files": 6,
+      "hunks": 40,
+      "after_byte_equal": true
+    },
+    "strict_v1_to_v2_replay": {
+      "files": 2,
+      "hunks": 2,
+      "after_byte_equal": true
+    },
+    "all_before_after_identities_verified": true,
+    "tree_recomputed": "7da259f7d6d4ff3bc2aa185257a6a8095ed83450",
+    "unchanged_helpers_compared": 39
+  },
+  "controller": {
+    "sole_history_parent": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+    "product_parent": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+    "product_parent_tree": "aecd65cf36d4d9ad3096b9f843591550da30e7f4",
+    "branch": "audit/typed-resource-registration-metadata-a6095",
+    "complete_file_only_tree": "7da259f7d6d4ff3bc2aa185257a6a8095ed83450",
+    "file_count": 6,
+    "manifest_enabled": false,
+    "workflow_guard_disabled": true,
+    "actual_controller_commit": null,
+    "actual_product_tree": null,
+    "actual_generated_identities": null,
+    "root_is_sole_publisher": true
+  },
+  "files": [
+    {
+      "path": ".github/workflows/hia-typed-resource-registration-metadata-a6095.yml",
+      "before_path": ".github/workflows/hia-v8-leaf-projection-metadata-a6095.yml",
+      "before": {
+        "bytes": 4734,
+        "sha256": "4cabedae6826fc8072ac186048b61920bb107080b578107674dbee5941ad3ad5",
+        "git_blob": "37db0a10c8ecd7e4e80514fea8c5820e905075ef"
+      },
+      "after": {
+        "bytes": 4358,
+        "sha256": "e2759db81bb6d735b2eeb5a4ae0ed4667fed00d1a679f21e01221f5166850dbf",
+        "git_blob": "d6b0f29323c23d47d2427068a0a2cb4a11fe2a10"
+      }
+    },
+    {
+      "path": "audit-controller/github_typed_resource_collect_v1.py",
+      "before_path": "audit-controller/github_v8_leaf_collect_v1.py",
+      "before": {
+        "bytes": 18611,
+        "sha256": "47aa2de9c22c26160da71c21af3f1c9890e1e20ad30a305bf33e76123df73ec5",
+        "git_blob": "3f88615500c4c722ec94219bf2ac18f2f60ec23d"
+      },
+      "after": {
+        "bytes": 18774,
+        "sha256": "cafd811e3f96d2d6d55eb9924236cad9983deaff0b505b3d79b8e081b00e46d1",
+        "git_blob": "4617ad4028334591244a8445749ff92718d879f0"
+      }
+    },
+    {
+      "path": "audit-controller/github_typed_resource_metadata_launcher_v1.py",
+      "before_path": "audit-controller/github_v8_leaf_metadata_launcher_v1.py",
+      "before": {
+        "bytes": 4785,
+        "sha256": "1ff8230e0f95a266bd90023275cf591c645575955c591ffabbd73ac83b3d90a1",
+        "git_blob": "6ad8fe2652654c84dbc38b10436a8aded8669e7d"
+      },
+      "after": {
+        "bytes": 4812,
+        "sha256": "ca43f5aadd4e6747ac253d8a37bff67f2ba4363a297abd0725b9710083d22217",
+        "git_blob": "09fe062fdb70facce9997a813698ca10c566be6b"
+      }
+    },
+    {
+      "path": "audit-controller/github_typed_resource_metadata_workload_v1.py",
+      "before_path": "audit-controller/github_v8_leaf_metadata_workload_v1.py",
+      "before": {
+        "bytes": 44213,
+        "sha256": "26f2cd30702690522513077c3508ea088b7ebe7f3dd3989d4e29d9b403675ddc",
+        "git_blob": "b294da278252a4949bd78e93900d3c72dc505abf"
+      },
+      "after": {
+        "bytes": 44532,
+        "sha256": "0b34b75d624702ffa825e073d10875efefacc36f7b909abb663bac8e06f16688",
+        "git_blob": "261e210884272d0b937f77a19abaeb6a18430fd0"
+      }
+    },
+    {
+      "path": "audit-controller/github_typed_resource_prepare_v1.py",
+      "before_path": "audit-controller/github_v8_leaf_prepare_v1.py",
+      "before": {
+        "bytes": 19338,
+        "sha256": "5b8f5bcb36f11930e0de153a559569abb751f89f72bd461055e21512ad7c3042",
+        "git_blob": "eee92cd5f782a71196002f9124d98bf3ce0e76c7"
+      },
+      "after": {
+        "bytes": 19562,
+        "sha256": "2b094c36243ea3cfcdc216714259b4706c747338aab03971c6c247ca51b4c5cc",
+        "git_blob": "314ce452b59e0b3971c83b0b066af2de0dd3ddde"
+      }
+    },
+    {
+      "path": "audit-controller/method-manifest.json",
+      "before_path": "audit-controller/method-manifest.json",
+      "before": {
+        "bytes": 10628,
+        "sha256": "531c3c5d1a2e9ed873edea19bd32e938f8dbaede05182dff19a341a14248a1c2",
+        "git_blob": "eaac66ad9f833d0e57819cbfd1756c70c84cdcb4"
+      },
+      "after": {
+        "bytes": 9012,
+        "sha256": "ab3938e8bff6e366f74eed861a5de0197418d744595762e440dc5a35d1ba69ba",
+        "git_blob": "a19ddec9b1e7bf92ff7dc3fe7572a1ea23f57ace"
+      }
+    }
+  ],
+  "confirmed_v1_finding": {
+    "code": "RESOURCE-COLLECTOR-ORDER-01",
+    "status": "CLOSED_IN_V2_BY_EXACT_COMPARISON_ONLY",
+    "v1_not_executed": true,
+    "observed_runtime_failure": false,
+    "reason": "Workload canonicalizes the three unchanged official derived paths with sorted(), but the v1 collector compared its unsorted literal directly to both canonical reports. This was a confirmed static mismatch, not a test result.",
+    "unchanged_config_order": [
+      "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json",
+      "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json"
+    ],
+    "canonical_report_order": [
+      "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json",
+      "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json"
+    ],
+    "fix": "Only collector final comparison uses sorted(unchanged_derived). The preceding exact config list comparison remains unchanged. The method manifest updates only the collector identity.",
+    "four_other_controller_files_byte_equal": true,
+    "payload_byte_equal": true
+  },
+  "source_and_environment": {
+    "actual_base_commit": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+    "actual_base_tree": "aecd65cf36d4d9ad3096b9f843591550da30e7f4",
+    "base_file_count": 3237,
+    "base_bytes": 85070975,
+    "base_full_map": {
+      "bytes": 808843,
+      "git_blob": "8c0e155a637eedbf1a38b840c9587e3a55ae51fb",
+      "sha256": "3dcde60cb206ba4bba2b316e53d975964e9b36194cbf72eac6099a35c75cb1e8"
+    },
+    "actual_host_and_tools_before_prepare": null,
+    "expected_host": "GitHub-hosted Linux X64",
+    "expected_python_version": "3.14.10",
+    "jsonschema_pin": "4.26.0",
+    "guards": [
+      "Exact detached source checkout and complete tracked source path set, modes and bytes before authoring.",
+      "Fresh task and create-only frozen input/method files; private metadata state remains explicit.",
+      "Observed current resolved tools and real HEAD/index identities populate only the allowed environment fields after all comparisons.",
+      "No use of controller commit as product source parent; final candidate HEAD/index recorded as actual rather than relabeled.",
+      "Matching native-manifest environment key presence is rejected.",
+      "No prior private tool identity or source qualification is borrowed."
+    ]
+  },
+  "generation": {
+    "authored_paths": [
+      "hepta/hia_agent_contract.py"
+    ],
+    "official_generated_paths": [
+      "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json",
+      "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json"
+    ],
+    "publication_files": 5,
+    "actual_expected_changed_files": 2,
+    "expected_changed_paths": [
+      "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "hepta/hia_agent_contract.py"
+    ],
+    "unchanged_generated_paths": [
+      "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json",
+      "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json"
+    ],
+    "commands_per_round": [
+      [
+        "python",
+        "-B",
+        "tools/generate_hia_agent_native_contract.py"
+      ],
+      [
+        "python",
+        "-B",
+        "tests/test_hia_selfhost_language_coverage.py",
+        "--generate-inventory"
+      ],
+      [
+        "python",
+        "-B",
+        "tools/generate_hia_selfhost_contract.py"
+      ]
+    ],
+    "rounds": 2,
+    "total_generation_commands": 6,
+    "checkers": [
+      "tools/generate_hia_selfhost_contract.py --check",
+      "tests.test_hia_selfhost_language_coverage.validate_inventory"
+    ],
+    "postconditions": [
+      "Complete source maps from both rounds must be equal.",
+      "All paths outside the five publication members must retain original parent bytes and modes.",
+      "Authored content must equal its fixed input; catalog/schema/language coverage must equal original parent bytes.",
+      "Support contract semantics excluding source_identity must be unchanged.",
+      "All 189 HIA sources and the original 72-component loop remain bound.",
+      "Coverage validation uses explicit language coverage path; no positional unchanged-list lookup.",
+      "Deterministic private index hashes actual frozen bytes, verifies returned Git blob hashes, and checks all stage-zero mode/blob/path entries.",
+      "Original final diff and whitespace checks require exactly the two expected actual differences."
+    ],
+    "source_authority_members": 1039,
+    "expanded_cold_closure": 1040,
+    "expected_candidate_files": 3237,
+    "actual_outputs": null
+  },
+  "original_boundaries": {
+    "owned_metadata_seconds": 180,
+    "cleanup_seconds": 3,
+    "generator_command_seconds": 30,
+    "git_command_seconds": 15,
+    "loader_command_seconds": 30,
+    "prepare_seconds": 60,
+    "collector_seconds": 60,
+    "collector_raw_bytes_max": 33554432,
+    "collector_member_max": 512,
+    "inline_chunk_bytes": 3072,
+    "all_preserved": true
+  },
+  "qualification_and_collection": {
+    "source_definition_loader_only": {
+      "selector": "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests",
+      "expected_unique_ids": 5,
+      "actual_loader_result": null,
+      "executed_tests": 0
+    },
+    "core_gate": "DEFERRED_TO_ORIGINAL_SOURCE_CI/PENDING",
+    "original_unconditional_source_ci_preserved": true,
+    "formal_owner_chain": "Collector requires original metadata step success, launcher/raw output identity, original run_owned exit-before-deadline, supervisor exit zero, no timeout, reaped leader, cleanup-complete and ECHILD, and matching full source, freeze, projection and tool identities.",
+    "no_failure_upgraded": true,
+    "evidence_preservation": "Raw original files and complete inline member identities are preserved; absence or inconsistent original terminal chain refuses publication.",
+    "last_flush_deadline": "Collector emit/flush completes before the final original remaining() check and success return; prepare/workload original deadline enforcement retained.",
+    "qualification_pass": false,
+    "source_tests_run": false,
+    "cold_run": false,
+    "native_run": false,
+    "solver_run": false
+  },
+  "primary_source_extra": {
+    "path": "tools/generate_hia_agent_native_contract.py",
+    "source_commit": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+    "bytes": 59192,
+    "sha256": "7a1116eb898856befb1ff827eec40c05303fb2c2b76a4cfde8b8b1a87d14f405",
+    "git_blob": "a763aef88ab57ccebcb1eb51fe6e6ddb2c57ca54",
+    "read_scope": "Official generator argument/import and catalog/schema output/version fields; entire source retained in cache. Confirmed no runtime-checkout option in planned commands, and exact jsonschema version is an output dependency."
+  },
+  "limitations": [
+    "Static review only. No AST, Python import, loader, generator, test, subprocess, h, native image, device, SMT, CI or ref operation was performed.",
+    "Computed controller tree is not a generated product tree or a qualification result.",
+    "Actual loader identities, two official generation rounds, source-map counts, original owner terminal, generated file hashes and complete CI Source remain pending actual execution.",
+    "Existing source and native resource-list failures and the unexecuted v1 mismatch are retained; neither is rewritten as success.",
+    "The one-line product resource registration changes installed identity and must produce new worker/backend/install pins; no previous install identity is inherited."
+  ]
+}

@@ -1,0 +1,233 @@
+{
+  "schema": "hepta.audit.typed-resource-registration.independent-source-review.v1",
+  "reviewer": "verifier_platform_audit",
+  "status": "NO_CONFIRMED_STATIC_BLOCKER",
+  "qualification_pass": false,
+  "scope": "One-line actual9e6 DISCOVERY_FILES repair and literal resource/source-authority consequences. Metadata controller not supplied or reviewed here.",
+  "inputs": {
+    "bundle": {
+      "git_blob": "6855f9210a81ed11dec33e79309aac01d20c9438",
+      "bytes": 65651,
+      "sha256": "a2a4e35297880530f45cbeb8dd6c2991a4863367b5b8f5b5c423f7461a3cc107",
+      "full_GET_equal": true
+    },
+    "parent": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+    "parent_tree": "aecd65cf36d4d9ad3096b9f843591550da30e7f4",
+    "failure_checkpoint": {
+      "git_blob": "ac857f50c36d51fe244c173bc4977e62ee909a3a",
+      "bytes": 214401,
+      "sha256": "87deeddfc12e71d4e82b6ee56c84fc09ddf3d0dd3055ec46162e9a7ee2e8ee3c"
+    },
+    "primary_sources": [
+      {
+        "path": "MANIFEST.in",
+        "identity": {
+          "git_blob": "298c6293ea8bbba1c7713957a1eda83628b6a967",
+          "mode": "100644",
+          "sha256": "0f5fda2fc40944f8b1ec76ff5d26c9fe193741c62e024425c091f344530aa939",
+          "size": 8959
+        }
+      },
+      {
+        "path": "setup.py",
+        "identity": {
+          "git_blob": "bda87353d6882c1865867c350a318724bed09455",
+          "mode": "100644",
+          "sha256": "03ad094d7dae3db5d5683b5d104272367d250676c5244ca0764251b7df64b241",
+          "size": 2779
+        }
+      },
+      {
+        "path": "tests/test_hia_agent_installed_resources.py",
+        "identity": {
+          "git_blob": "2c64a200cb5a028cd38547515912f07cfc3213a9",
+          "mode": "100644",
+          "sha256": "ed3df1d1d970fda961e2813fc89098fb36f3c3984ccc4c0cc2381f712d651057",
+          "size": 50816
+        }
+      },
+      {
+        "path": "hepta/hia_agent_contract.py",
+        "identity": {
+          "git_blob": "ec07c06832efff86fa83862121daa8fef5586363",
+          "mode": "100644",
+          "sha256": "74e52b994f90f6a2861e13d7534d98d53dc9089912cbb00537b35be22be19d63",
+          "size": 26697
+        }
+      },
+      {
+        "path": "tools/hia_selfhost_contract.py",
+        "identity": {
+          "git_blob": "7ea9b9812a46bcd0dcd6faeaac63a40d3f710658",
+          "mode": "100644",
+          "sha256": "79aff94884d515681590f05cf214d965d2a3af05bf6a46aacf67614c75ee2777",
+          "size": 116646
+        }
+      },
+      {
+        "path": "docs/HIA_TYPED_SCALAR_MODULES_V1.md",
+        "identity": {
+          "git_blob": "bf52d763986040b4236ec51752a2d90910ffe24c",
+          "mode": "100644",
+          "sha256": "d07f741fcb0f45de5e7c0b73c46689062212374917b6240724244fbd0c3a013a",
+          "size": 7015
+        }
+      }
+    ],
+    "release": {
+      "path": "tools/hia_release.py",
+      "bytes": 1218,
+      "git_blob": "1882e6534897ae56b44fb43e0b2ba69a207e1355",
+      "sha256": "0fffc0f86a705035f08a838677c778aed7a59fc038235f51f28af00689d735c0"
+    }
+  },
+  "exact_change": {
+    "path": "hepta/hia_agent_contract.py",
+    "mode": "100644",
+    "before": {
+      "bytes": 26697,
+      "sha256": "74e52b994f90f6a2861e13d7534d98d53dc9089912cbb00537b35be22be19d63",
+      "git_blob": "ec07c06832efff86fa83862121daa8fef5586363"
+    },
+    "after": {
+      "bytes": 26735,
+      "sha256": "33f7d46af057c993c37634ca71d7d9823b2aa460d8751770d30351ff581beb82",
+      "git_blob": "39013715390ef2da93f63b1abc47bd3618c1a172"
+    },
+    "patch": "diff --git a/hepta/hia_agent_contract.py b/hepta/hia_agent_contract.py\nindex ec07c06832efff86fa83862121daa8fef5586363..39013715390ef2da93f63b1abc47bd3618c1a172 100644\n--- a/hepta/hia_agent_contract.py\n+++ b/hepta/hia_agent_contract.py\n@@ -29,6 +29,7 @@\n     \"HIA_ARM64_NATIVE_ENCODING.md\",\n     \"HIA_ARM64_NATIVE_OBJECT_CONTAINER.md\",\n     \"HIA_ARM64_NATIVE_SCALAR_LOWERING.md\",\n+    \"HIA_TYPED_SCALAR_MODULES_V1.md\",\n )\n \n \n",
+    "strict_reconstruction_equal": true,
+    "removing_one_added_line_returns_entire_before": true
+  },
+  "original_failure": {
+    "run": 49055448535,
+    "source_job": 150894266471,
+    "native_job": 150894266156,
+    "failures_preserved": true,
+    "exact_test": "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_sdist_manifest_explicitly_preserves_every_agent_resource",
+    "source_group": {
+      "tests": 614,
+      "failures": 1,
+      "seconds": 741.16
+    },
+    "native_application_group": {
+      "tests": 292,
+      "failures": 1,
+      "seconds": 317.959
+    },
+    "extra_resource": "docs/HIA_TYPED_SCALAR_MODULES_V1.md",
+    "evidence_scope": "Read immutable checkpoint with exact original excerpts and APIs. Referenced full log blobs not fetched anew. Later Typed Native6 completion not inferred."
+  },
+  "static_check": {
+    "strict_patch_files": 1,
+    "hunks": 1,
+    "only_one_resource_line_added": true,
+    "discovery_before": 17,
+    "discovery_after": 18,
+    "resources_before": 160,
+    "resources_after": 161,
+    "resources_unique": 161,
+    "manifest_includes": 163,
+    "manifest_unique": 163,
+    "original_extra": [
+      "docs/HIA_TYPED_SCALAR_MODULES_V1.md"
+    ],
+    "after_extra": [],
+    "after_missing": [],
+    "support_disjoint": true,
+    "resources_missing_actual_sources": [],
+    "resources_missing_source_authority": [],
+    "source_explicit": 831,
+    "source_explicit_unique": 820,
+    "package_python": 219,
+    "authority": 1039,
+    "cold_closure": 1040
+  },
+  "semantics": [
+    {
+      "path": "tests/test_hia_agent_installed_resources.py",
+      "finding": "Unchanged Source control requires MANIFEST includes == RESOURCES plus two disjoint sdist-only files, including equal lengths. Before repair only the existing Typed guide is extra; after both differences empty and counts equal. No assertion weakened."
+    },
+    {
+      "path": "setup.py",
+      "finding": "Existing agent_resources reads explicit tuples and prefixes docs/ for DISCOVERY_FILES; validates unique safe paths. Existing build hook copies each to hepta/_data. Added basename supplies existing guide to wheel without changing hook or invoking a Typed owner."
+    },
+    {
+      "path": "hepta/hia_agent_contract.py::installation_manifest",
+      "finding": "Existing loop hashes actual discovery bytes. Worker/source identity intentionally changes because both Python source and discovery entry set change. Prior worker/backend/installed pins must not be inherited as current."
+    },
+    {
+      "path": "tools/hia_selfhost_contract.py; tools/hia_release.py",
+      "finding": "Existing guide already source-bound; BOOTSTRAP_FILES exactly (*SOURCE_FILES, CONTRACT_PATH). Every repaired resource exists in actual parent and source authority. No new source path:1039 authority+contract=1040 closure."
+    },
+    {
+      "path": "hepta/hia_agent_contract.py",
+      "finding": "Deleting exactly the added line recovers all26697 before bytes.11 caller schemas, catalog validation, native/helper selection, all other tuples and functions unchanged."
+    }
+  ],
+  "future_generation": {
+    "status": "PENDING_NOT_RUN",
+    "publication_members": 5,
+    "authored_paths": [
+      "hepta/hia_agent_contract.py"
+    ],
+    "official_derived_paths": [
+      "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json",
+      "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json"
+    ],
+    "expected_actual_changes": [
+      "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "hepta/hia_agent_contract.py"
+    ],
+    "expected_unchanged_derived": [
+      "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json",
+      "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json"
+    ],
+    "bounds": {
+      "owned_seconds": 180,
+      "cleanup_seconds": 3,
+      "generator_seconds": 30,
+      "git_seconds": 15,
+      "loader_seconds": 30,
+      "prepare_seconds": 60,
+      "collector_seconds": 60,
+      "collector_max_raw_bytes": 33554432,
+      "collector_max_members": 512,
+      "collector_chunk_bytes": 3072,
+      "actual_runner_and_tools": null,
+      "generated_output_hashes": null,
+      "actual_candidate_tree": null
+    },
+    "Source5_definition_ids": [
+      "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_actual_build_hook_uses_distinct_discovery_and_native_resource_paths",
+      "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_complete_source_binding_map_matches_each_actual_runtime_bridge",
+      "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_every_actual_worker_asset_is_in_source_release_and_shared_identity",
+      "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_sdist_manifest_explicitly_preserves_every_agent_resource",
+      "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_source_builder_roles_remain_closed_and_compiler_data_remains_packaged"
+    ],
+    "actual_results": null,
+    "requirement": "Official generator must establish predicted output. No generated bytes or final product tree supplied by this review."
+  },
+  "activity": {
+    "Git_reads": true,
+    "V8_hash_strict_patch_and_flat_literal_extraction": true,
+    "Python": false,
+    "AST": false,
+    "imports": false,
+    "generation": false,
+    "tests": false,
+    "native": false,
+    "cold": false,
+    "solver": false,
+    "h": false,
+    "refs": false,
+    "CI": false
+  },
+  "limitations": [
+    "Narrow static source review, not whole original CI success or future wheel/native result.",
+    "Relevant resource declarations, five Source controls, build and installation identity paths read; no claim to rereview all50KB installed Native test behavior.",
+    "Literal static set checks are not Python loader/test execution."
+  ]
+}

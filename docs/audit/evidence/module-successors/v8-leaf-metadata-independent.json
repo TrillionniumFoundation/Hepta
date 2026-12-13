@@ -1,0 +1,558 @@
+{
+  "schema": "hepta.audit.independent-v8-leaf-metadata-controller-review.v1",
+  "reviewer": "/root/backend_selfhost_audit",
+  "verdict": "NO_CONFIRMED_STATIC_BLOCKER_WITHIN_REVIEWED_SCOPE",
+  "subject": {
+    "bytes": 647351,
+    "sha256": "a806d9c0c81e43cdb765c76a5d48bb2b4bdb8487ee450c9361fc18931b1dd708",
+    "git_blob": "c90969af339a5a5cfdb6ff26ae6bba2b21f34b62"
+  },
+  "scope": "Independent V8-only strict reconstruction and source/method review. No Python parsing, import, loader, generation, semantic tests, solver, native execution, remote process, controller activation or product publication.",
+  "comparison_basis": {
+    "commit": "e06eb5fc631af625e7782fe59770a9bcfafda8f8",
+    "tree": "04f00a127ae5f37390a33305db4c06f2efdb35d5",
+    "actual_six_file_tree_fetched": true,
+    "source_results_not_transferred": true,
+    "path_renaming_is_review_only": true
+  },
+  "product_parent": {
+    "commit": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+    "tree": "aecd65cf36d4d9ad3096b9f843591550da30e7f4",
+    "original_map": {
+      "bytes": 808843,
+      "sha256": "3dcde60cb206ba4bba2b316e53d975964e9b36194cbf72eac6099a35c75cb1e8",
+      "git_blob": "8c0e155a637eedbf1a38b840c9587e3a55ae51fb",
+      "file_count": 3237,
+      "source_bytes": 85070975
+    },
+    "observed_raw_map_reconstructed_equal": true,
+    "new_controller_is_not_product_parent": true
+  },
+  "controller": {
+    "files": 6,
+    "tree": "56ca12092e8bd6b9ef07422e8d6c8c2c1b433dab",
+    "sole_parent": "9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1",
+    "branch": "audit/v8-leaf-projection-metadata-a6095",
+    "enabled": false,
+    "actual_commit": null,
+    "actual_run": null,
+    "all_six_blobs_reconstructed": true,
+    "tree_recomputed_with_true_NUL_Git_format": true
+  },
+  "strict_delta": {
+    "bytes": 65241,
+    "sha256": "79cea51fee8910a593b90e689f58558f3e86cad829dc30ca309d713964765abe",
+    "git_blob": "c8657adb60fa118ea6a673ba494f67a8821f32de",
+    "files": 6,
+    "hunks": 44,
+    "all_before_match_actual_e06_tree": true,
+    "all_after_match_subject_manifest": true,
+    "identity_checks": [
+      {
+        "path": ".github/workflows/hia-v8-leaf-projection-metadata-a6095.yml",
+        "before_exact_remote_tree": true,
+        "before_after_hashes": true,
+        "strict_hunks": 3,
+        "after": {
+          "bytes": 4734,
+          "sha256": "4cabedae6826fc8072ac186048b61920bb107080b578107674dbee5941ad3ad5",
+          "git_blob": "37db0a10c8ecd7e4e80514fea8c5820e905075ef"
+        }
+      },
+      {
+        "path": "audit-controller/github_v8_leaf_collect_v1.py",
+        "before_exact_remote_tree": true,
+        "before_after_hashes": true,
+        "strict_hunks": 6,
+        "after": {
+          "bytes": 18611,
+          "sha256": "47aa2de9c22c26160da71c21af3f1c9890e1e20ad30a305bf33e76123df73ec5",
+          "git_blob": "3f88615500c4c722ec94219bf2ac18f2f60ec23d"
+        }
+      },
+      {
+        "path": "audit-controller/github_v8_leaf_metadata_launcher_v1.py",
+        "before_exact_remote_tree": true,
+        "before_after_hashes": true,
+        "strict_hunks": 3,
+        "after": {
+          "bytes": 4785,
+          "sha256": "1ff8230e0f95a266bd90023275cf591c645575955c591ffabbd73ac83b3d90a1",
+          "git_blob": "6ad8fe2652654c84dbc38b10436a8aded8669e7d"
+        }
+      },
+      {
+        "path": "audit-controller/github_v8_leaf_metadata_workload_v1.py",
+        "before_exact_remote_tree": true,
+        "before_after_hashes": true,
+        "strict_hunks": 15,
+        "after": {
+          "bytes": 44213,
+          "sha256": "26f2cd30702690522513077c3508ea088b7ebe7f3dd3989d4e29d9b403675ddc",
+          "git_blob": "b294da278252a4949bd78e93900d3c72dc505abf"
+        }
+      },
+      {
+        "path": "audit-controller/github_v8_leaf_prepare_v1.py",
+        "before_exact_remote_tree": true,
+        "before_after_hashes": true,
+        "strict_hunks": 14,
+        "after": {
+          "bytes": 19338,
+          "sha256": "5b8f5bcb36f11930e0de153a559569abb751f89f72bd461055e21512ad7c3042",
+          "git_blob": "eee92cd5f782a71196002f9124d98bf3ce0e76c7"
+        }
+      },
+      {
+        "path": "audit-controller/method-manifest.json",
+        "before_exact_remote_tree": true,
+        "before_after_hashes": true,
+        "strict_hunks": 3,
+        "after": {
+          "bytes": 10628,
+          "sha256": "531c3c5d1a2e9ed873edea19bd32e938f8dbaede05182dff19a341a14248a1c2",
+          "git_blob": "eaac66ad9f833d0e57819cbfd1756c70c84cdcb4"
+        }
+      }
+    ]
+  },
+  "source_payload": {
+    "bytes": 309189,
+    "sha256": "4bbb764af84b6af6052a9d556da05d6546837833467bc9df004203bd011d0927",
+    "git_blob": "13a89adc742aeb0655954c555d5449f368ffcdf0",
+    "seven_changes": [
+      {
+        "path": ".github/workflows/hia-core.yml",
+        "new": false,
+        "identity": {
+          "bytes": 64211,
+          "sha256": "9915318f7cfae569d9d4c052025e453c39ac92332c9cfe38ef53444cd3fb90ec",
+          "git_blob": "8d88614ba9e9c4a719e2beaa65efebd6f7f95088"
+        },
+        "exact_c50_after": true,
+        "actual9e_before": true
+      },
+      {
+        "path": ".github/workflows/hia-formal.yml",
+        "new": false,
+        "identity": {
+          "bytes": 4319,
+          "sha256": "17f23947a311614b68c7e67c5e3ab11c488cabdd1a77e82da9e9396c2219fa6d",
+          "git_blob": "673297c2dd235f079f97841610c6ca6e5c44bdd4"
+        },
+        "exact_c50_after": true,
+        "actual9e_before": true
+      },
+      {
+        "path": "docs/HIA_V8_LEAF_TRANSLATION_V1.md",
+        "new": true,
+        "identity": {
+          "bytes": 10042,
+          "sha256": "3fcf6a00880733ab18c1a33da807d976ed916122ab7c3572d1dd37fa112b76d3",
+          "git_blob": "21a822c9bb2108efa9cf63a31f513d123b041914"
+        },
+        "exact_c50_after": true,
+        "actual9e_before": true
+      },
+      {
+        "path": "hepta/hia_native_helpers.py",
+        "new": false,
+        "identity": {
+          "bytes": 39864,
+          "sha256": "bb673451c832cb6e9b1e3b9f4ce1aba8bc7ad5b21be46ff9847b6bcd1a27815e",
+          "git_blob": "a35398d4eeb31773818b5d2c7d39853f0ad7d63c"
+        },
+        "exact_c50_after": true,
+        "actual9e_before": true
+      },
+      {
+        "path": "hepta/hia_v8_leaf_translation.py",
+        "new": true,
+        "identity": {
+          "bytes": 22577,
+          "sha256": "ead490407727e7ded9337ad05d77999d614609f371f714ce75db577aa732b85e",
+          "git_blob": "8b901f651e89ee1a36c1d8950d79dcfc7bbf21f3"
+        },
+        "exact_c50_after": true,
+        "actual9e_before": true
+      },
+      {
+        "path": "tests/test_hia_v8_leaf_translation.py",
+        "new": true,
+        "identity": {
+          "bytes": 29301,
+          "sha256": "681bdb2243c63fa3464cf81af97b90cd8f58f2476e16b4fc8c7867f8d52e3d66",
+          "git_blob": "84a18dc1680cb412695784bff9cb4243f3b3234f"
+        },
+        "exact_c50_after": true,
+        "actual9e_before": true
+      },
+      {
+        "path": "tools/hia_selfhost_contract.py",
+        "new": false,
+        "identity": {
+          "bytes": 116733,
+          "sha256": "a7b1cd804dfbdffe4d700bec49437cca2fbbab43d85dfb22246f1f483340692b",
+          "git_blob": "16652e1afbaa1fef4023e920843949781d50a52a"
+        },
+        "exact_c50_after": true,
+        "actual9e_before": true
+      }
+    ],
+    "source_authors_byte_equal_c50_v2": true,
+    "prior_business_review": "dd07eb523338987b5e13ddac230b65c2eb2fbe3f",
+    "business_semantics_not_reimplemented_in_this_review": true
+  },
+  "unchanged_method_helpers": {
+    "count": 39,
+    "checks": [
+      {
+        "file": "audit-controller/github_v8_leaf_collect_v1.py",
+        "name": "require",
+        "bytes": 65,
+        "sha256": "b509d6553af67925b691064575cc6a44ff58a39778fa364f77eabee150bc6c55"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_collect_v1.py",
+        "name": "sha",
+        "bytes": 54,
+        "sha256": "63f11ff77698b4c0fd8e72b0a39a921973df984c60fe718f889a4fee3e422ca9"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_collect_v1.py",
+        "name": "blob",
+        "bytes": 92,
+        "sha256": "5363212b1ae4adcf267bd7dde0a866a2ef96c75ddaf2e036bbbbd099f69bd152"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_collect_v1.py",
+        "name": "wire",
+        "bytes": 116,
+        "sha256": "8afe49d2fc3607eb19ac02f6f7fa99c3bb00ab343180c89af2954a6ceb61ca49"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_collect_v1.py",
+        "name": "remaining",
+        "bytes": 91,
+        "sha256": "0157c41d94638887c117b0ad6caaaa1c1d21e7f8c0791ad22244177dc6698ab1"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_collect_v1.py",
+        "name": "regular",
+        "bytes": 761,
+        "sha256": "65127f183dbfd2df819cdf00a84d7e0044427e86fe3c5fb559e4b1f52fc1ea23"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_collect_v1.py",
+        "name": "relative",
+        "bytes": 297,
+        "sha256": "28ca3d3464a3aa22fab2e667b5b27d898604c54403912378957646b417b4d5c5"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_collect_v1.py",
+        "name": "record",
+        "bytes": 111,
+        "sha256": "5351e762e13691057617952717e5c4c78c3f5fbaa1d332945cf9b67d5852cc2a"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_collect_v1.py",
+        "name": "emit",
+        "bytes": 109,
+        "sha256": "01f09b1cc533a730d2ed8f790d2e21009fa679dcb57b5f2c9a1ee6ce68165ae9"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_metadata_launcher_v1.py",
+        "name": "require",
+        "bytes": 78,
+        "sha256": "e1964fd49db1248ade6f7e5a92407ee9a8db511078c55450d04e2dd802e0ba9e"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_metadata_launcher_v1.py",
+        "name": "wire",
+        "bytes": 91,
+        "sha256": "9021b025f8f10107f5b312af628ddc2f68cc764d9936fa2de3be4b9775d5a0e5"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_metadata_launcher_v1.py",
+        "name": "create",
+        "bytes": 94,
+        "sha256": "7df2756337a912d05e7e15752c2c5de23ad3ff24566fa16f056834deb0b65fce"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_metadata_launcher_v1.py",
+        "name": "identity",
+        "bytes": 140,
+        "sha256": "e406bf665e3d4366550daae2031a9996c58571a7420f3a1e94a935a4f1e504ce"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_metadata_workload_v1.py",
+        "name": "require",
+        "bytes": 84,
+        "sha256": "2429c987aa496b6407da2d32d33685b1ebf5dc8b61b5bf95d1f68e0457a22745"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_metadata_workload_v1.py",
+        "name": "wire",
+        "bytes": 158,
+        "sha256": "91883ee63c27ecc41eaa4fa1ebb827f63b9e76c2e19fb2b4fc9ecfb924c39835"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_metadata_workload_v1.py",
+        "name": "create",
+        "bytes": 159,
+        "sha256": "a7487b24ec323d6d24b3c642f23b01b84d943a28dd219c2779cdcbdace0df9c2"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_metadata_workload_v1.py",
+        "name": "artifact",
+        "bytes": 156,
+        "sha256": "ce2c1591ae5d6e7dfa62cb53aa1d926caca2cb9867e7c8316ad153561dc2ec3f"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_metadata_workload_v1.py",
+        "name": "digest",
+        "bytes": 53,
+        "sha256": "d77f209c6ddef0af819a0ac986ec99d566b037357f411dc723be9a1d856d447e"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_metadata_workload_v1.py",
+        "name": "blob",
+        "bytes": 100,
+        "sha256": "55a08c9d516fb87817037a191056d5115b99697fca5f611dcb268be549062d71"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_metadata_workload_v1.py",
+        "name": "remaining",
+        "bytes": 160,
+        "sha256": "435096d167869de484cdbc1ebe495441811de0a6d6ec5964b92ac1169d353bdc"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_metadata_workload_v1.py",
+        "name": "regular",
+        "bytes": 849,
+        "sha256": "bb1abc48a12eb10c4719b21918aba92f97b9f55ae536633591e8e407e4cc17e9"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_metadata_workload_v1.py",
+        "name": "safe_relative",
+        "bytes": 441,
+        "sha256": "2b145573e5173eae46c22851641e5d09c20d458da5010dbac6db4ca08b2bc83d"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_metadata_workload_v1.py",
+        "name": "snapshot",
+        "bytes": 379,
+        "sha256": "ad984e826641e0cf41b5d50f86d729724b5f30ed03b4a0fd95257a812964d4dd"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_metadata_workload_v1.py",
+        "name": "run",
+        "bytes": 2676,
+        "sha256": "3030fd53dee5db93949316ccbe84fc7e8f2165db8f4d8f805ed05e2a4f890de1"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_metadata_workload_v1.py",
+        "name": "git",
+        "bytes": 297,
+        "sha256": "44a55f6f095c8e7448d55589daa6b27eb6b027f1bac700a61df9958d3ce872e5"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_metadata_workload_v1.py",
+        "name": "flattened_alternates",
+        "bytes": 1036,
+        "sha256": "ee2fe1c9cffc6c0eef6826abd539b9ff4e4e82a097c04575b3cf0aedc5ea0d26"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_metadata_workload_v1.py",
+        "name": "index_rows",
+        "bytes": 439,
+        "sha256": "82028adbcaadc63bfd3e9e032d967572d4458ea198aa46674318b9074e9b75a1"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_metadata_workload_v1.py",
+        "name": "core_closure",
+        "bytes": 2149,
+        "sha256": "5440f265369373721da670b6e3f00ca9d63674831e0d1eb7de00df4d8da73775"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_metadata_workload_v1.py",
+        "name": "private_capacity_preflight",
+        "bytes": 4065,
+        "sha256": "3c9cb50367dda39372b58092fb5baac04c64f2616efdda49dd73b58153558d83"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_prepare_v1.py",
+        "name": "require",
+        "bytes": 65,
+        "sha256": "b509d6553af67925b691064575cc6a44ff58a39778fa364f77eabee150bc6c55"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_prepare_v1.py",
+        "name": "sha",
+        "bytes": 54,
+        "sha256": "63f11ff77698b4c0fd8e72b0a39a921973df984c60fe718f889a4fee3e422ca9"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_prepare_v1.py",
+        "name": "blob",
+        "bytes": 92,
+        "sha256": "5363212b1ae4adcf267bd7dde0a866a2ef96c75ddaf2e036bbbbd099f69bd152"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_prepare_v1.py",
+        "name": "wire",
+        "bytes": 116,
+        "sha256": "8afe49d2fc3607eb19ac02f6f7fa99c3bb00ab343180c89af2954a6ceb61ca49"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_prepare_v1.py",
+        "name": "remaining",
+        "bytes": 152,
+        "sha256": "08c2458642f77416951db95145de1a4b6c4425921a8435eb53d02af597da6b31"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_prepare_v1.py",
+        "name": "create",
+        "bytes": 154,
+        "sha256": "c291dd109f2127a25620a6c32bf048e2d23ddcc63d47a89e2f46aa13ad8a0de8"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_prepare_v1.py",
+        "name": "regular",
+        "bytes": 754,
+        "sha256": "df40328992d1caf35df12a96a011a0ddaca16ff87a79cd0b4efada2009fcadcb"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_prepare_v1.py",
+        "name": "artifact",
+        "bytes": 120,
+        "sha256": "a744a4e8a9f669b8992cecf6192b57a8560c58c7818e38c33c2c1e39cc476e52"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_prepare_v1.py",
+        "name": "safe",
+        "bytes": 313,
+        "sha256": "ced8a8c7b724d582f6553cb0718f778511338b1d5e59d7f4306d36dd2fc6e412"
+      },
+      {
+        "file": "audit-controller/github_v8_leaf_prepare_v1.py",
+        "name": "command",
+        "bytes": 1216,
+        "sha256": "cbff5902d1e6c0c6427cbb8b8017fa4df51f6e667231f26b81579abb54f1f98f"
+      }
+    ],
+    "qualification_lifecycle_not_replaced": true
+  },
+  "static_selection": {
+    "rule": "literal SOURCE_FILES union recursive hepta Python path set (V8 string/path audit only)",
+    "old_explicit_unique": 820,
+    "new_explicit_unique": 822,
+    "old_package_python": 219,
+    "new_package_python": 220,
+    "old_authority": 1039,
+    "new_authority": 1042,
+    "cold_closure": 1043,
+    "added": [
+      "docs/HIA_V8_LEAF_TRANSLATION_V1.md",
+      "hepta/hia_v8_leaf_translation.py",
+      "tests/test_hia_v8_leaf_translation.py"
+    ],
+    "removed": [],
+    "candidate_path_count": 3240,
+    "generated_paths_all_existed": true,
+    "generated_qualification_pending": true
+  },
+  "definition_inventory": {
+    "selectors": [
+      "tests.test_hia_v8_leaf_translation.V8LeafSourceTests",
+      "tests.test_hia_v8_leaf_translation.V8LeafSmtTests"
+    ],
+    "counts": {
+      "tests.test_hia_v8_leaf_translation.V8LeafSourceTests": 20,
+      "tests.test_hia_v8_leaf_translation.V8LeafSmtTests": 7
+    },
+    "ids_exact_against_source_text": true,
+    "actual_loader_ran": false,
+    "tests_executed": 0
+  },
+  "inspected_flow": {
+    "preparation": [
+      "Workflow and manifest are separately disabled; prepare requires enabled=true and the exact new repository/ref/event.",
+      "Controller-only checkout and exact 9e6 product checkout are separate. Actual detached HEAD, raw index, private stage/tree, complete 3237-file inventory and 85070975 source bytes are observed.",
+      "Fresh owned task and fixed public payload envelope are bounded; one HTTPS request, no redirect or retries, envelope/base64/decoded size/SHA/Git blob checks.",
+      "Source methods and input are copied create-only. Python3.14.10/Linux x64, actual executable/Git bytes, runner/run identity and actual donor state are recorded; unbound environment is not reused from e06 or ai395.",
+      "Allowed environment adaptation changes are explicit; the seven author payloads and all source/generation/budget fields remain unchanged.",
+      "Private Git index is used for audit operations; donor live HEAD/index are compared before/after. Every donor path is independently hashed and extra paths/symlinks rejected."
+    ],
+    "metadata": [
+      "Original owner source SHA36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2 equals actual9e6 map. Launcher retains run_owned(180,3) and exact original returncode/deadline/cleanup/ECHILD checks.",
+      "Owned metadata retains whole180, generator/check command30, Git command15, loader30 and original timeout stream preservation. Actual point-in-time 256MiB private allocation is not a future quota guarantee.",
+      "Seven reviewed authors are applied to a fresh copied product. AST, exact Core relative import closure, retained72 component order and189 HIA path inventory are metadata inspections only.",
+      "Two official rounds each generate language inventory then support contract. All authors and all paths outside the nine-member boundary must remain exact; complete round maps must be equal.",
+      "The support semantic projection excludes only source_identity and must equal its parent. Language coverage is actually regenerated and must equal the original bytes; this is not skipped generation.",
+      "Official support --check plus validate_inventory are retained. Loader rows must match the exact20Source+7SMT definition IDs; no unittest body or solver is executed.",
+      "Actual changed set is eight. Each changed actual file is captured/verified, written with hash-object --no-filters --stdin, and compared to the expected blob. All3240 stage records are constructed in a fresh private index from explicit mode/blob/path NUL records.",
+      "No git add/stat-cache selection is used. Full stage map/tree/patch/names and raw candidate HEAD/index/source/tool/donor before-after guards remain. The candidate is honestly unborn, while the donor is actual detached9e6.",
+      "Expanded authority is set(SOURCE_FILES) union recursive hepta Python files,1042; official cold would add the contract for1043. Future generated values remain pending until the original run."
+    ],
+    "deferral": [
+      "Unconditional product Source CI python -B tools/check_hia_core_only.py remains present in the exact reviewed workflow.",
+      "Metadata writes source gate DEFERRED_TO_ORIGINAL_SOURCE_CI/result PENDING/executed_by_metadata=false/accepted_as_pass=false and binds the actual workflow SHA.",
+      "Metadata success cannot satisfy Source20, SMT7, cold, compiler correctness, native execution or prior/future qualification."
+    ],
+    "collection": [
+      "Collector accepts only the same original run/environment and exact input/method bytes. Original GitHub metadata step must be success, plus launcher/summary PASS and original owned process success/deadline/cleanup.",
+      "Freeze, publication, source map, loader definitions, coverage projection, inventory checker, full authority, deterministic index and raw source files are cross-bound.",
+      "Nine returned publication members are distinct from eight Git changes; coverage is the sole unchanged member and must match the original map.",
+      "If any original outcome or binding fails, metadata_pass remains false, publication list stays unaccepted, diagnostic is retained, final collector returns nonzero. Successfully preserving a failure is not metadata PASS.",
+      "Original selected evidence is limited to512 files,32MiB aggregate,16MiB each,3072-byte raw framing. Each member is re-read and hashed before and after framing.",
+      "Collector keeps60-second deadline including final framed receipt flush and final remaining check; late output is not accepted as an in-budget process result. Root must require the authoritative job/step result alongside frames."
+    ]
+  },
+  "budgets": {
+    "owned_metadata_seconds": 180,
+    "cleanup_seconds": 3,
+    "generator_command_seconds": 30,
+    "git_command_seconds": 15,
+    "loader_seconds": 30,
+    "preparation_seconds": 60,
+    "collector_seconds": 60,
+    "collector_files": 512,
+    "collector_raw_bytes": 33554432,
+    "collector_member_bytes": 16777216,
+    "collector_frame_raw_bytes": 3072
+  },
+  "pending": {
+    "actual_controller_commit": null,
+    "actual_run": null,
+    "actual_generation": null,
+    "actual_candidate_tree": null,
+    "actual_loader": null,
+    "Source20": null,
+    "SMT7": null,
+    "complete_Core_source_CI": "DEFERRED_TO_ORIGINAL_SOURCE_CI/PENDING",
+    "qualification_pass": false
+  },
+  "limitations": [
+    "Static review is not first-run success. Runner availability, tool custody, actual resource capacity, generation timing, loader imports and actual emitted files remain to be observed.",
+    "Complete candidate tree3240 and closure1043 are enforced expected shapes derived from exact input/source selection, not observed generated output.",
+    "This exact9e6 branch contains seven existing native-scope markers only. Unpublished Typed workspace scope integration is not inherited; any future merge needs its explicit marker updates.",
+    "Root is the sole controller activator and product publisher. No refs or workflow runs were created by this review."
+  ],
+  "activities": {
+    "V8_string_hash_and_strict_patch": true,
+    "Git_read": true,
+    "unreferenced_review_blob_only": true,
+    "Python_AST": false,
+    "Python_import": false,
+    "loader": false,
+    "generator": false,
+    "unittest": false,
+    "solver": false,
+    "native": false,
+    "cold": false,
+    "h": false,
+    "refs": false,
+    "CI": false
+  }
+}

@@ -1,0 +1,199 @@
+{
+  "schema": "hepta.audit.typed-workspace-dependency-split.independent-summary.v1",
+  "subject": {
+    "blob": "b0cc129e62f272e9082ec11c233bd8a71fe7aaca",
+    "bytes": 366279,
+    "sha256": "bafc5b54624f8a9cba0451e1df83c9449f9c0c4cdd8cde5b9bce1016f29488e3",
+    "actual_parent": null,
+    "qualified": false
+  },
+  "verdict": "NO_CONFIRMED_STATIC_BLOCKER_IN_NINE_FILE_CHECKPOINT",
+  "complete_review": {
+    "bytes": 139326,
+    "sha256": "ff2e1af982be9aaa51b0a838e1ddf9ff783ef72ce80e3768b18e6b3f80d04b4c",
+    "git_blob": "60490c0476ad3a70be1d4e846ff6c77d6c847c47"
+  },
+  "scope": "Independent strict9-file/15-hunk source replay, actual relative-import closure, object aliases, relevant old patch points and packaging. No full pending MCP service semantic review or runtime qualification.",
+  "strict_replay": {
+    "files": 9,
+    "hunks": 15,
+    "before_and_after_all_equal": true
+  },
+  "closure": {
+    "baseline": 34,
+    "candidate": 38,
+    "added": [
+      "hia_core_json_frontend_native.py",
+      "hia_core_module_graph_image.py",
+      "hia_producer_scope_state.py",
+      "hia_scalar_module_object_native.py"
+    ],
+    "removed": [],
+    "original_boundaries": [
+      {
+        "file": "hia_program.py",
+        "context": [
+          "execute_program"
+        ]
+      },
+      {
+        "file": "hia_opcodes.py",
+        "context": [
+          "validate_execution_observation"
+        ]
+      },
+      {
+        "file": "hia_worker_bundle.py",
+        "context": [
+          "NativeWorkerBundleBinding",
+          "__init__"
+        ]
+      },
+      {
+        "file": "hia_worker_scheduling_bundle.py",
+        "context": [
+          "NativeWorkerSchedulingBinding",
+          "__init__"
+        ]
+      },
+      {
+        "file": "hia_worker_scheduling_bundle.py",
+        "context": [
+          "NativeWorkerSchedulingBinding",
+          "capture_base"
+        ]
+      },
+      {
+        "file": "hia_worker_scheduling_bundle.py",
+        "context": [
+          "NativeWorkerSchedulingBinding",
+          "capture_scheduler"
+        ]
+      }
+    ],
+    "baseline_and_candidate_exact": true,
+    "actual_AST_execution": false,
+    "source_inputs": 46
+  },
+  "alias_checks": {
+    "aliasChecks": [
+      {
+        "path": "hepta/hia_compiler_producer.py",
+        "only_constructor_to_alias": true,
+        "selected_get_scope_set_reset_byte_identical": true,
+        "new_canonical_name": "COMPILER_PRODUCER"
+      },
+      {
+        "path": "hepta/hia_hosted_scalar_producer.py",
+        "only_constructor_to_alias": true,
+        "selected_get_scope_set_reset_byte_identical": true,
+        "new_canonical_name": "HOSTED_SCALAR_PRODUCER"
+      }
+    ],
+    "exact_constant_exception_bytes": 990,
+    "exact_native_class_bytes": 992,
+    "unchanged_high_level_functions": [
+      {
+        "name": "keys",
+        "bytes": 156,
+        "sha256": "34d6f4f2afdf1aa7d22c342da381d242cc20a20399b66919c1f18d926832d6dc"
+      },
+      {
+        "name": "encode_workspace",
+        "bytes": 4523,
+        "sha256": "dbe8623d3d921ffff34d6e799c9955e9fc402110b53ed0e1ec162fd8650684e6"
+      },
+      {
+        "name": "installed_module_graph",
+        "bytes": 111,
+        "sha256": "1bbc5d3886c580e937a0fa0058e9daa83dce6f5ba904f688e9768cb7386c086e"
+      },
+      {
+        "name": "link_workspace",
+        "bytes": 3775,
+        "sha256": "afee48f0dadce0eec07afc8ce61d89b8186f2ce593721d994c0c5cfb30c62b7d"
+      }
+    ],
+    "new_definition_module": "hepta.hia_core_module_graph_image",
+    "not_live_reload_compatible_claim": true,
+    "classes_alias_same_object_with_normal_import_lifetime": true
+  },
+  "findings": [
+    {
+      "topic": "ContextVars",
+      "result": "Each old producer removes only its own ContextVar constructor import and replaces _ACTIVE with a canonical state alias. Original selected/get/set/contextmanager/finally-reset bodies remain exact. The new pure module imports only contextvars, constructs the same two names/defaultNone, and loads no producer or image. Same-object identity is within one normal import lifetime, not live-code reload."
+    },
+    {
+      "topic": "Graph extraction",
+      "result": "The990-byte constant/exception span and992-byte NativeCoreModuleGraph definition are copied verbatim. The public graph and ModuleImageSelection import the same class; public source Path and ERRORS dict also alias the original objects. Four high-level function bodies remain exact after trailing layout is excluded. The fixed loader key uses actual factory object identity, not __module__ text."
+    },
+    {
+      "topic": "Existing patch references",
+      "result": "Actual Typed native tests import public NativeCoreModuleGraph, save .run and patch the same class attribute. ModuleImageSelection continues to see that alias. The installed controls patch actual selected.native._entry. Original graph controls do not rebind public MAX_BYTES/ERRORS; they use original class/exception and import guard. Inspected original selfhost/hosted producer and worker-helper controls do not replace _ACTIVE or mock the two selected-producer functions. Arbitrary global-name rebinding is not claimed compatible."
+    },
+    {
+      "topic": "Proof binding",
+      "result": "Independent complete source-text traversal with the unchanged six exclusions reproduces original34 and new38 exactly. Added modules are core-json-frontend, graph-image, producer-scope-state and scalar-module-object. The actual unchanged safe-core and scalar-proof dependency tuples both expand CORE_ADMISSION_SOURCE_FILES, so the new explicit inventory binds these files."
+    },
+    {
+      "topic": "Packaging and remaining wiring",
+      "result": "The graph bridge retains the existing core_module_graph.hepta path/schema and original package resource resolver. No new native asset is introduced. Existing packages=[hepta] includes the two new .py modules and official all-hepta-Python source expansion binds their bytes. The new3-control test file still needs SOURCE_FILES and product Source-selector wiring in the final combined draft, already stated in the author pending list; this checkpoint alone is not a runnable qualified integration."
+    }
+  ],
+  "before_provenance": {
+    "actual9e6_map_verified": true,
+    "exact9e6": [
+      "hepta/hia_compiler_producer.py",
+      "hepta/hia_hosted_scalar_producer.py",
+      "hepta/hia_core_module_graph_native.py",
+      "hepta/hia_core_admission_sources.py"
+    ],
+    "native_helpers": {
+      "bundle": "27e3009a0e05ad611749e9d95077066e3e925924",
+      "file_git_blob": "77b5662027f7dc581c0b95edc3a7d5b5b252a925",
+      "full_raw_equal": true
+    },
+    "scalar_images": {
+      "bundle": "97e0f5001b1f8d9eec22b48b023d094349dd9914",
+      "file_git_blob": "1690f852d6a86122070ab53fa65061bc4e09d008",
+      "full_raw_equal": true
+    },
+    "new3paths_absent_in9e6": true
+  },
+  "original_inventory_test": {
+    "path": "tests/test_hia_proof_source_inventory.py",
+    "bytes": 8922,
+    "sha256": "e691d39cd245dffaca48d54fa6d7e4b6ad35186dd3257589e4290d63c032b7d2",
+    "git_blob": "f94c61835d7796d877f809e189bd1209e8ddd921",
+    "unchanged": true
+  },
+  "new_source_definitions": {
+    "count": 3,
+    "ids": [
+      "tests.test_hia_typed_workspace_scope_sources.TypedWorkspaceScopeSourceTests.test_original_none_scopes_restore_nested_tokens_after_an_exception",
+      "tests.test_hia_typed_workspace_scope_sources.TypedWorkspaceScopeSourceTests.test_original_producers_alias_the_canonical_contextvars",
+      "tests.test_hia_typed_workspace_scope_sources.TypedWorkspaceScopeSourceTests.test_public_graph_and_selection_use_the_same_fixed_image_class"
+    ],
+    "actual_loader": null,
+    "execution_count": 0
+  },
+  "remaining": [
+    "Bind an actual combined parent; generated source/catalog/backend/worker identities remain pending.",
+    "Wire the new Source test and regenerate official full authority on the final source.",
+    "Run the unchanged original AST closure test, three new Source definitions and retained source/native/installed gates.",
+    "No9e6/helper/frontend/v8 or predecessor qualification is transferred."
+  ],
+  "activity": {
+    "h": false,
+    "AST": false,
+    "imports": false,
+    "generation": false,
+    "tests": false,
+    "native": false,
+    "cold": false,
+    "solver": false,
+    "CI": false,
+    "ref_or_product_commit": false,
+    "pure_V8_static": true
+  }
+}

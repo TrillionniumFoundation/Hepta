@@ -1,7 +1,7 @@
 # HIA 全仓架构审计与实施结果
 
 审计日期：2026-12-11（America/New_York；执行记录同时保留 UTC）。
-后续状态快照：2026-12-13T04:17:06Z。Runtime23aa原push、PR exact-head及23aa/048配对audited分别通过，PR merge单独等待。v8公开leaf投影已拒绝未绑定native准入，20 Source/7 SMT仍未运行。Typed安装管线、固定三组件producer与worker身份接线已有实际源码，service/schema/Runtime及完整资格尚未闭合。最新见第19节；早期各节保留原观察。
+后续状态快照：2026-12-13T05:07:56Z。Runtime23aa四条原始验证链已通过；ARM64保留对象消费产品e857已发布PR1298。Typed原Core Source/Native因资源注册遗漏失败，最小修复已进入隔离官方生成。Typed MCP服务/schema与依赖拆分已有实际源码和静态复核，完整组合、Rust路由、安装及配对资格仍未闭合。最新见第20节；早期各节保留原观察。
 
 核心架构结论固定于 Hepta **a7a68d6f06dac75012c8d49970a3984231c27a42** 和 hepta-runtime **c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876**；后继 Runtime 修复 **46ee84c1810709fa28b0791a64f13d8303ffe542** 与 Hepta CLI 控制修复 **c6d8ea6d0a6406a43aaa4227992510ee8f3374d3** 的独立状态见第 11 节。这份文档与公开证据是独立的文档提交；不会把文档提交或后继提交当成已运行原资格的源码身份。
 
@@ -1093,3 +1093,54 @@ Typed专项49056849391与consumer7dd修复49060029352于04:05:04 UTC仍queued/ru
 本节文档与证据保持review分支；未合并main、激活生产或宣称全目标闭合。
 
 本节补充原观察：04:08:27 UTC，Typed原Core push49055448535实际运行，native150894266156完成13/82 workflow步骤、source150894266471完成22/25，均未终态、未抓log。分母是workflow步骤而非测试数；另四run/五job仍queued。[十份完整原API与摘要](evidence/module-successors/typed-original-ci-observation-0408.json)经Root逐项核对。
+
+## 20. 原始修复验收、设备消费产品与 Typed MCP 源码（2026-12-13T05:07:56Z）
+
+本节是最新状态；第1–19节保留各自原始源码、观察时间和失败记录。本次闭合了几个明确的实现或验收阻塞，整套HIA后端/Core/Runtime自举、全部设备支持、完整证明和真实agent优化收益仍未闭合。
+
+### 20.1 Runtime23aa四条原始验证链通过
+
+23aa的原push、PR exact、PR prospective merge和Runtime23aa/Hepta048配对audited均有各自原始成功结果。最后merge job150877658348在04:36:12 UTC完成；实际checkout19cf4c0经原Git API确认树fcbbc9与23aa一致。Root读取完整1,315,852字节日志及API，核对两模式全部2,794/2,749条有序且唯一的PASS记录和243条保留证据行。两模式分别跳过46/34项、失败0；每种模式包含95项HIA和12项trust，原取消fixture均通过。Release取消、同owner恢复和诊断背压通过，二进制SHA256仍为c1f3a237…1d40d92。[Merge索引](evidence/runtime-successors/fixture-flush-pr-merge-index.json) · [语义及原始行](evidence/runtime-successors/fixture-flush-pr-merge-semantic.json) · [完整日志](evidence/runtime-successors/fixture-flush-pr-merge-original.log) · [原API](evidence/runtime-successors/fixture-flush-pr-merge-original-apis.json)。
+
+修复是在另一个文件描述符读取fixture前显式执行Tokio flush，没有减弱owner检查，也不等于断电持久性。旧b5af原push失败保留。超出JavaScript安全整数范围的纳秒JSON仍为原始字符串。Artifact ZIP未下载；这四条成功链不验证新Typed路由或全Runtime重写，真实库替代仍为229 OPEN、0 qualified、NOT_REVERIFIED、exit3。[原parity结果](evidence/runtime-successors/real-parity-cli-original.json)。
+
+### 20.2 Typed原Core失败定位，最小修复进入官方生成
+
+9e6原Core push49055448535已失败。Source150894266471在614项中失败1项，Native150894266156的应用测试组在292项中失败1项。二者均为未改动的test_sdist_manifest_explicitly_preserves_every_agent_resource：MANIFEST.in列入Typed指南，但DISCOVERY_FILES遗漏。后续Typed Native6尚未执行。这是实际产品注册错误。[失败索引及原API](evidence/module-successors/typed-original-core-two-failures.json) · [Source日志](evidence/module-successors/typed-original-core-source-failure.log) · [Native日志](evidence/module-successors/typed-original-core-native-failure.log)。
+
+6855仅在hepta/hia_agent_contract.py加入一行38字节注册，不改原测试、MANIFEST、setup、service或guide。静态集合由17→18个指南、160→161项资源，加2个sdist支持成员后匹配163项manifest。安装身份会变，旧worker/backend散列不能继承。[完整作者](evidence/module-successors/typed-resource-registration-authoring.json) · [独立资源审查](evidence/module-successors/typed-resource-registration-independent.json)。
+
+首版禁用controller8c7另有静态错误：writer排序三个“不变生成文件”，collector却与未排序literal直接比较。它没有执行，不能称为已观察运行失败。76ac只让canonical report比较使用sorted，并更新方法散列；原config顺序校验不变。Root与独立审查严格重放6路径40hunks及v1→v2的2路径2hunks，其他4文件和payload原字节不变。隔离controller d0c4f8ec/tree0da443/parent9e6已发布；原run49068986078/job150937888976在记录时queued。[原问题稿](evidence/module-successors/typed-resource-metadata-v1-blocked.json) · [修订稿](evidence/module-successors/typed-resource-metadata-v2-controller.json) · [独立审查](evidence/module-successors/typed-resource-metadata-v2-independent.json) · [Root激活](evidence/module-successors/typed-resource-metadata-root-activation.json) · [实际发布](evidence/module-successors/typed-resource-metadata-publication.json)。
+
+流程要求官方两轮生成及幂等，5个publication成员仅2处差异；catalog/schema/language coverage必须重生为父版本原字节。原180+3、单生成30、Git15、prepare/collector60秒及32 MiB/512文件/3072字节chunk界限不变。3237文件/1040闭包是待验预期；5个Source方法只是loader盘点，完整Core Source仍为独立原CI。04:59:19观察到原Core PR与Formal PR/push正在执行、结论null；helper和独立Source32→fresh cold→Native6保持各自未完成状态。[原CI观察](evidence/module-successors/typed-original-ci-observation-0459.json)。
+
+### 20.3 ARM64保留对象消费代码已发布为PR1298
+
+7dd的原run49060029352/job150909175570成功。Root读取完整2,678,838字节原日志，严格恢复26个inline文件、1,886,847原字节、627个chunk；offset、canonical base64、UTF-8、SHA256、Git blob及BEGIN/END索引均吻合。两轮官方support生成加原check共3命令全部返回0，生成约0.988秒，保持90/30/3原界限。该owner收据记录进程组和leader回收，没有ECHILD观察。Preparation记录21命令全0，但42条独立stream和Python前后原始二进制没有分别读回。[成功原材料](evidence/048744-six-owner/consumer-output-key-original-success.json) · [完整日志](evidence/048744-six-owner/consumer-output-key-original-success.log)。
+
+Root重放实际7文件32hunks，重算3231文件/84,782,279字节的最终tree d72f4d2并核对远端全树。Support除source_identity外的语义不变，新增authority恰为保留对象工具与测试。e857745以bd2为唯一父提交发布到[PR1298](https://github.com/TrillionniumFoundation/Hepta/pull/1298)。普通Source8、Native、Formal、NDU均未获得原始终态。Root另核对prospective commit df68eded的tree与产品相同、parents为bd2/e857，但实际job checkout仍未观察。[Root验收](evidence/048744-six-owner/consumer-retained-product-root-acceptance.json) · [独立验收](evidence/048744-six-owner/consumer-retained-product-independent.json) · [实际发布](evidence/048744-six-owner/consumer-retained-product-publication.json)。
+
+Host048生产器是另一身份链：647fb原prepare失败、生产未开始，8073字节summary未读取，第一原因仍UNKNOWN。4474b51 carrier只恢复原303063字节ZIP，在记录时queued。不能用consumer chmod/stat推断Host失败，新的22个对象和Mac/Android执行均未验收。[当前平台原观察](evidence/048744-six-owner/consumer-and-host-original-observation-0455.json)。
+
+### 20.4 v8 leaf进入metadata，Source/SMT尚未执行
+
+七文件有限leaf作者进入controller15414b6/tree5db49/parent9e6；原run49066860970/job150931132847在记录时queued。Source20、SMT7仍是定义，官方生成预期9个publication成员/8处实际变化，coverage须原字节不变。旧v1–v7白名单不变，未把Python准入假设转移给native owner。Native manifest空值及空worker scope也拒绝；边界观察不是原子selection锁，f96读写effects和f98调用仍不在首个leaf切片内。[完整控制器](evidence/module-successors/v8-leaf-metadata-controller.json) · [独立审查](evidence/module-successors/v8-leaf-metadata-independent.json) · [Root激活](evidence/module-successors/v8-leaf-metadata-root-activation.json) · [实际发布](evidence/module-successors/v8-leaf-metadata-publication.json)。
+
+### 20.5 Typed MCP服务与schema已写出，完整组合与Runtime资格待闭合
+
+51b6含真实helper/service/contract/generator/guide/MANIFEST六路径、42hunks，Root已完整静态阅读关键新代码并严格重放。原e457证据误带旧048控制器缓存结果；51b6保留并标记INVALID_UNRELATED_CACHED_RESULT，仅纠正证据说明，六个作者文件与补丁字节全部未变。旧缓存没有用作当前patch或资格结果。[纠正后源码](evidence/module-successors/typed-mcp-service-schema-authoring.json) · [Root审查](evidence/module-successors/typed-mcp-service-schema-root-review.json)。
+
+默认关闭的compile-only profile仍使用原11工具/权限，7个管理员字段全有或全无。Workload只有schema/entry，不虚构baseline/cases，目标仅artifact_bytes/core_admission。服务分别保留raw workspace和canonical Core，绑定上下文、candidate、entry、graph及当前安装身份，再进入实际graph/object/linker。Build保留3N+4文件，上限64模块/196文件/64 MiB，包含未执行ELF与原build.json。Completed emit重放核对原字节/当前身份而不重入图/对象/链接；verify重放需要fresh graph准入。该profile拒绝evaluate/adopt/rollback/slot与旧producer fallback。现有store仍是信任边界，不宣称防御特权数据库任意篡改。
+
+0ff定义2个Source、3个Native方法，installed child覆盖4个子情形，实际流程为sdist→wheel→pip并在源码/tools之外用隔离进程加载。它比较原workspace/Core、2组source/packet/object及ELF。两模块fixture的admission加build应观察graph2/object2/linker1；build.native_entries.graph=1仅代表build内部，不能说整次MCP只有一次图准入。这些控制尚未执行。[安装控制](evidence/module-successors/typed-installed-controls-authoring.json) · [独立审查](evidence/module-successors/typed-installed-controls-independent.json)。
+
+b0cc显式拆出pure state与底层graph image，避免新custody经旧producer或高层graph拉入禁止的Core依赖。原producer共享同一ContextVar对象，名称/defaultNone/get/set/reset不变；public graph与selector共享同一类，原类体、协议常量和容量上限原样。Root及两份独立审查未确认9路径15hunks中有新的静态阻断。Backend从真实9e6与显式overlay独立词法遍历，重现旧34、新38依赖及原6排除边界；Root核对46个输入身份和集合。它不等于AST测试已通过；3个新Source方法及完整组合inventory/selector验收仍待完成。[完整作者](evidence/module-successors/typed-scope-dependency-authoring.json) · [Root](evidence/module-successors/typed-scope-dependency-root-review.json) · [Backend摘要](evidence/module-successors/typed-scope-dependency-backend-independent.json) · [完整词法图](evidence/module-successors/typed-scope-dependency-full-graph.json) · [Verifier窄审](evidence/module-successors/typed-scope-dependency-verifier-independent.json)。
+
+Rust路由、官方catalog/schema重生、真实组合父提交、安装worker/backend/catalog身份和匹配Runtime pair未闭合；helper-v2原metadata仍queued，不能凭草稿指定已生成产品。后续以实际验收源码组合补丁，保留各层inventory变化，运行原AST、Source、native、installed与MCP门禁。任何旧来源的PASS都不转移到新组合。
+
+
+收到的新登记片f7cc为安装控制和scope控制补充SOURCE_FILES/workflow接线，本快照尚未完成Root对此附加接线的审查，真实父提交、生成、loader和资格仍为空。[登记源码](evidence/module-successors/typed-installed-pipeline-registration-authoring.json)。
+
+### 20.6 原目标与下一步
+
+全Core/后端闭环需要继续消除hosted所有权，并验证真实产品调用方；跨平台需要各目标ABI、系统接口和设备执行，不只生成对象。证明需要明确规格、可信基和实现精化，性能需要代表性负载、编译预算和agent完整搜索成本。本次未建立绝对安全或普遍快于Rust/C++的结论，没有合并main或启用生产默认值。[当前原观察](evidence/v21-original-observation.json)。
