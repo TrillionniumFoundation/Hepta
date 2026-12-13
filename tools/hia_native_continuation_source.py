@@ -178,7 +178,8 @@ class SourceInputs:
     def __init__(self, root=ROOT, *, read=None):
         self.root = Path(root).absolute()
         self.package_originals = tuple(getattr(package, name) for name in PACKAGE_SCOPE)
-        callback = None if read is None else lambda path: read(path.relative_to(self.root).as_posix())
+        physical_root = self.root
+        callback = None if read is None else lambda path: read(path.relative_to(physical_root).as_posix())
         self.capture = physical.Capture(self.root, take=callback)
         require(self.capture.read(SELF) == EXECUTED_SOURCE,
                 'native continuation reader differs from its executing source')

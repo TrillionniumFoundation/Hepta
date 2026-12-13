@@ -3,6 +3,7 @@ import ast
 from copy import deepcopy
 from pathlib import Path
 import unittest
+import weakref
 from unittest.mock import patch
 from tools import hia_native_continuation_source as source
 
@@ -61,6 +62,27 @@ class NativeContinuationSourceTests(unittest.TestCase):
         self.assertTrue(source.QUALIFICATION)
         self.assertTrue(all(value is False for value in source.QUALIFICATION.values()))
         self.assertEqual(source.BASE_HEAD, 'ad80d119f23ee2b2397df896daadff71a930fe84')
+
+    def test_rejected_selection_does_not_stay_alive_through_its_read_callback(self):
+        callbacks = []
+        class Capture:
+            def __init__(self, root, *, take=None):
+                callbacks.append(take)
+            def read(self, name):
+                self_name = source.SELF
+                if name != self_name:
+                    raise AssertionError('unexpected read beyond declaration rejection')
+                return source.EXECUTED_SOURCE
+        held = source.SourceInputs.__new__(source.SourceInputs)
+        observed = weakref.ref(held)
+        with patch.object(source.physical, 'Capture', Capture), \
+                patch.object(source, 'PROFILE_PIN', {'bytes': -1, 'sha256': '0' * 64}):
+            with self.assertRaisesRegex(ValueError, 'executing declaration'):
+                source.SourceInputs.__init__(held, ROOT, read=lambda name: source.EXECUTED_SOURCE)
+        del held
+        self.assertEqual(len(callbacks), 1)
+        self.assertIsNone(observed(), 'read callback retained its completed source selection')
+        self.assertEqual(callbacks[0](ROOT / source.SELF), source.EXECUTED_SOURCE)
 
     def test_historical_inventory_includes_every_native_and_cold_input(self):
         cold = ['Makefile', *('cold/input-' + str(i) + '.hepta' for i in range(1888))]
