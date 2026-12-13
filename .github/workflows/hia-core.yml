@@ -40,6 +40,11 @@ jobs:
             python3 -B -m "tools.generate_hia_$component"
           done
           git diff --exit-code
+      - name: Current CLI platform metadata and retained source input proofs
+        run: >-
+          python -B tools/run_hia_unittest_gate.py
+          tests.test_hia_cli_discovery_platform_metadata
+          tests.test_hia_cli_discovery_platform_history
       - run: python -B tools/check_hia_core_only.py
       - run: python -B tools/generate_hia_selfhost_contract.py --check
       - run: python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory

@@ -27,12 +27,12 @@ from tests import hia_current_caller_input_profile as caller
 
 SELF = 'tools/hia_current_encoder_caller.py'
 TEST = 'tests/test_hia_current_encoder_caller.py'
-PROFILE = 'tests/fixtures/hia_current_encoder_caller_v1.json'
-PROFILE_PIN = {'bytes': 60595, 'sha256': 'dcf6972bf1ccd53b3dc72d7ad40565a9cc196603b023743535dacf8dd9a7c8fe'}
-SCHEMA = 'hepta.hia.current-encoder-caller.v1'
+PROFILE = 'tests/fixtures/hia_current_encoder_caller_v2.json'
+PROFILE_PIN = {'bytes': 60595, 'sha256': 'fc638999e96ad7ed8f0c505112b73d5fafbc87334374c2163f3cf33a60cc6e07'}
+SCHEMA = 'hepta.hia.current-encoder-caller.v2'
 SCOPE = 'ACTUAL_CURRENT_CALLER_SOURCE_INVENTORY'
 SOURCE_BASE = 'c70309069c56a222cd08d1cea93c6a50d159deb7'
-SUPPORT = (SELF, TEST, PROFILE)
+SUPPORT = (SELF, TEST, 'tests/fixtures/hia_current_encoder_caller_v1.json')
 SOURCE_PROFILES = {'encoder1885': (1885, 1884), 'scalar-leaf1890': (1890, 1889)}
 QUALIFICATION = {
     'physical_capture_rewritten': False,
@@ -135,8 +135,11 @@ class CurrentDomain:
                     'leaf source selector changed its executing root')
             self.take(leaf.SELF)
             encoder.loaded_functions(leaf, self.take(leaf.SELF))
-            self.leaf, self.leaf_relation = leaf, leaf.relation(self.take)
-            self.previous = leaf.PreviousInputs(self.physical, self.leaf_relation)
+            from tools import hia_current_caller_registration as registration
+            encoder.loaded_functions(registration, self.take(registration.SELF))
+            self.registration = registration.Registration(self.physical)
+            self.leaf, self.leaf_relation = leaf, leaf.relation(self.registration.take)
+            self.previous = leaf.PreviousInputs(self.registration, self.leaf_relation)
             self.encoder_relation = encoder.relation(self.previous.take)
         else:
             self.encoder_relation = encoder.relation(self.encoder_read)
@@ -243,6 +246,14 @@ class CurrentDomain:
                 'current caller complete reader or fixture changed')
         encoder.loaded_functions(sys.modules[__name__], EXECUTED_SOURCE)
         self.physical.verify()
+        if self.source_profile == 'scalar-leaf1890':
+            from tools import hia_current_caller_registration as registration
+            encoder.loaded_functions(registration, self.take(registration.SELF))
+            require(type(self.registration) is registration.Registration
+                    and self.registration.capture is self.physical
+                    and self.previous.capture is self.registration,
+                    'current registration lost its actual source owner')
+            self.registration.verify()
 
     def current_contract(self):
         from tools import build_hia_json_preflight as preflight

@@ -4371,3 +4371,23 @@ include tests/test_hia_current_deadline_caller.py
 include tools/hia_behavior_integrated_service_successor.py
 include tests/fixtures/hia_behavior_integrated_service_successor_v1.json
 include tests/test_hia_behavior_integrated_service_successor.py
+
+# CLI platform metadata and complete retained comparison inputs.
+include tests/test_hia_cli_discovery_platform_metadata.py
+include tests/test_hia_cli_discovery_platform_history.py
+include tests/fixtures/hia_cli_discovery_platform_history_v1.json
+include tools/hia_cli_discovery_platform_history.py
+include tools/generate_hia_cli_discovery_platform_history.py
+
+# Complete current caller admission and explicitly retained source controls.
+include docs/HIA_CURRENT_CALLER_SOURCE_GATE.md
+include tests/test_hia_current_caller_source_gate.py
+include tests/fixtures/hia_current_caller_source_gate_v1.json
+include tests/fixtures/hia_current_caller_retained_sources_v1.json.gz
+include tools/hia_current_caller_source_gate.py
+include tools/generate_hia_current_caller_source_gate.py
+
+# Additive current registration over the retained complete caller reader.
+include tools/hia_current_caller_registration.py
+include tests/test_hia_current_caller_registration.py
+include tests/fixtures/hia_current_encoder_caller_v2.json

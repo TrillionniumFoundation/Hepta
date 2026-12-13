@@ -19,11 +19,13 @@ jobs:
           python -B tools/run_hia_unittest_gate.py \
             tests.test_hia_current_encoder_caller \
             tests.test_hia_current_store_control_domain \
-            tests.test_hia_current_deadline_caller
+            tests.test_hia_current_deadline_caller \
+            tests.test_hia_current_caller_source_gate \
+            tests.test_hia_current_caller_registration
       - name: Check complete current inventories and retained source relations
         run: |
           set -euo pipefail
-          python -B tools/hia_current_encoder_caller.py \
+          python -B tools/hia_current_caller_source_gate.py \
             --source-profile scalar-leaf1890 \
             --report "$RUNNER_TEMP/hia-current-caller-sources.json" \
             tests.test_hia_additive_caller_source_admission \
