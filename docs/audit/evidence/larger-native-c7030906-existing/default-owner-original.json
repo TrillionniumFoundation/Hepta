@@ -1,0 +1,86 @@
+{
+  "calls": [
+    {
+      "argv": [
+        "/home/qq/hia-self-audit-f87c79b27c68/source/native/frontend/linux-x86_64/bin/hia-native-distribution",
+        "--source",
+        "/home/qq/hia-self-audit-f87c79b27c68/source",
+        "--bootstrap",
+        "/home/qq/hia-self-audit-f87c79b27c68/source/native/bootstrap/linux-x86_64/bin",
+        "--frontend",
+        "/home/qq/hia-self-audit-f87c79b27c68/source/native/frontend/linux-x86_64/bin",
+        "--output",
+        "/home/qq/hia-self-audit-f87c79b27c68/actual-default-builds-c7030906/omitted/work-0/cold.native-cold",
+        "--cold-only"
+      ],
+      "cleanup_confirmed": true,
+      "cleanup_elapsed_ns": 21649,
+      "cleanup_wall_limit_seconds": 3,
+      "elapsed_ns": 3208894779,
+      "label": "native-owner",
+      "leader_terminal": true,
+      "native_descendants_only": false,
+      "native_started": true,
+      "pid": 2648892,
+      "returncode": 74,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "terminal": true,
+      "timed_out": false,
+      "timeout_seconds": 756,
+      "trace_preflight": {
+        "argv": [
+          "/usr/bin/strace",
+          "-D",
+          "-f",
+          "--seccomp-bpf",
+          "-qq",
+          "-e",
+          "trace=execve,execveat",
+          "-o",
+          "/home/qq/hia-self-audit-f87c79b27c68/actual-default-builds-c7030906/omitted/work-0/cold.native-cold.observer/native-owner.trace-preflight.exec.trace",
+          "--",
+          "/usr/bin/true"
+        ],
+        "cleanup_wall_limit_seconds": 3,
+        "elapsed_ns": 16025863,
+        "leader_terminal": true,
+        "native_qualification_claimed": false,
+        "passed": true,
+        "pid": 2648886,
+        "returncode": 0,
+        "scope": "trace_capability_only",
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "terminal": true,
+        "trace": {
+          "bytes": 84,
+          "sha256": "ae519e7cbcdf7f50bf572818b229a20d7a4d85f673f83e3a771b575ecc501d1b"
+        },
+        "wall_limit_seconds": 5
+      }
+    }
+  ],
+  "error": "Traceback (most recent call last):\n  File \"/home/qq/hia-self-audit-f87c79b27c68/source/tools/build_hia_native_distribution.py\", line 766, in _invoke_distribution\n    stdout = _native_call(control, \"native-owner\", command, timeout, observer)\n  File \"/home/qq/hia-self-audit-f87c79b27c68/source/tools/build_hia_native_distribution.py\", line 282, in _native_call\n    _require(child.returncode == 0 and stderr_raw == b\"\",\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n             \"native product construction failed: \" + label)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qq/hia-self-audit-f87c79b27c68/source/tools/build_hia_native_distribution.py\", line 43, in _require\n    raise ValueError(message)\nValueError: native product construction failed: native-owner\n",
+  "frontend_manifest": {
+    "bytes": 8223,
+    "path": "/home/qq/hia-self-audit-f87c79b27c68/source/native/frontend/linux-x86_64/manifest.json",
+    "sha256": "4ef1302153a735b7cc907fe443ce31fa3ec66d586b628e228f04789f28f4e635"
+  },
+  "passed": false,
+  "qualification_granted_by_bridge": false,
+  "schema": "hepta.hia.native-distribution-pep-observer.v1",
+  "source_head": "c70309069c56a222cd08d1cea93c6a50d159deb7"
+}
