@@ -1,0 +1,1177 @@
+{
+  "schema": "hepta.hia.arm64-object-proof-cli-two-hosts.v1",
+  "observation_date": "2026-12-13",
+  "status": "PASS_WITH_EXPLICIT_SCOPE",
+  "source": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "commit": "7b39b048ccbde494c7aefd260d71b8d6163c187d",
+    "tree": "737c528f6859d3cb07a7fb481f9f96a624887137",
+    "parent": "a8bd21ceda8a5ff07501f7db2b34221ecd9c2326",
+    "branch": "fix/hia-arm64-object-cli-hosts-20261212-38b4",
+    "tracked_files": 3174,
+    "tracked_sha256_inventory": "782b754bd118401651d9b092021fc7e6a97f40b96fd9f1d1c7260c6b7b9126ef",
+    "changed_files": [
+      {
+        "path": "tools/check_hia_arm64_scalar_object.py",
+        "sha256": "c3ed4df44bf0b0999e8bef093741f51278a52ef602e78db06eb72b09d3f48e3b"
+      },
+      {
+        "path": "tests/test_hia_arm64_object_validation.py",
+        "sha256": "89626246d3e7093b6cfbd8851d00ea5fb019e3f1c1858f939e149fe3aa5bb91f"
+      },
+      {
+        "path": "docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md",
+        "sha256": "709eff87335bbe3c92e7fb6d49f7d1295392495f2242a448ce7a2fb31a25d16f"
+      },
+      {
+        "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+        "sha256": "239dc9c959a48d081f4ff99d0ddb7277cbeaba523207527c820c5ace488776d3"
+      }
+    ]
+  },
+  "change": "Remove redundant explicit environment copying from the proof-only CLI so the existing platform owner can select its Linux/Darwin route; preserve inherited-helper refusal, the original total deadline, owned cleanup and exact receipt publication. Record the actual platform capture helper identity when selected.",
+  "observed_scope": {
+    "hosts": [
+      "Linux x86_64",
+      "Darwin arm64"
+    ],
+    "object_targets": [
+      "arm64-apple-macos13",
+      "aarch64-linux-android"
+    ],
+    "focused_tests_per_host": 6,
+    "actual_public_cli_invocations_per_host": 2,
+    "fixture": "independently constructed u64 identity Core and supplied object bytes",
+    "proof_results_per_actual_invocation": [
+      "sat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat"
+    ],
+    "original_total_cli_timeout_ms": 15000,
+    "original_owned_child_cleanup_budget_seconds": 3,
+    "proof_only": true,
+    "supplied_arm_machine_bytes_executed": false,
+    "compiler_invoked": false,
+    "linker_invoked": false,
+    "adopted": false,
+    "default_agent_producer_changed_by_successor": false
+  },
+  "limits": [
+    "The two actual host observations qualify this exact CLI source and finite supplied-object proof profile. They do not qualify a future integrated source tree.",
+    "These are proof-only Python/Z3 executions on real hosts. They do not establish execution, linking, loading, or delivery of the supplied ARM machine bytes on Mac or Android.",
+    "The independent validator accepts a closed scalar instruction/object profile with explicit entry, private-stack and return assumptions; this evidence is not a general AArch64 ISA, ABI, operating-system, or checker soundness proof.",
+    "Incoming scalar high bits and full 64-bit result, selected preserved registers, stack restoration and initialized private stack obligations follow the published finite checker model. Its CPython, Z3 and model/decoder remain trusted dependencies.",
+    "Darwin uses the existing guardian/reap/cleanup owner; detached descendant containment is explicitly false. Windows host ownership was not exercised.",
+    "Both hosts use identical tracked source bytes. Their interpreter, solver binaries and process-owner observations remain separate records.",
+    "Elapsed times are observations of these correctness controls, not matched performance benchmarks."
+  ],
+  "hosts": {
+    "linux": {
+      "commands": [
+        {
+          "argv": [
+            "<PYTHON>",
+            "-B",
+            "<CHECKOUT>/tools/check_hia_arm64_scalar_object.py",
+            "--source",
+            "<EVIDENCE>/identity.core.json",
+            "--object",
+            "<EVIDENCE>/identity-0.o",
+            "--target",
+            "arm64-apple-macos13",
+            "--output",
+            "<EVIDENCE>/cli-0",
+            "--source-sha256",
+            "3cd73b6f816684c96209a00d26fbda7c24b5f034a49cb1e1308c7066ffaf4b50",
+            "--object-sha256",
+            "ccf80a8801c907d2f771ebc936d57ceac8c36b58809c45f2d8f6f9d709cf56a8"
+          ],
+          "checks": {
+            "actual_command_exit_zero": true,
+            "five_obligations": true,
+            "no_activation": true,
+            "no_compiler": true,
+            "no_linker": true,
+            "no_native_execution": true,
+            "original_15000ms_owner_budget": true,
+            "original_sat_and_four_unsat": true,
+            "owned_cleanup_confirmed": true,
+            "owned_leader_reaped": true,
+            "owned_worker_exit_zero": true,
+            "owner_identity_unchanged": true,
+            "owner_on_time": true,
+            "receipt_input_object_sha_matches": true,
+            "receipt_input_source_sha_matches": true,
+            "receipt_ok": true,
+            "terminal_ok": true,
+            "terminal_receipt_sha256_matches": true
+          },
+          "elapsed_seconds": 0.2532401740318164,
+          "object_sha256": "ccf80a8801c907d2f771ebc936d57ceac8c36b58809c45f2d8f6f9d709cf56a8",
+          "platform_process_capture": null,
+          "receipt_path": "<EVIDENCE>/cli-0/attempt.json",
+          "receipt_sha256": "739e81c6f328019f82cd1bff29d6e5658f110035d260b921fae7195a9c76a222",
+          "returncode": 0,
+          "source_sha256": "3cd73b6f816684c96209a00d26fbda7c24b5f034a49cb1e1308c7066ffaf4b50",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "a496c00c81f7cd84b7f12f67f169fd44066f4130f1a15371de51aaad8b590cee",
+          "target": "arm64-apple-macos13"
+        },
+        {
+          "argv": [
+            "<PYTHON>",
+            "-B",
+            "<CHECKOUT>/tools/check_hia_arm64_scalar_object.py",
+            "--source",
+            "<EVIDENCE>/identity.core.json",
+            "--object",
+            "<EVIDENCE>/identity-1.o",
+            "--target",
+            "aarch64-linux-android",
+            "--output",
+            "<EVIDENCE>/cli-1",
+            "--source-sha256",
+            "3cd73b6f816684c96209a00d26fbda7c24b5f034a49cb1e1308c7066ffaf4b50",
+            "--object-sha256",
+            "fbfd35b78291a3ab90b8d1090c6aa13bb9f3aa0736fa69a01645ecc2505f0d6f"
+          ],
+          "checks": {
+            "actual_command_exit_zero": true,
+            "five_obligations": true,
+            "no_activation": true,
+            "no_compiler": true,
+            "no_linker": true,
+            "no_native_execution": true,
+            "original_15000ms_owner_budget": true,
+            "original_sat_and_four_unsat": true,
+            "owned_cleanup_confirmed": true,
+            "owned_leader_reaped": true,
+            "owned_worker_exit_zero": true,
+            "owner_identity_unchanged": true,
+            "owner_on_time": true,
+            "receipt_input_object_sha_matches": true,
+            "receipt_input_source_sha_matches": true,
+            "receipt_ok": true,
+            "terminal_ok": true,
+            "terminal_receipt_sha256_matches": true
+          },
+          "elapsed_seconds": 0.25280276499688625,
+          "object_sha256": "fbfd35b78291a3ab90b8d1090c6aa13bb9f3aa0736fa69a01645ecc2505f0d6f",
+          "platform_process_capture": null,
+          "receipt_path": "<EVIDENCE>/cli-1/attempt.json",
+          "receipt_sha256": "55c9f3c734adf344715f858fa62b12c693b83573aaad6e9b506421ce2be8d42e",
+          "returncode": 0,
+          "source_sha256": "3cd73b6f816684c96209a00d26fbda7c24b5f034a49cb1e1308c7066ffaf4b50",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "0afdcbe36b6955028ee92088389effe27c3c6adabaf8e1638b301837771dd12b",
+          "target": "aarch64-linux-android"
+        }
+      ],
+      "git_clean_after": true,
+      "host": {
+        "machine": "x86_64",
+        "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+        "python_executable_sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41",
+        "system": "Linux"
+      },
+      "native_execution_observed": false,
+      "schema": "hepta.hia.arm64-object-cli-host-controls.v1",
+      "source_bytes_unchanged": true,
+      "source_commit": "7b39b048ccbde494c7aefd260d71b8d6163c187d",
+      "source_tree": "737c528f6859d3cb07a7fb481f9f96a624887137",
+      "status": "PASS",
+      "tracked_files": 3174,
+      "unit_tests": {
+        "elapsed_seconds": 0.5409230870427564,
+        "errors": 0,
+        "failures": 0,
+        "log_sha256": "403810f70aa70303b31881837969c970a18c26bdd7614c7494bd75157b7203d1",
+        "names": [
+          "test_public_command_retains_actual_inputs_queries_and_owned_terminal",
+          "test_command_inherits_native_helper_selection_and_refuses_it",
+          "test_command_pin_failure_preserves_capture_and_original_reason",
+          "test_capture_failure_retains_prefix_and_does_not_invent_cleanup",
+          "test_command_final_publication_is_inside_the_original_owner_deadline",
+          "test_fresh_validator_import_does_not_load_a_producer"
+        ],
+        "skipped": 0,
+        "tests": 6
+      },
+      "raw_artifact_index": {
+        "summary.json": {
+          "bytes": 5987,
+          "sha256": "7adbfcdefafd05130c179c390210f56fe9c67f281a75c7075d22e05e8a258d88"
+        },
+        "source-before.json": {
+          "bytes": 412491,
+          "sha256": "782b754bd118401651d9b092021fc7e6a97f40b96fd9f1d1c7260c6b7b9126ef"
+        },
+        "source-after.json": {
+          "bytes": 412491,
+          "sha256": "782b754bd118401651d9b092021fc7e6a97f40b96fd9f1d1c7260c6b7b9126ef"
+        },
+        "unittest.log": {
+          "bytes": 1354,
+          "sha256": "403810f70aa70303b31881837969c970a18c26bdd7614c7494bd75157b7203d1"
+        },
+        "host-controls.py": {
+          "bytes": 6892,
+          "sha256": "ed74255a04e84cd360a8102b6440b6a9f2d4fc03724031f035ae8f242284c706"
+        },
+        "archive": {
+          "file": "linux-7b39-retained-proof-only-dec13.tar.gz",
+          "bytes": 373436,
+          "sha256": "c94d08fe127b1a6fb4f008dd73421f3f533cb23e3af6ba4679e2465c691c3e94"
+        }
+      }
+    },
+    "mac": {
+      "commands": [
+        {
+          "argv": [
+            "<PYTHON>",
+            "-B",
+            "<CHECKOUT>/tools/check_hia_arm64_scalar_object.py",
+            "--source",
+            "<EVIDENCE>/identity.core.json",
+            "--object",
+            "<EVIDENCE>/identity-0.o",
+            "--target",
+            "arm64-apple-macos13",
+            "--output",
+            "<EVIDENCE>/cli-0",
+            "--source-sha256",
+            "3cd73b6f816684c96209a00d26fbda7c24b5f034a49cb1e1308c7066ffaf4b50",
+            "--object-sha256",
+            "ccf80a8801c907d2f771ebc936d57ceac8c36b58809c45f2d8f6f9d709cf56a8"
+          ],
+          "checks": {
+            "actual_command_exit_zero": true,
+            "five_obligations": true,
+            "no_activation": true,
+            "no_compiler": true,
+            "no_linker": true,
+            "no_native_execution": true,
+            "original_15000ms_owner_budget": true,
+            "original_sat_and_four_unsat": true,
+            "owned_cleanup_confirmed": true,
+            "owned_leader_reaped": true,
+            "owned_worker_exit_zero": true,
+            "owner_identity_unchanged": true,
+            "owner_on_time": true,
+            "receipt_input_object_sha_matches": true,
+            "receipt_input_source_sha_matches": true,
+            "receipt_ok": true,
+            "terminal_ok": true,
+            "terminal_receipt_sha256_matches": true
+          },
+          "elapsed_seconds": 0.23948870925232768,
+          "object_sha256": "ccf80a8801c907d2f771ebc936d57ceac8c36b58809c45f2d8f6f9d709cf56a8",
+          "platform_process_capture": {
+            "bytes": 7394,
+            "file": "darwin_capture.py",
+            "sha256": "e7d081c40a9f85c7b77e7d46ed16177e82a05c424f15507f968238b0e250699c"
+          },
+          "receipt_path": "<EVIDENCE>/cli-0/attempt.json",
+          "receipt_sha256": "6db18f40fa5a9a6a29289ead9b2c97f6cb78ac79dd82b9a1ded3f472989509e3",
+          "returncode": 0,
+          "source_sha256": "3cd73b6f816684c96209a00d26fbda7c24b5f034a49cb1e1308c7066ffaf4b50",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "a70f9630aa85f7a4061dd3a3b1fb3746a0dc52ce31a50f0aa837b38c8ab3e321",
+          "target": "arm64-apple-macos13"
+        },
+        {
+          "argv": [
+            "<PYTHON>",
+            "-B",
+            "<CHECKOUT>/tools/check_hia_arm64_scalar_object.py",
+            "--source",
+            "<EVIDENCE>/identity.core.json",
+            "--object",
+            "<EVIDENCE>/identity-1.o",
+            "--target",
+            "aarch64-linux-android",
+            "--output",
+            "<EVIDENCE>/cli-1",
+            "--source-sha256",
+            "3cd73b6f816684c96209a00d26fbda7c24b5f034a49cb1e1308c7066ffaf4b50",
+            "--object-sha256",
+            "fbfd35b78291a3ab90b8d1090c6aa13bb9f3aa0736fa69a01645ecc2505f0d6f"
+          ],
+          "checks": {
+            "actual_command_exit_zero": true,
+            "five_obligations": true,
+            "no_activation": true,
+            "no_compiler": true,
+            "no_linker": true,
+            "no_native_execution": true,
+            "original_15000ms_owner_budget": true,
+            "original_sat_and_four_unsat": true,
+            "owned_cleanup_confirmed": true,
+            "owned_leader_reaped": true,
+            "owned_worker_exit_zero": true,
+            "owner_identity_unchanged": true,
+            "owner_on_time": true,
+            "receipt_input_object_sha_matches": true,
+            "receipt_input_source_sha_matches": true,
+            "receipt_ok": true,
+            "terminal_ok": true,
+            "terminal_receipt_sha256_matches": true
+          },
+          "elapsed_seconds": 0.2549363751895726,
+          "object_sha256": "fbfd35b78291a3ab90b8d1090c6aa13bb9f3aa0736fa69a01645ecc2505f0d6f",
+          "platform_process_capture": {
+            "bytes": 7394,
+            "file": "darwin_capture.py",
+            "sha256": "e7d081c40a9f85c7b77e7d46ed16177e82a05c424f15507f968238b0e250699c"
+          },
+          "receipt_path": "<EVIDENCE>/cli-1/attempt.json",
+          "receipt_sha256": "11c0a5e61a9217b2df958f8239a4b2e8c4fb4966d4873cdffd3631879be43b09",
+          "returncode": 0,
+          "source_sha256": "3cd73b6f816684c96209a00d26fbda7c24b5f034a49cb1e1308c7066ffaf4b50",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_sha256": "33752a7e58e7a230fb1a1e3e3ad4b5e84433830cd3c9be5489cb72b145f2bf77",
+          "target": "aarch64-linux-android"
+        }
+      ],
+      "git_clean_after": true,
+      "host": {
+        "machine": "arm64",
+        "python": "3.14.3 (main, Feb  3 2026, 15:32:20) [Clang 17.0.0 (clang-1700.6.3.2)]",
+        "python_executable_sha256": "cebfcc4ac431ff7a2179bc6eff7e5c6bdae48b564eeab2d504bef6173a2cfc13",
+        "system": "Darwin"
+      },
+      "native_execution_observed": false,
+      "schema": "hepta.hia.arm64-object-cli-host-controls.v1",
+      "source_bytes_unchanged": true,
+      "source_commit": "7b39b048ccbde494c7aefd260d71b8d6163c187d",
+      "source_tree": "737c528f6859d3cb07a7fb481f9f96a624887137",
+      "status": "PASS",
+      "tracked_files": 3174,
+      "unit_tests": {
+        "elapsed_seconds": 0.5845843753777444,
+        "errors": 0,
+        "failures": 0,
+        "log_sha256": "ff37856851a521611da4452380711461733156acc0d46bdc128c88bef828aa9f",
+        "names": [
+          "test_public_command_retains_actual_inputs_queries_and_owned_terminal",
+          "test_command_inherits_native_helper_selection_and_refuses_it",
+          "test_command_pin_failure_preserves_capture_and_original_reason",
+          "test_capture_failure_retains_prefix_and_does_not_invent_cleanup",
+          "test_command_final_publication_is_inside_the_original_owner_deadline",
+          "test_fresh_validator_import_does_not_load_a_producer"
+        ],
+        "skipped": 0,
+        "tests": 6
+      },
+      "raw_artifact_index": {
+        "summary.json": {
+          "bytes": 5960,
+          "sha256": "95f962c54970fa785ba9794bef6b3f1b9921eb3cdcde238b04639ef35c28a2e5"
+        },
+        "source-before.json": {
+          "bytes": 412491,
+          "sha256": "782b754bd118401651d9b092021fc7e6a97f40b96fd9f1d1c7260c6b7b9126ef"
+        },
+        "source-after.json": {
+          "bytes": 412491,
+          "sha256": "782b754bd118401651d9b092021fc7e6a97f40b96fd9f1d1c7260c6b7b9126ef"
+        },
+        "unittest.log": {
+          "bytes": 1354,
+          "sha256": "ff37856851a521611da4452380711461733156acc0d46bdc128c88bef828aa9f"
+        },
+        "host-controls.py": {
+          "bytes": 6892,
+          "sha256": "ed74255a04e84cd360a8102b6440b6a9f2d4fc03724031f035ae8f242284c706"
+        },
+        "archive": {
+          "file": "mac-7b39-retained-proof-only-dec13.tar.gz",
+          "bytes": 373675,
+          "sha256": "5ebd04d5de857816eb1c929836e37f92215886aca365a1bff3bfc9377ff8cd63"
+        }
+      }
+    }
+  },
+  "official_workflow_observation": {
+    "queried_exact_head": "7b39b048ccbde494c7aefd260d71b8d6163c187d",
+    "event": "push",
+    "source": "GitHub Actions run/job/step metadata for the original runs; no rerun was requested",
+    "jobs": [
+      {
+        "run_id": 48908985890,
+        "job_id": 150419168176,
+        "name": "native",
+        "status": "completed",
+        "conclusion": "success",
+        "step_records": 73,
+        "all_step_records_success": true,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install qualified Clang 20 native execution prerequisites",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run python -m pip install setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Check frozen caller inventories before native qualification",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Complete agent tool discovery and independent native proof requests",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Original build and execution deadlines",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Prepare original locked Rust caller dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Run python -B tools/replay_hia_selfhost_cold.py --output \"$RUNNER_TEMP/hia-cold.json\"",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Original ordinary callers through HIA JSON wire",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Original call graph and native convergence controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Run python -B tests/test_hia_selfhost_language_coverage.py --output \"$RUNNER_TEMP/hia-language.json\"",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Explicit selfhost scalar execution, ownership and refusal gates",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Native applications and actual Core memory controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Native HIA multi-image scheduling and source-bound installed entry",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Five-family native in-process worker scheduling custody",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          },
+          {
+            "name": "All original runtime callers with HIA-owned internal scheduling",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 18
+          },
+          {
+            "name": "Original runtime callers through in-process HIA native scheduling",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          },
+          {
+            "name": "Original no-child compiler scripts through four in-process HIA schedulers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20
+          },
+          {
+            "name": "Native execution ledger policy and installed real runtime callers",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21
+          },
+          {
+            "name": "Actual original runtime callers with retained ledger policy forbidden",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22
+          },
+          {
+            "name": "Native ELF object writer and actual source-bound installed controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23
+          },
+          {
+            "name": "Actual original machine and Core callers with complete HIA ELF object control",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 24
+          },
+          {
+            "name": "Actual original callers with native ELF byte wrapper Emitter and Function control together",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 25
+          },
+          {
+            "name": "Native byte wrapper and actual source-bound installed controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 26
+          },
+          {
+            "name": "Actual original machine and Core callers with complete HIA borrowed-byte control",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 27
+          },
+          {
+            "name": "Actual original callers with native byte wrapper Emitter and Function control together",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 28
+          },
+          {
+            "name": "Native Core emitter and actual source-bound installed controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 29
+          },
+          {
+            "name": "Actual original machine and Core callers with complete HIA Emitter control",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 30
+          },
+          {
+            "name": "Actual original callers with both native Emitter and Function control",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 31
+          },
+          {
+            "name": "Native Core lowering and actual source-bound installed controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 32
+          },
+          {
+            "name": "Actual original machine and Core callers with complete HIA Function control",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 33
+          },
+          {
+            "name": "Native machine plan and actual source-bound installed controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 34
+          },
+          {
+            "name": "Actual original callers with HIA machine plans",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 35
+          },
+          {
+            "name": "Native machine encoding and actual source-bound installed controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 36
+          },
+          {
+            "name": "Native machine state and actual source-bound installed controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 37
+          },
+          {
+            "name": "Native machine instructions and actual source-bound installed controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 38
+          },
+          {
+            "name": "Actual original callers with HIA machine encoding",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 39
+          },
+          {
+            "name": "Actual original callers with HIA machine state",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 40
+          },
+          {
+            "name": "Actual original callers with HIA machine instructions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 41
+          },
+          {
+            "name": "Native worker policy and pinned multi-image custody",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 42
+          },
+          {
+            "name": "Native fifteen-action CLI current selfhost routing and installed resources",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 43
+          },
+          {
+            "name": "Native Core module graph and actual workspace projects",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 44
+          },
+          {
+            "name": "Native Core workspace JSON materialization and actual ABI",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 45
+          },
+          {
+            "name": "Native Core capability edge policy and actual CFG",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 46
+          },
+          {
+            "name": "Native explicit workspace facts and semantic ELF materialization",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 47
+          },
+          {
+            "name": "Native full Core function declarations SSA and CFG",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 48
+          },
+          {
+            "name": "Native whole primitive Core declaration SSA CFG and export admission",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 49
+          },
+          {
+            "name": "Native complete local instruction policy",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 50
+          },
+          {
+            "name": "Native exact-byte artifact publication and real kernel races",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 51
+          },
+          {
+            "name": "Native whole primitive Core admission and body resource flow",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 52
+          },
+          {
+            "name": "Standalone native complete Core admission CLI",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 53
+          },
+          {
+            "name": "Native snapshot-bound edits and complete Core patch CLI",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 54
+          },
+          {
+            "name": "Native ordinary Agent candidate bytes diagnostics and real crash cuts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 55
+          },
+          {
+            "name": "Native complete nominal types helpers constructor functions and outer lowering",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 56
+          },
+          {
+            "name": "Native worker request admission and ordinary request continuity",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 57
+          },
+          {
+            "name": "Native worker pinned helper custody and journal composition",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 58
+          },
+          {
+            "name": "Native request journal decisions and actual SQL crash controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 59
+          },
+          {
+            "name": "Native execution budgets and both request-journal lifecycles",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 60
+          },
+          {
+            "name": "Native candidate budgets and pinned state owner composition",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 61
+          },
+          {
+            "name": "Native slot versions leases and original Agent transactions",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 62
+          },
+          {
+            "name": "Ordinary Agent callers with native journal and retained owner forbidden",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 63
+          },
+          {
+            "name": "Native immutable release installation and recovery observations",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 64
+          },
+          {
+            "name": "Native release selection CAS rollback and crash recovery",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 65
+          },
+          {
+            "name": "Native retained retirement and real resource release controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 66
+          },
+          {
+            "name": "Native assembly source build and self-repacking",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 67
+          },
+          {
+            "name": "Native raw JSON nominal packets and actual constructor ingress",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 68
+          },
+          {
+            "name": "Native JSON wire entry, exact graph budgets, key cache and installed resources",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 69
+          },
+          {
+            "name": "Preserve actual cold failure and stage evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 70
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 139
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 140
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 141
+          }
+        ]
+      },
+      {
+        "run_id": 48908985890,
+        "job_id": 150419168673,
+        "name": "source",
+        "status": "completed",
+        "conclusion": "success",
+        "step_records": 20,
+        "all_step_records_success": true,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install independent schema comparison dependency",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Frozen caller inventory controls without native execution",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Hosted macOS arm64 scalar object source controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Hosted Android arm64 scalar object source controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Hosted Linux AArch64 direct object and explicit platform source controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Regenerate actual HIA sources",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Run python -B tools/check_hia_core_only.py",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Run python -B tools/generate_hia_selfhost_contract.py --check",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Run python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Run git diff --exit-code",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          },
+          {
+            "name": "Exact NDU build and response JSON contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 14
+          },
+          {
+            "name": "Original selfhost build deadline through publication",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 15
+          },
+          {
+            "name": "Macro planning installation identity controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 16
+          },
+          {
+            "name": "Core source and independent reference controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 17
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 33
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 34
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 35
+          }
+        ]
+      },
+      {
+        "run_id": 48908985798,
+        "job_id": 150419167659,
+        "name": "formal",
+        "status": "completed",
+        "conclusion": "success",
+        "step_records": 13,
+        "all_step_records_success": true,
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install pinned verification prerequisites",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Replay every retained abstract model and its axiom dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Replay original actual-Core and initialization mutation gates",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Verify exact final machine bytes and fail-closed proof controls",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Independent supplied ARM64 scalar object semantics without execution",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Bind fresh model checks to actual loaded executable bytes",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Retain exact-head positive and negative proof evidence",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Post Run actions/setup-python@v5",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 19
+          },
+          {
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 20
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21
+          }
+        ]
+      }
+    ]
+  },
+  "preparation": {
+    "scope": "Dependency and checkout preparation only; original preparation failures are preserved and were not relabeled as proof attempts.",
+    "original_failures": [
+      {
+        "stage": "Initial source materialization",
+        "result": "TIMED_OUT",
+        "exit_code": 124,
+        "budget_seconds": 300,
+        "detail": "The exact commit fetch succeeded; checkout/materialization was incomplete when the original preparation owner expired. No proof test ran.",
+        "raw_record": {
+          "bytes": 560,
+          "sha256": "759339c872ecfeaf3d00071077443868eea5456c1b39748793526caebde8727c"
+        }
+      },
+      {
+        "stage": "Initial isolated solver installation",
+        "result": "TIMED_OUT",
+        "exit_code": 124,
+        "budget_seconds": 180,
+        "detail": "Exact-source checkout and isolated venv were ready; package transfer did not complete. No proof test ran.",
+        "raw_record": {
+          "bytes": 560,
+          "sha256": "05a3df38151f58dd47b491d2158f9a9ce43c8f353f7d8a6368c0c07368080f57"
+        }
+      },
+      {
+        "stage": "Offline package-cache probe",
+        "result": "CACHE_MISS",
+        "exit_code": 1,
+        "detail": "Requested pinned wheel was absent. No solver version was substituted.",
+        "raw_record": {
+          "bytes": 688,
+          "sha256": "f8be4bde4a8bc0826c9826816f141142233385af82cab80be93f21115b8367e4"
+        }
+      },
+      {
+        "stage": "Initial metadata request preparation",
+        "result": "TIMED_OUT",
+        "exit_code": 124,
+        "budget_seconds": 60,
+        "detail": "Original owner timeout retained; a later explicit IPv4 metadata fetch succeeded. No proof test ran."
+      },
+      {
+        "stage": "Direct Mac pinned-wheel download",
+        "result": "CURL_TIMEOUT",
+        "exit_code": 28,
+        "budget_seconds": 180,
+        "partial_bytes": 1618028,
+        "detail": "Partial bytes retained; they were never installed.",
+        "raw_record": {
+          "bytes": 1112,
+          "sha256": "d91dd44d2aa457c7bb001c096847a9db14f6218d1c9e1dd2f9f134cf647b071b"
+        }
+      },
+      {
+        "stage": "First Linux pinned-wheel data transfer",
+        "result": "CURL_TIMEOUT",
+        "exit_code": 28,
+        "budget_seconds": 120,
+        "partial_bytes": 21296228,
+        "detail": "Original partial retained; a separate ranged continuation completed the same pinned bytes and passed the full wheel hash."
+      }
+    ],
+    "checkout_recovery": {
+      "old_source_files_reused_only_after_expected_git_blob_equality": 3088,
+      "remaining_file_paths": 86,
+      "remaining_unique_blobs": 85,
+      "full_checkout_files": 3174,
+      "old_checkout_modified": false,
+      "prior_qualification_reused": false,
+      "raw_cache_recovery_record": {
+        "bytes": 716583,
+        "sha256": "edde43708fe38e292fca2bb4086dfefaa90133720247b5d70d90f1d7c566a76f"
+      },
+      "raw_completion_record": {
+        "bytes": 1052,
+        "sha256": "e225d3cc691e5d3946e29cb5d373f71e856e518d414025cc64efcfd3824b4a3f"
+      }
+    },
+    "solver": {
+      "distribution": "z3-solver",
+      "version": "4.15.4.0",
+      "reported_z3_version": "4.15.4",
+      "official_metadata_url": "https://pypi.org/pypi/z3-solver/4.15.4.0/json",
+      "official_metadata_sha256": "a1bcb584ecfd9ef62b200346a3198ff5f2a4e945ce992182b290c4ec299606c8",
+      "wheel_filename": "z3_solver-4.15.4.0-py3-none-macosx_13_0_arm64.whl",
+      "wheel_bytes": 37052538,
+      "wheel_sha256": "407e825cc9211f95ef46bdc8d151bf630e7ab2d62a21d24cd74c09cc5b73f3aa",
+      "installation": "Full verified public wheel transferred via an existing configured SSH route, verified again on Mac, then installed offline into the task-only virtual environment. No keys, host configuration, global Python or live runtime configuration changed.",
+      "ready_receipt": {
+        "bytes": 2128,
+        "sha256": "dde6491aea683c1d630339f1c7481c2efb26185520717af795b545360868cde5"
+      },
+      "mac_python": "3.14.3",
+      "mac_waitid_available": true,
+      "mac_sigchld_default": true
+    }
+  },
+  "redaction": {
+    "policy": "Private checkout, interpreter and evidence paths in the public summaries/attempt copies are replaced by explicit placeholders. Raw private records and archives remain unchanged; their byte counts and SHA256 values are listed.",
+    "raw_receipt_hashes_are_of_unredacted_bytes": true,
+    "public_json_is_a_derivative": true
+  }
+}
