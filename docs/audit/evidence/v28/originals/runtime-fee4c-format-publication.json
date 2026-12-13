@@ -1,0 +1,64 @@
+{
+  "schema": "runtime.audit.actual-fmt-root-review.v1",
+  "author_blob": "0bed358d81ecdbf0a16ee038c23a52f4d62ed0d4",
+  "source_parent": "347b839de327c9bef308d97f48dde26a3ebb21ca",
+  "source_tree": "a38a54af4bcb96dcb4e4670823407d267c0eb3aa",
+  "full_actual_before_after_GETs": 8,
+  "strict_replayed_files": [
+    {
+      "path": "src/mcp/hia_contract_tests.rs",
+      "hunks": 4,
+      "old_blob": "946d986e9f7d76f6a8a50c7ca8181054b725300a",
+      "new_blob": "23202bb284379babf09ec67daf3b0122394e2849"
+    },
+    {
+      "path": "src/mcp/hia_provider.rs",
+      "hunks": 4,
+      "old_blob": "67ff0036a588e3632f3b866a1e8e52146df4cf07",
+      "new_blob": "4ec159b980db6489c590d225ae9eb6504dc297ab"
+    },
+    {
+      "path": "src/mcp/hia_provider_tests.rs",
+      "hunks": 15,
+      "old_blob": "a6f696a7f19f0e5a848e58785c76ca7bea092564",
+      "new_blob": "9ec1331d3759e716c6ad1a8bfb9545e2e4955252"
+    },
+    {
+      "path": "src/mcp/server_tests.rs",
+      "hunks": 3,
+      "old_blob": "89712dbae13104bb05e00651f47033a021e6a8ee",
+      "new_blob": "c739eee15fcdb2c051ef66f82c0e6be921cbf482"
+    }
+  ],
+  "strict_hunks": 26,
+  "original_fmt_blocks": 53,
+  "files": 5365,
+  "bytes": 163313373,
+  "unchanged_other_leaves": 5361,
+  "original_fmt_failure_preserved": true,
+  "original_four_later_compile_commands": "NOT_RUN",
+  "only_formatting_changes": true,
+  "one_exact_original_rustfmt_closure_block": {
+    "path": "src/mcp/hia_provider_tests.rs",
+    "original_fmt_header_line": 2145,
+    "before": "\tlet prepare = |config: &RuntimeConfig, tool: &str, args: Value|\n\t\tprepare_request(config, tool, args, Path::new(\"/controller\")).unwrap();",
+    "after": "\tlet prepare = |config: &RuntimeConfig, tool: &str, args: Value| {\n\t\tprepare_request(config, tool, args, Path::new(\"/controller\")).unwrap()\n\t};",
+    "added_block_contains_only_same_tail_expression": true,
+    "inner_expression_no_semicolon": true,
+    "let_terminating_semicolon_retained": true,
+    "bindings_parameter_types_and_call_unchanged": true,
+    "additional_operations": 0,
+    "source": "Exact retained rustfmt stdout block, not an authored semantic change",
+    "normalization_for_lexical_comparison_only": true
+  },
+  "local_rustfmt_or_Rust_compiler_executed": false,
+  "qualification_pass": false,
+  "actual_source_commit": "fee4c1b6407e6c6f7a865ed27e4b23ac8f728823",
+  "actual_commit_raw": "{\"sha\":\"fee4c1b6407e6c6f7a865ed27e4b23ac8f728823\",\"node_id\":\"C_kwDOU4ANVdoAKGZlZTRjMWI2NDA3ZTZjNmY3YTg2NWVkMjdlNGIyM2FjOGY3Mjg4MjM\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/commits/fee4c1b6407e6c6f7a865ed27e4b23ac8f728823\",\"html_url\":\"https://github.com/TrillionniumFoundation/hepta-runtime/commit/fee4c1b6407e6c6f7a865ed27e4b23ac8f728823\",\"author\":{\"name\":\"Qian QI\",\"email\":\"102159240+ProfHepta@users.noreply.github.com\",\"date\":\"2026-12-13T17:05:32Z\"},\"committer\":{\"name\":\"Qian QI\",\"email\":\"102159240+ProfHepta@users.noreply.github.com\",\"date\":\"2026-12-13T17:05:32Z\"},\"tree\":{\"sha\":\"a38a54af4bcb96dcb4e4670823407d267c0eb3aa\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/trees/a38a54af4bcb96dcb4e4670823407d267c0eb3aa\"},\"message\":\"Format typed HIA MCP provider and regression controls\\n\\nApply all 53 formatting differences retained from the original Rust 1.95.0 cargo fmt --all --check failure. The four affected Rust files match that failed source before this change; the previously verified Python fixture fix is retained.\\n\\nThis change preserves the existing formatter, check and clippy gates. Fresh compile-only execution is required for this exact commit; no runtime or native qualification is inferred.\",\"parents\":[{\"sha\":\"347b839de327c9bef308d97f48dde26a3ebb21ca\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/commits/347b839de327c9bef308d97f48dde26a3ebb21ca\",\"html_url\":\"https://github.com/TrillionniumFoundation/hepta-runtime/commit/347b839de327c9bef308d97f48dde26a3ebb21ca\"}],\"verification\":{\"verified\":false,\"reason\":\"unsigned\",\"signature\":null,\"payload\":null,\"verified_at\":null}}",
+  "actual_ref_raw": "{\"ref\":\"refs/heads/audit/runtime-current-main-typed-a6095\",\"node_id\":\"REF_kwDOU4ANVdoAMXJlZnMvaGVhZHMvYXVkaXQvcnVudGltZS1jdXJyZW50LW1haW4tdHlwZWQtYTYwOTU\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/refs/heads/audit/runtime-current-main-typed-a6095\",\"object\":{\"sha\":\"fee4c1b6407e6c6f7a865ed27e4b23ac8f728823\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/commits/fee4c1b6407e6c6f7a865ed27e4b23ac8f728823\"}}",
+  "complete_actual_tree_readback": true,
+  "original_fmt_recovery_blob": "634b7e91c6082c1848b525292a89ae0b55987894",
+  "Source58_actual_pass_parent": "347b839de327c9bef308d97f48dde26a3ebb21ca",
+  "Source58_transferred_to_this_commit": false,
+  "current_compile_qualification": false
+}
