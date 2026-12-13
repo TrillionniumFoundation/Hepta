@@ -8,6 +8,7 @@ This source relation does not transfer earlier execution qualifications.
 from __future__ import annotations
 
 import ast
+import __future__
 from copy import deepcopy
 from hashlib import sha256
 import importlib
@@ -1069,6 +1070,296 @@ def _root_namespace():
     return namespace
 
 
+
+def _bridge_cell(value):
+    return (lambda: value).__closure__[0]
+
+
+def _bridge_code(raw, filename, qualname, *, flags=0):
+    """Locate one complete retained function body, including nested bodies."""
+    compiled = compile(raw, filename, "exec", flags=flags, dont_inherit=True,
+                       optimize=sys.flags.optimize)
+    found, pending = [], [compiled]
+    while pending:
+        code = pending.pop()
+        if code.co_qualname == qualname:
+            found.append(code)
+        pending.extend(value for value in code.co_consts if type(value) is CodeType)
+    require(len(found) == 1, "complete retained bridge body is ambiguous")
+    return found[0]
+
+
+def _bridge_layers(bridge, reader):
+    """Bind the four actual views; no reader or profile is constructed here."""
+    outer = _outer()
+    require(type(reader) is type, "one actual bridge reader class is required")
+    roles = (
+        (policy_binding, "bridge_view.<locals>.load_profile", "reader"),
+        (outer, "_current_sidecar_bridge_view.<locals>.load_profile", "CurrentSidecarReader"),
+        (outer, "_current_depot_bridge_view.<locals>.load_profile", "DepotReader"),
+        (outer.previous, "bridge_view.<locals>.load_profile", "ProofReader"),
+    )
+    layers = []
+    current = bridge
+    for index, (module, qualname, symbol) in enumerate(roles):
+        require(type(current) is SimpleNamespace and type(current.load_profile) is FunctionType,
+                "complete retained bridge view shape differs")
+        function = current.load_profile
+        raw = (ROOT / module.SELF).read_bytes()
+        require(raw == module.EXECUTED_SOURCE,
+                "complete retained bridge source changed")
+        if index == 3:
+            raw = module.bridge_program()
+            filename = "<whole-policy-bridge-view>"
+        else:
+            filename = module.__file__
+        # The retained policy factory compiles this extracted function under
+        # its defining module's explicit future-annotations setting.
+        flags = __future__.annotations.compiler_flag if index == 3 else 0
+        expected = _bridge_code(raw, filename, qualname, flags=flags)
+        require(outer.LOADED._code_shape(function.__code__) ==
+                    outer.LOADED._code_shape(expected)
+                and function.__defaults__ == (ROOT,)
+                and function.__kwdefaults__ == {"read": None},
+                "complete retained bridge load body or signature differs: " + str(index))
+        cells = dict(zip(function.__code__.co_freevars,
+                         (cell.cell_contents for cell in function.__closure__ or ()), strict=True))
+        require((cells.get(symbol) if index == 0 else function.__globals__.get(symbol)) is reader,
+                "nested bridge selected another actual reader class")
+        expected_cells = {"base", "reader"} if index == 0 else ({"base"} if index < 3 else set())
+        require(set(cells) == expected_cells,
+                "complete retained bridge closure inventory differs")
+        layers.append(current)
+        if index < 3:
+            current = cells["base"]
+    # The two other repeated constructors are in the original predecessor chain.
+    for index, qualname in enumerate((
+            "bridge_view.<locals>.predecessors",
+            "_current_sidecar_bridge_view.<locals>.predecessors",
+            "_current_depot_bridge_view.<locals>.predecessors")):
+        function = layers[index].predecessors
+        module = policy_binding if index == 0 else outer
+        require(type(function) is FunctionType
+                and outer.LOADED._code_shape(function.__code__) ==
+                    outer.LOADED._code_shape(_bridge_code(
+                        (ROOT / module.SELF).read_bytes(), module.__file__, qualname))
+                and function.__defaults__ is None and function.__kwdefaults__ is None,
+                "complete retained predecessor bridge body or signature differs")
+        cells = dict(zip(function.__code__.co_freevars,
+                         (cell.cell_contents for cell in function.__closure__ or ()), strict=True))
+        expected_cells = ({"base", "original_profile", "reader"} if index == 0
+                          else ({"base"} if index == 1 else set()))
+        require(set(cells) == expected_cells,
+                "complete retained predecessor closure inventory differs")
+        if index == 0:
+            original_profile = cells["original_profile"]
+            require(type(original_profile) is FunctionType
+                    and outer.LOADED._code_shape(original_profile.__code__) ==
+                        outer.LOADED._code_shape(_bridge_code(
+                            (ROOT / module.SELF).read_bytes(), module.__file__,
+                            "bridge_view.<locals>.original_profile"))
+                    and original_profile.__defaults__ is None
+                    and original_profile.__kwdefaults__ is None
+                    and original_profile.__closure__ is None,
+                    "complete retained predecessor profile transform differs")
+        symbol = ("reader", "CurrentSidecarReader", "DepotReader")[index]
+        require((cells.get(symbol) if index == 0 else function.__globals__.get(symbol)) is reader
+                and (index == 2 or cells.get("base") is layers[index + 1]),
+                "complete retained predecessor bridge owner differs")
+    return tuple(layers)
+
+
+def _bridge_execution_bindings(reader, layers):
+    """Snapshot actual classes, their closures and defining private namespaces."""
+    pending = [reader, _BridgeOperationOwner]
+    pending.extend(function for layer in layers for function in vars(layer).values()
+                   if type(function) is FunctionType)
+    seen, classes, functions, namespaces, views = set(), [], [], [], []
+    namespace_ids = set()
+    while pending:
+        value = pending.pop()
+        if id(value) in seen:
+            continue
+        seen.add(id(value))
+        require(len(seen) <= 8192, "complete bridge owner graph is not bounded")
+        if type(value) is type:
+            classes.append(value)
+            pending.extend(value.__mro__[1:])
+            pending.extend(vars(value).values())
+        elif type(value) is FunctionType:
+            functions.append(value)
+            if id(value.__globals__) not in namespace_ids:
+                namespace_ids.add(id(value.__globals__))
+                namespaces.append((id(value.__globals__), dict(value.__globals__)))
+                pending.extend(item for item in value.__globals__.values()
+                               if type(item) is SimpleNamespace)
+            pending.extend(cell.cell_contents for cell in value.__closure__ or ())
+            pending.extend((value.__defaults__, value.__kwdefaults__))
+        elif type(value) is SimpleNamespace:
+            views.append((id(value), dict(vars(value))))
+            pending.extend(vars(value).values())
+        elif type(value) in (staticmethod, classmethod):
+            pending.append(value.__func__)
+        elif type(value) is property:
+            pending.extend((value.fget, value.fset, value.fdel))
+        elif type(value) in (tuple, list):
+            pending.extend(value)
+        elif type(value) is dict:
+            pending.extend(value.values())
+    return (tuple(classes), tuple(functions), tuple(namespaces), tuple(views),
+            tuple(dict(vars(layer)) for layer in layers),
+            _bridge_code, _bridge_layers, _bridge_execution_bindings,
+            _bridge_clone, _bridge_scoped_call, _bridge_operation_view)
+
+
+class _BridgeOperationOwner:
+    """One synchronous bridge call owns one complete current source reader.
+
+    Every original layer still executes and verifies the same reader. No
+    verification result, native receipt or reader survives into another call.
+    """
+    def __init__(self, layers, reader, root, read, operation, binding, held):
+        from tools import hia_current_prepare_c6_source_generation as generation
+        require(operation in ("load_profile", "predecessors")
+                and len(layers) == 4 and type(reader) is type,
+                "one closed repeated bridge operation is required")
+        require(_bridge_layers(layers[0], reader) == layers,
+                "complete bridge operation layer inventory changed")
+        self.layers, self.factory = layers, reader
+        require(generation._author_value(_bridge_execution_bindings(reader, layers), set(), []) == binding,
+                "complete bridge factory changed since its private view was created")
+        self.root = Path(root).resolve(strict=True)
+        require(self.root == ROOT and (read is None or callable(read)),
+                "bridge operation requires its actual checkout and callback")
+        self.read_argument = read
+        self.take = (lambda name: (self.root / name).read_bytes()) if read is None else read
+        self.operation, self.closed, self.calls = operation, False, 0
+        self.selected = None
+        self._reader_owners = self._maps = None
+        self.generation = generation
+        self.guard = generation._SourceAuthorScope(self.take)
+        for module in (sys.modules[__name__], policy_binding, root_binding,
+                       compiler, _outer(), _outer().previous):
+            _checked_module(module, self.guard.physical.read)
+        self.source = self.guard.physical.read(SELF)
+        self.held = list(held)
+        self.state = binding
+        self._owners = (layers, reader, read, self.take, operation, self.guard, generation)
+        self.verify()
+
+    def verify(self):
+        require(not self.closed and self.root == ROOT,
+                "bridge operation owner is closed")
+        require(all(left is right for left, right in zip(
+                    (self.layers, self.factory, self.read_argument, self.take,
+                     self.operation, self.guard, self.generation),
+                    self._owners, strict=True)),
+                "complete bridge operation bindings changed")
+        require(self.generation._author_value(
+                    _bridge_execution_bindings(self.factory, self.layers), set(), []) == self.state,
+                "complete bridge reader/class/namespace identity changed")
+        self.guard.verify()
+        require(self.guard.physical.read(SELF) == self.source == EXECUTED_SOURCE
+                and self.take(SELF) == self.source,
+                "complete bridge owner source or callback changed")
+        if self.selected is not None:
+            selected = self.selected
+            require(type(selected) is self.factory and selected.root == self.root
+                    and all(left is right for left, right in zip(
+                        (selected, selected.physical, selected.take), self._reader_owners, strict=True))
+                    and (self.read_argument is None or selected.take is self.read_argument)
+                    and (selected.current_files, selected.previous_files) == self._maps,
+                    "complete owned bridge reader/capture/source maps changed")
+            selected.verify()
+
+    def acquire(self, root=ROOT, read=None):
+        self.verify()
+        require(Path(root).resolve(strict=True) == self.root and read is self.read_argument,
+                "bridge operation cannot reuse another root or callback")
+        require(self.calls < (4 if self.operation == "load_profile" else 3),
+                "complete original bridge constructor inventory exceeded")
+        if self.selected is None:
+            selected = self.factory(root, read)
+            require(type(selected) is self.factory,
+                    "actual complete bridge constructor returned another owner")
+            self.selected = selected
+            self._reader_owners = (selected, selected.physical, selected.take)
+            self._maps = (dict(selected.current_files), dict(selected.previous_files))
+        self.calls += 1
+        self.verify()
+        return self.selected
+
+    def close(self):
+        try:
+            self.verify()
+        finally:
+            self.closed = True
+            self.selected = self._reader_owners = self._maps = None
+            self.held.clear()
+
+
+def _bridge_clone(layers, owner, operation, index=0):
+    """Keep each complete original function body and its original finally."""
+    if operation == "predecessors" and index == 3:
+        return layers[index]
+    original = getattr(layers[index], operation)
+    namespace = dict(original.__globals__)
+    cells = dict(zip(original.__code__.co_freevars,
+                     (cell.cell_contents for cell in original.__closure__ or ()), strict=True))
+    if "base" in cells:
+        require(index < 3 and cells["base"] is layers[index + 1],
+                "complete nested bridge parent changed")
+        cells["base"] = _bridge_clone(layers, owner, operation, index + 1)
+    symbol = ("reader", "CurrentSidecarReader", "DepotReader", "ProofReader")[index]
+    if index == 0:
+        require(cells.get("reader") is owner.factory,
+                "complete bridge closure selected another factory")
+        cells["reader"] = owner.acquire
+    else:
+        require(namespace.get(symbol) is owner.factory,
+                "complete bridge namespace selected another factory")
+        namespace[symbol] = owner.acquire
+    closure = tuple(_bridge_cell(cells[name]) for name in original.__code__.co_freevars)
+    selected = FunctionType(original.__code__, namespace, original.__name__,
+                            original.__defaults__, closure or None)
+    selected.__kwdefaults__ = original.__kwdefaults__
+    require(selected.__code__ is original.__code__
+            and selected.__defaults__ is original.__defaults__
+            and selected.__kwdefaults__ is original.__kwdefaults__,
+            "complete original bridge function or defaults changed")
+    return SimpleNamespace(**dict(vars(layers[index]), **{operation: selected}))
+
+
+def _bridge_scoped_call(layers, reader, binding, held, operation, root, read, profile=None):
+    owner = _BridgeOperationOwner(layers, reader, root, read, operation, binding, held)
+    try:
+        selected = _bridge_clone(layers, owner, operation)
+        if operation == "load_profile":
+            result = selected.load_profile(root, read=read)
+        else:
+            result = selected.predecessors(read, profile=profile)
+        require(owner.calls == (4 if operation == "load_profile" else 3),
+                "complete original bridge constructor order was not consumed")
+        owner.verify()
+        return result
+    finally:
+        owner.close()
+
+
+def _bridge_operation_view(base, reader):
+    """Factor repeated custody construction inside one original bridge call."""
+    from tools import hia_current_prepare_c6_source_generation as generation
+    layers = _bridge_layers(base, reader)
+    held = []
+    binding = generation._author_value(_bridge_execution_bindings(reader, layers), set(), held)
+    def load_profile(root=ROOT, *, read=None):
+        return _bridge_scoped_call(layers, reader, binding, held, "load_profile", root, read)
+    def predecessors(read, *, profile):
+        return _bridge_scoped_call(layers, reader, binding, held, "predecessors", ROOT, read, profile)
+    return SimpleNamespace(**dict(vars(base), load_profile=load_profile,
+                                   predecessors=predecessors))
+
+
 def _policy_namespace():
     rooted = SimpleNamespace(**_root_namespace())
     namespace = _namespace(policy_binding, root_binding=rooted)
@@ -1081,6 +1372,10 @@ def _policy_namespace():
     for name in ("CurrentPublicationPolicyInputs", "CurrentPublicationPolicyReader"):
         code = compiler._class_code(raw, policy_binding.__file__, name)
         namespace[name] = __build_class__(FunctionType(code, namespace), name)
+    original_bridge = namespace["bridge_view"]
+    def selected_bridge(base, reader):
+        return _bridge_operation_view(original_bridge(base, reader), reader)
+    namespace["bridge_view"] = selected_bridge
     return namespace
 
 

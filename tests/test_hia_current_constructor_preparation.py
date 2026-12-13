@@ -1175,5 +1175,411 @@ class CurrentNativeSupplierSourceTests(unittest.TestCase):
                 replay._check_supplier_phases(post_row, cold_row, contract, root)
 
 
+
+class CurrentBridgeOperationLifetimeSourceTests(unittest.TestCase):
+    """Real retained bridge bodies plus finite custody lifecycle controls.
+
+    The small fixture exercises owner mechanics only. It does not qualify a
+    complete source reader, an HIA component or an ordinary preparation run.
+    """
+    @classmethod
+    def setUpClass(cls):
+        cls.actual_view = outer.bridge_view()
+        cells = dict(zip(cls.actual_view.load_profile.__code__.co_freevars,
+            (cell.cell_contents for cell in cls.actual_view.load_profile.__closure__ or ()),
+            strict=True))
+        cls.actual_layers = cells["layers"]
+        cls.actual_reader = cells["reader"]
+        cls.actual_binding = cells["binding"]
+        cls.actual_held = cells["held"]
+
+    def _fixture(self, read=None, *, late_failure=False):
+        from types import FunctionType, SimpleNamespace
+        namespace = {
+            "__name__": "finite_bridge_owner_lifecycle_fixture",
+            "__builtins__": __import__("builtins"),
+            "ROOT": current.ROOT, "Path": Path, "Capture": outer.Capture,
+            "SELF": current.SELF, "require": current.require,
+            "LATE_FAILURE": late_failure,
+        }
+        exec(compile(
+            "def identity(profile, *unused):\n"
+            "    return {'files': dict(profile['files']), 'profile': profile['profile']}\n"
+            "def later_profile(profile, *unused):\n"
+            "    if LATE_FAILURE: raise ValueError('fixture later layer refusal')\n"
+            "    return identity(profile)\n"
+            "def leaf_load(root=ROOT, *, read=None):\n"
+            "    take = (lambda name: (root / name).read_bytes()) if read is None else read\n"
+            "    return {'files': {SELF: take(SELF)}, 'profile': 'finite lifecycle only'}\n"
+            "def leaf_predecessors(read, *, profile):\n"
+            "    if LATE_FAILURE: raise ValueError('fixture later layer refusal')\n"
+            "    return {'files': {SELF: read(SELF)}, 'profile': 'finite lifecycle only'}\n"
+            "class FixtureReader:\n"
+            "    def __init__(self, root=ROOT, read=None):\n"
+            "        self.root = Path(root).resolve(strict=True)\n"
+            "        require(self.root == ROOT, 'fixture root differs')\n"
+            "        self.take = (lambda name: (self.root / name).read_bytes()) if read is None else read\n"
+            "        self.physical = Capture(self.root)\n"
+            "        raw = self.physical.read(SELF)\n"
+            "        require(self.take(SELF) == raw, 'fixture callback is not physical')\n"
+            "        self.current_files = {SELF: raw}\n"
+            "        self.previous_files = dict(self.current_files)\n"
+            "        self.root_inputs = self.policy_inputs = self.depot_profile = None\n"
+            "        self.verify()\n"
+            "    def read(self, name):\n"
+            "        self.verify()\n"
+            "        return self.previous_files[name]\n"
+            "    def verify(self):\n"
+            "        require(self.root == ROOT and self.take(SELF) == self.current_files[SELF]\n"
+            "                and self.physical.read(SELF) == self.current_files[SELF]\n"
+            "                and self.previous_files == self.current_files, 'fixture custody changed')\n"
+            "        self.physical.verify()\n",
+            "<finite-bridge-owner-lifecycle-fixture>", "exec"), namespace)
+        reader = namespace["FixtureReader"]
+        layers = [None] * 4
+        for index in reversed(range(4)):
+            original = self.actual_layers[index]
+            values = dict(vars(original))
+            for operation in ("load_profile", "predecessors"):
+                if operation == "predecessors" and index == 3:
+                    continue
+                function = getattr(original, operation)
+                selected_globals = dict(function.__globals__)
+                bridge_leaf = SimpleNamespace(load_profile=namespace["leaf_load"],
+                    predecessors=namespace["leaf_predecessors"])
+                selected_globals.update(
+                    root_binding=SimpleNamespace(current_bridge_profile=namespace["identity"],
+                        retained_bridge_profile=namespace["identity"]),
+                    current_bridge_profile=namespace["identity"],
+                    retained_bridge_profile=namespace["identity"],
+                    _current_sidecar_bridge_profile=namespace["later_profile"],
+                    _retained_sidecar_bridge_profile=namespace["identity"],
+                    _current_depot_bridge_profile=namespace["identity"],
+                    _retained_depot_bridge_profile=namespace["identity"],
+                    BRIDGE=bridge_leaf,
+                    previous=SimpleNamespace(previous=SimpleNamespace(BRIDGE=bridge_leaf)))
+                cells = dict(zip(function.__code__.co_freevars,
+                    (cell.cell_contents for cell in function.__closure__ or ()), strict=True))
+                if "base" in cells:
+                    cells["base"] = layers[index + 1]
+                if "original_profile" in cells:
+                    profile_function = cells["original_profile"]
+                    cells["original_profile"] = FunctionType(profile_function.__code__,
+                        selected_globals, profile_function.__name__, profile_function.__defaults__,
+                        profile_function.__closure__)
+                    cells["original_profile"].__kwdefaults__ = profile_function.__kwdefaults__
+                if index == 0:
+                    cells["reader"] = reader
+                else:
+                    selected_globals[("reader", "CurrentSidecarReader", "DepotReader", "ProofReader")[index]] = reader
+                selected = FunctionType(function.__code__, selected_globals, function.__name__,
+                    function.__defaults__,
+                    tuple(current._bridge_cell(cells[name]) for name in function.__code__.co_freevars) or None)
+                selected.__kwdefaults__ = function.__kwdefaults__
+                values[operation] = selected
+            layers[index] = SimpleNamespace(**values)
+        layers = tuple(layers)
+        self.assertEqual(current._bridge_layers(layers[0], reader), layers)
+        held = []
+        binding = generation._author_value(
+            current._bridge_execution_bindings(reader, layers), set(), held)
+        return layers, reader, binding, held
+
+    def _owner(self, *, read=None, operation="load_profile", root=None):
+        layers, reader, binding, held = self._fixture(read)
+        owner = current._BridgeOperationOwner(layers, reader,
+            current.ROOT if root is None else root, read, operation, binding, held)
+        return owner
+
+    def test_actual_public_bridge_selects_four_identical_reader_factories(self):
+        self.assertEqual(current._bridge_layers(self.actual_layers[0], self.actual_reader),
+                         self.actual_layers)
+        self.assertEqual(len(self.actual_layers), 4)
+        self.assertEqual(current._checked_module(
+            current, lambda name: (current.ROOT / name).read_bytes()),
+            current.EXECUTED_SOURCE)
+        self.assertIn("_bridge_scoped_call", self.actual_view.load_profile.__code__.co_names)
+        self.assertIn("_bridge_scoped_call", self.actual_view.predecessors.__code__.co_names)
+
+    def test_private_selection_preserves_each_original_code_defaults_and_finally(self):
+        from types import SimpleNamespace
+        import dis
+        owner = SimpleNamespace(factory=self.actual_reader, acquire=lambda *args, **kwargs: None)
+        for operation, count in (("load_profile", 4), ("predecessors", 3)):
+            selected = current._bridge_clone(self.actual_layers, owner, operation)
+            for index in range(count):
+                before = getattr(self.actual_layers[index], operation)
+                after = getattr(selected, operation)
+                self.assertIs(after.__code__, before.__code__)
+                self.assertIs(after.__defaults__, before.__defaults__)
+                self.assertIs(after.__kwdefaults__, before.__kwdefaults__)
+                self.assertTrue(any(row.opname == "RERAISE" for row in dis.get_instructions(after)))
+                cells = dict(zip(after.__code__.co_freevars,
+                    (cell.cell_contents for cell in after.__closure__ or ()), strict=True))
+                if index + 1 < count:
+                    selected = cells["base"]
+        self.assertEqual(current._bridge_layers(self.actual_layers[0], self.actual_reader),
+                         self.actual_layers)
+
+    def test_one_synchronous_owner_constructs_once_and_next_owner_is_fresh(self):
+        import sys
+        owner = self._owner()
+        counts = {"construct": 0, "verify": 0}
+        codes = {owner.factory.__init__.__code__: "construct",
+                 owner.factory.verify.__code__: "verify"}
+        previous = sys.getprofile()
+        def observe(frame, event, argument):
+            if event == "call" and frame.f_code in codes:
+                counts[codes[frame.f_code]] += 1
+            if previous is not None:
+                previous(frame, event, argument)
+        try:
+            sys.setprofile(observe)
+            selected = [owner.acquire(current.ROOT / "tools" / "..") for _ in range(4)]
+            self.assertTrue(all(value is selected[0] for value in selected))
+            self.assertEqual(counts["construct"], 1)
+            self.assertGreaterEqual(counts["verify"], 8)
+            with self.assertRaisesRegex(ValueError, "constructor inventory exceeded"):
+                owner.acquire()
+        finally:
+            sys.setprofile(previous)
+            owner.close()
+        self.assertTrue(owner.closed)
+        self.assertIsNone(owner.selected)
+        with self.assertRaisesRegex(ValueError, "closed"):
+            owner.acquire()
+        second = self._owner(operation="predecessors")
+        try:
+            later = [second.acquire() for _ in range(3)]
+            self.assertTrue(all(value is later[0] for value in later))
+            self.assertIsNot(later[0], selected[0])
+        finally:
+            second.close()
+
+    def test_changed_root_callback_or_selected_maps_never_borrow_another_owner(self):
+        read = lambda name: (current.ROOT / name).read_bytes()
+        owner = self._owner(read=read)
+        try:
+            with self.assertRaisesRegex(ValueError, "another root or callback"):
+                owner.acquire(current.ROOT / "tools", read)
+            with self.assertRaisesRegex(ValueError, "another root or callback"):
+                owner.acquire(current.ROOT, lambda name: read(name))
+            self.assertIsNone(owner.selected)
+            selected = owner.acquire(current.ROOT, read)
+            original = dict(selected.previous_files)
+            selected.previous_files[current.SELF] += b"\n"
+            with self.assertRaisesRegex(ValueError, "source maps changed"):
+                owner.verify()
+            selected.previous_files = original
+            owner.verify()
+        finally:
+            owner.close()
+
+    def test_warm_factory_method_change_refuses_before_any_replacement_or_capture_io(self):
+        owner = self._owner()
+        selected = owner.acquire()
+        for name in ("__init__", "verify"):
+            with self.subTest(method=name):
+                invoked = []
+                original = vars(owner.factory)[name]
+                def replacement(self, *args, **kwargs):
+                    invoked.append(name)
+                    return original(self, *args, **kwargs)
+                with patch.object(owner.factory, name, replacement):
+                    with self.assertRaisesRegex(ValueError, "reader/class/namespace identity changed"):
+                        owner.acquire()
+                self.assertEqual(invoked, [])
+                owner.verify()
+        owner.close()
+        self.assertIsNotNone(selected)
+
+    def test_actual_loaded_class_change_refuses_before_new_capture(self):
+        import sys
+        factory = self.actual_reader
+        calls, constructed = [], []
+        original = factory.verify
+        capture_code = outer.Capture.__init__.__code__
+        previous = sys.getprofile()
+        def replacement(self):
+            calls.append(self)
+            return original(self)
+        def observe(frame, event, argument):
+            if event == "call" and frame.f_code is capture_code:
+                constructed.append(frame.f_code)
+            if previous is not None:
+                previous(frame, event, argument)
+        try:
+            sys.setprofile(observe)
+            with patch.object(factory, "verify", replacement):
+                with self.assertRaisesRegex(ValueError, "factory changed"):
+                    self.actual_view.load_profile()
+        finally:
+            sys.setprofile(previous)
+        self.assertEqual(calls, [])
+        self.assertEqual(constructed, [])
+
+    def test_each_warm_callback_is_read_again_and_physical_change_refuses(self):
+        changed, reads = [False], []
+        def read(name):
+            reads.append(name)
+            raw = (current.ROOT / name).read_bytes()
+            return raw + b"\n" if changed[0] and name == current.SELF else raw
+        owner = self._owner(read=read)
+        try:
+            owner.acquire(current.ROOT, read)
+            before = reads.count(current.SELF)
+            owner.acquire(current.ROOT, read)
+            self.assertGreater(reads.count(current.SELF), before)
+            changed[0] = True
+            with self.assertRaisesRegex(ValueError, "source or callback changed"):
+                owner.acquire(current.ROOT, read)
+            changed[0] = False
+            owner.verify()
+        finally:
+            owner.close()
+
+    def test_actual_factory_refusal_closes_exact_owner_without_native_work(self):
+        import sys
+        owners = []
+        code = current._BridgeOperationOwner.close.__code__
+        previous = sys.getprofile()
+        def observe(frame, event, argument):
+            if event == "call" and frame.f_code is code:
+                owners.append(frame.f_locals["self"])
+            if previous is not None:
+                previous(frame, event, argument)
+        def read(name):
+            raw = (current.ROOT / name).read_bytes()
+            return raw + b"\n" if name == outer.PROOF.RECIPE else raw
+        try:
+            sys.setprofile(observe)
+            with self.assertRaisesRegex(ValueError, "callback|actual"):
+                self.actual_view.load_profile(read=read)
+        finally:
+            sys.setprofile(previous)
+        self.assertEqual(len(owners), 1)
+        self.assertTrue(owners[0].closed)
+        self.assertIsNone(owners[0].selected)
+        with self.assertRaisesRegex(ValueError, "closed"):
+            owners[0].acquire()
+
+    def test_original_four_and_three_layer_bodies_all_run_with_one_finite_owner(self):
+        import sys
+        for operation, expected in (("load_profile", 4), ("predecessors", 3)):
+            with self.subTest(operation=operation):
+                layers, reader, binding, held = self._fixture()
+                visited, owners, constructed = [], [], []
+                codes = {getattr(layer, operation).__code__: index
+                         for index, layer in enumerate(layers[:expected])}
+                previous = sys.getprofile()
+                def observe(frame, event, argument):
+                    if event == "call":
+                        if frame.f_code in codes:
+                            visited.append(codes[frame.f_code])
+                        if frame.f_code is reader.__init__.__code__:
+                            constructed.append(frame.f_code)
+                        if frame.f_code is current._BridgeOperationOwner.close.__code__:
+                            owners.append(frame.f_locals["self"])
+                    if previous is not None:
+                        previous(frame, event, argument)
+                read = lambda name: (current.ROOT / name).read_bytes()
+                profile = {"files": {current.SELF: read(current.SELF)},
+                           "profile": "finite lifecycle only"}
+                try:
+                    sys.setprofile(observe)
+                    result = current._bridge_scoped_call(layers, reader, binding, held,
+                        operation, current.ROOT, read, profile)
+                finally:
+                    sys.setprofile(previous)
+                self.assertEqual(visited, list(range(expected)))
+                self.assertEqual(len(constructed), 1)
+                self.assertEqual(result, profile)
+                self.assertEqual(len(owners), 1)
+                self.assertEqual(owners[0].calls, expected)
+                self.assertTrue(owners[0].closed)
+                self.assertIsNone(owners[0].selected)
+                def plain(value):
+                    self.assertIn(type(value), (dict, tuple, list, str, bytes, int, bool, type(None)))
+                    if type(value) is dict:
+                        for key, item in value.items(): plain(key); plain(item)
+                    elif type(value) in (list, tuple):
+                        for item in value: plain(item)
+                plain(result)
+                with self.assertRaisesRegex(ValueError, "closed"):
+                    owners[0].acquire(current.ROOT, read)
+
+    def test_later_layer_failure_closes_without_returning_a_partial_profile(self):
+        import sys
+        for operation, expected in (("load_profile", 4), ("predecessors", 3)):
+            with self.subTest(operation=operation):
+                layers, reader, binding, held = self._fixture(late_failure=True)
+                owners = []
+                previous = sys.getprofile()
+                def observe(frame, event, argument):
+                    if event == "call" and frame.f_code is current._BridgeOperationOwner.close.__code__:
+                        owners.append(frame.f_locals["self"])
+                    if previous is not None:
+                        previous(frame, event, argument)
+                read = lambda name: (current.ROOT / name).read_bytes()
+                profile = {"files": {current.SELF: read(current.SELF)},
+                           "profile": "finite lifecycle only"}
+                try:
+                    sys.setprofile(observe)
+                    with self.assertRaisesRegex(ValueError, "fixture later layer refusal"):
+                        current._bridge_scoped_call(layers, reader, binding, held,
+                            operation, current.ROOT, read, profile)
+                finally:
+                    sys.setprofile(previous)
+                self.assertEqual(len(owners), 1)
+                self.assertEqual(owners[0].calls, expected)
+                self.assertTrue(owners[0].closed)
+                self.assertIsNone(owners[0].selected)
+                with self.assertRaisesRegex(ValueError, "closed"):
+                    owners[0].acquire(current.ROOT, read)
+
+    def test_private_namespace_transform_mutation_refuses_before_use(self):
+        owner = self._owner()
+        owner.acquire()
+        namespace = owner.layers[0].load_profile.__globals__["root_binding"]
+        calls = []
+        original = namespace.current_bridge_profile
+        def replacement(*args):
+            calls.append(args)
+            return original(*args)
+        try:
+            with patch.object(namespace, "current_bridge_profile", replacement):
+                with self.assertRaisesRegex(ValueError, "reader/class/namespace identity changed"):
+                    owner.acquire()
+            self.assertEqual(calls, [])
+            owner.verify()
+        finally:
+            owner.close()
+
+    def test_original_predecessor_defaults_and_profile_body_are_bound(self):
+        layers, reader, _, _ = self._fixture()
+        function = layers[0].predecessors
+        original_defaults, original_keywords = function.__defaults__, function.__kwdefaults__
+        try:
+            function.__defaults__ = (None,)
+            with self.assertRaisesRegex(ValueError, "signature differs"):
+                current._bridge_layers(layers[0], reader)
+            function.__defaults__ = original_defaults
+            function.__kwdefaults__ = {"profile": None}
+            with self.assertRaisesRegex(ValueError, "signature differs"):
+                current._bridge_layers(layers[0], reader)
+        finally:
+            function.__defaults__, function.__kwdefaults__ = original_defaults, original_keywords
+        cells = dict(zip(function.__code__.co_freevars, function.__closure__, strict=True))
+        cell = cells["original_profile"]
+        original = cell.cell_contents
+        try:
+            cell.cell_contents = lambda profile: profile
+            with self.assertRaisesRegex(ValueError, "profile transform differs"):
+                current._bridge_layers(layers[0], reader)
+        finally:
+            cell.cell_contents = original
+        current._bridge_layers(layers[0], reader)
+
+
 if __name__ == "__main__":
     unittest.main()
