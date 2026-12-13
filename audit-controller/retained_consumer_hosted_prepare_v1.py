@@ -1,6 +1,6 @@
 """Materialize the fixed six-file consumer patch; metadata only."""
 from __future__ import annotations
-import hashlib, importlib.util, json, os, shutil, sys, traceback
+import hashlib, importlib.util, json, os, shutil, stat, sys, traceback
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 manifest_raw = (HERE / "method-manifest.json").read_bytes()
@@ -17,6 +17,101 @@ PREPARATION = None
 REPORT = {"schema": "hepta.audit.retained-bd2-hosted-preparation.v1", "status": "FAIL",
     "qualification_executed": False, "source_tests_executed": False,
     "native_images_executed": False, "solver_executed": False, "device_execution": False}
+
+def tighten_owned_python_mode(invocation, preparation, environment):
+    """Tighten only this runner's exact observed0777 Python; never relax a reader."""
+    record = {"schema": "hepta.audit.fixed-owned-python-mode-repair.v1",
+        "status": "STARTED", "chmod_attempted": False, "chmod_returned": False,
+        "content_change_authorized": False, "original_no_022_guard_unchanged": True,
+        "expected_permissions_before": 0o777, "expected_permissions_after": 0o755,
+        "environment": environment, "requested_path": str(invocation)}
+    REPORT["python_mode_repair"] = record
+    c.remaining()
+    c.require(os.environ.get("RUNNER_ENVIRONMENT") == "github-hosted"
+        and environment["kind"] == "github-actions-hosted"
+        and environment["repository"] == c.REPOSITORY
+        and environment["controller_ref"] == "refs/heads/" + c.BRANCH
+        and os.getuid() == os.geteuid() == environment["uid"] and os.geteuid() != 0,
+        "only this unprivileged isolated GitHub-hosted runner may tighten its tool")
+    expected, maximum = c.PREINSTALLED_TOOLS["python"]
+    c.require(expected == "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python3.14"
+        and maximum == (16 << 20), "fixed Python repair scope differs")
+    requested = Path(invocation)
+    c.require(requested.is_absolute(), "absolute interpreter invocation required")
+    path = requested.resolve(strict=True)
+    record["resolved_path"] = str(path)
+    c.require(str(path) == expected, "only the exact fixed resolved Python may be changed")
+    destination = c.mkdir(preparation / "python-mode-repair")
+    record["evidence_directory"] = str(destination)
+    before = path.lstat(); record["before"] = c.tool_stat(before)
+    c.require(stat.S_ISREG(before.st_mode) and before.st_mode == (stat.S_IFREG | 0o777)
+        and before.st_uid == os.geteuid() and before.st_nlink == 1
+        and 0 < before.st_size <= maximum,
+        "mode repair requires exact current-user single-link ordinary0777 Python")
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    def read_same_fd():
+        os.lseek(fd, 0, os.SEEK_SET)
+        parts = []; total = 0
+        while True:
+            c.remaining()
+            block = os.read(fd, min(1 << 20, maximum + 1 - total))
+            if not block: break
+            parts.append(block); total += len(block)
+            c.require(total <= maximum, "fixed Python repair byte limit")
+        return b"".join(parts)
+    try:
+        opened = os.fstat(fd); record["opened"] = c.tool_stat(opened)
+        c.require(c.signature(opened) == c.signature(before), "Python changed before repair open")
+        original = read_same_fd()
+        c.require(len(original) == before.st_size
+            and c.signature(os.fstat(fd)) == c.signature(before)
+            and c.signature(path.lstat()) == c.signature(before)
+            and requested.resolve(strict=True) == path, "Python changed before mode repair")
+        c.create(destination / "before.bin", original)
+        record["before_bytes"] = c.reference(destination / "before.bin")
+        record["target_mode"] = stat.S_IMODE(before.st_mode) & ~0o022
+        c.require(record["target_mode"] == 0o755, "repair may only remove original022 bits")
+        c.create(destination / "before.json", c.wire(record))
+        record["before_record"] = c.reference(destination / "before.json")
+        c.remaining()
+        c.require(c.signature(os.fstat(fd)) == c.signature(before)
+            and c.signature(path.lstat()) == c.signature(before)
+            and requested.resolve(strict=True) == path, "Python changed before fchmod")
+        record["chmod_attempted"] = True
+        os.fchmod(fd, record["target_mode"])
+        record["chmod_returned"] = True
+        after = os.fstat(fd); record["after"] = c.tool_stat(after)
+        unchanged = ("dev", "ino", "uid", "gid", "nlink", "size", "mtime_ns")
+        c.require(all(getattr(before, "st_" + name) == getattr(after, "st_" + name)
+            for name in unchanged) and after.st_mode == (stat.S_IFREG | 0o755),
+            "mode repair changed more than permissions and ctime")
+        current = read_same_fd()
+        c.require(current == original and c.signature(os.fstat(fd)) == c.signature(after)
+            and c.signature(path.lstat()) == c.signature(after)
+            and requested.resolve(strict=True) == path, "Python bytes or repaired custody changed")
+        c.create(destination / "after.bin", current)
+        record["after_bytes"] = c.reference(destination / "after.bin")
+        c.require({key: record["before_bytes"][key] for key in ("bytes", "sha256", "git_blob")}
+            == {key: record["after_bytes"][key] for key in ("bytes", "sha256", "git_blob")},
+            "original and repaired Python content hashes differ")
+        record.update(status="MODE_TIGHTENED_NOT_QUALIFIED", exact_bytes_unchanged=True,
+            only_mode_and_ctime_may_differ=True, python_bytes_changed=False,
+            library_paths_touched=False)
+        c.create(destination / "after.json", c.wire(record))
+        record["after_record"] = c.reference(destination / "after.json")
+    except BaseException as error:
+        record.update(status="FAIL", error_type=type(error).__name__, error=str(error))
+        try: record["failure_fd_stat"] = c.tool_stat(os.fstat(fd))
+        except BaseException as observation_error:
+            record["failure_fd_stat_error"] = type(observation_error).__name__ + ": " + str(observation_error)
+        raise
+    finally:
+        os.close(fd)
+    record["descriptor_closed"] = True
+    c.remaining()
+    receipt = destination / "receipt.json"
+    c.create(receipt, c.wire(record))
+    return c.reference(receipt)
 
 def controller_identity(controller, binary, files, destination):
     before = c.git_metadata(controller)
@@ -51,7 +146,15 @@ def main():
     REPORT.update(environment=environment, budgets=plan["metadata_limits"]["prepare"],
         tool_observations=c.TOOL_OBSERVATIONS, actual_generated_tree=None)
     c.require(sys.executable and shutil.which("git"), "already-installed Python and Git required")
+    repair = tighten_owned_python_mode(sys.executable, preparation, environment)
+    REPORT["python_mode_repair_receipt"] = repair
     python = c.tool(sys.executable, kind="python")
+    repaired = REPORT["python_mode_repair"]
+    c.require(python["stat"] == repaired["after"]
+        and python["path"] == repaired["resolved_path"]
+        and {key: python[key] for key in ("bytes", "sha256", "git_blob")}
+            == {key: repaired["after_bytes"][key] for key in ("bytes", "sha256", "git_blob")},
+        "original tool guard must observe the same mode-only repaired Python")
     git = c.tool(shutil.which("git"), kind="git")
     REPORT["tools"] = {"python": python, "git": git}
     REPORT["capacity"] = c.capacity(TASK)
@@ -163,6 +266,7 @@ def main():
         "manifest": c.reference(materials / "method-manifest.json"),
         "inputs": {name: c.reference(materials / info[0]) for name, info in c.INPUTS.items()},
         "generation_binding": c.reference(binding_path), "tools": {"python": python, "git": git},
+        "python_mode_repair_receipt": repair,
         "source_count": 3231, "source_bytes": 84782050, "physical_modes": {"100644": 0o600, "100755": 0o700},
         "actual_generated_tree": None, "source_controls_executed": False,
         "producer_22_objects": None, "actual_macos_result": None, "actual_android_result": None,

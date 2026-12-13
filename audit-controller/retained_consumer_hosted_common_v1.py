@@ -4,8 +4,8 @@ import base64, hashlib, json, os, platform, re, shutil, signal, stat, subprocess
 from pathlib import Path, PurePosixPath
 
 REPOSITORY = "TrillionniumFoundation/Hepta"
-BRANCH = "audit/retained-consumer-bd2-tools-a6095"
-CONTROLLER_PARENT = "68f303944298e565a22edc637fae8321262ba89f"
+BRANCH = "audit/retained-consumer-bd2-python-mode-a6095"
+CONTROLLER_PARENT = "1e3c63583ff2166d003de70f60bd9fe431b63175"
 BASE = "bd2e6a9bdb44a1a40f9eecb2eb55f3af7329c3ab"
 BASE_TREE = "ac7b49753e4df6bd04a03503cbd3432778d7bce0"
 AUTHORED_TREE = "e3465576b5e39077ec92d9f12ea087ebd6cd022f"

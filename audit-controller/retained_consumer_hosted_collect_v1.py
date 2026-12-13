@@ -44,6 +44,30 @@ def validate_metadata(task, prepared_sha, plan, plan_raw, files, payload, base, 
         and preparation["full_source_and_donor_unchanged"] is True
         and preparation["honest_private_git_identity"] is True and preparation["seconds"] <= 90,
         "original metadata preparation did not complete")
+    repair_reference = prepared["python_mode_repair_receipt"]
+    c.require(preparation["python_mode_repair_receipt"] == repair_reference
+        and repair_reference["path"] == str(task / "evidence/preparation/python-mode-repair/receipt.json"),
+        "original same-task Python mode receipt differs")
+    repair = c.parse(c.original(repair_reference))
+    c.require(repair["schema"] == "hepta.audit.fixed-owned-python-mode-repair.v1"
+        and repair["status"] == "MODE_TIGHTENED_NOT_QUALIFIED" and repair["environment"] == environment
+        and repair["chmod_attempted"] is True and repair["chmod_returned"] is True
+        and repair["descriptor_closed"] is True and repair["exact_bytes_unchanged"] is True
+        and repair["before"]["mode"] == (c.stat.S_IFREG | 0o777)
+        and repair["after"]["mode"] == (c.stat.S_IFREG | 0o755)
+        and repair["before"]["uid"] == environment["uid"] != 0
+        and repair["before"]["nlink"] == 1 and repair["after"] == prepared["tools"]["python"]["stat"],
+        "original exact0777-to0755 mode repair or actual tool binding differs")
+    for key, name in (("before_bytes", "before.bin"), ("after_bytes", "after.bin"),
+        ("before_record", "before.json"), ("after_record", "after.json")):
+        c.require(repair[key]["path"] == str(task / "evidence/preparation/python-mode-repair" / name),
+            "mode repair original escaped fixed task evidence")
+        c.original(repair[key])
+    before_python = c.original(repair["before_bytes"])
+    c.require(before_python == c.original(repair["after_bytes"])
+        and c.identity(before_python) == {key: prepared["tools"]["python"][key]
+            for key in ("bytes", "sha256", "git_blob")},
+        "mode repair original bytes differ from actual accepted Python")
     source = c.directory(Path(prepared["source"]))
     c.require(source == task / "Hepta" and prepared["source_HEAD_raw"] == c.HEAD_TEXT
         and prepared["source_HEAD_kind"] == "unborn_source_export", "source export identity is not published HEAD")
@@ -238,7 +262,10 @@ def main():
         "evidence/official-generation/generation-summary.json",
         "evidence/collection/validation-failure.json", "evidence/collection/publication-projection.json",
         "evidence/collection/candidate.patch", "evidence/collection/full-source-manifest.json",
-        "evidence/collection/consumer-source-sha256.json"):
+        "evidence/collection/consumer-source-sha256.json",
+        "evidence/preparation/python-mode-repair/before.json",
+        "evidence/preparation/python-mode-repair/after.json",
+        "evidence/preparation/python-mode-repair/receipt.json"):
         if (task / name).exists(): selected.add(name)
     generation = task / "evidence/official-generation"
     if generation.is_dir():
@@ -256,7 +283,9 @@ def main():
     for name in ("evidence/preparation/donor-before.json", "evidence/preparation/donor-after.json",
         "evidence/preparation/authored-source.json", "evidence/preparation/authored-candidate.patch",
         "evidence/official-generation/source-before.json", "evidence/official-generation/source-after.json",
-        "evidence/official-generation/contract-round-1.json", "evidence/official-generation/contract-round-2.json"):
+        "evidence/official-generation/contract-round-1.json", "evidence/official-generation/contract-round-2.json",
+        "evidence/preparation/python-mode-repair/before.bin",
+        "evidence/preparation/python-mode-repair/after.bin"):
         if (task / name).exists(): artifact_only[name] = c.reference(task / name)
     status = "PASS" if projection is not None and diagnostic is None else "FAIL"
     receipt = {"schema": "hepta.audit.retained-bd2-metadata-inline.v1", "status": status,

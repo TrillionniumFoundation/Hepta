@@ -3,8 +3,8 @@
   "enabled": true,
   "status": "FINALIZED_FOR_ONE_METADATA_RUN",
   "repository": "TrillionniumFoundation/Hepta",
-  "branch": "audit/retained-consumer-bd2-tools-a6095",
-  "controller_parent": "68f303944298e565a22edc637fae8321262ba89f",
+  "branch": "audit/retained-consumer-bd2-python-mode-a6095",
+  "controller_parent": "1e3c63583ff2166d003de70f60bd9fe431b63175",
   "controller_commit": null,
   "consumer_parent": {
     "commit": "bd2e6a9bdb44a1a40f9eecb2eb55f3af7329c3ab",
@@ -117,5 +117,57 @@
       "sha256": "15b074a09df50fb45e215fc9b451e65994b828911ecb4ac21f5a6df924126e76"
     },
     "original_failure_not_rewritten": true
+  },
+  "current_original_failure": {
+    "controller": "1e3c63583ff2166d003de70f60bd9fe431b63175",
+    "tree": "5f678462fc7897bb473a87ae99a142f8368eeae7",
+    "run": 49048104219,
+    "job": 150870322023,
+    "attempt": 1,
+    "conclusion": "failure",
+    "failed_predicate": "not before.st_mode & 0o022",
+    "actual_python_stat": {
+      "uid": 1001,
+      "gid": 1000,
+      "nlink": 1,
+      "size": 17856,
+      "mode": 33279
+    },
+    "exact_mode": "0100777",
+    "prepare_outcome": "failure",
+    "generation_outcome": "skipped",
+    "collector_outcome": "failure",
+    "artifact": {
+      "id": 16648561588,
+      "bytes": 3418,
+      "sha256": "33698247a2721689c4a85816a3997cfae485c0b7162d1931ed388d103c58e8a1",
+      "ZIP_read": false
+    },
+    "log": {
+      "bytes": 42693,
+      "sha256": "0d25652a1d832150e1d173e665f6857ead7cc1a428fee2ef6b9c7ae4533e4f7b",
+      "git_blob": "5f477117df398bd6ec85956b3782935c1bcadc59"
+    },
+    "readback": {
+      "bytes": 42191,
+      "sha256": "8f78f94d6039607b2be50fd33b77d1a74c77251a3319a5dfc17abbbbe94e9941",
+      "git_blob": "29d9562f9ce18fcca760ba2ce6e20162e8df765e"
+    },
+    "original_failure_not_rewritten": true
+  },
+  "python_mode_repair_scope": {
+    "isolated_github_hosted_only": true,
+    "exact_resolved_path": "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python3.14",
+    "owner": "current non-root real/effective UID",
+    "nlink": 1,
+    "before_mode": 33279,
+    "after_mode": 33261,
+    "one_fchmod_same_readonly_descriptor": true,
+    "only_remove_group_world_write_bits": true,
+    "original_no_022_tool_guard_unchanged": true,
+    "private_readers_unchanged": true,
+    "complete_before_after_bytes_and_stats_in_same_TASK": true,
+    "actual_next_stat_or_digest_unknown": true,
+    "qualification": false
   }
 }
