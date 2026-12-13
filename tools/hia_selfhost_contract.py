@@ -4824,6 +4824,22 @@ SOURCE_FILES = (
     'tools/hia_native_encoder_profile.py',
     'tests/test_hia_native_encoder_profile.py',
     'tests/fixtures/hia_native_encoder_source_successor_v1.json',
+    'docs/HIA_ENUM_WORKSPACE_V7.md',
+    'examples/hia_bootstrap/core_enum_workspace.hepta',
+    'examples/hia_bootstrap/core_enum_workspace_json.hepta',
+    'examples/hia_bootstrap/core_enum_workspace_materializer.hepta',
+    'hepta/hia_enum_workspace_json_native.py',
+    'tests/fixtures/hia_enum_workspace_consumer.c',
+    'tests/fixtures/hia_enum_workspace_source_successor_v1.json',
+    'tests/hia_enum_workspace_cases.py',
+    'tests/test_hia_enum_workspace_native.py',
+    'tests/test_hia_enum_workspace_native_profile.py',
+    'tools/build_hia_enum_workspace.py',
+    'tools/generate_hia_enum_workspace.py',
+    'tools/generate_hia_enum_workspace_json.py',
+    'tools/generate_hia_enum_workspace_materializer.py',
+    'tools/hia_enum_workspace_native_profile.py',
+    'tools/hia_enum_workspace_source_successor.py',
 )
 
 
