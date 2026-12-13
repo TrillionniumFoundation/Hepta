@@ -1,0 +1,356 @@
+{
+  "schema": "hepta.audit.host048-sudo-canonical.independent-static-review.v1",
+  "reviewer": "backend_selfhost_audit",
+  "status": "NO_CONFIRMED_STATIC_BLOCKER_IN_REVIEWED_INCREMENT",
+  "conclusion": "The requested alias-to-canonical correction preserves the original trusted-file and formal producer boundaries. No confirmed first-run blocker was identified in the reviewed increment. This is a disabled static source review, not a sudo capability observation or a successful preparation/producer run.",
+  "basis": {
+    "bundle": {
+      "bytes": 592890,
+      "sha256": "aed5c7b16142d062f485653b84fc63960eeb662aa6870dbb4e6fdc5030935bf3",
+      "git_blob": "11ef67e8de31cf1874ada623e8ff504bed6fa45e"
+    },
+    "strict_patch": {
+      "bytes": 15625,
+      "sha256": "505b3fa5ec088453c8676b400bcd1204c190e291a8abaaa7e40e25077066f84f",
+      "git_blob": "2429948414f5373de084b25241c8c5c86b927746"
+    },
+    "original_controller": {
+      "commit": "647fb5848a9d0bc9b0f9d4841f8fafcd89d061f6",
+      "tree": "12ba1db973a27b61c964a6291ebb74d2277e8f79"
+    },
+    "proposed_disabled_controller_tree": "2390b2f07aed3dc5d06bdf81e507e037ecab5336",
+    "proposed_branch": "audit/048-six-owner-platform-subjects-sudo-canonical-a6095",
+    "unchanged_product": {
+      "commit": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+      "tree": "146b81935adce50218282855464ccdf1cb8f92ec",
+      "files": 3214,
+      "bytes": 83994755
+    },
+    "actual_parent_commit_API": {
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/647fb5848a9d0bc9b0f9d4841f8fafcd89d061f6",
+      "bytes": 1246,
+      "sha256": "fdc35bcc5fb41d509511ea4beda181e6d1837cc723c9103435ba8aafc81d8462",
+      "git_blob": "1d5999b6ce9a85451291909aca0772567d51448e"
+    },
+    "actual_parent_tree_API": {
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/12ba1db973a27b61c964a6291ebb74d2277e8f79?recursive=1",
+      "bytes": 4006,
+      "sha256": "c57d40abbfe9ead2ef40197dcbf3f2f7820c5d3a17e9e802c6489d97cb006376",
+      "git_blob": "420702de5cea8e55102cecc9591219dbb0ec7e72",
+      "truncated": false,
+      "entries": 15,
+      "files": 12
+    },
+    "original_failure_bundle": {
+      "git_blob": "64c742655994ff5547b1bd804a172e595b4126fc",
+      "bytes": 1154732,
+      "sha256": "0ac7abdf36d9da3a557d45fcc2030ac5573d03c7279d65b68b8028d7c2f145ca"
+    },
+    "original_summary": {
+      "bytes": 8073,
+      "sha256": "eeba501befe89fa2d33709d8e32d9bf29f7405c56fab1f951bd0de528ea7e088",
+      "git_blob": "994c24193458e41a98c1cad8e5f1d0c93c994910"
+    }
+  },
+  "strict_checks": {
+    "full_bundle_readback_hash_verified": true,
+    "all_12_before_and_after_texts_size_SHA256_Git_verified": true,
+    "actual_parent_commit_and_complete_tree_independently_GET": true,
+    "every_before_matches_actual_parent_mode_blob_size": true,
+    "before_tree_recomputed": "12ba1db973a27b61c964a6291ebb74d2277e8f79",
+    "after_tree_recomputed": "2390b2f07aed3dc5d06bdf81e507e037ecab5336",
+    "changed_files": [
+      {
+        "path": ".github/workflows/048-platform-subjects-a6095.yml",
+        "hunks": 3,
+        "before": {
+          "bytes": 4348,
+          "sha256": "3889d4bb684acfbca064f78b7cb0fdc08c432233ec251cd2ed23b2b465423d6e",
+          "git_blob": "429d8837a3d7780767377e315cd18ed4e0679625"
+        },
+        "after": {
+          "bytes": 4360,
+          "sha256": "a60fae57d57de90bffba15a73268958fef6a340edd52fdd165eef9a5879835c1",
+          "git_blob": "c034c07a042bce25b2951fc59c9e8e53d71fd62f"
+        }
+      },
+      {
+        "path": "audit-controller/hosted-materials-input.json",
+        "hunks": 3,
+        "before": {
+          "bytes": 43835,
+          "sha256": "19a9c149e88c2aabbce70211b554029dafe809dce29a6d49368d603383658c84",
+          "git_blob": "e661ed5d4cc952669be6d822e66fb53eb2de43e2"
+        },
+        "after": {
+          "bytes": 43836,
+          "sha256": "8bcecd449608343b41ccabe6cace9c8eab99a4545525a3312e797175e28c070b",
+          "git_blob": "8c40809c057def45f8bc7bf75cd3ea5cbe43879c"
+        }
+      },
+      {
+        "path": "audit-controller/prepare_platform_hosted.py",
+        "hunks": 6,
+        "before": {
+          "bytes": 54413,
+          "sha256": "95e7f14196238bed67dd72a80c3a97578aeaacb1b6bd65af513c2e7b044e9c64",
+          "git_blob": "c948a3539479c85fed640e817f67222fde27990d"
+        },
+        "after": {
+          "bytes": 55312,
+          "sha256": "a3c1ce6f100bff1308568ccaf25e8f06d6e1b26202b5757353b1653340210953",
+          "git_blob": "837ca06a83d2a921d7bcd0de6dc82f1de24e0a6f"
+        }
+      },
+      {
+        "path": "audit-controller/provision_hosted_python.py",
+        "hunks": 5,
+        "before": {
+          "bytes": 11437,
+          "sha256": "baea557962bb88ad1ad07d91ae541b8feccae3e6ec6c1a4d2d2675be7022217b",
+          "git_blob": "b513caf93b2d06ab404160068bc2f58f7ab841b6"
+        },
+        "after": {
+          "bytes": 15547,
+          "sha256": "96fc9d39493585803a905238d5663189ef5e075ca23ed36f010aad974a7e8f87",
+          "git_blob": "6136321e74c3055dcfe0a0bbbbc6c3b3051273fa"
+        }
+      }
+    ],
+    "total_hunks": 17,
+    "all_8_unchanged": [
+      "audit-controller/bind_platform_producer.py",
+      "audit-controller/collect_platform_subjects.py",
+      "audit-controller/input-spec.template.json",
+      "audit-controller/methods.json",
+      "audit-controller/platform_producer_common.py",
+      "audit-controller/platform_producer_entry.py",
+      "audit-controller/retained_subjects.py",
+      "audit-controller/run_platform_producer.py"
+    ],
+    "formal_six_and_methods_manifest_exact": true,
+    "fixed_input_semantic_delta": [
+      {
+        "path": "/enabled",
+        "before": true,
+        "after": false
+      },
+      {
+        "path": "/prepare_sha256",
+        "before": "95e7f14196238bed67dd72a80c3a97578aeaacb1b6bd65af513c2e7b044e9c64",
+        "after": "a3c1ce6f100bff1308568ccaf25e8f06d6e1b26202b5757353b1653340210953"
+      },
+      {
+        "path": "/python_provision_helper_sha256",
+        "before": "baea557962bb88ad1ad07d91ae541b8feccae3e6ec6c1a4d2d2675be7022217b",
+        "after": "96fc9d39493585803a905238d5663189ef5e075ca23ed36f010aad974a7e8f87"
+      }
+    ],
+    "source_prepare_helper_hash_chain": true,
+    "double_disabled": true
+  },
+  "read_scope": {
+    "full_read": [
+      "Complete 15,625-byte / four-path / 17-hunk strict delta.",
+      "Complete new 15,547-byte provision_hosted_python.py.",
+      "Complete disabled 4,360-byte workflow and fixed-input delta.",
+      "Original 8,073-byte preparation summary embedded in the bundle, with its exact raw size/SHA/Git identity independently verified."
+    ],
+    "focused_context": [
+      "prepare_platform_hosted.py imports/constants; complete original command() supervision and prepare_python_environment(), including early failure, complete before/after bytes, root request/report, original trusted guard and finally evidence.",
+      "prepare main's exact controller-parent/source/environment/materialization/final-publication join and deadline handling.",
+      "Unchanged platform_producer_common.read_file/exact_ref/save file custody branches.",
+      "Original formal owner/worker/entry/collector budget call sites; all six complete file bytes and methods manifest independently compared."
+    ],
+    "not_repeated": "The 26-member original ZIP was not retrieved or decoded again. Full formal producer algorithms and unchanged artifact-supply logic were not given another broad semantic audit."
+  },
+  "original_outcome": {
+    "source_run": 49056982464,
+    "source_job": 150899341103,
+    "status": "FAIL",
+    "failed_stage": "preparation",
+    "producer_skipped": true,
+    "actual_recorded_reason": "read_file('/usr/bin/sudo', trusted_python=True) rejected because the requested path did not equal its strict resolved path.",
+    "actual_requested_lstat_kind": "root-owned symlink",
+    "original_target_readlink_and_canonical_target": "NOT_RECORDED; no target is inferred by this review",
+    "privileged_operation_requested": false,
+    "actual_sudo_root_observed": null,
+    "new_worker_calls": 0,
+    "historical_earlier_failure": "Older composite custody failures without stat remain UNKNOWN; this later recorded alias failure is not retroactively assigned to them.",
+    "raw_preservation": "The original summary string was hashed before parsing. Large nanosecond stat values are retained in the raw source and are not reserialized or used as safe-number evidence here."
+  },
+  "security_and_correctness_checks": [
+    {
+      "area": "Fixed requested name and observed canonical target",
+      "findings": [
+        "observe_sudo_alias always starts from literal /usr/bin/sudo; callers cannot supply a new requested path.",
+        "The requested lstat must be root-owned and regular or symlink; a link is read as actually observed, bounded, and retained with full lstat.",
+        "Strict realpath supplies the actual normalized absolute target, with bounded length. The target is not predicted from older evidence.",
+        "Requested and canonical ancestor directories must be actual canonical root-owned directories without group/world write; their device/inode/mode/UID/GID keys and full trace stats are retained.",
+        "The requested lstat/link/realpath and ancestor keys are checked again before observation returns."
+      ]
+    },
+    {
+      "area": "Original trusted read remains authoritative",
+      "findings": [
+        "prepare passes the observed canonical sudo filename through the unchanged common read_file(... trusted_python=True), not through a weaker observation or dependency class.",
+        "That original function still requires a canonical nonsymlink path, root-owned regular bounded file, no 022 write bits, O_NOFOLLOW, stable pre-open/fstat/path identity and full byte hash.",
+        "Executable mode is additionally required. Canonical alias resolution does not itself establish actual sudo authorization.",
+        "The whole common file is byte-identical, including ordinary private source/evidence guards and dependency behavior."
+      ]
+    },
+    {
+      "area": "Exact request and child join",
+      "findings": [
+        "prepare re-observes the same alias binding immediately before recording the request; argv uses only the validated actual canonical executable.",
+        "The request contains original exact target, caller UID, monotonic deadline, before file, bootstrap file, canonical sudo file and the complete requested/canonical alias binding.",
+        "The bounded root child accepts exactly the declared request keys, literal target, positive caller UID, actual UID/EUID0 and matching SUDO_UID; isolated /usr/bin/python3.14 bootstrap and absence of GitHub credential variables remain required.",
+        "Before any Python-file mutation, root_tool independently resolves the fixed requested sudo name, matches the whole supplied alias record and actual file path, captures the canonical file, and matches its complete original byte/stat identity.",
+        "Alias binding is checked again after root-tool capture, and the same binding is emitted into the actual child report and required by prepare."
+      ]
+    },
+    {
+      "area": "Directory descriptors and target custody",
+      "findings": [
+        "Dynamic sudo_path is accepted only when it equals the current strict realpath of the fixed SUDO constant. Other original capture paths retain their fixed allowlist.",
+        "The helper opens canonical ancestors and file via the existing directory-FD chain using O_NOFOLLOW and O_DIRECTORY; canonical sudo parent descriptors additionally require root ownership and non022 mode.",
+        "check_anchor still compares held descriptors to relative and absolute names, directory keys, named file and FD identity. read_open still verifies complete byte length/hash and unchanged pre/post metadata.",
+        "prepare later reads bootstrap/canonical sudo again through the original trusted guard and requires exact identity equality, then re-observes the alias binding.",
+        "The checks assume a trusted runner/root-owned namespace; they do not claim an atomic guarantee against arbitrary concurrent privileged namespace or mount replacement."
+      ]
+    },
+    {
+      "area": "Only previously authorized fixed Python narrowing",
+      "findings": [
+        "The mutation target remains literal /opt/hostedtoolcache/Python/3.14.10/x64/bin/python3.14, and only an actual isolated GitHub-hosted runner/current-UID-or-root single-link 0755/0757/0775/0777 file can enter mutation.",
+        "The complete before bytes/stat and closed-environment interpreter probe are retained first. No prior run's actual tool ownership or capability is inherited.",
+        "The target-opening/mutation/finally tail is byte-identical to the old helper: same FD, only UID0 and removal of 022, no content/path/library/source write, no widening rollback.",
+        "After bytes must equal before bytes; only the permitted UID/mode/ctime changes are accepted, resulting mode0755. Parent requires the exact operation sequence, full child/parent after match and the unchanged formal trusted_python guard."
+      ]
+    },
+    {
+      "area": "Failure evidence and cleanup",
+      "findings": [
+        "Alias observations are populated into state traces before subsequent guards, and prepare finally retains python-environment.original.json on a failure.",
+        "The original command supervisor is byte-identical: 10-second command bound, reserved 3-second group cleanup, latest nonNone cumulative timeout stdout/stderr preserved, no retry.",
+        "The supervisor records whole_descendant_cleanup_proved=false; neither a process-group capture nor a transport return is presented as whole-descendant ownership proof.",
+        "The helper catches failures, retains any started/returned metadata operation and final FD/name observations, closes held descriptors, emits original cumulative JSON and checks the original deadline after its final flush.",
+        "Parent tries to capture the actual post-operation Python file within the same deadline even after child failure; a partial mutation or missing after evidence cannot become prepared success.",
+        "Workflow always archives available originals and its final guard requires actual prepare and produce outcomes. continue-on-error does not turn an underlying failure into acceptance."
+      ]
+    },
+    {
+      "area": "Controller provenance and scope",
+      "findings": [
+        "The new controller requires sole parent exact failed647fb, while source checkout remains exact048/146b, 3214 files and83,994,755 bytes.",
+        "The new branch is distinct; input enabled=false and workflow if:false keep this author checkpoint disabled.",
+        "Input differences are only the disabled flag and new prepare/helper hashes. Original artifact/54-material/nested/source pins remain unchanged; new python observations remain null.",
+        "All eight unchanged files, including six formal methods, input template and methods.json, are byte-identical. No native owner budget or formal admission is altered."
+      ]
+    }
+  ],
+  "unchanged_function_evidence": [
+    {
+      "name": "require",
+      "body_equal_excluding_separator_blank_lines": true
+    },
+    {
+      "name": "check",
+      "body_equal_excluding_separator_blank_lines": true
+    },
+    {
+      "name": "identity",
+      "body_equal_excluding_separator_blank_lines": true
+    },
+    {
+      "name": "wire",
+      "body_equal_excluding_separator_blank_lines": true
+    },
+    {
+      "name": "directory_key",
+      "body_equal_excluding_separator_blank_lines": true
+    },
+    {
+      "name": "check_anchor",
+      "body_equal_excluding_separator_blank_lines": true
+    },
+    {
+      "name": "read_open",
+      "body_equal_excluding_separator_blank_lines": true
+    },
+    {
+      "name": "close_anchor",
+      "body_equal_excluding_separator_blank_lines": true
+    },
+    {
+      "name": "interrupted",
+      "body_equal_excluding_separator_blank_lines": true
+    }
+  ],
+  "original_command_supervisor_byte_equal": true,
+  "original_mutation_and_cleanup_tail_byte_equal": true,
+  "formal_methods": {
+    "platform_producer_common.py": {
+      "bytes": 30847,
+      "sha256": "484c075c54b91f7a8510a9c4bf553525cf2374656bcfe8914e0a26ff4a335151"
+    },
+    "bind_platform_producer.py": {
+      "bytes": 5307,
+      "sha256": "e4d6019dffcd376715cedda272e9191134a560b51897ca61f1f27b75d9d58f3c"
+    },
+    "run_platform_producer.py": {
+      "bytes": 30922,
+      "sha256": "c1bfb95a27a02e93555d618fad037c6051a3487387c1f59d345f1a260b97367e"
+    },
+    "collect_platform_subjects.py": {
+      "bytes": 12956,
+      "sha256": "da1cac78af485397ea233b06ac3d256f192474894d1111f888d46fd0f2cedecc"
+    },
+    "platform_producer_entry.py": {
+      "bytes": 16503,
+      "sha256": "07d376c2ecf56a5000cfc220a17af441cc46623ac1b05848c8fbea88bd5857c9"
+    },
+    "retained_subjects.py": {
+      "bytes": 36209,
+      "sha256": "c1afb92deb106438943b552c2fc54593c0d038f22f909de112ace129e917d3c8"
+    }
+  },
+  "budgets": {
+    "preparation_seconds": 90,
+    "metadata_command_seconds": 10,
+    "metadata_capture_cleanup_seconds": 3,
+    "root_request_character_limit": 16384,
+    "helper_file_bytes_limit": 33554432,
+    "target_formal_seconds_each": 180,
+    "target_formal_cleanup_seconds_each": 3,
+    "worker_command_seconds": 20,
+    "target_transport_seconds": 210,
+    "entry_seconds": 660,
+    "collector_seconds": 90,
+    "existing_archive_seconds": 60,
+    "widened": false
+  },
+  "remaining_actual_evidence": [
+    "Actual new runner requested alias/link/canonical target/ancestor trace and full trusted canonical sudo identity.",
+    "Actual sudo authorization and child UID/EUID/SUDO_UID, original request and report, complete target before/after bytes and stat.",
+    "Authoritative preparation/producer terminal status and all original formal owner chains; disabled review does not establish them."
+  ],
+  "execution": {
+    "Git_reads": true,
+    "pure_V8_hash_and_strict_replay": true,
+    "unreferenced_review_blob_only": true,
+    "h": 0,
+    "shell": 0,
+    "Python_AST": 0,
+    "Python_import": 0,
+    "permission_changes": 0,
+    "sudo": 0,
+    "producer": 0,
+    "tests": 0,
+    "cold": 0,
+    "native": 0,
+    "solver": 0,
+    "CI": 0,
+    "ref": 0
+  }
+}

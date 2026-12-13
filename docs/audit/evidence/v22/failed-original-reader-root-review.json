@@ -1,0 +1,777 @@
+{
+  "schema": "hepta.audit.two-failed-original-reader-root-review.v1",
+  "status": "METHOD_STATIC_REVIEW_AND_115_PURE_V8_CONTROLS_PASS_ACTUAL_READBACK_PENDING",
+  "author": {
+    "key": "typed_failed_original_decoder_author",
+    "git_blob": "df7d93ef3741d1f0c0a5e7ebae65dd58452ce92d",
+    "bytes": 250183,
+    "sha256": "98bae0341e3f967bc52829f406633c58c8a26785bd90203fa425a670c1b0a426"
+  },
+  "independent": {
+    "git_blob": "2a09e23d991b1f2f9aca46f26b0532a16b553cbf",
+    "bytes": 16317,
+    "sha256": "479dbcc28a73fb862c4829cac1e208dd86ceac3a4d159990885b89729b6a9bbc"
+  },
+  "root_read_scope": {
+    "full_production_source_bytes": 44712,
+    "full_controls_source_bytes": 33484,
+    "complete_README_and_peer": true,
+    "all_four_dependencies_byte_equal_previously_reviewed_root_sources": true,
+    "all_fixed_actual_carrier_blobs_independently_fetched_and_exact": true,
+    "all_source_file_bytes_SHA256_Git_verified": true
+  },
+  "reader": {
+    "path": "failed_original_case_reader_v1.js",
+    "bytes": 44712,
+    "sha256": "8dc9467ef5eba601a41bc95a0aaf04325e3e292a0c84e201f66dca5634852eb4",
+    "git_blob": "2e30b972f4c70c99f6ea6df30881896dc0596c9b"
+  },
+  "controls": {
+    "path": "failed_original_case_reader_controls_v1.js",
+    "bytes": 33484,
+    "sha256": "a565e578b960fbce437ed9b4a0620585ed800d9ab2829d12d53c4b5f895ec87a",
+    "git_blob": "53a90e3a6e1f50ec5e57f6ef427b956a710da5ca"
+  },
+  "root_independent_execution": {
+    "time": {
+      "started": {
+        "current_time": "2026-12-13 07:02:31 UTC"
+      },
+      "ended": {
+        "current_time": "2026-12-13 07:02:59 UTC"
+      }
+    },
+    "schema": "hepta.audit.failed-original-reader-synthetic-controls.v1",
+    "synthetic_only": true,
+    "original_log_reads": 0,
+    "original_artifact_reads": 0,
+    "qualification_runs": 0,
+    "carrier_source_unchanged": true,
+    "controls": 115,
+    "passed": 115,
+    "accepted_fixtures": 9,
+    "rejected_fixtures": 106,
+    "results": [
+      {
+        "name": "native bounded originals and exact APIs",
+        "expected": "accept-scoped-readback-only",
+        "observed": "accepted",
+        "pass": true
+      },
+      {
+        "name": "keyword raw owner with nested hash-only",
+        "expected": "accept-scoped-readback-only",
+        "observed": "accepted",
+        "pass": true
+      },
+      {
+        "name": "native own success while other case and total run fail",
+        "expected": "accept-scoped-readback-only",
+        "observed": "accepted",
+        "pass": true
+      },
+      {
+        "name": "keyword own success while other case and total run fail",
+        "expected": "accept-scoped-readback-only",
+        "observed": "accepted",
+        "pass": true
+      },
+      {
+        "name": "native completed while other case and overall run remain in progress",
+        "expected": "accept-scoped-readback-only",
+        "observed": "accepted",
+        "pass": true
+      },
+      {
+        "name": "native completed before second case appears in complete current API collection",
+        "expected": "accept-scoped-readback-only",
+        "observed": "accepted",
+        "pass": true
+      },
+      {
+        "name": "one line-leading BOM plus timestamps and CRLF",
+        "expected": "accept-scoped-readback-only",
+        "observed": "accepted",
+        "pass": true
+      },
+      {
+        "name": "optional nested original absent",
+        "expected": "accept-scoped-readback-only",
+        "observed": "accepted",
+        "pass": true
+      },
+      {
+        "name": "only one nonempty native diagnostic required",
+        "expected": "accept-scoped-readback-only",
+        "observed": "accepted",
+        "pass": true
+      },
+      {
+        "name": "disabled actual binding",
+        "expected": "reject",
+        "observed": "Failed original framing: actual carrier binding disabled or missing",
+        "pass": true
+      },
+      {
+        "name": "unknown actual job not prefilled",
+        "expected": "reject",
+        "observed": "Failed original framing: actual carrier run/job/attempt",
+        "pass": true
+      },
+      {
+        "name": "wrong selected case",
+        "expected": "reject",
+        "observed": "Failed original framing: one fixed original case",
+        "pass": true
+      },
+      {
+        "name": "wrong controller commit",
+        "expected": "reject",
+        "observed": "Failed original framing: fixed carrier source",
+        "pass": true
+      },
+      {
+        "name": "wrong controller tree",
+        "expected": "reject",
+        "observed": "Failed original framing: fixed carrier source",
+        "pass": true
+      },
+      {
+        "name": "rerun attempt rejected",
+        "expected": "reject",
+        "observed": "Failed original framing: actual carrier run/job/attempt",
+        "pass": true
+      },
+      {
+        "name": "wrong input SHA binding",
+        "expected": "reject",
+        "observed": "Failed original framing: fixed input/method binding",
+        "pass": true
+      },
+      {
+        "name": "wrong method SHA binding",
+        "expected": "reject",
+        "observed": "Failed original framing: fixed input/method binding",
+        "pass": true
+      },
+      {
+        "name": "changed input raw with honest new hash",
+        "expected": "reject",
+        "observed": "Failed original framing: fixed raw identity fixed input",
+        "pass": true
+      },
+      {
+        "name": "changed method raw with honest new hash",
+        "expected": "reject",
+        "observed": "Failed original framing: fixed raw identity fixed method",
+        "pass": true
+      },
+      {
+        "name": "changed workflow raw with honest new hash",
+        "expected": "reject",
+        "observed": "Failed original framing: fixed raw identity fixed workflow",
+        "pass": true
+      },
+      {
+        "name": "mismatched raw checksum",
+        "expected": "reject",
+        "observed": "Failed original framing: raw identity original carrier job log",
+        "pass": true
+      },
+      {
+        "name": "transport error is not original log",
+        "expected": "reject",
+        "observed": "Failed original framing: complete raw record original carrier job log",
+        "pass": true
+      },
+      {
+        "name": "omitted isError provenance",
+        "expected": "reject",
+        "observed": "Failed original framing: original log provenance",
+        "pass": true
+      },
+      {
+        "name": "wrong log job provenance",
+        "expected": "reject",
+        "observed": "Failed original framing: original log provenance",
+        "pass": true
+      },
+      {
+        "name": "wrong API endpoint",
+        "expected": "reject",
+        "observed": "Failed original framing: exact API URL carrier jobs",
+        "pass": true
+      },
+      {
+        "name": "carrier source commit parent changed",
+        "expected": "reject",
+        "observed": "Failed original framing: sole controller parent",
+        "pass": true
+      },
+      {
+        "name": "carrier source tree changed",
+        "expected": "reject",
+        "observed": "Failed original framing: source commit/tree carrier",
+        "pass": true
+      },
+      {
+        "name": "carrier run identity mismatches binding",
+        "expected": "reject",
+        "observed": "Failed original framing: actual carrier run binding",
+        "pass": true
+      },
+      {
+        "name": "carrier repository mismatch",
+        "expected": "reject",
+        "observed": "Failed original framing: carrier repository/workflow",
+        "pass": true
+      },
+      {
+        "name": "carrier workflow path mismatch",
+        "expected": "reject",
+        "observed": "Failed original framing: carrier repository/workflow",
+        "pass": true
+      },
+      {
+        "name": "queued carrier inconsistent with own completed job",
+        "expected": "reject",
+        "observed": "Failed original framing: actual carrier run state",
+        "pass": true
+      },
+      {
+        "name": "incomplete jobs collection",
+        "expected": "reject",
+        "observed": "Failed original framing: complete observed case-job API collection",
+        "pass": true
+      },
+      {
+        "name": "duplicate jobs rejected",
+        "expected": "reject",
+        "observed": "Failed original framing: unique job collection",
+        "pass": true
+      },
+      {
+        "name": "selected successful marker cannot override failed job",
+        "expected": "reject",
+        "observed": "Failed original framing: selected case job succeeded",
+        "pass": true
+      },
+      {
+        "name": "case cannot borrow other successful job ID",
+        "expected": "reject",
+        "observed": "Failed original framing: unique selected case job",
+        "pass": true
+      },
+      {
+        "name": "failed reader step rejected",
+        "expected": "reject",
+        "observed": "Failed original framing: successful final carrier step Recover only fixed original failure records",
+        "pass": true
+      },
+      {
+        "name": "failed upload step rejected",
+        "expected": "reject",
+        "observed": "Failed original framing: successful final carrier step Retain originals and read-only transport provenance",
+        "pass": true
+      },
+      {
+        "name": "duplicate reader step rejected",
+        "expected": "reject",
+        "observed": "Failed original framing: unique carrier step Recover only fixed original failure records",
+        "pass": true
+      },
+      {
+        "name": "original run FAIL cannot be replaced by success",
+        "expected": "reject",
+        "observed": "Failed original framing: original failures remain failures",
+        "pass": true
+      },
+      {
+        "name": "original job FAIL cannot be replaced by success",
+        "expected": "reject",
+        "observed": "Failed original framing: original failures remain failures",
+        "pass": true
+      },
+      {
+        "name": "original API run mismatch",
+        "expected": "reject",
+        "observed": "Failed original framing: original run identity",
+        "pass": true
+      },
+      {
+        "name": "original API job mismatch",
+        "expected": "reject",
+        "observed": "Failed original framing: original job identity",
+        "pass": true
+      },
+      {
+        "name": "wrong original artifact identity",
+        "expected": "reject",
+        "observed": "Failed original framing: fixed original artifact API",
+        "pass": true
+      },
+      {
+        "name": "wrong original artifact digest",
+        "expected": "reject",
+        "observed": "Failed original framing: fixed original artifact API",
+        "pass": true
+      },
+      {
+        "name": "wrong original artifact size",
+        "expected": "reject",
+        "observed": "Failed original framing: fixed original artifact API",
+        "pass": true
+      },
+      {
+        "name": "expired original artifact",
+        "expected": "reject",
+        "observed": "Failed original framing: fixed original artifact API",
+        "pass": true
+      },
+      {
+        "name": "wrong original workflow tree",
+        "expected": "reject",
+        "observed": "Failed original framing: source commit/tree original workflow",
+        "pass": true
+      },
+      {
+        "name": "wrong published source tree",
+        "expected": "reject",
+        "observed": "Failed original framing: source commit/tree original product or known checkout",
+        "pass": true
+      },
+      {
+        "name": "wrong prior-log checkout tree",
+        "expected": "reject",
+        "observed": "Failed original framing: source commit/tree original product or known checkout",
+        "pass": true
+      },
+      {
+        "name": "original required failed step cannot be made green",
+        "expected": "reject",
+        "observed": "Failed original framing: original step outcome Run original Native6 under 150 command and 180 whole seconds plus 3 cleanup",
+        "pass": true
+      },
+      {
+        "name": "original upload must actually succeed",
+        "expected": "reject",
+        "observed": "Failed original framing: original step outcome Preserve keyword-module candidate evidence",
+        "pass": true
+      },
+      {
+        "name": "duplicate original required step",
+        "expected": "reject",
+        "observed": "Failed original framing: unique original step Separate keyword-module native delivery controls",
+        "pass": true
+      },
+      {
+        "name": "duplicate JSON key in original API",
+        "expected": "reject",
+        "observed": "Failed original framing: duplicate JSON key original API original-run-attempt",
+        "pass": true
+      },
+      {
+        "name": "result cannot infer unobserved native checkout",
+        "expected": "reject",
+        "observed": "Failed original framing: fixed result/API field observed_actual_checkout_from_prior_log",
+        "pass": true
+      },
+      {
+        "name": "result raw step copied incorrectly",
+        "expected": "reject",
+        "observed": "Failed original framing: original raw API step/result join",
+        "pass": true
+      },
+      {
+        "name": "result source identities incomplete",
+        "expected": "reject",
+        "observed": "Failed original framing: exact source commit records",
+        "pass": true
+      },
+      {
+        "name": "missing final terminal",
+        "expected": "reject",
+        "observed": "Failed original framing: complete original frames and both final records",
+        "pass": true
+      },
+      {
+        "name": "missing result",
+        "expected": "reject",
+        "observed": "Failed original framing: unique terminal after result",
+        "pass": true
+      },
+      {
+        "name": "missing original END",
+        "expected": "reject",
+        "observed": "Failed original framing: unique ordered fixed frame path",
+        "pass": true
+      },
+      {
+        "name": "duplicate original BEGIN",
+        "expected": "reject",
+        "observed": "Failed original framing: unique ordered fixed frame path",
+        "pass": true
+      },
+      {
+        "name": "overlap next offset",
+        "expected": "reject",
+        "observed": "Failed original framing: exact next offset",
+        "pass": true
+      },
+      {
+        "name": "short nonfinal chunk",
+        "expected": "reject",
+        "observed": "Failed original framing: exact chunk size",
+        "pass": true
+      },
+      {
+        "name": "noncanonical base64 alphabet",
+        "expected": "reject",
+        "observed": "BASE64_ALPHABET_OR_PADDING",
+        "pass": true
+      },
+      {
+        "name": "full raw bytes differ from BEGIN hash",
+        "expected": "reject",
+        "observed": "Failed original framing: full original bytes/SHA/Git blob",
+        "pass": true
+      },
+      {
+        "name": "END identity differs",
+        "expected": "reject",
+        "observed": "Failed original framing: unchanged END header",
+        "pass": true
+      },
+      {
+        "name": "unknown original frame path",
+        "expected": "reject",
+        "observed": "Failed original framing: unique ordered fixed frame path",
+        "pass": true
+      },
+      {
+        "name": "extra selected header field",
+        "expected": "reject",
+        "observed": "Failed original framing: exact keys selected original header",
+        "pass": true
+      },
+      {
+        "name": "two line-leading BOMs rejected",
+        "expected": "reject",
+        "observed": "Failed original framing: malformed reserved marker line",
+        "pass": true
+      },
+      {
+        "name": "reserved marker with malformed timestamp rejected",
+        "expected": "reject",
+        "observed": "Failed original framing: malformed reserved marker line",
+        "pass": true
+      },
+      {
+        "name": "unknown reserved frame marker",
+        "expected": "reject",
+        "observed": "Failed original framing: unexpected reserved marker HIA_ORIGINAL_BYTES_UNKNOWN",
+        "pass": true
+      },
+      {
+        "name": "mixed reserved result schema",
+        "expected": "reject",
+        "observed": "Failed original framing: exact carrier schemas",
+        "pass": true
+      },
+      {
+        "name": "duplicate result",
+        "expected": "reject",
+        "observed": "Failed original framing: unique result after complete frames",
+        "pass": true
+      },
+      {
+        "name": "bytes after terminal",
+        "expected": "reject",
+        "observed": "Failed original framing: no original bytes after result/terminal",
+        "pass": true
+      },
+      {
+        "name": "duplicate protocol key",
+        "expected": "reject",
+        "observed": "Failed original framing: duplicate JSON key protocol row",
+        "pass": true
+      },
+      {
+        "name": "extra result field rejected",
+        "expected": "reject",
+        "observed": "Failed original framing: exact keys complete result",
+        "pass": true
+      },
+      {
+        "name": "stale transport error cannot coexist with COMPLETE",
+        "expected": "reject",
+        "observed": "Failed original framing: exact keys complete result",
+        "pass": true
+      },
+      {
+        "name": "raw selection aggregate exceeds fixed512KiB",
+        "expected": "reject",
+        "observed": "Failed original framing: declared raw aggregate",
+        "pass": true
+      },
+      {
+        "name": "single raw selection exceeds its128KiB",
+        "expected": "reject",
+        "observed": "Failed original framing: exact raw member header",
+        "pass": true
+      },
+      {
+        "name": "required keyword original missing",
+        "expected": "reject",
+        "observed": "Failed original framing: only optional original may be absent",
+        "pass": true
+      },
+      {
+        "name": "all diagnostics empty rejects recovery acceptance",
+        "expected": "reject",
+        "observed": "Failed original framing: required diagnostic original preserved",
+        "pass": true
+      },
+      {
+        "name": "result row presence differs from frame",
+        "expected": "reject",
+        "observed": "Failed original framing: selected directory presence",
+        "pass": true
+      },
+      {
+        "name": "selected directory size mismatch",
+        "expected": "reject",
+        "observed": "Failed original framing: selected directory/member binding",
+        "pass": true
+      },
+      {
+        "name": "CRC must match raw despite mutually consistent reported CRCs",
+        "expected": "reject",
+        "observed": "Failed original framing: independent returned member CRC",
+        "pass": true
+      },
+      {
+        "name": "hash-only member may not claim raw bytes",
+        "expected": "reject",
+        "observed": "Failed original framing: hash-only original has no framed byte claim",
+        "pass": true
+      },
+      {
+        "name": "hash-only member has no reader path",
+        "expected": "reject",
+        "observed": "Failed original framing: exact keys present original member",
+        "pass": true
+      },
+      {
+        "name": "invented hash-only frame rejected",
+        "expected": "reject",
+        "observed": "Failed original framing: unique ordered fixed frame path",
+        "pass": true
+      },
+      {
+        "name": "central descriptor is not inline bytes",
+        "expected": "reject",
+        "observed": "Failed original framing: unframed central observation boundary",
+        "pass": true
+      },
+      {
+        "name": "central denominator not inferred",
+        "expected": "reject",
+        "observed": "Failed original framing: unframed central observation boundary",
+        "pass": true
+      },
+      {
+        "name": "central complete CRC claim forbidden",
+        "expected": "reject",
+        "observed": "Failed original framing: unframed central observation boundary",
+        "pass": true
+      },
+      {
+        "name": "root list duplicate rejected",
+        "expected": "reject",
+        "observed": "Failed original framing: bounded reported archive roots",
+        "pass": true
+      },
+      {
+        "name": "raw plus APIs tally mismatch",
+        "expected": "reject",
+        "observed": "Failed original framing: selected raw original count",
+        "pass": true
+      },
+      {
+        "name": "HTTP raw body digest mismatch",
+        "expected": "reject",
+        "observed": "Failed original framing: exact original API HTTP/raw-body binding",
+        "pass": true
+      },
+      {
+        "name": "HTTP original endpoint mismatch",
+        "expected": "reject",
+        "observed": "Failed original framing: exact original API HTTP/raw-body binding",
+        "pass": true
+      },
+      {
+        "name": "HTTP retry claim rejected",
+        "expected": "reject",
+        "observed": "Failed original framing: exact original API HTTP/raw-body binding",
+        "pass": true
+      },
+      {
+        "name": "HTTP request order fixed",
+        "expected": "reject",
+        "observed": "Failed original framing: exact original API HTTP/raw-body binding",
+        "pass": true
+      },
+      {
+        "name": "different storage host rejected",
+        "expected": "reject",
+        "observed": "Failed original framing: fixed original ZIP reported download; no signed URL or authorization forwarded",
+        "pass": true
+      },
+      {
+        "name": "bearer token cannot be forwarded",
+        "expected": "reject",
+        "observed": "Failed original framing: fixed original ZIP reported download; no signed URL or authorization forwarded",
+        "pass": true
+      },
+      {
+        "name": "download digest fixed",
+        "expected": "reject",
+        "observed": "Failed original framing: fixed original ZIP reported download; no signed URL or authorization forwarded",
+        "pass": true
+      },
+      {
+        "name": "signed URL extra field rejected",
+        "expected": "reject",
+        "observed": "Failed original framing: exact keys original ZIP HTTP observation",
+        "pass": true
+      },
+      {
+        "name": "late result sample",
+        "expected": "reject",
+        "observed": "Failed original framing: final timing includes original frames and remains within180 seconds",
+        "pass": true
+      },
+      {
+        "name": "late terminal sample",
+        "expected": "reject",
+        "observed": "Failed original framing: final timing includes original frames and remains within180 seconds",
+        "pass": true
+      },
+      {
+        "name": "terminal cannot predate result",
+        "expected": "reject",
+        "observed": "Failed original framing: final timing includes original frames and remains within180 seconds",
+        "pass": true
+      },
+      {
+        "name": "COMPLETE result with incomplete terminal",
+        "expected": "reject",
+        "observed": "Failed original framing: both final samples complete",
+        "pass": true
+      },
+      {
+        "name": "transport deadline false",
+        "expected": "reject",
+        "observed": "Failed original framing: final timing includes original frames and remains within180 seconds",
+        "pass": true
+      },
+      {
+        "name": "framing elapsed not included",
+        "expected": "reject",
+        "observed": "Failed original framing: final timing includes original frames and remains within180 seconds",
+        "pass": true
+      },
+      {
+        "name": "original qualification PASS promotion forbidden",
+        "expected": "reject",
+        "observed": "Failed original framing: false scope field qualification_pass",
+        "pass": true
+      },
+      {
+        "name": "original API success does not authorize new native",
+        "expected": "reject",
+        "observed": "Failed original framing: zero execution/mutation new_native",
+        "pass": true
+      },
+      {
+        "name": "whole ZIP CRC promotion forbidden",
+        "expected": "reject",
+        "observed": "Failed original framing: false scope field whole_archive_CRC_claimed",
+        "pass": true
+      },
+      {
+        "name": "original log falsely full-read forbidden",
+        "expected": "reject",
+        "observed": "Failed original framing: false scope field original_log_full_read",
+        "pass": true
+      },
+      {
+        "name": "full lifecycle acceptance forbidden",
+        "expected": "reject",
+        "observed": "Failed original framing: false scope field full_Source32_or_cold_or_Native6_acceptance",
+        "pass": true
+      },
+      {
+        "name": "raw hash-only promotion forbidden",
+        "expected": "reject",
+        "observed": "Failed original framing: false scope field bytes_of_hash_only_members_returned",
+        "pass": true
+      },
+      {
+        "name": "wrong fixed limits cannot enlarge output",
+        "expected": "reject",
+        "observed": "Failed original framing: unchanged transport limits",
+        "pass": true
+      },
+      {
+        "name": "reader commit field mismatch",
+        "expected": "reject",
+        "observed": "Failed original framing: actual carrier fields",
+        "pass": true
+      },
+      {
+        "name": "reader run field mismatch",
+        "expected": "reject",
+        "observed": "Failed original framing: actual carrier fields",
+        "pass": true
+      },
+      {
+        "name": "reader attempt field mismatch",
+        "expected": "reject",
+        "observed": "Failed original framing: actual carrier fields",
+        "pass": true
+      }
+    ],
+    "exactly_equals_authors_recorded_final_result": true
+  },
+  "acceptance_limits": {
+    "fixed_cases": 2,
+    "requires_own_completed_success_job": true,
+    "allows_other_case_failure_or_running": true,
+    "requires_actual_raw_current_carrier_run_jobs_and_commit_API": true,
+    "exact_original_failed_run_job_artifact_source_API": true,
+    "original_raw_member_SHA_Git_CRC_and_order": true,
+    "max_inline_raw_bytes": 524288,
+    "max_protocol_stdout_bytes": 1843200,
+    "max_whole_job_log_bytes": 3145728,
+    "max_member_bytes": 131072,
+    "transport_seconds": 180,
+    "whole_ZIP_independently_received": false,
+    "whole_central_directory_received": false,
+    "nested_keyword_hash_only_received": false,
+    "result_file_digest_independently_verified": false,
+    "unsafe_original_numbers_lossless_view_only": true,
+    "raw_unsafe_partial_empty_original_bytes_authoritative": true,
+    "original_failed_status_preserved": true
+  },
+  "remaining": {
+    "native6_actual_carrier_log": null,
+    "keyword_actual_carrier_log": null,
+    "original_native6_actual_checkout": null,
+    "new_root_cause": null,
+    "actual_readback_accepted": false,
+    "source_VM_native_cold_solver_qualification_executed": 0,
+    "new_ref_or_CI": 0
+  }
+}

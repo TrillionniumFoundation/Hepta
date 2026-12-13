@@ -1,0 +1,134 @@
+{
+  "schema": "hepta.runtime.typed-ordinary-ci-schema-dependency-review.v1",
+  "reviewer": "verifier_platform_audit",
+  "seal_clock": "2026-12-13 06:21:43 UTC",
+  "conclusion": "CONFIRMED_STATIC_CATALOG_DEPENDENCY; NO_TEST_EXECUTION",
+  "subject": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "draft_blob": "17d678245af71276c6f47a0f0f24bdd14da78a80",
+    "draft_bytes": 1165001,
+    "draft_sha256": "ca3ad312ace6dc39b5a6ecf831f7f321fae9a7faa81185f27d29eacce732a519",
+    "actual_base": "23aa91f83e29c2da9f7cf70516b797fdf91fac92",
+    "actual_base_tree": "fcbbc9c38fd8d1a379257c72c25a1a7c9ac7897f",
+    "prior_design_review": "9d8466d289a2a96ed67d792f8ec4c11aac3a235e",
+    "scope": "Narrow follow-up on ordinary CI, compiled catalog and new positive fixtures; not a repeat six-path review."
+  },
+  "primary_sources": [
+    {
+      "path": "src/mcp/hia_tool_catalog.json",
+      "bytes": 251409,
+      "sha256": "1487a2ca985e5b99951cc1e2b4bd900c4ff3a4d8de04e64777d564762472f91a",
+      "git_blob": "edae36c21fc14912848b791a6e3e0fe415034f9e"
+    },
+    {
+      "path": "src/mcp/hia_contract.rs",
+      "bytes": 11795,
+      "sha256": "b2f4d999b837a1a6874afe46f5c77933cb191792f8355e693c5d72c92a5d931f",
+      "git_blob": "bc7cd5a8aa1e7b90f46589950aba16b8d47b77cf"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "bytes": 24398,
+      "sha256": "28110dd1a49a0e5a28353fe5ba1f2dc1c2b6550477685fd0b355e114a7902a05",
+      "git_blob": "ec8264e52494654dc760178f2768ee3c92aa9fb3"
+    },
+    {
+      "path": ".github/workflows/hia-native-helper-contract.yml",
+      "bytes": 3210,
+      "sha256": "c58dc005df5164494926f52dd6158d4ef9986fae8c0668843f94c2db78edbe87",
+      "git_blob": "421ee74995f8ca056387096b190f97099ab17eba"
+    },
+    {
+      "path": ".github/workflows/hia-common-native-integration.yml",
+      "bytes": 8866,
+      "sha256": "262c7ae3905c7814045132a7af968b0cf50d9111e6cdd2a3c269bdad7bc3f5ae",
+      "git_blob": "4ddd8d8f47154749914bc79f1a7ef4368c97232d"
+    },
+    {
+      "path": ".github/workflows/hia-audited-candidate-integration.yml",
+      "bytes": 10104,
+      "sha256": "2101774f1547850105b7b3b4ed5875da65392d3e639d4e59ad085c2d812ccf05",
+      "git_blob": "7aab1ce3883197ecb373852681e04609e0f53749"
+    }
+  ],
+  "actual_old_catalog": {
+    "hia_candidate_import_format_enum": [
+      "hia-asm.v1",
+      "core-json"
+    ],
+    "hia_emit_output_kind_enum": [
+      "object",
+      "shared"
+    ],
+    "hia_emit_backend_enum": [
+      "hia-direct",
+      "hia-selfhost",
+      "hia-native-arm64"
+    ],
+    "emit_result_additionalProperties": false,
+    "verify_result_additionalProperties": false,
+    "typed_scalar_workspace_profile_present": false
+  },
+  "exact_three_positive_controls": [
+    {
+      "path": "src/mcp/hia_contract_tests.rs",
+      "function": "typed_workspace_formats_keep_owner_selection_out_of_the_caller_schema",
+      "dependency": "Positive validate_input(...).unwrap() for candidate format core-workspace-json.v1 and emission kind executable; both are excluded by the unchanged exact23aa input enums."
+    },
+    {
+      "path": "src/mcp/hia_contract_tests.rs",
+      "function": "typed_workspace_result_contract_is_unexecuted_elf_or_core_admission_only",
+      "dependency": "Positive validate_output(...).unwrap() for result.typed_scalar_workspace_profile and codegen_backend hia-native-typed-modules. The unchanged exact23aa result schemas are closed and lack the marker/backend."
+    },
+    {
+      "path": "src/mcp/server_tests.rs",
+      "function": "hia_registered_typed_workspace_routes_keep_the_seven_owner_fields_private",
+      "dependency": "Reads OctofsServer::tool_router().list_all() and directly asserts the Typed output const plus candidate/emit new enum values. The actual Router uses the same unchanged embedded catalog; no test-specific generated replacement is supplied."
+    }
+  ],
+  "call_chain": {
+    "catalog": "src/mcp/hia_contract.rs line19: CATALOG_BYTES = include_bytes!(\"hia_tool_catalog.json\"); catalog() loads its inputSchema and outputSchema into OnceLock.",
+    "input": "validate_input at346-352 checks the actual compiled input schema. Draft src/mcp/hia_provider.rs prepare_request at644 calls hia_contract::validate_input before assembling worker identity/argv.",
+    "output": "validate_output at361-376 checks the actual compiled output schema; draft validate_report at1265 invokes it before selected result binding.",
+    "additional_provider_dependencies": [
+      "typed_workspace_emission_binds_the_selected_unexecuted_elf_scope",
+      "typed_workspace_schema_valid_reports_cannot_switch_operator_selection",
+      "typed_workspace_verification_keeps_exact_core_only_claims_and_installation",
+      "typed_workspace_candidate_success_requires_the_selected_workspace_import"
+    ],
+    "additional_provider_note": "These positive helpers also prepare workspace/executable requests or validate Typed output, so the missing catalog is a direct dependency, not merely a future installed-worker issue."
+  },
+  "ordinary_CI": {
+    "trigger": "Exact23aa ci.yml supports push on feat/**, feature/**, codex/**, fix/**, perf/** and experiment/** and relevant stacked PR base patterns. The existing HIA helper workflow PR path filter matches the changed HIA and server files.",
+    "commands": [
+      "cargo fmt --all -- --check",
+      "cargo check --locked --all-targets --all-features",
+      "cargo check --locked --all-targets --no-default-features",
+      "cargo nextest run --locked --all-targets --all-features --test-threads 1 --retries 0 --no-fail-fast",
+      "cargo nextest run --locked --all-targets --no-default-features --test-threads 1 --retries 0 --no-fail-fast",
+      "cargo test --locked --all-features hia_ -- --nocapture",
+      "cargo test --locked --no-default-features hia_ -- --nocapture"
+    ],
+    "scope": "These ordinary workflows do not generate a new Hepta Typed catalog before the new positive tests. Formatting/build outcomes themselves have not been observed by this review.",
+    "unchanged_live_pair": "Common/audited workflows still pin Hepta04874475c36ef4548f99bbb9c6948d3bc3e7c0a5. An old-profile success cannot qualify the new Typed pairing."
+  },
+  "decision": "The draft can be stored as unqualified review source, but its exact complete six paths have a known schema dependency preventing independent full ordinary-test acceptance. Keep it pending the actual official new catalog and associated synchronized derived identities. Do not ignore the positive tests or hand-edit the catalog. Root has confirmed no ordinary CI/ref is being launched for this incomplete pair.",
+  "limitations": {
+    "static_contradiction_not_observed_test_failure": true,
+    "no_new_catalog": true,
+    "no_live_Hepta_Runtime_pair": true,
+    "no_formal_or_native_qualification": true,
+    "source_design_acceptance_does_not_imply_current_catalog_compatibility": true
+  },
+  "actions": {
+    "h": 0,
+    "processes": 0,
+    "AST": 0,
+    "rustfmt": 0,
+    "Cargo": 0,
+    "test_execution": 0,
+    "CI_launch": 0,
+    "ref_mutation": 0,
+    "only_immutable_Git_GET_V8_data_and_review_blob": true
+  }
+}
