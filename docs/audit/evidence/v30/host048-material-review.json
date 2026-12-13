@@ -1,0 +1,240 @@
+{
+  "schema": "hepta.audit.host048.original-platform-materials-readback-review.v1",
+  "status": "ORIGINAL_PLATFORM_MATERIALS_INTEGRITY_ACCEPTED_WITH_EXPLICIT_EXECUTION_LIMITS",
+  "source": {
+    "commit": "04874475c36ef4548f99bbb9c6948d3bc3e7c0a5",
+    "tree": "146b81935adce50218282855464ccdf1cb8f92ec",
+    "files": 3214,
+    "bytes": 83994755,
+    "original_source_map": {
+      "bytes": 703771,
+      "sha256": "db3178fec0b7e35173fe2825b5e2bcedffb3a726517afd32f66904f01372da48",
+      "read_and_crc_verified_on_desktop": true,
+      "separate_full_3214_source_body_read_in_this_review": false
+    },
+    "newer_products_not_covered": [
+      "e63949fb5030ad5f916a6626dc0ed84a0c02c94c",
+      "2e3f9d730f1e8d270bf10b1ec245923d70a756d1"
+    ]
+  },
+  "original_run": {
+    "run_id": 49138842838,
+    "job_id": 151158800305,
+    "attempt": 1,
+    "controller": "ff02fc344ad258d88b46f1d7122084ad067c89e6",
+    "sealed_observation": "6f4caaa086ede4063109e71a20b0b04947367cc9",
+    "job_api_success": true,
+    "original_workflow_log_read_by_this_reviewer": false,
+    "original_log_transport_failure_remains": true
+  },
+  "archive": {
+    "artifact_id": 16688790215,
+    "bytes": 38867833,
+    "sha256": "b84b690ae035c7c3313c70fc24fbd6ef6aefa47ae59a1fbee67ad13ab3da60f7",
+    "members": 4046,
+    "declared_raw_bytes": 136880799,
+    "all_members_crc_checked": false,
+    "central_bytes": 423371,
+    "central_sha256": "f1b99205727602b1bfebb427b10b38094f0c8a8b83f55ae903962f8b2eb72287",
+    "root_directory_log": "684e69160d7284a90267e2a748b54f39358a3bbf",
+    "root_directory_read_scope": "6 directory/API frame files; no payload at that point",
+    "this_read_scope": "Exact complete ZIP hash; exact original central directory; selected local headers/descriptors/ranges; full CRC/SHA/Git for 17 original report members plus 232 retained collection members. No whole-archive 4046-member CRC claim."
+  },
+  "readback": {
+    "selected17": {
+      "members": 17,
+      "bytes": 270630,
+      "method": {
+        "bytes": 16579,
+        "sha256": "51bf1d56e63f35130bcfb687d4ca022dfd7def09f805de0ecbfe8102aa3f41b7",
+        "git_blob": "06ff5c583681af1b74fcad710e8e70c044832b46"
+      },
+      "state": "succeeded",
+      "exit_code": 0,
+      "output_complete": true,
+      "output_durable": true,
+      "elapsed_seconds": 46.778981529176235,
+      "private_full_receipt": {
+        "bytes": 294129,
+        "sha256": "309bf858c4822fc0c819ed9f53d713411dd33d31e9ddca267e9617498c6497b2"
+      }
+    },
+    "retained232": {
+      "members": 232,
+      "bytes": 2139293,
+      "method": {
+        "bytes": 12356,
+        "sha256": "ff0e0f74efa3bd68ce26c5f7d9397fb941d927216147601fa6b4a9586a7a30c8",
+        "git_blob": "0dc2cf23d0b2059e2224f4e24128deccdbd15b9f"
+      },
+      "state": "succeeded",
+      "exit_code": 0,
+      "output_complete": true,
+      "output_durable": true,
+      "elapsed_seconds": 1.418180018197745,
+      "complete_stdout": {
+        "bytes": 145882,
+        "sha256": "dea4243a6cecca392a4a183c1056ccf06437c875ab0c28e7460673ea79754a18"
+      },
+      "agent_received_json_bodies": 209,
+      "agent_received_binary_objects": 22,
+      "source_map_complete_bytes_read_and_hashed_by_fixed_reader": true
+    },
+    "resource_limits": {
+      "nice": 19,
+      "cpu_quota_percent": 100,
+      "memory_max_bytes": 268435456,
+      "first_h_timeout_seconds": 300,
+      "second_h_timeout_seconds": 150
+    },
+    "binary_read_failures": {
+      "count": 6,
+      "scope": "Direct immutable file range reads returned deadline errors and no payload; no producer or executable rerun.",
+      "preserved_privately": true
+    },
+    "private_receipt_stdout_relay": {
+      "bytes": 398794,
+      "full_reassembled_receipt_bytes": 294129,
+      "sha256": "309bf858c4822fc0c819ed9f53d713411dd33d31e9ddca267e9617498c6497b2",
+      "one_failed_range_read_preserved_then_same_offset_recovered": true
+    },
+    "no_new_producer_native_solver_or_test_execution": true
+  },
+  "semantic_review": {
+    "owner_and_summary_checks": 80,
+    "all_owner_summary_checks_passed": true,
+    "retained_manifest_receipt_checks": 930,
+    "all_retained_checks_passed": true,
+    "integer_preservation": "Original JSON bytes preserved; unsafe integer tokens retained as decimal strings before comparisons. Monotonic arithmetic uses BigInt.",
+    "preparation": {
+      "status": "MATERIALS_PREPARED",
+      "elapsed_seconds": 7.669459647,
+      "budget_seconds": 90,
+      "original54_materialized": true,
+      "complete_nested_materialized": true,
+      "new_cold": 0,
+      "new_worker_calls": 0,
+      "qualification_transfer": false
+    },
+    "batches": [
+      {
+        "platform_target": "arm64-apple-macos13",
+        "producer_host_platform": "linux",
+        "objects": 11,
+        "original_owner_status": "OWNED_PROCESS_COMPLETED",
+        "returncode": 0,
+        "supervisor_returncode": 0,
+        "qualification_seconds": 180,
+        "cleanup_seconds": 3,
+        "transport_seconds": 210,
+        "inner_elapsed_ns": "148085406762",
+        "deadline_slack_ns": "31914593238",
+        "cleanup_ns": "7821975",
+        "parent_elapsed_ns": "149151673046",
+        "worker_finished_before_deadline": true,
+        "cleanup_complete": true,
+        "observed_echild": true,
+        "historical_descendant_inventory_complete": false,
+        "target_native_calls": 0,
+        "solver_calls": 0
+      },
+      {
+        "platform_target": "aarch64-linux-android",
+        "producer_host_platform": "linux",
+        "objects": 11,
+        "original_owner_status": "OWNED_PROCESS_COMPLETED",
+        "returncode": 0,
+        "supervisor_returncode": 0,
+        "qualification_seconds": 180,
+        "cleanup_seconds": 3,
+        "transport_seconds": 210,
+        "inner_elapsed_ns": "145003562859",
+        "deadline_slack_ns": "34996437141",
+        "cleanup_ns": "7799110",
+        "parent_elapsed_ns": "146071734870",
+        "worker_finished_before_deadline": true,
+        "cleanup_complete": true,
+        "observed_echild": true,
+        "historical_descendant_inventory_complete": false,
+        "target_native_calls": 0,
+        "solver_calls": 0
+      }
+    ],
+    "object_integrity": {
+      "actual_body_read": 22,
+      "macos_MACHO64_ARM64_objects": 11,
+      "android_ELF64_AARCH64_relocatable_objects": 11,
+      "object_header_check_scope": "Only file magic/class/type/machine evidence; not target execution or ABI semantic proof.",
+      "all_manifest_bytes_sha_crc_match": true,
+      "all_22_receipt_object_artifact_hash_chains_match": true,
+      "all_22_raw_canonical_cases_and_import_emit_body_links_match": true,
+      "all_22_six_owner_bindings_and_common_compiler_match": true,
+      "original_native_admission_receipt_observations_match": true
+    },
+    "ownership": {
+      "six_roles": [
+        "container_identity",
+        "core_admission_identity",
+        "json_canonical_identity",
+        "json_decode_identity",
+        "lowering_identity",
+        "packet_identity"
+      ],
+      "same_compiler_sha256": "9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e",
+      "current_owner_image_bodies_independently_read": false
+    },
+    "review_code_correction": {
+      "status": "REVIEW_CODE_REJECTED_RAW_RELATIVE_VS_RESOLVED_PATH_EQUALITY",
+      "reason": "Manifest image_path is relative while recorded owner image_path is resolved. Original bytes preserved; correct comparison must join the bound original manifest directory.",
+      "original_evidence_failure": false
+    },
+    "original_bytes_never_rewritten": true
+  },
+  "acceptance": {
+    "retained_object_materials_integrity": true,
+    "original_linux_production_report_chain": true,
+    "macos_target_execution": false,
+    "android_target_execution": false,
+    "rust_runtime_mcp_or_ssh_qualification": false,
+    "continuous_historical_custody_proved": false,
+    "packet_refinement_independently_proved": false,
+    "whole_backend_selfhost_or_refinement_proved": false,
+    "whole_archive_crc": false,
+    "new_product_source_qualification": false
+  },
+  "privacy": {
+    "raw_original_reports_receipts_private": true,
+    "public_lan_ip_or_device_serial_or_private_absolute_paths": false,
+    "public_materials": "Source-relative retained-file names, immutable hashes, actual public fixture object bytes, sanitized conclusions."
+  },
+  "public_artifacts": {
+    "index": {
+      "bytes": 135627,
+      "sha256": "8e3f24cba149c7bf3d2e9cf10108a73f7f7cb6856ee5d692673d33961b0fe772",
+      "git_blob": "5649acda4898177ef693edba85f2180c079c3203"
+    },
+    "objects": {
+      "bytes": 27954,
+      "sha256": "eccbe5937397d627339bad320f9621f65e63966c252c743ac2ecbab73936c18e",
+      "git_blob": "b84e71d12b6fe118a176f802171d029802f77115"
+    },
+    "validator": {
+      "bytes": 6766,
+      "sha256": "b552bab5e2539831fa7bf1fc2b19037d0844cc77a7cd5b34cf9257647fed35db",
+      "git_blob": "0608c167dd9102e9e5366fc728ee4fb95a8acf90"
+    }
+  },
+  "next_step": "Stage exact new e639 tracked-source archive separately. No transfer of this old048 result to e639 or any target device.",
+  "public_projection": {
+    "original_report_bytes": 9264,
+    "original_report_sha256": "645ecb6f113ff484bde91b7e823ad7849f60d8505b47a7d958d7d6384af06639",
+    "fields_removed": [
+      "readback.selected17.actual_job",
+      "readback.retained232.actual_job",
+      "readback.private_receipt_stdout_relay.actual_job",
+      "readback.resource_limits.host_alias"
+    ],
+    "original_report_retained_privately": true,
+    "other_values_unchanged": true
+  }
+}
