@@ -1,0 +1,59 @@
+{
+  "base_commit": "c50bb173fc085b4591b9135aaa7b5134aebf1f61",
+  "findings": [
+    {
+      "item": "Complete four subject/collection/inventory/authority identities remain bound by native state.",
+      "status": "PASS"
+    },
+    {
+      "item": "Same-owner replay preserves full body/job; UNKNOWN retains the original job and cannot authorize release or reclamation.",
+      "status": "PASS"
+    },
+    {
+      "item": "apply_observed derives the native sequence under the same process+kernel writer lock; no pending-intent recovery.",
+      "status": "PASS"
+    },
+    {
+      "item": "Custody now checks held lock FD fstat identity as well as the lock pathname.",
+      "status": "FIXED_AND_TESTED"
+    },
+    {
+      "item": "All seven pinned module files are captured before execution; no hepta import search fallback; full locator/FD bytes rechecked.",
+      "status": "PASS"
+    },
+    {
+      "item": "Actual selected Worker/owner/helper integration and original process deadlines remain separate. The Runtime spawn review requested an immediate pre-Popen deadline recheck after receipt fsync.",
+      "status": "OPEN_IN_SEPARATE_RUNTIME"
+    }
+  ],
+  "native_policy_scope": "Bounded pure HIA transition policy; unchanged source and actual c50 native image. Python only transports/persists state and exposes the smaller original-owner operation set.",
+  "qualification_limitations": [
+    "Synthetic operator authority/journals, with actual prepared installed-subject bytes.",
+    "No Worker business, default activation, live deployment, RELEASE, retirement, GC or power-failure qualification.",
+    "Trusted interpreter/kernel/operator configuration remain outside this finite policy observation.",
+    "Cooperative 15-second helper checks do not replace the caller original process/cleanup deadline."
+  ],
+  "reviewed_source_files": {
+    "docs/HIA_INSTALLED_RELEASE_LEDGER_HELPER_V1.md": {
+      "bytes": 8419,
+      "sha256": "0a12d26d6a057bf57e5157eeea55324879bd6fef7cb65e8752bbf5aa5fc59ccd"
+    },
+    "hepta/hia_installed_release_helper_ops.py": {
+      "bytes": 5839,
+      "sha256": "db94c7bbe3cf85f68b9262755644b13a5ad6927f9633fedc123cc6f06281ecdd"
+    },
+    "hepta/hia_installed_release_journal.py": {
+      "bytes": 19272,
+      "sha256": "461f2e2708d67fd5d9ff84d50b8a0bb1217a4b555e220d5a38fef92d2a098401"
+    },
+    "tools/hia_installed_release_ledger_helper.py": {
+      "bytes": 13274,
+      "sha256": "002304ea9b1175c209bba5efcb90594563da84f7615d6aaece7976443bb5583b"
+    },
+    "tools/qualify_hia_installed_release_ledger_helper.py": {
+      "bytes": 16616,
+      "sha256": "4c75bd847e3b62563d430bad6a3342217bb4ef2fb93c8017675d23ae34a701c3"
+    }
+  },
+  "schema": "hepta.audit.installed-release-ledger-helper-source-review.v1"
+}

@@ -146,7 +146,10 @@ class InstalledReleaseJournal:
             raise LedgerCustodyError("journal directory was replaced")
         lock=os.stat("ledger.lock",dir_fd=self.directory,follow_symlinks=False)
         _owned(lock)
-        if (lock.st_dev,lock.st_ino)!=self.lock_identity:
+        held_lock=os.fstat(self.lock_descriptor)
+        _owned(held_lock)
+        if ((lock.st_dev,lock.st_ino)!=self.lock_identity
+                or (held_lock.st_dev,held_lock.st_ino)!=self.lock_identity):
             raise LedgerCustodyError("journal writer lock was replaced")
         permitted={"identity.json","subject.json","ledger.lock","ledger.bin","intent.json","next.bin"}
         if set(os.listdir(self.directory))-permitted:
@@ -272,30 +275,51 @@ class InstalledReleaseJournal:
 
     def apply(self,event):
         with self._lock():
-            if self._read("intent.json",4096,missing=True) is not None:
-                raise LedgerRecoveryRequired("observe and recover the original journal update before any new transition")
-            if self._read("next.bin",p.MAX_STATE_BYTES,missing=True) is not None:
-                raise LedgerCustodyError("unexpected staged snapshot")
-            previous=self._state()
-            if not previous and not self._initializing:
-                raise LedgerCustodyError("a missing original ledger cannot be reinitialized")
-            self._validate_state(previous)
-            next_state=self.policy.transition(event,previous)
-            self._validate_state(next_state)
-            if next_state==previous:
-                return LedgerReceipt(struct.unpack_from("<Q",previous,16)[0],_digest(previous),False,False)
-            intent={"schema":"hepta.hia.installed-release-ledger-intent.v1",
-                    "identity_sha256":_digest(self.identity_raw),"previous_sha256":_digest(previous),
-                    "next_sha256":_digest(next_state),"next_bytes":len(next_state),"request_hex":event.hex()}
-            try:
-                intent_raw=_wire(intent)
-                self._write_new("intent.json",intent_raw)
-                os.fsync(self.directory)
-                self._after_io("intent_durable")
-                self._finish_update(next_state,intent_raw)
-            except BaseException as error:
-                raise LedgerCommitUnknown("original journal update may be durable; observe its existing intent") from error
-            return LedgerReceipt(struct.unpack_from("<Q",next_state,16)[0],_digest(next_state),True,False)
+            return self._apply_locked(event)
+
+    def apply_observed(self,event,**bindings):
+        """Bind this new pure event to the sequence observed under its writer lock.
+
+        Pending intents still refuse. This method neither recovers an earlier
+        update nor repeats external work; original lease/body/job identities
+        remain mandatory inputs to the native policy.
+        """
+        if event==p.INITIALIZE:
+            raise LedgerCustodyError("initialization belongs only to a new journal")
+        with self._lock():
+            state=self._state()
+            if not state:
+                raise LedgerCustodyError("original ledger snapshot is missing")
+            self._validate_state(state)
+            request=p.request(event,struct.unpack_from("<Q",state,16)[0],
+                              p.digest_bytes(self.subject),**bindings)
+            return self._apply_locked(request)
+
+    def _apply_locked(self,event):
+        if self._read("intent.json",4096,missing=True) is not None:
+            raise LedgerRecoveryRequired("observe and recover the original journal update before any new transition")
+        if self._read("next.bin",p.MAX_STATE_BYTES,missing=True) is not None:
+            raise LedgerCustodyError("unexpected staged snapshot")
+        previous=self._state()
+        if not previous and not self._initializing:
+            raise LedgerCustodyError("a missing original ledger cannot be reinitialized")
+        self._validate_state(previous)
+        next_state=self.policy.transition(event,previous)
+        self._validate_state(next_state)
+        if next_state==previous:
+            return LedgerReceipt(struct.unpack_from("<Q",previous,16)[0],_digest(previous),False,False)
+        intent={"schema":"hepta.hia.installed-release-ledger-intent.v1",
+                "identity_sha256":_digest(self.identity_raw),"previous_sha256":_digest(previous),
+                "next_sha256":_digest(next_state),"next_bytes":len(next_state),"request_hex":event.hex()}
+        try:
+            intent_raw=_wire(intent)
+            self._write_new("intent.json",intent_raw)
+            os.fsync(self.directory)
+            self._after_io("intent_durable")
+            self._finish_update(next_state,intent_raw)
+        except BaseException as error:
+            raise LedgerCommitUnknown("original journal update may be durable; observe its existing intent") from error
+        return LedgerReceipt(struct.unpack_from("<Q",next_state,16)[0],_digest(next_state),True,False)
 
     def _finish_update(self,next_state,intent_raw):
         if self._read("intent.json",4096)!=intent_raw:
