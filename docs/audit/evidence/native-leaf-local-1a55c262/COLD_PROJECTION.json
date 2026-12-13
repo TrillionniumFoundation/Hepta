@@ -1,0 +1,56 @@
+{
+  "schema": "hepta.audit.native-leaf-cold-projection.v1",
+  "evidence_kind": "Metadata projection of previously read original report; not original report bytes",
+  "head": "1a55c26233c0585b39e415d06e4ab65b79831916",
+  "tree": "48d47a22f6e99455538726932aa704544dc7c9e5",
+  "tracked_files": 3187,
+  "job": "1a26e31e3f3-10ced-11fe2",
+  "outer": {
+    "status": "COLD_SELFHOST_REPLAY_PASS",
+    "checks": {
+      "export_manifest_matches_qualification": true,
+      "isolated_python_without_site": true,
+      "nested_full_qualification_pass": true,
+      "nested_process_exit_zero": true,
+      "no_ancestor_git_identity": true,
+      "no_bytecode_cache_created": true,
+      "no_inherited_home_or_python_cache": true,
+      "no_inherited_seed_or_successor_images": true,
+      "origin_hashes_preserved": true,
+      "owned_process_tree_cleanup_confirmed": true,
+      "source_export_hashes_preserved": true
+    },
+    "check_count": 11,
+    "report_path": "evidence/root-b11-agent/1a55c262-cold-v1/cold.json",
+    "report_bytes": 116635,
+    "report_sha256": "fab9d3eca2ba54f726296f32542d62f6e1862d91b9963fd482eb46c9fcf380d4",
+    "returncode": 0,
+    "outer_wall_seconds": 82.8408129089512,
+    "qualification_wall_limit_seconds": 180,
+    "cleanup_wall_limit_seconds": 3
+  },
+  "nested": {
+    "status": "SELF_HOSTED_FIXED_CORE_PASS",
+    "check_count": 5049,
+    "checks_type": "dict[str,bool]",
+    "all_checks_true": true,
+    "report_path": "evidence/root-b11-agent/1a55c262-cold-v1/cold.cold/qualification.json",
+    "report_bytes": 33606781,
+    "report_sha256": "7b404e2700189755a7b7d1a9eb2a1525b3f9ba38df5bf49f8fc2429afc1aa399",
+    "compiler_sha256": "bfd603dd2b40974d2083b567b4295fb3975938da8435dd636514fc197c485de0"
+  },
+  "command": [
+    "<AUDIT_PYTHON>",
+    "-B",
+    "tools/replay_hia_selfhost_cold.py",
+    "--output",
+    "<NEW_EXACT_SOURCE_COLD_REPORT>"
+  ],
+  "uid": 1000,
+  "python_version": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "source_before_after_equal": true,
+  "source_clean_after": true,
+  "predecessor_c271_cold_reused": false,
+  "cold_rerun_after_tmpdir_change": false,
+  "raw_report_publication": "The original report and nested observations remain at the recorded remote paths. Their full byte contents are not present in this recovered text bundle."
+}

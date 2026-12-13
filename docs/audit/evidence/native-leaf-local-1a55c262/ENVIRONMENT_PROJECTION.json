@@ -1,0 +1,44 @@
+{
+  "schema": "hepta.audit.native-leaf-environment-projection.v1",
+  "evidence_kind": "Selected fields read before the later host outage",
+  "diagnostic_jobs": [
+    "1a26e36084a-10ced-12064",
+    "1a26e3725cc-10ced-1207f"
+  ],
+  "uid": 1000,
+  "TMPDIR_original": null,
+  "tempfile_original": "/tmp",
+  "fsize_limit": [
+    -1,
+    -1
+  ],
+  "original_tmpfs": {
+    "available_bytes": 12087709696,
+    "available_inodes": 330364,
+    "mount_options": "rw,nosuid,nodev,nr_inodes=1048576,inode64,usrquota"
+  },
+  "task_ext4": {
+    "available_bytes": 303678865408,
+    "available_inodes": 47236185
+  },
+  "later_probes": {
+    "each_bytes": 1048576,
+    "method": "own private file write and fsync",
+    "tmpfs": "PASS",
+    "task_ext4": "PASS",
+    "own_probe_directories_removed": true
+  },
+  "exact_user_quota_value_measured": false,
+  "stable_edquot_reproduction_claimed": false,
+  "quota_program_available": false,
+  "retry_change": "TMPDIR was set to separate producer/agent/regression directories under task-owned ext4 evidence/root-b11-agent/1a55c262-temp-v2.",
+  "quota_or_mount_changed": false,
+  "other_session_files_deleted": false,
+  "elevated_privileges_used": false,
+  "source_cases_internal_deadlines_or_selectors_changed_between_attempts": false,
+  "cold_rerun": false,
+  "diagnostic_paths": [
+    "evidence/root-b11-agent/1a55c262-environment-v1/diagnostics.json",
+    "evidence/root-b11-agent/1a55c262-environment-v1/quota-diagnostics.json"
+  ]
+}
