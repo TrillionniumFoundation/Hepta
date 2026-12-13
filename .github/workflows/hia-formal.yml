@@ -36,6 +36,21 @@ jobs:
               --lean "$RUNNER_TEMP/hia-proof-checker/lean-4.19.0-linux/bin/lean" \
               --output-directory "$RUNNER_TEMP/hia-$profile"
           done
+      - name: Replay retained hosted scalar proof controls
+        run: |
+          set -euo pipefail
+          # These original APIs deliberately reject selected native owners.
+          # Keep their complete controls before selecting the native profiles;
+          # passing here does not qualify a native replacement for these APIs.
+          python -B - <<'PY'
+          import os
+          for key in ('HEPTA_HIA_SAFE_CORE_X64_DECODE_MANIFEST', 'HEPTA_HIA_CNF_MANIFEST'):
+              assert key not in os.environ, 'retained hosted profile has a native selection: ' + key
+          PY
+          python -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_scalar_leaf \
+            tests.test_hia_scalar_leaf_immediates \
+            tests.test_hia_selfhost_scalar_shared
       - name: Replay matching native cold and build required proof helpers
         run: |
           set -euo pipefail
@@ -56,7 +71,7 @@ jobs:
               for key, path in manifests.items():
                   stream.write(key + '=' + str(path) + '\n')
           PY
-      - name: Verify exact final machine bytes and fail-closed proof controls
+      - name: Verify selected native proof owners and exact final machine bytes
         run: >-
           python -B tools/run_hia_unittest_gate.py
           tests.test_hia_formal_inventory
@@ -67,9 +82,6 @@ jobs:
           tests.test_hia_safe_core_cmovne
           tests.test_hia_safe_core_loaded
           tests.test_hia_proof_source_inventory
-          tests.test_hia_scalar_leaf
-          tests.test_hia_scalar_leaf_immediates
-          tests.test_hia_selfhost_scalar_shared
       - name: Bind fresh model checks to actual loaded executable bytes
         env:
           HIA_EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
