@@ -1,0 +1,538 @@
+{
+  "schema": "hepta.audit.runtime-typed-real-mcp-harness-independent-static-review.v1",
+  "reviewer": "backend_selfhost_audit",
+  "status": "NO_CONFIRMED_STATIC_BLOCKER_IN_ASSIGNED_SCOPE",
+  "original_bundle": {
+    "bytes": 650712,
+    "sha256": "28847006bd93a4020c99924353a3a42c9db054f55bd731b007459adf626c2ad5",
+    "git_blob": "13b1c09363f987e1af28ef5ccfec4747e2141555"
+  },
+  "actual_basis": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "commit": "666101e8620900ce8ae33b450c2d7ade919738dd",
+    "tree": "d295b81dd8ab32a155c197a7dd5d819bcdb9288d",
+    "sole_parent": "13867ae583a924c8b969216fb89fe423967b6cda",
+    "source_files": 5363,
+    "source_bytes": 163163790,
+    "complete_tree_entries": 5948,
+    "truncated": false
+  },
+  "prior_six_file_review": "4d58db0866ae9721b0fca6a4b358595d85ec7600",
+  "hepta_interfaces": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "commit": "33bc191ca295e12ed76ba5a9aa47ca5d87f0d752",
+    "tree": "53b0c6b84987495ee95d0b86e0f85cadc1acf37c",
+    "qualification_transferred": false
+  },
+  "original_reconstruction": {
+    "strict": [
+      {
+        "path": "tests/hia_native_helper_mcp_integration.py",
+        "before": {
+          "bytes": 122347,
+          "sha256": "7226dcc6c31db713955a9c38b0334a94f1a26986dc53ca58d4ec92c3a05069bd",
+          "git_blob": "0140402002ee9ca4a1b84a0bedfa96f07ebd78eb"
+        },
+        "after": {
+          "bytes": 163192,
+          "sha256": "daacbd7a2803231d08eac74dbd3f488124a63e7dfa0a6479397721666d0364d3",
+          "git_blob": "4f77c87ae2429795f0297daffcbb5a71b5eb8f4c"
+        },
+        "patch": {
+          "bytes": 44366,
+          "sha256": "e01c3967171643f59412c78d77df3ea052ec91267340be8a3b64c0484897f836",
+          "git_blob": "475487c7b30da19a70d2a8ebecee839854996853"
+        },
+        "hunks": 6,
+        "actual_before": true
+      },
+      {
+        "path": "tests/test_hia_native_helper_mcp_integration.py",
+        "before": {
+          "bytes": 56301,
+          "sha256": "0fa06a12f8ebfbd98604ee70a0ad684cbd18a7dcb67f5a7d24a792d961efabee",
+          "git_blob": "02b19aa489cf524b428e8bff9c63b36c33e4b621"
+        },
+        "after": {
+          "bytes": 73401,
+          "sha256": "f31a5a724047343cbda69a4e184f1822cd6ba10f288650a6972af1f63f1d8268",
+          "git_blob": "e308212c0c372574e909ebb4234da9d215b4019f"
+        },
+        "patch": {
+          "bytes": 17799,
+          "sha256": "c648d8ba715b4739f926efbfefb4e1770e6451e5daab90651235508244b7ab1f",
+          "git_blob": "845bfa5bbc0e3337501ff7fc9fee91d742c05b23"
+        },
+        "hunks": 1,
+        "actual_before": true
+      }
+    ],
+    "source_tree": "596ef79264f51b3bf343c663bb22637dddeb674f",
+    "source_count": 5363,
+    "source_bytes": 163221735,
+    "bundle_identity": {
+      "bytes": 650712,
+      "sha256": "28847006bd93a4020c99924353a3a42c9db054f55bd731b007459adf626c2ad5",
+      "git_blob": "13b1c09363f987e1af28ef5ccfec4747e2141555"
+    }
+  },
+  "preserved_source": {
+    "original_regions": [
+      {
+        "name": "consumer_main",
+        "equal": true,
+        "bytes": 4114,
+        "sha256": "9e83f07bc228e2b5ae3e82d88d9fdf09f995c0a080d68b46eb591ad4c309b3b5",
+        "git_blob": "2777069d513404782067aaf7ce9aa8e4dc4e99c5"
+      },
+      {
+        "name": "Consumer",
+        "equal": true,
+        "bytes": 2307,
+        "sha256": "982789156d7d75bc515715b991e3981acc6064ae42cc4fd5ab1ba5231366827f",
+        "git_blob": "52f2244d506b1bf14e8bc0f8cbef7fea19896e61"
+      },
+      {
+        "name": "DisposableSSH",
+        "equal": true,
+        "bytes": 8585,
+        "sha256": "997a3c1d1659b53319e89ce0444e1fc1415fb3be47bc639644ddb487ff6bf0c5",
+        "git_blob": "752bb118afe285d72638a9e1c747f754da3816d7"
+      }
+    ],
+    "old_test_body": {
+      "bytes": 56254,
+      "sha256": "99188cb16e93e9c9e88f495b431dae666158a8006686ac39bf30a57877574500",
+      "git_blob": "5ca4b9b1c45b5e02d8330f6c7a9d3347de88cb80",
+      "preserved": true,
+      "footer_preserved": true
+    },
+    "definition_scan": {
+      "basis": "text definitions only, not loader or execution",
+      "old": 40,
+      "new": 47,
+      "added": [
+        "test_absent_selection_preserves_default_and_full_selection_keeps_exact_values",
+        "test_all_partial_selections_are_refused_without_opening_files_or_processes",
+        "test_paths_pins_and_borrowed_profile_cannot_be_coerced_into_typed_selection",
+        "test_optional_cli_still_requires_the_original_real_hosted_guard",
+        "test_discovery_cannot_rebind_roles_cold_source_installation_or_execution",
+        "test_capture_binds_every_raw_member_and_rejects_execution_or_proof_upgrades",
+        "test_worker_report_is_bound_to_all_seven_values_original_request_and_response"
+      ],
+      "duplicates": 0
+    },
+    "patch_hunks": [
+      "@@ -7,6 +7,8 @@",
+      "@@ -1150,6 +1152,479 @@",
+      "@@ -1166,7 +1641,11 @@",
+      "@@ -1199,6 +1678,7 @@",
+      "@@ -1878,6 +2358,131 @@",
+      "@@ -1911,7 +2516,8 @@"
+    ],
+    "original_harness_deleted_lines": [
+      "-                                + (selfhost_execution_client.records if selfhost_execution_client is not None else []))"
+    ]
+  },
+  "original_span_checks": {
+    "original_scalar_sequence": {
+      "bytes": 31523,
+      "sha256": "aa1ddddc61494e9e914b18b52b61c79db070b9ec49ea3e0d08e89e61968b3088",
+      "git_blob": "2bc0231b42be97c8bf363a9bb6c4ba4d4209a073",
+      "equal": true,
+      "new_separator_only": "one LF before new independent if block"
+    },
+    "new_test_addition": {
+      "bytes": 17099,
+      "sha256": "f62d96a2177395fed42b77129165d1996cdbe6d50edc10660526b81a4bac9d14",
+      "git_blob": "c6cd456ada708cb815858912386ce807559216f5"
+    },
+    "readme": {
+      "bytes": 7090,
+      "sha256": "ed5a105625600211d5d15e5e3645ec844cdb3e7a9f47472c2b187c0cde6bdd78",
+      "git_blob": "c167c085b9ce2ff3199c74a6bd8fc656f9d31d32"
+    },
+    "binding": {
+      "bytes": 1519,
+      "sha256": "4cee2c9e130b23a4b725dacdde454ee59c30a103af8e8ba2ea90031436382302",
+      "git_blob": "25d2d4e789d70abbcdd79c7122854468c4d0cd1b"
+    },
+    "full_patch": {
+      "bytes": 62165,
+      "sha256": "2e2cc771d94ef2495af723abf6eeeb4e9e813c9215b3081366fc8ccb79560460",
+      "git_blob": "06e0114a8878e66402497424b31d72d437b937d8"
+    },
+    "old_harness_actual_full_get_equal": true,
+    "existing_body_deletion": "Only old closing parenthesis line extended to include Typed failure records; no old scenario body deleted"
+  },
+  "scope": {
+    "full_new_read": [
+      "All new Typed constants and functions, lines 1156-1625",
+      "Complete optional real-MCP/SSH sequence, lines 2362-2484",
+      "All small CLI/default/client-state/failure-capture hunks",
+      "Complete new seven-method Source class",
+      "New README and disabled null-valued binding"
+    ],
+    "contextual_read": [
+      "Existing original hosted/source/cold/B3 guards and baseline config",
+      "Existing ToolClient and Session definitions",
+      "Actual Runtime profile serialization/request hashes/owner report reader",
+      "Actual Hepta worker CLI, contract/producer discovery and compile-only service/build receipt seam",
+      "Original capture helper, source readback and failure cleanup"
+    ],
+    "excluded": "No fresh whole-repository audit, original job/log read, Python/AST/test/generation/native/MCP/SSH/CI execution or ref change."
+  },
+  "findings": [
+    {
+      "area": "Closed optional selection",
+      "observation": "Seven all-or-none strings, exact three-owner profile, strict absolute path text and lowercase manifest SHA256 are validated before new setup. All absent preserves the previous path. Public user calls do not supply executable/host/admin selection. Borrowed four-role selection is not substituted."
+    },
+    {
+      "area": "Supplied image custody",
+      "observation": "Three bounded no-follow ordinary manifests retain full raw UTF-8, hashes and before/after FD identities. Each exact role/schema/source/image/compiler is joined to actual public worker installation output and discovery. These snapshots do not replace production ModuleImageSelection checks or prove native entry."
+    },
+    {
+      "area": "Actual MCP path",
+      "observation": "Uses original MCPStdio, ToolClient schema validation, public tools/list, Session discovery/read/context/candidate/verify/emit and actual loopback owner. Installation, catalog, issued two-module example, workspace, canonical v8 Core and original graph receipt are bound. There is no direct service substitute or target ELF load."
+    },
+    {
+      "area": "Original raw data",
+      "observation": "Exactly ten originals are retained for two modules: workspace.json, linked-core.json, build.json, linked.elf and each .hepta/.packet.bin/.o. Every raw length/SHA/artifact is checked against service and producer receipts, common compiler, installed binding, module order and graph. Final native artifact must equal the original unexecuted ELF bytes."
+    },
+    {
+      "area": "Limited claims",
+      "observation": "Only Core admission is accepted. Native lowering-refinement and evaluate/adopt/rollback must reject with E_HIA_TYPED_WORKSPACE_PROFILE and no result. Builder graph=1/object=2/linker=1 is explicitly receipt-scoped, not independent whole-request instrumentation. ELF magic is a sanity check, not independent machine validation."
+    },
+    {
+      "area": "Original owner and report",
+      "observation": "Exact emit tool/key canonicalization matches actual provider. Unique original controller job, complete inventory, succeeded/exit0 and terminal publication are required. Original stdout/stderr must be complete offset0/EOF and cursor/size exact. Worker report joins full profile, exact request, original response and all three installed digests."
+    },
+    {
+      "area": "Restart/replay",
+      "observation": "Same configuration and exact emit key/body are used after restart; unchanged response and owner inventory plus original successful terminal are required. Original manifests and source imports are rechecked. No replacement-key retry or new qualification is authorized."
+    },
+    {
+      "area": "Failure lifecycle",
+      "observation": "Original HOLD/error handling, old consumers, SSH and process cleanup remain. New client unknown operation IDs participate in the existing bounded raw-output preservation path. Cleanup observations cannot promote HOLD to PASS. Direct installation capture uses the actual bounded process-group helper; no ECHILD/full descendant/global whole-run claim is made."
+    },
+    {
+      "area": "Meaningful Source definitions",
+      "observation": "Seven new methods cover 126 incomplete selections with no file/process calls, path/digest/profile types, original hosted guard, role/source/compiler/image/backend drift, complete raw-file inventory and proof/execution upgrades, boolean counts, and all seven fields in request/profile hashes. Synthetic ELF-like bytes only validate data binding."
+    }
+  ],
+  "exact_parameters": {
+    "Session_read_max_bytes": "16384 is per-page input to hia_read, not total response cap; old Session has its 8 MiB guard and new wrapper additionally checks final length <=8 MiB and extra retained reads <=64 MiB.",
+    "profile_canonical": "Actual HiaWorkerProfile has all non-optional fields explicitly supplied by copied baseline config (including artifact_roots,120 seconds,1073741824 bytes); six old optional selections are absent after removal/never added and skip serialization; seven Typed optional fields serialize as the exact strings, including enum wire name. Provider and harness both canonicalize the same resulting JSON object.",
+    "owner_scope": "Existing Runtime direct process-group/leader lifecycle, not Hepta formal run_owned ECHILD.",
+    "worker_output": "A fixed 16384-byte read request is accepted only when both original worker streams are complete, not a retained prefix."
+  },
+  "source_definitions": {
+    "old": 40,
+    "added": 7,
+    "total": 47,
+    "loader_run": false,
+    "executed": 0,
+    "old_body_and_footer_unchanged": true
+  },
+  "budgets": {
+    "existing_unchanged": {
+      "worker_seconds": 120,
+      "worker_memory_bytes": 1073741824,
+      "mcp_transport_seconds": 180,
+      "original_hosted_guard": true,
+      "original_workflow_budgets_unchanged": true
+    },
+    "new_optional_scenario": {
+      "installation_capture_seconds": 30,
+      "installation_stdout_bytes": 131072,
+      "installation_stderr_bytes": 65536,
+      "context_wall_ms": 60000,
+      "context_max_candidates": 16,
+      "context_native_wall_ms": 10000,
+      "context_memory_bytes": 268435456,
+      "model_tokens": 0,
+      "artifact_page_bytes": 16384,
+      "artifact_max_bytes": 8388608,
+      "aggregate_readback_bytes": 67108864
+    },
+    "not_claimed": "No added global hard whole-run deadline, ECHILD proof, wheel install, target execution, independent machine proof, observed full-request native-entry counts, learning or NDU benefit."
+  },
+  "disabled_binding": {
+    "schema": "hepta.audit.runtime-typed-workspace-mcp-binding.v1",
+    "enabled": false,
+    "binding_finalized": false,
+    "status": "AUTHORING_ONLY_DISABLED",
+    "actual_source_basis": {
+      "runtime_commit": "666101e8620900ce8ae33b450c2d7ade919738dd",
+      "runtime_tree": "d295b81dd8ab32a155c197a7dd5d819bcdb9288d",
+      "runtime_parent": "13867ae583a924c8b969216fb89fe423967b6cda"
+    },
+    "actual_future_runtime_commit": null,
+    "actual_future_runtime_tree": null,
+    "actual_runtime_binary_sha256": null,
+    "actual_hepta_product_commit": null,
+    "actual_hepta_tree": null,
+    "actual_catalog_bytes": null,
+    "actual_catalog_sha256": null,
+    "actual_runtime_family_contract_sha256": null,
+    "actual_rea_ledger_sha256": null,
+    "actual_matching_cold_report": null,
+    "actual_compiler_sha256": null,
+    "operator_selection": {
+      "typed_scalar_workspace_profile": null,
+      "typed_scalar_workspace_graph_manifest": null,
+      "typed_scalar_workspace_graph_manifest_sha256": null,
+      "typed_scalar_workspace_object_manifest": null,
+      "typed_scalar_workspace_object_manifest_sha256": null,
+      "typed_scalar_workspace_linker_manifest": null,
+      "typed_scalar_workspace_linker_manifest_sha256": null
+    },
+    "installation": {
+      "worker_sha256": null,
+      "backend_sha256": null,
+      "catalog_sha256": null
+    },
+    "current_65_controller_unchanged": "ea293ee06c0f2512c38243340f0f7f02c00a078c",
+    "no_new_ci": true,
+    "no_ref_changes": true,
+    "no_main_changes": true,
+    "no_deployment": true,
+    "qualification_executions": 0
+  },
+  "required_future_inputs": {
+    "old_actual_runtime_files_unchanged": [
+      {
+        "path": ".github/workflows/hia-audited-candidate-integration.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "649bcbaeb680d5f2bc350997d9549c557966cb5f",
+        "size": 10084,
+        "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/blobs/649bcbaeb680d5f2bc350997d9549c557966cb5f"
+      },
+      {
+        "path": ".github/workflows/hia-common-native-integration.yml",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e9124a134e174c11fc87885a49b93e6c4496c6e9",
+        "size": 9061,
+        "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/blobs/e9124a134e174c11fc87885a49b93e6c4496c6e9"
+      },
+      {
+        "path": "deploy/contracts/hepta-hia-agent-native-v1.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "3d33da0a069c5beb7c7bc6447de5fbfd7509f76c",
+        "size": 229201,
+        "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/blobs/3d33da0a069c5beb7c7bc6447de5fbfd7509f76c"
+      },
+      {
+        "path": "src/mcp/hia_tool_catalog.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "bb5f79a894badded03d1b11f8cf4322d994c2e6f",
+        "size": 230107,
+        "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/blobs/bb5f79a894badded03d1b11f8cf4322d994c2e6f"
+      }
+    ],
+    "old_workflow_hepta_pin": "7486880f39d0b422bf724475ac9d61ed9ebdc82b",
+    "actual_new_generated_catalog": null,
+    "actual_new_runtime_family_contract": null,
+    "actual_new_rea_ledger": null,
+    "actual_new_hepta_product": null,
+    "actual_new_worker_backend_installation": null,
+    "actual_matching_cold_and_three_images": null,
+    "actual_new_runtime_binary": null,
+    "actual_joint_qualification": null,
+    "rule": "Official exact bytes and true future identities must be bound before any optional scenario is enabled; none are supplied by these test definitions."
+  },
+  "root_requested_scope_refinement": {
+    "status": "CLOSED_BY_EXACT_TWO_HUNK_V2",
+    "config_blob": "5a56b470e567436de5dc0df00606465e28ca4646",
+    "config_bytes": 29342,
+    "confirmed_semantics": "Host config requires absolute prefixes, remote_path_allowed accepts path==prefix, and HIA provider inside uses Path.starts_with. Exact six manifest/image files therefore satisfy the same path checks; parent directory additions are unnecessary.",
+    "requested": "Remove two .parent uses in new additional_reads and synchronize README; preserve all original roots and production semantics.",
+    "not_claimed": "This is a least-scope configuration refinement for a new private harness, not an observed product vulnerability or an OS process sandbox.",
+    "actual_revision": {
+      "bytes": 3810,
+      "sha256": "97167da0c7124c8ce5fc0e989d402484ecfa3f78cd7d225aab828446b99511a4",
+      "git_blob": "61e4168782ed473ddc82f12dbf2cd7311aa3ef48"
+    },
+    "exact_change": "One product hunk now adds selected manifest and normalized image FILE paths, not their parent directories; one README hunk documents that. All original roots, Source-test bytes, binding template, budgets, queries and owner code are unchanged."
+  },
+  "mechanical_review_notes": [
+    "Strict patch application and true-NUL full tree reconstruction passed for original 2 paths/7 hunks. Both after blobs and the original sources were read in full and hashes checked.",
+    "Original 40-test complete pre-footer body and footer are byte-identical. The new class is inserted before the footer; whole old file is therefore not a literal prefix.",
+    "The original scalar sequence is exactly 31523 bytes and unchanged; a new separator LF lies outside that span.",
+    "An oversized diagnostic print was truncated; complete bounded reads of all new methods/test class/small hunks were subsequently used. No semantic conclusion relies on truncated text.",
+    "No synthetic controls were executed by this reviewer; method names and 40+7 counts are source-text observations."
+  ],
+  "confirmed_blockers": [],
+  "qualification_pass": false,
+  "execution": {
+    "python": false,
+    "ast": false,
+    "source_tests": 0,
+    "rust": false,
+    "generation": false,
+    "native": false,
+    "mcp": false,
+    "ssh": false,
+    "h": false,
+    "original_job_or_log_read": false,
+    "ci": false,
+    "ref_write": false,
+    "main_write": false,
+    "pure_v8": "hashing, text comparison, strict diff replay, tree reconstruction and text inventory only"
+  },
+  "supplemental_sources": [
+    {
+      "repository": "hepta-runtime",
+      "path": "src/mcp/hia_provider.rs",
+      "bytes": 36930,
+      "sha256": "c9be22bf5e32d285909bcdcfe5410ac8f652dfb5839eed665f2189b313d6f323",
+      "git_blob": "5708bf445aaf4e882484cc90659cb54f2584428a"
+    },
+    {
+      "repository": "Hepta",
+      "path": "tools/hia_agent_native_qualification.py",
+      "bytes": 21980,
+      "sha256": "edd4f6c4347febb929b3f9f858da4eeb399a76e154418d08b1c3609c3a7c49f8",
+      "git_blob": "198912e5a1f32c9fe83ac808a0de69ad3e8a9c44"
+    },
+    {
+      "repository": "Hepta",
+      "path": "tools/hia_agent_native_transport.py",
+      "bytes": 11732,
+      "sha256": "fee7fe26e6f8c52570d678d75572f494e33975deb36fb026f22ae16a8b2d5149",
+      "git_blob": "be73b1490a2d5f8b98c29fec6124e32085e8f2b6"
+    },
+    {
+      "repository": "Hepta",
+      "path": "hepta/clang_capture.py",
+      "bytes": 17604,
+      "sha256": "6934e8a2f2dc0c53c135f590dce48811d14482d4c1b9c30cd5083505bd93ea6a",
+      "git_blob": "91cdfcda1e9ad21eb5c6489f29963088a686ebfe"
+    },
+    {
+      "repository": "Hepta",
+      "path": "hepta/hia_scalar_modules.py",
+      "bytes": 31346,
+      "sha256": "6ace9384a161c756bbaa6412964d4078ce6c7ce35bc5c69f5a70ce573bfc016b",
+      "git_blob": "54d85a6601ebdd50e5d16246674d8836360699a1"
+    },
+    {
+      "repository": "hepta-runtime",
+      "path": "src/mcp/runtime/config.rs",
+      "bytes": 29342,
+      "sha256": "3e35a9741717ae626c8def3225ed7da142e22ba01281762509f2ddc7d1197593",
+      "git_blob": "5a56b470e567436de5dc0df00606465e28ca4646"
+    },
+    {
+      "repository": "Hepta",
+      "path": "hepta/hia_agent_worker.py",
+      "bytes": 17795,
+      "sha256": "d6618311fd4b3767ee25a670f53b13afc90472771db4e4cbcb2dbae7eb5f6b79",
+      "git_blob": "9035a10507b6ffb6e5f4870bc0f4cc2d64ba728a"
+    },
+    {
+      "repository": "Hepta",
+      "path": "hepta/hia_agent_contract.py",
+      "bytes": 27957,
+      "sha256": "2ef84372450a7bdf80d60f47bfadfa3a7d17e473a212a4cdddddd3411f2f2e4f",
+      "git_blob": "c7a6a2e2326ab7b91ad4e7322ec3ade30c757827"
+    },
+    {
+      "repository": "Hepta",
+      "path": "hepta/hia_agent_service.py",
+      "bytes": 199235,
+      "sha256": "2a2101e33cb6f0a4bd8c01e40cc77b67c4642b76a7794355009782574c301bfd",
+      "git_blob": "d80a2482ccc285eb7aec9629180503fc1e11b360"
+    },
+    {
+      "repository": "Hepta",
+      "path": "hepta/hia_typed_workspace_producer.py",
+      "bytes": 8685,
+      "sha256": "46965285e09d0f0e53b81dfa27cbfa580c7050fbe2564224c282b736badab05c",
+      "git_blob": "01d85147500cba4ada9c4467a3ff42f65bab7ab4"
+    },
+    {
+      "repository": "Hepta",
+      "path": "hepta/hia_typed_workspace_agent.py",
+      "bytes": 27861,
+      "sha256": "c3cdb28241e19e3e62dd29a944db36f6bdc73733c3780a1820d35ffe9cf5c126",
+      "git_blob": "beac8f6c67700223de3d3cd6fa9daff6126a8ed9"
+    }
+  ],
+  "reviewed_final_bundle": {
+    "bytes": 656191,
+    "sha256": "8a6cc355689aa4eb25504dcb90a53a9b61c6af78578bb419bbc2fdb3a7a0db62",
+    "git_blob": "88b45b0f39d3dbe221aa34de7a1e96618b4b8913",
+    "full_get_verified": true
+  },
+  "final_reconstruction": {
+    "revision_hunks": 2,
+    "full_hunks": 7,
+    "tree": "a8345d09176ced37ee30d275490cb0e2ed3120df",
+    "files": 5363,
+    "bytes": 163221710,
+    "patch": {
+      "bytes": 62140,
+      "sha256": "5b5564915148ff5e4860609359d9880dbef770b73da32b1cf437deff166f24e8",
+      "git_blob": "a77a6be673f7b3f785ab7112833537a911a3862b"
+    },
+    "revision": {
+      "bytes": 3810,
+      "sha256": "97167da0c7124c8ce5fc0e989d402484ecfa3f78cd7d225aab828446b99511a4",
+      "git_blob": "61e4168782ed473ddc82f12dbf2cd7311aa3ef48"
+    },
+    "harness": {
+      "bytes": 163167,
+      "sha256": "30f763c2c3de5bef4cf239f2cc6ce78ae9358fa3e65382dda5140b96f4580d55",
+      "git_blob": "ccf9d63f09555b3fa8034fbca94c58ca4b56bf30"
+    },
+    "tests": {
+      "bytes": 73401,
+      "sha256": "f31a5a724047343cbda69a4e184f1822cd6ba10f288650a6972af1f63f1d8268",
+      "git_blob": "e308212c0c372574e909ebb4234da9d215b4019f"
+    },
+    "readme": {
+      "bytes": 7109,
+      "sha256": "1e59b9f8906d9a31c64adbade6bd128e7207dfe1ec79729ac39f69129451a5d9",
+      "git_blob": "e34049d4b3cf1c4912a9adf21d8fa2fcceb28a51"
+    },
+    "binding": {
+      "bytes": 1519,
+      "sha256": "4cee2c9e130b23a4b725dacdde454ee59c30a103af8e8ba2ea90031436382302",
+      "git_blob": "25d2d4e789d70abbcdd79c7122854468c4d0cd1b"
+    }
+  },
+  "final_full_get": {
+    "harness": {
+      "bytes": 163167,
+      "sha256": "30f763c2c3de5bef4cf239f2cc6ce78ae9358fa3e65382dda5140b96f4580d55",
+      "git_blob": "ccf9d63f09555b3fa8034fbca94c58ca4b56bf30",
+      "full_get": true
+    },
+    "readme": {
+      "bytes": 7109,
+      "sha256": "1e59b9f8906d9a31c64adbade6bd128e7207dfe1ec79729ac39f69129451a5d9",
+      "git_blob": "e34049d4b3cf1c4912a9adf21d8fa2fcceb28a51",
+      "full_get": true
+    },
+    "tests": {
+      "identity": {
+        "bytes": 73401,
+        "sha256": "f31a5a724047343cbda69a4e184f1822cd6ba10f288650a6972af1f63f1d8268",
+        "git_blob": "e308212c0c372574e909ebb4234da9d215b4019f"
+      },
+      "full_get": true
+    }
+  },
+  "documentation": {
+    "bytes": 7109,
+    "sha256": "1e59b9f8906d9a31c64adbade6bd128e7207dfe1ec79729ac39f69129451a5d9",
+    "git_blob": "e34049d4b3cf1c4912a9adf21d8fa2fcceb28a51",
+    "full_read": true
+  },
+  "conclusion": "Static review of the exact two-file final draft is complete with no confirmed blocker in this assigned scope. Exact-file prefix narrowing is closed. No runtime syntax/import, Source test, Rust, generated catalog, installation, native, SSH/MCP or joint qualification result is asserted."
+}

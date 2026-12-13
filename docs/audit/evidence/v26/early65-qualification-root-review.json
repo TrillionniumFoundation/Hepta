@@ -1,0 +1,185 @@
+{
+  "schema": "hia-early65-qualification-root-activation-review.v1",
+  "status": "REVIEWED_FOR_NEW_QUALIFICATION_NOT_EXECUTED",
+  "author": {
+    "bytes": 1224115,
+    "sha256": "bef24893773982df7e6fc86915172ba3673800b82d3c0d6a6e60830630861650",
+    "git_blob": "e7215367ccae69f6f8d7e4ab70326980a7dc2680"
+  },
+  "peer": {
+    "git_blob": "9f8340cebb66514fcb94721ee0eb9833aef5422c",
+    "bytes": 44472,
+    "sha256": "b3a217fd03c90e98e35d9b3a912245b19765fccc06565f3990f44a02a4867a92"
+  },
+  "root_structural": {
+    "files": 14,
+    "tree": "98736ae9ab4e5c87c46636cfe073dc26c9dc25be",
+    "strict_replay": [
+      {
+        "path": "audit-controller/github_unified65_qualification_driver_v1.py",
+        "hunks": 1
+      },
+      {
+        "path": "audit-controller/github_unified65_qualification_collect_v1.py",
+        "hunks": 1
+      },
+      {
+        "path": "audit-controller/method-manifest.json",
+        "hunks": 1
+      }
+    ],
+    "python_execution": false,
+    "AST": false,
+    "activated": false
+  },
+  "root_read": [
+    "complete14 file identities and full tree",
+    "3 path minimal future-import fix strictly replayed",
+    "full prepare entry",
+    "context methods/plan/environment identity gates",
+    "full workflow, sealed qualification plan and method manifest"
+  ],
+  "activation": {
+    "changes": [
+      {
+        "path": "audit-controller/qualification-plan.json",
+        "before": {
+          "git_blob": "ea980d4a7595df16d4178f5714dadc3889230c91",
+          "bytes": 30040,
+          "sha256": "ccc6b39e29fbc78d21ec1b9385da7cfe2f839b424a3a83d1b294eb56ca151445"
+        },
+        "after": {
+          "git_blob": "9bddd8f9be96522fcf53cb01e6b73ffbe9494231",
+          "bytes": 30048,
+          "sha256": "9177527b4806427b4f6b8451c2db82e2ef853c9afc6965e54b2c809b8738b365"
+        }
+      },
+      {
+        "path": ".github/workflows/hia-unified-65-early-qualification-a6095.yml",
+        "before": {
+          "git_blob": "d7353f079508ec5dc7e6fc80299d4b9c88387414",
+          "bytes": 6359,
+          "sha256": "f2d6f501079ee3a3e3af22dd78b6aaf656d5ee55ce6f3f2399afecee79ff317d"
+        },
+        "after": {
+          "git_blob": "bc3730ac5cc0c02e9f07c72adeff8b865d8120e3",
+          "bytes": 6358,
+          "sha256": "7eb5ac297770a056d77e8c314f034808fbe6e2e28e0734428920d6991615889d"
+        }
+      },
+      {
+        "path": "audit-controller/method-manifest.json",
+        "before": {
+          "git_blob": "d452600cfc2f290bd2b9eb80570d93a841e45faf",
+          "bytes": 3778,
+          "sha256": "4e5eed5db0530e32c5ebd3e040828a0e714eb1771d6abd7da97450d9ed94d862"
+        },
+        "after": {
+          "git_blob": "49da006de5fbf07f451a488d90da45e21c52f596",
+          "bytes": 3769,
+          "sha256": "29a33fd1959bf56153d5f76c22d88b52522e2db637c91a622ad04751650a6409"
+        }
+      }
+    ],
+    "plan_changes": [
+      "enabled false to true",
+      "status DISABLED_REVIEW_DRAFT to REVIEWED_FOR_NEW_QUALIFICATION"
+    ],
+    "workflow_changes": [
+      "only qualification.if false to true"
+    ],
+    "manifest_changes": [
+      "synchronize plan/workflow pins",
+      "scope label DISABLED_INDEPENDENT_NEW_QUALIFICATION_CONTROLLER to INDEPENDENT_NEW_QUALIFICATION_CONTROLLER"
+    ],
+    "method_bytes_unchanged": true,
+    "source_manifest_bytes_unchanged": true,
+    "tree": "ec5a57261123477b74db310bb6fbfbe1e4f1b263",
+    "file_count": 14,
+    "sole_parent": "33bc191ca295e12ed76ba5a9aa47ca5d87f0d752"
+  },
+  "scope": {
+    "one_official_materialization_round": 9,
+    "exact_generated_paths": 10,
+    "subject_tree": "4ff0e4639ac6fed6252fbfa440bc2b4b021a8798",
+    "Source_classes": 14,
+    "Source_tests": 95,
+    "Core": "complete original checker with new180+3 outer owner",
+    "cold": "one fresh original180+3; capture195/210",
+    "formal": false,
+    "native27": false,
+    "SMT7": false,
+    "product_commit": null
+  },
+  "bounds": {
+    "limits": {
+      "materialize_seconds": 180,
+      "generation_command_seconds": 30,
+      "materialize_git_seconds": 15,
+      "source_seconds": 120,
+      "core_new_outer_seconds": 180,
+      "cold_seconds": 180,
+      "cleanup_seconds": 3,
+      "cold_capture_watchdog_seconds": 195,
+      "driver_precheck_seconds": 60,
+      "driver_postcheck_seconds": 60,
+      "bootstrap_seconds": 60,
+      "collector_seconds": 60
+    },
+    "captures": {
+      "materialize": 195,
+      "source95": 135,
+      "core": 195,
+      "cold": 210
+    },
+    "aggregate": {
+      "cooperative_select_prepare_four_phase_entry_and_post_collect_sum_seconds": 1407,
+      "formula": "60+60+(60+195+3+60)+(60+135+3+60)+(60+195+3+60)+(60+210+3+60)+60",
+      "original_formal_owners_are_nested_not_added_again": true,
+      "workflow_job_wall_limit_minutes": 40,
+      "workflow_job_limit_includes_checkout_dependencies_actions_and_archive": true,
+      "toolchain_install_step_minutes": 5,
+      "python_dependencies_step_minutes": 2,
+      "locked_Rust_fetch_step_minutes": 2,
+      "no_guarantee_of_work_completing_within_any_bound": true,
+      "cooperative_pure_Python_prepost_deadlines_are_not_OS_cpu_or_memory_quotas": true
+    },
+    "collection": {
+      "small_original_inventory_limit_bytes": 33554432,
+      "small_original_members_limit": 512,
+      "single_original_inline_limit_bytes": 131072,
+      "chunk_bytes": 3072,
+      "actual_encoded_collector_stdout_limit_bytes": 458752,
+      "additional_error_bytes": 8192,
+      "maximum_derived_notices_per_controller_process_bytes": 8192,
+      "notice_processes": 6,
+      "first_party_console_aggregate_bound_bytes": 516096,
+      "first_party_console_ceiling_bytes": 524288,
+      "third_party_action_and_dependency_logs_not_claimed_in_first_party_counter": true,
+      "full_originals_retained_in_artifact": true,
+      "no_original_truncation": true,
+      "noninline_priority_must_be_recovered_before_external_complete_readback": true,
+      "large_cold_originals_not_counted_as_inline_full_bytes": true,
+      "large_original_per_read_limit_bytes": 67108864,
+      "whole_cold_workspace_independent_inventory_rehash_claimed": false
+    }
+  },
+  "branch_before_activation": {
+    "error": "GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/git/refs#get-a-reference\",\"status\":\"404\"}",
+    "error_code": "NOT_FOUND",
+    "error_data": {
+      "message": "Not Found",
+      "documentation_url": "https://docs.github.com/rest/git/refs#get-a-reference",
+      "status": "404"
+    }
+  },
+  "execution": {
+    "python": false,
+    "AST": false,
+    "Source": 0,
+    "Core": 0,
+    "cold": 0,
+    "main_mutation": 0
+  },
+  "qualification_pass": false
+}

@@ -1,7 +1,7 @@
 # HIA 全仓架构审计与实施结果
 
 审计日期：2026-12-11（America/New_York；执行记录同时保留 UTC）。
-后续状态快照：2026-12-13T12:05:34Z。借用资源模块与当前main基础Runtime候选已发布；原43/50选中原件已核验；新65生成、15段原正文取回与Host诊断已启用且仍排队。最新状态见第24节；第1–23节保留各自时间的历史观察。
+后续状态快照：2026-12-13T14:29:35Z。新65原元数据及176原件已核验，完整map身份已重建；Source95/Core/fresh-cold执行器已发布。两仓main已推进，固定f501/388d三方整合进行中；最新状态见第25节，第1–24节保留各自时间的历史观察。
 
 核心架构结论固定于 Hepta **a7a68d6f06dac75012c8d49970a3984231c27a42** 和 hepta-runtime **c3ad0db7857a8f257a8f8f4ba42f0a8ba409d876**；后继 Runtime 修复 **46ee84c1810709fa28b0791a64f13d8303ffe542** 与 Hepta CLI 控制修复 **c6d8ea6d0a6406a43aaa4227992510ee8f3374d3** 的独立状态见第 11 节。这份文档与公开证据是独立的文档提交；不会把文档提交或后继提交当成已运行原资格的源码身份。
 
@@ -1378,3 +1378,46 @@ Host843原小ZIP现由Root独立解码321093压缩字节、36成员、958995原�
 先取得新65实际官方源与完整map，再做同源Source/Formal/cold/安装/Native/MCP；把真实新catalog接到666101并完成Rust CI与安装配对；依据Host原诊断关闭首因、产出对象后再做Mac/Android ABI及实际字节/结果验收。资源片须先实际资格，再扩展CFG/store/join/分配/更一般模块和规范作者源。原关键词超时需要新阶段记录定位，不调整原38项或180+3。全实现证明、通用OS/ABI与手机GPU/NPU、真实模型NDU净收益和代表性性能仍开放。
 
 独立文案复审纠正了“基于main”与“合入main”、入口描述符与完整图绑定、qualification两秒与总过程期限这三项范围。[精度复核](evidence/v25/architecture-precision-peer-review.json)。全目标未闭合，REA仍229 OPEN／0 qualified／NOT_REVERIFIED；没有凭代码提交、定义数、旧资格或作业排队勾选完成。[完整当前阻塞](HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.json) · [V25架构答复](HIA_ARCHITECTURE_DECISIONS_V25_ZH.md)。
+
+
+## 25. 原新65实得结果、当前主线整合与实际早期资格（V26）
+
+冻结快照：2026-12-13T14:29:35Z。[本版完整架构回答和计划](HIA_ARCHITECTURE_DECISIONS_V26_ZH.md)。
+
+### 实际提交与实际运行分开记录
+
+| 项目 | 本版已核实 | 尚未取得 |
+| --- | --- | --- |
+| Hepta统一作者源33bc191 | 65作者路径；完整3279文件树；借用资源模块、工具说明和阶段诊断已发布 | 官方派生正文进入真实产品提交，以及同源资格 |
+| Runtime09a0d28 | 六文件Typed接口＋两文件真实MCP场景；16旧字段保留；7显式参数；新13个Rust、7个Python定义 | 新增测试运行、新catalog和真实安装配对 |
+| 新65原元数据 | 原run49106885661成功；owner/launcher PASS，43.642904451秒；Root独立恢复176原件／220437字节 | 完整summary、retained inventory、collector receipt、10派生正文 |
+| 新生成源码身份 | 实际65＋10＝75；3284文件／86819881字节；完整map按原SHA和Git身份精确重建，独立树4ff0e463…一致 | 10派生正文仍未取得，正式产品commit仍未生成 |
+| 加载与资格 | 22 selectors／129唯一定义＝95 Source/库存/契约＋27 Native＋7 SMT；Core静态闭包39 | 产品测试实际执行0；Core、cold、native、solver及Runtime配对均未资格化 |
+| 平台准备 | 本次642原失败与producer跳过已保全 | 完整诊断的具体失败条件、22新对象、新Mac/Android执行 |
+
+[新65独立原件复核](evidence/v26/new65-actual-root-review.json) · [176原始正文](evidence/v26/new65-selected-originals.json) · [完整map重建](evidence/v26/new65-reconstructed-full-map.json) · [独立重建复核](evidence/v26/new65-full-map-peer-review.json)
+
+原紧凑summary实际仍为159488字节，超过未改动的128KiB单件界，因此没有被inline取回。Root已取得完整owner、launcher、freeze、projection、generated inventory、Core静态闭包和loader等小原件；没有把未见的summary、全部命令正文或CRC写成已核实。完整map已有与原大小、SHA256、Git blob完全相等的重建字节，不能继续写成“没有完整字节”，也不能把重建描述为从ZIP下载。[缺件精确清单](evidence/v26/new65-recovery-inventory.json)
+
+取回任务273da636已推送：只检查固定6955440字节原ZIP和中央目录，不打开成员、不重跑原生成。提交前以176原字节和75已知出版路径核算：完整一致的目录即使把未知项最小化，旧pretty编码也至少131193字节，会超过131072上限。最终仅把这一处中央目录JSON改为保留全部字段和值的compact排版；共享writer、大小与时间限制不变。92516字节只是相同最小化模型的compact下界，不能据此预测实际大小或保证通过。[实际发布](evidence/v26/new65-archive-probe-publication.json) · [独立复核](evidence/v26/new65-archive-probe-peer-review.json) · [容量证据](evidence/v26/new65-central-capacity-evidence.json)
+
+### 接下来的具体接受条件
+
+**前置整合：固定两仓实际main，保留双方功能。** Hepta f501与33bc完整树有202个路径差异：19个仅在main、91个仅在作者候选、92个双方内容不同；共同祖先为4eb5d124。Runtime388d相对13867有17个改动路径，与八路径Typed候选的5个路径重叠。已有main中的leaf执行、编译服务、协议、证明路由和bounded lifecycle必须保留。整合后的树、正式生成目录和资格重新建立；旧树结果不自动覆盖它，也不以整树替换或手写目录并集跳过冲突。[冻结主线与完整差异](evidence/v26/current-main-integration-summary.json)
+
+**第一，取得正式派生文件并发布同一源码树。** 取回10份生成正文，逐份核对完整大小、SHA256、Git blob与CRC，在33bc作者树上形成精确4ff0e463源码树。正式工具目录为328076字节／Git0f89d8caba3d6b0c4e8a0a9956910d63af483df3；不手写代用品。summary、retained inventory、collector receipt另按原身份核对。旧de049六正文的既有15段任务独立保全，不能替代新65。
+
+**第二，尽早运行同源Source、Core和fresh cold。** 原Source95、完整Core、fresh-cold入口支持经验证的source export，可以先从固定33bc物化官方输出，核对完整map与10原pins，再调用原入口、断言和期限。Source95来自这次14类的实际定义清单；旧另一次“95通过”不继承。完整Core不能略过，也不能套用metadata的30秒子命令界。Formal的exact HEAD／clean规则、完整普通Source workflow的干净生成文件规则保留，等待真实产品commit；不另造私有commit充当已发布资格。 独立14文件执行器已实际发布为[55c82c7](https://github.com/TrillionniumFoundation/Hepta/commit/55c82c72062cfb0759746f5a6f19a26234238680)，[原资格作业49121507063](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49121507063)／job151103644647在2026-12-13T14:28:13Z的观察仍queued、0steps。复核发现的两处重复future import已作最小修订并通过严格差分和独立静态审查；实际Python解析和测试结果等待该作业。Source120+3、完整Core新180+3外层、cold原180+3及195／210捕获界均保留。[发布与原API](evidence/v26/early65-qualification-publication.json) · [独立复核](evidence/v26/early65-qualification-peer-review.json)
+
+**第三，验收合入当前主线的Runtime控制与真实场景。** 09a上的47项Source控制已有独立、默认关闭的执行稿；它因main388d新增功能而保持关闭，先把八路径Typed改动三方前移，保留当前main的leaf目录、生命周期及原测试。实际整合后的测试数量与源码树重新绑定，不能预设仍是47项。随后由实际整合的Hepta源码正式生成catalog，再运行family、REA、格式和Rust检查，取得同源cold B3、三份image／manifest与实际安装身份，执行Typed工作区、Core准入、未执行ELF、拒绝及重启回放场景。0f89目录仅属于33bc→4ff0这份固定候选，不能覆盖388d的新leaf目录；09a的两旧工作流仍固定7486880，也不能描述为当前main的工作流状态。
+
+**第四，验证借用资源与原失败修复。** 新借用片的5项Source、4项Native绑定同一生成源及实际产物。关键词资格保留38项矩阵和180＋3秒；原32个completed/PASS、6个pending只是标签，真正慢阶段由已加入的诊断记录确定。Native6的Path修复也需新的实际资格。原失败不因补丁存在而自动关闭。
+
+**第五，完成平台产物和设备验收。** 先读本次642的15674字节诊断，确定具体路径及失败子条件，修复首因后生产22个真实对象。使用匹配源的consumer，核对Mac/Android最终及加载字节、ABI、独立预期、退出和清理。048/e857的217文件相等只限该组合；837f改变ARM proof，须另绑定。新对象及设备执行当前仍为0。
+
+**第六，继续整套自持有。** 有限片通过后，扩展一般CFG、store、资源join、分配、别名、传递调用与资源返回，迁移规范作者源、安装、实际调用方、取消、升级和恢复。编译器125函数／1470块／8136操作、f47的14函数／55块闭包、helper-v2的71／858／4640属于不同范围；模块化必须解决真实容量与接口问题。
+
+**第七，补全证明与真实收益实验。** 将精确定义的性质证明接到实际编码、链接、ABI与加载字节；把真实模型参与的NDU和基线置于同任务、同预算比较，公布失败、超时、token及完整成本。无条件绝对安全、任意程序严格快于Rust/C++、一份二进制适配所有设备，不是现有证据支持的有限验收目标。
+
+REA仍为229 OPEN／0 qualified／NOT_REVERIFIED。这是迁移账本状态，不能由文件数换算重写百分比。本轮没有把代码发布、元数据、读取器控制、测试定义或排队作业混成“所有blocker闭合”，也没有创建每小时续研任务。实际作业身份及最近原观察见[当前状态JSON](HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.json)。
+

@@ -1,0 +1,463 @@
+{
+  "schema": "hia.audit.metadata65-frozen-reader-root-review.v1",
+  "scope": "Pure V8 source replay and synthetic framing controls; no original CI log or product qualification",
+  "reader": {
+    "git_blob": "692e39ef0aae25e70895e6d602be6c587372c550",
+    "bytes": 283320,
+    "sha256": "8cf32e7918418f6a9809c04450ca86235f736d6c82ed66c72a9f7767a62b4aab"
+  },
+  "production": {
+    "path": "unified_metadata_inline_reader_v1.js",
+    "git_blob": "57a78930f429ce950ee8ec563c890c7424ee608a",
+    "bytes": 27479,
+    "sha256": "17fb53b3cb6d9b85ed394f65859db20820007ead904a44a21924ccf0b6ad79c9"
+  },
+  "prior_frozen_reader": "1721eef2f6facd373dbbbd8b886f3aea6936529b",
+  "static": {
+    "strict_replay": [
+      {
+        "path": "unified_metadata_inline_reader_v1.js",
+        "hunks": 3
+      }
+    ],
+    "prior_production_exact": true,
+    "all_pins_verified": true,
+    "ten_changes_only": true,
+    "dependencies_unchanged": 4,
+    "actual_controller_sources_exact": 3,
+    "binding_disabled": true,
+    "original_metadata_read": false,
+    "qualification_pass": false
+  },
+  "controls": {
+    "schema": "hepta.audit.metadata65-inline-reader-policy-controls.v1",
+    "synthetic_only": true,
+    "pure_V8": true,
+    "original_logs_used": 0,
+    "original_artifacts_used": 0,
+    "CI_or_product_or_device_execution": 0,
+    "cases": 56,
+    "accepted_controls": 8,
+    "rejected_controls": 48,
+    "passed": 56,
+    "failed": 0,
+    "results": [
+      {
+        "name": "metadata65_success_exact75_and_fourteen_mandatory",
+        "expected": "ACCEPT_BYTE_READBACK",
+        "actual": "ACCEPT_BYTE_READBACK",
+        "passed": true
+      },
+      {
+        "name": "metadata65_exact_optional_evidence/metadata-attempt01/borrowed-object-component-capacity.json",
+        "expected": "ACCEPT_BYTE_READBACK",
+        "actual": "ACCEPT_BYTE_READBACK",
+        "passed": true
+      },
+      {
+        "name": "metadata65_exact_optional_evidence/metadata-attempt01/borrowed-frontend-component-capacity.json",
+        "expected": "ACCEPT_BYTE_READBACK",
+        "actual": "ACCEPT_BYTE_READBACK",
+        "passed": true
+      },
+      {
+        "name": "metadata65_exact_optional_evidence/metadata-attempt01/borrowed-linker-component-capacity.json",
+        "expected": "ACCEPT_BYTE_READBACK",
+        "actual": "ACCEPT_BYTE_READBACK",
+        "passed": true
+      },
+      {
+        "name": "metadata65_all_eleven_optional_paths_exact_collector_order",
+        "expected": "ACCEPT_BYTE_READBACK",
+        "actual": "ACCEPT_BYTE_READBACK",
+        "passed": true
+      },
+      {
+        "name": "metadata65_all_three_borrowed_paths_may_remain_unread",
+        "expected": "ACCEPT_BYTE_READBACK",
+        "actual": "ACCEPT_BYTE_READBACK",
+        "passed": true
+      },
+      {
+        "name": "metadata65_borrowed-object-component-capacity_wrong_directory",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unexpected selected path"
+      },
+      {
+        "name": "metadata65_borrowed-object-component-capacity_nested_directory",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unexpected selected path"
+      },
+      {
+        "name": "metadata65_borrowed-object-component-capacity_misspelled_basename",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unexpected selected path"
+      },
+      {
+        "name": "metadata65_borrowed-object-component-capacity_unapproved_suffix",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unexpected selected path"
+      },
+      {
+        "name": "metadata65_borrowed-object-component-capacity_capitalized_basename",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unexpected selected path"
+      },
+      {
+        "name": "metadata65_borrowed-object-component-capacity_traversal",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: canonical relative path"
+      },
+      {
+        "name": "metadata65_borrowed-object-component-capacity_absolute",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: canonical relative path"
+      },
+      {
+        "name": "metadata65_borrowed-object-component-capacity_member128KiB_unchanged",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: bounded identity selected member"
+      },
+      {
+        "name": "metadata65_borrowed-object-component-capacity_duplicate_complete_frame",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unique original selected-file ordering"
+      },
+      {
+        "name": "metadata65_borrowed-frontend-component-capacity_wrong_directory",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unexpected selected path"
+      },
+      {
+        "name": "metadata65_borrowed-frontend-component-capacity_nested_directory",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unexpected selected path"
+      },
+      {
+        "name": "metadata65_borrowed-frontend-component-capacity_misspelled_basename",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unexpected selected path"
+      },
+      {
+        "name": "metadata65_borrowed-frontend-component-capacity_unapproved_suffix",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unexpected selected path"
+      },
+      {
+        "name": "metadata65_borrowed-frontend-component-capacity_capitalized_basename",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unexpected selected path"
+      },
+      {
+        "name": "metadata65_borrowed-frontend-component-capacity_traversal",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: canonical relative path"
+      },
+      {
+        "name": "metadata65_borrowed-frontend-component-capacity_absolute",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: canonical relative path"
+      },
+      {
+        "name": "metadata65_borrowed-frontend-component-capacity_member128KiB_unchanged",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: bounded identity selected member"
+      },
+      {
+        "name": "metadata65_borrowed-frontend-component-capacity_duplicate_complete_frame",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unique original selected-file ordering"
+      },
+      {
+        "name": "metadata65_borrowed-linker-component-capacity_wrong_directory",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unexpected selected path"
+      },
+      {
+        "name": "metadata65_borrowed-linker-component-capacity_nested_directory",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unexpected selected path"
+      },
+      {
+        "name": "metadata65_borrowed-linker-component-capacity_misspelled_basename",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unexpected selected path"
+      },
+      {
+        "name": "metadata65_borrowed-linker-component-capacity_unapproved_suffix",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unexpected selected path"
+      },
+      {
+        "name": "metadata65_borrowed-linker-component-capacity_capitalized_basename",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unexpected selected path"
+      },
+      {
+        "name": "metadata65_borrowed-linker-component-capacity_traversal",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: canonical relative path"
+      },
+      {
+        "name": "metadata65_borrowed-linker-component-capacity_absolute",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: canonical relative path"
+      },
+      {
+        "name": "metadata65_borrowed-linker-component-capacity_member128KiB_unchanged",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: bounded identity selected member"
+      },
+      {
+        "name": "metadata65_borrowed-linker-component-capacity_duplicate_complete_frame",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unique original selected-file ordering"
+      },
+      {
+        "name": "metadata65_optional_order_before_packet",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unique original selected-file ordering"
+      },
+      {
+        "name": "metadata65_optional_order_object_after_frontend",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unique original selected-file ordering"
+      },
+      {
+        "name": "metadata65_optional_order_frontend_after_linker",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unique original selected-file ordering"
+      },
+      {
+        "name": "metadata65_optional_order_linker_after_private_probe",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unique original selected-file ordering"
+      },
+      {
+        "name": "metadata65_success_publication_count_0_rejected",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: original publication count declaration"
+      },
+      {
+        "name": "metadata65_success_publication_count_46_rejected",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: original publication count declaration"
+      },
+      {
+        "name": "metadata65_success_publication_count_49_rejected",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: original publication count declaration"
+      },
+      {
+        "name": "metadata65_success_publication_count_57_rejected",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: original publication count declaration"
+      },
+      {
+        "name": "metadata65_success_publication_count_74_rejected",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: original publication count declaration"
+      },
+      {
+        "name": "metadata65_success_publication_count_76_rejected",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: original publication count declaration"
+      },
+      {
+        "name": "metadata65_failure_END_exact_zero_preserved",
+        "expected": "ACCEPT_BYTE_READBACK",
+        "actual": "ACCEPT_BYTE_READBACK",
+        "passed": true
+      },
+      {
+        "name": "metadata65_failure_END_nonzero_46_rejected",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: original publication count declaration"
+      },
+      {
+        "name": "metadata65_failure_END_nonzero_49_rejected",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: original publication count declaration"
+      },
+      {
+        "name": "metadata65_failure_END_nonzero_57_rejected",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: original publication count declaration"
+      },
+      {
+        "name": "metadata65_failure_END_nonzero_75_rejected",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: original publication count declaration"
+      },
+      {
+        "name": "metadata65_early_PASS_late_FAIL_remains_original_failure",
+        "expected": "ACCEPT_BYTE_READBACK",
+        "actual": "ACCEPT_BYTE_READBACK",
+        "passed": true
+      },
+      {
+        "name": "metadata65_fixed_policy_rejects_cb1d",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: fixed original execution"
+      },
+      {
+        "name": "metadata65_fixed_policy_rejects_ef60",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: fixed original execution"
+      },
+      {
+        "name": "metadata65_wrong_actual_run_in_API",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: actual run source and workflow"
+      },
+      {
+        "name": "metadata65_wrong_actual_job_in_API",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: unique fixed original metadata job"
+      },
+      {
+        "name": "metadata65_nonterminal_actual_job_is_not_a_result",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: actual terminal APIs required"
+      },
+      {
+        "name": "metadata65_incomplete_frame_not_accepted",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: complete initial/final framing"
+      },
+      {
+        "name": "metadata65_duplicate_JSON_key_not_accepted",
+        "expected": "REJECT",
+        "actual": "REJECT",
+        "passed": true,
+        "message": "Error: Unified metadata framing: duplicate JSON key protocol HIA_METADATA_INLINE_END"
+      }
+    ],
+    "qualification_pass": false,
+    "root_elapsed_ms": 2944
+  },
+  "unchanged_caps": {
+    "overall_inline_bytes": 458752,
+    "original_log_bytes": 3145728,
+    "selected_member_bytes": 131072,
+    "retained_member_bytes": 16777216,
+    "decoded_bytes": 33554432,
+    "error_projection_bytes": 8192,
+    "retained_member_count": 512,
+    "chunk_bytes": 3072
+  },
+  "exact_success_publication_count": 75,
+  "exact_failure_publication_count": 0,
+  "legacy_46_49_57_not_accepted": true,
+  "actual_binding_finalized": false,
+  "actual_original_log_requests_by_root": 0,
+  "sole_original_log_owner": "/root/runtime_agent_audit",
+  "actual_summary_size": null,
+  "actual_generated_body_read": false,
+  "qualification_pass": false,
+  "source_AST_native_Rust_CI_execution": 0,
+  "root_tool_invocation_notes": [
+    "First metadata-only inspection used array .map on dependency object; failed before any mutation or controls. Corrected to Object.entries before review.",
+    "No original 60-control rerun; prior production differs only in ten exact replacements across three hunks."
+  ],
+  "supersedes_descriptive_review": {
+    "git_blob": "7a7ce24268db85ead285d2d49f23a86557ba695e",
+    "bytes": 16582,
+    "sha256": "c7ca4355494180d91ba7ab563dd5feee17ffd9414fdce1cdfe16a21a6c98a582",
+    "reason": "Correct the review's original-log envelope from 512 KiB to the production reader's unchanged MAX_LOG = 3 MiB. No reader, controller, input, control result, or qualification changed."
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "schema": "hepta.audit.final33bc-v8-source-identity-and-existing-evidence-boundary.v1",
+  "basis": "Only four v8-relevant files were compared. The full sixty-five-author metadata controller remains Runtime's independent assignment.",
+  "input": {
+    "git_blob": "fb32c1ca9cc061d2d7c481a0cc369cbb5f0466e3",
+    "bytes": 1537876,
+    "sha256": "79aa892ded4b639ad91363057458d0c496d5b304bac38480ba35fdb3e64b010f"
+  },
+  "previous_actual_fifty_author_input": "92c0b7f8c73b89ce6450716094409db622074fac",
+  "rows": [
+    {
+      "path": "hepta/hia_v8_leaf_translation.py",
+      "final": {
+        "bytes": 22577,
+        "sha256": "ead490407727e7ded9337ad05d77999d614609f371f714ce75db577aa732b85e",
+        "git_blob": "8b901f651e89ee1a36c1d8950d79dcfc7bbf21f3"
+      },
+      "previous": {
+        "bytes": 22577,
+        "sha256": "ead490407727e7ded9337ad05d77999d614609f371f714ce75db577aa732b85e",
+        "git_blob": "8b901f651e89ee1a36c1d8950d79dcfc7bbf21f3"
+      },
+      "bytes_equal": true
+    },
+    {
+      "path": "tests/test_hia_v8_leaf_translation.py",
+      "final": {
+        "bytes": 29301,
+        "sha256": "681bdb2243c63fa3464cf81af97b90cd8f58f2476e16b4fc8c7867f8d52e3d66",
+        "git_blob": "84a18dc1680cb412695784bff9cb4243f3b3234f"
+      },
+      "previous": {
+        "bytes": 29301,
+        "sha256": "681bdb2243c63fa3464cf81af97b90cd8f58f2476e16b4fc8c7867f8d52e3d66",
+        "git_blob": "84a18dc1680cb412695784bff9cb4243f3b3234f"
+      },
+      "bytes_equal": true
+    },
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "final": {
+        "bytes": 71042,
+        "sha256": "128d5dc755c6c6e7b32fe925da5e7435ebc17336b80a5aa8a08c09231d7697cc",
+        "git_blob": "f3e5fe0b052e1bda7cda9f4399d308e19c3c9189"
+      },
+      "previous": {
+        "bytes": 69904,
+        "sha256": "b933778170ff34dc8000e3d303d7f679168897f5ba90ce62b2278a91b26aa163",
+        "git_blob": "19dd9aeebe87b6d1dc7086563e7cb2fab49b7a0f"
+      },
+      "bytes_equal": false
+    },
+    {
+      "path": ".github/workflows/hia-formal.yml",
+      "final": {
+        "bytes": 4319,
+        "sha256": "17f23947a311614b68c7e67c5e3ab11c488cabdd1a77e82da9e9396c2219fa6d",
+        "git_blob": "673297c2dd235f079f97841610c6ca6e5c44bdd4"
+      },
+      "previous": {
+        "bytes": 4319,
+        "sha256": "17f23947a311614b68c7e67c5e3ab11c488cabdd1a77e82da9e9396c2219fa6d",
+        "git_blob": "673297c2dd235f079f97841610c6ca6e5c44bdd4"
+      },
+      "bytes_equal": true
+    }
+  ],
+  "core_source_gate": {
+    "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_v8_leaf_translation.V8LeafSourceTests",
+    "one_actual_occurrence_in_both": true,
+    "final_lines": [
+      {
+        "line": 30,
+        "text": "        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_v8_leaf_translation.V8LeafSourceTests"
+      }
+    ]
+  },
+  "formal_complete_file_equal": true,
+  "existing_execution_evidence": {
+    "runtime_agent_cache": "No observed exact-final33bc Source20/SMT7 execution job held by Runtime; provided cache identities only.",
+    "this_agent_cache": "The actual cb1d loader inventory contains20 Source+7 SMT definitions with tests_executed0. No new Source or solver execution evidence has been retrieved here.",
+    "old_jobs_reused": false,
+    "old_proofs_relabelled": false,
+    "new_CI_started": false,
+    "source_match_alone_is_qualification": false,
+    "other_existing_job_absence_not_proven": true
+  },
+  "required_future_join": "Any original Source20/SMT7 job must bind its actual checkout/full relevant source identity and solver terminal. Equality of these four files alone does not replace the proof's recorded admission/legacy-checker/solver inventory.",
+  "qualification_pass": false
+}

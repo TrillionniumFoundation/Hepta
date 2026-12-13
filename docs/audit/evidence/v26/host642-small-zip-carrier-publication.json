@@ -1,0 +1,134 @@
+{
+  "schema": "hepta.audit.host642.small-original-zip-carrier-publication.v1",
+  "scope": "Read only the exact existing failed preparation ZIP; no Host/producer retry or product qualification.",
+  "source_repository": "TrillionniumFoundation/Hepta",
+  "author_review": {
+    "git_blob": "f6b4e6506daea7e727dfe186895524a221bcd914",
+    "bytes": 135670,
+    "sha256": "974f5f3caebd3230ea32e3f6215ef7505de4bcfd0de858081ade539a89d73d14"
+  },
+  "independent_peer": {
+    "git_blob": "c07456a437429d8a7a135bc18bbfea94013964b7",
+    "bytes": 8394,
+    "sha256": "b94ce792d417a7567b170a2bcdfccef9f4b11947b3f010dbae0bae351778c0b9"
+  },
+  "root_disabled_checks": {
+    "strict_replay": [
+      {
+        "path": ".github/workflows/small-original-zip-a6095.yml",
+        "hunks": 3
+      },
+      {
+        "path": "audit-controller/read_small_original_zip.py",
+        "hunks": 1
+      },
+      {
+        "path": "audit-controller/small-original-input.json",
+        "hunks": 1
+      }
+    ],
+    "disabled_tree": "66828e08e988200493ed19da239652963bf9c007",
+    "method_only_exact_ref_changed": true,
+    "actual_original_ids_and_failed_status_equal": true,
+    "required_step_rows_equal": 3,
+    "ZIP_original_bytes_not_yet_read": true,
+    "qualification_pass": false
+  },
+  "before_full_GET": {
+    "paths": 3,
+    "all_bytes_equal_author": true
+  },
+  "activation": {
+    "changes": [
+      "input.binding_finalized false to true",
+      "workflow repository guard false to true",
+      "workflow INPUT_SHA to exact enabled input SHA256"
+    ],
+    "method_unchanged_from_reviewed_v5": true,
+    "caps_unchanged": true,
+    "guard_weakening": false
+  },
+  "original_failure": {
+    "head": "6427740d7330c2857243411ef86f976e49cb6c5c",
+    "tree": "f2ed90545464c4d8b687407fdfb283aa4bced969",
+    "run_id": 49102841802,
+    "job_id": 151044665676,
+    "attempt": 1,
+    "conclusion": "failure",
+    "producer_step": "skipped",
+    "root_original_log_once": true,
+    "original_root_receipt": {
+      "git_blob": "ef197394a2d495b9a6004991c6b444252e66f8b3",
+      "bytes": 55427,
+      "sha256": "f1463c8bbb7d4eedb487a24303f420b255655211b465e2fdd90792c3624cbd08"
+    },
+    "artifact": {
+      "id": 16675081158,
+      "name": "hia-048-platform-subjects-49102841802-1",
+      "bytes": 322984,
+      "sha256": "2e1fdbc2e1d48cf75ccb3618fc028a4b4f2dcab31cd9c5294661b5b0de91f07a"
+    },
+    "summary": {
+      "bytes": 15674,
+      "sha256": "049a30442d91d873213253da59421a3970f8d26a1ac1a8c4fd4dae87a1926cd6",
+      "content_read": false
+    },
+    "current_failure_conjunct_known": false
+  },
+  "published": {
+    "branch": "audit/small-original-zip-host048-v5-a6095",
+    "commit": "39bd406bcffc18c1d95e84edc12a5ab9db1b58f3",
+    "sole_parent": "6427740d7330c2857243411ef86f976e49cb6c5c",
+    "tree": "e76ea52d95ac060e91d209cf5ffd612294b95c11",
+    "created_at": "2026-12-13T13:13:25Z",
+    "files": [
+      {
+        "path": ".github/workflows/small-original-zip-a6095.yml",
+        "mode": "100644",
+        "bytes": 2252,
+        "sha256": "f80df2ef22bec67ff9ef8c5ecb4edec0f84bd1cbb3aa2452bd1dff970463e919",
+        "git_blob": "04b2c59974afdfc3ac88731676fe1240690adfaa"
+      },
+      {
+        "path": "audit-controller/read_small_original_zip.py",
+        "mode": "100644",
+        "bytes": 15614,
+        "sha256": "e4a3606ab9e40b774e16d25c4e0a08764cd330f3e95e9cc0610cdd1eeb75eacf",
+        "git_blob": "8a2881e7caa324bab139a951c018b8a132124ba7"
+      },
+      {
+        "path": "audit-controller/small-original-input.json",
+        "mode": "100644",
+        "bytes": 1238,
+        "sha256": "566544c05874defa68f45e8c6da3c35a6e79210f76f88d3b65870ceb96237ef2",
+        "git_blob": "fcc71203a6a08249ed2fcc3d90700864159c66b9"
+      }
+    ],
+    "file_blobs_full_GET": 3,
+    "complete_tree_full_GET": true,
+    "all_tree_rows_match_independent_hash": true,
+    "actual_ref_full_GET": true,
+    "existing_branch_overwritten": false
+  },
+  "original_carrier_log_ownership": {
+    "owner": "/root/verifier_platform_audit",
+    "root_requests": 0,
+    "terminal_only": true,
+    "no_repeat": true
+  },
+  "limits": {
+    "original_zip_bytes_cap": 5242880,
+    "deadline_seconds": 60,
+    "cleanup_seconds": 3,
+    "chunk_bytes": 3072,
+    "permissions": [
+      "contents:read",
+      "actions:read"
+    ]
+  },
+  "actual_commit_raw": "{\"sha\":\"39bd406bcffc18c1d95e84edc12a5ab9db1b58f3\",\"node_id\":\"C_kwDOVVyclNoAKDM5YmQ0MDZiY2ZmYzE4YzFkOTVlODRlZGMxMmE1YWI5ZGIxYjU4ZjM\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/39bd406bcffc18c1d95e84edc12a5ab9db1b58f3\",\"html_url\":\"https://github.com/TrillionniumFoundation/Hepta/commit/39bd406bcffc18c1d95e84edc12a5ab9db1b58f3\",\"author\":{\"name\":\"Qian QI\",\"email\":\"102159240+ProfHepta@users.noreply.github.com\",\"date\":\"2026-12-13T13:13:25Z\"},\"committer\":{\"name\":\"Qian QI\",\"email\":\"102159240+ProfHepta@users.noreply.github.com\",\"date\":\"2026-12-13T13:13:25Z\"},\"tree\":{\"sha\":\"e76ea52d95ac060e91d209cf5ffd612294b95c11\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/e76ea52d95ac060e91d209cf5ffd612294b95c11\"},\"message\":\"audit: recover exact Host048 preparation failure artifact\\n\\nTransport only the original 322984-byte ZIP from run 49102841802 attempt 1. Preserve the 60-second read-only carrier, strict original status and hash guards; no Host producer retry or source qualification.\",\"parents\":[{\"sha\":\"6427740d7330c2857243411ef86f976e49cb6c5c\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/6427740d7330c2857243411ef86f976e49cb6c5c\",\"html_url\":\"https://github.com/TrillionniumFoundation/Hepta/commit/6427740d7330c2857243411ef86f976e49cb6c5c\"}],\"verification\":{\"verified\":false,\"reason\":\"unsigned\",\"signature\":null,\"payload\":null,\"verified_at\":null}}",
+  "actual_tree_raw": "{\"sha\":\"e76ea52d95ac060e91d209cf5ffd612294b95c11\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/e76ea52d95ac060e91d209cf5ffd612294b95c11\",\"tree\":[{\"path\":\".github\",\"mode\":\"040000\",\"type\":\"tree\",\"sha\":\"472e80e7b80424b115039906f9472e6392170795\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/472e80e7b80424b115039906f9472e6392170795\"},{\"path\":\".github/workflows\",\"mode\":\"040000\",\"type\":\"tree\",\"sha\":\"9374f6467c8b977cb332c73b4567a3a8a41e70a0\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/9374f6467c8b977cb332c73b4567a3a8a41e70a0\"},{\"path\":\".github/workflows/small-original-zip-a6095.yml\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"04b2c59974afdfc3ac88731676fe1240690adfaa\",\"size\":2252,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/04b2c59974afdfc3ac88731676fe1240690adfaa\"},{\"path\":\"audit-controller\",\"mode\":\"040000\",\"type\":\"tree\",\"sha\":\"3e708bf84d8f00a1401808de2aae3274fb4dce62\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/3e708bf84d8f00a1401808de2aae3274fb4dce62\"},{\"path\":\"audit-controller/read_small_original_zip.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"8a2881e7caa324bab139a951c018b8a132124ba7\",\"size\":15614,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/8a2881e7caa324bab139a951c018b8a132124ba7\"},{\"path\":\"audit-controller/small-original-input.json\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"fcc71203a6a08249ed2fcc3d90700864159c66b9\",\"size\":1238,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/fcc71203a6a08249ed2fcc3d90700864159c66b9\"}],\"truncated\":false}",
+  "actual_ref_raw": "{\"ref\":\"refs/heads/audit/small-original-zip-host048-v5-a6095\",\"node_id\":\"REF_kwDOVVyclNoANHJlZnMvaGVhZHMvYXVkaXQvc21hbGwtb3JpZ2luYWwtemlwLWhvc3QwNDgtdjUtYTYwOTU\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/refs/heads/audit/small-original-zip-host048-v5-a6095\",\"object\":{\"sha\":\"39bd406bcffc18c1d95e84edc12a5ab9db1b58f3\",\"type\":\"commit\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/39bd406bcffc18c1d95e84edc12a5ab9db1b58f3\"}}",
+  "new_product_or_device_execution": 0,
+  "new_qualification_pass": false
+}

@@ -1,0 +1,509 @@
+{
+  "schema": "hepta.audit.borrowed-resource-final-core-consistency-and-next-gates.v1",
+  "status": "NO_NEW_CONFIRMED_SOURCE_CORE_ABI_BUG_IN_ASSIGNED_FINITE_SLICE",
+  "scope": "Focused final consistency check of actual 33bc f15/f37 resource slice, not repetition of the full generator/linker/security reviews or a new execution.",
+  "actual_author_source": {
+    "commit": "33bc191ca295e12ed76ba5a9aa47ca5d87f0d752",
+    "tree": "53b0c6b84987495ee95d0b86e0f85cadc1acf37c",
+    "files": 3279,
+    "bytes": 85674995,
+    "full_map": {
+      "bytes": 818742,
+      "sha256": "a87b26882614f719726bf234dae6fb5c2226a06ed7a70a613cbc7069a2d39db1",
+      "git_blob": "95bb5e629bc54f5c7fa4b7d32e6392c3a45f29c8"
+    }
+  },
+  "fixed_metadata_input": {
+    "git_blob": "fb32c1ca9cc061d2d7c481a0cc369cbb5f0466e3",
+    "author_paths": 65,
+    "derived_paths": 10,
+    "publication_paths": 75,
+    "selectors": 22,
+    "declared_definitions": 129,
+    "definitions_executed": 0
+  },
+  "original_functions": {
+    "f15": {
+      "bytes": 678,
+      "sha256": "0cd70d4d20d3e9fc0b2ac0dc1d60e53c6094b6d0db464d46a57f0ff1b1fabba9",
+      "git_blob": "e199d073af4cbeca22ee592544b1075d58762e24",
+      "start_line": 3090,
+      "function_header": "fn f15(v0:mutbuf) -> (u64) effects(read,write,trap) entry(b0)",
+      "block_count": 1,
+      "operation_count": 17,
+      "calls": [
+        "f37"
+      ],
+      "operation_kinds": [
+        "buffer.load",
+        "call",
+        "const",
+        "int.add.wrap",
+        "int.cast",
+        "int.mul.wrap"
+      ]
+    },
+    "f37": {
+      "bytes": 2170,
+      "sha256": "3898922bbb7b9025a33deaae6b28c367151a04a79f3ee395c94b695fb2c14b99",
+      "git_blob": "2192f28156b40d83db3f971ea72358d3310f02a9",
+      "start_line": 4733,
+      "function_header": "fn f37(v0:mutbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)",
+      "block_count": 1,
+      "operation_count": 59,
+      "calls": [],
+      "operation_kinds": [
+        "bit.or",
+        "buffer.load",
+        "const",
+        "int.add.wrap",
+        "int.cast",
+        "int.shl.checked"
+      ]
+    }
+  },
+  "semantic_checks": [
+    {
+      "subject": "actual original declarations",
+      "result": "CONSISTENT_STATIC",
+      "facts": [
+        "f15 is mutbuf -> u64; f37 is mutbuf,u64 -> u64.",
+        "Both original declarations remain read/write/trap, represented as mask 14; absence of store in these bodies does not remove write.",
+        "The exact original spans are 678 B and 2,170 B, two blocks, 17+59=76 operations, with only f15 -> f37."
+      ],
+      "source_paths": [
+        "examples/hia_bootstrap/selfhost.hepta",
+        "tools/hia_compiler_borrowed_workspace.py"
+      ]
+    },
+    {
+      "subject": "private Core versus logical/public resource entry",
+      "result": "CONSISTENT_STATIC",
+      "facts": [
+        "The new graph adapter constructs complete internal Core without an exports field before its first unchanged verify_program call.",
+        "The original public scalar Core export guard still rejects resource descriptors.",
+        "Logical module exports, new per-module codegen JSON and external borrowed entry ABI are separately recorded; no failed whole-Core input is edited and relabelled as accepted."
+      ],
+      "source_paths": [
+        "hepta/hia_program.py",
+        "hepta/hia_borrowed_modules.py",
+        "tests/hia_borrowed_owned_adapter.py"
+      ]
+    },
+    {
+      "subject": "finite signature and declared effects",
+      "result": "CONSISTENT_STATIC",
+      "facts": [
+        "The frontend, object signature checker, pipeline and returned ABI all require 1..16 logical parameters: first mutbuf/type 7, later u64/type 1; one u64 result.",
+        "Core rejects duplicate and unknown effects. The existing declared-effect mask helper sums read=2/write=4/trap=8 and rejects duplicates/unknowns; the finite profile requires exactly 14.",
+        "Adapter comparison uses masks rather than list order, preserving legal declaration order differences.",
+        "return_loans, resource outputs, store, allocation, unsupported types and general CFG remain outside this finite object profile."
+      ],
+      "source_paths": [
+        "tools/generate_hia_borrowed_module_frontend.py",
+        "tools/generate_hia_borrowed_module_object.py",
+        "hepta/hia_borrowed_modules.py",
+        "tests/hia_borrowed_owned_adapter.py",
+        "hepta/hia_program.py",
+        "hepta/hia_scalar_modules.py"
+      ]
+    },
+    {
+      "subject": "original load/cast/shift semantics",
+      "result": "CONSISTENT_STATIC",
+      "facts": [
+        "f15 loads buffer[72], then reads a little-endian u64 via f37 at offset 4136+320*buffer[72]; f15 returns ((N+2)*16+576) modulo 2^64.",
+        "f37 uses wrap u64->usize and zero-extension u8->u64, eight checked byte loads, shifts by 8 through 56 and bitwise OR.",
+        "The object emits unsigned index<len before dereferencing, and checked shift rejects count>=64 while the shifted value wraps in a 64-bit register.",
+        "The source byte literals were decoded as data only: load bound 48 39 d1 72 02 0f 0b; address/load 48 01 c8 0f b6 00; shift bound 48 83 f9 40 72 02 0f 0b; shift 48 d3 e0. No instruction was executed."
+      ],
+      "source_paths": [
+        "examples/hia_bootstrap/selfhost.hepta",
+        "hepta/hia_program_runtime.py",
+        "tools/generate_hia_borrowed_module_object.py"
+      ]
+    },
+    {
+      "subject": "external ABI and valid storage",
+      "result": "CONSISTENT_STATIC",
+      "facts": [
+        "The internal HBR1 marker and explicitly resolved callable offset are not a general SysV ET_REL compatibility claim. The OS entry remains a separate trap.",
+        "External adapter signature is u32 status(void *slots,void *result); logical mutbuf occupies a 16-byte pointer/length slot, later u64 values occupy separate 16-byte slots, and the u64 result uses owned output storage.",
+        "The adapter allocates the actual buffer/slots/output, checks allocation arithmetic and alignment, retains lifetimes, and verifies canaries, immutable inputs and mapped image bytes. Descriptor fields alone confer no pointer ownership.",
+        "The returned descriptor/bridge binding covers object/symbol/signature/effect/image; workspace/private Core/graph are checked in separate retained build records.",
+        "Existing native loader image limit remains 1 MiB; the linker's 8 MiB output bound is not a promise that the test loader accepts every maximum-size linked result."
+      ],
+      "source_paths": [
+        "hepta/hia_borrowed_module_native.py",
+        "tests/hia_borrowed_owned_adapter.py",
+        "tools/generate_hia_borrowed_module_linker.py"
+      ]
+    },
+    {
+      "subject": "original controls and qualification scope",
+      "result": "CONSISTENT_STATIC",
+      "facts": [
+        "The existing five Source and four Native methods are still present; this is a definition inventory, not execution.",
+        "Source controls retain old scalar resource rejection, original public-resource-export rejection, duplicate/unknown effect refusal, missing write refusal, extra alloc refusal and f47/general-CFG refusal.",
+        "Native definitions retain exact packet comparison, real f15->f37 linkage, full u64 results, legal effect-order permutation, lengths/checked-shift traps and separate OS trap.",
+        "The 16-logical-argument control covers a real cross-module callee; it must not be reported as independently executed external 16-argument entry coverage. Current new Native execution remains unobserved by this review.",
+        "The owned child uses qualification_seconds=2, unchanged cleanup/transport semantics and accurate SIGILL failure status; it has no independent native RAM cap."
+      ],
+      "source_paths": [
+        "tests/test_hia_borrowed_modules_native.py",
+        "tools/hia_selfhost_process_owner.py"
+      ]
+    }
+  ],
+  "exact_source_references": [
+    {
+      "path": "hepta/hia_borrowed_module_native.py",
+      "bytes": 19414,
+      "sha256": "0507f217156ab46749f53a034a13d5c9315c194cf995a01b4702571313c35788",
+      "git_blob": "ba6d38438d0b6031e5864ac2d3c22b2e950cb221"
+    },
+    {
+      "path": "hepta/hia_borrowed_modules.py",
+      "bytes": 17791,
+      "sha256": "8be5f3457fea0555b48946ca37e4d6cf05c038d107740471754b755ae3e87e0f",
+      "git_blob": "b03778645470d5a206559d587750a27f3bc20872"
+    },
+    {
+      "path": "tests/hia_borrowed_owned_adapter.py",
+      "bytes": 15675,
+      "sha256": "8cae84a870b2360caed23e1da49bcb9a65a354361222bf956a6a426a670a39db",
+      "git_blob": "cc6a1cbd6c9c59b51de708330b8d6114bba03abd"
+    },
+    {
+      "path": "tests/test_hia_borrowed_modules_native.py",
+      "bytes": 44115,
+      "sha256": "dea40bd013288e08bbce749f6a95167aba702fb08b67542471a60b07f2705fb1",
+      "git_blob": "bd063eb92f63d9d63c0868b0290cfbb8f01479ef"
+    },
+    {
+      "path": "tools/generate_hia_borrowed_module_object.py",
+      "bytes": 12156,
+      "sha256": "2d0b2a8ee07b4bf1e3114bb2235f824e2de11b45514873c1bd970be415b9fcc4",
+      "git_blob": "7878ef52a80749dc8cb72e4c4777df8c00227542"
+    },
+    {
+      "path": "tools/generate_hia_borrowed_module_frontend.py",
+      "bytes": 6728,
+      "sha256": "f6907be1cde8c585105deae160026d8bac36ab102ddad762c4e24dbf485e2907",
+      "git_blob": "214c44146c3ceaaa2e95f7591b1b00b4d621329c"
+    },
+    {
+      "path": "tools/generate_hia_borrowed_module_linker.py",
+      "bytes": 8788,
+      "sha256": "62e66b2d2e362399ccc6161d83dd1f33458e50b0afabd16a8e355ac120ce0ff3",
+      "git_blob": "8c6ccd6bec22a26b55694f82cd3a3856a2cff6f9"
+    },
+    {
+      "path": "tools/hia_compiler_borrowed_workspace.py",
+      "bytes": 4899,
+      "sha256": "3b5c657c9bc23ea2488f6088de61c6b244c0a3b327333123c1b405328cc8ea97",
+      "git_blob": "b8a64f68c8321927c4765cf1fc6e2dae15c80492"
+    },
+    {
+      "path": "tools/build_hia_json_preflight.py",
+      "bytes": 10291,
+      "sha256": "e346f01e35824fe037c4d7a6cc80c2bf613598cc22e8a86d6cd9a9c9abcf2879",
+      "git_blob": "9f0c6527f796865a49ad309794bea0e358bddcb6"
+    },
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "bytes": 71042,
+      "sha256": "128d5dc755c6c6e7b32fe925da5e7435ebc17336b80a5aa8a08c09231d7697cc",
+      "git_blob": "f3e5fe0b052e1bda7cda9f4399d308e19c3c9189"
+    },
+    {
+      "path": ".github/workflows/hia-formal.yml",
+      "bytes": 4319,
+      "sha256": "17f23947a311614b68c7e67c5e3ab11c488cabdd1a77e82da9e9396c2219fa6d",
+      "git_blob": "673297c2dd235f079f97841610c6ca6e5c44bdd4"
+    },
+    {
+      "path": "hepta/hia_program.py",
+      "bytes": 45247,
+      "sha256": "76a222745e13fe29825a661be206243f137ada7b57292b07ab7513a40146fb92",
+      "git_blob": "5d0027f4453759e4156a3496e64215c441a727e4"
+    },
+    {
+      "path": "hepta/hia_program_runtime.py",
+      "bytes": 29957,
+      "sha256": "ce39be78627f253447f1d4e4b3272ba6689c594c31b22e3be204b1fcfea2ca56",
+      "git_blob": "dd24880949eef55aa7516ddafe9e023c09ec48d6"
+    },
+    {
+      "path": "examples/hia_bootstrap/selfhost.hepta",
+      "bytes": 466227,
+      "sha256": "afe63724c1df9cd8aeccdac8909c345ce2fd589815a8aea563cec45e96773b76",
+      "git_blob": "87bcf08aeec70fb62379ad18ec1e7d7169167685"
+    },
+    {
+      "path": "tools/generate_hia_scalar_module_object.py",
+      "bytes": 24969,
+      "sha256": "6929a228666a38ef98ce77039702d847b9af31dee8e84c8f329a5e4e219127e9",
+      "git_blob": "159ba29ac5ec5f616f63298d2b163e6c84cf7cef"
+    },
+    {
+      "path": "hepta/hia_scalar_modules.py",
+      "bytes": 31346,
+      "sha256": "6ace9384a161c756bbaa6412964d4078ce6c7ce35bc5c69f5a70ce573bfc016b",
+      "git_blob": "54d85a6601ebdd50e5d16246674d8836360699a1"
+    },
+    {
+      "path": "tools/hia_selfhost_process_owner.py",
+      "bytes": 17601,
+      "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+      "git_blob": "6f600ab75894859b9840c0311cc8891a67b6c53a"
+    }
+  ],
+  "official_generation_order_per_round": [
+    [
+      "-B",
+      "tools/generate_hia_agent_native_contract.py"
+    ],
+    [
+      "-B",
+      "-m",
+      "tools.generate_hia_scalar_helper_module_object"
+    ],
+    [
+      "-B",
+      "-m",
+      "tools.generate_hia_scalar_helper_module_frontend"
+    ],
+    [
+      "-B",
+      "-m",
+      "tools.generate_hia_borrowed_module_object"
+    ],
+    [
+      "-B",
+      "-m",
+      "tools.generate_hia_borrowed_module_frontend"
+    ],
+    [
+      "-B",
+      "-m",
+      "tools.generate_hia_borrowed_module_linker"
+    ],
+    [
+      "-B",
+      "-m",
+      "tools.generate_hia_agent_journal"
+    ],
+    [
+      "-B",
+      "tests/test_hia_selfhost_language_coverage.py",
+      "--generate-inventory"
+    ],
+    [
+      "-B",
+      "tools/generate_hia_selfhost_contract.py"
+    ]
+  ],
+  "generation_rounds": 2,
+  "all_ten_actual_generated_originals_required": [
+    {
+      "path": "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json",
+      "new_relative_to_actual_33bc": false,
+      "actual_new_bytes": null,
+      "actual_new_sha256": null,
+      "actual_new_git_blob": null,
+      "prerequisite": "official Agent catalog/schema generator"
+    },
+    {
+      "path": "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "new_relative_to_actual_33bc": false,
+      "actual_new_bytes": null,
+      "actual_new_sha256": null,
+      "actual_new_git_blob": null,
+      "prerequisite": "official Agent catalog/schema generator"
+    },
+    {
+      "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "new_relative_to_actual_33bc": false,
+      "actual_new_bytes": null,
+      "actual_new_sha256": null,
+      "actual_new_git_blob": null,
+      "prerequisite": "official selfhost contract generator after coverage and actual author/source inventory"
+    },
+    {
+      "path": "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json",
+      "new_relative_to_actual_33bc": false,
+      "actual_new_bytes": null,
+      "actual_new_sha256": null,
+      "actual_new_git_blob": null,
+      "prerequisite": "official language coverage inventory after all new HIA resources"
+    },
+    {
+      "path": "examples/hia_bootstrap/agent_journal.hepta",
+      "new_relative_to_actual_33bc": false,
+      "actual_new_bytes": null,
+      "actual_new_sha256": null,
+      "actual_new_git_blob": null,
+      "prerequisite": "official journal generator after the actual catalog"
+    },
+    {
+      "path": "examples/hia_bootstrap/borrowed_module_frontend.hepta",
+      "new_relative_to_actual_33bc": true,
+      "actual_new_bytes": null,
+      "actual_new_sha256": null,
+      "actual_new_git_blob": null,
+      "prerequisite": "official borrowed frontend generator"
+    },
+    {
+      "path": "examples/hia_bootstrap/borrowed_module_linker.hepta",
+      "new_relative_to_actual_33bc": true,
+      "actual_new_bytes": null,
+      "actual_new_sha256": null,
+      "actual_new_git_blob": null,
+      "prerequisite": "official borrowed linker generator"
+    },
+    {
+      "path": "examples/hia_bootstrap/borrowed_module_object.hepta",
+      "new_relative_to_actual_33bc": true,
+      "actual_new_bytes": null,
+      "actual_new_sha256": null,
+      "actual_new_git_blob": null,
+      "prerequisite": "official borrowed object generator"
+    },
+    {
+      "path": "examples/hia_bootstrap/scalar_helper_module_frontend.hepta",
+      "new_relative_to_actual_33bc": true,
+      "actual_new_bytes": null,
+      "actual_new_sha256": null,
+      "actual_new_git_blob": null,
+      "prerequisite": "official scalar helper frontend generator"
+    },
+    {
+      "path": "examples/hia_bootstrap/scalar_helper_module_object.hepta",
+      "new_relative_to_actual_33bc": true,
+      "actual_new_bytes": null,
+      "actual_new_sha256": null,
+      "actual_new_git_blob": null,
+      "prerequisite": "official scalar helper object generator"
+    }
+  ],
+  "next_same_source_gate_dependencies": [
+    {
+      "phase": "metadata product acceptance and source publication",
+      "existing_entry": "actual ea293 metadata attempt; no new controller",
+      "required_bytes": [
+        "all 10 actual official generated files listed below, full bytes rather than summary-only hashes",
+        "the already fixed 65 author bytes and exact original base 9e6 full map",
+        "actual candidate-freeze, complete source manifest, publication projection, official generated authority/inventory, two round maps and original owner/request/launcher/method/summary chain",
+        "actual same-attempt catalog/schema-check/journal identities; final source tree and product commit must come from actual verified output"
+      ],
+      "acceptance_scope": "Expected 75 publication paths and conditional 3284 total files are guards, not observations. Source closure is expected 1086 selected authority entries plus contract self=1087. The existing 3279-file author preview lacks five HIA resources and is not the completed generated product.",
+      "current_actual_output_pins": null
+    },
+    {
+      "phase": "Source",
+      "existing_entry": ".github/workflows/hia-core.yml / source job",
+      "required_bytes": [
+        "the complete newly published generated product including all ten generated files",
+        "original generator implementations and resource/install inventory from that same product"
+      ],
+      "commands": [
+        "the existing full component generation loop and git diff --exit-code",
+        "python -B tools/check_hia_core_only.py",
+        "python -B tools/generate_hia_selfhost_contract.py --check",
+        "python -B tests/test_hia_selfhost_language_coverage.py --generate-inventory",
+        "the original complete source suite including tests.test_hia_borrowed_modules_native.BorrowedModuleSourceTests"
+      ],
+      "acceptance_scope": "Full Core checking was deferred by metadata to this unchanged original gate; metadata's 22 selectors/129 loaded definitions execute zero tests and cannot substitute for this step."
+    },
+    {
+      "phase": "Formal",
+      "existing_entry": ".github/workflows/hia-formal.yml / formal job",
+      "required_bytes": [
+        "same actual published source and required original proof/checker inputs",
+        "actual HEAD identity and retained original final-machine/proof evidence"
+      ],
+      "commands": [
+        "existing formal inventory and three original formal profiles",
+        "python -B tools/run_hia_unittest_gate.py tests.test_hia_v8_leaf_translation.V8LeafSmtTests",
+        "existing final-machine-byte and actual-loaded-byte controls"
+      ],
+      "acceptance_scope": "The seven v8 leaf SMT definitions remain finite scalar leaf scope. Their success would not establish the new resource ABI, cross-module call refinement or pointer ownership; f15/f37 resource/call semantics require their separate new Native controls and any later explicit proof obligation."
+    },
+    {
+      "phase": "one matching fresh cold output",
+      "existing_entry": ".github/workflows/hia-core.yml / native job, original replay_hia_selfhost_cold.py",
+      "required_bytes": [
+        "full current contract and exact current_sources() map including contract self",
+        "complete original cold outer report, nested qualification report, request/owner/cleanup and actual B1/B2/B3 images",
+        "actual compiler bytes whose SHA matches all three generation hashes"
+      ],
+      "commands": [
+        "python -B tools/replay_hia_selfhost_cold.py --output \"$RUNNER_TEMP/hia-cold.json\""
+      ],
+      "acceptance_scope": "admit_cold_build requires COLD_SELFHOST_REPLAY_PASS, integer rc0, all exact 11 checks true, three generation hashes equal the supplied compiler SHA and source_manifest==current_sources(). Old 9e6/33bc/43/50 or other-source cold success cannot supply this compiler. Reuse this one actual new cold output for all corresponding owner builds; do not create a duplicate cold run."
+    },
+    {
+      "phase": "Borrowed Source5 / Native4",
+      "existing_entry": ".github/workflows/hia-core.yml / source suite and Native borrowed resource module objects and owned slot ABI step",
+      "required_bytes": [
+        "new borrowed_module_object.hepta, borrowed_module_frontend.hepta and borrowed_module_linker.hepta",
+        "same-source existing core_module_graph.hepta and elf_static_linker.hepta control source",
+        "actual matching cold B3 compiler and outer/nested bytes",
+        "fresh build manifests/images for graph, borrowed object/frontend/linker, plus original scalar linker negative control"
+      ],
+      "native_selector": "tests.test_hia_borrowed_modules_native.BorrowedModuleNativeTests",
+      "environment": {
+        "HEPTA_HIA_BORROWED_MODULES_COLD_REPORT": "$RUNNER_TEMP/hia-cold.json",
+        "HEPTA_HIA_BORROWED_MODULES_FIXTURE_EVIDENCE": "$RUNNER_TEMP/borrowed-module-fixture"
+      },
+      "acceptance_scope": "Each original compile_stage retains its compiler child cap; all five built selections must name the same compiler SHA. Source controls and Native four actual methods must complete with no skip/error/failure. Retain original packet JSON/packet/assembly, objects, linked payload/ELF/descriptor, private canonical Core, graph receipt, adapter request, full-width output and original owned process/cleanup records. No produced ELF is an ordinary OS argument entry."
+    },
+    {
+      "phase": "installed Typed MCP and Runtime",
+      "existing_entry": "existing explicit Typed compile-only integration and pending actual MCP harness",
+      "required_bytes": [
+        "same generated catalog/schema and completed package source inventory",
+        "actual issued worker/catalog/backend installation identities and the selected three Typed owners under their existing fixed scope",
+        "Runtime current-main candidate and same actual copied catalog, followed by its original schema/family/REA/format/Rust/MCP gates"
+      ],
+      "acceptance_scope": "The installed Typed compile-only profile and this source-tree borrowed four-owner profile are separate. A successful Typed worker does not qualify the new borrowed resource ABI or activate a borrowed MCP profile. No new selected installation or Runtime pair is filled in by this review."
+    }
+  ],
+  "separate_existing_owner_obligation": "If the original bounded Source32 -> fresh cold -> Native6 qualification is resumed on a new product, preserve its exact owner/budgets and six existing methods; ordinary workflow success is not a transfer of that separate lifecycle result. This note creates no new controller or gate.",
+  "no_patch_reason": "No additional definite inconsistency was found after comparing actual original Core declarations, the finite guards, native field/layout rules, unchanged reference semantics and existing regression definitions. Proposing a source patch without such a finding would be unjustified.",
+  "remaining_unknowns": [
+    "actual new generated bytes and capacity reports",
+    "actual metadata complete source map/tree and publication commit",
+    "actual Source/Formal/cold/Native results on the newly generated product",
+    "actual native image sizes against the existing loader bound",
+    "actual worker/catalog/backend/Runtime pairing",
+    "all-input or general resource/CFG refinement"
+  ],
+  "ownership_limits": [
+    "HIA originally contained f15/f37; this work adds finite resource module object/link/ABI reachability, not HIA language resource support for the first time",
+    "Python still owns complete workspace/Core materialization/admission, finite selection and filesystem custody",
+    "authoritative generator implementations remain Python",
+    "no default MCP activation or external arbitrary pointer ownership claim"
+  ],
+  "operations": {
+    "original_CI_API_requests": 0,
+    "original_logs": 0,
+    "artifacts": 0,
+    "h": 0,
+    "local_exec": 0,
+    "Python": 0,
+    "AST": 0,
+    "generation": 0,
+    "loader": 0,
+    "Source": 0,
+    "cold": 0,
+    "Native": 0,
+    "solver": 0,
+    "ref_changes": 0,
+    "CI_triggers": 0,
+    "product_source_changes": 0,
+    "pure_V8_text_hash_and_integer_byte_decoding_only": true
+  },
+  "qualification_pass": false
+}

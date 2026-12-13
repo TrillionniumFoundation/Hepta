@@ -1,0 +1,111 @@
+{
+  "schema": "hepta.audit.independent-v26-architecture-scope-review.v1",
+  "reviewer": "/root/verifier_platform_audit",
+  "at_UTC": "2026-12-13 13:57:28 UTC",
+  "reviewed_document": {
+    "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/6f8b5db706103c599dc81b98d56765727caeaf6a",
+    "bytes": 26072,
+    "sha256": "af43c643d236adcc31e08cb0fbf989208dbe0d88ee848e618b8f0b1e7f7de6ce",
+    "git_blob": "6f8b5db706103c599dc81b98d56765727caeaf6a"
+  },
+  "full_document_GET_and_read": true,
+  "status": "NO_CONFIRMED_ARCHITECTURAL_SCOPE_ERROR_ONE_CURRENT_STATE_WORDING_CORRECTION",
+  "requested_scope": "Narrow fact and scope check only; not a broad new audit, test, CI observation, external literature verification or link inventory.",
+  "confirmed_wording_correction": {
+    "section": "7. 跨平台和手机支持",
+    "original_sentence": "其独立只读提取任务39bd406仅取回原322,984字节ZIP，保持60+3秒和既有5MiB上限，不重跑Host。",
+    "issue": "The unqualified verb 取回 can be read as a completed recovery. The current original carrier run/job is still queued and no original log or ZIP bytes have been acquired by its sole owner.",
+    "suggested_sentence": "其独立只读提取任务39bd406只用于取回原322,984字节ZIP，保持60+3秒和既有5MiB上限，不重跑Host；当前仍在排队，尚未取得原ZIP字节。",
+    "exact_original_latest_observation": {
+      "at_UTC": "2026-12-13 13:47:27 UTC",
+      "carrier_commit": "39bd406bcffc18c1d95e84edc12a5ab9db1b58f3",
+      "run_id": 49113971360,
+      "job_id": 151079919227,
+      "status": "queued",
+      "conclusion": null,
+      "steps": 0,
+      "original_job_log_requests": 0,
+      "actual_ZIP_read": false,
+      "evidence_bundle": "028d3a308e684abdaa0bef7c1dc06ae9d5f5e519",
+      "complete_raw_API_identity_source": "42fec09b191eb8023dd8528e4877bcb5d235fc30"
+    }
+  },
+  "checks": [
+    {
+      "topic": "Safety and performance",
+      "result": "The text rejects assumption-free absolute safety, universal strict speed superiority, and one binary for all devices. It distinguishes finite function proofs, whole-system refinement, generated-code correctness and actual machine/OS assumptions. No contradiction identified in the requested scope."
+    },
+    {
+      "topic": "Metadata and test counts",
+      "result": "Actual held loader has22 selectors/129 unique definitions, partitioned14 Source95,7 Native27,1 SMT7. The text preserves zero execution for this candidate and does not transfer an old95 PASS.",
+      "actual_counts": {
+        "source_classes": 14,
+        "source_ids": 95,
+        "native_classes": 7,
+        "native_ids": 27,
+        "smt_classes": 1,
+        "smt_ids": 7,
+        "actual_tests_executed": 0
+      },
+      "exact_original_loader": {
+        "bundle": "dc45d67a3c787a451848ff93358a3a3fb1cd38ba",
+        "path": "evidence/metadata-attempt01/actual-loader-inventory.json",
+        "bytes": 28182,
+        "sha256": "d45c4ab5fb76e1e09efafccbd3df41c3d477bc3e50602f14c497ca4ea33a9e85"
+      }
+    },
+    {
+      "topic": "Selected original bytes",
+      "result": "176 selected originals/220437 raw bytes match the already retained original bundle; the summary, all omitted command bytes and actual generated bodies are not silently promoted.",
+      "original_bundle": "dc45d67a3c787a451848ff93358a3a3fb1cd38ba"
+    },
+    {
+      "topic": "Map reconstruction",
+      "result": "The text explicitly distinguishes byte-exact reconstruction against original size/SHA/Git from a ZIP download and from actual generated-file body recovery. This review does not repeat Root's complete4ff0 map reconstruction."
+    },
+    {
+      "topic": "Central directory repair",
+      "result": "The text accurately distinguishes pretty lower bound131193>131072 from compact same-model lower bound92516, does not forecast actual compact fit, and retains the128KiB limit. This matches our independent5a41 review and actual originalEND/176CRC/75projection reproduction.",
+      "independent_review": "5a41cf2c4ce5e95a9cbfd5b284ffe3d7478d09fa"
+    },
+    {
+      "topic": "Typed vs borrowed",
+      "result": "The text explicitly separates the selected three-owner Typed workspace compile-only route from the four-role borrowed resource profile, retains unexecuted ELF semantics, and does not convert Core admission or a marker into cross-module machine refinement."
+    },
+    {
+      "topic": "Schema and description scope",
+      "result": "The two generator description edits are explicitly distinguished from earlier hia_candidate/hia_emit input-schema changes relative to9e6; official new catalog and pairing remain pending."
+    },
+    {
+      "topic": "Runtime and old workflow pins",
+      "result": "The current optional Typed test/harness definitions are not called a successful MCP run; the two old workflow pins7486880 are explicitly a remaining limitation. Root-supplied09a publication facts were not independently re-audited in this narrow document check."
+    },
+    {
+      "topic": "v8 proof boundary",
+      "result": "20 Source and7 SMT definitions remain pending actual final-source execution; same bytes and the pinned solver entry are not treated as test results. f96/f98 are not claimed proved by the finite leaf scope."
+    },
+    {
+      "topic": "Platform relation",
+      "result": "217 package entries/3367789 bytes are kept as a static048/e857 content-identity relation, not217 new line-by-line audits or device qualification.837f's five-path change prevents transfer of that relation to the later branch head.0new22objects/device runs remains explicit."
+    },
+    {
+      "topic": "Next gates and budgets",
+      "result": "The newSource95 composition is separated from old95 success; source-export is distinguished from formal published HEAD/clean requirements; fullCore is not assigned the obsolete metadata30-second cap. The text still awaits a separate bounded gate method and actual execution.",
+      "our_entry_budget_review": "0b42597d789b67ba5930079a15e2e633f63a87c7"
+    }
+  ],
+  "limits": {
+    "not_a_general_primary_source_reaudit": true,
+    "no_new_original_API_or_job_log_for_this_document_review": true,
+    "no_new_source_or_product_execution": true,
+    "no_ref_or_CI": true,
+    "external_references_not_newly_browsed": true,
+    "all_relative_links_not_resolved_by_this_peer": true,
+    "metadata_or_qualification_not_accepted_by_document_review": true
+  },
+  "stateful_ownership": {
+    "Host39bd_original_log": "/root/verifier_platform_audit;0requests so far",
+    "slice15_original_logs": "/root/verifier_platform_audit;2already sealed,13not requested",
+    "new65probe273da_original_log": "/root;not this peer"
+  }
+}

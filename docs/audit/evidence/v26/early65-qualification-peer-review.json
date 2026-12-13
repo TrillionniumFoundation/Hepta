@@ -1,0 +1,860 @@
+{
+  "schema": "hepta.audit.independent-unified65-early-qualification-controller-review.v2",
+  "reviewer": "/root/verifier_platform_audit",
+  "completed_at_UTC": "2026-12-13 14:25:16 UTC",
+  "scope": "Static source, exact Git/text reconstruction and original-record identity review only. This is not AST, import, generation, loader, test, solver, cold, device or hosted execution.",
+  "decision": "NO_CONFIRMED_REMAINING_STATIC_FIRST_RUN_BLOCKER_IN_REVIEWED_V2",
+  "candidate": {
+    "bundle": {
+      "git_blob": "e7215367ccae69f6f8d7e4ab70326980a7dc2680",
+      "bytes": 1224115,
+      "sha256": "bef24893773982df7e6fc86915172ba3673800b82d3c0d6a6e60830630861650"
+    },
+    "full_bundle_GET_byte_equal": true,
+    "disabled_controller_tree": "98736ae9ab4e5c87c46636cfe073dc26c9dc25be",
+    "proposed_branch": "audit/hia-unified-65-early-qualification-a6095",
+    "sole_parent": "33bc191ca295e12ed76ba5a9aa47ca5d87f0d752",
+    "files": 14,
+    "Python_methods": 10,
+    "sealed_inputs": 2,
+    "workflow": 1,
+    "manifest": 1,
+    "workflow_disabled": true,
+    "plan_enabled": false,
+    "actual_controller_commit": null,
+    "actual_controller_run": null,
+    "actual_product_commit": null
+  },
+  "historical_blocker": {
+    "original_bundle": {
+      "git_blob": "a9f9ae2409cd39e43d04069cc6e082de62197f8e",
+      "bytes": 1530344,
+      "sha256": "aaa3ee2d0181810070c972056f5b01ecc90e2835db4dfe4bfb45344d37830a0d"
+    },
+    "classification": "CONFIRMED_STATIC_PYTHON_FUTURE_IMPORT_ORDER_ERROR; not an executed failure",
+    "paths": [
+      "audit-controller/github_unified65_qualification_driver_v1.py",
+      "audit-controller/github_unified65_qualification_collect_v1.py"
+    ],
+    "evidence": "Original lines2 and5 both import annotations from __future__; line5 follows ordinary imports. The new version deletes exactly the second identical117-byte three-line header in each file. No AST or runtime was used to find or close it.",
+    "repair": "Three paths/three hunks only: two117-byte deletions and the corresponding driver/collector hashes in the method manifest. All other11 files are byte-identical, including plan/workflow.",
+    "original_retained": true,
+    "original_execution_performed": false,
+    "repair_replayed": true,
+    "final_future_import_occurrences": [
+      {
+        "path": "audit-controller/github_unified65_qualification_context_v1.py",
+        "lines": [
+          2
+        ]
+      },
+      {
+        "path": "audit-controller/unified65_source95_workload_v1.py",
+        "lines": [
+          1
+        ]
+      },
+      {
+        "path": "audit-controller/unified65_source95_launcher_v1.py",
+        "lines": [
+          1
+        ]
+      },
+      {
+        "path": "audit-controller/unified65_matching_cold_observer_v1.py",
+        "lines": [
+          1
+        ]
+      },
+      {
+        "path": "audit-controller/unified65_core_workload_v1.py",
+        "lines": [
+          1
+        ]
+      },
+      {
+        "path": "audit-controller/unified65_owned_launcher_v1.py",
+        "lines": [
+          2
+        ]
+      },
+      {
+        "path": "audit-controller/unified65_materialize_workload_v1.py",
+        "lines": [
+          2
+        ]
+      },
+      {
+        "path": "audit-controller/github_unified65_qualification_prepare_v1.py",
+        "lines": [
+          2
+        ]
+      },
+      {
+        "path": "audit-controller/github_unified65_qualification_driver_v1.py",
+        "lines": [
+          2
+        ]
+      },
+      {
+        "path": "audit-controller/github_unified65_qualification_collect_v1.py",
+        "lines": [
+          2
+        ]
+      }
+    ]
+  },
+  "independent_checks": {
+    "reconstruction": {
+      "original_paths": 14,
+      "changed_comparison_paths": 13,
+      "comparison_hunks": 35,
+      "v1_tree": {
+        "sha": "e7596c7f45f1966add2fddcd73e7b289f2ea081d"
+      },
+      "v2_paths": 14,
+      "v2_changes": 3,
+      "v2_hunks": 3,
+      "v2_tree": {
+        "sha": "98736ae9ab4e5c87c46636cfe073dc26c9dc25be"
+      },
+      "unchanged_paths": 11,
+      "methods": 10,
+      "sealed": 2,
+      "workflow_disabled": true,
+      "plan_enabled": false,
+      "python_futures": [
+        {
+          "path": "audit-controller/github_unified65_qualification_context_v1.py",
+          "lines": [
+            2
+          ]
+        },
+        {
+          "path": "audit-controller/unified65_source95_workload_v1.py",
+          "lines": [
+            1
+          ]
+        },
+        {
+          "path": "audit-controller/unified65_source95_launcher_v1.py",
+          "lines": [
+            1
+          ]
+        },
+        {
+          "path": "audit-controller/unified65_matching_cold_observer_v1.py",
+          "lines": [
+            1
+          ]
+        },
+        {
+          "path": "audit-controller/unified65_core_workload_v1.py",
+          "lines": [
+            1
+          ]
+        },
+        {
+          "path": "audit-controller/unified65_owned_launcher_v1.py",
+          "lines": [
+            2
+          ]
+        },
+        {
+          "path": "audit-controller/unified65_materialize_workload_v1.py",
+          "lines": [
+            2
+          ]
+        },
+        {
+          "path": "audit-controller/github_unified65_qualification_prepare_v1.py",
+          "lines": [
+            2
+          ]
+        },
+        {
+          "path": "audit-controller/github_unified65_qualification_driver_v1.py",
+          "lines": [
+            2
+          ]
+        },
+        {
+          "path": "audit-controller/github_unified65_qualification_collect_v1.py",
+          "lines": [
+            2
+          ]
+        }
+      ]
+    },
+    "original_comparison_paths": [
+      {
+        "new_path": ".github/workflows/hia-unified-65-early-qualification-a6095.yml",
+        "actual_original_path": ".github/workflows/hia-typed-owned-qualification-a6095.yml",
+        "git_blob": "8bfcddca15c534c7cd92f6bc9c65f4538e2ae182",
+        "bytes": 5904
+      },
+      {
+        "new_path": "audit-controller/github_unified65_qualification_collect_v1.py",
+        "actual_original_path": "audit-controller/github_typed_qualification_collect_v1.py",
+        "git_blob": "93810e1e6c9f4574d7ea0c91e9de613c76669517",
+        "bytes": 15875
+      },
+      {
+        "new_path": "audit-controller/github_unified65_qualification_context_v1.py",
+        "actual_original_path": "audit-controller/github_typed_qualification_context_v1.py",
+        "git_blob": "c81eb48d32d7d138bd65fbc25f4cbb91a241d79a",
+        "bytes": 21662
+      },
+      {
+        "new_path": "audit-controller/github_unified65_qualification_driver_v1.py",
+        "actual_original_path": "audit-controller/github_typed_qualification_driver_v1.py",
+        "git_blob": "e500da86c58d4b6d64eb50c7506d5f78836c5d4f",
+        "bytes": 21874
+      },
+      {
+        "new_path": "audit-controller/github_unified65_qualification_prepare_v1.py",
+        "actual_original_path": "audit-controller/github_typed_qualification_prepare_v1.py",
+        "git_blob": "9ef8a5d17f60402463c4b7ca2cdd09dff899e11b",
+        "bytes": 17778
+      },
+      {
+        "new_path": "audit-controller/method-manifest.json",
+        "actual_original_path": "audit-controller/method-manifest.json",
+        "git_blob": "53097c375feb9aa9e9fc97a2557b68834f421dd4",
+        "bytes": 2489
+      },
+      {
+        "new_path": "audit-controller/qualification-plan.json",
+        "actual_original_path": "audit-controller/qualification-plan.json",
+        "git_blob": "a5bf683c43e28b1b2564a72a505c91fa722cd50b",
+        "bytes": 9144
+      },
+      {
+        "new_path": "audit-controller/unified65_core_workload_v1.py",
+        "actual_original_path": "audit-controller/typed_source32_workload_v1.py",
+        "git_blob": "825df30d3cba8e3ec9734abcb3180fd45c8533a9",
+        "bytes": 12017
+      },
+      {
+        "new_path": "audit-controller/unified65_matching_cold_observer_v1.py",
+        "actual_original_path": "audit-controller/typed_matching_cold_observer_v1.py",
+        "git_blob": "2860676d36b61756e48419bed85c26fb09230d0e",
+        "bytes": 18426
+      },
+      {
+        "new_path": "audit-controller/unified65_owned_launcher_v1.py",
+        "actual_original_path": "audit-controller/typed_source32_launcher_v1.py",
+        "git_blob": "3a29a4ac8be2240ea036f26bc5e6b487ac20360b",
+        "bytes": 3463
+      },
+      {
+        "new_path": "audit-controller/unified65_source95_launcher_v1.py",
+        "actual_original_path": "audit-controller/typed_source32_launcher_v1.py",
+        "git_blob": "3a29a4ac8be2240ea036f26bc5e6b487ac20360b",
+        "bytes": 3463
+      },
+      {
+        "new_path": "audit-controller/unified65_source95_workload_v1.py",
+        "actual_original_path": "audit-controller/typed_source32_workload_v1.py",
+        "git_blob": "825df30d3cba8e3ec9734abcb3180fd45c8533a9",
+        "bytes": 12017
+      }
+    ],
+    "full_file_rows": [
+      {
+        "path": ".github/workflows/hia-unified-65-early-qualification-a6095.yml",
+        "before_git_blob": "8bfcddca15c534c7cd92f6bc9c65f4538e2ae182",
+        "after": {
+          "bytes": 6359,
+          "sha256": "f2d6f501079ee3a3e3af22dd78b6aaf656d5ee55ce6f3f2399afecee79ff317d",
+          "git_blob": "d7353f079508ec5dc7e6fc80299d4b9c88387414"
+        },
+        "strict_hunks": 3
+      },
+      {
+        "path": "audit-controller/expected-source-manifest.json",
+        "before_git_blob": "d82d8a9ee9a8449218a7aee997d50f392ca18d56",
+        "after": {
+          "bytes": 819991,
+          "sha256": "f5c2ff6f4a0a0faaf27dbb31f0502b79eb07f4f981671a18d63e93a2aa3739f5",
+          "git_blob": "d82d8a9ee9a8449218a7aee997d50f392ca18d56"
+        },
+        "strict_hunks": 0
+      },
+      {
+        "path": "audit-controller/github_unified65_qualification_collect_v1.py",
+        "before_git_blob": "93810e1e6c9f4574d7ea0c91e9de613c76669517",
+        "after": {
+          "bytes": 18328,
+          "sha256": "9d7329586605fd9d08150eb839f1dedef2d286790d4f4d728faf5f309f476ff3",
+          "git_blob": "d98312672346a8af67278d495c56b29186fb3841"
+        },
+        "strict_hunks": 1
+      },
+      {
+        "path": "audit-controller/github_unified65_qualification_context_v1.py",
+        "before_git_blob": "c81eb48d32d7d138bd65fbc25f4cbb91a241d79a",
+        "after": {
+          "bytes": 23030,
+          "sha256": "ab1812baa200dd20188d915a7106840e799d87299001563f03a8d2fd1274d9f8",
+          "git_blob": "3a3c7df1f7362a4f3980546cfe09980517d3bc04"
+        },
+        "strict_hunks": 10
+      },
+      {
+        "path": "audit-controller/github_unified65_qualification_driver_v1.py",
+        "before_git_blob": "e500da86c58d4b6d64eb50c7506d5f78836c5d4f",
+        "after": {
+          "bytes": 33092,
+          "sha256": "87965727aa4719abae12e252d651b764e23451dd7c7548c5d662454b7a3d0d07",
+          "git_blob": "2c1dc3780a2a3fa282e7fb71c6ab37e204905b8f"
+        },
+        "strict_hunks": 1
+      },
+      {
+        "path": "audit-controller/github_unified65_qualification_prepare_v1.py",
+        "before_git_blob": "9ef8a5d17f60402463c4b7ca2cdd09dff899e11b",
+        "after": {
+          "bytes": 9516,
+          "sha256": "c26ab3f48c692cd625dd037f7224475b162a3a0817192718f1984df0113f20a2",
+          "git_blob": "e335a561f8acad1d4d645c8c7cd20e7fda3d3bfb"
+        },
+        "strict_hunks": 1
+      },
+      {
+        "path": "audit-controller/method-manifest.json",
+        "before_git_blob": "53097c375feb9aa9e9fc97a2557b68834f421dd4",
+        "after": {
+          "bytes": 3778,
+          "sha256": "96308c42fa72b9d0c2415db27d8f7d74382d4c1b983428d951d7b0f07bf3ab22",
+          "git_blob": "f24441c1479d89cb5dfe7146e9635cb9494c1642"
+        },
+        "strict_hunks": 1
+      },
+      {
+        "path": "audit-controller/qualification-plan.json",
+        "before_git_blob": "a5bf683c43e28b1b2564a72a505c91fa722cd50b",
+        "after": {
+          "bytes": 30040,
+          "sha256": "ccc6b39e29fbc78d21ec1b9385da7cfe2f839b424a3a83d1b294eb56ca151445",
+          "git_blob": "ea980d4a7595df16d4178f5714dadc3889230c91"
+        },
+        "strict_hunks": 3
+      },
+      {
+        "path": "audit-controller/unified65_core_workload_v1.py",
+        "before_git_blob": "825df30d3cba8e3ec9734abcb3180fd45c8533a9",
+        "after": {
+          "bytes": 12297,
+          "sha256": "f87d85210b96cee73561d882bfbb71f12e48a31465fc3e813d2037b8f92a1ae7",
+          "git_blob": "5e97737de6854a14b51e9c4f3078c907b8840749"
+        },
+        "strict_hunks": 3
+      },
+      {
+        "path": "audit-controller/unified65_matching_cold_observer_v1.py",
+        "before_git_blob": "2860676d36b61756e48419bed85c26fb09230d0e",
+        "after": {
+          "bytes": 20083,
+          "sha256": "255525b8728e032faa364f7de9131aa8caa23fb112421a0d7160619deb5112e8",
+          "git_blob": "9c906570d9b85e873db4a197f3be6c4b7375527a"
+        },
+        "strict_hunks": 4
+      },
+      {
+        "path": "audit-controller/unified65_materialize_workload_v1.py",
+        "before_git_blob": null,
+        "after": {
+          "bytes": 13692,
+          "sha256": "6acd090646070b1af91623d3c5492dfd45d369957e430bdb78599064b0f74f18",
+          "git_blob": "6f7c0c2cf32f6c8e8aa62297da98e25727396ca8"
+        },
+        "strict_hunks": 1
+      },
+      {
+        "path": "audit-controller/unified65_owned_launcher_v1.py",
+        "before_git_blob": "3a29a4ac8be2240ea036f26bc5e6b487ac20360b",
+        "after": {
+          "bytes": 4076,
+          "sha256": "a37a1b72485e7e09fd617067b9dd16512986c4c3b4c067293b5c8eb58de5f5ba",
+          "git_blob": "b6d482df75ddf6f5975423fa403379bf3818ea3c"
+        },
+        "strict_hunks": 1
+      },
+      {
+        "path": "audit-controller/unified65_source95_launcher_v1.py",
+        "before_git_blob": "3a29a4ac8be2240ea036f26bc5e6b487ac20360b",
+        "after": {
+          "bytes": 3448,
+          "sha256": "63e571dd531f3ce70ef892b0f433e0aeae5ece4883342257e6134a76319e7bc7",
+          "git_blob": "3679a3cc50734fe6473d19181cba7ba87a8b7e37"
+        },
+        "strict_hunks": 1
+      },
+      {
+        "path": "audit-controller/unified65_source95_workload_v1.py",
+        "before_git_blob": "825df30d3cba8e3ec9734abcb3180fd45c8533a9",
+        "after": {
+          "bytes": 12002,
+          "sha256": "99791621f2d0c629b4f6df345608e3863d9fce2ac38e489924c4418c26a382cb",
+          "git_blob": "0df09ad12ced9d6baa155c67f7bed424c6e32fd7"
+        },
+        "strict_hunks": 5
+      }
+    ],
+    "final_files": [
+      {
+        "path": "audit-controller/github_unified65_qualification_context_v1.py",
+        "mode": "100644",
+        "bytes": 23030,
+        "sha256": "ab1812baa200dd20188d915a7106840e799d87299001563f03a8d2fd1274d9f8",
+        "git_blob": "3a3c7df1f7362a4f3980546cfe09980517d3bc04"
+      },
+      {
+        "path": "audit-controller/unified65_source95_workload_v1.py",
+        "mode": "100644",
+        "bytes": 12002,
+        "sha256": "99791621f2d0c629b4f6df345608e3863d9fce2ac38e489924c4418c26a382cb",
+        "git_blob": "0df09ad12ced9d6baa155c67f7bed424c6e32fd7"
+      },
+      {
+        "path": "audit-controller/unified65_source95_launcher_v1.py",
+        "mode": "100644",
+        "bytes": 3448,
+        "sha256": "63e571dd531f3ce70ef892b0f433e0aeae5ece4883342257e6134a76319e7bc7",
+        "git_blob": "3679a3cc50734fe6473d19181cba7ba87a8b7e37"
+      },
+      {
+        "path": "audit-controller/unified65_matching_cold_observer_v1.py",
+        "mode": "100644",
+        "bytes": 20083,
+        "sha256": "255525b8728e032faa364f7de9131aa8caa23fb112421a0d7160619deb5112e8",
+        "git_blob": "9c906570d9b85e873db4a197f3be6c4b7375527a"
+      },
+      {
+        "path": "audit-controller/unified65_core_workload_v1.py",
+        "mode": "100644",
+        "bytes": 12297,
+        "sha256": "f87d85210b96cee73561d882bfbb71f12e48a31465fc3e813d2037b8f92a1ae7",
+        "git_blob": "5e97737de6854a14b51e9c4f3078c907b8840749"
+      },
+      {
+        "path": "audit-controller/unified65_owned_launcher_v1.py",
+        "mode": "100644",
+        "bytes": 4076,
+        "sha256": "a37a1b72485e7e09fd617067b9dd16512986c4c3b4c067293b5c8eb58de5f5ba",
+        "git_blob": "b6d482df75ddf6f5975423fa403379bf3818ea3c"
+      },
+      {
+        "path": "audit-controller/unified65_materialize_workload_v1.py",
+        "mode": "100644",
+        "bytes": 13692,
+        "sha256": "6acd090646070b1af91623d3c5492dfd45d369957e430bdb78599064b0f74f18",
+        "git_blob": "6f7c0c2cf32f6c8e8aa62297da98e25727396ca8"
+      },
+      {
+        "path": "audit-controller/github_unified65_qualification_prepare_v1.py",
+        "mode": "100644",
+        "bytes": 9516,
+        "sha256": "c26ab3f48c692cd625dd037f7224475b162a3a0817192718f1984df0113f20a2",
+        "git_blob": "e335a561f8acad1d4d645c8c7cd20e7fda3d3bfb"
+      },
+      {
+        "path": "audit-controller/github_unified65_qualification_driver_v1.py",
+        "mode": "100644",
+        "bytes": 32975,
+        "sha256": "e78b747d8d3a2c8a00e5f6361b418e8b8c27327b4535a6703a0fbe72d16f8e49",
+        "git_blob": "c70451b615407f62cfdbba98ada06b886885a47c"
+      },
+      {
+        "path": "audit-controller/github_unified65_qualification_collect_v1.py",
+        "mode": "100644",
+        "bytes": 18211,
+        "sha256": "ad66d4e5bd6e9c2650f2638bf9cc209fada5c02a6129463606b493e5720f48d1",
+        "git_blob": "fa12ae3254823c476a6be526f440034fc1c83c73"
+      },
+      {
+        "path": "audit-controller/qualification-plan.json",
+        "mode": "100644",
+        "bytes": 30040,
+        "sha256": "ccc6b39e29fbc78d21ec1b9385da7cfe2f839b424a3a83d1b294eb56ca151445",
+        "git_blob": "ea980d4a7595df16d4178f5714dadc3889230c91"
+      },
+      {
+        "path": "audit-controller/expected-source-manifest.json",
+        "mode": "100644",
+        "bytes": 819991,
+        "sha256": "f5c2ff6f4a0a0faaf27dbb31f0502b79eb07f4f981671a18d63e93a2aa3739f5",
+        "git_blob": "d82d8a9ee9a8449218a7aee997d50f392ca18d56"
+      },
+      {
+        "path": ".github/workflows/hia-unified-65-early-qualification-a6095.yml",
+        "mode": "100644",
+        "bytes": 6359,
+        "sha256": "f2d6f501079ee3a3e3af22dd78b6aaf656d5ee55ce6f3f2399afecee79ff317d",
+        "git_blob": "d7353f079508ec5dc7e6fc80299d4b9c88387414"
+      },
+      {
+        "path": "audit-controller/method-manifest.json",
+        "mode": "100644",
+        "bytes": 3778,
+        "sha256": "4e5eed5db0530e32c5ebd3e040828a0e714eb1771d6abd7da97450d9ed94d862",
+        "git_blob": "d452600cfc2f290bd2b9eb80570d93a841e45faf"
+      }
+    ],
+    "source_map": {
+      "after_tree": {
+        "sha": "4ff0e4639ac6fed6252fbfa440bc2b4b021a8798"
+      },
+      "before_tree": {
+        "sha": "53b0c6b84987495ee95d0b86e0f85cadc1acf37c"
+      },
+      "after_count": 3284,
+      "before_count": 3279,
+      "after_bytes": 86819881,
+      "before_bytes": 85674995,
+      "original_map_bytes": 819991,
+      "original_map_sha256": "f5c2ff6f4a0a0faaf27dbb31f0502b79eb07f4f981671a18d63e93a2aa3739f5",
+      "original_map_git_blob": "d82d8a9ee9a8449218a7aee997d50f392ca18d56",
+      "ten_generated_rows_match_actual_original_inventory": true,
+      "all_ten_paths_change_five_existing_and_five_new": true,
+      "no_generated_body_claimed_as_original_ZIP_read": true
+    },
+    "actual_loader_and_generated": {
+      "all_original_selectors": 22,
+      "all_original_definitions": 129,
+      "original_tests_executed": 0,
+      "selected_source_classes": 14,
+      "selected_source_IDs": 95,
+      "unique_source_IDs": 95,
+      "all_source_rows_match_actual_loader": true,
+      "not_selected": [
+        {
+          "selector": "tests.test_hia_borrowed_modules_native.BorrowedModuleNativeTests",
+          "count": 4
+        },
+        {
+          "selector": "tests.test_hia_scalar_helper_modules_native.ScalarHelperModuleNativeTests",
+          "count": 4
+        },
+        {
+          "selector": "tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendNativeTests",
+          "count": 3
+        },
+        {
+          "selector": "tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketNativeTests",
+          "count": 4
+        },
+        {
+          "selector": "tests.test_hia_scalar_modules_native.ScalarModuleNativeTests",
+          "count": 6
+        },
+        {
+          "selector": "tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests",
+          "count": 3
+        },
+        {
+          "selector": "tests.test_hia_typed_workspace_installed_pipeline.TypedWorkspaceInstalledNativeTests",
+          "count": 3
+        },
+        {
+          "selector": "tests.test_hia_v8_leaf_translation.V8LeafSmtTests",
+          "count": 7
+        }
+      ],
+      "ten_generated_rows_equal_actual_original_inventory": true
+    },
+    "manifest_checks": "Every one of the10 method records, both sealed records and the workflow record was recomputed from complete bytes. V1 thirteen changed comparison paths/35 hunks and V2 three paths/three hunks were strictly replayed. Complete14-path Git tree was recomputed with true-NUL object framing.",
+    "original_metadata_source": "Held dc45d67a3c787a451848ff93358a3a3fb1cd38ba raw actual-loader-inventory.json and generated-output-inventory.json were used as data only;129 loader definitions are not129 executed tests."
+  },
+  "primary_git_reads": {
+    "actual_author_commit": {
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/33bc191ca295e12ed76ba5a9aa47ca5d87f0d752",
+      "bytes": 1564,
+      "sha256": "7526bd91faa967cb29e590b814ae51d9da4f60a4b2edd97ca9a774508f22f2c5",
+      "git_blob": "3047164c7dedf7b5e50bac1daadf3c5edaacd839",
+      "raw": "{\"sha\":\"33bc191ca295e12ed76ba5a9aa47ca5d87f0d752\",\"node_id\":\"C_kwDOVVyclNoAKDMzYmMxOTFjYTI5NWUxMmVkNzZiYTVhOWFhNDdjYTVkODdmMGQ3NTI\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/33bc191ca295e12ed76ba5a9aa47ca5d87f0d752\",\"html_url\":\"https://github.com/TrillionniumFoundation/Hepta/commit/33bc191ca295e12ed76ba5a9aa47ca5d87f0d752\",\"author\":{\"name\":\"Qian QI\",\"email\":\"102159240+ProfHepta@users.noreply.github.com\",\"date\":\"2026-12-13T11:35:19Z\"},\"committer\":{\"name\":\"Qian QI\",\"email\":\"102159240+ProfHepta@users.noreply.github.com\",\"date\":\"2026-12-13T11:35:19Z\"},\"tree\":{\"sha\":\"53b0c6b84987495ee95d0b86e0f85cadc1acf37c\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/53b0c6b84987495ee95d0b86e0f85cadc1acf37c\"},\"message\":\"fix(hia): include bounded keyword phase diagnostics in unified candidate [skip ci]\\n\\nIntegrate the exact reviewed diagnostic producer and source controls from 585906d. Preserve the original 38-case matrix, 180-second deadline, cleanup allowance, concurrency and acceptance conditions. The unified source contains 65 author paths; official generation and native qualification remain pending.\",\"parents\":[{\"sha\":\"aa089d4355f186012282455df34b366225802443\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/aa089d4355f186012282455df34b366225802443\",\"html_url\":\"https://github.com/TrillionniumFoundation/Hepta/commit/aa089d4355f186012282455df34b366225802443\"}],\"verification\":{\"verified\":false,\"reason\":\"unsigned\",\"signature\":null,\"payload\":null,\"verified_at\":null}}"
+    },
+    "actual_old_controller_commit": {
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/7974d68b031475285fd615c43073d1a16795dd50",
+      "bytes": 1241,
+      "sha256": "d491bd848e7dadc3b34d1a92ec0badc74ad0999c9e19d53a79a505e545a84e49",
+      "git_blob": "4cec76baed93cb57c11502e06b76f66c39b5c1fc",
+      "raw": "{\"sha\":\"7974d68b031475285fd615c43073d1a16795dd50\",\"node_id\":\"C_kwDOVVyclNoAKDc5NzRkNjhiMDMxNDc1Mjg1ZmQ2MTVjNDMwNzNkMWExNjc5NWRkNTA\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/7974d68b031475285fd615c43073d1a16795dd50\",\"html_url\":\"https://github.com/TrillionniumFoundation/Hepta/commit/7974d68b031475285fd615c43073d1a16795dd50\",\"author\":{\"name\":\"Qian QI\",\"email\":\"102159240+ProfHepta@users.noreply.github.com\",\"date\":\"2026-12-13T02:32:03Z\"},\"committer\":{\"name\":\"Qian QI\",\"email\":\"102159240+ProfHepta@users.noreply.github.com\",\"date\":\"2026-12-13T02:32:03Z\"},\"tree\":{\"sha\":\"5ee0dbf6995e1a41a433b085cc7e1d892d8d783d\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/5ee0dbf6995e1a41a433b085cc7e1d892d8d783d\"},\"message\":\"audit: qualify actual typed module product with original owned gates\",\"parents\":[{\"sha\":\"9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1\",\"html_url\":\"https://github.com/TrillionniumFoundation/Hepta/commit/9e6ffecbb022d18ebbacf97edbe96ec2878fb9f1\"}],\"verification\":{\"verified\":false,\"reason\":\"unsigned\",\"signature\":null,\"payload\":null,\"verified_at\":null}}"
+    },
+    "actual_old_controller_full_tree": {
+      "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/5ee0dbf6995e1a41a433b085cc7e1d892d8d783d?recursive=1",
+      "bytes": 4361,
+      "sha256": "982ded7ef773647505a141002958d7fb7fd210567ee36c9d1f98663adf74767a",
+      "git_blob": "1db80e597a37dec70cc2f432379142d8463f6a40",
+      "raw": "{\"sha\":\"5ee0dbf6995e1a41a433b085cc7e1d892d8d783d\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/5ee0dbf6995e1a41a433b085cc7e1d892d8d783d\",\"tree\":[{\"path\":\".github\",\"mode\":\"040000\",\"type\":\"tree\",\"sha\":\"a8c97c1c860b160b09ae47a511c2ae2d4395e400\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/a8c97c1c860b160b09ae47a511c2ae2d4395e400\"},{\"path\":\".github/workflows\",\"mode\":\"040000\",\"type\":\"tree\",\"sha\":\"72b0f3ca9b5f0c5f199e2681dc902fb3de659f8c\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/72b0f3ca9b5f0c5f199e2681dc902fb3de659f8c\"},{\"path\":\".github/workflows/hia-typed-owned-qualification-a6095.yml\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"8bfcddca15c534c7cd92f6bc9c65f4538e2ae182\",\"size\":5904,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/8bfcddca15c534c7cd92f6bc9c65f4538e2ae182\"},{\"path\":\"audit-controller\",\"mode\":\"040000\",\"type\":\"tree\",\"sha\":\"b737a0fd05ea6a2f39510ece4576ed090ffdbce9\",\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/trees/b737a0fd05ea6a2f39510ece4576ed090ffdbce9\"},{\"path\":\"audit-controller/github_typed_qualification_collect_v1.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"93810e1e6c9f4574d7ea0c91e9de613c76669517\",\"size\":15875,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/93810e1e6c9f4574d7ea0c91e9de613c76669517\"},{\"path\":\"audit-controller/github_typed_qualification_context_v1.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"c81eb48d32d7d138bd65fbc25f4cbb91a241d79a\",\"size\":21662,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/c81eb48d32d7d138bd65fbc25f4cbb91a241d79a\"},{\"path\":\"audit-controller/github_typed_qualification_driver_v1.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"e500da86c58d4b6d64eb50c7506d5f78836c5d4f\",\"size\":21874,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/e500da86c58d4b6d64eb50c7506d5f78836c5d4f\"},{\"path\":\"audit-controller/github_typed_qualification_prepare_v1.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"9ef8a5d17f60402463c4b7ca2cdd09dff899e11b\",\"size\":17778,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/9ef8a5d17f60402463c4b7ca2cdd09dff899e11b\"},{\"path\":\"audit-controller/method-manifest.json\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"53097c375feb9aa9e9fc97a2557b68834f421dd4\",\"size\":2489,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/53097c375feb9aa9e9fc97a2557b68834f421dd4\"},{\"path\":\"audit-controller/qualification-plan.json\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"a5bf683c43e28b1b2564a72a505c91fa722cd50b\",\"size\":9144,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/a5bf683c43e28b1b2564a72a505c91fa722cd50b\"},{\"path\":\"audit-controller/typed_matching_cold_observer_v1.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"2860676d36b61756e48419bed85c26fb09230d0e\",\"size\":18426,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/2860676d36b61756e48419bed85c26fb09230d0e\"},{\"path\":\"audit-controller/typed_native6_child_v1.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"f5e2d64aa50cac4da2a2cfacec68de9885f7d160\",\"size\":3777,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/f5e2d64aa50cac4da2a2cfacec68de9885f7d160\"},{\"path\":\"audit-controller/typed_native6_launcher_v1.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"b19be09ec1c7598c86128588ea51baa93689b1ce\",\"size\":3404,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/b19be09ec1c7598c86128588ea51baa93689b1ce\"},{\"path\":\"audit-controller/typed_native6_workload_v1.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"bb7bc84c2e192dca454e726c001f738d3e6892c6\",\"size\":21860,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/bb7bc84c2e192dca454e726c001f738d3e6892c6\"},{\"path\":\"audit-controller/typed_source32_launcher_v1.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"3a29a4ac8be2240ea036f26bc5e6b487ac20360b\",\"size\":3463,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/3a29a4ac8be2240ea036f26bc5e6b487ac20360b\"},{\"path\":\"audit-controller/typed_source32_workload_v1.py\",\"mode\":\"100644\",\"type\":\"blob\",\"sha\":\"825df30d3cba8e3ec9734abcb3180fd45c8533a9\",\"size\":12017,\"url\":\"https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/825df30d3cba8e3ec9734abcb3180fd45c8533a9\"}],\"truncated\":false}"
+    }
+  },
+  "source_read_scope": {
+    "fully_read_new_methods": [
+      "github_unified65_qualification_context_v1.py",
+      "github_unified65_qualification_prepare_v1.py",
+      "unified65_materialize_workload_v1.py",
+      "unified65_owned_launcher_v1.py",
+      "unified65_core_workload_v1.py",
+      "github_unified65_qualification_driver_v1.py",
+      "github_unified65_qualification_collect_v1.py"
+    ],
+    "fully_read_workflow": true,
+    "reused_old_method_review": "0b42597d789b67ba5930079a15e2e633f63a87c7 plus previous exact7974 gate audit; original Source32/cold sections are preserved except the explicitly read new deltas.",
+    "fully_read_adaptation_deltas": [
+      "Source workload5hunks: schema/32to95/actual selector and no-anomaly denominator; all original guards retained",
+      "Source launcher1hunk: schema name only,120+3 remains",
+      "Cold observer4hunks: schema/closure1040to1087/Source32to95 plus explicit same-source complete-Core prerequisite"
+    ],
+    "plan": "Entire structured plan was parsed; all input/source/generated/selector/limits/capture/owner/closure/disabled/unknown-output fields were independently checked. Source selector rows and all95 IDs matched the exact original loader record.",
+    "no_product_Python_AST_import_or_execution": true
+  },
+  "semantic_findings": [
+    {
+      "area": "Original author and honest generated source identity",
+      "finding": "The actual author commit33bc is independently Git-read, sole parentaa089 and tree53b0. Prepare keeps that detached donor HEAD/index unchanged and verifies the complete3279/85674995 tree. Materialize creates a new owned source-export with explicit unborn HEAD and deterministic private index; it never labels that HEAD as4ff0 or as a published product commit. Complete target3284/86819881 and4ff0 are required after reproduction."
+    },
+    {
+      "area": "Official materialization order",
+      "finding": "One new bounded preparation invokes the nine exact official commands in recorded order: catalog, scalar-helper object, scalar-helper frontend, borrowed object, borrowed frontend, borrowed linker, journal, coverage, support. Each child uses at most30s within one180s formal owner; Git operations use15s. All10 outputs and the full3284-file map/tree must equal the held expected values before any qualification is accepted. This is a fresh preparation, not a rerun or relabelling of the old metadata job."
+    },
+    {
+      "area": "Current hosted environment and tools",
+      "finding": "New observed GHA repository/ref/event/run-attempt/Python3.14.10/Linux-x64 and actual resolved tool bytes/versions are bound. Unknown environment/index/tool identities remain null in the disabled plan. Existing binary() observes stable resolved regular files; it is not represented as Host048's stricter root-owned tool class. Private source/evidence reads keep same-FD, owned/nlink1/non022/bounded custody. Available statvfs is explicitly not a successful user-quota allocation test."
+    },
+    {
+      "area": "Actual tests and full Core",
+      "finding": "Exactly14 source classes/95 unique ordered IDs are loaded and run by the retained Source gate. Zero, duplicate, changed IDs or any failure/error/skip/expected-failure/unexpected-success refuse. Source remains120+3. The full original Core checker is a separate new180+3 owner with its original CLI unchanged and child deadline equal to the actual remaining owner time; no metadata30s limit or PASS is inherited."
+    },
+    {
+      "area": "Single fresh cold and prerequisite chain",
+      "finding": "The same prepared source and immutable initial/prepared/raw HEAD/index/map/method/tool references feed all four ordered phases. Cold requires actual same-source Source95 and complete Core originals with their original accepted owner records. Create-only binding/output paths prohibit reusing an attempted phase. Cold calls its unchanged CLI once with180+3 formal lifecycle,195 CLI capture and210 outer entry capture; successful acceptance checks11outer/5049nested/38phases/1087closure, actual six generation images and original request/receipt/raw stream links. No old cold result, fixture or sibling compiler is substituted."
+    },
+    {
+      "area": "Formal process ownership versus capture",
+      "finding": "Formal120/180-second child ownership remains the original6f600ab... implementation and requires successful original receipt, exit before deadline, ECHILD and leader cleanup. Outer capture only asserts its own leader and pipe EOF; it expressly says no descendant/ECHILD proof. The single3-second capture cleanup budget is not restarted on later exceptions, and accumulated non-null timeout stdout/stderr replace, rather than concatenate, earlier cumulative stream values."
+    },
+    {
+      "area": "Driver and collector cannot upgrade failure",
+      "finding": "Each following phase re-reads prior original binding/owner/request/streams and rejects failure.json even if a result file was written first. Workflow normal step success gates dispatch. Collector uses the actual five GHA step outcomes, all four phase results and the raw lineage. It inventories bounded originals before parsing partial reports; absent, malformed or failed lineage sets chain FAIL. Late source/method change, receipt/write/flush/deadline error produces process failure, and no earlier PASS JSON alone can authorize success."
+    },
+    {
+      "area": "Preservation and remaining read depth",
+      "finding": "Collector keeps complete bounded original files and hash references, with512 small members/32MiB total,128KiB individual inline,3072-byte chunks and measured448KiB encoded frames plus an explicit8KiB error reserve. Large nested cold reports/images remain complete in the artifact and are not called inline full reads. Whole cold-workspace independent inventory rehash remains false. Noninline priority originals must still be recovered for external complete acceptance."
+    },
+    {
+      "area": "No qualification inherited or implied",
+      "finding": "Module Native27 and SMT7 are not executed here; formal exact-product-HEAD and ordinary product workflow qualification remain pending. Metadata success and pure V8 reconstruction are not transferred into any of those gates."
+    }
+  ],
+  "budgets": {
+    "limits": {
+      "materialize_seconds": 180,
+      "generation_command_seconds": 30,
+      "materialize_git_seconds": 15,
+      "source_seconds": 120,
+      "core_new_outer_seconds": 180,
+      "cold_seconds": 180,
+      "cleanup_seconds": 3,
+      "cold_capture_watchdog_seconds": 195,
+      "driver_precheck_seconds": 60,
+      "driver_postcheck_seconds": 60,
+      "bootstrap_seconds": 60,
+      "collector_seconds": 60
+    },
+    "captures": {
+      "materialize": 195,
+      "source95": 135,
+      "core": 195,
+      "cold": 210
+    },
+    "budget_table": [
+      {
+        "stage": "select exact source",
+        "cooperative_whole_seconds": 60,
+        "new_qualification": false
+      },
+      {
+        "stage": "observe checkout/tools",
+        "cooperative_whole_seconds": 60,
+        "new_qualification": false
+      },
+      {
+        "stage": "materialize",
+        "precheck_seconds": 60,
+        "formal_owner_seconds": 180,
+        "owner_cleanup_seconds": 3,
+        "command_seconds": 30,
+        "git_seconds": 15,
+        "entry_capture_seconds": 195,
+        "capture_cleanup_seconds": 3,
+        "postcheck_seconds": 60,
+        "description": "new preparation only; 9command child maxima do not add to the180whole-owner deadline",
+        "child_timeout_drain_seconds": 3
+      },
+      {
+        "stage": "Source95",
+        "precheck_seconds": 60,
+        "formal_owner_seconds": 120,
+        "owner_cleanup_seconds": 3,
+        "entry_capture_seconds": 135,
+        "capture_cleanup_seconds": 3,
+        "postcheck_seconds": 60,
+        "tests": 95
+      },
+      {
+        "stage": "completeCore",
+        "precheck_seconds": 60,
+        "new_formal_owner_seconds": 180,
+        "owner_cleanup_seconds": 3,
+        "child_deadline": "remaining owner deadline",
+        "entry_capture_seconds": 195,
+        "capture_cleanup_seconds": 3,
+        "postcheck_seconds": 60
+      },
+      {
+        "stage": "freshcold",
+        "precheck_seconds": 60,
+        "formal_nested_owner_seconds": 180,
+        "owner_cleanup_seconds": 3,
+        "original_CLI_capture_seconds": 195,
+        "CLI_timeout_drain_seconds": 3,
+        "entry_capture_seconds": 210,
+        "capture_cleanup_seconds": 3,
+        "postcheck_seconds": 60
+      },
+      {
+        "stage": "collector",
+        "cooperative_whole_seconds_including_all_frames_and_last_flush": 60,
+        "new_qualification": false
+      }
+    ],
+    "aggregate": {
+      "cooperative_select_prepare_four_phase_entry_and_post_collect_sum_seconds": 1407,
+      "formula": "60+60+(60+195+3+60)+(60+135+3+60)+(60+195+3+60)+(60+210+3+60)+60",
+      "original_formal_owners_are_nested_not_added_again": true,
+      "workflow_job_wall_limit_minutes": 40,
+      "workflow_job_limit_includes_checkout_dependencies_actions_and_archive": true,
+      "toolchain_install_step_minutes": 5,
+      "python_dependencies_step_minutes": 2,
+      "locked_Rust_fetch_step_minutes": 2,
+      "no_guarantee_of_work_completing_within_any_bound": true,
+      "cooperative_pure_Python_prepost_deadlines_are_not_OS_cpu_or_memory_quotas": true
+    },
+    "collection": {
+      "small_original_inventory_limit_bytes": 33554432,
+      "small_original_members_limit": 512,
+      "single_original_inline_limit_bytes": 131072,
+      "chunk_bytes": 3072,
+      "actual_encoded_collector_stdout_limit_bytes": 458752,
+      "additional_error_bytes": 8192,
+      "maximum_derived_notices_per_controller_process_bytes": 8192,
+      "notice_processes": 6,
+      "first_party_console_aggregate_bound_bytes": 516096,
+      "first_party_console_ceiling_bytes": 524288,
+      "third_party_action_and_dependency_logs_not_claimed_in_first_party_counter": true,
+      "full_originals_retained_in_artifact": true,
+      "no_original_truncation": true,
+      "noninline_priority_must_be_recovered_before_external_complete_readback": true,
+      "large_cold_originals_not_counted_as_inline_full_bytes": true,
+      "large_original_per_read_limit_bytes": 67108864,
+      "whole_cold_workspace_independent_inventory_rehash_claimed": false
+    },
+    "unchanged_original_process_owner": {
+      "git_blob": "6f600ab75894859b9840c0311cc8891a67b6c53a",
+      "bytes": 17601,
+      "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+      "phase_owner_max_seconds": 180,
+      "cleanup_max_seconds": 3,
+      "no_production_owner_changes": true,
+      "capture_is_not_descendant_ownership": true
+    },
+    "late_flush_is_checked": true
+  },
+  "standalone_after_blob_reads": {
+    "status": "Three independent standalone after-blob GETs returned404. Complete after bytes were obtained inside the successful full e721 bundle GET and hashed/replayed independently; this is not a claim those standalone objects were uploaded.",
+    "no_retry": true,
+    "raw_responses": {
+      "v2driver": {
+        "content": [
+          {
+            "type": "text",
+            "text": "GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/git/blobs#get-a-blob\",\"status\":\"404\"}"
+          }
+        ],
+        "structuredContent": {
+          "error": "GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/git/blobs#get-a-blob\",\"status\":\"404\"}",
+          "error_code": "NOT_FOUND",
+          "error_data": {
+            "message": "Not Found",
+            "documentation_url": "https://docs.github.com/rest/git/blobs#get-a-blob",
+            "status": "404"
+          }
+        },
+        "isError": true
+      },
+      "v2collector": {
+        "content": [
+          {
+            "type": "text",
+            "text": "GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/git/blobs#get-a-blob\",\"status\":\"404\"}"
+          }
+        ],
+        "structuredContent": {
+          "error": "GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/git/blobs#get-a-blob\",\"status\":\"404\"}",
+          "error_code": "NOT_FOUND",
+          "error_data": {
+            "message": "Not Found",
+            "documentation_url": "https://docs.github.com/rest/git/blobs#get-a-blob",
+            "status": "404"
+          }
+        },
+        "isError": true
+      },
+      "v2manifest": {
+        "content": [
+          {
+            "type": "text",
+            "text": "GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/git/blobs#get-a-blob\",\"status\":\"404\"}"
+          }
+        ],
+        "structuredContent": {
+          "error": "GitHub API error 404: {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/git/blobs#get-a-blob\",\"status\":\"404\"}",
+          "error_code": "NOT_FOUND",
+          "error_data": {
+            "message": "Not Found",
+            "documentation_url": "https://docs.github.com/rest/git/blobs#get-a-blob",
+            "status": "404"
+          }
+        },
+        "isError": true
+      }
+    },
+    "does_not_change_source_content_or_scope": true
+  },
+  "limitations": [
+    "NoAST/import/official generator/test loader/Source95/Core/cold/native/SMT/device/process/CI/ref execution was performed by this review.",
+    "The review does not guarantee runtime capacity, completion within any deadline, or absence of further runtime bugs.",
+    "Cooperative pre/post/collector clocks are not OS memory or CPU quotas; the workflow's enclosing job/step bounds remain separate.",
+    "Actual future product commit, source-export HEAD/index bytes, hosted tools, run/job IDs and qualification outputs remain null until observed.",
+    "The frozen original a9f9 defect and all old failure evidence remain immutable; only the explicit v2 is the reviewed candidate."
+  ],
+  "performed": {
+    "Git_only_reads": true,
+    "pure_V8_hash_exact_replay_and_data_checks": true,
+    "new_AST": 0,
+    "new_product_execution": 0,
+    "new_generation": 0,
+    "new_test_loader": 0,
+    "new_Source_tests": 0,
+    "new_Core_tests": 0,
+    "new_cold": 0,
+    "new_SMT": 0,
+    "new_devices": 0,
+    "new_h": 0,
+    "new_ref": 0,
+    "new_CI": 0,
+    "qualification_pass": false
+  }
+}

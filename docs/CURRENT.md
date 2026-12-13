@@ -1,47 +1,45 @@
 # HIA: current implementation and acceptance
 
-**HIA已有独立的类型化抽象汇编、直接机器码路径和有限自举；整套后端/Core/服务/规范作者源、通用跨平台能力、无条件绝对安全与普遍性能优势均未完成。**
+**HIA已有独立的类型化抽象汇编、有限直接机器码后端和真实有限自举；整套Core、后端、服务、规范作者源及全部设备支持仍未闭环。形式化保证须限定性质和假设，不能宣称无条件绝对安全或普遍快于Rust/C++。**
 
-[V25架构结论与计划](audit/HIA_ARCHITECTURE_DECISIONS_V25_ZH.md) · [完整审计第24节](audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.md) · [当前阻塞与证据索引](audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.json)
+[V26架构结论与九项回答](audit/HIA_ARCHITECTURE_DECISIONS_V26_ZH.md) · [完整审计第25节](audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.md) · [当前阻塞及原件索引](audit/HIA_ARCHITECTURE_AUDIT_20261211_A6095_ZH.json)
 
-冻结快照：**2026-12-13T12:05:34Z**。JSON `latest_followup_v25`与审计第24节为当前快照；旧结果继续绑定各自原源码和作业。
+冻结快照：**2026-12-13T14:29:35Z**。JSON latest_followup_v26是本版当前状态；旧章节和旧资格均保留自己的源码、作业与观察时间。
 
-## 实际代码提交
+## 当前主线与候选
 
-| 候选 | 已完成 | 仍须接受 |
+| 源码 | 实际状态 | 下一接受条件 |
 | --- | --- | --- |
-| Hepta [33bc191](https://github.com/TrillionniumFoundation/Hepta/commit/33bc191ca295e12ed76ba5a9aa47ca5d87f0d752) | 资源模块20文件、两段官方说明、两文件阶段诊断已组成65作者候选；3279文件/85674995B | 新65官方生成、Source/Formal/cold/安装/Native/MCP |
-| Runtime [666101e](https://github.com/TrillionniumFoundation/hepta-runtime/commit/666101e8620900ce8ae33b450c2d7ade919738dd) | 基于实际main13867的六路径；保留16字段，加7Typed配置；13新增定义 | 新官方catalog、Rust CI、实际新安装配对 |
+| Hepta main f501602 | 新leaf路径已在main；与33bc有202个完整树差异，共同祖先4eb5 | 三方整合保留leaf及Typed/resource双方功能 |
+| Runtime main388d668 | 相对旧13867新增17路径，与8路径Typed候选有5个重叠 | 保留leaf目录和生命周期，重绑真实测试数量 |
+| Hepta33bc191／官方输出4ff0e463 | 65作者路径；官方生成身份已接受，3284文件／86819881B完整map重建一致 | 10派生正文、实际产品提交及同源资格 |
+| Runtime09a0d28 | 6路径接口＋2路径真实MCP场景已推送；旧40＋新7 Source定义 | 当前main前移、新正式目录、Rust和真实安装验收 |
 
-两仓均为审阅分支上的提交，尚未合main或启用生产。Typed默认关闭、compile-only；资源profile有限，外部指针前提及宿主作者职责仍明确。[实际提交与完整树](audit/evidence/v25/source-runtime-publication.json)
+33bc／09a是本轮审阅候选，尚未合main或启用生产，不等于最新main。Typed默认关闭，当前场景编译未执行ELF。Root已把读范围缩到六个精确文件，保留拒绝与重启回放检查。[主线冻结](audit/evidence/v26/current-main-integration-summary.json) · [Runtime实际发布](audit/evidence/v26/runtime-typed-harness-publication.json)
 
-## 原结果与读取边界
+## 已核验原结果
 
-| 原件 | 已核实 | 仍缺 |
+新65原run49106885661／job151057458823完成success，原owner／launcher在180+3界内PASS。Root从唯一原日志的封存字节独立读取176份完整小原件／220437B，重算完整源码树4ff0；22 selectors／129 definitions是95 Source＋27 Native＋7 SMT的加载清单，实际执行为0。完整map已取得与原SHA256和Git身份完全相同的重建字节，来源不是ZIP下载。原summary159488B仍大于128KiB，10派生正文及三份必要原件仍待取回。[新65根审](audit/evidence/v26/new65-actual-root-review.json) · [缺件](audit/evidence/v26/new65-recovery-inventory.json)
+
+Host642原run49102841802失败，producer被跳过；不能将continue-on-error的准备step success当作准备通过。实际失败子条件尚未从原15674B summary取回，0新对象／0新设备资格。[Host原结果](audit/evidence/v26/host642-original-once-receipt.json)
+
+## 已发布的独立作业
+
+| 原作业 | 作用与源码 | 最近已取原观察 |
 | --- | --- | --- |
-| ef60，43作者 | 70完整原件/260139B；原metadata PASS；79记录rc0；95定义，0测试 | 109命令流正文、完整map、6派生正文、collector receipt、ZIP |
-| cb1d，50作者 | 197完整原件/160630B；原owner/launcher PASS；105定义，0测试 | summary145950B超128KiB单件界未inline；6 stdout缺失，不能声称91命令全部返回码已核；7派生正文等 |
-| 原关键词资格 | 180+3内原TIMEOUT/-9；32 completed/PASS、6 pending标签 | 实际慢阶段未知；新诊断尚无资格结果 |
-| Host843准备 | 原小ZIP36成员完整解码；解释器修正通过，依赖复合检查失败 | 具体路径/失败子条件未记录；0新对象/设备 |
+| [49121507063](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49121507063)／job151103644647 | 55c82c7：物化精确4ff0，运行原Source95、完整Core、一次fresh cold | 2026-12-13 14:28:13 UTC queued／0steps／0原日志 |
+| [49116806649](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49116806649)／job151088827309 | 273da636：原新65 ZIP中央目录与压缩字节身份，只读、不打开成员 | 2026-12-13 14:22:28 UTC queued／0steps／0原日志 |
+| [49113971360](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49113971360)／job151079919227 | 39bd406：取Host642原小ZIP | 原13:37:20Z观察queued；新原ZIP正文未取得 |
+| [49106276605](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49106276605) | fea2d43：旧六份生成正文15段保全 | 独立观察者14:21:20Z报告3成功／12queued；未正式组装原正文 |
 
-[原43根审](audit/evidence/v25/ef60-root-original-review.json) · [原50根审](audit/evidence/v25/cb1d-root-original-review.json) · [Host原件](audit/evidence/v25/host048-original-root-review.json)。全树清点、元数据生成、加载定义与实际测试分别记账。
-
-## 已启用的独立作业
-
-| 作业 | 固定控制源码 | 最近原观察 |
-| --- | --- | --- |
-| [65作者官方生成](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49106885661) / job151057458823 | ea293ee / tree84bf1e67 | 12:03:20Z queued，0steps，0原日志请求 |
-| [旧六生成正文15段读取](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49106276605) | fea2d43 / tree41e971c5 | 15jobs均queued，0原日志；72读取器控制通过不代表原正文已到 |
-| [Host依赖诊断](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49102841802) / job151044665676 | 6427740 / treef2ed9054 | queued，0steps，0新对象或设备结果 |
-
-新65按两轮、每轮9官方命令生成，22 selectors/129定义、10派生/75联合路径都是运行前守卫。只把它自己的summary改成紧凑JSON，完整数据不删；新大小仍未知。原180+3、子命令与448KiB全帧边界保持。旧原件没有重跑或改写。[控制器根审](audit/evidence/v25/unified65-controller-root-review.json)
+早期资格执行稿的两处重复future import解析阻断已最小修复，经Root严格差分、14文件身份及独立源码复核后启用。发布不等于运行成功。Source120+3、Core新增180+3、cold原180+3及原捕获界保留。[资格发布](audit/evidence/v26/early65-qualification-publication.json) · [独立复核](audit/evidence/v26/early65-qualification-peer-review.json)
 
 ## 后续接受顺序
 
-1. 取得并接受新65的实际生成字节、完整map和安装身份；旧43/50结果不继承。
-2. 执行同源Source、Formal、cold、安装、Native和MCP；用真实新catalog接合Runtime并完成Rust CI与安装配对。
-3. 根据Host真实诊断关闭首因，产生22新对象，再核验Mac/Android ABI、最终/加载字节、预期和退出。
-4. 验收有限借用资源片，再扩展CFG/store/join/分配、规范作者源及全部真实调用方。
-5. 建立实现到机器字节的明确性质证明，并测量真实agent/NDU的全成本收益与代表性性能。
+1. 完成固定f501／388d的真实三方整合，保留已存在leaf和生命周期能力；重新正式生成整合源码的目录及派生产物。
+2. 完成当前固定候选Source95、完整Core和fresh cold；再绑定真实产品提交运行Formal、普通Source、Native和SMT，旧结果不转签。
+3. 前移Runtime后执行真实数量的Source控制、Rust检查和实际安装MCP场景。旧09a／47控制器保持关闭，0f89目录不可覆盖388d的新leaf目录。
+4. 根据Host642实际诊断修复首因，产生22个实际对象，再验收Mac／Android ABI、最终及加载字节、独立预期和退出清理。
+5. 扩展完整Core、资源CFG、规范作者源和全部调用方；补实现到机器字节的明确性质证明，测真实agent/NDU全成本和代表性性能。
 
-REA为229 OPEN／0 qualified／NOT_REVERIFIED；新目标执行仍0。JNI/Bionic应用、FP/SIMD、Windows PE、手机本机编译及GPU/NPU不能从有限CPU后端外推。没有宣布全目标或40小时连续工作完成。
+REA仍为229 OPEN／0 qualified／NOT_REVERIFIED，不能换算整体完成百分比。没有宣布全部blocker或40小时连续运行已完成，也没有建立每小时续研任务。

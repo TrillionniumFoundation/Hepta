@@ -1,0 +1,138 @@
+{
+  "schema": "hepta.audit.host39bd.original-reader.root-review.v1",
+  "status": "STATIC_AND_THREE_NEW_POLICY_CONTROLS_PASS_ACTUAL_READ_PENDING",
+  "author": {
+    "git_blob": "32ed2932bdc566abd992bc9f68f760df07f8bffe",
+    "bytes": 219861,
+    "sha256": "4149bc2d4671dddcd072ce5dcd02d135910b00fa67094b9c9b9149e9ebddf0d5"
+  },
+  "actual_carrier": {
+    "git_blob": "3e1534d729fd9c8c44167f7f77cebb7587fe539c",
+    "bytes": 8270,
+    "sha256": "7aa328ebb47e66435a96c7685d3123743475e57865550bfba5c37b788b144af4"
+  },
+  "strict_delta": "90039f1b3f0fe6ff1ace76d9201d82024d3804c9",
+  "strict_replay": [
+    {
+      "path": "host642_original_zip_framer.js",
+      "hunks": 2
+    },
+    {
+      "path": "host642_original_zip_decoder.js",
+      "hunks": 1
+    }
+  ],
+  "all_four_before_after_actual_blobs_full_GET": true,
+  "actual_input_and_source_policy_fields_equal": true,
+  "method_and_workflow_pins_match_actual_carrier": true,
+  "framer_exact_old_code_after_removing_new_policy_and_reverting_inventory_count": true,
+  "zip_exact_old_code_after_removing_new_policy": true,
+  "all_existing_policies_and_algorithms_preserved": true,
+  "new_policy": {
+    "schema": "hepta.audit.small-original-zip-input.v1",
+    "binding_finalized": true,
+    "controller_ref": "refs/heads/audit/small-original-zip-host048-v5-a6095",
+    "run_attempt": 1,
+    "method_sha256": "e4a3606ab9e40b774e16d25c4e0a08764cd330f3e95e9cc0610cdd1eeb75eacf",
+    "repository": "TrillionniumFoundation/Hepta",
+    "run_id": 49102841802,
+    "job_id": 151044665676,
+    "head_sha": "6427740d7330c2857243411ef86f976e49cb6c5c",
+    "head_tree": "f2ed90545464c4d8b687407fdfb283aa4bced969",
+    "expected_run_conclusion": "failure",
+    "expected_job_conclusion": "failure",
+    "artifact_id": 16675081158,
+    "artifact_name": "hia-048-platform-subjects-49102841802-1",
+    "zip_bytes": 322984,
+    "zip_sha256": "2e1fdbc2e1d48cf75ccb3618fc028a4b4f2dcab31cd9c5294661b5b0de91f07a",
+    "required_steps": [
+      {
+        "name": "Recover fixed original bytes and observe the current environment",
+        "conclusion": "success"
+      },
+      {
+        "name": "Preserve exact current inputs and every original producer outcome",
+        "conclusion": "success"
+      },
+      {
+        "name": "Require both original controller steps to succeed",
+        "conclusion": "failure"
+      }
+    ],
+    "upload_step": "Preserve exact current inputs and every original producer outcome",
+    "input_bytes": 1238,
+    "input_sha256": "566544c05874defa68f45e8c6da3c35a6e79210f76f88d3b65870ceb96237ef2",
+    "input_git_blob": "fcc71203a6a08249ed2fcc3d90700864159c66b9",
+    "carrier_parent": "6427740d7330c2857243411ef86f976e49cb6c5c",
+    "carrier_expected_tree": "e76ea52d95ac060e91d209cf5ffd612294b95c11",
+    "workflow_git_blob": "04b2c59974afdfc3ac88731676fe1240690adfaa",
+    "workflow_sha256": "f80df2ef22bec67ff9ef8c5ecb4edec0f84bd1cbb3aa2452bd1dff970463e919"
+  },
+  "new_zip_policy": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "run_id": "49102841802",
+    "job_id": "151044665676",
+    "members": 128,
+    "bytes": 322984,
+    "sha256": "2e1fdbc2e1d48cf75ccb3618fc028a4b4f2dcab31cd9c5294661b5b0de91f07a"
+  },
+  "root_new_controls": [
+    {
+      "name": "new-policy-requires-terminal-binding",
+      "status": "PASS",
+      "rejection": "ACTUAL_BINDING_PENDING"
+    },
+    {
+      "name": "new-policy-rejects-wrong-compressed-size",
+      "status": "PASS",
+      "rejection": "ARTIFACT_SIZE_MISMATCH"
+    },
+    {
+      "name": "new-policy-rejects-wrong-full-sha",
+      "status": "PASS",
+      "rejection": "ARTIFACT_SHA256_MISMATCH"
+    }
+  ],
+  "old_full_controls_rerun": false,
+  "old_original_logs_repeated": false,
+  "original_current_logs_supplied": 0,
+  "original_current_ZIP_supplied": 0,
+  "actual_terminal_binding": {
+    "schema": "hepta.audit.small-original-zip-read-binding.v1",
+    "finalized": false,
+    "artifact_id": "16675081158",
+    "carrier_commit": null,
+    "carrier_tree": null,
+    "carrier_parent": null,
+    "carrier_run_id": null,
+    "carrier_job_id": null,
+    "carrier_attempt": null,
+    "raw_log_identity": null
+  },
+  "limits": {
+    "archive_bytes": 5242880,
+    "total_raw_bytes": 33554432,
+    "member_raw_bytes": 16777216,
+    "members": 128,
+    "framer_max_log_bytes": 16777216,
+    "chunk_bytes": 3072
+  },
+  "output_source_pins": [
+    {
+      "path": "host642_original_zip_framer.js",
+      "bytes": 46789,
+      "sha256": "10579a01b7c24f681b3d6bd6dfbab7e0f559a5b96b72b965d828f2eb4569d1de",
+      "git_blob": "09dde924f9e7d89923ca12d9f31f2c1210f5d8c0"
+    },
+    {
+      "path": "host642_original_zip_decoder.js",
+      "bytes": 36731,
+      "sha256": "96e6c7e4d04b271837452993c4d5b35a736970ccc3fc70f8dd7cbf42df7fc35c",
+      "git_blob": "dca49d48d1334ef72c75e8cc8cd594541f42482d"
+    }
+  ],
+  "qualification_pass": false,
+  "new_product_or_device_tests": 0,
+  "execution": "Only reviewed pure V8 reader construction and three negative policy controls; no Python, Rust, native, solver, filesystem extraction or ZIP-member execution.",
+  "next": "After one terminal carrier log is preserved by Verifier, bind actual commit/tree/parent/run/job/attempt/log and original APIs, then decode only that original artifact and inspect all preparation diagnostics."
+}
