@@ -11,6 +11,7 @@ RESOURCES=(tuple('docs/'+n for n in DISCOVERY_FILES)+NATIVE_SOURCE_FILES+SOURCE_
 SDIST_SUPPORT_FILES=(
     'tests/fixtures/hia_compiler_rename_reference.json.gz',
     'docs/HIA_NATIVE_SCALAR_LEAF_V1.md',
+    'docs/HIA_NATIVE_SCALAR_LEAF_IMMEDIATES_V2.md',
     'docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md',
 )
 BUNDLED_SOURCE_BINDINGS={
@@ -114,7 +115,10 @@ class AgentInstalledResourceSourceTests(unittest.TestCase):
             'examples/hia_bootstrap/source_build_packer.hepta',
         ))
         self.assertEqual(COMPILER_BUILD_FILES,('examples/hia_bootstrap/core_json_cli_packer.hepta',))
-        self.assertEqual(SCALAR_LEAF_BUILD_FILES,('examples/hia_bootstrap/scalar_leaf_native.hepta',))
+        self.assertEqual(SCALAR_LEAF_BUILD_FILES,(
+            'examples/hia_bootstrap/scalar_leaf_native.hepta',
+            'examples/hia_bootstrap/scalar_leaf_immediates_native.hepta',
+        ))
         self.assertTrue(set(SCALAR_LEAF_BUILD_FILES).isdisjoint((*NATIVE_SOURCE_FILES,*SOURCE_BUILD_FILES,*COMPILER_BUILD_FILES)))
         self.assertTrue(set(COMPILER_BUILD_FILES).isdisjoint(
             (*NATIVE_SOURCE_FILES,*SOURCE_BUILD_FILES,*PUBLICATION_BUILD_FILES)))

@@ -95,7 +95,10 @@ SOURCE_BUILD_FILES = (
 COMPILER_BUILD_FILES = ('examples/hia_bootstrap/core_json_cli_packer.hepta',)
 
 # Independent library producer source; no runtime adapter or MCP activation.
-SCALAR_LEAF_BUILD_FILES = ('examples/hia_bootstrap/scalar_leaf_native.hepta',)
+SCALAR_LEAF_BUILD_FILES = (
+    'examples/hia_bootstrap/scalar_leaf_native.hepta',
+    'examples/hia_bootstrap/scalar_leaf_immediates_native.hepta',
+)
 
 # Complete multi-image backend source and typed ABI resources.
 BACKEND_BUILD_FILES = (
