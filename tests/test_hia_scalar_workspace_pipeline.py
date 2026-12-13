@@ -851,5 +851,223 @@ class ScalarWorkspaceNativeTests(unittest.TestCase):
         self.assertEqual((result.returncode, result.stdout, result.stderr), (64, b'', b''))
 
 
+
+class ScalarCarrierEncodingSourceTests(unittest.TestCase):
+    """Actual HIA encoding and labels; the assembler is only an independent oracle."""
+    @classmethod
+    def setUpClass(cls):
+        import ast
+        from tools import generate_hia_scalar_workspace_pipeline as author
+        cls.author = author
+        cls.raw = (ROOT / author.PACKER).read_bytes()
+        cls.checked = assemble_program(cls.raw)
+        cls.names = {node.name: 'f' + str(i) for i, node in
+                     enumerate(ast.parse(author.source_program()).body)}
+        cls.functions = {fn['name']: fn for fn in cls.checked.as_dict()['functions']}
+
+    def invoke(self, name, arguments, data=None, capacity=4096):
+        owner = _Owner(-23, bytearray(b'\xa5' * capacity) if data is None else bytearray(data))
+        machine = _Machine(self.checked, 50000000, 64 << 20, None, 256)
+        result = machine.invoke(self.functions[self.names[name]], [_View(owner, True), *arguments])
+        return result[0], bytes(owner.data)
+
+    def test_authoring_and_actual_template_require_no_assembler_or_assembly_input(self):
+        from unittest import mock
+        actual_read = Path.read_bytes
+        def read(path):
+            if path.name == 'hia_scalar_workspace_pipeline.S':
+                raise AssertionError('production author consulted the assembly oracle')
+            return actual_read(path)
+        with mock.patch.object(Path, 'read_bytes', read), \
+             mock.patch.object(subprocess, 'run', side_effect=AssertionError('external process')), \
+             mock.patch.object(subprocess, 'check_output', side_effect=AssertionError('external process')), \
+             mock.patch.object(subprocess, 'Popen', side_effect=AssertionError('external process')), \
+             mock.patch.dict(os.environ, {'PATH': ''}):
+            self.assertEqual(render_assembly(self.author.document()).encode(), self.raw)
+            prefix, holes = self.author.template()
+        self.assertEqual(prefix[:16], b'\x7fELF\x02\x01\x01' + bytes(9))
+        self.assertEqual(tuple(holes), ROLES)
+        self.assertLess(len(prefix), 4096)
+        self.assertEqual(len(set(holes.values())), 5)
+        for at in holes.values():
+            self.assertEqual(prefix[at - 1:at + 4], b'\xe8' + bytes(4))
+        with tempfile.TemporaryDirectory(prefix='hia-carrier-changed-source-') as folder:
+            path = Path(folder) / self.author.PACKER
+            path.parent.mkdir(parents=True)
+            path.write_bytes(self.raw + b'\n')
+            with self.assertRaisesRegex(ValueError, 'actual HIA carrier encoder source'):
+                self.author.template(root=Path(folder))
+
+
+    def test_real_hia_encoder_changes_with_operands_and_refuses_unknown_domains(self):
+        cases = (
+            ((1, 64, 0, 1, 16, 0, 0), bytes.fromhex('4889c8')),
+            ((1, 64, 0, 2, 16, 0, 0), bytes.fromhex('4889d0')),
+            ((1, 32, 13, 0, 16, 0, 0), bytes.fromhex('4189c5')),
+            ((3, 64, 9, 12, 13, 8, 0), bytes.fromhex('4f8b4c2c08')),
+            ((2, 64, 8, 0, 16, 0, 0xffffffffffffffff), bytes.fromhex('49c7c0ffffffff')),
+        )
+        for fields, wanted in cases:
+            with self.subTest(fields=fields):
+                result, data = self.invoke('instruction', [1, 176, *fields])
+                self.assertEqual(result, 176 + len(wanted))
+                self.assertEqual(data, b'\xa5' * 176 + wanted + b'\xa5' * (4096 - result))
+        base = [1, 64, 0, 1, 16, 0, 0]
+        mutations = [(0, 0), (0, 21), (1, 8), (1, 16), (2, 16), (3, 16),
+                     (4, 4), (4, 17), (5, 1), (6, 1)]
+        rejected = []
+        for offset, value in mutations:
+            item = list(base); item[offset] = value; rejected.append(item)
+        rejected += [[2, 32, 0, 0, 16, 0, 1 << 32],
+                     [3, 64, 0, 12, 16, 1 << 31, 0],
+                     [18, 64, 0, 0, 16, 0, 1 << 31]]
+        for fields in rejected:
+            with self.subTest(fields=fields):
+                self.assertEqual(self.invoke('instruction', [1, 176, *fields]),
+                                 (INVALID, b'\xa5' * 4096))
+        for phase, at in ((3, 176), (1, 175), (2, 4097)):
+            self.assertEqual(self.invoke('instruction', [phase, at, *base]),
+                             (INVALID, b'\xa5' * 4096))
+
+    def test_real_hia_labels_and_role_fixups_refuse_duplicate_missing_and_changed_inputs(self):
+        state = bytes(4096)
+        result, selected = self.invoke('mark', [0, 176, 0], state)
+        self.assertEqual(result, 176)
+        self.assertEqual(struct.unpack_from('<Q', selected)[0], 176)
+        self.assertEqual(self.invoke('mark', [0, 176, 0], selected), (INVALID, selected))
+        self.assertEqual(self.invoke('mark', [1, 177, 0], selected), (INVALID, selected))
+        self.assertEqual(self.invoke('mark', [1, 176, 0], selected), (176, selected))
+        self.assertEqual(self.invoke('mark', [0, 176, 19], selected), (INVALID, selected))
+        self.assertEqual(self.invoke('branch', [1, 176, 16, 1], selected), (INVALID, selected))
+        self.assertEqual(self.invoke('branch', [1, 176, 17, 0], selected), (INVALID, selected))
+        result, target = self.invoke('mark', [0, 200, 1], selected)
+        self.assertEqual(result, 200)
+        end, forward = self.invoke('branch', [1, 176, 16, 1], target)
+        self.assertEqual((end, forward[176:181]), (181, bytes.fromhex('e913000000')))
+        end, backward = self.invoke('branch', [1, 240, 5, 0], target)
+        self.assertEqual((end, backward[240:246]), (246, bytes.fromhex('0f85baffffff')))
+        self.assertEqual(self.invoke('external_call', [0, 220, 14], target), (INVALID, target))
+        end, role = self.invoke('external_call', [0, 220, 5], target)
+        self.assertEqual(end, 225)
+        self.assertEqual(struct.unpack_from('<Q', role, 40)[0], 221)
+        self.assertEqual(self.invoke('external_call', [0, 220, 5], role), (INVALID, role))
+        self.assertEqual(self.invoke('external_call', [1, 221, 5], role), (INVALID, role))
+        end, emitted = self.invoke('external_call', [1, 220, 5], role)
+        self.assertEqual((end, emitted[220:225]), (225, b'\xe8' + bytes(4)))
+        self.assertEqual(self.invoke('carrier', [0], bytes(175)), (INVALID, bytes(175)))
+        measured, untouched = self.invoke('carrier', [2], b'')
+        self.assertEqual(untouched, b'')
+        self.assertGreater(measured, 176)
+        self.assertLess(measured, 4096)
+
+
+    def test_actual_packer_keeps_zero_scratch_and_atomic_frame_and_capacity_refusals(self):
+        prefix, holes = self.author.template()
+        parts = [b'\xc3'] * 5
+        frame = struct.pack('<8Q', MAGIC, 5, *map(len, parts), 0) + b''.join(parts)
+        wanted = bytearray(prefix + b''.join(parts))
+        struct.pack_into('<QQ', wanted, 96, len(wanted), len(wanted))
+        cursor = len(prefix)
+        for name, part in zip(ROLES, parts):
+            struct.pack_into('<i', wanted, holes[name], cursor - holes[name] - 4)
+            cursor += len(part)
+        status, output = reference(self.checked, frame, len(wanted) + 16, workspace=0)
+        self.assertEqual((status, output), (len(wanted), bytes(wanted) + b'\xa5' * 16))
+        for capacity in (0, 175, len(wanted) - 1):
+            self.assertEqual(reference(self.checked, frame, capacity, workspace=0),
+                             (NO_SPACE, b'\xa5' * capacity))
+        bad = [b'', frame[:63], frame + b'x']
+        for offset, value in ((0, MAGIC ^ 1), (8, 4), (8, 6), (16, 0),
+                              (16, LIMIT + 1), (56, 1)):
+            selected = bytearray(frame); struct.pack_into('<Q', selected, offset, value)
+            bad.append(bytes(selected))
+        for payload in bad:
+            with self.subTest(bytes=len(payload)):
+                self.assertEqual(reference(self.checked, payload, 4096, workspace=0),
+                                 (INVALID, b'\xa5' * 4096))
+
+
+    def test_complete_carrier_matches_independent_assembly_instructions_and_control_flow(self):
+        import re
+        # This is the exact existing public ABI and allocation domain, independent
+        # of the encoder's instruction mapping and address-length decisions.
+        constants = {'MAPPING_BYTES': 160436224, 'META': 8388624, 'WIRE_LIMIT': 8388608,
+            'JSON_OFFSET': 8392704, 'JSON_BYTES': 16777216, 'WORK_OFFSET': 59772928,
+            'WORKSPACE_BYTES': 75874440, 'CORE_BYTES': 100663296, 'CORE_STATE': 67108864,
+            'CORE_ARENA': 33554432, 'FRAMES_OFFSET': 25169920, 'OBJECT_OFFSET': 41947136,
+            'LINK_OFFSET': 42995712, 'FINAL_OFFSET': 51384320, 'IMAGE_LIMIT': 1048576,
+            'LINKER_STATE': 16777216, 'PROJECTOR_BYTES': 75878536, 'PROJECTOR_CONFIG': 75874440}
+        for name, value in constants.items():
+            selected = {'PROJECTOR_BYTES': 'STATE_BYTES', 'PROJECTOR_CONFIG': 'CONFIG'}.get(name, name)
+            self.assertEqual(getattr(self.author, selected), value)
+        oracle_path = ROOT / 'tools/hia_scalar_workspace_pipeline.S'
+        oracle_source = oracle_path.read_bytes()
+        self.assertEqual(sha256(oracle_source).hexdigest(),
+                         'b1a9ab71894b3b6ce3a37b3a7c3571a9e350fa06dd577029e9acfa850457c6f4')
+        prefix, holes = self.author.template()
+        with tempfile.TemporaryDirectory(prefix='hia-carrier-independent-oracle-') as folder:
+            folder = Path(folder)
+            source = folder / 'original.S'; source.write_bytes(oracle_source)
+            obj, legacy, actual = folder / 'original.o', folder / 'original.bin', folder / 'hia.bin'
+            command = ['as', '--64']
+            for name, value in constants.items():
+                command.extend(('--defsym', name + '=' + str(value)))
+            subprocess.run([*command, str(source), '-o', str(obj)],
+                           check=True, capture_output=True, timeout=30)
+            subprocess.run(['objcopy', '-O', 'binary', '-j', '.text', str(obj), str(legacy)],
+                           check=True, capture_output=True, timeout=30)
+            relocations = subprocess.check_output(['objdump', '-r', str(obj)], text=True, timeout=30)
+            self.assertNotIn('R_X86_64', relocations)
+            symbols = {parts[-1]: int(parts[0], 16)
+                       for line in subprocess.check_output(['nm', '-n', str(obj)], text=True, timeout=30).splitlines()
+                       if len(parts := line.split()) == 3}
+            actual.write_bytes(prefix[176:])
+
+            def decode(path, selected_holes):
+                raw = path.read_bytes()
+                dump = subprocess.check_output(['objdump', '-D', '-b', 'binary', '-m',
+                    'i386:x86-64', '-M', 'intel', '--insn-width=16', str(path)],
+                    text=True, timeout=30)
+                instructions = []
+                for line in dump.splitlines():
+                    fields = line.split('\t')
+                    if len(fields) < 3 or re.fullmatch(r'\s*[0-9a-f]+:', fields[0]) is None:
+                        continue
+                    offset = int(fields[0].strip()[:-1], 16)
+                    encoded = bytes.fromhex(fields[1])
+                    text = ' '.join(fields[2].split())
+                    self.assertEqual(encoded, raw[offset:offset + len(encoded)])
+                    self.assertNotIn('(bad)', text); self.assertNotIn('.byte', text)
+                    instructions.append((offset, encoded, text))
+                self.assertTrue(instructions)
+                self.assertEqual(instructions[0][0], 0)
+                for i, (offset, encoded, _text) in enumerate(instructions):
+                    expected = instructions[i + 1][0] if i + 1 < len(instructions) else len(raw)
+                    self.assertEqual(offset + len(encoded), expected)
+                positions = {offset: i for i, (offset, _, _) in enumerate(instructions)}
+                calls = {offset - 1: name for name, offset in selected_holes.items()}
+                normalized = []
+                for offset, encoded, text in instructions:
+                    mnemonic, *operands = text.split(None, 1)
+                    if mnemonic.startswith('j'):
+                        target = int(operands[0].split()[0], 16)
+                        self.assertIn(target, positions)
+                        normalized.append((mnemonic, positions[target]))
+                    elif mnemonic == 'call':
+                        self.assertIn(offset, calls)
+                        self.assertEqual(encoded, b'\xe8' + bytes(4))
+                        normalized.append(('external_call', calls[offset]))
+                    else:
+                        normalized.append((mnemonic, operands[0] if operands else ''))
+                self.assertEqual(sum(row[0] == 'external_call' for row in normalized), 5)
+                return normalized
+
+            old = decode(legacy, {name: symbols[name + '_hole'] for name in ROLES})
+            current = decode(actual, {name: offset - 176 for name, offset in holes.items()})
+            self.assertEqual(len(old), 225)
+            self.assertEqual(current, old)
+        self.assertEqual(oracle_path.read_bytes(), oracle_source)
+
+
 if __name__ == '__main__':
     unittest.main()

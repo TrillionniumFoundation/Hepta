@@ -9,7 +9,7 @@ both relative jumps from actual supplied flat extents without a host linker.
 """
 from pathlib import Path
 from hashlib import sha256
-import ast,copy,struct,subprocess,tempfile
+import ast,copy
 from tools.generate_hia_cold_sha256_stream import source_program as original_source,Builder as WordBuilder
 from tools.generate_hia_selfhost import compact_authoring_cfg,total_scalar_functions
 from hepta.hia_agent_assembly import render_assembly
@@ -19,13 +19,8 @@ MAGIC=int.from_bytes(b'HIASHA01','little')
 MAX_FLAT=1<<20
 
 def template():
-    with tempfile.TemporaryDirectory(prefix='hia-sha-alias-') as tmp:
-        p=Path(tmp);obj=p/'prefix.o';raw=p/'prefix.bin'
-        subprocess.run(['as','--64','-o',str(obj),str(ROOT/'examples/hia_bootstrap/hia_cold_sha_alias.S')],check=True,capture_output=True)
-        subprocess.run(['objcopy','-O','binary','--only-section=.text',str(obj),str(raw)],check=True,capture_output=True)
-        symbols={parts[-1]:int(parts[0],16) for line in subprocess.check_output(['nm','-n',str(obj)],text=True).splitlines() if len(parts:=line.split())==3}
-        code=raw.read_bytes();old=symbols['hia_cold_sha_alias_old_hole'];fast=symbols['hia_cold_sha_alias_fast_hole'];assert code[old:old+4]==code[fast:fast+4]==bytes(4)
-        return code,old,fast
+    from tools.generate_hia_cold_sha_alias_prefix import template as hia_template
+    return hia_template(root=ROOT)
 
 class LowWordAlgebra(ast.NodeTransformer):
     """Drop masks only before final low-word consumers, never before a shift.

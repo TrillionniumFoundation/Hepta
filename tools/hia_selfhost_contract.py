@@ -4817,6 +4817,9 @@ SOURCE_FILES = (
     'tests/test_hia_scalar_workspace_export.py',
     'tests/test_hia_scalar_workspace_frontend.py',
     'tests/test_hia_scalar_workspace_delivery.py',
+    'tools/generate_hia_cold_sha_alias_prefix.py',
+    'examples/hia_bootstrap/cold_sha256_alias_prefix.hepta',
+    'tests/test_hia_cold_sha_alias_prefix.py',
 )
 
 
