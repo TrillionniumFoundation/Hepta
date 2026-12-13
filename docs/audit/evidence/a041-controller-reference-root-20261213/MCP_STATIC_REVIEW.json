@@ -1,0 +1,94 @@
+{
+  "schema": "hepta.audit.a041-source-derived-mcp-profile-review.v1",
+  "source": "a041bfc413a735db8e38e99ad57c9e36a2567e47",
+  "tree": "cb154e95dc0b7a84f72f99ab9f23ec367d1ecd84",
+  "application_source_sha256": "df00cf6fa44a1d44012f9acc245f65411ccfe9ccd406e5302c1cbf9f07b374ae",
+  "application_get_info_block_sha256": "c6316fec8f1b998f65b70f43d40340fd4f742869fbd6eb02b607a4d7c6f87fb3",
+  "application_block_exactly_once": true,
+  "prior_static_sdk_metadata_sha256": "ca1384cc625f7dc8e5ac27eaee27f44e1f9f4891c1e89644c3b13ad5ef2723c3",
+  "locked_sdk": {
+    "checksum": "d24a7e92f4bcaa36b97fa93c4fa7ca8f3e669eced949345b3462dba333c7f909",
+    "dependencies": [
+      "async-trait",
+      "base64",
+      "bytes",
+      "chrono",
+      "futures",
+      "http",
+      "http-body",
+      "http-body-util",
+      "indexmap",
+      "libc",
+      "pastey",
+      "pin-project-lite",
+      "rand",
+      "rmcp-macros",
+      "schemars",
+      "serde",
+      "serde_json",
+      "sha2",
+      "sse-stream",
+      "thiserror",
+      "tokio",
+      "tokio-stream",
+      "tokio-util",
+      "tower-service",
+      "tracing",
+      "uuid"
+    ],
+    "name": "rmcp",
+    "source": "registry+https://github.com/rust-lang/crates.io-index",
+    "version": "3.9.0"
+  },
+  "expected_initialization": {
+    "protocolVersion": "2025-11-25",
+    "capabilities": {
+      "experimental": {
+        "claude/channel": {}
+      },
+      "resources": {
+        "subscribe": true
+      },
+      "tools": {}
+    },
+    "serverInfo": {
+      "name": "rmcp",
+      "version": "3.9.0"
+    },
+    "instructions": "Filesystem tools. File lines render as `N:hh|content`; `N:hh` is the line id edit tools target, and edit results are diffs with fresh ids, so edits chain without re-viewing files. Reuse returned content and ids; read complete relevant blocks, then act on them. Each response costs a round trip: first decide what you need next, then request every call that doesn't depend on another's result in that one response."
+  },
+  "expected_discovery": {
+    "resultType": "complete",
+    "supportedVersions": [
+      "2024-11-05",
+      "2025-03-26",
+      "2025-06-18",
+      "2025-11-25",
+      "2026-07-28"
+    ],
+    "capabilities": {
+      "experimental": {
+        "claude/channel": {}
+      },
+      "resources": {
+        "subscribe": true
+      },
+      "tools": {}
+    },
+    "instructions": "Filesystem tools. File lines render as `N:hh|content`; `N:hh` is the line id edit tools target, and edit results are diffs with fresh ids, so edits chain without re-viewing files. Reuse returned content and ids; read complete relevant blocks, then act on them. Each response costs a round trip: first decide what you need next, then request every call that doesn't depend on another's result in that one response.",
+    "ttlMs": 0,
+    "cacheScope": "private",
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "rmcp",
+        "version": "3.9.0"
+      }
+    }
+  },
+  "frozen_profile_sha256": "c449aec12a7fd41d5b46af7cb4348ddf61a29743c2c635330633a25ca96348f3",
+  "negotiation_reason": "identical complete application get_info block and same locked SDK crate; the fixed 2025-11-25 initialize request is an explicitly supported handshake version",
+  "source_derived_before_runtime_observation": true,
+  "observed_runtime_values_used_to_change_expectations": false,
+  "protocol_qualified": false,
+  "compiler_correctness_proved": false
+}

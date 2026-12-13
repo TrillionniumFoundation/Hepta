@@ -60,7 +60,37 @@ C703_PROFILE = {
     "historical_binary_identity": False,
     "compiler_correctness_proved": False,
 }
-PROFILES_BY_ID = {PROFILE["id"]: PROFILE, C703_PROFILE["id"]: C703_PROFILE}
+A041_PROFILE = {
+    "id": "a041-d022-c703-controller-rust195-source-reference-20261213-v1",
+    "source_commit": "a041bfc413a735db8e38e99ad57c9e36a2567e47",
+    "source_tree": "cb154e95dc0b7a84f72f99ab9f23ec367d1ecd84",
+    "source_files": 5323,
+    "source_map_sha256": "d81b4c0bb59bfbd6bb9f12da1a10c592247892b425b58fef2ca5d938cca9b733",
+    "post_build_source_map_sha256": "fc119a2d5122102635d10208b107b8296599a2052468e306f4301d69a1ceb8d2",
+    "cargo_lock_sha256": "b868d2529f17dfb78ba390e078eb281a98d9850e4eaa12245739fec43ec97823",
+    "build_contract_profile": "c703-native-v1",
+    "build_mode": "release with original default Cargo features",
+    "target": "x86_64-unknown-linux-gnu",
+    "rustc_commit": "59807616e1fa2540724bfbac14d7976d7e4a3860",
+    "rustc_version": "1.95.0",
+    "rustc_binary_sha256": "bff349e72704ff70bc08a234a3847338e797065bbedde5e556808bc87b7bf7c6",
+    "cargo_binary_sha256": "841072d1d92f9e841d9ba5b0814182a0adf064acf4527cd120967b7bc49dcb66",
+    "registry_source_packages": 319,
+    "registry_source_files": 12338,
+    "registry_source_bytes": 168131182,
+    "registry_scope": "same release default feature selection on Linux target; resolution includes dev/source superset",
+    "build_and_registry_custody_sha256": "2f959a572ea8d3c90078c44a1948f8b7b82ab98e56f27ac570639a2e09cc447f",
+    "build_result_sha256": "d2d1495dfdf64e60bc28ace33e729c8d69af878ada0fdb99e4fc0694f5577801",
+    "build_terminal_sha256": "0902eff70dab83856b6f0f42d5edc695328462dec4e0b31b06646973a840a088",
+    "reference_bytes": 24685872,
+    "reference_sha256": "7a80482bf6fe2dde9a26d76bbc2cde2e32467e6c1f88d6f602f4998f70848db9",
+    "historical_reference_sha256": "beb253af13ab729bd8c25c96f2d4b80a2c931c905ad33559ef8997f4cabf43c7",
+    "historical_binary_identity": False,
+    "compiler_correctness_proved": False,
+    "source_derived_mcp_metadata_sha256": "10772b9ea9dea6a3b9bc0ecc7c40a8bcb39b851e56baa78ea80cd1303b864997"
+}
+PROFILES_BY_ID = {PROFILE["id"]: PROFILE, C703_PROFILE["id"]: C703_PROFILE,
+                  A041_PROFILE["id"]: A041_PROFILE}
 
 
 def selected_profile(identifier):
