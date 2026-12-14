@@ -5120,6 +5120,18 @@ SOURCE_FILES = (
     'tools/qualify_hia_worker_compiler_report.py',
     'tools/qualify_hia_worker_read_native_entry.py',
     'docs/HIA_NATIVE_COMPONENT_CATALOG_V1.json',
+    'tools/hia_current_encoder_caller_v3.py',
+    'tools/generate_hia_current_encoder_caller_v3.py',
+    'tests/hia_current_resource_binding_scope_v3.py',
+    'tests/test_hia_current_encoder_caller_v3.py',
+    'tests/fixtures/hia_current_encoder_caller_v3.json',
+    'docs/HIA_CURRENT_ENCODER_CALLER_V3.md',
+    'tools/hia_current_caller_source_gate_v2.py',
+    'tools/generate_hia_current_caller_source_gate_v2.py',
+    'tests/test_hia_current_caller_source_gate_v2.py',
+    'tests/fixtures/hia_current_caller_source_gate_v2.json',
+    'tests/fixtures/hia_current_caller_retained_sources_v2.json.gz',
+    'docs/HIA_CURRENT_CALLER_SOURCE_GATE_V2.md',
 )
 
 

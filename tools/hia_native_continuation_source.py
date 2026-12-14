@@ -331,6 +331,20 @@ class SourceInputs:
         if all(getattr(package, name) is value for name, value in originals.items()):
             identity.loaded_functions(package, raw)
             return
+        merged = sys.modules.get('tools.hia_current_encoder_caller_v3')
+        if merged is not None and merged._CURRENT.get() is not None:
+            previous = sys.modules.get('tools.hia_current_encoder_caller')
+            require(previous is None or previous._CURRENT.get() is None,
+                    'undeclared overlapping current package source scopes')
+            name = 'tools/hia_current_encoder_caller_v3.py'
+            merged_raw = self.capture.read(name)
+            require(merged.SELF == name and merged_raw == merged.EXECUTED_SOURCE,
+                    'merged package scope differs from its complete physical reader')
+            identity.loaded_functions(merged, merged_raw)
+            require(merged.verify_native_package_scope(self, originals) == merged_raw,
+                    'merged package scope lost its complete native source owner')
+            package_loaded_functions(raw, dict(vars(package), **originals))
+            return
         current = sys.modules.get('tools.hia_current_encoder_caller')
         require(current is not None, 'undeclared current package source scope')
         selected = current._CURRENT.get()
