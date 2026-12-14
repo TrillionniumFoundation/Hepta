@@ -307,6 +307,103 @@ def _continuation_retained_read(capture):
     return selected.retained
 
 
+def _owned_metadata_predecessor(raw):
+    """Invert only the reviewed owned-executable declaration, as comparison data."""
+    common = workspace.common
+    require(type(raw) is bytes and common.pin(raw) == (
+        144178, 'b1e5ded12a7cc32213a64b987fab8abc4d351618856dcdc6907b008d2090c87b'),
+        'complete current owned-executable metadata differs')
+    current = json.loads(raw, object_pairs_hook=source.unique)
+    require(common.encoded(current) == raw, 'current owned-executable metadata is not canonical')
+    absent = object()
+    allocation = {
+        'assumptions': ['Linux x86-64 syscall ABI', 'kernel mmap/munmap semantics'],
+        'automatic_secret_wipe': False,
+        'descriptor': 'mapping base and original requested byte extent',
+        'drop': 'munmap exact mapping base and original nonzero extent; empty owner consumed without syscall',
+        'imports': [],
+        'initial_bytes': 'kernel-zeroed private anonymous mapping',
+        'kernel_failure_control_address_space_limit_bytes': 67108864,
+        'mandatory_failure': 'Core allocation trap represented by UD2',
+        'maximum_size': (1 << 63) - 1,
+        'mmap_arguments': [0, 'requested bytes', 3, 34, -1, 0],
+        'native_qualification_wall_seconds': 5,
+        'output_format': 'selfhost_exec',
+        'release_failure': 'nonzero munmap result traps with UD2',
+        'syscalls': ['mmap', 'munmap'],
+        'try_failure': 'live empty owner and false for oversize or Linux mmap error in [-4095,-1]',
+        'workspace_is_heap': False,
+        'zero_length': 'live logical owner with null pointer and zero length; no syscall; try_new succeeds',
+    }
+    changes = (
+        ('root', 'profile', 'selfhost-core-linux-x86_64-v96-borrowed-u64-flat',
+         'selfhost-core-linux-x86_64-v97-borrowed-u64-flat-owned-buffer-exec'),
+        ('cli', 'kernel_dependencies', ['mmap', 'read', 'write', 'exit'],
+         ['mmap', 'munmap', 'read', 'write', 'exit']),
+        ('cli', 'supported_runtime_resources',
+         'borrowed entry buffers/scalars only; owned/chain libc objects require selfhost_elf',
+         'borrowed entry buffers/scalars and internal owned buffers; chains require selfhost_elf'),
+        ('cli', 'owned_buffer_allocator', absent,
+         'HIA-emitted Linux mmap/munmap syscalls; no libc imports'),
+        ('owned', 'output_format', 'selfhost_elf or explicit scalar-export ELF only',
+         'selfhost_elf, explicit scalar-export ELF, or buffer-only selfhost_exec'),
+        ('owned', 'excluded', ['more than six results'],
+         ['more than six results', 'chains in selfhost_exec']),
+        ('owned', 'executable_allocation', absent, allocation),
+        ('chains', 'output_formats', absent, ['selfhost_elf', 'explicit scalar-export ELF']),
+    )
+    def groups(value):
+        owners = [row for row in value['support'] if row.get('area') == 'owned_resources']
+        require(len(owners) == 1, 'one complete owned-resource declaration required')
+        return {'root': value, 'cli': value['executable_cli'],
+                'owned': owners[0], 'chains': owners[0]['chains']}
+    previous = deepcopy(current)
+    selected = groups(previous)
+    for group, key, before, after in changes:
+        node = selected[group]
+        require(key in node and node[key] == after,
+                'reviewed current metadata field differs: ' + group + '.' + key)
+        if before is absent:
+            del node[key]
+        else:
+            node[key] = deepcopy(before)
+    retained = common.encoded(previous)
+    require(common.pin(retained) == common.CURRENT_METADATA,
+            'complete retained COMMON metadata endpoint differs')
+    common.metadata_operator(retained)
+    replay = deepcopy(previous)
+    selected = groups(replay)
+    for group, key, before, after in changes:
+        node = selected[group]
+        require((key not in node) if before is absent else (key in node and node[key] == before),
+                'retained metadata forward field differs: ' + group + '.' + key)
+        node[key] = deepcopy(after)
+    require(common.encoded(replay) == raw, 'complete owned-metadata forward replay differs')
+    return retained
+
+
+def _continuation_common_rows(rows, capture):
+    """Keep actual custody separate from the unchanged COMMON comparison."""
+    require(type(capture) is custody._Capture and capture.root == ROOT,
+            'complete original physical capture required for metadata comparison')
+    common = workspace.common
+    require(type(rows) is dict and set(rows) == set(common.SOURCES)
+            and all(type(row) is tuple and len(row) == 2 and row[1] is None
+                    for row in rows.values()),
+            'complete original COMMON author rows required')
+    selected = inputs.SourceInputs(ROOT, read=capture.take)
+    raw = selected.current(common.METADATA)
+    require(rows[common.METADATA][0] == raw, 'metadata comparison did not receive actual current bytes')
+    retained = _owned_metadata_predecessor(raw)
+    require(selected.retained(common.METADATA) == retained,
+            'owned-metadata inverse differs from the complete original Git input')
+    comparison = dict(rows)
+    comparison[common.METADATA] = (retained, rows[common.METADATA][1])
+    selected.verify()
+    capture.verify()
+    return comparison
+
+
 def _continuation_current_ndu_policy(previous, capture):
     from tools import hia_current_ndu_compiler_binding as ndu
     require(ndu.PROFILE_NAME == 'current-compiler-v100', 'explicit current NDU compiler profile differs')
@@ -575,7 +672,7 @@ def preparation():
     selected = relation(capture.take)
     catalog_pins, author_pins = _initial_pins(capture, selected)
     raw = _parent(workspace, capture.take)
-    module = encoder._execute(preparation_program(raw, selected), name='tools._scalar_leaf_preparation', path=ROOT / SELF, additions={'_leaf_catalog_pins': _catalog_pins, '_leaf_author_pins': _author_pins, '_leaf_catalogs': _catalogs, '_leaf_authority': _authority, '_leaf_cold_catalog': _cold_catalog, '_leaf_relation_pin': _relation_pin, '_continuation_retained_read': _continuation_retained_read, '_continuation_catalog_pins': catalog_pins, '_continuation_author_pins': author_pins, '_continuation_worker_edits': idempotent.worker_edits, '_continuation_preparation_edits': idempotent.preparation_edits, '_continuation_construction_function': idempotent.construction_function, '_continuation_compiler_graph': compiler.graph, '_continuation_current_ndu_policy': _continuation_current_ndu_policy})
+    module = encoder._execute(preparation_program(raw, selected), name='tools._scalar_leaf_preparation', path=ROOT / SELF, additions={'_leaf_catalog_pins': _catalog_pins, '_leaf_author_pins': _author_pins, '_leaf_catalogs': _catalogs, '_leaf_authority': _authority, '_leaf_cold_catalog': _cold_catalog, '_leaf_relation_pin': _relation_pin, '_continuation_retained_read': _continuation_retained_read, '_continuation_catalog_pins': catalog_pins, '_continuation_author_pins': author_pins, '_continuation_worker_edits': idempotent.worker_edits, '_continuation_preparation_edits': idempotent.preparation_edits, '_continuation_construction_function': idempotent.construction_function, '_continuation_compiler_graph': compiler.graph, '_continuation_current_ndu_policy': _continuation_current_ndu_policy, '_continuation_common_rows': _continuation_common_rows})
     require(module.PROFILE == PROFILE and module.MODULE == MODULE and (module.SELF == SELF) and (module.TEST == TEST), 'selected preparation public identity differs')
     capture.verify()
     return module
@@ -632,6 +729,23 @@ def preparation_program(raw, selected=None):
     factory = deepcopy(factories[0])
     factory.func = ast.Name(id='_continuation_construction_function', ctx=ast.Load())
     edits.append((factories[0], factory))
+    common_checks = [node for node in tree.body if isinstance(node, ast.FunctionDef)
+                     and node.name == '_checked_common_authors']
+    require(len(common_checks) == 1, 'one complete original COMMON author check required')
+    original_common = common_checks[0]
+    selected_common = deepcopy(original_common)
+    expected_check = ast.parse('check(rows)').body[0]
+    sites = [index for index, node in enumerate(selected_common.body)
+             if ast.dump(node, include_attributes=False)
+                == ast.dump(expected_check, include_attributes=False)]
+    require(len(sites) == 1, 'one complete original COMMON row check required')
+    at = sites[0]
+    selected_common.body[at:at + 1] = ast.parse(
+        'comparison = _continuation_common_rows(rows, capture)\ncheck(comparison)').body
+    before_metadata = ast.parse('return common.metadata_predecessor(rows[common.METADATA][0])').body[0]
+    after_metadata = ast.parse('return common.metadata_predecessor(comparison[common.METADATA][0])').body[0]
+    selected_common = encoder._replace(selected_common, before_metadata, after_metadata)
+    edits.append((original_common, selected_common))
     before_graph = ast.parse("build = common._graph_scope()['graph'](root, entry=entry)").body[0]
     after_graph = ast.parse('build = _continuation_compiler_graph(root, entry=entry)').body[0]
     require(sum(ast.dump(node, include_attributes=False) == ast.dump(before_graph, include_attributes=False)

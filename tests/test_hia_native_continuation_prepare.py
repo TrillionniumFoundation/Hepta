@@ -87,6 +87,7 @@ class NativeContinuationPreparationTests(unittest.TestCase):
             ('_continuation_construction_function', 'idempotent.construction_function'),
             ('_continuation_compiler_graph', 'compiler.graph'),
             ('_continuation_current_ndu_policy', '_continuation_current_ndu_policy'),
+            ('_continuation_common_rows', '_continuation_common_rows'),
         ):
             indices = [i for i, key in enumerate(data.keys) if key.value == name]
             self.assertEqual(len(indices), 1)
@@ -473,6 +474,88 @@ class NativeContinuationPreparationTests(unittest.TestCase):
         old['release']['stages'] = 38
         with self.assertRaises(ValueError):
             current.preparation_program(Path(current.workspace.__file__).read_bytes(), old)
+
+
+class OwnedMetadataRelationSourceTests(unittest.TestCase):
+    def test_complete_current_metadata_has_the_original_common_inverse(self):
+        import json
+        common = current.workspace.common
+        raw = (ROOT / common.METADATA).read_bytes()
+        original = bytes(raw)
+        retained = current._owned_metadata_predecessor(raw)
+        self.assertEqual(common.pin(raw), (144178,
+            'b1e5ded12a7cc32213a64b987fab8abc4d351618856dcdc6907b008d2090c87b'))
+        self.assertEqual(common.pin(retained), common.CURRENT_METADATA)
+        self.assertEqual(common.pin(common.metadata_predecessor(retained)),
+                         common.operator.retained.PREVIOUS_METADATA)
+        self.assertEqual(json.loads(raw)['native_cold_qualification'],
+                         json.loads(retained)['native_cold_qualification'])
+        self.assertEqual(raw, original)
+        self.assertEqual((ROOT / common.METADATA).read_bytes(), original)
+        with self.assertRaises(ValueError):
+            common.metadata_operator(raw)
+
+    def test_current_native_contract_keeps_the_actual_owned_declaration(self):
+        import json
+        common = current.workspace.common
+        actual = json.loads((ROOT / common.METADATA).read_bytes())
+        product = json.loads((ROOT / current.CONTRACT).read_bytes())
+        retained = json.loads(current._owned_metadata_predecessor(
+            (ROOT / common.METADATA).read_bytes()))
+        for key in ('profile', 'executable_cli', 'support', 'native_cold_qualification'):
+            self.assertEqual(actual[key], product[key], key)
+        owner = next(row for row in actual['support'] if row['area'] == 'owned_resources')
+        old_owner = next(row for row in retained['support'] if row['area'] == 'owned_resources')
+        self.assertEqual(owner['executable_allocation']['syscalls'], ['mmap', 'munmap'])
+        self.assertEqual(owner['executable_allocation']['maximum_size'], (1 << 63) - 1)
+        self.assertNotIn('executable_allocation', old_owner)
+        self.assertEqual(owner['allocation'], old_owner['allocation'])
+        self.assertIn('chains in selfhost_exec', owner['excluded'])
+        self.assertNotEqual(actual['profile'], retained['profile'])
+
+    def test_complete_common_comparison_selection_has_original_function_inverse(self):
+        raw = Path(current.workspace.__file__).read_bytes()
+        original = current.leaf.preparation_program(raw)
+        selected = current.preparation_program(
+            raw, NativeContinuationPreparationTests().selected())
+        before = next(node for node in original.body if isinstance(node, ast.FunctionDef)
+                      and node.name == '_checked_common_authors')
+        after = deepcopy(next(node for node in selected.body if isinstance(node, ast.FunctionDef)
+                              and node.name == '_checked_common_authors'))
+        comparison = ast.parse('comparison = _continuation_common_rows(rows, capture)').body[0]
+        sites = [index for index, node in enumerate(after.body) if shape(node) == shape(comparison)]
+        self.assertEqual(len(sites), 1)
+        self.assertEqual(shape(after.body[sites[0] + 1]), shape(ast.parse('check(comparison)').body[0]))
+        after.body.pop(sites[0])
+        after = current.encoder._replace(after, ast.parse('check(comparison)').body[0],
+                                          ast.parse('check(rows)').body[0])
+        after = current.encoder._replace(after,
+            ast.parse('return common.metadata_predecessor(comparison[common.METADATA][0])').body[0],
+            ast.parse('return common.metadata_predecessor(rows[common.METADATA][0])').body[0])
+        self.assertEqual(shape(after), shape(before))
+
+    def test_complete_inverse_refuses_changed_fields_and_noncanonical_inputs(self):
+        import json
+        common = current.workspace.common
+        raw = (ROOT / common.METADATA).read_bytes()
+        variants = [raw[:-1], raw + b'\n', bytearray(raw),
+                    current._owned_metadata_predecessor(raw)]
+        for key, value in (('qualification_wall_limit_seconds', 181),
+                           ('cleanup_wall_limit_seconds', 4)):
+            changed = json.loads(raw)
+            changed['native_cold_qualification'][key] = value
+            variants.append(common.encoded(changed))
+        changed = json.loads(raw)
+        owner = next(row for row in changed['support'] if row['area'] == 'owned_resources')
+        owner['executable_allocation']['maximum_size'] = 1 << 63
+        variants.append(common.encoded(changed))
+        changed = json.loads(raw)
+        changed['executable_cli']['kernel_dependencies'].remove('munmap')
+        variants.append(common.encoded(changed))
+        for variant in variants:
+            with self.subTest(kind=type(variant).__name__, size=len(variant)):
+                with self.assertRaises(ValueError):
+                    current._owned_metadata_predecessor(variant)
 
 
 if __name__ == '__main__':
