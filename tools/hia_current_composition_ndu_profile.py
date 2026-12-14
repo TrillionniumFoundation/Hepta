@@ -13,6 +13,7 @@ from copy import deepcopy
 import gzip
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import stat
 from types import FunctionType
@@ -92,26 +93,38 @@ class Capture:
         self.files = {}
         self.stamps = {}
 
-    def _read(self, name):
+    def _read(self, name, *, callback=True):
         require(type(name) is str, "source name must be text")
         relative = Path(name)
         require(not relative.is_absolute() and ".." not in relative.parts
                 and str(relative) == name, "noncanonical source input")
-        if self.read_callback is not None:
-            raw = self.read_callback(name)
-            require(type(raw) is bytes, "callback did not return immutable bytes")
-            return raw, None
         path = self.root / relative
         require(all(not item.is_symlink() for item in (path, *path.parents)),
                 "source input contains a symlink: " + name)
-        before = path.lstat()
-        require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1
-                and 0 <= before.st_size <= 16 << 20, "source is not a bounded ordinary file: " + name)
-        raw = path.read_bytes()
-        after = path.lstat()
-        require(_stamp(before) == _stamp(after) and len(raw) == before.st_size,
-                "source changed while read: " + name)
-        return raw, _stamp(after)
+        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        try:
+            before = os.fstat(descriptor)
+            require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+                    and 0 <= before.st_size <= 16 << 20,
+                    "source is not a bounded ordinary file: " + name)
+            chunks, size = [], 0
+            while size <= before.st_size:
+                chunk = os.read(descriptor, min(65536, before.st_size + 1 - size))
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                size += len(chunk)
+            raw = b"".join(chunks)
+            if callback and self.read_callback is not None:
+                supplied = self.read_callback(name)
+                require(type(supplied) is bytes and supplied == raw,
+                        "callback differs from actual physical source: " + name)
+            after, named = os.fstat(descriptor), path.lstat()
+            require(_stamp(before) == _stamp(after) == _stamp(named)
+                    and len(raw) == before.st_size, "source changed while read: " + name)
+            return raw, _stamp(after)
+        finally:
+            os.close(descriptor)
 
     def read(self, name):
         raw, identity = self._read(name)
@@ -128,13 +141,16 @@ class Capture:
 
     def verify(self):
         errors = []
-        for name, original in self.files.items():
-            try:
-                current, identity = self._read(name)
-                require(current == original and identity == self.stamps[name],
-                        "source changed before return: " + name)
-            except BaseException as error:
-                errors.append((name, repr(error)))
+        # No callback runs after the final physical pass. A callback therefore
+        # cannot hide a changed earlier file by supplying its retained bytes.
+        for callback in (True, False):
+            for name, original in self.files.items():
+                try:
+                    current, identity = self._read(name, callback=callback)
+                    require(current == original and identity == self.stamps[name],
+                            "source changed before return: " + name)
+                except BaseException as error:
+                    errors.append((name, callback, repr(error)))
         require(not errors, "complete source postflight differs: " + repr(errors))
 
 
@@ -243,8 +259,9 @@ def _author_view(captured):
                  "INPUT_MAGIC", "OUTPUT_MAGIC", "ZIP_MAGIC", "WORK_BYTES")
     expected_constants = {name: deepcopy(private[name]) for name in constants}
 
-    def verify():
-        require(captured.read(AUTHOR) == raw, "complete original author changed")
+    def verify(*, read_source=True):
+        if read_source:
+            require(captured.read(AUTHOR) == raw, "complete original author changed")
         for name, expected in functions.items():
             value = getattr(original, name, None)
             require(type(value) is FunctionType and value.__globals__ is vars(original)
@@ -283,9 +300,10 @@ class _Root:
 def package_policy(*, profile, root=ROOT, read=None):
     require(type(profile) is str and profile == PROFILE, "unknown exact construction profile")
     captured = Capture(root, read)
-    require(captured.read(SELF) == EXECUTED_SOURCE, "executing selector differs from complete source")
     original_error = None
+    verify_author = None
     try:
+        require(captured.read(SELF) == EXECUTED_SOURCE, "executing selector differs from complete source")
         report, rank = checked_observation(captured)
         author, verify_author = _author_view(captured)
         selected = _Root(captured.read)
@@ -303,12 +321,25 @@ def package_policy(*, profile, root=ROOT, read=None):
         original_error = error
         raise
     finally:
+        after_errors = []
         try:
             captured.verify()
         except BaseException as after_error:
+            after_errors.append(("complete package source postflight", after_error))
+        if verify_author is not None:
+            try:
+                # The complete physical pass above is final: do not call an
+                # external read callback while checking the loaded author.
+                verify_author(read_source=False)
+            except BaseException as after_error:
+                after_errors.append(("loaded original author postflight", after_error))
+        if after_errors:
+            primary = original_error if original_error is not None else after_errors[0][1]
+            for label, after_error in after_errors:
+                if after_error is not primary:
+                    primary.add_note(label + " also failed: " + repr(after_error))
             if original_error is None:
-                raise
-            original_error.add_note("complete package source postflight also failed: " + repr(after_error))
+                raise primary
 
 
 def main():

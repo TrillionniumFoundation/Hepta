@@ -82,7 +82,18 @@ recipes, Worker identity tables, and native source contract before a later cold
 qualification is attempted. The present source includes no claimed result for
 those later steps.
 
-The selector rereads all captured physical files, their identities, and the
-original author's body/default/constant state before returning. A supplied
-development read callback is checked against the same complete declarations
-and is reread at return. Unknown profiles are refused before any source read.
+The selector always reads each bounded ordinary file through a held descriptor,
+checks its complete bytes and physical identity, and compares any supplied
+development read callback with those actual bytes. Postflight attempts every
+captured input, then repeats the complete physical reads without callbacks.
+Only after that final physical pass does it recheck the original module's own
+functions, defaults, annotations, and nine listed constants, without invoking
+another callback. Any original failure is retained; additional postflight
+failures are attached as notes. Unknown profiles are refused before any source
+read.
+
+This loaded-state check covers the original module's own functions and listed
+constants. It does not claim an independent proof of the entire imported
+dependency closure. The normal preparation still runs in its separately bound
+complete source checkout; this explicit development author selection does not
+grant runtime or installation authority.

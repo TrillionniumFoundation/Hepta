@@ -7,6 +7,7 @@ from hashlib import sha256
 import io
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 from types import FunctionType, SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -102,18 +103,57 @@ class CurrentCompositionNduProfileSourceTests(unittest.TestCase):
 
     def test_callback_postflight_checks_every_captured_input_after_change(self):
         values = {"one": b"first", "two": b"second", "three": b"third"}
-        seen = []
+        for change in ("callback-only", "physical-masked", "late-physical"):
+            with self.subTest(change=change), TemporaryDirectory() as directory:
+                root = Path(directory)
+                for name, raw in values.items():
+                    (root / name).write_bytes(raw)
+                seen = []
+                armed = False
+                def read(name):
+                    seen.append(name)
+                    if armed and change == "callback-only" and name == "one":
+                        return b"changed"
+                    if armed and change == "late-physical" and name == "three":
+                        (root / "one").write_bytes(b"changed")
+                    return values[name]
+                captured = current.Capture(root, read)
+                for name in values:
+                    captured.read(name)
+                if change == "physical-masked":
+                    (root / "one").write_bytes(b"changed")
+                armed = True
+                seen.clear()
+                with self.assertRaisesRegex(ValueError, "postflight differs"):
+                    captured.verify()
+                self.assertEqual(seen, list(values))
+
+    def test_final_callback_cannot_change_loaded_author_after_its_last_read(self):
+        verify_capture = current.Capture.verify
+        old_code = original.inventory.__code__
+        in_postflight = False
+        changed = False
         def read(name):
-            seen.append(name)
-            return values[name]
-        captured = current.Capture(ROOT, read)
-        for name in values:
-            captured.read(name)
-        values["one"] = b"changed"
-        seen.clear()
-        with self.assertRaisesRegex(ValueError, "postflight differs"):
-            captured.verify()
-        self.assertEqual(seen, list(values))
+            nonlocal changed
+            raw = self.read(name)
+            if in_postflight and name == current.AUTHOR:
+                original.inventory.__code__ = (lambda *args, **kwargs: []).__code__
+                changed = True
+            return raw
+        def postflight(captured):
+            nonlocal in_postflight
+            in_postflight = True
+            try:
+                return verify_capture(captured)
+            finally:
+                in_postflight = False
+        try:
+            with patch.object(current.Capture, "verify", postflight):
+                with self.assertRaisesRegex(ValueError, "loaded original author"):
+                    current.package_policy(profile=current.PROFILE, read=read)
+            self.assertTrue(changed)
+        finally:
+            original.inventory.__code__ = old_code
 
     def test_loaded_original_body_defaults_and_constants_cannot_be_reselected(self):
         captured = current.Capture(ROOT)
