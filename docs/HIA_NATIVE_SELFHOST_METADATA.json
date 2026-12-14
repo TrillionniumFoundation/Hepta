@@ -958,14 +958,16 @@
     "interface": "no arguments; source from stdin; compiled bytes to stdout",
     "kernel_dependencies": [
       "mmap",
+      "munmap",
       "read",
       "write",
       "exit"
     ],
     "output_capacity_bytes": 1048576,
+    "owned_buffer_allocator": "HIA-emitted Linux mmap/munmap syscalls; no libc imports",
     "signals": "inherited dispositions; SIGPIPE can terminate closed-pipe writes",
     "source_capacity_bytes": 1048576,
-    "supported_runtime_resources": "borrowed entry buffers/scalars only; owned/chain libc objects require selfhost_elf",
+    "supported_runtime_resources": "borrowed entry buffers/scalars and internal owned buffers; chains require selfhost_elf",
     "target": "Linux x86-64 static ET_EXEC, no PT_INTERP or libc",
     "whole_stack_cli_replaced": false
   },
@@ -2774,7 +2776,7 @@
     "whole_nominal_elaborator_replaced": false,
     "wrapper_reduces_source_budget": false
   },
-  "profile": "selfhost-core-linux-x86_64-v96-borrowed-u64-flat",
+  "profile": "selfhost-core-linux-x86_64-v97-borrowed-u64-flat-owned-buffer-exec",
   "program_shape_application": {
     "all_input_refinement_proved": false,
     "host_boundaries": [
@@ -3106,13 +3108,50 @@
         "drop": "single internal iterative helper frees payloads and nodes with constant 16-byte local frame",
         "head": "shared or exclusive local loan; empty chain traps for bounds",
         "node_bytes": 24,
+        "output_formats": [
+          "selfhost_elf",
+          "explicit scalar-export ELF"
+        ],
         "pop": "consume chain; nonempty returns tail and owned payload after freeing node; empty returns empty chain, empty buffer, false",
         "push": "consume chain and buffer; success returns extended chain, empty buffer, true; null allocation returns both inputs in fresh owner names and false",
         "scratch_is_heap": false
       },
       "excluded": [
-        "more than six results"
+        "more than six results",
+        "chains in selfhost_exec"
       ],
+      "executable_allocation": {
+        "assumptions": [
+          "Linux x86-64 syscall ABI",
+          "kernel mmap/munmap semantics"
+        ],
+        "automatic_secret_wipe": false,
+        "descriptor": "mapping base and original requested byte extent",
+        "drop": "munmap exact mapping base and original nonzero extent; empty owner consumed without syscall",
+        "imports": [],
+        "initial_bytes": "kernel-zeroed private anonymous mapping",
+        "kernel_failure_control_address_space_limit_bytes": 67108864,
+        "mandatory_failure": "Core allocation trap represented by UD2",
+        "maximum_size": 9223372036854775807,
+        "mmap_arguments": [
+          0,
+          "requested bytes",
+          3,
+          34,
+          -1,
+          0
+        ],
+        "native_qualification_wall_seconds": 5,
+        "output_format": "selfhost_exec",
+        "release_failure": "nonzero munmap result traps with UD2",
+        "syscalls": [
+          "mmap",
+          "munmap"
+        ],
+        "try_failure": "live empty owner and false for oversize or Linux mmap error in [-4095,-1]",
+        "workspace_is_heap": false,
+        "zero_length": "live logical owner with null pointer and zero length; no syscall; try_new succeeds"
+      },
       "items": [
         "buffer.new",
         "buffer.try_new",
@@ -3131,7 +3170,7 @@
         "head loans retain chain root and parent across nested loans and exact CFG joins",
         "linear owner transfers through exact capability graph edges"
       ],
-      "output_format": "selfhost_elf or explicit scalar-export ELF only",
+      "output_format": "selfhost_elf, explicit scalar-export ELF, or buffer-only selfhost_exec",
       "status": "bounded_subset"
     },
     {

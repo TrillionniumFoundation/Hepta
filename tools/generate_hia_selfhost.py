@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from hepta.hia_agent_assembly import render_assembly
 from tools.hia_selfhost_limits import MAX_INSTRUCTIONS, MAX_CORE_NODES, MAX_RELOCATIONS, MAX_RESULTS, MAX_CALL_DEPTH, MAX_CALL_STACK_BYTES
-from tools.hia_selfhost_owned_elf import SOURCE as OWNED_ELF_SOURCE
+from tools.hia_selfhost_owned_elf import SOURCE as OWNED_ELF_SOURCE, object_only_source_v95
 from tools.hia_selfhost_chain_elf import SOURCE as CHAIN_ELF_SOURCE
 from tools.hia_selfhost_effects import source as effect_source
 from tools.hia_selfhost_multi_results import SOURCE as MULTI_RESULT_SOURCE
@@ -702,8 +702,10 @@ def read_type(s:readbuf, w:mutbuf) -> u64:
         return fail(w, 41)
     if t == @chain@ and get(w, SCHEMA_STATE) == @hepta.hia.program.v6@:
         return fail(w, 64)
-    if (t >= @buffer@ and t <= @chain@) and get(w, 232) != 1:
-        return fail(w, 64)
+    if t >= @buffer@ and t <= @chain@:
+        mode = get(w, 232)
+        if (mode != 1 and mode != 2) or (t == @chain@ and mode != 1):
+            return fail(w, 64)
     return t - @u64@ + 1
 
 def check_graph(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
@@ -1816,6 +1818,9 @@ def source_program(*, entry_profile="borrowed-u64-v96"):
         # entry profile and bounded source bytes. They do not inherit an
         # unqualified target ABI or acquire larger compiler resource limits.
         del words["selfhost_flat_u64"]
+        if source.count(OWNED_ELF_SOURCE) != 1:
+            raise ValueError("retained object-only source boundary changed")
+        source = source.replace(OWNED_ELF_SOURCE, object_only_source_v95(), 1)
         current = '''            else:
                 if get(w, 8) == @selfhost_flat_u64@:
                     put(w, 232, 3)
@@ -1829,6 +1834,8 @@ def source_program(*, entry_profile="borrowed-u64-v96"):
                 next_token(s, w)'''
         changes = (
             (current, previous),
+            ('    if t >= @buffer@ and t <= @chain@:\n        mode = get(w, 232)\n        if (mode != 1 and mode != 2) or (t == @chain@ and mode != 1):\n            return fail(w, 64)\n',
+             '    if (t >= @buffer@ and t <= @chain@) and get(w, 232) != 1:\n        return fail(w, 64)\n'),
             ('if count != 3 or rt != choose(get(w, 232) == 3, 1, 3) or get(w, fb + 184) != 1:',
              'if count != 3 or rt != 3 or get(w, fb + 184) != 1:'),
             ('if n == 0 or get(w, 232) >= 2:', 'if n == 0 or get(w, 232) == 2:'),

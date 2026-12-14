@@ -107,6 +107,9 @@ SUPPORT = (AUTHOR, PREPARE, OBSERVER, TEST, PREPARE_TEST, REGISTRATION_TEST,
     'tests/test_hia_behavior_current_service_successor.py',
     'tests/fixtures/hia_behavior_current_service_successor_v1.json',
     'tests/fixtures/hia_behavior_current_cohort_relations_v1.json.gz',
+    'tools/hia_selfhost_owned_exec.py',
+    'tests/test_hia_selfhost_owned_exec.py',
+    'docs/HIA_SELFHOST_OWNED_EXEC.md',
 )
 READERS = (physical, lineage, package, identity, splices, leaf, process_owner)
 PACKAGE_SCOPE = ('Selection', 'extend_caller_profile', 'current_sdist_support')
