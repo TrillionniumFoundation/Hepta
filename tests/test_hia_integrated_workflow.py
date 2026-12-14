@@ -204,6 +204,56 @@ class CoreWorkflowContractTests(unittest.TestCase):
                       step('Preserve actual cold failure and stage evidence'))
 
 
+    def test_finite_borrowed_CFG_CI_keeps_v2_and_actual_branch_fault_gate(self):
+        name = 'Native finite borrowed CFG modules and ordered branch faults'
+        self._assert_complete_native_ci(name, 'PYBORROWEDCFG')
+        self.assertIn("loadTestsFromName('tests.test_hia_borrowed_cfg_semantics.BorrowedCfgNativeTests')",
+                      script(name))
+        self.assertIn('          HEPTA_HIA_BORROWED_CFG_COLD_REPORT: ${{ runner.temp }}/hia-cold.json',
+                      step(name))
+        self.assertIn('          HEPTA_HIA_BORROWED_CFG_FIXTURE_EVIDENCE: ${{ runner.temp }}/borrowed-cfg-module-fixture',
+                      step(name))
+        source = script('Core source and independent reference controls')
+        self.assertIn("'tests.test_hia_borrowed_cfg_semantics.BorrowedCfgSourceTests'", source)
+        self.assertNotIn("'tests.test_hia_borrowed_cfg_semantics.BorrowedCfgNativeTests'", source)
+        components = script('Regenerate actual HIA sources').split('for component in ', 1)[1].split('; do', 1)[0].split()
+        for component in ('borrowed_cfg_module_object', 'borrowed_cfg_module_frontend',
+                          'borrowed_cfg_module_linker', 'borrowed_write_module_object',
+                          'borrowed_write_module_frontend', 'borrowed_write_module_linker'):
+            self.assertEqual(components.count(component), 1)
+        at = components.index('borrowed_write_module_linker')
+        self.assertEqual(components[at + 1:at + 4],
+                         ['borrowed_cfg_module_object', 'borrowed_cfg_module_frontend',
+                          'borrowed_cfg_module_linker'])
+        self.assertIn('            ${{ runner.temp }}/borrowed-cfg-module-fixture/',
+                      step('Preserve actual cold failure and stage evidence'))
+        self._assert_complete_native_ci('Native writable borrowed modules with exclusive owned bytes',
+                                        'PYBORROWEDWRITE')
+        self._assert_complete_native_ci('Native borrowed resource module objects and owned slot ABI',
+                                        'PYBORROWEDMODULES')
+
+    def test_writable_borrowed_CI_retains_readonly_profile_and_owned_failure_gate(self):
+        name = 'Native writable borrowed modules with exclusive owned bytes'
+        self._assert_complete_native_ci(name, 'PYBORROWEDWRITE')
+        self.assertIn("loadTestsFromName('tests.test_hia_mutable_borrowed_semantics.MutableBorrowedNativeTests')",
+                      script(name))
+        self.assertIn('          HEPTA_HIA_BORROWED_WRITE_COLD_REPORT: ${{ runner.temp }}/hia-cold.json',
+                      step(name))
+        self.assertIn('          HEPTA_HIA_BORROWED_WRITE_FIXTURE_EVIDENCE: ${{ runner.temp }}/borrowed-write-module-fixture',
+                      step(name))
+        source = script('Core source and independent reference controls')
+        self.assertIn("'tests.test_hia_mutable_borrowed_semantics.MutableBorrowedSourceTests'", source)
+        self.assertNotIn("'tests.test_hia_mutable_borrowed_semantics.MutableBorrowedNativeTests'", source)
+        components = script('Regenerate actual HIA sources').split('for component in ', 1)[1].split('; do', 1)[0].split()
+        for component in ('borrowed_write_module_object', 'borrowed_write_module_frontend',
+                          'borrowed_write_module_linker', 'borrowed_module_object',
+                          'borrowed_module_frontend', 'borrowed_module_linker'):
+            self.assertEqual(components.count(component), 1)
+        self.assertIn('            ${{ runner.temp }}/borrowed-write-module-fixture/',
+                      step('Preserve actual cold failure and stage evidence'))
+        self._assert_complete_native_ci('Native borrowed resource module objects and owned slot ABI',
+                                        'PYBORROWEDMODULES')
+
     def test_borrowed_module_CI_keeps_real_owners_profiles_and_cold(self):
         name = 'Native borrowed resource module objects and owned slot ABI'
         self._assert_complete_native_ci(name, 'PYBORROWEDMODULES')

@@ -38,10 +38,10 @@ SCHEMA = 'hepta.hia.current-encoder-caller.v3'
 SCOPE = 'ACTUAL_MERGED_CALLER_SOURCE_INVENTORY'
 BOUND_SUPPORT = (AUTHOR, TEST, BINDINGS, DOCUMENT)
 SUPPORT = (SELF, PROFILE, *BOUND_SUPPORT)
-SOURCE_PROFILES = {'native-main1935-stage46': (1935, 1934)}
-SOURCE_PROFILE = 'native-main1935-stage46'
+SOURCE_PROFILES = {'native-main1941-stage46': (1941, 1940)}
+SOURCE_PROFILE = 'native-main1941-stage46'
 RELEASE_STAGES = 46
-RESOURCE_COUNT = 330
+RESOURCE_COUNT = 338
 ROLE_NAMES = (
     'DISCOVERY_FILES', 'NATIVE_SOURCE_FILES', 'SOURCE_BUILD_FILES',
     'COMPILER_BUILD_FILES', 'SCALAR_LEAF_BUILD_FILES', 'PUBLICATION_BUILD_FILES',
@@ -94,6 +94,16 @@ def resource_paths(roles):
     require(set(roles) == set(ROLE_NAMES), 'complete merged resource role membership differs')
     return (tuple('docs/' + name for name in roles['DISCOVERY_FILES'])
             + tuple(name for role in ROLE_NAMES[1:] for name in roles[role]))
+
+
+def check_resource_registration(resources, manifest, inventory):
+    """Keep the generated contract separate from its own construction inputs."""
+    require(len(resources) == len(set(resources)) == RESOURCE_COUNT
+            and resources.count(encoder.CONTRACT) == 1
+            and all(manifest.count(name) == 1
+                    and inventory.count(name) == (0 if name == encoder.CONTRACT else 1)
+                    for name in resources),
+            'complete resource registration or generated-contract exclusion differs')
 
 
 def native_binding(domain):
@@ -261,7 +271,8 @@ class CurrentDomain:
         require({name: list(values) for name, values in self.roles.items()} == value['resource_roles'],
                 'actual merged resource roles differ from their complete profile')
         self.resources = resource_paths(self.roles)
-        require(len(self.resources) == len(set(self.resources)) == RESOURCE_COUNT,
+        check_resource_registration(self.resources, self.manifest, self.inventory)
+        require(set(self.roles['NATIVE_SOURCE_FILES']) <= set(self.native),
                 'actual complete resource declarations differ')
         initial = package._caller_initial_support(self)
         self.original_support = tuple(name for name in initial if name not in package.native.RETIRED)

@@ -26,12 +26,35 @@ class CurrentCallerV3DeclarationTests(unittest.TestCase):
         namespace = {'ast': ast, 'Path': Path, 'ROOT': ROOT}
         exec(compile(ast.Module(body=functions, type_ignores=[]), 'setup.py', 'exec'), namespace)
         self.assertEqual(namespace['agent_resources'](), resources)
-        self.assertEqual(len(resources), 330)
+        self.assertEqual(len(resources), 338)
         self.assertEqual(len(resources), len(set(resources)))
+        manifest = package.manifest_names((ROOT / package.MANIFEST).read_bytes())
+        inventory = package.lineage.literal_inventory(
+            (ROOT / package.INVENTORY).read_bytes(), 'SOURCE_FILES')
+        for name in resources:
+            with self.subTest(resource=name):
+                self.assertEqual(manifest.count(name), 1)
+                self.assertEqual(inventory.count(name), 0 if name == current.encoder.CONTRACT else 1)
+        current.check_resource_registration(resources, manifest, inventory)
+        authority = json.loads((ROOT / current.encoder.AUTHORITY).read_bytes())['paths']
+        self.assertLessEqual(set(roles['NATIVE_SOURCE_FILES']), set(authority))
         self.assertEqual(roles['SCALAR_LEAF_BUILD_FILES'],
                          ('examples/hia_bootstrap/scalar_leaf_native.hepta',))
         self.assertEqual(roles['OBJECT_VALIDATION_FILES'],
                          ('tools/check_hia_arm64_scalar_object.py',))
+
+    def test_resource_registration_refuses_self_hash_and_missing_or_duplicate_inputs(self):
+        resources = current.resource_paths(current.resource_roles((ROOT / current.caller.CONTRACT).read_bytes()))
+        manifest = package.manifest_names((ROOT / package.MANIFEST).read_bytes())
+        inventory = package.lineage.literal_inventory((ROOT / package.INVENTORY).read_bytes(), 'SOURCE_FILES')
+        current.check_resource_registration(resources, manifest, inventory)
+        required = next(name for name in resources if name != current.encoder.CONTRACT)
+        for wrong in ((*inventory, current.encoder.CONTRACT), (*inventory, required),
+                      tuple(name for name in inventory if name != required)):
+            with self.assertRaises(ValueError):
+                current.check_resource_registration(resources, manifest, wrong)
+        with self.assertRaises(ValueError):
+            current.check_resource_registration(resources, [*manifest, current.encoder.CONTRACT], inventory)
 
     def test_all_new_support_paths_have_one_manifest_and_source_declaration(self):
         from tools import hia_current_caller_source_gate_v2 as gate
@@ -82,7 +105,7 @@ class CurrentCallerV3DeclarationTests(unittest.TestCase):
         selected = bindings.program(raw)
         self.assertEqual(len(selected.body), 1)
         self.assertEqual(selected.body[0].name, 'observe_native_source_bindings')
-        self.assertEqual(len(bindings.MERGED_RUNTIME_BINDINGS), 11)
+        self.assertEqual(len(bindings.MERGED_RUNTIME_BINDINGS), 17)
         roles = current.resource_roles((ROOT / current.caller.CONTRACT).read_bytes())
         for name, module_name, key in bindings.MERGED_RUNTIME_BINDINGS:
             module = import_module(module_name)
@@ -133,7 +156,9 @@ class CurrentEncoderCallerV3Tests(unittest.TestCase):
         domain = self.domain
         self.assertEqual(len(domain.native), current.SOURCE_PROFILES[domain.source_profile][0])
         self.assertEqual(len(domain.cold), current.SOURCE_PROFILES[domain.source_profile][1])
-        self.assertEqual(len(domain.resources), 330)
+        self.assertEqual(len(domain.resources), 338)
+        self.assertEqual(set(domain.resources) - set(domain.inventory), {current.encoder.CONTRACT})
+        self.assertLessEqual(set(domain.roles['NATIVE_SOURCE_FILES']), set(domain.native))
         self.assertEqual(set(domain.manifest),
                          set(domain.resources) | set(domain.original_support) | set(domain.additional_support))
         self.assertTrue(domain.registered)
@@ -278,8 +303,8 @@ class CurrentEncoderCallerV3Tests(unittest.TestCase):
             from tests import test_hia_agent_installed_resources as controls
             observer = bindings.CurrentResourceObserver(ROOT)
             observed = observer.observe(ROOT, original.EXPECTED_BUNDLED_SOURCE_BINDINGS)
-            self.assertEqual(len(observed), 210)
-            self.assertEqual(observer.report()['physical_resource_lookups'], 226)
+            self.assertEqual(len(observed), 216)
+            self.assertEqual(observer.report()['physical_resource_lookups'], 232)
             namespace = dict(vars(controls))
             saved = {name: namespace[name] for name in ('COMPILER_BUILD_FILES', 'RESOURCES', 'ROOT')}
             with current.current_resource_roles(namespace) as review:

@@ -24,6 +24,22 @@ ADDED_ENUM = (
     'examples/hia_bootstrap/core_enum_workspace_materializer.hepta',
     'examples/hia_bootstrap/release_stage_enum_workspace.hiastd',
 )
+ADDED_BORROWED_RESOURCES = (
+    'examples/hia_bootstrap/borrowed_cfg_module_frontend.hepta',
+    'examples/hia_bootstrap/borrowed_cfg_module_linker.hepta',
+    'examples/hia_bootstrap/borrowed_cfg_module_object.hepta',
+    'examples/hia_bootstrap/borrowed_write_module_frontend.hepta',
+    'examples/hia_bootstrap/borrowed_write_module_linker.hepta',
+    'examples/hia_bootstrap/borrowed_write_module_object.hepta',
+)
+BORROWED_AUTHORITY_PINS = {
+    False: (
+        (116409, '706223d6af9df0a1cfe822e883c59a82b8ff6e9f8af279f00a445e30f5015e1e'),
+        (116797, 'eaf8a8abc063b050187cae2c7e35e8a4a6d0a59c08f7ed5d97ec91e7c70a854a')),
+    True: (
+        (116387, '9d9b359f7a24c88617d65858cf635812dc46ca2e107ac272173c0bbbba445477'),
+        (116775, 'dc86928928e33445bf1b1bb698a643413c433efc21c7bf434fd0056a31cf2382')),
+}
 ADDED_NATIVE = (
     'examples/hia_bootstrap/borrowed_module_frontend.hepta',
     'examples/hia_bootstrap/borrowed_module_linker.hepta',
@@ -49,6 +65,7 @@ ADDED_NATIVE = (
     'examples/hia_bootstrap/worker_read_native_entry_packer.hepta',
     'tools/hia_worker_compiler_bound_syscalls.S',
     *ADDED_ENUM,
+    *ADDED_BORROWED_RESOURCES,
 )
 STAGES = {
     'borrowed_workspace': (42, ('hia-workspace-borrowed-link',)),
@@ -67,6 +84,28 @@ def shape(node):
     return ast.dump(node, include_attributes=False)
 
 
+def borrowed_predecessor(raw, *, cold):
+    """Invert only the six declared additions in two complete frozen catalogs."""
+    if type(cold) is not bool or type(raw) is not bytes:
+        raise ValueError('complete immutable borrowed authority selection required')
+    before, after = BORROWED_AUTHORITY_PINS[cold]
+    if (len(raw), sha256(raw).hexdigest()) != after:
+        raise ValueError('complete current borrowed authority differs')
+    value = json.loads(raw)
+    key = 'files' if cold else 'paths'
+    paths = value[key]
+    if paths != sorted(set(paths)) or not set(ADDED_BORROWED_RESOURCES) <= set(paths):
+        raise ValueError('complete borrowed authority inventory differs')
+    value[key] = [name for name in paths if name not in ADDED_BORROWED_RESOURCES]
+    previous = (json.dumps(value, indent=2) + '\n').encode('ascii')
+    if (len(previous), sha256(previous).hexdigest()) != before:
+        raise ValueError('complete previous borrowed authority differs')
+    value[key] = sorted([*value[key], *ADDED_BORROWED_RESOURCES])
+    if (json.dumps(value, indent=2) + '\n').encode('ascii') != raw:
+        raise ValueError('complete borrowed authority inverse differs')
+    return previous
+
+
 def selected_module(raw):
     if (len(raw), sha256(raw).hexdigest()) != ORIGINAL_PIN:
         raise ValueError('complete original stage41 catalog controls differ')
@@ -74,7 +113,7 @@ def selected_module(raw):
     added = next(node for node in first.body if isinstance(node, ast.Assign)
         and any(isinstance(target, ast.Name) and target.id == 'ADDED' for target in node.targets))
     old_added = ast.literal_eval(added.value)
-    if len(old_added) != 19 or len(ADDED_NATIVE) != 27 or set(old_added) & set(ADDED_NATIVE):
+    if len(old_added) != 19 or len(ADDED_NATIVE) != 33 or set(old_added) & set(ADDED_NATIVE):
         raise ValueError('explicit native successor input inventory differs')
     products = [name for _, names in STAGES.values() for name in names]
     old_products = "[*previous['publications'], 'hia-arm64-scalar-object', 'hia-keyword-compile', 'hia-worker-compiler-capture', 'hia-worker-compiler-product']"
@@ -90,11 +129,11 @@ def selected_module(raw):
          "self.assertEqual((result['stages'], result['publications']), (46, 169))"),
         ("self.assertEqual(current['publications'], " + old_products + ')',
          "self.assertEqual(current['publications'], " + new_products + ')'),
-        ('self.assertEqual(len(paths), count + 18)', 'self.assertEqual(len(paths), count + 45)'),
+        ('self.assertEqual(len(paths), count + 18)', 'self.assertEqual(len(paths), count + 51)'),
         ("self.assertEqual(len(release['required_sources']), 1001)",
          "self.assertEqual(len(release['required_sources']), 1026)"),
         ("self.assertEqual(dependencies.check_authorities(ROOT, release['required_sources']), {'native_source_paths': 1908, 'cold_source_paths': 1907})",
-         "self.assertEqual(dependencies.check_authorities(ROOT, release['required_sources']), {'native_source_paths': 1935, 'cold_source_paths': 1934})"),
+         "self.assertEqual(dependencies.check_authorities(ROOT, release['required_sources']), {'native_source_paths': 1941, 'cold_source_paths': 1940})"),
     )
     pairs = [(ast.parse(before).body[0], ast.parse(after).body[0]) for before, after in inputs]
     pairs.append((added, ast.parse('ADDED = ' + repr((*old_added, *ADDED_NATIVE))).body[0]))
@@ -160,11 +199,25 @@ class NativeComponentCatalogTests(unittest.TestCase):
         for name, key, size, digest in (
             (dependencies.AUTHORITY, 'paths', 116157, 'a1bb7cfcc79b6367af78d5ef5505adac44010dd0c4096d82342a15a56970443d'),
             (dependencies.COLD_FILES, 'files', 116135, '7a877189c8d54c7b3304483eb065fb2b7ce1f0201ade33f411d78d10eb0b5759')):
-            value = json.loads((ROOT / name).read_bytes())
+            value = json.loads(borrowed_predecessor((ROOT / name).read_bytes(),
+                                                   cold=name == dependencies.COLD_FILES))
             self.assertTrue(set(ADDED_ENUM) <= set(value[key]))
             value[key] = sorted(set(value[key]) - set(ADDED_ENUM))
             raw = (json.dumps(value, indent=2) + '\n').encode()
             self.assertEqual((len(raw), sha256(raw).hexdigest()), (size, digest))
+
+    def test_borrowed_authority_selection_rejects_partial_mutable_and_old_domains(self):
+        for name, cold in ((dependencies.AUTHORITY, False), (dependencies.COLD_FILES, True)):
+            raw = (ROOT / name).read_bytes()
+            previous = borrowed_predecessor(raw, cold=cold)
+            self.assertEqual((len(previous), sha256(previous).hexdigest()),
+                             BORROWED_AUTHORITY_PINS[cold][0])
+            changed = raw[:100] + bytes([raw[100] ^ 1]) + raw[101:]
+            for wrong in (raw[:-1], raw + b'\n', changed, previous, bytearray(raw), raw.decode()):
+                with self.subTest(path=name, kind=type(wrong).__name__), self.assertRaises(ValueError):
+                    borrowed_predecessor(wrong, cold=cold)
+            with self.assertRaises(ValueError):
+                borrowed_predecessor(raw, cold=int(cold))
 
     def test_complete_stage41_table_and_native_inventories_have_exact_inverses(self):
         actual = (ROOT / dependencies.TABLE).read_bytes()

@@ -2,7 +2,7 @@
 
 The six controls describe the original scalar-leaf1890 registration. They run
 only in the complete, independently materialized d523 source tree. The current
-1935-source stage46 checkout remains physically captured throughout; its actual
+1941-source stage46 checkout remains physically captured throughout; its actual
 registration is checked separately by the mandatory caller-v3 controls. No
 original assertion, source, fixture, test ID, or native qualification changes.
 """
@@ -347,8 +347,8 @@ def run_gate(*, temporary_directory=None):
     require(held.current(SELF) == EXECUTED_SOURCE
             and Path(__file__).resolve(strict=True) == ROOT / SELF
             and held.spec['release']['stages'] == 46
-            and len(held.spec['native']['authority_paths']) == 1935
-            and len(held.spec['native']['cold_paths']) == 1934,
+            and len(held.spec['native']['authority_paths']) == 1941
+            and len(held.spec['native']['cold_paths']) == 1940,
             'current registration supervisor belongs to another physical source domain')
     source.identity.loaded_functions(sys.modules[__name__], EXECUTED_SOURCE)
     original = held.current(ORIGINAL)
@@ -363,7 +363,7 @@ def run_gate(*, temporary_directory=None):
         source.identity.loaded_functions(sys.modules[__name__], EXECUTED_SOURCE)
         held.verify()
     return {'current_source': {'source_base': held.spec['source_base'],
-                              'native_sources': 1935, 'cold_sources': 1934, 'release_stages': 46,
+                              'native_sources': 1941, 'cold_sources': 1940, 'release_stages': 46,
                               'physical_capture_verified': True},
             'current_registration': {'required_controls': CURRENT_REGISTRATION_CONTROLS,
                                      'executed_by_this_retained_gate': False},

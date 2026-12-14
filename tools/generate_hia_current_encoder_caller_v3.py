@@ -84,8 +84,8 @@ def generate(*, source_base=None, write=False, replace_pending=False):
     contract = committed(current.caller.CONTRACT)
     roles = current.resource_roles(contract)
     resources = current.resource_paths(roles)
-    require(len(resources) == len(set(resources)) == current.RESOURCE_COUNT
-            and set(resources) <= set(manifest),
+    current.check_resource_registration(resources, manifest, inventory)
+    require(set(roles['NATIVE_SOURCE_FILES']) <= set(paths),
             'complete merged resource registration differs')
     package_profile_raw = committed(current.package.PROFILE)
     require(pin(package_profile_raw) == current.package.PROFILE_PIN,

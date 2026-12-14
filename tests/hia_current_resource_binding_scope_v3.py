@@ -1,7 +1,7 @@
-"""Observe all 210 merged native resources through actual production reads.
+"""Observe all 216 merged native resources through actual production reads.
 
 The original observer stays unchanged; the selected complete function has a
-checked AST inverse. Eleven added sources have explicit real runtime owners.
+checked AST inverse. Seventeen added sources have explicit real runtime owners.
 This source observation grants no installed or native execution qualification.
 """
 from __future__ import annotations
@@ -57,6 +57,12 @@ MERGED_RUNTIME_BINDINGS = (
     ('examples/hia_bootstrap/borrowed_module_object.hepta', 'hepta.hia_borrowed_module_native', 'borrowed-object'),
     ('examples/hia_bootstrap/borrowed_module_frontend.hepta', 'hepta.hia_borrowed_module_native', 'borrowed-module-frontend'),
     ('examples/hia_bootstrap/borrowed_module_linker.hepta', 'hepta.hia_borrowed_module_native', 'borrowed-linker'),
+    ('examples/hia_bootstrap/borrowed_write_module_object.hepta', 'hepta.hia_borrowed_write_native', 'borrowed-write-object'),
+    ('examples/hia_bootstrap/borrowed_write_module_frontend.hepta', 'hepta.hia_borrowed_write_native', 'borrowed-write-module-frontend'),
+    ('examples/hia_bootstrap/borrowed_write_module_linker.hepta', 'hepta.hia_borrowed_write_native', 'borrowed-write-linker'),
+    ('examples/hia_bootstrap/borrowed_cfg_module_object.hepta', 'hepta.hia_borrowed_cfg_native', 'borrowed-cfg-object'),
+    ('examples/hia_bootstrap/borrowed_cfg_module_frontend.hepta', 'hepta.hia_borrowed_cfg_native', 'borrowed-cfg-module-frontend'),
+    ('examples/hia_bootstrap/borrowed_cfg_module_linker.hepta', 'hepta.hia_borrowed_cfg_native', 'borrowed-cfg-linker'),
 )
 MERGED_ADDITIONS = tuple(row[0] for row in MERGED_RUNTIME_BINDINGS)
 ADDITIONS = RETAINED_ADDITIONS + MERGED_ADDITIONS
@@ -68,7 +74,7 @@ ROLES = (
     'EXECUTION_OBSERVATION_BUILD_FILES', 'CONTINUATION_BUILD_FILES',
     'TYPED_PROGRAM_BUILD_FILES',
 )
-SCOPE = 'CURRENT_210_SOURCE_BRIDGES_AND_ACTUAL_IDENTITY_SERIALIZATION'
+SCOPE = 'CURRENT_216_SOURCE_BRIDGES_AND_ACTUAL_IDENTITY_SERIALIZATION'
 require, pin = package.require, package.pin
 
 
@@ -102,9 +108,9 @@ def program(raw):
     selected = deepcopy(before)
     changes = (
         ('assert len(CUSTODY_NATIVE_RESOURCES) == 138',
-         'assert len(CUSTODY_NATIVE_RESOURCES) == 102'),
+         'assert len(CUSTODY_NATIVE_RESOURCES) == 108'),
         ('assert len(declared) == len(set(declared)) == 246',
-         'assert len(declared) == len(set(declared)) == 210'),
+         'assert len(declared) == len(set(declared)) == 216'),
         ('assert name not in resolved, name',
          'assert _observed_current_counts[name] < _expected_current_counts[name], name\n'
          '_observed_current_counts[name] += 1\n'
@@ -173,7 +179,7 @@ class CurrentResourceObserver:
                              if name not in retired) + ADDITIONS
         require(len(runtime) == len(set(runtime)) == 108 and len(retired) == 56
                 and not set(runtime).intersection(package.native.RETIRED)
-                and len(self.custody) == len(set(self.custody)) == 102,
+                and len(self.custody) == len(set(self.custody)) == 108,
                 'current resource runtime, retirement or custody domain differs')
         public_agent = self.selected.retained_read('public', AGENT)
         public_native = package.lineage.literal_inventory(public_agent, 'NATIVE_SOURCE_FILES')
@@ -186,24 +192,24 @@ class CurrentResourceObserver:
                 and len(set(public_native) - old_declared) == 7
                 and len(package.native.ADDITIONS) == 2
                 and not old_declared.intersection(ADDITIONS)
-                and len(MERGED_ADDITIONS) == len(set(MERGED_ADDITIONS)) == 11
+                and len(MERGED_ADDITIONS) == len(set(MERGED_ADDITIONS)) == 17
                 and not set(MERGED_ADDITIONS).intersection(final_native),
                 'current resource additions differ from the complete public and final contracts')
         roles = {name: package.lineage.literal_inventory(self.agent_source, name) for name in ROLES}
         require(all(getattr(contract, name) == values for name, values in roles.items()),
                 'loaded current resource roles differ from their complete source')
         self.names = (*runtime, *self.custody)
-        require(len(self.names) == len(set(self.names)) == 210
+        require(len(self.names) == len(set(self.names)) == 216
                 and set(roles['NATIVE_SOURCE_FILES']) == set(self.names)
                 and set(self.names) == set(final_native) | set(MERGED_ADDITIONS)
-                and len(roles['NATIVE_SOURCE_FILES']) == 210,
+                and len(roles['NATIVE_SOURCE_FILES']) == 216,
                 'complete actual current resource inventory differs')
         authority = json.loads(self.selected.base_read(package.native.AUTHORITY))['paths']
         require(set(self.names) <= set(authority),
                 'current resource escaped the separately declared native authority')
         self.expected = Counter(name for names in roles.values() for name in names
                                 if name in self.names)
-        require(set(self.expected) == set(self.names) and sum(self.expected.values()) == 226,
+        require(set(self.expected) == set(self.names) and sum(self.expected.values()) == 232,
                 'complete production resource lookup multiplicities differ')
         self.bridges = []
         for name, module_name, key in MERGED_RUNTIME_BINDINGS:
@@ -259,7 +265,7 @@ class CurrentResourceObserver:
         namespace = dict(vars(original), CUSTODY_NATIVE_RESOURCES=self.custody,
                          _observed_current_counts=counts, _expected_current_counts=self.expected)
         exec(compile(ast.fix_missing_locations(program(self.old_source)),
-                     '<explicit-current-210-resource-observer>', 'exec'), namespace)
+                     '<explicit-current-216-resource-observer>', 'exec'), namespace)
         try:
             observed = namespace['observe_native_source_bindings'](self.root, bundled)
             require(set(observed) == set(self.names) and counts == self.expected,
@@ -267,7 +273,7 @@ class CurrentResourceObserver:
             self.calls += 1
             self._record = {
                 'scope': SCOPE, 'original_runtime_resources': 108,
-                'additional_runtime_sources': 11, 'other_custody_resources': 91,
+                'additional_runtime_sources': 17, 'other_custody_resources': 91,
                 'observed_resources': len(observed), 'physical_resource_lookups': sum(counts.values()),
                 'source_pins': deepcopy(self.source_pins),
                 'lookup_multiplicities': dict(counts),

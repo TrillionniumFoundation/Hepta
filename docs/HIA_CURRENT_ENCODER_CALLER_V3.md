@@ -1,8 +1,8 @@
 # Current merged caller source domain v3
 
-This separately versioned source domain composes the main behavior merge with the native continuation. The v1/v2 caller profiles, original readers and historical registration pins remain unchanged. It accepts the exact stage-46 authority with 1,935 native inputs and 1,934 cold inputs, 330 packaged Agent resources and both additional scalar-leaf/object-validation roles.
+This separately versioned source domain composes the main behavior merge with the native continuation. The v1/v2 caller profiles, original readers and historical registration pins remain unchanged. It accepts the exact stage-46 authority with 1,941 native inputs and 1,940 cold inputs, 338 packaged Agent resources and both additional scalar-leaf/object-validation roles.
 
-The current resource observer forwards the actual production resource reads and identity serializer for all 210 native resource declarations, including 226 actual lookup occurrences. Eleven added module sources have explicit real Python bridge source bindings. This checks source ownership and packaging; it does not claim those bridges or the product are native execution.
+The current resource observer forwards the actual production resource reads and identity serializer for all 216 native resource declarations, including 232 actual lookup occurrences. Seventeen added module sources have explicit real Python bridge source bindings. This checks source ownership and packaging; it does not claim those bridges or the product are native execution.
 
 The original 19 selectors and 183 IDs, ordinary 132-method plan and 20 additions remain byte-for-byte plan data from the pinned v2 profile. Current physical files are held by descriptor/inode/mode custody. Stage-38 data and older contract endpoints are derived separately with inverse/forward replay and exact Git identity.
 
@@ -18,9 +18,19 @@ Preparation reuses one physical capture for its source relation and initial pins
 
 The original eleven preparation calls remain ordered and checked. Four calls use the explicitly named publication helper. Export validates their complete selected arguments; binding validates the selected call planner and then compares its preserved original function against the unchanged original reader. The new workflow runs all additional publication and preparation refusal controls before construction.
 
-The six old registration controls describe the original v1-to-v2 registration in commit `d523e6b1a4ff67fdcb41f50c5e191d706cddc885`. They must run with their unchanged 1,890-source expectation in that complete historical physical tree. The current v3 controls separately check the 1,935-source domain. Fetching the historical commit is explicit; a missing object cannot trigger an implicit network fallback. Neither historical registration success nor its source tree qualifies the current native stack.
+The six old registration controls describe the original v1-to-v2 registration in commit `d523e6b1a4ff67fdcb41f50c5e191d706cddc885`. They must run with their unchanged 1,890-source expectation in that complete historical physical tree. The current v3 controls separately check the 1,941-source domain. Fetching the historical commit is explicit; a missing object cannot trigger an implicit network fallback. Neither historical registration success nor its source tree qualifies the current native stack.
 
-## Observed stage-46 development results
+## Current 1,941-source preparation
+
+The explicit `native-main1941-stage46` profile includes the main changes from `dafd797f12c3175241d5977166a243db51b2cea7`. The six new native paths are the object, frontend and linker sources for writable borrowed modules and finite CFG borrowed modules. All 338 packaged resources occur once in the package inventory. Their 337 construction inputs occur once in the source inventory; the generated contract remains excluded from its own source hash. The 216 native resources must also belong to the native authority. The current native admission path and generic manifest owner are retained.
+
+The original authority synchronizer adds exactly six paths, preserving prior membership and field order. Removing those six paths reproduces both complete 1,935/1,934 catalogs byte for byte. All four original stage-41 controls execute through the existing nine reversible input selections. Those four and six current catalog controls passed after recovery, including stale, partial, mutable and same-length modified catalog refusal.
+
+All five affected original source generators and their five check modes passed. A fresh preseed retained the original seven Git-bound native roots, sixteen source inputs and all sixty-one invocations. Its 59,728-byte HIA source-contract executable, SHA256 `8d695b0ce40adde9ead0c35c7e4e2fc989d6e0c651899a107080ef8c695ed81f`, produced the current contract with empty PATH and original 30-second work and 3-second cleanup bounds. Physical descriptor custody verified all 1,941 inputs before publication; only the generated contract changed. The 379,586-byte output has SHA256 `f3560d3993d3297a04b441965293b88d71f8c24617f117ab9f25e64c4a6785b9`. The original release-contract checker accepted its 1,940 cold-source hashes.
+
+This is development source preparation. The current source relation, caller-v3 fixture and caller-gate-v2 fixture still require ordered committed-source seals and complete controls. Current whole cold, ordinary installed delivery, default activation and old-stack retirement remain unqualified. Historical component observations below do not transfer these qualifications.
+
+## Earlier 1,935-source stage-46 development observations
 
 Twelve stale generated outputs were regenerated through their original authors, and all five independent check modes passed. The actual native source-contract executable produced the 378,826-byte current contract, SHA256 `029e7da63427e976403da4ee9963a0ef5eca86c01c4d9f92242e8f7385b322a5`. All selected sources remained physically unchanged during production; installation changed only the generated contract. The original contract checker accepted its 1,934 cold input hashes.
 

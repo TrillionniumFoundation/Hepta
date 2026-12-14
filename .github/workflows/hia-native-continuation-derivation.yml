@@ -75,7 +75,7 @@ jobs:
           # No selectors: all 117 retained and 66 current controls are required.
           # The v3 reader's direct-current diagnostic main is not this gate.
           python -B tools/hia_current_caller_source_gate_v2.py \
-            --source-profile native-main1935-stage46 \
+            --source-profile native-main1941-stage46 \
             --report "$HIA_CALLER/report.json" \
             --temporary-directory "$HIA_CALLER" \
             2>&1 | tee "$HIA_CALLER/caller.log"
@@ -96,7 +96,7 @@ jobs:
           value = {
               'schema': 'hepta.hia.native-continuation-caller-ci-outcomes.v1',
               'expected_head': os.environ['HIA_EXPECTED_HEAD'],
-              'source_profile': 'native-main1935-stage46',
+              'source_profile': 'native-main1941-stage46',
               'original_plan': {'total': 183, 'retained': 117, 'current': 66},
               'steps': {name: {key: row.get(key) for key in ('outcome', 'conclusion')}
                         for name, row in steps.items()},
@@ -225,7 +225,7 @@ jobs:
           }, indent=2) + '\n')
           print(json.dumps({'source': identity, 'original_root_count': len(rows)}))
           PY
-      - name: Require the sealed current 1935-source stage46 preparation profile
+      - name: Require the sealed current 1941-source stage46 preparation profile
         id: profile
         shell: bash
         run: |
@@ -239,7 +239,7 @@ jobs:
           root = Path(os.environ['HIA_DERIVATION'])
           selected = json.loads((root / 'source-profile.json').read_bytes())
           assert selected['profile'] == os.environ['HIA_NATIVE_PROFILE']
-          assert selected['source_count'] == 1935 and selected['cold_source_count'] == 1934
+          assert selected['source_count'] == 1941 and selected['cold_source_count'] == 1940
           release = selected['release']
           assert release['stages'] == 46 and release['publications'] == 169
           assert release['catalog_profile'] == 'current-native-enum-workspace-forty-six'
@@ -343,12 +343,12 @@ jobs:
           assert seeds['passed'] is True and len(seeds['sources']) == 16 and len(seeds['invocations']) == 61
           assert seeds['target_or_successor_compiler_used'] is False
           assert prep['passed'] is True and prep['base_commit'] == os.environ['HIA_EXPECTED_HEAD']
-          assert prep['source_count'] == 1935 and prep['changed_sources'] == []
+          assert prep['source_count'] == 1941 and prep['changed_sources'] == []
           assert prep['changed_development_artifacts'] == []
           assert prep['phase_count'] == 60 and prep['qualification_nodes'] == 479890
           assert prep['whole_cold_qualified'] is False and prep['whole_native_delivery_qualified'] is False
           assert captured['authority_profile'] == {
-              'name': os.environ['HIA_NATIVE_PROFILE'], 'paths': 1935,
+              'name': os.environ['HIA_NATIVE_PROFILE'], 'paths': 1941,
               'complete_authority': pin((source / current.AUTHORITY).read_bytes()),
           }
           assert captured['source_before'] == captured['source_after'] == identity
@@ -466,7 +466,7 @@ jobs:
           value = json.loads((root / 'native-continuation-publication-binding.json').read_bytes())
           assert value['passed'] is True
           assert value['source_profile'] == os.environ['HIA_NATIVE_PROFILE']
-          assert value['native_source_count'] == 1935
+          assert value['native_source_count'] == 1941
           assert value['complete_publication_member_count'] == 13 and value['native_product_count'] == 10
           assert value['source_before'] == value['source_after'] == json.loads(
               (root / 'source-identity.json').read_bytes())
@@ -528,7 +528,7 @@ jobs:
               'schema': 'hepta.hia.native-continuation-derivation-ci-outcomes.v1',
               'expected_head': os.environ['HIA_EXPECTED_HEAD'],
               'source_profile': os.environ['HIA_NATIVE_PROFILE'],
-              'required_current_domain': {'native_sources': 1935, 'cold_sources': 1934,
+              'required_current_domain': {'native_sources': 1941, 'cold_sources': 1940,
                                           'release_stages': 46, 'release_publications': 169},
               'current_caller_job_result': os.environ['HIA_CALLER_RESULT'],
               'steps': {name: {key: row.get(key) for key in ('outcome', 'conclusion')}
