@@ -310,4 +310,19 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    # A -c owner can use run_module(..., run_name='__main__') without
+    # registering this execution in sys.modules. In that case the registered
+    # __main__ belongs to the owner. Run the checked author as a regular module
+    # so every checked function owns the actual registered globals dictionary.
+    if vars(sys.modules[__name__]) is globals():
+        main()
+    else:
+        require(__spec__ is not None and __spec__.name == MODULE
+                and __package__ == 'tools' and MODULE not in sys.modules,
+                'fresh isolated author invocation required')
+        from tools import hia_native_continuation_idempotent_author as author
+        require(sys.modules.get(MODULE) is author
+                and Path(author.__file__).resolve(strict=True) == ROOT / SELF
+                and author.EXECUTED_SOURCE == EXECUTED_SOURCE,
+                'author module does not match its launch source')
+        author.main()

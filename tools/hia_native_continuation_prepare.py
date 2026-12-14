@@ -411,6 +411,34 @@ def _export_calls(original, root, producer):
     return tuple(selected)
 
 
+def _current_export_calls(original, root, producer):
+    """Extend the retained eleven calls at the two explicit compiler binding points."""
+    before = _export_calls(original, root, producer)
+    result = []
+    for row in before:
+        result.append(row)
+        label = row[0]
+        if label in ('release-stage-recipes', 'release-stage-recipes-check'):
+            check = label.endswith('-check')
+            result.append(('current-compiler-release-bindings' + ('-check' if check else ''),
+                           'tools.hia_current_shared_stage_binding',
+                           ['--root', str(root)] + ([] if check else ['--write'])))
+    require(len(result) == 13 and tuple(result[:2] + result[3:10] + result[11:]) == before,
+            'complete current export call planner inverse differs')
+    return tuple(result)
+
+
+def _export_planner(preparation):
+    # Select by the independently captured preparation identity, never the
+    # submitted receipt length. An explicit current preparation cannot fall back.
+    identity = (preparation.PROFILE, preparation.RECORD, preparation.SCHEMA)
+    if identity == (PROFILE, 'native_continuation_source_composition', SELECTION_SCHEMA):
+        return _current_export_calls
+    require(identity == (workspace.PROFILE, workspace.RECORD, workspace.SCHEMA),
+            'unknown export call planner preparation profile')
+    return _export_calls
+
+
 def _export_expected_calls_program(raw):
     name = 'tools/export_hia_scalar_workspace_bootstrap.py'
     require(source.pin(raw) == source.pair(PARENTS[name]),
@@ -445,7 +473,7 @@ def _select_export_calls(module, raw):
             and '_continuation_export_calls' not in vars(module),
             'export call planner was already selected')
     module._continuation_original_expected_calls = original
-    module._continuation_export_calls = _export_calls
+    module._continuation_export_calls = _export_planner(module.preparation)
     exec(compile(program, '<native-continuation-export-calls>',
                  'exec', dont_inherit=True), vars(module))
 
@@ -464,7 +492,7 @@ def _checked_export_function(module, actual, expected, raw):
             and actual.__defaults__ is None and actual.__kwdefaults__ is None
             and actual.__closure__ is None
             and workspace.loaded._code_shape(actual.__code__) == workspace.loaded._code_shape(chosen[0])
-            and getattr(module, '_continuation_export_calls', None) is _export_calls,
+            and getattr(module, '_continuation_export_calls', None) is _export_planner(module.preparation),
             'complete selected export call planner differs')
     original = getattr(module, '_continuation_original_expected_calls', None)
     require(type(original) is FunctionType and original.__globals__ is vars(module)

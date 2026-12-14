@@ -28,7 +28,7 @@ def deflate(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
         if limit >= 3:
             recent = word(w, 4 * hash_triple(s, start))
             probes = 0
-            while recent != 0 and start + 1 - recent <= 32768 and probes < 48 and count < limit:
+            while recent != 0 and start + 1 - recent <= 32768 and probes < 128 and count < limit:
                 match = recent - 1
                 if byte(s, match + count) == byte(s, start + count):
                     run = 0

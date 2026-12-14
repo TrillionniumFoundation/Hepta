@@ -19,6 +19,7 @@ if __package__ in (None, ''):
 from tools import hia_current_compiler_source_successor as compiler
 from tools import hia_current_release_toolchain_binding as previous
 from tools import hia_current_public_proof_binding as proof
+from tools import hia_current_generation_sidecar_binding as sidecar
 from tools import hia_current_ndu_compiler_binding as ndu
 from tools import hia_current_llvm_component_identity as component
 from tools import hia_current_llvm_public_component_layout as layout
@@ -26,7 +27,7 @@ from tools import qualify_hia_current_shared_source_stages as observer
 
 SELF = 'tools/hia_current_shared_stage_binding.py'
 PROFILE = 'docs/HIA_CURRENT_SHARED_STAGE_BINDING_V1.json'
-PROFILE_PIN = {'bytes': 44512, 'sha256': 'f416c8c4368ddb4b7caa54e454a06502b1045e832ca232516883c706a9af9087'}
+PROFILE_PIN = {'bytes': 44512, 'sha256': 'db71b182fa10d0103c4e7e6d1e0dd7fdb8000214a6a79236138fd44eb2594655'}
 PROFILE_NAME = 'current-compiler-shared-stages-v102'
 OBSERVATION = 'docs/HIA_CURRENT_SHARED_STAGES_NATIVE_V1.json'
 OBSERVATION_PIN = {'bytes': 1257286, 'sha256': '704556818083e9266623b7d40d0a36850bfb39b9a6c3ae579bf88c311197d9e9'}
@@ -301,6 +302,10 @@ def load_profile(root=ROOT):
 
 def bind_graph(raw, stage, *, profile, compiler_profile, proof_profile):
     require(stage in previous.STAGES, 'stage outside the original fourteen graphs')
+    if stage == sidecar.STAGE:
+        require(stage not in STAGES and stage not in proof.STAGES and previous.graph_path(stage) == sidecar.GRAPH,
+                'sidecar stage must retain a distinct binding')
+        return sidecar.selected_graph(raw, compiler_profile=compiler_profile)
     if stage in STAGES and pin(raw) == profile['graphs'][stage]['after']:
         raw = predecessor(raw, stage, profile=profile)
     if stage == 'llvm_public' and pin(raw) == component.CURRENT_GRAPH:
@@ -312,6 +317,8 @@ def bind_graph(raw, stage, *, profile, compiler_profile, proof_profile):
 
 
 def git_predecessor(raw, stage, *, profile, compiler_profile, proof_profile):
+    if stage == sidecar.STAGE:
+        return sidecar.git_predecessor(raw, compiler_profile=compiler_profile)
     current = bind_graph(raw, stage, profile=profile,
         compiler_profile=compiler_profile, proof_profile=proof_profile)
     if stage in STAGES:
@@ -326,7 +333,9 @@ def prepare(root=ROOT, *, write=False):
     root = Path(root)
     profile = load_profile(root)
     compiler_profile, proof_profile = previous.load_profile(root), proof.load_profile(root)
+    sidecar_profile = sidecar.load_profile(root)
     names = {SELF, PROFILE, OBSERVATION, *profile['retained_inputs'],
+        sidecar.SELF, sidecar.PROFILE, sidecar.OBSERVATION, *sidecar_profile['retained_inputs'],
         *profile['physical_native_inputs'], *proof_profile['retained_inputs'],
         proof.SELF, proof.PROFILE, proof.OBSERVATION, proof.CALLS, proof.DECLARATION,
         compiler.SELF, compiler.FIXTURE, compiler.CONSTRUCTION, previous.SELF, previous.PROFILE,
@@ -348,12 +357,14 @@ def prepare(root=ROOT, *, write=False):
             'explicit current shared-stage preparation required')
     require(all(compiler._read(root / name) == row for name, row in captured.items())
         and all(compiler._read(root / name) == before for name, before, _ in prepared)
+        and sidecar.load_profile(root) == sidecar_profile
         and load_profile(root) == profile, 'complete input changed before publication')
     if write:
         for name, before, after in prepared:
             if before[0] != after:
                 (root / name).write_bytes(after)
     require(all(compiler._read(root / name)[0] == after for name, _, after in prepared)
+        and sidecar.load_profile(root) == sidecar_profile
         and all(compiler._read(root / name) == row for name, row in captured.items())
         and load_profile(root) == profile, 'complete publication or retained input changed')
     return {'schema': 'hepta.hia.current-shared-stage-preparation.v1',
