@@ -1,0 +1,285 @@
+{
+  "actual_component_capture_count": 2209,
+  "boundary": {
+    "bytes": 2583,
+    "sha256": "55ba254fbf56cec84af976704292bb6dc5ffb022f2720a4917a172ef46be3f99"
+  },
+  "canonical_asset_count": 13,
+  "checks": {
+    "cleanup_complete": true,
+    "complete_private_git_unchanged": true,
+    "complete_source_unchanged": true,
+    "inner_freeze_passed": true,
+    "metadata_deadline": true,
+    "original_owner_source_unchanged": true,
+    "owned_completed": true,
+    "qualification_not_transferred": true,
+    "returncodes_zero": true,
+    "same_exact_source": true
+  },
+  "cleanup_seconds": 3,
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "clone",
+        "--no-local",
+        "--no-hardlinks",
+        "--no-checkout",
+        "--single-branch",
+        "--",
+        "file:///home/qq/hia-audit-38b4-20261213/current-parent-leaves-a16-materialized-v2-38b4/Hepta",
+        "/home/qq/hia-audit-38b4-20261213/current-observed-source-author-a17-38b4/Hepta"
+      ],
+      "elapsed_seconds": 4.265807216055691,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 97,
+        "sha256": "c6c7f0aa1c34ec8be527b7fbc87cf2b42b5d3f29cc89cbc88a9394a331e4bd7d"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timeout_seconds": 90
+    },
+    {
+      "argv": [
+        "git",
+        "--no-optional-locks",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/current-observed-source-author-a17-38b4/Hepta",
+        "fsck",
+        "--connectivity-only",
+        "--strict",
+        "--no-reflogs",
+        "85917c9980945789b751c1f4108c488a9cda767c"
+      ],
+      "elapsed_seconds": 0.08863777481019497,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timeout_seconds": 30
+    },
+    {
+      "argv": [
+        "git",
+        "-c",
+        "core.fsmonitor=false",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/current-observed-source-author-a17-38b4/Hepta",
+        "checkout",
+        "--detach",
+        "85917c9980945789b751c1f4108c488a9cda767c"
+      ],
+      "elapsed_seconds": 1.580773745663464,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 203,
+        "sha256": "6ff2a1161a1d8a0e5ab135502a990dedfb5ada53aee0f046bfc39103671579e4"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timeout_seconds": 30
+    }
+  ],
+  "elapsed_seconds": 9.65791165549308,
+  "exception": null,
+  "git_bytes_and_physical_unchanged": true,
+  "git_clean": true,
+  "git_custody": {
+    "all_git_files_regular_single_link": true,
+    "alternates": false,
+    "private_common_directory": "/home/qq/hia-audit-38b4-20261213/current-observed-source-author-a17-38b4/Hepta/.git",
+    "private_git_directory": "/home/qq/hia-audit-38b4-20261213/current-observed-source-author-a17-38b4/Hepta/.git"
+  },
+  "head": "85917c9980945789b751c1f4108c488a9cda767c",
+  "inner_exception": null,
+  "inner_freeze_pin": {
+    "bytes": 4029,
+    "sha256": "802bb2eedf67bce07a6016b791a926d82817b3427d07a5e2695ca87b9d0a8a98"
+  },
+  "materialization_budget_seconds": 240,
+  "materialization_seconds": 9.433295325376093,
+  "native_authority_paths": 1889,
+  "native_calls": 0,
+  "native_contract_file_count": 1888,
+  "new_component_executed": false,
+  "old_attempt": {
+    "idempotency_key": "verification-platform-a15-117710ef-source-freeze-v1-20261214-38b4",
+    "original_directory_written": false,
+    "replayed": false,
+    "request_git_blob": "1d0e33394d7206bbd6eabb9b51037d8a3447705c",
+    "session_id": "dpty-49f56442b8dc1f8cbc81fdfdd989ba2cbd1192fa0dcbd5d70b55d170044b0381",
+    "terminal_known": false
+  },
+  "ordinary_qualified": false,
+  "original_cold_manifest_count": 1889,
+  "outer_operator_timeout_seconds": 270,
+  "owner": {
+    "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+    "cleanup": {
+      "attempted": true,
+      "complete": true,
+      "deadline_exceeded": false,
+      "elapsed_ns": 15923224,
+      "errors": [],
+      "leader_reaped": true,
+      "observed_echild": true,
+      "remaining_direct_children": [],
+      "started_ns": 4293500272104798
+    },
+    "cleanup_seconds": 3,
+    "direct_and_adopted_children": [
+      {
+        "pgid": 1442313,
+        "pid": 1442314,
+        "ppid": 1442313,
+        "sid": 1442313,
+        "start_ticks": 429349077
+      }
+    ],
+    "event_overflow": false,
+    "events": [
+      {
+        "kind": "qualification_started",
+        "monotonic_ns": 4293490772038010,
+        "pid": 1442314
+      },
+      {
+        "kind": "owned_child_observed",
+        "monotonic_ns": 4293490772066699,
+        "pgid": 1442313,
+        "pid": 1442314,
+        "ppid": 1442313,
+        "sid": 1442313,
+        "start_ticks": 429349077
+      },
+      {
+        "kind": "qualification_exit_observed",
+        "monotonic_ns": 4293500272101319,
+        "pid": 1442314,
+        "si_code": 1,
+        "si_status": 0
+      },
+      {
+        "kind": "owned_child_reaped",
+        "monotonic_ns": 4293500281090029,
+        "pid": 1442314,
+        "returncode": 0,
+        "start_ticks": 429349077
+      }
+    ],
+    "exit_observed_before_deadline": true,
+    "historical_descendant_inventory_complete": false,
+    "implementation_sha256": "65a4e0454f6cc873f7ba45964cb790381ff7199a118e2c132123a771fc884544",
+    "interrupted_signals": [],
+    "parent_pid": 1442310,
+    "platform": "linux",
+    "qualification_pid": 1442314,
+    "qualification_seconds": 240,
+    "qualification_started": true,
+    "receipt_sha256": "be89491899fc3ed47153861d7df536d4c10ae39ed78dc40e630adeb19d2ec6fd",
+    "reference_fixture_owner_profile": {
+      "changed_declarations": [
+        "SCHEMA",
+        "QUALIFICATION_SECONDS"
+      ],
+      "cleanup_seconds": 3,
+      "complete_byte_inverse_verified": true,
+      "complete_original_owner": {
+        "bytes": 17601,
+        "path": "/home/qq/hia-audit-38b4-20261213/current-parent-leaves-a16-materialized-v2-38b4/Hepta/tools/hia_selfhost_process_owner.py",
+        "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2"
+      },
+      "ordinary_cold_budget_seconds": 180,
+      "original_function_count": 12,
+      "profile": "hepta.hia.reference-fixture-process-owner.v1",
+      "profile_source": {
+        "bytes": 7382,
+        "path": "/home/qq/hia-audit-38b4-20261213/current-parent-leaves-a16-materialized-v2-38b4/Hepta/tools/hia_reference_fixture_process_owner.py",
+        "sha256": "65a4e0454f6cc873f7ba45964cb790381ff7199a118e2c132123a771fc884544"
+      },
+      "qualification_seconds": 1830,
+      "schema": "hepta.hia.reference-fixture-owner-source.v1",
+      "selected_complete_source": {
+        "bytes": 17611,
+        "sha256": "3a22964881b91ea9c581bdca891b4ec5f3614ea9a9969dc3cfd179aaf3c54bfd"
+      },
+      "whole_native_delivery_qualified": false
+    },
+    "request_sha256": "53972f17fec23a72cd2afbba53a6138c7797ef634c61ae8a05f1700952ea519d",
+    "returncode": 0,
+    "schema": "hepta.hia.reference-fixture-process-owner.v1",
+    "status": "OWNED_PROCESS_COMPLETED",
+    "subreaper_enabled": true,
+    "supervisor_pid": 1442313,
+    "supervisor_returncode": 0,
+    "timed_out": false
+  },
+  "owner_source_relation": {
+    "changed_declarations": [
+      "SCHEMA",
+      "QUALIFICATION_SECONDS"
+    ],
+    "cleanup_seconds": 3,
+    "complete_byte_inverse_verified": true,
+    "complete_original_owner": {
+      "bytes": 17601,
+      "path": "/home/qq/hia-audit-38b4-20261213/current-parent-leaves-a16-materialized-v2-38b4/Hepta/tools/hia_selfhost_process_owner.py",
+      "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2"
+    },
+    "ordinary_cold_budget_seconds": 180,
+    "original_function_count": 12,
+    "profile": "hepta.hia.reference-fixture-process-owner.v1",
+    "profile_source": {
+      "bytes": 7382,
+      "path": "/home/qq/hia-audit-38b4-20261213/current-parent-leaves-a16-materialized-v2-38b4/Hepta/tools/hia_reference_fixture_process_owner.py",
+      "sha256": "65a4e0454f6cc873f7ba45964cb790381ff7199a118e2c132123a771fc884544"
+    },
+    "qualification_seconds": 1830,
+    "schema": "hepta.hia.reference-fixture-owner-source.v1",
+    "selected_complete_source": {
+      "bytes": 17611,
+      "sha256": "3a22964881b91ea9c581bdca891b4ec5f3614ea9a9969dc3cfd179aaf3c54bfd"
+    },
+    "whole_native_delivery_qualified": false
+  },
+  "parent": "bf422a3345b003607993299faf309d911556fbba",
+  "passed": true,
+  "physical_map": {
+    "bytes": 2077945,
+    "sha256": "baadbd468cc2714c617f77dd07685fe571225f224b63df759732e07e6d723bfb"
+  },
+  "physical_source_bytes_unchanged_during_freeze": true,
+  "previous_attempt": {
+    "exit_code": 1,
+    "job_id": "1a27520d165-10ced-19be1",
+    "original_directory_written": false,
+    "reason": "original A16 complete115 source gate inner900+3 timeout",
+    "replayed": false,
+    "result_sha256": "1b3a65941d7361d9b057de8552f7aa908b6c675d70439d171709f776883786c6",
+    "state": "failed"
+  },
+  "schema": "hepta.audit.a17-exact-object-source-materialization.v1",
+  "source_budget_seconds": 900,
+  "source_gate_expected": 117,
+  "source_map": {
+    "bytes": 1395405,
+    "sha256": "730857472db2ee0f305202e469e5ceb8b6b1565369c06f3db4548f908306ea00"
+  },
+  "source_only_materialization": true,
+  "source_tests_executed": false,
+  "tracked": 11027,
+  "tree": "ec0d7ec6ad3bfe6830fcd2c22964d85479dee770"
+}

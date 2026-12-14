@@ -1,0 +1,33 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/native-keyword-current-616618-contract-source-v1/tools/generate_hia_ndu_package_members.py", line 372, in <module>
+    main()
+    ~~~~^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/native-keyword-current-616618-contract-source-v1/tools/generate_hia_ndu_package_members.py", line 361, in main
+    raw = render_assembly(document(profile=args.profile)).encode("ascii")
+                          ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/native-keyword-current-616618-contract-source-v1/tools/generate_hia_ndu_package_members.py", line 336, in document
+    nodes = ast.parse(source_program(root, profile=profile)).body
+                      ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/native-keyword-current-616618-contract-source-v1/tools/generate_hia_ndu_package_members.py", line 205, in source_program
+    rows = inventory(root, profile=profile)
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/native-keyword-current-616618-contract-source-v1/tools/generate_hia_ndu_package_members.py", line 71, in inventory
+    raise ValueError("the selected exact whole NDU contract changed")
+ValueError: the selected exact whole NDU contract changed
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys,runpy;sys.path.insert(0,'/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/native-keyword-current-616618-contract-source-v1');sys.argv=['tools.generate_hia_native_worker_sources']+ ['--native-source-authority', '/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/native-keyword-current-616618-contract-source-v1/docs/HIA_NATIVE_SOURCE_AUTHORITY.json'];runpy.run_module('tools.generate_hia_native_worker_sources',run_name='__main__')
+                                                                                                                                                                                                                                                                                                                                                                                                          ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 229, in run_module
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/native-keyword-current-616618-contract-source-v1/tools/generate_hia_native_worker_sources.py", line 57, in <module>
+    main()
+    ~~~~^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/native-keyword-current-616618-contract-source-v1/tools/generate_hia_native_worker_sources.py", line 50, in main
+    subprocess.run(command, cwd=ROOT, check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python', '-m', 'tools.generate_hia_ndu_package_members']' returned non-zero exit status 1.
