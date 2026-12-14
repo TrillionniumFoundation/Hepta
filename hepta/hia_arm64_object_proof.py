@@ -82,9 +82,16 @@ def source_identity(budget=None):
     budget = validator.Budget() if budget is None else budget
     cli = _agent_resource_path(CLI_RESOURCE).resolve(strict=True)
     capture = lambda path: validator.capture_regular(path, 8 * 1024 * 1024, budget)
-    return {"checker": validator._checker_identity(budget),
-            "owner": {"tool": capture(cli), "process_capture": capture(Path(clang_capture.__file__).resolve()),
-                      "validation_owner_helpers": capture(Path(validator.__file__).resolve())},
+    checker = validator._checker_identity(budget)
+    capture_path = Path(clang_capture.__file__).resolve()
+    owner = {"tool": capture(cli), "process_capture": capture(capture_path),
+             "validation_owner_helpers": capture(Path(validator.__file__).resolve())}
+    helper = ("windows_capture.py" if os.name == "nt" else
+              "darwin_capture.py" if sys.platform == "darwin" else None)
+    if helper is not None:
+        owner["platform_process_capture"] = {
+            "file": helper, **capture(capture_path.with_name(helper))}
+    return {"checker": checker, "owner": owner,
             "adapter": capture(Path(__file__).resolve()), "cli_path": str(cli),
             "import_locations": import_locations()}
 
@@ -273,7 +280,7 @@ def run(store, core_bytes, object_bytes, binding, *, timeout_ms, budget=None):
         owner.update(timeout_seconds=outer_timeout, cleanup_budget_seconds=3.0)
         started = time.monotonic()
         try:
-            completed = clang_capture.run_bounded(argv, cwd=str(workspace), env=dict(os.environ),
+            completed = clang_capture.run_bounded(argv, cwd=str(workspace),
                 timeout=outer_timeout, stdout_limit=65536, stderr_limit=131072)
         except Exception as exc:
             failure = getattr(exc, "capture", None)
