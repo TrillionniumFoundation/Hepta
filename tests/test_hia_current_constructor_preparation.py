@@ -460,13 +460,28 @@ class CurrentConstructorPreparationSourceTests(unittest.TestCase):
         self.assertEqual(set(registration.current), set(current.REGISTRATION_RELATIONS))
         for name, actual in registration.current.items():
             with self.subTest(registration=name):
-                earlier = current.registration_project(name, actual, inverse=True)
-                self.assertEqual(current.registration_project(name, earlier, inverse=False), actual)
+                a9 = registration.a9_comparison_read(name)
+                if name in current.unified_source.RELATIONS:
+                    row = registration.unified_relation["source_relations"][name]
+                    self.assertEqual(current.unified_source.predecessor(
+                        actual, name, registration.unified_relation), a9)
+                    self.assertEqual(current.unified_source.splice.project(
+                        a9, row, reverse=False), actual)
+                    with self.assertRaises(ValueError):
+                        current.registration_project(name, actual, inverse=True)
+                else:
+                    self.assertEqual(a9, actual)
+                earlier = current.registration_project(name, a9, inverse=True)
+                self.assertEqual(current.registration_project(name, earlier, inverse=False), a9)
                 self.assertEqual(registration.comparison_read(name), earlier)
                 self.assertEqual(selected.read(name), actual)
                 changed = actual[:-1] + bytes((actual[-1] ^ 1,))
                 with self.assertRaises(ValueError):
                     current.registration_project(name, changed, inverse=True)
+                if name in current.unified_source.RELATIONS:
+                    with self.assertRaises(ValueError):
+                        current.unified_source.predecessor(
+                            changed, name, registration.unified_relation)
         self.assertFalse(registration.record()["comparison_is_current_physical_source"])
 
     def test_current_root_reader_owns_actual_buffers(self):
