@@ -27,7 +27,7 @@ HEAD = '28ec0d98e8337b22062c7bf6184d5e352e3c9fae'
 TREE = '0523829962b17947e18a486cf0cf501cc886d010'
 PROFILE = 'current-composition-ndu-v1'
 SOURCE_PHASE_PROFILE = 'current-source-length-frame-v1'
-RUNNER_BRANCH = 'audit/hia-unified-28ec-generation-actions-38b4-v1'
+RUNNER_BRANCH = 'audit/hia-unified-28ec-generation-actions-38b4-v2'
 RUNNER_FILES = ('.github/workflows/hia-unified-generation-28ec.yml', 'observe_native_prepare.py', 'normal-plan.json')
 SUPPLIER_COMMIT = '9dd7c6befa3f82e305783497b6093e68259e0da9'
 SUPPLIER_PREFIX = 'docs/audit/evidence/native-060-actions-preseed-inputs-38b4/'
@@ -363,9 +363,24 @@ def tracked_keyword_registration(initial):
         raw, info = ordinary(SOURCE / name)
         require(blob(raw) == names[name]["git_blob"] and stat.S_IMODE(info.st_mode) == 0o644,
                 "tracked keyword output differs from initial public source")
-        require(name in hosted and native["paths"].count(name) == 1 and
-                manifest.count("include " + name) == 1,
-                "keyword output lacks its original complete registration")
+        require(name in hosted and native["paths"].count(name) == 1,
+                "keyword output lacks source/native registration: " + name)
+        count = manifest.count("include " + name)
+        if name in KEYWORD_PATHS[3:]:
+            require(count == 1, "v2 keyword output lacks its original explicit manifest entry: " + name)
+        else:
+            # The original v4 three-registration predicate covered only new v2 outputs.
+            # Legacy outputs remain exact tracked inputs in SOURCE_FILES and native authority.
+            require(count == 0, "fixed legacy explicit-manifest state changed: " + name)
+    report["keyword_registration_domains"] = {
+        "legacy": {name: {"tracked": True, "source_files": True, "native_authority_count": 1,
+                         "explicit_manifest_count": 0, "v4_manifest_requirement": False}
+                   for name in KEYWORD_PATHS[:3]},
+        "v2": {name: {"tracked": True, "source_files": True, "native_authority_count": 1,
+                     "explicit_manifest_count": 1, "v4_manifest_requirement": True}
+               for name in KEYWORD_PATHS[3:]},
+        "complete_registration_bytes_must_match_before_and_after": True,
+        "complete_sdist_qualification_claimed": False}
     return resources
 
 def author_call(label, argv):
