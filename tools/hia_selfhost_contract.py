@@ -5188,6 +5188,12 @@ SOURCE_FILES = (
     'tools/qualify_hia_current_ndu_compiler_binding.py',
     'docs/HIA_CURRENT_NDU_COMPILER_CONSTRUCTION_V1.json',
     'docs/HIA_CURRENT_NDU_COMPILER_NATIVE_CALLS_V1.json',
+    'docs/HIA_CURRENT_NDU_COMPILER_BINDING_V1.json',
+    'docs/HIA_CURRENT_NDU_PACKAGE_POLICY_V1.json',
+    'tests/test_hia_current_ndu_compiler_binding.py',
+    'tools/generate_hia_current_ndu_compiler_binding.py',
+    'tools/hia_current_ndu_compiler_binding.py',
+    'tools/qualify_hia_current_ndu_package_policy.py',
 )
 
 

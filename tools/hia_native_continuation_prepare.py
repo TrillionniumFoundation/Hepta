@@ -307,6 +307,14 @@ def _continuation_retained_read(capture):
     return selected.retained
 
 
+def _continuation_current_ndu_policy(previous, capture):
+    from tools import hia_current_ndu_compiler_binding as ndu
+    require(ndu.PROFILE_NAME == 'current-compiler-v100', 'explicit current NDU compiler profile differs')
+    result = ndu.select_policy(previous, capture.take)
+    capture.verify()
+    return result
+
+
 def _capture():
     require(Path(__file__).resolve(strict=True) == ROOT / SELF
             and (ROOT / SELF).read_bytes() == EXECUTED_SOURCE,
@@ -567,7 +575,7 @@ def preparation():
     selected = relation(capture.take)
     catalog_pins, author_pins = _initial_pins(capture, selected)
     raw = _parent(workspace, capture.take)
-    module = encoder._execute(preparation_program(raw, selected), name='tools._scalar_leaf_preparation', path=ROOT / SELF, additions={'_leaf_catalog_pins': _catalog_pins, '_leaf_author_pins': _author_pins, '_leaf_catalogs': _catalogs, '_leaf_authority': _authority, '_leaf_cold_catalog': _cold_catalog, '_leaf_relation_pin': _relation_pin, '_continuation_retained_read': _continuation_retained_read, '_continuation_catalog_pins': catalog_pins, '_continuation_author_pins': author_pins, '_continuation_worker_edits': idempotent.worker_edits, '_continuation_preparation_edits': idempotent.preparation_edits, '_continuation_construction_function': idempotent.construction_function, '_continuation_compiler_graph': compiler.graph})
+    module = encoder._execute(preparation_program(raw, selected), name='tools._scalar_leaf_preparation', path=ROOT / SELF, additions={'_leaf_catalog_pins': _catalog_pins, '_leaf_author_pins': _author_pins, '_leaf_catalogs': _catalogs, '_leaf_authority': _authority, '_leaf_cold_catalog': _cold_catalog, '_leaf_relation_pin': _relation_pin, '_continuation_retained_read': _continuation_retained_read, '_continuation_catalog_pins': catalog_pins, '_continuation_author_pins': author_pins, '_continuation_worker_edits': idempotent.worker_edits, '_continuation_preparation_edits': idempotent.preparation_edits, '_continuation_construction_function': idempotent.construction_function, '_continuation_compiler_graph': compiler.graph, '_continuation_current_ndu_policy': _continuation_current_ndu_policy})
     require(module.PROFILE == PROFILE and module.MODULE == MODULE and (module.SELF == SELF) and (module.TEST == TEST), 'selected preparation public identity differs')
     capture.verify()
     return module
@@ -655,7 +663,22 @@ def preparation_program(raw, selected=None):
             == ast.dump(ast.parse('_leaf_relation_pin()', mode='eval').body, include_attributes=False),
             'complete original physical relation record differs')
     new.values[at] = ast.parse('_leaf_relation_pin(self.capture)', mode='eval').body
+    require('current_ndu_compiler_profile' not in keys, 'current NDU profile record already exists')
+    new.keys.append(ast.Constant('current_ndu_compiler_profile'))
+    new.values.append(ast.Constant('current-compiler-v100'))
     edits.append((old, new))
+    for before, after in (
+        ('self.capture.take(constructor.ndu.PACKAGE_POLICY) == policy',
+         'self.capture.take(constructor.ndu.PACKAGE_POLICY) == _continuation_current_ndu_policy(policy, self.capture)'),
+        ('path = ROOT / constructor.ndu.PACKAGE_POLICY',
+         'raw, path = _continuation_current_ndu_policy(raw, capture), ROOT / constructor.ndu.PACKAGE_POLICY'),
+    ):
+        left, right = (ast.parse(value).body[0] for value in (before, after))
+        if isinstance(left, ast.Expr):
+            left, right = left.value, right.value
+        require(sum(ast.dump(node, include_attributes=False) == ast.dump(left, include_attributes=False)
+                    for node in ast.walk(tree)) == 1, 'one complete retained NDU comparison or author boundary required')
+        edits.append((left, right))
     calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)
              and isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name)
              and node.func.value.id == 'constructor'
