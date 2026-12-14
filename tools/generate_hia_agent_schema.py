@@ -105,6 +105,12 @@ def string_length(w:mutbuf, start:u64, size:u64) -> u64:
         index = index + 1
     return count
 
+def schema_string_choices(w:mutbuf, node:u64, choices:u64) -> u64:
+    if get(w, node) != 4:
+        return 0
+    symbol = value_symbol(w, get(w, node + 24), get(w, node + 32))
+    return (choices >> symbol) & 1
+
 def digits(w:mutbuf, start:u64, size:u64) -> u64:
     index = 0
     while index < size:
@@ -326,7 +332,7 @@ def unique_strings(w:mutbuf, node:u64) -> u64:
 
 def table(name, entries):
     lines = [f'def {name}(w:mutbuf, start:u64, size:u64) -> u64:']
-    for offset in range(0, max(len(text) for _, text in entries), 8):
+    for offset in range(0, max((len(text) for _, text in entries), default=0), 8):
         lines += [f'    word_{offset} = 0', f'    if size > {offset}:',
                   f'        remaining = size - {offset}',
                   f'        word_{offset} = ascii_word(w, start + {offset}, choose(remaining > 8, 8, remaining))']
@@ -352,6 +358,9 @@ class Catalog:
     def add(self, schema):
         if type(schema) is not dict or set(schema) - KEYWORDS:
             raise ValueError(f'unsupported Agent input schema: {schema!r}')
+        if 'type' in schema and (type(schema['type']) is not str or schema['type'] not in
+                                 ('string', 'array', 'object', 'null', 'boolean', 'integer', 'number')):
+            raise ValueError('unsupported Agent input schema type')
         schema = {name: value for name, value in schema.items()
                   if name not in ('$schema', 'description', 'title')}
         key = json.dumps(schema, sort_keys=True, separators=(',', ':'))
@@ -378,7 +387,54 @@ class Catalog:
             add('return 0', depth + 1)
 
         def call(sub, node='node'):
+            # Exact literal-only schemas share a guarded HIA decision. This
+            # keeps the current catalog inside the unchanged native function
+            # and block bounds; additional constraints retain their full rule.
+            bare = {key: value for key, value in sub.items()
+                    if key not in ('$schema', 'description', 'title')}
+            kind = bare.get('type')
+            if 'type' in bare and type(kind) is not str:
+                raise ValueError('unsupported Agent input schema type')
+            if set(bare) == {'type'} and kind in TYPES:
+                return f'choose(get(w, {node}) == {TYPES[kind]}, 1, 0)'
+            if set(bare) <= {'type', 'const'} and 'const' in bare:
+                literal = bare['const']
+                if literal is None and kind in (None, 'null'):
+                    return f'choose(get(w, {node}) == 0, 1, 0)'
+                if type(literal) is bool and kind in (None, 'boolean'):
+                    return f'choose(get(w, {node}) == {2 if literal else 1}, 1, 0)'
+                values = [literal]
+            elif set(bare) <= {'type', 'enum'} and 'enum' in bare:
+                values = bare['enum']
+            else:
+                values = None
+            if (kind in (None, 'string') and type(values) is list and values
+                    and all(type(value) is str for value in values)):
+                choices = 0
+                for value in values:
+                    choices |= 1 << self.symbol(self.symbols, value)
+                return f'schema_string_choices(w, {node}, {choices})'
             return f'{self.add(sub)}(s, w, {node})'
+
+        def primitive_choices(values, node, target, depth=1, *, bitmap=False):
+            if (type(values) is not list or not values or len(values) >= 64
+                    or any(value is not None and type(value) not in (str, bool) for value in values)):
+                raise ValueError('unsupported primitive catalog choices')
+            add(f'literal_kind = get(w, {node})', depth)
+            add(f'{target} = 0', depth)
+            for index, value in enumerate(values):
+                if value is None or type(value) is bool:
+                    tag = 0 if value is None else 2 if value else 1
+                    selected = 1 << index if bitmap else 1
+                    add(f'{target} = choose(literal_kind == {tag}, {selected}, {target})', depth)
+            strings = [(index, self.symbol(self.symbols, value))
+                       for index, value in enumerate(values) if type(value) is str]
+            if strings:
+                add('if literal_kind == 4:', depth)
+                add(f'literal_symbol = value_symbol(w, get(w, {node} + 24), get(w, {node} + 32))', depth + 1)
+                for index, symbol in strings:
+                    selected = 1 << index if bitmap else 1
+                    add(f'{target} = choose(literal_symbol == {symbol}, {selected}, {target})', depth + 1)
 
         kind = schema.get('type')
         enum = schema.get('enum')
@@ -405,11 +461,16 @@ class Catalog:
         elif kind is not None:
             reject(f'get(w, node) != {TYPES[kind]}')
 
-        if type(schema.get('const')) is bool:
+        if 'const' in schema and 'enum' in schema:
+            raise ValueError('overlapping catalog literals')
+        if 'const' in schema and schema['const'] is None:
+            reject('get(w, node) != 0')
+        elif type(schema.get('const')) is bool:
             reject(f'get(w, node) != {2 if schema["const"] else 1}')
+        elif 'enum' in schema and any(value is None or type(value) is bool for value in schema['enum']):
+            primitive_choices(schema['enum'], 'node', 'literal_match')
+            reject('literal_match == 0')
         elif not numeric_enum and ('const' in schema or 'enum' in schema):
-            if 'const' in schema and 'enum' in schema:
-                raise ValueError('overlapping catalog literals')
             values = [schema['const']] if 'const' in schema else schema['enum']
             symbols = [self.symbol(self.symbols, text) for text in values]
             if kind != 'string':
@@ -509,7 +570,11 @@ class Catalog:
                 if 'items' in schema:
                     reject(call(schema['items'], 'record') + ' == 0', scope + 1)
                 if choice:
-                    add('bit = 1 << value_symbol(w, get(w, record + 24), get(w, record + 32))', scope + 1)
+                    if all(type(value) is str for value in items['enum']):
+                        add('bit = 1 << value_symbol(w, get(w, record + 24), get(w, record + 32))', scope + 1)
+                    else:
+                        primitive_choices(items['enum'], 'record', 'bit', scope + 1, bitmap=True)
+                        reject('bit == 0', scope + 1)
                     reject('(seen & bit) != 0', scope + 1)
                     add('seen = seen | bit', scope + 1)
                 if 'contains' in schema:
@@ -597,7 +662,7 @@ def source_program(raw, *, profile='input'):
     uri = b'hia://artifacts/'
     helpers = HELPERS.replace('URI_HEAD', str(int.from_bytes(uri[:8], 'little')))
     helpers = helpers.replace('URI_TAIL', str(int.from_bytes(uri[8:], 'little')))
-    if max(catalog.symbols.values()) >= 64:
+    if max(catalog.symbols.values(), default=0) >= 64:
         raise ValueError('catalog enum exceeds uniqueness bitmap')
     rules = [rule for _, rule in catalog.rules.values()]
     numeric = any('integer_between(' in rule for rule in rules)
@@ -612,6 +677,44 @@ def source_program(raw, *, profile='input'):
         helpers, extra, receipt, *rules, data_source(), decimal_program() if numeric else ''))
     return (source.replace('SCHEMA_AUXILIARY_BYTES', str(scratch))
             .replace('SCHEMA_MINIMUM_WORKSPACE', str(scratch + 128)))
+
+
+def share_constant_returns(program):
+    """Share identical constant exits while retaining all incoming arguments.
+
+    Only a single constant operation followed by its return is eligible.
+    Ordered parameter types and complete constant attributes must match;
+    effectful operations and every other block remain separate. Both the
+    original and shared documents pass the ordinary Core verifier.
+    """
+    from copy import deepcopy
+    from hepta.hia_program import verify_program
+    verify_program(program)
+    result = deepcopy(program)
+    for function in result['functions']:
+        owners, replacements = {}, {}
+        for block in function['blocks']:
+            if block['id'] == function['entry'] or len(block['ops']) != 1:
+                continue
+            operation = block['ops'][0]
+            if (operation['op'] != 'const' or operation['args'] or len(operation['out']) != 1
+                    or block['term'] != {'op': 'ret', 'values': [operation['out'][0]['name']]}):
+                continue
+            key = json.dumps([[item['type'] for item in block['params']],
+                              operation['out'][0]['type'], operation['attrs']], sort_keys=True)
+            if key in owners:
+                replacements[block['id']] = owners[key]
+            else:
+                owners[key] = block['id']
+        for block in function['blocks']:
+            term = block['term']
+            edges = ([term] if term['op'] == 'jump' else
+                     [term['then'], term['else']] if term['op'] == 'branch' else [])
+            for edge in edges:
+                edge['target'] = replacements.get(edge['target'], edge['target'])
+        function['blocks'] = [block for block in function['blocks'] if block['id'] not in replacements]
+    verify_program(result)
+    return result
 
 
 def document(raw=None, *, profile='input'):
@@ -631,8 +734,8 @@ def document(raw=None, *, profile='input'):
     module = {'input': SOURCE.stem, 'response': RESPONSE_SOURCE.stem,
               'verify': VERIFY_RESPONSE_SOURCE.stem, 'payload': PAYLOAD_SOURCE.stem,
               'plan': PLAN_SOURCE.stem}[profile]
-    return compact_authoring_cfg({'schema': 'hepta.hia.program.v8', 'module': module,
-                                  'functions': functions})
+    return share_constant_returns(compact_authoring_cfg({
+        'schema': 'hepta.hia.program.v8', 'module': module, 'functions': functions}))
 
 
 if __name__ == '__main__':

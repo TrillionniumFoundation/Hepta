@@ -125,7 +125,114 @@ class CurrentVerifiedRecordBootstrapSourceTests(unittest.TestCase):
                 self.assertEqual(replay, raw)
 
 
-CONSUMERS = [{'after': {'bytes': 6634, 'sha256': 'dba844acc61a0e3d4c28862da59a79fbb88c51efe820f88353f601811c8019b2'}, 'before': {'bytes': 6554, 'sha256': '0a5bbba9823165794e341a4d4dcd81eb7b49a27612dba7259d37fe46acaab0af'}, 'edits': [['    from tools.qualify_hia_verified_record_bootstrap import bootstrap\n', '    from tools.qualify_hia_current_verified_record_bootstrap import bootstrap, PROFILE as RECORD_SOURCE_PROFILE\n'], ['        compiler = bootstrap(output / "compiler")\n', '        compiler = bootstrap(output / "compiler", source_profile=RECORD_SOURCE_PROFILE)\n']], 'path': 'tools/qualify_hia_mcp_selfhost_profile.py'}, {'after': {'bytes': 10406, 'sha256': '16894aac965fbb9abdd2ab04d868716dda09d998cb13b320e93f17eeb15d8b92'}, 'before': {'bytes': 10326, 'sha256': 'b323a794ef585372ea616163faaa8e2f86d8837221f3f8e7c615dd4c7831cc82'}, 'edits': [['    from tools.qualify_hia_verified_record_bootstrap import bootstrap\n', '    from tools.qualify_hia_current_verified_record_bootstrap import bootstrap, PROFILE as RECORD_SOURCE_PROFILE\n'], ["        compiler = bootstrap(output / 'compiler')\n", "        compiler = bootstrap(output / 'compiler', source_profile=RECORD_SOURCE_PROFILE)\n"]], 'path': 'tools/qualify_hia_current_arm64_components.py'}, {'after': {'bytes': 7428, 'sha256': 'f829d8392cc7558d87f38a194e4346c5ca1b3315730726f040f53a721e3a128d'}, 'before': {'bytes': 7348, 'sha256': 'c2345b6b1ec096dd0bdd97d44096ff07cf0eae8fda511ce08367ae76cbc850de'}, 'edits': [['    from tools.qualify_hia_verified_record_bootstrap import bootstrap\n', '    from tools.qualify_hia_current_verified_record_bootstrap import bootstrap, PROFILE as RECORD_SOURCE_PROFILE\n'], ["        compiler = bootstrap(output / 'compiler')\n", "        compiler = bootstrap(output / 'compiler', source_profile=RECORD_SOURCE_PROFILE)\n"]], 'path': 'tools/qualify_hia_arm64_pipeline.py'}, {'after': {'bytes': 11472, 'sha256': '39bfae5437eb209e12b87c4e789b2470d5827ee0e38fa201455fffd7ef4f64f1'}, 'before': {'bytes': 11392, 'sha256': 'd195b2873e1b923d620423e528a7933a425d5092124f71a4f321c05bc0567acb'}, 'edits': [['    from tools.qualify_hia_verified_record_bootstrap import bootstrap\n', '    from tools.qualify_hia_current_verified_record_bootstrap import bootstrap, PROFILE as RECORD_SOURCE_PROFILE\n'], ['        compiler = bootstrap(output / "compiler")\n', '        compiler = bootstrap(output / "compiler", source_profile=RECORD_SOURCE_PROFILE)\n']], 'path': 'tools/qualify_hia_worker_compiler_product.py'}, {'after': {'bytes': 5796, 'sha256': 'a99ec04c909db0e25d5c36f989af8eddc888d8c2e87adb91fb8055eca4eb5a9b'}, 'before': {'bytes': 5716, 'sha256': '217c5df019bd5ed7f3c30183c37c2e6061a96f9163cc0879bc5090fe85d15490'}, 'edits': [['    from tools.qualify_hia_verified_record_bootstrap import bootstrap\n', '    from tools.qualify_hia_current_verified_record_bootstrap import bootstrap, PROFILE as RECORD_SOURCE_PROFILE\n'], ['        compiler = bootstrap(output / "compiler")\n', '        compiler = bootstrap(output / "compiler", source_profile=RECORD_SOURCE_PROFILE)\n']], 'path': 'tools/qualify_hia_worker_compiler_selection.py'}, {'after': {'bytes': 8392, 'sha256': '9c2a0acbfd35853aed84e7005ef919d5c3b7396ecd6041b35669282b776eb791'}, 'before': {'bytes': 8312, 'sha256': '9e007a8f49974c76f4f86b09a45166843201e8c2a83000d6fc7b40624e4d169b'}, 'edits': [['    from tools.qualify_hia_verified_record_bootstrap import bootstrap, CURRENT_COMPILER\n', '    from tools.qualify_hia_current_verified_record_bootstrap import bootstrap, CURRENT_COMPILER, PROFILE as RECORD_SOURCE_PROFILE\n'], ['        compiler = bootstrap(output / "compiler")\n', '        compiler = bootstrap(output / "compiler", source_profile=RECORD_SOURCE_PROFILE)\n']], 'path': 'tools/qualify_hia_mcp_job_bridge_current.py'}]
+CONSUMERS = [{'after': {'bytes': 6634, 'sha256': 'dba844acc61a0e3d4c28862da59a79fbb88c51efe820f88353f601811c8019b2'},
+  'before': {'bytes': 6554,
+             'sha256': '0a5bbba9823165794e341a4d4dcd81eb7b49a27612dba7259d37fe46acaab0af'},
+  'edits': [['    from tools.qualify_hia_verified_record_bootstrap import bootstrap\n',
+             '    from tools.qualify_hia_current_verified_record_bootstrap import bootstrap, PROFILE as '
+             'RECORD_SOURCE_PROFILE\n'],
+            ['        compiler = bootstrap(output / "compiler")\n',
+             '        compiler = bootstrap(output / "compiler", '
+             'source_profile=RECORD_SOURCE_PROFILE)\n']],
+  'path': 'tools/qualify_hia_mcp_selfhost_profile.py'},
+ {'after': {'bytes': 10406,
+            'sha256': '16894aac965fbb9abdd2ab04d868716dda09d998cb13b320e93f17eeb15d8b92'},
+  'before': {'bytes': 10326,
+             'sha256': 'b323a794ef585372ea616163faaa8e2f86d8837221f3f8e7c615dd4c7831cc82'},
+  'edits': [['    from tools.qualify_hia_verified_record_bootstrap import bootstrap\n',
+             '    from tools.qualify_hia_current_verified_record_bootstrap import bootstrap, PROFILE as '
+             'RECORD_SOURCE_PROFILE\n'],
+            ["        compiler = bootstrap(output / 'compiler')\n",
+             "        compiler = bootstrap(output / 'compiler', "
+             'source_profile=RECORD_SOURCE_PROFILE)\n']],
+  'path': 'tools/qualify_hia_current_arm64_components.py'},
+ {'after': {'bytes': 7428, 'sha256': 'f829d8392cc7558d87f38a194e4346c5ca1b3315730726f040f53a721e3a128d'},
+  'before': {'bytes': 7348,
+             'sha256': 'c2345b6b1ec096dd0bdd97d44096ff07cf0eae8fda511ce08367ae76cbc850de'},
+  'edits': [['    from tools.qualify_hia_verified_record_bootstrap import bootstrap\n',
+             '    from tools.qualify_hia_current_verified_record_bootstrap import bootstrap, PROFILE as '
+             'RECORD_SOURCE_PROFILE\n'],
+            ["        compiler = bootstrap(output / 'compiler')\n",
+             "        compiler = bootstrap(output / 'compiler', "
+             'source_profile=RECORD_SOURCE_PROFILE)\n']],
+  'path': 'tools/qualify_hia_arm64_pipeline.py'},
+ {'after': {'bytes': 11472,
+            'sha256': '39bfae5437eb209e12b87c4e789b2470d5827ee0e38fa201455fffd7ef4f64f1'},
+  'before': {'bytes': 11392,
+             'sha256': 'd195b2873e1b923d620423e528a7933a425d5092124f71a4f321c05bc0567acb'},
+  'edits': [['    from tools.qualify_hia_verified_record_bootstrap import bootstrap\n',
+             '    from tools.qualify_hia_current_verified_record_bootstrap import bootstrap, PROFILE as '
+             'RECORD_SOURCE_PROFILE\n'],
+            ['        compiler = bootstrap(output / "compiler")\n',
+             '        compiler = bootstrap(output / "compiler", '
+             'source_profile=RECORD_SOURCE_PROFILE)\n']],
+  'path': 'tools/qualify_hia_worker_compiler_product.py'},
+ {'after': {'bytes': 5796, 'sha256': 'a99ec04c909db0e25d5c36f989af8eddc888d8c2e87adb91fb8055eca4eb5a9b'},
+  'before': {'bytes': 5716,
+             'sha256': '217c5df019bd5ed7f3c30183c37c2e6061a96f9163cc0879bc5090fe85d15490'},
+  'edits': [['    from tools.qualify_hia_verified_record_bootstrap import bootstrap\n',
+             '    from tools.qualify_hia_current_verified_record_bootstrap import bootstrap, PROFILE as '
+             'RECORD_SOURCE_PROFILE\n'],
+            ['        compiler = bootstrap(output / "compiler")\n',
+             '        compiler = bootstrap(output / "compiler", '
+             'source_profile=RECORD_SOURCE_PROFILE)\n']],
+  'path': 'tools/qualify_hia_worker_compiler_selection.py'},
+ {'after': {'bytes': 9954, 'sha256': '10f8a00e7d0b22ce51683e04bb5083893cc2ae26dfa414aebb7f604660287119'},
+  'before': {'bytes': 8312,
+             'sha256': '9e007a8f49974c76f4f86b09a45166843201e8c2a83000d6fc7b40624e4d169b'},
+  'edits': [['    from tools.qualify_hia_verified_record_bootstrap import bootstrap, CURRENT_COMPILER\n',
+             '    from tools.qualify_hia_current_verified_record_bootstrap import bootstrap, '
+             'CURRENT_COMPILER, PROFILE as RECORD_SOURCE_PROFILE\n'],
+            ['        compiler = bootstrap(output / "compiler")\n',
+             '        compiler = bootstrap(output / "compiler", '
+             'source_profile=RECORD_SOURCE_PROFILE)\n'],
+            ['PARTS = {\n',
+             'VERSIONED_BASE = "f22f2c5b5552c1bc8b56062ef4668ef4a6d4e39d"\n'
+             'VERSIONED_SOURCE = "examples/hia_bootstrap/mcp_jobs_v1_bridge_process.hepta"\n'
+             'VERSIONED_BASELINE = {"bytes": 249916,\n'
+             '    "sha256": "326811706c4fe5cdcc79913103c8c276dc60de8109a55973baec12013692c4f7"}\n'
+             'PARTS = {\n'],
+            ['    "tests/fixtures/hia_mcp_missing_owner_observation.json",\n)',
+             '    "tests/fixtures/hia_mcp_missing_owner_observation.json",\n'
+             '    VERSIONED_SOURCE,\n'
+             '    "examples/hia_bootstrap/mcp_jobs_v1_bridge_result.hepta",\n'
+             ')'],
+            ['        (output / "parts.json").write_text(json.dumps(records, indent=2, sort_keys=True) '
+             '+ "\\n")\n'
+             '        body = (output / "worker-prepare.flat").read_bytes()\n',
+             '        (output / "parts.json").write_text(json.dumps(records, indent=2, sort_keys=True) '
+             '+ "\\n")\n'
+             '        versioned = output / "v1-process"\n'
+             '        versioned.mkdir(mode=0o700)\n'
+             '        original = subprocess.check_output([\n'
+             '            "git", "--no-replace-objects", "show", VERSIONED_BASE + ":" + '
+             'VERSIONED_SOURCE],\n'
+             '            cwd=ROOT, timeout=60)\n'
+             '        assert pin(original) == VERSIONED_BASELINE\n'
+             '        (versioned / "original.hepta").write_bytes(original)\n'
+             '        versioned_records = {}\n'
+             '        report["versioned_parts"] = versioned_records\n'
+             '        report["versioned_baseline_commit"] = VERSIONED_BASE\n'
+             '        for label, raw in (\n'
+             '                ("original", original),\n'
+             '                ("regenerated", (ROOT / VERSIONED_SOURCE).read_bytes()),\n'
+             '                ("result", (ROOT / '
+             '"examples/hia_bootstrap/mcp_jobs_v1_bridge_result.hepta").read_bytes())):\n'
+             '            image, receipt = compile_stage(versioned, label, compiler, raw, '
+             'output_extension=".flat")\n'
+             '            versioned_records[label] = {"source_sha256": pin(raw)["sha256"],\n'
+             '                "flat_bytes": image.stat().st_size, "flat_sha256": '
+             'receipt["produced_sha256"]}\n'
+             '            save()\n'
+             '        (versioned / "parts.json").write_text(json.dumps(versioned_records, indent=2, '
+             'sort_keys=True) + "\\n")\n'
+             '        body = (output / "worker-prepare.flat").read_bytes()\n'],
+            ['            HIA_TEST_MCP_STATUS_NATIVE=str(output), '
+             'HIA_TEST_WORKER_PREPARE_EXE=str(worker))',
+             '            HIA_TEST_MCP_STATUS_NATIVE=str(output), '
+             'HIA_TEST_WORKER_PREPARE_EXE=str(worker),\n'
+             '            HIA_TEST_MCP_V1_PROCESS_NATIVE=str(versioned))']],
+  'path': 'tools/qualify_hia_mcp_job_bridge_current.py'}]
 
 
 if __name__ == '__main__':

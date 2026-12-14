@@ -26,6 +26,10 @@ BASELINES = {
     "status": {"bytes": 154090, "sha256": "1064b7154d5ba03c5167437ddaaeb0d2f857ed8bc2b3c513b4faeab2e9eff68d"},
     "process": {"bytes": 144142, "sha256": "52f050bfcc2ec7e87a20cdc5be9b0459205b391b5f8a332abb15985bffdbca04"},
 }
+VERSIONED_BASE = "f22f2c5b5552c1bc8b56062ef4668ef4a6d4e39d"
+VERSIONED_SOURCE = "examples/hia_bootstrap/mcp_jobs_v1_bridge_process.hepta"
+VERSIONED_BASELINE = {"bytes": 249916,
+    "sha256": "326811706c4fe5cdcc79913103c8c276dc60de8109a55973baec12013692c4f7"}
 PARTS = {
     "status": "mcp_job_bridge_status", "process": "mcp_job_bridge_process",
     "result": "mcp_job_bridge_result", "json": "mcp_job_bridge_json",
@@ -37,6 +41,8 @@ OBSERVER_INPUTS = (
     "tools/qualify_hia_mcp_job_bridge_current.py",
     "tests/test_hia_mcp_job_bridge_status.py",
     "tests/fixtures/hia_mcp_missing_owner_observation.json",
+    VERSIONED_SOURCE,
+    "examples/hia_bootstrap/mcp_jobs_v1_bridge_result.hepta",
 )
 
 
@@ -114,6 +120,25 @@ def qualify(output):
                 "flat_sha256": receipt["produced_sha256"]}
             save()
         (output / "parts.json").write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
+        versioned = output / "v1-process"
+        versioned.mkdir(mode=0o700)
+        original = subprocess.check_output([
+            "git", "--no-replace-objects", "show", VERSIONED_BASE + ":" + VERSIONED_SOURCE],
+            cwd=ROOT, timeout=60)
+        assert pin(original) == VERSIONED_BASELINE
+        (versioned / "original.hepta").write_bytes(original)
+        versioned_records = {}
+        report["versioned_parts"] = versioned_records
+        report["versioned_baseline_commit"] = VERSIONED_BASE
+        for label, raw in (
+                ("original", original),
+                ("regenerated", (ROOT / VERSIONED_SOURCE).read_bytes()),
+                ("result", (ROOT / "examples/hia_bootstrap/mcp_jobs_v1_bridge_result.hepta").read_bytes())):
+            image, receipt = compile_stage(versioned, label, compiler, raw, output_extension=".flat")
+            versioned_records[label] = {"source_sha256": pin(raw)["sha256"],
+                "flat_bytes": image.stat().st_size, "flat_sha256": receipt["produced_sha256"]}
+            save()
+        (versioned / "parts.json").write_text(json.dumps(versioned_records, indent=2, sort_keys=True) + "\n")
         body = (output / "worker-prepare.flat").read_bytes()
         packet = struct.pack("<8sQ", b"HIAFLT01", len(body)) + body
         meta, raw = invoke(output, "worker-prepare-filter", output / "filter-packer.flat", packet,
@@ -126,7 +151,8 @@ def qualify(output):
         worker.chmod(0o500)
         report["fresh_worker_prepare"] = pin(image)
         environment = dict(os.environ, PYTHONDONTWRITEBYTECODE="1",
-            HIA_TEST_MCP_STATUS_NATIVE=str(output), HIA_TEST_WORKER_PREPARE_EXE=str(worker))
+            HIA_TEST_MCP_STATUS_NATIVE=str(output), HIA_TEST_WORKER_PREPARE_EXE=str(worker),
+            HIA_TEST_MCP_V1_PROCESS_NATIVE=str(versioned))
         baseline = """import json
 from tests.test_hia_mcp_job_bridge_status import StatusNativeTests, Bridge, FIXTURE
 StatusNativeTests.setUpClass()

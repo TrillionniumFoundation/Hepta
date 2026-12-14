@@ -93,6 +93,11 @@ SUPPORT = (AUTHOR, PREPARE, OBSERVER, TEST, PREPARE_TEST, REGISTRATION_TEST,
            'tools/generate_hia_current_ndu_compiler_binding.py',
            'tools/hia_current_ndu_compiler_binding.py',
            'tools/qualify_hia_current_ndu_package_policy.py',
+           'tests/test_hia_agent_schema_null_literals.py',
+    'tools/qualify_hia_current_public_proof_binding.py',
+    'docs/HIA_CURRENT_PUBLIC_PROOF_CONSTRUCTION_V1.json',
+    'docs/HIA_CURRENT_PUBLIC_PROOF_NATIVE_CALLS_V1.json',
+    'docs/HIA_CURRENT_PUBLIC_PROOF_SOURCE_IDENTITIES_V1.json',
 )
 READERS = (physical, lineage, package, identity, splices, leaf, process_owner)
 PACKAGE_SCOPE = ('Selection', 'extend_caller_profile', 'current_sdist_support')

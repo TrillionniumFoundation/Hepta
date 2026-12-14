@@ -38,14 +38,27 @@ selected compiler and retained the original 180-second test bound. MCP compiled
 eight current/retained images and ran both original native and reference groups
 under unchanged bounds. These are fresh current observations.
 
+The pending-state MCP bridge subsequently passed all 45 original regression
+cases, including the original missing-owner rejection control. The complete
+schema groups passed all 10 original cases using their installed fixture
+resources. These two component observations reused the already verified
+646,696-byte `6a36d057` compiler; they did not reconstruct B1/B2/B3. The schema
+author now emits explicit checks for supported literal alternatives, and all
+five generated schema profiles are regenerated from that author. Unsupported
+literals and overlapping constraints remain explicit errors.
+
 ## Boundaries
 
 Six entries explicitly select this profile: MCP producer selection, current
 AArch64 components, the AArch64 pipeline, Worker compiler production, Worker
 compiler selection and the current MCP pending-state bridge. Each complete
-consumer has an inverse to its preceding committed bytes; only its import and
-explicit bootstrap argument may change. A source relation alone does not
-establish a consumer's native execution pass.
+consumer has an inverse to its preceding committed bytes. Five consumers change
+only the import and explicit bootstrap argument. The pending-state bridge also
+builds its original, regenerated and result v1 process images, records their
+complete identities, and supplies the actual v1 fixture directory to the complete
+original regression group. Four additional exact byte edits describe these
+changes; its 30-second baseline and 120-second current regression bounds remain
+unchanged. A source relation alone does not establish a consumer's native pass.
 
 The original six record source controls retain their complete historical
 `36e5382dcef9ddd1ff0f663676e9868f1d5367a2` tree and old workflow expectations.
