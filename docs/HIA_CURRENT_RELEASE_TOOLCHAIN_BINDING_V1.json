@@ -1,0 +1,2215 @@
+{
+  "base_commit": "f98c98e9109b7bed4b8896c2972ed51059d10085",
+  "builder_stages": [
+    "value",
+    "value_extension",
+    "llvm_engine",
+    "llvm_budget",
+    "llvm_public",
+    "proof",
+    "background_core",
+    "background_rank",
+    "generation_sidecar",
+    "generation_frontend",
+    "generation_prepare",
+    "generation_root"
+  ],
+  "construction": {
+    "bytes": 186941,
+    "path": "docs/HIA_CURRENT_RELEASE_TOOLCHAIN_CONSTRUCTION_V1.json",
+    "sha256": "b600dabdff9b157b785fe5f0d8a23ddc11d441928ad0881901d698a72c9fa28c"
+  },
+  "current_builder": {
+    "bytes": 819827,
+    "sha256": "8890fb6c71190fe0f5bb7bac06c7a3c53528f69f8160ca32e262b80dbf940fd7"
+  },
+  "current_toolchain": {
+    "selfhost_flat": {
+      "bytes": 646696,
+      "sha256": "6a36d0579215aa5be10caa52c1de632589e5a25003d7ac58dea6936b60d8c2d3"
+    },
+    "selfhost_source": {
+      "bytes": 475486,
+      "sha256": "0970f0d5fecf96f0e8fd206ff269202705760fcd8a484cde2776527b19435df2"
+    },
+    "small_body": {
+      "bytes": 703965,
+      "sha256": "48e179b9162e00077aef357131db5dd8c5522a88f90ab4a0bd4dd16ce4bbb6bf"
+    },
+    "small_footer": "ddbd0a0000000000639900000000000028de090000000000c94200000000000066010000000000004a02000000000000c4020000000000004849414b494d4731",
+    "small_raw": {
+      "bytes": 704029,
+      "sha256": "1bc06caff4f901d846ee7186481061ca9bf3aa5e67b40ca4280d1d83e4001437"
+    },
+    "wide_body": {
+      "bytes": 702223,
+      "sha256": "495cd77759099ac39669a5e692c47bfbd56f5443638ad51b045d368c8bc5afe5"
+    },
+    "wide_footer": "0fb70a0000000000639900000000000028de090000000000fb3b00000000000066010000000000004a02000000000000c4020000000000004849414b494d4731",
+    "wide_raw": {
+      "bytes": 702287,
+      "sha256": "b6613ed011c56c71d6cfb81bbd2e92ce3c2be0d5bfa24bff0e52c95f4ad6ccd2"
+    }
+  },
+  "graphs": {
+    "background_core": {
+      "changed_identity_nodes": [
+        708,
+        1930,
+        1936,
+        2249,
+        2259
+      ],
+      "current": {
+        "bytes": 177785,
+        "sha256": "9ba9c305090699525fc8904e13c97b0e65e9f8ae856fd398ee67b2eef9ab8cc5"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "73820c0000000000",
+            "comparison_node": 706,
+            "field": "bytes",
+            "handle": 472,
+            "node": 705,
+            "operation": 12,
+            "view_node": 704
+          },
+          {
+            "after_hex": "8890fb6c71190fe0f5bb7bac06c7a3c53528f69f8160ca32e262b80dbf940fd7",
+            "before_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "comparison_node": 709,
+            "field": "sha256",
+            "handle": 474,
+            "node": 708,
+            "operation": 12,
+            "view_node": 707
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "5e41070000000000",
+            "field": "bytes",
+            "handle": 1284,
+            "node": 1927,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "0970f0d5fecf96f0e8fd206ff269202705760fcd8a484cde2776527b19435df2",
+            "before_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "field": "sha256",
+            "handle": 1286,
+            "node": 1930,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "28de090000000000",
+            "field": "bytes",
+            "handle": 1288,
+            "node": 1933,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "6a36d0579215aa5be10caa52c1de632589e5a25003d7ac58dea6936b60d8c2d3",
+            "before_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "field": "sha256",
+            "handle": 1290,
+            "node": 1936,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "1dbe0a0000000000",
+            "field": "bytes",
+            "handle": 2012,
+            "node": 2242,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              1332,
+              0,
+              703965
+            ],
+            "before_args": [
+              1332,
+              0,
+              703965
+            ],
+            "field": "args",
+            "handle": 2013,
+            "node": 2244,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "ddbd0a0000000000",
+            "field": "bytes",
+            "handle": 1349,
+            "node": 2246,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "48e179b9162e00077aef357131db5dd8c5522a88f90ab4a0bd4dd16ce4bbb6bf",
+            "before_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "field": "sha256",
+            "handle": 1351,
+            "node": 2249,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "4fb70a0000000000",
+            "before_hex": "4fb70a0000000000",
+            "field": "bytes",
+            "handle": 2015,
+            "node": 2252,
+            "operation": 12,
+            "role": "wide_raw"
+          },
+          {
+            "after_args": [
+              1341,
+              0,
+              702223
+            ],
+            "before_args": [
+              1341,
+              0,
+              702223
+            ],
+            "field": "args",
+            "handle": 2016,
+            "node": 2254,
+            "operation": 15,
+            "role": "wide_slice"
+          },
+          {
+            "after_hex": "0fb70a0000000000",
+            "before_hex": "0fb70a0000000000",
+            "field": "bytes",
+            "handle": 1353,
+            "node": 2256,
+            "operation": 12,
+            "role": "wide_body"
+          },
+          {
+            "after_hex": "495cd77759099ac39669a5e692c47bfbd56f5443638ad51b045d368c8bc5afe5",
+            "before_hex": "6d898ad7ebba955a004608748279871770cf7ce225924dbbf7db85323029daa5",
+            "field": "sha256",
+            "handle": 1355,
+            "node": 2259,
+            "operation": 12,
+            "role": "wide_body"
+          }
+        ]
+      },
+      "git_previous_blob": "219b0a62c74ec2942d3a6993ab44b15e0c9925b9",
+      "nodes": 3153,
+      "path": "examples/hia_bootstrap/release_stage_background_core.hiastd",
+      "previous": {
+        "bytes": 177785,
+        "sha256": "c29d8ff3601aaaaa22c162204080b53e19d4de6ef0a903d361efaae01bd7e3d2"
+      },
+      "publications": 2
+    },
+    "background_rank": {
+      "changed_identity_nodes": [
+        246,
+        612,
+        618,
+        837,
+        847
+      ],
+      "current": {
+        "bytes": 54179,
+        "sha256": "0004c8a5ef79b8cdf84c6659cac7a1ae26c355ac45d562d96f805026146e963f"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "73820c0000000000",
+            "comparison_node": 244,
+            "field": "bytes",
+            "handle": 156,
+            "node": 243,
+            "operation": 12,
+            "view_node": 242
+          },
+          {
+            "after_hex": "8890fb6c71190fe0f5bb7bac06c7a3c53528f69f8160ca32e262b80dbf940fd7",
+            "before_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "comparison_node": 247,
+            "field": "sha256",
+            "handle": 158,
+            "node": 246,
+            "operation": 12,
+            "view_node": 245
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "5e41070000000000",
+            "field": "bytes",
+            "handle": 400,
+            "node": 609,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "0970f0d5fecf96f0e8fd206ff269202705760fcd8a484cde2776527b19435df2",
+            "before_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "field": "sha256",
+            "handle": 402,
+            "node": 612,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "28de090000000000",
+            "field": "bytes",
+            "handle": 404,
+            "node": 615,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "6a36d0579215aa5be10caa52c1de632589e5a25003d7ac58dea6936b60d8c2d3",
+            "before_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "field": "sha256",
+            "handle": 406,
+            "node": 618,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "1dbe0a0000000000",
+            "field": "bytes",
+            "handle": 588,
+            "node": 830,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              488,
+              0,
+              703965
+            ],
+            "before_args": [
+              488,
+              0,
+              703965
+            ],
+            "field": "args",
+            "handle": 589,
+            "node": 832,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "ddbd0a0000000000",
+            "field": "bytes",
+            "handle": 505,
+            "node": 834,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "48e179b9162e00077aef357131db5dd8c5522a88f90ab4a0bd4dd16ce4bbb6bf",
+            "before_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "field": "sha256",
+            "handle": 507,
+            "node": 837,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "4fb70a0000000000",
+            "before_hex": "4fb70a0000000000",
+            "field": "bytes",
+            "handle": 591,
+            "node": 840,
+            "operation": 12,
+            "role": "wide_raw"
+          },
+          {
+            "after_args": [
+              497,
+              0,
+              702223
+            ],
+            "before_args": [
+              497,
+              0,
+              702223
+            ],
+            "field": "args",
+            "handle": 592,
+            "node": 842,
+            "operation": 15,
+            "role": "wide_slice"
+          },
+          {
+            "after_hex": "0fb70a0000000000",
+            "before_hex": "0fb70a0000000000",
+            "field": "bytes",
+            "handle": 509,
+            "node": 844,
+            "operation": 12,
+            "role": "wide_body"
+          },
+          {
+            "after_hex": "495cd77759099ac39669a5e692c47bfbd56f5443638ad51b045d368c8bc5afe5",
+            "before_hex": "6d898ad7ebba955a004608748279871770cf7ce225924dbbf7db85323029daa5",
+            "field": "sha256",
+            "handle": 511,
+            "node": 847,
+            "operation": 12,
+            "role": "wide_body"
+          }
+        ]
+      },
+      "git_previous_blob": "2097d65a50369ec5b7408c5382b67c21a20f7ea5",
+      "nodes": 954,
+      "path": "examples/hia_bootstrap/release_stage_background_rank.hiastd",
+      "previous": {
+        "bytes": 54179,
+        "sha256": "075e8abaddd37e943fccc6d34505ebc4f602b3b257a697024ea7d1a57189bae6"
+      },
+      "publications": 2
+    },
+    "generation_frontend": {
+      "changed_identity_nodes": [
+        171,
+        178,
+        448,
+        527
+      ],
+      "current": {
+        "bytes": 42724,
+        "sha256": "7d01d42140c53cd577ce1913c74030e006eb3cf40389aabcc20fd9c26f2767c0"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "8890fb6c71190fe0f5bb7bac06c7a3c53528f69f8160ca32e262b80dbf940fd7",
+            "before_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "comparison_node": 172,
+            "field": "sha256",
+            "handle": 120,
+            "node": 171,
+            "operation": 12,
+            "view_node": 170
+          },
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "73820c0000000000",
+            "comparison_node": 175,
+            "field": "bytes",
+            "handle": 122,
+            "node": 174,
+            "operation": 12,
+            "view_node": 173
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "6a36d0579215aa5be10caa52c1de632589e5a25003d7ac58dea6936b60d8c2d3",
+            "before_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "field": "sha256",
+            "handle": 125,
+            "node": 178,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "28de090000000000",
+            "field": "bytes",
+            "handle": 127,
+            "node": 181,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "0970f0d5fecf96f0e8fd206ff269202705760fcd8a484cde2776527b19435df2",
+            "before_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "field": "sha256",
+            "handle": 305,
+            "node": 448,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "5e41070000000000",
+            "field": "bytes",
+            "handle": 307,
+            "node": 451,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "1dbe0a0000000000",
+            "field": "bytes",
+            "handle": 520,
+            "node": 523,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              347,
+              0,
+              703965
+            ],
+            "before_args": [
+              347,
+              0,
+              703965
+            ],
+            "field": "args",
+            "handle": 521,
+            "node": 525,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "48e179b9162e00077aef357131db5dd8c5522a88f90ab4a0bd4dd16ce4bbb6bf",
+            "before_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "field": "sha256",
+            "handle": 355,
+            "node": 527,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "ddbd0a0000000000",
+            "field": "bytes",
+            "handle": 357,
+            "node": 530,
+            "operation": 12,
+            "role": "small_body"
+          }
+        ]
+      },
+      "git_previous_blob": "4af1eefc43b1573ed771ceaceff98bd43edc5a84",
+      "nodes": 755,
+      "path": "examples/hia_bootstrap/release_stage_generation_frontend.hiastd",
+      "previous": {
+        "bytes": 42724,
+        "sha256": "b80f893c0f7f5426baad86e10d543c83a83e6b9492ce6e1307d143135258d47c"
+      },
+      "publications": 1
+    },
+    "generation_prepare": {
+      "changed_identity_nodes": [
+        231,
+        238,
+        616,
+        707
+      ],
+      "current": {
+        "bytes": 44769,
+        "sha256": "d6b8a879c096614674077d1b243f8825becd657e6d3b24f2956d9bdce399df06"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "8890fb6c71190fe0f5bb7bac06c7a3c53528f69f8160ca32e262b80dbf940fd7",
+            "before_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "comparison_node": 232,
+            "field": "sha256",
+            "handle": 160,
+            "node": 231,
+            "operation": 12,
+            "view_node": 230
+          },
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "73820c0000000000",
+            "comparison_node": 235,
+            "field": "bytes",
+            "handle": 162,
+            "node": 234,
+            "operation": 12,
+            "view_node": 233
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "6a36d0579215aa5be10caa52c1de632589e5a25003d7ac58dea6936b60d8c2d3",
+            "before_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "field": "sha256",
+            "handle": 165,
+            "node": 238,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "28de090000000000",
+            "field": "bytes",
+            "handle": 167,
+            "node": 241,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "0970f0d5fecf96f0e8fd206ff269202705760fcd8a484cde2776527b19435df2",
+            "before_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "field": "sha256",
+            "handle": 417,
+            "node": 616,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "5e41070000000000",
+            "field": "bytes",
+            "handle": 419,
+            "node": 619,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "1dbe0a0000000000",
+            "field": "bytes",
+            "handle": 520,
+            "node": 703,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              467,
+              0,
+              703965
+            ],
+            "before_args": [
+              467,
+              0,
+              703965
+            ],
+            "field": "args",
+            "handle": 521,
+            "node": 705,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "48e179b9162e00077aef357131db5dd8c5522a88f90ab4a0bd4dd16ce4bbb6bf",
+            "before_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "field": "sha256",
+            "handle": 475,
+            "node": 707,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "ddbd0a0000000000",
+            "field": "bytes",
+            "handle": 477,
+            "node": 710,
+            "operation": 12,
+            "role": "small_body"
+          }
+        ]
+      },
+      "git_previous_blob": "8f1e07a842442860da2f3e423887ba2707752a6b",
+      "nodes": 768,
+      "path": "examples/hia_bootstrap/release_stage_generation_prepare.hiastd",
+      "previous": {
+        "bytes": 44769,
+        "sha256": "b32cbe2cd58b0b7a39a7bff46492b5e7c9b5c805e5725c12ebe9974f43e919c4"
+      },
+      "publications": 1
+    },
+    "generation_root": {
+      "changed_identity_nodes": [
+        479,
+        486,
+        1212,
+        1467,
+        1490
+      ],
+      "current": {
+        "bytes": 107716,
+        "sha256": "ce478947421a62f5a8d356870fa4c33fcdc739d7dbe6ed79e07f16b28ffc21fc"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "8890fb6c71190fe0f5bb7bac06c7a3c53528f69f8160ca32e262b80dbf940fd7",
+            "before_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "comparison_node": 480,
+            "field": "sha256",
+            "handle": 332,
+            "node": 479,
+            "operation": 12,
+            "view_node": 478
+          },
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "73820c0000000000",
+            "comparison_node": 483,
+            "field": "bytes",
+            "handle": 334,
+            "node": 482,
+            "operation": 12,
+            "view_node": 481
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "6a36d0579215aa5be10caa52c1de632589e5a25003d7ac58dea6936b60d8c2d3",
+            "before_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "field": "sha256",
+            "handle": 337,
+            "node": 486,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "28de090000000000",
+            "field": "bytes",
+            "handle": 339,
+            "node": 489,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "0970f0d5fecf96f0e8fd206ff269202705760fcd8a484cde2776527b19435df2",
+            "before_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "field": "sha256",
+            "handle": 821,
+            "node": 1212,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "5e41070000000000",
+            "field": "bytes",
+            "handle": 823,
+            "node": 1215,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "1dbe0a0000000000",
+            "field": "bytes",
+            "handle": 1284,
+            "node": 1463,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              993,
+              0,
+              703965
+            ],
+            "before_args": [
+              993,
+              0,
+              703965
+            ],
+            "field": "args",
+            "handle": 1285,
+            "node": 1465,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "48e179b9162e00077aef357131db5dd8c5522a88f90ab4a0bd4dd16ce4bbb6bf",
+            "before_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "field": "sha256",
+            "handle": 1001,
+            "node": 1467,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "ddbd0a0000000000",
+            "field": "bytes",
+            "handle": 1003,
+            "node": 1470,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "4fb70a0000000000",
+            "before_hex": "4fb70a0000000000",
+            "field": "bytes",
+            "handle": 1287,
+            "node": 1486,
+            "operation": 12,
+            "role": "wide_raw"
+          },
+          {
+            "after_args": [
+              1005,
+              0,
+              702223
+            ],
+            "before_args": [
+              1005,
+              0,
+              702223
+            ],
+            "field": "args",
+            "handle": 1288,
+            "node": 1488,
+            "operation": 15,
+            "role": "wide_slice"
+          },
+          {
+            "after_hex": "495cd77759099ac39669a5e692c47bfbd56f5443638ad51b045d368c8bc5afe5",
+            "before_hex": "6d898ad7ebba955a004608748279871770cf7ce225924dbbf7db85323029daa5",
+            "field": "sha256",
+            "handle": 1013,
+            "node": 1490,
+            "operation": 12,
+            "role": "wide_body"
+          },
+          {
+            "after_hex": "0fb70a0000000000",
+            "before_hex": "0fb70a0000000000",
+            "field": "bytes",
+            "handle": 1015,
+            "node": 1493,
+            "operation": 12,
+            "role": "wide_body"
+          }
+        ]
+      },
+      "git_previous_blob": "64ca578dff525bb6c480dc7a02bccc11ffbad81d",
+      "nodes": 1867,
+      "path": "examples/hia_bootstrap/release_stage_generation_root.hiastd",
+      "previous": {
+        "bytes": 107716,
+        "sha256": "5afcbcc3ebb247501cb2fd6aef14b59a96396bb6f5d1b58a96775ed7ad6ecefc"
+      },
+      "publications": 1
+    },
+    "generation_sidecar": {
+      "changed_identity_nodes": [
+        289,
+        296,
+        410,
+        865,
+        888
+      ],
+      "current": {
+        "bytes": 71117,
+        "sha256": "b5035abc34537f8923a461f6453bb7a614a64f009f08cfe36dbe289bcac918a6"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "8890fb6c71190fe0f5bb7bac06c7a3c53528f69f8160ca32e262b80dbf940fd7",
+            "before_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "comparison_node": 290,
+            "field": "sha256",
+            "handle": 200,
+            "node": 289,
+            "operation": 12,
+            "view_node": 288
+          },
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "73820c0000000000",
+            "comparison_node": 293,
+            "field": "bytes",
+            "handle": 202,
+            "node": 292,
+            "operation": 12,
+            "view_node": 291
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "6a36d0579215aa5be10caa52c1de632589e5a25003d7ac58dea6936b60d8c2d3",
+            "before_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "field": "sha256",
+            "handle": 205,
+            "node": 296,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "28de090000000000",
+            "field": "bytes",
+            "handle": 207,
+            "node": 299,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "0970f0d5fecf96f0e8fd206ff269202705760fcd8a484cde2776527b19435df2",
+            "before_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "field": "sha256",
+            "handle": 281,
+            "node": 410,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "5e41070000000000",
+            "field": "bytes",
+            "handle": 283,
+            "node": 413,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "1dbe0a0000000000",
+            "field": "bytes",
+            "handle": 853,
+            "node": 861,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              573,
+              0,
+              703965
+            ],
+            "before_args": [
+              573,
+              0,
+              703965
+            ],
+            "field": "args",
+            "handle": 854,
+            "node": 863,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "48e179b9162e00077aef357131db5dd8c5522a88f90ab4a0bd4dd16ce4bbb6bf",
+            "before_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "field": "sha256",
+            "handle": 581,
+            "node": 865,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "ddbd0a0000000000",
+            "field": "bytes",
+            "handle": 583,
+            "node": 868,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "4fb70a0000000000",
+            "before_hex": "4fb70a0000000000",
+            "field": "bytes",
+            "handle": 856,
+            "node": 884,
+            "operation": 12,
+            "role": "wide_raw"
+          },
+          {
+            "after_args": [
+              585,
+              0,
+              702223
+            ],
+            "before_args": [
+              585,
+              0,
+              702223
+            ],
+            "field": "args",
+            "handle": 857,
+            "node": 886,
+            "operation": 15,
+            "role": "wide_slice"
+          },
+          {
+            "after_hex": "495cd77759099ac39669a5e692c47bfbd56f5443638ad51b045d368c8bc5afe5",
+            "before_hex": "6d898ad7ebba955a004608748279871770cf7ce225924dbbf7db85323029daa5",
+            "field": "sha256",
+            "handle": 593,
+            "node": 888,
+            "operation": 12,
+            "role": "wide_body"
+          },
+          {
+            "after_hex": "0fb70a0000000000",
+            "before_hex": "0fb70a0000000000",
+            "field": "bytes",
+            "handle": 595,
+            "node": 891,
+            "operation": 12,
+            "role": "wide_body"
+          }
+        ]
+      },
+      "git_previous_blob": "1d9678c99ba056ca1fa6464de5c0e4648b1e0d74",
+      "nodes": 1250,
+      "path": "examples/hia_bootstrap/release_stage_generation_sidecar.hiastd",
+      "previous": {
+        "bytes": 71117,
+        "sha256": "c38a0f18568fd8a28b8d7983f5350f6d846e4bdcd26ed888de67d1b66cb931d8"
+      },
+      "publications": 1
+    },
+    "llvm_budget": {
+      "changed_identity_nodes": [
+        101,
+        239,
+        245,
+        351
+      ],
+      "current": {
+        "bytes": 24371,
+        "sha256": "84c901de096f256597d50fa9c9a21b2cb87ca61ddf7752ab69e0a17da94ca2d4"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "8890fb6c71190fe0f5bb7bac06c7a3c53528f69f8160ca32e262b80dbf940fd7",
+            "before_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "comparison_node": 102,
+            "field": "sha256",
+            "handle": 72,
+            "node": 101,
+            "operation": 12,
+            "view_node": 100
+          },
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "73820c0000000000",
+            "comparison_node": 105,
+            "field": "bytes",
+            "handle": 74,
+            "node": 104,
+            "operation": 12,
+            "view_node": 103
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "0970f0d5fecf96f0e8fd206ff269202705760fcd8a484cde2776527b19435df2",
+            "before_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "field": "sha256",
+            "handle": 164,
+            "node": 239,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "5e41070000000000",
+            "field": "bytes",
+            "handle": 166,
+            "node": 242,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "6a36d0579215aa5be10caa52c1de632589e5a25003d7ac58dea6936b60d8c2d3",
+            "before_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "field": "sha256",
+            "handle": 168,
+            "node": 245,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "28de090000000000",
+            "field": "bytes",
+            "handle": 170,
+            "node": 248,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "1dbe0a0000000000",
+            "field": "bytes",
+            "handle": 274,
+            "node": 347,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              208,
+              0,
+              703965
+            ],
+            "before_args": [
+              208,
+              0,
+              703965
+            ],
+            "field": "args",
+            "handle": 275,
+            "node": 349,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "48e179b9162e00077aef357131db5dd8c5522a88f90ab4a0bd4dd16ce4bbb6bf",
+            "before_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "field": "sha256",
+            "handle": 217,
+            "node": 351,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "ddbd0a0000000000",
+            "field": "bytes",
+            "handle": 219,
+            "node": 354,
+            "operation": 12,
+            "role": "small_body"
+          }
+        ]
+      },
+      "git_previous_blob": "466975a32fc64f22c6462a47e4aaea731b030f3e",
+      "nodes": 427,
+      "path": "examples/hia_bootstrap/release_stage_llvm_budget.hiastd",
+      "previous": {
+        "bytes": 24371,
+        "sha256": "6444e8f63377ad190867c1be83bbf08a036bd1ae92a701d9407a0b389cd540a9"
+      },
+      "publications": 1
+    },
+    "llvm_engine": {
+      "changed_identity_nodes": [
+        119,
+        293,
+        299,
+        403
+      ],
+      "current": {
+        "bytes": 26156,
+        "sha256": "04e33867b11f401e6bcab71cac542918273cce5f97449133fc05fe5829d3eefe"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "8890fb6c71190fe0f5bb7bac06c7a3c53528f69f8160ca32e262b80dbf940fd7",
+            "before_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "comparison_node": 120,
+            "field": "sha256",
+            "handle": 84,
+            "node": 119,
+            "operation": 12,
+            "view_node": 118
+          },
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "73820c0000000000",
+            "comparison_node": 123,
+            "field": "bytes",
+            "handle": 86,
+            "node": 122,
+            "operation": 12,
+            "view_node": 121
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "0970f0d5fecf96f0e8fd206ff269202705760fcd8a484cde2776527b19435df2",
+            "before_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "field": "sha256",
+            "handle": 200,
+            "node": 293,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "5e41070000000000",
+            "field": "bytes",
+            "handle": 202,
+            "node": 296,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "6a36d0579215aa5be10caa52c1de632589e5a25003d7ac58dea6936b60d8c2d3",
+            "before_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "field": "sha256",
+            "handle": 204,
+            "node": 299,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "28de090000000000",
+            "field": "bytes",
+            "handle": 206,
+            "node": 302,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "1dbe0a0000000000",
+            "field": "bytes",
+            "handle": 288,
+            "node": 399,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              238,
+              0,
+              703965
+            ],
+            "before_args": [
+              238,
+              0,
+              703965
+            ],
+            "field": "args",
+            "handle": 289,
+            "node": 401,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "48e179b9162e00077aef357131db5dd8c5522a88f90ab4a0bd4dd16ce4bbb6bf",
+            "before_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "field": "sha256",
+            "handle": 247,
+            "node": 403,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "ddbd0a0000000000",
+            "field": "bytes",
+            "handle": 249,
+            "node": 406,
+            "operation": 12,
+            "role": "small_body"
+          }
+        ]
+      },
+      "git_previous_blob": "ceb79c29ddb3ad115ad247890b06424a7db7e946",
+      "nodes": 458,
+      "path": "examples/hia_bootstrap/release_stage_llvm_engine.hiastd",
+      "previous": {
+        "bytes": 26156,
+        "sha256": "13c65749740e022bfd9b55bc520eb4a57f5821f4cd362d281e80a6606938ea6c"
+      },
+      "publications": 1
+    },
+    "llvm_public": {
+      "changed_identity_nodes": [
+        441,
+        1215,
+        1221,
+        1579
+      ],
+      "current": {
+        "bytes": 96804,
+        "sha256": "3fa58a5f40046b31e04327d51893c461d703328b30d632659004930ebb2fda34"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "8890fb6c71190fe0f5bb7bac06c7a3c53528f69f8160ca32e262b80dbf940fd7",
+            "before_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "comparison_node": 442,
+            "field": "sha256",
+            "handle": 304,
+            "node": 441,
+            "operation": 12,
+            "view_node": 440
+          },
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "73820c0000000000",
+            "comparison_node": 445,
+            "field": "bytes",
+            "handle": 306,
+            "node": 444,
+            "operation": 12,
+            "view_node": 443
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "0970f0d5fecf96f0e8fd206ff269202705760fcd8a484cde2776527b19435df2",
+            "before_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "field": "sha256",
+            "handle": 820,
+            "node": 1215,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "5e41070000000000",
+            "field": "bytes",
+            "handle": 822,
+            "node": 1218,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "6a36d0579215aa5be10caa52c1de632589e5a25003d7ac58dea6936b60d8c2d3",
+            "before_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "field": "sha256",
+            "handle": 824,
+            "node": 1221,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "28de090000000000",
+            "field": "bytes",
+            "handle": 826,
+            "node": 1224,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "1dbe0a0000000000",
+            "field": "bytes",
+            "handle": 1135,
+            "node": 1575,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              1074,
+              0,
+              703965
+            ],
+            "before_args": [
+              1074,
+              0,
+              703965
+            ],
+            "field": "args",
+            "handle": 1136,
+            "node": 1577,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "48e179b9162e00077aef357131db5dd8c5522a88f90ab4a0bd4dd16ce4bbb6bf",
+            "before_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "field": "sha256",
+            "handle": 1083,
+            "node": 1579,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "ddbd0a0000000000",
+            "field": "bytes",
+            "handle": 1085,
+            "node": 1582,
+            "operation": 12,
+            "role": "small_body"
+          }
+        ]
+      },
+      "git_previous_blob": "5ade5e8e7c2b72e7f9999711746ac6a8b237e488",
+      "nodes": 1650,
+      "path": "examples/hia_bootstrap/release_stage_llvm_public.hiastd",
+      "previous": {
+        "bytes": 96804,
+        "sha256": "62446768a178edfea8f8ee6a509e05c4d23cc2805f987053529ac739ee4afa8c"
+      },
+      "publications": 1
+    },
+    "proof": {
+      "changed_identity_nodes": [
+        244,
+        646,
+        652,
+        823,
+        833
+      ],
+      "current": {
+        "bytes": 54202,
+        "sha256": "9bbdc39ad07b31ff3f7f2caf6c94f370437e85af3adecf5f95871c967a2d9fcd"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "73820c0000000000",
+            "comparison_node": 242,
+            "field": "bytes",
+            "handle": 168,
+            "node": 241,
+            "operation": 12,
+            "view_node": 240
+          },
+          {
+            "after_hex": "8890fb6c71190fe0f5bb7bac06c7a3c53528f69f8160ca32e262b80dbf940fd7",
+            "before_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "comparison_node": 245,
+            "field": "sha256",
+            "handle": 170,
+            "node": 244,
+            "operation": 12,
+            "view_node": 243
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "5e41070000000000",
+            "field": "bytes",
+            "handle": 436,
+            "node": 643,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "0970f0d5fecf96f0e8fd206ff269202705760fcd8a484cde2776527b19435df2",
+            "before_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "field": "sha256",
+            "handle": 438,
+            "node": 646,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "28de090000000000",
+            "field": "bytes",
+            "handle": 440,
+            "node": 649,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "6a36d0579215aa5be10caa52c1de632589e5a25003d7ac58dea6936b60d8c2d3",
+            "before_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "field": "sha256",
+            "handle": 442,
+            "node": 652,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "1dbe0a0000000000",
+            "field": "bytes",
+            "handle": 503,
+            "node": 816,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              486,
+              0,
+              703965
+            ],
+            "before_args": [
+              486,
+              0,
+              703965
+            ],
+            "field": "args",
+            "handle": 504,
+            "node": 818,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "ddbd0a0000000000",
+            "field": "bytes",
+            "handle": 506,
+            "node": 820,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "48e179b9162e00077aef357131db5dd8c5522a88f90ab4a0bd4dd16ce4bbb6bf",
+            "before_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "field": "sha256",
+            "handle": 508,
+            "node": 823,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "4fb70a0000000000",
+            "before_hex": "4fb70a0000000000",
+            "field": "bytes",
+            "handle": 510,
+            "node": 826,
+            "operation": 12,
+            "role": "wide_raw"
+          },
+          {
+            "after_args": [
+              495,
+              0,
+              702223
+            ],
+            "before_args": [
+              495,
+              0,
+              702223
+            ],
+            "field": "args",
+            "handle": 511,
+            "node": 828,
+            "operation": 15,
+            "role": "wide_slice"
+          },
+          {
+            "after_hex": "0fb70a0000000000",
+            "before_hex": "0fb70a0000000000",
+            "field": "bytes",
+            "handle": 513,
+            "node": 830,
+            "operation": 12,
+            "role": "wide_body"
+          },
+          {
+            "after_hex": "495cd77759099ac39669a5e692c47bfbd56f5443638ad51b045d368c8bc5afe5",
+            "before_hex": "6d898ad7ebba955a004608748279871770cf7ce225924dbbf7db85323029daa5",
+            "field": "sha256",
+            "handle": 515,
+            "node": 833,
+            "operation": 12,
+            "role": "wide_body"
+          }
+        ]
+      },
+      "git_previous_blob": "63167fd0d736539e007ade3ed8827920e8b04eb2",
+      "nodes": 943,
+      "path": "examples/hia_bootstrap/release_stage_proof.hiastd",
+      "previous": {
+        "bytes": 54202,
+        "sha256": "1b2f65e795156819c33ef3073c1dbc67f4d85c26971d3a4b6e381e6fb24d3d21"
+      },
+      "publications": 4
+    },
+    "service_slot_lease": {
+      "changed_identity_nodes": [
+        112,
+        118,
+        359,
+        368
+      ],
+      "current": {
+        "bytes": 42304,
+        "sha256": "96648bfb08f2482bdb8404aa2ca2f4eaed3024f35248c35d4dfe502174d8df50"
+      },
+      "edits": {
+        "source_builder": [],
+        "toolchain": [
+          {
+            "after_hex": "0970f0d5fecf96f0e8fd206ff269202705760fcd8a484cde2776527b19435df2",
+            "before_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "field": "sha256",
+            "handle": 79,
+            "node": 112,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "5e41070000000000",
+            "field": "bytes",
+            "handle": 81,
+            "node": 115,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "6a36d0579215aa5be10caa52c1de632589e5a25003d7ac58dea6936b60d8c2d3",
+            "before_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "field": "sha256",
+            "handle": 83,
+            "node": 118,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "28de090000000000",
+            "field": "bytes",
+            "handle": 85,
+            "node": 121,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "1dbe0a0000000000",
+            "field": "bytes",
+            "handle": 245,
+            "node": 355,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              236,
+              0,
+              703965
+            ],
+            "before_args": [
+              236,
+              0,
+              703965
+            ],
+            "field": "args",
+            "handle": 246,
+            "node": 357,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "48e179b9162e00077aef357131db5dd8c5522a88f90ab4a0bd4dd16ce4bbb6bf",
+            "before_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "field": "sha256",
+            "handle": 248,
+            "node": 359,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "ddbd0a0000000000",
+            "field": "bytes",
+            "handle": 250,
+            "node": 362,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_args": [
+              236,
+              703965,
+              64
+            ],
+            "before_args": [
+              236,
+              703965,
+              64
+            ],
+            "field": "args",
+            "handle": 251,
+            "node": 364,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "ddbd0a0000000000639900000000000028de090000000000c94200000000000066010000000000004a02000000000000c4020000000000004849414b494d4731",
+            "before_hex": "ddbd0a0000000000639900000000000028de090000000000c94200000000000066010000000000004a02000000000000c4020000000000004849414b494d4731",
+            "field": "whole_footer",
+            "handle": 252,
+            "node": 365,
+            "operation": 12,
+            "role": "small_footer"
+          },
+          {
+            "after_hex": "1bc06caff4f901d846ee7186481061ca9bf3aa5e67b40ca4280d1d83e4001437",
+            "before_hex": "58b9b406bd64f34455d14b9ce28cffb575ae980682073335c226b2909a72f94c",
+            "field": "sha256",
+            "handle": 254,
+            "node": 368,
+            "operation": 12,
+            "role": "small_raw"
+          }
+        ]
+      },
+      "git_previous_blob": "01c78ff076ac3e7244e37fbac40aa1cdc659b245",
+      "nodes": 521,
+      "path": "examples/hia_bootstrap/release_stage_service_slot_lease.hiastd",
+      "previous": {
+        "bytes": 42304,
+        "sha256": "c368d03d3bbb6c7b621772ce1a9e6c3f34abb692fbefe1272af5d01e5555131c"
+      },
+      "publications": 6
+    },
+    "service_slot_lease_entry": {
+      "changed_identity_nodes": [
+        90,
+        96,
+        258,
+        265
+      ],
+      "current": {
+        "bytes": 30307,
+        "sha256": "fe899d7c050f1107419623152f0b629ecf331946f0a0688c844bfaaf755d6697"
+      },
+      "edits": {
+        "source_builder": [],
+        "toolchain": [
+          {
+            "after_hex": "0970f0d5fecf96f0e8fd206ff269202705760fcd8a484cde2776527b19435df2",
+            "before_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "field": "sha256",
+            "handle": 63,
+            "node": 90,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "5e41070000000000",
+            "field": "bytes",
+            "handle": 65,
+            "node": 93,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "6a36d0579215aa5be10caa52c1de632589e5a25003d7ac58dea6936b60d8c2d3",
+            "before_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "field": "sha256",
+            "handle": 67,
+            "node": 96,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "28de090000000000",
+            "field": "bytes",
+            "handle": 69,
+            "node": 99,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "1bc06caff4f901d846ee7186481061ca9bf3aa5e67b40ca4280d1d83e4001437",
+            "before_hex": "58b9b406bd64f34455d14b9ce28cffb575ae980682073335c226b2909a72f94c",
+            "field": "sha256",
+            "handle": 176,
+            "node": 258,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "1dbe0a0000000000",
+            "field": "bytes",
+            "handle": 178,
+            "node": 261,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              167,
+              0,
+              703965
+            ],
+            "before_args": [
+              167,
+              0,
+              703965
+            ],
+            "field": "args",
+            "handle": 179,
+            "node": 263,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "48e179b9162e00077aef357131db5dd8c5522a88f90ab4a0bd4dd16ce4bbb6bf",
+            "before_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "field": "sha256",
+            "handle": 181,
+            "node": 265,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "ddbd0a0000000000",
+            "field": "bytes",
+            "handle": 183,
+            "node": 268,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_args": [
+              167,
+              703965,
+              64
+            ],
+            "before_args": [
+              167,
+              703965,
+              64
+            ],
+            "field": "args",
+            "handle": 184,
+            "node": 270,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "ddbd0a0000000000639900000000000028de090000000000c94200000000000066010000000000004a02000000000000c4020000000000004849414b494d4731",
+            "before_hex": "ddbd0a0000000000639900000000000028de090000000000c94200000000000066010000000000004a02000000000000c4020000000000004849414b494d4731",
+            "field": "whole_footer",
+            "handle": 185,
+            "node": 271,
+            "operation": 12,
+            "role": "small_footer"
+          }
+        ]
+      },
+      "git_previous_blob": "294702c845fd69b342b93a48bd144aea435edb5b",
+      "nodes": 371,
+      "path": "examples/hia_bootstrap/release_stage_service_slot_lease_entry.hiastd",
+      "previous": {
+        "bytes": 30307,
+        "sha256": "7d37213fee3c2d70c32ab010dbae038f28db3488b58a664e543041b8d17fc1a3"
+      },
+      "publications": 5
+    },
+    "value": {
+      "changed_identity_nodes": [
+        137,
+        347,
+        353,
+        463
+      ],
+      "current": {
+        "bytes": 29267,
+        "sha256": "76e1365477398878d481ef5c40591fc4c03c8794524850ad2ee64e34c6573dbf"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "8890fb6c71190fe0f5bb7bac06c7a3c53528f69f8160ca32e262b80dbf940fd7",
+            "before_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "comparison_node": 138,
+            "field": "sha256",
+            "handle": 96,
+            "node": 137,
+            "operation": 12,
+            "view_node": 136
+          },
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "73820c0000000000",
+            "comparison_node": 141,
+            "field": "bytes",
+            "handle": 98,
+            "node": 140,
+            "operation": 12,
+            "view_node": 139
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "0970f0d5fecf96f0e8fd206ff269202705760fcd8a484cde2776527b19435df2",
+            "before_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "field": "sha256",
+            "handle": 236,
+            "node": 347,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "5e41070000000000",
+            "field": "bytes",
+            "handle": 238,
+            "node": 350,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "6a36d0579215aa5be10caa52c1de632589e5a25003d7ac58dea6936b60d8c2d3",
+            "before_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "field": "sha256",
+            "handle": 240,
+            "node": 353,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "28de090000000000",
+            "field": "bytes",
+            "handle": 242,
+            "node": 356,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "1dbe0a0000000000",
+            "field": "bytes",
+            "handle": 312,
+            "node": 459,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              274,
+              0,
+              703965
+            ],
+            "before_args": [
+              274,
+              0,
+              703965
+            ],
+            "field": "args",
+            "handle": 313,
+            "node": 461,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "48e179b9162e00077aef357131db5dd8c5522a88f90ab4a0bd4dd16ce4bbb6bf",
+            "before_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "field": "sha256",
+            "handle": 283,
+            "node": 463,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "ddbd0a0000000000",
+            "field": "bytes",
+            "handle": 285,
+            "node": 466,
+            "operation": 12,
+            "role": "small_body"
+          }
+        ]
+      },
+      "git_previous_blob": "e250806ee4e719f119bc22d62c1a8ee31cc14937",
+      "nodes": 501,
+      "path": "examples/hia_bootstrap/release_stage_value.hiastd",
+      "previous": {
+        "bytes": 29267,
+        "sha256": "82d4e24981973d1c4c6db325424e22fe4aecffe38eee25b2ddbb914d57c0777e"
+      },
+      "publications": 1
+    },
+    "value_extension": {
+      "changed_identity_nodes": [
+        171,
+        249,
+        255,
+        575
+      ],
+      "current": {
+        "bytes": 37499,
+        "sha256": "52034bacd590ca512ec721158c4a33157244b76533f6267e6e2d848535e6bcdb"
+      },
+      "edits": {
+        "source_builder": [
+          {
+            "after_hex": "8890fb6c71190fe0f5bb7bac06c7a3c53528f69f8160ca32e262b80dbf940fd7",
+            "before_hex": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb",
+            "comparison_node": 172,
+            "field": "sha256",
+            "handle": 120,
+            "node": 171,
+            "operation": 12,
+            "view_node": 170
+          },
+          {
+            "after_hex": "73820c0000000000",
+            "before_hex": "73820c0000000000",
+            "comparison_node": 175,
+            "field": "bytes",
+            "handle": 122,
+            "node": 174,
+            "operation": 12,
+            "view_node": 173
+          }
+        ],
+        "toolchain": [
+          {
+            "after_hex": "0970f0d5fecf96f0e8fd206ff269202705760fcd8a484cde2776527b19435df2",
+            "before_hex": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b",
+            "field": "sha256",
+            "handle": 172,
+            "node": 249,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "5e41070000000000",
+            "before_hex": "5e41070000000000",
+            "field": "bytes",
+            "handle": 174,
+            "node": 252,
+            "operation": 12,
+            "role": "selfhost_source"
+          },
+          {
+            "after_hex": "6a36d0579215aa5be10caa52c1de632589e5a25003d7ac58dea6936b60d8c2d3",
+            "before_hex": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+            "field": "sha256",
+            "handle": 176,
+            "node": 255,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "28de090000000000",
+            "before_hex": "28de090000000000",
+            "field": "bytes",
+            "handle": 178,
+            "node": 258,
+            "operation": 12,
+            "role": "selfhost_flat"
+          },
+          {
+            "after_hex": "1dbe0a0000000000",
+            "before_hex": "1dbe0a0000000000",
+            "field": "bytes",
+            "handle": 409,
+            "node": 571,
+            "operation": 12,
+            "role": "small_raw"
+          },
+          {
+            "after_args": [
+              344,
+              0,
+              703965
+            ],
+            "before_args": [
+              344,
+              0,
+              703965
+            ],
+            "field": "args",
+            "handle": 410,
+            "node": 573,
+            "operation": 15,
+            "role": "small_slice"
+          },
+          {
+            "after_hex": "48e179b9162e00077aef357131db5dd8c5522a88f90ab4a0bd4dd16ce4bbb6bf",
+            "before_hex": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b",
+            "field": "sha256",
+            "handle": 353,
+            "node": 575,
+            "operation": 12,
+            "role": "small_body"
+          },
+          {
+            "after_hex": "ddbd0a0000000000",
+            "before_hex": "ddbd0a0000000000",
+            "field": "bytes",
+            "handle": 355,
+            "node": 578,
+            "operation": 12,
+            "role": "small_body"
+          }
+        ]
+      },
+      "git_previous_blob": "004228b8df9b8e5b128434d01e474cd633c304d7",
+      "nodes": 650,
+      "path": "examples/hia_bootstrap/release_stage_value_extension.hiastd",
+      "previous": {
+        "bytes": 37499,
+        "sha256": "f99c4a2123cc20cfd17ea68ae64a21c8d1f7ad6eaf4d7f437d46016c138c8f9e"
+      },
+      "publications": 1
+    }
+  },
+  "historical_qualification_transferred": false,
+  "native_release_execution_claimed": false,
+  "previous_builder": {
+    "bytes": 819827,
+    "sha256": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb"
+  },
+  "previous_toolchain": {
+    "selfhost_flat": {
+      "bytes": 646696,
+      "sha256": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03"
+    },
+    "selfhost_source": {
+      "bytes": 475486,
+      "sha256": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b"
+    },
+    "small_body": {
+      "bytes": 703965,
+      "sha256": "c45139191c460d7da37288bc9b0b405886aa441240a7b47dbe927fd12cc1135b"
+    },
+    "small_footer": "ddbd0a0000000000639900000000000028de090000000000c94200000000000066010000000000004a02000000000000c4020000000000004849414b494d4731",
+    "small_raw": {
+      "bytes": 704029,
+      "sha256": "58b9b406bd64f34455d14b9ce28cffb575ae980682073335c226b2909a72f94c"
+    },
+    "wide_body": {
+      "bytes": 702223,
+      "sha256": "6d898ad7ebba955a004608748279871770cf7ce225924dbbf7db85323029daa5"
+    },
+    "wide_footer": "0fb70a0000000000639900000000000028de090000000000fb3b00000000000066010000000000004a02000000000000c4020000000000004849414b494d4731",
+    "wide_raw": {
+      "bytes": 702287,
+      "sha256": "cb042b2fd217a421c7b4d9d29a8a6c806a54e17e0638cbdd37cfbb0998a82223"
+    }
+  },
+  "reader_template": {
+    "bytes": 13591,
+    "sha256": "e4bfb258a8e017bd1cfcf2f835d1a4fc5e2e7c8f2106c017fa33db41cbbdaf3a"
+  },
+  "retained_inputs": {
+    "docs/HIA_BACKGROUND_BRIDGE_SUCCESSOR_V1.json": {
+      "bytes": 41147,
+      "sha256": "f2ef396db3794a427c38083d8eb679c0b5457dc259caec4d4074b8d45f17cac1"
+    },
+    "docs/HIA_BACKGROUND_NATIVE_PROOF_QUALIFICATION.json": {
+      "bytes": 97135,
+      "sha256": "1125c22648288ff05e0a6e29af788c525f74a98fc1949c69cc996b6a79015e05"
+    },
+    "docs/HIA_GENERATION_BORROWED_COMPOSITE_SUCCESSOR_V1.json": {
+      "bytes": 138772,
+      "sha256": "f3a0a414715509b88a171a4d7474229cfa7b673d8b9ac3cefcf15747e6e8df62"
+    },
+    "docs/HIA_NATIVE_BACKGROUND_ERROR_STATUS_V1.json": {
+      "bytes": 8671,
+      "sha256": "238c544828106d711e5cd8ddc6749b8c695fa8487e454eff1f2c46448270c7bc"
+    },
+    "docs/HIA_NATIVE_BACKGROUND_RANK_STATUS_V1.json": {
+      "bytes": 13468,
+      "sha256": "7c8da02d6e31f891ad86c6afd638497e8cd9a4379dbe170b20072e51d6f0c630"
+    },
+    "docs/HIA_NATIVE_BORROWED_U64_RELEASE_BINDING_V1.json": {
+      "bytes": 64860,
+      "sha256": "ea3a72f53481b7890a6526d7ab37b672148102d51d10212271542d73531e9142"
+    },
+    "docs/HIA_NATIVE_TOOLCHAIN_BINDING_V3.json": {
+      "bytes": 51231,
+      "sha256": "1f55d9d4430905c210cdcb88f9606d237f5ace826b710157e57c11f663b1229d"
+    },
+    "docs/HIA_NDU_BINDING_RELEASE_SUCCESSOR_V1.json": {
+      "bytes": 6514,
+      "sha256": "a900ea890931878fc84511fc3aaccce033597f5492dfb20308c810e26d58e7c8"
+    },
+    "docs/HIA_PROOF_CONSTRUCTOR_SUCCESSOR.json": {
+      "bytes": 83673,
+      "sha256": "4d3e017a8b920dea3f54d2c430cdb000d1d7fb6474fccf38c35d5c3627566730"
+    },
+    "tools/hia_background_bridge_prepare.py": {
+      "bytes": 5521,
+      "sha256": "1dac7468c3bc4fb86543f40c762ab5d7821a366bf6b11c80699b00c8baf64f07"
+    },
+    "tools/hia_background_bridge_successor.py": {
+      "bytes": 15182,
+      "sha256": "5d354b1c643fefa2523be12e92a0e587d443ff8f33389b7dc369995796c27700"
+    },
+    "tools/hia_background_error_status.py": {
+      "bytes": 14270,
+      "sha256": "23b5bb42a8cdac0d06243990c613d32a8eb1c523879d12c0b9f15d04e74b53d4"
+    },
+    "tools/hia_background_rank_status.py": {
+      "bytes": 11940,
+      "sha256": "19d182dcaff8146287039856d9de526818898876e8eb24ddc8ad416ea0b150dd"
+    },
+    "tools/hia_borrowed_u64_release_binding.py": {
+      "bytes": 12997,
+      "sha256": "a96414490ef19dcc15b0586b4625318475faa4c2f0d032b3b2ad69bbc49bd369"
+    },
+    "tools/hia_generation_composite_prepare.py": {
+      "bytes": 10086,
+      "sha256": "5293ad9e42c1dacb81039e7c2161b263d3a51b48e9c8458d3ab1c656717e201c"
+    },
+    "tools/hia_generation_composite_successor.py": {
+      "bytes": 24133,
+      "sha256": "f3d6aed0070a7dab7adbfabc1480df2ff288d012e55d8ee9b024aab43ca8a9c5"
+    },
+    "tools/hia_native_final_release_prepare.py": {
+      "bytes": 26407,
+      "sha256": "669aee406e9a2ac8f70782c972bff60b1fcf6ad19d46ddd54559977859744e8f"
+    },
+    "tools/hia_native_toolchain_binding.py": {
+      "bytes": 14359,
+      "sha256": "06dda1c502257a6728d8fb56a9fcc3ed48c0f85e8eafebe2b18220616593af76"
+    },
+    "tools/hia_ndu_binding_release_successor.py": {
+      "bytes": 10340,
+      "sha256": "5d12828f4402f7761e6ceef33ce689ba5b428e26dc5fd832b9408254e32fabf0"
+    },
+    "tools/hia_proof_constructor_successor.py": {
+      "bytes": 9412,
+      "sha256": "5bb55afc2ef59c83a3c3ecd9d3215e628fa04cd5d456375a3ac54e5f05ca016a"
+    }
+  },
+  "schema": "hepta.hia.current-release-toolchain-binding.v1",
+  "source_binding_only": true,
+  "stages": [
+    "value",
+    "value_extension",
+    "llvm_engine",
+    "llvm_budget",
+    "llvm_public",
+    "proof",
+    "background_core",
+    "background_rank",
+    "generation_sidecar",
+    "generation_frontend",
+    "generation_prepare",
+    "generation_root",
+    "service_slot_lease",
+    "service_slot_lease_entry"
+  ],
+  "whole_cold_qualified": false,
+  "whole_native_delivery_qualified": false,
+  "whole_program_retirement": false,
+  "whole_release_qualified": false
+}

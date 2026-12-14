@@ -17,6 +17,24 @@ from tools import generate_hia_native_final_consumer_successor as author
 from tools import hia_current_caller_source_gate_v2 as gate
 
 
+def committed_input(capture, index, name, *, template=None):
+    """Bind current support to its complete declared Git bytes and mode."""
+    gate.require(name in index and index[name]['kind'] == 'blob',
+                 'complete actual caller input is absent from the selected Git base: ' + name)
+    raw = capture.take(name)
+    entry = index[name]
+    mode = stat.S_IMODE(capture.files[capture.root / name][1][2])
+    gate.require(mode == int(entry['mode'], 8) & 0o777,
+                 'complete actual caller input mode differs from the selected Git base: ' + name)
+    if template is None:
+        matches = gate.lineage.git_hash('blob', raw) == entry['blob']
+    else:
+        matches = template(raw) == template(author.blob(entry['blob']))
+    gate.require(matches,
+                 'complete actual caller input differs from the selected Git base: ' + name)
+    return raw
+
+
 def generate(*, retained_source=None, source_base=None, write=False, replace_pending=False):
     gate.require(not replace_pending or write,
                  'pending source comparison replacement requires explicit write mode')
@@ -32,6 +50,13 @@ def generate(*, retained_source=None, source_base=None, write=False, replace_pen
     gate.require(historical_git['tree'] == gate.HISTORICAL_TREE,
                  'complete original caller Git tree differs')
     old, base = historical_git['entries'], source_git['entries']
+    capture = gate.package.Capture(ROOT)
+    reader = committed_input(capture, base, gate.SELF, template=gate.reader_template)
+    support = {name: gate.pin(committed_input(capture, base, name)) for name in gate.SUPPORT}
+    readers = {}
+    for module in gate.READERS:
+        name = Path(module.__file__).resolve().relative_to(ROOT).as_posix()
+        readers[name] = gate.pin(committed_input(capture, base, name))
     selected_root = Path(retained_source).resolve(strict=True) if retained_source else None
 
     def historical(name):
@@ -42,7 +67,7 @@ def generate(*, retained_source=None, source_base=None, write=False, replace_pen
                      'complete historical caller authoring input differs: ' + name)
         return raw
 
-    original_raw = (ROOT / gate.ORIGINAL_PLAN).read_bytes()
+    original_raw = committed_input(capture, base, gate.ORIGINAL_PLAN)
     gate.require(gate.pin(original_raw) == gate.ORIGINAL_PLAN_PIN,
                  'original complete 183-control plan differs')
     original = json.loads(original_raw)
@@ -63,11 +88,8 @@ def generate(*, retained_source=None, source_base=None, write=False, replace_pen
         previous = historical(name)
         retained[name] = {**gate.pin(previous), 'mode': int(old[name]['mode'], 8) & 0o777}
         if name in base:
-            raw = (ROOT / name).read_bytes()
-            mode = stat.S_IMODE((ROOT / name).stat().st_mode)
-            gate.require(gate.lineage.git_hash('blob', raw) == base[name]['blob']
-                         and mode == int(base[name]['mode'], 8) & 0o777,
-                         'complete actual caller source differs from the selected Git base: ' + name)
+            raw = committed_input(capture, base, name)
+            mode = stat.S_IMODE(capture.files[ROOT / name][1][2])
             current[name] = {**gate.pin(raw), 'mode': mode}
             if previous != raw:
                 relations[name] = author.relation(name, previous, raw)
@@ -79,7 +101,7 @@ def generate(*, retained_source=None, source_base=None, write=False, replace_pen
     for identity in partitions['retained']:
         name = identity.rsplit('.', 2)[0].replace('.', '/') + '.py'
         previous = gate.method_source(historical(name), identity)
-        actual = gate.method_source((ROOT / name).read_bytes(), identity)
+        actual = gate.method_source(capture.take(name), identity)
         gate.require(actual == previous, 'original retained assertion changed: ' + identity)
         unchanged_methods[identity] = gate.pin(actual)
     history = {'schema': gate.SCHEMA + '.history', 'source_base_git': source_git,
@@ -89,17 +111,17 @@ def generate(*, retained_source=None, source_base=None, write=False, replace_pen
     gate.require(len(payload) <= gate.package.MAX_BYTES, 'complete caller history exceeds its bound')
     packed = author.compressed(payload)
     profile = {'schema': gate.SCHEMA, 'scope': 'SOURCE_COMPARISON_ONLY',
-        'reader_template': gate.pin(gate.reader_template((ROOT / gate.SELF).read_bytes())),
+        'reader_template': gate.pin(gate.reader_template(reader)),
         'source_base': {key: source_git[key] for key in ('head', 'tree')},
         'historical_source': {'head': gate.HISTORICAL_HEAD, 'tree': gate.HISTORICAL_TREE},
         'original_plan': {'path': gate.ORIGINAL_PLAN, **gate.ORIGINAL_PLAN_PIN},
         'partitions': partitions, 'unchanged_methods': unchanged_methods,
-        'support': {name: gate.pin((ROOT / name).read_bytes()) for name in gate.SUPPORT},
-        'readers': {Path(module.__file__).resolve().relative_to(ROOT).as_posix():
-                    gate.pin(Path(module.__file__).read_bytes()) for module in gate.READERS},
+        'support': support,
+        'readers': readers,
         'history': {'path': gate.HISTORY, 'compressed': gate.pin(packed), 'raw': gate.pin(payload)},
         'qualification': gate.QUALIFICATION}
     raw = gate.canonical(profile)
+    capture.verify()
     if write:
         # This is a new versioned relation. Older caller profiles and every
         # original fixed authority remain untouched.
@@ -125,11 +147,10 @@ def generate(*, retained_source=None, source_base=None, write=False, replace_pen
                          'initial caller comparison authoring has unexpected prior data')
         (ROOT / gate.HISTORY).write_bytes(packed)
         (ROOT / gate.PROFILE).write_bytes(raw)
-        reader = ROOT / gate.SELF
         updated, count = re.subn(rb'(?m)^PROFILE_PIN = [^\n]+$',
-            ('PROFILE_PIN = ' + repr(gate.pin(raw))).encode(), reader.read_bytes())
+            ('PROFILE_PIN = ' + repr(gate.pin(raw))).encode(), reader)
         gate.require(count == 1, 'one complete caller source profile binding required')
-        reader.write_bytes(updated)
+        (ROOT / gate.SELF).write_bytes(updated)
     else:
         gate.require((ROOT / gate.PROFILE).read_bytes() == raw
                      and (ROOT / gate.HISTORY).read_bytes() == packed,

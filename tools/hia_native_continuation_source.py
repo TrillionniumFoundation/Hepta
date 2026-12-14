@@ -52,8 +52,21 @@ TABLE, CATALOG, OWNER = leaf.TABLE, leaf.CATALOG, leaf.OWNER
 DEPENDENCIES = 'tools/hia_native_release_dependencies.py'
 AUTHOR_NAMES = (CATALOG, OWNER, DEPENDENCIES)
 ORIGINAL_TEST = 'tests/test_hia_scalar_leaf_native_prepare.py'
+COMPILER_SUPPORT = (
+    'tools/hia_current_compiler_source_successor.py',
+    'tools/generate_hia_current_compiler_source_successor.py',
+    'tools/qualify_hia_current_release_toolchain.py',
+    'tools/hia_current_release_toolchain_binding.py',
+    'tools/generate_hia_current_release_toolchain_binding.py',
+    'tests/test_hia_current_compiler_source_successor.py',
+    'tests/test_hia_current_release_toolchain_binding.py',
+    'tests/fixtures/hia_current_compiler_source_successor_v1.json',
+    'docs/HIA_CURRENT_RELEASE_TOOLCHAIN_BINDING_V1.json',
+    'docs/HIA_CURRENT_RELEASE_TOOLCHAIN_CONSTRUCTION_V1.json',
+)
 SUPPORT = (AUTHOR, PREPARE, OBSERVER, TEST, PREPARE_TEST, REGISTRATION_TEST,
-           REGISTRATION_RETAINED_TEST, IDEMPOTENT_AUTHOR, IDEMPOTENT_AUTHOR_TEST)
+           REGISTRATION_RETAINED_TEST, IDEMPOTENT_AUTHOR, IDEMPOTENT_AUTHOR_TEST,
+           *COMPILER_SUPPORT)
 READERS = (physical, lineage, package, identity, splices, leaf, process_owner)
 PACKAGE_SCOPE = ('Selection', 'extend_caller_profile', 'current_sdist_support')
 READER_BYTES = {Path(module.__file__).relative_to(ROOT).as_posix():

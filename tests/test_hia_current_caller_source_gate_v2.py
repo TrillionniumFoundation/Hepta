@@ -11,6 +11,52 @@ from tools import hia_current_caller_source_gate_v2 as gate
 ROOT = Path(__file__).resolve().parents[1]
 
 
+class CurrentCallerSourceAuthorTests(unittest.TestCase):
+    def test_author_requires_committed_support_bytes_modes_and_membership(self):
+        from tools import generate_hia_current_caller_source_gate_v2 as author
+        name, raw = 'support.py', b'# complete committed support\n'
+        index = {name: {'kind': 'blob', 'mode': '100644',
+                        'blob': gate.lineage.git_hash('blob', raw)}}
+        for fault in (None, 'bytes', 'mode', 'membership'):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                path = root / name
+                path.write_bytes(raw + (b'\n' if fault == 'bytes' else b''))
+                path.chmod(0o755 if fault == 'mode' else 0o644)
+                capture = gate.package.Capture(root)
+                selected = {} if fault == 'membership' else index
+                if fault is None:
+                    self.assertEqual(author.committed_input(capture, selected, name), raw)
+                    capture.verify()
+                else:
+                    with self.assertRaisesRegex(ValueError, 'selected Git base'):
+                        author.committed_input(capture, selected, name)
+
+    def test_author_reader_template_allows_only_the_declared_profile_binding(self):
+        from tools import generate_hia_current_caller_source_gate_v2 as author
+        name = 'reader.py'
+        original = b"PROFILE_PIN = None\nSCHEMA = 'complete-reader'\n"
+        selected = {name: {'kind': 'blob', 'mode': '100644',
+                           'blob': gate.lineage.git_hash('blob', original)}}
+        sealed = original.replace(b'PROFILE_PIN = None', b"PROFILE_PIN = {'bytes': 1}")
+        for fault in (None, 'body', 'mode'):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                raw = sealed + (b'UNCOMMITTED = True\n' if fault == 'body' else b'')
+                (root / name).write_bytes(raw)
+                (root / name).chmod(0o755 if fault == 'mode' else 0o644)
+                capture = gate.package.Capture(root)
+                with patch.object(author.author, 'blob', return_value=original):
+                    if fault is None:
+                        self.assertEqual(author.committed_input(capture, selected, name,
+                            template=gate.reader_template), sealed)
+                        capture.verify()
+                    else:
+                        with self.assertRaisesRegex(ValueError, 'selected Git base'):
+                            author.committed_input(capture, selected, name,
+                                                   template=gate.reader_template)
+
+
 class CurrentCallerSourceGateTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
