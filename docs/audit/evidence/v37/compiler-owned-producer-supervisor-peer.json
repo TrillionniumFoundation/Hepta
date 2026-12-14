@@ -1,0 +1,271 @@
+{
+  "schema": "hepta.audit.compiler-owned-producer-source-supervisor-independent-peer.v1",
+  "conclusion": "NO_CONFIRMED_STATIC_METHOD_BLOCKER_IN_ASSIGNED_SCOPE; DEFAULT_DISABLED; SOURCE_AND_GENERATION_UNEXECUTED",
+  "reviewer": "verifier_platform_audit",
+  "assignment": "Independent Source-only supervision, 14 simulated controls, exact plan/source binding and official-generation-before-Source order. Producer semantics are separately assigned to Backend.",
+  "repositories": {
+    "sources": "TrillionniumFoundation/Hepta",
+    "review": "TrillionniumFoundation/Hepta"
+  },
+  "inputs": {
+    "complete_delta_bundle": {
+      "bytes": 126211,
+      "sha256": "c4e4801171e88c807608f843e7f0fcf36fff1a859380b417224ff4bdf15424c5",
+      "git_blob": "bf182c3969ead067018aab556283861e683b5e9e"
+    },
+    "method": {
+      "bytes": 22229,
+      "sha256": "cd43a7b861f5c57138716d5d3183b39251c2aeb1d516a48a41ea202127b0c3b3",
+      "git_blob": "b28665cdbfe9400d584bc2542b9452a42ad9ec29"
+    },
+    "controls": {
+      "bytes": 15280,
+      "sha256": "60deb307018b44e9ae873faad3f8bf15f97604100be435e9cc4f7c54922891c9",
+      "git_blob": "5c4912341a103fba523751f231ee9301b333a5b9"
+    },
+    "disabled_plan": {
+      "bytes": 4184,
+      "sha256": "9d5bceb4bebf2a9bb9c4c51ca21a802e6b8edb44f760a55ad6ff067e912fe9e0",
+      "git_blob": "7d6bccc291c888577c90d142f51bb414908243e2"
+    },
+    "previous_source_method": {
+      "bytes": 9939,
+      "sha256": "b370258008d85f45fd353df18ceca4b7c5db94a3a73e8d025c8ce2430515306e",
+      "git_blob": "27a419a3322bb88a39b937791be58d6d5806f8d3"
+    },
+    "strict_method_patch": {
+      "bytes": 32617,
+      "sha256": "a60a12e7cc47e2d3ab1b11e6a14e3d20a3b4cdf4625f3bc374f77ddeafdecf7a",
+      "git_blob": "fd843aec8eafaf31153ce66b273d46632bf266ca"
+    },
+    "author_map": {
+      "bytes": 936083,
+      "sha256": "3fc19ecb255e3b5264f7348c6f850bf8fd2171728d4b66b8c337566b0d4fd7c9",
+      "git_blob": "37a1cc590a5b9c3d0e0e1d15287e1c26a34176c5"
+    },
+    "author_index": {
+      "bytes": 3388,
+      "sha256": "e3251ff79b3d2547e4a623ff5aea6a98f90cad1bbe97cd6ea95d005427a3648a",
+      "git_blob": "f950eb81d3b01bc80ccf891ad92c8613885d444c"
+    },
+    "author_AST_record": {
+      "bytes": 3984,
+      "sha256": "25617ad8016330efca0af271262489cbdfe68f75e43e686a25a94055d09445ca",
+      "git_blob": "c338d99aaafb0bb1f5c92657678aaca847f38837"
+    },
+    "corrected_author_index": {
+      "bytes": 4065,
+      "sha256": "74650f044b8f3c318f2bda2d74cbb8c844312a19557da3faae2e530e6822b6e9",
+      "git_blob": "3ca3f0302deee239455e6ac39bb003968f88a527"
+    }
+  },
+  "readback": "All listed method/control/plan/map/previous/index/AST raw text read from actual Git blobs and independently size/SHA256/Git rehashed. Embedded corresponding text is byte equal. No Actions/log/h requests.",
+  "static_mechanics": {
+    "strict_method_patch": {
+      "paths": 1,
+      "hunks": 1,
+      "before_lines": 189,
+      "after_lines": 427,
+      "forward_exact": true,
+      "reverse_exact": true
+    },
+    "map": {
+      "bytes": 936083,
+      "sha256": "3fc19ecb255e3b5264f7348c6f850bf8fd2171728d4b66b8c337566b0d4fd7c9",
+      "git_blob": "37a1cc590a5b9c3d0e0e1d15287e1c26a34176c5",
+      "tree": "abac99c68b5ad52d643f76a3304c4530188911f0",
+      "files": 3387,
+      "total_bytes": 91587764
+    },
+    "controls": [
+      {
+        "line": 121,
+        "name": "test_default_sigchld_gate_precedes_popen"
+      },
+      {
+        "line": 129,
+        "name": "test_missing_nonreaping_waitid_gate_precedes_popen"
+      },
+      {
+        "line": 140,
+        "name": "test_fast_exit_preserves_identity_through_both_signals_then_reaps"
+      },
+      {
+        "line": 151,
+        "name": "test_query_exception_cleans_before_propagating_same_original_exception"
+      },
+      {
+        "line": 168,
+        "name": "test_stream_stat_exception_also_cleans_before_original_failure"
+      },
+      {
+        "line": 187,
+        "name": "test_keyboard_interrupt_is_not_replaced_or_swallowed_by_cleanup"
+      },
+      {
+        "line": 200,
+        "name": "test_new_control_signal_during_cleanup_is_not_hidden_by_original_io_failure"
+      },
+      {
+        "line": 215,
+        "name": "test_missing_original_wait_relation_never_signals_reusable_numeric_group"
+      },
+      {
+        "line": 228,
+        "name": "test_first_signal_sid_mismatch_is_refused_before_any_signal"
+      },
+      {
+        "line": 236,
+        "name": "test_second_signal_rechecks_sid_without_post_reap_signal"
+      },
+      {
+        "line": 246,
+        "name": "test_each_oversized_fast_exit_stream_is_incomplete_and_refused"
+      },
+      {
+        "line": 265,
+        "name": "test_deadline_even_for_fast_exit_keeps_original_failure"
+      },
+      {
+        "line": 279,
+        "name": "test_late_or_failed_leader_reap_never_yields_exit_zero"
+      },
+      {
+        "line": 290,
+        "name": "test_source_unique_ids_accept_actual_shape_and_refuse_missing_duplicate_or_skipped"
+      }
+    ],
+    "source_runs": 0,
+    "supervisor_runs": 0,
+    "product_or_native_runs": 0
+  },
+  "exact_source_binding": {
+    "base_commit": "06a32ab77f6cf7aadc294388b4c81d6b95344d40",
+    "base_tree": "b2da28a4e17a1a1abb32d7e8374407f8bc773d27",
+    "author_tree": "abac99c68b5ad52d643f76a3304c4530188911f0",
+    "files": 3387,
+    "total_source_bytes": 91587764,
+    "author_map_bytes": 936083,
+    "method_cli": "python -I -B source_observation.py --plan <frozen plan file> --plan-sha256 <reviewed actual plan SHA256> --source <new exact source export> --evidence <new absent evidence directory>",
+    "current_plan_enabled": false,
+    "actual_run": null,
+    "actual_results": null,
+    "actual_derived_pins": null,
+    "activation": "Only explicit reviewed false-to-true plan successor and corresponding external caller plan SHA may enable a new Source observation. Method/source/control pins, budgets and identities remain fixed. The disabled plan SHA must not be described as the activated plan identity.",
+    "identity_checks": [
+      "Full plan SHA checked against explicit external argument before parsing; schema/base/head/tree/method full raw pin/exact seven Source names/budgets/native=false then checked.",
+      "author-map.json exact full pin and supervisor-control full pin checked. Complete physical exported source map must equal the frozen 3387-row author map before any phase.",
+      "No .git checkout identity is fabricated for source export. Plan author tree independently recomputed here from full map with true NUL Git tree entries.",
+      "New evidence directory, real parents; source has no symlinked expected path. Ambient HIA _MANIFEST keys are refused.",
+      "Actual Python and jsonschema module bytes/version are newly observed before/after; exact jsonschema4.26.0 required. Prior AST Python3.12.16 is not used as future executable approval."
+    ]
+  },
+  "custody_findings": [
+    {
+      "lines": "54-58,153-159",
+      "fact": "Default SIGCHLD and Linux waitid/WNOWAIT/PGID/SID capabilities are checked before output creation/Popen. No child is created on this refusal. No new signal disposition is installed."
+    },
+    {
+      "lines": "61-75,90-103",
+      "fact": "Every destructive TERM/KILL is preceded by WNOWAIT wait relation observation and fresh exact PGID=SID=original pid; original leader is unreaped. Missing wait relation or identity refuses signaling. There is no pid-only fallback."
+    },
+    {
+      "lines": "78-114",
+      "fact": "At most TERM then KILL, one three-second cleanup window; only after both signals is process.wait invoked. No destructive signal occurs after reap. Late/failed wait remains FAILED."
+    },
+    {
+      "lines": "167-204",
+      "fact": "Normal and exceptional waitid/stream-stat/control-signal paths run cleanup in finally. Initial ordinary exception is re-raised; later KeyboardInterrupt/SystemExit from cleanup is not hidden. Both failures are retained when evidence serialization succeeds."
+    },
+    {
+      "lines": "86-88,107",
+      "fact": "The cleanup status says group signaled and leader reaped. It expressly does not establish subreaper ECHILD or absence of escaped descendants. No group-quiescence result is inferred."
+    },
+    {
+      "lines": "117-137,178-199",
+      "fact": "Fast-exit and ordinary streams are fully checked against 4MiB acceptance, same-FD/named stability and exact file length. A partial/oversized/unstable prefix has no complete pin and cannot yield EXIT_ZERO."
+    }
+  ],
+  "budget_and_final_state": {
+    "whole_seconds": 600,
+    "post_reserve_seconds": 30,
+    "cleanup_seconds_per_phase": 3,
+    "supervisor_controls_seconds": 30,
+    "generation_seconds_per_command": 60,
+    "source_seconds": 120,
+    "phases": 8,
+    "official_generation_commands": 6,
+    "per_stream_acceptance_bytes": 4194304,
+    "child_admission": "A new phase requires room for its entire fixed budget plus cleanup before the 30s post reserve.",
+    "final_guards": "Whole deadline checked before final record, after final record and after stdout flush; actual process exit and final status are required. A success-shaped earlier result file is not independently terminal.",
+    "honest_limits": [
+      "4MiB is stream acceptance, not a filesystem hard quota; a still-running writer may exceed it before detection.",
+      "Synchronous bounded reads/fsync are not claimed asynchronously cancellable.",
+      "Cleanup is the explicit Source group lifecycle only, not product owner180+3, compiler20, target2s, or native ECHILD qualification.",
+      "All executions for this review remain zero."
+    ]
+  },
+  "generation_order": [
+    "Complete exact author source and tool-before snapshots.",
+    "One 30s supervisor-controls command; exact plan count14 and no real child/signals inside the simulation suite required.",
+    "Original coverage/support/support-check commands, 60s each, round1.",
+    "Same three commands round2; entire maps equal and both complete generated raw outputs byte equal.",
+    "Only coverage/support may differ from author map; every other source remains byte-bound.",
+    "Original Source7 script runs only after both real official generation/check rounds. Its setUpClass calls real producer._sources(), compiler_resource_workspace(f0), verify_program and current_sources, not synthetic positive source identity.",
+    "Exactly seven unique ...ok IDs, Ran7/OK and actual command exit0 required; missing/duplicate/skipped IDs refuse.",
+    "Complete source map after tests must equal round2, then final source/tool/streams/commands/result and terminal flush are retained."
+  ],
+  "controls_review": {
+    "defined_methods": 14,
+    "actual_execution": 0,
+    "full_text_read": true,
+    "categories": [
+      "pre-Popen defaultSIGCHLD/missingWNOWAIT",
+      "fastexit two-signal-before-reap ordering",
+      "query/stat exception and original identity propagation",
+      "original/new control exception handling",
+      "missing wait relation produces zero signals",
+      "first and second SID refusal",
+      "both oversized fast-exit streams incomplete/no full pin",
+      "deadline and failed reap refuse success",
+      "seven exact unique Source IDs"
+    ],
+    "simulation_scope": "Ordinary temporary streams and FakeProcess are used; Popen/waitid/PGID/SID/killpg/time are mocked. An audit hook forbids any real Popen/kill/killpg from the simulation. These definitions are not proof of an executed cleanup or actual environment.",
+    "coverage_precision": "The method's late-reap deadline guard is statically read; the existing named late_or_failed test specifically injects TimeoutExpired. No unexecuted or additional late-success control is claimed."
+  },
+  "metadata_precision_issue": {
+    "severity": "INDEX_ONLY; not an execution-method blocker",
+    "original_index": "f950eb81d3b01bc80ccf891ad92c8613885d444c",
+    "field": "final_source_map.bytes",
+    "actual_map_file_bytes": 936083,
+    "incorrect_index_value": 91587764,
+    "correct_source_total_bytes": 91587764,
+    "plan_bytes_already_correct": true,
+    "map_sha_and_git_already_correct": true,
+    "author_notified": true,
+    "status": "CLOSED by index-only successor; method/plan source unchanged.",
+    "corrected_index": {
+      "bytes": 4065,
+      "sha256": "74650f044b8f3c318f2bda2d74cbb8c844312a19557da3faae2e530e6822b6e9",
+      "git_blob": "3ca3f0302deee239455e6ac39bb003968f88a527"
+    }
+  },
+  "independent_execution": {
+    "pure_V8_hash_and_strict_text_replay": true,
+    "Python_AST_or_Source_runs": 0,
+    "supervisor_tests": 0,
+    "official_generation": 0,
+    "product_imports": 0,
+    "compiler_or_native_or_target": 0,
+    "h": 0,
+    "Actions": 0,
+    "refs": 0
+  },
+  "exclusions": [
+    "No repeated producer semantic review or new production authoring.",
+    "No actual future source generation or Source14/7 result is claimed.",
+    "No installed/Agent/MCP bridge or reserved-profile backend selection is admitted.",
+    "Existing full-f0 2s performance HOLD and main29ce input incompatibility remain unchanged.",
+    "The old27a exception-cleanup limitation and its completed normal-run evidence remain historical, not rewritten."
+  ]
+}

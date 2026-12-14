@@ -1,0 +1,655 @@
+{
+  "schema": "hepta.audit.compiler-owned-mcp-integration-gap-source-review.v1",
+  "reviewer": "verifier_platform_audit",
+  "status": "READ_ONLY_CURRENT_ROUTE_AUDIT_COMPLETE_NEW_PROFILE_NOT_CONNECTED",
+  "actual_inputs": {
+    "runtime": {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "commit": "b503e211b84365220cc1438ba39a9e7394b54afa",
+      "tree": "b1e87c77ba10fd19065c5cc30f5253c9c8c4e94f",
+      "files": 5365
+    },
+    "hepta": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "commit": "16c0d20089eefc270a65229c18b2c42fc9ae61b2",
+      "tree": "a269256c9b072e8e6887a7daaab1be9d6c4277f9",
+      "files": 3382,
+      "bytes": 91509130
+    },
+    "these_are_explicit_audit_inputs_not_a_claim_of_live_deployed_version": true,
+    "catalog": {
+      "bytes": 421398,
+      "sha256": "77d270ed935b2e1e64e1f856a1c856818e0f1223dd6335361b348ca2bb6555b2",
+      "git_blob": "9b5c1318999f75bc8f9a79934504ca7e1aaecdac"
+    },
+    "both_existing_Runtime_MCP_workflows_Hepta_pin": "96c2c0279c2390e3c3d67d52ac36b7d648a289d6"
+  },
+  "main_conclusion": [
+    "No stale catalog mismatch: both actual repositories contain exactly the same421398B/9b5c1318 catalog. Eleven tools remain registered.",
+    "Current administrator resource-workspace selection is hepta.hia.agent.resource-workspace-elf.v1, using the v1 installed builder and u64-return resource capability. It is compile-only and has no new compiler-owned3MiB route.",
+    "Actual16c0 has a distinct original-f0 source-tree builder/profile/adapter. Its product status explicitly remains UNEXECUTED code evidence plus independent policy; default/MCP activation false. Neither directory presence nor reading that policy grants live ownership.",
+    "The absent new route is an integration gap, not evidence that the current fail-closed guards are defective. No live calls were made to assert dynamic behavior."
+  ],
+  "existing_profiles": {
+    "MCP_resource_profile": "hepta.hia.agent.resource-workspace-elf.v1",
+    "MCP_operator_selection": "Exact9 fields: profile plus graph/object/linker/frontend manifest/path-SHA pairs. All or none; distinct canonical paths; old Typed/native-helper/scalar selections mutually exclusive.",
+    "current_MCP_owner_roles": [
+      "graph",
+      "resource-object",
+      "resource-linker",
+      "resource-module-frontend"
+    ],
+    "current_MCP_producer": "hepta/hia_resource_workspace_producer.py ResourceWorkspaceProducer -> hepta/hia_resource_modules.py admit_installed_resource_workspace/build_installed_resource_workspace",
+    "current_MCP_capability": "Parameters u64/readbuf/mutbuf, all function returns exactly u64; original f0 u32 is outside this profile.",
+    "new_product_profile": "hia.compiler-owned-rww.v1-linux-x86_64",
+    "new_memory_authority": "owned-compiler-rww-3mib.v1",
+    "nested_v2_code_authority": "owned-disjoint-resource-slots.v2",
+    "new_owner_roles": [
+      "graph",
+      "resource-object-v2",
+      "resource-linker-v2",
+      "resource-module-frontend-v2"
+    ],
+    "new_public_builder": "hepta/hia_compiler_owned_modules.py build_compiler_workspace",
+    "new_adapter": "tests/hia_compiler_owned_adapter.py",
+    "original_f0_contract": {
+      "parameters": [
+        "readbuf",
+        "mutbuf",
+        "mutbuf"
+      ],
+      "roles": [
+        "compiler_input",
+        "compiler_output",
+        "compiler_workspace"
+      ],
+      "returns": [
+        "u32"
+      ],
+      "effects": [
+        "read",
+        "write",
+        "trap"
+      ],
+      "effect_mask": 14,
+      "original_functions": 125,
+      "blocks": 1470,
+      "operations": 8136,
+      "original_source_bytes": 466227
+    },
+    "new_bounds": {
+      "per_region_bytes": 1048576,
+      "aggregate_payload_bytes": 3145728,
+      "owned_target_seconds": 2,
+      "loadable_image_bytes": 1048576
+    },
+    "new_build_receipt_scope": "COMPILER_CODE_BOUND_UNEXECUTED; target_executed=false, memory_authority_established_by_build=false, whole_compiler_or_bootstrap_qualified=false, default_or_MCP_activated=false"
+  },
+  "tool_matrix": [
+    {
+      "tool": "hia_describe",
+      "current": "Returns the actually selected installation/backend profiles and registered guides, language metadata and plans.",
+      "new_profile_coverage": "Can expose metadata only after an explicit new producer/discovery branch. Current compiler-owned guide is not in DISCOVERY_FILES; catalog has no new profile marker.",
+      "required_refusal": "Caller backend_profile is an issued backend profile ID, not a capability selector. An unissued3MiB identifier fails the exact profile check; caller cannot select manifests/authority.",
+      "source": "service1129-1164; contract20-45; provider validate_profile and prepare_request"
+    },
+    {
+      "tool": "hia_artifact",
+      "current": "Captures bytes under the issued artifact profile and configured allowed roots; path form at most8MiB, inline UTF8 at most65536 characters.",
+      "new_profile_coverage": "May retain a permitted fixed workspace/source/policy as inert data within existing bounds.",
+      "required_refusal": "No program admission or execution rights are granted; arbitrary owner/config fields are absent from the closed caller schema. Wrong issued profile/path/digest rejects.",
+      "source": "service1166-1178; catalog hia_artifact"
+    },
+    {
+      "tool": "hia_read",
+      "current": "Reads an exact issued artifact with a bound cursor and pages of at most65536 raw bytes.",
+      "new_profile_coverage": "Can deliver retained public bytes; it does not select a builder, map an image or issue resource authority.",
+      "required_refusal": "Wrong artifact identity/cursor is rejected. Reading a descriptor or policy cannot activate its profile.",
+      "source": "service1180-1224; catalog hia_read"
+    },
+    {
+      "tool": "hia_context",
+      "current": "Resource selection requires exact issued compiler/target refs, compile-only workload, baseline=null, no foreign buffers, artifact_bytes objective and core_admission claims.",
+      "new_profile_coverage": "No new3MiB compiler context exists. A separate fixed-f0 compile-only context is possible without widening the caller input shape.",
+      "required_refusal": "Unissued refs, execution workloads, caller live buffers or stronger claims reject; existing budget fields are not permission to raise product region/owner limits.",
+      "source": "service1048,1227-1318"
+    },
+    {
+      "tool": "hia_inspect",
+      "current": "Admitted candidate summary/function/block/dependencies are data inspection. Selected-resource lowering is explicitly refused.",
+      "new_profile_coverage": "Can inspect only an independently admitted future fixed-f0 candidate; current v1 profile does not acquire u32 support by inspection.",
+      "required_refusal": "Do not route the new program to old direct emit_program_machine. Current selected-resource lowering rejection stays.",
+      "source": "service1324-1372; provider712-716"
+    },
+    {
+      "tool": "hia_candidate",
+      "current": "Resource branch admits only explicit core-workspace-json.v1 import and binds exact installed graph/Core/four-owner installation.",
+      "new_profile_coverage": "Original f0's u32 return is outside current v1 capability. New product builder constructs fixed f0 internally and has no current candidate route.",
+      "required_refusal": "No caller owner flags, arbitrary patch route or synthetic policy can rebind current profile. Future route must prove candidate workspace/Core equals the fixed original125-function closure, not ignore a caller candidate while returning a different compiler.",
+      "source": "resource_agent105-147; resource_modules._capability; service1374-1382"
+    },
+    {
+      "tool": "hia_verify",
+      "current": "Under resource selection only subject.kind=core, base_program=null and core_admission are admitted with exact current installation/graph binding.",
+      "new_profile_coverage": "Language/Core checks may describe finite validity, but no new ownership, native execution, all-input compiler equivalence or3MiB proof follows.",
+      "required_refusal": "Resource-selected native_artifact/refinement/encoding/equivalence claims remain rejected. New policy cannot be inserted as a completed verification receipt.",
+      "source": "service1597 onwards; generator512-551; provider resource verification result binding"
+    },
+    {
+      "tool": "hia_emit",
+      "current": "Selected v1 resource builder emits canonical executable-form ELF while native_execution=false/adopted=false; it retains exact original module and build bytes.",
+      "new_profile_coverage": "No call to build_compiler_workspace exists in this route. A new explicit branch must preserve source-bound public build/cold/owner checks and retain nested v2 code plus new policy/provenance separately.",
+      "required_refusal": "Current v1 marker, roles, u64 capability and schema must not accept new3MiB/f0 records. Catalog-visible executable output is not target execution.",
+      "source": "service1998; resource_agent426 onwards; producer.build_workspace; provider resource emit bindings"
+    },
+    {
+      "tool": "hia_evaluate",
+      "current": "Selected resource branch rejects before native batch consumption; other independently selected scalar profiles have separate behavior.",
+      "new_profile_coverage": "No compiler-owned RWW evaluation route.",
+      "required_refusal": "Keep E_HIA_RESOURCE_WORKSPACE_PROFILE. No alias of ordinary scalar/shared-image evaluator and no implied live buffers from an emit receipt.",
+      "source": "service182-190,2605-2608; provider702-710; actual harness2368-2387"
+    },
+    {
+      "tool": "hia_adopt",
+      "current": "Selected resource branch rejects before slot/evaluation state changes.",
+      "new_profile_coverage": "No compiler-owned adoption/slot lifecycle contract.",
+      "required_refusal": "Keep profile rejection; policy, descriptor, compile result or old scalar evaluation cannot authorize this profile.",
+      "source": "service2830-2833; provider702-710; harness2371-2387"
+    },
+    {
+      "tool": "hia_rollback",
+      "current": "Selected resource branch rejects before conditional slot rollback.",
+      "new_profile_coverage": "No compiler-owned retained-generation/rollback contract.",
+      "required_refusal": "Keep profile rejection; even future rollback would not erase past target effects.",
+      "source": "service2910-2916; provider702-710; harness2375-2387"
+    }
+  ],
+  "specific_gaps": [
+    {
+      "id": "G1",
+      "kind": "Explicit unimplemented profile branch",
+      "detail": "Runtime resource enum and worker profile are closed to v1; Hepta worker choices, resource composition, producer, service profile issuance and result readers are likewise v1. Product3MiB constants being importable do not connect them."
+    },
+    {
+      "id": "G2",
+      "kind": "Source-tree versus installed contract",
+      "detail": "build_compiler_workspace imports tools.build_hia_json_preflight.current_sources and tools.hia_compiler_resource_workspace_v2, and delegates to public v2 source-bound build_resource_workspace. Existing installed Native fixture explicitly blocks tools/tests imports and uses build_installed_resource_workspace. A string/profile swap cannot satisfy both. Minimum first route can be explicitly source-export-bound with all public checks; installed delivery needs its own reviewed equivalent source/cold/asset custody, not omission of current_sources."
+    },
+    {
+      "id": "G3",
+      "kind": "Candidate-to-fixed-product identity",
+      "detail": "New builder takes only destination/manifests/authority and constructs f0 itself. An MCP emit handler must compare the admitted candidate/workspace/provenance to that fixed closure before and after production; silently ignoring caller candidate would break receipts."
+    },
+    {
+      "id": "G4",
+      "kind": "New policy not existing code authority",
+      "detail": "Nested v2 build.json/ABI deliberately asks for old2MiB code intent and issues no live pointers. New policy hash/provenance/source/role bytes must be independent retained artifacts. Existing four-per-module-plus-six inventory omits two new sidecars and its old schema is not this new result."
+    },
+    {
+      "id": "G5",
+      "kind": "No paired current qualification",
+      "detail": "Both b503 integration workflows explicitly pin96c2, not16c0. Current resource scene and installed Native3 exercise v1 and enforce execution refusals. They cannot qualify new3MiB merely because old catalog matches."
+    },
+    {
+      "id": "G6",
+      "kind": "Execution feasibility still HOLD",
+      "detail": "Current16c0 adapter reconstructs full original workspace and performs Core/byte checks inside its2s owner. The observed16c0 Source subset5.599161340000137s is not a full native result but is an unresolved feasibility warning. Later unpublished R3 subset2.060475942s remains >2s and is not16c0. No checks may be moved outside the owner or limits increased to claim the existing profile passed."
+    }
+  ],
+  "minimal_versioned_integration_plan": [
+    {
+      "stage": "A: Source-bound compile-only route",
+      "permission": "Design/source changes only until reviewed and qualified",
+      "changes": [
+        "Keep all11 tool names and existing caller schemas where possible. Add a distinct administrator-selected profile branch, with an explicit new identifier approved during implementation; do not repurpose v1 semantics.",
+        "The existing9-field topology can be retained if a new closed enum branch maps to exactly graph plus3v2 owner roles and new producer factories. Preserve all-or-none pairing, distinct paths, allowed-root checks, exact hashes, exclusive selection and omission behavior for legacy profiles.",
+        "Add separately versioned producer/Agent retention modules or equivalent isolated branches; exact new filenames are proposals, not current files. They issue a fixed-f0 compile-only context, admit the exact original closure, call the real build_compiler_workspace, and retain raw old build plus compiler-provenance/policy.",
+        "Keep current_sources registration and every public-builder/cold admission check. Choose explicitly source-bound service for this minimum step. Do not call the existing installed v1 API with new labels or bypass its NoSourceTools contract.",
+        "Continue refusing evaluate/adopt/rollback and live buffer input. Discovery states UNEXECUTED/compile-only explicitly."
+      ]
+    },
+    {
+      "stage": "B: Actual independently owned execution",
+      "permission": "Separate review after Native prerequisites, not part of compile-only success",
+      "changes": [
+        "Use the exact versioned compiler-owned adapter/owner contract only after same-source actual qualification. Caller can select neither raw addresses nor arbitrary resource ownership.",
+        "Define future input/output artifact and original owner/receipt binding explicitly. A general evaluator/adoption schema is a distinct feature; retain refusal until implemented and qualified.",
+        "Do not treat a two-case compiler test as general selfhost termination, all-input equivalence, installation or live MCP qualification."
+      ]
+    }
+  ],
+  "precise_source_touchpoints": [
+    {
+      "repository": "Hepta",
+      "paths": [
+        "hepta/hia_agent_worker.py",
+        "hepta/hia_native_helpers.py",
+        "hepta/hia_agent_service.py",
+        "hepta/hia_agent_contract.py"
+      ],
+      "reason": "Closed new operator selection, exact4v2 composition, profile issuance/dispatch/installation identity/discovery. Preserve existing v1 behavior and worker-source-before/after checks."
+    },
+    {
+      "repository": "Hepta",
+      "paths": [
+        "hepta/hia_resource_workspace_producer.py",
+        "hepta/hia_resource_workspace_agent.py"
+      ],
+      "reason": "Current v1 reference design; keep existing branch intact. Proposed separate compiler-owned producer/Agent modules should bind fixed candidate, new policy and full original readback rather than reinterpret these old v1 readers."
+    },
+    {
+      "repository": "Hepta",
+      "paths": [
+        "hepta/hia_compiler_owned_modules.py",
+        "hepta/hia_compiler_owned_profile.py",
+        "tests/hia_compiler_owned_adapter.py",
+        "hepta/hia_resource_modules_v2.py"
+      ],
+      "reason": "Reuse as fixed product contracts, not loosen. Current public builder preserves original source/cold checks. New execution routing, if ever added, must retain adapter's own full admission inside2s."
+    },
+    {
+      "repository": "Hepta",
+      "paths": [
+        "tools/generate_hia_agent_native_contract.py",
+        "docs/HIA_AGENT_NATIVE_RUNTIME_CONTRACT.md",
+        "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+        "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json"
+      ],
+      "reason": "Author new exact result-marker/schema conditional and descriptions in generator; regenerate, do not hand-edit derived JSON. Preserve previous entire schema branches, type-sensitive values and no live-ownership claims."
+    },
+    {
+      "repository": "Hepta",
+      "paths": [
+        "tools/hia_selfhost_contract.py",
+        "MANIFEST.in",
+        "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+      ],
+      "reason": "Register any new source/guide/installed asset intentionally and run official source projections; catalog visibility alone is not loader/authority registration. Any coverage projection impact must follow actual generator outputs, not predicted hashes."
+    },
+    {
+      "repository": "Runtime",
+      "paths": [
+        "src/mcp/hia_provider.rs",
+        "src/mcp/hia_tool_catalog.json",
+        "deploy/contracts/hepta-hia-agent-native-v1.json"
+      ],
+      "reason": "Closed admin variant, exact fixed argv and profile hash, selected result schema/receipt binding; sync actual generated Hepta catalog and regenerate frozen contract. No caller-controlled manifests or memory policy."
+    },
+    {
+      "repository": "Runtime",
+      "paths": [
+        "src/mcp/hia_contract.rs",
+        "src/mcp/server.rs",
+        "deploy/hia_mcp_catalog.py"
+      ],
+      "reason": "Existing generic validator/router/freezer may remain unchanged if no new vocabulary/tool is added; exact discovery/schema/typed frozen-contract regression is still required. Do not enlarge allowlists merely to advertise a producer."
+    },
+    {
+      "repository": "Runtime",
+      "paths": [
+        "tests/hia_native_helper_mcp_integration.py",
+        "tests/test_hia_native_helper_mcp_integration.py",
+        ".github/workflows/hia-audited-candidate-integration.yml",
+        ".github/workflows/hia-common-native-integration.yml"
+      ],
+      "reason": "New explicitly paired source/runtime and optional selected scene. Current scene isv1 compile-only, preserves strict result/code/refusal ordering and restart replay. Keep hosted guard, original deadlines and retention; first observe actual selected fixture before computing new pins."
+    }
+  ],
+  "exact_existing_test_entrypoints": [
+    {
+      "repository": "Hepta",
+      "file": "tests/test_hia_resource_workspace_agent.py",
+      "class": "ResourceWorkspaceAgentSourceTests",
+      "methods": 8,
+      "focus": "Default11, caller schemas, compile-only context, execution/proof refusals, candidate replay, raw inventory and result schema. New version-specific counterparts must leave these old behaviors intact."
+    },
+    {
+      "repository": "Hepta",
+      "file": "tests/test_hia_resource_workspace_scope.py",
+      "class": "ResourceWorkspaceScopeSourceTests",
+      "methods": 6,
+      "focus": "None scope,9-field exclusivity, installed identity, fresh-Core mutation before any byte owner."
+    },
+    {
+      "repository": "Hepta",
+      "file": "tests/test_hia_resource_workspace_installed_agent.py",
+      "class": "ResourceWorkspaceAgentNativeTests",
+      "methods": [
+        "test_service_public_flow_preserves_real_raw_bytes_and_exact_replay_entries",
+        "test_service_rejects_foreign_receipts_execution_and_partial_publication",
+        "test_real_installed_one_request_worker_binds_four_owners_and_original_replays"
+      ],
+      "focus": "Oldv1 reference only; setUp requires same-source cold, public builds4owners and post current_sources equality. Its installed child forbids tools/tests."
+    },
+    {
+      "repository": "Runtime",
+      "file": "src/mcp/hia_provider_tests.rs",
+      "focus": "Existing resource exact9config/legacy absence/request bytes/argv/selection cross-policy/result-binding/denied caller-owner fields. New selection must add positive/negative counterparts without reusing old markers."
+    },
+    {
+      "repository": "Runtime",
+      "file": "src/mcp/hia_contract_tests.rs",
+      "methods": [
+        "resource_workspace_formats_keep_owner_selection_out_of_the_caller_schema",
+        "resource_workspace_result_contract_is_unexecuted_elf_or_core_admission_only"
+      ],
+      "focus": "Keep old branch; new exact marker/profile/target/claims and no execution grants."
+    },
+    {
+      "repository": "Runtime",
+      "file": "src/mcp/server_tests.rs",
+      "methods": [
+        "hia_registered_router_metadata_matches_the_reviewed_catalog",
+        "hia_registered_resource_workspace_routes_keep_the_nine_owner_fields_private"
+      ]
+    },
+    {
+      "repository": "Runtime",
+      "file": "tests/hia_mcp_catalog_tests.py",
+      "classes": [
+        "HiaCatalogTests",
+        "ContractIndexTests"
+      ],
+      "focus": "Complete11tools, frozen contract, exact typed schemas, no incomplete nextCursor or false/0 aliasing. Freezer entry deploy/hia_mcp_catalog.py --output."
+    },
+    {
+      "repository": "Runtime",
+      "file": "tests/test_hia_native_helper_mcp_integration.py",
+      "class": "ResourceWorkspaceMcpSourceControls",
+      "methods": 11,
+      "focus": "Partial selection rejected before file/process access; exact4manifest bytes, discovery/reports/installation binding; refusal-before-readback scheduling; cannot substitute budget error for profile refusal."
+    },
+    {
+      "repository": "Runtime",
+      "file": "tests/hia_native_helper_mcp_integration.py",
+      "function": "resource_workspace_mcp_scene",
+      "focus": "Current real MCP/SSH scene retains emitted bytes, exact14members for2modules and exactrefusals, then replay without reissuing byte production. New policy/provenance inventory and fixed-f0 scene need independent implementation."
+    }
+  ],
+  "native_prerequisites_before_claiming_new_profile": [
+    "Freeze the eventual combined public product source/tree/full map and all official generated metadata, plus exact Runtime producer/catalog/config identities. Later performance source or Runtime schema changes require their own source binding.",
+    "A genuinely new same-source cold result admitted by current_sources/admit_cold_build; no old B0/B3 or unregistered experimental method transfer. Build4v2 owners from that compiler through the actual public build API, retaining all manifests and original180/20/cleanup receipts.",
+    "Actual full125-function original f0 object and linked ELF through build_compiler_workspace; compare exact source/provenance/Core/role/compiler/descriptor/image bytes. The linked image must fit the unchanged1MiB loader; linker8MiB format bound is not load permission.",
+    "Separate actual small1116B and full466227B R/W/W cases, each with1MiB output+1MiB workspace, explicit3MiB authority and exact ordered roles. Actual2s owner includes all adapter admission and target call, with cleanup3/ECHILD. No move of validation outside its deadline.",
+    "Expected logicalu32 is output byte length, not wrapper status0. Verify exact output against an actual same-cold compiler oracle, unchanged output suffix, R immutability, all guarded W regions/canaries/identities and source/cold before-after. NO_SPACE/INVALID/timeout stays non-success and never triggers larger capacity or retry.",
+    "Keep compilation/link UNEXECUTED, owned finite target execution, installed service and real MCP transport as distinct outcomes. After future local qualification, demonstrate new producer public-service/one-request-worker behavior and actual Runtime MCP/SSH loop with original admissions, requested identities and complete refusal/replay evidence.",
+    "No current Source/mock/catalog/old v1 Native result supplies these prerequisites. No claim of all-input correctness, all-Core performance, arbitrary RWW programs, universal memory safety or absolute superiority follows."
+  ],
+  "static_checks": {
+    "all31_retrieved_sources_match_actual_tree_pins": true,
+    "exact11_unique_tools": true,
+    "catalog_bytes_equal": true,
+    "catalog_pin": {
+      "bytes": 421398,
+      "sha256": "77d270ed935b2e1e64e1f856a1c856818e0f1223dd6335361b348ca2bb6555b2",
+      "git_blob": "9b5c1318999f75bc8f9a79934504ca7e1aaecdac"
+    },
+    "new_memory_authority_in_catalog": false,
+    "new_compiler_profile_in_Runtime_provider": false,
+    "both_workflows_Hepta_pin": "96c2c0279c2390e3c3d67d52ac36b7d648a289d6",
+    "both_workflows_pin_check": true,
+    "pure_V8_only": true,
+    "product_h_Actions_log_ref_or_source_mutation": 0
+  },
+  "source_inventory": [
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "path": "src/mcp/hia_contract.rs",
+      "bytes": 11795,
+      "sha256": "b2f4d999b837a1a6874afe46f5c77933cb191792f8355e693c5d72c92a5d931f",
+      "git_blob": "bc7cd5a8aa1e7b90f46589950aba16b8d47b77cf",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "path": "src/mcp/hia_provider.rs",
+      "bytes": 45828,
+      "sha256": "049222dac0a7cf503b3203646160af4d8b010c881ab9ed650dd4608d995f4dd7",
+      "git_blob": "b6d12a5d11d9942ee82712e5a7c8d5e5e5ddcf8d",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "path": "src/mcp/hia_tool_catalog.json",
+      "bytes": 421398,
+      "sha256": "77d270ed935b2e1e64e1f856a1c856818e0f1223dd6335361b348ca2bb6555b2",
+      "git_blob": "9b5c1318999f75bc8f9a79934504ca7e1aaecdac",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "path": "src/mcp/server.rs",
+      "bytes": 199896,
+      "sha256": "e12548a69330db868fa8c99fe5e88462c5fbef26e827f9e1e2c8f519f2282792",
+      "git_blob": "0b0fd4f3c71104766b9181420259073c374872d7",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "path": "src/mcp/hia_provider_tests.rs",
+      "bytes": 112847,
+      "sha256": "f70985d3eb943026b11e5dd58104b84696c864ebf50860351a6b98e809a6d396",
+      "git_blob": "ac93f4fd614fcbfd4f6701686bd86a7f22885435",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "path": "src/mcp/hia_contract_tests.rs",
+      "bytes": 21911,
+      "sha256": "28d4364b512a7d9c043d304b0244ca38b084408c405523651bc0b991990fbe18",
+      "git_blob": "f42563fcfcd8f97186cf143fd177fd5aadda8cf6",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "path": "src/mcp/server_tests.rs",
+      "bytes": 53124,
+      "sha256": "bbbf808d5dc4ab3fefde9efad89975316150b5ed9d6ae1560ef7a88256413c2c",
+      "git_blob": "03b9b90773017fd0c18b02397a87265b15d667f8",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "path": "deploy/hia_mcp_catalog.py",
+      "bytes": 4881,
+      "sha256": "9b15904a2e9b7848505b1d5b985d3a2098a17ed96484ecf6ae575fbfec68ec37",
+      "git_blob": "23cebd30c1dc598d48ca818f5ffaef4f1f5ae36b",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "path": "deploy/contracts/hepta-hia-agent-native-v1.json",
+      "bytes": 420492,
+      "sha256": "0ad4605ab58450300aa30cb5b5ef253199acfa79cdac4c4be82b09272b03bbab",
+      "git_blob": "b73e828f8cbdf03d12042450be3c4a9d2fb22ae7",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "path": "tests/hia_mcp_catalog_tests.py",
+      "bytes": 6407,
+      "sha256": "6ce846df783a10bd43727b7489bdd9adfb08ec65ce3c9749771d70341743bbff",
+      "git_blob": "17923180e9773b3854a963c6b5a42a952e95fcbc",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "path": "tests/hia_native_helper_mcp_integration.py",
+      "bytes": 263278,
+      "sha256": "23547f08ce8dd3dcebf8d91f360946e831d71703b9d51677df5e5695d6dc2dd8",
+      "git_blob": "d8e26aba60d80f6234667b1bea06019d6515e645",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "path": "tests/test_hia_native_helper_mcp_integration.py",
+      "bytes": 125274,
+      "sha256": "57e80eba5bb36b542433162d2fdb01d58238a8957104de42f376666f50829a5a",
+      "git_blob": "f8e91caedb367588c73c6528638565dc7ea2f263",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "path": ".github/workflows/hia-audited-candidate-integration.yml",
+      "bytes": 24883,
+      "sha256": "38c8acb13bb96cd88e62a49c8a4a22edc12f7e0561a92e8ab4ad032a5efdd251",
+      "git_blob": "524786d4a1e472968c84fbbbf5aa5133559c1280",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "path": ".github/workflows/hia-common-native-integration.yml",
+      "bytes": 23764,
+      "sha256": "aa1604370299cd2c78dfa958741604225917ba0bf443572badded5b98778eb3a",
+      "git_blob": "853716af201a90aa17742f91daf37bf40747ab35",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "path": "hepta/hia_agent_service.py",
+      "bytes": 220360,
+      "sha256": "5a13c16be7fa6cbba6b9fb03075ae5aa65df4c886a43804e1e30a29a6a8395c7",
+      "git_blob": "b35131d40b1c0d820fde9cccb336a2f031003c98",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "path": "hepta/hia_agent_worker.py",
+      "bytes": 20878,
+      "sha256": "3367b931f5388bf7f04010734d417af147b63da8934e5eb96fc09fd9402a655c",
+      "git_blob": "926e02efa3f8284ad3afc5ef312436ac3f541d7f",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "path": "hepta/hia_agent_contract.py",
+      "bytes": 30074,
+      "sha256": "fc5b833a4f7f794d58041f8237178e9a4ebf4a68c8169fff0c355fec79d8325c",
+      "git_blob": "6ee9e9eaf2d348afd29eebd5acf600038e57d348",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "path": "hepta/hia_resource_workspace_producer.py",
+      "bytes": 9918,
+      "sha256": "ebddcc6c9d544a7ca3acca18227ba8360f51e7b5fb3a97af2c7480d594882359",
+      "git_blob": "f6ff5b8a0b0995dc87a8f05b9760bb3001ccdc25",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "path": "hepta/hia_resource_workspace_agent.py",
+      "bytes": 33842,
+      "sha256": "65590db0c4b10c188a107f3bee27f71302e498132e08822c20b6ba60f0ac7239",
+      "git_blob": "39c3e2b6c4464e7aef6d67eb0534b703465f449a",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "path": "hepta/hia_native_helpers.py",
+      "bytes": 62934,
+      "sha256": "c7112386b20bc372bdff9cdaa980a2bf360632d9b75132e224b559cebe29bf85",
+      "git_blob": "35a98b28528fee027339ef63d7d752e42edc16e0",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "path": "hepta/hia_resource_modules.py",
+      "bytes": 25721,
+      "sha256": "6b3cb2cb83289b47b5d99d7ef92bcafabc308cbb3f394c2ee69073b2f01da598",
+      "git_blob": "db11af8a52a14ce878847d9ca1b15ba53cc2ad80",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "path": "hepta/hia_resource_modules_v2.py",
+      "bytes": 16222,
+      "sha256": "e1465382c2600c7df3638836ecc728957e3dcdaa24203798e7c4c26e516ca302",
+      "git_blob": "75ea1926af756c2f6d746a6e9a46c9faf47387b4",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "path": "hepta/hia_resource_module_native.py",
+      "bytes": 21601,
+      "sha256": "b135ff21d7a53814c461e8d794037b2ef7f77c3683eecb379b75d41686d11902",
+      "git_blob": "6705969d8942652508e44d8a1ebb7c694050f808",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "path": "hepta/hia_compiler_owned_profile.py",
+      "bytes": 11061,
+      "sha256": "99a7e0f1d02d38cef837c83960a0ee56f1eb79058f74b77f1e2afd9a0dab8eaa",
+      "git_blob": "062c9c06a9447d5afda1dbe0d6fa702005eb0930",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "path": "hepta/hia_compiler_owned_modules.py",
+      "bytes": 5426,
+      "sha256": "17ecbaabc08efff2c36e1c5dffdcd549cfc8efe05adea9d2c0b72eb15f47df0b",
+      "git_blob": "c9ce59b14cc1566e11df20d6431e0ac060fb7f1e",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "path": "tests/hia_compiler_owned_adapter.py",
+      "bytes": 27166,
+      "sha256": "a094651bc42c857968545310b412ffde212019c31f7e1359052c5c3588623df4",
+      "git_blob": "74987b1e966bf51cbc6b9cd668a368168f7dcfae",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "path": "tools/generate_hia_agent_native_contract.py",
+      "bytes": 71283,
+      "sha256": "9fbb7803bdbd7176ee10ffa8c131e8314a433e6c3fa8b55f9fb8dd5c3cd5d574",
+      "git_blob": "475028ee70761a70b1d4634ab2d12e7edf71395e",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "path": "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "bytes": 421398,
+      "sha256": "77d270ed935b2e1e64e1f856a1c856818e0f1223dd6335361b348ca2bb6555b2",
+      "git_blob": "9b5c1318999f75bc8f9a79934504ca7e1aaecdac",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "path": "tests/test_hia_resource_workspace_agent.py",
+      "bytes": 18297,
+      "sha256": "079c4584f889803dddfc20b79d1f72bb1821c95110ade355ebb1cc9503f4ed9f",
+      "git_blob": "0441cd03724fae12d19a88821472e5086718b94d",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "path": "tests/test_hia_resource_workspace_scope.py",
+      "bytes": 11736,
+      "sha256": "aaa7bc6fe1df2cc44cf1b09e64ca25c28ee1bfcef007ffe64dadb2fcdcf33bc8",
+      "git_blob": "09dabed2e2828eb99c0495156dbe704a0b3d211b",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "path": "tests/test_hia_resource_workspace_installed_agent.py",
+      "bytes": 53334,
+      "sha256": "d6407a45f5eb4bfc53e1d87c3f4ed782eb8dab41ee691fb4098599b9e63bd20b",
+      "git_blob": "8fa681041a0f4b675aa55cac9408de80de0639d1",
+      "read_scope": "complete blob obtained; relevant route/schema/guard/test spans statically reviewed, not executed"
+    }
+  ],
+  "review_actions": {
+    "pure_V8_only": true,
+    "new_Python_AST_Source_timing_runs": 0,
+    "product_processes": 0,
+    "compiler_native_image_loads": 0,
+    "h_calls": 0,
+    "Actions_calls_or_original_logs": 0,
+    "remote_refs": 0,
+    "source_edits": 0
+  },
+  "conclusion": "Currentb503 keeps the unimplemented3MiB path closed correctly. The minimum follow-up is a separately selected, source-bound, fixed-f0 compile-only producer with exact code/policy readback; owned execution remains a later independently qualified authority. This receipt proposes changes only."
+}

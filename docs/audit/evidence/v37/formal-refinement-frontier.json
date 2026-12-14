@@ -1,0 +1,268 @@
+{
+  "schema": "hepta.audit.safe-core-minimal-refinement-frontier.v1",
+  "reviewer": "verifier_platform_audit",
+  "status": "READ_ONLY_SOURCE_FRONTIER_NO_NEW_PROOF_OR_EXECUTION",
+  "base": {
+    "commit": "4dc9bfda78e77f04741f18ec8aedc02c0b306d25",
+    "tree": "cf807e513fe3fceae810523aa9221d76e87e4074",
+    "parent": "16c0d20089eefc270a65229c18b2c42fc9ae61b2",
+    "commit_api": {
+      "bytes": 2145,
+      "sha256": "0d478cc04ad3e3b082dc24e65e1d70b0ecb7cb0feffc6c84cee57208cfa49d56",
+      "git_blob": "410be3c7304be8d0624407f6fa731ef617bfb034"
+    },
+    "map": {
+      "bytes": 934757,
+      "sha256": "d943ae6bdcdfd80a29415617703677582aaede84408c686260eb4763d78e677a",
+      "git_blob": "f6cb560261d6623d1b67b65ce8dfb098de92a557"
+    },
+    "all_reviewed_sources_join_this_map": true
+  },
+  "finding": "The repository already contains three different layers: kernel-checked mathematical models, independent translation validation of a finite Core/native profile, and exact final-file/live-RX identity observation. These layers do not yet form one kernel-proved whole-language/hardware theorem. The current code explicitly says so; this is a remaining refinement boundary, not a new confirmed defect.",
+  "existing_chain": [
+    {
+      "step": 1,
+      "from": "Selected mathematical program",
+      "to": "Lean theorem",
+      "sources": [
+        "formal/HiaSelectedCore.lean",
+        "formal/HiaRegisterSafety.lean",
+        "formal/HiaInitializationPrefix.lean"
+      ],
+      "established_source_contract": "Selected positional-register model has u32 literal/add/sub semantics; register theorems prove well-formed reads, totality and dead-literal value preservation. Initialization model proves exact 0..n-1 write-prefix statements.",
+      "remaining": "These files explicitly exclude the Python verifier/exporter, production CFG/allocator and native lowering. Initialization additionally needs exact allocation identity/schedule/dominance and no early read or escape."
+    },
+    {
+      "step": 2,
+      "from": "Exact canonical Core",
+      "to": "Selected model and independent native semantics",
+      "sources": [
+        "tools/qualify_hia_selected_formal.py:export_program",
+        "tools/qualify_hia_register_safety.py:export_pair",
+        "hepta/hia_safe_core.py:_profile,_Theory.reference,validate_safe_core_artifact"
+      ],
+      "established_source_contract": "Exporter records each SSA operation/result register and fixed source identity. Separately, Safe Core independently interprets admitted Core and final linked bytes; it does not import an emitter to regenerate the proof subject.",
+      "remaining": "A checked relation from canonical Core/SSA input and exporter mapping to the Lean semantics remains unproved. The SMT Core interpreter is also trusted Python rather than that Lean theorem."
+    },
+    {
+      "step": 3,
+      "from": "Exact final linked text",
+      "to": "All-input selected machine-model obligations",
+      "sources": [
+        "hepta/hia_safe_core_x64.py:decode,Executor",
+        "hepta/hia_safe_core.py:validate_safe_core_artifact"
+      ],
+      "established_source_contract": "Complete text is decoded, including unreachable bytes. Unreviewed encodings/targets/cycles are rejected. One SAT nonvacuity obligation and four UNSAT violation obligations cover bounds, SysV state, terminal model coverage and return/abort/caller bytes. Unknown or deadline failure is not proof.",
+      "remaining": "Decoder and Executor instruction/flags/stack semantics and the identified Z3 implementation remain a trust base; there is no kernel-checked refinement to the full x86 ISA. Concrete anchors include undefined IMUL flags, width normalization, checked shifts and CALL/RET state."
+    },
+    {
+      "step": 4,
+      "from": "Object and final ELF bytes",
+      "to": "The same linked text/entry inspected by the loader",
+      "sources": [
+        "hepta/hia_safe_core_elf.py:bind_final_artifact,bind_final_image",
+        "tests/test_hia_safe_core_loader_contract.py"
+      ],
+      "established_source_contract": "Byte parser binds symbols, exact relocations, linked text, load permissions and immediate dynamic authority. Profile-specific leaf/selfhost scalar binders are selected explicitly. Producer metadata/hash equality alone does not establish refinement.",
+      "remaining": "Python ELF parsing and conformity of the actual loader remain assumed. The strict direct profile's abort import additionally assumes nonreturning libc semantics; zero-import leaf validation avoids that imported-call premise."
+    },
+    {
+      "step": 5,
+      "from": "Checked immutable final bytes",
+      "to": "Actual loaded RX entry/segment",
+      "sources": [
+        "hepta/native_mapping_identity.py:verify_loaded_symbols",
+        "hepta/hia_safe_core_loaded.py:bind_loaded_safe_core_artifact",
+        "tools/qualify_hia_safe_core_loaded.py:qualify"
+      ],
+      "established_source_contract": "Held sealed fd and loader reference, exact file-byte readback, entry offset, kernel mapping device/inode/permissions, complete live executable bytes, and repeated mapping observation are joined. Existing qualifier runs fresh semantic validation before loading and compares before/after mappings around only its fixed finite cases.",
+      "remaining": "This is bounded real observation under a conforming sequential host, not a proof of OS/loader/Python soundness or protection against later concurrent mutation, signals, hardware faults or arbitrary caller behavior. The binding API itself neither loads nor invokes and grants no serialized-receipt authority."
+    }
+  ],
+  "shortest_next_small_units": [
+    {
+      "priority": 1,
+      "name": "Selected SSA-to-register reflection",
+      "existing_touchpoints": [
+        "tools/qualify_hia_selected_formal.py:export_program",
+        "formal/HiaSelectedCore.lean",
+        "formal/HiaRegisterSafety.lean"
+      ],
+      "proposed_scope": "One straight-line pure u32 function with const/add/sub. State a relation between canonical SSA parameter/definition order and positional registers; prove operand/result translation preserves execution. Make the kernel check an explicit source-to-model witness instead of treating Python's emitted mapping as the theorem.",
+      "validation": "Keep independent arithmetic specification fixed; positive before/after examples and wrong operand/result mapping controls. No Native run is needed for this proof unit.",
+      "excluded": "Full Core verifier, loops/resources/calls, arbitrary exporter Python execution."
+    },
+    {
+      "priority": 2,
+      "name": "Closed zero-import scalar byte semantics",
+      "existing_touchpoints": [
+        "hepta/hia_safe_core_x64.py:decode,Executor",
+        "hepta/hia_safe_core.py:_leaf_core_profile,_leaf_machine_profile",
+        "tests/test_hia_safe_core_artifact.py"
+      ],
+      "proposed_scope": "Use the existing explicitly bounded pure-u8 zero-import leaf profile as the smallest machine refinement unit. Formalize only its accepted instruction forms and full-RAX normalization, with exact instruction-boundary and clobber rules; retain rejected instructions as rejected.",
+      "validation": "Connect the existing exact-byte supplied-artifact subject to the proved instruction model and preserve noncanonical-but-equivalent byte acceptance. Existing product-to-sum and undefined-flag controls remain source/finite evidence, not the theorem itself.",
+      "excluded": "New decoder authority, enlarged ISA allowlist, general stack/call/borrowed-resource proof, current full f0."
+    },
+    {
+      "priority": 3,
+      "name": "Explicit proof-to-RX composition boundary",
+      "existing_touchpoints": [
+        "hepta/hia_safe_core_elf.py:bind_final_image",
+        "hepta/hia_safe_core_loaded.py:bind_loaded_safe_core_artifact",
+        "hepta/native_mapping_identity.py:verify_loaded_symbols",
+        "tools/qualify_hia_safe_core_loaded.py:qualify"
+      ],
+      "proposed_scope": "Record a small compositional certificate joining canonical Core, object/final hashes, exact checked relocation/text/entry coordinates and the held live mapping observation. If claiming kernel refinement, separately formalize the chosen finite ELF layout/parser relation; do not relabel the existing observation as that proof.",
+      "validation": "Retain exact entry/text identity controls, immutable-descriptor custody and current pre/post joins. Real mapping evidence remains a separately authorized future observation; this task performs none.",
+      "excluded": "Universal trust in kernel/libc, lifetime/concurrency guarantees, execution authorization."
+    }
+  ],
+  "full_f0_boundary": {
+    "current_safe_core_limits": {
+      "functions": 1,
+      "blocks": 16,
+      "operations": 64,
+      "borrowed_ranges": 1,
+      "abi_argument_words": 6,
+      "acyclic": true,
+      "machine_text_bytes": 65536
+    },
+    "full_f0": {
+      "functions": 125,
+      "blocks": 1470,
+      "operations": 8136,
+      "parameter_types": [
+        "readbuf",
+        "mutbuf",
+        "mutbuf"
+      ],
+      "return_type": "u32"
+    },
+    "result": "The full compiler profile is outside this proof admission on several independent grounds. Raising a count or pointing it at a successful native receipt would not close the gap.",
+    "additional_generic_semantic_work": [
+      "Multiple disjoint resource regions and their R/W/W provenance relation",
+      "Function-call and direct-self-tail frame/result preservation",
+      "Loop invariants/termination or a separately scoped bounded semantic statement",
+      "fill_range and complete full-f0 operation semantics",
+      "The actual compiler-owned wrapper/descriptor ABI rather than the selected direct SysV borrowed ABI"
+    ],
+    "current_3mib_native_performance_scope": "Separate pending qualification; no reuse of Safe Core leaf evidence or source-count success as full-f0 proof."
+  },
+  "concrete_existing_control_entries": {
+    "source_translation": "tools/qualify_hia_selected_formal.py:export_program and tools/qualify_hia_register_safety.py:export_pair",
+    "artifact": [
+      "test_exact_supplied_bytes_and_scoped_checker_identity_are_bound",
+      "test_emission_and_linking_can_be_disabled_during_consumer_validation",
+      "test_equivalent_noncanonical_instruction_bytes_are_independently_accepted",
+      "test_alternate_core_is_not_qualified_by_matching_producer_metadata",
+      "test_last_identity_check_cannot_publish_a_proof_after_the_deadline"
+    ],
+    "loaded": [
+      "test_same_smt_checked_elf_entry_and_actual_executable_bytes_are_observed",
+      "test_different_entry_within_same_sealed_rx_file_is_rejected",
+      "test_private_cow_modification_cannot_hide_behind_unchanged_sealed_file",
+      "test_missing_kernel_memory_evidence_refuses_without_consuming_caller_fd"
+    ],
+    "note": "Names identify existing code/test touchpoints only; no controls were run in this review."
+  },
+  "source_inventory": [
+    {
+      "path": "formal/HiaSelectedCore.lean",
+      "bytes": 1968,
+      "sha256": "6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d",
+      "git_blob": "2f8db797ea34f0341c764c94545aee8c35d7413b"
+    },
+    {
+      "path": "formal/HiaRegisterSafety.lean",
+      "bytes": 4951,
+      "sha256": "40f10041a8031f5f459d30229d42528b2f990d88c0035b5c6d31d76608f7b10a",
+      "git_blob": "b76f2d94d9975dde2449a59d0829628ad1900435"
+    },
+    {
+      "path": "formal/HiaInitializationPrefix.lean",
+      "bytes": 7183,
+      "sha256": "167316fc09da9a871b2fbcb3667966fcc6f9288b7ac1ede2f0aac501c8636278",
+      "git_blob": "cc8b98cef0b90485cd2bda30f75896574b08cf43"
+    },
+    {
+      "path": "tools/qualify_hia_selected_formal.py",
+      "bytes": 20613,
+      "sha256": "f0fa4994e631cb912cbce2d2785650ea989992883e8afcffbd381553f16a704f",
+      "git_blob": "9b8a54ad45d0c19a5aac7cc6455331504fab6df4"
+    },
+    {
+      "path": "tools/qualify_hia_register_safety.py",
+      "bytes": 17390,
+      "sha256": "f5d2b313e5eb7d7ac2fc8fe7f84ce48b3389c4f570c79e3046785512417dc1b1",
+      "git_blob": "ab67093dabd7b7e9863495b79b76f18726326196"
+    },
+    {
+      "path": "hepta/hia_safe_core.py",
+      "bytes": 35425,
+      "sha256": "48457d4dbedda017bf841484c4b9baf429adc2b214cdf7cb65af839ef2442cca",
+      "git_blob": "2cf7fefd65a8a19274b3daa15f5668e2d59b15ad"
+    },
+    {
+      "path": "hepta/hia_safe_core_x64.py",
+      "bytes": 22046,
+      "sha256": "765eb15c829524b96179f6cc52d55784aca97bde890214d4b5ba4485d2f50581",
+      "git_blob": "2015937f9f504a6fb9d2dd3194fa27c199563f95"
+    },
+    {
+      "path": "hepta/hia_safe_core_elf.py",
+      "bytes": 22267,
+      "sha256": "2f6ef7c6ade26d54d3d02ba1f35e450086a4c1ea81b60dbeb3f1f0b30a07cb6f",
+      "git_blob": "d549e1bafdb976a60b8c43c74dc3918daea11f6f"
+    },
+    {
+      "path": "hepta/hia_safe_core_loaded.py",
+      "bytes": 8913,
+      "sha256": "6ff0698e19d3d77356dd2bc0ee285245473fcae1820986b1584c0266ae888fd7",
+      "git_blob": "d7c4bb0226cd157a31f80e93e52604daf4974a00"
+    },
+    {
+      "path": "hepta/native_mapping_identity.py",
+      "bytes": 5583,
+      "sha256": "e85114ea20081dc97ccca299e80a954c3c2165de63d22b776948a1c4001ff010",
+      "git_blob": "539c1c045803e185e925f48d7e9f2b816ea1dccd"
+    },
+    {
+      "path": "tools/qualify_hia_safe_core_loaded.py",
+      "bytes": 7973,
+      "sha256": "dccab7d22736a1b21c44008ada940aa0f3e5ad58dddfcf85660702b63f97462f",
+      "git_blob": "43d403ce8f72db61e52038bbc59aef3735a3dd74"
+    },
+    {
+      "path": "tests/test_hia_safe_core_artifact.py",
+      "bytes": 20432,
+      "sha256": "f2cb87ff649d7f5af8ec809086ccd8de093bd13214410f790d5b3fef87f62f81",
+      "git_blob": "d71b144a26741da8985607de8fdc69e8e2b90960"
+    },
+    {
+      "path": "tests/test_hia_safe_core_loader_contract.py",
+      "bytes": 4844,
+      "sha256": "551a837050327a29f3645efeabb9a4f5501a10e209dc5e5f8b5fe2307598b15a",
+      "git_blob": "410c82e048c9c84345206c1462a0d0ba6d01fc09"
+    },
+    {
+      "path": "tests/test_hia_safe_core_loaded.py",
+      "bytes": 7128,
+      "sha256": "2b3ddfef808cb4a9cbe514070a745b2fbfd1bb7720c5742eee30e40052e69012",
+      "git_blob": "45ce1e8833e50b464fd9de42d0bfa9eaa00f1e37"
+    }
+  ],
+  "reviewer_actions": {
+    "source_blob_fullGETs": 14,
+    "actual_commit_GET": 1,
+    "proof_kernel_runs": 0,
+    "Python_or_AST_runs": 0,
+    "SMT_runs": 0,
+    "Native_or_image_loading": 0,
+    "Actions_or_original_logs": 0,
+    "h_calls": 0,
+    "source_edits": 0,
+    "ref_writes": 0
+  },
+  "conclusion": "The smallest useful next refinement is an exact selected SSA/export witness followed by a closed instruction subset, while retaining the already-implemented final-byte and live-RX joins as explicitly conditional observation. There is no reason to weaken current guards or claim that the 125-function resource compiler already satisfies the one-function Safe Core theorem."
+}

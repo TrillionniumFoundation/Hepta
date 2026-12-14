@@ -1,0 +1,259 @@
+{
+  "schema": "hepta.audit.original-private-python-root-review.v1",
+  "status": "REQUIRE_RELOCATION_REVIEW_NO_RUNTIME_APPROVAL",
+  "repository": "TrillionniumFoundation/hepta-runtime",
+  "commit": "5526e987d40b3f90dff4a1f3354596fc706b9ee2",
+  "run": 49252639713,
+  "attempt": 1,
+  "job": 151526300600,
+  "job_conclusion": "failure",
+  "original_stage_exit_code": 2,
+  "original_log": {
+    "bytes": 38216,
+    "sha256": "fb2ac085c5a49395a5a6636195336e36ea48fc27bae346d9ae9c35b7c16f3464",
+    "git_blob": "1edb94770993e70dce28f69347d9c12019491edb"
+  },
+  "artifact": {
+    "id": 16738236416,
+    "bytes": 72197479,
+    "sha256": "cdc436a2aa35efebd18b86b0a9f853be6ef651b22659c049ad352fe272dccb67",
+    "downloads": 1,
+    "complete_zip_hash_verified": true,
+    "entries": 92
+  },
+  "original_files": {
+    "python-stage-result.json": {
+      "bytes": 2324,
+      "sha256": "7d98eef469d2082f46a75935843ee6919fa092f5eb60fb2620d1fe79c1329ffd",
+      "git_blob": "5f512b761015c0827ffcccfbff55c7260dc862e9"
+    },
+    "python-elf-inspection.json": {
+      "bytes": 67553,
+      "sha256": "beafbf4b785307d709d2ac4a97ea799264457f099608051912db7306dd79d778",
+      "git_blob": "94f9c3bf3b19376cf103b121df98041ec5d99301"
+    },
+    "source-controls.stderr": {
+      "bytes": 2637,
+      "sha256": "7b33e52238766400c978eba39dda93e7e9a77dd81bd74f37ed99bae692e71d31",
+      "git_blob": "3a4801fcf067226306b5d417adaf84ae2d1810b8"
+    },
+    "source-controls.stdout": {
+      "bytes": 3915,
+      "sha256": "560c07a2357ea376205e535cd803f6c867f238d6ee67dc9d8de7347c392a15d6",
+      "git_blob": "14fd112fe47536957a661d15edcf5643e5025d82"
+    },
+    "stage-source-controls.stderr": {
+      "bytes": 2573,
+      "sha256": "794e9ee850241a6593ed871a4916f3c79e3e6c02a5abda1d3c54ea1b4d9d85c3",
+      "git_blob": "0abb969a1a67752566e9885af96feac07f86e7e2"
+    },
+    "stage-source-controls.stdout": {
+      "bytes": 3854,
+      "sha256": "bd90f42ac110fe5130c56833a606acd65d4fcf0b958f61ac0358083dcc8ddb17",
+      "git_blob": "7237d79276f585b8ecf4ffb6305becbab1c4f0b2"
+    },
+    "stage.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "stage.stdout": {
+      "bytes": 250,
+      "sha256": "d114a13e8a1371ec0d0b2a7efe448656aebbf2cb8775cc6d25e47075c6f3cc75",
+      "git_blob": "64926415e826715a1a2c8bc1dd7ce375214944f9"
+    }
+  },
+  "source_controls": [
+    {
+      "schema": "hepta.audit.resource-v2-environment-source-controls.v1",
+      "runtime": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "run": 14,
+      "passed": [
+        "__main__.source_controls.<locals>.EnvironmentSourceTests.test_clean_environment_does_not_inherit_tokens_or_overrides",
+        "__main__.source_controls.<locals>.EnvironmentSourceTests.test_disabled_policy_stops_before_file_or_tool_observation",
+        "__main__.source_controls.<locals>.EnvironmentSourceTests.test_final_flush_lateness_refuses_but_preserves_observation",
+        "__main__.source_controls.<locals>.EnvironmentSourceTests.test_fixed_source_version_bounds_and_no_approval_policy",
+        "__main__.source_controls.<locals>.EnvironmentSourceTests.test_git_context_refuses_stale_source_dirty_state_and_other_parent",
+        "__main__.source_controls.<locals>.EnvironmentSourceTests.test_group_cleanup_signals_only_before_reaping_leader",
+        "__main__.source_controls.<locals>.EnvironmentSourceTests.test_observed_digests_never_create_approved_execution_state",
+        "__main__.source_controls.<locals>.EnvironmentSourceTests.test_oversize_result_stops_before_new_file",
+        "__main__.source_controls.<locals>.EnvironmentSourceTests.test_probe_rejects_extra_environment_before_process_creation",
+        "__main__.source_controls.<locals>.EnvironmentSourceTests.test_reaped_leader_never_receives_another_group_signal",
+        "__main__.source_controls.<locals>.EnvironmentSourceTests.test_same_fd_plain_file_controls_refuse_extent_mode_and_alias",
+        "__main__.source_controls.<locals>.EnvironmentSourceTests.test_terminal_query_at_its_deadline_is_not_an_on_time_result",
+        "__main__.source_controls.<locals>.EnvironmentSourceTests.test_terminal_query_observation_keeps_leader_unreaped",
+        "__main__.source_controls.<locals>.EnvironmentSourceTests.test_unknown_probe_is_rejected_before_process_creation"
+      ],
+      "errors": 0,
+      "failures": 0,
+      "skips": 0,
+      "audit": {
+        "child": 0,
+        "current_process_handle": 0,
+        "mmap": 0,
+        "named_library": 0
+      }
+    },
+    {
+      "schema": "hepta.audit.private-python-staging-source.v1",
+      "runtime": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "run": 14,
+      "passed": [
+        "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_actual_dynamic_tags_keep_rpath_and_runpath_distinct",
+        "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_complete_copy_retains_bytes_and_clears_only_022",
+        "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_complete_original_elf_is_retained_unmodified",
+        "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_copy_mismatch_and_missing_landmarks_cannot_be_success",
+        "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_dependency_search_outside_prefix_requires_review",
+        "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_external_symlink_dependency_is_refused",
+        "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_file_extent_bound_precedes_copy_body",
+        "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_internal_absolute_symlink_is_rebased_inside_private_prefix",
+        "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_multiple_hard_links_are_refused_before_copy",
+        "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_other_architecture_or_incomplete_elf_is_refused",
+        "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_parser_refusal_preserves_complete_original_and_identity",
+        "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_private_inventory_refuses_group_or_other_writable_file",
+        "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_private_origin_is_static_evidence_not_a_usable_runtime",
+        "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_shared_source_contents_and_modes_remain_unchanged"
+      ],
+      "errors": 0,
+      "failures": 0,
+      "skips": 0,
+      "audit": {
+        "child": 0,
+        "library": 0,
+        "mmap": 0
+      }
+    }
+  ],
+  "copy_result": {
+    "ELF_inspection": {
+      "bytes": 67553,
+      "git_blob": "94f9c3bf3b19376cf103b121df98041ec5d99301",
+      "sha256": "beafbf4b785307d709d2ac4a97ea799264457f099608051912db7306dd79d778"
+    },
+    "all_symlinks_remain_inside_private_prefix": true,
+    "approved_environment": null,
+    "bootstrap_python": {
+      "executable": "/usr/bin/python3",
+      "version": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]"
+    },
+    "context": {
+      "controller_commit": "5526e987d40b3f90dff4a1f3354596fc706b9ee2",
+      "ref": "refs/heads/qualification/hia-resource-v2-a6095",
+      "run_attempt": 1,
+      "run_id": "49252639713",
+      "sole_parent": "a79dc48109635937960245ea94a4e00dd1bc9b57"
+    },
+    "context_arguments_are_not_original_actions_api_proof": true,
+    "copied_runtime_executed": false,
+    "copy_after_equal": true,
+    "copy_inventory": {
+      "bytes": 3807393,
+      "git_blob": "71e737e389f4d4d4957557cc4e7ddbe830053ca5",
+      "sha256": "5c0205466d33f321909dfd70d7bc09750d1d77dd5088958f24d1e41c30cb52dc"
+    },
+    "copy_permissions_clear_022": true,
+    "copy_progress": {
+      "bytes": 361937401,
+      "entries": 9881
+    },
+    "copy_regular_file_bytes_equal": true,
+    "elapsed_seconds": 48.024951508,
+    "evidence_bytes": 72158878,
+    "limits": {
+      "elf_file_bytes": 67108864,
+      "elf_files": 256,
+      "elf_retained_bytes": 268435456,
+      "entries": 32768,
+      "evidence_bytes": 335544320,
+      "file_bytes": 134217728,
+      "json_bytes": 16777216,
+      "seconds": 120,
+      "total_bytes": 1073741824
+    },
+    "method": {
+      "bytes": 38320,
+      "git_blob": "940d45312822e34eb6c24648b922d599104fe951",
+      "sha256": "6bed91a6053b0472552c03cb68cdfba72706276306cabe3752889be2eaabf39b"
+    },
+    "private_prefix": "/tmp/hia-resource-v2-runtime-a6095-v1/python",
+    "qualification": false,
+    "reason": "Static ELF evidence retained; executable and dependency identities remain unapproved.",
+    "relocation_authorized": false,
+    "resolved_dependency_files": null,
+    "retained_elf_bytes": 60688904,
+    "retained_elf_count": 81,
+    "runtime_dependency_identity_accepted": false,
+    "runtime_usable": false,
+    "schema": "hepta.audit.private-python-staging-inspection.v1",
+    "shared_source_content_and_identity_unchanged": true,
+    "source_after_inventory": {
+      "bytes": 3797514,
+      "git_blob": "894b8cc682de492d5acec01e1a0b5db15e43e74e",
+      "sha256": "fd303329977f42dd31d5d59e9d182595bebd212b1808a453226eed1348409171"
+    },
+    "source_inventory": {
+      "bytes": 3797514,
+      "git_blob": "894b8cc682de492d5acec01e1a0b5db15e43e74e",
+      "sha256": "fd303329977f42dd31d5d59e9d182595bebd212b1808a453226eed1348409171"
+    },
+    "source_prefix": "/opt/hostedtoolcache/Python/3.14.10/x64",
+    "status": "REQUIRE_RELOCATION_REVIEW"
+  },
+  "independent_original_inventory_comparison": {
+    "all_file_pins_match": true,
+    "all_internal_targets_preserved": true,
+    "bytes": 361937401,
+    "entries": 9881,
+    "files": 9378,
+    "kinds": {
+      "directory": 492,
+      "file": 9378,
+      "symlink": 11
+    },
+    "links": 11,
+    "only_022_mode_cleared": true
+  },
+  "original_elf": {
+    "full_raw_count": 81,
+    "full_raw_bytes": 60688904,
+    "all_complete_hashes_independently_recomputed": true,
+    "modified": false,
+    "dynamic80_same_old_RUNPATH": 80,
+    "relocatable_object_without_dynamic_search": [
+      "lib/python3.14/config-3.14-x86_64-linux-gnu/python.o"
+    ],
+    "needed_names": [
+      "libpython3.14.so.1.0",
+      "libc.so.6",
+      "libm.so.6",
+      "ld-linux-x86-64.so.2",
+      "libbz2.so.1.0",
+      "libffi.so.8",
+      "libncursesw.so.6",
+      "libtinfo.so.6",
+      "libpanelw.so.6",
+      "libgdbm_compat.so.4",
+      "libgdbm.so.6",
+      "libcrypto.so.3",
+      "liblzma.so.5",
+      "libsqlite3.so.0",
+      "libssl.so.3",
+      "libtk8.6.so",
+      "libtcl8.6.so",
+      "libuuid.so.1",
+      "libzstd.so.1",
+      "libz.so.1",
+      "libreadline.so.8"
+    ],
+    "resolved_dependency_files": null
+  },
+  "conclusion": "The complete private copy succeeded and source-before/source-after bytes are identical. Nonzero rc2 is the planned review hold: 80 dynamic ELF files retain the old shared-prefix RUNPATH. The copied interpreter was not executed; observed hashes do not constitute runtime or HIA qualification.",
+  "next": "Review a separate exact private-copy relocation and real dependency-identity method, preserve original bytes/limits and bind the actual next controller. Old default-disabled observer is not automatically activated.",
+  "root_execution": {
+    "product_imports": 0,
+    "ELF_execution": 0,
+    "ldd_execution": 0,
+    "Native": 0,
+    "Actions_log_rerequests": 0
+  }
+}

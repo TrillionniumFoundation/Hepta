@@ -1,44 +1,35 @@
 # 当前 HIA 审计与持续实现
 
-本页对应[V36 架构判断与实际验证](audit/HIA_ARCHITECTURE_DECISIONS_V36_ZH.md)。整体目标仍为 **OPEN**。所有执行结果绑定其原提交和原方法；排队或运行状态是本版最后一次观察，不是实时状态或后台时长承诺。
+本页对应 [V37 架构、机器码、自举与 Agent 接入审计](audit/HIA_ARCHITECTURE_DECISIONS_V37_ZH.md)。**整体仍为 OPEN。** HIA已具有独立语义、直接机器码和限定自举证据；整套宿主退役、完整新f0路径、全语言证明与全部设备交付仍需独立验收。
 
-## 当前源码与基线
+## 已发布的本轮实现
 
-Root最近一次原API观察记录为 **2026-12-14 08:43:05 UTC**。两个main未被本轮候选发布覆盖。
+| 实际提交 | 改动与已验证范围 |
+|---|---|
+| [06a32ab7](https://github.com/TrillionniumFoundation/Hepta/commit/06a32ab77f6cf7aadc294388b4c81d6b95344d40) | 完整原源码span索引与Agent discovery；原Core检查保留；本地5+6项Source通过，正式Source935与Formal152成功。Native在本版最后观察中仍运行。 |
+| [1c2ab84b](https://github.com/TrillionniumFoundation/Hepta/commit/1c2ab84be0e53369f4f09b26d4eaab7f8da43315) | source-bound producer首片：完整候选、四owner和12原件绑定；新policy独立于旧build authority。实际Source7、监督模拟14、两轮共6官方生成命令成功，最终3387文件及1188authority逐项核对。尚未完成service/worker/Runtime新profile选择。 |
+| [2b0ca059](https://github.com/TrillionniumFoundation/Hepta/commit/2b0ca0592fd81df886954238c766e711e1415ecb) | 主线29ce关键词生成同步，仅2路径；本地Source22及官方两轮8命令成功。正式后续Source仍失败：容量边界及历史源码固定身份问题，未覆盖或删除失败。 |
+| [Runtime b503e211](https://github.com/TrillionniumFoundation/hepta-runtime/commit/b503e211b84365220cc1438ba39a9e7394b54afa) | 原Rust工作流SUCCESS，nextest2779/2734通过，5513次执行、2781唯一名称、2732重叠。独立MCP作业的cold180.2646秒超时失败仍保留。 |
+| [Runtime 5526e987](https://github.com/TrillionniumFoundation/hepta-runtime/commit/5526e987d40b3f90dff4a1f3354596fc706b9ee2) | 私有Python复制和环境观察实际完成：9881条目、81件ELF原件；解释器未执行，依赖及运行资格未批准。 |
 
-| 范围 | 精确提交 | 结果与范围 |
-|---|---|---|
-| Hepta main | [1f42d962](https://github.com/TrillionniumFoundation/Hepta/commit/1f42d962952a9ab76ac9d09be453d074e587b7fb) | ARM proof增量已经进入96c2整合提交；本行只陈述原ref观察。 |
-| Runtime main | [8da8ca25](https://github.com/TrillionniumFoundation/hepta-runtime/commit/8da8ca25a59c186c155d9456ae17bd3836e53dd5) | 既有REA ledger增量已进入5ea30；本行不继承后继候选CI。 |
-| 已取得完整原Source/Formal/Native结果的Hepta整合提交 | [96c2c027](https://github.com/TrillionniumFoundation/Hepta/commit/96c2c0279c2390e3c3d67d52ac36b7d648a289d6) | Source925；Formal152及7模型内114项定理；Native66组/1630次/1507唯一ID成功。 |
-| 新compiler-owned3MiB源码 | [16c0d200](https://github.com/TrillionniumFoundation/Hepta/commit/16c0d20089eefc270a65229c18b2c42fc9ae61b2) | 分支audit/hia-compiler-owned-a6095；9路径/17hunks；Source12与独立静态复核通过。新正式Core/Formal作业已排队，新f0执行尚未获得资格。 |
+Root核对了上述自己发布修改的实际commit、parent、完整tree、正文和ref。两个main没有被这些候选分支覆盖。证据见 [V37索引](audit/evidence/v37/index.json)、[producer发布回执](audit/evidence/v37/compiler-owned-producer-publication.json)和[新原CI复核](audit/evidence/v37/ci42-root-review.json)。
 
-## 已完成的实际结果
+## 当前主线与不能移植的资格
 
-96c2 Native的cold11、语言1242和keyword nested5163均成功，94个作业步骤完成。1630次unittest执行含123次重复，不等于1630个唯一测试。不同层次的检查也不相加。原日志和完整检查范围见[Native主审](audit/evidence/v36/hepta-96c2-native-root-review.json)、[Source主审](audit/evidence/v36/hepta-96c2-source-root-review.json)、[Formal主审](audit/evidence/v36/hepta-96c2-formal-root-review.json)。
+最近实际ref观察：Hepta main为 [167e21a8](https://github.com/TrillionniumFoundation/Hepta/commit/167e21a84ee86a46d62b0c9ec600eb25cfb42e14)，Runtime main为 [199cd498](https://github.com/TrillionniumFoundation/hepta-runtime/commit/199cd498309fceed40f11e4ea2844e5e32463a8a)。两者属于并行工作，不能归功于本轮Root，也不能继承旧分支的测试结果。
 
-| Runtime/环境对象 | 已确认 | 未闭合 |
-|---|---|---|
-| [5ea30beb](https://github.com/TrillionniumFoundation/hepta-runtime/commit/5ea30bebfed30c1f6c59813ea67bae03a77eb837) 正式Rust CI | 原job151445521670整体SUCCESS；双feature check/clippy、nextest、release与集成完成。nextest分别2773通过/46跳过、2728通过/34跳过，名称有重叠。 | 不移植给6c327或81f59。Python部分有quiet输出和1次跳过，不声称完整唯一ID数。[原主审](audit/evidence/v36/runtime-5ea30-rust-root-review.json) |
-| 5ea30 / 96c2 Audited MCP | Python90个唯一测试名OK；Typed/Resource各40项true、实际67/71调用、HIA11工具，清理及来源字段通过。 | 原job151445508798整体CANCELLED。45分钟边界解释有强证据但原日志未直接给出确定原因；资源目标执行/指针所有权仍false。[原主审](audit/evidence/v36/runtime-5ea30-mcp-root-review.json) |
-| [6c327608](https://github.com/TrillionniumFoundation/hepta-runtime/commit/6c3276083e5d2d840827a25bb40a5f1b7a9873ef) 诊断增量 | 保全同一次原任务的有界status诊断，官方REA投影更新，6路径/17hunks已核。 | 新Rust原run49238477506排队；不把已定义新测试写成已执行。[发布主审](audit/evidence/v36/runtime-diagnostics-root-review.json) |
-| [81f59a0f](https://github.com/TrillionniumFoundation/hepta-runtime/commit/81f59a0f7e5157c1ab7143ab3a999a663675796f) 外层时限 | 仅job45→50分钟；20步骤、命令、Hepta96c2版本与内部期限逐字不变。 | 新MCP原run49242533782排队；旧CANCELLED保留。[发布主审](audit/evidence/v36/runtime-mcp-outer-root-review.json) |
-| [a79dc481](https://github.com/TrillionniumFoundation/hepta-runtime/commit/a79dc48109635937960245ea94a4e00dd1bc9b57) 环境观察 | 10项Source通过，原失败五份输出完整取回。 | Python目标权限0777，首个保管检查拒绝，正文及16探测尚未开始；approved_environment为空。[原失败](audit/evidence/v36/resource-v2-environment-original-failure.json) |
+167e21a8已提交活跃源码8192→8190的纯表达式简化和固定历史fixture分离；正在独立审阅15个路径及原有guard。2b0的原失败保留，不重复制造同样修复。Runtime新source-map范围已经观察，提交自述的原生数量不作为本线程重新验收结论。
 
-## 正在处理的具体阻塞
+既有Hepta16c0原Source934、Formal152与Native66组/1630次/1507唯一ID全部成功；其中cold11、语言1242和keyword5163分别属于不同检查层，不能相加。Runtime81与Hepta96c2的原MCP作业整体SUCCESS：Typed/Resource各40项、67/71实际调用，仍为workspace compile-only。
 
-**新3MiB容量合同已成为独立源码，但原2秒期限下的执行可行性尚未成立。** 旧v2合计2MiB不变；新配置仅允许固定原f0的输入、输出、workspace三块payload，每块1MiB，总3MiB。完整原输入466227字节加两个最大可写区共2563379字节。
+## 正在推进的具体阻塞
 
-原同源CI的B3是673413字节，旧full-input布局仅能给输出582349字节，相差91064字节。它不替代新方法自己的fresh B3。新适配器还要独立重建完整workspace；原本地Python3.12.16纯Source子集计时为5.599秒，超过2秒。当前正做保持全部校验及输出逐字一致的性能后继，不能通过移出检查或延长原期限取得成功。[源码发布及计时主审](audit/evidence/v36/compiler-owned-publication-root-review.json)
+1. 在实际1c2ab84基础上，贯通新profile的service、worker与Runtime调用；保留11公开工具、旧profile、固定f0源及compile-only边界。
+2. 复核新main的容量与历史fixture修复，保留活跃编译器和固定历史见证的不同责任。
+3. 修订RUNPATH纯字节候选的三个静态问题：沿用原deadline、在类型检查前非阻塞打开、有界目录枚举；再运行已审的Source14。当前仍默认禁用，未执行真实ELF。
+4. 完成实际环境依赖与新compiler-owned原生资格。原2/20/180+3预算不变，3MiB仅是新payload合同；完整adapter2秒仍为HOLD。
+5. 逐项完成宿主职责替代、实现到ISA的证明、NDU真实净收益和各设备交付。
 
-新480/120外层transport继续默认禁用，旧产品180/20/2/3内层合同保持。Root发现固定Git查询先回收leader后按数字PGID清理的问题，正在另立修复。原19项Source结果不证明新清理代码已运行，也不证明真实Linux生命周期。[复核记录](audit/evidence/v36/transport-root-hold-review.json)
+所有结果绑定其原版本和原方法。旧监督方法的异常wait-relation缺口另行记录；正常完成的Source22不被篡改，新监督方法也不签发逃逸后代不存在的证明。没有设置每小时两项续研任务，也不声称已连续运行40小时或所有blocker已经闭合。
 
-环境后继正在准备完整私有Python副本与真实ELF依赖观察；不能仅复制launcher或接受一个自报摘要。环境身份、方法版本、新3MiB资格和原清理必须分别闭合。旧9d87关键词超时及b384未解首因仍保留，不被96c2成功覆盖。
-
-## 架构判断与下一步
-
-HIA已具备独立语义和有限直接机器码路径。当前更准确的描述是有类型/效果/资源语义的抽象汇编；Agent可承担上下文优化，确定后端仍承担lowering、ABI、对象和编码正确性。NDU可用于宏观策略，但现有有限/离线结果尚未证明真实模型净收益。形式化模型和Safe Core独立翻译验证有实质作用，仍不能推出整语言、系统和硬件的绝对安全。
-
-下一顺序是修复前置处理与环境/清理问题，再对最终新源取得fresh cold、四实际owner、完整f0两类输入、全部输出/共享区域/来源/清理证据。之后逐项退役宿主职责，扩展实现精化、真实Agent/NDU对照和逐设备验收。Mac/Android历史各11程序/868用例只覆盖有限profile；Windows、全部App、GPU/NPU和完整ARM64自举仍开放。
-
-完整解释、证据边界与逐项验收条件见[V36报告](audit/HIA_ARCHITECTURE_DECISIONS_V36_ZH.md)和[证据索引](audit/evidence/v36/index.json)。历史状态保留于[V35固定版](https://github.com/TrillionniumFoundation/Hepta/blob/866238c54da51ff5e759e06dbe9f5e37f7fcdbc2/docs/CURRENT.md)。不声称40小时已完成、所有blocker已闭合、或候选发布自动部署到设备。
+完整论证、性能比较条件、跨平台矩阵与验收顺序见 [V37报告](audit/HIA_ARCHITECTURE_DECISIONS_V37_ZH.md)。历史版本见 [V36固定报告](audit/HIA_ARCHITECTURE_DECISIONS_V36_ZH.md)。
