@@ -47,3 +47,8 @@ class NativeCoreModuleGraph(NativeHiaJsonImage):
         if status != size:
             raise CoreModuleRejected('invalid native Core module return')
         return output.raw
+
+
+# Bind the actual top-level execution before a proof requests its source identity.
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

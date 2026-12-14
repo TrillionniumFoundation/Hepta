@@ -165,3 +165,8 @@ class Arm64ScalarLoweringSelection:
             after = _read(before.path, limit)
             if before.raw != after.raw or before.identity != after.identity:
                 raise ValueError("native scalar lowering selected file changed")
+
+
+# Bind the actual top-level execution before a proof requests its source identity.
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

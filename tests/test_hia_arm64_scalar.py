@@ -394,7 +394,12 @@ class CoreObjectTargetDispatchSourceTests(unittest.TestCase):
                          {row[1] for row in self.routes()[1:]})
         self.assertTrue(discovery["arm_objects_require_no_native_helpers"])
         scalar_adapter = discovery["hosted_arm64_scalar"]
-        self.assertTrue(scalar_adapter["mcp_producer_available"])
+        from hepta.hia_agent_contract_profile import (
+            EXTENDED, NATIVE_C703, installed_contract_profile,
+        )
+        expected_mcp_producer = {EXTENDED: True, NATIVE_C703: False}
+        self.assertIs(scalar_adapter["mcp_producer_available"],
+                      expected_mcp_producer[installed_contract_profile()])
         self.assertFalse(scalar_adapter["mcp_default_selected"])
         self.assertFalse(scalar_adapter["mcp_evaluate_adopt_supported"])
         out, err = io.StringIO(), io.StringIO()
