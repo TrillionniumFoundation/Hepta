@@ -73,19 +73,20 @@ class JournalSourceTests(unittest.TestCase):
         retained_assignments = [node for node in ast.walk(tree)
                                 if isinstance(node, ast.Assign)
                                 and ast.dump(node, include_attributes=False) == retained_shape]
-        self.assertEqual(len(retained_assignments), 2,
+        self.assertEqual(len(retained_assignments), 3,
                          'one exact retained read per selected producer required')
         reader_imports = [node for node in ast.walk(tree)
                           if isinstance(node, ast.ImportFrom)
                           and any(alias.name == 'read_build' for alias in node.names)]
-        self.assertEqual(len(reader_imports), 2,
+        self.assertEqual(len(reader_imports), 3,
                          'one exact retained-reader import per selected producer required')
         emit_shape = ast.dump(ast.parse("tool == 'hia_emit'", mode='eval').body,
                               include_attributes=False)
         allowed_assignments, allowed_imports, allowed_names, receipt_fields = [], [], [], []
         for label, owner, module in (
                 ('Typed', 'typed_workspace', 'hia_typed_workspace_agent'),
-                ('resource', 'resource_workspace', 'hia_resource_workspace_agent')):
+                ('resource', 'resource_workspace', 'hia_resource_workspace_agent'),
+                ('compiler source', 'compiler_owned_source', 'hia_compiler_owned_source_agent')):
             selected_shape = ast.dump(ast.parse(
                 f"self.{owner} is not None and cached.get('status') == 'completed'",
                 mode='eval').body, include_attributes=False)
@@ -114,7 +115,7 @@ class JournalSourceTests(unittest.TestCase):
         reader_names = [node for node in ast.walk(tree)
                         if isinstance(node, ast.Name) and node.id == 'read_build']
         self.assertCountEqual(reader_names, allowed_names,
-                              'only the two unshadowed retained readers are allowed')
+                              'only the three unshadowed retained readers are allowed')
         for node in ast.walk(tree):
             if node is receipt_field or any(node is item for item in receipt_fields):
                 continue
@@ -230,6 +231,24 @@ class JournalSourceTests(unittest.TestCase):
             tree.body[0].body.append(statement)
             return ast.unparse(tree)
 
+        def changed_compiler(kind, change):
+            return changed_retained('compiler_owned_source', kind, change)
+
+        def changed_compiler_selection(expression):
+            tree = ast.parse(source)
+            branch = selected_owner(tree, 'compiler_owned_source')
+            branch.test = ast.parse(expression, mode='eval').body
+            return ast.unparse(tree)
+
+        def duplicated_compiler_read():
+            tree = ast.parse(source)
+            branch = selected_owner(tree, 'compiler_owned_source')
+            statement = ast.parse(
+                "retained = read_build(self, result['build_receipt'], arguments['context'], "
+                "result['native_artifact'], arguments['candidate'])[0]").body[0]
+            branch.body.append(statement)
+            return ast.unparse(tree)
+
         def changed_resource_selection(expression):
             tree = ast.parse(source)
             branch = selected_owner(tree, 'resource_workspace')
@@ -307,6 +326,29 @@ class JournalSourceTests(unittest.TestCase):
                 "self.resource_workspace is not None and cached.get('status') == 'failed'"),
             'misplaced-resource-read': misplaced_retained_read('resource_workspace'),
             'duplicate-resource-read': duplicated_resource_read(),
+            'wrong-compiler-owner': changed_compiler(
+                'import', lambda node: setattr(node, 'module', 'hia_resource_workspace_agent')),
+            'wrong-compiler-import-level': changed_compiler(
+                'import', lambda node: setattr(node, 'level', 0)),
+            'wrong-compiler-callee': changed_compiler(
+                'call', lambda call: setattr(call.func, 'id', 'other_read_build')),
+            'wrong-compiler-container': changed_compiler(
+                'call', lambda call: setattr(call.args[3].value, 'id', 'other_result')),
+            'wrong-compiler-argument-order': changed_compiler(
+                'call', lambda call: call.args.reverse()),
+            'extra-compiler-argument': changed_compiler(
+                'call', lambda call: call.args.append(ast.Constant(value=None))),
+            'wrong-compiler-return-index': changed_compiler(
+                'result', lambda result: setattr(result.slice, 'value', 1)),
+            'wrong-compiler-emission': changed_compiler(
+                'emit', lambda node: setattr(node, 'test',
+                    ast.parse("tool == 'hia_verify'", mode='eval').body)),
+            'wrong-compiler-selection': changed_compiler_selection(
+                "self.resource_workspace is not None and cached.get('status') == 'completed'"),
+            'incomplete-compiler-replay': changed_compiler_selection(
+                "self.compiler_owned_source is not None and cached.get('status') == 'failed'"),
+            'misplaced-compiler-read': misplaced_retained_read('compiler_owned_source'),
+            'duplicate-compiler-read': duplicated_compiler_read(),
         }
         for name, changed in controls.items():
             with self.subTest(name=name), self.assertRaises(AssertionError):

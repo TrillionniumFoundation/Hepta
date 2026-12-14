@@ -1,4 +1,4 @@
-"""Source-only discovery of an unavailable compiler-owned Agent integration.
+"""Source-only discovery of an unselected compiler-owned source integration.
 
 These controls use the real service/store and ordinary describe/read calls.
 They do not invoke the compiler builder, select an image or run a native owner.
@@ -89,8 +89,9 @@ class CompilerOwnedAgentDiscoverySourceTests(unittest.TestCase):
         raw, pages = self._read(manifest['resources'][CONTRACT_RESOURCE])
         self.assertGreater(pages, 1)
         contract = json.loads(raw)
-        self.assertEqual(contract['status'], 'UNAVAILABLE_DISCOVERY_ONLY')
-        self.assertFalse(contract['availability']['agent_route_implemented'])
+        self.assertEqual(contract['status'], 'AVAILABLE_EXPLICIT_SOURCE_EXPORT_UNSELECTED')
+        self.assertTrue(contract['availability']['agent_route_implemented'])
+        self.assertFalse(contract['availability']['backend_profile_issued'])
         self.assertFalse(contract['availability']['compile_enabled'])
         self.assertFalse(contract['availability']['evaluate_enabled'])
         self.assertFalse(contract['qualification']['automatic_activation'])
@@ -139,6 +140,7 @@ class CompilerOwnedAgentDiscoverySourceTests(unittest.TestCase):
         response = self._call('hia_describe', {
             'section': 'backend', 'compiler_owned_enabled': True}, 'rejected')
         self.assertEqual(response['error']['code'], 'E_HIA_SCHEMA')
+        self.assertIsNone(self.service.compiler_owned_source)
         self.assertIsNone(self.service.resource_workspace)
         self.assertIsNone(self.service.typed_workspace)
 

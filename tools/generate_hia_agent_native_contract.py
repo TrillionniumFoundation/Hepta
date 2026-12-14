@@ -577,6 +577,69 @@ _RESOURCE_TOOL_DESCRIPTION_SUFFIXES = {
 for _resource_name, _resource_suffix in _RESOURCE_TOOL_DESCRIPTION_SUFFIXES.items():
     next(item for item in tools if item['name'] == _resource_name)['description'] += _resource_suffix
 
+# The source-export original-f0 route is independent of installed resource-v1.
+# Preserve every existing result branch as the complete else, and all input schemas.
+COMPILER_OWNED_SOURCE_PROFILE = 'hepta.hia.agent.compiler-owned-rww-source.v1'
+COMPILER_OWNED_SOURCE_FIELD = 'compiler_owned_source_profile'
+for name in ('hia_verify', 'hia_emit'):
+    selected_tool = next(item for item in tools if item['name'] == name)
+    result = selected_tool['outputSchema']['properties']['result']
+    original = copy.deepcopy(result)
+    result['properties'][COMPILER_OWNED_SOURCE_FIELD] = {'const': COMPILER_OWNED_SOURCE_PROFILE}
+    result['properties']['target_triple'] = enum(
+        'arm64-apple-macos13', 'aarch64-linux-android', 'x86_64-unknown-linux-gnu')
+    result['properties']['object_format'] = enum('MACHO64', 'ELF64', 'elf')
+    selected = {
+        'required': [COMPILER_OWNED_SOURCE_FIELD, 'target_triple', 'object_format'],
+        'properties': {'target_triple': {'const': 'x86_64-unknown-linux-gnu'},
+                       'object_format': {'const': 'elf'}},
+        'not': {'anyOf': [{'required': [field]} for field in (
+            'hosted_scalar_object_profile', 'hosted_scalar_object_owner_profile',
+            'hosted_scalar_object_proof_profile', 'selfhost_delivery_profile',
+            'typed_scalar_workspace_profile', 'resource_workspace_profile')]},
+    }
+    if name == 'hia_verify':
+        selected['properties'].update({
+            'subject': CORE_SUBJECT,
+            'checks': {'maxItems': 1, 'items': {'properties': {
+                'claim': {'const': 'core_admission'},
+                'subject': {'properties': {'kind': {'const': 'core'},
+                                          'base_program': {'const': None},
+                                          'base_core_sha256': {'const': None}}},
+                'checker': {'properties': {'method': {'const': 'core_admission'}}}}}},
+        })
+    else:
+        result['properties']['codegen_backend'] = enum(
+            'hia-direct', 'hia-selfhost', 'hia-native-arm64', 'hia-native-typed-modules',
+            'hia-native-resource-modules', 'hia-native-compiler-owned-source')
+        selected['properties'].update({
+            'codegen_backend': {'const': 'hia-native-compiler-owned-source'},
+            'linker_used': {'const': True},
+        })
+    result['allOf'] = [{'if': {'required': [COMPILER_OWNED_SOURCE_FIELD]},
+                       'then': selected, 'else': original}]
+
+_COMPILER_SOURCE_TOOL_DESCRIPTION_SUFFIXES = {
+    'hia_candidate': (
+        ' An independently administrator-selected compiler-owned source-export route accepts '
+        'only the complete canonical workspace of the fixed original 125-function f0 compiler. '
+        'It binds full workspace, compiler provenance, graph/Core and complete source/four-owner '
+        'identity. Profile strings and retained observations are not execution authority.'),
+    'hia_verify': (
+        ' The compiler-owned source-export route supports only original-f0 Core admission, '
+        'subject.kind=core and base_program=null. Its complete original admission observations '
+        'do not prove compiler execution, bootstrap closure, machine refinement or R/W/W ownership.'),
+    'hia_emit': (
+        ' The explicit compiler-owned source-export route reports hia-native-compiler-owned-source '
+        'for canonical unexecuted ELF delivery. It calls the original compiler builder after fresh '
+        'complete admission and preserves all twelve raw files. The unchanged resource-v2 '
+        'UNEXECUTED build.json remains separate from compiler-provenance.json and the independent '
+        'compiler-owned-policy.json. Complete retained replay invokes no native owner. '
+        'No target execution, live resource input, evaluation, adoption or rollback is enabled.'),
+}
+for _compiler_source_name, _compiler_source_suffix in _COMPILER_SOURCE_TOOL_DESCRIPTION_SUFFIXES.items():
+    next(item for item in tools if item['name'] == _compiler_source_name)['description'] += _compiler_source_suffix
+
 catalog = {
     'schema': 'hepta.hia.agent-native-tool-catalog.v1',
     'status': 'implemented_candidate_contract',

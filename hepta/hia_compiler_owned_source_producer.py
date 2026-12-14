@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from hashlib import sha256
 from itertools import islice
 import os
@@ -62,6 +62,66 @@ FILE_LIMITS = {
     "module-0.packet.json": 8 << 20, "module-0.o": 1 << 20,
 }
 _ACTIVE = ContextVar("hia_operator_compiler_owned_source_producer", default=None)
+_PURE_REQUEST = ContextVar("hia_compiler_owned_source_pure_request", default=None)
+
+
+@dataclass(slots=True)
+class _RequestLifetime:
+    # Only lifecycle is mutable: copied contexts cannot revive an ended request.
+    live: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class _RequestPureValues:
+    producer: object
+    owner: tuple
+    lifetime: _RequestLifetime
+    fixed: tuple | None = None
+    core: tuple | None = None
+
+
+@contextmanager
+def compiler_owned_source_request_scope(selected):
+    """Fresh pure-value scope for one service call, including every replay.
+
+    This grants no authority and caches no files, selections or owner results.
+    Context-local immutable values isolate nested calls and concurrent contexts.
+    """
+    lifetime = _RequestLifetime()
+    state = (_RequestPureValues(selected, (os.getpid(), threading.get_ident()), lifetime)
+             if selected is not None and selected is _ACTIVE.get() else None)
+    token = _PURE_REQUEST.set(state)
+    try:
+        yield
+    finally:
+        lifetime.live = False
+        _PURE_REQUEST.reset(token)
+
+
+def _request_values():
+    state = _PURE_REQUEST.get()
+    if (state is None or state.lifetime.live is not True
+            or state.producer is not _ACTIVE.get()
+            or state.owner != (os.getpid(), threading.get_ident())):
+        return None
+    return state
+
+
+def _verify_core_for_request(raw):
+    """Reuse only exact immutable Core bytes verified within this service call."""
+    from .hia_program import VerifiedProgram, verify_program
+    state = _request_values()
+    if (state is not None and type(raw) is bytes and state.core is not None
+            and raw == state.core[0]):
+        return VerifiedProgram(state.core[1], state.core[2])
+    checked = verify_program(raw)
+    state = _request_values()
+    if (state is not None and type(raw) is bytes and raw == checked.canonical_bytes
+            and len(raw) <= MAX_WORKSPACE_BYTES):
+        # Keep bytes only; no caller-owned dictionaries or returned object alias.
+        _PURE_REQUEST.set(replace(state, core=(
+            raw, checked.canonical_bytes, checked.structured_bytes)))
+    return checked
 
 
 def _wire(value, limit=8 << 20):
@@ -101,14 +161,25 @@ def fixed_candidate(raw: bytes, *, entry: str):
             or not 0 < len(raw) <= MAX_WORKSPACE_BYTES):
         raise ValueError("only the complete original canonical f0 workspace is accepted")
     before = _sources()
-    from tools.hia_compiler_resource_workspace_v2 import compiler_resource_workspace
-    workspace, provenance = compiler_resource_workspace(entry="f0")
-    require_compiler_provenance(provenance)
-    wire = _wire(workspace, MAX_WORKSPACE_BYTES)
-    provenance_raw = _wire(provenance, 2 << 20)
+    state = _request_values()
+    cached = state.fixed if state is not None else None
+    if cached is None or cached[0] != before:
+        from tools.hia_compiler_resource_workspace_v2 import compiler_resource_workspace
+        workspace, provenance = compiler_resource_workspace(entry="f0")
+        require_compiler_provenance(provenance)
+        wire = _wire(workspace, MAX_WORKSPACE_BYTES)
+        provenance_raw = _wire(provenance, 2 << 20)
+    else:
+        # Both complete fresh source reads still bracket every comparison.
+        _, wire, provenance_raw = cached
+        provenance = _decode(provenance_raw)
+        require_compiler_provenance(provenance)
     if (raw != wire or provenance.get("workspace_sha256") != sha256(wire).hexdigest()
             or _sources() != before):
         raise ValueError("complete caller workspace or original compiler provenance differs")
+    state = _request_values()
+    if state is not None:
+        _PURE_REQUEST.set(replace(state, fixed=(before, wire, provenance_raw)))
     return provenance_raw, before
 
 
@@ -357,7 +428,8 @@ class CompilerOwnedSourceProducer:
             frontend_manifest_sha256=self.frontend_manifest_sha256)
         if image != output / "linked.elf":
             raise ValueError("original compiler builder returned a different retained image")
-        # Rebuild full provenance after the real builder, not a selected hash subset.
+        # Recheck complete source/provenance after the real builder; only this
+        # request's immutable constructor result may be reused, never custody.
         if self._request(raw, entry) != fresh.provenance_raw:
             raise ValueError("fixed original compiler provenance changed after build")
         self.read_retained_build(output, expected_admission=fresh)
@@ -403,7 +475,6 @@ class CompilerOwnedSourceProducer:
 
 def _validate_retained(files, admission, owners, sources):
     """Check raw joins with the original representation consumers, without mapping."""
-    from .hia_program import verify_program
     from .hia_resource_module_native_v2 import (
         INPUT_SCHEMA, packet_assembly, public_entry_symbol, unpack_linked,
     )
@@ -446,7 +517,7 @@ def _validate_retained(files, admission, owners, sources):
     }
     if _wire({key: record.get(key) for key in retained_claims}) != _wire(retained_claims):
         raise ValueError("original unexecuted code scope or qualification claims differ")
-    checked = verify_program(admission.canonical_core)
+    checked = _verify_core_for_request(admission.canonical_core)
     if checked.canonical_bytes != admission.canonical_core:
         raise ValueError("retained compiler Core is not its exact canonical form")
     linked = _resource_profile_source(checked)

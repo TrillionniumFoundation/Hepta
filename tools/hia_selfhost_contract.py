@@ -805,6 +805,8 @@ SOURCE_FILES = (
     'tests/hia_compiler_owned_adapter.py',
     'tests/test_hia_compiler_owned_profile.py',
     'tests/test_hia_compiler_owned_source_producer.py',
+    'tests/test_hia_compiler_owned_source_agent.py',
+    'tools/run_hia_compiler_owned_source_worker.py',
     'examples/hia_bootstrap/core_module_graph.hepta',
     'tools/build_hia_core_module_graph.py',
     'tools/compile_hia_core_workspace.py',

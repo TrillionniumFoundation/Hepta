@@ -319,6 +319,76 @@ class CompilerOwnedSourceProducerSourceTests(unittest.TestCase):
         with producer.compiler_owned_source_producer_scope() as absent:
             self.assertIsNone(absent)
 
+        from contextvars import copy_context
+        from hepta import hia_program as programs
+        from tools import hia_compiler_resource_workspace_v2 as constructor
+        rebuilt = constructor.compiler_resource_workspace
+        verified = programs.verify_program
+        with self.selection() as (selected, _kwargs, _directory, _objects):
+            with patch.object(constructor, "compiler_resource_workspace", wraps=rebuilt) as builds, \
+                    patch.object(producer, "_sources", wraps=producer._sources) as sources:
+                with producer.compiler_owned_source_request_scope(selected):
+                    first = producer.fixed_candidate(self.workspace_raw, entry="f0")
+                    self.assertEqual(producer.fixed_candidate(self.workspace_raw, entry="f0"), first)
+                    self.assertEqual(builds.call_count, 1)
+                    self.assertEqual(sources.call_count, 4)
+                    with self.assertRaisesRegex(ValueError, "complete caller"):
+                        producer.fixed_candidate(self.workspace_raw + b" ", entry="f0")
+                    self.assertEqual(builds.call_count, 1)
+                    # A new request in a copied context still starts empty.
+                    def concurrent_request():
+                        with producer.compiler_owned_source_request_scope(selected):
+                            self.assertEqual(producer.fixed_candidate(
+                                self.workspace_raw, entry="f0"), first)
+                    copy_context().run(concurrent_request)
+                    self.assertEqual(builds.call_count, 2)
+                    error = BodyFailure("nested request failure")
+                    with self.assertRaises(BodyFailure) as caught:
+                        with producer.compiler_owned_source_request_scope(selected):
+                            self.assertEqual(producer.fixed_candidate(
+                                self.workspace_raw, entry="f0"), first)
+                            failed_request = copy_context()
+                            raise error
+                    self.assertIs(caught.exception, error)
+                    self.assertIsNone(failed_request.run(producer._request_values))
+                    self.assertEqual(builds.call_count, 3)
+                    self.assertEqual(producer.fixed_candidate(self.workspace_raw, entry="f0"), first)
+                    self.assertEqual(builds.call_count, 3)
+                    with patch.object(source_authority, "current_sources",
+                                      return_value={**self.original_sources,
+                                          producer.SELFHOST_PATH: "0" * 64}):
+                        with self.assertRaisesRegex(ValueError, "original-f0 source authority"):
+                            producer.fixed_candidate(self.workspace_raw, entry="f0")
+                    self.assertEqual(builds.call_count, 3)
+                    with patch.object(programs, "verify_program", wraps=verified) as verify:
+                        one = producer._verify_core_for_request(self.program.canonical_bytes)
+                        mutable = one.as_dict()
+                        mutable["module"] = "caller-private-change"
+                        two = producer._verify_core_for_request(self.program.canonical_bytes)
+                        self.assertEqual(two.as_dict()["module"], self.core["module"])
+                        self.assertIsNot(one, two)
+                        self.assertEqual(verify.call_count, 1)
+                        with self.assertRaises(ValueError):
+                            producer._verify_core_for_request(b"{}")
+                        self.assertEqual(verify.call_count, 2)
+                    completed_request = copy_context()
+                self.assertIsNone(producer._request_values())
+                self.assertIsNone(completed_request.run(producer._request_values))
+                # A saved context cannot use either value after its request exits.
+                self.assertEqual(completed_request.run(
+                    producer.fixed_candidate, self.workspace_raw, entry="f0"), first)
+                self.assertEqual(builds.call_count, 4)
+                with patch.object(programs, "verify_program", wraps=verified) as verify:
+                    checked = completed_request.run(
+                        producer._verify_core_for_request, self.program.canonical_bytes)
+                    self.assertEqual(checked.canonical_bytes, self.program.canonical_bytes)
+                    self.assertEqual(verify.call_count, 1)
+                # A separate next call must rebuild despite equal caller bytes.
+                with producer.compiler_owned_source_request_scope(selected):
+                    self.assertEqual(producer.fixed_candidate(self.workspace_raw, entry="f0"), first)
+                self.assertEqual(builds.call_count, 5)
+                self.assertIsNone(producer._request_values())
+
     def test_complete_caller_and_fresh_admission_precede_public_builder(self):
         with self.selection() as (selected, _kwargs, _directory, _objects):
             graph = self.controlled_graph(selected)

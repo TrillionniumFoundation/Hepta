@@ -211,6 +211,7 @@ class ResourceWorkspaceAgentSourceTests(unittest.TestCase):
     def test_selected_execution_and_non_core_proof_routes_refuse_before_consumers(self):
         service = object.__new__(HIAAgentService)
         service.resource_workspace = SimpleNamespace(profile=PROFILE)
+        service.compiler_owned_source = None
         service.typed_workspace = None
         service.hosted_scalar = None
         service.producer = None
@@ -306,13 +307,16 @@ class ResourceWorkspaceAgentSourceTests(unittest.TestCase):
         for name in ("hia_verify", "hia_emit"):
             result = tools[name]["outputSchema"]["properties"]["result"]
             self.assertEqual(result["properties"]["resource_workspace_profile"], {"const": PROFILE})
+            compiler_branch = result["allOf"][0]
+            self.assertEqual(compiler_branch["if"], {"required": ["compiler_owned_source_profile"]})
+            result = compiler_branch["else"]
             condition = result["allOf"][0]
             self.assertEqual(condition["if"], {"required": ["resource_workspace_profile"]})
             self.assertEqual(condition["then"]["properties"]["object_format"], {"const": "elf"})
             old = condition["else"]
             self.assertNotIn("resource_workspace_profile", old["properties"])
             self.assertIn("typed_scalar_workspace_profile", old["properties"])
-        emit = tools["hia_emit"]["outputSchema"]["properties"]["result"]
+        emit = tools["hia_emit"]["outputSchema"]["properties"]["result"]["allOf"][0]["else"]
         self.assertEqual(emit["allOf"][0]["then"]["properties"]["codegen_backend"],
                          {"const": "hia-native-resource-modules"})
         self.assertEqual(emit["properties"]["native_execution_observed"], {"const": False})

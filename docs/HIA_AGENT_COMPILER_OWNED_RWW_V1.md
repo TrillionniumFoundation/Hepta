@@ -1,9 +1,10 @@
 # Compiler-owned R/W/W Agent discovery contract v1
 
-The compiler-owned product profile has **no selectable Agent route**. This guide
-and the accompanying discovery artifact describe that boundary. Reading them does
-not install a producer, compile a candidate, execute a compiler, grant memory
-ownership or qualify a delivery.
+The compiler-owned Agent profile provides an **explicit source-export, compile-only
+route**. It remains unselected by default. An administrator must supply the actual
+source root and all four original code-owner manifest/hash pairs. Reading this
+guide does not select the route, execute a compiler, grant memory ownership or
+qualify a delivery.
 
 ## Discover and read the contract
 
@@ -12,24 +13,37 @@ resource map contains `compiler_owned_rww_contract` and
 `compiler_owned_rww_guide`. Read either issued artifact through the existing
 `hia_read` paging contract and check its complete SHA256. The contract schema is
 `hepta.hia.agent.compiler-owned-discovery.v1`; its status is
-`UNAVAILABLE_DISCOVERY_ONLY`.
+`AVAILABLE_EXPLICIT_SOURCE_EXPORT_UNSELECTED` in the default service, or
+`SELECTED_SOURCE_EXPORT_COMPILE_ONLY` in the explicitly selected service.
 
 The capability identifier `hepta.hia.agent.compiler-owned-rww-source.v1` names
-this unavailable Agent integration. The product identifier
+this distinct source-export Agent integration. The product identifier
 `hia.compiler-owned-rww.v1-linux-x86_64` names the separate product policy.
 Neither is an issued Agent backend reference. Passing either text to
 `hia_describe.backend_profile` is refused with `E_HIA_PROFILE` before a builder
 or owner can be called. Select only a backend reference actually returned by
 `hia_describe`; the existing selection is unchanged.
 
-The eleven tool names, input/output schemas and existing producer selections
-remain unchanged. The new module and guide participate in the actual installation
-identity, so clients must rediscover the exact issued references; historical
-identity hashes are not retained as aliases. This contract adds no operator flag,
-caller field, native
-entrypoint or activation switch. It does not enable `hia_emit`, `hia_evaluate`,
-`hia_adopt` or `hia_rollback` for the compiler-owned profile. Existing profiles
-retain their own behavior and restrictions.
+The eleven tool names and caller input schemas remain unchanged. Only verify/emit
+results add a separate `compiler_owned_source_profile` branch; every old result
+branch and selection remains intact. Source, guide and catalog bytes participate
+in the actual identity, so clients must rediscover issued references. Historical
+hashes are not aliases.
+
+The source worker accepts the explicit administrator fields
+`--compiler-owned-source-profile`, `--compiler-owned-source-root` and four pairs
+`--compiler-owned-source-{graph,object,linker,frontend}-manifest` /
+`--compiler-owned-source-{graph,object,linker,frontend}-manifest-sha256`.
+The root must equal the actual canonical complete source export. The explicit
+source launcher is `tools/run_hia_compiler_owned_source_worker.py`; it preserves
+isolated Python startup and the original worker envelope. This is not an
+installed-package alias. Other producers, the ordinary helper scope and ambient
+helper manifests cannot be mixed with this route. No caller request can provide
+these administrator fields.
+
+An explicitly selected service supports context, original-workspace import,
+Core admission and canonical `hia_emit` delivery only. It continues refusing
+`hia_evaluate`, `hia_adopt`, `hia_rollback`, slots and live resource inputs.
 
 ## Fixed product interface
 
@@ -61,7 +75,7 @@ policy neither establishes live storage nor grants the compiler-owned 3 MiB
 policy. A descriptor, profile string, successful compilation or readable receipt
 is not proof of actual ownership.
 
-## Required future compile-only bridge
+## Source-export compile-only bridge
 
 The source product entry is
 `hepta.hia_compiler_owned_modules.build_compiler_workspace`. It depends on the
@@ -71,7 +85,7 @@ remain intact. The current installed v1 Agent route deliberately runs without
 `tools` or `tests`; changing its profile string cannot satisfy the source product
 contract.
 
-A future, separately reviewed **source-export-bound** Agent producer must:
+The **source-export-bound** producer and Agent bridge:
 
 - Bind the four actual code-owner roles `graph`, `resource-object-v2`,
   `resource-linker-v2` and `resource-module-frontend-v2`, with their exact original
@@ -87,9 +101,22 @@ A future, separately reviewed **source-export-bound** Agent producer must:
 - Issue an explicitly unexecuted compile-only result and continue refusing live
   resources, evaluation, adoption, rollback and slot execution.
 
-That bridge is **not implemented by this discovery change**. Installed delivery
-would additionally need a separately reviewed source/cold/asset custody contract;
-no installed qualification is inferred here.
+The real route calls `build_compiler_workspace`; it does not substitute a
+different builder after accepting the candidate. Candidate retention stores all
+five original admission byte values: workspace, compiler provenance, canonical
+Core, graph receipt and source binding. Emission repeats complete admission in
+the producer before byte production. It then retains exactly twelve original
+files, including the separate provenance and policy, and checks their complete
+raw joins.
+
+Completed replay checks all original bytes and current source/owner identities
+without reissuing graph, frontend, object or linker entries. A retained admission
+is comparison evidence, never permission to invoke a native target. The nested
+build's graph-entry count describes that original builder only; it is not a total
+for candidate admission, verification and producer freshness checks.
+
+Installed delivery still needs a separately reviewed source/cold/asset custody
+contract. No installed qualification is inferred from this source route.
 
 ## Qualification and activation
 
@@ -98,7 +125,8 @@ behavior. They do not run a builder, target, owner, native image or model and do
 not prove that the full compiler fits its unchanged time bounds. Historical
 component results and a declared profile cannot qualify this Agent route.
 
-The execution state is disabled. No environment observation, receipt, resource
-read or caller-supplied boolean can activate it. A future implementation and
-paired qualification require an explicit source change and review; this guide
-does not authorize that work or transfer earlier profile results.
+Target execution remains disabled. No environment observation, receipt, resource
+read or caller-supplied boolean can activate it. Pairing and any future execution
+require their own exact source identities and reviewed qualification. The
+implemented compile-only route does not transfer old profile results or
+establish that the original compiler fits its unchanged target time bound.

@@ -43,6 +43,10 @@ from .hia_typed_workspace_producer import (
 from .hia_resource_workspace_producer import (
     selected_resource_workspace_producer, PROFILE as RESOURCE_WORKSPACE_PROFILE,
 )
+from .hia_compiler_owned_source_producer import (
+    selected_compiler_owned_source_producer, compiler_owned_source_request_scope,
+    PROFILE as COMPILER_OWNED_SOURCE_PROFILE,
+)
 from .hia_compiler_owned_agent_contract import (
     CONTRACT_RESOURCE as COMPILER_OWNED_CONTRACT_RESOURCE,
     GUIDE_RESOURCE as COMPILER_OWNED_GUIDE_RESOURCE,
@@ -178,6 +182,9 @@ class HIAAgentService:
                 if name != "hosted_scalar_object_profile"}
 
     def _selected_proof_fields(self):
+        if self.compiler_owned_source is not None:
+            from .hia_compiler_owned_source_agent import selection_fields
+            return selection_fields(self)
         if self.resource_workspace is not None:
             from .hia_resource_workspace_agent import selection_fields
             return selection_fields(self)
@@ -187,6 +194,10 @@ class HIAAgentService:
         return self._hosted_proof_fields()
 
     def _reject_hosted_execution(self):
+        if self.compiler_owned_source is not None:
+            reject("E_HIA_COMPILER_OWNED_SOURCE_PROFILE",
+                   "compiler source compilation does not enable evaluation, adoption, rollback, slots or target execution",
+                   "execution")
         if self.resource_workspace is not None:
             reject("E_HIA_RESOURCE_WORKSPACE_PROFILE",
                    "resource workspace compilation does not enable evaluation, adoption, rollback or slot execution",
@@ -210,6 +221,8 @@ class HIAAgentService:
         binding = {"tool": tool, "arguments": arguments}
         if self.hosted_scalar is not None:
             binding["hosted_scalar_backend"] = self.identities["backend_sha256"]
+        elif self.compiler_owned_source is not None:
+            binding["compiler_owned_source_backend"] = self.identities["backend_sha256"]
         elif self.resource_workspace is not None:
             binding["resource_workspace_backend"] = self.identities["backend_sha256"]
         elif self.typed_workspace is not None:
@@ -220,6 +233,7 @@ class HIAAgentService:
 
     def _check_journal_replay_identity(self):
         if (self.hosted_scalar is not None or self.typed_workspace is not None
+                or self.compiler_owned_source is not None
                 or self.resource_workspace is not None or self._selfhost_execution()) and installation_manifest() != self.identities:
             reject("E_HIA_IMPLEMENTATION_STALE", "installed selected producer changed before retained replay")
 
@@ -229,6 +243,13 @@ class HIAAgentService:
         self.hosted_scalar = selected_hosted_scalar_producer()
         self.typed_workspace = selected_typed_workspace_producer()
         self.resource_workspace = selected_resource_workspace_producer()
+        self.compiler_owned_source = selected_compiler_owned_source_producer()
+        if self.compiler_owned_source is not None:
+            self.compiler_owned_source.check_selection()
+            if any(value is not None for value in (
+                    self.producer, self.hosted_scalar, self.typed_workspace, self.resource_workspace)):
+                reject("E_HIA_COMPILER_OWNED_SOURCE_PROFILE",
+                       "compiler source producer requires an exclusive service selection")
         if self.resource_workspace is not None:
             self.resource_workspace.check_selection()
             if any(value is not None for value in (self.producer, self.hosted_scalar, self.typed_workspace)):
@@ -565,6 +586,19 @@ class HIAAgentService:
                     "reason": "existing proof profiles do not prove resource cross-module ELF or establish live storage ownership"},
                 "sample_tests_are_proofs": False, "proof_result_schema": PROOF_SCHEMA,
                 "proved_meaning": PROVED_MEANING, "unscoped_legacy_receipts_accepted": False}
+        if self.compiler_owned_source is not None:
+            from .hia_compiler_owned_source_agent import profile_bodies
+            bodies.update(profile_bodies(self, common))
+            bodies["target"].update(triple="x86_64-unknown-linux-gnu",
+                abi="fixed original f0 R/W/W sixteen-byte slots and u32 result; unexecuted ELF with trapping OS entry",
+                operating_system="Linux", features=["original-f0-compiler-owned-source"])
+            bodies["lowering"].update(
+                rules="original source-export compiler builder with fresh complete admission and four unchanged code owners",
+                producer=self.compiler_owned_source.description(), inspection="unsupported",
+                unchanged_source_tree_builder_guards=True, no_failure_fallback=True,
+                target_execution_enabled=False)
+            bodies["plan"].update(supported_schemas=[], choices="unsupported by the fixed compiler source producer")
+            bodies["validation"].update(proof_result_schema=PROOF_SCHEMA, proved_meaning=PROVED_MEANING)
         self.profiles, self.profile_artifacts = {}, {}
         for name, body in bodies.items():
             ref, artifact = self.store.profile("hia-" + name + "-v1", body)
@@ -578,7 +612,7 @@ class HIAAgentService:
         self.resources = {
             "tool_catalog": self.store.put(catalog_bytes, "discovery"),
             "schema_registry": self.store.json(schema_registry(), "discovery"),
-            "workload_schema": self.store.json(TYPED_COMPILE_WORKLOAD_SCHEMA if (self.resource_workspace is not None or self.typed_workspace is not None)
+            "workload_schema": self.store.json(TYPED_COMPILE_WORKLOAD_SCHEMA if (self.compiler_owned_source is not None or self.resource_workspace is not None or self.typed_workspace is not None)
                                                 else WORKLOAD_SCHEMA, "discovery"),
             "objective_schema": self.store.json(OBJECTIVE_SCHEMA, "discovery"),
             "cost_policy_schema": self.store.json(COST_POLICY_SCHEMA, "discovery"),
@@ -619,12 +653,15 @@ class HIAAgentService:
             self.resources["resource_workspace_elf_guide"] = self.store.put(
                 _agent_resource_path("docs/HIA_AGENT_RESOURCE_WORKSPACE_ELF_V1.md").read_bytes(), "discovery")
         self.resources[COMPILER_OWNED_CONTRACT_RESOURCE] = self.store.json(
-            compiler_owned_discovery(), "discovery")
+            compiler_owned_discovery(selected=self.compiler_owned_source is not None), "discovery")
         self.resources[COMPILER_OWNED_GUIDE_RESOURCE] = self.store.put(
             _agent_resource_path("docs/" + COMPILER_OWNED_GUIDE_FILE).read_bytes(), "discovery")
         from .hia_agent_macro_discovery import macro_policy_guidance
         self.resources["macro_policy"] = self.store.json(macro_policy_guidance(self.identities), "discovery")
-        if self.resource_workspace is not None:
+        if self.compiler_owned_source is not None:
+            from .hia_compiler_owned_source_agent import discovery_examples
+            examples = discovery_examples()
+        elif self.resource_workspace is not None:
             from .hia_resource_workspace_agent import discovery_examples
             examples = discovery_examples()
         elif self.typed_workspace is not None:
@@ -643,7 +680,10 @@ class HIAAgentService:
                 "E_HIA_REQUEST_CONFLICT": "same key belongs to different arguments", "E_HIA_REQUEST_UNKNOWN": "observe the original runtime job; never relaunch",
                 "E_HIA_ARTIFACT_IDENTITY": "use the complete issued reference", "E_HIA_MACHINE_PLAN": "read plan_schema and supply only checked Core-bound machine choices",
                 "E_HIA_CLAIM_REQUIRED": "requested acceptance proof has no exact qualifying retained receipt",
-                "E_HIA_PROFILE": ("use the issued resource workspace profile and read resource_workspace_elf_guide; no live resources or execution are accepted"
+                "E_HIA_COMPILER_OWNED_SOURCE_PROFILE": "read compiler_owned_rww_guide; only the complete fixed original f0 source may be compiled to unexecuted ELF with separate policy/provenance",
+                 "E_HIA_PROFILE": ("use the issued compiler source profile and read compiler_owned_rww_guide; no live resources or execution are accepted"
+                                   if self.compiler_owned_source is not None else
+                                   "use the issued resource workspace profile and read resource_workspace_elf_guide; no live resources or execution are accepted"
                                   if self.resource_workspace is not None else
                                   "use the issued Typed workspace profile and read typed_workspace_elf_guide; component profile strings are not backend references"
                                   if self.typed_workspace is not None else
@@ -657,7 +697,18 @@ class HIAAgentService:
             "read assembly_grammar/core_language and an exact opcode catalog",
             "retain workload, objective and cost-policy JSON as artifacts", "freeze context using discovered profiles",
             "import or patch an explicit Core candidate", "verify requested claims for the exact subject"]
-        if self.resource_workspace is not None:
+        if self.compiler_owned_source is not None:
+            cold_start = [
+                "read tool_catalog, compiler_owned_rww_contract and compiler_owned_rww_guide; use only issued profile references",
+                "retain the complete canonical workspace from the fixed original f0 constructor; a small example or another source revision is not an admissible candidate",
+                "retain compile-only-workload.v1 with entry=f0, artifact_bytes/Core-admission objective and explicit costs; freeze baseline_program=null",
+                "import core-workspace-json.v1; preserve all five original admission values including complete compiler provenance and source-export/four-owner binding",
+                "verify only Core admission; no machine refinement, compiler execution or live storage ownership is proved",
+                "emit canonical executable through the real original compiler builder; read all twelve complete original files",
+                "keep unchanged v2 UNEXECUTED build.json separate from compiler-provenance.json and compiler-owned-policy.json",
+                "completed replay rechecks original bytes and current source/owner identities without reissuing any native owner",
+                "evaluation, adoption, rollback, slots, live resources and generated-target execution remain unavailable"]
+        elif self.resource_workspace is not None:
             cold_start = [
                 "read tool_catalog and resource_workspace_elf_guide; use only issued profile references",
                 "retain original core-workspace.v1 bytes and compile-only-workload.v1 naming the logical entry; do not send live buffers or pointers",
@@ -752,11 +803,13 @@ class HIAAgentService:
             "cold_start": cold_start,
             "execution_authority": "administrator-installed runtime provider, never supplied context",
             "cold_start_learning_or_net_benefit_proved": False,
-            "consumer_api": ("unexecuted resource ELF artifact only; no live storage, slot or execution consumer is enabled" if self.resource_workspace is not None
+            "consumer_api": ("fixed original compiler unexecuted ELF and separate policy/provenance only; no target execution or live storage authority" if self.compiler_owned_source is not None
+                             else "unexecuted resource ELF artifact only; no live storage, slot or execution consumer is enabled" if self.resource_workspace is not None
                              else "unexecuted Typed ELF artifact only; no slot or execution consumer is enabled" if self.typed_workspace is not None
                              else "separate external object consumer; this profile offers no slot execution" if self.hosted_scalar is not None
                              else "HIAAgentService.acquire_slot/invoke_lease/release_slot"),
-            "initial_slot": ("unavailable in the compile-only resource workspace profile" if self.resource_workspace is not None
+            "initial_slot": ("unavailable in the compile-only compiler source profile" if self.compiler_owned_source is not None
+                             else "unavailable in the compile-only resource workspace profile" if self.resource_workspace is not None
                              else "unavailable in the compile-only Typed workspace profile" if self.typed_workspace is not None
                              else "unavailable in the hosted ARM64 object profile" if self.hosted_scalar is not None
                              else "expected 0/0 retains the evaluation baseline at generation 0; candidate starts generation 1"),
@@ -798,6 +851,16 @@ class HIAAgentService:
         bindings = {"/request_key": "a unique key for this request; retain it for accepted/unknown recovery",
             "/context": "hia_context.result.context",
             "/candidate": "hia_candidate.result.candidate for the candidate being checked"}
+        if self.compiler_owned_source is not None:
+            arguments = {**common, "request_key": "replace-example-compiler-core-request-key",
+                          "subject": {"kind": "core"}, "claims": ["core_admission"]}
+            validate(arguments, self.tools["hia_verify"]["inputSchema"], "verification_examples.compiler_core")
+            return {"schema": "hepta.hia.agent.verification-request-examples.v1", "tool": "hia_verify",
+                "input_schema_resource": self.resources["tool_catalog"],
+                "example_references_issued": False, "execution_authority_granted": False,
+                "instructions": "Replace references with actual fixed-source compiler context/candidate results; no native execution or storage ownership claim is offered.",
+                "examples": {"compiler_core": {"arguments": arguments, "bindings": bindings,
+                    "scope": "Fresh graph/Core admission of the complete original f0 workspace/provenance; no frontend/object/linker entry or machine-refinement proof."}}}
         if self.resource_workspace is not None:
             arguments = {**common, "request_key": "replace-example-resource-core-request-key",
                          "subject": {"kind": "core"}, "claims": ["core_admission"]}
@@ -893,7 +956,8 @@ class HIAAgentService:
         if (selected_compiler_producer() is not self.producer or
                 selected_hosted_scalar_producer() is not self.hosted_scalar or
                 selected_typed_workspace_producer() is not self.typed_workspace or
-                selected_resource_workspace_producer() is not self.resource_workspace):
+                selected_resource_workspace_producer() is not self.resource_workspace or
+                selected_compiler_owned_source_producer() is not self.compiler_owned_source):
             return self._error("unadmitted-" + uuid.uuid4().hex,
                 AgentRejected("E_HIA_PROFILE", "compiler producer scope differs from this service"))
         if self.hosted_scalar is not None:
@@ -911,11 +975,17 @@ class HIAAgentService:
                 self.resource_workspace.check_selection()
             except ValueError as error:
                 return self._error("unadmitted-" + uuid.uuid4().hex, error)
-        selected = os.environ.get('HEPTA_HIA_AGENT_JOURNAL_MANIFEST')
-        if selected:
-            from .hia_agent_journal_native import call_with_native_journal
-            return call_with_native_journal(self, tool, arguments, selected)
-        return self._reference_call(tool, arguments)
+        if self.compiler_owned_source is not None:
+            try:
+                self.compiler_owned_source.check_selection()
+            except ValueError as error:
+                return self._error("unadmitted-" + uuid.uuid4().hex, error)
+        with compiler_owned_source_request_scope(self.compiler_owned_source):
+            selected = os.environ.get('HEPTA_HIA_AGENT_JOURNAL_MANIFEST')
+            if selected:
+                from .hia_agent_journal_native import call_with_native_journal
+                return call_with_native_journal(self, tool, arguments, selected)
+            return self._reference_call(tool, arguments)
 
     def _reference_call(self, tool, arguments):
         started = time.monotonic_ns()
@@ -959,6 +1029,31 @@ class HIAAgentService:
                                         not self._hosted_scalar_fields_match(result)):
                                     reject("E_HIA_RECEIPT_BINDING", "cached object differs from the selected hosted producer")
                                 self._build_inputs(result["build_receipt"], arguments["context"], result["native_artifact"])
+                            if (self.compiler_owned_source is not None and cached.get("status") == "completed"):
+                                from .hia_compiler_owned_source_agent import (
+                                    candidate_inputs, read_build, selection_fields,
+                                )
+                                result = cached["result"]
+                                if tool == "hia_candidate":
+                                    retained = candidate_inputs(self, result["candidate"],
+                                        arguments["context"], fresh_admission=False)
+                                    if (arguments["change"]["kind"] != "import"
+                                            or arguments["change"].get("format") != "core-workspace-json.v1"
+                                            or retained["record"]["workspace"] != arguments["change"]["source"]):
+                                        reject("E_HIA_RECEIPT_BINDING", "cached compiler source candidate differs from its original workspace")
+                                elif tool == "hia_emit":
+                                    if (result.get("candidate") != arguments["candidate"]
+                                            or result.get("backend_profile") != self.profiles["backend"]
+                                            or result.get("target_profile") != self.profiles["target"]
+                                            or result.get("codegen_backend") != self.compiler_owned_source.codegen_backend
+                                            or any(result.get(name) != value for name, value in selection_fields(self).items())):
+                                        reject("E_HIA_RECEIPT_BINDING", "cached compiler source ELF differs from the selected producer")
+                                    retained = read_build(self, result["build_receipt"], arguments["context"],
+                                        result["native_artifact"], arguments["candidate"])[0]
+                                    if (retained["codegen"] != arguments["codegen"]
+                                            or retained["output_kind"] != arguments["output_kind"]
+                                            or retained["verification_receipts"] != arguments["verification_receipts"]):
+                                        reject("E_HIA_RECEIPT_BINDING", "cached compiler source build differs from the original request")
                             if (self.resource_workspace is not None and cached.get("status") == "completed"):
                                 from .hia_resource_workspace_agent import (
                                     candidate_inputs, read_build, selection_fields,
@@ -1060,6 +1155,10 @@ class HIAAgentService:
         return self.store.check_profile(ref, self.profiles[name])
 
     def _program(self, ref, *, with_intake=False, context=None):
+        if self.compiler_owned_source is not None:
+            from .hia_compiler_owned_source_agent import candidate_inputs
+            info = candidate_inputs(self, ref, context, fresh_admission=False)
+            return (info["program"], None, info["canonical"]) if with_intake else info["program"]
         if self.resource_workspace is not None:
             from .hia_resource_workspace_agent import candidate_inputs
             info = candidate_inputs(self, ref, context, fresh_admission=True)
@@ -1087,7 +1186,7 @@ class HIAAgentService:
         return {"raw_core_intake_observation": observation}
 
     def _raw_intake_budget(self, context):
-        if (self.resource_workspace is not None or self.typed_workspace is not None or self.hosted_scalar is not None
+        if (self.compiler_owned_source is not None or self.resource_workspace is not None or self.typed_workspace is not None or self.hosted_scalar is not None
                 and self.hosted_scalar.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE):
             self._budget(context)
 
@@ -1102,6 +1201,10 @@ class HIAAgentService:
             reject("E_HIA_CONTEXT_STALE", "context binds a different installed implementation", "context")
         for name in ("compiler", "target"):
             self._profile(context[name + "_profile"], name)
+        compiler = context.get("compiler_owned_source_profile")
+        if ((self.compiler_owned_source is None and compiler is not None)
+                or self.compiler_owned_source is not None and compiler != COMPILER_OWNED_SOURCE_PROFILE):
+            reject("E_HIA_CONTEXT_STALE", "context compiler source selection differs from the service", "context")
         typed = context.get("typed_scalar_workspace_profile")
         if ((self.typed_workspace is None and typed is not None)
                 or self.typed_workspace is not None and typed != TYPED_WORKSPACE_PROFILE):
@@ -1144,7 +1247,7 @@ class HIAAgentService:
         if "backend_profile" in args and args["backend_profile"] != self.profiles["backend"]["id"]:
             if args["backend_profile"] in COMPILER_OWNED_UNAVAILABLE_PROFILE_IDS:
                 reject("E_HIA_PROFILE",
-                       "compiler-owned R/W/W has no selectable Agent producer; request manifest or backend "
+                       "compiler-owned source requires administrator selection and an issued backend reference; request manifest or backend "
                        "without backend_profile and read compiler_owned_rww_contract and compiler_owned_rww_guide",
                        retry_action="choose_supported_profile")
             if args["backend_profile"] == "hia.scalar-module-slots.v1-linux-x86_64":
@@ -1248,7 +1351,13 @@ class HIAAgentService:
         workload, _ = self.store.get_json(args["workload"])
         objective, _ = self.store.get_json(args["objective"])
         cost_policy, _ = self.store.get_json(args["budget"]["cost_policy"])
-        if self.resource_workspace is not None:
+        if self.compiler_owned_source is not None:
+            validate(workload, TYPED_COMPILE_WORKLOAD_SCHEMA, "workload")
+            if args["baseline_program"] is not None or workload["entry"] != "f0":
+                reject("E_HIA_COMPILER_OWNED_SOURCE_PROFILE",
+                       "the source-export compiler context requires entry=f0 and no execution baseline", "context")
+            foreign_buffer_exports = ()
+        elif self.resource_workspace is not None:
             validate(workload, TYPED_COMPILE_WORKLOAD_SCHEMA, "workload")
             if args["baseline_program"] is not None:
                 reject("E_HIA_RESOURCE_WORKSPACE_PROFILE", "compile-only resource context has no execution baseline", "context")
@@ -1265,12 +1374,17 @@ class HIAAgentService:
             reject("E_HIA_HOSTED_SCALAR_PROFILE", "hosted ARM64 contexts admit scalar workloads only", "context")
         if self.producer is not None and foreign_buffer_exports:
             reject("E_HIA_SELFHOST_PROFILE", "selfhost contexts admit scalar workloads only", "context")
-        snapshot_bytes = (0 if self.resource_workspace is not None or self.typed_workspace is not None else
+        snapshot_bytes = (0 if self.compiler_owned_source is not None or self.resource_workspace is not None or self.typed_workspace is not None else
             sum(buffer_size(value) for case in workload["cases"]
                 for value in case["arguments"] if type(value) is dict))
         if snapshot_bytes > MAX_WORKLOAD_BUFFER_BYTES:
             reject("E_HIA_BUFFER_BUDGET", "frozen workload exceeds 32 MiB of external byte snapshots", "context")
         validate(objective, OBJECTIVE_SCHEMA, "objective")
+        if self.compiler_owned_source is not None and (objective["metric"] != "artifact_bytes"
+                or objective["required_claims"] != ["core_admission"]
+                or objective.get("require_net_benefit", False)):
+            reject("E_HIA_COMPILER_OWNED_SOURCE_PROFILE",
+                   "compiler source context supports artifact-byte accounting and Core admission only", "context")
         if self.resource_workspace is not None and (objective["metric"] != "artifact_bytes"
                 or objective["required_claims"] != ["core_admission"]
                 or objective.get("require_net_benefit", False)):
@@ -1319,6 +1433,10 @@ class HIAAgentService:
         if self.hosted_scalar is not None:
             record["target_observation"].update(scope="worker host only; target hardware was not observed",
                                                  target_hardware_observed=False)
+        if self.compiler_owned_source is not None:
+            self.compiler_owned_source.check_selection()
+            record.update(compiler_owned_source_profile=COMPILER_OWNED_SOURCE_PROFILE,
+                          compiler_owned_source_entry="f0", compile_only=True, execution_workload=False)
         if self.resource_workspace is not None:
             self.resource_workspace.check_selection()
             record.update(resource_workspace_profile=RESOURCE_WORKSPACE_PROFILE,
@@ -1350,6 +1468,9 @@ class HIAAgentService:
         if view == "summary":
             result = inspect_program(program)
         elif view == "lowering":
+            if self.compiler_owned_source is not None:
+                reject("E_HIA_COMPILER_OWNED_SOURCE_PROFILE",
+                       "compiler source lowering inspection cannot invoke a direct emitter", "codegen")
             if self.resource_workspace is not None:
                 reject("E_HIA_RESOURCE_WORKSPACE_PROFILE", "resource workspace lowering inspection cannot invoke the old direct emitter", "codegen")
             if self.typed_workspace is not None:
@@ -1389,6 +1510,9 @@ class HIAAgentService:
                 "query_artifact": query, "next_cursor": None}
 
     def _hia_candidate(self, args):
+        if self.compiler_owned_source is not None:
+            from .hia_compiler_owned_source_agent import create_candidate
+            return create_candidate(self, args)
         if self.resource_workspace is not None:
             from .hia_resource_workspace_agent import create_candidate
             return create_candidate(self, args)
@@ -1612,6 +1736,11 @@ class HIAAgentService:
         return None
 
     def _hia_verify(self, args):
+        if self.compiler_owned_source is not None and (args["subject"] != {"kind": "core"}
+                or args["claims"] != ["core_admission"] or args["base_program"] is not None):
+            reject("E_HIA_COMPILER_OWNED_SOURCE_PROFILE",
+                   "fixed compiler source supports Core admission only; no encoding, equivalence or machine-refinement claim",
+                   "verification")
         if self.resource_workspace is not None and (args["subject"] != {"kind": "core"}
                 or args["claims"] != ["core_admission"] or args["base_program"] is not None):
             reject("E_HIA_RESOURCE_WORKSPACE_PROFILE",
@@ -1633,7 +1762,12 @@ class HIAAgentService:
         self._profile(args["validation_profile"], "validation")
         typed_info = None
         resource_info = None
-        if self.resource_workspace is not None:
+        compiler_info = None
+        if self.compiler_owned_source is not None:
+            from .hia_compiler_owned_source_agent import candidate_inputs
+            compiler_info = candidate_inputs(self, args["candidate"], args["context"], fresh_admission=True)
+            program, raw_intake, original_raw = compiler_info["program"], None, compiler_info["canonical"]
+        elif self.resource_workspace is not None:
             from .hia_resource_workspace_agent import candidate_inputs
             resource_info = candidate_inputs(self, args["candidate"], args["context"], fresh_admission=True)
             program, raw_intake, original_raw = resource_info["program"], None, resource_info["canonical"]
@@ -1660,6 +1794,9 @@ class HIAAgentService:
                 status, domain, evidence = "proved", "Exact canonical Core accepted by the installed whole-program checker; no behavioral or native claim", {
                     "checker": "hepta.hia_program.verify_program", "core_sha256": program.sha256,
                     "input_sha256": program.input_sha256, "canonical_bytes": str(len(program.canonical_bytes))}
+                if compiler_info is not None:
+                    from .hia_compiler_owned_source_agent import core_admission_evidence
+                    evidence["compiler_owned_source_admission"] = core_admission_evidence(compiler_info)
                 if resource_info is not None:
                     from .hia_resource_workspace_agent import core_admission_evidence
                     evidence["resource_workspace_admission"] = core_admission_evidence(resource_info)
@@ -1776,7 +1913,7 @@ class HIAAgentService:
             reject("E_HIA_RECEIPT_BINDING", "verification receipt belongs to a different context, candidate or implementation", "verification")
         expected_fields = self._selected_proof_fields()
         for name in ("hosted_scalar_object_proof_profile", "hosted_scalar_object_owner_profile",
-                     "typed_scalar_workspace_profile", "resource_workspace_profile",
+                     "typed_scalar_workspace_profile", "resource_workspace_profile", "compiler_owned_source_profile",
                      "target_triple", "object_format"):
             if ((name in record) != (name in expected_fields)
                     or name in expected_fields and record[name] != expected_fields[name]):
@@ -1786,7 +1923,15 @@ class HIAAgentService:
         arm64_budget = self._arm64_verification_budget(context_record)
         typed_info = None
         resource_info = None
-        if self.resource_workspace is not None:
+        compiler_info = None
+        if self.compiler_owned_source is not None:
+            if (record["subject"] != {"kind": "core"} or record["base_program"] is not None
+                    or [check["claim"] for check in record["checks"]] != ["core_admission"]):
+                reject("E_HIA_RECEIPT_BINDING", "compiler retained proof exceeds Core admission", "verification")
+            from .hia_compiler_owned_source_agent import candidate_inputs
+            compiler_info = candidate_inputs(self, record["candidate"], context, fresh_admission=False)
+            program, _current_intake, original_raw = compiler_info["program"], None, compiler_info["canonical"]
+        elif self.resource_workspace is not None:
             if (record["subject"] != {"kind": "core"} or record["base_program"] is not None
                     or [check["claim"] for check in record["checks"]] != ["core_admission"]):
                 reject("E_HIA_RECEIPT_BINDING", "resource retained proof exceeds Core admission", "verification")
@@ -1818,6 +1963,11 @@ class HIAAgentService:
             reject("E_HIA_PROOF_SCOPE", "verification repeats a proof property", "verification")
         for check in record["checks"]:
             evidence, _ = self.store.get_json(check["evidence_artifact"], kind="verification-evidence")
+            if compiler_info is not None:
+                from .hia_compiler_owned_source_agent import check_core_admission_evidence
+                check_core_admission_evidence(evidence, compiler_info)
+            elif "compiler_owned_source_admission" in evidence:
+                reject("E_HIA_RECEIPT_BINDING", "compiler source evidence belongs to an unselected producer")
             if resource_info is not None:
                 from .hia_resource_workspace_agent import check_core_admission_evidence
                 check_core_admission_evidence(evidence, resource_info)
@@ -1870,17 +2020,22 @@ class HIAAgentService:
             reject("E_HIA_PROOF_SCOPE", "cached proof differs from the original subject or retained conclusion; rerun verification with a fresh request key", "verification")
         expected_fields = self._selected_proof_fields()
         for name in ("hosted_scalar_object_proof_profile", "hosted_scalar_object_owner_profile",
-                     "typed_scalar_workspace_profile", "resource_workspace_profile",
+                     "typed_scalar_workspace_profile", "resource_workspace_profile", "compiler_owned_source_profile",
                      "target_triple", "object_format"):
             if ((name in result) != (name in expected_fields)
                     or name in expected_fields and result[name] != expected_fields[name]):
                 reject("E_HIA_PROOF_SCOPE", "cached ARM proof selection or target differs", "verification")
+        if self.compiler_owned_source is not None and self._remaining_ms(self._context(arguments["context"])) <= 0:
+            reject("E_HIA_BUDGET", "frozen context deadline expired before compiler proof replay publication", "verification")
         if self.resource_workspace is not None and self._remaining_ms(self._context(arguments["context"])) <= 0:
             reject("E_HIA_BUDGET", "frozen context deadline expired before resource proof replay publication", "verification")
         if (self._hosted_scalar_proof() or self.typed_workspace is not None) and self._remaining_ms(self._context(arguments["context"])) <= 0:
             reject("E_HIA_BUDGET", "frozen context deadline expired before ARM proof replay publication", "verification")
 
     def _compile(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=()):
+        if self.compiler_owned_source is not None:
+            reject("E_HIA_COMPILER_OWNED_SOURCE_PROFILE",
+                   "compiler source emission requires its complete original candidate; no direct-emitter fallback", "codegen")
         if self.resource_workspace is not None:
             reject("E_HIA_RESOURCE_WORKSPACE_PROFILE", "resource compilation requires its retained original workspace; no direct-emitter fallback", "codegen")
         if self.typed_workspace is not None:
@@ -2013,6 +2168,9 @@ class HIAAgentService:
             "artifact_sha256": sha256(data).hexdigest(), "commands": linked["commands"]}
 
     def _hia_emit(self, args):
+        if self.compiler_owned_source is not None:
+            from .hia_compiler_owned_source_agent import emit_candidate
+            return emit_candidate(self, args)
         if self.resource_workspace is not None:
             from .hia_resource_workspace_agent import emit_candidate
             return emit_candidate(self, args)
@@ -2112,6 +2270,9 @@ class HIAAgentService:
 
     def _build_inputs(self, ref, context, artifact):
         """Capture and validate one immutable Core/object/final build observation."""
+        if self.compiler_owned_source is not None:
+            from .hia_compiler_owned_source_agent import read_build
+            return read_build(self, ref, context, artifact)
         if self.resource_workspace is not None:
             from .hia_resource_workspace_agent import read_build
             return read_build(self, ref, context, artifact)
@@ -2824,7 +2985,7 @@ class HIAAgentService:
 
     def inspect_slot(self, target_slot):
         """Authorized local consumer observation; no user-derived authority."""
-        if self.resource_workspace is not None or self.typed_workspace is not None:
+        if self.compiler_owned_source is not None or self.resource_workspace is not None or self.typed_workspace is not None:
             self._reject_hosted_execution()
         return self._slot_snapshot(target_slot)
 

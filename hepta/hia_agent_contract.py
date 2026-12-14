@@ -268,6 +268,7 @@ def installation_manifest():
     from .hia_hosted_scalar_producer import selected_hosted_scalar_producer
     from .hia_typed_workspace_producer import selected_typed_workspace_producer
     from .hia_resource_workspace_producer import selected_resource_workspace_producer
+    from .hia_compiler_owned_source_producer import selected_compiler_owned_source_producer
     producer = selected_compiler_producer()
     hosted = selected_hosted_scalar_producer()
     if hosted is not None:
@@ -285,6 +286,12 @@ def installation_manifest():
             raise ValueError("resource workspace installation cannot mix other producer identities")
         resource.check_selection()
         producer = resource
+    compiler_source = selected_compiler_owned_source_producer()
+    if compiler_source is not None:
+        if producer is not None:
+            raise ValueError("compiler source-export identity cannot mix other producers")
+        compiler_source.check_selection()
+        producer = compiler_source
     worker_sha256 = sha256(wire(entries)).hexdigest()
     return {"worker_sha256": worker_sha256,
             "backend_sha256": (_implementation_hash() if producer is None else

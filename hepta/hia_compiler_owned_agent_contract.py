@@ -1,8 +1,9 @@
-"""Discover the unavailable compiler-owned Agent route without selecting it.
+"""Discover the explicit compiler-owned source route without selecting it.
 
 This module imports only the pure product policy. It neither imports the public
 builder nor installs a producer, creates a context, loads an image or runs an
-owner. Its identifiers describe future work; none is an issued backend reference.
+owner. Only the service reports its actual administrator selection; returned
+description data and profile literals never grant executable authority.
 """
 from __future__ import annotations
 
@@ -20,20 +21,22 @@ GUIDE_FILE = 'HIA_AGENT_COMPILER_OWNED_RWW_V1.md'
 UNAVAILABLE_PROFILE_IDS = frozenset((CAPABILITY_ID, PRODUCT_PROFILE))
 
 
-def description():
-    """Return fresh inert discovery data, never an activation or ownership token."""
+def description(*, selected=False):
+    """Return fresh inert data for the actual service selection, never a token."""
+    if type(selected) is not bool:
+        raise TypeError("actual compiler service selection must be boolean")
     return {
         'schema': SCHEMA,
-        'status': 'UNAVAILABLE_DISCOVERY_ONLY',
+        'status': ('SELECTED_SOURCE_EXPORT_COMPILE_ONLY' if selected else 'AVAILABLE_EXPLICIT_SOURCE_EXPORT_UNSELECTED'),
         'capability_id': CAPABILITY_ID,
         'product_profile': PRODUCT_PROFILE,
-        'scope': 'source-export-bound compiler code; no Agent producer is installed',
+        'scope': 'fixed original-f0 source-export compilation only; no installed-worker alias or target execution',
         'availability': {
-            'agent_route_implemented': False,
-            'administrator_selection_enabled': False,
+            'agent_route_implemented': True,
+            'administrator_selection_enabled': True,
             'caller_selectable': False,
-            'backend_profile_issued': False,
-            'compile_enabled': False,
+            'backend_profile_issued': selected,
+            'compile_enabled': selected,
             'evaluate_enabled': False,
             'adopt_enabled': False,
             'rollback_enabled': False,
@@ -66,7 +69,7 @@ def description():
         },
         'product_memory_policy': policy(),
         'source_bridge_requirements': {
-            'implemented': False,
+            'implemented': True,
             'public_builder': 'hepta.hia_compiler_owned_modules.build_compiler_workspace',
             'source_export_required': True,
             'installed_v1_route_reusable': False,
@@ -81,7 +84,13 @@ def description():
             'new_bridge_enables_execution': False,
         },
         'current_input_boundary': {
-            'compiler_owned_operator_fields': [],
+            'compiler_owned_operator_fields': [
+                'compiler_owned_source_profile', 'compiler_owned_source_root',
+                'compiler_owned_source_graph_manifest', 'compiler_owned_source_graph_manifest_sha256',
+                'compiler_owned_source_object_manifest', 'compiler_owned_source_object_manifest_sha256',
+                'compiler_owned_source_linker_manifest', 'compiler_owned_source_linker_manifest_sha256',
+                'compiler_owned_source_frontend_manifest', 'compiler_owned_source_frontend_manifest_sha256',
+            ],
             'compiler_owned_caller_fields': [],
             'caller_supplied_pointers_accepted': False,
             'caller_supplied_owner_manifests_accepted': False,
