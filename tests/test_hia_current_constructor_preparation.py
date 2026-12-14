@@ -569,12 +569,6 @@ class CurrentConstructorPreparationSourceTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     generation.project(name, raw, wrong, inverse=True)
 
-    def test_original_physical_capture_guard_still_refuses_current_source(self):
-        before = (current.ROOT / historical.SELF).read_bytes()
-        with self.assertRaises(ValueError):
-            historical.checked_record()
-        self.assertEqual((current.ROOT / historical.SELF).read_bytes(), before)
-
     def test_physical_root_callback_cannot_return_retained_bytes(self):
         name = current.ConstructorRootRelation.GRAPH
         old = self.inputs.root_relation.retained_current[name]
@@ -654,6 +648,9 @@ class CurrentConstructorPreparationSourceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             current._current_preparation(current.compiler)
 
+class CurrentConstructorEvidenceRefusalSourceTests(unittest.TestCase):
+    """Exercise evidence refusal without an unrelated shared construction fixture."""
+
     def test_missing_new_evidence_never_falls_back_to_old_record(self):
         from tools import hia_current_constructor_physical_evidence as physical
         def read(name):
@@ -662,6 +659,14 @@ class CurrentConstructorPreparationSourceTests(unittest.TestCase):
             physical.checked_record(read)
         self.assertNotEqual(physical.REPORT, historical.REPORT)
 
+
+
+
+    def test_original_physical_capture_guard_still_refuses_current_source(self):
+        before = (current.ROOT / historical.SELF).read_bytes()
+        with self.assertRaises(ValueError):
+            historical.checked_record()
+        self.assertEqual((current.ROOT / historical.SELF).read_bytes(), before)
 
 
 class CurrentInitializerComparisonSourceTests(unittest.TestCase):
