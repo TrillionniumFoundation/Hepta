@@ -589,7 +589,7 @@ def operation(o:mutbuf, w:mutbuf, op:u64, n:u64, a:u64, b:u64, at:u64, bt:u64, t
     if op == @bool.not@:
         if n != 1 or at != 5 or t != 5:
             fail(w, 31)
-        emit_bytes(o, w, 32539464, 4)
+        emit4(o, w, 32539464)
         return 0
     if n != 2:
         fail(w, 32)
@@ -620,7 +620,7 @@ def operation(o:mutbuf, w:mutbuf, op:u64, n:u64, a:u64, b:u64, at:u64, bt:u64, t
                 cond = 157
         emit(o, w, 15)
         emit(o, w, cond)
-        emit_bytes(o, w, 3233157056, 4)
+        emit4(o, w, 3233157056)
         return 0
     if at != bt or t != at or t == 0:
         fail(w, 34)
@@ -637,7 +637,7 @@ def operation(o:mutbuf, w:mutbuf, op:u64, n:u64, a:u64, b:u64, at:u64, bt:u64, t
             emit_bytes(o, w, 13117768, 3)
         else:
             if op == @int.mul.wrap@:
-                emit_bytes(o, w, 3249475400, 4)
+                emit4(o, w, 3249475400)
             else:
                 if op == @bit.and@ or op == @bool.and@:
                     emit_bytes(o, w, 13115720, 3)
@@ -842,10 +842,10 @@ def function_start(o:mutbuf, w:mutbuf) -> u64:
     # test edx,511; jz UD2; cmp rdx,cost; jae past UD2; sub rdx,cost.
     # Low nine bits are remaining depth, high bits are private stack bytes.
     # Guard before stack probes or callee effects; rbp-16 retains each budget.
-    emit_bytes(o, w, 681169443673326327, 8)
+    emit8(o, w, 681169443673326327)
     emit_bytes(o, w, 16417096, 3)
     emit4(o, w, (frame(w) + 16) * 512 + 1)
-    emit_bytes(o, w, 185533043, 4)
+    emit4(o, w, 185533043)
     emit_bytes(o, w, 15368520, 3)
     emit4(o, w, (frame(w) + 16) * 512 + 1)
     emit(o, w, 85)
@@ -909,9 +909,9 @@ def store_var(o:mutbuf, w:mutbuf, v:u64, word:u64) -> u64:
 
 def normalize(o:mutbuf, w:mutbuf, t:u64) -> u64:
     if t == 14:
-        emit_bytes(o, w, 3233681224, 4)
+        emit4(o, w, 3233681224)
     if t == 15:
-        emit_bytes(o, w, 3233746760, 4)
+        emit4(o, w, 3233746760)
     if t == 13:
         emit_bytes(o, w, 12608328, 3)
     if t == 16:
@@ -1157,20 +1157,23 @@ def fail(w:mutbuf, code:u64) -> u64:
     return 0
 
 def put(w:mutbuf, at:u64, value:u64) -> u64:
-    store(w, at, value & 255)
-    store(w, at + 1, (value >> 8) & 255)
-    store(w, at + 2, (value >> 16) & 255)
-    store(w, at + 3, (value >> 24) & 255)
-    store(w, at + 4, (value >> 32) & 255)
-    store(w, at + 5, (value >> 40) & 255)
-    store(w, at + 6, (value >> 48) & 255)
-    store(w, at + 7, (value >> 56) & 255)
+    # The full checked word is equivalent only when all eight bytes fit.
+    # Short destinations retain the original ordered prefix writes and fault.
+    available = length(w)
+    if at <= available and 8 <= available - at:
+        word_store(w, at, value)
+        return 0
+    i = 0
+    while i < 8:
+        store(w, at + i, value & 255)
+        value = value >> 8
+        i = i + 1
     return 0
 
 def get(w:mutbuf, at:u64) -> u64:
     # A read has no prefix writes; the whole checked word preserves the same
-    # little-endian scalar and bounds failure. Generic put retains its exact
-    # original byte-prefix write/trap semantics.
+    # little-endian scalar and bounds failure. Generic put keeps byte-prefix
+    # write/trap semantics through its checked-word guard and byte fallback.
     return word_load(w, at)
 
 def state_put32(w:mutbuf, at:u64, value:u64) -> u64:
@@ -1457,7 +1460,7 @@ def bulk_buffer(o:mutbuf, w:mutbuf, op:u64, n:u64, a:u64, b:u64, at:u64, bt:u64,
             emit_bytes(o, w, 70715390280, 5)
             emit_bytes(o, w, 1095476481352, 5)
             emit_bytes(o, w, 1095459179848, 5)
-            emit_bytes(o, w, 17580931357438440445, 8)
+            emit8(o, w, 17580931357438440445)
             emit(o, w, 164)
         else:
             load_var(o, w, 6, b, 0)
@@ -2014,6 +2017,7 @@ class Builder:
             if name=='length': return self.cast(self.op('buffer.len',args,'usize'),'u64')
             if name=='byte': return self.cast(self.op('buffer.load',[args[0],self.cast(args[1],'usize')],'u8'),'u64')
             if name=='word_load': return self.op('buffer.load.u64.le',[args[0],self.cast(args[1],'usize')],'u64')
+            if name=='word_store': return self.op('buffer.store.u64.le',[args[0],self.cast(args[1],'usize'),self.cast(args[2],'u64')])
             if name=='store': return self.op('buffer.store',[args[0],self.cast(args[1],'usize'),self.cast(args[2],'u8')])
             if name=='fill_range': return self.op('buffer.fill_range',[args[0],self.cast(args[1],'usize'),self.cast(args[2],'usize'),self.cast(args[3],'u8')])
             if name=='choose':

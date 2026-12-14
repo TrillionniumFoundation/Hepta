@@ -97,10 +97,10 @@ def owned_allocate_libc(o:mutbuf, w:mutbuf, size:u64, out:u64, ok:u64, trapping:
     if get(w, 232) == 2:
         # mmap(NULL,size,RW,PRIVATE|ANONYMOUS,-1,0), then unsigned errno range.
         # HIA values reside in frame slots, not syscall-clobbered RCX/R11.
-        emit_bytes(o, w, 4683743612527902513, 8)
-        emit_bytes(o, w, 13891151839996420794, 8)
-        emit_bytes(o, w, 13315227950015053823, 8)
-        emit_bytes(o, w, 4415784996619419657, 8)
+        emit8(o, w, 4683743612527902513)
+        emit8(o, w, 13891151839996420794)
+        emit8(o, w, 13315227950015053823)
+        emit8(o, w, 4415784996619419657)
         emit4(o, w, 4294963201)
         failed = owned_branch(o, w, 131)
     else:
@@ -143,7 +143,7 @@ def owned_drop_libc(o:mutbuf, w:mutbuf, source:u64) -> u64:
         empty = owned_branch(o, w, 132)
         # xor eax,eax; mov al,11; syscall; test eax,eax; jz +2; ud2.
         # munmap returns zero or a negative errno; the fixed jump skips UD2.
-        emit_bytes(o, w, 13872499789363462193, 8)
+        emit8(o, w, 13872499789363462193)
         emit4(o, w, 185533044)
     else:
         emit_bytes(o, w, 16745800, 3)
