@@ -1,0 +1,499 @@
+--- a/tools/hia_current_prepare_c6_source_generation_binding.py
++++ b/tools/hia_current_prepare_c6_source_generation_binding.py
+@@ -173,8 +173,51 @@
+ 
+     if not reflection_unchanged():
+         return original(value, set_kind(), held) == before
++    # _SourceGenerationOwner._open checks the exact matcher and its defaults
++    # identity before calling this helper. Reuse that already bound operation
++    # tuple, without introducing a separately replaceable module-level anchor.
++    native_operations = _author_snapshot_matches.__defaults__[0]
++    # Test identities before any additional builtin namespace observation.
++    # In particular, a substituted vars must not acquire six new calls (or a
++    # new first exception) on a primitive input that never reflected before.
++    if (kind_of is not native_operations[0]
++            or identity is not native_operations[1]
++            or size is not native_operations[2]
++            or attributes is not native_operations[3]
++            or tuple_kind is not native_operations[4]
++            or list_kind is not native_operations[5]
++            or dict_kind is not native_operations[6]
++            or set_kind is not native_operations[7]
++            or frozenset_kind is not native_operations[8]
++            or none_kind is not native_operations[9]
++            or bool_kind is not native_operations[10]
++            or int_kind is not native_operations[11]
++            or str_kind is not native_operations[12]
++            or bytes_kind is not native_operations[13]
++            or float_kind is not native_operations[14]
++            or function_kind is not native_operations[15]
++            or static_kind is not native_operations[16]
++            or class_kind is not native_operations[17]
++            or property_kind is not native_operations[18]
++            or pair is not native_operations[19]):
++        return original(value, set_kind(), held) == before
+     leaf_reflection_current = True
+     custom_author_seen = False
++    # Only these already captured builtin classes participate. Their live MRO
++    # and complete item sequence are still read at every occurrence. The table
++    # stores immutable leaf descriptions, never a comparison or admission.
++    builtin_fields = {cls: None for cls in (
++        kind_of, none_kind, bool_kind, int_kind, str_kind, bytes_kind,
++        float_kind, tuple_kind, list_kind, dict_kind, set_kind, frozenset_kind,
++        function_kind, static_kind, class_kind, property_kind)}
++    immutable_field_kinds = (
++        kind_of(attributes(tuple_kind)["__new__"]),
++        kind_of(attributes(str_kind)["join"]),
++        kind_of(attributes(tuple_kind)["__len__"]),
++        kind_of(attributes(dict_kind)["fromkeys"]),
++        kind_of(attributes(function_kind)["__code__"]),
++        kind_of(attributes(property_kind)["fget"]))
++    builtin_fields_enabled = True
+ 
+     def retained(actual, frozen, seen):
+         nonlocal leaf_reflection_current
+@@ -185,7 +228,7 @@
+         return result
+ 
+     def compare(actual, frozen, seen):
+-        nonlocal leaf_reflection_current, custom_author_seen
++        nonlocal leaf_reflection_current, custom_author_seen, builtin_fields_enabled
+         kind = kind_of(actual)
+         if kind_of(kind) is not kind_of:
+             # A custom metaclass may run code during the original membership
+@@ -288,9 +331,74 @@
+                 matched = observed == frozen[3] and matched
+                 leaf_reflection_current = not custom_author_seen and reflection_unchanged()
+                 return matched
++            layout = builtin_fields.get(actual) if builtin_fields_enabled else None
++            collect = builtin_fields_enabled and actual in builtin_fields and layout is None
++            observed_fields = [] if collect else None
++            field_index = 0
+             for (name, item), (old_name, old_item) in pair(items.items(), frozen[3], strict=True):
++                # The original name comparison remains before its value.
++                # A custom name or frozen leaf keeps the complete old path
++                # for this and all subsequent fields in the invocation.
++                if kind_of(name) is not str_kind or kind_of(old_name) is not str_kind:
++                    builtin_fields_enabled = False
+                 matched = name == old_name and matched
+-                matched = compare(item, old_item, nested) and matched
++                if layout is None and not collect:
++                    matched = compare(item, old_item, nested) and matched
++                    continue
++                entry = layout[field_index] if layout is not None and field_index < size(layout) else None
++                observed = None
++                if collect:
++                    field_kind = kind_of(item)
++                    scalar = (field_kind is none_kind or field_kind is bool_kind
++                              or field_kind is int_kind or field_kind is str_kind
++                              or field_kind is bytes_kind)
++                    if kind_of(name) is str_kind and (scalar or field_kind is immutable_field_kinds[0]
++                            or field_kind is immutable_field_kinds[1]
++                            or field_kind is immutable_field_kinds[2]
++                            or field_kind is immutable_field_kinds[3]
++                            or field_kind is immutable_field_kinds[4]
++                            or field_kind is immutable_field_kinds[5]):
++                        field_id = identity(item)
++                        observed = (name, item, field_kind, field_id, scalar,
++                                    ("identity", field_kind, field_id),
++                                    ("recursive", field_kind, field_id))
++                used = False
++                if builtin_fields_enabled and leaf_reflection_current \
++                        and not custom_author_seen and entry is not None \
++                        and name is entry[0] and item is entry[1]:
++                    field_kind, field_id, scalar = entry[2:5]
++                    if scalar:
++                        closed = (kind_of(old_item) is tuple_kind and size(old_item) == 2
++                                  and old_item[0] is field_kind
++                                  and kind_of(old_item[1]) is field_kind)
++                        if closed:
++                            matched = (old_item[1] == item) and matched
++                            used = True
++                    else:
++                        closed = (kind_of(old_item) is tuple_kind and size(old_item) == 3
++                                  and kind_of(old_item[0]) is str_kind
++                                  and old_item[1] is field_kind
++                                  and kind_of(old_item[2]) is int_kind)
++                        if closed:
++                            held.append(item)
++                            if field_id in nested:
++                                representation = entry[6]
++                            else:
++                                # Retain the original path-set allocation and
++                                # left-hand identity tuple comparison.
++                                unused_nested = nested | {field_id}
++                                representation = entry[5]
++                            matched = (representation == old_item) and matched
++                            used = True
++                    if not closed:
++                        builtin_fields_enabled = False
++                if not used:
++                    matched = compare(item, old_item, nested) and matched
++                if collect:
++                    observed_fields.append(observed)
++                field_index += 1
++            if collect:
++                builtin_fields[actual] = tuple_kind(observed_fields)
+             return matched
+         if kind in (static_kind, class_kind):
+             if kind_of(frozen) is not tuple_kind or size(frozen) != 3 \
+--- a/tests/test_hia_current_constructor_preparation.py
++++ b/tests/test_hia_current_constructor_preparation.py
+@@ -3138,7 +3138,7 @@
+     @staticmethod
+     def _predecessor_source(binding):
+         from hashlib import sha256
+-        source = binding.EXECUTED_SOURCE.decode("utf-8")
++        source = CurrentBuiltinFieldRepresentationSourceTests._predecessor_source(binding).decode("utf-8")
+         for before, after in reversed(CurrentAuthorParentLeafComparisonSourceTests._PARENT_EDITS):
+             if source.count(after) != 1:
+                 raise AssertionError("complete parent-leaf inverse is not unique")
+@@ -3517,5 +3517,348 @@
+                 scope.verify()
+ 
+ 
++class CurrentBuiltinFieldRepresentationSourceTests(unittest.TestCase):
++    """One matcher may reuse only fixed immutable builtin field descriptions."""
++
++    _INVERSE_EDITS = [["    leaf_reflection_current = True\n    custom_author_seen = False\n", "    # _SourceGenerationOwner._open checks the exact matcher and its defaults\n    # identity before calling this helper. Reuse that already bound operation\n    # tuple, without introducing a separately replaceable module-level anchor.\n    native_operations = _author_snapshot_matches.__defaults__[0]\n    # Test identities before any additional builtin namespace observation.\n    # In particular, a substituted vars must not acquire six new calls (or a\n    # new first exception) on a primitive input that never reflected before.\n    if (kind_of is not native_operations[0]\n            or identity is not native_operations[1]\n            or size is not native_operations[2]\n            or attributes is not native_operations[3]\n            or tuple_kind is not native_operations[4]\n            or list_kind is not native_operations[5]\n            or dict_kind is not native_operations[6]\n            or set_kind is not native_operations[7]\n            or frozenset_kind is not native_operations[8]\n            or none_kind is not native_operations[9]\n            or bool_kind is not native_operations[10]\n            or int_kind is not native_operations[11]\n            or str_kind is not native_operations[12]\n            or bytes_kind is not native_operations[13]\n            or float_kind is not native_operations[14]\n            or function_kind is not native_operations[15]\n            or static_kind is not native_operations[16]\n            or class_kind is not native_operations[17]\n            or property_kind is not native_operations[18]\n            or pair is not native_operations[19]):\n        return original(value, set_kind(), held) == before\n    leaf_reflection_current = True\n    custom_author_seen = False\n"], ["    leaf_reflection_current = True\n    custom_author_seen = False\n", "    leaf_reflection_current = True\n    custom_author_seen = False\n    # Only these already captured builtin classes participate. Their live MRO\n    # and complete item sequence are still read at every occurrence. The table\n    # stores immutable leaf descriptions, never a comparison or admission.\n    builtin_fields = {cls: None for cls in (\n        kind_of, none_kind, bool_kind, int_kind, str_kind, bytes_kind,\n        float_kind, tuple_kind, list_kind, dict_kind, set_kind, frozenset_kind,\n        function_kind, static_kind, class_kind, property_kind)}\n    immutable_field_kinds = (\n        kind_of(attributes(tuple_kind)[\"__new__\"]),\n        kind_of(attributes(str_kind)[\"join\"]),\n        kind_of(attributes(tuple_kind)[\"__len__\"]),\n        kind_of(attributes(dict_kind)[\"fromkeys\"]),\n        kind_of(attributes(function_kind)[\"__code__\"]),\n        kind_of(attributes(property_kind)[\"fget\"]))\n    builtin_fields_enabled = True\n"], ["    def compare(actual, frozen, seen):\n        nonlocal leaf_reflection_current, custom_author_seen\n", "    def compare(actual, frozen, seen):\n        nonlocal leaf_reflection_current, custom_author_seen, builtin_fields_enabled\n"], ["            for (name, item), (old_name, old_item) in pair(items.items(), frozen[3], strict=True):\n                matched = name == old_name and matched\n                matched = compare(item, old_item, nested) and matched\n            return matched\n", "            layout = builtin_fields.get(actual) if builtin_fields_enabled else None\n            collect = builtin_fields_enabled and actual in builtin_fields and layout is None\n            observed_fields = [] if collect else None\n            field_index = 0\n            for (name, item), (old_name, old_item) in pair(items.items(), frozen[3], strict=True):\n                # The original name comparison remains before its value.\n                # A custom name or frozen leaf keeps the complete old path\n                # for this and all subsequent fields in the invocation.\n                if kind_of(name) is not str_kind or kind_of(old_name) is not str_kind:\n                    builtin_fields_enabled = False\n                matched = name == old_name and matched\n                if layout is None and not collect:\n                    matched = compare(item, old_item, nested) and matched\n                    continue\n                entry = layout[field_index] if layout is not None and field_index < size(layout) else None\n                observed = None\n                if collect:\n                    field_kind = kind_of(item)\n                    scalar = (field_kind is none_kind or field_kind is bool_kind\n                              or field_kind is int_kind or field_kind is str_kind\n                              or field_kind is bytes_kind)\n                    if kind_of(name) is str_kind and (scalar or field_kind is immutable_field_kinds[0]\n                            or field_kind is immutable_field_kinds[1]\n                            or field_kind is immutable_field_kinds[2]\n                            or field_kind is immutable_field_kinds[3]\n                            or field_kind is immutable_field_kinds[4]\n                            or field_kind is immutable_field_kinds[5]):\n                        field_id = identity(item)\n                        observed = (name, item, field_kind, field_id, scalar,\n                                    (\"identity\", field_kind, field_id),\n                                    (\"recursive\", field_kind, field_id))\n                used = False\n                if builtin_fields_enabled and leaf_reflection_current \\\n                        and not custom_author_seen and entry is not None \\\n                        and name is entry[0] and item is entry[1]:\n                    field_kind, field_id, scalar = entry[2:5]\n                    if scalar:\n                        closed = (kind_of(old_item) is tuple_kind and size(old_item) == 2\n                                  and old_item[0] is field_kind\n                                  and kind_of(old_item[1]) is field_kind)\n                        if closed:\n                            matched = (old_item[1] == item) and matched\n                            used = True\n                    else:\n                        closed = (kind_of(old_item) is tuple_kind and size(old_item) == 3\n                                  and kind_of(old_item[0]) is str_kind\n                                  and old_item[1] is field_kind\n                                  and kind_of(old_item[2]) is int_kind)\n                        if closed:\n                            held.append(item)\n                            if field_id in nested:\n                                representation = entry[6]\n                            else:\n                                # Retain the original path-set allocation and\n                                # left-hand identity tuple comparison.\n                                unused_nested = nested | {field_id}\n                                representation = entry[5]\n                            matched = (representation == old_item) and matched\n                            used = True\n                    if not closed:\n                        builtin_fields_enabled = False\n                if not used:\n                    matched = compare(item, old_item, nested) and matched\n                if collect:\n                    observed_fields.append(observed)\n                field_index += 1\n            if collect:\n                builtin_fields[actual] = tuple_kind(observed_fields)\n            return matched\n"]]
++
++    @staticmethod
++    def _predecessor_source(binding):
++        from hashlib import sha256
++        source = binding.EXECUTED_SOURCE.decode("utf-8")
++        for before, after in reversed(CurrentBuiltinFieldRepresentationSourceTests._INVERSE_EDITS):
++            if source.count(after) != 1:
++                raise AssertionError("complete builtin field inverse is not unique")
++            source = source.replace(after, before)
++        raw = source.encode("utf-8")
++        if len(raw) != 38622 or sha256(raw).hexdigest() != \
++                "df0ad71d20d68505efa96db37e1d32949d1ddb0e82f96f53bfda9ff6e6060dba":
++            raise AssertionError("complete original B12 comparator changed")
++        return raw
++
++    def _matchers(self):
++        from types import FunctionType
++        from tools import hia_current_prepare_c6_source_generation_binding as binding
++        before = self._predecessor_source(binding)
++        code = current._bridge_code(before, binding.__file__, "_author_snapshot_matches")
++        original = FunctionType(code, vars(binding), "_author_snapshot_matches",
++                                binding._author_snapshot_matches.__defaults__)
++        return binding, original, binding._author_snapshot_matches, before
++
++    def _trace(self, matcher, raw, value, frozen):
++        import ast, sys
++        from types import CodeType
++        tree = ast.parse(raw)
++        method = next(node for node in tree.body
++                      if isinstance(node, ast.FunctionDef) and node.name == "_author_snapshot_matches")
++        compare = next(node for node in method.body
++                       if isinstance(node, ast.FunctionDef) and node.name == "compare")
++        targets = [node.lineno for node in ast.walk(compare)
++                   if isinstance(node, ast.Assign) and len(node.targets) == 1
++                   and isinstance(node.targets[0], ast.Name) and node.targets[0].id == "matched"
++                   and isinstance(node.value, ast.BoolOp)
++                   and isinstance(node.value.values[0], ast.Compare)
++                   and isinstance(node.value.values[0].left, ast.Name)
++                   and node.value.values[0].left.id == "name"]
++        self.assertEqual(len(targets), 1)
++        compare_code = next(code for code in matcher.__code__.co_consts
++                            if type(code) is CodeType and code.co_name == "compare")
++        mro_codes = {code for code in compare_code.co_consts
++                     if type(code) is CodeType and code.co_name == "<genexpr>"
++                     and code.co_freevars == ("identity",)}
++        events, counts = [], {"compare": 0, "mro": 0}
++        old_trace, old_profile = sys.gettrace(), sys.getprofile()
++        def trace(frame, event, argument):
++            if frame.f_code is compare_code:
++                if event == "line" and frame.f_lineno == targets[0]:
++                    fields = frame.f_locals
++                    events.append(("item", id(fields["actual"]), fields["name"], id(fields["item"])))
++                return trace
++            return None
++        def profile(frame, event, argument):
++            if event == "call" and frame.f_code is compare_code:
++                counts["compare"] += 1
++            elif event == "call" and frame.f_code in mro_codes:
++                counts["mro"] += 1
++            elif event == "c_call" and frame.f_code is compare_code and argument is vars:
++                events.append(("vars", id(frame.f_locals["actual"])))
++        try:
++            sys.settrace(trace)
++            sys.setprofile(profile)
++            try:
++                outcome = ("return", matcher(value, frozen))
++            except Exception as error:
++                outcome = ("error", type(error), str(error))
++        finally:
++            sys.setprofile(old_profile)
++            sys.settrace(old_trace)
++        return outcome, events, counts
++
++    def _agree(self, value, frozen):
++        binding, original, selected, before = self._matchers()
++        old = self._trace(original, before, value, frozen)
++        new = self._trace(selected, binding.EXECUTED_SOURCE, value, frozen)
++        self.assertEqual(new[:2], old[:2])
++        self.assertEqual(new[2]["mro"], old[2]["mro"])
++        return old, new
++
++    def test_fixed_builtin_class_fields_are_reread_with_operation_local_reuse(self):
++        from types import FunctionType
++        classes = (type, type(None), bool, int, str, bytes, float, tuple, list, dict,
++                   set, frozenset, FunctionType, staticmethod, classmethod, property)
++        value = (classes, classes, classes)
++        held = []
++        frozen = generation._author_value(value, set(), held)
++        old, new = self._agree(value, frozen)
++        self.assertEqual(new[0], ("return", True))
++        self.assertLess(new[2]["compare"], old[2]["compare"])
++        for cls in classes:
++            self.assertEqual(new[1].count(("vars", id(cls))), 3)
++        # A second top-level call has its own cold description table.
++        repeated_old, repeated_new = self._agree(value, frozen)
++        self.assertEqual((repeated_old, repeated_new), (old, new))
++        self.assertTrue(held)
++
++    def test_wrong_and_noncanonical_frozen_fields_do_not_short_circuit_later_reads(self):
++        value = [int, int, str, str]
++        frozen = generation._author_value(value, set(), [])
++        class_row = frozen[1][1]
++        index = next(i for i, pair in enumerate(class_row[3]) if pair[0] == "__add__")
++        for changed in (("identity", type(int.__add__), -1), ["noncanonical"],
++                        ("identity", type(int.__add__), True)):
++            with self.subTest(changed=changed):
++                fields = list(class_row[3])
++                fields[index] = (fields[index][0], changed)
++                row = (*class_row[:3], tuple(fields))
++                snapshots = list(frozen[1])
++                snapshots[1] = row
++                broken = (frozen[0], tuple(snapshots))
++                old, new = self._agree(value, broken)
++                self.assertEqual(new[0], ("return", False))
++                self.assertEqual(new[1].count(("vars", id(str))), 2)
++
++    def test_python_classes_and_function_code_defaults_and_cells_keep_live_comparison(self):
++        def factory():
++            payload = ["before"]
++            def function(value=3, *, named="before"):
++                return payload, value, named
++            return function
++        function = factory()
++        class Mutable:
++            values = ["before"]
++            method = staticmethod(function)
++        value = [int, int, Mutable, Mutable, function, function]
++        frozen = generation._author_value(value, set(), [])
++        def replacement_factory():
++            payload = ["replacement"]
++            def replacement(value=3, *, named="before"):
++                return "changed code", payload, value, named
++            return replacement
++        original_code = function.__code__
++        replacement_code = replacement_factory().__code__
++        original_defaults, original_kwdefaults = function.__defaults__, function.__kwdefaults__
++        original_cell = function.__closure__[0].cell_contents
++        try:
++            for mode in ("class", "code", "defaults", "kwdefaults", "cell"):
++                Mutable.values[:] = ["before"]
++                function.__code__ = original_code
++                function.__defaults__, function.__kwdefaults__ = original_defaults, original_kwdefaults
++                function.__closure__[0].cell_contents = original_cell
++                if mode == "class":
++                    Mutable.values.append("changed")
++                elif mode == "code":
++                    function.__code__ = replacement_code
++                elif mode == "defaults":
++                    function.__defaults__ = (4,)
++                elif mode == "kwdefaults":
++                    function.__kwdefaults__ = {"named": "changed"}
++                else:
++                    function.__closure__[0].cell_contents = ["changed"]
++                with self.subTest(mode=mode):
++                    old, new = self._agree(value, frozen)
++                    self.assertEqual(new[0], ("return", False))
++            # A Python class with the same visible name is not a builtin.
++            lookalike = type("int", (), {"values": ["before"]})
++            related = [int, int, lookalike, lookalike]
++            prior = generation._author_value(related, set(), [])
++            lookalike.values.append("changed")
++            self.assertEqual(self._agree(related, prior)[1][0], ("return", False))
++        finally:
++            Mutable.values[:] = ["before"]
++            function.__code__ = original_code
++            function.__defaults__, function.__kwdefaults__ = original_defaults, original_kwdefaults
++            function.__closure__[0].cell_contents = original_cell
++
++    def test_custom_name_comparison_and_later_empty_cell_keep_the_original_exception(self):
++        binding, original, selected, before = self._matchers()
++        calls = []
++        class Name:
++            def __eq__(self, other):
++                calls.append(("name", other))
++                raise ValueError("original frozen-name refusal")
++        value = [int, int, str]
++        frozen = generation._author_value(value, set(), [])
++        rows = list(frozen[1])
++        fields = list(rows[1][3])
++        fields[0] = (Name(), fields[0][1])
++        rows[1] = (*rows[1][:3], tuple(fields))
++        changed = (frozen[0], tuple(rows))
++        outcomes = []
++        for matcher, raw in ((original, before), (selected, binding.EXECUTED_SOURCE)):
++            calls.clear()
++            result = self._trace(matcher, raw, value, changed)
++            outcomes.append((result[:2], tuple(calls)))
++        self.assertEqual(outcomes[0], outcomes[1])
++        self.assertEqual(outcomes[0][0][0],
++                         ("error", ValueError, "original frozen-name refusal"))
++        def factory():
++            payload = "before"
++            def function():
++                return payload
++            return function
++        function = factory()
++        value = [int, int, function]
++        frozen = generation._author_value(value, set(), [])
++        cell = function.__closure__[0]
++        saved = cell.cell_contents
++        try:
++            del cell.cell_contents
++            old, new = self._agree(value, frozen)
++            self.assertEqual(new[0][0:2], ("error", ValueError))
++        finally:
++            cell.cell_contents = saved
++
++    def test_custom_metaclass_reflection_after_warm_builtins_keeps_retained_order(self):
++        binding, original, selected, before = self._matchers()
++        namespace, absent = vars(generation), object()
++        saved = namespace.get("id", absent)
++        real_id, active, events = id, False, []
++        def observed_id(value):
++            events.append(("id", real_id(value)))
++            return real_id(value)
++        class Meta(type):
++            def __eq__(cls, other):
++                if active:
++                    events.append(("meta", real_id(other)))
++                    namespace["id"] = observed_id
++                return type.__eq__(cls, other)
++            __hash__ = type.__hash__
++        class Reactive(metaclass=Meta):
++            pass
++        value = [int, int, Reactive(), str, str]
++        frozen = generation._author_value(value, set(), [])
++        outcomes = []
++        try:
++            for matcher, raw in ((original, before), (selected, binding.EXECUTED_SOURCE)):
++                if saved is absent:
++                    namespace.pop("id", None)
++                else:
++                    namespace["id"] = saved
++                events.clear()
++                active = True
++                result = self._trace(matcher, raw, value, frozen)
++                outcomes.append((result[:2], tuple(events)))
++                active = False
++            self.assertEqual(outcomes[0], outcomes[1])
++            self.assertTrue(any(event[0] == "meta" for event in outcomes[0][1]))
++            self.assertTrue(any(event[0] == "id" for event in outcomes[0][1]))
++        finally:
++            active = False
++            if saved is absent:
++                namespace.pop("id", None)
++            else:
++                namespace["id"] = saved
++        self.assertIs(namespace.get("id", absent), saved)
++
++    def test_synchronized_reflection_substitute_has_no_new_primitive_observation(self):
++        from tools import hia_current_prepare_c6_source_generation as generation
++        binding, original, selected, before = self._matchers()
++        namespace = generation._author_value.__globals__
++        absent = object()
++        previous = namespace.get("vars", absent)
++        actual_vars = vars
++        try:
++            for raises in (False, True):
++                for expected in (7, 8):
++                    outcomes = []
++                    for matcher in (original, selected):
++                        events = []
++                        def observed_vars(value):
++                            events.append(("vars", value))
++                            if raises:
++                                raise RuntimeError("substituted reflection was reached")
++                            return actual_vars(value)
++                        operations = list(selected.__defaults__[0])
++                        operations[3] = observed_vars
++                        namespace["vars"] = observed_vars
++                        try:
++                            outcome = ("return", matcher(7, (int, expected), tuple(operations)))
++                        except Exception as error:
++                            outcome = ("error", type(error), str(error))
++                        outcomes.append((outcome, events))
++                    self.assertEqual(outcomes[0], (("return", expected == 7), []))
++                    self.assertEqual(outcomes[1], outcomes[0])
++        finally:
++            if previous is absent:
++                namespace.pop("vars", None)
++            else:
++                namespace["vars"] = previous
++
++    def test_owner_rejects_synchronized_default_reflection_before_any_new_read(self):
++        from tools import hia_current_prepare_c6_source_generation as generation
++        binding, original, selected, before = self._matchers()
++        reader = binding.previous.CurrentPrepareInputs(current.ROOT)
++        memo = generation._SourceAuthorMemo()
++        owner = binding._SourceGenerationOwner(reader, memo)
++        namespace = generation._author_value.__globals__
++        absent = object()
++        previous = namespace.get("vars", absent)
++        original_defaults = selected.__defaults__
++        events = []
++        def reflected(value):
++            events.append(("vars", value))
++            raise RuntimeError("changed reflection must remain behind the owner guard")
++        def read(name):
++            events.append(("physical", name))
++            raise RuntimeError("physical read must remain behind the owner guard")
++        try:
++            owner._open()
++            operations = list(original_defaults[0])
++            operations[3] = reflected
++            selected.__defaults__ = (tuple(operations),)
++            namespace["vars"] = reflected
++            owner.take = read
++            with self.assertRaisesRegex(ValueError,
++                    "^current prepare compiler binding: complete source-generation snapshot comparator changed$"):
++                owner._observe_predecessor("not-read")
++            self.assertEqual(events, [])
++        finally:
++            selected.__defaults__ = original_defaults
++            if previous is absent:
++                namespace.pop("vars", None)
++            else:
++                namespace["vars"] = previous
++            try:
++                owner.take = None
++                owner.close()
++            finally:
++                memo.close()
++        self.assertTrue(owner.is_closed() and memo.is_closed())
++
++    def test_exact_before_source_and_builtin_descriptor_closed_set_are_retained(self):
++        import types
++        binding, original, selected, before = self._matchers()
++        self.assertEqual(len(before), 38622)
++        kinds = (type(tuple.__dict__["__new__"]), type(str.__dict__["join"]),
++                 type(tuple.__dict__["__len__"]), type(dict.__dict__["fromkeys"]),
++                 type(types.FunctionType.__dict__["__code__"]), type(property.__dict__["fget"]))
++        self.assertEqual(kinds, (types.BuiltinFunctionType, types.MethodDescriptorType,
++                                types.WrapperDescriptorType, types.ClassMethodDescriptorType,
++                                types.GetSetDescriptorType, types.MemberDescriptorType))
++        self.assertEqual(len(set(kinds)), 6)
++        self.assertEqual(original.__defaults__, selected.__defaults__)
++        self.assertIs(original.__defaults__[0][-1], generation._author_value)
++
++
+ if __name__ == "__main__":
+     unittest.main()
