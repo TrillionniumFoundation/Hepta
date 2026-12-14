@@ -1060,6 +1060,8 @@ SOURCE_FILES = (
     'tools/author_hia_ndu_constructor_successor.py',
     'tools/build_hia_current_generation_depots.py',
     'tools/build_hia_ndu_constructor_successor.py',
+    'tools/build_hia_current_composition_ndu.py',
+    'tests/test_hia_current_composition_ndu.py',
     'tools/hia_current_depot_catalogs.py',
     'tools/hia_current_generation_depot_successor.py',
     'tools/hia_native_final_proof_consumer_prepare.py',
