@@ -984,15 +984,23 @@ jobs:
           path: |
             ${{ runner.temp }}/hia-service-discovery-source/
             ${{ runner.temp }}/hia-service-discovery-source.log
-      - name: Complete verification Source control and immutable original observations
+      - name: Actual current inspection, selected compiler and eight-capsule source controls
+        if: always()
+        timeout-minutes: 30
+        env:
+          HIA_CURRENT_IMPORT_EVIDENCE: ${{ runner.temp }}/hia-current-verification-imports
+        run: |
+          set -euo pipefail
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_inspection_component_profiles tests.test_hia_worker_compiler_install_config tests.test_hia_worker_compiler_install_carrier tests.test_hia_service_verification_current_imports 2>&1 | tee "$RUNNER_TEMP/hia-current-verification-imports.log"
+      - name: Retained historical verification Source3 with actual current custody
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         timeout-minutes: 30
         env:
           HEPTA_HIA_SERVICE_VERIFICATION_SOURCE_EVIDENCE: ${{ runner.temp }}/hia-service-verification-source
         run: |
           set -euo pipefail
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_behavior_verification_source_gate 2>&1 | tee "$RUNNER_TEMP/hia-service-verification-source-entry-controls.log"
-          python -B tools/qualify_hia_behavior_imports.py --domain verification-source --source . --output "$RUNNER_TEMP/hia-service-verification-source" 2>&1 | tee "$RUNNER_TEMP/hia-service-verification-source.log"
+          python -B tools/hia_behavior_current_service_successor.py --controls --domain verification-source --source . --output "$RUNNER_TEMP/hia-service-verification-source-entry-controls" 2>&1 | tee "$RUNNER_TEMP/hia-service-verification-source-entry-controls.log"
+          python -B tools/hia_behavior_current_service_successor.py --domain verification-source --source . --output "$RUNNER_TEMP/hia-service-verification-source" 2>&1 | tee "$RUNNER_TEMP/hia-service-verification-source.log"
       - name: Preserve complete verification Source observations
         if: always()
         uses: actions/upload-artifact@v4
@@ -1004,13 +1012,15 @@ jobs:
             ${{ runner.temp }}/hia-service-verification-source/
             ${{ runner.temp }}/hia-service-verification-source.log
             ${{ runner.temp }}/hia-service-verification-source-entry-controls.log
-      - name: Complete seven verification import capsule contracts
+            ${{ runner.temp }}/hia-service-verification-source-entry-controls/
+      - name: Retained historical seven-capsule import comparison
         if: always()
         timeout-minutes: 30
         run: |
           set -euo pipefail
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_behavior_import_gate tests.test_hia_behavior_integrated_service_successor 2>&1 | tee "$RUNNER_TEMP/hia-service-verification-import-entry-controls.log"
-          python -B tools/qualify_hia_behavior_imports.py --source . --output "$RUNNER_TEMP/hia-service-verification-imports" 2>&1 | tee "$RUNNER_TEMP/hia-service-verification-imports.log"
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_behavior_current_service_successor
+          python -B tools/hia_behavior_current_service_successor.py --controls --source . --output "$RUNNER_TEMP/hia-service-verification-import-entry-controls" 2>&1 | tee "$RUNNER_TEMP/hia-service-verification-import-entry-controls.log"
+          python -B tools/hia_behavior_current_service_successor.py --source . --output "$RUNNER_TEMP/hia-service-verification-imports" 2>&1 | tee "$RUNNER_TEMP/hia-service-verification-imports.log"
       - name: Preserve verification import capsule contracts
         if: always()
         uses: actions/upload-artifact@v4
@@ -1022,6 +1032,9 @@ jobs:
             ${{ runner.temp }}/hia-service-verification-imports/
             ${{ runner.temp }}/hia-service-verification-imports.log
             ${{ runner.temp }}/hia-service-verification-import-entry-controls.log
+            ${{ runner.temp }}/hia-service-verification-import-entry-controls/
+            ${{ runner.temp }}/hia-current-verification-imports/
+            ${{ runner.temp }}/hia-current-verification-imports.log
       - name: Bootstrap fixed-word original and complete packet Source controls
         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
         timeout-minutes: 30

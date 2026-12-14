@@ -5193,6 +5193,20 @@ SOURCE_FILES = (
     'tools/generate_hia_current_ndu_compiler_binding.py',
     'tools/hia_current_ndu_compiler_binding.py',
     'tools/qualify_hia_current_ndu_package_policy.py',
+    'examples/hia_bootstrap/worker_compiler_install_carrier_packer.hepta',
+    'examples/hia_bootstrap/worker_compiler_install_config.hepta',
+    'examples/hia_bootstrap/worker_install_selected_compiler.hiastd',
+    'tests/test_hia_worker_compiler_install_carrier.py',
+    'tests/test_hia_worker_compiler_install_config.py',
+    'tools/generate_hia_worker_compiler_install_carrier.py',
+    'tools/generate_hia_worker_compiler_install_config.py',
+    'tools/generate_hia_worker_install_selected_compiler.py',
+    'tests/test_hia_inspection_component_profiles.py',
+    'tools/hia_behavior_current_service_successor.py',
+    'tools/generate_hia_behavior_current_service_successor.py',
+    'tests/test_hia_behavior_current_service_successor.py',
+    'tests/fixtures/hia_behavior_current_service_successor_v1.json',
+    'tests/fixtures/hia_behavior_current_cohort_relations_v1.json.gz',
 )
 
 
