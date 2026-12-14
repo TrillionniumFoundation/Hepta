@@ -62,18 +62,28 @@ class SelfhostContractTests(unittest.TestCase):
         self.assertEqual(status["general_object_linking"], "not_implemented")
         self.assertEqual(status["owned_resources"], "bounded_subset")
         owned = next(row for row in contract["support"] if row["area"] == "owned_resources")
-        self.assertEqual(owned["output_format"], "selfhost_elf or explicit scalar-export ELF only")
+        self.assertEqual(owned["output_format"], "selfhost_elf, explicit scalar-export ELF, or buffer-only selfhost_exec")
         self.assertEqual(owned["items"][:4], ["buffer.new", "buffer.try_new", "owner.move", "owner.drop"])
         self.assertFalse(owned["allocation"]["workspace_is_heap"])
         self.assertEqual(owned["allocation"]["imports"], ["calloc", "free"])
-        self.assertEqual(owned["excluded"], ["more than three results"])
+        self.assertEqual(owned["excluded"], ["more than three results", "chains in selfhost_exec"])
+        executable = owned["executable_allocation"]
+        self.assertEqual(executable["imports"], [])
+        self.assertEqual(executable["syscalls"], ["mmap", "munmap"])
+        self.assertFalse(executable["workspace_is_heap"])
+        self.assertFalse(executable["automatic_secret_wipe"])
+        self.assertEqual(executable["maximum_size"], (1 << 63) - 1)
+        self.assertEqual(executable["native_qualification_wall_seconds"], 5)
+        self.assertEqual(owned["chains"]["output_formats"], ["selfhost_elf", "explicit scalar-export ELF"])
+        self.assertIn("munmap", contract["executable_cli"]["kernel_dependencies"])
         self.assertEqual(contract["limits"]["internal_result_area_bytes"], 64)
         self.assertEqual(contract["limits"]["internal_result_stride_bytes"], 16)
         self.assertEqual(contract["limits"]["internal_result_descriptor_words"], 2)
         self.assertEqual(contract["limits"]["function_results"], 3)
         self.assertEqual(contract["abi"]["core_return"], "u32")
         for path in ("tools/hia_selfhost_owned_elf.py", "tools/hia_selfhost_owned_elf_cases.py",
-                     "tools/qualify_hia_selfhost_owned_elf.py"):
+                     "tools/qualify_hia_selfhost_owned_elf.py", "tools/hia_selfhost_owned_exec.py",
+                     "tests/test_hia_selfhost_owned_exec.py", "docs/HIA_SELFHOST_OWNED_EXEC.md"):
             self.assertIn(path, files)
 
     def test_capacity_growth_preserves_workspace_and_core_byte_limits(self):

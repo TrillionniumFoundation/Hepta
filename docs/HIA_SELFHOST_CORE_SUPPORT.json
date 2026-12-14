@@ -718,14 +718,16 @@
     "interface": "no arguments; source from stdin; compiled bytes to stdout",
     "kernel_dependencies": [
       "mmap",
+      "munmap",
       "read",
       "write",
       "exit"
     ],
     "output_capacity_bytes": 1048576,
+    "owned_buffer_allocator": "HIA-emitted Linux mmap/munmap syscalls; no libc imports",
     "signals": "inherited dispositions; SIGPIPE can terminate closed-pipe writes",
     "source_capacity_bytes": 1048576,
-    "supported_runtime_resources": "borrowed entry buffers/scalars only; owned/chain libc objects require selfhost_elf",
+    "supported_runtime_resources": "borrowed entry buffers/scalars and internal owned buffers; chains require selfhost_elf",
     "target": "Linux x86-64 static ET_EXEC, no PT_INTERP or libc",
     "whole_stack_cli_replaced": false
   },
@@ -1781,7 +1783,7 @@
     "whole_nominal_elaborator_replaced": false,
     "wrapper_reduces_source_budget": false
   },
-  "profile": "selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec",
+  "profile": "selfhost-core-linux-x86_64-v93-owned-buffer-exec",
   "program_shape_application": {
     "all_input_refinement_proved": false,
     "host_boundaries": [
@@ -1955,7 +1957,8 @@
       "docs/HIA_SCALAR_LEAF_IMMEDIATES_V2.md": "cafda0db27984521af91dec2607b527d764a43e071a7ea812a7054fa53435567",
       "docs/HIA_SCALAR_LEAF_V1.md": "b69881860c7bc65f4fa7ac905cd1dfd63cfb4e131d6ee339d75adeb36a9ef3ea",
       "docs/HIA_SELFHOST_KEYWORD_MODULES_V1.md": "b5e3eefbb225980dba731b8a911ae6a104d37dd72bf6aacfcdfd07a356e2b5f5",
-      "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json": "204194f266ebe05f364ec7ab08dbf1ae38fc71d4b9e03ace12b1eda20136e5e1",
+      "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json": "01af1d940dce1885a9f7f0e655bd3d372f8006d272d6b8cad09c35367cd59270",
+      "docs/HIA_SELFHOST_OWNED_EXEC.md": "f3d3a4be8a4af2b00f959aeb0d85be3a6bc82d3f58711c5ac7a921c019199be9",
       "docs/HIA_SELFHOST_SCALAR_SHARED_V1.md": "4642e6e3de881c17f3a400629f11df21ace932d1308dfeb93c8c61a6ac334c65",
       "docs/HIA_SELF_HOSTING_CORE.md": "b1d4114cb30e6923c4ae697e9e7b2c60801c3986a81a667b29673ee0238a4007",
       "docs/HIA_SLOT_LEDGER_NATIVE.md": "2267071b715036209f0a345a1ccf0a150bcf4e5da2127d4480a23aa52d0e7f32",
@@ -2124,7 +2127,7 @@
       "examples/hia_bootstrap/scalar_helper_module_object.hepta": "e2bb66eea8c3fe551d16795f536be7a95d0a2672fea703fbb3bf1e7d58be0bc0",
       "examples/hia_bootstrap/scalar_leaf_native.hepta": "c1b6c962cce3d4cf3e1c393bdc167365020947597ea7cf4c2c96619b914f3d6a",
       "examples/hia_bootstrap/scalar_module_object.hepta": "d614d4493f49be1d4c0723c7ae5c4a68ff26626ed85533e58995e7903e1e6d06",
-      "examples/hia_bootstrap/selfhost.hepta": "afe63724c1df9cd8aeccdac8909c345ce2fd589815a8aea563cec45e96773b76",
+      "examples/hia_bootstrap/selfhost.hepta": "febb0febdf63ce77b03af05b3f7c2ad37548dcb15c7417f522cab22b5b2a00f5",
       "examples/hia_bootstrap/selfhost_keyword_bundle_packer.hepta": "fd49cd6aa1d15071d60d86618b79349b2a1ff6e0995e77718a8485a8ccc13cea",
       "examples/hia_bootstrap/selfhost_keyword_core.hepta": "76987adc04a9364fdf5ea828bf33c35a3769c9e94384912251dfa1d8d76eb902",
       "examples/hia_bootstrap/selfhost_keyword_table.hepta": "0975ceaba49952966df3fb85c526ffec0c11fc6d36f1da5e264b55014bec5f9f",
@@ -2640,17 +2643,18 @@
       "tests/test_hia_selfhost_call_graph_efficiency.py": "a041dfd7692ba95eb36f7c8e1cf9674cc85f3fe67cb235dbd7c12adbdcf5bff2",
       "tests/test_hia_selfhost_chain.py": "a8381ec0e20b60525d1ba653175d74888165858e02c7b281b9df5f45e789bfc1",
       "tests/test_hia_selfhost_cli.py": "6f6f32425f85293692d178f10553b958190455495ac3a2e82c35675e5c5741c0",
-      "tests/test_hia_selfhost_contract.py": "135bc0b7caa446d70b4943137aae7182efe3a8240e686fbb47b961efde467f0f",
+      "tests/test_hia_selfhost_contract.py": "02b82fd791210346f44f2c6536feb7996b8002635ab61245ee490827ca6aef79",
       "tests/test_hia_selfhost_emitter_words.py": "707c9d15aa4b3cbab58e3d7755135fad59fdee5dd8239c7f4bbf904794a7432e",
       "tests/test_hia_selfhost_exports.py": "49101a5b955562e8153dd048a50e7986b4d4091876fc4b991bd35401582fb66f",
       "tests/test_hia_selfhost_keyword_child_snapshot.py": "be87d01a309916af02cd24acfe7b25b25ba85a270e1853c7973e7c8039f56a5f",
       "tests/test_hia_selfhost_keyword_delivery.py": "f9f766ee28beefe75be18b5d021fa3206073658a5308d52a423832feb2c48cab",
       "tests/test_hia_selfhost_keyword_modules.py": "73f1c168ed39acd3eb815098c9a31862d47f0b43995981656e1334d4d949a6f5",
       "tests/test_hia_selfhost_keywords.py": "38c37086982813ddd4ca7db271875ebf6a5471b1f0b7fe14399d93da2d59e7a8",
-      "tests/test_hia_selfhost_language_coverage.py": "31a6ccc6e74b54b89a6119f45e1162de3280343ae6663fcbce64e2d9658b4634",
+      "tests/test_hia_selfhost_language_coverage.py": "22f555a6bc5ab97695a3c181602e721f47e3a432f6331478b55d72b9b9942abf",
       "tests/test_hia_selfhost_multi_results.py": "5ceeb6ce77b3e6340c273c0789dd4781b1dbc79e78a95b9f445cbbdda1ab1ff5",
       "tests/test_hia_selfhost_names.py": "d01652e18c60ce168f2077a5804a50d6ad0cdce191dc5fd8012ce73fd50c164d",
       "tests/test_hia_selfhost_native_observer.py": "a8face40a4b6bfe94146684fd87556743fea0f822b6022ab5192c444dab45cc9",
+      "tests/test_hia_selfhost_owned_exec.py": "39ef98809167269e50830d4b756d9e1ed3e040d8b9adf1fa7e21fbbc9f5323c2",
       "tests/test_hia_selfhost_owned_flow.py": "e9da12c4fd2e40bbb7fd804986801002c4f2e8eecabc4634158064348aa0a520",
       "tests/test_hia_selfhost_process_owner.py": "b88545a5a2ed25e2a202dc2dcab6c021c6714f6b4f0ff10af39204dd6682284e",
       "tests/test_hia_selfhost_returned_loans.py": "8987e10dd5cd14abd912926a555621acf9a0c4b4cf5c68ebca4f9b80827f7542",
@@ -2856,7 +2860,7 @@
       "tools/generate_hia_scalar_helper_module_object.py": "72bb87e879b90f854f015d55d1ab964c8a059cca7210ce633479ead9b95ad49b",
       "tools/generate_hia_scalar_leaf_native.py": "37dbb70ef1945d671549e8172414d3f61a59d22083b9d2f727c0832220be042a",
       "tools/generate_hia_scalar_module_object.py": "6929a228666a38ef98ce77039702d847b9af31dee8e84c8f329a5e4e219127e9",
-      "tools/generate_hia_selfhost.py": "3c31aebb1114987142c14742cd10ee3efb6967fb25b74c7d1fdb5620947466a0",
+      "tools/generate_hia_selfhost.py": "5c793bf583c7801909ef8cf86147ee51a7709ab6f661580f16a00b8a00828bfd",
       "tools/generate_hia_selfhost_contract.py": "fa752ad75b91575419f6a389049f17a171abbb3647e2a4a0ad0bd334dd7ba980",
       "tools/generate_hia_selfhost_keyword_modules.py": "6826ea39faf031054cb67d6d2f30775fcfa72b3bd6a98df6c0b9838cadaabda5",
       "tools/generate_hia_sha256.py": "dd0e18170833b4e40f0719b69f015bcbf5683c5208213e61fc835faba7892b3a",
@@ -2909,8 +2913,8 @@
       "tools/hia_selfhost_chain_flow_cases.py": "0ed415974f7fad2fab7012454a68ae5a1ef191ed0800fcceb63681fcf333a43b",
       "tools/hia_selfhost_child.py": "1d298396e97b6d362bcd51121eff1d2f411305133fadb1c974477b2dd9052c29",
       "tools/hia_selfhost_cli.py": "bad278f878746841f284a290bcaef473b309b4eb13ef126f81e7de0c88c6d02f",
-      "tools/hia_selfhost_cli_child.py": "46229de9524b795df54d2b4ba49789c4c0a2174ed25318d68d135427d6353289",
-      "tools/hia_selfhost_contract.py": "9cd8544191f0b3338812fe6f7e34f0677220681399c019f2b72f5a12b121d695",
+      "tools/hia_selfhost_cli_child.py": "4dbd920f7ce5feea3468dd519b22fcaec24637333659c3522969f8bee304752c",
+      "tools/hia_selfhost_contract.py": "8bc2f5d02f2b8d91a5badfe4453edf082c80bcdaf3d3a4ed37bbb6875b0257d3",
       "tools/hia_selfhost_effects.py": "7e4297659c6108767e593e43c36f247fb8dfd1b192b95e80ccea72ca0b9709cf",
       "tools/hia_selfhost_exports.py": "d429d405c30cdfda9c9ed8141591c9803cf2a5670459d7eecf34e85230537382",
       "tools/hia_selfhost_exports_cases.py": "c5cc5b4aeefcdb639b34c103fb057a6a167ee48080e9ff0f024b1c6cf7a8687c",
@@ -2926,8 +2930,9 @@
       "tools/hia_selfhost_multi_results.py": "59163d4a11bc7fdf21ce4cee3bda75ffce5c0de371ac58d1e65fa7f87673274f",
       "tools/hia_selfhost_names.py": "72d2a3aa4231304939be67de24762427c9d51d275e58d33f5f8c1b78717878aa",
       "tools/hia_selfhost_native_observer.py": "676ab0c2b1c005c451c8425c4587e1840dc14993944ca6b949d62fc74494e6f1",
-      "tools/hia_selfhost_owned_elf.py": "7faa48f93664b3804d250d29dd6bd7a7c0b58b13e6c9849445b3ab19ac09f0ff",
+      "tools/hia_selfhost_owned_elf.py": "2c2f970b37828ac0fc888c6285445cfd043b3e4b38161866ea1f1be609a2a28a",
       "tools/hia_selfhost_owned_elf_cases.py": "9960b6af866464846a0db3703f0ff4bcb6dea87f123639a80a5ea0b7ef8e3467",
+      "tools/hia_selfhost_owned_exec.py": "72151cec2159c6f7500cad6d44bd99cb8ae3837465ea698a80c78236afed7d6b",
       "tools/hia_selfhost_owned_flow_cases.py": "1abe0bc7af741771dc49c4f629586b48d4096f1090daf4404edfc990273cbd98",
       "tools/hia_selfhost_owner_results.py": "faaba1fea1d1bcdb5092de83f89679e1ab83bd3718fe3c84f77f8166a62ff409",
       "tools/hia_selfhost_parameter_cases.py": "c649d4893df199160eb06db8c3f6c839d8fa4027074b82756456c7bcc277f27b",
@@ -2967,7 +2972,7 @@
       "tools/qualify_hia_selfhost.py": "09160d19c49d537af90df8f22e9649699e5b40f8bcade96556c4ed5cc62c800d",
       "tools/qualify_hia_selfhost_chain_elf.py": "b85be86e712deac4a9ad1285b1db2beac98083557a1c13c39363948f62043b67",
       "tools/qualify_hia_selfhost_chain_flow.py": "99f1de10aaf7a2585a9721d172acddd38da3d0a10fd2314065efe3738ab7dba9",
-      "tools/qualify_hia_selfhost_cli.py": "492672a31c38b14d45f463432213f580c8271ecc2085087aec00be5c6c94da5a",
+      "tools/qualify_hia_selfhost_cli.py": "78c1a599cfc003721403edfebb6294f81fed7446a90992c83018970c06ccb40c",
       "tools/qualify_hia_selfhost_exports.py": "8a6ce7f528d6c63195bc5cde60d6a37a8860f47214f797a39af833889b7b3e8a",
       "tools/qualify_hia_selfhost_keyword_bundle.py": "875226f853d56b41cd6f17045073353c6eec56ba84a393a58410fae8f5215c16",
       "tools/qualify_hia_selfhost_owned_elf.py": "1172cced8997504c9b34c4631ffecc378852396195151adc6a4221f6b028afa5",
@@ -3162,13 +3167,50 @@
         "drop": "single internal iterative helper frees payloads and nodes with constant 16-byte local frame",
         "head": "shared or exclusive local loan; empty chain traps for bounds",
         "node_bytes": 24,
+        "output_formats": [
+          "selfhost_elf",
+          "explicit scalar-export ELF"
+        ],
         "pop": "consume chain; nonempty returns tail and owned payload after freeing node; empty returns empty chain, empty buffer, false",
         "push": "consume chain and buffer; success returns extended chain, empty buffer, true; null allocation returns both inputs in fresh owner names and false",
         "scratch_is_heap": false
       },
       "excluded": [
-        "more than three results"
+        "more than three results",
+        "chains in selfhost_exec"
       ],
+      "executable_allocation": {
+        "assumptions": [
+          "Linux x86-64 syscall ABI",
+          "kernel mmap/munmap semantics"
+        ],
+        "automatic_secret_wipe": false,
+        "descriptor": "mapping base and original requested byte extent",
+        "drop": "munmap exact mapping base and original nonzero extent; empty owner consumed without syscall",
+        "imports": [],
+        "initial_bytes": "kernel-zeroed private anonymous mapping",
+        "kernel_failure_control_address_space_limit_bytes": 67108864,
+        "mandatory_failure": "Core allocation trap represented by UD2",
+        "maximum_size": 9223372036854775807,
+        "mmap_arguments": [
+          0,
+          "requested bytes",
+          3,
+          34,
+          -1,
+          0
+        ],
+        "native_qualification_wall_seconds": 5,
+        "output_format": "selfhost_exec",
+        "release_failure": "nonzero munmap result traps with UD2",
+        "syscalls": [
+          "mmap",
+          "munmap"
+        ],
+        "try_failure": "live empty owner and false for oversize or Linux mmap error in [-4095,-1]",
+        "workspace_is_heap": false,
+        "zero_length": "live logical owner with null pointer and zero length; no syscall; try_new succeeds"
+      },
       "items": [
         "buffer.new",
         "buffer.try_new",
@@ -3187,7 +3229,7 @@
         "head loans retain chain root and parent across nested loans and exact CFG joins",
         "linear owner transfers through exact capability graph edges"
       ],
-      "output_format": "selfhost_elf or explicit scalar-export ELF only",
+      "output_format": "selfhost_elf, explicit scalar-export ELF, or buffer-only selfhost_exec",
       "status": "bounded_subset"
     },
     {

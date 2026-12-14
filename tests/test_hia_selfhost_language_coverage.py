@@ -932,6 +932,7 @@ def coverage_manifest():
         "calls": ["tools.hia_selfhost_cases.backward_chain_source", "tools.qualify_hia_selfhost.qualify", "tools.hia_selfhost_multi_results.qualify"],
         "recursion": ["tools.hia_selfhost_tailcalls.qualify_tailcalls"],
         "owned_resources": ["tools.qualify_hia_selfhost_owned_elf.qualify",
+                            "tools.hia_selfhost_owned_exec.qualify",
                             "tools.qualify_hia_selfhost_chain_elf.qualify",
                             "tools.qualify_hia_selfhost_chain_flow.qualify",
                             "tests.test_hia_selfhost_owned_flow.OwnedFlowSourceTests"],
@@ -963,14 +964,15 @@ def coverage_manifest():
             "support_projection_omits": ["source_identity"],
         },
         "input_opcodes": supported,
-        "input_opcodes_by_output": {"selfhost": list(INPUT_OPCODES), "selfhost_elf": supported},
-        "input_opcode_inventory_scope": "union of explicit output-format profiles; owned-buffer and chain operations require selfhost_elf; opcode-name coverage does not imply all Core types or result shapes",
+        "input_opcodes_by_output": {"selfhost": list(INPUT_OPCODES), "selfhost_elf": supported,
+                                    "selfhost_exec": sorted((*INPUT_OPCODES, *ELF_OWNED_OPCODES))},
+        "input_opcode_inventory_scope": "union of explicit output-format profiles; owned buffers support object/executable output and chains require selfhost_elf; opcode-name coverage does not imply all Core types or result shapes",
         "general_core_opcode_count": len(OPCODES),
         "general_core_opcodes_outside_profile": sorted(set(OPCODES) - set(supported)),
         "input_types": [*scalar_types, "readbuf", "mutbuf", "buffer", "chain"],
         "input_types_by_output": {"selfhost": [*scalar_types, "readbuf", "mutbuf"],
                                   "selfhost_elf": [*scalar_types, "readbuf", "mutbuf", "buffer", "chain"],
-                                  "selfhost_exec": [*scalar_types, "readbuf", "mutbuf"]},
+                                  "selfhost_exec": [*scalar_types, "readbuf", "mutbuf", "buffer"]},
         "executable_cli_scope": {"contract": contract["executable_cli"],
             "qualification": "tools.qualify_hia_selfhost_cli.qualify in the cold qualification cli family",
             "independent_reference_before_B0": True,
@@ -1002,6 +1004,15 @@ def coverage_manifest():
             "flat_owned_parameters_and_operations_supported": False,
             "qualification": "tools.qualify_hia_selfhost_owned_elf.qualify on original B3 and mutated M3",
             "reference": "independent Core VM, direct native backend, linked successor ELF and byte/result observations",
+            "finite_witnesses_are_all_input_correctness_proof": False},
+        "owned_executable_scope": {
+            "opcodes": list(ELF_OWNED_OPCODES), "output_module": "selfhost_exec",
+            "runtime": "HIA-emitted Linux mmap/munmap syscalls without allocator imports",
+            "reference": "independent Core VM before B0; real kernel address-space failure and repeated release controls",
+            "qualification": "tools.hia_selfhost_owned_exec.qualify in both cold CLI generations",
+            "chains_supported": False, "flat_owned_operations_supported": False,
+            "covered_by_this_language_run": False,
+            "per_program_wall_seconds": 5,
             "finite_witnesses_are_all_input_correctness_proof": False},
         "chain_scope": {"opcodes": list(ELF_CHAIN_OPCODES), "output_module": "selfhost_elf",
             "runtime": "dynamic 24-byte nodes under the same closed calloc/free contract",
@@ -1214,6 +1225,10 @@ class SelfhostLanguageSourceTests(unittest.TestCase):
                          set(INPUT_OPCODES) | set(ELF_OWNED_OPCODES) | set(ELF_CHAIN_OPCODES))
         self.assertNotIn("buffer", manifest["input_types_by_output"]["selfhost"])
         self.assertIn("buffer", manifest["input_types_by_output"]["selfhost_elf"])
+        self.assertIn("buffer", manifest["input_types_by_output"]["selfhost_exec"])
+        self.assertNotIn("chain", manifest["input_types_by_output"]["selfhost_exec"])
+        self.assertEqual(set(manifest["input_opcodes_by_output"]["selfhost_exec"]),
+                         set(INPUT_OPCODES) | set(ELF_OWNED_OPCODES))
         self.assertIn("select", manifest["input_opcodes"])
         self.assertEqual(manifest["general_core_opcode_count"], 50)
         self.assertFalse(manifest["claims"]["whole_HIA_language_self_hosted"])

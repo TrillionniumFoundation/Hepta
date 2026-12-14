@@ -106,13 +106,16 @@ def independent_reference():
     checked_large = assemble_program(large)
     padded = padded_source(limit_source())
     checked_padded = assemble_program(padded)
+    from tools.hia_selfhost_owned_exec import independent_reference as owned_reference
     return {"before_B0": True, "echo_source": source.decode(), "echo": rows,
         "padded_core_sha256": checked_padded.sha256, "limit_source": limit_source().decode(),
         "output_capacity_source": large.decode(), "output_capacity_core_sha256": checked_large.sha256,
+        "owned_exec": owned_reference(),
         "all_input_correctness_proved": False, "whole_stack_rewrite_complete": False}
 
 
-def execute(directory, name, executable, source, *, mode="ordinary", arguments=()):
+def execute(directory, name, executable, source, *, mode="ordinary", arguments=(),
+            qualification_seconds=15, empty_path=False):
     from tools.hia_selfhost_process_owner import run_owned
     directory = Path(directory) / name
     directory.mkdir()
@@ -129,10 +132,10 @@ def execute(directory, name, executable, source, *, mode="ordinary", arguments=(
     child = ROOT / "tools/hia_selfhost_cli_child.py"
     receipt = run_owned([sys.executable, "-I", "-S", "-B", str(child),
         "--request", str(path), "--sha256", sha256(raw).hexdigest()],
-        cwd=str(directory.absolute()), env={"PATH": "/usr/bin:/bin", "HOME": str(directory.absolute()),
+        cwd=str(directory.absolute()), env={"PATH": "" if empty_path else "/usr/bin:/bin", "HOME": str(directory.absolute()),
             "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "TZ": "UTC"},
         stdout_path=directory / "stdout.raw", stderr_path=directory / "stderr.raw",
-        receipt_path=directory / "owner.json", qualification_seconds=15)
+        receipt_path=directory / "owner.json", qualification_seconds=qualification_seconds)
     output = (directory / "stdout.raw").read_bytes()
     stderr = (directory / "stderr.raw").read_bytes()
     if (executable.read_bytes() != image or source_path.read_bytes() != source
@@ -141,6 +144,7 @@ def execute(directory, name, executable, source, *, mode="ordinary", arguments=(
     receipt.update(input_sha256=request["input_sha256"], executable_sha256=request["executable_sha256"],
         output_sha256=sha256(output).hexdigest(), output_bytes=len(output), stderr_hex=stderr.hex(),
         stdin_mode=mode, executable_inspection=inspect_executable(image),
+        runtime_path="" if empty_path else "/usr/bin:/bin",
         native_execution="execve of kernel ELF; Python setup replaced, not a compiler/runtime dependency")
     return receipt, output
 
@@ -218,4 +222,6 @@ def qualify(directory, compiler, compiler_source, checks, reference, label):
         and returned.get("output_unchanged") and output == b"\xa5" * CAPACITY)
     observations.append({"case": "output-capacity-flat", "native": returned})
     observe("output-overflow", executable, large, status=3, expected=b"")
+    from tools.hia_selfhost_owned_exec import qualify as qualify_owned_exec
+    observations.extend(qualify_owned_exec(directory, compiler, checks, reference["owned_exec"], label))
     return observations
