@@ -410,12 +410,15 @@ class Catalog:
         elif not numeric_enum and ('const' in schema or 'enum' in schema):
             if 'const' in schema and 'enum' in schema:
                 raise ValueError('overlapping catalog literals')
-            values = [schema['const']] if 'const' in schema else schema['enum']
-            symbols = [self.symbol(self.symbols, text) for text in values]
-            if kind != 'string':
-                reject('get(w, node) != 4')
-            add('value = value_symbol(w, get(w, node + 24), get(w, node + 32))')
-            reject(' and '.join(f'value != {n}' for n in symbols))
+            if 'const' in schema and schema['const'] is None:
+                reject('get(w, node) != 0')
+            else:
+                values = [schema['const']] if 'const' in schema else schema['enum']
+                symbols = [self.symbol(self.symbols, text) for text in values]
+                if kind != 'string':
+                    reject('get(w, node) != 4')
+                add('value = value_symbol(w, get(w, node + 24), get(w, node + 32))')
+                reject(' and '.join(f'value != {n}' for n in symbols))
 
         for keyword in ('oneOf', 'anyOf'):
             if keyword in schema:

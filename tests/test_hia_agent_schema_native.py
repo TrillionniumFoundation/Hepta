@@ -253,6 +253,216 @@ class AgentSchemaSourceTests(unittest.TestCase):
                          render_assembly(document(source_program(), 'agent_inspection')))
 
 
+    _NULL_LITERAL_BEFORE = "            values = [schema['const']] if 'const' in schema else schema['enum']\n            symbols = [self.symbol(self.symbols, text) for text in values]\n            if kind != 'string':\n                reject('get(w, node) != 4')\n            add('value = value_symbol(w, get(w, node + 24), get(w, node + 32))')\n            reject(' and '.join(f'value != {n}' for n in symbols))"
+    _NULL_LITERAL_AFTER = "            if 'const' in schema and schema['const'] is None:\n                reject('get(w, node) != 0')\n            else:\n                values = [schema['const']] if 'const' in schema else schema['enum']\n                symbols = [self.symbol(self.symbols, text) for text in values]\n                if kind != 'string':\n                    reject('get(w, node) != 4')\n                add('value = value_symbol(w, get(w, node + 24), get(w, node + 32))')\n                reject(' and '.join(f'value != {n}' for n in symbols))"
+
+    def _null_literal_original_author(self):
+        """Load only the exact predecessor reconstructed from this one reviewed hunk."""
+        from types import SimpleNamespace
+        from tools import generate_hia_agent_schema as author
+        raw = Path(author.__file__).read_bytes()
+        old, new = self._NULL_LITERAL_BEFORE.encode(), self._NULL_LITERAL_AFTER.encode()
+        self.assertEqual(raw.count(new), 1)
+        original = raw.replace(new, old, 1)
+        self.assertEqual(sha256(original).hexdigest(),
+                         'fe657a20878e981dd00face95a2b2b9be613954f9374889d3a8d1dabd68318eb')
+        self.assertEqual(original.replace(old, new, 1), raw)
+        namespace = {'__name__': '_hia_agent_schema_fixed_const_null_baseline',
+                     '__file__': author.__file__}
+        exec(compile(original, author.__file__, 'exec'), namespace)
+        return SimpleNamespace(**namespace)
+
+    @staticmethod
+    def _null_literal_schema(value_schema):
+        return {'type': 'object',
+                'properties': {'tag': {'const': 'null-literal-control'},
+                               'value': value_schema},
+                'required': ['tag', 'value'], 'additionalProperties': False}
+
+    def _null_literal_program(self, schema, author=None):
+        from hepta.hia_agent_assembly import assemble_program, render_assembly
+        if author is None:
+            from tools import generate_hia_agent_schema as author
+        raw = json.dumps({'tools': [{'name': 'literal_control', 'inputSchema': schema}]},
+                         sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+        document = author.document(raw)
+        assembly = render_assembly(document).encode()
+        return assemble_program(assembly), sha256(raw).hexdigest(), assembly
+
+    def _null_literal_invoke(self, checked, pin, value):
+        from hepta.hia_json_decode_native import arena_sizes
+        from hepta.hia_program_runtime import _Machine, _Owner, _View
+        raw = json.dumps(value, sort_keys=True, separators=(',', ':'),
+                         allow_nan=False).encode()
+        arena_size, parser_size = arena_sizes(len(raw), 262144, 128)
+        arena = bytearray(max(128, arena_size) + 8192)
+        struct.pack_into('<Q64s', arena, 0, 1, pin.encode('ascii'))
+        owners = (_Owner(-1, bytearray(raw)), _Owner(-2, bytearray(parser_size)),
+                  _Owner(-3, arena))
+        machine = _Machine(checked, 10000000, 16 << 20, None, 128)
+        result = machine.invoke(checked.as_dict()['functions'][0], [
+            _View(owners[0], False), _View(owners[1], True),
+            _View(owners[2], True)])[0]
+        self.assertEqual(bytes(owners[0].data), raw)
+        self.assertIn(result, (0, 1))
+        return result
+
+    @staticmethod
+    def _null_literal_values():
+        return (None, False, True, 0, 1, -1, 0.0, 1.5, '', 'null', 'allowed',
+                [], [None], {}, {'value': None})
+
+    def test_null_literal_actual_core_vm_accepts_only_json_null(self):
+        from jsonschema import Draft202012Validator
+        schema = self._null_literal_schema({'const': None})
+        checked, pin, _ = self._null_literal_program(schema)
+        cases = [{'tag': 'null-literal-control', 'value': value}
+                 for value in self._null_literal_values()]
+        cases += [None, [], {}, {'tag': 'null-literal-control'}, {'value': None},
+                  {'tag': 'changed', 'value': None},
+                  {'tag': 'null-literal-control', 'value': None, 'extra': None}]
+        rows = []
+        for value in cases:
+            expected = Draft202012Validator(schema).is_valid(value)
+            with self.subTest(value=value):
+                result = self._null_literal_invoke(checked, pin, value)
+                self.assertEqual(result == 0, expected)
+            rows.append({'value': value, 'expected': expected, 'result': result})
+        self.assertEqual(sum(row['expected'] for row in rows), 1)
+        print(json.dumps({'const_null_core_vm': rows}, sort_keys=True))
+
+    def test_null_literal_type_and_combinator_intersections_match_actual_vm(self):
+        from jsonschema import Draft202012Validator
+        shapes = (
+            {'type': 'null', 'const': None},
+            {'type': 'string', 'const': None},
+            {'anyOf': [{'const': None}, {'const': 'allowed'}]},
+            {'oneOf': [{'const': None}, {'type': 'null'}]},
+            {'allOf': [{'const': None}, {'not': {'const': 'forbidden'}}]},
+            {'if': {'const': None}, 'then': {'type': 'null'},
+             'else': {'const': 'allowed'}},
+        )
+        rows = []
+        for number, shape in enumerate(shapes):
+            schema = self._null_literal_schema(shape)
+            checked, pin, _ = self._null_literal_program(schema)
+            for value in self._null_literal_values():
+                body = {'tag': 'null-literal-control', 'value': value}
+                expected = Draft202012Validator(schema).is_valid(body)
+                with self.subTest(shape=shape, value=value):
+                    result = self._null_literal_invoke(checked, pin, body)
+                    self.assertEqual(result == 0, expected)
+                rows.append({'shape': number, 'value': value,
+                             'expected': expected, 'result': result})
+        self.assertEqual(len(rows), 90)
+        print(json.dumps({'const_null_intersection_core_vm': rows}, sort_keys=True))
+
+    def test_null_literal_bool_and_string_paths_keep_original_bytes_and_vm_results(self):
+        from jsonschema import Draft202012Validator
+        original = self._null_literal_original_author()
+        rows = []
+        for constant in (False, True, 'null'):
+            schema = self._null_literal_schema({'const': constant})
+            checked, pin, actual = self._null_literal_program(schema)
+            _, old_pin, baseline = self._null_literal_program(schema, original)
+            self.assertEqual((pin, actual), (old_pin, baseline))
+            for value in self._null_literal_values():
+                body = {'tag': 'null-literal-control', 'value': value}
+                expected = Draft202012Validator(schema).is_valid(body)
+                with self.subTest(constant=constant, value=value):
+                    result = self._null_literal_invoke(checked, pin, body)
+                    self.assertEqual(result == 0, expected)
+                rows.append({'constant': constant, 'value': value,
+                             'expected': expected, 'result': result})
+        self.assertEqual(len(rows), 45)
+        print(json.dumps({'retained_const_core_vm': rows}, sort_keys=True))
+
+    def test_null_literal_does_not_admit_mixed_enums_or_other_unsupported_literals(self):
+        from tools import generate_hia_agent_schema as author
+        original = self._null_literal_original_author()
+        refused = (
+            {'enum': [None]}, {'enum': ['allowed', None]},
+            {'enum': [False]}, {'enum': ['allowed', 0]},
+            {'const': None, 'enum': [None]},
+            {'const': None, 'enum': ['allowed']},
+            {'const': 0}, {'const': 1}, {'const': 1.0}, {'const': []},
+            {'const': {}}, {'const': ''}, {'const': 'café'},
+            {'const': None, 'unknown_schema_keyword': True},
+        )
+        for schema in refused:
+            with self.subTest(schema=schema):
+                with self.assertRaises(ValueError) as previous:
+                    original.Catalog().add(schema)
+                with self.assertRaises(ValueError) as current:
+                    author.Catalog().add(schema)
+                self.assertEqual(str(current.exception), str(previous.exception))
+
+    def test_null_literal_current_catalog_locations_are_exact_and_closed(self):
+        from hepta.hia_agent_contract_profile import installed_contract_profile
+        from tools import generate_hia_agent_schema as author
+        raw = author.CATALOG.read_bytes()
+        profile = installed_contract_profile()
+        expected_sha = {
+            'native-c703-v1': '5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68',
+            'agent-extended-v1': 'ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29',
+        }
+        self.assertIn(profile, expected_sha)
+        self.assertEqual(sha256(raw).hexdigest(), expected_sha[profile])
+        paths = []
+        def visit(value, path):
+            if type(value) is dict:
+                if 'const' in value and value['const'] is None:
+                    paths.append(path + '/const')
+                for key, child in value.items():
+                    visit(child, path + '/' + key)
+            elif type(value) is list:
+                for index, child in enumerate(value):
+                    visit(child, path + '/' + str(index))
+        visit(json.loads(raw), '')
+        base = '/tools/6/outputSchema/properties/result/allOf/0/'
+        expected = sorted(
+            base + branch + '/properties/subject/properties/' + field + '/const'
+            for branch in ('then/properties/checks/items',
+                           'else/allOf/6/then/properties/checks/items/oneOf/1')
+            for field in ('base_program', 'base_core_sha256'))
+        self.assertEqual(sorted(paths), expected if profile == 'agent-extended-v1' else [])
+        print(json.dumps({'fixed_profile': profile, 'const_null_paths': sorted(paths)},
+                         sort_keys=True))
+
+    def test_null_literal_complete_documents_preserve_original_applicable_outputs(self):
+        from hepta.hia_agent_assembly import render_assembly
+        from hepta.hia_agent_contract_profile import installed_contract_profile
+        from tools import generate_hia_agent_schema as author
+        original = self._null_literal_original_author()
+        profile = installed_contract_profile()
+        self.assertIn(profile, ('native-c703-v1', 'agent-extended-v1'))
+        rows = []
+        for role in ('input', 'response', 'verify', 'payload', 'plan'):
+            document = author.document(profile=role)
+            current = render_assembly(document).encode()
+            if profile == 'agent-extended-v1' and role == 'verify':
+                with self.assertRaisesRegex(ValueError, 'unsupported catalog literal: None'):
+                    original.document(profile=role)
+                original_equal = False
+            else:
+                baseline = render_assembly(original.document(profile=role)).encode()
+                self.assertEqual(current, baseline)
+                original_equal = True
+            rows.append({'role': role, 'bytes': len(current),
+                         'sha256': sha256(current).hexdigest(),
+                         'functions': len(document['functions']),
+                         'blocks': sum(len(function['blocks'])
+                                       for function in document['functions']),
+                         'operations': sum(len(block['ops'])
+                                           for function in document['functions']
+                                           for block in function['blocks']),
+                         'original_full_bytes_equal': original_equal})
+        self.assertEqual(sum(row['original_full_bytes_equal'] for row in rows),
+                         5 if profile == 'native-c703-v1' else 4)
+        print(json.dumps({'fixed_profile': profile, 'normal_schema_documents': rows,
+                          'native_execution_qualification': False}, sort_keys=True))
+
+
 class AgentInspectionNativeTests(unittest.TestCase):
     manifest = None
     native_release = None
