@@ -84,6 +84,56 @@ def _disjoint(regions):
                 raise ValueError('owned regions, slots, result or image overlap')
 
 
+def _compiler_owned_region_class():
+    """Keep compiler storage names separate while reusing custody and cleanup."""
+    from tests.hia_borrowed_cfg_owned_adapter import OwnedMutableRegion as CfgOwnedMutableRegion
+
+    class CompilerOwnedRegion(CfgOwnedMutableRegion):
+        def __init__(self, folder, name, raw):
+            if (type(name) is not str
+                    or re.fullmatch('owned-compiler-resource-[A-Za-z0-9_-]+[.]bin', name) is None
+                    or type(raw) is not bytes or len(raw) > 1 << 20):
+                raise ValueError('closed compiler-owned storage name and bounded bytes required')
+            directory = os.stat(folder, follow_symlinks=False)
+            if (not stat.S_ISDIR(directory.st_mode) or directory.st_uid != os.geteuid()
+                    or directory.st_mode & 0o077 or folder.resolve(strict=True) != folder):
+                raise ValueError('new mutable region requires the private owned build directory')
+            self.folder, self.path = folder, folder / name
+            self.directory = (directory.st_dev, directory.st_ino, directory.st_mode,
+                              directory.st_uid, directory.st_gid)
+            self.fd, self.mapping, self.view = None, None, None
+            guarded = b'\xa7' * 16 + raw + b'\x7a' * 16
+            self.size = len(guarded)
+            try:
+                self.fd = os.open(self.path, os.O_RDWR | os.O_CREAT | os.O_EXCL
+                                  | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+                offset = 0
+                while offset < len(guarded):
+                    count = os.write(self.fd, guarded[offset:offset + 65536])
+                    if count <= 0:
+                        raise ValueError('incomplete initial owned region write')
+                    offset += count
+                st = os.fstat(self.fd)
+                if (not stat.S_ISREG(st.st_mode) or stat.S_IMODE(st.st_mode) != 0o600
+                        or st.st_uid != os.geteuid() or st.st_nlink != 1 or st.st_size != self.size):
+                    raise ValueError('fresh mutable region custody differs')
+                self.identity = {'dev': st.st_dev, 'ino': st.st_ino, 'mode': st.st_mode,
+                                 'uid': st.st_uid, 'gid': st.st_gid, 'nlink': st.st_nlink,
+                                 'size': st.st_size}
+                self.mapping = mmap.mmap(self.fd, self.size, flags=mmap.MAP_SHARED,
+                                         prot=mmap.PROT_READ | mmap.PROT_WRITE)
+                if self.mapping[:] != guarded:
+                    raise ValueError('new owned mutable region initialization differs')
+                self.view = (ctypes.c_ubyte * self.size).from_buffer(self.mapping)
+                self.pointer = ctypes.addressof(self.view) + 16
+                self.check()
+            except BaseException:
+                self.close()
+                raise
+
+    return CompilerOwnedRegion
+
+
 def main():
     if len(sys.argv) != 3 or sys.flags.isolated != 1 or not sys.dont_write_bytecode:
         raise SystemExit('isolated owned borrowed fixture invocation required')
@@ -128,7 +178,7 @@ def main():
         _resource_profile_source, _declared_effect_mask, KERNEL_POLICY,
     )
     from hepta.hia_native_helpers import native_helpers_scope_active
-    from tests.hia_borrowed_cfg_owned_adapter import OwnedMutableRegion
+    OwnedMutableRegion = _compiler_owned_region_class()
     from hepta.hia_program_tools import bounded_json_wire
     from hepta.hia_compiler_owned_profile import (
         MEMORY_AUTHORITY, PROFILE, require_authority, require_signature,

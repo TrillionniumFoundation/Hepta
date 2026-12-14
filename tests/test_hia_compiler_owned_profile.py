@@ -260,6 +260,77 @@ class CompilerOwnedProfileSourceTests(unittest.TestCase):
         # The target call remains guarded and none is performed by this test.
         self.assertEqual(len(calls['call']), 1)
 
+        # Exercise the actual shared-file constructor, never the native entry.
+        import errno
+        import os
+        import stat
+        import tempfile
+        from tests.hia_borrowed_cfg_owned_adapter import OwnedMutableRegion as CfgRegion
+
+        adapter_spec = importlib.util.spec_from_file_location(
+            'compiler_owned_adapter_namespace_control', ROOT / 'tests/hia_compiler_owned_adapter.py')
+        adapter = importlib.util.module_from_spec(adapter_spec)
+        adapter_spec.loader.exec_module(adapter)
+        CompilerRegion = adapter._compiler_owned_region_class()
+        self.assertEqual(CompilerRegion.__bases__, (CfgRegion,))
+        for name in ('check', 'bytes', 'flush', 'close', '__enter__', '__exit__'):
+            self.assertIs(getattr(CompilerRegion, name), getattr(CfgRegion, name))
+
+        with tempfile.TemporaryDirectory(prefix='compiler-region-source-') as directory:
+            folder = Path(directory).resolve()
+            folder.chmod(0o700)
+            initial = b'\x00\x01\x7f\x80\xff'
+            changed = initial[::-1]
+            for region_type, name in (
+                    (CompilerRegion, 'owned-compiler-resource-control.bin'),
+                    (CfgRegion, 'owned-cfg-control.bin')):
+                with self.subTest(storage=name):
+                    with region_type(folder, name, initial) as region:
+                        self.assertEqual(region.bytes(), b'\xa7' * 16 + initial + b'\x7a' * 16)
+                        self.assertEqual(region.identity['uid'], os.geteuid())
+                        self.assertEqual(region.identity['nlink'], 1)
+                        self.assertEqual(stat.S_IMODE(region.identity['mode']), 0o600)
+                        descriptor = region.fd
+                        region.mapping[16:16 + len(changed)] = changed
+                        region.flush()
+                        self.assertEqual(region.bytes(), b'\xa7' * 16 + changed + b'\x7a' * 16)
+                    self.assertIsNone(region.mapping)
+                    self.assertIsNone(region.fd)
+                    with self.assertRaises(OSError) as closed:
+                        os.fstat(descriptor)
+                    self.assertEqual(closed.exception.errno, errno.EBADF)
+                    retained = (folder / name).read_bytes()
+                    self.assertEqual(retained, b'\xa7' * 16 + changed + b'\x7a' * 16)
+                    with self.assertRaises(FileExistsError):
+                        region_type(folder, name, initial)
+                    self.assertEqual((folder / name).read_bytes(), retained)
+
+            for region_type, name in (
+                    (CfgRegion, 'owned-compiler-resource-rejected.bin'),
+                    (CompilerRegion, 'owned-cfg-rejected.bin'),
+                    (CompilerRegion, '../owned-compiler-resource-rejected.bin')):
+                with self.subTest(rejected_storage=name):
+                    with self.assertRaisesRegex(ValueError, 'storage name'):
+                        region_type(folder, name, initial)
+                    self.assertFalse((folder / name).exists())
+
+            linked = folder / 'owned-compiler-resource-link.bin'
+            linked.symlink_to(folder / 'owned-cfg-control.bin')
+            with self.assertRaises(FileExistsError):
+                CompilerRegion(folder, linked.name, initial)
+            self.assertEqual((folder / 'owned-cfg-control.bin').read_bytes(),
+                             b'\xa7' * 16 + changed + b'\x7a' * 16)
+            with CompilerRegion(folder, 'owned-compiler-resource-multiple-links.bin', initial) as region:
+                os.link(region.path, folder / 'duplicate-storage.bin')
+                with self.assertRaisesRegex(ValueError, 'identity changed'):
+                    region.check()
+            folder.chmod(0o755)
+            try:
+                with self.assertRaisesRegex(ValueError, 'private owned build directory'):
+                    CompilerRegion(folder, 'owned-compiler-resource-public-directory.bin', initial)
+            finally:
+                folder.chmod(0o700)
+
 
 if __name__ == '__main__':
     unittest.main()
