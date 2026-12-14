@@ -246,12 +246,44 @@ def digit_end(s:readbuf, index:u64) -> u64:
 '''
 
 
-def source_program(*, wire_spans=False):
+def bounded_key_preflight():
+    """Use the caller's actual table capacity with the original probe policy.
+
+    This separate profile keeps at least half the table empty. The count is
+    global across all object scopes and advances only on a new insertion;
+    duplicate keys still use the original decoded-key and object comparison.
+    Existing decoder profiles retain their complete original source bytes.
+    """
+    edits = (
+        ('    if length(o) < slots * 8:\n        return 3\n    clear = 0',
+         '    while slots > 2 and slots * 8 > length(o):\n'
+         '        slots = slots >> 1\n'
+         '    if length(o) < slots * 8:\n        return 3\n'
+         '    put(w, 24, 0)\n    clear = 0'),
+        ('        if item == 0:\n            put(o, slot * 8, (scope << 32) | start)',
+         '        if item == 0:\n'
+         '            used = get(w, 24)\n'
+         '            if used >= slots >> 1:\n                return 3\n'
+         '            put(w, 24, used + 1)\n'
+         '            put(o, slot * 8, (scope << 32) | start)'),
+    )
+    source = PREFLIGHT_SOURCE
+    for before, after in edits:
+        if source.count(before) != 1:
+            raise ValueError('bounded key-table profile source point changed')
+        source = source.replace(before, after)
+    return source
+
+
+def source_program(*, wire_spans=False, bounded_key_table=False):
     # Preserve the already qualified preflight algorithm exactly; only export
     # its observed node count to private state for this separate arena profile.
     old = '            if index == length(s):\n                return 0'
     new = '            if index == length(s):\n                put(w, 64, nodes)\n                return 0'
-    if PREFLIGHT_SOURCE.count(old) != 1:
+    if type(bounded_key_table) is not bool:
+        raise ValueError('bounded key-table profile must be explicit Boolean')
+    preflight = bounded_key_preflight() if bounded_key_table else PREFLIGHT_SOURCE
+    if preflight.count(old) != 1:
         raise ValueError('preflight node-count export point changed')
     decoder = DECODER_SOURCE
     if wire_spans:
@@ -259,7 +291,7 @@ def source_program(*, wire_spans=False):
             if decoder.count(before) != 1:
                 raise ValueError('JSON wire-span export point changed')
             decoder = decoder.replace(before, after)
-    source = decoder + PREFLIGHT_SOURCE.replace(old, new)
+    source = decoder + preflight.replace(old, new)
     if wire_spans:
         atom_call = 'atom(s, index)'
         if source.count(atom_call) != 2:

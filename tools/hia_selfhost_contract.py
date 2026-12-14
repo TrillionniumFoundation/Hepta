@@ -5201,6 +5201,11 @@ SOURCE_FILES = (
     'tools/generate_hia_current_public_proof_binding.py',
     'docs/HIA_CURRENT_PUBLIC_PROOF_BINDING_V1.json',
     'tests/test_hia_current_public_proof_binding.py',
+    'tools/qualify_hia_current_public_proof_consumers.py',
+    'docs/HIA_CURRENT_PUBLIC_PROOF_CONSUMERS_V1.json',
+    'docs/HIA_CURRENT_PUBLIC_PROOF_CONSUMER_NATIVE_CALLS_V1.json',
+    'tools/qualify_hia_current_shared_source_stages.py',
+    'tests/test_hia_mcp_catalog_bounded_keys.py',
 )
 
 

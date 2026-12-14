@@ -153,7 +153,7 @@ def render():
              f'\n    return at + {len(TITLE)}\n')
     source = '\n'.join((policy, prefix, title, comparison_table('key_id', FIELDS),
                        comparison_table('profile_id', (PROFILE,)), comparison_table('tool_id', names),
-                       json_decoder(wire_spans=True)))
+                       json_decoder(wire_spans=True, bounded_key_table=True)))
     return render_assembly(document(source, 'mcp_catalog_wire'))
 
 
