@@ -195,6 +195,82 @@ class CurrentEncoderCallerV3Tests(unittest.TestCase):
             self.assertTrue(report['actual_source_admit_and_finish_completed'])
             self.assertFalse(report['runtime_methods_executed'])
             self.assertFalse(any(report['qualification'].values()))
+            helper_review = report['current_helper_caller_source_admission']
+            self.assertEqual(helper_review['physical_current'],
+                             report['complete_physical_sources'][current.CurrentHelperCallerSource.PATH])
+            self.assertEqual(helper_review['additional_current_method_ids'],
+                             [current.CurrentHelperCallerSource.ID])
+            self.assertIn(current.CurrentHelperCallerSource.ID,
+                          report['actual_unfiltered_helper_caller_ids'])
+            self.assertFalse(helper_review['production_helper_source_projected'])
+            self.assertEqual(set(report['current_resource_caller_source_admission']),
+                             set(current.CurrentCallerResourceSource.RULES))
+            for name, row in report['current_resource_caller_source_admission'].items():
+                self.assertEqual(row['physical_current'], report['complete_physical_sources'][name])
+                self.assertFalse(row['current_installed_behavior_qualified'])
+                self.assertFalse(row['historical_domain_expanded'])
+            self.assertTrue(report['current_store_service_source_admission'])
+            for row in report['current_store_service_source_admission']:
+                self.assertEqual(row['actual_current_helper'], report['complete_physical_sources'][
+                    'hepta/hia_native_helpers.py'])
+                self.assertEqual(row['actual_current_service'], report['complete_physical_sources'][
+                    'hepta/hia_agent_service.py'])
+                self.assertFalse(row['helper_reconstructed_as_historical_source'])
+                self.assertFalse(row['current_helper_compatibility_qualified'])
+
+    def test_current_resource_callers_use_existing_relations_and_keep_actual_bytes(self):
+        domain = self.domain
+        for name, rule in current.CurrentCallerResourceSource.RULES.items():
+            with self.subTest(path=name):
+                actual = domain.take(name)
+                state = current.CurrentCallerResourceSource(domain, name, actual)
+                self.assertEqual(current.pin(actual), rule['current'])
+                self.assertEqual(current.pin(state.prior), rule['retained'])
+                self.assertEqual(state.captures[name], actual)
+                self.assertEqual(state.prior_take(ROOT / name), state.prior)
+                self.assertEqual(state.captures[name], actual)
+                review = state.review()
+                self.assertFalse(review['historical_domain_expanded'])
+                self.assertFalse(review['current_installed_behavior_qualified'])
+                self.assertTrue(review['current_installed_behavior_still_required'])
+                state.verify()
+        domain.verify()
+
+    def test_current_resource_caller_cannot_replace_physical_bytes_or_change_scope(self):
+        domain = self.domain
+        name = next(iter(current.CurrentCallerResourceSource.RULES))
+        actual = domain.take(name)
+        state = current.CurrentCallerResourceSource(domain, name, actual)
+        with self.assertRaises(ValueError):
+            current.CurrentCallerResourceSource(domain, name, state.prior)
+        with self.assertRaises(ValueError):
+            current.CurrentCallerResourceSource(domain, name, actual + b'\\n')
+        with self.assertRaises(ValueError):
+            current.CurrentCallerResourceSource(domain, 'tests/unreviewed.py', actual)
+        def substituted(path):
+            return state.prior if path == ROOT / name else path.read_bytes()
+        with self.assertRaises(ValueError):
+            current.CurrentCallerResourceSource(domain, name, actual, take=substituted)
+        state.verify()
+        domain.verify()
+
+    def test_current_store_binding_is_scoped_and_restored_on_success_and_error(self):
+        from tests import hia_store_source_history as store_history
+        original = store_history.restore_evaluation_test
+        for fail in (False, True):
+            try:
+                with self.scope():
+                    self.assertIs(store_history.restore_evaluation_test,
+                                  current.current_store_evaluation_test)
+                    self.assertEqual(current._STORE_SOURCES.get(), [])
+                    if fail:
+                        raise RuntimeError('controlled Store source scope error')
+            except RuntimeError as error:
+                self.assertEqual(str(error), 'controlled Store source scope error')
+            self.assertIs(store_history.restore_evaluation_test, original)
+            self.assertIsNone(current._STORE_SOURCES.get())
+        with self.assertRaises(ValueError):
+            current.current_store_evaluation_test(b'unbound source')
 
     def test_unknown_relation_and_mixed_complete_agent_endpoints_fail(self):
         domain = self.domain
@@ -332,6 +408,163 @@ class CurrentEncoderCallerV3Tests(unittest.TestCase):
                 with current.current_resource_roles(namespace) as review:
                     review['current_product_execution_qualified'] = True
             self.assertEqual({name: namespace[name] for name in saved}, saved)
+
+
+class CurrentHelperCallerSourceTests(unittest.TestCase):
+    def test_full_current_test_source_preserves_every_original_method(self):
+        source = current.CurrentHelperCallerSource
+        actual = (ROOT / source.PATH).read_bytes()
+        state = source(ROOT, actual)
+        self.assertEqual(current.pin(state.prior), source.PRIOR)
+        self.assertEqual(state.prior[:state.offset] + state.added + state.prior[state.offset:], actual)
+        old = current.current_deadline.methods(state.prior)
+        now = current.current_deadline.methods(actual)
+        self.assertEqual(set(now) - set(old), {'WorkerHelperSourceTests.' + source.METHOD})
+        self.assertTrue(all(now[name] == body for name, body in old.items()))
+        self.assertEqual(state.review()['additional_current_method_ids'], [source.ID])
+        self.assertFalse(state.review()['current_method_excluded_from_inventory'])
+        self.assertFalse(state.review()['production_helper_source_projected'])
+        state.verify()
+
+    def test_changed_old_or_added_test_source_cannot_enter_current_relation(self):
+        source = current.CurrentHelperCallerSource
+        actual = (ROOT / source.PATH).read_bytes()
+        for raw in (actual + b'\n', actual.replace(b'unknown-owner', b'changed-owner', 1)):
+            with self.subTest(bytes=len(raw)), self.assertRaises(ValueError):
+                source(ROOT, raw)
+
+    def test_physical_capture_cannot_be_replaced_by_test_predecessor(self):
+        source = current.CurrentHelperCallerSource
+        state = source(ROOT, (ROOT / source.PATH).read_bytes())
+        with self.assertRaises(ValueError):
+            source(ROOT, state.prior)
+        def false_take(path):
+            return state.prior if path == ROOT / source.PATH else path.read_bytes()
+        with self.assertRaises(ValueError):
+            source(ROOT, state.actual, take=false_take)
+
+    def test_test_relation_cannot_mutate_the_named_predecessor_or_helper_path(self):
+        source = current.CurrentHelperCallerSource
+        state = source(ROOT, (ROOT / source.PATH).read_bytes())
+        state.prior += b'\n'
+        with self.assertRaises(ValueError):
+            state.verify()
+
+
+class CurrentStoreServiceSourceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from tools import hia_frozen_component_sources as frozen
+        cls.actual = {name: (ROOT / name).read_bytes() for name in frozen.CURRENT}
+        cls.state = current.CurrentStoreServiceSource(ROOT, cls.actual)
+        cls.restored = cls.state.restore()
+
+    def copy_root(self):
+        temporary = tempfile.TemporaryDirectory(prefix='hia-current-store-service-')
+        self.addCleanup(temporary.cleanup)
+        root = Path(temporary.name)
+        for name, raw in self.state.captures.items():
+            target = root / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(raw)
+        return root
+
+    def state_at(self, root):
+        return current.CurrentStoreServiceSource(
+            root, {name: (root / name).read_bytes() for name in self.actual})
+
+    def test_actual_service_and_helper_remain_separate_from_old_comparison(self):
+        from tools import hia_frozen_component_sources as frozen
+        state = self.state
+        self.assertEqual({name: current.pin(raw) for name, raw in self.restored.items()},
+                         frozen.PREDECESSORS)
+        self.assertEqual(state.captures[state.store.SERVICE], self.actual[state.store.SERVICE])
+        self.assertEqual(state.prior_take(ROOT / state.helper_path),
+                         (ROOT / state.helper_path).read_bytes())
+        self.assertNotIn(state.helper_path, state.prior)
+        review = state.review()
+        self.assertEqual(len(review['unchanged_evaluation_definitions']), 5)
+        self.assertNotEqual(review['actual_current_helper'], review['original_helper_context'])
+        self.assertEqual(review['actual_current_helper']['bytes'], 72071)
+        self.assertEqual(review['original_helper_context']['bytes'], 38924)
+        for name in current.QUALIFICATION:
+            self.assertFalse(review[name])
+        self.assertFalse(review['helper_reconstructed_as_historical_source'])
+        self.assertFalse(review['current_helper_compatibility_qualified'])
+        self.assertFalse(review['original_complete_context_qualification_transferred'])
+        self.assertEqual(len(review['current_validation_still_required']), 2)
+
+    def test_old_fixture_readers_and_five_evaluation_definitions_stay_exact(self):
+        state = self.state
+        self.assertEqual(current.pin((ROOT / state.store.SELF).read_bytes()),
+                         {'bytes': 12935, 'sha256':
+                          'b669aabc8d868323564a173aff20fb6279fd95d7759a5e436cae016c62d7ac32'})
+        self.assertEqual(sha256((ROOT / state.store.FIXTURE).read_bytes()).hexdigest(),
+                         state.store.FIXTURE_SHA256)
+        for name, expected in state.spec['unchanged_definitions'].items():
+            with self.subTest(definition=name):
+                body = state.store.definition(state.actual_service, name)
+                self.assertEqual(current.pin(body), expected)
+                self.assertEqual(body, state.store.definition(state.comparison_service, name))
+                self.assertEqual(body, state.store.definition(state.prior[state.store.SERVICE], name))
+
+    def test_old_complete_store_and_cold_domains_still_refuse_actual_current(self):
+        from tools import hia_evaluation_cold_source_history as cold
+        with self.assertRaises(ValueError):
+            self.state.store.StoreControlDomain(ROOT, self.actual)
+        with self.assertRaises(ValueError):
+            cold.prepare(ROOT, {name: self.actual[name] for name in cold.CURRENT})
+
+    def test_changed_actual_inputs_or_existing_authorities_are_rejected(self):
+        state = self.state
+        for name in (state.store.SERVICE, state.helper_path, state.helper_authority,
+                     state.behavior.PROFILE, state.store.FIXTURE,
+                     'hepta/hia_evaluation_native.py'):
+            with self.subTest(path=name):
+                root = self.copy_root()
+                target = root / name
+                target.write_bytes(target.read_bytes() + b'\n')
+                with self.assertRaises(ValueError):
+                    self.state_at(root)
+
+    def test_callback_or_supplied_input_cannot_replace_actual_source(self):
+        root = self.copy_root()
+        service = self.state.store.SERVICE
+        def substituted(path):
+            return self.state.comparison_service if path == root / service else path.read_bytes()
+        with self.assertRaises(ValueError):
+            current.CurrentStoreServiceSource(root, {service: (root / service).read_bytes()},
+                                              take=substituted)
+        with self.assertRaises(ValueError):
+            current.CurrentStoreServiceSource(root, {service: self.state.comparison_service})
+
+    def test_terminal_current_helper_content_inode_and_mode_are_owned(self):
+        for mutation in ('content', 'inode', 'mode'):
+            with self.subTest(mutation=mutation):
+                root = self.copy_root()
+                state = self.state_at(root)
+                path = root / state.helper_path
+                if mutation == 'content':
+                    path.write_bytes(path.read_bytes() + b'\n')
+                elif mutation == 'inode':
+                    replacement = path.with_suffix('.replacement')
+                    replacement.write_bytes(path.read_bytes())
+                    replacement.replace(path)
+                else:
+                    path.chmod(path.stat().st_mode ^ 0o100)
+                with self.assertRaises(ValueError):
+                    state.verify()
+
+    def test_named_relation_and_loaded_projector_cannot_change_after_admission(self):
+        root = self.copy_root()
+        state = self.state_at(root)
+        with patch.object(state.behavior, 'project_service', return_value=state.comparison_service):
+            with self.assertRaises(ValueError):
+                state.verify()
+        state.verify()
+        state.prior[state.helper_path] = b'pretended historical helper'
+        with self.assertRaises(ValueError):
+            state.verify()
 
 
 if __name__ == '__main__':
