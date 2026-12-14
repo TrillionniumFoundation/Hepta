@@ -2832,12 +2832,17 @@ class CurrentAuthorSnapshotComparisonSourceTests(unittest.TestCase):
                     (original, "__code__", replacement.__code__)):
                 with self.subTest(function=function.__name__, attribute=attribute):
                     owner.take = read
-                    with patch.object(function, attribute, value):
+                    before = getattr(function, attribute)
+                    try:
+                        setattr(function, attribute, value)
                         with self.assertRaisesRegex(ValueError,
                                 "^current prepare compiler binding: complete source-generation snapshot comparator changed$"):
                             owner._observe_predecessor("not-read")
+                    finally:
+                        setattr(function, attribute, before)
+                        owner.take = None
+                    self.assertIs(getattr(function, attribute), before)
                     self.assertEqual(calls, [])
-                    owner.take = None
                     owner._open()
         finally:
             self._close(memo, owner)
