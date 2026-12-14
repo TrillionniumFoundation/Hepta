@@ -1440,7 +1440,22 @@ class AgentSchemaNativeTests(unittest.TestCase):
         role, tool = next((role, tool) for role, tool in enumerate(doc['tools'], 1)
                           if tool['name'] == 'hia_candidate')
         formats = tool['inputSchema']['properties']['change']['oneOf'][0]['properties']['format']['enum']
-        self.assertIn('typed-workspace-json.v6', formats)
+        from hepta.hia_agent_contract_profile import (
+            EXTENDED, NATIVE_C703, installed_contract_profile)
+        expected = {
+            NATIVE_C703: (
+                '5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68',
+                ['hia-asm.v1', 'core-json', 'typed-workspace-json.v3',
+                 'typed-workspace-json.v6']),
+            EXTENDED: (
+                'ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29',
+                ['hia-asm.v1', 'core-json', 'core-workspace-json.v1']),
+        }
+        profile = installed_contract_profile()
+        self.assertIn(profile, expected)
+        expected_pin, expected_formats = expected[profile]
+        self.assertEqual(pin, expected_pin)
+        self.assertEqual(formats, expected_formats)
         ref = {'id': 'fixture:source', 'sha256': 'a' * 64,
                'uri': 'hia://artifacts/fixture-source'}
         arguments = {'catalog_sha256': pin, 'request_key': 'fixture:request',
@@ -1451,11 +1466,17 @@ class AgentSchemaNativeTests(unittest.TestCase):
             validate(value, tool['inputSchema'])
             with self.subTest(format=format_name):
                 self.assertTrue(self.image.accepts(value, role, pin))
+        other_domain = [name for name in (
+            'typed-workspace-json.v3', 'typed-workspace-json.v6',
+            'core-workspace-json.v1') if name not in expected_formats]
         for format_name in ('typed-workspace-json.v5', 'typed-workspace-json.v7',
-                            'typed-workspace-json.V6', 'typed-workspace-json.v6\n'):
+                            'typed-workspace-json.V6', 'typed-workspace-json.v6\n',
+                            *other_domain):
             self.assertNotIn(format_name, formats)
             value = dict(arguments, change=dict(arguments['change'], format=format_name))
             with self.subTest(rejected_format=format_name):
+                with self.assertRaises(AgentRejected):
+                    validate(value, tool['inputSchema'])
                 self.assertFalse(self.image.accepts(value, role, pin))
         self.assertFalse(self.image.accepts(arguments, role, pin))
 
