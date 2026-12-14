@@ -1,0 +1,190 @@
+{
+  "schema": "hepta.hia.cli-author-interface-independent-review.v1",
+  "scope": "Readonly source and pure AST checks only. No product imports, author execution, native/Worker invocation, permission changes, catalogue changes or source edits.",
+  "source": {
+    "extended": "25ed285b2ebc491fbe17e76a59013e06816f5a72",
+    "native": "bc19d49d3c33043bedc08051df97a399eed6d9bf",
+    "reviewed_python_bytes_identical_between_variants": true
+  },
+  "inputs": [
+    {
+      "path": "tools/generate_hia_cli_control.py",
+      "git": "ff3d3a94b7407e1fd5386b0a1259ab65b186c715",
+      "bytes": 30073,
+      "sha256": "dec49d9c81977505e8625152c164bf245382d722b9eecd58b0994461e690cd4b"
+    },
+    {
+      "path": "tools/generate_hia_cli_format.py",
+      "git": "c10c9fe8f6eac4fdf2965fd030c3e4289b74282f",
+      "bytes": 37811,
+      "sha256": "234b98c19ab1393d57504e329041a8ef3a60003a769fa4e443927bd6f645b72e"
+    },
+    {
+      "path": "hepta/cli.py",
+      "git": "57d877fcc3fbff6dfb96a846ee14c39d762f881c",
+      "bytes": 21141,
+      "sha256": "6c6b17bdc9aae34bcffd59093f88201b9199108db4159f46e4c112fea02619c7"
+    },
+    {
+      "path": "hepta/hia_core_api.py",
+      "git": "2784058cb08c1fad793c0954921d8b554915583a",
+      "bytes": 6130,
+      "sha256": "548a75f0c02ec7b5239da837a6a388ab3ca91cea3986aa7fc36904a8718d23bc"
+    },
+    {
+      "path": "tests/test_hia_cli_native.py",
+      "git": "68be5e4a6ec367c7fc0c73e3159d94b8002e6168",
+      "bytes": 82601,
+      "sha256": "7a4b9170c7339fe1be56cff38af42ef6556f4016fcfbd0dc053ff9638fd13d56"
+    },
+    {
+      "path": "tools/generate_hia_cli_discovery_json.py",
+      "git": "563575d78342a438e203fde470951b0bc8ef45b4",
+      "bytes": 47358,
+      "sha256": "6307bc64fd36978fa259115f9b9d911a9b267baaa41b958637b65503b217d01d"
+    },
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "git": "45d25fd20a94e0538355efb956122daf8a18c53e",
+      "bytes": 369188,
+      "sha256": "9259affb013262a49809dae17025b23995dda12d231727ed74a748cb2096725e"
+    },
+    {
+      "path": "tools/hia_selfhost_contract.py",
+      "git": "9fb2dc6729764a5c8a2ff430c50d83c8c7e5a210",
+      "bytes": 442348,
+      "sha256": "da44f6c7aa71c04dded842113940608bef1f28b4ef25dd9819bb0364db13c2c2"
+    },
+    {
+      "path": "tools/hia_native_sdist.py",
+      "git": "57d23579bc528e04eb74ed9bf50470839b7fd996",
+      "bytes": 35143,
+      "sha256": "07e792abcd89484aa1cb6feced6e9caadde2d7f82b075ad2f9ceb4e811a64d76"
+    },
+    {
+      "path": "setup.py",
+      "git": "9141fd58530351d97c02312184ed8cc32da53610",
+      "bytes": 11089,
+      "sha256": "90121fec569354468130de689e3e210d0ccd613f4030970f813bb84b31b43620"
+    },
+    {
+      "path": "pyproject.toml",
+      "git": "8afddb26623e50b0979906db4b1280ea309047ef",
+      "bytes": 403,
+      "sha256": "9119869ebe8102e3eca929fa876a62043e4dc7b6a70d59cd67da7cab83fcdc7d"
+    },
+    {
+      "path": "MANIFEST.in",
+      "git": "0a230ca702b9162a21f6704fde7b69ff49ec975c",
+      "bytes": 246358,
+      "sha256": "eadf67b46cf721a4eaf70a63ec1aeed60ee62a77015f4873a08fb170d4d1d407"
+    },
+    {
+      "path": "hepta/hia_cli_native.py",
+      "git": "384c0d89785f8afe53df992477ff92994dbd11ef",
+      "bytes": 30568,
+      "sha256": "4eee0454c0d91e84a8df1e8324b0c4b128b09d9f063635fab5edd545cf485e4d"
+    }
+  ],
+  "findings": [
+    {
+      "id": "CLI86-MISSING-HELP-IMPORT",
+      "classification": "Confirmed source binding defect; separately observed in native original author job",
+      "chain": [
+        "hepta/hia_core_api.py:13-15 owns BUILD_TARGET_HELP",
+        "hepta/cli.py:11 imports it; :164-165 passes it to actual --target argparse option",
+        "tools/generate_hia_cli_control.py:12 imports the same CLI module but omits this name",
+        "tools/generate_hia_cli_format.py:849-850 reads grammar.BUILD_TARGET_HELP"
+      ],
+      "minimal_repair": "Add this already owned name to the existing from-hepta.cli import. Do not create a second help string, broaden target admission or change the selected catalogue.",
+      "profile_boundary": "Help text is the same original ARM boundary in both fixed installation profiles. Only the existing build default differs: native-c703-v1=auto; agent-extended-v1=native. The formatter's 312/314 loops are parser presentation layouts, not installation profiles."
+    },
+    {
+      "id": "CLI-SOURCE-DEFAULT-ASSERTION",
+      "classification": "Confirmed source-test/profile mismatch, not an execution result",
+      "source": "tests/test_hia_cli_native.py:168-183",
+      "problem": "The unchanged transport-control test asserted DEFAULTS[4] == auto unconditionally, although the extended fixed profile selects native.",
+      "real_consumer": "Both normal core source lanes name CliSourceTests; extended .github/workflows/hia-core.yml:4669 and native:418. Complete native CLI lane also exists in both domains.",
+      "minimal_repair": "Use a literal closed mapping from the validated installed profile to its required default, rejecting unknown values; keep all exact command codes, argument-source regeneration and backend choices. Do not use the observed default itself as the expected value or skip extended."
+    },
+    {
+      "id": "CLI131-CAPABILITIES-PROJECTION",
+      "classification": "Confirmed incompatible AST producer/consumer contract; not executed",
+      "source": "tools/generate_hia_cli_discovery_json.py:154-169; current hepta/cli.py:68-118",
+      "problem": "The strict LiteralActions visitor allows only list(HIA_AGENT_ACTIONS). The actual current return mapping also contains _default_build_backend(), list(BUILD_TARGETS), list(BUILD_TARGETS[1:]), list(HIA_BUILD_BACKENDS), BUILD_TARGETS[0] and extended_contract. The original visitor necessarily rejects the default-backend call before literal_eval.",
+      "entry_chain": [
+        "generation -> source_program -> structured_table(capabilities=None) -> capabilities_from_source(current cli.py)",
+        "standalone_capabilities_source independently calls the same strict projector"
+      ],
+      "repair_boundary": [
+        "Preserve the complete original literal fixture path, dictionary insertion order and refusal of unknown expressions.",
+        "Any new projection must support only the explicitly reviewed current fixed-profile/source forms; no general eval, product-policy execution or arbitrary function calls.",
+        "Include the actual newly consumed fixed profile/constant-source data in the component input identity. Current DEPENDENCIES has only cli.py, opcodes.py, schema.py, generate_hia_selfhost.py, generate_hia_sha256.py, agent_assembly.py.",
+        "Normal regeneration and independent source controls must precede any new native identity/qualification."
+      ]
+    }
+  ],
+  "attribute_scan": {
+    "author_range": [
+      86,
+      144
+    ],
+    "author_count": 59,
+    "source_files_read_and_verified": 106,
+    "checked_reference_occurrences": 375,
+    "named_import_occurrences": 345,
+    "module_attribute_occurrences": 30,
+    "statically_declared": 374,
+    "missing_candidates": 1,
+    "missing_symbols": [
+      "tools.generate_hia_cli_control.BUILD_TARGET_HELP"
+    ],
+    "dynamic_constructs": [
+      {
+        "path": "tools/generate_hia_cli_discovery_json.py",
+        "line": 798,
+        "expression": "getattr(type(node), name, ...)",
+        "manual_resolution": "Reads AST field defaults inside bounded_ast_dump; not an internal module dispatcher. Runtime attribute semantics remain outside the static binding proof."
+      }
+    ],
+    "limitations": [
+      "Direct author internal imported-name and module-attribute bindings, with referenced reexports resolved; not successful transitive module execution or generation.",
+      "No claim about HIA function resolution, table sizes, compiler capacities or runtime behaviour from AST name existence.",
+      "Possible dynamic/conditional behaviour is not treated as a missing binding without concrete source evidence."
+    ],
+    "full_result": {
+      "git": "fe32e3ec65b7ae90cba8f918f9086ffe89035892",
+      "bytes": 149753,
+      "sha256": "96ad7ab8d5869e4a738b1305fcc55dbe796060f8ca96b3e7acc3a8819e3833ee"
+    },
+    "projection_predicate": {
+      "git": "3950d111692aa6c85915b1e329e67afaeed89b76",
+      "bytes": 1223,
+      "sha256": "4ea8aaecc0c0bbb8c72f736d1b127a1c238421cd3ab4b632edf90ecffdaf3930"
+    }
+  },
+  "packaging": {
+    "import_name_repair_adds_new_module_dependency": false,
+    "existing_source_registration": [
+      "tools/generate_hia_cli_control.py and generate_hia_cli_format.py occur in explicit SOURCE_FILES and MANIFEST.",
+      "The existing source_file_digests function adds all hepta/*.py recursively, including cli.py/core_api/profile reader.",
+      "Ordinary setuptools wheel still packages hepta; no blanket tools package addition is required.",
+      "The profile reader is already in native_sdist FRONTEND_MODULES."
+    ],
+    "derived_assets": "Normal CLI control/formatter output bytes and their current source-contract/capture must be regenerated in each immutable installation variant. Existing images are not qualified for newly generated bytes.",
+    "runtime_binding": "hia_cli_native.py:635-648 hashes the actual control/formatter HIA sources, validates corresponding child manifests, then rechecks bundle/child/source bytes. Preserve this exact binding; do not relabel old images."
+  },
+  "recommended_controls": [
+    "A source-only control must decode the actual metadata constant buffer and locate both build-target help rows, checking their full literal text against an independent original literal and actual CLI API binding.",
+    "The controlled help-text change must alter those actual metadata rows; merely comparing two aliases of the same constant is insufficient.",
+    "Keep the existing exact argparse-vs-native help comparisons at widths 1..160 and ordinary version/colour layouts for their later properly sourced native gate.",
+    "For the discovery projection, preserve historical literal-source byte/order controls and add current native/extended fixed-profile positives, unknown profile/expression refusals, and actual consumed-input identity checks."
+  ],
+  "qualification": {
+    "source_design_only": true,
+    "normal_authors_executed": false,
+    "source_contract_produced": false,
+    "native_execution_qualified": false,
+    "worker_qualified": false
+  }
+}

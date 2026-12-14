@@ -1,0 +1,71 @@
+{
+  "schema": "hepta.audit.a15-prequalification-checkpoint.v1",
+  "source": {
+    "commit": "117710ef692904e45338df5661bb2abf7a288551",
+    "tree": "45337488757a529506eec6b8e1057efe0d896b04",
+    "parent": "b00863cdfe9d22794c452d048250dfa382bfeb3d",
+    "ref": "audit/hia-current-snapshot-a14-20261214-38b4"
+  },
+  "production": {
+    "git_blob": "840b8e9a6d9c1a08ba14d75a7c5a2b9b297e4502",
+    "bytes": 37212,
+    "sha256": "a93bb85fdec02389a998322ff77a5844de08fb53c4393273fc6d9fd48f18dcb0"
+  },
+  "tests": {
+    "git_blob": "128c946568502281566fbf9d0dfc0cd09c22f0df",
+    "bytes": 164475,
+    "sha256": "99972a176e14d8e5ad40836945025445daf48573e0f0104c4b9f37be5dfb96ad"
+  },
+  "full_diff": {
+    "git_blob": "d890c001df3607c1db91be99b6e735b3e042634a",
+    "bytes": 22255,
+    "sha256": "7d72e39a70b35641191564a86ee7ad8931daaab3760c1276204439aa0bb9c4be"
+  },
+  "static_result": {
+    "git_blob": "54ce89a6b07164d207f48d0837c71c6be799472a",
+    "bytes": 1510,
+    "sha256": "637cd9e4f473c4fb230fbb77bb103310030d9c64ff80bbb4986268a4769b7397"
+  },
+  "root_static_review_blob": "a4f9032b97812d7680ef7ff850da4b2bf6ad92ad",
+  "freeze": {
+    "session_id": "dpty-49f56442b8dc1f8cbc81fdfdd989ba2cbd1192fa0dcbd5d70b55d170044b0381",
+    "status": "launch_outcome_unknown",
+    "request": {
+      "git_blob": "1d0e33394d7206bbd6eabb9b51037d8a3447705c",
+      "bytes": 8028,
+      "sha256": "a85442f5e0fe2d29a072b3fb6e833d1782ec2a6c790b47aa29853b319915786a"
+    },
+    "launch": {
+      "git_blob": "deb6230793260b0f12e0ea74042eefd91608e28f",
+      "bytes": 606,
+      "sha256": "62e5ca7f421ee307fe21ca9a99bd1ca9f3f125c92e1ea9f92e602587c4ccec22"
+    },
+    "source_freeze_pass_claimed": false
+  },
+  "source_gate": {
+    "tests": 113,
+    "budget_seconds": 900,
+    "cleanup_seconds": 3,
+    "started": false,
+    "unbound_driver": {
+      "git_blob": "0d61bc0f6cf3c90b5e1a0e2e7192600f7cf3a738",
+      "bytes": 8279,
+      "sha256": "b9ad0112aab8794218ffcf8ea08a85e664997da200dba170679488c60d3a0a32"
+    }
+  },
+  "ordinary": {
+    "started": false,
+    "budget_seconds": 1830,
+    "cleanup_seconds": 3,
+    "qualified": false
+  },
+  "new_native_calls": 0,
+  "old_d50_failure_retained": true,
+  "old_b008_timeout_retained": true,
+  "old_component_report_relabelled": false,
+  "notes": [
+    "This checkpoint records static source review and an unconfirmed freeze launch, not a source gate or ordinary PASS.",
+    "The fixed AI health probe reported SSH failure. A separate file-info observation found no source-freeze-v1 directory at that moment; neither observation proves absence of historical or later execution.",
+    "All future reconciliation must retain the original freeze request and session identity."
+  ]
+}
