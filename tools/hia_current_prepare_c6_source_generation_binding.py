@@ -134,8 +134,9 @@ def _author_snapshot_matches(value, before, _operations=(
     """Read every live field against the original complete frozen snapshot.
 
     No verification result or live field is cached. Mismatches do not stop
-    traversal: later inspection exceptions keep their original order. Sets,
-    cycles and opaque values use the original snapshot implementation.
+    traversal: later inspection exceptions keep their original order. Closed
+    identity/recursive leaves keep their strong reference and exact left-hand
+    tuple comparison. Sets, floats and reflective cases retain the original.
     """
     (kind_of, identity, size, attributes, tuple_kind, list_kind, dict_kind,
      set_kind, frozenset_kind, none_kind, bool_kind, int_kind, str_kind,
@@ -155,23 +156,59 @@ def _author_snapshot_matches(value, before, _operations=(
         ("FunctionType", function_kind), ("staticmethod", static_kind),
         ("classmethod", class_kind), ("property", property_kind),
         ("vars", attributes), ("_author_value", original))
-    for name, expected in lookups:
-        actual = original_globals[name] if name in original_globals else original_builtins.get(name)
-        if actual is not expected:
-            return original(value, set_kind(), held) == before
+    original_state = (original.__code__, original.__defaults__,
+                      original.__kwdefaults__, original.__closure__)
+
+    def reflection_unchanged():
+        if original.__code__ is not original_state[0] \
+                or original.__defaults__ is not original_state[1] \
+                or original.__kwdefaults__ is not original_state[2] \
+                or original.__closure__ is not original_state[3]:
+            return False
+        for name, expected in lookups:
+            actual = original_globals[name] if name in original_globals else original_builtins.get(name)
+            if actual is not expected:
+                return False
+        return True
+
+    if not reflection_unchanged():
+        return original(value, set_kind(), held) == before
+    leaf_reflection_current = True
+    custom_author_seen = False
+
+    def retained(actual, frozen, seen):
+        nonlocal leaf_reflection_current
+        result = original(actual, seen, held) == frozen
+        # An original set/float/shape fallback can reach reflective values.
+        # Recheck after its complete comparison, without retaining a result.
+        leaf_reflection_current = not custom_author_seen and reflection_unchanged()
+        return result
 
     def compare(actual, frozen, seen):
+        nonlocal leaf_reflection_current, custom_author_seen
         kind = kind_of(actual)
+        if kind_of(kind) is not kind_of:
+            # A custom metaclass may run code during the original membership
+            # checks. This operation keeps the retained leaf path thereafter.
+            custom_author_seen = True
+            leaf_reflection_current = False
         if kind in primitive:
             return (kind_of(frozen) is tuple_kind and size(frozen) == 2
                     and frozen[0] is kind and frozen[1] == actual)
-        if kind is float_kind or identity(actual) in seen:
-            return original(actual, seen, held) == frozen
+        if kind is float_kind:
+            return retained(actual, frozen, seen)
+        if identity(actual) in seen:
+            if not leaf_reflection_current or kind_of(frozen) is not tuple_kind \
+                    or size(frozen) != 3 or kind_of(frozen[0]) is not str_kind \
+                    or frozen[1] is not kind or kind_of(frozen[2]) is not int_kind:
+                return retained(actual, frozen, seen)
+            held.append(actual)
+            return ("recursive", kind, identity(actual)) == frozen
         if kind in (tuple_kind, list_kind):
             if kind_of(frozen) is not tuple_kind or size(frozen) != 2 \
                     or frozen[0] is not kind or kind_of(frozen[1]) is not tuple_kind \
                     or size(actual) != size(frozen[1]):
-                return original(actual, seen, held) == frozen
+                return retained(actual, frozen, seen)
             held.append(actual)
             nested = seen | {identity(actual)}
             matched = True
@@ -182,7 +219,7 @@ def _author_snapshot_matches(value, before, _operations=(
             if kind_of(frozen) is not tuple_kind or size(frozen) != 2 \
                     or frozen[0] is not kind or kind_of(frozen[1]) is not tuple_kind \
                     or size(actual) != size(frozen[1]):
-                return original(actual, seen, held) == frozen
+                return retained(actual, frozen, seen)
             held.append(actual)
             nested = seen | {identity(actual)}
             matched = True
@@ -193,7 +230,7 @@ def _author_snapshot_matches(value, before, _operations=(
         if kind is function_kind:
             if kind_of(frozen) is not tuple_kind or size(frozen) != 7 \
                     or frozen[0] is not kind:
-                return original(actual, seen, held) == frozen
+                return retained(actual, frozen, seen)
             held.append(actual)
             nested = seen | {identity(actual)}
             actual_identity = identity(actual)
@@ -207,6 +244,7 @@ def _author_snapshot_matches(value, before, _operations=(
             if size(cells) != size(frozen[6]):
                 observed = tuple_kind(original(cell.cell_contents, nested, held) for cell in cells)
                 matched = observed == frozen[6] and matched
+                leaf_reflection_current = not custom_author_seen and reflection_unchanged()
             else:
                 for cell, old in pair(cells, frozen[6], strict=True):
                     matched = compare(cell.cell_contents, old, nested) and matched
@@ -214,7 +252,7 @@ def _author_snapshot_matches(value, before, _operations=(
         if kind is kind_of:
             if kind_of(frozen) is not tuple_kind or size(frozen) != 4 \
                     or frozen[0] is not kind:
-                return original(actual, seen, held) == frozen
+                return retained(actual, frozen, seen)
             held.append(actual)
             nested = seen | {identity(actual)}
             actual_identity = identity(actual)
@@ -223,7 +261,9 @@ def _author_snapshot_matches(value, before, _operations=(
             matched = frozen[1] == actual_identity and frozen[2] == mro
             if size(items) != size(frozen[3]):
                 observed = tuple_kind((name, original(item, nested, held)) for name, item in items.items())
-                return observed == frozen[3] and matched
+                matched = observed == frozen[3] and matched
+                leaf_reflection_current = not custom_author_seen and reflection_unchanged()
+                return matched
             for (name, item), (old_name, old_item) in pair(items.items(), frozen[3], strict=True):
                 matched = name == old_name and matched
                 matched = compare(item, old_item, nested) and matched
@@ -231,7 +271,7 @@ def _author_snapshot_matches(value, before, _operations=(
         if kind in (static_kind, class_kind):
             if kind_of(frozen) is not tuple_kind or size(frozen) != 3 \
                     or frozen[0] is not kind:
-                return original(actual, seen, held) == frozen
+                return retained(actual, frozen, seen)
             held.append(actual)
             nested = seen | {identity(actual)}
             matched = frozen[1] == identity(actual)
@@ -239,7 +279,7 @@ def _author_snapshot_matches(value, before, _operations=(
         if kind is property_kind:
             if kind_of(frozen) is not tuple_kind or size(frozen) != 6 \
                     or frozen[0] is not kind:
-                return original(actual, seen, held) == frozen
+                return retained(actual, frozen, seen)
             held.append(actual)
             nested = seen | {identity(actual)}
             matched = frozen[1] == identity(actual)
@@ -248,7 +288,14 @@ def _author_snapshot_matches(value, before, _operations=(
             matched = compare(actual.fdel, frozen[4], nested) and matched
             matched = compare(actual.__doc__, frozen[5], nested) and matched
             return matched
-        return original(actual, seen, held) == frozen
+        if not leaf_reflection_current or kind is set_kind or kind is frozenset_kind \
+                or kind_of(frozen) is not tuple_kind or size(frozen) != 3 \
+                or kind_of(frozen[0]) is not str_kind or frozen[1] is not kind \
+                or kind_of(frozen[2]) is not int_kind:
+            return retained(actual, frozen, seen)
+        held.append(actual)
+        seen = seen | {identity(actual)}
+        return ("identity", kind, identity(actual)) == frozen
 
     return compare(value, before, set_kind())
 

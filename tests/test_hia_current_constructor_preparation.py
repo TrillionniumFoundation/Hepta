@@ -2890,5 +2890,213 @@ class CurrentAuthorSnapshotComparisonSourceTests(unittest.TestCase):
         self._agree(self.binding._source_generation_bindings(reader), frozen, True)
         self.assertTrue(held)
 
+
+class CurrentAuthorLeafSnapshotComparisonSourceTests(unittest.TestCase):
+    """The new leaves reduce only duplicate authoring in one complete read."""
+
+    _INVERSE_EDITS = (
+        ("    traversal: later inspection exceptions keep their original order. Sets,\n    cycles and opaque values use the original snapshot implementation.\n", "    traversal: later inspection exceptions keep their original order. Closed\n    identity/recursive leaves keep their strong reference and exact left-hand\n    tuple comparison. Sets, floats and reflective cases retain the original.\n"),
+        ("    for name, expected in lookups:\n        actual = original_globals[name] if name in original_globals else original_builtins.get(name)\n        if actual is not expected:\n            return original(value, set_kind(), held) == before\n\n    def compare(actual, frozen, seen):\n        kind = kind_of(actual)\n", "    original_state = (original.__code__, original.__defaults__,\n                      original.__kwdefaults__, original.__closure__)\n\n    def reflection_unchanged():\n        if original.__code__ is not original_state[0] \\\n                or original.__defaults__ is not original_state[1] \\\n                or original.__kwdefaults__ is not original_state[2] \\\n                or original.__closure__ is not original_state[3]:\n            return False\n        for name, expected in lookups:\n            actual = original_globals[name] if name in original_globals else original_builtins.get(name)\n            if actual is not expected:\n                return False\n        return True\n\n    if not reflection_unchanged():\n        return original(value, set_kind(), held) == before\n    leaf_reflection_current = True\n    custom_author_seen = False\n\n    def retained(actual, frozen, seen):\n        nonlocal leaf_reflection_current\n        result = original(actual, seen, held) == frozen\n        # An original set/float/shape fallback can reach reflective values.\n        # Recheck after its complete comparison, without retaining a result.\n        leaf_reflection_current = not custom_author_seen and reflection_unchanged()\n        return result\n\n    def compare(actual, frozen, seen):\n        nonlocal leaf_reflection_current, custom_author_seen\n        kind = kind_of(actual)\n        if kind_of(kind) is not kind_of:\n            # A custom metaclass may run code during the original membership\n            # checks. This operation keeps the retained leaf path thereafter.\n            custom_author_seen = True\n            leaf_reflection_current = False\n"),
+        ("        if kind is float_kind or identity(actual) in seen:\n            return original(actual, seen, held) == frozen\n", "        if kind is float_kind:\n            return retained(actual, frozen, seen)\n        if identity(actual) in seen:\n            if not leaf_reflection_current or kind_of(frozen) is not tuple_kind \\\n                    or size(frozen) != 3 or kind_of(frozen[0]) is not str_kind \\\n                    or frozen[1] is not kind or kind_of(frozen[2]) is not int_kind:\n                return retained(actual, frozen, seen)\n            held.append(actual)\n            return (\"recursive\", kind, identity(actual)) == frozen\n"),
+        ("        return original(actual, seen, held) == frozen\n\n    return compare(value, before, set_kind())\n", "        if not leaf_reflection_current or kind is set_kind or kind is frozenset_kind \\\n                or kind_of(frozen) is not tuple_kind or size(frozen) != 3 \\\n                or kind_of(frozen[0]) is not str_kind or frozen[1] is not kind \\\n                or kind_of(frozen[2]) is not int_kind:\n            return retained(actual, frozen, seen)\n        held.append(actual)\n        seen = seen | {identity(actual)}\n        return (\"identity\", kind, identity(actual)) == frozen\n\n    return compare(value, before, set_kind())\n"),
+        ("                matched = observed == frozen[6] and matched\n            else:\n", "                matched = observed == frozen[6] and matched\n                leaf_reflection_current = not custom_author_seen and reflection_unchanged()\n            else:\n"),
+        ("                return observed == frozen[3] and matched\n            for (name, item), (old_name, old_item) in pair(items.items(), frozen[3], strict=True):\n", "                matched = observed == frozen[3] and matched\n                leaf_reflection_current = not custom_author_seen and reflection_unchanged()\n                return matched\n            for (name, item), (old_name, old_item) in pair(items.items(), frozen[3], strict=True):\n"),
+    )
+
+    @classmethod
+    def setUpClass(cls):
+        from tools import hia_current_prepare_c6_source_generation_binding as binding
+        cls.binding = binding
+
+    def _retained_matcher(self):
+        import hashlib
+        from types import FunctionType
+        source = self.binding.EXECUTED_SOURCE.decode("utf-8")
+        for old, new in reversed(self._INVERSE_EDITS):
+            self.assertEqual(source.count(new), 1)
+            source = source.replace(new, old)
+        start = source.index("    def compare(actual, frozen, seen):")
+        end = source.index("\n    return compare(value, before, set_kind())", start)
+        body = source[start:end]
+        selected = "return retained(actual, frozen, seen)"
+        original = "return original(actual, seen, held) == frozen"
+        self.assertEqual(body.count(selected), 6)
+        source = source[:start] + body.replace(selected, original) + source[end:]
+        raw = source.encode("utf-8")
+        self.assertEqual(len(raw), 34784)
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         "db0ff79e230bba820773d13dc5dd757a7930fa44b80cf02d15bbe9b00220adb8")
+        code = current._bridge_code(raw, self.binding.__file__, "_author_snapshot_matches")
+        return FunctionType(code, vars(self.binding), "_author_snapshot_matches",
+                            self.binding._author_snapshot_matches.__defaults__)
+
+    def _observe_calls(self, matcher, value, frozen):
+        import sys
+        calls = []
+        original_code = generation._author_value.__code__
+        prior = sys.getprofile()
+        def observe(frame, event, argument):
+            if event == "call" and frame.f_code is original_code:
+                calls.append(frame.f_locals["value"])
+            if prior is not None:
+                prior(frame, event, argument)
+        try:
+            sys.setprofile(observe)
+            result = matcher(value, frozen)
+        finally:
+            sys.setprofile(prior)
+        return result, calls
+
+    def test_opaque_and_recursive_leaves_skip_only_duplicate_authoring(self):
+        import sys
+        from types import MappingProxyType
+        retained = self._retained_matcher()
+        selected = self.binding._author_snapshot_matches
+        class Opaque:
+            def __eq__(self, other):
+                raise AssertionError("an opaque instance equality must not be called")
+        leaf = Opaque()
+        cycle = []
+        cycle.extend((cycle, leaf))
+        values = (object(), leaf, sys, retained.__code__, len, range(3),
+                  MappingProxyType({"key": 1}), object.__str__, cycle)
+        held = []
+        frozen = generation._author_value(values, set(), held)
+        expected, old_calls = self._observe_calls(retained, values, frozen)
+        actual, new_calls = self._observe_calls(selected, values, frozen)
+        self.assertIs(expected, True)
+        self.assertIs(actual, expected)
+        self.assertGreater(len(old_calls), 0)
+        self.assertEqual(new_calls, [])
+        changed = (object(), *values[1:])
+        self.assertIs(retained(changed, frozen), False)
+        self.assertIs(selected(changed, frozen), False)
+        for value in (0.0, -0.0, float("nan"), {1, 2}, frozenset({1, 2})):
+            with self.subTest(kind=type(value).__name__):
+                old = generation._author_value(value, set(), [])
+                expected, old_calls = self._observe_calls(retained, value, old)
+                actual, new_calls = self._observe_calls(selected, value, old)
+                self.assertIs(actual, expected)
+                self.assertGreater(len(old_calls), 0)
+                self.assertGreater(len(new_calls), 0)
+        events = []
+        class ExpectedTag:
+            def __eq__(self, other):
+                events.append(other)
+                raise ValueError("original left tuple comparison")
+        mismatched = (ExpectedTag(), type(leaf), id(leaf))
+        for matcher in (retained, selected):
+            events.clear()
+            with self.assertRaisesRegex(ValueError, "^original left tuple comparison$"):
+                matcher(leaf, mismatched)
+            self.assertEqual(events, ["identity"])
+        self.assertTrue(held)
+
+    def test_reflective_fallback_changes_only_unobserved_leaves_and_restores_globals(self):
+        retained = self._retained_matcher()
+        selected = self.binding._author_snapshot_matches
+        namespace = vars(generation)
+        absent = object()
+        saved = namespace.get("type", absent)
+        events = []
+        enabled = False
+        throwing = False
+        def changed_type(value):
+            events.append(("type", id(value)))
+            return type(value)
+        class ReflectiveMeta(type):
+            def __eq__(cls, other):
+                events.append(("metaclass", id(other)))
+                if enabled:
+                    namespace["type"] = changed_type
+                    if throwing:
+                        raise ValueError("original metaclass refusal")
+                return type.__eq__(cls, other)
+            __hash__ = type.__hash__
+        class Reflective(metaclass=ReflectiveMeta):
+            pass
+        reflective, leaf = Reflective(), object()
+        def restore():
+            if saved is absent:
+                namespace.pop("type", None)
+            else:
+                namespace["type"] = saved
+        def observe(matcher, value, frozen):
+            events.clear()
+            try:
+                try:
+                    result = ("return", matcher(value, frozen))
+                except ValueError as error:
+                    result = ("error", str(error))
+                trace = tuple(events)
+            finally:
+                restore()
+            return result, trace
+        try:
+            # Cover direct, set-contained and both original comprehension
+            # fallbacks. A changed reflection affects only later unseen leaves.
+            def closure_factory():
+                captured = reflective
+                def function():
+                    return captured
+                return function
+            class Container:
+                item = reflective
+            cases = []
+            for index, value in enumerate((
+                    [reflective, leaf], [{reflective}, leaf],
+                    [closure_factory(), leaf], [Container, leaf])):
+                enabled = False
+                restore()
+                frozen = generation._author_value(value, set(), [])
+                if index == 2:
+                    function_row = frozen[1][0]
+                    function_row = (*function_row[:6], ())
+                    frozen = (frozen[0], (function_row, frozen[1][1]))
+                elif index == 3:
+                    class_row = frozen[1][0]
+                    class_row = (*class_row[:3], class_row[3][:-1])
+                    frozen = (frozen[0], (class_row, frozen[1][1]))
+                cases.append((value, frozen, index < 2))
+            for value, frozen, expected_value in cases:
+                enabled = True
+                throwing = False
+                expected = observe(retained, value, frozen)
+                actual = observe(selected, value, frozen)
+                self.assertEqual(actual, expected)
+                self.assertEqual(actual[0], ("return", expected_value))
+                self.assertIn(("type", id(leaf)), actual[1])
+                throwing = True
+                expected = observe(retained, value, frozen)
+                actual = observe(selected, value, frozen)
+                self.assertEqual(actual, expected)
+                self.assertEqual(actual[0], ("error", "original metaclass refusal"))
+        finally:
+            enabled = False
+            throwing = False
+            restore()
+        self.assertIs(namespace.get("type", absent), saved)
+        def factory():
+            captured = ["present"]
+            def function():
+                return captured
+            return function
+        function = factory()
+        value = [object(), function]
+        frozen = generation._author_value(value, set(), [])
+        value[0] = object()
+        cell = function.__closure__[0]
+        saved_cell = cell.cell_contents
+        try:
+            del cell.cell_contents
+            errors = []
+            for matcher in (retained, selected):
+                with self.assertRaises(ValueError) as error:
+                    matcher(value, frozen)
+                errors.append(str(error.exception))
+            self.assertEqual(errors[0], errors[1])
+        finally:
+            cell.cell_contents = saved_cell
+
 if __name__ == "__main__":
     unittest.main()
