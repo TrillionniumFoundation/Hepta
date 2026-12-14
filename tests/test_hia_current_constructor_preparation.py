@@ -2643,5 +2643,247 @@ class CurrentSourceGenerationConstructionSourceTests(unittest.TestCase):
                 self.assertTrue(memo.is_closed())
 
 
+
+class CurrentAuthorSnapshotComparisonSourceTests(unittest.TestCase):
+    """Exact differential comparison, with every original inspection retained."""
+
+    @classmethod
+    def setUpClass(cls):
+        from tools import hia_current_prepare_c6_source_generation_binding as binding
+        cls.binding = binding
+
+    def _frozen(self, value):
+        held = []
+        frozen = generation._author_value(value, set(), held)
+        return frozen, held
+
+    def _agree(self, value, frozen, expected=None):
+        original = generation._author_value(value, set(), []) == frozen
+        actual = self.binding._author_snapshot_matches(value, frozen)
+        self.assertIs(type(actual), bool)
+        self.assertEqual(actual, original)
+        if expected is not None:
+            self.assertIs(actual, expected)
+
+    def test_every_original_value_kind_and_recursive_shape_has_exact_comparison(self):
+        import re, sys
+        def function(value=1, *, named=None):
+            return value
+        class Values:
+            scalar = 3
+            @staticmethod
+            def static():
+                return 1
+            @classmethod
+            def class_method(cls):
+                return cls.scalar
+            @property
+            def property_value(self):
+                return self.scalar
+        cyclic_list = [1]
+        cyclic_list.append(cyclic_list)
+        cyclic_dict = {"value": 1}
+        cyclic_dict["cycle"] = cyclic_dict
+        shared = [1, {"word": b"bytes"}]
+        values = (None, False, 1, "text", b"bytes", 0.0, -0.0,
+                  float("inf"), float("-inf"), float("nan"), (), [],
+                  {"a": 1, "b": [2, 3]}, {1, 2}, frozenset({1, 2}),
+                  function, Values, vars(Values)["static"], vars(Values)["class_method"],
+                  vars(Values)["property_value"], sys, re.compile("a+"), function.__code__,
+                  object(), cyclic_list, cyclic_dict, (shared, shared))
+        for index, value in enumerate(values):
+            with self.subTest(index=index, kind=type(value).__name__):
+                frozen, held = self._frozen(value)
+                self._agree(value, frozen, True)
+                self._agree((value,), frozen, False)
+                self.assertIs(type(held), list)
+
+    def test_equal_replacement_containers_and_order_changes_follow_original_domain(self):
+        value = {"first": [1, 2], "second": {"word": b"v"}}
+        frozen, held = self._frozen(value)
+        self._agree({"first": [1, 2], "second": {"word": b"v"}}, frozen, True)
+        self._agree({"second": {"word": b"v"}, "first": [1, 2]}, frozen, False)
+        value["first"][1] = 7
+        self._agree(value, frozen, False)
+        value["first"][1] = 2
+        self._agree(value, frozen, True)
+        value["second"]["new"] = None
+        self._agree(value, frozen, False)
+        reflections = []
+        def original_type_lookup(item):
+            reflections.append(type(item))
+            return type(item)
+        equivalent = {"first": [1, 2], "second": {"word": b"v"}}
+        with patch.object(generation, "type", original_type_lookup, create=True):
+            self.assertTrue(self.binding._author_snapshot_matches(equivalent, frozen))
+            self.assertTrue(reflections)
+            self._agree(equivalent, frozen, True)
+        self.assertTrue(held)
+
+    def test_function_code_defaults_keyword_defaults_and_closure_are_reobserved(self):
+        def factory():
+            captured = ["initial"]
+            def function(value=1, *, flag=None):
+                return value, flag, captured
+            return function, captured
+        function, captured = factory()
+        frozen, held = self._frozen(function)
+        self._agree(function, frozen, True)
+        original_defaults = function.__defaults__
+        function.__defaults__ = (2,)
+        self._agree(function, frozen, False)
+        function.__defaults__ = original_defaults
+        function.__kwdefaults__["flag"] = True
+        self._agree(function, frozen, False)
+        function.__kwdefaults__["flag"] = None
+        captured.append("changed")
+        self._agree(function, frozen, False)
+        captured.pop()
+        self._agree(function, frozen, True)
+        def replacement_factory():
+            captured = []
+            def changed(value=1, *, flag=None):
+                return captured, flag, value
+            return changed
+        original_code = function.__code__
+        function.__code__ = replacement_factory().__code__
+        self._agree(function, frozen, False)
+        function.__code__ = original_code
+        self._agree(function, frozen, True)
+        self.assertTrue(held)
+
+    def test_class_attributes_properties_and_method_code_keep_complete_domain(self):
+        class Parent:
+            marker = "parent"
+        class Subject(Parent):
+            scalar = 7
+            def method(self):
+                return self.scalar
+            @property
+            def item(self):
+                return self.scalar
+        frozen, held = self._frozen(Subject)
+        Subject.scalar = 8
+        self._agree(Subject, frozen, False)
+        Subject.scalar = 7
+        Subject.extra = 1
+        self._agree(Subject, frozen, False)
+        del Subject.extra
+        self._agree(Subject, frozen, True)
+        original_code = Subject.method.__code__
+        Subject.method.__code__ = (lambda self: 9).__code__
+        self._agree(Subject, frozen, False)
+        Subject.method.__code__ = original_code
+        original_property = Subject.item
+        Subject.item = property(lambda self: 10)
+        self._agree(Subject, frozen, False)
+        Subject.item = original_property
+        self._agree(Subject, frozen, True)
+        del Subject.scalar
+        self._agree(Subject, frozen, False)
+        self.assertTrue(held)
+
+    def test_later_empty_cell_error_is_not_hidden_by_an_earlier_mismatch(self):
+        def factory():
+            captured = "present"
+            def function():
+                return captured
+            return function
+        function = factory()
+        value = [1, function]
+        frozen, held = self._frozen(value)
+        value[0] = 2
+        del function.__closure__[0].cell_contents
+        with self.assertRaises(ValueError) as expected:
+            generation._author_value(value, set(), [])
+        with self.assertRaises(type(expected.exception)) as actual:
+            self.binding._author_snapshot_matches(value, frozen)
+        self.assertEqual(str(actual.exception), str(expected.exception))
+        self.assertTrue(held)
+
+    def _owner(self):
+        reader = self.binding.previous.CurrentPrepareInputs(current.ROOT)
+        memo = generation._SourceAuthorMemo()
+        return reader, memo, self.binding._SourceGenerationOwner(reader, memo)
+
+    def _close(self, memo, owner):
+        try:
+            owner.take = None
+            owner.close()
+        finally:
+            memo.close()
+
+    def test_real_owner_rejects_comparator_or_original_body_change_before_any_read(self):
+        reader, memo, owner = self._owner()
+        calls = []
+        def read(name):
+            calls.append(name)
+            raise AssertionError("no physical callback is permitted before the owner guard")
+        def replacement(*args, **kwargs):
+            return True
+        matcher = self.binding._author_snapshot_matches
+        original = generation._author_value
+        try:
+            owner._open()
+            for function, attribute, value in (
+                    (matcher, "__code__", replacement.__code__),
+                    (matcher, "__defaults__", ((),)),
+                    (matcher, "__kwdefaults__", {"foreign": 1}),
+                    (original, "__code__", replacement.__code__)):
+                with self.subTest(function=function.__name__, attribute=attribute):
+                    owner.take = read
+                    with patch.object(function, attribute, value):
+                        with self.assertRaisesRegex(ValueError,
+                                "^current prepare compiler binding: complete source-generation snapshot comparator changed$"):
+                            owner._observe_predecessor("not-read")
+                    self.assertEqual(calls, [])
+                    owner.take = None
+                    owner._open()
+        finally:
+            self._close(memo, owner)
+        self.assertTrue(owner.is_closed() and memo.is_closed())
+
+    def test_real_owner_reobserves_all_namespace_and_class_fields_before_callback(self):
+        reader, memo, owner = self._owner()
+        calls = []
+        def read(name):
+            calls.append(name)
+            raise AssertionError("changed owner must refuse before physical I/O")
+        try:
+            owner._open()
+            owner.take = read
+            with patch.object(self.binding, "snapshot_foreign_field", 7, create=True):
+                with self.assertRaisesRegex(ValueError,
+                        "complete source-generation class/function/namespace changed$"):
+                    owner._observe_predecessor("not-read")
+            with patch.object(type(reader), "read", read):
+                with self.assertRaisesRegex(ValueError,
+                        "complete source-generation class/function/namespace changed$"):
+                    owner._observe_predecessor("not-read")
+            with patch.object(generation, "FunctionType", str):
+                with self.assertRaisesRegex(ValueError,
+                        "complete source-generation class/function/namespace changed$"):
+                    owner._observe_predecessor("not-read")
+            self.assertEqual(calls, [])
+            owner.take = None
+            owner._open()
+        finally:
+            self._close(memo, owner)
+        self.assertTrue(owner.is_closed() and memo.is_closed())
+
+    def test_actual_current_source_and_complete_initializer_snapshot_use_original_guard(self):
+        self.assertEqual(outer._checked_ndu_module(
+            self.binding, lambda name: (current.ROOT / name).read_bytes()),
+            self.binding.EXECUTED_SOURCE)
+        reader = self.binding.CurrentPrepareSourceGenerationInputs.__new__(
+            self.binding.CurrentPrepareSourceGenerationInputs)
+        value = self.binding._source_generation_bindings(reader)
+        frozen, held = self._frozen(value)
+        self._agree(value, frozen, True)
+        value[1][0]["__name__"] = "changed private namespace"
+        self._agree(value, frozen, False)
+        self._agree(self.binding._source_generation_bindings(reader), frozen, True)
+        self.assertTrue(held)
+
 if __name__ == "__main__":
     unittest.main()
