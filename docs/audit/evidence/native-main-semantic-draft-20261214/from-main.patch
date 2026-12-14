@@ -1,0 +1,695 @@
+--- main/hepta/hia_program_aarch64_direct.py
++++ merged/hepta/hia_program_aarch64_direct.py
+@@ -775,5 +775,281 @@
+     program = verify_program(document)
+     image = emit_program_aarch64_direct(program, target=target,
+                                        foreign_buffer_exports=foreign_buffer_exports)
+     return compile_program_aarch64_direct(image, program=program, output=output, kind=kind, target=target)
+ 
++
++
++# The original main API above retains its admission order, schema set and
++# declared-source scope. The APIs below are an explicit, separate reference
++# profile; neither environment state nor the ordinary CLI selects this route.
++# Existing machine images cannot cross these exact dataclass/API boundaries.
++from .hia_opcodes import WORD_LOADS, WORD_STORES, WORD_MEMORY
++
++NATIVE_INPUT_PROFILE = "hepta.hia.program.direct-linux-aarch64-reference.v1"
++NATIVE_INPUT_CORE_SCHEMAS = frozenset(f"hepta.hia.program.v{v}" for v in range(1, 10))
++NATIVE_INPUT_SUPPORTED_OPCODES = SUPPORTED_OPCODES | WORD_MEMORY
++
++@dataclass(frozen=True)
++class HIAProgramAArch64NativeInputMachine:
++    object_bytes: bytes
++    text_bytes: bytes
++    sha256: str
++    core_sha256: str
++    implementation_sha256: str
++    exports: tuple[str, ...]
++    profile: str
++    target: str
++    input_sha256: str
++    function_frames: tuple[tuple[str, int], ...]
++    machine_plan_sha256: str | None = None
++    foreign_buffer_exports: tuple[tuple[str, int], ...] = ()
++    input_execution_bytes: bytes = b""
++    source_identity_scope: str = "declared-primitive-policy-a64-emitter-and-object-checkers.v1"
++
++class _NativeInputFunction(_Function):
++    def operation(self, ins):
++        if ins["op"] not in WORD_MEMORY:
++            return super().operation(ins)
++        c = self.c
++        op, args = ins["op"], ins["args"]
++        out = [value["name"] for value in ins["out"]]
++        # Subtract only after the full-width offset check. Both guards
++        # precede address formation and the single unaligned word access.
++        self.load(args[0], "x2", 1); self.load(args[1], "x10")
++        c.cmp("x10", "x2"); self.fail_if("a")
++        c.sub("x2", "x10"); self.compare_imm("x2", 8); self.fail_if("b")
++        self.load(args[0]); c.add("x9", "x10")
++        if op in WORD_LOADS:
++            c.load("x9", "x9")
++            if WORD_LOADS[op] == "big":
++                c.reverse64("x9")
++            self.store(out[0])
++        else:
++            self.load(args[2], "x10")
++            if WORD_STORES[op] == "big":
++                c.reverse64("x10")
++            c.store("x9", 0, "x10")
++
++class _NativeInputEmitter(_Emitter):
++    def render(self):
++        if self.document["schema"] not in NATIVE_INPUT_CORE_SCHEMAS:
++            _reject("Core schema lacks a reviewed direct AArch64 lowering", "E_HIA_PROGRAM_PROFILE")
++        for fn in self.document["functions"]:
++            types = [p["type"] for p in fn["params"]] + fn["returns"]
++            for block in fn["blocks"]:
++                types.extend(p["type"] for p in block["params"])
++                if block["term"]["op"] not in {"ret", "jump", "branch", "trap"}:
++                    _reject("terminator lacks a reviewed lowering", "E_HIA_PROGRAM_PROFILE")
++                for instruction in block["ops"]:
++                    if instruction["op"] not in NATIVE_INPUT_SUPPORTED_OPCODES:
++                        _reject("opcode lacks a reviewed lowering", "E_HIA_PROGRAM_PROFILE")
++                    types.extend(p["type"] for p in instruction["out"])
++            if any(typ not in _TYPES for typ in types):
++                _reject("type lacks a reviewed lowering", "E_HIA_PROGRAM_PROFILE")
++        for fn in self.document["functions"]:
++            self.c.align(4)
++            _NativeInputFunction(self, fn, self.indices[fn["name"]]).render()
++        for fn in self.document["functions"]:
++            self.c.align(4)
++            self.wrapper(fn)
++        missing = set(self.document.get("exports", [])) - set(self.exports)
++        if missing:
++            _reject("explicit exports are outside the scalar AAPCS64 ABI: " + ", ".join(sorted(missing)),
++                    "E_HIA_PROGRAM_ABI")
++        if not 1 <= len(self.exports) <= 128:
++            _reject("between 1 and 128 admitted entrypoints are required")
++        text, relocations = self.c.finalize()
++        return text, write_elf_object(text, self.symbols, relocations)
++
++
++def _native_input_implementation_identity():
++    """Identify declared Python policies, emitters and object checkers.
++
++    The interpreter, standard library, import machinery and the source loader's
++    POSIX I/O capabilities remain the explicit trusted host boundary. Actual
++    selected input mappings are recorded separately in input_execution_bytes.
++    Neither field asserts semantic refinement of operator-selected native code.
++    """
++    from .hia_loaded_source import loaded_source_identity
++    from .hia_verified_input_identity import INPUT_SOURCE_FILES
++    files = ("hia_machine_aarch64_direct.py", "hia_machine_aarch64_elf.py",
++             "hia_program_aarch64_direct.py", "hia_native_aarch64_byte_abi.py", "object_symbols.py",
++             "object_structure.py", "hia_default_native.py", *INPUT_SOURCE_FILES)
++    identity = loaded_source_identity(__name__, files)
++    return sha256(json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
++
++
++def emit_program_aarch64_direct_with_native_inputs(program, *, target=TARGET, machine_plan=None,
++                                 foreign_buffer_exports=()):
++    """Reverify immutable Core and return deterministic A64 ELF object bytes.
++
++    Borrowed-byte exports require a separate explicit immutable manifest. The
++    x86-only machine-plan format is never reinterpreted as an A64 plan.
++    A caller-owned admission callable has no declared input-source binding in
++    this reference profile. It must not replace the complete current verifier.
++    """
++    from .hia_program import VerifiedProgram, verify_program, _VERIFIED_ADMISSION
++    from .hia_verified_input_identity import input_execution_scope
++    from .hia_json_preflight_native import _CURRENT_CHECKER_IMAGE_OBSERVERS
++    from .object_symbols import inspect_object_symbols
++    from .hia_native_aarch64_byte_abi import NATIVE_INPUT_PROFILE as BYTE_PROFILE, normalize_exports
++    if target != TARGET:
++        _reject("this explicit backend requires the Linux AArch64 LP64 target", "E_HIA_PROGRAM_TARGET")
++    if machine_plan is not None:
++        _reject("machine plans are not in this profile")
++    if not isinstance(program, VerifiedProgram):
++        _reject("an immutable VerifiedProgram is required")
++    if program.structured_bytes is not None:
++        _reject("this profile requires explicit primitive Core; nominal lowering is a separate owner")
++    if _VERIFIED_ADMISSION.get() is not None:
++        _reject("a caller-owned admission callable is outside this reference profile")
++    before = _native_input_implementation_identity()
++    with input_execution_scope() as input_scope:
++        # Explicit/pinned helpers already notify the input observer. Package
++        # defaults notify the current-image observer before their admit call.
++        # Observe both without dropping an outer proof's existing callbacks.
++        def observe_current(manifest, source, schema, factory, selected, origin):
++            input_scope.observe(manifest, source, schema, factory, selected)
++        observer_token = _CURRENT_CHECKER_IMAGE_OBSERVERS.set(
++            (*_CURRENT_CHECKER_IMAGE_OBSERVERS.get(), observe_current))
++        try:
++            checked = verify_program(program)
++            if (checked.canonical_bytes != program.canonical_bytes
++                    or checked.input_sha256 != program.input_sha256):
++                _reject("verified Core identity changed", "E_HIA_PROGRAM_ORIGIN")
++            byte_exports = normalize_exports(foreign_buffer_exports, checked)
++            emitter = _NativeInputEmitter(checked.as_dict(), checked.scalar_entrypoints, byte_exports)
++            text, obj = emitter.render()
++            if len(obj) > MAX_ARTIFACT_BYTES:
++                _reject("AArch64 object exceeds the retained artifact bound")
++            exports = tuple(sorted(emitter.exports))
++            inventory = inspect_object_symbols(obj, "ELF64", 183)
++            if (inventory.get("defined") != frozenset(exports)
++                    or not inventory.get("undefined", frozenset()) <= IMPORTS):
++                _reject("AArch64 object import/export inventory differs from the closed ABI")
++            object_digest, core_digest = sha256(obj).hexdigest(), checked.sha256
++            input_digest = checked.input_sha256
++            if _native_input_implementation_identity() != before:
++                _reject("loaded verifier/emitter source changed during emission", "E_HIA_PROGRAM_STALE")
++            input_execution = json.dumps(input_scope.finish(), sort_keys=True,
++                separators=(",", ":"), ensure_ascii=True).encode("utf-8")
++            return HIAProgramAArch64NativeInputMachine(obj, text, object_digest, core_digest,
++                before, exports, BYTE_PROFILE if byte_exports else NATIVE_INPUT_PROFILE,
++                target, input_digest, tuple(emitter.frames),
++                foreign_buffer_exports=byte_exports,
++                input_execution_bytes=input_execution)
++        finally:
++            _CURRENT_CHECKER_IMAGE_OBSERVERS.reset(observer_token)
++
++
++def compile_program_aarch64_direct_with_native_inputs(image, *, program, output, kind="object", target=TARGET):
++    """Reverify the exact Core/image and publish a new relocatable A64 object.
++
++    This profile does not link or execute an image. Local publication retains
++    the package's existing exact-byte, no-replace publication owner.
++    """
++    import os
++    from pathlib import Path
++    import tempfile
++    from .artifact_publication import publish_verified, verify_published, withdraw_own_link
++    from .object_symbols import inspect_object_symbols
++    if target != TARGET or kind != "object":
++        _reject("direct AArch64 publication requires --kind object and the Linux AArch64 target",
++                "E_HIA_PROGRAM_TARGET")
++    if type(image) is not HIAProgramAArch64NativeInputMachine or image.target != target:
++        _reject("an exact AArch64 machine image is required", "E_HIA_PROGRAM_ORIGIN")
++    if image != emit_program_aarch64_direct_with_native_inputs(program, target=target,
++                                          foreign_buffer_exports=image.foreign_buffer_exports):
++        _reject("machine image differs from independently reverified Core", "E_HIA_PROGRAM_ORIGIN")
++    destination = Path(os.path.abspath(output))
++    if (destination.exists() or destination.is_symlink() or not destination.parent.is_dir()
++            or destination.parent.resolve() != destination.parent):
++        _reject("a new output path with an ordinary existing parent is required")
++    inventory = inspect_object_symbols(image.object_bytes, "ELF64", 183)
++    if (inventory["defined"] != frozenset(image.exports)
++            or not inventory["undefined"] <= IMPORTS):
++        _reject("AArch64 public ABI inventory changed", "E_HIA_PROGRAM_ORIGIN")
++
++    def recheck():
++        if _native_input_implementation_identity() != image.implementation_sha256:
++            _reject("loaded verifier/emitter source changed during publication", "E_HIA_PROGRAM_STALE")
++
++    with tempfile.TemporaryDirectory(prefix=".hia-aarch64-", dir=destination.parent) as temporary:
++        stage = Path(temporary) / "program.o"
++        with stage.open("xb") as stream:
++            stream.write(image.object_bytes)
++            stream.flush()
++            os.fsync(stream.fileno())
++        recheck()
++        publication = publish_verified(stage, destination, image.object_bytes)
++        try:
++            recheck()
++            verify_published(stage, destination, image.object_bytes)
++        except BaseException:
++            withdraw_own_link(stage, destination)
++            raise
++    return {
++        "schema": "hepta.hia.program.direct-native.v1",
++        "ok": True, "status": "native_emitted_not_executed",
++        "profile": image.profile, "target": image.target, "kind": "object",
++        "input_profile": NATIVE_INPUT_PROFILE,
++        "output": str(destination), "artifact_bytes": publication["bytes"],
++        "artifact_sha256": publication["sha256"], "object_sha256": image.sha256,
++        "machine_text_sha256": sha256(image.text_bytes).hexdigest(),
++        "machine_text_bytes": len(image.text_bytes), "core_sha256": image.core_sha256,
++        "input_sha256": image.input_sha256, "implementation_sha256": image.implementation_sha256,
++        "input_execution": json.loads(image.input_execution_bytes),
++        "source_identity_scope": image.source_identity_scope,
++        "exports": list(image.exports), "function_frames": dict(image.function_frames),
++        "foreign_buffer_exports": [[name, extent] for name, extent in image.foreign_buffer_exports],
++        "binary_inventory": {key: sorted(value) for key, value in inventory.items()},
++        "supported_core_schemas": sorted(NATIVE_INPUT_CORE_SCHEMAS),
++        "supported_opcodes": sorted(NATIVE_INPUT_SUPPORTED_OPCODES),
++        "external_abi": ("AAPCS64 scalar C functions and explicit synchronous borrowed-byte functions; "
++                         "borrowed calls return (ABI status << 32) | Core u32 status"
++                         if image.foreign_buffer_exports else
++                         "AAPCS64 scalar C functions; resources and multiple results are internal"),
++        "toolchain": None, "flags": [],
++        "runtime_assumptions": [
++            "Linux AArch64 LP64 and the scalar AAPCS64 C ABI",
++            "allocator, memory and abort imports obey their declared C semantics",
++            "linker, loader, libc and physical hardware remain separate execution owners",
++            "local exact-byte publication is a point-in-time check, not a later execution receipt",
++        ] + ([
++            "borrowed pointers name live correctly sized caller allocations for the entire synchronous call",
++            "mutable ranges are exclusive and readonly ranges are not concurrently mutated",
++            "numeric pointer guards do not establish provenance, liveness, termination or a native quota",
++        ] if image.foreign_buffer_exports else []),
++        "claims": {
++            "standalone_core_reverified": True, "direct_machine_code": True,
++            "llvm_ir_used": False, "llvm_codegen_used": False, "assembler_used": False,
++            "source_ast_required": False, "rust_reference_required": False,
++            "rust_codegen_used": False, "c_codegen_used": False, "fallback_used": False,
++            "external_linker_used": False, "native_execution_qualified": False,
++            "backend_refinement_proved": False, "whole_language_soundness_proved": False,
++            "self_hosted": False, "final_loaded_image_validated": False,
++            "foreign_buffer_entrypoints_exposed": bool(image.foreign_buffer_exports),
++        },
++    }
++
++
++def build_program_aarch64_direct_with_native_inputs(document, output, *, kind="object", target=TARGET,
++                                 foreign_buffer_exports=()):
++    """Build the explicitly selected hosted AArch64 object profile."""
++    # Refuse unsupported profile combinations before parsing or publishing input.
++    if target != TARGET or kind != "object":
++        _reject("direct AArch64 publication requires --kind object and the Linux AArch64 target",
++                "E_HIA_PROGRAM_TARGET")
++    from .hia_program import verify_program
++    program = verify_program(document)
++    image = emit_program_aarch64_direct_with_native_inputs(program, target=target,
++                                       foreign_buffer_exports=foreign_buffer_exports)
++    return compile_program_aarch64_direct_with_native_inputs(image, program=program, output=output, kind=kind, target=target)
++
++
++# The main hosted API remains importable on its original non-POSIX hosts.
++# Executed-source custody is a POSIX-only boundary of the separate input profile.
++import os as _aarch64_registration_os
++if _aarch64_registration_os.name == "posix":
++    from .hia_loaded_source import register_loaded_module as _register_loaded_source
++    _register_loaded_source(__name__)
+--- main/tools/build_hia_scalar_leaf_native.py
++++ merged/tools/build_hia_scalar_leaf_native.py
+@@ -19,24 +19,69 @@
+ from tools.qualify_hia_selfhost_cli import inspect_executable
+ 
+ SOURCE = ROOT / "examples/hia_bootstrap/scalar_leaf_native.hepta"
+ 
+ 
++# Native cold reports cover native implementation inputs. The separate host
++# authoring receipt binds actual Git blobs; it never extends native authority.
++NATIVE_COLD_AUTHORING_FILES = (
++    "tools/build_hia_scalar_leaf_native.py",
++    "tools/build_hia_json_preflight.py",
++    "tools/hia_component_input_custody.py",
++    "tools/hia_native_cold_admission.py",
++    "tools/hia_release_contract.py",
++    "tools/hia_selfhost_contract.py",
++    "tools/hia_native_worker_source_authority.py",
++)
++
++
++def _capture_source_inputs(compiler_raw, cold_raw, admitted, names):
++    inputs = {name: (ROOT / name).read_bytes() for name in names}
++    pins = {name: sha256(raw).hexdigest() for name, raw in inputs.items()}
++    from tools.hia_native_cold_admission import SCHEMA as NATIVE_COLD_SCHEMA, read_json
++    report = read_json(cold_raw)
++    custody = None
++    if type(report) is dict and report.get("schema") == NATIVE_COLD_SCHEMA:
++        from tools.hia_component_input_custody import capture_component_custody
++        for name in NATIVE_COLD_AUTHORING_FILES:
++            if name not in inputs:
++                inputs[name] = (ROOT / name).read_bytes()
++        custody = capture_component_custody(compiler_raw, cold_raw, admitted, inputs, root=ROOT)
++    elif any(admitted.get(name) != pin for name, pin in pins.items()):
++        raise ValueError("native leaf sources differ from the admitted current cold source")
++    if current_sources() != admitted:
++        raise ValueError("native leaf source contract changed before compilation")
++    return inputs, pins, custody
++
++
++def _recheck_source_inputs(compiler_raw, cold_raw, admitted, inputs, custody):
++    if (any((ROOT / name).read_bytes() != raw for name, raw in inputs.items())
++            or current_sources() != admitted):
++        raise ValueError("native leaf build source custody changed")
++    if custody is not None:
++        from tools.hia_component_input_custody import verify_component_custody
++        verify_component_custody(custody, compiler_raw, cold_raw, admitted, inputs, root=ROOT)
++
++
+ def executable_source(source):
+     marker = b"v8 scalar_leaf_native\n"
+     if source.count(marker) != 1 or not source.split(b"\n", 1)[0].endswith(marker[:-1]):
+         raise ValueError("native leaf author source has an unexpected delivery header")
+     return source.replace(marker, b"v8 selfhost_exec\n", 1)
+ 
+ 
+-def build(output: Path, compiler: Path, cold_report: Path) -> Path:
++def build(output: Path, compiler: Path, cold_report: Path, *, kind=None) -> Path:
++    # Omitted kind retains the closed operator-manifest API. Component receipts
++    # require an explicit choice and are never promoted to operator selectors.
++    if kind is not None:
++        return build_component(output, compiler, cold_report, kind=kind)
+     compiler, cold_report, output = Path(compiler), Path(cold_report), Path(output)
+     compiler_raw, cold_raw, source = compiler.read_bytes(), cold_report.read_bytes(), SOURCE.read_bytes()
+     admitted = admit_cold_build(compiler_raw, cold_raw)
+     if admitted.get(SOURCE.relative_to(ROOT).as_posix()) != sha256(source).hexdigest():
+         raise ValueError("native leaf source differs from the admitted current cold source")
+-    bindings = {name: admitted[name] for name in SOURCE_FILES}
++    inputs, bindings, custody = _capture_source_inputs(compiler_raw, cold_raw, admitted, SOURCE_FILES)
+     exec_source = executable_source(source)
+     output.mkdir(mode=0o700)
+     image, flat_receipt = compile_stage(output, "leaf-producer-flat", compiler, source)
+     executable, exec_receipt = compile_stage(output, "leaf-producer-exec", compiler, exec_source,
+                                              output_extension=".elf")
+@@ -46,10 +91,11 @@
+     def recheck():
+         if (compiler.read_bytes() != compiler_raw or cold_report.read_bytes() != cold_raw
+                 or SOURCE.read_bytes() != source or image.read_bytes() != image_raw
+                 or executable.read_bytes() != executable_raw or current_sources() != admitted):
+             raise ValueError("native leaf build source, compiler, cold report or output changed")
++        _recheck_source_inputs(compiler_raw, cold_raw, admitted, inputs, custody)
+ 
+     recheck()
+     executable.chmod(0o500)
+     selection = producer_manifest_value(executable,
+         compiler_sha256=sha256(compiler_raw).hexdigest(),
+@@ -69,26 +115,103 @@
+         "claims": {"native_instruction_and_elf_producer": True,
+                    "python_emitter_used": False, "external_linker_used": False,
+                    "whole_compiler_soundness_proved": False,
+                    "payloads_require_independent_final_byte_proof": True,
+                    "mcp_profile_added": False}}
++    if custody is not None:
++        report["component_input_custody"] = custody
+     with (output / "build.json").open("x") as stream:
+         stream.write(json.dumps(report, sort_keys=True, indent=2) + "\n")
+     recheck()
+     with manifest.open("xb") as stream:
+         stream.write(manifest_raw)
+     recheck()
+     _Selection(manifest, sha256(manifest_raw).hexdigest()).check()
++    return manifest
++
++
++
++# Explicit component authoring retains its own source inventory and receipt.
++COMPONENTS = {"producer": ("scalar_leaf_native", "leaf-producer"),
++              "shared": ("scalar_leaf_shared", "leaf-linker")}
++COMPONENT_SOURCE_FILES = (
++    "hepta/hia_scalar_leaf_protocol.py",
++    "examples/hia_bootstrap/scalar_leaf_native.hepta",
++    "examples/hia_bootstrap/scalar_leaf_shared.hepta",
++    "tools/generate_hia_scalar_leaf_native.py",
++    "tools/hia_scalar_leaf_native_policy.py",
++    "tools/generate_hia_scalar_leaf_shared.py",
++    "tools/generate_hia_machine_encoding.py",
++    "tools/generate_hia_selfhost.py",
++    "tools/build_hia_scalar_leaf_native.py",
++)
++
++
++def component_executable_source(source, module="scalar_leaf_native"):
++    header, separator, body = source.partition(b"\n")
++    expected = b"hia-asm.v1 hepta.hia.program.v8 " + module.encode("ascii")
++    if header != expected or not separator or module not in {row[0] for row in COMPONENTS.values()}:
++        raise ValueError("native leaf author source has an unexpected delivery header")
++    return b"hia-asm.v1 hepta.hia.program.v8 selfhost_exec\n" + body
++
++
++def build_component(output: Path, compiler: Path, cold_report: Path, *, kind) -> Path:
++    if kind not in COMPONENTS:
++        raise ValueError("one explicit native leaf component is required")
++    output, compiler, cold_report = Path(output), Path(compiler), Path(cold_report)
++    compiler_raw, cold_raw = compiler.read_bytes(), cold_report.read_bytes()
++    admitted = admit_cold_build(compiler_raw, cold_raw)
++    inputs, source_pins, custody = _capture_source_inputs(
++        compiler_raw, cold_raw, admitted, COMPONENT_SOURCE_FILES)
++    module, label = COMPONENTS[kind]
++    source = inputs["examples/hia_bootstrap/" + module + ".hepta"]
++    exec_source = component_executable_source(source, module)
++    output.mkdir(mode=0o700)
++    image, flat_receipt = compile_stage(output, label + "-flat", compiler, source)
++    executable, exec_receipt = compile_stage(output, label + "-exec", compiler, exec_source,
++                                             output_extension=".elf")
++    image_raw, executable_raw = image.read_bytes(), executable.read_bytes()
++    inspection = inspect_executable(executable_raw)
++
++    def recheck():
++        if (compiler.read_bytes() != compiler_raw or cold_report.read_bytes() != cold_raw
++                or image.read_bytes() != image_raw or executable.read_bytes() != executable_raw
++                or any((ROOT / name).read_bytes() != data for name, data in inputs.items())
++                or current_sources() != admitted):
++            raise ValueError("native leaf build input or output changed")
++        _recheck_source_inputs(compiler_raw, cold_raw, admitted, inputs, custody)
++
++    recheck()
++    executable.chmod(0o500)
++    value = {"schema": "hepta.hia.native-leaf-component-build.v1", "component": kind,
++        "status": "BUILT_FROM_MATCHING_COLD_COMPILER",
++        "compiler_sha256": sha256(compiler_raw).hexdigest(),
++        "cold_report_sha256": sha256(cold_raw).hexdigest(), "source_sha256": source_pins,
++        "image_path": image.name, "image_sha256": sha256(image_raw).hexdigest(),
++        "image_bytes": len(image_raw), "executable_path": executable.name,
++        "executable_sha256": sha256(executable_raw).hexdigest(), "executable": inspection,
++        "flat_compile_receipt": flat_receipt, "exec_compile_receipt": exec_receipt,
++        "claims": {"native_component_emitted": True, "python_emitter_used": False,
++            "external_linker_used": False, "payloads_require_independent_final_byte_proof": True,
++            "agent_leaf_lifecycle_qualified": False, "whole_native_delivery_qualified": False}}
++    if custody is not None:
++        value["component_input_custody"] = custody
++    manifest = output / (kind + "-component-build.json")
++    with manifest.open("x") as stream:
++        stream.write(json.dumps(value, indent=2, sort_keys=True) + "\n")
++    recheck()
+     return manifest
+ 
+ 
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--compiler", type=Path, required=True)
+     parser.add_argument("--cold-report", type=Path, required=True)
+     parser.add_argument("--output", type=Path, required=True)
++    parser.add_argument("--kind", choices=COMPONENTS, default=None,
++                        help="explicit component build; omitted means the operator producer")
+     args = parser.parse_args()
+-    print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve()))
++    print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve(), kind=args.kind))
+ 
+ 
+ if __name__ == "__main__":
+     main()
+--- main/tools/generate_hia_scalar_module_object.py
++++ merged/tools/generate_hia_scalar_module_object.py
+@@ -8,10 +8,11 @@
+ from __future__ import annotations
+ import ast
+ from pathlib import Path
+ from hepta.hia_agent_assembly import render_assembly
+ from tools import generate_hia_selfhost as base
++from tools.hia_scalar_module_support import SUPPORT, CONSTANTS, WORDS
+ 
+ PROFILE = 'hia.scalar-module-slots.v1-linux-x86_64'
+ MAGIC = int.from_bytes(b'HIAMODC1', 'little')
+ MBASE = 1021888
+ IMPORTS = MBASE + 256
+@@ -715,11 +716,11 @@
+     return '\n    '.join(
+         f'emit_bytes(o, w, {int.from_bytes(raw[i:i+8], "little")}, {len(raw[i:i+8])})'
+         for i in range(0, len(raw), 8))
+ 
+ def source_program():
+-    original = base.source_program()
++    original = SUPPORT
+     original_nodes = ast.parse(original).body
+     definitions = {n.name: n for n in original_nodes}
+     if len(definitions) != len(original_nodes) or not all(isinstance(n, ast.FunctionDef) for n in original_nodes):
+         raise ValueError('original authoring definitions changed')
+     fragments = []
+@@ -733,12 +734,12 @@
+     own = own.replace('SECTION_NAMES_EMIT', _emissions(SECTION_NAMES))
+     for key in ('MBASE', 'IMPORTS', 'EXPORTS', 'MAGIC'):
+         own = own.replace(key, str(globals()[key]))
+     for key in ('FBASE', 'FSTRIDE', 'BBASE', 'BSTRIDE', 'VBASE', 'ARGS', 'FIXBASE',
+                 'CBASE', 'CSTATE', 'MAX_INSTRUCTIONS', 'MAX_CORE_NODES', 'MAX_RELOCATIONS'):
+-        own = own.replace(key, str(getattr(base, key)))
+-    for key, value in base.W.items():
++        own = own.replace(key, str(CONSTANTS[key]))
++    for key, value in WORDS.items():
+         own = own.replace('@' + key + '@', str(value))
+     text = own + '\n' + '\n'.join(fragments)
+     nodes = ast.parse(text).body
+     names = [n.name for n in nodes]
+     if len(names) != len(set(names)) or names[0] != 'compile':
+--- main/tests/test_hia_native_main_merge_profiles.py
++++ merged/tests/test_hia_native_main_merge_profiles.py
+@@ -0,0 +1,175 @@
++"""Compatibility controls for explicit main/native-input and leaf build APIs.
++
++These tests create host-produced A64 object bytes; they never execute them.
++The native leaf execution matrix stays in its existing matching-cold fixtures.
++"""
++from hashlib import sha256
++import json
++import os
++from pathlib import Path
++import tempfile
++import unittest
++from unittest.mock import patch
++
++from hepta.hia_program import verify_program, _VERIFIED_ADMISSION
++from hepta import hia_program_aarch64_direct as a64
++from hepta.object_symbols import inspect_object_symbols
++from tools import build_hia_scalar_leaf_native as leaf
++
++ROOT = Path(__file__).resolve().parents[1]
++SCALAR = ROOT / "examples/hia_safe_core/scalar_add.core.hepta"
++
++
++class AArch64SeparatedInputProfilesTests(unittest.TestCase):
++    def test_main_rejects_helpers_before_either_admission_route(self):
++        with tempfile.TemporaryDirectory() as directory:
++            target = Path(directory) / "unused.o"
++            with patch.dict(os.environ, {"HEPTA_HIA_CORE_ADMISSION_MANIFEST": "selected"}):
++                with patch("hepta.hia_program.verify_program",
++                           side_effect=AssertionError("Core admission ran")) as verify:
++                    with patch.object(a64, "emit_program_aarch64_direct_with_native_inputs",
++                                      side_effect=AssertionError("explicit route was selected")) as explicit:
++                        with self.assertRaisesRegex(a64.HIAProgramAArch64DirectRejected,
++                                                    "does not accept native helper selections"):
++                            a64.build_program_aarch64_direct(SCALAR.read_bytes(), target)
++                        verify.assert_not_called()
++                        explicit.assert_not_called()
++            self.assertEqual(list(Path(directory).iterdir()), [])
++
++    def test_v9_is_only_in_the_named_input_profile(self):
++        from tools.hia_word_memory_cases import owned_program
++        checked = verify_program(owned_program())
++        with self.assertRaisesRegex(a64.HIAProgramAArch64DirectRejected, "Core schema"):
++            a64.emit_program_aarch64_direct(checked)
++        result = a64.emit_program_aarch64_direct_with_native_inputs(checked)
++        self.assertIs(type(result), a64.HIAProgramAArch64NativeInputMachine)
++        self.assertEqual(result.profile, a64.NATIVE_INPUT_PROFILE)
++        self.assertNotEqual(result.profile, a64.PROFILE)
++        self.assertEqual(inspect_object_symbols(result.object_bytes, "ELF64", 183)["defined"],
++                         frozenset(result.exports))
++        identity = json.loads(result.input_execution_bytes)
++        self.assertIn("selectors", identity)
++        self.assertIn("native_helpers", identity)
++        self.assertEqual(identity["native_helper_semantics"],
++                         "operator-selected trusted code; actual mappings identified, not independently refined")
++
++    def test_same_core_bytes_do_not_make_profile_images_interchangeable(self):
++        checked = verify_program(json.loads(SCALAR.read_text()))
++        main = a64.emit_program_aarch64_direct(checked)
++        explicit = a64.emit_program_aarch64_direct_with_native_inputs(checked)
++        self.assertEqual(main.object_bytes, explicit.object_bytes)
++        self.assertEqual(main.text_bytes, explicit.text_bytes)
++        self.assertTrue(main.source_identity)
++        self.assertEqual(main.source_identity_scope, "main-declared-source-bytes.v1")
++        with tempfile.TemporaryDirectory() as directory:
++            target = Path(directory) / "unused.o"
++            for publisher, other in (
++                    (a64.compile_program_aarch64_direct, explicit),
++                    (a64.compile_program_aarch64_direct_with_native_inputs, main)):
++                with self.subTest(publisher=publisher.__name__):
++                    with self.assertRaisesRegex(a64.HIAProgramAArch64DirectRejected,
++                                                "exact AArch64 machine image"):
++                        publisher(other, program=checked, output=target)
++            self.assertEqual(list(Path(directory).iterdir()), [])
++
++    def test_explicit_publication_identifies_input_profile_and_keeps_execution_false(self):
++        checked = verify_program(json.loads(SCALAR.read_text()))
++        image = a64.emit_program_aarch64_direct_with_native_inputs(checked)
++        with tempfile.TemporaryDirectory() as directory:
++            target = Path(directory) / "explicit.o"
++            report = a64.compile_program_aarch64_direct_with_native_inputs(
++                image, program=checked, output=target)
++            self.assertEqual(target.read_bytes(), image.object_bytes)
++            self.assertEqual(report["input_profile"], a64.NATIVE_INPUT_PROFILE)
++            self.assertEqual(report["input_execution"], json.loads(image.input_execution_bytes))
++            self.assertNotIn("source_identity", report)
++            for key in ("self_hosted", "native_execution_qualified", "backend_refinement_proved",
++                        "whole_language_soundness_proved", "final_loaded_image_validated"):
++                self.assertIs(report["claims"][key], False)
++
++    def test_named_route_keeps_foreign_admission_and_target_refusals(self):
++        checked = verify_program(json.loads(SCALAR.read_text()))
++        token = _VERIFIED_ADMISSION.set(lambda *_a, **_k: checked)
++        try:
++            with self.assertRaisesRegex(a64.HIAProgramAArch64DirectRejected,
++                                        "caller-owned admission callable"):
++                a64.emit_program_aarch64_direct_with_native_inputs(checked)
++        finally:
++            _VERIFIED_ADMISSION.reset(token)
++        with self.assertRaisesRegex(a64.HIAProgramAArch64DirectRejected, "machine plans"):
++            a64.emit_program_aarch64_direct_with_native_inputs(checked, machine_plan={})
++        with self.assertRaisesRegex(a64.HIAProgramAArch64DirectRejected, "Linux AArch64"):
++            a64.emit_program_aarch64_direct_with_native_inputs(
++                checked, target="aarch64-linux-android")
++
++
++class LeafSeparatedBuildProfilesTests(unittest.TestCase):
++    def test_omitted_kind_does_not_select_component_or_create_output_on_cold_refusal(self):
++        with tempfile.TemporaryDirectory() as directory:
++            root = Path(directory)
++            compiler, cold, output = root / "compiler", root / "cold", root / "output"
++            compiler.write_bytes(b"not a compiler")
++            cold.write_bytes(b"{}")
++            with patch.object(leaf, "admit_cold_build", side_effect=ValueError("cold-refused")):
++                with patch.object(leaf, "build_component",
++                                  side_effect=AssertionError("component selected")) as component:
++                    with self.assertRaisesRegex(ValueError, "cold-refused"):
++                        leaf.build(output, compiler, cold)
++                    component.assert_not_called()
++            self.assertFalse(output.exists())
++
++    def test_component_kind_is_explicit_and_unsupported_kind_refuses_before_io(self):
++        output, compiler, cold = Path("/unused/output"), Path("/unused/compiler"), Path("/unused/cold")
++        for kind in ("producer", "shared"):
++            with self.subTest(kind=kind), patch.object(leaf, "build_component",
++                    return_value=Path(kind + "-component-build.json")) as component:
++                self.assertEqual(leaf.build(output, compiler, cold, kind=kind),
++                                 Path(kind + "-component-build.json"))
++                component.assert_called_once_with(output, compiler, cold, kind=kind)
++        with self.assertRaisesRegex(ValueError, "one explicit native leaf component"):
++            leaf.build(output, compiler, cold, kind="operator-or-component")
++
++    def test_component_receipt_cannot_select_the_operator_producer(self):
++        from hepta.hia_scalar_leaf_native import _Selection
++        value = {"schema": "hepta.hia.native-leaf-component-build.v1",
++                 "component": "producer", "status": "BUILT_FROM_MATCHING_COLD_COMPILER"}
++        raw = (json.dumps(value, sort_keys=True) + "\n").encode()
++        with tempfile.TemporaryDirectory() as directory:
++            path = Path(directory) / "producer-component-build.json"
++            path.write_bytes(raw)
++            with self.assertRaisesRegex(ValueError, "missing or unknown fields"):
++                _Selection(path, sha256(raw).hexdigest())
++
++    def test_component_delivery_keeps_exact_header_and_default_legacy_check(self):
++        for module in ("scalar_leaf_native", "scalar_leaf_shared"):
++            source = ("hia-asm.v1 hepta.hia.program.v8 " + module + "\nbody\n").encode()
++            self.assertEqual(leaf.component_executable_source(source, module),
++                             b"hia-asm.v1 hepta.hia.program.v8 selfhost_exec\nbody\n")
++            for bad in (b"prefix " + source, source.replace(b"program.v8", b"program.v9", 1),
++                        source.split(b"\n", 1)[0]):
++                with self.assertRaisesRegex(ValueError, "unexpected delivery header"):
++                    leaf.component_executable_source(bad, module)
++        repeated = (b"hia-asm.v1 hepta.hia.program.v8 scalar_leaf_native\n"
++                    b"v8 scalar_leaf_native\n")
++        with self.assertRaisesRegex(ValueError, "unexpected delivery header"):
++            leaf.executable_source(repeated)
++
++
++class ScalarModuleSupportBoundaryTests(unittest.TestCase):
++    def test_module_support_does_not_reenter_recursive_compiler_source_author(self):
++        from tools import generate_hia_scalar_module_object as module
++        with patch.object(module.base, "source_program",
++                          side_effect=AssertionError("recursive source author entered")):
++            first = module.source_program()
++            self.assertEqual(first, module.source_program())
++        self.assertIn("def check_calls(", first)
++        self.assertIn("def function_start(", first)
++        self.assertEqual(module.PROFILE, "hia.scalar-module-slots.v1-linux-x86_64")
++        self.assertEqual(module.NAMESPACE_PREFIX, b".hia_slots_v1_effect0.")
++        self.assertEqual(module.CONSTANTS["MAX_CORE_NODES"], 262144)
++        self.assertEqual(module.CONSTANTS["MAX_INSTRUCTIONS"], 8192)
++        self.assertEqual(module.CONSTANTS["MAX_RELOCATIONS"], 12000)
++
++
++if __name__ == "__main__":
++    unittest.main()

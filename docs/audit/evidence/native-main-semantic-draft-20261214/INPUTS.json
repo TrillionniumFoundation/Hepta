@@ -1,0 +1,278 @@
+{
+  "schema": "hepta.audit.native-main-semantic-inputs.v1",
+  "base": "4eb5d1242f49745f5bceb2134e2db5f189952478",
+  "main": "dafd797f12c3175241d5977166a243db51b2cea7",
+  "candidate": "b3ab7392cb1e4c833d94deca45d2e58bf9147f16",
+  "source_inputs": [
+    {
+      "path": "hepta/hia_program_aarch64_direct.py",
+      "side": "base",
+      "mode": "100644",
+      "sha": "d7a8972a33d9f1e554c64982922a492137367505",
+      "size": 38043,
+      "type": "blob",
+      "sha256": "7cc58146527317fd47034096e44ddd550ade661d8f6d604d10c0b5e698bd9128",
+      "match": true
+    },
+    {
+      "path": "hepta/hia_program_aarch64_direct.py",
+      "side": "main",
+      "mode": "100644",
+      "sha": "672ec975523655b231dc92efc588d10cfe2479fb",
+      "size": 38237,
+      "type": "blob",
+      "sha256": "dffc44acc26d74b460303c8a4ec59c68ac063245ee1c12ae2590d1d88455bfd4",
+      "match": true
+    },
+    {
+      "path": "hepta/hia_program_aarch64_direct.py",
+      "side": "candidate",
+      "mode": "100644",
+      "sha": "3715e067d087dc2074441ca21a6c3f2a5d76db80",
+      "size": 40225,
+      "type": "blob",
+      "sha256": "743260f229a6c25e7924589b8b9a95bfbefc02abfdf7875323a953db3e6fc182",
+      "match": true
+    },
+    {
+      "path": "tools/build_hia_scalar_leaf_native.py",
+      "side": "main",
+      "mode": "100644",
+      "sha": "5e4d652962b8bb6a9124f4df671d1aea2827522e",
+      "size": 4645,
+      "type": "blob",
+      "sha256": "d824e6b79017eb7b5406ffce2919018b04f3f2859d15e1acdba52462374aaf61",
+      "match": true
+    },
+    {
+      "path": "tools/build_hia_scalar_leaf_native.py",
+      "side": "candidate",
+      "mode": "100644",
+      "sha": "081177ed677120f23ec2fb3e7ddc20dcbca2c929",
+      "size": 5223,
+      "type": "blob",
+      "sha256": "91fda1d47707872b843b8dc98223f996e18cc981360b41c43bf64ba813c9d600",
+      "match": true
+    },
+    {
+      "path": "tools/generate_hia_scalar_module_object.py",
+      "side": "main",
+      "mode": "100644",
+      "sha": "159ba29ac5ec5f616f63298d2b163e6c84cf7cef",
+      "size": 24969,
+      "type": "blob",
+      "sha256": "6929a228666a38ef98ce77039702d847b9af31dee8e84c8f329a5e4e219127e9",
+      "match": true
+    },
+    {
+      "path": "tools/generate_hia_scalar_module_object.py",
+      "side": "candidate",
+      "mode": "100644",
+      "sha": "31c1376ec0727b8bd89bd7a4aefc8549a7a1bd88",
+      "size": 25020,
+      "type": "blob",
+      "sha256": "0b6170a442286b0193a5d3084b5433835725ac1af0db0ea435825c8a7a1b7999",
+      "match": true
+    }
+  ],
+  "dependencies": {
+    "tools/hia_scalar_module_support.py": {
+      "git_blob": "2fc7d173fc95a3d54936cc3291bce953b679c84c",
+      "bytes": 34917,
+      "sha256": "845e2352a9380108ff7f04c46bc9b9a10a57e27893bb7696c81bc636b04124a1"
+    },
+    "tools/hia_component_input_custody.py": {
+      "git_blob": "d93859e593990bf2d990996e6383b98739d64142",
+      "bytes": 12165,
+      "sha256": "8722c25773cf8aaff85743b4dd88e8b155cf24e272846fd1d99566df5e03c43e"
+    }
+  },
+  "caller_migration": [
+    {
+      "path": "tests/hia_aarch64_direct_development_controls.py",
+      "git_blob": "770166b165ce508773176823d02e056dc4782dfb",
+      "rows": [
+        {
+          "line": 25,
+          "text": "from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct, TARGET, PROFILE"
+        },
+        {
+          "line": 95,
+          "text": "        first = emit_program_aarch64_direct(checked)"
+        },
+        {
+          "line": 96,
+          "text": "        self.assertEqual(first, emit_program_aarch64_direct(verify_program(checked.canonical_bytes)))"
+        },
+        {
+          "line": 98,
+          "text": "        self.assertEqual((first.target, first.profile), (TARGET, PROFILE))"
+        },
+        {
+          "line": 102,
+          "text": "                emit_program_aarch64_direct(checked, **kwargs)"
+        },
+        {
+          "line": 104,
+          "text": "            emit_program_aarch64_direct(replace(checked, canonical_bytes=b\"{}\"))"
+        },
+        {
+          "line": 118,
+          "text": "from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct"
+        },
+        {
+          "line": 119,
+          "text": "image=emit_program_aarch64_direct(verify_program(json.loads(sys.argv[1])))"
+        },
+        {
+          "line": 137,
+          "text": "                emit_program_aarch64_direct(verify_program(document))"
+        },
+        {
+          "line": 154,
+          "text": "            image = emit_program_aarch64_direct(verify_program(document))"
+        },
+        {
+          "line": 255,
+          "text": "        runner = A64Emulator(emit_program_aarch64_direct(checked).object_bytes)"
+        }
+      ]
+    },
+    {
+      "path": "tests/hia_aarch64_direct_emulator.py",
+      "git_blob": "77c8743557dd1616c30e66950767be744c1f08bb",
+      "rows": []
+    },
+    {
+      "path": "tests/hia_aarch64_direct_resource_controls.py",
+      "git_blob": "cf1bc2953e4011b5f43de97962f7cf6c94254732",
+      "rows": [
+        {
+          "line": 20,
+          "text": "from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct"
+        },
+        {
+          "line": 28,
+          "text": "    def test_input_execution_is_separate_from_declared_source_identity(self):"
+        },
+        {
+          "line": 29,
+          "text": "        image = emit_program_aarch64_direct(verify_program(minimal_document()))"
+        },
+        {
+          "line": 30,
+          "text": "        route = json.loads(image.input_execution_bytes)"
+        },
+        {
+          "line": 31,
+          "text": "        self.assertIs(type(image.input_execution_bytes), bytes)"
+        },
+        {
+          "line": 39,
+          "text": "        self.assertEqual(image.source_identity_scope,"
+        },
+        {
+          "line": 50,
+          "text": "                emit_program_aarch64_direct(checked)"
+        },
+        {
+          "line": 58,
+          "text": "from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct"
+        },
+        {
+          "line": 61,
+          "text": "first=emit_program_aarch64_direct(checked)"
+        },
+        {
+          "line": 66,
+          "text": "    emit_program_aarch64_direct(checked)"
+        },
+        {
+          "line": 98,
+          "text": "        cls.image = emit_program_aarch64_direct(cls.checked)"
+        },
+        {
+          "line": 151,
+          "text": "        image = emit_program_aarch64_direct(checked)"
+        },
+        {
+          "line": 195,
+          "text": "            image = emit_program_aarch64_direct(checked)"
+        }
+      ]
+    },
+    {
+      "path": "tests/test_hia_aarch64_codegen_closure.py",
+      "git_blob": "626e9d94e3db56fe3d51f0ee18cfd0aa557c56d1",
+      "rows": [
+        {
+          "line": 19,
+          "text": "                  \"source_identity_before\": copy.deepcopy(identity), \"source_identity_after\": copy.deepcopy(identity),"
+        },
+        {
+          "line": 22,
+          "text": "                  \"profile\": copy.deepcopy(base.EXPECTED_PROFILE),"
+        },
+        {
+          "line": 23,
+          "text": "                  \"execution_profile\": copy.deepcopy(base.EXPECTED_EXECUTION_PROFILE)}"
+        },
+        {
+          "line": 37,
+          "text": "            report[\"source_identity_before\"].update(change)"
+        }
+      ]
+    },
+    {
+      "path": "tests/test_hia_aarch64_main.py",
+      "git_blob": "f3edb5b3b38c5381c26157d315e86fb8b7afe365",
+      "rows": [
+        {
+          "line": 12,
+          "text": "from hepta.hia_program_aarch64_direct import ("
+        },
+        {
+          "line": 13,
+          "text": "    emit_program_aarch64_direct, HIAProgramAArch64DirectRejected, TARGET, PROFILE)"
+        },
+        {
+          "line": 39,
+          "text": "                first = emit_program_aarch64_direct(checked)"
+        },
+        {
+          "line": 40,
+          "text": "                self.assertEqual(first, emit_program_aarch64_direct(checked))"
+        },
+        {
+          "line": 41,
+          "text": "                self.assertEqual(first.profile, PROFILE)"
+        }
+      ]
+    },
+    {
+      "path": "tests/test_hia_aarch64_source_distribution.py",
+      "git_blob": "38e8a5566e176aeb91a0d986bd38824061b88402",
+      "rows": []
+    },
+    {
+      "path": "tests/test_hia_aarch64_target_selfbootstrap.py",
+      "git_blob": "e290417c775cb9340c500db4253aab0854487bfa",
+      "rows": [
+        {
+          "line": 41,
+          "text": "                \"profile\": copy.deepcopy(observer.EXPECTED_PROFILE),"
+        },
+        {
+          "line": 42,
+          "text": "                \"execution_profile\": copy.deepcopy(observer.EXPECTED_EXECUTION_PROFILE)}"
+        }
+      ]
+    }
+  ],
+  "qualification": {
+    "source_only": true,
+    "merged_source_imported": false,
+    "native_executed": false,
+    "tests_executed": false
+  }
+}
