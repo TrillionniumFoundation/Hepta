@@ -43,6 +43,16 @@ def _author_ast(raw):
             self.reverse = reverse
             self.values = {value: key for key, value in changes.items()} if reverse else changes
             self.literals, self.imports, self.attributes = 0, 0, 0
+            self.history_readers = 0
+        def visit_Call(self, node):
+            prior = 'original_history(read_source)'
+            selected = 'original_history(leaf._frontend_history_reader(read_source, selected))'
+            before, after = (selected, prior) if self.reverse else (prior, selected)
+            if ast.dump(node, include_attributes=False) == ast.dump(
+                    ast.parse(before, mode='eval').body, include_attributes=False):
+                self.history_readers += 1
+                return ast.copy_location(ast.parse(after, mode='eval').body, node)
+            return self.generic_visit(node)
         def visit_Constant(self, node):
             if type(node.value) is str and node.value in self.values:
                 node.value = self.values[node.value]
@@ -64,7 +74,7 @@ def _author_ast(raw):
     chosen = deepcopy(first)
     selected = Select()
     chosen = selected.visit(chosen)
-    if (selected.literals, selected.imports, selected.attributes) != (5, 1, 1):
+    if selected.history_readers != 1 or (selected.literals, selected.imports, selected.attributes) != (5, 1, 1):
         raise ValueError('complete early-author selection inventory differs')
     guard = chosen.body[0].body[2]
     if not isinstance(guard, ast.If) or not isinstance(guard.body[0], ast.Raise):
@@ -76,7 +86,7 @@ def _author_ast(raw):
         raise ValueError('early-author source admission changed')
     inverse = Select(True)
     restored = inverse.visit(restored)
-    if (inverse.literals, inverse.imports, inverse.attributes) != (5, 1, 1) or ast.dump(restored, include_attributes=False) != ast.dump(first, include_attributes=False):
+    if inverse.history_readers != 1 or (inverse.literals, inverse.imports, inverse.attributes) != (5, 1, 1) or ast.dump(restored, include_attributes=False) != ast.dump(first, include_attributes=False):
         raise ValueError('complete original early-author AST inverse differs')
     return ast.fix_missing_locations(chosen)
 
@@ -122,7 +132,7 @@ def _author_entry():
         selected = leaf.relation(read_source)
         leaf._parent(parent, read_source)
         actual.update(leaf=leaf, selected=selected)
-        result = original_history(read_source)
+        result = original_history(leaf._frontend_history_reader(read_source, selected))
         result.native_continuation_source_selection = {'scope': 'ACTUAL_CONTINUATION_SOURCES_WITH_RETAINED_STAGE38_AND_WORKSPACE_COMPARISON', 'source_composition': leaf._relation_pin(), 'catalog': selected['source_relations'][leaf.CATALOG], 'owner': selected['source_relations'][leaf.OWNER], 'retained_workspace_comparison': result.scalar_workspace_source_selection, 'complete_inverse_and_forward_replay_verified': True, 'physical_capture_rows_rewritten': False, 'historical_qualification_transferred': False, 'native_executed': False, 'whole_native_distribution_qualified': False}
         return result
 
@@ -200,6 +210,23 @@ def relation(read):
     result = dict(selected.spec, source_relations=selected.spec['author_relations'])
     selected.verify()
     return result
+
+
+def _frontend_history_reader(read_source, selected):
+    """Replay the registered dependency predecessor only inside the inherited reader."""
+    def retained(name):
+        raw = read_source(name)
+        if name != DEPENDENCIES:
+            return raw
+        row = selected['source_relations'][name]
+        require(row['before'] == source.pair(workspace.PINS['dependencies'])
+                and source.pin(raw) == row['after'],
+                'complete captured frontend dependency endpoint differs')
+        original = predecessor(raw, name, selected)
+        require(source.pin(original) == row['before'],
+                'complete frontend dependency predecessor differs')
+        return original
+    return retained
 
 
 def _catalog_pins():
