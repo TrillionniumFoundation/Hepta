@@ -984,6 +984,7 @@ class WorkerReportNativeTests(unittest.TestCase):
             CONTINUATION_BUILD_FILES, DISCOVERY_FILES, EMITTER_BUILD_FILES,
             EXECUTION_OBSERVATION_BUILD_FILES, MACHINE_OBJECT_BUILD_FILES,
             NATIVE_SOURCE_FILES, PUBLICATION_BUILD_FILES, SOURCE_BUILD_FILES,
+            SCALAR_LEAF_BUILD_FILES, OBJECT_VALIDATION_FILES,
         )
 
         directory = self.folder / 'wheel-case'; directory.mkdir()
@@ -995,7 +996,8 @@ class WorkerReportNativeTests(unittest.TestCase):
         names = {'setup.py', 'pyproject.toml', 'MANIFEST.in', *('docs/' + name for name in DISCOVERY_FILES),
                  *NATIVE_SOURCE_FILES, *PUBLICATION_BUILD_FILES, *SOURCE_BUILD_FILES, *COMPILER_BUILD_FILES,
                  *BACKEND_BUILD_FILES, *EMITTER_BUILD_FILES, *BYTE_WRAPPER_BUILD_FILES, *MACHINE_OBJECT_BUILD_FILES,
-                 *EXECUTION_OBSERVATION_BUILD_FILES, *CONTINUATION_BUILD_FILES}
+                 *EXECUTION_OBSERVATION_BUILD_FILES, *CONTINUATION_BUILD_FILES,
+                 *SCALAR_LEAF_BUILD_FILES, *OBJECT_VALIDATION_FILES}
         names.update(line.removeprefix('include ') for line in manifest.read_text().splitlines()
                      if line.startswith('include '))
         for name in names:

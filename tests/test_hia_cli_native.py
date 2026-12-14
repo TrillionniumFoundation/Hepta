@@ -285,6 +285,39 @@ class CliNativeTests(unittest.TestCase):
         self.assertEqual(actual, expected, (argv, variables))
         return actual
 
+    def _assert_selected_build_refused_before_input(self, argv, message):
+        from importlib import import_module
+        names = (
+            "hepta.hia_program_tools.read_bounded",
+            "hepta.hia_program.verify_program",
+            "hepta.hia_core_api.verify_core",
+            "hepta.hia_program_native.build_program_machine",
+            "hepta.hia_program_aarch64_direct.build_program_aarch64_direct",
+            "hepta.hia_program_aarch64_direct.emit_program_aarch64_direct",
+            "hepta.hia_arm64_scalar.build_macos_arm64_scalar_object",
+            "hepta.hia_arm64_scalar.emit_macos_arm64_scalar_object",
+            "hepta.hia_android_arm64_scalar.build_android_arm64_scalar_object",
+            "hepta.hia_android_arm64_scalar.emit_android_arm64_scalar_object",
+        )
+        # Resolve every module before installing mocks: lazy imports must not
+        # retain a mocked admission or emission alias after this control ends.
+        targets = [(name, import_module(name.rsplit(".", 1)[0]), name.rsplit(".", 1)[1])
+                   for name in names]
+        with ExitStack() as stack:
+            controls = [stack.enter_context(patch.object(module, attribute,
+                side_effect=AssertionError("refused build entered " + name)))
+                for name, module, attribute in targets]
+            actual = entry_outcome(argv, self.manifest)
+            for control in controls:
+                control.assert_not_called()
+        self.assertEqual(actual[0], ("return", 2), actual)
+        self.assertEqual(json.loads(actual[1]), {
+            "ok": False, "status": "error",
+            "diagnostics": [{"code": "E_DRIVER", "message": message, "phase": "driver"}],
+        })
+        self.assertEqual(actual[2], "")
+        return actual
+
     def test_selfhost_options_errors_and_complete_argv_preserve_current_entry(self):
         missing = str(self.folder / 'not-a-source.core.hepta')
         prefix = ['build', missing, '-o', str(self.folder / 'not-published.o')]
@@ -359,6 +392,46 @@ class CliNativeTests(unittest.TestCase):
         self.assertEqual(actual, expected)
         self.assertEqual(actual[0], ("return", 2), actual)
         self.assertFalse(target.exists())
+
+    def test_explicit_target_parsing_keeps_selected_arm_emission_refused(self):
+        from tests.test_hia_arm64_scalar import scalar_document
+        from hepta.hia_core_api import BUILD_TARGETS
+        source = self.folder / 'target-selection.core.hepta'
+        source.write_text(json.dumps(scalar_document()))
+        for target in BUILD_TARGETS:
+            for tail in (['--target', target], ['--target=' + target], ['--t', target]):
+                backend = ['--backend', 'aarch64-direct'] if target == 'aarch64-unknown-linux-gnu' else []
+                self.assert_parse_same(['build', str(source), '-o', 'not-published.o'] + backend + tail)
+        self.assert_parse_same(['build', str(source), '-o', 'not-published.o',
+                                '--target', 'aarch64-unknown-freebsd'])
+        for target in BUILD_TARGETS[1:]:
+            output = self.folder / (target + '-selected-refused.o')
+            argv = ['build', str(source), '-o', str(output), '--backend', 'native', '--target', target]
+            # Explicit native/x86-64 selection rejects a target mismatch
+            # before reading the input or invoking any native helper.
+            with self.subTest(target=target), patch.dict(os.environ, environment(), clear=True):
+                if target == 'aarch64-unknown-linux-gnu':
+                    # This target has an earlier coupled argument rule in the
+                    # native continuation; compare both complete entry paths.
+                    with patch('hepta.hia_program_tools.read_bounded',
+                               side_effect=AssertionError('refused build read input')), \
+                            patch.object(CliSession, '_effect',
+                                         side_effect=AssertionError('refused build emitted an effect')):
+                        expected = entry_outcome(argv)
+                        actual = entry_outcome(argv, self.manifest)
+                    self.assertEqual(actual, expected)
+                    self.assertEqual(actual[0], ('exit', 2))
+                    self.assertEqual(actual[1], '')
+                    self.assertIn('requires --backend selfhost or aarch64-direct', actual[2])
+                else:
+                    actual = self._assert_selected_build_refused_before_input(
+                        argv, 'the selected backend requires target x86_64-unknown-linux-gnu')
+            self.assertFalse(output.exists())
+            self.observations.append({'test': self.id(), 'target': target, 'actual': actual,
+                                      'selected_native_cli_used': True,
+                                      'refusal': 'backend_target_mismatch',
+                                      'input_read': False, 'core_admitted': False,
+                                      'arm_code_emitted': False, 'fallback_used': False})
 
     def test_hia_continuation_routes_selfhost_without_entering_direct_emitter(self):
         from tests.test_hia_agent_entry import fixture
@@ -587,17 +660,25 @@ class CliNativeTests(unittest.TestCase):
                     self.assertFalse(output.exists())
                     if backend == "native":
                         self.assertEqual(entry_outcome(argv, self.manifest), expected)
+        helper_errors = {
+            "aarch64-direct": "E_HIA_PROGRAM_AARCH64_DIRECT",
+            "macos-arm64-scalar-object-hosted": "E_HIA_MACOS_ARM64_SCALAR",
+            "android-arm64-scalar-object-hosted": "E_HIA_ANDROID_ARM64_SCALAR",
+        }
         for backend, target in cases[1:]:
             output = folder / (backend + "-selected.o")
             argv = ["build", str(source), "-o", str(output),
                     "--backend", backend, "--target", target]
             with self.subTest(backend=backend, refusal="native helper selection"), \
                     patch.dict(os.environ, environment(), clear=True):
-                actual = entry_outcome(argv, self.manifest)
-                self.assertEqual(actual[0], ("return", 2), actual)
-                self.assertIn("does not accept native helper selections", actual[1])
-                self.assertIn(SELECTOR, actual[1])
+                actual = self._assert_selected_build_refused_before_input(
+                    argv, helper_errors[backend] +
+                    ": this hosted profile does not accept native helper selections: " + SELECTOR)
                 self.assertFalse(output.exists())
+                self.observations.append({"test": self.id(), "backend": backend,
+                    "target": target, "actual": actual, "refusal": "selected_native_helper",
+                    "input_read": False, "core_admitted": False,
+                    "arm_code_emitted": False, "fallback_used": False})
             argv += ["--selfhost-manifest", "compiler.json",
                      "--selfhost-manifest-sha256", "d" * 64]
             with self.subTest(backend=backend, refusal="selfhost pins"), \
@@ -894,6 +975,7 @@ class CliNativeTests(unittest.TestCase):
                 with (patch.dict(os.environ, environment(), clear=True),
                       patch.object(hia_program_tools, "read_bounded", return_value=b"opaque"),
                       patch.object(hia_program, "verify_program", return_value=object()),
+                      patch("hepta.hia_core_api.verify_core", return_value=object()),
                       patch.object(hia_agent_assembly, "diagnose_assembly", return_value=result),
                       patch.object(hia_program_native, "build_program_machine", return_value=result),
                       patch.object(cli, "output_json", output)):

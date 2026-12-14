@@ -318,10 +318,10 @@ class Arm64EncodingNativeTests(unittest.TestCase):
             cls.folder = Path(cls.temporary.name)
         if cold:
             from tools.build_hia_arm64_encoding import build
-            report = json.loads(Path(cold).read_bytes())
-            nested = json.loads(Path(report['nested_report']).read_bytes())
-            compiler = Path(nested['generations'][-1]['produced_image'])
-            cls.manifest = build(cls.folder / 'qualified', compiler, Path(cold))
+            from tools.hia_cold_compiler import read_cold_build_inputs
+            cold_inputs = read_cold_build_inputs(Path(cold))
+            cls.manifest = build(cls.folder / 'qualified', cold_inputs.compiler, Path(cold))
+            cold_inputs.unchanged()
             cls.scope = 'MATCHING_SOURCE_COLD_BUILD'
         else:
             cls.manifest = Path(development).resolve(strict=True)

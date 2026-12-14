@@ -311,11 +311,12 @@ class Arm64ObjectContainerNativeTests(unittest.TestCase):
         if cold:
             from tools.build_hia_arm64_encoding import build as build_encoding
             from tools.build_hia_arm64_object_container import build as build_container
-            report = json.loads(Path(cold).read_bytes())
-            nested = json.loads(Path(report['nested_report']).read_bytes())
-            compiler = Path(nested['generations'][-1]['produced_image'])
+            from tools.hia_cold_compiler import read_cold_build_inputs
+            cold_inputs = read_cold_build_inputs(Path(cold))
+            compiler = cold_inputs.compiler
             cls.encoding_manifest = build_encoding(cls.folder / 'qualified-encoding', compiler, Path(cold))
             cls.container_manifest = build_container(cls.folder / 'qualified-container', compiler, Path(cold))
+            cold_inputs.unchanged()
             cls.scope = 'MATCHING_SOURCE_COLD_BUILD'
         else:
             selection = json.loads(Path(development).read_bytes())

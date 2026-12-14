@@ -58,12 +58,12 @@ def invoke(entry,source,capacity=LIMIT,fill=0,initializer=None,edits=(),include_
     initialized=None
     if initializer is not None:
         initialized=initializer(s,len(source),o,capacity,w,workspace_size)
-    table_before=w.raw[TABLE_START:TABLE_END]
+    table_before=bytes(memoryview(w).cast("B")[TABLE_START:TABLE_END])
     for offset,value in edits:
         if not TABLE_START<=offset<TABLE_END or not 0<=value<=255:
             raise ValueError("initialization-contract fixture edit outside table")
         w[offset]=bytes([value])
-    observed_table=w.raw[TABLE_START:TABLE_END]
+    observed_table=bytes(memoryview(w).cast("B")[TABLE_START:TABLE_END])
     started=time.monotonic_ns()
     result=entry(s,len(source),o,capacity,w,workspace_size)
     elapsed=time.monotonic_ns()-started

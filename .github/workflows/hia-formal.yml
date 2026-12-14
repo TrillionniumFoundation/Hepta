@@ -51,6 +51,23 @@ jobs:
             tests.test_hia_scalar_leaf \
             tests.test_hia_scalar_leaf_immediates \
             tests.test_hia_selfhost_scalar_shared
+      - name: Explicit v8 leaf projection with original-input counterexample replay
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_v8_leaf_translation.V8LeafSmtTests
+      - name: Independent supplied ARM64 scalar object semantics without execution
+        env:
+          HEPTA_HIA_ARM64_VALIDATION_EVIDENCE: ${{ runner.temp }}/hia-arm64-object-validation
+        run: |
+          set -eu
+          mkdir "$HEPTA_HIA_ARM64_VALIDATION_EVIDENCE"
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_object_validation
+      - name: Explicit Agent ARM64 proof through the actual bounded public CLI
+        env:
+          HEPTA_HIA_ARM64_AGENT_PROOF_EVIDENCE: ${{ runner.temp }}/hia-arm64-agent-object-proof
+        run: |
+          set -eu
+          python -m pip install jsonschema==4.26.0
+          mkdir "$HEPTA_HIA_ARM64_AGENT_PROOF_EVIDENCE"
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_arm64_object_proof
       - name: Replay matching native cold and build required proof helpers
         run: |
           set -euo pipefail
@@ -106,3 +123,5 @@ jobs:
             ${{ runner.temp }}/hia-formal-cold*
             ${{ runner.temp }}/formal-native-decoder/
             ${{ runner.temp }}/formal-native-cnf/
+            ${{ runner.temp }}/hia-arm64-object-validation/
+            ${{ runner.temp }}/hia-arm64-agent-object-proof/

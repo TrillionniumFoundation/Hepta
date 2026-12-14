@@ -89,9 +89,18 @@ def read_history(root=ROOT):
     return sources
 
 
+def original_compiler_source(root=ROOT):
+    """Return the complete exact v8 witness through its offline Git proof.
+
+    The current compiler may evolve; it never substitutes for this historical
+    subject, and observing this subject transfers no current qualification.
+    """
+    return read_history(root)['examples/hia_bootstrap/selfhost.hepta']
+
+
 def original_functions(root=ROOT):
     from hepta.hia_agent_assembly import assemble_program
-    source = read_history(root)['examples/hia_bootstrap/selfhost.hepta']
+    source = original_compiler_source(root)
     program = assemble_program(source).as_dict()
     return {fn['name']: fn for fn in program['functions']}
 

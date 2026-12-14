@@ -8,7 +8,7 @@ import unittest
 from hepta.hia_agent_assembly import assemble_program,render_assembly
 from tools import generate_hia_selfhost as legacy
 from tools import generate_hia_selfhost_keyword_modules as candidate
-from tools.hia_selfhost_keyword_cases import lookup_source,values
+from tools.hia_selfhost_keyword_current_cases import lookup_source,values
 from tools.hia_selfhost_limits import MAX_FUNCTIONS,MAX_BLOCKS,MAX_INSTRUCTIONS
 
 
@@ -37,7 +37,9 @@ class KeywordModuleSourceTests(unittest.TestCase):
                 position+=48
         self.assertEqual(position,candidate.TABLE_END)
         self.assertEqual(actual,{word.encode("ascii"):token for word,token in legacy.W.items()})
-        self.assertEqual(set(actual.values()),set(range(300,398)))
+        self.assertEqual(set(actual.values()),set(range(300,406)))
+        self.assertEqual(candidate.KEYWORD_PROFILE,"selfhost-keyword-modules-v2-linux-x86_64")
+        self.assertEqual(candidate.LAYOUT_VERSION,2)
 
     def test_existing_maximal_regions_do_not_overlap_table(self):
         previous_end=0
@@ -47,8 +49,9 @@ class KeywordModuleSourceTests(unittest.TestCase):
                 self.assertLessEqual(start+size,candidate.TABLE_START)
             previous_end=start+size
         self.assertEqual(previous_end,candidate.TABLE_START)
-        self.assertEqual(candidate.TABLE_END-candidate.TABLE_START,5296)
-        self.assertEqual(candidate.LIMIT-candidate.TABLE_END,26688)
+        self.assertEqual((candidate.TABLE_START,candidate.TABLE_END),(1035032,1040712))
+        self.assertEqual(candidate.TABLE_END-candidate.TABLE_START,5680)
+        self.assertEqual(candidate.LIMIT-candidate.TABLE_END,7864)
 
     def test_only_entry_keyword_and_scanner_call_change(self):
         self.assertEqual([n.name for n in self.original],[n.name for n in self.variant])
@@ -112,6 +115,261 @@ class KeywordModuleSourceTests(unittest.TestCase):
         self.assertEqual(inventory[b"x"*32],0)
         self.assertEqual(inventory[b"x"*33],0)
         self.assertEqual(inventory[b"fn\0"],0)
+
+
+    def test_phase_activity_distinguishes_native_exit_from_pending_archive(self):
+        import json
+        from concurrent.futures import Future, ThreadPoolExecutor
+        from tempfile import TemporaryDirectory
+        from threading import Event
+        from unittest.mock import patch
+        from tools import qualify_hia_selfhost_keyword_bundle as module
+        with TemporaryDirectory() as temporary:
+            root=Path(temporary)
+            activity=module._PhaseActivity(root,"multi","original","0"*64)
+            for stage,fields in (
+                ("worker_started",{}),("child_started",{"child_pid":12345}),
+                ("native_finished",{"child_pid":12345,"returncode":0}),
+                ("validating",{}),("archive_wait",{})):
+                activity.record(stage,**fields)
+            waiting=json.loads(activity.path.read_bytes())
+            self.assertEqual(waiting["current_stage"],"archive_wait")
+            self.assertTrue(waiting["phase_child_exit_observed"])
+            self.assertFalse(waiting["raw_archive_completed"])
+            receipt_path=root/"phase-multi-original.process.json"
+            receipt_path.write_bytes(b"source-only fixture receipt\n")
+            entered,release,index_written=Event(),Event(),Event()
+            original_replace=Path.replace
+
+            def observe_index(path,destination):
+                result=original_replace(path,destination)
+                if Path(destination)==root/"phase-index.json":
+                    index_written.set()
+                return result
+
+            def delayed_seal(*arguments):
+                entered.set()
+                if not release.wait(5):
+                    raise RuntimeError("source control did not release archive")
+                return {"status":"PASS"},{"source_control_fixture":True}
+
+            with patch.object(module.legacy,"_seal_qualification_phase",delayed_seal), \
+                    patch.object(Path,"replace",observe_index), \
+                    ThreadPoolExecutor(max_workers=1) as archiver, \
+                    ThreadPoolExecutor(max_workers=1) as collector:
+                sealing=archiver.submit(module._seal_family_activity,activity,
+                    root/"inert-stage","token",receipt_path,{}, {})
+                worker=Future()
+                worker.set_result(module.legacy._PendingPhaseArchive(sealing))
+                collected=collector.submit(module.legacy._collect_qualification_phases,
+                    root,[("multi","original",worker)])
+                try:
+                    self.assertTrue(entered.wait(5))
+                    self.assertTrue(index_written.wait(5))
+                    active=json.loads(activity.path.read_bytes())
+                    index=json.loads((root/"phase-index.json").read_bytes())
+                    self.assertEqual(active["current_stage"],"archive_started")
+                    self.assertTrue(active["phase_child_exit_observed"])
+                    self.assertFalse(active["raw_archive_completed"])
+                    self.assertFalse(active["qualification_authority"])
+                    self.assertEqual(index["completed"],0)
+                    self.assertEqual(index["phases"][0]["state"],"pending")
+                    self.assertFalse(collected.done())
+                finally:
+                    release.set()
+                self.assertEqual(len(collected.result(timeout=5)),1)
+            final=json.loads(activity.path.read_bytes())
+            self.assertEqual(final["current_stage"],"archive_complete")
+            self.assertTrue(final["raw_archive_completed"])
+            self.assertFalse(final["qualification_authority"])
+            self.assertEqual([row["stage"] for row in final["events"]],
+                             list(module.PHASE_ACTIVITY_STAGES))
+            self.assertEqual([row["sequence"] for row in final["events"]],list(range(8)))
+            times=[row["monotonic_ns"] for row in final["events"]]
+            self.assertEqual(times,sorted(times))
+            index=json.loads((root/"phase-index.json").read_bytes())
+            self.assertEqual(index["completed"],1)
+            self.assertEqual(index["phases"][0]["state"],"completed")
+
+    def test_phase_activity_archive_failure_keeps_original_index_exception(self):
+        import json
+        from concurrent.futures import Future
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from tools import qualify_hia_selfhost_keyword_bundle as module
+        with TemporaryDirectory() as temporary:
+            root=Path(temporary)
+            activity=module._PhaseActivity(root,"multi","original","0"*64)
+            for stage in module.PHASE_ACTIVITY_STAGES[1:6]:
+                activity.record(stage)
+            error=ValueError("source-only archive replay refusal")
+            with patch.object(module.legacy,"_seal_qualification_phase",side_effect=error), \
+                    self.assertRaisesRegex(ValueError,"archive replay refusal"):
+                module._seal_family_activity(activity,root/"inert","token",
+                                             root/"receipt.json",{}, {})
+            observed=json.loads(activity.path.read_bytes())
+            self.assertEqual(observed["current_stage"],"failed")
+            self.assertTrue(observed["phase_child_exit_observed"])
+            self.assertFalse(observed["raw_archive_completed"])
+            self.assertEqual(observed["events"][-1]["error_type"],"builtins.ValueError")
+            self.assertNotIn("archive_complete",[row["stage"] for row in observed["events"]])
+            sealed=Future()
+            sealed.set_exception(error)
+            worker=Future()
+            worker.set_result(module.legacy._PendingPhaseArchive(sealed))
+            with self.assertRaisesRegex(AssertionError,"qualification_phase_exceptions"):
+                module.legacy._collect_qualification_phases(root,[("multi","original",worker)])
+            index=json.loads((root/"phase-index.json").read_bytes())
+            self.assertEqual(index["completed"],1)
+            self.assertEqual(index["exceptions"],1)
+            self.assertEqual(index["phases"][0]["state"],"exception")
+            self.assertFalse(observed["qualification_authority"])
+            # A successfully sealed failed report remains FAIL; archive progress
+            # must never stand in for the old report's qualification predicates.
+            second=root/"failed-report"
+            second.mkdir()
+            failed_report=module._PhaseActivity(second,"multi","modified","0"*64)
+            for stage in module.PHASE_ACTIVITY_STAGES[1:6]:
+                failed_report.record(stage)
+            receipt_path=second/"phase-multi-modified.process.json"
+            receipt_path.write_bytes(b"source-only failed report receipt\n")
+            result=({"status":"FAIL","checks":{"unit_fixture":False}},
+                    {"source_control_fixture":True})
+            with patch.object(module.legacy,"_seal_qualification_phase",return_value=result):
+                returned=module._seal_family_activity(failed_report,second/"inert",
+                    "token",receipt_path,{}, {})
+            self.assertEqual(returned,result)
+            final=json.loads(failed_report.path.read_bytes())
+            self.assertTrue(final["raw_archive_completed"])
+            self.assertFalse(final["qualification_authority"])
+            sealed_failure=Future()
+            sealed_failure.set_result(returned)
+            module.legacy._collect_qualification_phases(second,
+                [("multi","modified",sealed_failure)])
+            index=json.loads((second/"phase-index.json").read_bytes())
+            self.assertEqual(index["phases"][0]["report_status"],"FAIL")
+
+    def test_phase_activity_child_failure_retains_actual_stage_and_original_streams(self):
+        import json
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from tools import qualify_hia_selfhost_keyword_bundle as module
+        with TemporaryDirectory() as temporary:
+            root=Path(temporary)
+            image=root/"inert.image"
+            image.write_bytes(b"never executed")
+            (root/"semantic.hepta").write_bytes(b"source-only pin")
+            observed_at_wait=[]
+            activity_path=root/"phase-multi-original.activity.json"
+
+            class FakeProcess:
+                pid=12345
+                def __init__(self,command,**options):
+                    options["stdout"].write(b"actual fixture stdout\n")
+                    options["stderr"].write(b"actual fixture stderr\n")
+                def __enter__(self):
+                    return self
+                def __exit__(self,*error):
+                    return False
+                def wait(self):
+                    observed_at_wait.append(json.loads(activity_path.read_bytes())["current_stage"])
+                    return 7
+
+            inputs={"compiler":module.pin(image)}
+            with patch.object(module,"ROOT",root), \
+                    patch.object(module,"SOURCE_PATHS",{"semantic":"semantic.hepta"}), \
+                    patch.object(module.legacy,"_phase_inputs",return_value=inputs), \
+                    patch.object(module.subprocess,"Popen",FakeProcess), \
+                    self.assertRaises(AssertionError):
+                module.run_family(root,"multi","original",image,{}, {})
+            self.assertEqual(observed_at_wait,["child_started"])
+            observed=json.loads(activity_path.read_bytes())
+            self.assertEqual([row["stage"] for row in observed["events"]],
+                             ["scheduled","worker_started","child_started","native_finished","failed"])
+            self.assertEqual(observed["events"][2]["child_pid"],12345)
+            self.assertEqual(observed["events"][3]["returncode"],7)
+            self.assertFalse(observed["raw_archive_completed"])
+            self.assertFalse(observed["qualification_authority"])
+            stem=root/"phase-multi-original"
+            self.assertEqual(stem.with_suffix(".stdout.log").read_bytes(),b"actual fixture stdout\n")
+            self.assertEqual(stem.with_suffix(".stderr.log").read_bytes(),b"actual fixture stderr\n")
+            receipt=json.loads(stem.with_suffix(".process.json").read_bytes())
+            self.assertEqual(receipt["returncode"],7)
+            self.assertEqual(observed["events"][2]["request_sha256"],
+                             module.digest(stem.with_suffix(".request.json").read_bytes()))
+
+    def test_phase_activity_dispatch_failure_never_claims_actual_start(self):
+        import json
+        from tempfile import TemporaryDirectory
+        from unittest.mock import Mock,patch
+        from tools import qualify_hia_selfhost_keyword_bundle as module
+        with TemporaryDirectory() as temporary:
+            root=Path(temporary)
+            pool=Mock()
+            pool.submit.side_effect=RuntimeError("source-only dispatch refusal")
+            with patch.object(module.subprocess,"Popen") as child, \
+                    self.assertRaisesRegex(RuntimeError,"dispatch refusal"):
+                module._submit_family(pool,root,"multi","modified",root/"inert",{}, {},None)
+            child.assert_not_called()
+            observed=json.loads((root/"phase-multi-modified.activity.json").read_bytes())
+            self.assertEqual([row["stage"] for row in observed["events"]],["scheduled","failed"])
+            self.assertFalse(observed["phase_child_exit_observed"])
+            self.assertFalse(observed["raw_archive_completed"])
+            self.assertFalse(observed["qualification_authority"])
+
+    def test_phase_activity_failed_atomic_write_preserves_last_original_snapshot(self):
+        import json
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from tools import qualify_hia_selfhost_keyword_bundle as module
+        with TemporaryDirectory() as temporary:
+            activity=module._PhaseActivity(Path(temporary),"multi","original","0"*64)
+            before=activity.path.read_bytes()
+            with patch.object(module.os,"fsync",side_effect=OSError("source-only I/O refusal")), \
+                    self.assertRaisesRegex(OSError,"I/O refusal"):
+                activity.record("worker_started")
+            self.assertEqual(activity.path.read_bytes(),before)
+            self.assertFalse(activity.path.with_suffix(".json.tmp").exists())
+            self.assertEqual(activity.events[-1]["stage"],"scheduled")
+            activity.record("worker_started")
+            observed=json.loads(activity.path.read_bytes())
+            self.assertEqual(observed["current_stage"],"worker_started")
+            self.assertLessEqual(len(activity.path.read_bytes()),module.PHASE_ACTIVITY_MAX_BYTES)
+
+    def test_phase_activity_rejects_regression_bad_identity_terminal_and_byte_overflow(self):
+        import json
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from tools import qualify_hia_selfhost_keyword_bundle as module
+        with TemporaryDirectory() as temporary:
+            root=Path(temporary)
+            with patch.object(module.time,"monotonic_ns",return_value=200):
+                activity=module._PhaseActivity(root,"multi","original","0"*64)
+            before=activity.path.read_bytes()
+            for stage,fields in (("native_finished",{}),("worker_started",{"unknown":1}),
+                                 ("worker_started",{"request_sha256":"bad"})):
+                with self.subTest(stage=stage,fields=fields),self.assertRaises(ValueError):
+                    activity.record(stage,**fields)
+                self.assertEqual(activity.path.read_bytes(),before)
+            with patch.object(module.time,"monotonic_ns",return_value=199), \
+                    self.assertRaisesRegex(ValueError,"clock regressed"):
+                activity.record("worker_started")
+            self.assertEqual(activity.path.read_bytes(),before)
+            with patch.object(module,"PHASE_ACTIVITY_MAX_BYTES",1), \
+                    self.assertRaisesRegex(ValueError,"byte bound"):
+                activity.record("worker_started")
+            self.assertEqual(activity.path.read_bytes(),before)
+            error=RuntimeError("source-only terminal failure")
+            activity.fail(error)
+            terminal=activity.path.read_bytes()
+            with self.assertRaisesRegex(ValueError,"terminal"):
+                activity.record("child_started",child_pid=12345)
+            self.assertEqual(activity.path.read_bytes(),terminal)
+            with self.assertRaisesRegex(ValueError,"new ordinary"):
+                module._PhaseActivity(root,"multi","original","0"*64)
+            self.assertEqual(activity.path.read_bytes(),terminal)
+            self.assertFalse(json.loads(terminal)["qualification_authority"])
+
 
 
 class KeywordReferenceProfileTests(unittest.TestCase):

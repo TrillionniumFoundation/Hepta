@@ -151,3 +151,14 @@ That historical document does not identify the current release. Fixed
 fixtures and referenced oracle archives remain in the current source where
 their consumers require them. Complete release acceptance is determined from
 the matching records described above.
+
+## Integrated main source and historical evidence
+
+The native continuation integrates the explicit ARM64 object, typed-module and
+scalar-leaf interfaces from main commit `e63949fb5030ad5f916a6626dc0ed84a0c02c94c`. The
+source merge does not transfer qualification from that older source tree or
+qualify the newly composed native package. Read the original immutable
+[main status and evidence](https://github.com/TrillionniumFoundation/Hepta/blob/e63949fb5030ad5f916a6626dc0ed84a0c02c94c/docs/CURRENT.md)
+for its exact source identities, failed and unknown observations, retained
+artifacts and historical platform results. Current release acceptance still
+requires the matching complete native source and installed-product gates above.

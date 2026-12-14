@@ -20,12 +20,15 @@ from tools.build_hia_json_preflight import admit_cold_build, current_sources
 from tools.qualify_hia_selfhost import compile_stage
 from tools.qualify_hia_selfhost_cli import inspect_executable
 from tools.hia_component_input_custody import capture_component_custody, verify_component_custody
+from hepta.hia_scalar_leaf_native import (
+    SOURCE_FILES as SELECTION_SOURCE_FILES, producer_manifest_value, _Selection)
 
 COMPONENTS = {"producer": ("scalar_leaf_native", "leaf-producer"),
               "shared": ("scalar_leaf_shared", "leaf-linker")}
 NATIVE_SOURCE_FILES = (
     "examples/hia_bootstrap/scalar_leaf_native.hepta",
     "examples/hia_bootstrap/scalar_leaf_shared.hepta",
+    "examples/hia_bootstrap/selfhost.hepta",
 )
 AUTHORING_SOURCE_FILES = (
     "hepta/hia_scalar_leaf_protocol.py",
@@ -36,6 +39,14 @@ AUTHORING_SOURCE_FILES = (
     "tools/generate_hia_selfhost.py",
     "tools/build_hia_scalar_leaf_native.py",
     "tools/hia_component_input_custody.py",
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+    "hepta/hia_scalar_leaf_native.py",
+    "hepta/hia_program_selfhost.py",
+    "hepta/hia_json_preflight_native.py",
+    "hepta/hia_scalar_leaf.py",
+    "hepta/hia_program.py",
+    "hepta/clang_capture.py",
+    "hepta/object_symbols.py",
 )
 SOURCE_FILES = (*NATIVE_SOURCE_FILES, *AUTHORING_SOURCE_FILES)
 
@@ -107,7 +118,46 @@ def build(output: Path, compiler: Path, cold_report: Path, *, kind="producer") -
         "claims": {"native_component_emitted": True, "python_emitter_used": False,
             "external_linker_used": False, "payloads_require_independent_final_byte_proof": True,
             "agent_leaf_lifecycle_qualified": False, "whole_native_delivery_qualified": False}}
-    manifest = output / ("producer-manifest.json" if kind == "producer" else "linker-manifest.json")
+    # Keep the complete native component custody receipt separate from the
+    # strictly shaped installed Agent selection. The latter binds its actual
+    # Python reference consumer too; those captures do not become native cold
+    # or runtime implementation dependencies.
+    if kind == "producer":
+        with (output / "component-build.json").open("x") as stream:
+            stream.write(json.dumps(value, indent=2, sort_keys=True) + "\n")
+        bindings = {name: source_pins[name] for name in SELECTION_SOURCE_FILES}
+        selection = producer_manifest_value(executable,
+            compiler_sha256=sha256(compiler_raw).hexdigest(),
+            image_sha256=sha256(image_raw).hexdigest(),
+            source_sha256=bindings, cold_report_sha256=sha256(cold_raw).hexdigest())
+        manifest_raw = (json.dumps(selection, sort_keys=True, indent=2) + "\n").encode()
+        report = {"schema": "hepta.hia.native-scalar-leaf-producer-build.v1",
+            "status": "BUILT_FROM_MATCHING_COLD_COMPILER",
+            "producer_manifest_sha256": sha256(manifest_raw).hexdigest(),
+            "compiler_sha256": sha256(compiler_raw).hexdigest(),
+            "cold_report_sha256": sha256(cold_raw).hexdigest(),
+            "source_sha256": bindings,
+            "executable_source_sha256": sha256(exec_source).hexdigest(),
+            "image_sha256": sha256(image_raw).hexdigest(), "image_bytes": len(image_raw),
+            "executable": inspection,
+            "flat_compile_receipt": flat_receipt, "exec_compile_receipt": exec_receipt,
+            "component_input_custody": custody,
+            "claims": {"native_instruction_and_elf_producer": True,
+                "python_emitter_used": False, "external_linker_used": False,
+                "whole_compiler_soundness_proved": False,
+                "payloads_require_independent_final_byte_proof": True,
+                "mcp_profile_added": False}}
+        with (output / "build.json").open("x") as stream:
+            stream.write(json.dumps(report, indent=2, sort_keys=True) + "\n")
+        recheck()
+        manifest = output / "producer-manifest.json"
+        with manifest.open("xb") as stream:
+            stream.write(manifest_raw)
+        recheck()
+        _Selection(manifest, sha256(manifest_raw).hexdigest()).check()
+        recheck()
+        return manifest
+    manifest = output / "linker-manifest.json"
     with manifest.open("x") as stream:
         stream.write(json.dumps(value, indent=2, sort_keys=True) + "\n")
     recheck()

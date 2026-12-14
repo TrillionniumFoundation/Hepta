@@ -29,6 +29,18 @@ DISCOVERY_FILES = (
     "HIA_AGENT_TYPED_WORKSPACE_V3.md", "HIA_AGENT_TYPED_WORKSPACE_V3_EXAMPLES.json",
     "HIA_AGENT_TYPED_WORKSPACE_V6.md", "HIA_AGENT_TYPED_WORKSPACE_V6_EXAMPLES.json",
     "HIA_AGENT_SELFHOST_SHARED_V1.md",
+    "HIA_AGENT_SELFHOST_SCALAR_LEAF_V1.md",
+    "HIA_AGENT_ARM64_OBJECT_V1.md",
+    "HIA_AGENT_ARM64_OBJECT_PROOF_V1.md",
+    "HIA_ARM64_NATIVE_ENCODING.md",
+    "HIA_ARM64_NATIVE_OBJECT_CONTAINER.md",
+    "HIA_ARM64_NATIVE_SCALAR_LOWERING.md",
+    "HIA_TYPED_SCALAR_MODULES_V1.md",
+    "HIA_REAL_COMPILER_HELPER_MODULES_V2.md",
+    "HIA_SCALAR_HELPER_NATIVE_FRONTEND_V3.md",
+    "HIA_SCALAR_HELPER_NATIVE_PACKET_V4.md",
+    "HIA_BORROWED_MODULES_V1.md",
+    "HIA_AGENT_TYPED_WORKSPACE_ELF_V1.md",
 )
 
 
@@ -133,6 +145,10 @@ NATIVE_SOURCE_FILES = (
     'examples/hia_bootstrap/safe_core_x64_decode.hepta',
     'examples/hia_bootstrap/core_proof_wire.hepta',
     'examples/hia_bootstrap/safe_core_elf_inventory.hepta',
+    'examples/hia_bootstrap/arm64_encoding.hepta',
+    'examples/hia_bootstrap/arm64_object_container.hepta',
+    'examples/hia_bootstrap/arm64_scalar_lowering.hepta',
+    'examples/hia_bootstrap/arm64_scalar_packet.hepta',
     'examples/hia_bootstrap/machine_state.hepta',
     'examples/hia_bootstrap/machine_instructions.hepta',
     'examples/hia_bootstrap/worker_report.hepta',
@@ -176,6 +192,13 @@ NATIVE_SOURCE_FILES = (
     'examples/hia_bootstrap/capability_renaming.hepta',
     'examples/hia_bootstrap/core_json_frontend.hepta',
     'examples/hia_bootstrap/core_module_graph.hepta',
+    'examples/hia_bootstrap/scalar_module_object.hepta',
+    'examples/hia_bootstrap/elf_static_linker.hepta',
+    'examples/hia_bootstrap/scalar_helper_module_object.hepta',
+    'examples/hia_bootstrap/scalar_helper_module_frontend.hepta',
+    'examples/hia_bootstrap/borrowed_module_object.hepta',
+    'examples/hia_bootstrap/borrowed_module_frontend.hepta',
+    'examples/hia_bootstrap/borrowed_module_linker.hepta',
     'examples/hia_bootstrap/core_workspace_facts.hepta',
     'examples/hia_bootstrap/core_workspace_json.hepta',
     'examples/hia_bootstrap/core_workspace_materialize.hepta',
@@ -250,6 +273,9 @@ COMPILER_BUILD_FILES = (
     'examples/hia_bootstrap/core_json_cli_packer.hepta',
     'examples/hia_bootstrap/selfhost_aarch64.hepta',
 )
+
+# Independent library producer source; no runtime adapter or MCP activation.
+SCALAR_LEAF_BUILD_FILES = ('examples/hia_bootstrap/scalar_leaf_native.hepta',)
 
 # Complete multi-image backend source and typed ABI resources.
 BACKEND_BUILD_FILES = (
@@ -350,6 +376,10 @@ PUBLICATION_BUILD_FILES = (
     'tools/generate_hia_artifact_publication.py',
 )
 
+# Explicit executable Python validation resource, source-bound like the worker.
+# An installed worker must not rely on a development checkout/tools directory.
+OBJECT_VALIDATION_FILES = ('tools/check_hia_arm64_scalar_object.py',)
+
 
 # Whole-product source custody is separate from the original single-image helpers.
 TYPED_PROGRAM_BUILD_FILES = ('docs/HIA_NATIVE_SOURCE_AUTHORITY.json', 'docs/HIA_SELFHOST_CORE_SUPPORT.json', 'examples/hia_bootstrap/composite_constructor_owner.hepta', 'examples/hia_bootstrap/composite_constructor_render.hepta', 'examples/hia_bootstrap/composite_function_admit.hepta', 'examples/hia_bootstrap/composite_function_advanced.hepta', 'examples/hia_bootstrap/composite_function_records.hepta', 'examples/hia_bootstrap/composite_function_render.hepta', 'examples/hia_bootstrap/composite_function_terms.hepta', 'examples/hia_bootstrap/composite_outer_owner.hepta', 'examples/hia_bootstrap/composite_outer_render.hepta', 'examples/hia_bootstrap/composite_types.hepta', 'examples/hia_bootstrap/core_admission.hepta', 'examples/hia_bootstrap/core_chain_workspace.hepta', 'examples/hia_bootstrap/core_chain_workspace_json.hepta', 'examples/hia_bootstrap/core_chain_workspace_materializer.hepta', 'examples/hia_bootstrap/core_chain_workspace_projector.hepta', 'examples/hia_bootstrap/core_cli/source_input.hepta', 'examples/hia_bootstrap/core_edit/publication_assembly.hepta', 'examples/hia_bootstrap/core_edit/publication_frontend.hepta', 'examples/hia_bootstrap/core_edit/publication_policy.hepta', 'examples/hia_bootstrap/core_edit/publication_program.hepta', 'examples/hia_bootstrap/core_edit/publication_render.hepta', 'examples/hia_bootstrap/core_module_graph.hepta', 'examples/hia_bootstrap/core_nominal_report_json.hepta', 'examples/hia_bootstrap/elf_static_linker.hepta', 'examples/hia_bootstrap/json_canonical.hepta', 'examples/hia_bootstrap/native_controller_filter_packer.hepta', 'examples/hia_bootstrap/nominal_constructor_publication_adapters.hepta', 'examples/hia_bootstrap/nominal_constructor_transport_adapters.hepta', 'examples/hia_bootstrap/nominal_constructor_transport_tail.hepta', 'examples/hia_bootstrap/nominal_json.hepta', 'examples/hia_bootstrap/release_stage_typed_coordinator_v6.hiastd', 'examples/hia_bootstrap/selfhost.hepta', 'examples/hia_bootstrap/source_native_filter_pack.hepta', 'examples/hia_bootstrap/task_helpers.hepta', 'examples/hia_bootstrap/typed_native_coordinator_manifest.hepta', 'examples/hia_bootstrap/typed_native_coordinator_packer.hepta', 'tools/hia_typed_native_coordinator.S')
@@ -380,14 +410,26 @@ def installation_manifest():
     for filename in DISCOVERY_FILES:
         path = _agent_resource_path("docs/" + filename)
         entries["docs/" + filename] = digest(path.read_bytes())
-    for native_source in (*NATIVE_SOURCE_FILES, *SOURCE_BUILD_FILES, *COMPILER_BUILD_FILES, *PUBLICATION_BUILD_FILES, *BACKEND_BUILD_FILES, *EMITTER_BUILD_FILES, *BYTE_WRAPPER_BUILD_FILES, *MACHINE_OBJECT_BUILD_FILES, *EXECUTION_OBSERVATION_BUILD_FILES, *CONTINUATION_BUILD_FILES, *TYPED_PROGRAM_BUILD_FILES):
+    for native_source in (*NATIVE_SOURCE_FILES, *SOURCE_BUILD_FILES, *COMPILER_BUILD_FILES, *SCALAR_LEAF_BUILD_FILES, *PUBLICATION_BUILD_FILES, *BACKEND_BUILD_FILES, *EMITTER_BUILD_FILES, *BYTE_WRAPPER_BUILD_FILES, *MACHINE_OBJECT_BUILD_FILES, *EXECUTION_OBSERVATION_BUILD_FILES, *CONTINUATION_BUILD_FILES, *TYPED_PROGRAM_BUILD_FILES, *OBJECT_VALIDATION_FILES):
         entries[native_source] = digest(_agent_resource_path(native_source).read_bytes())
     from .hia_program_native import _implementation_hash
     from .hia_native_helpers import native_helpers_identity
     from .hia_solver_environment import solver_installation_fingerprint
     entries["dependencies/z3-solver"] = solver_installation_fingerprint()
     from .hia_compiler_producer import selected_compiler_producer
+    from .hia_hosted_scalar_producer import selected_hosted_scalar_producer
+    from .hia_typed_workspace_producer import selected_typed_workspace_producer
     producer = selected_compiler_producer()
+    hosted = selected_hosted_scalar_producer()
+    if hosted is not None:
+        hosted.check_selection()
+        producer = hosted
+    typed = selected_typed_workspace_producer()
+    if typed is not None:
+        if producer is not None:
+            raise ValueError("typed workspace installation cannot mix other producer identities")
+        typed.check_selection()
+        producer = typed
     worker_sha256 = digest(wire(entries))
     return {"worker_sha256": worker_sha256,
             "backend_sha256": (_implementation_hash() if producer is None else
@@ -605,6 +647,12 @@ BUFFER_WORKLOAD_SCHEMA = obj({
     "repetitions": {"type": "integer", "minimum": 1, "maximum": 10000},
 })
 WORKLOAD_SCHEMA = {"oneOf": [SCALAR_WORKLOAD_SCHEMA, BUFFER_WORKLOAD_SCHEMA]}
+# Selected only by the explicit Typed workspace service. The old workload
+# union remains unchanged for all other producers.
+TYPED_COMPILE_WORKLOAD_SCHEMA = obj({
+    "schema": {"const": "hepta.hia.agent.compile-only-workload.v1"},
+    "entry": {"type": "string", "minLength": 1, "maxLength": 128},
+})
 OBJECTIVE_SCHEMA = obj({
     "schema": {"const": "hepta.hia.agent.objective.v1"},
     "metric": {"enum": ["latency_ns", "artifact_bytes"]},
@@ -668,3 +716,14 @@ LEAF_REGISTER_PLAN_SCHEMA = obj({
 })
 PLAN_SCHEMA = {"oneOf": [BLOCK_PLAN_SCHEMA, MACHINE_PLAN_SCHEMA, VALUE_REGISTER_PLAN_SCHEMA,
                          LEAF_REGISTER_PLAN_SCHEMA]}
+
+
+# Separate from the ordinary v1-v4 layout plans. Only the explicit native leaf
+# delivery profile admits this whole-function, wrapperless, pure-u8 plan.
+SCALAR_LEAF_PLAN_SCHEMA = obj({
+    "schema": {"const": "hepta.hia.scalar-leaf-plan.v1"},
+    "profile": {"const": "hepta.hia.pure-u8-sysv-leaf.x86_64.v1"},
+    "core_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "value_registers": {"type": "object", "minProperties": 1, "maxProperties": 65,
+        "additionalProperties": {"enum": ["r8", "r9", "rdx"]}},
+})

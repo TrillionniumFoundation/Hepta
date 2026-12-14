@@ -214,18 +214,37 @@ All four original wall totals and the raw 17,016,058,652 ns difference are
 unchanged. This was a read-only computation over retained original comparison
 bytes, with zero new provider calls and no new native execution.
 
-Reproduce the assessment from this checkout with Python; the output path must
-not already exist:
+Offline reassessment requires the separately retained
+`hia-ndu-completed-control-20261107` original evidence package. Its
+`original-comparison.json` is **not shipped in this checkout**. Obtain the
+original package and check that file against the digest in its original
+manifest or reassessment receipt before running the command. The tables above
+are summaries, not replacement input bytes.
+
+Keep the historical campaign identity separate from the assessor identity:
+the campaign used Core `894d2dfce54ff25271b8de2c18c902394484d5cc` and its pinned
+launch adapter, as recorded above. Retain those original receipts and record
+the current assessor checkout's full commit and the source hashes of
+`tools/hia_agent_macro_policy.py` and `hepta/hia_agent_macro_policy.py` beside
+the new assessment. Reassessing old observations does not measure the newer
+checkout or rerun the historical campaign.
+
+Replace the input path below with the absolute path to the verified original
+file. The output path must not already exist:
 
 ```sh
 python -B tools/hia_agent_macro_policy.py assess \
-  --input review-evidence/hia-ndu-completed-control-20261107/original-comparison.json \
+  --input /absolute/path/to/verified-original-evidence/original-comparison.json \
   --output /tmp/hia-ndu-original-provider-assessment.json
 ```
 
-Exit 2 is expected because this original evidence remains HOLD. This command
-only reads the retained comparison and writes a new assessment file. It does
-not launch the original campaign or a model request.
+For the verified original input, the written assessment remains HOLD and the
+command exits 2. That exit code alone is insufficient: missing or invalid input
+also returns 2, so inspect the newly written assessment and its reasons. If the
+original package is unavailable, this historical reassessment cannot be
+reproduced from the checkout alone. The command only reads the supplied
+comparison and writes an assessment; it launches no native workload or model
+request and does not establish overall NDU benefit.
 
 The focused suite now passes **77 tests**. Four additional regression tests
 cover incomplete controls with all costs retained, refusal to skip an

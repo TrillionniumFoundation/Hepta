@@ -5,6 +5,7 @@ named development manifest. A development image never supplies cold evidence.
 """
 from __future__ import annotations
 
+import ast
 from contextlib import ExitStack
 from hashlib import sha256
 import json
@@ -16,6 +17,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import textwrap
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -46,6 +48,71 @@ def rows(service):
 
 
 class JournalSourceTests(unittest.TestCase):
+    def assert_reference_owner_has_no_native_dispatch(self, source):
+        tree = ast.parse(textwrap.dedent(source))
+        self.assertEqual(len(tree.body), 1)
+        self.assertIsInstance(tree.body[0], ast.FunctionDef)
+        self.assertEqual(tree.body[0].name, '_reference_call')
+        # The retained object receipt is data, not selection of a native owner.
+        # Admit its field only at the exact existing receipt-validation call.
+        expected = ast.parse(
+            "self._build_inputs(result['build_receipt'], arguments['context'], "
+            "result['native_artifact'])", mode='eval').body
+        expected_shape = ast.dump(expected, include_attributes=False)
+        calls = [node for node in ast.walk(tree)
+                 if isinstance(node, ast.Call)
+                 and ast.dump(node, include_attributes=False) == expected_shape]
+        self.assertEqual(len(calls), 1, 'exact retained object receipt binding required')
+        receipt_field = calls[0].args[2].slice
+        # Typed replay reads retained bytes through a separately bound reader.
+        # Its data field is allowed only in the complete selected-emission shape.
+        typed_expected = ast.parse(
+            "retained = read_build(self, result['build_receipt'], arguments['context'], "
+            "result['native_artifact'], arguments['candidate'])[0]").body[0]
+        typed_shape = ast.dump(typed_expected, include_attributes=False)
+        typed_assignments = [node for node in ast.walk(tree)
+                             if isinstance(node, ast.Assign)
+                             and ast.dump(node, include_attributes=False) == typed_shape]
+        self.assertEqual(len(typed_assignments), 1, 'exact Typed retained read required')
+        typed_assignment = typed_assignments[0]
+        typed_call = typed_assignment.value.value
+        reader_names = [node for node in ast.walk(tree)
+                        if isinstance(node, ast.Name) and node.id == 'read_build']
+        self.assertEqual(reader_names, [typed_call.func], 'unique unshadowed Typed reader required')
+        import_expected = ast.parse(
+            "from .hia_typed_workspace_agent import "
+            "candidate_inputs, read_build, selection_fields").body[0]
+        reader_imports = [node for node in ast.walk(tree)
+                          if isinstance(node, ast.ImportFrom)
+                          and any(alias.name == 'read_build' for alias in node.names)]
+        self.assertEqual(len(reader_imports), 1, 'unique Typed retained-reader import required')
+        self.assertEqual(ast.dump(reader_imports[0], include_attributes=False),
+                         ast.dump(import_expected, include_attributes=False))
+        selected_shape = ast.dump(ast.parse(
+            "self.typed_workspace is not None and cached.get('status') == 'completed'",
+            mode='eval').body, include_attributes=False)
+        selected = [node for node in ast.walk(tree) if isinstance(node, ast.If)
+                    and ast.dump(node.test, include_attributes=False) == selected_shape]
+        self.assertEqual(len(selected), 1, 'selected completed Typed replay required')
+        self.assertIn(reader_imports[0], selected[0].body)
+        emit_shape = ast.dump(ast.parse("tool == 'hia_emit'", mode='eval').body,
+                              include_attributes=False)
+        emissions = [node for node in ast.walk(selected[0]) if isinstance(node, ast.If)
+                     and ast.dump(node.test, include_attributes=False) == emit_shape]
+        self.assertEqual(len(emissions), 1, 'unique Typed replay emission branch required')
+        self.assertIn(typed_assignment, emissions[0].body)
+        typed_receipt_field = typed_call.args[3].slice
+        for node in ast.walk(tree):
+            if node is receipt_field or node is typed_receipt_field:
+                continue
+            for _, value in ast.iter_fields(node):
+                strings = ([value] if isinstance(value, str) else
+                           [item for item in value if isinstance(item, str)]
+                           if isinstance(value, list) else [])
+                for spelling in strings:
+                    self.assertNotIn('native', spelling,
+                                     'reference journal must not select a native owner')
+
     def test_caller_gate_rejects_incomplete_and_expected_failure_results(self):
         from tools.qualify_hia_agent_journal_callers import strict_pass
         class Expected(unittest.TestCase):
@@ -74,8 +141,105 @@ class JournalSourceTests(unittest.TestCase):
         # The retained owner remains independently callable for differential
         # comparison; selection cannot be implemented by renaming that owner.
         import inspect
-        self.assertNotIn('native', inspect.getsource(HIAAgentService._reference_call))
+        self.assert_reference_owner_has_no_native_dispatch(
+            inspect.getsource(HIAAgentService._reference_call))
         self.assertIn('call_with_native_journal', inspect.getsource(HIAAgentService.call))
+
+    def test_reference_owner_guard_rejects_native_dispatch_and_misplaced_field(self):
+        import inspect
+        source = textwrap.dedent(inspect.getsource(HIAAgentService._reference_call))
+        self.assert_reference_owner_has_no_native_dispatch(source)
+        self.assert_reference_owner_has_no_native_dispatch(ast.unparse(ast.parse(source)))
+
+        def appended(statement):
+            tree = ast.parse(source)
+            tree.body[0].body.extend(ast.parse(statement).body)
+            return ast.unparse(tree)
+
+        def changed_call(change):
+            tree = ast.parse(source)
+            calls = [node for node in ast.walk(tree)
+                     if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                     and node.func.attr == '_build_inputs']
+            self.assertEqual(len(calls), 1)
+            change(calls[0])
+            return ast.unparse(tree)
+
+        def changed_typed(kind, change):
+            tree = ast.parse(source)
+            def is_reader_call(node):
+                return (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                        and node.func.id == 'read_build')
+            selectors = {
+                'call': is_reader_call,
+                'result': lambda node: isinstance(node, ast.Subscript) and is_reader_call(node.value),
+                'import': lambda node: isinstance(node, ast.ImportFrom)
+                    and any(alias.name == 'read_build' for alias in node.names),
+            }
+            nodes = [node for node in ast.walk(tree) if selectors[kind](node)]
+            self.assertEqual(len(nodes), 1)
+            change(nodes[0])
+            return ast.unparse(tree)
+
+        def misplaced_typed_read():
+            tree = ast.parse(source)
+            assignments = [node for node in ast.walk(tree)
+                           if isinstance(node, ast.Assign) and isinstance(node.value, ast.Subscript)
+                           and isinstance(node.value.value, ast.Call)
+                           and isinstance(node.value.value.func, ast.Name)
+                           and node.value.value.func.id == 'read_build']
+            self.assertEqual(len(assignments), 1)
+            statement = assignments[0]
+            parents = [node for node in ast.walk(tree) if isinstance(node, ast.If)
+                       and statement in node.body]
+            self.assertEqual(len(parents), 1)
+            parents[0].body.remove(statement)
+            tree.body[0].body.append(statement)
+            return ast.unparse(tree)
+
+        controls = {
+            'native-identifier': appended('native_owner = None'),
+            'native-function': appended('call_with_native_journal()'),
+            'native-attribute': appended('self.call_with_native_journal()'),
+            'native-import': appended('import hepta.hia_agent_journal_native'),
+            'native-string': appended("other = 'native'"),
+            'receipt-field-elsewhere': appended("other = result['native_artifact']"),
+            'duplicate-receipt-call': appended(
+                "self._build_inputs(result['build_receipt'], arguments['context'], "
+                "result['native_artifact'])"),
+            'wrong-receipt-container': changed_call(
+                lambda call: setattr(call.args[2].value, 'id', 'other_result')),
+            'wrong-receipt-argument': changed_call(
+                lambda call: call.args.reverse()),
+            'wrong-receipt-callee': changed_call(
+                lambda call: setattr(call.func, 'attr', '_other_build_inputs')),
+            'native-receipt-callee': changed_call(
+                lambda call: setattr(call.func, 'attr', '_native_build_inputs')),
+            'extra-receipt-argument': changed_call(
+                lambda call: call.args.append(ast.Constant(value=None))),
+            'duplicate-typed-read': appended(
+                "retained = read_build(self, result['build_receipt'], arguments['context'], "
+                "result['native_artifact'], arguments['candidate'])[0]"),
+            'wrong-typed-callee': changed_typed(
+                'call', lambda call: setattr(call.func, 'id', 'other_read_build')),
+            'wrong-typed-container': changed_typed(
+                'call', lambda call: setattr(call.args[3].value, 'id', 'other_result')),
+            'wrong-typed-argument-order': changed_typed(
+                'call', lambda call: call.args.reverse()),
+            'extra-typed-argument': changed_typed(
+                'call', lambda call: call.args.append(ast.Constant(value=None))),
+            'wrong-typed-return-index': changed_typed(
+                'result', lambda result: setattr(result.slice, 'value', 1)),
+            'wrong-typed-import': changed_typed(
+                'import', lambda node: setattr(node, 'module', 'hia_agent_store')),
+            'wrong-typed-import-level': changed_typed(
+                'import', lambda node: setattr(node, 'level', 0)),
+            'shadowed-typed-reader': appended('read_build = object()'),
+            'misplaced-typed-read': misplaced_typed_read(),
+        }
+        for name, changed in controls.items():
+            with self.subTest(name=name), self.assertRaises(AssertionError):
+                self.assert_reference_owner_has_no_native_dispatch(changed)
 
     def test_independent_core_VM_request_identity(self):
         # Bound the child, rather than risking the test controller when a VM
@@ -760,11 +924,11 @@ print('REFUSED_WITH_INPUT_AND_OUTPUT_CANARIES_INTACT')
                     self.image.session().prepare(b'{"tool":"hia_describe","arguments":{}}')
 
     def test_installed_wheel_ordinary_call_no_tools_and_source_catalog_binding(self):
-        from hepta.hia_agent_contract import DISCOVERY_FILES, NATIVE_SOURCE_FILES, SOURCE_BUILD_FILES, COMPILER_BUILD_FILES, PUBLICATION_BUILD_FILES, BACKEND_BUILD_FILES, EMITTER_BUILD_FILES, BYTE_WRAPPER_BUILD_FILES, MACHINE_OBJECT_BUILD_FILES, EXECUTION_OBSERVATION_BUILD_FILES, CONTINUATION_BUILD_FILES
+        from hepta.hia_agent_contract import DISCOVERY_FILES, NATIVE_SOURCE_FILES, SOURCE_BUILD_FILES, COMPILER_BUILD_FILES, SCALAR_LEAF_BUILD_FILES, PUBLICATION_BUILD_FILES, BACKEND_BUILD_FILES, EMITTER_BUILD_FILES, BYTE_WRAPPER_BUILD_FILES, MACHINE_OBJECT_BUILD_FILES, EXECUTION_OBSERVATION_BUILD_FILES, CONTINUATION_BUILD_FILES, OBJECT_VALIDATION_FILES
         source = self.case / 'wheel-source'
         source.mkdir()
         shutil.copytree(ROOT / 'hepta', source / 'hepta', ignore=shutil.ignore_patterns('__pycache__'))
-        resources = (tuple('docs/' + name for name in DISCOVERY_FILES) + NATIVE_SOURCE_FILES + SOURCE_BUILD_FILES + COMPILER_BUILD_FILES + PUBLICATION_BUILD_FILES) + BACKEND_BUILD_FILES + EMITTER_BUILD_FILES + BYTE_WRAPPER_BUILD_FILES + MACHINE_OBJECT_BUILD_FILES + EXECUTION_OBSERVATION_BUILD_FILES + CONTINUATION_BUILD_FILES
+        resources = (tuple('docs/' + name for name in DISCOVERY_FILES) + NATIVE_SOURCE_FILES + SOURCE_BUILD_FILES + COMPILER_BUILD_FILES + SCALAR_LEAF_BUILD_FILES + PUBLICATION_BUILD_FILES) + BACKEND_BUILD_FILES + EMITTER_BUILD_FILES + BYTE_WRAPPER_BUILD_FILES + MACHINE_OBJECT_BUILD_FILES + EXECUTION_OBSERVATION_BUILD_FILES + CONTINUATION_BUILD_FILES + OBJECT_VALIDATION_FILES
         from tests.hia_installed_journal_distribution import prepare_resources, verify_staged_resources
         resources, preparation = prepare_resources(ROOT, resources)
         for name in (*resources, 'setup.py', 'pyproject.toml', 'MANIFEST.in'):

@@ -45,6 +45,19 @@ def require_cold(compiler,cold_report):
     compiler_bytes=compiler.read_bytes()
     cold_bytes=cold_report.read_bytes()
     cold=json.loads(cold_bytes)
+    from tools.hia_native_cold_admission import SCHEMA as NATIVE_COLD_SCHEMA
+    if type(cold) is dict and cold.get("schema")==NATIVE_COLD_SCHEMA:
+        from tools.hia_cold_compiler import read_cold_build_inputs
+        inputs=read_cold_build_inputs(cold_report)
+        if (inputs.compiler_bytes!=compiler_bytes or inputs.report_bytes!=cold_bytes
+                or inputs.sources!=before
+                or any(before.get(path)!=digest((ROOT/path).read_bytes())
+                       for path in SOURCE_PATHS.values())):
+            raise ValueError("completed matching-source cold replay required for keyword bundle")
+        inputs.unchanged()
+        if compiler.read_bytes()!=compiler_bytes or current_sources()!=before:
+            raise ValueError("keyword cold inputs changed during admission")
+        return before,compiler_bytes,cold_bytes
     if (type(cold) is not dict or cold.get("schema")!="hepta.hia.selfhost-cold-replay.v1"
             or cold.get("status")!="COLD_SELFHOST_REPLAY_PASS"
             or type(cold.get("returncode")) is not int or cold["returncode"]!=0

@@ -72,6 +72,12 @@ def admit_cold_build(compiler_bytes: bytes, cold_bytes: bytes):
 
 
 CANDIDATES = {
+    'scalar-module-object': ('scalar_module_object', 'scalar-module-object'),
+    'scalar-helper-module-object': ('scalar_helper_module_object', 'scalar-helper-module-object'),
+    'scalar-helper-module-frontend': ('scalar_helper_module_frontend', 'scalar-helper-module-frontend'),
+    'borrowed-module-object': ('borrowed_module_object', 'borrowed-module-object'),
+    'borrowed-module-frontend': ('borrowed_module_frontend', 'borrowed-module-frontend'),
+    'borrowed-module-linker': ('borrowed_module_linker', 'borrowed-module-linker'),
     'arm64-encoding': ('arm64_encoding', 'arm64-encoding'),
     'arm64-object-container': ('arm64_object_container', 'arm64-object-container'),
     'arm64-scalar-lowering': ('arm64_scalar_lowering', 'arm64-scalar-lowering'),
@@ -302,7 +308,7 @@ def image_manifest_schema(candidate, protocol):
         return 'hepta.hia.bounded-read-native.v3'
     if candidate == 'artifact-page-policy':
         return 'hepta.hia.artifact-page-native.v2'
-    version = '2' if candidate in ('agent-journal', 'machine-encoding') else '1'
+    version = '2' if candidate in ('agent-journal', 'machine-encoding', 'scalar-helper-module-object') else '1'
     return 'hepta.hia.' + protocol + '-native.v' + version
 
 

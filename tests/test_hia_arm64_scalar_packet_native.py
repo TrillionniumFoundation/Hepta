@@ -65,9 +65,8 @@ class Arm64ScalarPacketNativeTests(unittest.TestCase):
         from tools.build_hia_arm64_scalar_lowering import build as build_lower
         from tools.build_hia_arm64_object_container import build as build_container
         cold_path = Path(cold)
-        report = json.loads(cold_path.read_bytes())
-        nested = json.loads(Path(report["nested_report"]).read_bytes())
-        compiler = Path(nested["generations"][-1]["produced_image"])
+        from tools.hia_cold_compiler import compiler_from_cold_report
+        compiler = compiler_from_cold_report(cold_path)
         cls.packet_manifest = build_packet(cls.folder / "packet", compiler, cold_path)
         cls.lower_manifest = build_lower(cls.folder / "lowerer", compiler, cold_path)
         cls.container_manifest = build_container(cls.folder / "container", compiler, cold_path)

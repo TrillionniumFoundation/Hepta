@@ -52,8 +52,8 @@ def same_identifier(s:readbuf, w:mutbuf, base:u64) -> u64:
     size = byte(w, 464)
     if size != byte(w, base + 8):
         return 0
-    begin = get(w, 456)
-    other = get(w, base)
+    begin = state_get32(w, 456)
+    other = state_get32(w, base)
     i = 0
     while i < size:
         if byte(s, begin + i) != byte(s, other + i):
@@ -68,10 +68,10 @@ def lookup_identifier(s:readbuf, w:mutbuf, base:u64, stride:u64, count:u64) -> u
         return 0
     # This lookup and same_identifier only read the state; the target hash
     # cannot change between probes. Hashes still only filter exact bytes.
-    target_hash = get(w, 472)
+    target_hash = state_get32(w, 472)
     while i < count:
         record = base + i * stride
-        if get(w, record + 16) == target_hash:
+        if state_get32(w, record + 16) == target_hash:
             if same_identifier(s, w, record) == 1:
                 return i
         i = i + 1

@@ -10,6 +10,7 @@ import ast
 import json
 from pathlib import Path
 from hepta.cli import HIA_BUILD_BACKENDS, HIA_BUILD_TARGETS
+from hepta.hia_core_api import BUILD_TARGET_HELP
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_selfhost import Builder, compact_authoring_cfg, total_scalar_functions
 

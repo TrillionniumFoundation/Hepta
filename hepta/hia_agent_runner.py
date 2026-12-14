@@ -586,6 +586,17 @@ def _reference_runner_terminal(returncode, timed_out, stdout_size, stderr_size, 
     return 'faulted' if returncode != 0 else None
 
 
+def _execution_module(mode):
+    """Select only the two administrator-enabled finite execution owners."""
+    from . import hia_agent_selfhost_execution as scalar
+    if mode == scalar.MODE:
+        return scalar
+    if mode == "selfhost-scalar-leaf-execution":
+        from . import hia_agent_leaf_execution as leaf
+        return leaf
+    return None
+
+
 def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions=1,
                      timeout_ms=30000, memory_bytes=256 * 1024 * 1024, _mode="native",
                      foreign_buffer_exports=(), capture_buffers=False, _evaluate_planner=None,
@@ -605,15 +616,15 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
 
             raise EvaluationUnknown('installed HIA Evaluate terminal authority is missing')
         classify = identity.runner_terminal
-    from .hia_agent_selfhost_execution import MODE as SELFHOST_MODE, ExecutionResultRejected
-    if (_mode == "native" and _evaluate_planner is None) or _mode == SELFHOST_MODE:
+    from .hia_agent_selfhost_execution import ExecutionResultRejected
+    execution = _execution_module(_mode)
+    if (_mode == "native" and _evaluate_planner is None) or execution is not None:
         validate_cases(signatures, cases)
-    if (_mode == SELFHOST_MODE) != (_execution_inputs is not None):
+    if (execution is not None) != (_execution_inputs is not None):
         reject("E_HIA_EXECUTION_PROFILE", "the selected selfhost mode requires its exact immutable execution inputs")
     if _execution_inputs is not None:
-        from .hia_agent_selfhost_execution import admit_inputs
         _execution_inputs = json.loads(wire(_execution_inputs))
-        execution_program, execution_object = admit_inputs(_execution_inputs, artifact_bytes, signatures)
+        execution_program, execution_object = execution.admit_inputs(_execution_inputs, artifact_bytes, signatures)
     if capture_buffers and len(cases) != 1:
         reject("E_HIA_BUFFER_CAPTURE", "buffer capture requires one owned synchronous invocation")
     artifact_hash = sha256(artifact_bytes).hexdigest()
@@ -781,7 +792,7 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
                     or type(report.get("complete")) is not bool
                     or _mode == "native" and report.get("complete") is not True):
                 raise ValueError("native report identity differs")
-            if _mode in {"native", SELFHOST_MODE} and report.get("complete"):
+            if (_mode == "native" or execution is not None) and report.get("complete"):
                 rows = report.get("observations")
                 if type(rows) is not list or len(rows) != len(cases):
                     raise ValueError("native observation count differs")
@@ -802,8 +813,7 @@ def run_native_batch(artifact_bytes, signatures, cases, *, warmup=0, repetitions
             if _execution_inputs is not None:
                 if report.get("worker_pid") != child_identity.get("pid"):
                     raise ValueError("execution report belongs to a different owned child")
-                from .hia_agent_selfhost_execution import check_report
-                admitted = check_report(report, _execution_inputs, execution_object, artifact_bytes,
+                admitted = execution.check_report(report, _execution_inputs, execution_object, artifact_bytes,
                     execution_program, cases, execution_queries, deadline_met=time.monotonic_ns() < deadline)
         except ExecutionResultRejected:
             status = "abi_rejected"
@@ -882,26 +892,28 @@ def _sealed_native_functions(data, signatures):
 
 
 def main():
-    from .hia_agent_selfhost_execution import MODE as SELFHOST_MODE
-    selected = len(sys.argv) == 5 and sys.argv[4] == SELFHOST_MODE
+    expected_mode = sys.argv[4] if len(sys.argv) == 5 else None
+    selected = len(sys.argv) == 5 and _execution_module(expected_mode) is not None
     if len(sys.argv) != 4 and not selected:
         return 2
     memory_fd = _child_setup(int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3]),
                              observe_own_memory=selected)
     try:
-        return _run_request(memory_fd)
+        return _run_request(memory_fd, expected_mode=expected_mode)
     finally:
         if memory_fd is not None:
             os.close(memory_fd)
 
 
-def _run_request(memory_fd=None):
-    from .hia_agent_selfhost_execution import MODE as SELFHOST_MODE
+def _run_request(memory_fd=None, *, expected_mode=None):
     raw = sys.stdin.buffer.read(8 * 1024 * 1024 + 1)
     if len(raw) > 8 * 1024 * 1024:
         return 2
     request = json.loads(raw)
-    if (request.get("mode") == SELFHOST_MODE) != (memory_fd is not None):
+    execution = _execution_module(request.get("mode"))
+    if (execution is not None) != (memory_fd is not None):
+        return 2
+    if expected_mode is not None and request.get("mode") != expected_mode:
         return 2
     artifact = request["artifact"]
     extent = request.get("artifact_bytes")
@@ -940,10 +952,8 @@ def _run_request(memory_fd=None):
             (standalone.digest, standalone.calls) if standalone is not None else None,
             (owned.digest, owned.calls) if owned is not None else None)
         return _write_child_report(result, sys.stdout.buffer)
-    from .hia_agent_selfhost_execution import MODE as SELFHOST_MODE
-    if request.get("mode") == SELFHOST_MODE:
-        from .hia_agent_selfhost_execution import execute
-        result = execute(request, data, memory_fd=memory_fd)
+    if execution is not None:
+        result = execution.execute(request, data, memory_fd=memory_fd)
         sys.stdout.buffer.write(wire(result) + b"\n")
         return 0
     if request.get("mode") != "native":

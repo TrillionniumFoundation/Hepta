@@ -1,9 +1,17 @@
-# Keyword-module selfhost candidate v1
+# Keyword-module selfhost candidate v2
 
 **Status: explicit successor candidate, separate from default compiler and MCP profiles.**
 A source contract is input identity, not an execution qualification. Each new
 candidate requires a matching-source cold report and the owned native
 qualification below.
+
+The current successor is `selfhost-keyword-modules-v2-linux-x86_64` and uses
+all 106 current v9 token IDs. It derives its semantic component from the current
+monolithic compiler and places its private table after the current schema and
+scalar-constant workspace. The old 98-record adapter and observer remain
+explicit historical packaging controls; they are not the current initializer
+or semantic compiler. Source generation and layout checks do not transfer any
+historical cold or module qualification to this source tree.
 
 ## Three independent HIA images
 
@@ -26,7 +34,7 @@ compiler substitutes for these images.
 
 ## Exact semantics and private table
 
-All 98 token IDs, 300 through 397, remain. Records contain exact length, token
+All 106 token IDs, 300 through 405, remain. Records contain exact length, token
 ID and four complete little-endian words with keyword bytes and zero padding.
 Lookup preserves the 32-byte policy. An accepted token must match the exact
 length and all four complete words. An unequal length or earlier word stops
@@ -45,7 +53,7 @@ requires exact pinned images and private workspace ownership; external mutation
 or concurrent unsynchronized access is outside this ABI. Qualification compares
 every actual table byte with the independent inventory and checks preservation.
 
-## Unchanged limits and measured reserve
+## Unchanged limits and current source inventory
 
 Source and output retain their 1 MiB caps. Workspace still requires at least
 1 MiB; larger live private buffers remain valid, but only the original first
@@ -53,9 +61,10 @@ Source and output retain their 1 MiB caps. Workspace still requires at least
 1536 blocks total, 256 blocks per function, 8192 instructions, 2048 SSA names
 per function and 12000 fixups. The process-owner budget remains 180+3 seconds.
 
-The previously unused table interval is [1016592,1021888): 64 header bytes,
-33 buckets of 16 bytes and 98 records of 48 bytes, totalling 5296 bytes.
-There are 26688 unused bytes afterward.
+The private table interval is [1035032,1040712): 64 header bytes,
+33 buckets of 16 bytes and 106 records of 48 bytes, totalling 5680 bytes.
+There are 7864 unused bytes afterward. The table uses layout version 2; the
+separate 32-byte delivery frame retains version 1.
 
 | Existing maximal region | End |
 | --- | --- |
@@ -65,14 +74,21 @@ There are 26688 unused bytes afterward.
 | 2048 SSA names × 24 at 955152 | 1004304 |
 | 256 block names × 24 at 1004304 | 1010448 |
 | 128 explicit exports × 48 at 1010448 | 1016592 |
+| Current input schema state | 1016600 |
+| 2048 scalar constant values × 8 at 1016600 | 1032984 |
+| 2048 scalar constant flags at 1032984 | 1035032 |
 
 Tests check the complete ordered region inventory, including function/block
 records, arguments, call graph, loan queue and scratch.
 
-The semantic source has **125 functions / 1461 blocks / 7737 instructions**,
-versus 125 / 1470 / 8136. The actual saving is **399 instructions and 9 blocks**,
-leaving 3 / 75 / 455. Maximum SSA is 846. The initializer is 8 / 13 / 1639
-(maximum SSA 319), and the three-format packer is 10 / 49 / 760 (maximum SSA 363).
+The regenerated current semantic source has **127 functions / 1505 blocks /
+7895 instructions**, compared with the current monolithic source's 127 / 1516 /
+8169. Its reserve is 1 function, 31 blocks and 297 instructions; the saving is
+274 instructions and 11 blocks. Its maximum SSA count is 853. The initializer
+is 8 / 13 / 1759 with maximum SSA 319; the packer is 10 / 49 / 760 with maximum
+SSA 363. These are source inventory counts, not execution or release evidence.
+The older 125 / 1461 / 7737 observation belongs to commit
+`537aba2568d92c9fea05ff96e4a59e27f15e41bd` and is not a current-source result.
 
 The old 584 keyword instructions are not the net saving: lookup and guards
 consume part of it. Indirection also has runtime costs; this is not evidence
@@ -99,19 +115,34 @@ The default build remains flat.
 
 ```sh
 python -B -m tools.generate_hia_selfhost_keyword_modules --check
-python -B -m unittest tests.test_hia_selfhost_keyword_modules tests.test_hia_selfhost_keyword_delivery -v
-python -B tools/replay_hia_selfhost_cold.py --output /new/evidence/cold.json
+python -B tools/run_hia_unittest_gate.py \
+  tests.test_hia_selfhost_keyword_modules \
+  tests.test_hia_selfhost_keyword_delivery.KeywordDeliverySourceTests \
+  tests.test_hia_selfhost_keyword_child_snapshot
+python -B tools/replay_hia_native_cold.py --output /new/evidence/cold.json
+export HEPTA_HIA_KEYWORD_DELIVERY_BOOTSTRAP="$(python -B tools/hia_cold_compiler.py --cold-report /new/evidence/cold.json)"
+HEPTA_HIA_KEYWORD_DELIVERY_EVIDENCE=/new/evidence/keyword-delivery \
+  python -B tools/run_hia_unittest_gate.py \
+  tests.test_hia_selfhost_keyword_delivery.KeywordDeliveryNativeTests
 python -B tools/qualify_hia_selfhost_keyword_bundle.py \
-  --compiler /new/evidence/cold.cold/qualification.evidence/B3.image.bin \
+  --compiler "$HEPTA_HIA_KEYWORD_DELIVERY_BOOTSTRAP" \
   --cold-report /new/evidence/cold.json \
   --output /new/evidence/keyword-bundle.json
 ```
+
+The strict source gate selects 22 defined source methods: 18 keyword-module
+methods, one delivery source method and three child-snapshot methods. The six
+phase-activity controls are included in those 18 module methods. After the
+matching cold succeeds, the
+separate delivery gate selects exactly four native methods using that cold's
+B3 and its own evidence directory. No native class is selected before its
+bootstrap prerequisite exists; skipped tests do not count as qualification.
 
 An independently retained build after the same matching cold prerequisite:
 
 ```sh
 python -B tools/build_hia_selfhost_keyword_bundle.py \
-  --compiler /new/evidence/cold.cold/qualification.evidence/B3.image.bin \
+  --compiler "$HEPTA_HIA_KEYWORD_DELIVERY_BOOTSTRAP" \
   --cold-report /new/evidence/cold.json \
   --output /new/evidence/keyword-build
 ```
@@ -142,8 +173,9 @@ ELF/CLI qualification likewise distinguishes semantic components from complete
 bundles: linked and syscall executable bundles really compile all three sources,
 then freshly produced HIA packers recompose them.
 
-Independent reference preparation uses the closed keyword-modules-v1 profile
-of tools/hia_selfhost_references.py. Its single fresh names worker verifies all
+Independent reference preparation retains the versioned `keyword-modules-v1`
+reference envelope in `tools/hia_selfhost_references.py`; the envelope binds the
+actual current component source hashes and is separate from table layout v2. Its single fresh names worker verifies all
 106 ordinary cases and 40 refusals through the original Core/VM boundaries and
 admits canonical, alpha-renamed and module-renamed source for each original and
 modified component. These 18 component admissions run inside the existing

@@ -104,13 +104,61 @@ class SelfhostSourceTests(unittest.TestCase):
             fragment=re.search(r'\ndef '+name+r'\(.*?(?=\ndef |\Z)',authored,re.S).group()
             self.assertEqual(ast.dump(nodes[name]),ast.dump(ast.parse(fragment).body[0]))
         self.assertLess(len(WORDS)+300,1<<32)
-        allowed={0,8,24,40,56,80,88,96,104,112,120,136,224,240,248};reads=0;writes=0
-        for node in ast.walk(ast.Module(body=list(nodes.values()),type_ignores=[])):
-            if isinstance(node,ast.Call) and isinstance(node.func,ast.Name) and node.func.id in {'state_get32','state_put32'}:
-                self.assertIsInstance(node.args[1],ast.Constant)
-                self.assertIn(node.args[1].value,allowed)
-                reads+=node.func.id=='state_get32';writes+=node.func.id=='state_put32'
-        self.assertGreater(reads,40);self.assertGreater(writes,10)
+        allowed={0,8,24,40,56,80,88,96,104,112,120,136,224,240,248}
+        # Only these four name-field reads have the separately reviewed zero-high
+        # writer/range invariant. They do not expand the scanner offset whitelist.
+        name_calls={
+            'same_identifier': ('state_get32(w, 456)', 'state_get32(w, base)'),
+            'lookup_identifier': ('state_get32(w, 472)', 'state_get32(w, record + 16)'),
+        }
+        expected_names={name: sorted(ast.dump(ast.parse(call,mode='eval').body)
+                                    for call in calls)
+                        for name,calls in name_calls.items()}
+
+        def check_inventory(functions):
+            reads=0;writes=0
+            observed_names={name: [] for name in name_calls}
+            for name,function in functions.items():
+                for node in ast.walk(function):
+                    if not (isinstance(node,ast.Call) and isinstance(node.func,ast.Name)
+                            and node.func.id in {'state_get32','state_put32'}):
+                        continue
+                    if name in name_calls:
+                        self.assertEqual(node.func.id,'state_get32')
+                        observed_names[name].append(ast.dump(node))
+                        continue
+                    self.assertIsInstance(node.args[1],ast.Constant)
+                    self.assertIn(node.args[1].value,allowed)
+                    reads+=node.func.id=='state_get32';writes+=node.func.id=='state_put32'
+            self.assertEqual({name: sorted(calls) for name,calls in observed_names.items()},
+                             expected_names)
+            self.assertGreater(reads,40);self.assertGreater(writes,10)
+
+        check_inventory(nodes)
+        # Source-only controls: no other name fields, buffers, writes, duplicate
+        # reads, or unrelated callers may use the narrow name-field exception.
+        for function,before,after in (
+                ('same_identifier','state_get32(w, 456)','state_get32(w, 464)'),
+                ('same_identifier','state_get32(w, base)','state_get32(w, base + 8)'),
+                ('lookup_identifier','state_get32(w, 472)','state_get32(w, 480)'),
+                ('lookup_identifier','state_get32(w, record + 16)','state_get32(w, record + 24)'),
+                ('same_identifier','state_get32(w, 456)','state_get32(o, 456)'),
+                ('same_identifier','state_get32(w, 456)','state_put32(w, 456, 0)')):
+            changed=deepcopy(nodes)
+            matching=[node for node in ast.walk(changed[function])
+                      if isinstance(node,ast.Call)
+                      and ast.dump(node)==ast.dump(ast.parse(before,mode='eval').body)]
+            self.assertEqual(len(matching),1)
+            substitute=ast.parse(after,mode='eval').body
+            matching[0].func=substitute.func;matching[0].args=substitute.args
+            with self.assertRaises(AssertionError,msg=(function,before,after)):
+                check_inventory(changed)
+        for function in ('same_identifier','get'):
+            changed=deepcopy(nodes)
+            changed[function].body.append(ast.Expr(
+                value=ast.parse('state_get32(w, 456)',mode='eval').body))
+            with self.assertRaises(AssertionError,msg=function):
+                check_inventory(changed)
         # Numeric tokens retain the ordinary full-width word at offset16.
         self.assertIn('put(w, 16, value)',source_program())
 

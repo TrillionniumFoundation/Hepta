@@ -66,6 +66,25 @@ class AArch64MainProfileTests(unittest.TestCase):
                 build_core(SCALAR.read_bytes(), output, backend="aarch64-direct")
             self.assertEqual(output.read_bytes(), expected)
 
+    def test_native_helper_selections_are_rejected_before_core_admission(self):
+        import os
+        from unittest.mock import patch
+        selectors = ("HEPTA_HIA_CORE_ADMISSION_MANIFEST",
+                     "HEPTA_HIA_PROGRAM_SHAPE_MANIFEST",
+                     "HEPTA_HIA_UNREVIEWED_MANIFEST")
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "unused.o"
+            for selector in selectors:
+                with self.subTest(selector=selector), patch.dict(os.environ, {selector: "selected"}):
+                    with patch("hepta.hia_program.verify_program",
+                               side_effect=AssertionError("unselected Core owner invoked")) as admission:
+                        with self.assertRaisesRegex(HIAProgramAArch64DirectRejected,
+                                                    "does not accept native helper selections"):
+                            build_core(SCALAR.read_bytes(), output, backend="aarch64-direct")
+                        admission.assert_not_called()
+                self.assertFalse(output.exists())
+            self.assertEqual(list(Path(directory).iterdir()), [])
+
     def test_explicit_target_kind_and_linker_contract(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)/"unused.o"
@@ -146,7 +165,7 @@ print(receipt["artifact_sha256"])
                     self.assertEqual(output.read_bytes()[:4], magic)
                     self.assertFalse(receipt["self_hosted"])
                     self.assertFalse(receipt["backend_refinement_proved"])
-                    self.assertFalse(routes[backend]["mcp_producer_available"])
+                    self.assertTrue(routes[backend]["mcp_producer_available"])
                     cli_output = root / (backend + "-cli.o")
                     cli = subprocess.run([sys.executable,"-B","-m","hepta","build",str(input_path),
                         "--backend",backend,"--target",target,"--output",str(cli_output)],

@@ -67,6 +67,10 @@ def macos_arm64_scalar_object_profile():
 
 
 def _require_hosted_selection():
+    # A new explicit Core composition does not reinterpret this v1 profile.
+    from .hia_native_helpers import core_arm64_composition_selected
+    if core_arm64_composition_selected():
+        _reject("this hosted profile does not accept the native Core ARM64 composition")
     # Do not silently bypass or reinterpret an operator-selected native owner.
     # The selected-input/runtime binding from the old branch is not ported.
     selected = sorted(key for key, value in os.environ.items()
@@ -76,8 +80,13 @@ def _require_hosted_selection():
 
 
 def _source_snapshot():
-    """Hash current package files; CPython/loading remain explicit assumptions."""
+    """Hash current package files after the unchanged hosted-v1 selection guard."""
     _require_hosted_selection()
+    return _package_source_snapshot()
+
+
+def _package_source_snapshot():
+    """Mechanical package hashing; each version enforces its own selection first."""
     root = Path(__file__).resolve().parent
     rows = {}
     for path in sorted(root.rglob("*.py")):
