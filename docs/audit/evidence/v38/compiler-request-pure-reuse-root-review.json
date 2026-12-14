@@ -1,0 +1,88 @@
+{
+  "schema": "hepta.audit.request-pure-reuse-root-execution-review.v1",
+  "status": "SOURCE_ONLY_METHOD_APPROVED_ONCE",
+  "source_index": {
+    "bytes": 10683,
+    "sha256": "58c3f85cf9bfeffc9817af0aa6b2bdb1f5e7e51a3410f7737b4e6062fa7f5e29",
+    "git_blob": "6ca3b92d9cce52c48f9d0f45a8e51bf27834e695"
+  },
+  "source_bundle": {
+    "bytes": 794003,
+    "sha256": "afbc6cfb5ce6f6d51853c8043f1d607ccda65a6be09023319c7fb0f607c313fc",
+    "git_blob": "13dc9dcec3162afb6cc5beb0881016ab6a1f5222"
+  },
+  "independent_peer": {
+    "bytes": 26219,
+    "sha256": "8996de037cfce50c30290db0ce4559ff642721a46c24c5e982a067be1c05c6f6",
+    "git_blob": "aa3d83e5fceb004ffaecf0c342be731bba2ad765"
+  },
+  "root_static": {
+    "before_tree": "7b1d393b7db10ad3ef96ef4e3699c7dd29edd268",
+    "after_tree": "4e53d2b63ee48e69f4081a6ba3c2d53455793f9c",
+    "files": 3390,
+    "bytes": 91781920,
+    "changed_paths": [
+      "hepta/hia_agent_service.py",
+      "hepta/hia_compiler_owned_source_agent.py",
+      "hepta/hia_compiler_owned_source_producer.py",
+      "tests/test_hia_compiler_owned_source_producer.py"
+    ],
+    "all_8_body_pins": true,
+    "strict_full": {
+      "paths": 4,
+      "hunks": 11,
+      "forward_reverse": true
+    },
+    "strict_delta": {
+      "paths": 2,
+      "hunks": 4,
+      "forward_reverse": true
+    },
+    "source_or_native_runs": 0
+  },
+  "disabled_plan": {
+    "bytes": 14570,
+    "sha256": "517e16efa8ba036ed2c6a23aade0ed714802613063533edd0abb693122fad93f",
+    "git_blob": "049894a039b68445c363ba652ebd40ea0eac5b37"
+  },
+  "active_plan": {
+    "bytes": 14569,
+    "sha256": "bf00cce2fce8f3792a33cfe576f3bb8ac7b0b39f42f48625fe1eaaf9802e01b3",
+    "git_blob": "efb7559d144fb1c8581a7383ba61bfdd2d73954c"
+  },
+  "only_activation_delta": "enabled false to true",
+  "reviewed_semantics": [
+    "Fresh complete source reads bracket every fixed-candidate comparison; current binding, installation, source selection and four owner snapshots remain uncached.",
+    "Cache contains at most one complete source/workspace/provenance byte tuple and one exact previously verified Core byte tuple per service.call.",
+    "Core hits return new immutable-byte VerifiedProgram objects; decoded caller dictionaries are independent; no caller receipt or hash-only equality grants reuse.",
+    "Each new, nested or replayed request creates an empty ContextVar state with its own lifetime. finally closes the shared lifecycle marker before token reset, so old copied contexts fail reuse after normal or exceptional exit.",
+    "All original35 IDs, Bridge assertions, 60000ms product context and 120+3-second Source phases remain. Eight official generation/check commands and final source identity checks are required."
+  ],
+  "method": {
+    "bytes": 28484,
+    "sha256": "34c4a9c029c1fd199af423a6db62efadd13a274876b7bcf3dbec8692330812b8",
+    "git_blob": "2a01584227f8c6d2ad4fa1a8783b3cfe10fa4dc7"
+  },
+  "supervisor_controls": {
+    "bytes": 23970,
+    "sha256": "581c86b3d46ee1e3fb40c72a8bd36e32ef7f0014cf75f28cbfcdb9493c4a1464",
+    "git_blob": "9deb0da8562580c01058439aa243186892db97c7"
+  },
+  "budgets": {
+    "whole_seconds": 600,
+    "post_reserve_seconds": 30,
+    "cleanup_seconds": 3,
+    "source_seconds": 120,
+    "generation_seconds": 60,
+    "supervisor_controls_seconds": 30,
+    "per_stream_acceptance_bytes": 4194304
+  },
+  "authorization": "Run exactly one revised Source35 method on a new fully verified3390-file export, using the original frozen supervisor. It must observe actual interpreter and pinned jsonschema before/after. Preserve all outputs and any failure; do not retry unchanged inputs or expand budgets.",
+  "original_R1_execution": 0,
+  "original_R5_R6_profile_failures_preserved": true,
+  "current_performance_result": null,
+  "product_native_execution": false,
+  "target_execution": false,
+  "installation_or_MCP_qualification": false,
+  "whole_goal_closed": false
+}

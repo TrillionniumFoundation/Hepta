@@ -1,0 +1,527 @@
+{
+  "schema": "hepta.audit.compiler-owned-request-pure-reuse-independent-peer.v1",
+  "reviewer": "backend_selfhost_audit",
+  "status": "NO_CONFIRMED_STATIC_BLOCKER_IN_REVIEWED_R2_SCOPE",
+  "scope": "Independent source-only review of four product/test paths and the minimal request-lifetime repair. Not Source35, native, performance, installed delivery, or execution qualification.",
+  "inputs": {
+    "final_index": {
+      "bytes": 10683,
+      "sha256": "58c3f85cf9bfeffc9817af0aa6b2bdb1f5e7e51a3410f7737b4e6062fa7f5e29",
+      "git_blob": "6ca3b92d9cce52c48f9d0f45a8e51bf27834e695"
+    },
+    "final_bundle": {
+      "bytes": 794003,
+      "sha256": "afbc6cfb5ce6f6d51853c8043f1d607ccda65a6be09023319c7fb0f607c313fc",
+      "git_blob": "13dc9dcec3162afb6cc5beb0881016ab6a1f5222"
+    },
+    "r6_comparison_map": {
+      "bytes": 936877,
+      "sha256": "ae7ecf69cf420f0de5b454afe9de844118a222a93fab7fee65388a8e9d9d6524",
+      "git_blob": "4ec62c9e5170ffaede9ce1231439b66519a9a22e"
+    },
+    "final_author_map": {
+      "bytes": 936877,
+      "sha256": "c0789189733817b0e36b4dd504766d172dfe324b602c7653a20bf21a26745ff5",
+      "git_blob": "1fd9e22add09b85703db1dbc4ac241b01b55e14a"
+    },
+    "final_patch": {
+      "name": "patch",
+      "bytes": 14244,
+      "sha256": "16bd76fe730e481a48585bf75e6934a71c33803f3ba427b7bdf060220c5befaf",
+      "git_blob": "c078d05fcc81ec03db270118961a3490f61b4b63",
+      "created": true,
+      "full_get_equal": true
+    },
+    "lifetime_delta": {
+      "bytes": 3972,
+      "sha256": "6a950086eb5e38fee8f0aa9b5a9ecb90866397a0041e38cb2c310dd8d32f7f9c",
+      "git_blob": "c9ac9bee71c577dd5715648e1ee08359adba0070"
+    },
+    "disabled_plan": {
+      "name": "plan-disabled",
+      "bytes": 14570,
+      "sha256": "517e16efa8ba036ed2c6a23aade0ed714802613063533edd0abb693122fad93f",
+      "git_blob": "049894a039b68445c363ba652ebd40ea0eac5b37",
+      "created": true,
+      "full_get_equal": true
+    },
+    "original_failed_profile": {
+      "git_blob": "0d8efa92a2629c4ecf4cfb89dc8c5905ecd92fc8",
+      "bytes": 4831,
+      "sha256": "7e8cc3f8b096967fc2930a966d4fbbb61819724b127a476c979da9da12b75656"
+    },
+    "profile_calls": "a404248e91c3deee74df9db21ffdb908f6217fc6",
+    "profile_observation": "9ce184fccfe83685949a5c50b25799e8fe376806",
+    "source_dependencies": [
+      {
+        "bytes": 15216,
+        "git_blob": "aa4462d5ee8cd29df1a9cd9762e1edcb6dd00a3f",
+        "mode": "100644",
+        "path": "hepta/hia_agent_assembly.py",
+        "sha256": "e37095496bf159ad573a31214d4d73e916648b4f0664edb541014f54681fbc03"
+      },
+      {
+        "bytes": 11061,
+        "git_blob": "062c9c06a9447d5afda1dbe0d6fa702005eb0930",
+        "mode": "100644",
+        "path": "hepta/hia_compiler_owned_profile.py",
+        "sha256": "99a7e0f1d02d38cef837c83960a0ee56f1eb79058f74b77f1e2afd9a0dab8eaa"
+      },
+      {
+        "bytes": 6418,
+        "git_blob": "39da379fd2909d7b1fa9405ed42f8cc80313ec65",
+        "mode": "100644",
+        "path": "hepta/hia_core_admission_native.py",
+        "sha256": "e0d795bda755a5b4895ccfb37eec1de19a6db9b5077432c04660bb8162e71f82"
+      },
+      {
+        "bytes": 62934,
+        "git_blob": "35a98b28528fee027339ef63d7d752e42edc16e0",
+        "mode": "100644",
+        "path": "hepta/hia_native_helpers.py",
+        "sha256": "c7112386b20bc372bdff9cdaa980a2bf360632d9b75132e224b559cebe29bf85"
+      },
+      {
+        "bytes": 45247,
+        "git_blob": "5d0027f4453759e4156a3496e64215c441a727e4",
+        "mode": "100644",
+        "path": "hepta/hia_program.py",
+        "sha256": "76a222745e13fe29825a661be206243f137ada7b57292b07ab7513a40146fb92"
+      },
+      {
+        "bytes": 51045,
+        "git_blob": "f5232a0b32e02edeb9fad2e2f6423d3217d2f301",
+        "mode": "100644",
+        "path": "tools/hia_compiler_resource_workspace_v2.py",
+        "sha256": "de60bb04cfa74bc9aead3366d01167e4b13d7ed4f189a2c9ad05e6f38b2c6a3f"
+      }
+    ]
+  },
+  "baseline": {
+    "commit": "1c2ab84be0e53369f4f09b26d4eaab7f8da43315",
+    "comparison_tree": "7b1d393b7db10ad3ef96ef4e3699c7dd29edd268",
+    "comparison_kind": "R6 fully mapped source export; not a claim that an optimized product commit exists",
+    "original_R6_failure_index": "5d8ccffd998971bc5946c15789e4a1bec3b407a1"
+  },
+  "final_source": {
+    "tree": "4e53d2b63ee48e69f4081a6ba3c2d53455793f9c",
+    "file_count": 3390,
+    "total_bytes": 91781920,
+    "files": [
+      {
+        "path": "hepta/hia_compiler_owned_source_producer.py",
+        "before": {
+          "bytes": 29583,
+          "git_blob": "4e45ee9847603e40d2fbf92cff2a0cb331982649",
+          "sha256": "fac4439a9206d981f4d3d2f25cd50ea16bc780f0212c69b47d75749ce8a0dd4b"
+        },
+        "after": {
+          "bytes": 32295,
+          "git_blob": "58c1fda0cd663c4c95a6f85a9b2dd0b5514bf612",
+          "sha256": "e3e62d4f0b0542b1c152e9eb06f8dd40d9c0f3ed607e0e9642778d441337f636"
+        }
+      },
+      {
+        "path": "hepta/hia_compiler_owned_source_agent.py",
+        "before": {
+          "bytes": 30349,
+          "git_blob": "b009462d2c8116d17685cb2bba266b06fa6038a2",
+          "sha256": "996699efba10f82b20046ecdbbaac147ae1436315d6a722d2a51ddcb7b0afa34"
+        },
+        "after": {
+          "bytes": 30345,
+          "git_blob": "c2b04c9f94417f136d5dc8feab6e34a40668940f",
+          "sha256": "d905ab5ac414d186e57d7e73159af73f05197c7326c9028a0c65fb2fb29b15cf"
+        }
+      },
+      {
+        "path": "hepta/hia_agent_service.py",
+        "before": {
+          "bytes": 235368,
+          "git_blob": "ec0040f171aa6a17d44b4b220953fc728762d201",
+          "sha256": "d71502a5977b460fd879a521350c4f8c09b218c7e2a6c4376a3e83ff6d1f50c7"
+        },
+        "after": {
+          "bytes": 235507,
+          "git_blob": "2a5b75ac0d81e44eefc69fb2f23f603f1cfca120",
+          "sha256": "b126ff278aa06469f392d772a1698da12c2b024efb200171779d5ce11a40c230"
+        }
+      },
+      {
+        "path": "tests/test_hia_compiler_owned_source_producer.py",
+        "before": {
+          "bytes": 24386,
+          "git_blob": "6d0eec7f75d8ddb415284e671447461ed5b93073",
+          "sha256": "ba3e6bf804bc1452b7554409f6a0c32a36ca4f313576f7be435a43297aec713b"
+        },
+        "after": {
+          "bytes": 29330,
+          "git_blob": "292a47a691120a94e3877c7fe20a2c820558b4ea",
+          "sha256": "065a413d666c90a06e528640e25509b6e4d274435bccb0e8172e6ad0dadac4ec"
+        }
+      }
+    ],
+    "all_four_actual_after_full_GET": [
+      {
+        "name": "after:hepta/hia_compiler_owned_source_producer.py",
+        "git_blob": "58c1fda0cd663c4c95a6f85a9b2dd0b5514bf612",
+        "bytes": 32295,
+        "sha256": "e3e62d4f0b0542b1c152e9eb06f8dd40d9c0f3ed607e0e9642778d441337f636",
+        "full_get_equal": true
+      },
+      {
+        "name": "after:hepta/hia_compiler_owned_source_agent.py",
+        "git_blob": "c2b04c9f94417f136d5dc8feab6e34a40668940f",
+        "bytes": 30345,
+        "sha256": "d905ab5ac414d186e57d7e73159af73f05197c7326c9028a0c65fb2fb29b15cf",
+        "full_get_equal": true
+      },
+      {
+        "name": "after:hepta/hia_agent_service.py",
+        "git_blob": "2a5b75ac0d81e44eefc69fb2f23f603f1cfca120",
+        "bytes": 235507,
+        "sha256": "b126ff278aa06469f392d772a1698da12c2b024efb200171779d5ce11a40c230",
+        "full_get_equal": true
+      },
+      {
+        "name": "after:tests/test_hia_compiler_owned_source_producer.py",
+        "git_blob": "292a47a691120a94e3877c7fe20a2c820558b4ea",
+        "bytes": 29330,
+        "sha256": "065a413d666c90a06e528640e25509b6e4d274435bccb0e8172e6ad0dadac4ec",
+        "full_get_equal": true
+      }
+    ],
+    "map_and_true_NUL_tree": {
+      "before_tree": "7b1d393b7db10ad3ef96ef4e3699c7dd29edd268",
+      "after_tree": "4e53d2b63ee48e69f4081a6ba3c2d53455793f9c",
+      "files": 3390,
+      "total_bytes": 91781920,
+      "changed_paths": [
+        "hepta/hia_agent_service.py",
+        "hepta/hia_compiler_owned_source_agent.py",
+        "hepta/hia_compiler_owned_source_producer.py",
+        "tests/test_hia_compiler_owned_source_producer.py"
+      ],
+      "unchanged_rows": 3386
+    }
+  },
+  "strict_validation": {
+    "r1": {
+      "paths": 4,
+      "hunks": 11,
+      "forward": true,
+      "reverse": true,
+      "reader_adaptation": "Only full diff/index headers derived from complete verified bodies were added; original hunk data/positions unchanged."
+    },
+    "final": {
+      "paths": 4,
+      "hunks": 11,
+      "forward_exact": true,
+      "reverse_exact": true,
+      "r1_delta_paths": 2,
+      "r1_delta_hunks": 4,
+      "r1_delta_forward_exact": true,
+      "r1_delta_reverse_exact": true
+    },
+    "reader_adaptation": "The original patches are valid plain unified text. The reviewer only added full diff/index headers derived from the verified before/after identities for the inherited strict reader; hunk text, positions and counts were unchanged.",
+    "preserved_blocks": [
+      {
+        "path": "hepta/hia_compiler_owned_source_producer.py",
+        "preserved": 17,
+        "changed_original": [
+          "CompilerOwnedSourceProducer.build_workspace",
+          "_validate_retained",
+          "fixed_candidate"
+        ],
+        "new_functions": [
+          "_request_values",
+          "_verify_core_for_request",
+          "compiler_owned_source_request_scope"
+        ]
+      },
+      {
+        "path": "hepta/hia_compiler_owned_source_agent.py",
+        "preserved": 20,
+        "changed_original": [
+          "_check_admission"
+        ],
+        "new_functions": []
+      },
+      {
+        "path": "hepta/hia_agent_service.py",
+        "preserved": 89,
+        "changed_original": [
+          "HIAAgentService.call"
+        ],
+        "new_functions": []
+      },
+      {
+        "path": "tests/test_hia_compiler_owned_source_producer.py",
+        "preserved": 14,
+        "changed_original": [
+          "CompilerOwnedSourceProducerSourceTests.test_scope_restores_original_context_after_body_exception"
+        ],
+        "new_functions": []
+      }
+    ],
+    "preserved_original_function_count": 140,
+    "preserved_method": "Complete lexical def bodies selected from the author's AST inventory were compared for R1. The exact R2 two-path delta only changes new request-lifetime code and the already-changed existing test; the 140 original preserved bodies remain identical."
+  },
+  "resolved_finding": {
+    "original_index": "556a7dc7d451acae360afa4a2841edf74d5fd5a3",
+    "original_bundle": "8b6d9fbc3cfb5a099a0fdc592dafb6afc0627edf",
+    "status": "CONFIRMED_R1_LIFETIME_GAP_STATICALLY_CLOSED_IN_R2",
+    "problem": "Resetting a ContextVar in the exiting context does not revoke a copy_context made after cache fill. A saved copy retained the old pure values, copied producer selection, and the same process/thread owner after the original scope ended.",
+    "impact": "Could reuse pure cached values outside the stated request lifetime. This review did not establish an external authority or target-execution bypass.",
+    "repair": "Each scope creates a separate _RequestLifetime. All immutable cache replacements retain that marker. finally sets lifetime.live=False before resetting the ContextVar. _request_values requires live is True, the same selected producer and the same process/thread.",
+    "normal_and_exceptional_exits": "A saved copy shares the same marker and is invalidated on either exit. Nested calls use a different marker and empty immutable values, then restore the parent's still-live value. A later call creates another new marker.",
+    "controls_defined_not_executed": "The existing Producer scope test now retains normal and exceptional copied contexts; both become unavailable after exit. The completed context's fixed_candidate calls the full constructor again and its Core path calls actual verify_program. A subsequent fresh request also reconstructs. Original nested exception identity and caller-dict isolation assertions remain.",
+    "r1_execution": 0
+  },
+  "semantic_findings": [
+    {
+      "topic": "Service request boundary",
+      "finding": "Every accepted service.call and every replay dispatch is enclosed by a fresh scope. Original selected-producer checks still run before dispatch. _reference_call, request identity, completed replay comparisons, installation validation, budget checks, original cost ledger and exception/result behavior are unchanged."
+    },
+    {
+      "topic": "Source and owner freshness",
+      "finding": "The complete original _sources function and both calls in every fixed_candidate remain. _exclusive, check_selection, owner snapshot rereads, selection.check, current_binding, installation_manifest, custody and store reads are not cached. The intended omitted work on a hit is repeated workspace construction and its internal parsing/reverification; no claim is made that the number of all internal filesystem syscalls is identical."
+    },
+    {
+      "topic": "Workspace/provenance reuse",
+      "finding": "The cache stores only the complete source-manifest wire, complete canonical workspace wire and complete canonical provenance wire. A hit requires equality with a new full _sources result; the full caller bytes and provenance workspace SHA are still compared, and the second full _sources check remains. Provenance is freshly decoded and the original typed provenance guard is rerun."
+    },
+    {
+      "topic": "Core reuse",
+      "finding": "Only exact bytes that have passed actual verify_program in this active scope can populate the Core entry; non-bytes inputs use the original verifier. Cache hits compare full bytes, not only hashes, and construct a new VerifiedProgram from immutable verified bytes. No caller dictionary or caller-supplied VerifiedProgram is treated as cached authority."
+    },
+    {
+      "topic": "Caller isolation",
+      "finding": "The fixed entry and Core entry are immutable tuples of bytes (plus optional structured bytes). A new VerifiedProgram is returned on a Core hit, and as_dict uses the original detached decoding path. The extended test mutates one returned dictionary and checks the next remains unchanged."
+    },
+    {
+      "topic": "Concurrency and exceptional lifetime",
+      "finding": "ContextVar replacement prevents one copied context from mutating another context's cache tuple. Process/thread mismatch disables reuse. The independent lifetime marker is the sole mutable control and prevents old copied contexts from reviving a closed scope. Nested and exceptional exits preserve the parent's token and the original raised object in the defined control."
+    },
+    {
+      "topic": "Ambient selections and old profiles",
+      "finding": "The unchanged _exclusive rejects all native-helper scopes and ambient HEPTA_HIA_*_MANIFEST selectors for this explicit producer. A None-selected service scope has no usable cached state. No prior profile schema, native Core admission code, owner ABI or execution authority is relabeled."
+    },
+    {
+      "topic": "Bounded storage and failure order",
+      "finding": "Each immutable _RequestPureValues stores at most one fixed tuple and one Core tuple, rather than an unbounded entry map. Existing workspace/provenance and file limits remain. Invalid caller bytes and invalid Core inputs still reject via the original boundaries; no exception result is cached and no failed source/owner observation is converted to a success."
+    }
+  ],
+  "method_and_plan": {
+    "enabled": false,
+    "method": {
+      "bytes": 28484,
+      "sha256": "34c4a9c029c1fd199af423a6db62efadd13a274876b7bcf3dbec8692330812b8",
+      "git_blob": "2a01584227f8c6d2ad4fa1a8783b3cfe10fa4dc7"
+    },
+    "supervisor_controls": {
+      "bytes": 23970,
+      "sha256": "581c86b3d46ee1e3fb40c72a8bd36e32ef7f0014cf75f28cbfcdb9493c4a1464",
+      "git_blob": "9deb0da8562580c01058439aa243186892db97c7"
+    },
+    "supervisor_control_count": 16,
+    "source_methods": [
+      "test_default_discovery_and_original_profiles_remain_unselected",
+      "test_actual_worker_source_branch_preserves_report_and_avoids_helper_scope",
+      "test_operator_partial_or_mixed_selection_is_rejected_before_any_owner",
+      "test_complete_service_route_retains_originals_and_replays_without_owners",
+      "test_complete_candidate_and_fresh_binding_precede_byte_production",
+      "test_compile_only_refusals_precede_execution_and_direct_emitter_consumers",
+      "test_full_caller_schema_and_formal_source_gate_registration_are_preserved"
+    ],
+    "companion_source_ids": [
+      "tests.test_hia_compiler_owned_agent_contract.CompilerOwnedAgentDiscoverySourceTests.test_real_describe_and_paged_read_retain_complete_contract_and_guide",
+      "tests.test_hia_compiler_owned_agent_contract.CompilerOwnedAgentDiscoverySourceTests.test_discovery_keeps_the_complete_catalog_and_only_the_existing_backend",
+      "tests.test_hia_compiler_owned_agent_contract.CompilerOwnedAgentDiscoverySourceTests.test_reserved_profile_text_is_refused_before_any_builder_or_owner",
+      "tests.test_hia_compiler_owned_agent_contract.CompilerOwnedAgentDiscoverySourceTests.test_reading_or_supplying_activation_text_never_selects_the_profile",
+      "tests.test_hia_compiler_owned_agent_contract.CompilerOwnedAgentDiscoverySourceTests.test_guide_is_registered_and_changes_the_actual_installation_identity",
+      "tests.test_hia_compiler_owned_agent_contract.CompilerOwnedAgentDiscoverySourceTests.test_missing_registered_guide_does_not_publish_partial_discovery",
+      "tests.test_hia_compiler_owned_source_producer.CompilerOwnedSourceProducerSourceTests.test_actual_complete_fixed_constructor_and_registered_source_authority",
+      "tests.test_hia_compiler_owned_source_producer.CompilerOwnedSourceProducerSourceTests.test_actual_owner_file_capture_and_description_without_native_entries",
+      "tests.test_hia_compiler_owned_source_producer.CompilerOwnedSourceProducerSourceTests.test_manifest_roles_and_ambient_selection_refuse_before_mapping",
+      "tests.test_hia_compiler_owned_source_producer.CompilerOwnedSourceProducerSourceTests.test_scope_restores_original_context_after_body_exception",
+      "tests.test_hia_compiler_owned_source_producer.CompilerOwnedSourceProducerSourceTests.test_complete_caller_and_fresh_admission_precede_public_builder",
+      "tests.test_hia_compiler_owned_source_producer.CompilerOwnedSourceProducerSourceTests.test_public_builder_exact_arguments_and_after_source_custody",
+      "tests.test_hia_compiler_owned_source_producer.CompilerOwnedSourceProducerSourceTests.test_complete_retained_originals_and_separate_policy_join"
+    ],
+    "affected_source_ids": [
+      "tests.test_hia_resource_workspace_agent.ResourceWorkspaceAgentSourceTests.test_default_service_keeps_eleven_tools_and_no_resource_selection",
+      "tests.test_hia_resource_workspace_agent.ResourceWorkspaceAgentSourceTests.test_discovered_workspace_has_valid_whole_private_core_and_real_resource_edges",
+      "tests.test_hia_resource_workspace_agent.ResourceWorkspaceAgentSourceTests.test_caller_schemas_do_not_select_owners_or_supply_live_resource_inputs",
+      "tests.test_hia_resource_workspace_agent.ResourceWorkspaceAgentSourceTests.test_context_records_compile_only_scope_and_requires_exact_objective",
+      "tests.test_hia_resource_workspace_agent.ResourceWorkspaceAgentSourceTests.test_selected_execution_and_non_core_proof_routes_refuse_before_consumers",
+      "tests.test_hia_resource_workspace_agent.ResourceWorkspaceAgentSourceTests.test_actual_candidate_store_replays_core_without_reissuing_mock_graph",
+      "tests.test_hia_resource_workspace_agent.ResourceWorkspaceAgentSourceTests.test_raw_reader_retains_exact_four_per_module_plus_six_and_rejects_changed_rows",
+      "tests.test_hia_resource_workspace_agent.ResourceWorkspaceAgentSourceTests.test_new_result_schema_preserves_unselected_schema_and_has_no_execution_claim",
+      "tests.test_hia_agent_execution_request_binding.ExecutionRequestBindingSourceTests.test_default_and_delivery_only_keep_original_two_field_wire",
+      "tests.test_hia_agent_execution_request_binding.ExecutionRequestBindingSourceTests.test_explicit_execution_changes_digest_but_not_tool_key_owner",
+      "tests.test_hia_agent_execution_request_binding.ExecutionRequestBindingSourceTests.test_existing_hosted_binding_is_preserved",
+      "tests.test_hia_agent_execution_request_binding.ExecutionRequestBindingSourceTests.test_binding_does_not_mutate_caller_arguments",
+      "tests.test_hia_agent_execution_request_binding.ExecutionRequestBindingSourceTests.test_retained_replay_identity_check_is_selected_only",
+      "tests.test_hia_agent_journal_native.JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged",
+      "tests.test_hia_agent_journal_native.JournalSourceTests.test_reference_owner_guard_rejects_native_dispatch_and_misplaced_field"
+    ],
+    "source_scope_counts": {
+      "new_bridge": 7,
+      "existing_discovery": 6,
+      "existing_producer": 7,
+      "compiler_contract_total": 20,
+      "changed_resource_schema_and_fixture": 8,
+      "changed_execution_binding_fixture": 5,
+      "changed_precise_journal_guard": 2,
+      "changed_consumer_total": 15,
+      "all_unique_expected": 35,
+      "unrelated_span": 0
+    },
+    "source_groups": [
+      7,
+      13,
+      15
+    ],
+    "unique_source_ids": 35,
+    "budgets": {
+      "whole_seconds": 600,
+      "post_reserve_seconds": 30,
+      "cleanup_seconds": 3,
+      "source_seconds": 120,
+      "generation_seconds": 60,
+      "supervisor_controls_seconds": 30,
+      "per_stream_acceptance_bytes": 4194304
+    },
+    "original_context_budget_ms": 60000,
+    "original_product_bounds": "2-second target / 20-second compile child / 180+3-second original owners remain unchanged; none is executed by this review.",
+    "official_commands": [
+      [
+        "-I",
+        "-B",
+        "tools/generate_hia_agent_native_contract.py"
+      ],
+      [
+        "-I",
+        "-B",
+        "tests/test_hia_selfhost_language_coverage.py",
+        "--generate-inventory"
+      ],
+      [
+        "-I",
+        "-B",
+        "tools/generate_hia_selfhost_contract.py"
+      ],
+      [
+        "-I",
+        "-B",
+        "tools/generate_hia_selfhost_contract.py",
+        "--check"
+      ]
+    ],
+    "generated_allowlist": [
+      "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json",
+      "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json",
+      "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+    ],
+    "plan_changes_since_R1": [
+      {
+        "path": ".author_tree",
+        "before": "98adf2431ff34eb0a9b33412217e03e8b77b926a",
+        "after": "4e53d2b63ee48e69f4081a6ba3c2d53455793f9c"
+      },
+      {
+        "path": ".author_map.sha256",
+        "before": "cf09bf8b119a14cdd59cfc6a2bc72bc1453cea69b674525bec00bd08bd801957",
+        "after": "c0789189733817b0e36b4dd504766d172dfe324b602c7653a20bf21a26745ff5"
+      },
+      {
+        "path": ".author_map.git_blob",
+        "before": "0f4ace70752308d17014645c592b4d6c044951ef",
+        "after": "1fd9e22add09b85703db1dbc4ac241b01b55e14a"
+      },
+      {
+        "path": ".author_source_total_bytes",
+        "before": 91780672,
+        "after": 91781920
+      },
+      {
+        "path": ".product_after.15.bytes",
+        "before": 31991,
+        "after": 32295
+      },
+      {
+        "path": ".product_after.15.sha256",
+        "before": "b777f025a6831c7caf5e9f0a2d670b4d033ac7dcdad5f0115f74f1fd2a4fdf9c",
+        "after": "e3e62d4f0b0542b1c152e9eb06f8dd40d9c0f3ed607e0e9642778d441337f636"
+      },
+      {
+        "path": ".product_after.15.git_blob",
+        "before": "48b3432b46e31813be8377e023b326b1a72c7615",
+        "after": "58c1fda0cd663c4c95a6f85a9b2dd0b5514bf612"
+      },
+      {
+        "path": ".product_after.16.bytes",
+        "before": 28386,
+        "after": 29330
+      },
+      {
+        "path": ".product_after.16.sha256",
+        "before": "ed3d0c3c658930f63e91c29f6f0d1efe6a0c0f9efd371994d5d470088dacd27a",
+        "after": "065a413d666c90a06e528640e25509b6e4d274435bccb0e8172e6ad0dadac4ec"
+      },
+      {
+        "path": ".product_after.16.git_blob",
+        "before": "bdb465aaf358cb7d29c64006d98f37e76c79feaa",
+        "after": "292a47a691120a94e3877c7fe20a2c820558b4ea"
+      },
+      {
+        "path": ".revision",
+        "before": "request-local-pure-value-reuse-r1",
+        "after": "request-local-pure-value-reuse-r2-explicit-lifetime"
+      },
+      {
+        "path": ".prior_observations.unexecuted_reuse_r1_index",
+        "after": "556a7dc7d451acae360afa4a2841edf74d5fd5a3"
+      }
+    ]
+  },
+  "actual_profile_boundary": {
+    "pin": {
+      "git_blob": "0d8efa92a2629c4ecf4cfb89dc8c5905ecd92fc8",
+      "bytes": 4831,
+      "sha256": "7e8cc3f8b096967fc2930a966d4fbbb61819724b127a476c979da9da12b75656"
+    },
+    "instrumented_elapsed_ns": 65413407764,
+    "verify_calls": 32,
+    "source_validation_calls": 167,
+    "original_test_result": {
+      "errors": 0,
+      "expected_failures": 0,
+      "failures": 1,
+      "skipped": 0,
+      "tests_run": 1,
+      "unexpected_successes": 0,
+      "was_successful": false
+    },
+    "statement": "The retained profile is an instrumented failing original test. Exclusive/inclusive instrumented totals are not additive elapsed-time predictions. This review makes no claim that the revised request fits 60 seconds or that Source35 will pass."
+  },
+  "execution_and_limits": {
+    "reviewer_python_AST": 0,
+    "reviewer_product_imports": 0,
+    "reviewer_Source_tests": 0,
+    "reviewer_generation": 0,
+    "reviewer_native_or_model": 0,
+    "reviewer_h_calls": 0,
+    "reviewer_Actions_log_requests": 0,
+    "reviewer_ref_writes": 0,
+    "author_AST": "Reported in the sealed R2 source bundle; not independently rerun.",
+    "new_Source35": "NOT_EXECUTED",
+    "official_generated_identity": "PENDING; source changes still require the frozen official two-round projection before acceptance.",
+    "performance": "UNPROVEN",
+    "native_qualification": "UNEXECUTED",
+    "activation": "Disabled plan remains false. Root alone may authorize/activate a concrete execution."
+  },
+  "reviewer_tool_note": "First tree comparison used a mistyped reviewer literal missing one character; no product mismatch. Recomputed comparison uses frozen index identities."
+}

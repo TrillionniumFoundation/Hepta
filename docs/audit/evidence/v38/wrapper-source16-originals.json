@@ -1,0 +1,456 @@
+{
+  "schema": "hepta.audit.runpath-zip-wrapper-source16-acceptance.v1",
+  "status": "SOURCE16_PASS",
+  "author_index": {
+    "bytes": 3397,
+    "sha256": "58e817321e2ab5dd47ea4fe52c19e5dcb071c016e35e991ecb6eb584f86df556",
+    "git_blob": "dc8c23353328950c8681b13b912a7626a9d3e09d"
+  },
+  "author_bundle": {
+    "bytes": 210619,
+    "sha256": "20de94429a0a813df10719c1e1ad0fffe472a004fc56dcd358036d9087a8d578",
+    "git_blob": "f3f837bae8a5af4d9a6657d19f96efeb271e8b2b"
+  },
+  "actual_method": {
+    "bytes": 31540,
+    "sha256": "864b0406aaba6faf2fa118151e349528fedec2928f65c5659eace7a31ce5493a",
+    "git_blob": "d3817a3c2968603c7f3bbbac70674168e8c9d3fc"
+  },
+  "disabled_source_plan": {
+    "bytes": 4002,
+    "sha256": "b0e3cc78b7db4a883db1fa97407adfe7fcfb735b756fd8fee1a7004465d19bbd",
+    "git_blob": "3787cb809ca9dad06a9926315ab6a6226de18c3b"
+  },
+  "active_source_plan": {
+    "bytes": 4001,
+    "sha256": "0ff553d19e9533cb5f89932d3ac3484254c61bd5d1a8e8c765fc028c8c69e826",
+    "git_blob": "8b9f1e7dc51a96263b10487581cfba8c08d0d089"
+  },
+  "component_tree": "32702442e72cd0f15303c1613f0084fc575dc24e",
+  "complete_repository_tree": false,
+  "actual": {
+    "python": {
+      "bytes": 31028464,
+      "git_blob": "07612358998088aeb2052c773a6ffbe55ef5a764",
+      "sha256": "23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5"
+    },
+    "version": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "tests": 16,
+    "exact_ids": [
+      "__main__.ZipByteSourceTests.test_complete_archive_hash_precedes_directory_parsing",
+      "__main__.ZipByteSourceTests.test_default_disabled_does_not_read_archive_or_load_component",
+      "__main__.ZipByteSourceTests.test_duplicate_unsafe_names_and_file_parent_aliases_are_rejected",
+      "__main__.ZipByteSourceTests.test_failure_retention_cannot_renew_an_expired_deadline",
+      "__main__.ZipByteSourceTests.test_fixed_selection_requires_one_common_observed_prefix",
+      "__main__.ZipByteSourceTests.test_local_mismatch_gaps_and_special_types_are_rejected",
+      "__main__.ZipByteSourceTests.test_native_loading_and_child_audit_events_are_rejected",
+      "__main__.ZipByteSourceTests.test_needed_version_and_unsupported_extensions_fail_closed",
+      "__main__.ZipByteSourceTests.test_open_checks_include_nonblocking_before_type_observation",
+      "__main__.ZipByteSourceTests.test_original_deadline_applies_before_reads_and_during_inflate",
+      "__main__.ZipByteSourceTests.test_outer_ledger_includes_archive_definitions_evidence_and_streams",
+      "__main__.ZipByteSourceTests.test_partial_extraction_is_retained_without_retry_or_cleanup_delete",
+      "__main__.ZipByteSourceTests.test_review_binding_and_numeric_types_are_not_self_approved",
+      "__main__.ZipByteSourceTests.test_selected_crc_truncation_trailing_data_and_expansion_are_rejected",
+      "__main__.ZipByteSourceTests.test_signed_and_unsigned_descriptors_bind_to_directory",
+      "__main__.ZipByteSourceTests.test_stored_and_deflated_members_have_complete_crc_and_bytes"
+    ],
+    "unittest_seconds": 0.017,
+    "method_elapsed_seconds": 0.6040872989979107,
+    "outer_exit_code": 0,
+    "normal_group_exit_code": 0,
+    "zero_Source_audit": {
+      "child": 0,
+      "library": 0,
+      "mmap": 0
+    },
+    "component_and_python_before_after_equal": true,
+    "method_and_plan_before_after_equal": true,
+    "complete_stdout_stderr": true,
+    "terminal_marker_result_hash_equal": true,
+    "all13_original_hashes_verified": true,
+    "failure_file_absent": true,
+    "cleanup_scope": "original process group and unreaped leader; not ECHILD or escaped descendants",
+    "cleanup_status": "GROUP_SIGNALED_AND_LEADER_REAPED",
+    "original_81_ELFs_read": 0,
+    "original_ZIP_read": 0,
+    "original_81_ELFs_transformed": 0,
+    "copied_runtime_executed": false,
+    "native_execution": false,
+    "qualification": false,
+    "runtime_usable": false,
+    "approved_environment": null
+  },
+  "budgets": {
+    "cleanup_seconds": 3,
+    "per_group_seconds": 30,
+    "per_stream_acceptance_bytes": 4194304,
+    "post_reserve_seconds": 30,
+    "whole_seconds": 120
+  },
+  "supervisor_reuse": {
+    "actual_before": "0b200ebb18a71a15c2e1827050d5bb231031a2b3",
+    "unchanged_functions": [
+      "cleanup_original_group",
+      "failure_record",
+      "interpreter_snapshot",
+      "observe_leader",
+      "pin",
+      "platform_precheck",
+      "read_pinned",
+      "read_stable",
+      "run_phase",
+      "save",
+      "signal_original_group",
+      "stream_observation",
+      "unique_pairs",
+      "wire"
+    ],
+    "changed_functions": [
+      "accept_source_group",
+      "check_deadline",
+      "frozen_plan",
+      "main",
+      "snapshot_components"
+    ]
+  },
+  "preparation_failure_preserved": {
+    "stage": "AST-only plan materialization, before any Source launch",
+    "actual_exit_code": 1,
+    "original_stderr": "Traceback (most recent call last):\n  File \"<string>\", line 10, in <module>\n  File \"plan-only\", line 308, in frozen_plan\nNameError: name 'STREAM_CAP' is not defined\n",
+    "correction": "The preparation extractor supplied the known STREAM_CAP = 4 << 20 constant. Frozen runner and all three component bytes were unchanged.",
+    "Source_launches": 0
+  },
+  "original_remote_Source20": "UNKNOWN; no further replay or observation performed",
+  "source20_local_receipt": {
+    "bytes": 3703,
+    "sha256": "d879bcad00079c909935bc8cfcc42355985499f890ef309726ee82c507df927e",
+    "git_blob": "f2a8175f3fdabae1f527a85291cffb6695e6295f"
+  },
+  "real_data_stage_authorized_by_this_receipt": false,
+  "production_wrapper_policy_enabled": false,
+  "production_data_plan_enabled": false,
+  "external_data_stage_review": null,
+  "records": [
+    {
+      "path": "preparation.json",
+      "original": {
+        "bytes": 1112,
+        "sha256": "deb8117169424183be05bca958dd9164927d944742a0f64ed92226e301114dce",
+        "git_blob": "35fa5b7d87f5cc7bb571169c861691efa65a1c10"
+      },
+      "representation": "exact_original_bytes",
+      "redacted_fields": [],
+      "published": {
+        "bytes": 1112,
+        "sha256": "deb8117169424183be05bca958dd9164927d944742a0f64ed92226e301114dce",
+        "git_blob": "35fa5b7d87f5cc7bb571169c861691efa65a1c10"
+      },
+      "text": "{\n  \"AST_files\": 3,\n  \"Source_executions\": 0,\n  \"changed_functions\": [\n    \"accept_source_group\",\n    \"check_deadline\",\n    \"frozen_plan\",\n    \"main\",\n    \"snapshot_components\"\n  ],\n  \"component_tree\": \"32702442e72cd0f15303c1613f0084fc575dc24e\",\n  \"method\": {\n    \"bytes\": 31540,\n    \"git_blob\": \"d3817a3c2968603c7f3bbbac70674168e8c9d3fc\",\n    \"sha256\": \"864b0406aaba6faf2fa118151e349528fedec2928f65c5659eace7a31ce5493a\"\n  },\n  \"native_execution\": false,\n  \"python\": {\n    \"bytes\": 31028464,\n    \"git_blob\": \"07612358998088aeb2052c773a6ffbe55ef5a764\",\n    \"sha256\": \"23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5\"\n  },\n  \"real_archive_reads\": 0,\n  \"runtime\": \"3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]\",\n  \"status\": \"PREPARED_AST_PASS_SOURCE_NOT_LAUNCHED\",\n  \"unchanged_functions\": [\n    \"cleanup_original_group\",\n    \"failure_record\",\n    \"interpreter_snapshot\",\n    \"observe_leader\",\n    \"pin\",\n    \"platform_precheck\",\n    \"read_pinned\",\n    \"read_stable\",\n    \"run_phase\",\n    \"save\",\n    \"signal_original_group\",\n    \"stream_observation\",\n    \"unique_pairs\",\n    \"wire\"\n  ]\n}\n"
+    },
+    {
+      "path": "launch-request.json",
+      "original": {
+        "bytes": 918,
+        "sha256": "9f6f116cf20a8f2fcd1c0a2816a7f198ac3fcc6a2b536db948827661794b226d",
+        "git_blob": "187ca8fb5ba49f7383e4281740cd21a18145a704"
+      },
+      "representation": "explicit_public_projection",
+      "redacted_fields": [
+        "$.executable",
+        "$.args[2]",
+        "$.args[4]",
+        "$.args[8]",
+        "$.args[10]",
+        "$.cwd",
+        "$.stdout",
+        "$.stderr"
+      ],
+      "published": {
+        "bytes": 448,
+        "sha256": "d7e354cd55d69d802879afa0ab793c3ed9e43019c9a564999d91da61afb4e1d2",
+        "git_blob": "9d141e61b6d23a47cda7678c6c19f43f1328f8fb"
+      },
+      "text": "{\n  \"executable\": \"<private>\",\n  \"args\": [\n    \"-I\",\n    \"-B\",\n    \"<private>\",\n    \"--plan\",\n    \"<private>\",\n    \"--plan-sha256\",\n    \"0ff553d19e9533cb5f89932d3ac3484254c61bd5d1a8e8c765fc028c8c69e826\",\n    \"--component-root\",\n    \"<private>\",\n    \"--evidence\",\n    \"<private>\"\n  ],\n  \"cwd\": \"<private>\",\n  \"stdout\": \"<private>\",\n  \"stderr\": \"<private>\",\n  \"native_execution\": false,\n  \"real_archive_reads\": 0,\n  \"source_launch_count_before\": 0\n}\n"
+    },
+    {
+      "path": "outer.stdout",
+      "original": {
+        "bytes": 299,
+        "sha256": "5d334058d23ca9d8d7779618193e988bc6e0e1b21f071fb46d0db792dd8acf6d",
+        "git_blob": "d0751681c032c13975a485dfeb00af5d58f938c9"
+      },
+      "representation": "exact_original_bytes",
+      "redacted_fields": [],
+      "published": {
+        "bytes": 299,
+        "sha256": "5d334058d23ca9d8d7779618193e988bc6e0e1b21f071fb46d0db792dd8acf6d",
+        "git_blob": "d0751681c032c13975a485dfeb00af5d58f938c9"
+      },
+      "text": "{\"expected_source_tests\": 16, \"native_execution\": false, \"qualification\": false, \"result\": {\"bytes\": 10115, \"git_blob\": \"5927e3e3f4862a9043ae7ff3de4b75e5ffe56bbb\", \"sha256\": \"6876787d2089eeaba402724aab7c5c50936128b1da68b603eb0e06d3ca889939\"}, \"source_tests_accepted\": 16, \"status\": \"SOURCE16_PASS\"}\n"
+    },
+    {
+      "path": "outer.stderr",
+      "original": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      "representation": "exact_original_bytes",
+      "redacted_fields": [],
+      "published": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      "text": ""
+    },
+    {
+      "path": "evidence/runner-identity.json",
+      "original": {
+        "bytes": 2780,
+        "sha256": "36213abd9269d1e19c990902347ac56a7ed54c53f896282ed39546c66c53edad",
+        "git_blob": "96fcf6192b0fbb540c9ce0a5e1e7b057af567b1b"
+      },
+      "representation": "exact_original_bytes",
+      "redacted_fields": [],
+      "published": {
+        "bytes": 2780,
+        "sha256": "36213abd9269d1e19c990902347ac56a7ed54c53f896282ed39546c66c53edad",
+        "git_blob": "96fcf6192b0fbb540c9ce0a5e1e7b057af567b1b"
+      },
+      "text": "{\n  \"component_files\": [\n    {\n      \"bytes\": 36833,\n      \"git_blob\": \"61f83c7bf3126bd2806ceeb4a87a26e1531c056c\",\n      \"mode\": \"100644\",\n      \"path\": \".github/scripts/hia_private_python_runpath_zip_a6095.py\",\n      \"sha256\": \"59cf280b70f9278820e8a90d65dbee00a71f595b647921af2b3a0babf2780d1d\"\n    },\n    {\n      \"bytes\": 1728,\n      \"git_blob\": \"bf86a8d9a7fa225a581113669c1ac63edf931c2e\",\n      \"mode\": \"100644\",\n      \"path\": \".github/scripts/hia_private_python_runpath_zip_a6095_plan.json\",\n      \"sha256\": \"ea81b959632ef77d87e7830a1809a1117733abed8397b1186e1605e86fade2ba\"\n    },\n    {\n      \"bytes\": 18818,\n      \"git_blob\": \"a2fccf5538a738e32f343c56d86fe5420eed90f4\",\n      \"mode\": \"100644\",\n      \"path\": \".github/scripts/test_hia_private_python_runpath_zip_a6095.py\",\n      \"sha256\": \"d7f2f929c5d903bad165f44ae9f6e3075ebba7f6fea211a7719eba4d3e035d24\"\n    }\n  ],\n  \"method\": {\n    \"bytes\": 31540,\n    \"git_blob\": \"d3817a3c2968603c7f3bbbac70674168e8c9d3fc\",\n    \"sha256\": \"864b0406aaba6faf2fa118151e349528fedec2928f65c5659eace7a31ce5493a\"\n  },\n  \"plan\": {\n    \"bytes\": 4001,\n    \"git_blob\": \"8b9f1e7dc51a96263b10487581cfba8c08d0d089\",\n    \"sha256\": \"0ff553d19e9533cb5f89932d3ac3484254c61bd5d1a8e8c765fc028c8c69e826\"\n  },\n  \"source_groups\": [\n    {\n      \"arguments\": [],\n      \"class_name\": \"__main__.ZipByteSourceTests\",\n      \"count\": 16,\n      \"label\": \"wrapper-source16\",\n      \"methods\": [\n        \"test_default_disabled_does_not_read_archive_or_load_component\",\n        \"test_review_binding_and_numeric_types_are_not_self_approved\",\n        \"test_open_checks_include_nonblocking_before_type_observation\",\n        \"test_complete_archive_hash_precedes_directory_parsing\",\n        \"test_stored_and_deflated_members_have_complete_crc_and_bytes\",\n        \"test_signed_and_unsigned_descriptors_bind_to_directory\",\n        \"test_needed_version_and_unsupported_extensions_fail_closed\",\n        \"test_duplicate_unsafe_names_and_file_parent_aliases_are_rejected\",\n        \"test_local_mismatch_gaps_and_special_types_are_rejected\",\n        \"test_selected_crc_truncation_trailing_data_and_expansion_are_rejected\",\n        \"test_fixed_selection_requires_one_common_observed_prefix\",\n        \"test_original_deadline_applies_before_reads_and_during_inflate\",\n        \"test_outer_ledger_includes_archive_definitions_evidence_and_streams\",\n        \"test_partial_extraction_is_retained_without_retry_or_cleanup_delete\",\n        \"test_failure_retention_cannot_renew_an_expired_deadline\",\n        \"test_native_loading_and_child_audit_events_are_rejected\"\n      ],\n      \"schema\": \"hepta.audit.private-python-zip-byte-source.v1\",\n      \"script\": \".github/scripts/test_hia_private_python_runpath_zip_a6095.py\"\n    }\n  ],\n  \"supervisor_origin\": \"0b200ebb18a71a15c2e1827050d5bb231031a2b3\"\n}\n"
+    },
+    {
+      "path": "evidence/component-before.json",
+      "original": {
+        "bytes": 2662,
+        "sha256": "0b84ca3860c862bf866e349b557123bd33d579ad93c421ee7f5a8c0a3f74adf8",
+        "git_blob": "7e708abe14e0872425223488c1bfbafb093df3a4"
+      },
+      "representation": "explicit_public_projection",
+      "redacted_fields": [
+        "$.directories...st_ctime_ns",
+        "$.directories...st_dev",
+        "$.directories...st_gid",
+        "$.directories...st_ino",
+        "$.directories...st_mtime_ns",
+        "$.directories...st_uid",
+        "$.directories..github.st_ctime_ns",
+        "$.directories..github.st_dev",
+        "$.directories..github.st_gid",
+        "$.directories..github.st_ino",
+        "$.directories..github.st_mtime_ns",
+        "$.directories..github.st_uid",
+        "$.directories..github/scripts.st_ctime_ns",
+        "$.directories..github/scripts.st_dev",
+        "$.directories..github/scripts.st_gid",
+        "$.directories..github/scripts.st_ino",
+        "$.directories..github/scripts.st_mtime_ns",
+        "$.directories..github/scripts.st_uid",
+        "$.files[0].stat.st_ctime_ns",
+        "$.files[0].stat.st_dev",
+        "$.files[0].stat.st_gid",
+        "$.files[0].stat.st_ino",
+        "$.files[0].stat.st_mtime_ns",
+        "$.files[0].stat.st_uid",
+        "$.files[1].stat.st_ctime_ns",
+        "$.files[1].stat.st_dev",
+        "$.files[1].stat.st_gid",
+        "$.files[1].stat.st_ino",
+        "$.files[1].stat.st_mtime_ns",
+        "$.files[1].stat.st_uid",
+        "$.files[2].stat.st_ctime_ns",
+        "$.files[2].stat.st_dev",
+        "$.files[2].stat.st_gid",
+        "$.files[2].stat.st_ino",
+        "$.files[2].stat.st_mtime_ns",
+        "$.files[2].stat.st_uid"
+      ],
+      "published": {
+        "bytes": 2734,
+        "sha256": "296d597d2d6ec6762f1cbdda0289b867bd8faf09022e96f36b0565a86b92cae1",
+        "git_blob": "2bfcd70a04fb22310a9d89a7945e08b1a9e73cf0"
+      },
+      "text": "{\n  \"complete_repository_tree\": null,\n  \"component_tree\": \"32702442e72cd0f15303c1613f0084fc575dc24e\",\n  \"directories\": {\n    \".\": {\n      \"st_ctime_ns\": \"<private>\",\n      \"st_dev\": \"<private>\",\n      \"st_gid\": \"<private>\",\n      \"st_ino\": \"<private>\",\n      \"st_mode\": 16832,\n      \"st_mtime_ns\": \"<private>\",\n      \"st_nlink\": 3,\n      \"st_size\": 60,\n      \"st_uid\": \"<private>\"\n    },\n    \".github\": {\n      \"st_ctime_ns\": \"<private>\",\n      \"st_dev\": \"<private>\",\n      \"st_gid\": \"<private>\",\n      \"st_ino\": \"<private>\",\n      \"st_mode\": 16877,\n      \"st_mtime_ns\": \"<private>\",\n      \"st_nlink\": 3,\n      \"st_size\": 60,\n      \"st_uid\": \"<private>\"\n    },\n    \".github/scripts\": {\n      \"st_ctime_ns\": \"<private>\",\n      \"st_dev\": \"<private>\",\n      \"st_gid\": \"<private>\",\n      \"st_ino\": \"<private>\",\n      \"st_mode\": 16832,\n      \"st_mtime_ns\": \"<private>\",\n      \"st_nlink\": 2,\n      \"st_size\": 100,\n      \"st_uid\": \"<private>\"\n    }\n  },\n  \"file_count\": 3,\n  \"files\": [\n    {\n      \"bytes\": 36833,\n      \"git_blob\": \"61f83c7bf3126bd2806ceeb4a87a26e1531c056c\",\n      \"mode\": \"100644\",\n      \"path\": \".github/scripts/hia_private_python_runpath_zip_a6095.py\",\n      \"sha256\": \"59cf280b70f9278820e8a90d65dbee00a71f595b647921af2b3a0babf2780d1d\",\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 36833,\n        \"st_uid\": \"<private>\"\n      }\n    },\n    {\n      \"bytes\": 1728,\n      \"git_blob\": \"bf86a8d9a7fa225a581113669c1ac63edf931c2e\",\n      \"mode\": \"100644\",\n      \"path\": \".github/scripts/hia_private_python_runpath_zip_a6095_plan.json\",\n      \"sha256\": \"ea81b959632ef77d87e7830a1809a1117733abed8397b1186e1605e86fade2ba\",\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 1728,\n        \"st_uid\": \"<private>\"\n      }\n    },\n    {\n      \"bytes\": 18818,\n      \"git_blob\": \"a2fccf5538a738e32f343c56d86fe5420eed90f4\",\n      \"mode\": \"100644\",\n      \"path\": \".github/scripts/test_hia_private_python_runpath_zip_a6095.py\",\n      \"sha256\": \"d7f2f929c5d903bad165f44ae9f6e3075ebba7f6fea211a7719eba4d3e035d24\",\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 18818,\n        \"st_uid\": \"<private>\"\n      }\n    }\n  ],\n  \"total_bytes\": 57379\n}\n"
+    },
+    {
+      "path": "evidence/component-after.json",
+      "original": {
+        "bytes": 2662,
+        "sha256": "0b84ca3860c862bf866e349b557123bd33d579ad93c421ee7f5a8c0a3f74adf8",
+        "git_blob": "7e708abe14e0872425223488c1bfbafb093df3a4"
+      },
+      "representation": "explicit_public_projection",
+      "redacted_fields": [
+        "$.directories...st_ctime_ns",
+        "$.directories...st_dev",
+        "$.directories...st_gid",
+        "$.directories...st_ino",
+        "$.directories...st_mtime_ns",
+        "$.directories...st_uid",
+        "$.directories..github.st_ctime_ns",
+        "$.directories..github.st_dev",
+        "$.directories..github.st_gid",
+        "$.directories..github.st_ino",
+        "$.directories..github.st_mtime_ns",
+        "$.directories..github.st_uid",
+        "$.directories..github/scripts.st_ctime_ns",
+        "$.directories..github/scripts.st_dev",
+        "$.directories..github/scripts.st_gid",
+        "$.directories..github/scripts.st_ino",
+        "$.directories..github/scripts.st_mtime_ns",
+        "$.directories..github/scripts.st_uid",
+        "$.files[0].stat.st_ctime_ns",
+        "$.files[0].stat.st_dev",
+        "$.files[0].stat.st_gid",
+        "$.files[0].stat.st_ino",
+        "$.files[0].stat.st_mtime_ns",
+        "$.files[0].stat.st_uid",
+        "$.files[1].stat.st_ctime_ns",
+        "$.files[1].stat.st_dev",
+        "$.files[1].stat.st_gid",
+        "$.files[1].stat.st_ino",
+        "$.files[1].stat.st_mtime_ns",
+        "$.files[1].stat.st_uid",
+        "$.files[2].stat.st_ctime_ns",
+        "$.files[2].stat.st_dev",
+        "$.files[2].stat.st_gid",
+        "$.files[2].stat.st_ino",
+        "$.files[2].stat.st_mtime_ns",
+        "$.files[2].stat.st_uid"
+      ],
+      "published": {
+        "bytes": 2734,
+        "sha256": "296d597d2d6ec6762f1cbdda0289b867bd8faf09022e96f36b0565a86b92cae1",
+        "git_blob": "2bfcd70a04fb22310a9d89a7945e08b1a9e73cf0"
+      },
+      "text": "{\n  \"complete_repository_tree\": null,\n  \"component_tree\": \"32702442e72cd0f15303c1613f0084fc575dc24e\",\n  \"directories\": {\n    \".\": {\n      \"st_ctime_ns\": \"<private>\",\n      \"st_dev\": \"<private>\",\n      \"st_gid\": \"<private>\",\n      \"st_ino\": \"<private>\",\n      \"st_mode\": 16832,\n      \"st_mtime_ns\": \"<private>\",\n      \"st_nlink\": 3,\n      \"st_size\": 60,\n      \"st_uid\": \"<private>\"\n    },\n    \".github\": {\n      \"st_ctime_ns\": \"<private>\",\n      \"st_dev\": \"<private>\",\n      \"st_gid\": \"<private>\",\n      \"st_ino\": \"<private>\",\n      \"st_mode\": 16877,\n      \"st_mtime_ns\": \"<private>\",\n      \"st_nlink\": 3,\n      \"st_size\": 60,\n      \"st_uid\": \"<private>\"\n    },\n    \".github/scripts\": {\n      \"st_ctime_ns\": \"<private>\",\n      \"st_dev\": \"<private>\",\n      \"st_gid\": \"<private>\",\n      \"st_ino\": \"<private>\",\n      \"st_mode\": 16832,\n      \"st_mtime_ns\": \"<private>\",\n      \"st_nlink\": 2,\n      \"st_size\": 100,\n      \"st_uid\": \"<private>\"\n    }\n  },\n  \"file_count\": 3,\n  \"files\": [\n    {\n      \"bytes\": 36833,\n      \"git_blob\": \"61f83c7bf3126bd2806ceeb4a87a26e1531c056c\",\n      \"mode\": \"100644\",\n      \"path\": \".github/scripts/hia_private_python_runpath_zip_a6095.py\",\n      \"sha256\": \"59cf280b70f9278820e8a90d65dbee00a71f595b647921af2b3a0babf2780d1d\",\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 36833,\n        \"st_uid\": \"<private>\"\n      }\n    },\n    {\n      \"bytes\": 1728,\n      \"git_blob\": \"bf86a8d9a7fa225a581113669c1ac63edf931c2e\",\n      \"mode\": \"100644\",\n      \"path\": \".github/scripts/hia_private_python_runpath_zip_a6095_plan.json\",\n      \"sha256\": \"ea81b959632ef77d87e7830a1809a1117733abed8397b1186e1605e86fade2ba\",\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 1728,\n        \"st_uid\": \"<private>\"\n      }\n    },\n    {\n      \"bytes\": 18818,\n      \"git_blob\": \"a2fccf5538a738e32f343c56d86fe5420eed90f4\",\n      \"mode\": \"100644\",\n      \"path\": \".github/scripts/test_hia_private_python_runpath_zip_a6095.py\",\n      \"sha256\": \"d7f2f929c5d903bad165f44ae9f6e3075ebba7f6fea211a7719eba4d3e035d24\",\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 18818,\n        \"st_uid\": \"<private>\"\n      }\n    }\n  ],\n  \"total_bytes\": 57379\n}\n"
+    },
+    {
+      "path": "evidence/python-before.json",
+      "original": {
+        "bytes": 641,
+        "sha256": "daced42f25a493fa50fa23ee3760a790237bd404f24454cfef70b9156721cdd0",
+        "git_blob": "e272979334cc1a5d349c37ef32fcc6b3752e4428"
+      },
+      "representation": "explicit_public_projection",
+      "redacted_fields": [
+        "$.ctime_ns",
+        "$.device",
+        "$.executable",
+        "$.gid",
+        "$.inode",
+        "$.mtime_ns",
+        "$.uid"
+      ],
+      "published": {
+        "bytes": 571,
+        "sha256": "487eff90b993829983d23a99d56c8acee6811f7744402b16776f1684bbbfc1fb",
+        "git_blob": "93acb39e28196563fe47dd95b0a478f00bcb5f24"
+      },
+      "text": "{\n  \"bytes\": 31028464,\n  \"ctime_ns\": \"<private>\",\n  \"device\": \"<private>\",\n  \"dont_write_bytecode\": true,\n  \"executable\": \"<private>\",\n  \"gid\": \"<private>\",\n  \"git_blob\": \"07612358998088aeb2052c773a6ffbe55ef5a764\",\n  \"inode\": \"<private>\",\n  \"isolated\": 1,\n  \"mode\": 33261,\n  \"mtime_ns\": \"<private>\",\n  \"nlink\": 1,\n  \"python_version\": \"3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]\",\n  \"scope\": \"actual Source interpreter only; not an approved copied runtime\",\n  \"sha256\": \"23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5\",\n  \"uid\": \"<private>\"\n}\n"
+    },
+    {
+      "path": "evidence/python-after.json",
+      "original": {
+        "bytes": 641,
+        "sha256": "daced42f25a493fa50fa23ee3760a790237bd404f24454cfef70b9156721cdd0",
+        "git_blob": "e272979334cc1a5d349c37ef32fcc6b3752e4428"
+      },
+      "representation": "explicit_public_projection",
+      "redacted_fields": [
+        "$.ctime_ns",
+        "$.device",
+        "$.executable",
+        "$.gid",
+        "$.inode",
+        "$.mtime_ns",
+        "$.uid"
+      ],
+      "published": {
+        "bytes": 571,
+        "sha256": "487eff90b993829983d23a99d56c8acee6811f7744402b16776f1684bbbfc1fb",
+        "git_blob": "93acb39e28196563fe47dd95b0a478f00bcb5f24"
+      },
+      "text": "{\n  \"bytes\": 31028464,\n  \"ctime_ns\": \"<private>\",\n  \"device\": \"<private>\",\n  \"dont_write_bytecode\": true,\n  \"executable\": \"<private>\",\n  \"gid\": \"<private>\",\n  \"git_blob\": \"07612358998088aeb2052c773a6ffbe55ef5a764\",\n  \"inode\": \"<private>\",\n  \"isolated\": 1,\n  \"mode\": 33261,\n  \"mtime_ns\": \"<private>\",\n  \"nlink\": 1,\n  \"python_version\": \"3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]\",\n  \"scope\": \"actual Source interpreter only; not an approved copied runtime\",\n  \"sha256\": \"23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5\",\n  \"uid\": \"<private>\"\n}\n"
+    },
+    {
+      "path": "evidence/wrapper-source16.command.json",
+      "original": {
+        "bytes": 1812,
+        "sha256": "53b650dcaa8b990642fce7d825f17928578e8baf52eb5c9db9f9984eacedae4d",
+        "git_blob": "2c7610bbb8911a3cc9f61d8dcc11244729d7a915"
+      },
+      "representation": "explicit_public_projection",
+      "redacted_fields": [
+        "$.argv[0]",
+        "$.argv[3]",
+        "$.cleanup.signals[0].pgid",
+        "$.cleanup.signals[0].sid",
+        "$.cleanup.signals[1].pgid",
+        "$.cleanup.signals[1].sid"
+      ],
+      "published": {
+        "bytes": 1666,
+        "sha256": "29691bee3e798235e34c9fc4766ddb576ea42096892d070f626c957af8ce19e9",
+        "git_blob": "85e06ac8e1be00d8b8b6c0347938bb55d866d233"
+      },
+      "text": "{\n  \"argv\": [\n    \"<private>\",\n    \"-I\",\n    \"-B\",\n    \"<private>\"\n  ],\n  \"capture_cap_exceeded\": false,\n  \"cleanup\": {\n    \"ECHILD_claimed\": false,\n    \"escaped_descendants_excluded\": false,\n    \"exit_code\": 0,\n    \"leader_reaped\": true,\n    \"scope\": \"original process group and leader only\",\n    \"seconds\": 0.05025671699695522,\n    \"signals\": [\n      {\n        \"leader_not_reaped\": true,\n        \"pgid\": \"<private>\",\n        \"sid\": \"<private>\",\n        \"signal\": 15\n      },\n      {\n        \"leader_not_reaped\": true,\n        \"pgid\": \"<private>\",\n        \"sid\": \"<private>\",\n        \"signal\": 9\n      }\n    ],\n    \"status\": \"GROUP_SIGNALED_AND_LEADER_REAPED\"\n  },\n  \"cleanup_failure\": null,\n  \"cleanup_seconds\": 3,\n  \"exit_code\": 0,\n  \"label\": \"wrapper-source16\",\n  \"leader_observed_without_reaping\": true,\n  \"original_failure\": null,\n  \"per_command_seconds\": 30,\n  \"seconds\": 0.26499983399844496,\n  \"status\": \"EXIT_ZERO\",\n  \"stderr\": {\n    \"available\": true,\n    \"complete\": true,\n    \"observed_prefix\": null,\n    \"observed_size\": 2633,\n    \"over_acceptance_cap\": false,\n    \"pin\": {\n      \"bytes\": 2633,\n      \"git_blob\": \"7c297b32598b28ef9c37333fd4941ace4fed8f6b\",\n      \"sha256\": \"0f1dad5eb5aa33801f8404b5eb633eb7fc63c76eee377799f89f7d96b3eeb39b\"\n    },\n    \"stable\": true\n  },\n  \"stdout\": {\n    \"available\": true,\n    \"complete\": true,\n    \"observed_prefix\": null,\n    \"observed_size\": 1980,\n    \"over_acceptance_cap\": false,\n    \"pin\": {\n      \"bytes\": 1980,\n      \"git_blob\": \"2e2c85ec84668d61bb6d48564e9285053c1f6e7e\",\n      \"sha256\": \"eeb1c3a4c091ba4e42779ca230bb04a446d625d7b15b1769a3b0d5fb81cfa648\"\n    },\n    \"stable\": true\n  },\n  \"timed_out\": false\n}\n"
+    },
+    {
+      "path": "evidence/wrapper-source16.stdout",
+      "original": {
+        "bytes": 1980,
+        "sha256": "eeb1c3a4c091ba4e42779ca230bb04a446d625d7b15b1769a3b0d5fb81cfa648",
+        "git_blob": "2e2c85ec84668d61bb6d48564e9285053c1f6e7e"
+      },
+      "representation": "exact_original_bytes",
+      "redacted_fields": [],
+      "published": {
+        "bytes": 1980,
+        "sha256": "eeb1c3a4c091ba4e42779ca230bb04a446d625d7b15b1769a3b0d5fb81cfa648",
+        "git_blob": "2e2c85ec84668d61bb6d48564e9285053c1f6e7e"
+      },
+      "text": "{\"actual_original_ELF_reads\": 0, \"actual_original_ELF_transforms\": 0, \"actual_original_archive_reads\": 0, \"approved_environment\": null, \"audit\": {\"child\": 0, \"library\": 0, \"mmap\": 0}, \"copied_runtime_executed\": false, \"elapsed_seconds\": 0.017030815994075965, \"errors\": 0, \"expected_ids\": [\"__main__.ZipByteSourceTests.test_complete_archive_hash_precedes_directory_parsing\", \"__main__.ZipByteSourceTests.test_default_disabled_does_not_read_archive_or_load_component\", \"__main__.ZipByteSourceTests.test_duplicate_unsafe_names_and_file_parent_aliases_are_rejected\", \"__main__.ZipByteSourceTests.test_failure_retention_cannot_renew_an_expired_deadline\", \"__main__.ZipByteSourceTests.test_fixed_selection_requires_one_common_observed_prefix\", \"__main__.ZipByteSourceTests.test_local_mismatch_gaps_and_special_types_are_rejected\", \"__main__.ZipByteSourceTests.test_native_loading_and_child_audit_events_are_rejected\", \"__main__.ZipByteSourceTests.test_needed_version_and_unsupported_extensions_fail_closed\", \"__main__.ZipByteSourceTests.test_open_checks_include_nonblocking_before_type_observation\", \"__main__.ZipByteSourceTests.test_original_deadline_applies_before_reads_and_during_inflate\", \"__main__.ZipByteSourceTests.test_outer_ledger_includes_archive_definitions_evidence_and_streams\", \"__main__.ZipByteSourceTests.test_partial_extraction_is_retained_without_retry_or_cleanup_delete\", \"__main__.ZipByteSourceTests.test_review_binding_and_numeric_types_are_not_self_approved\", \"__main__.ZipByteSourceTests.test_selected_crc_truncation_trailing_data_and_expansion_are_rejected\", \"__main__.ZipByteSourceTests.test_signed_and_unsigned_descriptors_bind_to_directory\", \"__main__.ZipByteSourceTests.test_stored_and_deflated_members_have_complete_crc_and_bytes\"], \"failures\": 0, \"qualification\": false, \"runtime_usable\": false, \"schema\": \"hepta.audit.private-python-zip-byte-source.v1\", \"skips\": 0, \"successful\": true, \"synthetic_data_and_mocked_interfaces_only\": true, \"tests_run\": 16}\n"
+    },
+    {
+      "path": "evidence/wrapper-source16.stderr",
+      "original": {
+        "bytes": 2633,
+        "sha256": "0f1dad5eb5aa33801f8404b5eb633eb7fc63c76eee377799f89f7d96b3eeb39b",
+        "git_blob": "7c297b32598b28ef9c37333fd4941ace4fed8f6b"
+      },
+      "representation": "exact_original_bytes",
+      "redacted_fields": [],
+      "published": {
+        "bytes": 2633,
+        "sha256": "0f1dad5eb5aa33801f8404b5eb633eb7fc63c76eee377799f89f7d96b3eeb39b",
+        "git_blob": "7c297b32598b28ef9c37333fd4941ace4fed8f6b"
+      },
+      "text": "test_complete_archive_hash_precedes_directory_parsing (__main__.ZipByteSourceTests.test_complete_archive_hash_precedes_directory_parsing) ... ok\ntest_default_disabled_does_not_read_archive_or_load_component (__main__.ZipByteSourceTests.test_default_disabled_does_not_read_archive_or_load_component) ... ok\ntest_duplicate_unsafe_names_and_file_parent_aliases_are_rejected (__main__.ZipByteSourceTests.test_duplicate_unsafe_names_and_file_parent_aliases_are_rejected) ... ok\ntest_failure_retention_cannot_renew_an_expired_deadline (__main__.ZipByteSourceTests.test_failure_retention_cannot_renew_an_expired_deadline) ... ok\ntest_fixed_selection_requires_one_common_observed_prefix (__main__.ZipByteSourceTests.test_fixed_selection_requires_one_common_observed_prefix) ... ok\ntest_local_mismatch_gaps_and_special_types_are_rejected (__main__.ZipByteSourceTests.test_local_mismatch_gaps_and_special_types_are_rejected) ... ok\ntest_native_loading_and_child_audit_events_are_rejected (__main__.ZipByteSourceTests.test_native_loading_and_child_audit_events_are_rejected) ... ok\ntest_needed_version_and_unsupported_extensions_fail_closed (__main__.ZipByteSourceTests.test_needed_version_and_unsupported_extensions_fail_closed) ... ok\ntest_open_checks_include_nonblocking_before_type_observation (__main__.ZipByteSourceTests.test_open_checks_include_nonblocking_before_type_observation) ... ok\ntest_original_deadline_applies_before_reads_and_during_inflate (__main__.ZipByteSourceTests.test_original_deadline_applies_before_reads_and_during_inflate) ... ok\ntest_outer_ledger_includes_archive_definitions_evidence_and_streams (__main__.ZipByteSourceTests.test_outer_ledger_includes_archive_definitions_evidence_and_streams) ... ok\ntest_partial_extraction_is_retained_without_retry_or_cleanup_delete (__main__.ZipByteSourceTests.test_partial_extraction_is_retained_without_retry_or_cleanup_delete) ... ok\ntest_review_binding_and_numeric_types_are_not_self_approved (__main__.ZipByteSourceTests.test_review_binding_and_numeric_types_are_not_self_approved) ... ok\ntest_selected_crc_truncation_trailing_data_and_expansion_are_rejected (__main__.ZipByteSourceTests.test_selected_crc_truncation_trailing_data_and_expansion_are_rejected) ... ok\ntest_signed_and_unsigned_descriptors_bind_to_directory (__main__.ZipByteSourceTests.test_signed_and_unsigned_descriptors_bind_to_directory) ... ok\ntest_stored_and_deflated_members_have_complete_crc_and_bytes (__main__.ZipByteSourceTests.test_stored_and_deflated_members_have_complete_crc_and_bytes) ... ok\n\n----------------------------------------------------------------------\nRan 16 tests in 0.017s\n\nOK\n"
+    },
+    {
+      "path": "evidence/result.json",
+      "original": {
+        "bytes": 10115,
+        "sha256": "6876787d2089eeaba402724aab7c5c50936128b1da68b603eb0e06d3ca889939",
+        "git_blob": "5927e3e3f4862a9043ae7ff3de4b75e5ffe56bbb"
+      },
+      "representation": "explicit_public_projection",
+      "redacted_fields": [
+        "$.groups[0].command.argv[0]",
+        "$.groups[0].command.argv[3]",
+        "$.groups[0].command.cleanup.signals[0].pgid",
+        "$.groups[0].command.cleanup.signals[0].sid",
+        "$.groups[0].command.cleanup.signals[1].pgid",
+        "$.groups[0].command.cleanup.signals[1].sid"
+      ],
+      "published": {
+        "bytes": 9969,
+        "sha256": "634c3381e0e15ee5f76b60898b7acc5f42d9e0ae1a0a3d5a27e2dce727fc2a86",
+        "git_blob": "6204e9bd7fcd829e205affe583debe58a60262e4"
+      },
+      "text": "{\n  \"approved_environment\": null,\n  \"budgets\": {\n    \"cleanup_seconds\": 3,\n    \"per_group_seconds\": 30,\n    \"per_stream_acceptance_bytes\": 4194304,\n    \"post_reserve_seconds\": 30,\n    \"whole_seconds\": 120\n  },\n  \"cleanup_scope\": \"original process group and unreaped leader; not ECHILD or escaped descendants\",\n  \"complete_repository_tree\": null,\n  \"component_and_python_before_after_equal\": true,\n  \"component_tree\": \"32702442e72cd0f15303c1613f0084fc575dc24e\",\n  \"copied_runtime_executed\": false,\n  \"elapsed_seconds\": 0.6040872989979107,\n  \"expected_source_tests\": 16,\n  \"groups\": [\n    {\n      \"accepted_count\": 16,\n      \"command\": {\n        \"argv\": [\n          \"<private>\",\n          \"-I\",\n          \"-B\",\n          \"<private>\"\n        ],\n        \"capture_cap_exceeded\": false,\n        \"cleanup\": {\n          \"ECHILD_claimed\": false,\n          \"escaped_descendants_excluded\": false,\n          \"exit_code\": 0,\n          \"leader_reaped\": true,\n          \"scope\": \"original process group and leader only\",\n          \"seconds\": 0.05025671699695522,\n          \"signals\": [\n            {\n              \"leader_not_reaped\": true,\n              \"pgid\": \"<private>\",\n              \"sid\": \"<private>\",\n              \"signal\": 15\n            },\n            {\n              \"leader_not_reaped\": true,\n              \"pgid\": \"<private>\",\n              \"sid\": \"<private>\",\n              \"signal\": 9\n            }\n          ],\n          \"status\": \"GROUP_SIGNALED_AND_LEADER_REAPED\"\n        },\n        \"cleanup_failure\": null,\n        \"cleanup_seconds\": 3,\n        \"exit_code\": 0,\n        \"label\": \"wrapper-source16\",\n        \"leader_observed_without_reaping\": true,\n        \"original_failure\": null,\n        \"per_command_seconds\": 30,\n        \"seconds\": 0.26499983399844496,\n        \"status\": \"EXIT_ZERO\",\n        \"stderr\": {\n          \"available\": true,\n          \"complete\": true,\n          \"observed_prefix\": null,\n          \"observed_size\": 2633,\n          \"over_acceptance_cap\": false,\n          \"pin\": {\n            \"bytes\": 2633,\n            \"git_blob\": \"7c297b32598b28ef9c37333fd4941ace4fed8f6b\",\n            \"sha256\": \"0f1dad5eb5aa33801f8404b5eb633eb7fc63c76eee377799f89f7d96b3eeb39b\"\n          },\n          \"stable\": true\n        },\n        \"stdout\": {\n          \"available\": true,\n          \"complete\": true,\n          \"observed_prefix\": null,\n          \"observed_size\": 1980,\n          \"over_acceptance_cap\": false,\n          \"pin\": {\n            \"bytes\": 1980,\n            \"git_blob\": \"2e2c85ec84668d61bb6d48564e9285053c1f6e7e\",\n            \"sha256\": \"eeb1c3a4c091ba4e42779ca230bb04a446d625d7b15b1769a3b0d5fb81cfa648\"\n          },\n          \"stable\": true\n        },\n        \"timed_out\": false\n      },\n      \"expected_count\": 16,\n      \"expected_ids\": [\n        \"__main__.ZipByteSourceTests.test_complete_archive_hash_precedes_directory_parsing\",\n        \"__main__.ZipByteSourceTests.test_default_disabled_does_not_read_archive_or_load_component\",\n        \"__main__.ZipByteSourceTests.test_duplicate_unsafe_names_and_file_parent_aliases_are_rejected\",\n        \"__main__.ZipByteSourceTests.test_failure_retention_cannot_renew_an_expired_deadline\",\n        \"__main__.ZipByteSourceTests.test_fixed_selection_requires_one_common_observed_prefix\",\n        \"__main__.ZipByteSourceTests.test_local_mismatch_gaps_and_special_types_are_rejected\",\n        \"__main__.ZipByteSourceTests.test_native_loading_and_child_audit_events_are_rejected\",\n        \"__main__.ZipByteSourceTests.test_needed_version_and_unsupported_extensions_fail_closed\",\n        \"__main__.ZipByteSourceTests.test_open_checks_include_nonblocking_before_type_observation\",\n        \"__main__.ZipByteSourceTests.test_original_deadline_applies_before_reads_and_during_inflate\",\n        \"__main__.ZipByteSourceTests.test_outer_ledger_includes_archive_definitions_evidence_and_streams\",\n        \"__main__.ZipByteSourceTests.test_partial_extraction_is_retained_without_retry_or_cleanup_delete\",\n        \"__main__.ZipByteSourceTests.test_review_binding_and_numeric_types_are_not_self_approved\",\n        \"__main__.ZipByteSourceTests.test_selected_crc_truncation_trailing_data_and_expansion_are_rejected\",\n        \"__main__.ZipByteSourceTests.test_signed_and_unsigned_descriptors_bind_to_directory\",\n        \"__main__.ZipByteSourceTests.test_stored_and_deflated_members_have_complete_crc_and_bytes\"\n      ],\n      \"label\": \"wrapper-source16\",\n      \"source_result\": {\n        \"original_stderr\": {\n          \"bytes\": 2633,\n          \"git_blob\": \"7c297b32598b28ef9c37333fd4941ace4fed8f6b\",\n          \"sha256\": \"0f1dad5eb5aa33801f8404b5eb633eb7fc63c76eee377799f89f7d96b3eeb39b\"\n        },\n        \"original_stdout\": {\n          \"bytes\": 1980,\n          \"git_blob\": \"2e2c85ec84668d61bb6d48564e9285053c1f6e7e\",\n          \"sha256\": \"eeb1c3a4c091ba4e42779ca230bb04a446d625d7b15b1769a3b0d5fb81cfa648\"\n        },\n        \"report\": {\n          \"actual_original_ELF_reads\": 0,\n          \"actual_original_ELF_transforms\": 0,\n          \"actual_original_archive_reads\": 0,\n          \"approved_environment\": null,\n          \"audit\": {\n            \"child\": 0,\n            \"library\": 0,\n            \"mmap\": 0\n          },\n          \"copied_runtime_executed\": false,\n          \"elapsed_seconds\": 0.017030815994075965,\n          \"errors\": 0,\n          \"expected_ids\": [\n            \"__main__.ZipByteSourceTests.test_complete_archive_hash_precedes_directory_parsing\",\n            \"__main__.ZipByteSourceTests.test_default_disabled_does_not_read_archive_or_load_component\",\n            \"__main__.ZipByteSourceTests.test_duplicate_unsafe_names_and_file_parent_aliases_are_rejected\",\n            \"__main__.ZipByteSourceTests.test_failure_retention_cannot_renew_an_expired_deadline\",\n            \"__main__.ZipByteSourceTests.test_fixed_selection_requires_one_common_observed_prefix\",\n            \"__main__.ZipByteSourceTests.test_local_mismatch_gaps_and_special_types_are_rejected\",\n            \"__main__.ZipByteSourceTests.test_native_loading_and_child_audit_events_are_rejected\",\n            \"__main__.ZipByteSourceTests.test_needed_version_and_unsupported_extensions_fail_closed\",\n            \"__main__.ZipByteSourceTests.test_open_checks_include_nonblocking_before_type_observation\",\n            \"__main__.ZipByteSourceTests.test_original_deadline_applies_before_reads_and_during_inflate\",\n            \"__main__.ZipByteSourceTests.test_outer_ledger_includes_archive_definitions_evidence_and_streams\",\n            \"__main__.ZipByteSourceTests.test_partial_extraction_is_retained_without_retry_or_cleanup_delete\",\n            \"__main__.ZipByteSourceTests.test_review_binding_and_numeric_types_are_not_self_approved\",\n            \"__main__.ZipByteSourceTests.test_selected_crc_truncation_trailing_data_and_expansion_are_rejected\",\n            \"__main__.ZipByteSourceTests.test_signed_and_unsigned_descriptors_bind_to_directory\",\n            \"__main__.ZipByteSourceTests.test_stored_and_deflated_members_have_complete_crc_and_bytes\"\n          ],\n          \"failures\": 0,\n          \"qualification\": false,\n          \"runtime_usable\": false,\n          \"schema\": \"hepta.audit.private-python-zip-byte-source.v1\",\n          \"skips\": 0,\n          \"successful\": true,\n          \"synthetic_data_and_mocked_interfaces_only\": true,\n          \"tests_run\": 16\n        },\n        \"source_tests\": 16,\n        \"unique_ids\": [\n          \"__main__.ZipByteSourceTests.test_complete_archive_hash_precedes_directory_parsing\",\n          \"__main__.ZipByteSourceTests.test_default_disabled_does_not_read_archive_or_load_component\",\n          \"__main__.ZipByteSourceTests.test_duplicate_unsafe_names_and_file_parent_aliases_are_rejected\",\n          \"__main__.ZipByteSourceTests.test_failure_retention_cannot_renew_an_expired_deadline\",\n          \"__main__.ZipByteSourceTests.test_fixed_selection_requires_one_common_observed_prefix\",\n          \"__main__.ZipByteSourceTests.test_local_mismatch_gaps_and_special_types_are_rejected\",\n          \"__main__.ZipByteSourceTests.test_native_loading_and_child_audit_events_are_rejected\",\n          \"__main__.ZipByteSourceTests.test_needed_version_and_unsupported_extensions_fail_closed\",\n          \"__main__.ZipByteSourceTests.test_open_checks_include_nonblocking_before_type_observation\",\n          \"__main__.ZipByteSourceTests.test_original_deadline_applies_before_reads_and_during_inflate\",\n          \"__main__.ZipByteSourceTests.test_outer_ledger_includes_archive_definitions_evidence_and_streams\",\n          \"__main__.ZipByteSourceTests.test_partial_extraction_is_retained_without_retry_or_cleanup_delete\",\n          \"__main__.ZipByteSourceTests.test_review_binding_and_numeric_types_are_not_self_approved\",\n          \"__main__.ZipByteSourceTests.test_selected_crc_truncation_trailing_data_and_expansion_are_rejected\",\n          \"__main__.ZipByteSourceTests.test_signed_and_unsigned_descriptors_bind_to_directory\",\n          \"__main__.ZipByteSourceTests.test_stored_and_deflated_members_have_complete_crc_and_bytes\"\n        ],\n        \"unittest_elapsed_seconds\": 0.017\n      },\n      \"status\": \"PASS\"\n    }\n  ],\n  \"method\": {\n    \"bytes\": 31540,\n    \"git_blob\": \"d3817a3c2968603c7f3bbbac70674168e8c9d3fc\",\n    \"sha256\": \"864b0406aaba6faf2fa118151e349528fedec2928f65c5659eace7a31ce5493a\"\n  },\n  \"method_and_plan_before_after_equal\": true,\n  \"native_execution\": false,\n  \"original_81_ELFs_read\": 0,\n  \"original_81_ELFs_transformed\": 0,\n  \"plan\": {\n    \"bytes\": 4001,\n    \"git_blob\": \"8b9f1e7dc51a96263b10487581cfba8c08d0d089\",\n    \"sha256\": \"0ff553d19e9533cb5f89932d3ac3484254c61bd5d1a8e8c765fc028c8c69e826\"\n  },\n  \"prior_stager_source20_repeated\": false,\n  \"qualification\": false,\n  \"runtime_usable\": false,\n  \"schema\": \"hepta.audit.private-python-runpath-zip-source16-result.v1\",\n  \"source_tests_accepted\": 16,\n  \"status\": \"SOURCE16_PASS\",\n  \"terminal_requirement\": \"Actual outer exit zero plus final SOURCE16_PASS, the exact successful Source16 group and no failure/late error; result existence alone is insufficient.\"\n}\n"
+    }
+  ]
+}

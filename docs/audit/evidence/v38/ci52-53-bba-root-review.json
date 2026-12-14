@@ -1,0 +1,116 @@
+{
+  "schema": "hepta.audit.bba-actions-original-review.v1",
+  "commit": "bba198eb223e7a1797e1f6ec9de7d4a0031459ee",
+  "tree": "6f3c3e3008775210a22cb73b8117af41ec1091e5",
+  "run_id": 49340769175,
+  "attempt": 1,
+  "original_log_reservation": {
+    "bytes": 1661,
+    "sha256": "b009daf0e50931dd9b08dc4fcf3855b54b40e6eb0a2e5b697cf5607c95b2fcf1",
+    "git_blob": "046e79eceb12991375f96c5556fc3bd3c06fa915"
+  },
+  "original_log_requests_cumulative": 53,
+  "source": {
+    "job_id": 151835102120,
+    "conclusion": "failure",
+    "original_log": {
+      "bytes": 78652,
+      "sha256": "c99a64ed0d93f1927dcd5fda1f39f409dd2f97931f862ebe73b57bfb248fe276",
+      "git_blob": "31cf1f540c0c820e0fbf7ff28b9248a4e03f39d2"
+    },
+    "head_present_in_original": true,
+    "completed_test_groups": [
+      7,
+      7,
+      22,
+      15,
+      11,
+      10,
+      15,
+      9,
+      20,
+      5
+    ],
+    "actual_method_executions": 121,
+    "unique_method_ids": 121,
+    "all_observed_methods_pass": true,
+    "failed_step": "Regenerate actual HIA sources",
+    "failure": "Official generation changed four catalog fingerprint constants in examples/hia_bootstrap/agent_journal.hepta; git diff --exit-code returned 1.",
+    "generated_diff": "diff --git a/examples/hia_bootstrap/agent_journal.hepta b/examples/hia_bootstrap/agent_journal.hepta\nindex 3f2e74d..7b278af 100644\n--- a/examples/hia_bootstrap/agent_journal.hepta\n+++ b/examples/hia_bootstrap/agent_journal.hepta\n@@ -1992,7 +1992,7 @@ block b5(v36:readbuf,v37:mutbuf,v38:mutbuf)\n   v48:u64 = int.add.wrap(v46,v47)\n   v49:u64 = const() {\"value\":8}\n   v50:u64 = call(v38,v48,v49) {\"function\":\"f20\"}\n-  v51:u64 = const() {\"value\":2174776360968442487}\n+  v51:u64 = const() {\"value\":6391351192349998937}\n   v52:bool = compare.ne(v50,v51)\n   branch v52 b7(v36,v37,v38,v52) b6(v36,v37,v38)\n block b6(v53:readbuf,v54:mutbuf,v55:mutbuf)\n@@ -2005,7 +2005,7 @@ block b6(v53:readbuf,v54:mutbuf,v55:mutbuf)\n   v69:u64 = const() {\"value\":8}\n   v70:u64 = int.add.wrap(v68,v69)\n   v71:u64 = call(v55,v70,v69) {\"function\":\"f20\"}\n-  v72:u64 = const() {\"value\":9319857074164261220}\n+  v72:u64 = const() {\"value\":3023626033014598682}\n   v73:bool = compare.ne(v71,v72)\n   jump b7(v53,v54,v55,v73)\n block b7(v58:readbuf,v59:mutbuf,v60:mutbuf,v62:bool)\n@@ -2021,7 +2021,7 @@ block b8(v74:readbuf,v75:mutbuf,v76:mutbuf)\n   v91:u64 = int.add.wrap(v89,v90)\n   v92:u64 = const() {\"value\":8}\n   v93:u64 = call(v76,v91,v92) {\"function\":\"f20\"}\n-  v94:u64 = const() {\"value\":3906138053241081742}\n+  v94:u64 = const() {\"value\":8497326621935059405}\n   v95:bool = compare.ne(v93,v94)\n   jump b9(v74,v75,v76,v95)\n block b9(v79:readbuf,v80:mutbuf,v81:mutbuf,v83:bool)\n@@ -2037,7 +2037,7 @@ block b10(v96:readbuf,v97:mutbuf,v98:mutbuf)\n   v113:u64 = int.add.wrap(v111,v112)\n   v114:u64 = const() {\"value\":8}\n   v115:u64 = call(v98,v113,v114) {\"function\":\"f20\"}\n-  v116:u64 = const() {\"value\":12850288968331965467}\n+  v116:u64 = const() {\"value\":9460905184259378333}\n   v117:bool = compare.ne(v115,v116)\n   jump b11(v96,v97,v98,v117)\n block b11(v101:readbuf,v102:mutbuf,v103:mutbuf,v105:bool)",
+    "following_steps_skipped": true,
+    "new_compiler_source_groups_reached": false
+  },
+  "native": {
+    "job_id": 151835101429,
+    "conclusion": "failure",
+    "original_log": {
+      "bytes": 108455,
+      "sha256": "a4049a83bfe0d4f3a25b71e07a166a00ac1dad4344dc7ae4977e9a454bad808d",
+      "git_blob": "71c7deb8133e045556512fb038f4ab9deff82d68"
+    },
+    "head_present_in_original": true,
+    "completed_test_groups": [
+      4,
+      60,
+      4,
+      102,
+      2,
+      10,
+      10
+    ],
+    "actual_method_executions": 192,
+    "unique_method_ids": 192,
+    "methods_without_failed_subtests": 190,
+    "methods_with_failed_subtests": 2,
+    "failed_subtests": 5,
+    "failed_owner_labels": [
+      "001",
+      "011",
+      "101",
+      "111",
+      "native"
+    ],
+    "failure_code": "E_HIA_JOURNAL_NATIVE",
+    "failure_message": "native journal catalog identity mismatch",
+    "failed_step": "Explicit selfhost scalar execution, ownership and refusal gates",
+    "downstream_native_steps_skipped": true,
+    "cold": {
+      "checks_passed": 11,
+      "checks_total": 11,
+      "generation_sha256": [
+        "9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e",
+        "9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e",
+        "9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e"
+      ],
+      "modified_generation_sha256": [
+        "3e3df79ae9915007949b4925ab841f686963d25d3ff00bcf328b77cb06372e32",
+        "b533bc415e7251a36d948e00dcd2ac22b04b9d472f928610d868f59bed15765f",
+        "b533bc415e7251a36d948e00dcd2ac22b04b9d472f928610d868f59bed15765f"
+      ],
+      "status": "COLD_SELFHOST_REPLAY_PASS"
+    },
+    "language_coverage": {
+      "counts": {
+        "checked_arithmetic_traps_per_compiler": 150,
+        "checked_cast_traps_per_compiler": 36,
+        "checks_passed": 1242,
+        "checks_total": 1242,
+        "compilers": 2,
+        "positive_programs_per_compiler": 138,
+        "rejections_per_compiler": 274,
+        "scalar_witnesses": 1183,
+        "shift_traps_per_compiler": 20,
+        "traps_per_compiler": 206
+      },
+      "status": "SELFHOST_LANGUAGE_COVERAGE_PASS"
+    },
+    "new_3MiB_full_f0_entry_qualified": false
+  },
+  "interpretation": {
+    "confirmed_generated_file": "examples/hia_bootstrap/agent_journal.hepta",
+    "inference": "The stale generated catalog fingerprint explains the observed native journal identity refusal; the corrected exact source still requires qualification.",
+    "checks_will_not_be_weakened": true,
+    "original_failures_retained": true,
+    "artifact_zip_downloaded": false
+  }
+}

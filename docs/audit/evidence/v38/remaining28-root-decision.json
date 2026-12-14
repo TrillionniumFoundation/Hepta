@@ -1,0 +1,35 @@
+{
+  "schema": "hepta.audit.remaining28-root-decision.v1",
+  "source_commit": "bba198eb223e7a1797e1f6ec9de7d4a0031459ee",
+  "source_tree": "6f3c3e3008775210a22cb73b8117af41ec1091e5",
+  "method_index": "f14c14f63764479d5f3ef007a337087864d0b4bb",
+  "peer": "341b5ba47d741dea96e35c67780639f214df23e5",
+  "root_review": {
+    "bundle_all_11_complete_body_pins": true,
+    "strict_forward_reverse": [
+      {
+        "patch": "loader-two-commands.patch",
+        "paths": 1,
+        "hunks": 1,
+        "forward_exact": true,
+        "reverse_exact": true
+      },
+      {
+        "patch": "continuation-vs-original-method.patch",
+        "paths": 1,
+        "hunks": 5,
+        "forward_exact": true,
+        "reverse_exact": true
+      }
+    ],
+    "read_new_join_and_main": true,
+    "read_two_controls": true
+  },
+  "decision": "REMAIN_DISABLED_SUPERSEDED_BY_CONFIRMED_GENERATION_DEFECT",
+  "reason": "The pending affected15 list contains JournalSourceTests.test_source_reproduces_and_original_owner_is_unchanged; the exact bba Actions source run already establishes a generated journal mismatch. Repair the official generated file before another source qualification.",
+  "execution": 0,
+  "activation_changes": 0,
+  "product_changes": 0,
+  "prior_bridge7_status": "Retained historical pass only; do not join across a changed complete source tree.",
+  "next": "Regenerate journal and dependent artifacts with original generators, retain original bba failures, publish exact correction, then run the required Source groups on that corrected complete source using the existing gate."
+}

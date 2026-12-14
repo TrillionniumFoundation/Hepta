@@ -1,0 +1,485 @@
+{
+  "schema": "hepta.audit.5526-dependency-gap-and-independent-core-route.v1",
+  "status": "STATIC_READONLY_GAP_ANALYSIS",
+  "basis": {
+    "actual_byte_result_index": {
+      "bytes": 4004,
+      "sha256": "f2c6056406031457fb14a385bcb07dfce75c8404e29666f87030e9532627b613",
+      "git_blob": "ecadcd9333551785fa7336e2289c83b1869d4146"
+    },
+    "actual_candidate_manifest": {
+      "bytes": 47387,
+      "sha256": "a56a0e4691c701cce19bfde838aaa49199fc9fe6ab28c403415c1345626d2b53",
+      "git_blob": "3e4f32859d161a0c909ee1cac187c0470665353d"
+    },
+    "actual_162_body_index": {
+      "bytes": 47788,
+      "sha256": "977d83548fff45939599322d826b5e64adfee724489797be7526bfe4a12fa188",
+      "git_blob": "17ac0a4d9602a7d5836f9e633e68f6360afbd750"
+    },
+    "fixed_original_static_index": {
+      "bytes": 114469,
+      "sha256": "e2b553bebd270375d9e85e82dcaa70db3834c3461f4d14e4c2763d81aae4bf74",
+      "git_blob": "1fb93a673ce5653d6f70f19b49181ad816606275"
+    },
+    "original_prefix_inventory_pins": {
+      "python-elf-inspection.json": {
+        "bytes": 67553,
+        "git_blob": "94f9c3bf3b19376cf103b121df98041ec5d99301",
+        "sha256": "beafbf4b785307d709d2ac4a97ea799264457f099608051912db7306dd79d778"
+      },
+      "python-private-copy.json": {
+        "bytes": 3807393,
+        "git_blob": "71e737e389f4d4d4957557cc4e7ddbe830053ca5",
+        "sha256": "5c0205466d33f321909dfd70d7bc09750d1d77dd5088958f24d1e41c30cb52dc"
+      },
+      "python-source-after.json": {
+        "bytes": 3797514,
+        "git_blob": "894b8cc682de492d5acec01e1a0b5db15e43e74e",
+        "sha256": "fd303329977f42dd31d5d59e9d182595bebd212b1808a453226eed1348409171"
+      },
+      "python-source-before.json": {
+        "bytes": 3797514,
+        "git_blob": "894b8cc682de492d5acec01e1a0b5db15e43e74e",
+        "sha256": "fd303329977f42dd31d5d59e9d182595bebd212b1808a453226eed1348409171"
+      },
+      "python-stage-result.json": {
+        "bytes": 2324,
+        "git_blob": "5f512b761015c0827ffcccfbff55c7260dc862e9",
+        "sha256": "7d98eef469d2082f46a75935843ee6919fa092f5eb60fb2620d1fe79c1329ffd"
+      }
+    },
+    "original_inventory_full_body_reread_in_this_followup": false,
+    "original_inventory_facts_from": "Frozen original index plus previously reviewed source/copy inventory identities; 81 actual ELF bytes were independently processed in the completed byte-only task."
+  },
+  "needed": {
+    "distinct_direct_names": 21,
+    "complete_named_file_identities_held": 1,
+    "same_environment_identity_gaps": 20,
+    "missing_means_evidence_gap_not_proven_absent_system_library": true,
+    "matrix": [
+      {
+        "name": "ld-linux-x86-64.so.2",
+        "direct_references": 2,
+        "consumers": [
+          "lib/libpython3.14.so.1.0",
+          "lib/python3.14/lib-dynload/_ctypes_test.cpython-314-x86_64-linux-gnu.so"
+        ],
+        "retained_complete_files": [],
+        "status": "SAME_ENVIRONMENT_COMPLETE_FILE_IDENTITY_NOT_HELD",
+        "resolved_path_approved": false
+      },
+      {
+        "name": "libbz2.so.1.0",
+        "direct_references": 1,
+        "consumers": [
+          "lib/python3.14/lib-dynload/_bz2.cpython-314-x86_64-linux-gnu.so"
+        ],
+        "retained_complete_files": [],
+        "status": "SAME_ENVIRONMENT_COMPLETE_FILE_IDENTITY_NOT_HELD",
+        "resolved_path_approved": false
+      },
+      {
+        "name": "libc.so.6",
+        "direct_references": 76,
+        "consumers": [
+          "bin/python3.14",
+          "lib/libpython3.14.so.1.0",
+          "lib/libpython3.so",
+          "lib/python3.14/lib-dynload/_asyncio.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_bisect.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_blake2.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_bz2.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_codecs_cn.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_codecs_hk.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_codecs_iso2022.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_codecs_jp.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_codecs_kr.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_codecs_tw.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_csv.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_ctypes.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_ctypes_test.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_curses.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_curses_panel.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_dbm.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_decimal.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_elementtree.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_gdbm.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_hashlib.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_hmac.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_interpchannels.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_interpqueues.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_interpreters.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_json.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_lsprof.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_lzma.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_md5.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_multibytecodec.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_multiprocessing.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_pickle.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_posixshmem.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_posixsubprocess.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_queue.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_random.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_remote_debugging.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_sha1.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_sha2.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_sha3.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_socket.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_sqlite3.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_ssl.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_struct.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_testbuffer.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_testcapi.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_testclinic.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_testinternalcapi.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_testlimitedcapi.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_testmultiphase.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_testsinglephase.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_tkinter.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_uuid.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_xxtestfuzz.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_zoneinfo.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_zstd.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/array.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/binascii.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/cmath.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/fcntl.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/grp.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/math.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/mmap.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/pyexpat.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/readline.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/resource.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/select.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/syslog.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/termios.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/unicodedata.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/xxlimited.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/xxlimited_35.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/xxsubtype.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/zlib.cpython-314-x86_64-linux-gnu.so"
+        ],
+        "retained_complete_files": [],
+        "status": "SAME_ENVIRONMENT_COMPLETE_FILE_IDENTITY_NOT_HELD",
+        "resolved_path_approved": false
+      },
+      {
+        "name": "libcrypto.so.3",
+        "direct_references": 2,
+        "consumers": [
+          "lib/python3.14/lib-dynload/_hashlib.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_ssl.cpython-314-x86_64-linux-gnu.so"
+        ],
+        "retained_complete_files": [],
+        "status": "SAME_ENVIRONMENT_COMPLETE_FILE_IDENTITY_NOT_HELD",
+        "resolved_path_approved": false
+      },
+      {
+        "name": "libffi.so.8",
+        "direct_references": 1,
+        "consumers": [
+          "lib/python3.14/lib-dynload/_ctypes.cpython-314-x86_64-linux-gnu.so"
+        ],
+        "retained_complete_files": [],
+        "status": "SAME_ENVIRONMENT_COMPLETE_FILE_IDENTITY_NOT_HELD",
+        "resolved_path_approved": false
+      },
+      {
+        "name": "libgdbm.so.6",
+        "direct_references": 1,
+        "consumers": [
+          "lib/python3.14/lib-dynload/_gdbm.cpython-314-x86_64-linux-gnu.so"
+        ],
+        "retained_complete_files": [],
+        "status": "SAME_ENVIRONMENT_COMPLETE_FILE_IDENTITY_NOT_HELD",
+        "resolved_path_approved": false
+      },
+      {
+        "name": "libgdbm_compat.so.4",
+        "direct_references": 1,
+        "consumers": [
+          "lib/python3.14/lib-dynload/_dbm.cpython-314-x86_64-linux-gnu.so"
+        ],
+        "retained_complete_files": [],
+        "status": "SAME_ENVIRONMENT_COMPLETE_FILE_IDENTITY_NOT_HELD",
+        "resolved_path_approved": false
+      },
+      {
+        "name": "liblzma.so.5",
+        "direct_references": 1,
+        "consumers": [
+          "lib/python3.14/lib-dynload/_lzma.cpython-314-x86_64-linux-gnu.so"
+        ],
+        "retained_complete_files": [],
+        "status": "SAME_ENVIRONMENT_COMPLETE_FILE_IDENTITY_NOT_HELD",
+        "resolved_path_approved": false
+      },
+      {
+        "name": "libm.so.6",
+        "direct_references": 5,
+        "consumers": [
+          "lib/libpython3.14.so.1.0",
+          "lib/python3.14/lib-dynload/_ctypes_test.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/_statistics.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/cmath.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/math.cpython-314-x86_64-linux-gnu.so"
+        ],
+        "retained_complete_files": [],
+        "status": "SAME_ENVIRONMENT_COMPLETE_FILE_IDENTITY_NOT_HELD",
+        "resolved_path_approved": false
+      },
+      {
+        "name": "libncursesw.so.6",
+        "direct_references": 1,
+        "consumers": [
+          "lib/python3.14/lib-dynload/_curses.cpython-314-x86_64-linux-gnu.so"
+        ],
+        "retained_complete_files": [],
+        "status": "SAME_ENVIRONMENT_COMPLETE_FILE_IDENTITY_NOT_HELD",
+        "resolved_path_approved": false
+      },
+      {
+        "name": "libpanelw.so.6",
+        "direct_references": 1,
+        "consumers": [
+          "lib/python3.14/lib-dynload/_curses_panel.cpython-314-x86_64-linux-gnu.so"
+        ],
+        "retained_complete_files": [],
+        "status": "SAME_ENVIRONMENT_COMPLETE_FILE_IDENTITY_NOT_HELD",
+        "resolved_path_approved": false
+      },
+      {
+        "name": "libpython3.14.so.1.0",
+        "direct_references": 2,
+        "consumers": [
+          "bin/python3.14",
+          "lib/libpython3.so"
+        ],
+        "retained_complete_files": [
+          {
+            "path": "lib/libpython3.14.so.1.0",
+            "original": {
+              "bytes": 32533400,
+              "git_blob": "e80588228a7ca8e82985181f75db4af813640adb",
+              "sha256": "1efbb819526e2d6cb2e2297843b937f85af2744b5b9ee4f39a9e3271c4349b2c"
+            },
+            "candidate": {
+              "bytes": 32533400,
+              "git_blob": "6075de02207ace71bc207a5bcdf95c6d84c96726",
+              "sha256": "9f6099d2499d9a99afa73fff383a78da64afab4d77bfb49d8adce97515f03202"
+            }
+          }
+        ],
+        "status": "COMPLETE_PREFIX_FILE_BYTES_HELD_RESOLUTION_NOT_APPROVED",
+        "resolved_path_approved": false
+      },
+      {
+        "name": "libreadline.so.8",
+        "direct_references": 1,
+        "consumers": [
+          "lib/python3.14/lib-dynload/readline.cpython-314-x86_64-linux-gnu.so"
+        ],
+        "retained_complete_files": [],
+        "status": "SAME_ENVIRONMENT_COMPLETE_FILE_IDENTITY_NOT_HELD",
+        "resolved_path_approved": false
+      },
+      {
+        "name": "libsqlite3.so.0",
+        "direct_references": 1,
+        "consumers": [
+          "lib/python3.14/lib-dynload/_sqlite3.cpython-314-x86_64-linux-gnu.so"
+        ],
+        "retained_complete_files": [],
+        "status": "SAME_ENVIRONMENT_COMPLETE_FILE_IDENTITY_NOT_HELD",
+        "resolved_path_approved": false
+      },
+      {
+        "name": "libssl.so.3",
+        "direct_references": 1,
+        "consumers": [
+          "lib/python3.14/lib-dynload/_ssl.cpython-314-x86_64-linux-gnu.so"
+        ],
+        "retained_complete_files": [],
+        "status": "SAME_ENVIRONMENT_COMPLETE_FILE_IDENTITY_NOT_HELD",
+        "resolved_path_approved": false
+      },
+      {
+        "name": "libtcl8.6.so",
+        "direct_references": 1,
+        "consumers": [
+          "lib/python3.14/lib-dynload/_tkinter.cpython-314-x86_64-linux-gnu.so"
+        ],
+        "retained_complete_files": [],
+        "status": "SAME_ENVIRONMENT_COMPLETE_FILE_IDENTITY_NOT_HELD",
+        "resolved_path_approved": false
+      },
+      {
+        "name": "libtinfo.so.6",
+        "direct_references": 1,
+        "consumers": [
+          "lib/python3.14/lib-dynload/_curses.cpython-314-x86_64-linux-gnu.so"
+        ],
+        "retained_complete_files": [],
+        "status": "SAME_ENVIRONMENT_COMPLETE_FILE_IDENTITY_NOT_HELD",
+        "resolved_path_approved": false
+      },
+      {
+        "name": "libtk8.6.so",
+        "direct_references": 1,
+        "consumers": [
+          "lib/python3.14/lib-dynload/_tkinter.cpython-314-x86_64-linux-gnu.so"
+        ],
+        "retained_complete_files": [],
+        "status": "SAME_ENVIRONMENT_COMPLETE_FILE_IDENTITY_NOT_HELD",
+        "resolved_path_approved": false
+      },
+      {
+        "name": "libuuid.so.1",
+        "direct_references": 1,
+        "consumers": [
+          "lib/python3.14/lib-dynload/_uuid.cpython-314-x86_64-linux-gnu.so"
+        ],
+        "retained_complete_files": [],
+        "status": "SAME_ENVIRONMENT_COMPLETE_FILE_IDENTITY_NOT_HELD",
+        "resolved_path_approved": false
+      },
+      {
+        "name": "libz.so.1",
+        "direct_references": 2,
+        "consumers": [
+          "lib/python3.14/lib-dynload/binascii.cpython-314-x86_64-linux-gnu.so",
+          "lib/python3.14/lib-dynload/zlib.cpython-314-x86_64-linux-gnu.so"
+        ],
+        "retained_complete_files": [],
+        "status": "SAME_ENVIRONMENT_COMPLETE_FILE_IDENTITY_NOT_HELD",
+        "resolved_path_approved": false
+      },
+      {
+        "name": "libzstd.so.1",
+        "direct_references": 1,
+        "consumers": [
+          "lib/python3.14/lib-dynload/_zstd.cpython-314-x86_64-linux-gnu.so"
+        ],
+        "retained_complete_files": [],
+        "status": "SAME_ENVIRONMENT_COMPLETE_FILE_IDENTITY_NOT_HELD",
+        "resolved_path_approved": false
+      }
+    ],
+    "PT_INTERP": {
+      "observed_path": "/lib64/ld-linux-x86-64.so.2",
+      "full_file_identity": null,
+      "unchanged_by_RUNPATH_candidate": true
+    },
+    "transitive_dependency_file_closure": null,
+    "loader_search_and_symbol_versions_not_qualified": true
+  },
+  "prefix": {
+    "original_observed_entries": 9881,
+    "original_observed_copied_bytes": 361937401,
+    "original_before_after_inventory_equal": true,
+    "retained_current_subset": {
+      "ELF_originals": 81,
+      "ELF_candidates": 81,
+      "ELF_bytes": 121377808
+    },
+    "candidate_is_complete_runtime_prefix": false,
+    "remaining": "Pure-Python standard library files, configuration, prefix symlinks and package files are not present as a complete runnable candidate prefix in this 81-member extraction. Inventory hashes do not supply missing bodies."
+  },
+  "venv": {
+    "original_5526_workflow": {
+      "bytes": 6324,
+      "sha256": "aa0ee0536b3717e1490cbc5f6714281cd1626398e793cade4667f629c5aeda60",
+      "git_blob": "ae4b22302dc8914272c5bb3787ab1e8ba9d18bee"
+    },
+    "private_venv_created_by_examined_copy_workflow": false,
+    "jsonschema_install_step_in_examined_copy_workflow": false,
+    "actual_package_file_pins": null,
+    "jsonschema_rpds_review_still_required": true,
+    "version_or_soname_is_not_file_identity": true
+  },
+  "independent_core_route": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "reviewed_commit": "1c2ab84be0e53369f4f09b26d4eaab7f8da43315",
+    "workflow": ".github/workflows/hia-core.yml",
+    "workflow_pin": {
+      "bytes": 76738,
+      "sha256": "fae2e97d5851d560436d6273c40fd4ff44647808bc2f696347cfd4628f36137e",
+      "git_blob": "04f6ecc9f42fa4add4b8d05aa2bcccd4228ebe4f"
+    },
+    "python_declaration": "3.14.10",
+    "schema_dependency_declaration": "jsonschema==4.26.0",
+    "trigger_declarations": [
+      "push",
+      "pull_request",
+      "workflow_dispatch"
+    ],
+    "jobs_independent_without_needs": true,
+    "private_copy_or_RUNPATH_stage_references": 0,
+    "source_has_generators_checkers_git_diff_and_complete_clean_test_gate": true,
+    "source_literal_selectors": 140,
+    "source_registered_compiler_owned_profile_selector": true,
+    "source_registered_v2_selectors": [
+      "tests.test_hia_resource_module_kernel_v2.ResourceModuleKernelV2SourceTests",
+      "tests.test_hia_resource_modules_v2.ResourceModuleV2CompanionSourceTests"
+    ],
+    "compiler_owned_source_producer_selector_present": false,
+    "native_cold_command": "python -B tools/replay_hia_selfhost_cold.py --output \"$RUNNER_TEMP/hia-cold.json\"",
+    "native_resource_selector": "tests.test_hia_resource_modules_native.ResourceModuleNativeTests",
+    "new_compiler_owned_3MiB_native_selector_present": false,
+    "ordinary_source_and_existing_native_route_does_not_require_relocated_python": true,
+    "does_not_establish_new_full_f0_native_result": true,
+    "current_main_or_future_candidate_result_claimed": false
+  },
+  "runtime_pair_route": {
+    "reviewed_commit": "b503e211b84365220cc1438ba39a9e7394b54afa",
+    "workflow": ".github/workflows/hia-audited-candidate-integration.yml",
+    "workflow_pin": {
+      "bytes": 24883,
+      "sha256": "38c8acb13bb96cd88e62a49c8a4a22edc12f7e0561a92e8ab4ad032a5efdd251",
+      "git_blob": "524786d4a1e472968c84fbbbf5aa5133559c1280"
+    },
+    "python_declaration": "3.14",
+    "patch_version_frozen": false,
+    "Hepta_pair_literal": "96c2c0279c2390e3c3d67d52ac36b7d648a289d6",
+    "job_minutes": 50,
+    "private_runtime_stage_references": 0,
+    "existing_native_Typed_and_Resource_v1_routes": true,
+    "new_compiler_owned_route_qualified": false,
+    "not_an_unmodified_pair_gate_for_new_Hepta_candidate": true
+  },
+  "minimum_next_steps": [
+    {
+      "priority": 1,
+      "action": "On Root's finalized exact Hepta candidate, use the existing hia-core.yml Source and Native jobs with their current public builders, source/cold guards and inner budgets; observe that candidate's own results.",
+      "new_transport_or_RUNPATH_prerequisite": false,
+      "execution_in_this_followup": false
+    },
+    {
+      "priority": 2,
+      "action": "Keep the compiler-owned full-f0 Native qualification separate. The inspected ordinary Native selector does not execute that new 3MiB profile; its proper public build/cold/source joins and original 2-second owned limit remain prerequisites.",
+      "claim_existing_native_as_new_profile_pass": false
+    },
+    {
+      "priority": 3,
+      "action": "For MCP, freeze the final Runtime/Hepta pair in the existing reviewed workflow before its normal run. The examined b503 pair still names96c2 and Python3.14, so do not transfer that pair or invent a3.14.10 runtime identity.",
+      "bypass_guards": false
+    },
+    {
+      "priority": 4,
+      "action": "Continue relocation review independently using retained files: obtain the20 missing same-environment dependency identities (including the loader DT_NEEDED name), bind the exact PT_INTERP path/aliases and transitive closure, then complete stdlib/symlink/package/venv identities in an explicitly reviewed future data-only stage.",
+      "execute_copied_runtime": false
+    }
+  ],
+  "new_execution": {
+    "Source_tests": 0,
+    "native": 0,
+    "ELF_loader": 0,
+    "ldd": 0,
+    "Actions_calls": 0,
+    "ref_writes": 0
+  },
+  "qualification": false,
+  "runtime_usable": false,
+  "approved_environment": null
+}
