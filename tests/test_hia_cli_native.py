@@ -283,6 +283,312 @@ print(json.dumps({'control_calls':control.calls,'formatter_calls':formatter.call
         self.assertIs(report["native_image_loaded"], False)
 
 
+    def test_capability_projection_matches_current_cli_in_both_fixed_profiles(self):
+        from tools import generate_hia_cli_discovery_json as generator
+        from hepta import hia_agent_contract_profile as installed
+
+        source = (ROOT / 'hepta/cli.py').read_text()
+        # Synthetic, explicit installation-data fixtures. This compares the
+        # actual CLI function, not two qualified physical installations.
+        for profile, backend, arm_mcp in (
+                ('native-c703-v1', 'auto', False),
+                ('agent-extended-v1', 'native', True)):
+            with self.subTest(profile=profile), patch.object(
+                    installed, 'installed_contract_profile', return_value=profile):
+                expected = cli.agent_capabilities()
+                actual = generator.capabilities_from_source(source)
+            self.assertEqual(actual, expected)
+            self.assertEqual(json.dumps(actual, ensure_ascii=False),
+                             json.dumps(expected, ensure_ascii=False))
+            self.assertEqual(actual['build']['backend'], backend)
+            self.assertIs(actual['build']['hosted_arm64_scalar']['mcp_producer_available'], arm_mcp)
+            self.assertFalse(actual['production_activated'])
+            self.assertFalse(actual['native_only_delivery_qualified'])
+
+    def test_capability_projection_never_executes_cli_policy_or_default(self):
+        from tools import generate_hia_cli_discovery_json as generator
+        from hepta import hia_agent_contract_profile as installed
+
+        source = (ROOT / 'hepta/cli.py').read_text()
+        with patch.object(installed, 'installed_contract_profile',
+                          return_value='native-c703-v1') as selected, \
+                patch.object(cli, 'agent_capabilities', side_effect=AssertionError('CLI policy called')), \
+                patch.object(cli, '_default_build_backend', side_effect=AssertionError('CLI default called')):
+            actual = generator.capabilities_from_source(source)
+        self.assertEqual(actual['build']['backend'], 'auto')
+        selected.assert_called_once_with()
+
+    def test_capability_projection_refuses_unknown_or_rejected_installed_data(self):
+        from tools import generate_hia_cli_discovery_json as generator
+        from hepta import hia_agent_contract_profile as installed
+
+        source = (ROOT / 'hepta/cli.py').read_text()
+        for profile in ('unknown', '', None, True, 1, ['native-c703-v1']):
+            with self.subTest(profile=profile), patch.object(
+                    installed, 'installed_contract_profile', return_value=profile), \
+                    self.assertRaisesRegex(ValueError, 'unsupported capability installation profile'):
+                generator.capabilities_from_source(source)
+        with patch.object(installed, 'installed_contract_profile',
+                          side_effect=ValueError('fixed catalogue rejected')), \
+                self.assertRaisesRegex(ValueError, 'fixed catalogue rejected'):
+            generator.capabilities_from_source(source)
+
+    def test_capability_projection_rejects_unrecognized_current_expressions(self):
+        from tools import generate_hia_cli_discovery_json as generator
+        from hepta import hia_agent_contract_profile as installed
+
+        source = (ROOT / 'hepta/cli.py').read_text()
+        cases = (
+            ('str("native")', 'Call'),
+            ('_default_build_backend("native")', 'Call'),
+            ('_default_build_backend(profile="native-c703-v1")', 'Call'),
+            ('unknown_backend', 'Name'),
+            ('BUILD_TARGETS[2]', 'Subscript'),
+            ('BUILD_TARGETS[:2]', 'Subscript'),
+            ('list(BUILD_TARGETS[::2])', 'Call'),
+            ('BUILD_TARGETS.count("native")', 'Call'),
+            ('[value for value in BUILD_TARGETS]', 'ListComp'),
+            ('{**{}}', 'dictionary key'),
+            ('{"x": 1, "x": 2}', 'dictionary key'),
+        )
+        for expression, kind in cases:
+            tree = ast.parse(source)
+            function = next(node for node in tree.body
+                            if isinstance(node, ast.FunctionDef) and node.name == 'agent_capabilities')
+            returned = next(node.value for node in function.body if isinstance(node, ast.Return))
+            build = next(value for key, value in zip(returned.keys, returned.values)
+                         if isinstance(key, ast.Constant) and key.value == 'build')
+            index = next(index for index, key in enumerate(build.keys)
+                         if isinstance(key, ast.Constant) and key.value == 'backend')
+            build.values[index] = ast.parse(expression, mode='eval').body
+            changed = ast.unparse(ast.fix_missing_locations(tree))
+            with self.subTest(expression=expression), patch.object(
+                    installed, 'installed_contract_profile', return_value='native-c703-v1'), \
+                    self.assertRaisesRegex(ValueError, 'unsupported.*' + kind):
+                generator.capabilities_from_source(changed)
+
+    def test_capability_projection_rejects_changed_current_source_bindings(self):
+        from tools import generate_hia_cli_discovery_json as generator
+        from hepta import hia_agent_contract_profile as installed
+
+        source = (ROOT / 'hepta/cli.py').read_text()
+        replacements = (
+            ('return {EXTENDED: "native", NATIVE_C703: "auto"}[installed_contract_profile()]',
+             'return {EXTENDED: "auto", NATIVE_C703: "native"}[installed_contract_profile()]',
+             'default-backend capability source'),
+            ('extended_contract = installed_contract_profile() == EXTENDED',
+             'extended_contract = True', 'current capability source prefix'),
+            ('from .hia_core_api import BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP',
+             'from .hia_core_api import BUILD_BACKENDS, BUILD_TARGETS',
+             'Core capability constant import'),
+            ('HIA_BUILD_BACKENDS = ("auto", *BUILD_BACKENDS)',
+             'HIA_BUILD_BACKENDS = tuple(BUILD_BACKENDS)', 'CLI capability constant'),
+            ('HIA_BUILD_TARGETS = BUILD_TARGETS',
+             'HIA_BUILD_TARGETS = BUILD_TARGETS[1:]', 'CLI capability constant'),
+        )
+        for original, replacement, message in replacements:
+            self.assertEqual(source.count(original), 1)
+            changed = source.replace(original, replacement)
+            with self.subTest(replacement=replacement), self.assertRaisesRegex(ValueError, message):
+                generator.capabilities_from_source(changed)
+        additions = (
+            ('\nBUILD_TARGETS = ("different",)\n', 'Core capability import was rebound'),
+            ('\ndef agent_capabilities():\n    return {}\n', 'one current capability function'),
+            ('\nHIA_AGENT_ACTIONS = ("different",)\n', 'one literal capability source binding'),
+        )
+        for suffix, message in additions:
+            with self.subTest(suffix=suffix), self.assertRaisesRegex(ValueError, message):
+                generator.capabilities_from_source(source + suffix)
+        # A rejected source must not even consult the installed profile.
+        with patch.object(installed, 'installed_contract_profile',
+                          side_effect=AssertionError('invalid source reached profile')):
+            with self.assertRaisesRegex(ValueError, 'CLI capability constant'):
+                generator.capabilities_from_source(source.replace(
+                    'HIA_BUILD_TARGETS = BUILD_TARGETS', 'HIA_BUILD_TARGETS = ()'))
+
+    def test_capability_projection_requires_literal_unique_core_constants(self):
+        from tools import generate_hia_cli_discovery_json as generator
+        from hepta import hia_agent_contract_profile as installed
+
+        source = (ROOT / 'hepta/cli.py').read_text()
+        api = (ROOT / 'hepta/hia_core_api.py').read_text()
+        cases = (
+            ('["native"]', 'invalid Core capability constant'),
+            ('("native", "native")', 'invalid Core capability constant'),
+            ('("native", 1)', 'invalid Core capability constant'),
+            ('()', 'invalid Core capability constant'),
+            ('tuple(["native"])', 'malformed node or string'),
+        )
+        with tempfile.TemporaryDirectory(prefix='hia-capability-core-') as folder:
+            root = Path(folder)
+            path = root / 'hepta/hia_core_api.py'
+            path.parent.mkdir()
+            for expression, message in cases:
+                tree = ast.parse(api)
+                binding = next(node for node in tree.body if isinstance(node, ast.Assign)
+                               and any(isinstance(target, ast.Name) and target.id == 'BUILD_BACKENDS'
+                                       for target in node.targets))
+                binding.value = ast.parse(expression, mode='eval').body
+                path.write_text(ast.unparse(ast.fix_missing_locations(tree)))
+                with self.subTest(expression=expression), patch.object(generator, 'BASE', root), \
+                        patch.object(installed, 'installed_contract_profile',
+                                     side_effect=AssertionError('invalid constants reached profile')), \
+                        self.assertRaisesRegex(ValueError, message):
+                    generator.capabilities_from_source(source)
+
+    def test_capability_projection_preserves_retained_literal_order_and_hia_bytes(self):
+        from tools import generate_hia_cli_discovery_json as generator
+        from tools import hia_cli_discovery_compat as compatibility
+        from hepta import hia_agent_contract_profile as installed
+
+        frozen = compatibility.word_original_source('hepta/cli.py')
+        with patch.object(generator, '_current_capability_bindings',
+                          side_effect=AssertionError('historical source took current path')), \
+                patch.object(installed, 'installed_contract_profile',
+                             side_effect=AssertionError('historical source read profile')):
+            actual = generator.capabilities_from_source(frozen)
+        fixture = compatibility.fixture()
+        self.assertEqual(actual, fixture['current_capabilities'])
+        # Original authored bytes bind recursive mapping order as well as values.
+        raw, report = generator.generation(capabilities=actual, schema_version=8)
+        expected = fixture['current_generation']
+        self.assertEqual(sha256(raw).hexdigest(), expected['source_sha256'])
+        self.assertEqual(len(raw), expected['source_bytes'])
+        self.assertEqual(report['counts'], expected['counts'])
+        self.assertEqual(report['table_sha256'], expected['table_sha256'])
+        self.assertEqual((report['schema_count'], report['instruction_records']), (8, 50))
+
+    def test_capability_projection_preserves_literal_refusals(self):
+        from tools import generate_hia_cli_discovery_json as generator
+        from hepta import hia_agent_contract_profile as installed
+
+        source = (
+            'HIA_AGENT_ACTIONS = ("inspect", "build")\n'
+            'def agent_capabilities():\n'
+            '    return {"z": 2, "a": list(HIA_AGENT_ACTIONS), "m": {"b": False, "a": None}}\n'
+        )
+        with patch.object(installed, 'installed_contract_profile',
+                          side_effect=AssertionError('literal source read profile')):
+            actual = generator.capabilities_from_source(source)
+            self.assertEqual(list(actual), ['z', 'a', 'm'])
+            self.assertEqual(list(actual['m']), ['b', 'a'])
+            self.assertEqual(actual['a'], ['inspect', 'build'])
+            with self.assertRaises(AssertionError):
+                generator.capabilities_from_source(source.replace(
+                    'list(HIA_AGENT_ACTIONS)', 'tuple(HIA_AGENT_ACTIONS)'))
+            with self.assertRaises(ValueError):
+                generator.capabilities_from_source(source.replace('None', 'unknown_value'))
+
+    def test_capability_projection_identity_includes_all_new_inputs(self):
+        from tools import generate_hia_cli_discovery_json as generator
+
+        original = (
+            'hepta/cli.py', 'hepta/hia_opcodes.py', 'hepta/hia_schema.py',
+            'tools/generate_hia_selfhost.py', 'tools/generate_hia_sha256.py',
+            'hepta/hia_agent_assembly.py',
+        )
+        added = (
+            'hepta/hia_core_api.py', 'hepta/hia_agent_contract_profile.py',
+            'hepta/hia_loaded_source.py', 'hepta/hia_native_admission_io.py',
+            'docs/HIA_AGENT_NATIVE_CONTRACT_PROFILE.json',
+            'docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json',
+        )
+        self.assertEqual(generator.DEPENDENCIES, original + added)
+        before = generator.identities()
+        self.assertEqual([row['path'] for row in before], list(original + added))
+        with tempfile.TemporaryDirectory(prefix='hia-capability-inputs-') as folder:
+            root = Path(folder)
+            for name in original + added:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes((ROOT / name).read_bytes())
+            with patch.object(generator, 'BASE', root):
+                self.assertEqual(generator.identities(), before)
+                for name in added:
+                    path = root / name
+                    raw = path.read_bytes()
+                    path.write_bytes(raw + b'\n')
+                    changed = generator.identities()
+                    self.assertEqual(
+                        [old['path'] for old, new in zip(before, changed) if old != new], [name])
+                    old = next(row for row in before if row['path'] == name)
+                    new = next(row for row in changed if row['path'] == name)
+                    self.assertNotEqual(old['sha256'], new['sha256'])
+                    self.assertNotEqual(old['git_blob'], new['git_blob'])
+                    self.assertEqual(new['bytes'], old['bytes'] + 1)
+                    path.write_bytes(raw)
+                self.assertEqual(generator.identities(), before)
+
+    def test_capability_projection_rejects_module_binding_overrides_before_profile(self):
+        from tools import generate_hia_cli_discovery_json as generator
+        from hepta import hia_agent_contract_profile as installed
+
+        source = (ROOT / 'hepta/cli.py').read_text()
+        api = (ROOT / 'hepta/hia_core_api.py').read_text()
+        cli_overrides = (
+            "BUILD_TARGETS: tuple = ('other',)\n",
+            "BUILD_TARGETS += ('other',)\n",
+            "BUILD_TARGETS, unrelated = ('other',), None\n",
+            "from math import pi as BUILD_TARGETS\n",
+            "def BUILD_TARGETS():\n    return ()\n",
+            "class BUILD_TARGETS:\n    pass\n",
+            "_default_build_backend = str\n",
+            "from math import cos as _default_build_backend\n",
+            "HIA_AGENT_ACTIONS += ('other',)\n",
+            "list = tuple\n",
+            "if True:\n    BUILD_TARGETS = ('other',)\n",
+            "from math import *\n",
+        )
+        with patch.object(installed, 'installed_contract_profile',
+                          side_effect=AssertionError('module override reached profile')):
+            for suffix in cli_overrides:
+                message = ('unsupported Core capability constant import'
+                           if suffix == 'from math import pi as BUILD_TARGETS\n'
+                           else 'unsupported module capability binding')
+                with self.subTest(scope='cli', suffix=suffix), \
+                        self.assertRaisesRegex(ValueError, message):
+                    generator.capabilities_from_source(source + '\n' + suffix)
+            with tempfile.TemporaryDirectory(prefix='hia-capability-module-') as folder:
+                root = Path(folder)
+                path = root / 'hepta/hia_core_api.py'
+                path.parent.mkdir()
+                for suffix in cli_overrides[:6]:
+                    path.write_text(api + '\n' + suffix)
+                    with self.subTest(scope='core-api', suffix=suffix), \
+                            patch.object(generator, 'BASE', root), \
+                            self.assertRaisesRegex(ValueError, 'unsupported module capability binding'):
+                        generator.capabilities_from_source(source)
+
+    def test_capability_projection_keeps_function_and_class_local_names_local(self):
+        from tools import generate_hia_cli_discovery_json as generator
+        from hepta import hia_agent_contract_profile as installed
+
+        source = (ROOT / 'hepta/cli.py').read_text()
+        api = (ROOT / 'hepta/hia_core_api.py').read_text()
+        local_only = (
+            '\ndef unrelated_projection_local(BUILD_TARGETS):\n'
+            '    BUILD_BACKENDS = ()\n'
+            '    HIA_AGENT_ACTIONS = ()\n'
+            '    _default_build_backend = None\n'
+            '    list = tuple\n'
+            '    return BUILD_TARGETS\n'
+            '\nclass UnrelatedProjectionLocal:\n'
+            '    BUILD_TARGETS = ()\n'
+            '    def _default_build_backend(self):\n'
+            '        return None\n'
+        )
+        with tempfile.TemporaryDirectory(prefix='hia-capability-local-scope-') as folder:
+            root = Path(folder)
+            path = root / 'hepta/hia_core_api.py'
+            path.parent.mkdir()
+            path.write_text(api + local_only)
+            with patch.object(generator, 'BASE', root), patch.object(
+                    installed, 'installed_contract_profile', return_value='native-c703-v1'):
+                actual = generator.capabilities_from_source(source + local_only)
+                expected = cli.agent_capabilities()
+        self.assertEqual(actual, expected)
+
+
 class CliNativeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
