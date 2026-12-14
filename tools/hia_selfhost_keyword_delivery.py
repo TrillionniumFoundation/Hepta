@@ -8,6 +8,7 @@ or Python dispatch between initializer and semantic compiler.
 from __future__ import annotations
 
 import struct
+from tools.hia_selfhost_keyword_profiles import V1, select
 
 LIMIT = 1 << 20
 FRAME_MAGIC = int.from_bytes(b"HIAKWB01", "little")
@@ -145,14 +146,15 @@ def object_section(o:mutbuf, at:u64, kind:u64, flags:u64, offset:u64, size:u64, 
 """
 
 
-def delivery_packer_source(prefix: bytes, holes: dict) -> str:
+def delivery_packer_source(prefix: bytes, holes: dict, *, profile=V1) -> str:
     """Return complete HIA authoring source for the three explicit profiles.
 
     Frame words: magic, initializer length, semantic length, control.
-    Control low 32 bits are version 1; high 32 bits select flat/ET_REL/ET_EXEC.
+    Control low 32 bits are the selected closed version; high 32 bits select flat/ET_REL/ET_EXEC.
     Unknown versions/formats and insufficient output reject before any writes.
     All three profiles embed exactly the same fixed init-then-semantic bundle.
     """
+    selected=select(profile)
     if (type(prefix) is not bytes or not prefix or type(holes) is not dict
             or set(holes) != {"initializer", "semantic"}):
         raise ValueError("explicit fixed keyword adapter and both call holes required")
@@ -168,11 +170,11 @@ def delivery_packer_source(prefix: bytes, holes: dict) -> str:
     source = f"""def pack(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
     if length(s) < 32 or length(s) > {LIMIT}:
         return 4294967295
-    if read_word(s, 0) != {FRAME_MAGIC}:
+    if read_word(s, 0) != {selected.frame_magic}:
         return 4294967295
     control = read_word(s, 24)
     profile = control >> 32
-    if (control & 4294967295) != {LAYOUT_VERSION} or profile > 2:
+    if (control & 4294967295) != {selected.version} or profile > 2:
         return 4294967295
     initializer = read_word(s, 8)
     semantic = read_word(s, 16)

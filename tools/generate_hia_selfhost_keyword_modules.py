@@ -13,6 +13,9 @@ import struct
 from hepta.hia_agent_assembly import render_assembly
 from tools import generate_hia_selfhost as legacy
 from tools.hia_selfhost_limits import MAX_FUNCTIONS, MAX_BLOCKS, MAX_INSTRUCTIONS
+from tools.hia_selfhost_keyword_profiles import (
+    V1, GENERAL, PROFILES, select)
+from tools.hia_selfhost_keyword_author import source_text,source_identity,retained_baseline_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 LIMIT = 1 << 20
@@ -44,17 +47,18 @@ WORKSPACE_REGIONS = (
 )
 
 
-def table_bytes():
-    words = legacy.W
-    if len(words) != RECORD_COUNT or set(words.values()) != set(range(300,398)):
-        raise ValueError("explicit keyword-table v1 inventory changed")
-    if TABLE_BYTES != 5296 or TABLE_END != 1021888 or TABLE_END > LIMIT:
+def table_bytes(profile=V1):
+    selected=select(profile)
+    words = selected.word_tokens
+    if len(words) != selected.record_count or set(words.values()) != set(range(selected.token_min,selected.token_max+1)):
+        raise ValueError("explicit keyword profile inventory changed")
+    if (selected.name == V1 and (selected.table_bytes != 5296 or selected.table_end != 1021888)) or selected.table_end > LIMIT:
         raise ValueError("keyword table exceeds unchanged workspace layout")
-    if any(start + size > TABLE_START for _,start,size in WORKSPACE_REGIONS):
+    if any(start + size > selected.table_start for _,start,size in selected.workspace_regions):
         raise ValueError("maximal workspace region overlaps keyword table")
-    data = bytearray(TABLE_BYTES)
-    struct.pack_into("<8Q", data, 0, *HEADER_WORDS)
-    cursor = RECORD_START
+    data = bytearray(selected.table_bytes)
+    struct.pack_into("<8Q", data, 0, *selected.header_words)
+    cursor = selected.record_start
     for size in range(BUCKET_COUNT):
         members = [(word,token) for word,token in words.items() if len(word.encode("ascii")) == size]
         struct.pack_into("<2Q",data,HEADER_BYTES+size*BUCKET_BYTES,cursor,len(members))
@@ -62,10 +66,10 @@ def table_bytes():
             raw = word.encode("ascii")
             if not 0 < len(raw) <= KEYWORD_LIMIT or b"\0" in raw:
                 raise ValueError("keyword violates unchanged 32-byte ASCII policy")
-            struct.pack_into("<2Q",data,cursor-TABLE_START,size,token)
-            data[cursor-TABLE_START+16:cursor-TABLE_START+RECORD_BYTES] = raw.ljust(32,b"\0")
+            struct.pack_into("<2Q",data,cursor-selected.table_start,size,token)
+            data[cursor-selected.table_start+16:cursor-selected.table_start+RECORD_BYTES] = raw.ljust(32,b"\0")
             cursor += RECORD_BYTES
-    if cursor != TABLE_END:
+    if cursor != selected.table_end:
         raise ValueError("keyword table has wrong exact extent")
     return bytes(data)
 
@@ -97,15 +101,16 @@ def put_four(o:mutbuf, at:u64, value:u64) -> u64:
 '''
 
 
-def initializer_source():
-    data = table_bytes()
-    values = [(TABLE_START+i,struct.unpack_from("<Q",data,i)[0]) for i in range(8,len(data),8)]
+def initializer_source(profile=V1):
+    selected=select(profile)
+    data = table_bytes(profile)
+    values = [(selected.table_start+i,struct.unpack_from("<Q",data,i)[0]) for i in range(8,len(data),8)]
     chunks = [values[i:i+128] for i in range(0,len(values),128)]
     lines = ["def initialize(s:readbuf, o:mutbuf, w:mutbuf) -> u32:",
              f"    if length(w) < {LIMIT}:", "        return 4294967294",
-             f"    put_word(w, {TABLE_START}, 0)"]
+             f"    put_word(w, {selected.table_start}, 0)"]
     lines += [f"    chunk_{i}(w)" for i in range(len(chunks))]
-    lines += [f"    put_word(w, {TABLE_START}, {TABLE_MAGIC})",f"    return {TABLE_BYTES}",""]
+    lines += [f"    put_word(w, {selected.table_start}, {selected.table_magic})",f"    return {selected.table_bytes}",""]
     for index,chunk in enumerate(chunks):
         lines += [f"def chunk_{index}(w:mutbuf) -> u64:"]
         lines += [f"    put_word(w, {at}, {value})" for at,value in chunk]
@@ -114,7 +119,8 @@ def initializer_source():
     return "\n".join(lines)+"\n"+ast.unparse(writer)+"\n"
 
 
-def keyword_source():
+def keyword_source(profile=V1):
+    selected=select(profile)
     return f'''
 def keyword(s:readbuf, w:mutbuf, begin:u64, size:u64) -> u64:
     if size > 32:
@@ -138,7 +144,7 @@ def keyword(s:readbuf, w:mutbuf, begin:u64, size:u64) -> u64:
                 else:
                     d = d | (value << ((i - 24) * 8))
         i = i + 1
-    bucket = {TABLE_START+HEADER_BYTES} + size * {BUCKET_BYTES}
+    bucket = {selected.table_start+HEADER_BYTES} + size * {BUCKET_BYTES}
     at = get(w, bucket)
     count = get(w, bucket + 8)
     i = 0
@@ -155,48 +161,50 @@ def keyword(s:readbuf, w:mutbuf, begin:u64, size:u64) -> u64:
 '''
 
 
-def initialization_guard():
+def initialization_guard(profile=V1):
+    selected=select(profile)
     comparisons = "\n".join(
-        f"keyword_bad = keyword_bad | choose(get(w, {TABLE_START+i*8}) != {v}, 1, 0)"
-        for i,v in enumerate(HEADER_WORDS))
+        f"keyword_bad = keyword_bad | choose(get(w, {selected.table_start+i*8}) != {v}, 1, 0)"
+        for i,v in enumerate(selected.header_words))
     return f'''
 keyword_bad = 0
 {comparisons}
 if keyword_bad != 0:
     return 4294967295
 keyword_size = 0
-keyword_cursor = {RECORD_START}
+keyword_cursor = {selected.record_start}
 keyword_count = 0
 keyword_record = 0
 while keyword_size < {BUCKET_COUNT}:
-    if get(w, {TABLE_START+HEADER_BYTES} + keyword_size * {BUCKET_BYTES}) != keyword_cursor:
+    if get(w, {selected.table_start+HEADER_BYTES} + keyword_size * {BUCKET_BYTES}) != keyword_cursor:
         return 4294967295
-    keyword_count = get(w, {TABLE_START+HEADER_BYTES+8} + keyword_size * {BUCKET_BYTES})
-    if keyword_count > {RECORD_COUNT}:
+    keyword_count = get(w, {selected.table_start+HEADER_BYTES+8} + keyword_size * {BUCKET_BYTES})
+    if keyword_count > {selected.record_count}:
         return 4294967295
-    if keyword_cursor + keyword_count * {RECORD_BYTES} > {TABLE_END}:
+    if keyword_cursor + keyword_count * {RECORD_BYTES} > {selected.table_end}:
         return 4294967295
     keyword_record = 0
     while keyword_record < keyword_count:
         keyword_bad = choose(get(w, keyword_cursor) != keyword_size, 1, 0)
-        keyword_bad = keyword_bad | choose(get(w, keyword_cursor + 8) < 300, 1, 0)
-        keyword_bad = keyword_bad | choose(get(w, keyword_cursor + 8) > 397, 1, 0)
+        keyword_bad = keyword_bad | choose(get(w, keyword_cursor + 8) < {selected.token_min}, 1, 0)
+        keyword_bad = keyword_bad | choose(get(w, keyword_cursor + 8) > {selected.token_max}, 1, 0)
         if keyword_bad != 0:
             return 4294967295
         keyword_cursor = keyword_cursor + {RECORD_BYTES}
         keyword_record = keyword_record + 1
     keyword_size = keyword_size + 1
-if keyword_cursor != {TABLE_END}:
+if keyword_cursor != {selected.table_end}:
     return 4294967295
 '''
 
 
-def semantic_nodes():
-    nodes = ast.parse(legacy.source_program()).body
+def semantic_nodes(profile=V1):
+    selected=select(profile)
+    nodes = ast.parse(source_text(profile)).body
     index = next(i for i,n in enumerate(nodes) if n.name=="keyword")
     if index != 33:
         raise ValueError("review required: keyword identity moved")
-    nodes[index] = ast.parse(keyword_source()).body[0]
+    nodes[index] = ast.parse(keyword_source(profile)).body[0]
     scanner = next(n for n in nodes if n.name=="next_token")
     calls = [n for n in ast.walk(scanner) if isinstance(n,ast.Call)
              and isinstance(n.func,ast.Name) and n.func.id=="keyword"]
@@ -213,27 +221,43 @@ def semantic_nodes():
         raise ValueError("review required: original length checks changed")
     # Preserve original length checks before table reads, and all original
     # scanner/state initialization and CFG replay after this initialization guard.
-    entry.body[5:5] = ast.parse(initialization_guard()).body
+    entry.body[5:5] = ast.parse(initialization_guard(profile)).body
     return nodes
 
 
-def lower(nodes,module):
+def lower(nodes,module,*,profile=V1):
+    from tools.hia_selfhost_keyword_fixtures import fixture_scope
+    with fixture_scope(profile) as scope:
+        author=scope.module("tools.generate_hia_selfhost") if scope is not None else legacy
+        return _lower_selected(nodes,module,profile=profile,author=author)
+
+
+def _lower_selected(nodes,module,*,profile,author):
+    selected=select(profile)
+    if profile == GENERAL:
+        # Apply the current compiler's ordinary author-only transformations.
+        # No supplied-program check or runtime limit changes.
+        author.strip_redundant_store_masks(nodes)
+        author.fold_authoring_literals(nodes)
     names = {n.name:"f"+str(i) for i,n in enumerate(nodes)}
     signatures = {n.name:([a.annotation.id for a in n.args.args],n.returns.id) for n in nodes}
-    total = legacy.total_scalar_functions(nodes)
+    total = author.total_scalar_functions(nodes)
     functions = []
     for node in nodes:
-        b = legacy.Builder(node,names,signatures,total)
+        b = author.Builder(node,names,signatures,total)
         b.statements(node.body)
         functions.append({"name":names[node.name],"params":[b.param(v) for v in b.params],
                           "returns":[b.returns],"effects":["read","write","trap"],
                           "entry":"b0","blocks":b.blocks})
-    return legacy.compact_authoring_cfg({"schema":"hepta.hia.program.v8","module":module,
-                                        "functions":functions})
+    document={"schema":selected.core_schema,"module":module,"functions":functions}
+    if profile == GENERAL:
+        document=author.fold_single_use_authoring_casts(document)
+    return author.compact_authoring_cfg(document)
 
 
-def adapter_template():
+def adapter_template(profile=V1):
     """Fixed SysV entry: disjoint buffers, one scratch clear, two native calls."""
+    selected=select(profile)
     code,labels,branches,holes = bytearray(),{},[],{}
     def emit(value): code.extend(bytes.fromhex(value))
     def word(value): code.extend(struct.pack("<I",value))
@@ -262,7 +286,7 @@ def adapter_template():
         label(target)
     emit("48 8b 7d d8 31 c0 b9"); word(LIMIT); emit("fc f3 aa")
     restore(); emit("e8"); holes["initializer"]=len(code); word(0)
-    emit("3d"); word(TABLE_BYTES); branch("0f 85","invalid")
+    emit("3d"); word(selected.table_bytes); branch("0f 85","invalid")
     restore(); emit("e8"); holes["semantic"]=len(code); word(0)
     emit("c9 c3")
     label("invalid"); emit("b8"); word(0xffffffff); emit("c9 c3")
@@ -272,18 +296,20 @@ def adapter_template():
     return bytes(code),holes
 
 
-def packer_source():
+def packer_source(profile=V1):
+    selected=select(profile)
     from tools.hia_selfhost_keyword_delivery import delivery_packer_source
-    return delivery_packer_source(*adapter_template())
+    return delivery_packer_source(*adapter_template(profile),profile=profile)
 
 
-def document(component):
+def document(component,*,profile=V1):
+    selected=select(profile)
     if component=="initializer":
-        return lower(ast.parse(initializer_source()).body,"selfhost_keyword_table")
+        return lower(ast.parse(initializer_source(profile)).body,"selfhost_keyword_table",profile=profile)
     if component=="semantic":
-        return lower(semantic_nodes(),"selfhost_keyword_core")
+        return lower(semantic_nodes(profile),"selfhost_keyword_core",profile=profile)
     if component=="packer":
-        return lower(ast.parse(packer_source()).body,"selfhost_keyword_bundle_packer")
+        return lower(ast.parse(packer_source(profile)).body,"selfhost_keyword_bundle_packer",profile=profile)
     raise ValueError("unknown keyword component")
 
 
@@ -300,10 +326,13 @@ def counts(doc):
             "per_function":rows}
 
 
-def generate(check=False):
+def generate(check=False,*,profile=V1):
+    selected=select(profile)
     result={}
-    for component,path in SOURCE_PATHS.items():
-        doc=document(component); inventory=counts(doc)
+    if profile == V1:
+        retained_baseline_bytes()
+    for component,path in selected.source_paths.items():
+        doc=document(component,profile=profile); inventory=counts(doc)
         if (inventory["functions"]>MAX_FUNCTIONS or inventory["blocks"]>MAX_BLOCKS
                 or inventory["instructions"]>MAX_INSTRUCTIONS
                 or inventory["maximum_SSA_names_per_function"]>2048
@@ -317,9 +346,10 @@ def generate(check=False):
             target.write_bytes(raw)
         result[component]={"path":path,"source_sha256":sha256(raw).hexdigest(),
                            "source_bytes":len(raw),**inventory}
-    result["table"]={"start":TABLE_START,"end":TABLE_END,"bytes":TABLE_BYTES,
-                     "keyword_count":RECORD_COUNT,"length_policy":KEYWORD_LIMIT,
-                     "table_sha256":sha256(table_bytes()).hexdigest()}
+    result["table"]={"start":selected.table_start,"end":selected.table_end,"bytes":selected.table_bytes,
+                     "keyword_count":selected.record_count,"length_policy":KEYWORD_LIMIT,
+                     "table_sha256":sha256(table_bytes(profile)).hexdigest()}
+    result["source_identity"]=source_identity(profile)
     return result
 
 
@@ -327,11 +357,18 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check",action="store_true")
     parser.add_argument("--report",type=Path)
-    args=parser.parse_args(); result=generate(args.check)
+    parser.add_argument("--profile",choices=("all",*PROFILES),default="all",
+                        help="author both separate source inventories, or one explicit profile")
+    args=parser.parse_args()
+    result=({"profiles":{profile:generate(args.check,profile=profile) for profile in PROFILES}}
+            if args.profile=="all" else generate(args.check,profile=args.profile))
     if args.report:
         args.report.write_text(json.dumps(result,sort_keys=True,indent=2)+"\n")
-    print(json.dumps({key:{k:v for k,v in value.items() if k!="per_function"}
-                      for key,value in result.items()},sort_keys=True))
+    concise=lambda rows:{key:{k:v for k,v in value.items() if k!="per_function"}
+                         for key,value in rows.items()}
+    printable=({"profiles":{key:concise(value) for key,value in result["profiles"].items()}}
+               if "profiles" in result else concise(result))
+    print(json.dumps(printable,sort_keys=True))
 
 
 if __name__=="__main__":

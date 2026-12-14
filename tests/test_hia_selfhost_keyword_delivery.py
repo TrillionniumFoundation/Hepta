@@ -29,9 +29,11 @@ from tools.qualify_hia_selfhost import (
     build_seed, compile_stage, invoke, inspect_selfhost_object, INVALID, NO_SPACE,
 )
 from tools.qualify_hia_selfhost_cli import execute, inspect_executable, echo_source
+from tools.hia_selfhost_keyword_profiles import V1,GENERAL,select
 
 BOOTSTRAP = "HEPTA_HIA_KEYWORD_DELIVERY_BOOTSTRAP"
 EVIDENCE = "HEPTA_HIA_KEYWORD_DELIVERY_EVIDENCE"
+KEYWORD_PROFILE = "HEPTA_HIA_KEYWORD_DELIVERY_PROFILE"
 
 INITIALIZER = """
 def initialize(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
@@ -53,13 +55,14 @@ def echo(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
 """
 
 
-def assembly(source, module):
-    return render_assembly(lower(ast.parse(source).body, module)).encode()
+def assembly(source, module,*,keyword_profile=V1):
+    return render_assembly(lower(ast.parse(source).body,module,profile=keyword_profile)).encode()
 
 
-def wire(initializer, semantic, profile=0):
-    return struct.pack("<4Q", FRAME_MAGIC, len(initializer), len(semantic),
-                       1 | (profile << 32)) + initializer + semantic
+def wire(initializer, semantic, profile=0,*,keyword_profile=V1):
+    selected=select(keyword_profile)
+    return struct.pack("<4Q",selected.frame_magic,len(initializer),len(semantic),
+                       selected.version | (profile << 32))+initializer+semantic
 
 
 class KeywordDeliverySourceTests(unittest.TestCase):
@@ -86,6 +89,8 @@ class KeywordDeliverySourceTests(unittest.TestCase):
 class KeywordDeliveryNativeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        cls.keyword_profile=os.environ.get(KEYWORD_PROFILE,V1)
+        cls.layout=select(cls.keyword_profile)
         selected = os.environ.get(EVIDENCE)
         cls.temporary = None
         if selected:
@@ -103,20 +108,20 @@ class KeywordDeliveryNativeTests(unittest.TestCase):
             cls.compiler, _ = build_seed(cls.directory)
             cls.compiler_format = "seed-shared"
         cls.sequence = itertools.count()
-        prefix, holes = adapter_template()
+        prefix, holes = adapter_template(cls.keyword_profile)
         cls.prefix, cls.holes = prefix, holes
         cls.packer, _ = cls.compile("packer",
-            assembly(delivery_packer_source(prefix, holes), "selfhost_keyword_bundle_packer"))
-        cls.initializer, _ = cls.compile("initializer", assembly(INITIALIZER, "initializer"))
-        cls.semantic, _ = cls.compile("echo", assembly(ECHO, "echo"))
+            assembly(delivery_packer_source(prefix, holes,profile=cls.keyword_profile), "selfhost_keyword_bundle_packer",keyword_profile=cls.keyword_profile))
+        cls.initializer, _ = cls.compile("initializer", assembly(INITIALIZER.replace("1016592",str(cls.layout.table_start)).replace("5296",str(cls.layout.table_bytes)), "initializer",keyword_profile=cls.keyword_profile))
+        cls.semantic, _ = cls.compile("echo", assembly(ECHO.replace("1016592",str(cls.layout.table_start)), "echo",keyword_profile=cls.keyword_profile))
         cls.parts = (cls.initializer.read_bytes(), cls.semantic.read_bytes())
         cls.packed = {}
         for profile in range(3):
             cls.packed[profile], _ = compile_stage(cls.directory, "packed-" + str(profile),
-                cls.packer, wire(*cls.parts, profile), output_extension=(".elf" if profile == 2 else ".bin"))
+                cls.packer, wire(*cls.parts, profile,keyword_profile=cls.keyword_profile), output_extension=(".elf" if profile == 2 else ".bin"))
         cls.packed[2].chmod(0o700)
         (cls.directory / "scope.json").write_text(json.dumps({
-            "scope": "PACKAGING_CONTROLS_ONLY",
+            "scope": "PACKAGING_CONTROLS_ONLY","keyword_profile":cls.keyword_profile,
             "compiler_format": cls.compiler_format,
             "compiler_sha256": sha256(cls.compiler.read_bytes()).hexdigest(),
             "matching_source_keyword_qualification": False,
@@ -198,9 +203,9 @@ class KeywordDeliveryNativeTests(unittest.TestCase):
         for status, expected in ((INVALID, 2), (NO_SPACE, 3), (LIMIT + 1, 3)):
             with self.subTest(semantic_status=status):
                 source = f"def status(s:readbuf, o:mutbuf, w:mutbuf) -> u32:\n    return {status}\n"
-                semantic, _ = self.compile("status-" + str(status), assembly(source, "status"))
+                semantic, _ = self.compile("status-" + str(status), assembly(source, "status",keyword_profile=self.keyword_profile))
                 artifact, _ = compile_stage(self.directory, "status-exec-" + str(status),
-                    self.packer, wire(self.parts[0], semantic.read_bytes(), 2), output_extension=".elf")
+                    self.packer, wire(self.parts[0], semantic.read_bytes(), 2,keyword_profile=self.keyword_profile), output_extension=".elf")
                 artifact.chmod(0o700)
                 result, output = execute(self.directory, "cli-status-" + str(status), artifact, b"input")
                 self.assertEqual(result["returncode"], expected, result)
@@ -208,10 +213,12 @@ class KeywordDeliveryNativeTests(unittest.TestCase):
                 self.assertEqual(output, b"")
 
     def test_bad_frame_and_short_output_refuse_before_publication(self):
-        ordinary = wire(*self.parts)
+        ordinary = wire(*self.parts,keyword_profile=self.keyword_profile)
         bad = [b"", ordinary[:31], ordinary[:-1], ordinary + b"x"]
+        other=GENERAL if self.keyword_profile==V1 else V1
+        bad.append(wire(*self.parts,keyword_profile=other))
         for offset, value in ((0, 0), (8, 0), (16, LIMIT + 1),
-                              (24, 0), (24, 2), (24, (3 << 32) | 1)):
+                              (24, 0), (24, self.layout.version+1), (24, (3 << 32) | self.layout.version)):
             changed = bytearray(ordinary)
             struct.pack_into("<Q", changed, offset, value)
             bad.append(bytes(changed))
@@ -224,11 +231,11 @@ class KeywordDeliveryNativeTests(unittest.TestCase):
         for profile in range(3):
             with self.subTest(profile=profile):
                 result, _ = invoke(self.directory, "short-output-" + str(profile), self.packer,
-                    wire(*self.parts, profile), capacity=self.packed[profile].stat().st_size - 1)
+                    wire(*self.parts, profile,keyword_profile=self.keyword_profile), capacity=self.packed[profile].stat().st_size - 1)
                 self.assertEqual(result.get("core_u32"), NO_SPACE, result)
                 self.assertIs(result.get("source_unchanged"), True)
                 self.assertIs(result.get("output_unchanged"), True)
-        data = wire(b"x", b"x" * (LIMIT - 33))
+        data = wire(b"x", b"x" * (LIMIT - 33),keyword_profile=self.keyword_profile)
         self.assertEqual(len(data), LIMIT)
         result, _ = invoke(self.directory, "frame-exact-limit-no-space", self.packer, data)
         self.assertEqual(result.get("core_u32"), NO_SPACE, result)
