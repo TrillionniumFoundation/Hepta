@@ -2,30 +2,32 @@
 
 保留明确入口、来源依赖和退出条件；资格只属于其精确来源。CORE-01 与 CORE-02 可并行，CORE-03 消费匹配 cold/post，CORE-04 验收服务，CORE-05/06 接续真实生命周期。已经通过的门只在来源改变或具体未决风险要求时重做。
 
-观察：2026-12-13 23:26 EST / 2026-12-14 04:26 UTC；两仓主线身份于04:15:52 UTC重新读取。
+观察：2026-12-14 01:09 EST / 06:09 UTC；两仓主线身份于06:08:14 UTC重新读取。
 
 | 工作 | 当前事实 | 下一项实际门 |
 | --- | --- | --- |
-| 1889统一原生来源81635 | 原66项来源门、60相位冷链、14检查、六命令发布/安装/重建及正常13产品均通过 | 复用未变的冷域；当前普通入口和默认双配置仍待完成 |
-| C6 / B7普通入口 | cf63原368实际调用通过；60199的74项源检查通过，但普通入口在293.081秒因NDU工厂选用旧构造器失败，无timeout | A11改选既有当前构造器；原76项为74通过/2条新增错误字符串期望失败；测试后继b3ab仅修两前缀后76项全通过、0skip、154.823秒；随后仍须自己的368和1830+3普通入口 |
-| Runtime 052与9b5 | 052原289检查与4个Worker有限生命周期通过；9b5默认两组各119通过，c703/all为116通过/3失败，第四组未运行 | 9b5真实Worker捕获cgroup后exec EACCES退出127；六条lease仍BOUND，OS原因未知 |
-| 原终态桥b110 | 26项真实kernel/native-ledger组件控制通过；b110原Rust编译完成，两项新增终态控制通过 | 合成controller/domain控制不代替真实Worker释放 |
-| Runtime 64461e46 | 正常REA29项通过；c703/all编译后140项中139通过、1条旧owner源码断言失败；其余三模式未运行 | 原失败、四份完整来源map和脚本已保存，不标成四模式通过 |
-| 旧目录观察0a18ffd0 | 精确旧契约观察、原锁/原body/原job边界已实现；正常fmt、映射、REA29项通过；8个格式化文件公开字节核同 | 四模式原1800秒/模式正在运行；默认新增12/c703新增2项控制须实际通过，真实旧Worker升级未资格 |
-| ARM平台修复13763b49 | Linux21+12、Mac12项通过，无skip；原push source27/native90/formal15步骤均成功，根完整核对897,747字节原日志 | PR1305原合并检查仍运行；未提前合并，无Windows或新增ARM实机执行主张 |
-| 主线与完整整合 | Hepta主线dafd有3,335文件、201个.hepta；Runtime441ff仅更新两工作流的producer pin | 主线、1889来源及Runtime新候选未统一，生产未启用、GC未闭合 |
+| 当前主线 | Hepta 为1f42d962，3,335文件、201个.hepta；Runtime为8da8ca25 | 候选11,025文件的整套原生来源尚未与主线统一；Runtime新增主线提交只是REA来源清单修正 |
+| ARM平台修复 | PR1305已经合入；原合并检查的tree与实际main完全相同，source27/native92/formal15步骤成功，source659项通过 | 保留其限定平台范围；没有新增Windows或ARM实机交付资格 |
+| 最终ELF单函数证明绑定 | b140的55项限定控制全部通过、0skip；11个保留Android函数各重新求解5个义务，原对象与Agent拒绝仍在 | PR1306与新主线有冲突；已审5处最窄并集补丁，正常再生成和新来源验收仍待完成 |
+| A11当前构造器 | b3ab原76项来源控制及自己的368次原生调用通过；17项检查全真，2,209份实际来源capture，149.218秒 | 此结果只覆盖组件；不能替代ordinary全入口 |
+| B8普通入口 | e66的80项来源控制通过；原1830+3秒ordinary运行超时，1832.716秒退出并完成清理，未产出完整业务结果 | 修复同一次操作中的重复根对象构造；原预算与物理检查保留，尚未重跑ordinary |
+| NDU成本定位 | 原60秒上限诊断在26.295秒完成；根构造7.194秒，包含自身根的策略构造15.123秒；原源码前后未变 | 只支持“重复构造是具体开销”的判断，未解释超时全部成本，也未证明NDU宏观收益 |
+| Runtime原0a18 | c703/all为142通过；default/all为151通过/1条既有无效fixture失败；其余两模式未运行 | 原20成员包及17个公开文件完整保留，不覆盖原失败 |
+| Runtime修复9224 | 只修测试fixture；原四模式中的default/all、c703/all、default/no-default分别152、142、152项全部通过，无超时 | 第四种c703/no-default沿原作业运行；没有重新启动真实Worker或授予旧Worker升级资格 |
+| 整仓源码整合 | 83处双方修改：44处文本可合并、38处文本冲突、1处删除/修改冲突；根已形成12份源码候选，并保存逐字原件 | AST通过不等于运行通过；Agent/service、工作流、authority与正常生成还需完成 |
+| 既有冷自举与生命周期 | 81635原1889/1888冷域、发布安装重建和13产品资格保留；052有限Worker资格保留 | 旧9b5 EACCES原因未知、六条lease仍BOUND；当前整套交付、真实旧代升级与回收仍未闭合 |
 
-原始结果见[本次进度与证据索引](../evidence/root-review-20261214-0417-38b4/README.md)。[6446原件包](https://github.com/TrillionniumFoundation/hepta-runtime/tree/83f8713fbbf879bb3376cd435f5849f0f74e8119/docs/audit/evidence/runtime-typed-terminal-6446-20261214-38b4)保留14原件和完整来源map；根重读14公开文件共451,734字节。新四模式结果单独归属0a18，不覆盖旧失败。原4af1/c5b/a041完整1,146项协议资格同样保留原来源，不转授新产品。
+原件与当前来源映射见[本次进度索引](../evidence/root-review-20261214-0610-38b4/README.md)。[0a18原失败包](https://github.com/TrillionniumFoundation/hepta-runtime/tree/e047860f35a8c5fcbbff394adf141ec06d37ca46/docs/audit/evidence/runtime-retained-observation-0a18-20261214-38b4)保留完整前后来源清单、终态和日志。[B8原超时](https://github.com/TrillionniumFoundation/Hepta/tree/01f53c3254892e529f1754278361778993832f2d/docs/audit/evidence/current-ndu-consumer-b8-20261214-38b4)与[独立成本诊断](https://github.com/TrillionniumFoundation/Hepta/tree/19481defa291c7581ee25d74bc66879d743c318e/docs/audit/evidence/current-ndu-consumer-b8-20261214-38b4/source-cost-v1)分别登记。
 
-**主线新增能力的边界：** dafd相对e639有42路径/2提交。borrowed-write v2支持Linux x86-64单mutable buffer、u64实参/返回和单块实际store；v3扩至1–3个可达前向块、无递归调用图。原CI source27/native92步骤成功，新增writable4项和CFG5项均通过。该路径使用专用slot ABI，Python仍承担完整Core准入、模块选择和custody；没有全输入最终机器码精化证明，不等于所有Core、任意循环、通用系统ABI或1889整套整合。[限定审计](https://github.com/TrillionniumFoundation/Hepta/tree/47b5f21da62052b0d4674917eb50032127014fb8/docs/audit/evidence/main-borrowed-write-cfg-dafd797f)
+**最终ELF验证的精确边界：** 新实现核对单个已证明函数的完整字节、文件/虚拟地址区间及其同一RX非可写PT_LOAD。它没有证明整个ELF的所有函数、loader、运行时映射或实际执行，更没有赋予新的执行权限。[55项原件](https://github.com/TrillionniumFoundation/Hepta/tree/13115327314962fb0f07993d9e808ce8fefc84ee/docs/audit/evidence/arm64-linked-function-b14014df)。
 
-**原失败与未知保留：** A11首次源检查丢失监督owner，终态不可观测；确认原测试进程结束、源码未变后，在新目录按原预算重试。第二次真实终态为74通过/2条新增期望错误，生产guard不变。Runtime旧EACCES原因未确定，没有通过权限试探、重放原请求或释放旧lease使其变绿。
+**整合选择：** 两套Agent契约由安装/构建时的固定配置选择，普通请求、环境变量和目标参数不能切换契约。主线扩展接口与原生c703接口各保留原有拒绝和来源检查。曾形成的整模块if/else拼接方案违反唯一顶层资源/公共接口约束，已标为不用于生产；正在完成逐函数的语义合并。12份根侧候选的38成员包保存了全部源码、差量及原始结果，包110,108字节、展开827,877字节；只做了AST检查，没有把它记成产品通过。
 
-**证据读取限制：** dafd原1.04GB CI artifact下载接口返回UNKNOWN，普通gh回退因宿主无该CLI失败；1376原994MB artifact仅登记metadata。保存完整CI日志不代表已取得完整artifact成员。
+**来源与历史：** 原6446失败、0a18失败、A11首次owner丢失未知终态、B7普通失败和B8超时全部保留。主线已有borrowed-write/CFG能力及候选自举域各有界限；19个主线新增HIA文件尚未进入旧1889/1888域，须正常登记与取得匹配的新资格。原1GB级CI artifact仍只登记metadata和已读取日志，没有声称已读完整成员。此前详细状态见[04:26检查点](https://github.com/TrillionniumFoundation/Hepta/blob/32abd9bd138321d4d9bfbf3bd56e43adba797976/docs/audit/HIA_ARCHITECTURE_AUDIT_20261213_38B4_ZH.md)。
 
 ## CORE-01 · A · 完成 ordinary native prepare 的真实整入口
 
-81635已取得自己的cold/post/13产品，cf63原70来源控制、5原件准入和368实际调用通过。B7/60199的74项来源控制通过，但普通入口在293.081秒正常失败，原因是独立NDU工厂未选用已存在的当前构造器。A11改选该类，完整loader正例已实际通过；其76项源门有两条新增错误消息期望失败，b3ab后继仅修完整前缀。该后继76/900+3现已全部通过、0skip、154.823秒；接下来是自己的368原件、匹配消费者及1830+3普通入口。原失败和首次owner丢失未知终态分别保留，不以旧回执或增加预算替代。
+当前b3ab的76项来源控制及自己的368次实际调用/17项检查已通过。消费者e66的80项来源检查通过，但原ordinary在1830+3秒预算内未完成，终态为超时，源码和13项资产未变。独立原60秒诊断已确认重复构造开销；下一补丁仅复用同一次original_profile操作中的根对象，保留全部原比较、finally验证与物理来源检查。新来源须取得自己的受影响资格，原超时保留。
 
 **入口/证据：** [tools/hia_native_final_proof_consumer_prepare.py](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/tools/hia_native_final_proof_consumer_prepare.py) — prepare(root, write=False); main() 默认不带 --write 或 --suite；[docs/HIA_CURRENT_PUBLICATION_ROOT_ORDINARY.md](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/docs/HIA_CURRENT_PUBLICATION_ROOT_ORDINARY.md) — Entry points and acceptance；保留旧 f787 / AI job1a26870cb1b-10ced-c0f7 的1830秒timeout。
 
@@ -107,7 +109,7 @@ native status/activate/rollback、精确sequence/current-release前提和lost-re
 
 ## CORE-06 · B · 完成持久retirement及已安装release回收，而非仅进程内计数
 
-c50bb173已经实现有限HIA原生持久lease/退役状态机与journal，16实际控制通过；ce8a38df的固定私有helper有9项控制、50次子进程及16项journal回归。原c703元数据的durable_recovery_journal=false属于旧来源。当前81635冷编译器生成的同策略另通过16项native与9项helper门。052的真实Worker有限生命周期通过；9b5原cgroup捕获成功后exec EACCES，原lease保留。Python终态消费者26项组件门通过，b110两项已编译Rust控制通过。6446的c703/all原140项中139通过/1条旧源码断言失败，其他三模式未执行；0a18新增精确旧目录观察并通过正常fmt/REA29项，四模式运行中。新观察路径不授予旧owner新的准入或lease转换权限；整套Worker持久生命周期与installed-release GC仍未闭合。
+c50bb173已经实现有限HIA原生持久lease/退役状态机与journal，16实际控制通过；ce8a38df的固定私有helper有9项控制、50次子进程及16项journal回归。原c703元数据的durable_recovery_journal=false属于旧来源。当前81635冷编译器生成的同策略另通过16项native与9项helper门。052的真实Worker有限生命周期通过；9b5原cgroup捕获成功后exec EACCES，原lease保留。Python终态消费者26项组件门通过，b110两项已编译Rust控制通过。6446的c703/all原140项中139通过/1条旧源码断言失败，其他三模式未执行；0a18新增精确旧目录观察，原c703/all为142通过，default/all为151通过/1条无效fixture失败，另两模式未运行。测试fixture后继9224的前三原模式152/142/152通过，第四模式仍运行。新观察路径不授予旧owner新的准入或lease转换权限；整套Worker持久生命周期与installed-release GC仍未闭合。
 
 **入口/证据：** [docs/HIA_NATIVE_SELFHOST_METADATA.json](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/docs/HIA_NATIVE_SELFHOST_METADATA.json) — /native_retirement_state/durable_recovery_journal=false；/native_retirement_state/installed_release_garbage_collection=false；/native_generation_retention/retained_hosted_boundaries；[examples/hia_bootstrap/retirement_state.hepta](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/examples/hia_bootstrap/retirement_state.hepta) — 单次effect/identity release状态owner；[hepta/hia_native_retirement.py](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/hepta/hia_native_retirement.py) — 实际loader/fd/path custody与retry_cleanup边界；[tools/qualify_hia_native_retirement_catalog.py](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/tools/qualify_hia_native_retirement_catalog.py) — PASS_RETAINED_CONTROLS_CURRENT_CONSUMER_PENDING；非whole release证明。
 
