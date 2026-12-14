@@ -36,10 +36,18 @@ claim that the HIA language lacks those features.
 
 ## Exact original functions and fault order
 
-The fixture reads the complete fixed 466227-byte selfhost source, verifies its
-SHA256, admits that complete Core, and independently checks each exact function
-span including its final LF. It also verifies the complete three-function
-closure before constructing the module workspace.
+The fixture reads the complete fixed 466227-byte source at
+`tests/fixtures/hia_selfhost_afe63724.hepta`, verifies its SHA256,
+admits that complete Core, and independently checks each exact function span
+including its final LF. It also verifies the complete three-function closure
+before constructing the module workspace.
+
+This immutable fixture is the exact `examples/hia_bootstrap/selfhost.hepta`
+from Git commit `1f42d962952a9ab76ac9d09be453d074e587b7fb`.
+The current compiler remains at `examples/hia_bootstrap/selfhost.hepta` and
+has its own generation and qualification. Results for these retained function
+bodies establish only this finite historical witness.
+
 
 | Function | Source bytes | Blocks | Operations | Signature |
 | --- | ---: | ---: | ---: | --- |

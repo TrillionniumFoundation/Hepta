@@ -7,8 +7,15 @@ or MCP selection. Its API only produces objects and a linked executable.
 
 ## The actual compiler slice
 
-The repository's `examples/hia_bootstrap/selfhost.hepta` is 466,227 bytes with
+The retained `tests/fixtures/hia_selfhost_afe63724.hepta` is 466,227 bytes with
 SHA256 `afe63724c1df9cd8aeccdac8909c345ce2fd589815a8aea563cec45e96773b76`.
+
+This immutable fixture is the exact `examples/hia_bootstrap/selfhost.hepta`
+from Git commit `1f42d962952a9ab76ac9d09be453d074e587b7fb`.
+The current compiler remains at `examples/hia_bootstrap/selfhost.hepta` and
+has its own generation and qualification. Results for these retained function
+bodies establish only this finite historical witness.
+
 Its real `f98` (`scalar_type`) calls real `f96` (`integer_type`). Both are
 single-block u64-to-u64 functions with original `read,write,trap` declarations.
 Their bodies use scalar constants, comparisons, boolean operations, select

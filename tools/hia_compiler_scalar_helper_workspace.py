@@ -15,7 +15,11 @@ from hepta.hia_core_module_graph_native import WORKSPACE_SCHEMA
 from hepta.hia_program_tools import bounded_json_wire
 from hepta.hia_json_preflight_native import _source_resource_path
 
-COMPILER_SOURCE = _source_resource_path('examples/hia_bootstrap/selfhost.hepta')
+# Immutable historical compiler fixture from Git 1f42d962952a9ab76ac9d09be453d074e587b7fb,
+# examples/hia_bootstrap/selfhost.hepta (blob 87bcf08aeec70fb62379ad18ec1e7d7169167685).
+# This witness keeps its original full-source and function pins while the
+# current compiler continues to evolve. It does not qualify the current compiler.
+COMPILER_SOURCE = _source_resource_path('tests/fixtures/hia_selfhost_afe63724.hepta')
 # The full source identity below is the actual 466,227-byte compiler, not a
 # fabricated isolated implementation. The smaller hashes bind its two spans.
 COMPILER_SOURCE_SHA256 = 'afe63724c1df9cd8aeccdac8909c345ce2fd589815a8aea563cec45e96773b76'
@@ -84,7 +88,7 @@ def compiler_helper_workspace():
     expected = sum(value * weight for value, weight in zip(classes, WEIGHTS, strict=True)) & ((1 << 64) - 1)
     provenance = {
         'schema': 'hepta.hia.real-compiler-helper-witness.v1',
-        'compiler_source_path': 'examples/hia_bootstrap/selfhost.hepta',
+        'compiler_source_path': 'tests/fixtures/hia_selfhost_afe63724.hepta',
         'compiler_source_bytes': len(raw), 'compiler_source_sha256': COMPILER_SOURCE_SHA256,
         'whole_original_core_sha256': original.sha256, 'original_functions': spans,
         'original_bodies_and_declarations_preserved': True,

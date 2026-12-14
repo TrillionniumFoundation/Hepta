@@ -30,7 +30,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MASK = (1 << 64) - 1
 MEMORY_AUTHORITY = 'owned-exclusive-mutbuf.v1'
 PROFILE = 'hia.borrowed-write-u64-slots.v2-linux-x86_64'
-COMPILER_PATH = 'examples/hia_bootstrap/selfhost.hepta'
+# Same historical whole compiler and spans; current compiler generation is independent.
+COMPILER_PATH = 'tests/fixtures/hia_selfhost_afe63724.hepta'
 COMPILER_BYTES = 466227
 COMPILER_SHA256 = 'afe63724c1df9cd8aeccdac8909c345ce2fd589815a8aea563cec45e96773b76'
 ORIGINAL_FUNCTION_SHA256 = {

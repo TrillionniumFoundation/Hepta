@@ -3599,6 +3599,7 @@ SOURCE_FILES = (
     'tools/compile_hia_scalar_helper_modules.py',
     'tools/generate_hia_scalar_helper_module_object.py',
     'tools/hia_compiler_scalar_helper_workspace.py',
+    'tests/fixtures/hia_selfhost_afe63724.hepta',
     'docs/HIA_SCALAR_HELPER_NATIVE_FRONTEND_V3.md',
     'tests/test_hia_scalar_helper_native_frontend.py',
     'tests/test_hia_typed_workspace_installed_pipeline.py',

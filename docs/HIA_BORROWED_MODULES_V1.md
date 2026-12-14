@@ -14,9 +14,16 @@ MCP defaults and all existing profiles remain unchanged.
 
 ## Exact finite slice
 
-The actual original compiler source is
-examples/hia_bootstrap/selfhost.hepta, 466227 bytes, SHA256
-afe63724c1df9cd8aeccdac8909c345ce2fd589815a8aea563cec45e96773b76.
+The retained original compiler source is
+`tests/fixtures/hia_selfhost_afe63724.hepta`, 466227 bytes, SHA256
+`afe63724c1df9cd8aeccdac8909c345ce2fd589815a8aea563cec45e96773b76`.
+
+This immutable fixture is the exact `examples/hia_bootstrap/selfhost.hepta`
+from Git commit `1f42d962952a9ab76ac9d09be453d074e587b7fb`.
+The current compiler remains at `examples/hia_bootstrap/selfhost.hepta` and
+has its own generation and qualification. Results for these retained function
+bodies establish only this finite historical witness.
+
 The fixture retains the complete original spans and declarations of f15 and
 f37. Together they have two functions, two blocks and one f15-to-f37 call.
 Both still declare read, write and trap. There is no store in their bodies;

@@ -15,9 +15,16 @@ produced ELF through an existing Typed compile-only tool.
 ## Existing HIA bodies and the new boundary
 
 The retained compiler source is
-`examples/hia_bootstrap/selfhost.hepta`, Git blob
+`tests/fixtures/hia_selfhost_afe63724.hepta`, Git blob
 `87bcf08aeec70fb62379ad18ec1e7d7169167685`, 466227 bytes, SHA256
 `afe63724c1df9cd8aeccdac8909c345ce2fd589815a8aea563cec45e96773b76`.
+
+This immutable fixture is the exact `examples/hia_bootstrap/selfhost.hepta`
+from Git commit `1f42d962952a9ab76ac9d09be453d074e587b7fb`.
+The current compiler remains at `examples/hia_bootstrap/selfhost.hepta` and
+has its own generation and qualification. Results for these retained function
+bodies establish only this finite historical witness.
+
 Its `f36` and `f37` bodies already exist in HIA. The fixture reads that exact
 source, admits the complete original Core and retains the function spans.
 It does not rewrite the original compiler.
