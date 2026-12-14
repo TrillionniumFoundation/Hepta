@@ -1935,5 +1935,299 @@ class CurrentOrdinaryNduFactorySourceTests(unittest.TestCase):
         self.inputs.verify()
 
 
+class CurrentProfileOperationLifetimeSourceTests(unittest.TestCase):
+    """One actual profile author operation; no graph/native qualification."""
+
+    @classmethod
+    def setUpClass(cls):
+        from types import FunctionType
+        cls.actual_view = outer.bridge_view()
+        cells = dict(zip(cls.actual_view.retained_graph.__code__.co_freevars,
+            (cell.cell_contents for cell in cls.actual_view.retained_graph.__closure__),
+            strict=True))
+        selected_profile = cells["original_profile"]
+        profile_cells = dict(zip(selected_profile.__code__.co_freevars,
+            (cell.cell_contents for cell in selected_profile.__closure__), strict=True))
+        cls.values = dict(profile_cells)
+        cls.values["selected_profile"] = selected_profile
+        original = cls.values["profile"]
+        namespace = original.__globals__
+        rooted = namespace["root_binding"]
+        root = rooted.CurrentPublicationRootInputs(current.ROOT)
+        try:
+            policy = namespace["CurrentPublicationPolicyInputs"](current.ROOT, custody=root)
+            previous = outer.previous.previous.BRIDGE
+            old = json.loads((current.ROOT / previous.PROFILE).read_bytes())
+            previous.checked_profile(old)
+            depot = outer._current_depot_bridge_profile(old, outer.depots.load_profile())
+            sidecar = outer._current_sidecar_bridge_profile(depot)
+            root_profile = rooted.current_bridge_profile(sidecar, root)
+            cls.profile = namespace["current_bridge_profile"](root_profile, policy)
+            cls.expected = sidecar
+            policy.verify()
+        finally:
+            root.verify()
+        assert type(original) is FunctionType and original.__closure__ is None
+
+    def _owner(self):
+        return current._ProfileOperationOwner(self.values["profile"],
+            self.values["binding"], self.values["held"])
+
+    def _trace(self, callback):
+        import sys
+        owners, calls, factories, finally_calls = [], [], [], []
+        root_factory = current._root_input_namespace()["CurrentPublicationRootInputs"]
+        def observe(frame, event, argument):
+            if event != "call":
+                return
+            if frame.f_code is current._ProfileOperationOwner.acquire_root.__code__:
+                owner = frame.f_locals["self"]
+                if not any(row is owner for row in owners):
+                    owners.append(owner)
+                calls.append((owner, owner.calls))
+            if frame.f_code is root_factory.__init__.__code__:
+                factories.append(frame.f_locals["self"])
+            if frame.f_code.co_name == "verify" and frame.f_code.co_qualname in (
+                    "CurrentPublicationRootInputs.verify",
+                    "CurrentPublicationPolicyInputs.verify"):
+                finally_calls.append(frame.f_code.co_qualname)
+        previous = sys.getprofile()
+        sys.setprofile(observe)
+        try:
+            result = callback()
+        finally:
+            sys.setprofile(previous)
+        return result, owners, calls, factories, finally_calls
+
+    def test_actual_profile_keeps_complete_result_with_three_acquires_and_one_root(self):
+        original = self.values["profile"]
+        self.assertEqual(original(self.profile), self.expected)
+        result, owners, calls, factories, verifies = self._trace(
+            lambda: self.values["selected_profile"](self.profile))
+        self.assertEqual(result, self.expected)
+        self.assertEqual([count for _, count in calls], [0, 1, 2])
+        self.assertEqual(len(owners), 1)
+        self.assertEqual(len(factories), 1)
+        self.assertEqual(owners[0].root_builds, 1)
+        self.assertTrue(owners[0].is_closed())
+        self.assertIsNone(owners[0].selected)
+        self.assertGreaterEqual(verifies.count("CurrentPublicationRootInputs.verify"), 3)
+        self.assertGreaterEqual(verifies.count("CurrentPublicationPolicyInputs.verify"), 2)
+        self.assertIs(type(result), dict)
+        json.dumps(result, sort_keys=True, allow_nan=False)
+        with self.assertRaisesRegex(ValueError, "publication profile owner is closed"):
+            owners[0].acquire_root()
+
+    def test_independent_profile_calls_have_distinct_closed_owners_and_physical_roots(self):
+        first = self._trace(lambda: self.values["selected_profile"](self.profile))
+        second = self._trace(lambda: self.values["selected_profile"](self.profile))
+        self.assertEqual(first[0], second[0])
+        self.assertIsNot(first[1][0], second[1][0])
+        self.assertIsNot(first[3][0], second[3][0])
+        self.assertIsNot(first[3][0].physical, second[3][0].physical)
+        self.assertTrue(first[1][0].is_closed() and second[1][0].is_closed())
+
+    def test_three_dispatch_bodies_and_a9_load_predecessor_selection_remain_original(self):
+        from types import FunctionType
+        for operation in ("retained_reader", "retained_graph", "bind_graph"):
+            actual = getattr(self.actual_view, operation)
+            expected = current._bridge_code(current.policy_binding.EXECUTED_SOURCE,
+                current.policy_binding.__file__, "bridge_view.<locals>." + operation)
+            self.assertEqual(outer.LOADED._code_shape(actual.__code__),
+                             outer.LOADED._code_shape(expected))
+            self.assertIsNone(actual.__defaults__)
+            self.assertIsNone(actual.__kwdefaults__)
+            cells = dict(zip(actual.__code__.co_freevars,
+                (cell.cell_contents for cell in actual.__closure__), strict=True))
+            self.assertEqual(set(cells), {"base", "original_profile"})
+            self.assertIs(cells["original_profile"], self.values["selected_profile"])
+        self.assertIn("_bridge_scoped_call", self.actual_view.load_profile.__code__.co_names)
+        self.assertIn("_bridge_scoped_call", self.actual_view.predecessors.__code__.co_names)
+        cells = dict(zip(self.actual_view.load_profile.__code__.co_freevars,
+            (cell.cell_contents for cell in self.actual_view.load_profile.__closure__), strict=True))
+        self.assertEqual(current._bridge_layers(cells["layers"][0], cells["reader"]),
+                         cells["layers"])
+        original = self.values["profile"]
+        self.assertIs(type(original), FunctionType)
+        self.assertIsNone(original.__closure__)
+        self.assertEqual(current._checked_module(
+            current, lambda name: (current.ROOT / name).read_bytes()),
+            current.EXECUTED_SOURCE)
+
+    def test_owner_closes_before_actual_retained_reader_consumes_the_callback(self):
+        import sys
+        owners, callbacks = [], []
+        def observe(frame, event, argument):
+            if event == "call" and frame.f_code is current._ProfileOperationOwner.close.__code__:
+                owners.append(frame.f_locals["self"])
+        def read(name):
+            callbacks.append(name)
+            self.assertEqual(len(owners), 1)
+            self.assertTrue(owners[0].is_closed())
+            self.assertIsNone(owners[0].selected)
+            raise RuntimeError("finite original retained reader dispatch stop")
+        previous = sys.getprofile()
+        sys.setprofile(observe)
+        try:
+            with self.assertRaisesRegex(RuntimeError,
+                    "^finite original retained reader dispatch stop$"):
+                self.actual_view.retained_reader(read, profile=self.profile)
+        finally:
+            sys.setprofile(previous)
+        self.assertTrue(callbacks)
+        self.assertEqual(owners[0].calls, 3)
+
+    def test_later_profile_comparison_failure_closes_without_returning_partial_profile(self):
+        import sys
+        bad = deepcopy(self.profile)
+        bad["publication_policy_selection"]["complete_relation_edges"] -= 1
+        owners = []
+        def observe(frame, event, argument):
+            if event == "call" and frame.f_code is current._ProfileOperationOwner.close.__code__:
+                owners.append(frame.f_locals["self"])
+        previous = sys.getprofile()
+        sys.setprofile(observe)
+        try:
+            with self.assertRaisesRegex(ValueError,
+                    "complete current publication policy bridge selection differs"):
+                self.values["selected_profile"](bad)
+        finally:
+            sys.setprofile(previous)
+        self.assertEqual(len(owners), 1)
+        self.assertTrue(owners[0].is_closed())
+        self.assertEqual(owners[0].calls, 2)
+        self.assertEqual(owners[0].root_builds, 1)
+        self.assertIsNone(owners[0].selected)
+
+    def test_incomplete_profile_refuses_before_any_root_and_still_closes(self):
+        import sys
+        owners = []
+        def observe(frame, event, argument):
+            if event == "call" and frame.f_code is current._ProfileOperationOwner.close.__code__:
+                owners.append(frame.f_locals["self"])
+        previous = sys.getprofile()
+        sys.setprofile(observe)
+        try:
+            with self.assertRaisesRegex(ValueError,
+                    "explicit current publication policy bridge selection required"):
+                self.values["selected_profile"]({})
+        finally:
+            sys.setprofile(previous)
+        self.assertEqual(len(owners), 1)
+        self.assertTrue(owners[0].is_closed())
+        self.assertEqual((owners[0].calls, owners[0].root_builds), (0, 0))
+
+    def test_root_and_callback_cannot_be_substituted_or_shared_into_this_operation(self):
+        owner = self._owner()
+        try:
+            for root, read in (
+                    (current.ROOT.parent, None),
+                    (current.ROOT, lambda name: (current.ROOT / name).read_bytes())):
+                with self.subTest(root=str(root), has_read=read is not None):
+                    with self.assertRaisesRegex(ValueError,
+                            "publication profile cannot reuse another root or callback"):
+                        owner.acquire_root(root, read)
+                    self.assertEqual((owner.calls, owner.root_builds), (0, 0))
+        finally:
+            owner.close()
+        self.assertTrue(owner.is_closed())
+
+    def test_same_loaded_root_class_mutation_refuses_before_factory_or_method_execution(self):
+        owner = self._owner()
+        calls = []
+        def changed(*args, **kwargs):
+            calls.append((args, kwargs))
+        try:
+            for name in ("__init__", "read", "verify"):
+                with self.subTest(method=name):
+                    with patch.object(owner.factory, name, changed):
+                        with self.assertRaisesRegex(ValueError,
+                                "complete publication profile class/function/namespace changed"):
+                            owner.acquire_root()
+                    self.assertEqual(calls, [])
+                    self.assertEqual((owner.calls, owner.root_builds), (0, 0))
+                    owner.verify()
+        finally:
+            owner.close()
+
+    def test_private_root_view_function_mutation_refuses_before_construction(self):
+        owner = self._owner()
+        calls = []
+        rooted = owner.function.__globals__["root_binding"]
+        def changed(*args, **kwargs):
+            calls.append((args, kwargs))
+        try:
+            with patch.object(rooted, "retained_bridge_profile", changed):
+                with self.assertRaisesRegex(ValueError,
+                        "complete publication profile class/function/namespace changed"):
+                    owner.acquire_root()
+            self.assertEqual(calls, [])
+            self.assertEqual((owner.calls, owner.root_builds), (0, 0))
+            owner.verify()
+        finally:
+            owner.close()
+
+    def test_warm_owner_keeps_three_acquire_limit_and_checks_actual_capture_callback(self):
+        owner = self._owner()
+        try:
+            first = owner.acquire_root()
+            self.assertIs(owner.acquire_root(), first)
+            original_take = first.take
+            observed = []
+            def changed(name):
+                observed.append(name)
+                return b"not the physical source"
+            first.take = changed
+            try:
+                with self.assertRaisesRegex(ValueError,
+                        "complete publication profile Root/capture/source maps changed"):
+                    owner.acquire_root()
+            finally:
+                first.take = original_take
+            self.assertEqual(observed, [])
+            self.assertIs(owner.acquire_root(), first)
+            with self.assertRaisesRegex(ValueError,
+                    "complete publication profile constructor inventory exceeded"):
+                owner.acquire_root()
+            self.assertEqual((owner.calls, owner.root_builds), (3, 1))
+            owner.verify()
+        finally:
+            owner.close()
+        with self.assertRaisesRegex(ValueError, "publication profile owner is closed"):
+            owner.acquire_root()
+
+    def test_constructor_failure_closes_after_the_original_guard_rejects_changed_body(self):
+        import sys
+        owners, calls = [], []
+        root_class = current._root_input_namespace()["CurrentPublicationRootInputs"]
+        original = root_class.__init__
+        changed_once = False
+        def changed(*args, **kwargs):
+            calls.append((args, kwargs))
+        def observe(frame, event, argument):
+            nonlocal changed_once
+            if event == "call" and frame.f_code is current._ProfileOperationOwner.acquire_root.__code__:
+                if not changed_once:
+                    root_class.__init__ = changed
+                    changed_once = True
+            if event == "call" and frame.f_code is current._ProfileOperationOwner.close.__code__:
+                owners.append(frame.f_locals["self"])
+        previous = sys.getprofile()
+        sys.setprofile(observe)
+        try:
+            with self.assertRaisesRegex(ValueError,
+                    "complete publication profile class/function/namespace changed"):
+                self.values["selected_profile"](self.profile)
+        finally:
+            sys.setprofile(previous)
+            root_class.__init__ = original
+        self.assertTrue(changed_once)
+        self.assertEqual(calls, [])
+        self.assertEqual(len(owners), 1)
+        self.assertTrue(owners[0].is_closed())
+        self.assertEqual((owners[0].calls, owners[0].root_builds), (0, 0))
+        self.assertIsNone(owners[0].selected)
+
+
 if __name__ == "__main__":
     unittest.main()

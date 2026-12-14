@@ -1451,6 +1451,237 @@ def _bridge_operation_view(base, reader):
                                    predecessors=predecessors))
 
 
+def _profile_original_bindings(original):
+    """Bind the exact original profile author and its actual selected Root class."""
+    outer = _outer()
+    require(type(original) is FunctionType
+            and original.__defaults__ is None and original.__kwdefaults__ is None
+            and original.__closure__ is None
+            and outer.LOADED._code_shape(original.__code__) ==
+                outer.LOADED._code_shape(_bridge_code(
+                    policy_binding.EXECUTED_SOURCE, policy_binding.__file__,
+                    "bridge_view.<locals>.original_profile")),
+            "complete original publication profile transform differs")
+    namespace = original.__globals__
+    rooted = namespace.get("root_binding")
+    require(type(rooted) is SimpleNamespace and namespace.get("ROOT") == ROOT,
+            "publication profile requires its complete original namespace")
+    root_class = getattr(rooted, "CurrentPublicationRootInputs", None)
+    policy_class = namespace.get("CurrentPublicationPolicyInputs")
+    require(root_class is _root_input_namespace()["CurrentPublicationRootInputs"]
+            and type(policy_class) is type and policy_class.__mro__ == (policy_class, object)
+            and policy_class.__init__.__globals__ is namespace
+            and outer.LOADED._code_shape(policy_class.__init__.__code__) ==
+                outer.LOADED._code_shape(_bridge_code(
+                    policy_binding.EXECUTED_SOURCE, policy_binding.__file__,
+                    "CurrentPublicationPolicyInputs.__init__")),
+            "publication profile selected another complete Root or policy class")
+    function = namespace.get("retained_bridge_profile")
+    require(type(function) is FunctionType and function.__globals__ is namespace
+            and function.__defaults__ is None and function.__kwdefaults__ is None
+            and function.__closure__ is None
+            and outer.LOADED._code_shape(function.__code__) ==
+                outer.LOADED._code_shape(_bridge_code(
+                    policy_binding.EXECUTED_SOURCE, policy_binding.__file__,
+                    "retained_bridge_profile")),
+            "complete retained policy profile body or namespace differs")
+    return (original, policy_class, id(namespace), dict(namespace),
+            _bridge_execution_bindings(root_class, (rooted,)),
+            _ProfileOperationOwner, _profile_original_bindings,
+            _profile_selected_function, _profile_scoped_original,
+            _profile_operation_view)
+
+
+def _profile_selected_function(original, owner):
+    """Select only two constructor expressions with full byte and AST inverses."""
+    namespace = original.__globals__
+    rooted = namespace["root_binding"]
+    root_namespace = dict(vars(rooted))
+    for name, value in vars(rooted).items():
+        if type(value) is FunctionType and value.__globals__ is vars(rooted):
+            root_namespace[name] = _function(value, root_namespace)
+    root_raw = (ROOT / root_binding.SELF).read_bytes()
+    require(root_raw == root_binding.EXECUTED_SOURCE,
+            "complete retained profile Root source differs")
+    root_selected = _selected(root_raw, ((
+        "    selected = CurrentPublicationRootInputs(ROOT)\n",
+        "    selected = _profile_root_constructor(ROOT)\n"),))
+    root_namespace["_profile_root_constructor"] = owner.acquire_root
+    root_namespace["retained_bridge_profile"] = FunctionType(
+        _bridge_code(root_selected, root_binding.__file__, "retained_bridge_profile"),
+        root_namespace, "retained_bridge_profile")
+    selected_root = SimpleNamespace(**root_namespace)
+    policy_namespace = dict(namespace, root_binding=selected_root)
+    for name, value in namespace.items():
+        if type(value) is FunctionType and value.__globals__ is namespace:
+            policy_namespace[name] = _function(value, policy_namespace)
+    policy_raw = (ROOT / policy_binding.SELF).read_bytes()
+    require(policy_raw == policy_binding.EXECUTED_SOURCE,
+            "complete retained profile policy source differs")
+    policy_selected = _selected(policy_raw, ((
+        "        self.custody = root_binding.CurrentPublicationRootInputs(root, read) \\\n",
+        "        self.custody = _profile_root_constructor(root, read) \\\n"),))
+    policy_namespace["_profile_root_constructor"] = owner.acquire_root
+    policy_namespace["CurrentPublicationPolicyInputs"] = __build_class__(
+        FunctionType(compiler._class_code(policy_selected, policy_binding.__file__,
+            "CurrentPublicationPolicyInputs"), policy_namespace),
+        "CurrentPublicationPolicyInputs")
+    selected = _function(original, policy_namespace)
+    require(selected.__code__ is original.__code__
+            and selected.__defaults__ is original.__defaults__
+            and selected.__kwdefaults__ is original.__kwdefaults__
+            and selected.__closure__ is original.__closure__,
+            "complete original profile author code or signature changed")
+    return selected, (root_namespace, vars(selected_root), policy_namespace)
+
+
+class _ProfileOperationOwner:
+    """One original_profile call owns one actual Root, with three checked acquisitions.
+
+    No Root or verified result is retained across profiles or graph operations.
+    Each original policy/root author and each original finally still executes.
+    """
+    def __init__(self, original, binding, held):
+        from tools import hia_current_prepare_c6_source_generation as generation
+        self.original, self.generation = original, generation
+        self.closed, self.calls, self.root_builds = False, 0, 0
+        self.selected = self._root_owners = self._maps = None
+        self.take = lambda name: (ROOT / name).read_bytes()
+        self.guard = generation._SourceAuthorScope(self.take)
+        require(generation._author_value(
+                    _profile_original_bindings(original), set(), []) == binding,
+                "complete publication profile authors changed since view creation")
+        for module in (sys.modules[__name__], policy_binding, root_binding):
+            _checked_module(module, self.guard.physical.read)
+        self.source = self.guard.physical.read(SELF)
+        self.factory = original.__globals__["root_binding"].CurrentPublicationRootInputs
+        self.function, self.namespaces = _profile_selected_function(original, self)
+        self.held = list(held)
+        self.state = binding
+        self.private_state = generation._author_value(
+            (self.function, self.namespaces), set(), self.held)
+        self._owners = (original, generation, self.take, self.guard, self.factory,
+                        self.function, self.namespaces)
+        self.verify()
+
+    def verify(self):
+        require(not self.closed, "publication profile owner is closed")
+        require(all(left is right for left, right in zip(
+                    (self.original, self.generation, self.take, self.guard,
+                     self.factory, self.function, self.namespaces),
+                    self._owners, strict=True)),
+                "complete publication profile owner bindings changed")
+        require(self.generation._author_value(
+                    _profile_original_bindings(self.original), set(), []) == self.state
+                and self.generation._author_value(
+                    (self.function, self.namespaces), set(), []) == self.private_state,
+                "complete publication profile class/function/namespace changed")
+        self.guard.verify()
+        require(self.guard.physical.read(SELF) == self.source == EXECUTED_SOURCE
+                and self.take(SELF) == self.source,
+                "complete publication profile source or callback changed")
+        require(0 <= self.calls <= 3 and self.root_builds in (0, 1)
+                and (self.selected is None) == (self.root_builds == 0)
+                and (self.calls == 0) == (self.root_builds == 0),
+                "complete publication profile constructor inventory differs")
+        if self.selected is not None:
+            selected = self.selected
+            require(type(selected) is self.factory and selected.root == ROOT
+                    and all(left is right for left, right in zip(
+                        (selected, selected.physical, selected.take),
+                        self._root_owners, strict=True))
+                    and (selected.current, selected.previous) == self._maps,
+                    "complete publication profile Root/capture/source maps changed")
+            selected.verify()
+
+    def acquire_root(self, root=ROOT, read=None):
+        self.verify()
+        require(Path(root).absolute() == ROOT == Path(root).resolve(strict=True)
+                and read is None,
+                "publication profile cannot reuse another root or callback")
+        require(self.calls < 3,
+                "complete publication profile constructor inventory exceeded")
+        if self.selected is None:
+            selected = self.factory(root, read)
+            require(type(selected) is self.factory,
+                    "complete actual Root constructor returned another owner")
+            self.selected = selected
+            self._root_owners = (selected, selected.physical, selected.take)
+            self._maps = (dict(selected.current), dict(selected.previous))
+            self.root_builds += 1
+        self.calls += 1
+        self.verify()
+        return self.selected
+
+    def is_closed(self):
+        return self.closed
+
+    def close(self):
+        try:
+            self.verify()
+        finally:
+            self.closed = True
+            self.selected = self._root_owners = self._maps = None
+            self.held.clear()
+
+
+def _profile_scoped_original(original, binding, held, profile):
+    owner = _ProfileOperationOwner(original, binding, held)
+    try:
+        result = owner.function(profile)
+        require(owner.calls == 3 and owner.root_builds == 1,
+                "complete original profile constructor order was not consumed")
+        owner.verify()
+        return result
+    finally:
+        owner.close()
+
+
+def _profile_operation_view(base):
+    """Close the profile owner before each original graph/reader dispatch."""
+    from tools import hia_current_prepare_c6_source_generation as generation
+    operations = ("retained_reader", "retained_graph", "bind_graph")
+    originals, profile = {}, None
+    for operation in operations:
+        function = getattr(base, operation)
+        require(type(function) is FunctionType
+                and function.__defaults__ is None
+                and function.__kwdefaults__ is None
+                and _outer().LOADED._code_shape(function.__code__) ==
+                    _outer().LOADED._code_shape(_bridge_code(
+                        policy_binding.EXECUTED_SOURCE, policy_binding.__file__,
+                        "bridge_view.<locals>." + operation)),
+                "complete original publication bridge dispatch differs")
+        cells = dict(zip(function.__code__.co_freevars,
+                         (cell.cell_contents for cell in function.__closure__ or ()),
+                         strict=True))
+        require(set(cells) == {"base", "original_profile"},
+                "complete original publication bridge dispatch closure differs")
+        if profile is None:
+            profile = cells["original_profile"]
+        require(cells["original_profile"] is profile,
+                "publication bridge dispatch selected another profile author")
+        originals[operation] = (function, cells)
+    held = []
+    binding = generation._author_value(
+        _profile_original_bindings(profile), set(), held)
+    def selected_profile(value):
+        return _profile_scoped_original(profile, binding, held, value)
+    selected = {}
+    for operation, (function, cells) in originals.items():
+        cells = dict(cells, original_profile=selected_profile)
+        closure = tuple(_bridge_cell(cells[name]) for name in function.__code__.co_freevars)
+        value = FunctionType(function.__code__, function.__globals__, function.__name__,
+                             function.__defaults__, closure)
+        value.__kwdefaults__ = function.__kwdefaults__
+        require(value.__code__ is function.__code__
+                and value.__defaults__ is function.__defaults__
+                and value.__kwdefaults__ is function.__kwdefaults__,
+                "complete original publication bridge dispatch body changed")
+        selected[operation] = value
+    return SimpleNamespace(**dict(vars(base), **selected))
+
+
 def _policy_namespace():
     rooted = SimpleNamespace(**_root_namespace())
     namespace = _namespace(policy_binding, root_binding=rooted)
@@ -1465,7 +1696,8 @@ def _policy_namespace():
         namespace[name] = __build_class__(FunctionType(code, namespace), name)
     original_bridge = namespace["bridge_view"]
     def selected_bridge(base, reader):
-        return _bridge_operation_view(original_bridge(base, reader), reader)
+        selected = _bridge_operation_view(original_bridge(base, reader), reader)
+        return _profile_operation_view(selected)
     namespace["bridge_view"] = selected_bridge
     return namespace
 
