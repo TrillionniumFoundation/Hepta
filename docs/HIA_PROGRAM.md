@@ -123,3 +123,16 @@ release, installed rebuild, public interfaces and active installation. Results
 for individual components do not substitute for those records. The selected
 release and its actual acceptance evidence are recorded in
 [CURRENT.md](CURRENT.md).
+
+## Installed distribution boundary
+
+The seven native stdio commands above belong to their admitted native images.
+The separately built `agent-extended-v1` distribution retains hosted Core tools
+and its explicitly selected Typed, leaf and ARM interfaces. The canonical
+`native-c703-v1` catalog has its own closed interfaces. Neither source format nor
+requested target selects another installed catalog. Consult the actual
+installation's capabilities and [fixed profile](HIA_AGENT_INSTALLED_CONTRACT_PROFILES.md).
+
+Classic hosted cold and canonical native cold have different source authorities
+and reports. Complete acceptance requires each distribution's own frozen source,
+normal generation, installation and applicable gates.

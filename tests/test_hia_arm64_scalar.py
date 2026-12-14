@@ -63,7 +63,7 @@ class MacOSArm64ScalarSourceTests(unittest.TestCase):
         self.assertEqual(row["producer"], "hosted-python")
         self.assertEqual(row["profile"], PROFILE)
         self.assertFalse(row["self_hosted"])
-        self.assertFalse(row["mcp_producer_available"])
+        self.assertTrue(row["mcp_producer_available"])
         self.assertFalse(row["backend_refinement_proved"])
         self.assertEqual(entries["direct-machine"]["entry"],
                          "hepta.hia_program_native.build_program_machine")
@@ -230,6 +230,205 @@ class MacOSArm64ScalarSourceTests(unittest.TestCase):
             validate_observer("case 0 08\n", workload, [b""], False)
         with self.assertRaises(ValueError):
             validate_observer("case 0 07\ncase 0 07\n", workload, [b""], False)
+
+
+
+
+class CoreObjectTargetDispatchSourceTests(unittest.TestCase):
+    """Public explicit dispatch emits real objects without executing ARM code."""
+
+    @staticmethod
+    def routes():
+        from hepta.hia_program_native import emit_program_machine
+        from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct
+        from hepta.hia_android_arm64_scalar import emit_android_arm64_scalar_object
+        return (
+            ("native", "x86_64-unknown-linux-gnu", emit_program_machine, "ELF64", 62),
+            ("aarch64-direct", "aarch64-unknown-linux-gnu",
+             emit_program_aarch64_direct, "ELF64", 183),
+            ("macos-arm64-scalar-object-hosted", "arm64-apple-macos13",
+             emit_macos_arm64_scalar_object, "MACHO64", 0x0100000c),
+            ("android-arm64-scalar-object-hosted", "aarch64-linux-android",
+             emit_android_arm64_scalar_object, "ELF64", 183),
+        )
+
+    def setUp(self):
+        self.environment = patch.dict(os.environ, {
+            k: v for k, v in os.environ.items()
+            if not (k.startswith("HEPTA_HIA_") and k.endswith("_MANIFEST"))
+        }, clear=True)
+        self.environment.start()
+        self.addCleanup(self.environment.stop)
+        temporary = tempfile.TemporaryDirectory(prefix="core-target-dispatch-")
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+
+    def test_four_explicit_routes_publish_the_selected_producers_bytes(self):
+        from hepta.hia_core_api import BUILD_TARGETS, build_core
+        routes = self.routes()
+        self.assertEqual(set(BUILD_TARGETS), {row[1] for row in routes})
+        for backend, target, emitter, object_format, machine in routes:
+            for typ in ("u8", "u32", "u64"):
+                with self.subTest(backend=backend, target=target, typ=typ):
+                    program = verify_program(scalar_document(typ))
+                    expected = emitter(program)
+                    destination = self.root / (target + "-" + typ + ".o")
+                    with patch.object(subprocess, "Popen",
+                                      side_effect=AssertionError("object emission started a host tool")):
+                        result = build_core(program, destination, backend=backend, target=target)
+                    self.assertIs(result["ok"], True)
+                    self.assertEqual(result["target"], target)
+                    self.assertEqual(destination.read_bytes(), expected.object_bytes)
+                    inventory = inspect_object_symbols(destination.read_bytes(), object_format, machine)
+                    self.assertEqual(inventory, inspect_object_symbols(
+                        expected.object_bytes, object_format, machine))
+                    self.assertIn("macos_scalar", inventory["defined"])
+                    if backend in ("macos-arm64-scalar-object-hosted",
+                                   "android-arm64-scalar-object-hosted"):
+                        self.assertEqual(inventory["undefined"], frozenset())
+                        self.assertFalse(result["fallback_used"])
+                        self.assertFalse(result["self_hosted"])
+                        self.assertFalse(result["native_execution_established"])
+
+    def test_hosted_cli_builds_exact_selected_bytes_without_x86_fallback(self):
+        import io
+        import json
+        from contextlib import redirect_stdout, redirect_stderr
+        from hepta import cli
+        document = scalar_document()
+        source = self.root / "scalar.core.json"
+        source.write_text(json.dumps(document))
+        program = verify_program(document)
+        for backend, target, emitter, _object_format, _machine in self.routes():
+            expected = emitter(program).object_bytes
+            output = self.root / (target + "-cli.o")
+            out, err = io.StringIO(), io.StringIO()
+            arguments = ["build", str(source), "-o", str(output),
+                         "--backend", backend, "--target=" + target]
+            with self.subTest(backend=backend), redirect_stdout(out), redirect_stderr(err), \
+                    patch.object(subprocess, "Popen",
+                                 side_effect=AssertionError("CLI object emission started a host tool")):
+                if backend == "native":
+                    status = cli.hia_main(arguments)
+                else:
+                    with patch("hepta.hia_program_native.build_program_machine",
+                               side_effect=AssertionError("ARM request fell back to x86")):
+                        status = cli.hia_main(arguments)
+            self.assertEqual(status, 0, (out.getvalue(), err.getvalue()))
+            report = json.loads(out.getvalue())
+            self.assertEqual(report["target"], target)
+            self.assertEqual(output.read_bytes(), expected)
+
+    def test_invalid_or_mismatched_targets_and_arm_options_refuse_before_input(self):
+        from hepta import hia_arm64_scalar as macos_scalar
+        from hepta import hia_android_arm64_scalar as android_scalar
+        from hepta.hia_core_api import build_core
+        routes = self.routes()
+        cases = [{"backend": backend, "target": target}
+                 for backend, selected, *_ in routes
+                 for target in (None, "", [], True, "arm64-apple-ios16",
+                                "x86_64-unknown-linux-gnu" if selected !=
+                                "x86_64-unknown-linux-gnu" else "aarch64-unknown-linux-gnu")]
+        for backend, target, *_ in routes[2:]:
+            cases += [{"backend": backend, "target": target, **option} for option in (
+                {"kind": "shared"}, {"linker": "ld"}, {"command_log": []},
+                {"machine_plan": {}}, {"foreign_buffer_exports": ()},
+                {"bounded_resource_limits": {}}, {"manifest": "unused"},
+            )]
+        destination = self.root / "never-created" / "program.o"
+        with patch.object(macos_scalar, "verify_program",
+                          side_effect=AssertionError("rejected option read the input")), \
+                patch.object(android_scalar, "verify_program",
+                             side_effect=AssertionError("rejected option read the input")), \
+                patch("hepta.hia_core_api.verify_core",
+                      side_effect=AssertionError("rejected option read the input")), \
+                patch("hepta.hia_program.verify_program",
+                      side_effect=AssertionError("rejected option read the input")), \
+                patch.object(subprocess, "Popen",
+                             side_effect=AssertionError("rejected option started a process")):
+            for options in cases:
+                with self.subTest(options=options), self.assertRaises(ValueError):
+                    build_core(None, destination, **options)
+        self.assertFalse(destination.parent.exists())
+        self.assertIs(macos_scalar.verify_program, verify_program)
+        self.assertIs(android_scalar.verify_program, verify_program)
+
+    def test_narrow_arm_dispatch_keeps_selected_helpers_and_selfhost_refusals(self):
+        # Patch actual consumers after imports, so no lazy import retains a mock.
+        from hepta import hia_arm64_scalar as macos_scalar
+        from hepta import hia_android_arm64_scalar as android_scalar
+        from hepta.hia_core_api import build_core
+        from hepta.hia_program_selfhost import SelfhostBuildRejected
+        destination = self.root / "never-created" / "program.o"
+        for backend, target, *_ in self.routes()[2:]:
+            for selector in ("HEPTA_HIA_CLI_MANIFEST", "HEPTA_HIA_CORE_ADMISSION_MANIFEST",
+                             "HEPTA_HIA_JSON_WIRE_MANIFEST"):
+                with self.subTest(backend=backend, selector=selector), \
+                        patch.dict(os.environ, {selector: "/unused/operator-selection.json"}), \
+                        patch.object(macos_scalar, "verify_program",
+                                     side_effect=AssertionError("selected ARM helper read input")), \
+                        patch.object(android_scalar, "verify_program",
+                                     side_effect=AssertionError("selected ARM helper read input")), \
+                        self.assertRaisesRegex(ValueError, "native helper selections"):
+                    build_core(None, destination, backend=backend, target=target)
+            with self.subTest(selfhost_target=target), \
+                    patch.object(subprocess, "Popen",
+                                 side_effect=AssertionError("selfhost ARM request started a process")), \
+                    self.assertRaises(SelfhostBuildRejected) as caught:
+                build_core(None, destination, backend="selfhost", target=target,
+                           manifest="/unused/compiler.json", manifest_sha256="0" * 64)
+            self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_PROFILE")
+        self.assertFalse(destination.parent.exists())
+        self.assertIs(macos_scalar.verify_program, verify_program)
+        self.assertIs(android_scalar.verify_program, verify_program)
+
+    def test_help_distinguishes_backends_and_unknown_target_is_not_reinterpreted(self):
+        import io
+        from contextlib import redirect_stdout, redirect_stderr
+        from hepta import cli
+        from hepta.hia_core_api import BUILD_TARGETS, BUILD_TARGET_HELP
+        discovery = cli.agent_capabilities()["build"]
+        self.assertEqual(discovery["target_choices"], list(BUILD_TARGETS))
+        self.assertEqual(discovery["native_cli_emission_targets"], ["x86_64-unknown-linux-gnu"])
+        self.assertEqual(set(discovery["hosted_arm_object_targets"]),
+                         {row[1] for row in self.routes()[1:]})
+        self.assertTrue(discovery["arm_objects_require_no_native_helpers"])
+        scalar_adapter = discovery["hosted_arm64_scalar"]
+        self.assertTrue(scalar_adapter["mcp_producer_available"])
+        self.assertFalse(scalar_adapter["mcp_default_selected"])
+        self.assertFalse(scalar_adapter["mcp_evaluate_adopt_supported"])
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err), self.assertRaises(SystemExit) as caught:
+            cli.hia_main(["build", "--help"])
+        self.assertEqual(caught.exception.code, 0)
+        rendered = " ".join(out.getvalue().split())
+        self.assertIn(BUILD_TARGET_HELP, rendered)
+        for target in BUILD_TARGETS:
+            self.assertIn(target, out.getvalue())
+        for backend, *_ in self.routes():
+            self.assertIn(backend, out.getvalue())
+        destination = self.root / "unknown.o"
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()), \
+                patch("hepta.hia_program_tools.read_bounded",
+                      side_effect=AssertionError("invalid target read input")), \
+                self.assertRaises(SystemExit) as caught:
+            cli.hia_main(["build", "missing.json", "-o", str(destination),
+                          "--target", "arm64-apple-ios16"])
+        self.assertEqual(caught.exception.code, 2)
+        self.assertFalse(destination.exists())
+        # Known targets must still match their explicitly selected backend.
+        for backend, selected, *_ in self.routes():
+            mismatched = ("aarch64-unknown-linux-gnu" if
+                          selected == "x86_64-unknown-linux-gnu" else
+                          "x86_64-unknown-linux-gnu")
+            with self.subTest(backend=backend, target=mismatched), \
+                    redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()), \
+                    patch("hepta.hia_program_tools.read_bounded",
+                          side_effect=AssertionError("mismatched selection read input")):
+                status = cli.hia_main(["build", "missing.json", "-o", str(destination),
+                                       "--backend", backend, "--target", mismatched])
+            self.assertEqual(status, 2)
+            self.assertFalse(destination.exists())
 
 
 if __name__ == "__main__":

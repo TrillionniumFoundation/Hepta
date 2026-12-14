@@ -9,7 +9,7 @@ from __future__ import annotations
 import ast
 import json
 from pathlib import Path
-from hepta.cli import HIA_BUILD_BACKENDS, HIA_BUILD_TARGETS
+from hepta.cli import HIA_BUILD_BACKENDS, HIA_BUILD_TARGETS, _default_build_backend
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_selfhost import Builder, compact_authoring_cfg, total_scalar_functions
 
@@ -39,8 +39,8 @@ CHOICES = {2: SCHEMAS, 4: HIA_BUILD_BACKENDS, 5: ("object", "shared"),
 BACKEND_CODES = {"auto": 0, "native": 0, "selfhost": 1, "aarch64-direct": 3,
                  "macos-arm64-scalar-object-hosted": 4, "android-arm64-scalar-object-hosted": 5}
 # Code 2 remains the derived auto/shared route; transport command 43 is stable.
-DEFAULTS = {2: SCHEMAS[-1], 4: "auto", 5: "object",
-            6: "x86_64-unknown-linux-gnu"}
+DEFAULTS = {2: SCHEMAS[-1], 4: _default_build_backend(), 5: "object",
+            6: HIA_BUILD_TARGETS[0]}
 LITERALS = tuple(dict.fromkeys(
     [text for text, _ in TOKENS] + list(ACTIONS) + list(FIELDS) +
     [text for values in CHOICES.values() for text in values] + list(DEFAULTS.values())))
@@ -683,6 +683,13 @@ def source_program(*, argument_only=False):
     from tools.hia_cli_control_phases import SOURCE as PHASE_SOURCE, SYMBOLS as PHASE_SYMBOLS
     source = SOURCE
     phase_source = PHASE_SOURCE
+    if DEFAULTS[4] == "native":
+        # The hosted distribution admits its explicit target before input via
+        # command 35. Native-only distribution keeps the original HIA refusal.
+        target_refusal = '        if get(w, 8) == 0 and get(w, 16) == 9:\n            if field_equal(s, w, 6, AARCH64_LITERAL) == 1 and backend != 1 and backend != 3:\n                put(w, 24, 0)\n                refusal(w, 12, 0, 0, 0, 0)\n'
+        if source.count(target_refusal) != 1:
+            raise ValueError("CLI native target refusal differs from its author")
+        source = source.replace(target_refusal, "")
     if argument_only:
         for continuation in (
             "    if read64(s, 0) == STEP_MAGIC:\n        return control_step(s, o, w)\n",

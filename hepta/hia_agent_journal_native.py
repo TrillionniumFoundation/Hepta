@@ -762,7 +762,7 @@ def _run_native_journal(hosted, service, session, tool, arguments, started, requ
     try:
         # Existing foreign snapshot and its error order remain explicit.
         arguments = hosted.decode_data(wire(arguments))
-        original = wire({'tool': tool, 'arguments': arguments})
+        original = wire(service._journal_request_binding(tool, arguments))
         step = native_step(session.prepare, original, _foreign_tool_types(tool))
         request_id = session.request_id
         if step.action == REFUSE:
@@ -789,6 +789,7 @@ def _run_native_journal(hosted, service, session, tool, arguments, started, requ
                         native_step(session.reserved, acknowledgement=2)
                     elif row.action == CACHE:
                         replay, cached = native_step(session.cached, previous['response'])
+                        service._check_journal_replay_identity()
                         if replay.action == VERIFY_REPLAY:
                             service._replay_verification(cached, arguments)
                         return cached

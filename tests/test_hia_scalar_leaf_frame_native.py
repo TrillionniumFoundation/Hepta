@@ -49,7 +49,7 @@ class NativeScalarLeafAuthorSourceTests(unittest.TestCase):
 class NativeScalarLeafFrameTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from tools.build_hia_scalar_leaf_native import build
+        from tools.build_hia_scalar_leaf_native import build_component
         from hepta.hia_json_preflight_native import NativeHiaJsonImage
         cold = os.environ.get("HEPTA_HIA_SOURCE_BUILD_COLD_REPORT")
         if not cold:
@@ -60,8 +60,11 @@ class NativeScalarLeafFrameTests(unittest.TestCase):
         outer = json.loads(Path(cold).read_bytes())
         inner = json.loads(Path(outer["nested_report"]).read_bytes())
         compiler = Path(inner["generations"][-1]["produced_image"])
-        manifest = build(cls.root / "producer", compiler, Path(cold))
+        manifest = build_component(cls.root / "producer", compiler, Path(cold), kind="producer")
         metadata = json.loads(manifest.read_bytes())
+        if (metadata.get("schema") != "hepta.hia.native-leaf-component-build.v1"
+                or metadata.get("component") != "producer"):
+            raise AssertionError("the frame consumer requires an explicit producer component receipt")
         image = (manifest.parent / "leaf-producer-flat.image.bin").read_bytes()
         cls.native = NativeHiaJsonImage(image, metadata["image_sha256"])
         cls.image_sha256 = sha256(image).hexdigest()

@@ -323,10 +323,10 @@ class MachinePlanNativeTests(unittest.TestCase):
         resources = (
             *('docs/' + name for name in contract.DISCOVERY_FILES),
             *contract.NATIVE_SOURCE_FILES, *contract.PUBLICATION_BUILD_FILES,
-            *contract.SOURCE_BUILD_FILES, *contract.COMPILER_BUILD_FILES,
+            *contract.SOURCE_BUILD_FILES, *contract.COMPILER_BUILD_FILES, *contract.SCALAR_LEAF_BUILD_FILES,
             *contract.BACKEND_BUILD_FILES, *contract.EMITTER_BUILD_FILES,
             *contract.BYTE_WRAPPER_BUILD_FILES, *contract.MACHINE_OBJECT_BUILD_FILES,
-            *contract.EXECUTION_OBSERVATION_BUILD_FILES, *contract.CONTINUATION_BUILD_FILES,
+            *contract.EXECUTION_OBSERVATION_BUILD_FILES, *contract.CONTINUATION_BUILD_FILES, *contract.OBJECT_VALIDATION_FILES,
             *PACKAGE_RESOURCES, SOURCE_NAME, ARITHMETIC_SOURCE_NAME, SCALAR_SOURCE_NAME,
         )
         for name in (*resources, 'setup.py', 'pyproject.toml', 'MANIFEST.in'):

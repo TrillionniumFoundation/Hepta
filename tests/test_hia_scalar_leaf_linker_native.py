@@ -115,7 +115,18 @@ class ScalarLeafLinkerSourceTests(unittest.TestCase):
             definitions += [p["name"] for b in function["blocks"] for op in b["ops"] for p in op["out"]]
             self.assertLess(max(int(name[1:]) for name in definitions), 2048)
         self.assertEqual(LEAF_LAYOUT, "hia.safe-core.pure-u8-scalar-leaf.elf.x86_64.v1")
-        self.assertEqual(sha256(Path(original.__file__).read_bytes()).hexdigest(),
+        current_frame = Path(original.__file__).read_bytes()
+        self.assertEqual(sha256(current_frame).hexdigest(),
+                         "e76f4eaea72748776facbaf4a5f717f7d4c1152494c28309ddde0b11a28c7c66")
+        retained_frame = current_frame
+        for current, retained in (
+                (b"        from tools.build_hia_scalar_leaf_native import build_component\n",
+                 b"        from tools.build_hia_scalar_leaf_native import build\n"),
+                (b"        manifest = build_component(cls.root / \"producer\", compiler, Path(cold), kind=\"producer\")\n        metadata = json.loads(manifest.read_bytes())\n        if (metadata.get(\"schema\") != \"hepta.hia.native-leaf-component-build.v1\"\n                or metadata.get(\"component\") != \"producer\"):\n            raise AssertionError(\"the frame consumer requires an explicit producer component receipt\")\n",
+                 b"        manifest = build(cls.root / \"producer\", compiler, Path(cold))\n        metadata = json.loads(manifest.read_bytes())\n")):
+            self.assertEqual(retained_frame.count(current), 1)
+            retained_frame = retained_frame.replace(current, retained, 1)
+        self.assertEqual(sha256(retained_frame).hexdigest(),
                          "1be1af73b9fefbe90d26c1e443a292c87127fea9859e743d9830ceb103bded66")
 
 
@@ -260,7 +271,7 @@ class NativeScalarLeafLinkerTests(unittest.TestCase):
         self.assertIsNotNone(caught.exception.counterexample)
 
     def test_syscall_only_delivery_emits_same_bytes_and_refuses_bad_inputs(self):
-        from tools.build_hia_scalar_leaf_native import executable_source
+        from tools.build_hia_scalar_leaf_native import component_executable_source
         from tools.qualify_hia_selfhost import compile_stage
         from tools.qualify_hia_selfhost_cli import inspect_executable
         compiler = Path(os.environ["HEPTA_HIA_LEAF_COMPONENT_COMPILER"])
@@ -273,7 +284,7 @@ class NativeScalarLeafLinkerTests(unittest.TestCase):
                 ("producer", SOURCES[0], "scalar_leaf_native", frame, obj),
                 ("linker", SOURCES[1], "scalar_leaf_shared", obj, final)):
             source = (ROOT / source_name).read_bytes()
-            delivery = executable_source(source, module)
+            delivery = component_executable_source(source, module)
             executable, receipt = compile_stage(self.folder, role + "-exec", compiler, delivery,
                                                   output_extension=".elf")
             executable_raw = executable.read_bytes()

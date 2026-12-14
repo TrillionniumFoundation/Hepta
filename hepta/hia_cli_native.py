@@ -403,9 +403,9 @@ class CliSession:
         elif operation == 10:
             result = self.common["inspect_program"](value(a))
         elif operation == 11:
-            from .hia_program_native import build_program_machine
+            from .hia_core_api import build_core
             arguments = value(b)
-            result = build_program_machine(value(a), arguments.output,
+            result = build_core(value(a), arguments.output, backend="native",
                 kind=arguments.kind, linker="cc", target=arguments.target)
         elif operation == 42:
             from .hia_program_selfhost import build_program_selfhost
@@ -487,6 +487,11 @@ class CliSession:
             print(value(a))
             return zero
         elif operation == 35:
+            # The HIA continuation requests this foreign-owner admission before
+            # any input read or Core check. Selection failure uses its existing
+            # caught E_DRIVER path, without a new opcode or fallback.
+            if self.namespace.hia_action == "build":
+                self.cli._validate_cli_build_selection(self.namespace)
             from .hia_program import verify_program
             from .hia_program_tools import (
                 read_bounded, decode_json, inspect_program, apply_program_patch, publish_program,

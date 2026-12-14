@@ -2,7 +2,7 @@
 from pathlib import Path
 from hashlib import sha256
 import json,os,shutil,subprocess,sys,tarfile,tempfile,unittest,zipfile
-from hepta.hia_agent_contract import DISCOVERY_FILES, NATIVE_SOURCE_FILES, SOURCE_BUILD_FILES, COMPILER_BUILD_FILES, PUBLICATION_BUILD_FILES, installation_manifest, BACKEND_BUILD_FILES, EMITTER_BUILD_FILES, BYTE_WRAPPER_BUILD_FILES, MACHINE_OBJECT_BUILD_FILES, EXECUTION_OBSERVATION_BUILD_FILES, CONTINUATION_BUILD_FILES
+from hepta.hia_agent_contract import DISCOVERY_FILES, NATIVE_SOURCE_FILES, SOURCE_BUILD_FILES, COMPILER_BUILD_FILES, SCALAR_LEAF_BUILD_FILES, PUBLICATION_BUILD_FILES, installation_manifest, BACKEND_BUILD_FILES, EMITTER_BUILD_FILES, BYTE_WRAPPER_BUILD_FILES, MACHINE_OBJECT_BUILD_FILES, EXECUTION_OBSERVATION_BUILD_FILES, CONTINUATION_BUILD_FILES, OBJECT_VALIDATION_FILES
 from hepta.hia_agent_store import wire
 from tools.hia_selfhost_contract import (
     ARTIFACT_CAPTURE_SDIST_FILES, CORE_EDIT_SDIST_FILES, CORE_NORMALIZE_SDIST_FILES,
@@ -14,11 +14,19 @@ from tools.hia_selfhost_contract import (
     SQLITE_SNAPSHOT_SDIST_FILES, WORKER_REQUEST_SDIST_FILES,
 )
 ROOT=Path(__file__).resolve().parents[1]
-RESOURCES=(tuple('docs/'+n for n in DISCOVERY_FILES)+NATIVE_SOURCE_FILES+SOURCE_BUILD_FILES+COMPILER_BUILD_FILES+PUBLICATION_BUILD_FILES) + BACKEND_BUILD_FILES + EMITTER_BUILD_FILES + BYTE_WRAPPER_BUILD_FILES + MACHINE_OBJECT_BUILD_FILES + EXECUTION_OBSERVATION_BUILD_FILES + CONTINUATION_BUILD_FILES
+RESOURCES=(tuple('docs/'+n for n in DISCOVERY_FILES)+NATIVE_SOURCE_FILES+SOURCE_BUILD_FILES+COMPILER_BUILD_FILES+SCALAR_LEAF_BUILD_FILES+PUBLICATION_BUILD_FILES) + BACKEND_BUILD_FILES + EMITTER_BUILD_FILES + BYTE_WRAPPER_BUILD_FILES + MACHINE_OBJECT_BUILD_FILES + EXECUTION_OBSERVATION_BUILD_FILES + CONTINUATION_BUILD_FILES + OBJECT_VALIDATION_FILES
 # Additional explicit sdist inputs stay separate from Agent RESOURCES.
 # The two declared native package files also belong in the actual wheel;
 # all other support paths remain absent from its package root.
 SDIST_SUPPORT_FILES=(
+    'docs/HIA_NATIVE_SCALAR_LEAF_V1.md',
+    'docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md',
+    'docs/HIA_ARM64_LINKED_FUNCTION_V1.md',
+    'tests/fixtures/hia_arm64_linked_retained.json.gz',
+    'hepta/hia_agent_contract_profile.py',
+    'tools/generate_hia_agent_native_contract_c703.py',
+    'tools/generate_hia_agent_native_contract_extended.py',
+    'docs/HIA_AGENT_INSTALLED_CONTRACT_PROFILES.md',
     'tests/fixtures/hia_retained393_unified_sources_v1.json',
     'tests/fixtures/hia_retained_caller_source_fixture_v1.json',
     'tests/hia_caller_original_preparation.py',
@@ -986,6 +994,7 @@ from tests.hia_current_caller_input_profile import (
 from tools.hia_native_final_component_package import current_sdist_support
 SDIST_SUPPORT_FILES = current_sdist_support(SDIST_SUPPORT_FILES, additional_sdist_support())
 WHEEL_PACKAGE_FILES=(
+    'hepta/hia_agent_contract_profile.py',
     'hepta/hia_agent_store_transport_native.py',
     'hepta/native/slot_mechanical.c',
     'hepta/native/slot_mechanical_build.py',
@@ -1016,6 +1025,17 @@ VM_INTEGER_ARITHMETIC_RESOURCES = ('examples/hia_bootstrap/vm_integer_arithmetic
 VM_INTEGER_SCALAR_RESOURCES = ('examples/hia_bootstrap/vm_integer_scalar.hepta',)
 BUNDLED_SOURCE_BINDINGS={
     'owned_reference':('hepta.hia_scalar_reference_native','owned'),
+    'borrowed_module_object':('hepta.hia_borrowed_module_native','borrowed-object'),
+    'borrowed_module_frontend':('hepta.hia_borrowed_module_native','borrowed-module-frontend'),
+    'borrowed_module_linker':('hepta.hia_borrowed_module_native','borrowed-linker'),
+    'borrowed_write_module_object':('hepta.hia_borrowed_write_native','borrowed-write-object'),
+    'borrowed_write_module_frontend':('hepta.hia_borrowed_write_native','borrowed-write-module-frontend'),
+    'borrowed_write_module_linker':('hepta.hia_borrowed_write_native','borrowed-write-linker'),
+    'borrowed_cfg_module_object':('hepta.hia_borrowed_cfg_native','borrowed-cfg-object'),
+    'borrowed_cfg_module_frontend':('hepta.hia_borrowed_cfg_native','borrowed-cfg-module-frontend'),
+    'borrowed_cfg_module_linker':('hepta.hia_borrowed_cfg_native','borrowed-cfg-linker'),
+    'scalar_helper_module_object':('hepta.hia_scalar_module_object_native','helper-object'),
+    'elf_static_linker':('hepta.hia_scalar_module_object_native','linker'),
     'cli_control':('hepta.hia_cli_native','control'),
     'cli_format':('hepta.hia_cli_native','format'),
     'composite_function_admit':('hepta.hia_composite_functions_native','admit'),
@@ -1169,6 +1189,8 @@ class AgentInstalledResourceSourceTests(unittest.TestCase):
             'examples/hia_bootstrap/source_build_packer.hepta',
         ))
         self.assertEqual(COMPILER_BUILD_FILES,('examples/hia_bootstrap/core_json_cli_packer.hepta',))
+        self.assertEqual(SCALAR_LEAF_BUILD_FILES,('examples/hia_bootstrap/scalar_leaf_native.hepta',))
+        self.assertTrue(set(SCALAR_LEAF_BUILD_FILES).isdisjoint((*NATIVE_SOURCE_FILES,*SOURCE_BUILD_FILES,*COMPILER_BUILD_FILES)))
         self.assertTrue(set(COMPILER_BUILD_FILES).isdisjoint(
             (*NATIVE_SOURCE_FILES,*SOURCE_BUILD_FILES,*PUBLICATION_BUILD_FILES)))
         self.assertLessEqual(set(COMPILER_BUILD_FILES),set(RESOURCES))
@@ -1206,6 +1228,30 @@ class AgentInstalledResourceSourceTests(unittest.TestCase):
         self.assertEqual(len(declared),len(RESOURCES)+len(SDIST_SUPPORT_FILES))
         for name in SDIST_SUPPORT_FILES:
             self.assertTrue((ROOT/name).is_file(),name)
+
+    def test_current_profile_resources_and_authors_have_complete_packaging_registration(self):
+        from tools.hia_native_sdist import FRONTEND_MODULES
+        from tools.hia_selfhost_contract import SOURCE_FILES
+        profile = 'docs/HIA_AGENT_NATIVE_CONTRACT_PROFILE.json'
+        reader = 'hepta/hia_agent_contract_profile.py'
+        authors = (
+            'tools/generate_hia_agent_native_contract_c703.py',
+            'tools/generate_hia_agent_native_contract_extended.py',
+        )
+        self.assertEqual(RESOURCES.count(profile), 1)
+        self.assertEqual(SOURCE_FILES.count(profile), 1)
+        self.assertEqual(FRONTEND_MODULES.count(reader), 1)
+        self.assertEqual(WHEEL_PACKAGE_FILES.count(reader), 1)
+        self.assertEqual(SDIST_SUPPORT_FILES.count(reader), 1)
+        for author in authors:
+            self.assertEqual(SOURCE_FILES.count(author), 1)
+            self.assertEqual(SDIST_SUPPORT_FILES.count(author), 1)
+        self.assertTrue(set(authors).isdisjoint(RESOURCES))
+        # Current roles are checked here; the retained-role method is unchanged.
+        self.assertEqual(COMPILER_BUILD_FILES, (
+            'examples/hia_bootstrap/core_json_cli_packer.hepta',
+            'examples/hia_bootstrap/selfhost_aarch64.hepta',
+        ))
 
     def test_every_actual_worker_asset_is_in_source_release_and_shared_identity(self):
         from tools.hia_selfhost_contract import SOURCE_FILES,CONTRACT_PATH

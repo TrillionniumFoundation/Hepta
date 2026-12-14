@@ -7,10 +7,22 @@ The Python APIs are
 `hepta.hia_android_arm64_scalar.emit_android_arm64_scalar_object` and
 `hepta.hia_android_arm64_scalar.build_android_arm64_scalar_object`.
 
-The only target is `aarch64-linux-android`, and the producer is hosted Python.
-The hosted CLI and common Core API can explicitly select backend
-android-arm64-scalar-object-hosted with this target. This route does not qualify
-an installed native CLI/MCP producer, an ARM selfhost compiler, Android
+The only target is `aarch64-linux-android`, and the default producer is hosted Python.
+The hosted CLI and common Core API explicitly select backend
+`android-arm64-scalar-object-hosted` with this target:
+
+```text
+hia build source.core.json --backend android-arm64-scalar-object-hosted --target aarch64-linux-android -o program.o
+```
+
+The equivalent API is
+`hepta.hia_core_api.build_core(program, output, backend="android-arm64-scalar-object-hosted", target="aarch64-linux-android")`.
+This route accepts only object output, without linker or extra build options.
+Native CLI/helper selections are refused before admitting the input; the
+dispatcher preserves the operator's selection. The separately selected
+installed Agent object/proof route is described in
+[HIA_AGENT_ARM64_OBJECT_V1.md](HIA_AGENT_ARM64_OBJECT_V1.md).
+Object publication does not establish an ARM selfhost compiler, Android
 App/JNI/Bionic delivery, or GPU/NPU execution. Its discovery
 record is not an execution permit or a proof receipt. A separate finite device
 qualification cannot establish an entire language, ABI or shared release.

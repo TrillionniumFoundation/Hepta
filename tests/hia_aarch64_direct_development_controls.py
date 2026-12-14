@@ -22,7 +22,7 @@ from unittest.mock import patch
 from capstone import Cs, CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN
 from hepta.hia_program import verify_program, execute_program
 from hepta.hia_program_runtime import HIAProgramTrap
-from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct, TARGET, PROFILE
+from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct_with_native_inputs, TARGET, NATIVE_INPUT_PROFILE
 from hepta.hia_machine_aarch64_direct import A64Code, A64EncodingRejected
 from hepta.hia_machine_aarch64_elf import write_elf_object, MachineObjectError
 from tests.hia_aarch64_direct_emulator import A64Emulator, EmulatedAbort
@@ -92,16 +92,16 @@ class A64EncodingControls(unittest.TestCase):
 class A64ObjectControls(unittest.TestCase):
     def test_core_origin_explicit_target_and_no_plan_fallback(self):
         checked = verify_program(minimal_document())
-        first = emit_program_aarch64_direct(checked)
-        self.assertEqual(first, emit_program_aarch64_direct(verify_program(checked.canonical_bytes)))
+        first = emit_program_aarch64_direct_with_native_inputs(checked)
+        self.assertEqual(first, emit_program_aarch64_direct_with_native_inputs(verify_program(checked.canonical_bytes)))
         self.assertEqual(first.sha256, sha256(first.object_bytes).hexdigest())
-        self.assertEqual((first.target, first.profile), (TARGET, PROFILE))
+        self.assertEqual((first.target, first.profile), (TARGET, NATIVE_INPUT_PROFILE))
         for kwargs in ({"target": "x86_64-unknown-linux-gnu"}, {"target": "arm64-apple-ios"},
                        {"machine_plan": {}}, {"foreign_buffer_exports": []}):
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
-                emit_program_aarch64_direct(checked, **kwargs)
+                emit_program_aarch64_direct_with_native_inputs(checked, **kwargs)
         with self.assertRaises(ValueError):
-            emit_program_aarch64_direct(replace(checked, canonical_bytes=b"{}"))
+            emit_program_aarch64_direct_with_native_inputs(replace(checked, canonical_bytes=b"{}"))
 
     def test_fresh_object_process_cannot_import_llvm_x86_emitter_or_launch_tools(self):
         script = r'''
@@ -115,8 +115,8 @@ builtins.__import__=admitted
 def forbidden(*args,**kwargs): raise AssertionError("external process launched")
 subprocess.Popen=forbidden
 from hepta.hia_program import verify_program
-from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct
-image=emit_program_aarch64_direct(verify_program(json.loads(sys.argv[1])))
+from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct_with_native_inputs
+image=emit_program_aarch64_direct_with_native_inputs(verify_program(json.loads(sys.argv[1])))
 assert image.object_bytes[18:20] == b"\xb7\x00"
 assert not any("llvm" in name for name in sys.modules)
 print(json.dumps({"sha256":image.sha256,"bytes":len(image.object_bytes),"no_external_process":True}))
@@ -134,7 +134,7 @@ print(json.dumps({"sha256":image.sha256,"bytes":len(image.object_bytes),"no_exte
         document["exports"] = ["answer"]
         with patch.object(A64Code, "_word", side_effect=AssertionError("emission before complete Core check")):
             with self.assertRaises(ValueError):
-                emit_program_aarch64_direct(verify_program(document))
+                emit_program_aarch64_direct_with_native_inputs(verify_program(document))
 
 
 class A64CoreExecutionControls(unittest.TestCase):
@@ -151,7 +151,7 @@ class A64CoreExecutionControls(unittest.TestCase):
         cls.runners, cls.oracles = {}, {}
         for offset in range(0, len(eligible), 128):
             document = {**cls.document, "exports": eligible[offset:offset + 128]}
-            image = emit_program_aarch64_direct(verify_program(document))
+            image = emit_program_aarch64_direct_with_native_inputs(verify_program(document))
             runner = A64Emulator(image.object_bytes)
             for name in document["exports"]:
                 cls.runners[name] = runner
@@ -252,7 +252,7 @@ class A64WordExecutionControls(unittest.TestCase):
 
     def test_all_word_orders_unaligned_values_and_64_bit_offset_refusals(self):
         checked = verify_program(owned_program())
-        runner = A64Emulator(emit_program_aarch64_direct(checked).object_bytes)
+        runner = A64Emulator(emit_program_aarch64_direct_with_native_inputs(checked).object_bytes)
         for order in ORDERS:
             for size in (8, 9, 17, 32):
                 for offset in sorted({0, min(1, size - 8), size - 8}):

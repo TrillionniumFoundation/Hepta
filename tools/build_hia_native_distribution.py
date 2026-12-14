@@ -435,6 +435,11 @@ def verify_native_wheel(path, expected_members=None, *, required_profile=None, e
 
 
 def prepare_metadata(metadata_directory):
+    from hepta import hia_agent_contract_profile as contract_profile
+    if Path(contract_profile.__file__).resolve(strict=True).parents[1] != ROOT:
+        raise ValueError("native construction profile must belong to the selected source")
+    if contract_profile.installed_contract_profile() != contract_profile.NATIVE_C703:
+        raise ValueError("native default construction requires the fixed native-c703-v1 profile")
     from tools.build_hia_native_command_wheel import expected_wheel_metadata
     metadata, wheel_metadata = expected_wheel_metadata(ROOT)
     _require(metadata == METADATA and wheel_metadata == WHEEL_SET,
@@ -727,6 +732,11 @@ def _frontend_inputs(source, bootstrap, frontend, head, captured):
 
 def _invoke_distribution(output, *, cold_directory=None, cold_only=False):
     """Call one native owner and read its result without implementing its stages."""
+    from hepta import hia_agent_contract_profile as contract_profile
+    if Path(contract_profile.__file__).resolve(strict=True).parents[1] != ROOT:
+        raise ValueError("native construction profile must belong to the selected source")
+    if contract_profile.installed_contract_profile() != contract_profile.NATIVE_C703:
+        raise ValueError("native default construction requires the fixed native-c703-v1 profile")
     _require(not sys.flags.optimize, "native distribution requires enabled assertions")
     _require(sys.platform == "linux" and os.uname().machine == "x86_64",
              "native distribution requires Linux x86-64")

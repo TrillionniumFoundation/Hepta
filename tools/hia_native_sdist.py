@@ -62,6 +62,7 @@ FRONTEND_MODULES = (
     "hepta/hia_agent_buffers.py",
     "hepta/hia_agent_candidate_native.py",
     "hepta/hia_agent_contract.py",
+    "hepta/hia_agent_contract_profile.py",
     "hepta/hia_agent_data_json_native.py",
     "hepta/hia_agent_describe_answer_native.py",
     "hepta/hia_agent_discovery_native.py",

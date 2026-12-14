@@ -7,7 +7,6 @@ this adapter only binds that producer to the Agent's profiles and receipts.
 from __future__ import annotations
 
 from contextlib import contextmanager
-from contextvars import ContextVar
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -15,10 +14,12 @@ import time
 
 from .hia_program_selfhost import PROFILE, SCHEMA, TARGET, _Selection, build_program_selfhost
 
-_ACTIVE = ContextVar("hia_operator_compiler_producer", default=None)
+from .hia_producer_scope_state import COMPILER_PRODUCER as _ACTIVE
 IDENTITY_SCHEMA = "hepta.hia.agent.compiler-producer.v1"
 SELFHOST_SCALAR_SHARED_DELIVERY = "selfhost-scalar-shared-v1"
 SELFHOST_SCALAR_SHARED_EXECUTION = "selfhost-scalar-shared-execution-v1"
+SELFHOST_SCALAR_LEAF_DELIVERY = "selfhost-scalar-leaf-v1"
+SELFHOST_SCALAR_LEAF_EXECUTION = "selfhost-scalar-leaf-execution-v1"
 
 
 def _wire(value):
@@ -65,6 +66,8 @@ class SelfhostProducer:
         return description
 
     def backend_identity(self, worker_source_sha256):
+        # description() includes explicit delivery/execution selections and
+        # omits their defaults. The journal binds this exact selected identity.
         return sha256(_wire({"producer": self.description(),
                              "worker_source_sha256": worker_source_sha256})).hexdigest()
 
@@ -140,9 +143,15 @@ def compiler_producer_scope(manifest=None, manifest_sha256=None, *, delivery_pro
         raise ValueError("selfhost execution profile requires both compiler manifest and SHA256")
     if _ACTIVE.get() is not None:
         raise ValueError("a compiler producer is already selected in this worker scope")
-    producer = None if manifest is None else SelfhostProducer(manifest, manifest_sha256,
-                                                            delivery_profile=delivery_profile,
-                                                            execution_profile=execution_profile)
+    if manifest is None:
+        producer = None
+    elif delivery_profile == SELFHOST_SCALAR_LEAF_DELIVERY:
+        from .hia_compiler_leaf_producer import SelfhostLeafProducer
+        producer = SelfhostLeafProducer(manifest, manifest_sha256,
+            delivery_profile=delivery_profile, execution_profile=execution_profile)
+    else:
+        producer = SelfhostProducer(manifest, manifest_sha256,
+            delivery_profile=delivery_profile, execution_profile=execution_profile)
     token = _ACTIVE.set(producer)
     try:
         yield producer

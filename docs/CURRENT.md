@@ -5,9 +5,42 @@ Worker distribution. The ordinary PEP 517 wheel and editable hooks select that
 path when `hia.reference-wheel` is omitted or is explicitly `false`.
 The Python import API belongs to the explicitly selected reference profile.
 
+These interfaces belong to the proposed native source composition. The separate
+extended profile retains its hosted source contract and reference owners.
+
 This page describes the current interfaces and the evidence required to accept
 a release. It is not a successful-run receipt. A changed checkout requires its
 own matching construction, installation and execution records.
+
+## Current source composition
+
+This document describes the proposed composition of native candidate
+`b3ab7392cb1e4c833d94deca45d2e58bf9147f16`, main
+`1f42d962952a9ab76ac9d09be453d074e587b7fb`, and separately reviewed successors.
+It is not a receipt for a newly qualified merged release.
+
+The fixed catalog record, complete source authorities, installed resources,
+normal generation and independently frozen native/extended trees still require
+their own qualification. The extended distribution retains its hosted seed and
+source-contract domain. A native-only authority has no Python seed and cannot
+supply classic cold replay. Neither distribution can borrow the other's report.
+See [installed Agent profiles](HIA_AGENT_INSTALLED_CONTRACT_PROFILES.md).
+
+| Exact source | Completed bounded observation | Limit |
+| --- | --- | --- |
+| Hepta `208aaa493ddcb8f29aa8d2e64afe989eec9fd631` | 55 linked-function, proof, retained object/Agent and resource checks, zero skips | Single AArch64 ELF function relation; no target execution or whole ELF proof |
+| Hepta `a6f51265b222ef9491b5ef9b222d742d8ead0b91` | 87 source checks; its own 368 component calls and all 17 component conditions pass | Whole consumer and merged product require separate results |
+| Runtime `92241bbc2b2f18a6c246d4c80fc85857d7fa16cc` | Four targeted modes: 152, 142, 152 and 142 passes | 588 mode executions; not 588 distinct tests, all repository tests or actual Worker qualification |
+
+[B07 originals](https://github.com/TrillionniumFoundation/Hepta/tree/89d33d39a78383531f1b71c23b8fa02dc31d861c/docs/audit/evidence/arm64-linked-function-208aaa49),
+[A12-r2 originals](https://github.com/TrillionniumFoundation/Hepta/tree/bfac97c938198214162c07be62c1a1393e36268f/docs/audit/evidence/current-profile-owner-a12-r2-20261214-38b4)
+and [Runtime originals](https://github.com/TrillionniumFoundation/hepta-runtime/tree/956aaaaa91a3a80138197ea31a6662033b9f3a91/docs/audit/evidence/runtime-preflight-fixture-9224-20261214-38b4)
+remain bound to those exact sources.
+
+The successor B9 source gate reached its original 900-second deadline before all
+91 required tests completed. The four ordinary-entry tests passed, but the full
+source gate did not. Its later ordinary qualification was not started. These
+partial outcomes do not close either consumer or whole-product acceptance.
 
 ## Selected source and artifacts
 
@@ -151,3 +184,7 @@ That historical document does not identify the current release. Fixed
 fixtures and referenced oracle archives remain in the current source where
 their consumers require them. Complete release acceptance is determined from
 the matching records described above.
+
+The main branch's December 13 status narrative and all older observations are
+retained in the immutable [main source snapshot](https://github.com/TrillionniumFoundation/Hepta/blob/1f42d962952a9ab76ac9d09be453d074e587b7fb/docs/CURRENT.md).
+They do not qualify this source composition.

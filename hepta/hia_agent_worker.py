@@ -15,6 +15,9 @@ import sys
 import uuid
 
 from .hia_agent_contract import VERSION, installation_manifest
+from .hia_agent_contract_profile import (
+    EXTENDED, NATIVE_C703, installed_contract_profile, require_contract_profile,
+)
 from .hia_agent_store import AgentRejected, canonical_digest, decode_data, keys, wire
 from .hia_native_delivery import (
     RequestDeliveryObservation, guard_request_output, note_request_failure,
@@ -41,19 +44,42 @@ WORKER_OPTIONS = (
     ("selfhost-execution-profile", "store"),
 )
 
+EXTENDED_WORKER_OPTIONS = (
+    ("installation-manifest", "store_true"),
+    ("state-root", "store"),
+    ("artifact-root", "append"),
+    ("request-json-stdin", "store_true"),
+    ("expected-worker-sha256", "store"),
+    ("expected-backend-sha256", "store"),
+    ("expected-catalog-sha256", "store"),
+    ("native-helpers-manifest", "store"),
+    ("expected-native-helpers-sha256", "store"),
+    ("selfhost-compiler-manifest", "store"),
+    ("selfhost-compiler-sha256", "store"),
+    ("selfhost-delivery-profile", "store"),
+    ("selfhost-execution-profile", "store"),
+)
+
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    for name, action in WORKER_OPTIONS:
+    profile = installed_contract_profile()
+    options = WORKER_OPTIONS if profile == NATIVE_C703 else EXTENDED_WORKER_OPTIONS
+    for name, action in options:
         defaults = {"default": []} if action == "append" else {}
         parser.add_argument("--" + name, action=action, **defaults)
+    if profile == EXTENDED:
+        _add_extended_arguments(parser)
     present = sys.argv[1:] if argv is None else list(argv)
     from .hia_native_helpers import native_helpers_scope
     observation = None
     try:
         observation = RequestDeliveryObservation()
         with observation:
-            result = _startup(present, parser, native_helpers_scope)
+            if profile == NATIVE_C703:
+                result = _startup(present, parser, native_helpers_scope)
+            else:
+                result = _start_extended(parser, parser.parse_args(present), native_helpers_scope)
         if observation.origin is not None:
             return _unknown_request_exit(observation, None)
         return result
@@ -69,6 +95,134 @@ def main(argv=None):
         raise
 
 
+
+def _add_extended_arguments(parser):
+    from .hia_hosted_scalar_producer import (
+        PROFILES, PROOF_PROFILE, NATIVE_OWNER_PROFILE, CORE_NATIVE_OWNER_PROFILE,
+        JSON_CORE_NATIVE_OWNER_PROFILE, CORE_NATIVE_OWNER_PROFILES,
+        hosted_scalar_producer_scope,
+    )
+    parser.add_argument("--hosted-scalar-object-profile", choices=PROFILES)
+    parser.add_argument("--hosted-scalar-object-proof-profile", choices=(PROOF_PROFILE,))
+    parser.add_argument("--hosted-scalar-object-owner-profile",
+                        choices=(NATIVE_OWNER_PROFILE, *CORE_NATIVE_OWNER_PROFILES))
+    parser.add_argument("--hosted-scalar-object-lowering-manifest")
+    parser.add_argument("--hosted-scalar-object-lowering-manifest-sha256")
+    parser.add_argument("--hosted-scalar-object-container-manifest")
+    parser.add_argument("--hosted-scalar-object-container-manifest-sha256")
+    parser.add_argument("--hosted-scalar-object-core-admission-manifest")
+    parser.add_argument("--hosted-scalar-object-core-admission-manifest-sha256")
+    parser.add_argument("--hosted-scalar-object-json-decode-manifest")
+    parser.add_argument("--hosted-scalar-object-json-decode-manifest-sha256")
+    parser.add_argument("--hosted-scalar-object-json-canonical-manifest")
+    parser.add_argument("--hosted-scalar-object-json-canonical-manifest-sha256")
+    parser.add_argument("--hosted-scalar-object-packet-manifest")
+    parser.add_argument("--hosted-scalar-object-packet-manifest-sha256")
+    from .hia_typed_workspace_producer import (
+        PROFILE as TYPED_WORKSPACE_PROFILE, typed_workspace_producer_scope,
+    )
+    parser.add_argument("--typed-scalar-workspace-profile", choices=(TYPED_WORKSPACE_PROFILE,))
+    parser.add_argument("--typed-scalar-workspace-graph-manifest")
+    parser.add_argument("--typed-scalar-workspace-graph-manifest-sha256")
+    parser.add_argument("--typed-scalar-workspace-object-manifest")
+    parser.add_argument("--typed-scalar-workspace-object-manifest-sha256")
+    parser.add_argument("--typed-scalar-workspace-linker-manifest")
+    parser.add_argument("--typed-scalar-workspace-linker-manifest-sha256")
+
+def _start_extended(parser, args, native_helpers_scope):
+    require_contract_profile(EXTENDED)
+    from .hia_compiler_producer import compiler_producer_scope
+    from .hia_hosted_scalar_producer import (
+        NATIVE_OWNER_PROFILE, JSON_CORE_NATIVE_OWNER_PROFILE,
+        CORE_NATIVE_OWNER_PROFILES, hosted_scalar_producer_scope,
+    )
+    from .hia_typed_workspace_producer import typed_workspace_producer_scope
+    owner_fields = (args.hosted_scalar_object_owner_profile,
+        args.hosted_scalar_object_lowering_manifest, args.hosted_scalar_object_lowering_manifest_sha256,
+        args.hosted_scalar_object_container_manifest, args.hosted_scalar_object_container_manifest_sha256)
+    core_fields = (args.hosted_scalar_object_core_admission_manifest,
+                   args.hosted_scalar_object_core_admission_manifest_sha256)
+    json_fields = (args.hosted_scalar_object_json_decode_manifest,
+                   args.hosted_scalar_object_json_decode_manifest_sha256,
+                   args.hosted_scalar_object_json_canonical_manifest,
+                   args.hosted_scalar_object_json_canonical_manifest_sha256)
+    packet_fields = (args.hosted_scalar_object_packet_manifest,
+                     args.hosted_scalar_object_packet_manifest_sha256)
+    typed_fields = (args.typed_scalar_workspace_profile,
+        args.typed_scalar_workspace_graph_manifest,
+        args.typed_scalar_workspace_graph_manifest_sha256,
+        args.typed_scalar_workspace_object_manifest,
+        args.typed_scalar_workspace_object_manifest_sha256,
+        args.typed_scalar_workspace_linker_manifest,
+        args.typed_scalar_workspace_linker_manifest_sha256)
+    typed_selected = any(value is not None for value in typed_fields)
+    if typed_selected:
+        if not all(type(value) is str and value for value in typed_fields):
+            raise ValueError("typed workspace selection requires all seven operator fields")
+        other_selections = (
+            args.native_helpers_manifest, args.expected_native_helpers_sha256,
+            args.selfhost_compiler_manifest, args.selfhost_compiler_sha256,
+            args.selfhost_delivery_profile, args.selfhost_execution_profile,
+            args.hosted_scalar_object_profile, args.hosted_scalar_object_proof_profile,
+        ) + owner_fields + core_fields + json_fields + packet_fields
+        if any(value is not None for value in other_selections):
+            raise ValueError("typed workspace selection is exclusive with all other producer and helper selections")
+    if args.hosted_scalar_object_owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
+        if not all(type(value) is str and value for value in json_fields + packet_fields):
+            raise ValueError("native Core JSON ARM64 v3 requires all six JSON and packet manifest fields")
+    elif any(value is not None for value in json_fields + packet_fields):
+        raise ValueError("JSON and packet owner fields require the explicit native Core JSON ARM64 v3 profile")
+    if args.hosted_scalar_object_owner_profile in CORE_NATIVE_OWNER_PROFILES:
+        if not all(type(value) is str and value for value in core_fields):
+            raise ValueError("native Core ARM64 v2 requires both Core admission manifest fields")
+    elif any(value is not None for value in core_fields):
+        raise ValueError("Core admission manifest fields require the explicit native Core ARM64 v2 profile")
+    if any(value is not None for value in owner_fields):
+        if not all(type(value) is str and value for value in owner_fields):
+            raise ValueError("native ARM64 owner selection requires all five operator fields")
+        if args.hosted_scalar_object_profile is None:
+            raise ValueError("native ARM64 owner selection requires an explicit ARM object producer")
+    if args.hosted_scalar_object_proof_profile is not None and args.hosted_scalar_object_profile is None:
+        raise ValueError("hosted scalar object proof requires an explicit hosted scalar object producer")
+    if args.hosted_scalar_object_profile is not None and any(value is not None for value in (
+            args.native_helpers_manifest, args.expected_native_helpers_sha256,
+            args.selfhost_compiler_manifest, args.selfhost_compiler_sha256,
+            args.selfhost_delivery_profile, args.selfhost_execution_profile)):
+        raise ValueError("hosted scalar object selection is exclusive with native helpers and selfhost selections")
+    with (native_helpers_scope(args.native_helpers_manifest, args.expected_native_helpers_sha256,
+            arm64_object_owner=(owner_fields
+                if args.hosted_scalar_object_owner_profile == NATIVE_OWNER_PROFILE else None),
+            core_arm64_object_owner=(owner_fields + core_fields + (
+                    json_fields + packet_fields
+                    if args.hosted_scalar_object_owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE else ())
+                if args.hosted_scalar_object_owner_profile in CORE_NATIVE_OWNER_PROFILES else None),
+            typed_workspace_owner=(typed_fields if typed_selected else None)),
+          compiler_producer_scope(args.selfhost_compiler_manifest, args.selfhost_compiler_sha256,
+                                  delivery_profile=args.selfhost_delivery_profile,
+                                  execution_profile=args.selfhost_execution_profile),
+          hosted_scalar_producer_scope(args.hosted_scalar_object_profile,
+              proof_profile=args.hosted_scalar_object_proof_profile,
+              owner_profile=args.hosted_scalar_object_owner_profile,
+              lowering_manifest=args.hosted_scalar_object_lowering_manifest,
+              lowering_manifest_sha256=args.hosted_scalar_object_lowering_manifest_sha256,
+              container_manifest=args.hosted_scalar_object_container_manifest,
+              container_manifest_sha256=args.hosted_scalar_object_container_manifest_sha256,
+              core_admission_manifest=args.hosted_scalar_object_core_admission_manifest,
+              core_admission_manifest_sha256=args.hosted_scalar_object_core_admission_manifest_sha256,
+              json_decode_manifest=args.hosted_scalar_object_json_decode_manifest,
+              json_decode_manifest_sha256=args.hosted_scalar_object_json_decode_manifest_sha256,
+              json_canonical_manifest=args.hosted_scalar_object_json_canonical_manifest,
+              json_canonical_manifest_sha256=args.hosted_scalar_object_json_canonical_manifest_sha256,
+              packet_manifest=args.hosted_scalar_object_packet_manifest,
+              packet_manifest_sha256=args.hosted_scalar_object_packet_manifest_sha256),
+          typed_workspace_producer_scope(args.typed_scalar_workspace_profile,
+              graph_manifest=args.typed_scalar_workspace_graph_manifest,
+              graph_manifest_sha256=args.typed_scalar_workspace_graph_manifest_sha256,
+              object_manifest=args.typed_scalar_workspace_object_manifest,
+              object_manifest_sha256=args.typed_scalar_workspace_object_manifest_sha256,
+              linker_manifest=args.typed_scalar_workspace_linker_manifest,
+              linker_manifest_sha256=args.typed_scalar_workspace_linker_manifest_sha256)):
+        return _run(parser, args)
 
 def _startup(present, parser, scope):
     native = _pinned_request_startup(present, parser, scope)
@@ -166,6 +320,11 @@ def _check_store_options(parser, args):
 
 
 def _start(parser, args, binding):
+    require_contract_profile(NATIVE_C703)
+    if args.selfhost_delivery_profile not in (None, "selfhost-scalar-shared-v1"):
+        raise ValueError("selfhost delivery profile is outside the installed native-c703 contract")
+    if args.selfhost_execution_profile not in (None, "selfhost-scalar-shared-execution-v1"):
+        raise ValueError("selfhost execution profile is outside the installed native-c703 contract")
     args.pinned_native_store = getattr(binding, 'native_store', None)
     args.pinned_native_edit_query = getattr(binding, 'native_edit_query', None)
     args.pinned_native_candidate_import = getattr(binding, 'native_candidate_import', None)

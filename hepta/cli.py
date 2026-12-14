@@ -8,12 +8,54 @@ import subprocess
 import sys
 import tempfile
 from . import __version__
+from .hia_core_api import BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP
 HIA_AGENT_ACTIONS = ("capabilities", "catalog", "import-assembly", "render-assembly", "check-assembly", "verify", "inspect", "normalize", "build", "patch", "impact", "edit-query", "edit-apply", "edit-batch-query", "edit-batch-apply")
 
-HIA_BUILD_BACKENDS = ("auto", "native", "selfhost", "aarch64-direct",
-                      "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted")
-HIA_BUILD_TARGETS = ("x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu",
-                     "arm64-apple-macos13", "aarch64-linux-android")
+HIA_BUILD_BACKENDS = ("auto", *BUILD_BACKENDS)
+HIA_BUILD_TARGETS = BUILD_TARGETS
+
+def _default_build_backend():
+    """Read the fixed installation choice; no request can switch its profile."""
+    from .hia_agent_contract_profile import (
+        EXTENDED, NATIVE_C703, installed_contract_profile,
+    )
+    return {EXTENDED: "native", NATIVE_C703: "auto"}[installed_contract_profile()]
+
+
+def _validate_cli_build_selection(arguments):
+    """Admit the CLI selection before reading Core input or invoking helpers.
+
+    The ordinary build_core API retains its original explicit profiles. The
+    CLI also exposes the native distribution's auto route and the existing
+    explicitly pinned AArch64 development compiler. Neither route falls back.
+    """
+    _default_build_backend()  # Also detects a changed installed contract.
+    if arguments.backend == "auto":
+        if arguments.selfhost_manifest is not None or arguments.selfhost_manifest_sha256 is not None:
+            raise ValueError("selfhost compiler options require --backend selfhost")
+        if arguments.target != BUILD_TARGETS[0]:
+            raise ValueError("the selected backend requires target " + BUILD_TARGETS[0])
+        if arguments.kind not in {"object", "shared"}:
+            raise ValueError("auto accepts object or verified shared emission only")
+        if arguments.kind == "object" and arguments.target_isa is not None:
+            raise ValueError("--target-isa requires --backend auto --kind shared")
+        if arguments.kind == "shared" and arguments.target_isa not in {"native", "sse2", "avx2", "avx512"}:
+            raise ValueError("verified shared emission requires an explicit supported ISA")
+        return arguments.target
+    if arguments.backend == "selfhost" and arguments.target == BUILD_TARGETS[1]:
+        if arguments.selfhost_manifest is None or arguments.selfhost_manifest_sha256 is None:
+            raise ValueError("selfhost requires manifest and manifest_sha256")
+        if arguments.kind != "object" or arguments.target_isa is not None:
+            raise ValueError("pinned AArch64 development selfhost accepts scalar ELF objects only")
+        return arguments.target
+    from .hia_core_api import _validate_build_selection
+    return _validate_build_selection(
+        backend=arguments.backend, kind=arguments.kind, target=arguments.target,
+        linker="cc" if arguments.backend == "native" else None,
+        manifest=arguments.selfhost_manifest,
+        manifest_sha256=arguments.selfhost_manifest_sha256,
+    )
+
 
 def _require_hosted_aarch64_cli_selection():
     """Retain the explicit hosted CLI profile's native-selector boundary."""
@@ -25,6 +67,8 @@ def _require_hosted_aarch64_cli_selection():
 
 def agent_capabilities():
     """Describe the Core-only hosted entry, not whole native closure."""
+    from .hia_agent_contract_profile import EXTENDED, installed_contract_profile
+    extended_contract = installed_contract_profile() == EXTENDED
     return {
         "schema": "hepta.hia.agent-entry.v1",
         "entry": "hia", "audience": "ai-agent", "language_core": "HIA",
@@ -32,8 +76,12 @@ def agent_capabilities():
         "high_level_hepta": "removed",
         "high_level_source_required": False,
         "inputs": ["standalone-hia-json", "explicit-hia-assembly"],
-        "build": {"backend": "auto", "kind": "object",
-                  "target": "x86_64-unknown-linux-gnu", "fallback": False,
+        "build": {"backend": _default_build_backend(), "kind": "object",
+                  "target": BUILD_TARGETS[0], "fallback": False,
+                  "target_choices": list(BUILD_TARGETS),
+                  "native_cli_emission_targets": [BUILD_TARGETS[0]],
+                  "hosted_arm_object_targets": list(BUILD_TARGETS[1:]),
+                  "arm_objects_require_no_native_helpers": True,
                   "available_backends": list(HIA_BUILD_BACKENDS),
                   "available_kinds": ["object", "shared"],
                   "auto_object": "selfhost native object from bounded raw Core input; no direct-emitter fallback",
@@ -52,9 +100,12 @@ def agent_capabilities():
                                           "max_parameters": 6, "max_operations": 64,
                                           "kind": "object", "self_hosted": False,
                                           "native_execution_qualified": False,
-                                          "mcp_producer_available": False},
+                                          "mcp_producer_available": extended_contract,
+                                          "mcp_selection": "administrator --hosted-scalar-object-profile",
+                                          "mcp_default_selected": False,
+                                          "mcp_evaluate_adopt_supported": False},
                   "selfhost": {"input": "bounded primitive Core v8/v9 with scalar exports",
-                               "selection": "explicit compiler manifest and SHA256",
+                               "selection": "auto uses the installed native owner; selfhost requires explicit compiler manifest and SHA256",
                                "runtime": "Linux x86-64 sealed native executable",
                                "output_targets": ["x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu"],
                                "aarch64_scope": "explicit development cross compiler, scalar ELF object; no installation qualification",
@@ -108,9 +159,10 @@ def _reference_hia_main(argv=None, *, package_discovery=False):
         if action in {"import-assembly", "render-assembly", "normalize", "build", "patch", "edit-query", "edit-apply", "edit-batch-query", "edit-batch-apply"}:
             command.add_argument("--output", "-o", required=action=="build")
         if action=="build":
-            command.add_argument("--backend", choices=HIA_BUILD_BACKENDS, default="auto")
+            command.add_argument("--backend", choices=HIA_BUILD_BACKENDS, default=_default_build_backend())
             command.add_argument("--kind", choices=["object", "shared"], default="object")
-            command.add_argument("--target", choices=HIA_BUILD_TARGETS, default="x86_64-unknown-linux-gnu")
+            command.add_argument("--target", choices=HIA_BUILD_TARGETS, default=BUILD_TARGETS[0],
+                                 help=BUILD_TARGET_HELP)
             command.add_argument("--selfhost-manifest", help="Operator-selected native compiler manifest")
             command.add_argument("--selfhost-manifest-sha256", help="Exact operator pin for that manifest")
             command.add_argument("--target-isa", choices=["native", "sse2", "avx2", "avx512"],
@@ -139,9 +191,12 @@ def _reference_hia_main(argv=None, *, package_discovery=False):
                 args.target_isa = "native"
         elif args.target_isa is not None:
             parser.error("--target-isa requires --backend auto --kind shared")
-        if args.target == "aarch64-unknown-linux-gnu" and args.backend not in {"selfhost", "aarch64-direct"}:
+        if (_default_build_backend() == "auto" and args.target == "aarch64-unknown-linux-gnu"
+                and args.backend not in {"selfhost", "aarch64-direct"}):
             parser.error("--target aarch64-unknown-linux-gnu requires --backend selfhost or aarch64-direct")
     try:
+        if args.hia_action == "build":
+            _validate_cli_build_selection(args)
         if args.hia_action=="capabilities":
             from .hia_cli_discovery_selection import selected_json
             selected = selected_json(1, package_default=package_discovery)
@@ -253,9 +308,9 @@ def _reference_hia_main(argv=None, *, package_discovery=False):
                 result = build_core(program, args.output, backend=args.backend,
                     kind=args.kind, target=args.target)
             else:
-                from .hia_program_native import build_program_machine
-                result = build_program_machine(program, args.output, kind=args.kind,
-                    linker='cc', target=args.target)
+                from .hia_core_api import build_core
+                result = build_core(program, args.output, backend=args.backend,
+                    kind=args.kind, linker='cc', target=args.target)
             output_json(result)
             return 0 if result.get('ok') is True else 1
         if args.hia_action == 'impact':

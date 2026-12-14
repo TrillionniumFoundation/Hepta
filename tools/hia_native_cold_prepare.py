@@ -28,6 +28,12 @@ def main():
     source = args.source.resolve(strict=True)
     if source != Path(__file__).resolve().parents[1]:
         raise ValueError("preparation must run from the selected source directory")
+    sys.path.insert(0, str(source))
+    from hepta import hia_agent_contract_profile as contract_profile
+    if Path(contract_profile.__file__).resolve(strict=True).parents[1] != source:
+        raise ValueError("native construction profile must belong to the selected source")
+    if contract_profile.installed_contract_profile() != contract_profile.NATIVE_C703:
+        raise ValueError("native default construction requires the fixed native-c703-v1 profile")
     output = args.output
     env = os.environ.copy()
     for name in ("PYTHONPATH", "PYTHONHOME"):
@@ -75,7 +81,6 @@ def main():
     def write_json(path, value):
         path.write_text(json.dumps(value, indent=2) + "\n")
     try:
-        sys.path.insert(0, str(source))
         module("release-source-dependencies", "tools.hia_native_release_dependencies", ["--check-source-files"])
         from tools.hia_native_worker_source_authority import load_native_source_authority, _object
         from tools.generate_hia_cold_toolchain_build import generate, encode_metadata, phase_sources, AUTHORITY, RECIPE, POST_RECIPE, BUNDLE_RECIPE

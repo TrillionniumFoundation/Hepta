@@ -55,11 +55,14 @@ copy their actual returned values and administrator pins.
 ## Native and host boundaries
 
 The selfhosted compiler admits a documented bounded assembly profile. The native
-stdio application currently supports only capabilities, verification and compile
+stdio application implements `capabilities`, `verify`, `compile`, `render-assembly`,
+`assemble` and `check-assembly`
 with explicit flat/ELF/executable build profiles. That is not native Agent editing
 or persistence. Hosted authoring, artifact capture, JSON transport, hashing,
 authorization, SQLite and durable recovery remain host-owned until independently
-replaced and qualified.
+replaced and qualified. See the repository reference
+[HIA-native Agent stdio entry](HIA_AGENT_STDIO_NATIVE.md) for the command-specific
+input/output and profile contracts.
 
 The installed package carries this actual discovery document as a source-bound
 resource. Missing resources or an altered administrator source identity must not

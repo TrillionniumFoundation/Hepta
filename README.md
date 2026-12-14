@@ -7,9 +7,10 @@ header; structured Core retains its versioned primitive or composite schema.
 Source files use `.hepta`, with `.core.hepta` for paired JSON projections.
 The `hia` command and `hepta.hia.*` wire schemas retain their names.
 
-The Linux x86-64 source release is built by HIA programs. HIA owns parsing,
+The native Linux x86-64 implementation includes HIA programs for parsing,
 verification, lowering, object and executable construction, source inventories,
-release packaging, Store and Worker policies, and build admission. The retained
+release packaging, Store and Worker policies, and build admission within their
+explicit domains. Complete release acceptance requires the matching gates below. The retained
 assembly adapters supply bounded operating-system and machine-call mechanisms.
 Their exact bytes are source-bound with the HIA programs that use them.
 
@@ -17,6 +18,20 @@ Their exact bytes are source-bound with the HIA programs that use them.
 read its matching acceptance evidence. A source manifest or an earlier
 successful build does not qualify a changed checkout. Component results and complete release acceptance
 have separate scopes.
+
+## Fixed installation profiles
+
+The canonical native distribution uses `native-c703-v1`. The separate
+`agent-extended-v1` reference distribution preserves the main branch's Typed,
+scalar-leaf and finite ARM interfaces. Each distribution has a fixed installed
+catalog and its own source contract, installation and qualification. The profile
+is chosen during construction; a tool request cannot switch it. See
+[installed Agent contract profiles](docs/HIA_AGENT_INSTALLED_CONTRACT_PROFILES.md).
+
+This source composition awaits its own complete generation and release
+acceptance. Earlier component or platform results retain their original source
+identities. The extended distribution retains its declared hosted seed and
+reference owners; it does not establish a wholly HIA-native product.
 
 ## Use an installed release
 
@@ -179,3 +194,68 @@ validation has a narrower, separately selected model. Finite native tests,
 source closure and byte fixed points do not prove the entire language, hardware
 ISA or physical execution environment sound. Unsupported input, unknown proof,
 expired budget and unconfirmed process termination remain explicit failures.
+
+## Extended reference interfaces
+
+The explicit `agent-extended-v1` reference distribution exposes a Python-hosted
+`hia` bridge. An explicitly selected
+[two-image HIA CLI owner](docs/HIA_NATIVE_CLI_CONTROL_RECOVERY_20261111.md)
+now controls all fifteen actions, argument/help/error presentation, sequencing
+and current selfhost-build selection. Semantic action bodies, file policy and
+successful JSON presentation remain named foreign owners; this is not a
+standalone wholly native CLI.
+The independently built
+HIA-native stdio application supports `capabilities`, `verify`, `compile`,
+`render-assembly`, direct HIA-source `assemble`, `check-assembly`, and `catalog` on
+Linux x86-64 without Python at runtime; see [native stdio](docs/HIA_AGENT_STDIO_NATIVE.md).
+The ordinary `hia build --backend selfhost` route can explicitly select an
+operator-pinned HIA compiler for bounded primitive Core v8 ELF objects. Its
+native frontend and code generator execute without the Python emitter or an
+external linker; the CLI, admission and publication bridge remain hosted.
+See [native compiler selection and its supported profile](docs/HIA_PROGRAM_SELFHOST_BUILD.md).
+The separate [native patch application](docs/HIA_CORE_PATCH_CLI.md) performs
+snapshot-bound edits with native whole-Core checks of both base and candidate.
+The [native patch-result application](docs/HIA_CORE_PATCH_RESULT_CLI.md) also
+constructs the complete diagnostic bytes. Its explicit ordinary Agent route
+consumes and stores opaque payload bytes, preserving the existing request journal.
+An explicitly selected [native nominal type session](docs/HIA_COMPOSITE_TYPES_NATIVE.md)
+owns declaration checks, generic binding, finite layouts and partial-record
+obligations for all four composite versions, source-level returned-loan origins,
+parameter admission and task-protocol checks. A separately selected
+[native task-helper generator](docs/HIA_TASK_HELPERS_NATIVE.md) constructs the
+complete start, poll, cancel, join and close Core functions. The selected
+[complete function bundle](docs/HIA_COMPOSITE_FUNCTION_NATIVE_DESIGN.md) owns
+nominal SSA/CFG, record/enum/partial/task operations, terminators and generated
+entry-name loan binding in HIA. The [complete selected nominal route](docs/HIA_COMPOSITE_NATIVE_INTEGRATION.md)
+also moves constructor admission, ordered signatures, complete function/helper
+aggregation, late limits, exports and primitive schema selection into HIA.
+Its five explicit owners use eleven images; the surrounding bridge retains
+foreign-object and packet custody. Within this extended distribution, the default route and durable Agent retain
+their hosted owners; the canonical native distribution is qualified separately. Native normalization preserves the existing primitive Core recheck.
+An explicitly selected [native worker request kernel](docs/HIA_WORKER_REQUEST_NATIVE.md)
+owns ordinary JSON, finite binary64 canonical bytes, request digests and envelope
+admission while preserving the existing service's durable request identity.
+An explicit [native journal owner](docs/HIA_AGENT_JOURNAL_NATIVE.md) supplies
+reservation, replay, conflict and unknown decisions and canonical response/cost
+instructions; SQLite durability and tool effects retain their existing owners.
+The [pinned helper bundle](docs/HIA_NATIVE_HELPER_WORKER.md) selects existing
+kernels and that journal through ordinary worker callers. Selected
+[execution budgets](docs/HIA_EXECUTION_BUDGET_NATIVE.md) preserve the original
+SQLite accounting and unknown-outcome fencing. Selected
+[candidate attempt budgets](docs/HIA_CANDIDATE_BUDGET_NATIVE.md) preserve the
+original context counter, request replay and committed charges. Selected
+[slot and lease state](docs/HIA_SLOT_LEDGER_NATIVE.md) also owns adoption's
+evaluation-completion, outcome and net-benefit decisions, while the existing
+store retains SQLite effects, receipt binding and request replay. Selected
+[retirement state](docs/HIA_RETIREMENT_STATE_NATIVE.md) owns release decisions
+while the original process retains actual foreign resources and system calls.
+The separate [native release installer](docs/HIA_RELEASE_INSTALL_NATIVE.md)
+checks and publishes a bounded immutable release from an operator-pinned bundle.
+It does not select the active worker or replace the service journal.
+The [native release selector](docs/HIA_RELEASE_SELECTION_NATIVE.md) verifies
+installed release bytes and provides explicit status, compare-and-swap
+activation and previous-release rollback. Its durable selection is independent
+of the ordinary worker; default service migration remains open.
+Full native Agent editing/persistence, modules/build, runtime and installation
+acceptance are still open. No interpreter, Rust or LLVM fallback is selected by
+the Agent entry. Standalone Core research backends remain explicitly scoped.

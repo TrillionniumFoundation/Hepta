@@ -17,7 +17,7 @@ import unittest
 
 from hepta.hia_program import verify_program, native_verified_program_scope
 from hepta.hia_program_runtime import execute_program, HIAProgramTrap
-from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct
+from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct_with_native_inputs
 from tests.hia_aarch64_direct_emulator import A64Emulator, EmulatedAbort
 from tests.test_hia_program_native import minimal_document
 
@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class A64InputIdentityControls(unittest.TestCase):
     def test_input_execution_is_separate_from_declared_source_identity(self):
-        image = emit_program_aarch64_direct(verify_program(minimal_document()))
+        image = emit_program_aarch64_direct_with_native_inputs(verify_program(minimal_document()))
         route = json.loads(image.input_execution_bytes)
         self.assertIs(type(image.input_execution_bytes), bytes)
         self.assertEqual(route["profile"], "hia.primitive-input-execution.v1")
@@ -47,7 +47,7 @@ class A64InputIdentityControls(unittest.TestCase):
             return checked
         with native_verified_program_scope(other_admission):
             with self.assertRaisesRegex(ValueError, "admission callable"):
-                emit_program_aarch64_direct(checked)
+                emit_program_aarch64_direct_with_native_inputs(checked)
         self.assertEqual(called, [])
 
     def test_actual_checker_source_drift_is_refused_in_a_fresh_process(self):
@@ -55,15 +55,15 @@ class A64InputIdentityControls(unittest.TestCase):
 import json,pathlib,sys
 sys.path.insert(0,sys.argv[1])
 from hepta.hia_program import verify_program
-from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct
+from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct_with_native_inputs
 from hepta.hia_loaded_source import VerifiedSourceRejected
 checked=verify_program(json.loads(sys.argv[3]))
-first=emit_program_aarch64_direct(checked)
+first=emit_program_aarch64_direct_with_native_inputs(checked)
 path=pathlib.Path(sys.argv[1])/"hepta"/sys.argv[2]
 with path.open("ab") as handle:
     handle.write(b"\n# drift after executing the admitted checker\n")
 try:
-    emit_program_aarch64_direct(checked)
+    emit_program_aarch64_direct_with_native_inputs(checked)
 except VerifiedSourceRejected as error:
     assert "source changed" in str(error),str(error)
     print(json.dumps({"source":sys.argv[2],"rejected":True,
@@ -95,7 +95,7 @@ class A64RecursiveResourceControls(unittest.TestCase):
     def setUpClass(cls):
         cls.checked = verify_program((ROOT / "examples/hia_recursive_chain/core_v7.hepta").read_bytes())
         cls.functions = {fn["name"]: fn for fn in cls.checked.as_dict()["functions"]}
-        cls.image = emit_program_aarch64_direct(cls.checked)
+        cls.image = emit_program_aarch64_direct_with_native_inputs(cls.checked)
         cls.runner = A64Emulator(cls.image.object_bytes)
 
     def compare(self, name, args, *, failure=None):
@@ -148,7 +148,7 @@ class A64ReturnedLoanControls(unittest.TestCase):
         name, = checked.as_dict()["exports"]
         fn = next(fn for fn in checked.as_dict()["functions"] if fn["name"] == name)
         oracle = execute_program(checked, name, arguments, allocation_fail_at=failure)
-        image = emit_program_aarch64_direct(checked)
+        image = emit_program_aarch64_direct_with_native_inputs(checked)
         actual = A64Emulator(image.object_bytes).call(
             name, arguments, fn["returns"][0], fail_alloc_on=failure)
         self.assertEqual(actual["result"], oracle["result"])
@@ -192,7 +192,7 @@ class A64ShippingSHA256Controls(unittest.TestCase):
             document = checked.as_dict()
             document["exports"] = ["digest"]
             checked = verify_program(document)
-            image = emit_program_aarch64_direct(checked)
+            image = emit_program_aarch64_direct_with_native_inputs(checked)
             runner = A64Emulator(image.object_bytes)
             for byte, length in cases:
                 digest = sha256(bytes([byte]) * length).digest()
