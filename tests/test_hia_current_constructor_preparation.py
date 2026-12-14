@@ -2251,5 +2251,397 @@ class CurrentProfileOperationLifetimeSourceTests(unittest.TestCase):
         self.assertIsNone(owners[0].selected)
 
 
+
+class CurrentSourceGenerationConstructionSourceTests(unittest.TestCase):
+    """One real initializer construction; no new native qualification is implied."""
+
+    @staticmethod
+    def _observe(input_type, read=None):
+        import sys
+        from tools import hia_current_prepare_c6_source_generation_binding as binding
+        owners, roots, calls = [], [], {"predecessors": 0, "capture": 0}
+        def observe(frame, event, argument):
+            if event == "return" and frame.f_code is binding._SourceGenerationOwner.__init__.__code__:
+                owners.append(frame.f_locals["self"])
+            if event == "return" and frame.f_code is replay.RootInputs.__init__.__code__:
+                value = frame.f_locals["self"]
+                if hasattr(value, "source_generation") and hasattr(value, "expected"):
+                    roots.append(value)
+            if event == "call" and frame.f_code is generation.source_predecessors.__code__:
+                calls["predecessors"] += 1
+            if event == "call" and frame.f_code is generation.capture_source_generation.__code__:
+                calls["capture"] += 1
+        old = sys.getprofile()
+        value = error = None
+        sys.setprofile(observe)
+        try:
+            try:
+                value = input_type(current.ROOT, read)
+            except ValueError as caught:
+                error = caught
+        finally:
+            sys.setprofile(old)
+        return {"value": value, "error": error, "owners": owners,
+                "roots": roots, "calls": calls}
+
+    @classmethod
+    def setUpClass(cls):
+        from tools import hia_current_prepare_c6_source_generation_binding as binding
+        cls.binding = binding
+        cls.actual = cls._observe(binding.CurrentPrepareSourceGenerationInputs)
+        if len(cls.actual["roots"]) != 1 or len(cls.actual["owners"]) != 1:
+            raise AssertionError("actual initializer did not reach its one complete component")
+        selected = cls.actual["roots"][0]
+        physical = binding.physical_evidence
+        record = physical._REPORT_VALUE
+        cls.report_binding_matches = (
+            record["source_binding"] == selected.record()
+            and record["observer"] == replay.pin(selected.read(replay.OBSERVER))
+            and record["binding"] == replay.pin(selected.read(replay.SELF))
+            and record["retained_constructor"] == replay.ENGINE_PIN
+            and record["component_constructor"] == replay.COMPONENT_CONSTRUCTOR_PIN)
+
+    def _check_outcome(self, observed):
+        if self.report_binding_matches:
+            self.assertIsNone(observed["error"])
+            self.assertIsNotNone(observed["value"])
+            observed["value"].verify()
+        else:
+            # A producer source has no receipt from its own future native run.
+            # Its real construction is still exercised, and the original
+            # consumer must refuse the earlier report at the unchanged guard.
+            self.assertIs(type(observed["error"]), ValueError)
+            self.assertRegex(str(observed["error"]),
+                "complete current source author or construction binding differs$")
+            self.assertIsNone(observed["value"])
+        self.assertTrue(all(owner.is_closed() for owner in observed["owners"]))
+
+    @staticmethod
+    def _retained_selector_source(binding):
+        from hashlib import sha256
+        raw = binding.EXECUTED_SOURCE.decode()
+        begin = raw.index("\ndef _default_physical_callback(")
+        end = raw.index("\ndef _input_class():", begin)
+        raw = raw[:begin] + raw[end:]
+        edits = (
+            ("from copy import deepcopy\n", ""),
+            ("from types import FunctionType, MethodType", "from types import FunctionType"),
+            ("from tools import hia_native_final_release_prepare as _ordinary_release\n", ""),
+            ("'_source_generation_owner.predecessors(self.read, _author_memo=_source_author_memo)'",
+             "'generation.source_predecessors(self.read, _author_memo=_source_author_memo)'"),
+            ("'_source_generation_owner.checked_record(self.read, _author_memo=_source_author_memo)'",
+             "'physical_evidence.checked_record(self.read, _author_memo=_source_author_memo)'"),
+            ("'_source_generation_owner.capture(self.read, selection, _author_memo=_source_author_memo)'",
+             "'generation.capture_source_generation(self.read, selection, _author_memo=_source_author_memo)'"),
+            ("            owner = None\n", ""),
+            ("                owner = _SourceGenerationOwner(self, memo, read_argument=read)\n", ""),
+            ("                private = dict(original.__globals__, _source_author_memo=memo,\n"
+             "                               _source_generation_owner=owner)",
+             "                private = dict(original.__globals__, _source_author_memo=memo)"),
+            ("                require(owner.phase in (\"captured\", \"legacy-captured\"),\n"
+             "                        \"complete source-generation initializer did not finish its original phases\")\n", ""),
+            ("                try:\n"
+             "                    if owner is not None:\n"
+             "                        owner.close()\n"
+             "                finally:\n"
+             "                    memo.close()",
+             "                memo.close()"),
+        )
+        for before, after in edits:
+            if raw.count(before) != 1:
+                raise AssertionError("complete retained selector inverse is not unique")
+            raw = raw.replace(before, after, 1)
+        result = raw.encode()
+        if len(result) != 5067 or sha256(result).hexdigest() != \
+                "bd1df4d0e8e913654ce9cade6108a2fa5fadfe8bc3d4b005c150ccf5a980811e":
+            raise AssertionError("complete original selector bytes changed")
+        return result
+
+    def _warm(self):
+        reader = self.binding.previous.CurrentPrepareInputs(current.ROOT)
+        memo = generation._SourceAuthorMemo()
+        owner = self.binding._SourceGenerationOwner(reader, memo)
+        try:
+            owner.predecessors(reader.read, _author_memo=memo)
+        except BaseException:
+            try:
+                owner.close()
+            finally:
+                memo.close()
+            raise
+        self.assertEqual(owner.mode, "shared")
+        return reader, memo, owner
+
+    def _close(self, memo, owner):
+        try:
+            if not owner.is_closed():
+                owner.close()
+        finally:
+            if not memo.is_closed():
+                memo.close()
+
+    def test_actual_initializer_owns_one_derivation_and_one_complete_component(self):
+        self._check_outcome(self.actual)
+        owner, selected = self.actual["owners"][0], self.actual["roots"][0]
+        self.assertEqual(self.actual["calls"], {"predecessors": 1, "capture": 1})
+        self.assertEqual((owner.mode, owner.component_builds, owner.predecessor_adoptions),
+                         ("shared", 1, 1))
+        self.assertIsNone(owner.component)
+        self.assertIsNone(owner.partial)
+        self.assertIsNone(owner._component_owners)
+        self.assertIsNone(owner._evidence_namespace)
+        self.assertIsNone(owner.default_callback)
+        value = selected.record()
+        self.assertFalse(value["native_execution_claimed"])
+        self.assertFalse(value["historical_qualification_transferred"])
+        self.assertFalse(value["serialized_evidence_is_execution_authority"])
+        selected.verify()
+
+    def test_complete_retained_selector_and_original_component_body_are_reversible(self):
+        import ast
+        from hashlib import sha256
+        original = self._retained_selector_source(self.binding)
+        ast.parse(original)
+        raw = replay.EXECUTED_SOURCE.decode()
+        changes = (
+            ("    def __init__(self, read=None, *, _author_memo=None, _source_owner=None):\n"
+             "        if _source_owner is not None:\n"
+             "            from tools import hia_current_prepare_c6_source_generation_binding as source_binding\n"
+             "            require(type(_source_owner) is source_binding._SourceGenerationOwner,\n"
+             "                    \"one explicit current source-generation construction is required\")\n"
+             "            _source_owner._component_start(_author_memo)\n"
+             "        self.take =",
+             "    def __init__(self, read=None, *, _author_memo=None):\n"
+             "        self.take ="),
+            ("            if _source_owner is None:\n"
+             "                self.native_predecessors, self.native_reference = generation.source_predecessors(\n"
+             "                    self.read, _author_memo=memo)\n"
+             "            else:\n"
+             "                self.native_predecessors, self.native_reference = _source_owner.component_predecessors(\n"
+             "                    self, memo)",
+             "            self.native_predecessors, self.native_reference = generation.source_predecessors(\n"
+             "                self.read, _author_memo=memo)"),
+        )
+        for before, after in changes:
+            self.assertEqual(raw.count(before), 1)
+            raw = raw.replace(before, after, 1)
+        self.assertEqual(len(raw.encode()), 57306)
+        self.assertEqual(sha256(raw.encode()).hexdigest(),
+                         "3b9ea916be7400d033b4a0102baca9014ab43e664fe7c645d2896ccc6e7505c3")
+        ast.parse(raw)
+        for module in (self.binding, replay):
+            self.assertEqual(outer._checked_ndu_module(
+                module, lambda name: (current.ROOT / name).read_bytes()), module.EXECUTED_SOURCE)
+
+    def test_external_callback_retains_the_whole_original_order_and_result(self):
+        from types import CodeType, FunctionType
+        original = self._retained_selector_source(self.binding)
+        compiled = compile(original, self.binding.__file__, "exec",
+                           dont_inherit=True, optimize=__import__("sys").flags.optimize)
+        codes = [code for code in compiled.co_consts
+                 if type(code) is CodeType and code.co_name == "_input_class"]
+        self.assertEqual(len(codes), 1)
+        reference_type = FunctionType(codes[0], vars(self.binding))()
+        actual_reads, reference_reads = [], []
+        def actual_read(name):
+            actual_reads.append(name)
+            return (current.ROOT / name).read_bytes()
+        def reference_read(name):
+            reference_reads.append(name)
+            return (current.ROOT / name).read_bytes()
+        actual = self._observe(self.binding.CurrentPrepareSourceGenerationInputs, actual_read)
+        reference = self._observe(reference_type, reference_read)
+        self._check_outcome(actual)
+        self._check_outcome(reference)
+        self.assertEqual(actual_reads, reference_reads)
+        self.assertEqual(actual["calls"], reference["calls"])
+        self.assertEqual(actual["calls"]["predecessors"], 2)
+        self.assertEqual(actual["calls"]["capture"], 2 if self.report_binding_matches else 1)
+        self.assertEqual(len(actual["owners"]), 1)
+        self.assertEqual(actual["owners"][0].mode, "legacy")
+        self.assertEqual(actual["owners"][0].component_builds, 0)
+        self.assertEqual(actual["roots"][0].record(), reference["roots"][0].record())
+
+    def test_second_actual_initializer_has_an_independent_closed_owner_and_capture(self):
+        other = self._observe(self.binding.CurrentPrepareSourceGenerationInputs)
+        self._check_outcome(other)
+        self.assertEqual(other["calls"], {"predecessors": 1, "capture": 1})
+        self.assertIsNot(self.actual["owners"][0], other["owners"][0])
+        self.assertIsNot(self.actual["roots"][0], other["roots"][0])
+        self.assertIsNot(self.actual["owners"][0].memo, other["owners"][0].memo)
+        self.assertIsNot(self.actual["roots"][0].constructor_inputs.physical,
+                         other["roots"][0].constructor_inputs.physical)
+        self.assertEqual(self.actual["roots"][0].record(), other["roots"][0].record())
+
+    def test_closed_owner_cannot_supply_predecessors_inputs_or_captured_data(self):
+        owner = self.actual["owners"][0]
+        read = owner.reader.read
+        operations = (
+            lambda: owner.predecessors(read, _author_memo=owner.memo),
+            lambda: owner.checked_record(read, _author_memo=owner.memo),
+            lambda: owner.component_inputs(read, _author_memo=owner.memo),
+            lambda: owner.component_predecessors(self.actual["roots"][0], owner.memo),
+            lambda: owner.capture(read, {}, _author_memo=owner.memo),
+        )
+        for operation in operations:
+            with self.subTest(operation=operations.index(operation)):
+                with self.assertRaisesRegex(ValueError,
+                        "source-generation construction is closed or failed"):
+                    operation()
+
+    def test_manifest_guard_still_precedes_the_actual_component_constructor(self):
+        reader, memo, owner = self._warm()
+        physical = self.binding.physical_evidence
+        try:
+            self.assertEqual(owner.component_builds, 0)
+            with patch.object(physical, "_manifest_raw", physical._manifest_raw + b"\n"):
+                with self.assertRaisesRegex(ValueError,
+                        "complete c6 evidence manifest or actual consumer differs"):
+                    owner.checked_record(reader.read, _author_memo=memo)
+            self.assertEqual((owner.component_builds, owner.predecessor_adoptions), (0, 0))
+            self.assertTrue(owner.failed)
+        finally:
+            self._close(memo, owner)
+        self.assertTrue(owner.is_closed())
+
+    def test_loaded_component_method_mutations_refuse_before_any_factory(self):
+        reader, memo, owner = self._warm()
+        calls = []
+        def changed(*args, **kwargs):
+            calls.append((args, kwargs))
+        try:
+            for name in ("__init__", "read", "verify"):
+                with self.subTest(method=name):
+                    with patch.object(replay.RootInputs, name, changed):
+                        with self.assertRaisesRegex(ValueError,
+                                "complete source-generation class/function/namespace changed"):
+                            owner.checked_record(reader.read, _author_memo=memo)
+                    self.assertEqual(calls, [])
+                    self.assertEqual(owner.component_builds, 0)
+                    owner._verify()
+        finally:
+            self._close(memo, owner)
+
+    def test_default_callback_mutation_and_foreign_component_owner_refuse(self):
+        reader, memo, owner = self._warm()
+        original = reader.take.__defaults__
+        try:
+            reader.take.__defaults__ = (None,)
+            with self.assertRaisesRegex(ValueError,
+                    "retained default physical callback identity changed"):
+                owner.checked_record(reader.read, _author_memo=memo)
+            self.assertEqual(owner.component_builds, 0)
+        finally:
+            reader.take.__defaults__ = original
+            self._close(memo, owner)
+        with self.assertRaisesRegex(ValueError,
+                "one explicit current source-generation construction is required"):
+            replay.RootInputs(_source_owner=object())
+
+    def test_mutable_predecessor_data_refuses_before_component_construction(self):
+        reader, memo, owner = self._warm()
+        name = next(iter(owner.predecessors_value))
+        before = owner.predecessors_value[name]
+        try:
+            owner.predecessors_value[name] = before + b"\n"
+            with self.assertRaisesRegex(ValueError,
+                    "complete source-generation predecessor data changed"):
+                owner.checked_record(reader.read, _author_memo=memo)
+            self.assertEqual(owner.component_builds, 0)
+        finally:
+            owner.predecessors_value[name] = before
+            self._close(memo, owner)
+
+    def test_original_callback_exception_closes_owner_and_memo_without_partial_output(self):
+        import sys
+        owners = []
+        physical = self.binding.physical_evidence
+        def read(name):
+            if name == physical.MANIFEST:
+                raise RuntimeError("finite original physical-manifest callback refusal")
+            return (current.ROOT / name).read_bytes()
+        def observe(frame, event, argument):
+            if event == "return" and frame.f_code is self.binding._SourceGenerationOwner.__init__.__code__:
+                owners.append(frame.f_locals["self"])
+        old = sys.getprofile()
+        sys.setprofile(observe)
+        try:
+            with self.assertRaisesRegex(RuntimeError,
+                    "^finite original physical-manifest callback refusal$"):
+                self.binding.CurrentPrepareSourceGenerationInputs(current.ROOT, read)
+        finally:
+            sys.setprofile(old)
+        self.assertEqual(len(owners), 1)
+        self.assertTrue(owners[0].is_closed())
+        self.assertTrue(owners[0].memo.is_closed())
+        self.assertEqual(owners[0].mode, "legacy")
+        self.assertTrue(owners[0].failed)
+        self.assertEqual(owners[0].component_builds, 0)
+        self.assertIsNone(owners[0].component)
+        self.assertIsNone(owners[0]._evidence_namespace)
+
+    def test_owner_construction_exception_still_closes_the_actual_author_memo(self):
+        import sys
+        memos, calls = [], []
+        component_calls = []
+        def refuse(reader, anchor=None):
+            calls.append((reader, anchor))
+            raise RuntimeError("finite actual construction binding refusal")
+        def observe(frame, event, argument):
+            if event == "return" and frame.f_code is generation._SourceAuthorMemo.__init__.__code__:
+                memos.append(frame.f_locals["self"])
+            if event == "call" and frame.f_code is replay.RootInputs.__init__.__code__:
+                component_calls.append(frame.f_locals["self"])
+        old = sys.getprofile()
+        sys.setprofile(observe)
+        try:
+            with patch.object(self.binding, "_source_generation_bindings", refuse):
+                with self.assertRaisesRegex(RuntimeError,
+                        "^finite actual construction binding refusal$"):
+                    self.binding.CurrentPrepareSourceGenerationInputs(current.ROOT)
+        finally:
+            sys.setprofile(old)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(len(memos), 1)
+        self.assertTrue(memos[0].is_closed())
+        self.assertEqual(component_calls, [])
+
+    def test_same_shaped_foreign_namespace_and_explicit_callback_keep_the_original_path(self):
+        from types import FunctionType
+        original = self.binding.previous.CurrentPrepareInputs.__init__
+        namespace = dict(original.__globals__)
+        initialize = FunctionType(original.__code__, namespace, original.__name__,
+                                  original.__defaults__, original.__closure__)
+        initialize.__kwdefaults__ = original.__kwdefaults__
+        alias = type("ForeignNamespaceInputs", (self.binding.previous.CurrentPrepareInputs,),
+                     {"__init__": initialize})
+        for input_type, explicit in ((alias, False),
+                (self.binding.previous.CurrentPrepareInputs, True)):
+            with self.subTest(foreign_namespace=not explicit, explicit_callback=explicit):
+                reader = input_type(current.ROOT)
+                reference = current._bridge_code(self.binding.previous.EXECUTED_SOURCE,
+                    self.binding.previous.__file__, "CurrentPrepareInputs.__init__.<locals>.<lambda>")
+                self.assertEqual(outer.LOADED._code_shape(reader.take.__code__),
+                                 outer.LOADED._code_shape(reference))
+                if not explicit:
+                    self.assertIs(reader.take.__globals__, namespace)
+                    self.assertIsNot(namespace, vars(self.binding.previous))
+                argument = reader.take if explicit else None
+                self.assertIsNone(self.binding._default_physical_callback(reader, argument))
+                memo = generation._SourceAuthorMemo()
+                owner = self.binding._SourceGenerationOwner(reader, memo, read_argument=argument)
+                try:
+                    old, report = owner.predecessors(reader.read, _author_memo=memo)
+                    self.assertEqual(owner.mode, "legacy")
+                    self.assertTrue(old)
+                    self.assertTrue(report)
+                    self.assertEqual((owner.component_builds, owner.predecessor_adoptions), (0, 0))
+                    self.assertIsNone(owner.guard)
+                finally:
+                    self._close(memo, owner)
+                self.assertTrue(owner.is_closed())
+                self.assertTrue(memo.is_closed())
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -47,7 +47,12 @@ def graph_path(stage):
 
 class RootInputs:
     """Actual captures plus complete, separately named source relations."""
-    def __init__(self, read=None, *, _author_memo=None):
+    def __init__(self, read=None, *, _author_memo=None, _source_owner=None):
+        if _source_owner is not None:
+            from tools import hia_current_prepare_c6_source_generation_binding as source_binding
+            require(type(_source_owner) is source_binding._SourceGenerationOwner,
+                    "one explicit current source-generation construction is required")
+            _source_owner._component_start(_author_memo)
         self.take = (lambda name: (ROOT / name).read_bytes()) if read is None else read
         self.captures, self.physical_stamps = {}, {}
         require(self.read(SELF) == EXECUTED_SOURCE, "executing current component reader differs")
@@ -65,8 +70,12 @@ class RootInputs:
         require(type(memo) is generation._SourceAuthorMemo,
                 "one explicit current component author memo is required")
         try:
-            self.native_predecessors, self.native_reference = generation.source_predecessors(
-                self.read, _author_memo=memo)
+            if _source_owner is None:
+                self.native_predecessors, self.native_reference = generation.source_predecessors(
+                    self.read, _author_memo=memo)
+            else:
+                self.native_predecessors, self.native_reference = _source_owner.component_predecessors(
+                    self, memo)
             selected = {}
             generation.capture_source_generation(self.read, selected, _author_memo=memo)
         finally:
