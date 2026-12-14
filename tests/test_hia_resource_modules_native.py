@@ -723,8 +723,21 @@ class ResourceModuleNativeTests(unittest.TestCase):
                 emitter.emit_module(packet(bad, label))
         duplicate = copy.deepcopy(valid)
         duplicate['functions'][0]['effects'].append('read')
+        # The representation frontend preserves function effects verbatim.
+        # Both semantic owners reject this same invalid declaration.
+        duplicate_packet = packet(duplicate, 'duplicate-effect-admission-refusal')
+        effect_text = b'effects(read,write,trap)'
+        self.assertEqual(packet_assembly(good).count(effect_text), 1)
+        self.assertEqual(packet_assembly(duplicate_packet),
+                         packet_assembly(good).replace(
+                             effect_text, b'effects(read,write,trap,read)', 1))
+        with self.assertRaises(HIAProgramRejected) as rejected:
+            verify_program(duplicate)
+        self.assertEqual(rejected.exception.code, 'E_HIA_EFFECT')
+        # emit_module checks unchanged sentinel output before ValueError;
+        # no object is returned, linked or adopted, and no target is invoked.
         with self.assertRaises(ValueError):
-            packet(duplicate, 'duplicate-effect-frontend-refusal')
+            emitter.emit_module(duplicate_packet)
         # Test the descriptor consumer with real generated objects and image;
         # no native target is invoked on any malformed representation.
         folder, record = self.build_case('descriptor', 'typed', _private_workspace(_simple(), 'typed'))
@@ -754,8 +767,16 @@ class ResourceModuleNativeTests(unittest.TestCase):
         original, _, _ = original_closure()
         old_wire = bounded_json_wire({'schema': OLD_SCHEMA, 'imports': [],
             'exports': [{'local': 'f121', 'symbol': 'f121'}], 'core': original.as_dict()}, 8 << 20)
+        # The old representation frontend also preserves legal Core outside
+        # its object's narrower profile; the old object owns that refusal.
+        old_full_packet = old['frontend'].pack_module(old_wire)
+        self.assertEqual(old_full_packet[:16], b'HIABORC3' + struct.pack('<Q', 3))
+        self.exclusive_bytes(self.folder / 'old-v3-original-closure.packet.bin', old_full_packet)
+        from hepta.hia_borrowed_cfg_native import packet_assembly as old_packet_assembly
+        self.assertEqual(assemble_program(old_packet_assembly(old_full_packet)).as_dict(),
+                         original.as_dict())
         with self.assertRaises(ValueError):
-            old['frontend'].pack_module(old_wire)
+            old['object'].emit_module(old_full_packet)
         # A separate legal one-mutbuf Core frame reaches the old object, whose
         # own strictly-forward CFG guard still rejects the non-entry self edge.
         cyclic = next(document for label, admitted, document in _previous.cfg_refusal_documents()
