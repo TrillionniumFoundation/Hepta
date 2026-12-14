@@ -37,6 +37,8 @@ DISCOVERY_FILES = (
     "HIA_BORROWED_MODULES_V1.md",
     "HIA_BORROWED_WRITE_MODULES_V2.md",
     "HIA_BORROWED_CFG_MODULES_V3.md",
+    "HIA_RESOURCE_MODULE_KERNEL.md",
+    "HIA_RESOURCE_MODULES_NATIVE.md",
     "HIA_AGENT_TYPED_WORKSPACE_ELF_V1.md",
 )
 
@@ -82,6 +84,9 @@ NATIVE_SOURCE_FILES = (
     'examples/hia_bootstrap/borrowed_cfg_module_object.hepta',
     'examples/hia_bootstrap/borrowed_cfg_module_frontend.hepta',
     'examples/hia_bootstrap/borrowed_cfg_module_linker.hepta',
+    'examples/hia_bootstrap/resource_module_object.hepta',
+    'examples/hia_bootstrap/resource_module_frontend.hepta',
+    'examples/hia_bootstrap/resource_module_linker.hepta',
     'examples/hia_bootstrap/core_workspace_facts.hepta',
     'examples/hia_bootstrap/core_workspace_json.hepta',
     'examples/hia_bootstrap/core_workspace_materialize.hepta',

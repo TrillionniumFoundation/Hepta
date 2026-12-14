@@ -219,6 +219,31 @@ class CoreWorkflowContractTests(unittest.TestCase):
         self._assert_complete_native_ci('Native borrowed resource module objects and owned slot ABI',
                                         'PYBORROWEDMODULES')
 
+    def test_resource_kernel_CI_keeps_complete_typed_owners_and_original_profiles(self):
+        name = 'Native original resource kernel closure and owned disjoint typed slots'
+        self._assert_complete_native_ci(name, 'PYRESOURCEKERNEL')
+        self.assertIn("loadTestsFromName('tests.test_hia_resource_modules_native.ResourceModuleNativeTests')",
+                      script(name))
+        self.assertIn('          HEPTA_HIA_RESOURCE_MODULE_COLD_REPORT: ${{ runner.temp }}/hia-cold.json',
+                      step(name))
+        self.assertIn('          HEPTA_HIA_RESOURCE_MODULE_FIXTURE_EVIDENCE: ${{ runner.temp }}/resource-module-fixture',
+                      step(name))
+        source = script('Core source and independent reference controls')
+        for selector in ('tests.test_hia_resource_module_kernel.ResourceModuleKernelSourceTests',
+                         'tests.test_hia_resource_modules_native.ResourceModuleSourceTests'):
+            self.assertIn("'" + selector + "'", source)
+        self.assertNotIn("'tests.test_hia_resource_modules_native.ResourceModuleNativeTests'", source)
+        components = script('Regenerate actual HIA sources').split('for component in ', 1)[1].split('; do', 1)[0].split()
+        new = ['resource_module_object', 'resource_module_frontend', 'resource_module_linker']
+        for component in new:
+            self.assertEqual(components.count(component), 1)
+        at = components.index('borrowed_cfg_module_linker')
+        self.assertEqual(components[at + 1:at + 4], new)
+        self.assertIn('            ${{ runner.temp }}/resource-module-fixture/',
+                      step('Preserve actual cold failure and stage evidence'))
+        self._assert_complete_native_ci('Native finite borrowed CFG modules and ordered branch faults',
+                                        'PYBORROWEDCFG')
+
     def test_writable_borrowed_CI_retains_readonly_profile_and_owned_failure_gate(self):
         name = 'Native writable borrowed modules with exclusive owned bytes'
         self._assert_complete_native_ci(name, 'PYBORROWEDWRITE')
