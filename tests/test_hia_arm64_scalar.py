@@ -430,10 +430,15 @@ class CoreObjectTargetDispatchSourceTests(unittest.TestCase):
                     redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()), \
                     patch("hepta.hia_program_tools.read_bounded",
                           side_effect=AssertionError("mismatched selection read input")):
-                status = cli.hia_main(["build", "missing.json", "-o", str(destination),
-                                       "--backend", backend, "--target", mismatched])
-            self.assertEqual(status, 2)
-            self.assertFalse(destination.exists())
+                arguments = ["build", "missing.json", "-o", str(destination),
+                             "--backend", backend, "--target", mismatched]
+                # argparse rejection and a returned CLI rejection both exit 2.
+                try:
+                    status = cli.hia_main(arguments)
+                except SystemExit as rejected:
+                    status = rejected.code
+                self.assertEqual(status, 2)
+                self.assertFalse(destination.exists())
 
 
 if __name__ == "__main__":
