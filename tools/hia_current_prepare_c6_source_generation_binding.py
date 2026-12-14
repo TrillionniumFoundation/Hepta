@@ -213,7 +213,15 @@ def _author_snapshot_matches(value, before, _operations=(
             nested = seen | {identity(actual)}
             matched = True
             for item, old in pair(actual, frozen[1], strict=True):
-                matched = compare(item, old, nested) and matched
+                item_kind = kind_of(item)
+                if item_kind is none_kind or item_kind is bool_kind \
+                        or item_kind is int_kind or item_kind is str_kind \
+                        or item_kind is bytes_kind:
+                    matched = (kind_of(old) is tuple_kind and size(old) == 2
+                               and old[0] is item_kind
+                               and old[1] == item) and matched
+                else:
+                    matched = compare(item, old, nested) and matched
             return matched
         if kind is dict_kind:
             if kind_of(frozen) is not tuple_kind or size(frozen) != 2 \
@@ -224,8 +232,24 @@ def _author_snapshot_matches(value, before, _operations=(
             nested = seen | {identity(actual)}
             matched = True
             for (key, item), (old_key, old_item) in pair(actual.items(), frozen[1], strict=True):
-                matched = compare(key, old_key, nested) and matched
-                matched = compare(item, old_item, nested) and matched
+                key_kind = kind_of(key)
+                if key_kind is none_kind or key_kind is bool_kind \
+                        or key_kind is int_kind or key_kind is str_kind \
+                        or key_kind is bytes_kind:
+                    matched = (kind_of(old_key) is tuple_kind and size(old_key) == 2
+                               and old_key[0] is key_kind
+                               and old_key[1] == key) and matched
+                else:
+                    matched = compare(key, old_key, nested) and matched
+                item_kind = kind_of(item)
+                if item_kind is none_kind or item_kind is bool_kind \
+                        or item_kind is int_kind or item_kind is str_kind \
+                        or item_kind is bytes_kind:
+                    matched = (kind_of(old_item) is tuple_kind and size(old_item) == 2
+                               and old_item[0] is item_kind
+                               and old_item[1] == item) and matched
+                else:
+                    matched = compare(item, old_item, nested) and matched
             return matched
         if kind is function_kind:
             if kind_of(frozen) is not tuple_kind or size(frozen) != 7 \

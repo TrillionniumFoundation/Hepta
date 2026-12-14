@@ -2911,7 +2911,8 @@ class CurrentAuthorLeafSnapshotComparisonSourceTests(unittest.TestCase):
     def _retained_matcher(self):
         import hashlib
         from types import FunctionType
-        source = self.binding.EXECUTED_SOURCE.decode("utf-8")
+        source = CurrentAuthorParentLeafComparisonSourceTests._predecessor_source(
+            self.binding).decode("utf-8")
         for old, new in reversed(self._INVERSE_EDITS):
             self.assertEqual(source.count(new), 1)
             source = source.replace(new, old)
@@ -3097,6 +3098,128 @@ class CurrentAuthorLeafSnapshotComparisonSourceTests(unittest.TestCase):
             self.assertEqual(errors[0], errors[1])
         finally:
             cell.cell_contents = saved_cell
+
+class CurrentAuthorParentLeafComparisonSourceTests(unittest.TestCase):
+    """Inline only exact builtin primitive children; every other node recurses."""
+
+    _PARENT_EDITS = (('                matched = compare(item, old, nested) and matched\n', '                item_kind = kind_of(item)\n                if item_kind is none_kind or item_kind is bool_kind \\\n                        or item_kind is int_kind or item_kind is str_kind \\\n                        or item_kind is bytes_kind:\n                    matched = (kind_of(old) is tuple_kind and size(old) == 2\n                               and old[0] is item_kind\n                               and old[1] == item) and matched\n                else:\n                    matched = compare(item, old, nested) and matched\n'), ('                matched = compare(key, old_key, nested) and matched\n', '                key_kind = kind_of(key)\n                if key_kind is none_kind or key_kind is bool_kind \\\n                        or key_kind is int_kind or key_kind is str_kind \\\n                        or key_kind is bytes_kind:\n                    matched = (kind_of(old_key) is tuple_kind and size(old_key) == 2\n                               and old_key[0] is key_kind\n                               and old_key[1] == key) and matched\n                else:\n                    matched = compare(key, old_key, nested) and matched\n'), ('                matched = compare(item, old_item, nested) and matched\n', '                item_kind = kind_of(item)\n                if item_kind is none_kind or item_kind is bool_kind \\\n                        or item_kind is int_kind or item_kind is str_kind \\\n                        or item_kind is bytes_kind:\n                    matched = (kind_of(old_item) is tuple_kind and size(old_item) == 2\n                               and old_item[0] is item_kind\n                               and old_item[1] == item) and matched\n                else:\n                    matched = compare(item, old_item, nested) and matched\n'))
+
+    @staticmethod
+    def _predecessor_source(binding):
+        from hashlib import sha256
+        source = binding.EXECUTED_SOURCE.decode("utf-8")
+        for before, after in reversed(CurrentAuthorParentLeafComparisonSourceTests._PARENT_EDITS):
+            if source.count(after) != 1:
+                raise AssertionError("complete parent-leaf inverse is not unique")
+            source = source.replace(after, before)
+        raw = source.encode("utf-8")
+        if len(raw) != 37212 or sha256(raw).hexdigest() != \
+                "a93bb85fdec02389a998322ff77a5844de08fb53c4393273fc6d9fd48f18dcb0":
+            raise AssertionError("complete original A15 snapshot comparator changed")
+        return raw
+
+    def _matchers(self):
+        from types import FunctionType
+        from tools import hia_current_prepare_c6_source_generation_binding as binding
+        raw = self._predecessor_source(binding)
+        code = current._bridge_code(raw, binding.__file__, "_author_snapshot_matches")
+        retained = FunctionType(code, vars(binding), "_author_snapshot_matches",
+                                binding._author_snapshot_matches.__defaults__)
+        return retained, binding._author_snapshot_matches
+
+    def _observe_comparisons(self, matcher, value, frozen):
+        import sys
+        from types import CodeType
+        matches = [value for value in matcher.__code__.co_consts
+                   if type(value) is CodeType and value.co_name == "compare"]
+        self.assertEqual(len(matches), 1)
+        observations = []
+        previous = sys.getprofile()
+        def observe(frame, event, argument):
+            if event == "call" and frame.f_code is matches[0]:
+                observations.append(frame.f_locals["actual"])
+            if previous is not None:
+                previous(frame, event, argument)
+        try:
+            sys.setprofile(observe)
+            result = matcher(value, frozen)
+        finally:
+            sys.setprofile(previous)
+        return result, observations
+
+    def test_builtin_children_keep_the_full_inverse_and_reduce_only_leaf_calls(self):
+        retained, selected = self._matchers()
+        primitives = (None, False, True, -1, 0, 17, "", "source", b"", b"source")
+        values = (primitives, list(primitives), dict(enumerate(primitives)))
+        held = []
+        frozen = generation._author_value(values, set(), held)
+        expected, old_calls = self._observe_comparisons(retained, values, frozen)
+        actual, new_calls = self._observe_comparisons(selected, values, frozen)
+        self.assertIs(expected, True)
+        self.assertIs(actual, expected)
+        primitive_types = (type(None), bool, int, str, bytes)
+        old_leaves = [value for value in old_calls if type(value) in primitive_types]
+        self.assertEqual(len(old_leaves), 40)
+        self.assertEqual(len(old_calls) - len(new_calls), len(old_leaves))
+        self.assertFalse(any(type(value) in primitive_types for value in new_calls))
+        self.assertEqual([id(value) for value in new_calls],
+                         [id(value) for value in old_calls if type(value) not in primitive_types])
+        self.assertTrue(held)
+        for value in primitives:
+            with self.subTest(value=repr(value)):
+                old = generation._author_value(value, set(), [])
+                for malformed in ((type(value),), (object, value), [type(value), value]):
+                    self.assertIs(selected(value, malformed), retained(value, malformed))
+                self.assertIs(selected(value, old), retained(value, old))
+        changed = (primitives, list(primitives), dict(enumerate(primitives)))
+        changed[2][3] = 99
+        self.assertIs(retained(changed, frozen), False)
+        self.assertIs(selected(changed, frozen), False)
+
+    def test_parent_leaves_keep_late_reads_exceptions_and_custom_metaclass_order(self):
+        retained, selected = self._matchers()
+        def outcome(matcher, container):
+            events = []
+            class Expected:
+                def __init__(self, name):
+                    self.name = name
+                def __eq__(self, value):
+                    events.append((self.name, value))
+                    if self.name == "first":
+                        container[1] = 9
+                        return False
+                    if self.name == "last":
+                        raise ValueError("later primitive comparison still observed")
+                    return True
+            old = (type(container), tuple((int, Expected(name))
+                                          for name in ("first", "middle", "last")))
+            with self.assertRaisesRegex(ValueError,
+                    "^later primitive comparison still observed$"):
+                matcher(container, old)
+            return events
+        expected = outcome(retained, [1, 2, 3])
+        actual = outcome(selected, [1, 2, 3])
+        self.assertEqual(actual, expected)
+        self.assertEqual(actual, [("first", 1), ("middle", 9), ("last", 3)])
+
+        events = []
+        class Meta(type):
+            def __eq__(cls, other):
+                events.append(other)
+                return cls is other
+            __hash__ = type.__hash__
+        class Opaque(metaclass=Meta):
+            pass
+        value = (0, Opaque(), {"suffix": [None, 1, b"end"]})
+        frozen = generation._author_value(value, set(), [])
+        outcomes = []
+        for matcher in (retained, selected):
+            events.clear()
+            outcomes.append((matcher(value, frozen), tuple(events)))
+        self.assertTrue(outcomes[0][0])
+        self.assertTrue(outcomes[0][1])
+        self.assertEqual(outcomes[1], outcomes[0])
+
 
 if __name__ == "__main__":
     unittest.main()
