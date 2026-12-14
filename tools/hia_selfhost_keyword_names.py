@@ -18,7 +18,7 @@ if __package__ in {None,""}:
     sys.path.insert(0,str(ROOT))
 from tools import qualify_hia_selfhost as native
 from tools.build_hia_selfhost_keyword_bundle import pack_components,inspect_bundle,current_sources
-from tools.generate_hia_selfhost_keyword_modules import SOURCE_PATHS
+from tools.hia_selfhost_keyword_profiles import V1,select
 from tools.hia_selfhost_keyword_delivery_cases import pack_delivery,profile_source
 from tools.hia_selfhost_names import _verify_compilation_evidence
 from tools.qualify_hia_selfhost import compile_stage,invoke,observe_native_tool,INVALID,inspect_selfhost_object
@@ -38,25 +38,33 @@ def ordinary_reference(reference):
     return {key:reference[key] for key in ("cases","refusals","equal_hash_control")}
 
 
-def _construct_component_alpha(source,function_mapping):
+def _construct_component_alpha(source,function_mapping,*,names):
     """Author syntax only; the caller admits canonical and final Core afresh."""
-    from tools.hia_selfhost_names import (
-        _construct_fixture,_rename_function_document,
-        _rename_value_document,_rename_block_document)
     def edit(document):
-        _rename_function_document(document,function_mapping)
-        _rename_value_document(document,None)
-        _rename_block_document(document,None)
-    return _construct_fixture(source,edit)
+        names._rename_function_document(document,function_mapping)
+        names._rename_value_document(document,None)
+        names._rename_block_document(document,None)
+    return names._construct_fixture(source,edit)
 
 
-def prepare_reference(original_sources,modified_sources,reference,reference_path):
+def prepare_reference(original_sources,modified_sources,reference,reference_path,*,profile=V1):
     """Admit every name-only component fixture before any B1 native build."""
+    layout=select(profile)
     return _prepare_reference(original_sources,modified_sources,reference,
-                              Path(reference_path).read_bytes())
+                              Path(reference_path).read_bytes(),profile=profile)
 
 
-def _prepare_reference(original_sources,modified_sources,reference,reference_raw):
+def _prepare_reference(original_sources,modified_sources,reference,reference_raw,*,profile=V1):
+    from tools.hia_selfhost_keyword_fixtures import fixture_scope
+    from tools import hia_selfhost_names as current_names
+    with fixture_scope(profile) as scope:
+        names=scope.module("tools.hia_selfhost_names") if scope is not None else current_names
+        return _prepare_reference_with_names(original_sources,modified_sources,reference,
+                                             reference_raw,profile=profile,names=names)
+
+
+def _prepare_reference_with_names(original_sources,modified_sources,reference,reference_raw,*,profile,names):
+    layout=select(profile)
     from hepta.hia_agent_assembly import assemble_program
     if json.loads(reference_raw)!=reference:
         raise ValueError("ordinary names reference differs from its pinned bytes")
@@ -64,13 +72,13 @@ def _prepare_reference(original_sources,modified_sources,reference,reference_raw
     components={}
     for label,sources in (("original",original_sources),("modified",modified_sources)):
         rows={}
-        for component in SOURCE_PATHS:
+        for component in layout.source_paths:
             canonical=sources[component]
             checked=assemble_program(canonical)
             mapping={fn["name"]:"kw_"+component+"_fn_"+str(index)
                      for index,fn in enumerate(checked.as_dict()["functions"])}
-            alpha=_construct_component_alpha(canonical,mapping)
-            module=profile_source(canonical,"Keyword_"+label+"_"+component)
+            alpha=_construct_component_alpha(canonical,mapping,names=names)
+            module=profile_source(canonical,"Keyword_"+label+"_"+component,keyword_profile=profile)
             fixtures={}
             for kind,raw in (("alpha",alpha),("module",module)):
                 admitted=assemble_program(raw)
@@ -79,19 +87,28 @@ def _prepare_reference(original_sources,modified_sources,reference,reference_raw
             rows[component]={"canonical_source_sha256":digest(canonical),
                              "canonical_core_sha256":checked.sha256,"fixtures":fixtures}
         components[label]=rows
-    return {"schema":REFERENCE_SCHEMA,"before_B1":True,
+    return {"schema":REFERENCE_SCHEMA,"keyword_profile":profile,"before_B1":True,
             "ordinary":ordinary_reference(reference),
             "ordinary_reference_sha256":digest(reference_raw),
             "components":components,"started_ns":started,"completed_ns":time.monotonic_ns(),
             "all_input_correctness_proved":False,"whole_stack_rewrite_complete":False}
 
 
-def independent_ordinary_reference():
+def independent_ordinary_reference(*,profile=V1):
+    from tools.hia_selfhost_keyword_fixtures import fixture_scope
+    from tools import hia_selfhost_names as current_names
+    with fixture_scope(profile) as scope:
+        names=scope.module("tools.hia_selfhost_names") if scope is not None else current_names
+        result=_independent_ordinary_reference(names)
+        result["retained_fixture_sources"]=scope.identity() if scope is not None else None
+        return result
+
+
+def _independent_ordinary_reference(names):
     """Retain every ordinary names VM check; compiler references are components."""
     from hepta.hia_agent_assembly import assemble_program
     from hepta.hia_program import HIAProgramRejected
     from hepta.hia_program_runtime import _Machine, _Owner, _View
-    from tools import hia_selfhost_names as names
     rows=[]
     for row in [*names.cases(),*names.value_cases(),*names.block_cases(),*names.entry_order_cases()]:
         checked=assemble_program(row["source"].encode())
@@ -123,26 +140,32 @@ def independent_ordinary_reference():
             "all_input_correctness_proved":False,"whole_stack_rewrite_complete":False}
 
 
-def independent_reference():
+def independent_reference(*,profile=V1):
     """One fresh oracle admits all ordinary cases and all component fixtures."""
-    reference=independent_ordinary_reference()
+    layout=select(profile)
+    reference=independent_ordinary_reference(profile=profile)
     raw=(json.dumps(reference,sort_keys=True,indent=2)+"\n").encode()
-    sources={key:(ROOT/path).read_bytes() for key,path in SOURCE_PATHS.items()}
+    sources={key:(ROOT/path).read_bytes() for key,path in layout.source_paths.items()}
     modified={**sources,"semantic":native.mutate_compiler(sources["semantic"])}
-    component_reference=_prepare_reference(sources,modified,reference,raw)
-    return {"schema":ORACLE_SCHEMA,"before_B1":True,
+    component_reference=_prepare_reference(sources,modified,reference,raw,profile=profile)
+    return {"schema":ORACLE_SCHEMA,"keyword_profile":profile,"before_B1":True,
             "ordinary_reference":reference,"component_reference":component_reference}
 
 
-def materialize_reference(reference,ordinary_path,component_path):
+def materialize_reference(reference,ordinary_path,component_path,*,profile=V1):
     """Bind serialized oracle data; no verification object crosses processes."""
-    if (set(reference)!={"schema","before_B1","ordinary_reference","component_reference"}
+    layout=select(profile)
+    fields={"schema","before_B1","ordinary_reference","component_reference"}
+    if (type(reference) is not dict
+            or set(reference) not in (fields,fields|{"keyword_profile"})
+            or reference.get("keyword_profile",V1)!=profile
             or reference["schema"]!=ORACLE_SCHEMA or reference["before_B1"] is not True):
         raise ValueError("unknown component names oracle payload")
     ordinary=reference["ordinary_reference"]
     component=reference["component_reference"]
     ordinary_raw=(json.dumps(ordinary,sort_keys=True,indent=2)+"\n").encode()
     if (component.get("schema")!=REFERENCE_SCHEMA or component.get("before_B1") is not True
+            or component.get("keyword_profile",V1)!=profile
             or component.get("ordinary")!=ordinary_reference(ordinary)
             or component.get("ordinary_reference_sha256")!=digest(ordinary_raw)
             or set(component.get("components",{}))!={"original","modified"}):
@@ -157,7 +180,8 @@ def materialize_reference(reference,ordinary_path,component_path):
     return component
 
 
-def qualify(directory,compiler,components,checks,reference,component_reference,label):
+def qualify(directory,compiler,components,checks,reference,component_reference,label,*,profile=V1):
+    layout=select(profile)
     directory=Path(directory)
     compilation = directory / 'compilation'
     compilation.mkdir()
@@ -199,11 +223,11 @@ def qualify(directory,compiler,components,checks,reference,component_reference,l
 
     expected={key:path.read_bytes() for key,path in components.items()}
     bundle_raw=compiler.read_bytes()
-    inspect_bundle(bundle_raw,expected["initializer"],expected["semantic"])
+    inspect_bundle(bundle_raw,expected["initializer"],expected["semantic"],profile=profile)
     alpha_images=None
     for kind in ("alpha","module"):
         sources={key:component_reference[key]["fixtures"][kind]["source"].encode()
-                 for key in SOURCE_PATHS}
+                 for key in layout.source_paths}
         if any(digest(raw)!=component_reference[key]["fixtures"][kind]["source_sha256"]
                for key,raw in sources.items()):
             raise ValueError("component name-only fixture bytes changed")
@@ -215,7 +239,7 @@ def qualify(directory,compiler,components,checks,reference,component_reference,l
                 image,build=compile_stage(compilation,stem+"-"+component,previous,source)
                 checks[stem+"-"+component]=image.read_bytes()==expected[component]
                 observations.append(build); rebuilt[component]=image
-            following,packing,inspection,frame_sha=pack_components(compilation,stem,rebuilt)
+            following,packing,inspection,frame_sha=pack_components(compilation,stem,rebuilt,profile=profile)
             checks[stem+"-bundle"]=following.read_bytes()==bundle_raw
             observations.append(packing)
             observations.append({"kind":"actual-component-recomposition","case":stem,
@@ -227,12 +251,12 @@ def qualify(directory,compiler,components,checks,reference,component_reference,l
             alpha_images=rebuilt
     # The newly rebuilt alpha packer produces the initialized E1 compiler.
     # E1 actually compiles all three alpha sources before E2 recomposition.
-    executable,packed=pack_delivery(compilation,label+"-alpha-E1",alpha_images,"elf-executable")
+    executable,packed=pack_delivery(compilation,label+"-alpha-E1",alpha_images,"elf-executable",profile=profile)
     observations.append(packed["native_packing"])
     observations.append({"case":label+"-alpha-E1-binding","inspection":packed["inspection"],
                          "frame_sha256":packed["frame_sha256"]})
     rebuilt={}
-    for component in SOURCE_PATHS:
+    for component in layout.source_paths:
         source=component_reference[component]["fixtures"]["alpha"]["source"].encode()
         receipt,output=execute(directory,label+"-alpha-E2-run-"+component,executable,source)
         checks[label+"-alpha-E2-"+component]=bool(
@@ -243,7 +267,7 @@ def qualify(directory,compiler,components,checks,reference,component_reference,l
                              "source_sha256":digest(source),"component_image_sha256":digest(output)})
         path=compilation/(label+"-alpha-E2-"+component+".image.bin")
         path.write_bytes(output); rebuilt[component]=path
-    following,packed=pack_delivery(compilation,label+"-alpha-E2",rebuilt,"elf-executable")
+    following,packed=pack_delivery(compilation,label+"-alpha-E2",rebuilt,"elf-executable",profile=profile)
     observations.append(packed["native_packing"])
     observations.append({"case":label+"-alpha-E2-binding","inspection":packed["inspection"],
                          "frame_sha256":packed["frame_sha256"]})
@@ -258,14 +282,19 @@ def qualify(directory,compiler,components,checks,reference,component_reference,l
 
 def qualification_phase(request_path):
     request=json.loads(Path(request_path).read_text())
-    if (set(request)!={"schema","family","compiler_label","directory","inputs",
-                       "source_manifest_sha256","component_images"}
+    if type(request) is not dict:
+        raise ValueError("unknown component names phase request")
+    profile=request.get("keyword_profile",V1)
+    layout=select(profile)
+    fields={"schema","family","compiler_label","directory","inputs",
+            "source_manifest_sha256","component_images"}
+    if (set(request) not in (fields,fields|{"keyword_profile"})
             or request["schema"]!=REQUEST_SCHEMA or request["family"]!="names"
             or request["compiler_label"] not in {"original","modified"}):
         raise ValueError("unknown component names phase request")
-    required={"native_observer","compiler","source","sample","modified_source",
+    required={"native_observer","linked_observer","compiler","source","sample","modified_source",
               "reference","ordinary_reference"}
-    if set(request["inputs"])!=required or set(request["component_images"])!=set(SOURCE_PATHS):
+    if set(request["inputs"])!=required or set(request["component_images"])!=set(layout.source_paths):
         raise ValueError("component names phase input inventory differs")
     native.validate_contract()
     before=current_sources()
@@ -276,31 +305,33 @@ def qualification_phase(request_path):
     reference=json.loads(data["reference"])
     ordinary=json.loads(data["ordinary_reference"])
     if (reference.get("schema")!=REFERENCE_SCHEMA or reference.get("before_B1") is not True
+            or reference.get("keyword_profile",V1)!=profile
             or reference.get("ordinary_reference_sha256")!=digest(data["ordinary_reference"])
             or reference.get("ordinary")!=ordinary_reference(ordinary)
             or set(reference.get("components",{}))!={"original","modified"}):
         raise ValueError("complete original names fixture reference is required")
     label=request["compiler_label"]
     component_reference=reference["components"][label]
-    if set(component_reference)!=set(SOURCE_PATHS):
+    if set(component_reference)!=set(layout.source_paths):
         raise ValueError("name-only component source inventory differs")
-    sources={key:(ROOT/path).read_bytes() for key,path in SOURCE_PATHS.items()}
+    sources={key:(ROOT/path).read_bytes() for key,path in layout.source_paths.items()}
     sources["semantic"]=data["source"] if label=="original" else data["modified_source"]
     if any(component_reference[key]["canonical_source_sha256"]!=digest(raw)
            for key,raw in sources.items()):
         raise ValueError("name-only fixtures belong to a different component source")
     native.NATIVE_OBSERVER=Path(request["inputs"]["native_observer"]["path"])
+    native.NATIVE_LINKED_OBSERVER=Path(request["inputs"]["linked_observer"]["path"])
     compiler=Path(request["inputs"]["compiler"]["path"])
     components={key:Path(identity["path"]) for key,identity in request["component_images"].items()}
     checks={label+"-complete-original-names-fixture-inventory":True}
     started=time.monotonic_ns()
     observations=qualify(Path(request["directory"]),compiler,components,checks,
-                         reference["ordinary"],component_reference,label)
+                         reference["ordinary"],component_reference,label,profile=profile)
     native._read_phase_inputs(request["inputs"])
     after_components=native._read_phase_inputs(request["component_images"])
     if current_sources()!=before or after_components!=component_data:
         raise ValueError("component names phase source or image custody changed")
-    return {"schema":REPORT_SCHEMA,"family":"names","compiler_label":label,
+    return {"schema":REPORT_SCHEMA,"keyword_profile":profile,"family":"names","compiler_label":label,
         "source_manifest_sha256":request["source_manifest_sha256"],
         "input_sha256":{key:value["sha256"] for key,value in request["inputs"].items()},
         "component_image_sha256":{key:value["sha256"] for key,value in request["component_images"].items()},

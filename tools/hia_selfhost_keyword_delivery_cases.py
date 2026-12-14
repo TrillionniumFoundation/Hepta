@@ -15,22 +15,25 @@ if __package__ in {None,""}:
 from tools import qualify_hia_selfhost as native
 from tools.qualify_hia_selfhost_cli import execute,inspect_executable,padded_source
 from tools.build_hia_selfhost_keyword_bundle import frame,pack_components,inspect_bundle,current_sources
-from tools.generate_hia_selfhost_keyword_modules import SOURCE_PATHS
+from tools.hia_selfhost_keyword_profiles import V1,GENERAL,select
 from tools.hia_selfhost_cases import call_graph_invalid_sources,recursion_refusals
 
 def digest(raw):
     return sha256(raw).hexdigest()
 
-def profile_source(source,profile):
+def profile_source(source,profile,*,keyword_profile=V1):
+    selected=select(keyword_profile)
     first,rest=source.split(b"\n",1)
     fields=first.split(b" ")
-    if len(fields)!=3 or fields[:2]!=[b"hia-asm.v1",b"hepta.hia.program.v8"]:
+    if (len(fields)!=3 or fields[0]!=b"hia-asm.v1"
+            or fields[1] not in {b"hepta.hia.program.v8",selected.core_schema.encode()}):
         raise ValueError("unexpected source header for explicit output profile")
     return b" ".join((*fields[:2],profile.encode("ascii")))+b"\n"+rest
 
-def pack_delivery(directory,label,images,output_format):
+def pack_delivery(directory,label,images,output_format,*,profile=V1):
+    select(profile)
     parts={k:v.read_bytes() for k,v in images.items()}
-    wire=frame(parts["initializer"],parts["semantic"],output_format=output_format)
+    wire=frame(parts["initializer"],parts["semantic"],output_format=output_format,profile=profile)
     extension=".o" if output_format=="elf-object" else ".elf"
     result,receipt=native.compile_stage(directory,label,images["packer"],wire,output_extension=extension)
     raw=result.read_bytes()
@@ -53,23 +56,24 @@ def pack_delivery(directory,label,images,output_format):
         inspected["fixed_prefix_sha256"]=digest(bytes(expected))
         result.chmod(0o700)
     inspected["bundle_binding"]={
-        **inspect_bundle(body,parts["initializer"],parts["semantic"]),
+        **inspect_bundle(body,parts["initializer"],parts["semantic"],profile=profile),
         "bundle_sha256":digest(body),
         "initializer_sha256":digest(parts["initializer"]),
         "semantic_sha256":digest(parts["semantic"]),
     }
     if any(p.read_bytes()!=parts[k] for k,p in images.items()):
         raise ValueError("delivery component changed during native packing")
-    return result,{"native_packing":receipt,"inspection":inspected,"frame_sha256":digest(wire)}
+    return result,{"keyword_profile":profile,"native_packing":receipt,"inspection":inspected,"frame_sha256":digest(wire)}
 
-def qualify_elf(directory,label,bundle,images,sources,checks):
+def qualify_elf(directory,label,bundle,images,sources,checks,*,profile=V1):
+    select(profile)
     observations=[]
     own_object,own_build=native.compile_stage(directory,label+"-semantic-object",bundle,
-        profile_source(sources["semantic"],"selfhost_elf"),output_extension=".o")
+        profile_source(sources["semantic"],"selfhost_elf",keyword_profile=profile),output_extension=".o")
     own=native.inspect_selfhost_object(own_object.read_bytes())
     checks[label+"_elf_semantic_component_text_identity"]=own["text_sha256"]==digest(images["semantic"].read_bytes())
     observations.append({"kind":"semantic-component-not-standalone-compiler","build":own_build,"inspection":own})
-    obj,build=pack_delivery(directory,label+"-bundle-object",images,"elf-object")
+    obj,build=pack_delivery(directory,label+"-bundle-object",images,"elf-object",profile=profile)
     linked=directory/(label+"-bundle.so")
     tools=[native.observe_native_tool(directory,label+"-bundle-readelf","readelf",["-W","-h","-S","-s","-r",obj]),
            native.observe_native_tool(directory,label+"-bundle-objdump","objdump",["-d","--disassemble=f0",obj]),
@@ -81,14 +85,14 @@ def qualify_elf(directory,label,bundle,images,sources,checks):
         path,receipt=native.compile_stage(directory,label+"-linked-rebuild-"+component,linked,source,image_format="linked-selfhost")
         rebuilt[component]=path; receipts.append(receipt)
         checks[label+"_elf_linked_rebuild_"+component]=path.read_bytes()==images[component].read_bytes()
-    rebuilt_bundle,receipt,inspection,wire_sha=pack_components(directory,label+"-linked-rebuild",rebuilt)
+    rebuilt_bundle,receipt,inspection,wire_sha=pack_components(directory,label+"-linked-rebuild",rebuilt,profile=profile)
     checks[label+"_elf_linked_rebuild_repacked_bundle"]=rebuilt_bundle.read_bytes()==bundle.read_bytes()
     observations.append({"kind":"actual-linked-bundle-compiles-all-components","object_build":build,"tools":tools,
                          "linked_sha256":digest(linked.read_bytes()),"component_rebuilds":receipts,
                          "native_repacking":receipt,"inspection":inspection,"frame_sha256":wire_sha})
     sample=native.SAMPLE.read_bytes()
     sample_obj,sample_build=native.compile_stage(directory,label+"-sample-object",bundle,
-        profile_source(sample,"selfhost_elf"),output_extension=".o")
+        profile_source(sample,"selfhost_elf",keyword_profile=profile),output_extension=".o")
     sample_info=native.inspect_selfhost_object(sample_obj.read_bytes())
     checks[label+"_elf_sample_text_matches_flat"]=sample_info["text_sha256"]==digest((directory/(label+"-bytesum.image.bin")).read_bytes())
     sample_linked=directory/(label+"-sample.so")
@@ -105,20 +109,43 @@ def qualify_elf(directory,label,bundle,images,sources,checks):
     for subject,source,size in (("semantic",sources["semantic"],own_build["produced_bytes"]),
                                ("sample",sample,sample_build["produced_bytes"])):
         result,_=native.invoke(directory,label+"-elf-short-"+subject,bundle,
-            profile_source(source,"selfhost_elf"),capacity=size-1)
+            profile_source(source,"selfhost_elf",keyword_profile=profile),capacity=size-1)
         checks[label+"_elf_short_"+subject]=bool(result.get("status")=="returned"
             and result.get("core_u32")==native.NO_SPACE and result.get("output_unchanged"))
         observations.append(result)
-    for name,bad in {"bad-call":call_graph_invalid_sources(sample)["backward-signature"],
-                     "recursive":recursion_refusals()["mutual-recursion"]}.items():
-        result,_=native.invoke(directory,label+"-elf-reject-"+name,bundle,profile_source(bad,"selfhost_elf"))
+    rejected={"bad-call":call_graph_invalid_sources(sample)["backward-signature"]}
+    if profile==V1:
+        rejected["recursive"]=recursion_refusals()["mutual-recursion"]
+    else:
+        # Preserve the current complete ordinary ELF recursive witness:
+        # actual object/link/loaded execution and explicit native budget trap.
+        recursive=profile_source(recursion_refusals()["mutual-recursion"],"selfhost_elf",keyword_profile=profile)
+        recursive_object,compilation=native.compile_stage(directory,label+"-elf-recursive",bundle,
+            recursive,output_extension=".o")
+        recursive_linked=directory/(label+"-elf-recursive.so")
+        tool=native.observe_native_tool(directory,label+"-elf-recursive-link","ld",[
+            "-m","elf_x86_64","-shared","-z","defs","-z","noexecstack",recursive_object,"-o",recursive_linked])
+        if tool["returncode"]:
+            raise AssertionError(tool)
+        result,_=native.invoke(directory,label+"-elf-recursive-run",recursive_linked,b"",
+            image_format="linked-selfhost",capacity=0,workspace_size=0,observe_trap_writes=True)
+        checks[label+"_elf_recursive_budget_trap"]=result.get("status")=="child_failed" and result.get("returncode")==-4
+        observations.extend([compilation,tool,result])
+    for name,bad in rejected.items():
+        result,_=native.invoke(directory,label+"-elf-reject-"+name,bundle,profile_source(bad,"selfhost_elf",keyword_profile=profile))
         checks[label+"_elf_reject_"+name]=bool(result.get("status")=="returned"
             and result.get("core_u32")==native.INVALID and result.get("output_unchanged") and result.get("source_unchanged"))
         observations.append(result)
     return observations
 
 
-def qualify_cli(directory,label,bundle,images,sources,modified_sources,reference,checks):
+def qualify_cli(directory,label,bundle,images,sources,modified_sources,reference,checks,*,profile=V1):
+    select(profile)
+    additions={"pre_compaction_output_capacity_source","pre_compaction_output_capacity_sha256",
+               "pre_compaction_output_capacity_core_sha256","pre_compaction_output_capacity_reference"}
+    if ((profile==V1 and additions.intersection(reference))
+            or (profile==GENERAL and not additions.issubset(reference))):
+        raise ValueError("CLI reference belongs to another semantic source profile")
     observations=[]
     def observe(name,executable,data,status=0,expected=None,**options):
         receipt,output=execute(directory,label+"-keyword-"+name,executable,data,**options)
@@ -128,7 +155,7 @@ def qualify_cli(directory,label,bundle,images,sources,modified_sources,reference
         checks[label+"_cli_"+name]=ok
         observations.append({"case":name,"native":receipt})
         return output
-    executable,build=pack_delivery(directory,label+"-cli-E1",images,"elf-executable")
+    executable,build=pack_delivery(directory,label+"-cli-E1",images,"elf-executable",profile=profile)
     observations.append(build)
     previous=executable
     for generation in (2,3):
@@ -140,7 +167,7 @@ def qualify_cli(directory,label,bundle,images,sources,modified_sources,reference
                 raise ValueError("actual syscall CLI component rebuild differs")
             target=directory/f"{label}-cli-E{generation}-{component}.image.bin"
             target.write_bytes(output); rebuilt[component]=target
-        following,packed=pack_delivery(directory,f"{label}-cli-E{generation}",rebuilt,"elf-executable")
+        following,packed=pack_delivery(directory,f"{label}-cli-E{generation}",rebuilt,"elf-executable",profile=profile)
         checks[f"{label}_cli_E{generation}_repacked_bytes"]=following.read_bytes()==executable.read_bytes()
         observations.append(packed); previous=following
     if label=="original":
@@ -155,12 +182,12 @@ def qualify_cli(directory,label,bundle,images,sources,modified_sources,reference
                     raise ValueError("actual syscall CLI modified component rebuild differs")
                 target=directory/f"cli-upgrade-M{generation}-{component}.image.bin"
                 target.write_bytes(output); rebuilt[component]=target
-            predecessor,packed=pack_delivery(directory,f"cli-upgrade-M{generation}",rebuilt,"elf-executable")
+            predecessor,packed=pack_delivery(directory,f"cli-upgrade-M{generation}",rebuilt,"elf-executable",profile=profile)
             observations.append(packed); upgraded.append(predecessor.read_bytes())
         checks["original_cli_modified_codegen_causality"]=bool(
             upgraded[0]!=upgraded[1] and upgraded[1]==upgraded[2] and upgraded[2]!=executable.read_bytes())
     echo=reference["echo_source"].encode()
-    echo_exec_source=profile_source(echo,"selfhost_exec")
+    echo_exec_source=profile_source(echo,"selfhost_exec",keyword_profile=profile)
     echo_exec,build=native.compile_stage(directory,label+"-cli-echo-build",bundle,echo_exec_source,output_extension=".elf")
     inspect_executable(echo_exec.read_bytes()); echo_exec.chmod(0o700)
     observations.append(build)
@@ -180,6 +207,16 @@ def qualify_cli(directory,label,bundle,images,sources,modified_sources,reference
     observe("closed-stdin",executable,echo,status=4,expected=b"",mode="closed-stdin")
     observe("full-stdout",executable,echo,status=4,expected=b"",mode="full-stdout")
     observe("mmap-failure",executable,echo,status=4,expected=b"",mode="mmap-failure")
+    if profile==GENERAL:
+        previous_source=reference["pre_compaction_output_capacity_source"].encode()
+        if digest(previous_source)!=reference["pre_compaction_output_capacity_sha256"]:
+            raise ValueError("general CLI original capacity witness changed")
+        retained,built=native.compile_stage(directory,label+"-cli-compacted-original",bundle,previous_source)
+        result,_=native.invoke(directory,label+"-cli-compacted-original-run",retained,b"",capacity=0,workspace_size=0)
+        checks[label+"_cli_compacted_original_execution"]=bool(result.get("status")=="returned"
+            and result.get("core_u32")==reference["pre_compaction_output_capacity_reference"]["values"][0])
+        observations.extend([built,result])
+        observe("compacted-original",executable,previous_source,expected=retained.read_bytes())
     large=reference["output_capacity_source"].encode()
     returned,output=native.invoke(directory,label+"-cli-output-capacity-flat",bundle,large,capacity=1<<20)
     checks[label+"_cli_output_capacity_reference"]=bool(returned.get("status")=="returned"
@@ -190,13 +227,14 @@ def qualify_cli(directory,label,bundle,images,sources,modified_sources,reference
     return observations
 
 
-def qualify_delivery(directory,compilers,sources,modified_sources,reference,checks):
+def qualify_delivery(directory,compilers,sources,modified_sources,reference,checks,*,profile=V1):
+    select(profile)
     result=[]
     for label,bundle,images in compilers:
         component_sources=sources if label=="original" else modified_sources
-        elf=qualify_elf(directory,label,bundle,images,component_sources,checks)
-        cli=qualify_cli(directory,label,bundle,images,component_sources,modified_sources,reference,checks)
-        result.append({"compiler_label":label,"bundle_sha256":digest(bundle.read_bytes()),
+        elf=qualify_elf(directory,label,bundle,images,component_sources,checks,profile=profile)
+        cli=qualify_cli(directory,label,bundle,images,component_sources,modified_sources,reference,checks,profile=profile)
+        result.append({"keyword_profile":profile,"compiler_label":label,"bundle_sha256":digest(bundle.read_bytes()),
                        "component_sha256":{k:digest(v.read_bytes()) for k,v in images.items()},
                        "elf":elf,"cli":cli})
     checks["component_aware_elf_and_cli_family_inventory"]=len(result)==2
@@ -224,9 +262,13 @@ def _validate_phase_pins(pins):
 def qualification_phase(request_path):
     """Run all existing ELF or CLI observations in one fresh oracle process."""
     request=json.loads(Path(request_path).read_text())
-    if (type(request) is not dict
-            or set(request)!={"schema","family","compiler_label","directory","inputs",
-                              "source_manifest_sha256","component_images"}
+    if type(request) is not dict:
+        raise ValueError("unknown component delivery phase request")
+    profile=request.get("keyword_profile",V1)
+    layout=select(profile)
+    fields={"schema","family","compiler_label","directory","inputs",
+            "source_manifest_sha256","component_images"}
+    if (set(request) not in (fields,fields|{"keyword_profile"})
             or request["schema"]!=REQUEST_SCHEMA or request["family"] not in {"elf","cli"}
             or request["compiler_label"] not in {"original","modified"}
             or type(request["directory"]) is not str
@@ -234,16 +276,16 @@ def qualification_phase(request_path):
             or not Path(request["directory"]).is_dir()):
         raise ValueError("unknown component delivery phase request")
     family,label=request["family"],request["compiler_label"]
-    required={"native_observer","compiler","source_initializer","source_semantic",
+    required={"native_observer","linked_observer","compiler","source_initializer","source_semantic",
               "source_packer","modified_semantic_source","sample","sample_image"}
     if family=="cli":
-        required.add("reference")
+        required.update(("reference","reference_envelope"))
         if label=="original":
             required.update(f"upgrade_M{generation}_{component}"
-                            for generation in (1,2,3) for component in SOURCE_PATHS)
+                            for generation in (1,2,3) for component in layout.source_paths)
     _validate_phase_pins(request["inputs"])
     _validate_phase_pins(request["component_images"])
-    if set(request["inputs"])!=required or set(request["component_images"])!=set(SOURCE_PATHS):
+    if set(request["inputs"])!=required or set(request["component_images"])!=set(layout.source_paths):
         raise ValueError("component delivery phase input inventory differs")
     native.validate_contract()
     before=current_sources()
@@ -251,7 +293,7 @@ def qualification_phase(request_path):
         raise ValueError("component delivery source identity differs")
     data=native._read_phase_inputs(request["inputs"])
     component_data=native._read_phase_inputs(request["component_images"])
-    current={key:(ROOT/path).read_bytes() for key,path in SOURCE_PATHS.items()}
+    current={key:(ROOT/path).read_bytes() for key,path in layout.source_paths.items()}
     modified=native.mutate_compiler(current["semantic"])
     selected=current["semantic"] if label=="original" else modified
     if (data["source_initializer"]!=current["initializer"]
@@ -260,33 +302,40 @@ def qualification_phase(request_path):
             or data["modified_semantic_source"]!=modified
             or data["sample"]!=native.SAMPLE.read_bytes()):
         raise ValueError("component delivery sources differ from the selected source generation")
-    inspect_bundle(data["compiler"],component_data["initializer"],component_data["semantic"])
+    inspect_bundle(data["compiler"],component_data["initializer"],component_data["semantic"],profile=profile)
+    if family=="cli":
+        from tools.hia_selfhost_references import validate_envelope
+        envelope=json.loads(data["reference_envelope"])
+        selected_reference=validate_envelope(envelope,"cli",request["source_manifest_sha256"],profile)
+        if selected_reference!=json.loads(data["reference"]):
+            raise ValueError("component CLI reference profile or payload differs")
     directory=Path(request["directory"])
     (directory/(label+"-bytesum.image.bin")).write_bytes(data["sample_image"])
     if family=="cli" and label=="original":
         for generation in (1,2,3):
-            for component in SOURCE_PATHS:
+            for component in layout.source_paths:
                 (directory/f"M{generation}-{component}.image.bin").write_bytes(
                     data[f"upgrade_M{generation}_{component}"])
     native.NATIVE_OBSERVER=Path(request["inputs"]["native_observer"]["path"])
+    native.NATIVE_LINKED_OBSERVER=Path(request["inputs"]["linked_observer"]["path"])
     compiler=Path(request["inputs"]["compiler"]["path"])
     images={key:Path(identity["path"]) for key,identity in request["component_images"].items()}
-    sources={key:data["source_"+key] for key in SOURCE_PATHS}
+    sources={key:data["source_"+key] for key in layout.source_paths}
     modified_sources={**sources,"semantic":data["modified_semantic_source"]}
     checks={}
     started=time.monotonic_ns()
     if family=="elf":
-        observations=qualify_elf(directory,label,compiler,images,sources,checks)
+        observations=qualify_elf(directory,label,compiler,images,sources,checks,profile=profile)
     else:
         reference=json.loads(data["reference"])
-        observations=qualify_cli(directory,label,compiler,images,sources,modified_sources,reference,checks)
+        observations=qualify_cli(directory,label,compiler,images,sources,modified_sources,reference,checks,profile=profile)
     after_inputs=native._read_phase_inputs(request["inputs"])
     after_components=native._read_phase_inputs(request["component_images"])
     if current_sources()!=before or after_inputs!=data or after_components!=component_data:
         raise ValueError("component delivery phase source or image custody changed")
     if not checks or any(type(value) is not bool for value in checks.values()):
         raise ValueError("component delivery checks must be nonempty booleans")
-    return {"schema":REPORT_SCHEMA,"family":family,"compiler_label":label,
+    return {"schema":REPORT_SCHEMA,"keyword_profile":profile,"family":family,"compiler_label":label,
         "source_manifest_sha256":request["source_manifest_sha256"],
         "input_sha256":{key:value["sha256"] for key,value in request["inputs"].items()},
         "component_image_sha256":{key:value["sha256"] for key,value in request["component_images"].items()},

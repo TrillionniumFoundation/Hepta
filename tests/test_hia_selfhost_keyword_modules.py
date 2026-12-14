@@ -10,12 +10,14 @@ from tools import generate_hia_selfhost as legacy
 from tools import generate_hia_selfhost_keyword_modules as candidate
 from tools.hia_selfhost_keyword_cases import lookup_source,values
 from tools.hia_selfhost_limits import MAX_FUNCTIONS,MAX_BLOCKS,MAX_INSTRUCTIONS
+from tools.hia_selfhost_keyword_profiles import V1,select
+from tools.hia_selfhost_keyword_author import source_text,retained_baseline_bytes
 
 
 class KeywordModuleSourceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.original=ast.parse(legacy.source_program()).body
+        cls.original=ast.parse(source_text(V1)).body
         cls.variant=candidate.semantic_nodes()
 
     def test_complete_keyword_inventory_exact_lengths_ids_and_bytes(self):
@@ -36,7 +38,7 @@ class KeywordModuleSourceTests(unittest.TestCase):
                 actual[payload[:length]]=token
                 position+=48
         self.assertEqual(position,candidate.TABLE_END)
-        self.assertEqual(actual,{word.encode("ascii"):token for word,token in legacy.W.items()})
+        self.assertEqual(actual,{word.encode("ascii"):token for word,token in select(V1).word_tokens.items()})
         self.assertEqual(set(actual.values()),set(range(300,398)))
 
     def test_existing_maximal_regions_do_not_overlap_table(self):
@@ -81,7 +83,7 @@ class KeywordModuleSourceTests(unittest.TestCase):
                 self.assertLessEqual(row["instructions"],MAX_INSTRUCTIONS)
                 self.assertLessEqual(row["maximum_SSA_names_per_function"],2048)
                 self.assertTrue(all(fn["blocks"]<=256 for fn in row["per_function"]))
-        old,_=legacy.document()
+        old=assemble_program(retained_baseline_bytes()).as_dict()
         baseline=candidate.counts(old)
         self.assertEqual(result["semantic"]["functions"],baseline["functions"])
         self.assertLess(result["semantic"]["instructions"],baseline["instructions"])
@@ -90,7 +92,7 @@ class KeywordModuleSourceTests(unittest.TestCase):
     def test_generated_match_function_is_byte_identical(self):
         import re
         pattern=rb"(?ms)^fn f34\(.*?^end\n"
-        original=(candidate.ROOT/"examples/hia_bootstrap/selfhost.hepta").read_bytes()
+        original=retained_baseline_bytes()
         variant=(candidate.ROOT/candidate.SOURCE_PATHS["semantic"]).read_bytes()
         left=re.findall(pattern,original); right=re.findall(pattern,variant)
         self.assertEqual(len(left),1)
@@ -103,7 +105,7 @@ class KeywordModuleSourceTests(unittest.TestCase):
 
     def test_keyword_subjects_cover_every_occupied_byte_and_length_policy(self):
         inventory=dict(values())
-        for word,token in legacy.W.items():
+        for word,token in select(V1).word_tokens.items():
             raw=word.encode("ascii")
             self.assertEqual(inventory[raw],token)
             for index in range(len(raw)):
@@ -255,7 +257,9 @@ class KeywordModuleSourceTests(unittest.TestCase):
             root=Path(temporary)
             image=root/"inert.image"
             image.write_bytes(b"never executed")
-            (root/"semantic.hepta").write_bytes(b"source-only pin")
+            semantic=root/select(V1).source_paths["semantic"]
+            semantic.parent.mkdir(parents=True)
+            semantic.write_bytes(b"source-only pin")
             observed_at_wait=[]
             activity_path=root/"phase-multi-original.activity.json"
 
@@ -274,7 +278,6 @@ class KeywordModuleSourceTests(unittest.TestCase):
 
             inputs={"compiler":module.pin(image)}
             with patch.object(module,"ROOT",root), \
-                    patch.object(module,"SOURCE_PATHS",{"semantic":"semantic.hepta"}), \
                     patch.object(module.legacy,"_phase_inputs",return_value=inputs), \
                     patch.object(module.subprocess,"Popen",FakeProcess), \
                     self.assertRaises(AssertionError):

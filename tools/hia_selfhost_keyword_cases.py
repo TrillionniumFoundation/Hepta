@@ -10,17 +10,19 @@ import textwrap
 from hepta.hia_agent_assembly import render_assembly
 from tools import generate_hia_selfhost as legacy
 from tools.generate_hia_selfhost_keyword_modules import (
-    ROOT,LIMIT,TABLE_START,TABLE_END,HEADER_BYTES,BUCKET_BYTES,RECORD_START,
+    ROOT,LIMIT,HEADER_BYTES,BUCKET_BYTES,
     keyword_source,initialization_guard,lower,table_bytes)
 from tools.qualify_hia_selfhost import compile_stage,invalid_sources
-from tools.hia_selfhost_keywords import lookup_program as original_lookup
 from tools.hia_selfhost_cases import call_graph_invalid_sources,recursion_refusals
+from tools.hia_selfhost_keyword_profiles import V1,select
+from tools.hia_selfhost_keyword_author import source_text
 CHILD=ROOT/"tools/hia_selfhost_keyword_child.py"
 
 def digest(raw):
     return sha256(raw).hexdigest()
 
-def lookup_source(offset):
+def lookup_source(offset,*,profile=V1):
+    select(profile)
     if offset not in (0,3):
         raise ValueError("fixture offset outside test inventory")
     entry=f'''def probe(s:readbuf, o:mutbuf, w:mutbuf) -> u32:
@@ -29,14 +31,44 @@ def lookup_source(offset):
     if length(s) < {offset}:
         return 4294967295
 '''
-    entry+=textwrap.indent(initialization_guard(),"    ")
+    entry+=textwrap.indent(initialization_guard(profile),"    ")
     entry+=f"    return keyword(s, w, {offset}, length(s) - {offset})\n"
-    get=next(n for n in ast.parse(legacy.source_program()).body if n.name=="get")
-    nodes=ast.parse(entry).body+[ast.parse(keyword_source()).body[0],get]
-    return render_assembly(lower(nodes,"keyword_table_probe")).encode()
+    get=next(n for n in ast.parse(source_text(profile)).body if n.name=="get")
+    nodes=ast.parse(entry).body+[ast.parse(keyword_source(profile)).body[0],get]
+    return render_assembly(lower(nodes,"keyword_table_probe",profile=profile)).encode()
 
-def values():
-    dictionary={word.encode("ascii"):token for word,token in legacy.W.items()}
+def ordinary_lookup_source(offset,*,profile=V1):
+    """Compile the packed-word lookup from this profile's complete author."""
+    select(profile)
+    if offset not in (0,3):
+        raise ValueError("fixture offset outside test inventory")
+    from hepta.hia_agent_assembly import assemble_program
+    from tools.hia_selfhost_bulk import Body
+    from tools.hia_selfhost_cases import HEADER
+    node=next(n for n in ast.parse(source_text(profile)).body if n.name=="keyword")
+    builder=legacy.Builder(node,{"keyword":"f1"},{})
+    builder.statements(node.body)
+    function={"name":"f1","params":[builder.param(p) for p in builder.params],
+              "returns":["u64"],"effects":["read","write","trap"],
+              "entry":"b0","blocks":builder.blocks}
+    document={"schema":"hepta.hia.program.v8","module":"keyword_fixture","functions":[function]}
+    keyword=legacy.compact_authoring_cfg(document)["functions"][0]
+    body=Body()
+    begin=body.const("u64",offset)
+    size=body.value("usize","buffer.len",["v0"])
+    wide=body.value("u64","int.cast",[size],{"mode":"wrap"})
+    remaining=body.value("u64","int.sub.wrap",[wide,begin])
+    token=body.value("u64","call",["v0",begin,remaining],{"function":"f1"})
+    result=body.value("u32","int.cast",[token],{"mode":"wrap"})
+    helper=render_assembly({"schema":"hepta.hia.program.v8","module":"selfhost",
+                            "functions":[keyword]}).split("\n",1)[1]
+    raw=(HEADER+body.text()+"  ret("+result+")\nend\n"+helper).encode()
+    assemble_program(raw)
+    return raw
+
+def values(*,profile=V1):
+    selected=select(profile)
+    dictionary={word.encode("ascii"):token for word,token in selected.word_tokens.items()}
     subjects=set(dictionary)
     for raw in dictionary:
         subjects.add(raw+b"x"); subjects.add(raw[:-1]+b"!")
@@ -45,10 +77,12 @@ def values():
     subjects.update((b"",b"\0",b"fn\0",b"\xff",b"x"*32,b"x"*33,b"x"*256))
     return [(raw,dictionary.get(raw,0)) for raw in sorted(subjects)]
 
-def observe(directory,images,cases):
+def observe(directory,images,cases,*,profile=V1):
+    selected=select(profile)
     child_hash=digest(CHILD.read_bytes())
-    request={"schema":"hepta.hia.keyword-module-observer-request.v1",
-             "images":{k:{"path":str(p.resolve()),"sha256":digest(p.read_bytes())} for k,p in images.items()},
+    request={"schema":"hepta.hia.keyword-module-observer-request.v1","profile":profile,
+             "profile_identity":selected.observer_identity,
+             "images":{k:{"path":str(p.resolve()),"sha256":digest(p.read_bytes()),"keyword_profile":profile} for k,p in images.items()},
              "cases":cases,"output":str((directory/"observations.json").resolve())}
     path=directory/"observer-request.json"
     path.write_text(json.dumps(request,sort_keys=True,indent=2)+"\n")
@@ -59,6 +93,10 @@ def observe(directory,images,cases):
     if p.returncode or digest(CHILD.read_bytes())!=child_hash:
         raise AssertionError({"observer_returncode":p.returncode,"stderr":p.stderr.decode(errors="replace")})
     result=json.loads(Path(request["output"]).read_text())
+    if (result.get("profile")!=profile or result.get("profile_identity")!=selected.observer_identity
+            or result.get("table_start")!=selected.table_start
+            or result.get("table_end")!=selected.table_end):
+        raise ValueError("observer keyword profile or complete table range differs")
     if result["image_sha256"]!={k:v["sha256"] for k,v in request["images"].items()}:
         raise ValueError("observer image pin inventory differs")
     result["observer_source_sha256"]=child_hash
@@ -83,11 +121,12 @@ def abi_length_cases(sample):
         pairs.append((ids[0],ids[1],expected))
     return cases,pairs
 
-def qualify_initialization(directory,bundle,images,baseline,checks):
+def qualify_initialization(directory,bundle,images,baseline,checks,*,profile=V1):
+    selected=select(profile)
     directory.mkdir(mode=0o700)
     loaded={**images,"bundle":bundle,"baseline":baseline}
     for offset in (0,3):
-        for kind,raw in (("table",lookup_source(offset)),("old",original_lookup(offset).encode())):
+        for kind,raw in (("table",lookup_source(offset,profile=profile)),("old",ordinary_lookup_source(offset,profile=profile))):
             image,_=compile_stage(directory,f"probe-{kind}-{offset}",bundle,raw)
             loaded[f"{kind}-{offset}"]=image
     sample=(ROOT/"examples/hia_bootstrap/bytesum.hepta").read_bytes()
@@ -95,12 +134,12 @@ def qualify_initialization(directory,bundle,images,baseline,checks):
             "capacity":17,"workspace_fill":165,"include_table_hex":True},
            {"id":"missing-initializer","image":"semantic","source_hex":sample.hex()},
            {"id":"valid-initializer","image":"semantic","initializer":"initializer","source_hex":sample.hex()}]
-    expected={"initializer-only":TABLE_END-TABLE_START,"missing-initializer":0xffffffff}
-    table=table_bytes()
-    edits=[(f"header-{i}",TABLE_START+i*8,table[i*8]^1) for i in range(8)]
-    edits += [("bucket-count",TABLE_START+HEADER_BYTES+8,99),
-              ("bucket-offset",TABLE_START+HEADER_BYTES,0),
-              ("record-length",RECORD_START,255),("record-token",RECORD_START+8,0)]
+    expected={"initializer-only":selected.table_bytes,"missing-initializer":0xffffffff}
+    table=table_bytes(profile)
+    edits=[(f"header-{i}",selected.table_start+i*8,table[i*8]^1) for i in range(8)]
+    edits += [("bucket-count",selected.table_start+HEADER_BYTES+8,selected.record_count+1),
+              ("bucket-offset",selected.table_start+HEADER_BYTES,0),
+              ("record-length",selected.record_start,255),("record-token",selected.record_start+8,0)]
     for label,at,value in edits:
         caseid="refuse-"+label
         cases.append({"id":caseid,"image":"semantic","initializer":"initializer",
@@ -108,7 +147,7 @@ def qualify_initialization(directory,bundle,images,baseline,checks):
         expected[caseid]=0xffffffff
     pairs=[]
     for offset in (0,3):
-        for index,(data,token) in enumerate(values()):
+        for index,(data,token) in enumerate(values(profile=profile)):
             ids=[]
             for kind in ("table","old"):
                 cid=f"keyword-{offset}-{index}-{kind}"; ids.append(cid)
@@ -135,10 +174,10 @@ def qualify_initialization(directory,bundle,images,baseline,checks):
                       "source_hex":sample.hex(),"workspace_size":LIMIT+64,"workspace_fill":165})
     abi_cases,abi_pairs=abi_length_cases(sample)
     cases.extend(abi_cases)
-    observed=observe(directory,loaded,cases)
+    observed=observe(directory,loaded,cases,profile=profile)
     rows={row["id"]:row for row in observed["cases"]}
     init=rows["initializer-only"]
-    checks["initializer_exact_5296_bytes"]=init["table_hex"]==table.hex()
+    checks[f"initializer_exact_{selected.table_bytes}_bytes"]=init["table_hex"]==table.hex()
     checks["initializer_preserves_other_workspace_regions"]=init["workspace_outside_table_unchanged"]
     checks["initializer_preserves_source_and_output"]=init["source_unchanged"] and init["output_unchanged"]
     checks["all_initialization_and_keyword_results"]=all(rows[k]["core_u32"]==v for k,v in expected.items())
@@ -168,9 +207,9 @@ def qualify_initialization(directory,bundle,images,baseline,checks):
         and rows[cid]["table_preserved_by_entry"] and rows[cid]["workspace_outside_table_unchanged"]
         for a,b,_ in abi_pairs for cid in (a,b))
     checks["observer_has_no_language_or_compiler_modules"]=observed["forbidden_language_modules_loaded"]==[]
-    result={"schema":"hepta.hia.keyword-initialization-qualification.v1",
+    result={"schema":"hepta.hia.keyword-initialization-qualification.v1","profile":profile,
             "status":"PASS" if all(checks.values()) else "FAIL","checks":dict(checks),
-            "keyword_subject_count":len(values()),"native_keyword_calls":len(pairs)*2,
+            "keyword_subject_count":len(values(profile=profile)),"native_keyword_calls":len(pairs)*2,
             "scanner_program_pairs":len(source_pairs),"ABI_invalid_length_pairs":len(abi_pairs),"observer_cases":len(rows),
             "observer_source_sha256":observed["observer_source_sha256"],
             "observations_sha256":digest((directory/"observations.json").read_bytes())}

@@ -19,6 +19,9 @@ from tools.generate_hia_selfhost_keyword_modules import (
     TABLE_START,TABLE_END,TABLE_BYTES,table_bytes)
 from tools.hia_selfhost_contract import CONTRACT_PATH,PROFILE,validate_contract
 from tools.qualify_hia_selfhost import compile_stage
+from tools.hia_selfhost_keyword_profiles import (
+    V1, PROFILES, select, V1_BASELINE_PATH)
+from tools.hia_selfhost_keyword_author import source_identity,retained_baseline_bytes
 
 SCHEMA="hepta.hia.selfhost-keyword-bundle-build.v1"
 COLD_CHECKS={
@@ -40,7 +43,8 @@ def current_sources():
             CONTRACT_PATH:digest((ROOT/CONTRACT_PATH).read_bytes())}
 
 
-def require_cold(compiler,cold_report):
+def require_cold(compiler,cold_report,*,profile=V1):
+    selected=select(profile)
     before=current_sources()
     compiler_bytes=compiler.read_bytes()
     cold_bytes=cold_report.read_bytes()
@@ -54,14 +58,29 @@ def require_cold(compiler,cold_report):
             or type(cold.get("checks")) is not dict or set(cold["checks"])!=COLD_CHECKS
             or any(v is not True for v in cold["checks"].values())
             or cold.get("generation_sha256")!=[digest(compiler_bytes)]*3
-            or any(before.get(path)!=digest((ROOT/path).read_bytes()) for path in SOURCE_PATHS.values())):
+            or any(before.get(path)!=digest((ROOT/path).read_bytes()) for path in selected.source_paths.values())):
         raise ValueError("completed matching-source cold replay required for keyword bundle")
+    if profile == V1:
+        baseline=retained_baseline_bytes()
+        if before.get(V1_BASELINE_PATH)!=digest(baseline):
+            raise ValueError("retained v1 baseline source absent from matching cold source domain")
     return before,compiler_bytes,cold_bytes
 
 
-def compile_components(directory,label,compiler,sources):
+def build_profile_baseline(directory,compiler,*,profile=V1):
+    """Build v1's complete retained compiler; current v9 uses its matching B3."""
+    select(profile)
+    if profile==V1:
+        return compile_stage(directory,"retained-v1-baseline",compiler,retained_baseline_bytes())
+    return compiler,None
+
+
+def compile_components(directory,label,compiler,sources,*,profile=V1):
+    selected=select(profile)
+    if set(sources)!=set(selected.source_paths):
+        raise ValueError("keyword component source inventory differs from selected profile")
     images,receipts={},{}
-    for component in SOURCE_PATHS:
+    for component in selected.source_paths:
         image,receipt=compile_stage(directory,label+"-"+component,compiler,sources[component])
         raw=image.read_bytes()
         if not 0<len(raw)<=LIMIT:
@@ -71,29 +90,31 @@ def compile_components(directory,label,compiler,sources):
     return images,receipts
 
 
-def frame(initializer,semantic,*,output_format="flat"):
+def frame(initializer,semantic,*,output_format="flat",profile=V1):
+    selected=select(profile)
     formats={"flat":0,"elf-object":1,"elf-executable":2}
     if output_format not in formats:
         raise ValueError("unknown explicit keyword bundle delivery format")
-    control=LAYOUT_VERSION+(formats[output_format]<<32)
+    control=selected.version+(formats[output_format]<<32)
     if any(not 0<len(raw)<=LIMIT for raw in (initializer,semantic)):
         raise ValueError("keyword component image length is outside the fixed profile")
-    raw=struct.pack("<4Q",FRAME_MAGIC,len(initializer),len(semantic),control)+initializer+semantic
-    prefix,_=adapter_template()
+    raw=struct.pack("<4Q",selected.frame_magic,len(initializer),len(semantic),control)+initializer+semantic
+    prefix,_=adapter_template(profile)
     if len(raw)>LIMIT or len(prefix)+len(initializer)+len(semantic)>LIMIT:
         raise ValueError("keyword bundle exceeds unchanged 1-MiB limit")
     return raw
 
 
-def inspect_bundle(raw,initializer,semantic):
-    prefix,holes=adapter_template()
+def inspect_bundle(raw,initializer,semantic,*,profile=V1):
+    selected=select(profile)
+    prefix,holes=adapter_template(profile)
     expected=bytearray(prefix)
     for key,offset in holes.items():
         target=len(prefix)+(len(initializer) if key=="semantic" else 0)
         struct.pack_into("<i",expected,offset,target-offset-4)
     if raw!=bytes(expected)+initializer+semantic:
         raise ValueError("native HIA packer output differs from exact fixed composition")
-    return {"format":"flat-x86-64-three-buffer","adapter_bytes":len(prefix),
+    return {"format":"flat-x86-64-three-buffer","keyword_profile":profile,"adapter_bytes":len(prefix),
             "fixed_component_call_count":2,
             "initializer_offset":len(prefix),
             "semantic_offset":len(prefix)+len(initializer),
@@ -103,28 +124,32 @@ def inspect_bundle(raw,initializer,semantic):
             "component_limits_unchanged":True}
 
 
-def pack_components(directory,label,images):
+def pack_components(directory,label,images,*,profile=V1):
+    selected=select(profile)
     pinned={key:path.read_bytes() for key,path in images.items()}
-    wire=frame(pinned["initializer"],pinned["semantic"])
+    wire=frame(pinned["initializer"],pinned["semantic"],profile=profile)
     image,receipt=compile_stage(directory,label+"-bundle",images["packer"],wire)
-    inspection=inspect_bundle(image.read_bytes(),pinned["initializer"],pinned["semantic"])
+    inspection=inspect_bundle(image.read_bytes(),pinned["initializer"],pinned["semantic"],profile=profile)
     if any(path.read_bytes()!=pinned[key] for key,path in images.items()):
         raise ValueError("keyword component changed while packing")
     return image,receipt,inspection,digest(wire)
 
 
-def build(output,compiler,cold_report,*,output_format="flat"):
-    sources,compiler_bytes,cold_bytes=require_cold(compiler,cold_report)
-    component_sources={key:(ROOT/path).read_bytes() for key,path in SOURCE_PATHS.items()}
+def build(output,compiler,cold_report,*,output_format="flat",profile=V1):
+    selected=select(profile)
+    sources,compiler_bytes,cold_bytes=require_cold(compiler,cold_report,profile=profile)
+    component_sources={key:(ROOT/path).read_bytes() for key,path in selected.source_paths.items()}
     output.mkdir(mode=0o700)
-    images,receipts=compile_components(output,"B1",compiler,component_sources)
-    bundle,bundle_receipt,inspection,frame_sha=pack_components(output,"B1",images)
+    predecessor,retained_receipt=build_profile_baseline(output,compiler,profile=profile)
+    predecessor_bytes=predecessor.read_bytes()
+    images,receipts=compile_components(output,"B1",predecessor,component_sources,profile=profile)
+    bundle,bundle_receipt,inspection,frame_sha=pack_components(output,"B1",images,profile=profile)
     delivery=None
     if output_format!="flat":
         if output_format not in ("elf-object","elf-executable"):
             raise ValueError("unknown explicit keyword delivery profile")
         wire=frame(images["initializer"].read_bytes(),images["semantic"].read_bytes(),
-                   output_format=output_format)
+                   output_format=output_format,profile=profile)
         suffix=".o" if output_format=="elf-object" else ".elf"
         delivered,delivered_receipt=compile_stage(output,"hia-keyword-compile",images["packer"],wire,
                                                 output_extension=suffix)
@@ -152,21 +177,26 @@ def build(output,compiler,cold_report,*,output_format="flat"):
                   "native_packing_receipt":delivered_receipt,"frame_sha256":digest(wire)}
     if (current_sources()!=sources or compiler.read_bytes()!=compiler_bytes
             or cold_report.read_bytes()!=cold_bytes
-            or any((ROOT/SOURCE_PATHS[k]).read_bytes()!=v for k,v in component_sources.items())):
+            or predecessor.read_bytes()!=predecessor_bytes
+            or any((ROOT/selected.source_paths[k]).read_bytes()!=v for k,v in component_sources.items())):
         raise ValueError("keyword bundle source custody changed")
     record={
-        "schema":SCHEMA,"status":"NATIVE_KEYWORD_BUNDLE_BUILT","profile":"selfhost-keyword-modules-v1-linux-x86_64","predecessor_profile":PROFILE,
+        "schema":SCHEMA,"status":"NATIVE_KEYWORD_BUNDLE_BUILT","profile":selected.build_profile,"keyword_profile":profile,"semantic_author":source_identity(profile),"predecessor_profile":PROFILE,
         "source_manifest":sources,"cold_report_sha256":digest(cold_bytes),
         "bootstrap_compiler_sha256":digest(compiler_bytes),
-        "components":{key:{"source_path":SOURCE_PATHS[key],"source_sha256":digest(component_sources[key]),
+        "component_predecessor":{"kind":"freshly-compiled-retained-v1" if profile==V1 else "matching-current-cold-B3",
+                                 "image_sha256":digest(predecessor_bytes),
+                                 "native_compilation":retained_receipt,
+                                 "qualification_transferred":False},
+        "components":{key:{"source_path":selected.source_paths[key],"source_sha256":digest(component_sources[key]),
                            "image_path":images[key].name,"image_sha256":digest(images[key].read_bytes()),
                            "image_bytes":images[key].stat().st_size,
                            "native_compile_receipt":receipts[key]} for key in images},
         "bundle_path":bundle.name,"bundle_sha256":digest(bundle.read_bytes()),
         "bundle_bytes":bundle.stat().st_size,"bundle_inspection":inspection,"delivery":delivery,
         "native_packer_receipt":bundle_receipt,"frame_sha256":frame_sha,
-        "table":{"start":TABLE_START,"end":TABLE_END,"bytes":TABLE_BYTES,
-                 "expected_sha256":digest(table_bytes())},
+        "table":{"start":selected.table_start,"end":selected.table_end,"bytes":selected.table_bytes,
+                 "expected_sha256":digest(table_bytes(profile))},
         "initialization_precondition":{"table_content_authority":"exact source/image-pinned initializer on private workspace","semantic_entry_validates":"header, bounds, length and token ranges; not complete record contents","caller_supplied_tables_admitted":False,"bare_semantic_is_complete_compiler":False,"no_external_or_interstage_table_writes":True},
         "whole_product_selfhost":False,"production_activated":False,
         "successor_qualification_complete":False,
@@ -181,8 +211,9 @@ def main():
     for name in ("output","compiler","cold-report"):
         p.add_argument("--"+name,type=Path,required=True)
     p.add_argument("--output-format",choices=("flat","elf-object","elf-executable"),default="flat")
+    p.add_argument("--profile",choices=PROFILES,default=V1)
     a=p.parse_args()
-    print(build(a.output.resolve(),a.compiler.resolve(),a.cold_report.resolve(),output_format=a.output_format))
+    print(build(a.output.resolve(),a.compiler.resolve(),a.cold_report.resolve(),output_format=a.output_format,profile=a.profile))
 
 
 if __name__=="__main__":

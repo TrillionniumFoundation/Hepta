@@ -44,7 +44,8 @@ BUILDERS = {
 SCHEMA = "hepta.hia.selfhost-independent-reference-process.v1"
 CLASSIC = "classic"
 KEYWORD_MODULES = "keyword-modules-v1"
-PROFILES = (CLASSIC, KEYWORD_MODULES)
+KEYWORD_GENERAL = "keyword-modules-v2-general-v9"
+PROFILES = (CLASSIC, KEYWORD_MODULES, KEYWORD_GENERAL)
 KEYWORD_SCHEMA = "hepta.hia.keyword-module-independent-reference-process.v1"
 
 
@@ -65,7 +66,7 @@ def snapshot():
 def validate_envelope(report, family, identity, profile=CLASSIC):
     schema = profile_schema(profile)
     if (type(report) is not dict or report.get("schema") != schema
-            or (profile == KEYWORD_MODULES and report.get("profile") != profile)
+            or (profile != CLASSIC and report.get("profile") != profile)
             or report.get("family") != family or report.get("before_B0") is not True
             or report.get("source_manifest_sha256") != identity
             or type(report.get("worker_pid")) is not int or report["worker_pid"] <= 0
@@ -83,10 +84,20 @@ def produce(family, profile=CLASSIC):
     identity = digest(snapshot())
     started = time.monotonic_ns()
     module, symbol = (("tools.hia_selfhost_keyword_names", "independent_reference")
-                      if profile == KEYWORD_MODULES and family == "names" else BUILDERS[family])
-    builder = getattr(importlib.import_module(module), symbol)
-    reference = (builder((ROOT / "examples/hia_bootstrap/bytesum.hepta").read_bytes())
-                 if family == "core" else builder())
+                      if profile != CLASSIC and family == "names" else BUILDERS[family])
+    retained_identity = None
+    if profile != CLASSIC:
+        from tools.hia_selfhost_keyword_author import source_identity
+        source_identity(profile)
+    if profile == KEYWORD_MODULES and family != "names":
+        from tools.hia_selfhost_keyword_fixtures import reference as retained_reference
+        reference, retained_identity = retained_reference(family,
+            (ROOT / "examples/hia_bootstrap/bytesum.hepta").read_bytes() if family == "core" else None)
+    else:
+        builder = getattr(importlib.import_module(module), symbol)
+        reference = (builder(profile=profile) if profile != CLASSIC and family == "names" else
+                     builder((ROOT / "examples/hia_bootstrap/bytesum.hepta").read_bytes())
+                     if family == "core" else builder())
     validate_contract()
     if digest(snapshot()) != identity:
         raise ValueError("independent reference source changed during execution")
@@ -96,6 +107,7 @@ def produce(family, profile=CLASSIC):
               "wall_elapsed_ns": time.monotonic_ns() - started}
     if profile != CLASSIC:
         report["profile"] = profile
+        report["retained_fixture_sources"] = retained_identity
     return report
 
 

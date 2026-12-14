@@ -23,12 +23,15 @@ if __package__ in {None,""}:
 
 from tools import qualify_hia_selfhost as legacy
 from tools.build_hia_selfhost_keyword_bundle import (
-    require_cold,current_sources,compile_components,pack_components,digest)
-from tools.generate_hia_selfhost_keyword_modules import SOURCE_PATHS,generate,adapter_template
+    require_cold,current_sources,build_profile_baseline,compile_components,pack_components,digest)
+from tools.generate_hia_selfhost_keyword_modules import generate,adapter_template
+from tools.hia_selfhost_keyword_profiles import V1,PROFILES,select,V1_BASELINE_PATH
+from tools.hia_selfhost_keyword_author import source_identity,retained_baseline_bytes
 from tools.hia_selfhost_keyword_cases import qualify_initialization
 from tools.hia_selfhost_process_owner import run_owned
 from tools.hia_selfhost_references import build_references
 from tools.hia_selfhost_native_observer import independent_reference as observer_reference,build as build_observer
+from tools.hia_selfhost_linked_observer import independent_reference as linked_observer_reference,build as build_linked_observer
 
 PROFILE="selfhost-keyword-modules-v1-linux-x86_64"
 FAMILIES=legacy.QUALIFICATION_FAMILIES
@@ -45,12 +48,13 @@ def validate_pin(identity):
     return raw
 
 
-def generation(directory,label,predecessor,sources):
-    images,compilations=compile_components(directory,label,predecessor,sources)
-    bundle,packing,inspection,frame_sha=pack_components(directory,label,images)
-    record={"label":label,"predecessor":pin(predecessor),
+def generation(directory,label,predecessor,sources,*,profile=V1):
+    selected=select(profile)
+    images,compilations=compile_components(directory,label,predecessor,sources,profile=profile)
+    bundle,packing,inspection,frame_sha=pack_components(directory,label,images,profile=profile)
+    record={"label":label,"keyword_profile":profile,"predecessor":pin(predecessor),
             "components":{key:{**pin(path),"source_path":str(directory/(label+"-"+key+".input.bin")),
-                               "authored_source_path":SOURCE_PATHS[key],
+                               "authored_source_path":selected.source_paths[key],
                                "source_sha256":digest(sources[key]),
                                "native_compilation":compilations[key]} for key,path in images.items()},
             "bundle":pin(bundle),"native_packing":packing,"inspection":inspection,
@@ -165,11 +169,11 @@ class _PhaseActivity:
             error.add_note("phase diagnostic publication failed: "+type(diagnostic_error).__name__)
 
 
-def _submit_family(pool,directory,family,label,compiler,manifest,component_pins,archives):
+def _submit_family(pool,directory,family,label,compiler,manifest,component_pins,archives,*,profile=V1):
     activity=_PhaseActivity(directory,family,label,legacy._phase_manifest_digest(manifest))
     try:
         return pool.submit(run_family,directory,family,label,compiler,manifest,
-                           component_pins,archives,activity)
+                           component_pins,archives,activity,profile=profile)
     except BaseException as error:
         activity.fail(error)
         raise
@@ -187,7 +191,8 @@ def _seal_family_activity(activity,*arguments):
         raise
 
 
-def run_family(directory,family,label,compiler,manifest,component_pins,archives=None,activity=None):
+def run_family(directory,family,label,compiler,manifest,component_pins,archives=None,activity=None,*,profile=V1):
+    select(profile)
     if activity is None:
         activity=_PhaseActivity(directory,family,label,legacy._phase_manifest_digest(manifest))
     if (type(activity) is not _PhaseActivity
@@ -197,14 +202,15 @@ def run_family(directory,family,label,compiler,manifest,component_pins,archives=
         raise ValueError("diagnostic phase binding differs")
     try:
         activity.record("worker_started")
-        return _run_family(directory,family,label,compiler,manifest,component_pins,archives,activity)
+        return _run_family(directory,family,label,compiler,manifest,component_pins,archives,activity,profile=profile)
     except BaseException as error:
         activity.fail(error)
         raise
 
 
-def _run_family(directory,family,label,compiler,manifest,component_pins,archives,activity):
+def _run_family(directory,family,label,compiler,manifest,component_pins,archives,activity,*,profile=V1):
     """Run one fresh family; names/ELF/CLI bind separate source and image pins."""
+    selected=select(profile)
     phase=directory/"phase-runs"/(family+"-"+label)
     phase.mkdir(parents=True,mode=0o700)
     from tools.hia_evidence_archive import OWNER
@@ -213,22 +219,24 @@ def _run_family(directory,family,label,compiler,manifest,component_pins,archives
     inputs=legacy._phase_inputs(directory,family,compiler,label)
     # The family runner pins its source input. The semantic component source,
     # not an imagined monolithic bundle source, is recorded here explicitly.
-    inputs["source"]=pin(ROOT/SOURCE_PATHS["semantic"])
+    inputs["source"]=pin(ROOT/selected.source_paths["semantic"])
     if family=="names":
         inputs["ordinary_reference"]=pin(directory/legacy.PHASE_REFERENCE_FILES["names"])
         inputs["reference"]=pin(directory/"independent-keyword-names-reference.json")
     elif family in ("elf","cli"):
-        paths={"native_observer":directory/"native-observer.elf","compiler":compiler,
-               "source_initializer":ROOT/SOURCE_PATHS["initializer"],
-               "source_semantic":ROOT/SOURCE_PATHS["semantic"] if label=="original" else directory/"modified-selfhost.hepta",
-               "source_packer":ROOT/SOURCE_PATHS["packer"],
+        paths={"native_observer":directory/"native-observer.elf",
+               "linked_observer":directory/"linked-observer.elf","compiler":compiler,
+               "source_initializer":ROOT/selected.source_paths["initializer"],
+               "source_semantic":ROOT/selected.source_paths["semantic"] if label=="original" else directory/"modified-selfhost.hepta",
+               "source_packer":ROOT/selected.source_paths["packer"],
                "modified_semantic_source":directory/"modified-selfhost.hepta",
                "sample":legacy.SAMPLE,"sample_image":directory/(label+"-bytesum.image.bin")}
         if family=="cli":
             paths["reference"]=directory/legacy.PHASE_REFERENCE_FILES["cli"]
+            paths["reference_envelope"]=directory/"reference-cli.worker.json"
             if label=="original":
                 for generation in (1,2,3):
-                    for component in SOURCE_PATHS:
+                    for component in selected.source_paths:
                         paths[f"upgrade_M{generation}_{component}"]=directory/f"M{generation}-{component}.image.bin"
         inputs={key:pin(path) for key,path in paths.items()}
     identity=legacy._phase_manifest_digest(manifest)
@@ -238,18 +246,29 @@ def _run_family(directory,family,label,compiler,manifest,component_pins,archives
     if family=="names":
         request["schema"]="hepta.hia.keyword-names-phase-request.v1"
         request["component_images"]=component_pins
+        request["keyword_profile"]=profile
     elif family in ("elf","cli"):
         request["schema"]="hepta.hia.keyword-delivery-phase-request.v1"
         request["component_images"]=component_pins
+        request["keyword_profile"]=profile
+    else:
+        from tools.hia_selfhost_keyword_fixtures import REQUEST_SCHEMA
+        request={"schema":REQUEST_SCHEMA,"keyword_profile":profile,
+                 "profile_identity":selected.observer_identity,"phase":request,
+                 "component_images":component_pins,
+                 "reference_envelope":pin(directory/("reference-"+family+".worker.json"))
+                    if "reference" in inputs else None}
     stem=directory/("phase-"+family+"-"+label)
     request_path=stem.with_suffix(".request.json")
     report_path=stem.with_suffix(".json")
     request_path.write_text(json.dumps(request,sort_keys=True,indent=2)+"\n")
     phase_tool=("tools/hia_selfhost_keyword_names.py" if family=="names" else
                 "tools/hia_selfhost_keyword_delivery_cases.py" if family in ("elf","cli") else
-                "tools/qualify_hia_selfhost.py")
+                "tools/hia_selfhost_keyword_fixtures.py")
     command=[sys.executable,"-I","-S","-B",str(ROOT/phase_tool),
              "--phase-request",str(request_path),"--output",str(report_path)]
+    if family not in ("names","elf","cli"):
+        command.extend(("--profile",profile))
     started=time.monotonic_ns()
     with stem.with_suffix(".stdout.log").open("wb") as out,stem.with_suffix(".stderr.log").open("wb") as err:
         with subprocess.Popen(command,cwd=phase,stdin=subprocess.DEVNULL,stdout=out,stderr=err) as process:
@@ -258,7 +277,7 @@ def _run_family(directory,family,label,compiler,manifest,component_pins,archives
             rc=process.wait(); pid=process.pid
             activity.record("native_finished",child_pid=pid,returncode=rc)
     completed=time.monotonic_ns()
-    receipt={"schema":"hepta.hia.keyword-module-family-process.v1","family":family,
+    receipt={"schema":"hepta.hia.keyword-module-family-process.v1","keyword_profile":profile,"family":family,
              "compiler_label":label,"command":command,"returncode":rc,"worker_pid":pid,
              "started_monotonic_ns":started,"completed_monotonic_ns":completed,
              "wall_elapsed_ns":completed-started,"bundle":pin(compiler),
@@ -286,7 +305,10 @@ def _run_family(directory,family,label,compiler,manifest,component_pins,archives
             or report.get("fresh_host_oracle_process") is not True
             or report.get("successor_process_reuse") is not False):
         raise ValueError("keyword family result identity differs")
-    if family in ("names","elf","cli") and report.get("component_image_sha256")!={k:v["sha256"] for k,v in component_pins.items()}:
+    if report.get("keyword_profile")!=profile:
+        raise ValueError("keyword family report belongs to another source profile")
+    if family in ("names","elf","cli") and (
+            report.get("component_image_sha256")!={k:v["sha256"] for k,v in component_pins.items()}):
         raise ValueError("component-aware phase image identity differs")
     # Only this newly owned stage is archived; no existing evidence is removed.
     arguments=(phase,token,receipt_path,report,receipt)
@@ -296,8 +318,22 @@ def _run_family(directory,family,label,compiler,manifest,component_pins,archives
     return _seal_family_activity(activity,*arguments)
 
 
-def core_controls(directory,compilers,semantic_source,semantic_image,checks):
-    from tools.hia_selfhost_cases import backward_bytesum_source,backward_chain_source,call_graph_invalid_sources,recursion_refusals
+def core_controls(directory,compilers,semantic_source,semantic_image,checks,*,profile=V1):
+    from tools.hia_selfhost_keyword_fixtures import fixture_scope
+    from tools import hia_selfhost_cases as current_cases
+    with fixture_scope(profile,native=True) as scope:
+        cases=scope.module("tools.hia_selfhost_cases") if scope is not None else current_cases
+        fixtures=scope.module("tools.qualify_hia_selfhost") if scope is not None else legacy
+        return _core_controls(directory,compilers,semantic_source,semantic_image,checks,
+                              profile=profile,cases=cases,fixtures=fixtures)
+
+
+def _core_controls(directory,compilers,semantic_source,semantic_image,checks,*,profile,cases,fixtures):
+    select(profile)
+    backward_bytesum_source=cases.backward_bytesum_source
+    backward_chain_source=cases.backward_chain_source
+    call_graph_invalid_sources=cases.call_graph_invalid_sources
+    recursion_refusals=cases.recursion_refusals
     observations=[]
     sample=legacy.SAMPLE.read_bytes()
     for label,compiler in compilers:
@@ -316,20 +352,26 @@ def core_controls(directory,compilers,semantic_source,semantic_image,checks):
         result,_=legacy.invoke(directory,label+"-full-call-depth-run",executable,b"",capacity=0,workspace_size=0)
         checks[label+"_128_function_backward_chain"]=result.get("status")=="returned" and result.get("core_u32")==127
         observations.extend((receipt,result))
-        for case,bad in {**call_graph_invalid_sources(sample),**recursion_refusals()}.items():
+        rejected=dict(call_graph_invalid_sources(sample))
+        if profile==V1:
+            rejected.update(recursion_refusals())
+        # General-v9 uses the current full tail/recursion family's unchanged
+        # finite and budget-exhaustion observations for these same sources.
+        # The retained v1 rejection inventory above remains complete.
+        for case,bad in rejected.items():
             result,_=legacy.invoke(directory,label+"-reject-"+case,compiler,bad)
             checks[label+"_reject_"+case]=bool(result.get("status")=="returned"
                 and result.get("core_u32")==legacy.INVALID and result.get("output_unchanged")
                 and result.get("source_unchanged"))
             observations.append(result)
     original=compilers[0][1]
-    for label,bad in legacy.invalid_sources(sample).items():
+    for label,bad in fixtures.invalid_sources(sample).items():
         result,_=legacy.invoke(directory,"reject-"+label,original,bad)
         checks["reject_"+label]=bool(result.get("status")=="returned"
             and result.get("core_u32")==legacy.INVALID and result.get("output_unchanged")
             and result.get("source_unchanged"))
         observations.append(result)
-    image,receipt=legacy.compile_stage(directory,"readonly-call-code",original,legacy.readonly_call_source())
+    image,receipt=legacy.compile_stage(directory,"readonly-call-code",original,fixtures.readonly_call_source())
     result,_=legacy.invoke(directory,"readonly-call",image,b"readonly alias",capacity=0,workspace_size=0)
     checks["readonly_call_alias_remains_legal"]=bool(result.get("status")=="returned"
         and result.get("core_u32")==2*len(b"readonly alias") and result.get("source_unchanged"))
@@ -347,46 +389,55 @@ def core_controls(directory,compilers,semantic_source,semantic_image,checks):
 
 def worker(request_path):
     request=json.loads(Path(request_path).read_text())
-    if request.get("schema")!="hepta.hia.keyword-qualification-request.v1":
+    fields={"schema","compiler","cold_report","source_manifest","directory","output"}
+    if (type(request) is not dict or set(request) not in (fields,fields|{"keyword_profile"})
+            or request.get("schema")!="hepta.hia.keyword-qualification-request.v1"):
         raise ValueError("unknown keyword qualification request")
+    profile=request.get("keyword_profile",V1)
+    selected=select(profile)
     compiler=Path(request["compiler"]["path"])
     cold=Path(request["cold_report"]["path"])
     validate_pin(request["compiler"]); validate_pin(request["cold_report"])
-    before,compiler_raw,cold_raw=require_cold(compiler,cold)
+    before,compiler_raw,cold_raw=require_cold(compiler,cold,profile=profile)
     if before!=request["source_manifest"]:
         raise ValueError("qualification source manifest changed")
     directory=Path(request["directory"])
-    inventory=generate(check=True)
-    sources={key:(ROOT/path).read_bytes() for key,path in SOURCE_PATHS.items()}
+    inventory=generate(check=True,profile=profile)
+    sources={key:(ROOT/path).read_bytes() for key,path in selected.source_paths.items()}
     modified_sources={**sources,"semantic":legacy.mutate_compiler(sources["semantic"])}
     (directory/"modified-selfhost.hepta").write_bytes(modified_sources["semantic"])
     started=time.monotonic_ns()
     reference_files={**legacy.PHASE_REFERENCE_FILES,
                      "names":"independent-keyword-names-oracle-reference.json"}
     references,reference_receipts=build_references(
-        directory,before,reference_files,2,profile="keyword-modules-v1")
+        directory,before,reference_files,2,profile=profile)
     from tools.hia_selfhost_keyword_names import materialize_reference
     names_reference_path=directory/"independent-keyword-names-reference.json"
     names_reference=materialize_reference(
         references["names"],directory/legacy.PHASE_REFERENCE_FILES["names"],
-        names_reference_path)
+        names_reference_path,profile=profile)
     independent_observer=observer_reference()
     (directory/"independent-native-observer-reference.json").write_text(
         json.dumps(independent_observer,sort_keys=True,indent=2)+"\n")
+    independent_linked_observer=linked_observer_reference()
+    (directory/"independent-linked-observer-reference.json").write_text(
+        json.dumps(independent_linked_observer,sort_keys=True,indent=2)+"\n")
+    baseline,baseline_receipt=build_profile_baseline(directory,compiler,profile=profile)
+    baseline_raw=baseline.read_bytes()
     original_generations=[]
-    previous=compiler
+    previous=baseline
     for label in ("B1","B2","B3"):
-        images,bundle,record=generation(directory,label,previous,sources)
+        images,bundle,record=generation(directory,label,previous,sources,profile=profile)
         original_generations.append(record); previous=bundle
     original_images,original_bundle=images,bundle
     modified_generations=[]
     for label in ("M1","M2","M3"):
-        images,bundle,record=generation(directory,label,previous,modified_sources)
+        images,bundle,record=generation(directory,label,previous,modified_sources,profile=profile)
         modified_generations.append(record); previous=bundle
     modified_images,modified_bundle=images,bundle
     checks={"matching_source_cold_required":True,"per_image_limits_unchanged":True,
             "source_generated_components_current":True}
-    for component in SOURCE_PATHS:
+    for component in selected.source_paths:
         check=lambda row:row["components"][component]["sha256"]
         checks[component+"_B1_B2_B3_stable"]=len({check(r) for r in original_generations})==1
         checks[component+"_M2_M3_stable"]=check(modified_generations[1])==check(modified_generations[2])
@@ -396,19 +447,21 @@ def worker(request_path):
         modified_generations[0]["bundle"]["sha256"]!=modified_generations[1]["bundle"]["sha256"]
         and modified_generations[1]["bundle"]["sha256"]==modified_generations[2]["bundle"]["sha256"]
         and modified_generations[2]["bundle"]["sha256"]!=original_generations[2]["bundle"]["sha256"])
-    prefix,_=adapter_template()
+    prefix,_=adapter_template(profile)
     checks["modified_component_wrapper_bytes"]=all(
         original_images[k].read_bytes()[:8]==bytes.fromhex("554889e54883ec40")
-        and modified_images[k].read_bytes()[:8]==bytes.fromhex("554889e54883ec50") for k in SOURCE_PATHS)
+        and modified_images[k].read_bytes()[:8]==bytes.fromhex("554889e54883ec50") for k in selected.source_paths)
     checks["modified_bundle_keeps_fixed_adapter_extent"]=all(
         r["inspection"]["adapter_bytes"]==len(prefix) for r in (*original_generations,*modified_generations))
     observer,observer_build=build_observer(directory,original_bundle,independent_observer)
     legacy.NATIVE_OBSERVER=observer
+    linked_observer,linked_build=build_linked_observer(directory,original_bundle,independent_linked_observer)
+    legacy.NATIVE_LINKED_OBSERVER=linked_observer
     core=core_controls(directory,(("original",original_bundle),("modified",modified_bundle)),
-                       sources["semantic"],original_images["semantic"],checks)
+                       sources["semantic"],original_images["semantic"],checks,profile=profile)
     init_checks={}
     initialization=qualify_initialization(directory/"initialization",original_bundle,
-                                          original_images,compiler,init_checks)
+                                          original_images,baseline,init_checks,profile=profile)
     checks.update({"initialization_"+k:v for k,v in init_checks.items()})
     compilers=(("original",original_bundle,original_images),("modified",modified_bundle,modified_images))
     priority=("names","exports","chain","signed","scalar-casts","cli","owned","capacity")
@@ -419,7 +472,7 @@ def worker(request_path):
     with legacy._PhaseArchivePool() as archives:
         with ThreadPoolExecutor(max_workers=2) as pool:
             scheduled=[(family,label,_submit_family(pool,directory,family,label,image,before,
-                       {k:pin(v) for k,v in components.items()},archives))
+                       {k:pin(v) for k,v in components.items()},archives,profile=profile))
                        for family in order for label,image,components in compilers]
             phase_results=legacy._collect_qualification_phases(directory,scheduled)
     phase_map=legacy._merge_qualification_phases(phase_results,checks)
@@ -437,18 +490,24 @@ def worker(request_path):
     checks["component_aware_elf_and_cli_family_inventory"]=len(delivery)==2
     checks["source_and_cold_custody_unchanged"]=(
         current_sources()==before and compiler.read_bytes()==compiler_raw and cold.read_bytes()==cold_raw
-        and all((ROOT/SOURCE_PATHS[k]).read_bytes()==v for k,v in sources.items()))
+        and baseline.read_bytes()==baseline_raw
+        and all((ROOT/selected.source_paths[k]).read_bytes()==v for k,v in sources.items()))
     record={"schema":"hepta.hia.keyword-bundle-qualification.v1",
-        "profile":PROFILE,"status":"KEYWORD_MODULE_SELFHOST_PASS" if all(checks.values()) else "FAIL",
+        "profile":selected.build_profile,"keyword_profile":profile,"semantic_author":source_identity(profile),"status":"KEYWORD_MODULE_SELFHOST_PASS" if all(checks.values()) else "FAIL",
         "checks":checks,"source_manifest":before,"compiler_predecessor":request["compiler"],
         "cold_report":request["cold_report"],"inventory":inventory,
+        "baseline":{"kind":"freshly-compiled-retained-v1" if profile==V1 else "matching-current-cold-B3",
+                    "image":pin(baseline),"native_compilation":baseline_receipt,
+                    "retained_source_path":V1_BASELINE_PATH if profile==V1 else None,
+                    "qualification_transferred":False},
         "original_generations":original_generations,"modified_generations":modified_generations,
         "modified_semantic_source_sha256":digest(modified_sources["semantic"]),
         "independent_references_before_first_component_generation":True,
-        "independent_reference_profile":"keyword-modules-v1",
+        "independent_reference_profile":profile,
         "independent_reference_receipts":reference_receipts,"native_observer":observer_build,
+        "linked_observer":linked_build,
         "component_names_reference":pin(names_reference_path),
-        "family_profiles":{"unchanged":16,"component_aware_names":1,"component_aware_elf_cli":2},
+        "family_profiles":{"selected_reference_and_consumer":16,"component_aware_names":1,"component_aware_elf_cli":2},
         "core_controls":core,"initialization":initialization,
         "family_processes":[item["receipt"] for item in phases],"delivery":delivery,
         "wall_elapsed_ns":time.monotonic_ns()-started,
@@ -458,8 +517,9 @@ def worker(request_path):
     return record
 
 
-def qualify(output,compiler,cold_report):
-    before,compiler_bytes,cold_bytes=require_cold(compiler,cold_report)
+def qualify(output,compiler,cold_report,*,profile=V1):
+    selected=select(profile)
+    before,compiler_bytes,cold_bytes=require_cold(compiler,cold_report,profile=profile)
     requested=Path(output)
     if not requested.is_absolute():
         requested=Path.cwd()/requested
@@ -471,7 +531,7 @@ def qualify(output,compiler,cold_report):
     home=directory/"home"; temp=directory/"tmp"
     home.mkdir(mode=0o700); temp.mkdir(mode=0o700)
     nested=directory/"qualification.json"
-    request={"schema":"hepta.hia.keyword-qualification-request.v1",
+    request={"schema":"hepta.hia.keyword-qualification-request.v1","keyword_profile":profile,
              "compiler":pin(compiler),"cold_report":pin(cold_report),
              "source_manifest":before,"directory":str(directory),"output":str(nested)}
     request_path=directory/"request.json"
@@ -491,11 +551,14 @@ def qualify(output,compiler,cold_report):
         "owned_descendant_cleanup_confirmed":owner.get("cleanup",{}).get("complete") is True,
         "nested_native_qualification_pass":bool(report and report.get("status")=="KEYWORD_MODULE_SELFHOST_PASS"),
         "nested_source_identity_matches":bool(report and report.get("source_manifest")==before),
+        "nested_explicit_profile_matches":bool(report and report.get("keyword_profile")==profile
+            and report.get("profile")==selected.build_profile
+            and report.get("independent_reference_profile")==profile),
         "source_and_predecessor_custody_unchanged":(
             current_sources()==before and compiler.read_bytes()==compiler_bytes
             and cold_report.read_bytes()==cold_bytes),
     }
-    record={"schema":"hepta.hia.keyword-bundle-owned-qualification.v1","profile":PROFILE,
+    record={"schema":"hepta.hia.keyword-bundle-owned-qualification.v1","profile":selected.build_profile,"keyword_profile":profile,
             "status":"KEYWORD_MODULE_QUALIFICATION_PASS" if all(checks.values()) else "FAIL",
             "checks":checks,"process_owner":owner,"source_manifest":before,
             "compiler_predecessor":request["compiler"],"cold_report":request["cold_report"],
@@ -510,18 +573,19 @@ def qualify(output,compiler,cold_report):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--worker",type=Path)
+    parser.add_argument("--profile",choices=PROFILES)
     for name in ("output","compiler","cold-report"):
         parser.add_argument("--"+name,type=Path)
     args=parser.parse_args()
     if args.worker:
-        if args.output or args.compiler or args.cold_report:
+        if args.output or args.compiler or args.cold_report or args.profile:
             parser.error("--worker cannot be combined with driver arguments")
         record=worker(args.worker.resolve())
         print(json.dumps({"status":record["status"],"checks":len(record["checks"])},sort_keys=True))
         raise SystemExit(0 if record["status"]=="KEYWORD_MODULE_SELFHOST_PASS" else 1)
     if not all((args.output,args.compiler,args.cold_report)):
         parser.error("--output, --compiler and --cold-report are required")
-    record=qualify(args.output,args.compiler.resolve(),args.cold_report.resolve())
+    record=qualify(args.output,args.compiler.resolve(),args.cold_report.resolve(),profile=args.profile or V1)
     print(json.dumps({"status":record["status"],"checks":record["checks"],
                       "nested_checks":record["nested_check_count"]},sort_keys=True))
     raise SystemExit(0 if record["status"]=="KEYWORD_MODULE_QUALIFICATION_PASS" else 1)

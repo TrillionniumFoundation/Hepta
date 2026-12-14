@@ -4621,7 +4621,7 @@ jobs:
       - name: Native observer immutable request source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests
       - name: Separate keyword-module source and workspace controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_keyword_modules tests.test_hia_selfhost_keyword_delivery.KeywordDeliverySourceTests tests.test_hia_selfhost_keyword_child_snapshot
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_keyword_modules tests.test_hia_selfhost_keyword_delivery.KeywordDeliverySourceTests tests.test_hia_selfhost_keyword_child_snapshot tests.test_hia_selfhost_keyword_profiles
       - name: Hosted macOS arm64 scalar object source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_scalar
       - name: Hosted Android arm64 scalar object source controls
@@ -4944,17 +4944,32 @@ jobs:
           sha256sum --check "$RUNNER_TEMP/hia-rust-caller-inputs.sha256"
           git diff --exit-code -- rust/hia-core-shadow/Cargo.toml rust/hia-core-shadow/Cargo.lock
       - run: python -B tools/replay_hia_selfhost_cold.py --output "$RUNNER_TEMP/hia-extended-cold.json"
-      - name: Separate keyword-module native delivery controls
+      - name: Retained v1 keyword-module native delivery controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_keyword_delivery.KeywordDeliveryNativeTests
         env:
+          HEPTA_HIA_KEYWORD_DELIVERY_PROFILE: keyword-modules-v1
           HEPTA_HIA_KEYWORD_DELIVERY_BOOTSTRAP: ${{ runner.temp }}/hia-extended-cold.cold/qualification.evidence/B3.image.bin
           HEPTA_HIA_KEYWORD_DELIVERY_EVIDENCE: ${{ runner.temp }}/hia-keyword-delivery
-      - name: Separate keyword-module generations and unchanged native matrix
+      - name: Retained v1 keyword-module generations and unchanged native matrix
         run: >-
           python -B tools/qualify_hia_selfhost_keyword_bundle.py
+          --profile keyword-modules-v1
           --compiler "$RUNNER_TEMP/hia-extended-cold.cold/qualification.evidence/B3.image.bin"
           --cold-report "$RUNNER_TEMP/hia-extended-cold.json"
           --output "$RUNNER_TEMP/hia-keyword-bundle.json"
+      - name: General v9 keyword-module native delivery controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_keyword_delivery.KeywordDeliveryNativeTests
+        env:
+          HEPTA_HIA_KEYWORD_DELIVERY_PROFILE: keyword-modules-v2-general-v9
+          HEPTA_HIA_KEYWORD_DELIVERY_BOOTSTRAP: ${{ runner.temp }}/hia-extended-cold.cold/qualification.evidence/B3.image.bin
+          HEPTA_HIA_KEYWORD_DELIVERY_EVIDENCE: ${{ runner.temp }}/hia-keyword-general-delivery
+      - name: General v9 keyword-module generations and unchanged native matrix
+        run: >-
+          python -B tools/qualify_hia_selfhost_keyword_bundle.py
+          --profile keyword-modules-v2-general-v9
+          --compiler "$RUNNER_TEMP/hia-extended-cold.cold/qualification.evidence/B3.image.bin"
+          --cold-report "$RUNNER_TEMP/hia-extended-cold.json"
+          --output "$RUNNER_TEMP/hia-keyword-general-bundle.json"
       - name: Preserve keyword-module candidate evidence
         if: always()
         uses: actions/upload-artifact@v4
