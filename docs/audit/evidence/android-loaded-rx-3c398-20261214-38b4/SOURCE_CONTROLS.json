@@ -1,0 +1,338 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "tests.test_hia_android_mapping",
+        "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_observation_parser_rejects_incomplete_ordinary_records",
+        "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_original_adb_cli_feature_lines_are_recognized_without_widening"
+      ],
+      "elapsed_seconds": 0.25154302921146154,
+      "label": "ten-source-controls",
+      "private_identity_output_omitted": false,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 2063,
+        "retained_bytes": 2063,
+        "retained_sha256": "0ae97bc2696faacf2e18f6c3dd143227480d5814fbfd5194cdf8f56b5be0fca7",
+        "sha256": "0ae97bc2696faacf2e18f6c3dd143227480d5814fbfd5194cdf8f56b5be0fca7"
+      },
+      "stdout": {
+        "bytes": 0,
+        "retained_bytes": 0,
+        "retained_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timeout_seconds": 60
+    },
+    {
+      "argv": [
+        "/usr/bin/adb",
+        "devices",
+        "-l"
+      ],
+      "elapsed_seconds": 0.017317315563559532,
+      "label": "device-list",
+      "private_identity_output_omitted": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "retained_bytes": 45,
+        "retained_sha256": "416cec60b83cbfb356fe973d373f19cb64510717cc9366bf1e452eee1fb16172",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 122,
+        "retained_bytes": 45,
+        "retained_sha256": "416cec60b83cbfb356fe973d373f19cb64510717cc9366bf1e452eee1fb16172",
+        "sha256": "b2ecea71e2a200deab4cbfbced06e488787de050ee1cf16f01d150f2033cd569"
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "argv": [
+        "/usr/bin/adb",
+        "-t",
+        "1",
+        "shell",
+        "cat",
+        "/proc/sys/kernel/random/boot_id"
+      ],
+      "elapsed_seconds": 0.018016868270933628,
+      "label": "device-boot",
+      "private_identity_output_omitted": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "retained_bytes": 45,
+        "retained_sha256": "416cec60b83cbfb356fe973d373f19cb64510717cc9366bf1e452eee1fb16172",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 37,
+        "retained_bytes": 45,
+        "retained_sha256": "416cec60b83cbfb356fe973d373f19cb64510717cc9366bf1e452eee1fb16172",
+        "sha256": "7a83e8a3883c05827b66c7432324762ce7500b7885586fe5f99c4849668d9acc"
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "argv": [
+        "/usr/bin/adb",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "ro.build.fingerprint"
+      ],
+      "elapsed_seconds": 0.014940437860786915,
+      "label": "device-property-0",
+      "private_identity_output_omitted": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "retained_bytes": 45,
+        "retained_sha256": "416cec60b83cbfb356fe973d373f19cb64510717cc9366bf1e452eee1fb16172",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 74,
+        "retained_bytes": 45,
+        "retained_sha256": "416cec60b83cbfb356fe973d373f19cb64510717cc9366bf1e452eee1fb16172",
+        "sha256": "e0ae0ef12335e7e8b9a38b29f8f02f62370601659b694420536ccecc33d28ba3"
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "argv": [
+        "/usr/bin/adb",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "ro.build.version.sdk"
+      ],
+      "elapsed_seconds": 0.014493475668132305,
+      "label": "device-property-1",
+      "private_identity_output_omitted": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "retained_bytes": 45,
+        "retained_sha256": "416cec60b83cbfb356fe973d373f19cb64510717cc9366bf1e452eee1fb16172",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 3,
+        "retained_bytes": 45,
+        "retained_sha256": "416cec60b83cbfb356fe973d373f19cb64510717cc9366bf1e452eee1fb16172",
+        "sha256": "a4b2c5db15348c29451e18b8307e5ef81625ea638e807935f39ceaa8d9ac7758"
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "argv": [
+        "/usr/bin/adb",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "ro.product.cpu.abi"
+      ],
+      "elapsed_seconds": 0.01405597385019064,
+      "label": "device-property-2",
+      "private_identity_output_omitted": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "retained_bytes": 45,
+        "retained_sha256": "416cec60b83cbfb356fe973d373f19cb64510717cc9366bf1e452eee1fb16172",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 10,
+        "retained_bytes": 45,
+        "retained_sha256": "416cec60b83cbfb356fe973d373f19cb64510717cc9366bf1e452eee1fb16172",
+        "sha256": "7f10c3cd4593d1d6ded27d658e7c05216011c955c200aac551caad0c979d4d90"
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "argv": [
+        "/usr/bin/adb",
+        "-t",
+        "1",
+        "shell",
+        "getprop",
+        "ro.product.model"
+      ],
+      "elapsed_seconds": 0.013998874463140965,
+      "label": "device-property-3",
+      "private_identity_output_omitted": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "retained_bytes": 45,
+        "retained_sha256": "416cec60b83cbfb356fe973d373f19cb64510717cc9366bf1e452eee1fb16172",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 9,
+        "retained_bytes": 45,
+        "retained_sha256": "416cec60b83cbfb356fe973d373f19cb64510717cc9366bf1e452eee1fb16172",
+        "sha256": "20ead54e349d6b9ce10dd5d69b009b131919860d6904c2e775715b3eb3417e35"
+      },
+      "timeout_seconds": 5
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "elapsed_seconds": 0.022038020193576813,
+      "label": "source-clean",
+      "private_identity_output_omitted": false,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "retained_bytes": 0,
+        "retained_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "retained_bytes": 0,
+        "retained_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timeout_seconds": 5
+    }
+  ],
+  "current_device_matches_original_binding": true,
+  "device": {
+    "binding_sha256": "bf8b1408546568cb30026a835205097d06d78100e2f35fa3642306d723c3b842",
+    "serial_exposed": false,
+    "transport_id": 1
+  },
+  "elapsed_seconds": 0.976815172471106,
+  "failed": 0,
+  "native_invocations": 0,
+  "native_requests": 0,
+  "original_elf_control": {
+    "functions": [
+      {
+        "address": 4199392,
+        "file_offset": 5088,
+        "length": 228
+      },
+      {
+        "address": 4199632,
+        "file_offset": 5328,
+        "length": 228
+      },
+      {
+        "address": 4199872,
+        "file_offset": 5568,
+        "length": 228
+      },
+      {
+        "address": 4200112,
+        "file_offset": 5808,
+        "length": 232
+      },
+      {
+        "address": 4200352,
+        "file_offset": 6048,
+        "length": 232
+      },
+      {
+        "address": 4200592,
+        "file_offset": 6288,
+        "length": 232
+      },
+      {
+        "address": 4200832,
+        "file_offset": 6528,
+        "length": 176
+      },
+      {
+        "address": 4201008,
+        "file_offset": 6704,
+        "length": 176
+      },
+      {
+        "address": 4201184,
+        "file_offset": 6880,
+        "length": 176
+      },
+      {
+        "address": 4201360,
+        "file_offset": 7056,
+        "length": 396
+      },
+      {
+        "address": 4201760,
+        "file_offset": 7456,
+        "length": 56
+      }
+    ],
+    "new_native_execution": false,
+    "old_return_api_preserved": true,
+    "sha256": "e2cf8d682faafc47c78f1e8b69435a431e6131e2e5f6fdfdedad7a87a97b6310",
+    "truncated_load_refused": true,
+    "whole_text_bytes_equal": true
+  },
+  "python": {
+    "invocation_path": "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+    "resolved_binary": "/usr/bin/python3.14",
+    "sha256": "52e0a13e60a981d8c4b6478be2ba5176f69da07948a056bf49cf6f077e30cb41"
+  },
+  "qualification_claimed": false,
+  "schema": "hepta.audit.android-rx-source-controls.v1",
+  "skipped": 0,
+  "source_after": {
+    "bytes": 428318,
+    "path": "/home/qq/hia-audit-38b4-20261213/android-loaded-rx-3c398-38b4-v1/source-controls-v1/SOURCE_AFTER.json",
+    "sha256": "f327ecda75707ee27c5f66e987fdcd5303f0d37bf5d10a5370954f5e9691ea5a"
+  },
+  "source_before": {
+    "bytes": 428318,
+    "path": "/home/qq/hia-audit-38b4-20261213/android-loaded-rx-3c398-38b4-v1/source-controls-v1/SOURCE_BEFORE.json",
+    "sha256": "f327ecda75707ee27c5f66e987fdcd5303f0d37bf5d10a5370954f5e9691ea5a"
+  },
+  "source_bytes_unchanged": true,
+  "source_clean": true,
+  "source_commit": "3c398da6a30af7ee14310f06a2d99e2b383037dc",
+  "source_test_timeout_seconds": 60,
+  "source_tree": "b8e33f23cf4b83d230e4f45be70eda50e1ab1f13",
+  "status": "SOURCE_CONTROLS_AND_DEVICE_READY",
+  "tests_run": 10,
+  "tool_device_manifest": {
+    "bytes": 1543,
+    "path": "/home/qq/hia-audit-38b4-20261213/android-loaded-rx-3c398-38b4-v1/source-controls-v1/tool-device-manifest.json",
+    "sha256": "abbb4b72914fd9ecbfe33c190c13cbdbbc59ff5bd5b9c7997ea39c58151326f4"
+  },
+  "tools": {
+    "adb": {
+      "invocation_path": "/usr/bin/adb",
+      "resolved_binary": "/usr/lib/android-sdk/platform-tools/adb",
+      "sha256": "05a1a4435e436230931acd8737fd68f31542d652731d3ca8c464cab7a42be226"
+    },
+    "clang": {
+      "invocation_path": "/usr/bin/clang-20",
+      "resolved_binary": "/usr/lib/llvm-20/bin/clang",
+      "sha256": "7c19dc665abb898a09fe5976c44f7691d7c137534dd5fcf6a76dfaab334c90c8"
+    },
+    "linker": {
+      "invocation_path": "/home/qq/hia-audit-38b4-20261213/common-7e9761-root-38b4/toolchain/ld.lld",
+      "resolved_binary": "/home/qq/.rustup/toolchains/1.98.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/rust-lld",
+      "sha256": "9d8fba0d687fec562dc316ce65cbf580c184c9586fcab03a2f722bb1748c4fca"
+    }
+  }
+}

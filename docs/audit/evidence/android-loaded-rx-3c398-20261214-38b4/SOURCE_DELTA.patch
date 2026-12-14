@@ -1,0 +1,502 @@
+--- a/tools/android_arm64_scalar_observer.c
++++ b/tools/android_arm64_scalar_observer.c
+@@ -12,6 +12,7 @@
+ typedef __SIZE_TYPE__ size_t;
+ #define UINT64_C(value) value##ULL
+ #define COUNT(array) (sizeof(array) / sizeof((array)[0]))
++#include "android_arm64_scalar_maps.h"
+ struct target {
+     const unsigned char *code, *expected;
+     size_t length;
+@@ -28,7 +29,8 @@
+ #include "fixture.inc"
+ _Static_assert(COUNT(targets) == 11 && COUNT(cases) == 868, "frozen finite workload");
+ enum {
+-    SYS_WRITE = 64, SYS_EXIT_GROUP = 94, SYS_GETITIMER = 102,
++    SYS_OPENAT = 56, SYS_CLOSE = 57, SYS_READ = 63, SYS_WRITE = 64,
++    SYS_EXIT_GROUP = 94, SYS_GETITIMER = 102,
+     SYS_SETITIMER = 103, SYS_RT_SIGACTION = 134, SYS_RT_SIGPROCMASK = 135,
+     SYS_PRLIMIT64 = 261, SIG_ALARM = 14, SIG_UNBLOCK = 1,
+     LIMIT_CPU = 0, LIMIT_STACK = 3, LIMIT_CORE = 4,
+@@ -145,6 +147,47 @@
+         character(hex[(value >> shift) & 15]);
+ }
+ 
++/* One successful read captures each bounded maps snapshot. A separate EOF
++ * check rejects a truncated read; it is never concatenated with the snapshot.
++ * Only this process's own mappings are inspected. No permissions are changed.
++ */
++static char maps_bytes[65536];
++static long maps_read(long descriptor, char *data, size_t bytes) {
++    for (unsigned interruptions = 0; interruptions <= 8; ++interruptions) {
++        long result = system_call(SYS_READ, descriptor, (long)(uintptr_t)data,
++                                  (long)bytes, 0, 0, 0);
++        if (result != -4) return result;
++    }
++    return -4;
++}
++static void mappings(const char *phase) {
++    static const char path[] = "/proc/self/maps";
++    /* asm-generic UAPI: AT_FDCWD=-100, O_RDONLY=0, O_CLOEXEC=02000000. */
++    long descriptor = system_call(SYS_OPENAT, -100, (long)(uintptr_t)path,
++                                  02000000, 0, 0, 0);
++    if (descriptor < 0) fail("own mapping snapshot open");
++    long bytes = maps_read(descriptor, maps_bytes, sizeof(maps_bytes));
++    char extra;
++    long more = maps_read(descriptor, &extra, 1);
++    long closed = system_call(SYS_CLOSE, descriptor, 0, 0, 0, 0, 0);
++    if (bytes <= 0 || (uint64_t)bytes > sizeof(maps_bytes) || more != 0 || closed != 0)
++        fail("one complete bounded own mapping read and close");
++    struct hia_map_target ranges[COUNT(targets)];
++    struct hia_map_row selected[COUNT(targets)];
++    for (size_t i = 0; i < COUNT(targets); ++i) {
++        ranges[i].address = (uint64_t)(uintptr_t)targets[i].code;
++        ranges[i].length = targets[i].length;
++    }
++    if (!hia_maps_select(maps_bytes, (size_t)bytes, ranges, COUNT(targets), selected))
++        fail("whole actual function in one private RX nonwritable mapping");
++    for (size_t i = 0; i < COUNT(targets); ++i) {
++        literal("map "); decimal(i); character(' '); literal(phase); character(' ');
++        word(ranges[i].address); character(' '); word(ranges[i].length); character(' ');
++        word(selected[i].start); character(' '); word(selected[i].end); character(' ');
++        word(selected[i].offset); literal(" r-xp\n");
++    }
++}
++
+ static void loaded(const struct target *target, size_t index, const char *phase) {
+     if (!target->length || target->length > MAX_TEXT_BYTES)
+         fail("bounded nonempty actual function range");
+@@ -160,6 +203,7 @@
+ 
+ int observer_main(void) {
+     limits();
++    mappings("before");
+     for (size_t i = 0; i < COUNT(targets); ++i) loaded(&targets[i], i, "before");
+     for (size_t index = 0; index < COUNT(cases); ++index) {
+         const struct test_case *test = &cases[index];
+@@ -183,6 +227,7 @@
+         character('\n');
+     }
+     for (size_t i = 0; i < COUNT(targets); ++i) loaded(&targets[i], i, "after");
++    mappings("after");
+     flush();
+     return 0;
+ }
+--- a/tools/qualify_hia_android_arm64_scalar.py
++++ b/tools/qualify_hia_android_arm64_scalar.py
+@@ -4,7 +4,7 @@
+ This finite experiment uses the unchanged Mac/Linux portable Core/case bytes.
+ An existing C/assembly toolchain constructs only the independent freestanding
+ consumer. One existing operator-authorized device runs that consumer once.
+-No Bionic/JNI/App, whole-backend selfhost, FP/SIMD, loaded-permission proof, backend
++No Bionic/JNI/App, whole-backend selfhost, FP/SIMD, continuous permission proof, backend
+ refinement, performance ranking, or whole release qualification is asserted.
+ The explicit retained mode consumes original six-owner worker objects and
+ receipts. It does not remap producer images or regenerate objects; the original
+@@ -30,6 +30,7 @@
+ from tools.qualify_hia_macos_arm64_scalar import (
+     canonical, file_hash, fixture_files, fixtures, _fixture_include,
+ )
++from tools.hia_android_mapping import validate_rx_records
+ 
+ WHOLE_SECONDS = 240
+ CLEANUP_RESERVE_SECONDS = 45
+@@ -37,6 +38,8 @@
+     "tools/qualify_hia_android_arm64_scalar.py",
+     "tools/qualify_hia_macos_arm64_scalar.py",
+     "tools/android_arm64_scalar_observer.c",
++    "tools/android_arm64_scalar_maps.h",
++    "tools/hia_android_mapping.py",
+     "tools/android_arm64_scalar_observer.S",
+     "tools/android_arm64_scalar_link.ld",
+ )
+@@ -98,7 +101,7 @@
+             "git_tree": actual_tree, "scope": "complete-tracked-tree"}
+ 
+ 
+-def elf_function(image, name, length, *, executable=False):
++def elf_function(image, name, length, *, executable=False, metadata=False):
+     """Read a whole ordinary A64 function extent; no loader or ISA proof."""
+     require(type(image) is bytes and 64 <= len(image) <= 16 * 1024 * 1024, "bounded ELF bytes")
+     header = struct.unpack_from("<16sHHIQQQIHHHHHH", image)
+@@ -133,7 +136,8 @@
+             relative = value - text[3] if executable else value
+             require(0 <= relative and relative + length <= text[5]
+                     and text[4] + relative + length <= len(image), "whole file function extent")
+-            matches.append(image[text[4] + relative:text[4] + relative + length])
++            matches.append({"bytes": image[text[4] + relative:text[4] + relative + length],
++                            "address": value, "file_offset": text[4] + relative, "length": length})
+     require(len(matches) == 1, "one exact ordinary HIA function symbol")
+     if executable:
+         require(phsize == 56 and 1 <= phnum <= 32 and phoff + phnum * phsize <= len(image),
+@@ -154,7 +158,12 @@
+         require(loads and stacks == [6], "explicit nonexecuting stack segment")
+         require(any(row[1] == 5 and row[3] <= header[4] < row[3] + row[6] for row in loads),
+                 "entry lies in a declared RX segment")
+-    return matches[0]
++        symbol = matches[0]
++        require(sum(row[1] == 5 and row[3] <= symbol["address"]
++                    and symbol["address"] + length <= row[3] + row[5]
++                    and row[2] + symbol["address"] - row[3] == symbol["file_offset"]
++                    for row in loads) == 1, "whole function has one exact declared RX file mapping")
++    return matches[0] if metadata else matches[0]["bytes"]
+ 
+ 
+ def validate_android_observer(output, workload, texts):
+@@ -231,7 +240,7 @@
+     args.output.mkdir(parents=True, exist_ok=False)
+     started, deadline = MODULE_STARTED, MODULE_STARTED + WHOLE_SECONDS
+     report = {
+-        "schema": "hepta.hia.android-arm64-scalar-native-qualification.v1",
++        "schema": "hepta.hia.android-arm64-scalar-native-qualification.v2",
+         "status": "STARTED", "mode": ("android-arm64-scalar-object-retained-six-owner"
+                                     if retained_mode else "android-arm64-scalar-object-hosted"),
+         "python": sys.version, "platform": platform.platform(), "source_root": str(ROOT),
+@@ -246,6 +255,7 @@
+         "whole_release_qualified": False, "benchmark": False,
+         "bionic_jni_or_app_delivery_qualified": False,
+         "loaded_mapping_permissions_observed": False, "detached_descendant_containment": False,
++        "mapping_permissions_continuously_proved": False,
+     }
+ 
+     subjects = None
+@@ -398,6 +408,7 @@
+             artifacts[path.name] = file_hash(path)
+         (args.output / "fixture.inc").write_text(_fixture_include(workload, texts))
+         for source, destination in (("tools/android_arm64_scalar_observer.c", "observer.c"),
++                                    ("tools/android_arm64_scalar_maps.h", "android_arm64_scalar_maps.h"),
+                                     ("tools/android_arm64_scalar_observer.S", "observer.S"),
+                                     ("tools/android_arm64_scalar_link.ld", "link.ld")):
+             (args.output / destination).write_bytes((ROOT / source).read_bytes())
+@@ -413,10 +424,15 @@
+                          "-z", "max-page-size=65536", "-T", "link.ld", "observer-c.o", "observer-s.o",
+                          *artifacts, "-o", str(executable)], 45)
+         final = executable.read_bytes()
++        linked = []
+         for fixture, text in zip(workload, texts):
+-            require(elf_function(final, fixture["name"], len(text), executable=True) == text,
++            symbol = elf_function(final, fixture["name"], len(text), executable=True, metadata=True)
++            require(symbol["bytes"] == text,
+                     "final executable preserves exact whole HIA function bytes")
+-        for name in ("fixture.inc", "observer.c", "observer.S", "link.ld", "observer-c.o", "observer-s.o", "observer.elf"):
++            linked.append({key: symbol[key] for key in ("address", "length", "file_offset")})
++        report["linked_functions"] = linked
++        for name in ("fixture.inc", "observer.c", "android_arm64_scalar_maps.h", "observer.S", "link.ld",
++                     "observer-c.o", "observer-s.o", "observer.elf"):
+             artifacts[name] = file_hash(args.output / name)
+         report["artifacts_before"] = artifacts
+         report["object_to_executable_text_equal"] = True
+@@ -447,7 +463,10 @@
+         output = capture("native", adb_device + ["shell", "-T", target], 20)
+         report["native_invocations"] = 1
+         report["device_execution_terminal_observed"] = True
+-        report["observation"] = validate_android_observer(output, workload, texts)
++        original_records, mapping_observation = validate_rx_records(output, linked)
++        report["observation"] = validate_android_observer(original_records, workload, texts)
++        report["observation"].update(mapping_observation)
++        report["loaded_mapping_permissions_observed"] = True
+         report["device_artifact_after"] = device_artifact("after")
+         report["status"] = "OBSERVATIONS_COMPLETE"
+     except BaseException as error:
+--- a/tools/android_arm64_scalar_maps.h
++++ b/tools/android_arm64_scalar_maps.h
+@@ -0,0 +1,92 @@
++/* Bounded /proc/self/maps prefix parser shared with host parser controls.
++ * The caller supplies one complete read and owns all buffers. No allocation,
++ * syscall, pathname disclosure, or persistent-immutability claim is made here.
++ * uint64_t and size_t must be the caller's unsigned 64-bit/size types.
++ */
++#ifndef HEPTA_ANDROID_ARM64_SCALAR_MAPS_H
++#define HEPTA_ANDROID_ARM64_SCALAR_MAPS_H
++struct hia_map_target { uint64_t address, length; };
++struct hia_map_row { uint64_t start, end, offset; };
++
++static int hia_maps_number(const char *data, size_t end, size_t *position,
++                           unsigned base, uint64_t *value) {
++    size_t start = *position;
++    uint64_t result = 0;
++    while (*position < end) {
++        unsigned char byte = (unsigned char)data[*position];
++        unsigned digit = byte >= '0' && byte <= '9' ? (unsigned)(byte - '0') :
++                         byte >= 'a' && byte <= 'f' ? (unsigned)(byte - 'a' + 10) : 16;
++        if (digit >= base) break;
++        if (result > ((uint64_t)-1 - digit) / base) return 0;
++        result = result * base + digit;
++        ++*position;
++    }
++    if (*position == start) return 0;
++    *value = result;
++    return 1;
++}
++
++static int hia_maps_space(const char *data, size_t end, size_t *position) {
++    size_t start = *position;
++    while (*position < end && data[*position] == ' ') ++*position;
++    return *position > start;
++}
++
++static int hia_maps_select(const char *data, size_t bytes,
++                           const struct hia_map_target *targets, size_t count,
++                           struct hia_map_row *selected) {
++    unsigned char found[11] = {0};
++    uint64_t previous_end = 0;
++    size_t position = 0, lines = 0;
++    if (!data || !targets || !selected || !bytes || bytes > 65536
++            || !count || count > 11 || data[bytes - 1] != '\n') return 0;
++    for (size_t i = 0; i < count; ++i)
++        if (!targets[i].length || targets[i].length > 65536
++                || targets[i].address > (uint64_t)-1 - targets[i].length) return 0;
++    while (position < bytes) {
++        size_t end = position;
++        while (end < bytes && data[end] != '\n') {
++            if (!data[end]) return 0;
++            ++end;
++        }
++        if (end == bytes || ++lines > 1024) return 0;
++        uint64_t start, finish, offset, device_major, device_minor, inode;
++        if (!hia_maps_number(data, end, &position, 16, &start)
++                || position == end || data[position++] != '-'
++                || !hia_maps_number(data, end, &position, 16, &finish)
++                || !hia_maps_space(data, end, &position)
++                || finish <= start || start < previous_end || end - position < 5) return 0;
++        const char *permissions = data + position;
++        if ((permissions[0] != 'r' && permissions[0] != '-')
++                || (permissions[1] != 'w' && permissions[1] != '-')
++                || (permissions[2] != 'x' && permissions[2] != '-')
++                || (permissions[3] != 'p' && permissions[3] != 's')) return 0;
++        position += 4;
++        if (!hia_maps_space(data, end, &position)
++                || !hia_maps_number(data, end, &position, 16, &offset)
++                || !hia_maps_space(data, end, &position)
++                || !hia_maps_number(data, end, &position, 16, &device_major)
++                || position == end || data[position++] != ':'
++                || !hia_maps_number(data, end, &position, 16, &device_minor)
++                || !hia_maps_space(data, end, &position)
++                || !hia_maps_number(data, end, &position, 10, &inode)
++                || (position < end && data[position] != ' ')) return 0;
++        (void)device_major; (void)device_minor; (void)inode;
++        for (size_t i = 0; i < count; ++i) {
++            uint64_t address = targets[i].address;
++            if (address < finish && address + targets[i].length > start) {
++                if (found[i] || address < start || address + targets[i].length > finish
++                        || permissions[0] != 'r' || permissions[1] != '-'
++                        || permissions[2] != 'x' || permissions[3] != 'p'
++                        || offset > (uint64_t)-1 - (address - start)) return 0;
++                selected[i] = (struct hia_map_row){start, finish, offset};
++                found[i] = 1;
++            }
++        }
++        previous_end = finish;
++        position = end + 1;
++    }
++    for (size_t i = 0; i < count; ++i) if (!found[i]) return 0;
++    return 1;
++}
++#endif
+--- a/tools/hia_android_mapping.py
++++ b/tools/hia_android_mapping.py
+@@ -0,0 +1,61 @@
++"""Finite before/after Android RX mapping records; no lifetime or ISA proof."""
++from __future__ import annotations
++
++import re
++
++
++def validate_rx_records(output, linked):
++    """Bind each observed function range and file offset to the actual linked ELF.
++
++    The C observer reads only its own maps, once per phase, and refuses a short
++    or oversized snapshot. Historical text/ABI records are returned unchanged
++    for their existing validator. Caller-supplied records are not provenance.
++    """
++    def require(condition, reason):
++        if not condition:
++            raise ValueError("E_HIA_ANDROID_MAPPING: " + reason)
++
++    require(type(output) is str and type(linked) is list and 1 <= len(linked) <= 11,
++            "bounded observation and linked function table")
++    lines = output.splitlines()
++    count = len(linked)
++    require(len(lines) > 2 * count and output.endswith("\n"), "complete mapping envelope")
++    phases = (lines[:count], lines[-count:])
++    records = []
++    for phase, rows in zip(("before", "after"), phases):
++        for index, (line, item) in enumerate(zip(rows, linked)):
++            require(type(item) is dict and set(item) == {"address", "length", "file_offset"}
++                    and all(type(value) is int and 0 <= value < 2**64 for value in item.values())
++                    and 1 <= item["length"] <= 65536
++                    and item["address"] + item["length"] < 2**64,
++                    "exact finite linked function identity")
++            row = line.split(" ")
++            require(len(row) == 9 and row[:3] == ["map", str(index), phase]
++                    and row[8] == "r-xp"
++                    and all(re.fullmatch(r"[0-9a-f]{16}", field) for field in row[3:8]),
++                    "canonical ordered private read/execute mapping record")
++            address, length, start, end, offset = (int(field, 16) for field in row[3:8])
++            require(address == item["address"] and length == item["length"]
++                    and start <= address < address + length <= end
++                    and offset + address - start == item["file_offset"],
++                    "whole actual function range and file offset equal linked ELF")
++            records.append({"target": index, "phase": phase, "address": address,
++                            "length": length, "start": start, "end": end,
++                            "file_offset": offset, "permissions": "r-xp"})
++    require(all({k: v for k, v in before.items() if k != "phase"}
++                == {k: v for k, v in after.items() if k != "phase"}
++                for before, after in zip(records[:count], records[count:])),
++            "same observed mapping before and after calls")
++    middle = lines[count:-count]
++    require(all(not line.startswith("map ") for line in middle), "no extra mapping observations")
++    return "\n".join(middle) + "\n", {
++        "loaded_mapping_permissions_observed": True,
++        "mapping_observation_phases": ["before", "after"],
++        "mapping_observation_count": 2 * count,
++        "mapping_observation_source": "/proc/self/maps, one complete read per phase",
++        "whole_function_mapping_file_offsets_match_linked_elf": True,
++        "loaded_function_mappings_private_read_execute_not_write": True,
++        "same_function_mappings_observed_before_after": True,
++        "mapping_permissions_continuously_proved": False,
++        "mapping_records": records,
++    }
+--- a/tests/test_hia_android_mapping.py
++++ b/tests/test_hia_android_mapping.py
+@@ -0,0 +1,140 @@
++"""Observer controls, not phone execution or HIA backend qualification."""
++from __future__ import annotations
++
++import ctypes
++from pathlib import Path
++import shutil
++import subprocess
++import tempfile
++import unittest
++
++from tools.hia_android_mapping import validate_rx_records
++
++
++class AndroidMappingRecordTests(unittest.TestCase):
++    def setUp(self):
++        self.linked = [{"address": 0x410120, "length": 0x40, "file_offset": 0x10120}]
++        self.middle = "text 0 before c0035fd6\ncase original unchanged\ntext 0 after c0035fd6\n"
++        self.before = "map 0 before 0000000000410120 0000000000000040 0000000000410000 0000000000420000 0000000000010000 r-xp\n"
++        self.after = self.before.replace(" before ", " after ")
++        self.output = self.before + self.middle + self.after
++
++    def test_exact_ranges_return_original_abi_records_and_finite_scope(self):
++        middle, result = validate_rx_records(self.output, self.linked)
++        self.assertEqual(middle, self.middle)
++        self.assertTrue(result["loaded_mapping_permissions_observed"])
++        self.assertEqual(result["mapping_observation_count"], 2)
++        self.assertFalse(result["mapping_permissions_continuously_proved"])
++        self.assertEqual(result["mapping_records"][0]["address"], 0x410120)
++
++    def test_missing_duplicate_reordered_and_noncanonical_records_refused(self):
++        for output in (self.middle + self.after, self.before + self.middle,
++                       self.output + self.after, self.before + self.before + self.middle + self.after,
++                       self.after + self.middle + self.before, self.output.rstrip("\n"),
++                       self.output.replace("map 0 ", "map 00 "),
++                       self.output.replace("map 0 ", "map 1 "),
++                       self.output.replace(" 0000000000410120 ", " 410120 "),
++                       self.output.replace(" 0000000000410120 ", " 000000000041012A "),
++                       self.output.replace(" r-xp", "  r-xp")):
++            with self.subTest(output=output), self.assertRaises(ValueError):
++                validate_rx_records(output, self.linked)
++
++    def test_writable_shared_unreadable_or_unexecutable_mapping_refused(self):
++        for permissions in ("rwxp", "rw-p", "r-xs", "--xp", "---p", "r--p"):
++            with self.subTest(permissions=permissions), self.assertRaises(ValueError):
++                validate_rx_records(self.output.replace("r-xp", permissions), self.linked)
++
++    def test_function_range_and_file_offset_must_match_actual_linked_elf(self):
++        replacements = (("0000000000410120", "0000000000410130"),
++                        ("0000000000000040", "0000000000000030"),
++                        ("0000000000410000", "0000000000410140"),
++                        ("0000000000420000", "0000000000410140"),
++                        ("0000000000010000", "0000000000010001"))
++        for old, new in replacements:
++            with self.subTest(old=old), self.assertRaises(ValueError):
++                validate_rx_records(self.output.replace(old, new), self.linked)
++        changed_after = self.after.replace("0000000000420000", "0000000000430000")
++        with self.assertRaises(ValueError):
++            validate_rx_records(self.before + self.middle + changed_after, self.linked)
++
++    def test_linked_identity_is_exact_integer_finite_input(self):
++        for linked in ([], self.linked * 12, ({"address": 0},),
++                       [{**self.linked[0], "extra": 0}], None):
++            with self.subTest(linked=linked), self.assertRaises(ValueError):
++                validate_rx_records(self.output, linked)
++        for key, value in (("address", True), ("length", 0), ("length", 65537),
++                           ("address", 2**64 - 32), ("file_offset", -1), ("file_offset", 2**64)):
++            with self.subTest(key=key, value=value), self.assertRaises(ValueError):
++                validate_rx_records(self.output, [{**self.linked[0], key: value}])
++
++
++class AndroidMapsCParserTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        compiler = shutil.which("cc")
++        if compiler is None:
++            raise unittest.SkipTest("host C compiler unavailable; no parser qualification")
++        cls.temporary = tempfile.TemporaryDirectory(prefix="hia-own-maps-controls-")
++        cls.addClassCleanup(cls.temporary.cleanup)
++        root = Path(cls.temporary.name)
++        header = Path(__file__).resolve().parents[1] / "tools/android_arm64_scalar_maps.h"
++        (root / "maps.h").write_bytes(header.read_bytes())
++        (root / "test.c").write_text(
++            '#include <stdint.h>\n#include <stddef.h>\n#include "maps.h"\n'
++            'int select_maps(const char *data, size_t bytes, uint64_t address, uint64_t length, uint64_t *out) {\n'
++            ' struct hia_map_target target = {address, length};\n'
++            ' struct hia_map_row row;\n'
++            ' int result = hia_maps_select(data, bytes, &target, 1, &row);\n'
++            ' if (result) { out[0] = row.start; out[1] = row.end; out[2] = row.offset; }\n'
++            ' return result;\n}\n')
++        subprocess.run([compiler, "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
++                        "-fPIC", "-shared", str(root / "test.c"), "-o", str(root / "maps.so")],
++                       check=True, capture_output=True, timeout=20)
++        cls.library = ctypes.CDLL(str(root / "maps.so"))
++        cls.select = cls.library.select_maps
++        cls.select.argtypes = [ctypes.c_char_p, ctypes.c_size_t, ctypes.c_uint64,
++                              ctypes.c_uint64, ctypes.POINTER(ctypes.c_uint64)]
++        cls.select.restype = ctypes.c_int
++
++    def selected(self, data, address=0x410120, length=0x40):
++        output = (ctypes.c_uint64 * 3)()
++        result = self.select(data, len(data), address, length, output)
++        return result, tuple(output)
++
++    def test_actual_c_parser_selects_whole_private_rx_and_file_offset(self):
++        data = (b"00400000-00410000 r--p 00000000 103:05 123 /own observer\n"
++                b"00410000-00420000 r-xp 00010000 103:05 123 /own observer\n"
++                b"00420000-00430000 rw-p 00020000 103:05 123 /own observer\n"
++                b"ffff0000-ffff1000 rw-p 00000000 00:00 0 [stack]\n")
++        self.assertEqual(self.selected(data), (1, (0x410000, 0x420000, 0x10000)))
++        self.assertEqual(self.selected(data, 0x41ffc0, 0x40)[0], 1)
++
++    def test_actual_c_parser_rejects_unsafe_missing_partial_and_overflow_ranges(self):
++        line = b"00410000-00420000 r-xp 00010000 103:05 123 /own observer\n"
++        invalid = [b"", line[:-1], line + b"unfinished", line.replace(b"r-xp", b"rwxp"),
++                   line.replace(b"r-xp", b"r-xs"), line.replace(b"r-xp", b"--xp"),
++                   line.replace(b"r-xp", b"r--p"), line.replace(b"00420000", b"00410140"),
++                   line.replace(b"00410000", b"00410140"), line + line,
++                   line.replace(b"00410000", b"10000000000000000"),
++                   line.replace(b"00010000", b"ffffffffffffffff"),
++                   line.replace(b"123 /", b"123x /"), line.replace(b"103:05", b"103x05"),
++                   line.replace(b"own", b"o\x00n"), line.replace(b"123 /", b"18446744073709551616 /"),
++                   line + b"00400000-00401000 r--p 00000000 00:00 0\n"]
++        for data in invalid:
++            with self.subTest(data=data):
++                self.assertEqual(self.selected(data)[0], 0)
++        for address, length in ((0x400000, 4), (0x410120, 0), (0x410120, 65537),
++                                (2**64 - 2, 4), (0x41fff0, 0x40)):
++            with self.subTest(address=address, length=length):
++                self.assertEqual(self.selected(line, address, length)[0], 0)
++
++    def test_actual_c_parser_refuses_truncated_snapshot_at_every_non_line_boundary(self):
++        line = b"00410000-00420000 r-xp 00010000 103:05 123 /own observer\n"
++        for size in range(len(line)):
++            with self.subTest(size=size):
++                self.assertEqual(self.selected(line[:size])[0], 0)
++        self.assertEqual(self.selected(line + b" " * 65536)[0], 0)
++
++
++if __name__ == "__main__":
++    unittest.main()

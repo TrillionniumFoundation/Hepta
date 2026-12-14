@@ -1,0 +1,63 @@
+{
+  "schema": "hepta.audit.android-rx-observer-independent-static-review.v1",
+  "reviewer": "native_backend",
+  "source_commit": "3c398da6a30af7ee14310f06a2d99e2b383037dc",
+  "source_tree": "b8e33f23cf4b83d230e4f45be70eda50e1ab1f13",
+  "parent_commit": "7e9761f656f1ebb271f60927faa6514afbc70fcd",
+  "status": "SOURCE_REVIEW_GO",
+  "files": [
+    {
+      "path": "tests/test_hia_android_mapping.py",
+      "bytes": 8106,
+      "sha256": "e1f1604307a0a2765660f5af090e73d871c6dbd354289db6b330fdf9146b0539",
+      "git_blob": "800bddf57aa98c42f14d74e1318a358d1d1f6c96"
+    },
+    {
+      "path": "tools/android_arm64_scalar_maps.h",
+      "bytes": 4442,
+      "sha256": "b04579ff464fb946b442d02f238a2049a37689e93df865f86bcad190ec9e5087",
+      "git_blob": "01fab645bb80df30ad5805600f74e5a4264b63eb"
+    },
+    {
+      "path": "tools/android_arm64_scalar_observer.c",
+      "bytes": 10920,
+      "sha256": "13ca9626a7a1ae107923098ffa70599259493cab069671e54eabe52cf3ef4ae7",
+      "git_blob": "e1ff14073f284dd3b01ccb66585643a9f6cf92cc"
+    },
+    {
+      "path": "tools/hia_android_mapping.py",
+      "bytes": 3401,
+      "sha256": "f065e1d56ab572538bf503ad9ba85874ab579e51f614822f0c53cc7ce93feb13",
+      "git_blob": "665abbd32f551328302013570196588bcd709076"
+    },
+    {
+      "path": "tools/qualify_hia_android_arm64_scalar.py",
+      "bytes": 31808,
+      "sha256": "98ba4752e840654c44ffb94e9ae69321a4d84936ce86d93120ef80e7a6a93052",
+      "git_blob": "5d0c5f91e355d48a2a433bfbcb271f0bc6f26eee"
+    }
+  ],
+  "complete_file_readback_and_recomputed_git_sha256": true,
+  "original_bodies": {
+    "abi_validator_exact": true,
+    "c_observer_main_except_two_observations_exact": true
+  },
+  "findings": [
+    "Each phase opens only /proc/self/maps, retains one successful bounded read, requires a separate one-byte EOF read and successful close; unsuccessful EINTR retries are bounded and buffers are never concatenated.",
+    "The C parser bounds 64 KiB, 1024 ordered nonoverlapping rows and 11 finite targets; it rejects numeric overflow, malformed prefixes, missing or partial target coverage and every target permission other than r-xp.",
+    "The target addresses and lengths originate from the actual function pointers used by the original observer. Whole live function bytes are still checked before and after all 868 original scalar/ABI observations.",
+    "The host derives each complete symbol address, length and file offset from the newly linked static AArch64 ET_EXEC, requires one matching RX file-backed PT_LOAD relation, and compares the observed mapping offset plus address displacement to that actual file offset.",
+    "The host requires exactly one ordered before and after row for every target, identical observed map tuples, and no additional map rows. It returns the original middle records to the byte-identical ABI/text validator.",
+    "SUPPORT and REQUIRED_SOURCE include both new production dependencies; complete source-tree, observer, tool, artifact and retained-subject custody remain required before final PASS.",
+    "The original 240-second whole deadline, 45-second reserved cleanup within it, 20-second native call, one native invocation and device boot/build binding are retained."
+  ],
+  "limits": [
+    "Static review only; no tests, compiler, AArch64 image or phone execution was performed by this reviewer.",
+    "Only finite before/after observations may be claimed after an actual successful run; no continuous permissions or atomic lifetime mapping guarantee is established.",
+    "The map record binds ranges, permissions and file offset, not an independently attested backing inode or pathname. The surrounding full executable byte custody and observed live bytes remain separate obligations.",
+    "No new backend, whole ABI, whole executable refinement, Bionic/JNI/app, installed Worker or complete release qualification is inferred."
+  ],
+  "new_tests_executed_by_reviewer": 0,
+  "new_native_execution": false,
+  "blocking_static_issue_found": false
+}

@@ -1,0 +1,18 @@
+{
+  "host": "ai395",
+  "executable": "/usr/bin/python3",
+  "args": [
+    "-B",
+    "-"
+  ],
+  "cwd": "/home/qq/hia-audit-38b4-20261213/android-loaded-rx-3c398-38b4-v1/Hepta",
+  "stdin": "import os,json,hashlib,pathlib\nroot=pathlib.Path(\"/home/qq/hia-audit-38b4-20261213/android-loaded-rx-3c398-38b4-v1\")\nraw=(root/'android-rx-observation-v1/summary.json').read_bytes()\nassert hashlib.sha256(raw).hexdigest()=='93438aa2ecce24a215889fe290d5d4b3f6979afdbd220906181fca87ff8f4311'\nold=json.loads(raw)\nassert old['status']=='FAIL' and old['native_requests']==0 and old['native_invocations']==0\nassert not old['device_directory_created'] and not old['device_directory_creation_unknown']\ntrace=(root/'android-rx-observation-v1/compile-assembly.stderr').read_bytes()\nassert hashlib.sha256(trace).hexdigest()=='b285ab869d745a07a8ab97d9911d94fa96fffb0795b88f1bcc3e5c71d23b017e'\nprobe=json.loads((root/'BUILD_TEMP_PROBE.json').read_bytes())\nassert probe['rows'][0]['status']=='WRITE_PASS' and probe['rows'][1]['errno']==122\nassert probe['replacement_tmpdir']==str(root/'build-tmp-v2')\nassert (root/'build-tmp-v2').is_dir() and not (root/'build-tmp-v2').is_symlink()\nos.environ['TMPDIR']=str(root/'build-tmp-v2')\nos.sched_setaffinity(0,{28})\nargs=[\"/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python\",\"-B\",\"/home/qq/hia-audit-38b4-20261213/android-loaded-rx-3c398-38b4-v1/Hepta/tools/qualify_hia_android_arm64_scalar.py\",\"--source-manifest\",\"/home/qq/hia-audit-38b4-20261213/android-loaded-rx-3c398-38b4-v1/consumer-source-manifest.json\",\"--source-tree\",\"b8e33f23cf4b83d230e4f45be70eda50e1ab1f13\",\"--tool-device-manifest\",\"/home/qq/hia-audit-38b4-20261213/android-loaded-rx-3c398-38b4-v1/source-controls-v1/tool-device-manifest.json\",\"--fixtures\",\"/home/qq/hia-audit-38b4-20261213/common-7e9761-root-38b4/production-v1/bundle/fixtures\",\"--output\",\"/home/qq/hia-audit-38b4-20261213/android-loaded-rx-3c398-38b4-v1/android-rx-observation-v2\",\"--device-directory\",\"/data/local/tmp/hepta-hia-android-a6095-rx-3c398-38b4-20261214-v2\",\"--retained-subjects\",\"/home/qq/hia-audit-38b4-20261213/common-7e9761-root-38b4/production-v1/bundle/subjects-manifest.json\",\"--retained-subjects-sha256\",\"910b2106bb72eaaa2fed52b891b527ae2648d01f1c264c1acf25514483cd44a7\"]\nos.execv(args[0],args)\n",
+  "env": {
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "idempotency_key": "root-android-rx-3c398-retained11-observation-ext4-tmp-38b4-v2",
+  "timeout_seconds": 270,
+  "cpu_quota_percent": 100,
+  "memory_max_bytes": 1073741824,
+  "nice": 10
+}
