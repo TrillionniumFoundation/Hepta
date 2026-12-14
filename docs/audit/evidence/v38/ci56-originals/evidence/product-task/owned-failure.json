@@ -1,0 +1,118 @@
+{
+  "automatic_retry": false,
+  "completed": {
+    "automatic_retry": false,
+    "cases": [
+      {
+        "case": "small-bytesum",
+        "input": {
+          "bytes": 1116,
+          "git_blob": "42be2bfea96bb287e3f82d3ea11dc0b60cbd9d72",
+          "sha256": "74bbcc3a6e0ac0962ec32017f4d8c971c91bca0f53c3de7846d65de6194ce4ae"
+        },
+        "oracle": {
+          "bytes": 1636,
+          "git_blob": "d9df6027382a0a7506c302c20771c37cce8f4b6f",
+          "sha256": "96c5ae0234e2e093f5e009a173a98fbd4a32b7b9392deb8fc32c20afd1622aeb"
+        },
+        "owner": {
+          "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+          "cleanup": {
+            "attempted": true,
+            "complete": true,
+            "deadline_exceeded": false,
+            "elapsed_ns": 23318512,
+            "errors": [],
+            "leader_reaped": true,
+            "observed_echild": true,
+            "remaining_direct_children": [],
+            "started_ns": 200965307945
+          },
+          "cleanup_seconds": 3,
+          "direct_and_adopted_children": [
+            {
+              "pgid": 11698,
+              "pid": 11699,
+              "ppid": 11698,
+              "sid": 11698,
+              "start_ticks": 19901
+            }
+          ],
+          "event_overflow": false,
+          "events": [
+            {
+              "kind": "qualification_started",
+              "monotonic_ns": 199018029483,
+              "pid": 11699
+            },
+            {
+              "kind": "owned_child_observed",
+              "monotonic_ns": 199018081170,
+              "pgid": 11698,
+              "pid": 11699,
+              "ppid": 11698,
+              "sid": 11698,
+              "start_ticks": 19901
+            },
+            {
+              "kind": "owned_child_sigkill",
+              "monotonic_ns": 200971332494,
+              "pid": 11699,
+              "start_ticks": 19901
+            },
+            {
+              "kind": "owned_child_reaped",
+              "monotonic_ns": 200985145107,
+              "pid": 11699,
+              "returncode": -9,
+              "start_ticks": 19901
+            }
+          ],
+          "exit_observed_before_deadline": false,
+          "historical_descendant_inventory_complete": false,
+          "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+          "interrupted_signals": [],
+          "parent_pid": 11696,
+          "platform": "linux",
+          "qualification_pid": 11699,
+          "qualification_seconds": 2,
+          "qualification_started": true,
+          "receipt_sha256": "94eb4a7773bdc238780b60da3b3102ca6ef66448913c63fdfca9f19ba67d4d23",
+          "request_sha256": "557f1520f934a17a26977c53a2e6a0f6493e6fea2a7382f8fd2d8fe865b4740e",
+          "returncode": -9,
+          "schema": "hepta.hia.selfhost-process-owner.v1",
+          "status": "QUALIFICATION_TIMEOUT",
+          "subreaper_enabled": true,
+          "supervisor_pid": 11698,
+          "supervisor_returncode": 1,
+          "timed_out": true
+        },
+        "request": {
+          "bytes": 2594,
+          "git_blob": "ab260f552f944269ddaf79ca6108219f8557ae65",
+          "sha256": "cec75c94034f5bf5c13d00845bb05691d4d8188ca7c2bb668bafd5ede1f9fc0e"
+        },
+        "target_outcome": "PENDING"
+      }
+    ],
+    "compile_result": {
+      "bytes": 302175,
+      "git_blob": "6a073a5ba826b0c1670952ae98ce4a9790d5442e",
+      "sha256": "501aa14e498c21eceaab37dea21dbbbd22970b339401d928017b7b7697667711"
+    },
+    "native_entry_count": 0,
+    "source_before": {
+      "bytes": 774040,
+      "git_blob": "3c680ffcf1fa06c17fe446c9401f1004a92e56b5",
+      "sha256": "1fd0aaa63374b6d31380d29ca0774c5e5e99547c390ea61552b65a9433f3d354"
+    }
+  },
+  "exception_type": "Hold",
+  "files_retained_in_place": true,
+  "late_success_accepted": false,
+  "message": "original owner did not confirm bounded completion and ECHILD",
+  "native_qualification": false,
+  "phase": "small-bytesum:original-owned-adapter",
+  "schema": "hepta.audit.compiler-owned-rww-public-failure.v1",
+  "status": "HOLD"
+}

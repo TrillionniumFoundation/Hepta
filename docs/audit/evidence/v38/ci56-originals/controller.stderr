@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/home/runner/work/hepta-runtime/hepta-runtime/controller/.github/scripts/hia_compiler_owned_gha_a6095.py", line 517, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/home/runner/work/hepta-runtime/hepta-runtime/controller/.github/scripts/hia_compiler_owned_gha_a6095.py", line 452, in main
+    accept_owner(returned, phase)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/hepta-runtime/hepta-runtime/controller/.github/scripts/hia_compiler_owned_gha_a6095.py", line 161, in accept_owner
+    require(seconds is not None and type(report) is dict
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            and report.get("schema") == OWNER_SCHEMA and report.get("phase") == phase
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<11 lines>...
+            and 0 <= report["client_elapsed_ns"] < (seconds + 3 + 2) * 1000000000,
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            "outer owner did not report timely final success")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/hepta-runtime/hepta-runtime/controller/.github/scripts/hia_compiler_owned_gha_a6095.py", line 54, in require
+    raise Hold(message)
+Hold: outer owner did not report timely final success

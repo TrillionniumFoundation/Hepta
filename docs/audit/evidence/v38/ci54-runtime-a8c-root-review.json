@@ -1,0 +1,69 @@
+{
+  "schema": "hepta.audit.runtime-a8c-original-ci-review.v1",
+  "commit": "a8c4a0c419623ff396a00c73517246a913771935",
+  "run_id": 49333426859,
+  "job_id": 151808574126,
+  "attempt": 1,
+  "conclusion": "failure",
+  "original_log": {
+    "bytes": 659550,
+    "sha256": "7c54fbab1367436c2549d8411ff63333deb02685a91f7778ad8e871ab2b79ae2",
+    "git_blob": "4181ab36be8407a565c14fe63ae10f8a5b183724"
+  },
+  "original_log_reservation": {
+    "bytes": 1379,
+    "sha256": "107d1b9acab111003b3347bf82192fdd4fc79f8acc638fdef0fb2645d1b28d85",
+    "git_blob": "364fee3bd3fb37b484e9f13ef43a1f66ce544f70"
+  },
+  "original_log_requests_cumulative": 54,
+  "actual_nextest": {
+    "method_executions": 2790,
+    "unique_binary_method_ids": 2790,
+    "passed": 2785,
+    "failed": 5,
+    "skipped": 46,
+    "seconds": 297.143,
+    "failures": [
+      {
+        "status": "FAIL",
+        "id": "hepta-runtime mcp::hia_contract::tests::compiler_owned_source_result_contract_is_unexecuted_elf_or_core_admission_only"
+      },
+      {
+        "status": "FAIL",
+        "id": "hepta-runtime mcp::hia_provider::tests::compiler_source_core_receipts_do_not_grant_machine_or_resource_execution_claims"
+      },
+      {
+        "status": "FAIL",
+        "id": "hepta-runtime mcp::hia_provider::tests::compiler_source_reports_bind_the_exact_unexecuted_backend_and_original_scope"
+      },
+      {
+        "status": "FAIL",
+        "id": "hepta-runtime mcp::server::server_tests::hia_registered_compiler_source_routes_keep_the_ten_owner_fields_private"
+      },
+      {
+        "status": "FAIL",
+        "id": "hepta-runtime mcp::server::server_tests::hia_registered_router_metadata_matches_the_reviewed_catalog"
+      }
+    ],
+    "individual_skip_lines_observed": 0,
+    "skip_count_source": "Original nextest terminal summary"
+  },
+  "completed_before_nextest": [
+    "qualification guards",
+    "format",
+    "cargo check all targets",
+    "cargo check no default",
+    "clippy",
+    "clippy no default"
+  ],
+  "failure_facts": [
+    "Three new compiler-source reply checks rejected allOf constraints from the old embedded catalog.",
+    "The registered compiler-source marker was null in the old catalog.",
+    "The registered hia_candidate description included the new route while the old catalog did not."
+  ],
+  "interpretation": "The failures are consistent with the stale embedded catalog already addressed by the separately generated metadata candidate. Only the next exact candidate's actual Rust gate can establish the fix.",
+  "metadata_candidate_index": "945f77c8feede842a8e688e2af647a2df996e230",
+  "tests_weakened": false,
+  "no_default_and_release_and_following_steps_not_completed": true,
+  "original_failure_retained": true
+}

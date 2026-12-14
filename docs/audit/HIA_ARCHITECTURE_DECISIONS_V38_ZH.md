@@ -2,7 +2,7 @@
 
 **结论：HIA 已具有独立语言语义、直接机器码路径和有实际证据的限定自举；“整套 Core 已完全自托管”“全语言绝对安全”“全局性能超过 Rust/C++”“一份代码已经覆盖全部局域网设备”仍未成立。** 本版把已执行结果、已发布源码、静态审阅和后续目标分开记录。整体状态为 **OPEN**。
 
-本轮继续实施并发布了编译器源码身份、前置处理、Agent discovery、source-bound producer、Runtime 监督与环境观察方面的修改。新增独立读取的正式日志已覆盖53个作业原始请求；同一日志不重复请求，历史失败保持可查。已发布 producer 提交是 [1c2ab84b](https://github.com/TrillionniumFoundation/Hepta/commit/1c2ab84be0e53369f4f09b26d4eaab7f8da43315)。该提交已有正式Source935、Formal152与Native1630次执行的成功日志。独立的环境接线已发布为Runtime [50bef57d](https://github.com/TrillionniumFoundation/hepta-runtime/commit/50bef57d4c8b5b10f2f12804f3418f1ba924d0cf)，固定原件ZIP处理后继为[45993df3](https://github.com/TrillionniumFoundation/hepta-runtime/commit/45993df3aed711fdc41f6a0cf0954209ca7889b5)。编译器源码选择器及真实rustfmt输出已与当前Runtime主线合入独立分支，提交为[a8c4a0c4](https://github.com/TrillionniumFoundation/hepta-runtime/commit/a8c4a0c419623ff396a00c73517246a913771935)。Hepta桥接和请求内复用现已发布为[bba198eb](https://github.com/TrillionniumFoundation/Hepta/commit/bba198eb223e7a1797e1f6ec9de7d4a0031459ee)，20个路径、3390文件的实际Git树及ref已核对。该提交已取得自己的Formal152成功原日志，本地Bridge7通过。但它自己的Source与Native原CI随后均失败：Source发现原生日志源码的目录指纹尚未再生成；Native两个方法的五个子项遭同一目录身份拒绝。失败及后续修复按不同源码分别保留。新编译器profile的全链MCP与Native仍单独验收，不能用既有提交的成功替代新入口的真实结果。
+本轮已把主线兼容、原生日志派生指纹修复和Agent源码桥接合并发布为 [Hepta 7db65ac5](https://github.com/TrillionniumFoundation/Hepta/commit/7db65ac526edbeb1a30720551b4212eb98ac0c8d)。同一完整源码的47项本地Source测试、两个原生成检查及两轮10条正式生成命令全部通过；3394文件的最终Git树已逐项核验。先行journal修复 [b5bf60f7](https://github.com/TrillionniumFoundation/Hepta/commit/b5bf60f7b7e693f66871ab79d481cb07221db2b9) 的正式Source955和Formal152也通过，Native作业另行等待终态。Runtime已发布 [d83590fe](https://github.com/TrillionniumFoundation/hepta-runtime/commit/d83590fe004b587a3470aeadba7cf63040fea5d8)，合入已核主线3266、修正三份配对metadata并增加固定full-f0普通Actions验收。该专项真实失败：公开编译与链接完成，但第一个small-bytesum原owned adapter触发2秒超时；完整输入尚未取得执行资格。新Runtime Rust检查与新Hepta整提交CI仍独立记录：7db自己的Source955与Formal152通过，而Native的cold在180.218989秒被回收；6/11为顶层冷启动验收项，缺失最终资格报告不代表没有生成机器码，阶段原件继续定位该独立阻断。[7db Source原件复核](evidence/v38/ci60-7db-source-root-review.json)、[7db Formal原件复核](evidence/v38/ci58-7db-formal-root-review.json)、[7db cold原失败复核](evidence/v38/ci59-7db-native-root-review.json)已读取60个不同作业的原日志请求，历史失败保留，没有用离线通过替代这次原生失败。
 
 ## 1. 范围、版本与证据规则
 
@@ -13,14 +13,14 @@
 | Hepta 已完整取得原 Source/Formal/Native 成功的基线 | [16c0d200](https://github.com/TrillionniumFoundation/Hepta/commit/16c0d20089eefc270a65229c18b2c42fc9ae61b2) | 原有各层资格的事实来源；新 compiler-owned 完整 f0 方法仍另行验收 |
 | 前置处理和 Agent discovery | [06a32ab7](https://github.com/TrillionniumFoundation/Hepta/commit/06a32ab77f6cf7aadc294388b4c81d6b95344d40) | Source935、Formal152与Native1630次执行、1507唯一方法，均已原日志复核 |
 | 新 source-bound producer | [1c2ab84b](https://github.com/TrillionniumFoundation/Hepta/commit/1c2ab84be0e53369f4f09b26d4eaab7f8da43315) | 本地新producer Source7通过；整提交正式Source935、Formal152、Native1630成功；新的完整f0 Native/MCP方法未因此获资格 |
-| 新service/worker桥接和纯值复用 | [bba198eb](https://github.com/TrillionniumFoundation/Hepta/commit/bba198eb223e7a1797e1f6ec9de7d4a0031459ee) | 完整候选已发布；本地Bridge7及正式Formal152通过；正式Source/Native暴露journal派生指纹失配，Source35原HOLD仍保留 |
+| 新service/worker桥接和纯值复用 | [bba198eb](https://github.com/TrillionniumFoundation/Hepta/commit/bba198eb223e7a1797e1f6ec9de7d4a0031459ee) → [b5bf60f7](https://github.com/TrillionniumFoundation/Hepta/commit/b5bf60f7b7e693f66871ab79d481cb07221db2b9) → [7db65ac5](https://github.com/TrillionniumFoundation/Hepta/commit/7db65ac526edbeb1a30720551b4212eb98ac0c8d) | bba旧journal失败保留；b5正式生成修复、Source955/Formal152通过；7db主线兼容完整源本地Source47及正式Source955/Formal152通过，自己的Native cold180失败单列 |
 | 主线关键词生成同步修复 | [2b0ca059](https://github.com/TrillionniumFoundation/Hepta/commit/2b0ca0592fd81df886954238c766e711e1415ecb) | 前置 Source22 修复有效；后续正式 Source 暴露容量与历史源码绑定问题，失败保留 |
 | 并行推进后的 Hepta main | [167e21a8](https://github.com/TrillionniumFoundation/Hepta/commit/167e21a84ee86a46d62b0c9ec600eb25cfb42e14) | 15路径静态独审完成；正式Source842、Formal152、Native1622次执行、1499唯一方法均已原日志复核 |
 | Runtime 原 MCP 成功版本 | [81f59a0f](https://github.com/TrillionniumFoundation/hepta-runtime/commit/81f59a0f7e5157c1ab7143ab3a999a663675796f) | 与固定 Hepta96c2 配对；Typed/Resource 编译调用实证 |
 | Runtime 格式与诊断后继 | [b503e211](https://github.com/TrillionniumFoundation/hepta-runtime/commit/b503e211b84365220cc1438ba39a9e7394b54afa) | Rust 原 CI 成功；另一条 MCP 作业因 cold 超时失败，分别报告 |
 | 并行推进后的 Runtime main | [0bc4a413](https://github.com/TrillionniumFoundation/hepta-runtime/commit/0bc4a4130712f3fee961986d860c01e741be6447) | 全9279文件Git树重建；相对前次31aa有108叶路径差异，87新增、8删除、13修改，均在source-map目录；组件运行统计未在本线程全部重新逐原件验收 |
-| Runtime 后续主线 | [6d35e9f2](https://github.com/TrillionniumFoundation/hepta-runtime/commit/6d35e9f27154bb35db7958baedcfff65f1bc3ecf) | 相对0bc三提交、89路径，9367文件；新增regular组合及原预算VM重放。Root已核完整Git清单和当前范围说明，未把组件作者计数当作本线程新执行 |
-| Runtime 新源码选择器 | [a8c4a0c4](https://github.com/TrillionniumFoundation/hepta-runtime/commit/a8c4a0c419623ff396a00c73517246a913771935) | 0bc主线与b503为两个父提交；9279文件、375691889B；已有工作和六路径选择器均保留，原标准CI正在独立验收 |
+| Runtime 已核后续主线 | [3266cf2b](https://github.com/TrillionniumFoundation/hepta-runtime/commit/3266cf2b693086d57524f9ff74bc19bcbece9451) | 完整9424文件；相对6d35新增58路径，含stage2组合与indexed同预算重放。Root核完整Git图及范围，组件作者计数未算作本线程新执行 |
+| Runtime 新源码选择器及fixed full-f0验收 | [a8c4a0c4](https://github.com/TrillionniumFoundation/hepta-runtime/commit/a8c4a0c419623ff396a00c73517246a913771935) → [d83590fe](https://github.com/TrillionniumFoundation/hepta-runtime/commit/d83590fe004b587a3470aeadba7cf63040fea5d8) | a8c的5项陈旧catalog失败已保留；d835两父为3266+a8c，9431文件、388334804B，三份metadata与7项GHA文件已发布；Rust新结果待终态，full-f0实际2秒adapter失败 |
 
 这些 main 更新属于并行工作，不能归功于本次 Root 的发布，也不能用来覆盖已保存失败。Root 本轮自己的产品发布使用独立分支和有预期旧值的 ref 更新，没有覆盖两个 main。运行中状态仅是本版最后一次观察，不能解释为实时状态或持续后台工作的承诺。
 
@@ -91,9 +91,9 @@ MCP 或等价工具接口是适合的接入方式。新语言没有预训练知�
 |---|---|---|
 | 06a discovery | 新合同与说明可被 Agent 读取；原11工具 schema 保留 | 不等于可编译新 profile |
 | 1c2 producer | 重建完整固定 workspace；逐字确认调用方候选；绑定四原 owner 的 manifest/source/image；保全12个输出与独立3MiB policy | Source使用受控边界回调；没有新 Native、安装或 MCP 资格 |
-| service/worker/Runtime 接线 | Hepta桥接与Runtime六路径选择器已形成；Runtime选择器发布a8c，新增显式source-export选择、四owner身份和compile-only约束 | 请求内复用后Bridge7实际通过；同一轮后续loader失败，正式CI又发现journal目录指纹失配；最终修复源的Source/MCP/Native仍分别验收 |
+| service/worker/Runtime 接线 | Hepta 7db保留桥接与请求内复用；Runtime d835保留source-export选择、四owner身份与compile-only约束 | 同源Source47通过；新full-f0已实际暴露2秒adapter超时，新profile全链MCP及原生执行仍开放 |
 
-1c2正式Source935的实际ID集中没有新增Discovery6与Producer7。新增producer的7项通过来自独立本地方法；桥接工作流已补显式注册，但bba正式Source先在journal再生成一致性门失败，尚未到新增三组。1c2的7个Source方法实际通过；14项监督模拟控制通过；两轮各3条官方生成/检查命令全部返回零，两轮源码图和生成正文相同，测试前后最终源码不变。最终完整树为183d8c3f，共3387文件、91588011B；仅4路径变化。Root独立核对完整树、全部修改正文、1188项源码 authority、31份小原件和8个实际阶段的16条输出流。[最终原件索引](evidence/v37/compiler-owned-producer-final-index.json)
+1c2正式Source935的实际ID集中没有新增Discovery6与Producer7，其新增producer7项通过来自独立本地方法。后继bba正式Source曾在journal生成门提前失败；b5修复后正式Source955成功，包含显式新增组及完整源码检查。最新7db另有同一最终源的47项本地通过，覆盖Bridge7、Companion13、Affected15、Compatibility12，不能把不同源码的旧结果拼接为这一轮通过。1c2早期两轮生成、1188项authority及31份原件仍单独保留。[producer原件](evidence/v37/compiler-owned-producer-final-index.json)、[b5 Source955原日志复核](evidence/v38/ci57-b5-source-root-review.json)、[Source47实际最终索引](evidence/v38/source47-final-index.json)
 
 旧 build.json 保留原 authority 和 UNEXECUTED 状态，新 policy 独立保存。read_retained_build 的 admission 是读取观察值，不是调用方的执行授权；原 builder 的 graph=1也不是整个 producer 路径的总 graph 次数。新入口继续拒绝 ambient owner scope、任意 manifest、目标执行及把安装环境自动别名到源导出环境。
 
@@ -152,6 +152,8 @@ Safe Core路径还具有独立 Core 与最终 x86/ELF 字节检查，使用非�
 
 当前缺口是实现到数学模型以及模型到实际机器的连接，包括：规范化 SSA 导出与 Lean 模型是否一致；解码器和执行语义是否对应真实 ISA；对象、重定位和装载器是否保持证明前提；FFI、OS、并发及硬件属于什么可信假设。[形式化精化边界](evidence/v37/formal-refinement-frontier.json)
 
+形式化验证可以在构建或发布前完成，已证明的性质不必每次执行都重复检查。因此，某个精确子集可以同时具有很强的静态保证和接近手写机器码的运行成本。但这需要证明实际输入前提成立，并把所有被消除的动态检查纳入证明；外部输入、FFI、并发和系统调用仍需相应合同或运行时保护。当前adapter中的身份、来源和所有权验收属于完整调用成本，也不能从计时中删掉再宣称零开销。
+
 Rust 的保证也有明确边界，尤其是 unsafe、FFI 和未定义行为约束。[Rust Reference](https://doc.rust-lang.org/reference/behavior-considered-undefined.html) 对特定函数的功能、边界或资源性质，HIA 的额外证明可以强于只依赖 Rust 类型检查所得的保证。但公平比较还要包含 Rust 加 [Verus](https://verus-lang.github.io/verus/guide/) 等验证工具；不能只根据语言名称排序安全性。
 
 减少对大型编译器的依赖，可以缩小一部分信任边界；自有编码器、verifier、证明内核、loader和运行环境则形成新的边界。与 [CompCert](https://compcert.org/) 类似，强结论必须有明确的语义保持定理和适用条件。Agent生成代码也不能成为可信假设的替代品。
@@ -188,7 +190,7 @@ Android官方 [ABI说明](https://developer.android.com/ndk/guides/abis) 也表�
 |---|---|---|
 | 编译器前置处理 | 减少重复处理；单次span索引；保留两次Core检查及原始正文 | 全adapter2秒仍未满足；新结果不构成目标代码性能比较 |
 | Agent discovery与producer | 06a、1c2已发布；本地Source11和Source7分别有原件；最终源码authority闭合 | 不是全链MCP、安装或完整自举资格 |
-| 主线关键词生成与后继修复 | 2b0前置Source22有效；其后main167的Source842、Formal152与Native1622均成功 | 2b0旧失败保留；main与新桥接的合并结果仍须单独生成验收 |
+| 主线关键词生成与后继修复 | main167原Source842/Formal152/Native1622成功；7db合流最终源Source47及两轮正式生成成功 | 7db正式Source955/Formal152通过，Native cold180失败单列；旧2b0及bba失败保留 |
 | Runtime格式与诊断 | b503原Rust门成功；nextest2779+2734=5513次执行，2781个唯一名称，2732重叠 | 不能等同5513唯一测试；其MCP cold失败仍保留 |
 | Runtime81 MCP | 原作业整体SUCCESS；Typed/Resource各40项；cold174.727s在原180s内 | workspace目标执行、独立机器证明、生产激活仍未成立 |
 | Runtime b503 MCP失败定位 | 原cold为180.2646s超时；同源码清单和六个图像哈希已比较；36/38阶段完整 | 不能猜最后两个阶段的准确开始时间；不能靠拉长内限关闭 |
@@ -197,7 +199,7 @@ Android官方 [ABI说明](https://developer.android.com/ndk/guides/abis) 也表�
 
 2b0正式Source共报告828个测试方法，821通过、2失败、5方法错误，另有2个class setup错误；最后一组报645项、2失败7错误。其失败是“8192严格小于8192”的断言，以及历史编译器完整源码身份拒绝。[原失败与完整分类](evidence/v37/ci42-root-review.json)
 
-并行main167e21的历史fixture与纯表达式简化现已完成独立静态复核和原CI复核。与新Agent接线合并时又发现一个真实路径冲突：helper转向历史fixture，而owned adapter仍要求当前active路径。后继仅修正adapter的固定路径并保留完整SHA、字节重建和前后读回；既有Source方法增加历史路径正例及active别名拒绝。旧兼容候选随后与请求内复用R2重新合并：最终静态作者树为3394文件、92293258B，30路径69个hunk；两处实际重叠已解决，生命周期修复及现有断言保留。四份派生文件仍须实际重生，bba新增发现的journal目录指纹也必须在最终源重新生成。静态通过没有被记为Source或Native执行通过。[兼容索引](evidence/v38/main-bridge-compatibility-index.json)
+主线167的历史fixture与活跃源码职责现已真实合入7db。历史fixture的owned adapter路径、完整SHA与字节重建、前后读回及active别名拒绝均保留；请求内复用R2的生命周期修复也在同一最终树。相对b5为32路径、102个hunk，4新增、28修改、无删除；最终3394文件、92299655B。两个原--check、两轮10条正式生成、四个Source组共16命令全部exit0；47项唯一方法全部通过，方法总耗时199.948756秒。生成前后实际只coverage和SUPPORT变化，catalog、schema report与journal不变；1195项源码authority逐一吻合。Root检查所有59个唯一产品before/after正文及严格正逆补丁，另由独立peer全文核验78条原字节记录对应47个唯一正文。外层exit0来自实际工具结果的结构化快照，不冒称传输wire原字节。[最终索引](evidence/v38/source47-final-index.json)、[Root复核](evidence/v38/source47-root-review.json)、[独立实际复核](evidence/v38/source47-peer-review.json)、[发布回执](evidence/v38/source47-publication.json)
 
 监督方法也存在版本边界：主线关键词修复使用的旧方法在实际九条正常路径完成，但后续静态审阅发现它在ECHILD异常路径信号前缺少原wait relation确认。这个缺口保留为附加发现，不重跑或篡改旧Source22；新的b286监督方法另行增加该确认，并有14项模拟控制。原进程组清理证据不证明没有逃逸后代，也不证明完整系统级进程隔离。
 
@@ -219,13 +221,13 @@ Runtime的0bc基线中，source-map开发已有八个组件，包括regular admi
 
 整个剖析包含准备阶段，共32次Core验证、167次source合同验证、11次workspace构造。Core验证的独占累计时间为22.238秒；workspace构造24.463秒是包含嵌套工作的累计值，不能与Core数字直接相加。原失败得到保留，未启动相同输入的盲目重试。
 
-据此实现四路径、11个hunk的请求内纯值复用：每次service.call只保存一个完整workspace/provenance字节组和一个已实际验证过的完整Core字节组；每次候选比较前后仍读取完整源码，owner、安装、文件和当前绑定的检查全部保持。独立审阅发现R1的旧copy_context可在退出后保留缓存，R2用单独生命周期标记在finally中先失效再reset；正常退出、异常退出、嵌套请求、后续请求和独立返回字典均有控制。完整3390文件作者树、四份before/after及严格正逆补丁已由Root与peer核对。该R2随后实际运行，原Bridge7全部通过，包含完整路由及同一context中的三次重放；七项测试合计94.372秒，不是单个context或机器程序用时。16项监督控制与两轮8条官方生成命令均通过，round1、round2、最终完整图相等。后续companion13因调度器把完全限定方法ID交给默认__main__ loader而产生13个_FailedTest错误，13个目标正文均未进入，affected15未启动，因此原整体状态仍为HOLD。这个方法缺陷以前被Bridge的提前失败挡住。针对loader的修正已通过独立静态审阅，使用已登记的tools/run_hia_unittest_gate.py且不传-v。原拟补齐13＋15的方案保持禁用、零执行：其中包含journal再生成测试，而bba随后正式CI已经证明该生成结果失配。先修正派生源码，再在新完整源上实际运行必要Source组；旧Bridge7仅保留为旧源结果，不能跨源码改动拼接成新源成功。[实际部分结果](evidence/v38/compiler-request-reuse-actual-index.json)、[产品发布](evidence/v38/compiler-source-agent-publication.json)。原result.source_before_after_equal=false保留；Root对已保全的完整图另作相等判断，不覆盖原字段。[纯值复用独立审阅](evidence/v38/compiler-request-pure-reuse-peer.json)、[本次执行范围](evidence/v38/compiler-request-pure-reuse-root-review.json)
+据此实现四路径、11个hunk的请求内纯值复用：每次service.call只保存一个完整workspace/provenance字节组和一个已实际验证过的完整Core字节组；每次候选比较前后仍读取完整源码，owner、安装、文件和当前绑定的检查全部保持。独立审阅发现R1的旧copy_context可在退出后保留缓存，R2用单独生命周期标记在finally中先失效再reset；正常退出、异常退出、嵌套请求、后续请求和独立返回字典均有控制。完整3390文件作者树、四份before/after及严格正逆补丁已由Root与peer核对。该R2随后实际运行，原Bridge7全部通过，包含完整路由及同一context中的三次重放；七项测试合计94.372秒，不是单个context或机器程序用时。16项监督控制与两轮8条官方生成命令均通过，round1、round2、最终完整图相等。后续companion13因调度器把完全限定方法ID交给默认__main__ loader而产生13个_FailedTest错误，13个目标正文均未进入，affected15未启动，因此原整体状态仍为HOLD。这个方法缺陷以前被Bridge的提前失败挡住。针对loader的修正已通过独立静态审阅，使用已登记的tools/run_hia_unittest_gate.py且不传-v。原拟补齐13＋15的方案后来保持禁用、零执行：其中包含journal再生成测试，而bba随后正式CI已经证明该生成结果失配。这一依赖随后已由b5正式生成修复与7db同源Source47完成；旧Bridge7仅保留为旧源结果，没有跨源码拼接成新源成功。[实际部分结果](evidence/v38/compiler-request-reuse-actual-index.json)、[产品发布](evidence/v38/compiler-source-agent-publication.json)。原result.source_before_after_equal=false保留；Root对已保全的完整图另作相等判断，不覆盖原字段。[纯值复用独立审阅](evidence/v38/compiler-request-pure-reuse-peer.json)、[本次执行范围](evidence/v38/compiler-request-pure-reuse-root-review.json)
 
-Runtime a8c的真实标准CI最后观察已通过guard、Format、两种cargo check及两种Clippy，进入独立进程测试。测试、release与MCP后续尚未给出完整成功结果；没有用旧b503的5513次执行替它背书。[实际CI](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49333426859)
+Runtime a8c的原标准CI现已完整取得失败结果：guard、Format、两种cargo check及两种Clippy成功；nextest共2790次执行、2790个唯一方法，2785通过、5失败，末尾明确46个skip。五个失败均指向陈旧的嵌入catalog/contract投影；后续门没有被记为成功。d835使用实际官方生成修复三份metadata，Source11通过，两轮生成与检查一致；仅REA五字段来源身份改变，229份既有snapshot/qualification不变，toolsqualified仍为0。新Rust作业正在验证修复后的实际提交，没有用旧Rust成功替它背书。[a8c原失败复核](evidence/v38/ci54-runtime-a8c-root-review.json)、[配对metadata原件索引](evidence/v38/runtime-paired-metadata-index.json)
 
 bba新提交自己的Formal作业已完成SUCCESS：原日志明确checkout bba，四组为7、112、21、12项，共152次执行和152个唯一方法，全部通过；114项定理仍标为kernel_checked_abstract_models。同一bba的Source与普通Native已取得原始失败日志：Source前10组共121个方法全部通过，之后官方生成只改动agent_journal.hepta的四个目录指纹常数；Native七组共192个唯一方法，其中190个没有失败子项，另两个方法共五个子项均报E_HIA_JOURNAL_NATIVE。后续Native门未执行。冷启动11项、B1=B2=B3以及M1≠M2=M3本身通过，语言覆盖1242项检查通过；这些局部成功没有覆盖整个作业的失败。[新Formal原件复核](evidence/v38/ci51-bba-formal-root-review.json)、[同提交Source/Native失败复核](evidence/v38/ci52-53-bba-root-review.json)
 
-Runtime主线又前进至6d35。Root读取实际commit、完整9367文件树并以Git树编码独立重算；89个新增/修改路径均位于source_map_v1，与本次16路径已有修改不重叠。当前文档记载regular组合为108函数、1414块、7452操作，121次native、83次完整native/VM比较、21次额外resource VM及105份ledger观察；其中一次原预算停止排除在完成比较外。严格VM补充重放五个基础组件1835例、两个report组件374例，另有一个report预算停止；这些重放没有新增Native/Rust调用，indexed decoder的同预算重放仍开放。上述计数是当前仓库保留报告的范围，Root未在本线程重执行或逐档案重新签发这些组件资格。公开路由、生产激活与旧栈退役仍为false。[新主线范围复核](evidence/v38/runtime-main6d-scope-review.json)
+Root后续已核Runtime主线3266，相对6d35新增58路径（57新增、README修改），9424文件，真Git树完整重算；新增路径与16项既有任务修改及385项metadata输入无重叠。仓库报告stage2组合为83函数、1138块、7009操作，150次Native、141次完整Native/VM比较、142份ledger观察，其中1次预算停止；另有43次VM分配失败及2个基线。indexed decoder同预算重放398/398现已完成，不能继续标为未实现。严格补充累计2608候选，2607完成、1预算停止；补充自身0新Native/Rust。这些仍是组件报告的范围，Root未把全部组件归档重新执行或逐包重新授予资格。固定Hepta09开发编译器绑定、公开路由/生产激活/旧栈退役false继续保留。[3266范围复核](evidence/v38/runtime-main3266-scope-review.json)
 
 ### 11.2 固定原环境数据处理已执行到哪一步
 
@@ -235,15 +237,21 @@ Runtime主线又前进至6d35。Root读取实际commit、完整9367文件树并�
 
 Root完整重算23份公开记录的pin，核对11份原字节与12份明确投影、内外结果链、输入前后、目录CRC与81份manifest到162份body索引的连接；二进制正文完整读取由实际方法和独立保全完成，Root没有重复解压或再次下载原Actions档案。一次事后metadata采集因将atime纳入稳定身份比较而失败，该错误及只修采集比较的后继保持可查，没有重跑已完成数据任务。[Root字节验收复核](evidence/v38/wrapper-byte-root-review.json)
 
-普通Hepta Source/Native工作流各自使用正常Actions Python3.14.10，并不依赖这批搬迁文件。Root已沿此路线发布bba并启动真实CI。新3MiB/full-f0专项仍需另外的四owner、公开builder、R/W/W父观察和原2秒边界；既有普通Native通过也不能自动覆盖它。[依赖与独立验证路线](evidence/v38/wrapper-dependency-decision.md)
+普通Hepta Source/Native与新增Runtime full-f0工作流使用正常GitHub Actions环境，不依赖这批私有搬迁Python。d835专项真实执行了新的固定方法：公开compiler/linker输出已形成；第一次小输入的原owned adapter触发2秒超时并被回收，cleanup记录complete与ECHILD均为true。父记录native_entry_count=0、target_outcome=PENDING及空流不能证明目标绝未进入；只能说明没有获得完成资格，完整输入没有成功记录。失败不是由现有证据认定的cold180或外层480/120秒超时。保持原预算并定位启动/验证耗时，后继active/historical oracle分离另作方法修改，不能声称它已解决此超时。[普通GHA发布](evidence/v38/runtime-fullf0-publication.json)、[实际失败复核](evidence/v38/ci56-runtime-fullf0-root-review.json)
+
+### 11.3 新普通Actions方法与原始记录保全
+
+新fixed full-f0方法的Source9控制及四份Python AST检查已实际通过；发布前Root核7文件、严格正逆差异、5处激活和实际9431叶Git树。它的目标是同一作业fresh cold、四个原生owner、公开builder、小输入和完整125函数输入，经完整R/W/W观察后取得执行资格；Source9本身不授予此资格。现有失败归档66599632B，2187个条目，总展开大小298303703B，完整ZIP的SHA与GitHub artifact摘要一致。一次本地ENOSPC和过期签名URL403是取证传输事件，不是产品重跑；原artifact endpoint只请求一次。失败ZIP已保存并逐字回读。[Source9复核](evidence/v38/runtime-fullf0-source9-root-review.json)、[激活复核](evidence/v38/runtime-fullf0-activation-root-review.json)、[失败原ZIP保全](evidence/v38/runtime-fullf0-private-retention-review.json)
+
+环境重置曾丢失journal59个私有原件的原临时inode。后续用已保全的确切原字节及原观察metadata恢复完整档案，恢复后原始JSON的Git身份与丢失前记录相同；14份公开投影仍明确是投影。Source61和journal59两档案已独立持久保存，Root完整读回压缩包并校验120条内部记录身份。恢复的是已捕获字节，不是原inode，也没有重新运行生成或测试。Source9另有17份私有原件已保存，并完成整ZIP及17项原正文回读；原12份公开原件与5份隐私投影身份不变。[保全索引](evidence/v38/private-original-retention-index.json)、[Root完整字节复核](evidence/v38/private-original-retention-root-review.json)、[Source9私有原件保全回执](evidence/v38/source9-private-retention-review.json)
 
 ## 12. 下一步按依赖推进
 
 | 顺序 | 可验收交付 | 关闭条件 |
 |---|---|---|
-| 1 | 实际新main修复复核及显式Agent compile route | 当前源码与历史fixture职责明确；service/worker/Runtime真实选择新producer；候选、四owner和输出贯通 |
-| 2 | 配对metadata和可复现验证环境 | 最终Hepta正式生成catalog、family/REA投影；Runtime原Rust门与固定源码MCP实际通过；普通GitHub Actions环境可独立验证核心，私有Python搬迁保留为另一条有明确依赖条件的路径 |
-| 3 | 新compiler-owned完整f0原生资格 | 同一最终源fresh cold；四实际owner；小输入与完整原始源码；原2/20/180+3预算；输出和清理原件完整 |
+| 1 | 合流提交的cold修复与adapter耗时修复 | 7db同源Source47、正式Source955与Formal152已过；其Native cold实际180秒超时须先定位，另保留原2秒条件定位owned adapter超时，两个问题分别验收 |
+| 2 | 配对metadata、原Rust门与MCP | 三份metadata的正式重建及Source11已完成；新d835 Rust门与最终固定源码MCP须实际通过；私有Python迁移仍独立保留依赖边界 |
+| 3 | 新compiler-owned完整f0原生资格 | fresh cold绑定活跃469038B源码；另以同一B3独立编译历史466227B oracle；四owner、两输入及原2/20/180+3预算全通过，保留失败与完整原件 |
 | 4 | 宿主职责逐项退役 | 每个仍由Python/Rust承担的职责有原生替代、对应真实调用、安装与故障对照 |
 | 5 | 证明与实现连接 | 从最小真实子集取得规范化输入到最终机器字节的精化证明，再扩张适用范围 |
 | 6 | NDU与性能对照 | 固定预算与保留任务；报告所有成本、失败和分布；证明净收益而非只选成功候选 |

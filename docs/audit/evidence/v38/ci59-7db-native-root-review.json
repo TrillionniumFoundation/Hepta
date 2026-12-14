@@ -1,0 +1,98 @@
+{
+  "schema": "hepta.audit.ci59.root-cold-failure-review.v1",
+  "repository": "TrillionniumFoundation/Hepta",
+  "head": "7db65ac526edbeb1a30720551b4212eb98ac0c8d",
+  "tree": "17ecc61f6a0be67b9345fab4f905f2fa1840c6db",
+  "run_id": 49358260340,
+  "job_id": 151897946289,
+  "conclusion": "failure",
+  "original_log": {
+    "bytes": 61249,
+    "sha256": "409aa98aeae3ee15fb1d585f366ce32142eb97c8ff475c38254bbdbad5aafb47",
+    "git_blob": "41cfa07d70450f9fa277d8fd9ea129c6d170d486"
+  },
+  "original_log_endpoint_requests": 1,
+  "artifact": {
+    "id": 16792574990,
+    "bytes": 60267001,
+    "sha256": "53996d37dbba562126eb276caf630da5744c207b89f4f2f058074afbcbc455eb",
+    "entries": 2190,
+    "total_declared_uncompressed_bytes": 251140294,
+    "complete_local_sha256_verified": true,
+    "endpoint_requests": 1
+  },
+  "root_complete_text_records": [
+    {
+      "name": "hia-cold.json",
+      "bytes": 142711,
+      "sha256": "ce68e1b5b45a3fa6a9eb6f8c33fc5ee484f0be1866021cea5db46e9d45582eb3",
+      "git_blob": "5e58d9b6cfac35dfffb6197eecfa902b1337d61f"
+    },
+    {
+      "name": "hia-cold.cold/process-owner.json",
+      "bytes": 2582,
+      "sha256": "79827233e71a9e7f73150e56026781520a2d710eeb8ea38a0fc2779baaf56741",
+      "git_blob": "067035127c043bc9f3a3059c1a375e667212531c"
+    },
+    {
+      "name": "hia-cold.cold/process-owner.json.request.json",
+      "bytes": 924,
+      "sha256": "6482193ba4b198df531efd9eb7778b99ecb4528bf07c86841be540a2904f9605",
+      "git_blob": "ce407032e873bc5ca8e72a6ac623a157e481ac41"
+    },
+    {
+      "name": "hia-cold.cold/stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "name": "hia-cold.cold/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    }
+  ],
+  "cold": {
+    "profile": "selfhost-core-linux-x86_64-v93-owned-buffer-exec",
+    "qualification_seconds": 180,
+    "wall_seconds": 180.218989259,
+    "returncode": -9,
+    "status": "FAIL",
+    "owner_status": "QUALIFICATION_TIMEOUT",
+    "cleanup_complete": true,
+    "cleanup_ECHILD": true,
+    "checks": {
+      "export_manifest_matches_qualification": false,
+      "isolated_python_without_site": false,
+      "nested_full_qualification_pass": false,
+      "nested_process_exit_zero": false,
+      "no_ancestor_git_identity": false,
+      "no_bytecode_cache_created": true,
+      "no_inherited_home_or_python_cache": true,
+      "no_inherited_seed_or_successor_images": true,
+      "origin_hashes_preserved": true,
+      "owned_process_tree_cleanup_confirmed": true,
+      "source_export_hashes_preserved": true
+    },
+    "passed_checks": 6,
+    "total_checks": 11,
+    "top_generation_summaries_absent": true,
+    "nested_final_report_missing": true,
+    "partial_generation_evidence_exists": true
+  },
+  "source_authority_rows": 1196,
+  "source_authority_all_join_final_map": true,
+  "interpretation": "The actual180sec qualification deadline expired. Six true values are top-level cold admission checks, not six language tests. False final-report-dependent checks do not prove corresponding isolation defects. Partial generation and phase records exist; a missing final summary is not absence of generated machine code.",
+  "remaining": "Phase-originals analysis is ongoing. No unchanged rerun, expanded timeout or claimed root cause.",
+  "qualification": {
+    "new_native_pass": false,
+    "new_mcp_pass": false,
+    "whole_toolchain_proof": false
+  },
+  "preservation": {
+    "bytes": 730,
+    "sha256": "14887f48f88d3d31b534322b0bf8e54a139419b8e98c07458e09142c37957556",
+    "git_blob": "974216c094cfcdf730d2041a4e21aaff3e257a0b"
+  }
+}

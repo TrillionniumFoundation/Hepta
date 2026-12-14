@@ -1,0 +1,402 @@
+{
+  "all_input_equivalence_proved": false,
+  "automatic_retry": false,
+  "native_qualification": false,
+  "schema": "hepta.audit.compiler-owned-gha-transport-result.v1",
+  "state": {
+    "automatic_retry": false,
+    "caller_supplied_program": false,
+    "compile_gate": {
+      "bytes": 788,
+      "git_blob": "651a9f822eede5025159650d9971d8ff96444f3e",
+      "sha256": "b9cca7c55d542e757ae579912c0cbe9198e20da074a01a8dfdfb29bdbc5b73d6"
+    },
+    "controller_commit": "d83590fe004b587a3470aeadba7cf63040fea5d8",
+    "error": {
+      "message": "outer owner did not report timely final success",
+      "type": "Hold"
+    },
+    "failed_phase": "owned",
+    "original_method_failure": {
+      "pin": {
+        "bytes": 4097,
+        "git_blob": "2e6a57813b0adc27c967e1c0c49fc339a1cce1f0",
+        "sha256": "8688e460da28f97293bbdd81dfff026f7494f975e70ba3709b0197ed9758d3fc"
+      },
+      "recorded_failure": {
+        "automatic_retry": false,
+        "completed": {
+          "automatic_retry": false,
+          "cases": [
+            {
+              "case": "small-bytesum",
+              "input": {
+                "bytes": 1116,
+                "git_blob": "42be2bfea96bb287e3f82d3ea11dc0b60cbd9d72",
+                "sha256": "74bbcc3a6e0ac0962ec32017f4d8c971c91bca0f53c3de7846d65de6194ce4ae"
+              },
+              "oracle": {
+                "bytes": 1636,
+                "git_blob": "d9df6027382a0a7506c302c20771c37cce8f4b6f",
+                "sha256": "96c5ae0234e2e093f5e009a173a98fbd4a32b7b9392deb8fc32c20afd1622aeb"
+              },
+              "owner": {
+                "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+                "cleanup": {
+                  "attempted": true,
+                  "complete": true,
+                  "deadline_exceeded": false,
+                  "elapsed_ns": 23318512,
+                  "errors": [],
+                  "leader_reaped": true,
+                  "observed_echild": true,
+                  "remaining_direct_children": [],
+                  "started_ns": 200965307945
+                },
+                "cleanup_seconds": 3,
+                "direct_and_adopted_children": [
+                  {
+                    "pgid": 11698,
+                    "pid": 11699,
+                    "ppid": 11698,
+                    "sid": 11698,
+                    "start_ticks": 19901
+                  }
+                ],
+                "event_overflow": false,
+                "events": [
+                  {
+                    "kind": "qualification_started",
+                    "monotonic_ns": 199018029483,
+                    "pid": 11699
+                  },
+                  {
+                    "kind": "owned_child_observed",
+                    "monotonic_ns": 199018081170,
+                    "pgid": 11698,
+                    "pid": 11699,
+                    "ppid": 11698,
+                    "sid": 11698,
+                    "start_ticks": 19901
+                  },
+                  {
+                    "kind": "owned_child_sigkill",
+                    "monotonic_ns": 200971332494,
+                    "pid": 11699,
+                    "start_ticks": 19901
+                  },
+                  {
+                    "kind": "owned_child_reaped",
+                    "monotonic_ns": 200985145107,
+                    "pid": 11699,
+                    "returncode": -9,
+                    "start_ticks": 19901
+                  }
+                ],
+                "exit_observed_before_deadline": false,
+                "historical_descendant_inventory_complete": false,
+                "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+                "interrupted_signals": [],
+                "parent_pid": 11696,
+                "platform": "linux",
+                "qualification_pid": 11699,
+                "qualification_seconds": 2,
+                "qualification_started": true,
+                "receipt_sha256": "94eb4a7773bdc238780b60da3b3102ca6ef66448913c63fdfca9f19ba67d4d23",
+                "request_sha256": "557f1520f934a17a26977c53a2e6a0f6493e6fea2a7382f8fd2d8fe865b4740e",
+                "returncode": -9,
+                "schema": "hepta.hia.selfhost-process-owner.v1",
+                "status": "QUALIFICATION_TIMEOUT",
+                "subreaper_enabled": true,
+                "supervisor_pid": 11698,
+                "supervisor_returncode": 1,
+                "timed_out": true
+              },
+              "request": {
+                "bytes": 2594,
+                "git_blob": "ab260f552f944269ddaf79ca6108219f8557ae65",
+                "sha256": "cec75c94034f5bf5c13d00845bb05691d4d8188ca7c2bb668bafd5ede1f9fc0e"
+              },
+              "target_outcome": "PENDING"
+            }
+          ],
+          "compile_result": {
+            "bytes": 302175,
+            "git_blob": "6a073a5ba826b0c1670952ae98ce4a9790d5442e",
+            "sha256": "501aa14e498c21eceaab37dea21dbbbd22970b339401d928017b7b7697667711"
+          },
+          "native_entry_count": 0,
+          "source_before": {
+            "bytes": 774040,
+            "git_blob": "3c680ffcf1fa06c17fe446c9401f1004a92e56b5",
+            "sha256": "1fd0aaa63374b6d31380d29ca0774c5e5e99547c390ea61552b65a9433f3d354"
+          }
+        },
+        "exception_type": "Hold",
+        "files_retained_in_place": true,
+        "late_success_accepted": false,
+        "message": "original owner did not confirm bounded completion and ECHILD",
+        "native_qualification": false,
+        "phase": "small-bytesum:original-owned-adapter",
+        "schema": "hepta.audit.compiler-owned-rww-public-failure.v1",
+        "status": "HOLD"
+      },
+      "status": "FAILED_OR_UNCONFIRMED"
+    },
+    "phases": {
+      "compile": {
+        "originals": {
+          ".owner.json": {
+            "bytes": 1549,
+            "git_blob": "77029f6c66eed3ab1cc2cad544488f0fd89851cd",
+            "sha256": "970409df3c3471020ec5783c26a0fcca0d2e747146950a7ba02fa3ae41b2cfcc"
+          },
+          ".owner.json.request.json": {
+            "bytes": 1802,
+            "git_blob": "586530b1b69f14b954e15948535269ee2ca79a2c",
+            "sha256": "0d43213743dfc0fd772de6bbebca3f8dcab6ff8846d2de9afb4f2d4780beb75e"
+          },
+          ".owner.json.stderr.log": {
+            "bytes": 0,
+            "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".owner.json.stdout.log": {
+            "bytes": 0,
+            "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".stderr": {
+            "bytes": 0,
+            "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".stdout": {
+            "bytes": 87,
+            "git_blob": "8bdec3ca5ca8039ec831f75d7b53110de57bad53",
+            "sha256": "17055475cbdb1fe678646e4b6b8c0bc94e21610799b139a5213422446f4bc070"
+          }
+        },
+        "owner": {
+          "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+          "cleanup": {
+            "attempted": true,
+            "complete": true,
+            "deadline_exceeded": false,
+            "elapsed_ns": 7476476,
+            "errors": [],
+            "leader_reaped": true,
+            "observed_echild": true,
+            "remaining_direct_children": [],
+            "started_ns": 194890321449
+          },
+          "cleanup_seconds": 3,
+          "client_completion_late": false,
+          "client_elapsed_ns": 142882793956,
+          "client_interrupted": false,
+          "direct_and_adopted_children": [
+            {
+              "pgid": 3907,
+              "pid": 3908,
+              "ppid": 3907,
+              "sid": 3907,
+              "start_ticks": 5208
+            }
+          ],
+          "event_overflow": false,
+          "events": [
+            {
+              "kind": "transport_started",
+              "monotonic_ns": 52087221020,
+              "pid": 3908
+            },
+            {
+              "kind": "owned_child_observed",
+              "monotonic_ns": 52087269583,
+              "pgid": 3907,
+              "pid": 3908,
+              "ppid": 3907,
+              "sid": 3907,
+              "start_ticks": 5208
+            },
+            {
+              "kind": "transport_exit_observed",
+              "monotonic_ns": 194890317163,
+              "pid": 3908,
+              "si_code": 1,
+              "si_status": 0
+            },
+            {
+              "kind": "owned_child_reaped",
+              "monotonic_ns": 194894393036,
+              "pid": 3908,
+              "returncode": 0,
+              "start_ticks": 5208
+            }
+          ],
+          "exit_observed_before_deadline": true,
+          "historical_descendant_inventory_complete": false,
+          "implementation_sha256": "8475e50e8af9d1c971b90d9065d6c78d3370d9850bd2f79f9f325b46c6402670",
+          "interrupted_signals": [],
+          "original_product_owner_unchanged": "6f600ab75894859b9840c0311cc8891a67b6c53a",
+          "parent_pid": 3906,
+          "phase": "compile",
+          "platform": "linux",
+          "receipt_sha256": "970409df3c3471020ec5783c26a0fcca0d2e747146950a7ba02fa3ae41b2cfcc",
+          "request_sha256": "0d43213743dfc0fd772de6bbebca3f8dcab6ff8846d2de9afb4f2d4780beb75e",
+          "returncode": 0,
+          "schema": "hepta.audit.compiler-owned-gha-transport-owner.v1",
+          "scope": "fixed-method outer lifecycle only",
+          "status": "TRANSPORT_PROCESS_COMPLETED",
+          "subreaper_enabled": true,
+          "supervisor_pid": 3907,
+          "supervisor_returncode": 0,
+          "timed_out": false,
+          "transport_pid": 3908,
+          "transport_seconds": 480,
+          "transport_started": true
+        }
+      },
+      "owned": {
+        "originals": {
+          ".owner.json": {
+            "bytes": 1554,
+            "git_blob": "5412f7d80cc8c3cab6db0c4a76395ecee25946bb",
+            "sha256": "36be3e16b0dad9b1bf91d6ba2d34c2fd0faa56d1ce85443a08e8a1850fd7a9d3"
+          },
+          ".owner.json.request.json": {
+            "bytes": 1878,
+            "git_blob": "e7c566c26eec50d1d626b59516a06a195f0c7eed",
+            "sha256": "dd5dbd17fd59f0aef76cb567d16e497f82c6ec90811cc36cc5d6845d98789e62"
+          },
+          ".owner.json.stderr.log": {
+            "bytes": 0,
+            "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".owner.json.stdout.log": {
+            "bytes": 0,
+            "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".stderr": {
+            "bytes": 1779,
+            "git_blob": "ca4870eb82fd2e7413eba905909f2071e32d9a60",
+            "sha256": "5e1185a6b1a8597851c7cc31722b319ccf618c78dda5fa9d680a89fbfff035ca"
+          },
+          ".stdout": {
+            "bytes": 0,
+            "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        },
+        "owner": {
+          "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+          "cleanup": {
+            "attempted": true,
+            "complete": true,
+            "deadline_exceeded": false,
+            "elapsed_ns": 7492575,
+            "errors": [],
+            "leader_reaped": true,
+            "observed_echild": true,
+            "remaining_direct_children": [],
+            "started_ns": 201079868881
+          },
+          "cleanup_seconds": 3,
+          "client_completion_late": false,
+          "client_elapsed_ns": 5676305556,
+          "client_interrupted": false,
+          "direct_and_adopted_children": [
+            {
+              "pgid": 11695,
+              "pid": 11696,
+              "ppid": 11695,
+              "sid": 11695,
+              "start_ticks": 19550
+            }
+          ],
+          "event_overflow": false,
+          "events": [
+            {
+              "kind": "transport_started",
+              "monotonic_ns": 195504351632,
+              "pid": 11696
+            },
+            {
+              "kind": "owned_child_observed",
+              "monotonic_ns": 195504399212,
+              "pgid": 11695,
+              "pid": 11696,
+              "ppid": 11695,
+              "sid": 11695,
+              "start_ticks": 19550
+            },
+            {
+              "kind": "transport_exit_observed",
+              "monotonic_ns": 201079864284,
+              "pid": 11696,
+              "si_code": 1,
+              "si_status": 1
+            },
+            {
+              "kind": "owned_child_reaped",
+              "monotonic_ns": 201083931943,
+              "pid": 11696,
+              "returncode": 1,
+              "start_ticks": 19550
+            }
+          ],
+          "exit_observed_before_deadline": true,
+          "historical_descendant_inventory_complete": false,
+          "implementation_sha256": "8475e50e8af9d1c971b90d9065d6c78d3370d9850bd2f79f9f325b46c6402670",
+          "interrupted_signals": [],
+          "original_product_owner_unchanged": "6f600ab75894859b9840c0311cc8891a67b6c53a",
+          "parent_pid": 3906,
+          "phase": "owned",
+          "platform": "linux",
+          "receipt_sha256": "36be3e16b0dad9b1bf91d6ba2d34c2fd0faa56d1ce85443a08e8a1850fd7a9d3",
+          "request_sha256": "dd5dbd17fd59f0aef76cb567d16e497f82c6ec90811cc36cc5d6845d98789e62",
+          "returncode": 1,
+          "schema": "hepta.audit.compiler-owned-gha-transport-owner.v1",
+          "scope": "fixed-method outer lifecycle only",
+          "status": "TRANSPORT_FAILED",
+          "subreaper_enabled": true,
+          "supervisor_pid": 11695,
+          "supervisor_returncode": 1,
+          "timed_out": false,
+          "transport_pid": 11696,
+          "transport_seconds": 120,
+          "transport_started": true
+        }
+      }
+    },
+    "plan": {
+      "bytes": 13592,
+      "git_blob": "05149d8cbe2789daf315744c361522cf58d9c199",
+      "sha256": "1437ae80be666794c6875f035619364f1b1e8138f7ed900c053a706b40cb8602"
+    },
+    "qualification_kind": "fixed-original-f0-compiler-owned-rww",
+    "ref": "refs/heads/fix/hia-compiler-owned-gha-a6095",
+    "run_attempt": 1,
+    "run_id": "49354104956",
+    "runtime_before": {
+      "bytes": 885,
+      "git_blob": "0a3b1e1b62efae64247a1328660b1f6cf9db9031",
+      "sha256": "61934b7eb4a5aa26bf9ca9eda62a7ebfc495766c9b75fc155f7d0ec324d3760b"
+    },
+    "source_authority": {
+      "bytes": 134471,
+      "git_blob": "75667f430d5a02246d54454ee4e0028c699f4a13",
+      "sha256": "00319218cb96b9658432ccf9795d0001ec36915ad7b5aa190441fb24966335b7"
+    },
+    "source_before": {
+      "bytes": 774040,
+      "git_blob": "3c680ffcf1fa06c17fe446c9401f1004a92e56b5",
+      "sha256": "1fd0aaa63374b6d31380d29ca0774c5e5e99547c390ea61552b65a9433f3d354"
+    },
+    "source_commit": "b5bf60f7b7e693f66871ab79d481cb07221db2b9",
+    "source_tree": "f23b8df1d0627007f665684403fa0dbf714c7f3d"
+  },
+  "status": "FAILED_OR_UNCONFIRMED"
+}

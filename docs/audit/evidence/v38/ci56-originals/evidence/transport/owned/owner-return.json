@@ -1,0 +1,79 @@
+{
+  "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+  "cleanup": {
+    "attempted": true,
+    "complete": true,
+    "deadline_exceeded": false,
+    "elapsed_ns": 7492575,
+    "errors": [],
+    "leader_reaped": true,
+    "observed_echild": true,
+    "remaining_direct_children": [],
+    "started_ns": 201079868881
+  },
+  "cleanup_seconds": 3,
+  "client_completion_late": false,
+  "client_elapsed_ns": 5676305556,
+  "client_interrupted": false,
+  "direct_and_adopted_children": [
+    {
+      "pgid": 11695,
+      "pid": 11696,
+      "ppid": 11695,
+      "sid": 11695,
+      "start_ticks": 19550
+    }
+  ],
+  "event_overflow": false,
+  "events": [
+    {
+      "kind": "transport_started",
+      "monotonic_ns": 195504351632,
+      "pid": 11696
+    },
+    {
+      "kind": "owned_child_observed",
+      "monotonic_ns": 195504399212,
+      "pgid": 11695,
+      "pid": 11696,
+      "ppid": 11695,
+      "sid": 11695,
+      "start_ticks": 19550
+    },
+    {
+      "kind": "transport_exit_observed",
+      "monotonic_ns": 201079864284,
+      "pid": 11696,
+      "si_code": 1,
+      "si_status": 1
+    },
+    {
+      "kind": "owned_child_reaped",
+      "monotonic_ns": 201083931943,
+      "pid": 11696,
+      "returncode": 1,
+      "start_ticks": 19550
+    }
+  ],
+  "exit_observed_before_deadline": true,
+  "historical_descendant_inventory_complete": false,
+  "implementation_sha256": "8475e50e8af9d1c971b90d9065d6c78d3370d9850bd2f79f9f325b46c6402670",
+  "interrupted_signals": [],
+  "original_product_owner_unchanged": "6f600ab75894859b9840c0311cc8891a67b6c53a",
+  "parent_pid": 3906,
+  "phase": "owned",
+  "platform": "linux",
+  "receipt_sha256": "36be3e16b0dad9b1bf91d6ba2d34c2fd0faa56d1ce85443a08e8a1850fd7a9d3",
+  "request_sha256": "dd5dbd17fd59f0aef76cb567d16e497f82c6ec90811cc36cc5d6845d98789e62",
+  "returncode": 1,
+  "schema": "hepta.audit.compiler-owned-gha-transport-owner.v1",
+  "scope": "fixed-method outer lifecycle only",
+  "status": "TRANSPORT_FAILED",
+  "subreaper_enabled": true,
+  "supervisor_pid": 11695,
+  "supervisor_returncode": 1,
+  "timed_out": false,
+  "transport_pid": 11696,
+  "transport_seconds": 120,
+  "transport_started": true
+}

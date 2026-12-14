@@ -1,30 +1,42 @@
 # 当前 HIA 审计与持续实现
 
-本页对应 [V38 架构、机器码、自举与 Agent 接入审计](audit/HIA_ARCHITECTURE_DECISIONS_V38_ZH.md)。**整体仍为 OPEN。** HIA已有独立语义、直接机器码和限定自举的实际证据；完整新f0入口、整套宿主退役、全语言证明与所有设备交付尚未完成。
+本页对应 [V38 架构、机器码、自举与 Agent 接入审计](audit/HIA_ARCHITECTURE_DECISIONS_V38_ZH.md)。**整体仍为 OPEN。** 已有独立语言语义、直接机器码、限定自举和实际 Agent 接口证据；完整新 f0 执行、整套宿主退役、全语言证明与所有设备交付仍未全部完成。
 
-## 已发布并核验
+## 最新已发布结果
 
-| 提交 | 结果及范围 |
+| 提交 | 实际结果与范围 |
 | --- | --- |
-| [Hepta bba198eb](https://github.com/TrillionniumFoundation/Hepta/commit/bba198eb223e7a1797e1f6ec9de7d4a0031459ee) | 新编译器源码桥接及请求内复用已发布。本地Bridge7、正式Formal152通过；正式Source/Native因journal派生目录指纹失配失败，修复仍须新源验证。 |
-| [Hepta 1c2ab84b](https://github.com/TrillionniumFoundation/Hepta/commit/1c2ab84be0e53369f4f09b26d4eaab7f8da43315) | 固定workspace、四owner和12原件的producer已发布。新增Source7独立本地通过；整提交正式Source935、Formal152、Native1630次执行/1507唯一方法成功。正式Source935尚未包含新Discovery6/Producer7，不能用整组数字替代其覆盖。 |
-| [Hepta 06a32ab7](https://github.com/TrillionniumFoundation/Hepta/commit/06a32ab77f6cf7aadc294388b4c81d6b95344d40) | 源码span索引及Agent discovery；Source935、Formal152、Native1630次执行/1507唯一方法均成功。 |
-| [Runtime a8c4a0c4](https://github.com/TrillionniumFoundation/hepta-runtime/commit/a8c4a0c419623ff396a00c73517246a913771935) | 新编译器源码选择器、隔离launcher及原compile-only结果约束，合入当前main并保留已有工作。真实标准CI已观察到guard、Format、两种cargo check及两种Clippy通过；其余门仍待完整结果。 |
-| [Runtime 45993df3](https://github.com/TrillionniumFoundation/hepta-runtime/commit/45993df3aed711fdc41f6a0cf0954209ca7889b5) | 在50bef的默认关闭接线上增加固定原ZIP处理。独立Source16通过；实际81件原件保持不变，生成80件RUNPATH候选并保留1件ET_REL。退出2、依赖与运行资格仍待审阅，未执行复制Python。 |
-| [Runtime b503e211](https://github.com/TrillionniumFoundation/hepta-runtime/commit/b503e211b84365220cc1438ba39a9e7394b54afa) | 原Rust门5513次执行、2781唯一名称、2732重叠。独立MCP作业cold180.2646秒超时失败仍保留。 |
+| [Hepta 7db65ac5](https://github.com/TrillionniumFoundation/Hepta/commit/7db65ac526edbeb1a30720551b4212eb98ac0c8d) | 主线167与b5修复合流；3394文件、92299655 B。相对b5为32路径/102个hunk。完整源本地Source47、两个原检查和两轮10条正式生成全部通过；正式Source955、Formal152通过。自己的Native cold在180秒内未完成，实际被回收；失败继续定位。 |
+| [Hepta b5bf60f7](https://github.com/TrillionniumFoundation/Hepta/commit/b5bf60f7b7e693f66871ab79d481cb07221db2b9) | 用正式生成器修复journal目录指纹；正式Source955、Formal152成功，原Native作业另行等待终态。 |
+| [Runtime d83590fe](https://github.com/TrillionniumFoundation/hepta-runtime/commit/d83590fe004b587a3470aeadba7cf63040fea5d8) | 两父为3266+a8c；9431文件、388334804 B。合入已核主线，保留选择器修改，修复三份配对metadata并发布7个固定full-f0 Actions文件。新Rust门正在运行。full-f0真实失败：公开编译/链接已完成，第一个小输入的原owned adapter触发2秒超时，完整输入未获执行资格。 |
+| [Hepta 1c2ab84b](https://github.com/TrillionniumFoundation/Hepta/commit/1c2ab84be0e53369f4f09b26d4eaab7f8da43315) | 既有producer基线正式Source935、Formal152、Native1630次执行/1507唯一方法成功；新Discovery6/Producer7的独立覆盖另有原件，旧成功不转授新源码。 |
+| [Runtime a8c4a0c4](https://github.com/TrillionniumFoundation/hepta-runtime/commit/a8c4a0c419623ff396a00c73517246a913771935) | 原Rust CI的2790个唯一方法中2785通过、5失败，末尾46 skip；五个失败指向陈旧catalog/contract投影。d835的修复需自己的正式结果。 |
+| [Runtime 45993df3](https://github.com/TrillionniumFoundation/hepta-runtime/commit/45993df3aed711fdc41f6a0cf0954209ca7889b5) | 固定旧环境ZIP仅做字节处理；81原件、80 RUNPATH候选与1不变ET_REL已保全。退出2，依赖/运行资格仍开放，复制Python未执行。 |
 
-Root已回读自己发布修改的实际commit、parent、完整tree、全部变更正文及ref。两个main未被这些分支覆盖。见[V38证据索引](audit/evidence/v38/index.json)、[新增Native原件复核](audit/evidence/v38/ci50-root-review.json)及[环境接线发布回执](audit/evidence/v38/stager-wiring-publication.json)。
+发布修改的实际commit、ordered parents、完整tree、变更正文与ref均已回读。现有产品分支继续推进，没有用这些分支覆盖两个main。[证据索引](audit/evidence/v38/index.json)、[Source47发布](audit/evidence/v38/source47-publication.json)、[Runtime发布](audit/evidence/v38/runtime-fullf0-publication.json)
 
-## 主线和当前阻塞
+## 已核主线与源码身份
 
-Hepta main最近实际观察为[167e21a8](https://github.com/TrillionniumFoundation/Hepta/commit/167e21a84ee86a46d62b0c9ec600eb25cfb42e14)。独立peer完成15路径修订审阅，Root另外取得Source842、Formal152、Native1622次执行/1499唯一方法的原日志成功结果。活跃编译器保持8190操作，严格小于8192的条件未放宽；历史8136操作样本固定为独立fixture。
+Hepta主线167的旧正式Source842、Formal152、Native1622次执行/1499唯一方法成功；其兼容修改现已进入7db。活跃编译器469038 B、125函数、1475块、8190操作；历史466227 B、125函数、1470块、8136操作保持独立fixture。bootstrap生成体严格小于8192的条件没有放宽；通用Core verifier也没有被错误描述为这个特定bootstrap容量限制。
 
-Runtime main的0bc基线已合入a8c；最近主线为[6d35e9f2](https://github.com/TrillionniumFoundation/hepta-runtime/commit/6d35e9f27154bb35db7958baedcfff65f1bc3ecf)，完整9367文件，新增三提交/89路径的source-map组合和严格VM重放。Root已核完整Git清单与范围说明，组件作者计数未算作本线程新运行。此前0bc基线为[0bc4a413](https://github.com/TrillionniumFoundation/hepta-runtime/commit/0bc4a4130712f3fee961986d860c01e741be6447)。Root完整重建9279文件Git树，相对31aa的108叶路径变更与本次六路径selector无冲突。八个source-map组件已包括regular admission v4和indexed report；作者组件包绑定固定Hepta09开发编译器，公开路由、生产激活、整套替换与旧栈退役仍为false。新a8c独立分支的完整tree、两个parent、所有改动和ref均已核对。
+Runtime已核主线为 [3266cf2b](https://github.com/TrillionniumFoundation/hepta-runtime/commit/3266cf2b693086d57524f9ff74bc19bcbece9451)。9424文件完整Git图已核；相对6d35新增58路径，与本次16项任务修改及385项metadata输入不重叠。仓库已有stage2组合，indexed decoder同预算重放398/398已闭合；组件作者计数不冒充本线程新执行。固定Hepta09开发编译器绑定、公开路由/生产激活/整套旧栈退役false继续保留。[3266范围复核](audit/evidence/v38/runtime-main3266-scope-review.json)
 
-1. 旧两次Source35和一次剖析失败保留。请求内复用R2随后取得实际Bridge7通过，后续13因loader错误未进入正文、最后15未启动，原整体仍HOLD。补28方案已静态审阅但保持禁用：bba正式CI已证明journal派生指纹失配，应先用原生成器修复，再在新完整源上实际运行必要Source组；保留原60秒context和全部断言。
-2. main与新桥接的兼容源码已经处理历史fixture、活跃源码及owned adapter路径冲突。四份派生metadata仍须实际官方重建，静态候选不具有Source/Native资格。
-3. Runtime十字段选择、隔离launcher和compile-only结果范围已发布a8c。标准CI已通过格式、类型与Clippy；最终配对catalog、官方family/REA投影、其余Rust检查与新MCP仍待完整结果。
-4. Source20与Source16独立本地通过，原远端Source20仍UNKNOWN。81件纯字节阶段已完成并保全全部162份原件/候选；Root核对23记录与所有manifest连接。21个直接依赖名称中1件已有完整字节，另20件仍缺同环境身份；stdlib/venv和运行资格仍未关闭；普通GitHub Actions验证核心不必依赖私有解释器搬迁。
-5. 新完整f0原生方法、完整adapter两秒条件、宿主职责退役、实现到ISA的证明、NDU真实净收益与逐设备交付仍需分别闭合。
+## 已关闭的具体缺口
 
-旧Source/Native/MCP失败保持可查。没有声称连续40小时或全部blocker已闭合。完整语言判断、Agent分工、NDU、安全、性能和平台矩阵见[V38报告](audit/HIA_ARCHITECTURE_DECISIONS_V38_ZH.md)，既有证据保留在[V37报告](audit/HIA_ARCHITECTURE_DECISIONS_V37_ZH.md)。
+1. **journal派生身份不一致。** bba原Source/Native失败已保留；b5只用正式生成流程修复，随后Source955成功。
+2. **主线兼容、请求内复用与最终派生文件未在同一源码上验证。** 7db的47项本地Source与16条命令均exit0，四组原始stderr、所有流和外层结果闭合；两轮最终图一致，1195项源码authority全部对应。原Source35三轮失败/部分结果没有被改写。
+3. **Runtime配对metadata陈旧。** 三份文件实际重生，Source11通过；只改变五个REA来源字段，229份既有qualification/snapshot不变，新资格没有虚增。
+4. **旧私有捕获字节缺失。** journal59的已捕获字节已精确恢复，并与Source61分别保存；Root完整校验120条内部记录。Source9的17份私人原件及Runtime失败ZIP另已保存并完整回读。原临时inode与公开投影的区别保留。
+
+## 正在关闭的阻塞
+
+| 阻塞 | 证据与下一动作 |
+| --- | --- |
+| 7db自己的cold180超时 | 原报告wall180.218989秒、owner超时、returncode -9；6/11为冷启动验收项，顶层报告缺失不证明未生成代际机器码。读取已保全的阶段原件定位最后完成阶段，修实现耗时。 |
+| Runtime full-f0小输入的adapter2秒超时 | 原owner超时、cleanup complete及ECHILD；空流和父entry计数0不证明机器目标未进入。分离启动、前置检查与执行成本，保持原资格边界。 |
+| compiler资源名与CFG构造器命名空间不交 | 当前compiler请求要求owned-compiler-resource，复用类只接受owned-cfg。独立修复新adapter，保留旧CFG合同与所有文件/映射检查；此缺陷不能直接解释上述超时。 |
+| 新源码的active/historical oracle身份 | 后继固定方法需用fresh B3独立编译历史fixture，分别核活跃和历史完整输出；只改SHA不足以闭合。 |
+| 新Runtime正式Rust、配对MCP与完整f0 | 不能从Source11、Source9、Source12或既有compile-only MCP结果转授新资格。 |
+| 完整宿主退役、实现证明、NDU净收益与逐设备交付 | 每个职责与目标分别取得真实调用、故障对照、精化证明或同条件性能结果；保留公开边界。 |
+
+已请求60个不同作业的原日志，同一原日志不重复请求。失败、后继修改和不同源码的成功分别保留。没有声称连续40小时已完成或全部blocker已关闭。完整语言判断、Agent分工、NDU、安全、性能与平台矩阵见 [V38报告](audit/HIA_ARCHITECTURE_DECISIONS_V38_ZH.md)。
