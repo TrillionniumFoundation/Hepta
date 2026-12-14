@@ -168,6 +168,7 @@ if __name__ == '__main__' and sys.argv[1:2] == ['--author']:
 from tools import hia_scalar_leaf_native_prepare as leaf
 from tools import hia_native_continuation_source as inputs
 from tools import hia_native_continuation_idempotent_author as idempotent
+from tools import hia_current_compiler_source_successor as compiler
 
 encoder, source, workspace, engine, custody = (
     leaf.encoder, leaf.source, leaf.workspace, leaf.engine, leaf.custody)
@@ -566,7 +567,7 @@ def preparation():
     selected = relation(capture.take)
     catalog_pins, author_pins = _initial_pins(capture, selected)
     raw = _parent(workspace, capture.take)
-    module = encoder._execute(preparation_program(raw, selected), name='tools._scalar_leaf_preparation', path=ROOT / SELF, additions={'_leaf_catalog_pins': _catalog_pins, '_leaf_author_pins': _author_pins, '_leaf_catalogs': _catalogs, '_leaf_authority': _authority, '_leaf_cold_catalog': _cold_catalog, '_leaf_relation_pin': _relation_pin, '_continuation_retained_read': _continuation_retained_read, '_continuation_catalog_pins': catalog_pins, '_continuation_author_pins': author_pins, '_continuation_worker_edits': idempotent.worker_edits, '_continuation_preparation_edits': idempotent.preparation_edits, '_continuation_construction_function': idempotent.construction_function})
+    module = encoder._execute(preparation_program(raw, selected), name='tools._scalar_leaf_preparation', path=ROOT / SELF, additions={'_leaf_catalog_pins': _catalog_pins, '_leaf_author_pins': _author_pins, '_leaf_catalogs': _catalogs, '_leaf_authority': _authority, '_leaf_cold_catalog': _cold_catalog, '_leaf_relation_pin': _relation_pin, '_continuation_retained_read': _continuation_retained_read, '_continuation_catalog_pins': catalog_pins, '_continuation_author_pins': author_pins, '_continuation_worker_edits': idempotent.worker_edits, '_continuation_preparation_edits': idempotent.preparation_edits, '_continuation_construction_function': idempotent.construction_function, '_continuation_compiler_graph': compiler.graph})
     require(module.PROFILE == PROFILE and module.MODULE == MODULE and (module.SELF == SELF) and (module.TEST == TEST), 'selected preparation public identity differs')
     capture.verify()
     return module
@@ -623,6 +624,12 @@ def preparation_program(raw, selected=None):
     factory = deepcopy(factories[0])
     factory.func = ast.Name(id='_continuation_construction_function', ctx=ast.Load())
     edits.append((factories[0], factory))
+    before_graph = ast.parse("build = common._graph_scope()['graph'](root, entry=entry)").body[0]
+    after_graph = ast.parse('build = _continuation_compiler_graph(root, entry=entry)').body[0]
+    require(sum(ast.dump(node, include_attributes=False) == ast.dump(before_graph, include_attributes=False)
+                for node in ast.walk(tree)) == 1,
+            'one complete original compiler graph selection required')
+    edits.append((before_graph, after_graph))
     before = 'from tools.hia_scalar_leaf_native_prepare import generate'
     after = 'from tools.hia_native_continuation_prepare import generate'
     literals = [node for node in ast.walk(tree) if isinstance(node, ast.Constant)

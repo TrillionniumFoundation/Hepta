@@ -85,6 +85,7 @@ class NativeContinuationPreparationTests(unittest.TestCase):
             ('_continuation_worker_edits', 'idempotent.worker_edits'),
             ('_continuation_preparation_edits', 'idempotent.preparation_edits'),
             ('_continuation_construction_function', 'idempotent.construction_function'),
+            ('_continuation_compiler_graph', 'compiler.graph'),
         ):
             indices = [i for i, key in enumerate(data.keys) if key.value == name]
             self.assertEqual(len(indices), 1)
@@ -225,6 +226,21 @@ class NativeContinuationPreparationTests(unittest.TestCase):
         original = ast.parse('service.retained_function', mode='eval').body
         restored = current.encoder._replace(restored, selected, original)
         self.assertEqual(shape(restored), shape(old))
+
+    def test_current_compiler_graph_has_a_complete_original_function_inverse(self):
+        raw = Path(current.workspace.__file__).read_bytes()
+        before = current.leaf.preparation_program(raw)
+        after = current.preparation_program(raw, self.selected())
+        old = next(node for node in before.body if isinstance(node, ast.FunctionDef)
+                   and node.name == 'graph')
+        new = next(node for node in after.body if isinstance(node, ast.FunctionDef)
+                   and node.name == 'graph')
+        original = ast.parse("build = common._graph_scope()['graph'](root, entry=entry)").body[0]
+        selected = ast.parse('build = _continuation_compiler_graph(root, entry=entry)').body[0]
+        self.assertEqual(sum(shape(node) == shape(selected) for node in ast.walk(new)), 1)
+        restored = current.encoder._replace(deepcopy(new), selected, original)
+        self.assertEqual(shape(restored), shape(old))
+        self.assertIs(current.compiler.graph.__globals__, vars(current.compiler))
 
     def test_private_publication_factory_executes_without_another_source_capture(self):
         raw = Path(current.workspace.__file__).read_bytes()

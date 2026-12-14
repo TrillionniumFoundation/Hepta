@@ -4513,6 +4513,18 @@ include tests/test_hia_cli_discovery_installed_scope.py
 include tests/fixtures/hia_native_continuation_source_v1.json
 include tests/fixtures/hia_native_continuation_retained_v1.json.gz
 
+# Current compiler construction and complete native release graph bindings.
+include tools/hia_current_compiler_source_successor.py
+include tools/generate_hia_current_compiler_source_successor.py
+include tools/qualify_hia_current_release_toolchain.py
+include tools/hia_current_release_toolchain_binding.py
+include tools/generate_hia_current_release_toolchain_binding.py
+include tests/test_hia_current_compiler_source_successor.py
+include tests/test_hia_current_release_toolchain_binding.py
+include tests/fixtures/hia_current_compiler_source_successor_v1.json
+include docs/HIA_CURRENT_RELEASE_TOOLCHAIN_BINDING_V1.json
+include docs/HIA_CURRENT_RELEASE_TOOLCHAIN_CONSTRUCTION_V1.json
+
 # Native call proof, Read encoding, borrowed workspaces and selected compiler components.
 include docs/HIA_BORROWED_NATIVE_COMPONENT_V1.json
 include docs/HIA_BORROWED_NATIVE_WORKSPACE_V1.md
