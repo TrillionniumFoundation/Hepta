@@ -1845,5 +1845,95 @@ class CurrentBridgeOperationLifetimeSourceTests(unittest.TestCase):
         current._bridge_layers(layers[0], reader)
 
 
+class CurrentOrdinaryNduFactorySourceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.actual_view = current.view(outer)
+        cls.actual_binding = cls.actual_view.binding_view()
+        function = cls.actual_binding.prepare
+        closure = dict(zip(function.__code__.co_freevars,
+                           (cell.cell_contents for cell in function.__closure__ or ()),
+                           strict=True))
+        cls.inputs = closure["selected"]
+        cls.input_type = type(cls.inputs)
+
+    def test_actual_binding_factory_uses_current_complete_ndu_inputs_and_loader(self):
+        selected = self.inputs
+        self.assertIsNot(type(selected), outer.CurrentNduInputs)
+        self.assertEqual(set(selected.current), set(outer.NDU_PATHS))
+        self.assertEqual(len(selected.current), 7)
+        for name, raw in selected.current.items():
+            self.assertEqual(raw, (current.ROOT / name).read_bytes())
+            self.assertEqual(selected.physical.rows[name][0], raw)
+        rank = outer.NDU_CONSTRUCTOR.RANK
+        self.assertEqual(selected.constructor_inputs.historical_read(rank),
+                         selected.constructor_inputs.previous[rank])
+        self.assertNotEqual(selected.current[rank],
+                            selected.constructor_inputs.previous[rank])
+        count = selected.loader_checks
+        self.assertEqual(selected.load_profile(current.ROOT), selected.profile_data)
+        self.assertEqual(selected.loader_checks, count + 1)
+        record = selected.record()
+        self.assertFalse(record["physical_capture_rewritten"])
+        self.assertFalse(record["native_execution_claimed"])
+        self.assertIn("current_constructor_selection", record)
+        selected.verify()
+
+    def test_selected_namespace_retains_original_factory_function_bodies(self):
+        namespace = current._ordinary_ndu_namespace(outer)
+        selected = namespace["CurrentNduInputs"]
+        self.assertIsNot(selected, outer.CurrentNduInputs)
+        self.assertIs(selected.__init__.__globals__["_constructor_ndu_predecessors"],
+                      current._ndu_predecessors)
+        for name in ("_sidecar_view", "_current_ndu_factory",
+                     "_current_ndu_binding_view", "_profile_call_program"):
+            original, actual = getattr(outer, name), namespace[name]
+            self.assertIs(actual.__code__, original.__code__)
+            self.assertEqual(actual.__defaults__, original.__defaults__)
+            self.assertEqual(actual.__kwdefaults__, original.__kwdefaults__)
+            self.assertIs(actual.__globals__, namespace)
+
+    def test_original_unselected_ndu_constructor_keeps_its_exact_refusal(self):
+        rank = current.ROOT / outer.NDU_CONSTRUCTOR.RANK
+        before = rank.read_bytes()
+        with self.assertRaisesRegex(ValueError,
+                "^complete audit manifest endpoint differs$"):
+            outer.CurrentNduInputs(current.ROOT)
+        self.assertEqual(rank.read_bytes(), before)
+        self.inputs.verify()
+
+    def test_selected_factory_refuses_historical_bytes_as_physical_callback(self):
+        rank = outer.NDU_CONSTRUCTOR.RANK
+        before = (current.ROOT / rank).read_bytes()
+        historical = self.inputs.constructor_inputs.previous[rank]
+        self.assertNotEqual(before, historical)
+        def read(name):
+            return historical if name == rank else (current.ROOT / name).read_bytes()
+        with self.assertRaisesRegex(ValueError,
+                "callback differs from (actual )?physical bytes"):
+            self.input_type(current.ROOT, read)
+        self.assertEqual((current.ROOT / rank).read_bytes(), before)
+        self.inputs.verify()
+
+    def test_foreign_outer_refuses_before_constructing_a_selected_author(self):
+        from types import SimpleNamespace
+        with patch.object(current, "ConstructorRebase") as rebase:
+            with self.assertRaisesRegex(ValueError,
+                    "^ordinary NDU factory selected another executing outer module$"):
+                current._ordinary_ndu_namespace(SimpleNamespace(**vars(outer)))
+            rebase.assert_not_called()
+
+    def test_selected_factory_refuses_changed_loaded_original_ndu_body(self):
+        calls = []
+        def replacement(*args, **kwargs):
+            calls.append((args, kwargs))
+        with patch.object(outer.CurrentNduInputs, "__init__", replacement):
+            with self.assertRaisesRegex(ValueError,
+                    "^complete NDU method differs: CurrentNduInputs:__init__$"):
+                self.input_type(current.ROOT)
+        self.assertEqual(calls, [])
+        self.inputs.verify()
+
+
 if __name__ == "__main__":
     unittest.main()

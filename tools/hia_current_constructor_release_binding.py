@@ -1108,6 +1108,24 @@ def _prepare_reader(preparation, outer, *, base, rebase_class):
     return namespace["make_reader"](outer, base=base)
 
 
+def _ordinary_ndu_namespace(outer):
+    """Select the existing current NDU class for the separate loader factory."""
+    require(outer is _outer(),
+            "ordinary NDU factory selected another executing outer module")
+    namespace = outer._ndu_namespace(outer._sidecar_view)
+    require(namespace["CurrentNduInputs"] is outer.CurrentNduInputs,
+            "ordinary NDU factory was already selected")
+    rebase = ConstructorRebase(outer)
+    selected = rebase.namespace["CurrentNduInputs"]
+    require(type(selected) is type and selected is not outer.CurrentNduInputs
+            and selected.__init__.__globals__ is rebase.namespace
+            and selected.__init__.__globals__["_constructor_ndu_predecessors"]
+                is _ndu_predecessors,
+            "complete current NDU factory input author differs")
+    namespace["CurrentNduInputs"] = selected
+    return namespace
+
+
 def _root_namespace():
     original = _root_input_namespace()
     namespace = dict(original, RootRebase=ConstructorRebase)
@@ -1129,6 +1147,17 @@ def _root_namespace():
     function = FunctionType(candidates[0], namespace, "make_reader", (None,))
     function.__kwdefaults__ = {"base": None, "preparation": None}
     namespace["make_reader"] = function
+    # This separate loader factory is not created by make_reader. Keep its
+    # complete Root4 body while selecting the same current NDU class author.
+    selected_view = _selected(raw, ((
+        "    namespace = outer._ndu_namespace(outer._sidecar_view)",
+        "    namespace = _constructor_ordinary_ndu_namespace(outer)",
+    ),))
+    view_code = _bridge_code(selected_view, root_binding.__file__, "view")
+    namespace["_constructor_ordinary_ndu_namespace"] = _ordinary_ndu_namespace
+    view = FunctionType(view_code, namespace, "view", (None,))
+    view.__kwdefaults__ = {"preparation": None}
+    namespace["view"] = view
     return namespace
 
 
