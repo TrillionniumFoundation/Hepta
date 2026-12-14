@@ -11,7 +11,7 @@ from __future__ import annotations
 import argparse
 import base64
 from copy import deepcopy
-from hashlib import sha256
+from hashlib import sha1, sha256
 import json
 import os
 from pathlib import Path
@@ -278,6 +278,286 @@ class Session:
             build_receipt=candidate["build_receipt"], verification_receipts=list(receipts)))
 
 
+# Failure-only observation. These limits do not alter a context, native budget,
+# acceptance predicate, or the successful scripted call sequence.
+INCOMPLETE_DIAGNOSTIC_SCHEMA = "hepta.hia.agent.incomplete-evaluation-diagnostic.v1"
+INCOMPLETE_EVALUATION_MAX_BYTES = 16 * 1024
+INCOMPLETE_ARTIFACT_LIMITS = (
+    ("measurements", 2 * 1024 * 1024),
+    ("full_cost_ledger", 512 * 1024),
+    ("evaluation_receipt", 64 * 1024),
+)
+INCOMPLETE_TOTAL_RAW_BYTES = sum(limit for _name, limit in INCOMPLETE_ARTIFACT_LIMITS)
+INCOMPLETE_PAGE_BYTES = 65536
+INCOMPLETE_MAX_PAGES = 64
+INCOMPLETE_SERIALIZED_BYTES = 6 * 1024 * 1024
+
+
+def _diagnostic_error(exc):
+    try:
+        raw = str(exc).encode("utf-8", "backslashreplace")
+    except Exception:
+        raw = b"exception text unavailable"
+    return {"error_type": type(exc).__name__,
+            "error": raw[:512].decode("utf-8", "ignore"),
+            "error_text_truncated": len(raw) > 512}
+
+
+def _diagnostic_pin(raw):
+    return {"bytes": len(raw), "sha256": sha256(raw).hexdigest(),
+            "git_blob": sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()}
+
+
+def _read_incomplete_original(session, ref, limit):
+    record = {"issued_ref": deepcopy(ref), "status": "NOT_READ",
+              "byte_limit": limit, "page_limit": INCOMPLETE_MAX_PAGES,
+              "pages_requested": 0, "pages_received": 0,
+              "accepted_prefix_bytes": 0, "accepted_prefix_sha256": None,
+              "eof_observed": False, "issued_identity_matched": False,
+              "body_retained": False, "raw_utf8": None, "pin": None}
+    payload = bytearray()
+    seen_cursors = set()
+    cursor = None
+    try:
+        if (type(ref) is not dict or type(ref.get("sha256")) is not str
+                or not re.fullmatch(r"[0-9a-f]{64}", ref["sha256"])):
+            record["status"] = "REFERENCE_UNAVAILABLE"
+            return record, 0
+        for _page in range(INCOMPLETE_MAX_PAGES):
+            remaining = limit - len(payload)
+            if remaining <= 0:
+                record["status"] = "BYTE_LIMIT"
+                break
+            maximum = min(INCOMPLETE_PAGE_BYTES, remaining)
+            arguments = {"catalog_sha256": session.catalog_sha256,
+                         "artifact": deepcopy(ref), "max_bytes": maximum}
+            if cursor is not None:
+                arguments["cursor"] = cursor
+            record["pages_requested"] += 1
+            page = session.client.result("hia_read", arguments)
+            record["pages_received"] += 1
+            if page["artifact"] != ref:
+                raise QualificationFailure("diagnostic artifact page identity changed")
+            if page["encoding"] == "utf8":
+                chunk = page["content"].encode("utf-8")
+            elif page["encoding"] == "base64":
+                chunk = base64.b64decode(page["content"], validate=True)
+            else:
+                raise QualificationFailure("diagnostic page encoding is unknown")
+            if len(chunk) > maximum:
+                raise QualificationFailure("diagnostic page exceeds requested byte bound")
+            payload.extend(chunk)
+            following = page["next_cursor"]
+            if following is None:
+                record["eof_observed"] = True
+                raw = bytes(payload)
+                observed_pin = _diagnostic_pin(raw)
+                if observed_pin["sha256"] != ref["sha256"]:
+                    record["status"] = "IDENTITY_MISMATCH"
+                    break
+                record["issued_identity_matched"] = True
+                record["raw_utf8"] = raw.decode("utf-8", "strict")
+                record["pin"] = observed_pin
+                record["body_retained"] = True
+                record["status"] = "COMPLETE_ISSUED_ORIGINAL"
+                break
+            if (not chunk or type(following) is not str or not following
+                    or following in seen_cursors):
+                raise QualificationFailure("diagnostic cursor did not advance")
+            seen_cursors.add(following)
+            cursor = following
+        else:
+            record["status"] = "PAGE_LIMIT"
+    except Exception as exc:
+        record["status"] = "READ_FAILED"
+        record.update(_diagnostic_error(exc))
+    finally:
+        record["accepted_prefix_bytes"] = len(payload)
+        record["accepted_prefix_sha256"] = (sha256(payload).hexdigest()
+                                              if record["pages_received"] else None)
+    return record, len(payload)
+
+
+def _capture_incomplete_evaluation(session, evaluation):
+    diagnostic = {"schema": INCOMPLETE_DIAGNOSTIC_SCHEMA,
+        "status": "NOT_CAPTURED", "original_assertion": "full u8 workload did not complete",
+        "evaluation": None, "evaluation_pin": None,
+        "evaluation_representation": "canonical-json-of-observed-evaluation-object",
+        "originals": {}, "total_raw_byte_limit": INCOMPLETE_TOTAL_RAW_BYTES,
+        "serialized_byte_limit": INCOMPLETE_SERIALIZED_BYTES,
+        "qualification_pass_claimed": False,
+        "time_scope": "unchanged transport or enclosing owner; page bounds do not cancel a synchronous call",
+        "scope": "failure-only issued artifacts; no store scan, evaluation retry or native invocation"}
+    encoded = json_bytes(evaluation)
+    diagnostic["evaluation_pin"] = _diagnostic_pin(encoded)
+    if len(encoded) > INCOMPLETE_EVALUATION_MAX_BYTES:
+        diagnostic["status"] = "EVALUATION_BYTE_LIMIT"
+        return diagnostic
+    diagnostic["evaluation"] = deepcopy(evaluation)
+    remaining = INCOMPLETE_TOTAL_RAW_BYTES
+    for name, maximum in INCOMPLETE_ARTIFACT_LIMITS:
+        record, accepted = _read_incomplete_original(
+            session, evaluation.get(name), min(maximum, remaining))
+        diagnostic["originals"][name] = record
+        remaining -= accepted
+    diagnostic["status"] = ("COMPLETE" if all(
+        row["status"] == "COMPLETE_ISSUED_ORIGINAL"
+        for row in diagnostic["originals"].values()) else "PARTIAL")
+    if len(json_bytes(diagnostic)) + 1 > INCOMPLETE_SERIALIZED_BYTES:
+        diagnostic["status"] = "SERIALIZED_BYTE_LIMIT"
+        for record in diagnostic["originals"].values():
+            record["raw_utf8"] = None
+            record["body_retained"] = False
+            record["read_status_before_omission"] = record["status"]
+            record["status"] = "BODY_OMITTED_SERIALIZED_BYTE_LIMIT"
+    return diagnostic
+
+
+
+def _received_public_reference(value, *, artifact=False):
+    keys = {"id", "sha256", "uri"} if artifact else {"id", "sha256"}
+    return (type(value) is dict and set(value) == keys
+            and type(value["id"]) is str
+            and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:/-]{0,191}", value["id"]) is not None
+            and type(value["sha256"]) is str
+            and re.fullmatch(r"[0-9a-f]{64}", value["sha256"]) is not None
+            and (not artifact or (type(value["uri"]) is str and re.fullmatch(
+                r"hia://artifacts/[A-Za-z0-9][A-Za-z0-9._~-]{0,191}", value["uri"]) is not None)))
+
+
+def _capture_received_evaluation(session, evaluation, identity):
+    """Snapshot already received public protocol values; never issue a tool call."""
+    diagnostic = {
+        "schema": INCOMPLETE_DIAGNOSTIC_SCHEMA,
+        "capture_mode": "already-received-evaluation-and-last-request.v1",
+        "status": "NOT_CAPTURED",
+        "original_assertion": "full u8 workload did not complete",
+        "evaluation": None, "evaluation_raw_utf8": None, "evaluation_pin": None,
+        "evaluation_representation": "canonical-json-of-observed-evaluation-object",
+        "candidate_identity": None, "candidate_identity_pin": None,
+        "request_record": None, "request_record_raw_utf8": None,
+        "request_record_pin": None, "request_record_index": None,
+        "request_identity_matched": False, "originals": {},
+        "serialized_byte_limit": INCOMPLETE_SERIALIZED_BYTES,
+        "qualification_pass_claimed": False,
+        "scope": "received public result and identities only; no post-failure tool requests",
+    }
+    encoded = json_bytes(evaluation)
+    diagnostic["evaluation_pin"] = _diagnostic_pin(encoded)
+    if len(encoded) > INCOMPLETE_EVALUATION_MAX_BYTES:
+        diagnostic["status"] = "EVALUATION_BYTE_LIMIT"
+        return diagnostic
+    # Do not serialize arbitrary session state, transport commands, credentials,
+    # exception text, or host paths. Only the closed public evaluation shape is
+    # eligible for retention; an unexpected shape retains its digest, not a body.
+    reference_fields = ("baseline_artifact", "candidate_artifact", "evaluation_receipt",
+                        "measurements", "full_cost_ledger")
+    required = set(reference_fields) | {"report_complete", "planned_workload_complete",
+                                      "termination_confirmed", "outcome", "adopted"}
+    if (type(evaluation) is not dict or not required <= set(evaluation)
+            or set(evaluation) - required - {"selfhost_execution_profile"}
+            or any(not _received_public_reference(evaluation[name], artifact=True)
+                   for name in reference_fields)
+            or evaluation["report_complete"] is not True
+            or evaluation["planned_workload_complete"] is not False
+            or evaluation["termination_confirmed"] is not True
+            or evaluation["adopted"] is not False
+            or evaluation["outcome"] not in (
+                "improved", "unchanged", "regressed", "incorrect",
+                "budget_exceeded", "cancelled", "inconclusive")
+            or ("selfhost_execution_profile" in evaluation
+                and evaluation["selfhost_execution_profile"] not in (
+                    "selfhost-scalar-shared-execution-v1", "selfhost-scalar-leaf-execution-v1"))):
+        diagnostic["status"] = "NON_PUBLIC_EVALUATION_SHAPE"
+        return diagnostic
+    diagnostic["evaluation"] = deepcopy(evaluation)
+    diagnostic["evaluation_raw_utf8"] = encoded.decode("utf-8")
+    diagnostic["originals"] = {name: {
+        "issued_ref": deepcopy(evaluation[name]), "status": "NOT_REQUESTED_AFTER_FAILURE",
+        "body_retained": False, "raw_utf8": None, "pin": None,
+    } for name, _maximum in INCOMPLETE_ARTIFACT_LIMITS}
+    diagnostic["status"] = "RECEIVED_EVALUATION_WITHOUT_MATCHED_REQUEST"
+    expected_identity = {"baseline_program", "candidate_program", "baseline_artifact",
+                         "candidate_artifact", "build_receipt", "verification_receipts"}
+    if (type(identity) is not dict or set(identity) != expected_identity
+            or any(not _received_public_reference(identity[name])
+                   for name in ("baseline_program", "candidate_program"))
+            or any(not _received_public_reference(identity[name], artifact=True)
+                   for name in ("baseline_artifact", "candidate_artifact", "build_receipt"))
+            or type(identity["verification_receipts"]) is not list
+            or not 1 <= len(identity["verification_receipts"]) <= 16
+            or any(not _received_public_reference(ref, artifact=True)
+                   for ref in identity["verification_receipts"])):
+        return diagnostic
+    identity_raw = json_bytes(identity)
+    if len(identity_raw) > INCOMPLETE_EVALUATION_MAX_BYTES:
+        return diagnostic
+    diagnostic["candidate_identity"] = deepcopy(identity)
+    diagnostic["candidate_identity_pin"] = _diagnostic_pin(identity_raw)
+    records = getattr(session.client, "records", None)
+    if type(records) is not list or not records:
+        return diagnostic
+    record = records[-1]
+    if (type(record) is not dict
+            or set(record) != {"tool", "arguments", "response", "elapsed_ns"}
+            or record["tool"] != "hia_evaluate"
+            or type(record["elapsed_ns"]) is not str
+            or re.fullmatch(r"[0-9]{1,30}", record["elapsed_ns"]) is None):
+        return diagnostic
+    arguments, response = record["arguments"], record["response"]
+    expected_arguments = {"catalog_sha256", "context", "request_key", "baseline_artifact",
+                          "candidate_artifact", "build_receipt", "verification_receipts"}
+    if (type(arguments) is not dict or set(arguments) != expected_arguments
+            or type(arguments["catalog_sha256"]) is not str
+            or re.fullmatch(r"[0-9a-f]{64}", arguments["catalog_sha256"]) is None
+            or arguments["catalog_sha256"] != session.catalog_sha256
+            or not _received_public_reference(arguments["context"])
+            or arguments["context"] != session.context
+            or type(arguments["request_key"]) is not str
+            or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:/-]{0,191}", arguments["request_key"]) is None
+            or type(response) is not dict
+            or set(response) != {"contract_version", "request_id", "status", "result"}
+            or response["contract_version"] != "hepta.hia.agent-native.v1"
+            or response["status"] != "completed"
+            or type(response["request_id"]) is not str
+            or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:/-]{0,191}", response["request_id"]) is None
+            or json_bytes(response["result"]) != encoded
+            or any(arguments[name] != identity[name] for name in (
+                "baseline_artifact", "candidate_artifact", "build_receipt", "verification_receipts"))
+            or any(evaluation[name] != identity[name] for name in (
+                "baseline_artifact", "candidate_artifact"))):
+        return diagnostic
+    record_raw = json_bytes(record)
+    if len(record_raw) > INCOMPLETE_EVALUATION_MAX_BYTES:
+        return diagnostic
+    diagnostic.update(
+        status="RECEIVED_EVALUATION_AND_REQUEST_RETAINED",
+        request_record=deepcopy(record),
+        request_record_raw_utf8=record_raw.decode("utf-8"),
+        request_record_pin=_diagnostic_pin(record_raw),
+        request_record_index=len(records) - 1,
+        request_identity_matched=True)
+    return diagnostic
+
+def incomplete_evaluation_failure(session, evaluation, *, received_identity=None):
+    failure = QualificationFailure("full u8 workload did not complete")
+    try:
+        # The automatic campaign path supplies already-received identities.
+        # Explicit bounded artifact-reading controls remain a separate path.
+        failure.hia_evaluation_diagnostic = (
+            _capture_incomplete_evaluation(session, evaluation) if received_identity is None
+            else _capture_received_evaluation(session, evaluation, received_identity))
+    except Exception as exc:
+        failure.hia_evaluation_diagnostic = {
+            "schema": INCOMPLETE_DIAGNOSTIC_SCHEMA, "status": "CAPTURE_FAILED",
+            "original_assertion": str(failure), "evaluation": None,
+            "evaluation_pin": None, "originals": {},
+            "qualification_pass_claimed": False,
+            **(_diagnostic_error(exc) if received_identity is None
+               else {"error_type": type(exc).__name__})}
+    return failure
+
+
 def scripted_loop(session, *, target_slot="qualification"):
     """Exercise the 11 tools on an explicit client-selected Core simplification."""
     if not isinstance(target_slot, str) or not re.fullmatch(
@@ -308,7 +588,12 @@ def scripted_loop(session, *, target_slot="qualification"):
     receipts = [candidate_check["verification_receipt"], encoded["verification_receipt"]]
     evaluation = session.evaluate(baseline_build, candidate_build, receipts=receipts)
     if not evaluation["planned_workload_complete"]:
-        raise QualificationFailure("full u8 workload did not complete")
+        raise incomplete_evaluation_failure(session, evaluation, received_identity={
+            "baseline_program": baseline, "candidate_program": candidate,
+            "baseline_artifact": baseline_build["native_artifact"],
+            "candidate_artifact": candidate_build["native_artifact"],
+            "build_receipt": candidate_build["build_receipt"],
+            "verification_receipts": receipts})
     if evaluation["outcome"] != "improved":
         raise QualificationFailure("explicit redundant arithmetic removal did not reduce artifact size")
     adoption = session.client.result("hia_adopt", session.arguments(target_slot=target_slot,

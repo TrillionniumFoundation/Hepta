@@ -37,7 +37,12 @@ DISCOVERY_FILES = (
     "HIA_BORROWED_MODULES_V1.md",
     "HIA_BORROWED_WRITE_MODULES_V2.md",
     "HIA_BORROWED_CFG_MODULES_V3.md",
+    "HIA_RESOURCE_MODULE_KERNEL.md",
+    "HIA_RESOURCE_MODULES_NATIVE.md",
+    "HIA_RESOURCE_MODULE_KERNEL_V2.md",
     "HIA_AGENT_TYPED_WORKSPACE_ELF_V1.md",
+    "HIA_AGENT_RESOURCE_WORKSPACE_ELF_V1.md",
+    "HIA_AGENT_COMPILER_OWNED_RWW_V1.md",
 )
 
 
@@ -82,6 +87,12 @@ NATIVE_SOURCE_FILES = (
     'examples/hia_bootstrap/borrowed_cfg_module_object.hepta',
     'examples/hia_bootstrap/borrowed_cfg_module_frontend.hepta',
     'examples/hia_bootstrap/borrowed_cfg_module_linker.hepta',
+    'examples/hia_bootstrap/resource_module_object.hepta',
+    'examples/hia_bootstrap/resource_module_frontend.hepta',
+    'examples/hia_bootstrap/resource_module_linker.hepta',
+    'examples/hia_bootstrap/resource_module_object_v2.hepta',
+    'examples/hia_bootstrap/resource_module_frontend_v2.hepta',
+    'examples/hia_bootstrap/resource_module_linker_v2.hepta',
     'examples/hia_bootstrap/core_workspace_facts.hepta',
     'examples/hia_bootstrap/core_workspace_json.hepta',
     'examples/hia_bootstrap/core_workspace_materialize.hepta',
@@ -256,6 +267,8 @@ def installation_manifest():
     from .hia_compiler_producer import selected_compiler_producer
     from .hia_hosted_scalar_producer import selected_hosted_scalar_producer
     from .hia_typed_workspace_producer import selected_typed_workspace_producer
+    from .hia_resource_workspace_producer import selected_resource_workspace_producer
+    from .hia_compiler_owned_source_producer import selected_compiler_owned_source_producer
     producer = selected_compiler_producer()
     hosted = selected_hosted_scalar_producer()
     if hosted is not None:
@@ -267,6 +280,18 @@ def installation_manifest():
             raise ValueError("typed workspace installation cannot mix other producer identities")
         typed.check_selection()
         producer = typed
+    resource = selected_resource_workspace_producer()
+    if resource is not None:
+        if producer is not None:
+            raise ValueError("resource workspace installation cannot mix other producer identities")
+        resource.check_selection()
+        producer = resource
+    compiler_source = selected_compiler_owned_source_producer()
+    if compiler_source is not None:
+        if producer is not None:
+            raise ValueError("compiler source-export identity cannot mix other producers")
+        compiler_source.check_selection()
+        producer = compiler_source
     worker_sha256 = sha256(wire(entries)).hexdigest()
     return {"worker_sha256": worker_sha256,
             "backend_sha256": (_implementation_hash() if producer is None else

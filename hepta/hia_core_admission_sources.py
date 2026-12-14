@@ -47,6 +47,7 @@ CORE_ADMISSION_SOURCE_FILES = (
     "hia_program.py",
     "hia_program_composite.py",
     "hia_program_shape_native.py",
+    "hia_resource_module_native.py",
     "hia_scalar_helper_module_frontend_native.py",
     "hia_scalar_module_object_native.py",
     "hia_schema.py",

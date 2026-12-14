@@ -32,6 +32,8 @@ def _service(*, backend="a" * 64, delivery=None, execution=None, hosted=False):
                         SimpleNamespace(delivery_profile=delivery, execution_profile=execution))
     service.hosted_scalar = SimpleNamespace(proof_profile=None) if hosted else None
     service.typed_workspace = None
+    service.resource_workspace = None
+    service.compiler_owned_source = None
     service.identities = {"backend_sha256": backend, "worker_sha256": "c" * 64,
                           "catalog_sha256": "d" * 64}
     return service

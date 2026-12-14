@@ -80,6 +80,12 @@ def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflig
                   'borrowed-cfg-module-object': ('borrowed_cfg_module_object', 'borrowed-cfg-module-object'),
                   'borrowed-cfg-module-frontend': ('borrowed_cfg_module_frontend', 'borrowed-cfg-module-frontend'),
                   'borrowed-cfg-module-linker': ('borrowed_cfg_module_linker', 'borrowed-cfg-module-linker'),
+                  'resource-module-object': ('resource_module_object', 'resource-module-object'),
+                  'resource-module-frontend': ('resource_module_frontend', 'resource-module-frontend'),
+                  'resource-module-linker': ('resource_module_linker', 'resource-module-linker'),
+                  'resource-module-object-v2': ('resource_module_object_v2', 'resource-module-object'),
+                  'resource-module-frontend-v2': ('resource_module_frontend_v2', 'resource-module-frontend'),
+                  'resource-module-linker-v2': ('resource_module_linker_v2', 'resource-module-linker'),
                   'candidate-budget': ('candidate_budget', 'candidate-budget'),
                   'agent-journal': ('agent_journal', 'agent-journal'),
                   'execution-budget': ('execution_budget', 'execution-budget'),
@@ -135,7 +141,8 @@ def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflig
             or image.read_bytes() != image_bytes):
         raise ValueError('native candidate build inputs changed')
     protocol_version = '2' if candidate in ('agent-journal', 'machine-encoding', 'scalar-helper-module-object',
-        'borrowed-write-module-object', 'borrowed-write-module-frontend', 'borrowed-write-module-linker') else '1'
+        'borrowed-write-module-object', 'borrowed-write-module-frontend', 'borrowed-write-module-linker',
+        'resource-module-object-v2', 'resource-module-frontend-v2', 'resource-module-linker-v2') else '1'
     if candidate in ('borrowed-cfg-module-object', 'borrowed-cfg-module-frontend', 'borrowed-cfg-module-linker'):
         protocol_version = '3'
     manifest = {'schema': 'hepta.hia.' + protocol + '-native.v' + protocol_version,

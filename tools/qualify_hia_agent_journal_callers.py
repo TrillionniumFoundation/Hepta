@@ -9,7 +9,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 from contextlib import ExitStack
-from hashlib import sha256
+from hashlib import sha1, sha256
 import json
 import os
 from pathlib import Path
@@ -49,6 +49,72 @@ def strict_pass(result, chosen_ids, executed_ids, all_tools):
             and executed_ids == chosen_ids and all_tools
             and not result.errors and not result.failures and not result.skipped
             and not result.expectedFailures and not result.unexpectedSuccesses)
+
+
+# This is an additive artifact field, not a replacement for unittest failures.
+# Measure the real UTF-8 JSON escaping/indentation used by the report writer.
+INCOMPLETE_REPORT_BYTES = 8 * 1024 * 1024
+_INCOMPLETE_REPORT_RESERVE = 1024
+
+
+def new_incomplete_diagnostics():
+    return {"schema": "hepta.hia.agent.incomplete-evaluation-report.v1",
+            "serialized_utf8_limit": INCOMPLETE_REPORT_BYTES,
+            "records": [], "omitted_records": 0, "retention_failures": 0}
+
+
+def incomplete_diagnostics_wire(value):
+    return (json.dumps({"incomplete_evaluation_diagnostics": value},
+                       indent=2, sort_keys=True, allow_nan=False) + "\n").encode("utf-8")
+
+
+def _incomplete_record_pin(raw):
+    return {"bytes": len(raw), "sha256": sha256(raw).hexdigest(),
+            "git_blob": sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()}
+
+
+def _append_incomplete_record(state, record):
+    candidate = {**state, "records": [*state["records"], record]}
+    # Reserve more than the enclosing report's comma and counter digit growth.
+    if len(incomplete_diagnostics_wire(candidate)) <= INCOMPLETE_REPORT_BYTES - _INCOMPLETE_REPORT_RESERVE:
+        state["records"].append(record)
+        return True
+    return False
+
+
+def retain_incomplete_diagnostic(state, test_id, failure):
+    try:
+        observed = getattr(failure, "hia_evaluation_diagnostic", None)
+        if observed is None:
+            return
+        raw = (json.dumps(observed, sort_keys=True, separators=(",", ":"),
+                          ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
+        identity = _incomplete_record_pin(raw)
+        record = {"test": test_id, "status": "RETAINED",
+                  "diagnostic_pin": identity, "diagnostic": json.loads(raw)}
+        if len(raw) <= 6 * 1024 * 1024 and _append_incomplete_record(state, record):
+            return
+        record = {"test": test_id, "status": "REPORT_BYTE_LIMIT",
+                  "diagnostic_pin": identity, "diagnostic": None}
+        if not _append_incomplete_record(state, record):
+            state["omitted_records"] += 1
+    except Exception as exc:
+        # A diagnostic error cannot turn the original assertion into an error
+        # or a pass. Control signals (BaseException) deliberately propagate.
+        state["retention_failures"] += 1
+        record = {"test": test_id, "status": "RETENTION_FAILED",
+                  "diagnostic": None, "error_type": type(exc).__name__}
+        try:
+            if not _append_incomplete_record(state, record):
+                state["omitted_records"] += 1
+        except Exception:
+            state["omitted_records"] += 1
+
+
+def write_selected_caller_report(output, report):
+    """Write the existing task-owned report, including captured failure records."""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
 
 
 def main():
@@ -99,6 +165,7 @@ def main():
         chosen_ids = [test.id() for test in chosen_tests]
         chosen = unittest.TestSuite(chosen_tests)
         executed_ids = []
+        incomplete_diagnostics = new_incomplete_diagnostics()
         tools, stages, by_case = Counter(), Counter(), {}
         current = ['outside-test']
         original_driver, original_stage = native.call_with_native_journal, JournalSession._run
@@ -125,6 +192,9 @@ def main():
             def stopTest(self, test):
                 super().stopTest(test)
                 current[0] = 'outside-test'
+            def addFailure(self, test, err):
+                super().addFailure(test, err)
+                retain_incomplete_diagnostic(incomplete_diagnostics, test.id(), err[1])
 
         started = time.monotonic()
         with ExitStack() as stack:
@@ -154,6 +224,7 @@ def main():
             'executed_test_ids': executed_ids,
             'tests_loaded': len(loaded_ids), 'tests_chosen': len(chosen_ids),
             'failures': [{'test': test.id(), 'trace': trace} for test, trace in result.failures],
+            'incomplete_evaluation_diagnostics': incomplete_diagnostics,
             'errors': [{'test': test.id(), 'trace': trace} for test, trace in result.errors],
             'skipped': [{'test': test.id(), 'reason': reason} for test, reason in result.skipped],
             'expected_failures': [{'test': test.id(), 'trace': trace} for test, trace in result.expectedFailures],
@@ -168,8 +239,7 @@ def main():
             'default_whole_regression_claimed': False,
             'sqlite_durability_replaced': False,
         }
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
+        write_selected_caller_report(args.output, report)
         print(json.dumps({'status': status, 'report': str(args.output), 'tests_run': result.testsRun,
                           'scope': scope, 'all_eleven_tools': all_tools}), flush=True)
         return 0 if status == 'PASS' else 1

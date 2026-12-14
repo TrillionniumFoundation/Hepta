@@ -63,6 +63,32 @@ def main(argv=None):
     parser.add_argument("--typed-scalar-workspace-object-manifest-sha256")
     parser.add_argument("--typed-scalar-workspace-linker-manifest")
     parser.add_argument("--typed-scalar-workspace-linker-manifest-sha256")
+    from .hia_resource_workspace_producer import (
+        PROFILE as RESOURCE_WORKSPACE_PROFILE, resource_workspace_producer_scope,
+    )
+    parser.add_argument("--resource-workspace-profile", choices=(RESOURCE_WORKSPACE_PROFILE,))
+    parser.add_argument("--resource-workspace-graph-manifest")
+    parser.add_argument("--resource-workspace-graph-manifest-sha256")
+    parser.add_argument("--resource-workspace-object-manifest")
+    parser.add_argument("--resource-workspace-object-manifest-sha256")
+    parser.add_argument("--resource-workspace-linker-manifest")
+    parser.add_argument("--resource-workspace-linker-manifest-sha256")
+    parser.add_argument("--resource-workspace-frontend-manifest")
+    parser.add_argument("--resource-workspace-frontend-manifest-sha256")
+    from .hia_compiler_owned_source_producer import (
+        PROFILE as COMPILER_OWNED_SOURCE_PROFILE, ROOT as COMPILER_OWNED_SOURCE_ROOT,
+        compiler_owned_source_producer_scope,
+    )
+    parser.add_argument("--compiler-owned-source-profile", choices=(COMPILER_OWNED_SOURCE_PROFILE,))
+    parser.add_argument("--compiler-owned-source-root")
+    parser.add_argument("--compiler-owned-source-graph-manifest")
+    parser.add_argument("--compiler-owned-source-graph-manifest-sha256")
+    parser.add_argument("--compiler-owned-source-object-manifest")
+    parser.add_argument("--compiler-owned-source-object-manifest-sha256")
+    parser.add_argument("--compiler-owned-source-linker-manifest")
+    parser.add_argument("--compiler-owned-source-linker-manifest-sha256")
+    parser.add_argument("--compiler-owned-source-frontend-manifest")
+    parser.add_argument("--compiler-owned-source-frontend-manifest-sha256")
     args = parser.parse_args(argv)
     from .hia_native_helpers import native_helpers_scope
     from .hia_compiler_producer import compiler_producer_scope
@@ -85,6 +111,70 @@ def main(argv=None):
             args.typed_scalar_workspace_object_manifest_sha256,
             args.typed_scalar_workspace_linker_manifest,
             args.typed_scalar_workspace_linker_manifest_sha256)
+        resource_fields = (args.resource_workspace_profile,
+            args.resource_workspace_graph_manifest,
+            args.resource_workspace_graph_manifest_sha256,
+            args.resource_workspace_object_manifest,
+            args.resource_workspace_object_manifest_sha256,
+            args.resource_workspace_linker_manifest,
+            args.resource_workspace_linker_manifest_sha256,
+            args.resource_workspace_frontend_manifest,
+            args.resource_workspace_frontend_manifest_sha256)
+        compiler_fields = (args.compiler_owned_source_profile,
+            args.compiler_owned_source_graph_manifest,
+            args.compiler_owned_source_graph_manifest_sha256,
+            args.compiler_owned_source_object_manifest,
+            args.compiler_owned_source_object_manifest_sha256,
+            args.compiler_owned_source_linker_manifest,
+            args.compiler_owned_source_linker_manifest_sha256,
+            args.compiler_owned_source_frontend_manifest,
+            args.compiler_owned_source_frontend_manifest_sha256)
+        compiler_selected = (args.compiler_owned_source_root is not None
+                             or any(value is not None for value in compiler_fields))
+        if compiler_selected:
+            from pathlib import Path
+            if (not all(type(value) is str and value for value in compiler_fields)
+                    or type(args.compiler_owned_source_root) is not str):
+                raise ValueError("compiler source selection requires its explicit root and all nine producer fields")
+            supplied_root = Path(args.compiler_owned_source_root)
+            if (not supplied_root.is_absolute()
+                    or supplied_root != supplied_root.resolve(strict=True)
+                    or supplied_root != COMPILER_OWNED_SOURCE_ROOT
+                    or not supplied_root.is_dir()):
+                raise ValueError("compiler source root differs from the actual canonical source export")
+            other_selections = (
+                args.native_helpers_manifest, args.expected_native_helpers_sha256,
+                args.selfhost_compiler_manifest, args.selfhost_compiler_sha256,
+                args.selfhost_delivery_profile, args.selfhost_execution_profile,
+                args.hosted_scalar_object_profile, args.hosted_scalar_object_proof_profile,
+            ) + owner_fields + core_fields + json_fields + packet_fields + typed_fields + resource_fields
+            if any(value is not None for value in other_selections):
+                raise ValueError("compiler source selection is exclusive with every old producer and native helper")
+            # Do not enter the ordinary helper scope, even an empty one.
+            # The producer rejects ambient helper manifests and binds the whole
+            # real source export before mapping the four original code owners.
+            with compiler_owned_source_producer_scope(args.compiler_owned_source_profile,
+                    graph_manifest=args.compiler_owned_source_graph_manifest,
+                    graph_manifest_sha256=args.compiler_owned_source_graph_manifest_sha256,
+                    object_manifest=args.compiler_owned_source_object_manifest,
+                    object_manifest_sha256=args.compiler_owned_source_object_manifest_sha256,
+                    linker_manifest=args.compiler_owned_source_linker_manifest,
+                    linker_manifest_sha256=args.compiler_owned_source_linker_manifest_sha256,
+                    frontend_manifest=args.compiler_owned_source_frontend_manifest,
+                    frontend_manifest_sha256=args.compiler_owned_source_frontend_manifest_sha256):
+                return _reference_run(parser, args)
+        resource_selected = any(value is not None for value in resource_fields)
+        if resource_selected:
+            if not all(type(value) is str and value for value in resource_fields):
+                raise ValueError("resource workspace selection requires all nine operator fields")
+            other_selections = (
+                args.native_helpers_manifest, args.expected_native_helpers_sha256,
+                args.selfhost_compiler_manifest, args.selfhost_compiler_sha256,
+                args.selfhost_delivery_profile, args.selfhost_execution_profile,
+                args.hosted_scalar_object_profile, args.hosted_scalar_object_proof_profile,
+            ) + owner_fields + core_fields + json_fields + packet_fields + typed_fields
+            if any(value is not None for value in other_selections):
+                raise ValueError("resource workspace selection is exclusive with all other producer and helper selections")
         typed_selected = any(value is not None for value in typed_fields)
         if typed_selected:
             if not all(type(value) is str and value for value in typed_fields):
@@ -94,7 +184,7 @@ def main(argv=None):
                 args.selfhost_compiler_manifest, args.selfhost_compiler_sha256,
                 args.selfhost_delivery_profile, args.selfhost_execution_profile,
                 args.hosted_scalar_object_profile, args.hosted_scalar_object_proof_profile,
-            ) + owner_fields + core_fields + json_fields + packet_fields
+            ) + owner_fields + core_fields + json_fields + packet_fields + resource_fields
             if any(value is not None for value in other_selections):
                 raise ValueError("typed workspace selection is exclusive with all other producer and helper selections")
         if args.hosted_scalar_object_owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE:
@@ -126,7 +216,8 @@ def main(argv=None):
                         json_fields + packet_fields
                         if args.hosted_scalar_object_owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE else ())
                     if args.hosted_scalar_object_owner_profile in CORE_NATIVE_OWNER_PROFILES else None),
-                typed_workspace_owner=(typed_fields if typed_selected else None)),
+                typed_workspace_owner=(typed_fields if typed_selected else None),
+                resource_workspace_owner=(resource_fields if resource_selected else None)),
               compiler_producer_scope(args.selfhost_compiler_manifest, args.selfhost_compiler_sha256,
                                       delivery_profile=args.selfhost_delivery_profile,
                                       execution_profile=args.selfhost_execution_profile),
@@ -151,7 +242,16 @@ def main(argv=None):
                   object_manifest=args.typed_scalar_workspace_object_manifest,
                   object_manifest_sha256=args.typed_scalar_workspace_object_manifest_sha256,
                   linker_manifest=args.typed_scalar_workspace_linker_manifest,
-                  linker_manifest_sha256=args.typed_scalar_workspace_linker_manifest_sha256)):
+                  linker_manifest_sha256=args.typed_scalar_workspace_linker_manifest_sha256),
+              resource_workspace_producer_scope(args.resource_workspace_profile,
+                  graph_manifest=args.resource_workspace_graph_manifest,
+                  graph_manifest_sha256=args.resource_workspace_graph_manifest_sha256,
+                  object_manifest=args.resource_workspace_object_manifest,
+                  object_manifest_sha256=args.resource_workspace_object_manifest_sha256,
+                  linker_manifest=args.resource_workspace_linker_manifest,
+                  linker_manifest_sha256=args.resource_workspace_linker_manifest_sha256,
+                  frontend_manifest=args.resource_workspace_frontend_manifest,
+                  frontend_manifest_sha256=args.resource_workspace_frontend_manifest_sha256)):
             return _run(parser, args)
     except (ValueError, OSError, TypeError, OverflowError, RecursionError) as exc:
         # No authenticated envelope, or terminal rendering could not complete.
