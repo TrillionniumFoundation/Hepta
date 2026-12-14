@@ -5198,6 +5198,8 @@ SOURCE_FILES = (
     'tools/qualify_hia_current_borrowed_source.py',
     'tests/test_hia_current_borrowed_source.py',
     'docs/HIA_CURRENT_BORROWED_SOURCE.md',
+    'tools/build_hia_mcp_service_session_candidate.py',
+    'tools/qualify_hia_mcp_whole_wire_admission.py',
 )
 
 
