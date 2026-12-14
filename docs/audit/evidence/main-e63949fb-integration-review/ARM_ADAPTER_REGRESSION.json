@@ -1,0 +1,184 @@
+{
+  "schema": "hepta.audit.main-arm-proof-regression.v1",
+  "status": "CONFIRMED_SOURCE_REGRESSION_REPAIR_PENDING",
+  "main": {
+    "commit": "e63949fb5030ad5f916a6626dc0ed84a0c02c94c",
+    "tree": "e11a01fbe6948b48c511daf82e1ead369976da70",
+    "git_files": 3303
+  },
+  "comparison": {
+    "qualified_source": "7e9761f656f1ebb271f60927faa6514afbc70fcd",
+    "qualified_tree": "79ab2458cdaed38d9da9e82bf6454c5ec4ad0eca",
+    "candidate": "81635e24f56c18120f7430bece161452324a6718",
+    "candidate_tree": "d882544cdfd624fa88a1f675dacbc87bc5276cea",
+    "old_qualification_transferred": false
+  },
+  "source_identities": [
+    {
+      "source": "main",
+      "path": "hepta/hia_arm64_object_proof.py",
+      "git_blob": "2f185f5dc7fce115e65bb2ab5d763f0960b1968b",
+      "bytes": 28647,
+      "sha256": "693d63df21e25d6c96f0189e68247b51ed4b54ca50fec1efac691d8a42c4a20a"
+    },
+    {
+      "source": "qualified-7e",
+      "path": "hepta/hia_arm64_object_proof.py",
+      "git_blob": "5110a9d4476ffcc71d731a3c1ad74386da315168",
+      "bytes": 28952,
+      "sha256": "9a18ebddd3b511204c6f684763cbee949a1f10ffb18489bae363716fd841ab06"
+    },
+    {
+      "source": "main",
+      "path": "hepta/clang_capture.py",
+      "git_blob": "91cdfcda1e9ad21eb5c6489f29963088a686ebfe",
+      "bytes": 17604,
+      "sha256": "6934e8a2f2dc0c53c135f590dce48811d14482d4c1b9c30cd5083505bd93ea6a"
+    },
+    {
+      "source": "main",
+      "path": "tools/check_hia_arm64_scalar_object.py",
+      "git_blob": "0ebf3d63c52712aef594802c6362fde4f07e37b4",
+      "bytes": 15428,
+      "sha256": "91e7b1dd2504f3c8de5025e92d33436153b7958818c219eed5b9edbb68fc7fdb"
+    },
+    {
+      "source": "main",
+      "path": "tests/test_hia_agent_arm64_object_proof.py",
+      "git_blob": "d32804519c864c3ecd8ad9ffcb4d2afd9ded3a08",
+      "bytes": 20775,
+      "sha256": "68c63bc6ade5333affe681da985db7c06ed9eeaf25078df5c552aba6cf688f7a"
+    },
+    {
+      "source": "qualified-7e",
+      "path": "tests/test_hia_agent_arm64_object_proof.py",
+      "git_blob": "ba0c6d0e27ea6713ce62bbf9dc2914478cd0feb5",
+      "bytes": 22426,
+      "sha256": "020d888467f530d31bed650669bc4506dd2069aa3120c8450d75e600ec6a13c5"
+    }
+  ],
+  "findings": [
+    {
+      "id": "ARM-ADAPTER-ENV",
+      "path": "hepta/hia_arm64_object_proof.py",
+      "line": 276,
+      "kind": "product-regression",
+      "cause": "The adapter explicitly passes env=dict(os.environ). The unchanged clang_capture.run_bounded rejects any explicit env outside its qualified Linux lane at lines 220-222, before launching the proof child.",
+      "platforms": [
+        "Darwin",
+        "Windows"
+      ],
+      "current_platform_reproduction": false,
+      "qualification": "source-level causal proof; new actual platform attempt remains pending"
+    },
+    {
+      "id": "ARM-ADAPTER-OWNER",
+      "path": "hepta/hia_arm64_object_proof.py",
+      "lines": [
+        81,
+        89
+      ],
+      "kind": "product-regression",
+      "cause": "source_identity omits platform_process_capture. The actual CLI owner at tools/check_hia_arm64_scalar_object.py:41-55 includes the selected darwin_capture.py or windows_capture.py bytes. The retained attempt consumer still requires exact owner_before/owner_after dictionary equality at adapter:157-158. Fixing only the env call therefore leaves a second refusal.",
+      "platforms": [
+        "Darwin",
+        "Windows"
+      ],
+      "strict_equality_must_remain": true
+    },
+    {
+      "id": "ARM-ADAPTER-CONTROLS",
+      "path": "tests/test_hia_agent_arm64_object_proof.py",
+      "kind": "regression-control-loss",
+      "cause": "The main test removed the actual platform helper/owner equality checks and helper role/name/digest corruption controls present in 7e. The 12 Linux tests still pass and cannot qualify the missing Darwin/Windows branch."
+    }
+  ],
+  "minimal_repair": {
+    "production_paths": [
+      "hepta/hia_arm64_object_proof.py"
+    ],
+    "test_paths": [
+      "tests/test_hia_agent_arm64_object_proof.py"
+    ],
+    "generated_paths": [
+      "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+    ],
+    "policy": "Preserve the inherited environment, exact three Linux roles and precise additional platform helper role. Keep owner dictionary equality, unsupported-profile refusal, current deadline/cleanup and all original cases.",
+    "new_test_requirement": "Actual run_bounded wrapped for observation, no mocked positive proof; assert no explicit env keyword and consume the real retained owner. Run actual Linux and Darwin adapter gates on the fixed source; Windows remains unexecuted unless separately observed.",
+    "native_1889_cold_rerun": false
+  },
+  "official_original_ci": [
+    {
+      "run": 49181840276,
+      "job": 151296340214,
+      "name": "native",
+      "head_sha": "e63949fb5030ad5f916a6626dc0ed84a0c02c94c",
+      "conclusion": "success",
+      "steps": 90,
+      "all_steps_success": true,
+      "raw_log": {
+        "path": "original-ci/native-151296340214.log",
+        "bytes": 569296,
+        "sha256": "1d107da222e4cd0b3a54e6befe86cd7f852c6ef02d88a38825a3745d714b5d3d",
+        "git_blob": "76b84a664bf73c9dd31aa92a1b9cada84392d9d4"
+      },
+      "python": "3.14.10",
+      "claims": {
+        "full_original_log_read": true,
+        "large_artifact_members_read": false,
+        "current_macos_proof_observed": false,
+        "current_windows_proof_observed": false
+      }
+    },
+    {
+      "run": 49181840276,
+      "job": 151296340497,
+      "name": "source",
+      "head_sha": "e63949fb5030ad5f916a6626dc0ed84a0c02c94c",
+      "conclusion": "success",
+      "steps": 27,
+      "all_steps_success": true,
+      "raw_log": {
+        "path": "original-ci/source-151296340497.log",
+        "bytes": 254924,
+        "sha256": "1b45918080c9a9baed68fdfad190bba58eebd9a5929879dbc1a57ae57f56b06d",
+        "git_blob": "a74da0d5ae2ffc4a7b73dde1b311e6b23ed67a4c"
+      },
+      "python": "3.14.10",
+      "claims": {
+        "full_original_log_read": true,
+        "large_artifact_members_read": false,
+        "current_macos_proof_observed": false,
+        "current_windows_proof_observed": false
+      }
+    },
+    {
+      "run": 49181840296,
+      "job": 151296340330,
+      "name": "formal",
+      "head_sha": "e63949fb5030ad5f916a6626dc0ed84a0c02c94c",
+      "conclusion": "success",
+      "steps": 15,
+      "all_steps_success": true,
+      "raw_log": {
+        "path": "original-ci/formal-151296340330.log",
+        "bytes": 72953,
+        "sha256": "0f490398a25878b3fc44c1a34c1d6369e219fd2422a3bec6e302f68513dc1df9",
+        "git_blob": "aa6250760cd877243c8cbded532ae030ab7adbf7"
+      },
+      "python": "3.14.10",
+      "claims": {
+        "full_original_log_read": true,
+        "large_artifact_members_read": false,
+        "current_macos_proof_observed": false,
+        "current_windows_proof_observed": false
+      }
+    }
+  ],
+  "scope": {
+    "main_modified": false,
+    "frozen_816_modified": false,
+    "source_only_inference_is_not_new_platform_execution": true,
+    "whole_native_delivery_qualified": false
+  }
+}
