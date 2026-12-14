@@ -1,20 +1,18 @@
 # 当前 HIA 审计与持续实现
 
-证据冻结：2026-12-14 01:17:46 UTC。
+证据冻结：2026-12-14 04:09:04 UTC。
 
-最新结果见[实现增量V33](audit/HIA_IMPLEMENTATION_PROGRESS_V33_ZH.md)和[V33主审索引](audit/evidence/v33/root-verification.json)。九项架构问题的完整回答见[V32](audit/HIA_ARCHITECTURE_DECISIONS_V32_ZH.md)。
+完整架构判断与实际增量见[V34](audit/HIA_ARCHITECTURE_DECISIONS_V34_ZH.md)和[V34 主审索引](audit/evidence/v34/root-verification.json)。
 
 | 对象 | 当前结果 |
 |---|---|
-| Hepta main e63949f | 正式Source／Formal／Native；此前Mac、Android各11程序／868用例 |
-| hepta-runtime main71cd458 | 正式MCP40与原artifact核验；Typed工作区仍compile-only |
-| 工作提交dafd797 | 有限借用CFG v3已推送；本地cold11／Native5和正式Source842／Formal152通过；正式Native在运行 |
-| 较早b384 Native | 第81步两campaign共享store的完整u8工作负载检查失败；后6组跳过，根因正在诊断 |
+| Hepta main dafd797 | 已快进；正式 Source842 / Formal152 / Native1499 唯一ID通过 |
+| Runtime main 441ff80 | 已快进；正式76唯一ID、MCP40、11工具；Typed工作区仍compile-only |
+| c626资源模块 | 正式Source892/Formal152通过；Native原失败保留 |
+| 612ec36修复 | 已推工作分支；新cold11/Native5通过；官方三作业最后查询仍queued，未提升main |
+| 完整f0 v2 | 125函数原Core；三份HIA双轮一致、Source16通过；Native/来源注册/安装未完成 |
+| Agent资源工作区 | 独立compile-only候选；本地Source21通过，清单、安装Native与Runtime集成继续 |
 
-没有用重跑、删断言或增加预算覆盖原失败；两个main尚未提升到新提交。精确SHA、原日志与范围见V33。
+HIA有独立语言语义和有限直接机器码路径，整套HIA自闭环仍未完成。NDU实际模型调用0；形式化精化、全部设备与App、广泛性能优势、分支收敛仍开放。Mac/Android此前同源各11程序/868用例的边界见V34。现有已安装服务的新manifest读取成功，未部署新main。
 
-双资源模块继续原f121十函数闭包，当前仅作者／生成检查点。完整f0另外有125函数／1470块／8136操作、两个mutbuf、u32、fill_range及严格f45尾调用；f121不代替整Core。
-
-NDU新版CLI的宿主技能语义不足以证明原隔离条件；独立API缺凭据／模型配置／原协调器。新公共completion合同仅做离线准备，实际模型调用0。
-
-整套HIA闭环、实现精化、全设备全应用、广泛性能优势、最终分支收敛仍开放。此前报告：[V32](audit/HIA_ARCHITECTURE_DECISIONS_V32_ZH.md)、[V31](audit/HIA_ARCHITECTURE_DECISIONS_V31_ZH.md)。
+原失败、准确来源、读取限度与下一完成判据均保留在V34。此前报告：[V33](audit/HIA_IMPLEMENTATION_PROGRESS_V33_ZH.md)、[V32](audit/HIA_ARCHITECTURE_DECISIONS_V32_ZH.md)。
