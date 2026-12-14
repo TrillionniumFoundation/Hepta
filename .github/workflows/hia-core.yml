@@ -198,14 +198,14 @@ jobs:
           raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
           PY
   native:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.14.10'
+          python-version: '3.13.18'
       - name: Install qualified Clang 20 native execution prerequisites
         run: |
           set -euo pipefail
