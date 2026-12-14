@@ -77,19 +77,35 @@ def catalog_table():
     )
 
 
-def pack_catalog_recipes(documents):
+def pack_catalog_recipes(documents, *, shared_piece=None):
     """Pack versioned wire recipes followed by deduplicated immutable JSON pieces."""
+    if shared_piece is not None:
+        if type(shared_piece) is not tuple or len(shared_piece) != 3:
+            raise ValueError('one explicit shared recipe piece is required')
+        child, parent, at = shared_piece
+        if (type(child) is not bytes or type(parent) is not bytes or type(at) is not int
+                or not child or len(child) >= len(parent) or at < 0
+                or at > len(parent) - len(child) or parent[at:at + len(child)] != child):
+            raise ValueError('shared recipe piece is not the declared contained bytes')
+    shared_used = False
     recipes = []
     pieces = {}
     data = bytearray()
     for document in documents:
         recipe = []
         for piece in document:
-            if piece not in pieces:
+            if shared_piece is not None and piece == child:
+                if parent not in pieces:
+                    raise ValueError('shared recipe parent must precede its child')
+                pieces[piece] = pieces[parent] + at
+                shared_used = True
+            elif piece not in pieces:
                 pieces[piece] = len(data)
                 data.extend(piece)
             recipe.append((pieces[piece], len(piece)))
         recipes.append(recipe)
+    if shared_piece is not None and not shared_used:
+        raise ValueError('shared recipe piece was not present')
     header = bytearray(struct.pack('<I', 12 * len(recipes) + 8 * sum(map(len, recipes)) + 4))
     entries = bytearray()
     for recipe in recipes:

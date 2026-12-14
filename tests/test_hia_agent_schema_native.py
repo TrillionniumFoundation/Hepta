@@ -463,6 +463,317 @@ class AgentSchemaSourceTests(unittest.TestCase):
                           'native_execution_qualification': False}, sort_keys=True))
 
 
+    _DISCOVERY_ALIAS_IMPORT = 'from hepta.hia_agent_contract_profile import EXTENDED, NATIVE_C703, installed_contract_profile\n'
+    _DISCOVERY_ALIAS_BODY = "    profile = installed_contract_profile()\n    if profile == NATIVE_C703:\n        table = pack_catalog_recipes(recipes)\n    elif profile == EXTENDED:\n        # The plan resource body already occurs in the earlier plan profile.\n        # Declare only that one shared span; keep every recipe and its order.\n        recipes = [tuple(recipe) for recipe in recipes]\n        parent = recipes[len(documents) + PROFILE_NAMES.index('plan')]\n        child = recipes[len(documents) + profile_count + DISCOVERY_RESOURCE_NAMES.index('plan_schema')]\n        if len(parent) != 1 or len(child) != 3 or child[0] != b'{' or child[2] != b'}':\n            raise ValueError('extended plan discovery recipes have changed shape')\n        at = parent[0].find(child[1])\n        if at < 0 or parent[0].find(child[1], at + 1) != -1:\n            raise ValueError('extended plan resource is not one unique profile span')\n        table = pack_catalog_recipes(recipes, shared_piece=(child[1], parent[0], at))\n    else:\n        raise ValueError('unsupported fixed discovery contract profile')\n"
+
+    def _discovery_alias_inputs(self):
+        from tools import generate_hia_agent_discovery as author
+        from hepta.hia_agent_store import wire
+        documents = [*(author.opcode_catalog(schema) for schema in author.PRIMITIVE_PROFILES),
+                     author.schema_registry()]
+        resources = HIAAgentService._reference_resource_documents()
+        self.assertEqual(tuple(resources), author.DISCOVERY_RESOURCE_NAMES)
+        templates = [tuple(parts) for parts in author.profile_templates()]
+        self.assertEqual(len(templates), author.PROFILE_RECIPE_COUNT)
+        recipes = [*(tuple(author.canonical_parts(value)) for value in documents), *templates,
+                   *(tuple(author.canonical_parts(value)) for value in resources.values())]
+        expected = [*(wire(value) for value in documents),
+                    *(b''.join(parts) for parts in templates),
+                    *(wire(value) for value in resources.values())]
+        self.assertEqual(len(recipes), 27)
+        self.assertEqual([b''.join(parts) for parts in recipes], expected)
+        parent_index = len(documents) + author.PROFILE_NAMES.index('plan')
+        child_index = (len(documents) + author.PROFILE_RECIPE_COUNT
+                       + author.DISCOVERY_RESOURCE_NAMES.index('plan_schema'))
+        self.assertLess(parent_index, child_index)
+        parent, = recipes[parent_index]
+        opening, child, closing = recipes[child_index]
+        self.assertEqual((opening, closing), (b'{', b'}'))
+        self.assertEqual(len(child), 4303)
+        at = parent.find(child)
+        self.assertGreaterEqual(at, 0)
+        self.assertEqual(parent.find(child, at + 1), -1)
+        return author, recipes, expected, (child, parent, at), parent_index, child_index
+
+    def _discovery_alias_decode(self, table, count=27):
+        base, = struct.unpack_from('<I', table)
+        header = 4 + 12 * count
+        self.assertLessEqual(header, base)
+        self.assertLessEqual(base, len(table))
+        rows = []
+        for index in range(count):
+            relative, length, size = struct.unpack_from('<III', table, 4 + 12 * index)
+            start = header + relative
+            self.assertGreater(length, 0)
+            self.assertLessEqual(start + 8 * length, base)
+            pieces = []
+            for piece_index in range(length):
+                offset, extent = struct.unpack_from('<II', table, start + 8 * piece_index)
+                self.assertLessEqual(offset + extent, len(table) - base)
+                pieces.append(table[base + offset:base + offset + extent])
+            self.assertEqual(sum(map(len, pieces)), size)
+            rows.append(tuple(pieces))
+        return rows
+
+    def _discovery_alias_original_author(self):
+        from types import SimpleNamespace
+        from tools import generate_hia_agent_discovery as author
+        raw = Path(author.__file__).read_bytes()
+        added_import = self._DISCOVERY_ALIAS_IMPORT.encode()
+        added_body = self._DISCOVERY_ALIAS_BODY.encode()
+        self.assertEqual(raw.count(added_import), 1)
+        self.assertEqual(raw.count(added_body), 1)
+        original = raw.replace(added_import, b'', 1).replace(
+            added_body, b'    table = pack_catalog_recipes(recipes)\n', 1)
+        self.assertEqual(sha256(original).hexdigest(),
+                         '5e5cf258941090db15d09d08098e554c756a40b13a822ebdf974a8d921fcca7e')
+        restored = original.replace(b'from hepta.hia_agent_contract import catalog, validate\n',
+                                    b'from hepta.hia_agent_contract import catalog, validate\n'
+                                    + added_import, 1)
+        restored = restored.replace(b'    table = pack_catalog_recipes(recipes)\n', added_body, 1)
+        self.assertEqual(restored, raw)
+        namespace = {'__name__': '_hia_discovery_exact_alias_predecessor', '__file__': author.__file__}
+        exec(compile(original, author.__file__, 'exec'), namespace)
+        return SimpleNamespace(**namespace)
+
+    def _discovery_alias_program(self):
+        import ast
+        from hepta.hia_agent_assembly import (
+            MAX_BLOCKS, MAX_FUNCTIONS, MAX_OPERATIONS, assemble_program, render_assembly,
+        )
+        from tools import generate_hia_agent_discovery as author
+        packed, seeded = [], []
+        real_pack, real_seed = author.pack_catalog_recipes, author.pack_seed
+
+        def capture_pack(documents, **kwargs):
+            raw = real_pack(documents, **kwargs)
+            packed.append((raw, kwargs))
+            return raw
+
+        def capture_seed(table, *, history=1):
+            self.assertEqual(history, 1024)
+            raw = real_seed(table, history=history)
+            seeded.append(raw)
+            return raw
+
+        with (patch.object(author, 'pack_catalog_recipes', side_effect=capture_pack),
+              patch.object(author, 'pack_seed', side_effect=capture_seed)):
+            source = author.source_program()
+        self.assertEqual(len(packed), 1)
+        self.assertEqual(len(seeded), 1)
+        table, kwargs = packed[0]
+        seed = seeded[0]
+        self.assertLessEqual(len(table) + len(seed), author.WORKSPACE_BYTES)
+        program = author.document(source, 'agent_discovery')
+        functions = len(program['functions'])
+        blocks = sum(len(fn['blocks']) for fn in program['functions'])
+        operations = sum(len(block['ops']) for fn in program['functions'] for block in fn['blocks'])
+        self.assertLessEqual(functions, MAX_FUNCTIONS)
+        self.assertLessEqual(blocks, MAX_BLOCKS)
+        self.assertLessEqual(operations, MAX_OPERATIONS)
+        assembly = render_assembly(program).encode()
+        checked = assemble_program(assembly)
+        names = [node.name for node in ast.parse(source).body]
+        actual_functions = checked.as_dict()['functions']
+        self.assertEqual(len(names), len(actual_functions))
+        self.assertEqual([fn['name'] for fn in actual_functions],
+                         ['f' + str(index) for index in range(len(names))])
+        return (author, table, seed, kwargs, checked, dict(zip(names, actual_functions, strict=True)),
+                assembly, {'functions': functions, 'blocks': blocks, 'operations': operations})
+
+    def test_discovery_default_packer_keeps_both_complete_original_tables(self):
+        author, recipes, expected, _, _, _ = self._discovery_alias_inputs()
+        profile = author.installed_contract_profile()
+        original = {
+            'native-c703-v1': (58081, '52d9c4aae2dca3ccda4c6a3421ec8c70d69db0cb492582b44472108c6c7da221',
+                               15586, '571a9f17c318f5fd9ad691cfd57608499b6457db9cf3aaa162e9cd0e35a7d8ac'),
+            'agent-extended-v1': (59521, '6316f7d336be936843c5e21a1ee22446b0dee6736b216b26c7daa0afaa41a094',
+                                  15880, 'ce7634c34ee0a16d46f139ee82bd310b090fac4001767acd5eea41f222840ab6'),
+        }
+        self.assertIn(profile, original)
+        table = author.pack_catalog_recipes(recipes)
+        self.assertEqual(author.pack_catalog_recipes(recipes, shared_piece=None), table)
+        seed = author.pack_seed(table, history=1024)
+        self.assertEqual((len(table), sha256(table).hexdigest(), len(seed), sha256(seed).hexdigest()),
+                         original[profile])
+        decoded = self._discovery_alias_decode(table)
+        self.assertEqual(decoded, recipes)
+        self.assertEqual([b''.join(parts) for parts in decoded], expected)
+
+    def test_discovery_single_alias_preserves_every_recipe_piece_and_order(self):
+        author, recipes, expected, alias, parent_index, child_index = self._discovery_alias_inputs()
+        original = author.pack_catalog_recipes(recipes)
+        shared = author.pack_catalog_recipes(recipes, shared_piece=alias)
+        self.assertEqual(len(original) - len(shared), 4303)
+        self.assertEqual(original[:4 + 12 * 27], shared[:4 + 12 * 27])
+        self.assertEqual(self._discovery_alias_decode(shared), recipes)
+        self.assertEqual([b''.join(parts) for parts in self._discovery_alias_decode(shared)], expected)
+        header = 4 + 12 * 27
+        parent_row = header + struct.unpack_from('<I', shared, 4 + 12 * parent_index)[0]
+        child_row = header + struct.unpack_from('<I', shared, 4 + 12 * child_index)[0] + 8
+        parent_offset, parent_size = struct.unpack_from('<II', shared, parent_row)
+        child_offset, child_size = struct.unpack_from('<II', shared, child_row)
+        self.assertEqual((child_offset, child_size), (parent_offset + alias[2], len(alias[0])))
+        self.assertLessEqual(child_offset + child_size, parent_offset + parent_size)
+        self.assertEqual(expected[child_index], b'{' + alias[0] + b'}')
+
+    def test_discovery_single_alias_rejects_inexact_missing_and_late_parents(self):
+        from tools.generate_hia_agent_stdio import pack_catalog_recipes
+        parent, child, at = b'prefix-middle-suffix', b'middle', 7
+        documents = [(parent,), (b'{', child, b'}')]
+        valid = (child, parent, at)
+        self.assertEqual([b''.join(parts) for parts in self._discovery_alias_decode(
+            pack_catalog_recipes(documents, shared_piece=valid), count=2)],
+            [parent, b'{' + child + b'}'])
+        invalid = [[], (child, parent), (child, parent, at, 0), (b'', parent, 0),
+                   (child, bytearray(parent), at), (bytearray(child), parent, at),
+                   (child.decode(), parent, at), (child, parent, True),
+                   (child, parent, -1), (child, parent, 0), (child, parent, len(parent)),
+                   (parent, parent, 0), (parent + b'!', parent, 0)]
+        for value in invalid:
+            with self.subTest(alias=repr(value)), self.assertRaises(ValueError):
+                pack_catalog_recipes(documents, shared_piece=value)
+        for pieces in ([(child,), (parent,)], [(child,)], [(parent,)]):
+            with self.subTest(documents=pieces), self.assertRaises(ValueError):
+                pack_catalog_recipes(pieces, shared_piece=valid)
+
+    def test_discovery_extended_alias_rejects_unknown_profile_and_plan_shape(self):
+        author, _, _, _, _, _ = self._discovery_alias_inputs()
+        with (patch.object(author, 'installed_contract_profile', return_value='unknown-profile'),
+              patch.object(author, 'pack_catalog_recipes', side_effect=AssertionError('packing began')),
+              self.assertRaisesRegex(ValueError, 'unsupported fixed discovery contract profile')):
+            author.source_program()
+        templates = [tuple(parts) for parts in author.profile_templates()]
+        plan_index = author.PROFILE_NAMES.index('plan')
+        real_parts = author.canonical_parts
+        plan_schema = HIAAgentService._reference_resource_documents()['plan_schema']
+        original_parts = tuple(real_parts(plan_schema))
+        for wrong in ((b'{', b'}'), (b'[', original_parts[1], b'}'),
+                      (b'{', b'not present in plan', b'}')):
+            def changed_parts(value):
+                return wrong if value == plan_schema else tuple(real_parts(value))
+            with (self.subTest(resource_parts=wrong),
+                  patch.object(author, 'installed_contract_profile', return_value=author.EXTENDED),
+                  patch.object(author, 'canonical_parts', side_effect=changed_parts),
+                  patch.object(author, 'pack_catalog_recipes', side_effect=AssertionError('packing began')),
+                  self.assertRaisesRegex(ValueError, 'extended plan')):
+                author.source_program()
+        for parent in ((b'a', b'b'), (original_parts[1] + original_parts[1],)):
+            changed = list(templates)
+            changed[plan_index] = parent
+            with (self.subTest(parent_pieces=len(parent)),
+                  patch.object(author, 'installed_contract_profile', return_value=author.EXTENDED),
+                  patch.object(author, 'profile_templates', return_value=changed),
+                  patch.object(author, 'pack_catalog_recipes', side_effect=AssertionError('packing began')),
+                  self.assertRaisesRegex(ValueError, 'extended plan')):
+                author.source_program()
+
+    def test_discovery_actual_core_unpacks_all_27_complete_recipes(self):
+        from hepta.hia_program_runtime import _Machine, _Owner, _View
+        author, table, seed, kwargs, checked, functions, assembly, counts = self._discovery_alias_program()
+        _, _, expected, alias, _, _ = self._discovery_alias_inputs()
+        profile = author.installed_contract_profile()
+        self.assertEqual(kwargs, {'shared_piece': alias} if profile == author.EXTENDED else {})
+        machine = _Machine(checked, 50000000, 16 << 20, None, 128)
+        workspace = _Owner(-3, bytearray(b'\xa5' * author.WORKSPACE_BYTES))
+        self.assertEqual(machine.invoke(functions['seed'], [_View(workspace, True)]), [0])
+        self.assertEqual(bytes(workspace.data[:len(table)]), b'\xa5' * len(table))
+        self.assertEqual(bytes(workspace.data[len(table):len(table) + len(seed)]), seed)
+        self.assertEqual(machine.invoke(functions['unpack_table'], [_View(workspace, True)]), [1])
+        self.assertEqual(bytes(workspace.data[:len(table)]), table)
+        snapshot = bytes(workspace.data)
+        rows = []
+        for index, original in enumerate(expected, 1):
+            output = _Owner(-2, bytearray(b'\xa5' * (len(original) + 33)))
+            result = machine.invoke(functions['catalog'], [_View(workspace, True), _View(output, True), index])[0]
+            self.assertEqual(result, len(original))
+            self.assertEqual(bytes(output.data), b'\xa5' * 32 + original + b'\xa5')
+            self.assertEqual(bytes(workspace.data), snapshot)
+            rows.append({'recipe': index, 'bytes': len(original), 'sha256': sha256(original).hexdigest()})
+        for name in ('plan_schema', 'proof_contract'):
+            role = author.DISCOVERY_RESOURCE_NAMES.index(name) + 1
+            version = len(author.PRIMITIVE_PROFILES) + 1 + author.PROFILE_RECIPE_COUNT + role
+            raw = struct.pack('<QQ', author.RESOURCE_MAGIC, role)
+            source = _Owner(-1, bytearray(raw))
+            expected_body = expected[version - 1]
+            output = _Owner(-2, bytearray(b'\xa5' * (len(expected_body) + 33)))
+            result = machine.invoke(functions['discover'], [
+                _View(source, False), _View(output, True), _View(workspace, True)])[0]
+            self.assertEqual(result, len(expected_body) + 32)
+            self.assertEqual(bytes(output.data), struct.pack('<QQQQ', version, 0, 0, len(expected_body))
+                             + expected_body + b'\xa5')
+            self.assertEqual(bytes(source.data), raw)
+            self.assertEqual(bytes(workspace.data), snapshot)
+        print(json.dumps({'discovery_alias_profile': profile, 'actual_core_recipes': rows,
+                          'resource_entries': ['plan_schema', 'proof_contract'],
+                          'table_bytes': len(table), 'seed_bytes': len(seed),
+                          'workspace_bytes': author.WORKSPACE_BYTES, 'pack_history': 1024,
+                          'core_steps': machine.steps, 'assembly_sha256': sha256(assembly).hexdigest(),
+                          'counts': counts, 'native_execution_qualification': False}, sort_keys=True))
+
+    def test_discovery_actual_core_keeps_output_and_recipe_bounds(self):
+        from hepta.hia_program_runtime import _Machine, _Owner, _View
+        author, table, seed, _, checked, functions, _, _ = self._discovery_alias_program()
+        _, _, expected, _, _, child_index = self._discovery_alias_inputs()
+        machine = _Machine(checked, 50000000, 16 << 20, None, 128)
+        whole = bytearray(table + seed + b'\xa5' * (author.WORKSPACE_BYTES - len(table) - len(seed)))
+        for version in (0, 28):
+            workspace, output = _Owner(-3, bytearray(whole)), _Owner(-2, bytearray(b'\xa5' * 16384))
+            self.assertEqual(machine.invoke(functions['catalog'],
+                [_View(workspace, True), _View(output, True), version]), [4294967295])
+            self.assertEqual(bytes(output.data), b'\xa5' * 16384)
+            self.assertEqual(workspace.data, whole)
+        for index, body in enumerate(expected, 1):
+            size = len(body) + 31
+            workspace, output = _Owner(-3, bytearray(whole)), _Owner(-2, bytearray(b'\xa5' * size))
+            self.assertEqual(machine.invoke(functions['catalog'],
+                [_View(workspace, True), _View(output, True), index]), [4294967294])
+            self.assertEqual(bytes(output.data), b'\xa5' * size)
+            self.assertEqual(workspace.data, whole)
+        base, = struct.unpack_from('<I', table)
+        entry = 4 + 12 * 27 + struct.unpack_from('<I', table, 4 + 12 * child_index)[0] + 8
+        for field, value in ((entry, author.WORKSPACE_BYTES - base + 1),
+                             (entry + 4, author.WORKSPACE_BYTES + 1)):
+            changed = bytearray(whole)
+            struct.pack_into('<I', changed, field, value)
+            workspace, output = _Owner(-3, changed), _Owner(-2, bytearray(b'\xa5' * 8192))
+            before = bytes(workspace.data)
+            self.assertEqual(machine.invoke(functions['catalog'],
+                [_View(workspace, True), _View(output, True), child_index + 1]), [4294967295])
+            self.assertEqual(bytes(output.data), b'\xa5' * 32 + b'{' + b'\xa5' * (8192 - 33))
+            self.assertEqual(bytes(workspace.data), before)
+        workspace = _Owner(-3, bytearray(b'\xa5' * author.WORKSPACE_BYTES))
+        machine.invoke(functions['seed'], [_View(workspace, True)])
+        workspace.data[len(table):len(table) + 3] = b'\x80\x00\x00'
+        before = bytes(workspace.data)
+        self.assertEqual(machine.invoke(functions['unpack_table'], [_View(workspace, True)]), [0])
+        self.assertEqual(bytes(workspace.data), before)
+
+    def test_discovery_fixed_native_outputs_stay_exact_and_extended_fits(self):
+        from hepta.hia_agent_assembly import render_assembly
+        author, table, seed, _, _, _, current, counts = self._discovery_alias_program()
+        original = self._discovery_alias_original_author()
+        current_answer = render_assembly(author.document(author.answer_source(), 'agent_describe_answer')).encode()
+        original_answer = render_assembly(original.document(original.answer_source(), 'agent_describe_answer')).encode()
+        self.assertEqual(current_answer, original_answer)
+        if author.installed_contract_profile() == author.NATIVE_C703:
+            baseline = render_assembly(original.document(original.source_program(), 'agent_discovery')).encode()
+            self.assertEqual(current, baseline)
+            self.assertEqual(len(table) + len(seed), 73667)
+        else:
+            self.assertEqual(author.installed_contract_profile(), author.EXTENDED)
+            with self.assertRaisesRegex(ValueError, 'Agent discovery recipes exceed the private workspace'):
+                original.source_program()
+            self.assertEqual(len(table), 59521 - 4303)
+            self.assertLessEqual(len(table) + len(seed), 72 * 1024)
+        print(json.dumps({'fixed_profile': author.installed_contract_profile(),
+                          'discovery_bytes': len(current), 'discovery_sha256': sha256(current).hexdigest(),
+                          'answer_bytes': len(current_answer), 'answer_sha256': sha256(current_answer).hexdigest(),
+                          'native_discovery_full_bytes_preserved': author.installed_contract_profile() == author.NATIVE_C703,
+                          'answer_full_bytes_preserved': True, 'counts': counts,
+                          'normal_authoring_only': True}, sort_keys=True))
+
+
 class AgentInspectionNativeTests(unittest.TestCase):
     manifest = None
     native_release = None

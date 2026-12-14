@@ -10,6 +10,7 @@ from hepta.hia_agent_discovery_native import (
     DEFAULT_AGENT_LANGUAGE_SCHEMA, DISCOVERY_RESOURCE_NAMES, PROFILE_RECIPE_COUNT, PROFILE_NAMES, WORKSPACE_BYTES,
 )
 from hepta.hia_agent_contract import catalog, validate
+from hepta.hia_agent_contract_profile import EXTENDED, NATIVE_C703, installed_contract_profile
 from hepta.hia_agent_macro_discovery import macro_policy_guidance
 from hepta.hia_agent_service import (HIAAgentService, _manifest_document, _profile_documents,
                                      _verification_examples_document)
@@ -351,7 +352,23 @@ def source_program():
     recipe_count = len(documents) + profile_count + resource_count
     recipes = [*(canonical_parts(value) for value in documents), *profile_templates(),
                *(canonical_parts(value) for value in resource_documents.values())]
-    table = pack_catalog_recipes(recipes)
+    profile = installed_contract_profile()
+    if profile == NATIVE_C703:
+        table = pack_catalog_recipes(recipes)
+    elif profile == EXTENDED:
+        # The plan resource body already occurs in the earlier plan profile.
+        # Declare only that one shared span; keep every recipe and its order.
+        recipes = [tuple(recipe) for recipe in recipes]
+        parent = recipes[len(documents) + PROFILE_NAMES.index('plan')]
+        child = recipes[len(documents) + profile_count + DISCOVERY_RESOURCE_NAMES.index('plan_schema')]
+        if len(parent) != 1 or len(child) != 3 or child[0] != b'{' or child[2] != b'}':
+            raise ValueError('extended plan discovery recipes have changed shape')
+        at = parent[0].find(child[1])
+        if at < 0 or parent[0].find(child[1], at + 1) != -1:
+            raise ValueError('extended plan resource is not one unique profile span')
+        table = pack_catalog_recipes(recipes, shared_piece=(child[1], parent[0], at))
+    else:
+        raise ValueError('unsupported fixed discovery contract profile')
     # Search the existing dictionary deeply enough for all current recipes.
     # The native decoder and its original 72 KiB workspace stay unchanged.
     seed = pack_seed(table, history=1024)
