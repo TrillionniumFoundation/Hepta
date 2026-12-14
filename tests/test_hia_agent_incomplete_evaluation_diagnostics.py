@@ -8,6 +8,7 @@ import base64
 import json
 from pathlib import Path
 import sys
+import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, call, patch
@@ -94,6 +95,93 @@ def scripted_fixture(*, complete):
     session.client.call.return_value = {"status": "rejected"}
     session.arguments.side_effect = lambda **fields: fields
     return session
+
+
+def received_scripted_fixture(directory, *, complete):
+    """Use the real ToolClient recorder with a closed in-memory tool responder."""
+    def ref(name, *, artifact=False):
+        value = {"id": name, "sha256": sha256(name.encode("ascii")).hexdigest()}
+        if artifact:
+            value["uri"] = "hia://artifacts/" + name
+        return value
+
+    session = scripted_fixture(complete=complete)
+    session.catalog_sha256 = "c" * 64
+    session.context = ref("context")
+    session.prefix, session.sequence = "source-control", 0
+    session.key.side_effect = lambda label: qualification.Session.key(session, label)
+    session.arguments.side_effect = lambda **fields: qualification.Session.arguments(session, **fields)
+    baseline, candidate = ref("baseline"), ref("candidate")
+    baseline_build = {"native_artifact": ref("baseline-native", artifact=True),
+                      "build_receipt": ref("baseline-build", artifact=True)}
+    candidate_build = {"native_artifact": ref("candidate-native", artifact=True),
+                       "build_receipt": ref("candidate-build", artifact=True)}
+    receipts = [ref("equivalence-proof", artifact=True), ref("encoding-proof", artifact=True)]
+    session.import_program.side_effect = [baseline, candidate]
+    session.verify.side_effect = [
+        {"verification_receipt": ref("core-proof", artifact=True)},
+        {"checks": [{"status": "proved"}], "verification_receipt": receipts[0]}]
+    session.emit.side_effect = [baseline_build, candidate_build]
+    session.encoding.return_value = {"verification_receipt": receipts[1]}
+    evaluation = {
+        "baseline_artifact": deepcopy(baseline_build["native_artifact"]),
+        "candidate_artifact": deepcopy(candidate_build["native_artifact"]),
+        "evaluation_receipt": ref("evaluation", artifact=True),
+        "measurements": ref("measurements", artifact=True),
+        "full_cost_ledger": ref("ledger", artifact=True),
+        "report_complete": True, "planned_workload_complete": complete,
+        "termination_confirmed": True, "adopted": False,
+        "outcome": "improved" if complete else "budget_exceeded",
+        "selfhost_execution_profile": "selfhost-scalar-shared-execution-v1",
+    }
+    identity = {"baseline_program": baseline, "candidate_program": candidate,
+                "baseline_artifact": baseline_build["native_artifact"],
+                "candidate_artifact": candidate_build["native_artifact"],
+                "build_receipt": candidate_build["build_receipt"],
+                "verification_receipts": receipts}
+    state = {"evaluation": evaluation, "dispatched": [], "evaluated": False,
+             "adoptions": 0, "record_mutator": None, "identity": identity}
+
+    def respond(tool, arguments):
+        if state["evaluated"] and not complete:
+            raise AssertionError("a tool was dispatched after the incomplete evaluation")
+        state["dispatched"].append(tool)
+        status = "completed"
+        if tool == "hia_inspect":
+            result = {"view_artifact": "inspection-ref"}
+        elif tool == "hia_evaluate":
+            state["evaluated"] = True
+            result = deepcopy(state["evaluation"])
+        elif tool == "hia_adopt":
+            state["adoptions"] += 1
+            if state["adoptions"] == 2:
+                status, result = "rejected", None
+            else:
+                result = {"current": {"generation": "1", "epoch": "1"},
+                          "previous": {"generation": "0", "epoch": "0"}}
+        elif tool == "hia_rollback":
+            result = {"current": {"generation": "0", "epoch": "2"}}
+        else:
+            raise AssertionError("unexpected controlled tool: " + tool)
+        response = {"contract_version": "hepta.hia.agent-native.v1",
+                    "request_id": "source-response-" + str(len(state["dispatched"])),
+                    "status": status}
+        if result is not None:
+            response["result"] = result
+        return response
+
+    catalog = directory / "controlled-catalog.json"
+    catalog.write_text('{"tools":[]}\n', encoding="utf-8")
+    session.client = qualification.ToolClient(respond, catalog_path=catalog, validate=False)
+
+    def evaluate(base, changed, *, receipts):
+        result = qualification.Session.evaluate(session, base, changed, receipts=receipts)
+        if state["record_mutator"] is not None:
+            state["record_mutator"](session.client.records[-1])
+        return result
+
+    session.evaluate.side_effect = evaluate
+    return session, state
 
 
 class IncompleteEvaluationDiagnosticSourceTests(unittest.TestCase):
@@ -341,6 +429,144 @@ class IncompleteEvaluationDiagnosticSourceTests(unittest.TestCase):
         self.assertEqual(state["retention_failures"], 1)
         self.assertEqual(state["records"][0]["status"], "RETENTION_FAILED")
         self.assertEqual(str(failure), "full u8 workload did not complete")
+
+
+    def test_received_failure_is_raised_and_retained_without_post_failure_requests(self):
+        with tempfile.TemporaryDirectory(prefix="hia-incomplete-source-") as directory:
+            root = Path(directory)
+            session, source = received_scripted_fixture(root, complete=False)
+            expected_evaluation = raw_json(source["evaluation"])
+            expected_identity = deepcopy(source["identity"])
+            with patch.object(qualification, "_read_incomplete_original",
+                              side_effect=AssertionError("automatic failure attempted a read")) as reader:
+                with self.assertRaises(qualification.QualificationFailure) as caught:
+                    qualification.scripted_loop(session, target_slot="source-control")
+            failure = caught.exception
+            self.assertIs(type(failure), qualification.QualificationFailure)
+            self.assertEqual(str(failure), "full u8 workload did not complete")
+            reader.assert_not_called()
+            self.assertEqual(source["dispatched"], ["hia_inspect", "hia_evaluate"])
+            self.assertEqual(session.read_json.call_args_list, [call("inspection-ref")])
+            self.assertEqual(session.sequence, 1)
+            diagnostic = failure.hia_evaluation_diagnostic
+            self.assertEqual(diagnostic["status"], "RECEIVED_EVALUATION_AND_REQUEST_RETAINED")
+            self.assertEqual(diagnostic["evaluation_raw_utf8"].encode("utf-8"), expected_evaluation)
+            self.assertEqual(diagnostic["evaluation_pin"], qualification._diagnostic_pin(expected_evaluation))
+            self.assertEqual(diagnostic["candidate_identity"], expected_identity)
+            self.assertEqual(diagnostic["candidate_identity_pin"],
+                             qualification._diagnostic_pin(raw_json(expected_identity)))
+            expected_request = raw_json(session.client.records[-1])
+            self.assertEqual(diagnostic["request_record_raw_utf8"].encode("utf-8"), expected_request)
+            self.assertEqual(diagnostic["request_record_pin"], qualification._diagnostic_pin(expected_request))
+            self.assertEqual(diagnostic["request_record_index"], 1)
+            self.assertTrue(diagnostic["request_identity_matched"])
+            self.assertFalse(diagnostic["qualification_pass_claimed"])
+            self.assertEqual(diagnostic["request_record"]["arguments"]["request_key"],
+                             "source-control/1/call")
+            for row in diagnostic["originals"].values():
+                self.assertEqual(row["status"], "NOT_REQUESTED_AFTER_FAILURE")
+                self.assertFalse(row["body_retained"])
+                self.assertIsNone(row["raw_utf8"])
+                self.assertIsNone(row["pin"])
+
+            retained = callers.new_incomplete_diagnostics()
+            callers.retain_incomplete_diagnostic(retained, self.id(), failure)
+            diagnostic["evaluation"]["outcome"] = "mutated after retention"
+            session.client.records[-1]["arguments"]["request_key"] = "mutated-after-retention"
+            source["identity"]["candidate_program"]["id"] = "mutated-after-retention"
+            report = {"status": "FAIL_OR_INCOMPLETE",
+                      "failures": [{"test": self.id(), "message": str(failure)}],
+                      "incomplete_evaluation_diagnostics": retained}
+            output = root / "task-evidence" / "hia-journal-callers.json"
+            callers.write_selected_caller_report(output, report)
+            report_bytes = output.read_bytes()
+            loaded = json.loads(report_bytes)
+            observed = loaded["incomplete_evaluation_diagnostics"]["records"][0]["diagnostic"]
+            self.assertEqual(loaded["status"], "FAIL_OR_INCOMPLETE")
+            self.assertEqual(observed["evaluation_raw_utf8"].encode("utf-8"), expected_evaluation)
+            self.assertEqual(observed["request_record_raw_utf8"].encode("utf-8"), expected_request)
+            self.assertEqual(observed["candidate_identity"], expected_identity)
+            self.assertEqual(observed["evaluation"]["outcome"], "budget_exceeded")
+            self.assertEqual(report_bytes,
+                             (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+            self.assertNotIn(str(root).encode("utf-8"), report_bytes)
+            self.assertLessEqual(len(callers.incomplete_diagnostics_wire(retained)),
+                                 callers.INCOMPLETE_REPORT_BYTES)
+
+            mutations = (
+                ("candidate", lambda row: row["arguments"]["candidate_artifact"].update(
+                    sha256="0" * 64)),
+                ("result", lambda row: row["response"]["result"].update(outcome="inconclusive")),
+                ("context", lambda row: row["arguments"]["context"].update(sha256="0" * 64)),
+                ("private-field", lambda row: row["arguments"].update(
+                    credential="control-only-not-a-secret", host_path="/private/control-only-path")),
+            )
+            for name, mutate in mutations:
+                with self.subTest(unmatched_request=name):
+                    session, source = received_scripted_fixture(root, complete=False)
+                    source["record_mutator"] = mutate
+                    with self.assertRaises(qualification.QualificationFailure) as rejected:
+                        qualification.scripted_loop(session)
+                    self.assertEqual(str(rejected.exception), "full u8 workload did not complete")
+                    refused = rejected.exception.hia_evaluation_diagnostic
+                    self.assertEqual(refused["status"], "RECEIVED_EVALUATION_WITHOUT_MATCHED_REQUEST")
+                    self.assertFalse(refused["request_identity_matched"])
+                    self.assertIsNone(refused["request_record"])
+                    self.assertIsNone(refused["request_record_raw_utf8"])
+                    self.assertIsNone(refused["request_record_pin"])
+                    self.assertEqual(refused["evaluation_raw_utf8"].encode("utf-8"),
+                                     raw_json(source["evaluation"]))
+                    self.assertEqual(source["dispatched"], ["hia_inspect", "hia_evaluate"])
+                    self.assertNotIn(b"control-only-not-a-secret", raw_json(refused))
+                    self.assertNotIn(b"/private/control-only-path", raw_json(refused))
+
+            session, source = received_scripted_fixture(root, complete=False)
+            source["evaluation"]["host_path"] = "/private/control-only-path"
+            with self.assertRaises(qualification.QualificationFailure) as unsafe:
+                qualification.scripted_loop(session)
+            self.assertEqual(unsafe.exception.hia_evaluation_diagnostic["status"],
+                             "NON_PUBLIC_EVALUATION_SHAPE")
+            self.assertIsNone(unsafe.exception.hia_evaluation_diagnostic["evaluation_raw_utf8"])
+            self.assertNotIn(b"/private/control-only-path",
+                             raw_json(unsafe.exception.hia_evaluation_diagnostic))
+            session, source = received_scripted_fixture(root, complete=False)
+            with patch.object(qualification, "_capture_received_evaluation",
+                              side_effect=OSError("/private/control-only-path")):
+                with self.assertRaises(qualification.QualificationFailure) as capture_error:
+                    qualification.scripted_loop(session)
+            failed = capture_error.exception.hia_evaluation_diagnostic
+            self.assertEqual(str(capture_error.exception), "full u8 workload did not complete")
+            self.assertEqual(failed["status"], "CAPTURE_FAILED")
+            self.assertEqual(failed["error_type"], "OSError")
+            self.assertNotIn("error", failed)
+            self.assertNotIn(b"/private/control-only-path", raw_json(failed))
+            self.assertEqual(source["dispatched"], ["hia_inspect", "hia_evaluate"])
+
+    def test_received_success_keeps_original_sequence_and_report_bytes(self):
+        with tempfile.TemporaryDirectory(prefix="hia-complete-source-") as directory:
+            root = Path(directory)
+            session, source = received_scripted_fixture(root, complete=True)
+            with patch.object(qualification, "_capture_received_evaluation",
+                              side_effect=AssertionError("success entered failure capture")) as capture:
+                result = qualification.scripted_loop(session, target_slot="source-control")
+            capture.assert_not_called()
+            self.assertTrue(result["evaluation"]["planned_workload_complete"])
+            self.assertEqual(source["dispatched"],
+                             ["hia_inspect", "hia_evaluate", "hia_adopt", "hia_adopt", "hia_rollback"])
+            self.assertEqual(session.read_json.call_args_list,
+                             [call("inspection-ref"), call(source["evaluation"]["measurements"]),
+                              call(source["evaluation"]["full_cost_ledger"])])
+            self.assertEqual(session.sequence, 4)
+            self.assertEqual([record["tool"] for record in session.client.records], source["dispatched"])
+            retained = callers.new_incomplete_diagnostics()
+            self.assertEqual(retained["records"], [])
+            report = {"status": "PASS", "scenario": result, "incomplete_evaluation_diagnostics": retained}
+            output = root / "task-evidence" / "hia-journal-callers.json"
+            callers.write_selected_caller_report(output, report)
+            self.assertEqual(output.read_bytes(),
+                             (json.dumps(report, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+            self.assertNotIn(str(root).encode("utf-8"), output.read_bytes())
+
 
 
 if __name__ == "__main__":

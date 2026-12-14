@@ -111,6 +111,12 @@ def retain_incomplete_diagnostic(state, test_id, failure):
             state["omitted_records"] += 1
 
 
+def write_selected_caller_report(output, report):
+    """Write the existing task-owned report, including captured failure records."""
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     selection = parser.add_mutually_exclusive_group(required=True)
@@ -233,8 +239,7 @@ def main():
             'default_whole_regression_claimed': False,
             'sqlite_durability_replaced': False,
         }
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
+        write_selected_caller_report(args.output, report)
         print(json.dumps({'status': status, 'report': str(args.output), 'tests_run': result.testsRun,
                           'scope': scope, 'all_eleven_tools': all_tools}), flush=True)
         return 0 if status == 'PASS' else 1
