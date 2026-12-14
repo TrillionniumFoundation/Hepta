@@ -1,0 +1,205 @@
+{
+  "schema": "hepta.audit.b07-arm64-linked-and-loaded-subject-design.v1",
+  "decision": "DESIGN_FOR_REVIEW_NOT_IMPLEMENTED",
+  "reviewed_head": "13763b49c70d11d3f429a873a24e0a66ecad598c",
+  "reviewed_tree": "32797c4a0a70ffaa738eb9eee931779970217e43",
+  "main_comparison": "dafd797f12c3175241d5977166a243db51b2cea7",
+  "main_comparison_result": "Validator, proof contract and Agent service are byte-identical; the adapter differs only by the already separately reviewed platform fix.",
+  "source_files": {
+    "hepta/hia_arm64_object_format.py": {
+      "bytes": 8424,
+      "sha256": "acd6e16dbd8054041a332da71ddc11aae8258c3568a036fe79bf3255fdb45f15",
+      "git_blob": "af1b3bb8f0b45f07c0cc9a9b3f9d8e3159ae33bf"
+    },
+    "hepta/hia_arm64_object_validation.py": {
+      "bytes": 18385,
+      "sha256": "38a71f4becabc865415ad8d2f211a38e1f9a8bd510eaf70155e5b6e95eb2047b",
+      "git_blob": "239ed2b4d473d0ae5cd108b38a89e5d5f4eea034"
+    },
+    "hepta/hia_arm64_object_proof.py": {
+      "bytes": 28952,
+      "sha256": "9a18ebddd3b511204c6f684763cbee949a1f10ffb18489bae363716fd841ab06",
+      "git_blob": "5110a9d4476ffcc71d731a3c1ad74386da315168"
+    },
+    "hepta/hia_proof_contract.py": {
+      "bytes": 32849,
+      "sha256": "19430010551e7031491f328bd8fb6691276a54093589d3c4cc593fc38ca62d78",
+      "git_blob": "ff57487309b50a89f1ba25990949b5c9b605f153"
+    },
+    "hepta/hia_agent_service.py": {
+      "bytes": 203598,
+      "sha256": "1e24b140a848bf1aaf586e0cd1a7a37923bfb380a2f038921188ed955c6bd6c4",
+      "git_blob": "89e1aac0a7c8e43695f8c85e86e923a1f829aecd"
+    },
+    "hepta/hia_safe_core_loaded.py": {
+      "bytes": 8913,
+      "sha256": "6ff0698e19d3d77356dd2bc0ee285245473fcae1820986b1584c0266ae888fd7",
+      "git_blob": "d7c4bb0226cd157a31f80e93e52604daf4974a00"
+    },
+    "hepta/hia_agent_leaf_execution.py": {
+      "bytes": 18778,
+      "sha256": "6c6bd1227e2102b1fd6b5a039d65ff995eafbb5a49cc84ebab4cf1cfc7b0c2c8",
+      "git_blob": "4a41c199ba56ab7f5326df165bbf4ccecdfb3a2f"
+    },
+    "hepta/hia_program_aarch64_direct.py": {
+      "bytes": 38237,
+      "sha256": "dffc44acc26d74b460303c8a4ec59c68ac063245ee1c12ae2590d1d88455bfd4",
+      "git_blob": "672ec975523655b231dc92efc588d10cfe2479fb"
+    },
+    "tools/qualify_hia_android_arm64_scalar.py": {
+      "bytes": 28288,
+      "sha256": "a965570b12710b2abc0354db1419eb6976047a3a00fd4c3d0b7d02e31d0699e5",
+      "git_blob": "dc72653e3c856628febd938a22fea04d2d472cd3"
+    },
+    "tools/qualify_hia_macos_arm64_scalar.py": {
+      "bytes": 23156,
+      "sha256": "44035426b0179efa0c859db61a56534dfb6ad7500b9f1ff995adbe42e6090810",
+      "git_blob": "952efca4642d7db4c26ad2dda8a9e11e2b3883f4"
+    },
+    "tools/android_arm64_scalar_observer.c": {
+      "bytes": 8650,
+      "sha256": "f46a76065c632ba6e6aeedf91b188a4e919db687d67c70841b4952c924d71b08",
+      "git_blob": "5a938aeffbdfb86c432f0d8ec9defc6779a353e6"
+    },
+    "tools/macos_arm64_scalar_observer.c": {
+      "bytes": 4669,
+      "sha256": "af05550d9f373322b668ca410124fcecf5ef3ae0965a71ceee54fe22b51705e3",
+      "git_blob": "b113387bdaa13a83797507da1d1c9c879a1d238d"
+    }
+  },
+  "source_scope": "Only the listed files and relevant call chains were read. No claim of whole-tree semantic review.",
+  "executed": false,
+  "code_changed": false,
+  "worker_or_permission_experiment": false,
+  "existing": [
+    {
+      "path": "hepta/hia_arm64_object_format.py",
+      "entry": "bind_arm64_scalar_object",
+      "lines": "156-169",
+      "scope": "Immutable <=64KiB object, <=4096-byte complete A64 text, one export, closed Mach-O MH_OBJECT or AArch64 ET_REL, no imports or relocations; no final/live binding."
+    },
+    {
+      "path": "hepta/hia_arm64_object_validation.py",
+      "entry": "_core / _validate",
+      "lines": "150-175,204-339",
+      "scope": "Primitive v8 one straight-line function, <=6 unsigned u8/u32/u64 arguments, one result, <=64 const/add/sub/mul operations. Five original fresh SMT obligations under caller/model assumptions; complete object text consumed. Original 15s default/100..60000ms configured budget, scope explicitly excludes final/live/execution."
+    },
+    {
+      "path": "hepta/hia_agent_service.py",
+      "entry": "_compile_hosted_scalar / _arm64_object_proof_inputs / _arm64_object_refinement",
+      "lines": "1723-1746,2279-2335",
+      "scope": "Full issued candidate/build/object references, exact producer selection and bytes. ARM native artifact equals the object; commands=[] and target execution=false."
+    },
+    {
+      "path": "hepta/hia_arm64_object_proof.py",
+      "entry": "check_retained / consume",
+      "lines": "340-479",
+      "scope": "Raw owner/query/solver/source identities and exact five obligations are consumed; altered final_image_checked or loaded_image_checked flags refuse. No execution capability."
+    },
+    {
+      "path": "hepta/hia_agent_service.py",
+      "entry": "_reject_hosted_execution and its callers",
+      "lines": "176-184,2412,2637,2717,2756,2791,2839",
+      "scope": "Explicit ARM selection continues to reject evaluate/adopt/rollback/acquire/invoke/release; no demonstrated unauthorized ARM dispatch."
+    },
+    {
+      "path": "tools/qualify_hia_android_arm64_scalar.py",
+      "entry": "elf_function / validate_android_observer / main",
+      "lines": "98-181,348-419",
+      "scope": "Finite qualification logic already checks object and final function text, device complete-file hash and pre/post actual text plus scalar/ABI observations. Reports actual mapping permissions unobserved. This source path builds hosted fixtures, not a production execution authorization."
+    },
+    {
+      "path": "tools/qualify_hia_macos_arm64_scalar.py",
+      "entry": "macho_function / validate_observer / main",
+      "lines": "141-250,340-395",
+      "scope": "Finite linked-function and live text/RX observations exist, but no immutable Agent final-image execution subject. No new run was observed in this review."
+    },
+    {
+      "path": "hepta/hia_safe_core_loaded.py",
+      "entry": "bind_loaded_safe_core_artifact",
+      "lines": "61-145",
+      "scope": "Existing Linux sealed-file/entry/live-RX binding is limited by x86-specific final-artifact layouts and their parsers. It cannot accept A64 merely by passing a new string."
+    }
+  ],
+  "missing_edges": [
+    "Production proof has no final artifact ref/hash, symbol extent and program-segment correspondence linked to the supplied object.",
+    "The Android qualifier's symbol-section parser does not bind that exact function file/vaddr range to the same unique RX PT_LOAD; it separately checks the ELF entry lies in some RX load. This is adequate only for its stated finite observation workflow, not a reusable arbitrary final-image authority.",
+    "No current ARM execution profile requires fresh proof, an owned actual loaded subject and pre/post code/mapping binding in the executing child.",
+    "Finite Mac/Android observer output and retained object proof are not capabilities to evaluate/adopt/invoke arbitrary Agent artifacts."
+  ],
+  "first_slice": {
+    "name": "Explicit AArch64 static linked-function binding",
+    "target": "aarch64-linux-android",
+    "format": "ELF64 ET_EXEC only, freestanding/static, existing zero-relocation scalar object domain",
+    "proposed_files": [
+      "hepta/hia_arm64_final_image.py (new immutable-byte parser/binder)",
+      "hepta/hia_arm64_linked_validation.py (new explicit profile, fresh original five obligations plus final-function binding)",
+      "tools/check_hia_arm64_linked_function.py (new read-only supplied Core/object/final CLI)",
+      "tests/test_hia_arm64_final_image.py (actual byte relation and refusal controls)",
+      "tests/test_hia_arm64_linked_validation.py (positive supplied bytes, original proof scope retained and no execution)",
+      "normal resource/source-role registration and one guide, with normal contract generation"
+    ],
+    "api": "bind_arm64_scalar_final_image(object_bytes, final_bytes, export, target) -> immutable bound function + closed binding record",
+    "required_binding": [
+      "Full immutable object and final-file SHA256/size; original closed object binder and exact export name.",
+      "ELF class/endian/machine/type, bounded complete tables, overflow-free extents and unique ordinary STT_FUNC.",
+      "Exact symbol/section address and size; function file range and virtual range correspond under one unique nonwritable RX PT_LOAD.",
+      "No overlapping/ambiguous load mappings or file/vaddr aliases for the function; no truncated/BSS function bytes.",
+      "Closed static layout rejects interpreter, dynamic loading, relocation/import-dependent HIA body and unknown accepted profile.",
+      "Every function byte equals the original independently parsed object text. Exact final-file bytes are identified; the rest of the executable is not semantically proved.",
+      "Fresh five original SMT obligations remain tied to same Core/object, source/solver and one deadline. Separate new schema encloses the old object result instead of changing its old false scope flags."
+    ],
+    "new_flags": {
+      "final_function_bytes_bound": true,
+      "whole_final_executable_semantics_proved": false,
+      "loaded_image_checked": false,
+      "execution_authority_granted": false,
+      "whole_abi_proved": false
+    },
+    "no_changes": [
+      "Existing object proof method/profile/flags",
+      "Existing ARM execution refusals",
+      "x86 LEAF_LAYOUT and loaded binder",
+      "HIA emitter semantics or old producer identities",
+      "Original proof limits, budgets and original failure evidence"
+    ],
+    "exit_conditions": [
+      "Read-only positive bindings on actual retained object+linked ELF bytes with exact producer/receipt source identity declared as input provenance only.",
+      "Fresh same-input five-obligation proof under the new profile; no wrapper/startup/kernel or target execution claim.",
+      "Harmless malformed metadata/text controls reject before authority: wrong arch/type/symbol/extent, overlapping mapping, PT_LOAD offset/address disagreement, writable/non-executable segment, duplicate symbol, dynamic/reloc input, altered object/final text, truncation and budget exhaustion.",
+      "Original object-only controls and explicit Agent execution refusals remain observed for changed source; actual gate scope listed without double-counting old results.",
+      "Normal registration/source-contract delta and exact new source are frozen before new qualification; existing 1889 results are not reused as new whole-tree qualification."
+    ]
+  },
+  "following_execution_slice": {
+    "requires": [
+      "Explicit operator-only target execution selector and closed catalog result fields",
+      "New immutable subject retaining full Store refs with kind/metadata, Core/object/final proof/producer/source identities and target",
+      "Architecture/platform-specific owned loading and actual entry mapping, with live bytes and permissions before/after HIA calls",
+      "Fresh same-child proof and exact whole supplied image/code relation within original deadline and cost accounting",
+      "Original owner/body/lease fencing, unknown termination retention and independent release/GC authority"
+    ],
+    "mac_status": "Separate Mach-O final/loader binding required; existing finite observer is reusable evidence design, not permission.",
+    "android_status": "Actual loaded mapping permissions remain an unobserved obligation in the existing Android observer. Do not infer RX from file PT_LOAD flags.",
+    "forbidden_shortcuts": [
+      "Delete _reject_hosted_execution",
+      "Treat a serialized proof or compact summary as a launcher token",
+      "Mark all final executable instructions proved from one function text equality",
+      "Reuse x86 layout by renaming an ARM object",
+      "Treat a post-call receipt as pre-call approval",
+      "Transfer old 7e/1376/1889 physical or cold results to a new source"
+    ]
+  },
+  "assumptions": [
+    "Sequential conforming host and trusted parser/model/checker/solver execution.",
+    "Caller supplies original live private aligned stack and valid LR conditions.",
+    "File-source snapshots do not establish loaded Python/native checker-memory correspondence.",
+    "ELF linkage equality for one complete function does not prove startup/observer/runtime libraries, concurrency, signals, faults, FP/SIMD, PAC or whole-platform safety."
+  ],
+  "recommended_order": [
+    "Root reviews this bounded source-chain and first-slice plan.",
+    "Implement isolated final-byte consumer and closed profile without enabling Agent execution.",
+    "Freeze and validate the new read-only consumer on actual retained bytes and meaningful refusal controls.",
+    "Plan and qualify target-child loading/authorization separately before any ARM Agent execution is admitted."
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "all_source_unchanged": true,
+  "base_head": "441980238d54075c3e9530dcbd45073c8eed7296",
+  "base_tree": "1e2dcfbe375c39d04ce4e57b581cda2bef0904b5",
+  "budget_seconds": 900,
+  "candidate_paths": [
+    "tests/test_hia_current_constructor_preparation.py",
+    "tools/hia_current_constructor_release_binding.py"
+  ],
+  "candidate_tree": "1e2dcfbe375c39d04ce4e57b581cda2bef0904b5",
+  "cleanup_seconds": 3,
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "tools/generate_hia_current_prepare_c6_source_history.py",
+        "--predecessors",
+        "/home/qq/hia-audit-38b4-20261213/cfa0-ordinary-prepare-38b4/source-history-preimages-v1",
+        "--check"
+      ],
+      "elapsed_seconds": 0.2424671659246087,
+      "process_group_terminal": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 234,
+        "sha256": "d84bb2844cd8f1cd595d6d49eef300175ecf93cf8da161bb34af9323e20d85dc"
+      },
+      "terminal": true,
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "tools/generate_hia_selfhost_contract.py",
+        "--check"
+      ],
+      "elapsed_seconds": 0.35977449268102646,
+      "process_group_terminal": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 179,
+        "sha256": "94ab148e9ebed563182cac887114900f2ef03e5b11c76e61352241a961a6fad2"
+      },
+      "terminal": true,
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_current_constructor_preparation"
+      ],
+      "elapsed_seconds": 184.03916747216135,
+      "process_group_terminal": true,
+      "returncode": 1,
+      "stderr": {
+        "bytes": 19570,
+        "sha256": "531fa4cd1747180f3e40ed0a037145063f8b147c49f01bd5bf18dbfe040bba73"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "terminal": true,
+      "timed_out": false
+    }
+  ],
+  "elapsed_seconds": 187.39397256169468,
+  "environment": {
+    "TMPDIR": "/home/qq/hia-audit-38b4-20261213/current-constructor-ndu-factory-a11-38b4/source-controls-v2/tmp"
+  },
+  "failure": "Traceback (most recent call last):\n  File \"/home/qq/hia-audit-38b4-20261213/current-constructor-ndu-factory-a11-38b4/qualify-source-controls-v2.py\", line 72, in <module>\n    stdout,stderr=run([\"/usr/bin/python3\",\"-B\",\"tools/run_hia_unittest_gate.py\",\n                  ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n     \"tests.test_hia_current_constructor_preparation\"],\"3-unittest\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qq/hia-audit-38b4-20261213/current-constructor-ndu-factory-a11-38b4/qualify-source-controls-v2.py\", line 52, in run\n    assert p.returncode==0 and not timed and row[\"process_group_terminal\"],row\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'argv': ['/usr/bin/python3', '-B', 'tools/run_hia_unittest_gate.py', 'tests.test_hia_current_constructor_preparation'], 'returncode': 1, 'timed_out': False, 'elapsed_seconds': 184.03916747216135, 'terminal': True, 'process_group_terminal': True, 'stdout': {'bytes': 0, 'sha256': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'}, 'stderr': {'bytes': 19570, 'sha256': '531fa4cd1747180f3e40ed0a037145063f8b147c49f01bd5bf18dbfe040bba73'}}\n",
+  "native_calls": 0,
+  "new_attempt_after_confirmed_no_original_processes": true,
+  "ordinary_entry_qualified": false,
+  "passed": false,
+  "prior_attempt_restarted": false,
+  "prior_attempt_status": "OWNER_LOST_RESULT_UNOBSERVABLE",
+  "prior_b7_ordinary": {
+    "elapsed_seconds": 293.08092158753425,
+    "passed": false,
+    "sha256": "1eea75d18c1225d554cfcde3625445070a132b7bda58f327727f7fa94d4ac04a"
+  },
+  "private_tmp_probe_bytes": 1048576,
+  "private_tmp_probe_sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+  "producer_qualification_transferred": false,
+  "schema": "hepta.audit.current-ndu-factory-producer-source-gate.v1",
+  "source_files": 11025,
+  "source_map": {
+    "bytes": 1395108,
+    "sha256": "4fb908e425461457111d2a3239da101b45d1334a65ba38179c5358b540ecf8d7"
+  },
+  "supervision": "Original internal 900+3 source gate, durable process supervisor, supplemental outer 930s timeout; CPU31/nice10."
+}

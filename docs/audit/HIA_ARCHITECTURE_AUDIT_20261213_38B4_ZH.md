@@ -6,7 +6,7 @@
 
 **HIA 已有独立低层语言、自有直接机器码后端和真实的有限自举。整套 core、普通交付、Worker 持久生命周期和全部目标平台尚未完成统一闭环。** Agent 可以成为优化决策的主体；形式化验证可以提供明确模型下的强保证；当前证据不能支持无条件绝对安全、全场景严格超过 Rust/C++ 或所有局域网设备通用。
 
-**源码归属：** 本次当前冷自举与安装后重建来自冻结候选 `81635e24`，正常资产及构造后继为 `25c0909d`、`cf63b21d`；当前 `main` 为 `e63949fb`。根核对的主线3,303文件中有195个 `.hepta`，候选11,025文件中有1,780个 `.hepta`；两者尚未完成语义整合。主线自己的CI通过记录与候选自举资格分别登记，不能合并宣告“main整套全HIA”。
+**源码归属：** 本次当前冷自举与安装后重建来自冻结候选 `81635e24`，正常资产及构造后继为 `25c0909d`、`cf63b21d`；当前 Hepta `main` 为 `dafd797f`，Runtime `main` 为 `441ff80c`。根核对的主线3,335文件中有201个 `.hepta`，候选11,025文件中有1,780个 `.hepta`；两者尚未完成语义整合。主线自己的CI通过记录与候选自举资格分别登记，不能合并宣告“main整套全HIA”。
 
 | 用户问题 | 审计判断 |
 | --- | --- |
@@ -24,22 +24,26 @@
 
 本节是当前状态；此前尝试和失败保留在[完整机器记录](HIA_ARCHITECTURE_AUDIT_20261213_38B4.json)及 Git 历史，不用旧版本的绿色结果替代后继验收。
 
-观察：2026-12-13 21:14 EST / 2026-12-14 02:14 UTC；主线身份最后读取于01:29 UTC。
+观察：2026-12-13 23:26 EST / 2026-12-14 04:26 UTC；两仓主线身份于04:15:52 UTC重新读取。
 
 | 工作 | 当前事实 | 下一项实际门 |
 | --- | --- | --- |
-| 完整协议4af1 / c5b / a041 | 1,146项完成、0差异；根读取8,022份案例并重算判据 | 保留已完成协议资格，不转授不同源码或完整产品 |
-| 统一原生源码81635e24 | source门66项通过；cold有60相位、19类、479,890 nodes，14检查全真，B1=B2=B3、M1≠M2=M3；整条六命令链及安装后重建已根独立读回PASS | 正常七阶段13成员也已通过；四资产后继25c090的C6来源门70项及5原件准入由执行Agent观察PASS；368实际门已通过并根读原结果；继续1830秒普通入口及默认双配置 |
-| 当前cold生成的原生租约策略 | 16项原生控制、9项helper控制通过，50次helper进程观察；根读回完整报告和源绑定 | 资格限有限原生状态机与helper，不代表真实Worker释放/GC |
-| Runtime 05205a89 | 289检查通过、实际4个Worker；ACK丢失仍观察原job，更改body拒绝；撤销新执行仍可观察旧任务 | 有限生命周期通过；原账本5条仍全部BOUND |
-| 共同启动源码9b5aff51 | 29 REA、12启动AST及normal fmt通过；实际release成功；原四配置的default两组各119/119 PASS，c703两组尚未完成 | **真实新Worker失败**：原cgroup成功捕获，但exec返回Permission denied、exit127；新lease保留，不转成已释放 |
-| cgroup与终止消费 | 27项真实cgroup控制；Python消费者26项真实kernel/native-ledger组件控制通过；FD96门完成100次恒定描述符控制 | 组件使用合成controller owner和domain终态；不替代真实Worker资格 |
-| Rust原Owner/Job桥接b1107e3 | 已推送7个Rust来源、正常REA更新、独立静态review与完整组件包；normal source controls通过 | 前两次准备因未定位审计目录的nextest而HOLD，均未编译；第三次绑定已读工具路径及三工具完整哈希，正在原冻结来源上编译两个新增控制 |
-| 主线整合、退役与回收 | 新主线Hepta有201变更路径、Runtime有18；与冻结候选分别仅1项/0项同blob；整合仍OPEN | 完成语义合并和同源资格；随后真实终态、引用转换、恢复、退役及确认目录缺席 |
+| 1889统一原生来源81635 | 原66项来源门、60相位冷链、14检查、六命令发布/安装/重建及正常13产品均通过 | 复用未变的冷域；当前普通入口和默认双配置仍待完成 |
+| C6 / B7普通入口 | cf63原368实际调用通过；60199的74项源检查通过，但普通入口在293.081秒因NDU工厂选用旧构造器失败，无timeout | A11改选既有当前构造器；原76项为74通过/2条新增错误字符串期望失败；测试后继b3ab仅修两前缀后76项全通过、0skip、154.823秒；随后仍须自己的368和1830+3普通入口 |
+| Runtime 052与9b5 | 052原289检查与4个Worker有限生命周期通过；9b5默认两组各119通过，c703/all为116通过/3失败，第四组未运行 | 9b5真实Worker捕获cgroup后exec EACCES退出127；六条lease仍BOUND，OS原因未知 |
+| 原终态桥b110 | 26项真实kernel/native-ledger组件控制通过；b110原Rust编译完成，两项新增终态控制通过 | 合成controller/domain控制不代替真实Worker释放 |
+| Runtime 64461e46 | 正常REA29项通过；c703/all编译后140项中139通过、1条旧owner源码断言失败；其余三模式未运行 | 原失败、四份完整来源map和脚本已保存，不标成四模式通过 |
+| 旧目录观察0a18ffd0 | 精确旧契约观察、原锁/原body/原job边界已实现；正常fmt、映射、REA29项通过；8个格式化文件公开字节核同 | 四模式原1800秒/模式正在运行；默认新增12/c703新增2项控制须实际通过，真实旧Worker升级未资格 |
+| ARM平台修复13763b49 | Linux21+12、Mac12项通过，无skip；原push source27/native90/formal15步骤均成功，根完整核对897,747字节原日志 | PR1305原合并检查仍运行；未提前合并，无Windows或新增ARM实机执行主张 |
+| 主线与完整整合 | Hepta主线dafd有3,335文件、201个.hepta；Runtime441ff仅更新两工作流的producer pin | 主线、1889来源及Runtime新候选未统一，生产未启用、GC未闭合 |
 
-原始结果见[本次进度与证据索引](evidence/root-review-20261214-0205-38b4/README.md)。01:29 UTC主线为Hepta `e63949fb`、Runtime `71cd458a`，全树清单分别3,303和5,365个文件。完整树清单和变更哈希对照已完成；新差异的逐项语义整合尚未完成，旧冻结资格不会自动转授主线。当前未宣告全目标闭合、生产启用或目录回收。
+原始结果见[本次进度与证据索引](evidence/root-review-20261214-0417-38b4/README.md)。[6446原件包](https://github.com/TrillionniumFoundation/hepta-runtime/tree/83f8713fbbf879bb3376cd435f5849f0f74e8119/docs/audit/evidence/runtime-typed-terminal-6446-20261214-38b4)保留14原件和完整来源map；根重读14公开文件共451,734字节。新四模式结果单独归属0a18，不覆盖旧失败。原4af1/c5b/a041完整1,146项协议资格同样保留原来源，不转授新产品。
 
-**新增主线回归：** e639的ARM对象证明adapter仍传显式子进程环境，而同树捕获接口明确只在已验收的Linux路径接受该参数，Darwin/Windows会返回 `E_CAPTURE_ENV`；跨平台owner身份还需恢复同一helper绑定。Runtime 71cd的REA登记中server及server_tests来源摘要落后于实际文件，正常再生尚未执行。主线CI通过并未覆盖这两个具体边界；修复分别在独占候选中推进。
+**主线新增能力的边界：** dafd相对e639有42路径/2提交。borrowed-write v2支持Linux x86-64单mutable buffer、u64实参/返回和单块实际store；v3扩至1–3个可达前向块、无递归调用图。原CI source27/native92步骤成功，新增writable4项和CFG5项均通过。该路径使用专用slot ABI，Python仍承担完整Core准入、模块选择和custody；没有全输入最终机器码精化证明，不等于所有Core、任意循环、通用系统ABI或1889整套整合。[限定审计](https://github.com/TrillionniumFoundation/Hepta/tree/47b5f21da62052b0d4674917eb50032127014fb8/docs/audit/evidence/main-borrowed-write-cfg-dafd797f)
+
+**原失败与未知保留：** A11首次源检查丢失监督owner，终态不可观测；确认原测试进程结束、源码未变后，在新目录按原预算重试。第二次真实终态为74通过/2条新增期望错误，生产guard不变。Runtime旧EACCES原因未确定，没有通过权限试探、重放原请求或释放旧lease使其变绿。
+
+**证据读取限制：** dafd原1.04GB CI artifact下载接口返回UNKNOWN，普通gh回退因宿主无该CLI失败；1376原994MB artifact仅登记metadata。保存完整CI日志不代表已取得完整artifact成员。
 
 ### 本次实际闭合的有限缺口
 
@@ -47,11 +51,11 @@
 
 - **当前1889冷自举：** 根完整核对260,558字节cold报告及60相位，原180+3秒限制不变；nested约87.215秒，报告wall约104.535秒。HIA/native源码域与Python作者职责仍分开登记，不能因此宣告全作者重写完成。[新cold原件](https://github.com/TrillionniumFoundation/Hepta/tree/1f43c0359987b1c0e2af33b81106f03e070f61a0/docs/audit/evidence/unified-runtime-1889-81635e24)
 
-- **主进程退出不代表整个作业退出：** 已实际观察MainPID为0而原cgroup仍populated为1。消费者在此状态拒绝；清空后才让真实HIA账本把独立测试lease从2改为3、sequence从3改为4，完整proof摘要成为原receipt，其他权限仍为false。26项组件检查通过，原五条真实业务BOUND未变；这里尚无Rust调用者或真实业务Worker资格。[候选及FD原件](https://github.com/TrillionniumFoundation/hepta-runtime/tree/2c93920165eedf4efb41f2637b3e7afbff3b5b5f/docs/audit/evidence/private-terminal-consumer-20261214-38b4)
+- **主进程退出不代表整个作业退出：** 已实际观察MainPID为0而原cgroup仍populated为1。消费者在此状态拒绝；清空后才让真实HIA账本把独立测试lease从2改为3、sequence从3改为4，完整proof摘要成为原receipt，其他权限仍为false。26项组件检查通过，原五条真实业务BOUND未变；这次26项组件运行自身不包含Rust调用者或真实业务Worker；后续b110两项已编译Rust控制单独登记。[候选及FD原件](https://github.com/TrillionniumFoundation/hepta-runtime/tree/2c93920165eedf4efb41f2637b3e7afbff3b5b5f/docs/audit/evidence/private-terminal-consumer-20261214-38b4)
 
 - **当前来源的发布、安装与重建：** 根完整读取原六命令链、外层结果与终态记录，均为正常exit0；两次335,966,164字节包及205字节回执一致，完整11,025文件来源清单未变。根没有另行下载335MB包本体。随后正常七阶段生成13成员，原结果155.059秒；四资产后继25c090的全部1,112,223字节已根读回，其余native来源未改。[整链原件](https://github.com/TrillionniumFoundation/Hepta/tree/196edc3f0827a082a5c2aa84764a745c8b0619ab/docs/audit/evidence/unified-runtime-1889-81635e24/chain-terminal)、[正常产品原件](https://github.com/TrillionniumFoundation/Hepta/tree/b1cfed97f8d17a371995e5c3a329cd4bc7922afc/docs/audit/evidence/unified-runtime-1889-81635e24/canonical-publication)
 
-- **原Owner到私有终态消费者的Rust接线：** b1107e3保留原OwnerLock和同一JobRecord，再核原请求、租约与完整终态证明；没有新增公开工具或自动GC权限。正常格式、REA生成及29项检查通过，静态独立review未发现新的权限扩张，但还未取得实际Rust编译和真实Worker消费资格。69成员组件包已公开，根只对完整压缩字节与报告独立核验，逐成员解压核验由执行Agent完成。[源码、原控制和独立review](https://github.com/TrillionniumFoundation/hepta-runtime/tree/b1107e3427144a38c5a1904c3306fe66c1d1e03e/docs/audit/evidence/private-terminal-rust-20261214-38b4)
+- **原Owner到私有终态消费者的Rust接线：** b1107e3保留原OwnerLock和同一JobRecord，再核原请求、租约与完整终态证明；没有新增公开工具或自动GC权限。正常格式、REA生成及29项检查通过，静态独立review未发现新的权限扩张，其后原编译作业已完成，两项新增Rust控制通过、2,852项在筛选范围外；真实Worker消费资格仍未取得。69成员组件包已公开，根只对完整压缩字节与报告独立核验，逐成员解压核验由执行Agent完成。[源码、原控制和独立review](https://github.com/TrillionniumFoundation/hepta-runtime/tree/b1107e3427144a38c5a1904c3306fe66c1d1e03e/docs/audit/evidence/private-terminal-rust-20261214-38b4)
 
 ### 已经完成的实质修复与验证
 
@@ -252,7 +256,7 @@ Android 的 ARM64 ABI 和平台保留寄存器需要专门适配；macOS 对象�
 
 | 优先级 | 工作 | 可验收的结束条件 |
 | --- | --- | --- |
-| P0 | 修复普通准备入口的重复完整构造 | 单 initializer 的所有权边界明确，源码/拒绝控制在原 900 秒内通过，真实普通入口在原 1,830+3 秒内完成；每次物理读取和关系检查保留 |
+| P0 | 完成当前NDU工厂与普通准备入口 | 既有单initializer与物理检查保留；修正独立工厂选择后，自己的源门、368实际调用和原1,830+3秒普通入口通过，不能转授旧物理回执 |
 | 已闭合的限定门 | 4af1 / c5b / a041完整外层协议 | 原1,146项完整通过并公开全部原件；新1889产品若改变实际主体，须取得自己的相应协议资格，不能借用本结果 |
 | P0 | 统一新来源与正常交付 | 合并已经核对的源码职责；按真实 authority 判断哪些门需重做，不把1885或1888物理回执移给新的1889来源；默认两配置、安装后自重建和所需接口各有原结果 |
 | P1 | 实际 Worker 迁移 | 持久选择记录驱动真实启动；旧 lease 固定原代，新请求用新代；原 request owner、deadline、UNKNOWN 状态和 rollback 前提跨重启一致 |
@@ -266,7 +270,7 @@ Android 的 ARM64 ABI 和平台保留寄存器需要专门适配；macOS 对象�
 
 ## 十、审计覆盖与记录规则
 
-本轮覆盖两仓的源码树、主要语言/后端/证明/Agent/Store/构建与交付入口、关联分支、实际运行和官方 CI。已核对的9ed较大原生来源有10,992个跟踪文件，A9来源有11,002个；新1889集成须取得自己的完整来源清单；root 取得未截断的完整 Git 路径/blob/mode 树，并对关键实现及相关原件做完整读取和独立复核。多次实际门还保存全仓源码前后清单。**这些不等于逐行人工审完所有历史分支、逐个重新下载全仓所有大文件或完成全仓形式化证明。**
+本轮覆盖两仓的源码树、主要语言/后端/证明/Agent/Store/构建与交付入口、关联分支、实际运行和官方 CI。已核对的9ed较大原生来源有10,992个跟踪文件；81635、cf63和A11生产来源有11,025个，B7消费者有11,027个；Runtime0a18有5,438个，均分别保留实际来源清单；root 取得未截断的完整 Git 路径/blob/mode 树，并对关键实现及相关原件做完整读取和独立复核。多次实际门还保存全仓源码前后清单。**这些不等于逐行人工审完所有历史分支、逐个重新下载全仓所有大文件或完成全仓形式化证明。**
 
 完整 SHA/Git 清单证明来源与变化范围；测试证明所列输入和条件下的结果；形式证明只覆盖其模型、主体和假设。原始失败、未知终态、未执行项目和原 skip 均保留。编写验证器、读取证据、原生执行、官方 CI 和生产部署分别记录。
 

@@ -1,0 +1,160 @@
+{
+  "schema": "hepta.audit.ordinary-factory-followup-source-review.v1",
+  "source_commit": "60199bf6b192be0a2b1e09cbd2a2f146e2b641b6",
+  "verdict": "KNOWN_BLOCKER_CONFIRMED_NO_SECOND_FACTORY_BYPASS_IDENTIFIED",
+  "reviewer": "native_backend",
+  "source_identities": [
+    {
+      "path": "tools/hia_current_constructor_release_binding.py",
+      "bytes": 93038,
+      "sha256": "c62559ab6f11a7eb94e1cf34c97d4ea298f46e16ffdb6411e0f6a83a4e1f9608",
+      "git_blob": "edf1b63e6008065ab174edf8b9dc754bbbbc8370",
+      "tool_git_matches": true
+    },
+    {
+      "path": "tools/hia_current_publication_root_binding.py",
+      "bytes": 31420,
+      "sha256": "024cf183ac722cc004f300de086c583338715b2f1f99c16c942152b34290d4ab",
+      "git_blob": "6d4c39d089c5064c6171fd9b2223b8a6c18ef4b2",
+      "tool_git_matches": true
+    },
+    {
+      "path": "tools/hia_native_final_proof_consumer_prepare.py",
+      "bytes": 60957,
+      "sha256": "74b8012ee9936412b9df869e406ec7fe9a6a92db55990ceeac41abe19ed8c96b",
+      "git_blob": "5afc800a99def7d78993403328e908f37e578f57",
+      "tool_git_matches": true
+    },
+    {
+      "path": "tools/hia_native_final_policy_prepare.py",
+      "bytes": 32661,
+      "sha256": "40bfdaf8d7e0a5d226e7bd09f0cb9437e47d41f062ccd6ba0637fd76c14227db",
+      "git_blob": "91e4f9fc66491897cf7073bdf8b9cd1c73508895",
+      "tool_git_matches": true
+    },
+    {
+      "path": "tools/hia_current_publication_policy_binding.py",
+      "bytes": 20267,
+      "sha256": "7aabc373cc1db22174eea23b3e26517752cf5e501242b199f62d33f3059c89f1",
+      "git_blob": "199a3153b882036ab84f91de1763cc9c9836e421",
+      "tool_git_matches": true
+    },
+    {
+      "path": "tools/hia_native_final_release_prepare.py",
+      "bytes": 26407,
+      "sha256": "669aee406e9a2ac8f70782c972bff60b1fcf6ad19d46ddd54559977859744e8f",
+      "git_blob": "15248188385bba97dd5d72c0c82c8a6846ae66dd",
+      "tool_git_matches": true
+    },
+    {
+      "path": "tools/hia_background_bridge_prepare.py",
+      "bytes": 5521,
+      "sha256": "1dac7468c3bc4fb86543f40c762ab5d7821a366bf6b11c80699b00c8baf64f07",
+      "git_blob": "d5b1b0bbf566286c5f4cc47f68c9dafda622f4b3",
+      "tool_git_matches": true
+    },
+    {
+      "path": "tools/hia_background_bridge_successor.py",
+      "bytes": 15182,
+      "sha256": "5d354b1c643fefa2523be12e92a0e587d443ff8f33389b7dc369995796c27700",
+      "git_blob": "f94291312f9b54dc9fb260a3ddbca06116b53a16",
+      "tool_git_matches": true
+    },
+    {
+      "path": "tools/hia_generation_composite_prepare.py",
+      "bytes": 10086,
+      "sha256": "5293ad9e42c1dacb81039e7c2161b263d3a51b48e9c8458d3ab1c656717e201c",
+      "git_blob": "f327402bf5420fc7c543fd54d30df8af9638cd87",
+      "tool_git_matches": true
+    },
+    {
+      "path": "tools/hia_background_error_status.py",
+      "bytes": 14270,
+      "sha256": "23b5bb42a8cdac0d06243990c613d32a8eb1c523879d12c0b9f15d04e74b53d4",
+      "git_blob": "b2f61033d7971bb76516aba293bad93a34d7cc59",
+      "tool_git_matches": true
+    },
+    {
+      "path": "tools/hia_borrowed_u64_release_binding.py",
+      "bytes": 12997,
+      "sha256": "a96414490ef19dcc15b0586b4625318475faa4c2f0d032b3b2ad69bbc49bd369",
+      "git_blob": "7f82e36025c595b53c0ad5de24ef09bea01b9b7c",
+      "tool_git_matches": true
+    },
+    {
+      "path": "tools/hia_background_rank_status.py",
+      "bytes": 11940,
+      "sha256": "19d182dcaff8146287039856d9de526818898876e8eb24ddc8ad416ea0b150dd",
+      "git_blob": "592ffb8c86a23337f60c60daa6f179cec63b8510",
+      "tool_git_matches": true
+    },
+    {
+      "path": "tools/hia_ndu_binding_release_successor.py",
+      "bytes": 10340,
+      "sha256": "5d12828f4402f7761e6ceef33ce689ba5b428e26dc5fd832b9408254e32fabf0",
+      "git_blob": "af12bc44df9a66e97c01ae8a15264a743ef5b030",
+      "tool_git_matches": true
+    }
+  ],
+  "scope": {
+    "read_only": true,
+    "new_tests": false,
+    "native_executed": false,
+    "ordinary_executed": false,
+    "source_modified": false,
+    "complete_whole_implementation_review": false,
+    "review_focus": "Actual ordinary preparation factory chain, the original fourteen-graph loop, and NDU loader selection. Complete source bytes were fetched and authenticated; only directly relevant functions were semantically reviewed."
+  },
+  "known_blocker": {
+    "path": "tools/hia_current_publication_root_binding.py",
+    "symbol": "view",
+    "line": 619,
+    "reason": "Namespace for the outer _sidecar_view clones original globals without the constructor-selected CurrentNduInputs. Full reader construction is a separate path and does not prove factory selection.",
+    "selected_class_source": "tools/hia_current_constructor_release_binding.py:ConstructorRebase.__init__",
+    "selection_order": "The current class must enter the private outer namespace before _current_ndu_factory creates _current_ndu_binding_view and its selected instance."
+  },
+  "actual_call_chain": [
+    "hia_native_final_proof_consumer_prepare.prepare",
+    "hia_current_constructor_release_binding.view",
+    "private hia_current_publication_policy_binding.view",
+    "private hia_current_publication_root_binding.view",
+    "private _sidecar_view",
+    "private _current_ndu_factory",
+    "private _current_ndu_binding_view",
+    "private hia_background_bridge_prepare.prepare",
+    "selected hia_background_error_status.prepare"
+  ],
+  "loop": {
+    "path": "tools/hia_background_error_status.py",
+    "symbol": "prepare",
+    "lines": [
+      211,
+      258
+    ],
+    "graphs": 14,
+    "native_executed_in_this_review": false,
+    "notes": [
+      "Complete composite and bridge AST selections preserve the original loop and assertions.",
+      "Exactly two retained.load_profile(root) calls, before and after the loop, are replaced by _current_ndu_profile(root) in the private function namespace.",
+      "_current_ndu_binding_view requires its selected loader counter to increase by exactly two and verifies in finally.",
+      "For each actual graph the selected complete bridge/composite/strict inverse precedes retained binding and the corresponding strict/composite/bridge forward chain.",
+      "No new original CurrentNduInputs class is instantiated inside this selected fourteen-graph loop."
+    ]
+  },
+  "other_entrypoints": [
+    {
+      "path": "tools/hia_native_final_proof_consumer_prepare.py",
+      "symbols": [
+        "proof_generated",
+        "compiler_admission_view",
+        "_component_view"
+      ],
+      "assessment": "These are distinct earlier/public helper domains and are not called by the ordinary prepare chain traced here. Their retained class choices are not evidence of a second ordinary-path defect and were not proposed for relaxation."
+    }
+  ],
+  "remaining": [
+    "The precise successor patch and its own source controls were not yet supplied and are not approved by this report.",
+    "Actual ordinary preparation after the fix remains necessary; this read-only call trace does not establish all later source hashes or every retained loader asset will pass.",
+    "Keep all original negative controls and the original failed B7 record."
+  ]
+}

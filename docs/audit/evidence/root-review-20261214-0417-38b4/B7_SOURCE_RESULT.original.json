@@ -1,0 +1,108 @@
+{
+  "all_source_unchanged": true,
+  "base_head": "cf63b21dcdc48d2f3b92de6e5e1d3d8c4004e3d7",
+  "base_tree": "77770533b8d51ce444314951f2b26abfeb43d37d",
+  "budget_seconds": 900,
+  "candidate_paths": [
+    "docs/hia_current_constructor_prepare_evidence/physical-current-components.json.gz",
+    "docs/hia_current_constructor_prepare_evidence/physical-manifest.json",
+    "tests/test_hia_current_publication_root_ordinary.py",
+    "tools/hia_current_constructor_physical_evidence.py"
+  ],
+  "candidate_tree": "cff04bda9583ade3e8966692775def644fee4234",
+  "cleanup_seconds": 3,
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "tools/generate_hia_current_prepare_c6_source_history.py",
+        "--predecessors",
+        "/home/qq/hia-audit-38b4-20261213/cfa0-ordinary-prepare-38b4/source-history-preimages-v1",
+        "--check"
+      ],
+      "elapsed_seconds": 0.24256391171365976,
+      "process_group_terminal": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 234,
+        "sha256": "d84bb2844cd8f1cd595d6d49eef300175ecf93cf8da161bb34af9323e20d85dc"
+      },
+      "terminal": true,
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "tools/generate_hia_selfhost_contract.py",
+        "--check"
+      ],
+      "elapsed_seconds": 0.3430202594026923,
+      "process_group_terminal": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 179,
+        "sha256": "94ab148e9ebed563182cac887114900f2ef03e5b11c76e61352241a961a6fad2"
+      },
+      "terminal": true,
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_current_publication_root_ordinary",
+        "tests.test_hia_current_constructor_preparation"
+      ],
+      "elapsed_seconds": 721.9762659687549,
+      "process_group_terminal": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 16701,
+        "sha256": "12598bb9b49ec77b1149bcddf72ac5a251f24dc6c6282c6df9cb580d2d96b9b3"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "terminal": true,
+      "timed_out": false
+    }
+  ],
+  "elapsed_seconds": 725.0020347293466,
+  "environment": {
+    "TMPDIR": "/home/qq/hia-audit-38b4-20261213/current-constructor-unified1889-consumer-b7-38b4/source-gate-v1/tmp"
+  },
+  "native_calls": 0,
+  "ordinary_entry_qualified": false,
+  "passed": true,
+  "prior_b6_result": {
+    "passed": false,
+    "sha256": "03112ec8c63342c24cd6695c70b55bf0a6073d3281e16857acffe98a6efe831c"
+  },
+  "private_tmp_probe_bytes": 1048576,
+  "private_tmp_probe_sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+  "producer_qualification_transferred": false,
+  "schema": "hepta.audit.current-c6-consumer-source-gate.v1",
+  "skipped": 0,
+  "source": "/home/qq/hia-audit-38b4-20261213/current-constructor-unified1889-consumer-b7-38b4/Hepta",
+  "source_files": 11027,
+  "source_map": {
+    "bytes": 1395405,
+    "sha256": "c033a965576f23194b3a89bc72f9b9dafd40d01e0aef5281ae65705848331875"
+  },
+  "supervision": "Original internal 900+3 source gate, durable PTY, supplemental outer 930+3 timeout; CPU31/nice10.",
+  "unit_tests": 74
+}

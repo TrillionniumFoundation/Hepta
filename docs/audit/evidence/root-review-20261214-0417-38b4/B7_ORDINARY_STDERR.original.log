@@ -1,0 +1,30 @@
+Traceback (most recent call last):
+  File "/home/qq/hia-audit-38b4-20261213/current-constructor-unified1889-consumer-b7-38b4/Hepta/tools/hia_native_final_proof_consumer_prepare.py", line 1247, in <module>
+    _canonical.main()
+    ~~~~~~~~~~~~~~~^^
+  File "/home/qq/hia-audit-38b4-20261213/current-constructor-unified1889-consumer-b7-38b4/Hepta/tools/hia_native_final_proof_consumer_prepare.py", line 1240, in main
+    result = run_borrowed(args.root, suite=args.suite) if args.suite else prepare(args.root, write=args.write)
+                                                                          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/current-constructor-unified1889-consumer-b7-38b4/Hepta/tools/hia_native_final_proof_consumer_prepare.py", line 1202, in prepare
+    result = _publication_policy_view().prepare(root, write=write)
+  File "/home/qq/hia-audit-38b4-20261213/current-constructor-unified1889-consumer-b7-38b4/Hepta/tools/hia_native_final_release_prepare.py", line 276, in prepare
+    result = binding_view().prepare(root, write=write)
+             ~~~~~~~~~~~~^^
+  File "/home/qq/hia-audit-38b4-20261213/current-constructor-unified1889-consumer-b7-38b4/Hepta/tools/hia_native_final_proof_consumer_prepare.py", line 719, in binding_view
+    return _current_ndu_binding_view(original_binding(selected_bridge))
+  File "/home/qq/hia-audit-38b4-20261213/current-constructor-unified1889-consumer-b7-38b4/Hepta/tools/hia_native_final_proof_consumer_prepare.py", line 630, in _current_ndu_binding_view
+    selected = CurrentNduInputs(ROOT)
+  File "/home/qq/hia-audit-38b4-20261213/current-constructor-unified1889-consumer-b7-38b4/Hepta/tools/hia_native_final_proof_consumer_prepare.py", line 480, in __init__
+    self.previous, self.constructor_profile = NDU_CONSTRUCTOR.predecessors(self.read)
+                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/current-constructor-unified1889-consumer-b7-38b4/Hepta/tools/hia_ndu_constructor_successor.py", line 177, in predecessors
+    previous = {name: predecessor(read(name), relation)
+                      ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/current-constructor-unified1889-consumer-b7-38b4/Hepta/tools/hia_ndu_constructor_successor.py", line 50, in predecessor
+    previous = project(raw, relation, reverse=True)
+  File "/home/qq/hia-audit-38b4-20261213/current-constructor-unified1889-consumer-b7-38b4/Hepta/tools/hia_audit_package_successor.py", line 50, in project
+    require(pin(raw) == relation[before], "complete audit manifest endpoint differs")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/current-constructor-unified1889-consumer-b7-38b4/Hepta/tools/hia_audit_package_successor.py", line 22, in require
+    raise ValueError(message)
+ValueError: complete audit manifest endpoint differs

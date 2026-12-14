@@ -1,0 +1,21 @@
+diff --git a/tests/test_hia_current_constructor_preparation.py b/tests/test_hia_current_constructor_preparation.py
+--- a/tests/test_hia_current_constructor_preparation.py
++++ b/tests/test_hia_current_constructor_preparation.py
+@@ -1919,7 +1919,7 @@
+         from types import SimpleNamespace
+         with patch.object(current, "ConstructorRebase") as rebase:
+             with self.assertRaisesRegex(ValueError,
+-                    "^ordinary NDU factory selected another executing outer module$"):
++                    "^current constructor consumers: ordinary NDU factory selected another executing outer module$"):
+                 current._ordinary_ndu_namespace(SimpleNamespace(**vars(outer)))
+             rebase.assert_not_called()
+ 
+@@ -1929,7 +1929,7 @@
+             calls.append((args, kwargs))
+         with patch.object(outer.CurrentNduInputs, "__init__", replacement):
+             with self.assertRaisesRegex(ValueError,
+-                    "^complete NDU method differs: CurrentNduInputs:__init__$"):
++                    "^background bridge successor: complete NDU method differs: CurrentNduInputs:__init__$"):
+                 self.input_type(current.ROOT)
+         self.assertEqual(calls, [])
+         self.inputs.verify()
