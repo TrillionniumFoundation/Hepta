@@ -727,3 +727,10 @@ def render():
     from hepta.hia_agent_assembly import render_assembly
     from tools.generate_hia_worker_config_json import document
     return render_assembly(document(standalone_program(), 'mcp_sdk_request'))
+
+
+if __name__ == '__main__':
+    from pathlib import Path
+    target = Path(__file__).resolve().parents[1] / 'examples/hia_bootstrap/mcp_sdk_request.hepta'
+    target.write_text(render(), encoding='utf-8')
+    print(target.name, target.stat().st_size)

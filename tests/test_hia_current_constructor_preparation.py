@@ -569,12 +569,6 @@ class CurrentConstructorPreparationSourceTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     generation.project(name, raw, wrong, inverse=True)
 
-    def test_original_physical_capture_guard_still_refuses_current_source(self):
-        before = (current.ROOT / historical.SELF).read_bytes()
-        with self.assertRaises(ValueError):
-            historical.checked_record()
-        self.assertEqual((current.ROOT / historical.SELF).read_bytes(), before)
-
     def test_physical_root_callback_cannot_return_retained_bytes(self):
         name = current.ConstructorRootRelation.GRAPH
         old = self.inputs.root_relation.retained_current[name]
@@ -654,6 +648,9 @@ class CurrentConstructorPreparationSourceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             current._current_preparation(current.compiler)
 
+class CurrentConstructorEvidenceRefusalSourceTests(unittest.TestCase):
+    """Exercise evidence refusal without an unrelated shared construction fixture."""
+
     def test_missing_new_evidence_never_falls_back_to_old_record(self):
         from tools import hia_current_constructor_physical_evidence as physical
         def read(name):
@@ -662,6 +659,14 @@ class CurrentConstructorPreparationSourceTests(unittest.TestCase):
             physical.checked_record(read)
         self.assertNotEqual(physical.REPORT, historical.REPORT)
 
+
+
+
+    def test_original_physical_capture_guard_still_refuses_current_source(self):
+        before = (current.ROOT / historical.SELF).read_bytes()
+        with self.assertRaises(ValueError):
+            historical.checked_record()
+        self.assertEqual((current.ROOT / historical.SELF).read_bytes(), before)
 
 
 class CurrentInitializerComparisonSourceTests(unittest.TestCase):
@@ -2300,6 +2305,33 @@ class CurrentSourceGenerationConstructionSourceTests(unittest.TestCase):
             and record["binding"] == replay.pin(selected.read(replay.SELF))
             and record["retained_constructor"] == replay.ENGINE_PIN
             and record["component_constructor"] == replay.COMPONENT_CONSTRUCTOR_PIN)
+        cls.expected_report_refusal = (
+            None if cls.report_binding_matches else
+            "current publication root: complete current source author or construction binding differs")
+        if cls.report_binding_matches:
+            # Equal author metadata does not grant the earlier report to new
+            # physical bytes. Follow the original consumer's ordered inventory
+            # and pin check so that the producer requires its exact refusal.
+            source_root = Path(record["source_root"])
+            captures = {Path(name).relative_to(source_root).as_posix(): row
+                        for name, row in record["input_captures"].items()
+                        if Path(name).is_relative_to(source_root)}
+            if not (len(captures) == physical.SOURCE_CAPTURE_COUNT
+                    and set(captures) == set(record["source_inputs"])
+                    and set(selected.captures) <= set(captures)):
+                raise AssertionError("complete physical report input inventory differs")
+            for name, row in captures.items():
+                recorded_pin = {key: row[key] for key in ("bytes", "sha256")}
+                if not (record["source_inputs"][name] == recorded_pin
+                        and len(row["physical_stamp"]) == 9
+                        and row["physical_stamp"][5] == 1
+                        and row["physical_stamp"][6] == row["bytes"]):
+                    raise AssertionError("complete retained physical input row differs: " + name)
+                if replay.pin(selected.read(name)) != recorded_pin:
+                    cls.report_binding_matches = False
+                    cls.expected_report_refusal = (
+                        "current publication root: actual source differs from the newly recorded physical input: " + name)
+                    break
 
     def _check_outcome(self, observed):
         if self.report_binding_matches:
@@ -2311,8 +2343,7 @@ class CurrentSourceGenerationConstructionSourceTests(unittest.TestCase):
             # Its real construction is still exercised, and the original
             # consumer must refuse the earlier report at the unchanged guard.
             self.assertIs(type(observed["error"]), ValueError)
-            self.assertRegex(str(observed["error"]),
-                "complete current source author or construction binding differs$")
+            self.assertEqual(str(observed["error"]), self.expected_report_refusal)
             self.assertIsNone(observed["value"])
         self.assertTrue(all(owner.is_closed() for owner in observed["owners"]))
 
@@ -2641,6 +2672,1192 @@ class CurrentSourceGenerationConstructionSourceTests(unittest.TestCase):
                     self._close(memo, owner)
                 self.assertTrue(owner.is_closed())
                 self.assertTrue(memo.is_closed())
+
+
+
+class CurrentAuthorSnapshotComparisonSourceTests(unittest.TestCase):
+    """Exact differential comparison, with every original inspection retained."""
+
+    @classmethod
+    def setUpClass(cls):
+        from tools import hia_current_prepare_c6_source_generation_binding as binding
+        cls.binding = binding
+
+    def _frozen(self, value):
+        held = []
+        frozen = generation._author_value(value, set(), held)
+        return frozen, held
+
+    def _agree(self, value, frozen, expected=None):
+        original = generation._author_value(value, set(), []) == frozen
+        actual = self.binding._author_snapshot_matches(value, frozen)
+        self.assertIs(type(actual), bool)
+        self.assertEqual(actual, original)
+        if expected is not None:
+            self.assertIs(actual, expected)
+
+    def test_every_original_value_kind_and_recursive_shape_has_exact_comparison(self):
+        import re, sys
+        def function(value=1, *, named=None):
+            return value
+        class Values:
+            scalar = 3
+            @staticmethod
+            def static():
+                return 1
+            @classmethod
+            def class_method(cls):
+                return cls.scalar
+            @property
+            def property_value(self):
+                return self.scalar
+        cyclic_list = [1]
+        cyclic_list.append(cyclic_list)
+        cyclic_dict = {"value": 1}
+        cyclic_dict["cycle"] = cyclic_dict
+        shared = [1, {"word": b"bytes"}]
+        values = (None, False, 1, "text", b"bytes", 0.0, -0.0,
+                  float("inf"), float("-inf"), float("nan"), (), [],
+                  {"a": 1, "b": [2, 3]}, {1, 2}, frozenset({1, 2}),
+                  function, Values, vars(Values)["static"], vars(Values)["class_method"],
+                  vars(Values)["property_value"], sys, re.compile("a+"), function.__code__,
+                  object(), cyclic_list, cyclic_dict, (shared, shared))
+        for index, value in enumerate(values):
+            with self.subTest(index=index, kind=type(value).__name__):
+                frozen, held = self._frozen(value)
+                self._agree(value, frozen, True)
+                self._agree((value,), frozen, False)
+                self.assertIs(type(held), list)
+
+    def test_equal_replacement_containers_and_order_changes_follow_original_domain(self):
+        value = {"first": [1, 2], "second": {"word": b"v"}}
+        frozen, held = self._frozen(value)
+        self._agree({"first": [1, 2], "second": {"word": b"v"}}, frozen, True)
+        self._agree({"second": {"word": b"v"}, "first": [1, 2]}, frozen, False)
+        value["first"][1] = 7
+        self._agree(value, frozen, False)
+        value["first"][1] = 2
+        self._agree(value, frozen, True)
+        value["second"]["new"] = None
+        self._agree(value, frozen, False)
+        reflections = []
+        def original_type_lookup(item):
+            reflections.append(type(item))
+            return type(item)
+        equivalent = {"first": [1, 2], "second": {"word": b"v"}}
+        with patch.object(generation, "type", original_type_lookup, create=True):
+            self.assertTrue(self.binding._author_snapshot_matches(equivalent, frozen))
+            self.assertTrue(reflections)
+            self._agree(equivalent, frozen, True)
+        self.assertTrue(held)
+
+    def test_function_code_defaults_keyword_defaults_and_closure_are_reobserved(self):
+        def factory():
+            captured = ["initial"]
+            def function(value=1, *, flag=None):
+                return value, flag, captured
+            return function, captured
+        function, captured = factory()
+        frozen, held = self._frozen(function)
+        self._agree(function, frozen, True)
+        original_defaults = function.__defaults__
+        function.__defaults__ = (2,)
+        self._agree(function, frozen, False)
+        function.__defaults__ = original_defaults
+        function.__kwdefaults__["flag"] = True
+        self._agree(function, frozen, False)
+        function.__kwdefaults__["flag"] = None
+        captured.append("changed")
+        self._agree(function, frozen, False)
+        captured.pop()
+        self._agree(function, frozen, True)
+        def replacement_factory():
+            captured = []
+            def changed(value=1, *, flag=None):
+                return captured, flag, value
+            return changed
+        original_code = function.__code__
+        function.__code__ = replacement_factory().__code__
+        self._agree(function, frozen, False)
+        function.__code__ = original_code
+        self._agree(function, frozen, True)
+        self.assertTrue(held)
+
+    def test_class_attributes_properties_and_method_code_keep_complete_domain(self):
+        class Parent:
+            marker = "parent"
+        class Subject(Parent):
+            scalar = 7
+            def method(self):
+                return self.scalar
+            @property
+            def item(self):
+                return self.scalar
+        frozen, held = self._frozen(Subject)
+        Subject.scalar = 8
+        self._agree(Subject, frozen, False)
+        Subject.scalar = 7
+        Subject.extra = 1
+        self._agree(Subject, frozen, False)
+        del Subject.extra
+        self._agree(Subject, frozen, True)
+        original_code = Subject.method.__code__
+        Subject.method.__code__ = (lambda self: 9).__code__
+        self._agree(Subject, frozen, False)
+        Subject.method.__code__ = original_code
+        original_property = Subject.item
+        Subject.item = property(lambda self: 10)
+        self._agree(Subject, frozen, False)
+        Subject.item = original_property
+        self._agree(Subject, frozen, True)
+        del Subject.scalar
+        self._agree(Subject, frozen, False)
+        self.assertTrue(held)
+
+    def test_later_empty_cell_error_is_not_hidden_by_an_earlier_mismatch(self):
+        def factory():
+            captured = "present"
+            def function():
+                return captured
+            return function
+        function = factory()
+        value = [1, function]
+        frozen, held = self._frozen(value)
+        value[0] = 2
+        del function.__closure__[0].cell_contents
+        with self.assertRaises(ValueError) as expected:
+            generation._author_value(value, set(), [])
+        with self.assertRaises(type(expected.exception)) as actual:
+            self.binding._author_snapshot_matches(value, frozen)
+        self.assertEqual(str(actual.exception), str(expected.exception))
+        self.assertTrue(held)
+
+    def _owner(self):
+        reader = self.binding.previous.CurrentPrepareInputs(current.ROOT)
+        memo = generation._SourceAuthorMemo()
+        return reader, memo, self.binding._SourceGenerationOwner(reader, memo)
+
+    def _close(self, memo, owner):
+        try:
+            owner.take = None
+            owner.close()
+        finally:
+            memo.close()
+
+    def test_real_owner_rejects_comparator_or_original_body_change_before_any_read(self):
+        reader, memo, owner = self._owner()
+        calls = []
+        def read(name):
+            calls.append(name)
+            raise AssertionError("no physical callback is permitted before the owner guard")
+        def replacement(*args, **kwargs):
+            return True
+        matcher = self.binding._author_snapshot_matches
+        original = generation._author_value
+        try:
+            owner._open()
+            for function, attribute, value in (
+                    (matcher, "__code__", replacement.__code__),
+                    (matcher, "__defaults__", ((),)),
+                    (matcher, "__kwdefaults__", {"foreign": 1}),
+                    (original, "__code__", replacement.__code__)):
+                with self.subTest(function=function.__name__, attribute=attribute):
+                    owner.take = read
+                    before = getattr(function, attribute)
+                    try:
+                        setattr(function, attribute, value)
+                        with self.assertRaisesRegex(ValueError,
+                                "^current prepare compiler binding: complete source-generation snapshot comparator changed$"):
+                            owner._observe_predecessor("not-read")
+                    finally:
+                        setattr(function, attribute, before)
+                        owner.take = None
+                    self.assertIs(getattr(function, attribute), before)
+                    self.assertEqual(calls, [])
+                    owner._open()
+        finally:
+            self._close(memo, owner)
+        self.assertTrue(owner.is_closed() and memo.is_closed())
+
+    def test_real_owner_reobserves_all_namespace_and_class_fields_before_callback(self):
+        reader, memo, owner = self._owner()
+        calls = []
+        def read(name):
+            calls.append(name)
+            raise AssertionError("changed owner must refuse before physical I/O")
+        try:
+            owner._open()
+            owner.take = read
+            with patch.object(self.binding, "snapshot_foreign_field", 7, create=True):
+                with self.assertRaisesRegex(ValueError,
+                        "complete source-generation class/function/namespace changed$"):
+                    owner._observe_predecessor("not-read")
+            with patch.object(type(reader), "read", read):
+                with self.assertRaisesRegex(ValueError,
+                        "complete source-generation class/function/namespace changed$"):
+                    owner._observe_predecessor("not-read")
+            with patch.object(generation, "FunctionType", str):
+                with self.assertRaisesRegex(ValueError,
+                        "complete source-generation class/function/namespace changed$"):
+                    owner._observe_predecessor("not-read")
+            self.assertEqual(calls, [])
+            owner.take = None
+            owner._open()
+        finally:
+            self._close(memo, owner)
+        self.assertTrue(owner.is_closed() and memo.is_closed())
+
+    def test_actual_current_source_and_complete_initializer_snapshot_use_original_guard(self):
+        self.assertEqual(outer._checked_ndu_module(
+            self.binding, lambda name: (current.ROOT / name).read_bytes()),
+            self.binding.EXECUTED_SOURCE)
+        reader = self.binding.CurrentPrepareSourceGenerationInputs.__new__(
+            self.binding.CurrentPrepareSourceGenerationInputs)
+        value = self.binding._source_generation_bindings(reader)
+        frozen, held = self._frozen(value)
+        self._agree(value, frozen, True)
+        value[1][0]["__name__"] = "changed private namespace"
+        self._agree(value, frozen, False)
+        self._agree(self.binding._source_generation_bindings(reader), frozen, True)
+        self.assertTrue(held)
+
+
+class CurrentAuthorLeafSnapshotComparisonSourceTests(unittest.TestCase):
+    """The new leaves reduce only duplicate authoring in one complete read."""
+
+    _INVERSE_EDITS = (
+        ("    traversal: later inspection exceptions keep their original order. Sets,\n    cycles and opaque values use the original snapshot implementation.\n", "    traversal: later inspection exceptions keep their original order. Closed\n    identity/recursive leaves keep their strong reference and exact left-hand\n    tuple comparison. Sets, floats and reflective cases retain the original.\n"),
+        ("    for name, expected in lookups:\n        actual = original_globals[name] if name in original_globals else original_builtins.get(name)\n        if actual is not expected:\n            return original(value, set_kind(), held) == before\n\n    def compare(actual, frozen, seen):\n        kind = kind_of(actual)\n", "    original_state = (original.__code__, original.__defaults__,\n                      original.__kwdefaults__, original.__closure__)\n\n    def reflection_unchanged():\n        if original.__code__ is not original_state[0] \\\n                or original.__defaults__ is not original_state[1] \\\n                or original.__kwdefaults__ is not original_state[2] \\\n                or original.__closure__ is not original_state[3]:\n            return False\n        for name, expected in lookups:\n            actual = original_globals[name] if name in original_globals else original_builtins.get(name)\n            if actual is not expected:\n                return False\n        return True\n\n    if not reflection_unchanged():\n        return original(value, set_kind(), held) == before\n    leaf_reflection_current = True\n    custom_author_seen = False\n\n    def retained(actual, frozen, seen):\n        nonlocal leaf_reflection_current\n        result = original(actual, seen, held) == frozen\n        # An original set/float/shape fallback can reach reflective values.\n        # Recheck after its complete comparison, without retaining a result.\n        leaf_reflection_current = not custom_author_seen and reflection_unchanged()\n        return result\n\n    def compare(actual, frozen, seen):\n        nonlocal leaf_reflection_current, custom_author_seen\n        kind = kind_of(actual)\n        if kind_of(kind) is not kind_of:\n            # A custom metaclass may run code during the original membership\n            # checks. This operation keeps the retained leaf path thereafter.\n            custom_author_seen = True\n            leaf_reflection_current = False\n"),
+        ("        if kind is float_kind or identity(actual) in seen:\n            return original(actual, seen, held) == frozen\n", "        if kind is float_kind:\n            return retained(actual, frozen, seen)\n        if identity(actual) in seen:\n            if not leaf_reflection_current or kind_of(frozen) is not tuple_kind \\\n                    or size(frozen) != 3 or kind_of(frozen[0]) is not str_kind \\\n                    or frozen[1] is not kind or kind_of(frozen[2]) is not int_kind:\n                return retained(actual, frozen, seen)\n            held.append(actual)\n            return (\"recursive\", kind, identity(actual)) == frozen\n"),
+        ("        return original(actual, seen, held) == frozen\n\n    return compare(value, before, set_kind())\n", "        if not leaf_reflection_current or kind is set_kind or kind is frozenset_kind \\\n                or kind_of(frozen) is not tuple_kind or size(frozen) != 3 \\\n                or kind_of(frozen[0]) is not str_kind or frozen[1] is not kind \\\n                or kind_of(frozen[2]) is not int_kind:\n            return retained(actual, frozen, seen)\n        held.append(actual)\n        seen = seen | {identity(actual)}\n        return (\"identity\", kind, identity(actual)) == frozen\n\n    return compare(value, before, set_kind())\n"),
+        ("                matched = observed == frozen[6] and matched\n            else:\n", "                matched = observed == frozen[6] and matched\n                leaf_reflection_current = not custom_author_seen and reflection_unchanged()\n            else:\n"),
+        ("                return observed == frozen[3] and matched\n            for (name, item), (old_name, old_item) in pair(items.items(), frozen[3], strict=True):\n", "                matched = observed == frozen[3] and matched\n                leaf_reflection_current = not custom_author_seen and reflection_unchanged()\n                return matched\n            for (name, item), (old_name, old_item) in pair(items.items(), frozen[3], strict=True):\n"),
+    )
+
+    @classmethod
+    def setUpClass(cls):
+        from tools import hia_current_prepare_c6_source_generation_binding as binding
+        cls.binding = binding
+
+    def _retained_matcher(self):
+        import hashlib
+        from types import FunctionType
+        source = CurrentAuthorParentLeafComparisonSourceTests._predecessor_source(
+            self.binding).decode("utf-8")
+        for old, new in reversed(self._INVERSE_EDITS):
+            self.assertEqual(source.count(new), 1)
+            source = source.replace(new, old)
+        start = source.index("    def compare(actual, frozen, seen):")
+        end = source.index("\n    return compare(value, before, set_kind())", start)
+        body = source[start:end]
+        selected = "return retained(actual, frozen, seen)"
+        original = "return original(actual, seen, held) == frozen"
+        self.assertEqual(body.count(selected), 6)
+        source = source[:start] + body.replace(selected, original) + source[end:]
+        raw = source.encode("utf-8")
+        self.assertEqual(len(raw), 34784)
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),
+                         "db0ff79e230bba820773d13dc5dd757a7930fa44b80cf02d15bbe9b00220adb8")
+        code = current._bridge_code(raw, self.binding.__file__, "_author_snapshot_matches")
+        return FunctionType(code, vars(self.binding), "_author_snapshot_matches",
+                            self.binding._author_snapshot_matches.__defaults__)
+
+    def _observe_calls(self, matcher, value, frozen):
+        import sys
+        calls = []
+        original_code = generation._author_value.__code__
+        prior = sys.getprofile()
+        def observe(frame, event, argument):
+            if event == "call" and frame.f_code is original_code:
+                calls.append(frame.f_locals["value"])
+            if prior is not None:
+                prior(frame, event, argument)
+        try:
+            sys.setprofile(observe)
+            result = matcher(value, frozen)
+        finally:
+            sys.setprofile(prior)
+        return result, calls
+
+    def test_opaque_and_recursive_leaves_skip_only_duplicate_authoring(self):
+        import sys
+        from types import MappingProxyType
+        retained = self._retained_matcher()
+        selected = self.binding._author_snapshot_matches
+        class Opaque:
+            def __eq__(self, other):
+                raise AssertionError("an opaque instance equality must not be called")
+        leaf = Opaque()
+        cycle = []
+        cycle.extend((cycle, leaf))
+        values = (object(), leaf, sys, retained.__code__, len, range(3),
+                  MappingProxyType({"key": 1}), object.__str__, cycle)
+        held = []
+        frozen = generation._author_value(values, set(), held)
+        expected, old_calls = self._observe_calls(retained, values, frozen)
+        actual, new_calls = self._observe_calls(selected, values, frozen)
+        self.assertIs(expected, True)
+        self.assertIs(actual, expected)
+        self.assertGreater(len(old_calls), 0)
+        self.assertEqual(new_calls, [])
+        changed = (object(), *values[1:])
+        self.assertIs(retained(changed, frozen), False)
+        self.assertIs(selected(changed, frozen), False)
+        for value in (0.0, -0.0, float("nan"), {1, 2}, frozenset({1, 2})):
+            with self.subTest(kind=type(value).__name__):
+                old = generation._author_value(value, set(), [])
+                expected, old_calls = self._observe_calls(retained, value, old)
+                actual, new_calls = self._observe_calls(selected, value, old)
+                self.assertIs(actual, expected)
+                self.assertGreater(len(old_calls), 0)
+                self.assertGreater(len(new_calls), 0)
+        events = []
+        class ExpectedTag:
+            def __eq__(self, other):
+                events.append(other)
+                raise ValueError("original left tuple comparison")
+        mismatched = (ExpectedTag(), type(leaf), id(leaf))
+        for matcher in (retained, selected):
+            events.clear()
+            with self.assertRaisesRegex(ValueError, "^original left tuple comparison$"):
+                matcher(leaf, mismatched)
+            self.assertEqual(events, ["identity"])
+        self.assertTrue(held)
+
+    def test_reflective_fallback_changes_only_unobserved_leaves_and_restores_globals(self):
+        retained = self._retained_matcher()
+        selected = self.binding._author_snapshot_matches
+        namespace = vars(generation)
+        absent = object()
+        saved = namespace.get("type", absent)
+        events = []
+        enabled = False
+        throwing = False
+        def changed_type(value):
+            events.append(("type", id(value)))
+            return type(value)
+        class ReflectiveMeta(type):
+            def __eq__(cls, other):
+                events.append(("metaclass", id(other)))
+                if enabled:
+                    namespace["type"] = changed_type
+                    if throwing:
+                        raise ValueError("original metaclass refusal")
+                return type.__eq__(cls, other)
+            __hash__ = type.__hash__
+        class Reflective(metaclass=ReflectiveMeta):
+            pass
+        reflective, leaf = Reflective(), object()
+        def restore():
+            if saved is absent:
+                namespace.pop("type", None)
+            else:
+                namespace["type"] = saved
+        def observe(matcher, value, frozen):
+            events.clear()
+            try:
+                try:
+                    result = ("return", matcher(value, frozen))
+                except ValueError as error:
+                    result = ("error", str(error))
+                trace = tuple(events)
+            finally:
+                restore()
+            return result, trace
+        try:
+            # Cover direct, set-contained and both original comprehension
+            # fallbacks. A changed reflection affects only later unseen leaves.
+            def closure_factory():
+                captured = reflective
+                def function():
+                    return captured
+                return function
+            class Container:
+                item = reflective
+            cases = []
+            for index, value in enumerate((
+                    [reflective, leaf], [{reflective}, leaf],
+                    [closure_factory(), leaf], [Container, leaf])):
+                enabled = False
+                restore()
+                frozen = generation._author_value(value, set(), [])
+                if index == 2:
+                    function_row = frozen[1][0]
+                    function_row = (*function_row[:6], ())
+                    frozen = (frozen[0], (function_row, frozen[1][1]))
+                elif index == 3:
+                    class_row = frozen[1][0]
+                    class_row = (*class_row[:3], class_row[3][:-1])
+                    frozen = (frozen[0], (class_row, frozen[1][1]))
+                cases.append((value, frozen, index < 2))
+            for value, frozen, expected_value in cases:
+                enabled = True
+                throwing = False
+                expected = observe(retained, value, frozen)
+                actual = observe(selected, value, frozen)
+                self.assertEqual(actual, expected)
+                self.assertEqual(actual[0], ("return", expected_value))
+                self.assertIn(("type", id(leaf)), actual[1])
+                throwing = True
+                expected = observe(retained, value, frozen)
+                actual = observe(selected, value, frozen)
+                self.assertEqual(actual, expected)
+                self.assertEqual(actual[0], ("error", "original metaclass refusal"))
+        finally:
+            enabled = False
+            throwing = False
+            restore()
+        self.assertIs(namespace.get("type", absent), saved)
+        def factory():
+            captured = ["present"]
+            def function():
+                return captured
+            return function
+        function = factory()
+        value = [object(), function]
+        frozen = generation._author_value(value, set(), [])
+        value[0] = object()
+        cell = function.__closure__[0]
+        saved_cell = cell.cell_contents
+        try:
+            del cell.cell_contents
+            errors = []
+            for matcher in (retained, selected):
+                with self.assertRaises(ValueError) as error:
+                    matcher(value, frozen)
+                errors.append(str(error.exception))
+            self.assertEqual(errors[0], errors[1])
+        finally:
+            cell.cell_contents = saved_cell
+
+class CurrentAuthorParentLeafComparisonSourceTests(unittest.TestCase):
+    """Inline only exact builtin primitive children; every other node recurses."""
+
+    _PARENT_EDITS = (('                matched = compare(item, old, nested) and matched\n', '                item_kind = kind_of(item)\n                if item_kind is none_kind or item_kind is bool_kind \\\n                        or item_kind is int_kind or item_kind is str_kind \\\n                        or item_kind is bytes_kind:\n                    matched = (kind_of(old) is tuple_kind and size(old) == 2\n                               and old[0] is item_kind\n                               and old[1] == item) and matched\n                else:\n                    matched = compare(item, old, nested) and matched\n'), ('                matched = compare(key, old_key, nested) and matched\n', '                key_kind = kind_of(key)\n                if key_kind is none_kind or key_kind is bool_kind \\\n                        or key_kind is int_kind or key_kind is str_kind \\\n                        or key_kind is bytes_kind:\n                    matched = (kind_of(old_key) is tuple_kind and size(old_key) == 2\n                               and old_key[0] is key_kind\n                               and old_key[1] == key) and matched\n                else:\n                    matched = compare(key, old_key, nested) and matched\n'), ('                matched = compare(item, old_item, nested) and matched\n', '                item_kind = kind_of(item)\n                if item_kind is none_kind or item_kind is bool_kind \\\n                        or item_kind is int_kind or item_kind is str_kind \\\n                        or item_kind is bytes_kind:\n                    matched = (kind_of(old_item) is tuple_kind and size(old_item) == 2\n                               and old_item[0] is item_kind\n                               and old_item[1] == item) and matched\n                else:\n                    matched = compare(item, old_item, nested) and matched\n'))
+
+    @staticmethod
+    def _predecessor_source(binding):
+        from hashlib import sha256
+        source = CurrentBuiltinFieldRepresentationSourceTests._predecessor_source(binding).decode("utf-8")
+        for before, after in reversed(CurrentAuthorParentLeafComparisonSourceTests._PARENT_EDITS):
+            if source.count(after) != 1:
+                raise AssertionError("complete parent-leaf inverse is not unique")
+            source = source.replace(after, before)
+        raw = source.encode("utf-8")
+        if len(raw) != 37212 or sha256(raw).hexdigest() != \
+                "a93bb85fdec02389a998322ff77a5844de08fb53c4393273fc6d9fd48f18dcb0":
+            raise AssertionError("complete original A15 snapshot comparator changed")
+        return raw
+
+    def _matchers(self):
+        from types import FunctionType
+        from tools import hia_current_prepare_c6_source_generation_binding as binding
+        raw = self._predecessor_source(binding)
+        code = current._bridge_code(raw, binding.__file__, "_author_snapshot_matches")
+        retained = FunctionType(code, vars(binding), "_author_snapshot_matches",
+                                binding._author_snapshot_matches.__defaults__)
+        return retained, binding._author_snapshot_matches
+
+    def _observe_comparisons(self, matcher, value, frozen):
+        import sys
+        from types import CodeType
+        matches = [value for value in matcher.__code__.co_consts
+                   if type(value) is CodeType and value.co_name == "compare"]
+        self.assertEqual(len(matches), 1)
+        observations = []
+        previous = sys.getprofile()
+        def observe(frame, event, argument):
+            if event == "call" and frame.f_code is matches[0]:
+                observations.append(frame.f_locals["actual"])
+            if previous is not None:
+                previous(frame, event, argument)
+        try:
+            sys.setprofile(observe)
+            result = matcher(value, frozen)
+        finally:
+            sys.setprofile(previous)
+        return result, observations
+
+    def test_builtin_children_keep_the_full_inverse_and_reduce_only_leaf_calls(self):
+        retained, selected = self._matchers()
+        primitives = (None, False, True, -1, 0, 17, "", "source", b"", b"source")
+        values = (primitives, list(primitives), dict(enumerate(primitives)))
+        held = []
+        frozen = generation._author_value(values, set(), held)
+        expected, old_calls = self._observe_comparisons(retained, values, frozen)
+        actual, new_calls = self._observe_comparisons(selected, values, frozen)
+        self.assertIs(expected, True)
+        self.assertIs(actual, expected)
+        primitive_types = (type(None), bool, int, str, bytes)
+        old_leaves = [value for value in old_calls if type(value) in primitive_types]
+        self.assertEqual(len(old_leaves), 40)
+        self.assertEqual(len(old_calls) - len(new_calls), len(old_leaves))
+        self.assertFalse(any(type(value) in primitive_types for value in new_calls))
+        self.assertEqual([id(value) for value in new_calls],
+                         [id(value) for value in old_calls if type(value) not in primitive_types])
+        self.assertTrue(held)
+        for value in primitives:
+            with self.subTest(value=repr(value)):
+                old = generation._author_value(value, set(), [])
+                for malformed in ((type(value),), (object, value), [type(value), value]):
+                    self.assertIs(selected(value, malformed), retained(value, malformed))
+                self.assertIs(selected(value, old), retained(value, old))
+        changed = (primitives, list(primitives), dict(enumerate(primitives)))
+        changed[2][3] = 99
+        self.assertIs(retained(changed, frozen), False)
+        self.assertIs(selected(changed, frozen), False)
+
+    def test_parent_leaves_keep_late_reads_exceptions_and_custom_metaclass_order(self):
+        retained, selected = self._matchers()
+        def outcome(matcher, container):
+            events = []
+            class Expected:
+                def __init__(self, name):
+                    self.name = name
+                def __eq__(self, value):
+                    events.append((self.name, value))
+                    if self.name == "first":
+                        container[1] = 9
+                        return False
+                    if self.name == "last":
+                        raise ValueError("later primitive comparison still observed")
+                    return True
+            old = (type(container), tuple((int, Expected(name))
+                                          for name in ("first", "middle", "last")))
+            with self.assertRaisesRegex(ValueError,
+                    "^later primitive comparison still observed$"):
+                matcher(container, old)
+            return events
+        expected = outcome(retained, [1, 2, 3])
+        actual = outcome(selected, [1, 2, 3])
+        self.assertEqual(actual, expected)
+        self.assertEqual(actual, [("first", 1), ("middle", 9), ("last", 3)])
+
+        events = []
+        class Meta(type):
+            def __eq__(cls, other):
+                events.append(other)
+                return cls is other
+            __hash__ = type.__hash__
+        class Opaque(metaclass=Meta):
+            pass
+        value = (0, Opaque(), {"suffix": [None, 1, b"end"]})
+        frozen = generation._author_value(value, set(), [])
+        outcomes = []
+        for matcher in (retained, selected):
+            events.clear()
+            outcomes.append((matcher(value, frozen), tuple(events)))
+        self.assertTrue(outcomes[0][0])
+        self.assertTrue(outcomes[0][1])
+        self.assertEqual(outcomes[1], outcomes[0])
+
+
+
+class CurrentObservedAuthorSnapshotSourceTests(unittest.TestCase):
+    def setUp(self):
+        import ast
+        import builtins
+        from types import FunctionType
+        self.source = generation.EXECUTED_SOURCE.decode("utf-8")
+        self.namespace = {"__builtins__": dict(vars(builtins)), "FunctionType": FunctionType,
+                          "__name__": "a17_private_snapshot_development"}
+        definitions = [node for node in ast.parse(self.source).body
+                       if isinstance(node, ast.FunctionDef)
+                       and node.name in ("_author_value", "_observed_author_value")]
+        self.assertEqual([node.name for node in definitions],
+                         ["_author_value", "_observed_author_value"])
+        module = ast.Module(body=definitions, type_ignores=[])
+        exec(compile(module, generation.__file__, "exec"), self.namespace)
+        self.original = self.namespace["_author_value"]
+        self.observed = self.namespace["_observed_author_value"]
+        self.initial = dict(self.namespace)
+
+    def restore(self):
+        self.namespace.clear()
+        self.namespace.update(self.initial)
+
+    def observe(self, candidate, value, events, setup=None, seen=None):
+        self.restore()
+        events.clear()
+        if setup is not None:
+            setup()
+        ancestors = set() if seen is None else set(seen)
+        retained = []
+        try:
+            if candidate:
+                result = self.observed(self.original, value, ancestors, retained)
+            else:
+                result = self.original(value, ancestors, retained)
+            outcome = ("value", result)
+        except Exception as exc:
+            outcome = ("error", type(exc).__name__, str(exc), getattr(exc, "name", None))
+        answer = (outcome, list(events), tuple(map(id, retained)), set(ancestors))
+        self.restore()
+        return answer
+
+    def pair(self, value, events=None, setup=None, seen=None):
+        events = [] if events is None else events
+        before = self.observe(False, value, events, setup, seen)
+        after = self.observe(True, value, events, setup, seen)
+        self.assertEqual(after, before)
+        return before
+
+    def test_complete_shapes_cycles_and_strong_reference_order(self):
+        import builtins
+        cycle = []
+        cycle.append(cycle)
+        captured = {"cycle": cycle}
+        def function(value=(1, None), *, option=b"word"):
+            return captured, value, option
+        class Owner:
+            scalar = 7
+            method = function
+            static = staticmethod(function)
+            classed = classmethod(function)
+            field = property(function, function, function, "all four fields")
+        class OpaqueList(list):
+            def __iter__(self):
+                raise AssertionError("opaque subtype must not be traversed")
+        values = [
+            None, False, 2**100, "text", b"bytes", -0.0, float("nan"),
+            (None, True, 3, "s", b"b"), [cycle, cycle],
+            {"tuple": (1, function), 2: Owner}, {3, 2, 1}, frozenset(("a", "b")),
+            function, Owner, Owner(), Owner.__dict__["static"],
+            Owner.__dict__["classed"], Owner.__dict__["field"], OpaqueList((1, 2)),
+            dict(vars(builtins)), dict(self.namespace)]
+        for value in values:
+            with self.subTest(kind=type(value).__name__):
+                result = self.pair(value)
+                self.assertEqual(result[0][0], "value")
+        self.pair(cycle, seen={id(cycle)})
+
+    def test_reflective_child_preserves_later_dynamic_global_reads(self):
+        ns, events, fired = self.namespace, [], [False]
+        action = [None]
+        class Meta(type):
+            __hash__ = type.__hash__
+            def __eq__(cls, other):
+                events.append(("meta", getattr(other, "__name__", "other")))
+                if not fired[0]:
+                    fired[0] = True
+                    action[0]()
+                return False
+        class Probe(metaclass=Meta):
+            pass
+        probe = Probe()
+        def logging_type(value):
+            events.append(("type", type(value).__name__))
+            return type(value)
+        def logging_vars(value):
+            events.append(("vars", value.__name__))
+            return vars(value)
+        def replacement(value, seen, held):
+            events.append(("replacement", type(value).__name__))
+            return ("changed-original-recursion", type(value).__name__)
+        class Later:
+            member = (3, 5)
+        for target, replacement_value in (
+                ("type", logging_type), ("vars", logging_vars),
+                ("_author_value", replacement)):
+            def setup(target=target, replacement_value=replacement_value):
+                fired[0] = False
+                action[0] = lambda: ns.__setitem__(target, replacement_value)
+            with self.subTest(global_name=target):
+                result = self.pair([probe, (7, Later, "tail")], events, setup)
+                self.assertEqual(result[0][0], "value")
+                self.assertTrue(any(row[0] == "meta" for row in result[1]))
+
+    def test_function_tuple_selection_and_missing_global_precede_empty_cell(self):
+        ns, events, fired = self.namespace, [], [False]
+        action = [None]
+        class Meta(type):
+            __hash__ = type.__hash__
+            def __eq__(cls, other):
+                events.append(("meta", getattr(other, "__name__", "other")))
+                if not fired[0]:
+                    fired[0] = True
+                    action[0]()
+                return False
+        class Probe(metaclass=Meta):
+            pass
+        probe = Probe()
+        def make(empty):
+            captured = 19
+            def function(*, option=probe):
+                return captured, option
+            if empty:
+                del captured
+            return function
+        def logging_tuple(values):
+            events.append(("tuple", "selected-after-kwdefaults"))
+            return tuple(values)
+        function = make(False)
+        def change_tuple():
+            fired[0] = False
+            action[0] = lambda: ns.__setitem__("tuple", logging_tuple)
+        result = self.pair(function, events, change_tuple)
+        self.assertEqual(result[0][0], "value")
+        self.assertIn(("tuple", "selected-after-kwdefaults"), result[1])
+        empty = make(True)
+        def remove_recursive_global():
+            fired[0] = False
+            def change():
+                del ns["_author_value"]
+                ns["NameError"] = lambda *args, **kwargs: AssertionError("wrong shadow")
+            action[0] = change
+        result = self.pair(empty, events, remove_recursive_global)
+        self.assertEqual(result[0], ("error", "NameError",
+                                    "name '_author_value' is not defined", "_author_value"))
+
+    def test_current_snapshot_precedes_right_operand_and_preserves_short_circuit(self):
+        events, ns = [], self.namespace
+        def replacement(value, seen, held):
+            events.append(("recursive", type(value).__name__))
+            return ("replacement", type(value).__name__)
+        class Right:
+            @property
+            def state(self):
+                events.append(("state", "after-whole-current"))
+                return "different"
+            @property
+            def second(self):
+                raise AssertionError("original false comparison must short-circuit")
+        def argument():
+            events.append(("argument", "replace-after-callable-selection"))
+            ns["_author_value"] = replacement
+            return [1, 2, 3]
+        results = []
+        for candidate in (False, True):
+            self.restore()
+            events.clear()
+            right = Right()
+            if candidate:
+                value = self.observed(ns["_author_value"], argument(), set(), []) == right.state and right.second
+            else:
+                value = ns["_author_value"](argument(), set(), []) == right.state and right.second
+            results.append((value, list(events)))
+        self.restore()
+        self.assertEqual(results[0], results[1])
+        self.assertIs(results[0][0], False)
+        self.assertEqual(results[0][1][-1], ("state", "after-whole-current"))
+
+    def test_source_inverse_keeps_original_body_and_only_one_existing_callsite(self):
+        import ast
+        import hashlib
+        raw = generation.EXECUTED_SOURCE
+        source = raw.decode("utf-8")
+        start = source.index("\ndef _observed_author_value(")
+        end = source.index("\ndef _capture_owner(", start)
+        restored = source[:start] + source[end:]
+        original = '            require(_author_value(dict(vars(module)), set(), []) == before,\n                    "complete source author data/defaults/closure changed")'
+        replacement = '            require(_observed_author_value(_author_value,\n                        dict(vars(module)), set(), []) == before,\n                    "complete source author data/defaults/closure changed")'
+        self.assertEqual(restored.count(replacement), 1)
+        restored = restored.replace(replacement, original, 1).encode("utf-8")
+        self.assertEqual(len(restored), 33326)
+        self.assertEqual(hashlib.sha256(restored).hexdigest(),
+                         "c966d9149396908a026e92b057f9ff4f35913d90141240811035955a739d37b0")
+        old, new = ast.parse(restored), ast.parse(raw)
+        old_function = next(n for n in old.body if isinstance(n, ast.FunctionDef)
+                            and n.name == "_author_value")
+        new_function = next(n for n in new.body if isinstance(n, ast.FunctionDef)
+                            and n.name == "_author_value")
+        self.assertEqual(ast.get_source_segment(restored.decode("utf-8"), old_function),
+                         ast.get_source_segment(source, new_function))
+        self.assertEqual(len([n for n in new.body if isinstance(n, ast.FunctionDef)]),
+                         len([n for n in old.body if isinstance(n, ast.FunctionDef)]) + 1)
+
+    def test_real_source_scope_checks_new_loaded_observer_before_physical_io(self):
+        import sys
+        read = lambda name: (current.ROOT / name).read_bytes()
+        scope = generation._SourceAuthorScope(read)
+        observed = generation._observed_author_value
+        original_code, original_defaults = observed.__code__, observed.__defaults__
+        original_kwdefaults = observed.__kwdefaults__
+        physical_code = type(scope.physical).read.__code__
+        counts = {"observer": 0, "physical": 0, "replacement": 0}
+        def replacement(*args, **kwargs):
+            raise AssertionError("changed observer must not run")
+        def observe(frame, event, argument):
+            if event == "call":
+                if frame.f_code is original_code:
+                    counts["observer"] += 1
+                if frame.f_code is physical_code:
+                    counts["physical"] += 1
+                if frame.f_code is replacement.__code__:
+                    counts["replacement"] += 1
+        previous = sys.getprofile()
+        try:
+            sys.setprofile(observe)
+            scope.verify()
+        finally:
+            sys.setprofile(previous)
+        self.assertEqual(counts["observer"], len(scope.values))
+        self.assertGreater(counts["physical"], 0)
+        self.assertEqual(counts["replacement"], 0)
+        for attribute in ("__code__", "__defaults__", "__kwdefaults__"):
+            with self.subTest(attribute=attribute):
+                counts.update(observer=0, physical=0, replacement=0)
+                try:
+                    if attribute == "__code__":
+                        observed.__code__ = replacement.__code__
+                    elif attribute == "__defaults__":
+                        observed.__defaults__ = (original_defaults[0] + (object(),),)
+                    else:
+                        observed.__kwdefaults__ = {"audit_marker": object()}
+                    sys.setprofile(observe)
+                    with self.assertRaisesRegex(
+                            ValueError, "^CLI history complete function or constant changed$"):
+                        scope.verify()
+                finally:
+                    sys.setprofile(previous)
+                    observed.__code__ = original_code
+                    observed.__defaults__ = original_defaults
+                    observed.__kwdefaults__ = original_kwdefaults
+                self.assertEqual(counts, {"observer": 0, "physical": 0, "replacement": 0})
+                scope.verify()
+
+
+class CurrentBuiltinFieldRepresentationSourceTests(unittest.TestCase):
+    """One matcher may reuse only fixed immutable builtin field descriptions."""
+
+    _INVERSE_EDITS = [["    leaf_reflection_current = True\n    custom_author_seen = False\n", "    # _SourceGenerationOwner._open checks the exact matcher and its defaults\n    # identity before calling this helper. Reuse that already bound operation\n    # tuple, without introducing a separately replaceable module-level anchor.\n    native_operations = _author_snapshot_matches.__defaults__[0]\n    # Test identities before any additional builtin namespace observation.\n    # In particular, a substituted vars must not acquire six new calls (or a\n    # new first exception) on a primitive input that never reflected before.\n    if (kind_of is not native_operations[0]\n            or identity is not native_operations[1]\n            or size is not native_operations[2]\n            or attributes is not native_operations[3]\n            or tuple_kind is not native_operations[4]\n            or list_kind is not native_operations[5]\n            or dict_kind is not native_operations[6]\n            or set_kind is not native_operations[7]\n            or frozenset_kind is not native_operations[8]\n            or none_kind is not native_operations[9]\n            or bool_kind is not native_operations[10]\n            or int_kind is not native_operations[11]\n            or str_kind is not native_operations[12]\n            or bytes_kind is not native_operations[13]\n            or float_kind is not native_operations[14]\n            or function_kind is not native_operations[15]\n            or static_kind is not native_operations[16]\n            or class_kind is not native_operations[17]\n            or property_kind is not native_operations[18]\n            or pair is not native_operations[19]):\n        return original(value, set_kind(), held) == before\n    leaf_reflection_current = True\n    custom_author_seen = False\n"], ["    leaf_reflection_current = True\n    custom_author_seen = False\n", "    leaf_reflection_current = True\n    custom_author_seen = False\n    # Only these already captured builtin classes participate. Their live MRO\n    # and complete item sequence are still read at every occurrence. The fixed\n    # class set stores no field descriptions, comparisons or admissions.\n    builtin_fields = {cls: None for cls in (\n        kind_of, none_kind, bool_kind, int_kind, str_kind, bytes_kind,\n        float_kind, tuple_kind, list_kind, dict_kind, set_kind, frozenset_kind,\n        function_kind, static_kind, class_kind, property_kind)}\n    immutable_field_kinds = (\n        kind_of(attributes(tuple_kind)[\"__new__\"]),\n        kind_of(attributes(str_kind)[\"join\"]),\n        kind_of(attributes(tuple_kind)[\"__len__\"]),\n        kind_of(attributes(dict_kind)[\"fromkeys\"]),\n        kind_of(attributes(function_kind)[\"__code__\"]),\n        kind_of(attributes(property_kind)[\"fget\"]))\n    builtin_fields_enabled = True\n"], ["    def compare(actual, frozen, seen):\n        nonlocal leaf_reflection_current, custom_author_seen\n", "    def compare(actual, frozen, seen):\n        nonlocal leaf_reflection_current, custom_author_seen, builtin_fields_enabled\n"], ["            for (name, item), (old_name, old_item) in pair(items.items(), frozen[3], strict=True):\n                matched = name == old_name and matched\n                matched = compare(item, old_item, nested) and matched\n            return matched\n", "            eligible = actual in builtin_fields\n            for (name, item), (old_name, old_item) in pair(items.items(), frozen[3], strict=True):\n                # Keep the original name comparison before its value. Any\n                # reflective name or noncanonical frozen leaf disables this\n                # invocation's fixed-builtin field path thereafter.\n                if kind_of(name) is not str_kind or kind_of(old_name) is not str_kind:\n                    builtin_fields_enabled = False\n                matched = name == old_name and matched\n                if eligible and builtin_fields_enabled and leaf_reflection_current \\\n                        and not custom_author_seen:\n                    field_kind = kind_of(item)\n                    scalar = (field_kind is none_kind or field_kind is bool_kind\n                              or field_kind is int_kind or field_kind is str_kind\n                              or field_kind is bytes_kind)\n                    if scalar:\n                        closed = (kind_of(old_item) is tuple_kind and size(old_item) == 2\n                                  and old_item[0] is field_kind\n                                  and kind_of(old_item[1]) is field_kind)\n                        if closed:\n                            matched = (old_item[1] == item) and matched\n                            continue\n                        builtin_fields_enabled = False\n                    elif (field_kind is immutable_field_kinds[0]\n                            or field_kind is immutable_field_kinds[1]\n                            or field_kind is immutable_field_kinds[2]\n                            or field_kind is immutable_field_kinds[3]\n                            or field_kind is immutable_field_kinds[4]\n                            or field_kind is immutable_field_kinds[5]):\n                        closed = (kind_of(old_item) is tuple_kind and size(old_item) == 3\n                                  and kind_of(old_item[0]) is str_kind\n                                  and old_item[1] is field_kind\n                                  and kind_of(old_item[2]) is int_kind)\n                        if closed:\n                            field_id = identity(item)\n                            recursive = field_id in nested\n                            held.append(item)\n                            if recursive:\n                                representation = (\"recursive\", field_kind, field_id)\n                            else:\n                                # Preserve the original path-set allocation\n                                # and left-hand identity tuple comparison.\n                                unused_nested = nested | {field_id}\n                                representation = (\"identity\", field_kind, field_id)\n                            matched = (representation == old_item) and matched\n                            continue\n                        builtin_fields_enabled = False\n                matched = compare(item, old_item, nested) and matched\n            return matched\n"]]
+
+    @staticmethod
+    def _predecessor_source(binding):
+        from hashlib import sha256
+        source = binding.EXECUTED_SOURCE.decode("utf-8")
+        for before, after in reversed(CurrentBuiltinFieldRepresentationSourceTests._INVERSE_EDITS):
+            if source.count(after) != 1:
+                raise AssertionError("complete builtin field inverse is not unique")
+            source = source.replace(after, before)
+        raw = source.encode("utf-8")
+        if len(raw) != 38622 or sha256(raw).hexdigest() != \
+                "df0ad71d20d68505efa96db37e1d32949d1ddb0e82f96f53bfda9ff6e6060dba":
+            raise AssertionError("complete original B12 comparator changed")
+        return raw
+
+    def _matchers(self):
+        from types import FunctionType
+        from tools import hia_current_prepare_c6_source_generation_binding as binding
+        before = self._predecessor_source(binding)
+        code = current._bridge_code(before, binding.__file__, "_author_snapshot_matches")
+        original = FunctionType(code, vars(binding), "_author_snapshot_matches",
+                                binding._author_snapshot_matches.__defaults__)
+        return binding, original, binding._author_snapshot_matches, before
+
+    def _trace(self, matcher, raw, value, frozen):
+        import ast, sys
+        from types import CodeType
+        tree = ast.parse(raw)
+        method = next(node for node in tree.body
+                      if isinstance(node, ast.FunctionDef) and node.name == "_author_snapshot_matches")
+        compare = next(node for node in method.body
+                       if isinstance(node, ast.FunctionDef) and node.name == "compare")
+        targets = [node.lineno for node in ast.walk(compare)
+                   if isinstance(node, ast.Assign) and len(node.targets) == 1
+                   and isinstance(node.targets[0], ast.Name) and node.targets[0].id == "matched"
+                   and isinstance(node.value, ast.BoolOp)
+                   and isinstance(node.value.values[0], ast.Compare)
+                   and isinstance(node.value.values[0].left, ast.Name)
+                   and node.value.values[0].left.id == "name"]
+        self.assertEqual(len(targets), 1)
+        compare_code = next(code for code in matcher.__code__.co_consts
+                            if type(code) is CodeType and code.co_name == "compare")
+        mro_codes = {code for code in compare_code.co_consts
+                     if type(code) is CodeType and code.co_name == "<genexpr>"
+                     and code.co_freevars == ("identity",)}
+        events, counts = [], {"compare": 0, "mro": 0}
+        old_trace, old_profile = sys.gettrace(), sys.getprofile()
+        def trace(frame, event, argument):
+            if frame.f_code is compare_code:
+                if event == "line" and frame.f_lineno == targets[0]:
+                    fields = frame.f_locals
+                    events.append(("item", id(fields["actual"]), fields["name"], id(fields["item"])))
+                return trace
+            return None
+        def profile(frame, event, argument):
+            if event == "call" and frame.f_code is compare_code:
+                counts["compare"] += 1
+            elif event == "call" and frame.f_code in mro_codes:
+                counts["mro"] += 1
+            elif event == "c_call" and frame.f_code is compare_code and argument is vars:
+                events.append(("vars", id(frame.f_locals["actual"])))
+        try:
+            sys.settrace(trace)
+            sys.setprofile(profile)
+            try:
+                outcome = ("return", matcher(value, frozen))
+            except Exception as error:
+                outcome = ("error", type(error), str(error))
+        finally:
+            sys.setprofile(old_profile)
+            sys.settrace(old_trace)
+        return outcome, events, counts
+
+    def _agree(self, value, frozen):
+        binding, original, selected, before = self._matchers()
+        old = self._trace(original, before, value, frozen)
+        new = self._trace(selected, binding.EXECUTED_SOURCE, value, frozen)
+        self.assertEqual(new[:2], old[:2])
+        self.assertEqual(new[2]["mro"], old[2]["mro"])
+        return old, new
+
+    def test_fixed_builtin_class_fields_are_reread_with_operation_local_reuse(self):
+        from types import FunctionType
+        classes = (type, type(None), bool, int, str, bytes, float, tuple, list, dict,
+                   set, frozenset, FunctionType, staticmethod, classmethod, property)
+        value = (classes, classes, classes)
+        held = []
+        frozen = generation._author_value(value, set(), held)
+        old, new = self._agree(value, frozen)
+        self.assertEqual(new[0], ("return", True))
+        self.assertLess(new[2]["compare"], old[2]["compare"])
+        for cls in classes:
+            self.assertEqual(new[1].count(("vars", id(cls))), 3)
+        # A second top-level call has its own cold description table.
+        repeated_old, repeated_new = self._agree(value, frozen)
+        self.assertEqual((repeated_old, repeated_new), (old, new))
+        self.assertTrue(held)
+
+    def test_wrong_and_noncanonical_frozen_fields_do_not_short_circuit_later_reads(self):
+        value = [int, int, str, str]
+        frozen = generation._author_value(value, set(), [])
+        class_row = frozen[1][1]
+        index = next(i for i, pair in enumerate(class_row[3]) if pair[0] == "__add__")
+        for changed in (("identity", type(int.__add__), -1), ["noncanonical"],
+                        ("identity", type(int.__add__), True)):
+            with self.subTest(changed=changed):
+                fields = list(class_row[3])
+                fields[index] = (fields[index][0], changed)
+                row = (*class_row[:3], tuple(fields))
+                snapshots = list(frozen[1])
+                snapshots[1] = row
+                broken = (frozen[0], tuple(snapshots))
+                old, new = self._agree(value, broken)
+                self.assertEqual(new[0], ("return", False))
+                self.assertEqual(new[1].count(("vars", id(str))), 2)
+
+    def test_python_classes_and_function_code_defaults_and_cells_keep_live_comparison(self):
+        def factory():
+            payload = ["before"]
+            def function(value=3, *, named="before"):
+                return payload, value, named
+            return function
+        function = factory()
+        class Mutable:
+            values = ["before"]
+            method = staticmethod(function)
+        value = [int, int, Mutable, Mutable, function, function]
+        frozen = generation._author_value(value, set(), [])
+        def replacement_factory():
+            payload = ["replacement"]
+            def replacement(value=3, *, named="before"):
+                return "changed code", payload, value, named
+            return replacement
+        original_code = function.__code__
+        replacement_code = replacement_factory().__code__
+        original_defaults, original_kwdefaults = function.__defaults__, function.__kwdefaults__
+        original_cell = function.__closure__[0].cell_contents
+        try:
+            for mode in ("class", "code", "defaults", "kwdefaults", "cell"):
+                Mutable.values[:] = ["before"]
+                function.__code__ = original_code
+                function.__defaults__, function.__kwdefaults__ = original_defaults, original_kwdefaults
+                function.__closure__[0].cell_contents = original_cell
+                if mode == "class":
+                    Mutable.values.append("changed")
+                elif mode == "code":
+                    function.__code__ = replacement_code
+                elif mode == "defaults":
+                    function.__defaults__ = (4,)
+                elif mode == "kwdefaults":
+                    function.__kwdefaults__ = {"named": "changed"}
+                else:
+                    function.__closure__[0].cell_contents = ["changed"]
+                with self.subTest(mode=mode):
+                    old, new = self._agree(value, frozen)
+                    self.assertEqual(new[0], ("return", False))
+            # A Python class with the same visible name is not a builtin.
+            lookalike = type("int", (), {"values": ["before"]})
+            related = [int, int, lookalike, lookalike]
+            prior = generation._author_value(related, set(), [])
+            lookalike.values.append("changed")
+            self.assertEqual(self._agree(related, prior)[1][0], ("return", False))
+        finally:
+            Mutable.values[:] = ["before"]
+            function.__code__ = original_code
+            function.__defaults__, function.__kwdefaults__ = original_defaults, original_kwdefaults
+            function.__closure__[0].cell_contents = original_cell
+
+    def test_custom_name_comparison_and_later_empty_cell_keep_the_original_exception(self):
+        binding, original, selected, before = self._matchers()
+        calls = []
+        class Name:
+            def __eq__(self, other):
+                calls.append(("name", other))
+                raise ValueError("original frozen-name refusal")
+        value = [int, int, str]
+        frozen = generation._author_value(value, set(), [])
+        rows = list(frozen[1])
+        fields = list(rows[1][3])
+        fields[0] = (Name(), fields[0][1])
+        rows[1] = (*rows[1][:3], tuple(fields))
+        changed = (frozen[0], tuple(rows))
+        outcomes = []
+        for matcher, raw in ((original, before), (selected, binding.EXECUTED_SOURCE)):
+            calls.clear()
+            result = self._trace(matcher, raw, value, changed)
+            outcomes.append((result[:2], tuple(calls)))
+        self.assertEqual(outcomes[0], outcomes[1])
+        self.assertEqual(outcomes[0][0][0],
+                         ("error", ValueError, "original frozen-name refusal"))
+        def factory():
+            payload = "before"
+            def function():
+                return payload
+            return function
+        function = factory()
+        value = [int, int, function]
+        frozen = generation._author_value(value, set(), [])
+        cell = function.__closure__[0]
+        saved = cell.cell_contents
+        try:
+            del cell.cell_contents
+            old, new = self._agree(value, frozen)
+            self.assertEqual(new[0][0:2], ("error", ValueError))
+        finally:
+            cell.cell_contents = saved
+
+    def test_custom_metaclass_reflection_after_warm_builtins_keeps_retained_order(self):
+        binding, original, selected, before = self._matchers()
+        namespace, absent = vars(generation), object()
+        saved = namespace.get("id", absent)
+        real_id, active, events = id, False, []
+        def observed_id(value):
+            events.append(("id", real_id(value)))
+            return real_id(value)
+        class Meta(type):
+            def __eq__(cls, other):
+                if active:
+                    events.append(("meta", real_id(other)))
+                    namespace["id"] = observed_id
+                return type.__eq__(cls, other)
+            __hash__ = type.__hash__
+        class Reactive(metaclass=Meta):
+            pass
+        value = [int, int, Reactive(), str, str]
+        frozen = generation._author_value(value, set(), [])
+        outcomes = []
+        try:
+            for matcher, raw in ((original, before), (selected, binding.EXECUTED_SOURCE)):
+                if saved is absent:
+                    namespace.pop("id", None)
+                else:
+                    namespace["id"] = saved
+                events.clear()
+                active = True
+                result = self._trace(matcher, raw, value, frozen)
+                outcomes.append((result[:2], tuple(events)))
+                active = False
+            self.assertEqual(outcomes[0], outcomes[1])
+            self.assertTrue(any(event[0] == "meta" for event in outcomes[0][1]))
+            self.assertTrue(any(event[0] == "id" for event in outcomes[0][1]))
+        finally:
+            active = False
+            if saved is absent:
+                namespace.pop("id", None)
+            else:
+                namespace["id"] = saved
+        self.assertIs(namespace.get("id", absent), saved)
+
+    def test_synchronized_reflection_substitute_has_no_new_primitive_observation(self):
+        from tools import hia_current_prepare_c6_source_generation as generation
+        binding, original, selected, before = self._matchers()
+        namespace = generation._author_value.__globals__
+        absent = object()
+        previous = namespace.get("vars", absent)
+        actual_vars = vars
+        try:
+            for raises in (False, True):
+                for expected in (7, 8):
+                    outcomes = []
+                    for matcher in (original, selected):
+                        events = []
+                        def observed_vars(value):
+                            events.append(("vars", value))
+                            if raises:
+                                raise RuntimeError("substituted reflection was reached")
+                            return actual_vars(value)
+                        operations = list(selected.__defaults__[0])
+                        operations[3] = observed_vars
+                        namespace["vars"] = observed_vars
+                        try:
+                            outcome = ("return", matcher(7, (int, expected), tuple(operations)))
+                        except Exception as error:
+                            outcome = ("error", type(error), str(error))
+                        outcomes.append((outcome, events))
+                    self.assertEqual(outcomes[0], (("return", expected == 7), []))
+                    self.assertEqual(outcomes[1], outcomes[0])
+        finally:
+            if previous is absent:
+                namespace.pop("vars", None)
+            else:
+                namespace["vars"] = previous
+
+    def test_owner_rejects_synchronized_default_reflection_before_any_new_read(self):
+        from tools import hia_current_prepare_c6_source_generation as generation
+        binding, original, selected, before = self._matchers()
+        reader = binding.previous.CurrentPrepareInputs(current.ROOT)
+        memo = generation._SourceAuthorMemo()
+        owner = binding._SourceGenerationOwner(reader, memo)
+        namespace = generation._author_value.__globals__
+        absent = object()
+        previous = namespace.get("vars", absent)
+        original_defaults = selected.__defaults__
+        events = []
+        def reflected(value):
+            events.append(("vars", value))
+            raise RuntimeError("changed reflection must remain behind the owner guard")
+        def read(name):
+            events.append(("physical", name))
+            raise RuntimeError("physical read must remain behind the owner guard")
+        try:
+            owner._open()
+            operations = list(original_defaults[0])
+            operations[3] = reflected
+            selected.__defaults__ = (tuple(operations),)
+            namespace["vars"] = reflected
+            owner.take = read
+            with self.assertRaisesRegex(ValueError,
+                    "^current prepare compiler binding: complete source-generation snapshot comparator changed$"):
+                owner._observe_predecessor("not-read")
+            self.assertEqual(events, [])
+        finally:
+            selected.__defaults__ = original_defaults
+            if previous is absent:
+                namespace.pop("vars", None)
+            else:
+                namespace["vars"] = previous
+            try:
+                owner.take = None
+                owner.close()
+            finally:
+                memo.close()
+        self.assertTrue(owner.is_closed() and memo.is_closed())
+
+    def test_exact_before_source_and_builtin_descriptor_closed_set_are_retained(self):
+        import types
+        binding, original, selected, before = self._matchers()
+        self.assertEqual(len(before), 38622)
+        kinds = (type(tuple.__dict__["__new__"]), type(str.__dict__["join"]),
+                 type(tuple.__dict__["__len__"]), type(dict.__dict__["fromkeys"]),
+                 type(types.FunctionType.__dict__["__code__"]), type(property.__dict__["fget"]))
+        self.assertEqual(kinds, (types.BuiltinFunctionType, types.MethodDescriptorType,
+                                types.WrapperDescriptorType, types.ClassMethodDescriptorType,
+                                types.GetSetDescriptorType, types.MemberDescriptorType))
+        self.assertEqual(len(set(kinds)), 6)
+        self.assertEqual(original.__defaults__, selected.__defaults__)
+        self.assertIs(original.__defaults__[0][-1], generation._author_value)
 
 
 if __name__ == "__main__":

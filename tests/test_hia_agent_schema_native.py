@@ -253,6 +253,877 @@ class AgentSchemaSourceTests(unittest.TestCase):
                          render_assembly(document(source_program(), 'agent_inspection')))
 
 
+    _NULL_LITERAL_BEFORE = "            values = [schema['const']] if 'const' in schema else schema['enum']\n            symbols = [self.symbol(self.symbols, text) for text in values]\n            if kind != 'string':\n                reject('get(w, node) != 4')\n            add('value = value_symbol(w, get(w, node + 24), get(w, node + 32))')\n            reject(' and '.join(f'value != {n}' for n in symbols))"
+    _NULL_LITERAL_AFTER = "            if 'const' in schema and schema['const'] is None:\n                reject('get(w, node) != 0')\n            else:\n                values = [schema['const']] if 'const' in schema else schema['enum']\n                symbols = [self.symbol(self.symbols, text) for text in values]\n                if kind != 'string':\n                    reject('get(w, node) != 4')\n                add('value = value_symbol(w, get(w, node + 24), get(w, node + 32))')\n                reject(' and '.join(f'value != {n}' for n in symbols))"
+
+    def _null_literal_original_author(self):
+        """Load only the exact predecessor reconstructed from this one reviewed hunk."""
+        from types import SimpleNamespace
+        from tools import generate_hia_agent_schema as author
+        raw = Path(author.__file__).read_bytes()
+        old, new = self._NULL_LITERAL_BEFORE.encode(), self._NULL_LITERAL_AFTER.encode()
+        self.assertEqual(raw.count(new), 1)
+        baseline = self._sharing_original_author().__baseline_source__
+        self.assertEqual(sha256(baseline.replace(new, old, 1)).hexdigest(),
+                         'fe657a20878e981dd00face95a2b2b9be613954f9374889d3a8d1dabd68318eb')
+        original = raw.replace(new, old, 1)
+        self.assertEqual(sha256(original).hexdigest(),
+                         'c5041cceff132ae8254ff36b2e2255468cd179de5ceabcdc9c6570a267fcbf0e')
+        self.assertEqual(original.replace(old, new, 1), raw)
+        namespace = {'__name__': '_hia_agent_schema_fixed_const_null_baseline',
+                     '__file__': author.__file__}
+        exec(compile(original, author.__file__, 'exec'), namespace)
+        return SimpleNamespace(**namespace)
+
+    @staticmethod
+    def _null_literal_schema(value_schema):
+        return {'type': 'object',
+                'properties': {'tag': {'const': 'null-literal-control'},
+                               'value': value_schema},
+                'required': ['tag', 'value'], 'additionalProperties': False}
+
+    def _null_literal_program(self, schema, author=None):
+        from hepta.hia_agent_assembly import assemble_program, render_assembly
+        if author is None:
+            from tools import generate_hia_agent_schema as author
+        raw = json.dumps({'tools': [{'name': 'literal_control', 'inputSchema': schema}]},
+                         sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+        document = author.document(raw)
+        assembly = render_assembly(document).encode()
+        return assemble_program(assembly), sha256(raw).hexdigest(), assembly
+
+    def _null_literal_invoke(self, checked, pin, value):
+        from hepta.hia_json_decode_native import arena_sizes
+        from hepta.hia_program_runtime import _Machine, _Owner, _View
+        raw = json.dumps(value, sort_keys=True, separators=(',', ':'),
+                         allow_nan=False).encode()
+        arena_size, parser_size = arena_sizes(len(raw), 262144, 128)
+        arena = bytearray(max(128, arena_size) + 8192)
+        struct.pack_into('<Q64s', arena, 0, 1, pin.encode('ascii'))
+        owners = (_Owner(-1, bytearray(raw)), _Owner(-2, bytearray(parser_size)),
+                  _Owner(-3, arena))
+        machine = _Machine(checked, 10000000, 16 << 20, None, 128)
+        result = machine.invoke(checked.as_dict()['functions'][0], [
+            _View(owners[0], False), _View(owners[1], True),
+            _View(owners[2], True)])[0]
+        self.assertEqual(bytes(owners[0].data), raw)
+        self.assertIn(result, (0, 1))
+        return result
+
+    @staticmethod
+    def _null_literal_values():
+        return (None, False, True, 0, 1, -1, 0.0, 1.5, '', 'null', 'allowed',
+                [], [None], {}, {'value': None})
+
+    def test_null_literal_actual_core_vm_accepts_only_json_null(self):
+        from jsonschema import Draft202012Validator
+        schema = self._null_literal_schema({'const': None})
+        checked, pin, _ = self._null_literal_program(schema)
+        cases = [{'tag': 'null-literal-control', 'value': value}
+                 for value in self._null_literal_values()]
+        cases += [None, [], {}, {'tag': 'null-literal-control'}, {'value': None},
+                  {'tag': 'changed', 'value': None},
+                  {'tag': 'null-literal-control', 'value': None, 'extra': None}]
+        rows = []
+        for value in cases:
+            expected = Draft202012Validator(schema).is_valid(value)
+            with self.subTest(value=value):
+                result = self._null_literal_invoke(checked, pin, value)
+                self.assertEqual(result == 0, expected)
+            rows.append({'value': value, 'expected': expected, 'result': result})
+        self.assertEqual(sum(row['expected'] for row in rows), 1)
+        print(json.dumps({'const_null_core_vm': rows}, sort_keys=True))
+
+    def test_null_literal_type_and_combinator_intersections_match_actual_vm(self):
+        from jsonschema import Draft202012Validator
+        shapes = (
+            {'type': 'null', 'const': None},
+            {'type': 'string', 'const': None},
+            {'anyOf': [{'const': None}, {'const': 'allowed'}]},
+            {'oneOf': [{'const': None}, {'type': 'null'}]},
+            {'allOf': [{'const': None}, {'not': {'const': 'forbidden'}}]},
+            {'if': {'const': None}, 'then': {'type': 'null'},
+             'else': {'const': 'allowed'}},
+        )
+        rows = []
+        for number, shape in enumerate(shapes):
+            schema = self._null_literal_schema(shape)
+            checked, pin, _ = self._null_literal_program(schema)
+            for value in self._null_literal_values():
+                body = {'tag': 'null-literal-control', 'value': value}
+                expected = Draft202012Validator(schema).is_valid(body)
+                with self.subTest(shape=shape, value=value):
+                    result = self._null_literal_invoke(checked, pin, body)
+                    self.assertEqual(result == 0, expected)
+                rows.append({'shape': number, 'value': value,
+                             'expected': expected, 'result': result})
+        self.assertEqual(len(rows), 90)
+        print(json.dumps({'const_null_intersection_core_vm': rows}, sort_keys=True))
+
+    def test_null_literal_bool_and_string_paths_keep_original_bytes_and_vm_results(self):
+        from jsonschema import Draft202012Validator
+        original = self._null_literal_original_author()
+        rows = []
+        for constant in (False, True, 'null'):
+            schema = self._null_literal_schema({'const': constant})
+            checked, pin, actual = self._null_literal_program(schema)
+            _, old_pin, baseline = self._null_literal_program(schema, original)
+            self.assertEqual((pin, actual), (old_pin, baseline))
+            for value in self._null_literal_values():
+                body = {'tag': 'null-literal-control', 'value': value}
+                expected = Draft202012Validator(schema).is_valid(body)
+                with self.subTest(constant=constant, value=value):
+                    result = self._null_literal_invoke(checked, pin, body)
+                    self.assertEqual(result == 0, expected)
+                rows.append({'constant': constant, 'value': value,
+                             'expected': expected, 'result': result})
+        self.assertEqual(len(rows), 45)
+        print(json.dumps({'retained_const_core_vm': rows}, sort_keys=True))
+
+    def test_null_literal_does_not_admit_mixed_enums_or_other_unsupported_literals(self):
+        from tools import generate_hia_agent_schema as author
+        original = self._null_literal_original_author()
+        refused = (
+            {'enum': [None]}, {'enum': ['allowed', None]},
+            {'enum': [False]}, {'enum': ['allowed', 0]},
+            {'const': None, 'enum': [None]},
+            {'const': None, 'enum': ['allowed']},
+            {'const': 0}, {'const': 1}, {'const': 1.0}, {'const': []},
+            {'const': {}}, {'const': ''}, {'const': 'café'},
+            {'const': None, 'unknown_schema_keyword': True},
+        )
+        for schema in refused:
+            with self.subTest(schema=schema):
+                with self.assertRaises(ValueError) as previous:
+                    original.Catalog().add(schema)
+                with self.assertRaises(ValueError) as current:
+                    author.Catalog().add(schema)
+                self.assertEqual(str(current.exception), str(previous.exception))
+
+    def test_null_literal_current_catalog_locations_are_exact_and_closed(self):
+        from hepta.hia_agent_contract_profile import installed_contract_profile
+        from tools import generate_hia_agent_schema as author
+        raw = author.CATALOG.read_bytes()
+        profile = installed_contract_profile()
+        expected_sha = {
+            'native-c703-v1': '5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68',
+            'agent-extended-v1': 'ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29',
+        }
+        self.assertIn(profile, expected_sha)
+        self.assertEqual(sha256(raw).hexdigest(), expected_sha[profile])
+        paths = []
+        def visit(value, path):
+            if type(value) is dict:
+                if 'const' in value and value['const'] is None:
+                    paths.append(path + '/const')
+                for key, child in value.items():
+                    visit(child, path + '/' + key)
+            elif type(value) is list:
+                for index, child in enumerate(value):
+                    visit(child, path + '/' + str(index))
+        visit(json.loads(raw), '')
+        base = '/tools/6/outputSchema/properties/result/allOf/0/'
+        expected = sorted(
+            base + branch + '/properties/subject/properties/' + field + '/const'
+            for branch in ('then/properties/checks/items',
+                           'else/allOf/6/then/properties/checks/items/oneOf/1')
+            for field in ('base_program', 'base_core_sha256'))
+        self.assertEqual(sorted(paths), expected if profile == 'agent-extended-v1' else [])
+        print(json.dumps({'fixed_profile': profile, 'const_null_paths': sorted(paths)},
+                         sort_keys=True))
+
+    def test_null_literal_complete_documents_preserve_original_applicable_outputs(self):
+        from hepta.hia_agent_assembly import render_assembly
+        from hepta.hia_agent_contract_profile import installed_contract_profile
+        from tools import generate_hia_agent_schema as author
+        original = self._null_literal_original_author()
+        profile = installed_contract_profile()
+        self.assertIn(profile, ('native-c703-v1', 'agent-extended-v1'))
+        rows = []
+        for role in ('input', 'response', 'verify', 'payload', 'plan'):
+            document = author.document(profile=role)
+            current = render_assembly(document).encode()
+            if profile == 'agent-extended-v1' and role == 'verify':
+                with self.assertRaisesRegex(ValueError, 'unsupported catalog literal: None'):
+                    original.document(profile=role)
+                original_equal = False
+            else:
+                baseline = render_assembly(original.document(profile=role)).encode()
+                self.assertEqual(current, baseline)
+                original_equal = True
+            rows.append({'role': role, 'bytes': len(current),
+                         'sha256': sha256(current).hexdigest(),
+                         'functions': len(document['functions']),
+                         'blocks': sum(len(function['blocks'])
+                                       for function in document['functions']),
+                         'operations': sum(len(block['ops'])
+                                           for function in document['functions']
+                                           for block in function['blocks']),
+                         'original_full_bytes_equal': original_equal})
+        self.assertEqual(sum(row['original_full_bytes_equal'] for row in rows),
+                         5 if profile == 'native-c703-v1' else 4)
+        print(json.dumps({'fixed_profile': profile, 'normal_schema_documents': rows,
+                          'native_execution_qualification': False}, sort_keys=True))
+
+
+    _DISCOVERY_ALIAS_IMPORT = 'from hepta.hia_agent_contract_profile import EXTENDED, NATIVE_C703, installed_contract_profile\n'
+    _DISCOVERY_ALIAS_BODY = "    profile = installed_contract_profile()\n    if profile == NATIVE_C703:\n        table = pack_catalog_recipes(recipes)\n    elif profile == EXTENDED:\n        # The plan resource body already occurs in the earlier plan profile.\n        # Declare only that one shared span; keep every recipe and its order.\n        recipes = [tuple(recipe) for recipe in recipes]\n        parent = recipes[len(documents) + PROFILE_NAMES.index('plan')]\n        child = recipes[len(documents) + profile_count + DISCOVERY_RESOURCE_NAMES.index('plan_schema')]\n        if len(parent) != 1 or len(child) != 3 or child[0] != b'{' or child[2] != b'}':\n            raise ValueError('extended plan discovery recipes have changed shape')\n        at = parent[0].find(child[1])\n        if at < 0 or parent[0].find(child[1], at + 1) != -1:\n            raise ValueError('extended plan resource is not one unique profile span')\n        table = pack_catalog_recipes(recipes, shared_piece=(child[1], parent[0], at))\n    else:\n        raise ValueError('unsupported fixed discovery contract profile')\n"
+
+    def _discovery_alias_inputs(self):
+        from tools import generate_hia_agent_discovery as author
+        from hepta.hia_agent_store import wire
+        documents = [*(author.opcode_catalog(schema) for schema in author.PRIMITIVE_PROFILES),
+                     author.schema_registry()]
+        resources = HIAAgentService._reference_resource_documents()
+        self.assertEqual(tuple(resources), author.DISCOVERY_RESOURCE_NAMES)
+        templates = [tuple(parts) for parts in author.profile_templates()]
+        self.assertEqual(len(templates), author.PROFILE_RECIPE_COUNT)
+        recipes = [*(tuple(author.canonical_parts(value)) for value in documents), *templates,
+                   *(tuple(author.canonical_parts(value)) for value in resources.values())]
+        expected = [*(wire(value) for value in documents),
+                    *(b''.join(parts) for parts in templates),
+                    *(wire(value) for value in resources.values())]
+        self.assertEqual(len(recipes), 27)
+        self.assertEqual([b''.join(parts) for parts in recipes], expected)
+        parent_index = len(documents) + author.PROFILE_NAMES.index('plan')
+        child_index = (len(documents) + author.PROFILE_RECIPE_COUNT
+                       + author.DISCOVERY_RESOURCE_NAMES.index('plan_schema'))
+        self.assertLess(parent_index, child_index)
+        parent, = recipes[parent_index]
+        opening, child, closing = recipes[child_index]
+        self.assertEqual((opening, closing), (b'{', b'}'))
+        self.assertEqual(len(child), 4303)
+        at = parent.find(child)
+        self.assertGreaterEqual(at, 0)
+        self.assertEqual(parent.find(child, at + 1), -1)
+        return author, recipes, expected, (child, parent, at), parent_index, child_index
+
+    def _discovery_alias_decode(self, table, count=27):
+        base, = struct.unpack_from('<I', table)
+        header = 4 + 12 * count
+        self.assertLessEqual(header, base)
+        self.assertLessEqual(base, len(table))
+        rows = []
+        for index in range(count):
+            relative, length, size = struct.unpack_from('<III', table, 4 + 12 * index)
+            start = header + relative
+            self.assertGreater(length, 0)
+            self.assertLessEqual(start + 8 * length, base)
+            pieces = []
+            for piece_index in range(length):
+                offset, extent = struct.unpack_from('<II', table, start + 8 * piece_index)
+                self.assertLessEqual(offset + extent, len(table) - base)
+                pieces.append(table[base + offset:base + offset + extent])
+            self.assertEqual(sum(map(len, pieces)), size)
+            rows.append(tuple(pieces))
+        return rows
+
+    def _discovery_alias_original_author(self):
+        from types import SimpleNamespace
+        from tools import generate_hia_agent_discovery as author
+        raw = Path(author.__file__).read_bytes()
+        added_import = self._DISCOVERY_ALIAS_IMPORT.encode()
+        added_body = self._DISCOVERY_ALIAS_BODY.encode()
+        self.assertEqual(raw.count(added_import), 1)
+        self.assertEqual(raw.count(added_body), 1)
+        original = raw.replace(added_import, b'', 1).replace(
+            added_body, b'    table = pack_catalog_recipes(recipes)\n', 1)
+        self.assertEqual(sha256(original).hexdigest(),
+                         '5e5cf258941090db15d09d08098e554c756a40b13a822ebdf974a8d921fcca7e')
+        restored = original.replace(b'from hepta.hia_agent_contract import catalog, validate\n',
+                                    b'from hepta.hia_agent_contract import catalog, validate\n'
+                                    + added_import, 1)
+        restored = restored.replace(b'    table = pack_catalog_recipes(recipes)\n', added_body, 1)
+        self.assertEqual(restored, raw)
+        namespace = {'__name__': '_hia_discovery_exact_alias_predecessor', '__file__': author.__file__}
+        exec(compile(original, author.__file__, 'exec'), namespace)
+        return SimpleNamespace(**namespace)
+
+    def _discovery_alias_program(self):
+        import ast
+        from hepta.hia_agent_assembly import (
+            MAX_BLOCKS, MAX_FUNCTIONS, MAX_OPERATIONS, assemble_program, render_assembly,
+        )
+        from tools import generate_hia_agent_discovery as author
+        packed, seeded = [], []
+        real_pack, real_seed = author.pack_catalog_recipes, author.pack_seed
+
+        def capture_pack(documents, **kwargs):
+            raw = real_pack(documents, **kwargs)
+            packed.append((raw, kwargs))
+            return raw
+
+        def capture_seed(table, *, history=1):
+            self.assertEqual(history, 1024)
+            raw = real_seed(table, history=history)
+            seeded.append(raw)
+            return raw
+
+        with (patch.object(author, 'pack_catalog_recipes', side_effect=capture_pack),
+              patch.object(author, 'pack_seed', side_effect=capture_seed)):
+            source = author.source_program()
+        self.assertEqual(len(packed), 1)
+        self.assertEqual(len(seeded), 1)
+        table, kwargs = packed[0]
+        seed = seeded[0]
+        self.assertLessEqual(len(table) + len(seed), author.WORKSPACE_BYTES)
+        program = author.document(source, 'agent_discovery')
+        functions = len(program['functions'])
+        blocks = sum(len(fn['blocks']) for fn in program['functions'])
+        operations = sum(len(block['ops']) for fn in program['functions'] for block in fn['blocks'])
+        self.assertLessEqual(functions, MAX_FUNCTIONS)
+        self.assertLessEqual(blocks, MAX_BLOCKS)
+        self.assertLessEqual(operations, MAX_OPERATIONS)
+        assembly = render_assembly(program).encode()
+        checked = assemble_program(assembly)
+        names = [node.name for node in ast.parse(source).body]
+        actual_functions = checked.as_dict()['functions']
+        self.assertEqual(len(names), len(actual_functions))
+        self.assertEqual([fn['name'] for fn in actual_functions],
+                         ['f' + str(index) for index in range(len(names))])
+        return (author, table, seed, kwargs, checked, dict(zip(names, actual_functions, strict=True)),
+                assembly, {'functions': functions, 'blocks': blocks, 'operations': operations})
+
+    def test_discovery_default_packer_keeps_both_complete_original_tables(self):
+        author, recipes, expected, _, _, _ = self._discovery_alias_inputs()
+        profile = author.installed_contract_profile()
+        original = {
+            'native-c703-v1': (58081, '52d9c4aae2dca3ccda4c6a3421ec8c70d69db0cb492582b44472108c6c7da221',
+                               15586, '571a9f17c318f5fd9ad691cfd57608499b6457db9cf3aaa162e9cd0e35a7d8ac'),
+            'agent-extended-v1': (59521, '6316f7d336be936843c5e21a1ee22446b0dee6736b216b26c7daa0afaa41a094',
+                                  15880, 'ce7634c34ee0a16d46f139ee82bd310b090fac4001767acd5eea41f222840ab6'),
+        }
+        self.assertIn(profile, original)
+        table = author.pack_catalog_recipes(recipes)
+        self.assertEqual(author.pack_catalog_recipes(recipes, shared_piece=None), table)
+        seed = author.pack_seed(table, history=1024)
+        self.assertEqual((len(table), sha256(table).hexdigest(), len(seed), sha256(seed).hexdigest()),
+                         original[profile])
+        decoded = self._discovery_alias_decode(table)
+        self.assertEqual(decoded, recipes)
+        self.assertEqual([b''.join(parts) for parts in decoded], expected)
+
+    def test_discovery_single_alias_preserves_every_recipe_piece_and_order(self):
+        author, recipes, expected, alias, parent_index, child_index = self._discovery_alias_inputs()
+        original = author.pack_catalog_recipes(recipes)
+        shared = author.pack_catalog_recipes(recipes, shared_piece=alias)
+        self.assertEqual(len(original) - len(shared), 4303)
+        self.assertEqual(original[:4 + 12 * 27], shared[:4 + 12 * 27])
+        self.assertEqual(self._discovery_alias_decode(shared), recipes)
+        self.assertEqual([b''.join(parts) for parts in self._discovery_alias_decode(shared)], expected)
+        header = 4 + 12 * 27
+        parent_row = header + struct.unpack_from('<I', shared, 4 + 12 * parent_index)[0]
+        child_row = header + struct.unpack_from('<I', shared, 4 + 12 * child_index)[0] + 8
+        parent_offset, parent_size = struct.unpack_from('<II', shared, parent_row)
+        child_offset, child_size = struct.unpack_from('<II', shared, child_row)
+        self.assertEqual((child_offset, child_size), (parent_offset + alias[2], len(alias[0])))
+        self.assertLessEqual(child_offset + child_size, parent_offset + parent_size)
+        self.assertEqual(expected[child_index], b'{' + alias[0] + b'}')
+
+    def test_discovery_single_alias_rejects_inexact_missing_and_late_parents(self):
+        from tools.generate_hia_agent_stdio import pack_catalog_recipes
+        parent, child, at = b'prefix-middle-suffix', b'middle', 7
+        documents = [(parent,), (b'{', child, b'}')]
+        valid = (child, parent, at)
+        self.assertEqual([b''.join(parts) for parts in self._discovery_alias_decode(
+            pack_catalog_recipes(documents, shared_piece=valid), count=2)],
+            [parent, b'{' + child + b'}'])
+        invalid = [[], (child, parent), (child, parent, at, 0), (b'', parent, 0),
+                   (child, bytearray(parent), at), (bytearray(child), parent, at),
+                   (child.decode(), parent, at), (child, parent, True),
+                   (child, parent, -1), (child, parent, 0), (child, parent, len(parent)),
+                   (parent, parent, 0), (parent + b'!', parent, 0)]
+        for value in invalid:
+            with self.subTest(alias=repr(value)), self.assertRaises(ValueError):
+                pack_catalog_recipes(documents, shared_piece=value)
+        for pieces in ([(child,), (parent,)], [(child,)], [(parent,)]):
+            with self.subTest(documents=pieces), self.assertRaises(ValueError):
+                pack_catalog_recipes(pieces, shared_piece=valid)
+
+    def test_discovery_extended_alias_rejects_unknown_profile_and_plan_shape(self):
+        author, _, _, _, _, _ = self._discovery_alias_inputs()
+        with (patch.object(author, 'installed_contract_profile', return_value='unknown-profile'),
+              patch.object(author, 'pack_catalog_recipes', side_effect=AssertionError('packing began')),
+              self.assertRaisesRegex(ValueError, 'unsupported fixed discovery contract profile')):
+            author.source_program()
+        templates = [tuple(parts) for parts in author.profile_templates()]
+        plan_index = author.PROFILE_NAMES.index('plan')
+        real_parts = author.canonical_parts
+        plan_schema = HIAAgentService._reference_resource_documents()['plan_schema']
+        original_parts = tuple(real_parts(plan_schema))
+        for wrong in ((b'{', b'}'), (b'[', original_parts[1], b'}'),
+                      (b'{', b'not present in plan', b'}')):
+            def changed_parts(value):
+                return wrong if value == plan_schema else tuple(real_parts(value))
+            with (self.subTest(resource_parts=wrong),
+                  patch.object(author, 'installed_contract_profile', return_value=author.EXTENDED),
+                  patch.object(author, 'canonical_parts', side_effect=changed_parts),
+                  patch.object(author, 'pack_catalog_recipes', side_effect=AssertionError('packing began')),
+                  self.assertRaisesRegex(ValueError, 'extended plan')):
+                author.source_program()
+        for parent in ((b'a', b'b'), (original_parts[1] + original_parts[1],)):
+            changed = list(templates)
+            changed[plan_index] = parent
+            with (self.subTest(parent_pieces=len(parent)),
+                  patch.object(author, 'installed_contract_profile', return_value=author.EXTENDED),
+                  patch.object(author, 'profile_templates', return_value=changed),
+                  patch.object(author, 'pack_catalog_recipes', side_effect=AssertionError('packing began')),
+                  self.assertRaisesRegex(ValueError, 'extended plan')):
+                author.source_program()
+
+    def test_discovery_actual_core_unpacks_all_27_complete_recipes(self):
+        from hepta.hia_program_runtime import _Machine, _Owner, _View
+        author, table, seed, kwargs, checked, functions, assembly, counts = self._discovery_alias_program()
+        _, _, expected, alias, _, _ = self._discovery_alias_inputs()
+        profile = author.installed_contract_profile()
+        self.assertEqual(kwargs, {'shared_piece': alias} if profile == author.EXTENDED else {})
+        machine = _Machine(checked, 50000000, 16 << 20, None, 128)
+        workspace = _Owner(-3, bytearray(b'\xa5' * author.WORKSPACE_BYTES))
+        self.assertEqual(machine.invoke(functions['seed'], [_View(workspace, True)]), [0])
+        self.assertEqual(bytes(workspace.data[:len(table)]), b'\xa5' * len(table))
+        self.assertEqual(bytes(workspace.data[len(table):len(table) + len(seed)]), seed)
+        self.assertEqual(machine.invoke(functions['unpack_table'], [_View(workspace, True)]), [1])
+        self.assertEqual(bytes(workspace.data[:len(table)]), table)
+        snapshot = bytes(workspace.data)
+        rows = []
+        for index, original in enumerate(expected, 1):
+            output = _Owner(-2, bytearray(b'\xa5' * (len(original) + 33)))
+            result = machine.invoke(functions['catalog'], [_View(workspace, True), _View(output, True), index])[0]
+            self.assertEqual(result, len(original))
+            self.assertEqual(bytes(output.data), b'\xa5' * 32 + original + b'\xa5')
+            self.assertEqual(bytes(workspace.data), snapshot)
+            rows.append({'recipe': index, 'bytes': len(original), 'sha256': sha256(original).hexdigest()})
+        for name in ('plan_schema', 'proof_contract'):
+            role = author.DISCOVERY_RESOURCE_NAMES.index(name) + 1
+            version = len(author.PRIMITIVE_PROFILES) + 1 + author.PROFILE_RECIPE_COUNT + role
+            raw = struct.pack('<QQ', author.RESOURCE_MAGIC, role)
+            source = _Owner(-1, bytearray(raw))
+            expected_body = expected[version - 1]
+            output = _Owner(-2, bytearray(b'\xa5' * (len(expected_body) + 33)))
+            result = machine.invoke(functions['discover'], [
+                _View(source, False), _View(output, True), _View(workspace, True)])[0]
+            self.assertEqual(result, len(expected_body) + 32)
+            self.assertEqual(bytes(output.data), struct.pack('<QQQQ', version, 0, 0, len(expected_body))
+                             + expected_body + b'\xa5')
+            self.assertEqual(bytes(source.data), raw)
+            self.assertEqual(bytes(workspace.data), snapshot)
+        print(json.dumps({'discovery_alias_profile': profile, 'actual_core_recipes': rows,
+                          'resource_entries': ['plan_schema', 'proof_contract'],
+                          'table_bytes': len(table), 'seed_bytes': len(seed),
+                          'workspace_bytes': author.WORKSPACE_BYTES, 'pack_history': 1024,
+                          'core_steps': machine.steps, 'assembly_sha256': sha256(assembly).hexdigest(),
+                          'counts': counts, 'native_execution_qualification': False}, sort_keys=True))
+
+    def test_discovery_actual_core_keeps_output_and_recipe_bounds(self):
+        from hepta.hia_program_runtime import _Machine, _Owner, _View
+        author, table, seed, _, checked, functions, _, _ = self._discovery_alias_program()
+        _, _, expected, _, _, child_index = self._discovery_alias_inputs()
+        machine = _Machine(checked, 50000000, 16 << 20, None, 128)
+        whole = bytearray(table + seed + b'\xa5' * (author.WORKSPACE_BYTES - len(table) - len(seed)))
+        for version in (0, 28):
+            workspace, output = _Owner(-3, bytearray(whole)), _Owner(-2, bytearray(b'\xa5' * 16384))
+            self.assertEqual(machine.invoke(functions['catalog'],
+                [_View(workspace, True), _View(output, True), version]), [4294967295])
+            self.assertEqual(bytes(output.data), b'\xa5' * 16384)
+            self.assertEqual(workspace.data, whole)
+        for index, body in enumerate(expected, 1):
+            size = len(body) + 31
+            workspace, output = _Owner(-3, bytearray(whole)), _Owner(-2, bytearray(b'\xa5' * size))
+            self.assertEqual(machine.invoke(functions['catalog'],
+                [_View(workspace, True), _View(output, True), index]), [4294967294])
+            self.assertEqual(bytes(output.data), b'\xa5' * size)
+            self.assertEqual(workspace.data, whole)
+        base, = struct.unpack_from('<I', table)
+        entry = 4 + 12 * 27 + struct.unpack_from('<I', table, 4 + 12 * child_index)[0] + 8
+        for field, value in ((entry, author.WORKSPACE_BYTES - base + 1),
+                             (entry + 4, author.WORKSPACE_BYTES + 1)):
+            changed = bytearray(whole)
+            struct.pack_into('<I', changed, field, value)
+            workspace, output = _Owner(-3, changed), _Owner(-2, bytearray(b'\xa5' * 8192))
+            before = bytes(workspace.data)
+            self.assertEqual(machine.invoke(functions['catalog'],
+                [_View(workspace, True), _View(output, True), child_index + 1]), [4294967295])
+            self.assertEqual(bytes(output.data), b'\xa5' * 32 + b'{' + b'\xa5' * (8192 - 33))
+            self.assertEqual(bytes(workspace.data), before)
+        workspace = _Owner(-3, bytearray(b'\xa5' * author.WORKSPACE_BYTES))
+        machine.invoke(functions['seed'], [_View(workspace, True)])
+        workspace.data[len(table):len(table) + 3] = b'\x80\x00\x00'
+        before = bytes(workspace.data)
+        self.assertEqual(machine.invoke(functions['unpack_table'], [_View(workspace, True)]), [0])
+        self.assertEqual(bytes(workspace.data), before)
+
+    def test_discovery_fixed_native_outputs_stay_exact_and_extended_fits(self):
+        from hepta.hia_agent_assembly import render_assembly
+        author, table, seed, _, _, _, current, counts = self._discovery_alias_program()
+        original = self._discovery_alias_original_author()
+        current_answer = render_assembly(author.document(author.answer_source(), 'agent_describe_answer')).encode()
+        original_answer = render_assembly(original.document(original.answer_source(), 'agent_describe_answer')).encode()
+        self.assertEqual(current_answer, original_answer)
+        if author.installed_contract_profile() == author.NATIVE_C703:
+            baseline = render_assembly(original.document(original.source_program(), 'agent_discovery')).encode()
+            self.assertEqual(current, baseline)
+            self.assertEqual(len(table) + len(seed), 73667)
+        else:
+            self.assertEqual(author.installed_contract_profile(), author.EXTENDED)
+            with self.assertRaisesRegex(ValueError, 'Agent discovery recipes exceed the private workspace'):
+                original.source_program()
+            self.assertEqual(len(table), 59521 - 4303)
+            self.assertLessEqual(len(table) + len(seed), 72 * 1024)
+        print(json.dumps({'fixed_profile': author.installed_contract_profile(),
+                          'discovery_bytes': len(current), 'discovery_sha256': sha256(current).hexdigest(),
+                          'answer_bytes': len(current_answer), 'answer_sha256': sha256(current_answer).hexdigest(),
+                          'native_discovery_full_bytes_preserved': author.installed_contract_profile() == author.NATIVE_C703,
+                          'answer_full_bytes_preserved': True, 'counts': counts,
+                          'normal_authoring_only': True}, sort_keys=True))
+
+
+    def _sharing_original_author(self):
+        """Recover only the complete, hash-pinned d613 author, without a second source file."""
+        from types import SimpleNamespace
+        from tools import generate_hia_agent_schema as author
+        current = Path(author.__file__).read_bytes()
+        self.assertEqual(sha256(current).hexdigest(),
+                         '719d9a97a575a2a4b8b30ef974a35a61e8c5dd4ae20eaa4ad8530ad932bb4b42')
+        original = current
+        replacements = [(1278, b"# This source profile has three schema programs beyond the retained native\n# extent. Share only its explicit leaf templates and common response envelope.\n# Other catalogues, including native-c703 and retained fixtures, keep the\n# original authoring path and complete generated bytes.\nSHARED_RULE_CATALOG = 'ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29'\n", b''), (12204, b"SHARED_RULES = {\n    'shared_string_choice': '''\ndef shared_string_choice(s:readbuf, w:mutbuf, node:u64, allowed:u64) -> u64:\n    if get(w, node) != 4:\n        return 0\n    value = value_symbol(w, get(w, node + 24), get(w, node + 32))\n    return choose((allowed & (1 << value)) != 0, 1, 0)\n''',\n    'shared_string_length': '''\ndef shared_string_length(s:readbuf, w:mutbuf, node:u64, low:u64, high:u64) -> u64:\n    if get(w, node) != 4:\n        return 0\n    start = get(w, node + 24)\n    size = get(w, node + 32)\n    count = string_length(w, start, size)\n    if count < low:\n        return 0\n    if count > high:\n        return 0\n    return 1\n''',\n    'shared_required_key': '''\ndef shared_required_key(s:readbuf, w:mutbuf, node:u64, wanted:u64) -> u64:\n    if get(w, node) == 6:\n        item = get(w, node + 24)\n        seen = 0\n        while item != 18446744073709551615:\n            record = 64 + item * 56\n            member = property_key(w, get(w, record + 40), get(w, record + 48))\n            if member == wanted:\n                seen = seen | 1\n            item = get(w, record + 16)\n        if seen != 1:\n            return 0\n    return 1\n''',\n}\n\n\n", b''), (13376, b"    def __init__(self, *, shared_leaves=False):\n        if type(shared_leaves) is not bool:\n            raise ValueError('schema leaf sharing must be a fixed authoring choice')\n", b'    def __init__(self):\n'), (13626, b'        self.shared_leaves = shared_leaves\n        self.bindings = {}\n        self.shared_helpers = {}\n', b''), (14222, b'            binding = self.shared_leaf(schema) if self.shared_leaves else None\n            if binding is None:\n                self.rules[key][1] = self.function(name, schema)\n            else:\n                helper, arguments = binding\n                self.bindings[name] = binding\n                self.shared_helpers.setdefault(helper, SHARED_RULES[helper])\n', b'            self.rules[key][1] = self.function(name, schema)\n'), (14617, b"\n    def shared_leaf(self, schema):\n        fields = set(schema)\n        values = None\n        if fields in ({'const'}, {'type', 'const'}) and type(schema['const']) is str:\n            if 'type' not in schema or schema['type'] == 'string':\n                values = [schema['const']]\n        elif (fields == {'type', 'enum'} and schema['type'] == 'string'\n              and type(schema['enum']) is list and schema['enum']\n              and all(type(value) is str for value in schema['enum'])):\n            values = schema['enum']\n        if values is not None:\n            allowed = 0\n            for value in values:\n                allowed |= 1 << self.symbol(self.symbols, value)\n            return 'shared_string_choice', (allowed,)\n        if (fields == {'type', 'minLength', 'maxLength'} and schema['type'] == 'string'\n                and type(schema['minLength']) is int and type(schema['maxLength']) is int\n                and 0 <= schema['minLength'] <= schema['maxLength'] <= END):\n            return 'shared_string_length', (schema['minLength'], schema['maxLength'])\n        if (fields == {'required'} and type(schema['required']) is list\n                and len(schema['required']) == 1):\n            return 'shared_required_key', (self.symbol(self.keys, schema['required'][0]),)\n        return None\n\n    def call(self, name, node='node'):\n        helper, arguments = self.bindings.get(name, (name, ()))\n        extra = ''.join(f', {value}' for value in arguments)\n        return f'{helper}(s, w, {node}{extra})'\n", b''), (16383, b"    def function(self, name, schema, *, result_dispatch=False):\n        parameter = ', role:u64' if result_dispatch else ''\n        lines = [f'def {name}(s:readbuf, w:mutbuf, node:u64{parameter}) -> u64:']\n", b"    def function(self, name, schema):\n        lines = [f'def {name}(s:readbuf, w:mutbuf, node:u64) -> u64:']\n"), (16830, b'            return self.call(self.add(sub), node)\n', b"            return f'{self.add(sub)}(s, w, {node})'\n"), (21143, b"                    expression = ('dispatch_response_result(s, w, record, role)'\n                                  if result_dispatch and key == 'result'\n                                  else call(properties[key], 'record'))\n                    reject(expression + ' == 0', scope + 2)\n", b"                    reject(call(properties[key], 'record') + ' == 0', scope + 2)\n"), (26422, b'        lines += [f\'            if tag == {tag}:\', f\'                return 1 - {catalog.call(rule, "64")}\']\n', b"        lines += [f'            if tag == {tag}:', f'                return 1 - {rule}(s, w, 64)']\n"), (26651, b"def shared_response_dispatch(raw, catalog):\n    envelope = None\n    roles = []\n    for role, tool in enumerate(json.loads(raw)['tools'], 1):\n        if tool['name'] == 'hia_verify':\n            continue\n        schema = tool['outputSchema']\n        if (set(schema) - KEYWORDS or schema.get('type') != 'object'\n                or type(schema.get('properties')) is not dict\n                or 'result' not in schema['properties']):\n            raise ValueError('shared response envelope is outside its fixed schema shape')\n        common = dict(schema, properties=dict(schema['properties'], result={}))\n        if envelope is None:\n            envelope = common\n        elif json.dumps(common, separators=(',', ':')) != json.dumps(envelope, separators=(',', ':')):\n            raise ValueError('shared response envelopes differ outside their result schema')\n        roles.append((role, catalog.add(schema['properties']['result'])))\n    if not roles:\n        raise ValueError('shared response envelope has no fixed roles')\n    common = catalog.function('shared_response_envelope', envelope, result_dispatch=True)\n    dispatch = ['def dispatch_schema(s:readbuf, w:mutbuf, role:u64) -> u64:']\n    results = ['def dispatch_response_result(s:readbuf, w:mutbuf, node:u64, role:u64) -> u64:']\n    for role, rule in roles:\n        dispatch += [f'    if role == {role}:',\n                     '        return 1 - shared_response_envelope(s, w, 64, role)']\n        results += [f'    if role == {role}:', f'        return {catalog.call(rule)}']\n    dispatch += ['    return 4294967293']\n    results += ['    return 0']\n    return '\\n'.join((*dispatch, '', *results, '', common))\n\n\n", b''), (28364, b"    shared = profile in ('input', 'response', 'verify') and sha256(raw).hexdigest() == SHARED_RULE_CATALOG\n    catalog = Catalog(shared_leaves=shared)\n", b'    catalog = Catalog()\n'), (28532, b"    if shared and profile == 'response':\n        dispatch = shared_response_dispatch(raw, catalog)\n    elif profile == 'plan':\n", b"    if profile == 'plan':\n"), (29490, b'            lines += [f\'    if role == {role}:\', f\'        return 1 - {catalog.call(name, "64")}\']\n', b"            lines += [f'    if role == {role}:', f'        return 1 - {name}(s, w, 64)']\n"), (30456, b'    rules = [rule for _, rule in catalog.rules.values() if rule]\n', b'    rules = [rule for _, rule in catalog.rules.values()]\n'), (31117, b"        helpers, extra, receipt, *rules, *catalog.shared_helpers.values(),\n        data_source(), decimal_program() if numeric else ''))\n", b"        helpers, extra, receipt, *rules, data_source(), decimal_program() if numeric else ''))\n")]
+        for offset, selected, previous in reversed(replacements):
+            self.assertEqual(original[offset:offset + len(selected)], selected)
+            original = original[:offset] + previous + original[offset + len(selected):]
+        self.assertEqual(sha256(original).hexdigest(),
+                         'b50542d24732dbdd072c8d7c04806b62c0416352bca0b11c6bc91ceff38e81f8')
+        namespace = {'__name__': '_hia_agent_schema_fixed_d613_baseline',
+                     '__file__': author.__file__, '__baseline_source__': original}
+        exec(compile(original, author.__file__, 'exec'), namespace)
+        return SimpleNamespace(**namespace)
+
+    @staticmethod
+    def _sharing_example(schema):
+        """Small positive data fixtures; the independent validator checks every result."""
+        from copy import deepcopy
+        from jsonschema import Draft202012Validator
+        if 'const' in schema:
+            return deepcopy(schema['const'])
+        if 'enum' in schema:
+            return deepcopy(schema['enum'][0])
+        for keyword in ('oneOf', 'anyOf'):
+            if keyword in schema and 'type' not in schema:
+                for branch in schema[keyword]:
+                    value = AgentSchemaSourceTests._sharing_example(branch)
+                    if Draft202012Validator(schema).is_valid(value):
+                        return value
+                raise ValueError('fixture union has no simple positive')
+        kind = schema.get('type')
+        if kind == 'object' or (kind is None and ('properties' in schema or 'required' in schema)):
+            return {key: AgentSchemaSourceTests._sharing_example(schema.get('properties', {}).get(key, {}))
+                    for key in schema.get('required', ())}
+        if kind == 'array':
+            return [AgentSchemaSourceTests._sharing_example(schema.get('items', {}))
+                    for _ in range(schema.get('minItems', 0))]
+        if kind == 'string':
+            if schema.get('pattern') == '^[0-9a-f]{64}$':
+                return 'a' * 64
+            if schema.get('pattern') == '^(0|[1-9][0-9]{0,19})$':
+                return '0'
+            if schema.get('pattern') == '^hia://artifacts/[A-Za-z0-9][A-Za-z0-9._~-]{0,191}$':
+                return 'hia://artifacts/fixture'
+            return 'x' * max(1, schema.get('minLength', 0))
+        if kind in ('integer', 'number'):
+            return schema.get('minimum', 0)
+        if kind == 'boolean':
+            return False
+        return None
+
+    def _sharing_programs(self, raw, profile='input', *, selected_digest=None):
+        from hepta.hia_agent_assembly import assemble_program, render_assembly
+        from tools import generate_hia_agent_schema as author
+        original = self._sharing_original_author()
+        baseline = assemble_program(render_assembly(original.document(raw, profile=profile)).encode())
+        if selected_digest is None:
+            selected = author.document(raw, profile=profile)
+        else:
+            # Synthetic bounded fixtures select the same leaf implementation;
+            # the production selection remains the one fixed catalogue digest.
+            with patch.object(author, 'SHARED_RULE_CATALOG', selected_digest):
+                selected = author.document(raw, profile=profile)
+        return baseline, assemble_program(render_assembly(selected).encode())
+
+    def _sharing_vm_pair(self, programs, raw, role, pin, *, expected=None,
+                         workspace_bytes=None, output_bytes=None):
+        from hepta.hia_json_decode_native import arena_sizes
+        from hepta.hia_program_runtime import _Machine, _Owner, _View, _underlying, HIAProgramTrap
+
+        class TracedMachine(_Machine):
+            def operation(machine, instruction, env, depth):
+                op = instruction['op']
+                if op.startswith(('buffer.load', 'buffer.store')):
+                    args = [env[name] for name in instruction['args']]
+                    owner = _underlying(args[0])
+                    # Record attempts before dispatch, including the first
+                    # refused access, without replacing the actual VM action.
+                    machine.accesses.append((op, owner.ident, *args[1:]))
+                return super().operation(instruction, env, depth)
+
+        arena_size, parser_size = arena_sizes(len(raw), 262144, 128)
+        arena_size = max(128, arena_size) + 8192 if workspace_bytes is None else workspace_bytes
+        parser_size = parser_size if output_bytes is None else output_bytes
+        outcomes = []
+        for program in programs:
+            arena = bytearray(b'\x5a' * arena_size)
+            if len(arena) >= 72:
+                struct.pack_into('<Q64s', arena, 0, role, pin.encode('ascii'))
+            owners = (_Owner(-1, bytearray(raw)), _Owner(-2, bytearray(b'\xa5' * parser_size)),
+                      _Owner(-3, arena))
+            machine = TracedMachine(program, 10000000, 32 << 20, None, 128)
+            machine.accesses = []
+            try:
+                outcome = ('return', machine.invoke(program.as_dict()['functions'][0], [
+                    _View(owners[0], False), _View(owners[1], True), _View(owners[2], True)])[0])
+            except HIAProgramTrap as error:
+                outcome = ('trap', error.code, str(error))
+            self.assertEqual(bytes(owners[0].data), raw)
+            outcomes.append((outcome, tuple(bytes(owner.data) for owner in owners), machine.accesses))
+        self.assertEqual(outcomes[0], outcomes[1])
+        if expected is not None:
+            self.assertEqual(outcomes[1][0], ('return', expected))
+        outcome, buffers, accesses = outcomes[1]
+        return {'outcome': outcome, 'buffer_bytes': [len(value) for value in buffers],
+                'buffer_sha256': [sha256(value).hexdigest() for value in buffers],
+                'access_count': len(accesses),
+                'access_sha256': sha256(json.dumps(accesses, separators=(',', ':')).encode()).hexdigest()}
+
+    @staticmethod
+    def _sharing_fixture(value_schema):
+        schema = {'type': 'object', 'properties': {'value': value_schema, 'marker': {'const': 'symbol-0'}},
+                  'required': ['value'], 'additionalProperties': False}
+        raw = json.dumps({'tools': [{'name': 'sharing_fixture', 'inputSchema': schema}]},
+                         separators=(',', ':'), allow_nan=False).encode()
+        return schema, raw, sha256(raw).hexdigest()
+
+    def test_shared_schema_fixed_sources_native_bytes_and_all_capacity_bounds(self):
+        from hepta.hia_agent_assembly import render_assembly
+        from tools import generate_hia_agent_schema as author
+        original = self._sharing_original_author()
+        raw = author.CATALOG.read_bytes()
+        extended = sha256(raw).hexdigest() == author.SHARED_RULE_CATALOG
+        self.assertIn(sha256(raw).hexdigest(), (author.SHARED_RULE_CATALOG,
+                      '5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68'))
+        rows = []
+        old_extent = {'input': (124, 1540), 'response': (140, 1780), 'verify': (150, 1697)}
+        for profile in ('input', 'response', 'verify', 'payload', 'plan'):
+            before, after = original.document(raw, profile=profile), author.document(raw, profile=profile)
+            old_bytes, new_bytes = (render_assembly(document).encode() for document in (before, after))
+            functions = len(after['functions'])
+            blocks = sum(len(function['blocks']) for function in after['functions'])
+            operations = sum(len(block['ops']) for function in after['functions'] for block in function['blocks'])
+            local = max(len(function['blocks']) for function in after['functions'])
+            self.assertLessEqual(functions, 128)
+            self.assertLessEqual(blocks, 1536)
+            self.assertLessEqual(operations, 8192)
+            self.assertLessEqual(local, 256)
+            self.assertLessEqual(len(new_bytes), 1048576)
+            if extended and profile in old_extent:
+                self.assertEqual((len(before['functions']), sum(len(f['blocks']) for f in before['functions'])),
+                                 old_extent[profile])
+                self.assertNotEqual(old_bytes, new_bytes)
+            else:
+                self.assertEqual(old_bytes, new_bytes)
+            rows.append({'profile': profile, 'functions': functions, 'blocks': blocks,
+                         'operations': operations, 'max_local_blocks': local, 'bytes': len(new_bytes),
+                         'sha256': sha256(new_bytes).hexdigest(), 'original_bytes_equal': old_bytes == new_bytes})
+        print(json.dumps({'schema_sharing_extent': rows, 'catalog_sha256': sha256(raw).hexdigest(),
+                          'native_execution_qualification': False}, sort_keys=True))
+
+    def test_shared_schema_exact_catalog_and_leaf_shapes_keep_closed_old_paths(self):
+        from tools import generate_hia_agent_schema as author
+        original = self._sharing_original_author()
+        raw = author.CATALOG.read_bytes() + b' '
+        for profile in ('input', 'response', 'verify', 'payload', 'plan'):
+            self.assertEqual(author.source_program(raw, profile=profile), original.source_program(raw, profile=profile))
+        unselected = ({'const': None}, {'const': True}, {'type': 'null', 'const': 'literal'},
+                      {'type': 'string', 'const': 'literal', 'minLength': 1},
+                      {'enum': ['literal']}, {'required': ['first', 'second']},
+                      {'type': 'string', 'minLength': 1})
+        for schema in unselected:
+            old, new = original.Catalog(), author.Catalog(shared_leaves=True)
+            self.assertEqual(old.add(schema), new.add(schema))
+            self.assertEqual(old.rules, new.rules)
+            self.assertFalse(new.bindings)
+        for schema in ({'const': 'literal', 'enum': ['literal']}, {'type': 'string', 'enum': ['literal', None]},
+                       {'const': 7}, {'const': 'literal', 'unknown': True}):
+            for catalog_type, options in ((original.Catalog, {}), (author.Catalog, {'shared_leaves': True})):
+                with self.assertRaises(ValueError):
+                    catalog_type(**options).add(schema)
+        with self.assertRaisesRegex(ValueError, 'fixed authoring choice'):
+            author.Catalog(shared_leaves=1)
+
+    def test_shared_schema_actual_vm_string_masks_cover_zero_and_all_63_symbols(self):
+        from jsonschema import Draft202012Validator
+        strings = ['symbol-' + str(index) for index in range(63)]
+        schema, raw, pin = self._sharing_fixture({'type': 'string', 'enum': strings})
+        programs = self._sharing_programs(raw, selected_digest=pin)
+        rows = []
+        for value in (*strings, 'absent', '', None, False, 0, [], {}):
+            body = {'value': value}
+            expected = 0 if Draft202012Validator(schema).is_valid(body) else 1
+            rows.append(self._sharing_vm_pair(programs, json.dumps(body).encode(), 1, pin, expected=expected))
+        self.assertEqual(sum(row['outcome'] == ('return', 0) for row in rows), 63)
+        print(json.dumps({'sharing_63_symbol_vm': rows}, sort_keys=True))
+
+    def test_shared_schema_actual_vm_length_required_and_literal_intersections(self):
+        from jsonschema import Draft202012Validator
+        shapes = ({'type': 'string', 'minLength': 1, 'maxLength': 3},
+                  {'required': ['target']},
+                  {'type': 'object', 'properties': {'tag': {'const': 'tag'},
+                    'text': {'type': 'string', 'minLength': 1, 'maxLength': 3},
+                    'choice': {'type': 'string', 'enum': ['first', 'second']}},
+                   'required': ['tag', 'text', 'choice'], 'additionalProperties': False})
+        values = (None, False, 0, [], {}, '', 'a', 'abc', 'abcd', 'é', '\x00', '\n',
+                  {'target': None}, {'other': None}, {'target': 1, 'other': 2},
+                  {'tag': 'tag', 'text': 'abc', 'choice': 'first'},
+                  {'tag': 'tag', 'text': 'abcd', 'choice': 'first'},
+                  {'tag': 'tag', 'text': 'a', 'choice': 'absent'},
+                  {'tag': 'tag', 'text': 'a', 'choice': 'second', 'extra': 0})
+        rows = []
+        for number, shape in enumerate(shapes):
+            schema, raw, pin = self._sharing_fixture(shape)
+            programs = self._sharing_programs(raw, selected_digest=pin)
+            for value in values:
+                body = {'value': value}
+                expected = 0 if Draft202012Validator(schema).is_valid(body) else 1
+                row = self._sharing_vm_pair(programs, json.dumps(body).encode(), 1, pin, expected=expected)
+                rows.append(dict(row, shape=number))
+        self.assertEqual(len(rows), 57)
+        print(json.dumps({'sharing_leaf_intersection_vm': rows}, sort_keys=True))
+
+    def test_shared_schema_complete_input_program_uses_every_original_tool_role(self):
+        from copy import deepcopy
+        from jsonschema import Draft202012Validator
+        from tools import generate_hia_agent_schema as author
+        raw = author.CATALOG.read_bytes()
+        programs, pin = self._sharing_programs(raw), sha256(raw).hexdigest()
+        rows = []
+        for role, tool in enumerate(json.loads(raw)['tools'], 1):
+            schema = tool['inputSchema']
+            good = self._sharing_example(schema)
+            self.assertTrue(Draft202012Validator(schema).is_valid(good))
+            missing, wrong, extra = deepcopy(good), deepcopy(good), deepcopy(good)
+            required = schema['required'][0]
+            del missing[required]
+            wrong[required] = []
+            extra['unknown_schema_sharing_field'] = 0
+            for label, value in (('positive', good), ('missing', missing), ('wrong_type', wrong), ('extra', extra)):
+                expected = 0 if Draft202012Validator(schema).is_valid(value) else 1
+                self.assertEqual(expected, 0 if label == 'positive' else 1)
+                row = self._sharing_vm_pair(programs, json.dumps(value).encode(), role, pin, expected=expected)
+                rows.append(dict(row, tool=tool['name'], case=label))
+        self.assertEqual(len(rows), 44)
+        print(json.dumps({'sharing_complete_input_vm': rows}, sort_keys=True))
+
+    def test_shared_schema_complete_response_envelopes_and_result_dispatch_match_vm(self):
+        from copy import deepcopy
+        from jsonschema import Draft202012Validator
+        from tools import generate_hia_agent_schema as author
+        raw = author.CATALOG.read_bytes()
+        programs = {profile: self._sharing_programs(raw, profile) for profile in ('response', 'verify')}
+        pin, rows = sha256(raw).hexdigest(), []
+        for role, tool in enumerate(json.loads(raw)['tools'], 1):
+            schema = tool['outputSchema']
+            common = {'contract_version': VERSION, 'request_id': 'fixture:response'}
+            completed = dict(common, status='completed', result=self._sharing_example(schema['properties']['result']))
+            accepted = dict(common, status='accepted', operation=self._sharing_example(schema['properties']['operation']))
+            rejected = dict(common, status='rejected', error=self._sharing_example(schema['properties']['error']))
+            unknown = dict(common, status='unknown', operation=self._sharing_example(schema['properties']['operation']),
+                           error=self._sharing_example(schema['properties']['error']))
+            missing = deepcopy(completed)
+            del missing['result'][schema['properties']['result']['required'][0]]
+            conflict = dict(completed, error=deepcopy(rejected['error']))
+            for label, value in (('completed', completed), ('accepted', accepted), ('rejected', rejected),
+                                 ('unknown', unknown), ('result_missing', missing), ('conflict', conflict)):
+                expected = 0 if Draft202012Validator(schema).is_valid(value) else 1
+                self.assertEqual(expected, 0 if label in ('completed', 'accepted', 'rejected', 'unknown') else 1)
+                pair = programs['verify' if tool['name'] == 'hia_verify' else 'response']
+                row = self._sharing_vm_pair(pair, json.dumps(value).encode(), role, pin, expected=expected)
+                rows.append(dict(row, tool=tool['name'], case=label))
+        self.assertEqual(len(rows), 66)
+        print(json.dumps({'sharing_complete_response_vm': rows}, sort_keys=True))
+
+    def test_shared_schema_full_verify_preserves_typed_arm_and_original_core_scope(self):
+        from copy import deepcopy
+        from jsonschema import Draft202012Validator
+        from tools import generate_hia_agent_schema as author
+        raw = author.CATALOG.read_bytes()
+        role, tool = next((role, tool) for role, tool in enumerate(json.loads(raw)['tools'], 1)
+                          if tool['name'] == 'hia_verify')
+        schema = tool['outputSchema']
+        good = {'contract_version': VERSION, 'request_id': 'fixture:verify', 'status': 'completed',
+                'result': self._sharing_example(schema['properties']['result'])}
+        cases = [('core', good, True)]
+        if sha256(raw).hexdigest() == author.SHARED_RULE_CATALOG:
+            properties = schema['properties']['result']['properties']
+            typed = deepcopy(good)
+            typed['result'].update(typed_scalar_workspace_profile=self._sharing_example(properties['typed_scalar_workspace_profile']),
+                                   target_triple='x86_64-unknown-linux-gnu', object_format='elf')
+            typed['result']['checks'][0]['subject'].update(base_program=None, base_core_sha256=None)
+            arm = deepcopy(good)
+            arm['result'].update(hosted_scalar_object_proof_profile=self._sharing_example(properties['hosted_scalar_object_proof_profile']),
+                                 target_triple='aarch64-linux-android', object_format='ELF64')
+            invalid = deepcopy(typed)
+            invalid['result']['object_format'] = 'macho'
+            absent = deepcopy(arm)
+            del absent['result']['target_triple']
+            cases += [('typed', typed, True), ('arm', arm, True), ('typed_wrong_format', invalid, False),
+                      ('arm_missing_target', absent, False)]
+        wrong = deepcopy(good)
+        wrong['result']['checks'][0]['claim'] = 'unknown_claim'
+        cases.append(('unknown_claim', wrong, False))
+        programs, pin, rows = self._sharing_programs(raw, 'verify'), sha256(raw).hexdigest(), []
+        for label, value, valid in cases:
+            self.assertEqual(Draft202012Validator(schema).is_valid(value), valid, label)
+            row = self._sharing_vm_pair(programs, json.dumps(value).encode(), role, pin, expected=0 if valid else 1)
+            rows.append(dict(row, case=label))
+        print(json.dumps({'sharing_verify_scope_vm': rows}, sort_keys=True))
+
+    def test_shared_schema_original_pin_role_decode_and_workspace_refusals_keep_all_bytes(self):
+        from tools import generate_hia_agent_schema as author
+        raw = author.CATALOG.read_bytes()
+        pin, rows = sha256(raw).hexdigest(), []
+        for profile in ('input', 'response', 'verify'):
+            programs = self._sharing_programs(raw, profile)
+            role = 7 if profile == 'verify' else 1
+            for options in ({'role': role, 'pin': '0' * 64}, {'role': 0, 'pin': pin},
+                            {'role': 256, 'pin': pin},
+                            *({'role': role, 'pin': pin, 'workspace_bytes': size} for size in (0, 71, 8319)),
+                            *({'role': role, 'pin': pin, 'output_bytes': size} for size in (0, 127))):
+                rows.append(dict(self._sharing_vm_pair(programs, b'{}', expected=4294967293, **options),
+                                 profile=profile, case=options))
+            for body in (b'{', b'{"field":', b'[true,', b'null trailing'):
+                row = self._sharing_vm_pair(programs, body, role, pin)
+                self.assertEqual(row['outcome'][0], 'return')
+                self.assertGreaterEqual(row['outcome'][1], 4294967292)
+                rows.append(dict(row, profile=profile, malformed=body.decode()))
+        self.assertEqual(len(rows), 36)
+        print(json.dumps({'sharing_refusal_vm': rows}, sort_keys=True))
+
+    def test_shared_schema_common_envelope_requires_complete_ordered_identity(self):
+        from copy import deepcopy
+        from tools import generate_hia_agent_schema as author
+        document = json.loads(author.CATALOG.read_bytes())
+        author.shared_response_dispatch(json.dumps(document).encode(), author.Catalog(shared_leaves=True))
+        ordinary = [tool for tool in document['tools'] if tool['name'] != 'hia_verify']
+        changed = deepcopy(document)
+        target = next(tool for tool in changed['tools'] if tool['name'] == ordinary[1]['name'])
+        target['outputSchema']['properties']['request_id'] = {'const': 'changed'}
+        with self.assertRaisesRegex(ValueError, 'differ outside'):
+            author.shared_response_dispatch(json.dumps(changed).encode(), author.Catalog(shared_leaves=True))
+        changed = deepcopy(document)
+        target = next(tool for tool in changed['tools'] if tool['name'] == ordinary[0]['name'])
+        del target['outputSchema']['properties']['result']
+        with self.assertRaisesRegex(ValueError, 'outside its fixed schema shape'):
+            author.shared_response_dispatch(json.dumps(changed).encode(), author.Catalog(shared_leaves=True))
+        with self.assertRaisesRegex(ValueError, 'no fixed roles'):
+            author.shared_response_dispatch(b'{"tools":[]}', author.Catalog(shared_leaves=True))
+
+
 class AgentInspectionNativeTests(unittest.TestCase):
     manifest = None
     native_release = None
@@ -569,7 +1440,22 @@ class AgentSchemaNativeTests(unittest.TestCase):
         role, tool = next((role, tool) for role, tool in enumerate(doc['tools'], 1)
                           if tool['name'] == 'hia_candidate')
         formats = tool['inputSchema']['properties']['change']['oneOf'][0]['properties']['format']['enum']
-        self.assertIn('typed-workspace-json.v6', formats)
+        from hepta.hia_agent_contract_profile import (
+            EXTENDED, NATIVE_C703, installed_contract_profile)
+        expected = {
+            NATIVE_C703: (
+                '5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68',
+                ['hia-asm.v1', 'core-json', 'typed-workspace-json.v3',
+                 'typed-workspace-json.v6']),
+            EXTENDED: (
+                'ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29',
+                ['hia-asm.v1', 'core-json', 'core-workspace-json.v1']),
+        }
+        profile = installed_contract_profile()
+        self.assertIn(profile, expected)
+        expected_pin, expected_formats = expected[profile]
+        self.assertEqual(pin, expected_pin)
+        self.assertEqual(formats, expected_formats)
         ref = {'id': 'fixture:source', 'sha256': 'a' * 64,
                'uri': 'hia://artifacts/fixture-source'}
         arguments = {'catalog_sha256': pin, 'request_key': 'fixture:request',
@@ -580,11 +1466,17 @@ class AgentSchemaNativeTests(unittest.TestCase):
             validate(value, tool['inputSchema'])
             with self.subTest(format=format_name):
                 self.assertTrue(self.image.accepts(value, role, pin))
+        other_domain = [name for name in (
+            'typed-workspace-json.v3', 'typed-workspace-json.v6',
+            'core-workspace-json.v1') if name not in expected_formats]
         for format_name in ('typed-workspace-json.v5', 'typed-workspace-json.v7',
-                            'typed-workspace-json.V6', 'typed-workspace-json.v6\n'):
+                            'typed-workspace-json.V6', 'typed-workspace-json.v6\n',
+                            *other_domain):
             self.assertNotIn(format_name, formats)
             value = dict(arguments, change=dict(arguments['change'], format=format_name))
             with self.subTest(rejected_format=format_name):
+                with self.assertRaises(AgentRejected):
+                    validate(value, tool['inputSchema'])
                 self.assertFalse(self.image.accepts(value, role, pin))
         self.assertFalse(self.image.accepts(arguments, role, pin))
 
