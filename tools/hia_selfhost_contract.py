@@ -5211,6 +5211,8 @@ SOURCE_FILES = (
     'tools/qualify_hia_current_llvm_component_layout.py',
     'tools/qualify_hia_current_mcp_service_session.py',
     'tests/test_hia_current_mcp_service_session_source.py',
+    'tools/hia_current_llvm_component_identity.py',
+    'docs/HIA_CURRENT_LLVM_COMPONENT_LAYOUT_NATIVE_V1.json',
 )
 
 

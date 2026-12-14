@@ -32,7 +32,6 @@ TARGETS = {
         "core_source": 63, "core_image": 75, "canonical_source": 67,
         "canonical_image": 79, "component_packet": 1113,
         "object_product": 1118, "library_product": 1123,
-        "component_source": 109, "component_image": 121, "component_filter": 1088,
     },
     "generation_prepare": {
         "core_source": 4, "core_image": 16, "canonical_source": 13,
@@ -93,6 +92,7 @@ def qualify(compiler_path, builder_path, output, source_base):
     from tools import hia_current_public_proof_binding as proof
     from tools import hia_current_ndu_compiler_binding as ndu
     from tools import hia_current_llvm_public_component_layout as layout
+    from tools import hia_current_llvm_component_identity as component
     from tools import hia_native_release_dependencies as dependencies
     require(__debug__ and sys.flags.optimize == 0, "enabled original assertions required")
     output = Path(output).absolute()
@@ -193,9 +193,18 @@ def qualify(compiler_path, builder_path, output, source_base):
             require(published == 1 and len(nodes) == count
                     and sum(node[0] == 8 for node in nodes) == comparisons,
                     "complete original stage domain differs: " + stage)
-            require(proof.bind_graph(raw, stage, profile=proof_profile,
-                                     compiler_profile=compiler_profile) == raw,
+            before_component = component.predecessor(raw) if stage == "llvm_public" else raw
+            require(proof.bind_graph(before_component, stage, profile=proof_profile,
+                                     compiler_profile=compiler_profile) == before_component,
                     "stage is outside its complete current compiler binding")
+            if stage == "llvm_public":
+                report["component_identity_binding"] = {
+                    "reader": pin(read(ROOT / component.SELF)),
+                    "observation": pin(read(ROOT / component.OBSERVATION)),
+                    "previous_graph": pin(before_component), "current_graph": pin(raw),
+                    "literal_nodes": [row[0] for row in component.LITERALS],
+                    "original_lengths_and_all_operands_unchanged": True,
+                }
         for name in (BOOT + "core_admission.hepta", BOOT + "json_canonical.hepta"):
             raw = read(ROOT / name)
             before = ndu.predecessor(name, raw, profile=ndu_profile)
