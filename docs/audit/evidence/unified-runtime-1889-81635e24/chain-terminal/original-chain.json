@@ -1,0 +1,1424 @@
+{
+  "cleanup_wall_limit_seconds": 3,
+  "cold": {
+    "bytes": 260558,
+    "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/final-cold.json",
+    "sha256": "54106a932eb6fdbcd08e379fcc3fb355c121f478ab8708831235e8dbfec72198"
+  },
+  "cold_checks": {
+    "all_19_families_both_compilers": true,
+    "all_independent_references_before_B0": true,
+    "export_manifest_matches_qualification": true,
+    "fresh_home_and_tmp": true,
+    "lossless_phase_archives_verified": true,
+    "native_hia_toolchain_only": true,
+    "nested_full_qualification_pass": true,
+    "nested_process_exit_zero": true,
+    "no_ancestor_git_identity": true,
+    "no_bytecode_cache_created": true,
+    "no_inherited_target_or_successor_images": true,
+    "origin_hashes_preserved": true,
+    "owned_process_tree_cleanup_confirmed": true,
+    "source_export_hashes_preserved": true
+  },
+  "cold_storage": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage",
+  "commands": [
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/construction/toolchain/hia-cold",
+        "--source",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-source-export/run/source",
+        "--output",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold",
+        "--toolchain",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/construction/toolchain",
+        "--bundle",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/construction/toolchain/cold-bundle.hiadat"
+      ],
+      "elapsed_ns": 104566071677,
+      "execve": 1,
+      "execveat": 50312,
+      "label": "full-cold",
+      "leader_terminal": true,
+      "native_descendants_only": true,
+      "observed_entry_process_terminal": true,
+      "observer_deadline_ns": 4234541467103549,
+      "observer_started_ns": 4234181467103549,
+      "observer_timeout_seconds": 360,
+      "pid": 1042429,
+      "process_group_terminal": true,
+      "read_only_resource_observation": {
+        "bytes": 47113,
+        "complete": true,
+        "error": null,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/evidence/full-cold.resources.jsonl",
+        "sha256": "bc79ab1ba17cad2c77f659a4f3797a814e4c88dabacb172e6232a4a9bb9ba48c"
+      },
+      "returncode": 0,
+      "started_utc": "2026-12-14T00:33:39.155322+00:00",
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 260558,
+        "sha256": "54106a932eb6fdbcd08e379fcc3fb355c121f478ab8708831235e8dbfec72198"
+      },
+      "terminal": true,
+      "trace": {
+        "bytes": 12931512,
+        "sha256": "d5177fb295d5be01937f4cd9fb59f0a200c493591282714faa0c41bcdabf4376"
+      },
+      "trace_argv": [
+        "/usr/bin/strace",
+        "-D",
+        "-f",
+        "--seccomp-bpf",
+        "-e",
+        "trace=execve,execveat",
+        "-o",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/evidence/full-cold.exec.trace",
+        "--",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/construction/toolchain/hia-cold",
+        "--source",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-source-export/run/source",
+        "--output",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold",
+        "--toolchain",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/construction/toolchain",
+        "--bundle",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/construction/toolchain/cold-bundle.hiadat"
+      ]
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/construction/toolchain/hia-source-bootstrap",
+        "--source",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-source-export/run/source",
+        "--cold",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold",
+        "--bootstrap",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/construction/bootstrap",
+        "--output",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/source-bootstrap"
+      ],
+      "elapsed_ns": 27543625644,
+      "execve": 1,
+      "execveat": 295,
+      "label": "post-bootstrap",
+      "leader_terminal": true,
+      "native_descendants_only": true,
+      "observed_entry_process_terminal": true,
+      "observer_deadline_ns": 4234648220660723,
+      "observer_started_ns": 4234288220660723,
+      "observer_timeout_seconds": 360,
+      "pid": 1101462,
+      "process_group_terminal": true,
+      "read_only_resource_observation": {
+        "bytes": 12701,
+        "complete": true,
+        "error": null,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/post-bootstrap.resources.jsonl",
+        "sha256": "57dccd8f3f7ce29eb02aa55f0da540cfe4a97c36b71a15a2036498ec04111cf9"
+      },
+      "returncode": 0,
+      "started_utc": "2026-12-14T00:35:25.916469+00:00",
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 128,
+        "sha256": "03b3bb0f5269afe8d168d5b580a1330c0b9434d7545952e31c0992921e6eead6"
+      },
+      "terminal": true,
+      "trace": {
+        "bytes": 75306,
+        "sha256": "d19ba584d76c76af8aaef45e37341730da661fa57bd6a6787b9ab5d029ed2ae3"
+      },
+      "trace_argv": [
+        "/usr/bin/strace",
+        "-D",
+        "-f",
+        "--seccomp-bpf",
+        "-e",
+        "trace=execve,execveat",
+        "-o",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/post-bootstrap.exec.trace",
+        "--",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/construction/toolchain/hia-source-bootstrap",
+        "--source",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-source-export/run/source",
+        "--cold",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold",
+        "--bootstrap",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/construction/bootstrap",
+        "--output",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/source-bootstrap"
+      ]
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/source-bootstrap/hia-release-build",
+        "--output",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/release",
+        "--compiler",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/base/B3.flat",
+        "--cold-report",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/final-cold.json",
+        "--source",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-source-export/run/source",
+        "--timeout-seconds",
+        "1800"
+      ],
+      "elapsed_ns": 935576037620,
+      "execve": 1,
+      "execveat": 7065,
+      "label": "ordinary-release",
+      "leader_terminal": true,
+      "native_descendants_only": true,
+      "observed_entry_process_terminal": true,
+      "observer_deadline_ns": 4236146355286940,
+      "observer_started_ns": 4234316355286940,
+      "observer_timeout_seconds": 1830,
+      "pid": 1102288,
+      "process_group_terminal": true,
+      "read_only_resource_observation": {
+        "bytes": 360082,
+        "complete": true,
+        "error": null,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/ordinary-release.resources.jsonl",
+        "sha256": "9dc18434119024b80cced8ff189b2fd16bff9b5209ca2c80c5bd082cb90def6b"
+      },
+      "returncode": 0,
+      "started_utc": "2026-12-14T00:35:54.050591+00:00",
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 205,
+        "sha256": "c27d2827648e1b868b880736d4acc48e4cbe142a43a36f33517692289ea31ef1"
+      },
+      "terminal": true,
+      "trace": {
+        "bytes": 1833045,
+        "sha256": "5655df24f67e8effc3eb526da10c228d6bcd93ade77e4869b2941feabc965b00"
+      },
+      "trace_argv": [
+        "/usr/bin/strace",
+        "-D",
+        "-f",
+        "--seccomp-bpf",
+        "-e",
+        "trace=execve,execveat",
+        "-o",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/ordinary-release.exec.trace",
+        "--",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/source-bootstrap/hia-release-build",
+        "--output",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/release",
+        "--compiler",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/base/B3.flat",
+        "--cold-report",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/final-cold.json",
+        "--source",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-source-export/run/source",
+        "--timeout-seconds",
+        "1800"
+      ]
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/source-bootstrap/hia-release-set",
+        "install",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/depot",
+        "9b3ed9936cbbb4dc35b7cc92c2fb6e32cd7c857ed4d2530006e9b33a8c3da6ba"
+      ],
+      "elapsed_ns": 50510377649,
+      "execve": 1,
+      "execveat": 0,
+      "label": "depot-install",
+      "leader_terminal": true,
+      "native_descendants_only": true,
+      "observed_entry_process_terminal": true,
+      "observer_deadline_ns": 4235612606073556,
+      "observer_started_ns": 4235252606073556,
+      "observer_timeout_seconds": 360,
+      "pid": 1269266,
+      "process_group_terminal": true,
+      "read_only_resource_observation": {
+        "bytes": 23305,
+        "complete": true,
+        "error": null,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/depot-install.resources.jsonl",
+        "sha256": "26aa47819d78cd18cc6c69733eb61ab299cd2c161ee11d7928f05f8767e55cc7"
+      },
+      "returncode": 0,
+      "started_utc": "2026-12-14T00:51:30.301665+00:00",
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 181,
+        "sha256": "6da371d9123d7b448f5ff5d6d87936797db1f4566c716b95f0f593dc88ad3659"
+      },
+      "terminal": true,
+      "trace": {
+        "bytes": 339,
+        "sha256": "656702d9ee183460a06b5b88715ce477500f470b6d3e6e786c690e1261efcb40"
+      },
+      "trace_argv": [
+        "/usr/bin/strace",
+        "-D",
+        "-f",
+        "--seccomp-bpf",
+        "-e",
+        "trace=execve,execveat",
+        "-o",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/depot-install.exec.trace",
+        "--",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/source-bootstrap/hia-release-set",
+        "install",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/depot",
+        "9b3ed9936cbbb4dc35b7cc92c2fb6e32cd7c857ed4d2530006e9b33a8c3da6ba"
+      ]
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/depot/9b3ed9936cbbb4dc35b7cc92c2fb6e32cd7c857ed4d2530006e9b33a8c3da6ba/hia-release-set",
+        "verify",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/depot",
+        "9b3ed9936cbbb4dc35b7cc92c2fb6e32cd7c857ed4d2530006e9b33a8c3da6ba"
+      ],
+      "elapsed_ns": 28286514843,
+      "execve": 1,
+      "execveat": 0,
+      "label": "depot-verify",
+      "leader_terminal": true,
+      "native_descendants_only": true,
+      "observed_entry_process_terminal": true,
+      "observer_deadline_ns": 4235663118173131,
+      "observer_started_ns": 4235303118173131,
+      "observer_timeout_seconds": 360,
+      "pid": 1269425,
+      "process_group_terminal": true,
+      "read_only_resource_observation": {
+        "bytes": 13288,
+        "complete": true,
+        "error": null,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/depot-verify.resources.jsonl",
+        "sha256": "0f5cdd18a54734cda8619afab500a05d1df2e118481a5e6dbc25e4253752c4a6"
+      },
+      "returncode": 0,
+      "started_utc": "2026-12-14T00:52:20.813974+00:00",
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 182,
+        "sha256": "960dad5fe32ca5cd97007521f037484984de5aff53dee8ad6ce63ee2ee138936"
+      },
+      "terminal": true,
+      "trace": {
+        "bytes": 392,
+        "sha256": "8f46c51fc411d043af31bcc712dadd4dc9dc692f5b3ad050c3ab8d118bc84373"
+      },
+      "trace_argv": [
+        "/usr/bin/strace",
+        "-D",
+        "-f",
+        "--seccomp-bpf",
+        "-e",
+        "trace=execve,execveat",
+        "-o",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/depot-verify.exec.trace",
+        "--",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/depot/9b3ed9936cbbb4dc35b7cc92c2fb6e32cd7c857ed4d2530006e9b33a8c3da6ba/hia-release-set",
+        "verify",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/depot",
+        "9b3ed9936cbbb4dc35b7cc92c2fb6e32cd7c857ed4d2530006e9b33a8c3da6ba"
+      ]
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/depot/9b3ed9936cbbb4dc35b7cc92c2fb6e32cd7c857ed4d2530006e9b33a8c3da6ba/hia-release-build",
+        "--output",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/installed-rebuild",
+        "--compiler",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/base/B3.flat",
+        "--cold-report",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/final-cold.json",
+        "--source",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-source-export/run/source",
+        "--timeout-seconds",
+        "1800"
+      ],
+      "elapsed_ns": 911678020012,
+      "execve": 1,
+      "execveat": 7065,
+      "label": "installed-source-rebuild",
+      "leader_terminal": true,
+      "native_descendants_only": true,
+      "observed_entry_process_terminal": true,
+      "observer_deadline_ns": 4237161847879465,
+      "observer_started_ns": 4235331847879465,
+      "observer_timeout_seconds": 1830,
+      "pid": 1269579,
+      "process_group_terminal": true,
+      "read_only_resource_observation": {
+        "bytes": 349883,
+        "complete": true,
+        "error": null,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/installed-source-rebuild.resources.jsonl",
+        "sha256": "3cc4be717711500d1dad338b9c2ba0255ea00bf5c8dd6fea652b2f9f79d8e32a"
+      },
+      "returncode": 0,
+      "started_utc": "2026-12-14T00:52:49.543641+00:00",
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 205,
+        "sha256": "c27d2827648e1b868b880736d4acc48e4cbe142a43a36f33517692289ea31ef1"
+      },
+      "terminal": true,
+      "trace": {
+        "bytes": 1833191,
+        "sha256": "e4a37219f01022d49baa9af4406debf4314fe1bed7c378b214b7f408a1efae30"
+      },
+      "trace_argv": [
+        "/usr/bin/strace",
+        "-D",
+        "-f",
+        "--seccomp-bpf",
+        "-e",
+        "trace=execve,execveat",
+        "-o",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/installed-source-rebuild.exec.trace",
+        "--",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/depot/9b3ed9936cbbb4dc35b7cc92c2fb6e32cd7c857ed4d2530006e9b33a8c3da6ba/hia-release-build",
+        "--output",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/installed-rebuild",
+        "--compiler",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/base/B3.flat",
+        "--cold-report",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/final-cold.json",
+        "--source",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-source-export/run/source",
+        "--timeout-seconds",
+        "1800"
+      ]
+    }
+  ],
+  "driver": {
+    "bytes": 40341,
+    "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/Hepta/tools/hia_native_cold_chain.py",
+    "sha256": "fb49df0f0c99de6b39368c4465fd937c7997cd16e18e93dec27d40459e7f11cb"
+  },
+  "generations": {
+    "B0": {
+      "bytes": 583856,
+      "sha256": "a6856bf889f225a8a106eda90dfa5b4dd6be2996a8572d532b7cafec82a65ab5"
+    },
+    "B1": {
+      "bytes": 646696,
+      "sha256": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03"
+    },
+    "B2": {
+      "bytes": 646696,
+      "sha256": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03"
+    },
+    "B3": {
+      "bytes": 646696,
+      "sha256": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03"
+    },
+    "M1": {
+      "bytes": 646696,
+      "sha256": "89625c9a2f2157c24a6b9ce22321242b35cb21ecad0717dd8e539dd467e3f736"
+    },
+    "M2": {
+      "bytes": 646696,
+      "sha256": "d502d1e0f5f913f53c202e74ce936c2139349bd3310ff912a07a836a57bfcc55"
+    },
+    "M3": {
+      "bytes": 646696,
+      "sha256": "d502d1e0f5f913f53c202e74ce936c2139349bd3310ff912a07a836a57bfcc55"
+    }
+  },
+  "installation": {
+    "all_member_bytes_modes_and_identities_match": true,
+    "helper": {
+      "compiler_sha256": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03",
+      "image_path": "agent-identity.image.bin",
+      "image_sha256": "712a8e1a68de3ac220cfab1cb99bc07eccf1b04342d1f711c58ac9b5cf821b7e",
+      "schema": "hepta.hia.agent-identity-native.v1",
+      "source_sha256": "5e9cdc92e63403deef6324c3aec731a44311212331947c14fac18d9c7759aca4"
+    },
+    "member_count": 373,
+    "receipts": {
+      "install": {
+        "bytes": 181,
+        "sha256": "6da371d9123d7b448f5ff5d6d87936797db1f4566c716b95f0f593dc88ad3659"
+      },
+      "verify": {
+        "bytes": 182,
+        "sha256": "960dad5fe32ca5cd97007521f037484984de5aff53dee8ad6ce63ee2ee138936"
+      }
+    },
+    "root": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/depot/9b3ed9936cbbb4dc35b7cc92c2fb6e32cd7c857ed4d2530006e9b33a8c3da6ba"
+  },
+  "installed_rebuild": {
+    "bytes": 335966164,
+    "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/installed-rebuild/store.hiapack",
+    "receipt": {
+      "bytes": 205,
+      "sha256": "c27d2827648e1b868b880736d4acc48e4cbe142a43a36f33517692289ea31ef1"
+    },
+    "sha256": "9b3ed9936cbbb4dc35b7cc92c2fb6e32cd7c857ed4d2530006e9b33a8c3da6ba"
+  },
+  "installed_whole_source_rebuild_passed": true,
+  "native_product_construction_installation_and_rebuild": true,
+  "native_source": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-source-export/run/source",
+  "observer": {
+    "bytes": 1107,
+    "sha256": "830b80e8b1acf852cb7cb103abe453cfdd800b34d6f992e5396769cb6c7f8e30"
+  },
+  "ordinary_release": {
+    "bytes": 335966164,
+    "collection": {
+      "manifest_bytes": 36623,
+      "members": 373,
+      "payload_bytes": 335910966,
+      "volume_rows": [
+        {
+          "bytes": 252531829,
+          "files": 292,
+          "first_member": 0,
+          "offset": 36623,
+          "sha256": "1848c0fec1a03d5b5e5cd2728b3822565054321d82a3c047076340b967d3656f"
+        },
+        {
+          "bytes": 83397712,
+          "files": 81,
+          "first_member": 292,
+          "offset": 252568452,
+          "sha256": "3a2215651f9ab53bb54fbdc0533fa59bdff95d85d84c16cb15fbba89e729b3c8"
+        }
+      ],
+      "volumes": 2
+    },
+    "files": 373,
+    "nlink": 3,
+    "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/release/store.hiapack",
+    "receipt": {
+      "bytes": 205,
+      "sha256": "c27d2827648e1b868b880736d4acc48e4cbe142a43a36f33517692289ea31ef1"
+    },
+    "sha256": "9b3ed9936cbbb4dc35b7cc92c2fb6e32cd7c857ed4d2530006e9b33a8c3da6ba",
+    "source_attested": true
+  },
+  "ordinary_release_timeout_seconds": 1800,
+  "passed": true,
+  "phases": [
+    {
+      "archive": {
+        "bytes": 19691985,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-signed.hiaqar",
+        "sha256": "75fc745c58037b0ebe465c598245f67784389642f86f9590b31ca1e3072dbdb4"
+      },
+      "id": "reference-signed",
+      "journal": {
+        "bytes": 19691745,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-signed/evidence.hiaqj",
+        "sha256": "3eabdc4319a91b2286e107ae1979386ae6df4fdb853fed932005c85eb89b22d8"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 6447713,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-capacity.hiaqar",
+        "sha256": "a0dd06dc368db4c849489db676268e08524439a8fd538f4bf8a4a3dac14b1304"
+      },
+      "id": "reference-capacity",
+      "journal": {
+        "bytes": 6447473,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-capacity/evidence.hiaqj",
+        "sha256": "937c7c2fa592acbebfe81ad8a3d0b4df4fd2196a4ea5e667e8bed4a1ab439bd7"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 18518868,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-scalar-casts.hiaqar",
+        "sha256": "e86180df5e324109a33bb5604f127cbbbac044cb80bdfa64d6092967a7857295"
+      },
+      "id": "reference-scalar-casts",
+      "journal": {
+        "bytes": 18518628,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-scalar-casts/evidence.hiaqj",
+        "sha256": "7ec5e2f32d3a6885a1bd84e506b1527128a5daa7b230d36ab2b60831308890a9"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 12088424,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-keyword.hiaqar",
+        "sha256": "f5ac7f71a2ba5be4d81a8357c9455dfd644887aa32b1a10bfc077a975c9d4ec8"
+      },
+      "id": "reference-keyword",
+      "journal": {
+        "bytes": 12088184,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-keyword/evidence.hiaqj",
+        "sha256": "310e9ec7924c56f26b287b01550b6c49a20bdff448c2c4e0bb99f3123e904a9e"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 8140636,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-names.hiaqar",
+        "sha256": "5eb99b104981cbfd222807648450b74f6ed86822a057a54159db0e6576dd9a83"
+      },
+      "id": "reference-names",
+      "journal": {
+        "bytes": 6052851,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-names/evidence.hiaqj",
+        "sha256": "ec512d3e0292c1fd686b4a993d2ad965da855811cfdbe294dc45f584fcf92591"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 10767009,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-multi.hiaqar",
+        "sha256": "d3e7b2ae3a17fc137501130c34902115dbe77572790d5feb78802471d69b92fb"
+      },
+      "id": "reference-multi",
+      "journal": {
+        "bytes": 10766769,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-multi/evidence.hiaqj",
+        "sha256": "89b78ceb9cac4dbce1ade1ba9f5a155bb6cb4370478643b5f7a6be582bf7cd29"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 1229155,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-cli.hiaqar",
+        "sha256": "d6e42d928abceac542fa68ed01803d7bbd60d6caa11ac952982287b92a8a562a"
+      },
+      "id": "reference-cli",
+      "journal": {
+        "bytes": 1228091,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-cli/evidence.hiaqj",
+        "sha256": "50a3844bbc59e64a804db078215386b355b0fb1b47a93d6a32373ac332d5cb67"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 6810201,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-exports.hiaqar",
+        "sha256": "6e9b7cd3e2d044535f347085de400436f76ec27e6cd8f078e728282eac78d3a2"
+      },
+      "id": "reference-exports",
+      "journal": {
+        "bytes": 6728355,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-exports/evidence.hiaqj",
+        "sha256": "52dd447ead61ca47a6e0b24000c97f1c1445822b70612593cc8683940cf3172f"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 2119064,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-chain.hiaqar",
+        "sha256": "301c4e66e5b85891baea7ff76218c9248127009d751e3b1ce1af5bb53246a26b"
+      },
+      "id": "reference-chain",
+      "journal": {
+        "bytes": 2103728,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-chain/evidence.hiaqj",
+        "sha256": "97da2cc50094c988830c76173dc8f7a052f05aae5ef94ed987c15c66b9c12c80"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 2779745,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-observers.hiaqar",
+        "sha256": "6d811c2d4198c7732e4e99827dc20d339ad3fba892c19db59be099878346a7c2"
+      },
+      "id": "reference-observers",
+      "journal": {
+        "bytes": 2682366,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-observers/evidence.hiaqj",
+        "sha256": "761f13ac79b97547e1350af56eddabc7f718d443b21b44dfea621cdbf9083f03"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 4197261,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-effects.hiaqar",
+        "sha256": "0d66d0f8e399595445cb47a8fc0cbad7b2b8f3234dd4a01527580143e3242f24"
+      },
+      "id": "reference-effects",
+      "journal": {
+        "bytes": 4197021,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-effects/evidence.hiaqj",
+        "sha256": "0168d307c442086ca0ae3eb1dac7914261142963a9cec1152e73f43fbe599b4c"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 2011003,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-tail.hiaqar",
+        "sha256": "d89e43f2ef87349d4ad9dd7e686717095a46a5dd84ec37b2d6be9dabf6ce4767"
+      },
+      "id": "reference-tail",
+      "journal": {
+        "bytes": 2005843,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-tail/evidence.hiaqj",
+        "sha256": "cfbbc119520c85718d19dc7f284714142ea2ec57207095e8193d1300a5d60490"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 1721494,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-core.hiaqar",
+        "sha256": "a3f811ce8b16e5b493564f495ad8803b0a593336931bb6718c36af699622bd4b"
+      },
+      "id": "reference-core",
+      "journal": {
+        "bytes": 1720278,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-core/evidence.hiaqj",
+        "sha256": "5df6947ba292826e3f37ffa223c31211e8ef5f5ca1ee09db62dc04a46ef64dc2"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 2166512,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-cfg.hiaqar",
+        "sha256": "d557ce5156206da5117337522470bc68e3398efa377a194971e7b7208ce0bb14"
+      },
+      "id": "reference-cfg",
+      "journal": {
+        "bytes": 2166272,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-cfg/evidence.hiaqj",
+        "sha256": "ac1e24b7462bd3bc1ad2752ba7f9424095111cf6a46cdb29cbd44b61c9e5aac7"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 2857480,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-bulk.hiaqar",
+        "sha256": "90b98f8df83aa08961825f7001d2f29bc003b343b6953f7adc61ac7f098f6e1b"
+      },
+      "id": "reference-bulk",
+      "journal": {
+        "bytes": 2857240,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-bulk/evidence.hiaqj",
+        "sha256": "76a3d8d49e08361f138b440024157543f6efe25345b9242488dc84eb48929f5d"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 973885,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-allocator.hiaqar",
+        "sha256": "e490e9bb32500b285c725eed68e4020e766eb325229851b03e51f2cb8fa242d1"
+      },
+      "id": "reference-allocator",
+      "journal": {
+        "bytes": 971941,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-allocator/evidence.hiaqj",
+        "sha256": "8e51ec4c818b62717fc5c63547ad60ea8492bdcbb5297f622451375236d2b028"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 2100254,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-loan.hiaqar",
+        "sha256": "43a25909d85ec300a9cdda0451e7bab377370f990d4ca1e6afc96a2413af62bb"
+      },
+      "id": "reference-loan",
+      "journal": {
+        "bytes": 2100014,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-loan/evidence.hiaqj",
+        "sha256": "9f024fa32247b5a1ca2fda088554933bfb4e67d5c9e150898e93cccc5fc99197"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 2182828,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-select.hiaqar",
+        "sha256": "dafbe52569f806b80f356c19694ee7ee20d38464ea653052ed72f9863aa5b64c"
+      },
+      "id": "reference-select",
+      "journal": {
+        "bytes": 2182588,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-select/evidence.hiaqj",
+        "sha256": "1d76892522871661575b09ca286ad3bc1ca23fa3692808ae334e68bacf7a0e38"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 1544805,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-owned.hiaqar",
+        "sha256": "94a2a9c25a7128087b1e6b8cac816380b549ddf80fe2de82ca9d12242925eec6"
+      },
+      "id": "reference-owned",
+      "journal": {
+        "bytes": 1535949,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-owned/evidence.hiaqj",
+        "sha256": "1f2f370e2dcfde1e1cdeb3c150af8a4d9d0411026b4b9e86846185ee37aa37d1"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 1149874,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-resource.hiaqar",
+        "sha256": "50112d97faa9878fa3ab4269528cdb2baaad0af7ee86dfff08cd13f7e3ab0edf"
+      },
+      "id": "reference-resource",
+      "journal": {
+        "bytes": 1149634,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-resource/evidence.hiaqj",
+        "sha256": "0901647c2f95cfa5a700bd0af9d68448721cbe6ddf5f7013439602d5dc7ea909"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 1225879,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-explicit-traps.hiaqar",
+        "sha256": "7b67802aa5d0dd47e3835318f122f31cfb9c7d071660ac999893e8f96649fec6"
+      },
+      "id": "reference-explicit-traps",
+      "journal": {
+        "bytes": 1225639,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/reference-explicit-traps/evidence.hiaqj",
+        "sha256": "d3cae2bf68a0731ee49cdb13a7958fe9afc7085f4aec0b5b36e1a395661653a0"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 20187798,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/base.hiaqar",
+        "sha256": "ddebb6e8ea4a988cea35c6e6526cbb0354af85b28f570488619665250212b605"
+      },
+      "id": "base",
+      "journal": {
+        "bytes": 13202185,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/base/evidence.hiaqj",
+        "sha256": "885db90587fd05909c97f6b65df856a55b1e162430b46d5943a3083f0ba37df9"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 48373890,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-signed.hiaqar",
+        "sha256": "aaaeb63d7211f767983f7ad4a3d2c96ea309d5fdd71a05815147bed448964f1a"
+      },
+      "id": "modified-signed",
+      "journal": {
+        "bytes": 48373650,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-signed/evidence.hiaqj",
+        "sha256": "68d4a712ad28651c55533beed42e714a20991d7c7d628ad2600dc6179de3c64f"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 48422749,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-signed.hiaqar",
+        "sha256": "4b821c601ddada22483c9dfd3c343018ea09e85d42e13d5349e80392624a78d2"
+      },
+      "id": "original-signed",
+      "journal": {
+        "bytes": 48422509,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-signed/evidence.hiaqj",
+        "sha256": "c120bd4f7bb59e2ac0968b4e9301ed58b97b9e3df64f924514f09e98ad85e7c1"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 41785439,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-scalar-casts.hiaqar",
+        "sha256": "7ed479ffaf8e7fd80ac4eb60666855e6ab0f2e2bdd941f2ec9aa1e4ac0dc530a"
+      },
+      "id": "modified-scalar-casts",
+      "journal": {
+        "bytes": 41785199,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-scalar-casts/evidence.hiaqj",
+        "sha256": "98bbd975294be315f415b5748cfab35d36059b5edb0bbcee564e5b5eed1d8064"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 41774712,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-scalar-casts.hiaqar",
+        "sha256": "3ab154f2ff4e990fcf320454fa90e7e30ef2c6818ccf060d778fcc04647976ea"
+      },
+      "id": "original-scalar-casts",
+      "journal": {
+        "bytes": 41774472,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-scalar-casts/evidence.hiaqj",
+        "sha256": "ad14e68ea3724eefdb44f8fd8d2495b372f1ca04b6af5fdc1ac18fd23cc3dbc6"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 32011238,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-names.hiaqar",
+        "sha256": "d2954282f6238ad806b46d09cd634a5bc37977da28ea2e5c5126d430a1ea1fac"
+      },
+      "id": "modified-names",
+      "journal": {
+        "bytes": 32010998,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-names/evidence.hiaqj",
+        "sha256": "30b8316c35e2732a0b4abfa8eb27dbd252de9120b12a10e8129a276c39655808"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 32030401,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-names.hiaqar",
+        "sha256": "4a87f79779b8f8447c52e6c82f0dce90b56e87c3e376640c73327dd6ad065cf1"
+      },
+      "id": "original-names",
+      "journal": {
+        "bytes": 32030161,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-names/evidence.hiaqj",
+        "sha256": "d90e373fbac2972d75cfbbee2e72d928cd1ab8240cd0b2ca1274dafdd5a9719b"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 28084729,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-chain.hiaqar",
+        "sha256": "38d154883b2dac98b4748f55f1e6a93827f4e633fa17fa6a40d1f53cec218c37"
+      },
+      "id": "original-chain",
+      "journal": {
+        "bytes": 13400057,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-chain/evidence.hiaqj",
+        "sha256": "9cf9e0be2f2aa3082bc59c995a09d9fd389a9b3fc2ad913102342d88f945a17a"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 28114219,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-chain.hiaqar",
+        "sha256": "c3fbb65a12821806976bf61184a037f58535431cb691495680a7ee7ccf246065"
+      },
+      "id": "modified-chain",
+      "journal": {
+        "bytes": 13429547,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-chain/evidence.hiaqj",
+        "sha256": "b018e48c28f00308a8349390b30c539e7e33ec4a805e051a4e38f3f912a0869c"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 16002317,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-multi.hiaqar",
+        "sha256": "21423df2872c8a2f2b9bd75e072f47f7358b4bd4531a1c86d0c8a33b6d0567a2"
+      },
+      "id": "original-multi",
+      "journal": {
+        "bytes": 16002077,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-multi/evidence.hiaqj",
+        "sha256": "3a24882c466a4e2da86d5a96018cc3cc555087cc635bd4665c4be4163b89e8ef"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 15998120,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-multi.hiaqar",
+        "sha256": "b75f0232232738dce12868c0a847f6804262ce31949910fb889110a9f1bcc056"
+      },
+      "id": "modified-multi",
+      "journal": {
+        "bytes": 15997880,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-multi/evidence.hiaqj",
+        "sha256": "be827d26fbc445d7766a3df0a05b5dfc5c3d404326e4fbb23d9adc4597ac4237"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 6831396,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-cli.hiaqar",
+        "sha256": "18895fa000e3bc9a8ab2ba43cc38671f1cdbd27f6ba7fca86facbecfca2ddbe4"
+      },
+      "id": "modified-cli",
+      "journal": {
+        "bytes": 6831156,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-cli/evidence.hiaqj",
+        "sha256": "e72df04b31d3fb32ed7a5ff14185b25c898c2f92bdbf3c489666be8afdefa385"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 7197770,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-cli.hiaqar",
+        "sha256": "d5ef4a2ad8fdc878022c8814044d34359aa2e6a11ef6e536234d3a5388d8c30d"
+      },
+      "id": "original-cli",
+      "journal": {
+        "bytes": 7197530,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-cli/evidence.hiaqj",
+        "sha256": "99a91981259120e630417b5a485c1640491fbc027ed0d3748a62218a0f213d88"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 6274825,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-effects.hiaqar",
+        "sha256": "2420f24b025e6de11e68cac52f0a760ee13324c5585c111cee16d6073a1a8d9f"
+      },
+      "id": "original-effects",
+      "journal": {
+        "bytes": 6274585,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-effects/evidence.hiaqj",
+        "sha256": "e753b9aaca73723ea4cf6562a583f8691a7aa7cd8002d7259f4929e093a4e6da"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 6274853,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-effects.hiaqar",
+        "sha256": "05977e817f5d4dcebb48bcdb41524100187f5397df25b3388b73382992eac0c5"
+      },
+      "id": "modified-effects",
+      "journal": {
+        "bytes": 6274613,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-effects/evidence.hiaqj",
+        "sha256": "2055f74d86c94d7e3353e331139b1dcf05a5fb66368d7266f44da6d6725cbc5d"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 6936458,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-owned.hiaqar",
+        "sha256": "6c2e2923d054289187bbb5456925416bfb3a4c9717328f7efe7b4e58ce6aacd1"
+      },
+      "id": "modified-owned",
+      "journal": {
+        "bytes": 6936218,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-owned/evidence.hiaqj",
+        "sha256": "8f85c9e205c3ddd5612d99181f6f8704b54632b2b3f49e02e8f00bdb065889b3"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 6972885,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-owned.hiaqar",
+        "sha256": "92641978a468a121bc09a440505f13f21c04f7439479c69c0a3d5ec0ff79b3b5"
+      },
+      "id": "original-owned",
+      "journal": {
+        "bytes": 6972645,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-owned/evidence.hiaqj",
+        "sha256": "25a34a96604b9438e96d711f7327b2d421c39bbb3258b16a95852e24512b9b4f"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 12194123,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-capacity.hiaqar",
+        "sha256": "a89ad7ddca452ffcb6a91add8ce33f6f9c9765384e7e0e98260d15b26f7da667"
+      },
+      "id": "original-capacity",
+      "journal": {
+        "bytes": 12193883,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-capacity/evidence.hiaqj",
+        "sha256": "50a45ce86c1ce4dc83f42e7f4e9eb853a0e87b2cbcdb4715a40be63e499f5d8f"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 12194117,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-capacity.hiaqar",
+        "sha256": "eee236f8ec1169fef9eac8cdeb0fcd93dc94686a029bcdd6516137cf69fe2d95"
+      },
+      "id": "modified-capacity",
+      "journal": {
+        "bytes": 12193877,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-capacity/evidence.hiaqj",
+        "sha256": "ff7a565b0054fec34bac0717ba68170da61f673b7fe27493ee1cc0ffb7876404"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 5404061,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-bulk.hiaqar",
+        "sha256": "0d26beccacadcaace26833c1b2e253c2414d6142e7b130fb87bd021e6367d79f"
+      },
+      "id": "original-bulk",
+      "journal": {
+        "bytes": 5403821,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-bulk/evidence.hiaqj",
+        "sha256": "a87639cbeb809f44e8bd09dafd19262463d7dda073aa2327a8a82115b97c1a3f"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 5452070,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-bulk.hiaqar",
+        "sha256": "f990ebf9003716d4c17db9770ad35c7b808fde3880ee4d5c0d224bac21022156"
+      },
+      "id": "modified-bulk",
+      "journal": {
+        "bytes": 5451830,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-bulk/evidence.hiaqj",
+        "sha256": "a2fc7c9d35fa5396fa7bebbb709c4fcf83e475c1552a40f56762ed56c189d6a5"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 5700848,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-tail.hiaqar",
+        "sha256": "1e3f4442441a718b54bbb19801930f9e171eddf260ef378281eab61500ca9516"
+      },
+      "id": "modified-tail",
+      "journal": {
+        "bytes": 5700608,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-tail/evidence.hiaqj",
+        "sha256": "3136cdd83b1d54d1f8c3bb88b66969b5a79f377057174b72886f6d90e5c327ef"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 5700202,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-tail.hiaqar",
+        "sha256": "845c9788e0c525459fe4f598cf49bc811aabf07b7f8f9c630dfbca539f18a860"
+      },
+      "id": "original-tail",
+      "journal": {
+        "bytes": 5699962,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-tail/evidence.hiaqj",
+        "sha256": "12ee3332204808c71d77d33deb66980f3fb452aa774ecb85f96194dda6fb1842"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 5335118,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-select.hiaqar",
+        "sha256": "d696bc959716ea4de3311dafee57b79531f638aaf7d06c9ff608c15ede15f55b"
+      },
+      "id": "original-select",
+      "journal": {
+        "bytes": 5334878,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-select/evidence.hiaqj",
+        "sha256": "5ca597c5145be5c889bdec6a2ce53f277645c9195dd3372fafb85b2137e25ffc"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 5344149,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-select.hiaqar",
+        "sha256": "99594fc33a9053c3acb2c64fa39578525c89a63c5e91f2343cd5e1ab3236cdd4"
+      },
+      "id": "modified-select",
+      "journal": {
+        "bytes": 5343909,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-select/evidence.hiaqj",
+        "sha256": "4537ec595fc10d7e9060cd8f78dafa543f2d6f49474b08440fac3dd636e91489"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 4592747,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-loan.hiaqar",
+        "sha256": "1070d6e9627985f99120664ff259326a5f00ace36566679b2a4825f9d8ca7542"
+      },
+      "id": "modified-loan",
+      "journal": {
+        "bytes": 4592507,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-loan/evidence.hiaqj",
+        "sha256": "0dfdfb802bc16cefec47f30d0dac9aed887f120554f278dd1765f23b1e3830ac"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 4602223,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-loan.hiaqar",
+        "sha256": "b9fa225ce2658ab3475e361955a36994f326dc79374845fd8f5c5c2403c11d4f"
+      },
+      "id": "original-loan",
+      "journal": {
+        "bytes": 4601983,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-loan/evidence.hiaqj",
+        "sha256": "26fe76d5543f650bb67a2163058b661ee56b2e9de9a428c3903b6419df6d079c"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 9590941,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-elf.hiaqar",
+        "sha256": "8979c759d305f655744d809e27453c9cbd8d241df632ef78b58173f12e7e1d06"
+      },
+      "id": "modified-elf",
+      "journal": {
+        "bytes": 9590701,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-elf/evidence.hiaqj",
+        "sha256": "83632bf4ac0dd2fadc39695acfdda6b7e0e8f698611a7ef1171c0375dd2db561"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 9601427,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-elf.hiaqar",
+        "sha256": "d9ef66223499dcc95304c4572a23edd9c8fe2f4828432183167d0fe2b70f5f19"
+      },
+      "id": "original-elf",
+      "journal": {
+        "bytes": 9601187,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-elf/evidence.hiaqj",
+        "sha256": "72678f7337bc29927dbd24de32220a8807a904e173983dcd4ef19358270a68cb"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 4052687,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-exports.hiaqar",
+        "sha256": "fa40cc5161fe71a0049a97e5cac5a756db57101bd924e0773b3878c123d3e04d"
+      },
+      "id": "modified-exports",
+      "journal": {
+        "bytes": 4052447,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-exports/evidence.hiaqj",
+        "sha256": "0771095f0c8f58d21a7f5d434607c9f8b8f6ac9ead887a08402b01dc28d942cb"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 4042730,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-exports.hiaqar",
+        "sha256": "d5c63d596e46d6ca94a64fb8177dfd82d685533b1ea9d9ad571bb17664926bba"
+      },
+      "id": "original-exports",
+      "journal": {
+        "bytes": 4042490,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-exports/evidence.hiaqj",
+        "sha256": "2f7caa8ca7ceb6184e43099c01ba4d73d47cecdf6e4e41b66605a90466002d7f"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 4080768,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-explicit-traps.hiaqar",
+        "sha256": "ffee07023ef4979935e35051ad2195b94b6dd30b229cfc3f1081723138934da2"
+      },
+      "id": "modified-explicit-traps",
+      "journal": {
+        "bytes": 4080528,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-explicit-traps/evidence.hiaqj",
+        "sha256": "3c1b360db18ffa762d9dc9502357150bb8f8313137e00660dd38cdaaf81dd36e"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 4089262,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-explicit-traps.hiaqar",
+        "sha256": "310fb609ccce63d02e89f6dadbef6636c3007bee294a6099acf62aaaca4b9d2a"
+      },
+      "id": "original-explicit-traps",
+      "journal": {
+        "bytes": 4089022,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-explicit-traps/evidence.hiaqj",
+        "sha256": "3c0a9e5b5a54b6f1451a98e16bb92a444a02de5c96e1afc5f72c305c792e00c9"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 4400975,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-cfg.hiaqar",
+        "sha256": "351b32cf95f95063953ddadb21ec1ab52b2622dbc2194e1bf410828d213e17e3"
+      },
+      "id": "original-cfg",
+      "journal": {
+        "bytes": 4400735,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-cfg/evidence.hiaqj",
+        "sha256": "fae45a135920379eda4c7b1d601c7f9f3a056e59932160575748d35b9cf8f102"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 4409126,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-cfg.hiaqar",
+        "sha256": "f2180c165ac6c16140a76555565c50f3a924efe0e230f73d053b47121b2c3529"
+      },
+      "id": "modified-cfg",
+      "journal": {
+        "bytes": 4408886,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-cfg/evidence.hiaqj",
+        "sha256": "ab1a47c07aa37754b11140ac64f57eb3fc24f027efcad57386adebfaafc14aca"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 5822085,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-keyword.hiaqar",
+        "sha256": "8f8a0a3ab7ff28bc85b243ce60c20772acbb11722bae5e9e4688660bd3bc5c22"
+      },
+      "id": "original-keyword",
+      "journal": {
+        "bytes": 5821845,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-keyword/evidence.hiaqj",
+        "sha256": "ad65d4ae86945aa14190b1eda9c9fb85345787247c16a5bbde83764f2c3c97a9"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 5822082,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-keyword.hiaqar",
+        "sha256": "107870d0bd1d64aa8d7ad3ba11c27ebf6ee133ad9c40c875703c2ec6b6cc62c6"
+      },
+      "id": "modified-keyword",
+      "journal": {
+        "bytes": 5821842,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-keyword/evidence.hiaqj",
+        "sha256": "2756c375712a300c3b9fef19ee8cb8f3eef3dfd20584e6971646b69d5d798235"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 2396537,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-resource.hiaqar",
+        "sha256": "70f308a26ae05454492bc68fd73ef72c7b8503b9facae854379483b491adde40"
+      },
+      "id": "modified-resource",
+      "journal": {
+        "bytes": 2396297,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/modified-resource/evidence.hiaqj",
+        "sha256": "f0deb23c177f9d578bd21bbda57ebaae49237b6ee76d084aab07cb8e62cef486"
+      }
+    },
+    {
+      "archive": {
+        "bytes": 2396536,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-resource.hiaqar",
+        "sha256": "ed6095fe83d94c15a65cfaeeb8a1894762f851e75a91060c4d4107adb241e454"
+      },
+      "id": "original-resource",
+      "journal": {
+        "bytes": 2396296,
+        "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/original-resource/evidence.hiaqj",
+        "sha256": "8bcaa1decbdafe5466ff737ee57e8ce43182a769e6d8613a741b2bdc23b76c84"
+      }
+    }
+  ],
+  "post_bootstrap": {
+    "inputs": {
+      "bytes": 120,
+      "sha256": "b94c94cc005a0702043ae24abe03d1d590b5b1689b3e761280960b781f8b0105"
+    },
+    "installed": {
+      "cold-inputs.receipt": {
+        "bytes": 120,
+        "nlink": 1,
+        "sha256": "b94c94cc005a0702043ae24abe03d1d590b5b1689b3e761280960b781f8b0105"
+      },
+      "hia-release": {
+        "bytes": 185462,
+        "nlink": 1,
+        "sha256": "36825058c4fbf7b705d6beb6eddafab00aa96819d4c29d4ac80287168a07cb1f"
+      },
+      "hia-release-build": {
+        "bytes": 330573,
+        "nlink": 1,
+        "sha256": "5a66a3747e2188314ac8ac75a8098cd7d052402014bd9de7273ba4f3aeb622ff"
+      },
+      "hia-release-owner": {
+        "bytes": 951053,
+        "nlink": 1,
+        "sha256": "96b111887218f201c182daaecc6c74bcfbeaba601521e44462686afc4d1b8756"
+      },
+      "hia-release-set": {
+        "bytes": 270112,
+        "nlink": 1,
+        "sha256": "8cdc2c219a5b007cb238301adb508da517da952ee8969aa20e8155499f9941ba"
+      },
+      "hia-source-bootstrap": {
+        "bytes": 393040,
+        "nlink": 1,
+        "sha256": "dfc4f1269e411bd08c52faa813bba62e82888167a6a2b11f9efa4c0338a4ada4"
+      },
+      "hia-source-build": {
+        "bytes": 819827,
+        "nlink": 1,
+        "sha256": "a269d454dbad5ec5ed9b7ab2e2fa6c43b34ff58f0324ae2e234d84a6bc4071fb"
+      },
+      "hia-source-capture": {
+        "bytes": 136977,
+        "nlink": 1,
+        "sha256": "1b0dc25ceb6d868392fd8a9c6b280a2ca0c15ee30b7975a257085c30e29c09e5"
+      },
+      "hia-subprocess": {
+        "bytes": 198303,
+        "nlink": 1,
+        "sha256": "a2d80e53f9616b5ec7acb4e24b600cb2cff9b42fb72024fef0cf5f955c28c684"
+      }
+    },
+    "owner": {
+      "bytes": 464,
+      "sha256": "801eb8a41bcf67c3e68c3c99697817f30d08fa29a9220256a011fc2483376f00"
+    },
+    "path": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/source-bootstrap",
+    "receipt": {
+      "bytes": 128,
+      "sha256": "03b3bb0f5269afe8d168d5b580a1330c0b9434d7545952e31c0992921e6eead6"
+    },
+    "source_manifest": {
+      "bytes": 189043,
+      "sha256": "195881d39a21309fd0fa7034b98a46c4dbc4c943e2e12311e1caa9008c3165ac"
+    },
+    "stages": [
+      {
+        "id": 0,
+        "journal": {
+          "bytes": 45658599,
+          "sha256": "1c000b5d6c0c94ef67c22c3162511bbe956d6c9f2ec13e43358fe1d9049e83fb"
+        },
+        "nodes": 2133,
+        "receipt": {
+          "bytes": 64,
+          "sha256": "dfadef44330a2dc2384ee5c9b7304ae9fb98b5deb10b1091f55b612b7f8fac3c"
+        }
+      }
+    ],
+    "tool_manifest": {
+      "bytes": 611,
+      "sha256": "e9b9ca1d11eafa67a92c3d103d238d3c13168f10758086317cfb9465f1b7c548"
+    }
+  },
+  "production_activated": false,
+  "qualification_nodes": 479890,
+  "qualification_wall_limit_seconds": 180,
+  "release_format": "collection",
+  "release_profile_basis": {
+    "bytes": 14362,
+    "declared": "collection",
+    "path": "examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json",
+    "requested": "auto",
+    "sha256": "2fa85942161b00f88fe04436b9d3db05662e3086c2f2c3e3ba35a6cd7310b660"
+  },
+  "remaining_scope": "Whole Worker, MCP/public facade and final legacy retirement remain separate gates.",
+  "resource_observation_affects_admission": false,
+  "scheduler": {
+    "archive_workers": 1,
+    "max_pending_archives": 2,
+    "max_unsealed_phases": 4,
+    "peak_archive_workers": 1,
+    "peak_pending_archives": 2,
+    "peak_phase_workers": 2,
+    "peak_unsealed_phases": 4,
+    "phase_workers": 2
+  },
+  "schema": "hepta.hia.current-native-production-chain.v1",
+  "source": "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/Hepta",
+  "source_count": 1889,
+  "source_head": "81635e24f56c18120f7430bece161452324a6718",
+  "source_pins_preserved": true,
+  "started_utc": "2026-12-14T00:33:38.597417+00:00",
+  "whole_cold_qualified": true,
+  "whole_native_delivery_qualified": false,
+  "whole_stack_rewritten_in_hia": false
+}

@@ -1,0 +1,145 @@
+{
+  "schema": "hepta.audit.readback-only-drafts.v1",
+  "business_executed": false,
+  "original_reports_changed": false,
+  "draft1": {
+    "checks": {
+      "source": true,
+      "stages": true,
+      "cold": false,
+      "budgets": true,
+      "post": false,
+      "installed": true,
+      "rebuild": true,
+      "outer": true,
+      "scope": true
+    },
+    "chain": {
+      "bytes": 66978,
+      "sha256": "01fae7a860c21fb8a087f45774e489f3850b2d34db03eb2a71bc5f70799eaa2c"
+    },
+    "scope": "Whole Worker, MCP/public facade and final legacy retirement remain separate gates."
+  },
+  "draft2": {
+    "schema": "hepta.audit.unified-1889-original-chain-independent-readback.v2",
+    "passed": false,
+    "checks": {
+      "original_bytes": true,
+      "original_owner_terminal": true,
+      "source": true,
+      "six_commands": true,
+      "cold": false,
+      "generation_fixedpoint": true,
+      "budgets": true,
+      "post": true,
+      "install": true,
+      "rebuilt": true,
+      "outer": true,
+      "false_claims": true
+    },
+    "original_inner": {
+      "bytes": 66978,
+      "sha256": "01fae7a860c21fb8a087f45774e489f3850b2d34db03eb2a71bc5f70799eaa2c"
+    },
+    "original_outer": {
+      "bytes": 11540,
+      "sha256": "21a1ab33e9a657bd80a815e2ceb0a5ea89952e5ddfb58ae61b0c597a5220d7d3"
+    },
+    "original_cold": {
+      "bytes": 260558,
+      "sha256": "54106a932eb6fdbcd08e379fcc3fb355c121f478ab8708831235e8dbfec72198"
+    },
+    "original_terminal": {
+      "id": "dpty-bc9328f852bf12cffb80c871e9bc93bcaed55da8d7015a1969500d5748992c1a",
+      "state": "exited",
+      "exit_code": 0,
+      "output_complete": true,
+      "bytes_seen": 10213,
+      "bytes_stored": 10213,
+      "archive_path": "/home/qq/.local/state/hepta-runtime-mac-worker/terminals/dpty-bc9328f852bf12cffb80c871e9bc93bcaed55da8d7015a1969500d5748992c1a/output.log"
+    },
+    "commands": [
+      {
+        "label": "full-cold",
+        "returncode": 0,
+        "elapsed_ns": 104566071677,
+        "observer_timeout_seconds": 360,
+        "terminal": true,
+        "leader_terminal": true,
+        "process_group_terminal": true
+      },
+      {
+        "label": "post-bootstrap",
+        "returncode": 0,
+        "elapsed_ns": 27543625644,
+        "observer_timeout_seconds": 360,
+        "terminal": true,
+        "leader_terminal": true,
+        "process_group_terminal": true
+      },
+      {
+        "label": "ordinary-release",
+        "returncode": 0,
+        "elapsed_ns": 935576037620,
+        "observer_timeout_seconds": 1830,
+        "terminal": true,
+        "leader_terminal": true,
+        "process_group_terminal": true
+      },
+      {
+        "label": "depot-install",
+        "returncode": 0,
+        "elapsed_ns": 50510377649,
+        "observer_timeout_seconds": 360,
+        "terminal": true,
+        "leader_terminal": true,
+        "process_group_terminal": true
+      },
+      {
+        "label": "depot-verify",
+        "returncode": 0,
+        "elapsed_ns": 28286514843,
+        "observer_timeout_seconds": 360,
+        "terminal": true,
+        "leader_terminal": true,
+        "process_group_terminal": true
+      },
+      {
+        "label": "installed-source-rebuild",
+        "returncode": 0,
+        "elapsed_ns": 911678020012,
+        "observer_timeout_seconds": 1830,
+        "terminal": true,
+        "leader_terminal": true,
+        "process_group_terminal": true
+      }
+    ],
+    "whole_source_files": 11025,
+    "native_source_count": 1889,
+    "cold_source_count": 1888,
+    "source_before": {
+      "bytes": 1395108,
+      "sha256": "54fa9484db4870d8c8372758bc0b6629e7794f8a50ffffaf48a849ae5363d0e6"
+    },
+    "source_after": {
+      "bytes": 1395108,
+      "sha256": "54fa9484db4870d8c8372758bc0b6629e7794f8a50ffffaf48a849ae5363d0e6"
+    },
+    "installed_members": 373,
+    "original_and_rebuilt_package": {
+      "bytes": 335966164,
+      "sha256": "9b3ed9936cbbb4dc35b7cc92c2fb6e32cd7c857ed4d2530006e9b33a8c3da6ba",
+      "receipt": {
+        "bytes": 205,
+        "sha256": "c27d2827648e1b868b880736d4acc48e4cbe142a43a36f33517692289ea31ef1"
+      }
+    },
+    "scope": "Whole Worker, MCP/public facade and final legacy retirement remain separate gates.",
+    "large_package_bytes_independently_read": false,
+    "phase_archive_payloads_independently_read": false,
+    "business_reexecuted": false,
+    "draft_v1_preserved": true,
+    "draft_v1_errors": "Readback-only draft v1 used an incorrect cold predicate and a truncated source-builder digest. This review reads actual cold structure and compares the complete observed digest; original reports and qualification were not changed."
+  },
+  "scope": "Observer draft errors only; final complete original readback is INDEPENDENT_READBACK.json. Original cold and chain were never rerun."
+}
