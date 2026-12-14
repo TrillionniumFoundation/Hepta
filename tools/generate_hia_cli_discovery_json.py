@@ -191,6 +191,65 @@ def _capability_ast_equal(actual, expected):
     return ast.dump(actual, include_attributes=False) == ast.dump(expected, include_attributes=False)
 
 
+
+def _check_capability_module_bindings(tree, allowed):
+    """Admit exact source declarations, not another module-level assignment."""
+    accepted = {node for node in allowed.values() if node is not None}
+    def bind(name):
+        if name in allowed:
+            raise ValueError('unsupported module capability binding: ' + name)
+    def visit(node):
+        if node in accepted:
+            return
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            bind(node.name)
+            # Definition headers execute here; their bodies have another scope.
+            headers = list(node.decorator_list)
+            if isinstance(node, ast.ClassDef):
+                headers += list(node.bases) + [item.value for item in node.keywords]
+            else:
+                headers += list(node.args.defaults)
+                headers += [item for item in node.args.kw_defaults if item is not None]
+                headers += [item.annotation for item in (
+                    *node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs,
+                    *(() if node.args.vararg is None else (node.args.vararg,)),
+                    *(() if node.args.kwarg is None else (node.args.kwarg,)),
+                ) if item.annotation is not None]
+                if node.returns is not None:
+                    headers.append(node.returns)
+            for item in headers:
+                visit(item)
+            return
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:
+                if alias.name == '*':
+                    raise ValueError('unsupported module capability binding: *')
+                bind(alias.asname or (alias.name.split('.')[0]
+                                     if isinstance(node, ast.Import) else alias.name))
+            return
+        if isinstance(node, ast.Lambda):
+            for item in (*node.args.defaults, *node.args.kw_defaults):
+                if item is not None:
+                    visit(item)
+            return
+        if isinstance(node, ast.comprehension):
+            # The iteration target is local; named expressions in inputs and
+            # filters still bind their enclosing scope and are checked.
+            visit(node.iter)
+            for item in node.ifs:
+                visit(item)
+            return
+        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            bind(node.id)
+        if isinstance(node, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)):
+            bind(node.name)
+        if isinstance(node, ast.MatchMapping):
+            bind(node.rest)
+        for child in ast.iter_child_nodes(node):
+            visit(child)
+    visit(tree)
+
+
 def _current_capability_bindings(tree, capfn, actions):
     """Validate known source forms; read only the fixed installed data owner."""
     capabilities = [node for node in tree.body if isinstance(node, ast.FunctionDef)
@@ -239,16 +298,31 @@ def _current_capability_bindings(tree, capfn, actions):
             isinstance(target, ast.Name) and target.id in ('BUILD_BACKENDS', 'BUILD_TARGETS')
             for target in node.targets) for node in tree.body):
         raise ValueError('Core capability import was rebound')
+    allowed_cli = {
+        'BUILD_BACKENDS': imports[0], 'BUILD_TARGETS': imports[0],
+        '_default_build_backend': defaults[0], 'agent_capabilities': capfn,
+        'list': None,  # These calls use the unshadowed builtin.
+    }
+    for name in ('HIA_AGENT_ACTIONS', 'HIA_BUILD_BACKENDS', 'HIA_BUILD_TARGETS'):
+        value = _capability_assignment(tree, name)
+        allowed_cli[name] = next(node for node in tree.body
+                                 if isinstance(node, ast.Assign) and node.value is value)
+    _check_capability_module_bindings(tree, allowed_cli)
 
     api_tree = ast.parse((BASE / 'hepta/hia_core_api.py').read_text())
     constants = {}
+    allowed_api = {}
     for name in ('BUILD_BACKENDS', 'BUILD_TARGETS'):
-        value = ast.literal_eval(_capability_assignment(api_tree, name))
+        declaration = _capability_assignment(api_tree, name)
+        allowed_api[name] = next(node for node in api_tree.body
+                                 if isinstance(node, ast.Assign) and node.value is declaration)
+        value = ast.literal_eval(declaration)
         if (type(value) is not tuple or not value
                 or any(type(item) is not str or not item for item in value)
                 or len(value) != len(set(value))):
             raise ValueError('invalid Core capability constant: ' + name)
         constants[name] = value
+    _check_capability_module_bindings(api_tree, allowed_api)
 
     # Existing closed read-only installation admission, never the CLI policy.
     from hepta.hia_agent_contract_profile import installed_contract_profile

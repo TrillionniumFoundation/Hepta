@@ -519,6 +519,75 @@ print(json.dumps({'control_calls':control.calls,'formatter_calls':formatter.call
                     path.write_bytes(raw)
                 self.assertEqual(generator.identities(), before)
 
+    def test_capability_projection_rejects_module_binding_overrides_before_profile(self):
+        from tools import generate_hia_cli_discovery_json as generator
+        from hepta import hia_agent_contract_profile as installed
+
+        source = (ROOT / 'hepta/cli.py').read_text()
+        api = (ROOT / 'hepta/hia_core_api.py').read_text()
+        cli_overrides = (
+            "BUILD_TARGETS: tuple = ('other',)\n",
+            "BUILD_TARGETS += ('other',)\n",
+            "BUILD_TARGETS, unrelated = ('other',), None\n",
+            "from math import pi as BUILD_TARGETS\n",
+            "def BUILD_TARGETS():\n    return ()\n",
+            "class BUILD_TARGETS:\n    pass\n",
+            "_default_build_backend = str\n",
+            "from math import cos as _default_build_backend\n",
+            "HIA_AGENT_ACTIONS += ('other',)\n",
+            "list = tuple\n",
+            "if True:\n    BUILD_TARGETS = ('other',)\n",
+            "from math import *\n",
+        )
+        with patch.object(installed, 'installed_contract_profile',
+                          side_effect=AssertionError('module override reached profile')):
+            for suffix in cli_overrides:
+                message = ('unsupported Core capability constant import'
+                           if suffix == 'from math import pi as BUILD_TARGETS\n'
+                           else 'unsupported module capability binding')
+                with self.subTest(scope='cli', suffix=suffix), \
+                        self.assertRaisesRegex(ValueError, message):
+                    generator.capabilities_from_source(source + '\n' + suffix)
+            with tempfile.TemporaryDirectory(prefix='hia-capability-module-') as folder:
+                root = Path(folder)
+                path = root / 'hepta/hia_core_api.py'
+                path.parent.mkdir()
+                for suffix in cli_overrides[:6]:
+                    path.write_text(api + '\n' + suffix)
+                    with self.subTest(scope='core-api', suffix=suffix), \
+                            patch.object(generator, 'BASE', root), \
+                            self.assertRaisesRegex(ValueError, 'unsupported module capability binding'):
+                        generator.capabilities_from_source(source)
+
+    def test_capability_projection_keeps_function_and_class_local_names_local(self):
+        from tools import generate_hia_cli_discovery_json as generator
+        from hepta import hia_agent_contract_profile as installed
+
+        source = (ROOT / 'hepta/cli.py').read_text()
+        api = (ROOT / 'hepta/hia_core_api.py').read_text()
+        local_only = (
+            '\ndef unrelated_projection_local(BUILD_TARGETS):\n'
+            '    BUILD_BACKENDS = ()\n'
+            '    HIA_AGENT_ACTIONS = ()\n'
+            '    _default_build_backend = None\n'
+            '    list = tuple\n'
+            '    return BUILD_TARGETS\n'
+            '\nclass UnrelatedProjectionLocal:\n'
+            '    BUILD_TARGETS = ()\n'
+            '    def _default_build_backend(self):\n'
+            '        return None\n'
+        )
+        with tempfile.TemporaryDirectory(prefix='hia-capability-local-scope-') as folder:
+            root = Path(folder)
+            path = root / 'hepta/hia_core_api.py'
+            path.parent.mkdir()
+            path.write_text(api + local_only)
+            with patch.object(generator, 'BASE', root), patch.object(
+                    installed, 'installed_contract_profile', return_value='native-c703-v1'):
+                actual = generator.capabilities_from_source(source + local_only)
+                expected = cli.agent_capabilities()
+        self.assertEqual(actual, expected)
+
 
 class CliNativeTests(unittest.TestCase):
     @classmethod
