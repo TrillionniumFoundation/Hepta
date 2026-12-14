@@ -1074,3 +1074,130 @@ def check_calls(w:mutbuf) -> u64:
         f = f + 1
     return 0
 '''
+
+
+# Closed additions for the finite helper and borrowed v1/v2/v3 profiles.
+# These six exact functions are the normal source_program() output of
+# 208aaa493ddcb8f29aa8d2e64afe989eec9fd631. The original SUPPORT, constants,
+# keyword table and two-argument slot ABI stay unchanged. The evolving general
+# selfhost compiler is only the mechanical AST-to-Core author, not this owner's
+# parser, effect checker, block-name map or keyword-number source.
+EXTENDED_SUPPORT = SUPPORT + r'''
+def parse_effects(s:readbuf, w:mutbuf) -> u64:
+    mask = 0
+    token = state_get32(w, 8)
+    failed = state_get32(w, 40)
+    while token != 41 and failed == 0:
+        flag = 1
+        if token != 377:
+            if token < 305 or token > 307:
+                return fail(w, 65)
+            flag = 2 << (token - 305)
+        if (mask & flag) != 0:
+            return fail(w, 65)
+        mask = mask | flag
+        account_nodes(w, 1)
+        next_token(s, w)
+        if state_get32(w, 8) != 41:
+            expect(s, w, 44)
+            if state_get32(w, 8) == 41:
+                return fail(w, 65)
+        token = state_get32(w, 8)
+        failed = state_get32(w, 40)
+    expect(s, w, 41)
+    return mask
+
+def require_effects(w:mutbuf, required:u64) -> u64:
+    declared = get(w, 4096 + byte(w, 72) * 320 + 176)
+    if (declared & required) != required:
+        return fail(w, 65)
+    return 0
+
+def select_scalar(o:mutbuf, w:mutbuf, n:u64, a:u64, b:u64, at:u64, bt:u64, t:u64) -> u64:
+    if n != 3 or at != 5 or scalar_type(bt) != 1 or t != bt or variable(w, get(w, 569344 + 16)) != bt:
+        fail(w, 60)
+    # Core select(cond, true_value, false_value). Full-width moves preserve
+    # the already-normalized scalar slots, including u64/usize high bits.
+    load_var(o, w, 2, a, 0)
+    load_var(o, w, 1, b, 0)
+    load_var(o, w, 0, get(w, 569344 + 16), 0)
+    # test rdx, rdx; cmovne rax, rcx
+    emit(o, w, 72)
+    emit(o, w, 133)
+    emit(o, w, 210)
+    emit(o, w, 72)
+    emit(o, w, 15)
+    emit(o, w, 69)
+    emit(o, w, 193)
+    return 0
+
+def read_block_name(s:readbuf, w:mutbuf, definition:u64) -> u64:
+    if byte(w, 32) != 0:
+        return fail(w, 48)
+    identifier(s, w)
+    if state_get32(w, 40) != 0:
+        return 0
+    count = get(w, 488)
+    index = lookup_identifier(s, w, 1004304, 24, count)
+    if definition == 1:
+        if index != count or count >= 256:
+            return fail(w, 11)
+        put(w, 1004304 + count * 24, get(w, 456))
+        put(w, 1004304 + count * 24 + 8, get(w, 464))
+        put(w, 1004304 + count * 24 + 16, get(w, 472))
+        put(w, 488, count + 1)
+    else:
+        if index == count:
+            return fail(w, 19)
+    next_token(s, w)
+    return index
+
+def discover_blocks(s:readbuf, w:mutbuf) -> u64:
+    # Lexical name discovery only. Every declaration, instruction and edge is
+    # still admitted by the unchanged complete semantic passes afterwards.
+    pos = state_get32(w, 0)
+    token = state_get32(w, 8)
+    value = get(w, 16)
+    begin = state_get32(w, 24)
+    quoted = byte(w, 32)
+    previous = state_get32(w, 120)
+    put(w, 488, 0)
+    # Opaque line skipping is discovery only, never language admission. The
+    # normal parser still validates every byte, opcode and edge afterwards.
+    # Avoid lexing all instruction operands an extra time just to find labels.
+    first_line = 1
+    scan = 0
+    while (first_line == 1 or state_get32(w, 8) != 310 or instruction_ahead(s, w) != 0) and state_get32(w, 40) == 0:
+        if first_line == 0 and state_get32(w, 8) == 309 and instruction_ahead(s, w) == 0:
+            next_token(s, w)
+            read_block_name(s, w, 1)
+        first_line = 0
+        scan = state_get32(w, 0)
+        while scan < length(s) and byte(s, scan) != 10:
+            scan = scan + 1
+        if scan == length(s):
+            return fail(w, 46)
+        state_put32(w, 0, scan + 1)
+        next_token(s, w)
+    state_put32(w, 0, pos)
+    state_put32(w, 8, token)
+    put(w, 16, value)
+    state_put32(w, 24, begin)
+    store(w, 32, quoted)
+    state_put32(w, 120, previous)
+    return 0
+
+def instruction_ahead(s:readbuf, w:mutbuf) -> u64:
+    # Distinguish contextual keyword SSA names from terminators without
+    # consuming a token or speculatively reading past source length.
+    pos = state_get32(w, 0)
+    while pos < length(s) and byte(s, pos) == 32:
+        pos = pos + 1
+    if pos < length(s):
+        c = byte(s, pos)
+        if c == 58 or c == 44:
+            return 1
+        if state_get32(w, 8) == 95 and c == 61:
+            return 2
+    return 0
+'''

@@ -222,6 +222,105 @@ class ScalarHelperModuleSourceTests(unittest.TestCase):
                 self.assertFalse(target.exists())
 
 
+
+    @staticmethod
+    def _closed_slot_authors():
+        from tools import generate_hia_scalar_helper_module_object as helper
+        from tools import generate_hia_borrowed_module_object as borrowed
+        from tools import generate_hia_borrowed_write_module_object as writable
+        from tools import generate_hia_borrowed_cfg_module_object as cfg
+        return (helper, borrowed, writable, cfg)
+
+    def test_retained_slot_support_full_sources_are_exact(self):
+        import ast
+        from tools import hia_scalar_module_support as support
+        self.assertEqual(sha256(support.SUPPORT.encode()).hexdigest(),
+            '353d5e0cacacbc93a7d9362dcf65f8568ba794470f7c66e8368605e88a7866f0')
+        original = ast.parse(support.SUPPORT).body
+        complete = ast.parse(support.EXTENDED_SUPPORT).body
+        self.assertEqual(len(original), 47)
+        self.assertEqual([node.name for node in complete[:47]],
+                         [node.name for node in original])
+        self.assertTrue(support.EXTENDED_SUPPORT.startswith(support.SUPPORT))
+        # These are complete function bodies from the former ordinary author
+        # at 208aaa49, after its original literal-table/state substitutions.
+        expected = {
+            'parse_effects': '01339b5ac23a81c997aa27bb89114b33ad713c980fbe1428f9085d0610a5c923',
+            'require_effects': 'f31d30d0f82d2eea91b59efcec2e878516ef4934d8b3e85c7966fb5268294aa8',
+            'select_scalar': '9ad6e842b7b93e81222065e2bf5d6e27510492faefa7e603a5918a4e3400c735',
+            'read_block_name': 'e9644d9429d0fb2befbe9412aef08a8f756397e5c202cbaeb5801990f2b28123',
+            'discover_blocks': '1a1759586321d3cbcc77a494d12a384fe9b8cc085f8d9a9af815b33460836b21',
+            'instruction_ahead': 'f73fec52739657da5008f82bb42eb0470678575dc238aa1e2604b809117da185',
+        }
+        self.assertEqual([node.name for node in complete[47:]], list(expected))
+        for node in complete[47:]:
+            raw = (ast.get_source_segment(support.EXTENDED_SUPPORT, node) + '\n').encode()
+            with self.subTest(function=node.name):
+                self.assertEqual(sha256(raw).hexdigest(), expected[node.name])
+
+    def test_slot_source_programs_ignore_general_parser_and_tables(self):
+        from tools import generate_hia_selfhost as current
+        from tools import hia_scalar_module_support as support
+        authors = self._closed_slot_authors()
+        expected = [author.source_program() for author in authors]
+        # The current recursive compiler is still the mechanical AST lowerer.
+        # Its parser, word codes and ABI storage tables are not slot-profile
+        # inputs. Poison only those text-selection inputs, not the lowerer.
+        with ExitStack() as stack:
+            stack.enter_context(patch.object(current, 'source_program',
+                side_effect=AssertionError('general compiler source selected')))
+            stack.enter_context(patch.object(current, 'W', {'unknown': 0xffffffff}))
+            for key in support.CONSTANTS:
+                stack.enter_context(patch.object(current, key, 0xffffffff, create=True))
+            for author, before in zip(authors, expected):
+                with self.subTest(profile=author.PROFILE):
+                    self.assertEqual(author.source_program(), before)
+
+    def test_complete_slot_author_call_signatures_remain_closed(self):
+        import ast
+        from tools import generate_hia_scalar_module_object as original
+        intrinsics = {'byte': 2, 'store': 3, 'length': 1, 'choose': 3,
+                      'fill_range': 4}
+        for author in (original, *self._closed_slot_authors()):
+            source = author.source_program()
+            functions = ast.parse(source).body
+            self.assertTrue(all(isinstance(node, ast.FunctionDef) for node in functions))
+            signatures = {node.name: len(node.args.args) for node in functions}
+            self.assertEqual(len(signatures), len(functions))
+            self.assertIn('check_calls', signatures)
+            self.assertEqual(signatures['function_start'], 2)
+            for function in functions:
+                for call in (node for node in ast.walk(function) if isinstance(node, ast.Call)):
+                    with self.subTest(profile=author.PROFILE, function=function.name,
+                                      call=ast.unparse(call.func)):
+                        self.assertIsInstance(call.func, ast.Name)
+                        self.assertFalse(call.keywords)
+                        self.assertIn(call.func.id, signatures.keys() | intrinsics.keys())
+                        self.assertEqual(len(call.args),
+                            signatures.get(call.func.id, intrinsics.get(call.func.id)))
+
+    def test_missing_or_duplicate_retained_call_checker_refuses(self):
+        import ast
+        from tools import hia_scalar_module_support as support
+        node = next(node for node in ast.parse(support.EXTENDED_SUPPORT).body
+                    if node.name == 'check_calls')
+        body = ast.get_source_segment(support.EXTENDED_SUPPORT, node) + '\n'
+        self.assertEqual(support.EXTENDED_SUPPORT.count(body), 1)
+        for author in self._closed_slot_authors():
+            with self.subTest(profile=author.PROFILE, fault='missing'):
+                with patch.object(author, 'EXTENDED_SUPPORT',
+                                  support.EXTENDED_SUPPORT.replace(body, '', 1)):
+                    with self.assertRaisesRegex(ValueError,
+                            'missing retained native implementation: check_calls'):
+                        author.source_program()
+            with self.subTest(profile=author.PROFILE, fault='duplicate'):
+                with patch.object(author, 'EXTENDED_SUPPORT',
+                                  support.EXTENDED_SUPPORT + '\n' + body):
+                    with self.assertRaisesRegex(ValueError,
+                            'original authoring definitions changed'):
+                        author.source_program()
+
+
 class ScalarHelperModuleNativeTests(unittest.TestCase):
     run_elf = legacy.ScalarModuleNativeTests.run_elf
     run_full_u64 = legacy.ScalarModuleNativeTests.run_full_u64

@@ -11,6 +11,7 @@ from pathlib import Path
 from hepta.hia_agent_assembly import render_assembly
 from tools import generate_hia_selfhost as base
 from tools import generate_hia_scalar_module_object as v1
+from tools.hia_scalar_module_support import EXTENDED_SUPPORT
 
 PROFILE = 'hia.scalar-helper-slots.v2-linux-x86_64'
 MAGIC = int.from_bytes(b'HIAMODC2', 'little')
@@ -168,7 +169,7 @@ def _extended_source():
 SOURCE = _extended_source()
 
 def source_program():
-    original = base.source_program()
+    original = EXTENDED_SUPPORT
     original_nodes = ast.parse(original).body
     definitions = {n.name: n for n in original_nodes}
     if len(definitions) != len(original_nodes) or not all(isinstance(n, ast.FunctionDef) for n in original_nodes):
@@ -186,8 +187,8 @@ def source_program():
         own = own.replace(key, str(globals()[key]))
     for key in ('FBASE', 'FSTRIDE', 'BBASE', 'BSTRIDE', 'VBASE', 'ARGS', 'FIXBASE',
                 'CBASE', 'CSTATE', 'MAX_INSTRUCTIONS', 'MAX_CORE_NODES', 'MAX_RELOCATIONS'):
-        own = own.replace(key, str(getattr(base, key)))
-    for key, value in base.W.items():
+        own = own.replace(key, str(v1.CONSTANTS[key]))
+    for key, value in v1.WORDS.items():
         own = own.replace('@' + key + '@', str(value))
     text = own + '\n' + '\n'.join(fragments)
     nodes = ast.parse(text).body
