@@ -29,7 +29,7 @@ AUTHORITY_SHA256 = '0e59205db3c29c552a864f2bc171876eb2fe572facb01a803c74d2f59473
 PREPARATION_PIN = dict(bytes=39863, sha256='a329d54799cf520ad5e18e80d4a7a6af7d8ecdcadcc498da4049ae82a6c3bb68')
 PRESEED_PIN = dict(bytes=67621, sha256='5f5fd895c51e4497f5ac167ddeaece3ec8a0089ff8b8361446703df657884d13')
 ORIGINAL_EXECUTION_PIN = dict(bytes=2353, sha256='6275d5fdf86459d264e846be2afa284f1ac91e82406f804a4a47826258a8e35d')
-RUNNER_BRANCH = 'audit/hia-1242-construct-export-actions-38b4-v1'
+RUNNER_BRANCH = 'audit/hia-1242-construct-export-actions-38b4-v2'
 RUNNER_FILES = ('.github/workflows/hia-construct-export-1242.yml', 'observe_native_construct_export.py')
 DRIVERS = {
     'tools/hia_native_cold_construct.py': '2410a14a72c62671b70ace62845b23f541eb616b',

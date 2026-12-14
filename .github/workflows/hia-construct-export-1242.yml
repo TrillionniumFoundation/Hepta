@@ -2,11 +2,11 @@ name: Exact 1242 native construct and export
 on:
   push:
     branches:
-      - audit/hia-1242-construct-export-actions-38b4-v1
+      - audit/hia-1242-construct-export-actions-38b4-v2
 permissions:
   contents: read
 concurrency:
-  group: hia-1242-construct-export-actions-38b4-v1
+  group: hia-1242-construct-export-actions-38b4-v2
   cancel-in-progress: false
 jobs:
   native-construction-and-export:
@@ -58,6 +58,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -m 700 "$RUNNER_TEMP/hia-1242-construct-export-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           "$RUNNER_TEMP/hia-1242-construct-venv/bin/python" -I -B \
             "$GITHUB_WORKSPACE/audit/observe_native_construct_export.py" \
             --audit-root "$GITHUB_WORKSPACE/audit" \
