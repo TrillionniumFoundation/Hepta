@@ -24,6 +24,7 @@ def main():
     parser.add_argument("--base", required=True)
     parser.add_argument("--preseed", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--ndu-profile", choices=("current-composition-ndu-v1",))
     args = parser.parse_args()
     source = args.source.resolve(strict=True)
     if source != Path(__file__).resolve().parents[1]:
@@ -50,6 +51,8 @@ def main():
         "target_or_successor_compiler_used": False,
         "development_authoring": True, "calls": [],
     }
+    if args.ndu_profile is not None:
+        report["ndu_construction_profile"] = args.ndu_profile
     def save():
         (output / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     def invoke(label, command, raw=None, timeout=120, child_env=None):
@@ -104,8 +107,10 @@ def main():
         for name, expected in preseed["sources"].items():
             assert pin((source / name).read_bytes()) == expected, ("changed preseed source", name)
         module("release-stage-recipes", "tools.generate_hia_release_stage_recipes", [])
-        module("worker-native-authority", "tools.generate_hia_native_worker_sources",
-               ["--native-source-authority", str(authority_path)])
+        ndu_arguments = ["--native-source-authority", str(authority_path)]
+        if args.ndu_profile is not None:
+            ndu_arguments.extend(("--ndu-profile", args.ndu_profile))
+        module("worker-native-authority", "tools.generate_hia_native_worker_sources", ndu_arguments)
         assert authority_path.read_bytes() == authority_raw
         module("source-qualification-phases", "tools.generate_hia_cold_source_phase_plans",
                ["--source", str(source)])
@@ -175,7 +180,7 @@ def main():
         (source / CONTRACT_PATH).write_bytes(native_contract)
         assert validate_release_contract(source) == expected
         module("worker-native-authority-check", "tools.generate_hia_native_worker_sources",
-               ["--native-source-authority", str(authority_path), "--check"])
+               [*ndu_arguments, "--check"])
         for name in ("source_release_cold_admit", "cold_report_admit"):
             module(name + "-check", "tools.generate_hia_" + name,
                    ["--contract-root", str(source), "--native-source-authority", str(authority_path), "--check"])
