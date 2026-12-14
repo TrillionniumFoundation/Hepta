@@ -4,7 +4,7 @@
 This finite experiment uses the unchanged Mac/Linux portable Core/case bytes.
 An existing C/assembly toolchain constructs only the independent freestanding
 consumer. One existing operator-authorized device runs that consumer once.
-No Bionic/JNI/App, whole-backend selfhost, FP/SIMD, loaded-permission proof, backend
+No Bionic/JNI/App, whole-backend selfhost, FP/SIMD, continuous permission proof, backend
 refinement, performance ranking, or whole release qualification is asserted.
 The explicit retained mode consumes original six-owner worker objects and
 receipts. It does not remap producer images or regenerate objects; the original
@@ -30,6 +30,7 @@ sys.path.insert(0, str(ROOT))
 from tools.qualify_hia_macos_arm64_scalar import (
     canonical, file_hash, fixture_files, fixtures, _fixture_include,
 )
+from tools.hia_android_mapping import validate_rx_records
 
 WHOLE_SECONDS = 240
 CLEANUP_RESERVE_SECONDS = 45
@@ -37,6 +38,8 @@ SUPPORT = (
     "tools/qualify_hia_android_arm64_scalar.py",
     "tools/qualify_hia_macos_arm64_scalar.py",
     "tools/android_arm64_scalar_observer.c",
+    "tools/android_arm64_scalar_maps.h",
+    "tools/hia_android_mapping.py",
     "tools/android_arm64_scalar_observer.S",
     "tools/android_arm64_scalar_link.ld",
 )
@@ -98,7 +101,7 @@ def complete_source_snapshot(root, manifest, expected_tree, deadline):
             "git_tree": actual_tree, "scope": "complete-tracked-tree"}
 
 
-def elf_function(image, name, length, *, executable=False):
+def elf_function(image, name, length, *, executable=False, metadata=False):
     """Read a whole ordinary A64 function extent; no loader or ISA proof."""
     require(type(image) is bytes and 64 <= len(image) <= 16 * 1024 * 1024, "bounded ELF bytes")
     header = struct.unpack_from("<16sHHIQQQIHHHHHH", image)
@@ -133,7 +136,8 @@ def elf_function(image, name, length, *, executable=False):
             relative = value - text[3] if executable else value
             require(0 <= relative and relative + length <= text[5]
                     and text[4] + relative + length <= len(image), "whole file function extent")
-            matches.append(image[text[4] + relative:text[4] + relative + length])
+            matches.append({"bytes": image[text[4] + relative:text[4] + relative + length],
+                            "address": value, "file_offset": text[4] + relative, "length": length})
     require(len(matches) == 1, "one exact ordinary HIA function symbol")
     if executable:
         require(phsize == 56 and 1 <= phnum <= 32 and phoff + phnum * phsize <= len(image),
@@ -154,7 +158,12 @@ def elf_function(image, name, length, *, executable=False):
         require(loads and stacks == [6], "explicit nonexecuting stack segment")
         require(any(row[1] == 5 and row[3] <= header[4] < row[3] + row[6] for row in loads),
                 "entry lies in a declared RX segment")
-    return matches[0]
+        symbol = matches[0]
+        require(sum(row[1] == 5 and row[3] <= symbol["address"]
+                    and symbol["address"] + length <= row[3] + row[5]
+                    and row[2] + symbol["address"] - row[3] == symbol["file_offset"]
+                    for row in loads) == 1, "whole function has one exact declared RX file mapping")
+    return matches[0] if metadata else matches[0]["bytes"]
 
 
 def validate_android_observer(output, workload, texts):
@@ -231,7 +240,7 @@ def main(argv=None):
     args.output.mkdir(parents=True, exist_ok=False)
     started, deadline = MODULE_STARTED, MODULE_STARTED + WHOLE_SECONDS
     report = {
-        "schema": "hepta.hia.android-arm64-scalar-native-qualification.v1",
+        "schema": "hepta.hia.android-arm64-scalar-native-qualification.v2",
         "status": "STARTED", "mode": ("android-arm64-scalar-object-retained-six-owner"
                                     if retained_mode else "android-arm64-scalar-object-hosted"),
         "python": sys.version, "platform": platform.platform(), "source_root": str(ROOT),
@@ -246,6 +255,7 @@ def main(argv=None):
         "whole_release_qualified": False, "benchmark": False,
         "bionic_jni_or_app_delivery_qualified": False,
         "loaded_mapping_permissions_observed": False, "detached_descendant_containment": False,
+        "mapping_permissions_continuously_proved": False,
     }
 
     subjects = None
@@ -398,6 +408,7 @@ def main(argv=None):
             artifacts[path.name] = file_hash(path)
         (args.output / "fixture.inc").write_text(_fixture_include(workload, texts))
         for source, destination in (("tools/android_arm64_scalar_observer.c", "observer.c"),
+                                    ("tools/android_arm64_scalar_maps.h", "android_arm64_scalar_maps.h"),
                                     ("tools/android_arm64_scalar_observer.S", "observer.S"),
                                     ("tools/android_arm64_scalar_link.ld", "link.ld")):
             (args.output / destination).write_bytes((ROOT / source).read_bytes())
@@ -413,10 +424,15 @@ def main(argv=None):
                          "-z", "max-page-size=65536", "-T", "link.ld", "observer-c.o", "observer-s.o",
                          *artifacts, "-o", str(executable)], 45)
         final = executable.read_bytes()
+        linked = []
         for fixture, text in zip(workload, texts):
-            require(elf_function(final, fixture["name"], len(text), executable=True) == text,
+            symbol = elf_function(final, fixture["name"], len(text), executable=True, metadata=True)
+            require(symbol["bytes"] == text,
                     "final executable preserves exact whole HIA function bytes")
-        for name in ("fixture.inc", "observer.c", "observer.S", "link.ld", "observer-c.o", "observer-s.o", "observer.elf"):
+            linked.append({key: symbol[key] for key in ("address", "length", "file_offset")})
+        report["linked_functions"] = linked
+        for name in ("fixture.inc", "observer.c", "android_arm64_scalar_maps.h", "observer.S", "link.ld",
+                     "observer-c.o", "observer-s.o", "observer.elf"):
             artifacts[name] = file_hash(args.output / name)
         report["artifacts_before"] = artifacts
         report["object_to_executable_text_equal"] = True
@@ -447,7 +463,10 @@ def main(argv=None):
         output = capture("native", adb_device + ["shell", "-T", target], 20)
         report["native_invocations"] = 1
         report["device_execution_terminal_observed"] = True
-        report["observation"] = validate_android_observer(output, workload, texts)
+        original_records, mapping_observation = validate_rx_records(output, linked)
+        report["observation"] = validate_android_observer(original_records, workload, texts)
+        report["observation"].update(mapping_observation)
+        report["loaded_mapping_permissions_observed"] = True
         report["device_artifact_after"] = device_artifact("after")
         report["status"] = "OBSERVATIONS_COMPLETE"
     except BaseException as error:

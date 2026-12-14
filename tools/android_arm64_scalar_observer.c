@@ -12,6 +12,7 @@ typedef __UINTPTR_TYPE__ uintptr_t;
 typedef __SIZE_TYPE__ size_t;
 #define UINT64_C(value) value##ULL
 #define COUNT(array) (sizeof(array) / sizeof((array)[0]))
+#include "android_arm64_scalar_maps.h"
 struct target {
     const unsigned char *code, *expected;
     size_t length;
@@ -28,7 +29,8 @@ _Static_assert(sizeof(uintptr_t) == 8 && sizeof(long) == 8 && sizeof(size_t) == 
 #include "fixture.inc"
 _Static_assert(COUNT(targets) == 11 && COUNT(cases) == 868, "frozen finite workload");
 enum {
-    SYS_WRITE = 64, SYS_EXIT_GROUP = 94, SYS_GETITIMER = 102,
+    SYS_OPENAT = 56, SYS_CLOSE = 57, SYS_READ = 63, SYS_WRITE = 64,
+    SYS_EXIT_GROUP = 94, SYS_GETITIMER = 102,
     SYS_SETITIMER = 103, SYS_RT_SIGACTION = 134, SYS_RT_SIGPROCMASK = 135,
     SYS_PRLIMIT64 = 261, SIG_ALARM = 14, SIG_UNBLOCK = 1,
     LIMIT_CPU = 0, LIMIT_STACK = 3, LIMIT_CORE = 4,
@@ -145,6 +147,47 @@ static void word(uint64_t value) {
         character(hex[(value >> shift) & 15]);
 }
 
+/* One successful read captures each bounded maps snapshot. A separate EOF
+ * check rejects a truncated read; it is never concatenated with the snapshot.
+ * Only this process's own mappings are inspected. No permissions are changed.
+ */
+static char maps_bytes[65536];
+static long maps_read(long descriptor, char *data, size_t bytes) {
+    for (unsigned interruptions = 0; interruptions <= 8; ++interruptions) {
+        long result = system_call(SYS_READ, descriptor, (long)(uintptr_t)data,
+                                  (long)bytes, 0, 0, 0);
+        if (result != -4) return result;
+    }
+    return -4;
+}
+static void mappings(const char *phase) {
+    static const char path[] = "/proc/self/maps";
+    /* asm-generic UAPI: AT_FDCWD=-100, O_RDONLY=0, O_CLOEXEC=02000000. */
+    long descriptor = system_call(SYS_OPENAT, -100, (long)(uintptr_t)path,
+                                  02000000, 0, 0, 0);
+    if (descriptor < 0) fail("own mapping snapshot open");
+    long bytes = maps_read(descriptor, maps_bytes, sizeof(maps_bytes));
+    char extra;
+    long more = maps_read(descriptor, &extra, 1);
+    long closed = system_call(SYS_CLOSE, descriptor, 0, 0, 0, 0, 0);
+    if (bytes <= 0 || (uint64_t)bytes > sizeof(maps_bytes) || more != 0 || closed != 0)
+        fail("one complete bounded own mapping read and close");
+    struct hia_map_target ranges[COUNT(targets)];
+    struct hia_map_row selected[COUNT(targets)];
+    for (size_t i = 0; i < COUNT(targets); ++i) {
+        ranges[i].address = (uint64_t)(uintptr_t)targets[i].code;
+        ranges[i].length = targets[i].length;
+    }
+    if (!hia_maps_select(maps_bytes, (size_t)bytes, ranges, COUNT(targets), selected))
+        fail("whole actual function in one private RX nonwritable mapping");
+    for (size_t i = 0; i < COUNT(targets); ++i) {
+        literal("map "); decimal(i); character(' '); literal(phase); character(' ');
+        word(ranges[i].address); character(' '); word(ranges[i].length); character(' ');
+        word(selected[i].start); character(' '); word(selected[i].end); character(' ');
+        word(selected[i].offset); literal(" r-xp\n");
+    }
+}
+
 static void loaded(const struct target *target, size_t index, const char *phase) {
     if (!target->length || target->length > MAX_TEXT_BYTES)
         fail("bounded nonempty actual function range");
@@ -160,6 +203,7 @@ static void loaded(const struct target *target, size_t index, const char *phase)
 
 int observer_main(void) {
     limits();
+    mappings("before");
     for (size_t i = 0; i < COUNT(targets); ++i) loaded(&targets[i], i, "before");
     for (size_t index = 0; index < COUNT(cases); ++index) {
         const struct test_case *test = &cases[index];
@@ -183,6 +227,7 @@ int observer_main(void) {
         character('\n');
     }
     for (size_t i = 0; i < COUNT(targets); ++i) loaded(&targets[i], i, "after");
+    mappings("after");
     flush();
     return 0;
 }
