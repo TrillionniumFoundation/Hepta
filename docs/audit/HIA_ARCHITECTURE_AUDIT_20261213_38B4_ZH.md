@@ -22,70 +22,28 @@
 
 ## 当前实际结果
 
-本节是当前状态；此前尝试和失败保留在[完整机器记录](HIA_ARCHITECTURE_AUDIT_20261213_38B4.json)及 Git 历史，不用旧版本的绿色结果替代后继验收。
+本节记录当前来源；历史结果保留在机器记录和 Git 历史。每项资格都只属于对应的精确源码与运行范围。
 
-观察：2026-12-14 01:09 EST / 06:09 UTC；两仓主线身份于06:08:14 UTC重新读取。
+观察：2026-12-14 03:06 EST / 08:06 UTC；两仓主线在本轮重新读取，仍为 Hepta `1f42d962`、Runtime `8da8ca25`。
 
-| 工作 | 当前事实 | 下一项实际门 |
+| 工作 | 当前事实 | 剩余实际门 |
 | --- | --- | --- |
-| 当前主线 | Hepta 为1f42d962，3,335文件、201个.hepta；Runtime为8da8ca25 | 候选11,025文件的整套原生来源尚未与主线统一；Runtime新增主线提交只是REA来源清单修正 |
-| ARM平台修复 | PR1305已经合入；原合并检查的tree与实际main完全相同，source27/native92/formal15步骤成功，source659项通过 | 保留其限定平台范围；没有新增Windows或ARM实机交付资格 |
-| 最终ELF单函数证明绑定 | b140的55项限定控制全部通过、0skip；11个保留Android函数各重新求解5个义务，原对象与Agent拒绝仍在 | PR1306与新主线有冲突；已审5处最窄并集补丁，正常再生成和新来源验收仍待完成 |
-| A11当前构造器 | b3ab原76项来源控制及自己的368次原生调用通过；17项检查全真，2,209份实际来源capture，149.218秒 | 此结果只覆盖组件；不能替代ordinary全入口 |
-| B8普通入口 | e66的80项来源控制通过；原1830+3秒ordinary运行超时，1832.716秒退出并完成清理，未产出完整业务结果 | 修复同一次操作中的重复根对象构造；原预算与物理检查保留，尚未重跑ordinary |
-| NDU成本定位 | 原60秒上限诊断在26.295秒完成；根构造7.194秒，包含自身根的策略构造15.123秒；原源码前后未变 | 只支持“重复构造是具体开销”的判断，未解释超时全部成本，也未证明NDU宏观收益 |
-| Runtime原0a18 | c703/all为142通过；default/all为151通过/1条既有无效fixture失败；其余两模式未运行 | 原20成员包及17个公开文件完整保留，不覆盖原失败 |
-| Runtime修复9224 | 只修测试fixture；原四模式中的default/all、c703/all、default/no-default分别152、142、152项全部通过，无超时 | 第四种c703/no-default沿原作业运行；没有重新启动真实Worker或授予旧Worker升级资格 |
-| 整仓源码整合 | 83处双方修改：44处文本可合并、38处文本冲突、1处删除/修改冲突；根已形成12份源码候选，并保存逐字原件 | AST通过不等于运行通过；Agent/service、工作流、authority与正常生成还需完成 |
-| 既有冷自举与生命周期 | 81635原1889/1888冷域、发布安装重建和13产品资格保留；052有限Worker资格保留 | 旧9b5 EACCES原因未知、六条lease仍BOUND；当前整套交付、真实旧代升级与回收仍未闭合 |
+| Runtime 四模式 | `92241bbc` 的四种原始模式全部通过：152、142、152、142；总计 588 次模式内用例执行，耗时 4,243.519 秒 | 不把重复用例计为 588 个独立测试；结果仍属于 9224，不授予真实旧 Worker 升级资格 |
+| Runtime 主线整合 | 两父提交 `8b6b970a` 已推远端；相对 9224 只改 5 个已审路径。它自己的 fmt、29 项 REA、映射检查、104 项集成源码测试全部通过，24.414 秒，5,439 文件前后相同 | 原 Rust/Cargo/build.rs/vendor 输入对象保持一致；没有重新编译、运行真实 Worker 或发布完整产品 |
+| A12 当前构造器 | `a6f51265` 的 87 项源码控制通过；自身 368 次原生调用、2,209 份来源 capture、17 项检查全部通过，组件运行 153.823 秒 | 只说明该组件通过；ordinary 全入口仍未通过 |
+| B9 普通消费者 | 三路径接入候选的 91 项源码门在原 900 秒上限超时；日志记录 76 项 ok，包括 4 项普通消费者控制，清理完成 | 不能把未完成的全套写成通过；ordinary 1,830 秒运行尚未启动 |
+| B9 成本定位 | 唯一 60 秒诊断在 59 秒检查点停止，看到同一次初始化中两次完整 predecessor/source-generation 构造；源码未改，没有原生调用 | 正在审同一初始化内共享完整 RootInputs 的最小修改；完整 manifest/368/2209 比较、实物、回调和关闭规则必须保留 |
+| ARM 最终函数字节绑定 | 当前主线组合 `208aaa49` 的 55 项限定控制全部通过、0 skip，24.411 秒；11 个保留 Android 函数的 55 个义务重新求解 | 证明范围仍是给定最终 ELF 中的单函数；没有整 ELF、加载后映像或新目标执行资格 |
+| PR1306 原生整门 | 原官方 Native Job 在第 12 步、原 180+3 秒预算超时；38 阶段中 32 个已完成报告通过，完整结果缺失，清理及 ECHILD 已确认 | PR 仍未合并；正在审实际 HIA `read_value_name` 四处有界读取优化，尚不能声称它解释或修复超时 |
+| Hepta 源码整合 | 83 处双方修改已逐项分类；44 份文本合并结果及全部原件已完整回读。另有此前 12 份根草稿、8 份本轮根草稿、Agent 窄接口及双工作流组合 | 文本/AST/逆变换只是源码检查；完整语义组合、正常生成、source authority、资源包和受影响的整门仍需完成 |
+| 固定契约 profile | 正常生成器已分别生成 `native-c703-v1` 和 `agent-extended-v1`，设计 schema 检查分别 112/252 项通过；没有手写 profile 身份 | 还需在两套完整源码域中正常生成契约；不能据此宣称原生实现、完整冷自举或 Runtime 产物通过 |
+| 原生来源声明 | 明确 1,909 路径草稿 = 原 1,889 + 主线 19 个生产 HIA + profile 记录；native distribution/cold prepare 三处加入固定原生 profile 前置条件 | 新 authority 尚未正常生成完整契约和取得自身 cold 资格；通用 Worker helper 构造没有被错误地一概限制为原生专用路径 |
 
-原件与当前来源映射见[本次进度索引](evidence/root-review-20261214-0610-38b4/README.md)。[0a18原失败包](https://github.com/TrillionniumFoundation/hepta-runtime/tree/e047860f35a8c5fcbbff394adf141ec06d37ca46/docs/audit/evidence/runtime-retained-observation-0a18-20261214-38b4)保留完整前后来源清单、终态和日志。[B8原超时](https://github.com/TrillionniumFoundation/Hepta/tree/01f53c3254892e529f1754278361778993832f2d/docs/audit/evidence/current-ndu-consumer-b8-20261214-38b4)与[独立成本诊断](https://github.com/TrillionniumFoundation/Hepta/tree/19481defa291c7581ee25d74bc66879d743c318e/docs/audit/evidence/current-ndu-consumer-b8-20261214-38b4/source-cost-v1)分别登记。
+本轮更新以[机器进度记录](evidence/root-composition-review-20261214-38b4-v3/PROGRESS.json)为准。源码草稿及正常生成记录在[本轮证据目录](evidence/root-composition-review-20261214-38b4-v3/README.md)，此前失败和资格仍绑定各自原始来源。
 
-**最终ELF验证的精确边界：** 新实现核对单个已证明函数的完整字节、文件/虚拟地址区间及其同一RX非可写PT_LOAD。它没有证明整个ELF的所有函数、loader、运行时映射或实际执行，更没有赋予新的执行权限。[55项原件](https://github.com/TrillionniumFoundation/Hepta/tree/13115327314962fb0f07993d9e808ce8fefc84ee/docs/audit/evidence/arm64-linked-function-b14014df)。
+[Runtime 新整合源码](https://github.com/TrillionniumFoundation/hepta-runtime/commit/8b6b970a2d380c839933a4be2265baa4d6c6b6e8)和[9224 原四模式原件](https://github.com/TrillionniumFoundation/hepta-runtime/tree/956aaaaa91a3a80138197ea31a6662033b9f3a91/docs/audit/evidence/runtime-preflight-fixture-9224-20261214-38b4)分别登记。[A12 原件](https://github.com/TrillionniumFoundation/Hepta/tree/bfac97c938198214162c07be62c1a1393e36268f/docs/audit/evidence/current-profile-owner-a12-r2-20261214-38b4)、[B9 原超时](https://github.com/TrillionniumFoundation/Hepta/tree/bfac97c938198214162c07be62c1a1393e36268f/docs/audit/evidence/current-profile-consumer-b9-20261214-38b4)、[当前 B07 的 55 项控制](https://github.com/TrillionniumFoundation/Hepta/tree/89d33d39a78383531f1b71c23b8fa02dc31d861c/docs/audit/evidence/arm64-linked-function-208aaa49)及[PR1306 原官方超时](https://github.com/TrillionniumFoundation/Hepta/tree/9ef52037e20eb4fe6b00091b0438108afd101525/docs/audit/evidence/pr1306-keyword-original-failure-208aaa49)均有可复核记录。
 
-**整合选择：** 两套Agent契约由安装/构建时的固定配置选择，普通请求、环境变量和目标参数不能切换契约。主线扩展接口与原生c703接口各保留原有拒绝和来源检查。曾形成的整模块if/else拼接方案违反唯一顶层资源/公共接口约束，已标为不用于生产；正在完成逐函数的语义合并。12份根侧候选的38成员包保存了全部源码、差量及原始结果，包110,108字节、展开827,877字节；只做了AST检查，没有把它记成产品通过。
-
-**来源与历史：** 原6446失败、0a18失败、A11首次owner丢失未知终态、B7普通失败和B8超时全部保留。主线已有borrowed-write/CFG能力及候选自举域各有界限；19个主线新增HIA文件尚未进入旧1889/1888域，须正常登记与取得匹配的新资格。原1GB级CI artifact仍只登记metadata和已读取日志，没有声称已读完整成员。此前详细状态见[04:26检查点](https://github.com/TrillionniumFoundation/Hepta/blob/32abd9bd138321d4d9bfbf3bd56e43adba797976/docs/audit/HIA_ARCHITECTURE_AUDIT_20261213_38B4_ZH.md)。
-
-### 本次实际闭合的有限缺口
-
-- **原stdin到真实Worker：** 052改用已经打开的原输入文件句柄捕获，真实MCP有限生命周期通过。根完整读取102,940字节最终报告及关键原终态；公开包306成员、24,376,860字节。根已读取32个公开文件并核对889,648字节压缩包哈希；全包解压成员验证由执行Agent完成，根没有把压缩包校验写成自己已逐成员解压。原8c7启动失败、旧BOUND及两个后继driver失败保留。[完整原件](https://github.com/TrillionniumFoundation/hepta-runtime/tree/5da872c91bfe414a3eae54f17f6619f081a1f005/docs/audit/evidence/runtime-core06-selected-worker-052-20261214-38b4)
-
-- **当前1889冷自举：** 根完整核对260,558字节cold报告及60相位，原180+3秒限制不变；nested约87.215秒，报告wall约104.535秒。HIA/native源码域与Python作者职责仍分开登记，不能因此宣告全作者重写完成。[新cold原件](https://github.com/TrillionniumFoundation/Hepta/tree/1f43c0359987b1c0e2af33b81106f03e070f61a0/docs/audit/evidence/unified-runtime-1889-81635e24)
-
-- **主进程退出不代表整个作业退出：** 已实际观察MainPID为0而原cgroup仍populated为1。消费者在此状态拒绝；清空后才让真实HIA账本把独立测试lease从2改为3、sequence从3改为4，完整proof摘要成为原receipt，其他权限仍为false。26项组件检查通过，原五条真实业务BOUND未变；这次26项组件运行自身不包含Rust调用者或真实业务Worker；后续b110两项已编译Rust控制单独登记。[候选及FD原件](https://github.com/TrillionniumFoundation/hepta-runtime/tree/2c93920165eedf4efb41f2637b3e7afbff3b5b5f/docs/audit/evidence/private-terminal-consumer-20261214-38b4)
-
-- **当前来源的发布、安装与重建：** 根完整读取原六命令链、外层结果与终态记录，均为正常exit0；两次335,966,164字节包及205字节回执一致，完整11,025文件来源清单未变。根没有另行下载335MB包本体。随后正常七阶段生成13成员，原结果155.059秒；四资产后继25c090的全部1,112,223字节已根读回，其余native来源未改。[整链原件](https://github.com/TrillionniumFoundation/Hepta/tree/196edc3f0827a082a5c2aa84764a745c8b0619ab/docs/audit/evidence/unified-runtime-1889-81635e24/chain-terminal)、[正常产品原件](https://github.com/TrillionniumFoundation/Hepta/tree/b1cfed97f8d17a371995e5c3a329cd4bc7922afc/docs/audit/evidence/unified-runtime-1889-81635e24/canonical-publication)
-
-- **原Owner到私有终态消费者的Rust接线：** b1107e3保留原OwnerLock和同一JobRecord，再核原请求、租约与完整终态证明；没有新增公开工具或自动GC权限。正常格式、REA生成及29项检查通过，静态独立review未发现新的权限扩张，其后原编译作业已完成，两项新增Rust控制通过、2,852项在筛选范围外；真实Worker消费资格仍未取得。69成员组件包已公开，根只对完整压缩字节与报告独立核验，逐成员解压核验由执行Agent完成。[源码、原控制和独立review](https://github.com/TrillionniumFoundation/hepta-runtime/tree/b1107e3427144a38c5a1904c3306fe66c1d1e03e/docs/audit/evidence/private-terminal-rust-20261214-38b4)
-
-### 已经完成的实质修复与验证
-
-- **直接后端与有限 ARM 路径：** leaf 原生生产器、关键词模块、六个 HIA ARM 对象生产组件及跨宿主证明接口修复已在共同来源 7e9761f6 取得实际生产与消费记录。两台真机分别执行 868 次，检查完整结果寄存器、保留寄存器、栈和实际加载字节。22 个原对象独立完成 110 个证明义务；该对象证明发生于那组消费者运行之后，不能改写成当时的执行前授权。两处旧摘要断言由 e2cd3324 修复后，原完整源码入口 20 条命令和 607 项主套通过。见[共同来源和原件](https://github.com/TrillionniumFoundation/Hepta/tree/c8460fae179b7a07296f4adaafd76394b62f242a/docs/audit/evidence/common-7e9761f6-native)、[手机消费者原件](https://github.com/TrillionniumFoundation/Hepta/tree/7be4bd6bd976c23dcbe489fdab5507696f7cf6d3/docs/audit/evidence/common-7e9761f6-android-retained)。
-
-- **1888 输入的原生后继：** workspace v7 跨模块 enum 已加入实际 HIA owner。新来源 9edc26e5 完成 60 相位、19 类程序双编译器和 479,890 nodes 的冷链，B1=B2=B3、M1≠M2=M3≠B3；冷构建约 90.683 秒，保留原 180+3 秒限制。随后普通发布、安装、校验和安装源码重建五阶段通过，两个 335,935,663 字节 package 及回执相同。root 完整复核冷报告、发布原记录和有限消费者原件；大 package 本体未由 root 另行整包读取。见[冷链](https://github.com/TrillionniumFoundation/Hepta/tree/237e59f7e5e5e7996ed570a97036d3e8a2ec2918/docs/audit/evidence/core08-enum-1888-9edc26e5-7e59285f)、[发布与重建](https://github.com/TrillionniumFoundation/Hepta/tree/b1ef2b41c69e1f284205a07ce51e1d9a721efabb/docs/audit/evidence/core08-enum-1888-9edc26e5-7e59285f/post-release-continuation)。
-
-- **正常 nominal 构建的来源边界：** 7e59285f 修复了把 Python/.S 作者输入错误要求属于 native 冷域的集成问题。HIA 输入仍由真实 cold 绑定，宿主作者另以干净 Git commit/tree/blob/mode 绑定，结束时再次核对。原 7 个消费者方法覆盖 5 个程序、5,120 次完整 RAX 和 13 类拒绝控制。root 对 194 个保留成员独立核对完整字节、ELF、加载文本、公式和高位输入。见[实际修复](https://github.com/TrillionniumFoundation/Hepta/commit/7e59285f92f4bb95f53f7fc2e26d3ed98dd2faf3)、[消费者原件](https://github.com/TrillionniumFoundation/Hepta/tree/0c6f6d3d212b7d2a8b5fc1e6efb9adad35f0cce7/docs/audit/evidence/core08-enum-1888-9edc26e5-7e59285f/retained-consumer)。
-
-- **较早 1885 来源的默认分发：** 6e42e5e6 在 omitted 和 explicit-false 两配置完成完整默认构建、安装后自重建、wheel、实际 pip 和七组 CLI 对照；每组 native/reference 为 1/0。root 对公开 ZIP 全部 210 成员及完整来源清单复核。这个有限默认交付阻塞已经关闭；它不替代新 1888 来源、完整 Worker 或其他平台的门。见[完整原记录](https://github.com/TrillionniumFoundation/Hepta/tree/291b1beac3ec11856d297ea4d83b508ea41094f8/docs/audit/evidence/native-default-6e42e5e6)。
-
-- **真实 MCP 业务与 Store 迁移：** c703 业务续接完成 39 次语义调用、11 路由；root 将全部 273 原件与 39 jobs、677 RPC、36 个原 deadline 关联。原 campaign 的 HOLD 和两次未决观察保留，未重置 owner 或预算。Store 迁移 ffe9860a 的实际 HIA 路径通过十表 122 行、61 个 artifact、请求重放/冲突、分页、租约、回滚和重启；root 独立核对全部 375 原件与 SQLite 原字节。未决 fixture 不是真实崩溃恢复，不能据此关闭完整 Worker 切换或持久退役。见[MCP 业务](https://github.com/TrillionniumFoundation/Hepta/tree/5f1b73f9f5139a49c9d31cdf05495b1de55595c6/docs/audit/evidence/core04-c703-native-business-continuation-20261213)、[Store 迁移](https://github.com/TrillionniumFoundation/Hepta/tree/a9d221722816a763d86213527511b31448223aec/docs/audit/evidence/core05-native-migration-consumer-20261213)。
-
-- **Runtime 69d 的原官方门：** 原 audited run 通过 cold 11/11、语言 1,242/1,242、MCP/SSH/consumer 112 检查。原完整 Rust 的 exact-head 与 prospective-merge 两 job 各为 all-features 2,781 PASS/46 原 skip、no-default 2,736 PASS/34 原 skip，末端 release/control 通过。root 完整核对原日志和 237 个原件；其中十个 x86 执行进程有 1,030 行观测、4,120 次完整 RAX 和 50 项有界证明记录。八组 ARM 证明保有实际原终态和 40 个查询，但该组 ARM 目标执行为零。所选公开包未包含 x86 原查询文本，不能声称已重新读完这些文本。见[原 audited run](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49127404662)、[完整 Rust run](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49127404673)、[原件](https://github.com/TrillionniumFoundation/hepta-runtime/tree/a94c88c438e4dacea9fd80e36d0eb168f50e40e1/docs/audit/evidence/runtime69d-official-audited-20261213)。
-
-### 本次新增的可核对结果
-
-- **完整协议的已验证后继：** [4af1a081](https://github.com/TrillionniumFoundation/Hepta/commit/4af1a0814eb171ef727da438334d8d85398ec84d)在schema/canonical处理前对完整原wire输入作准入检查，并严格匹配原SDK描述跨度；实际HIA编译器产生session组件，原生packer与独立交付检查器产生9,910,821字节服务。23个服务角色保持原字节，session为明确新组件。配合[c5b689e7](https://github.com/TrillionniumFoundation/Hepta/commit/c5b689e7055b399ab6e65ffcbfc4be4409f13a24)的显式stdio单首BOM来源配置，在固定a041参照下完整1,146项全部通过，361.187秒，所有10个测试源和供应物前后不变。根独立读取全部案例输入203,211,289字节及stdout 61,975,067字节，核对8,022个输入/输出/配置文件并重算全部原判据；18处原wire顺序差异只在原允许的pipeline规则内作完整消息关联。原c703/历史framing配置的4项失败仍保持失败。完整8,070成员归档及每成员哈希见[证据目录](evidence/root-review-20261213-2320-38b4/whole-protocol/CAPSULE.json)。
-
-- **BOM来源单独说明：** 单首BOM不是RFC要求所有接收方必须接受的语法。c5b保留历史默认配置，另以a041来源和既有00861引入行为登记显式配置；输入字节不变，正例必须完整初始化并成功ping。HTTP严格拒绝的既有策略不变。首次根数据observer错误要求这个已版本化reader的schema字节仍完全相同，先行失败；修正为核对唯一schema改动及完整逆变换后重读全部原案例，不重跑服务、不改变比较判据，原observer失败也公开保留。
-
-- **持久状态的新实现：** [c50bb173](https://github.com/TrillionniumFoundation/Hepta/commit/c50bb173fc085b4591b9135aaa7b5134aebf1f61)提供HIA原生lease/退役状态转换与持久intent/snapshot协议；[ce8a38df](https://github.com/TrillionniumFoundation/Hepta/commit/ce8a38df1f242d2edd655f60a881c7651f010faf)提供固定operator配置下的私有helper。实现绑定完整subject/collection/worker inventory/authority，并保留原lease/body/job；UNKNOWN持续占用，helper只有bind/observe/fence，没有释放或删除入口。Python仍负责捕获、锁、文件I/O与执行边界；这不是整套host作者已经HIA化。真实中断控制覆盖进程退出与持久化边界，不等于断电或整机崩溃证明。
-
-- **普通入口的具体开销修复：** [23ec3ab4](https://github.com/TrillionniumFoundation/Hepta/commit/23ec3ab4f31461977cb8694cd7d0b35c5c8d1692)已完成47源码控制和368实际native调用；后续组合的原900秒源码门仍超时，故继续定位真实重复构造。[6e711135](https://github.com/TrillionniumFoundation/Hepta/commit/6e7111358cf738a4cbae58d1a1c5573b5b7303e8)把同一同步bridge调用的四次load/三次predecessor reader构造收束为一个实际owner，每层原函数体、defaults、finally及物理验证都保留，无跨调用缓存。完整3条来源命令通过，59项测试、总146.175秒；原900秒不变，11,002文件前后映射一致。首次有限控制因原factory的future-annotations编译标志未纳入预期代码比较而零测试失败，修复完整编译来源后12项有限控制通过；两次原记录保留。A9只取得源码门资格；新的统一1889源码必须消费自己的cold/post与产品原件，再验收普通入口。
-
-- **真实Worker新发现：** [8c7bb34](https://github.com/TrillionniumFoundation/hepta-runtime/commit/8c7bb34cee42b28335051320e52a2268f85e340f)已接入FrozenOwner与私有ledger。实际MCP测试在原生BOUND、私有租约和JobRecord持久化之后，因旧runner已把stdin移入文件而新entry仍读取request字段，在Worker启动前退出127；外层原1549f退出1且未超时。根独立确认原外层终态，完整读取原RESULT、BINARY-READY、子进程exit、8字节stderr和私有lease原件，并读到对应源码。后继052已修复真实文件句柄线路并取得上文有限生命周期资格；旧失败/占用仍保留，原请求未被重放。当前设计限定同一持久controller namespace；换目录后的任务继承另需协议。
-
-- **旧45ce原件补齐：** root已经逐字核对[20a4bce7](https://github.com/TrillionniumFoundation/Hepta/commit/20a4bce73f36ce3b382f95822e6710037d40246d)的59个公开文件、46片完整archive及51个成员，确认原101/101/8/8目标测试与实际ELF来源。它的controller启动失败仍保持失败，不因归档完整而获得a041或新Worker资格。
+接下来继续按源码依赖推进：先完成 Hepta 资源与生成表的语义合并，再冻结完整来源；关键词 HIA 优化与普通消费者构造优化各自保留原门和原预算。完整普通入口、同源 cold/post、安装后重建、真实 Worker 生命周期和平台矩阵依然是开放项。没有把已有组件通过折算为整套闭环，也没有创建按小时续研任务。
 
 ## 一、独立语言与直接机器码后端
 
