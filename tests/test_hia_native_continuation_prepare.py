@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+from types import FunctionType, ModuleType, SimpleNamespace
 import unittest
 from unittest.mock import patch
 from tools import hia_native_continuation_prepare as current
@@ -49,10 +50,30 @@ class NativeContinuationPreparationTests(unittest.TestCase):
     def test_complete_original_source_export_binding_and_main_functions_are_unchanged(self):
         original = functions((ROOT / current._LEAF_SOURCE).read_bytes())
         actual = functions((ROOT / current.SELF).read_bytes())
-        for name in ('_capture', '_parent', 'predecessor', '_author_pins', 'generate', 'export',
-                     '_publication_modules', 'binding', 'current_observation', 'main'):
+        for name in ('_capture', '_parent', 'predecessor', '_author_pins', 'generate',
+                     '_publication_modules', 'current_observation', 'main'):
             with self.subTest(name=name):
                 self.assertEqual(shape(actual[name]), shape(original[name]))
+        changed_export = deepcopy(actual['export'])
+        selection = ast.parse('_select_export_calls(module, raw)').body[0]
+        indices = [i for i, node in enumerate(changed_export.body) if shape(node) == shape(selection)]
+        self.assertEqual(len(indices), 1)
+        at = indices[0]
+        self.assertEqual(shape(changed_export.body[at - 2]),
+                         shape(ast.parse('source.loaded_functions(module, raw)').body[0]))
+        self.assertEqual(shape(changed_export.body[at - 1]),
+                         shape(ast.parse('module.checked_originals(capture.take)').body[0]))
+        changed_export.body.pop(at)
+        self.assertEqual(shape(changed_export), shape(original['export']))
+        changed_binding = deepcopy(actual['binding'])
+        data = next(node for node in ast.walk(changed_binding) if isinstance(node, ast.Dict)
+                    and any(isinstance(key, ast.Constant) and key.value == '_continuation_checked_export_function'
+                            for key in node.keys))
+        at = next(i for i, key in enumerate(data.keys) if key.value == '_continuation_checked_export_function')
+        self.assertEqual(shape(data.values[at]), shape(ast.parse('_checked_export_function', mode='eval').body))
+        data.keys.pop(at)
+        data.values.pop(at)
+        self.assertEqual(shape(changed_binding), shape(original['binding']))
         changed = deepcopy(actual['preparation'])
         data = next(node for node in ast.walk(changed) if isinstance(node, ast.Dict)
                     and any(isinstance(key, ast.Constant) and key.value == '_continuation_retained_read'
@@ -61,6 +82,9 @@ class NativeContinuationPreparationTests(unittest.TestCase):
             ('_continuation_retained_read', '_continuation_retained_read'),
             ('_continuation_catalog_pins', 'catalog_pins'),
             ('_continuation_author_pins', 'author_pins'),
+            ('_continuation_worker_edits', 'idempotent.worker_edits'),
+            ('_continuation_preparation_edits', 'idempotent.preparation_edits'),
+            ('_continuation_construction_function', 'idempotent.construction_function'),
         ):
             indices = [i for i, key in enumerate(data.keys) if key.value == name]
             self.assertEqual(len(indices), 1)
@@ -91,20 +115,30 @@ class NativeContinuationPreparationTests(unittest.TestCase):
                 reads.append(name)
                 return raw[name]
 
-        selected = {'source_relations': {current.CATALOG: {
-            'before': current.source.pair(current.workspace.PINS['catalog']),
-            'after': current.source.pin(b'complete current catalog author\n'),
-        }}}
+        selected = {'source_relations': {
+            current.CATALOG: {
+                'before': current.source.pair(current.workspace.PINS['catalog']),
+                'after': current.source.pin(b'complete current catalog author\n'),
+            },
+            current.DEPENDENCIES: {
+                'before': current.source.pair(current.workspace.PINS['dependencies']),
+                'after': current.source.pin(b'complete current dependencies author\n'),
+            },
+        }}
         catalogs, authors = current._initial_pins(Capture(), selected)
         self.assertEqual(reads, list(raw))
         self.assertEqual(catalogs, {name: (len(value), current.source.pin(value)['sha256'])
                                     for name, value in raw.items()})
         expected = selected['source_relations'][current.CATALOG]['after']
+        dependencies = selected['source_relations'][current.DEPENDENCIES]['after']
         self.assertEqual(authors, dict(current.workspace.PINS,
-                                      catalog=(expected['bytes'], expected['sha256'])))
-        selected['source_relations'][current.CATALOG]['before']['sha256'] = '0' * 64
-        with self.assertRaises(ValueError):
-            current._initial_pins(Capture(), selected)
+                                      catalog=(expected['bytes'], expected['sha256']),
+                                      dependencies=(dependencies['bytes'], dependencies['sha256'])))
+        for name in (current.CATALOG, current.DEPENDENCIES):
+            changed = deepcopy(selected)
+            changed['source_relations'][name]['before']['sha256'] = '0' * 64
+            with self.subTest(author=name), self.assertRaises(ValueError):
+                current._initial_pins(Capture(), changed)
 
     def test_reused_relation_capture_keeps_the_original_physical_and_execution_owners(self):
         with self.assertRaisesRegex(ValueError, 'complete original physical capture'):
@@ -156,6 +190,65 @@ class NativeContinuationPreparationTests(unittest.TestCase):
                 selected_key.value = original_key.value
         self.assertEqual(shape(restored), shape(old_record))
 
+    def test_publication_selection_preserves_complete_original_edit_expressions_and_factory(self):
+        raw = Path(current.workspace.__file__).read_bytes()
+        before = current.leaf.preparation_program(raw)
+        after = current.preparation_program(raw, self.selected())
+        for name, hook in (('WORKER_EDITS', '_continuation_worker_edits'),
+                           ('PREPARATION_EDITS', '_continuation_preparation_edits')):
+            old = current.encoder._assignment(before, name, 'None')[0]
+            new = current.encoder._assignment(after, name, 'None')[0]
+            self.assertIsInstance(new.value, ast.Call)
+            self.assertEqual(new.value.func.id, hook)
+            self.assertEqual(len(new.value.args), 1)
+            self.assertEqual(new.value.keywords, [])
+            restored = deepcopy(new)
+            restored.value = deepcopy(new.value.args[0])
+            if name == 'PREPARATION_EDITS':
+                previous = 'from tools.hia_scalar_leaf_native_prepare import generate'
+                selected = 'from tools.hia_native_continuation_prepare import generate'
+                literals = [node for node in ast.walk(restored) if isinstance(node, ast.Constant)
+                            and type(node.value) is str and selected in node.value]
+                self.assertEqual(len(literals), 1)
+                literals[0].value = literals[0].value.replace(selected, previous)
+            self.assertEqual(shape(restored), shape(old))
+        old = next(node for node in before.body if isinstance(node, ast.FunctionDef)
+                   and node.name == 'construction_function')
+        new = next(node for node in after.body if isinstance(node, ast.FunctionDef)
+                   and node.name == 'construction_function')
+        calls = [node for node in ast.walk(new) if isinstance(node, ast.Call)
+                 and isinstance(node.func, ast.Name)
+                 and node.func.id == '_continuation_construction_function']
+        self.assertEqual(len(calls), 1)
+        restored = deepcopy(new)
+        selected = ast.Name(id='_continuation_construction_function', ctx=ast.Load())
+        original = ast.parse('service.retained_function', mode='eval').body
+        restored = current.encoder._replace(restored, selected, original)
+        self.assertEqual(shape(restored), shape(old))
+
+    def test_private_publication_factory_executes_without_another_source_capture(self):
+        raw = Path(current.workspace.__file__).read_bytes()
+        tree = current.preparation_program(raw, self.selected())
+        catalog_pins = dict(current.workspace.CATALOG_PINS)
+        author_pins = dict(current.workspace.PINS)
+        scope = current.encoder._execute(tree, name='tools._continuation_publication_control',
+            path=ROOT / current.SELF, additions={
+                '_continuation_catalog_pins': catalog_pins,
+                '_continuation_author_pins': author_pins,
+                '_continuation_worker_edits': current.idempotent.worker_edits,
+                '_continuation_preparation_edits': current.idempotent.preparation_edits,
+                '_continuation_construction_function': current.idempotent.construction_function,
+            })
+        self.assertIs(scope.CATALOG_PINS, catalog_pins)
+        self.assertIs(scope.PINS, author_pins)
+        self.assertEqual(len(scope.WORKER_EDITS), 3)
+        self.assertEqual(len(scope.PREPARATION_EDITS), 17)
+        self.assertIs(scope._continuation_construction_function,
+                      current.idempotent.construction_function)
+        original = (ROOT / 'tools/hia_native_cold_prepare.py').read_bytes()
+        selected_main = scope.selected_main(original)
+        self.assertIn('_unchanged_selection(selection)', ast.unparse(selected_main))
+
     def test_complete_preparation_keeps_main_process_and_all_five_constructor_comparisons(self):
         raw = Path(current.workspace.__file__).read_bytes()
         old = current.leaf.preparation_program(raw)
@@ -185,6 +278,140 @@ class NativeContinuationPreparationTests(unittest.TestCase):
                          shape(next(n for n in after.body if isinstance(n, ast.FunctionDef) and n.name == 'main')))
         changed = [n for n in ast.walk(after) if isinstance(n, ast.Constant) and type(n.value) is int and n.value == 1908]
         self.assertEqual(len(changed), 5)
+
+    def export_fixture(self):
+        from tools import export_hia_scalar_workspace_bootstrap as original
+        raw = Path(original.__file__).read_bytes()
+        module = ModuleType('tools._continuation_export_fixture')
+        module.__dict__.update(vars(original))
+        module.preparation = SimpleNamespace(**dict(vars(current.workspace), MODULE=current.MODULE))
+        for node in ast.parse(raw).body:
+            if isinstance(node, ast.FunctionDef):
+                old = vars(original)[node.name]
+                chosen = FunctionType(old.__code__, vars(module), old.__name__, old.__defaults__, old.__closure__)
+                chosen.__kwdefaults__ = old.__kwdefaults__
+                vars(module)[node.name] = chosen
+        current.source.loaded_functions(module, raw)
+        module.checked_originals()
+        before = module.expected_calls
+        current._select_export_calls(module, raw)
+        return module, before, raw
+
+    def call_receipt_fixture(self, rows, producer):
+        calls = []
+        for label, module, arguments in rows:
+            if module is None:
+                command = arguments
+            else:
+                code = ('import sys,runpy;sys.path.insert(0,' + repr(str(ROOT))
+                        + ');sys.argv=[' + repr(module) + ']+ ' + repr(arguments)
+                        + ';runpy.run_module(' + repr(module) + ",run_name='__main__')")
+                command = [sys.executable, '-I', '-B', '-c', code]
+            calls.append({'label': label, 'argv': command, 'returncode': 0})
+        return {'native_producer': {'path': producer}, 'calls': calls}
+
+    def test_export_executes_the_original_eleven_calls_and_selects_exactly_four(self):
+        module, original, raw = self.export_fixture()
+        producer = '/tmp/native-contract-fixture'
+        before = original(ROOT, producer)
+        selected = module.expected_calls(ROOT, producer)
+        self.assertEqual(len(before), 11)
+        self.assertEqual(len(selected), 11)
+        changes = [index for index, pair in enumerate(zip(before, selected)) if pair[0] != pair[1]]
+        self.assertEqual(changes, [1, 3, 8, 9])
+        for index in changes:
+            label, name, arguments = before[index]
+            self.assertEqual(selected[index],
+                             (label, current.idempotent.MODULE, ['--module', name, *arguments]))
+        self.assertIs(module._continuation_original_expected_calls, original)
+        selected_program = current._export_expected_calls_program(raw)
+        expected = ast.parse('return _continuation_export_calls(\n'
+                             '    _continuation_original_expected_calls(root, producer), root, producer)').body
+        self.assertEqual([shape(node) for node in selected_program.body[0].body], [shape(node) for node in expected])
+        module.check_calls(ROOT, self.call_receipt_fixture(selected, producer))
+        with self.assertRaisesRegex(ValueError, 'complete original export reader'):
+            current._export_expected_calls_program(raw + b'\n')
+
+    def test_export_refuses_legacy_helper_arguments_order_and_failed_calls(self):
+        module, original, _ = self.export_fixture()
+        producer = '/tmp/native-contract-fixture'
+        before, selected = original(ROOT, producer), module.expected_calls(ROOT, producer)
+        for index in (1, 3, 8, 9):
+            changed = list(selected)
+            changed[index] = before[index]
+            with self.subTest(old_route=index), self.assertRaises(ValueError):
+                module.check_calls(ROOT, self.call_receipt_fixture(changed, producer))
+            changed[index] = (selected[index][0], current.idempotent.MODULE, selected[index][2][1:])
+            with self.subTest(missing_argument=index), self.assertRaises(ValueError):
+                module.check_calls(ROOT, self.call_receipt_fixture(changed, producer))
+            changed[index] = (selected[index][0], 'tools.undeclared_author', selected[index][2])
+            with self.subTest(other_module=index), self.assertRaises(ValueError):
+                module.check_calls(ROOT, self.call_receipt_fixture(changed, producer))
+        record = self.call_receipt_fixture(selected, producer)
+        for operation in ('reorder', 'drop', 'failed'):
+            changed = deepcopy(record)
+            if operation == 'reorder':
+                changed['calls'][0], changed['calls'][1] = changed['calls'][1], changed['calls'][0]
+            elif operation == 'drop':
+                changed['calls'].pop()
+            else:
+                changed['calls'][3]['returncode'] = 1
+            with self.subTest(operation=operation), self.assertRaises(ValueError):
+                module.check_calls(ROOT, changed)
+
+    def test_export_mapping_refuses_changed_original_four_call_domain(self):
+        module, original, _ = self.export_fixture()
+        producer = '/tmp/native-contract-fixture'
+        before = original(ROOT, producer)
+        for index in (1, 3, 8, 9):
+            changed = list(before)
+            label, name, arguments = changed[index]
+            changed[index] = (label, name, [*arguments, '--undeclared'])
+            with self.subTest(index=index), self.assertRaisesRegex(ValueError, 'original publication call differs'):
+                current._export_calls(tuple(changed), ROOT, producer)
+        with self.assertRaisesRegex(ValueError, 'eleven-call'):
+            current._export_calls(tuple(reversed(before)), ROOT, producer)
+
+    def test_binding_admits_both_complete_planners_and_rejects_forged_functions(self):
+        module, original, raw = self.export_fixture()
+        expected = original.__code__
+        self.assertIs(current._checked_export_function(module, module.expected_calls, expected, raw), original)
+        selected = module.expected_calls
+        for field in ('expected_calls', '_continuation_original_expected_calls', '_continuation_export_calls'):
+            saved = getattr(module, field)
+            setattr(module, field, lambda *args: ())
+            try:
+                with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'export call planner'):
+                    current._checked_export_function(module, module.expected_calls, expected, raw)
+            finally:
+                setattr(module, field, saved)
+        other_scope = FunctionType(selected.__code__, dict(vars(module)), selected.__name__)
+        with self.assertRaisesRegex(ValueError, 'selected export call planner'):
+            current._checked_export_function(module, other_scope, expected, raw)
+
+    def test_binding_runs_all_original_loaded_readers_after_exact_planner_admission(self):
+        from tools import bind_hia_scalar_workspace_delivery as original
+        module, _, _ = self.export_fixture()
+        raw = Path(original.__file__).read_bytes()
+        before = current.leaf.binding_program(raw)
+        selected = current.binding_program(raw, self.selected())
+        old = next(node for node in before.body if isinstance(node, ast.FunctionDef) and node.name == 'checked_readers')
+        new = next(node for node in selected.body if isinstance(node, ast.FunctionDef) and node.name == 'checked_readers')
+        restored = deepcopy(new)
+        addition = ast.parse('actual = _continuation_checked_export_function(module, actual, expected, raw)').body[0]
+        parents = [(parent, i) for parent in ast.walk(restored) if isinstance(parent, ast.For)
+                   for i, node in enumerate(parent.body) if shape(node) == shape(addition)]
+        self.assertEqual(len(parents), 1)
+        parent, at = parents[0]
+        self.assertEqual(at, 0)
+        parent.body.pop(at)
+        self.assertEqual(shape(restored), shape(old))
+        scope = dict(vars(original), _continuation_checked_export_function=current._checked_export_function)
+        exec(compile(ast.fix_missing_locations(ast.Module(body=[new], type_ignores=[])),
+                     '<complete-retained-reader-comparison-control>', 'exec'), scope)
+        readers = original.modules()
+        readers.export = module
+        scope['checked_readers'](readers, lambda name: (ROOT / name).read_bytes())
 
     def test_unreviewed_parent_and_historical_domain_are_rejected(self):
         with self.assertRaises(ValueError):

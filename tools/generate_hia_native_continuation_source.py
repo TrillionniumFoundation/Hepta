@@ -74,8 +74,9 @@ def generate(*, source_base=None, write=False, replace_pending=False):
     dependencies.check_authorities(ROOT, release['required_sources'])
     old_selection = source.leaf.relation(original)
     author_relations = {
-        name: git.relation(name, source.leaf.predecessor(original(name), name, old_selection), current(name))
-        for name in (source.CATALOG, source.OWNER)}
+        name: git.relation(name, source.author_predecessor(name, original(name), old_selection), current(name))
+        for name in source.AUTHOR_NAMES}
+    source.verify_author_relations(author_relations, current, original, old_selection)
     source.require((ROOT / source.ORIGINAL_TEST).read_bytes() == original(source.ORIGINAL_TEST),
                    'complete original scalar-leaf tests changed')
     ids = source.original_ids(original(source.ORIGINAL_TEST))

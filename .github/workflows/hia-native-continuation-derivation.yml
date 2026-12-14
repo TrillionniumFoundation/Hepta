@@ -256,11 +256,23 @@ jobs:
           python -B tools/run_hia_unittest_gate.py \
             tests.test_hia_native_continuation_source \
             tests.test_hia_native_continuation_prepare \
-            tests.test_hia_native_continuation_registration \
+            tests.test_hia_native_continuation_idempotent_author \
+            tests.test_hia_native_continuation_registration_retained \
             2>&1 | tee "$HIA_DERIVATION/source-controls.log"
           python -I -B tools/hia_native_continuation_source.py \
             --evidence "$HIA_DERIVATION/stage38-retained-controls" \
             2>&1 | tee "$HIA_DERIVATION/stage38-retained-controls.log"
+          git diff --exit-code
+      - name: Replay the six original registration controls in their complete historical tree
+        id: retained_registration
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin d523e6b1a4ff67fdcb41f50c5e191d706cddc885
+          python -I -B tests/test_hia_native_continuation_registration.py \
+            --report "$HIA_DERIVATION/registration-retained.json" \
+            --temporary-directory "$HIA_DERIVATION" \
+            2>&1 | tee "$HIA_DERIVATION/registration-retained.log"
           git diff --exit-code
       - name: Capture every committed current source through the original descriptor reader
         id: source_capture

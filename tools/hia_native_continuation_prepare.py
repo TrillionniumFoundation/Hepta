@@ -167,6 +167,7 @@ if __name__ == '__main__' and sys.argv[1:2] == ['--author']:
 
 from tools import hia_scalar_leaf_native_prepare as leaf
 from tools import hia_native_continuation_source as inputs
+from tools import hia_native_continuation_idempotent_author as idempotent
 
 encoder, source, workspace, engine, custody = (
     leaf.encoder, leaf.source, leaf.workspace, leaf.engine, leaf.custody)
@@ -179,6 +180,7 @@ SCHEMA = 'hepta.hia.native-continuation-source-composition.v1'
 SELECTION_SCHEMA = 'hepta.hia.native-continuation-preparation-selection.v1'
 AUTHORITY, COLD, CONTRACT = inputs.AUTHORITY, inputs.COLD, inputs.CONTRACT
 TABLE, CATALOG, OWNER = inputs.TABLE, inputs.CATALOG, inputs.OWNER
+DEPENDENCIES = inputs.DEPENDENCIES
 PARENTS = dict(leaf.PARENTS)
 QUALIFICATION = dict(leaf.QUALIFICATION)
 EXECUTED_SOURCE = Path(__file__).read_bytes()
@@ -347,6 +349,115 @@ def generate(root=ROOT, entry=True):
     return preparation().generate(root, entry=entry)
 
 
+def _export_calls(original, root, producer):
+    labels = ('release-source-dependencies', 'release-stage-recipes',
+              'worker-native-authority', 'source-qualification-phases',
+              'native-contract-producer', 'worker-native-authority-check',
+              'source_release_cold_admit-check', 'cold_report_admit-check',
+              'release-stage-recipes-check', 'source-qualification-phases-check',
+              'release-contract-check')
+    require(type(original) is tuple and len(original) == len(labels)
+            and all(type(row) is tuple and len(row) == 3
+                    and type(row[2]) is list and all(type(word) is str for word in row[2])
+                    for row in original)
+            and tuple(row[0] for row in original) == labels,
+            'complete original eleven-call export inventory differs')
+    require(original[4] == ('native-contract-producer', None, [producer]),
+            'complete original native producer call differs')
+    changes = {
+        'release-stage-recipes': ('tools.generate_hia_release_stage_recipes', []),
+        'source-qualification-phases': ('tools.generate_hia_common_source_phase_plans', ['--source', str(root)]),
+        'release-stage-recipes-check': ('tools.generate_hia_release_stage_recipes', ['--check']),
+        'source-qualification-phases-check': ('tools.generate_hia_common_source_phase_plans', ['--source', str(root), '--check']),
+    }
+    selected = []
+    for label, module, arguments in original:
+        if label in changes:
+            require((module, arguments) == changes[label],
+                    'complete original publication call differs: ' + label)
+            selected.append((label, idempotent.MODULE, ['--module', module, *arguments]))
+        else:
+            selected.append((label, module, arguments))
+    restored = []
+    for label, module, arguments in selected:
+        if label in changes:
+            before, previous_arguments = changes[label]
+            require(module == idempotent.MODULE
+                    and arguments == ['--module', before, *previous_arguments],
+                    'selected publication call inverse differs')
+            restored.append((label, before, arguments[2:]))
+        else:
+            restored.append((label, module, arguments))
+    require(tuple(restored) == original,
+            'complete original eleven-call export inverse differs')
+    return tuple(selected)
+
+
+def _export_expected_calls_program(raw):
+    name = 'tools/export_hia_scalar_workspace_bootstrap.py'
+    require(source.pin(raw) == source.pair(PARENTS[name]),
+            'complete original export reader differs')
+    original = ast.parse(raw)
+    nodes = [node for node in original.body if isinstance(node, ast.FunctionDef)
+             and node.name == 'expected_calls']
+    require(len(nodes) == 1, 'one complete original export call planner required')
+    before, after = nodes[0], deepcopy(nodes[0])
+    after.body = ast.parse('return _continuation_export_calls(\n'
+                          '    _continuation_original_expected_calls(root, producer), root, producer)').body
+    selected = encoder._program(raw, [(before, after)])
+    functions = [node for node in selected.body if isinstance(node, ast.FunctionDef)
+                 and node.name == 'expected_calls']
+    return ast.fix_missing_locations(ast.Module(body=functions, type_ignores=[]))
+
+
+def _select_export_calls(module, raw):
+    program = _export_expected_calls_program(raw)
+    original = module.expected_calls
+    require(type(original) is FunctionType and original.__globals__ is vars(module)
+            and original.__name__ == 'expected_calls'
+            and original.__defaults__ is None and original.__kwdefaults__ is None
+            and original.__closure__ is None,
+            'complete original export call planner ownership differs')
+    code = compile(raw, module.__file__, 'exec', dont_inherit=True)
+    expected = [item for item in code.co_consts if getattr(item, 'co_name', None) == 'expected_calls']
+    require(len(expected) == 1
+            and workspace.loaded._code_shape(original.__code__) == workspace.loaded._code_shape(expected[0]),
+            'loaded complete original export call planner differs')
+    require('_continuation_original_expected_calls' not in vars(module)
+            and '_continuation_export_calls' not in vars(module),
+            'export call planner was already selected')
+    module._continuation_original_expected_calls = original
+    module._continuation_export_calls = _export_calls
+    exec(compile(program, '<native-continuation-export-calls>',
+                 'exec', dont_inherit=True), vars(module))
+
+
+def _checked_export_function(module, actual, expected, raw):
+    """Admit the one derived planner before the retained loaded-code comparison."""
+    name = Path(module.__file__).relative_to(ROOT).as_posix()
+    if name != 'tools/export_hia_scalar_workspace_bootstrap.py' or expected.co_name != 'expected_calls':
+        return actual
+    program = _export_expected_calls_program(raw)
+    code = compile(program, '<native-continuation-export-calls>', 'exec', dont_inherit=True)
+    chosen = [item for item in code.co_consts if getattr(item, 'co_name', None) == 'expected_calls']
+    require(len(chosen) == 1 and type(actual) is FunctionType
+            and actual is module.expected_calls and actual.__globals__ is vars(module)
+            and actual.__name__ == 'expected_calls'
+            and actual.__defaults__ is None and actual.__kwdefaults__ is None
+            and actual.__closure__ is None
+            and workspace.loaded._code_shape(actual.__code__) == workspace.loaded._code_shape(chosen[0])
+            and getattr(module, '_continuation_export_calls', None) is _export_calls,
+            'complete selected export call planner differs')
+    original = getattr(module, '_continuation_original_expected_calls', None)
+    require(type(original) is FunctionType and original.__globals__ is vars(module)
+            and original.__name__ == 'expected_calls'
+            and original.__defaults__ is None and original.__kwdefaults__ is None
+            and original.__closure__ is None
+            and workspace.loaded._code_shape(original.__code__) == workspace.loaded._code_shape(expected),
+            'complete retained export call planner differs')
+    return original
+
+
 def export():
     from tools import export_hia_scalar_workspace_bootstrap as previous
     capture = _capture()
@@ -368,6 +479,7 @@ def export():
             vars(module)[node.name] = chosen
     source.loaded_functions(module, raw)
     module.checked_originals(capture.take)
+    _select_export_calls(module, raw)
     capture.verify()
     return module
 
@@ -385,7 +497,8 @@ def binding():
     relation(capture.take)
     raw = _parent(previous, capture.take)
     module = encoder._execute(binding_program(raw), name='tools._scalar_leaf_binding',
-        path=ROOT / SELF, additions={'_leaf_publication_modules': _publication_modules})
+        path=ROOT / SELF, additions={'_leaf_publication_modules': _publication_modules,
+                                    '_continuation_checked_export_function': _checked_export_function})
     module.checked_readers(module.modules(), capture.take)
     capture.verify()
     return module
@@ -441,6 +554,10 @@ def _initial_pins(capture, selected):
     require(row['before'] == source.pair(workspace.PINS['catalog']),
             'complete retained catalog author endpoint differs')
     authors = dict(workspace.PINS, catalog=(row['after']['bytes'], row['after']['sha256']))
+    row = selected['source_relations'][DEPENDENCIES]
+    require(row['before'] == source.pair(workspace.PINS['dependencies']),
+            'complete retained dependencies author endpoint differs')
+    authors['dependencies'] = (row['after']['bytes'], row['after']['sha256'])
     return catalogs, authors
 
 
@@ -449,7 +566,7 @@ def preparation():
     selected = relation(capture.take)
     catalog_pins, author_pins = _initial_pins(capture, selected)
     raw = _parent(workspace, capture.take)
-    module = encoder._execute(preparation_program(raw, selected), name='tools._scalar_leaf_preparation', path=ROOT / SELF, additions={'_leaf_catalog_pins': _catalog_pins, '_leaf_author_pins': _author_pins, '_leaf_catalogs': _catalogs, '_leaf_authority': _authority, '_leaf_cold_catalog': _cold_catalog, '_leaf_relation_pin': _relation_pin, '_continuation_retained_read': _continuation_retained_read, '_continuation_catalog_pins': catalog_pins, '_continuation_author_pins': author_pins})
+    module = encoder._execute(preparation_program(raw, selected), name='tools._scalar_leaf_preparation', path=ROOT / SELF, additions={'_leaf_catalog_pins': _catalog_pins, '_leaf_author_pins': _author_pins, '_leaf_catalogs': _catalogs, '_leaf_authority': _authority, '_leaf_cold_catalog': _cold_catalog, '_leaf_relation_pin': _relation_pin, '_continuation_retained_read': _continuation_retained_read, '_continuation_catalog_pins': catalog_pins, '_continuation_author_pins': author_pins, '_continuation_worker_edits': idempotent.worker_edits, '_continuation_preparation_edits': idempotent.preparation_edits, '_continuation_construction_function': idempotent.construction_function})
     require(module.PROFILE == PROFILE and module.MODULE == MODULE and (module.SELF == SELF) and (module.TEST == TEST), 'selected preparation public identity differs')
     capture.verify()
     return module
@@ -490,6 +607,22 @@ def preparation_program(raw, selected=None):
                 == ast.dump(ast.parse(previous, mode='eval').body, include_attributes=False),
                 'complete original factory pin initializer differs: ' + name)
         edits.append((before, after))
+    for name, hook in (('WORKER_EDITS', '_continuation_worker_edits'),
+                       ('PREPARATION_EDITS', '_continuation_preparation_edits')):
+        before, after = encoder._assignment(tree, name, 'None')
+        after.value = ast.Call(func=ast.Name(id=hook, ctx=ast.Load()),
+                               args=[deepcopy(before.value)], keywords=[])
+        edits.append((before, after))
+    constructors = [node for node in tree.body if isinstance(node, ast.FunctionDef)
+                    and node.name == 'construction_function']
+    require(len(constructors) == 1, 'one complete retained construction factory required')
+    factories = [node for node in ast.walk(constructors[0]) if isinstance(node, ast.Call)
+                 and isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name)
+                 and node.func.value.id == 'service' and node.func.attr == 'retained_function']
+    require(len(factories) == 1, 'one complete retained construction function binding required')
+    factory = deepcopy(factories[0])
+    factory.func = ast.Name(id='_continuation_construction_function', ctx=ast.Load())
+    edits.append((factories[0], factory))
     before = 'from tools.hia_scalar_leaf_native_prepare import generate'
     after = 'from tools.hia_native_continuation_prepare import generate'
     literals = [node for node in ast.walk(tree) if isinstance(node, ast.Constant)
@@ -543,6 +676,18 @@ def binding_program(raw, selected=None):
         ('SELF', SELF), ('TEST', TEST), ('PROFILE', PROFILE),
         ('SCHEMA', 'hepta.hia.native-continuation-thirteen-product-binding.v1'),
         ('RECEIPT', 'native-continuation-publication-binding.json'))]
+    readers = [node for node in tree.body if isinstance(node, ast.FunctionDef)
+               and node.name == 'checked_readers']
+    require(len(readers) == 1, 'one complete original publication reader check required')
+    target = ast.parse('for actual, expected in pairs:\n    pass').body[0].target
+    loops = [node for node in ast.walk(readers[0]) if isinstance(node, ast.For)
+             and ast.dump(node.target, include_attributes=False)
+                 == ast.dump(target, include_attributes=False)
+             and isinstance(node.iter, ast.Name) and node.iter.id == 'pairs']
+    require(len(loops) == 1, 'one complete original loaded-function comparison required')
+    before, after = loops[0], deepcopy(loops[0])
+    after.body.insert(0, ast.parse('actual = _continuation_checked_export_function(module, actual, expected, raw)').body[0])
+    edits.append((before, after))
     for name, expected in (('report_scopes', 3), ('check_bootstrap', 1), ('bind', 1)):
         nodes = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == name]
         require(len(nodes) == 1, 'one complete original publication function required')

@@ -79,6 +79,60 @@ class NativeContinuationSourceTests(unittest.TestCase):
         self.assertTrue(all(value is False for value in source.QUALIFICATION.values()))
         self.assertEqual(source.BASE_HEAD, 'ad80d119f23ee2b2397df896daadff71a930fe84')
 
+    def test_native_author_relations_require_catalog_owner_and_dependencies(self):
+        self.assertEqual(source.AUTHOR_NAMES, (source.CATALOG, source.OWNER, source.DEPENDENCIES))
+        self.assertEqual(source.DEPENDENCIES, 'tools/hia_native_release_dependencies.py')
+        complete = dict.fromkeys(source.AUTHOR_NAMES, {})
+        values = [dict.fromkeys((source.CATALOG, source.OWNER), {}),
+                  dict(complete, **{'tools/unreviewed_author.py': {}}), {}]
+        for rows in values:
+            with self.subTest(paths=tuple(rows)), self.assertRaisesRegex(ValueError, 'author relation inventory'):
+                source.verify_author_relations(rows, None, None, None)
+
+    def test_dependencies_predecessor_keeps_the_complete_original_workspace_pin(self):
+        self.assertEqual(source.leaf.workspace.PINS['dependencies'],
+                         (14361, '35a3f2bd0efe29f9dbce70dc7a98bbe2fb77001647c96bab7c7fc27f5ae43451'))
+        actual = (ROOT / source.DEPENDENCIES).read_bytes()
+        self.assertNotEqual(source.pin(actual),
+                            source.identity.pair(source.leaf.workspace.PINS['dependencies']))
+        for raw in (actual, actual + b'\n', actual[:-1]):
+            with self.subTest(bytes=len(raw)), self.assertRaisesRegex(ValueError, 'original workspace pin'):
+                source.author_predecessor(source.DEPENDENCIES, raw, {})
+        with self.assertRaisesRegex(ValueError, 'undeclared native continuation author'):
+            source.author_predecessor('tools/unreviewed_author.py', actual, {})
+
+    def test_sealed_dependencies_relation_replays_its_complete_git_endpoints(self):
+        import gzip
+        import json
+        profile_raw = (ROOT / source.FIXTURE).read_bytes()
+        self.assertEqual(source.pin(profile_raw), source.PROFILE_PIN)
+        profile = json.loads(profile_raw)
+        self.assertEqual(set(profile['author_relations']), set(source.AUTHOR_NAMES))
+        row = profile['author_relations'][source.DEPENDENCIES]
+        self.assertEqual(row['path'], source.DEPENDENCIES)
+        actual = (ROOT / source.DEPENDENCIES).read_bytes()
+        before = source.splices.project(actual, row, reverse=True)
+        self.assertEqual(source.author_predecessor(source.DEPENDENCIES, before, {}), before)
+        self.assertEqual(source.splices.project(before, row, reverse=False), actual)
+        packed = (ROOT / source.ARCHIVE).read_bytes()
+        self.assertEqual(source.pin(packed), profile['history']['compressed'])
+        payload = gzip.decompress(packed)
+        self.assertEqual(source.pin(payload), profile['history']['raw'])
+        history = json.loads(payload)
+        self.assertEqual(history['historical_git']['head'], source.BASE_HEAD)
+        original = source.lineage.checked_git_index(history['historical_git'])
+        current = source.lineage.checked_git_index(history['source_base_git'])
+        self.assertEqual(source.lineage.git_hash('blob', before), original[source.DEPENDENCIES]['blob'])
+        self.assertEqual(source.lineage.git_hash('blob', actual), current[source.DEPENDENCIES]['blob'])
+        self.assertEqual(source.pin(before), source.identity.pair(source.leaf.workspace.PINS['dependencies']))
+        for changed in (actual + b'\n', actual[:-1]):
+            with self.assertRaises(ValueError):
+                source.splices.project(changed, row, reverse=True)
+        damaged = deepcopy(row)
+        damaged['before']['sha256'] = '0' * 64
+        with self.assertRaises(ValueError):
+            source.splices.project(actual, damaged, reverse=True)
+
     def test_historical_inventory_includes_every_native_and_cold_input(self):
         cold = ['Makefile', *('cold/input-' + str(i) + '.hepta' for i in range(1888))]
         cold.sort()

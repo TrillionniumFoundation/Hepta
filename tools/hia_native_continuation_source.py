@@ -38,6 +38,9 @@ OBSERVER = 'tools/capture_hia_native_continuation_source_manifest.py'
 TEST = 'tests/test_hia_native_continuation_source.py'
 PREPARE_TEST = 'tests/test_hia_native_continuation_prepare.py'
 REGISTRATION_TEST = 'tests/test_hia_native_continuation_registration.py'
+REGISTRATION_RETAINED_TEST = 'tests/test_hia_native_continuation_registration_retained.py'
+IDEMPOTENT_AUTHOR = 'tools/hia_native_continuation_idempotent_author.py'
+IDEMPOTENT_AUTHOR_TEST = 'tests/test_hia_native_continuation_idempotent_author.py'
 FIXTURE = 'tests/fixtures/hia_native_continuation_source_v1.json'
 ARCHIVE = 'tests/fixtures/hia_native_continuation_retained_v1.json.gz'
 PROFILE_PIN = {'bytes': 1223374, 'sha256': 'c734759dac6202de17a59876d51dd66299c978ae7d876ea95a5140892196a11c'}
@@ -46,8 +49,11 @@ SCHEMA = 'hepta.hia.native-continuation-source.v1'
 PROFILE = 'native-continuation-explicit-source-v1'
 AUTHORITY, COLD, CONTRACT = leaf.AUTHORITY, leaf.COLD, leaf.CONTRACT
 TABLE, CATALOG, OWNER = leaf.TABLE, leaf.CATALOG, leaf.OWNER
+DEPENDENCIES = 'tools/hia_native_release_dependencies.py'
+AUTHOR_NAMES = (CATALOG, OWNER, DEPENDENCIES)
 ORIGINAL_TEST = 'tests/test_hia_scalar_leaf_native_prepare.py'
-SUPPORT = (AUTHOR, PREPARE, OBSERVER, TEST, PREPARE_TEST, REGISTRATION_TEST)
+SUPPORT = (AUTHOR, PREPARE, OBSERVER, TEST, PREPARE_TEST, REGISTRATION_TEST,
+           REGISTRATION_RETAINED_TEST, IDEMPOTENT_AUTHOR, IDEMPOTENT_AUTHOR_TEST)
 READERS = (physical, lineage, package, identity, splices, leaf, process_owner)
 PACKAGE_SCOPE = ('Selection', 'extend_caller_profile', 'current_sdist_support')
 READER_BYTES = {Path(module.__file__).relative_to(ROOT).as_posix():
@@ -122,6 +128,27 @@ def complete_native(authority_raw, cold_raw):
     for name in paths:
         lineage.relative(name)
     return paths, files
+
+
+def author_predecessor(name, baseline, selected):
+    require(name in AUTHOR_NAMES, 'undeclared native continuation author')
+    if name == DEPENDENCIES:
+        require(pin(baseline) == identity.pair(leaf.workspace.PINS['dependencies']),
+                'complete stage-38 dependencies author differs from the original workspace pin')
+        return baseline
+    return leaf.predecessor(baseline, name, selected)
+
+
+def verify_author_relations(rows, current, retained, selected):
+    require(type(rows) is dict and set(rows) == set(AUTHOR_NAMES),
+            'complete native author relation inventory differs')
+    for name in AUTHOR_NAMES:
+        row = rows[name]
+        actual = current(name)
+        original = author_predecessor(name, retained(name), selected)
+        require(row['path'] == name and splices.project(actual, row, reverse=True) == original
+                and splices.project(original, row, reverse=False) == actual,
+                'native author inverse does not compose through the real stage-38 bytes')
 
 
 def package_loaded_functions(raw, bindings):
@@ -268,15 +295,7 @@ class SourceInputs:
                 and all(current_inventory.count(name) == manifest.count(name) == 1
                         for name in (SELF, FIXTURE, ARCHIVE, *SUPPORT)),
                 'new native source support is not registered exactly once')
-        require(set(value['author_relations']) == {CATALOG, OWNER},
-                'complete frontend author relation inventory differs')
-        for name, row in value['author_relations'].items():
-            actual = self.current(name)
-            baseline = self.retained(name)
-            original = leaf.predecessor(baseline, name, previous)
-            require(row['path'] == name and splices.project(actual, row, reverse=True) == original
-                    and splices.project(original, row, reverse=False) == actual,
-                    'frontend author inverse does not compose through the real stage-38 bytes')
+        verify_author_relations(value['author_relations'], self.current, self.retained, previous)
         self._owners = (self.root, self.capture, self.spec, self.history, self.base, self.old_index,
                         self.package_originals)
         self._capture_maps = self.capture.files, self.capture.parents
