@@ -1,0 +1,3077 @@
+{
+  "after": {
+    "bytes": 3073364,
+    "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/SOURCE-AFTER.json",
+    "sha256": "ccbf64c5aa2247e5227f5c0834d340e9f63b344a282740f4d361d0a4e22ee22b"
+  },
+  "author_declarations": [
+    {
+      "args": [],
+      "module": "tools.generate_hia_sqlite_store",
+      "outputs": [
+        "examples/hia_bootstrap/sqlite_store.hepta",
+        "examples/hia_bootstrap/sqlite_agent_transaction.hepta",
+        "examples/hia_bootstrap/sqlite_rollback_policy.hepta"
+      ],
+      "source": {
+        "git_blob": "cc0c7f1d8aaacd8f642de0b1ee3200ed9eea243a",
+        "path": "tools/generate_hia_sqlite_store.py"
+      }
+    },
+    {
+      "args": [
+        "bootstrap"
+      ],
+      "module": "tools.generate_hia_mcp_service",
+      "outputs": [
+        "examples/hia_bootstrap/mcp_service_bootstrap.hepta"
+      ],
+      "source": {
+        "git_blob": "3ae1e9c10bddf165edc4f0fd5fe342a8d1491841",
+        "path": "tools/generate_hia_mcp_service.py"
+      }
+    },
+    {
+      "args": [
+        "bootstrap"
+      ],
+      "module": "tools.generate_hia_mcp_http",
+      "outputs": [
+        "examples/hia_bootstrap/mcp_http_controller_bootstrap.hepta"
+      ],
+      "source": {
+        "git_blob": "94496586b04290e13ff083b6598e64b80cca8896",
+        "path": "tools/generate_hia_mcp_http.py"
+      }
+    },
+    {
+      "args": [],
+      "module": "tools.generate_hia_mcp_input_diagnostic",
+      "outputs": [
+        "examples/hia_bootstrap/mcp_input_diagnostic.hepta"
+      ],
+      "source": {
+        "git_blob": "81a877dfc9ea797c6a60d759990299e63f60a0ed",
+        "path": "tools/generate_hia_mcp_input_diagnostic.py"
+      }
+    },
+    {
+      "args": [],
+      "module": "tools.generate_hia_worker_artifact_diagnostic",
+      "outputs": [
+        "examples/hia_bootstrap/worker_artifact_diagnostic.hepta"
+      ],
+      "source": {
+        "git_blob": "2e1967115f3c1112f434c93030c6d6c0b2656568",
+        "path": "tools/generate_hia_worker_artifact_diagnostic.py"
+      }
+    },
+    {
+      "args": [],
+      "module": "tools.generate_hia_worker_context_diagnostic",
+      "outputs": [
+        "examples/hia_bootstrap/worker_context_diagnostic.hepta"
+      ],
+      "source": {
+        "git_blob": "ec1ac72a5c9fa56fa0bd186141edd28edccd1810",
+        "path": "tools/generate_hia_worker_context_diagnostic.py"
+      }
+    },
+    {
+      "args": [],
+      "module": "tools.generate_hia_worker_inspection_journal",
+      "outputs": [
+        "examples/hia_bootstrap/worker_inspection_journal.hepta",
+        "examples/hia_bootstrap/worker_inspection_journal_observation.hepta",
+        "examples/hia_bootstrap/worker_inspection_journal_records.hepta",
+        "examples/hia_bootstrap/worker_inspection_diagnostic.hepta"
+      ],
+      "source": {
+        "git_blob": "adba9934484ac24eb6b885e4fa31a4dd8c122016",
+        "path": "tools/generate_hia_worker_inspection_journal.py"
+      }
+    },
+    {
+      "args": [],
+      "module": "tools.generate_hia_worker_candidate_journal",
+      "outputs": [
+        "examples/hia_bootstrap/worker_candidate_journal.hepta",
+        "examples/hia_bootstrap/worker_candidate_journal_observation.hepta",
+        "examples/hia_bootstrap/worker_candidate_journal_records.hepta",
+        "examples/hia_bootstrap/worker_candidate_diagnostic.hepta"
+      ],
+      "source": {
+        "git_blob": "8b8357b77d05a9c2ce0f0846176b7facf2567897",
+        "path": "tools/generate_hia_worker_candidate_journal.py"
+      }
+    },
+    {
+      "args": [],
+      "module": "tools.generate_hia_worker_emit_journal",
+      "outputs": [
+        "examples/hia_bootstrap/worker_emit_journal.hepta",
+        "examples/hia_bootstrap/worker_emit_journal_observation.hepta",
+        "examples/hia_bootstrap/worker_emit_journal_records.hepta",
+        "examples/hia_bootstrap/worker_emit_diagnostic.hepta"
+      ],
+      "source": {
+        "git_blob": "aa5c23080bf92f527a2f5503dcf4ddee3230bac2",
+        "path": "tools/generate_hia_worker_emit_journal.py"
+      }
+    },
+    {
+      "args": [],
+      "module": "tools.generate_hia_worker_evaluate_journal",
+      "outputs": [
+        "examples/hia_bootstrap/worker_evaluate_journal.hepta",
+        "examples/hia_bootstrap/worker_evaluate_journal_observation.hepta",
+        "examples/hia_bootstrap/worker_evaluate_journal_records.hepta",
+        "examples/hia_bootstrap/worker_evaluate_diagnostic.hepta"
+      ],
+      "source": {
+        "git_blob": "769c7a671f591a773a97b7b3ab732896cc88c487",
+        "path": "tools/generate_hia_worker_evaluate_journal.py"
+      }
+    },
+    {
+      "args": [],
+      "module": "tools.generate_hia_worker_adopt_journal",
+      "outputs": [
+        "examples/hia_bootstrap/worker_adopt_journal.hepta",
+        "examples/hia_bootstrap/worker_adopt_journal_observation.hepta",
+        "examples/hia_bootstrap/worker_adopt_journal_records.hepta",
+        "examples/hia_bootstrap/worker_adopt_diagnostic.hepta"
+      ],
+      "source": {
+        "git_blob": "ca223e5179c2c23412cdc1a34d71bc52fc44ee5c",
+        "path": "tools/generate_hia_worker_adopt_journal.py"
+      }
+    },
+    {
+      "args": [],
+      "module": "tools.generate_hia_worker_rollback_journal",
+      "outputs": [
+        "examples/hia_bootstrap/worker_rollback_journal.hepta",
+        "examples/hia_bootstrap/worker_rollback_journal_observation.hepta",
+        "examples/hia_bootstrap/worker_rollback_journal_records.hepta",
+        "examples/hia_bootstrap/worker_rollback_diagnostic.hepta"
+      ],
+      "source": {
+        "git_blob": "dc1471dc11b62e35e8c10d77cf65d549b672201f",
+        "path": "tools/generate_hia_worker_rollback_journal.py"
+      }
+    },
+    {
+      "args": [],
+      "module": "tools.generate_hia_worker_context_cost_diagnostic",
+      "outputs": [
+        "examples/hia_bootstrap/worker_context_cost_diagnostic.hepta"
+      ],
+      "source": {
+        "git_blob": "10e08c2185a005de0e8ec3d5afda386f3c05eb84",
+        "path": "tools/generate_hia_worker_context_cost_diagnostic.py"
+      }
+    },
+    {
+      "args": [],
+      "module": "tools.generate_hia_mcp_request",
+      "outputs": [
+        "examples/hia_bootstrap/mcp_request_route.hepta"
+      ],
+      "source": {
+        "git_blob": "e41e29ca0833ded1c42fffdcff074e6351f9af98",
+        "path": "tools/generate_hia_mcp_request.py"
+      }
+    },
+    {
+      "args": [],
+      "module": "tools.generate_hia_mcp_catalog",
+      "outputs": [
+        "examples/hia_bootstrap/mcp_catalog_wire.hepta"
+      ],
+      "source": {
+        "git_blob": "d87a642ad13d37994d6181ef8b6b9be7b8adca21",
+        "path": "tools/generate_hia_mcp_catalog.py"
+      }
+    },
+    {
+      "args": [],
+      "module": "tools.generate_hia_mcp_connection",
+      "outputs": [
+        "examples/hia_bootstrap/mcp_connection.hepta"
+      ],
+      "source": {
+        "git_blob": "7f06d6b9d169561ad381fe5edc6ccc82b92c1a2a",
+        "path": "tools/generate_hia_mcp_connection.py"
+      }
+    },
+    {
+      "args": [],
+      "module": "tools.generate_hia_mcp_negotiation",
+      "outputs": [
+        "examples/hia_bootstrap/mcp_negotiation.hepta"
+      ],
+      "source": {
+        "git_blob": "422506248a365149a69fe0cfc1020bc1ceb96825",
+        "path": "tools/generate_hia_mcp_negotiation.py"
+      }
+    },
+    {
+      "args": [],
+      "module": "tools.generate_hia_mcp_service_session",
+      "outputs": [
+        "examples/hia_bootstrap/mcp_service_session.hepta"
+      ],
+      "source": {
+        "git_blob": "1ff66e6fc5d3293801ab1b2fe0ff0da2dec2d4cb",
+        "path": "tools/generate_hia_mcp_service_session.py"
+      }
+    },
+    {
+      "args": [],
+      "module": "tools.generate_hia_mcp_sdk_request",
+      "outputs": [
+        "examples/hia_bootstrap/mcp_sdk_request.hepta"
+      ],
+      "source": {
+        "git_blob": "e6bc559348b7560442d0e333a3accda6062f5684",
+        "path": "tools/generate_hia_mcp_sdk_request.py"
+      }
+    },
+    {
+      "args": [],
+      "module": "tools.generate_hia_mcp_job_control_v1",
+      "outputs": [
+        "examples/hia_bootstrap/mcp_jobs_v1_service_dispatch.hepta",
+        "examples/hia_bootstrap/mcp_jobs_v1_service_response.hepta",
+        "examples/hia_bootstrap/mcp_jobs_v1_sdk_request.hepta",
+        "examples/hia_bootstrap/mcp_jobs_v1_bridge_bootstrap.hepta",
+        "examples/hia_bootstrap/mcp_jobs_v1_bridge_registry.hepta",
+        "examples/hia_bootstrap/mcp_jobs_v1_bridge_result.hepta",
+        "examples/hia_bootstrap/mcp_jobs_v1_bridge_process.hepta",
+        "examples/hia_bootstrap/mcp_jobs_v1_audit_session.hepta",
+        "examples/hia_bootstrap/mcp_jobs_v1_audit_records.hepta",
+        "examples/hia_bootstrap/mcp_jobs_v1_audit_archive_query.hepta",
+        "docs/HIA_JOB_CONTROL_V1_CATALOG_EXTENSION.json"
+      ],
+      "source": {
+        "git_blob": "3eae10fc824a2f192c97374329ccbc35b9be40d0",
+        "path": "tools/generate_hia_mcp_job_control_v1.py"
+      }
+    }
+  ],
+  "automatic_retries": 0,
+  "before": {
+    "bytes": 3073364,
+    "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/SOURCE-BEFORE.json",
+    "sha256": "b5099cee26b69ea41ea36660ab70f72679aaa1b1df023c1105ca537705b1168f"
+  },
+  "calls": [
+    {
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-626aac-source-controls-v1/source",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "donor-head-before",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/000-donor-head-before.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 41,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/000-donor-head-before.stdout",
+        "sha256": "a6f0be3fb72cd1a007e6816721237d40629b8014294380d2491ccc4a32b9c7cc"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.0018178606405854225
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-626aac-source-controls-v1/source",
+        "ls-files",
+        "--stage",
+        "-z"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "donor-index-before",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/001-donor-index-before.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1159855,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/001-donor-index-before.stdout",
+        "sha256": "8d6ecb8a44aa37ed787b4813022a800132d301a15d32dab02ee6f89759a21cf9"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.008800438605248928
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-626aac-source-controls-v1/source",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "donor-status-before",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 376,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/002-donor-status-before.stderr",
+        "sha256": "e938f75ffb047d9e122a492d54202d135f2a1615f423855ff2c3010afca6aace"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/002-donor-status-before.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 3.181354991160333
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-626aac-source-controls-v1/source",
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-path",
+        "objects"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "donor-objects",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/003-donor-objects.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 125,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/003-donor-objects.stdout",
+        "sha256": "5d8ddc751b5d250214ced160cba92667a8f06a250ad9b487fac4652471888216"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.002259388566017151
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "init",
+        "--quiet"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "init",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/004-init.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/004-init.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.0018758736550807953
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "config",
+        "gc.auto",
+        "0"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "gc",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/005-gc.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/005-gc.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.001858741044998169
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "read-tree",
+        "626aac67fc5ca7d3e5b981c96ef99751fc7db7eb"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "read-parent-tree",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/006-read-parent-tree.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/006-read-parent-tree.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.01773080602288246
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "hash-object",
+        "-w",
+        "--stdin"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "source-delta-object",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/007-source-delta-object.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 41,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/007-source-delta-object.stdout",
+        "sha256": "6de4933036e3d9205469354f8867863a29f7afd8decd15524415a50b5638f39d"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.003651130013167858
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "update-index",
+        "--add",
+        "--cacheinfo",
+        "100644,e6bc559348b7560442d0e333a3accda6062f5684,tools/generate_hia_mcp_sdk_request.py"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "source-delta-index",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/008-source-delta-index.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/008-source-delta-index.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.0049891481176018715
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "hash-object",
+        "-t",
+        "commit",
+        "-w",
+        "--stdin"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "real-public-commit",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/009-real-public-commit.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 41,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/009-real-public-commit.stdout",
+        "sha256": "071950e2627539bc55e42eaaacdafe457db699a9ec0536b03f8ba1d73190ade3"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.0015672184526920319
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "write-tree"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "write-tree-before",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/010-write-tree-before.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 41,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/010-write-tree-before.stdout",
+        "sha256": "a85b993e99519b4c77077ca6eb50c0daee4927639aaf48aa6272264466272354"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.009135750122368336
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "update-ref",
+        "HEAD",
+        "7c990abf164209b3c01099199b9326c5e301fdcb"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "bind-public-source",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/011-bind-public-source.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/011-bind-public-source.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.002067769877612591
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "checkout-index",
+        "--all"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "checkout",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/012-checkout.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/012-checkout.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 1.5184068866074085
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "ls-tree",
+        "-r",
+        "-z",
+        "--full-tree",
+        "7c990abf164209b3c01099199b9326c5e301fdcb"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "SOURCE-BEFORE-listing",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/013-SOURCE-BEFORE-listing.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1193512,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/013-SOURCE-BEFORE-listing.stdout",
+        "sha256": "55d2ff18b2957e2bd898545e8dd759f9d16cbaa60c3acd13372e5a31ed5c9bca"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.009803847409784794
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "ls-files",
+        "--others",
+        "-z"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "SOURCE-BEFORE-untracked",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/014-SOURCE-BEFORE-untracked.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/014-SOURCE-BEFORE-untracked.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.009507444687187672
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "SOURCE-BEFORE-head",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/015-SOURCE-BEFORE-head.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 41,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/015-SOURCE-BEFORE-head.stdout",
+        "sha256": "071950e2627539bc55e42eaaacdafe457db699a9ec0536b03f8ba1d73190ade3"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.0019169338047504425
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "ls-tree",
+        "-r",
+        "-z",
+        "--full-tree",
+        "7c990abf164209b3c01099199b9326c5e301fdcb"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "SOURCE-AFTER-REUSE-listing",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/016-SOURCE-AFTER-REUSE-listing.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1193512,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/016-SOURCE-AFTER-REUSE-listing.stdout",
+        "sha256": "55d2ff18b2957e2bd898545e8dd759f9d16cbaa60c3acd13372e5a31ed5c9bca"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.00923137180507183
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "ls-files",
+        "--others",
+        "-z"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "SOURCE-AFTER-REUSE-untracked",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/017-SOURCE-AFTER-REUSE-untracked.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/017-SOURCE-AFTER-REUSE-untracked.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.008861595764756203
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "SOURCE-AFTER-REUSE-head",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/018-SOURCE-AFTER-REUSE-head.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 41,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/018-SOURCE-AFTER-REUSE-head.stdout",
+        "sha256": "071950e2627539bc55e42eaaacdafe457db699a9ec0536b03f8ba1d73190ade3"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.0019125035032629967
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "-m",
+        "tools.generate_hia_sqlite_store"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-derived-01",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/019-normal-derived-01.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 100,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/019-normal-derived-01.stdout",
+        "sha256": "735367c2b359de4e1024626931ebbb7c8b77c5d5841aa04b5037fcd0cc4df32a"
+      },
+      "timed_out": false,
+      "wall_seconds": 1.7173149157315493
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "-m",
+        "tools.generate_hia_mcp_service",
+        "bootstrap"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-derived-02",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/020-normal-derived-02.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 35,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/020-normal-derived-02.stdout",
+        "sha256": "1aa8bd663ac0a8456bee5b1d6a98fa118ce1abd0950a3cdbe740b42eed856aca"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.31611371133476496
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "-m",
+        "tools.generate_hia_mcp_http",
+        "bootstrap"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-derived-03",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/021-normal-derived-03.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 43,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/021-normal-derived-03.stdout",
+        "sha256": "9d94dd4ad2b88bef7e6fdb6c94231b8c78ed95d7530074029d86651e2ea95603"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.3660207027569413
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "-m",
+        "tools.generate_hia_mcp_input_diagnostic"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-derived-04",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/022-normal-derived-04.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 282,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/022-normal-derived-04.stdout",
+        "sha256": "64df20f5b05127e23e53b17d7259d164e342529b4107f53c771af417cf5f6884"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.9164705770090222
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "-m",
+        "tools.generate_hia_worker_artifact_diagnostic"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-derived-05",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/023-normal-derived-05.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/023-normal-derived-05.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.6660896772518754
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "-m",
+        "tools.generate_hia_worker_context_diagnostic"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-derived-06",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/024-normal-derived-06.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/024-normal-derived-06.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.816439694724977
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "-m",
+        "tools.generate_hia_worker_inspection_journal"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-derived-07",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/025-normal-derived-07.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/025-normal-derived-07.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 1.0162421893328428
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "-m",
+        "tools.generate_hia_worker_candidate_journal"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-derived-08",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/026-normal-derived-08.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/026-normal-derived-08.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 1.1176649732515216
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "-m",
+        "tools.generate_hia_worker_emit_journal"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-derived-09",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/027-normal-derived-09.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/027-normal-derived-09.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 1.4680212456732988
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "-m",
+        "tools.generate_hia_worker_evaluate_journal"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-derived-10",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/028-normal-derived-10.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/028-normal-derived-10.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 1.166766196489334
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "-m",
+        "tools.generate_hia_worker_adopt_journal"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-derived-11",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/029-normal-derived-11.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/029-normal-derived-11.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 1.1669136518612504
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "-m",
+        "tools.generate_hia_worker_rollback_journal"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-derived-12",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/030-normal-derived-12.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/030-normal-derived-12.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 1.0174295082688332
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "-m",
+        "tools.generate_hia_worker_context_cost_diagnostic"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-derived-13",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/031-normal-derived-13.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/031-normal-derived-13.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.6160062775015831
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "-m",
+        "tools.generate_hia_mcp_request"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-derived-14",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/032-normal-derived-14.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 31,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/032-normal-derived-14.stdout",
+        "sha256": "84a144248d041ec007f69cac443942e85f5e533d2cdec93ad8bf892906e858c2"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.3662366634234786
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "-m",
+        "tools.generate_hia_mcp_catalog"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-derived-15",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/033-normal-derived-15.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 30,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/033-normal-derived-15.stdout",
+        "sha256": "6136ea1395f84d88f67d1abd2ba5f775a0a503b802329d1f1c3168d511c8c299"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.365791741758585
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "-m",
+        "tools.generate_hia_mcp_connection"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-derived-16",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/034-normal-derived-16.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/034-normal-derived-16.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.7159494711086154
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "-m",
+        "tools.generate_hia_mcp_negotiation"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-derived-17",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/035-normal-derived-17.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 29,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/035-normal-derived-17.stdout",
+        "sha256": "6441a5786f6ec1b26e8689e9110b51ec3cc0289e6e68e67d6fb58b285c4bbf81"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.4161432646214962
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "-m",
+        "tools.generate_hia_mcp_service_session"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-derived-18",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/036-normal-derived-18.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/036-normal-derived-18.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.666699780151248
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "-m",
+        "tools.generate_hia_mcp_sdk_request"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-derived-19",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/037-normal-derived-19.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 29,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/037-normal-derived-19.stdout",
+        "sha256": "9636842428ff0c6c0934e2ff2dad255417e66e5f14807a457c5d6650f102a488"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.8163051242008805
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "-m",
+        "tools.generate_hia_mcp_job_control_v1"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-derived-20",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/038-normal-derived-20.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1787,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/038-normal-derived-20.stdout",
+        "sha256": "541c9bc80c7e2b459fabfcbf45828a84e6d92ceee207fd2bc1e207c033ecc981"
+      },
+      "timed_out": false,
+      "wall_seconds": 6.274041908793151
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "ls-tree",
+        "-r",
+        "-z",
+        "--full-tree",
+        "7c990abf164209b3c01099199b9326c5e301fdcb"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "SOURCE-AFTER-AUTHORS-listing",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/039-SOURCE-AFTER-AUTHORS-listing.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1193512,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/039-SOURCE-AFTER-AUTHORS-listing.stdout",
+        "sha256": "55d2ff18b2957e2bd898545e8dd759f9d16cbaa60c3acd13372e5a31ed5c9bca"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.009544233791530132
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "ls-files",
+        "--others",
+        "-z"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "SOURCE-AFTER-AUTHORS-untracked",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/040-SOURCE-AFTER-AUTHORS-untracked.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/040-SOURCE-AFTER-AUTHORS-untracked.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.009235600009560585
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "SOURCE-AFTER-AUTHORS-head",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/041-SOURCE-AFTER-AUTHORS-head.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 41,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/041-SOURCE-AFTER-AUTHORS-head.stdout",
+        "sha256": "071950e2627539bc55e42eaaacdafe457db699a9ec0536b03f8ba1d73190ade3"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.0018725264817476273
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_agent_schema_native.AgentSchemaSourceTests.test_generated_source_matches_catalog",
+        "tests.test_hia_agent_schema_native.AgentSchemaSourceTests.test_transitive_catalog_derived_sources_match"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-generated-and-derived-controls",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 401,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/042-normal-generated-and-derived-controls.stderr",
+        "sha256": "67bdf15eb7eefbe204b835441f0f32957aeb87e957e56d1ca2ac3ecf5d67fc9f"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/042-normal-generated-and-derived-controls.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 30.563546093180776
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "tools/generate_hia_selfhost_contract.py"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-hosted-contract",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/043-normal-hosted-contract.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 193,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/043-normal-hosted-contract.stdout",
+        "sha256": "9f7d28f0227c6def95ac30254df98f5240eb2c11834fd1b882cca3e9656d39ec"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.26591389905661345
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "tools/generate_hia_selfhost_contract.py",
+        "--check"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 180,
+      "direct_child_reaped": true,
+      "label": "normal-hosted-contract-check",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/044-normal-hosted-contract-check.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 193,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/044-normal-hosted-contract-check.stdout",
+        "sha256": "aedd07b2f7fbb7f2aef54a4150461a9527261a005e4d92b8de000287c54ce65d"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.26639802288264036
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "ls-tree",
+        "-r",
+        "-z",
+        "--full-tree",
+        "7c990abf164209b3c01099199b9326c5e301fdcb"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "SOURCE-AFTER-listing",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/045-SOURCE-AFTER-listing.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1193512,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/045-SOURCE-AFTER-listing.stdout",
+        "sha256": "55d2ff18b2957e2bd898545e8dd759f9d16cbaa60c3acd13372e5a31ed5c9bca"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.009662389755249023
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "ls-files",
+        "--others",
+        "-z"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "SOURCE-AFTER-untracked",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/046-SOURCE-AFTER-untracked.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/046-SOURCE-AFTER-untracked.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.00938479881733656
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "SOURCE-AFTER-head",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/047-SOURCE-AFTER-head.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 41,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/047-SOURCE-AFTER-head.stdout",
+        "sha256": "071950e2627539bc55e42eaaacdafe457db699a9ec0536b03f8ba1d73190ade3"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.001928163692355156
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "add",
+        "--",
+        "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+        "examples/hia_bootstrap/agent_response_schema.hepta",
+        "examples/hia_bootstrap/agent_schema.hepta",
+        "examples/hia_bootstrap/agent_verify_response_schema.hepta",
+        "examples/hia_bootstrap/mcp_catalog_wire.hepta",
+        "examples/hia_bootstrap/mcp_connection.hepta",
+        "examples/hia_bootstrap/mcp_http_controller_bootstrap.hepta",
+        "examples/hia_bootstrap/mcp_input_diagnostic.hepta",
+        "examples/hia_bootstrap/mcp_jobs_v1_sdk_request.hepta",
+        "examples/hia_bootstrap/mcp_negotiation.hepta",
+        "examples/hia_bootstrap/mcp_request_route.hepta",
+        "examples/hia_bootstrap/mcp_sdk_request.hepta",
+        "examples/hia_bootstrap/mcp_service_bootstrap.hepta",
+        "examples/hia_bootstrap/mcp_service_session.hepta",
+        "examples/hia_bootstrap/sqlite_rollback_policy.hepta",
+        "examples/hia_bootstrap/worker_adopt_diagnostic.hepta",
+        "examples/hia_bootstrap/worker_artifact_diagnostic.hepta",
+        "examples/hia_bootstrap/worker_candidate_diagnostic.hepta",
+        "examples/hia_bootstrap/worker_context_cost_diagnostic.hepta",
+        "examples/hia_bootstrap/worker_context_diagnostic.hepta",
+        "examples/hia_bootstrap/worker_emit_diagnostic.hepta",
+        "examples/hia_bootstrap/worker_evaluate_diagnostic.hepta",
+        "examples/hia_bootstrap/worker_inspection_diagnostic.hepta",
+        "examples/hia_bootstrap/worker_rollback_diagnostic.hepta"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "stage-normal-products",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/048-stage-normal-products.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/048-stage-normal-products.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.0656189676374197
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "write-tree"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "generated-tree",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/049-generated-tree.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 41,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/049-generated-tree.stdout",
+        "sha256": "829a810f4ae32036d97eaf2798dc950f605b78612360fa66cf29f663c68ddbee"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.009475152008235455
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-626aac-source-controls-v1/source",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "donor-head-after",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/050-donor-head-after.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 41,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/050-donor-head-after.stdout",
+        "sha256": "a6f0be3fb72cd1a007e6816721237d40629b8014294380d2491ccc4a32b9c7cc"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.00254608690738678
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-626aac-source-controls-v1/source",
+        "ls-files",
+        "--stage",
+        "-z"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "donor-index-after",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/051-donor-index-after.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1159855,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/051-donor-index-after.stdout",
+        "sha256": "8d6ecb8a44aa37ed787b4813022a800132d301a15d32dab02ee6f89759a21cf9"
+      },
+      "timed_out": false,
+      "wall_seconds": 0.0028464989736676216
+    },
+    {
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-626aac-source-controls-v1/source",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=all"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source",
+      "deadline_seconds": 120,
+      "direct_child_reaped": true,
+      "label": "donor-status-after",
+      "returncode": 0,
+      "stderr": {
+        "bytes": 376,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/052-donor-status-after.stderr",
+        "sha256": "e938f75ffb047d9e122a492d54202d135f2a1615f423855ff2c3010afca6aace"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/052-donor-status-after.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timed_out": false,
+      "wall_seconds": 1.0274228220805526
+    }
+  ],
+  "cleanup_seconds": [
+    3,
+    3
+  ],
+  "direct_alternate_roots": [
+    "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/composition/.git/objects",
+    "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/cli-discovery-seed-616618-native-focused-v1/source/.git/objects",
+    "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-23884-source-v1/.git/objects",
+    "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/cli-discovery-seed-430272-extended-focused-v1/source/.git/objects",
+    "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/agent-schema-null-dc046-native-focused-v1/source/.git/objects",
+    "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/agent-schema-null-6246b-extended-focused-v1/source/.git/objects",
+    "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/agent-discovery-plan-alias-869c-native-focused-v1/source/.git/objects",
+    "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/agent-discovery-plan-alias-e352-extended-focused-v1/source/.git/objects",
+    "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-discovery-alias-e352-authoring-v1/source/.git/objects",
+    "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-discovery-e352-keyword39-d613-v1/source/.git/objects",
+    "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-626aac-source-controls-v1/source/.git/objects"
+  ],
+  "donor_unchanged": {
+    "head": {
+      "bytes": 41,
+      "sha256": "a6f0be3fb72cd1a007e6816721237d40629b8014294380d2491ccc4a32b9c7cc"
+    },
+    "index": {
+      "bytes": 1159855,
+      "sha256": "8d6ecb8a44aa37ed787b4813022a800132d301a15d32dab02ee6f89759a21cf9"
+    },
+    "status": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "generated_delta": [
+    {
+      "bytes": 805088,
+      "git_blob": "7297f485c09084bcce0d69be772299ee79d3de91",
+      "mode": "100644",
+      "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "previous_git_blob": "a35bf4e799336fa108a59a0ff80f2c8a8129d0ad",
+      "sha256": "8aab027e74fa5198d1ef16dac0d88a53968d99c236ffe974625351f15a544cac"
+    },
+    {
+      "bytes": 335565,
+      "git_blob": "1f127b66963baa2b66c5a7482347cfea43792bdc",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/agent_response_schema.hepta",
+      "previous_git_blob": "adf9232d83d2a9a6805c493647eaa78c11af3d66",
+      "sha256": "41efd9030bf2f64db2f004a04fff7aa0b8604361c090685836ed7f0d1cc52e71"
+    },
+    {
+      "bytes": 352471,
+      "git_blob": "213a97fc513ea3852162f64218b9aa3e8618d8c4",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/agent_schema.hepta",
+      "previous_git_blob": "a69b87a70d4ccb9eece63e6a38e8ba73bdd054a7",
+      "sha256": "bcdf2c3e178548990f55e53091f5147183fa3e44e7f9cf5c4ef4d8f009ab2898"
+    },
+    {
+      "bytes": 368518,
+      "git_blob": "451975d4d2222625a3530e82b8cd7d1d7ae0110d",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/agent_verify_response_schema.hepta",
+      "previous_git_blob": "4a096d839078996ce127d4b0cfcdfb78c6558e6d",
+      "sha256": "e821fcfcf2179623835c0de69df72e5f3ad99848dda500107be04d066d5e3a51"
+    },
+    {
+      "bytes": 139497,
+      "git_blob": "0d723c270b029a147144522bc90f30e13e4845c4",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/mcp_catalog_wire.hepta",
+      "previous_git_blob": "fc5bb4bd394d3709eb2e2177f6e6ad9dd3604f41",
+      "sha256": "4b124ec44e7f9f5817c3f63bd53ce79ce0c8c2ca1ea8c63c6f729077ef2018e0"
+    },
+    {
+      "bytes": 356968,
+      "git_blob": "3ebbbee9eb6fba07c5a95dcecabd384df3e58350",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/mcp_connection.hepta",
+      "previous_git_blob": "05f986c6c44c43ba1e03e0151dcc2cdf41f9b62a",
+      "sha256": "b14412b33668c54b7f4513406000b447f4ce53c2e72ead93801196f5b9c3132f"
+    },
+    {
+      "bytes": 110325,
+      "git_blob": "c53488143a908549db47193497865eb8cf8388d8",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/mcp_http_controller_bootstrap.hepta",
+      "previous_git_blob": "3f3f2df13c06f11a48f446ca9ab046b1856cdd8c",
+      "sha256": "a22bc11cb0337d7f57fe3648f012f81935a97782ef7dce41177e3630961f4d20"
+    },
+    {
+      "bytes": 419702,
+      "git_blob": "15570b111dbcc5d0d52d73558b9f9202133d0404",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/mcp_input_diagnostic.hepta",
+      "previous_git_blob": "e4291f9931b28769589a83ba78ceac5dbaf6c5f0",
+      "sha256": "c0a6eaec9ee0f2d104954b1a58c278eabaca9fffca0304a6d3b58077c5e7a365"
+    },
+    {
+      "bytes": 319827,
+      "git_blob": "a73762979f9af1c09b15b6faded7570e22ccf881",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/mcp_jobs_v1_sdk_request.hepta",
+      "previous_git_blob": "871f4e9b7ee3deae3f838b95a66b1ad03db300d0",
+      "sha256": "553b672f017cc81075048caac733e77e7dac86f8ccb92e2df108c12c253e095d"
+    },
+    {
+      "bytes": 172939,
+      "git_blob": "68b763b9bd318bd93adb244df22c493639a6459b",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/mcp_negotiation.hepta",
+      "previous_git_blob": "7a45def97f9ce426edc9574dd50d2276fdfabb72",
+      "sha256": "1ad2a2b127facd69b84d1e9b45174c7d75bab46373b82d841f7d810b163dbd15"
+    },
+    {
+      "bytes": 150191,
+      "git_blob": "5269abbad175d391da1987abdf571008ac0a851e",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/mcp_request_route.hepta",
+      "previous_git_blob": "191283a4d2f3194704151cd3248084bc0ec6cf41",
+      "sha256": "e73e41f22c986df282735a530f0d51b15b2b84a9c3029c7c9e8c6f562889f8de"
+    },
+    {
+      "bytes": 317420,
+      "git_blob": "cf2ec323cbf3a1f381d8676256882273c8403c30",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/mcp_sdk_request.hepta",
+      "previous_git_blob": "381c6c914e7eac2a3b38789f5bd335a18441ff3b",
+      "sha256": "7760b23973d4bf84fb80ea0586fa38e3ea96b54dff84cd93196db32e8f1c6ea9"
+    },
+    {
+      "bytes": 102699,
+      "git_blob": "afab82ce8922c13e51bf2a855da580223d7b8c05",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/mcp_service_bootstrap.hepta",
+      "previous_git_blob": "c6647683f58f3951e141b650f4eda260635e8785",
+      "sha256": "b0a996c8a754690fdf3628ee01b1828c0a28cbf6ff1d6aef5426efb180654b80"
+    },
+    {
+      "bytes": 294729,
+      "git_blob": "786c64e0b9036931b571da7167e3e4cbbb5bb282",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/mcp_service_session.hepta",
+      "previous_git_blob": "f240301731c00600f85a0c1791c8478dba604846",
+      "sha256": "b0a8069e328caa8577dd9009ae5bd1bbc4c25beaf611b783efaa84e071cd9b22"
+    },
+    {
+      "bytes": 275243,
+      "git_blob": "fde40926788866766f4f9793f59be9e68150154a",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/sqlite_rollback_policy.hepta",
+      "previous_git_blob": "c51cd09010bcea034d9b2b6b9a9c431195af9545",
+      "sha256": "e43f8a959ea44e85dd71cadba6eecce00daee0d07198616833276dc903d38a5f"
+    },
+    {
+      "bytes": 330162,
+      "git_blob": "18176d0d3b586415a6e98e52386edd39e7054434",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/worker_adopt_diagnostic.hepta",
+      "previous_git_blob": "1130ce4dd76452a05a6b9278da5636f809c4704b",
+      "sha256": "5f817c57ec178d876626e7ff60188c3f05c10ec40574dfe6dbca291304468a41"
+    },
+    {
+      "bytes": 283440,
+      "git_blob": "0f2c0a2f41a3aa435e4b7e6f243a87c9aaeb78bf",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/worker_artifact_diagnostic.hepta",
+      "previous_git_blob": "a4ee677e31837da0a8bad64d12e2c1dee3c043d8",
+      "sha256": "46a5ccda2118d9a9c3067605cbe55d33ac620d80eba294ca0fa20c3aeb979eb2"
+    },
+    {
+      "bytes": 328150,
+      "git_blob": "0d70b7c70cf17d0885e529667cb9c5b10710a2e9",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/worker_candidate_diagnostic.hepta",
+      "previous_git_blob": "109e155ea08e32c23428837abd119491afb5910a",
+      "sha256": "38c6d152e0a37e1df14e993977c25ce8c70078bb87e5140db39c0b0308ea5d0e"
+    },
+    {
+      "bytes": 248818,
+      "git_blob": "1ae8bdefb7ff5067185a90249c7f8e9983fa44b0",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/worker_context_cost_diagnostic.hepta",
+      "previous_git_blob": "f2d230923d06eb9a9efac2a2a0bf5480c59cd460",
+      "sha256": "ae58ab5bb02347a88165921fd97c05d65aa3b400b1baafc2667fd037f09c619e"
+    },
+    {
+      "bytes": 363517,
+      "git_blob": "c45747f2219f16ee176f6a33af07042e77789ca5",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/worker_context_diagnostic.hepta",
+      "previous_git_blob": "6e2a1049f92017379f94e237a7adcbd62ab47f1b",
+      "sha256": "9b484992ab40a25f160bdb39066524a5e6ee095c21317b12d0f522a1676aa141"
+    },
+    {
+      "bytes": 437238,
+      "git_blob": "09ce4e5caf0a87780676b30df7f72bf3717480e4",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/worker_emit_diagnostic.hepta",
+      "previous_git_blob": "36252ec71ea99524e1724b2666d57460ba74ebfc",
+      "sha256": "f6798be86cc528f0b9a6e9c8ba2274960c15d4464f0bb63761ebb2a75d331345"
+    },
+    {
+      "bytes": 323367,
+      "git_blob": "92e59148cead89e449c54af039a7a559e6bba167",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/worker_evaluate_diagnostic.hepta",
+      "previous_git_blob": "c6d5cf546a3c4d3993bdcab1589a256a79b4f17b",
+      "sha256": "babea9fcb2e5377fa6f606daa3b18fdfa859dc12a111c78a7d4f62fab2aa0cdb"
+    },
+    {
+      "bytes": 273071,
+      "git_blob": "dc01a2308739f2abde1d762897252219b91fda00",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/worker_inspection_diagnostic.hepta",
+      "previous_git_blob": "537666823e6870fe76096ec62e4333d4f140f843",
+      "sha256": "45c9c0693a8b600c275eee8b51d232c5d768a75f103ff692becd7c50c5628c7d"
+    },
+    {
+      "bytes": 262555,
+      "git_blob": "da97a2d44e49bfe4d0a5dc1f83412dbbba107547",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/worker_rollback_diagnostic.hepta",
+      "previous_git_blob": "a78b3df2d2a4734fd81bc3a623033f377dc2178b",
+      "sha256": "7576e45328b2fbadee3cb648ace47f4bbfcc2e44ed421fde952732700730a9af"
+    }
+  ],
+  "generated_tree": "d6a2d18bed0c93dd1782912525a8a4f4f1eb5a2d",
+  "native_execution_qualification": false,
+  "normal_author_outputs": [
+    {
+      "after": [
+        {
+          "bytes": 190153,
+          "git_blob": "65ab2338b2bba31c2567099dcf798d7925ea96e2",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/sqlite_store.hepta",
+          "relative_path": "examples/hia_bootstrap/sqlite_store.hepta",
+          "sha256": "8bd608264681d64a9fe3bafdd948883b80a29798aa9bb7938eebd50046707ce5"
+        },
+        {
+          "bytes": 368396,
+          "git_blob": "1a3cb56c4e5f9c042a28a30e5572b480d386bfa9",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/sqlite_agent_transaction.hepta",
+          "relative_path": "examples/hia_bootstrap/sqlite_agent_transaction.hepta",
+          "sha256": "9d8aaa985a5cf64a4132955f9f0737c78da892debdceeb446d42aa5755691e88"
+        },
+        {
+          "bytes": 275243,
+          "git_blob": "fde40926788866766f4f9793f59be9e68150154a",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/sqlite_rollback_policy.hepta",
+          "relative_path": "examples/hia_bootstrap/sqlite_rollback_policy.hepta",
+          "sha256": "e43f8a959ea44e85dd71cadba6eecce00daee0d07198616833276dc903d38a5f"
+        }
+      ],
+      "args": [],
+      "before": [
+        {
+          "bytes": 190153,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/sqlite_store.hepta",
+          "relative_path": "examples/hia_bootstrap/sqlite_store.hepta",
+          "sha256": "8bd608264681d64a9fe3bafdd948883b80a29798aa9bb7938eebd50046707ce5"
+        },
+        {
+          "bytes": 368396,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/sqlite_agent_transaction.hepta",
+          "relative_path": "examples/hia_bootstrap/sqlite_agent_transaction.hepta",
+          "sha256": "9d8aaa985a5cf64a4132955f9f0737c78da892debdceeb446d42aa5755691e88"
+        },
+        {
+          "bytes": 272563,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/sqlite_rollback_policy.hepta",
+          "relative_path": "examples/hia_bootstrap/sqlite_rollback_policy.hepta",
+          "sha256": "7eeb61a988a2343880e4e707b98928947e5cce29e16bc0846106495d9f7d7c82"
+        }
+      ],
+      "call_index": 19,
+      "module": "tools.generate_hia_sqlite_store"
+    },
+    {
+      "after": [
+        {
+          "bytes": 102699,
+          "git_blob": "afab82ce8922c13e51bf2a855da580223d7b8c05",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_service_bootstrap.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_service_bootstrap.hepta",
+          "sha256": "b0a996c8a754690fdf3628ee01b1828c0a28cbf6ff1d6aef5426efb180654b80"
+        }
+      ],
+      "args": [
+        "bootstrap"
+      ],
+      "before": [
+        {
+          "bytes": 102699,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_service_bootstrap.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_service_bootstrap.hepta",
+          "sha256": "b0bea4a40f5bbf580e7ec14087d823777c06a5daf49094e54d5fe25ddae3ee24"
+        }
+      ],
+      "call_index": 20,
+      "module": "tools.generate_hia_mcp_service"
+    },
+    {
+      "after": [
+        {
+          "bytes": 110325,
+          "git_blob": "c53488143a908549db47193497865eb8cf8388d8",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_http_controller_bootstrap.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_http_controller_bootstrap.hepta",
+          "sha256": "a22bc11cb0337d7f57fe3648f012f81935a97782ef7dce41177e3630961f4d20"
+        }
+      ],
+      "args": [
+        "bootstrap"
+      ],
+      "before": [
+        {
+          "bytes": 110325,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_http_controller_bootstrap.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_http_controller_bootstrap.hepta",
+          "sha256": "3d87cb34ce5bb49136063c495993b81b7ad51365a9bfc6c11fc693fd0ca1d087"
+        }
+      ],
+      "call_index": 21,
+      "module": "tools.generate_hia_mcp_http"
+    },
+    {
+      "after": [
+        {
+          "bytes": 419702,
+          "git_blob": "15570b111dbcc5d0d52d73558b9f9202133d0404",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_input_diagnostic.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_input_diagnostic.hepta",
+          "sha256": "c0a6eaec9ee0f2d104954b1a58c278eabaca9fffca0304a6d3b58077c5e7a365"
+        }
+      ],
+      "args": [],
+      "before": [
+        {
+          "bytes": 413722,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_input_diagnostic.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_input_diagnostic.hepta",
+          "sha256": "1e0b576f58a25d1af818700ff53ab9cb754cb1a724a2a5f0e988c9389d4ea6a6"
+        }
+      ],
+      "call_index": 22,
+      "module": "tools.generate_hia_mcp_input_diagnostic"
+    },
+    {
+      "after": [
+        {
+          "bytes": 283440,
+          "git_blob": "0f2c0a2f41a3aa435e4b7e6f243a87c9aaeb78bf",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_artifact_diagnostic.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_artifact_diagnostic.hepta",
+          "sha256": "46a5ccda2118d9a9c3067605cbe55d33ac620d80eba294ca0fa20c3aeb979eb2"
+        }
+      ],
+      "args": [],
+      "before": [
+        {
+          "bytes": 280789,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_artifact_diagnostic.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_artifact_diagnostic.hepta",
+          "sha256": "282634f217f5f2365a45d17acb7744950db770b383abc1bbb69b4336ab83448c"
+        }
+      ],
+      "call_index": 23,
+      "module": "tools.generate_hia_worker_artifact_diagnostic"
+    },
+    {
+      "after": [
+        {
+          "bytes": 363517,
+          "git_blob": "c45747f2219f16ee176f6a33af07042e77789ca5",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_context_diagnostic.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_context_diagnostic.hepta",
+          "sha256": "9b484992ab40a25f160bdb39066524a5e6ee095c21317b12d0f522a1676aa141"
+        }
+      ],
+      "args": [],
+      "before": [
+        {
+          "bytes": 360866,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_context_diagnostic.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_context_diagnostic.hepta",
+          "sha256": "9f413c17f2112c1414f8823abf1bc05cec74cac156921a9b5ac4d8c31aab4ec1"
+        }
+      ],
+      "call_index": 24,
+      "module": "tools.generate_hia_worker_context_diagnostic"
+    },
+    {
+      "after": [
+        {
+          "bytes": 152946,
+          "git_blob": "c689ea7aa5b163f61fb8738cdc993328d3610173",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_inspection_journal.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_inspection_journal.hepta",
+          "sha256": "456753f2214e0bb1d7fa240cfa7e685b6315c512f7ff8febb0171353ae8b7c50"
+        },
+        {
+          "bytes": 43509,
+          "git_blob": "6b5f7c84ec96532319fa0045363f41f24f6c6c1f",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_inspection_journal_observation.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_inspection_journal_observation.hepta",
+          "sha256": "9ffc89c364f7329949b4ec942553e91e802ba1bc3e59540322fff4b86b26a10c"
+        },
+        {
+          "bytes": 20233,
+          "git_blob": "cfbf272930261f1e22c0b0d59fcd7f12cacde3e1",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_inspection_journal_records.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_inspection_journal_records.hepta",
+          "sha256": "20e9c48cde8bca9fcba42115c4a77d620cc1b22aea52b4427007d066482057bc"
+        },
+        {
+          "bytes": 273071,
+          "git_blob": "dc01a2308739f2abde1d762897252219b91fda00",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_inspection_diagnostic.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_inspection_diagnostic.hepta",
+          "sha256": "45c9c0693a8b600c275eee8b51d232c5d768a75f103ff692becd7c50c5628c7d"
+        }
+      ],
+      "args": [],
+      "before": [
+        {
+          "bytes": 152946,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_inspection_journal.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_inspection_journal.hepta",
+          "sha256": "456753f2214e0bb1d7fa240cfa7e685b6315c512f7ff8febb0171353ae8b7c50"
+        },
+        {
+          "bytes": 43509,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_inspection_journal_observation.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_inspection_journal_observation.hepta",
+          "sha256": "9ffc89c364f7329949b4ec942553e91e802ba1bc3e59540322fff4b86b26a10c"
+        },
+        {
+          "bytes": 20233,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_inspection_journal_records.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_inspection_journal_records.hepta",
+          "sha256": "20e9c48cde8bca9fcba42115c4a77d620cc1b22aea52b4427007d066482057bc"
+        },
+        {
+          "bytes": 270420,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_inspection_diagnostic.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_inspection_diagnostic.hepta",
+          "sha256": "d22f48e06feeaeb46d91f148cf5d3728842247451c84c72201dea210e2f9275e"
+        }
+      ],
+      "call_index": 25,
+      "module": "tools.generate_hia_worker_inspection_journal"
+    },
+    {
+      "after": [
+        {
+          "bytes": 152950,
+          "git_blob": "8b93574a0ee46ff6884f3480b2a8cd64cc212fe6",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_candidate_journal.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_candidate_journal.hepta",
+          "sha256": "7ba55cf4cc6c424916108ea9708c6055042537c12e4f2fcda4d22a80f770c284"
+        },
+        {
+          "bytes": 44344,
+          "git_blob": "1b5a57db95c802b8e70f91e0f6ba2b77d31e4015",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_candidate_journal_observation.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_candidate_journal_observation.hepta",
+          "sha256": "2dd15a71fadc0699acdbcda5305dc1567fe5451a781462c9053ee88ee4a63722"
+        },
+        {
+          "bytes": 20439,
+          "git_blob": "cb994720b78b13707ad594a6647a3d1e52522847",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_candidate_journal_records.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_candidate_journal_records.hepta",
+          "sha256": "e7f79892ec919e1c169c10296b1502991b364ef5bd410f5589d6efc26f29b84e"
+        },
+        {
+          "bytes": 328150,
+          "git_blob": "0d70b7c70cf17d0885e529667cb9c5b10710a2e9",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_candidate_diagnostic.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_candidate_diagnostic.hepta",
+          "sha256": "38c6d152e0a37e1df14e993977c25ce8c70078bb87e5140db39c0b0308ea5d0e"
+        }
+      ],
+      "args": [],
+      "before": [
+        {
+          "bytes": 152950,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_candidate_journal.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_candidate_journal.hepta",
+          "sha256": "7ba55cf4cc6c424916108ea9708c6055042537c12e4f2fcda4d22a80f770c284"
+        },
+        {
+          "bytes": 44344,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_candidate_journal_observation.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_candidate_journal_observation.hepta",
+          "sha256": "2dd15a71fadc0699acdbcda5305dc1567fe5451a781462c9053ee88ee4a63722"
+        },
+        {
+          "bytes": 20439,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_candidate_journal_records.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_candidate_journal_records.hepta",
+          "sha256": "e7f79892ec919e1c169c10296b1502991b364ef5bd410f5589d6efc26f29b84e"
+        },
+        {
+          "bytes": 325785,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_candidate_diagnostic.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_candidate_diagnostic.hepta",
+          "sha256": "c31b48bf23e1824e675b08dd886933069941db18861ef1acd92ef57649f2b2c6"
+        }
+      ],
+      "call_index": 26,
+      "module": "tools.generate_hia_worker_candidate_journal"
+    },
+    {
+      "after": [
+        {
+          "bytes": 187332,
+          "git_blob": "ca9b8772eb9fca80b7996f1f91fd9eac9215f08a",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_emit_journal.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_emit_journal.hepta",
+          "sha256": "85003fb62cdadba463448cddca1dab49355ec8047324b314416ee83db0efa9ac"
+        },
+        {
+          "bytes": 42247,
+          "git_blob": "a220aa77e493b630d7f18c3e7d7bd69a3663e027",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_emit_journal_observation.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_emit_journal_observation.hepta",
+          "sha256": "50a0ea8ca85f0b6df91a6b86404f977dbbb536afeae0db860256cc415dfcfff4"
+        },
+        {
+          "bytes": 19548,
+          "git_blob": "bd8dbf2c535cebd07d6d3528f2a9223d7451b0a7",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_emit_journal_records.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_emit_journal_records.hepta",
+          "sha256": "6efa292f1961476d856792ac7705d368d3616a4405c89e2817d8903eab091dbe"
+        },
+        {
+          "bytes": 437238,
+          "git_blob": "09ce4e5caf0a87780676b30df7f72bf3717480e4",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_emit_diagnostic.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_emit_diagnostic.hepta",
+          "sha256": "f6798be86cc528f0b9a6e9c8ba2274960c15d4464f0bb63761ebb2a75d331345"
+        }
+      ],
+      "args": [],
+      "before": [
+        {
+          "bytes": 187332,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_emit_journal.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_emit_journal.hepta",
+          "sha256": "85003fb62cdadba463448cddca1dab49355ec8047324b314416ee83db0efa9ac"
+        },
+        {
+          "bytes": 42247,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_emit_journal_observation.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_emit_journal_observation.hepta",
+          "sha256": "50a0ea8ca85f0b6df91a6b86404f977dbbb536afeae0db860256cc415dfcfff4"
+        },
+        {
+          "bytes": 19548,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_emit_journal_records.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_emit_journal_records.hepta",
+          "sha256": "6efa292f1961476d856792ac7705d368d3616a4405c89e2817d8903eab091dbe"
+        },
+        {
+          "bytes": 404566,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_emit_diagnostic.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_emit_diagnostic.hepta",
+          "sha256": "eed982181b43d52153fdcfe5758819a5cb1d4d1a30cd7e3d2275d57debc6c903"
+        }
+      ],
+      "call_index": 27,
+      "module": "tools.generate_hia_worker_emit_journal"
+    },
+    {
+      "after": [
+        {
+          "bytes": 172582,
+          "git_blob": "ac9095bdab12931daa8fe7069d9b562fc0eb6f88",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_evaluate_journal.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_evaluate_journal.hepta",
+          "sha256": "9434a0716edc6b8b7ba8f0c479c7a2312e691be769d7bfdf4820e892be8490fe"
+        },
+        {
+          "bytes": 43925,
+          "git_blob": "0b002f693a5809cd7d6136255504e0ceb06347fc",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_evaluate_journal_observation.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_evaluate_journal_observation.hepta",
+          "sha256": "f228effce21319fa2cc1b84193b6a895784e698f2442a16bc925724883ea45e2"
+        },
+        {
+          "bytes": 20298,
+          "git_blob": "b7c59e43bd4f2389d0f3a3996b934364cf3e9553",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_evaluate_journal_records.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_evaluate_journal_records.hepta",
+          "sha256": "dbaa20ed2c4c1de1b4c5bdeea84c55586493db3034b8d736e934e33f6f229954"
+        },
+        {
+          "bytes": 323367,
+          "git_blob": "92e59148cead89e449c54af039a7a559e6bba167",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_evaluate_diagnostic.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_evaluate_diagnostic.hepta",
+          "sha256": "babea9fcb2e5377fa6f606daa3b18fdfa859dc12a111c78a7d4f62fab2aa0cdb"
+        }
+      ],
+      "args": [],
+      "before": [
+        {
+          "bytes": 172582,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_evaluate_journal.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_evaluate_journal.hepta",
+          "sha256": "9434a0716edc6b8b7ba8f0c479c7a2312e691be769d7bfdf4820e892be8490fe"
+        },
+        {
+          "bytes": 43925,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_evaluate_journal_observation.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_evaluate_journal_observation.hepta",
+          "sha256": "f228effce21319fa2cc1b84193b6a895784e698f2442a16bc925724883ea45e2"
+        },
+        {
+          "bytes": 20298,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_evaluate_journal_records.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_evaluate_journal_records.hepta",
+          "sha256": "dbaa20ed2c4c1de1b4c5bdeea84c55586493db3034b8d736e934e33f6f229954"
+        },
+        {
+          "bytes": 320716,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_evaluate_diagnostic.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_evaluate_diagnostic.hepta",
+          "sha256": "6010ad6406502a7bc65d7fed974fe9715de528cd3297395b1e70b28ce4edd264"
+        }
+      ],
+      "call_index": 28,
+      "module": "tools.generate_hia_worker_evaluate_journal"
+    },
+    {
+      "after": [
+        {
+          "bytes": 172642,
+          "git_blob": "9e5929bb0ac8324cf486fc54a4c16a87eed053a0",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_adopt_journal.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_adopt_journal.hepta",
+          "sha256": "7667e0326a81668780fc5408d2b325cd96a7313c0f418640add2fc13d4c4552d"
+        },
+        {
+          "bytes": 42658,
+          "git_blob": "8bc448c5581c19912ebdc569d66d7bc74d3d4bb6",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_adopt_journal_observation.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_adopt_journal_observation.hepta",
+          "sha256": "eb69188529739550c5663192895ce55d6d4ba78d26de21252a891b8610a564ed"
+        },
+        {
+          "bytes": 19796,
+          "git_blob": "7951a74455894a2bd67c52cb1b54d5d70b275515",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_adopt_journal_records.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_adopt_journal_records.hepta",
+          "sha256": "aabc36cf92f92ede79147cfa8660bb6a5f6674bf89a32daf473eca87a3289a24"
+        },
+        {
+          "bytes": 330162,
+          "git_blob": "18176d0d3b586415a6e98e52386edd39e7054434",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_adopt_diagnostic.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_adopt_diagnostic.hepta",
+          "sha256": "5f817c57ec178d876626e7ff60188c3f05c10ec40574dfe6dbca291304468a41"
+        }
+      ],
+      "args": [],
+      "before": [
+        {
+          "bytes": 172642,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_adopt_journal.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_adopt_journal.hepta",
+          "sha256": "7667e0326a81668780fc5408d2b325cd96a7313c0f418640add2fc13d4c4552d"
+        },
+        {
+          "bytes": 42658,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_adopt_journal_observation.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_adopt_journal_observation.hepta",
+          "sha256": "eb69188529739550c5663192895ce55d6d4ba78d26de21252a891b8610a564ed"
+        },
+        {
+          "bytes": 19796,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_adopt_journal_records.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_adopt_journal_records.hepta",
+          "sha256": "aabc36cf92f92ede79147cfa8660bb6a5f6674bf89a32daf473eca87a3289a24"
+        },
+        {
+          "bytes": 327511,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_adopt_diagnostic.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_adopt_diagnostic.hepta",
+          "sha256": "bef2e8c2c5a3fa4629f3ceb6918278e2d5d9a9910b1da1e819c1d0582ccdf6a3"
+        }
+      ],
+      "call_index": 29,
+      "module": "tools.generate_hia_worker_adopt_journal"
+    },
+    {
+      "after": [
+        {
+          "bytes": 153019,
+          "git_blob": "2d6b5c3619d38fb40fb1c0348685a164a2db269c",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_rollback_journal.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_rollback_journal.hepta",
+          "sha256": "5197b5d318ba11efcd4fd0a285bccb66b279fbb9936c2284fabaeae6b934b721"
+        },
+        {
+          "bytes": 43924,
+          "git_blob": "fb37b578b98e997f1a028530d682dcf85d10efe5",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_rollback_journal_observation.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_rollback_journal_observation.hepta",
+          "sha256": "eaca3e5accdc891bb30be3f0dfe4a440c31456a284b2d8f7eb065224ec0b3fe4"
+        },
+        {
+          "bytes": 20371,
+          "git_blob": "c0b3dbf283cfa85564d8aa347c9f5a8156630637",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_rollback_journal_records.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_rollback_journal_records.hepta",
+          "sha256": "b7418f50efbf67c55ea0a0fc14a7f582d845244049591d41aab5537594e0b4e6"
+        },
+        {
+          "bytes": 262555,
+          "git_blob": "da97a2d44e49bfe4d0a5dc1f83412dbbba107547",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_rollback_diagnostic.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_rollback_diagnostic.hepta",
+          "sha256": "7576e45328b2fbadee3cb648ace47f4bbfcc2e44ed421fde952732700730a9af"
+        }
+      ],
+      "args": [],
+      "before": [
+        {
+          "bytes": 153019,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_rollback_journal.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_rollback_journal.hepta",
+          "sha256": "5197b5d318ba11efcd4fd0a285bccb66b279fbb9936c2284fabaeae6b934b721"
+        },
+        {
+          "bytes": 43924,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_rollback_journal_observation.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_rollback_journal_observation.hepta",
+          "sha256": "eaca3e5accdc891bb30be3f0dfe4a440c31456a284b2d8f7eb065224ec0b3fe4"
+        },
+        {
+          "bytes": 20371,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_rollback_journal_records.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_rollback_journal_records.hepta",
+          "sha256": "b7418f50efbf67c55ea0a0fc14a7f582d845244049591d41aab5537594e0b4e6"
+        },
+        {
+          "bytes": 259904,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_rollback_diagnostic.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_rollback_diagnostic.hepta",
+          "sha256": "4667e6052ccf9e60f4a35fa33ed567a0ed6cae580b455d6ed31f6210730a51a4"
+        }
+      ],
+      "call_index": 30,
+      "module": "tools.generate_hia_worker_rollback_journal"
+    },
+    {
+      "after": [
+        {
+          "bytes": 248818,
+          "git_blob": "1ae8bdefb7ff5067185a90249c7f8e9983fa44b0",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_context_cost_diagnostic.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_context_cost_diagnostic.hepta",
+          "sha256": "ae58ab5bb02347a88165921fd97c05d65aa3b400b1baafc2667fd037f09c619e"
+        }
+      ],
+      "args": [],
+      "before": [
+        {
+          "bytes": 246167,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/worker_context_cost_diagnostic.hepta",
+          "relative_path": "examples/hia_bootstrap/worker_context_cost_diagnostic.hepta",
+          "sha256": "9763f7a7ad67d74f65da696cb380ff1451c15f0caf1736c27fd0f3bc2b462810"
+        }
+      ],
+      "call_index": 31,
+      "module": "tools.generate_hia_worker_context_cost_diagnostic"
+    },
+    {
+      "after": [
+        {
+          "bytes": 150191,
+          "git_blob": "5269abbad175d391da1987abdf571008ac0a851e",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_request_route.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_request_route.hepta",
+          "sha256": "e73e41f22c986df282735a530f0d51b15b2b84a9c3029c7c9e8c6f562889f8de"
+        }
+      ],
+      "args": [],
+      "before": [
+        {
+          "bytes": 147540,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_request_route.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_request_route.hepta",
+          "sha256": "28c4d8bd7954f5ad8d6b7a7192ca75676290781e51acb72bf7c9df8fbeec685a"
+        }
+      ],
+      "call_index": 32,
+      "module": "tools.generate_hia_mcp_request"
+    },
+    {
+      "after": [
+        {
+          "bytes": 139497,
+          "git_blob": "0d723c270b029a147144522bc90f30e13e4845c4",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_catalog_wire.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_catalog_wire.hepta",
+          "sha256": "4b124ec44e7f9f5817c3f63bd53ce79ce0c8c2ca1ea8c63c6f729077ef2018e0"
+        }
+      ],
+      "args": [],
+      "before": [
+        {
+          "bytes": 136846,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_catalog_wire.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_catalog_wire.hepta",
+          "sha256": "4249f85ec08afb799d06facf99d0986239c00241fbc64b2409534ad568568f13"
+        }
+      ],
+      "call_index": 33,
+      "module": "tools.generate_hia_mcp_catalog"
+    },
+    {
+      "after": [
+        {
+          "bytes": 356968,
+          "git_blob": "3ebbbee9eb6fba07c5a95dcecabd384df3e58350",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_connection.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_connection.hepta",
+          "sha256": "b14412b33668c54b7f4513406000b447f4ce53c2e72ead93801196f5b9c3132f"
+        }
+      ],
+      "args": [],
+      "before": [
+        {
+          "bytes": 354317,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_connection.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_connection.hepta",
+          "sha256": "757aec39ab36013d2ff03e81b447b0f18f4c2106c04ff94f9ad9cbf2fb19d8e9"
+        }
+      ],
+      "call_index": 34,
+      "module": "tools.generate_hia_mcp_connection"
+    },
+    {
+      "after": [
+        {
+          "bytes": 172939,
+          "git_blob": "68b763b9bd318bd93adb244df22c493639a6459b",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_negotiation.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_negotiation.hepta",
+          "sha256": "1ad2a2b127facd69b84d1e9b45174c7d75bab46373b82d841f7d810b163dbd15"
+        }
+      ],
+      "args": [],
+      "before": [
+        {
+          "bytes": 170288,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_negotiation.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_negotiation.hepta",
+          "sha256": "c4af7b83e558fcf3e82c02bf59d1e521532b2b88efe3c069bb9f68ba10b02231"
+        }
+      ],
+      "call_index": 35,
+      "module": "tools.generate_hia_mcp_negotiation"
+    },
+    {
+      "after": [
+        {
+          "bytes": 294729,
+          "git_blob": "786c64e0b9036931b571da7167e3e4cbbb5bb282",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_service_session.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_service_session.hepta",
+          "sha256": "b0a8069e328caa8577dd9009ae5bd1bbc4c25beaf611b783efaa84e071cd9b22"
+        }
+      ],
+      "args": [],
+      "before": [
+        {
+          "bytes": 292078,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_service_session.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_service_session.hepta",
+          "sha256": "a31ca829a21549674b1af25c12a77bfa2bb1470b564f5ff46a14152deae469af"
+        }
+      ],
+      "call_index": 36,
+      "module": "tools.generate_hia_mcp_service_session"
+    },
+    {
+      "after": [
+        {
+          "bytes": 317420,
+          "git_blob": "cf2ec323cbf3a1f381d8676256882273c8403c30",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_sdk_request.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_sdk_request.hepta",
+          "sha256": "7760b23973d4bf84fb80ea0586fa38e3ea96b54dff84cd93196db32e8f1c6ea9"
+        }
+      ],
+      "args": [],
+      "before": [
+        {
+          "bytes": 314769,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_sdk_request.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_sdk_request.hepta",
+          "sha256": "9cf9449f7ff7faa3eb14a537f4539d8f5a12c4a63934688bf8e1d993dc475f21"
+        }
+      ],
+      "call_index": 37,
+      "module": "tools.generate_hia_mcp_sdk_request"
+    },
+    {
+      "after": [
+        {
+          "bytes": 414263,
+          "git_blob": "0d5d3f0384ca0772df73250357f2c625df39a3ed",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_jobs_v1_service_dispatch.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_jobs_v1_service_dispatch.hepta",
+          "sha256": "b232043f014438b66153372385e090462dbed14e8050d8cc1034ea0cea0f5da1"
+        },
+        {
+          "bytes": 147911,
+          "git_blob": "dd83e36bc66d577f413342c82812db557645e96f",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_jobs_v1_service_response.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_jobs_v1_service_response.hepta",
+          "sha256": "ec70b2d9b771f6329acb62a047f5112d2185c203ae2f996797b028f3170dfa31"
+        },
+        {
+          "bytes": 319827,
+          "git_blob": "a73762979f9af1c09b15b6faded7570e22ccf881",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_jobs_v1_sdk_request.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_jobs_v1_sdk_request.hepta",
+          "sha256": "553b672f017cc81075048caac733e77e7dac86f8ccb92e2df108c12c253e095d"
+        },
+        {
+          "bytes": 61300,
+          "git_blob": "b24ae865ed17a3d7bdf870aefffd822ab3ae4a46",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_jobs_v1_bridge_bootstrap.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_jobs_v1_bridge_bootstrap.hepta",
+          "sha256": "03548b072c26f0be621f4e0f5507a9a6e70489c0b31d58cb78927bd9a81734dd"
+        },
+        {
+          "bytes": 352635,
+          "git_blob": "b9631f5775b56a23c87040b7316e30eb83c80bc5",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_jobs_v1_bridge_registry.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_jobs_v1_bridge_registry.hepta",
+          "sha256": "78e58bbbaee2c45e8bce1267f6368ecf26a8021c9b838a63e902ca7d31c75d9f"
+        },
+        {
+          "bytes": 269532,
+          "git_blob": "5b1d1afba71d7c32f3b3d8b54a27da6561bc88d1",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_jobs_v1_bridge_result.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_jobs_v1_bridge_result.hepta",
+          "sha256": "164e647700eef915fe8f08132734ffcc1edeb75607aba1c82558bc2eddf35a73"
+        },
+        {
+          "bytes": 250129,
+          "git_blob": "f6ba3d43efc39bf211cacfad99f4c70b6f2d77f1",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_jobs_v1_bridge_process.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_jobs_v1_bridge_process.hepta",
+          "sha256": "83a81920b0ade08ced1b854af3be168b08f3476ba3bfa6127638fc61c310c3de"
+        },
+        {
+          "bytes": 156812,
+          "git_blob": "2ce91b672952c2b361df5a79ffe910916829f068",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_jobs_v1_audit_session.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_jobs_v1_audit_session.hepta",
+          "sha256": "b52040e5b076be51e34b33124826e439d1e4911a1bf7a24c5ebaeb5fff6fb1a5"
+        },
+        {
+          "bytes": 195877,
+          "git_blob": "292a30fca397f93296ab2a3e38c85e9c0c360d21",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_jobs_v1_audit_records.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_jobs_v1_audit_records.hepta",
+          "sha256": "dc83b47662137cff0f5eb71d783ee1f79f46baa3febb3162ba7f44dd6dedfb76"
+        },
+        {
+          "bytes": 312166,
+          "git_blob": "ca1f71cd422749a1865f0460e12e284d2b354010",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_jobs_v1_audit_archive_query.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_jobs_v1_audit_archive_query.hepta",
+          "sha256": "7198fb582ed840403b93ec1525b82b3a18e66de18aeabc34c3771ed58509bd9d"
+        },
+        {
+          "bytes": 4673,
+          "git_blob": "59fc152185bf568f29c8c849b338d6da4259fe22",
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/docs/HIA_JOB_CONTROL_V1_CATALOG_EXTENSION.json",
+          "relative_path": "docs/HIA_JOB_CONTROL_V1_CATALOG_EXTENSION.json",
+          "sha256": "9ba3cc68c4c7c41d8a90a7dd3f4a5f9693acb9328ae1c0a69803aab760a4f38c"
+        }
+      ],
+      "args": [],
+      "before": [
+        {
+          "bytes": 414263,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_jobs_v1_service_dispatch.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_jobs_v1_service_dispatch.hepta",
+          "sha256": "b232043f014438b66153372385e090462dbed14e8050d8cc1034ea0cea0f5da1"
+        },
+        {
+          "bytes": 147911,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_jobs_v1_service_response.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_jobs_v1_service_response.hepta",
+          "sha256": "ec70b2d9b771f6329acb62a047f5112d2185c203ae2f996797b028f3170dfa31"
+        },
+        {
+          "bytes": 317176,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_jobs_v1_sdk_request.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_jobs_v1_sdk_request.hepta",
+          "sha256": "83abd521bf2a9822b30e8d2c20c5a931b3607e29087269f0198a3d27a3c2b54a"
+        },
+        {
+          "bytes": 61300,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_jobs_v1_bridge_bootstrap.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_jobs_v1_bridge_bootstrap.hepta",
+          "sha256": "03548b072c26f0be621f4e0f5507a9a6e70489c0b31d58cb78927bd9a81734dd"
+        },
+        {
+          "bytes": 352635,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_jobs_v1_bridge_registry.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_jobs_v1_bridge_registry.hepta",
+          "sha256": "78e58bbbaee2c45e8bce1267f6368ecf26a8021c9b838a63e902ca7d31c75d9f"
+        },
+        {
+          "bytes": 269532,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_jobs_v1_bridge_result.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_jobs_v1_bridge_result.hepta",
+          "sha256": "164e647700eef915fe8f08132734ffcc1edeb75607aba1c82558bc2eddf35a73"
+        },
+        {
+          "bytes": 250129,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_jobs_v1_bridge_process.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_jobs_v1_bridge_process.hepta",
+          "sha256": "83a81920b0ade08ced1b854af3be168b08f3476ba3bfa6127638fc61c310c3de"
+        },
+        {
+          "bytes": 156812,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_jobs_v1_audit_session.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_jobs_v1_audit_session.hepta",
+          "sha256": "b52040e5b076be51e34b33124826e439d1e4911a1bf7a24c5ebaeb5fff6fb1a5"
+        },
+        {
+          "bytes": 195877,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_jobs_v1_audit_records.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_jobs_v1_audit_records.hepta",
+          "sha256": "dc83b47662137cff0f5eb71d783ee1f79f46baa3febb3162ba7f44dd6dedfb76"
+        },
+        {
+          "bytes": 312166,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/examples/hia_bootstrap/mcp_jobs_v1_audit_archive_query.hepta",
+          "relative_path": "examples/hia_bootstrap/mcp_jobs_v1_audit_archive_query.hepta",
+          "sha256": "7198fb582ed840403b93ec1525b82b3a18e66de18aeabc34c3771ed58509bd9d"
+        },
+        {
+          "bytes": 4673,
+          "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/source/docs/HIA_JOB_CONTROL_V1_CATALOG_EXTENSION.json",
+          "relative_path": "docs/HIA_JOB_CONTROL_V1_CATALOG_EXTENSION.json",
+          "sha256": "9ba3cc68c4c7c41d8a90a7dd3f4a5f9693acb9328ae1c0a69803aab760a4f38c"
+        }
+      ],
+      "call_index": 38,
+      "module": "tools.generate_hia_mcp_job_control_v1"
+    }
+  ],
+  "normal_generated_delta": [
+    {
+      "bytes": 335565,
+      "git_blob": "1f127b66963baa2b66c5a7482347cfea43792bdc",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/agent_response_schema.hepta",
+      "previous_git_blob": "adf9232d83d2a9a6805c493647eaa78c11af3d66",
+      "sha256": "41efd9030bf2f64db2f004a04fff7aa0b8604361c090685836ed7f0d1cc52e71"
+    },
+    {
+      "bytes": 352471,
+      "git_blob": "213a97fc513ea3852162f64218b9aa3e8618d8c4",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/agent_schema.hepta",
+      "previous_git_blob": "a69b87a70d4ccb9eece63e6a38e8ba73bdd054a7",
+      "sha256": "bcdf2c3e178548990f55e53091f5147183fa3e44e7f9cf5c4ef4d8f009ab2898"
+    },
+    {
+      "bytes": 368518,
+      "git_blob": "451975d4d2222625a3530e82b8cd7d1d7ae0110d",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/agent_verify_response_schema.hepta",
+      "previous_git_blob": "4a096d839078996ce127d4b0cfcdfb78c6558e6d",
+      "sha256": "e821fcfcf2179623835c0de69df72e5f3ad99848dda500107be04d066d5e3a51"
+    },
+    {
+      "bytes": 139497,
+      "git_blob": "0d723c270b029a147144522bc90f30e13e4845c4",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/mcp_catalog_wire.hepta",
+      "previous_git_blob": "fc5bb4bd394d3709eb2e2177f6e6ad9dd3604f41",
+      "sha256": "4b124ec44e7f9f5817c3f63bd53ce79ce0c8c2ca1ea8c63c6f729077ef2018e0"
+    },
+    {
+      "bytes": 356968,
+      "git_blob": "3ebbbee9eb6fba07c5a95dcecabd384df3e58350",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/mcp_connection.hepta",
+      "previous_git_blob": "05f986c6c44c43ba1e03e0151dcc2cdf41f9b62a",
+      "sha256": "b14412b33668c54b7f4513406000b447f4ce53c2e72ead93801196f5b9c3132f"
+    },
+    {
+      "bytes": 110325,
+      "git_blob": "c53488143a908549db47193497865eb8cf8388d8",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/mcp_http_controller_bootstrap.hepta",
+      "previous_git_blob": "3f3f2df13c06f11a48f446ca9ab046b1856cdd8c",
+      "sha256": "a22bc11cb0337d7f57fe3648f012f81935a97782ef7dce41177e3630961f4d20"
+    },
+    {
+      "bytes": 419702,
+      "git_blob": "15570b111dbcc5d0d52d73558b9f9202133d0404",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/mcp_input_diagnostic.hepta",
+      "previous_git_blob": "e4291f9931b28769589a83ba78ceac5dbaf6c5f0",
+      "sha256": "c0a6eaec9ee0f2d104954b1a58c278eabaca9fffca0304a6d3b58077c5e7a365"
+    },
+    {
+      "bytes": 319827,
+      "git_blob": "a73762979f9af1c09b15b6faded7570e22ccf881",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/mcp_jobs_v1_sdk_request.hepta",
+      "previous_git_blob": "871f4e9b7ee3deae3f838b95a66b1ad03db300d0",
+      "sha256": "553b672f017cc81075048caac733e77e7dac86f8ccb92e2df108c12c253e095d"
+    },
+    {
+      "bytes": 172939,
+      "git_blob": "68b763b9bd318bd93adb244df22c493639a6459b",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/mcp_negotiation.hepta",
+      "previous_git_blob": "7a45def97f9ce426edc9574dd50d2276fdfabb72",
+      "sha256": "1ad2a2b127facd69b84d1e9b45174c7d75bab46373b82d841f7d810b163dbd15"
+    },
+    {
+      "bytes": 150191,
+      "git_blob": "5269abbad175d391da1987abdf571008ac0a851e",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/mcp_request_route.hepta",
+      "previous_git_blob": "191283a4d2f3194704151cd3248084bc0ec6cf41",
+      "sha256": "e73e41f22c986df282735a530f0d51b15b2b84a9c3029c7c9e8c6f562889f8de"
+    },
+    {
+      "bytes": 317420,
+      "git_blob": "cf2ec323cbf3a1f381d8676256882273c8403c30",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/mcp_sdk_request.hepta",
+      "previous_git_blob": "381c6c914e7eac2a3b38789f5bd335a18441ff3b",
+      "sha256": "7760b23973d4bf84fb80ea0586fa38e3ea96b54dff84cd93196db32e8f1c6ea9"
+    },
+    {
+      "bytes": 102699,
+      "git_blob": "afab82ce8922c13e51bf2a855da580223d7b8c05",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/mcp_service_bootstrap.hepta",
+      "previous_git_blob": "c6647683f58f3951e141b650f4eda260635e8785",
+      "sha256": "b0a996c8a754690fdf3628ee01b1828c0a28cbf6ff1d6aef5426efb180654b80"
+    },
+    {
+      "bytes": 294729,
+      "git_blob": "786c64e0b9036931b571da7167e3e4cbbb5bb282",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/mcp_service_session.hepta",
+      "previous_git_blob": "f240301731c00600f85a0c1791c8478dba604846",
+      "sha256": "b0a8069e328caa8577dd9009ae5bd1bbc4c25beaf611b783efaa84e071cd9b22"
+    },
+    {
+      "bytes": 275243,
+      "git_blob": "fde40926788866766f4f9793f59be9e68150154a",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/sqlite_rollback_policy.hepta",
+      "previous_git_blob": "c51cd09010bcea034d9b2b6b9a9c431195af9545",
+      "sha256": "e43f8a959ea44e85dd71cadba6eecce00daee0d07198616833276dc903d38a5f"
+    },
+    {
+      "bytes": 330162,
+      "git_blob": "18176d0d3b586415a6e98e52386edd39e7054434",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/worker_adopt_diagnostic.hepta",
+      "previous_git_blob": "1130ce4dd76452a05a6b9278da5636f809c4704b",
+      "sha256": "5f817c57ec178d876626e7ff60188c3f05c10ec40574dfe6dbca291304468a41"
+    },
+    {
+      "bytes": 283440,
+      "git_blob": "0f2c0a2f41a3aa435e4b7e6f243a87c9aaeb78bf",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/worker_artifact_diagnostic.hepta",
+      "previous_git_blob": "a4ee677e31837da0a8bad64d12e2c1dee3c043d8",
+      "sha256": "46a5ccda2118d9a9c3067605cbe55d33ac620d80eba294ca0fa20c3aeb979eb2"
+    },
+    {
+      "bytes": 328150,
+      "git_blob": "0d70b7c70cf17d0885e529667cb9c5b10710a2e9",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/worker_candidate_diagnostic.hepta",
+      "previous_git_blob": "109e155ea08e32c23428837abd119491afb5910a",
+      "sha256": "38c6d152e0a37e1df14e993977c25ce8c70078bb87e5140db39c0b0308ea5d0e"
+    },
+    {
+      "bytes": 248818,
+      "git_blob": "1ae8bdefb7ff5067185a90249c7f8e9983fa44b0",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/worker_context_cost_diagnostic.hepta",
+      "previous_git_blob": "f2d230923d06eb9a9efac2a2a0bf5480c59cd460",
+      "sha256": "ae58ab5bb02347a88165921fd97c05d65aa3b400b1baafc2667fd037f09c619e"
+    },
+    {
+      "bytes": 363517,
+      "git_blob": "c45747f2219f16ee176f6a33af07042e77789ca5",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/worker_context_diagnostic.hepta",
+      "previous_git_blob": "6e2a1049f92017379f94e237a7adcbd62ab47f1b",
+      "sha256": "9b484992ab40a25f160bdb39066524a5e6ee095c21317b12d0f522a1676aa141"
+    },
+    {
+      "bytes": 437238,
+      "git_blob": "09ce4e5caf0a87780676b30df7f72bf3717480e4",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/worker_emit_diagnostic.hepta",
+      "previous_git_blob": "36252ec71ea99524e1724b2666d57460ba74ebfc",
+      "sha256": "f6798be86cc528f0b9a6e9c8ba2274960c15d4464f0bb63761ebb2a75d331345"
+    },
+    {
+      "bytes": 323367,
+      "git_blob": "92e59148cead89e449c54af039a7a559e6bba167",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/worker_evaluate_diagnostic.hepta",
+      "previous_git_blob": "c6d5cf546a3c4d3993bdcab1589a256a79b4f17b",
+      "sha256": "babea9fcb2e5377fa6f606daa3b18fdfa859dc12a111c78a7d4f62fab2aa0cdb"
+    },
+    {
+      "bytes": 273071,
+      "git_blob": "dc01a2308739f2abde1d762897252219b91fda00",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/worker_inspection_diagnostic.hepta",
+      "previous_git_blob": "537666823e6870fe76096ec62e4333d4f140f843",
+      "sha256": "45c9c0693a8b600c275eee8b51d232c5d768a75f103ff692becd7c50c5628c7d"
+    },
+    {
+      "bytes": 262555,
+      "git_blob": "da97a2d44e49bfe4d0a5dc1f83412dbbba107547",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/worker_rollback_diagnostic.hepta",
+      "previous_git_blob": "a78b3df2d2a4734fd81bc3a623033f377dc2178b",
+      "sha256": "7576e45328b2fbadee3cb648ace47f4bbfcc2e44ed421fde952732700730a9af"
+    }
+  ],
+  "original_alternate_edges": [
+    {
+      "file": {
+        "bytes": 89,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/cli-discovery-seed-616618-native-focused-v1/source/.git/objects/info/alternates",
+        "sha256": "e419b5c2281ad9fb53cf2f55d8e265ccb60470484507166092c715b6fe22e4e3"
+      },
+      "object_root": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/cli-discovery-seed-616618-native-focused-v1/source/.git/objects",
+      "targets": [
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/composition/.git/objects"
+      ]
+    },
+    {
+      "file": {
+        "bytes": 89,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-23884-source-v1/.git/objects/info/alternates",
+        "sha256": "e419b5c2281ad9fb53cf2f55d8e265ccb60470484507166092c715b6fe22e4e3"
+      },
+      "object_root": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-23884-source-v1/.git/objects",
+      "targets": [
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/composition/.git/objects"
+      ]
+    },
+    {
+      "file": {
+        "bytes": 335,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/cli-discovery-seed-430272-extended-focused-v1/source/.git/objects/info/alternates",
+        "sha256": "7d03701de57978277dab5347cc143be279271a174052929ceb231b8273f4b2b9"
+      },
+      "object_root": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/cli-discovery-seed-430272-extended-focused-v1/source/.git/objects",
+      "targets": [
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/cli-discovery-seed-616618-native-focused-v1/source/.git/objects",
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-23884-source-v1/.git/objects",
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/composition/.git/objects"
+      ]
+    },
+    {
+      "file": {
+        "bytes": 347,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/agent-schema-null-dc046-native-focused-v1/source/.git/objects/info/alternates",
+        "sha256": "f1a1407ecd188217ab0bd298d60da58da29a70ade1fb9323444675adcc58c1a4"
+      },
+      "object_root": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/agent-schema-null-dc046-native-focused-v1/source/.git/objects",
+      "targets": [
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/cli-discovery-seed-616618-native-focused-v1/source/.git/objects",
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/cli-discovery-seed-430272-extended-focused-v1/source/.git/objects",
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/composition/.git/objects"
+      ]
+    },
+    {
+      "file": {
+        "bytes": 473,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/agent-schema-null-6246b-extended-focused-v1/source/.git/objects/info/alternates",
+        "sha256": "28544ed89f34bda36d763526aea84f48312ef540592a44b82c457b305b5f5e2b"
+      },
+      "object_root": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/agent-schema-null-6246b-extended-focused-v1/source/.git/objects",
+      "targets": [
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/agent-schema-null-dc046-native-focused-v1/source/.git/objects",
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/cli-discovery-seed-616618-native-focused-v1/source/.git/objects",
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/cli-discovery-seed-430272-extended-focused-v1/source/.git/objects",
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/composition/.git/objects"
+      ]
+    },
+    {
+      "file": {
+        "bytes": 343,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/agent-discovery-plan-alias-869c-native-focused-v1/source/.git/objects/info/alternates",
+        "sha256": "4b9e484cd9bab8d3d74207a53064a1c496465972f22638cd1337710b50488a1b"
+      },
+      "object_root": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/agent-discovery-plan-alias-869c-native-focused-v1/source/.git/objects",
+      "targets": [
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/agent-schema-null-dc046-native-focused-v1/source/.git/objects",
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/agent-schema-null-6246b-extended-focused-v1/source/.git/objects",
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/composition/.git/objects"
+      ]
+    },
+    {
+      "file": {
+        "bytes": 477,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/agent-discovery-plan-alias-e352-extended-focused-v1/source/.git/objects/info/alternates",
+        "sha256": "ba336a069e5c896bb48dfcb8dc05b7e47585c779dd855209e62d69c90ba848c6"
+      },
+      "object_root": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/agent-discovery-plan-alias-e352-extended-focused-v1/source/.git/objects",
+      "targets": [
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/agent-discovery-plan-alias-869c-native-focused-v1/source/.git/objects",
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/agent-schema-null-dc046-native-focused-v1/source/.git/objects",
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/agent-schema-null-6246b-extended-focused-v1/source/.git/objects",
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/composition/.git/objects"
+      ]
+    },
+    {
+      "file": {
+        "bytes": 136,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-discovery-alias-e352-authoring-v1/source/.git/objects/info/alternates",
+        "sha256": "11c3f0eb6865ecb9a98ce745996ea4a410bfa63f29753164305443abf1e7ee57"
+      },
+      "object_root": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-discovery-alias-e352-authoring-v1/source/.git/objects",
+      "targets": [
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/agent-discovery-plan-alias-e352-extended-focused-v1/source/.git/objects"
+      ]
+    },
+    {
+      "file": {
+        "bytes": 127,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-discovery-e352-keyword39-d613-v1/source/.git/objects/info/alternates",
+        "sha256": "125b4cd548446d6002357f794845fd741ff1fc8ab28a051cd46fd85f6416c1d2"
+      },
+      "object_root": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-discovery-e352-keyword39-d613-v1/source/.git/objects",
+      "targets": [
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-discovery-alias-e352-authoring-v1/source/.git/objects"
+      ]
+    },
+    {
+      "file": {
+        "bytes": 126,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-626aac-source-controls-v1/source/.git/objects/info/alternates",
+        "sha256": "b9ae1051c9e0bbeffe3dd6ab36729071b641124231eec9e9ac51398a112057cc"
+      },
+      "object_root": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-626aac-source-controls-v1/source/.git/objects",
+      "targets": [
+        "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-discovery-e352-keyword39-d613-v1/source/.git/objects"
+      ]
+    }
+  ],
+  "original_per_command_seconds": 180,
+  "original_successful_schema_products": [
+    {
+      "bytes": 335565,
+      "git_blob": "1f127b66963baa2b66c5a7482347cfea43792bdc",
+      "original_call": "normal-schema-author",
+      "original_job": "1a275e41747-10ced-1aad6",
+      "original_path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-626aac-normal-generation-v3/source/examples/hia_bootstrap/agent_response_schema.hepta",
+      "original_returncode": 0,
+      "path": "examples/hia_bootstrap/agent_response_schema.hepta",
+      "sha256": "41efd9030bf2f64db2f004a04fff7aa0b8604361c090685836ed7f0d1cc52e71"
+    },
+    {
+      "bytes": 352471,
+      "git_blob": "213a97fc513ea3852162f64218b9aa3e8618d8c4",
+      "original_call": "normal-schema-author",
+      "original_job": "1a275e41747-10ced-1aad6",
+      "original_path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-626aac-normal-generation-v3/source/examples/hia_bootstrap/agent_schema.hepta",
+      "original_returncode": 0,
+      "path": "examples/hia_bootstrap/agent_schema.hepta",
+      "sha256": "bcdf2c3e178548990f55e53091f5147183fa3e44e7f9cf5c4ef4d8f009ab2898"
+    },
+    {
+      "bytes": 368518,
+      "git_blob": "451975d4d2222625a3530e82b8cd7d1d7ae0110d",
+      "original_call": "normal-schema-author",
+      "original_job": "1a275e41747-10ced-1aad6",
+      "original_path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-626aac-normal-generation-v3/source/examples/hia_bootstrap/agent_verify_response_schema.hepta",
+      "original_returncode": 0,
+      "path": "examples/hia_bootstrap/agent_verify_response_schema.hepta",
+      "sha256": "e821fcfcf2179623835c0de69df72e5f3ad99848dda500107be04d066d5e3a51"
+    }
+  ],
+  "products_archive": {
+    "bytes": 521004,
+    "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/schema-sharing-7c990-derived-generation-v3/evidence/NORMAL-PRODUCTS.tar.xz",
+    "sha256": "bbe5f2f821a10e89ded668661b7a6685e4ed7c6d6f93d36bfc61f2087ac462d7"
+  },
+  "schema": "hepta.schema-sharing-normal-derived-generation.v1",
+  "schema_reused": [
+    {
+      "bytes": 335565,
+      "git_blob": "1f127b66963baa2b66c5a7482347cfea43792bdc",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/agent_response_schema.hepta",
+      "previous_git_blob": "adf9232d83d2a9a6805c493647eaa78c11af3d66",
+      "sha256": "41efd9030bf2f64db2f004a04fff7aa0b8604361c090685836ed7f0d1cc52e71"
+    },
+    {
+      "bytes": 352471,
+      "git_blob": "213a97fc513ea3852162f64218b9aa3e8618d8c4",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/agent_schema.hepta",
+      "previous_git_blob": "a69b87a70d4ccb9eece63e6a38e8ba73bdd054a7",
+      "sha256": "bcdf2c3e178548990f55e53091f5147183fa3e44e7f9cf5c4ef4d8f009ab2898"
+    },
+    {
+      "bytes": 368518,
+      "git_blob": "451975d4d2222625a3530e82b8cd7d1d7ae0110d",
+      "mode": "100644",
+      "path": "examples/hia_bootstrap/agent_verify_response_schema.hepta",
+      "previous_git_blob": "4a096d839078996ce127d4b0cfcdfb78c6558e6d",
+      "sha256": "e821fcfcf2179623835c0de69df72e5f3ad99848dda500107be04d066d5e3a51"
+    }
+  ],
+  "source_commit": "7c990abf164209b3c01099199b9326c5e301fdcb",
+  "source_tree": "9120645e3e44a2c687e7a0b69615b0027aa0af16",
+  "status": "NORMAL_GENERATION_PASS",
+  "wall_seconds": 63.00514842197299,
+  "worker_executed": false
+}

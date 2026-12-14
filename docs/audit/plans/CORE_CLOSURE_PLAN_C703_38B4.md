@@ -2,33 +2,29 @@
 
 保留明确入口、来源依赖和退出条件。当前状态以本节和机器进度记录为准；各 CORE 项的历史记录不转移为新源码的资格。已有通过的门仅在来源改变或具体未决风险要求时重做。
 
-观察：2026-12-14 13:04:39 EST / 2026-12-14 18:04:39 UTC。主线最后回读为 Hepta 167e21a8、Runtime 6510eaeb。下面记录本轮真实结果；完整产品闭环仍未完成。
+观察：2026-12-14 14:56:44 EST / 2026-12-14 19:56:44 UTC。主线已重新回读为 Hepta 167e21a8、Runtime afa46b43。以下是新的实际状态，完整产品闭环仍未完成。
 
 | 工作 | 已取得的实际结果 | 当前阻塞或下一门 |
 | --- | --- | --- |
-| 原生生成与源码 | 原 144 作者、160 次调用通过，39 项源码检查通过；生成后基线为 3e8a19ac。真实七根收据下 61 次 preseed 调用通过 | 原正常 prepare 的第三步 worker-native-authority 失败仍保留；不能把 preseed 当 cold/post |
-| NDU 真实当前构造 | 2e364aa1 的 13 项控制通过；真实构造作业 1a74a 在 96.184 秒完成。B1=B2=B3，205 次组件原生调用全部成功，另有 11 次 seed、5 次 flat 编译和 1 次 pack 原回执；两轮各 8 个完整产品逐字节相等 | 已闭合这套明确来源的开发构造，正常 package、authority 与 prepare 的显式选择接线继续进行；还没有整套 cold、安装或 Worker 资格 |
-| NDU 来源与历史失败 | 新声明只更新实际改变的 3/89 来源及其相关产品，其他 86 来源、21 角色和全部约束保留；engine/threshold 原值不变。11,221 文件全量来源检查前后相同，325 捕获输入重新核对；根复核完整原报告、调用记录、新旧契约 | 先前 index、umask 和 Python 3.14 AST 展示差异三个失败完整保留。根未独立重放全部 CAS 产品；不能把开发构造写成全产品证明 |
-| nullable 与 discovery | 两配置各 6 项 nullable 控制和各 7 项固定配方控制通过。Extended 共享完整 4,303 字节 plan schema，保留 27 配方、72 KiB 工作区与 history=1024；实际使用 70,996 字节 | 正常生成域的成功不等于全部原生编译器容量通过 |
-| Extended 完整生成 | e3521fe5 原 144 作者、160 次调用全部通过，101.688 秒；34 份实际生成物和唯一旧测试调用修复冻结为 d6138426。根独立检查全部 407 原件、34 份完整生成物及全 11,219 文件树 | 完整原件保留此前第 28/29 作者失败；当前成功不借用旧失败来源的资格 |
-| Extended 源码门与原生容量 | d6138426 原 39 项全部通过，无跳过；59 个记录命令返回零，完整来源前后相同。已推独立分支并由根回读 ref | input schema 为 124 函数/1,540 块，response 为 140/1,780，verify response 为 150/1,697；原上限 128/1,536。继续通过共享叶检查缩减代码，再验收真实 native 消费；不放大上限 |
-| A17 原失败与修复 | 原 117 项为 114 通过、3 失败，原因是旧测试夹具没有按完整物理 capture 分类。b456a2dd 仅修两处夹具 helper，保留全部 117 方法原断言 | 原失败保留；不是生产源码放宽检查 |
-| A17-r2 当前源码与组件 | 原 117 项全部通过，无跳过；自身 368 次组件调用全部通过，154.281 秒，17 项检查全真。实际 2,209 capture、1,889 native 来源及 13 资产均明确；三条图各执行两次 | 根完整解压并核对 3,960,845 字节原报告、所有调用元数据与完整 consumer 逆变换；原消费者执行完整 CAS 回读，根未自行重放所有 CAS 字节 |
-| 当前物理证据消费者 | 333e708e 仅改变当前完整报告 gzip、manifest 和 consumer 的一处 manifest pin。三路径全部在 2,209 capture 域之外；完整树与原文件逆变换核对通过，freeze 通过 | 原 18 项必要源码门 1a7c8 在本次观察仍运行。通过后进入原 1,830+3 秒 ordinary 门；六完整函数和 15 终态条件保持不变。ordinary 尚未完成 |
-| Android 实际 RX | 593c4d6a 已发布完整原件：11 程序、868 调用、22 份完整执行前后代码快照及 22 次实际 r-xp 映射；函数全长/ELF 文件偏移/寄存器/结果及清理通过 | 有限 Android 机器码载入观察已闭合；不代表连续权限、全 ABI、JNI/App、手机编译宿主或 GPU/NPU |
-| Runtime 主线增量与路径修复 | 315 个 source-map 主线增量经真实共同祖先三方比较无冲突合入；保留已有 MCP/Worker 与 14 份证据。两个 report 默认路径错误已修复，实际 argparse 默认及显式覆盖均通过，全部剩余源码字节不变 | 已推 1a3d149d，9,495 文件、385,233,943 字节，全树及五文件完整回读。新 source-map 尚未整体语义验收；229 项 REA 能力仍 OPEN，完整 Runtime/Worker 资格不转借 |
+| NDU 正常入口 | 显式 current-composition profile 的原 10 项控制全部通过，无跳过；保留 1,913 原生来源和旧默认选择。正常 prepare 原 11 次调用全部返回零 | 原外层检查因漏列两份实际开发输出而 FAIL；原失败仍保留，没有改写为成功 |
+| NDU 实际产物冻结 | 独立只读 custody 两次读取全部 11,227 文件，确认 20 份 authority 相关输出与 3 份开发输出，共 23 份实际变化；原收据与源码未改变。实际产物已冻结为 25f28a4e，703,562,568 字节，全树由根独立复核 | 下一步属于 25f 的 construct/export/cold/post。原源码物化因 Git alternate 层级过深失败，后继只整理实际对象目录；没有重跑 prepare，也没有借用开发构造资格 |
+| Extended 原生容量 | 共享叶检查后，input/response/verify response 分别为 101/1,463/5,799、88/1,357/5,662、107/1,524/6,218（函数/块/操作），均落在原 128/1,536/8,192 限额内。原 15 项和 279 对新增 VM 比较通过，Native 配置产物字节保持相同 | 容量与 VM 等价性通过还不是机器码验收；verify response 仅余 12 块，继续保持原上限 |
+| Extended 遗漏生成入口 | 完整 73 份比较确认 20 份陈旧输出；SDK 原来只有 render，正常写入口现已补齐。20 个正式作者全部成功，随后原 2 项完整一致性门、正常 hosted contract 写入与检查通过，63.005 秒 | 24 份实际产物冻结为 eae66990，11,219 文件、704,143,996 字节；5,300 来源 hosted 契约和 1,913 native authority 是不同域，不混用资格 |
+| Extended 下一真实入口 | 全 24 产物原包与公有字节由负责 agent 核对，根独立回读完整提交、树及原报告。原 144/39 门未无故重跑 | 使用 eae 的原 cold 入口和同一 B3 构建三个 schema 原生产物；原 180+3 秒及两 worker 配置保持 |
+| ordinary 源码门 | A17-r2 的 117 源码项、368 组件调用仍只属于原 b456 来源。B11 的 18 项检查在 900 秒超时；仅移动两项独立测试后的 B12 也在 900 秒超时，分别观察到 16 和 14 项完成，源码均未变化 | 两次均为真实 FAIL。原 1,830+3 秒 ordinary 整入口尚未执行；没有延长预算或把部分通过合并成整门通过 |
+| ordinary 成本修复 | 原 B12 的 55 秒剖析样本记录约 896 万次 compare、56 万次 vars、365 次 open；完整原件已保存。正在实现一次比较调用内的不可变内建字段表示共享，每次仍读取 MRO、完整字段与次序 | 初版补丁新增的 6 次初始化反射读取还需先检查原始操作身份，避免改变替换反射时的首次异常。此补丁仍未取得新源码门或性能资格 |
+| Runtime 当前合并 | 9eec79c9 已合入 afa46 的 243 份无冲突增量并解决 8 个共同修改文件，保留 Worker/C703 检查，补入错误验证标记拒绝与原始执行镜像保存。保留单场景 60,000 ms；全 9,737 文件、406,403,321 字节及新写入文件回读通过 | 草稿 PR #470 已创建，4 个原始 CI workflow 均已排队。合并来源自身的测试待取得；229 项 REA 仍 OPEN |
+| Android 有限真机范围 | 已发布的 11 程序、868 调用、22 份完整执行前后代码字节及 22 次实际 r-xp 映射结果保持原来源资格 | 不扩张为完整 ABI、JNI/App、手机编译宿主、GPU/NPU 或所有设备通用 |
 
-详细数据见[当前机器进度](../evidence/root-composition-review-20261214-38b4-v8/PROGRESS.json)与[本轮完整原始证据索引](../evidence/root-composition-review-20261214-38b4-v8/README.md)。上一快照完整保留于 [cd88a33c](https://github.com/TrillionniumFoundation/Hepta/commit/cd88a33c98b824407d3d4f1a22b997cb81d9f934)。本轮源码为 [NDU 2e364aa1](https://github.com/TrillionniumFoundation/Hepta/commit/2e364aa1602cbdf56e81c85b3a2b6debf8715466)、[Extended d6138426](https://github.com/TrillionniumFoundation/Hepta/commit/d6138426dde0f97525a34238cb77366d6c789f52)、[consumer 333e708e](https://github.com/TrillionniumFoundation/Hepta/commit/333e708e00ff2cdd432be8fd9b21e97ef65d4b3c)、[Runtime 1a3d149d](https://github.com/TrillionniumFoundation/hepta-runtime/commit/1a3d149de416313650800902a39f4115205b09b3)。
+当前机器进度见 [PROGRESS.json](../evidence/root-composition-review-20261214-38b4-v9/PROGRESS.json)，原始记录见 [证据索引](../evidence/root-composition-review-20261214-38b4-v9/README.md)。[上一完整快照](https://github.com/TrillionniumFoundation/Hepta/commit/0c18407618b6b2e09c8e9a4a1d398f0bb4bfb323)保留所有历史结果。当前源码：[NDU 25f28a4e](https://github.com/TrillionniumFoundation/Hepta/commit/25f28a4ee46cb2c2f0c8f0f374f9da37ffe8c18c)、[Extended eae66990](https://github.com/TrillionniumFoundation/Hepta/commit/eae6699064633be4f39da395cc762d0239600a5e)、[Runtime 9eec79c9](https://github.com/TrillionniumFoundation/hepta-runtime/commit/9eec79c9c10f901fac0d67604ba4f536d49e4c37)，[Runtime PR #470](https://github.com/TrillionniumFoundation/hepta-runtime/pull/470)。
 
-三条并行实现线继续处理 NDU 正常入口接线、Extended 原生容量和 ordinary 当前验收，再进入各自同源的 cold/post、安装自重建及真实 CLI/Worker/MCP。未创建按小时续研任务，没有把运行中、计划或有限组件结果写成全目标完成。
+19:49 UTC 后，远端开发机 MCP 的状态、输出、文件读取和 host_list 均返回内部错误。ROG 已启动作业 1a27613c1a9-10ced-1ac97 的最后可靠状态为正在拉取新源码，后续终态未取得；其身份保留，没有重放。Git 与仓库 CI 通道继续使用。没有创建按小时续研任务，也没有把排队、状态不可见或计划写成成功。
 
 ## CORE-01 · A · 完成 ordinary native prepare 的真实整入口
 
-A17 原 117 项为 114 PASS / 3 FAIL，原始记录完整保留。生产源码没有放宽；b456a2dd 只修两处夹具 helper 对实际完整 physical capture 的分类，117 原方法及断言不变。原 117 项全部通过，无跳过；随后自身原 368 调用组件门全部通过，17 检查全真，2,209 capture、1,889 native 来源和 13 当前资产均绑定。
+A17-r2 原 117 源码项、368 组件调用与 17 检查已在 b456 来源通过，2,209 capture、1,889 native 来源和 13 资产仍明确绑定。B11 原 18 项门 900 秒超时；B12 仅移出两个独立拒绝测试、保留全部 117 方法正文后，原 900 秒门仍超时。两次失败和源码前后不变检查都保留，原 1,830+3 秒 ordinary 整入口尚未执行。
 
-原组件报告为 3,960,845 字节。333e708e 仅加入本次完整 gzip/manifest 并改 consumer 一处 pin，三路径都在原 capture 域之外；原始 gzip 解压全文、consumer 完整逆变换和全树已由根复核。freeze 通过；原 18 项必要源码门 1a7c8 在 18:04:39 UTC 仍运行。通过后进入原 1,830+3 秒 ordinary 门。根已审该后继入口：六完整函数、15 终态谓词和唯一 run_owned 调用不变，未绑定新 freeze/18 实际结果则在输出与导入前拒绝。
-
-旧 A13、A15、A16 的限定结果和超时保持原归属；A17 组件成功不能直接写成 ordinary 成功。
+55 秒诊断样本定位重复比较与内建字段反射成本。生产补丁正在审阅：每次 matcher 内共享不可变字段表示，每次仍读 MRO、完整 items 和原次序。根指出新增六次初始化反射必须先限于真正原始操作身份。具体问题与必要控制通过后冻结新来源，再运行原门；不缓存验证结果，不提高预算。最终组合的 1,913 来源还须真实建立与原 1,889 来源资产的关系，不能仅替换计数。
 
 **入口/证据：** [tools/hia_native_final_proof_consumer_prepare.py](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/tools/hia_native_final_proof_consumer_prepare.py) — prepare(root, write=False); main() 默认不带 --write 或 --suite；[docs/HIA_CURRENT_PUBLICATION_ROOT_ORDINARY.md](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/docs/HIA_CURRENT_PUBLICATION_ROOT_ORDINARY.md) — Entry points and acceptance；保留旧 f787 / AI job1a26870cb1b-10ced-c0f7 的1830秒timeout。
 
@@ -44,11 +40,11 @@ A17 原 117 项为 114 PASS / 3 FAIL，原始记录完整保留。生产源码�
 
 ## CORE-02 · A · 取得最终同源 native-only cold 与 post-bootstrap 整链
 
-旧 c703、9ed、81635 的有限 cold/post、安装与重建结果仍仅属于其各自来源。当前原生生成基线 3e8a19ac 已取得 144 作者、39 源码项和真实七根 61 preseed 调用通过。原正常 prepare 第三步 worker-native-authority 因旧 NDU 默认选择及三份来源改变而失败，原件保留。
+旧 c703、9ed、81635 的有限 cold/post、安装和重建结果仍属于各自来源。NDU 开发构造 2e364aa1 已有 13 控制、205 组件调用、固定点和两轮八产品一致性，未转为正常整产品资格。
 
-2e364aa1 的当前 NDU 开发构造已经实际通过：13 控制全通过；96.184 秒完成独立编译器固定点、builder、发现和两次完整构造。记录的 205 个组件调用返回零，另有 11 seed、5 flat 编译、1 pack 回执；两轮各 8 产品全字节一致。新声明保留 89 来源中的另外 86 份、21 角色和所有约束，engine/threshold 原值未变。全 11,221 文件及 325 捕获输入结束时核对不变。
+显式 current-composition profile 的 10 项控制通过。正常 prepare 原 11 调用成功，外层漏列两份真实开发输出而失败；独立只读 custody 确认 20 份 authority 相关输出与 3 份开发输出，全 11,227 来源及原收据不变，实际源码冻结为 25f28a4e。外层原 FAIL 保留，prepare 未重放。下一步属于 25f 的 construct/export/full cold/post；Git alternate 层级故障仅通过新私有目录中的实际对象列表解决。
 
-接下来把这次实际新声明接入显式 current-composition-ndu-v1 正常 package、authority 与 prepare 路径；保留旧 v98/v99 行为、1913 来源域和原 99 输入/8 输出正文。生成并冻结当前源码/契约后，再进入属于该来源的原 cold/post 与安装。开发构造、固定点或现有 preseed 都不能代替这些真实入口。
+Extended 共享 schema 的 15 控制、279 对新增 VM 比较通过。20 个遗漏正常作者和 SDK 写入口已补齐，原 2 完整一致性门及 hosted contract 写/检查通过；24 份实际产物冻结为 eae66990。下一步原 cold 与同一 B3 的三项 schema 原生消费。5,300 来源 hosted 域与 1,913 native authority 分别验收，最终合源另需真实依赖和收据。
 
 **入口/证据：** [docs/HIA_NATIVE_SELFHOST_METADATA.json](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/docs/HIA_NATIVE_SELFHOST_METADATA.json) — /required_replay; /native_cold_qualification; /native_source_bootstrap; /native_delivery_status/final_native_only_cold_install_rebuild_and_interface_gates_required；[tools/hia_native_encoder_profile.py](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/tools/hia_native_encoder_profile.py) — --current-contract（只证明当前contract，不代表cold）；[examples/hia_bootstrap/cold_source_bootstrap_entry.hepta](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/examples/hia_bootstrap/cold_source_bootstrap_entry.hepta) — hia-source-bootstrap。
 

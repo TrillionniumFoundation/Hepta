@@ -1,0 +1,47 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "url": "https://github.com/TrillionniumFoundation/hepta-runtime/pull/470",
+    "number": 470,
+    "state": "open",
+    "merged": false,
+    "mergeable": false,
+    "draft": true,
+    "body": "## Why this change is needed\n\nThe current HIA integration and main independently added ARM and Typed producer support. A text-only merge can duplicate definitions or discard the newer Worker lifecycle, retained-owner and C703 admission checks. The source-map additions also need to coexist with these checks without transferring historical qualification to a new source.\n\n## What changes\n\n- Compose the fixed main source `afa46b43a4c305079911666f87dbf8f8729a525f` with the current HIA audit source. The proposed head is `9eec79c9c10f901fac0d67604ba4f536d49e4c37`.\n- Retain the current Worker lifecycle, release/reconciliation, C703 configuration refusal and full existing contract/server controls.\n- Preserve the original main refusal of an emission-profile marker in `hia_verify`.\n- Retain the complete original evaluated object/final-image pair after the existing shared execution lifecycle, with the four original retention controls.\n- Keep the current JSON Core scene budget of 60,000 ms and the request-before-observer-export ordering. Adopt the explicitly documented upstream 60-minute outer workflow limit, preserving the earlier 45-minute failure as historical evidence.\n- Include the disjoint source-map work and the corrected report default paths without registering it as a replacement for the public Runtime.\n\n## Validation and remaining scope\n\nThe complete 9,737-file tree (406,403,321 bytes), both ordered commit parents and all newly written source/review blobs were independently read back and verified. Complete inverse edits preserve the current provider and integration behavior outside the described additions; Python AST review found no duplicate top-level definitions and retains the existing test bodies.\n\nActual CI on this composed source is still required. Historical Rust, ARM, Typed, source-map and Worker results keep their original source pins. The REA ledger remains at 229 open capabilities. This draft does not activate a production installation or claim a complete HIA rewrite.\n\nThe per-path composition and exact blob identities are recorded in `docs/audit/runtime-main-afa46-composition-38b4/REVIEW.json`.\n",
+    "title": "Preserve HIA Worker admission checks while composing current main",
+    "base": "main",
+    "base_sha": "afa46b43a4c305079911666f87dbf8f8729a525f",
+    "head": "audit/runtime-source-composition-20261214-38b4",
+    "head_sha": "9eec79c9c10f901fac0d67604ba4f536d49e4c37",
+    "head_repo_id": 1400900949,
+    "head_repo_full_name": "TrillionniumFoundation/hepta-runtime",
+    "merge_commit_sha": null,
+    "user": {
+      "login": "ProfHepta",
+      "name": "ProfHepta",
+      "email": null,
+      "avatar_url": "https://avatars.githubusercontent.com/u/102159240?v=4",
+      "id": 102159240
+    },
+    "requested_reviewers": null,
+    "requested_team_reviewers": null,
+    "diff": null,
+    "comments": null,
+    "created_at": "2026-12-14T19:53:48Z",
+    "updated_at": "2026-12-14T19:53:48Z",
+    "closed_at": null,
+    "merged_at": null,
+    "commits": 26,
+    "changed_files": 165,
+    "additions": 49728,
+    "deletions": 3826,
+    "display_url": "https://github.com/TrillionniumFoundation/hepta-runtime/pull/470",
+    "display_title": "Preserve HIA Worker admission checks while composing current main"
+  },
+  "isError": false
+}
