@@ -1,0 +1,105 @@
+{
+  "all_source_unchanged": true,
+  "base_head": "a6f51265b222ef9491b5ef9b222d742d8ead0b91",
+  "base_tree": "70b6e2cff7ab7b8e09a65775c18a34ca56c68ef7",
+  "budget_seconds": 900,
+  "candidate_paths": [
+    "docs/hia_current_constructor_prepare_evidence/physical-current-components.json.gz",
+    "docs/hia_current_constructor_prepare_evidence/physical-manifest.json",
+    "tools/hia_current_constructor_physical_evidence.py"
+  ],
+  "candidate_tree": "d4a176441f08e2c43fc72a2a1528338b941b0573",
+  "cleanup_seconds": 3,
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "tools/generate_hia_current_prepare_c6_source_history.py",
+        "--predecessors",
+        "/home/qq/hia-audit-38b4-20261213/cfa0-ordinary-prepare-38b4/source-history-preimages-v1",
+        "--check"
+      ],
+      "elapsed_seconds": 0.2547610253095627,
+      "process_group_terminal": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 234,
+        "sha256": "d84bb2844cd8f1cd595d6d49eef300175ecf93cf8da161bb34af9323e20d85dc"
+      },
+      "terminal": true,
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "tools/generate_hia_selfhost_contract.py",
+        "--check"
+      ],
+      "elapsed_seconds": 0.37678521033376455,
+      "process_group_terminal": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 179,
+        "sha256": "94ab148e9ebed563182cac887114900f2ef03e5b11c76e61352241a961a6fad2"
+      },
+      "terminal": true,
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_current_publication_root_ordinary",
+        "tests.test_hia_current_constructor_preparation"
+      ],
+      "elapsed_seconds": 898.3265825985,
+      "process_group_terminal": true,
+      "returncode": -15,
+      "stderr": {
+        "bytes": 17347,
+        "sha256": "df4896e73c88d06115bd8031caf35b08c3495f5518d4c99d92b3039cd9cc8628"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "terminal": true,
+      "timed_out": true
+    }
+  ],
+  "elapsed_seconds": 902.1152610359713,
+  "environment": {
+    "TMPDIR": "/home/qq/hia-audit-38b4-20261213/current-profile-consumer-b9-38b4/source-gate-v1/tmp"
+  },
+  "failure": "Traceback (most recent call last):\n  File \"/home/qq/hia-audit-38b4-20261213/current-profile-consumer-b9-38b4/qualify-source-gate-v1.py\", line 71, in <module>\n    stdout,stderr=run([\"/usr/bin/python3\",\"-B\",\"tools/run_hia_unittest_gate.py\",\n                  ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n     \"tests.test_hia_current_publication_root_ordinary\",\"tests.test_hia_current_constructor_preparation\"],\"3-unittest\")\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/qq/hia-audit-38b4-20261213/current-profile-consumer-b9-38b4/qualify-source-gate-v1.py\", line 50, in run\n    assert p.returncode==0 and not timed and row[\"process_group_terminal\"],row\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'argv': ['/usr/bin/python3', '-B', 'tools/run_hia_unittest_gate.py', 'tests.test_hia_current_publication_root_ordinary', 'tests.test_hia_current_constructor_preparation'], 'returncode': -15, 'timed_out': True, 'elapsed_seconds': 898.3265825985, 'terminal': True, 'process_group_terminal': True, 'stdout': {'bytes': 0, 'sha256': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'}, 'stderr': {'bytes': 17347, 'sha256': 'df4896e73c88d06115bd8031caf35b08c3495f5518d4c99d92b3039cd9cc8628'}}\n",
+  "native_calls": 0,
+  "ordinary_entry_qualified": false,
+  "passed": false,
+  "prior_b7_ordinary_result": {
+    "passed": false,
+    "sha256": "1eea75d18c1225d554cfcde3625445070a132b7bda58f327727f7fa94d4ac04a"
+  },
+  "private_tmp_probe_bytes": 1048576,
+  "private_tmp_probe_sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+  "producer_qualification_transferred": false,
+  "schema": "hepta.audit.current-c6-consumer-source-gate.v1",
+  "source_files": 11027,
+  "source_map": {
+    "bytes": 1395405,
+    "sha256": "6234cd935934111b128b4f876d01711d1ad281d28c5a77f022cde1461f62e352"
+  },
+  "supervision": "Original internal 900+3 source gate, durable process, supplemental outer 930-second timeout; CPU31/nice10."
+}
