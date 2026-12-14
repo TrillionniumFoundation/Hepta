@@ -1,37 +1,31 @@
-# HIA：当前源码、实测结果和剩余闭合工作
+# 当前 HIA 审计与持续实现
 
-**HIA 已有独立的类型化抽象汇编、有限直接机器码后端和真实有限自举。整套 Core、后端、作者工具、Agent 服务、证明链与所有设备尚未全部闭环。当前证据不支持无条件绝对安全或普遍快于 Rust/C++。**
+证据冻结：2026-12-14 00:21:44 UTC。
 
-[V31 当前架构审计与修复](audit/HIA_ARCHITECTURE_DECISIONS_V31_ZH.md) · [V30 历史快照](audit/HIA_ARCHITECTURE_DECISIONS_V30_ZH.md) · [V28 完整架构论证](audit/HIA_ARCHITECTURE_DECISIONS_V28_ZH.md)
+完整解释见 [HIA 架构审计 V32](audit/HIA_ARCHITECTURE_DECISIONS_V32_ZH.md)，固定身份与读取深度见 [V32 主审索引](audit/evidence/v32/root-verification.json)。
 
-本入口快照：**2026-12-13T22:50:51Z**。各结果绑定实际源码和环境，旧失败与未知状态保留。
+## 已合入 main 的配对
 
-## 当前已推产品
+| 仓库 | 实际 main | 当前资格 |
+|---|---|---|
+| Hepta | [e63949f](https://github.com/TrillionniumFoundation/Hepta/commit/e63949fb5030ad5f916a6626dc0ed84a0c02c94c) | 正式 Source、Formal、Native 成功；Mac与Android同22份输入、各11程序／868实际用例 |
+| hepta-runtime | [71cd458](https://github.com/TrillionniumFoundation/hepta-runtime/commit/71cd458a91e8e963c616c0cbe1512ca48743e53d) | 正式MCP 40项全true；原artifact核验；Typed工作区仍compile-only |
 
-| 仓库 | 当前审阅提交 | 当前实际结果 |
-| --- | --- | --- |
-| Hepta | [e63949f](https://github.com/TrillionniumFoundation/Hepta/commit/e63949fb5030ad5f916a6626dc0ed84a0c02c94c)，tree e11a01f，3303 文件／87596262 B | 官方 Source 与 Formal 成功；Mac ARM64 有限原生验收成功；官方 Native 仍在运行 |
-| hepta-runtime | [71cd458](https://github.com/TrillionniumFoundation/hepta-runtime/commit/71cd458a91e8e963c616c0cbe1512ca48743e53d)，tree 7d21164，5365 文件／163535073 B | 修复 Typed MCP 拒绝检查被回读拖到预算过期的问题；本地 Source60 成功，新正式集成运行中 |
+main 在读取前后ref与实际提交关系后，以 expected_sha、force=false 快进。分支保护未改，服务部署未执行。见 [原记录](audit/evidence/v32/main-fast-forward.json)。
 
-Runtime 原 16c run49165432238 真实 HOLD。原机器码发射已经成功，执行请求被 E_HIA_BUDGET 拒绝且无 result，不能据此称执行路由被打开。71cd 保留原四精确拒绝、60000ms、起点、生产守卫、13 次完整回读和重启重放，只移序并改进诊断。新 run49173505100／job151269568351 必须有自己的完整 40 检查与真实成功终态。
+## 新实现
 
-## 当前新增实测
+工作提交 [b384d12](https://github.com/TrillionniumFoundation/Hepta/commit/b384d12ab74f4304d6a44ae7e1c4b704de4707f1) 为独立可写借用v2。正式Source为834个不同ID、Formal为152；本地fresh cold11与Native4实际通过。正式Native作业尚在运行，未沿用e639成功作该版本结论。
 
-| 项目 | 已实际通过 | 具体范围 |
-| --- | --- | --- |
-| e639 官方 Source | 14 组、826 个不同实际测试 ID，全 ok；最后一组 643／643 | Python3.14.10，原重新生成／差异门也通过；不是新的源码版本资格 |
-| e639 官方 Formal | 152 唯一测试全通过，另有 loaded safe-Core 3 用例；114 抽象模型定理经内核检查 | 不能代替实际整套实现到机器码的精化证明 |
-| e639 Mac ARM64 | 11 程序／868 用例，完整 3303 文件源图前后一致 | 有限 u8/u32/u64、6 参数／64 操作 profile；不是完整应用或整个 ABI |
-| Mac 主审原件复核 | 22 fixture、11 完整 Mach-O 对象、269626 B 原 observer；868 独立 Core／算术结果相等 | 22 份前后加载文本与 22 RX 映射对应；原 product 大报告由辅助审阅者全文核，主审读公开投影 |
-| Runtime71cd 本地回归 | 原58＋新增2，共60／60，2.135s | Python3.12.3两文件冻结投影；不转签为新正式 MCP |
-| writable borrowed v2 | 20 路径作者实现已严格复核，四处新schema缩短修复；第二隔离任务报告双轮五输出与 Source13 成功 | 主审读取生成原件与新 cold／Native4继续；旧v1及原预算不变 |
+下一项是原f35／f38／f39的有限CFG：完整21路径作者候选、三生成器、四CLI、资源与工作流已组成。主审严格重放21路径27hunk，逆向8现存路径；18个Python源实际AST解析成功。7Source／5Native当前为方法定义，后续实际资格单独记录。原f121闭包已算清10函数／47块／360操作／4回边，需要通用双资源、循环、bool边参数和完整mask14调用语义。
 
-[证据索引与主审范围](audit/evidence/v31/root-verification.json) 区分原件、摘要、API 状态和脱敏投影。
+## 保持开放的目标
 
-## 正在继续关闭
+- 整套Core／后端／作者工具／服务的HIA自我闭环。
+- 实际实现到机器码的精化证明与明确可信基础。
+- 新资源能力的安装、MCP执行、采用和回滚资格。
+- NDU真实模型收益；当前CLI缺少要求的技能发现隔离能力，实际模型调用为0。
+- 全应用跨平台、设备系统接口与GPU/NPU；现有ARM64实测覆盖有限标量路径。
+- 广泛且同语义的性能基准，最终分支收敛与旧实现清理。
 
-新 writable v2 保留原编译器 f36/f37 正文，增加显式独占可写存储的原生对象链；真实部分写入后 trap、unsigned界限、cast和shift顺序须由新 Native4 证明观察。第一轮30字节schema超过原packed24上限的失败完整保留；只将新v2名称改为24字节，未扩大容量。f121、一般CFG和整套编译器仍开放。
-
-Android 已读到唯一授权目标 Motorola XT2551-3／SM8750／Android16 API36／arm64-v8a。当前链接器准备遭实际 EDQUOT，尚未运行手机11／868。正在处理本任务工具存储，未改变设备设置、UI或账号数据。
-
-后续顺序是当前官方门禁、新v2同源冷启动与原生验收、真实编译器剩余资源／CFG依赖、安装与服务闭环、Android目标执行、Agent/NDU完整净收益、更多目标和最终字节证明链。满足替代验收后再合并主线、移除旧必要实现和整理分支。没有以按小时任务替代持续工作，也未声称全部blocker或40小时执行要求已完成。
+HIA的独立语言与直接发码已有实证；全部阻塞尚未闭合。完整结论、原失败与读取范围均在V32报告中。上一冻结版本：[V31](audit/HIA_ARCHITECTURE_DECISIONS_V31_ZH.md)。

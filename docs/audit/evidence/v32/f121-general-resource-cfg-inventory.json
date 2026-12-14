@@ -1,0 +1,4524 @@
+{
+  "schema": "hepta.audit.f121-original-general-resource-cfg-frontier.v1",
+  "result": "READ_ONLY_EXTENSION_FRONTIER_NOT_IMPLEMENTED_OR_QUALIFIED",
+  "primary_source": {
+    "path": "examples/hia_bootstrap/selfhost.hepta",
+    "bytes": 466227,
+    "sha256": "afe63724c1df9cd8aeccdac8909c345ce2fd589815a8aea563cec45e96773b76",
+    "git_blob": "87bcf08aeec70fb62379ad18ec1e7d7169167685",
+    "functions_total": 125,
+    "source_unchanged": true
+  },
+  "extraction": {
+    "root": "f121",
+    "closure_order_numeric": [
+      "f35",
+      "f36",
+      "f37",
+      "f38",
+      "f39",
+      "f96",
+      "f98",
+      "f112",
+      "f113",
+      "f121"
+    ],
+    "dependency_order": [
+      "f37",
+      "f36",
+      "f39",
+      "f112",
+      "f113",
+      "f38",
+      "f35",
+      "f96",
+      "f98",
+      "f121"
+    ],
+    "totals": {
+      "functions": 10,
+      "blocks": 47,
+      "ops": 360,
+      "op_counts": {
+        "const": 114,
+        "call": 32,
+        "compare.eq": 14,
+        "bit.and": 12,
+        "int.cast": 61,
+        "buffer.store": 12,
+        "int.add.wrap": 43,
+        "int.shr.checked": 10,
+        "buffer.load": 19,
+        "int.shl.checked": 10,
+        "bit.or": 10,
+        "compare.ge": 2,
+        "compare.le": 2,
+        "bool.and": 2,
+        "bool.or": 3,
+        "select": 2,
+        "compare.ne": 2,
+        "compare.lt": 4,
+        "int.mul.wrap": 5,
+        "compare.gt": 1
+      },
+      "term_counts": {
+        "branch": 18,
+        "jump": 10,
+        "ret": 19
+      },
+      "backedges": [
+        {
+          "function": "f112",
+          "from": "b7",
+          "to": "b3",
+          "blocks": [
+            "b3",
+            "b4",
+            "b7"
+          ]
+        },
+        {
+          "function": "f113",
+          "from": "b10",
+          "to": "b3",
+          "blocks": [
+            "b3",
+            "b4",
+            "b6",
+            "b10"
+          ]
+        },
+        {
+          "function": "f121",
+          "from": "b19",
+          "to": "b5",
+          "blocks": [
+            "b5",
+            "b6",
+            "b9",
+            "b11",
+            "b12",
+            "b16",
+            "b17",
+            "b18",
+            "b19",
+            "b20",
+            "b21",
+            "b23"
+          ]
+        },
+        {
+          "function": "f121",
+          "from": "b23",
+          "to": "b17",
+          "blocks": [
+            "b17",
+            "b18",
+            "b20",
+            "b21",
+            "b23"
+          ]
+        }
+      ]
+    },
+    "all_original_function_effects": "read,write,trap; exact mask14",
+    "all_returns": "one u64",
+    "maximum_function_parameters": 5,
+    "maximum_block_parameters": 8,
+    "maximum_ssa_number": 267,
+    "span_bytes": 17173,
+    "method": "Pure V8 exact text-line inventory and finite graph/set calculations over the immutable assembly. Every non-header/block/terminator/end line was matched as an operation, every edge arity/type/local SSA and call argument order was checked against these parsed declarations. This is not execution of the HIA parser, Core verifier, VM, compiler, or tests.",
+    "source_ast_executed": false,
+    "native_executed": false,
+    "loop_or_runtime_termination_proved": false,
+    "dependency_order_recomputed": [
+      "f37",
+      "f36",
+      "f39",
+      "f112",
+      "f113",
+      "f38",
+      "f35",
+      "f96",
+      "f98",
+      "f121"
+    ],
+    "f121_original_span_sha_matches_peer": "36161d46dc67382be4d54b9f01dab04cc5ad30f7fdd5c3ee8bb3a26605f86cf4"
+  },
+  "summary_zh": [
+    "原 f121 的精确闭包是10函数、47块、360操作、32个调用点；18 branch、10 jump、19 ret。函数调用图无递归；CFG内部有4条自然回边，不能将两者混为一谈。",
+    "f112、f113、f121 都以 readbuf 后 mutbuf 的原顺序接收两资源；不能把它们改成单 mutbuf 前缀、调换参数或给标量函数造假资源参数来通过当前门。",
+    "f96、f98 的参数/返回为纯 u64，但原声明仍是 read/write/trap(mask14)。函数自身少用效果不许可改写其声明或跨模块类型/效果命名。",
+    "所有实际资源值只由函数/块参数承载，没有 resource-valued op 结果、alloc、borrow、loan.end 或资源返回。每条边上的 R/W 始终保持对应原形式参数来源；仍需在通用实现中按真实入口/回边/多前驱检查，不能仅看到类型相同就合并。",
+    "此闭包需要的能力在原通用编译器 parse_block/edge/check_graph/loan_incoming/loan_transfer/loan_call 中已有实际实现依据；优先把模块 framing/import/export 与这套通用语义核接合，避免继续复制整份窄 owner。"
+  ],
+  "original_functions": [
+    {
+      "function": "f35",
+      "source_span": {
+        "first_line": 4648,
+        "last_line": 4666,
+        "byte_offset": 196451,
+        "bytes": 608,
+        "sha256": "d5babe4d820731b017f5479c0c0a7fb52fcac03c8de83d1d02f5cec8bc13ee6e",
+        "content": "fn f35(v0:mutbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:u64)\n  v2:u64 = const() {\"value\":40}\n  v3:u64 = call(v0,v2) {\"function\":\"f39\"}\n  v4:u64 = const() {\"value\":0}\n  v5:bool = compare.eq(v3,v4)\n  branch v5 b1(v0,v1) b3(v0)\nblock b1(v6:mutbuf,v7:u64)\n  v10:u64 = const() {\"value\":40}\n  v11:u64 = call(v6,v10,v7) {\"function\":\"f38\"}\n  v12:u64 = const() {\"value\":104}\n  v13:u64 = const() {\"value\":24}\n  v14:u64 = call(v6,v13) {\"function\":\"f39\"}\n  v15:u64 = call(v6,v12,v14) {\"function\":\"f38\"}\n  jump b3(v6)\nblock b3(v16:mutbuf)\n  v18:u64 = const() {\"value\":0}\n  ret(v18)\nend\n"
+      },
+      "signature": {
+        "parameters": [
+          {
+            "name": "v0",
+            "type": "mutbuf"
+          },
+          {
+            "name": "v1",
+            "type": "u64"
+          }
+        ],
+        "returns": [
+          "u64"
+        ],
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "effect_mask": 14,
+        "entry": "b0"
+      },
+      "counts": {
+        "blocks": 3,
+        "ops": 11,
+        "terminators": {
+          "branch": 1,
+          "jump": 1,
+          "ret": 1
+        },
+        "opcodes": {
+          "const": 6,
+          "call": 4,
+          "compare.eq": 1
+        },
+        "calls": {
+          "f39": 2,
+          "f38": 2
+        },
+        "max_block_params": 2,
+        "max_ssa_number": 18
+      },
+      "blocks": [
+        {
+          "id": "b0",
+          "source_line": 4649,
+          "parameters": [
+            {
+              "name": "v0",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v1",
+              "type": "u64"
+            }
+          ],
+          "op_count": 4,
+          "terminator": {
+            "op": "branch",
+            "cond": "v5",
+            "edges": [
+              {
+                "arm": "then",
+                "target": "b1",
+                "args": [
+                  "v0",
+                  "v1"
+                ]
+              },
+              {
+                "arm": "else",
+                "target": "b3",
+                "args": [
+                  "v0"
+                ]
+              }
+            ],
+            "line": 4654
+          },
+          "resource_origins": [
+            {
+              "value": "v0",
+              "type": "mutbuf",
+              "original_formal": "f35:arg0:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b1",
+          "source_line": 4655,
+          "parameters": [
+            {
+              "name": "v6",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v7",
+              "type": "u64"
+            }
+          ],
+          "op_count": 6,
+          "terminator": {
+            "op": "jump",
+            "edges": [
+              {
+                "target": "b3",
+                "args": [
+                  "v6"
+                ]
+              }
+            ],
+            "line": 4662
+          },
+          "resource_origins": [
+            {
+              "value": "v6",
+              "type": "mutbuf",
+              "original_formal": "f35:arg0:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b3",
+          "source_line": 4663,
+          "parameters": [
+            {
+              "name": "v16",
+              "type": "mutbuf"
+            }
+          ],
+          "op_count": 1,
+          "terminator": {
+            "op": "ret",
+            "values": [
+              "v18"
+            ],
+            "line": 4665
+          },
+          "resource_origins": [
+            {
+              "value": "v16",
+              "type": "mutbuf",
+              "original_formal": "f35:arg0:mutbuf"
+            }
+          ]
+        }
+      ],
+      "natural_backedges": [],
+      "join_sites": [
+        {
+          "block": "b3",
+          "types": [
+            "mutbuf"
+          ],
+          "predecessors": [
+            {
+              "block": "b0",
+              "arm": "else",
+              "args": [
+                "v0"
+              ]
+            },
+            {
+              "block": "b1",
+              "arm": "jump",
+              "args": [
+                "v6"
+              ]
+            }
+          ]
+        }
+      ],
+      "call_type_order": [
+        {
+          "block": "b0",
+          "line": 4651,
+          "callee": "f39",
+          "argument_types": [
+            "mutbuf",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f35:arg0:mutbuf"
+            ],
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b1",
+          "line": 4657,
+          "callee": "f38",
+          "argument_types": [
+            "mutbuf",
+            "u64",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f35:arg0:mutbuf"
+            ],
+            null,
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b1",
+          "line": 4660,
+          "callee": "f39",
+          "argument_types": [
+            "mutbuf",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f35:arg0:mutbuf"
+            ],
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b1",
+          "line": 4661,
+          "callee": "f38",
+          "argument_types": [
+            "mutbuf",
+            "u64",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f35:arg0:mutbuf"
+            ],
+            null,
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        }
+      ],
+      "direct_resource_access_counts": {
+        "readbuf_loads": 0,
+        "mutbuf_loads": 0,
+        "mutbuf_stores": 0
+      },
+      "resource_result_operations": 0
+    },
+    {
+      "function": "f36",
+      "source_span": {
+        "first_line": 4667,
+        "last_line": 4732,
+        "byte_offset": 197059,
+        "bytes": 2265,
+        "sha256": "89966ad4a14411c6deffc2fe32fba4941f3bb02ef4c8230d16ce79b1b656f606",
+        "content": "fn f36(v0:mutbuf,v1:u64,v2:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:u64,v2:u64)\n  v3:u64 = const() {\"value\":255}\n  v4:u64 = bit.and(v2,v3)\n  v5:usize = int.cast(v1) {\"mode\":\"wrap\"}\n  v6:u8 = int.cast(v4) {\"mode\":\"wrap\"}\n  _ = buffer.store(v0,v5,v6)\n  v7:u64 = const() {\"value\":1}\n  v8:u64 = int.add.wrap(v1,v7)\n  v9:u64 = const() {\"value\":8}\n  v10:u64 = int.shr.checked(v2,v9)\n  v11:u64 = bit.and(v10,v3)\n  v12:usize = int.cast(v8) {\"mode\":\"wrap\"}\n  v13:u8 = int.cast(v11) {\"mode\":\"wrap\"}\n  _ = buffer.store(v0,v12,v13)\n  v14:u64 = const() {\"value\":2}\n  v15:u64 = int.add.wrap(v1,v14)\n  v16:u64 = const() {\"value\":16}\n  v17:u64 = int.shr.checked(v2,v16)\n  v18:u64 = bit.and(v17,v3)\n  v19:usize = int.cast(v15) {\"mode\":\"wrap\"}\n  v20:u8 = int.cast(v18) {\"mode\":\"wrap\"}\n  _ = buffer.store(v0,v19,v20)\n  v21:u64 = const() {\"value\":3}\n  v22:u64 = int.add.wrap(v1,v21)\n  v23:u64 = const() {\"value\":24}\n  v24:u64 = int.shr.checked(v2,v23)\n  v25:u64 = bit.and(v24,v3)\n  v26:usize = int.cast(v22) {\"mode\":\"wrap\"}\n  v27:u8 = int.cast(v25) {\"mode\":\"wrap\"}\n  _ = buffer.store(v0,v26,v27)\n  v28:u64 = const() {\"value\":4}\n  v29:u64 = int.add.wrap(v1,v28)\n  v30:u64 = const() {\"value\":32}\n  v31:u64 = int.shr.checked(v2,v30)\n  v32:u64 = bit.and(v31,v3)\n  v33:usize = int.cast(v29) {\"mode\":\"wrap\"}\n  v34:u8 = int.cast(v32) {\"mode\":\"wrap\"}\n  _ = buffer.store(v0,v33,v34)\n  v35:u64 = const() {\"value\":5}\n  v36:u64 = int.add.wrap(v1,v35)\n  v37:u64 = const() {\"value\":40}\n  v38:u64 = int.shr.checked(v2,v37)\n  v39:u64 = bit.and(v38,v3)\n  v40:usize = int.cast(v36) {\"mode\":\"wrap\"}\n  v41:u8 = int.cast(v39) {\"mode\":\"wrap\"}\n  _ = buffer.store(v0,v40,v41)\n  v42:u64 = const() {\"value\":6}\n  v43:u64 = int.add.wrap(v1,v42)\n  v44:u64 = const() {\"value\":48}\n  v45:u64 = int.shr.checked(v2,v44)\n  v46:u64 = bit.and(v45,v3)\n  v47:usize = int.cast(v43) {\"mode\":\"wrap\"}\n  v48:u8 = int.cast(v46) {\"mode\":\"wrap\"}\n  _ = buffer.store(v0,v47,v48)\n  v49:u64 = const() {\"value\":7}\n  v50:u64 = int.add.wrap(v1,v49)\n  v51:u64 = const() {\"value\":56}\n  v52:u64 = int.shr.checked(v2,v51)\n  v53:u64 = bit.and(v52,v3)\n  v54:usize = int.cast(v50) {\"mode\":\"wrap\"}\n  v55:u8 = int.cast(v53) {\"mode\":\"wrap\"}\n  _ = buffer.store(v0,v54,v55)\n  v56:u64 = const() {\"value\":0}\n  ret(v56)\nend\n"
+      },
+      "signature": {
+        "parameters": [
+          {
+            "name": "v0",
+            "type": "mutbuf"
+          },
+          {
+            "name": "v1",
+            "type": "u64"
+          },
+          {
+            "name": "v2",
+            "type": "u64"
+          }
+        ],
+        "returns": [
+          "u64"
+        ],
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "effect_mask": 14,
+        "entry": "b0"
+      },
+      "counts": {
+        "blocks": 1,
+        "ops": 62,
+        "terminators": {
+          "ret": 1
+        },
+        "opcodes": {
+          "const": 16,
+          "bit.and": 8,
+          "int.cast": 16,
+          "buffer.store": 8,
+          "int.add.wrap": 7,
+          "int.shr.checked": 7
+        },
+        "calls": {},
+        "max_block_params": 3,
+        "max_ssa_number": 56
+      },
+      "blocks": [
+        {
+          "id": "b0",
+          "source_line": 4668,
+          "parameters": [
+            {
+              "name": "v0",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v1",
+              "type": "u64"
+            },
+            {
+              "name": "v2",
+              "type": "u64"
+            }
+          ],
+          "op_count": 62,
+          "terminator": {
+            "op": "ret",
+            "values": [
+              "v56"
+            ],
+            "line": 4731
+          },
+          "resource_origins": [
+            {
+              "value": "v0",
+              "type": "mutbuf",
+              "original_formal": "f36:arg0:mutbuf"
+            }
+          ]
+        }
+      ],
+      "natural_backedges": [],
+      "join_sites": [],
+      "call_type_order": [],
+      "direct_resource_access_counts": {
+        "readbuf_loads": 0,
+        "mutbuf_loads": 0,
+        "mutbuf_stores": 8
+      },
+      "resource_result_operations": 0
+    },
+    {
+      "function": "f37",
+      "source_span": {
+        "first_line": 4733,
+        "last_line": 4795,
+        "byte_offset": 199324,
+        "bytes": 2170,
+        "sha256": "3898922bbb7b9025a33deaae6b28c367151a04a79f3ee395c94b695fb2c14b99",
+        "content": "fn f37(v0:mutbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:u64)\n  v2:usize = int.cast(v1) {\"mode\":\"wrap\"}\n  v3:u8 = buffer.load(v0,v2)\n  v4:u64 = int.cast(v3) {\"mode\":\"wrap\"}\n  v5:u64 = const() {\"value\":1}\n  v6:u64 = int.add.wrap(v1,v5)\n  v7:usize = int.cast(v6) {\"mode\":\"wrap\"}\n  v8:u8 = buffer.load(v0,v7)\n  v9:u64 = int.cast(v8) {\"mode\":\"wrap\"}\n  v10:u64 = const() {\"value\":8}\n  v11:u64 = int.shl.checked(v9,v10)\n  v12:u64 = bit.or(v4,v11)\n  v13:u64 = const() {\"value\":2}\n  v14:u64 = int.add.wrap(v1,v13)\n  v15:usize = int.cast(v14) {\"mode\":\"wrap\"}\n  v16:u8 = buffer.load(v0,v15)\n  v17:u64 = int.cast(v16) {\"mode\":\"wrap\"}\n  v18:u64 = const() {\"value\":16}\n  v19:u64 = int.shl.checked(v17,v18)\n  v20:u64 = bit.or(v12,v19)\n  v21:u64 = const() {\"value\":3}\n  v22:u64 = int.add.wrap(v1,v21)\n  v23:usize = int.cast(v22) {\"mode\":\"wrap\"}\n  v24:u8 = buffer.load(v0,v23)\n  v25:u64 = int.cast(v24) {\"mode\":\"wrap\"}\n  v26:u64 = const() {\"value\":24}\n  v27:u64 = int.shl.checked(v25,v26)\n  v28:u64 = bit.or(v20,v27)\n  v29:u64 = const() {\"value\":4}\n  v30:u64 = int.add.wrap(v1,v29)\n  v31:usize = int.cast(v30) {\"mode\":\"wrap\"}\n  v32:u8 = buffer.load(v0,v31)\n  v33:u64 = int.cast(v32) {\"mode\":\"wrap\"}\n  v34:u64 = const() {\"value\":32}\n  v35:u64 = int.shl.checked(v33,v34)\n  v36:u64 = bit.or(v28,v35)\n  v37:u64 = const() {\"value\":5}\n  v38:u64 = int.add.wrap(v1,v37)\n  v39:usize = int.cast(v38) {\"mode\":\"wrap\"}\n  v40:u8 = buffer.load(v0,v39)\n  v41:u64 = int.cast(v40) {\"mode\":\"wrap\"}\n  v42:u64 = const() {\"value\":40}\n  v43:u64 = int.shl.checked(v41,v42)\n  v44:u64 = bit.or(v36,v43)\n  v45:u64 = const() {\"value\":6}\n  v46:u64 = int.add.wrap(v1,v45)\n  v47:usize = int.cast(v46) {\"mode\":\"wrap\"}\n  v48:u8 = buffer.load(v0,v47)\n  v49:u64 = int.cast(v48) {\"mode\":\"wrap\"}\n  v50:u64 = const() {\"value\":48}\n  v51:u64 = int.shl.checked(v49,v50)\n  v52:u64 = bit.or(v44,v51)\n  v53:u64 = const() {\"value\":7}\n  v54:u64 = int.add.wrap(v1,v53)\n  v55:usize = int.cast(v54) {\"mode\":\"wrap\"}\n  v56:u8 = buffer.load(v0,v55)\n  v57:u64 = int.cast(v56) {\"mode\":\"wrap\"}\n  v58:u64 = const() {\"value\":56}\n  v59:u64 = int.shl.checked(v57,v58)\n  v60:u64 = bit.or(v52,v59)\n  ret(v60)\nend\n"
+      },
+      "signature": {
+        "parameters": [
+          {
+            "name": "v0",
+            "type": "mutbuf"
+          },
+          {
+            "name": "v1",
+            "type": "u64"
+          }
+        ],
+        "returns": [
+          "u64"
+        ],
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "effect_mask": 14,
+        "entry": "b0"
+      },
+      "counts": {
+        "blocks": 1,
+        "ops": 59,
+        "terminators": {
+          "ret": 1
+        },
+        "opcodes": {
+          "int.cast": 16,
+          "buffer.load": 8,
+          "const": 14,
+          "int.add.wrap": 7,
+          "int.shl.checked": 7,
+          "bit.or": 7
+        },
+        "calls": {},
+        "max_block_params": 2,
+        "max_ssa_number": 60
+      },
+      "blocks": [
+        {
+          "id": "b0",
+          "source_line": 4734,
+          "parameters": [
+            {
+              "name": "v0",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v1",
+              "type": "u64"
+            }
+          ],
+          "op_count": 59,
+          "terminator": {
+            "op": "ret",
+            "values": [
+              "v60"
+            ],
+            "line": 4794
+          },
+          "resource_origins": [
+            {
+              "value": "v0",
+              "type": "mutbuf",
+              "original_formal": "f37:arg0:mutbuf"
+            }
+          ]
+        }
+      ],
+      "natural_backedges": [],
+      "join_sites": [],
+      "call_type_order": [],
+      "direct_resource_access_counts": {
+        "readbuf_loads": 0,
+        "mutbuf_loads": 8,
+        "mutbuf_stores": 0
+      },
+      "resource_result_operations": 0
+    },
+    {
+      "function": "f38",
+      "source_span": {
+        "first_line": 4796,
+        "last_line": 4829,
+        "byte_offset": 201494,
+        "bytes": 1153,
+        "sha256": "9f486c8c25dbc0ca42a0c319aead36e5d257949b792adfcf6d59cc512a63cb6f",
+        "content": "fn f38(v0:mutbuf,v1:u64,v2:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:u64,v2:u64)\n  v3:u64 = const() {\"value\":255}\n  v4:u64 = bit.and(v2,v3)\n  v5:usize = int.cast(v1) {\"mode\":\"wrap\"}\n  v6:u8 = int.cast(v4) {\"mode\":\"wrap\"}\n  _ = buffer.store(v0,v5,v6)\n  v7:u64 = const() {\"value\":1}\n  v8:u64 = int.add.wrap(v1,v7)\n  v9:u64 = const() {\"value\":8}\n  v10:u64 = int.shr.checked(v2,v9)\n  v11:u64 = bit.and(v10,v3)\n  v12:usize = int.cast(v8) {\"mode\":\"wrap\"}\n  v13:u8 = int.cast(v11) {\"mode\":\"wrap\"}\n  _ = buffer.store(v0,v12,v13)\n  v14:u64 = const() {\"value\":2}\n  v15:u64 = int.add.wrap(v1,v14)\n  v16:u64 = const() {\"value\":16}\n  v17:u64 = int.shr.checked(v2,v16)\n  v18:u64 = bit.and(v17,v3)\n  v19:usize = int.cast(v15) {\"mode\":\"wrap\"}\n  v20:u8 = int.cast(v18) {\"mode\":\"wrap\"}\n  _ = buffer.store(v0,v19,v20)\n  v21:u64 = const() {\"value\":3}\n  v22:u64 = int.add.wrap(v1,v21)\n  v23:u64 = const() {\"value\":24}\n  v24:u64 = int.shr.checked(v2,v23)\n  v25:u64 = bit.and(v24,v3)\n  v26:usize = int.cast(v22) {\"mode\":\"wrap\"}\n  v27:u8 = int.cast(v25) {\"mode\":\"wrap\"}\n  _ = buffer.store(v0,v26,v27)\n  v28:u64 = const() {\"value\":0}\n  ret(v28)\nend\n"
+      },
+      "signature": {
+        "parameters": [
+          {
+            "name": "v0",
+            "type": "mutbuf"
+          },
+          {
+            "name": "v1",
+            "type": "u64"
+          },
+          {
+            "name": "v2",
+            "type": "u64"
+          }
+        ],
+        "returns": [
+          "u64"
+        ],
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "effect_mask": 14,
+        "entry": "b0"
+      },
+      "counts": {
+        "blocks": 1,
+        "ops": 30,
+        "terminators": {
+          "ret": 1
+        },
+        "opcodes": {
+          "const": 8,
+          "bit.and": 4,
+          "int.cast": 8,
+          "buffer.store": 4,
+          "int.add.wrap": 3,
+          "int.shr.checked": 3
+        },
+        "calls": {},
+        "max_block_params": 3,
+        "max_ssa_number": 28
+      },
+      "blocks": [
+        {
+          "id": "b0",
+          "source_line": 4797,
+          "parameters": [
+            {
+              "name": "v0",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v1",
+              "type": "u64"
+            },
+            {
+              "name": "v2",
+              "type": "u64"
+            }
+          ],
+          "op_count": 30,
+          "terminator": {
+            "op": "ret",
+            "values": [
+              "v28"
+            ],
+            "line": 4828
+          },
+          "resource_origins": [
+            {
+              "value": "v0",
+              "type": "mutbuf",
+              "original_formal": "f38:arg0:mutbuf"
+            }
+          ]
+        }
+      ],
+      "natural_backedges": [],
+      "join_sites": [],
+      "call_type_order": [],
+      "direct_resource_access_counts": {
+        "readbuf_loads": 0,
+        "mutbuf_loads": 0,
+        "mutbuf_stores": 4
+      },
+      "resource_result_operations": 0
+    },
+    {
+      "function": "f39",
+      "source_span": {
+        "first_line": 4830,
+        "last_line": 4860,
+        "byte_offset": 202647,
+        "bytes": 1050,
+        "sha256": "1efb217133ad6e76722809d839ffbf3983265de11d4c0261410ab48876f59237",
+        "content": "fn f39(v0:mutbuf,v1:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:mutbuf,v1:u64)\n  v2:usize = int.cast(v1) {\"mode\":\"wrap\"}\n  v3:u8 = buffer.load(v0,v2)\n  v4:u64 = int.cast(v3) {\"mode\":\"wrap\"}\n  v5:u64 = const() {\"value\":1}\n  v6:u64 = int.add.wrap(v1,v5)\n  v7:usize = int.cast(v6) {\"mode\":\"wrap\"}\n  v8:u8 = buffer.load(v0,v7)\n  v9:u64 = int.cast(v8) {\"mode\":\"wrap\"}\n  v10:u64 = const() {\"value\":8}\n  v11:u64 = int.shl.checked(v9,v10)\n  v12:u64 = bit.or(v4,v11)\n  v13:u64 = const() {\"value\":2}\n  v14:u64 = int.add.wrap(v1,v13)\n  v15:usize = int.cast(v14) {\"mode\":\"wrap\"}\n  v16:u8 = buffer.load(v0,v15)\n  v17:u64 = int.cast(v16) {\"mode\":\"wrap\"}\n  v18:u64 = const() {\"value\":16}\n  v19:u64 = int.shl.checked(v17,v18)\n  v20:u64 = bit.or(v12,v19)\n  v21:u64 = const() {\"value\":3}\n  v22:u64 = int.add.wrap(v1,v21)\n  v23:usize = int.cast(v22) {\"mode\":\"wrap\"}\n  v24:u8 = buffer.load(v0,v23)\n  v25:u64 = int.cast(v24) {\"mode\":\"wrap\"}\n  v26:u64 = const() {\"value\":24}\n  v27:u64 = int.shl.checked(v25,v26)\n  v28:u64 = bit.or(v20,v27)\n  ret(v28)\nend\n"
+      },
+      "signature": {
+        "parameters": [
+          {
+            "name": "v0",
+            "type": "mutbuf"
+          },
+          {
+            "name": "v1",
+            "type": "u64"
+          }
+        ],
+        "returns": [
+          "u64"
+        ],
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "effect_mask": 14,
+        "entry": "b0"
+      },
+      "counts": {
+        "blocks": 1,
+        "ops": 27,
+        "terminators": {
+          "ret": 1
+        },
+        "opcodes": {
+          "int.cast": 8,
+          "buffer.load": 4,
+          "const": 6,
+          "int.add.wrap": 3,
+          "int.shl.checked": 3,
+          "bit.or": 3
+        },
+        "calls": {},
+        "max_block_params": 2,
+        "max_ssa_number": 28
+      },
+      "blocks": [
+        {
+          "id": "b0",
+          "source_line": 4831,
+          "parameters": [
+            {
+              "name": "v0",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v1",
+              "type": "u64"
+            }
+          ],
+          "op_count": 27,
+          "terminator": {
+            "op": "ret",
+            "values": [
+              "v28"
+            ],
+            "line": 4859
+          },
+          "resource_origins": [
+            {
+              "value": "v0",
+              "type": "mutbuf",
+              "original_formal": "f39:arg0:mutbuf"
+            }
+          ]
+        }
+      ],
+      "natural_backedges": [],
+      "join_sites": [],
+      "call_type_order": [],
+      "direct_resource_access_counts": {
+        "readbuf_loads": 0,
+        "mutbuf_loads": 4,
+        "mutbuf_stores": 0
+      },
+      "resource_result_operations": 0
+    },
+    {
+      "function": "f96",
+      "source_span": {
+        "first_line": 8754,
+        "last_line": 8770,
+        "byte_offset": 361782,
+        "bytes": 486,
+        "sha256": "9b77a9bd0e30e0943b53a500420d474dbb05d8dec4d60594a1c68fbca5030953",
+        "content": "fn f96(v0:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:u64)\n  v1:u64 = const() {\"value\":1}\n  v2:bool = compare.ge(v0,v1)\n  v3:u64 = const() {\"value\":4}\n  v4:bool = compare.le(v0,v3)\n  v5:bool = bool.and(v2,v4)\n  v6:u64 = const() {\"value\":10}\n  v7:bool = compare.ge(v0,v6)\n  v8:u64 = const() {\"value\":15}\n  v9:bool = compare.le(v0,v8)\n  v10:bool = bool.and(v7,v9)\n  v11:bool = bool.or(v5,v10)\n  v12:u64 = const() {\"value\":0}\n  v13:u64 = select(v11,v1,v12)\n  ret(v13)\nend\n"
+      },
+      "signature": {
+        "parameters": [
+          {
+            "name": "v0",
+            "type": "u64"
+          }
+        ],
+        "returns": [
+          "u64"
+        ],
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "effect_mask": 14,
+        "entry": "b0"
+      },
+      "counts": {
+        "blocks": 1,
+        "ops": 13,
+        "terminators": {
+          "ret": 1
+        },
+        "opcodes": {
+          "const": 5,
+          "compare.ge": 2,
+          "compare.le": 2,
+          "bool.and": 2,
+          "bool.or": 1,
+          "select": 1
+        },
+        "calls": {},
+        "max_block_params": 1,
+        "max_ssa_number": 13
+      },
+      "blocks": [
+        {
+          "id": "b0",
+          "source_line": 8755,
+          "parameters": [
+            {
+              "name": "v0",
+              "type": "u64"
+            }
+          ],
+          "op_count": 13,
+          "terminator": {
+            "op": "ret",
+            "values": [
+              "v13"
+            ],
+            "line": 8769
+          },
+          "resource_origins": []
+        }
+      ],
+      "natural_backedges": [],
+      "join_sites": [],
+      "call_type_order": [],
+      "direct_resource_access_counts": {
+        "readbuf_loads": 0,
+        "mutbuf_loads": 0,
+        "mutbuf_stores": 0
+      },
+      "resource_result_operations": 0
+    },
+    {
+      "function": "f98",
+      "source_span": {
+        "first_line": 8783,
+        "last_line": 8797,
+        "byte_offset": 362600,
+        "bytes": 430,
+        "sha256": "5e2ebb36d0c333fed8c9bb89b68c642b55dd1dd74dcedf9dbba0c119588d10c0",
+        "content": "fn f98(v0:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:u64)\n  v1:u64 = call(v0) {\"function\":\"f96\"}\n  v2:u64 = const() {\"value\":1}\n  v3:bool = compare.eq(v1,v2)\n  v4:u64 = const() {\"value\":5}\n  v5:bool = compare.eq(v0,v4)\n  v6:bool = bool.or(v3,v5)\n  v7:u64 = const() {\"value\":16}\n  v8:bool = compare.eq(v0,v7)\n  v9:bool = bool.or(v6,v8)\n  v10:u64 = const() {\"value\":0}\n  v11:u64 = select(v9,v2,v10)\n  ret(v11)\nend\n"
+      },
+      "signature": {
+        "parameters": [
+          {
+            "name": "v0",
+            "type": "u64"
+          }
+        ],
+        "returns": [
+          "u64"
+        ],
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "effect_mask": 14,
+        "entry": "b0"
+      },
+      "counts": {
+        "blocks": 1,
+        "ops": 11,
+        "terminators": {
+          "ret": 1
+        },
+        "opcodes": {
+          "call": 1,
+          "const": 4,
+          "compare.eq": 3,
+          "bool.or": 2,
+          "select": 1
+        },
+        "calls": {
+          "f96": 1
+        },
+        "max_block_params": 1,
+        "max_ssa_number": 11
+      },
+      "blocks": [
+        {
+          "id": "b0",
+          "source_line": 8784,
+          "parameters": [
+            {
+              "name": "v0",
+              "type": "u64"
+            }
+          ],
+          "op_count": 11,
+          "terminator": {
+            "op": "ret",
+            "values": [
+              "v11"
+            ],
+            "line": 8796
+          },
+          "resource_origins": []
+        }
+      ],
+      "natural_backedges": [],
+      "join_sites": [],
+      "call_type_order": [
+        {
+          "block": "b0",
+          "line": 8785,
+          "callee": "f96",
+          "argument_types": [
+            "u64"
+          ],
+          "resource_origins": [
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        }
+      ],
+      "direct_resource_access_counts": {
+        "readbuf_loads": 0,
+        "mutbuf_loads": 0,
+        "mutbuf_stores": 0
+      },
+      "resource_result_operations": 0
+    },
+    {
+      "function": "f112",
+      "source_span": {
+        "first_line": 9792,
+        "last_line": 9838,
+        "byte_offset": 402325,
+        "bytes": 1754,
+        "sha256": "7c7fdd92a5e913a5d3b92486f21085d74bd8f202f08e08210a40dc5cacfabb7d",
+        "content": "fn f112(v0:readbuf,v1:mutbuf,v2:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:readbuf,v1:mutbuf,v2:u64)\n  v3:u64 = const() {\"value\":464}\n  v4:usize = int.cast(v3) {\"mode\":\"wrap\"}\n  v5:u8 = buffer.load(v1,v4)\n  v6:u64 = int.cast(v5) {\"mode\":\"wrap\"}\n  v7:u64 = const() {\"value\":8}\n  v8:u64 = int.add.wrap(v2,v7)\n  v9:usize = int.cast(v8) {\"mode\":\"wrap\"}\n  v10:u8 = buffer.load(v1,v9)\n  v11:u64 = int.cast(v10) {\"mode\":\"wrap\"}\n  v12:bool = compare.ne(v6,v11)\n  branch v12 b1(v0,v1) b2(v0,v1,v2,v6)\nblock b1(v13:readbuf,v14:mutbuf)\n  v21:u64 = const() {\"value\":0}\n  ret(v21)\nblock b2(v17:readbuf,v18:mutbuf,v19:u64,v20:u64)\n  v22:u64 = const() {\"value\":456}\n  v23:u64 = call(v18,v22) {\"function\":\"f39\"}\n  v24:u64 = call(v18,v19) {\"function\":\"f39\"}\n  v25:u64 = const() {\"value\":0}\n  jump b3(v17,v18,v20,v23,v24,v25)\nblock b3(v26:readbuf,v27:mutbuf,v29:u64,v30:u64,v31:u64,v32:u64)\n  v33:bool = compare.lt(v32,v29)\n  branch v33 b4(v26,v27,v29,v30,v31,v32) b5(v26,v27)\nblock b4(v34:readbuf,v35:mutbuf,v37:u64,v38:u64,v39:u64,v40:u64)\n  v48:u64 = int.add.wrap(v38,v40)\n  v49:usize = int.cast(v48) {\"mode\":\"wrap\"}\n  v50:u8 = buffer.load(v34,v49)\n  v51:u64 = int.cast(v50) {\"mode\":\"wrap\"}\n  v52:u64 = int.add.wrap(v39,v40)\n  v53:usize = int.cast(v52) {\"mode\":\"wrap\"}\n  v54:u8 = buffer.load(v34,v53)\n  v55:u64 = int.cast(v54) {\"mode\":\"wrap\"}\n  v56:bool = compare.ne(v51,v55)\n  branch v56 b6(v34,v35) b7(v34,v35,v37,v38,v39,v40)\nblock b5(v41:readbuf,v42:mutbuf)\n  v74:u64 = const() {\"value\":1}\n  ret(v74)\nblock b6(v57:readbuf,v58:mutbuf)\n  v71:u64 = const() {\"value\":0}\n  ret(v71)\nblock b7(v64:readbuf,v65:mutbuf,v67:u64,v68:u64,v69:u64,v70:u64)\n  v72:u64 = const() {\"value\":1}\n  v73:u64 = int.add.wrap(v70,v72)\n  jump b3(v64,v65,v67,v68,v69,v73)\nend\n"
+      },
+      "signature": {
+        "parameters": [
+          {
+            "name": "v0",
+            "type": "readbuf"
+          },
+          {
+            "name": "v1",
+            "type": "mutbuf"
+          },
+          {
+            "name": "v2",
+            "type": "u64"
+          }
+        ],
+        "returns": [
+          "u64"
+        ],
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "effect_mask": 14,
+        "entry": "b0"
+      },
+      "counts": {
+        "blocks": 8,
+        "ops": 29,
+        "terminators": {
+          "branch": 3,
+          "ret": 3,
+          "jump": 2
+        },
+        "opcodes": {
+          "const": 8,
+          "int.cast": 8,
+          "buffer.load": 4,
+          "int.add.wrap": 4,
+          "compare.ne": 2,
+          "call": 2,
+          "compare.lt": 1
+        },
+        "calls": {
+          "f39": 2
+        },
+        "max_block_params": 6,
+        "max_ssa_number": 74
+      },
+      "blocks": [
+        {
+          "id": "b0",
+          "source_line": 9793,
+          "parameters": [
+            {
+              "name": "v0",
+              "type": "readbuf"
+            },
+            {
+              "name": "v1",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v2",
+              "type": "u64"
+            }
+          ],
+          "op_count": 10,
+          "terminator": {
+            "op": "branch",
+            "cond": "v12",
+            "edges": [
+              {
+                "arm": "then",
+                "target": "b1",
+                "args": [
+                  "v0",
+                  "v1"
+                ]
+              },
+              {
+                "arm": "else",
+                "target": "b2",
+                "args": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v6"
+                ]
+              }
+            ],
+            "line": 9804
+          },
+          "resource_origins": [
+            {
+              "value": "v0",
+              "type": "readbuf",
+              "original_formal": "f112:arg0:readbuf"
+            },
+            {
+              "value": "v1",
+              "type": "mutbuf",
+              "original_formal": "f112:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b1",
+          "source_line": 9805,
+          "parameters": [
+            {
+              "name": "v13",
+              "type": "readbuf"
+            },
+            {
+              "name": "v14",
+              "type": "mutbuf"
+            }
+          ],
+          "op_count": 1,
+          "terminator": {
+            "op": "ret",
+            "values": [
+              "v21"
+            ],
+            "line": 9807
+          },
+          "resource_origins": [
+            {
+              "value": "v13",
+              "type": "readbuf",
+              "original_formal": "f112:arg0:readbuf"
+            },
+            {
+              "value": "v14",
+              "type": "mutbuf",
+              "original_formal": "f112:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b2",
+          "source_line": 9808,
+          "parameters": [
+            {
+              "name": "v17",
+              "type": "readbuf"
+            },
+            {
+              "name": "v18",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v19",
+              "type": "u64"
+            },
+            {
+              "name": "v20",
+              "type": "u64"
+            }
+          ],
+          "op_count": 4,
+          "terminator": {
+            "op": "jump",
+            "edges": [
+              {
+                "target": "b3",
+                "args": [
+                  "v17",
+                  "v18",
+                  "v20",
+                  "v23",
+                  "v24",
+                  "v25"
+                ]
+              }
+            ],
+            "line": 9813
+          },
+          "resource_origins": [
+            {
+              "value": "v17",
+              "type": "readbuf",
+              "original_formal": "f112:arg0:readbuf"
+            },
+            {
+              "value": "v18",
+              "type": "mutbuf",
+              "original_formal": "f112:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b3",
+          "source_line": 9814,
+          "parameters": [
+            {
+              "name": "v26",
+              "type": "readbuf"
+            },
+            {
+              "name": "v27",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v29",
+              "type": "u64"
+            },
+            {
+              "name": "v30",
+              "type": "u64"
+            },
+            {
+              "name": "v31",
+              "type": "u64"
+            },
+            {
+              "name": "v32",
+              "type": "u64"
+            }
+          ],
+          "op_count": 1,
+          "terminator": {
+            "op": "branch",
+            "cond": "v33",
+            "edges": [
+              {
+                "arm": "then",
+                "target": "b4",
+                "args": [
+                  "v26",
+                  "v27",
+                  "v29",
+                  "v30",
+                  "v31",
+                  "v32"
+                ]
+              },
+              {
+                "arm": "else",
+                "target": "b5",
+                "args": [
+                  "v26",
+                  "v27"
+                ]
+              }
+            ],
+            "line": 9816
+          },
+          "resource_origins": [
+            {
+              "value": "v26",
+              "type": "readbuf",
+              "original_formal": "f112:arg0:readbuf"
+            },
+            {
+              "value": "v27",
+              "type": "mutbuf",
+              "original_formal": "f112:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b4",
+          "source_line": 9817,
+          "parameters": [
+            {
+              "name": "v34",
+              "type": "readbuf"
+            },
+            {
+              "name": "v35",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v37",
+              "type": "u64"
+            },
+            {
+              "name": "v38",
+              "type": "u64"
+            },
+            {
+              "name": "v39",
+              "type": "u64"
+            },
+            {
+              "name": "v40",
+              "type": "u64"
+            }
+          ],
+          "op_count": 9,
+          "terminator": {
+            "op": "branch",
+            "cond": "v56",
+            "edges": [
+              {
+                "arm": "then",
+                "target": "b6",
+                "args": [
+                  "v34",
+                  "v35"
+                ]
+              },
+              {
+                "arm": "else",
+                "target": "b7",
+                "args": [
+                  "v34",
+                  "v35",
+                  "v37",
+                  "v38",
+                  "v39",
+                  "v40"
+                ]
+              }
+            ],
+            "line": 9827
+          },
+          "resource_origins": [
+            {
+              "value": "v34",
+              "type": "readbuf",
+              "original_formal": "f112:arg0:readbuf"
+            },
+            {
+              "value": "v35",
+              "type": "mutbuf",
+              "original_formal": "f112:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b5",
+          "source_line": 9828,
+          "parameters": [
+            {
+              "name": "v41",
+              "type": "readbuf"
+            },
+            {
+              "name": "v42",
+              "type": "mutbuf"
+            }
+          ],
+          "op_count": 1,
+          "terminator": {
+            "op": "ret",
+            "values": [
+              "v74"
+            ],
+            "line": 9830
+          },
+          "resource_origins": [
+            {
+              "value": "v41",
+              "type": "readbuf",
+              "original_formal": "f112:arg0:readbuf"
+            },
+            {
+              "value": "v42",
+              "type": "mutbuf",
+              "original_formal": "f112:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b6",
+          "source_line": 9831,
+          "parameters": [
+            {
+              "name": "v57",
+              "type": "readbuf"
+            },
+            {
+              "name": "v58",
+              "type": "mutbuf"
+            }
+          ],
+          "op_count": 1,
+          "terminator": {
+            "op": "ret",
+            "values": [
+              "v71"
+            ],
+            "line": 9833
+          },
+          "resource_origins": [
+            {
+              "value": "v57",
+              "type": "readbuf",
+              "original_formal": "f112:arg0:readbuf"
+            },
+            {
+              "value": "v58",
+              "type": "mutbuf",
+              "original_formal": "f112:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b7",
+          "source_line": 9834,
+          "parameters": [
+            {
+              "name": "v64",
+              "type": "readbuf"
+            },
+            {
+              "name": "v65",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v67",
+              "type": "u64"
+            },
+            {
+              "name": "v68",
+              "type": "u64"
+            },
+            {
+              "name": "v69",
+              "type": "u64"
+            },
+            {
+              "name": "v70",
+              "type": "u64"
+            }
+          ],
+          "op_count": 2,
+          "terminator": {
+            "op": "jump",
+            "edges": [
+              {
+                "target": "b3",
+                "args": [
+                  "v64",
+                  "v65",
+                  "v67",
+                  "v68",
+                  "v69",
+                  "v73"
+                ]
+              }
+            ],
+            "line": 9837
+          },
+          "resource_origins": [
+            {
+              "value": "v64",
+              "type": "readbuf",
+              "original_formal": "f112:arg0:readbuf"
+            },
+            {
+              "value": "v65",
+              "type": "mutbuf",
+              "original_formal": "f112:arg1:mutbuf"
+            }
+          ]
+        }
+      ],
+      "natural_backedges": [
+        {
+          "from": "b7",
+          "to": "b3",
+          "blocks": [
+            "b3",
+            "b4",
+            "b7"
+          ]
+        }
+      ],
+      "join_sites": [
+        {
+          "block": "b3",
+          "types": [
+            "readbuf",
+            "mutbuf",
+            "u64",
+            "u64",
+            "u64",
+            "u64"
+          ],
+          "predecessors": [
+            {
+              "block": "b2",
+              "arm": "jump",
+              "args": [
+                "v17",
+                "v18",
+                "v20",
+                "v23",
+                "v24",
+                "v25"
+              ]
+            },
+            {
+              "block": "b7",
+              "arm": "jump",
+              "args": [
+                "v64",
+                "v65",
+                "v67",
+                "v68",
+                "v69",
+                "v73"
+              ]
+            }
+          ]
+        }
+      ],
+      "call_type_order": [
+        {
+          "block": "b2",
+          "line": 9810,
+          "callee": "f39",
+          "argument_types": [
+            "mutbuf",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f112:arg1:mutbuf"
+            ],
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b2",
+          "line": 9811,
+          "callee": "f39",
+          "argument_types": [
+            "mutbuf",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f112:arg1:mutbuf"
+            ],
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        }
+      ],
+      "direct_resource_access_counts": {
+        "readbuf_loads": 2,
+        "mutbuf_loads": 2,
+        "mutbuf_stores": 0
+      },
+      "resource_result_operations": 0
+    },
+    {
+      "function": "f113",
+      "source_span": {
+        "first_line": 9839,
+        "last_line": 9875,
+        "byte_offset": 404079,
+        "bytes": 1589,
+        "sha256": "ba48d822a4bb1bdfde20ffbaa03df4733764e01476d9632fcc25c6e4096693d0",
+        "content": "fn f113(v0:readbuf,v1:mutbuf,v2:u64,v3:u64,v4:u64) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:readbuf,v1:mutbuf,v2:u64,v3:u64,v4:u64)\n  v5:u64 = const() {\"value\":0}\n  v6:bool = compare.eq(v4,v5)\n  branch v6 b1(v0,v1) b2(v0,v1,v2,v3,v4,v5)\nblock b1(v7:readbuf,v8:mutbuf)\n  v21:u64 = const() {\"value\":0}\n  ret(v21)\nblock b2(v14:readbuf,v15:mutbuf,v16:u64,v17:u64,v18:u64,v19:u64)\n  v22:u64 = const() {\"value\":472}\n  v23:u64 = call(v15,v22) {\"function\":\"f39\"}\n  jump b3(v14,v15,v16,v17,v18,v19,v23)\nblock b3(v24:readbuf,v25:mutbuf,v26:u64,v27:u64,v28:u64,v29:u64,v31:u64)\n  v32:bool = compare.lt(v29,v28)\n  branch v32 b4(v24,v25,v26,v27,v28,v29,v31) b5(v24,v25,v28)\nblock b4(v33:readbuf,v34:mutbuf,v35:u64,v36:u64,v37:u64,v38:u64,v40:u64)\n  v49:u64 = int.mul.wrap(v38,v36)\n  v50:u64 = int.add.wrap(v35,v49)\n  v51:u64 = const() {\"value\":16}\n  v52:u64 = int.add.wrap(v50,v51)\n  v53:u64 = call(v34,v52) {\"function\":\"f39\"}\n  v54:bool = compare.eq(v53,v40)\n  branch v54 b6(v33,v34,v35,v36,v37,v38,v50,v40) b10(v33,v34,v35,v36,v37,v38,v40)\nblock b5(v41:readbuf,v42:mutbuf,v45:u64)\n  ret(v45)\nblock b6(v55:readbuf,v56:mutbuf,v57:u64,v58:u64,v59:u64,v60:u64,v61:u64,v62:u64)\n  v71:u64 = call(v55,v56,v61) {\"function\":\"f112\"}\n  v72:u64 = const() {\"value\":1}\n  v73:bool = compare.eq(v71,v72)\n  branch v73 b8(v55,v56,v60) b10(v55,v56,v57,v58,v59,v60,v62)\nblock b8(v74:readbuf,v75:mutbuf,v79:u64)\n  ret(v79)\nblock b10(v90:readbuf,v91:mutbuf,v92:u64,v93:u64,v94:u64,v95:u64,v97:u64)\n  v98:u64 = const() {\"value\":1}\n  v99:u64 = int.add.wrap(v95,v98)\n  jump b3(v90,v91,v92,v93,v94,v99,v97)\nend\n"
+      },
+      "signature": {
+        "parameters": [
+          {
+            "name": "v0",
+            "type": "readbuf"
+          },
+          {
+            "name": "v1",
+            "type": "mutbuf"
+          },
+          {
+            "name": "v2",
+            "type": "u64"
+          },
+          {
+            "name": "v3",
+            "type": "u64"
+          },
+          {
+            "name": "v4",
+            "type": "u64"
+          }
+        ],
+        "returns": [
+          "u64"
+        ],
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "effect_mask": 14,
+        "entry": "b0"
+      },
+      "counts": {
+        "blocks": 9,
+        "ops": 17,
+        "terminators": {
+          "branch": 4,
+          "ret": 3,
+          "jump": 2
+        },
+        "opcodes": {
+          "const": 6,
+          "compare.eq": 3,
+          "call": 3,
+          "compare.lt": 1,
+          "int.mul.wrap": 1,
+          "int.add.wrap": 3
+        },
+        "calls": {
+          "f39": 2,
+          "f112": 1
+        },
+        "max_block_params": 8,
+        "max_ssa_number": 99
+      },
+      "blocks": [
+        {
+          "id": "b0",
+          "source_line": 9840,
+          "parameters": [
+            {
+              "name": "v0",
+              "type": "readbuf"
+            },
+            {
+              "name": "v1",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v2",
+              "type": "u64"
+            },
+            {
+              "name": "v3",
+              "type": "u64"
+            },
+            {
+              "name": "v4",
+              "type": "u64"
+            }
+          ],
+          "op_count": 2,
+          "terminator": {
+            "op": "branch",
+            "cond": "v6",
+            "edges": [
+              {
+                "arm": "then",
+                "target": "b1",
+                "args": [
+                  "v0",
+                  "v1"
+                ]
+              },
+              {
+                "arm": "else",
+                "target": "b2",
+                "args": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v3",
+                  "v4",
+                  "v5"
+                ]
+              }
+            ],
+            "line": 9843
+          },
+          "resource_origins": [
+            {
+              "value": "v0",
+              "type": "readbuf",
+              "original_formal": "f113:arg0:readbuf"
+            },
+            {
+              "value": "v1",
+              "type": "mutbuf",
+              "original_formal": "f113:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b1",
+          "source_line": 9844,
+          "parameters": [
+            {
+              "name": "v7",
+              "type": "readbuf"
+            },
+            {
+              "name": "v8",
+              "type": "mutbuf"
+            }
+          ],
+          "op_count": 1,
+          "terminator": {
+            "op": "ret",
+            "values": [
+              "v21"
+            ],
+            "line": 9846
+          },
+          "resource_origins": [
+            {
+              "value": "v7",
+              "type": "readbuf",
+              "original_formal": "f113:arg0:readbuf"
+            },
+            {
+              "value": "v8",
+              "type": "mutbuf",
+              "original_formal": "f113:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b2",
+          "source_line": 9847,
+          "parameters": [
+            {
+              "name": "v14",
+              "type": "readbuf"
+            },
+            {
+              "name": "v15",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v16",
+              "type": "u64"
+            },
+            {
+              "name": "v17",
+              "type": "u64"
+            },
+            {
+              "name": "v18",
+              "type": "u64"
+            },
+            {
+              "name": "v19",
+              "type": "u64"
+            }
+          ],
+          "op_count": 2,
+          "terminator": {
+            "op": "jump",
+            "edges": [
+              {
+                "target": "b3",
+                "args": [
+                  "v14",
+                  "v15",
+                  "v16",
+                  "v17",
+                  "v18",
+                  "v19",
+                  "v23"
+                ]
+              }
+            ],
+            "line": 9850
+          },
+          "resource_origins": [
+            {
+              "value": "v14",
+              "type": "readbuf",
+              "original_formal": "f113:arg0:readbuf"
+            },
+            {
+              "value": "v15",
+              "type": "mutbuf",
+              "original_formal": "f113:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b3",
+          "source_line": 9851,
+          "parameters": [
+            {
+              "name": "v24",
+              "type": "readbuf"
+            },
+            {
+              "name": "v25",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v26",
+              "type": "u64"
+            },
+            {
+              "name": "v27",
+              "type": "u64"
+            },
+            {
+              "name": "v28",
+              "type": "u64"
+            },
+            {
+              "name": "v29",
+              "type": "u64"
+            },
+            {
+              "name": "v31",
+              "type": "u64"
+            }
+          ],
+          "op_count": 1,
+          "terminator": {
+            "op": "branch",
+            "cond": "v32",
+            "edges": [
+              {
+                "arm": "then",
+                "target": "b4",
+                "args": [
+                  "v24",
+                  "v25",
+                  "v26",
+                  "v27",
+                  "v28",
+                  "v29",
+                  "v31"
+                ]
+              },
+              {
+                "arm": "else",
+                "target": "b5",
+                "args": [
+                  "v24",
+                  "v25",
+                  "v28"
+                ]
+              }
+            ],
+            "line": 9853
+          },
+          "resource_origins": [
+            {
+              "value": "v24",
+              "type": "readbuf",
+              "original_formal": "f113:arg0:readbuf"
+            },
+            {
+              "value": "v25",
+              "type": "mutbuf",
+              "original_formal": "f113:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b4",
+          "source_line": 9854,
+          "parameters": [
+            {
+              "name": "v33",
+              "type": "readbuf"
+            },
+            {
+              "name": "v34",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v35",
+              "type": "u64"
+            },
+            {
+              "name": "v36",
+              "type": "u64"
+            },
+            {
+              "name": "v37",
+              "type": "u64"
+            },
+            {
+              "name": "v38",
+              "type": "u64"
+            },
+            {
+              "name": "v40",
+              "type": "u64"
+            }
+          ],
+          "op_count": 6,
+          "terminator": {
+            "op": "branch",
+            "cond": "v54",
+            "edges": [
+              {
+                "arm": "then",
+                "target": "b6",
+                "args": [
+                  "v33",
+                  "v34",
+                  "v35",
+                  "v36",
+                  "v37",
+                  "v38",
+                  "v50",
+                  "v40"
+                ]
+              },
+              {
+                "arm": "else",
+                "target": "b10",
+                "args": [
+                  "v33",
+                  "v34",
+                  "v35",
+                  "v36",
+                  "v37",
+                  "v38",
+                  "v40"
+                ]
+              }
+            ],
+            "line": 9861
+          },
+          "resource_origins": [
+            {
+              "value": "v33",
+              "type": "readbuf",
+              "original_formal": "f113:arg0:readbuf"
+            },
+            {
+              "value": "v34",
+              "type": "mutbuf",
+              "original_formal": "f113:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b5",
+          "source_line": 9862,
+          "parameters": [
+            {
+              "name": "v41",
+              "type": "readbuf"
+            },
+            {
+              "name": "v42",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v45",
+              "type": "u64"
+            }
+          ],
+          "op_count": 0,
+          "terminator": {
+            "op": "ret",
+            "values": [
+              "v45"
+            ],
+            "line": 9863
+          },
+          "resource_origins": [
+            {
+              "value": "v41",
+              "type": "readbuf",
+              "original_formal": "f113:arg0:readbuf"
+            },
+            {
+              "value": "v42",
+              "type": "mutbuf",
+              "original_formal": "f113:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b6",
+          "source_line": 9864,
+          "parameters": [
+            {
+              "name": "v55",
+              "type": "readbuf"
+            },
+            {
+              "name": "v56",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v57",
+              "type": "u64"
+            },
+            {
+              "name": "v58",
+              "type": "u64"
+            },
+            {
+              "name": "v59",
+              "type": "u64"
+            },
+            {
+              "name": "v60",
+              "type": "u64"
+            },
+            {
+              "name": "v61",
+              "type": "u64"
+            },
+            {
+              "name": "v62",
+              "type": "u64"
+            }
+          ],
+          "op_count": 3,
+          "terminator": {
+            "op": "branch",
+            "cond": "v73",
+            "edges": [
+              {
+                "arm": "then",
+                "target": "b8",
+                "args": [
+                  "v55",
+                  "v56",
+                  "v60"
+                ]
+              },
+              {
+                "arm": "else",
+                "target": "b10",
+                "args": [
+                  "v55",
+                  "v56",
+                  "v57",
+                  "v58",
+                  "v59",
+                  "v60",
+                  "v62"
+                ]
+              }
+            ],
+            "line": 9868
+          },
+          "resource_origins": [
+            {
+              "value": "v55",
+              "type": "readbuf",
+              "original_formal": "f113:arg0:readbuf"
+            },
+            {
+              "value": "v56",
+              "type": "mutbuf",
+              "original_formal": "f113:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b8",
+          "source_line": 9869,
+          "parameters": [
+            {
+              "name": "v74",
+              "type": "readbuf"
+            },
+            {
+              "name": "v75",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v79",
+              "type": "u64"
+            }
+          ],
+          "op_count": 0,
+          "terminator": {
+            "op": "ret",
+            "values": [
+              "v79"
+            ],
+            "line": 9870
+          },
+          "resource_origins": [
+            {
+              "value": "v74",
+              "type": "readbuf",
+              "original_formal": "f113:arg0:readbuf"
+            },
+            {
+              "value": "v75",
+              "type": "mutbuf",
+              "original_formal": "f113:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b10",
+          "source_line": 9871,
+          "parameters": [
+            {
+              "name": "v90",
+              "type": "readbuf"
+            },
+            {
+              "name": "v91",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v92",
+              "type": "u64"
+            },
+            {
+              "name": "v93",
+              "type": "u64"
+            },
+            {
+              "name": "v94",
+              "type": "u64"
+            },
+            {
+              "name": "v95",
+              "type": "u64"
+            },
+            {
+              "name": "v97",
+              "type": "u64"
+            }
+          ],
+          "op_count": 2,
+          "terminator": {
+            "op": "jump",
+            "edges": [
+              {
+                "target": "b3",
+                "args": [
+                  "v90",
+                  "v91",
+                  "v92",
+                  "v93",
+                  "v94",
+                  "v99",
+                  "v97"
+                ]
+              }
+            ],
+            "line": 9874
+          },
+          "resource_origins": [
+            {
+              "value": "v90",
+              "type": "readbuf",
+              "original_formal": "f113:arg0:readbuf"
+            },
+            {
+              "value": "v91",
+              "type": "mutbuf",
+              "original_formal": "f113:arg1:mutbuf"
+            }
+          ]
+        }
+      ],
+      "natural_backedges": [
+        {
+          "from": "b10",
+          "to": "b3",
+          "blocks": [
+            "b3",
+            "b4",
+            "b6",
+            "b10"
+          ]
+        }
+      ],
+      "join_sites": [
+        {
+          "block": "b3",
+          "types": [
+            "readbuf",
+            "mutbuf",
+            "u64",
+            "u64",
+            "u64",
+            "u64",
+            "u64"
+          ],
+          "predecessors": [
+            {
+              "block": "b2",
+              "arm": "jump",
+              "args": [
+                "v14",
+                "v15",
+                "v16",
+                "v17",
+                "v18",
+                "v19",
+                "v23"
+              ]
+            },
+            {
+              "block": "b10",
+              "arm": "jump",
+              "args": [
+                "v90",
+                "v91",
+                "v92",
+                "v93",
+                "v94",
+                "v99",
+                "v97"
+              ]
+            }
+          ]
+        },
+        {
+          "block": "b10",
+          "types": [
+            "readbuf",
+            "mutbuf",
+            "u64",
+            "u64",
+            "u64",
+            "u64",
+            "u64"
+          ],
+          "predecessors": [
+            {
+              "block": "b4",
+              "arm": "else",
+              "args": [
+                "v33",
+                "v34",
+                "v35",
+                "v36",
+                "v37",
+                "v38",
+                "v40"
+              ]
+            },
+            {
+              "block": "b6",
+              "arm": "else",
+              "args": [
+                "v55",
+                "v56",
+                "v57",
+                "v58",
+                "v59",
+                "v60",
+                "v62"
+              ]
+            }
+          ]
+        }
+      ],
+      "call_type_order": [
+        {
+          "block": "b2",
+          "line": 9849,
+          "callee": "f39",
+          "argument_types": [
+            "mutbuf",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f113:arg1:mutbuf"
+            ],
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b4",
+          "line": 9859,
+          "callee": "f39",
+          "argument_types": [
+            "mutbuf",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f113:arg1:mutbuf"
+            ],
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b6",
+          "line": 9865,
+          "callee": "f112",
+          "argument_types": [
+            "readbuf",
+            "mutbuf",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f113:arg0:readbuf"
+            ],
+            [
+              "f113:arg1:mutbuf"
+            ],
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        }
+      ],
+      "direct_resource_access_counts": {
+        "readbuf_loads": 0,
+        "mutbuf_loads": 0,
+        "mutbuf_stores": 0
+      },
+      "resource_result_operations": 0
+    },
+    {
+      "function": "f121",
+      "source_span": {
+        "first_line": 10628,
+        "last_line": 10772,
+        "byte_offset": 435712,
+        "bytes": 5668,
+        "sha256": "36161d46dc67382be4d54b9f01dab04cc5ad30f7fdd5c3ee8bb3a26605f86cf4",
+        "content": "fn f121(v0:readbuf,v1:mutbuf) -> (u64) effects(read,write,trap) entry(b0)\nblock b0(v0:readbuf,v1:mutbuf)\n  v2:u64 = const() {\"value\":0}\n  v3:u64 = const() {\"value\":640}\n  v4:u64 = call(v1,v3) {\"function\":\"f37\"}\n  v5:bool = compare.eq(v4,v2)\n  branch v5 b2(v0,v1,v2,v5) b1(v0,v1,v2)\nblock b1(v6:readbuf,v7:mutbuf,v8:u64)\n  v22:u64 = const() {\"value\":432}\n  v23:usize = int.cast(v22) {\"mode\":\"wrap\"}\n  v24:u8 = buffer.load(v7,v23)\n  v25:u64 = int.cast(v24) {\"mode\":\"wrap\"}\n  v26:u64 = const() {\"value\":1}\n  v27:bool = compare.eq(v25,v26)\n  jump b2(v6,v7,v8,v27)\nblock b2(v14:readbuf,v15:mutbuf,v16:u64,v21:bool)\n  branch v21 b3(v14,v15) b5(v14,v15,v16)\nblock b3(v28:readbuf,v29:mutbuf)\n  v42:u64 = const() {\"value\":0}\n  ret(v42)\nblock b5(v43:readbuf,v44:mutbuf,v45:u64)\n  v50:u64 = const() {\"value\":648}\n  v51:u64 = call(v44,v50) {\"function\":\"f37\"}\n  v52:bool = compare.lt(v45,v51)\n  branch v52 b6(v43,v44,v45) b7(v43,v44)\nblock b6(v53:readbuf,v54:mutbuf,v55:u64)\n  v67:u64 = const() {\"value\":1010448}\n  v68:u64 = const() {\"value\":48}\n  v69:u64 = int.mul.wrap(v55,v68)\n  v70:u64 = int.add.wrap(v67,v69)\n  v71:u64 = const() {\"value\":456}\n  v72:u64 = call(v54,v70) {\"function\":\"f37\"}\n  v73:u64 = call(v54,v71,v72) {\"function\":\"f36\"}\n  v74:u64 = const() {\"value\":464}\n  v75:u64 = const() {\"value\":8}\n  v76:u64 = int.add.wrap(v70,v75)\n  v77:u64 = call(v54,v76) {\"function\":\"f37\"}\n  v78:u64 = call(v54,v74,v77) {\"function\":\"f36\"}\n  v79:u64 = const() {\"value\":472}\n  v80:u64 = const() {\"value\":16}\n  v81:u64 = int.add.wrap(v70,v80)\n  v82:u64 = call(v54,v81) {\"function\":\"f37\"}\n  v83:u64 = call(v54,v79,v82) {\"function\":\"f36\"}\n  v84:u64 = const() {\"value\":4096}\n  v85:u64 = const() {\"value\":240}\n  v86:u64 = int.add.wrap(v84,v85)\n  v87:u64 = const() {\"value\":320}\n  v88:u64 = const() {\"value\":64}\n  v89:usize = int.cast(v88) {\"mode\":\"wrap\"}\n  v90:u8 = buffer.load(v54,v89)\n  v91:u64 = int.cast(v90) {\"mode\":\"wrap\"}\n  v92:u64 = call(v53,v54,v86,v87,v91) {\"function\":\"f113\"}\n  v93:u8 = buffer.load(v54,v89)\n  v94:u64 = int.cast(v93) {\"mode\":\"wrap\"}\n  v95:bool = compare.eq(v92,v94)\n  branch v95 b8(v53,v54) b9(v53,v54,v55,v70,v92)\nblock b7(v60:readbuf,v61:mutbuf)\n  v267:u64 = const() {\"value\":0}\n  ret(v267)\nblock b8(v96:readbuf,v97:mutbuf)\n  v110:u64 = const() {\"value\":68}\n  v111:u64 = call(v97,v110) {\"function\":\"f35\"}\n  ret(v111)\nblock b9(v103:readbuf,v104:mutbuf,v105:u64,v106:u64,v107:u64)\n  v112:u64 = const() {\"value\":24}\n  v113:u64 = int.add.wrap(v106,v112)\n  v114:u64 = call(v104,v113,v107) {\"function\":\"f36\"}\n  v115:u64 = const() {\"value\":4096}\n  v116:u64 = const() {\"value\":320}\n  v117:u64 = int.mul.wrap(v107,v116)\n  v118:u64 = int.add.wrap(v115,v117)\n  v119:u64 = const() {\"value\":184}\n  v120:u64 = int.add.wrap(v118,v119)\n  v121:u64 = call(v104,v120) {\"function\":\"f37\"}\n  v122:u64 = const() {\"value\":1}\n  v123:bool = compare.gt(v121,v122)\n  branch v123 b10(v103,v104) b11(v103,v104,v105,v118)\nblock b10(v124:readbuf,v125:mutbuf)\n  v138:u64 = const() {\"value\":68}\n  v139:u64 = call(v125,v138) {\"function\":\"f35\"}\n  ret(v139)\nblock b11(v131:readbuf,v132:mutbuf,v133:u64,v136:u64)\n  v140:u64 = const() {\"value\":184}\n  v141:u64 = int.add.wrap(v136,v140)\n  v142:u64 = call(v132,v141) {\"function\":\"f37\"}\n  v143:u64 = const() {\"value\":1}\n  v144:bool = compare.eq(v142,v143)\n  branch v144 b12(v131,v132,v133,v136) b16(v131,v132,v133,v136)\nblock b12(v145:readbuf,v146:mutbuf,v147:u64,v150:u64)\n  v159:u64 = const() {\"value\":32}\n  v160:u64 = int.add.wrap(v150,v159)\n  v161:u64 = call(v146,v160) {\"function\":\"f37\"}\n  v162:u64 = call(v161) {\"function\":\"f98\"}\n  v163:u64 = const() {\"value\":0}\n  v164:bool = compare.eq(v162,v163)\n  branch v164 b14(v145,v146) b16(v145,v146,v147,v150)\nblock b14(v165:readbuf,v166:mutbuf)\n  v179:u64 = const() {\"value\":68}\n  v180:u64 = call(v166,v179) {\"function\":\"f35\"}\n  ret(v180)\nblock b16(v181:readbuf,v182:mutbuf,v183:u64,v186:u64)\n  v188:u64 = const() {\"value\":0}\n  jump b17(v181,v182,v183,v186,v188)\nblock b17(v189:readbuf,v190:mutbuf,v191:u64,v194:u64,v195:u64)\n  v196:u64 = const() {\"value\":24}\n  v197:u64 = int.add.wrap(v194,v196)\n  v198:u64 = call(v190,v197) {\"function\":\"f37\"}\n  v199:bool = compare.lt(v195,v198)\n  branch v199 b18(v189,v190,v191,v194,v195) b19(v189,v190,v191)\nblock b18(v200:readbuf,v201:mutbuf,v202:u64,v205:u64,v206:u64)\n  v214:u64 = const() {\"value\":48}\n  v215:u64 = int.add.wrap(v205,v214)\n  v216:u64 = const() {\"value\":8}\n  v217:u64 = int.mul.wrap(v206,v216)\n  v218:u64 = int.add.wrap(v215,v217)\n  v219:u64 = call(v201,v218) {\"function\":\"f37\"}\n  v220:u64 = call(v219) {\"function\":\"f98\"}\n  v221:u64 = const() {\"value\":0}\n  v222:bool = compare.eq(v220,v221)\n  branch v222 b21(v200,v201,v202,v205,v206,v222) b20(v200,v201,v202,v205,v206)\nblock b19(v207:readbuf,v208:mutbuf,v209:u64)\n  v265:u64 = const() {\"value\":1}\n  v266:u64 = int.add.wrap(v209,v265)\n  jump b5(v207,v208,v266)\nblock b20(v223:readbuf,v224:mutbuf,v225:u64,v228:u64,v229:u64)\n  v239:u64 = const() {\"value\":48}\n  v240:u64 = int.add.wrap(v228,v239)\n  v241:u64 = const() {\"value\":8}\n  v242:u64 = int.mul.wrap(v229,v241)\n  v243:u64 = int.add.wrap(v240,v242)\n  v244:u64 = call(v224,v243) {\"function\":\"f37\"}\n  v245:u64 = const() {\"value\":16}\n  v246:bool = compare.eq(v244,v245)\n  jump b21(v223,v224,v225,v228,v229,v246)\nblock b21(v231:readbuf,v232:mutbuf,v233:u64,v236:u64,v237:u64,v238:bool)\n  branch v238 b22(v231,v232) b23(v231,v232,v233,v236,v237)\nblock b22(v247:readbuf,v248:mutbuf)\n  v261:u64 = const() {\"value\":68}\n  v262:u64 = call(v248,v261) {\"function\":\"f35\"}\n  ret(v262)\nblock b23(v254:readbuf,v255:mutbuf,v256:u64,v259:u64,v260:u64)\n  v263:u64 = const() {\"value\":1}\n  v264:u64 = int.add.wrap(v260,v263)\n  jump b17(v254,v255,v256,v259,v264)\nend\n"
+      },
+      "signature": {
+        "parameters": [
+          {
+            "name": "v0",
+            "type": "readbuf"
+          },
+          {
+            "name": "v1",
+            "type": "mutbuf"
+          }
+        ],
+        "returns": [
+          "u64"
+        ],
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "effect_mask": 14,
+        "entry": "b0"
+      },
+      "counts": {
+        "blocks": 21,
+        "ops": 101,
+        "terminators": {
+          "branch": 10,
+          "jump": 5,
+          "ret": 6
+        },
+        "opcodes": {
+          "const": 41,
+          "call": 22,
+          "compare.eq": 7,
+          "int.cast": 5,
+          "buffer.load": 3,
+          "compare.lt": 2,
+          "int.mul.wrap": 4,
+          "int.add.wrap": 16,
+          "compare.gt": 1
+        },
+        "calls": {
+          "f37": 11,
+          "f36": 4,
+          "f113": 1,
+          "f35": 4,
+          "f98": 2
+        },
+        "max_block_params": 6,
+        "max_ssa_number": 267
+      },
+      "blocks": [
+        {
+          "id": "b0",
+          "source_line": 10629,
+          "parameters": [
+            {
+              "name": "v0",
+              "type": "readbuf"
+            },
+            {
+              "name": "v1",
+              "type": "mutbuf"
+            }
+          ],
+          "op_count": 4,
+          "terminator": {
+            "op": "branch",
+            "cond": "v5",
+            "edges": [
+              {
+                "arm": "then",
+                "target": "b2",
+                "args": [
+                  "v0",
+                  "v1",
+                  "v2",
+                  "v5"
+                ]
+              },
+              {
+                "arm": "else",
+                "target": "b1",
+                "args": [
+                  "v0",
+                  "v1",
+                  "v2"
+                ]
+              }
+            ],
+            "line": 10634
+          },
+          "resource_origins": [
+            {
+              "value": "v0",
+              "type": "readbuf",
+              "original_formal": "f121:arg0:readbuf"
+            },
+            {
+              "value": "v1",
+              "type": "mutbuf",
+              "original_formal": "f121:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b1",
+          "source_line": 10635,
+          "parameters": [
+            {
+              "name": "v6",
+              "type": "readbuf"
+            },
+            {
+              "name": "v7",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v8",
+              "type": "u64"
+            }
+          ],
+          "op_count": 6,
+          "terminator": {
+            "op": "jump",
+            "edges": [
+              {
+                "target": "b2",
+                "args": [
+                  "v6",
+                  "v7",
+                  "v8",
+                  "v27"
+                ]
+              }
+            ],
+            "line": 10642
+          },
+          "resource_origins": [
+            {
+              "value": "v6",
+              "type": "readbuf",
+              "original_formal": "f121:arg0:readbuf"
+            },
+            {
+              "value": "v7",
+              "type": "mutbuf",
+              "original_formal": "f121:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b2",
+          "source_line": 10643,
+          "parameters": [
+            {
+              "name": "v14",
+              "type": "readbuf"
+            },
+            {
+              "name": "v15",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v16",
+              "type": "u64"
+            },
+            {
+              "name": "v21",
+              "type": "bool"
+            }
+          ],
+          "op_count": 0,
+          "terminator": {
+            "op": "branch",
+            "cond": "v21",
+            "edges": [
+              {
+                "arm": "then",
+                "target": "b3",
+                "args": [
+                  "v14",
+                  "v15"
+                ]
+              },
+              {
+                "arm": "else",
+                "target": "b5",
+                "args": [
+                  "v14",
+                  "v15",
+                  "v16"
+                ]
+              }
+            ],
+            "line": 10644
+          },
+          "resource_origins": [
+            {
+              "value": "v14",
+              "type": "readbuf",
+              "original_formal": "f121:arg0:readbuf"
+            },
+            {
+              "value": "v15",
+              "type": "mutbuf",
+              "original_formal": "f121:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b3",
+          "source_line": 10645,
+          "parameters": [
+            {
+              "name": "v28",
+              "type": "readbuf"
+            },
+            {
+              "name": "v29",
+              "type": "mutbuf"
+            }
+          ],
+          "op_count": 1,
+          "terminator": {
+            "op": "ret",
+            "values": [
+              "v42"
+            ],
+            "line": 10647
+          },
+          "resource_origins": [
+            {
+              "value": "v28",
+              "type": "readbuf",
+              "original_formal": "f121:arg0:readbuf"
+            },
+            {
+              "value": "v29",
+              "type": "mutbuf",
+              "original_formal": "f121:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b5",
+          "source_line": 10648,
+          "parameters": [
+            {
+              "name": "v43",
+              "type": "readbuf"
+            },
+            {
+              "name": "v44",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v45",
+              "type": "u64"
+            }
+          ],
+          "op_count": 3,
+          "terminator": {
+            "op": "branch",
+            "cond": "v52",
+            "edges": [
+              {
+                "arm": "then",
+                "target": "b6",
+                "args": [
+                  "v43",
+                  "v44",
+                  "v45"
+                ]
+              },
+              {
+                "arm": "else",
+                "target": "b7",
+                "args": [
+                  "v43",
+                  "v44"
+                ]
+              }
+            ],
+            "line": 10652
+          },
+          "resource_origins": [
+            {
+              "value": "v43",
+              "type": "readbuf",
+              "original_formal": "f121:arg0:readbuf"
+            },
+            {
+              "value": "v44",
+              "type": "mutbuf",
+              "original_formal": "f121:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b6",
+          "source_line": 10653,
+          "parameters": [
+            {
+              "name": "v53",
+              "type": "readbuf"
+            },
+            {
+              "name": "v54",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v55",
+              "type": "u64"
+            }
+          ],
+          "op_count": 29,
+          "terminator": {
+            "op": "branch",
+            "cond": "v95",
+            "edges": [
+              {
+                "arm": "then",
+                "target": "b8",
+                "args": [
+                  "v53",
+                  "v54"
+                ]
+              },
+              {
+                "arm": "else",
+                "target": "b9",
+                "args": [
+                  "v53",
+                  "v54",
+                  "v55",
+                  "v70",
+                  "v92"
+                ]
+              }
+            ],
+            "line": 10683
+          },
+          "resource_origins": [
+            {
+              "value": "v53",
+              "type": "readbuf",
+              "original_formal": "f121:arg0:readbuf"
+            },
+            {
+              "value": "v54",
+              "type": "mutbuf",
+              "original_formal": "f121:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b7",
+          "source_line": 10684,
+          "parameters": [
+            {
+              "name": "v60",
+              "type": "readbuf"
+            },
+            {
+              "name": "v61",
+              "type": "mutbuf"
+            }
+          ],
+          "op_count": 1,
+          "terminator": {
+            "op": "ret",
+            "values": [
+              "v267"
+            ],
+            "line": 10686
+          },
+          "resource_origins": [
+            {
+              "value": "v60",
+              "type": "readbuf",
+              "original_formal": "f121:arg0:readbuf"
+            },
+            {
+              "value": "v61",
+              "type": "mutbuf",
+              "original_formal": "f121:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b8",
+          "source_line": 10687,
+          "parameters": [
+            {
+              "name": "v96",
+              "type": "readbuf"
+            },
+            {
+              "name": "v97",
+              "type": "mutbuf"
+            }
+          ],
+          "op_count": 2,
+          "terminator": {
+            "op": "ret",
+            "values": [
+              "v111"
+            ],
+            "line": 10690
+          },
+          "resource_origins": [
+            {
+              "value": "v96",
+              "type": "readbuf",
+              "original_formal": "f121:arg0:readbuf"
+            },
+            {
+              "value": "v97",
+              "type": "mutbuf",
+              "original_formal": "f121:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b9",
+          "source_line": 10691,
+          "parameters": [
+            {
+              "name": "v103",
+              "type": "readbuf"
+            },
+            {
+              "name": "v104",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v105",
+              "type": "u64"
+            },
+            {
+              "name": "v106",
+              "type": "u64"
+            },
+            {
+              "name": "v107",
+              "type": "u64"
+            }
+          ],
+          "op_count": 12,
+          "terminator": {
+            "op": "branch",
+            "cond": "v123",
+            "edges": [
+              {
+                "arm": "then",
+                "target": "b10",
+                "args": [
+                  "v103",
+                  "v104"
+                ]
+              },
+              {
+                "arm": "else",
+                "target": "b11",
+                "args": [
+                  "v103",
+                  "v104",
+                  "v105",
+                  "v118"
+                ]
+              }
+            ],
+            "line": 10704
+          },
+          "resource_origins": [
+            {
+              "value": "v103",
+              "type": "readbuf",
+              "original_formal": "f121:arg0:readbuf"
+            },
+            {
+              "value": "v104",
+              "type": "mutbuf",
+              "original_formal": "f121:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b10",
+          "source_line": 10705,
+          "parameters": [
+            {
+              "name": "v124",
+              "type": "readbuf"
+            },
+            {
+              "name": "v125",
+              "type": "mutbuf"
+            }
+          ],
+          "op_count": 2,
+          "terminator": {
+            "op": "ret",
+            "values": [
+              "v139"
+            ],
+            "line": 10708
+          },
+          "resource_origins": [
+            {
+              "value": "v124",
+              "type": "readbuf",
+              "original_formal": "f121:arg0:readbuf"
+            },
+            {
+              "value": "v125",
+              "type": "mutbuf",
+              "original_formal": "f121:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b11",
+          "source_line": 10709,
+          "parameters": [
+            {
+              "name": "v131",
+              "type": "readbuf"
+            },
+            {
+              "name": "v132",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v133",
+              "type": "u64"
+            },
+            {
+              "name": "v136",
+              "type": "u64"
+            }
+          ],
+          "op_count": 5,
+          "terminator": {
+            "op": "branch",
+            "cond": "v144",
+            "edges": [
+              {
+                "arm": "then",
+                "target": "b12",
+                "args": [
+                  "v131",
+                  "v132",
+                  "v133",
+                  "v136"
+                ]
+              },
+              {
+                "arm": "else",
+                "target": "b16",
+                "args": [
+                  "v131",
+                  "v132",
+                  "v133",
+                  "v136"
+                ]
+              }
+            ],
+            "line": 10715
+          },
+          "resource_origins": [
+            {
+              "value": "v131",
+              "type": "readbuf",
+              "original_formal": "f121:arg0:readbuf"
+            },
+            {
+              "value": "v132",
+              "type": "mutbuf",
+              "original_formal": "f121:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b12",
+          "source_line": 10716,
+          "parameters": [
+            {
+              "name": "v145",
+              "type": "readbuf"
+            },
+            {
+              "name": "v146",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v147",
+              "type": "u64"
+            },
+            {
+              "name": "v150",
+              "type": "u64"
+            }
+          ],
+          "op_count": 6,
+          "terminator": {
+            "op": "branch",
+            "cond": "v164",
+            "edges": [
+              {
+                "arm": "then",
+                "target": "b14",
+                "args": [
+                  "v145",
+                  "v146"
+                ]
+              },
+              {
+                "arm": "else",
+                "target": "b16",
+                "args": [
+                  "v145",
+                  "v146",
+                  "v147",
+                  "v150"
+                ]
+              }
+            ],
+            "line": 10723
+          },
+          "resource_origins": [
+            {
+              "value": "v145",
+              "type": "readbuf",
+              "original_formal": "f121:arg0:readbuf"
+            },
+            {
+              "value": "v146",
+              "type": "mutbuf",
+              "original_formal": "f121:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b14",
+          "source_line": 10724,
+          "parameters": [
+            {
+              "name": "v165",
+              "type": "readbuf"
+            },
+            {
+              "name": "v166",
+              "type": "mutbuf"
+            }
+          ],
+          "op_count": 2,
+          "terminator": {
+            "op": "ret",
+            "values": [
+              "v180"
+            ],
+            "line": 10727
+          },
+          "resource_origins": [
+            {
+              "value": "v165",
+              "type": "readbuf",
+              "original_formal": "f121:arg0:readbuf"
+            },
+            {
+              "value": "v166",
+              "type": "mutbuf",
+              "original_formal": "f121:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b16",
+          "source_line": 10728,
+          "parameters": [
+            {
+              "name": "v181",
+              "type": "readbuf"
+            },
+            {
+              "name": "v182",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v183",
+              "type": "u64"
+            },
+            {
+              "name": "v186",
+              "type": "u64"
+            }
+          ],
+          "op_count": 1,
+          "terminator": {
+            "op": "jump",
+            "edges": [
+              {
+                "target": "b17",
+                "args": [
+                  "v181",
+                  "v182",
+                  "v183",
+                  "v186",
+                  "v188"
+                ]
+              }
+            ],
+            "line": 10730
+          },
+          "resource_origins": [
+            {
+              "value": "v181",
+              "type": "readbuf",
+              "original_formal": "f121:arg0:readbuf"
+            },
+            {
+              "value": "v182",
+              "type": "mutbuf",
+              "original_formal": "f121:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b17",
+          "source_line": 10731,
+          "parameters": [
+            {
+              "name": "v189",
+              "type": "readbuf"
+            },
+            {
+              "name": "v190",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v191",
+              "type": "u64"
+            },
+            {
+              "name": "v194",
+              "type": "u64"
+            },
+            {
+              "name": "v195",
+              "type": "u64"
+            }
+          ],
+          "op_count": 4,
+          "terminator": {
+            "op": "branch",
+            "cond": "v199",
+            "edges": [
+              {
+                "arm": "then",
+                "target": "b18",
+                "args": [
+                  "v189",
+                  "v190",
+                  "v191",
+                  "v194",
+                  "v195"
+                ]
+              },
+              {
+                "arm": "else",
+                "target": "b19",
+                "args": [
+                  "v189",
+                  "v190",
+                  "v191"
+                ]
+              }
+            ],
+            "line": 10736
+          },
+          "resource_origins": [
+            {
+              "value": "v189",
+              "type": "readbuf",
+              "original_formal": "f121:arg0:readbuf"
+            },
+            {
+              "value": "v190",
+              "type": "mutbuf",
+              "original_formal": "f121:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b18",
+          "source_line": 10737,
+          "parameters": [
+            {
+              "name": "v200",
+              "type": "readbuf"
+            },
+            {
+              "name": "v201",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v202",
+              "type": "u64"
+            },
+            {
+              "name": "v205",
+              "type": "u64"
+            },
+            {
+              "name": "v206",
+              "type": "u64"
+            }
+          ],
+          "op_count": 9,
+          "terminator": {
+            "op": "branch",
+            "cond": "v222",
+            "edges": [
+              {
+                "arm": "then",
+                "target": "b21",
+                "args": [
+                  "v200",
+                  "v201",
+                  "v202",
+                  "v205",
+                  "v206",
+                  "v222"
+                ]
+              },
+              {
+                "arm": "else",
+                "target": "b20",
+                "args": [
+                  "v200",
+                  "v201",
+                  "v202",
+                  "v205",
+                  "v206"
+                ]
+              }
+            ],
+            "line": 10747
+          },
+          "resource_origins": [
+            {
+              "value": "v200",
+              "type": "readbuf",
+              "original_formal": "f121:arg0:readbuf"
+            },
+            {
+              "value": "v201",
+              "type": "mutbuf",
+              "original_formal": "f121:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b19",
+          "source_line": 10748,
+          "parameters": [
+            {
+              "name": "v207",
+              "type": "readbuf"
+            },
+            {
+              "name": "v208",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v209",
+              "type": "u64"
+            }
+          ],
+          "op_count": 2,
+          "terminator": {
+            "op": "jump",
+            "edges": [
+              {
+                "target": "b5",
+                "args": [
+                  "v207",
+                  "v208",
+                  "v266"
+                ]
+              }
+            ],
+            "line": 10751
+          },
+          "resource_origins": [
+            {
+              "value": "v207",
+              "type": "readbuf",
+              "original_formal": "f121:arg0:readbuf"
+            },
+            {
+              "value": "v208",
+              "type": "mutbuf",
+              "original_formal": "f121:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b20",
+          "source_line": 10752,
+          "parameters": [
+            {
+              "name": "v223",
+              "type": "readbuf"
+            },
+            {
+              "name": "v224",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v225",
+              "type": "u64"
+            },
+            {
+              "name": "v228",
+              "type": "u64"
+            },
+            {
+              "name": "v229",
+              "type": "u64"
+            }
+          ],
+          "op_count": 8,
+          "terminator": {
+            "op": "jump",
+            "edges": [
+              {
+                "target": "b21",
+                "args": [
+                  "v223",
+                  "v224",
+                  "v225",
+                  "v228",
+                  "v229",
+                  "v246"
+                ]
+              }
+            ],
+            "line": 10761
+          },
+          "resource_origins": [
+            {
+              "value": "v223",
+              "type": "readbuf",
+              "original_formal": "f121:arg0:readbuf"
+            },
+            {
+              "value": "v224",
+              "type": "mutbuf",
+              "original_formal": "f121:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b21",
+          "source_line": 10762,
+          "parameters": [
+            {
+              "name": "v231",
+              "type": "readbuf"
+            },
+            {
+              "name": "v232",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v233",
+              "type": "u64"
+            },
+            {
+              "name": "v236",
+              "type": "u64"
+            },
+            {
+              "name": "v237",
+              "type": "u64"
+            },
+            {
+              "name": "v238",
+              "type": "bool"
+            }
+          ],
+          "op_count": 0,
+          "terminator": {
+            "op": "branch",
+            "cond": "v238",
+            "edges": [
+              {
+                "arm": "then",
+                "target": "b22",
+                "args": [
+                  "v231",
+                  "v232"
+                ]
+              },
+              {
+                "arm": "else",
+                "target": "b23",
+                "args": [
+                  "v231",
+                  "v232",
+                  "v233",
+                  "v236",
+                  "v237"
+                ]
+              }
+            ],
+            "line": 10763
+          },
+          "resource_origins": [
+            {
+              "value": "v231",
+              "type": "readbuf",
+              "original_formal": "f121:arg0:readbuf"
+            },
+            {
+              "value": "v232",
+              "type": "mutbuf",
+              "original_formal": "f121:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b22",
+          "source_line": 10764,
+          "parameters": [
+            {
+              "name": "v247",
+              "type": "readbuf"
+            },
+            {
+              "name": "v248",
+              "type": "mutbuf"
+            }
+          ],
+          "op_count": 2,
+          "terminator": {
+            "op": "ret",
+            "values": [
+              "v262"
+            ],
+            "line": 10767
+          },
+          "resource_origins": [
+            {
+              "value": "v247",
+              "type": "readbuf",
+              "original_formal": "f121:arg0:readbuf"
+            },
+            {
+              "value": "v248",
+              "type": "mutbuf",
+              "original_formal": "f121:arg1:mutbuf"
+            }
+          ]
+        },
+        {
+          "id": "b23",
+          "source_line": 10768,
+          "parameters": [
+            {
+              "name": "v254",
+              "type": "readbuf"
+            },
+            {
+              "name": "v255",
+              "type": "mutbuf"
+            },
+            {
+              "name": "v256",
+              "type": "u64"
+            },
+            {
+              "name": "v259",
+              "type": "u64"
+            },
+            {
+              "name": "v260",
+              "type": "u64"
+            }
+          ],
+          "op_count": 2,
+          "terminator": {
+            "op": "jump",
+            "edges": [
+              {
+                "target": "b17",
+                "args": [
+                  "v254",
+                  "v255",
+                  "v256",
+                  "v259",
+                  "v264"
+                ]
+              }
+            ],
+            "line": 10771
+          },
+          "resource_origins": [
+            {
+              "value": "v254",
+              "type": "readbuf",
+              "original_formal": "f121:arg0:readbuf"
+            },
+            {
+              "value": "v255",
+              "type": "mutbuf",
+              "original_formal": "f121:arg1:mutbuf"
+            }
+          ]
+        }
+      ],
+      "natural_backedges": [
+        {
+          "from": "b19",
+          "to": "b5",
+          "blocks": [
+            "b5",
+            "b6",
+            "b9",
+            "b11",
+            "b12",
+            "b16",
+            "b17",
+            "b18",
+            "b19",
+            "b20",
+            "b21",
+            "b23"
+          ]
+        },
+        {
+          "from": "b23",
+          "to": "b17",
+          "blocks": [
+            "b17",
+            "b18",
+            "b20",
+            "b21",
+            "b23"
+          ]
+        }
+      ],
+      "join_sites": [
+        {
+          "block": "b2",
+          "types": [
+            "readbuf",
+            "mutbuf",
+            "u64",
+            "bool"
+          ],
+          "predecessors": [
+            {
+              "block": "b0",
+              "arm": "then",
+              "args": [
+                "v0",
+                "v1",
+                "v2",
+                "v5"
+              ]
+            },
+            {
+              "block": "b1",
+              "arm": "jump",
+              "args": [
+                "v6",
+                "v7",
+                "v8",
+                "v27"
+              ]
+            }
+          ]
+        },
+        {
+          "block": "b5",
+          "types": [
+            "readbuf",
+            "mutbuf",
+            "u64"
+          ],
+          "predecessors": [
+            {
+              "block": "b2",
+              "arm": "else",
+              "args": [
+                "v14",
+                "v15",
+                "v16"
+              ]
+            },
+            {
+              "block": "b19",
+              "arm": "jump",
+              "args": [
+                "v207",
+                "v208",
+                "v266"
+              ]
+            }
+          ]
+        },
+        {
+          "block": "b16",
+          "types": [
+            "readbuf",
+            "mutbuf",
+            "u64",
+            "u64"
+          ],
+          "predecessors": [
+            {
+              "block": "b11",
+              "arm": "else",
+              "args": [
+                "v131",
+                "v132",
+                "v133",
+                "v136"
+              ]
+            },
+            {
+              "block": "b12",
+              "arm": "else",
+              "args": [
+                "v145",
+                "v146",
+                "v147",
+                "v150"
+              ]
+            }
+          ]
+        },
+        {
+          "block": "b17",
+          "types": [
+            "readbuf",
+            "mutbuf",
+            "u64",
+            "u64",
+            "u64"
+          ],
+          "predecessors": [
+            {
+              "block": "b16",
+              "arm": "jump",
+              "args": [
+                "v181",
+                "v182",
+                "v183",
+                "v186",
+                "v188"
+              ]
+            },
+            {
+              "block": "b23",
+              "arm": "jump",
+              "args": [
+                "v254",
+                "v255",
+                "v256",
+                "v259",
+                "v264"
+              ]
+            }
+          ]
+        },
+        {
+          "block": "b21",
+          "types": [
+            "readbuf",
+            "mutbuf",
+            "u64",
+            "u64",
+            "u64",
+            "bool"
+          ],
+          "predecessors": [
+            {
+              "block": "b18",
+              "arm": "then",
+              "args": [
+                "v200",
+                "v201",
+                "v202",
+                "v205",
+                "v206",
+                "v222"
+              ]
+            },
+            {
+              "block": "b20",
+              "arm": "jump",
+              "args": [
+                "v223",
+                "v224",
+                "v225",
+                "v228",
+                "v229",
+                "v246"
+              ]
+            }
+          ]
+        }
+      ],
+      "call_type_order": [
+        {
+          "block": "b0",
+          "line": 10632,
+          "callee": "f37",
+          "argument_types": [
+            "mutbuf",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f121:arg1:mutbuf"
+            ],
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b5",
+          "line": 10650,
+          "callee": "f37",
+          "argument_types": [
+            "mutbuf",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f121:arg1:mutbuf"
+            ],
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b6",
+          "line": 10659,
+          "callee": "f37",
+          "argument_types": [
+            "mutbuf",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f121:arg1:mutbuf"
+            ],
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b6",
+          "line": 10660,
+          "callee": "f36",
+          "argument_types": [
+            "mutbuf",
+            "u64",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f121:arg1:mutbuf"
+            ],
+            null,
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b6",
+          "line": 10664,
+          "callee": "f37",
+          "argument_types": [
+            "mutbuf",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f121:arg1:mutbuf"
+            ],
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b6",
+          "line": 10665,
+          "callee": "f36",
+          "argument_types": [
+            "mutbuf",
+            "u64",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f121:arg1:mutbuf"
+            ],
+            null,
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b6",
+          "line": 10669,
+          "callee": "f37",
+          "argument_types": [
+            "mutbuf",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f121:arg1:mutbuf"
+            ],
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b6",
+          "line": 10670,
+          "callee": "f36",
+          "argument_types": [
+            "mutbuf",
+            "u64",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f121:arg1:mutbuf"
+            ],
+            null,
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b6",
+          "line": 10679,
+          "callee": "f113",
+          "argument_types": [
+            "readbuf",
+            "mutbuf",
+            "u64",
+            "u64",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f121:arg0:readbuf"
+            ],
+            [
+              "f121:arg1:mutbuf"
+            ],
+            null,
+            null,
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b8",
+          "line": 10689,
+          "callee": "f35",
+          "argument_types": [
+            "mutbuf",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f121:arg1:mutbuf"
+            ],
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b9",
+          "line": 10694,
+          "callee": "f36",
+          "argument_types": [
+            "mutbuf",
+            "u64",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f121:arg1:mutbuf"
+            ],
+            null,
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b9",
+          "line": 10701,
+          "callee": "f37",
+          "argument_types": [
+            "mutbuf",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f121:arg1:mutbuf"
+            ],
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b10",
+          "line": 10707,
+          "callee": "f35",
+          "argument_types": [
+            "mutbuf",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f121:arg1:mutbuf"
+            ],
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b11",
+          "line": 10712,
+          "callee": "f37",
+          "argument_types": [
+            "mutbuf",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f121:arg1:mutbuf"
+            ],
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b12",
+          "line": 10719,
+          "callee": "f37",
+          "argument_types": [
+            "mutbuf",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f121:arg1:mutbuf"
+            ],
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b12",
+          "line": 10720,
+          "callee": "f98",
+          "argument_types": [
+            "u64"
+          ],
+          "resource_origins": [
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b14",
+          "line": 10726,
+          "callee": "f35",
+          "argument_types": [
+            "mutbuf",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f121:arg1:mutbuf"
+            ],
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b17",
+          "line": 10734,
+          "callee": "f37",
+          "argument_types": [
+            "mutbuf",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f121:arg1:mutbuf"
+            ],
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b18",
+          "line": 10743,
+          "callee": "f37",
+          "argument_types": [
+            "mutbuf",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f121:arg1:mutbuf"
+            ],
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b18",
+          "line": 10744,
+          "callee": "f98",
+          "argument_types": [
+            "u64"
+          ],
+          "resource_origins": [
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b20",
+          "line": 10758,
+          "callee": "f37",
+          "argument_types": [
+            "mutbuf",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f121:arg1:mutbuf"
+            ],
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        },
+        {
+          "block": "b22",
+          "line": 10766,
+          "callee": "f35",
+          "argument_types": [
+            "mutbuf",
+            "u64"
+          ],
+          "resource_origins": [
+            [
+              "f121:arg1:mutbuf"
+            ],
+            null
+          ],
+          "result_type": "u64",
+          "declared_effects_unchanged": [
+            "read",
+            "write",
+            "trap"
+          ]
+        }
+      ],
+      "direct_resource_access_counts": {
+        "readbuf_loads": 0,
+        "mutbuf_loads": 3,
+        "mutbuf_stores": 0
+      },
+      "resource_result_operations": 0
+    }
+  ],
+  "minimal_extensions": [
+    {
+      "id": "signature-and-types",
+      "requirement": "One common module signature/type table must retain complete ordered parameter codes, including no-resource scalar signatures, first-mutbuf signatures, and readbuf(6),mutbuf(7),u64(1)... signatures. Block parameters additionally need bool(5). Existing u8(4)/usize(2) operation temporaries remain.",
+      "concrete": [
+        "f96/f98: (u64)->u64, mask14, zero resource parameters.",
+        "f112: (readbuf,mutbuf,u64)->u64.",
+        "f113: (readbuf,mutbuf,u64,u64,u64)->u64.",
+        "f121: (readbuf,mutbuf)->u64."
+      ],
+      "current_v3_gap": "borrowed_signature hardcodes first mutbuf/rest u64; cfg_block hardcodes the same for every block. Merely lifting the three-block cap does not admit these original functions.",
+      "must_not_change": [
+        "Original function order/parameter order/body/effects",
+        "Entry exact-arity check",
+        "Actual import/export signature and declared effect identity"
+      ]
+    },
+    {
+      "id": "additional-operations",
+      "requirement": "Add exactly the needed existing scalar predicates to the shared module lowering path, using the actual generic implementation semantics.",
+      "additions": {
+        "compare.ne": 2,
+        "compare.lt": 4,
+        "compare.le": 2,
+        "compare.gt": 1,
+        "compare.ge": 2,
+        "bool.and": 2,
+        "bool.or": 3,
+        "select": 2
+      },
+      "details": "All ordered comparisons in this closure are unsigned u64. Boolean results/operands are type5; select takes bool plus two u64 operands and returns u64. No comparison may be silently changed to signed high-bit behavior. The eight additions total18 operation sites, while the exact original instructions remain unchanged.",
+      "retained": "const/call/compare.eq/int.add.wrap/int.mul.wrap/int.cast/buffer.load/buffer.store/bit.and/bit.or/checked shifts already present in the current finite borrowed machinery; the generic code must preserve ordered traps and per-store visible prefixes."
+    },
+    {
+      "id": "cfg-and-edges",
+      "requirement": "Replace the finite-profile-only reachable-bit/strict-forward admission with the actual bounded graph/edge validation machinery for this explicit general module route.",
+      "concrete": {
+        "blocks_by_function": {
+          "f35": 3,
+          "f36": 1,
+          "f37": 1,
+          "f38": 1,
+          "f39": 1,
+          "f96": 1,
+          "f98": 1,
+          "f112": 8,
+          "f113": 9,
+          "f121": 21
+        },
+        "backedges": [
+          {
+            "function": "f112",
+            "from": "b7",
+            "to": "b3",
+            "blocks": [
+              "b3",
+              "b4",
+              "b7"
+            ]
+          },
+          {
+            "function": "f113",
+            "from": "b10",
+            "to": "b3",
+            "blocks": [
+              "b3",
+              "b4",
+              "b6",
+              "b10"
+            ]
+          },
+          {
+            "function": "f121",
+            "from": "b19",
+            "to": "b5",
+            "blocks": [
+              "b5",
+              "b6",
+              "b9",
+              "b11",
+              "b12",
+              "b16",
+              "b17",
+              "b18",
+              "b19",
+              "b20",
+              "b21",
+              "b23"
+            ]
+          },
+          {
+            "function": "f121",
+            "from": "b23",
+            "to": "b17",
+            "blocks": [
+              "b17",
+              "b18",
+              "b20",
+              "b21",
+              "b23"
+            ]
+          }
+        ],
+        "boolean_edge_parameters": [
+          "f121.b2: readbuf,mutbuf,u64,bool",
+          "f121.b21: readbuf,mutbuf,u64,u64,u64,bool"
+        ]
+      },
+      "preserve": "Exact entry arity and ordered parameter types; target existence/in-function ownership; complete reachability; local SSA ownership; parallel copy of every source slot before any destination overwrite; both words of every readbuf/mutbuf descriptor; original relocation count and size guards.",
+      "boundary": "The four backedges are ordinary intra-function loops, not a reason to relax inter-function call-cycle rejection. f121 has an inner b17 loop nested in an outer b5 loop. No runtime step/time budget or loop termination is inferred from this static graph."
+    },
+    {
+      "id": "resource-origin-joins",
+      "requirement": "Use per-resource original formal identities and exact incoming root/parent graphs at joins, including loop headers; do not replace them with the v3 singleton MBASE+96.",
+      "exact_original_observation": "All actual readbuf formals carry function argument0 origin and all mutbuf formals in f112/f113/f121 carry argument1 origin throughout all blocks. In one-mutbuf helpers the origin is argument0. All 10-function edge origin sets converge to one original formal each. No new resource value is manufactured.",
+      "call_remapping": "f121/f112/f113 pass their mutbuf argument1 to helper formal0 for f35/f36/f37/f39; f113 calls f112 with original readbuf then mutbuf. f121 calls f98 and f98 calls f96 with scalar-only arguments. Formal-position identity therefore cannot be hardcoded to caller slot0.",
+      "concrete_joins": [
+        {
+          "function": "f35",
+          "joins": [
+            {
+              "block": "b3",
+              "param_types": [
+                "mutbuf"
+              ],
+              "predecessors": [
+                "b0",
+                "b1"
+              ]
+            }
+          ]
+        },
+        {
+          "function": "f112",
+          "joins": [
+            {
+              "block": "b3",
+              "param_types": [
+                "readbuf",
+                "mutbuf",
+                "u64",
+                "u64",
+                "u64",
+                "u64"
+              ],
+              "predecessors": [
+                "b2",
+                "b7"
+              ]
+            }
+          ]
+        },
+        {
+          "function": "f113",
+          "joins": [
+            {
+              "block": "b3",
+              "param_types": [
+                "readbuf",
+                "mutbuf",
+                "u64",
+                "u64",
+                "u64",
+                "u64",
+                "u64"
+              ],
+              "predecessors": [
+                "b2",
+                "b10"
+              ]
+            },
+            {
+              "block": "b10",
+              "param_types": [
+                "readbuf",
+                "mutbuf",
+                "u64",
+                "u64",
+                "u64",
+                "u64",
+                "u64"
+              ],
+              "predecessors": [
+                "b4",
+                "b6"
+              ]
+            }
+          ]
+        },
+        {
+          "function": "f121",
+          "joins": [
+            {
+              "block": "b2",
+              "param_types": [
+                "readbuf",
+                "mutbuf",
+                "u64",
+                "bool"
+              ],
+              "predecessors": [
+                "b0",
+                "b1"
+              ]
+            },
+            {
+              "block": "b5",
+              "param_types": [
+                "readbuf",
+                "mutbuf",
+                "u64"
+              ],
+              "predecessors": [
+                "b2",
+                "b19"
+              ]
+            },
+            {
+              "block": "b16",
+              "param_types": [
+                "readbuf",
+                "mutbuf",
+                "u64",
+                "u64"
+              ],
+              "predecessors": [
+                "b11",
+                "b12"
+              ]
+            },
+            {
+              "block": "b17",
+              "param_types": [
+                "readbuf",
+                "mutbuf",
+                "u64",
+                "u64",
+                "u64"
+              ],
+              "predecessors": [
+                "b16",
+                "b23"
+              ]
+            },
+            {
+              "block": "b21",
+              "param_types": [
+                "readbuf",
+                "mutbuf",
+                "u64",
+                "u64",
+                "u64",
+                "bool"
+              ],
+              "predecessors": [
+                "b18",
+                "b20"
+              ]
+            }
+          ]
+        }
+      ],
+      "native_authority": "A future external adapter must own and bind the read-only input region and exclusive mutable workspace separately, validate actual extents/non-overlap where required by exclusive authority, and preserve read-only bytes. Pointer/length words, ELF markers and matching type codes alone do not grant this authority."
+    },
+    {
+      "id": "calls-effects-and-abi",
+      "requirement": "Retain the complete callee ordered signature/effect mask across local and imported calls; allow scalar-only and mixed-resource callees through one typed module implementation.",
+      "concrete": "All32 call sites in the closure have exact declared argument/result types, and all callees retain mask14. Callers must still cover mask14, including scalar f96/f98. The original module symbol namespace already carries exact parameter/result/effect identity; a common resource backend must not erase it.",
+      "abi": "Existing logical16-byte slot ABI and two-pointer C adapter shape can represent these signatures; resources use pointer+length, scalars use their defined word. The public entry descriptor must bind the actual full parameter vector instead of assuming7,1,... . Callee-saved registers,16-byte call alignment, full-width return/status, actual object/symbol indices and RX bounds remain required.",
+      "boundary": "This is not a license to interlink old v1/v2/v3 objects under an unversioned marker or reinterpret old manifests. Their accepted policies and immutable artifacts remain historical."
+    },
+    {
+      "id": "general-backend-convergence",
+      "requirement": "Make one reviewed source implementation of the semantic/parser/CFG/resource/emission kernel the common dependency of module framing. Profiles become explicit bounded admission policies and ABI/manifest identities around that kernel, not repeated forked parser/emitter bodies.",
+      "existing_primary_hooks": [
+        {
+          "path": "tools/generate_hia_selfhost.py",
+          "git_blob": "5a509c2592420c6fcb869be2dc41da2e1630a419",
+          "functions": [
+            "parse_function",
+            "parse_block",
+            "edge",
+            "check_graph",
+            "check_calls"
+          ],
+          "lines": [
+            [
+              140,
+              217
+            ],
+            [
+              254,
+              322
+            ],
+            [
+              350,
+              389
+            ],
+            [
+              756,
+              808
+            ],
+            [
+              810,
+              848
+            ]
+          ]
+        },
+        {
+          "path": "tools/generate_hia_selfhost.py",
+          "git_blob": "5a509c2592420c6fcb869be2dc41da2e1630a419",
+          "functions": [
+            "loan_call",
+            "loan_incoming",
+            "loan_transfer"
+          ],
+          "lines": [
+            [
+              1578,
+              1600
+            ],
+            [
+              1602,
+              1658
+            ],
+            [
+              1669,
+              1719
+            ]
+          ]
+        },
+        {
+          "path": "tools/hia_selfhost_effects.py",
+          "git_blob": "63016aaf9a70f6c97c2fa4ada89c06da3a2e0f05",
+          "functions": [
+            "parse_effects",
+            "require_effects"
+          ],
+          "note": "Effects are declared masks; each operation/call must be covered. A scalar-looking body does not rewrite its mask."
+        }
+      ],
+      "implementation_steps": [
+        "Keep the original ten HIA function spans immutable as regression inputs; retain exact before/source/manifest identities.",
+        "Separate module-specific frame/import/export bookkeeping from shared function/block admission and code emission, and bind the shared source closure in manifests.",
+        "Reuse the actual general graph/resource machinery for loops and multiple borrowed inputs; keep allocation, owners, returned loans, arbitrary resource construction and unsupported operations refused in this first resource-module policy.",
+        "Add the eight needed predicate operations through the shared selector implementation and preserve unsigned/full-width behavior.",
+        "Keep old profile entry filters and byte identities explicit. Any regenerated old-profile artifacts require new actual identities and regression evidence; do not silently transfer earlier qualifications.",
+        "Observe generated compiler function/block/SSA/op capacities under the original limits before activation. The small size of the input closure does not prove the new compiler generator stays below its own limits."
+      ]
+    },
+    {
+      "id": "meaningful-acceptance-units",
+      "requirement": "Use existing owned/fresh-cold process gates and exact original spans; establish behavior in separable real units without synthesizing pass states.",
+      "units": [
+        "Scalar f96/f98 retain mask14 and original call; check high-bit u64 ordering, boolean combinations and select results.",
+        "f112: two distinct resource descriptors, matching/mismatching bytes, zero/nonzero scan lengths, both return paths, each bounded load trap.",
+        "f113: original two-resource call chain, empty/not-found/found cases, both branch arms and loop-back edges.",
+        "f121: complete original10-function module closure with unchanged bodies, nested-loop workspace state, success/error return paths and ordered mutation prefixes.",
+        "Negative native parser controls: entry less/more args, wrong branch type/arity, undefined/cross-function targets, resource-origin swap/alias at a join/backedge, changed readbuf length word, readbuf store attempt, incompatible import signature/effect and true call cycle.",
+        "Parallel-copy controls must distinguish source-before-destination semantics; two-word descriptor tests must vary pointer and length independently. Trap controls must check the exact preserved prefix and unchanged adjacent/canary bytes."
+      ],
+      "not_claimed": "None of these new acceptance units or tests has been executed by this analysis."
+    }
+  ],
+  "constraints": {
+    "product_or_original_source_edits": 0,
+    "python_ast": 0,
+    "h_calls": 0,
+    "actions_logs": 0,
+    "actions_runs": 0,
+    "refs": 0,
+    "generation": 0,
+    "native": 0,
+    "platform_reruns": 0,
+    "cli_probes": 0,
+    "qualified": false
+  },
+  "future_review_priority": "When Backend's complete21-path source registration/CLI/workflow and Runtime tests arrive, review those first, especially real native entry arity/both branch arms/both descriptor words/prefix-on-trap controls. Do not reclassify this frontier report as their review."
+}

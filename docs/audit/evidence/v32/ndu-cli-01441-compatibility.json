@@ -1,0 +1,407 @@
+{
+  "schema": "hepta.audit.codex-cli-01441-isolation-compatibility-review.v1",
+  "decision": "HOLD_NO_EQUIVALENT_HOST_SKILL_DISCOVERY_GUARD_ESTABLISHED",
+  "scope": "Read-only exact-version public-source review plus an unexecuted rejection-message-only author draft. No new executable provider has been admitted.",
+  "observed_inputs": [
+    {
+      "kind": "Root original compatibility observation",
+      "bytes": 2880,
+      "sha256": "647daadd15660536b175f96062495b732683af3e079f604b18e95283c13cedbc",
+      "git_blob": "5767b2a0d81b56a0e85f53af224ef91156e38180"
+    },
+    {
+      "kind": "actual original feature-list stdout",
+      "bytes": 5669,
+      "sha256": "ec6099a142289fa206a4e5366ac64ab307129362c6306578b0b11f889c66426f",
+      "git_blob": "4747a826d5f5b53cf897015de92621eaa849e138"
+    },
+    {
+      "kind": "actual original top-level help stdout",
+      "bytes": 5468,
+      "sha256": "e0e9bf467f5eaa19c0d1f3d4db6f10844cdb080d30ddfdcbb384a16cb54171e5",
+      "git_blob": "f68a416ba5f1afa510cd507a78688acf7d3cf5dc"
+    },
+    {
+      "kind": "original public pilot qualifier",
+      "bytes": 10962,
+      "sha256": "2df7602a2ad7dc3c3dc101c79d5f5fe61dc96905a522b6ba91d93c1154c574c9",
+      "git_blob": "f6cab387234b091f6ad24628b534211608ded933"
+    },
+    {
+      "kind": "original execution adapter",
+      "bytes": 8154,
+      "sha256": "4eab643390c925a9d00bd00c17c5d48bc15a7158f7d6ccf0929738b1161e2d22",
+      "git_blob": "1a5fbe384c402246ddaee58857a6a681dd37d8dc"
+    }
+  ],
+  "actual_cli": {
+    "version": "codex-cli 0.144.1",
+    "binary": {
+      "bytes": 298520624,
+      "sha256": "a96f944d1a596dbfb7fdd84f482be5c50e34b04bb371126840d873e4ebf26902"
+    },
+    "code_mode_host": {
+      "bytes": 46131096,
+      "sha256": "107cc233a8d90a545ee9647c527c1161068512880f1ee4eda2415eb7d33a700b"
+    },
+    "login_status": "Logged in using ChatGPT",
+    "model_entitlement_proved": false,
+    "registered_names": 92,
+    "required_names": 49,
+    "missing_names": [
+      "apps_early_resource_discovery",
+      "plugin_discovery_prefetch",
+      "shell_snapshot_v2",
+      "unified_exec_tty",
+      "incremental_exec_tools",
+      "browser_annotation_api",
+      "in_app_local_automation",
+      "view_image",
+      "multi_agent_v2_dynamic_tools",
+      "agent_message_board",
+      "agent_message_board_mcp",
+      "runtime_agent_instances",
+      "external_agent_memory_import",
+      "skill_search",
+      "code_mode_host_grpc",
+      "code_mode_tool_search",
+      "executor_capability_discovery",
+      "executor_capability_discovery_v2",
+      "skip_host_skill_discovery"
+    ],
+    "guardian_approval_observed": {
+      "name": "guardian_approval",
+      "stage": "stable",
+      "enabled": true
+    },
+    "guardian_approval_change_proposed": false,
+    "model_calls": 0
+  },
+  "official_release": {
+    "repository": "openai/codex",
+    "tag": "rust-v0.144.1",
+    "annotated_tag": "db75c19352d29ef29c17dbcf73a7244f1b1a8d10",
+    "commit": "44918ea10c0f99151c6710411b4322c2f5c96bea",
+    "tag_signature_verified": false,
+    "tag_reason": "unsigned",
+    "tree_complete": true,
+    "tree_entry_count": 6163,
+    "registry_names_independently_compared": 92,
+    "source_only_names": [],
+    "actual_only_names": [],
+    "binary_reproducible_build_or_source_attestation": false,
+    "identity_limit": "Version text and all 92 registry names agree with the release source. This is not a reproducible-build proof for the observed binary."
+  },
+  "findings": [
+    {
+      "result": "SUPPORTED",
+      "subject": "exec --ignore-user-config",
+      "detail": "Supported by exact release exec/src/cli.rs. It skips loading the user config file while preserving the existing authentication home; no account/config mutation or new credentials are proposed."
+    },
+    {
+      "result": "BLOCKED",
+      "subject": "skip_host_skill_discovery",
+      "detail": "Not registered in the exact release or the actual registry. The empty User layer created by ignore-user-config still produces user skill roots. No equivalent versioned configuration guard was established."
+    },
+    {
+      "result": "NOT_EQUIVALENT",
+      "subject": "skills.include_instructions=false",
+      "detail": "Controls automatic prompt/catalog presentation. It does not prevent skill discovery, and the turn contributor still processes explicit mentions independently."
+    },
+    {
+      "result": "NOT_EQUIVALENT",
+      "subject": "skills.config per-path/per-name disable",
+      "detail": "This requires an explicit exact selector for each loaded skill; it is not a discovery-off switch and does not provide a wildcard/global future-skill guard."
+    },
+    {
+      "result": "REJECTED_ALTERNATIVE",
+      "subject": "skills.bundled.enabled=false",
+      "detail": "Only filters System scope and invokes shared system-skill cache cleanup in this exact source. It neither replaces the missing host-discovery gate nor meets the present no-shared-skills-change boundary."
+    },
+    {
+      "result": "NO_ACCEPTANCE_FROM_SUBTRACTION",
+      "subject": "the other 18 missing feature names",
+      "detail": "Their absence cannot establish absence of corresponding capabilities. No policy formed by dropping missing names has been admitted; the decisive required discovery guard is still missing."
+    }
+  ],
+  "source_evidence": [
+    {
+      "path": "codex-rs/exec/src/cli.rs",
+      "source_identity": {
+        "bytes": 9478,
+        "sha256": "e60d93d09929b1e03f62ecc04db363faa9e791f87b2ddf030d2102a3400c6566",
+        "git_blob": "53124c11a57066713b38d117eeee44c68ca87293"
+      },
+      "start_line": 35,
+      "end_line": 38,
+      "finding": "The exec subcommand supports ignore-user-config; its comment explicitly retains auth use of CODEX_HOME. Absence from top-level help does not mean the exec option is missing.",
+      "excerpt": "    #[arg(long = \"ignore-user-config\", global = true, default_value_t = false)]\n    pub ignore_user_config: bool,\n\n    /// Do not load user or project execpolicy `.rules` files.\n"
+    },
+    {
+      "path": "codex-rs/config/src/loader/mod.rs",
+      "source_identity": {
+        "bytes": 58037,
+        "sha256": "57a1655aa67c604fe9c62defe97ab390ea2fd18050a4608faf3705a901ef2a46",
+        "git_blob": "00110bc08b5e45da9e679759e69f5aff9d58bcd4"
+      },
+      "start_line": 423,
+      "end_line": 439,
+      "finding": "ignore_user_config returns an empty User config layer; it does not omit the layer.",
+      "excerpt": "async fn load_user_config_layer(\n    fs: &dyn ExecutorFileSystem,\n    user_file: &AbsolutePathBuf,\n    profile: Option<&ProfileV2Name>,\n    ignore_user_config: bool,\n    strict_config: bool,\n) -> io::Result<ConfigLayerEntry> {\n    let profile = profile.map(ToString::to_string);\n    if ignore_user_config {\n        return Ok(ConfigLayerEntry::new(\n            ConfigLayerSource::User {\n                file: user_file.clone(),\n                profile,\n            },\n            TomlValue::Table(toml::map::Map::new()),\n        ));\n    }\n"
+    },
+    {
+      "path": "codex-rs/core-skills/src/loader.rs",
+      "source_identity": {
+        "bytes": 41475,
+        "sha256": "acc354079afe6adddf60a96f848f9e923af889822b8958456b58f7ba9c8a69e2",
+        "git_blob": "e74eb01a0c5a3be2cf3beb7f69300c39d51b8aab"
+      },
+      "start_line": 296,
+      "end_line": 369,
+      "finding": "Skill-root discovery uses layer provenance, including disabled layers; User roots still include CODEX_HOME skills and HOME agents skills, and System roots include admin skills.",
+      "excerpt": "    for layer in config_layer_stack.get_layers(\n        ConfigLayerStackOrdering::HighestPrecedenceFirst,\n        /*include_disabled*/ true,\n    ) {\n        let Some(config_folder) = layer.config_folder() else {\n            continue;\n        };\n\n        match &layer.name {\n            ConfigLayerSource::Project { .. } => {\n                if let Some(repo_fs) = &repo_fs {\n                    roots.push(SkillRoot {\n                        path: config_folder.join(SKILLS_DIR_NAME),\n                        scope: SkillScope::Repo,\n                        file_system: Arc::clone(repo_fs),\n                        plugin_id: None,\n                        plugin_namespace: None,\n                        plugin_root: None,\n                    });\n                }\n            }\n            ConfigLayerSource::User { .. } => {\n                // Deprecated user skills location (`$CODEX_HOME/skills`), kept for backward\n                // compatibility.\n                roots.push(SkillRoot {\n                    path: config_folder.join(SKILLS_DIR_NAME),\n                    scope: SkillScope::User,\n                    file_system: Arc::clone(&LOCAL_FS),\n                    plugin_id: None,\n                    plugin_namespace: None,\n                    plugin_root: None,\n                });\n\n                // `$HOME/.agents/skills` (user-installed skills).\n                if let Some(home_dir) = home_dir {\n                    roots.push(SkillRoot {\n                        path: home_dir.join(AGENTS_DIR_NAME).join(SKILLS_DIR_NAME),\n                        scope: SkillScope::User,\n                        file_system: Arc::clone(&LOCAL_FS),\n                        plugin_id: None,\n                        plugin_namespace: None,\n                        plugin_root: None,\n                    });\n                }\n\n                // Embedded system skills are cached under `$CODEX_HOME/skills/.system` and are a\n                // special case (not a config layer).\n                roots.push(SkillRoot {\n                    path: system_cache_root_dir(&config_folder),\n                    scope: SkillScope::System,\n                    file_system: Arc::clone(&LOCAL_FS),\n                    plugin_id: None,\n                    plugin_namespace: None,\n                    plugin_root: None,\n                });\n            }\n            ConfigLayerSource::System { .. } => {\n                // The system config layer lives under `/etc/codex/` on Unix, so treat\n                // `/etc/codex/skills` as admin-scoped skills.\n                roots.push(SkillRoot {\n                    path: config_folder.join(SKILLS_DIR_NAME),\n                    scope: SkillScope::Admin,\n                    file_system: Arc::clone(&LOCAL_FS),\n                    plugin_id: None,\n                    plugin_namespace: None,\n                    plugin_root: None,\n                });\n            }\n            ConfigLayerSource::Mdm { .. }\n            | ConfigLayerSource::EnterpriseManaged { .. }\n            | ConfigLayerSource::SessionFlags\n            | ConfigLayerSource::LegacyManagedConfigTomlFromFile { .. }\n            | ConfigLayerSource::LegacyManagedConfigTomlFromMdm => {}\n        }\n"
+    },
+    {
+      "path": "codex-rs/config/src/skills_config.rs",
+      "source_identity": {
+        "bytes": 1684,
+        "sha256": "f53a0f2732ff3788dff8486dfacc539ee9e1490fe33e12331a088aed82b3540a",
+        "git_blob": "948b9060c48cfef80576301652d18ba820c8b267"
+      },
+      "start_line": 24,
+      "end_line": 43,
+      "finding": "Supported skills configuration has bundled, include_instructions, and exact per-skill entries; no global host-discovery off switch is defined here.",
+      "excerpt": "#[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq, Eq, JsonSchema)]\n#[schemars(deny_unknown_fields)]\npub struct SkillsConfig {\n    #[serde(default, skip_serializing_if = \"Option::is_none\")]\n    pub bundled: Option<BundledSkillsConfig>,\n\n    /// Whether turns receive the automatic skills instructions block.\n    #[serde(default, skip_serializing_if = \"Option::is_none\")]\n    pub include_instructions: Option<bool>,\n\n    #[serde(default, skip_serializing_if = \"Vec::is_empty\")]\n    pub config: Vec<SkillConfig>,\n}\n\n#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, JsonSchema)]\n#[schemars(deny_unknown_fields)]\npub struct BundledSkillsConfig {\n    #[serde(default = \"default_enabled\")]\n    pub enabled: bool,\n}\n"
+    },
+    {
+      "path": "codex-rs/core-skills/src/config_rules.rs",
+      "source_identity": {
+        "bytes": 3965,
+        "sha256": "0b1f5600d6aae70b58e30c5eafc71ad79111c2136c06646460ac17e6f39e9a93",
+        "git_blob": "05f3e48c14feb10af1aa2b4f5474b27e91f94ba2"
+      },
+      "start_line": 71,
+      "end_line": 100,
+      "finding": "Name selectors compare exact strings. A literal star is not a wildcard disable-all policy. Rules operate on already loaded skills.",
+      "excerpt": "pub fn resolve_disabled_skill_paths(\n    skills: &[SkillMetadata],\n    rules: &SkillConfigRules,\n) -> HashSet<AbsolutePathBuf> {\n    let mut disabled_paths = HashSet::new();\n\n    for entry in &rules.entries {\n        match &entry.selector {\n            SkillConfigRuleSelector::Path(path) => {\n                if entry.enabled {\n                    disabled_paths.remove(path);\n                } else {\n                    disabled_paths.insert(path.clone());\n                }\n            }\n            SkillConfigRuleSelector::Name(name) => {\n                for path in skills\n                    .iter()\n                    .filter(|skill| skill.name == *name)\n                    .map(|skill| skill.path_to_skills_md.clone())\n                {\n                    if entry.enabled {\n                        disabled_paths.remove(&path);\n                    } else {\n                        disabled_paths.insert(path);\n                    }\n                }\n            }\n        }\n    }\n"
+    },
+    {
+      "path": "codex-rs/core-skills/src/service.rs",
+      "source_identity": {
+        "bytes": 11570,
+        "sha256": "064964357ca93882a6f8fe396458b4c313d97515a6a3c0be833b4cc57bec7e44",
+        "git_blob": "b4e0d7396c2e13dfaabaf15a20de217f4ed5da95"
+      },
+      "start_line": 81,
+      "end_line": 99,
+      "finding": "Disabling bundled skills calls uninstall_system_skills in the shared Codex home; this is not a side-effect-free alternative.",
+      "excerpt": "    pub fn new_with_restriction_product(\n        codex_home: AbsolutePathBuf,\n        bundled_skills_enabled: bool,\n        restriction_product: Option<Product>,\n    ) -> Self {\n        let service = Self {\n            codex_home,\n            restriction_product,\n            extra_roots: RwLock::new(Vec::new()),\n            cache_by_cwd: RwLock::new(HashMap::new()),\n            cache_by_config: RwLock::new(HashMap::new()),\n        };\n        if !bundled_skills_enabled {\n            // The loader caches bundled skills under `skills/.system`. Clearing that directory is\n            // best-effort cleanup; root selection still enforces the config even if removal fails.\n            uninstall_system_skills(&service.codex_home);\n        } else if let Err(err) = install_system_skills(&service.codex_home) {\n            tracing::error!(\"failed to install system skills: {err}\");\n        }\n"
+    },
+    {
+      "path": "codex-rs/core-skills/src/service.rs",
+      "source_identity": {
+        "bytes": 11570,
+        "sha256": "064964357ca93882a6f8fe396458b4c313d97515a6a3c0be833b4cc57bec7e44",
+        "git_blob": "b4e0d7396c2e13dfaabaf15a20de217f4ed5da95"
+      },
+      "start_line": 126,
+      "end_line": 166,
+      "finding": "Snapshots compute skill roots and load their outcomes; bundled=false filters only System scope, not all User/Admin/Repo sources.",
+      "excerpt": "    pub async fn snapshot_for_config(\n        &self,\n        input: &SkillsLoadInput,\n        fs: Option<Arc<dyn ExecutorFileSystem>>,\n    ) -> HostSkillsSnapshot {\n        let roots = self.skill_roots_for_config(input, fs).await;\n        let skill_config_rules = skill_config_rules_from_stack(&input.config_layer_stack);\n        let cache_key = config_skills_cache_key(&roots, &skill_config_rules);\n        if let Some(snapshot) = self.cached_snapshot_for_config(&cache_key) {\n            return snapshot;\n        }\n\n        let snapshot = HostSkillsSnapshot::new(Arc::new(\n            self.build_skill_outcome(input, roots, &skill_config_rules)\n                .await,\n        ));\n        let mut cache = self\n            .cache_by_config\n            .write()\n            .unwrap_or_else(std::sync::PoisonError::into_inner);\n        cache.insert(cache_key, snapshot.clone());\n        snapshot\n    }\n\n    pub async fn skill_roots_for_config(\n        &self,\n        input: &SkillsLoadInput,\n        fs: Option<Arc<dyn ExecutorFileSystem>>,\n    ) -> Vec<SkillRoot> {\n        let mut roots = skill_roots(\n            fs,\n            &input.config_layer_stack,\n            &input.cwd,\n            input.effective_skill_roots.clone(),\n            self.extra_roots(),\n        )\n        .await;\n        if !input.bundled_skills_enabled {\n            roots.retain(|root| root.scope != SkillScope::System);\n        }\n        roots\n"
+    },
+    {
+      "path": "codex-rs/ext/skills/src/extension.rs",
+      "source_identity": {
+        "bytes": 16168,
+        "sha256": "94e8c166611c4f9078530a8bb87b452f855d638b81be094c374c86679efd7472",
+        "git_blob": "a632ab6824074b8d8558cf0653491af69247e68c"
+      },
+      "start_line": 224,
+      "end_line": 266,
+      "finding": "The turn contributor requests host skills before the include_instructions branch and separately resolves explicit skill mentions. Hiding the catalog is not skipping discovery.",
+      "excerpt": "            let config = thread_state.config();\n            let host_snapshot = turn_store.get::<HostSkillsSnapshot>();\n            let query = SkillListQuery {\n                turn_id: input.turn_id.clone(),\n                executor_roots: Vec::new(),\n                host_snapshot: host_snapshot.clone(),\n                include_host_skills: true,\n                include_bundled_skills: config.bundled_skills_enabled,\n                include_orchestrator_skills: thread_state.orchestrator_skills_enabled(),\n                mcp_resources: session_store.get::<McpResourceClient>(),\n            };\n            let mut catalog = self.list_skills(query, &thread_state).await;\n            if let Some(executor_skills) = turn_store.get::<ExecutorSkillsStepState>() {\n                catalog.extend(executor_skills.0.clone());\n            }\n            for warning in &catalog.warnings {\n                self.emit_warning(&input.turn_id, warning.clone());\n            }\n\n            let selected_entries = collect_explicit_skill_mentions(&input.user_input, &catalog);\n            let mut fragments: Vec<Box<dyn ContextualUserFragment + Send>> = Vec::new();\n            if config.include_instructions {\n                let mut turn_catalog = catalog.clone();\n                turn_catalog.entries.retain(|entry| {\n                    entry.authority.kind != SkillSourceKind::Executor\n                        && entry.authority.kind != SkillSourceKind::Orchestrator\n                });\n                let include_usage = thread_store\n                    .get::<ModelInfo>()\n                    .is_some_and(|model_info| model_info.include_skills_usage_instructions);\n                if let Some(fragment) = available_skills_fragment(&turn_catalog, include_usage) {\n                    fragments.push(Box::new(fragment));\n                }\n            }\n\n            let mut warnings = catalog.warnings.clone();\n            let mut main_prompts_injected = false;\n            let mut injected_host_skill_prompts = InjectedHostSkillPrompts::default();\n            for entry in &selected_entries {\n                match self\n                    .read_main_prompt(entry, host_snapshot.clone(), session_store, &thread_state)\n                    .await\n                {\n"
+    },
+    {
+      "path": "codex-rs/core/src/config/mod.rs",
+      "source_identity": {
+        "bytes": 176214,
+        "sha256": "538e507c7541e29f743775cea0c322e4878a597f192b72663ee573fdf6ef1a57",
+        "git_blob": "6348f14c04432d85794f9d973a4c3dce17ab536e"
+      },
+      "start_line": 3620,
+      "end_line": 3628,
+      "finding": "skills.include_instructions only selects the automatic skill-instructions boolean.",
+      "excerpt": "        let include_permissions_instructions = cfg.include_permissions_instructions.unwrap_or(true);\n        let include_apps_instructions = cfg.include_apps_instructions.unwrap_or(true);\n        let include_collaboration_mode_instructions =\n            cfg.include_collaboration_mode_instructions.unwrap_or(true);\n        let include_skill_instructions = cfg\n            .skills\n            .as_ref()\n            .and_then(|skills| skills.include_instructions)\n            .unwrap_or(true);\n"
+    },
+    {
+      "path": "codex-rs/exec/src/lib.rs",
+      "source_identity": {
+        "bytes": 71895,
+        "sha256": "bb5b8d78b22fddfdb71f5ea3c7ebc73592e7cdc4b881b32163999cd0a4cee8e6",
+        "git_blob": "1d9fd2e56d9a1d9d575687611a816a667e07c848"
+      },
+      "start_line": 331,
+      "end_line": 337,
+      "finding": "The old ignore-user-config option is propagated as a loader override; ignore-rules is a different option and is not proposed.",
+      "excerpt": "    let loader_overrides = LoaderOverrides {\n        user_config_path,\n        user_config_profile: config_profile_v2,\n        ignore_user_config,\n        ignore_user_and_project_exec_policy_rules: ignore_rules,\n        ..Default::default()\n    };\n"
+    }
+  ],
+  "official_source_inventory": [
+    {
+      "path": "codex-rs/features/src/lib.rs",
+      "bytes": 46994,
+      "sha256": "67438e073ef25f02ed2b526e79e4034092345d323dc13bd1dec0100ae47a628b",
+      "git_blob": "4770456c369cc4c7c91c650c3b4fbc9bfd009384",
+      "url": "https://github.com/openai/codex/blob/44918ea10c0f99151c6710411b4322c2f5c96bea/codex-rs/features/src/lib.rs"
+    },
+    {
+      "path": "codex-rs/exec/src/cli.rs",
+      "bytes": 9478,
+      "sha256": "e60d93d09929b1e03f62ecc04db363faa9e791f87b2ddf030d2102a3400c6566",
+      "git_blob": "53124c11a57066713b38d117eeee44c68ca87293",
+      "url": "https://github.com/openai/codex/blob/44918ea10c0f99151c6710411b4322c2f5c96bea/codex-rs/exec/src/cli.rs"
+    },
+    {
+      "path": "codex-rs/exec/src/lib.rs",
+      "bytes": 71895,
+      "sha256": "bb5b8d78b22fddfdb71f5ea3c7ebc73592e7cdc4b881b32163999cd0a4cee8e6",
+      "git_blob": "1d9fd2e56d9a1d9d575687611a816a667e07c848",
+      "url": "https://github.com/openai/codex/blob/44918ea10c0f99151c6710411b4322c2f5c96bea/codex-rs/exec/src/lib.rs"
+    },
+    {
+      "path": "codex-rs/config/src/loader/mod.rs",
+      "bytes": 58037,
+      "sha256": "57a1655aa67c604fe9c62defe97ab390ea2fd18050a4608faf3705a901ef2a46",
+      "git_blob": "00110bc08b5e45da9e679759e69f5aff9d58bcd4",
+      "url": "https://github.com/openai/codex/blob/44918ea10c0f99151c6710411b4322c2f5c96bea/codex-rs/config/src/loader/mod.rs"
+    },
+    {
+      "path": "codex-rs/config/src/skills_config.rs",
+      "bytes": 1684,
+      "sha256": "f53a0f2732ff3788dff8486dfacc539ee9e1490fe33e12331a088aed82b3540a",
+      "git_blob": "948b9060c48cfef80576301652d18ba820c8b267",
+      "url": "https://github.com/openai/codex/blob/44918ea10c0f99151c6710411b4322c2f5c96bea/codex-rs/config/src/skills_config.rs"
+    },
+    {
+      "path": "codex-rs/core-skills/src/loader.rs",
+      "bytes": 41475,
+      "sha256": "acc354079afe6adddf60a96f848f9e923af889822b8958456b58f7ba9c8a69e2",
+      "git_blob": "e74eb01a0c5a3be2cf3beb7f69300c39d51b8aab",
+      "url": "https://github.com/openai/codex/blob/44918ea10c0f99151c6710411b4322c2f5c96bea/codex-rs/core-skills/src/loader.rs"
+    },
+    {
+      "path": "codex-rs/core-skills/src/service.rs",
+      "bytes": 11570,
+      "sha256": "064964357ca93882a6f8fe396458b4c313d97515a6a3c0be833b4cc57bec7e44",
+      "git_blob": "b4e0d7396c2e13dfaabaf15a20de217f4ed5da95",
+      "url": "https://github.com/openai/codex/blob/44918ea10c0f99151c6710411b4322c2f5c96bea/codex-rs/core-skills/src/service.rs"
+    },
+    {
+      "path": "codex-rs/core-skills/src/config_rules.rs",
+      "bytes": 3965,
+      "sha256": "0b1f5600d6aae70b58e30c5eafc71ad79111c2136c06646460ac17e6f39e9a93",
+      "git_blob": "05f3e48c14feb10af1aa2b4f5474b27e91f94ba2",
+      "url": "https://github.com/openai/codex/blob/44918ea10c0f99151c6710411b4322c2f5c96bea/codex-rs/core-skills/src/config_rules.rs"
+    },
+    {
+      "path": "codex-rs/ext/skills/src/extension.rs",
+      "bytes": 16168,
+      "sha256": "94e8c166611c4f9078530a8bb87b452f855d638b81be094c374c86679efd7472",
+      "git_blob": "a632ab6824074b8d8558cf0653491af69247e68c",
+      "url": "https://github.com/openai/codex/blob/44918ea10c0f99151c6710411b4322c2f5c96bea/codex-rs/ext/skills/src/extension.rs"
+    },
+    {
+      "path": "codex-rs/ext/skills/src/provider/host.rs",
+      "bytes": 4331,
+      "sha256": "536b798dd58c6defa5be2485a520fc6905727a9921a8fb2f9eff678b4ba226f5",
+      "git_blob": "2cee694216dcfd0b1cbd159ecc5fb57a7dca3ace",
+      "url": "https://github.com/openai/codex/blob/44918ea10c0f99151c6710411b4322c2f5c96bea/codex-rs/ext/skills/src/provider/host.rs"
+    },
+    {
+      "path": "codex-rs/ext/skills/src/sources.rs",
+      "bytes": 6600,
+      "sha256": "af4f7522c6bea9bc99a507683be53a4cf676676c2dd5b403adee1b5ffada51d6",
+      "git_blob": "a75a047e0922ab3a23fcb5d116bc9e5b3ed44fca",
+      "url": "https://github.com/openai/codex/blob/44918ea10c0f99151c6710411b4322c2f5c96bea/codex-rs/ext/skills/src/sources.rs"
+    },
+    {
+      "path": "codex-rs/core/src/config/mod.rs",
+      "bytes": 176214,
+      "sha256": "538e507c7541e29f743775cea0c322e4878a597f192b72663ee573fdf6ef1a57",
+      "git_blob": "6348f14c04432d85794f9d973a4c3dce17ab536e",
+      "url": "https://github.com/openai/codex/blob/44918ea10c0f99151c6710411b4322c2f5c96bea/codex-rs/core/src/config/mod.rs"
+    }
+  ],
+  "current_documentation": {
+    "primary_urls": [
+      "https://developers.openai.com/codex/skills",
+      "https://developers.openai.com/codex/config-reference"
+    ],
+    "current_redirects": [
+      "https://learn.chatgpt.com/docs/build-skills",
+      "https://learn.chatgpt.com/docs/config-file/config-reference"
+    ],
+    "scope": "Current documentation also describes exact path/name selectors and separate bundled-skill control; the release source, not current docs, is the version-specific basis.",
+    "current_docs_not_pinned_to_release": true
+  },
+  "minimal_author_draft": {
+    "path": "tools/qualify_hia_cli_public_capability.py",
+    "before": {
+      "bytes": 10962,
+      "sha256": "2df7602a2ad7dc3c3dc101c79d5f5fe61dc96905a522b6ba91d93c1154c574c9",
+      "git_blob": "f6cab387234b091f6ad24628b534211608ded933"
+    },
+    "after": {
+      "bytes": 11249,
+      "sha256": "015418bcb7700f2abe1b7d2b538eff73f6796a0bc62c5328a0e65a393c9a3a16",
+      "git_blob": "638cc968ac539048b9995fc0eb08d506a428ea64"
+    },
+    "strict_patch": {
+      "bytes": 1058,
+      "sha256": "16a0f6e8a5b46428029e66dbfa5b17520036dbff4789a50bf4b3fea635578e8b",
+      "git_blob": "7a33058e4fbc4f3a3f34a4a5d43117e698fa3812"
+    },
+    "paths": 1,
+    "hunks": 1,
+    "added_lines": 4,
+    "change": "An explicit incompatible-profile rejection when the existing mandatory skip_host_skill_discovery feature is absent or removed, before the unchanged all-feature guard.",
+    "acceptance_domain_unchanged": true,
+    "reason": "The new predicate is already a conjunct of the original all-feature guard; original successful inputs remain successful and original failing inputs remain rejected. Only error precedence/text changes.",
+    "strict_forward_byte_equal": true,
+    "strict_reverse_byte_equal": true,
+    "adapter_and_run_body_unchanged": true,
+    "new_provider_or_fallback": false,
+    "actual_parent": null,
+    "ref": null,
+    "not_run": "No Python/AST/CLI/model execution. No implementation-mirroring tests were added."
+  },
+  "unchanged_protocol": {
+    "schema": "hepta.hia.public-cli-capability-pilot.v1",
+    "cli_sessions": 1,
+    "wall_seconds": 60,
+    "conservative_terminal_model_tokens": 8192,
+    "stdout_limit_bytes": 1048576,
+    "stderr_limit_bytes": 1048576,
+    "max_jsonl_line_bytes": 65536,
+    "sandbox": "read-only",
+    "guardian_approval": "unchanged",
+    "old_profile_rejection": "preserved",
+    "full_capability_isolation_attested": false,
+    "hard_mid_turn_token_cap": false
+  },
+  "activity": {
+    "new_cli_calls": 0,
+    "new_model_calls": 0,
+    "new_host_probes": 0,
+    "new_h_calls": 0,
+    "credentials_read_or_changed": false,
+    "account_or_model_config_changed": false,
+    "shared_skills_changed": false,
+    "installed_or_upgraded_software": false,
+    "CI_calls": 0,
+    "ref_writes": 0,
+    "provider_execution": 0
+  },
+  "next_boundary": "Keep the original pilot blocked. A runnable successor requires an independently verified mechanism that prevents the relevant host-skill discovery while preserving authentication, managed review and sandbox controls. No such mechanism is authorized or claimed here.",
+  "privacy": "Only public source/CLI stdout and sanitized identities are included; no host aliases, private paths, h job IDs, nonces, IPs or credentials."
+}

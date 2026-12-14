@@ -1,0 +1,629 @@
+{
+  "schema": "hepta.audit.borrowed-cfg-v3-wiring-and-native-parser-independent-review.v1",
+  "status": "STATIC_REVIEW_NO_CONFIRMED_BLOCKER_IN_ASSIGNED_SCOPE",
+  "reviewer": "verifier_platform_audit",
+  "reviewed_inputs": {
+    "complete_candidate": {
+      "git_blob": "37f1c4c3a39e5d396781a6d284cb4746cce73878",
+      "bytes": 1199947,
+      "sha256": "bbd69dcdb09c89a70b7e995db1860a1ed97bb3c6f042231d872de6cde9f943b5"
+    },
+    "recovery_index": {
+      "bytes": 49775,
+      "sha256": "7c69e7af128354ab09cf708317b1953d536807e7e239bba13b8a0bd4f8b53844",
+      "git_blob": "dd37a06510849f7dc769f512c9c3cbbd3fbc06f4"
+    },
+    "test_bundle": {
+      "git_blob": "c5544613991e67b795f309f84a54f35af818337c",
+      "bytes": 163175,
+      "sha256": "8b73b99ad5ac4515e59c2877b736fbed51a0f69560538248be84a120d4008d54"
+    },
+    "test_source": {
+      "git_blob": "87005cd80007555375f654e2b2d105e31a79f7fb",
+      "bytes": 64460,
+      "sha256": "b1e4ce41954884ca99b2dbee19c5a57b93457202d695a9275e220c5ff1b39a9b"
+    },
+    "complete_author_map": {
+      "git_blob": "fe84a94ef7cd27a78312ca326a17ba6c1b837e2d",
+      "bytes": 831453,
+      "sha256": "dc304b3e54f7c4bb7bb1f64d8655617e0739c6d8a602c33a36db8c664d7e8b20"
+    },
+    "strict_patch": {
+      "git_blob": "e4dd07aa33a18ca5e42ecdd4a41fcf690a91972a",
+      "bytes": 206354,
+      "sha256": "fd187ce53c0a99215055ec84004b86fc45680e249bd9027fee6e7fae1e330cf6",
+      "full_get": true
+    }
+  },
+  "scope": {
+    "independently_reviewed": [
+      "seven existing registration/build/workflow edits",
+      "four new canonical-ROOT command-line entry files",
+      "new finite-CFG v3 scope document",
+      "fixed NDU diagnostic after identity",
+      "eleven raw native parser refusal groups including entry arity",
+      "real native branch/parallel-slot/first-fault definitions and v2 native refusal"
+    ],
+    "reused_prior_production_review": {
+      "git_blob": "30aaeea83db424fd6e8a1fc9514b4d0681918d55",
+      "corrected_object": "5fce57675c95f22c3e02fa586a60174333df2940",
+      "original_unfixed_c964_still_historical_blocked": true
+    },
+    "complementary_owner_review": "Backend independently owns complete Source-oracle and owned-parent supervision review; this receipt does not substitute for that scope",
+    "actual_AST_only": true,
+    "product_imported": false,
+    "Source_loader_or_assertions_run": false,
+    "generator_executed": false,
+    "cold_run": false,
+    "native_executed": false,
+    "CI_or_ref": false
+  },
+  "source": {
+    "commit": "b384d12ab74f4304d6a44ae7e1c4b704de4707f1",
+    "tree": "c3dad732bf1df159a4483d0f7fc57811a587ba8f",
+    "files": 3319,
+    "derived_generation_pending": true
+  },
+  "mechanical": {
+    "full_forward_patch": {
+      "paths": 21,
+      "hunks": 27,
+      "all_expected_after_bytes_equal": true
+    },
+    "modified_inverse": {
+      "paths": 8,
+      "hunks": 14,
+      "all_actual_before_bytes_restored": true
+    },
+    "new_paths": 13,
+    "new_paths_absent_from_actual_base": true,
+    "all_twenty_after_equal_dd37": true,
+    "test_after_equal_87005": true,
+    "actual_before_all_bytes_SHA_Git_equal_base_map": true,
+    "complete_true_NUL_tree": "f2cb071f888278bbf16abda7aa009737b6ade167",
+    "files": 3332,
+    "total_bytes": 88549706,
+    "all_3332_rows_equal_independently_fetched_fe84_map": true,
+    "unchanged_base_leaf_count": 3311,
+    "file_identities": [
+      {
+        "path": ".github/workflows/hia-core.yml",
+        "before": {
+          "git_blob": "7d984b04459e24853fb5525c048289f93e67bf38",
+          "mode": "100644",
+          "sha256": "9eda3d21707bfa69da2baec7838803fcb01beb219ce97b200b1cf6f0f67bd024",
+          "size": 72594
+        },
+        "after": {
+          "git_blob": "469451480adeae086d2e5385540d01e0236c2854",
+          "sha256": "eec8014aeea21fa1e63a34a56acb95b4a61c873df4567483547131cc8c557cc0",
+          "size": 73730,
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "MANIFEST.in",
+        "before": {
+          "git_blob": "80e18a8a3b1612bcec187460179e7f3da21fcc17",
+          "mode": "100644",
+          "sha256": "e243f311dd9c70610f287758630acf4139e1b37ab41c894198efaaaab2500142",
+          "size": 10029
+        },
+        "after": {
+          "git_blob": "ce85e49433f392f85ebdff546025812997478898",
+          "sha256": "008792bd7f84d125772e7096a6236d0e63fa8a63d1bef4c181fcfa22a5246489",
+          "size": 10267,
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "docs/HIA_BORROWED_CFG_MODULES_V3.md",
+        "before": null,
+        "after": {
+          "git_blob": "733f0de69105ca253c54bbe60c0607c73d4530a3",
+          "sha256": "501d5fc23512f0d421cdb94c7425612c8ef6ffba05f3c27a05e51e2e687ddc26",
+          "size": 11675,
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "hepta/hia_agent_contract.py",
+        "before": {
+          "git_blob": "2beee3a5bff99f25ec7427e0575d2e0b56144914",
+          "mode": "100644",
+          "sha256": "2c2efe789c4df14510d6448c376b866656570473786fc112d1386e2896c5ee7e",
+          "size": 28951
+        },
+        "after": {
+          "git_blob": "9c0d0993d05f6cefe24dedff09327b57a88393e2",
+          "sha256": "d381778aeb0f055681f6da2a44ae8843c5798f98332abf80cf6605b22feb6deb",
+          "size": 29180,
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "hepta/hia_borrowed_cfg_modules.py",
+        "before": null,
+        "after": {
+          "git_blob": "e36588b428cdc1e855f523b8ab60c750f8982278",
+          "sha256": "ea76dcae148517b529017e43100a8ddf5c4dcc0a279acffd3cf3b75cba277c3f",
+          "size": 17572,
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "hepta/hia_borrowed_cfg_native.py",
+        "before": null,
+        "after": {
+          "git_blob": "b29759102f1b53edec9afeb824c9a2068a4d3310",
+          "sha256": "8d4f48284499099ebde9e6626fb5c82bab9a7582ba92311a73c8d4a722bf9662",
+          "size": 19847,
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "tests/hia_borrowed_cfg_owned_adapter.py",
+        "before": null,
+        "after": {
+          "git_blob": "f20d9d8ee90f16539b6f02dd944a03ad5a90696d",
+          "sha256": "8eecd33e67ea7d33a53fda467328e606ef7b83f583d41aa40fab1b49967843c9",
+          "size": 22457,
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "tests/test_hia_agent_installed_resources.py",
+        "before": {
+          "git_blob": "cbee2a07699da1bde0a901a380006c57f0cea0f5",
+          "mode": "100644",
+          "sha256": "25a497a7fcb5b3c0a1e7c5b5a6d9d3484af3ec8eef29dae19487d1ea92dc2b94",
+          "size": 51863
+        },
+        "after": {
+          "git_blob": "07bb3e32339d90e4c0b427fdb2ae5439fd2430ac",
+          "sha256": "23601b3e66e1f89b2b1dda4d9ecee4352a526ea45eec65c08a92e26d284387c6",
+          "size": 52144,
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "tests/test_hia_borrowed_cfg_semantics.py",
+        "before": null,
+        "after": {
+          "git_blob": "87005cd80007555375f654e2b2d105e31a79f7fb",
+          "sha256": "b1e4ce41954884ca99b2dbee19c5a57b93457202d695a9275e220c5ff1b39a9b",
+          "size": 64460,
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "tests/test_hia_integrated_workflow.py",
+        "before": {
+          "git_blob": "8fb119e6361415c9ac5a11b2100d8f035f213e3a",
+          "mode": "100644",
+          "sha256": "7bce7b0ee5f1b85cc70e8f364775efcf9604cf0a65bcf7139c43f82b61b943e4",
+          "size": 36084
+        },
+        "after": {
+          "git_blob": "2bc8867e3b9de083fd065c961f59f6299484eaf6",
+          "sha256": "3514ccc3629f021fe16fd37c4e3ccb6fd91aab521cd7592bdf0bf2296b17640a",
+          "size": 38214,
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "tools/build_hia_borrowed_cfg_module_frontend.py",
+        "before": null,
+        "after": {
+          "git_blob": "71ed623122a885daee6b48ee33d3052a89cc796a",
+          "sha256": "66f2c72c938c1332deae9c0e98cbf767abd69e6a34ec7605ae826017622aa76d",
+          "size": 833,
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "tools/build_hia_borrowed_cfg_module_linker.py",
+        "before": null,
+        "after": {
+          "git_blob": "d3b19481ea8ac28a39665bf4dc8e937f2d6533de",
+          "sha256": "a97af9f0b0234a7e31e2a24fc9a0ca6601c1fe0447d0439276bd413dfaac2457",
+          "size": 829,
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "tools/build_hia_borrowed_cfg_module_object.py",
+        "before": null,
+        "after": {
+          "git_blob": "5b265ce3d6dbfa5359e88e1a1c19075012d3759a",
+          "sha256": "4d404c6e1c2975ac185b88e3ea494d7e9b5932f646edd73555052c50331f6547",
+          "size": 829,
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "tools/build_hia_json_preflight.py",
+        "before": {
+          "git_blob": "a36794043e30736ee02fe12e70024d86791bf534",
+          "mode": "100644",
+          "sha256": "b64e132c69a46d0bc8691e1bc192f934c62be0ab486c875f3cab883b4c39abfc",
+          "size": 10751
+        },
+        "after": {
+          "git_blob": "96a72ee25dffae3bd1e382aad67f157ffb16e2cc",
+          "sha256": "04b837b899bafd4a3af938baf73a726ccc55c03a402b59dbe4f608c5d7714b22",
+          "size": 11232,
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "tools/compile_hia_borrowed_cfg_modules.py",
+        "before": null,
+        "after": {
+          "git_blob": "75d18e9e3b662fce183d93968f632bcac85b75d8",
+          "sha256": "6a51dcad5ee6d03d513335c4a8b68f0f1fbb19cf60e225723c6f5cecca90f033",
+          "size": 1677,
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "tools/generate_hia_borrowed_cfg_module_frontend.py",
+        "before": null,
+        "after": {
+          "git_blob": "0c4338504b074bebfaaee1daccae859e75709e4c",
+          "sha256": "ea0355b514faf7abb7994a14a2843210de7745d9dbfaaeb489bc5e3bdff2b840",
+          "size": 6685,
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "tools/generate_hia_borrowed_cfg_module_linker.py",
+        "before": null,
+        "after": {
+          "git_blob": "4ba23a800a20d1f0ea0220ea02b1c9b64d74cff2",
+          "sha256": "cbd48790ddf68648bd4d3fe6279d100a50eaf7fbda44a2e32740964de2ea6888",
+          "size": 8798,
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "tools/generate_hia_borrowed_cfg_module_object.py",
+        "before": null,
+        "after": {
+          "git_blob": "5fce57675c95f22c3e02fa586a60174333df2940",
+          "sha256": "16b2c17e41d4fb0e5bbc1f818fea680bf8d34cbf04d1d66d4dada50dd17fbfea",
+          "size": 15822,
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "tools/hia_compiler_borrowed_cfg_workspace.py",
+        "before": null,
+        "after": {
+          "git_blob": "1fc320588c2d4b3920859af5d31fc5980be1263c",
+          "sha256": "c00a86e78fd35e3676d8dff0a421542bcd2207cd30705876e3ec4d842a4d2499",
+          "size": 4912,
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "tools/hia_selfhost_contract.py",
+        "before": {
+          "git_blob": "1240cf15390510d36f2a1d726c968d9c35271799",
+          "mode": "100644",
+          "sha256": "959fb17a9bad0148d78c8778b2e1ace1c81fb21f791f5c911c37b6154151df97",
+          "size": 137854
+        },
+        "after": {
+          "git_blob": "a47be267a039aefb738df0839d9db539b5079bd0",
+          "sha256": "9cd8544191f0b3338812fe6f7e34f0677220681399c019f2b72f5a12b121d695",
+          "size": 145054,
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "tools/qualify_hia_cli_public_capability.py",
+        "before": {
+          "git_blob": "f6cab387234b091f6ad24628b534211608ded933",
+          "mode": "100644",
+          "sha256": "2df7602a2ad7dc3c3dc101c79d5f5fe61dc96905a522b6ba91d93c1154c574c9",
+          "size": 10962
+        },
+        "after": {
+          "git_blob": "638cc968ac539048b9995fc0eb08d506a428ea64",
+          "sha256": "015418bcb7700f2abe1b7d2b538eff73f6796a0bc62c5328a0e65a393c9a3a16",
+          "size": 11249,
+          "mode": "100644"
+        }
+      }
+    ]
+  },
+  "actual_static_parser": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "files_parsed": 25,
+    "distinction": "Python ast.parse on immutable source text only. No product import, function call, HIA parse/generation, test discovery or semantic execution.",
+    "full_local_AST_report": {
+      "bytes": 196097,
+      "sha256": "666d1d30fadd3932379bed0b502a6d9e104496b8b840cef889c971d29d673a33"
+    },
+    "source_and_native_method_ids": {
+      "BorrowedCfgNativeTests": [
+        "tests.test_hia_borrowed_cfg_semantics.BorrowedCfgNativeTests.test_real_f35_both_branches_and_first_fault_preserve_actual_written_prefix",
+        "tests.test_hia_borrowed_cfg_semantics.BorrowedCfgNativeTests.test_original_word32_native_u64_inputs_and_low_to_high_boundary_writes",
+        "tests.test_hia_borrowed_cfg_semantics.BorrowedCfgNativeTests.test_parallel_edge_slots_carry_full_u64_and_both_mutbuf_words",
+        "tests.test_hia_borrowed_cfg_semantics.BorrowedCfgNativeTests.test_actual_frontend_and_object_refuse_out_of_profile_cfg_and_keep_v2_closed",
+        "tests.test_hia_borrowed_cfg_semantics.BorrowedCfgNativeTests.test_authority_exclusive_storage_and_distinct_recursion_gates_remain_closed"
+      ],
+      "BorrowedCfgSourceTests": [
+        "tests.test_hia_borrowed_cfg_semantics.BorrowedCfgSourceTests.test_exact_original_three_functions_five_blocks_and_private_core",
+        "tests.test_hia_borrowed_cfg_semantics.BorrowedCfgSourceTests.test_reference_real_f35_selects_only_the_taken_arm_and_keeps_first_fault_prefix",
+        "tests.test_hia_borrowed_cfg_semantics.BorrowedCfgSourceTests.test_reference_original_four_byte_words_preserve_u64_wrap_and_little_endian",
+        "tests.test_hia_borrowed_cfg_semantics.BorrowedCfgSourceTests.test_reference_parallel_scalar_reorder_mutbuf_length_and_branch_first_fault",
+        "tests.test_hia_borrowed_cfg_semantics.BorrowedCfgSourceTests.test_core_and_native_profile_have_distinct_cfg_resource_and_effect_gates",
+        "tests.test_hia_borrowed_cfg_semantics.BorrowedCfgSourceTests.test_explicit_authority_and_new_identity_reject_before_any_graph_entry",
+        "tests.test_hia_borrowed_cfg_semantics.BorrowedCfgSourceTests.test_public_fixture_preserves_all_three_bodies_and_nonentry_imports"
+      ]
+    },
+    "definition_counts": {
+      "Source": 7,
+      "Native": 5,
+      "loaded": 0,
+      "executed": 0
+    },
+    "reviewer_inventory_correction": "An initial reviewer-only resource-subset assertion omitted the separately bound support-contract self file and stopped. The corrected check follows actual build.current_sources and hia_release.BOOTSTRAP_FILES: 1134 authority files plus the support contract itself. No candidate source changed."
+  },
+  "registration_inventory": {
+    "activity": {
+      "ast_only": true,
+      "generator_run": false,
+      "product_import": false,
+      "test_run": false
+    },
+    "authority": {
+      "explicit_rows": 904,
+      "explicit_unique": 893,
+      "hepta_python": 241,
+      "missing_resources_after_contract_self": [],
+      "ndu_qualifier_in_authority": false,
+      "original_rows_preserved": true,
+      "resource_held_by_separate_contract_self": [
+        "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+      ],
+      "tuple_added": [
+        "docs/HIA_BORROWED_CFG_MODULES_V3.md",
+        "examples/hia_bootstrap/borrowed_cfg_module_object.hepta",
+        "examples/hia_bootstrap/borrowed_cfg_module_frontend.hepta",
+        "examples/hia_bootstrap/borrowed_cfg_module_linker.hepta",
+        "tests/test_hia_borrowed_cfg_semantics.py",
+        "tests/hia_borrowed_cfg_owned_adapter.py",
+        "tools/hia_compiler_borrowed_cfg_workspace.py",
+        "tools/build_hia_borrowed_cfg_module_object.py",
+        "tools/build_hia_borrowed_cfg_module_frontend.py",
+        "tools/build_hia_borrowed_cfg_module_linker.py",
+        "tools/compile_hia_borrowed_cfg_modules.py",
+        "tools/generate_hia_borrowed_cfg_module_object.py",
+        "tools/generate_hia_borrowed_cfg_module_frontend.py",
+        "tools/generate_hia_borrowed_cfg_module_linker.py"
+      ],
+      "union": 1134,
+      "with_support_self": 1135
+    },
+    "generators": {
+      "added": [
+        "borrowed_cfg_module_object",
+        "borrowed_cfg_module_frontend",
+        "borrowed_cfg_module_linker"
+      ],
+      "added_position": [
+        "borrowed_write_module_linker",
+        "borrowed_cfg_module_object",
+        "borrowed_cfg_module_frontend",
+        "borrowed_cfg_module_linker",
+        "core_workspace_json"
+      ],
+      "after": 83,
+      "before": 80,
+      "old_order_preserved": true
+    },
+    "resources": {
+      "added": [
+        "docs/HIA_BORROWED_CFG_MODULES_V3.md",
+        "examples/hia_bootstrap/borrowed_cfg_module_object.hepta",
+        "examples/hia_bootstrap/borrowed_cfg_module_frontend.hepta",
+        "examples/hia_bootstrap/borrowed_cfg_module_linker.hepta"
+      ],
+      "after": 182,
+      "before": 178,
+      "old_order_preserved": true,
+      "unique": 182
+    },
+    "schema": "hepta.audit.v3-ast-wiring-inventory.v1",
+    "sdist": {
+      "after": 185,
+      "before": 181,
+      "extra_support": [
+        "docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md",
+        "docs/HIA_NATIVE_SCALAR_LEAF_V1.md",
+        "tests/fixtures/hia_compiler_rename_reference.json.gz"
+      ],
+      "missing_resources": [],
+      "unique": 185
+    },
+    "source_selectors": {
+      "added": [
+        "tests.test_hia_borrowed_cfg_semantics.BorrowedCfgSourceTests"
+      ],
+      "after": 131,
+      "before": 130,
+      "old_order_preserved": true
+    }
+  },
+  "registration_findings": [
+    {
+      "id": "CANONICAL_ROOT",
+      "result": "NO_CONFIRMED_BLOCKER",
+      "evidence": [
+        "tools/build_hia_borrowed_cfg_module_frontend.py",
+        "tools/build_hia_borrowed_cfg_module_linker.py",
+        "tools/build_hia_borrowed_cfg_module_object.py",
+        "tools/compile_hia_borrowed_cfg_modules.py"
+      ],
+      "finding": "Each new file computes Path(__file__).resolve().parents[1], prepends it when __package__ is None or empty, then imports project modules. The Source test defines four outside-cwd -I -B --help positive controls with timeout10; those controls have not been executed in this review."
+    },
+    {
+      "id": "BUILD_ROLE_SCHEMA",
+      "result": "NO_CONFIRMED_BLOCKER",
+      "finding": "The three candidate keys map to the matching borrowed_cfg_module_* .hepta stems and manifest protocol version3. Their resulting schemas match all three BorrowedCfgImageSelection roles. The new version branch does not alter existing v1/v2 candidate mappings, cold admission, current_sources, compile_stage or input/image rechecks."
+    },
+    {
+      "id": "PACKAGE_SOURCE_AUTHORITY",
+      "result": "NO_CONFIRMED_BLOCKER",
+      "finding": "Actual setup.py reads the thirteen explicit resource tuples with AST and packages only those resources. New3HIA+1guide produce182 unique resources. MANIFEST has185 unique include lines: all182 plus exactly the three preexisting support files. Allresources are bound by SOURCE_FILES plus CONTRACT_PATH; current_sources additionally binds all241 hepta Python files, giving1134+support-self=1135."
+    },
+    {
+      "id": "CORE39_AND_OLD_PROFILES",
+      "result": "UNCHANGED",
+      "Core39_unchanged": true,
+      "old_borrowed_named_paths_unchanged": 38,
+      "paths": [
+        "docs/HIA_BORROWED_EXTENT_HEAP.md",
+        "docs/HIA_BORROWED_HEAP_INTERVALS_20261026.md",
+        "docs/HIA_BORROWED_MODULES_V1.md",
+        "docs/HIA_BORROWED_WRITE_MODULES_V2.md",
+        "docs/evidence/hia-aarch64-main-20261211/060-qemu-live-borrowed-bytes.stdout",
+        "examples/hia_bootstrap/borrowed_module_frontend.hepta",
+        "examples/hia_bootstrap/borrowed_module_linker.hepta",
+        "examples/hia_bootstrap/borrowed_module_object.hepta",
+        "examples/hia_bootstrap/borrowed_write_module_frontend.hepta",
+        "examples/hia_bootstrap/borrowed_write_module_linker.hepta",
+        "examples/hia_bootstrap/borrowed_write_module_object.hepta",
+        "hepta/hia_borrowed_module_native.py",
+        "hepta/hia_borrowed_modules.py",
+        "hepta/hia_borrowed_write_modules.py",
+        "hepta/hia_borrowed_write_native.py",
+        "tests/hia_borrowed_owned_adapter.py",
+        "tests/hia_borrowed_write_owned_adapter.py",
+        "tests/test_hia_borrowed_extent_heap.py",
+        "tests/test_hia_borrowed_modules_native.py",
+        "tests/test_hia_heap_borrowed.py",
+        "tests/test_hia_mutable_borrowed_semantics.py",
+        "tools/borrowed_storage_cases.py",
+        "tools/build_hia_borrowed_module_frontend.py",
+        "tools/build_hia_borrowed_module_linker.py",
+        "tools/build_hia_borrowed_module_object.py",
+        "tools/build_hia_borrowed_write_module_frontend.py",
+        "tools/build_hia_borrowed_write_module_linker.py",
+        "tools/build_hia_borrowed_write_module_object.py",
+        "tools/compile_hia_borrowed_modules.py",
+        "tools/compile_hia_borrowed_write_modules.py",
+        "tools/generate_hia_borrowed_module_frontend.py",
+        "tools/generate_hia_borrowed_module_linker.py",
+        "tools/generate_hia_borrowed_module_object.py",
+        "tools/generate_hia_borrowed_write_module_frontend.py",
+        "tools/generate_hia_borrowed_write_module_linker.py",
+        "tools/generate_hia_borrowed_write_module_object.py",
+        "tools/hia_compiler_borrowed_workspace.py",
+        "tools/hia_compiler_borrowed_write_workspace.py"
+      ],
+      "finding": "None of the39 Core-admission source paths is edited; all38 existing borrowed-named source/test/doc/generated paths retain exact actual-base identities. The new wrappers remain explicit opt-in, with old default/MCP behavior unchanged."
+    },
+    {
+      "id": "WORKFLOW",
+      "result": "NO_CONFIRMED_BLOCKER",
+      "finding": "All80 original generator names remain in order; three new generators follow the old write-linker and precede later coverage/support checks. All130 old Source selectors remain in order; one new class gives131. New Native step requires expected>0, exact testsRun, noerrors/failures/skips/expectedFailures/unexpectedSuccesses and wasSuccessful, uses the same original fresh-cold report with a separate evidence directory, and retains evidence via the original always-upload path. Old Native steps remain byte-for-byte apart from insertion positions."
+    },
+    {
+      "id": "GENERATION_SCOPE",
+      "result": "PENDING",
+      "finding": "The source-only final map contains3332 files. The official two-round plan covers three newHIA outputs plus language-coverage and support-contract, with all checks. Three actual generated files would raise the file count to3335. No generated bytes, capacities, hashes or final generated tree have been obtained in this review."
+    },
+    {
+      "id": "NDU_DIAGNOSTIC",
+      "result": "EXACT_PRIOR_AFTER",
+      "git_blob": "638cc968ac539048b9995fc0eb08d506a428ea64",
+      "finding": "The fixed diagnostic is exactly the separately reviewed four-line version incompatibility explanation. The49-feature acceptance set, missing skip_host_skill_discovery rejection and old budgets are unchanged. Thisfile is outside the authority selector but remains in the full3332file source map; noNDU model call or qualification is claimed."
+    }
+  ],
+  "native_control_findings": {
+    "raw_parser_groups": [
+      {
+        "name": "backward-declaration",
+        "Core_admitted": true
+      },
+      {
+        "name": "nonentry-self-edge",
+        "Core_admitted": true
+      },
+      {
+        "name": "four-blocks",
+        "Core_admitted": true
+      },
+      {
+        "name": "unreachable",
+        "Core_admitted": false
+      },
+      {
+        "name": "entry-edge",
+        "Core_admitted": false
+      },
+      {
+        "name": "entry-fewer",
+        "Core_admitted": false
+      },
+      {
+        "name": "entry-more",
+        "Core_admitted": false
+      },
+      {
+        "name": "two-mutable-parameters",
+        "Core_admitted": true
+      },
+      {
+        "name": "readonly-first-parameter",
+        "Core_admitted": true
+      },
+      {
+        "name": "duplicated-resource-edge",
+        "Core_admitted": false
+      },
+      {
+        "name": "non-u64-block-parameter",
+        "Core_admitted": true
+      }
+    ],
+    "raw_path": "An actual ctypes frontend and object owner are required by setUpClass. A successful packet/ELF positive precedes all eleven negatives. Each negative uses raw document→actual HIA frontend→packet_assembly→actual HIA object emitter, without _finite_borrowed_cfg_source. Thus Core rejection is independently asserted, not used as a substitute for the object-parser rejection. emit_module retains invalid-output sentinel checking.",
+    "entry_arity": "entry-fewer returns a new local const and never references the missing scalar; this isolates the corrected b0 arity check. entry-more adds one declared block scalar. The positive diamond keeps function/entry arity4, successor arity3 and join arity4, preventing a mistaken all-blocks-equal tightening.",
+    "both_branches": "Actual f35 Native definitions exercise zero word40 (write40 then read24/write104) and nonzero word40 with a44byte buffer. The latter returns without accessing104, discriminating untaken-branch behavior.",
+    "parallel_copy": "The diamond transfers/reorders/repeats full-u64 values across edges and carries the mutbuf slot as two16byte-slot words. Cases use high-bit scalar values, both branch directions, empty/short buffers and a length-bound first-fault. Tests assert actual after bytes, full-u64 result and the existing canaries through the owned adapter.",
+    "first_fault_prefix": "Native definitions retain writes at40 before a later104 store trap and distinguish105/106/107byte prefixes; word32 stores separately cover0..3byte prefixes and high unsigned offsets. then-prefix mutates byte0 before the failing join write, while else-first-fault preserves all initial bytes. Expectations come from an independent bytearray oracle and the unchanged referenceVM.",
+    "prior_v2": "The regression builds the actual unchanged v2 frontend and object owners, obtains a real HIABORW2/version2 packet from the original f35 closure, then requires the v2 one-block object guard to reject. It does not pass only by presenting v3 magic to a v2 reader.",
+    "original_spans": {
+      "f35": {
+        "bytes": 608,
+        "sha256": "d5babe4d820731b017f5479c0c0a7fb52fcac03c8de83d1d02f5cec8bc13ee6e",
+        "original_byte_equal": true
+      },
+      "f38": {
+        "bytes": 1153,
+        "sha256": "9f486c8c25dbc0ca42a0c319aead36e5d257949b792adfcf6d59cc512a63cb6f",
+        "original_byte_equal": true
+      },
+      "f39": {
+        "bytes": 1050,
+        "sha256": "1efb217133ad6e76722809d839ffbf3983265de11d4c0261410ab48876f59237",
+        "original_byte_equal": true
+      }
+    },
+    "limits": "Actual selection/compile/cold/current_sources checks and original target2-second owner are retained. This review did not execute those checks, grant pointer ownership, prove hostile same-UID isolation, or infer all-input equivalence."
+  },
+  "scope_document": "The new document preserves original f35/f38/f39 bodies/effects, reports target5blocks/68ops, states Python/selection/custody boundaries and partial-write semantics, and keeps f121/generalCFG/open-resource extension explicitly unclosed. New objects are HBC3 internal ABI, not ordinary SysV-object compatibility.",
+  "confirmed_blockers": [],
+  "remaining": [
+    "official generation/two-round check and actual capacities",
+    "actual Source7 and separate Native5 execution on a matching complete-source fresh cold",
+    "Backend complete owned-parent/Source semantic review",
+    "future general parser/resource/CFG change requires its own source diff and controls"
+  ],
+  "no_execution_result_transfer": true,
+  "no_absolute_safety_or_whole_backend_claim": true
+}

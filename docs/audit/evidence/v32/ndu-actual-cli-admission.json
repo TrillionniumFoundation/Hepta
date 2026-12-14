@@ -1,0 +1,67 @@
+{
+  "schema": "hepta.audit.actual-cli-provider-feature-admission.v1",
+  "Hepta_method_blob": "f6cab387234b091f6ad24628b534211608ded933",
+  "adapter_blob": "1a5fbe384c402246ddaee58857a6a681dd37d8dc",
+  "actual_cli_version": "codex-cli 0.144.1",
+  "actual_native_cli": {
+    "bytes": 298520624,
+    "sha256": "a96f944d1a596dbfb7fdd84f482be5c50e34b04bb371126840d873e4ebf26902"
+  },
+  "actual_code_mode_host": {
+    "bytes": 46131096,
+    "sha256": "107cc233a8d90a545ee9647c527c1161068512880f1ee4eda2415eb7d33a700b"
+  },
+  "login_status": "Logged in using ChatGPT",
+  "model_entitlement_proved": false,
+  "features": {
+    "bytes": 5669,
+    "sha256": "ec6099a142289fa206a4e5366ac64ab307129362c6306578b0b11f889c66426f",
+    "registered_count": 92,
+    "required_count": 49,
+    "missing": [
+      "apps_early_resource_discovery",
+      "plugin_discovery_prefetch",
+      "shell_snapshot_v2",
+      "unified_exec_tty",
+      "incremental_exec_tools",
+      "browser_annotation_api",
+      "in_app_local_automation",
+      "view_image",
+      "multi_agent_v2_dynamic_tools",
+      "agent_message_board",
+      "agent_message_board_mcp",
+      "runtime_agent_instances",
+      "external_agent_memory_import",
+      "skill_search",
+      "code_mode_host_grpc",
+      "code_mode_tool_search",
+      "executor_capability_discovery",
+      "executor_capability_discovery_v2",
+      "skip_host_skill_discovery"
+    ],
+    "removed": [],
+    "required_unique": 49
+  },
+  "feature_admission_would_pass": false,
+  "model_calls": 0,
+  "credentials_or_settings_changed": false,
+  "expected_response": "READY",
+  "pilot_is_not_NDU_or_performance_gain": true,
+  "root_parser_correction": "The initial static tuple slice ran past an inline closing parenthesis. Corrected exact literal-tuple parsing; no original CLI/provider task rerun or gate changed.",
+  "original_readonly_probe_stdout_pins": {
+    "cli_discovery": {
+      "bytes": 13008,
+      "sha256": "d868e9df609c689261a898c299483a38901c2a7518d1ac2e34857a26640776c5",
+      "git_blob": "5ddd962e8d047a119b827688f8087417f24b1914"
+    },
+    "native_identity_and_login_status": {
+      "bytes": 2042,
+      "sha256": "dc910ce07c24fec464ce9d22b2335b23e367209f456ebcb11e10a68ad86f1e14",
+      "git_blob": "71ee59cf767661bcb7fb398ea436c1d4560e70fa"
+    }
+  },
+  "actual_feature_registry_was_read_completely": true,
+  "public_report_omits_private_paths_and_job_ids": true,
+  "blocked_scope": "The existing fixed CLI public-pilot prepare method requires 49 registered feature names; the actual registry omits 19, including skip_host_skill_discovery. No prepare/run or model invocation was made and no guard was relaxed.",
+  "next_step": "Review a documented version-specific provider isolation policy against this actual CLI, with unchanged fail-closed behavior; CLI login status alone does not establish fixed-model entitlement or NDU benefit."
+}

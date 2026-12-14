@@ -1,0 +1,398 @@
+{
+  "schema": "hepta.audit.borrowed-cfg-v3-generators-independent-review.v1",
+  "result": "NO_CONFIRMED_STATIC_BLOCKER_IN_ASSIGNED_SCOPE_AFTER_ENTRY_ARITY_CORRECTION",
+  "scope": "Independent full source-text review of the three v3 generators and native bridge, with the actual retained parser/emitter/ABI helpers. This is a partial-source review, not generation, qualification, or a proof of correctness.",
+  "immutable_inputs": {
+    "original_partial": {
+      "git_blob": "c96487e8cd629f59fc55e4603d65ed9c9a7734aa",
+      "bytes": 225024,
+      "sha256": "0a64c0e028180b57d370d5b6ea804408e29e1d7e8804c510022dfe27fdbe7aee"
+    },
+    "original_manifest": {
+      "git_blob": "1ac2203910772d80b0fa55306d769c9934ba4c74",
+      "bytes": 13393,
+      "sha256": "a16c087d9f4bec01c822c7dda7be7ee24843c9a99addd19a81a50209908b72e5"
+    },
+    "entry_arity_correction": {
+      "git_blob": "c6c53f352e911d2b70c1cb89fa709b7980b907f0",
+      "bytes": 36837,
+      "sha256": "5549284e788bc5ead4cfaee79cb1142c61fa0829cc54d2cef4be700011a16945"
+    },
+    "actual_basis_commit": "b384d12ab74f4304d6a44ae7e1c4b704de4707f1",
+    "actual_basis_tree": "c3dad732bf1df159a4483d0f7fc57811a587ba8f",
+    "actual_basis_map": {
+      "git_blob": "d7baa9418a03230d42fce09ddcf8c7e00d679b99",
+      "bytes": 828381,
+      "sha256": "b990bdff497a47a134bda940eab1b1bedd1d23ba74be9840589587ddd32c729a"
+    },
+    "actual_commit_raw_identity": {
+      "bytes": 1915,
+      "sha256": "d8aa5f48a6bdebc6530adb124fed187f54cdf4e8699e3fb04ec7160b94f3c658",
+      "git_blob": "8dce1fca2729842eeb49d74bf6121cd57c797d5c"
+    },
+    "reviewed_after": [
+      {
+        "path": "tools/generate_hia_borrowed_cfg_module_object.py",
+        "bytes": 15822,
+        "sha256": "16b2c17e41d4fb0e5bbc1f818fea680bf8d34cbf04d1d66d4dada50dd17fbfea",
+        "git_blob": "5fce57675c95f22c3e02fa586a60174333df2940"
+      },
+      {
+        "path": "tools/generate_hia_borrowed_cfg_module_frontend.py",
+        "bytes": 6685,
+        "sha256": "ea0355b514faf7abb7994a14a2843210de7745d9dbfaaeb489bc5e3bdff2b840",
+        "git_blob": "0c4338504b074bebfaaee1daccae859e75709e4c"
+      },
+      {
+        "path": "tools/generate_hia_borrowed_cfg_module_linker.py",
+        "bytes": 8798,
+        "sha256": "cbd48790ddf68648bd4d3fe6279d100a50eaf7fbda44a2e32740964de2ea6888",
+        "git_blob": "4ba23a800a20d1f0ea0220ea02b1c9b64d74cff2"
+      },
+      {
+        "path": "hepta/hia_borrowed_cfg_native.py",
+        "bytes": 19847,
+        "sha256": "8d4f48284499099ebde9e6626fb5c82bab9a7582ba92311a73c8d4a722bf9662",
+        "git_blob": "b29759102f1b53edec9afeb824c9a2068a4d3310"
+      }
+    ],
+    "retained_source_basis": [
+      {
+        "path": "tools/generate_hia_selfhost.py",
+        "bytes": 86483,
+        "sha256": "3c31aebb1114987142c14742cd10ee3efb6967fb25b74c7d1fdb5620947466a0",
+        "git_blob": "5a509c2592420c6fcb869be2dc41da2e1630a419"
+      },
+      {
+        "path": "tools/hia_selfhost_names.py",
+        "bytes": 45895,
+        "sha256": "72d2a3aa4231304939be67de24762427c9d51d275e58d33f5f8c1b78717878aa",
+        "git_blob": "5c09e9e88c413c036543ba8aaad458927ca3b95f"
+      },
+      {
+        "path": "tools/generate_hia_scalar_module_object.py",
+        "bytes": 24969,
+        "sha256": "6929a228666a38ef98ce77039702d847b9af31dee8e84c8f329a5e4e219127e9",
+        "git_blob": "159ba29ac5ec5f616f63298d2b163e6c84cf7cef"
+      },
+      {
+        "path": "tools/generate_hia_scalar_helper_module_object.py",
+        "bytes": 10003,
+        "sha256": "72bb87e879b90f854f015d55d1ab964c8a059cca7210ce633479ead9b95ad49b",
+        "git_blob": "5538766c8133452a93a2c71e90e4608bdcbfced0"
+      },
+      {
+        "path": "tools/generate_hia_borrowed_write_module_object.py",
+        "bytes": 14129,
+        "sha256": "e6a8008b2cc34af631c62d720fa51bf085b1f20bc47daf69b452489f1bc33133",
+        "git_blob": "5d24e168dd531f0a0e61e98d0dd1fcd423a887ba"
+      },
+      {
+        "path": "tools/generate_hia_borrowed_write_module_frontend.py",
+        "bytes": 6689,
+        "sha256": "4b6a7b19312fdbd65efb3bf1384a184a9c5d910ba139f212b0b087b2025f359c",
+        "git_blob": "78e3b90c7988b7fdb25b5be5aad697bb15fe621e"
+      },
+      {
+        "path": "tools/generate_hia_borrowed_write_module_linker.py",
+        "bytes": 8809,
+        "sha256": "856e806ca229775f924f609e8932e991753c3e32c58032c3846f05895675dc95",
+        "git_blob": "3ba5dc1b53de5dc216464e84e4939bdb248924e7"
+      },
+      {
+        "path": "hepta/hia_borrowed_write_native.py",
+        "bytes": 19889,
+        "sha256": "b7e4f55048a3dd66efa07695bb74914bf542287d50308da774fee60aad41d2dc",
+        "git_blob": "ac6aa7cd0153a1e672235cc2e96da54957d5a1bc"
+      }
+    ]
+  },
+  "mechanical_verification": {
+    "original_seven_new_paths": "Strict full-index 7-path/7-hunk replay from absent paths equals all seven embedded after bodies; each complete byte count/SHA256/Git blob independently recomputed.",
+    "corrected_object": "Strict full-index 1-path/1-hunk replay; complete before equals the original a7c4bc5 body. Removing exactly the inserted 2 lines from the 5fce body yields the complete before byte-for-byte. The corrected object blob was separately full-GET and equals the bundle.",
+    "patch_original": {
+      "git_blob": "893620d228bad964ed5020cd4bac2f285d7bbb47",
+      "bytes": 99957,
+      "sha256": "898b3b111caabfcf3ac98ee7d825524523358b387dc8b56ea5896c435186e136"
+    },
+    "patch_correction": {
+      "git_blob": "4ec45cbac3b8c3d6d9d26672c7463e9b723ae417",
+      "bytes": 582,
+      "sha256": "5a54ab70f4f9ca7e2e704b36ae23ba3dc2dee7da4f841217f149772979e2fa70"
+    },
+    "trees": {
+      "base_tree": "c3dad732bf1df159a4483d0f7fc57811a587ba8f",
+      "original_partial_tree": "96e7915de5d0f15c6351bb03bc92a51a2382ea37",
+      "corrected_partial_tree": "be636e6694b917c075e54c8f727d421aa1e468cf",
+      "base_files": 3319,
+      "base_bytes": 88361328,
+      "corrected_files": 3326,
+      "corrected_bytes": 88457421,
+      "unchanged_existing": 3319,
+      "new_files": 7,
+      "actual_commit_tree_matched": true,
+      "patch_hunks": 7,
+      "fix_hunks": 1,
+      "basis_sources_matched": 8,
+      "internal_check_note": "The first comparison stopped on using bytes against the original map's size key. Repeated using the actual size field; no source/map bytes were modified."
+    },
+    "exact_inverse_comparisons": {
+      "replacements": [
+        [
+          "borrowed_cfg",
+          "borrowed_write"
+        ],
+        [
+          "borrowed-cfg",
+          "borrowed-write"
+        ],
+        [
+          "BorrowedCfg",
+          "BorrowedWrite"
+        ],
+        [
+          "slots_v3",
+          "slots_v2"
+        ],
+        [
+          "borrowed_v3",
+          "borrowed_v2"
+        ],
+        [
+          ".v3",
+          ".v2"
+        ],
+        [
+          "HIABORC3",
+          "HIABORW2"
+        ],
+        [
+          "HBC3",
+          "HBW2"
+        ],
+        [
+          "HIABRL03",
+          "HIABRL02"
+        ],
+        [
+          "HIABABI3",
+          "HIABABI2"
+        ],
+        [
+          "version != 3",
+          "version != 2"
+        ],
+        [
+          "ABI_MAGIC, 3",
+          "ABI_MAGIC, 2"
+        ],
+        [
+          "put(o, 8, 3)",
+          "put(o, 8, 2)"
+        ],
+        [
+          "3708256227989876594",
+          "3636198633951948658"
+        ],
+        [
+          "put(o, at + 8, 3)",
+          "put(o, at + 8, 2)"
+        ],
+        [
+          "outside first-mutbuf/u64 finite forward-CFG module profile",
+          "outside first-mutbuf/u64 single-block module profile"
+        ]
+      ],
+      "results": [
+        {
+          "path": "tools/generate_hia_borrowed_cfg_module_frontend.py",
+          "actual_old_path": "tools/generate_hia_borrowed_write_module_frontend.py",
+          "old_git": "78e3b90c7988b7fdb25b5be5aad697bb15fe621e",
+          "new_git": "0c4338504b074bebfaaee1daccae859e75709e4c",
+          "comparison": "Strip only the module docstring; inverse explicit v3 name/profile/magic/version/encoded-prefix/error-description substitutions. Remaining source text is byte-equal.",
+          "matched_bytes": 6302,
+          "body_sha256": "4949c4d4456a8f993ad91c7fc239386e38122b3f220f62ebc902fb5aa3351190"
+        },
+        {
+          "path": "tools/generate_hia_borrowed_cfg_module_linker.py",
+          "actual_old_path": "tools/generate_hia_borrowed_write_module_linker.py",
+          "old_git": "3ba5dc1b53de5dc216464e84e4939bdb248924e7",
+          "new_git": "4ba23a800a20d1f0ea0220ea02b1c9b64d74cff2",
+          "comparison": "Strip only the module docstring; inverse explicit v3 name/profile/magic/version/encoded-prefix/error-description substitutions. Remaining source text is byte-equal.",
+          "matched_bytes": 8265,
+          "body_sha256": "fba25e08951a1184b4c919df7fbec5d4599bbfe716bbfbd3e8353f745df2748c"
+        },
+        {
+          "path": "hepta/hia_borrowed_cfg_native.py",
+          "actual_old_path": "hepta/hia_borrowed_write_native.py",
+          "old_git": "ac6aa7cd0153a1e672235cc2e96da54957d5a1bc",
+          "new_git": "b29759102f1b53edec9afeb824c9a2068a4d3310",
+          "comparison": "Strip only the module docstring; inverse explicit v3 name/profile/magic/version/encoded-prefix/error-description substitutions. Remaining source text is byte-equal.",
+          "matched_bytes": 19438,
+          "body_sha256": "636f59c0c59c323b7f43d163976aa60730dc9b27e9ef9455065c2619c511a575"
+        }
+      ],
+      "arity_inverse": true
+    },
+    "opcode_constant_arithmetic": [
+      {
+        "name": "cmp rax,rcx",
+        "value": "13121864",
+        "n": 3,
+        "expect": "4839c8",
+        "hex": "4839c8",
+        "ascii": "H9È"
+      },
+      {
+        "name": "sete al",
+        "value": "12620815",
+        "n": 3,
+        "expect": "0f94c0",
+        "hex": "0f94c0",
+        "ascii": "\u000fÀ"
+      },
+      {
+        "name": "movzx eax,al",
+        "value": "12629519",
+        "n": 3,
+        "expect": "0fb6c0",
+        "hex": "0fb6c0",
+        "ascii": "\u000f¶À"
+      },
+      {
+        "name": "test rax,rax",
+        "value": "12617032",
+        "n": 3,
+        "expect": "4885c0",
+        "hex": "4885c0",
+        "ascii": "HÀ"
+      },
+      {
+        "name": "public prefix[8:16]",
+        "value": "3708256227989876594",
+        "n": 8,
+        "ascii": "rowed_v3",
+        "hex": "726f7765645f7633"
+      }
+    ],
+    "methods_executed": "Only pure V8 string/hash/strict-diff/tree/constant-byte arithmetic checks; no Python AST, Python import, generator, HIA VM, native image, test runner, or process execution."
+  },
+  "finding_and_resolution": {
+    "original_status": "Original c96487 partial remains BLOCKED by the independently confirmed missing entry-parameter count check; historical bytes are unchanged.",
+    "cause": "The new cfg_block originally required 1..16 parameters and checked their kinds, but did not require entry arity to equal the enclosing signature. The retained parse_params checks each present entry parameter's number/type against the corresponding signature prefix; it does not check final length. discover_blocks is lexical name inventory only. The old scalar/v2 module_function explicitly rejected n != count.",
+    "evidence": [
+      {
+        "path": "tools/generate_hia_scalar_module_object.py",
+        "git_blob": "159ba29ac5ec5f616f63298d2b163e6c84cf7cef",
+        "lines": [
+          338,
+          340
+        ],
+        "excerpt": "n = parse_params(s, w, 0)\\nif n != count:\\n    fail(w, 9)"
+      },
+      {
+        "path": "tools/generate_hia_selfhost.py",
+        "git_blob": "5a509c2592420c6fcb869be2dc41da2e1630a419",
+        "lines": [
+          219,
+          252
+        ],
+        "note": "Entry validation inside the parse loop is prefix-based; count is only returned."
+      },
+      {
+        "path": "tools/hia_selfhost_names.py",
+        "git_blob": "5c09e9e88c413c036543ba8aaad458927ca3b95f",
+        "lines": [
+          187,
+          220
+        ],
+        "note": "Name discovery does not validate entry arity."
+      },
+      {
+        "path": "tools/generate_hia_borrowed_cfg_module_object.py",
+        "git_blob": "5fce57675c95f22c3e02fa586a60174333df2940",
+        "lines": [
+          172,
+          178
+        ],
+        "excerpt": "if b == 0 and n != get(w, FBASE + get(w, 72) * FSTRIDE + 24):\\n    return fail(w, 9)"
+      }
+    ],
+    "corrected_behavior": "The added check runs during both no-output admission passes before emission. It restores exact entry arity while preserving legal successor blocks with different arities. It does not weaken or replace the upstream whole-Core verifier.",
+    "discriminating_controls": "Runtime owns pending direct native packet-parser fewer/more entry-parameter refusals, plus legal different successor arity. Those controls are not part of this review's executed results."
+  },
+  "semantic_findings": [
+    {
+      "area": "Finite CFG admission and SSA scope",
+      "evidence": "Corrected object module_function/cfg_block/cfg_edge; retained read_block_name/discover_blocks/define/variable/parse_params.",
+      "analysis": "The declaration order is the admitted topological order: entry must be ordinal 0, block count is 1..3, every declared block must have a prior incoming reachability mark except entry, and each edge must target a strictly later ordinal. Every block has one first mutbuf and only u64 trailing parameters. Definitions remain function-global unique, while each use must carry the current block owner in VBASE. Values do not cross blocks except through explicit edge arguments. The current resource SSA id is stored in MBASE+96 and is required for every first edge/call/resource operand.",
+      "limit": "This is a finite DAG profile. It adds no backward edge, loop, general-CFG or whole-Core acceptance."
+    },
+    {
+      "area": "Parallel edge transfer",
+      "evidence": "Corrected object cfg_edge; actual selfhost copy_argument/frame/load_var/store_var.",
+      "analysis": "Every edge captures all source slot words in a first loop before any destination SSA slot is overwritten. A second loop writes destination word 0 and the mutbuf length word 1. The pointer/length pair moves together. Scratch argument slots occupy the first 256 bytes from rbp-frame; the result slot is at +512. With frame=(maxSSA+2)*16+576 and SSA word0 at rbp-32-16*v, the scratch/result regions remain disjoint from all admitted SSA slots. Function-wide maxSSA is determined during admission passes before size/emission passes. Max16 parameters and max2048 SSA remain unchanged.",
+      "limit": "Parallel transfer preserves the one admitted descriptor; it does not establish ownership of an arbitrary external pointer."
+    },
+    {
+      "area": "Bool5 and branch lowering",
+      "evidence": "Object compare.eq PATCH and cfg_block branch emission; actual selfhost TYPES/read_type.",
+      "analysis": "bool is the existing type code 5. compare.eq accepts exactly u64/u64 -> bool and emits 48 39 c8 / 0f 94 c0 / 0f b6 c0, giving canonical zero or one. The branch requires type5 and tests rax via 48 85 c0. Its near JZ is patched to the false edge after the complete true-edge copy-and-jump sequence. Both edge bodies retain unconditional target jumps, so a taken true edge cannot fall through into the false copy.",
+      "checked_without_execution": "Little-endian constant bytes were independently expanded by V8 and compared to the four declared instruction byte sequences."
+    },
+    {
+      "area": "Local kind2 fixups and kind1 calls",
+      "evidence": "Object CFG_FIXUPS; retained relocation/module_finish/module_instruction/check_calls.",
+      "analysis": "Kind2 records point to already bounded global block ordinals. Fixup rejects unknown kinds, out-of-range blocks, invalid owner function and block indices outside that function's recorded interval. cfg_edge creates those indices only from the current function's first-block index and a strict-forward local ordinal. Local rel32 is target-code-offset minus patch-offset minus four. Kind1 retains original imported-call RELA behavior and checks local function bounds. Only kind1 imported targets become ELF relocations; kind2 resolves locally. The existing bounded relocation inventory and call-cycle/arity/effect checks are retained.",
+      "limit": "This source review does not claim an independent proof of arbitrary linked object semantics or whole-program recursion freedom beyond the retained admitted module chain."
+    },
+    {
+      "area": "Frame and SysV two-pointer ABI",
+      "evidence": "Actual prior export_wrapper; actual selfhost function_start/frame/copy_argument; corrected object return and edge code.",
+      "analysis": "The 13-byte wrapper retains push-rbp/mov-rbp-rsp/call/xor-eax/leave/ret, with rdi pointing to logical 16-byte slots and rsi to a caller-owned u64 result. On SysV entry rsp is 8 mod16; wrapper push makes it 0 before call. Body entry is again 8 mod16, its push makes it 0, and frame subtraction is always a multiple of16, including the existing 4096-byte stack probes. Internal calls occur at that aligned rsp. Body/wrapper both restore rbp; the new code uses caller-saved rax/rcx and stack slots, not additional callee-saved registers. Return writes through the retained saved result pointer. This conclusion follows the actual prologue/call/return helpers, not wrapper-pattern equality alone.",
+      "limit": "Storage authority, mapping, cleanup and actual calls remain the separate trusted owned adapter's responsibility; that adapter was not re-audited or executed here."
+    },
+    {
+      "area": "Frontend isolation, linker and full-image identity",
+      "evidence": "Full frontend/linker/bridge source; exact inverse comparison to actual v2 files.",
+      "analysis": "After explicitly reversing v3 module/role/schema/profile/magic/version/name-prefix substitutions and documented text changes, the frontend, linker and bridge runtime bodies are byte-equal to the actual v2 basis. The frontend schema is exactly 24 ASCII bytes under the existing packed limit. HBC3/HIABORC3/HIABRL03/HIABABI3, namespace and entry prefix are separate from v2. Linker descriptor records 32 u64 words/256 bytes, image extent, trap-only OS entry, RX bounds, exact 13-byte callable, full slot signature and actual object/symbol indices. The bridge independently checks those bounds, object ELF profile/symbol/wrapper, wrapper target direction, image permissions/layout and linked wrapper bytes, then records SHA256 of the complete retained object/image/descriptor/payload.",
+      "limit": "The descriptor is not pointer ownership; an ELF header, full-image hash or matching wrapper is not target-execution qualification or a general executable sandbox."
+    },
+    {
+      "area": "Old rejection and resource limits",
+      "evidence": "Corrected object plus retained v2 SOURCE/compile, frontend/linker/bridge inverse text checks.",
+      "analysis": "The four compiler rounds retain two complete admission passes, output-size pass and emission pass. Invalid/count/resource/type/call/CFG cases must be rejected in admission before output. Existing 1MiB object input/output/workspace, 128 functions, 1536 total blocks, 256 generated blocks per function, 16 parameters, 2048 SSA, 8192 instruction and original node/relocation capacities are unchanged. Native link input/output remains8MiB and scratch16MiB. Ordered buffer loads/stores retain each unsigned index<length check; wrapping byte cast and unsigned checked shift semantics are inherited unchanged. Old v1/v2 source paths and bytes are untouched in the 3319-file base map.",
+      "limit": "No increase in executable generation capacity, budgets, target execution or accepted formal proof scope was observed."
+    }
+  ],
+  "unreviewed_or_pending": {
+    "files_semantics_not_reaudited": [
+      "hepta/hia_borrowed_cfg_modules.py",
+      "tests/hia_borrowed_cfg_owned_adapter.py",
+      "tools/hia_compiler_borrowed_cfg_workspace.py"
+    ],
+    "reason": "Their complete byte/hash/new-path identities were checked for the partial tree, but Root/other assigned peers own pipeline, data, workspace fixtures and adapter semantics.",
+    "package_resource_registration": "Not present in this seven-new-file partial; future wiring needs its own review.",
+    "tests": "New Source/Native definitions and actual first generation/AST/capacity observations remain pending.",
+    "generated_source": null,
+    "actual_product_commit": null,
+    "qualification": false,
+    "whole_core": false,
+    "general_cfg": false,
+    "whole_selfhost": false,
+    "arbitrary_pointer_safety": false
+  },
+  "no_actions": {
+    "python_ast": 0,
+    "python_process": 0,
+    "generation": 0,
+    "h_calls": 0,
+    "model_calls": 0,
+    "actions_logs": 0,
+    "actions_runs": 0,
+    "refs": 0,
+    "deployments": 0,
+    "native_execution": 0,
+    "tools_used": "Read-only immutable Git fetches plus pure V8 text/hash/tree checks; this receipt is a new immutable Git blob only."
+  }
+}
