@@ -119,6 +119,9 @@ SUPPORT = (AUTHOR, PREPARE, OBSERVER, TEST, PREPARE_TEST, REGISTRATION_TEST,
     'docs/HIA_CURRENT_SHARED_STAGE_BINDING_V1.json',
     'docs/HIA_CURRENT_SHARED_STAGES_NATIVE_V1.json',
     'tests/test_hia_current_shared_stage_binding.py',
+    'tests/fixtures/hia_current_continuation_shared_source_v1.json',
+    'tests/test_hia_current_continuation_shared_source.py',
+    'tools/hia_current_continuation_shared_source.py',
 )
 READERS = (physical, lineage, package, identity, splices, leaf, process_owner)
 PACKAGE_SCOPE = ('Selection', 'extend_caller_profile', 'current_sdist_support')

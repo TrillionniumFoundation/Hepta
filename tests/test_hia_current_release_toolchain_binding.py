@@ -8,6 +8,8 @@ from unittest.mock import patch
 
 from tools import hia_current_release_toolchain_binding as current
 from tools import hia_current_public_proof_binding as proof
+from tools import hia_current_llvm_component_identity as component
+from tools import hia_current_shared_stage_binding as shared
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -17,6 +19,7 @@ class CurrentReleaseToolchainTests(unittest.TestCase):
     def setUpClass(cls):
         cls.profile = current.load_profile(ROOT)
         cls.proof_profile = proof.load_profile(ROOT)
+        cls.shared_profile = shared.load_profile(ROOT)
 
     def test_fourteen_complete_current_graphs_recover_exact_original_git_blobs(self):
         changed = 0
@@ -24,6 +27,10 @@ class CurrentReleaseToolchainTests(unittest.TestCase):
             with self.subTest(stage=stage):
                 row = self.profile['graphs'][stage]
                 raw = (ROOT / row['path']).read_bytes()
+                if stage in shared.STAGES:
+                    raw = shared.predecessor(raw, stage, profile=self.shared_profile)
+                if stage == 'llvm_public':
+                    raw = component.predecessor(raw)
                 if stage in proof.STAGES:
                     raw = proof.predecessor(row['path'], raw, profile=self.proof_profile)
                 self.assertEqual(current.pin(raw), row['current'])
@@ -129,8 +136,8 @@ class CurrentReleaseToolchainTests(unittest.TestCase):
     def test_preparation_is_idempotent_and_claims_only_source_binding(self):
         before = {name: current.compiler._read(ROOT / name) for name in current.RETAINED}
         graphs = {stage: current.compiler._read(ROOT / current.graph_path(stage)) for stage in current.STAGES}
-        first = proof.prepare(ROOT)
-        second = proof.prepare(ROOT, write=True)
+        first = shared.prepare(ROOT)
+        second = shared.prepare(ROOT, write=True)
         self.assertEqual(first, second)
         self.assertEqual((first['source_graphs_bound'], first['builder_graphs_bound']), (14, 12))
         self.assertIs(first['all_complete_predecessors_recovered'], True)

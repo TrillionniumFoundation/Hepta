@@ -5218,6 +5218,9 @@ SOURCE_FILES = (
     'docs/HIA_CURRENT_SHARED_STAGE_BINDING_V1.json',
     'docs/HIA_CURRENT_SHARED_STAGES_NATIVE_V1.json',
     'tests/test_hia_current_shared_stage_binding.py',
+    'tests/fixtures/hia_current_continuation_shared_source_v1.json',
+    'tests/test_hia_current_continuation_shared_source.py',
+    'tools/hia_current_continuation_shared_source.py',
 )
 
 
