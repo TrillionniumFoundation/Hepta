@@ -40,6 +40,7 @@ DISCOVERY_FILES = (
     "HIA_RESOURCE_MODULE_KERNEL.md",
     "HIA_RESOURCE_MODULES_NATIVE.md",
     "HIA_AGENT_TYPED_WORKSPACE_ELF_V1.md",
+    "HIA_AGENT_RESOURCE_WORKSPACE_ELF_V1.md",
 )
 
 
@@ -261,6 +262,7 @@ def installation_manifest():
     from .hia_compiler_producer import selected_compiler_producer
     from .hia_hosted_scalar_producer import selected_hosted_scalar_producer
     from .hia_typed_workspace_producer import selected_typed_workspace_producer
+    from .hia_resource_workspace_producer import selected_resource_workspace_producer
     producer = selected_compiler_producer()
     hosted = selected_hosted_scalar_producer()
     if hosted is not None:
@@ -272,6 +274,12 @@ def installation_manifest():
             raise ValueError("typed workspace installation cannot mix other producer identities")
         typed.check_selection()
         producer = typed
+    resource = selected_resource_workspace_producer()
+    if resource is not None:
+        if producer is not None:
+            raise ValueError("resource workspace installation cannot mix other producer identities")
+        resource.check_selection()
+        producer = resource
     worker_sha256 = sha256(wire(entries)).hexdigest()
     return {"worker_sha256": worker_sha256,
             "backend_sha256": (_implementation_hash() if producer is None else

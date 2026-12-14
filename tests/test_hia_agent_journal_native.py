@@ -64,46 +64,59 @@ class JournalSourceTests(unittest.TestCase):
                  and ast.dump(node, include_attributes=False) == expected_shape]
         self.assertEqual(len(calls), 1, 'exact retained object receipt binding required')
         receipt_field = calls[0].args[2].slice
-        # Typed replay reads retained bytes through a separately bound reader.
-        # Its data field is allowed only in the complete selected-emission shape.
-        typed_expected = ast.parse(
+        # Each selected producer may read only its own retained bytes. Neither
+        # reader selects a native owner or reissues any native compiler entry.
+        retained_expected = ast.parse(
             "retained = read_build(self, result['build_receipt'], arguments['context'], "
             "result['native_artifact'], arguments['candidate'])[0]").body[0]
-        typed_shape = ast.dump(typed_expected, include_attributes=False)
-        typed_assignments = [node for node in ast.walk(tree)
-                             if isinstance(node, ast.Assign)
-                             and ast.dump(node, include_attributes=False) == typed_shape]
-        self.assertEqual(len(typed_assignments), 1, 'exact Typed retained read required')
-        typed_assignment = typed_assignments[0]
-        typed_call = typed_assignment.value.value
-        reader_names = [node for node in ast.walk(tree)
-                        if isinstance(node, ast.Name) and node.id == 'read_build']
-        self.assertEqual(reader_names, [typed_call.func], 'unique unshadowed Typed reader required')
-        import_expected = ast.parse(
-            "from .hia_typed_workspace_agent import "
-            "candidate_inputs, read_build, selection_fields").body[0]
+        retained_shape = ast.dump(retained_expected, include_attributes=False)
+        retained_assignments = [node for node in ast.walk(tree)
+                                if isinstance(node, ast.Assign)
+                                and ast.dump(node, include_attributes=False) == retained_shape]
+        self.assertEqual(len(retained_assignments), 2,
+                         'one exact retained read per selected producer required')
         reader_imports = [node for node in ast.walk(tree)
                           if isinstance(node, ast.ImportFrom)
                           and any(alias.name == 'read_build' for alias in node.names)]
-        self.assertEqual(len(reader_imports), 1, 'unique Typed retained-reader import required')
-        self.assertEqual(ast.dump(reader_imports[0], include_attributes=False),
-                         ast.dump(import_expected, include_attributes=False))
-        selected_shape = ast.dump(ast.parse(
-            "self.typed_workspace is not None and cached.get('status') == 'completed'",
-            mode='eval').body, include_attributes=False)
-        selected = [node for node in ast.walk(tree) if isinstance(node, ast.If)
-                    and ast.dump(node.test, include_attributes=False) == selected_shape]
-        self.assertEqual(len(selected), 1, 'selected completed Typed replay required')
-        self.assertIn(reader_imports[0], selected[0].body)
+        self.assertEqual(len(reader_imports), 2,
+                         'one exact retained-reader import per selected producer required')
         emit_shape = ast.dump(ast.parse("tool == 'hia_emit'", mode='eval').body,
                               include_attributes=False)
-        emissions = [node for node in ast.walk(selected[0]) if isinstance(node, ast.If)
-                     and ast.dump(node.test, include_attributes=False) == emit_shape]
-        self.assertEqual(len(emissions), 1, 'unique Typed replay emission branch required')
-        self.assertIn(typed_assignment, emissions[0].body)
-        typed_receipt_field = typed_call.args[3].slice
+        allowed_assignments, allowed_imports, allowed_names, receipt_fields = [], [], [], []
+        for label, owner, module in (
+                ('Typed', 'typed_workspace', 'hia_typed_workspace_agent'),
+                ('resource', 'resource_workspace', 'hia_resource_workspace_agent')):
+            selected_shape = ast.dump(ast.parse(
+                f"self.{owner} is not None and cached.get('status') == 'completed'",
+                mode='eval').body, include_attributes=False)
+            selected = [node for node in ast.walk(tree) if isinstance(node, ast.If)
+                        and ast.dump(node.test, include_attributes=False) == selected_shape]
+            self.assertEqual(len(selected), 1, f'selected completed {label} replay required')
+            import_expected = ast.parse(
+                f"from .{module} import candidate_inputs, read_build, selection_fields").body[0]
+            imports = [node for node in selected[0].body if isinstance(node, ast.ImportFrom)
+                       and ast.dump(node, include_attributes=False)
+                       == ast.dump(import_expected, include_attributes=False)]
+            self.assertEqual(len(imports), 1, f'exact {label} retained-reader owner required')
+            emissions = [node for node in ast.walk(selected[0]) if isinstance(node, ast.If)
+                         and ast.dump(node.test, include_attributes=False) == emit_shape]
+            self.assertEqual(len(emissions), 1, f'unique {label} replay emission branch required')
+            assignments = [node for node in emissions[0].body if isinstance(node, ast.Assign)
+                           and ast.dump(node, include_attributes=False) == retained_shape]
+            self.assertEqual(len(assignments), 1, f'exact {label} retained read position required')
+            call = assignments[0].value.value
+            allowed_assignments.append(assignments[0])
+            allowed_imports.append(imports[0])
+            allowed_names.append(call.func)
+            receipt_fields.append(call.args[3].slice)
+        self.assertCountEqual(retained_assignments, allowed_assignments)
+        self.assertCountEqual(reader_imports, allowed_imports)
+        reader_names = [node for node in ast.walk(tree)
+                        if isinstance(node, ast.Name) and node.id == 'read_build']
+        self.assertCountEqual(reader_names, allowed_names,
+                              'only the two unshadowed retained readers are allowed')
         for node in ast.walk(tree):
-            if node is receipt_field or node is typed_receipt_field:
+            if node is receipt_field or any(node is item for item in receipt_fields):
                 continue
             for _, value in ast.iter_fields(node):
                 strings = ([value] if isinstance(value, str) else
@@ -165,8 +178,18 @@ class JournalSourceTests(unittest.TestCase):
             change(calls[0])
             return ast.unparse(tree)
 
-        def changed_typed(kind, change):
+        def selected_owner(tree, owner):
+            shape = ast.dump(ast.parse(
+                f"self.{owner} is not None and cached.get('status') == 'completed'",
+                mode='eval').body, include_attributes=False)
+            nodes = [node for node in ast.walk(tree) if isinstance(node, ast.If)
+                     and ast.dump(node.test, include_attributes=False) == shape]
+            self.assertEqual(len(nodes), 1)
+            return nodes[0]
+
+        def changed_retained(owner, kind, change):
             tree = ast.parse(source)
+            branch = selected_owner(tree, owner)
             def is_reader_call(node):
                 return (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
                         and node.func.id == 'read_build')
@@ -175,26 +198,51 @@ class JournalSourceTests(unittest.TestCase):
                 'result': lambda node: isinstance(node, ast.Subscript) and is_reader_call(node.value),
                 'import': lambda node: isinstance(node, ast.ImportFrom)
                     and any(alias.name == 'read_build' for alias in node.names),
+                'emit': lambda node: isinstance(node, ast.If)
+                    and ast.dump(node.test, include_attributes=False) == ast.dump(
+                        ast.parse("tool == 'hia_emit'", mode='eval').body, include_attributes=False),
             }
-            nodes = [node for node in ast.walk(tree) if selectors[kind](node)]
+            nodes = [node for node in ast.walk(branch) if selectors[kind](node)]
             self.assertEqual(len(nodes), 1)
             change(nodes[0])
             return ast.unparse(tree)
 
-        def misplaced_typed_read():
+        def changed_typed(kind, change):
+            return changed_retained('typed_workspace', kind, change)
+
+        def changed_resource(kind, change):
+            return changed_retained('resource_workspace', kind, change)
+
+        def misplaced_retained_read(owner):
             tree = ast.parse(source)
-            assignments = [node for node in ast.walk(tree)
+            branch = selected_owner(tree, owner)
+            assignments = [node for node in ast.walk(branch)
                            if isinstance(node, ast.Assign) and isinstance(node.value, ast.Subscript)
                            and isinstance(node.value.value, ast.Call)
                            and isinstance(node.value.value.func, ast.Name)
                            and node.value.value.func.id == 'read_build']
             self.assertEqual(len(assignments), 1)
             statement = assignments[0]
-            parents = [node for node in ast.walk(tree) if isinstance(node, ast.If)
+            parents = [node for node in ast.walk(branch) if isinstance(node, ast.If)
                        and statement in node.body]
             self.assertEqual(len(parents), 1)
             parents[0].body.remove(statement)
             tree.body[0].body.append(statement)
+            return ast.unparse(tree)
+
+        def changed_resource_selection(expression):
+            tree = ast.parse(source)
+            branch = selected_owner(tree, 'resource_workspace')
+            branch.test = ast.parse(expression, mode='eval').body
+            return ast.unparse(tree)
+
+        def duplicated_resource_read():
+            tree = ast.parse(source)
+            branch = selected_owner(tree, 'resource_workspace')
+            statement = ast.parse(
+                "retained = read_build(self, result['build_receipt'], arguments['context'], "
+                "result['native_artifact'], arguments['candidate'])[0]").body[0]
+            branch.body.append(statement)
             return ast.unparse(tree)
 
         controls = {
@@ -235,7 +283,30 @@ class JournalSourceTests(unittest.TestCase):
             'wrong-typed-import-level': changed_typed(
                 'import', lambda node: setattr(node, 'level', 0)),
             'shadowed-typed-reader': appended('read_build = object()'),
-            'misplaced-typed-read': misplaced_typed_read(),
+            'misplaced-typed-read': misplaced_retained_read('typed_workspace'),
+            'wrong-resource-owner': changed_resource(
+                'import', lambda node: setattr(node, 'module', 'hia_typed_workspace_agent')),
+            'wrong-typed-owner': changed_typed(
+                'import', lambda node: setattr(node, 'module', 'hia_resource_workspace_agent')),
+            'wrong-resource-import-level': changed_resource(
+                'import', lambda node: setattr(node, 'level', 0)),
+            'wrong-resource-callee': changed_resource(
+                'call', lambda call: setattr(call.func, 'id', 'other_read_build')),
+            'wrong-resource-container': changed_resource(
+                'call', lambda call: setattr(call.args[3].value, 'id', 'other_result')),
+            'wrong-resource-argument-order': changed_resource(
+                'call', lambda call: call.args.reverse()),
+            'wrong-resource-return-index': changed_resource(
+                'result', lambda result: setattr(result.slice, 'value', 1)),
+            'wrong-resource-emission': changed_resource(
+                'emit', lambda node: setattr(node, 'test',
+                    ast.parse("tool == 'hia_verify'", mode='eval').body)),
+            'wrong-resource-selection': changed_resource_selection(
+                "self.typed_workspace is not None and cached.get('status') == 'completed'"),
+            'incomplete-resource-replay': changed_resource_selection(
+                "self.resource_workspace is not None and cached.get('status') == 'failed'"),
+            'misplaced-resource-read': misplaced_retained_read('resource_workspace'),
+            'duplicate-resource-read': duplicated_resource_read(),
         }
         for name, changed in controls.items():
             with self.subTest(name=name), self.assertRaises(AssertionError):

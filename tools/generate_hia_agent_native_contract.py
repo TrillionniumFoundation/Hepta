@@ -509,6 +509,74 @@ for name in ('hia_verify', 'hia_emit'):
     result['allOf'] = [{'if': {'required': [TYPED_WORKSPACE_FIELD]},
                        'then': selected, 'else': original}]
 
+# Independently selected resource results keep the complete previous schema as else.
+RESOURCE_WORKSPACE_PROFILE = 'hepta.hia.agent.resource-workspace-elf.v1'
+RESOURCE_WORKSPACE_FIELD = 'resource_workspace_profile'
+for name in ('hia_verify', 'hia_emit'):
+    selected_tool = next(item for item in tools if item['name'] == name)
+    result = selected_tool['outputSchema']['properties']['result']
+    original = copy.deepcopy(result)
+    result['properties'][RESOURCE_WORKSPACE_FIELD] = {'const': RESOURCE_WORKSPACE_PROFILE}
+    result['properties']['target_triple'] = enum(
+        'arm64-apple-macos13', 'aarch64-linux-android', 'x86_64-unknown-linux-gnu')
+    result['properties']['object_format'] = enum('MACHO64', 'ELF64', 'elf')
+    selected = {
+        'required': [RESOURCE_WORKSPACE_FIELD, 'target_triple', 'object_format'],
+        'properties': {'target_triple': {'const': 'x86_64-unknown-linux-gnu'},
+                       'object_format': {'const': 'elf'}},
+        'not': {'anyOf': [{'required': [field]} for field in (
+            'hosted_scalar_object_profile', 'hosted_scalar_object_owner_profile',
+            'hosted_scalar_object_proof_profile', 'selfhost_delivery_profile',
+            'typed_scalar_workspace_profile')]},
+    }
+    if name == 'hia_verify':
+        selected['properties'].update({
+            'subject': CORE_SUBJECT,
+            'checks': {'maxItems': 1, 'items': {'properties': {
+                'claim': {'const': 'core_admission'},
+                'subject': {'properties': {'kind': {'const': 'core'},
+                                          'base_program': {'const': None},
+                                          'base_core_sha256': {'const': None}}},
+                'checker': {'properties': {'method': {'const': 'core_admission'}}}}}},
+        })
+    else:
+        result['properties']['codegen_backend'] = enum(
+            'hia-direct', 'hia-selfhost', 'hia-native-arm64', 'hia-native-typed-modules',
+            'hia-native-resource-modules')
+        selected['properties'].update({
+            'codegen_backend': {'const': 'hia-native-resource-modules'},
+            'linker_used': {'const': True},
+        })
+    result['allOf'] = [{'if': {'required': [RESOURCE_WORKSPACE_FIELD]},
+                       'then': selected, 'else': original}]
+
+# Keep all eleven caller input schemas and annotations unchanged. This explicit
+# operator selection adds result markers and an additional workspace producer.
+_RESOURCE_TOOL_DESCRIPTION_SUFFIXES = {
+    'hia_candidate': (
+        ' A separately selected resource-workspace producer is an additional exception: '
+        'it accepts core-workspace-json.v1, retains the original workspace and canonical '
+        'private Core, and binds the exact installed graph, module-frontend, object and '
+        'linker identities. Candidate admission invokes only the graph owner and the '
+        'whole-Core checker; it does not allocate caller memory or execute the target.'),
+    'hia_verify': (
+        ' The separate resource-workspace compile-only selection likewise permits only '
+        'subject.kind=core, base_program=null and core_admission. Fresh admission binds '
+        'the original workspace, exact canonical private Core and all four installed '
+        'owners. It does not prove resource ownership, machine refinement or execution.'),
+    'hia_emit': (
+        ' The separately selected resource-workspace producer is an additional executable '
+        'output option under the unchanged caller schema. It reports hia-native-resource-modules, '
+        'checks fresh graph/Core identity, then invokes the module frontend, object and linker '
+        'owners. It retains the exact workspace/Core, four files per module and six common '
+        'files, including raw build.json, linked payload, ABI descriptor and unexecuted ELF. '
+        'Completed replay revalidates these original bytes without reissuing byte production. '
+        'Its memory-authority field describes a required private ABI; it grants no live '
+        'ownership, target execution, evaluation, adoption or rollback.'),
+}
+for _resource_name, _resource_suffix in _RESOURCE_TOOL_DESCRIPTION_SUFFIXES.items():
+    next(item for item in tools if item['name'] == _resource_name)['description'] += _resource_suffix
+
 catalog = {
     'schema': 'hepta.hia.agent-native-tool-catalog.v1',
     'status': 'implemented_candidate_contract',
@@ -940,6 +1008,57 @@ for key, value in (('codegen_backend', 'hia-direct'), ('linker_used', False),
 bad = copy.deepcopy(typed_core)
 bad['result']['checks'][0]['claim'] = 'lowering_refinement'
 validate_case('hia_verify', 'outputSchema', bad, False, 'verify.typed_cannot_claim_machine_refinement')
+
+# Source-level wire controls for the new resource selection; no native invocation.
+resource_import = copy.deepcopy(samples['hia_candidate'])
+resource_import['change'] = {'kind': 'import', 'format': 'core-workspace-json.v1', 'source': ref}
+validate_case('hia_candidate', 'inputSchema', resource_import, True, 'candidate.resource_workspace_shape')
+bad = copy.deepcopy(resource_import)
+bad['change']['resource_workspace_graph_manifest'] = '/caller/cannot/select'
+validate_case('hia_candidate', 'inputSchema', bad, False, 'candidate.resource_reject_caller_owner')
+resource_emit_request = copy.deepcopy(samples['hia_emit'])
+resource_emit_request['output_kind'] = 'executable'
+validate_case('hia_emit', 'inputSchema', resource_emit_request, True, 'emit.resource_executable_request_shape')
+resource_emit = copy.deepcopy(completed)
+resource_emit['result'].update(
+    resource_workspace_profile=RESOURCE_WORKSPACE_PROFILE,
+    target_triple='x86_64-unknown-linux-gnu', object_format='elf',
+    codegen_backend='hia-native-resource-modules', linker_used=True)
+validate_case('hia_emit', 'outputSchema', resource_emit, True, 'emit.resource_unexecuted_result_shape')
+resource_core = copy.deepcopy(scoped_response)
+resource_core['result'].update(
+    resource_workspace_profile=RESOURCE_WORKSPACE_PROFILE,
+    target_triple='x86_64-unknown-linux-gnu', object_format='elf')
+validate_case('hia_verify', 'outputSchema', resource_core, True, 'verify.resource_core_admission_shape')
+for name, response in (('hia_emit', resource_emit), ('hia_verify', resource_core)):
+    for key in (RESOURCE_WORKSPACE_FIELD, 'target_triple', 'object_format'):
+        bad = copy.deepcopy(response)
+        del bad['result'][key]
+        validate_case(name, 'outputSchema', bad, False, name + '.resource_require_' + key)
+    for key, value in (
+            (RESOURCE_WORKSPACE_FIELD, None),
+            (RESOURCE_WORKSPACE_FIELD, 'hepta.hia.agent.resource-workspace-elf.v2'),
+            ('target_triple', 'aarch64-linux-android'), ('object_format', 'ELF64'),
+            ('hosted_scalar_object_owner_profile', ARM_JSON_CORE_NATIVE_OWNER),
+            ('hosted_scalar_object_proof_profile', ARM_OBJECT_PROOF)):
+        bad = copy.deepcopy(response)
+        bad['result'][key] = value
+        validate_case(name, 'outputSchema', bad, False, name + '.resource_reject_' + key + '_' + str(value))
+for key, value in (('codegen_backend', 'hia-direct'), ('linker_used', False),
+                   ('native_execution_observed', True), ('adopted', True)):
+    bad = copy.deepcopy(resource_emit)
+    bad['result'][key] = value
+    validate_case('hia_emit', 'outputSchema', bad, False, 'emit.resource_reject_' + key)
+bad = copy.deepcopy(resource_core)
+bad['result']['checks'][0]['claim'] = 'lowering_refinement'
+validate_case('hia_verify', 'outputSchema', bad, False, 'verify.resource_cannot_claim_machine_refinement')
+for name, response in (('hia_emit', resource_emit), ('hia_verify', resource_core)):
+    bad = copy.deepcopy(response)
+    bad['result'][TYPED_WORKSPACE_FIELD] = TYPED_WORKSPACE_PROFILE
+    validate_case(name, 'outputSchema', bad, False, name + '.resource_reject_typed_selection')
+    bad = copy.deepcopy(response)
+    del bad['result'][RESOURCE_WORKSPACE_FIELD]
+    validate_case(name, 'outputSchema', bad, False, name + '.resource_cannot_omit_profile')
 
 runtime_check = {'status': 'not_run'}
 if options.runtime_checkout is not None:

@@ -178,6 +178,8 @@ jobs:
               'tests.test_hia_typed_workspace_installed_pipeline.TypedWorkspaceInstalledSourceTests',
               'tests.test_hia_typed_workspace_scope_sources.TypedWorkspaceScopeSourceTests',
               'tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentSourceTests',
+              'tests.test_hia_resource_workspace_scope.ResourceWorkspaceScopeSourceTests',
+              'tests.test_hia_resource_workspace_agent.ResourceWorkspaceAgentSourceTests',
               'tests.test_hia_machine_state_native.MachineStateSourceTests',
               'tests.test_hia_machine_instructions_native.MachineInstructionsSourceTests',
               'tests.test_hia_worker_report_native.WorkerReportSourceTests',
@@ -793,6 +795,21 @@ jobs:
         env:
           HEPTA_HIA_TYPED_WORKSPACE_AGENT_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_TYPED_WORKSPACE_AGENT_FIXTURE_EVIDENCE: ${{ runner.temp }}/typed-workspace-agent-fixture
+      - name: Native resource workspace Agent service and installed worker without target execution
+        run: |
+          python -B - <<'PYRESOURCEAGENT'
+          import unittest
+          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_resource_workspace_installed_agent.ResourceWorkspaceAgentNativeTests')
+          expected = suite.countTestCases()
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          complete = result.testsRun == expected == 3
+          clean = not (result.errors or result.failures or result.skipped or
+                       result.expectedFailures or result.unexpectedSuccesses)
+          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
+          PYRESOURCEAGENT
+        env:
+          HEPTA_HIA_RESOURCE_WORKSPACE_AGENT_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_RESOURCE_WORKSPACE_AGENT_FIXTURE_EVIDENCE: ${{ runner.temp }}/resource-workspace-agent-fixture
       - name: Native Core workspace JSON materialization and actual ABI
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_core_workspace_json_native tests.test_hia_core_workspace_json_cli tests.test_hia_core_workspace_pipeline
         env:
@@ -1113,6 +1130,7 @@ jobs:
             ${{ runner.temp }}/resource-module-fixture/
             ${{ runner.temp }}/typed-workspace-installed-fixture/
             ${{ runner.temp }}/typed-workspace-agent-fixture/
+            ${{ runner.temp }}/resource-workspace-agent-fixture/
             ${{ runner.temp }}/hia-nominal-fixture/
             ${{ runner.temp }}/hia-nominal-json/
             ${{ runner.temp }}/hia-nominal-json-ingress/

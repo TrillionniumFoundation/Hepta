@@ -244,6 +244,60 @@ class CoreWorkflowContractTests(unittest.TestCase):
         self._assert_complete_native_ci('Native finite borrowed CFG modules and ordered branch faults',
                                         'PYBORROWEDCFG')
 
+    def test_resource_workspace_agent_CI_binds_four_owners_and_complete_compile_only_results(self):
+        name = 'Native resource workspace Agent service and installed worker without target execution'
+        code = script(name).split("<<'PYRESOURCEAGENT'\n", 1)[1].rsplit('\nPYRESOURCEAGENT', 1)[0]
+        tree = ast.parse(code)
+        loaders = [node for node in ast.walk(tree) if isinstance(node, ast.Call)
+                   and isinstance(node.func, ast.Attribute)
+                   and node.func.attr == 'loadTestsFromName']
+        self.assertEqual(len(loaders), 1)
+        native_selector = 'tests.test_hia_resource_workspace_installed_agent.ResourceWorkspaceAgentNativeTests'
+        self.assertEqual(ast.literal_eval(loaders[0].args[0]), native_selector)
+        for key, path in (
+                ('HEPTA_HIA_RESOURCE_WORKSPACE_AGENT_COLD_REPORT', 'hia-cold.json'),
+                ('HEPTA_HIA_RESOURCE_WORKSPACE_AGENT_FIXTURE_EVIDENCE', 'resource-workspace-agent-fixture')):
+            self.assertIn('          ' + key + ': ${{ runner.temp }}/' + path, step(name))
+        source = script('Core source and independent reference controls')
+        for selected in ('tests.test_hia_resource_workspace_scope.ResourceWorkspaceScopeSourceTests',
+                         'tests.test_hia_resource_workspace_agent.ResourceWorkspaceAgentSourceTests'):
+            self.assertEqual(source.count(repr(selected)), 1)
+        self.assertNotIn(repr(native_selector), source)
+        self.assertIn('            ${{ runner.temp }}/resource-workspace-agent-fixture/',
+                      step('Preserve actual cold failure and stage evidence'))
+        self.assertIn('        if: always()', step('Preserve actual cold failure and stage evidence'))
+        from tools.hia_selfhost_contract import SOURCE_FILES
+        for path in ('tests/test_hia_resource_workspace_scope.py',
+                     'tests/test_hia_resource_workspace_agent.py',
+                     'tests/test_hia_resource_workspace_installed_agent.py',
+                     'docs/HIA_AGENT_RESOURCE_WORKSPACE_ELF_V1.md'):
+            self.assertEqual(SOURCE_FILES.count(path), 1)
+        from hepta.hia_agent_contract import DISCOVERY_FILES
+        self.assertIn('HIA_AGENT_RESOURCE_WORKSPACE_ELF_V1.md', DISCOVERY_FILES)
+        clean = dict(testsRun=3, errors=[], failures=[], skipped=[],
+                     expectedFailures=[], unexpectedSuccesses=[])
+        cases = [('complete', 3, clean, True, 0),
+                 ('empty', 0, dict(clean, testsRun=0), True, 1),
+                 ('wrong-two', 2, dict(clean, testsRun=2), True, 1),
+                 ('wrong-four', 4, dict(clean, testsRun=4), True, 1),
+                 ('incomplete', 3, dict(clean, testsRun=2), True, 1),
+                 ('unsuccessful', 3, clean, False, 1)]
+        cases.extend((field, 3, dict(clean, **{field: ['observed anomaly']}), True, 1)
+                     for field in ('errors', 'failures', 'skipped',
+                                   'expectedFailures', 'unexpectedSuccesses'))
+        for case, count, fields, success, wanted in cases:
+            with self.subTest(case=case):
+                fixture = ('import sys,types\n'
+                    'result=types.SimpleNamespace(**' + repr(fields) +
+                    ',wasSuccessful=lambda: ' + repr(success) + ')\n'
+                    'suite=types.SimpleNamespace(countTestCases=lambda: ' + repr(count) + ')\n'
+                    'sys.modules["unittest"]=types.SimpleNamespace('
+                    'TextTestRunner=lambda **kwargs:types.SimpleNamespace(run=lambda suite:result),'
+                    'defaultTestLoader=types.SimpleNamespace(loadTestsFromName=lambda name:suite))\n')
+                child = subprocess.run([sys.executable, '-I', '-S', '-B', '-c', fixture + code],
+                                       capture_output=True, timeout=10)
+                self.assertEqual(child.returncode, wanted, child.stdout + child.stderr)
+
     def test_writable_borrowed_CI_retains_readonly_profile_and_owned_failure_gate(self):
         name = 'Native writable borrowed modules with exclusive owned bytes'
         self._assert_complete_native_ci(name, 'PYBORROWEDWRITE')
