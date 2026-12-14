@@ -1,0 +1,131 @@
+{
+  "schema": "hepta.audit.a18-post-capacity-recovery-checkpoint.v1",
+  "source": "81124ed4a8fd45ffe5a7b20c38617cb8d802e707",
+  "tree": "a79b9f581529afb8e3edfb68dad452905e0ee0c0",
+  "original26": {
+    "job": "1a27678d65c-10ced-1b0f2",
+    "business_exit": "UNKNOWN",
+    "supervisor_failure": "exact journal ENOSPC during terminal publication",
+    "qualified": false,
+    "inner_error_cause": "not recovered"
+  },
+  "single_method": {
+    "job": "1a276a84a62-10ced-1b373",
+    "exit_code": 0,
+    "passed": 1,
+    "skipped": 0,
+    "seconds": 502.82,
+    "diagnostic_only": true,
+    "entire_source_and_git_byte_physical_unchanged": true,
+    "whole26_qualified": false
+  },
+  "b12_retirement": {
+    "job": "1a276b4168f-10ced-1b426",
+    "exit_code": 0,
+    "deleted_tracked_files": 11027,
+    "deleted_tracked_bytes": 694831313,
+    "retained_git_files": 29,
+    "retained_evidence_files": 78,
+    "retained_directory_inodes": 545,
+    "actual_free_after_bytes": 970035200,
+    "past_unknown_kept": true
+  },
+  "successor": {
+    "job": "1a276b6f99a-10ced-1b454",
+    "request_digest": "8a906f3f6769c41f1acd1b85c125aac084c2fb61051852df3e5e442be69dfbb7",
+    "state_at_checkpoint": "running",
+    "same_source": true,
+    "expected_tests": 26,
+    "budget_seconds": 900,
+    "cleanup_seconds": 3,
+    "original_commands_selectors_predicates_unchanged": true,
+    "independent_output": true,
+    "preconditions": "complete source/Git identity, original recovery, original one-method pass, exact B12 retirement, >=800000000 available bytes and 1MiB write/fsync",
+    "two_generator_checks_returned_zero": true,
+    "qualified": false
+  },
+  "ordinary": {
+    "executed": false,
+    "driver": "UNBOUND",
+    "budget_seconds": 1830,
+    "cleanup_seconds": 3,
+    "original6_helpers_and15_terminal_predicates_preserved": true
+  },
+  "files": {
+    "docs/audit/evidence/a18-builtin-fields-v15-38b4/single-error-diagnostic/RESULT.json": {
+      "bytes": 11339,
+      "sha256": "9d4bb6cfdbef3fa7edf3b2c0e42798ad18b3c5bdd4a660ff6c0793ef5fbd772e",
+      "git_blob": "9fa069ecd055d5e3c81ace3c7a0269504d956b56"
+    },
+    "docs/audit/evidence/a18-builtin-fields-v15-38b4/single-error-diagnostic/OWNER.json": {
+      "bytes": 1500,
+      "sha256": "6b5010063211ef1e19156b471f77a8f15cf238b496f6e0f649c3b7b3c267ec3a",
+      "git_blob": "1a9bf84aaa5d32ee4d0348197c65b21afa05e783"
+    },
+    "docs/audit/evidence/a18-builtin-fields-v15-38b4/single-error-diagnostic/COMMAND-1.json": {
+      "bytes": 553,
+      "sha256": "b34c0a9d659ef8af8a9f492fd7f97675c94ec9e984c03d1ab6e6ef8c55306d4d",
+      "git_blob": "2a1a6c6b91b61ef3be19cbd408ee6a362f799757"
+    },
+    "docs/audit/evidence/a18-builtin-fields-v15-38b4/single-error-diagnostic/1.stderr.raw": {
+      "bytes": 311,
+      "sha256": "34816974450b03ebdcd41a4cd6c63ab4e7aca625eb15836e5c7bb48f3a189765",
+      "git_blob": "8e097ad680eec5a4d233b382cf6abe0d8f3e2830"
+    },
+    "docs/audit/evidence/a18-builtin-fields-v15-38b4/single-error-diagnostic/TERMINAL.json": {
+      "bytes": 732,
+      "sha256": "66a194dfa531528a006eca055ede45a7dd9c686c8318c5bbc07e68b80dbdeae7",
+      "git_blob": "3fc11a5078163f5f2847d23faed4f23d56aca3a3"
+    },
+    "docs/audit/evidence/a18-builtin-fields-v15-38b4/obsolete-b12-retirement/RESULT.json": {
+      "bytes": 5402,
+      "sha256": "9b96181536b3c200f5fce67304c0ef77edbca881368b84f9aecdd7b468a82755",
+      "git_blob": "651d23853b4cf8723de42032ceedc5109c0579fb"
+    },
+    "docs/audit/evidence/a18-builtin-fields-v15-38b4/obsolete-b12-retirement/retire-payload.py": {
+      "bytes": 12796,
+      "sha256": "5bce2e967746de2ffe838f4d5ca2c1fdf096343bd81ba005edeb233b7e577fe3",
+      "git_blob": "621b4e0ed062591630c92e0191096c0df6ae5d6f"
+    },
+    "docs/audit/evidence/a18-builtin-fields-v15-38b4/obsolete-b12-retirement/LAUNCH.json": {
+      "bytes": 1157,
+      "sha256": "3786ef75f1a7e641445f652e8a5aa82c792f8ea6cfa8c0d6dcf05a93623ebfcc",
+      "git_blob": "904b923f4af4936b7657a266901adecabb14bea8"
+    },
+    "docs/audit/evidence/a18-builtin-fields-v15-38b4/obsolete-b12-retirement/TERMINAL.json": {
+      "bytes": 734,
+      "sha256": "b51546000bd65b36338b2435b6081c0e5deec5c558897075d808faf386e10883",
+      "git_blob": "16751de04697e68ff3e9d55cfa70f7c34d579683"
+    },
+    "docs/audit/evidence/a18-builtin-fields-v15-38b4/source26-after-capacity-recovery-v2/gate.py": {
+      "bytes": 15042,
+      "sha256": "4591199db5f0dd026d3fd37cd8ad696ab2d1ac940ef09389106e4d6b5e446ed7",
+      "git_blob": "31cb1985795b43af3d6778b786002a0dba477bb6"
+    },
+    "docs/audit/evidence/a18-builtin-fields-v15-38b4/source26-after-capacity-recovery-v2/BOUNDARY.json": {
+      "bytes": 476,
+      "sha256": "a20411d3b356595ee5390a7b73d2ea50065978672ec8795d3d3696f407d2c382",
+      "git_blob": "cd62a328b16f41463b022db23019dae6327f97ac"
+    },
+    "docs/audit/evidence/a18-builtin-fields-v15-38b4/source26-after-capacity-recovery-v2/LAUNCH.json": {
+      "bytes": 1193,
+      "sha256": "92111bbb28465afbfe6959c6590a5225195c3c01d549976828ba93f3f970c943",
+      "git_blob": "7b9429405d1654a45a3b8d313bb1fbf3366d6106"
+    },
+    "docs/audit/evidence/a18-builtin-fields-v15-38b4/source26-after-capacity-recovery-v2/INTENT.json": {
+      "bytes": 6037,
+      "sha256": "7f76ef3610b39fa4f489c27f040b8e9d75d13d95f29fe5362af905cdb84b46d6",
+      "git_blob": "70870a8926eed2c74bbe45a724d3b7a02e6847f7"
+    },
+    "docs/audit/evidence/a18-builtin-fields-v15-38b4/source26-after-capacity-recovery-v2/COMMAND-1.json": {
+      "bytes": 570,
+      "sha256": "05920c7f0c2f3b26e21b7cbb4651357497e7e62b3f84821c0012cb5725e7faad",
+      "git_blob": "8f9c8bbb1f3f425bcd0e85909281f24b720d3340"
+    },
+    "docs/audit/evidence/a18-builtin-fields-v15-38b4/source26-after-capacity-recovery-v2/COMMAND-2.json": {
+      "bytes": 436,
+      "sha256": "ceec511ee42ed07d32077632ef88e53f176065587c9a69dc6066048ebbcaa4ae",
+      "git_blob": "d945406e32a6b5b14a084b336b85b2d09d5050f8"
+    }
+  }
+}
