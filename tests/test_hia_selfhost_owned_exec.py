@@ -144,14 +144,26 @@ class SelfhostOwnedExecutableProfileSourceTests(unittest.TestCase):
                     self.assertEqual(errors, [] if accepted else [64])
                     self.assertEqual(emissions, [("allocate" if operation == "buffer.new" else "chain")] if accepted else [])
 
-    def test_borrowed_u32_author_profile_preserves_public_parent_source(self):
-        # Complete public 125f source preservation, not A64 target qualification.
+    def test_borrowed_u32_author_profile_restores_retained_expanded_source(self):
+        # Complete source identity; this does not run or qualify an A64 target.
         from hashlib import sha256
         from tools import generate_hia_selfhost as author
         source = author.source_program(entry_profile="borrowed-u32-v95").encode()
-        self.assertEqual(len(source), 110369)
+        self.assertEqual(len(source), 110337)
         self.assertEqual(sha256(source).hexdigest(),
-                         "60c837e2df67c299d6f7a0907dc409b64b49a0d15a393f321208ba9fcb7eff6c")
+                         "cd82b02a63c042f8d5ad53e3b57aab483bee3d1e846bfe5b77147a5ff665745f")
+
+    def test_default_profile_retains_current_complete_author_source(self):
+        from hashlib import sha256
+        from tools import generate_hia_selfhost as author
+        names = author.NAMES_SOURCE.encode()
+        self.assertEqual(len(names), 8507)
+        self.assertEqual(sha256(names).hexdigest(),
+                         "738827eb552fb50fda889aa4e7ddf99036d6374264f322fb02dc97f0cf9f0c52")
+        source = author.source_program().encode()
+        self.assertEqual(len(source), 111824)
+        self.assertEqual(sha256(source).hexdigest(),
+                         "3ff4168ae2daf995aef030d08afccaed817f55e3b6a18a29da9c876e49c43114")
 
 
 if __name__ == "__main__":

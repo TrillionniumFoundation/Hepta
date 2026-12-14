@@ -1821,6 +1821,22 @@ def source_program(*, entry_profile="borrowed-u64-v96"):
         if source.count(OWNED_ELF_SOURCE) != 1:
             raise ValueError("retained object-only source boundary changed")
         source = source.replace(OWNED_ELF_SOURCE, object_only_source_v95(), 1)
+        # Preserve the retained name-lookup body only for this explicit profile.
+        # Current borrowed-u64 authoring keeps its bounded private state reads.
+        if source.count(NAMES_SOURCE) != 1:
+            raise ValueError("retained name source boundary changed")
+        retained_names = NAMES_SOURCE
+        for current, previous in (
+            ("    begin = state_get32(w, 456)\n", "    begin = get(w, 456)\n"),
+            ("    other = state_get32(w, base)\n", "    other = get(w, base)\n"),
+            ("    target_hash = state_get32(w, 472)\n", "    target_hash = get(w, 472)\n"),
+            ("        if state_get32(w, record + 16) == target_hash:\n",
+             "        if get(w, record + 16) == target_hash:\n"),
+        ):
+            if retained_names.count(current) != 1:
+                raise ValueError("retained private name read boundary changed")
+            retained_names = retained_names.replace(current, previous, 1)
+        source = source.replace(NAMES_SOURCE, retained_names, 1)
         current = '''            else:
                 if get(w, 8) == @selfhost_flat_u64@:
                     put(w, 232, 3)
