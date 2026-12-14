@@ -15,7 +15,7 @@ EXECUTED_SOURCE = Path(__file__).read_bytes()
 MANIFEST = "docs/hia_current_constructor_prepare_evidence/physical-manifest.json"
 REPORT = "docs/hia_current_constructor_prepare_evidence/physical-current-components.json.gz"
 # Filled only after the one real current-source run and full byte readback.
-MANIFEST_PIN = None
+MANIFEST_PIN = {"bytes": 1121, "sha256": "d6363e9438430625a5494ada613318b53f51a2d23f6dac3c9acde6b47228d384"}
 OBSERVER = replay.OBSERVER
 SOURCES = (SELF, MANIFEST, REPORT, OBSERVER, replay.SELF)
 require, pin, canonical = replay.require, replay.pin, replay.canonical
@@ -72,7 +72,8 @@ def checked_record(read=None, *, _author_memo=None):
             and record["retained_constructor"] == replay.ENGINE_PIN
             and record["component_constructor"] == replay.COMPONENT_CONSTRUCTOR_PIN,
             "complete current source author or construction binding differs")
-    replay.check_provenance(record["input_provenance"], record["inputs"])
+    replay.check_provenance(record["input_provenance"], record["inputs"],
+        native_contract=inputs.source_generation["source_generation"]["native_contract"])
     require(set(record["strict_replays"]) == set(replay.STAGES),
             "every current component stage is required")
     for stage in replay.STAGES:
