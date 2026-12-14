@@ -253,9 +253,14 @@ def synchronize_authorities(root, required):
     cold = checked_paths(sorted(set(old_cold) | (set(required) - {SOURCE_CONTRACT})))
     # Preserve each catalog's existing scope, including the frozen support contract
     # which the native Worker catalog includes separately from cold source files.
-    values = ((AUTHORITY, {'schema': 'hepta.hia.native-source-authority.v1', 'paths': list(authority)}),
-              (COLD_FILES, {'schema': 'hepta.hia.native-source-files.v1', 'mode': 'native_only',
-                            'files': list(cold)}))
+    # These catalogs are byte-bound source inputs. Keep their existing field
+    # order as well as their scope; adding a dependency must not reserialize
+    # the unchanged header/footer and invalidate retained source comparisons.
+    authority_value = json.loads((root / AUTHORITY).read_bytes())
+    cold_value = json.loads((root / COLD_FILES).read_bytes())
+    authority_value['paths'] = list(authority)
+    cold_value['files'] = list(cold)
+    values = ((AUTHORITY, authority_value), (COLD_FILES, cold_value))
     for path, value in values:
         raw = (json.dumps(value, indent=2) + '\n').encode('ascii')
         if (root / path).read_bytes() != raw:

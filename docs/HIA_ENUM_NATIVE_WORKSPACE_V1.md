@@ -67,8 +67,14 @@ inputs. It imports the complete same-release `hia-nominal-constructor`.
 The native packer output is compared with a separately constructed complete
 ELF, including every role byte, the complete nominal image, all eight
 address/length holes and both ELF extents. The recipe recaptures all declared
-sources before publication. This commit does not modify the shared stage
-catalog, release authority or final native source contract.
+sources before publication. The current shared release catalog registers this
+unchanged recipe as stage 46 after scalar-helper workspace construction. It
+publishes `hia-workspace-enum-link` as the 169th ordered release member and
+imports the complete same-release nominal constructor from stage 2. The three
+enum owners and the recipe are now explicit native-authority and cold inputs.
+Every prior stage-45 table row and authority member is retained unchanged.
+The final native source contract and complete cold, installation and rebuild
+acceptance must be regenerated and qualified for the resulting source.
 
 ## Completed component acceptance
 
@@ -178,5 +184,7 @@ source custody. The gate requires that complete capture, holds the real
 input executables, compiles twice, executes the entire finite campaign and
 recaptures sources and artifacts at completion. Whole cold, complete old
 suite, installation and whole-native-delivery flags remain false. The
-aggregate release must still register this stage, refresh current authority
-through its native path and complete the full cold and installed rebuild.
+aggregate release registration is source-complete at stage 46. Its final
+contract still needs matching native regeneration and the full cold and
+installed rebuild; the component observations above do not qualify that
+later aggregate source.

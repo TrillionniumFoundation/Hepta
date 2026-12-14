@@ -1,4 +1,4 @@
-"""All original catalog controls with explicit, reversible stage45 inputs.
+"""All original catalog controls with explicit, reversible stage46 inputs.
 
 The complete stage41 test file is unchanged. This source gate transfers no
 native, cold, installed, or whole-delivery qualification.
@@ -9,6 +9,7 @@ from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
+import tempfile
 from types import ModuleType
 import unittest
 from tools import generate_hia_release_extension_catalog as catalog
@@ -17,6 +18,12 @@ from tools import hia_native_release_dependencies as dependencies
 ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL = 'tests/test_hia_current_native_release_catalog.py'
 ORIGINAL_PIN = (7586, '55094c6984315037bb7de3530f4e2e007779d162d1fe0a61c5e96629646f9fd7')
+ADDED_ENUM = (
+    'examples/hia_bootstrap/core_enum_workspace.hepta',
+    'examples/hia_bootstrap/core_enum_workspace_json.hepta',
+    'examples/hia_bootstrap/core_enum_workspace_materializer.hepta',
+    'examples/hia_bootstrap/release_stage_enum_workspace.hiastd',
+)
 ADDED_NATIVE = (
     'examples/hia_bootstrap/borrowed_module_frontend.hepta',
     'examples/hia_bootstrap/borrowed_module_linker.hepta',
@@ -41,6 +48,7 @@ ADDED_NATIVE = (
     'examples/hia_bootstrap/worker_compiler_retained_build.hepta',
     'examples/hia_bootstrap/worker_read_native_entry_packer.hepta',
     'tools/hia_worker_compiler_bound_syscalls.S',
+    *ADDED_ENUM,
 )
 STAGES = {
     'borrowed_workspace': (42, ('hia-workspace-borrowed-link',)),
@@ -50,6 +58,7 @@ STAGES = {
     'worker_compiler_report': (44, ('hia-worker-compiler-report', 'hia-worker-compiler-observer',
         'hia-worker-compiler-retained', 'hia-worker-compiler-receipt')),
     'scalar_helper_workspace': (45, ('hia-workspace-scalar-helper-link',)),
+    'enum_workspace': (46, ('hia-workspace-enum-link',)),
 }
 SELECTION = None
 
@@ -65,27 +74,27 @@ def selected_module(raw):
     added = next(node for node in first.body if isinstance(node, ast.Assign)
         and any(isinstance(target, ast.Name) and target.id == 'ADDED' for target in node.targets))
     old_added = ast.literal_eval(added.value)
-    if len(old_added) != 19 or len(ADDED_NATIVE) != 23 or set(old_added) & set(ADDED_NATIVE):
+    if len(old_added) != 19 or len(ADDED_NATIVE) != 27 or set(old_added) & set(ADDED_NATIVE):
         raise ValueError('explicit native successor input inventory differs')
     products = [name for _, names in STAGES.values() for name in names]
     old_products = "[*previous['publications'], 'hia-arm64-scalar-object', 'hia-keyword-compile', 'hia-worker-compiler-capture', 'hia-worker-compiler-product']"
     new_products = old_products[:-1] + ', ' + ', '.join(repr(name) for name in products) + ']'
     inputs = (
         ('self.assertEqual(names, catalog.NATIVE_WORKER_COMPILER_DAGS)',
-         'self.assertEqual(names, catalog.NATIVE_SCALAR_HELPER_WORKSPACE_DAGS)'),
+         'self.assertEqual(names, catalog.NATIVE_ENUM_WORKSPACE_DAGS)'),
         ("self.assertEqual(names, (*catalog.NATIVE_SCALAR_LEAF_DAGS, 'arm64_scalar', 'keyword', 'worker_compiler'))",
-         "self.assertEqual(names, (*catalog.NATIVE_WORKER_COMPILER_DAGS, 'borrowed_workspace', 'worker_compiler_bound', 'worker_compiler_report', 'scalar_helper_workspace'))"),
+         "self.assertEqual(names, (*catalog.NATIVE_WORKER_COMPILER_DAGS, 'borrowed_workspace', 'worker_compiler_bound', 'worker_compiler_report', 'scalar_helper_workspace', 'enum_workspace'))"),
         ("self.assertEqual(catalog.catalog_layout(names)[2], 'current-native-worker-compiler-forty-one')",
-         "self.assertEqual(catalog.catalog_layout(names)[2], 'current-native-scalar-helper-forty-five')"),
+         "self.assertEqual(catalog.catalog_layout(names)[2], 'current-native-enum-workspace-forty-six')"),
         ("self.assertEqual((result['stages'], result['publications']), (41, 158))",
-         "self.assertEqual((result['stages'], result['publications']), (45, 168))"),
+         "self.assertEqual((result['stages'], result['publications']), (46, 169))"),
         ("self.assertEqual(current['publications'], " + old_products + ')',
          "self.assertEqual(current['publications'], " + new_products + ')'),
-        ('self.assertEqual(len(paths), count + 18)', 'self.assertEqual(len(paths), count + 41)'),
+        ('self.assertEqual(len(paths), count + 18)', 'self.assertEqual(len(paths), count + 45)'),
         ("self.assertEqual(len(release['required_sources']), 1001)",
-         "self.assertEqual(len(release['required_sources']), 1022)"),
+         "self.assertEqual(len(release['required_sources']), 1026)"),
         ("self.assertEqual(dependencies.check_authorities(ROOT, release['required_sources']), {'native_source_paths': 1908, 'cold_source_paths': 1907})",
-         "self.assertEqual(dependencies.check_authorities(ROOT, release['required_sources']), {'native_source_paths': 1931, 'cold_source_paths': 1930})"),
+         "self.assertEqual(dependencies.check_authorities(ROOT, release['required_sources']), {'native_source_paths': 1935, 'cold_source_paths': 1934})"),
     )
     pairs = [(ast.parse(before).body[0], ast.parse(after).body[0]) for before, after in inputs]
     pairs.append((added, ast.parse('ADDED = ' + repr((*old_added, *ADDED_NATIVE))).body[0]))
@@ -123,6 +132,40 @@ def selected_module(raw):
 
 
 class NativeComponentCatalogTests(unittest.TestCase):
+    def test_authority_synchronization_preserves_byte_order_and_is_idempotent(self):
+        required = dependencies.release_dependencies(ROOT)['required_sources']
+        with tempfile.TemporaryDirectory(prefix='hia-enum-catalog-order-') as directory:
+            root = Path(directory)
+            originals = {}
+            for name, key in ((dependencies.AUTHORITY, 'paths'),
+                              (dependencies.COLD_FILES, 'files')):
+                originals[name] = (ROOT / name).read_bytes()
+                value = json.loads(originals[name])
+                value[key] = sorted(set(value[key]) - set(ADDED_ENUM))
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(json.dumps(value, indent=2) + '\n')
+            for _ in range(2):
+                dependencies.synchronize_authorities(root, required)
+                for name, original in originals.items():
+                    self.assertEqual((root / name).read_bytes(), original, name)
+
+    def test_enum_addition_preserves_the_complete_stage45_table_and_authorities(self):
+        actual = (ROOT / dependencies.TABLE).read_bytes()
+        rows = [row for row in actual.splitlines(keepends=True)[1:]
+                if int(row.split(b'\t')[1]) <= 45]
+        previous = b'stage\t45\t168\n' + b''.join(rows)
+        self.assertEqual((len(previous), sha256(previous).hexdigest()),
+            (130179, 'fcbe8649b11ab9f84339d32574725d7350b504487f56ca72315bd5be9769cb5c'))
+        for name, key, size, digest in (
+            (dependencies.AUTHORITY, 'paths', 116157, 'a1bb7cfcc79b6367af78d5ef5505adac44010dd0c4096d82342a15a56970443d'),
+            (dependencies.COLD_FILES, 'files', 116135, '7a877189c8d54c7b3304483eb065fb2b7ce1f0201ade33f411d78d10eb0b5759')):
+            value = json.loads((ROOT / name).read_bytes())
+            self.assertTrue(set(ADDED_ENUM) <= set(value[key]))
+            value[key] = sorted(set(value[key]) - set(ADDED_ENUM))
+            raw = (json.dumps(value, indent=2) + '\n').encode()
+            self.assertEqual((len(raw), sha256(raw).hexdigest()), (size, digest))
+
     def test_complete_stage41_table_and_native_inventories_have_exact_inverses(self):
         actual = (ROOT / dependencies.TABLE).read_bytes()
         rows = [row for row in actual.splitlines(keepends=True)[1:] if int(row.split(b'\t')[1]) <= 41]
@@ -157,7 +200,8 @@ class NativeComponentCatalogTests(unittest.TestCase):
             (catalog.NATIVE_BORROWED_WORKSPACE_DAGS, 'current-native-borrowed-workspace-forty-two'),
             (catalog.NATIVE_BOUND_COMPILER_DAGS, 'current-native-bound-compiler-forty-three'),
             (catalog.NATIVE_COMPILER_RECEIPT_DAGS, 'current-native-compiler-receipts-forty-four'),
-            (catalog.NATIVE_SCALAR_HELPER_WORKSPACE_DAGS, 'current-native-scalar-helper-forty-five'))
+            (catalog.NATIVE_SCALAR_HELPER_WORKSPACE_DAGS, 'current-native-scalar-helper-forty-five'),
+            (catalog.NATIVE_ENUM_WORKSPACE_DAGS, 'current-native-enum-workspace-forty-six'))
         for names, profile in domains:
             self.assertEqual(catalog.catalog_layout(names)[2], profile)
             for wrong in ((*names, names[-1]), (*names[:-2], names[-1], names[-2]),
@@ -179,7 +223,7 @@ def load_tests(loader, tests, pattern):
     if observed != expected or loader.errors:
         raise ValueError('complete original catalog controls were not loaded')
     SELECTION = {'original_source_sha256': ORIGINAL_PIN[1], 'original_stages': 41,
-        'selected_stages': 45, 'original_ids': expected, 'whole_module_ast_inverse_verified': True,
+        'selected_stages': 46, 'original_ids': expected, 'whole_module_ast_inverse_verified': True,
         'physical_original_file_rewritten': False, 'native_qualification_transferred': False,
         'whole_native_delivery_qualified': False}
     class CompleteSuite(unittest.TestSuite):

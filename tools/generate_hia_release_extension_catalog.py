@@ -103,10 +103,14 @@ NATIVE_COMPILER_RECEIPT_DAGS = (*NATIVE_BOUND_COMPILER_DAGS, 'worker_compiler_re
 NATIVE_COMPILER_RECEIPT_EXTENSIONS = {**NATIVE_BOUND_COMPILER_EXTENSIONS, 'worker_compiler_report': 44}
 NATIVE_SCALAR_HELPER_WORKSPACE_DAGS = (*NATIVE_COMPILER_RECEIPT_DAGS, 'scalar_helper_workspace')
 NATIVE_SCALAR_HELPER_WORKSPACE_EXTENSIONS = {**NATIVE_COMPILER_RECEIPT_EXTENSIONS, 'scalar_helper_workspace': 45}
+NATIVE_ENUM_WORKSPACE_DAGS = (*NATIVE_SCALAR_HELPER_WORKSPACE_DAGS, 'enum_workspace')
+NATIVE_ENUM_WORKSPACE_EXTENSIONS = {**NATIVE_SCALAR_HELPER_WORKSPACE_EXTENSIONS, 'enum_workspace': 46}
 
 
 def catalog_layout(names):
     """Choose one complete base domain; retired recipes cannot mix with it."""
+    if tuple(names) == NATIVE_ENUM_WORKSPACE_DAGS:
+        return BASE_GROUPS, NATIVE_ENUM_WORKSPACE_EXTENSIONS, 'current-native-enum-workspace-forty-six'
     if tuple(names) == NATIVE_SCALAR_HELPER_WORKSPACE_DAGS:
         return BASE_GROUPS, NATIVE_SCALAR_HELPER_WORKSPACE_EXTENSIONS, 'current-native-scalar-helper-forty-five'
     if tuple(names) == NATIVE_COMPILER_RECEIPT_DAGS:
