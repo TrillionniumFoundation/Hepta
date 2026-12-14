@@ -1,0 +1,168 @@
+{
+  "argv": [
+    "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/current-ndu-prepared-25f28a-build-v1/hia-cold-build",
+    "--source",
+    "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/current-ndu-prepared-25f28a-source-v2",
+    "--bootstrap",
+    "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/current-ndu-prepared-25f28a-build-v1/bootstrap",
+    "--output",
+    "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/current-ndu-prepared-25f28a-build-v1/toolchain"
+  ],
+  "bootstrap": [
+    {
+      "bytes": 2253647,
+      "name": "hia-seed-assembly",
+      "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/current-ndu-prepared-25f28a-build-v1/bootstrap/hia-seed-assembly",
+      "sha256": "671a968198e651e79e87a17a1ca3cf2fddcfaaf37572666479b9057ff670968c"
+    },
+    {
+      "bytes": 418284,
+      "name": "hia-seed-projector",
+      "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/current-ndu-prepared-25f28a-build-v1/bootstrap/hia-seed-projector",
+      "sha256": "bded06c364aa15811da6f3d005b31e06342df6261705db636692d73f41e37369"
+    },
+    {
+      "bytes": 150975,
+      "name": "hia-seed-backend",
+      "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/current-ndu-prepared-25f28a-build-v1/bootstrap/hia-seed-backend",
+      "sha256": "d7d02d3dcd889c18e95645857df2b36871319ed11734df2ab4d9a8f42a1b66fb"
+    },
+    {
+      "bytes": 14373,
+      "name": "hia-seed-filter-pack",
+      "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/current-ndu-prepared-25f28a-build-v1/bootstrap/hia-seed-filter-pack",
+      "sha256": "bd9f7c5d09a044737c549f860a581bb44e9d5e007fd9dd1ce15524cafff918f0"
+    },
+    {
+      "bytes": 334723,
+      "name": "hia-cold-qualification-driver",
+      "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/current-ndu-prepared-25f28a-build-v1/bootstrap/hia-cold-qualification-driver",
+      "sha256": "fdc5fc15f0f46e91553973fa5c55fc72e2f35630639a7674d894b404996b3b97"
+    },
+    {
+      "bytes": 155730,
+      "name": "hia-independent-subprocess",
+      "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/current-ndu-prepared-25f28a-build-v1/bootstrap/hia-independent-subprocess",
+      "sha256": "85d1e1a6b05351a4bc35ec210b69fa86d32ea7f63dfb629c477d93af606ee99b"
+    },
+    {
+      "bytes": 171178,
+      "name": "hia-cold-process-owner",
+      "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/current-ndu-prepared-25f28a-build-v1/bootstrap/hia-cold-process-owner",
+      "sha256": "73760d10a5084b3cf4b87385ef3f9432c9f15fa96caab699134b484ca710bcb3"
+    }
+  ],
+  "driver": {
+    "bytes": 14050,
+    "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/current-ndu-prepared-25f28a-source-v2/tools/hia_native_cold_construct.py",
+    "sha256": "0735eb4d046ca512b03a53981b0c62c142aa8e5bf243e7900a8b6819c2c9f0af"
+  },
+  "error": "Traceback (most recent call last):\n  File \"/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/current-ndu-prepared-25f28a-source-v2/tools/hia_native_cold_construct.py\", line 176, in main\n    assert returncode == 0 and not stderr and len(stdout) == 128 and stdout[:8] == b\"HIATBOK1\"\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+  "leader_terminal": true,
+  "native_cleanup_limit_seconds": 3,
+  "native_qualification_limit_seconds": 180,
+  "outer_observer_limit_seconds": 360,
+  "packers": {
+    "hia-cold-build": {
+      "bound_pins": [
+        "670db1977aa6f80fbbce58bf0166640d21acbe1963c00be84fc3895894c48ddb",
+        "34d70e0802c39d5f8f1de8c2ae5c66223ea75800e55b1bba067446cbf986571d",
+        "671a968198e651e79e87a17a1ca3cf2fddcfaaf37572666479b9057ff670968c",
+        "bded06c364aa15811da6f3d005b31e06342df6261705db636692d73f41e37369",
+        "d7d02d3dcd889c18e95645857df2b36871319ed11734df2ab4d9a8f42a1b66fb",
+        "bd9f7c5d09a044737c549f860a581bb44e9d5e007fd9dd1ce15524cafff918f0",
+        "fdc5fc15f0f46e91553973fa5c55fc72e2f35630639a7674d894b404996b3b97",
+        "85d1e1a6b05351a4bc35ec210b69fa86d32ea7f63dfb629c477d93af606ee99b",
+        "73760d10a5084b3cf4b87385ef3f9432c9f15fa96caab699134b484ca710bcb3"
+      ],
+      "entry": {
+        "bytes": 387791,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/current-ndu-prepared-25f28a-build-v1/hia-cold-build",
+        "sha256": "199cecfa40bc29dd176718160c05e7a0e9c7791df51036dd99557ecbbf6f6990"
+      },
+      "packer": {
+        "bytes": 27828,
+        "sha256": "7052ce4a8a44cf84ac2b5b722b12a34600771d47fe893e193866d9ddd428882e"
+      },
+      "packet": {
+        "bytes": 386959,
+        "sha256": "d453d6b61819d95e3085577f538634998c20264075c71e6a05b20246c71d52f2"
+      },
+      "policy": {
+        "bytes": 289224,
+        "sha256": "366ae951604b03cbf7ac27b96326e46607c69c664f2bdbd818c7f4760d3a64d1"
+      },
+      "sha": {
+        "bytes": 97423,
+        "sha256": "78fbaa063ef5b054e2888332242cb2538a93d4af6daa43b080bbe6ada1b3cc80"
+      }
+    },
+    "hia-source-bootstrap": {
+      "bound_pins": [
+        "670db1977aa6f80fbbce58bf0166640d21acbe1963c00be84fc3895894c48ddb",
+        "d4f45654f0bd086dec4533dff5ca1d09a19e2cc7a4341e4abad0e1e6e3d6e237",
+        "671a968198e651e79e87a17a1ca3cf2fddcfaaf37572666479b9057ff670968c",
+        "bded06c364aa15811da6f3d005b31e06342df6261705db636692d73f41e37369",
+        "d7d02d3dcd889c18e95645857df2b36871319ed11734df2ab4d9a8f42a1b66fb",
+        "bd9f7c5d09a044737c549f860a581bb44e9d5e007fd9dd1ce15524cafff918f0",
+        "fdc5fc15f0f46e91553973fa5c55fc72e2f35630639a7674d894b404996b3b97",
+        "85d1e1a6b05351a4bc35ec210b69fa86d32ea7f63dfb629c477d93af606ee99b",
+        "73760d10a5084b3cf4b87385ef3f9432c9f15fa96caab699134b484ca710bcb3"
+      ],
+      "entry": {
+        "bytes": 393040,
+        "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/current-ndu-prepared-25f28a-build-v1/hia-source-bootstrap",
+        "sha256": "afa462d5d04a315bdedee64c736b9447f658503f23bed6d6f8c66c7cd20ffcf7"
+      },
+      "packer": {
+        "bytes": 27828,
+        "sha256": "87c88553a5c93b67504d4005911dcd3b28d49b5d4265fedaa2528f211af8db62"
+      },
+      "packet": {
+        "bytes": 392208,
+        "sha256": "8a545cb9e52c461e974d09a16a943f1154fdf9f0387cd3792c073331efe0c242"
+      },
+      "policy": {
+        "bytes": 294473,
+        "sha256": "885901388a9f636691e20989061cc30ffaf4cba2ca4f06820a17b6f349cca2cb"
+      },
+      "sha": {
+        "bytes": 97423,
+        "sha256": "78fbaa063ef5b054e2888332242cb2538a93d4af6daa43b080bbe6ada1b3cc80"
+      }
+    }
+  },
+  "passed": false,
+  "pid": 2160440,
+  "preparation": {
+    "bytes": 43563,
+    "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/current-ndu-profile-3662-normal-preparation-v1/report.json",
+    "sha256": "226e5adee7af9a7b97d4c73ea6dfbf294445649b46da1dcbd9e15885801f4d58"
+  },
+  "preseed": {
+    "bytes": 67621,
+    "path": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/native-keyword-current-616618-preseed-v2/report.json",
+    "sha256": "5f5fd895c51e4497f5ac167ddeaece3ec8a0089ff8b8361446703df657884d13"
+  },
+  "process_group_terminal": true,
+  "returncode": 1,
+  "schema": "hepta.hia.public-native-production-construction.v1",
+  "scope": "Actual current seven-stage construction and source/root custody; cold qualification is separate.",
+  "source": "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/current-ndu-prepared-25f28a-source-v2",
+  "source_head": "25f28a4ee46cb2c2f0c8f0f374f9da37ffe8c18c",
+  "started_utc": "2026-12-14T20:43:41.993132+00:00",
+  "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stdout": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stdout_hex": "",
+  "target_or_successor_compiler_used": false,
+  "terminal": true,
+  "wall_elapsed_ns": 40641335252,
+  "whole_cold_qualified": false,
+  "whole_native_delivery_qualified": false
+}

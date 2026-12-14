@@ -1,0 +1,26 @@
+{
+  "source_report": {
+    "bytes": 149957845,
+    "sha256": "097059a4f2358a9af28626c40be584e948885996a447897abbba45c8f5447381",
+    "zip_entry": "hia-common-native/report.json"
+  },
+  "status": "HOLD",
+  "error": {
+    "message": "Typed profile refusal differs: {\"actual_code\": \"HIA_ADMISSION_REFUSED\", \"actual_status\": \"rejected\", \"expected_code\": \"E_HIA_TYPED_WORKSPACE_PROFILE\", \"expected_status\": \"rejected\", \"result_present\": false, \"tool\": \"hia_verify\"}",
+    "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/hepta-runtime/hepta-runtime/tests/hia_native_helper_mcp_integration.py\", line 6316, in main\n    observed = typed_workspace_mcp_scene(typed_session, selection=typed_selection,\n        snapshots=typed_before, pins=typed_pins,\n        compiler_sha256=report[\"cold_source_binding\"][\"compiler_sha256\"], directory=typed_output,\n        target_slot=campaign[\"target_slot\"] + \"-typed-disabled\")\n  File \"/home/runner/work/hepta-runtime/hepta-runtime/tests/hia_native_helper_mcp_integration.py\", line 3666, in typed_workspace_mcp_scene\n    require(response.get(\"error\", {}).get(\"code\") == \"E_HIA_TYPED_WORKSPACE_PROFILE\"\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n            and \"result\" not in response,\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<3 lines>...\n                \"actual_code\": response.get(\"error\", {}).get(\"code\"),\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                \"result_present\": \"result\" in response}, sort_keys=True))\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/hepta-runtime/hepta-runtime/tests/hia_native_helper_mcp_integration.py\", line 49, in require\n    raise RuntimeError(message)\nRuntimeError: Typed profile refusal differs: {\"actual_code\": \"HIA_ADMISSION_REFUSED\", \"actual_status\": \"rejected\", \"expected_code\": \"E_HIA_TYPED_WORKSPACE_PROFILE\", \"expected_status\": \"rejected\", \"result_present\": false, \"tool\": \"hia_verify\"}\n",
+    "type": "RuntimeError"
+  },
+  "sources": {
+    "hepta": {
+      "commit": "dafd797f12c3175241d5977166a243db51b2cea7",
+      "tree": "37ab1fd742e3c487c79fc9bca0ef92bc1bb7fcf4"
+    },
+    "runtime": {
+      "commit": "6998ae7f08e67013ba1997ee47566cd8a6a0871b",
+      "tree": "119379e432c7c39e3d74f1b4bf16eb1d66d35a35"
+    }
+  },
+  "checks_count": 112,
+  "checks_all_true": true,
+  "cleanup_errors": []
+}

@@ -6,7 +6,7 @@
 
 **HIA 已有独立低层语言、自有直接机器码后端和真实的有限自举。整套 core、普通交付、Worker 持久生命周期和全部目标平台尚未完成统一闭环。** Agent 可以成为优化决策的主体；形式化验证可以提供明确模型下的强保证；当前证据不能支持无条件绝对安全、全场景严格超过 Rust/C++ 或所有局域网设备通用。
 
-**源码归属：** 当前 NDU 正常产物为 25f28a4e，11,227 文件、703,562,568 字节；Extended 为 eae66990，11,219 文件、704,143,996 字节。ordinary 当前已执行失败门为 7a595fdc，其历史组件仍属于 b456a2dd。Runtime 合并来源为 9eec79c9。Android RX 保留 3c398da6 验收器和 7e9761f6 对象的有限资格。文件数包括生成物、测试与历史材料，不能换算为 HIA 重写完成百分比。
+**源码归属：** NDU 25f28a4e 的正常产物构建失败，新修复为 06036791；Extended eae66990 已有有限同源 cold 与 schema 原生消费结果；ordinary 当前 v15 为 81124ed4，原 26 项门终态 UNKNOWN。Runtime 当前为 70d80af9，common 集成已通过，其他完整 CI 尚未结束。Android RX 保留原 3c398da6 验收器和 7e9761f6 对象的有限资格。文件计数包括生成物、测试与历史材料，不能换算为 HIA 重写完成百分比。
 
 | 用户问题 | 审计判断 |
 | --- | --- |
@@ -22,23 +22,23 @@
 
 ## 当前实际结果
 
-观察：2026-12-14 14:56:44 EST / 2026-12-14 19:56:44 UTC。主线已重新回读为 Hepta 167e21a8、Runtime afa46b43。以下是新的实际状态，完整产品闭环仍未完成。
+观察：2026-12-14 16:55:53 EST / 2026-12-14 21:55:53 UTC。主线已重新回读为 Hepta 167e21a8、Runtime afa46b43。以下结果属于各自明确来源，完整产品闭环仍未完成。
 
 | 工作 | 已取得的实际结果 | 当前阻塞或下一门 |
 | --- | --- | --- |
-| NDU 正常入口 | 显式 current-composition profile 的原 10 项控制全部通过，无跳过；保留 1,913 原生来源和旧默认选择。正常 prepare 原 11 次调用全部返回零 | 原外层检查因漏列两份实际开发输出而 FAIL；原失败仍保留，没有改写为成功 |
-| NDU 实际产物冻结 | 独立只读 custody 两次读取全部 11,227 文件，确认 20 份 authority 相关输出与 3 份开发输出，共 23 份实际变化；原收据与源码未改变。实际产物已冻结为 25f28a4e，703,562,568 字节，全树由根独立复核 | 下一步属于 25f 的 construct/export/cold/post。原源码物化因 Git alternate 层级过深失败，后继只整理实际对象目录；没有重跑 prepare，也没有借用开发构造资格 |
-| Extended 原生容量 | 共享叶检查后，input/response/verify response 分别为 101/1,463/5,799、88/1,357/5,662、107/1,524/6,218（函数/块/操作），均落在原 128/1,536/8,192 限额内。原 15 项和 279 对新增 VM 比较通过，Native 配置产物字节保持相同 | 容量与 VM 等价性通过还不是机器码验收；verify response 仅余 12 块，继续保持原上限 |
-| Extended 遗漏生成入口 | 完整 73 份比较确认 20 份陈旧输出；SDK 原来只有 render，正常写入口现已补齐。20 个正式作者全部成功，随后原 2 项完整一致性门、正常 hosted contract 写入与检查通过，63.005 秒 | 24 份实际产物冻结为 eae66990，11,219 文件、704,143,996 字节；5,300 来源 hosted 契约和 1,913 native authority 是不同域，不混用资格 |
-| Extended 下一真实入口 | 全 24 产物原包与公有字节由负责 agent 核对，根独立回读完整提交、树及原报告。原 144/39 门未无故重跑 | 使用 eae 的原 cold 入口和同一 B3 构建三个 schema 原生产物；原 180+3 秒及两 worker 配置保持 |
-| ordinary 源码门 | A17-r2 的 117 源码项、368 组件调用仍只属于原 b456 来源。B11 的 18 项检查在 900 秒超时；仅移动两项独立测试后的 B12 也在 900 秒超时，分别观察到 16 和 14 项完成，源码均未变化 | 两次均为真实 FAIL。原 1,830+3 秒 ordinary 整入口尚未执行；没有延长预算或把部分通过合并成整门通过 |
-| ordinary 成本修复 | 原 B12 的 55 秒剖析样本记录约 896 万次 compare、56 万次 vars、365 次 open；完整原件已保存。正在实现一次比较调用内的不可变内建字段表示共享，每次仍读取 MRO、完整字段与次序 | 初版补丁新增的 6 次初始化反射读取还需先检查原始操作身份，避免改变替换反射时的首次异常。此补丁仍未取得新源码门或性能资格 |
-| Runtime 当前合并 | 9eec79c9 已合入 afa46 的 243 份无冲突增量并解决 8 个共同修改文件，保留 Worker/C703 检查，补入错误验证标记拒绝与原始执行镜像保存。保留单场景 60,000 ms；全 9,737 文件、406,403,321 字节及新写入文件回读通过 | 草稿 PR #470 已创建，4 个原始 CI workflow 均已排队。合并来源自身的测试待取得；229 项 REA 仍 OPEN |
-| Android 有限真机范围 | 已发布的 11 程序、868 调用、22 份完整执行前后代码字节及 22 次实际 r-xp 映射结果保持原来源资格 | 不扩张为完整 ABI、JNI/App、手机编译宿主、GPU/NPU 或所有设备通用 |
+| NDU 正常 prepare | 原 11 调用全部返回零，实际 23 份变化冻结为 25f28a4e；原外层漏列两份开发输出的 FAIL 保留 | 后继物化通过；原 prepare 未被重放或改写 |
+| NDU construct | 25f 的实际构建在 40.641 秒返回 1；s0–s5 成功，s6 第三个原生调用返回 2。60 个阶段关系中，reference-names 和 base 的配方仍为 8220/3394 节点，实际已为 8224/3398 | 新 06036791 显式 source-length profile 修复两处绑定并新增 8 控制；尚未执行。元数据准备先因 Git 0444 规则失败，后续写入遭 ENOSPC；没有后继 cold/post 资格 |
+| Extended 同源 cold | eae66990 在原 180+3 秒、两 worker 条件下通过 11/11，实际 99.463 秒；B1=B2=B3，均为 650,214 字节。全 11,219 来源前后相同 | 属于 eae 原来源；外部 fixture 后继不能继承 whole-tree cold |
+| Extended 原生 schema | 同一 B3 实际构建三份机器映像，仍在原 128/1536/8192 限额内。修正明确 profile 的测试前提后，152 个原生案例的返回值及三缓冲区完整 hash 与保留 VM 记录逐项相等 | 原 2 PASS / 1 FAIL 的测试门仍保持 HOLD；后继仅修一项 fixture。有限 schema 验证通过，整套 Worker/全输入/ISA 等价证明仍未取得 |
+| ordinary 成本修复 | v13/v14 微样本分别略慢；v15 的精确函数在原 v13 物理绑定上约快 4.4%。v15 独立全源物化和 21 个反射控制实际通过 | 微样本不是 ordinary 加速证据。原 26 项/900+3 门已看到 16 OK 和一项 ERROR，但 stderr 截断、终态文件为空，状态 UNKNOWN；原 1830+3 整入口仍未启动 |
+| Runtime Typed 错误 | 6998 的 common/audited 两条原生链均在 Typed 范围拒绝码处真实失败。35a9 保留错误类型和 catalog 优先级，未修改原拒绝条件；70d8 只修三处旧测试常量断言，绑定实际 C703 catalog | 旧失败完整保留；修复不授予 Typed machine-proof 或执行权限 |
+| Runtime 实际集成 | 70d80af9 的 common native workflow 实际 PASS：同源 cold 11/11、语言 1242/1242、108 源码控制、两组各 3 Typed 控制及 15 项 MCP/SSH/lease/重启检查。原日志已完整回读 | 该行使用 Hepta 208aaa49；不能转成 060/eae/v15 的统一闭环。123,422,283 字节原件由 CI 留存，本次尚未下载重建全部原件 |
+| Runtime 编译与 CI | 70d 的提交本身与合并预览均通过 all-targets、无 remote-fs 编译及两种 Clippy。6998 的四 helper 模式已实跑 153/153/143/143，共 592 次模式内执行 | 70d 的完整 Rust 测试、audited native 与四 helper 模式仍运行。REA 229 项仍 OPEN，生产未激活 |
+| Android 有限真机范围 | 已发布的 11 程序、868 调用、22 份完整执行前后代码字节及 22 次实际 r-xp 映射结果保持原来源资格 | 完整 ABI、JNI/App、手机编译宿主、GPU/NPU、Windows/iOS 等仍未闭合 |
 
-当前机器进度见 [PROGRESS.json](evidence/root-composition-review-20261214-38b4-v9/PROGRESS.json)，原始记录见 [证据索引](evidence/root-composition-review-20261214-38b4-v9/README.md)。[上一完整快照](https://github.com/TrillionniumFoundation/Hepta/commit/0c18407618b6b2e09c8e9a4a1d398f0bb4bfb323)保留所有历史结果。当前源码：[NDU 25f28a4e](https://github.com/TrillionniumFoundation/Hepta/commit/25f28a4ee46cb2c2f0c8f0f374f9da37ffe8c18c)、[Extended eae66990](https://github.com/TrillionniumFoundation/Hepta/commit/eae6699064633be4f39da395cc762d0239600a5e)、[Runtime 9eec79c9](https://github.com/TrillionniumFoundation/hepta-runtime/commit/9eec79c9c10f901fac0d67604ba4f536d49e4c37)，[Runtime PR #470](https://github.com/TrillionniumFoundation/hepta-runtime/pull/470)。
+当前机器进度见 [PROGRESS.json](evidence/root-composition-review-20261214-38b4-v10/PROGRESS.json)，原始记录见 [证据索引](evidence/root-composition-review-20261214-38b4-v10/README.md)。[上一完整快照](https://github.com/TrillionniumFoundation/Hepta/commit/980a0da6262b7d17b3be78fbdca2dbe36569702e)保留此前所有结果。当前候选：[NDU 修复 06036791](https://github.com/TrillionniumFoundation/Hepta/commit/06036791342031bb2bc0b408b6a64eb19ef942b9)、[Extended eae66990](https://github.com/TrillionniumFoundation/Hepta/commit/eae6699064633be4f39da395cc762d0239600a5e)、[ordinary v15](https://github.com/TrillionniumFoundation/Hepta/commit/81124ed4a8fd45ffe5a7b20c38617cb8d802e707)、[Runtime 70d80af9](https://github.com/TrillionniumFoundation/hepta-runtime/commit/70d80af96e214f80b422fd0421c141b4382997b6)，[Runtime PR #470](https://github.com/TrillionniumFoundation/hepta-runtime/pull/470)。
 
-19:49 UTC 后，远端开发机 MCP 的状态、输出、文件读取和 host_list 均返回内部错误。ROG 已启动作业 1a27613c1a9-10ced-1ac97 的最后可靠状态为正在拉取新源码，后续终态未取得；其身份保留，没有重放。Git 与仓库 CI 通道继续使用。没有创建按小时续研任务，也没有把排队、状态不可见或计划写成成功。
+当前本地 workspace 离线，远端 Git/CI 仍可使用。ROG 磁盘写满，ai395 tmpfs 账户配额与 home 容量也出现实际写入失败。只清理已验证有完整副本的任务自产重复产物；未知执行结果保留原身份继续恢复。没有创建按小时续研任务，没有把排队、部分通过、缺失终态或计划当成成功。
 
 ## 一、独立语言与直接机器码后端
 
@@ -77,7 +77,7 @@ B1=B2=B3 支持重复构建；修改源的 M1/M2/M3 支持源码因果关系。�
 
 来源包括[语言覆盖](https://github.com/TrillionniumFoundation/Hepta/blob/9edc26e5e1af676d639a956b95bd8268ebc9b9cd/docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json)、[自举元数据](https://github.com/TrillionniumFoundation/Hepta/blob/9edc26e5e1af676d639a956b95bd8268ebc9b9cd/docs/HIA_NATIVE_SELFHOST_METADATA.json)、[ELF 链接范围](https://github.com/TrillionniumFoundation/Hepta/blob/9edc26e5e1af676d639a956b95bd8268ebc9b9cd/docs/HIA_NATIVE_ELF_LINKER.md)。
 
-当前运行链正在从有限组件推进至真实入口：8c7把固定安装subject、原任务owner与原生lease账本接入Runtime，实际接线已到BOUND和JobRecord，但首个Worker被stdin文件/字段不一致阻断。完整选择切换、被认证终态、跨namespace继承、持久retirement与已安装release回收仍须单独完成；Store已有generation、slot和lease不自动解决这些缺口。
+早期 8c7 接入曾因 stdin 文件与字段不一致阻断，原失败仍可追溯。当前 Runtime 70d80af9 与固定 Hepta 208aaa49 的 common CI 已实际完成 MCP、SSH Worker、原生 lease、重启精确重放及旧操作观察。完整产品仍需统一当前较大来源，并完成普通交付、完整选择迁移、持久 retirement、已安装 release 回收和平台矩阵；这次固定组合成功不直接转移给所有候选来源。
 
 若目标明确包括“作者工具也全 HIA”，Python AST/Builder 的生成和再生成职责必须迁移或由已验证的 HIA 作者入口取代。删除 generator、删除参考实现或将资格字段写成 true 都不能完成这项迁移。独立测试工具可以继续以别的语言存在；它们是否属于用户要求删除的产品范围，应以真实执行和维护依赖判定，不能只按扩展名统计。
 

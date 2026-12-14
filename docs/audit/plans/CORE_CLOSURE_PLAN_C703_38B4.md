@@ -2,29 +2,29 @@
 
 保留明确入口、来源依赖和退出条件。当前状态以本节和机器进度记录为准；各 CORE 项的历史记录不转移为新源码的资格。已有通过的门仅在来源改变或具体未决风险要求时重做。
 
-观察：2026-12-14 14:56:44 EST / 2026-12-14 19:56:44 UTC。主线已重新回读为 Hepta 167e21a8、Runtime afa46b43。以下是新的实际状态，完整产品闭环仍未完成。
+观察：2026-12-14 16:55:53 EST / 2026-12-14 21:55:53 UTC。主线已重新回读为 Hepta 167e21a8、Runtime afa46b43。以下结果属于各自明确来源，完整产品闭环仍未完成。
 
 | 工作 | 已取得的实际结果 | 当前阻塞或下一门 |
 | --- | --- | --- |
-| NDU 正常入口 | 显式 current-composition profile 的原 10 项控制全部通过，无跳过；保留 1,913 原生来源和旧默认选择。正常 prepare 原 11 次调用全部返回零 | 原外层检查因漏列两份实际开发输出而 FAIL；原失败仍保留，没有改写为成功 |
-| NDU 实际产物冻结 | 独立只读 custody 两次读取全部 11,227 文件，确认 20 份 authority 相关输出与 3 份开发输出，共 23 份实际变化；原收据与源码未改变。实际产物已冻结为 25f28a4e，703,562,568 字节，全树由根独立复核 | 下一步属于 25f 的 construct/export/cold/post。原源码物化因 Git alternate 层级过深失败，后继只整理实际对象目录；没有重跑 prepare，也没有借用开发构造资格 |
-| Extended 原生容量 | 共享叶检查后，input/response/verify response 分别为 101/1,463/5,799、88/1,357/5,662、107/1,524/6,218（函数/块/操作），均落在原 128/1,536/8,192 限额内。原 15 项和 279 对新增 VM 比较通过，Native 配置产物字节保持相同 | 容量与 VM 等价性通过还不是机器码验收；verify response 仅余 12 块，继续保持原上限 |
-| Extended 遗漏生成入口 | 完整 73 份比较确认 20 份陈旧输出；SDK 原来只有 render，正常写入口现已补齐。20 个正式作者全部成功，随后原 2 项完整一致性门、正常 hosted contract 写入与检查通过，63.005 秒 | 24 份实际产物冻结为 eae66990，11,219 文件、704,143,996 字节；5,300 来源 hosted 契约和 1,913 native authority 是不同域，不混用资格 |
-| Extended 下一真实入口 | 全 24 产物原包与公有字节由负责 agent 核对，根独立回读完整提交、树及原报告。原 144/39 门未无故重跑 | 使用 eae 的原 cold 入口和同一 B3 构建三个 schema 原生产物；原 180+3 秒及两 worker 配置保持 |
-| ordinary 源码门 | A17-r2 的 117 源码项、368 组件调用仍只属于原 b456 来源。B11 的 18 项检查在 900 秒超时；仅移动两项独立测试后的 B12 也在 900 秒超时，分别观察到 16 和 14 项完成，源码均未变化 | 两次均为真实 FAIL。原 1,830+3 秒 ordinary 整入口尚未执行；没有延长预算或把部分通过合并成整门通过 |
-| ordinary 成本修复 | 原 B12 的 55 秒剖析样本记录约 896 万次 compare、56 万次 vars、365 次 open；完整原件已保存。正在实现一次比较调用内的不可变内建字段表示共享，每次仍读取 MRO、完整字段与次序 | 初版补丁新增的 6 次初始化反射读取还需先检查原始操作身份，避免改变替换反射时的首次异常。此补丁仍未取得新源码门或性能资格 |
-| Runtime 当前合并 | 9eec79c9 已合入 afa46 的 243 份无冲突增量并解决 8 个共同修改文件，保留 Worker/C703 检查，补入错误验证标记拒绝与原始执行镜像保存。保留单场景 60,000 ms；全 9,737 文件、406,403,321 字节及新写入文件回读通过 | 草稿 PR #470 已创建，4 个原始 CI workflow 均已排队。合并来源自身的测试待取得；229 项 REA 仍 OPEN |
-| Android 有限真机范围 | 已发布的 11 程序、868 调用、22 份完整执行前后代码字节及 22 次实际 r-xp 映射结果保持原来源资格 | 不扩张为完整 ABI、JNI/App、手机编译宿主、GPU/NPU 或所有设备通用 |
+| NDU 正常 prepare | 原 11 调用全部返回零，实际 23 份变化冻结为 25f28a4e；原外层漏列两份开发输出的 FAIL 保留 | 后继物化通过；原 prepare 未被重放或改写 |
+| NDU construct | 25f 的实际构建在 40.641 秒返回 1；s0–s5 成功，s6 第三个原生调用返回 2。60 个阶段关系中，reference-names 和 base 的配方仍为 8220/3394 节点，实际已为 8224/3398 | 新 06036791 显式 source-length profile 修复两处绑定并新增 8 控制；尚未执行。元数据准备先因 Git 0444 规则失败，后续写入遭 ENOSPC；没有后继 cold/post 资格 |
+| Extended 同源 cold | eae66990 在原 180+3 秒、两 worker 条件下通过 11/11，实际 99.463 秒；B1=B2=B3，均为 650,214 字节。全 11,219 来源前后相同 | 属于 eae 原来源；外部 fixture 后继不能继承 whole-tree cold |
+| Extended 原生 schema | 同一 B3 实际构建三份机器映像，仍在原 128/1536/8192 限额内。修正明确 profile 的测试前提后，152 个原生案例的返回值及三缓冲区完整 hash 与保留 VM 记录逐项相等 | 原 2 PASS / 1 FAIL 的测试门仍保持 HOLD；后继仅修一项 fixture。有限 schema 验证通过，整套 Worker/全输入/ISA 等价证明仍未取得 |
+| ordinary 成本修复 | v13/v14 微样本分别略慢；v15 的精确函数在原 v13 物理绑定上约快 4.4%。v15 独立全源物化和 21 个反射控制实际通过 | 微样本不是 ordinary 加速证据。原 26 项/900+3 门已看到 16 OK 和一项 ERROR，但 stderr 截断、终态文件为空，状态 UNKNOWN；原 1830+3 整入口仍未启动 |
+| Runtime Typed 错误 | 6998 的 common/audited 两条原生链均在 Typed 范围拒绝码处真实失败。35a9 保留错误类型和 catalog 优先级，未修改原拒绝条件；70d8 只修三处旧测试常量断言，绑定实际 C703 catalog | 旧失败完整保留；修复不授予 Typed machine-proof 或执行权限 |
+| Runtime 实际集成 | 70d80af9 的 common native workflow 实际 PASS：同源 cold 11/11、语言 1242/1242、108 源码控制、两组各 3 Typed 控制及 15 项 MCP/SSH/lease/重启检查。原日志已完整回读 | 该行使用 Hepta 208aaa49；不能转成 060/eae/v15 的统一闭环。123,422,283 字节原件由 CI 留存，本次尚未下载重建全部原件 |
+| Runtime 编译与 CI | 70d 的提交本身与合并预览均通过 all-targets、无 remote-fs 编译及两种 Clippy。6998 的四 helper 模式已实跑 153/153/143/143，共 592 次模式内执行 | 70d 的完整 Rust 测试、audited native 与四 helper 模式仍运行。REA 229 项仍 OPEN，生产未激活 |
+| Android 有限真机范围 | 已发布的 11 程序、868 调用、22 份完整执行前后代码字节及 22 次实际 r-xp 映射结果保持原来源资格 | 完整 ABI、JNI/App、手机编译宿主、GPU/NPU、Windows/iOS 等仍未闭合 |
 
-当前机器进度见 [PROGRESS.json](../evidence/root-composition-review-20261214-38b4-v9/PROGRESS.json)，原始记录见 [证据索引](../evidence/root-composition-review-20261214-38b4-v9/README.md)。[上一完整快照](https://github.com/TrillionniumFoundation/Hepta/commit/0c18407618b6b2e09c8e9a4a1d398f0bb4bfb323)保留所有历史结果。当前源码：[NDU 25f28a4e](https://github.com/TrillionniumFoundation/Hepta/commit/25f28a4ee46cb2c2f0c8f0f374f9da37ffe8c18c)、[Extended eae66990](https://github.com/TrillionniumFoundation/Hepta/commit/eae6699064633be4f39da395cc762d0239600a5e)、[Runtime 9eec79c9](https://github.com/TrillionniumFoundation/hepta-runtime/commit/9eec79c9c10f901fac0d67604ba4f536d49e4c37)，[Runtime PR #470](https://github.com/TrillionniumFoundation/hepta-runtime/pull/470)。
+当前机器进度见 [PROGRESS.json](../evidence/root-composition-review-20261214-38b4-v10/PROGRESS.json)，原始记录见 [证据索引](../evidence/root-composition-review-20261214-38b4-v10/README.md)。[上一完整快照](https://github.com/TrillionniumFoundation/Hepta/commit/980a0da6262b7d17b3be78fbdca2dbe36569702e)保留此前所有结果。当前候选：[NDU 修复 06036791](https://github.com/TrillionniumFoundation/Hepta/commit/06036791342031bb2bc0b408b6a64eb19ef942b9)、[Extended eae66990](https://github.com/TrillionniumFoundation/Hepta/commit/eae6699064633be4f39da395cc762d0239600a5e)、[ordinary v15](https://github.com/TrillionniumFoundation/Hepta/commit/81124ed4a8fd45ffe5a7b20c38617cb8d802e707)、[Runtime 70d80af9](https://github.com/TrillionniumFoundation/hepta-runtime/commit/70d80af96e214f80b422fd0421c141b4382997b6)，[Runtime PR #470](https://github.com/TrillionniumFoundation/hepta-runtime/pull/470)。
 
-19:49 UTC 后，远端开发机 MCP 的状态、输出、文件读取和 host_list 均返回内部错误。ROG 已启动作业 1a27613c1a9-10ced-1ac97 的最后可靠状态为正在拉取新源码，后续终态未取得；其身份保留，没有重放。Git 与仓库 CI 通道继续使用。没有创建按小时续研任务，也没有把排队、状态不可见或计划写成成功。
+当前本地 workspace 离线，远端 Git/CI 仍可使用。ROG 磁盘写满，ai395 tmpfs 账户配额与 home 容量也出现实际写入失败。只清理已验证有完整副本的任务自产重复产物；未知执行结果保留原身份继续恢复。没有创建按小时续研任务，没有把排队、部分通过、缺失终态或计划当成成功。
 
 ## CORE-01 · A · 完成 ordinary native prepare 的真实整入口
 
-A17-r2 原 117 源码项、368 组件调用与 17 检查已在 b456 来源通过，2,209 capture、1,889 native 来源和 13 资产仍明确绑定。B11 原 18 项门 900 秒超时；B12 仅移出两个独立拒绝测试、保留全部 117 方法正文后，原 900 秒门仍超时。两次失败和源码前后不变检查都保留，原 1,830+3 秒 ordinary 整入口尚未执行。
+v15 来源 81124ed4 已完成全 11,027 文件物化和 21 项反射控制。原 26 项/900+3 秒门现有 16 个完整 OK、一项 ordinary_bridge_profile ERROR 和截断 stderr，终态与完整异常缺失，保留 UNKNOWN。原两项 --check 返回零，不能替代整门。原 1,830+3 秒入口仍未执行，模板已从真实原 Git blob 恢复，但 SOURCE_GATE_SHA 保持 UNBOUND。B11/B12 原超时结果保留。
 
-55 秒诊断样本定位重复比较与内建字段反射成本。生产补丁正在审阅：每次 matcher 内共享不可变字段表示，每次仍读 MRO、完整 items 和原次序。根指出新增六次初始化反射必须先限于真正原始操作身份。具体问题与必要控制通过后冻结新来源，再运行原门；不缓存验证结果，不提高预算。最终组合的 1,913 来源还须真实建立与原 1,889 来源资产的关系，不能仅替换计数。
+v13/v14 微样本没有加速；v15 精确函数在旧 v13 物理绑定的微样本约快 4.4%，不构成普通入口加速证据。先恢复原 gate 终态与源码身份；后继尝试须有具体修复、容量依据与自己的来源资格。
 
 **入口/证据：** [tools/hia_native_final_proof_consumer_prepare.py](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/tools/hia_native_final_proof_consumer_prepare.py) — prepare(root, write=False); main() 默认不带 --write 或 --suite；[docs/HIA_CURRENT_PUBLICATION_ROOT_ORDINARY.md](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/docs/HIA_CURRENT_PUBLICATION_ROOT_ORDINARY.md) — Entry points and acceptance；保留旧 f787 / AI job1a26870cb1b-10ced-c0f7 的1830秒timeout。
 
@@ -40,11 +40,9 @@ A17-r2 原 117 源码项、368 组件调用与 17 检查已在 b456 来源通过
 
 ## CORE-02 · A · 取得最终同源 native-only cold 与 post-bootstrap 整链
 
-旧 c703、9ed、81635 的有限 cold/post、安装和重建结果仍属于各自来源。NDU 开发构造 2e364aa1 已有 13 控制、205 组件调用、固定点和两轮八产品一致性，未转为正常整产品资格。
+25f28a4e 的原 construct 实际失败：s0–s5 成功，s6 descriptorcomposeimage 返回 2，两个阶段配方节点数比正常产物少四。显式 source-length 修复已冻结为 06036791，新增 8 控制尚未执行。原正常 prepare 的 11 次调用结果、外层输出记账 FAIL 和实际 23 份变化都保留。
 
-显式 current-composition profile 的 10 项控制通过。正常 prepare 原 11 调用成功，外层漏列两份真实开发输出而失败；独立只读 custody 确认 20 份 authority 相关输出与 3 份开发输出，全 11,227 来源及原收据不变，实际源码冻结为 25f28a4e。外层原 FAIL 保留，prepare 未重放。下一步属于 25f 的 construct/export/full cold/post；Git alternate 层级故障仅通过新私有目录中的实际对象列表解决。
-
-Extended 共享 schema 的 15 控制、279 对新增 VM 比较通过。20 个遗漏正常作者和 SDK 写入口已补齐，原 2 完整一致性门及 hosted contract 写/检查通过；24 份实际产物冻结为 eae66990。下一步原 cold 与同一 B3 的三项 schema 原生消费。5,300 来源 hosted 域与 1,913 native authority 分别验收，最终合源另需真实依赖和收据。
+Extended eae66990 已完成原 180+3 秒、两 worker 冷构建，11/11 通过，B1=B2=B3 为 650,214 字节；同一 B3 构建三份 schema 映像。外部 fixture 修正限定 profile 后，152 个原生案例与保留 VM 的返回和三缓冲区 hash 匹配。此为有限同源/schema 资格，完整 core、Worker 和安装链尚待实际验收。
 
 **入口/证据：** [docs/HIA_NATIVE_SELFHOST_METADATA.json](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/docs/HIA_NATIVE_SELFHOST_METADATA.json) — /required_replay; /native_cold_qualification; /native_source_bootstrap; /native_delivery_status/final_native_only_cold_install_rebuild_and_interface_gates_required；[tools/hia_native_encoder_profile.py](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/tools/hia_native_encoder_profile.py) — --current-contract（只证明当前contract，不代表cold）；[examples/hia_bootstrap/cold_source_bootstrap_entry.hepta](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/examples/hia_bootstrap/cold_source_bootstrap_entry.hepta) — hia-source-bootstrap。
 
@@ -110,7 +108,9 @@ native status/activate/rollback、精确sequence/current-release前提和lost-re
 
 ## CORE-06 · B · 完成持久retirement及已安装release回收，而非仅进程内计数
 
-c50bb173已经实现有限HIA原生持久lease/退役状态机与journal，16实际控制通过；ce8a38df的固定私有helper有9项控制、50次子进程及16项journal回归。原c703元数据的durable_recovery_journal=false属于旧来源。当前81635冷编译器生成的同策略另通过16项native与9项helper门。052的真实Worker有限生命周期通过；9b5原cgroup捕获成功后exec EACCES，原lease保留。Python终态消费者26项组件门通过，b110两项已编译Rust控制通过。6446的c703/all原140项中139通过/1条旧源码断言失败，其他三模式未执行；0a18新增精确旧目录观察，原c703/all为142通过，default/all为151通过/1条无效fixture失败，另两模式未运行。测试 fixture 后继 9224 的四种原模式已全部通过：152/142/152/142，共 588 次模式内执行，并非 588 个互不重复测试。新观察路径不授予旧owner新的准入或lease转换权限；整套Worker持久生命周期与installed-release GC仍未闭合。
+有限 HIA 原生持久 lease/retirement 与固定 helper 已有历史组件证据。6998 的四种原 helper 模式实跑 153/153/143/143，共 592 次模式内执行；旧失败和 nextest filter 排除范围保留。当前 70d 的四模式仍运行。
+
+当前 Runtime 70d 与固定 Hepta 208aaa 的 common 集成已通过 lease 在 rollback 后保持、旧操作观察、精确重启重放及错 pin 保留原 job 等 15 项检查。当前大来源统一产品、完整 Worker 迁移、持久退役和 installed-release GC 仍未闭合。
 
 **入口/证据：** [docs/HIA_NATIVE_SELFHOST_METADATA.json](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/docs/HIA_NATIVE_SELFHOST_METADATA.json) — /native_retirement_state/durable_recovery_journal=false；/native_retirement_state/installed_release_garbage_collection=false；/native_generation_retention/retained_hosted_boundaries；[examples/hia_bootstrap/retirement_state.hepta](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/examples/hia_bootstrap/retirement_state.hepta) — 单次effect/identity release状态owner；[hepta/hia_native_retirement.py](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/hepta/hia_native_retirement.py) — 实际loader/fd/path custody与retry_cleanup边界；[tools/qualify_hia_native_retirement_catalog.py](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/tools/qualify_hia_native_retirement_catalog.py) — PASS_RETAINED_CONTROLS_CURRENT_CONSUMER_PENDING；非whole release证明。
 
@@ -144,11 +144,11 @@ c50bb173已经实现有限HIA原生持久lease/退役状态机与journal，16实
 
 ## CORE-08 · B · 核实并补齐通用 Core、模块入口与后端交付缺口
 
-本次新进展：nullable 各 6 项和固定配方各 7 项通过；e352 原 144 作者、160 调用全部完成，34 个实际生成物加一处旧测试调用修复冻结为 d6138426。原 39 项无跳过通过，完整来源前后相同；根全量回读 407 原件、34 生成物及全树，已推独立分支。容量问题仍明确存在于三个 schema：input 124 函数/1,540 块，response 140/1,780，verify response 150/1,697；原生上限为 128/1,536。当前通过共享 string const/enum/required/fixed-length 等叶检查缩减生成代码，保留完整 schema 行为、原限制、顺序及拒绝条件。下一门是实际原生编译和正常 schema/Worker 消费，不把 hosted assembly 或 preseed 当替代。
+三个 schema 的容量问题已通过共享叶检查解决，并保持原 128 函数、1,536 块、8,192 操作上限。正常遗漏写入口与 20 个正式作者输出已补齐，24 份实际变化形成 eae66990；原完整一致性门通过，原始失败保持。
 
-当前代码已有 modules/imports/visibility、typed workspace v2–v6、nominal record/enum、loans、CFG、递归、ELF 与 static/shared linker。旧 metadata 的 general_core_checker/general_object_linking=not_implemented 及 general_linker_complete=false 描述的是声明的完整范围，不能据此否认已有实现。
+实际 native cold 与三个 schema 机器映像已完成，152 个新增原生案例匹配保留 VM 记录；原错误 profile 测试前提通过明确 Extended/C703 格式分支修正。范围仍为有限 schema/输入，不证明整个语言、所有输入或最终 Worker 的完整行为。模块 enum 等历史组件资格各自保留来源，最终组合另行验收。
 
-**根审计已核实的具体缺口：** v6 workspace JSON/type-policy 外层仅接 record；底层 composite.v4 已有 enum.make/tag/match，使用 u32 tag 加各 variant 全部 payload slots 的明确扁平布局。当前将独立 v7 接入非泛型跨模块 enum，旧 v2–v6 不变。
+当前代码已有 modules/imports/visibility、typed workspace v2–v6、nominal record/enum、loans、CFG、递归、ELF 与 static/shared linker；旧完整范围未实现标签不能否认这些有限实现。
 
 **入口/证据：** [workspace type policy](https://github.com/TrillionniumFoundation/Hepta/blob/6e42e5e6d5115216a312f74f8f747f6b95556630/tools/generate_hia_chain_workspace.py)、[workspace JSON framer](https://github.com/TrillionniumFoundation/Hepta/blob/6e42e5e6d5115216a312f74f8f747f6b95556630/tools/generate_hia_chain_workspace_json.py)、[nominal composite](https://github.com/TrillionniumFoundation/Hepta/blob/6e42e5e6d5115216a312f74f8f747f6b95556630/hepta/hia_program_composite.py)。三份完整基准源码已读取并核 Git blob。
 
