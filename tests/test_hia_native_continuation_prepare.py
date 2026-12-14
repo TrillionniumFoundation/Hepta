@@ -87,6 +87,7 @@ class NativeContinuationPreparationTests(unittest.TestCase):
             ('_continuation_construction_function', 'idempotent.construction_function'),
             ('_continuation_compiler_graph', 'compiler.graph'),
             ('_continuation_current_ndu_policy', '_continuation_current_ndu_policy'),
+            ('_continuation_current_proof_metadata', '_continuation_current_proof_metadata'),
         ):
             indices = [i for i, key in enumerate(data.keys) if key.value == name]
             self.assertEqual(len(indices), 1)
@@ -186,6 +187,10 @@ class NativeContinuationPreparationTests(unittest.TestCase):
         new_result = next(node.value for node in restored.body if isinstance(node, ast.Return))
         at = next(i for i, key in enumerate(new_result.keys) if key.value == 'current_ndu_compiler_profile')
         self.assertEqual(new_result.values[at].value, 'current-compiler-v100')
+        new_result.keys.pop(at)
+        new_result.values.pop(at)
+        at = next(i for i, key in enumerate(new_result.keys) if key.value == 'current_public_proof_profile')
+        self.assertEqual(new_result.values[at].value, 'current-compiler-public-proof-v101')
         new_result.keys.pop(at)
         new_result.values.pop(at)
         for original_key, original_value, selected_key, selected_value in zip(
@@ -314,6 +319,9 @@ class NativeContinuationPreparationTests(unittest.TestCase):
         new = ast.parse('raw, path = _continuation_current_ndu_policy(raw, capture), ROOT / constructor.ndu.PACKAGE_POLICY').body[0]
         original = ast.parse('path = ROOT / constructor.ndu.PACKAGE_POLICY').body[0]
         restored = current.encoder._replace(restored, new, original)
+        current_metadata = ast.parse('capture.take(constructor.METADATA) == _continuation_current_proof_metadata(metadata, capture)', mode='eval').body
+        old_metadata = ast.parse('capture.take(constructor.METADATA) == metadata', mode='eval').body
+        restored = current.encoder._replace(restored, current_metadata, old_metadata)
         self.assertEqual(shape(restored), shape(before))
         guard_at = next(i for i, node in enumerate(after.body) if shape(node) == shape(guard))
         self.assertEqual(shape(after.body[guard_at + 1]), shape(new))

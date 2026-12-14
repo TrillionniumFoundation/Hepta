@@ -113,7 +113,7 @@ class CompleteSourceControls(unittest.TestCase):
         entries = [node for node in ast.walk(selected) if isinstance(node, ast.Call)
                    and isinstance(node.func, ast.Name) and node.func.id == 'module'
                    and len(node.args) == 3 and isinstance(node.args[1], ast.Constant)
-                   and node.args[1].value == 'tools.hia_current_release_toolchain_binding']
+                   and node.args[1].value == 'tools.hia_current_public_proof_binding']
         self.assertEqual([node.args[0].value for node in entries],
                          ['current-compiler-release-bindings', 'current-compiler-release-bindings-check'])
         self.assertEqual(ast.unparse(entries[0].args[2]), "['--root', str(source)] + ['--write']")

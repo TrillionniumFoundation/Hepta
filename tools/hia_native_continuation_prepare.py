@@ -315,6 +315,15 @@ def _continuation_current_ndu_policy(previous, capture):
     return result
 
 
+def _continuation_current_proof_metadata(previous, capture):
+    from tools import hia_current_public_proof_binding as proof
+    require(proof.PROFILE_NAME == 'current-compiler-public-proof-v101',
+            'explicit current public proof profile differs')
+    result = proof.select_metadata(previous, capture.take)
+    capture.verify()
+    return result
+
+
 def _capture():
     require(Path(__file__).resolve(strict=True) == ROOT / SELF
             and (ROOT / SELF).read_bytes() == EXECUTED_SOURCE,
@@ -575,7 +584,7 @@ def preparation():
     selected = relation(capture.take)
     catalog_pins, author_pins = _initial_pins(capture, selected)
     raw = _parent(workspace, capture.take)
-    module = encoder._execute(preparation_program(raw, selected), name='tools._scalar_leaf_preparation', path=ROOT / SELF, additions={'_leaf_catalog_pins': _catalog_pins, '_leaf_author_pins': _author_pins, '_leaf_catalogs': _catalogs, '_leaf_authority': _authority, '_leaf_cold_catalog': _cold_catalog, '_leaf_relation_pin': _relation_pin, '_continuation_retained_read': _continuation_retained_read, '_continuation_catalog_pins': catalog_pins, '_continuation_author_pins': author_pins, '_continuation_worker_edits': idempotent.worker_edits, '_continuation_preparation_edits': idempotent.preparation_edits, '_continuation_construction_function': idempotent.construction_function, '_continuation_compiler_graph': compiler.graph, '_continuation_current_ndu_policy': _continuation_current_ndu_policy})
+    module = encoder._execute(preparation_program(raw, selected), name='tools._scalar_leaf_preparation', path=ROOT / SELF, additions={'_leaf_catalog_pins': _catalog_pins, '_leaf_author_pins': _author_pins, '_leaf_catalogs': _catalogs, '_leaf_authority': _authority, '_leaf_cold_catalog': _cold_catalog, '_leaf_relation_pin': _relation_pin, '_continuation_retained_read': _continuation_retained_read, '_continuation_catalog_pins': catalog_pins, '_continuation_author_pins': author_pins, '_continuation_worker_edits': idempotent.worker_edits, '_continuation_preparation_edits': idempotent.preparation_edits, '_continuation_construction_function': idempotent.construction_function, '_continuation_compiler_graph': compiler.graph, '_continuation_current_ndu_policy': _continuation_current_ndu_policy, '_continuation_current_proof_metadata': _continuation_current_proof_metadata})
     require(module.PROFILE == PROFILE and module.MODULE == MODULE and (module.SELF == SELF) and (module.TEST == TEST), 'selected preparation public identity differs')
     capture.verify()
     return module
@@ -666,12 +675,19 @@ def preparation_program(raw, selected=None):
     require('current_ndu_compiler_profile' not in keys, 'current NDU profile record already exists')
     new.keys.append(ast.Constant('current_ndu_compiler_profile'))
     new.values.append(ast.Constant('current-compiler-v100'))
+    require('current_public_proof_profile' not in keys, 'current public proof profile record already exists')
+    new.keys.append(ast.Constant('current_public_proof_profile'))
+    new.values.append(ast.Constant('current-compiler-public-proof-v101'))
     edits.append((old, new))
     for before, after in (
         ('self.capture.take(constructor.ndu.PACKAGE_POLICY) == policy',
          'self.capture.take(constructor.ndu.PACKAGE_POLICY) == _continuation_current_ndu_policy(policy, self.capture)'),
         ('path = ROOT / constructor.ndu.PACKAGE_POLICY',
          'raw, path = _continuation_current_ndu_policy(raw, capture), ROOT / constructor.ndu.PACKAGE_POLICY'),
+        ('self.capture.take(constructor.METADATA) == metadata',
+         'self.capture.take(constructor.METADATA) == _continuation_current_proof_metadata(metadata, self.capture)'),
+        ('capture.take(constructor.METADATA) == metadata',
+         'capture.take(constructor.METADATA) == _continuation_current_proof_metadata(metadata, capture)'),
     ):
         left, right = (ast.parse(value).body[0] for value in (before, after))
         if isinstance(left, ast.Expr):

@@ -282,7 +282,7 @@ def preparation_edits(previous):
             current_label = 'current-compiler-release-bindings' + ('-check' if arguments != '[]' else '')
             current_arguments = '["--root", str(source)]' + (' + ["--write"]' if arguments == '[]' else '')
             explicit = ('module(' + repr(current_label) + ', '
-                        + repr('tools.hia_current_release_toolchain_binding') + ', ' + current_arguments + ')')
+                        + repr('tools.hia_current_public_proof_binding') + ', ' + current_arguments + ')')
             result.append((after, after + '\n' + explicit, 1))
     result.extend((
         ('from tools.generate_hia_cold_toolchain_build import encode_metadata, phase_sources, AUTHORITY, RECIPE, POST_RECIPE, BUNDLE_RECIPE',
