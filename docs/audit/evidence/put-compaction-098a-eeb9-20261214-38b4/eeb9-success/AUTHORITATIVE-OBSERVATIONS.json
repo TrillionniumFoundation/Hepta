@@ -1,0 +1,36 @@
+{
+  "launch": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"audit_recorded\": true,\n  \"job\": {\n    \"args\": [\n      \"-B\",\n      \"/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/put-compaction-regression-eeb9-driver-v1.py\"\n    ],\n    \"created_unix_ms\": 1797247318471,\n    \"cwd\": \"/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1\",\n    \"env_keys\": [],\n    \"executable\": \"/usr/bin/python3\",\n    \"execution_mode\": \"operator\",\n    \"host\": \"ai395\",\n    \"id\": \"1a27449b9c7-10ced-188ab\",\n    \"idempotency_key\": \"hia-put-compaction-regression-eeb9-38b4-v1\",\n    \"launch_error\": null,\n    \"launch_state\": \"launched\",\n    \"remote_job_dir\": \"/home/qq/.local/state/hepta-runtime-mac-worker/jobs/1a27449b9c7-10ced-188ab\",\n    \"request_digest\": \"5bfa2ca86617e55eaffda55456667d391c7c41113e0c0105fa165956bee44122\",\n    \"request_fingerprint\": 6627658903408076126,\n    \"ssh_target\": \"ai395-lan\",\n    \"system_jobctl\": false,\n    \"unit\": \"hepta-runtime-job-1a27449b9c7-10ced-188ab\"\n  },\n  \"launch\": {\n    \"backend\": \"systemd\",\n    \"launcher_pid\": null,\n    \"ok\": true,\n    \"unit\": \"hepta-runtime-job-1a27449b9c7-10ced-188ab\"\n  },\n  \"local_record_pending\": false,\n  \"reused\": false\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "first_terminal_read_failure": {
+    "content": [
+      {
+        "type": "text",
+        "text": "remote helper on ai395-lan failed with 255\nstdout:\n\nstderr:\nConnection closed by 10.77.0.2 port 22"
+      }
+    ],
+    "structuredContent": {
+      "error_code": "INVALID_ARGUMENT"
+    },
+    "isError": true
+  },
+  "terminal": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"at_unix_ms\": 1797247328755,\n  \"audit_recorded\": true,\n  \"automatic_retry\": false,\n  \"cancelled\": false,\n  \"exit_code\": 0,\n  \"job_id\": \"1a27449b9c7-10ced-188ab\",\n  \"launch_nonce\": \"e7c51744189e5009bfc7cd5d04aa22b3\",\n  \"log_bytes\": {\n    \"stderr\": {\n      \"seen\": 0,\n      \"stored\": 0\n    },\n    \"stdout\": {\n      \"seen\": 282,\n      \"stored\": 282\n    }\n  },\n  \"log_errors\": {\n    \"stderr\": null,\n    \"stdout\": null\n  },\n  \"log_synced\": {\n    \"stderr\": true,\n    \"stdout\": true\n  },\n  \"log_truncated\": {\n    \"stderr\": false,\n    \"stdout\": false\n  },\n  \"output_complete\": true,\n  \"output_durable\": true,\n  \"state\": \"succeeded\",\n  \"terminal_publication_confirmed\": true,\n  \"terminal_publication_protocol\": 1,\n  \"timed_out\": false\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "original_budget_seconds": 180,
+  "scope": "Pure source/VM regressions only"
+}

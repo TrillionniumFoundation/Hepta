@@ -1,0 +1,66 @@
+{
+  "launch": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"audit_recorded\": true,\n  \"job\": {\n    \"args\": [\n      \"-B\",\n      \"/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/put-compaction-098a-controls-driver-v1.py\"\n    ],\n    \"created_unix_ms\": 1797246584249,\n    \"cwd\": \"/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1\",\n    \"env_keys\": [],\n    \"executable\": \"/usr/bin/python3\",\n    \"execution_mode\": \"operator\",\n    \"host\": \"ai395\",\n    \"id\": \"1a2743e85b9-10ced-18754\",\n    \"idempotency_key\": \"hia-put-compaction-098a-source-core-vm-38b4-v1\",\n    \"launch_error\": null,\n    \"launch_state\": \"launched\",\n    \"remote_job_dir\": \"/home/qq/.local/state/hepta-runtime-mac-worker/jobs/1a2743e85b9-10ced-18754\",\n    \"request_digest\": \"3114ff625aaefcdca0ae79556ed44e454632cf77ff093f0d71499101905b2e57\",\n    \"request_fingerprint\": 3536732405285977308,\n    \"ssh_target\": \"ai395-lan\",\n    \"system_jobctl\": false,\n    \"unit\": \"hepta-runtime-job-1a2743e85b9-10ced-18754\"\n  },\n  \"launch\": {\n    \"backend\": \"systemd\",\n    \"launcher_pid\": null,\n    \"ok\": true,\n    \"unit\": \"hepta-runtime-job-1a2743e85b9-10ced-18754\"\n  },\n  \"local_record_pending\": false,\n  \"reused\": false\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "terminal": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"at_unix_ms\": 1797246596671,\n  \"audit_recorded\": true,\n  \"automatic_retry\": false,\n  \"cancelled\": false,\n  \"exit_code\": 0,\n  \"job_id\": \"1a2743e85b9-10ced-18754\",\n  \"launch_nonce\": \"84866e0a49bf584161ef3a7ce453d074\",\n  \"log_bytes\": {\n    \"stderr\": {\n      \"seen\": 0,\n      \"stored\": 0\n    },\n    \"stdout\": {\n      \"seen\": 277,\n      \"stored\": 277\n    }\n  },\n  \"log_errors\": {\n    \"stderr\": null,\n    \"stdout\": null\n  },\n  \"log_synced\": {\n    \"stderr\": true,\n    \"stdout\": true\n  },\n  \"log_truncated\": {\n    \"stderr\": false,\n    \"stdout\": false\n  },\n  \"output_complete\": true,\n  \"output_durable\": true,\n  \"state\": \"succeeded\",\n  \"terminal_publication_confirmed\": true,\n  \"terminal_publication_protocol\": 1,\n  \"timed_out\": false\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "output": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\n  \"audit_recorded\": true,\n  \"job_id\": \"1a2743e85b9-10ced-18754\",\n  \"stderr\": {\n    \"bytes_hex\": \"\",\n    \"eof\": true,\n    \"next_offset\": 0,\n    \"offset\": 0,\n    \"size\": 0,\n    \"text\": \"\"\n  },\n  \"stdout\": {\n    \"bytes_hex\": \"7b226279746573223a2036333137392c202270617468223a20222f686f6d652f71712f6869612d61756469742d333862342d32303236313231332f68657074612d66756c6c2d636f6d706f736974696f6e2d333862342d76312f7075742d636f6d70616374696f6e2d303938612d636f6e74726f6c732d76312f524553554c542e6a736f6e222c2022736861323536223a202236653566376565336664393163386639313165313532663638326431646234316430626339383536346536333335656262626632653164383163663534613635222c2022737461747573223a2022534f555243455f5052455041524154494f4e5f415554484f525f414e445f46494e4954455f434f52455f564d5f50415353227d0a\",\n    \"eof\": true,\n    \"next_offset\": 277,\n    \"offset\": 0,\n    \"size\": 277,\n    \"text\": \"{\\\"bytes\\\": 63179, \\\"path\\\": \\\"/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/put-compaction-098a-controls-v1/RESULT.json\\\", \\\"sha256\\\": \\\"6e5f7ee3fd91c8f911e152f682d1db41d0bc98564e6335ebbbf2e1d81cf54a65\\\", \\\"status\\\": \\\"SOURCE_PREPARATION_AUTHOR_AND_FINITE_CORE_VM_PASS\\\"}\\n\"\n  }\n}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  },
+  "driver_write_first_failure": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Broken pipe (os error 32)"
+      }
+    ],
+    "structuredContent": {
+      "error_code": "INVALID_ARGUMENT"
+    },
+    "isError": true
+  },
+  "driver_absence_after_first_failure": {
+    "content": [
+      {
+        "type": "text",
+        "text": "remote helper on ai395-lan failed with 1\nstdout:\n\nstderr:\nFileNotFoundError: [Errno 2] No such file or directory: 'put-compaction-098a-controls-driver-v1.py'"
+      }
+    ],
+    "structuredContent": {
+      "error_code": "INVALID_ARGUMENT"
+    },
+    "isError": true
+  },
+  "driver_create_success": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"mode\":384,\"sha256\":\"940b9ac20264f0a7b358f724bbd2665770c7d0d3fb2f7768fb833ff8dfa951de\",\"size\":140622,\"version\":\"66306:96666565:140622:1797246578606927415:1797246578616399069\",\"written\":140622}"
+      }
+    ],
+    "structuredContent": null,
+    "isError": false
+  }
+}
