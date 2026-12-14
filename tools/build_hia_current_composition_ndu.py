@@ -208,6 +208,30 @@ def source_snapshot(root, expected_head, *, reference_files=None, strict=True):
     return result
 
 
+def source_modification(before, after):
+    """Separate a witnessed difference from an incomplete terminal observation."""
+    if before is None or after is None:
+        return None
+    previous = {row["path"]: row for row in before["files"]}
+    for row in after["files"]:
+        old = previous.get(row["path"])
+        if old is not None:
+            for key in ("git_blob", "mode"):
+                if type(old.get(key)) is str and type(row.get(key)) is str and old[key] != row[key]:
+                    return True
+    for key in ("head", "tree", "index", "unknown"):
+        old = before["state"].get(key)
+        current = after["state"].get(key)
+        comparable = (type(old) is str and type(current) is str) if key != "index" else (
+            type(old) is dict and type(current) is dict
+            and set(old) == set(current) == {"bytes", "sha256"})
+        if comparable and old != current:
+            return True
+    if before == after and not after["errors"]:
+        return False
+    return None
+
+
 def finalize_capture(root, expected_head, before, captured, output, report,
                      original_error, loaded_sources, save):
     """Complete failure-path observations without replacing the original error."""
@@ -237,7 +261,7 @@ def finalize_capture(root, expected_head, before, captured, output, report,
         report["source_unchanged"] = False
         record("source-after", error)
 
-    report["source_modified"] = (not report["source_unchanged"]) if before is not None and after is not None else None
+    report["source_modified"] = source_modification(before, after)
     observations = []
     for path, expected in sorted(captured.items()):
         row = {"path": str(path), "before": pin(expected)}

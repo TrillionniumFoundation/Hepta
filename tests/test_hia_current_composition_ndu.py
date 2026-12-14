@@ -225,6 +225,12 @@ class CurrentCompositionNduCustodyTests(unittest.TestCase):
         self.assertEqual(len(after["files"]), 3)
         self.assertTrue(all("sha256" in row for row in after["files"]))
         self.assertGreaterEqual(len(after["errors"]), 5)
+        report = {"error": "original discovery refusal"}
+        candidate.finalize_capture(self.root, self.head, self.before, {}, self.output, report,
+                                   RuntimeError("original discovery refusal"), lambda: None, lambda: None)
+        self.assertFalse(report["passed"])
+        self.assertFalse(report["source_unchanged"])
+        self.assertIsNone(report["source_modified"])
 
     def test_original_failure_survives_source_loaded_and_capture_failures(self):
         captured = {self.root / name: (self.root / name).read_bytes() for name in ("a.txt", "c.txt")}
