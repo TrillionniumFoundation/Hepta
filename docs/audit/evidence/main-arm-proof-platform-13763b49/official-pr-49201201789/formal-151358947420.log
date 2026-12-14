@@ -1,0 +1,636 @@
+﻿2026-12-14T03:48:23.7490832Z Current runner version: '2.338.2'
+2026-12-14T03:48:23.7509691Z ##[group]Runner Image Provisioner
+2026-12-14T03:48:23.7510251Z Hosted Compute Agent
+2026-12-14T03:48:23.7510743Z Version: 20261111.635
+2026-12-14T03:48:23.7511119Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-14T03:48:23.7511577Z Build Date: 2026-11-11T01:49:01Z
+2026-12-14T03:48:23.7511986Z Worker ID: {30666f53-4d89-4e24-9e1c-5403be3067fb}
+2026-12-14T03:48:23.7512404Z Region: northcentralus
+2026-12-14T03:48:23.7512818Z Cloud: Azure
+2026-12-14T03:48:23.7513328Z ##[endgroup]
+2026-12-14T03:48:23.7514377Z ##[group]Operating System
+2026-12-14T03:48:23.7514832Z Ubuntu
+2026-12-14T03:48:23.7515179Z 26.04.1
+2026-12-14T03:48:23.7515523Z LTS
+2026-12-14T03:48:23.7515837Z ##[endgroup]
+2026-12-14T03:48:23.7516157Z ##[group]Runner Image
+2026-12-14T03:48:23.7516585Z Image: ubuntu-26.04
+2026-12-14T03:48:23.7516952Z Version: 20261129.15.1
+2026-12-14T03:48:23.7517765Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-14T03:48:23.7518612Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-14T03:48:23.7519205Z ##[endgroup]
+2026-12-14T03:48:23.7519889Z ##[group]GITHUB_TOKEN Permissions
+2026-12-14T03:48:23.7521146Z Contents: read
+2026-12-14T03:48:23.7521490Z Metadata: read
+2026-12-14T03:48:23.7521866Z ##[endgroup]
+2026-12-14T03:48:23.7523559Z Secret source: Actions
+2026-12-14T03:48:23.7524145Z Cache mode: write
+2026-12-14T03:48:23.7524594Z Prepare workflow directory
+2026-12-14T03:48:23.7751050Z Prepare all required actions
+2026-12-14T03:48:23.7800944Z Getting action download info
+2026-12-14T03:48:24.1435081Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-14T03:48:24.2060151Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-14T03:48:24.2917719Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-14T03:48:24.4706828Z Complete job name: formal
+2026-12-14T03:48:24.5300923Z ##[group]Run actions/checkout@v4
+2026-12-14T03:48:24.5301339Z with:
+2026-12-14T03:48:24.5301598Z   ref: 13763b49c70d11d3f429a873a24e0a66ecad598c
+2026-12-14T03:48:24.5301946Z   repository: TrillionniumFoundation/Hepta
+2026-12-14T03:48:24.5304090Z   token: ***
+2026-12-14T03:48:24.5304321Z   ssh-strict: true
+2026-12-14T03:48:24.5304557Z   ssh-user: git
+2026-12-14T03:48:24.5304800Z   persist-credentials: true
+2026-12-14T03:48:24.5305067Z   clean: true
+2026-12-14T03:48:24.5305311Z   sparse-checkout-cone-mode: true
+2026-12-14T03:48:24.5305593Z   fetch-depth: 1
+2026-12-14T03:48:24.5305827Z   fetch-tags: false
+2026-12-14T03:48:24.5306067Z   show-progress: true
+2026-12-14T03:48:24.5306309Z   lfs: false
+2026-12-14T03:48:24.5306532Z   submodules: false
+2026-12-14T03:48:24.5306784Z   set-safe-directory: true
+2026-12-14T03:48:24.5307058Z   allow-unsafe-pr-checkout: false
+2026-12-14T03:48:24.5307407Z ##[endgroup]
+2026-12-14T03:48:24.7192915Z Syncing repository: TrillionniumFoundation/Hepta
+2026-12-14T03:48:24.7194762Z ##[group]Getting Git version info
+2026-12-14T03:48:24.7195368Z Working directory is '/home/runner/work/Hepta/Hepta'
+2026-12-14T03:48:24.7196234Z [command]/usr/bin/git version
+2026-12-14T03:48:24.7196971Z git version 2.56.1
+2026-12-14T03:48:24.7209186Z ##[endgroup]
+2026-12-14T03:48:24.7224833Z Temporarily overriding HOME='/home/runner/work/_temp/b71762c5-9fc4-4bc9-a897-281b2d9d0142' before making global git config changes
+2026-12-14T03:48:24.7226192Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T03:48:24.7228811Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta
+2026-12-14T03:48:24.7292063Z Deleting the contents of '/home/runner/work/Hepta/Hepta'
+2026-12-14T03:48:24.7298096Z ##[group]Initializing the repository
+2026-12-14T03:48:24.7304796Z [command]/usr/bin/git init /home/runner/work/Hepta/Hepta
+2026-12-14T03:48:24.7386393Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-14T03:48:24.7387409Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-14T03:48:24.7388299Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-14T03:48:24.7388978Z hint: call:
+2026-12-14T03:48:24.7389331Z hint:
+2026-12-14T03:48:24.7389792Z hint: 	git config --global init.defaultBranch <name>
+2026-12-14T03:48:24.7390345Z hint:
+2026-12-14T03:48:24.7390865Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-14T03:48:24.7391715Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-14T03:48:24.7392396Z hint:
+2026-12-14T03:48:24.7392780Z hint: 	git branch -m <name>
+2026-12-14T03:48:24.7393334Z hint:
+2026-12-14T03:48:24.7393910Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-14T03:48:24.7394799Z Initialized empty Git repository in /home/runner/work/Hepta/Hepta/.git/
+2026-12-14T03:48:24.7410943Z [command]/usr/bin/git remote add origin https://github.com/TrillionniumFoundation/Hepta
+2026-12-14T03:48:24.7453574Z ##[endgroup]
+2026-12-14T03:48:24.7454922Z ##[group]Disabling automatic garbage collection
+2026-12-14T03:48:24.7457544Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-14T03:48:24.7496973Z ##[endgroup]
+2026-12-14T03:48:24.7497673Z ##[group]Setting up auth
+2026-12-14T03:48:24.7503310Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T03:48:24.7535530Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T03:48:24.7951510Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T03:48:24.7980915Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T03:48:24.8220196Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T03:48:24.8249183Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T03:48:24.8469606Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-14T03:48:24.8504601Z ##[endgroup]
+2026-12-14T03:48:24.8505282Z ##[group]Fetching the repository
+2026-12-14T03:48:24.8511598Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 13763b49c70d11d3f429a873a24e0a66ecad598c
+2026-12-14T03:48:27.4141825Z From https://github.com/TrillionniumFoundation/Hepta
+2026-12-14T03:48:27.4142794Z  * branch            13763b49c70d11d3f429a873a24e0a66ecad598c -> FETCH_HEAD
+2026-12-14T03:48:27.4146676Z ##[endgroup]
+2026-12-14T03:48:27.4147229Z ##[group]Determining the checkout info
+2026-12-14T03:48:27.4152338Z ##[endgroup]
+2026-12-14T03:48:27.4153322Z [command]/usr/bin/git sparse-checkout disable
+2026-12-14T03:48:27.4201339Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-14T03:48:27.4236888Z ##[group]Checking out the ref
+2026-12-14T03:48:27.4239766Z [command]/usr/bin/git checkout --progress --force 13763b49c70d11d3f429a873a24e0a66ecad598c
+2026-12-14T03:48:27.7032786Z Note: switching to '13763b49c70d11d3f429a873a24e0a66ecad598c'.
+2026-12-14T03:48:27.7033565Z 
+2026-12-14T03:48:27.7033862Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-14T03:48:27.7034412Z changes and commit them, and you can discard any commits you make in this
+2026-12-14T03:48:27.7034995Z state without impacting any branches by switching back to a branch.
+2026-12-14T03:48:27.7043367Z 
+2026-12-14T03:48:27.7043812Z If you want to create a new branch to retain commits you create, you may
+2026-12-14T03:48:27.7044593Z do so (now or later) by using -c with the switch command. Example:
+2026-12-14T03:48:27.7044800Z 
+2026-12-14T03:48:27.7044914Z   git switch -c <new-branch-name>
+2026-12-14T03:48:27.7045065Z 
+2026-12-14T03:48:27.7045173Z Or undo this operation with:
+2026-12-14T03:48:27.7045296Z 
+2026-12-14T03:48:27.7045380Z   git switch -
+2026-12-14T03:48:27.7045504Z 
+2026-12-14T03:48:27.7045681Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-14T03:48:27.7045923Z 
+2026-12-14T03:48:27.7046109Z HEAD is now at 13763b4 fix: preserve ARM proof platform custody and inherited environment
+2026-12-14T03:48:27.7068844Z ##[endgroup]
+2026-12-14T03:48:27.7114071Z [command]/usr/bin/git log -1 --format=%H
+2026-12-14T03:48:27.7138833Z 13763b49c70d11d3f429a873a24e0a66ecad598c
+2026-12-14T03:48:27.7350525Z ##[group]Run actions/setup-python@v5
+2026-12-14T03:48:27.7350885Z with:
+2026-12-14T03:48:27.7351156Z   python-version: 3.14
+2026-12-14T03:48:27.7351411Z   check-latest: false
+2026-12-14T03:48:27.7353052Z   token: ***
+2026-12-14T03:48:27.7353423Z   update-environment: true
+2026-12-14T03:48:27.7353635Z   allow-prereleases: false
+2026-12-14T03:48:27.7353848Z   freethreaded: false
+2026-12-14T03:48:27.7354035Z ##[endgroup]
+2026-12-14T03:48:27.8265182Z ##[group]Installed versions
+2026-12-14T03:48:27.8348461Z (node:2196) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-14T03:48:27.8349365Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-14T03:48:27.8349834Z Successfully set up CPython (3.14.10)
+2026-12-14T03:48:27.8350433Z ##[endgroup]
+2026-12-14T03:48:27.8462118Z ##[group]Run set -eu
+2026-12-14T03:48:27.8462417Z [36;1mset -eu[0m
+2026-12-14T03:48:27.8462610Z [36;1msudo apt-get update[0m
+2026-12-14T03:48:27.8462845Z [36;1msudo apt-get install -y binutils zstd[0m
+2026-12-14T03:48:27.8463345Z [36;1mpython -m pip install z3-solver==4.15.4.0[0m
+2026-12-14T03:48:27.8463730Z [36;1mpython -B tools/install_hia_proof_checker.py --destination "$RUNNER_TEMP/hia-proof-checker"[0m
+2026-12-14T03:48:27.8806670Z shell: /usr/bin/bash -e {0}
+2026-12-14T03:48:27.8806990Z env:
+2026-12-14T03:48:27.8807275Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:48:27.8807682Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-14T03:48:27.8808029Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:48:27.8808336Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:48:27.8808644Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:48:27.8809030Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-14T03:48:27.8809311Z ##[endgroup]
+2026-12-14T03:48:27.9567959Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-14T03:48:28.0101678Z Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+2026-12-14T03:48:28.0327011Z Get:7 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main armhf Packages [1186 B]
+2026-12-14T03:48:28.0400724Z Hit:2 http://azure.archive.ubuntu.com/ubuntu resolute InRelease
+2026-12-14T03:48:28.0420661Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+2026-12-14T03:48:28.0431174Z Get:8 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [213 kB]
+2026-12-14T03:48:28.0494995Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+2026-12-14T03:48:28.0509229Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+2026-12-14T03:48:28.0513340Z Get:9 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [198 kB]
+2026-12-14T03:48:28.0602712Z Get:10 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [992 kB]
+2026-12-14T03:48:28.0673463Z Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [220 kB]
+2026-12-14T03:48:28.0689846Z Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [478 kB]
+2026-12-14T03:48:28.0752013Z Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [161 kB]
+2026-12-14T03:48:28.0784404Z Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [708 kB]
+2026-12-14T03:48:28.0792710Z Get:15 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [145 kB]
+2026-12-14T03:48:28.0808436Z Get:16 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [18.5 kB]
+2026-12-14T03:48:28.0816518Z Get:17 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [2512 B]
+2026-12-14T03:48:28.0823571Z Get:18 http://azure.archive.ubuntu.com/ubuntu resolute-backports/universe amd64v3 Packages [3144 B]
+2026-12-14T03:48:28.0830476Z Get:19 http://azure.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [857 kB]
+2026-12-14T03:48:28.1287492Z Get:20 http://azure.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [185 kB]
+2026-12-14T03:48:28.1302010Z Get:21 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [613 kB]
+2026-12-14T03:48:28.1328476Z Get:22 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [122 kB]
+2026-12-14T03:48:28.1340942Z Get:23 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [684 kB]
+2026-12-14T03:48:28.1367372Z Get:24 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [142 kB]
+2026-12-14T03:48:28.1378233Z Get:25 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [28.7 kB]
+2026-12-14T03:48:28.1385409Z Get:26 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [4024 B]
+2026-12-14T03:48:30.7642273Z Fetched 6192 kB in 0s (15.8 MB/s)
+2026-12-14T03:48:31.3175221Z Reading package lists...
+2026-12-14T03:48:31.3492097Z Reading package lists...
+2026-12-14T03:48:31.5253602Z Building dependency tree...
+2026-12-14T03:48:31.5259569Z Reading state information...
+2026-12-14T03:48:31.5570044Z binutils is already the newest version (2.46-3ubuntu2.1).
+2026-12-14T03:48:31.6150151Z Solving dependencies...
+2026-12-14T03:48:31.6941192Z The following additional packages will be installed:
+2026-12-14T03:48:31.6943611Z   libzstd-dev libzstd1
+2026-12-14T03:48:31.7161067Z The following packages will be upgraded:
+2026-12-14T03:48:31.7161652Z   libzstd-dev libzstd1 zstd
+2026-12-14T03:48:31.7350081Z 3 upgraded, 0 newly installed, 0 to remove and 203 not upgraded.
+2026-12-14T03:48:31.7952058Z Need to get 1293 kB of archives.
+2026-12-14T03:48:31.7952575Z After this operation, 5120 B disk space will be freed.
+2026-12-14T03:48:31.7952941Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-14T03:48:31.7953670Z Get:2 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libzstd-dev amd64 1.5.7+dfsg-3ubuntu0.1 [364 kB]
+2026-12-14T03:48:31.8003543Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 libzstd1 amd64 1.5.7+dfsg-3ubuntu0.1 [290 kB]
+2026-12-14T03:48:31.8026154Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 zstd amd64 1.5.7+dfsg-3ubuntu0.1 [639 kB]
+2026-12-14T03:48:32.0492786Z Fetched 1293 kB in 0s (15.7 MB/s)
+2026-12-14T03:48:32.0875006Z (Reading database ... 
+2026-12-14T03:48:32.0875706Z (Reading database ... 5%
+2026-12-14T03:48:32.0875868Z (Reading database ... 10%
+2026-12-14T03:48:32.0876019Z (Reading database ... 15%
+2026-12-14T03:48:32.0876225Z (Reading database ... 20%
+2026-12-14T03:48:32.0876363Z (Reading database ... 25%
+2026-12-14T03:48:32.0876588Z (Reading database ... 30%
+2026-12-14T03:48:32.0876723Z (Reading database ... 35%
+2026-12-14T03:48:32.0876960Z (Reading database ... 40%
+2026-12-14T03:48:32.0877175Z (Reading database ... 45%
+2026-12-14T03:48:32.0877560Z (Reading database ... 50%
+2026-12-14T03:48:32.1074304Z (Reading database ... 55%
+2026-12-14T03:48:32.1352205Z (Reading database ... 60%
+2026-12-14T03:48:32.1578661Z (Reading database ... 65%
+2026-12-14T03:48:32.2107411Z (Reading database ... 70%
+2026-12-14T03:48:32.2456847Z (Reading database ... 75%
+2026-12-14T03:48:32.3796874Z (Reading database ... 80%
+2026-12-14T03:48:32.5832056Z (Reading database ... 85%
+2026-12-14T03:48:32.7416854Z (Reading database ... 90%
+2026-12-14T03:48:32.9367062Z (Reading database ... 95%
+2026-12-14T03:48:32.9367384Z (Reading database ... 100%
+2026-12-14T03:48:32.9367710Z (Reading database ... 214387 files and directories currently installed.)
+2026-12-14T03:48:32.9406080Z Preparing to unpack .../libzstd-dev_1.5.7+dfsg-3ubuntu0.1_amd64v3.deb ...
+2026-12-14T03:48:32.9440454Z Unpacking libzstd-dev:amd64 (1.5.7+dfsg-3ubuntu0.1) over (1.5.7+dfsg-3) ...
+2026-12-14T03:48:32.9999089Z Preparing to unpack .../libzstd1_1.5.7+dfsg-3ubuntu0.1_amd64v3.deb ...
+2026-12-14T03:48:33.0162924Z Unpacking libzstd1:amd64 (1.5.7+dfsg-3ubuntu0.1) over (1.5.7+dfsg-3) ...
+2026-12-14T03:48:33.0559292Z Setting up libzstd1:amd64 (1.5.7+dfsg-3ubuntu0.1) ...
+2026-12-14T03:48:33.0810123Z (Reading database ... 
+2026-12-14T03:48:33.0810350Z (Reading database ... 5%
+2026-12-14T03:48:33.0810501Z (Reading database ... 10%
+2026-12-14T03:48:33.0810645Z (Reading database ... 15%
+2026-12-14T03:48:33.0810781Z (Reading database ... 20%
+2026-12-14T03:48:33.0810912Z (Reading database ... 25%
+2026-12-14T03:48:33.0811038Z (Reading database ... 30%
+2026-12-14T03:48:33.0811167Z (Reading database ... 35%
+2026-12-14T03:48:33.0811291Z (Reading database ... 40%
+2026-12-14T03:48:33.0811419Z (Reading database ... 45%
+2026-12-14T03:48:33.0811547Z (Reading database ... 50%
+2026-12-14T03:48:33.0841980Z (Reading database ... 55%
+2026-12-14T03:48:33.0875261Z (Reading database ... 60%
+2026-12-14T03:48:33.0889580Z (Reading database ... 65%
+2026-12-14T03:48:33.0905099Z (Reading database ... 70%
+2026-12-14T03:48:33.0989598Z (Reading database ... 75%
+2026-12-14T03:48:33.1010342Z (Reading database ... 80%
+2026-12-14T03:48:33.1142585Z (Reading database ... 85%
+2026-12-14T03:48:33.1166404Z (Reading database ... 90%
+2026-12-14T03:48:33.1387527Z (Reading database ... 95%
+2026-12-14T03:48:33.1388093Z (Reading database ... 100%
+2026-12-14T03:48:33.1388410Z (Reading database ... 214387 files and directories currently installed.)
+2026-12-14T03:48:33.1426528Z Preparing to unpack .../zstd_1.5.7+dfsg-3ubuntu0.1_amd64v3.deb ...
+2026-12-14T03:48:33.1453299Z Unpacking zstd (1.5.7+dfsg-3ubuntu0.1) over (1.5.7+dfsg-3) ...
+2026-12-14T03:48:33.1968299Z Setting up libzstd-dev:amd64 (1.5.7+dfsg-3ubuntu0.1) ...
+2026-12-14T03:48:33.2043320Z Setting up zstd (1.5.7+dfsg-3ubuntu0.1) ...
+2026-12-14T03:48:33.2066162Z Processing triggers for man-db (2.13.1-1build1) ...
+2026-12-14T03:48:33.2085623Z Not building database; man-db/auto-update is not 'true'.
+2026-12-14T03:48:33.2097277Z Processing triggers for libc-bin (2.43-2ubuntu2.7) ...
+2026-12-14T03:48:33.7116215Z 
+2026-12-14T03:48:33.7116732Z Running kernel seems to be up-to-date.
+2026-12-14T03:48:33.7116902Z 
+2026-12-14T03:48:33.7116970Z Restarting services...
+2026-12-14T03:48:33.7705517Z  /etc/needrestart/restart.d/systemd-manager
+2026-12-14T03:48:34.4856502Z  /etc/needrestart/restart.d/systemd-user
+2026-12-14T03:48:34.5129309Z  systemctl restart packagekit.service php8.5-fpm.service ssh.service systemd-journald.service systemd-networkd.service systemd-resolved.service systemd-udevd.service udisks2.service
+2026-12-14T03:48:34.7480640Z 
+2026-12-14T03:48:34.7481481Z Service restarts being deferred:
+2026-12-14T03:48:34.7482024Z  systemctl restart hosted-compute-agent.service
+2026-12-14T03:48:34.7482529Z  systemctl restart networkd-dispatcher.service
+2026-12-14T03:48:34.7484329Z  systemctl restart systemd-logind.service
+2026-12-14T03:48:34.7485415Z  systemctl restart walinuxagent.service
+2026-12-14T03:48:34.7486370Z 
+2026-12-14T03:48:34.7490184Z No containers need to be restarted.
+2026-12-14T03:48:34.7492428Z 
+2026-12-14T03:48:34.7492700Z User sessions running outdated binaries:
+2026-12-14T03:48:34.7499314Z  runner @ user manager: (sd-pam)[1209]
+2026-12-14T03:48:34.7653780Z 
+2026-12-14T03:48:34.7655195Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-14T03:48:38.3235173Z Collecting z3-solver==4.15.4.0
+2026-12-14T03:48:38.3536430Z   Downloading z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (602 bytes)
+2026-12-14T03:48:38.3653577Z Downloading z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (29.3 MB)
+2026-12-14T03:48:38.6766929Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 29.3/29.3 MB 98.2 MB/s  0:00:00
+2026-12-14T03:48:38.9129350Z Installing collected packages: z3-solver
+2026-12-14T03:48:39.3065787Z Successfully installed z3-solver-4.15.4.0
+2026-12-14T03:48:39.3070555Z 
+2026-12-14T03:48:39.3071406Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+2026-12-14T03:48:39.3071770Z [notice] To update, run: pip install --upgrade pip
+2026-12-14T03:48:44.1132440Z {"archive_sha256": "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe", "executable": "/home/runner/work/_temp/hia-proof-checker/lean-4.19.0-linux/bin/lean", "installed_files": 809, "lean_binary_sha256": "92c3d35b5bfaa5e0fea413a775d504cf46cd95e1345df61c2274f76779e7e023", "schema": "hepta.hia.proof-checker-installation.v1"}
+2026-12-14T03:48:44.1353491Z ##[group]Run python -B tools/qualify_hia_formal_inventory.py \
+2026-12-14T03:48:44.1353796Z [36;1mpython -B tools/qualify_hia_formal_inventory.py \[0m
+2026-12-14T03:48:44.1354007Z [36;1m  --expected-head "$HIA_EXPECTED_HEAD" \[0m
+2026-12-14T03:48:44.1354255Z [36;1m  --lean "$RUNNER_TEMP/hia-proof-checker/lean-4.19.0-linux/bin/lean" \[0m
+2026-12-14T03:48:44.1354518Z [36;1m  --output-directory "$RUNNER_TEMP/hia-formal-inventory"[0m
+2026-12-14T03:48:44.1385241Z shell: /usr/bin/bash -e {0}
+2026-12-14T03:48:44.1385397Z env:
+2026-12-14T03:48:44.1385565Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:48:44.1385814Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-14T03:48:44.1386057Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:48:44.1386294Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:48:44.1386510Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:48:44.1386782Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-14T03:48:44.1387011Z   HIA_EXPECTED_HEAD: 13763b49c70d11d3f429a873a24e0a66ecad598c
+2026-12-14T03:48:44.1387199Z ##[endgroup]
+2026-12-14T03:48:48.8694727Z {"schema": "hepta.hia.formal-inventory.v1", "ok": true, "status": "kernel_checked_abstract_models", "theorem_count": 114}
+2026-12-14T03:48:48.8838559Z ##[group]Run set -eu
+2026-12-14T03:48:48.8838752Z [36;1mset -eu[0m
+2026-12-14T03:48:48.8838964Z [36;1mfor profile in selected_formal register_safety initialization_prefix; do[0m
+2026-12-14T03:48:48.8839260Z [36;1m  python -B "tools/qualify_hia_$profile.py" \[0m
+2026-12-14T03:48:48.8839562Z [36;1m    --lean "$RUNNER_TEMP/hia-proof-checker/lean-4.19.0-linux/bin/lean" \[0m
+2026-12-14T03:48:48.8839855Z [36;1m    --output-directory "$RUNNER_TEMP/hia-$profile"[0m
+2026-12-14T03:48:48.8840063Z [36;1mdone[0m
+2026-12-14T03:48:48.8868822Z shell: /usr/bin/bash -e {0}
+2026-12-14T03:48:48.8868964Z env:
+2026-12-14T03:48:48.8869119Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:48:48.8869359Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-14T03:48:48.8869594Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:48:48.8869810Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:48:48.8870069Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:48:48.8870287Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-14T03:48:48.8870469Z ##[endgroup]
+2026-12-14T03:48:51.2688242Z {"ok": true, "status": "passed", "core_sha256": "dc4bd02b9ef128369c341128ccf151e2e844ca5a1d4addc9024b605cdc4ff340", "negative_controls": 2, "native_cases": 0}
+2026-12-14T03:48:55.3044548Z {"ok": true, "theorems": 14, "negative_controls": 3, "vm_cases": 272}
+2026-12-14T03:48:58.7934655Z {"status": "passed", "theorems": 16, "negative_controls": 3, "wall_ns": 3398468061}
+2026-12-14T03:48:58.8079622Z ##[group]Run python -B tools/run_hia_unittest_gate.py tests.test_hia_v8_leaf_translation.V8LeafSmtTests
+2026-12-14T03:48:58.8080052Z [36;1mpython -B tools/run_hia_unittest_gate.py tests.test_hia_v8_leaf_translation.V8LeafSmtTests[0m
+2026-12-14T03:48:58.8109689Z shell: /usr/bin/bash -e {0}
+2026-12-14T03:48:58.8109847Z env:
+2026-12-14T03:48:58.8110011Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:48:58.8110275Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-14T03:48:58.8110520Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:48:58.8110744Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:48:58.8110978Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:48:58.8111207Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-14T03:48:58.8111427Z ##[endgroup]
+2026-12-14T03:48:59.5582736Z test_boolean_and_unit_return_values_share_the_original_signature (tests.test_hia_v8_leaf_translation.V8LeafSmtTests.test_boolean_and_unit_return_values_share_the_original_signature) ... ok
+2026-12-14T03:48:59.6040170Z test_checked_operation_order_preserves_the_first_trap_code (tests.test_hia_v8_leaf_translation.V8LeafSmtTests.test_checked_operation_order_preserves_the_first_trap_code) ... ok
+2026-12-14T03:48:59.7326623Z test_forged_scope_projection_and_nested_authority_are_rejected (tests.test_hia_v8_leaf_translation.V8LeafSmtTests.test_forged_scope_projection_and_nested_authority_are_rejected) ... ok
+2026-12-14T03:48:59.8196875Z test_receipt_rebinds_raw_and_full_original_not_only_selected_canonical (tests.test_hia_v8_leaf_translation.V8LeafSmtTests.test_receipt_rebinds_raw_and_full_original_not_only_selected_canonical) ... ok
+2026-12-14T03:48:59.8447761Z test_unsigned_compare_is_not_a_signed_compare_after_wrap_cast (tests.test_hia_v8_leaf_translation.V8LeafSmtTests.test_unsigned_compare_is_not_a_signed_compare_after_wrap_cast) ... ok
+2026-12-14T03:48:59.9334101Z test_wrapping_cancellation_signed_and_unsigned (tests.test_hia_v8_leaf_translation.V8LeafSmtTests.test_wrapping_cancellation_signed_and_unsigned) ... ok
+2026-12-14T03:48:59.9591962Z test_wrong_scalar_rewrite_replays_the_original_v8 (tests.test_hia_v8_leaf_translation.V8LeafSmtTests.test_wrong_scalar_rewrite_replays_the_original_v8) ... ok
+2026-12-14T03:48:59.9593655Z 
+2026-12-14T03:48:59.9594019Z ----------------------------------------------------------------------
+2026-12-14T03:48:59.9594735Z Ran 7 tests in 0.491s
+2026-12-14T03:48:59.9594866Z 
+2026-12-14T03:48:59.9594923Z OK
+2026-12-14T03:48:59.9893585Z ##[group]Run python -B tools/run_hia_unittest_gate.py tests.test_hia_formal_inventory tests.test_hia_safe_core tests.test_hia_safe_core_artifact tests.test_hia_proof_source_inventory tests.test_hia_safe_core_loader_contract tests.test_hia_safe_core_unsigned_casts tests.test_hia_safe_core_cmovne tests.test_hia_safe_core_loaded tests.test_hia_scalar_leaf tests.test_hia_scalar_leaf_immediates tests.test_hia_selfhost_scalar_shared
+2026-12-14T03:48:59.9895091Z [36;1mpython -B tools/run_hia_unittest_gate.py tests.test_hia_formal_inventory tests.test_hia_safe_core tests.test_hia_safe_core_artifact tests.test_hia_proof_source_inventory tests.test_hia_safe_core_loader_contract tests.test_hia_safe_core_unsigned_casts tests.test_hia_safe_core_cmovne tests.test_hia_safe_core_loaded tests.test_hia_scalar_leaf tests.test_hia_scalar_leaf_immediates tests.test_hia_selfhost_scalar_shared[0m
+2026-12-14T03:48:59.9924028Z shell: /usr/bin/bash -e {0}
+2026-12-14T03:48:59.9924174Z env:
+2026-12-14T03:48:59.9924367Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:48:59.9924620Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-14T03:48:59.9924854Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:48:59.9925243Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:48:59.9925458Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:48:59.9925670Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-14T03:48:59.9925858Z ##[endgroup]
+2026-12-14T03:49:00.3437895Z test_bad_archive_is_rejected_before_tar_and_existing_install_is_preserved (tests.test_hia_formal_inventory.FormalInventoryTests.test_bad_archive_is_rejected_before_tar_and_existing_install_is_preserved) ... ok
+2026-12-14T03:49:00.3602586Z test_current_models_have_unique_complete_qualified_theorems (tests.test_hia_formal_inventory.FormalInventoryTests.test_current_models_have_unique_complete_qualified_theorems) ... ok
+2026-12-14T03:49:00.3659798Z test_custom_import_placeholder_and_fake_diagnostic_are_not_admitted (tests.test_hia_formal_inventory.FormalInventoryTests.test_custom_import_placeholder_and_fake_diagnostic_are_not_admitted) ... ok
+2026-12-14T03:49:00.3661675Z test_dirty_wrong_and_same_tree_merge_sources_cannot_claim_expected_head (tests.test_hia_formal_inventory.FormalInventoryTests.test_dirty_wrong_and_same_tree_merge_sources_cannot_claim_expected_head) ... ok
+2026-12-14T03:49:00.3664685Z test_incomplete_duplicate_and_custom_axiom_reports_reject (tests.test_hia_formal_inventory.FormalInventoryTests.test_incomplete_duplicate_and_custom_axiom_reports_reject) ... ok
+2026-12-14T03:49:00.3841086Z test_indented_theorem_is_included_and_nested_comment_cannot_hide_code (tests.test_hia_formal_inventory.FormalInventoryTests.test_indented_theorem_is_included_and_nested_comment_cannot_hide_code) ... ok
+2026-12-14T03:49:00.3850958Z test_new_or_missing_model_cannot_silently_escape_the_gate (tests.test_hia_formal_inventory.FormalInventoryTests.test_new_or_missing_model_cannot_silently_escape_the_gate) ... ok
+2026-12-14T03:49:00.3852378Z test_unsupported_opcode_and_branch_into_an_immediate_are_rejected (tests.test_hia_safe_core.SafeCoreDecoderTests.test_unsupported_opcode_and_branch_into_an_immediate_are_rejected) ... ok
+2026-12-14T03:49:00.5932211Z test_abort_symbol_version_cannot_be_rebound (tests.test_hia_safe_core.SafeCoreTests.test_abort_symbol_version_cannot_be_rebound) ... ok
+2026-12-14T03:49:00.5933343Z test_all_input_obligations_and_exact_final_bytes_are_bound (tests.test_hia_safe_core.SafeCoreTests.test_all_input_obligations_and_exact_final_bytes_are_bound) ... ok
+2026-12-14T03:49:01.0663810Z test_all_unsigned_conditions_are_checked_on_actual_final_images (tests.test_hia_safe_core.SafeCoreTests.test_all_unsigned_conditions_are_checked_on_actual_final_images) ... ok
+2026-12-14T03:49:01.2667226Z test_borrowed_guarded_update_preserves_all_other_bytes_and_abi_rejections (tests.test_hia_safe_core.SafeCoreTests.test_borrowed_guarded_update_preserves_all_other_bytes_and_abi_rejections) ... ok
+2026-12-14T03:49:01.9122106Z test_checked_add_and_sub_are_proved_at_every_admitted_integer_width (tests.test_hia_safe_core.SafeCoreTests.test_checked_add_and_sub_are_proved_at_every_admitted_integer_width) ... ok
+2026-12-14T03:49:01.9757038Z test_faulty_add_producer_cannot_revalidate_its_own_wrong_machine_code (tests.test_hia_safe_core.SafeCoreTests.test_faulty_add_producer_cannot_revalidate_its_own_wrong_machine_code) ... ok
+2026-12-14T03:49:02.0359070Z test_faulty_callee_saved_register_clobber_is_detected (tests.test_hia_safe_core.SafeCoreTests.test_faulty_callee_saved_register_clobber_is_detected) ... ok
+2026-12-14T03:49:02.1162654Z test_faulty_equal_extent_guard_produces_a_real_memory_bound_counterexample (tests.test_hia_safe_core.SafeCoreTests.test_faulty_equal_extent_guard_produces_a_real_memory_bound_counterexample) ... ok
+2026-12-14T03:49:02.2076696Z test_faulty_wide_foreign_store_is_not_a_byte_store (tests.test_hia_safe_core.SafeCoreTests.test_faulty_wide_foreign_store_is_not_a_byte_store) ... ok
+2026-12-14T03:49:02.2129714Z test_final_instruction_byte_change_cannot_reuse_source_or_a_receipt (tests.test_hia_safe_core.SafeCoreTests.test_final_instruction_byte_change_cannot_reuse_source_or_a_receipt) ... ok
+2026-12-14T03:49:02.2136166Z test_final_relocation_target_must_match_exact_symbol_and_plt (tests.test_hia_safe_core.SafeCoreTests.test_final_relocation_target_must_match_exact_symbol_and_plt) ... ok
+2026-12-14T03:49:02.2144717Z test_gnu_hash_bloom_bucket_and_chain_must_resolve_the_export (tests.test_hia_safe_core.SafeCoreTests.test_gnu_hash_bloom_bucket_and_chain_must_resolve_the_export) ... ok
+2026-12-14T03:49:02.2147147Z test_load_alignment_and_permissions_cannot_be_promoted (tests.test_hia_safe_core.SafeCoreTests.test_load_alignment_and_permissions_cannot_be_promoted) ... ok
+2026-12-14T03:49:02.2158180Z test_loader_metadata_cannot_be_read_from_an_unloaded_benign_copy (tests.test_hia_safe_core.SafeCoreTests.test_loader_metadata_cannot_be_read_from_an_unloaded_benign_copy) ... ok
+2026-12-14T03:49:02.2169160Z test_loader_metadata_cannot_disable_its_load_binding (tests.test_hia_safe_core.SafeCoreTests.test_loader_metadata_cannot_disable_its_load_binding) ... ok
+2026-12-14T03:49:02.2184246Z test_loop_call_allocation_and_unsupported_types_are_outside_profile (tests.test_hia_safe_core.SafeCoreTests.test_loop_call_allocation_and_unsupported_types_are_outside_profile) ... ok
+2026-12-14T03:49:02.2555462Z test_missing_solver_never_publishes_a_candidate (tests.test_hia_safe_core.SafeCoreTests.test_missing_solver_never_publishes_a_candidate) ... ok
+2026-12-14T03:49:02.3316696Z test_native_wrapping_boundaries_match_independent_math (tests.test_hia_safe_core.SafeCoreTests.test_native_wrapping_boundaries_match_independent_math) ... ok
+2026-12-14T03:49:02.3881597Z test_nonreturning_abort_call_cannot_push_beyond_the_declared_stack (tests.test_hia_safe_core.SafeCoreTests.test_nonreturning_abort_call_cannot_push_beyond_the_declared_stack) ... ok
+2026-12-14T03:49:02.5418739Z test_nonreturning_abort_call_must_still_write_to_the_admitted_stack (tests.test_hia_safe_core.SafeCoreTests.test_nonreturning_abort_call_must_still_write_to_the_admitted_stack) ... ok
+2026-12-14T03:49:02.5420616Z test_partial_page_overlay_cannot_evade_whole_section_mapping_checks (tests.test_hia_safe_core.SafeCoreTests.test_partial_page_overlay_cannot_evade_whole_section_mapping_checks) ... ok
+2026-12-14T03:49:02.5423852Z test_plt_indirection_cannot_redirect_to_another_got_slot (tests.test_hia_safe_core.SafeCoreTests.test_plt_indirection_cannot_redirect_to_another_got_slot) ... ok
+2026-12-14T03:49:02.7023589Z test_readonly_bounds_abort_matches_native_model_without_assuming_in_bounds_inputs (tests.test_hia_safe_core.SafeCoreTests.test_readonly_bounds_abort_matches_native_model_without_assuming_in_bounds_inputs) ... ok
+2026-12-14T03:49:02.7027564Z test_relro_cannot_remove_execution_from_the_checked_text (tests.test_hia_safe_core.SafeCoreTests.test_relro_cannot_remove_execution_from_the_checked_text) ... ok
+2026-12-14T03:49:02.7034238Z test_relro_must_keep_its_reviewed_writable_mapping (tests.test_hia_safe_core.SafeCoreTests.test_relro_must_keep_its_reviewed_writable_mapping) ... ok
+2026-12-14T03:49:02.7841837Z test_saved_smt_queries_replay_with_the_bound_solver (tests.test_hia_safe_core.SafeCoreTests.test_saved_smt_queries_replay_with_the_bound_solver) ... ok
+2026-12-14T03:49:02.8407188Z test_solver_unknown_never_publishes_a_candidate (tests.test_hia_safe_core.SafeCoreTests.test_solver_unknown_never_publishes_a_candidate) ... ok
+2026-12-14T03:49:02.8410305Z test_sysv_hash_cycles_or_missing_symbols_are_rejected (tests.test_hia_safe_core.SafeCoreTests.test_sysv_hash_cycles_or_missing_symbols_are_rejected) ... ok
+2026-12-14T03:49:02.8413401Z test_unrelated_second_relro_authority_cannot_hide_from_got_filter (tests.test_hia_safe_core.SafeCoreTests.test_unrelated_second_relro_authority_cannot_hide_from_got_filter) ... ok
+2026-12-14T03:49:02.9308242Z test_unsigned_scalar_boolean_bitwise_cast_and_select_models (tests.test_hia_safe_core.SafeCoreTests.test_unsigned_scalar_boolean_bitwise_cast_and_select_models) ... ok
+2026-12-14T03:49:02.9900841Z test_alternate_core_is_not_qualified_by_matching_producer_metadata (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_alternate_core_is_not_qualified_by_matching_producer_metadata) ... ok
+2026-12-14T03:49:03.0273266Z test_emission_and_linking_can_be_disabled_during_consumer_validation (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_emission_and_linking_can_be_disabled_during_consumer_validation) ... ok
+2026-12-14T03:49:03.0966254Z test_equivalent_noncanonical_instruction_bytes_are_independently_accepted (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_equivalent_noncanonical_instruction_bytes_are_independently_accepted) ... ok
+2026-12-14T03:49:03.1337752Z test_exact_supplied_bytes_and_scoped_checker_identity_are_bound (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_exact_supplied_bytes_and_scoped_checker_identity_are_bound) ... ok
+2026-12-14T03:49:03.1357236Z test_final_bytes_cannot_disagree_with_the_supplied_object (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_final_bytes_cannot_disagree_with_the_supplied_object) ... ok
+2026-12-14T03:49:03.3410739Z test_fresh_consumer_does_not_import_native_producers (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_fresh_consumer_does_not_import_native_producers) ... ok
+2026-12-14T03:49:03.6173853Z test_imul_carry_matches_signed_not_unsigned_truncation (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_imul_carry_matches_signed_not_unsigned_truncation) ... ok
+2026-12-14T03:49:03.6502498Z test_imul_zero_flag_is_arbitrary_after_a_known_zero_flag (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_imul_zero_flag_is_arbitrary_after_a_known_zero_flag) ... ok
+2026-12-14T03:49:03.6751046Z test_joint_object_and_final_arithmetic_mutation_produces_a_counterexample (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_joint_object_and_final_arithmetic_mutation_produces_a_counterexample) ... ok
+2026-12-14T03:49:03.7454846Z test_joint_product_to_sum_mutation_is_refuted (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_joint_product_to_sum_mutation_is_refuted) ... ok
+2026-12-14T03:49:03.7847671Z test_last_identity_check_cannot_publish_a_proof_after_the_deadline (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_last_identity_check_cannot_publish_a_proof_after_the_deadline) ... ok
+2026-12-14T03:49:03.7854472Z test_pinned_input_mismatch_rejects_before_any_solver_query (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_pinned_input_mismatch_rejects_before_any_solver_query) ... ok
+2026-12-14T03:49:03.8159436Z test_rejected_command_retains_original_bytes_queries_and_counterexample (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_rejected_command_retains_original_bytes_queries_and_counterexample) ... ok
+2026-12-14T03:49:04.1006951Z test_wrapping_multiplication_is_proved_and_executed_at_all_unsigned_widths (tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_wrapping_multiplication_is_proved_and_executed_at_all_unsigned_widths) ... ok
+2026-12-14T03:49:04.1126560Z test_imul_register_fields_and_unreviewed_encodings (tests.test_hia_safe_core_artifact.SafeCoreImmutableInputTests.test_imul_register_fields_and_unreviewed_encodings) ... ok
+2026-12-14T03:49:04.1133659Z test_mutable_buffers_and_bytes_subclasses_are_rejected_before_parsing (tests.test_hia_safe_core_artifact.SafeCoreImmutableInputTests.test_mutable_buffers_and_bytes_subclasses_are_rejected_before_parsing) ... ok
+2026-12-14T03:49:04.2185237Z test_relative_import_closure_and_inventory_itself_are_bound (tests.test_hia_proof_source_inventory.CoreAdmissionSourceInventoryTests.test_relative_import_closure_and_inventory_itself_are_bound) ... ok
+2026-12-14T03:49:04.2732501Z test_comment_only_changes_update_both_source_identities (tests.test_hia_proof_source_inventory.ProofSourceInventoryTests.test_comment_only_changes_update_both_source_identities) ... ok
+2026-12-14T03:49:04.3638428Z test_safe_core_refuses_comment_drift_during_validation (tests.test_hia_proof_source_inventory.ProofSourceInventoryTests.test_safe_core_refuses_comment_drift_during_validation) ... ok
+2026-12-14T03:49:04.4641885Z test_scalar_proof_refuses_comment_drift_during_validation (tests.test_hia_proof_source_inventory.ProofSourceInventoryTests.test_scalar_proof_refuses_comment_drift_during_validation) ... ok
+2026-12-14T03:49:04.5248919Z test_unchanged_private_sources_keep_both_positive_proofs (tests.test_hia_proof_source_inventory.ProofSourceInventoryTests.test_unchanged_private_sources_keep_both_positive_proofs) ... ok
+2026-12-14T03:49:04.5375549Z test_non_load_headers_can_change_order_without_changing_the_image (tests.test_hia_safe_core_loader_contract.SafeCoreLoaderContractTests.test_non_load_headers_can_change_order_without_changing_the_image) ... ok
+2026-12-14T03:49:04.6059632Z test_real_direct_linker_pins_both_lookup_tables (tests.test_hia_safe_core_loader_contract.SafeCoreLoaderContractTests.test_real_direct_linker_pins_both_lookup_tables) ... ok
+2026-12-14T03:49:04.6091383Z test_unsorted_load_headers_reject_before_solver_identity (tests.test_hia_safe_core_loader_contract.SafeCoreLoaderContractTests.test_unsorted_load_headers_reject_before_solver_identity) ... ok
+2026-12-14T03:49:04.6858766Z test_default_scope_and_strict_version (tests.test_hia_safe_core_unsigned_casts.UnsignedCastProfileTests.test_default_scope_and_strict_version) ... ok
+2026-12-14T03:49:04.7291435Z test_reference_matches_integer_math_at_every_cast_boundary (tests.test_hia_safe_core_unsigned_casts.UnsignedCastProfileTests.test_reference_matches_integer_math_at_every_cast_boundary) ... ok
+2026-12-14T03:49:04.8604280Z test_retained_tools_bind_the_explicit_version (tests.test_hia_safe_core_unsigned_casts.UnsignedCastProfileTests.test_retained_tools_bind_the_explicit_version) ... ok
+2026-12-14T03:49:05.2663918Z test_u16_arithmetic_and_dirty_abi (tests.test_hia_safe_core_unsigned_casts.UnsignedCastProfileTests.test_u16_arithmetic_and_dirty_abi) ... ok
+2026-12-14T03:49:05.8908549Z test_u16_bits_comparisons_select_and_typed_cfg (tests.test_hia_safe_core_unsigned_casts.UnsignedCastProfileTests.test_u16_bits_comparisons_select_and_typed_cfg) ... ok
+2026-12-14T03:49:05.9478453Z test_wrapping_and_checked_casts_are_distinct (tests.test_hia_safe_core_unsigned_casts.UnsignedCastProfileTests.test_wrapping_and_checked_casts_are_distinct) ... ok
+2026-12-14T03:49:10.0832385Z test_actual_subject_proofs_refutations_and_native_witnesses (tests.test_hia_safe_core_cmovne.CmovneLeafTests.test_actual_subject_proofs_refutations_and_native_witnesses) ... ok
+2026-12-14T03:49:10.0840253Z test_all_register_fields_include_rex_extensions_and_aliases (tests.test_hia_safe_core_cmovne.CmovneLeafTests.test_all_register_fields_include_rex_extensions_and_aliases) ... ok
+2026-12-14T03:49:10.0841297Z test_branch_cannot_enter_a_cmov_operand (tests.test_hia_safe_core_cmovne.CmovneLeafTests.test_branch_cannot_enter_a_cmov_operand) ... ok
+2026-12-14T03:49:10.0843556Z test_unreviewed_forms_fail_even_when_unreachable (tests.test_hia_safe_core_cmovne.CmovneLeafTests.test_unreviewed_forms_fail_even_when_unreachable) ... ok
+2026-12-14T03:49:10.1568661Z test_another_sealed_file_and_unsealed_descriptor_are_refused (tests.test_hia_safe_core_loaded.SafeCoreLoadedTests.test_another_sealed_file_and_unsealed_descriptor_are_refused) ... ok
+2026-12-14T03:49:10.1590072Z test_different_entry_within_same_sealed_rx_file_is_rejected (tests.test_hia_safe_core_loaded.SafeCoreLoadedTests.test_different_entry_within_same_sealed_rx_file_is_rejected) ... ok
+2026-12-14T03:49:10.1612704Z test_missing_kernel_memory_evidence_refuses_without_consuming_caller_fd (tests.test_hia_safe_core_loaded.SafeCoreLoadedTests.test_missing_kernel_memory_evidence_refuses_without_consuming_caller_fd) ... ok
+2026-12-14T03:49:10.1670031Z test_private_cow_modification_cannot_hide_behind_unchanged_sealed_file (tests.test_hia_safe_core_loaded.SafeCoreLoadedTests.test_private_cow_modification_cannot_hide_behind_unchanged_sealed_file) ... ok
+2026-12-14T03:49:10.1701764Z test_same_smt_checked_elf_entry_and_actual_executable_bytes_are_observed (tests.test_hia_safe_core_loaded.SafeCoreLoadedTests.test_same_smt_checked_elf_entry_and_actual_executable_bytes_are_observed) ... ok
+2026-12-14T03:49:10.2536761Z test_affine_actual_elf_smt_and_loaded_bytes_all_u8_inputs (tests.test_hia_scalar_leaf.ScalarLeafActualTests.test_affine_actual_elf_smt_and_loaded_bytes_all_u8_inputs) ... ok
+2026-12-14T03:49:10.8609412Z test_each_admitted_operation_has_real_proof_and_loaded_results (tests.test_hia_scalar_leaf.ScalarLeafActualTests.test_each_admitted_operation_has_real_proof_and_loaded_results) ... ok
+2026-12-14T03:49:10.9213512Z test_independent_noncanonical_bytes_and_wrong_core_control (tests.test_hia_scalar_leaf.ScalarLeafActualTests.test_independent_noncanonical_bytes_and_wrong_core_control) ... ok
+2026-12-14T03:49:10.9259627Z test_loaded_bytes_require_the_owned_sealed_mapping_and_explicit_layout (tests.test_hia_scalar_leaf.ScalarLeafActualTests.test_loaded_bytes_require_the_owned_sealed_mapping_and_explicit_layout) ... ok
+2026-12-14T03:49:10.9270943Z test_loader_authorities_and_permissions_have_static_rejection_controls (tests.test_hia_scalar_leaf.ScalarLeafActualTests.test_loader_authorities_and_permissions_have_static_rejection_controls) ... ok
+2026-12-14T03:49:10.9648142Z test_nonleaf_instruction_shapes_are_refused_before_loading (tests.test_hia_scalar_leaf.ScalarLeafActualTests.test_nonleaf_instruction_shapes_are_refused_before_loading) ... ok
+2026-12-14T03:49:11.0380581Z test_old_wrapper_profile_is_unchanged_and_layouts_do_not_alias (tests.test_hia_scalar_leaf.ScalarLeafActualTests.test_old_wrapper_profile_is_unchanged_and_layouts_do_not_alias) ... ok
+2026-12-14T03:49:11.0648558Z test_proof_failure_cannot_publish_an_artifact (tests.test_hia_scalar_leaf.ScalarLeafActualTests.test_proof_failure_cannot_publish_an_artifact) ... ok
+2026-12-14T03:49:11.0694986Z test_complete_explicit_plan_and_inclusive_lifetimes (tests.test_hia_scalar_leaf.ScalarLeafAdmissionTests.test_complete_explicit_plan_and_inclusive_lifetimes) ... ok
+2026-12-14T03:49:11.0707934Z test_scoped_types_effects_and_selected_helpers_fail_closed (tests.test_hia_scalar_leaf.ScalarLeafAdmissionTests.test_scoped_types_effects_and_selected_helpers_fail_closed) ... ok
+2026-12-14T03:49:11.1548973Z test_all_alu_forms_have_fresh_proof_and_full_RAX_observations (tests.test_hia_scalar_leaf_immediates.ScalarLeafImmediateActualTests.test_all_alu_forms_have_fresh_proof_and_full_RAX_observations) ... ok
+2026-12-14T03:49:11.1714336Z test_body_immediates_require_explicit_leaf_policy_without_default_widening (tests.test_hia_scalar_leaf_immediates.ScalarLeafImmediateActualTests.test_body_immediates_require_explicit_leaf_policy_without_default_widening) ... ok
+2026-12-14T03:49:11.2443818Z test_independent_noncanonical_supplied_bytes_do_not_rerun_the_producer (tests.test_hia_scalar_leaf_immediates.ScalarLeafImmediateActualTests.test_independent_noncanonical_supplied_bytes_do_not_rerun_the_producer) ... ok
+2026-12-14T03:49:11.3259555Z test_materialized_constant_supports_both_immediate_and_register_uses (tests.test_hia_scalar_leaf_immediates.ScalarLeafImmediateActualTests.test_materialized_constant_supports_both_immediate_and_register_uses) ... ok
+2026-12-14T03:49:11.3270712Z test_decoded_immediate_policy_refuses_unreviewed_actions_destinations_and_literals (tests.test_hia_scalar_leaf_immediates.ScalarLeafImmediateAdmissionTests.test_decoded_immediate_policy_refuses_unreviewed_actions_destinations_and_literals) ... ok
+2026-12-14T03:49:11.3944447Z test_each_alu_action_honors_explicit_width_and_exact_literal (tests.test_hia_scalar_leaf_immediates.ScalarLeafImmediateAdmissionTests.test_each_alu_action_honors_explicit_width_and_exact_literal) ... ok
+2026-12-14T03:49:11.3977923Z test_embedded_constant_requires_every_use_to_be_an_immediate_rhs (tests.test_hia_scalar_leaf_immediates.ScalarLeafImmediateAdmissionTests.test_embedded_constant_requires_every_use_to_be_an_immediate_rhs) ... ok
+2026-12-14T03:49:11.3986414Z test_embedded_values_still_require_complete_inclusive_register_lifetimes (tests.test_hia_scalar_leaf_immediates.ScalarLeafImmediateAdmissionTests.test_embedded_values_still_require_complete_inclusive_register_lifetimes) ... ok
+2026-12-14T03:49:11.4017526Z test_forms_are_complete_typed_and_bound_to_the_declared_schema (tests.test_hia_scalar_leaf_immediates.ScalarLeafImmediateAdmissionTests.test_forms_are_complete_typed_and_bound_to_the_declared_schema) ... ok
+2026-12-14T03:49:11.4019138Z test_immediate_policy_stays_separate_from_selfhost_and_ordinary_layouts (tests.test_hia_scalar_leaf_immediates.ScalarLeafImmediateAdmissionTests.test_immediate_policy_stays_separate_from_selfhost_and_ordinary_layouts) ... ok
+2026-12-14T03:49:11.4029486Z test_immediate_selection_requires_a_supported_binary_rhs_constant (tests.test_hia_scalar_leaf_immediates.ScalarLeafImmediateAdmissionTests.test_immediate_selection_requires_a_supported_binary_rhs_constant) ... ok
+2026-12-14T03:49:11.4030812Z test_internal_policy_tuple_is_typed_before_register_membership (tests.test_hia_scalar_leaf_immediates.ScalarLeafImmediateAdmissionTests.test_internal_policy_tuple_is_typed_before_register_membership) ... ok
+2026-12-14T03:49:11.4038484Z test_simm8_never_reinterprets_high_u8_literals_as_negative_values (tests.test_hia_scalar_leaf_immediates.ScalarLeafImmediateAdmissionTests.test_simm8_never_reinterprets_high_u8_literals_as_negative_values) ... ok
+2026-12-14T03:49:11.4061393Z test_v1_retains_exact_prior_machine_bytes_and_default_policy (tests.test_hia_scalar_leaf_immediates.ScalarLeafImmediateAdmissionTests.test_v1_retains_exact_prior_machine_bytes_and_default_policy) ... ok
+2026-12-14T03:49:11.4106406Z test_v2_register_choices_preserve_v1_bytes_without_implicit_rewriting (tests.test_hia_scalar_leaf_immediates.ScalarLeafImmediateAdmissionTests.test_v2_register_choices_preserve_v1_bytes_without_implicit_rewriting) ... ok
+2026-12-14T03:49:11.4107704Z test_exact_spellings_are_gated_without_expanding_the_old_decoder (tests.test_hia_selfhost_scalar_shared.SelfhostScalarInstructionTests.test_exact_spellings_are_gated_without_expanding_the_old_decoder) ... ok
+2026-12-14T03:49:11.4109039Z test_neighboring_unreviewed_register_forms_and_nonboolean_selector_refuse (tests.test_hia_selfhost_scalar_shared.SelfhostScalarInstructionTests.test_neighboring_unreviewed_register_forms_and_nonboolean_selector_refuse) ... ok
+2026-12-14T03:49:11.4115470Z test_public_api_admits_scope_and_budget_before_compiler_selection (tests.test_hia_selfhost_scalar_shared.SelfhostScalarInstructionTests.test_public_api_admits_scope_and_budget_before_compiler_selection) ... ok
+2026-12-14T03:49:11.4759533Z test_a_different_core_result_is_refuted_without_native_execution (tests.test_hia_selfhost_scalar_shared.SelfhostScalarSuppliedArtifactTests.test_a_different_core_result_is_refuted_without_native_execution) ... ok
+2026-12-14T03:49:11.4831080Z test_actual_sealed_whole_text_and_full_rax_for_all_u8_and_high_bits (tests.test_hia_selfhost_scalar_shared.SelfhostScalarSuppliedArtifactTests.test_actual_sealed_whole_text_and_full_rax_for_all_u8_and_high_bits) ... ok
+2026-12-14T03:49:11.4832103Z test_full_fresh_obligations_and_scope_are_retained (tests.test_hia_selfhost_scalar_shared.SelfhostScalarSuppliedArtifactTests.test_full_fresh_obligations_and_scope_are_retained) ... ok
+2026-12-14T03:49:11.5193410Z test_independent_validation_never_reemits_or_runs_the_compiler (tests.test_hia_selfhost_scalar_shared.SelfhostScalarSuppliedArtifactTests.test_independent_validation_never_reemits_or_runs_the_compiler) ... ok
+2026-12-14T03:49:11.5198812Z test_old_profiles_and_unknown_layout_do_not_accept_the_new_partition (tests.test_hia_selfhost_scalar_shared.SelfhostScalarSuppliedArtifactTests.test_old_profiles_and_unknown_layout_do_not_accept_the_new_partition) ... ok
+2026-12-14T03:49:11.5200222Z test_original_object_partition_and_closed_loader_binding (tests.test_hia_selfhost_scalar_shared.SelfhostScalarSuppliedArtifactTests.test_original_object_partition_and_closed_loader_binding) ... ok
+2026-12-14T03:49:11.5202221Z test_v7_or_wider_core_cannot_relabel_the_selfhost_profile (tests.test_hia_selfhost_scalar_shared.SelfhostScalarSuppliedArtifactTests.test_v7_or_wider_core_cannot_relabel_the_selfhost_profile) ... ok
+2026-12-14T03:49:11.5206069Z 
+2026-12-14T03:49:11.5206246Z ----------------------------------------------------------------------
+2026-12-14T03:49:11.5206977Z Ran 112 tests in 11.179s
+2026-12-14T03:49:11.5207117Z 
+2026-12-14T03:49:11.5207200Z OK
+2026-12-14T03:49:11.5640360Z ##[group]Run set -eu
+2026-12-14T03:49:11.5640543Z [36;1mset -eu[0m
+2026-12-14T03:49:11.5640694Z [36;1mmkdir "$HEPTA_HIA_ARM64_VALIDATION_EVIDENCE"[0m
+2026-12-14T03:49:11.5640956Z [36;1mpython -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_object_validation[0m
+2026-12-14T03:49:11.5669757Z shell: /usr/bin/bash -e {0}
+2026-12-14T03:49:11.5669902Z env:
+2026-12-14T03:49:11.5670065Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:49:11.5670313Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-14T03:49:11.5670553Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:49:11.5670770Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:49:11.5670986Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:49:11.5671218Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-14T03:49:11.5671531Z   HEPTA_HIA_ARM64_VALIDATION_EVIDENCE: /home/runner/work/_temp/hia-arm64-object-validation
+2026-12-14T03:49:11.5671779Z ##[endgroup]
+2026-12-14T03:49:12.0325978Z test_arbitrary_entry_high_bits_require_full_zero_extended_x0 (tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests.test_arbitrary_entry_high_bits_require_full_zero_extended_x0) ... ok
+2026-12-14T03:49:12.0682049Z test_body_cannot_access_saved_frame_or_read_uninitialized_stack (tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests.test_body_cannot_access_saved_frame_or_read_uninitialized_stack) ... ok
+2026-12-14T03:49:12.0728566Z test_capture_failure_retains_prefix_and_does_not_invent_cleanup (tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests.test_capture_failure_retains_prefix_and_does_not_invent_cleanup) ... ok
+2026-12-14T03:49:12.2781220Z test_command_final_publication_is_inside_the_original_owner_deadline (tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests.test_command_final_publication_is_inside_the_original_owner_deadline) ... ok
+2026-12-14T03:49:12.3819931Z test_command_inherits_native_helper_selection_and_refuses_it (tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests.test_command_inherits_native_helper_selection_and_refuses_it) ... ok
+2026-12-14T03:49:12.4856280Z test_command_pin_failure_preserves_capture_and_original_reason (tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests.test_command_pin_failure_preserves_capture_and_original_reason) ... ok
+2026-12-14T03:49:12.5153639Z test_exhausted_publication_keeps_sat_nonvacuity_without_approval (tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests.test_exhausted_publication_keeps_sat_nonvacuity_without_approval) ... ok
+2026-12-14T03:49:12.6299235Z test_explicit_shift_aliases_normalize_u8_and_u32 (tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests.test_explicit_shift_aliases_normalize_u8_and_u32) ... ok
+2026-12-14T03:49:12.7114577Z test_fresh_validator_import_does_not_load_a_producer (tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests.test_fresh_validator_import_does_not_load_a_producer) ... ok
+2026-12-14T03:49:12.8375244Z test_instruction_class_distinguishes_zero_register_and_stack_pointer (tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests.test_instruction_class_distinguishes_zero_register_and_stack_pointer) ... ok
+2026-12-14T03:49:12.8403389Z test_invalid_core_and_selected_native_helper_are_not_silently_reinterpreted (tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests.test_invalid_core_and_selected_native_helper_are_not_silently_reinterpreted) ... ok
+2026-12-14T03:49:16.8696588Z test_maximum_frame_and_operation_bounds (tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests.test_maximum_frame_and_operation_bounds) ... ok
+2026-12-14T03:49:17.0397554Z test_noncanonical_no_local_frame_identity_is_proved_without_reemission (tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests.test_noncanonical_no_local_frame_identity_is_proved_without_reemission) ... ok
+2026-12-14T03:49:17.2482267Z test_public_command_retains_actual_inputs_queries_and_owned_terminal (tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests.test_public_command_retains_actual_inputs_queries_and_owned_terminal) ... ok
+2026-12-14T03:49:17.2484958Z test_query_directory_is_new_and_existing_evidence_is_untouched (tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests.test_query_directory_is_new_and_existing_evidence_is_untouched) ... ok
+2026-12-14T03:49:24.2054723Z test_same_eleven_portable_cores_in_both_actual_object_formats (tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests.test_same_eleven_portable_cores_in_both_actual_object_formats) ... ok
+2026-12-14T03:49:24.2897829Z test_saved_register_write_and_additional_control_transfer_are_unsupported (tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests.test_saved_register_write_and_additional_control_transfer_are_unsupported) ... ok
+2026-12-14T03:49:24.3462272Z test_source_identity_change_after_queries_cannot_approve (tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests.test_source_identity_change_after_queries_cannot_approve) ... ok
+2026-12-14T03:49:24.3519387Z test_symbol_mapping_and_target_metadata_must_bind_complete_text (tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests.test_symbol_mapping_and_target_metadata_must_bind_complete_text) ... ok
+2026-12-14T03:49:24.4046718Z test_unknown_solver_keeps_prior_results_and_original_queries (tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests.test_unknown_solver_keeps_prior_results_and_original_queries) ... ok
+2026-12-14T03:49:24.4770034Z test_unknown_text_padding_and_additional_object_bytes_are_not_ignored (tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests.test_unknown_text_padding_and_additional_object_bytes_are_not_ignored) ... ok
+2026-12-14T03:49:24.4770845Z 
+2026-12-14T03:49:24.4770998Z ----------------------------------------------------------------------
+2026-12-14T03:49:24.4771248Z Ran 21 tests in 12.594s
+2026-12-14T03:49:24.4771342Z 
+2026-12-14T03:49:24.4771406Z OK
+2026-12-14T03:49:24.5169708Z ##[group]Run set -eu
+2026-12-14T03:49:24.5169935Z [36;1mset -eu[0m
+2026-12-14T03:49:24.5170089Z [36;1mpython -m pip install jsonschema==4.26.0[0m
+2026-12-14T03:49:24.5170320Z [36;1mmkdir "$HEPTA_HIA_ARM64_AGENT_PROOF_EVIDENCE"[0m
+2026-12-14T03:49:24.5170600Z [36;1mpython -B tools/run_hia_unittest_gate.py tests.test_hia_agent_arm64_object_proof[0m
+2026-12-14T03:49:24.5201725Z shell: /usr/bin/bash -e {0}
+2026-12-14T03:49:24.5201891Z env:
+2026-12-14T03:49:24.5202060Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:49:24.5202332Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-14T03:49:24.5202611Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:49:24.5202836Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:49:24.5203214Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:49:24.5203483Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-14T03:49:24.5203833Z   HEPTA_HIA_ARM64_AGENT_PROOF_EVIDENCE: /home/runner/work/_temp/hia-arm64-agent-object-proof
+2026-12-14T03:49:24.5204114Z ##[endgroup]
+2026-12-14T03:49:24.8231488Z Collecting jsonschema==4.26.0
+2026-12-14T03:49:24.8650626Z   Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+2026-12-14T03:49:24.8790588Z Collecting attrs>=22.2.0 (from jsonschema==4.26.0)
+2026-12-14T03:49:24.8822871Z   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+2026-12-14T03:49:24.8926384Z Collecting jsonschema-specifications>=2023.03.6 (from jsonschema==4.26.0)
+2026-12-14T03:49:24.8954997Z   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+2026-12-14T03:49:24.9089297Z Collecting referencing>=0.28.4 (from jsonschema==4.26.0)
+2026-12-14T03:49:24.9119828Z   Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+2026-12-14T03:49:25.0670279Z Collecting rpds-py>=0.25.0 (from jsonschema==4.26.0)
+2026-12-14T03:49:25.0706435Z   Downloading rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+2026-12-14T03:49:25.0795307Z Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+2026-12-14T03:49:25.0867032Z Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+2026-12-14T03:49:25.0918923Z Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+2026-12-14T03:49:25.0965871Z Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+2026-12-14T03:49:25.1019178Z Downloading rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (371 kB)
+2026-12-14T03:49:25.1352931Z Installing collected packages: rpds-py, attrs, referencing, jsonschema-specifications, jsonschema
+2026-12-14T03:49:25.2835503Z 
+2026-12-14T03:49:25.2847082Z Successfully installed attrs-26.1.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 referencing-0.37.0 rpds-py-2026.9.1
+2026-12-14T03:49:25.2853983Z 
+2026-12-14T03:49:25.2854160Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+2026-12-14T03:49:25.2854501Z [notice] To update, run: pip install --upgrade pip
+2026-12-14T03:49:28.7752281Z test_both_actual_objects_use_installed_owner_and_all_original_queries (tests.test_hia_agent_arm64_object_proof.AgentArm64OwnedProofTests.test_both_actual_objects_use_installed_owner_and_all_original_queries) ... ok
+2026-12-14T03:49:30.2146635Z test_durable_completed_replay_reads_original_evidence_without_new_owner (tests.test_hia_agent_arm64_object_proof.AgentArm64OwnedProofTests.test_durable_completed_replay_reads_original_evidence_without_new_owner) ... ok
+2026-12-14T03:49:31.2857818Z test_original_terminal_query_and_scope_corruption_is_refused (tests.test_hia_agent_arm64_object_proof.AgentArm64OwnedProofTests.test_original_terminal_query_and_scope_corruption_is_refused) ... ok
+2026-12-14T03:49:32.0167679Z test_capture_failure_keeps_raw_prefix_and_unknown_cleanup (tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls.test_capture_failure_keeps_raw_prefix_and_unknown_cleanup) ... ok
+2026-12-14T03:49:34.4283332Z test_explicit_selection_changes_backend_and_default_omits_proof (tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls.test_explicit_selection_changes_backend_and_default_omits_proof) ... ok
+2026-12-14T03:49:35.0441882Z test_final_context_deadline_cannot_publish_a_late_result (tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls.test_final_context_deadline_cannot_publish_a_late_result) ... ok
+2026-12-14T03:49:35.7665116Z test_insufficient_remaining_budget_is_unknown_without_launch_or_replay (tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls.test_insufficient_remaining_budget_is_unknown_without_launch_or_replay) ... ok
+2026-12-14T03:49:36.3248006Z test_new_metadata_pairing_is_strict_in_both_schema_consumers (tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls.test_new_metadata_pairing_is_strict_in_both_schema_consumers) ... ok
+2026-12-14T03:49:36.9427554Z test_old_selection_keeps_machine_proof_refusal (tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls.test_old_selection_keeps_machine_proof_refusal) ... ok
+2026-12-14T03:49:37.2127626Z test_proof_flag_requires_target_and_preserves_helper_conflicts (tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls.test_proof_flag_requires_target_and_preserves_helper_conflicts) ... ok
+2026-12-14T03:49:37.4999729Z test_public_discovery_binds_example_guide_owner_and_supported_claims (tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls.test_public_discovery_binds_example_guide_owner_and_supported_claims) ... ok
+2026-12-14T03:49:38.2005353Z test_unsupported_claims_and_execution_do_not_invoke_owner (tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls.test_unsupported_claims_and_execution_do_not_invoke_owner) ... ok
+2026-12-14T03:49:38.2006158Z 
+2026-12-14T03:49:38.2006262Z ----------------------------------------------------------------------
+2026-12-14T03:49:38.2006479Z Ran 12 tests in 12.385s
+2026-12-14T03:49:38.2006573Z 
+2026-12-14T03:49:38.2006629Z OK
+2026-12-14T03:49:38.2820997Z ##[group]Run python -B tools/qualify_hia_safe_core_loaded.py --expected-head "$HIA_EXPECTED_HEAD" --output "$RUNNER_TEMP/hia-safe-core-loaded"
+2026-12-14T03:49:38.2821634Z [36;1mpython -B tools/qualify_hia_safe_core_loaded.py --expected-head "$HIA_EXPECTED_HEAD" --output "$RUNNER_TEMP/hia-safe-core-loaded"[0m
+2026-12-14T03:49:38.2852335Z shell: /usr/bin/bash -e {0}
+2026-12-14T03:49:38.2852497Z env:
+2026-12-14T03:49:38.2852657Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:49:38.2852911Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-14T03:49:38.2853310Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:49:38.2853552Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:49:38.2853777Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:49:38.2854007Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-14T03:49:38.2854283Z   HIA_EXPECTED_HEAD: 13763b49c70d11d3f429a873a24e0a66ecad598c
+2026-12-14T03:49:38.2854479Z ##[endgroup]
+2026-12-14T03:49:39.3432394Z {"ok": true, "status": "passed", "cases": 3, "elapsed_seconds": 0.9098916220000035, "error": null}
+2026-12-14T03:49:39.3725808Z ##[group]Run actions/upload-artifact@v4
+2026-12-14T03:49:39.3725988Z with:
+2026-12-14T03:49:39.3726161Z   name: hia-formal-13763b49c70d11d3f429a873a24e0a66ecad598c-1
+2026-12-14T03:49:39.3726367Z   if-no-files-found: error
+2026-12-14T03:49:39.3726506Z   retention-days: 7
+2026-12-14T03:49:39.3727295Z   path: /home/runner/work/_temp/hia-formal-inventory/
+/home/runner/work/_temp/hia-selected_formal/
+/home/runner/work/_temp/hia-register_safety/
+/home/runner/work/_temp/hia-initialization_prefix/
+/home/runner/work/_temp/hia-proof-checker/installation.json
+/home/runner/work/_temp/hia-safe-core-loaded/
+/home/runner/work/_temp/hia-arm64-object-validation/
+/home/runner/work/_temp/hia-arm64-agent-object-proof/
+
+2026-12-14T03:49:39.3728121Z   compression-level: 6
+2026-12-14T03:49:39.3728248Z   overwrite: false
+2026-12-14T03:49:39.3728375Z   include-hidden-files: false
+2026-12-14T03:49:39.3728513Z env:
+2026-12-14T03:49:39.3728667Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:49:39.3728935Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-14T03:49:39.3729177Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:49:39.3729391Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:49:39.3729609Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-14T03:49:39.3729831Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-14T03:49:39.3730015Z ##[endgroup]
+2026-12-14T03:49:39.4970769Z (node:3208) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-14T03:49:39.4971238Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-14T03:49:39.6444841Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-14T03:49:39.6447399Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-14T03:49:39.6448231Z With the provided path, there will be 1285 files uploaded
+2026-12-14T03:49:39.6452353Z Artifact name is valid!
+2026-12-14T03:49:39.6452658Z Root directory input is valid!
+2026-12-14T03:49:39.8980228Z Beginning upload of artifact content to blob storage
+2026-12-14T03:49:40.4853498Z (node:3208) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-14T03:49:40.8409105Z Uploaded bytes 5221824
+2026-12-14T03:49:40.8700347Z Finished uploading artifact content to blob storage!
+2026-12-14T03:49:40.8700981Z SHA256 digest of uploaded artifact zip is ceaa61af9ea970d09493d8c2e26de9860f5d60fd317d743de4fc3941c25d24e3
+2026-12-14T03:49:40.8701851Z Finalizing artifact upload
+2026-12-14T03:49:41.1827816Z Artifact hia-formal-13763b49c70d11d3f429a873a24e0a66ecad598c-1.zip successfully finalized. Artifact ID 16715646737
+2026-12-14T03:49:41.1828631Z Artifact hia-formal-13763b49c70d11d3f429a873a24e0a66ecad598c-1 has been successfully uploaded! Final size is 5221824 bytes. Artifact ID is 16715646737
+2026-12-14T03:49:41.1833562Z Artifact download URL: https://github.com/TrillionniumFoundation/Hepta/actions/runs/49201201817/artifacts/16715646737
+2026-12-14T03:49:41.2084021Z Post job cleanup.
+2026-12-14T03:49:41.2928935Z (node:3220) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-14T03:49:41.2929613Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-14T03:49:41.3037452Z Post job cleanup.
+2026-12-14T03:49:41.3724072Z [command]/usr/bin/git version
+2026-12-14T03:49:41.3757931Z git version 2.56.1
+2026-12-14T03:49:41.3786633Z Temporarily overriding HOME='/home/runner/work/_temp/ac302769-d17d-4e96-bf12-3a8d3c3cb800' before making global git config changes
+2026-12-14T03:49:41.3787566Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T03:49:41.3791513Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta
+2026-12-14T03:49:41.3840832Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T03:49:41.3870972Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-14T03:49:41.4168331Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T03:49:41.4203765Z http.https://github.com/.extraheader
+2026-12-14T03:49:41.4237653Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-14T03:49:41.4294465Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-14T03:49:41.4593701Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T03:49:41.4628880Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-14T03:49:41.5019531Z Cleaning up orphan processes
+2026-12-14T03:49:41.5327534Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
