@@ -1,0 +1,76 @@
+diff --git a/.github/workflows/hia-core.yml b/.github/workflows/hia-core.yml
+--- a/.github/workflows/hia-core.yml
++++ b/.github/workflows/hia-core.yml
+@@ -24,6 +24,8 @@
+         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main
+       - name: Hosted ARM64 Agent object profiles without target execution
+         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_hosted_scalar_producer
++      - name: Supplied AArch64 static linked-function byte relation controls
++        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_final_image
+       - name: Explicit ARM64 object proof selection and non-solving custody controls
+         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls
+       - name: Explicit v8 leaf original identity and projection refusal controls
+@@ -488,6 +490,8 @@
+         env:
+           HEPTA_HIA_MACHINE_ENCODING_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+           HEPTA_HIA_MACHINE_ENCODING_FIXTURE_EVIDENCE: ${{ runner.temp }}/machine-encoding-fixture
++      - name: Supplied AArch64 linked-function and fresh object proof controls
++        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_linked_validation
+       - name: Native HIA A64 encoding and explicit object identity controls
+         run: |
+           python -B - <<'PYA64ENCODING'
+diff --git a/MANIFEST.in b/MANIFEST.in
+--- a/MANIFEST.in
++++ b/MANIFEST.in
+@@ -14,6 +14,9 @@
+ include docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md
+ include docs/HIA_AGENT_ARM64_OBJECT_PROOF_V1.md
+ include tools/check_hia_arm64_scalar_object.py
++include tools/check_hia_arm64_linked_function.py
++include docs/HIA_ARM64_LINKED_FUNCTION_V1.md
++include tests/fixtures/hia_arm64_linked_retained.json.gz
+ include docs/HIA_ARM64_NATIVE_ENCODING.md
+ include docs/HIA_ARM64_NATIVE_OBJECT_CONTAINER.md
+ include docs/HIA_ARM64_NATIVE_SCALAR_LOWERING.md
+diff --git a/hepta/hia_agent_contract.py b/hepta/hia_agent_contract.py
+--- a/hepta/hia_agent_contract.py
++++ b/hepta/hia_agent_contract.py
+@@ -227,7 +227,10 @@
+ 
+ # Explicit executable Python validation resource, source-bound like the worker.
+ # An installed worker must not rely on a development checkout/tools directory.
+-OBJECT_VALIDATION_FILES = ('tools/check_hia_arm64_scalar_object.py',)
++OBJECT_VALIDATION_FILES = (
++    'tools/check_hia_arm64_scalar_object.py',
++    'tools/check_hia_arm64_linked_function.py',
++)
+ 
+ 
+ def catalog():
+diff --git a/tests/test_hia_agent_installed_resources.py b/tests/test_hia_agent_installed_resources.py
+--- a/tests/test_hia_agent_installed_resources.py
++++ b/tests/test_hia_agent_installed_resources.py
+@@ -12,6 +12,8 @@
+     'tests/fixtures/hia_compiler_rename_reference.json.gz',
+     'docs/HIA_NATIVE_SCALAR_LEAF_V1.md',
+     'docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md',
++    'docs/HIA_ARM64_LINKED_FUNCTION_V1.md',
++    'tests/fixtures/hia_arm64_linked_retained.json.gz',
+ )
+ BUNDLED_SOURCE_BINDINGS={
+     'borrowed_module_object':('hepta.hia_borrowed_module_native','borrowed-object'),
+diff --git a/tools/hia_selfhost_contract.py b/tools/hia_selfhost_contract.py
+--- a/tools/hia_selfhost_contract.py
++++ b/tools/hia_selfhost_contract.py
+@@ -39,6 +39,11 @@
+     'tools/hia_selfhost_keyword_names.py',
+     'tests/test_hia_selfhost_keyword_modules.py',
+     'tests/test_hia_selfhost_keyword_delivery.py',
++    'docs/HIA_ARM64_LINKED_FUNCTION_V1.md',
++    'tools/check_hia_arm64_linked_function.py',
++    'tests/test_hia_arm64_final_image.py',
++    'tests/test_hia_arm64_linked_validation.py',
++    'tests/fixtures/hia_arm64_linked_retained.json.gz',
+     'docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md',
+     'tools/check_hia_arm64_scalar_object.py',
+     'tests/test_hia_arm64_object_validation.py',

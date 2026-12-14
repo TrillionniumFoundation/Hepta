@@ -1,0 +1,51 @@
+{
+  "schema": "hepta.audit.policy-root-lifetime-readonly-review.v1",
+  "source": "e66d5980ef0c2aabc5194a0939795878009ef0e7",
+  "files": {
+    "tools/hia_current_publication_policy_binding.py": {
+      "git_blob": "199a3153b882036ab84f91de1763cc9c9836e421",
+      "sha256": "7aabc373cc1db22174eea23b3e26517752cf5e501242b199f62d33f3059c89f1",
+      "bytes": 20267
+    },
+    "tools/hia_current_publication_root_binding.py": {
+      "git_blob": "6d4c39d089c5064c6171fd9b2223b8a6c18ef4b2",
+      "sha256": "024cf183ac722cc004f300de086c583338715b2f1f99c16c942152b34290d4ab",
+      "bytes": 31420
+    },
+    "tools/hia_current_constructor_release_binding.py": {
+      "git_blob": "085947cb076b8a054ee3cd3bb12543e4b35ce112",
+      "sha256": "69a7b8923dcfab3c900829d28bd39e438e68958cc4ee955c8c7cb7acc952c1c8",
+      "bytes": 94562
+    }
+  },
+  "finding": "One policy original_profile call constructs three RootInputs for the same ROOT/default callback. This is a candidate for strictly synchronous call-owned sharing, not an ordinary-wide cache.",
+  "calls": [
+    "policy:302 -> PolicyInputs.__init__:119 creates root 1",
+    "policy:305 -> current_bridge_profile:291 -> root.retained_bridge_profile:557 creates root 2",
+    "policy:314 outer root.retained_bridge_profile:557 creates root 3"
+  ],
+  "scope_constraints": [
+    "Share only inside one original_profile call and close in finally on every result/exception.",
+    "Preserve actual selected RootClass from _root_input_namespace, including constructor_root.verify. Do not replace the class symbol with a factory or remove type checks.",
+    "Keep every original complete value comparison, verification and finally; verify physical bytes, callback, nine descriptor fields, loaded module/class/default/closure/private namespace before each reuse and close.",
+    "Do not mix the read callback supplied to retained_reader with these read=None profile inversions.",
+    "Return original pure data only. Close before base.retained_reader; its returned callable cannot retain the owner.",
+    "No cross-call/graph reuse, VerifiedProgram/native proof cache, source-pinning bypass or transferred qualification."
+  ],
+  "integration_constraint": "release_binding:1245-1255 checks predecessor original_profile exact code/defaults/no closure. Preserve that guard. Restricting an exact closure selection to retained_reader/retained_graph/bind_graph after existing A9 view construction avoids changing its load_profile/predecessors path; the selected wrapper must still verify the original body and return after closing its private owner.",
+  "validation_required": [
+    "actual three comparison paths with one current Root construction",
+    "two calls have independent roots",
+    "source/callback/class/maps mutation rejection before reuse",
+    "construction/middle/final exception cleanup",
+    "returned reader callable contains no owner",
+    "original load_profile/predecessors and wrong-profile controls unchanged"
+  ],
+  "qualification": {
+    "new_tests": false,
+    "new_native": false,
+    "source_changed": false,
+    "predicted_budget_pass": false
+  },
+  "evidence_boundary": "Complete source bytes/Git/SHA were independently checked; relevant function/class bodies were reviewed. This is not a line-by-line proof of all modules. Platform's separate cost profile was not rerun or independently read here."
+}
