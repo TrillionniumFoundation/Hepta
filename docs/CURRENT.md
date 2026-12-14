@@ -1,39 +1,44 @@
 # 当前 HIA 审计与持续实现
 
-本页对应 [V35 架构判断与实际进度](audit/HIA_ARCHITECTURE_DECISIONS_V35_ZH.md)。提交及证据均固定；排队、运行中只表示已保存的最后观察，不是实时状态或自动后台执行承诺。整体目标仍为 **OPEN**。
+本页对应[V36 架构判断与实际验证](audit/HIA_ARCHITECTURE_DECISIONS_V36_ZH.md)。整体目标仍为 **OPEN**。所有执行结果绑定其原提交和原方法；排队或运行状态是本版最后一次观察，不是实时状态或后台时长承诺。
 
-## 当前 main 与本任务已验收基线
+## 当前源码与基线
 
-Root 在 **2026-12-14 05:43:34 UTC** 只读观察到两个 main 已被外部工作推进。不能再把 dafd/441 写成当前 main，也不能把它们的原资格直接套给新主干。
+Root最近一次原API观察记录为 **2026-12-14 08:43:05 UTC**。两个main未被本轮候选发布覆盖。
 
-| 范围 | 精确身份 | 本次审核边界 |
+| 范围 | 精确提交 | 结果与范围 |
 |---|---|---|
-| 最新已观察 Hepta main | [1f42d962952a9ab76ac9d09be453d074e587b7fb](https://github.com/TrillionniumFoundation/Hepta/commit/1f42d962952a9ab76ac9d09be453d074e587b7fb) | ARM proof增量已合入实际96c2工作候选；合流后同源资格待验。 |
-| 最新已观察 Runtime main | [8da8ca25a59c186c155d9456ae17bd3836e53dd5](https://github.com/TrillionniumFoundation/hepta-runtime/commit/8da8ca25a59c186c155d9456ae17bd3836e53dd5) | 相对441只有REA ledger五字段更新；最小后继5ea30已合流发布，官方投影已核；新pair资格待验。 |
-| 本任务已验收 Hepta 历史基线 | [dafd797f12c3175241d5977166a243db51b2cea7](https://github.com/TrillionniumFoundation/Hepta/commit/dafd797f12c3175241d5977166a243db51b2cea7) | 正式 Source842、Formal152、Native1499唯一 ID 通过。 |
-| 本任务已验收 Runtime 历史基线 | [441ff80ccefccd3f9178aa6ab12ce8c977d7a49e](https://github.com/TrillionniumFoundation/hepta-runtime/commit/441ff80ccefccd3f9178aa6ab12ce8c977d7a49e) | 正式76唯一 ID、cold11、语言1242、MCP40/11工具通过；不声称该两行配对增量重跑完整 Rust suite。 |
+| Hepta main | [1f42d962](https://github.com/TrillionniumFoundation/Hepta/commit/1f42d962952a9ab76ac9d09be453d074e587b7fb) | ARM proof增量已经进入96c2整合提交；本行只陈述原ref观察。 |
+| Runtime main | [8da8ca25](https://github.com/TrillionniumFoundation/hepta-runtime/commit/8da8ca25a59c186c155d9456ae17bd3836e53dd5) | 既有REA ledger增量已进入5ea30；本行不继承后继候选CI。 |
+| 已取得完整原Source/Formal/Native结果的Hepta整合提交 | [96c2c027](https://github.com/TrillionniumFoundation/Hepta/commit/96c2c0279c2390e3c3d67d52ac36b7d648a289d6) | Source925；Formal152及7模型内114项定理；Native66组/1630次/1507唯一ID成功。 |
+| 新compiler-owned3MiB源码 | [16c0d200](https://github.com/TrillionniumFoundation/Hepta/commit/16c0d20089eefc270a65229c18b2c42fc9ae61b2) | 分支audit/hia-compiler-owned-a6095；9路径/17hunks；Source12与独立静态复核通过。新正式Core/Formal作业已排队，新f0执行尚未获得资格。 |
 
-历史原件与读取范围见 [V34 固定主审](https://github.com/TrillionniumFoundation/Hepta/blob/d66d2a99e1ff1567329af62b3f042e2c1a0ac99b/docs/audit/evidence/v34/root-verification.json)。
+## 已完成的实际结果
 
-## 工作候选与已取得的新结果
+96c2 Native的cold11、语言1242和keyword nested5163均成功，94个作业步骤完成。1630次unittest执行含123次重复，不等于1630个唯一测试。不同层次的检查也不相加。原日志和完整检查范围见[Native主审](audit/evidence/v36/hepta-96c2-native-root-review.json)、[Source主审](audit/evidence/v36/hepta-96c2-source-root-review.json)、[Formal主审](audit/evidence/v36/hepta-96c2-formal-root-review.json)。
 
-| 对象 | 实际进度 | 尚未闭合 |
+| Runtime/环境对象 | 已确认 | 未闭合 |
 |---|---|---|
-| Hepta [7e19cbd](https://github.com/TrillionniumFoundation/Hepta/commit/7e19cbd7431c13acb8c9ffdf77be6f5676914674) | 正式Source907/14组、Formal152及7个Lean模型源码内114项定理通过；Native66组/1630次观察/1507唯一ID/123次重复全OK。 | 本提交资格不转签9d87、96c2或完整f0 v2。 |
-| Hepta [9d87be7](https://github.com/TrillionniumFoundation/Hepta/commit/9d87be7625333676c0329cc8d88abfb2f1f0b236) | v2已注册，authority1178+self1179，Core admission40未变；正式Source14组/925唯一ID通过，前态Source42与最终Source9分别保留。 | Native仅68项前置PASS，关键词bundle原180秒期限后FAIL，nested checks为null，cleanup/source custody为true，首因未知。Formal只有终态PASS观察，原日志尚无存储回执；42与9不合计为51。 |
-| 当前Hepta工作分支 [96c2c027](https://github.com/TrillionniumFoundation/Hepta/commit/96c2c0279c2390e3c3d67d52ac36b7d648a289d6) | tree `839cfc87b7d5bbc8f28bfb975df7167ac28e6626`，parents `9d87+1f42`；保留v2登记、诊断与ARM proof增量。 | 新作业queued；ARM Source5仅结构化终态观察及support两轮hash，没有完整raw方法、commands、stderr回收。 |
-| Runtime [fe65d81](https://github.com/TrillionniumFoundation/hepta-runtime/commit/fe65d8144e8ef7a49246126a3e5ec871de5af8b8) | sole441，**配对7e19**；独立Audited MCP已PASS：Python5组/90唯一ID全OK；Typed与Resource末态各40项全true，Resource3/70.405秒。 | 原Rust CI的Python前置62项（含Catalog11）通过后fmt FAIL，之后Rust步骤skipped；两个40不合计为80独立检查。 |
-| Runtime [5ea30beb](https://github.com/TrillionniumFoundation/hepta-runtime/commit/5ea30bebfed30c1f6c59813ea67bae03a77eb837) | 4路径/8hunks：两Rust文件仅原fmt六处，两workflow固定7e19→96c2；官方family/REA两轮PASS且正文等fe65，无metadata变化。 | tree `4d3741fc6c65e4b4e9bad0bc39b292029daf78bf`，parents `fe65+8da`；actual commit/ref已核，新CI及96c2配对资格待验。 |
-| 612ec 原修复 | 正式Native已PASS：65组、1627次观察、1504唯一ID、123次重复；93steps全成功。 | 原c626失败保留；本提交通过不转签后继v2、96c2或Runtime。 |
-| 完整 f0 v2 | 125原函数输入、生成产物和公开来源门已静态核对。 | 旧B0五编译返回后因 Path/str 方法错误失败，新 image执行0、完整f0执行0；旧实验路线不用作下一资格入口。 |
-| 未来 campaign 失败证据 | 保全已收到的 evaluation/匹配请求，自动失败路径0新增工具调用；独立17项Source通过并已合入9d87。 | 旧b384首因仍UNKNOWN，不能用后续通过或诊断改动解释旧失败。 |
+| [5ea30beb](https://github.com/TrillionniumFoundation/hepta-runtime/commit/5ea30bebfed30c1f6c59813ea67bae03a77eb837) 正式Rust CI | 原job151445521670整体SUCCESS；双feature check/clippy、nextest、release与集成完成。nextest分别2773通过/46跳过、2728通过/34跳过，名称有重叠。 | 不移植给6c327或81f59。Python部分有quiet输出和1次跳过，不声称完整唯一ID数。[原主审](audit/evidence/v36/runtime-5ea30-rust-root-review.json) |
+| 5ea30 / 96c2 Audited MCP | Python90个唯一测试名OK；Typed/Resource各40项true、实际67/71调用、HIA11工具，清理及来源字段通过。 | 原job151445508798整体CANCELLED。45分钟边界解释有强证据但原日志未直接给出确定原因；资源目标执行/指针所有权仍false。[原主审](audit/evidence/v36/runtime-5ea30-mcp-root-review.json) |
+| [6c327608](https://github.com/TrillionniumFoundation/hepta-runtime/commit/6c3276083e5d2d840827a25bb40a5f1b7a9873ef) 诊断增量 | 保全同一次原任务的有界status诊断，官方REA投影更新，6路径/17hunks已核。 | 新Rust原run49238477506排队；不把已定义新测试写成已执行。[发布主审](audit/evidence/v36/runtime-diagnostics-root-review.json) |
+| [81f59a0f](https://github.com/TrillionniumFoundation/hepta-runtime/commit/81f59a0f7e5157c1ab7143ab3a999a663675796f) 外层时限 | 仅job45→50分钟；20步骤、命令、Hepta96c2版本与内部期限逐字不变。 | 新MCP原run49242533782排队；旧CANCELLED保留。[发布主审](audit/evidence/v36/runtime-mcp-outer-root-review.json) |
+| [a79dc481](https://github.com/TrillionniumFoundation/hepta-runtime/commit/a79dc48109635937960245ea94a4e00dd1bc9b57) 环境观察 | 10项Source通过，原失败五份输出完整取回。 | Python目标权限0777，首个保管检查拒绝，正文及16探测尚未开始；approved_environment为空。[原失败](audit/evidence/v36/resource-v2-environment-original-failure.json) |
 
-原件、方法和审阅的完整列表见[本版证据索引](audit/evidence/v35/index.json)。正式9d87 Source的[原日志](audit/evidence/v35/hepta-9d87-source-original.log)及[主审](audit/evidence/v35/hepta-9d87-source-root-review.json)已封存，14组925唯一ID全OK；完整f0仍未实际编译或执行。
+## 正在处理的具体阻塞
 
-新结果的固定依据：[7e19 Source](audit/evidence/v35/hepta-7e19-source-root-review.json)、[Formal](audit/evidence/v35/hepta-7e19-formal-root-review.json)、[9d87最终主审](audit/evidence/v35/resource-v2-registration-root-review.json)、[Runtime fe65主审](audit/evidence/v35/runtime-fe65-published-root-review.json)、[B0失败](audit/evidence/v35/resource-v2-b0-method-failure-root-review.json)、[未来诊断审阅](audit/evidence/v35/campaign-diagnostic-retention-root-review.json)。
+**新3MiB容量合同已成为独立源码，但原2秒期限下的执行可行性尚未成立。** 旧v2合计2MiB不变；新配置仅允许固定原f0的输入、输出、workspace三块payload，每块1MiB，总3MiB。完整原输入466227字节加两个最大可写区共2563379字节。
 
-新增原件：[612正式Native主审](audit/evidence/v35/hepta-612-native-root-review.json)、[7e19 Native原日志](audit/evidence/v35/hepta-7e19-native-original.log)、[fe65原fmt失败](audit/evidence/v35/runtime-fe65-ci-original.log)、[fe65独立MCP原日志](audit/evidence/v35/runtime-fe65-mcp-original.log)、[9d87原Native失败](audit/evidence/v35/hepta-9d87-native-original.log)、[Runtime后继Root主审](audit/evidence/v35/runtime-5ea30-root-review.json)。日志中的PASS不等于完整artifact已逐件读取。
+原同源CI的B3是673413字节，旧full-input布局仅能给输出582349字节，相差91064字节。它不替代新方法自己的fresh B3。新适配器还要独立重建完整workspace；原本地Python3.12.16纯Source子集计时为5.599秒，超过2秒。当前正做保持全部校验及输出逐字一致的性能后继，不能通过移出检查或延长原期限取得成功。[源码发布及计时主审](audit/evidence/v36/compiler-owned-publication-root-review.json)
 
-HIA 的独立语义与有限直接机器码路径成立；完整宿主替代、端到端精化、真实模型净收益、全部设备与 App、普遍快于 Rust/C++ 及分支收敛仍开放。公共 completion 的18项检查仍为离线结果，实际模型调用0。Mac/Android已有同源各11程序/868用例的有限资格，不转签新候选。不声称40小时已完成，也没有因候选发布自动部署服务。
+新480/120外层transport继续默认禁用，旧产品180/20/2/3内层合同保持。Root发现固定Git查询先回收leader后按数字PGID清理的问题，正在另立修复。原19项Source结果不证明新清理代码已运行，也不证明真实Linux生命周期。[复核记录](audit/evidence/v36/transport-root-hold-review.json)
 
-下一顺序是观察96c2/5ea30新pair、按原源诊断9d87失败并收齐原件、按真实公共builder验证完整f0，再为96c2新pair取得资源安装与Runtime MCP结果；具体门和预算见 V35。历史报告继续保留：[V34](audit/HIA_ARCHITECTURE_DECISIONS_V34_ZH.md)、[V33](audit/HIA_IMPLEMENTATION_PROGRESS_V33_ZH.md)、[V32](audit/HIA_ARCHITECTURE_DECISIONS_V32_ZH.md)。
+环境后继正在准备完整私有Python副本与真实ELF依赖观察；不能仅复制launcher或接受一个自报摘要。环境身份、方法版本、新3MiB资格和原清理必须分别闭合。旧9d87关键词超时及b384未解首因仍保留，不被96c2成功覆盖。
+
+## 架构判断与下一步
+
+HIA已具备独立语义和有限直接机器码路径。当前更准确的描述是有类型/效果/资源语义的抽象汇编；Agent可承担上下文优化，确定后端仍承担lowering、ABI、对象和编码正确性。NDU可用于宏观策略，但现有有限/离线结果尚未证明真实模型净收益。形式化模型和Safe Core独立翻译验证有实质作用，仍不能推出整语言、系统和硬件的绝对安全。
+
+下一顺序是修复前置处理与环境/清理问题，再对最终新源取得fresh cold、四实际owner、完整f0两类输入、全部输出/共享区域/来源/清理证据。之后逐项退役宿主职责，扩展实现精化、真实Agent/NDU对照和逐设备验收。Mac/Android历史各11程序/868用例只覆盖有限profile；Windows、全部App、GPU/NPU和完整ARM64自举仍开放。
+
+完整解释、证据边界与逐项验收条件见[V36报告](audit/HIA_ARCHITECTURE_DECISIONS_V36_ZH.md)和[证据索引](audit/evidence/v36/index.json)。历史状态保留于[V35固定版](https://github.com/TrillionniumFoundation/Hepta/blob/866238c54da51ff5e759e06dbe9f5e37f7fcdbc2/docs/CURRENT.md)。不声称40小时已完成、所有blocker已闭合、或候选发布自动部署到设备。

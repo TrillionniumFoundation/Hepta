@@ -1,0 +1,211 @@
+{
+  "schema": "hepta.audit.retained-agent-discovery-public-projection.v1",
+  "scope": "Actual tool-returned retained contracts and bounded artifact reads; not a new worker-execution receipt or deployment of96c2/5ea30.",
+  "originals_private": {
+    "raw_responses_saved": true,
+    "evidence_file": {
+      "bytes": 161240,
+      "sha256": "79aa1b462eb193cd668871bc022695857c94fd93b2c68ad642b12f966f8e0a9d"
+    },
+    "private_host_job_nonce_paths_and_artifact_URIs_omitted": true
+  },
+  "manifest_failure": {
+    "status": "unknown",
+    "code": "HIA_OBSERVATION_UNAVAILABLE",
+    "phase": "initial_publication",
+    "underlying_report": "retained failed job / exit127",
+    "current_interpreter_present": true,
+    "current_interpreter_hash_matches_historical_restore": true,
+    "original_not_relaunched": true
+  },
+  "independent_language_discovery": {
+    "status": "completed",
+    "genuine_language_contract_request": true,
+    "not_a_manifest_retry": true,
+    "retained_catalog_sha256": "61325aadc2fa6740c84037227c9410f5e299267d908cfbbd0be6b05eedfbfbf8",
+    "installation": {
+      "backend_sha256": "929d12c5e99c8df5cc8c138aad7e9d527560b31dd8953126beec0a2920f0febe",
+      "catalog_sha256": "61325aadc2fa6740c84037227c9410f5e299267d908cfbbd0be6b05eedfbfbf8",
+      "worker_sha256": "7f767953145e722f4cf62cbb4e3617fa2f9b388f3940ad926b5bb9a7309ae642"
+    },
+    "whole_current_installation_freshly_executed": false
+  },
+  "complete_artifact_bodies": {
+    "manifest": {
+      "bytes": 7048,
+      "sha256": "d05cf5c78bed8da1cb9486f307097e4a2303780dd76da1c7ee44bafbee08969c",
+      "git_blob": "066bd46ae5f32fb0cdca2e13d824b18d9f1a03f3"
+    },
+    "language_catalog": {
+      "bytes": 12468,
+      "sha256": "1b2680291060df62d51179b38628fbbc9e7a1af30e17990e4e120502af2b5d32",
+      "git_blob": "059df7c60c2de8330ff028416c4e80f678c7db5f"
+    },
+    "backend": {
+      "bytes": 1843,
+      "sha256": "8014880ee9d746896b56ca255831d2722a47cc2a93364eb5a5ef70e4bad6c8ee",
+      "git_blob": "18a4af739b79f0b30cc0fb1a58bedcda7563df02"
+    },
+    "compiler": {
+      "bytes": 514,
+      "sha256": "94bfd4ff8f4710cbbcebcdbec9fc4bc509ddae5e1bf29c22f401dca129bdcc06",
+      "git_blob": "16842f1ebabf3ea796800f4d8dbbcc70d248f6fe"
+    },
+    "macro_policy": {
+      "bytes": 4083,
+      "sha256": "ffd360aa4e0500ba136bca5105348cd96c40951c653b41f36ab267701c93c7c9",
+      "git_blob": "298f9656612111cf93c8aae78caad88eb7021351"
+    },
+    "target": {
+      "bytes": 256,
+      "sha256": "7713a9bb956eb35d0b6f0863918f63687b331f475fa4e2e0917d83f52e609538",
+      "git_blob": "efa6014767a783360f1fc02ef87ee988f776d3a7"
+    }
+  },
+  "language": {
+    "schema": "hepta.hia.program.v8",
+    "word_bits": 64,
+    "instruction_count": 50,
+    "types": [
+      "bool",
+      "buffer",
+      "chain",
+      "i16",
+      "i32",
+      "i64",
+      "i8",
+      "isize",
+      "mutbuf",
+      "readbuf",
+      "u16",
+      "u32",
+      "u64",
+      "u8",
+      "unit",
+      "usize"
+    ],
+    "independent_admission": "hepta.hia_program.verify_program",
+    "not_generated_or_proved": [
+      "CFG ownership algorithm",
+      "interpreter",
+      "LLVM lowering",
+      "machine code"
+    ],
+    "safety_certificate": false
+  },
+  "compiler": {
+    "backend": "hia-direct",
+    "external_assembler": false,
+    "llvm_codegen": false,
+    "implicit_profitability_optimizer": false
+  },
+  "backend": {
+    "profile": "hepta.hia.program.direct-linux-x86_64.v1",
+    "target": "x86_64-unknown-linux-gnu",
+    "external_abi": "integer/bool scalar inputs, at most one scalar/unit result",
+    "object_emission_external_tool": false,
+    "shared_linker": "GNU ld only",
+    "runtime_imports": [
+      "abort",
+      "calloc",
+      "free",
+      "malloc",
+      "memcpy",
+      "memmove",
+      "memset"
+    ],
+    "self_hosted": false,
+    "universal_backend_refinement_proved": false
+  },
+  "target": {
+    "abi": "SysV AMD64 LP64 scalar entries",
+    "features": [
+      "baseline-x86-64"
+    ],
+    "isa": "x86-64",
+    "max_memory_bytes": "4294967296",
+    "min_memory_bytes": "67108864",
+    "operating_system": "Linux",
+    "schema": "hepta.hia.agent.target-profile.v1",
+    "triple": "x86_64-unknown-linux-gnu"
+  },
+  "macro_policy": {
+    "scope": "explicit caller-side macro advice; actual tool owners recheck every operation",
+    "authority": "DENY_ALL",
+    "execution_authorized": false,
+    "mcp_tool_registered": false,
+    "implicit_compiler_optimization": false,
+    "macro_actions": [
+      "adopt",
+      "discover",
+      "emit",
+      "evaluate",
+      "keep_existing",
+      "no_adopt",
+      "propose",
+      "rollback",
+      "stop",
+      "use",
+      "verify"
+    ],
+    "native_profile": {
+      "adapter": "rust/hia-ndu-bridge",
+      "entry_point": "codex_hepta_ndu::evaluate_candidates_with_policy",
+      "input_profile": "hepta.hia.ndu-request.v1",
+      "learned_macro_dynamics": false,
+      "missing_bridge_behavior": "BLOCKED; no substitute evaluator",
+      "recursive_utility_evaluated": false,
+      "source_commit": "d3c2d760eca5065fc966820379c35c6e8d56e855",
+      "utility": "minimize caller-supplied full remaining cost with uncertainty"
+    },
+    "cost_rules": [
+      "charge each disjoint attempt once, including failed/rejected search and unknown completion",
+      "model tokens and elapsed time come from actual provider receipts",
+      "unknown costs remain null and block advice",
+      "continue from returned next_state; original budget is not renewed",
+      "actual future use is distinct from forecast expected invocations",
+      "hia_evaluate v1 ledger is a prefix; model/adoption/use costs require external receipts"
+    ],
+    "qualification": {
+      "arms": [
+        "fixed",
+        "greedy",
+        "ordinary",
+        "ndu"
+      ],
+      "hash_only_assessor": "reported arithmetic only; P1 HOLD until original receipts and task outcomes are independently checked",
+      "legal_no_change_outcomes": [
+        "keep_existing",
+        "stop",
+        "no_adopt"
+      ],
+      "ordinary_baseline": "python tools/hia_agent_macro_policy.py ordinary --input STATE --output ADVICE",
+      "ordinary_profile": "all supplied finite plans, complete robust cost, original wall/token budgets, incumbent wins ties",
+      "requires": "same Agent, original budgets and every registered real task; complete actual costs and downstream use",
+      "successful_ndu_call_is_benefit": false
+    }
+  },
+  "target_original_read": {
+    "initial_hia_read_status": "accepted",
+    "original_status": "succeeded",
+    "exit_code": 0,
+    "stdout_bytes": 1193,
+    "stderr_bytes": 0,
+    "first_stream_read": "transport SSH connection closed; tool classified INVALID_ARGUMENT; no page bytes",
+    "same_original_read_recovered": true,
+    "before_after_terminal_status_identical": true,
+    "request_installation_and_exact_artifact_digest_join_verified": true,
+    "retained_report": {
+      "bytes": 1193,
+      "sha256": "fa9ab653a14eca696f7826f878301e6d933ef9dc39ba738efb8e52b3f4ee18d7",
+      "git_blob": "14a8f2dd782f40a7b99c1cbfabbc104cfa57d7bb"
+    },
+    "hia_read_resubmitted": false
+  },
+  "limits": [
+    "Retained readonly results are not proof of a freshly launched worker or a current release deployment.",
+    "No compilation, native target, adoption, rollback, repair or installation was invoked by these discovery reads.",
+    "The original manifest failure remains an unresolved same-request history; successful distinct language and artifact reads do not rewrite it.",
+    "MCP tooling can supply exact contracts to an unfamiliar Agent; this observation does not prove learning quality or code-generation benefit."
+  ]
+}

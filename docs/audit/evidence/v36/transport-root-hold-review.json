@@ -1,0 +1,52 @@
+{
+  "schema": "hepta.audit.resource-v2-transport-root-hold.v1",
+  "status": "HOLD_QUERY_CLEANUP_IDENTITY_REPAIR_REQUIRED_NO_ACTIVATION",
+  "index": {
+    "git_blob": "eff15ac328c1ddc030c0673fc6572de22e3e6aa1",
+    "bytes": 5757,
+    "sha256": "6acd0fe9b6b4e12d42bbbb5ae260423d9f4b3043a8437ed1c142ab971b5e1ee2"
+  },
+  "bundle": {
+    "git_blob": "e3a22c6b7cafabd40c3201e26f9fab5d9d60f63e",
+    "bytes": 528125,
+    "sha256": "970e2df35a090edfd03e1505f4c19c1746a6a174587c06b545c14da59424d6a1"
+  },
+  "scope": "Root read complete new transport driver and owner admission/lifecycle and original Source19 streams. No product/native execution, environment approval or publication.",
+  "source19": {
+    "executions": 19,
+    "unique": 19,
+    "audit": {
+      "exec_or_system": 0,
+      "mmap": 0,
+      "native_library": 0,
+      "native_symbol": 0,
+      "network": 0,
+      "subprocess": 0
+    },
+    "scope": "Source gates only; no actual Linux process lifecycle qualification"
+  },
+  "lifecycle": {
+    "original_blob": "6f600ab75894859b9840c0311cc8891a67b6c53a",
+    "eleven_declared_lexical_changes": true,
+    "ten_functions_exact_after_declared_renames": true,
+    "old180_guard_unchanged": true,
+    "new_outer_seconds": {
+      "compile": 480,
+      "owned": 120,
+      "cleanup": 3
+    }
+  },
+  "finding": {
+    "path": ".github/scripts/hia_resource_v2_qualification_transport_a6095.py",
+    "function": "git_queries",
+    "problem": "process.wait() reaps the query leader before the finally block signals a saved numeric process-group ID. The original process-group identity is no longer held at those signal operations.",
+    "required_repair": "Retain reliable unreaped identity while cleaning the private query lifecycle, then reap. Keep fixed readonly query scope and original deadlines.",
+    "observation_limit": "Code review finding only; no observed incorrect third-party signal, exploitation, or data loss is claimed."
+  },
+  "open": [
+    "a79 environment failed before interpreter byte acceptance; approved_environment=null.",
+    "This checkpoint admits only old2MiB and96c2; new3MiB method requires explicit versioned successor.",
+    "Original19Source observations do not cover the required new cleanup repair.",
+    "No ref published or qualification launched for this transport checkpoint."
+  ]
+}

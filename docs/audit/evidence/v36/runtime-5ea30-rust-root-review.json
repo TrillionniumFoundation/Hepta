@@ -1,0 +1,649 @@
+{
+  "schema": "hepta.audit.runtime-5ea30-original-rust-ci-root-review.v1",
+  "status": "EXACT_ORIGINAL_RUST_CI_SUCCESS_WITH_RECORDED_SKIPS",
+  "identity": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "commit": "5ea30bebfed30c1f6c59813ea67bae03a77eb837",
+    "run_id": 49228187043,
+    "job_id": 151445521670,
+    "attempt": 1,
+    "created_at": "2026-12-14T06:35:14Z",
+    "updated_at": "2026-12-14T08:31:40Z",
+    "conclusion": "success",
+    "job_conclusion": "success"
+  },
+  "original_log": {
+    "git_blob": "b497db687720bbaadc44bd53d34cab153e703a21",
+    "bytes": 1325670,
+    "sha256": "d2418e143d482092abd1852a9f03b634b42f23c7b2ff6162f2160d805a2e0703",
+    "requested_once": true,
+    "created_and_full_get_equal": true
+  },
+  "job_steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1
+    },
+    {
+      "name": "Checkout exact source HEAD",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "Verify checked-out source identity",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3
+    },
+    {
+      "name": "Install pinned Rust toolchain",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4
+    },
+    {
+      "name": "Local qualification guard regressions",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5
+    },
+    {
+      "name": "Format",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6
+    },
+    {
+      "name": "Check all targets",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7
+    },
+    {
+      "name": "Check all targets without remote filesystem",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8
+    },
+    {
+      "name": "Clippy",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9
+    },
+    {
+      "name": "Clippy without remote filesystem",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 10
+    },
+    {
+      "name": "Install pinned nextest",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 11
+    },
+    {
+      "name": "Install integration test tools",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 12
+    },
+    {
+      "name": "Test in isolated processes",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 13
+    },
+    {
+      "name": "Descriptor-relative file safety",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 14
+    },
+    {
+      "name": "Frozen REA local mapping checks",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 15
+    },
+    {
+      "name": "REA qualification evidence regressions",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 16
+    },
+    {
+      "name": "Control-plane regression",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 17
+    },
+    {
+      "name": "X230 qualification evidence regressions",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 18
+    },
+    {
+      "name": "Unbounded ingress and collector regressions",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 19
+    },
+    {
+      "name": "Test without remote filesystem in isolated processes",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 20
+    },
+    {
+      "name": "Release build",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 21
+    },
+    {
+      "name": "Release JavaScript MCP cancellation and recovery",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 22
+    },
+    {
+      "name": "Retain JavaScript cancellation evidence",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 23
+    },
+    {
+      "name": "Release binary REA parser and Linux syscall-denial smoke",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 24
+    },
+    {
+      "name": "Independent Python ZIP writer to shipped Rust worker static checks",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 25
+    },
+    {
+      "name": "Retain independent static ZIP fixtures and result",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 26
+    },
+    {
+      "name": "Release MCP replies under stderr backpressure",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 27
+    },
+    {
+      "name": "Retain original stderr backpressure evidence",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 28
+    },
+    {
+      "name": "Post Checkout exact source HEAD",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 56
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 57
+    }
+  ],
+  "nextest": {
+    "phases": [
+      {
+        "feature_configuration": "--all-targets --all-features",
+        "passed": 2773,
+        "skipped": 46,
+        "binaries": 20,
+        "seconds": 287.386,
+        "full_pass_records_and_ordinal_summary_joined": true,
+        "distinct_test_names_within_phase": 2773
+      },
+      {
+        "feature_configuration": "--all-targets --no-default-features",
+        "passed": 2728,
+        "skipped": 34,
+        "binaries": 19,
+        "seconds": 282.742,
+        "full_pass_records_and_ordinal_summary_joined": true,
+        "distinct_test_names_within_phase": 2728
+      }
+    ],
+    "test_name_union": 2775,
+    "repeated_names_across_feature_configurations": 2726,
+    "total_executions": 5501,
+    "all_skipped_names_and_reasons_reconstructed": false,
+    "counting_boundary": "Different feature builds overlap; 5501 execution observations are not5501 distinct tests or whole-tool parity."
+  },
+  "python": {
+    "groups": [
+      {
+        "line": 221,
+        "reported": 6,
+        "seconds": 0.002,
+        "terminal": "OK"
+      },
+      {
+        "line": 232,
+        "reported": 6,
+        "seconds": 0.003,
+        "terminal": "OK"
+      },
+      {
+        "line": 243,
+        "reported": 6,
+        "seconds": 0.004,
+        "terminal": "OK"
+      },
+      {
+        "line": 281,
+        "reported": 33,
+        "seconds": 5.443,
+        "terminal": "OK"
+      },
+      {
+        "line": 297,
+        "reported": 11,
+        "seconds": 0.505,
+        "terminal": "OK"
+      },
+      {
+        "line": 4864,
+        "reported": 9,
+        "seconds": 0.675,
+        "terminal": "OK"
+      },
+      {
+        "line": 4907,
+        "reported": 29,
+        "seconds": 0.147,
+        "terminal": "OK"
+      },
+      {
+        "line": 5283,
+        "reported": 362,
+        "seconds": 8.678,
+        "terminal": "OK"
+      },
+      {
+        "line": 5340,
+        "reported": 29,
+        "seconds": 31.634,
+        "terminal": "OK"
+      },
+      {
+        "line": 5345,
+        "reported": 10,
+        "seconds": 1.506,
+        "terminal": "OK"
+      },
+      {
+        "line": 5374,
+        "reported": 24,
+        "seconds": 0.233,
+        "terminal": "OK"
+      },
+      {
+        "line": 5394,
+        "reported": 15,
+        "seconds": 0.155,
+        "terminal": "OK"
+      },
+      {
+        "line": 5413,
+        "reported": 14,
+        "seconds": 1.677,
+        "terminal": "OK"
+      },
+      {
+        "line": 5433,
+        "reported": 15,
+        "seconds": 0.09,
+        "terminal": "OK"
+      },
+      {
+        "line": 5446,
+        "reported": 8,
+        "seconds": 0.036,
+        "terminal": "OK"
+      },
+      {
+        "line": 5469,
+        "reported": 18,
+        "seconds": 0.052,
+        "terminal": "OK"
+      },
+      {
+        "line": 5474,
+        "reported": 19,
+        "seconds": 0.949,
+        "terminal": "OK"
+      },
+      {
+        "line": 5510,
+        "reported": 31,
+        "seconds": 10.218,
+        "terminal": "OK"
+      },
+      {
+        "line": 5515,
+        "reported": 29,
+        "seconds": 18.166,
+        "terminal": "OK"
+      },
+      {
+        "line": 5520,
+        "reported": 21,
+        "seconds": 3.186,
+        "terminal": "OK"
+      },
+      {
+        "line": 5542,
+        "reported": 17,
+        "seconds": 8.703,
+        "terminal": "OK"
+      },
+      {
+        "line": 5547,
+        "reported": 22,
+        "seconds": 0.272,
+        "terminal": "OK"
+      },
+      {
+        "line": 5552,
+        "reported": 15,
+        "seconds": 0.162,
+        "terminal": "OK"
+      },
+      {
+        "line": 5557,
+        "reported": 33,
+        "seconds": 0.08,
+        "terminal": "OK"
+      },
+      {
+        "line": 5628,
+        "reported": 57,
+        "seconds": 4.189,
+        "terminal": "OK"
+      },
+      {
+        "line": 5639,
+        "reported": 6,
+        "seconds": 0.012,
+        "terminal": "OK"
+      },
+      {
+        "line": 5679,
+        "reported": 35,
+        "seconds": 0.934,
+        "terminal": "OK"
+      },
+      {
+        "line": 5698,
+        "reported": 19,
+        "seconds": 1.368,
+        "terminal": "OK"
+      },
+      {
+        "line": 5719,
+        "reported": 16,
+        "seconds": 9.415,
+        "terminal": "OK"
+      },
+      {
+        "line": 5724,
+        "reported": 4,
+        "seconds": 2.179,
+        "terminal": "OK"
+      },
+      {
+        "line": 5729,
+        "reported": 17,
+        "seconds": 2.943,
+        "terminal": "OK (skipped=1)"
+      },
+      {
+        "line": 5734,
+        "reported": 5,
+        "seconds": 0.042,
+        "terminal": "OK"
+      },
+      {
+        "line": 5739,
+        "reported": 2,
+        "seconds": 0.005,
+        "terminal": "OK"
+      },
+      {
+        "line": 5744,
+        "reported": 5,
+        "seconds": 0.521,
+        "terminal": "OK"
+      }
+    ],
+    "reported_executions": 948,
+    "reported_skips": 1,
+    "all_terminals_ok": true,
+    "unique_ids_claimed": false,
+    "reason": "Some original Python suites print dots only; the strict verbose-ID parser refused0/9 and was not weakened or treated as proof of unique IDs.",
+    "strict_verbose_parser_observation": "Error: Unittest count mismatch 0/9"
+  },
+  "selected_original_json": [
+    {
+      "line": 4910,
+      "record": {
+        "by_family": {
+          "adb": {
+            "qualified_tools": 0,
+            "upstream_tools": 24
+          },
+          "android": {
+            "qualified_tools": 0,
+            "upstream_tools": 5
+          },
+          "apktool": {
+            "qualified_tools": 0,
+            "upstream_tools": 2
+          },
+          "application": {
+            "qualified_tools": 0,
+            "upstream_tools": 18
+          },
+          "artifact": {
+            "qualified_tools": 0,
+            "upstream_tools": 23
+          },
+          "browser": {
+            "qualified_tools": 0,
+            "upstream_tools": 12
+          },
+          "direct": {
+            "qualified_tools": 0,
+            "upstream_tools": 41
+          },
+          "electron": {
+            "qualified_tools": 0,
+            "upstream_tools": 6
+          },
+          "enhanced": {
+            "qualified_tools": 0,
+            "upstream_tools": 15
+          },
+          "firmware": {
+            "qualified_tools": 0,
+            "upstream_tools": 2
+          },
+          "flutter": {
+            "qualified_tools": 0,
+            "upstream_tools": 2
+          },
+          "frida": {
+            "qualified_tools": 0,
+            "upstream_tools": 9
+          },
+          "javascript-runtime": {
+            "qualified_tools": 0,
+            "upstream_tools": 2
+          },
+          "jeb": {
+            "qualified_tools": 0,
+            "upstream_tools": 4
+          },
+          "managed": {
+            "qualified_tools": 0,
+            "upstream_tools": 7
+          },
+          "native": {
+            "qualified_tools": 0,
+            "upstream_tools": 32
+          },
+          "pcap": {
+            "qualified_tools": 0,
+            "upstream_tools": 2
+          },
+          "session": {
+            "qualified_tools": 0,
+            "upstream_tools": 23
+          }
+        },
+        "families": 18,
+        "implementation_counts": {
+          "absent": 187,
+          "partial_operation": 23,
+          "related_facility": 19
+        },
+        "mapping_check": "PASS",
+        "native_interfaces": 37,
+        "open_tools": 229,
+        "parity_gate": "OPEN",
+        "published_tools": 229,
+        "qualified_tools": 0,
+        "raw_reference_authenticity": "NOT_REVERIFIED"
+      }
+    },
+    {
+      "line": 8877,
+      "record": {
+        "phase": "runtime_copy_verified",
+        "unix_ns": 1797237091813203700,
+        "monotonic_ns": 5504407492738,
+        "sha256": "18021397bd0492c3df6bb3da223add7492b38a3bbc96060338d235a07e4d15a1"
+      }
+    },
+    {
+      "line": 8878,
+      "record": {
+        "phase": "baseline_mcp_worker_succeeded",
+        "unix_ns": 1797237091908711000,
+        "monotonic_ns": 5504502999144,
+        "owner_pid": 84829
+      }
+    },
+    {
+      "line": 8879,
+      "record": {
+        "phase": "owned_worker_sigstop_confirmed",
+        "unix_ns": 1797237091923207000,
+        "monotonic_ns": 5504517495060,
+        "worker_pid": 84841,
+        "worker_start_ticks": 550451
+      }
+    },
+    {
+      "line": 8880,
+      "record": {
+        "phase": "cancellation_observed",
+        "unix_ns": 1797237091944532700,
+        "monotonic_ns": 5504538820736,
+        "passed": true,
+        "elapsed_seconds": 0.021288497
+      }
+    },
+    {
+      "line": 8881,
+      "record": {
+        "phase": "same_owner_recovery_succeeded",
+        "unix_ns": 1797237091955199000,
+        "monotonic_ns": 5504549487132
+      }
+    },
+    {
+      "line": 8882,
+      "record": {
+        "qualified": true,
+        "qualification": "/home/runner/work/_temp/rea-javascript-cancellation/qualification.json",
+        "qualification_sha256": "6e08bc88d54741ec699db37bcd630e389817c13d4b502992492d81e8af88e2cf",
+        "cleanup": {
+          "worker_present_before_harness_cleanup": false,
+          "manual_worker_sigkill_sent": false,
+          "worker_proc_absent_before_parent_close": true,
+          "parent_alive_before_close": true,
+          "owner_children_before_close": [],
+          "parent": {
+            "owner_pid": 84829,
+            "shutdown": "stdin_eof",
+            "exit_code": 0,
+            "owner_reaped": true,
+            "reader_threads_joined": true,
+            "reader_errors": []
+          },
+          "observed_worker_absent_at_end": true
+        }
+      }
+    },
+    {
+      "line": 9066,
+      "record": {
+        "report": "/home/runner/work/_temp/mcp-diagnostic-backpressure/report.json",
+        "bytes": 5613,
+        "sha256": "11351f2742f8b9887949ba37fad3dc5f6f900e387a0e1c381346d744ae820008",
+        "status": "PASS",
+        "all_replies_before_stderr_release": true,
+        "source_commit": "5ea30bebfed30c1f6c59813ea67bae03a77eb837",
+        "image_sha256": "18021397bd0492c3df6bb3da223add7492b38a3bbc96060338d235a07e4d15a1",
+        "case_summary": [
+          {
+            "trace_enabled": false,
+            "before_release_elapsed_ns": 69345467,
+            "after_release_elapsed_ns": 149439,
+            "actual_audit_trace_seen": false,
+            "dispatch_refused": true,
+            "returncode": 0,
+            "error": null
+          },
+          {
+            "trace_enabled": true,
+            "before_release_elapsed_ns": 70097108,
+            "after_release_elapsed_ns": 74529,
+            "actual_audit_trace_seen": true,
+            "dispatch_refused": true,
+            "returncode": 0,
+            "error": null
+          }
+        ]
+      }
+    }
+  ],
+  "interpretation": [
+    "Original fmt, checks and clippy in both feature configurations, isolated nextest phases, release build and release integration steps completed successfully.",
+    "The release JavaScript cancellation record observes recovery under the same owner with cleanup; stderr backpressure record reports replies before stderr release in both trace configurations.",
+    "These are original log-level observations. Full uploaded artifacts were not downloaded or independently audited here.",
+    "REA frozen mapping PASS still explicitly has parity_gate OPEN, qualified_tools0 and raw_reference_authenticity NOT_REVERIFIED; CI success does not close all upstream parity.",
+    "The original independent5ea30 HIA MCP workflow remains CANCELLED despite functional success. This Rust run does not overwrite that job.",
+    "6c327 diagnostics and81f59 MCP changes have distinct queued runs; no result is inherited."
+  ]
+}

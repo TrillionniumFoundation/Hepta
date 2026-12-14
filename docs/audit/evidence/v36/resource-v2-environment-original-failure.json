@@ -1,0 +1,87 @@
+{
+  "schema": "hepta-runtime.audit.environment-a79-original-failure-root-review.v1",
+  "status": "ORIGINAL_ENVIRONMENT_PROBE_REFUSED_TOOL_CUSTODY",
+  "commit": "a79dc48109635937960245ea94a4e00dd1bc9b57",
+  "run": 49234911654,
+  "job": 151467352503,
+  "attempt": 1,
+  "original_log": {
+    "bytes": 36636,
+    "sha256": "c881b81ef43e129efa258d53f27678d1e6cdf4ad4258cdffc5e5d433a44c368a",
+    "git_blob": "5f45822171e706b81b495930e988a765f5f1f61a"
+  },
+  "original_log_requested_once": true,
+  "artifact_downloaded_once": true,
+  "artifact_evidence": {
+    "bytes": 9056,
+    "sha256": "5791b42f705f550f062da0cd667e4be88edc4224a379145b1e9ba9b27aa63dd1",
+    "git_blob": "fa02c30b5c3419d60defbed2f9222a2bf94fda81"
+  },
+  "source_controls": {
+    "actual_python": "3.14.10",
+    "tests": 10,
+    "unittest_seconds": 0.019,
+    "errors": 0,
+    "failures": 0,
+    "skips": 0,
+    "audit_counts_all_zero": true
+  },
+  "failure": {
+    "already_written_records_retained": true,
+    "approved_environment": null,
+    "automatic_retry": false,
+    "exception_type": "FileObservationError",
+    "message": "observed file refused by unchanged custody/extent guard",
+    "observed_file_refusal": {
+      "accepted_sha256": null,
+      "bytes": 17752,
+      "canonical_path": "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python3.14",
+      "failed_conditions": [
+        "group_or_other_writable"
+      ],
+      "file_body_read": false,
+      "file_type": 32768,
+      "gid": 1000,
+      "identity_accepted": false,
+      "maximum_bytes": 67108864,
+      "mode": 511,
+      "nlink": 1,
+      "requested_path": "/home/runner/work/_temp/hia-resource-v2-environment-a6095-49234911654-1/venv/bin/python",
+      "uid": 1001
+    },
+    "observed_partial": {
+      "context": {
+        "controller_commit": "a79dc48109635937960245ea94a4e00dd1bc9b57",
+        "ref": "refs/heads/qualification/hia-resource-v2-a6095",
+        "run_attempt": 1,
+        "run_id": "49234911654"
+      },
+      "observer": {
+        "bytes": 35842,
+        "git_blob": "3d65805012ce39f637cc0294f78ae1aa201fbf1b",
+        "sha256": "c65d0045f05f82c187eaf3bf75ab931c4cd16fe86a6a52bb15b50939e42ab07c"
+      },
+      "policy": {
+        "bytes": 665,
+        "git_blob": "fa79e0374283dd1aea9fc2d3aa796106bc73dda6",
+        "sha256": "001510f58db274a566c731aaf048e547c78b4ed57a4af66428b7358e3cd9cae1"
+      }
+    },
+    "qualification": false,
+    "schema": "hepta.audit.resource-v2-gha-environment-failure.v1",
+    "status": "FAILED"
+  },
+  "root_interpretation": {
+    "first_refused_identity": "actual Python executable symlink target",
+    "mode_octal": "0777",
+    "reason": "group_or_other_writable",
+    "executable_body_read": false,
+    "executable_digest_accepted": false,
+    "sixteen_tool_queries_begun": false,
+    "approved_environment": null,
+    "HIA_native_target_execution": false,
+    "execution_qualification": false,
+    "custody_guard_not_weakened": true,
+    "original_records_preserved": true
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "schema": "hepta.audit.resource-v2-qualification-transport-interface.v1",
+  "status": "DISABLED_SOURCE_REVIEW_ONLY",
+  "source": {
+    "commit": "96c2c0279c2390e3c3d67d52ac36b7d648a289d6",
+    "tree": "839cfc87b7d5bbc8f28bfb975df7167ac28e6626",
+    "files": 3377,
+    "bytes": 91439731,
+    "source_map": {
+      "bytes": 933808,
+      "git_blob": "11742e6fabe09e783180b2aea02b45e4c47c326a",
+      "sha256": "8c96074c0874864f5e2d15998989aed2803495acdc813b14a9d244ed65910dae"
+    }
+  },
+  "controller": {
+    "checkpoint_parent": "a79dc48109635937960245ea94a4e00dd1bc9b57",
+    "checkpoint_tree": "ed772694bd5246d7c6cbdf031a832c4043862999",
+    "future_commit": null,
+    "future_run": null,
+    "future_job": null,
+    "workflow_owned_by": "runtime_agent_audit",
+    "environment_repair_successor_requires_explicit_new_identity_delta": true
+  },
+  "files": {
+    ".github/scripts/hia_resource_v2_qualification_transport_a6095.py": {
+      "bytes": 52587,
+      "sha256": "b682b869ef233ffe96326d95cf976555ed3adbf472419eecdc99577dd9924926",
+      "git_blob": "f8d0808c2aad6a785491dc9eddfbf828b2b4575c"
+    },
+    ".github/scripts/hia_resource_v2_transport_owner_a6095.py": {
+      "bytes": 23873,
+      "sha256": "5997408210df1ff181b3f6ca774ff5b73f605959d7fc35d4b8415d9378c6d451",
+      "git_blob": "21dee6520adb76713e5c9cf02ea8522fb38e0a85"
+    },
+    ".github/scripts/test_hia_resource_v2_qualification_transport_a6095.py": {
+      "bytes": 31544,
+      "sha256": "092e5cb296013e0b66721fe2cd4f44af4f589db4cdb4a0186f58caaa67dc82cf",
+      "git_blob": "e02c2424d33d6aa00e70847bfce7848fa4883c21"
+    },
+    ".github/scripts/hia_resource_v2_qualification_policy_a6095.json": {
+      "bytes": 2588,
+      "sha256": "71a9e585e0ec43f09984544bc9ae3f59370bee0159a4a0039142b9b08f5e2893",
+      "git_blob": "53417734b533b361d1550032d9062760b3eeac81"
+    },
+    ".github/scripts/qualify_resource_v2_public_a6095.py": {
+      "bytes": 63702,
+      "sha256": "6787a04ea496861d281088a047c9aa5d760bde9f27ed88cd4ccbc20d58a3aff7",
+      "git_blob": "693fd0959ea57ecf9d7e38550a0a8baced3ca417"
+    },
+    ".github/scripts/hia_resource_v2_public_plan_a6095.json": {
+      "bytes": 9716,
+      "sha256": "cdcf138ce30ab0ca8ef852809bc9fe8ad11c415c4052a9c0138773de0dab03ea",
+      "git_blob": "5c2b467c79462f6fa1204a6f7a0d242bdd80f507"
+    },
+    ".github/scripts/hia_resource_v2_source_map_a6095.json": {
+      "bytes": 933808,
+      "sha256": "8c96074c0874864f5e2d15998989aed2803495acdc813b14a9d244ed65910dae",
+      "git_blob": "11742e6fabe09e783180b2aea02b45e4c47c326a"
+    }
+  },
+  "source_command": [
+    "<private-python>",
+    "-I",
+    "-B",
+    "<controller>/.github/scripts/test_hia_resource_v2_qualification_transport_a6095.py",
+    "--source-controls"
+  ],
+  "source_control_count": 19,
+  "source_outer_seconds": 60,
+  "source_cleanup_seconds": 3,
+  "transport_argv": [
+    "<private-python>",
+    "-I",
+    "-B",
+    "<controller>/.github/scripts/hia_resource_v2_qualification_transport_a6095.py",
+    "--policy",
+    "<controller>/.github/scripts/hia_resource_v2_qualification_policy_a6095.json",
+    "--policy-sha256",
+    "<reviewed literal SHA256>",
+    "--transport-sha256",
+    "<reviewed literal SHA256>",
+    "--source",
+    "<separate Hepta96c2 checkout>",
+    "--task-root",
+    "<private job root>/evidence",
+    "--method",
+    "<controller>/.github/scripts/qualify_resource_v2_public_a6095.py",
+    "--method-plan",
+    "<controller>/.github/scripts/hia_resource_v2_public_plan_a6095.json",
+    "--source-map",
+    "<controller>/.github/scripts/hia_resource_v2_source_map_a6095.json",
+    "--transport-owner",
+    "<controller>/.github/scripts/hia_resource_v2_transport_owner_a6095.py",
+    "--controller-commit",
+    "<actual github.sha>",
+    "--run-id",
+    "<actual github.run_id>",
+    "--run-attempt",
+    "1",
+    "--ref",
+    "refs/heads/qualification/hia-resource-v2-a6095"
+  ],
+  "environment": {
+    "keys": [
+      "PATH",
+      "HOME",
+      "TMPDIR",
+      "LANG",
+      "LC_ALL",
+      "PYTHONDONTWRITEBYTECODE"
+    ],
+    "PATH": "/usr/bin:/bin",
+    "HOME": "<private job root>/home",
+    "TMPDIR": "<private job root>/tmp",
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "venv_outside_evidence": true,
+    "source_not_pip_installed": true,
+    "approved_environment": null
+  },
+  "limits": {
+    "compile_seconds": 480,
+    "owned_seconds": 120,
+    "cleanup_seconds": 3,
+    "preflight_seconds": 60,
+    "post_readback_seconds": 30,
+    "query_seconds": 5,
+    "query_cleanup_seconds": 3,
+    "query_stream_bytes": 65536,
+    "result_bytes": 4194304,
+    "phase_stream_bytes": 16777216,
+    "supervisor_stream_bytes": 1048576,
+    "observed_file_bytes": 67108864,
+    "aggregate_identity_bytes": 268435456,
+    "workflow_minutes": 20
+  },
+  "inner_limits_unchanged": {
+    "aggregate_region_bytes": 2097152,
+    "cleanup_seconds": 3,
+    "cold_qualification_seconds": 180,
+    "compile_phase_admission_seconds": 420,
+    "compiler_child_seconds": 20,
+    "loadable_image_bytes": 1048576,
+    "owner_build_seconds": 180,
+    "per_region_bytes": 1048576,
+    "post_readback_seconds": 30,
+    "target_qualification_seconds": 2
+  },
+  "same_job": true,
+  "task_root_must_not_exist": true,
+  "task_parent_and_home_tmp_must_be_owned_0700": true,
+  "phase_directories": [
+    "evidence/transport/compile",
+    "evidence/transport/owned"
+  ],
+  "method_directory": "evidence/product-task",
+  "upload_only": "<private job root>/evidence/",
+  "exact_transport_outputs": [
+    "inputs/*.original",
+    "environment-before.json",
+    "environment-after.json",
+    "source-before.json",
+    "source-after.json",
+    "source-authority.json",
+    "compile-gate.json",
+    "transport-result.json",
+    "transport-failure.json",
+    "post-readback-failure.json",
+    "queries/<five-labels>[-after].{json,stdout,stderr}",
+    "transport/{compile,owned}/{phase}.{stdout,stderr,owner.json,owner.json.request.json,owner.json.stdout.log,owner.json.stderr.log}",
+    "transport/{compile,owned}/owner-return.json"
+  ],
+  "original_method_outputs_preserved_recursively": "product-task/",
+  "artifact_total_bytes": null,
+  "artifact_member_count": null,
+  "artifact_sha256": null,
+  "artifact_note": "Per-file read/acceptance limits are fixed. The complete future artifact size/member inventory is not yet observed; do not assume old 5MiB/128-member readers apply.",
+  "activation_requirements": [
+    "Actual successful separately reviewed environment observation and Root review pins",
+    "Explicit fixed new environment-controller/sole-parent identity delta after environment repair",
+    "Preapproved actual 3.14.10 executable bytes/SHA and complete observed tools/prerequisites/package metadata pins",
+    "Versioned method plan binding those actual pins and only the reviewed method activation boolean",
+    "Explicit transport-owner activation boolean plus synchronized fixed policy hashes",
+    "Policy enabled plus approved_environment; workflow explicit guard and literal content hashes"
+  ],
+  "activation_forbidden": [
+    "Auto-approve runtime-observed hashes",
+    "Run the old a79 environment observer under a new controller SHA",
+    "Reuse old c626/B0 as new-source qualification",
+    "Change the product owner's180-second admission",
+    "Raise target2seconds or2MiB aggregate after NO_SPACE",
+    "Carry old3.14.4 plan into hosted qualification"
+  ],
+  "current_execution": {
+    "source_controls_only": true,
+    "product_child_launches": 0,
+    "native_image_loads": 0,
+    "native_compiler_or_target_runs": 0,
+    "h_calls": 0,
+    "actions_calls": 0,
+    "refs_written": 0,
+    "source_controls": {
+      "count": 19,
+      "final_version": "R4",
+      "stdout": {
+        "bytes": 4601,
+        "sha256": "de0d491bb853420988915158ae4f0656d9bd698c734097661da539b3f5220fca",
+        "git_blob": "b7fd3d892d1b9ee547f860ee9902922f89f36c56",
+        "created": true,
+        "full_get_equal": true
+      },
+      "stderr": {
+        "bytes": 3324,
+        "sha256": "79eb61a565cb9bf7576a4d0601d4c1d147cfbdd986f5e58fad735bad2ed47e8d",
+        "git_blob": "2c7c956f661603b19a68c2a34b9fe0f5746158f4",
+        "created": true,
+        "full_get_equal": true
+      },
+      "outer": {
+        "bytes": 2115,
+        "sha256": "f1d52db6c0695327370edc9f72b08498febbf279b122eab92a99c005f8250e73",
+        "git_blob": "b1b5ac8674d12ea8ff67f1ee25f1973be7c1e006",
+        "created": true,
+        "full_get_equal": true
+      }
+    }
+  },
+  "capacity": {
+    "per_region": 1048576,
+    "aggregate": 2097152,
+    "full_input": 466227,
+    "workspace": 1048576,
+    "output": 582349,
+    "Root_reported_other_96c2_B3_bytes": 673413,
+    "deficit_if_fresh_oracle_same": 91064,
+    "method_fresh_oracle": null,
+    "qualification": false,
+    "separate_3MiB_profile_not_included": true
+  },
+  "environment_observation_current_status": "a79 failed before body trust / all sixteen queries; not usable for qualification approval",
+  "outer_owner_fixed_method_scope": {
+    "enabled_method_sha256": "9eb9119ba3a8177eaf843ea30919b11f61710a2672e429f97905f128d3d943a8",
+    "new_method_requires_explicit_versioned_source_and_policy": true
+  }
+}
