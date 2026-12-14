@@ -1,0 +1,325 @@
+{
+  "Native_execution": false,
+  "all_parent_until_report_cpu_ns": 3059803793,
+  "all_parent_until_report_wall_ns": 5362344832,
+  "archive_after": {
+    "bytes": 66599632,
+    "git_blob": "ef6176d3f6208210d9e2b5e197ee1072a3a32461",
+    "sha256": "2e0e1eee2c717fc51937c8127366f8d8362f7bcdee1c9c849c491583dfcc8773"
+  },
+  "archive_before": {
+    "bytes": 66599632,
+    "git_blob": "ef6176d3f6208210d9e2b5e197ee1072a3a32461",
+    "sha256": "2e0e1eee2c717fc51937c8127366f8d8362f7bcdee1c9c849c491583dfcc8773"
+  },
+  "input": {
+    "bytes": 1161321,
+    "git_blob": "7ac3a36ac801ab52db429d32ada8cee41100d783",
+    "sha256": "835f346379a6f49b0b438dc41360c8aa2036e469f28c49647d47cc3fe73d1240"
+  },
+  "interpretation": "one ordered Python Source observation; no general speedup, native or 2s qualification",
+  "method": {
+    "bytes": 28819,
+    "git_blob": "d958726c59f437df9136a4b6f5621d5f2b8e6357",
+    "sha256": "1166d44b985496ac63340659894df5e6d8e18416d4470491a1bb87a897b1fa2d"
+  },
+  "performance_qualification": false,
+  "plan": {
+    "bytes": 1759,
+    "git_blob": "e4107e2fedc05f701ef47088b30554535477bd4c",
+    "sha256": "9d47b07e08f4e0d80063fb680976594121778a3a2461c040c1a5257f628e08c1"
+  },
+  "post_seconds": 0.961180558995693,
+  "preparation_observations": {
+    "after_source_after": {
+      "cpu_ns": 222898152,
+      "wall_ns": 222953036
+    },
+    "after_source_before": {
+      "cpu_ns": 505054310,
+      "wall_ns": 505078918
+    },
+    "before_source_after": {
+      "cpu_ns": 230174672,
+      "wall_ns": 230198346
+    },
+    "before_source_before": {
+      "cpu_ns": 550167277,
+      "wall_ns": 550643795
+    },
+    "original_archive_and_input_prepare": {
+      "cpu_ns": 837891631,
+      "wall_ns": 840797510
+    },
+    "runtime_before": {
+      "cpu_ns": 121658157,
+      "wall_ns": 121661196
+    }
+  },
+  "runtime_after": {
+    "bytes": 31028464,
+    "git_blob": "07612358998088aeb2052c773a6ffbe55ef5a764",
+    "path": "<private-python-executable>",
+    "sha256": "23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5",
+    "version": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "version_info": [
+      3,
+      12,
+      16,
+      "final",
+      0
+    ]
+  },
+  "runtime_before": {
+    "bytes": 31028464,
+    "git_blob": "07612358998088aeb2052c773a6ffbe55ef5a764",
+    "path": "<private-python-executable>",
+    "sha256": "23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5",
+    "version": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "version_info": [
+      3,
+      12,
+      16,
+      "final",
+      0
+    ]
+  },
+  "schema": "hia.bounded-json-ascii-cost-method.v1",
+  "status": "ONE_PAIR_SOURCE_BYTES_EQUAL",
+  "variants": {
+    "after": {
+      "complete_expected_bytes_equal": true,
+      "observations": {
+        "JSON_decode": {
+          "cpu_ns": 27892373,
+          "wall_ns": 27887779
+        },
+        "first_bounded_json_wire": {
+          "cpu_ns": 339747723,
+          "wall_ns": 340134509
+        },
+        "full_compare_hash_and_save": {
+          "cpu_ns": 3386456,
+          "wall_ns": 3383395
+        },
+        "input_after_check": {
+          "cpu_ns": 3661112,
+          "wall_ns": 3658446
+        },
+        "input_read_and_pin": {
+          "cpu_ns": 4732899,
+          "wall_ns": 4729805
+        },
+        "product_and_ctypes_import": {
+          "cpu_ns": 29089703,
+          "wall_ns": 29087214
+        },
+        "runtime_after_check": {
+          "cpu_ns": 70124729,
+          "wall_ns": 70132566
+        },
+        "runtime_before_check": {
+          "cpu_ns": 112498549,
+          "wall_ns": 112743786
+        },
+        "script_bootstrap": {
+          "cpu_ns": 26120418,
+          "wall_ns": 26136228
+        },
+        "source_after_check": {
+          "cpu_ns": 238080857,
+          "wall_ns": 238076011
+        },
+        "source_before_check": {
+          "cpu_ns": 268746121,
+          "wall_ns": 269490962
+        }
+      },
+      "outer": {
+        "Native_execution": false,
+        "all_child_system_cpu_seconds": 0.23843999999999999,
+        "all_child_user_cpu_seconds": 0.937794,
+        "argv": [
+          "<private-python-executable>",
+          "-I",
+          "-B",
+          "<private-method-root>/observe_bounded_json_cost.py",
+          "--child",
+          "after",
+          "--plan",
+          "<private-preparation-root>/cost-plan.active.json",
+          "--plan-sha256",
+          "9d47b07e08f4e0d80063fb680976594121778a3a2461c040c1a5257f628e08c1",
+          "--source",
+          "<private-after-source>",
+          "--source-map",
+          "<private-after-map>",
+          "--input",
+          "<private-output-root>/workspace-original.json",
+          "--runtime-sha256",
+          "23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5",
+          "--output",
+          "<private-output-root>/after"
+        ],
+        "cleanup": {
+          "ECHILD": true,
+          "leader_reaped": true,
+          "signal_before_reap": true
+        },
+        "cwd": "<private-after-source>",
+        "env": {
+          "LANG": "C.UTF-8",
+          "LC_ALL": "C.UTF-8",
+          "PATH": "/usr/bin:/bin",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONNOUSERSITE": "1",
+          "TZ": "UTC"
+        },
+        "error": null,
+        "outer_lifetime_wall_ns": 1182663235,
+        "returncode": 0,
+        "stderr": {
+          "bytes": 0,
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 183,
+          "git_blob": "2dfc7a384d6dc6db2c92a1ce12583a9acde4ed56",
+          "sha256": "08425b61060bc5ef4d3d10eaa799403a9c85af92e2ce2657f826aaf5d167237c"
+        },
+        "waitid": {
+          "si_code": 1,
+          "si_status": 0
+        }
+      },
+      "result": {
+        "bytes": 3478,
+        "git_blob": "5c5d0ca6c2a4c0484b86d5f4bd065287b761b0f5",
+        "sha256": "4716526155899721f46baa518aab7f0ba17fd7f67192adf844dfb5e75617c3cb"
+      },
+      "terminal": {
+        "bytes": 414,
+        "git_blob": "1a8777447ac16970829d6f596aa254ebe1e75c5d",
+        "sha256": "5284ad982a2bd6f8d3d6e4124ac88c931fe867f22168c0ec077cb2602f9c3b06"
+      }
+    },
+    "before": {
+      "complete_expected_bytes_equal": true,
+      "observations": {
+        "JSON_decode": {
+          "cpu_ns": 18849302,
+          "wall_ns": 18876373
+        },
+        "first_bounded_json_wire": {
+          "cpu_ns": 349381491,
+          "wall_ns": 349924866
+        },
+        "full_compare_hash_and_save": {
+          "cpu_ns": 3243444,
+          "wall_ns": 3241122
+        },
+        "input_after_check": {
+          "cpu_ns": 3296289,
+          "wall_ns": 3292562
+        },
+        "input_read_and_pin": {
+          "cpu_ns": 2795781,
+          "wall_ns": 2793479
+        },
+        "product_and_ctypes_import": {
+          "cpu_ns": 11289362,
+          "wall_ns": 11287041
+        },
+        "runtime_after_check": {
+          "cpu_ns": 73885362,
+          "wall_ns": 73863610
+        },
+        "runtime_before_check": {
+          "cpu_ns": 90097566,
+          "wall_ns": 90985792
+        },
+        "script_bootstrap": {
+          "cpu_ns": 28664612,
+          "wall_ns": 28664620
+        },
+        "source_after_check": {
+          "cpu_ns": 251302945,
+          "wall_ns": 251288792
+        },
+        "source_before_check": {
+          "cpu_ns": 258148299,
+          "wall_ns": 260459397
+        }
+      },
+      "outer": {
+        "Native_execution": false,
+        "all_child_system_cpu_seconds": 0.17889499999999997,
+        "all_child_user_cpu_seconds": 0.969349,
+        "argv": [
+          "<private-python-executable>",
+          "-I",
+          "-B",
+          "<private-method-root>/observe_bounded_json_cost.py",
+          "--child",
+          "before",
+          "--plan",
+          "<private-preparation-root>/cost-plan.active.json",
+          "--plan-sha256",
+          "9d47b07e08f4e0d80063fb680976594121778a3a2461c040c1a5257f628e08c1",
+          "--source",
+          "<private-before-source>",
+          "--source-map",
+          "<private-before-map-root>/before-map.json",
+          "--input",
+          "<private-output-root>/workspace-original.json",
+          "--runtime-sha256",
+          "23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5",
+          "--output",
+          "<private-output-root>/before"
+        ],
+        "cleanup": {
+          "ECHILD": true,
+          "leader_reaped": true,
+          "signal_before_reap": true
+        },
+        "cwd": "<private-before-source>",
+        "env": {
+          "LANG": "C.UTF-8",
+          "LC_ALL": "C.UTF-8",
+          "PATH": "/usr/bin:/bin",
+          "PYTHONDONTWRITEBYTECODE": "1",
+          "PYTHONNOUSERSITE": "1",
+          "TZ": "UTC"
+        },
+        "error": null,
+        "outer_lifetime_wall_ns": 1156632007,
+        "returncode": 0,
+        "stderr": {
+          "bytes": 0,
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout": {
+          "bytes": 184,
+          "git_blob": "9b850592afa1bc5d689d04d156bfcc5490911257",
+          "sha256": "b5a9a757dfc3a9bc2f9f47194abd1315ad4e8a251b3110ef5c5e92e537c1bb2c"
+        },
+        "waitid": {
+          "si_code": 1,
+          "si_status": 0
+        }
+      },
+      "result": {
+        "bytes": 3477,
+        "git_blob": "9e99d068ae69cb87e3d9e9eeb1569ee451284378",
+        "sha256": "b54703e83ca71b0a0d3983384b5388bad4c0d65fdf6b5b0c62b8594cc082462e"
+      },
+      "terminal": {
+        "bytes": 415,
+        "git_blob": "d6b492c21d22032c6e751252bf02dc583d7d4150",
+        "sha256": "c77fa396443b28408d68f535a21e115fefc70bbbefc827a7b7e7cb5290dcbed0"
+      }
+    }
+  }
+}

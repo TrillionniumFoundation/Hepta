@@ -2,9 +2,11 @@
 
 **结论：HIA 已具有独立语言语义、直接机器码路径和有实际证据的限定自举；“整套 Core 已完全自托管”“全语言绝对安全”“全局性能超过 Rust/C++”“一份代码已经覆盖全部局域网设备”仍未成立。** 本版把已执行结果、已发布源码、静态审阅和后续目标分开记录。整体状态为 **OPEN**。
 
-本轮已把主线兼容、原生日志派生指纹修复和Agent源码桥接合并发布为 [Hepta 7db65ac5](https://github.com/TrillionniumFoundation/Hepta/commit/7db65ac526edbeb1a30720551b4212eb98ac0c8d)。同一完整源码的47项本地Source测试、两个原生成检查及两轮10条正式生成命令全部通过；3394文件的最终Git树已逐项核验。先行journal修复 [b5bf60f7](https://github.com/TrillionniumFoundation/Hepta/commit/b5bf60f7b7e693f66871ab79d481cb07221db2b9) 的正式Source955、Formal152和Native1630次执行/1507唯一方法现均已取得原日志通过；该成功仅属于b5。Runtime已发布 [d83590fe](https://github.com/TrillionniumFoundation/hepta-runtime/commit/d83590fe004b587a3470aeadba7cf63040fea5d8)，合入已核主线3266、修正三份配对metadata并增加固定full-f0普通Actions验收。该专项真实失败：公开编译与链接完成，但第一个small-bytesum原owned adapter触发2秒超时；完整输入尚未取得执行资格。新Runtime Rust检查与新Hepta整提交CI仍独立记录：7db自己的Source955与Formal152通过，而Native的cold在180.218989秒被回收；6/11为顶层冷启动验收项，缺失最终资格报告不代表没有生成机器码，阶段原件继续定位该独立阻断。[7db Source原件复核](evidence/v38/ci60-7db-source-root-review.json)、[7db Formal原件复核](evidence/v38/ci58-7db-formal-root-review.json)、[7db cold原失败复核](evidence/v38/ci59-7db-native-root-review.json)已读取61个不同作业的原日志请求，历史失败保留，没有用离线通过替代这次原生失败。
+最新产品提交为 [Hepta f6332781](https://github.com/TrillionniumFoundation/Hepta/commit/f633278170d7c82d09fd13548fdad017cc6827f7)。它在 c660 命名空间修复之上，复用同次 workspace 构造已经产生的不可变 wire，并为有界 JSON 字符串计数增加严格 ASCII 快路。7 个文件、19 个 hunk；3,394 文件、92,314,097 B 的完整最终树已逐项核验。同一源码的 12 项 Source 控制和 13 个正式阶段全部通过，自己的 Formal152 原日志也通过。自己的完整 Source／Native 作业尚未取得终态原日志；最后观察中 cold replay 和后续 keyword 步骤已显示成功，这只记为在途 metadata，不替代最终原件。[产品发布](evidence/v38/wire-ascii-publication.json)、[完整 Source 原件复核](evidence/v38/wire-ascii-complete-root-review.json)、[f633 Formal 原件](evidence/v38/ci66-f633-formal-root-review.json)
 
-最新窄修复已发布为 [Hepta c6604cfd](https://github.com/TrillionniumFoundation/Hepta/commit/c6604cfdb3e7007b29b52c7f2998288e50034783)：独立 compiler 存储命名空间替代不相容的 CFG 构造器入口，旧 CFG 完整文件字节不变。该提交只改3文件/5个hunk，实际数据映射Source1及两轮官方生成共7条命令通过；自己的整提交CI仍需原结果。它关闭确定的接口拒绝，没有将既有2秒与cold180失败改写为成功。[发布回执](evidence/v38/compiler-namespace-publication.json)、[完整原件索引](evidence/v38/compiler-namespace-final-index.json)
+父提交 [c6604cfd](https://github.com/TrillionniumFoundation/Hepta/commit/c6604cfdb3e7007b29b52c7f2998288e50034783) 关闭 compiler／CFG 存储命名空间不相容，自己的正式 Source955 和 Formal152 已通过；自己的 cold 原失败为 180.204207527 秒、returncode -9。更早 7db 的 cold 失败和 b5 的完整 Native 成功仍分别保留，没有把不同源码的结果互相转授。三次独立 Core admission、全部源片段、完整 wire 比对与原资格预算均继续保留。[c660 Source](evidence/v38/ci62-c660-source-root-review.json)、[c660 Formal](evidence/v38/ci63-c660-formal-root-review.json)、[c660 cold 原件](evidence/v38/ci64-c660-native-root-review.json)
+
+[Runtime d83590fe](https://github.com/TrillionniumFoundation/hepta-runtime/commit/d83590fe004b587a3470aeadba7cf63040fea5d8) 的正式 Rust CI 已终态成功，先前 5 项陈旧 catalog／contract 失败得到本提交自己的回归证据；它的 compiler-owned full-f0 专项仍保留原 2 秒 adapter 超时，不能用 Rust CI 成功覆盖。已请求并核读 66 个不同作业的原日志。首次 JSON 编码成本对照已取得完整原件：349.925→340.135 ms，但完整 child 为 1.156632→1.182663 秒；这组观察没有证明端到端提速，也没有关闭 2 秒门限。[Runtime Rust 完整复核](evidence/v38/ci65-d835-rust-root-review.json)、[成本观察完整复核](evidence/v38/bounded-json-cost-r2-root-review.json)
 
 ## 1. 范围、版本与证据规则
 
@@ -16,14 +18,15 @@
 | 前置处理和 Agent discovery | [06a32ab7](https://github.com/TrillionniumFoundation/Hepta/commit/06a32ab77f6cf7aadc294388b4c81d6b95344d40) | Source935、Formal152与Native1630次执行、1507唯一方法，均已原日志复核 |
 | 新 source-bound producer | [1c2ab84b](https://github.com/TrillionniumFoundation/Hepta/commit/1c2ab84be0e53369f4f09b26d4eaab7f8da43315) | 本地新producer Source7通过；整提交正式Source935、Formal152、Native1630成功；新的完整f0 Native/MCP方法未因此获资格 |
 | 新service/worker桥接和纯值复用 | [bba198eb](https://github.com/TrillionniumFoundation/Hepta/commit/bba198eb223e7a1797e1f6ec9de7d4a0031459ee) → [b5bf60f7](https://github.com/TrillionniumFoundation/Hepta/commit/b5bf60f7b7e693f66871ab79d481cb07221db2b9) → [7db65ac5](https://github.com/TrillionniumFoundation/Hepta/commit/7db65ac526edbeb1a30720551b4212eb98ac0c8d) | bba旧journal失败保留；b5正式生成修复、Source955/Formal152通过；7db主线兼容完整源本地Source47及正式Source955/Formal152通过，自己的Native cold180失败单列 |
-| compiler 独立资源命名空间 | [c6604cfd](https://github.com/TrillionniumFoundation/Hepta/commit/c6604cfdb3e7007b29b52c7f2998288e50034783) | 以7db为父；3文件/5hunks、3394文件/92306648B。实际Source1及7命令通过，旧CFG与全部生命周期检查保留，自己的正式CI待结果 |
+| compiler 独立资源命名空间 | [c6604cfd](https://github.com/TrillionniumFoundation/Hepta/commit/c6604cfdb3e7007b29b52c7f2998288e50034783) | 以7db为父；3文件/5hunks、3394文件/92306648B。Source1及7命令通过；自己的正式Source955、Formal152通过，cold在180.204207527秒超时 |
+| 同次不可变 wire 与 ASCII 有界计数 | [f6332781](https://github.com/TrillionniumFoundation/Hepta/commit/f633278170d7c82d09fd13548fdad017cc6827f7) | 以c660为唯一父；7文件/19hunks、3394文件/92314097B。Source12及13阶段通过、自己的Formal152通过；完整Source／Native终态原日志待取 |
 | 主线关键词生成同步修复 | [2b0ca059](https://github.com/TrillionniumFoundation/Hepta/commit/2b0ca0592fd81df886954238c766e711e1415ecb) | 前置 Source22 修复有效；后续正式 Source 暴露容量与历史源码绑定问题，失败保留 |
 | 并行推进后的 Hepta main | [167e21a8](https://github.com/TrillionniumFoundation/Hepta/commit/167e21a84ee86a46d62b0c9ec600eb25cfb42e14) | 15路径静态独审完成；正式Source842、Formal152、Native1622次执行、1499唯一方法均已原日志复核 |
 | Runtime 原 MCP 成功版本 | [81f59a0f](https://github.com/TrillionniumFoundation/hepta-runtime/commit/81f59a0f7e5157c1ab7143ab3a999a663675796f) | 与固定 Hepta96c2 配对；Typed/Resource 编译调用实证 |
 | Runtime 格式与诊断后继 | [b503e211](https://github.com/TrillionniumFoundation/hepta-runtime/commit/b503e211b84365220cc1438ba39a9e7394b54afa) | Rust 原 CI 成功；另一条 MCP 作业因 cold 超时失败，分别报告 |
 | 并行推进后的 Runtime main | [0bc4a413](https://github.com/TrillionniumFoundation/hepta-runtime/commit/0bc4a4130712f3fee961986d860c01e741be6447) | 全9279文件Git树重建；相对前次31aa有108叶路径差异，87新增、8删除、13修改，均在source-map目录；组件运行统计未在本线程全部重新逐原件验收 |
-| Runtime 已核后续主线 | [3266cf2b](https://github.com/TrillionniumFoundation/hepta-runtime/commit/3266cf2b693086d57524f9ff74bc19bcbece9451) | 完整9424文件；相对6d35新增58路径，含stage2组合与indexed同预算重放。Root核完整Git图及范围，组件作者计数未算作本线程新执行 |
-| Runtime 新源码选择器及fixed full-f0验收 | [a8c4a0c4](https://github.com/TrillionniumFoundation/hepta-runtime/commit/a8c4a0c419623ff396a00c73517246a913771935) → [d83590fe](https://github.com/TrillionniumFoundation/hepta-runtime/commit/d83590fe004b587a3470aeadba7cf63040fea5d8) | a8c的5项陈旧catalog失败已保留；d835两父为3266+a8c，9431文件、388334804B，三份metadata与7项GHA文件已发布；Rust新结果待终态，full-f0实际2秒adapter失败 |
+| Runtime 已核后续主线 | [3266cf2b](https://github.com/TrillionniumFoundation/hepta-runtime/commit/3266cf2b693086d57524f9ff74bc19bcbece9451) | 完整9424文件；相对6d35有58条路径差异（57新增、1修改），含stage2组合与indexed同预算重放。Root核完整Git图及范围，组件作者计数未算作本线程新执行 |
+| Runtime 新源码选择器及fixed full-f0验收 | [a8c4a0c4](https://github.com/TrillionniumFoundation/hepta-runtime/commit/a8c4a0c419623ff396a00c73517246a913771935) → [d83590fe](https://github.com/TrillionniumFoundation/hepta-runtime/commit/d83590fe004b587a3470aeadba7cf63040fea5d8) | a8c的5项陈旧catalog失败已保留；d835两父为3266+a8c，9431文件、388334804B，三份metadata与7项GHA文件已发布；正式Rust CI成功：5535次通过观测、2792个唯一(binary,id)，两模式另有46/34 skip；full-f0实际2秒adapter失败 |
 
 这些 main 更新属于并行工作，不能归功于本次 Root 的发布，也不能用来覆盖已保存失败。Root 本轮自己的产品发布使用独立分支和有预期旧值的 ref 更新，没有覆盖两个 main。运行中状态仅是本版最后一次观察，不能解释为实时状态或持续后台工作的承诺。
 
@@ -59,7 +62,7 @@ Agent 的公共入口应该是有类型的请求和候选合约。直接机器�
 
 ## 4. 自举到哪里了，距离整套自闭环还差什么
 
-已有冷启动和自重编译证据是真实进展。最新已复核的1c2和main167原Native作业均取得cold11/11、语言1242/1242、keyword内嵌5163项检查通过，分别形成各自的B1=B2=B3，以及修改后的M1不同而M2=M3。main167的固定点图像与1c2不同，不能混用。它们验证的是各自精确源码及工作流，不是未执行的新compiler-owned方法。[新增Native复核](evidence/v38/ci50-root-review.json)
+已有冷启动和自重编译证据是真实进展。已复核的1c2和main167原Native作业均取得cold11/11、语言1242/1242、keyword内嵌5163项检查通过，分别形成各自的B1=B2=B3，以及修改后的M1不同而M2=M3。main167的固定点图像与1c2不同，不能混用。它们验证的是各自精确源码及工作流，不是未执行的新compiler-owned方法。[新增Native复核](evidence/v38/ci50-root-review.json)
 
 **这些结果证明被测编译器及对应链路的固定点性质；它们不等于整套产品已经摆脱宿主。** 在16c0的完整清单中，仍有207个 .hepta 文件和1358个 Python 文件，其中249个属于 Python package。文件数不是能力比例，但说明不能宣布整个宿主栈已经删除。正式合同也没有宣布 whole native delivery 完成。
 
@@ -226,11 +229,11 @@ Runtime的0bc基线中，source-map开发已有八个组件，包括regular admi
 
 据此实现四路径、11个hunk的请求内纯值复用：每次service.call只保存一个完整workspace/provenance字节组和一个已实际验证过的完整Core字节组；每次候选比较前后仍读取完整源码，owner、安装、文件和当前绑定的检查全部保持。独立审阅发现R1的旧copy_context可在退出后保留缓存，R2用单独生命周期标记在finally中先失效再reset；正常退出、异常退出、嵌套请求、后续请求和独立返回字典均有控制。完整3390文件作者树、四份before/after及严格正逆补丁已由Root与peer核对。该R2随后实际运行，原Bridge7全部通过，包含完整路由及同一context中的三次重放；七项测试合计94.372秒，不是单个context或机器程序用时。16项监督控制与两轮8条官方生成命令均通过，round1、round2、最终完整图相等。后续companion13因调度器把完全限定方法ID交给默认__main__ loader而产生13个_FailedTest错误，13个目标正文均未进入，affected15未启动，因此原整体状态仍为HOLD。这个方法缺陷以前被Bridge的提前失败挡住。针对loader的修正已通过独立静态审阅，使用已登记的tools/run_hia_unittest_gate.py且不传-v。原拟补齐13＋15的方案后来保持禁用、零执行：其中包含journal再生成测试，而bba随后正式CI已经证明该生成结果失配。这一依赖随后已由b5正式生成修复与7db同源Source47完成；旧Bridge7仅保留为旧源结果，没有跨源码拼接成新源成功。[实际部分结果](evidence/v38/compiler-request-reuse-actual-index.json)、[产品发布](evidence/v38/compiler-source-agent-publication.json)。原result.source_before_after_equal=false保留；Root对已保全的完整图另作相等判断，不覆盖原字段。[纯值复用独立审阅](evidence/v38/compiler-request-pure-reuse-peer.json)、[本次执行范围](evidence/v38/compiler-request-pure-reuse-root-review.json)
 
-Runtime a8c的原标准CI现已完整取得失败结果：guard、Format、两种cargo check及两种Clippy成功；nextest共2790次执行、2790个唯一方法，2785通过、5失败，末尾明确46个skip。五个失败均指向陈旧的嵌入catalog/contract投影；后续门没有被记为成功。d835使用实际官方生成修复三份metadata，Source11通过，两轮生成与检查一致；仅REA五字段来源身份改变，229份既有snapshot/qualification不变，toolsqualified仍为0。新Rust作业正在验证修复后的实际提交，没有用旧Rust成功替它背书。[a8c原失败复核](evidence/v38/ci54-runtime-a8c-root-review.json)、[配对metadata原件索引](evidence/v38/runtime-paired-metadata-index.json)
+Runtime a8c的原标准CI现已完整取得失败结果：guard、Format、两种cargo check及两种Clippy成功；nextest共2790次执行、2790个唯一方法，2785通过、5失败，末尾明确46个skip。五个失败均指向陈旧的嵌入catalog/contract投影；后续门没有被记为成功。d835使用实际官方生成修复三份metadata，Source11通过，两轮生成与检查一致；仅REA五字段来源身份改变，229份既有snapshot/qualification不变，toolsqualified仍为0。d835自己的正式Rust CI现已终态成功，原a8c失败继续按原提交保留。[d835原日志复核](evidence/v38/ci65-d835-rust-root-review.json)[a8c原失败复核](evidence/v38/ci54-runtime-a8c-root-review.json)、[配对metadata原件索引](evidence/v38/runtime-paired-metadata-index.json)
 
 bba新提交自己的Formal作业已完成SUCCESS：原日志明确checkout bba，四组为7、112、21、12项，共152次执行和152个唯一方法，全部通过；114项定理仍标为kernel_checked_abstract_models。同一bba的Source与普通Native已取得原始失败日志：Source前10组共121个方法全部通过，之后官方生成只改动agent_journal.hepta的四个目录指纹常数；Native七组共192个唯一方法，其中190个没有失败子项，另两个方法共五个子项均报E_HIA_JOURNAL_NATIVE。后续Native门未执行。冷启动11项、B1=B2=B3以及M1≠M2=M3本身通过，语言覆盖1242项检查通过；这些局部成功没有覆盖整个作业的失败。[新Formal原件复核](evidence/v38/ci51-bba-formal-root-review.json)、[同提交Source/Native失败复核](evidence/v38/ci52-53-bba-root-review.json)
 
-Root后续已核Runtime主线3266，相对6d35新增58路径（57新增、README修改），9424文件，真Git树完整重算；新增路径与16项既有任务修改及385项metadata输入无重叠。仓库报告stage2组合为83函数、1138块、7009操作，150次Native、141次完整Native/VM比较、142份ledger观察，其中1次预算停止；另有43次VM分配失败及2个基线。indexed decoder同预算重放398/398现已完成，不能继续标为未实现。严格补充累计2608候选，2607完成、1预算停止；补充自身0新Native/Rust。这些仍是组件报告的范围，Root未把全部组件归档重新执行或逐包重新授予资格。固定Hepta09开发编译器绑定、公开路由/生产激活/旧栈退役false继续保留。[3266范围复核](evidence/v38/runtime-main3266-scope-review.json)
+Root后续已核Runtime主线3266，相对6d35有58条路径差异（57新增、1修改README），9424文件，真Git树完整重算；新增路径与16项既有任务修改及385项metadata输入无重叠。仓库报告stage2组合为83函数、1138块、7009操作，150次Native、141次完整Native/VM比较、142份ledger观察，其中1次预算停止；另有43次VM分配失败及2个基线。indexed decoder同预算重放398/398现已完成，不能继续标为未实现。严格补充累计2608候选，2607完成、1预算停止；补充自身0新Native/Rust。这些仍是组件报告的范围，Root未把全部组件归档重新执行或逐包重新授予资格。固定Hepta09开发编译器绑定、公开路由/生产激活/旧栈退役false继续保留。[3266范围复核](evidence/v38/runtime-main3266-scope-review.json)
 
 ### 11.2 固定原环境数据处理已执行到哪一步
 
@@ -258,14 +261,37 @@ compiler adapter 要求 `owned-compiler-resource-*`，此前复用的 CFG 构造
 
 两份已保全cold归档的只读对比，区分了b5的38份完整phase报告与7db的36份完整phase报告；后者最后两个explicit-traps阶段已有局部输入与结果，最终资格仍缺失。CLI增加了每标签50项检查及39个owned-exec owner案例；多个未变reference的阶段也变慢。旧新两次观测的源码、CPU或负载条件不完全相同，不能据此指定唯一超时原因。Root完整核过448份公共正文身份，其中233份是原字节，215份是明确投影；没有声称独立读回全部二进制及所有嵌套归档成员。[对比材料](evidence/v38/cold-comparison-capsule.json)、[Root范围说明](evidence/v38/cold-comparison-root-review.json)
 
-active/historical oracle 的后继固定方法已完成Source12和外层exit0，七文件/82hunks严格正逆核验及38项实际7db依赖绑定也完成。方法把fresh B3对应的活跃源固定点，与同一B3独立编译历史fixture的完整oracle分开，不再把两种输出混为一体。它仍默认关闭，需绑定后续实际修复提交后取得新的完整Native结果；原2/20/180秒等预算没有改变。14份私人原件已保存并完整回读，公开9份原件与5份投影的区别保持。[Source12 Root复核](evidence/v38/source12-root-review.json)、[完整后继束](evidence/v38/source12-bundle.json)、[私有原件保全回执](evidence/v38/source12-private-retention-review.json)
+active/historical oracle 的后继固定方法已完成Source12和外层exit0，七文件/82hunks严格正逆核验及38项实际7db依赖绑定也完成。方法把fresh B3对应的活跃源固定点，与同一B3独立编译历史fixture的完整oracle分开，不再把两种输出混为一体。该7db版本保持默认关闭；本轮后继已重绑实际f633，Root核38必需源pin及9431文件候选图，新Source原结果尚待取得。五处产品开关仍关闭；后续需自己的完整Native结果，原2/20/180秒等预算不变。[f633重绑](evidence/v38/source12-f633-author-index.json)、[Root源码控制授权范围](evidence/v38/source12-f633-root-activation.json)14份私人原件已保存并完整回读，公开9份原件与5份投影的区别保持。[Source12 Root复核](evidence/v38/source12-root-review.json)、[完整后继束](evidence/v38/source12-bundle.json)、[私有原件保全回执](evidence/v38/source12-private-retention-review.json)
+
+### 11.5 同次 wire 复用、真实成本与当前 CI
+
+f633 保留原 `compiler_resource_workspace()` 两值接口，增加返回已经产生的不可变 wire 的内部通路。adapter 仍重新构造完整历史 workspace、核对 125 个函数及全部源片段，并与保留的完整 wire 比较；仅移除了构造后对同一 workspace 的第二次编码。严格 ASCII 快路只在原下界检查之后，对精确 `str`、ASCII、可打印、无双引号和反斜线的字符串按 `len + 2` 计数；其他路径和所有原拒绝规则保留。没有共享可变缓存，也没有复用其他请求的验证结论。[严格补丁](evidence/v38/wire-ascii.patch)、[完整源码束](evidence/v38/wire-ascii-final-bundle.json)
+
+实际 Source12 为 12/12、0 失败／错误／跳过，10.011 秒；完整 13 阶段包括两个原生成检查、两轮各五条正式生成／检查及 Source12，全部退出 0，外层 33.348733 秒。四份最终源图一致，工具前后身份一致；SUPPORT 仅更新已登记的五个源文件 SHA，catalog、schema、journal、coverage 没有变化。Root 全文核过 59 份原记录、32 个唯一正文，并独立读完整 64 文件加一目录的原捕获包。Source 的进程组和 leader 清理不被扩大描述为 ECHILD 或任意逃逸后代保证。[原件清单](evidence/v38/wire-ascii-original-records.json)、[最终图](evidence/v38/wire-ascii-final-source-map.json)、[保全范围](evidence/v38/wire-ascii-private-retention.json)
+
+一次有序 before／after 成本观察使用相同的 1,161,321 B 原始 workspace；两次输出与该输入逐字相等。实际 Python 3.12.16，首次 `bounded_json_wire` wall 为 349.924866／340.134509 ms，CPU 为 349.381491／339.747723 ms；完整 child wall 为 1.156632007／1.182663235 秒。两 child rc 0、stderr 空、完整清理及 ECHILD 为 true。Root 独立核过 37 份原文件的全部 9,189,392 字节、所有 marker→terminal→result→outer 关系、源码与解释器前后身份，以及 29 个唯一公开正文。公开材料明确区分 24 份原字节和 13 份投影。源码身份校验预先读取全部源码，因此这是首次编码调用的观察，不能称为冷文件缓存实验；也没有测 immutable-wire API 复用。编码少约 9.8 ms、完整 child 多约 26.0 ms，不能据此宣称净提速或原生资格通过。[小索引](evidence/v38/bounded-json-cost-r2-index.json)、[完整记录束](evidence/v38/bounded-json-cost-r2-capsule.json)、[Root 原字节复核](evidence/v38/bounded-json-cost-r2-root-review.json)
+
+成本方法的 R1 曾在任何 child 启动前因源码清单排序假设失败：0 child、0 编码，无性能结果。R2 只删除不适用于原目录分量排序的全路径排序要求，保留 3,394 路径唯一性、完整集合、模式、大小和哈希核对，原清单字节不重排。另一个更早 7db cProfile 诊断实际 outer137：A imports 完成、B 没有最终结果，原因未知；原 A profile 全体字节未保存，只保留明确投影及可恢复的 16 份文本原件。没有把它解释为 OOM 或确定超时，也没有原样重跑。后继成功不补写这些历史缺失。[R1 失败](evidence/v38/wire-cost-R1-failure-capsule.json)、[R2 最小修正](evidence/v38/wire-cost-R2-bundle.json)、[旧137诊断最终范围](evidence/v38/diagnostic-7db-outer137-final-index.json)、[旧137 Root 复核](evidence/v38/diagnostic-7db-outer137-root-review.json)
+
+| 原作业证据 | 实际结果 | 不能据此推出 |
+|---|---|---|
+| c660 Source／Formal，CI62／63 | 955／152 个唯一方法全通过，无 skip | c660 Native 或完整自托管成功 |
+| c660 Native，CI64 | cold 前 64 项通过；cold 180.204207527 秒被回收，顶层6/11 | 没生成机器码，或放宽180秒即可交付 |
+| Runtime d835 Rust，CI65 | all-features 2790通过／46 skip；no-default 2745通过／34 skip；5535次通过观测、2792唯一(binary,id) | 两模式观测相加就是5535个唯一方法 |
+| 同一 Rust job 中 Python | 34组948次观测：947通过、1 skip；14组未逐条输出ID | 948个已逐条证明唯一的方法 |
+| 同一 Rust job 的构建与发布检查 | fmt、check、clippy、release及日志所示JS/静态预览/背压控制通过；30个实际返回步骤成功 | push时被跳过的prospective-merge也执行成功，或full-f0／MCP已获新资格 |
+| f633 Formal，CI66 | 7／112／21／12四组共152唯一方法全通过 | 114条抽象定理已连接整份实现及全部机器码 |
+
+c660 归档中实际已有 33 份完整阶段报告、4,539 项检查及相应进程成功；归档索引只标记 32 阶段完成，额外的 multi-original 报告在 owner 开始后 179.968824241 秒生成，距期限约 31.176 ms，但没有完成归档封口，所以不能改成最终通过。multi-modified 的 334 份调用 receipt 也不替代其缺失的聚合与最终进程结果。Root 全文核过公开对比束的 149 份记录，其中70份原字节、79份明确投影；没有声称读过该归档全部二进制和33份阶段原报告。源码差异与主机条件同时存在，不能从单次观察指定唯一耗时原因。[阶段对比](evidence/v38/ci64-c660-cold-comparison.json)、[完整公开束](evidence/v38/ci64-c660-cold-capsule.json)、[Root 范围](evidence/v38/ci64-c660-cold-capsule-root-review.json)
+
+当前继续处理完整 adapter 前缀。静态路径有三次独立完整 Core admission，以及返回后的两次 `as_dict()` 重新解码；可研究由同一次验证返回其已验证的独立 primitive 数据。该数据必须与 composite lowering 后的 canonical bytes 配对，仍重验手工构造的 `VerifiedProgram`，保留 selected decoder／intake 的完整调用与拒绝，不得成为新的执行授权或跨调用缓存。此处只是待实现和测量的方向，没有把两次解码认定为2秒超时的全部原因。
 
 ## 12. 下一步按依赖推进
 
 | 顺序 | 可验收交付 | 关闭条件 |
 |---|---|---|
-| 1 | 当前提交的cold与adapter耗时修复 | c660命名空间接口拒绝已修复；继续消除预算内重复处理，保留原2秒与cold180边界、全部检查与代际调用，分别取得新实际结果 |
-| 2 | 配对metadata、原Rust门与MCP | 三份metadata的正式重建及Source11已完成；新d835 Rust门与最终固定源码MCP须实际通过；私有Python迁移仍独立保留依赖边界 |
+| 1 | 当前提交的cold与adapter耗时修复 | 命名空间及同次wire复用已发布为f633；继续核完整前缀和Core成本，保留原2秒与cold180边界、全部检查与代际调用，取得本提交实际原件 |
+| 2 | 配对metadata、原Rust门与MCP | 三份metadata的正式重建及Source11已完成；d835正式Rust门已通过；最终固定源码MCP仍须自己的实际调用结果；私有Python迁移仍独立保留依赖边界 |
 | 3 | 新compiler-owned完整f0原生资格 | fresh cold绑定活跃469038B源码；另以同一B3独立编译历史466227B oracle；四owner、两输入及原2/20/180+3预算全通过，保留失败与完整原件 |
 | 4 | 宿主职责逐项退役 | 每个仍由Python/Rust承担的职责有原生替代、对应真实调用、安装与故障对照 |
 | 5 | 证明与实现连接 | 从最小真实子集取得规范化输入到最终机器字节的精化证明，再扩张适用范围 |

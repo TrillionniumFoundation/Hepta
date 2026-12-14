@@ -1,0 +1,112 @@
+{
+  "schema": "hepta.audit.actual-job-original-log-review.v1",
+  "ordinal": 64,
+  "repository": "TrillionniumFoundation/Hepta",
+  "commit": "c6604cfdb3e7007b29b52c7f2998288e50034783",
+  "run_id": 49367613593,
+  "job_id": 151931478368,
+  "observed_job_status": "completed",
+  "observed_job_conclusion": "failure",
+  "name": "native",
+  "reservation": {
+    "bytes": 2691,
+    "sha256": "ad329a84f0d69acab194fe3c04ff91dae267cfef3b151d283941edc2cfcfe259",
+    "git_blob": "d20107b42f91a28c7c55713bfae1ef1856a5986c"
+  },
+  "original_log": {
+    "bytes": 61249,
+    "sha256": "1aa2b63df5d5ec2f41d6ec37c9cee89ff8c68aa2b544562cbe6ad20c8fc5965e",
+    "git_blob": "5ddcb30b72da5b404e086b5876aa46b3098441a7"
+  },
+  "original_endpoint_requests": 1,
+  "complete_decoded_original_hashed_and_persisted": true,
+  "unittest_groups": [
+    {
+      "tests": 4,
+      "seconds": 9.46,
+      "line": 355
+    },
+    {
+      "tests": 60,
+      "seconds": 19.503,
+      "line": 449
+    }
+  ],
+  "actual_counts": {
+    "groups": 2,
+    "reported_tests": 64,
+    "observed_method_executions": 64,
+    "unique_ids": 64,
+    "ok": 64,
+    "fail": 0,
+    "error": 0,
+    "skipped": 0,
+    "unparsed": []
+  },
+  "observations": {
+    "cold": {
+      "status": "QUALIFICATION_TIMEOUT",
+      "seconds": 180.204207527,
+      "returncode": -9,
+      "checks_passed": 6,
+      "checks_total": 11,
+      "limits": {
+        "qualification": 180,
+        "cleanup": 3
+      },
+      "cleanup_complete": true,
+      "ECHILD": true,
+      "missing_final_qualification_report": true,
+      "generation_arrays_empty_not_proof_generations_unexecuted": true
+    },
+    "source_authority": {
+      "rows": 1196,
+      "mismatches": []
+    },
+    "artifact": {
+      "schema": "hepta.audit.cold-failure-artifact-reservation.v1",
+      "repository": "TrillionniumFoundation/Hepta",
+      "commit": "c6604cfdb3e7007b29b52c7f2998288e50034783",
+      "run_id": 49367613593,
+      "job_id": 151931478368,
+      "artifact_id": 16800260431,
+      "expected": {
+        "bytes": 60849960,
+        "sha256": "ad1b009003a6094b9947629d42f21be2aa5f27116e322d47713efb6abe4c6a92"
+      },
+      "purpose": "Read exact failed cold report and original owner outcome; no native execution or broad nested extraction",
+      "original_download_requests_allowed": 1
+    },
+    "original_members": {
+      "hia-cold.json": {
+        "bytes": 142565,
+        "sha256": "6e4637d58807b5ced29518f79a518bcc5f5378151390458a68d98cab29dea9d9",
+        "git_blob": "17c9c7e95b9817173f1d7a7962004c6bde50e3fb"
+      },
+      "hia-cold.cold/process-owner.json": {
+        "bytes": 2490,
+        "sha256": "e9d7b5f7dab47d164e587c935da3b91f608f7c68203b9981515a639843221d47",
+        "git_blob": "95b9144698ccab371a44d7d2719c2b8337b0c490"
+      },
+      "hia-cold.cold/process-owner.json.request.json": {
+        "bytes": 924,
+        "sha256": "948bd30b7fc16e9a6af62aa7ccdb10c0a30348ed4bdbf181e23b34eadd234c8c",
+        "git_blob": "9d5dae39161061aebfdf32c4d6ded6570c1664bb"
+      },
+      "hia-cold.cold/process-owner.json.stdout.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      "hia-cold.cold/process-owner.json.stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      }
+    },
+    "all_binary_artifact_members_reviewed": false
+  },
+  "boundaries": {
+    "qualification_transferred_to_unpublished_six_source_candidate": false
+  }
+}

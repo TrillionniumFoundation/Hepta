@@ -1,0 +1,11 @@
+--- a/observe_bounded_json_cost.py
++++ b/observe_bounded_json_cost.py
+@@ -142,7 +142,7 @@
+         require(row["mode"] in ("100644", "100755") and type(row["bytes"]) is int
+                 and 0 <= row["bytes"] <= LIMITS["source_file_bytes"], "invalid source file bound")
+         names.append(name)
+-    require(len(set(names)) == 3394 and names == sorted(names), "source paths not unique/sorted")
++    require(len(set(names)) == 3394, "source paths not unique")
+     require(value["total_bytes"] == sum(r["bytes"] for r in rows), "source total differs")
+     return raw, value
+ 

@@ -1,0 +1,115 @@
+{
+  "schema": "hepta.audit.ci65.runtime-exact-head-root-review.v1",
+  "repository": "TrillionniumFoundation/hepta-runtime",
+  "commit": "d83590fe004b587a3470aeadba7cf63040fea5d8",
+  "run_id": 49354104713,
+  "job_id": 151883089652,
+  "status": "SUCCESS_WITH_DECLARED_SKIPS",
+  "reservation": {
+    "bytes": 2691,
+    "sha256": "ad329a84f0d69acab194fe3c04ff91dae267cfef3b151d283941edc2cfcfe259",
+    "git_blob": "d20107b42f91a28c7c55713bfae1ef1856a5986c"
+  },
+  "original_log": {
+    "bytes": 1333554,
+    "sha256": "f1aadf63cca0d299a01a81a55657e4a10fdf252cbd1f93d6324e2ed3b156da2f",
+    "git_blob": "95de206760afdb6d575333f58bffce82db59bb89"
+  },
+  "original_endpoint_requests": 1,
+  "peer_review": {
+    "bytes": 17482,
+    "sha256": "921facb0a5677fae347743c07a95419ddab4efcb187eee26a47ad53785e269b1",
+    "git_blob": "8b1533168d609c1bdc39ecf81218442b9e19bfff"
+  },
+  "complete_actual_id_inventory": {
+    "bytes": 893084,
+    "sha256": "f3644b05f0383af48bf02518c3688f286dcb41de21cb897dab2818cb69f12e01",
+    "git_blob": "f6bb457649b56f19e5ad4cda1f8a5114002168f4"
+  },
+  "independent_root": {
+    "all_5535_rows_parsed_and_exact_inventory_equal": true,
+    "feature_groups": [
+      {
+        "total": 2790,
+        "count": 2790,
+        "unique": 2790,
+        "index_complete": true
+      },
+      {
+        "total": 2745,
+        "count": 2745,
+        "unique": 2745,
+        "index_complete": true
+      }
+    ],
+    "unique_binary_ids": 2792,
+    "python_groups": 34,
+    "python_case_observations": 948,
+    "python_skipped": 1,
+    "all_python_group_terminals_OK": true,
+    "new_compiler_source_11_cases_in_both_modes": true
+  },
+  "skips": {
+    "all_features": 46,
+    "no_default_features": 34,
+    "individual_rust_skip_IDs_not_logged": true,
+    "python": 1,
+    "python_skip_ID_not_logged": true,
+    "prospective_merge_job_skipped": true
+  },
+  "gates": [
+    {
+      "gate": "cargo fmt --all -- --check",
+      "result": "PASS",
+      "log_lines": [
+        329,
+        335
+      ]
+    },
+    {
+      "gate": "cargo check --locked --all-targets --all-features",
+      "result": "PASS",
+      "elapsed": "3m03s",
+      "log_completion_line": 981
+    },
+    {
+      "gate": "cargo check --locked --all-targets --no-default-features",
+      "result": "PASS",
+      "elapsed": "1m31s",
+      "log_completion_line": 1032
+    },
+    {
+      "gate": "cargo clippy --locked --all-targets --all-features -- -D warnings",
+      "result": "PASS",
+      "elapsed": "1m32s",
+      "log_completion_line": 1041
+    },
+    {
+      "gate": "cargo clippy --locked --all-targets --no-default-features -- -D warnings",
+      "result": "PASS",
+      "elapsed": "1m28s",
+      "log_completion_line": 1050
+    },
+    {
+      "gate": "cargo build --locked --all-features --release --bins --examples",
+      "result": "PASS",
+      "elapsed": "11m02s",
+      "log_completion_line": 8920
+    }
+  ],
+  "release_checks": {
+    "image_sha256": "86b8e0c4de9e132b6a1fb9e03b85ab344761de0d5237549f75e2d7e520d6bab1",
+    "javascript_cancellation_and_recovery": "PASS in original log plus step metadata; qualification body not downloaded",
+    "inert_ZIP_preview": "PASS original shell assertions plus step metadata",
+    "stderr_backpressure": "PASS exact original structured summary"
+  },
+  "boundaries": {
+    "artifacts_not_downloaded": true,
+    "new_compiler_owned_MCP": false,
+    "full_f0_native": false,
+    "original_2s": false,
+    "old_failed_job_rewritten": false,
+    "prospective_merge_tested": false,
+    "all_tests_unskipped": false
+  }
+}

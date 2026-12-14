@@ -1,0 +1,233 @@
+{
+  "active_plan": "5aef59cf7f15676d038526d5bad64e7f284e060e",
+  "actual_attempts": 1,
+  "after_commit_published_same_tree": "f633278170d7c82d09fd13548fdad017cc6827f7",
+  "after_tree": "6e6ceeb64e309d2e4ae781abee7db44a5102e00e",
+  "before_commit": "c6604cfdb3e7007b29b52c7f2998288e50034783",
+  "interpretation": {
+    "benchmark_children_launched": 0,
+    "bounded_json_wire_calls": 0,
+    "cost_results": null,
+    "failure_is_method_not_product": true,
+    "failure_stage": "first before load_map, before snapshot/runtime capture/input extraction and before child loop",
+    "no_Native": true,
+    "no_retry": true,
+    "public_original_count": 2,
+    "public_projection_count": 4,
+    "request_execution_started_false_is_prelaunch_state": true,
+    "runtime_after_failure_is_readback_only_not_before_after_run_identity": true,
+    "terminal_transport_wait_time_not_a_process_cost_measurement": true,
+    "unchanged_historical_limits": "2s/20s/180s; no qualification claims"
+  },
+  "method": "9e8dc5023b0299c5e45f6f8c7669d4a080c9d8f7",
+  "private_archive": {
+    "archive_complete_readback": true,
+    "bytes": 547014,
+    "members": 16,
+    "sha256": "2ee0cae5c58d09f780fe6cd239a600d9ffdec4cfa440d9774752a16155379240"
+  },
+  "private_archive_persistent_save": "succeeded; exact reference kept privately",
+  "records": [
+    {
+      "name": "failure.json",
+      "original": {
+        "bytes": 613,
+        "git_blob": "c9223e9fe32201f452da20c6e12da6ed68b955ac",
+        "sha256": "42bf5624607e9efdb60c9d335184408dbfdf9689059618ad321ed8a3c5d2586a"
+      },
+      "public": {
+        "bytes": 613,
+        "git_blob": "c9223e9fe32201f452da20c6e12da6ed68b955ac",
+        "sha256": "42bf5624607e9efdb60c9d335184408dbfdf9689059618ad321ed8a3c5d2586a"
+      },
+      "redacted_fields": [],
+      "representation": "original_bytes",
+      "text": "{\n  \"Native_execution\": false,\n  \"error\": {\n    \"message\": \"source paths not unique/sorted\",\n    \"type\": \"ValueError\"\n  },\n  \"method\": {\n    \"bytes\": 28853,\n    \"git_blob\": \"9e8dc5023b0299c5e45f6f8c7669d4a080c9d8f7\",\n    \"sha256\": \"5cd512cd896819250fe5a1487524323faa02e94c9997ae9c30831018451e249c\"\n  },\n  \"performance_qualification\": false,\n  \"plan\": {\n    \"bytes\": 1759,\n    \"git_blob\": \"5aef59cf7f15676d038526d5bad64e7f284e060e\",\n    \"sha256\": \"e98578f7b42a6ec2331fc72304ab8ac8e7282d9ba172872df0e5716d40887b15\"\n  },\n  \"schema\": \"hia.bounded-json-ascii-cost-method.v1\",\n  \"status\": \"FAILURE\",\n  \"variants\": {}\n}\n"
+    },
+    {
+      "name": "parent.stdout",
+      "original": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "public": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "redacted_fields": [],
+      "representation": "original_bytes",
+      "text": ""
+    },
+    {
+      "name": "parent.stderr",
+      "original": {
+        "bytes": 988,
+        "git_blob": "08fe9887d29a8867ba52e588d093cb04ba1d81b4",
+        "sha256": "4a36d086858c3caa03bdd25368d171085a079bbb38f133c6798fb7fecf712e76"
+      },
+      "public": {
+        "bytes": 873,
+        "git_blob": "4f71662bc4be6b2bf6ef0909b96f3c5796897ea8",
+        "sha256": "894e662d0e822ce3517828055953a646e476720616ce13ea6a4d0310405ec4f2"
+      },
+      "redacted_fields": [
+        "private method root in traceback"
+      ],
+      "representation": "explicit_public_projection",
+      "text": "Traceback (most recent call last):\n  File \"<private-method-root>/observe_bounded_json_cost.py\", line 498, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"<private-method-root>/observe_bounded_json_cost.py\", line 495, in main\n    return parent(args)\n           ^^^^^^^^^^^^\n  File \"<private-method-root>/observe_bounded_json_cost.py\", line 380, in parent\n    raw, value = load_map(map_paths[variant], plan[variant][\"map\"], deadline)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<private-method-root>/observe_bounded_json_cost.py\", line 145, in load_map\n    require(len(set(names)) == 3394 and names == sorted(names), \"source paths not unique/sorted\")\n  File \"<private-method-root>/observe_bounded_json_cost.py\", line 40, in require\n    raise ValueError(reason)\nValueError: source paths not unique/sorted\n"
+    },
+    {
+      "name": "launch-request.json",
+      "original": {
+        "bytes": 1248,
+        "git_blob": "77270ca8b3963bffb1ad0ee6c290da5fa6beb101",
+        "sha256": "08abbb0374e0cc190304dd254ea83f693c5e9ca23beb400aa50967535d0120fb"
+      },
+      "public": {
+        "bytes": 974,
+        "git_blob": "ffdf44db260e4477d9a5e2fa11d31e2c17fa2a91",
+        "sha256": "9f1fbd234617744e23575bcce065c287fa79c8f4fde8b95a7ed38eb3dced6155"
+      },
+      "redacted_fields": [
+        "all absolute launch/input/output paths",
+        "working directory"
+      ],
+      "representation": "explicit_public_projection",
+      "text": "{\n  \"authorization\": \"Root exact 9e8d one before/after Source observation\",\n  \"command\": \"exec python3 -I -B <private-method-root>/observe_bounded_json_cost.py --plan <private-preparation-root>/cost-plan.active.json --plan-sha256 e98578f7b42a6ec2331fc72304ab8ac8e7282d9ba172872df0e5716d40887b15 --before-source <private-before-source> --before-map <private-preparation-root>/before-map.json --after-source <private-after-source> --after-map <private-after-map> --archive <private-original-archive> --output <private-output-root> > <private-preparation-root>/cost-parent.stdout 2> <private-preparation-root>/cost-parent.stderr\",\n  \"execution_started\": false,\n  \"method_git\": \"9e8dc5023b0299c5e45f6f8c7669d4a080c9d8f7\",\n  \"no_retry\": true,\n  \"plan_git\": \"5aef59cf7f15676d038526d5bad64e7f284e060e\",\n  \"plan_sha256\": \"e98578f7b42a6ec2331fc72304ab8ac8e7282d9ba172872df0e5716d40887b15\",\n  \"schema\": \"hia.source-cost-local-launch-request.v1\",\n  \"workdir\": \"<private-launch-cwd>\"\n}\n"
+    },
+    {
+      "name": "launch-terminal.json",
+      "original": {
+        "bytes": 126,
+        "git_blob": "3775f4a3c7993f014c07f10903510ad27bb4ded8",
+        "sha256": "67ed453d8a535b848b568c2e46df4bc4bbd724781cbe1ca3b1730a58c3f43d50"
+      },
+      "public": {
+        "bytes": 128,
+        "git_blob": "bdf66cb34906ac3290791a22b8e20ed59741a98b",
+        "sha256": "23180fe394f2cd27881027325c3275c360bd509b39f801be2e4eff6fbfc8c454"
+      },
+      "redacted_fields": [
+        "tool chunk_id"
+      ],
+      "representation": "explicit_public_projection",
+      "text": "{\n  \"chunk_id\": \"<private>\",\n  \"exit_code\": 1,\n  \"original_token_count\": 0,\n  \"output\": \"\",\n  \"wall_time_seconds\": 3.0276e-05\n}\n"
+    },
+    {
+      "name": "failure-readback.json",
+      "original": {
+        "bytes": 5844,
+        "git_blob": "91301e2cf8016d28775a7ccebd7425e6bc81647a",
+        "sha256": "b6e8f1b5d0e6bd2a92ca4e4f3b2b34fac63ab75492ba33d3aa444647607ce4da"
+      },
+      "public": {
+        "bytes": 5794,
+        "git_blob": "4a9207a030691f4aa003eb03e5ce7dc7e753ecfe",
+        "sha256": "7625f333695073f1e3a3c50d14b1a468ee848ad4901c6853c2965e0f8f13d092"
+      },
+      "redacted_fields": [
+        "post-failure interpreter absolute path"
+      ],
+      "representation": "explicit_public_projection",
+      "text": "{\n  \"benchmark_repeated\": false,\n  \"failure\": {\n    \"Native_execution\": false,\n    \"error\": {\n      \"message\": \"source paths not unique/sorted\",\n      \"type\": \"ValueError\"\n    },\n    \"method\": {\n      \"bytes\": 28853,\n      \"git_blob\": \"9e8dc5023b0299c5e45f6f8c7669d4a080c9d8f7\",\n      \"sha256\": \"5cd512cd896819250fe5a1487524323faa02e94c9997ae9c30831018451e249c\"\n    },\n    \"performance_qualification\": false,\n    \"plan\": {\n      \"bytes\": 1759,\n      \"git_blob\": \"5aef59cf7f15676d038526d5bad64e7f284e060e\",\n      \"sha256\": \"e98578f7b42a6ec2331fc72304ab8ac8e7282d9ba172872df0e5716d40887b15\"\n    },\n    \"schema\": \"hia.bounded-json-ascii-cost-method.v1\",\n    \"status\": \"FAILURE\",\n    \"variants\": {}\n  },\n  \"maps\": {\n    \"after\": {\n      \"file_count\": 3394,\n      \"first_inversions\": [\n        {\n          \"current\": \"docs/audit/evidence/fresh-agent-890-677/consumer.py\",\n          \"index\": 484,\n          \"previous\": \"docs/audit/evidence/fresh-agent-890-677/consumer/summary.json\"\n        },\n        {\n          \"current\": \"experiments/hia_five_deliverables_20261030/agent_replication/reproduction-01/capacity-02/granite2b.json\",\n          \"index\": 1348,\n          \"previous\": \"experiments/hia_five_deliverables_20261030/agent_replication/reproduction-01/capacity-02/granite2b/identity.json\"\n        },\n        {\n          \"current\": \"experiments/hia_five_deliverables_20261030/agent_replication/reproduction-01/capacity-02/qwen_coder1_5b.json\",\n          \"index\": 1352,\n          \"previous\": \"experiments/hia_five_deliverables_20261030/agent_replication/reproduction-01/capacity-02/qwen_coder1_5b/identity.json\"\n        },\n        {\n          \"current\": \"review-evidence/hia-native-rewrite-20261111/candidate-budget-composition/README.md\",\n          \"index\": 1901,\n          \"previous\": \"review-evidence/hia-native-rewrite-20261111/candidate-budget/native-development.log\"\n        },\n        {\n          \"current\": \"review-evidence/hia-native-rewrite-20261111/execution-budget-product-alignment.json\",\n          \"index\": 2037,\n          \"previous\": \"review-evidence/hia-native-rewrite-20261111/execution-budget/workflow-gates.log\"\n        },\n        {\n          \"current\": \"rust/hia-core-shadow/src/finite_heap.rs\",\n          \"index\": 2178,\n          \"previous\": \"rust/hia-core-shadow/src/finite_heap/scalars.rs\"\n        },\n        {\n          \"current\": \"rust/hia-core-shadow/src/scalar_vm/byte_memory.rs\",\n          \"index\": 2183,\n          \"previous\": \"rust/hia-core-shadow/src/scalar_vm/byte_memory/abort_cleanup.rs\"\n        },\n        {\n          \"current\": \"rust/hia-core-shadow/src/scalar_vm.rs\",\n          \"index\": 2184,\n          \"previous\": \"rust/hia-core-shadow/src/scalar_vm/byte_memory.rs\"\n        }\n      ],\n      \"inversion_count\": 8,\n      \"pin\": {\n        \"bytes\": 937916,\n        \"git_blob\": \"dc2746a97df796e5b4851bc5aaa81a1f9877c442\",\n        \"sha256\": \"29dc27e39f5aef88e863a7f7d4b90c8b18f42022307b6f4ce87924babda20f8e\"\n      },\n      \"python_sorted\": false,\n      \"unique_count\": 3394\n    },\n    \"before\": {\n      \"file_count\": 3394,\n      \"first_inversions\": [\n        {\n          \"current\": \"docs/audit/evidence/fresh-agent-890-677/consumer.py\",\n          \"index\": 484,\n          \"previous\": \"docs/audit/evidence/fresh-agent-890-677/consumer/summary.json\"\n        },\n        {\n          \"current\": \"experiments/hia_five_deliverables_20261030/agent_replication/reproduction-01/capacity-02/granite2b.json\",\n          \"index\": 1348,\n          \"previous\": \"experiments/hia_five_deliverables_20261030/agent_replication/reproduction-01/capacity-02/granite2b/identity.json\"\n        },\n        {\n          \"current\": \"experiments/hia_five_deliverables_20261030/agent_replication/reproduction-01/capacity-02/qwen_coder1_5b.json\",\n          \"index\": 1352,\n          \"previous\": \"experiments/hia_five_deliverables_20261030/agent_replication/reproduction-01/capacity-02/qwen_coder1_5b/identity.json\"\n        },\n        {\n          \"current\": \"review-evidence/hia-native-rewrite-20261111/candidate-budget-composition/README.md\",\n          \"index\": 1901,\n          \"previous\": \"review-evidence/hia-native-rewrite-20261111/candidate-budget/native-development.log\"\n        },\n        {\n          \"current\": \"review-evidence/hia-native-rewrite-20261111/execution-budget-product-alignment.json\",\n          \"index\": 2037,\n          \"previous\": \"review-evidence/hia-native-rewrite-20261111/execution-budget/workflow-gates.log\"\n        },\n        {\n          \"current\": \"rust/hia-core-shadow/src/finite_heap.rs\",\n          \"index\": 2178,\n          \"previous\": \"rust/hia-core-shadow/src/finite_heap/scalars.rs\"\n        },\n        {\n          \"current\": \"rust/hia-core-shadow/src/scalar_vm/byte_memory.rs\",\n          \"index\": 2183,\n          \"previous\": \"rust/hia-core-shadow/src/scalar_vm/byte_memory/abort_cleanup.rs\"\n        },\n        {\n          \"current\": \"rust/hia-core-shadow/src/scalar_vm.rs\",\n          \"index\": 2184,\n          \"previous\": \"rust/hia-core-shadow/src/scalar_vm/byte_memory.rs\"\n        }\n      ],\n      \"inversion_count\": 8,\n      \"pin\": {\n        \"bytes\": 937915,\n        \"git_blob\": \"0fe8caecbe48c9f46a6b248798b904ba8b8423c9\",\n        \"sha256\": \"b29b8066ed069b58c8d8172836bb8f70dc3012797532fd46c81b275f8314cfed\"\n      },\n      \"python_sorted\": false,\n      \"unique_count\": 3394\n    }\n  },\n  \"observation_phase\": \"after_failed_attempt_read_only\",\n  \"retained_output_files\": [\n    \"failure.json\"\n  ],\n  \"runtime_post_failure_only\": {\n    \"bytes\": 31028464,\n    \"git_blob\": \"07612358998088aeb2052c773a6ffbe55ef5a764\",\n    \"path\": \"<private-interpreter-path>\",\n    \"sha256\": \"23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5\",\n    \"version\": \"3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]\"\n  },\n  \"schema\": \"hia.cost-observation-failure-readback.v1\"\n}\n"
+    }
+  ],
+  "retained_preparation_public_receipt": "ddffc2caeb7b5f02de7e9d98521371188e8fdc04",
+  "retained_private_original_manifest": [
+    {
+      "bytes": 28853,
+      "git_blob": "9e8dc5023b0299c5e45f6f8c7669d4a080c9d8f7",
+      "name": "method/observe_bounded_json_cost.py",
+      "sha256": "5cd512cd896819250fe5a1487524323faa02e94c9997ae9c30831018451e249c"
+    },
+    {
+      "bytes": 1516,
+      "git_blob": "30d1593acc13efd77625b72a4dd68556f6b7f6c5",
+      "name": "method/disabled-plan.json",
+      "sha256": "3f3e2e5640b523dbb2c8771fd7aff504fddde17346babfaa6198aee40d6c8980"
+    },
+    {
+      "bytes": 1759,
+      "git_blob": "5aef59cf7f15676d038526d5bad64e7f284e060e",
+      "name": "method/active-plan.json",
+      "sha256": "e98578f7b42a6ec2331fc72304ab8ac8e7282d9ba172872df0e5716d40887b15"
+    },
+    {
+      "bytes": 1248,
+      "git_blob": "77270ca8b3963bffb1ad0ee6c290da5fa6beb101",
+      "name": "launch/request-private.json",
+      "sha256": "08abbb0374e0cc190304dd254ea83f693c5e9ca23beb400aa50967535d0120fb"
+    },
+    {
+      "bytes": 126,
+      "git_blob": "3775f4a3c7993f014c07f10903510ad27bb4ded8",
+      "name": "launch/response-original.json",
+      "sha256": "67ed453d8a535b848b568c2e46df4bc4bbd724781cbe1ca3b1730a58c3f43d50"
+    },
+    {
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "name": "launch/parent.stdout",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 988,
+      "git_blob": "08fe9887d29a8867ba52e588d093cb04ba1d81b4",
+      "name": "launch/parent.stderr",
+      "sha256": "4a36d086858c3caa03bdd25368d171085a079bbb38f133c6798fb7fecf712e76"
+    },
+    {
+      "bytes": 613,
+      "git_blob": "c9223e9fe32201f452da20c6e12da6ed68b955ac",
+      "name": "result/failure.json",
+      "sha256": "42bf5624607e9efdb60c9d335184408dbfdf9689059618ad321ed8a3c5d2586a"
+    },
+    {
+      "bytes": 5844,
+      "git_blob": "91301e2cf8016d28775a7ccebd7425e6bc81647a",
+      "name": "recovery/failure-readback-private.json",
+      "sha256": "b6e8f1b5d0e6bd2a92ca4e4f3b2b34fac63ab75492ba33d3aa444647607ce4da"
+    },
+    {
+      "bytes": 937915,
+      "git_blob": "0fe8caecbe48c9f46a6b248798b904ba8b8423c9",
+      "name": "inputs/before-map.json",
+      "sha256": "b29b8066ed069b58c8d8172836bb8f70dc3012797532fd46c81b275f8314cfed"
+    },
+    {
+      "bytes": 937916,
+      "git_blob": "dc2746a97df796e5b4851bc5aaa81a1f9877c442",
+      "name": "inputs/after-map.json",
+      "sha256": "29dc27e39f5aef88e863a7f7d4b90c8b18f42022307b6f4ce87924babda20f8e"
+    },
+    {
+      "bytes": 1078,
+      "git_blob": "a8a30cff1060b291b375f30c3ea1fe12fc6ac627",
+      "name": "preparation/preparation-private.json",
+      "sha256": "efb11ee6c6bf9268d476f87edb0699021bcb28bd07806794a5f1b8d6e3a546a5"
+    },
+    {
+      "bytes": 879,
+      "git_blob": "f7642c4557919a7d58e0d3a817fc0987f8c72143",
+      "name": "preparation/before-export-private.json",
+      "sha256": "a1057ea6c70148ac77f144a9c7015ef7b916b80691e4f314a74ca1ce19fb1cab"
+    },
+    {
+      "bytes": 4196,
+      "git_blob": "ddffc2caeb7b5f02de7e9d98521371188e8fdc04",
+      "name": "preparation/preparation-public.json",
+      "sha256": "0921cb1e290ca234d11550aeb1db866ea973ba8068bfb6e165c6270c343ca913"
+    },
+    {
+      "bytes": 4287,
+      "git_blob": "14838002fb951e68042ea246fa4cba4b8cc7669d",
+      "name": "preparation/verify_before_export.py",
+      "sha256": "6d1146e594739715e25be4928b4f814972538ada0ee52eeb661e25ccff2e8d13"
+    }
+  ],
+  "schema": "hia.ascii-cost-r1-preflight-failure-public.v1",
+  "status": "METHOD_PREFLIGHT_FAILURE",
+  "terminal_exit_code": 1
+}

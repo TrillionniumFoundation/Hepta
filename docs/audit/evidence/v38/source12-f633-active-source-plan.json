@@ -1,0 +1,131 @@
+{
+  "schema": "runtime.audit.historical-f0-f633-source12-validation-plan.v1",
+  "enabled": true,
+  "status": "NOT_STARTED",
+  "product_commit": "f633278170d7c82d09fd13548fdad017cc6827f7",
+  "product_tree": "6e6ceeb64e309d2e4ae781abee7db44a5102e00e",
+  "product_source_map": {
+    "bytes": 937916,
+    "sha256": "29dc27e39f5aef88e863a7f7d4b90c8b18f42022307b6f4ce87924babda20f8e",
+    "git_blob": "dc2746a97df796e5b4851bc5aaa81a1f9877c442"
+  },
+  "comparison_package": {
+    "bytes": 575945,
+    "sha256": "9e22cf356c5e536d5bf5f9837ac1e2d2be18c3edfcd85ccb2c06f5b14bc72f1f",
+    "git_blob": "c8bb84bd3743a1e0b0ed94a20ad79b527f37f48b"
+  },
+  "component_tree": "e029714589eae89e918acc5c1731b50d7135d244",
+  "complete_candidate_tree": "29e55e1da79d5d6369064647084e43d766735c2f",
+  "actual_runtime_parent": "d83590fe004b587a3470aeadba7cf63040fea5d8",
+  "observer": {
+    "bytes": 6277,
+    "sha256": "a6b3d487f72c8d6fc1ec59240b99a9012c8e326854d739133691442db0e7d690",
+    "git_blob": "f06a30e85b290ea4f6a8684305282d7e6e729497"
+  },
+  "observer_source_unchanged": true,
+  "inputs": {
+    "bytes": 2428,
+    "sha256": "89fe9ae88156106e3777cf5c9809c03034873ddf3cda94d6bafe613706dfed88",
+    "git_blob": "7b51fd73d185eeca34cde0307c8bff3d5ece0bca"
+  },
+  "preparation": {
+    "new_private_root": true,
+    "source_component_file_count": 7,
+    "complete_product_source_not_imported": true,
+    "exact_bytes_before_execution": true,
+    "new_empty_evidence_directory": true,
+    "no_preexisting_results_reused": true
+  },
+  "command": [
+    "<observed-absolute-Python>",
+    "-I",
+    "-B",
+    "<new-private-root>/source12_observer.py",
+    "<new-private-root>"
+  ],
+  "source_command": [
+    "/usr/bin/timeout",
+    "--signal=TERM",
+    "--kill-after=3s",
+    "30s",
+    "<observed-absolute-Python>",
+    "-I",
+    "-B",
+    "<new-private-root>/source/.github/scripts/test_hia_compiler_owned_gha_a6095.py",
+    "--source-controls"
+  ],
+  "environment_keys": [
+    "PATH",
+    "HOME",
+    "TMPDIR",
+    "LANG",
+    "LC_ALL",
+    "PYTHONDONTWRITEBYTECODE"
+  ],
+  "limits": {
+    "source_seconds": 30,
+    "kill_after_seconds": 3,
+    "accepted_stdout_bytes": 4194304,
+    "accepted_stderr_bytes": 4194304,
+    "stream_limit_is_post_run_acceptance_not_filesystem_quota": true,
+    "product_target_seconds": 2,
+    "product_compile_child_seconds": 20,
+    "product_cold_seconds": 180,
+    "product_cleanup_seconds": 3,
+    "product_bounds_changed": false
+  },
+  "checks": {
+    "ast_files": 4,
+    "expected_unique_methods": 12,
+    "ordered_ids": [
+      "__main__.CompilerOwnedGhaSourceTests.test_activation_must_be_explicit_and_fixed_source_and_caps_are_exact",
+      "__main__.CompilerOwnedGhaSourceTests.test_active_cold_receipts_do_not_accept_the_historical_fixture_identity",
+      "__main__.CompilerOwnedGhaSourceTests.test_build_child_compiles_both_fixed_oracles_and_full_failure_has_no_success_result",
+      "__main__.CompilerOwnedGhaSourceTests.test_closed_policy_rejects_capacity_or_numeric_type_substitution",
+      "__main__.CompilerOwnedGhaSourceTests.test_compile_result_final_failure_and_wrong_entry_count_cannot_authorize_owned",
+      "__main__.CompilerOwnedGhaSourceTests.test_fixed_phase_command_and_task_identity_refuse_arbitrary_entry_or_replaced_inode",
+      "__main__.CompilerOwnedGhaSourceTests.test_full_map_and_required_sources_match_published_exact_bytes",
+      "__main__.CompilerOwnedGhaSourceTests.test_full_oracle_requires_complete_input_output_and_compiler_receipts",
+      "__main__.CompilerOwnedGhaSourceTests.test_hosted_stat_observation_retains_mode_and_detects_change_without_granting_trust",
+      "__main__.CompilerOwnedGhaSourceTests.test_no_space_invalid_and_output_tail_remain_distinct_from_success",
+      "__main__.CompilerOwnedGhaSourceTests.test_ordinary_runtime_policy_does_not_accept_the_old_private_plan_or_wrong_version",
+      "__main__.CompilerOwnedGhaSourceTests.test_owned_parser_requires_both_distinct_inputs_without_broader_claims"
+    ],
+    "zero_skips": true,
+    "zero_expected_failures": true,
+    "zero_unexpected_successes": true,
+    "zero_errors_and_failures": true,
+    "source_before_after_equal": true,
+    "tools_before_after_equal": true,
+    "complete_raw_streams": true,
+    "terminal_exit_zero": true
+  },
+  "forbidden_effects": [
+    "subprocess.Popen",
+    "os.fork",
+    "os.forkpty",
+    "os.posix_spawn",
+    "os.posix_spawnp",
+    "ctypes.dlopen",
+    "mmap.__new__"
+  ],
+  "limitations": [
+    "Synthetic receipts and mocked compiler calls are Source controls, not compiler results.",
+    "Observer uses GNU timeout transport; no HIA subreaper or ECHILD qualification is claimed.",
+    "Actual Python/version/tool pins and execution records remain null until a separately authorized run.",
+    "All five product/workflow execution switches remain false; Source authorization cannot activate them.",
+    "No cached timing measurement is a successful target 2-second or cold 180-second qualification."
+  ],
+  "future": {
+    "python": null,
+    "launch": null,
+    "terminal": null,
+    "result": null,
+    "stdout": null,
+    "stderr": null
+  },
+  "native": false,
+  "actions": false,
+  "refs": false,
+  "effect_audit_scope": "The Source12 child only; the unchanged observer may start that one timeout-supervised Python child."
+}

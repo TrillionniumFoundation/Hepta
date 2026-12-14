@@ -1,0 +1,340 @@
+--- a/docs/HIA_SELFHOST_CORE_SUPPORT.json
++++ b/docs/HIA_SELFHOST_CORE_SUPPORT.json
+@@ -2800,7 +2800,7 @@
+       "hepta/hia_program_runtime.py": "ce39be78627f253447f1d4e4b3272ba6689c594c31b22e3be204b1fcfea2ca56",
+       "hepta/hia_program_selfhost.py": "14ad50b32563e176fcf3c0a3663becb73fdd12fbcbfe25a01b85d517c9854340",
+       "hepta/hia_program_shape_native.py": "e69825796cea37b008f585d589f597cd40efa74e42ba4d8ea6dfecb8a1cffb0a",
+-      "hepta/hia_program_tools.py": "2dbfacb494aad4db4d7da1361bc55e0bc1d45d4122cd9c644e5c63e69d479ca7",
++      "hepta/hia_program_tools.py": "273106e522628b1218b928a641d86400936c8a11bf98317f5ffc9577671e8b5d",
+       "hepta/hia_proof_contract.py": "19430010551e7031491f328bd8fb6691276a54093589d3c4cc593fc38ca62d78",
+       "hepta/hia_queue_commit.py": "fa27649b45d9175b7176c3566d6b59f3bf10472795825f6cdd0d8c70e391f08d",
+       "hepta/hia_reduction.py": "f91c44c6d810d344b23b9207436bc987fdd94dfae072eb409357d4df7e8318aa",
+@@ -2900,7 +2900,7 @@
+       "tests/hia_borrowed_cfg_owned_adapter.py": "8eecd33e67ea7d33a53fda467328e606ef7b83f583d41aa40fab1b49967843c9",
+       "tests/hia_borrowed_owned_adapter.py": "8cae84a870b2360caed23e1da49bcb9a65a354361222bf956a6a426a670a39db",
+       "tests/hia_borrowed_write_owned_adapter.py": "0003128f49a534c011423ce8458973c0af10c8c8f7b28cb793b20b391681a311",
+-      "tests/hia_compiler_owned_adapter.py": "64b2a3401f90fd77c64ecc63273065354eb23336258afd9b990d74ccbdbb0af2",
++      "tests/hia_compiler_owned_adapter.py": "ac81e15b322709b1a428a3af5f71b927838f071d54f2528a2b143a01d5d3dcc5",
+       "tests/hia_composite_function_fixture.py": "0d7961985bfbffe02b087283e32157b0e2ca5f5d4a22d0b74af390978101ce9d",
+       "tests/hia_host_region_fixture.py": "621f3862bdb6c0db87a4f21b4bbadbbcb08376757f3fa5c5d8f3930b6358846b",
+       "tests/hia_host_region_race_fixture.py": "52f613be9a6fc54770d8f2d7f48b15b6820a2ab1ba375e2ffe2bc6884432b8eb",
+@@ -2962,7 +2962,7 @@
+       "tests/test_hia_cli_native.py": "a1fac87984f198b0fc585be3a7cf8b23742b2ac1effcd7a816dd5510b4d3f717",
+       "tests/test_hia_compile_stage_custody.py": "3a0ff2647910b767df521154bd10f13a01cff3c296ac3bcc512fe3d5cb4a7c41",
+       "tests/test_hia_compiler_owned_agent_contract.py": "7f0d6fdd5ff2bb7c5b7c3ee41b83673ecccdcc650a94233e0170d52c9fdac6aa",
+-      "tests/test_hia_compiler_owned_profile.py": "1ad687835d96f7c989b04959db50a1659cd0f71f22b2a0f35081d986350b485a",
++      "tests/test_hia_compiler_owned_profile.py": "1f1f6921365effc7ee058c9a270c86ae0c3197e1ccd7b093f2968bfa803fb3a8",
+       "tests/test_hia_compiler_owned_source_agent.py": "590680cb3ef65ba5d39cddbea20fad8a7c9b727ce346739abd744af684358384",
+       "tests/test_hia_compiler_owned_source_producer.py": "b33bec3eeff5f04ff8ab358b43f045f5fe94ba7116e3a12e91eefd1dd48faca1",
+       "tests/test_hia_complete_output_observation.py": "63900e84e1ab54bd67d41aa2961efa4774eb155826579851b8ffd0c2db2624e7",
+@@ -3098,7 +3098,7 @@
+       "tests/test_hia_resource_module_kernel.py": "ddf68700f0428da714ce21ee84a44c6a9ea71013f292455b1bede4bc018b812e",
+       "tests/test_hia_resource_module_kernel_v2.py": "460fc0bc0a9fff531f9ae69bf5cb78ed479efa10683be9e0f03368bc241a5de1",
+       "tests/test_hia_resource_modules_native.py": "925597ac08c72b02a8e03dab10e37902bf003e79a47cf4602d01bba38445f342",
+-      "tests/test_hia_resource_modules_v2.py": "cfbdeebccebfe707be82af1ccc54c195bc7f2db382d225d3c6f4886d6cea394f",
++      "tests/test_hia_resource_modules_v2.py": "e56016db43c7ac04f7b043ebb8e81ba99ec0727dbfe600e8b1a9fa692005e7ae",
+       "tests/test_hia_resource_workspace_agent.py": "1b5e45b92b34963872a10ae2e0579dbd07ad6d59ede5fa8ad68ab959a27bb11a",
+       "tests/test_hia_resource_workspace_installed_agent.py": "d6407a45f5eb4bfc53e1d87c3f4ed782eb8dab41ee691fb4098599b9e63bd20b",
+       "tests/test_hia_resource_workspace_scope.py": "aaa7bc6fe1df2cc44cf1b09e64ca25c28ee1bfcef007ffe64dadb2fcdcf33bc8",
+@@ -3371,7 +3371,7 @@
+       "tools/hia_compiler_borrowed_workspace.py": "25f173941c61121524b55832022739e59ff668644ec3acc255f73f71ace9c162",
+       "tools/hia_compiler_borrowed_write_workspace.py": "e5d9fd8c64ee74994548e75fb8a0aeeea066f9f258b926b18861b9fb32e0178a",
+       "tools/hia_compiler_resource_workspace.py": "ccc9967295ad3beed77164a708dd9d807ff409c9648094309c6d729751f0bd41",
+-      "tools/hia_compiler_resource_workspace_v2.py": "000ff308dd0bf2495c64ea3b90e4f9b3e0d34876c83bbdb7f8c09bb8834be8b0",
++      "tools/hia_compiler_resource_workspace_v2.py": "7abdfcf981f133a02e7c0d26c2104f8f95f61b0951912c3d769560d3e697f995",
+       "tools/hia_compiler_scalar_helper_workspace.py": "f832c858dfa92a80d7e28ff89805dd8708bb08b0b15e0b366fe04c160ddabec9",
+       "tools/hia_continuation_inprocess.S": "995e3f0b6348d8e93ef26768bd8917740ec1b178e546a2dc9e1ee20f57f8adcc",
+       "tools/hia_continuation_pack_child.py": "ae4f0cac8ddac3b97f82a1c047014e993e5ea0ff7cf9c60fd153944c13f81369",
+--- a/hepta/hia_program_tools.py
++++ b/hepta/hia_program_tools.py
+@@ -110,12 +110,6 @@
+     """
+     if len(value) + 2 > maximum:
+         _reject("JSON string exceeds byte budget before encoding")
+-    # Printable ASCII without JSON escapes has exactly one byte per character
+-    # in both encoder modes. Keep the lower-bound rejection first, and leave
+-    # controls, DEL, Unicode and escaped characters to the full scan below.
+-    if (type(value) is str and value.isascii() and value.isprintable()
+-            and '"' not in value and "\\" not in value):
+-        return len(value) + 2
+     size = 2  # enclosing JSON quotes
+     for char in value:
+         point = ord(char)
+--- a/tests/hia_compiler_owned_adapter.py
++++ b/tests/hia_compiler_owned_adapter.py
+@@ -186,7 +186,7 @@
+         PER_REGION_LIMIT, AGGREGATE_LIMIT, COMPILER_SOURCE_SHA256,
+     )
+     from hepta.hia_compiler_owned_modules import build_compiler_workspace
+-    from tools.hia_compiler_resource_workspace_v2 import compiler_resource_workspace_wire, COMPILER_SOURCE
++    from tools.hia_compiler_resource_workspace_v2 import compiler_resource_workspace, COMPILER_SOURCE
+     # Importing the builder checks module custody only; this child never calls it.
+     del build_compiler_workspace
+     for name in source_paths[:-1]:
+@@ -288,8 +288,8 @@
+     if COMPILER_SOURCE.resolve() != compiler_path:
+         raise ValueError('original compiler source resolved outside this frozen tree')
+     compiler_raw = _read(compiler_path, 1 << 20, COMPILER_SOURCE_SHA256, private=False)
+-    fixed_workspace_wire, provenance = compiler_resource_workspace_wire(entry='f0')
+-    if type(fixed_workspace_wire) is not bytes or workspace_raw != fixed_workspace_wire:
++    fixed_workspace, provenance = compiler_resource_workspace(entry='f0')
++    if workspace_raw != bounded_json_wire(fixed_workspace, 8 << 20):
+         raise ValueError('owned compiler requires the complete original 125-function workspace')
+     policy_raw = _read(folder / 'compiler-owned-policy.json', 2 << 20,
+                        request['policy_sha256'], private=True)
+--- a/tests/test_hia_bounded_agent_json.py
++++ b/tests/test_hia_bounded_agent_json.py
+@@ -8,7 +8,7 @@
+ 
+ from hepta.hia_program import verify_program
+ from hepta.hia_program_tools import (HIAEditRejected, MAX_AGENT_JSON_DEPTH, MAX_INPUT_BYTES, PATCH_SCHEMA,
+-                                     _bounded_json_string_size, apply_program_patch, bounded_json_wire)
++                                     apply_program_patch, bounded_json_wire)
+ from hepta.hia_edit_query import apply_edit, prepare_edit
+ from hepta.hia_edit_batch import apply_batch, prepare_batch
+ from tests.test_hia_edit_query import fixture
+@@ -46,19 +46,6 @@
+             bounded_json_wire({"escaped": "\n" * 100}, 100)
+         shared = []
+         self.assertEqual(bounded_json_wire([shared, shared], 100), b"[[],[]]")
+-        # Exact-type admission and JSON-key collisions must remain independent
+-        # of the string-size shortcut.
+-        class StringSubclass(str):
+-            pass
+-        for value in (StringSubclass("plain"), {StringSubclass("plain"): 1},
+-                      {1: 1, "1": 2}, {True: 1, "true": 2},
+-                      {None: 1, "null": 2}, {1.5: 1, "1.5": 2}):
+-            with self.subTest(value=value):
+-                with mock.patch("hepta.hia_program_tools.json.JSONEncoder.iterencode",
+-                                side_effect=AssertionError("must refuse before encoding")) as encode:
+-                    with self.assertRaises(HIAEditRejected):
+-                        bounded_json_wire(value, 4096, sort_keys=False)
+-                    encode.assert_not_called()
+ 
+     def test_nested_shared_fanout_refused_before_queuing_excess_nodes(self):
+         # A list's own len() fits the 1024-node budget, but nested shared
+@@ -111,48 +98,20 @@
+                     with self.assertRaises(HIAEditRejected):
+                         bounded_json_wire(value, budget, ensure_ascii=ascii_mode)
+                     encode.assert_not_called()
+-        # Preserve the lower-bound rejection before invalid-surrogate checks;
+-        # when the raw lower bound fits, the original Unicode refusal applies.
+-        for ascii_mode in (True, False):
+-            for value in ("\ud800", "\udfff", "A\ud800", "\udfffA"):
+-                with self.subTest(ascii_mode=ascii_mode, surrogate=repr(value)):
+-                    with self.assertRaisesRegex(HIAEditRejected, "byte budget before encoding"):
+-                        _bounded_json_string_size(value, len(value) + 1, ascii_mode)
+-                    with self.assertRaisesRegex(HIAEditRejected, "unpaired Unicode surrogate"):
+-                        _bounded_json_string_size(value, 64, ascii_mode)
+ 
+     def test_string_preflight_matches_encoder_with_ascii_and_unicode(self):
+-        safe_ascii = "".join(chr(point) for point in range(32, 127) if point not in (34, 92))
+-        strings = ("plain", '"back\\\\slash"', "\x00\n\t\b\f\r", "é中🌍",
+-                   "\u2028", "\x7f" * 32, "a" * 1022, "", safe_ascii, safe_ascii * 8)
+-        strings += tuple(chr(point) for point in range(128))
+-        strings += tuple(chr(point) for point in
+-                         (0x80, 0x7ff, 0x800, 0xd7ff, 0xe000, 0xffff, 0x10000, 0x10ffff))
+         for ascii_mode in (True, False):
+-            for string in strings:
++            for string in ("plain", '"back\\\\slash"', "\x00\n\t\b\f\r",
++                           "é中🌍", "\u2028", "\x7f" * 32, "a" * 1022):
+                 with self.subTest(ascii_mode=ascii_mode, value=string):
+-                    encoded_string = json.dumps(string, ensure_ascii=ascii_mode).encode("utf-8")
+-                    self.assertEqual(_bounded_json_string_size(string, len(encoded_string), ascii_mode),
+-                                     len(encoded_string))
++                    value = {"key": string}
++                    expected = json.dumps(value, ensure_ascii=ascii_mode, sort_keys=True,
++                                          separators=(",", ":"), allow_nan=False).encode("utf-8")
++                    self.assertEqual(bounded_json_wire(value, len(expected),
++                                                        ensure_ascii=ascii_mode), expected)
+                     with self.assertRaises(HIAEditRejected):
+-                        _bounded_json_string_size(string, len(encoded_string) - 1, ascii_mode)
+-                    for value in ({"key": string}, {string: "value"}):
+-                        expected = json.dumps(value, ensure_ascii=ascii_mode, sort_keys=True,
+-                                              separators=(",", ":"), allow_nan=False).encode("utf-8")
+-                        self.assertEqual(bounded_json_wire(value, len(expected),
+-                                                          ensure_ascii=ascii_mode), expected)
+-                        with self.assertRaises(HIAEditRejected):
+-                            bounded_json_wire(value, len(expected) - 1,
+-                                              ensure_ascii=ascii_mode)
+-            # A long safe fragment keeps exact-fit admission and the streamed
+-            # encoder while avoiding the per-character Python scan.
+-            plain = safe_ascii * 512
+-            expected = json.dumps(plain, ensure_ascii=ascii_mode).encode("utf-8")
+-            with mock.patch("hepta.hia_program_tools.ord", create=True,
+-                            side_effect=AssertionError("safe ASCII must not need a character scan")):
+-                self.assertEqual(bounded_json_wire(plain, len(expected), ensure_ascii=ascii_mode), expected)
+-                with self.assertRaisesRegex(HIAEditRejected, "byte budget before encoding"):
+-                    bounded_json_wire(plain, len(expected) - 1, ensure_ascii=ascii_mode)
++                        bounded_json_wire(value, len(expected) - 1,
++                                          ensure_ascii=ascii_mode)
+ 
+     def test_inprocess_patch_is_bounded_without_changing_patch_semantics(self):
+         original = fixture()
+--- a/tests/test_hia_compiler_owned_profile.py
++++ b/tests/test_hia_compiler_owned_profile.py
+@@ -222,9 +222,9 @@
+                 calls.setdefault(node.func.id, []).append(node.lineno)
+         before = max(calls['require_signature'] + calls['require_policy_record']
+                      + calls['validate_arguments'] + calls['validate_lengths']
+-                     + calls['compiler_resource_workspace_wire'])
++                     + calls['compiler_resource_workspace'])
+         self.assertLess(before, min(calls['OwnedMutableRegion'] + calls['NativeHiaJsonImage']))
+-        self.assertEqual(len(calls['compiler_resource_workspace_wire']), 1)
++        self.assertEqual(len(calls['compiler_resource_workspace']), 1)
+         # The independent observer must read the same fixed historical corpus.
+         # An active compiler path is never an alias, even before the SHA check.
+         assignments = [node for node in main.body if isinstance(node, ast.Assign)
+@@ -246,7 +246,7 @@
+         with self.assertRaisesRegex(ValueError, 'original compiler source resolved'):
+             exec(stage, {'root': ROOT,
+                          'COMPILER_SOURCE': ROOT / 'examples/hia_bootstrap/selfhost.hepta'})
+-        self.assertLess(source_guards[0].lineno, calls['compiler_resource_workspace_wire'][0])
++        self.assertLess(source_guards[0].lineno, calls['compiler_resource_workspace'][0])
+         self.assertIn(
+             'compiler_raw = _read(compiler_path, 1 << 20, COMPILER_SOURCE_SHA256, private=False)',
+             raw)
+@@ -254,25 +254,7 @@
+             'if _read(compiler_path, 1 << 20, COMPILER_SOURCE_SHA256, private=False) != compiler_raw:',
+             raw)
+         self.assertNotIn('build_compiler_workspace', calls)
+-        # The new entry returns this invocation's original complete encoding;
+-        # the adapter compares bytes directly and never accepts a mutable view.
+-        wire_guards = [node for node in main.body if isinstance(node, ast.If)
+-                       and ast.unparse(node.test) ==
+-                       'type(fixed_workspace_wire) is not bytes or workspace_raw != fixed_workspace_wire']
+-        self.assertEqual(len(wire_guards), 1)
+-        self.assertLess(calls['compiler_resource_workspace_wire'][0], wire_guards[0].lineno)
+-        self.assertLess(wire_guards[0].lineno, calls['require_policy_record'][0])
+-        wire_stage = compile(ast.Module(body=copy.deepcopy(wire_guards), type_ignores=[]),
+-                             '<complete-immutable-workspace-comparison>', 'exec')
+-        complete = b'{"complete":"workspace"}'
+-        exec(wire_stage, {'workspace_raw': complete, 'fixed_workspace_wire': complete})
+-        for changed in (complete[:-1], complete[:-1] + b'!', bytearray(complete),
+-                        memoryview(complete), complete.decode()):
+-            with self.subTest(wire_type=type(changed).__name__), self.assertRaisesRegex(
+-                    ValueError, 'complete original 125-function workspace'):
+-                exec(wire_stage, {'workspace_raw': complete, 'fixed_workspace_wire': changed})
+-        self.assertEqual(len(calls['bounded_json_wire']), 1)
+-        self.assertIn('provenance_raw != bounded_json_wire(provenance, 2 << 20)', raw)
++        self.assertIn("workspace_raw != bounded_json_wire(fixed_workspace, 8 << 20)", raw)
+         self.assertIn("request['policy_sha256']", raw)
+         self.assertIn("'target_compilation_or_bootstrap_qualified': False", raw)
+         # The target call remains guarded and none is performed by this test.
+--- a/tests/test_hia_resource_modules_v2.py
++++ b/tests/test_hia_resource_modules_v2.py
+@@ -166,27 +166,6 @@
+             self.assertEqual(sha256(body).hexdigest(), span['source_sha256'], name)
+         workspace_wire = bounded_json_wire(workspace, 8 << 20)
+         provenance_wire = bounded_json_wire(provenance, 2 << 20)
+-        # The byte API performs this call's complete reconstruction, including
+-        # the independent second admission, and exposes its existing encoding.
+-        with mock.patch.object(full_workspace, '_original',
+-                               wraps=full_workspace._original) as recapture, \
+-                mock.patch.object(full_workspace, 'verify_program',
+-                                  wraps=full_workspace.verify_program) as second_admission, \
+-                mock.patch.object(full_workspace, 'bounded_json_wire',
+-                                  wraps=full_workspace.bounded_json_wire) as encode:
+-            wire_snapshot, wire_provenance = full_workspace.compiler_resource_workspace_wire()
+-        recapture.assert_called_once()
+-        second_admission.assert_called_once()
+-        encode.assert_called_once()
+-        self.assertEqual(encode.call_args.args[1], 8 << 20)
+-        self.assertIs(type(wire_snapshot), bytes)
+-        self.assertEqual(wire_snapshot, workspace_wire)
+-        self.assertEqual(bounded_json_wire(wire_provenance, 2 << 20), provenance_wire)
+-        # The encoder's private input is deliberately retained only by this
+-        # test's spy. Mutating it cannot mutate the returned immutable bytes.
+-        encoded_workspace = encode.call_args.args[0]
+-        encoded_workspace['modules'][0]['core']['functions'][0]['params'][0]['type'] = 'u64'
+-        self.assertEqual(wire_snapshot, workspace_wire)
+         self.assertEqual(sha256(workspace_wire).hexdigest(), provenance['workspace_sha256'])
+         self.assertEqual((len(workspace_wire), sha256(workspace_wire).hexdigest()),
+                          (1161321, '835f346379a6f49b0b438dc41360c8aa2036e469f28c49647d47cc3fe73d1240'))
+@@ -221,8 +200,6 @@
+             return seen
+ 
+         first_ids = mutable_ids(workspace, provenance)
+-        self.assertTrue(first_ids.isdisjoint(mutable_ids(wire_provenance, encoded_workspace)))
+-        wire_provenance['calls'][0]['caller'] = 'mutated-wire-result'
+         module['core']['functions'][0]['params'][0]['type'] = 'u64'
+         provenance['calls'][0]['caller'] = 'mutated-first-result'
+         second, second_provenance = compiler_resource_workspace()
+@@ -234,26 +211,24 @@
+ 
+     def test_full_f0_second_admission_preserves_refusal_order(self):
+         error = HIAProgramRejected('second-admission-source-control', 'E_HIA_EFFECT')
+-        for constructor in (full_workspace.compiler_resource_workspace,
+-                            full_workspace.compiler_resource_workspace_wire):
+-            for refused in (True, False):
+-                with self.subTest(api=constructor.__name__, second_admission_raises=refused):
+-                    verifier = (mock.Mock(side_effect=error) if refused else
+-                                mock.Mock(return_value=SimpleNamespace(canonical_bytes=b'changed')))
+-                    with mock.patch.object(full_workspace, 'verify_program', verifier), \
+-                            mock.patch.object(full_workspace, 'bounded_json_wire') as encode:
+-                        if refused:
+-                            with self.assertRaises(HIAProgramRejected) as caught:
+-                                constructor()
+-                            self.assertIs(caught.exception, error)
+-                        else:
+-                            with self.assertRaisesRegex(
+-                                    ValueError, '^whole private Core changed during workspace construction$'):
+-                                constructor()
+-                        verifier.assert_called_once()
+-                        self.assertEqual(verifier.call_args.args[0]['module'], 'selfhost')
+-                        self.assertEqual(len(verifier.call_args.args[0]['functions']), 125)
+-                        encode.assert_not_called()
++        for refused in (True, False):
++            with self.subTest(second_admission_raises=refused):
++                verifier = (mock.Mock(side_effect=error) if refused else
++                            mock.Mock(return_value=SimpleNamespace(canonical_bytes=b'changed')))
++                with mock.patch.object(full_workspace, 'verify_program', verifier), \
++                        mock.patch.object(full_workspace, 'bounded_json_wire') as encode:
++                    if refused:
++                        with self.assertRaises(HIAProgramRejected) as caught:
++                            full_workspace.compiler_resource_workspace()
++                        self.assertIs(caught.exception, error)
++                    else:
++                        with self.assertRaisesRegex(
++                                ValueError, '^whole private Core changed during workspace construction$'):
++                            full_workspace.compiler_resource_workspace()
++                    verifier.assert_called_once()
++                    self.assertEqual(verifier.call_args.args[0]['module'], 'selfhost')
++                    self.assertEqual(len(verifier.call_args.args[0]['functions']), 125)
++                    encode.assert_not_called()
+ 
+     def test_tail_pending_state_resets_before_next_ordinary_block(self):
+         # In the first kernel test the self-tail block is physically last.
+--- a/tools/hia_compiler_resource_workspace_v2.py
++++ b/tools/hia_compiler_resource_workspace_v2.py
+@@ -1972,7 +1972,7 @@
+                               if op['op'] == 'call'))
+ 
+ 
+-def _compiler_resource_workspace_snapshot(*, entry='f0'):
++def compiler_resource_workspace(*, entry='f0'):
+     if type(entry) is not str or entry != 'f0':
+         raise ValueError('this exact full-source fixture selects only original f0')
+     raw, checked, original, by_name, spans = _original()
+@@ -2044,21 +2044,4 @@
+         'general_call_recursion_admitted': False,
+         'mutation_semantics': 'ordered-byte-stores-with-exact-prefix-on-later-trap',
+     }
+-    return workspace, provenance, wire
+-
+-
+-def compiler_resource_workspace(*, entry='f0'):
+-    """Return this call's fresh workspace and provenance through the original API."""
+-    workspace, provenance, _wire = _compiler_resource_workspace_snapshot(entry=entry)
+     return workspace, provenance
+-
+-
+-def compiler_resource_workspace_wire(*, entry='f0'):
+-    """Return the immutable wire already produced by this call's full reconstruction.
+-
+-    Both original Core admissions and all pinned source/span checks still run.
+-    The wire is representation only: no cached admission, image or ownership is
+-    accepted or returned. Each invocation constructs its own complete snapshot.
+-    """
+-    _workspace, provenance, wire = _compiler_resource_workspace_snapshot(entry=entry)
+-    return wire, provenance

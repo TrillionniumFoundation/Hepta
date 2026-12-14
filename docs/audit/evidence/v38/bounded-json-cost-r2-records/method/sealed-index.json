@@ -1,0 +1,144 @@
+{
+  "schema": "hia.ascii-cost-r1-failure-and-r2-disabled-index.v1",
+  "status": "R1_PREFLIGHT_FAILED__R2_DISABLED_NOT_EXECUTED",
+  "R1_capsule": {
+    "bytes": 17414,
+    "sha256": "341a60bc466fe81ba7d584629c5c8b8be3b61a8a22686421541794ed648c709b",
+    "git_blob": "7ad5579733d3eb8b8cc3a9b5bebaacf2903cdebf"
+  },
+  "R2_bundle": {
+    "bytes": 75105,
+    "sha256": "b4b2e846b700533f69c9126adbc0220bfb5cab8d3115c2456f3d9d708c970cf1",
+    "git_blob": "0cb794b935604932717b0755334a3ab4b9443b38"
+  },
+  "method_before": {
+    "git_blob": "9e8dc5023b0299c5e45f6f8c7669d4a080c9d8f7",
+    "bytes": 28853,
+    "sha256": "5cd512cd896819250fe5a1487524323faa02e94c9997ae9c30831018451e249c"
+  },
+  "method_after": {
+    "bytes": 28819,
+    "sha256": "1166d44b985496ac63340659894df5e6d8e18416d4470491a1bb87a897b1fa2d",
+    "git_blob": "d958726c59f437df9136a4b6f5621d5f2b8e6357"
+  },
+  "default_disabled_plan": {
+    "bytes": 1760,
+    "sha256": "5106ba6e3d93c27b1a88c214602b17be5e7b8799f6ef69a66be4468f9a35f60a",
+    "git_blob": "6277f3cc80df510a18ca50015e11f6c0d8aa8dc6"
+  },
+  "patch": {
+    "bytes": 582,
+    "sha256": "7a0ae263335764cd8e1e7ef7e37521005d45ec5b9b9ab61d145d8b995c650a8f",
+    "git_blob": "3a7352519a69e9655487431392a0619f2ecc08f4"
+  },
+  "inverse_patch": {
+    "bytes": 582,
+    "sha256": "5540d62762e0cb37bc07932f580e7314486cb01a301875e1dbd9f29178f39a39",
+    "git_blob": "07e27012a285c8d5fac6e94a944c1318c3ea99cf"
+  },
+  "static_review": {
+    "bytes": 3956,
+    "sha256": "a72e772905bd2c2cd7fd86a90b4045c84b8212120d8ac327cf5743e956c1da88",
+    "git_blob": "27d03726233679ac40d2de7f2f8948dad45f16e1"
+  },
+  "component": {
+    "tree": "5dfc70a3566c4532bb0ec0885579590e68e85f8c",
+    "file_count": 2,
+    "total_bytes": 30579,
+    "files": [
+      {
+        "path": "disabled-plan.json",
+        "mode": "100644",
+        "bytes": 1760,
+        "sha256": "5106ba6e3d93c27b1a88c214602b17be5e7b8799f6ef69a66be4468f9a35f60a",
+        "git_blob": "6277f3cc80df510a18ca50015e11f6c0d8aa8dc6"
+      },
+      {
+        "path": "observe_bounded_json_cost.py",
+        "mode": "100644",
+        "bytes": 28819,
+        "sha256": "1166d44b985496ac63340659894df5e6d8e18416d4470491a1bb87a897b1fa2d",
+        "git_blob": "d958726c59f437df9136a4b6f5621d5f2b8e6357"
+      }
+    ],
+    "scope": "standalone method component; no product files changed"
+  },
+  "correction": "One hunk removes names == sorted(names) and narrows the error text. All other method bytes remain unchanged; original fixed map bytes and order are untouched.",
+  "map_evidence": {
+    "after": {
+      "count": 3394,
+      "first_inversion": {
+        "current": "docs/audit/evidence/fresh-agent-890-677/consumer.py",
+        "previous": "docs/audit/evidence/fresh-agent-890-677/consumer/summary.json",
+        "zero_based_current_index": 484
+      },
+      "first_position_different_from_whole_path_sort": {
+        "original": "docs/audit/evidence/fresh-agent-890-677/consumer/expected.json",
+        "sorted_would_be": "docs/audit/evidence/fresh-agent-890-677/consumer.py",
+        "zero_based_index": 468
+      },
+      "inversion_count": 8,
+      "path_component_order_matches": true,
+      "pin": {
+        "bytes": 937916,
+        "git_blob": "dc2746a97df796e5b4851bc5aaa81a1f9877c442",
+        "sha256": "29dc27e39f5aef88e863a7f7d4b90c8b18f42022307b6f4ce87924babda20f8e"
+      },
+      "unique_count": 3394,
+      "whole_path_sorted": false
+    },
+    "before": {
+      "count": 3394,
+      "first_inversion": {
+        "current": "docs/audit/evidence/fresh-agent-890-677/consumer.py",
+        "previous": "docs/audit/evidence/fresh-agent-890-677/consumer/summary.json",
+        "zero_based_current_index": 484
+      },
+      "first_position_different_from_whole_path_sort": {
+        "original": "docs/audit/evidence/fresh-agent-890-677/consumer/expected.json",
+        "sorted_would_be": "docs/audit/evidence/fresh-agent-890-677/consumer.py",
+        "zero_based_index": 468
+      },
+      "inversion_count": 8,
+      "path_component_order_matches": true,
+      "pin": {
+        "bytes": 937915,
+        "git_blob": "0fe8caecbe48c9f46a6b248798b904ba8b8423c9",
+        "sha256": "b29b8066ed069b58c8d8172836bb8f70dc3012797532fd46c81b275f8314cfed"
+      },
+      "unique_count": 3394,
+      "whole_path_sorted": false
+    }
+  },
+  "R1": {
+    "actual_attempts": 1,
+    "exit_code": 1,
+    "child_launches": 0,
+    "bounded_json_wire_calls": 0,
+    "cost_results": null,
+    "original_failure": {
+      "bytes": 613,
+      "sha256": "42bf5624607e9efdb60c9d335184408dbfdf9689059618ad321ed8a3c5d2586a",
+      "git_blob": "c9223e9fe32201f452da20c6e12da6ed68b955ac"
+    },
+    "public_records": "two original byte records plus four explicitly marked projections; original private archive contains fifteen original files plus manifest",
+    "private_archive": {
+      "bytes": 547014,
+      "sha256": "2ee0cae5c58d09f780fe6cd239a600d9ffdec4cfa440d9774752a16155379240",
+      "members": 16,
+      "local_complete_CRC_and_byte_readback": true,
+      "persistent_save_succeeded": true
+    }
+  },
+  "R2": {
+    "AST": true,
+    "strict_forward_inverse": true,
+    "functions_unchanged": 18,
+    "functions_total": 19,
+    "method_executions": 0,
+    "children": 0,
+    "Native": 0,
+    "qualification": false
+  },
+  "pending": "Root review and explicit authorization for a new single Source observation. No automatic retry."
+}

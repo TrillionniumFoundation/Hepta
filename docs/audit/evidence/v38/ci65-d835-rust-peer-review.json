@@ -1,0 +1,492 @@
+{
+  "schema": "hepta.audit.ci65.runtime-exact-head-readonly-review.v1",
+  "status": "EXACT_HEAD_RUST_JOB_SUCCESS_WITH_DECLARED_TEST_AND_MERGE_JOB_SKIPS",
+  "reviewer": "runtime_agent_audit",
+  "scope": {
+    "source_commit": "d83590fe004b587a3470aeadba7cf63040fea5d8",
+    "run_id": 49354104713,
+    "job_id": 151883089652,
+    "event": "push",
+    "branch": "fix/hia-compiler-owned-gha-a6095",
+    "run_attempt": 1,
+    "original_log": {
+      "git_blob": "95de206760afdb6d575333f58bffce82db59bb89",
+      "bytes": 1333554,
+      "sha256": "f1aadf63cca0d299a01a81a55657e4a10fdf252cbd1f93d6324e2ed3b156da2f"
+    },
+    "run_snapshot": {
+      "git_blob": "444ef6f8cfe77b26a0b6e48526e6d78f5f016b19",
+      "bytes": 14820,
+      "sha256": "e63f5b3c58518fc2d7f884a43da37cd6181dd93e091e67079bc002bf953cd2b0",
+      "full_get_equal": true
+    },
+    "jobs_snapshot": {
+      "git_blob": "f3a81379159effbef7f6b09d64df9100859421f2",
+      "bytes": 7232,
+      "sha256": "1062a83660f486972c40f5985bd3be9fb8da7d73f90bc3a8c9045767c706a62a",
+      "full_get_equal": true
+    },
+    "actual_ids": {
+      "git_blob": "f6bb457649b56f19e5ad4cda1f8a5114002168f4",
+      "bytes": 893084,
+      "sha256": "f3644b05f0383af48bf02518c3688f286dcb41de21cb897dab2818cb69f12e01",
+      "full_get_equal": true
+    }
+  },
+  "terminal": {
+    "run_status": "completed",
+    "run_conclusion": "success",
+    "job_status": "completed",
+    "job_conclusion": "success",
+    "exact_job_returned_steps": 30,
+    "exact_job_successful_steps": 30,
+    "exact_job_skipped_steps": 0,
+    "step_numbers_note": "API numbers are 1..28,56,57; 30 returned steps, not 57 observed steps.",
+    "merge_job": {
+      "id": 151883094061,
+      "name": "Rust prospective-merge validation",
+      "conclusion": "skipped",
+      "reason_from_fixed_workflow": "runtime-merge-ci runs only on pull_request; this run is push",
+      "steps": 0
+    },
+    "exact_head_guard_log_lines": [
+      195,
+      204
+    ]
+  },
+  "toolchain": {
+    "rustc": "1.95.0 (59807616e 2026-04-14)",
+    "cargo": "1.95.0 (f2d3ce0bd 2026-03-21)",
+    "nextest": "0.9.137 (75ddba7e9 2026-05-26)",
+    "build_jobs": 1,
+    "incremental": false,
+    "job_minutes": 150,
+    "test_threads": 1,
+    "test_retries": 0,
+    "test_no_fail_fast": true
+  },
+  "build_gates": [
+    {
+      "gate": "cargo fmt --all -- --check",
+      "result": "PASS",
+      "log_lines": [
+        329,
+        335
+      ]
+    },
+    {
+      "gate": "cargo check --locked --all-targets --all-features",
+      "result": "PASS",
+      "elapsed": "3m03s",
+      "log_completion_line": 981
+    },
+    {
+      "gate": "cargo check --locked --all-targets --no-default-features",
+      "result": "PASS",
+      "elapsed": "1m31s",
+      "log_completion_line": 1032
+    },
+    {
+      "gate": "cargo clippy --locked --all-targets --all-features -- -D warnings",
+      "result": "PASS",
+      "elapsed": "1m32s",
+      "log_completion_line": 1041
+    },
+    {
+      "gate": "cargo clippy --locked --all-targets --no-default-features -- -D warnings",
+      "result": "PASS",
+      "elapsed": "1m28s",
+      "log_completion_line": 1050
+    },
+    {
+      "gate": "cargo build --locked --all-features --release --bins --examples",
+      "result": "PASS",
+      "elapsed": "11m02s",
+      "log_completion_line": 8920
+    }
+  ],
+  "nextest": [
+    {
+      "start_line": 2108,
+      "declared_tests": 2790,
+      "declared_binaries": 20,
+      "declared_skips": 46,
+      "end_line": 4900,
+      "elapsed_seconds": 296.157,
+      "tests_run": 2790,
+      "passed": 2790,
+      "skipped": 46,
+      "profile": "all-features",
+      "command": "cargo nextest run --locked --all-targets --all-features --test-threads 1 --retries 0 --no-fail-fast",
+      "binary_counts": {
+        "hepta-runtime": 2681,
+        "hepta-runtime::rea_application_external": 1,
+        "hepta-runtime::rea_artifact_zip_worker": 2,
+        "hepta-runtime::rea_asar_external": 2,
+        "hepta-runtime::rea_evidence_checkpoint_external": 1,
+        "hepta-runtime::rea_javascript_graph_external": 2,
+        "hepta-runtime::rea_mcp_external": 2,
+        "hepta-runtime::rea_model_session_external": 1,
+        "hepta-runtime::rea_model_worker": 4,
+        "hepta-runtime::rea_web_external": 1,
+        "hepta-runtime::rea_worker": 4,
+        "hepta-runtime::bin/hepta-effect-ownerctl": 18,
+        "hepta-runtime::bin/hepta-runtime": 18,
+        "hepta-runtime::bin/hepta-runtime-jobctl": 53
+      },
+      "actual_named_pass_rows": 2790,
+      "distinct_named_pass_ids": 2790,
+      "distinct_executed_binaries": 14,
+      "skipped_test_ids_in_log": false,
+      "skipped_test_ids_reconstructed": false
+    },
+    {
+      "start_line": 5848,
+      "declared_tests": 2745,
+      "declared_binaries": 19,
+      "declared_skips": 34,
+      "end_line": 8595,
+      "elapsed_seconds": 288.278,
+      "tests_run": 2745,
+      "passed": 2745,
+      "skipped": 34,
+      "profile": "no-default-features",
+      "command": "cargo nextest run --locked --all-targets --no-default-features --test-threads 1 --retries 0 --no-fail-fast",
+      "binary_counts": {
+        "hepta-runtime": 2674,
+        "hepta-runtime::bin/hepta-effect-ownerctl": 18,
+        "hepta-runtime::bin/hepta-runtime-jobctl": 53
+      },
+      "actual_named_pass_rows": 2745,
+      "distinct_named_pass_ids": 2745,
+      "distinct_executed_binaries": 3,
+      "skipped_test_ids_in_log": false,
+      "skipped_test_ids_reconstructed": false
+    }
+  ],
+  "nextest_totals": {
+    "pass_observations": 5535,
+    "distinct_binary_and_test_ids": 2792,
+    "ids_executed_in_both": 2743,
+    "all_features_only": 47,
+    "no_default_only": 2,
+    "counts_are_not_unique_test_sum": true,
+    "unparsed_status_rows": 0
+  },
+  "hia": {
+    "contract": 20,
+    "provider": 73,
+    "router": 4,
+    "each_feature_mode_passes": 97,
+    "new_compiler_source_controls": [
+      {
+        "id": "mcp::hia_contract::tests::compiler_owned_source_formats_keep_owner_selection_out_of_the_caller_schema",
+        "all_features_line": 2466,
+        "no_default_line": 6199
+      },
+      {
+        "id": "mcp::hia_contract::tests::compiler_owned_source_result_contract_is_unexecuted_elf_or_core_admission_only",
+        "all_features_line": 2467,
+        "no_default_line": 6200
+      },
+      {
+        "id": "mcp::hia_provider::tests::absent_compiler_source_selection_preserves_all_old_profile_and_request_bytes",
+        "all_features_line": 2482,
+        "no_default_line": 6215
+      },
+      {
+        "id": "mcp::hia_provider::tests::compiler_source_candidate_success_requires_the_selected_workspace_import",
+        "all_features_line": 2488,
+        "no_default_line": 6221
+      },
+      {
+        "id": "mcp::hia_provider::tests::compiler_source_core_receipts_do_not_grant_machine_or_resource_execution_claims",
+        "all_features_line": 2489,
+        "no_default_line": 6222
+      },
+      {
+        "id": "mcp::hia_provider::tests::compiler_source_never_accepts_completed_execution_activation_or_unselected_marker",
+        "all_features_line": 2490,
+        "no_default_line": 6223
+      },
+      {
+        "id": "mcp::hia_provider::tests::compiler_source_reports_bind_the_exact_unexecuted_backend_and_original_scope",
+        "all_features_line": 2491,
+        "no_default_line": 6224
+      },
+      {
+        "id": "mcp::hia_provider::tests::compiler_source_requires_exact_ten_fields_and_an_exclusive_operator_selection",
+        "all_features_line": 2492,
+        "no_default_line": 6225
+      },
+      {
+        "id": "mcp::hia_provider::tests::compiler_source_root_and_owner_paths_keep_existing_host_custody_rules",
+        "all_features_line": 2493,
+        "no_default_line": 6226
+      },
+      {
+        "id": "mcp::hia_provider::tests::compiler_source_uses_only_the_fixed_isolated_launcher_and_pinned_owner_arguments",
+        "all_features_line": 2494,
+        "no_default_line": 6227
+      },
+      {
+        "id": "mcp::server::server_tests::hia_registered_compiler_source_routes_keep_the_ten_owner_fields_private",
+        "all_features_line": 4573,
+        "no_default_line": 8306
+      }
+    ],
+    "new_compiler_source_control_count": 11,
+    "catalog_python": {
+      "count": 11,
+      "seconds": 0.607,
+      "log_lines": [
+        313,
+        328
+      ]
+    },
+    "historical_failures": "Original stale-catalog failures remain historical failures. This exact d835 full job passes the current catalog/schema/provider/router cases in both feature modes; it is the new regression result, not a rewrite of an old job."
+  },
+  "python": {
+    "groups": 34,
+    "reported_case_observations": 948,
+    "successful_non_skipped_observations": 947,
+    "skipped": 1,
+    "all_group_terminals_OK": true,
+    "named_success_observations": 738,
+    "unnamed_or_nonverbose_groups": 14,
+    "not_claimed_distinct_testcase_count": true,
+    "guard_groups": {
+      "cases": 62,
+      "group_counts": [
+        6,
+        6,
+        6,
+        33,
+        11
+      ]
+    },
+    "skip_boundary": {
+      "command": "/usr/bin/python3 -B tests/search_worker_tests.py",
+      "summary": "Ran 17 tests in 3.080s; OK (skipped=1)",
+      "log_lines": [
+        5773,
+        5777
+      ],
+      "skipped_case_id_reported_in_raw_log": false,
+      "source_only_inference": "The exact source has a single self.skipTest for missing optional pypdf in test_pdf_extraction_with_installed_parser_is_bounded_and_page_located. The nonverbose log does not print that ID or message, so this is not claimed as a directly observed skip reason.",
+      "source": {
+        "path": "tests/search_worker_tests.py",
+        "git_blob": "7cac59384a7979080d0b176e336105d6bd51b9a8",
+        "lines": [
+          411,
+          415
+        ]
+      }
+    }
+  },
+  "release_image_sha256": "86b8e0c4de9e132b6a1fb9e03b85ab344761de0d5237549f75e2d7e520d6bab1",
+  "fixed_workflow": {
+    "path": ".github/workflows/ci.yml",
+    "git_blob": "362d59d08f453d487b443438eb4e57e05307228f",
+    "bytes": 24380,
+    "sha256": "d0498750678f3a91a370d18e2c0e0350772c55ea9868f7a9ee3c3d6a44adda6f",
+    "full_GET": true
+  },
+  "no_default_filesystem": {
+    "exact_passed_cases": [
+      "hepta-runtime mcp::fs::remote::remote_unavailable_tests::local_io_remains_available_without_remote_filesystem_support",
+      "hepta-runtime mcp::fs::remote::remote_unavailable_tests::remote_operations_reject_both_schemes_without_touching_local_files"
+    ],
+    "claim": "These two local/no-remote-filesystem regression IDs passed in the no-default-feature run. This does not qualify a remote host or external deployment."
+  },
+  "ledger": {
+    "log_line": 4956,
+    "mapping_check": "PASS",
+    "raw_reference_authenticity": "NOT_REVERIFIED",
+    "parity_gate": "OPEN",
+    "qualified_tools": 0,
+    "published_tools": 229,
+    "open_tools": 229,
+    "native_interfaces": 37,
+    "offline_tests": 29,
+    "qualification_evidence_regressions": 362
+  },
+  "release_checks": {
+    "javascript_mcp": {
+      "job_step": 22,
+      "log_lines": [
+        8940,
+        8945
+      ],
+      "runtime_copy_sha256": "86b8e0c4de9e132b6a1fb9e03b85ab344761de0d5237549f75e2d7e520d6bab1",
+      "baseline_worker_succeeded": true,
+      "owned_worker_stop_observed": true,
+      "cancellation_passed": true,
+      "cancellation_elapsed_seconds": 0.021333908,
+      "same_owner_recovery_succeeded": true,
+      "qualification_json_sha256": "b8ffc3e02ef0373105bbe21207a4d51174b8596a9c67a61415c5112d919fa6be",
+      "qualification_json_body_read": false,
+      "cleanup": {
+        "worker_present_before_harness_cleanup": false,
+        "manual_worker_sigkill_sent": false,
+        "worker_proc_absent_before_parent_close": true,
+        "parent_alive_before_close": true,
+        "owner_children_before_close": [],
+        "parent_exit_code": 0,
+        "owner_reaped": true,
+        "reader_threads_joined": true,
+        "reader_errors": [],
+        "observed_worker_absent_at_end": true
+      }
+    },
+    "parser_syscall_denial": {
+      "job_step": 24,
+      "result": "PASS",
+      "evidence": "Exact logged shell assertions and successful step metadata; individual redirected result/error files not read.",
+      "wasm_preview": "format wasm, partial coverage, rea_evidence_compatible=false",
+      "sandbox_probe": "file_and_network_syscalls_denied",
+      "truncated_elf": "nonzero exit, empty stdout, nonempty stderr",
+      "log_lines": [
+        8976,
+        8998
+      ]
+    },
+    "zip_static": {
+      "job_step": 25,
+      "result": "PASS",
+      "log_lines": [
+        8999,
+        9081
+      ],
+      "scope": "Independent Python writer to shipped Rust preview; inert APK-like member roles and signing-block framing only.",
+      "not_claimed": [
+        "Android code execution",
+        "valid APK certificate",
+        "cryptographic signature verification",
+        "full REA evidence compatibility"
+      ],
+      "positive_assertions": [
+        "4 declared entries equal 4 checked local/central entries",
+        "APK structure hint only",
+        "one legacy signature entry",
+        "one signing-block ID pair",
+        "v2 scheme ID present; v3 absent",
+        "explicit NOT cryptographic limitation"
+      ],
+      "negative_cases": [
+        "truncated archive",
+        "duplicate member names",
+        "bad signing-block extent",
+        "inconsistent local CRC"
+      ],
+      "negative_result_assertions": "Each must exit nonzero with empty stdout and nonempty stderr; exact original script is in the pinned log/workflow, not rerun here.",
+      "individual_result_bodies_read": false
+    },
+    "stderr_backpressure": {
+      "job_step": 27,
+      "result": "PASS",
+      "log_line": 9129,
+      "report": {
+        "bytes": 5614,
+        "sha256": "740f096c6cc81c170b82c788f41b45a09cedc4cd019efb45ae65a1c7fc91fea1",
+        "body_read": false
+      },
+      "source_commit": "d83590fe004b587a3470aeadba7cf63040fea5d8",
+      "image_sha256": "86b8e0c4de9e132b6a1fb9e03b85ab344761de0d5237549f75e2d7e520d6bab1",
+      "all_replies_before_stderr_release": true,
+      "cases": [
+        {
+          "trace_enabled": false,
+          "before_release_elapsed_ns": 79574699,
+          "after_release_elapsed_ns": 206665,
+          "actual_audit_trace_seen": false,
+          "dispatch_refused": true,
+          "returncode": 0,
+          "error": null
+        },
+        {
+          "trace_enabled": true,
+          "before_release_elapsed_ns": 78775650,
+          "after_release_elapsed_ns": 108212,
+          "actual_audit_trace_seen": true,
+          "dispatch_refused": true,
+          "returncode": 0,
+          "error": null
+        }
+      ]
+    }
+  },
+  "artifacts": [
+    {
+      "id": 16799843388,
+      "name": "rea-js-cancellation-runtime-head-ci-d83590fe004b587a3470aeadba7cf63040fea5d8-1",
+      "size": 12361,
+      "sha256": "222b9c8a04a5b68816e8d6ee4889278e2285478fe589d4a58ebcf4f433f273cb",
+      "reported_file_count": 14,
+      "log_lines": [
+        8946,
+        8975
+      ],
+      "excluded_uploads": [
+        "hepta-runtime-qualified binary",
+        "state/**"
+      ],
+      "origin": "Original upload log",
+      "finalized_in_log": true,
+      "downloaded_by_reviewer": false,
+      "full_zip_SHA_recomputed_by_reviewer": false,
+      "member_body_read_by_reviewer": false
+    },
+    {
+      "id": 16801805931,
+      "name": "rea-zip-preview-d83590fe004b587a3470aeadba7cf63040fea5d8-1",
+      "size": 5379,
+      "sha256": "651f6b503a5df6b2cb0c3fd487493030f0f028e2be0753f8134bc1d452711a8e",
+      "reported_file_count": 16,
+      "log_lines": [
+        9082,
+        9108
+      ],
+      "origin": "Original upload log",
+      "finalized_in_log": true,
+      "downloaded_by_reviewer": false,
+      "full_zip_SHA_recomputed_by_reviewer": false,
+      "member_body_read_by_reviewer": false
+    },
+    {
+      "id": 16800598190,
+      "name": "mcp-diagnostic-backpressure-runtime-head-ci-d83590fe004b587a3470aeadba7cf63040fea5d8-1",
+      "size": 5388,
+      "sha256": "acacb6b9079b7a997a28babeee915f8e565b19647e33e03ae9da7283785b6060",
+      "reported_file_count": 13,
+      "log_lines": [
+        9130,
+        9156
+      ],
+      "origin": "Original upload log",
+      "finalized_in_log": true,
+      "downloaded_by_reviewer": false,
+      "full_zip_SHA_recomputed_by_reviewer": false,
+      "member_body_read_by_reviewer": false
+    }
+  ],
+  "nonclaims": {
+    "new_compiler_owned_MCP_qualified": false,
+    "full_f0_native_or_two_second_qualification": false,
+    "whole_Hepta_core_selfhost_qualified": false,
+    "all_artifact_bodies_reviewed": false,
+    "all_tests_unskipped": false,
+    "upstream_REA_authenticity_reverified": false,
+    "old_failures_rewritten": false,
+    "new_execution": 0,
+    "original_Actions_log_endpoint_requests": 0,
+    "artifact_downloads": 0,
+    "remote_ref_writes": 0
+  },
+  "retrieval_notes": [
+    "Original log was read only from Root's sealed Git blob and independently byte-count/SHA verified.",
+    "Run and run-jobs metadata were read once to distinguish exact-head success from the intentionally skipped prospective-merge job.",
+    "A direct job endpoint was unsupported; no original log request was made. A probe for .config/nextest.toml at exact d835 returned 404; skipped Rust IDs/reasons are therefore not invented.",
+    "34 Python terminal summaries are run observations, not 948 distinct test definitions; 14 groups use nonverbose output. The inventory retains all 738 named success observations separately."
+  ]
+}

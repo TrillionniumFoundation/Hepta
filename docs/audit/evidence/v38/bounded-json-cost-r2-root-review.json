@@ -1,0 +1,87 @@
+{
+  "schema": "hia.audit.bounded-json-cost-r2-complete-root-review.v1",
+  "status": "ONE_PAIR_SOURCE_BYTES_EQUAL_NO_NET_SPEEDUP_QUALIFICATION",
+  "method": {
+    "git_blob": "d958726c59f437df9136a4b6f5621d5f2b8e6357",
+    "bytes": 28819,
+    "sha256": "1166d44b985496ac63340659894df5e6d8e18416d4470491a1bb87a897b1fa2d"
+  },
+  "active_plan": {
+    "git_blob": "e4107e2fedc05f701ef47088b30554535477bd4c",
+    "bytes": 1759,
+    "sha256": "9d47b07e08f4e0d80063fb680976594121778a3a2461c040c1a5257f628e08c1"
+  },
+  "small_index": {
+    "bytes": 7649,
+    "sha256": "2073786c18925784003ea86ee479455fb6453ce20798662a36d86f871eb70bb7",
+    "git_blob": "c57781348f43296bd1e0d99ee4a61d490af61881"
+  },
+  "capsule": {
+    "bytes": 117071,
+    "sha256": "ad4dfa4570fefe7ea0e610ef86f7d4aa5e93aeca1ee2efd6b61739532afb847b",
+    "git_blob": "1e24a17593c1b663809c77e965ae69eae35f5f71"
+  },
+  "public_records": {
+    "count": 37,
+    "unique_complete_bodies": 29,
+    "original_bytes_records": 24,
+    "explicit_projection_records": 13,
+    "all_public_full_body_hashes_checked": true
+  },
+  "original_archive_readback": {
+    "schema": "hia.audit.cost-r2-original-archive-root-readback.v1",
+    "archive": {
+      "bytes": 1943209,
+      "sha256": "db08d1166eb8f2dace08de37e5f540e4fa9430f6e5c304897c6c6a1a7c8a3153",
+      "git_blob": "66f72bd6fb272dd29f01849ea881c5626e652f3f"
+    },
+    "records": 37,
+    "original_bytes": 9189392,
+    "members": 38,
+    "all_original_pins_equal_manifest_and_public_capsule": true,
+    "original_marker_terminal_result_outer_joins": true,
+    "all_original_inputs_outputs_full_bytes_equal": true,
+    "source_maps_and_snapshots_full_bytes_equal": true,
+    "runtime_and_archive_before_after_equal": true,
+    "both_cleanup_ECHILD": true,
+    "all_child_audit_counters_zero": true,
+    "terminal_exit_code": 0,
+    "measured": {
+      "before": {
+        "encoding_wall_ns": 349924866,
+        "encoding_cpu_ns": 349381491,
+        "child_outer_wall_ns": 1156632007
+      },
+      "after": {
+        "encoding_wall_ns": 340134509,
+        "encoding_cpu_ns": 339747723,
+        "child_outer_wall_ns": 1182663235
+      }
+    },
+    "parent_until_report_wall_ns": 5362344832,
+    "remote_saved_bytes_independently_materialized": false,
+    "qualification_transferred": false
+  },
+  "limits": {
+    "child_seconds": 30,
+    "cleanup_seconds": 3,
+    "whole_seconds": 120,
+    "post_seconds": 30
+  },
+  "interpretation": [
+    "One ordered Python Source observation on the same exact original bytes.",
+    "Encoding time was lower in this pair, while total child lifetime was higher.",
+    "No general speedup, native or 2s/180s qualification claim.",
+    "This did not execute the immutable-wire workspace reuse API.",
+    "Full source identity checks warm source files; first encoding call is not a cold-filesystem claim."
+  ],
+  "immutable_wire_reuse_API_measured": false,
+  "Native_or_2s_or_180s_qualification": false,
+  "retained_R1": {
+    "capsule": "7ad5579733d3eb8b8cc3a9b5bebaacf2903cdebf",
+    "exit_code": 1,
+    "children": 0,
+    "method_preflight_failure": true
+  },
+  "historical_Source9_missing_originals_reconstructed": false
+}
