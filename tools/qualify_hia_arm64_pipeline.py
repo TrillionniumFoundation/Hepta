@@ -36,7 +36,7 @@ def save(path, value):
 
 
 def qualify(output):
-    from tools.qualify_hia_verified_record_bootstrap import bootstrap
+    from tools.qualify_hia_current_verified_record_bootstrap import bootstrap, PROFILE as RECORD_SOURCE_PROFILE
     from tools.qualify_hia_selfhost import compile_stage, invoke
     from tools.build_hia_source_build import _check_pack_output
     from tools.run_hia_unittest_gate import load_declared_suite
@@ -61,7 +61,7 @@ def qualify(output):
     started = time.monotonic_ns()
     save(output / 'pipeline.json', report)
     try:
-        compiler = bootstrap(output / 'compiler')
+        compiler = bootstrap(output / 'compiler', source_profile=RECORD_SOURCE_PROFILE)
         report['compiler'] = {'path': str(compiler), **pin(compiler.read_bytes())}
         images = []
         for role, source in zip(author.ROLES, author.PART_SOURCES, strict=True):

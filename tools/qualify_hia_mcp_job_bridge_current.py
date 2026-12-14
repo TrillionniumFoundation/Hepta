@@ -47,7 +47,7 @@ def pin(raw):
 def qualify(output):
     if not __debug__:
         raise ValueError("component qualification requires enabled assertions")
-    from tools.qualify_hia_verified_record_bootstrap import bootstrap, CURRENT_COMPILER
+    from tools.qualify_hia_current_verified_record_bootstrap import bootstrap, CURRENT_COMPILER, PROFILE as RECORD_SOURCE_PROFILE
     from tools.qualify_hia_selfhost import compile_stage, invoke, source_manifest
     from tools.build_hia_source_build import _check_pack_output
 
@@ -92,7 +92,7 @@ def qualify(output):
 
     save()
     try:
-        compiler = bootstrap(output / "compiler")
+        compiler = bootstrap(output / "compiler", source_profile=RECORD_SOURCE_PROFILE)
         assert pin(compiler.read_bytes()) == CURRENT_COMPILER
         report["compiler"] = pin(compiler.read_bytes())
         report["fresh_compiler_report"] = pin((output / "compiler/report.json").read_bytes())

@@ -278,6 +278,12 @@ def preparation_edits(previous):
         after = ('module(' + repr(label) + ', ' + repr(MODULE) + ', '
                  '["--module", ' + repr('tools.' + name) + '] + ' + arguments + ')')
         result.append((before, after, 1))
+        if name == 'generate_hia_release_stage_recipes':
+            current_label = 'current-compiler-release-bindings' + ('-check' if arguments != '[]' else '')
+            current_arguments = '["--root", str(source)]' + (' + ["--write"]' if arguments == '[]' else '')
+            explicit = ('module(' + repr(current_label) + ', '
+                        + repr('tools.hia_current_release_toolchain_binding') + ', ' + current_arguments + ')')
+            result.append((after, after + '\n' + explicit, 1))
     result.extend((
         ('from tools.generate_hia_cold_toolchain_build import encode_metadata, phase_sources, AUTHORITY, RECIPE, POST_RECIPE, BUNDLE_RECIPE',
          'from tools.generate_hia_cold_toolchain_build import phase_sources, AUTHORITY, RECIPE, POST_RECIPE, BUNDLE_RECIPE\n'

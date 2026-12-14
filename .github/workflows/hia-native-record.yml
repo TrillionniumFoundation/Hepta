@@ -103,11 +103,21 @@ jobs:
           })
           (evidence / "generated-source.json").write_text(json.dumps(metadata, indent=2, sort_keys=True) + "\n")
           PY
+      - name: Preserve all original record source controls in their complete retained tree
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 36e5382dcef9ddd1ff0f663676e9868f1d5367a2
+          test "$(git rev-parse 36e5382dcef9ddd1ff0f663676e9868f1d5367a2^{tree})" = 64ab41bd86c36cc10ba64452a87c5c7dad0a94b4
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_retained_record_bootstrap_source
+          python -B -m tools.qualify_hia_retained_record_bootstrap_source \
+            --source-profile retained-record-36e-source6-v1 \
+            --output "$HIA_RECORD_JOB_ROOT/retained-bootstrap-source"
       - name: Rebuild and pin B1 B2 B3 through the existing B0 boundary
         run: |
           set -euo pipefail
-          python -B tools/run_hia_unittest_gate.py tests.test_hia_verified_record_bootstrap_source
-          python -B -m tools.qualify_hia_verified_record_bootstrap \
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_current_verified_record_bootstrap_source
+          python -B -m tools.qualify_hia_current_verified_record_bootstrap \
+            --source-profile word32-selfhost-record-bootstrap-v1 \
             --output "$HIA_RECORD_JOB_ROOT/bootstrap"
       - name: Qualify all record components on one native image
         run: |
@@ -115,7 +125,7 @@ jobs:
           python -B -m tools.qualify_hia_verified_record_components \
             --root "$GITHUB_WORKSPACE" \
             --compiler "$HIA_RECORD_JOB_ROOT/bootstrap/B3.image.bin" \
-            --compiler-sha cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03 \
+            --compiler-sha 6a36d0579215aa5be10caa52c1de632589e5a25003d7ac58dea6936b60d8c2d3 \
             --output "$HIA_RECORD_JOB_ROOT/components" --cc cc
       - name: Check the independent local HIA image identity
         run: |

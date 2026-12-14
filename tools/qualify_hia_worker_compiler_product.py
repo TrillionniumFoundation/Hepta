@@ -36,7 +36,7 @@ def qualify(output, executables=None):
     from tools.generate_hia_release_collection_release import template
     from tools.generate_hia_subprocess import PACKER_MAGIC as SUBPROCESS_PACKER
     from tools.generate_hia_core_json_cli import MAGIC as COMPILER_PACKER
-    from tools.qualify_hia_verified_record_bootstrap import bootstrap
+    from tools.qualify_hia_current_verified_record_bootstrap import bootstrap, PROFILE as RECORD_SOURCE_PROFILE
     from tools.qualify_hia_selfhost import compile_stage, invoke
     from tools.build_hia_source_build import _check_pack_output
 
@@ -84,7 +84,7 @@ def qualify(output, executables=None):
 
     save()
     try:
-        compiler = bootstrap(output / "compiler")
+        compiler = bootstrap(output / "compiler", source_profile=RECORD_SOURCE_PROFILE)
         code = compiler.read_bytes()
         report["compiler"] = {"path": str(compiler), **pin(code)}
         built = {}

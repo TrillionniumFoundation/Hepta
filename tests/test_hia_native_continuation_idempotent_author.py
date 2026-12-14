@@ -101,7 +101,7 @@ class CompleteSourceControls(unittest.TestCase):
         self.assertEqual(current.pin(raw), owner.PINS['prepare'])
         selected = ast.parse(raw)
         changes = current.preparation_edits(owner.PREPARATION_EDITS)
-        self.assertEqual(len(changes) - len(owner.PREPARATION_EDITS), 8)
+        self.assertEqual(len(changes) - len(owner.PREPARATION_EDITS), 10)
         for before, after, count in changes:
             current._replace(selected, before, after, count)
         rendered = ast.unparse(selected)
@@ -110,6 +110,14 @@ class CompleteSourceControls(unittest.TestCase):
         self.assertIn('for repetition in range(2)', rendered)
         self.assertIn("'qualification_wall_limit_seconds': 180", rendered)
         self.assertIn("'cleanup_wall_limit_seconds': 3", rendered)
+        entries = [node for node in ast.walk(selected) if isinstance(node, ast.Call)
+                   and isinstance(node.func, ast.Name) and node.func.id == 'module'
+                   and len(node.args) == 3 and isinstance(node.args[1], ast.Constant)
+                   and node.args[1].value == 'tools.hia_current_release_toolchain_binding']
+        self.assertEqual([node.args[0].value for node in entries],
+                         ['current-compiler-release-bindings', 'current-compiler-release-bindings-check'])
+        self.assertEqual(ast.unparse(entries[0].args[2]), "['--root', str(source)] + ['--write']")
+        self.assertEqual(ast.unparse(entries[1].args[2]), "['--root', str(source)]")
         for before, after, count in reversed(changes):
             current._replace(selected, after, before, count)
         self.assertEqual(current._dump(selected), current._dump(ast.parse(raw)))
