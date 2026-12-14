@@ -127,15 +127,6 @@ def _default_physical_callback(reader, read_argument=None):
     return None
 
 
-# These identities are captured once from the actual builtin operations used
-# by the original matcher. A caller may supply synchronized reflective
-# replacements, but those calls keep the complete retained authoring path.
-_AUTHOR_NATIVE_OPERATIONS = (
-    type, id, len, vars, tuple, list, dict, set, frozenset,
-    type(None), bool, int, str, bytes, float, FunctionType,
-    staticmethod, classmethod, property, zip)
-
-
 def _author_snapshot_matches(value, before, _operations=(
         type, id, len, vars, tuple, list, dict, set, frozenset,
         type(None), bool, int, str, bytes, float, FunctionType,
@@ -182,29 +173,33 @@ def _author_snapshot_matches(value, before, _operations=(
 
     if not reflection_unchanged():
         return original(value, set_kind(), held) == before
+    # _SourceGenerationOwner._open checks the exact matcher and its defaults
+    # identity before calling this helper. Reuse that already bound operation
+    # tuple, without introducing a separately replaceable module-level anchor.
+    native_operations = _author_snapshot_matches.__defaults__[0]
     # Test identities before any additional builtin namespace observation.
     # In particular, a substituted vars must not acquire six new calls (or a
     # new first exception) on a primitive input that never reflected before.
-    if (kind_of is not _AUTHOR_NATIVE_OPERATIONS[0]
-            or identity is not _AUTHOR_NATIVE_OPERATIONS[1]
-            or size is not _AUTHOR_NATIVE_OPERATIONS[2]
-            or attributes is not _AUTHOR_NATIVE_OPERATIONS[3]
-            or tuple_kind is not _AUTHOR_NATIVE_OPERATIONS[4]
-            or list_kind is not _AUTHOR_NATIVE_OPERATIONS[5]
-            or dict_kind is not _AUTHOR_NATIVE_OPERATIONS[6]
-            or set_kind is not _AUTHOR_NATIVE_OPERATIONS[7]
-            or frozenset_kind is not _AUTHOR_NATIVE_OPERATIONS[8]
-            or none_kind is not _AUTHOR_NATIVE_OPERATIONS[9]
-            or bool_kind is not _AUTHOR_NATIVE_OPERATIONS[10]
-            or int_kind is not _AUTHOR_NATIVE_OPERATIONS[11]
-            or str_kind is not _AUTHOR_NATIVE_OPERATIONS[12]
-            or bytes_kind is not _AUTHOR_NATIVE_OPERATIONS[13]
-            or float_kind is not _AUTHOR_NATIVE_OPERATIONS[14]
-            or function_kind is not _AUTHOR_NATIVE_OPERATIONS[15]
-            or static_kind is not _AUTHOR_NATIVE_OPERATIONS[16]
-            or class_kind is not _AUTHOR_NATIVE_OPERATIONS[17]
-            or property_kind is not _AUTHOR_NATIVE_OPERATIONS[18]
-            or pair is not _AUTHOR_NATIVE_OPERATIONS[19]):
+    if (kind_of is not native_operations[0]
+            or identity is not native_operations[1]
+            or size is not native_operations[2]
+            or attributes is not native_operations[3]
+            or tuple_kind is not native_operations[4]
+            or list_kind is not native_operations[5]
+            or dict_kind is not native_operations[6]
+            or set_kind is not native_operations[7]
+            or frozenset_kind is not native_operations[8]
+            or none_kind is not native_operations[9]
+            or bool_kind is not native_operations[10]
+            or int_kind is not native_operations[11]
+            or str_kind is not native_operations[12]
+            or bytes_kind is not native_operations[13]
+            or float_kind is not native_operations[14]
+            or function_kind is not native_operations[15]
+            or static_kind is not native_operations[16]
+            or class_kind is not native_operations[17]
+            or property_kind is not native_operations[18]
+            or pair is not native_operations[19]):
         return original(value, set_kind(), held) == before
     leaf_reflection_current = True
     custom_author_seen = False
