@@ -408,15 +408,20 @@ class KeywordReferenceProfileTests(unittest.TestCase):
 
     def test_syntax_authoring_matches_original_alpha_bytes_on_admitted_fixture(self):
         from tools import hia_selfhost_keyword_names as names
-        from tools.hia_selfhost_names import renamed_compiler
+        from tools import hia_selfhost_names as current_names
+        from tools.hia_selfhost_keyword_fixtures import fixture_scope
+        from tools.hia_selfhost_keyword_profiles import V1,GENERAL
         source=(candidate.ROOT/"examples/hia_bootstrap/bytesum.hepta").read_bytes()
         checked=assemble_program(source)
         mapping={fn["name"]:"fixture_fn_"+str(i)
                  for i,fn in enumerate(checked.as_dict()["functions"])}
-        old=renamed_compiler(source,mapping)
-        new=names._construct_component_alpha(source,mapping)
-        self.assertEqual(new,old)
-        self.assertEqual(assemble_program(new).sha256,assemble_program(old).sha256)
+        for profile in (V1,GENERAL):
+            with self.subTest(profile=profile),fixture_scope(profile) as scope:
+                selected=scope.module("tools.hia_selfhost_names") if scope is not None else current_names
+                old=selected.renamed_compiler(source,mapping)
+                new=names._construct_component_alpha(source,mapping,names=selected)
+                self.assertEqual(new,old)
+                self.assertEqual(assemble_program(new).sha256,assemble_program(old).sha256)
 
     def test_materialization_binds_both_reference_files_before_native_generation(self):
         import json
