@@ -1,0 +1,52 @@
+{
+  "schema": "hepta.audit.a18-builtin-fields-boundary-v13",
+  "operation_scope": "One _author_snapshot_matches invocation only; no cross-invocation memo and no cached comparison/admission.",
+  "eligible_builtin_classes": 16,
+  "primitive_field_kinds": [
+    "NoneType",
+    "bool",
+    "int",
+    "str",
+    "bytes"
+  ],
+  "c_field_kinds": [
+    "BuiltinFunctionType",
+    "MethodDescriptorType",
+    "WrapperDescriptorType",
+    "ClassMethodDescriptorType",
+    "GetSetDescriptorType",
+    "MemberDescriptorType"
+  ],
+  "retained_observations": [
+    "Each live class MRO read.",
+    "Each live vars(class) read, complete item count, names and order.",
+    "Original name comparison before each value.",
+    "Strong references and path-local seen semantics.",
+    "Mutable Python class fields and all function code/defaults/keyword-defaults/closure cells.",
+    "Noncanonical frozen forms and custom metaclass/name fallbacks."
+  ],
+  "extra_read_guard": {
+    "source": "The existing _author_snapshot_matches default operations tuple.",
+    "precondition": "The actual _SourceGenerationOwner._open compares matcher identity, code, defaults, kwdefaults and closure with its existing snapshot before invoking the helper.",
+    "before_six_builtin_reads": true,
+    "identity_checks": 20,
+    "explicit_synchronized_replacement": "Retain complete original authoring before initializing any builtin field cache.",
+    "replacement_of_owner_bound_defaults": "Refuse at existing owner identity guard before entering the comparator or physical callbacks; covered by new eighth control.",
+    "new_replaceable_global_anchor": false
+  },
+  "unchanged": {
+    "original_test_methods": 117,
+    "whole_b12_production_inverse": {
+      "bytes": 38622,
+      "sha256": "df0ad71d20d68505efa96db37e1d32949d1ddb0e82f96f53bfda9ff6e6060dba"
+    },
+    "original_source_budget_seconds": 900,
+    "ordinary_budget_seconds": 1830,
+    "cleanup_seconds": 3
+  },
+  "not_claimed": [
+    "No semantic promise for arbitrary corrupted CPython state or bypassed owner entry.",
+    "No equality of diagnostic trace/profiler frame counts; the optimization deliberately removes duplicate Python compare frames.",
+    "No source gate, ordinary, native execution, cold, platform or global safety qualification from static/instrumented/local-function diagnostics."
+  ]
+}
