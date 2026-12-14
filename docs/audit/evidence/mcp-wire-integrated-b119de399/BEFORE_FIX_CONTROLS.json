@@ -1,0 +1,232 @@
+{
+  "base_commit": "1b417e72138fe9bd6a43ab1b5fbb4a44a51aabad",
+  "baseline_bad_dispatch_reproduced": 6,
+  "cases": {
+    "http": [
+      {
+        "dispatch_descriptor": null,
+        "input_and_tail_guards_unchanged": true,
+        "input_bytes": 171,
+        "input_sha256": "03c19040240c4a9a63602fa8659a94a0efb3bdacc251b27af367270bfad7393f",
+        "name": "initialize",
+        "response": {
+          "id": "init",
+          "jsonrpc": "2.0",
+          "result": {
+            "capabilities": {
+              "experimental": {
+                "claude/channel": {}
+              },
+              "resources": {
+                "subscribe": true
+              },
+              "tools": {}
+            },
+            "instructions": "Filesystem tools. File lines render as `N:hh|content`; `N:hh` is the line id edit tools target, and edit results are diffs with fresh ids, so edits chain without re-viewing files. Reuse returned content and ids; read complete relevant blocks, then act on them. Each response costs a round trip: first decide what you need next, then request every call that doesn't depend on another's result in that one response.",
+            "protocolVersion": "2025-11-25",
+            "serverInfo": {
+              "name": "rmcp",
+              "version": "3.9.0"
+            }
+          }
+        },
+        "sdk_status": 160,
+        "session_return_u64": 646,
+        "whole_loaded_rx_before_after": true
+      },
+      {
+        "dispatch_descriptor": null,
+        "input_and_tail_guards_unchanged": true,
+        "input_bytes": 54,
+        "input_sha256": "59951ca0b212b103876fa23a9e58bcbbc8fbcc0120e3f5ee7214461e2bd1cd5e",
+        "name": "initialized",
+        "response": null,
+        "sdk_status": 160,
+        "session_return_u64": 0,
+        "whole_loaded_rx_before_after": true
+      },
+      {
+        "dispatch_descriptor": [
+          2,
+          22,
+          6,
+          1,
+          95,
+          43,
+          0,
+          60,
+          79,
+          0,
+          2
+        ],
+        "input_and_tail_guards_unchanged": true,
+        "input_bytes": 140,
+        "input_sha256": "2a34686af70721d6ba8dcf79ee31e7cf69a552c4eb578db5fcb464607ae024ae",
+        "name": "pre-fix-duplicate-argument-dispatched",
+        "response": null,
+        "sdk_status": 160,
+        "session_return_u64": 4294967275,
+        "whole_loaded_rx_before_after": true
+      },
+      {
+        "dispatch_descriptor": [
+          2,
+          8388532,
+          6,
+          1,
+          8388605,
+          2,
+          0,
+          8388570,
+          38,
+          0,
+          2
+        ],
+        "input_and_tail_guards_unchanged": true,
+        "input_bytes": 8388609,
+        "input_sha256": "84703178c95387c0df6d0ca1d059d7d44b0af6c2bde1dfefd4492757d1134bd0",
+        "name": "pre-fix-over-limit-tool-dispatched",
+        "response": null,
+        "sdk_status": 160,
+        "session_return_u64": 4294967275,
+        "whole_loaded_rx_before_after": true
+      },
+      {
+        "dispatch_descriptor": [
+          5,
+          22,
+          6,
+          12,
+          71,
+          25,
+          0,
+          64,
+          33,
+          0,
+          2
+        ],
+        "input_and_tail_guards_unchanged": true,
+        "input_bytes": 118,
+        "input_sha256": "9eec8e7cc5a9ed3cefe55cfa3342e4893c8de9e28f3e2909afcf3d33ba3ffd4a",
+        "name": "pre-fix-duplicate-resource-envelope-dispatched",
+        "response": null,
+        "sdk_status": 160,
+        "session_return_u64": 4294967275,
+        "whole_loaded_rx_before_after": true
+      }
+    ],
+    "stdio": [
+      {
+        "dispatch_descriptor": null,
+        "input_and_tail_guards_unchanged": true,
+        "input_bytes": 171,
+        "input_sha256": "03c19040240c4a9a63602fa8659a94a0efb3bdacc251b27af367270bfad7393f",
+        "name": "initialize",
+        "response": {
+          "id": "init",
+          "jsonrpc": "2.0",
+          "result": {
+            "capabilities": {
+              "resources": {},
+              "tools": {}
+            },
+            "protocolVersion": "2025-11-25",
+            "serverInfo": {
+              "name": "hepta-hia",
+              "version": "1"
+            }
+          }
+        },
+        "sdk_status": 160,
+        "session_return_u64": 163,
+        "whole_loaded_rx_before_after": true
+      },
+      {
+        "dispatch_descriptor": null,
+        "input_and_tail_guards_unchanged": true,
+        "input_bytes": 54,
+        "input_sha256": "59951ca0b212b103876fa23a9e58bcbbc8fbcc0120e3f5ee7214461e2bd1cd5e",
+        "name": "initialized",
+        "response": null,
+        "sdk_status": 160,
+        "session_return_u64": 0,
+        "whole_loaded_rx_before_after": true
+      },
+      {
+        "dispatch_descriptor": [
+          2,
+          22,
+          6,
+          1,
+          95,
+          43,
+          0,
+          60,
+          79,
+          0,
+          2
+        ],
+        "input_and_tail_guards_unchanged": true,
+        "input_bytes": 140,
+        "input_sha256": "2a34686af70721d6ba8dcf79ee31e7cf69a552c4eb578db5fcb464607ae024ae",
+        "name": "pre-fix-duplicate-argument-dispatched",
+        "response": null,
+        "sdk_status": 160,
+        "session_return_u64": 4294967275,
+        "whole_loaded_rx_before_after": true
+      },
+      {
+        "dispatch_descriptor": [
+          2,
+          8388532,
+          6,
+          1,
+          8388605,
+          2,
+          0,
+          8388570,
+          38,
+          0,
+          2
+        ],
+        "input_and_tail_guards_unchanged": true,
+        "input_bytes": 8388609,
+        "input_sha256": "84703178c95387c0df6d0ca1d059d7d44b0af6c2bde1dfefd4492757d1134bd0",
+        "name": "pre-fix-over-limit-tool-dispatched",
+        "response": null,
+        "sdk_status": 160,
+        "session_return_u64": 4294967275,
+        "whole_loaded_rx_before_after": true
+      },
+      {
+        "dispatch_descriptor": [
+          5,
+          22,
+          6,
+          12,
+          71,
+          25,
+          0,
+          64,
+          33,
+          0,
+          2
+        ],
+        "input_and_tail_guards_unchanged": true,
+        "input_bytes": 118,
+        "input_sha256": "9eec8e7cc5a9ed3cefe55cfa3342e4893c8de9e28f3e2909afcf3d33ba3ffd4a",
+        "name": "pre-fix-duplicate-resource-envelope-dispatched",
+        "response": null,
+        "sdk_status": 160,
+        "session_return_u64": 4294967275,
+        "whole_loaded_rx_before_after": true
+      }
+    ]
+  },
+  "compiler_sha256": "6a36d0579215aa5be10caa52c1de632589e5a25003d7ac58dea6936b60d8c2d3",
+  "forbidden_compiler_modules_loaded": [],
+  "historical_1146_gate_replayed": false,
+  "schema": "hepta.audit.mcp-pre-fix-native-dispatch-controls.v1",
+  "scope": "pre-fix controlled comparison only",
+  "whole_mcp_service_qualified": false
+}
