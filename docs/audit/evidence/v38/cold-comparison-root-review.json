@@ -1,0 +1,98 @@
+{
+  "schema": "hepta.audit.cold-comparison-root-public-capsule-review.v1",
+  "status": "READ_ONLY_COMPARISON_ACCEPTED_CAUSAL_ATTRIBUTION_OPEN",
+  "capsule": {
+    "bytes": 1130857,
+    "sha256": "1ee5533822d92abdb20299daea0748a7d54f04121313481ff503f4ee6edf007d",
+    "git_blob": "20a72c40e31fa17392cf2fc32f7eb569ada2ae66"
+  },
+  "root_public_record_checks": {
+    "records": 448,
+    "complete_public_bodies_pinned": 448,
+    "exact_originals": 233,
+    "explicit_projections": 215,
+    "projections_not_called_originals": true
+  },
+  "phase_summaries": [
+    {
+      "run": "b5bf",
+      "complete_phase_reports": 38,
+      "reported_true_checks": 4968
+    },
+    {
+      "run": "7db",
+      "complete_phase_reports": 36,
+      "reported_true_checks": 4962
+    }
+  ],
+  "key_times": [
+    {
+      "run": "b5bf",
+      "phase": "names-original",
+      "seconds": 13.488853648,
+      "receipt_count": 361
+    },
+    {
+      "run": "b5bf",
+      "phase": "signed-original",
+      "seconds": 12.243743143,
+      "receipt_count": 458
+    },
+    {
+      "run": "b5bf",
+      "phase": "scalar-casts-original",
+      "seconds": 10.97101327,
+      "receipt_count": 476
+    },
+    {
+      "run": "b5bf",
+      "phase": "cli-original",
+      "seconds": 9.19349542,
+      "receipt_count": 4
+    },
+    {
+      "run": "b5bf",
+      "phase": "cli-modified",
+      "seconds": 6.517855789,
+      "receipt_count": 4
+    },
+    {
+      "run": "7db",
+      "phase": "names-original",
+      "seconds": 20.019848226,
+      "receipt_count": 361
+    },
+    {
+      "run": "7db",
+      "phase": "signed-original",
+      "seconds": 17.018902099,
+      "receipt_count": 458
+    },
+    {
+      "run": "7db",
+      "phase": "scalar-casts-original",
+      "seconds": 15.256518051,
+      "receipt_count": 476
+    },
+    {
+      "run": "7db",
+      "phase": "cli-original",
+      "seconds": 20.872647236,
+      "receipt_count": 54
+    },
+    {
+      "run": "7db",
+      "phase": "cli-modified",
+      "seconds": 17.334746686,
+      "receipt_count": 54
+    }
+  ],
+  "scope": "Root read and rehashed all 448 complete public record bodies. 233 are exact original bytes and 215 are explicitly labeled public projections. No projection is relabeled as an original.",
+  "limits": [
+    "The original b5 and7db runs used different source sets and potentially different CPU/load conditions. This pair does not identify a unique timeout cause.",
+    "The new CLI has additional required controls; they cannot be removed to improve the qualification time.",
+    "Missing final qualification and two incomplete trap phases remain failure, despite36 completed phase reports.",
+    "Full binary image bodies and all nested archive member bodies are not present in this text capsule; their hashes and agent read-only joins do not constitute Root independent full binary readback.",
+    "No new compiler or target execution, no changed deadline and no new qualification are claimed."
+  ]
+}

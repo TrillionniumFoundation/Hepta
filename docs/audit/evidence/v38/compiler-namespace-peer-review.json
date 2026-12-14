@@ -1,0 +1,223 @@
+{
+  "schema": "hepta.audit.compiler-owned-namespace-independent-peer.v1",
+  "status": "NO_CONFIRMED_STATIC_BLOCKER_IN_ASSIGNED_SCOPE",
+  "reviewer": "verifier_platform_audit",
+  "base": {
+    "commit": "7db65ac526edbeb1a30720551b4212eb98ac0c8d",
+    "tree": "17ecc61f6a0be67b9345fab4f905f2fa1840c6db"
+  },
+  "source_bundle": {
+    "bytes": 653041,
+    "sha256": "7a9cf32bcb01b52bc758ce977295b4f87612f3c43b026e5eacc394c1799bc619",
+    "git_blob": "1938348103ccc9a30ab80efb6f39771ab8e75577"
+  },
+  "author_index": {
+    "bytes": 18277,
+    "sha256": "dd44b120973166ae272244dcd0cf6690deef3aa7bf24d274e4dd84fcfb14aeda",
+    "git_blob": "ee4b3e0cd911f84dd6670160cb9e6490df6395e8"
+  },
+  "files": [
+    {
+      "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "before": {
+        "bytes": 251306,
+        "sha256": "75c71dca3038888ad4fbf088ef105f62957974e56af3cef8d49aa0128296ecda",
+        "git_blob": "d87d15109aef06564e3dae496a5550ed03ecfb48"
+      },
+      "after": {
+        "bytes": 251306,
+        "sha256": "8298b9ae6529235e15005d3e704e470d61c61478cca900ae67e549bdb69c6dbf",
+        "git_blob": "87d957323a6b77cb35735b9ca360f3ac9470ecc1"
+      }
+    },
+    {
+      "path": "tests/hia_compiler_owned_adapter.py",
+      "before": {
+        "bytes": 27180,
+        "sha256": "cb68525a7f4eadae415ccf70b15cc853274a1bba25d1461e8d91b246df8bff77",
+        "git_blob": "ce9f74da941bd5600f02d870a8d07839868e9c4c"
+      },
+      "after": {
+        "bytes": 30097,
+        "sha256": "ac81e15b322709b1a428a3af5f71b927838f071d54f2528a2b143a01d5d3dcc5",
+        "git_blob": "aa6d6c15860960624d3b67db0df8a262a6c7ffe5"
+      }
+    },
+    {
+      "path": "tests/test_hia_compiler_owned_profile.py",
+      "before": {
+        "bytes": 15139,
+        "sha256": "92f298e00ef6aaa9af945e3d6ebde3308220b277dfeba7dc1708c77d0f6b2107",
+        "git_blob": "2461adf122ceb9865619cdc27d9e8c172c74b7e8"
+      },
+      "after": {
+        "bytes": 19215,
+        "sha256": "1f1f6921365effc7ee058c9a270c86ae0c3197e1ccd7b093f2968bfa803fb3a8",
+        "git_blob": "ccd9b3c749d16fdff4975eb75a5159a603a467ef"
+      }
+    }
+  ],
+  "independent_read_and_replay": {
+    "actual_7db_before_source": "All three complete before bodies compared byte-for-byte with the source export retained in the already Root-downloaded original 7db cold failure ZIP. Each source-export body has already been joined to the frozen source manifest in cold comparison review 18d8dc6787f44ac70af00db8f56b4de4a8990e99.",
+    "complete_six_bodies_rehashed": true,
+    "strict": [
+      {
+        "which": "forward",
+        "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+        "hunks": 2
+      },
+      {
+        "which": "forward",
+        "path": "tests/hia_compiler_owned_adapter.py",
+        "hunks": 2
+      },
+      {
+        "which": "forward",
+        "path": "tests/test_hia_compiler_owned_profile.py",
+        "hunks": 1
+      },
+      {
+        "which": "reverse",
+        "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+        "hunks": 2
+      },
+      {
+        "which": "reverse",
+        "path": "tests/hia_compiler_owned_adapter.py",
+        "hunks": 2
+      },
+      {
+        "which": "reverse",
+        "path": "tests/test_hia_compiler_owned_profile.py",
+        "hunks": 1
+      }
+    ],
+    "constructor": {
+      "actual_7db_source_export_three_before_full_text_equal": true,
+      "unchanged_CFG": {
+        "bytes": 22457,
+        "sha256": "8eecd33e67ea7d33a53fda467328e606ef7b83f583d41aa40fab1b49967843c9",
+        "git_blob": "f20d9d8ee90f16539b6f02dd944a03ad5a90696d"
+      },
+      "constructor_text_equal_after_indent_and_exact_two_literal_normalization": true,
+      "constructor_guard_calls_and_exception_cleanup_identical": true
+    },
+    "fullmap": {
+      "bytes": 937915,
+      "sha256": "b29b8066ed069b58c8d8172836bb8f70dc3012797532fd46c81b275f8314cfed",
+      "git_blob": "0fe8caecbe48c9f46a6b248798b904ba8b8423c9"
+    },
+    "file_count": 3394,
+    "total_bytes": 92306648,
+    "actual_base_entries_unchanged_except_exact_three": 3391,
+    "true_NUL_Git_tree": "86ae7a84b62871d57d004556e6eecf1a3144c95f",
+    "expected_tree": "86ae7a84b62871d57d004556e6eecf1a3144c95f"
+  },
+  "semantic_scope": {
+    "cause": "The original compiler adapter accepts owned-compiler-resource-* storage names, while its imported CFG constructor accepts only owned-cfg-*. The two accepted namespaces do not intersect.",
+    "correction": "The compiler-only factory defines a subclass of the unchanged CFG class, replacing only the constructor storage regex and its corresponding refusal text. All remaining constructor text is identical after indentation normalization.",
+    "inherited_methods": [
+      "check",
+      "bytes",
+      "flush",
+      "close",
+      "__enter__",
+      "__exit__"
+    ],
+    "preserved_custody": [
+      "same private canonical directory identity",
+      "current UID and directory 0700",
+      "O_EXCL/O_NOFOLLOW/O_CLOEXEC",
+      "single-link regular file with mode 0600",
+      "full initial guarded bytes",
+      "MAP_SHARED writable data mapping",
+      "identity checks",
+      "exception cleanup",
+      "context close"
+    ],
+    "remaining_adapter_bytes": "Removing the added factory and restoring the original import produces the entire original ce9f adapter byte-for-byte.",
+    "preserved_product_bounds": "One readbuf and two distinct mutbuf payloads, each <=1 MiB and combined <=3 MiB; original two-second target owner unchanged. Full source, provenance, workspace, Core, object, descriptor, before/after readbacks and native-entry predicates unchanged.",
+    "source_test": "The same existing ninth Source method retains its original pre-allocation ordering assertions and adds actual shared data mappings only. It checks inherited method identity, both valid namespaces separately, mutual prefix refusal, traversal refusal, exclusive creation, symlink refusal, hard-link identity refusal, private-directory refusal, retained data and closed FD. The test resolves its new temporary directory before use.",
+    "no_native_claim": "These mappings are writable data, not executable images. The tested method neither invokes adapter main nor calls the native entry.",
+    "support_changes": [
+      {
+        "path": "$.source_identity.files.tests/hia_compiler_owned_adapter.py",
+        "before": "cb68525a7f4eadae415ccf70b15cc853274a1bba25d1461e8d91b246df8bff77",
+        "after": "ac81e15b322709b1a428a3af5f71b927838f071d54f2528a2b143a01d5d3dcc5"
+      },
+      {
+        "path": "$.source_identity.files.tests/test_hia_compiler_owned_profile.py",
+        "before": "92f298e00ef6aaa9af945e3d6ebde3308220b277dfeba7dc1708c77d0f6b2107",
+        "after": "1f1f6921365effc7ee058c9a270c86ae0c3197e1ccd7b093f2968bfa803fb3a8"
+      }
+    ],
+    "coverage": "The reported final coverage pin remains e8f4f6c9a52afa68897c4a7be815009ce3abbaef; full final/base map comparison confirms this path unchanged."
+  },
+  "actual_source_evidence": {
+    "independently_full_read": [
+      {
+        "name": "Source stderr",
+        "bytes": 320,
+        "sha256": "babdacc263328c4de2b504fd7fd6cabcfdc674d71bb6214d8308d929e6762f9b",
+        "git_blob": "d48bd0992a028b7a6977de3ec3c1a66e66269f75"
+      },
+      {
+        "name": "result",
+        "bytes": 18138,
+        "sha256": "3a45892270642b8dd73834825a69921b71d0c1d06dcaf315ac951fedb4f000c2",
+        "git_blob": "86b6ac57b58ca268f69a9947e4302ab9c8c4206a"
+      },
+      {
+        "name": "seven commands",
+        "bytes": 13210,
+        "sha256": "16b256289dd7d3ab0bfe9a84aeef9be8c0b00e853e4a4467507bbd2d1f6c4f59",
+        "git_blob": "56e9a5f621d94606c88baa03638f01d7a9b75b79"
+      },
+      {
+        "name": "outer terminal",
+        "bytes": 834,
+        "sha256": "7cf0c3b0ce2e55ae01c3d7635178862add8390889e81e0fcb7d4ce46db528910",
+        "git_blob": "2fd1d816f3dd8e38a2a4a6b8fc8a7dea09d69993"
+      },
+      {
+        "name": "tool identity",
+        "bytes": 487,
+        "sha256": "a5c0e7a887ac5454ac1705d051607a8a5585de551be41848ad00d820fc3bf583",
+        "git_blob": "6b833c7a2e2f2e09a8fa7a20e121667e6f685aec"
+      }
+    ],
+    "exact_id": "tests.test_hia_compiler_owned_profile.CompilerOwnedProfileSourceTests.test_adapter_checks_policy_original_source_and_bounds_before_allocation",
+    "executed_test_count": 1,
+    "unittest_seconds": 0.026,
+    "seven_recorded_exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "outer_exit_code": 0,
+    "method_seconds": 11.80685576700489,
+    "result_commands_exact_equal": true,
+    "cleanup_scope": "Every recorded normal command has WNOWAIT leader observation, recorded original PG/SID signaling before reap, reaped leader and no cleanup error. This receipt does not claim ECHILD or escaped-descendant coverage.",
+    "metadata": "Recorded two official rounds and final source map have identical complete map pins; independent final map reconstruction accepts only the two source changes plus official SUPPORT's two source SHA fields.",
+    "tool_scope": "Reported original local CPython 3.12.16 and jsonschema 4.26.0; no claim about GitHub runner execution.",
+    "other_source_tests_not_rerun": 8,
+    "peer_reran_source": false
+  },
+  "limits": {
+    "original_small_adapter_two_second_timeout": "UNRESOLVED. Namespace failure is independently reachable from source, not established as the observed empty-stream timeout cause.",
+    "original_7db_cold180_timeout": "UNCHANGED; independent failure.",
+    "new_native_execution": 0,
+    "new_compiler_execution": 0,
+    "new_HIA_image_loading": 0,
+    "new_h_tasks": 0,
+    "new_Actions_requests": 0,
+    "ref_writes": 0,
+    "all_42_original_records_reread_by_this_peer": false,
+    "actual_evidence_scope": "This peer read the five listed original record bodies and full source bundle/index/map, not all 42 records. It did not rerun the author's Source or metadata.",
+    "author_tree_is_not_published_commit": true
+  }
+}

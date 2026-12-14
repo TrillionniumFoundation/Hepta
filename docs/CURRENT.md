@@ -6,8 +6,9 @@
 
 | 提交 | 实际结果与范围 |
 | --- | --- |
+| [Hepta c6604cfd](https://github.com/TrillionniumFoundation/Hepta/commit/c6604cfdb3e7007b29b52c7f2998288e50034783) | 修复compiler/CFG存储命名空间不交；3文件/5hunks，3394文件、92306648 B。旧CFG字节及生命周期检查不变。真实共享数据映射Source1和7命令全部通过，自己的正式CI待结果；原2秒与cold180失败仍开放。 |
 | [Hepta 7db65ac5](https://github.com/TrillionniumFoundation/Hepta/commit/7db65ac526edbeb1a30720551b4212eb98ac0c8d) | 主线167与b5修复合流；3394文件、92299655 B。相对b5为32路径/102个hunk。完整源本地Source47、两个原检查和两轮10条正式生成全部通过；正式Source955、Formal152通过。自己的Native cold在180秒内未完成，实际被回收；失败继续定位。 |
-| [Hepta b5bf60f7](https://github.com/TrillionniumFoundation/Hepta/commit/b5bf60f7b7e693f66871ab79d481cb07221db2b9) | 用正式生成器修复journal目录指纹；正式Source955、Formal152成功，原Native作业另行等待终态。 |
+| [Hepta b5bf60f7](https://github.com/TrillionniumFoundation/Hepta/commit/b5bf60f7b7e693f66871ab79d481cb07221db2b9) | 用正式生成器修复journal目录指纹；正式Source955、Formal152成功；自己的完整Native原日志现为1630次执行/1507唯一方法通过，cold11/11、language1242、keyword5163分别成立。 |
 | [Runtime d83590fe](https://github.com/TrillionniumFoundation/hepta-runtime/commit/d83590fe004b587a3470aeadba7cf63040fea5d8) | 两父为3266+a8c；9431文件、388334804 B。合入已核主线，保留选择器修改，修复三份配对metadata并发布7个固定full-f0 Actions文件。新Rust门正在运行。full-f0真实失败：公开编译/链接已完成，第一个小输入的原owned adapter触发2秒超时，完整输入未获执行资格。 |
 | [Hepta 1c2ab84b](https://github.com/TrillionniumFoundation/Hepta/commit/1c2ab84be0e53369f4f09b26d4eaab7f8da43315) | 既有producer基线正式Source935、Formal152、Native1630次执行/1507唯一方法成功；新Discovery6/Producer7的独立覆盖另有原件，旧成功不转授新源码。 |
 | [Runtime a8c4a0c4](https://github.com/TrillionniumFoundation/hepta-runtime/commit/a8c4a0c419623ff396a00c73517246a913771935) | 原Rust CI的2790个唯一方法中2785通过、5失败，末尾46 skip；五个失败指向陈旧catalog/contract投影。d835的修复需自己的正式结果。 |
@@ -28,15 +29,16 @@ Runtime已核主线为 [3266cf2b](https://github.com/TrillionniumFoundation/hept
 3. **Runtime配对metadata陈旧。** 三份文件实际重生，Source11通过；只改变五个REA来源字段，229份既有qualification/snapshot不变，新资格没有虚增。
 4. **旧私有捕获字节缺失。** journal59的已捕获字节已精确恢复，并与Source61分别保存；Root完整校验120条内部记录。Source9的17份私人原件及Runtime失败ZIP另已保存并完整回读。原临时inode与公开投影的区别保留。
 
+5. **compiler与CFG资源命名空间不相容。** c660独立构造器接受compiler名称，旧CFG保持原字节；Source1真实读写与拒绝边界通过，42原记录和完整源图已核。此修复不等于原2秒超时已消失。
+
 ## 正在关闭的阻塞
 
 | 阻塞 | 证据与下一动作 |
 | --- | --- |
-| 7db自己的cold180超时 | 原报告wall180.218989秒、owner超时、returncode -9；6/11为冷启动验收项，顶层报告缺失不证明未生成代际机器码。读取已保全的阶段原件定位最后完成阶段，修实现耗时。 |
+| 7db自己的cold180超时 | 原报告wall180.218989秒、owner超时、returncode -9；6/11为冷启动验收项，顶层报告缺失不证明未生成代际机器码。两份原归档已定位38对36份完整phase报告及最后局部traps记录；修预算内开销，保留全部代际验证。 |
 | Runtime full-f0小输入的adapter2秒超时 | 原owner超时、cleanup complete及ECHILD；空流和父entry计数0不证明机器目标未进入。分离启动、前置检查与执行成本，保持原资格边界。 |
-| compiler资源名与CFG构造器命名空间不交 | 当前compiler请求要求owned-compiler-resource，复用类只接受owned-cfg。独立修复新adapter，保留旧CFG合同与所有文件/映射检查；此缺陷不能直接解释上述超时。 |
-| 新源码的active/historical oracle身份 | 后继固定方法需用fresh B3独立编译历史fixture，分别核活跃和历史完整输出；只改SHA不足以闭合。 |
+| 新源码的active/historical oracle身份 | 后继Source12及完整源码审阅已通过、仍默认关闭；须绑定修复后的实际源码，用fresh B3分别核活跃固定点和历史完整oracle，再取得自己的Native资格。 |
 | 新Runtime正式Rust、配对MCP与完整f0 | 不能从Source11、Source9、Source12或既有compile-only MCP结果转授新资格。 |
 | 完整宿主退役、实现证明、NDU净收益与逐设备交付 | 每个职责与目标分别取得真实调用、故障对照、精化证明或同条件性能结果；保留公开边界。 |
 
-已请求60个不同作业的原日志，同一原日志不重复请求。失败、后继修改和不同源码的成功分别保留。没有声称连续40小时已完成或全部blocker已关闭。完整语言判断、Agent分工、NDU、安全、性能与平台矩阵见 [V38报告](audit/HIA_ARCHITECTURE_DECISIONS_V38_ZH.md)。
+已请求61个不同作业的原日志，同一原日志不重复请求。失败、后继修改和不同源码的成功分别保留。没有声称连续40小时已完成或全部blocker已关闭。完整语言判断、Agent分工、NDU、安全、性能与平台矩阵见 [V38报告](audit/HIA_ARCHITECTURE_DECISIONS_V38_ZH.md)。
