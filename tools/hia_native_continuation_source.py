@@ -43,7 +43,7 @@ IDEMPOTENT_AUTHOR = 'tools/hia_native_continuation_idempotent_author.py'
 IDEMPOTENT_AUTHOR_TEST = 'tests/test_hia_native_continuation_idempotent_author.py'
 FIXTURE = 'tests/fixtures/hia_native_continuation_source_v1.json'
 ARCHIVE = 'tests/fixtures/hia_native_continuation_retained_v1.json.gz'
-PROFILE_PIN = {'bytes': 1223374, 'sha256': 'c734759dac6202de17a59876d51dd66299c978ae7d876ea95a5140892196a11c'}
+PROFILE_PIN = {'bytes': 1233757, 'sha256': '273c591ac5d893f806ae24f9a5469a46a872691c1a75d95d2cdfba3e9e06d03d'}
 BASE_HEAD = 'ad80d119f23ee2b2397df896daadff71a930fe84'
 SCHEMA = 'hepta.hia.native-continuation-source.v1'
 PROFILE = 'native-continuation-explicit-source-v1'
@@ -63,6 +63,14 @@ COMPILER_SUPPORT = (
     'tests/fixtures/hia_current_compiler_source_successor_v1.json',
     'docs/HIA_CURRENT_RELEASE_TOOLCHAIN_BINDING_V1.json',
     'docs/HIA_CURRENT_RELEASE_TOOLCHAIN_CONSTRUCTION_V1.json',
+    'tools/qualify_hia_current_verified_record_bootstrap.py',
+    'tests/test_hia_current_verified_record_bootstrap_source.py',
+    'tools/qualify_hia_arm64_pipeline.py',
+    'tools/qualify_hia_current_arm64_components.py',
+    'tools/qualify_hia_mcp_job_bridge_current.py',
+    'tools/qualify_hia_mcp_selfhost_profile.py',
+    'tools/qualify_hia_worker_compiler_product.py',
+    'tools/qualify_hia_worker_compiler_selection.py',
 )
 SUPPORT = (AUTHOR, PREPARE, OBSERVER, TEST, PREPARE_TEST, REGISTRATION_TEST,
            REGISTRATION_RETAINED_TEST, IDEMPOTENT_AUTHOR, IDEMPOTENT_AUTHOR_TEST,

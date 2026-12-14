@@ -3,12 +3,82 @@ import ast
 from copy import deepcopy
 import gc
 from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 import weakref
 from tools import hia_native_continuation_source as source
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+class NativeContinuationAuthorTests(unittest.TestCase):
+    def test_new_support_and_reader_require_committed_bytes_mode_and_membership(self):
+        from tools import generate_hia_native_continuation_source as author
+        for name in ('tools/new-support.py', 'tools/new-reader.py'):
+            raw = b'# complete committed native source\n'
+            index = {name: {'kind': 'blob', 'mode': '100644',
+                            'blob': source.lineage.git_hash('blob', raw)}}
+            for fault in (None, 'bytes', 'mode', 'membership'):
+                with self.subTest(name=name, fault=fault), tempfile.TemporaryDirectory() as directory:
+                    root = Path(directory)
+                    path = root / name
+                    path.parent.mkdir()
+                    path.write_bytes(raw + (b'\n' if fault == 'bytes' else b''))
+                    path.chmod(0o755 if fault == 'mode' else 0o644)
+                    capture = source.package.Capture(root)
+                    selected = {} if fault == 'membership' else index
+                    if fault is None:
+                        self.assertEqual(author.committed_input(capture, selected, name), raw)
+                        capture.verify()
+                    else:
+                        with self.assertRaisesRegex(ValueError, 'committed'):
+                            author.committed_input(capture, selected, name)
+
+    def test_own_reader_permits_only_its_profile_declaration_to_change(self):
+        from tools import generate_hia_native_continuation_source as author
+        name = source.SELF
+        original = b"PROFILE_PIN = None\nSCHEMA = 'complete-native-reader'\n"
+        index = {name: {'kind': 'blob', 'mode': '100644',
+                        'blob': source.lineage.git_hash('blob', original)}}
+        sealed = original.replace(b'PROFILE_PIN = None', b"PROFILE_PIN = {'bytes': 1}")
+        for fault in (None, 'body', 'mode'):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                path = root / name
+                path.parent.mkdir()
+                raw = sealed + (b'UNCOMMITTED = True\n' if fault == 'body' else b'')
+                path.write_bytes(raw)
+                path.chmod(0o755 if fault == 'mode' else 0o644)
+                capture = source.package.Capture(root)
+                with patch.object(author.git, 'blob', return_value=original):
+                    if fault is None:
+                        self.assertEqual(author.committed_input(capture, index, name,
+                            template=source.template), sealed)
+                        capture.verify()
+                    else:
+                        with self.assertRaisesRegex(ValueError, 'committed native input'):
+                            author.committed_input(capture, index, name, template=source.template)
+
+    def test_current_bootstrap_and_all_six_consumers_are_bound_support(self):
+        expected = {
+            'tools/qualify_hia_current_verified_record_bootstrap.py',
+            'tests/test_hia_current_verified_record_bootstrap_source.py',
+            'tools/qualify_hia_arm64_pipeline.py',
+            'tools/qualify_hia_current_arm64_components.py',
+            'tools/qualify_hia_mcp_job_bridge_current.py',
+            'tools/qualify_hia_mcp_selfhost_profile.py',
+            'tools/qualify_hia_worker_compiler_product.py',
+            'tools/qualify_hia_worker_compiler_selection.py',
+        }
+        self.assertLessEqual(expected, set(source.COMPILER_SUPPORT))
+        manifest = source.package.manifest_names((ROOT / 'MANIFEST.in').read_bytes())
+        inventory = source.leaf.workspace._source_files((ROOT / 'tools/hia_selfhost_contract.py').read_bytes())
+        for name in expected:
+            with self.subTest(name=name):
+                self.assertEqual(source.SUPPORT.count(name), 1)
+                self.assertEqual(manifest.count(name), 1)
+                self.assertEqual(inventory.count(name), 1)
 
 
 class NativeContinuationSourceTests(unittest.TestCase):

@@ -15,6 +15,22 @@ from tools import generate_hia_native_final_consumer_successor as git
 from tools import hia_native_continuation_source as source
 
 
+def committed_input(capture, index, name, *, template=None):
+    """Capture current bytes against the selected Git endpoint, including mode."""
+    source.require(name in index and index[name]['kind'] == 'blob',
+                   'native input is absent from the committed source: ' + name)
+    raw = capture.take(name)
+    entry = index[name]
+    source.require(stat.S_IMODE(capture.files[capture.root / name][1][2])
+                   == int(entry['mode'], 8) & 0o777,
+                   'physical mode differs from the committed native input: ' + name)
+    matches = (source.lineage.git_hash('blob', raw) == entry['blob'] if template is None
+               else template(raw) == template(git.blob(entry['blob'])))
+    source.require(matches,
+                   'physical source differs from the committed native input: ' + name)
+    return raw
+
+
 def generate(*, source_base=None, write=False, replace_pending=False):
     source.require(not replace_pending or write, 'replacing a pending source selection requires write mode')
     fixture_path = ROOT / source.FIXTURE
@@ -32,16 +48,18 @@ def generate(*, source_base=None, write=False, replace_pending=False):
     current_git = git.git_index(source_base or 'HEAD')
     historical_git = git.git_index(source.BASE_HEAD)
     current_index, old_index = current_git['entries'], historical_git['entries']
+    capture = source.package.Capture(ROOT)
     def original(name):
         return git.blob(old_index[name]['blob'])
     def current(name):
-        raw = (ROOT / name).read_bytes()
-        source.require(name in current_index
-                       and source.lineage.git_hash('blob', raw) == current_index[name]['blob']
-                       and stat.S_IMODE((ROOT / name).stat().st_mode)
-                            == int(current_index[name]['mode'], 8) & 0o777,
-                       'physical source differs from the committed native input: ' + name)
-        return raw
+        return committed_input(capture, current_index, name)
+    reader = committed_input(capture, current_index, source.SELF, template=source.template)
+    support = {name: source.pin(current(name)) for name in source.SUPPORT}
+    readers = {}
+    for name, loaded in source.READER_BYTES.items():
+        raw = current(name)
+        source.require(raw == loaded, 'loaded native source reader differs: ' + name)
+        readers[name] = source.pin(raw)
     names = source.historical_names(old_index, original)
     retained, rows, relations, absent, generated = {}, {}, {}, {}, {}
     for name in names:
@@ -77,7 +95,7 @@ def generate(*, source_base=None, write=False, replace_pending=False):
         name: git.relation(name, source.author_predecessor(name, original(name), old_selection), current(name))
         for name in source.AUTHOR_NAMES}
     source.verify_author_relations(author_relations, current, original, old_selection)
-    source.require((ROOT / source.ORIGINAL_TEST).read_bytes() == original(source.ORIGINAL_TEST),
+    source.require(current(source.ORIGINAL_TEST) == original(source.ORIGINAL_TEST),
                    'complete original scalar-leaf tests changed')
     ids = source.original_ids(original(source.ORIGINAL_TEST))
     payload = source.canonical({
@@ -88,11 +106,11 @@ def generate(*, source_base=None, write=False, replace_pending=False):
     packed = git.compressed(payload)
     profile = {
         'schema': source.SCHEMA, 'profile': source.PROFILE,
-        'reader_template': source.pin(source.template((ROOT / source.SELF).read_bytes())),
+        'reader_template': source.pin(source.template(reader)),
         'source_base': {key: current_git[key] for key in ('head', 'tree')},
         'historical_source': {key: historical_git[key] for key in ('head', 'tree')},
-        'support': {name: source.pin((ROOT / name).read_bytes()) for name in source.SUPPORT},
-        'readers': {name: source.pin(raw) for name, raw in source.READER_BYTES.items()},
+        'support': support,
+        'readers': readers,
         'history': {'path': source.ARCHIVE, 'raw': source.pin(payload), 'compressed': source.pin(packed)},
         'native': {'authority_paths': paths, 'cold_paths': cold,
                    'inputs': {name: source.pin(current(name)) for name in cold},
@@ -111,6 +129,7 @@ def generate(*, source_base=None, write=False, replace_pending=False):
         'qualification': source.QUALIFICATION,
     }
     raw = source.canonical(profile)
+    capture.verify()
     if write:
         if previous is not None:
             source.require(replace_pending and previous['historical_source'] == profile['historical_source']
@@ -118,7 +137,7 @@ def generate(*, source_base=None, write=False, replace_pending=False):
                            and previous['qualification'] == profile['qualification'],
                            'pending replacement changed the original source domain or its qualification')
         updated, count = re.subn(rb'(?m)^PROFILE_PIN = [^\n]+$',
-            ('PROFILE_PIN = ' + repr(source.pin(raw))).encode(), (ROOT / source.SELF).read_bytes())
+            ('PROFILE_PIN = ' + repr(source.pin(raw))).encode(), reader)
         source.require(count == 1, 'one complete native source fixture binding required')
         (ROOT / source.ARCHIVE).write_bytes(packed)
         fixture_path.write_bytes(raw)
