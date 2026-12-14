@@ -1808,6 +1808,7 @@ SOURCE_FILES = (
     'tools/qualify_hia_mcp_typed_projection.py',
     'tools/generate_hia_worker_install_service_slot_lease.py',
     'tests/test_hia_native_release_dependencies.py',
+    'tests/test_hia_native_release_dependencies_current.py',
     'docs/HIA_NATIVE_COMMAND_WHEEL.md',
     'docs/HIA_NATIVE_COMMAND_WHEEL_QUALIFICATION.json',
     'docs/HIA_NATIVE_EXCEPTION_COMPONENT.md',

@@ -60,7 +60,6 @@ SCALAR_SOURCES = (
     "examples/hia_bootstrap/elf_static_linker.hepta",
     "examples/hia_bootstrap/scalar_workspace_pipeline_packer.hepta",
     "examples/hia_bootstrap/selfhost.hepta",
-    "tools/hia_scalar_workspace_pipeline.S",
 )
 
 
