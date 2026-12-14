@@ -216,6 +216,39 @@ class CurrentEncoderCallerV3Tests(unittest.TestCase):
             self.assertEqual((package.Selection, package.extend_caller_profile,
                               package.current_sdist_support, caller.original_resource_roles), before)
 
+    def test_active_native_package_scope_refuses_in_memory_profile_injection(self):
+        with self.scope() as domain:
+            source = domain.continuation
+            raw = domain.take('tools/hia_native_final_component_package.py')
+            source.verify_package_reader(raw)
+            qualification = domain.profile['qualification']
+            previous = qualification['native_execution_qualified']
+            self.assertFalse(previous)
+            qualification['native_execution_qualified'] = True
+            try:
+                with self.assertRaises(ValueError):
+                    source.verify_package_reader(raw)
+            finally:
+                qualification['native_execution_qualified'] = previous
+            source.verify_package_reader(raw)
+            domain.verify()
+
+    def test_active_native_package_scope_refuses_changed_committed_reader_mode(self):
+        with self.scope() as domain:
+            source = domain.continuation
+            raw = domain.take('tools/hia_native_final_component_package.py')
+            source.verify_package_reader(raw)
+            entry = source.base[current.SELF]
+            previous = entry['mode']
+            entry['mode'] = format(int(previous, 8) ^ 0o111, '06o')
+            try:
+                with self.assertRaises(ValueError):
+                    source.verify_package_reader(raw)
+            finally:
+                entry['mode'] = previous
+            source.verify_package_reader(raw)
+            domain.verify()
+
     def test_live_inventory_mutation_and_truncated_plan_are_rejected(self):
         domain = self.domain
         old = domain.native

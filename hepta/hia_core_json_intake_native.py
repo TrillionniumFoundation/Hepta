@@ -371,3 +371,7 @@ def validate_json_intake_fields(observation, raw, canonical, artifact_ref, owner
             or admission.get("owner_binding") != owners):
         raise ValueError("raw Core intake lost its exact primitive admission binding")
     return observation
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

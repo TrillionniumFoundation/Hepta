@@ -1,0 +1,548 @@
+name: HIA native continuation source construction
+
+on:
+  push:
+    branches:
+      - main
+      - 'integration/hia-native-full-stack-*'
+    paths:
+      - '.github/workflows/hia-native-continuation-derivation.yml'
+      - 'tools/**'
+      - 'hepta/hia_*.py'
+      - 'tests/**'
+      - 'examples/hia_bootstrap/**'
+      - 'docs/HIA_*.json'
+      - 'MANIFEST.in'
+      - 'pyproject.toml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PYTHONDONTWRITEBYTECODE: '1'
+  GIT_OPTIONAL_LOCKS: '0'
+  HIA_EXPECTED_HEAD: ${{ github.sha }}
+  HIA_NATIVE_PROFILE: native-continuation-explicit-source-v1
+
+jobs:
+  current-caller:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Create a fresh caller evidence directory
+        id: evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          HIA_CALLER="$RUNNER_TEMP/hia-native-continuation-caller"
+          printf 'HIA_CALLER=%s\n' "$HIA_CALLER" >> "$GITHUB_ENV"
+          mkdir "$HIA_CALLER"
+      - uses: actions/checkout@v4
+        id: checkout
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        id: python
+        with:
+          python-version: '3.14'
+      - name: Install the existing fixed caller dependencies
+        id: dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check \
+            jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0 \
+            2>&1 | tee "$HIA_CALLER/dependencies.log"
+      - name: Run the new reader and dual-domain gate controls
+        id: controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_current_encoder_caller_v3 \
+            tests.test_hia_current_caller_source_gate_v2 \
+            2>&1 | tee "$HIA_CALLER/controls.log"
+          git diff --exit-code
+      - name: Execute the complete 183-control current and retained plan
+        id: caller
+        shell: bash
+        run: |
+          set -euo pipefail
+          # No selectors: all 117 retained and 66 current controls are required.
+          # The v3 reader's direct-current diagnostic main is not this gate.
+          python -B tools/hia_current_caller_source_gate_v2.py \
+            --source-profile native-main1935-stage46 \
+            --report "$HIA_CALLER/report.json" \
+            --temporary-directory "$HIA_CALLER" \
+            2>&1 | tee "$HIA_CALLER/caller.log"
+          git diff --exit-code
+      - name: Retain caller outcomes without granting native qualification
+        id: outcomes
+        if: always()
+        shell: bash
+        env:
+          HIA_STEP_RESULTS: ${{ toJSON(steps) }}
+        run: |
+          python3 -I -B - <<'PY'
+          from pathlib import Path
+          import json, os
+          root = Path(os.environ['HIA_CALLER'])
+          root.mkdir(mode=0o700, parents=True, exist_ok=True)
+          steps = json.loads(os.environ['HIA_STEP_RESULTS'])
+          value = {
+              'schema': 'hepta.hia.native-continuation-caller-ci-outcomes.v1',
+              'expected_head': os.environ['HIA_EXPECTED_HEAD'],
+              'source_profile': 'native-main1935-stage46',
+              'original_plan': {'total': 183, 'retained': 117, 'current': 66},
+              'steps': {name: {key: row.get(key) for key in ('outcome', 'conclusion')}
+                        for name, row in steps.items()},
+              'whole_cold_qualified': False,
+              'whole_native_delivery_qualified': False,
+              'installed_worker_qualified': False,
+              'historical_qualification_transferred': False,
+          }
+          (root / 'ci-outcomes.json').write_text(json.dumps(value, indent=2, sort_keys=True) + '\n')
+          print(json.dumps(value, sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        id: artifacts
+        if: always()
+        with:
+          name: hia-native-continuation-caller-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.HIA_CALLER }}/
+          include-hidden-files: true
+          compression-level: 1
+          if-no-files-found: warn
+
+  native-source-construction:
+    needs: current-caller
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    # Development orchestration only. The unchanged constructor owns its
+    # original 180-second work, 3-second cleanup and 360-second outer limits.
+    timeout-minutes: 30
+    env:
+      HIA_CALLER_RESULT: ${{ needs.current-caller.result }}
+    steps:
+      - name: Create fresh construction evidence and require the complete caller gate
+        id: caller_gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          HIA_DERIVATION="$RUNNER_TEMP/hia-native-continuation-derivation"
+          HIA_PORTABLE="$RUNNER_TEMP/hia-native-continuation-portable"
+          printf 'HIA_DERIVATION=%s\nHIA_PORTABLE=%s\n' "$HIA_DERIVATION" "$HIA_PORTABLE" >> "$GITHUB_ENV"
+          mkdir "$HIA_DERIVATION"
+          printf '%s\n' "$HIA_CALLER_RESULT" > "$HIA_DERIVATION/caller-result.txt"
+          test "$HIA_CALLER_RESULT" = success
+      - uses: actions/checkout@v4
+        id: checkout
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        id: python
+        with:
+          python-version: '3.12.14'
+      - name: Install the fixed source-control dependencies
+        id: dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check \
+            jsonschema==4.26.0 setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 \
+            2>&1 | tee "$HIA_DERIVATION/dependencies.log"
+      - name: Bind the clean exact source and unchanged original seven roots
+        id: inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v strace
+          command -v as
+          command -v objcopy
+          git fetch --no-tags --depth=2 origin 10d5d035788cf61cad9db5cb83063d4d0e777fa7
+          python -I -B - <<'PY'
+          from pathlib import Path
+          from hashlib import sha1, sha256
+          import json, os, re, subprocess
+          source = Path(os.environ['GITHUB_WORKSPACE'])
+          output = Path(os.environ['HIA_DERIVATION'])
+          def git(*args):
+              return subprocess.check_output(['/usr/bin/git', '--no-replace-objects', *args], cwd=source)
+          def pin(raw):
+              return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+          expected = os.environ['HIA_EXPECTED_HEAD']
+          assert re.fullmatch('[0-9a-f]{40}', expected)
+          identity = {'head': git('rev-parse', 'HEAD').decode().strip(),
+                      'tree': git('rev-parse', 'HEAD^{tree}').decode().strip(),
+                      'tracked_status': git('status', '--porcelain=v1', '--untracked-files=no').decode()}
+          assert identity['head'] == expected and not identity['tracked_status']
+          assert not list(source.rglob('*.pyc')) and not list(source.rglob('*.pyo'))
+          (output / 'source-identity.json').write_text(json.dumps(identity, indent=2) + '\n')
+          carrier = '10d5d035788cf61cad9db5cb83063d4d0e777fa7'
+          parent = '5622dafbcfa10ad0c6f99214994ee7dcf71523e0'
+          commit = git('cat-file', 'commit', carrier)
+          assert sha1(b'commit ' + str(len(commit)).encode() + b'\0' + commit).hexdigest() == carrier
+          assert [line.split()[1] for line in commit.decode().splitlines() if line.startswith('parent ')] == [parent]
+          assert git('rev-parse', parent + '^{tree}').decode().strip() == '3987d656b5baf0138abe2ad8500f798a72bd45f5'
+          roots = (
+              ('hia-seed-assembly', 2253647, '671a968198e651e79e87a17a1ca3cf2fddcfaaf37572666479b9057ff670968c'),
+              ('hia-seed-projector', 418284, 'bded06c364aa15811da6f3d005b31e06342df6261705db636692d73f41e37369'),
+              ('hia-seed-backend', 150975, 'd7d02d3dcd889c18e95645857df2b36871319ed11734df2ab4d9a8f42a1b66fb'),
+              ('hia-seed-filter-pack', 14373, 'bd9f7c5d09a044737c549f860a581bb44e9d5e007fd9dd1ce15524cafff918f0'),
+              ('hia-cold-qualification-driver', 515477, 'a741e4a0bc27f7f5bd4820080913f80a999957e4fa51b49df1655c26977693de'),
+              ('hia-independent-subprocess', 155730, '85d1e1a6b05351a4bc35ec210b69fa86d32ea7f63dfb629c477d93af606ee99b'),
+              ('hia-cold-process-owner', 169691, 'c1afe45376530e8a59b40164b85ee54a129d158fccf33fc45d0f7f91818d49c6'),
+          )
+          directory = output / 'original-roots'
+          directory.mkdir(mode=0o700)
+          rows, custody = [], []
+          for name, size, digest in roots:
+              member = 'native/bootstrap/linux-x86_64/bin/' + name
+              blob = git('rev-parse', carrier + ':' + member).decode().strip()
+              raw = git('cat-file', 'blob', blob)
+              assert sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest() == blob
+              assert pin(raw) == {'bytes': size, 'sha256': digest}
+              path = directory / name
+              with path.open('xb') as stream:
+                  stream.write(raw)
+              path.chmod(0o500)
+              assert path.read_bytes() == raw and path.stat().st_nlink == 1
+              rows.append({'name': name, 'path': str(path), **pin(raw)})
+              custody.append({'name': name, 'member': member, 'git_blob': blob, **pin(raw)})
+          receipt = {'schema': 'hepta.hia.native-cold-bootstrap-inputs.v1',
+                     'historical_qualification_reused': False, 'bootstrap': rows}
+          (directory / 'original-roots.json').write_text(json.dumps(receipt, indent=2) + '\n')
+          (directory / 'custody.json').write_text(json.dumps({
+              'carrier_commit': carrier, 'actual_parent': parent, 'commit_object': pin(commit),
+              'source': identity, 'historical_qualification_reused': False, 'files': custody,
+          }, indent=2) + '\n')
+          print(json.dumps({'source': identity, 'original_root_count': len(rows)}))
+          PY
+      - name: Require the sealed current 1935-source stage46 preparation profile
+        id: profile
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B tools/hia_native_continuation_prepare.py --check \
+            > "$HIA_DERIVATION/source-profile.json" \
+            2> "$HIA_DERIVATION/source-profile.stderr"
+          python -I -B - <<'PY'
+          from pathlib import Path
+          import json, os
+          root = Path(os.environ['HIA_DERIVATION'])
+          selected = json.loads((root / 'source-profile.json').read_bytes())
+          assert selected['profile'] == os.environ['HIA_NATIVE_PROFILE']
+          assert selected['source_count'] == 1935 and selected['cold_source_count'] == 1934
+          release = selected['release']
+          assert release['stages'] == 46 and release['publications'] == 169
+          assert release['catalog_profile'] == 'current-native-enum-workspace-forty-six'
+          assert selected['original_main_ast_inverse'] is True
+          for field in ('historical_qualification_transferred', 'native_execution_claimed',
+                        'whole_cold_qualified', 'whole_native_delivery_qualified'):
+              assert selected[field] is False, field
+          PY
+      - name: Check current source custody and complete original stage38 controls
+        id: source_controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_native_continuation_source \
+            tests.test_hia_native_continuation_prepare \
+            tests.test_hia_native_continuation_registration \
+            2>&1 | tee "$HIA_DERIVATION/source-controls.log"
+          python -I -B tools/hia_native_continuation_source.py \
+            --evidence "$HIA_DERIVATION/stage38-retained-controls" \
+            2>&1 | tee "$HIA_DERIVATION/stage38-retained-controls.log"
+          git diff --exit-code
+      - name: Capture every committed current source through the original descriptor reader
+        id: source_capture
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B tools/capture_hia_native_continuation_source_manifest.py \
+            --authority-profile "$HIA_NATIVE_PROFILE" \
+            --source "$GITHUB_WORKSPACE" --expected-head "$HIA_EXPECTED_HEAD" \
+            --expected-tree "$(git rev-parse HEAD^{tree})" \
+            --output "$HIA_DERIVATION/source-input" \
+            2>&1 | tee "$HIA_DERIVATION/source-input.log"
+      - name: Require actual trace support before native construction
+        id: tracing
+        shell: bash
+        run: |
+          set -euo pipefail
+          strace -D -f --seccomp-bpf -qq -e trace=execve,execveat \
+            -o "$HIA_DERIVATION/trace-preflight.trace" /usr/bin/true \
+            > "$HIA_DERIVATION/trace-preflight.stdout" \
+            2> "$HIA_DERIVATION/trace-preflight.stderr"
+          python -I -B - <<'PY'
+          from pathlib import Path
+          import os
+          root = Path(os.environ['HIA_DERIVATION'])
+          assert not (root / 'trace-preflight.stderr').read_bytes()
+          assert b'execve("/usr/bin/true"' in (root / 'trace-preflight.trace').read_bytes()
+          PY
+      - name: Execute all original sixteen-source preseed calls
+        id: preseed
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B tools/hia_native_cold_preseed.py \
+            --source "$GITHUB_WORKSPACE" --output "$HIA_DERIVATION/preseed" \
+            --root-receipt "$HIA_DERIVATION/original-roots/original-roots.json" \
+            2>&1 | tee "$HIA_DERIVATION/preseed.log"
+      - name: Run actual continuation preparation with its explicit current source profile
+        id: preparation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B tools/hia_native_continuation_prepare.py \
+            --native-source-profile "$HIA_NATIVE_PROFILE" \
+            --source "$GITHUB_WORKSPACE" --base "$HIA_EXPECTED_HEAD" \
+            --preseed "$HIA_DERIVATION/preseed" --output "$HIA_DERIVATION/preparation" \
+            2>&1 | tee "$HIA_DERIVATION/preparation.log"
+      - name: Independently read back current selection, author calls and unchanged source
+        id: preparation_readback
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY' 2>&1 | tee "$HIA_DERIVATION/preparation-readback.log"
+          from pathlib import Path
+          from hashlib import sha256
+          import json, os, subprocess, sys
+          source = Path(os.environ['GITHUB_WORKSPACE'])
+          root = Path(os.environ['HIA_DERIVATION'])
+          sys.path.insert(0, str(source))
+          from tools import hia_native_continuation_prepare as current
+          def pin(raw):
+              return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+          identity = json.loads((root / 'source-identity.json').read_bytes())
+          seeds = json.loads((root / 'preseed/report.json').read_bytes())
+          prep = json.loads((root / 'preparation/report.json').read_bytes())
+          captured = json.loads((root / 'source-input/report.json').read_bytes())
+          expected_manifest = (root / 'source-input/source-manifest.hiasxm').read_bytes()
+          assert seeds['passed'] is True and len(seeds['sources']) == 16 and len(seeds['invocations']) == 61
+          assert seeds['target_or_successor_compiler_used'] is False
+          assert prep['passed'] is True and prep['base_commit'] == os.environ['HIA_EXPECTED_HEAD']
+          assert prep['source_count'] == 1935 and prep['changed_sources'] == []
+          assert prep['changed_development_artifacts'] == []
+          assert prep['phase_count'] == 60 and prep['qualification_nodes'] == 479890
+          assert prep['whole_cold_qualified'] is False and prep['whole_native_delivery_qualified'] is False
+          assert captured['authority_profile'] == {
+              'name': os.environ['HIA_NATIVE_PROFILE'], 'paths': 1935,
+              'complete_authority': pin((source / current.AUTHORITY).read_bytes()),
+          }
+          assert captured['source_before'] == captured['source_after'] == identity
+          assert identity['head'] == os.environ['HIA_EXPECTED_HEAD']
+          assert captured['all_git_blob_and_descriptor_bytes_verified'] is True
+          assert captured['manifest'] == prep['source_manifest'] == pin(expected_manifest)
+          assert (root / 'preparation/source-manifest.hiasxm').read_bytes() == expected_manifest
+          observer = current.export()
+          capture = observer.retained.Capture()
+          selected = observer.retained.Source(source, identity['head'], capture)
+          try:
+              observer.check_preparation_selection(selected, prep)
+          finally:
+              capture.verify()
+          assert observer.retained.git_identity(source) == identity
+          assert not subprocess.check_output(
+              ['/usr/bin/git', 'status', '--porcelain=v1', '--untracked-files=no'], cwd=source)
+          print(json.dumps({'current_selection_and_all_original_author_calls_verified': True,
+                            'source_manifest': pin(expected_manifest),
+                            'whole_cold_qualified': False, 'whole_native_delivery_qualified': False}))
+          PY
+          python -I -B tools/hia_native_continuation_prepare.py --current-contract \
+            > "$HIA_DERIVATION/current-contract.json" \
+            2> "$HIA_DERIVATION/current-contract.stderr"
+      - name: Author all five frontend inputs through the original empty-cache guard
+        id: authoring
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B tools/hia_native_continuation_prepare.py --author \
+            --source "$GITHUB_WORKSPACE" --expected-head "$HIA_EXPECTED_HEAD" \
+            --expected-tree "$(git rev-parse HEAD^{tree})" \
+            --output "$HIA_DERIVATION/authoring" \
+            2>&1 | tee "$HIA_DERIVATION/authoring.log"
+      - name: Execute the unchanged seven-stage constructor and original 180 plus 3 gate
+        id: construction
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          from pathlib import Path
+          import json, os
+          root = Path(os.environ['HIA_DERIVATION'])
+          snapshot = {
+              'cpu_count': os.cpu_count(), 'affinity': sorted(os.sched_getaffinity(0)),
+              'load_average': os.getloadavg(),
+              'pressure': {name: (Path('/proc/pressure') / name).read_text()
+                           for name in ('cpu', 'memory', 'io')},
+              'memory': Path('/proc/meminfo').read_text(),
+              'cgroup': {name: (Path('/sys/fs/cgroup') / name).read_text()
+                         for name in ('cpu.max', 'cpu.stat', 'memory.max')
+                         if (Path('/sys/fs/cgroup') / name).is_file()},
+          }
+          (root / 'construction-hardware-before.json').write_text(json.dumps(snapshot, indent=2) + '\n')
+          PY
+          python -I -B tools/hia_native_cold_construct.py \
+            --source "$GITHUB_WORKSPACE" --head "$HIA_EXPECTED_HEAD" \
+            --preparation "$HIA_DERIVATION/preparation" --preseed "$HIA_DERIVATION/preseed" \
+            --output "$HIA_DERIVATION/build" \
+            2>&1 | tee "$HIA_DERIVATION/construction.log"
+      - name: Read complete original construction evidence and export eight bootstrap inputs
+        id: bootstrap
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B tools/hia_native_continuation_prepare.py --export \
+            --source-profile "$HIA_NATIVE_PROFILE" \
+            --source "$GITHUB_WORKSPACE" --expected-head "$HIA_EXPECTED_HEAD" \
+            --expected-tree "$(git rev-parse HEAD^{tree})" \
+            --preseed "$HIA_DERIVATION/preseed" \
+            --preseed-sha256 "$(sha256sum "$HIA_DERIVATION/preseed/report.json" | cut -d ' ' -f 1)" \
+            --preparation "$HIA_DERIVATION/preparation" \
+            --preparation-sha256 "$(sha256sum "$HIA_DERIVATION/preparation/report.json" | cut -d ' ' -f 1)" \
+            --build "$HIA_DERIVATION/build" \
+            --build-sha256 "$(sha256sum "$HIA_DERIVATION/build/qualification.json" | cut -d ' ' -f 1)" \
+            --output "$HIA_DERIVATION/bootstrap" \
+            2>&1 | tee "$HIA_DERIVATION/bootstrap.log"
+      - name: Construct the frontend twice through the same original seven roots
+        id: frontend
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B tools/construct_hia_native_distribution_frontend.py \
+            --source "$GITHUB_WORKSPACE" --bootstrap "$HIA_DERIVATION/bootstrap/bin" \
+            --bootstrap-manifest "$HIA_DERIVATION/bootstrap/manifest.json" \
+            --bootstrap-manifest-sha256 "$(sha256sum "$HIA_DERIVATION/bootstrap/manifest.json" | cut -d ' ' -f 1)" \
+            --initial-root-receipt "$HIA_DERIVATION/original-roots/original-roots.json" \
+            --initial-root-receipt-sha256 "$(sha256sum "$HIA_DERIVATION/original-roots/original-roots.json" | cut -d ' ' -f 1)" \
+            --expected-head "$HIA_EXPECTED_HEAD" --expected-tree "$(git rev-parse HEAD^{tree})" \
+            --authoring-report "$HIA_DERIVATION/authoring/report.json" \
+            --authoring-report-sha256 "$(sha256sum "$HIA_DERIVATION/authoring/report.json" | cut -d ' ' -f 1)" \
+            --output "$HIA_DERIVATION/frontend" \
+            2>&1 | tee "$HIA_DERIVATION/frontend.log"
+      - name: Bind thirteen products through the current six-report reader
+        id: binding
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B tools/hia_native_continuation_prepare.py --bind \
+            --source-profile "$HIA_NATIVE_PROFILE" \
+            --source "$GITHUB_WORKSPACE" --expected-head "$HIA_EXPECTED_HEAD" \
+            --expected-tree "$(git rev-parse HEAD^{tree})" \
+            --derivation "$HIA_DERIVATION" --output "$HIA_PORTABLE" \
+            --preseed-sha256 "$(sha256sum "$HIA_DERIVATION/preseed/report.json" | cut -d ' ' -f 1)" \
+            --preparation-sha256 "$(sha256sum "$HIA_DERIVATION/preparation/report.json" | cut -d ' ' -f 1)" \
+            --authoring-sha256 "$(sha256sum "$HIA_DERIVATION/authoring/report.json" | cut -d ' ' -f 1)" \
+            --build-sha256 "$(sha256sum "$HIA_DERIVATION/build/qualification.json" | cut -d ' ' -f 1)" \
+            --export-sha256 "$(sha256sum "$HIA_DERIVATION/bootstrap.export.json" | cut -d ' ' -f 1)" \
+            --frontend-sha256 "$(sha256sum "$HIA_DERIVATION/frontend/qualification.json" | cut -d ' ' -f 1)" \
+            2>&1 | tee "$HIA_DERIVATION/binding.log"
+          python -I -B - <<'PY'
+          from pathlib import Path
+          import json, os
+          root = Path(os.environ['HIA_DERIVATION'])
+          value = json.loads((root / 'native-continuation-publication-binding.json').read_bytes())
+          assert value['passed'] is True
+          assert value['source_profile'] == os.environ['HIA_NATIVE_PROFILE']
+          assert value['native_source_count'] == 1935
+          assert value['complete_publication_member_count'] == 13 and value['native_product_count'] == 10
+          assert value['source_before'] == value['source_after'] == json.loads(
+              (root / 'source-identity.json').read_bytes())
+          for field in ('whole_cold_qualified', 'whole_native_delivery_qualified',
+                        'installed_worker_qualified', 'retirement_qualified',
+                        'historical_qualification_reused'):
+              assert value[field] is False, field
+          PY
+      - name: Retain raw changed-source diagnostics without substituting a product observer
+        id: source_diagnostics
+        if: always()
+        shell: bash
+        run: |
+          python3 -I -B - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import json, os, stat, subprocess, tarfile
+          source = Path(os.environ['GITHUB_WORKSPACE'])
+          root = Path(os.environ['HIA_DERIVATION'])
+          root.mkdir(mode=0o700, parents=True, exist_ok=True)
+          value = {'diagnostic_only': True, 'legacy_preparation_product_recovery': False,
+                   'qualification_granted': False, 'source': str(source), 'captured_paths': []}
+          if (source / '.git').exists():
+              def git(*args):
+                  return subprocess.check_output(['/usr/bin/git', '--no-replace-objects', *args], cwd=source)
+              (root / 'source-status.txt').write_bytes(git('status', '--porcelain=v1', '--untracked-files=all'))
+              (root / 'source-changes.patch').write_bytes(git('diff', '--binary', '--no-ext-diff', 'HEAD'))
+              names = set(git('diff', '--name-only', '-z', 'HEAD').split(b'\0'))
+              names.update(git('ls-files', '--others', '--exclude-standard', '-z').split(b'\0'))
+              with tarfile.open(root / 'source-changes.diagnostic.tar', 'w') as archive:
+                  for raw in sorted(names - {b''}):
+                      name = os.fsdecode(raw)
+                      relative = PurePosixPath(name)
+                      assert not relative.is_absolute() and '..' not in relative.parts
+                      path = source / name
+                      if not path.exists() and not path.is_symlink():
+                          continue
+                      mode = path.lstat().st_mode
+                      assert stat.S_ISREG(mode) or stat.S_ISLNK(mode)
+                      archive.add(path, arcname=name, recursive=False)
+                      value['captured_paths'].append(name)
+          else:
+              value['checkout_available'] = False
+          (root / 'source-diagnostics.json').write_text(json.dumps(value, indent=2, sort_keys=True) + '\n')
+          PY
+      - name: Retain every observed step outcome and the unclosed qualification boundaries
+        id: outcomes
+        if: always()
+        shell: bash
+        env:
+          HIA_STEP_RESULTS: ${{ toJSON(steps) }}
+        run: |
+          python3 -I -B - <<'PY'
+          from pathlib import Path
+          import json, os
+          root = Path(os.environ['HIA_DERIVATION'])
+          root.mkdir(mode=0o700, parents=True, exist_ok=True)
+          steps = json.loads(os.environ['HIA_STEP_RESULTS'])
+          value = {
+              'schema': 'hepta.hia.native-continuation-derivation-ci-outcomes.v1',
+              'expected_head': os.environ['HIA_EXPECTED_HEAD'],
+              'source_profile': os.environ['HIA_NATIVE_PROFILE'],
+              'required_current_domain': {'native_sources': 1935, 'cold_sources': 1934,
+                                          'release_stages': 46, 'release_publications': 169},
+              'current_caller_job_result': os.environ['HIA_CALLER_RESULT'],
+              'steps': {name: {key: row.get(key) for key in ('outcome', 'conclusion')}
+                        for name, row in steps.items()},
+              'source_derivation_only': True,
+              'legacy_preparation_product_recovery': 'NOT_IMPLEMENTED_IN_THIS_SUCCESSOR',
+              'changed_source_diagnostics_are_product_admission': False,
+              'whole_cold_qualified': False,
+              'whole_native_delivery_qualified': False,
+              'installed_worker_qualified': False,
+              'retirement_qualified': False,
+              'historical_qualification_transferred': False,
+              'production_authority_changed': False,
+              'original_native_cold_budget_changed': False,
+          }
+          (root / 'ci-outcomes.json').write_text(json.dumps(value, indent=2, sort_keys=True) + '\n')
+          print(json.dumps(value, sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        id: artifacts
+        if: always()
+        with:
+          name: hia-native-continuation-derivation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.HIA_DERIVATION }}/
+            ${{ env.HIA_PORTABLE }}/
+          include-hidden-files: true
+          compression-level: 1
+          if-no-files-found: warn

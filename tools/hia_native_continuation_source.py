@@ -40,7 +40,7 @@ PREPARE_TEST = 'tests/test_hia_native_continuation_prepare.py'
 REGISTRATION_TEST = 'tests/test_hia_native_continuation_registration.py'
 FIXTURE = 'tests/fixtures/hia_native_continuation_source_v1.json'
 ARCHIVE = 'tests/fixtures/hia_native_continuation_retained_v1.json.gz'
-PROFILE_PIN = {'bytes': 1192629, 'sha256': 'ec930fb7fa39800c7f86976750ef464c08a70055ec9eaef4f9a2315cc822b4ab'}
+PROFILE_PIN = {'bytes': 1223374, 'sha256': 'c734759dac6202de17a59876d51dd66299c978ae7d876ea95a5140892196a11c'}
 BASE_HEAD = 'ad80d119f23ee2b2397df896daadff71a930fe84'
 SCHEMA = 'hepta.hia.native-continuation-source.v1'
 PROFILE = 'native-continuation-explicit-source-v1'
@@ -178,7 +178,8 @@ class SourceInputs:
     def __init__(self, root=ROOT, *, read=None):
         self.root = Path(root).absolute()
         self.package_originals = tuple(getattr(package, name) for name in PACKAGE_SCOPE)
-        callback = None if read is None else lambda path: read(path.relative_to(self.root).as_posix())
+        capture_root = self.root
+        callback = None if read is None else lambda path: read(path.relative_to(capture_root).as_posix())
         self.capture = physical.Capture(self.root, take=callback)
         require(self.capture.read(SELF) == EXECUTED_SOURCE,
                 'native continuation reader differs from its executing source')
@@ -341,6 +342,13 @@ class SourceInputs:
             require(merged.SELF == name and merged_raw == merged.EXECUTED_SOURCE,
                     'merged package scope differs from its complete physical reader')
             identity.loaded_functions(merged, merged_raw)
+            selected = merged._CURRENT.get()
+            require(type(selected) is merged.CurrentDomain
+                    and canonical(selected.profile) == selected._profile_bytes
+                    and name in self.base
+                    and stat.S_IMODE(self.capture.files[name][0][2])
+                        == int(self.base[name]['mode'], 8) & 0o777,
+                    'merged package profile or committed reader mode changed')
             require(merged.verify_native_package_scope(self, originals) == merged_raw,
                     'merged package scope lost its complete native source owner')
             package_loaded_functions(raw, dict(vars(package), **originals))

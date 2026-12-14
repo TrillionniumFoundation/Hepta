@@ -1,15 +1,32 @@
 """Exact native input sets and fail-closed source fixture declarations."""
 import ast
 from copy import deepcopy
+import gc
 from pathlib import Path
 import unittest
 from unittest.mock import patch
+import weakref
 from tools import hia_native_continuation_source as source
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 class NativeContinuationSourceTests(unittest.TestCase):
+    def test_completed_source_owner_releases_without_a_collection_cycle(self):
+        capture = source.physical.Capture(ROOT)
+        collecting = gc.isenabled()
+        gc.disable()
+        try:
+            held = source.SourceInputs(ROOT, read=capture.read)
+            observed = weakref.ref(held)
+            held.verify()
+            del held
+            self.assertIsNone(observed())
+            capture.verify()
+        finally:
+            if collecting:
+                gc.enable()
+
     def test_complete_original_stage38_inventory_is_eighteen(self):
         raw = (ROOT / source.ORIGINAL_TEST).read_bytes()
         self.assertEqual(len(source.original_ids(raw)), 18)

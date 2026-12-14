@@ -120,3 +120,7 @@ class Arm64EncodingSelection:
             after = _read(before.path, limit)
             if before.raw != after.raw or before.identity != after.identity:
                 raise ValueError("native A64 encoder selected file changed")
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

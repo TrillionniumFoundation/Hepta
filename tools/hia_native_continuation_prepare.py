@@ -209,8 +209,15 @@ def _catalog_pins():
     return result
 
 
-def _relation_pin():
-    capture = _capture()
+def _relation_pin(capture=None):
+    if capture is None:
+        capture = _capture()
+    else:
+        require(type(capture) is custody._Capture and capture.root == ROOT,
+                'the complete original physical capture and source root are required')
+        require(Path(__file__).resolve(strict=True) == ROOT / SELF
+                and (ROOT / SELF).read_bytes() == EXECUTED_SOURCE,
+                'executing preparation differs')
     relation(capture.take)
     capture.verify()
     return {'path': FIXTURE, **inputs.PROFILE_PIN}
@@ -270,7 +277,7 @@ def _catalogs(capture):
     dependencies.check_authorities(ROOT, release['required_sources'])
     return dict(report, native_source_count=len(authority), native_cold_source_count=len(cold),
                 release_source_count=len(release['required_sources']), retained_stage38_domain=previous,
-                native_continuation_source_relation=_relation_pin(), qualification=dict(QUALIFICATION))
+                native_continuation_source_relation=_relation_pin(capture), qualification=dict(QUALIFICATION))
 
 
 def _authority(raw):
@@ -424,11 +431,25 @@ def main():
         return
     return preparation().main()
 
+
+def _initial_pins(capture, selected):
+    catalogs = {}
+    for name in (AUTHORITY, COLD, TABLE):
+        value = source.pin(capture.take(name))
+        catalogs[name] = (value['bytes'], value['sha256'])
+    row = selected['source_relations'][CATALOG]
+    require(row['before'] == source.pair(workspace.PINS['catalog']),
+            'complete retained catalog author endpoint differs')
+    authors = dict(workspace.PINS, catalog=(row['after']['bytes'], row['after']['sha256']))
+    return catalogs, authors
+
+
 def preparation():
     capture = _capture()
-    relation(capture.take)
+    selected = relation(capture.take)
+    catalog_pins, author_pins = _initial_pins(capture, selected)
     raw = _parent(workspace, capture.take)
-    module = encoder._execute(preparation_program(raw), name='tools._scalar_leaf_preparation', path=ROOT / SELF, additions={'_leaf_catalog_pins': _catalog_pins, '_leaf_author_pins': _author_pins, '_leaf_catalogs': _catalogs, '_leaf_authority': _authority, '_leaf_cold_catalog': _cold_catalog, '_leaf_relation_pin': _relation_pin, '_continuation_retained_read': _continuation_retained_read})
+    module = encoder._execute(preparation_program(raw, selected), name='tools._scalar_leaf_preparation', path=ROOT / SELF, additions={'_leaf_catalog_pins': _catalog_pins, '_leaf_author_pins': _author_pins, '_leaf_catalogs': _catalogs, '_leaf_authority': _authority, '_leaf_cold_catalog': _cold_catalog, '_leaf_relation_pin': _relation_pin, '_continuation_retained_read': _continuation_retained_read, '_continuation_catalog_pins': catalog_pins, '_continuation_author_pins': author_pins})
     require(module.PROFILE == PROFILE and module.MODULE == MODULE and (module.SELF == SELF) and (module.TEST == TEST), 'selected preparation public identity differs')
     capture.verify()
     return module
@@ -460,6 +481,15 @@ def preparation_program(raw, selected=None):
         ('SELF', SELF), ('TEST', TEST), ('MODULE', MODULE), ('PROFILE', PROFILE),
         ('RECORD', 'native_continuation_source_composition'), ('SCHEMA', SELECTION_SCHEMA),
         ('CATALOG_PROFILE', selected['release']['catalog_profile']))]
+    for name, previous, replacement in (
+        ('CATALOG_PINS', '_leaf_catalog_pins()', '_continuation_catalog_pins'),
+        ('PINS', '_leaf_author_pins()', '_continuation_author_pins'),
+    ):
+        before, after = encoder._assignment(tree, name, replacement)
+        require(ast.dump(before.value, include_attributes=False)
+                == ast.dump(ast.parse(previous, mode='eval').body, include_attributes=False),
+                'complete original factory pin initializer differs: ' + name)
+        edits.append((before, after))
     before = 'from tools.hia_scalar_leaf_native_prepare import generate'
     after = 'from tools.hia_native_continuation_prepare import generate'
     literals = [node for node in ast.walk(tree) if isinstance(node, ast.Constant)
@@ -481,6 +511,10 @@ def preparation_program(raw, selected=None):
         new.values[at] = ast.Constant(value)
     at = keys.index('leaf_source_relation')
     new.keys[at] = ast.Constant('native_continuation_source_relation')
+    require(ast.dump(new.values[at], include_attributes=False)
+            == ast.dump(ast.parse('_leaf_relation_pin()', mode='eval').body, include_attributes=False),
+            'complete original physical relation record differs')
+    new.values[at] = ast.parse('_leaf_relation_pin(self.capture)', mode='eval').body
     edits.append((old, new))
     calls = [node for node in ast.walk(tree) if isinstance(node, ast.Call)
              and isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name)

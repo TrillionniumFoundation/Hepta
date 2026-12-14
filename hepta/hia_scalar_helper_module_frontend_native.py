@@ -92,3 +92,7 @@ class NativeScalarHelperModuleFrontend(NativeHiaJsonImage):
         packet = output.raw[:result]
         packet_assembly(packet)
         return packet
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

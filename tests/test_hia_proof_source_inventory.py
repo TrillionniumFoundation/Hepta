@@ -103,6 +103,28 @@ class _PrivatePackage:
 
 
 class CoreAdmissionSourceInventoryTests(_PrivatePackage, unittest.TestCase):
+    def test_complete_declared_input_bindings_and_native_adapter_drift_in_fresh_process(self):
+        self.child(r'''
+from hepta.hia_verified_input_identity import INPUT_SOURCE_FILES
+from hepta.hia_loaded_source import loaded_source_identity, VerifiedSourceRejected
+owner = 'hepta.hia_verified_input_identity'
+identity = loaded_source_identity(owner, INPUT_SOURCE_FILES)
+assert set(identity) == set(INPUT_SOURCE_FILES) | {'hia_loaded_source.py'}
+for filename, digest in identity.items():
+    assert digest == sha256((root / 'hepta' / filename).read_bytes()).hexdigest()
+path = root / 'hepta/hia_arm64_encoding_native.py'
+original = path.read_bytes()
+comment(path)
+try:
+    loaded_source_identity(owner, INPUT_SOURCE_FILES)
+except VerifiedSourceRejected as error:
+    assert 'loaded module source changed' in str(error)
+else:
+    raise AssertionError('changed native adapter retained its proof input identity')
+path.write_bytes(original)
+assert loaded_source_identity(owner, INPUT_SOURCE_FILES) == identity
+''')
+
     def test_relative_import_closure_and_inventory_itself_are_bound(self):
         pending, visited, boundaries = ["hia_program.py"], set(), set()
 

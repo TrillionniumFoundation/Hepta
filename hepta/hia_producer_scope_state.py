@@ -9,3 +9,7 @@ from contextvars import ContextVar
 
 COMPILER_PRODUCER = ContextVar("hia_operator_compiler_producer", default=None)
 HOSTED_SCALAR_PRODUCER = ContextVar("hia_operator_hosted_scalar_object_producer", default=None)
+
+
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)
