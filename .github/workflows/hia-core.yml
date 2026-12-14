@@ -40,7 +40,7 @@ jobs:
       - name: Regenerate actual HIA sources
         run: |
           set -eu
-          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph scalar_module_object scalar_helper_module_object scalar_helper_module_frontend borrowed_module_object borrowed_module_frontend borrowed_module_linker core_workspace_json core_workspace_json_cli agent_identity agent_slice elf_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost selfhost_keyword_modules agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli composite_types task_helpers composite_functions composite_constructor composite_outer worker_request release_install release_selection retirement_state agent_journal execution_budget candidate_budget source_build nominal_json slot_ledger cli_control cli_format json_wire worker_report machine_encoding arm64_encoding arm64_object_container arm64_scalar_packet machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation continuation; do
+          for component in core_workspace_pipeline core_workspace_facts core_workspace_facts_cli core_workspace_materialize core_workspace_cli capability_renaming core_module_graph scalar_module_object scalar_helper_module_object scalar_helper_module_frontend borrowed_module_object borrowed_module_frontend borrowed_module_linker borrowed_write_module_object borrowed_write_module_frontend borrowed_write_module_linker borrowed_cfg_module_object borrowed_cfg_module_frontend borrowed_cfg_module_linker core_workspace_json core_workspace_json_cli agent_identity agent_slice elf_linker native_filter core_json_cli agent_stdio agent_snapshot agent_snapshot_json agent_snapshot_json_cli sha256_stream native_observer sha256 json_preflight json_decode json_canonical core_json_frontend selfhost selfhost_keyword_modules agent_binary64 agent_data_json instruction_policy program_shape function_shape artifact_publication core_admission_cli core_admission agent_binary64_format core_patch core_patch_cli core_patch_result_cli composite_types task_helpers composite_functions composite_constructor composite_outer worker_request release_install release_selection retirement_state agent_journal execution_budget candidate_budget source_build nominal_json slot_ledger cli_control cli_format json_wire worker_report machine_encoding arm64_encoding arm64_object_container arm64_scalar_packet machine_state machine_instructions machine_plan core_lowering core_emitter byte_wrapper machine_object execution_observation continuation; do
             python -B -m "tools.generate_hia_$component"
           done
           git diff --exit-code
@@ -171,6 +171,8 @@ jobs:
               'tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendSourceTests',
               'tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests',
               'tests.test_hia_borrowed_modules_native.BorrowedModuleSourceTests',
+              'tests.test_hia_mutable_borrowed_semantics.MutableBorrowedSourceTests',
+              'tests.test_hia_borrowed_cfg_semantics.BorrowedCfgSourceTests',
               'tests.test_hia_typed_workspace_installed_pipeline.TypedWorkspaceInstalledSourceTests',
               'tests.test_hia_typed_workspace_scope_sources.TypedWorkspaceScopeSourceTests',
               'tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentSourceTests',
@@ -716,6 +718,36 @@ jobs:
         env:
           HEPTA_HIA_BORROWED_MODULES_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_BORROWED_MODULES_FIXTURE_EVIDENCE: ${{ runner.temp }}/borrowed-module-fixture
+      - name: Native writable borrowed modules with exclusive owned bytes
+        run: |
+          python -B - <<'PYBORROWEDWRITE'
+          import unittest
+          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_mutable_borrowed_semantics.MutableBorrowedNativeTests')
+          expected = suite.countTestCases()
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          complete = result.testsRun == expected and expected > 0
+          clean = not (result.errors or result.failures or result.skipped or
+                       result.expectedFailures or result.unexpectedSuccesses)
+          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
+          PYBORROWEDWRITE
+        env:
+          HEPTA_HIA_BORROWED_WRITE_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_BORROWED_WRITE_FIXTURE_EVIDENCE: ${{ runner.temp }}/borrowed-write-module-fixture
+      - name: Native finite borrowed CFG modules and ordered branch faults
+        run: |
+          python -B - <<'PYBORROWEDCFG'
+          import unittest
+          suite = unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_borrowed_cfg_semantics.BorrowedCfgNativeTests')
+          expected = suite.countTestCases()
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          complete = result.testsRun == expected and expected > 0
+          clean = not (result.errors or result.failures or result.skipped or
+                       result.expectedFailures or result.unexpectedSuccesses)
+          raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
+          PYBORROWEDCFG
+        env:
+          HEPTA_HIA_BORROWED_CFG_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_BORROWED_CFG_FIXTURE_EVIDENCE: ${{ runner.temp }}/borrowed-cfg-module-fixture
       - name: Native fixed-scope Typed installed API and exact source authority
         run: |
           python -B - <<'PYTYPEDINSTALLED'
@@ -1061,6 +1093,8 @@ jobs:
             ${{ runner.temp }}/scalar-helper-frontend-fixture/
             ${{ runner.temp }}/scalar-helper-packet-fixture/
             ${{ runner.temp }}/borrowed-module-fixture/
+            ${{ runner.temp }}/borrowed-write-module-fixture/
+            ${{ runner.temp }}/borrowed-cfg-module-fixture/
             ${{ runner.temp }}/typed-workspace-installed-fixture/
             ${{ runner.temp }}/typed-workspace-agent-fixture/
             ${{ runner.temp }}/hia-nominal-fixture/

@@ -66,6 +66,10 @@ def prepare(output, *, real_cli, feature_list, execution_directory):
         parsed = re.fullmatch(r'([a-z][a-z0-9_.]*)\s+(.+?)\s+(true|false)', line.strip())
         require(parsed is not None and parsed[1] not in registry, 'original feature registry shape')
         registry[parsed[1]] = parsed[2]
+    require('skip_host_skill_discovery' in registry
+        and registry['skip_host_skill_discovery'] != 'removed',
+        'CLI version incompatible with this profile: skip_host_skill_discovery is unavailable; '
+        'host skill discovery isolation is unproved; no session started')
     require(all(name in registry and registry[name] != 'removed'
         for name in (*DISABLED_FEATURES, *ENABLED_DEPENDENCIES, 'skip_host_skill_discovery')),
         'registered active CLI feature names required')

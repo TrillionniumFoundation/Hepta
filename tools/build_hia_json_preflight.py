@@ -74,6 +74,12 @@ def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflig
                   'borrowed-module-object': ('borrowed_module_object', 'borrowed-module-object'),
                   'borrowed-module-frontend': ('borrowed_module_frontend', 'borrowed-module-frontend'),
                   'borrowed-module-linker': ('borrowed_module_linker', 'borrowed-module-linker'),
+                  'borrowed-write-module-object': ('borrowed_write_module_object', 'borrowed-write-module-object'),
+                  'borrowed-write-module-frontend': ('borrowed_write_module_frontend', 'borrowed-write-module-frontend'),
+                  'borrowed-write-module-linker': ('borrowed_write_module_linker', 'borrowed-write-module-linker'),
+                  'borrowed-cfg-module-object': ('borrowed_cfg_module_object', 'borrowed-cfg-module-object'),
+                  'borrowed-cfg-module-frontend': ('borrowed_cfg_module_frontend', 'borrowed-cfg-module-frontend'),
+                  'borrowed-cfg-module-linker': ('borrowed_cfg_module_linker', 'borrowed-cfg-module-linker'),
                   'candidate-budget': ('candidate_budget', 'candidate-budget'),
                   'agent-journal': ('agent_journal', 'agent-journal'),
                   'execution-budget': ('execution_budget', 'execution-budget'),
@@ -128,7 +134,10 @@ def build(output: Path, compiler: Path, cold_report: Path, *, candidate='preflig
             or cold_report.read_bytes() != raw or current_sources() != sources
             or image.read_bytes() != image_bytes):
         raise ValueError('native candidate build inputs changed')
-    protocol_version = '2' if candidate in ('agent-journal', 'machine-encoding', 'scalar-helper-module-object') else '1'
+    protocol_version = '2' if candidate in ('agent-journal', 'machine-encoding', 'scalar-helper-module-object',
+        'borrowed-write-module-object', 'borrowed-write-module-frontend', 'borrowed-write-module-linker') else '1'
+    if candidate in ('borrowed-cfg-module-object', 'borrowed-cfg-module-frontend', 'borrowed-cfg-module-linker'):
+        protocol_version = '3'
     manifest = {'schema': 'hepta.hia.' + protocol + '-native.v' + protocol_version,
                 'source_sha256': sha256(source).hexdigest(), 'image_path': image.name,
                 'image_sha256': sha256(image_bytes).hexdigest(), 'compiler_sha256': compiler_sha}
