@@ -1,0 +1,210 @@
+--- a/tests/hia_aarch64_direct_resource_controls.py
++++ b/tests/hia_aarch64_direct_resource_controls.py
+@@ -17,7 +17,7 @@
+ 
+ from hepta.hia_program import verify_program, native_verified_program_scope
+ from hepta.hia_program_runtime import execute_program, HIAProgramTrap
+-from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct
++from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct_with_native_inputs
+ from tests.hia_aarch64_direct_emulator import A64Emulator, EmulatedAbort
+ from tests.test_hia_program_native import minimal_document
+ 
+@@ -26,7 +26,7 @@
+ 
+ class A64InputIdentityControls(unittest.TestCase):
+     def test_input_execution_is_separate_from_declared_source_identity(self):
+-        image = emit_program_aarch64_direct(verify_program(minimal_document()))
++        image = emit_program_aarch64_direct_with_native_inputs(verify_program(minimal_document()))
+         route = json.loads(image.input_execution_bytes)
+         self.assertIs(type(image.input_execution_bytes), bytes)
+         self.assertEqual(route["profile"], "hia.primitive-input-execution.v1")
+@@ -47,7 +47,7 @@
+             return checked
+         with native_verified_program_scope(other_admission):
+             with self.assertRaisesRegex(ValueError, "admission callable"):
+-                emit_program_aarch64_direct(checked)
++                emit_program_aarch64_direct_with_native_inputs(checked)
+         self.assertEqual(called, [])
+ 
+     def test_actual_checker_source_drift_is_refused_in_a_fresh_process(self):
+@@ -55,15 +55,15 @@
+ import json,pathlib,sys
+ sys.path.insert(0,sys.argv[1])
+ from hepta.hia_program import verify_program
+-from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct
++from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct_with_native_inputs
+ from hepta.hia_loaded_source import VerifiedSourceRejected
+ checked=verify_program(json.loads(sys.argv[3]))
+-first=emit_program_aarch64_direct(checked)
++first=emit_program_aarch64_direct_with_native_inputs(checked)
+ path=pathlib.Path(sys.argv[1])/"hepta"/sys.argv[2]
+ with path.open("ab") as handle:
+     handle.write(b"\n# drift after executing the admitted checker\n")
+ try:
+-    emit_program_aarch64_direct(checked)
++    emit_program_aarch64_direct_with_native_inputs(checked)
+ except VerifiedSourceRejected as error:
+     assert "source changed" in str(error),str(error)
+     print(json.dumps({"source":sys.argv[2],"rejected":True,
+@@ -95,7 +95,7 @@
+     def setUpClass(cls):
+         cls.checked = verify_program((ROOT / "examples/hia_recursive_chain/core_v7.hepta").read_bytes())
+         cls.functions = {fn["name"]: fn for fn in cls.checked.as_dict()["functions"]}
+-        cls.image = emit_program_aarch64_direct(cls.checked)
++        cls.image = emit_program_aarch64_direct_with_native_inputs(cls.checked)
+         cls.runner = A64Emulator(cls.image.object_bytes)
+ 
+     def compare(self, name, args, *, failure=None):
+@@ -148,7 +148,7 @@
+         name, = checked.as_dict()["exports"]
+         fn = next(fn for fn in checked.as_dict()["functions"] if fn["name"] == name)
+         oracle = execute_program(checked, name, arguments, allocation_fail_at=failure)
+-        image = emit_program_aarch64_direct(checked)
++        image = emit_program_aarch64_direct_with_native_inputs(checked)
+         actual = A64Emulator(image.object_bytes).call(
+             name, arguments, fn["returns"][0], fail_alloc_on=failure)
+         self.assertEqual(actual["result"], oracle["result"])
+@@ -192,7 +192,7 @@
+             document = checked.as_dict()
+             document["exports"] = ["digest"]
+             checked = verify_program(document)
+-            image = emit_program_aarch64_direct(checked)
++            image = emit_program_aarch64_direct_with_native_inputs(checked)
+             runner = A64Emulator(image.object_bytes)
+             for byte, length in cases:
+                 digest = sha256(bytes([byte]) * length).digest()
+--- a/tests/hia_aarch64_direct_development_controls.py
++++ b/tests/hia_aarch64_direct_development_controls.py
+@@ -22,7 +22,7 @@
+ from capstone import Cs, CS_ARCH_ARM64, CS_MODE_LITTLE_ENDIAN
+ from hepta.hia_program import verify_program, execute_program
+ from hepta.hia_program_runtime import HIAProgramTrap
+-from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct, TARGET, PROFILE
++from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct_with_native_inputs, TARGET, NATIVE_INPUT_PROFILE
+ from hepta.hia_machine_aarch64_direct import A64Code, A64EncodingRejected
+ from hepta.hia_machine_aarch64_elf import write_elf_object, MachineObjectError
+ from tests.hia_aarch64_direct_emulator import A64Emulator, EmulatedAbort
+@@ -92,16 +92,16 @@
+ class A64ObjectControls(unittest.TestCase):
+     def test_core_origin_explicit_target_and_no_plan_fallback(self):
+         checked = verify_program(minimal_document())
+-        first = emit_program_aarch64_direct(checked)
+-        self.assertEqual(first, emit_program_aarch64_direct(verify_program(checked.canonical_bytes)))
++        first = emit_program_aarch64_direct_with_native_inputs(checked)
++        self.assertEqual(first, emit_program_aarch64_direct_with_native_inputs(verify_program(checked.canonical_bytes)))
+         self.assertEqual(first.sha256, sha256(first.object_bytes).hexdigest())
+-        self.assertEqual((first.target, first.profile), (TARGET, PROFILE))
++        self.assertEqual((first.target, first.profile), (TARGET, NATIVE_INPUT_PROFILE))
+         for kwargs in ({"target": "x86_64-unknown-linux-gnu"}, {"target": "arm64-apple-ios"},
+                        {"machine_plan": {}}, {"foreign_buffer_exports": []}):
+             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+-                emit_program_aarch64_direct(checked, **kwargs)
++                emit_program_aarch64_direct_with_native_inputs(checked, **kwargs)
+         with self.assertRaises(ValueError):
+-            emit_program_aarch64_direct(replace(checked, canonical_bytes=b"{}"))
++            emit_program_aarch64_direct_with_native_inputs(replace(checked, canonical_bytes=b"{}"))
+ 
+     def test_fresh_object_process_cannot_import_llvm_x86_emitter_or_launch_tools(self):
+         script = r'''
+@@ -115,8 +115,8 @@
+ def forbidden(*args,**kwargs): raise AssertionError("external process launched")
+ subprocess.Popen=forbidden
+ from hepta.hia_program import verify_program
+-from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct
+-image=emit_program_aarch64_direct(verify_program(json.loads(sys.argv[1])))
++from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct_with_native_inputs
++image=emit_program_aarch64_direct_with_native_inputs(verify_program(json.loads(sys.argv[1])))
+ assert image.object_bytes[18:20] == b"\xb7\x00"
+ assert not any("llvm" in name for name in sys.modules)
+ print(json.dumps({"sha256":image.sha256,"bytes":len(image.object_bytes),"no_external_process":True}))
+@@ -134,7 +134,7 @@
+         document["exports"] = ["answer"]
+         with patch.object(A64Code, "_word", side_effect=AssertionError("emission before complete Core check")):
+             with self.assertRaises(ValueError):
+-                emit_program_aarch64_direct(verify_program(document))
++                emit_program_aarch64_direct_with_native_inputs(verify_program(document))
+ 
+ 
+ class A64CoreExecutionControls(unittest.TestCase):
+@@ -151,7 +151,7 @@
+         cls.runners, cls.oracles = {}, {}
+         for offset in range(0, len(eligible), 128):
+             document = {**cls.document, "exports": eligible[offset:offset + 128]}
+-            image = emit_program_aarch64_direct(verify_program(document))
++            image = emit_program_aarch64_direct_with_native_inputs(verify_program(document))
+             runner = A64Emulator(image.object_bytes)
+             for name in document["exports"]:
+                 cls.runners[name] = runner
+@@ -252,7 +252,7 @@
+ 
+     def test_all_word_orders_unaligned_values_and_64_bit_offset_refusals(self):
+         checked = verify_program(owned_program())
+-        runner = A64Emulator(emit_program_aarch64_direct(checked).object_bytes)
++        runner = A64Emulator(emit_program_aarch64_direct_with_native_inputs(checked).object_bytes)
+         for order in ORDERS:
+             for size in (8, 9, 17, 32):
+                 for offset in sorted({0, min(1, size - 8), size - 8}):
+--- a/tests/test_hia_scalar_leaf_frame_native.py
++++ b/tests/test_hia_scalar_leaf_frame_native.py
+@@ -49,7 +49,7 @@
+ class NativeScalarLeafFrameTests(unittest.TestCase):
+     @classmethod
+     def setUpClass(cls):
+-        from tools.build_hia_scalar_leaf_native import build
++        from tools.build_hia_scalar_leaf_native import build_component
+         from hepta.hia_json_preflight_native import NativeHiaJsonImage
+         cold = os.environ.get("HEPTA_HIA_SOURCE_BUILD_COLD_REPORT")
+         if not cold:
+@@ -60,8 +60,11 @@
+         outer = json.loads(Path(cold).read_bytes())
+         inner = json.loads(Path(outer["nested_report"]).read_bytes())
+         compiler = Path(inner["generations"][-1]["produced_image"])
+-        manifest = build(cls.root / "producer", compiler, Path(cold))
++        manifest = build_component(cls.root / "producer", compiler, Path(cold), kind="producer")
+         metadata = json.loads(manifest.read_bytes())
++        if (metadata.get("schema") != "hepta.hia.native-leaf-component-build.v1"
++                or metadata.get("component") != "producer"):
++            raise AssertionError("the frame consumer requires an explicit producer component receipt")
+         image = (manifest.parent / "leaf-producer-flat.image.bin").read_bytes()
+         cls.native = NativeHiaJsonImage(image, metadata["image_sha256"])
+         cls.image_sha256 = sha256(image).hexdigest()
+--- a/tests/test_hia_scalar_leaf_linker_native.py
++++ b/tests/test_hia_scalar_leaf_linker_native.py
+@@ -115,7 +115,18 @@
+             definitions += [p["name"] for b in function["blocks"] for op in b["ops"] for p in op["out"]]
+             self.assertLess(max(int(name[1:]) for name in definitions), 2048)
+         self.assertEqual(LEAF_LAYOUT, "hia.safe-core.pure-u8-scalar-leaf.elf.x86_64.v1")
+-        self.assertEqual(sha256(Path(original.__file__).read_bytes()).hexdigest(),
++        current_frame = Path(original.__file__).read_bytes()
++        self.assertEqual(sha256(current_frame).hexdigest(),
++                         "e76f4eaea72748776facbaf4a5f717f7d4c1152494c28309ddde0b11a28c7c66")
++        retained_frame = current_frame
++        for current, retained in (
++                (b"        from tools.build_hia_scalar_leaf_native import build_component\n",
++                 b"        from tools.build_hia_scalar_leaf_native import build\n"),
++                (b"        manifest = build_component(cls.root / \"producer\", compiler, Path(cold), kind=\"producer\")\n        metadata = json.loads(manifest.read_bytes())\n        if (metadata.get(\"schema\") != \"hepta.hia.native-leaf-component-build.v1\"\n                or metadata.get(\"component\") != \"producer\"):\n            raise AssertionError(\"the frame consumer requires an explicit producer component receipt\")\n",
++                 b"        manifest = build(cls.root / \"producer\", compiler, Path(cold))\n        metadata = json.loads(manifest.read_bytes())\n")):
++            self.assertEqual(retained_frame.count(current), 1)
++            retained_frame = retained_frame.replace(current, retained, 1)
++        self.assertEqual(sha256(retained_frame).hexdigest(),
+                          "1be1af73b9fefbe90d26c1e443a292c87127fea9859e743d9830ceb103bded66")
+ 
+ 
+@@ -260,7 +271,7 @@
+         self.assertIsNotNone(caught.exception.counterexample)
+ 
+     def test_syscall_only_delivery_emits_same_bytes_and_refuses_bad_inputs(self):
+-        from tools.build_hia_scalar_leaf_native import executable_source
++        from tools.build_hia_scalar_leaf_native import component_executable_source
+         from tools.qualify_hia_selfhost import compile_stage
+         from tools.qualify_hia_selfhost_cli import inspect_executable
+         compiler = Path(os.environ["HEPTA_HIA_LEAF_COMPONENT_COMPILER"])
+@@ -273,7 +284,7 @@
+                 ("producer", SOURCES[0], "scalar_leaf_native", frame, obj),
+                 ("linker", SOURCES[1], "scalar_leaf_shared", obj, final)):
+             source = (ROOT / source_name).read_bytes()
+-            delivery = executable_source(source, module)
++            delivery = component_executable_source(source, module)
+             executable, receipt = compile_stage(self.folder, role + "-exec", compiler, delivery,
+                                                   output_extension=".elf")
+             executable_raw = executable.read_bytes()
