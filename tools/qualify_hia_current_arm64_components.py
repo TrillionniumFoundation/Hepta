@@ -59,7 +59,7 @@ def save(path, value):
 
 
 def qualify(output):
-    from tools.qualify_hia_verified_record_bootstrap import bootstrap
+    from tools.qualify_hia_current_verified_record_bootstrap import bootstrap, PROFILE as RECORD_SOURCE_PROFILE
     from tools.qualify_hia_selfhost import compile_stage
     from tools.run_hia_unittest_gate import load_declared_suite
 
@@ -91,7 +91,7 @@ def qualify(output):
     started = time.monotonic_ns()
     save(output / 'components.json', report)
     try:
-        compiler = bootstrap(output / 'compiler')
+        compiler = bootstrap(output / 'compiler', source_profile=RECORD_SOURCE_PROFILE)
         report['compiler'] = {'path': str(compiler), **pin(compiler.read_bytes())}
         for name, source in zip(PARTS, sources, strict=True):
             raw = (ROOT / source).read_bytes()

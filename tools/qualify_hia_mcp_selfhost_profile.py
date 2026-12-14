@@ -41,7 +41,7 @@ def pin(raw):
 
 
 def qualify(output):
-    from tools.qualify_hia_verified_record_bootstrap import bootstrap
+    from tools.qualify_hia_current_verified_record_bootstrap import bootstrap, PROFILE as RECORD_SOURCE_PROFILE
     from tools.qualify_hia_selfhost import compile_stage, invoke
     from tools.build_hia_source_build import _check_pack_output
     from tests.test_hia_mcp_service_environment import load_author
@@ -69,7 +69,7 @@ def qualify(output):
 
     save()
     try:
-        compiler = bootstrap(output / "compiler")
+        compiler = bootstrap(output / "compiler", source_profile=RECORD_SOURCE_PROFILE)
         report["compiler"] = {"path": str(compiler), **pin(compiler.read_bytes())}
         images = {}
         for name, module in PARTS.items():
