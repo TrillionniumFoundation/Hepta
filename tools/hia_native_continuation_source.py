@@ -122,6 +122,12 @@ SUPPORT = (AUTHOR, PREPARE, OBSERVER, TEST, PREPARE_TEST, REGISTRATION_TEST,
     'tests/fixtures/hia_current_continuation_shared_source_v1.json',
     'tests/test_hia_current_continuation_shared_source.py',
     'tools/hia_current_continuation_shared_source.py',
+    'tools/qualify_hia_current_generation_sidecar.py',
+    'tools/hia_current_generation_sidecar_binding.py',
+    'tools/generate_hia_current_generation_sidecar_binding.py',
+    'tests/test_hia_current_generation_sidecar_binding.py',
+    'docs/HIA_CURRENT_GENERATION_SIDECAR_CONSTRUCTION_V1.json',
+    'docs/HIA_CURRENT_GENERATION_SIDECAR_BINDING_V1.json',
 )
 READERS = (physical, lineage, package, identity, splices, leaf, process_owner)
 PACKAGE_SCOPE = ('Selection', 'extend_caller_profile', 'current_sdist_support')
