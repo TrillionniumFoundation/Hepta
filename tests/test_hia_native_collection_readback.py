@@ -60,6 +60,14 @@ class NativeCollectionReadbackTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             collection_members(raw, sha256(raw).hexdigest())
 
+    def test_total_domain_is_distinct_from_single_volume_limit(self):
+        rows = [("x%03d" % i, 0o400, bytes([i % 256])) for i in range(401)]
+        for count in (384, 385, 389, 400):
+            wire = collection([rows[:200], rows[200:count]])
+            members, report = collection_members(wire, sha256(wire).hexdigest())
+            self.assertEqual((len(members), report["members"]), (count, count))
+        self.reject(collection([rows[:200], rows[200:]]))
+
     def test_two_volumes_have_exact_global_members_absolute_offsets_and_all_pins(self):
         members, observed = collection_members(self.raw, sha256(self.raw).hexdigest())
         self.assertEqual(list(members), ["a", "empty", "z"])

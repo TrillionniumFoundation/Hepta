@@ -242,7 +242,7 @@ def package(s:readbuf, w:mutbuf) -> u32:
         return 16
     count = uint(s, 8, 8)
     extended = count > 256 or length(s) > V1_WIRE_LIMIT
-    if count == 0 or count > MAX_RELEASE_MEMBERS or (magic == EXTENDED_BUNDLE_MAGIC) != extended:
+    if count == 0 or count > LEGACY_MEMBER_LIMIT or (magic == EXTENDED_BUNDLE_MAGIC) != extended:
         return 16
     at = 24
     i = 0
@@ -543,13 +543,16 @@ def write(o:mutbuf, at:u64, v:u64, size:u64) -> u64:
 '''
 
 
-def policy_source():
+def policy_source(*, table_members=MAX_RELEASE_MEMBERS):
     source = POLICY_SOURCE.replace('30526565255720553', str(int.from_bytes(b'install', 'little')))
     for token, value in (('RELEASE_WIRE_LIMIT', WIRE_LIMIT), ('EXTENDED_BUNDLE_MAGIC', EXTENDED_BUNDLE_MAGIC),
-                         ('V1_WIRE_LIMIT', V1_WIRE_LIMIT), ('MAX_RELEASE_MEMBERS', MAX_RELEASE_MEMBERS)):
+                         ('V1_WIRE_LIMIT', V1_WIRE_LIMIT), ('MAX_RELEASE_MEMBERS', table_members)):
         source = source.replace(token, str(value))
+    # Legacy single packages retain the original limit even when a collection
+    # installer allocates a larger aggregate table.
+    source = source.replace('LEGACY_MEMBER_LIMIT', str(MAX_RELEASE_MEMBERS))
     # The admitted package table starts at 4096 and occupies 96 bytes per member.
-    source = source.replace('SOURCE_DIGEST_BASE', str(4096 + MAX_RELEASE_MEMBERS * 96))
+    source = source.replace('SOURCE_DIGEST_BASE', str(4096 + table_members * 96))
     source = source.replace('INVENTORY_MAGIC', str(int.from_bytes(b'HIAATT01', 'little')))
     source = source.replace('ATTEST_OPERATION', str(int.from_bytes(b'attest', 'little')))
     extra = b',"source_attested":true'

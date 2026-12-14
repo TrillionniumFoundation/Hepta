@@ -283,7 +283,7 @@ def collection_members(raw, expected_sha256):
         struct.unpack_from("<8s7Q", raw))
     require(magic == b"HIASET01" and version == 1 and reserved == 0,
             "header identity differs")
-    require(1 <= volumes <= 4 and 1 <= count <= 384,
+    require(1 <= volumes <= 4 and 1 <= count <= 400,
             "volume or member domain differs")
     require(total_bytes == len(raw)
             and 64 + volumes * 64 + count * 73 <= manifest_bytes

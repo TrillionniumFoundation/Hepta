@@ -158,8 +158,13 @@ class CollectionNativeTests(unittest.TestCase):
             self.assertLess(code, IDENTITY)
             result, _, _ = self.admit.invoke(collection)
             self.assertEqual(result, 96)
-        self.refused(self.make, "aggregate-385-members",
-                     request([volume(names[:200]), volume(names[200:] + [(b"z999", 0o400, b"")])]))
+        larger = [(("a%03d" % i).encode(), 0o400, b"") for i in range(401)]
+        for count in (385, 389, 400):
+            code, collection, _ = self.make.invoke(request([volume(larger[:384]), volume(larger[384:count])]))
+            self.assertEqual(code, len(collection))
+            self.assertEqual(self.admit.invoke(collection)[0], 96)
+        self.refused(self.make, "aggregate-401-members",
+                     request([volume(larger[:200]), volume(larger[200:])]))
         self.refused(self.make, "volume-385-members",
                      request([volume(names + [(b"z999", 0o400, b"")])]))
         self.refused(self.make, "above-original-volume-byte-bound",
@@ -190,6 +195,9 @@ class CollectionNativeTests(unittest.TestCase):
             actual = [struct.unpack_from("<4Q", result, 64 + i * 32) for i in range(len(expected))]
             self.assertEqual(actual, expected)
             ROWS.append({"case": label, "passed": True, "volumes": len(expected)})
+        named = [(("a%03d" % i).encode(), 0o400, 0) for i in range(401)]
+        check("split-at-384-members", named[:400], [(0, 384, 24+28*384, 0), (384, 16, 24+28*16, 0)])
+        self.refused(self.plan, "over-400-aggregate", inventory(named))
         size = LIMIT - 49
         check("exact-256MiB-volume", [(b"a", 0o400, size)], [(0, 1, LIMIT, size)])
         check("one-byte-beyond-volume-needs-second", [(b"a", 0o400, size), (b"b", 0o400, 0)],

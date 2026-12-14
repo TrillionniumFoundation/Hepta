@@ -204,7 +204,7 @@ block b33(v302:readbuf,v303:mutbuf,v304:mutbuf,v305:u64,v306:u64,v307:u64,v308:u
   v311:bool = compare.lt(v306,v305)
   branch v311 b34(v302,v303,v304,v305,v306,v307,v308,v310) b35(v302,v303,v304,v305,v308,v310)
 block b34(v312:readbuf,v313:mutbuf,v314:mutbuf,v315:u64,v316:u64,v317:u64,v318:u64,v320:u64)
-  v330:u64 = const() {"value":40960}
+  v330:u64 = const() {"value":42496}
   v331:u64 = const() {"value":64}
   v332:u64 = int.mul.wrap(v316,v331)
   v333:u64 = int.add.wrap(v330,v332)
@@ -393,7 +393,7 @@ block b18(v162:readbuf,v163:mutbuf,v164:u64,v165:u64,v166:u64,v168:u64)
   v171:u64 = const() {"value":2048}
   v172:usize = int.cast(v171) {"mode":"wrap"}
   v173:u64 = buffer.load.u64.le(v163,v172)
-  v174:u64 = const() {"value":384}
+  v174:u64 = const() {"value":400}
   v175:bool = compare.gt(v173,v174)
   v176:u64 = int.sub.wrap(v174,v173)
   v177:bool = compare.gt(v168,v176)
@@ -567,7 +567,7 @@ block b39(v570:readbuf,v571:mutbuf)
   v592:u64 = const() {"value":0}
   ret(v592)
 block b40(v581:readbuf,v582:mutbuf,v583:u64,v584:u64,v585:u64,v587:u64,v589:u64)
-  v593:u64 = const() {"value":40960}
+  v593:u64 = const() {"value":42496}
   v594:u64 = const() {"value":64}
   v595:u64 = int.mul.wrap(v585,v594)
   v596:u64 = int.add.wrap(v593,v595)

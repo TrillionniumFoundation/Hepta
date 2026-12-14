@@ -2,7 +2,7 @@
 
 HIASET01 binds each legacy volume and every member with SHA256. The legacy
 volume domains remain 384 members and 256 MiB. A collection has at most four
-volumes and 384 total members. All views are disjoint; a mechanical transport
+volumes and 400 total members. All views are disjoint; a mechanical transport
 must freeze the complete source before entry. Python only authors HIA source.
 """
 from __future__ import annotations
@@ -15,7 +15,19 @@ from tools.generate_hia_system_jobctl_request import document
 
 ROOT = Path(__file__).resolve().parents[1]
 
-CONSTANTS = {"WORK_BYTES":65536,"MEMBER_LIMIT":384,"VOLUME_COUNT":4,"VOLUME_LIMIT":268435456,"LEGACY_LIMIT":134217728,"MANIFEST_LIMIT":131072,"SET_LIMIT":1073872896,"REQUEST_LIMIT":1073741888,"STATE":2048,"TABLE":4096,"ROW":96,"VOL_TABLE":40960,"DIGEST":1280,"INVALID":4294967295,"SPACE":4294967294,"IDENTITY":4294967293}
+CONSTANTS = {"WORK_BYTES":65536,"MEMBER_LIMIT":400,"VOLUME_MEMBERS":384,"VOLUME_COUNT":4,"VOLUME_LIMIT":268435456,"LEGACY_LIMIT":134217728,"MANIFEST_LIMIT":131072,"SET_LIMIT":1073872896,"REQUEST_LIMIT":1073741888,"STATE":2048,"TABLE":4096,"ROW":96,"VOL_TABLE":42496,"DIGEST":1280,"INVALID":4294967295,"SPACE":4294967294,"IDENTITY":4294967293}
+# Fixed storage shared with the directory producer, attestation and installer.
+# The original per-volume and legacy file-count bounds remain in force.
+def check_layout():
+    count = CONSTANTS["MEMBER_LIMIT"]
+    if (CONSTANTS["TABLE"] + count * CONSTANTS["ROW"] != CONSTANTS["VOL_TABLE"]
+        or CONSTANTS["VOL_TABLE"] + CONSTANTS["VOLUME_COUNT"] * 64 > CONSTANTS["WORK_BYTES"]
+        or CONSTANTS["VOL_TABLE"] + count * 32 > CONSTANTS["WORK_BYTES"]
+        or 8192 + count * 256 > 110592 or 110592 + count * 8 > 131072
+        or count * (1 + 127 + 32) > 65536):
+        raise ValueError("overlapping or insufficient HIASET01 work areas")
+
+check_layout()
 MAGICS = {"REQUEST_MAGIC":"HIASETQ1","SET_MAGIC":"HIASET01","RECEIPT_MAGIC":"HIASETS1","PLAN_MAGIC":"HIASETP1","PLAN_REPLY_MAGIC":"HIASPLN1","LEGACY_MAGIC":"HIAREL01","EXTENDED_MAGIC":"HIAREL02"}
 
 COMMON = r'''
@@ -24,7 +36,7 @@ def scan_volume(s:readbuf,w:mutbuf,base:u64,size:u64,number:u64) -> u64:
         return 0
     magic = word_load(s,base)
     count = word_load(s,base+8)
-    if word_load(s,base+16) != 0 or count == 0 or count > MEMBER_LIMIT:
+    if word_load(s,base+16) != 0 or count == 0 or count > VOLUME_MEMBERS:
         return 0
     if magic != LEGACY_MAGIC and magic != EXTENDED_MAGIC:
         return 0
@@ -341,7 +353,7 @@ def plan(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
         previous_name = at+56
         previous_size = n
         extent = 24+n+size
-        if extent > VOLUME_LIMIT-current:
+        if index-first >= VOLUME_MEMBERS or extent > VOLUME_LIMIT-current:
             row = VOL_TABLE+volume*32
             word_store(w,row,first)
             word_store(w,row+8,index-first)

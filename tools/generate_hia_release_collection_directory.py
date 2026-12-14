@@ -37,7 +37,7 @@ def policy(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
         return entries(s,w,0)
     if phase == 9:
         count = word_load(w,24)
-        if count == 0 or count > 384:
+        if count == 0 or count > MEMBER_LIMIT:
             return 16
         i = 1
         while i < count:
@@ -63,7 +63,7 @@ def policy(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
         return 0
     if phase == 2:
         index = word_load(w,32)
-        if index >= word_load(w,24) or index >= 384:
+        if index >= word_load(w,24) or index >= MEMBER_LIMIT:
             return 16
         row = 8192+index*256
         n = word_load(w,row+128)
@@ -79,7 +79,7 @@ def policy(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
         return file_stat(w,phase)
     if phase == 5:
         index = word_load(w,32)
-        if index >= word_load(w,24) or index >= 384:
+        if index >= word_load(w,24) or index >= MEMBER_LIMIT:
             return 16
         if word_load(w,136) == 1:
             row = 8192+index*256
@@ -282,7 +282,7 @@ def entries(s:readbuf,w:mutbuf,verify:u64) -> u32:
                 return 11
             if verify == 0:
                 count = word_load(w,24)
-                if count >= 384:
+                if count >= MEMBER_LIMIT:
                     return 17
                 row = 8192+count*256
                 i = 0
@@ -319,7 +319,7 @@ def alnum(ch:u64) -> u64:
 
 def file_stat(w:mutbuf,phase:u64) -> u32:
     index = word_load(w,32)
-    if index >= word_load(w,24) or index >= 384:
+    if index >= word_load(w,24) or index >= MEMBER_LIMIT:
         return 16
     row = 8192+index*256
     mode = word_load(w,440) & 4294967295
@@ -355,7 +355,7 @@ def file_stat(w:mutbuf,phase:u64) -> u32:
 
 def layout(o:mutbuf,w:mutbuf) -> u32:
     count = word_load(w,24)
-    if count == 0 or count > 384:
+    if count == 0 or count > MEMBER_LIMIT:
         return 16
     volume = 0
     first = 0
@@ -369,7 +369,7 @@ def layout(o:mutbuf,w:mutbuf) -> u32:
         extent = 24+n+data
         if extent > 268435456-24:
             return 17
-        if extent > 268435456-size:
+        if index-first >= VOLUME_MEMBERS or extent > 268435456-size:
             vrow = 4096+volume*64
             word_store(w,vrow+8,size)
             word_store(w,vrow+16,first)
@@ -514,6 +514,8 @@ def source_program():
             return node
     helpers = ast.fix_missing_locations(Helpers().visit(helpers))
     values = {"SET_LIMIT":collection.CONSTANTS["SET_LIMIT"],
+              "MEMBER_LIMIT":collection.CONSTANTS["MEMBER_LIMIT"],
+              "VOLUME_MEMBERS":collection.CONSTANTS["VOLUME_MEMBERS"],
               "SET_MAGIC":int.from_bytes(b"HIASET01","little"),
               "LEGACY_MAGIC":int.from_bytes(b"HIAREL01","little"),
               "EXTENDED_MAGIC":int.from_bytes(b"HIAREL02","little")}

@@ -72,7 +72,7 @@ block b12(v73:readbuf,v74:mutbuf,v75:mutbuf)
   v91:bool = bool.or(v88,v90)
   v92:bool = compare.eq(v83,v87)
   v93:bool = bool.or(v91,v92)
-  v94:u64 = const() {"value":384}
+  v94:u64 = const() {"value":400}
   v95:bool = compare.gt(v83,v94)
   v96:bool = bool.or(v93,v95)
   branch v96 b13(v73,v74,v75) b14(v73,v74,v75,v80,v83,v86)
@@ -174,7 +174,7 @@ block b30(v277:readbuf,v278:mutbuf,v279:mutbuf)
   v298:u32 = int.cast(v297) {"mode":"wrap"}
   ret(v298)
 block b31(v287:readbuf,v288:mutbuf,v289:mutbuf,v290:u64,v291:u64,v292:u64,v293:u64,v294:u64,v295:u64,v296:u64)
-  v299:u64 = const() {"value":40960}
+  v299:u64 = const() {"value":42496}
   v300:u64 = const() {"value":64}
   v301:u64 = int.mul.wrap(v294,v300)
   v302:u64 = int.add.wrap(v299,v301)
@@ -515,7 +515,7 @@ block b18(v162:readbuf,v163:mutbuf,v164:u64,v165:u64,v166:u64,v168:u64)
   v171:u64 = const() {"value":2048}
   v172:usize = int.cast(v171) {"mode":"wrap"}
   v173:u64 = buffer.load.u64.le(v163,v172)
-  v174:u64 = const() {"value":384}
+  v174:u64 = const() {"value":400}
   v175:bool = compare.gt(v173,v174)
   v176:u64 = int.sub.wrap(v174,v173)
   v177:bool = compare.gt(v168,v176)
@@ -689,7 +689,7 @@ block b39(v570:readbuf,v571:mutbuf)
   v592:u64 = const() {"value":0}
   ret(v592)
 block b40(v581:readbuf,v582:mutbuf,v583:u64,v584:u64,v585:u64,v587:u64,v589:u64)
-  v593:u64 = const() {"value":40960}
+  v593:u64 = const() {"value":42496}
   v594:u64 = const() {"value":64}
   v595:u64 = int.mul.wrap(v585,v594)
   v596:u64 = int.add.wrap(v593,v595)

@@ -52,7 +52,7 @@ def relocated_collection_admission():
     return ast.unparse(tree) + "\n"
 
 def installer_policy_source():
-    tree = ast.parse(legacy.policy_source())
+    tree = ast.parse(legacy.policy_source(table_members=collection.CONSTANTS["MEMBER_LIMIT"]))
     entry = tree.body[0]
     entry.body[0].test.comparators[0] = ast.Constant(INSTALL_WORK)
     package = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "package")

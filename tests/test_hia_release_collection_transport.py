@@ -154,7 +154,8 @@ class CollectionTransportTests(unittest.TestCase):
           "volume-sha":original[:96]+bytes([original[96]^1])+original[97:],
           "member-sha":original[:232]+bytes([original[232]^1])+original[233:],
           "manifest-offset":core.replace_word(original,64,manifest+1),
-          "aggregate-385":core.replace_word(original,24,385),
+          "inconsistent-count":core.replace_word(original,24,385),
+          "aggregate-401":core.replace_word(original,24,401),
           "reserved":core.replace_word(original,56,1),
         }
         for label,wire in cases.items():
@@ -237,7 +238,7 @@ class CollectionTransportTests(unittest.TestCase):
         ROWS.append({"case":"source-attestation-all-volumes","passed":True})
 
     def test_08_directory_packer_refuses_invalid_members_and_original_bounds(self):
-        for label in ("empty","mode","hardlink","symlink","subdir","invalid-name","oversized","385"):
+        for label in ("empty","mode","hardlink","symlink","subdir","invalid-name","oversized","401"):
             directory=self.fresh("directory-"+label)
             if label!="empty":
                 path=directory/"a";path.write_bytes(b"item");path.chmod(0o400)
@@ -250,8 +251,8 @@ class CollectionTransportTests(unittest.TestCase):
                     path.chmod(0o600)
                     with path.open("wb") as stream:stream.truncate(268435456)
                     path.chmod(0o400)
-                elif label=="385":
-                    for index in range(384):
+                elif label=="401":
+                    for index in range(400):
                         file=directory/("n"+str(index));file.write_bytes(b"");file.chmod(0o400)
             p=self.call(self.pack,[directory])
             self.assertNotEqual(p.returncode,0,label)
@@ -268,6 +269,31 @@ class CollectionTransportTests(unittest.TestCase):
         self.assertEqual(snapshot(installed),snapshot(source))
         self.assertEqual(self.pack_directory(installed),wire)
         ROWS.append({"case":"384-members-pack-install-rebuild","passed":True,"sha256":sha256(wire).hexdigest()})
+
+        for count in (385, 389, 400):
+            # Maximal names exercise the full attestation tail and both ends
+            # of the adjacent file, digest and volume tables.
+            items=[(("m%03d" % i + "x"*123).encode(),0o400,bytes([i%256])) for i in range(count)]
+            source=self.directory(str(count)+"-members",items)
+            wire=self.pack_directory(source)
+            self.assertEqual(struct.unpack_from("<QQ",wire,16),(2,count))
+            self.assertEqual(struct.unpack_from("<Q",wire,88)[0],384)
+            depot,installed,receipt=self.install_wire(wire,str(count)+"-depot")
+            self.assertEqual(receipt["files"],count)
+            self.assertEqual(snapshot(installed),snapshot(source))
+            self.assertEqual(self.pack_directory(installed),wire)
+            inventory=b"".join(bytes([len(name)])+name+sha256(data).digest() for name,mode,data in items)
+            trailer=struct.pack("<Q",len(wire))+b"HIAATT01"
+            def attest(inv):
+                return self.call(self.install,["attest",depot,installed.name],wire+inv+trailer)
+            p=attest(inventory)
+            self.assertEqual(p.returncode,0,p.stderr)
+            self.assertTrue(json.loads(p.stdout)["source_attested"])
+            for index in (0,383,384,count-1):
+                changed=bytearray(inventory)
+                changed[160*index+159]^=1
+                self.assertEqual(attest(changed).returncode,11)
+            ROWS.append({"case":str(count)+"-members-rebuild-attest","passed":True,"sha256":sha256(wire).hexdigest()})
 
     def test_10_native_file_identity_rechecks_are_not_relaxed(self):
         wire=self.wire([core.volume(members()[:1])])
