@@ -15,7 +15,7 @@ EXECUTED_SOURCE = Path(__file__).read_bytes()
 MANIFEST = "docs/hia_current_constructor_prepare_evidence/physical-manifest.json"
 REPORT = "docs/hia_current_constructor_prepare_evidence/physical-current-components.json.gz"
 # Filled only after the one real current-source run and full byte readback.
-MANIFEST_PIN = {"bytes": 1121, "sha256": "ba9eaffe911f5eee1449cbe1d7a9f37f9a27c0fa55f30cc2039642d07285f9ea"}
+MANIFEST_PIN = {"bytes": 1121, "sha256": "1f3ce62efdd72d2ebe068652109866f52be0eb04bbf9bef979ca64ebbb6b5a9e"}
 OBSERVER = replay.OBSERVER
 SOURCES = (SELF, MANIFEST, REPORT, OBSERVER, replay.SELF)
 require, pin, canonical = replay.require, replay.pin, replay.canonical
