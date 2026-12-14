@@ -45,17 +45,12 @@ def _require_resource_authority(value):
         raise ValueError('resource module requires explicit owned-disjoint-resource-slots.v2 intent')
 
 
-def _resource_profile_source(checked):
-    """Apply a closed capability policy after whole Core admission.
+def _resource_profile_document(document):
+    """Apply only the retained closed policy, without admitting Core.
 
-    This does not reimplement graph reachability, SSA, effects or resource-origin
-    analysis. Core has already admitted the full program; the native object
-    independently applies the retained original parser/CFG/origin machinery.
-    Intraprocedural loops and the exact direct-self-tail shape are allowed.
-    Non-self cycles remain rejected by the graph/native call checks. This
-    host policy does not replace native SSA/origin/type/tail enforcement.
+    This private helper grants no verified object, image or execution authority.
+    Its caller must perform complete Core admission before using its data.
     """
-    document = checked.as_dict()
     if document['schema'] != 'hepta.hia.program.v8' or 'exports' in document:
         raise ValueError('resource modules require verified private Core without scalar exports')
     for fn in document['functions']:
@@ -86,6 +81,18 @@ def _resource_profile_source(checked):
                 raise ValueError('terminator outside retained resource CFG policy')
     return document
 
+
+def _resource_profile_source(checked):
+    """Apply a closed capability policy after whole Core admission.
+
+    This does not reimplement graph reachability, SSA, effects or resource-origin
+    analysis. Core has already admitted the full program; the native object
+    independently applies the retained original parser/CFG/origin machinery.
+    Intraprocedural loops and the exact direct-self-tail shape are allowed.
+    Non-self cycles remain rejected by the graph/native call checks. This
+    host policy does not replace native SSA/origin/type/tail enforcement.
+    """
+    return _resource_profile_document(checked.as_dict())
 
 def _resource_frames(raw, checked, graph_receipt, selections):
     original = decode_json(raw)

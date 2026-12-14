@@ -315,5 +315,292 @@ class AssemblyConstructionBoundaryTests(unittest.TestCase):
                 transform(source, *arguments)
 
 
+class CheckedDataReuseSourceTests(unittest.TestCase):
+    """Same-call data reuse does not issue or replace Core admission."""
+
+    @staticmethod
+    def source():
+        return (
+            'hia-asm.v1 hepta.hia.program.v8 reuse_fixture\n'
+            'fn f0(input:readbuf,output:mutbuf,workspace:mutbuf) -> (u32) '
+            'effects(read,write,trap) entry(start)\n'
+            'block start(input:readbuf,output:mutbuf,workspace:mutbuf)\n'
+            '  result:u32 = const() {"value":1}\n'
+            '  ret(result)\nend\n'
+        )
+
+    @staticmethod
+    def mutable_ids(value):
+        pending, seen = [value], set()
+        while pending:
+            item = pending.pop()
+            if type(item) not in (dict, list) or id(item) in seen:
+                continue
+            seen.add(id(item))
+            pending.extend(item.values() if type(item) is dict else item)
+        return seen
+
+    def test_primitive_pair_keeps_full_admission_and_detached_mutable_data(self):
+        from hepta import hia_program as programs
+        document = assembly._parse_assembly_document(self.source())
+        function = document['functions'][0]
+        # Caller aliases are not inherited by the detached checked document.
+        function['blocks'][0]['params'] = function['params']
+        reference = programs.verify_program(document)
+        with patch.object(programs, '_decode', wraps=programs._decode) as decode, \
+                patch.object(programs, '_verify_function', wraps=programs._verify_function) as body:
+            checked, data = programs._verify_program_data(document)
+        decode.assert_called_once()
+        body.assert_called_once()
+        self.assertEqual(checked, reference)
+        self.assertEqual(data, reference.as_dict())
+        self.assertTrue(self.mutable_ids(document).isdisjoint(self.mutable_ids(data)))
+        data['functions'][0]['effects'].append('alloc')
+        self.assertEqual(checked.as_dict(), reference.as_dict())
+        second, second_data = programs._verify_program_data(document)
+        self.assertEqual(second, reference)
+        self.assertTrue(self.mutable_ids(data).isdisjoint(self.mutable_ids(second_data)))
+        self.assertEqual(second_data, reference.as_dict())
+        first_public, second_public = checked.as_dict(), checked.as_dict()
+        first_public['functions'][0]['params'][0]['name'] = 'mutated_snapshot'
+        self.assertEqual(second_public, reference.as_dict())
+        invalid = deepcopy(document)
+        invalid['functions'][0]['blocks'][0]['term']['values'] = ['missing']
+        for value in (invalid, programs.VerifiedProgram(json.dumps(invalid).encode())):
+            for verify in (programs.verify_program, programs._verify_program_data):
+                with self.subTest(api=verify.__name__, forged=type(value).__name__), \
+                        self.assertRaises(programs.HIAProgramRejected):
+                    verify(value)
+
+    def test_composite_pairs_return_final_primitive_and_recheck_both_wire_forms(self):
+        from hepta import hia_program as programs
+        from tests.test_hia_program_composite import module, record
+        from tests.test_hia_program import b, f, i, ret
+        document = module([record('Pair', [('left', 'u64'), ('right', 'u64')])],
+            f('entrypoint', [('left', 'u64'), ('right', 'u64')], ['u64'], [], [
+                b('start', [('left', 'u64'), ('right', 'u64')], [
+                    i('record.make', ['left', 'right'], [('pair', 'Pair')]),
+                    i('record.unpack', ['pair'], [('one', 'u64'), ('two', 'u64')]),
+                ], ret('one')),
+            ]))
+        original_public = programs.verify_program
+        with patch.object(programs, 'verify_program', wraps=original_public) as public_calls:
+            public = programs.verify_program(document)
+        self.assertEqual(public_calls.call_count, 2)
+        with patch.object(programs, 'verify_program', wraps=original_public) as public_calls:
+            self.assertEqual(programs.verify_program(public), public)
+        self.assertEqual(public_calls.call_count, 3)
+        checked, primitive = programs._verify_program_data(document)
+        self.assertEqual(checked, public)
+        self.assertEqual(primitive, checked.as_dict())
+        self.assertNotIn('types', primitive)
+        self.assertNotEqual(primitive['schema'], document['schema'])
+        self.assertIs(type(checked.structured_bytes), bytes)
+        with patch.object(programs, '_decode', wraps=programs._decode) as decoded, \
+                patch.object(programs, '_verify_function', wraps=programs._verify_function) as body:
+            repeated, repeated_data = programs._verify_program_data(checked)
+        self.assertEqual(decoded.call_count, 2)
+        body.assert_called_once()
+        self.assertEqual(repeated, checked)
+        self.assertEqual(repeated_data, primitive)
+        self.assertTrue(self.mutable_ids(primitive).isdisjoint(self.mutable_ids(repeated_data)))
+        changed = deepcopy(document)
+        changed['module'] = 'another_module'
+        changed_structured = json.dumps(
+            changed, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()
+        forged = (
+            programs.VerifiedProgram(checked.canonical_bytes + b' ', checked.structured_bytes),
+            programs.VerifiedProgram(checked.canonical_bytes, changed_structured),
+        )
+        for value in forged:
+            for verify in (programs.verify_program, programs._verify_program_data):
+                with self.subTest(api=verify.__name__), patch.object(
+                        programs, '_verify_function', wraps=programs._verify_function) as body:
+                    with self.assertRaises(programs.HIAProgramRejected) as error:
+                        verify(value)
+                    self.assertEqual(error.exception.code, 'E_HIA_CORE')
+                    body.assert_called_once()
+        mutable_wire = programs.VerifiedProgram(
+            checked.canonical_bytes, bytearray(checked.structured_bytes))
+        for verify in (programs.verify_program, programs._verify_program_data):
+            with self.assertRaises(programs.HIAProgramRejected) as error:
+                verify(mutable_wire)
+            self.assertEqual(error.exception.code, 'E_HIA_FORMAT')
+
+    def test_private_assembly_preserves_public_calls_and_refusal_cause_fields(self):
+        from hepta import hia_program as programs
+        source = self.source()
+        reference = assembly.verify_program
+        with patch.object(assembly, 'verify_program', wraps=reference) as public_verify:
+            public = assembly.assemble_program(source)
+        public_verify.assert_called_once()
+        with patch.object(assembly, '_verify_program_data',
+                          wraps=programs._verify_program_data) as private_verify:
+            checked, data = assembly._assemble_program_data(source)
+        private_verify.assert_called_once()
+        self.assertEqual(checked, public)
+        self.assertEqual(data, public.as_dict())
+        for malformed in (source.replace('ret(result)', 'ret(missing)'),
+                          source.replace('block start(', 'block invalid-name('),
+                          b'\xff'):
+            failures = []
+            for construct in (assembly.assemble_program, assembly._assemble_program_data):
+                with self.assertRaises(assembly.HIAAssemblyRejected) as error:
+                    construct(malformed)
+                value = error.exception
+                failures.append((type(value), str(value), value.code, value.phase, value.line,
+                                 type(value.__cause__), str(value.__cause__)))
+            self.assertEqual(failures[0], failures[1])
+
+    def test_selected_decoder_and_scope_keep_original_post_admission_snapshot(self):
+        import os
+        from hepta import hia_program as programs
+        from hepta import hia_native_helpers as helpers
+        from hepta import hia_json_decode_native as decoder
+        source, events = self.source(), []
+
+        class SourceDecoder:
+            def decode(self, wire, **options):
+                events.append((wire, dict(options)))
+                selected = {name: options[name] for name in
+                            ('object_pairs_hook', 'parse_int', 'parse_constant')
+                            if options.get(name) is not None}
+                return json.loads(wire, **selected)
+
+        # Source-only routing probe: no native owner or image is invoked.
+        with patch.dict(os.environ, {'HEPTA_HIA_JSON_DECODE_MANIFEST': '/source-only-selector'},
+                        clear=True), \
+                patch.object(helpers, 'native_helpers_scope_active', return_value=False), \
+                patch.object(decoder, 'installed_decoder', return_value=SourceDecoder()):
+            with patch.object(programs, 'decode_internal_canonical',
+                              wraps=programs.decode_internal_canonical) as snapshots:
+                expected = assembly.assemble_program(source).as_dict()
+            self.assertEqual(snapshots.call_count, 2)
+            previous_events = list(events)
+            events.clear()
+            with patch.object(programs, 'decode_internal_canonical',
+                              wraps=programs.decode_internal_canonical) as snapshots:
+                checked, data = assembly._assemble_program_data(source)
+            self.assertEqual(snapshots.call_count, 2)
+            self.assertEqual(data, expected)
+            self.assertEqual(events, previous_events)
+
+        # Even an empty selector conservatively keeps the old snapshot path.
+        # Presence is an observation, not acquired owner or concurrency custody.
+        for environment, scope in (({}, True), ({'HEPTA_HIA_JSON_DECODE_MANIFEST': ''}, False)):
+            with patch.dict(os.environ, environment, clear=True), \
+                    patch.object(helpers, 'native_helpers_scope_active', return_value=scope), \
+                    patch.object(programs, 'decode_internal_canonical',
+                                      wraps=programs.decode_internal_canonical) as snapshots:
+                assembly._assemble_program_data(source)
+            self.assertEqual(snapshots.call_count, 2)
+
+        marker = ValueError('selected post-admission snapshot refused')
+        original = programs.decode_internal_canonical
+        for construct in (lambda: assembly.assemble_program(source).as_dict(),
+                          lambda: assembly._assemble_program_data(source)[1]):
+            calls = []
+
+            def refuse_second(*args, **kwargs):
+                calls.append((args, kwargs))
+                if len(calls) == 2:
+                    raise marker
+                return original(*args, **kwargs)
+
+            with patch.dict(os.environ, {}, clear=True), \
+                    patch.object(helpers, 'native_helpers_scope_active', return_value=True), \
+                    patch.object(programs, 'decode_internal_canonical', side_effect=refuse_second):
+                with self.assertRaises(ValueError) as error:
+                    construct()
+            self.assertIs(error.exception, marker)
+            self.assertEqual(len(calls), 2)
+
+    def test_resource_policy_readonly_loop_and_old_wrapper_keep_identical_refusals(self):
+        from hepta import hia_program as programs
+        from hepta import hia_resource_modules_v2 as resource
+        checked, data = programs._verify_program_data(
+            assembly._parse_assembly_document(self.source()))
+        before = deepcopy(data)
+        self.assertIs(resource._resource_profile_document(data), data)
+        self.assertEqual(data, before)
+        self.assertEqual(resource._resource_profile_source(checked), data)
+        self.assertIsNot(resource._resource_profile_source(checked), data)
+        variants = []
+        value = deepcopy(data)
+        value['exports'] = []
+        variants.append(value)
+        value = deepcopy(data)
+        value['functions'][0]['returns'] = ['bool']
+        variants.append(value)
+        value = deepcopy(data)
+        value['functions'][0]['effects'] = ['alloc']
+        variants.append(value)
+        for value in variants:
+            original = deepcopy(value)
+            forged = programs.VerifiedProgram(json.dumps(value).encode())
+            failures = []
+            for call in (lambda: resource._resource_profile_source(forged),
+                         lambda: resource._resource_profile_document(value)):
+                with self.assertRaises(ValueError) as error:
+                    call()
+                failures.append((type(error.exception), str(error.exception)))
+            self.assertEqual(failures[0], failures[1])
+            self.assertEqual(value, original)
+        # Pure capability data is not an admission. Core still rejects a bad
+        # SSA edge even if the separate capability filter accepts its shape.
+        invalid = deepcopy(data)
+        invalid['functions'][0]['blocks'][0]['term']['values'] = ['missing']
+        self.assertIs(resource._resource_profile_document(invalid), invalid)
+        with self.assertRaises(programs.HIAProgramRejected):
+            programs._verify_program_data(invalid)
+
+    def test_adapter_rejects_invalid_linked_core_before_its_separate_policy(self):
+        import ast
+        import os
+        from pathlib import Path
+        from unittest.mock import Mock
+        from hepta import hia_program as programs
+        from hepta import hia_resource_modules_v2 as resource
+        root = Path(__file__).resolve().parents[1]
+        tree = ast.parse((root / 'tests/hia_compiler_owned_adapter.py').read_bytes())
+        main = next(node for node in tree.body
+                    if isinstance(node, ast.FunctionDef) and node.name == 'main')
+        starts = [index for index, node in enumerate(main.body)
+                  if isinstance(node, ast.Assign) and isinstance(node.value, ast.Call)
+                  and isinstance(node.value.func, ast.Name)
+                  and node.value.func.id == '_verify_program_data']
+        self.assertEqual(len(starts), 1)
+        statements = deepcopy(main.body[starts[0]:starts[0] + 3])
+        self.assertIsInstance(statements[1], ast.If)
+        self.assertEqual(ast.unparse(statements[2].value),
+                         '_resource_profile_document(core)')
+        only = ast.Module(body=statements, type_ignores=[])
+        ast.fix_missing_locations(only)
+        stage = compile(only, '<actual-adapter-complete-admission-then-policy>', 'exec')
+        document = assembly._parse_assembly_document(self.source())
+        for valid in (True, False):
+            candidate = deepcopy(document)
+            if not valid:
+                candidate['functions'][0]['blocks'][0]['term']['values'] = ['missing']
+            policy = Mock(wraps=resource._resource_profile_document)
+            namespace = {
+                'json': json, 'os': os, 'core_raw': json.dumps(candidate).encode(),
+                '_verify_program_data': programs._verify_program_data,
+                '_resource_profile_document': policy,
+                'native_helpers_scope_active': lambda: False,
+            }
+            with patch.dict(os.environ, {}, clear=True), patch.object(
+                    programs, '_verify_function', wraps=programs._verify_function) as body:
+                if valid:
+                    exec(stage, namespace)
+                    self.assertEqual(namespace['core'], document)
+                    policy.assert_called_once()
+                else:
+                    with self.assertRaises(programs.HIAProgramRejected):
+                        exec(stage, namespace)
+                    policy.assert_not_called()
+            body.assert_called_once()
+
+
 if __name__ == '__main__':
     unittest.main()

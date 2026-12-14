@@ -11,7 +11,7 @@ from hashlib import sha256
 from pathlib import Path
 import re
 
-from hepta.hia_agent_assembly import assemble_program
+from hepta.hia_agent_assembly import assemble_program, _assemble_program_data
 from hepta.hia_core_module_graph_native import WORKSPACE_SCHEMA
 from hepta.hia_program import verify_program
 from hepta.hia_program_tools import bounded_json_wire
@@ -1935,8 +1935,7 @@ def _original():
     raw = COMPILER_SOURCE.read_bytes()
     if len(raw) != 466227 or sha256(raw).hexdigest() != COMPILER_SOURCE_SHA256:
         raise ValueError('the exact original full compiler source changed')
-    checked = assemble_program(raw)
-    original = checked.as_dict()
+    checked, original = _assemble_program_data(raw)
     functions = original['functions']
     if (original['schema'] != 'hepta.hia.program.v8'
             or original['module'] != 'selfhost' or 'exports' in original

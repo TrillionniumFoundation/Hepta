@@ -9,10 +9,11 @@ from __future__ import annotations
 
 from hashlib import sha256
 import json
+import os
 import re
 
 from .hia_json_preflight import preflight_hia_json
-from .hia_program import HIAProgramRejected, VerifiedProgram, verify_program
+from .hia_program import HIAProgramRejected, VerifiedProgram, verify_program, _verify_program_data
 from .hia_program_tools import HIAEditRejected, decode_json
 from .hia_schema import SCHEMA_V6, SCHEMA_V7, SCHEMA_V8
 
@@ -241,6 +242,27 @@ def assemble_program(source: str | bytes) -> VerifiedProgram:
         # assigning a guessed syntax line would misidentify cross-block errors.
         raise HIAAssemblyRejected(str(exc).removeprefix(exc.code + ": "), exc.code,
                                   phase="core_verification") from exc
+
+
+def _assemble_program_data(source: str | bytes) -> tuple[VerifiedProgram, dict]:
+    """Keep this call's fully admitted primitive document for private consumers.
+
+    Public assembly and as_dict retain their independent entry points. Selected
+    decoders/scopes still receive the original post-admission snapshot call;
+    only the ordinary unselected path reuses the already detached document.
+    """
+    document = _parse_assembly_document(source)
+    try:
+        checked, data = _verify_program_data(document)
+    except HIAProgramRejected as exc:
+        raise HIAAssemblyRejected(str(exc).removeprefix(exc.code + ": "), exc.code,
+                                  phase="core_verification") from exc
+    # Pure presence is conservative and does not acquire or impersonate owner
+    # custody. The original as_dict performs any selected bridge/fresh check.
+    from .hia_native_helpers import native_helpers_scope_active
+    if native_helpers_scope_active() or "HEPTA_HIA_JSON_DECODE_MANIFEST" in os.environ:
+        data = checked.as_dict()
+    return checked, data
 
 
 def _render_parameters(parameters):

@@ -170,12 +170,12 @@ def main():
         raise ValueError('adapter resolved outside frozen source')
     sys.path.insert(0, str(root))
     from hepta.hia_json_preflight_native import NativeHiaJsonImage
-    from hepta.hia_program import verify_program
+    from hepta.hia_program import _verify_program_data
     from hepta.hia_resource_module_native_v2 import (
         public_entry_symbol, unpack_linked, BUILD_PROFILE, MEMORY_AUTHORITY as CODE_AUTHORITY,
     )
     from hepta.hia_resource_modules_v2 import (
-        _resource_profile_source, _declared_effect_mask, KERNEL_POLICY,
+        _resource_profile_document, _declared_effect_mask, KERNEL_POLICY,
     )
     from hepta.hia_native_helpers import native_helpers_scope_active
     OwnedMutableRegion = _compiler_owned_region_class()
@@ -224,8 +224,12 @@ def main():
             or build['entry'] not in graph['logical_entry_export_names']):
         raise ValueError('borrowed logical entry and complete internal Core binding differ')
     core_raw = _read(folder / 'linked-core.json', 8 << 20, build['core_sha256'], private=True)
-    checked = verify_program(json.loads(core_raw))
-    core = _resource_profile_source(checked)
+    checked, core = _verify_program_data(json.loads(core_raw))
+    # Retain the original selected bridge if selection appeared since the
+    # initial ambient-scope refusal. This data is never an admission receipt.
+    if native_helpers_scope_active() or 'HEPTA_HIA_JSON_DECODE_MANIFEST' in os.environ:
+        core = checked.as_dict()
+    core = _resource_profile_document(core)
     fn = next((fn for fn in core['functions'] if fn['name'] == build['entry']), None)
     if fn is None:
         raise ValueError('actual admitted borrowed entry is absent')

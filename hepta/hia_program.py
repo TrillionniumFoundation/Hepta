@@ -923,28 +923,35 @@ def _verify_function(schema, fn, blocks, interfaces):
         _reject("not all blocks were checked", "E_HIA_CFG")
 
 
-def verify_program(program) -> VerifiedProgram:
-    """Check standalone operations and every CFG edge; no source/hash authority.
+def _verify_program_impl(program, *, return_data):
+    """Shared complete admission; the private mode changes only return data.
 
-    Even a manually constructed VerifiedProgram is parsed and fully rechecked.
-    Caller-owned dictionaries and decoded dictionaries never back execution.
+    Public recursion still calls the public verifier. Private pair consumers
+    need the final lowered document from the same complete recursive check.
+    Neither route accepts pre-verified data or omits any admission operation.
     """
     if isinstance(program, VerifiedProgram) and program.structured_bytes is not None:
         if type(program.structured_bytes) is not bytes:
             _reject("structured input must be immutable canonical bytes", "E_HIA_FORMAT")
-        checked = verify_program(program.structured_bytes)
+        if return_data:
+            checked, data = _verify_program_data(program.structured_bytes)
+        else:
+            checked, data = verify_program(program.structured_bytes), None
         if (checked.structured_bytes != program.structured_bytes
                 or checked.canonical_bytes != program.canonical_bytes):
             _reject("structured input and executable core differ", "E_HIA_CORE")
-        return checked
+        return checked, data
     data, raw = _decode(program)
     if (type(data) is dict and type(data.get("schema")) is str
             and data["schema"] in COMPOSITE_SCHEMAS):
         from .hia_program_composite import elaborate_program
         # The entire input was bounded/strictly decoded above.  The whole
         # generated program is independently checked, with no receipt bypass.
-        core = verify_program(elaborate_program(data))
-        return VerifiedProgram(core.canonical_bytes, raw)
+        if return_data:
+            core, primitive = _verify_program_data(elaborate_program(data))
+        else:
+            core, primitive = verify_program(elaborate_program(data)), None
+        return VerifiedProgram(core.canonical_bytes, raw), primitive
     if type(data) is dict and data.get("schema") == SCHEMA_V2 and "types" in data:
         _reject("historical nominal v2 requires import_legacy_composite_v2; "
                 "the primitive v2 namespace cannot infer a producer profile",
@@ -952,13 +959,31 @@ def verify_program(program) -> VerifiedProgram:
     from .hia_core_admission_native import selected_core_structure
     selected = selected_core_structure(data, raw)
     if selected is not None:
-        return VerifiedProgram(raw)
+        return VerifiedProgram(raw), data
     functions, block_maps = _primitive_structure(data)
     interfaces = _function_interfaces(functions)
     for fn in functions.values():
         _verify_function(data["schema"], fn, block_maps[fn["name"]], interfaces)
-    return VerifiedProgram(raw)
+    return VerifiedProgram(raw), data
 
+
+def _verify_program_data(program) -> tuple[VerifiedProgram, dict]:
+    """Return this call's fully checked, detached primitive document as data.
+
+    The mutable result is not a receipt and cannot authorize later consumers.
+    Public as_dict remains an independent fresh decode of immutable bytes.
+    """
+    return _verify_program_impl(program, return_data=True)
+
+
+def verify_program(program) -> VerifiedProgram:
+    """Check standalone operations and every CFG edge; no source/hash authority.
+
+    Even a manually constructed VerifiedProgram is parsed and fully rechecked.
+    Caller-owned dictionaries and decoded dictionaries never back execution.
+    """
+    checked, _data = _verify_program_impl(program, return_data=False)
+    return checked
 
 def execute_program(program, function, arguments, **kwargs):
     """Convenience entry point; implementation is an independent core consumer."""
