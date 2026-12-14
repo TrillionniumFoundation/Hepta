@@ -363,19 +363,55 @@ class NativeContinuationPreparationTests(unittest.TestCase):
             calls.append({'label': label, 'argv': command, 'returncode': 0})
         return {'native_producer': {'path': producer}, 'calls': calls}
 
+    def test_export_includes_both_calls_from_the_complete_selected_preparation_body(self):
+        module, _, _ = self.export_fixture()
+        raw = (ROOT / 'tools/hia_native_cold_prepare.py').read_bytes()
+        self.assertEqual(current.idempotent.pin(raw), current.workspace.PINS['prepare'])
+        program = ast.parse(raw)
+        changes = current.idempotent.preparation_edits(current.workspace.PREPARATION_EDITS)
+        for before, after, count in changes:
+            current.idempotent._replace(program, before, after, count)
+        names = ('current-compiler-release-bindings', 'current-compiler-release-bindings-check')
+        statements = [node for node in ast.walk(program) if isinstance(node, ast.Call)
+                      and isinstance(node.func, ast.Name) and node.func.id == 'module'
+                      and len(node.args) == 3 and isinstance(node.args[0], ast.Constant)
+                      and node.args[0].value in names]
+        self.assertEqual([node.args[0].value for node in statements], list(names))
+        observed = []
+        scope = {'source': ROOT, 'module': lambda *row: observed.append(row)}
+        for node in statements:
+            eval(compile(ast.fix_missing_locations(ast.Expression(body=deepcopy(node))),
+                         '<actual-selected-preparation-call>', 'eval'), scope)
+        selected = module.expected_calls(ROOT, '/tmp/native-contract-fixture')
+        self.assertEqual([row for row in selected if row[0] in names], observed)
+        for before, after, count in reversed(changes):
+            current.idempotent._replace(program, after, before, count)
+        self.assertEqual(shape(program), shape(ast.parse(raw)))
+
     def test_export_executes_the_original_eleven_calls_and_selects_exactly_four(self):
         module, original, raw = self.export_fixture()
         producer = '/tmp/native-contract-fixture'
         before = original(ROOT, producer)
         selected = module.expected_calls(ROOT, producer)
         self.assertEqual(len(before), 11)
-        self.assertEqual(len(selected), 11)
-        changes = [index for index, pair in enumerate(zip(before, selected)) if pair[0] != pair[1]]
+        self.assertEqual(len(selected), 13)
+        self.assertEqual(selected[2], ('current-compiler-release-bindings',
+            'tools.hia_current_release_toolchain_binding', ['--root', str(ROOT), '--write']))
+        self.assertEqual(selected[10], ('current-compiler-release-bindings-check',
+            'tools.hia_current_release_toolchain_binding', ['--root', str(ROOT)]))
+        self.assertEqual(selected[1][0], 'release-stage-recipes')
+        self.assertEqual(selected[9][0], 'release-stage-recipes-check')
+        retained = tuple(row for row in selected if row[0] not in (selected[2][0], selected[10][0]))
+        self.assertEqual(len(retained), len(before))
+        changes = [index for index, pair in enumerate(zip(before, retained)) if pair[0] != pair[1]]
         self.assertEqual(changes, [1, 3, 8, 9])
+        restored = list(retained)
         for index in changes:
             label, name, arguments = before[index]
-            self.assertEqual(selected[index],
+            self.assertEqual(retained[index],
                              (label, current.idempotent.MODULE, ['--module', name, *arguments]))
+            restored[index] = (label, name, retained[index][2][2:])
+        self.assertEqual(tuple(restored), before)
         self.assertIs(module._continuation_original_expected_calls, original)
         selected_program = current._export_expected_calls_program(raw)
         expected = ast.parse('return _continuation_export_calls(\n'
@@ -389,9 +425,9 @@ class NativeContinuationPreparationTests(unittest.TestCase):
         module, original, _ = self.export_fixture()
         producer = '/tmp/native-contract-fixture'
         before, selected = original(ROOT, producer), module.expected_calls(ROOT, producer)
-        for index in (1, 3, 8, 9):
+        for original_index, index in ((1, 1), (3, 4), (8, 9), (9, 11)):
             changed = list(selected)
-            changed[index] = before[index]
+            changed[index] = before[original_index]
             with self.subTest(old_route=index), self.assertRaises(ValueError):
                 module.check_calls(ROOT, self.call_receipt_fixture(changed, producer))
             changed[index] = (selected[index][0], current.idempotent.MODULE, selected[index][2][1:])
@@ -411,6 +447,36 @@ class NativeContinuationPreparationTests(unittest.TestCase):
                 changed['calls'][3]['returncode'] = 1
             with self.subTest(operation=operation), self.assertRaises(ValueError):
                 module.check_calls(ROOT, changed)
+
+    def test_export_refuses_missing_duplicate_reordered_and_changed_current_binding_calls(self):
+        module, _, _ = self.export_fixture()
+        producer = '/tmp/native-contract-fixture'
+        selected = module.expected_calls(ROOT, producer)
+        for index in (2, 10):
+            for fault in ('missing', 'duplicate', 'reorder', 'module', 'root', 'write-mode', 'failed'):
+                changed = deepcopy(self.call_receipt_fixture(selected, producer))
+                if fault == 'missing':
+                    changed['calls'].pop(index)
+                elif fault == 'duplicate':
+                    changed['calls'].insert(index, deepcopy(changed['calls'][index]))
+                elif fault == 'reorder':
+                    changed['calls'][index - 1], changed['calls'][index] = \
+                        changed['calls'][index], changed['calls'][index - 1]
+                elif fault == 'failed':
+                    changed['calls'][index]['returncode'] = 1
+                else:
+                    rows = deepcopy(list(selected))
+                    label, name, arguments = rows[index]
+                    if fault == 'module':
+                        name = 'tools.undeclared_binding'
+                    elif fault == 'root':
+                        arguments[1] = str(ROOT / 'other-source')
+                    else:
+                        arguments = (arguments[:-1] if index == 2 else [*arguments, '--write'])
+                    rows[index] = (label, name, arguments)
+                    changed = self.call_receipt_fixture(rows, producer)
+                with self.subTest(index=index, fault=fault), self.assertRaises(ValueError):
+                    module.check_calls(ROOT, changed)
 
     def test_export_mapping_refuses_changed_original_four_call_domain(self):
         module, original, _ = self.export_fixture()

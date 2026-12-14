@@ -379,6 +379,14 @@ def _export_calls(original, root, producer):
         'release-stage-recipes-check': ('tools.generate_hia_release_stage_recipes', ['--check']),
         'source-qualification-phases-check': ('tools.generate_hia_common_source_phase_plans', ['--source', str(root), '--check']),
     }
+    bindings = {
+        'release-stage-recipes': (
+            'current-compiler-release-bindings', 'tools.hia_current_release_toolchain_binding',
+            ['--root', str(root), '--write']),
+        'release-stage-recipes-check': (
+            'current-compiler-release-bindings-check', 'tools.hia_current_release_toolchain_binding',
+            ['--root', str(root)]),
+    }
     selected = []
     for label, module, arguments in original:
         if label in changes:
@@ -387,8 +395,19 @@ def _export_calls(original, root, producer):
             selected.append((label, idempotent.MODULE, ['--module', module, *arguments]))
         else:
             selected.append((label, module, arguments))
+        if label in bindings:
+            selected.append(bindings[label])
+    additions = {row[0]: (anchor, row) for anchor, row in bindings.items()}
+    observed = []
     restored = []
-    for label, module, arguments in selected:
+    for index, (label, module, arguments) in enumerate(selected):
+        if label in additions:
+            anchor, expected = additions[label]
+            require(index > 0 and selected[index - 1][0] == anchor
+                    and (label, module, arguments) == expected,
+                    'selected current compiler binding call inverse differs')
+            observed.append(label)
+            continue
         if label in changes:
             before, previous_arguments = changes[label]
             require(module == idempotent.MODULE
@@ -397,7 +416,8 @@ def _export_calls(original, root, producer):
             restored.append((label, before, arguments[2:]))
         else:
             restored.append((label, module, arguments))
-    require(tuple(restored) == original,
+    require(len(selected) == 13 and observed == list(additions)
+            and tuple(restored) == original,
             'complete original eleven-call export inverse differs')
     return tuple(selected)
 
