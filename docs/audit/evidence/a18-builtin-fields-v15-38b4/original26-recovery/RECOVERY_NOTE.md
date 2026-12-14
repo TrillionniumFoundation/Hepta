@@ -1,0 +1,13 @@
+# Original A18 v15 source gate recovery
+
+Original request: 1a27678d65c-10ced-1b0f2, digest cdd3e719b018b39d65296db26a40b8d44c4710f58e892b25d9325fbc9a0de40b. Source 81124ed4a8fd45ffe5a7b20c38617cb8d802e707, tree a79b9f581529afb8e3edfb68dad452905e0ee0c0.
+
+The h terminal receipt remains missing and the original business command exit is UNKNOWN. The exact system journal records supervisor failure after approximately 850.474 seconds: publish_terminal -> atomic exit.json -> flush/fsync raised OSError errno 28 (no space left on device), followed by systemd status 1/FAILURE. This establishes supervisor publication failure, not the original business command exit code and not the cause of the earlier ordinary_bridge test ERROR. This is not recorded as a 900-second qualification timeout.
+
+The original two generator check records returned zero. The original 4096-byte unittest log contains sixteen complete OK records, one ERROR at CurrentPublicationRootOrdinaryTests.test_ordinary_bridge_profile_selects_the_actual_root_graph, and a partial following test name. No complete twenty-six-method result is available; no whole source qualification or ordinary qualification is claimed.
+
+The read-only recovery verified all 11027 files / 694860050 source bytes, modes and physical identities against the original freeze, and all 49 private Git files against the original freeze. Original gate artifacts remained byte-for-byte and physically unchanged. The current quiescent unit observation is not evidence that the historic request did not execute.
+
+The first journal preservation helper failed an overstrict raw JSON serialization hash equality check. The second helper preserved all twenty exact scoped journal records and their canonical form, matching all six previously retained selected events; it then failed an unrelated optional B12 metadata lookup on a null cwd. Both helper failures remain recorded. Raw journal JSON field order differed between reads; no claim is made that the first serialization was reproduced. The bounded metadata-only third helper corrected null handling and succeeded without replaying any source gate.
+
+A separate one-method diagnostic, 1a276a84a62-10ced-1b373, was admitted after complete source identity and available-space checks. It runs the unchanged original ERROR method under the unchanged 900 + 3 owner budget, to collect its actual full exception. Its initial launch and intent are recorded here; a terminal result is not yet present in this checkpoint. Any local pass or error is diagnostic only and cannot qualify the original 26-method request. The ordinary driver remains unbound and has not run.
