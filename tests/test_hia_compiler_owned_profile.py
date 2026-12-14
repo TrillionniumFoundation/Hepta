@@ -222,9 +222,9 @@ class CompilerOwnedProfileSourceTests(unittest.TestCase):
                 calls.setdefault(node.func.id, []).append(node.lineno)
         before = max(calls['require_signature'] + calls['require_policy_record']
                      + calls['validate_arguments'] + calls['validate_lengths']
-                     + calls['compiler_resource_workspace'])
+                     + calls['compiler_resource_workspace_wire'])
         self.assertLess(before, min(calls['OwnedMutableRegion'] + calls['NativeHiaJsonImage']))
-        self.assertEqual(len(calls['compiler_resource_workspace']), 1)
+        self.assertEqual(len(calls['compiler_resource_workspace_wire']), 1)
         # The independent observer must read the same fixed historical corpus.
         # An active compiler path is never an alias, even before the SHA check.
         assignments = [node for node in main.body if isinstance(node, ast.Assign)
@@ -246,7 +246,7 @@ class CompilerOwnedProfileSourceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'original compiler source resolved'):
             exec(stage, {'root': ROOT,
                          'COMPILER_SOURCE': ROOT / 'examples/hia_bootstrap/selfhost.hepta'})
-        self.assertLess(source_guards[0].lineno, calls['compiler_resource_workspace'][0])
+        self.assertLess(source_guards[0].lineno, calls['compiler_resource_workspace_wire'][0])
         self.assertIn(
             'compiler_raw = _read(compiler_path, 1 << 20, COMPILER_SOURCE_SHA256, private=False)',
             raw)
@@ -254,7 +254,25 @@ class CompilerOwnedProfileSourceTests(unittest.TestCase):
             'if _read(compiler_path, 1 << 20, COMPILER_SOURCE_SHA256, private=False) != compiler_raw:',
             raw)
         self.assertNotIn('build_compiler_workspace', calls)
-        self.assertIn("workspace_raw != bounded_json_wire(fixed_workspace, 8 << 20)", raw)
+        # The new entry returns this invocation's original complete encoding;
+        # the adapter compares bytes directly and never accepts a mutable view.
+        wire_guards = [node for node in main.body if isinstance(node, ast.If)
+                       and ast.unparse(node.test) ==
+                       'type(fixed_workspace_wire) is not bytes or workspace_raw != fixed_workspace_wire']
+        self.assertEqual(len(wire_guards), 1)
+        self.assertLess(calls['compiler_resource_workspace_wire'][0], wire_guards[0].lineno)
+        self.assertLess(wire_guards[0].lineno, calls['require_policy_record'][0])
+        wire_stage = compile(ast.Module(body=copy.deepcopy(wire_guards), type_ignores=[]),
+                             '<complete-immutable-workspace-comparison>', 'exec')
+        complete = b'{"complete":"workspace"}'
+        exec(wire_stage, {'workspace_raw': complete, 'fixed_workspace_wire': complete})
+        for changed in (complete[:-1], complete[:-1] + b'!', bytearray(complete),
+                        memoryview(complete), complete.decode()):
+            with self.subTest(wire_type=type(changed).__name__), self.assertRaisesRegex(
+                    ValueError, 'complete original 125-function workspace'):
+                exec(wire_stage, {'workspace_raw': complete, 'fixed_workspace_wire': changed})
+        self.assertEqual(len(calls['bounded_json_wire']), 1)
+        self.assertIn('provenance_raw != bounded_json_wire(provenance, 2 << 20)', raw)
         self.assertIn("request['policy_sha256']", raw)
         self.assertIn("'target_compilation_or_bootstrap_qualified': False", raw)
         # The target call remains guarded and none is performed by this test.

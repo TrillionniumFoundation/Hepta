@@ -1972,7 +1972,7 @@ def _calls(fn):
                               if op['op'] == 'call'))
 
 
-def compiler_resource_workspace(*, entry='f0'):
+def _compiler_resource_workspace_snapshot(*, entry='f0'):
     if type(entry) is not str or entry != 'f0':
         raise ValueError('this exact full-source fixture selects only original f0')
     raw, checked, original, by_name, spans = _original()
@@ -2044,4 +2044,21 @@ def compiler_resource_workspace(*, entry='f0'):
         'general_call_recursion_admitted': False,
         'mutation_semantics': 'ordered-byte-stores-with-exact-prefix-on-later-trap',
     }
+    return workspace, provenance, wire
+
+
+def compiler_resource_workspace(*, entry='f0'):
+    """Return this call's fresh workspace and provenance through the original API."""
+    workspace, provenance, _wire = _compiler_resource_workspace_snapshot(entry=entry)
     return workspace, provenance
+
+
+def compiler_resource_workspace_wire(*, entry='f0'):
+    """Return the immutable wire already produced by this call's full reconstruction.
+
+    Both original Core admissions and all pinned source/span checks still run.
+    The wire is representation only: no cached admission, image or ownership is
+    accepted or returned. Each invocation constructs its own complete snapshot.
+    """
+    _workspace, provenance, wire = _compiler_resource_workspace_snapshot(entry=entry)
+    return wire, provenance

@@ -186,7 +186,7 @@ def main():
         PER_REGION_LIMIT, AGGREGATE_LIMIT, COMPILER_SOURCE_SHA256,
     )
     from hepta.hia_compiler_owned_modules import build_compiler_workspace
-    from tools.hia_compiler_resource_workspace_v2 import compiler_resource_workspace, COMPILER_SOURCE
+    from tools.hia_compiler_resource_workspace_v2 import compiler_resource_workspace_wire, COMPILER_SOURCE
     # Importing the builder checks module custody only; this child never calls it.
     del build_compiler_workspace
     for name in source_paths[:-1]:
@@ -288,8 +288,8 @@ def main():
     if COMPILER_SOURCE.resolve() != compiler_path:
         raise ValueError('original compiler source resolved outside this frozen tree')
     compiler_raw = _read(compiler_path, 1 << 20, COMPILER_SOURCE_SHA256, private=False)
-    fixed_workspace, provenance = compiler_resource_workspace(entry='f0')
-    if workspace_raw != bounded_json_wire(fixed_workspace, 8 << 20):
+    fixed_workspace_wire, provenance = compiler_resource_workspace_wire(entry='f0')
+    if type(fixed_workspace_wire) is not bytes or workspace_raw != fixed_workspace_wire:
         raise ValueError('owned compiler requires the complete original 125-function workspace')
     policy_raw = _read(folder / 'compiler-owned-policy.json', 2 << 20,
                        request['policy_sha256'], private=True)

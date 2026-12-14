@@ -110,6 +110,12 @@ def _bounded_json_string_size(value: str, maximum: int, ensure_ascii: bool) -> i
     """
     if len(value) + 2 > maximum:
         _reject("JSON string exceeds byte budget before encoding")
+    # Printable ASCII without JSON escapes has exactly one byte per character
+    # in both encoder modes. Keep the lower-bound rejection first, and leave
+    # controls, DEL, Unicode and escaped characters to the full scan below.
+    if (type(value) is str and value.isascii() and value.isprintable()
+            and '"' not in value and "\\" not in value):
+        return len(value) + 2
     size = 2  # enclosing JSON quotes
     for char in value:
         point = ord(char)

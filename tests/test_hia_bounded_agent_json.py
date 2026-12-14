@@ -8,7 +8,7 @@ from unittest import mock
 
 from hepta.hia_program import verify_program
 from hepta.hia_program_tools import (HIAEditRejected, MAX_AGENT_JSON_DEPTH, MAX_INPUT_BYTES, PATCH_SCHEMA,
-                                     apply_program_patch, bounded_json_wire)
+                                     _bounded_json_string_size, apply_program_patch, bounded_json_wire)
 from hepta.hia_edit_query import apply_edit, prepare_edit
 from hepta.hia_edit_batch import apply_batch, prepare_batch
 from tests.test_hia_edit_query import fixture
@@ -46,6 +46,19 @@ class BoundedAgentJSONTests(unittest.TestCase):
             bounded_json_wire({"escaped": "\n" * 100}, 100)
         shared = []
         self.assertEqual(bounded_json_wire([shared, shared], 100), b"[[],[]]")
+        # Exact-type admission and JSON-key collisions must remain independent
+        # of the string-size shortcut.
+        class StringSubclass(str):
+            pass
+        for value in (StringSubclass("plain"), {StringSubclass("plain"): 1},
+                      {1: 1, "1": 2}, {True: 1, "true": 2},
+                      {None: 1, "null": 2}, {1.5: 1, "1.5": 2}):
+            with self.subTest(value=value):
+                with mock.patch("hepta.hia_program_tools.json.JSONEncoder.iterencode",
+                                side_effect=AssertionError("must refuse before encoding")) as encode:
+                    with self.assertRaises(HIAEditRejected):
+                        bounded_json_wire(value, 4096, sort_keys=False)
+                    encode.assert_not_called()
 
     def test_nested_shared_fanout_refused_before_queuing_excess_nodes(self):
         # A list's own len() fits the 1024-node budget, but nested shared
@@ -98,20 +111,48 @@ class BoundedAgentJSONTests(unittest.TestCase):
                     with self.assertRaises(HIAEditRejected):
                         bounded_json_wire(value, budget, ensure_ascii=ascii_mode)
                     encode.assert_not_called()
+        # Preserve the lower-bound rejection before invalid-surrogate checks;
+        # when the raw lower bound fits, the original Unicode refusal applies.
+        for ascii_mode in (True, False):
+            for value in ("\ud800", "\udfff", "A\ud800", "\udfffA"):
+                with self.subTest(ascii_mode=ascii_mode, surrogate=repr(value)):
+                    with self.assertRaisesRegex(HIAEditRejected, "byte budget before encoding"):
+                        _bounded_json_string_size(value, len(value) + 1, ascii_mode)
+                    with self.assertRaisesRegex(HIAEditRejected, "unpaired Unicode surrogate"):
+                        _bounded_json_string_size(value, 64, ascii_mode)
 
     def test_string_preflight_matches_encoder_with_ascii_and_unicode(self):
+        safe_ascii = "".join(chr(point) for point in range(32, 127) if point not in (34, 92))
+        strings = ("plain", '"back\\\\slash"', "\x00\n\t\b\f\r", "é中🌍",
+                   "\u2028", "\x7f" * 32, "a" * 1022, "", safe_ascii, safe_ascii * 8)
+        strings += tuple(chr(point) for point in range(128))
+        strings += tuple(chr(point) for point in
+                         (0x80, 0x7ff, 0x800, 0xd7ff, 0xe000, 0xffff, 0x10000, 0x10ffff))
         for ascii_mode in (True, False):
-            for string in ("plain", '"back\\\\slash"', "\x00\n\t\b\f\r",
-                           "é中🌍", "\u2028", "\x7f" * 32, "a" * 1022):
+            for string in strings:
                 with self.subTest(ascii_mode=ascii_mode, value=string):
-                    value = {"key": string}
-                    expected = json.dumps(value, ensure_ascii=ascii_mode, sort_keys=True,
-                                          separators=(",", ":"), allow_nan=False).encode("utf-8")
-                    self.assertEqual(bounded_json_wire(value, len(expected),
-                                                        ensure_ascii=ascii_mode), expected)
+                    encoded_string = json.dumps(string, ensure_ascii=ascii_mode).encode("utf-8")
+                    self.assertEqual(_bounded_json_string_size(string, len(encoded_string), ascii_mode),
+                                     len(encoded_string))
                     with self.assertRaises(HIAEditRejected):
-                        bounded_json_wire(value, len(expected) - 1,
-                                          ensure_ascii=ascii_mode)
+                        _bounded_json_string_size(string, len(encoded_string) - 1, ascii_mode)
+                    for value in ({"key": string}, {string: "value"}):
+                        expected = json.dumps(value, ensure_ascii=ascii_mode, sort_keys=True,
+                                              separators=(",", ":"), allow_nan=False).encode("utf-8")
+                        self.assertEqual(bounded_json_wire(value, len(expected),
+                                                          ensure_ascii=ascii_mode), expected)
+                        with self.assertRaises(HIAEditRejected):
+                            bounded_json_wire(value, len(expected) - 1,
+                                              ensure_ascii=ascii_mode)
+            # A long safe fragment keeps exact-fit admission and the streamed
+            # encoder while avoiding the per-character Python scan.
+            plain = safe_ascii * 512
+            expected = json.dumps(plain, ensure_ascii=ascii_mode).encode("utf-8")
+            with mock.patch("hepta.hia_program_tools.ord", create=True,
+                            side_effect=AssertionError("safe ASCII must not need a character scan")):
+                self.assertEqual(bounded_json_wire(plain, len(expected), ensure_ascii=ascii_mode), expected)
+                with self.assertRaisesRegex(HIAEditRejected, "byte budget before encoding"):
+                    bounded_json_wire(plain, len(expected) - 1, ensure_ascii=ascii_mode)
 
     def test_inprocess_patch_is_bounded_without_changing_patch_semantics(self):
         original = fixture()

@@ -166,6 +166,27 @@ class ResourceModuleV2CompanionSourceTests(unittest.TestCase):
             self.assertEqual(sha256(body).hexdigest(), span['source_sha256'], name)
         workspace_wire = bounded_json_wire(workspace, 8 << 20)
         provenance_wire = bounded_json_wire(provenance, 2 << 20)
+        # The byte API performs this call's complete reconstruction, including
+        # the independent second admission, and exposes its existing encoding.
+        with mock.patch.object(full_workspace, '_original',
+                               wraps=full_workspace._original) as recapture, \
+                mock.patch.object(full_workspace, 'verify_program',
+                                  wraps=full_workspace.verify_program) as second_admission, \
+                mock.patch.object(full_workspace, 'bounded_json_wire',
+                                  wraps=full_workspace.bounded_json_wire) as encode:
+            wire_snapshot, wire_provenance = full_workspace.compiler_resource_workspace_wire()
+        recapture.assert_called_once()
+        second_admission.assert_called_once()
+        encode.assert_called_once()
+        self.assertEqual(encode.call_args.args[1], 8 << 20)
+        self.assertIs(type(wire_snapshot), bytes)
+        self.assertEqual(wire_snapshot, workspace_wire)
+        self.assertEqual(bounded_json_wire(wire_provenance, 2 << 20), provenance_wire)
+        # The encoder's private input is deliberately retained only by this
+        # test's spy. Mutating it cannot mutate the returned immutable bytes.
+        encoded_workspace = encode.call_args.args[0]
+        encoded_workspace['modules'][0]['core']['functions'][0]['params'][0]['type'] = 'u64'
+        self.assertEqual(wire_snapshot, workspace_wire)
         self.assertEqual(sha256(workspace_wire).hexdigest(), provenance['workspace_sha256'])
         self.assertEqual((len(workspace_wire), sha256(workspace_wire).hexdigest()),
                          (1161321, '835f346379a6f49b0b438dc41360c8aa2036e469f28c49647d47cc3fe73d1240'))
@@ -200,6 +221,8 @@ class ResourceModuleV2CompanionSourceTests(unittest.TestCase):
             return seen
 
         first_ids = mutable_ids(workspace, provenance)
+        self.assertTrue(first_ids.isdisjoint(mutable_ids(wire_provenance, encoded_workspace)))
+        wire_provenance['calls'][0]['caller'] = 'mutated-wire-result'
         module['core']['functions'][0]['params'][0]['type'] = 'u64'
         provenance['calls'][0]['caller'] = 'mutated-first-result'
         second, second_provenance = compiler_resource_workspace()
@@ -211,24 +234,26 @@ class ResourceModuleV2CompanionSourceTests(unittest.TestCase):
 
     def test_full_f0_second_admission_preserves_refusal_order(self):
         error = HIAProgramRejected('second-admission-source-control', 'E_HIA_EFFECT')
-        for refused in (True, False):
-            with self.subTest(second_admission_raises=refused):
-                verifier = (mock.Mock(side_effect=error) if refused else
-                            mock.Mock(return_value=SimpleNamespace(canonical_bytes=b'changed')))
-                with mock.patch.object(full_workspace, 'verify_program', verifier), \
-                        mock.patch.object(full_workspace, 'bounded_json_wire') as encode:
-                    if refused:
-                        with self.assertRaises(HIAProgramRejected) as caught:
-                            full_workspace.compiler_resource_workspace()
-                        self.assertIs(caught.exception, error)
-                    else:
-                        with self.assertRaisesRegex(
-                                ValueError, '^whole private Core changed during workspace construction$'):
-                            full_workspace.compiler_resource_workspace()
-                    verifier.assert_called_once()
-                    self.assertEqual(verifier.call_args.args[0]['module'], 'selfhost')
-                    self.assertEqual(len(verifier.call_args.args[0]['functions']), 125)
-                    encode.assert_not_called()
+        for constructor in (full_workspace.compiler_resource_workspace,
+                            full_workspace.compiler_resource_workspace_wire):
+            for refused in (True, False):
+                with self.subTest(api=constructor.__name__, second_admission_raises=refused):
+                    verifier = (mock.Mock(side_effect=error) if refused else
+                                mock.Mock(return_value=SimpleNamespace(canonical_bytes=b'changed')))
+                    with mock.patch.object(full_workspace, 'verify_program', verifier), \
+                            mock.patch.object(full_workspace, 'bounded_json_wire') as encode:
+                        if refused:
+                            with self.assertRaises(HIAProgramRejected) as caught:
+                                constructor()
+                            self.assertIs(caught.exception, error)
+                        else:
+                            with self.assertRaisesRegex(
+                                    ValueError, '^whole private Core changed during workspace construction$'):
+                                constructor()
+                        verifier.assert_called_once()
+                        self.assertEqual(verifier.call_args.args[0]['module'], 'selfhost')
+                        self.assertEqual(len(verifier.call_args.args[0]['functions']), 125)
+                        encode.assert_not_called()
 
     def test_tail_pending_state_resets_before_next_ordinary_block(self):
         # In the first kernel test the self-tail block is physically last.
