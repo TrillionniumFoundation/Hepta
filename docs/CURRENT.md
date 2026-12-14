@@ -6,7 +6,8 @@
 
 | 提交 | 实际结果与范围 |
 | --- | --- |
-| [Hepta f6332781](https://github.com/TrillionniumFoundation/Hepta/commit/f633278170d7c82d09fd13548fdad017cc6827f7) | 复用同次workspace构造的不可变wire，增加严格ASCII有界计数；以c660为唯一父，7文件／19hunks，3394文件／92314097 B。Source12及13正式阶段通过，自己的正式Source955与Formal152已通过；Native仍在运行，cold及后续metadata不替代终态原件。 |
+| [Hepta 2f338f92](https://github.com/TrillionniumFoundation/Hepta/commit/2f338f92064e5b67f2d3b77f15ab4469ab4a67b1) | 承接 5ea 六项 checked-data 作者修改，加入正式 SUPPORT 六项源码 SHA 更新；3,394 文件／92,332,666 B，tree 9c9c34ea。专项 Source15 和 13 阶段已通过；自己的 Source961（14 组、全部六项新控制）与 Formal152 已通过，Native 仍在途。 |
+| [Hepta f6332781](https://github.com/TrillionniumFoundation/Hepta/commit/f633278170d7c82d09fd13548fdad017cc6827f7) | 同次 workspace 不可变 wire 复用及严格 ASCII 有界计数；以 c660 为唯一父，7 文件／19 hunks，3,394 文件／92,314,097 B。Source12、13 阶段、正式 Source955／Formal152 通过；自己的 CI69 普通 Native 已成功：66 组、1,630 次观察／1,507 唯一 ID，cold 11/11、language 1,242、keyword 5,163 分列。artifact 正文未读。 |
 | [Hepta c6604cfd](https://github.com/TrillionniumFoundation/Hepta/commit/c6604cfdb3e7007b29b52c7f2998288e50034783) | 修复compiler/CFG存储命名空间不交；3文件/5hunks，3394文件、92306648 B。旧CFG字节及生命周期检查不变。真实共享数据映射Source1和7命令全部通过，自己的Source955、Formal152通过；自己的cold180.204207527秒超时。原2秒与当前完整执行资格仍开放。 |
 | [Hepta 7db65ac5](https://github.com/TrillionniumFoundation/Hepta/commit/7db65ac526edbeb1a30720551b4212eb98ac0c8d) | 主线167与b5修复合流；3394文件、92299655 B。相对b5为32路径/102个hunk。完整源本地Source47、两个原检查和两轮10条正式生成全部通过；正式Source955、Formal152通过。自己的Native cold在180秒内未完成，实际被回收；失败继续定位。 |
 | [Hepta b5bf60f7](https://github.com/TrillionniumFoundation/Hepta/commit/b5bf60f7b7e693f66871ab79d481cb07221db2b9) | 用正式生成器修复journal目录指纹；正式Source955、Formal152成功；自己的完整Native原日志现为1630次执行/1507唯一方法通过，cold11/11、language1242、keyword5163分别成立。 |
@@ -25,19 +26,23 @@ Runtime前一已核主线为 [3266cf2b](https://github.com/TrillionniumFoundatio
 
 ## 后续验证与当前主线
 
-[Runtime f08b4459](https://github.com/TrillionniumFoundation/hepta-runtime/commit/f08b445998eb23c53b8ae6155ff2ab9d399dd772)固定f633和两个独立oracle，保持原2／20／180+3秒界。其正式Source12步骤metadata成功，compile／owned步骤exit1；已读原日志，重定向的子阶段原件待从归档读取，不直接沿用旧2秒失败归因。本地启用稿Source12在环境离线后终态UNKNOWN，未转签通过。[CI68](audit/evidence/v38/ci68-f633-historical-root-review.json)、[本地观察](audit/evidence/v38/historical-f633-local-unknown-index.json)
+[Runtime f08b4459](https://github.com/TrillionniumFoundation/hepta-runtime/commit/f08b445998eb23c53b8ae6155ff2ab9d399dd772)固定f633和两个独立oracle，保持原2／20／180+3秒界。其正式Source12步骤metadata成功，compile／owned步骤exit1；已读原日志，重定向的子阶段原件待从归档读取，不直接沿用旧2秒失败归因。其自己的 Rust 门仍在途，d835 的成功不转授。本地启用稿Source12在环境离线后终态UNKNOWN，未转签通过。[CI68](audit/evidence/v38/ci68-f633-historical-root-review.json)、[本地观察](audit/evidence/v38/historical-f633-local-unknown-index.json)
 
-当前Runtime main为afa46b43，9594文件、402403112 B完整树已核。9601文件的afa+d835合流作者稿已完成22路径／113hunks静态核对，补齐profile互斥、target绑定及Resource／ARM失败worker记录。REA ledger仍stale，正式生成与实际回归未执行。[主线审阅](audit/evidence/v38/runtime-main-afa-static-review.md)、[候选](audit/evidence/v38/runtime-afa-d835-candidate-index.json)、[独立peer](audit/evidence/v38/runtime-afa-d835-independent-peer.json)
+当前 Runtime main 为 afa46b43，9,594 文件、402,403,112 B 完整树已核。两父 afa／d835 的合流作者树现已发布为独立审计提交 [059391dc](https://github.com/TrillionniumFoundation/hepta-runtime/commit/059391dcacf5e9c8cb621d99afcb117ee8893ee9)：tree f9779254，9,601 文件、22 路径／113 hunks。profile 互斥、target 绑定与两类失败 worker 记录已静态核；REA ledger 仍 STALE，正式 source-projection／Source40 尚未执行。229 份历史行保持，raw_reference_authenticity 仍须为 NOT_REVERIFIED；不称新 Runtime 已获运行资格。[主线审阅](audit/evidence/v38/runtime-main-afa-static-review.md)、[投影方法](audit/evidence/v38/runtime-source-projection-index.json)
 
 f633无profiler观察得到8项Source成功和2.714748295秒的带诊断前缀；三次Core内部decode累计1.218250126秒、workspace wire0.472298068秒。时间嵌套，不能相加或转成正式2秒结论。Root已核25公开正文和原child／40事件，私有包成员逐项复核仍待完成。[原child](audit/evidence/v38/prefix-f633-child-original.json)、[Root范围](audit/evidence/v38/prefix-f633-root-scope-review.json)
 
-checked-data复用已形成6文件／11hunks候选及独立peer，仍保留三次完整Core准入、公共递归和selected decoder快照。Source15及正式双轮尚未启动，正在准备hosted验证，未进入最终产品分支。[作者稿](audit/evidence/v38/checked-data-author-index.json)、[未启动观察](audit/evidence/v38/checked-data-local-not-started.json)
+checked-data 已完成托管 [CI70 Source15](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49408299864/job/152076350842)：15 个精确 ID 全通过，10.347 秒；13 阶段全 0，完整方法 33.95659889 秒。Root 全读并核 64 原记录／36 唯一正文／3,367,336 B，四份最终图与工具前后身份相同，正式派生仅 SUPPORT 六项源码 SHA 改变。首 controller d3cf 因 job-level env 的 runner context 错误在派发前失败、0 jobs／0 Source；d4fcc 修正后本次通过，两份历史分别保留。[Root 闭合](audit/evidence/v38/ci70-source15-root-review.json)、[独立原件复核](audit/evidence/v38/ci70-source15-independent-peer.json)
+
+产品 2f 的 [CI72 Formal152](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49410366955/job/152083655830) 和 [CI73 Source961](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49410366958/job/152083656469) 已各自通过，后者包含全部六项新增 CheckedDataReuseSourceTests 方法。CI70 专项 15 项与普通 Source961 按各自选择器记录；两项 CompositeExecutionTests 不在 CI73 普通 Source 分区，不猜测其属于 Native，也不宣称普通 CI 含全部 15 项。2f Native 仍待终态，三次独立 Core 准入及原两秒界保持。
+
+[CI68 只读归档恢复提交 55240abe](https://github.com/TrillionniumFoundation/hepta-runtime/commit/55240abeccb3788312264fb09a9963fb94dc0298) 只读取旧 artifact，不重跑资格。其 CI71 作业 metadata 为 FAIL，两次原日志工具请求均 Transport closed、0 正文；实际 reader 子结果仍未知。小 capture-reader 正在准备恢复必要文本，旧 reader UNKNOWN 与原 f08b 失败均保留，未再重试原日志。
 
 ## 已关闭的具体缺口
 
 1. **journal派生身份不一致。** bba原Source/Native失败已保留；b5只用正式生成流程修复，随后Source955成功。
 2. **主线兼容、请求内复用与最终派生文件未在同一源码上验证。** 7db的47项本地Source与16条命令均exit0，四组原始stderr、所有流和外层结果闭合；两轮最终图一致，1195项源码authority全部对应。原Source35三轮失败/部分结果没有被改写。
-3. **Runtime配对metadata陈旧。** 三份文件实际重生，Source11通过；只改变五个REA来源字段，229份既有qualification/snapshot不变，新资格没有虚增。
+3. **d835 的旧配对 metadata 陈旧。** 当时三份文件已实际重生，Source11 通过；只改变五个 REA 来源字段，229 份既有 qualification／snapshot 不变，新资格没有虚增。新 059391 作者树的来源投影仍待执行，两次状态分别记录。
 4. **旧私有捕获字节缺失。** journal59的已捕获字节已精确恢复，并与Source61分别保存；Root完整校验120条内部记录。Runtime Source9的17份私人原件及Runtime失败ZIP另已保存并完整回读。原临时inode与公开投影的区别保留。
 
 5. **compiler与CFG资源命名空间不相容。** c660独立构造器接受compiler名称，旧CFG保持原字节；Source1真实读写与拒绝边界通过，42原记录和完整源图已核。此修复不等于原2秒超时已消失。
@@ -62,10 +67,10 @@ R1排序假设在任何child启动前失败，0成本调用；R2只修正该方�
 
 | 阻塞 | 证据与下一动作 |
 | --- | --- |
-| 当前cold与完整Source／Native资格 | 7db和c660的cold180原失败保留；c660阶段对比已定位33份完整报告及最后封口缺失。f633自己的cold步骤metadata已成功，仍需终态完整原日志及实际报告，才能更新本提交资格。 |
+| 当前提交自己的 Native 与完整调用成本 | f633 的 CI69 普通 Native 原日志已成功，artifact／cold／owner 正文仍未独立读回；2f Source961／Formal152 已过、Native 在途。7db／c660 的 cold180 原失败和新 full-f0 两秒边界继续保留。 |
 | Runtime full-f0小输入的adapter2秒超时 | 原owner超时、cleanup complete及ECHILD；空流和父entry计数0不证明机器目标未进入。分离启动、前置检查与执行成本，保持原资格边界。 |
 | 新源码的active/historical oracle身份 | 旧7db后继Source12结果保留；新方法已重绑实际f633，38必需源pin和9431文件候选树已核，默认禁用稿自己的Source12与27原文件已核。五开关启用为f08b后，正式Source12步骤metadata成功，compile／owned步骤exit1，具体归档原因待读。须以fresh B3分别核活跃固定点和历史完整oracle，再取得自己的Native资格。 |
 | 固定源码配对MCP与完整f0 | d835自己的正式Rust门已通过；MCP及完整f0仍需固定源码、fresh代际、两输入与原2／20／180+3秒条件自己的实际结果。 |
 | 完整宿主退役、实现证明、NDU净收益与逐设备交付 | 每个职责与目标分别取得真实调用、故障对照、精化证明或同条件性能结果；保留公开边界。 |
 
-已请求68个不同作业的原日志，同一原日志不重复请求。失败、后继修改和不同源码的成功分别保留。完整语言判断、Agent分工、NDU、安全、性能与平台矩阵见 [V38报告](audit/HIA_ARCHITECTURE_DECISIONS_V38_ZH.md)。
+日志台账现跟踪 73 个不同作业、74 次工具请求。仅 CI71 有经明确授权的唯一只读重试，两次均 Transport closed、没有原日志正文；不称台账所有原日志均已成功读取，也没有据此重跑资格。失败、后继修改和不同源码成功分别保留。完整语言判断、Agent 分工、NDU、安全、性能与平台矩阵见 [V38 报告](audit/HIA_ARCHITECTURE_DECISIONS_V38_ZH.md)。

@@ -1,0 +1,542 @@
+{
+  "schema": "hepta.runtime.official-source-projection-independent-peer.v1",
+  "reviewer": "backend_selfhost_audit",
+  "status": "NO_CONFIRMED_STATIC_BLOCKER_IN_REVIEWED_SCOPE",
+  "scope": "Independent source-only review of the frozen method and disabled plan. No activation, AST execution, Source tests, official projection, Rust, Native, h, Actions requests or ref writes.",
+  "input_pins": [
+    {
+      "role": "method",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 49289,
+      "sha256": "9c88502014989edda48b25fd560bc68264b08658bcc22f47db1b79fed7bf59ec",
+      "git_blob": "b15ec01b5f92c6dec9c380074fbf4b3c9f8298b1"
+    },
+    {
+      "role": "disabled_plan",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 11027,
+      "sha256": "2de6914e83e57846f211fbcb0155be6c309432736b28616b615452b9a822db9a",
+      "git_blob": "aef975a5a04bbddeed8e5f80f3d29ab026d87097"
+    },
+    {
+      "role": "complete_candidate_map",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 2044620,
+      "sha256": "4a4e6e0875d84f04a69c3ff8f9e32143b5773eeb68e7441ece971ecd23a2f67b",
+      "git_blob": "174019205363f8d043b4ce1d55fbeb6288da9ca7"
+    },
+    {
+      "role": "baseline_ledger",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 792075,
+      "sha256": "81d8646472583a8434a7915bc079c511ca4bfa5fd6faac8dc8fffecaa43f64e9",
+      "git_blob": "51f6f93d0fec330d51d77958cb0f818e8833caa1"
+    },
+    {
+      "role": "official_rea_generator",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 35925,
+      "sha256": "3e6ccb06e7a41f39e7a5ce1d27adff62e37fc3302ee585f514de350d7113478a",
+      "git_blob": "de03a8cde67595b6f99c505c01540b61da6cf052"
+    },
+    {
+      "role": "official_family_generator",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 4881,
+      "sha256": "9b15904a2e9b7848505b1d5b985d3a2098a17ed96484ecf6ae575fbfec68ec37",
+      "git_blob": "23cebd30c1dc598d48ca818f5ffaef4f1f5ae36b"
+    },
+    {
+      "role": "official_contract_module",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 4903,
+      "sha256": "b94224b8f5d0b922a534a98d9234c6ba5ba7cc030b01a284813f468f512fa560",
+      "git_blob": "f44a5233e12816c0b641da080f947d7225dff0e1"
+    },
+    {
+      "role": "catalog_test_module",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 6407,
+      "sha256": "6ce846df783a10bd43727b7489bdd9adfb08ec65ce3c9749771d70341743bbff",
+      "git_blob": "17923180e9773b3854a963c6b5a42a952e95fcbc"
+    },
+    {
+      "role": "ledger_test_module",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 25766,
+      "sha256": "e3de52b9e725ecca0f4a7206de2869d60d60fbec1ade1432cbe51eccc11c568c",
+      "git_blob": "290d8c8b2287f2407fa1b81154e5973b2f67de42"
+    },
+    {
+      "role": "immutable_inputs",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 20897,
+      "sha256": "31b9fc41fd9e4a626072de0ea10446c25660eb347949270e40d6ce02b1abd119",
+      "git_blob": "44ece1a58ce1eafd8e0bdfda5c42c4265f36c03f"
+    },
+    {
+      "role": "mapped_after_server",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 201006,
+      "sha256": "3c22ebcb7d6f1c1ac0520279a523d560f3dd74c9bebb2f7193ba0cb36e584a97",
+      "git_blob": "53dede2b5d7ad5a6c0e89453bb052d0a095b75d7"
+    },
+    {
+      "role": "mapped_after_server_tests",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 57849,
+      "sha256": "0f1b54dae5be80d62c9057f10a4e3f2a12a34d2c293ba5ab33b3878eb3219191",
+      "git_blob": "7200147e523e006a42260cfa9fb5ba18ddced28a"
+    },
+    {
+      "role": "mapped_after_observation",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 10550,
+      "sha256": "ed23339a6ece386b3b58b2ac8a463dfe5715f4030087ea7664c0a3a48ccfe101",
+      "git_blob": "a4081a334e6a8c4a65a5204c0c3b4bd42a20c4d7"
+    },
+    {
+      "role": "author_index",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 7442,
+      "sha256": "1c9b9ac51b9eb5f2bf9ecad4c7aae92b3a99ee79acc9004cd77cd22cc9d781db",
+      "git_blob": "137c9b22d1b53fe422319e4eb5db69695637ae83"
+    },
+    {
+      "role": "author_bundle",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 165137,
+      "sha256": "c7f013e898e503b66d64c5209da3130268869f1167e5d2507416ae22addcb7c6",
+      "git_blob": "9eb09575c272947fd33d117a1ad89575448529d7"
+    },
+    {
+      "role": "dependency_inventory",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 66131,
+      "sha256": "9f046bee0ee35577332d79af645d8f0d2e8b7d8a90b2b3fd280a27b3e86faef9",
+      "git_blob": "43457d196cb4d4af56e089b59bf22e99a7cee95f"
+    },
+    {
+      "role": "author_explanation",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 7698,
+      "sha256": "a6c12efff0fac292eabae7f2b469e16449e48a5268469a38d73660530554d9de",
+      "git_blob": "6776580d58b13a305647bc138a00d1e98757dbde"
+    },
+    {
+      "role": "original_supervisor",
+      "repository": "TrillionniumFoundation/Hepta",
+      "bytes": 22229,
+      "sha256": "cd43a7b861f5c57138716d5d3183b39251c2aeb1d516a48a41ea202127b0c3b3",
+      "git_blob": "b28665cdbfe9400d584bc2542b9452a42ad9ec29"
+    },
+    {
+      "role": "projection_precedent_readme",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 4892,
+      "sha256": "d0f416d6b34643d2b127bd66ad024b355d83e03da32cf8b406fa79a0c1b7d17d",
+      "git_blob": "9e56be21bdc5b069eedb71426caee63ab3402247"
+    },
+    {
+      "role": "projection_precedent_receipt",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 11566,
+      "sha256": "099dd0b122c21593c2a76d3a8246e711cd97e54ee9f2c19051fcb6f1efd838aa",
+      "git_blob": "0456e8d473d4659af134d0b64f580b59c84b8d6d"
+    }
+  ],
+  "patch": {
+    "bytes": 61725,
+    "sha256": "59c83a21039b9bb6ffedef7b0020d9f86727dd579cfc3a7a043e1c35f507c518",
+    "git_blob": "95aaca61830254b0bf4e5636e2af4f9bb406c534",
+    "files": 2,
+    "hunks": 2
+  },
+  "exact_new_file_replay": [
+    {
+      "path": "runtime_hia_rea_source_projection_a6095.py",
+      "hunks": 1,
+      "forward": true,
+      "inverse_deletes_exact_full_after": true,
+      "pin": {
+        "bytes": 49289,
+        "sha256": "9c88502014989edda48b25fd560bc68264b08658bcc22f47db1b79fed7bf59ec",
+        "git_blob": "b15ec01b5f92c6dec9c380074fbf4b3c9f8298b1"
+      }
+    },
+    {
+      "path": "runtime_hia_rea_source_projection_plan_a6095.json",
+      "hunks": 1,
+      "forward": true,
+      "inverse_deletes_exact_full_after": true,
+      "pin": {
+        "bytes": 11027,
+        "sha256": "2de6914e83e57846f211fbcb0155be6c309432736b28616b615452b9a822db9a",
+        "git_blob": "aef975a5a04bbddeed8e5f80f3d29ab026d87097"
+      }
+    }
+  ],
+  "candidate_identity": {
+    "source_map_pin": {
+      "bytes": 2044620,
+      "sha256": "4a4e6e0875d84f04a69c3ff8f9e32143b5773eeb68e7441ece971ecd23a2f67b",
+      "git_blob": "174019205363f8d043b4ce1d55fbeb6288da9ca7"
+    },
+    "full_tree": "f9779254d34770a8fdfbf5e93ef5553f1a63896b",
+    "file_count": 9601,
+    "total_bytes": 404072351,
+    "max_file_bytes": 5892366,
+    "modes": [
+      "100644",
+      "100755"
+    ],
+    "component_tree": "b604318b94799acd3abc7ae193e564f226fbf075",
+    "component_files": [
+      {
+        "path": "runtime_hia_rea_source_projection_a6095.py",
+        "mode": "100644",
+        "bytes": 49289,
+        "sha256": "9c88502014989edda48b25fd560bc68264b08658bcc22f47db1b79fed7bf59ec",
+        "git_blob": "b15ec01b5f92c6dec9c380074fbf4b3c9f8298b1"
+      },
+      {
+        "path": "runtime_hia_rea_source_projection_plan_a6095.json",
+        "mode": "100644",
+        "bytes": 11027,
+        "sha256": "2de6914e83e57846f211fbcb0155be6c309432736b28616b615452b9a822db9a",
+        "git_blob": "aef975a5a04bbddeed8e5f80f3d29ab026d87097"
+      }
+    ],
+    "required": [
+      {
+        "path": "scripts/rea_compatibility_ledger.py",
+        "git_blob": "de03a8cde67595b6f99c505c01540b61da6cf052",
+        "bytes": 35925
+      },
+      {
+        "path": "docs/rea-native/compatibility/REA_6_8_0_INPUTS.json",
+        "git_blob": "44ece1a58ce1eafd8e0bdfda5c42c4265f36c03f",
+        "bytes": 20897
+      },
+      {
+        "path": "docs/rea-native/PUBLISHED_6_8_0_ORACLE.json",
+        "git_blob": "d8d4f2609d7821882ef769c9dd0861bec8c064f6",
+        "bytes": 1760
+      },
+      {
+        "path": "docs/rea-native/compatibility/REA_6_8_0_CAPABILITY_MAP.json",
+        "git_blob": "9a8f2b679a2330967838f230af425baf88bc518b",
+        "bytes": 157520
+      },
+      {
+        "path": "docs/rea-native/compatibility/REA_6_8_0_ENVIRONMENT.json",
+        "git_blob": "92a68922ba2689d084c33e32f9e6a7164a494455",
+        "bytes": 70207
+      },
+      {
+        "path": "scripts/rea_dependency_probe.py",
+        "git_blob": "4b980c45aec331780957417cc0dbd88ffa6c0f22",
+        "bytes": 5104
+      },
+      {
+        "path": "deploy/hia_mcp_catalog.py",
+        "git_blob": "23cebd30c1dc598d48ca818f5ffaef4f1f5ae36b",
+        "bytes": 4881
+      },
+      {
+        "path": "deploy/mcp_tool_contract.py",
+        "git_blob": "f44a5233e12816c0b641da080f947d7225dff0e1",
+        "bytes": 4903
+      },
+      {
+        "path": "tests/hia_mcp_catalog_tests.py",
+        "git_blob": "17923180e9773b3854a963c6b5a42a952e95fcbc",
+        "bytes": 6407
+      },
+      {
+        "path": "tests/rea_compatibility_ledger_tests.py",
+        "git_blob": "290d8c8b2287f2407fa1b81154e5973b2f67de42",
+        "bytes": 25766
+      },
+      {
+        "path": "src/mcp/hia_tool_catalog.json",
+        "git_blob": "4b1902705afcbc4ccb2cc0891d1c1ebe4cc046ff",
+        "bytes": 522325
+      }
+    ],
+    "changes": [
+      {
+        "path": "src/mcp/server.rs",
+        "before": {
+          "path": "src/mcp/server.rs",
+          "sha256": "6a1af4e74de925a072ab6138df832af24241e9ddb9a620f6f8fb7ccaca1ee3e4",
+          "bytes": 198546
+        },
+        "after": {
+          "path": "src/mcp/server.rs",
+          "mode": "100644",
+          "git_blob": "53dede2b5d7ad5a6c0e89453bb052d0a095b75d7",
+          "bytes": 201006
+        }
+      },
+      {
+        "path": "src/mcp/server_tests.rs",
+        "before": {
+          "path": "src/mcp/server_tests.rs",
+          "sha256": "9db59006c449468aafeceaace17d0552c361e47862697a1f28e1442115464c7c",
+          "bytes": 53453
+        },
+        "after": {
+          "path": "src/mcp/server_tests.rs",
+          "mode": "100644",
+          "git_blob": "7200147e523e006a42260cfa9fb5ba18ddced28a",
+          "bytes": 57849
+        }
+      },
+      {
+        "path": "src/native_observation.rs",
+        "before": {
+          "path": "src/native_observation.rs",
+          "sha256": "a64c16b0555df11e2443081c6bf3e5e7b428d06067d714f270ecf081416d8bb7",
+          "bytes": 10386
+        },
+        "after": {
+          "path": "src/native_observation.rs",
+          "mode": "100644",
+          "git_blob": "a4081a334e6a8c4a65a5204c0c3b4bd42a20c4d7",
+          "bytes": 10550
+        }
+      }
+    ],
+    "baseline_summary": {
+      "published_tools": 229,
+      "families": 18,
+      "native_interfaces": 37,
+      "implementation_counts": {
+        "absent": 187,
+        "partial_operation": 23,
+        "related_facility": 19
+      },
+      "qualified_tools": 0,
+      "open_tools": 229,
+      "by_family": {
+        "direct": {
+          "upstream_tools": 41,
+          "qualified_tools": 0
+        },
+        "enhanced": {
+          "upstream_tools": 15,
+          "qualified_tools": 0
+        },
+        "native": {
+          "upstream_tools": 32,
+          "qualified_tools": 0
+        },
+        "artifact": {
+          "upstream_tools": 23,
+          "qualified_tools": 0
+        },
+        "managed": {
+          "upstream_tools": 7,
+          "qualified_tools": 0
+        },
+        "firmware": {
+          "upstream_tools": 2,
+          "qualified_tools": 0
+        },
+        "android": {
+          "upstream_tools": 5,
+          "qualified_tools": 0
+        },
+        "pcap": {
+          "upstream_tools": 2,
+          "qualified_tools": 0
+        },
+        "flutter": {
+          "upstream_tools": 2,
+          "qualified_tools": 0
+        },
+        "frida": {
+          "upstream_tools": 9,
+          "qualified_tools": 0
+        },
+        "apktool": {
+          "upstream_tools": 2,
+          "qualified_tools": 0
+        },
+        "jeb": {
+          "upstream_tools": 4,
+          "qualified_tools": 0
+        },
+        "adb": {
+          "upstream_tools": 24,
+          "qualified_tools": 0
+        },
+        "browser": {
+          "upstream_tools": 12,
+          "qualified_tools": 0
+        },
+        "electron": {
+          "upstream_tools": 6,
+          "qualified_tools": 0
+        },
+        "javascript-runtime": {
+          "upstream_tools": 2,
+          "qualified_tools": 0
+        },
+        "application": {
+          "upstream_tools": 18,
+          "qualified_tools": 0
+        },
+        "session": {
+          "upstream_tools": 23,
+          "qualified_tools": 0
+        }
+      }
+    },
+    "mapped_source_count": 373,
+    "mapped_sources_present": true,
+    "qualification_index_present": false
+  },
+  "method_plan_snapshot_facts": {
+    "immutable_fields": [
+      "upstream_tool",
+      "catalog_index",
+      "family",
+      "source_contract_paths",
+      "schema_fingerprints",
+      "upstream_annotations"
+    ],
+    "rows": 229,
+    "catalog_snapshot_sha256": "1997c90ca7c68bbaa89803b2c9b57299df8418b3212a97da0a2c2058e99e2815",
+    "expected_plan_matches_closed_disabled_plan": true,
+    "enabled": false,
+    "public_qualification_statuses": [
+      "OPEN"
+    ],
+    "qualified": 0,
+    "all_passed_gate_lists_empty": true
+  },
+  "inherited_supervision": {
+    "original_repository": "TrillionniumFoundation/Hepta",
+    "original": {
+      "bytes": 22229,
+      "sha256": "cd43a7b861f5c57138716d5d3183b39251c2aeb1d516a48a41ea202127b0c3b3",
+      "git_blob": "b28665cdbfe9400d584bc2542b9452a42ad9ec29"
+    },
+    "unchanged_functions": [
+      "pin",
+      "wire",
+      "save",
+      "platform_precheck",
+      "observe_leader",
+      "signal_original_group",
+      "cleanup_original_group",
+      "stream_observation",
+      "run_phase",
+      "read_stable",
+      "read_pinned"
+    ],
+    "count": 11,
+    "comparison": "Complete top-level function bodies, with only trailing blank lines normalized, matched byte for byte; bundle's per-function pins independently matched."
+  },
+  "findings": [
+    {
+      "topic": "Official family generation",
+      "conclusion": "Calls the pinned family module's original main with --output, then independently freezes and runs original ToolContract integrity checks. The complete written family contract must retain its baseline pin; no nonexistent --check mode or handwritten generated fields."
+    },
+    {
+      "topic": "Repository-pinned REA projection",
+      "conclusion": "Calls the actual original published_pin, snapshot_rows, assemble_ledger, write_json and check_mapping. assemble_ledger explicitly permits repository-pinned snapshots. The six-field original snapshot digest was independently recomputed from all 229 retained rows and matches immutable INPUTS. This is source projection, not raw-input authentication."
+    },
+    {
+      "topic": "Exactly three source records",
+      "conclusion": "All 373 baseline paths exist in the complete candidate map. Each prescribed before record joins the original ledger's path/size/SHA; each after joins the full Git map and independently fetched complete after body. The method compares all tool/qualification rows, all other top-level fields, all runtime fields outside source_files/source_manifest_sha256, the full source path set, exact three changed records, and fixed counts."
+    },
+    {
+      "topic": "Qualification preservation",
+      "conclusion": "The original ledger has 229 OPEN rows, zero qualified tools and empty passed_gates throughout. The method forbids the optional qualification index and retains complete row identity. It prints/records NOT_REVERIFIED and does not call live probes or authenticate retained upstream raw catalogs."
+    },
+    {
+      "topic": "Mapping versus strict parity",
+      "conclusion": "Original main(check-mapping) must return exact Python int 0; original main(check-mapping --require-parity) must return exact int 3. These are in-process official function returns inside an otherwise successful Source child, not a failed child being relabeled. Strict parity remains OPEN."
+    },
+    {
+      "topic": "Two complete rounds",
+      "conclusion": "Two fresh child phases call the unchanged official methods. Each saves complete ledger and family bodies; parent compares both full source maps and both complete derived bodies. Only ledger is expected to change; family stays identical. Source40 and final full map/tool/control rereads must then preserve the accepted result."
+    },
+    {
+      "topic": "Source40 definitions",
+      "conclusion": "Read both complete actual test modules. Lexical class/method inventory matches all 40 exact plan IDs, 11 catalog plus 29 ledger, with no duplicate. Tests exercise original source-only snapshot/mapping semantics and synthetic local raw/cache/ZIP negative controls, not historical raw reauthentication. They do not require a target subprocess; source child has forbidden-effect auditing. Their future actual unittest output, no skips, return status and full stderr IDs are separately required."
+    },
+    {
+      "topic": "Boundaries and exceptional cleanup",
+      "conclusion": "The inherited pre-Popen platform/default SIGCHLD gates, WNOWAIT child relation and PGID/SID checks, destructive signals before reap, and exceptional finally cleanup are preserved. Three 60-second phases share whole 300/post-reserve 30 seconds, cleanup 3 seconds, 4 MiB streams; source file 16 MiB and map 4 MiB limits remain. The largest mapped source is 5892366 bytes. The method explicitly does not claim subreaper/ECHILD or escaped-descendant custody."
+    },
+    {
+      "topic": "Final acceptance",
+      "conclusion": "Final full map equals after-controls map; tools, method, plan, map and required sources are reread. Success cannot survive a final drift check failure. Saving, printing and final flushing stay within the original deadline. Actual outer termination remains necessary future evidence; no source-only review can certify that execution result."
+    }
+  ],
+  "original_source_test_ids": [
+    "hia_mcp_catalog_tests.ContractIndexTests.test_contract_count_requires_integer_type",
+    "hia_mcp_catalog_tests.ContractIndexTests.test_independent_equal_typed_index_remains_valid",
+    "hia_mcp_catalog_tests.ContractIndexTests.test_independent_index_boolean_number_aliases_are_rejected",
+    "hia_mcp_catalog_tests.HiaCatalogTests.test_all_operation_hints_require_the_original_boolean_type",
+    "hia_mcp_catalog_tests.HiaCatalogTests.test_complete_catalog_without_cursor_preserves_supported_capture_shapes",
+    "hia_mcp_catalog_tests.HiaCatalogTests.test_complete_registered_catalog_and_frozen_contract_still_match",
+    "hia_mcp_catalog_tests.HiaCatalogTests.test_malformed_definitions_and_annotations_fail_as_contract_errors",
+    "hia_mcp_catalog_tests.HiaCatalogTests.test_missing_duplicate_or_additional_hia_routes_are_rejected",
+    "hia_mcp_catalog_tests.HiaCatalogTests.test_nested_schema_number_cannot_be_replaced_with_boolean",
+    "hia_mcp_catalog_tests.HiaCatalogTests.test_nonterminal_catalog_page_is_not_a_complete_registration",
+    "hia_mcp_catalog_tests.HiaCatalogTests.test_schema_boolean_cannot_be_replaced_with_equal_python_integer",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_authenticated_catalog_requires_both_independent_profiles",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_auxiliary_cli_is_separate_from_published_tool_count_and_detects_drift",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_catalog_compaction_preserves_string_and_number_tokens",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_discovery_cannot_be_used_as_provider_qualification",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_duplicate_json_members_are_not_silently_overwritten",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_handwritten_pass_is_refused_in_interfaces_auxiliary_and_gate_declarations",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_having_no_external_dependencies_does_not_close_code_or_differential_blockers",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_malformed_catalog_is_not_hashed_as_valid",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_mapping_cannot_declare_a_passed_qualification",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_mapping_cannot_invent_an_upstream_tool_or_native_handler",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_mapping_cannot_rename_partial_to_equivalent",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_nonfinite_constants_are_refused",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_binds_immutable_snapshot_beyond_name_digest",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_binds_observation_and_probe_bytes",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_cannot_hide_cli_coverage_by_emptying_auxiliary_map",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_detects_stale_source_bytes_and_unmapped_handlers",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_needs_no_cache_network_process_or_current_git_head",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_rejects_count_name_order_and_index_drift",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_rejects_row_and_summary_fake_qualification",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_reprojects_mapping_even_if_mapping_digest_is_updated",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_retains_strict_parity_gate_and_rejects_cache_argument",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_operation_candidate_is_not_a_qualification_without_receipts",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_optional_empty_index_preserves_inventory_and_fake_pass_is_rejected",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_raw_pin_update_cannot_hide_wrong_catalog_semantic_digest",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_reference_byte_tamper_is_refused_before_classification",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_relative_paths_and_symlink_escapes_are_refused",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_restore_rejects_duplicate_zip_members_without_network",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_runtime_inventory_detects_added_and_deleted_native_handlers",
+    "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_unknown_mapping_gate_is_refused"
+  ],
+  "execution": {
+    "javascript_identity_and_text_analysis": true,
+    "python_ast": false,
+    "source_controls": 0,
+    "official_generations": 0,
+    "rust": 0,
+    "native": 0,
+    "h": 0,
+    "actions_requests": 0,
+    "ref_writes": 0
+  },
+  "limitations": [
+    "Not a full semantic re-review of the three Rust source bodies; those complete afters were fetched only to authenticate prescribed projection records.",
+    "No full 9601-file source materialization, no 73-dependency body reauthentication and no official generator execution in this peer. The full Git map was rebuilt; relevant methods/test sources/ledger/inputs and prescribed three afters were read independently.",
+    "The dependency inventory and historic r4 evidence describe their own earlier source scope; no old execution result is transferred.",
+    "Unit tests may read synthetic raw fixture bytes. historical_raw_inputs_read=0 denotes absence of the external historical raw-reference authentication route, not absence of ordinary source-map reads.",
+    "Hosted workflow authoring is a separate next task and is not reviewed or activated by this receipt.",
+    "The previous Source15 workflow peer missed a GitHub job-env runner context restriction. Root observed run49407795238 with no jobs/check_runs and zero Source execution and owns its minimal fix; that failure is not hidden or recast as this projection method's execution."
+  ]
+}

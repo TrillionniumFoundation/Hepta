@@ -1,0 +1,34 @@
+{
+  "schema": "hia.audit.checked-data-hosted-workflow.static-peer-addendum.v1",
+  "prior_peer": {
+    "bytes": 7831,
+    "sha256": "93d23078e03c9e627f83172fc744699cbdbbcb63c7fd2753a68bc87c12f584e6",
+    "git_blob": "5ee751da69268bf95933feb249331eb2eaf6e5a3"
+  },
+  "status": "CONFIRMED_WORKFLOW_CONTEXT_DEFECT_MISSED_BY_PRIOR_STATIC_PEER",
+  "reported_by": [
+    "Root",
+    "Backend"
+  ],
+  "affected_workflow": {
+    "bytes": 13216,
+    "sha256": "7df3649ec9f5465770ce0ba66c0480de6755c1f70651d2cebb9267db018dfd73",
+    "git_blob": "9520d8c1e1b5caeea3deee65bedaa4bdcd96be99"
+  },
+  "exact_defect": "jobs.checked-data-source.env.TASK_ROOT uses runner.temp, which is not allowed in this job-level expression context.",
+  "actual_reported_run": 49407795238,
+  "actual_reported_result": {
+    "jobs": [],
+    "check_runs": [],
+    "Source_executions": 0
+  },
+  "cause_scope": "Workflow admission before runner dispatch. This does not invalidate the existing Source method but does prevent this workflow from reaching it.",
+  "correction_owner": "Root",
+  "required_correction": "Calculate TASK_ROOT from shell RUNNER_TEMP in the first run step and append its exact value to GITHUB_ENV; keep all methods, controls and product budgets unchanged.",
+  "reviewer_boundary": "Prior peer was text/static only and did not validate GitHub expression-context admission. Its no-confirmed-blocker conclusion is superseded on this precise point.",
+  "own_CI68_author_draft_corrected_before_publication": true,
+  "own_CI68_actions_runs": 0,
+  "own_CI68_Source_runs": 0,
+  "actions_originals_requested": 0,
+  "refs_written": 0
+}

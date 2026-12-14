@@ -1,0 +1,211 @@
+{
+  "schema": "hia.audit.ci68-archive-reader.independent-static-peer.v1",
+  "status": "NO_CONFIRMED_STATIC_BLOCKER_IN_ASSIGNED_SCOPE",
+  "scope": "Three fixed new files: credential/redirect boundary, archive/text bounds, framing, failure evidence, workflow sequencing and disabled activation.",
+  "input_index": {
+    "bytes": 4280,
+    "sha256": "6de8d841fe5bc09843778b7f69ac748e47cb4021e4353954237d33c3cc62b9f4",
+    "git_blob": "903ea7cff4f19c5d4524d933038ca087545af7ad"
+  },
+  "input_bundle": {
+    "bytes": 113267,
+    "sha256": "7a014d83726a30c5c5e4c766bdb23f20ec488a811cde255c6fab691f90d0ea51",
+    "git_blob": "4f06343316105eb14dffbbba681d17e239d7b7cf"
+  },
+  "parent": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "commit": "afa46b43a4c305079911666f87dbf8f8729a525f",
+    "tree": "2e0847051b89ea662940f0f2d631af7d5e7f952f"
+  },
+  "files": [
+    {
+      "path": ".github/scripts/hia_ci68_artifact_read_a6095.py",
+      "bytes": 33899,
+      "sha256": "06fe98d9aede9a48a52038f60f9966ba0ee9818a30e545572de6af488a5c2ccf",
+      "git_blob": "8a1de06846a1d10844028ddb65bda2146f791a0f",
+      "independent_full_get": true
+    },
+    {
+      "path": ".github/scripts/hia_ci68_artifact_read_a6095_plan.json",
+      "bytes": 1945,
+      "sha256": "435ff882ecb25bbaa3391eeeed41618058ac31ece1783e06e76258a9f4198076",
+      "git_blob": "44ef4c7897497dcd7682ab000bf5fea695cdde1b",
+      "independent_full_get": true
+    },
+    {
+      "path": ".github/workflows/hia-ci68-artifact-read-a6095.yml",
+      "bytes": 7480,
+      "sha256": "ecb339a8a4010652fc849b2a4a27fb3d56afed7c80be5f1013ec3e7950796b52",
+      "git_blob": "86d2f9d1ed6ba7cc3846bb272165463dab86e898",
+      "independent_full_get": true
+    }
+  ],
+  "strict_patch": {
+    "bytes": 45129,
+    "sha256": "bc83370966d544821c0f12a86e9ab2e5c294d77c5dbd6b5a8deab07e105eaa56",
+    "git_blob": "3b89a5fb0d03498091d768e35233ad5fafbff818",
+    "independent_forward_reverse": [
+      {
+        "path": ".github/scripts/hia_ci68_artifact_read_a6095.py",
+        "hunks": 1,
+        "lines": 649,
+        "forward_exact": true,
+        "reverse_exact_empty": true,
+        "pin": {
+          "bytes": 33899,
+          "sha256": "06fe98d9aede9a48a52038f60f9966ba0ee9818a30e545572de6af488a5c2ccf",
+          "git_blob": "8a1de06846a1d10844028ddb65bda2146f791a0f"
+        }
+      },
+      {
+        "path": ".github/scripts/hia_ci68_artifact_read_a6095_plan.json",
+        "hunks": 1,
+        "lines": 57,
+        "forward_exact": true,
+        "reverse_exact_empty": true,
+        "pin": {
+          "bytes": 1945,
+          "sha256": "435ff882ecb25bbaa3391eeeed41618058ac31ece1783e06e76258a9f4198076",
+          "git_blob": "44ef4c7897497dcd7682ab000bf5fea695cdde1b"
+        }
+      },
+      {
+        "path": ".github/workflows/hia-ci68-artifact-read-a6095.yml",
+        "hunks": 1,
+        "lines": 149,
+        "forward_exact": true,
+        "reverse_exact_empty": true,
+        "pin": {
+          "bytes": 7480,
+          "sha256": "ecb339a8a4010652fc849b2a4a27fb3d56afed7c80be5f1013ec3e7950796b52",
+          "git_blob": "86d2f9d1ed6ba7cc3846bb272165463dab86e898"
+        }
+      }
+    ]
+  },
+  "closed_plan": {
+    "exact_semantic_equal": true,
+    "disabled": true,
+    "source_controls_untouched_on_plan_activation": true
+  },
+  "checks": [
+    {
+      "name": "credential_boundary",
+      "locations": "method150–169,177–242,592–599,624–648",
+      "finding": "Only the fixed API URL receives Authorization. ProxyHandler({}) disables ambient proxies; NoRedirect prevents automatic following. The HTTPS Location uses a distinct Request/opener without Authorization/Cookie. Token is step-scoped, removed from os.environ, and absent from argv/state/exception text. No retries or additional metadata/log calls."
+    },
+    {
+      "name": "transport_attempt_identity",
+      "locations": "plan transfer; method178–204; workflow reader step",
+      "finding": "One fixed artifact API attempt and one Location attempt; status 302 then 200; fixed byte count/SHA; explicit independent second cross-host read. Earlier h UNKNOWN is preserved and qualification is not replayed."
+    },
+    {
+      "name": "archive_before_members",
+      "locations": "method205–242,311–344",
+      "finding": "Create-only partial; exact streamed size/SHA precedes original.zip. Same-FD on-disk rehash precedes ZipFile/infolist/member reads. Regular, single-link, non-group-writable file with before/after full stat identity. Complete central-directory projection saved before selected body reads."
+    },
+    {
+      "name": "directory_selection",
+      "locations": "method245–296,345–398",
+      "finding": "2221 exact entries, unique canonical bounded names; 62 fixed priority names plus closed prefix/suffix categories. No extract/extractall/testzip/product import/subprocess. At most512 body attempts, each declared<=6MiB; encryption/link/unsupported compression explicitly unread. Complete read, CRC and strict UTF-8 precede acceptance."
+    },
+    {
+      "name": "budget_dedup",
+      "locations": "method299–308,383–435",
+      "finding": "At most6MiB accepted unique originals; duplicate SHA also requires identical complete bytes. Directory and selected manifests each<=2MiB. Count/size/text/compression/read/unique-budget restrictions and missing names explicit. Other bodies NOT_READ; no all-member CRC claim."
+    },
+    {
+      "name": "secret_outputs",
+      "locations": "method341–342,385–387,426–429,624–648",
+      "finding": "Exact current token/Location bytes screened from manifests and selected text. Exceptions use only fixed codes/class names. Original private paths may remain in retained evidence, so later public Git use needs projection."
+    },
+    {
+      "name": "framing",
+      "locations": "method438–461,611–623",
+      "finding": "emit_blocks body matches prior c03e logger exactly; same PREFIX/BLOCK_CHARS. Full size/SHA/Git pin and ordered 4096-character base64 chunks, including empty bodies. Final END and deadline checks after flush/END/result save prevent late successful acceptance."
+    },
+    {
+      "name": "failure",
+      "locations": "method624–648; workflow pipeline/always",
+      "finding": "Original ZIP/partial data, manifests, partial bodies and streams retained. Shell records reader and tee status separately. Always steps recheck source/controller and upload capture. No ECHILD or escaped-descendant custody claim."
+    },
+    {
+      "name": "workflow",
+      "locations": "workflow first run/checkout/freeze/controls/reader/recheck/upload",
+      "finding": "TASK_ROOT comes from shell RUNNER_TEMP plus GITHUB_ENV, not runner at job.env. Read-only contents/actions; exact github.sha/workflow_sha, sole afa parent, branch/event/attempt1, clean checkout, persist-credentials:false. Source6 success precedes network access."
+    },
+    {
+      "name": "disabled_activation",
+      "locations": "job.if; plan.enabled; method567–573",
+      "finding": "Workflow and plan both false. Closed canonical plan comparison requires explicit active plan. Root must change two booleans and all 3 plan-SHA literals; reader source/CONTRACT remain unchanged. No qualification status is issued."
+    }
+  ],
+  "emitter": {
+    "equal": true,
+    "body_pin": {
+      "bytes": 1070,
+      "sha256": "20672c10d74ef9d2a595ba66fdd7aaacd1caa1a3ff7941b877ab1b3b8bea6836",
+      "git_blob": "9a7484deaaba9722b6113fdc3a15d46316d3821d"
+    },
+    "origin": {
+      "bytes": 13569,
+      "sha256": "97ffcce51c455b65f0870646604bba3583a7b9b751ee293ce4e2736687bdd28d",
+      "git_blob": "c03e1ae149605e8d2320c96cfa4aca927a2cc5ce"
+    }
+  },
+  "source_controls": {
+    "definitions": [
+      "test_fixed_disabled_plan_has_one_archive_and_second_transport_identity",
+      "test_normal_zip_directory_retains_all_entries_and_exact_text",
+      "test_deduplicated_complete_bodies_use_one_byte_budget",
+      "test_api_and_location_requests_have_separate_headers",
+      "test_selected_text_names_exclude_source_and_machine_images",
+      "test_protocol_chunks_reconstruct_complete_bytes_including_empty_body"
+    ],
+    "expected": 6,
+    "executed_by_author": 0,
+    "executed_by_reviewer": 0
+  },
+  "bounds": {
+    "cooperative_reader_seconds": 180,
+    "http_inactivity_seconds": 20,
+    "outer_seconds": 210,
+    "outer_kill_after_seconds": 3,
+    "step_minutes": 4,
+    "job_minutes": 10,
+    "Source_seconds": 30,
+    "Source_cleanup_seconds": 3,
+    "accepted_unique_text_bytes": 6291456,
+    "per_text_declared_bytes": 6291456,
+    "per_manifest_bytes": 2097152,
+    "selected_read_count": 512,
+    "expected_entries": 2221
+  },
+  "interpretation": [
+    "The 6 MiB total bounds accepted unique bytes, not cumulative attempted decompression; at most 512 bodies each<=6MiB may be inspected, within cooperative/outer bounds.",
+    "Complete-selection status covers existing selected members. Missing exact names stay explicit; neither file existence nor execution of a missing original phase is inferred.",
+    "seconds is consumed budget clamped at180 after expiry, not uncapped outer wall-clock duration. Exact late elapsed time cannot be inferred from it.",
+    "180s is cooperative; blocking IO is not claimed cancellable exactly at180. Outer210+3 remains separate.",
+    "Only fully read selected members have CRC coverage. Complete ZIP SHA does not claim unread bodies were inflated.",
+    "Parent path absence and all 15 existing trigger checks are author-provided fixed-parent evidence, not freshly re-fetched in this narrow peer. Full product tree not recomputed.",
+    "No AST/YAML parser, Source, download, ZIP/ELF/image or target execution occurred. This is static source review."
+  ],
+  "prior_context_defect": {
+    "bytes": 1611,
+    "sha256": "0ec489cdedcbc84587d06511f07d47b11506efe0fa731ae9dd811de6d3a389fb",
+    "git_blob": "9bd00bb0d1e403a33219e8f109493b5538ab0b0b"
+  },
+  "activities": {
+    "git_blob_reads": true,
+    "pure_text_hash_patch_replay": true,
+    "python_AST": 0,
+    "YAML": 0,
+    "Source": 0,
+    "artifact_requests": 0,
+    "original_logs": 0,
+    "artifact_bytes_read": 0,
+    "native": 0,
+    "refs": 0
+  },
+  "conclusion": "Suitable for Root's separate byte-only activation review; original CI68 qualification and previous UNKNOWN unchanged."
+}

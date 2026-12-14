@@ -1,0 +1,38 @@
+{
+  "schema": "hia.audit.checked-data-hosted-dispatch-repair.v1",
+  "predecessor_commit": "d3cfbc27dd92ef89707ce1ec89d302dd8e484566",
+  "predecessor_tree": "9d6334fcf980ef51676eb197c63d710493b7359a",
+  "predecessor_run": {
+    "id": 49407795238,
+    "status": "completed",
+    "conclusion": "failure",
+    "jobs": [],
+    "check_runs": [],
+    "source_method_invocations": 0,
+    "Native_execution": false
+  },
+  "static_defect": "jobs.<job_id>.env used runner.temp, a context not allowed at that key by the GitHub Actions context availability table.",
+  "official_source": "https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#context-availability",
+  "provider_diagnostic_annotation_read": false,
+  "change": "Remove the invalid job-env expression; initialize the identical task path from RUNNER_TEMP in the first runner shell and persist it through GITHUB_ENV.",
+  "before": {
+    "bytes": 13215,
+    "sha256": "101edbaa3a7785f4466633cb82611656229f1164c55b6c5caaebbab8782192c1",
+    "git_blob": "521ae81f056e337cb432acffebc6e60902a78f17"
+  },
+  "after": {
+    "bytes": 13266,
+    "sha256": "9417a0ab931d7d5026763c683a05ccfecbfd1f61085794e2a6e2cc4e3b74c887",
+    "git_blob": "9490e3d65aa415506e7f3b36b9f7dff32fa83aaa"
+  },
+  "files_changed": 1,
+  "other_five_control_files_exact": true,
+  "method_plan_source_bounds_identical": true,
+  "source_method_predecessor_state": "NOT_STARTED",
+  "next_source_method_invocation_limit": 1,
+  "new_controller_tree": "b266535ab2e73a35175fc83a036c044154541a1f",
+  "new_full_file_count": 9600,
+  "new_full_bytes": 403415087,
+  "qualification_rerun": false,
+  "formal_whole_safety_or_native_claim": false
+}

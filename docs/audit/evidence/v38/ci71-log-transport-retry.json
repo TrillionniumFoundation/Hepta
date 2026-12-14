@@ -1,0 +1,22 @@
+{
+  "schema": "hia.audit.original-log-read-transport-retry.v1",
+  "ordinal": 71,
+  "repository": "TrillionniumFoundation/hepta-runtime",
+  "run_id": 49410969730,
+  "job_id": 152085835957,
+  "original_reservation": "973a5aa46738e892575f20eed5d72e763c8f017d",
+  "first_tool_attempt": {
+    "isError": true,
+    "returned_log_body": false,
+    "error": "Transport closed"
+  },
+  "decision": "Authorize one read-only retry of this same completed immutable job log after connector transport failure.",
+  "previous_single_attempt_practice_exception": true,
+  "reason": "The first tool invocation returned no original bytes. Retrieving a completed job log does not rerun the job, compiler qualification, artifact download or reader. Preserve both transport attempts and count them separately.",
+  "max_additional_tool_attempts": 1,
+  "original_jobs_reserved_total": 72,
+  "original_log_tool_attempts_after_retry": 73,
+  "qualification_attempts_added": 0,
+  "workflow_dispatches_added": 0,
+  "raw_log_body_reads_before_retry": 0
+}
