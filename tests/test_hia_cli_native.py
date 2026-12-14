@@ -169,11 +169,13 @@ class CliSourceTests(unittest.TestCase):
         from hepta.hia_agent_assembly import render_assembly
         from tools import generate_hia_cli_control as control
         from tools.hia_cli_control_phases import COMMANDS
+        from hepta.hia_agent_contract_profile import installed_contract_profile
         self.assertEqual((ROOT / control.ARGUMENT_SOURCE).read_text(),
                          render_assembly(control.document(argument_only=True)))
         self.assertEqual(control.FIELDS[19], "target_isa")
         self.assertEqual(control.CHOICES[5], ("object", "shared"))
-        self.assertEqual(control.DEFAULTS[4], "auto")
+        expected_backend = {"native-c703-v1": "auto", "agent-extended-v1": "native"}
+        self.assertEqual(control.DEFAULTS[4], expected_backend[installed_contract_profile()])
         self.assertEqual({number: COMMANDS[number] for number in (43, 44, 45)}, {
             43: "build_verified_kernel", 44: "build_aarch64_direct",
             45: "build_hosted_arm64_scalar"})
@@ -181,6 +183,55 @@ class CliSourceTests(unittest.TestCase):
             "auto": 0, "native": 0, "selfhost": 1, "aarch64-direct": 3,
             "macos-arm64-scalar-object-hosted": 4,
             "android-arm64-scalar-object-hosted": 5})
+
+    def test_target_help_metadata_uses_the_public_cli_contract(self):
+        from tools import generate_hia_cli_control as control
+        from tools import generate_hia_cli_format as formatter
+
+        def actual_target_help():
+            _, metadata, _ = formatter._metadata()
+            memory = {}
+            for node in ast.walk(ast.parse(metadata)):
+                if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+                        and node.func.id == "put"):
+                    continue
+                self.assertEqual(len(node.args), 3)
+                self.assertIsInstance(node.args[0], ast.Name)
+                self.assertEqual(node.args[0].id, "w")
+                at, value = (ast.literal_eval(item) for item in node.args[1:])
+                self.assertIs(type(at), int)
+                self.assertIs(type(value), int)
+                for offset, byte in enumerate(value.to_bytes(8, "little")):
+                    self.assertNotIn(at + offset, memory)
+                    memory[at + offset] = byte
+
+            def read16(at):
+                return int.from_bytes(bytes(memory[at + i] for i in range(2)), "little")
+
+            results = []
+            for profile_index in range(2):
+                # The original layouts are CPython 3.12 and 3.14; build is scope 9.
+                row = formatter.SYMBOLS["F_HELP_ROWS"] + (profile_index * 16 + 9) * 8
+                labels = read16(row)
+                target_rows = [
+                    formatter.SYMBOLS["F_HELP_LABELS"] + (labels + i) * 8
+                    for i in range(memory[row + 2])
+                    if memory[formatter.SYMBOLS["F_HELP_LABELS"] + (labels + i) * 8 + 2] == 6
+                ]
+                self.assertEqual(len(target_rows), 1)
+                literal_id = read16(target_rows[0] + 4)
+                descriptor = formatter.SYMBOLS["F_LITERAL_TABLE"] + literal_id * 4
+                start, size = read16(descriptor), read16(descriptor + 2)
+                results.append(bytes(memory[start + i] for i in range(size)).decode("ascii"))
+            return tuple(results)
+
+        self.assertEqual(control.BUILD_TARGET_HELP, cli.BUILD_TARGET_HELP)
+        self.assertEqual(actual_target_help(), (cli.BUILD_TARGET_HELP,) * 2)
+        marker = "target-help source-control marker"
+        self.assertNotEqual(marker, cli.BUILD_TARGET_HELP)
+        with patch.object(control, "BUILD_TARGET_HELP", marker):
+            self.assertEqual(actual_target_help(), (marker, marker))
+        self.assertEqual(control.BUILD_TARGET_HELP, cli.BUILD_TARGET_HELP)
 
     def test_matching_cold_build_rejects_before_output_creation(self):
         from tools.build_hia_cli_native import build
