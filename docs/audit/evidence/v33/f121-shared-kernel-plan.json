@@ -1,0 +1,808 @@
+{
+  "schema": "hepta.audit.general-resource-module-kernel-next-patch-plan.v1",
+  "status": "SOURCE_REVIEW_AND_IMPLEMENTATION_PLAN_ONLY",
+  "no_source_patch_authored": true,
+  "actual_basis": {
+    "commit": "b384d12ab74f4304d6a44ae7e1c4b704de4707f1",
+    "tree": "c3dad732bf1df159a4483d0f7fc57811a587ba8f",
+    "original_HIA": {
+      "path": "examples/hia_bootstrap/selfhost.hepta",
+      "git_blob": "87bcf08aeec70fb62379ad18ec1e7d7169167685",
+      "mode": "100644",
+      "sha256": "afe63724c1df9cd8aeccdac8909c345ce2fd589815a8aea563cec45e96773b76",
+      "size": 466227
+    }
+  },
+  "prior_precise_frontier": {
+    "git_blob": "d74cb14e4753f518c469690ffef8b24cc7519c76",
+    "index": "7ad6ce001f06c6ccf20c0233ee3266cc2788bd11"
+  },
+  "current_v3_review": {
+    "git_blob": "f06fb7771ae2fa080811d92a4de951e0ac15201b",
+    "candidate_tree": "f2cb071f888278bbf16abda7aa009737b6ade167",
+    "candidate_not_product_or_generated": true
+  },
+  "decision_zh": "下一片应以现有通用 selfhost 原语为唯一语义源，增加模块 frame/ABI 的薄适配和明确的能力策略。首先复用已有 parse_block、edge、check_graph 与 resource-origin 工作队列；不再复制 cfg_block/cfg_edge，再按单个 caller 增设不同 CFG 实现。旧 v1/v2/v3 入口、对象标记和拒绝范围保持冻结。通用模块后继仍是显式选择的新身份；尚不声称整套 Core 或所有资源模型闭合。",
+  "immutable_original_target": {
+    "totals": {
+      "functions": 10,
+      "blocks": 47,
+      "ops": 360,
+      "op_counts": {
+        "const": 114,
+        "call": 32,
+        "compare.eq": 14,
+        "bit.and": 12,
+        "int.cast": 61,
+        "buffer.store": 12,
+        "int.add.wrap": 43,
+        "int.shr.checked": 10,
+        "buffer.load": 19,
+        "int.shl.checked": 10,
+        "bit.or": 10,
+        "compare.ge": 2,
+        "compare.le": 2,
+        "bool.and": 2,
+        "bool.or": 3,
+        "select": 2,
+        "compare.ne": 2,
+        "compare.lt": 4,
+        "int.mul.wrap": 5,
+        "compare.gt": 1
+      },
+      "term_counts": {
+        "branch": 18,
+        "jump": 10,
+        "ret": 19
+      },
+      "backedges": [
+        {
+          "function": "f112",
+          "from": "b7",
+          "to": "b3",
+          "blocks": [
+            "b3",
+            "b4",
+            "b7"
+          ]
+        },
+        {
+          "function": "f113",
+          "from": "b10",
+          "to": "b3",
+          "blocks": [
+            "b3",
+            "b4",
+            "b6",
+            "b10"
+          ]
+        },
+        {
+          "function": "f121",
+          "from": "b19",
+          "to": "b5",
+          "blocks": [
+            "b5",
+            "b6",
+            "b9",
+            "b11",
+            "b12",
+            "b16",
+            "b17",
+            "b18",
+            "b19",
+            "b20",
+            "b21",
+            "b23"
+          ]
+        },
+        {
+          "function": "f121",
+          "from": "b23",
+          "to": "b17",
+          "blocks": [
+            "b17",
+            "b18",
+            "b20",
+            "b21",
+            "b23"
+          ]
+        }
+      ]
+    },
+    "functions": [
+      {
+        "name": "f35",
+        "ordered_parameters": [
+          {
+            "name": "v0",
+            "type": "mutbuf"
+          },
+          {
+            "name": "v1",
+            "type": "u64"
+          }
+        ],
+        "returns": [
+          "u64"
+        ],
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "blocks": 3,
+        "instructions": 11,
+        "max_block_parameters": 2,
+        "span": {
+          "first_line": 4648,
+          "last_line": 4666,
+          "byte_offset": 196451,
+          "bytes": 608,
+          "sha256": "d5babe4d820731b017f5479c0c0a7fb52fcac03c8de83d1d02f5cec8bc13ee6e"
+        }
+      },
+      {
+        "name": "f36",
+        "ordered_parameters": [
+          {
+            "name": "v0",
+            "type": "mutbuf"
+          },
+          {
+            "name": "v1",
+            "type": "u64"
+          },
+          {
+            "name": "v2",
+            "type": "u64"
+          }
+        ],
+        "returns": [
+          "u64"
+        ],
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "blocks": 1,
+        "instructions": 62,
+        "max_block_parameters": 3,
+        "span": {
+          "first_line": 4667,
+          "last_line": 4732,
+          "byte_offset": 197059,
+          "bytes": 2265,
+          "sha256": "89966ad4a14411c6deffc2fe32fba4941f3bb02ef4c8230d16ce79b1b656f606"
+        }
+      },
+      {
+        "name": "f37",
+        "ordered_parameters": [
+          {
+            "name": "v0",
+            "type": "mutbuf"
+          },
+          {
+            "name": "v1",
+            "type": "u64"
+          }
+        ],
+        "returns": [
+          "u64"
+        ],
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "blocks": 1,
+        "instructions": 59,
+        "max_block_parameters": 2,
+        "span": {
+          "first_line": 4733,
+          "last_line": 4795,
+          "byte_offset": 199324,
+          "bytes": 2170,
+          "sha256": "3898922bbb7b9025a33deaae6b28c367151a04a79f3ee395c94b695fb2c14b99"
+        }
+      },
+      {
+        "name": "f38",
+        "ordered_parameters": [
+          {
+            "name": "v0",
+            "type": "mutbuf"
+          },
+          {
+            "name": "v1",
+            "type": "u64"
+          },
+          {
+            "name": "v2",
+            "type": "u64"
+          }
+        ],
+        "returns": [
+          "u64"
+        ],
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "blocks": 1,
+        "instructions": 30,
+        "max_block_parameters": 3,
+        "span": {
+          "first_line": 4796,
+          "last_line": 4829,
+          "byte_offset": 201494,
+          "bytes": 1153,
+          "sha256": "9f486c8c25dbc0ca42a0c319aead36e5d257949b792adfcf6d59cc512a63cb6f"
+        }
+      },
+      {
+        "name": "f39",
+        "ordered_parameters": [
+          {
+            "name": "v0",
+            "type": "mutbuf"
+          },
+          {
+            "name": "v1",
+            "type": "u64"
+          }
+        ],
+        "returns": [
+          "u64"
+        ],
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "blocks": 1,
+        "instructions": 27,
+        "max_block_parameters": 2,
+        "span": {
+          "first_line": 4830,
+          "last_line": 4860,
+          "byte_offset": 202647,
+          "bytes": 1050,
+          "sha256": "1efb217133ad6e76722809d839ffbf3983265de11d4c0261410ab48876f59237"
+        }
+      },
+      {
+        "name": "f96",
+        "ordered_parameters": [
+          {
+            "name": "v0",
+            "type": "u64"
+          }
+        ],
+        "returns": [
+          "u64"
+        ],
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "blocks": 1,
+        "instructions": 13,
+        "max_block_parameters": 1,
+        "span": {
+          "first_line": 8754,
+          "last_line": 8770,
+          "byte_offset": 361782,
+          "bytes": 486,
+          "sha256": "9b77a9bd0e30e0943b53a500420d474dbb05d8dec4d60594a1c68fbca5030953"
+        }
+      },
+      {
+        "name": "f98",
+        "ordered_parameters": [
+          {
+            "name": "v0",
+            "type": "u64"
+          }
+        ],
+        "returns": [
+          "u64"
+        ],
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "blocks": 1,
+        "instructions": 11,
+        "max_block_parameters": 1,
+        "span": {
+          "first_line": 8783,
+          "last_line": 8797,
+          "byte_offset": 362600,
+          "bytes": 430,
+          "sha256": "5e2ebb36d0c333fed8c9bb89b68c642b55dd1dd74dcedf9dbba0c119588d10c0"
+        }
+      },
+      {
+        "name": "f112",
+        "ordered_parameters": [
+          {
+            "name": "v0",
+            "type": "readbuf"
+          },
+          {
+            "name": "v1",
+            "type": "mutbuf"
+          },
+          {
+            "name": "v2",
+            "type": "u64"
+          }
+        ],
+        "returns": [
+          "u64"
+        ],
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "blocks": 8,
+        "instructions": 29,
+        "max_block_parameters": 6,
+        "span": {
+          "first_line": 9792,
+          "last_line": 9838,
+          "byte_offset": 402325,
+          "bytes": 1754,
+          "sha256": "7c7fdd92a5e913a5d3b92486f21085d74bd8f202f08e08210a40dc5cacfabb7d"
+        }
+      },
+      {
+        "name": "f113",
+        "ordered_parameters": [
+          {
+            "name": "v0",
+            "type": "readbuf"
+          },
+          {
+            "name": "v1",
+            "type": "mutbuf"
+          },
+          {
+            "name": "v2",
+            "type": "u64"
+          },
+          {
+            "name": "v3",
+            "type": "u64"
+          },
+          {
+            "name": "v4",
+            "type": "u64"
+          }
+        ],
+        "returns": [
+          "u64"
+        ],
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "blocks": 9,
+        "instructions": 17,
+        "max_block_parameters": 8,
+        "span": {
+          "first_line": 9839,
+          "last_line": 9875,
+          "byte_offset": 404079,
+          "bytes": 1589,
+          "sha256": "ba48d822a4bb1bdfde20ffbaa03df4733764e01476d9632fcc25c6e4096693d0"
+        }
+      },
+      {
+        "name": "f121",
+        "ordered_parameters": [
+          {
+            "name": "v0",
+            "type": "readbuf"
+          },
+          {
+            "name": "v1",
+            "type": "mutbuf"
+          }
+        ],
+        "returns": [
+          "u64"
+        ],
+        "effects": [
+          "read",
+          "write",
+          "trap"
+        ],
+        "blocks": 21,
+        "instructions": 101,
+        "max_block_parameters": 6,
+        "span": {
+          "first_line": 10628,
+          "last_line": 10772,
+          "byte_offset": 435712,
+          "bytes": 5668,
+          "sha256": "36161d46dc67382be4d54b9f01dab04cc5ad30f7fdd5c3ee8bb3a26605f86cf4"
+        }
+      }
+    ],
+    "additional_operations_vs_v3": {
+      "compare.ne": 2,
+      "compare.lt": 4,
+      "compare.le": 2,
+      "compare.gt": 1,
+      "compare.ge": 2,
+      "bool.and": 2,
+      "bool.or": 3,
+      "select": 2
+    },
+    "no_body_effect_or_parameter_rewrite": true,
+    "important_signatures": [
+      "f96/f98: (u64)->u64; no resource arguments; original declared effects read,write,trap =14",
+      "f112: (readbuf,mutbuf,u64)->u64; source origin0 then writable origin1",
+      "f113: (readbuf,mutbuf,u64,u64,u64)->u64; source origin0 then writable origin1",
+      "f121: (readbuf,mutbuf)->u64; same original order"
+    ],
+    "physical_ownership_not_proved_by_static_origin_flow": true
+  },
+  "implementation_units": [
+    {
+      "unit": "A_shared_kernel_and_object_admission",
+      "scope": "First reviewable functional source increment: a common retained-source selector plus one opt-in module-object adapter and discriminating parser tests. No new public CLI or default/MCP activation is needed for this first increment.",
+      "proposed_paths": [
+        {
+          "path": "tools/hia_module_kernel_sources.py",
+          "kind": "NEW_PROPOSAL",
+          "purpose": "Select exact definitions and transitive dependencies from the existing base.source_program result in a deterministic explicit order; reject missing/duplicate definitions. Do not evaluate arbitrary caller text or add opcode emission in this selector."
+        },
+        {
+          "path": "tools/generate_hia_resource_module_object.py",
+          "kind": "NEW_PROPOSAL",
+          "purpose": "Thin module framing/import/export/four-pass driver and explicit bounded policy around shared function/block/operation/resource code. Proposed filename only; protocol/manifest identity remains unchosen until full author review."
+        },
+        {
+          "path": "tests/test_hia_resource_module_kernel.py",
+          "kind": "NEW_PROPOSAL",
+          "purpose": "Exact original signatures/spans plus direct native frame/object parser and shared-identity controls. Actual implementation and definitions pending."
+        }
+      ],
+      "retained_semantic_functions": [
+        "parse_params",
+        "args",
+        "parse_block",
+        "edge",
+        "check_graph",
+        "loan_live",
+        "loan_access",
+        "loan_call",
+        "loan_incoming",
+        "loan_transfer",
+        "loan_argument",
+        "resource_type",
+        "copy_argument",
+        "function_start",
+        "frame",
+        "operation",
+        "select_scalar",
+        "parse_effects",
+        "require_effects"
+      ],
+      "seam_changes": [
+        "Keep module_frame and actual import records as data. Seed function/import counts and records exactly as the existing four-round module driver does; do not replace its first discovery/second admission/two emission passes with one pass.",
+        "Make function entry adaptation initialize original queue counters384/392, resource live state and declared-entry record; retain read_function_name/read_block_name/discover_blocks. Original labels such as f121.b23 are names, not numeric positions or an invitation to raise the block limit.",
+        "The shared parse_block must retain exact entry arity, complete ordered parameter-type checks, global SSA uniqueness, loan_incoming before instructions, and per-block counters. It should call one explicit profile instruction gate, with original semantics after the gate.",
+        "Shared edge must use args(...,is_edge=1), exact target/in-function arity/type checks, loan_transfer and original parallel copy; every readbuf AND mutbuf transfers pointer and length. Do not use v3's sole MBASE+96 resource identity or three reachable bits for the general route.",
+        "Use original check_graph discovery queue and replay clearing stale block-local SSA before parsing an unchecked block. Reset/restore its instruction, node, relocation, external and cursor counters exactly; require all blocks checked. Four actual backedges are CFG loops, not call recursion.",
+        "Keep module call relocation kind1/import RELA rules; adapt kind2 block-local fixups to original block/function ownership, using the reviewed v3 bounded kind2 machinery. Do not let a block fixup escape its actual function or become an imported function relocation.",
+        "Use original operation/select_scalar implementations for the eight predicate additions and existing per-byte memory checks. A closed input-policy opcode gate precedes them so unselected allocation/owner/loan-return operations stay refused even when the retained kernel contains their implementation.",
+        "Keep the call graph acyclic for this first module route. Do not silently inherit the bootstrap compiler's special tail-self-call optimization as a new module permission; the exact f121 ten-function closure has no call cycle."
+      ],
+      "byte_identity_contract": "Retained function spans must match the actual base implementation after only the already-existing deterministic keyword/constant substitution. The emitter's source identity must include the shared selector and complete source closure. No claim that a source refactor preserves prior qualification is made; old generated bytes can be compared only after official generation.",
+      "capacity_gate": "Before any activation, obtain actual generated authoring-function/block/SSA/op counts. Copying the entire bootstrap instruction implementation can pull in owners/returned-loans helpers and exceed capacities; use explicit transitive closure and reject rather than increase128functions/1536blocks/256perfunction/2048SSA/8192ops/262144nodes/12000relocations."
+    },
+    {
+      "unit": "B_complete_signature_and_abi",
+      "scope": "One coherent module interface for scalar-only, single-mutbuf and ordered readbuf+mutbuf functions, with shared semantic kernel rather than separate parser copies.",
+      "touch_points": [
+        {
+          "actual_path": "tools/generate_hia_scalar_module_object.py",
+          "actual_blob": "159ba29ac5ec5f616f63298d2b163e6c84cf7cef",
+          "seam": "module_frame22-word type/effect records and symbol writer; use as existing layout basis, not as an implicit admission expansion"
+        },
+        {
+          "actual_path": "tools/generate_hia_scalar_helper_module_object.py",
+          "actual_blob": "5538766c8133452a93a2c71e90e4608bdcbfced0",
+          "seam": "complete declared effect mask and typed internal names; scalar f96/f98 retain14"
+        },
+        {
+          "current_path": "tools/generate_hia_borrowed_cfg_module_linker.py",
+          "current_blob": "4ba23a800a20d1f0ea0220ea02b1c9b64d74cff2",
+          "seam": "actual object index, symbol index, RX extent and full entry-vector descriptor; current HBC3 fixed m7 convention cannot represent the next route unchanged"
+        },
+        {
+          "current_path": "hepta/hia_borrowed_cfg_native.py",
+          "current_blob": "b29759102f1b53edec9afeb824c9a2068a4d3310",
+          "seam": "strict manifest/whole-image/descriptor validation; successor identity must be explicit"
+        },
+        {
+          "current_path": "tests/hia_borrowed_cfg_owned_adapter.py",
+          "current_blob": "f20d9d8ee90f16539b6f02dd944a03ad5a90696d",
+          "seam": "external exclusive-owned storage; a new dual-region adapter is required, not reinterpretation of the existing one-mutbuf request"
+        }
+      ],
+      "requirements": [
+        "Function/import/export identities carry the full ordered parameter vector and original result/effects. The three actual signature families must coexist in one module implementation: scalar-only, single mutbuf and readbuf followed by mutbuf.",
+        "Block parameters may have different arity from the entry and include bool5; f121 joins b2 and b21 carry bool. Entry equality remains exact. Internal usize2/u8 casts and their original wrap semantics remain.",
+        "The existing22-word import shape already has sixteen parameter type words plus result/effect data; validate actual fields rather than fabricate a smaller scalar signature.",
+        "A new explicit object/manifest/entry namespace is required for a changed ABI policy. Do not relabel old HBR1/HBW2/HBC3 objects or erase type/effect words to interlink different profiles.",
+        "Descriptor validation must bind the real ordered vector, actual selected object/symbol index, wrapper and linked RX extent. The existing16-byte logical slots can hold both resource words; they do not grant memory rights.",
+        "The external test adapter owns a separate read-only source region and a writable workspace, rejects supplied pointers/alias grants, validates complete extents and disjointness, and preserves read-only bytes. Region aggregate caps must be declared from the original separate compiler source/workspace bounds rather than inferred from the old single-region test.",
+        "Retain SysV callee-saved registers,16-byte stack alignment and the existing two-pointer slots/result C wrapper model. Any new arity/type wrapper must be checked against the actual prologue/call/frame implementation.",
+        "The module builder may materialize graph/Core data in Python as before, but no host renderer, instruction/relocation emission or call stub may substitute for an unsupported original function."
+      ]
+    },
+    {
+      "unit": "C_source_registration_and_actual_acceptance",
+      "scope": "Only after the complete source diff and original bounded generation gates pass; old current v3 run remains independent.",
+      "acceptance_order": [
+        "Official generation with unchanged capacities and two-round bytes/checks; close exact source authority and new actual image/manifest identities.",
+        "Source tests keep all ten original HIA spans, ordered signatures and mask14; check raw representation/type/op refusals separately from whole-Core admission.",
+        "One fresh complete-source cold supplies the actual compiler to the shared module builder. Do not transfer b384 or currentv3 prior cold records to changed source.",
+        "Direct actual native object parser controls for entry fewer/more, target/type/arity mismatch, unsupported resource creation and altered import/effect vectors.",
+        "Scalar f96/f98 exact chain: unsigned high-bit comparisons, bool operations, select and mask14 intact.",
+        "Original f112 then f113: separate source/workspace origins, loop joins, zero/nonzero/found/not-found, exact bounds traps and immutable source readback.",
+        "Original full f12110-function closure: four backedges, nested loops, both result paths and exact mutation prefixes; actual owned child and cleanup/canaries as before.",
+        "Only the observed specific route is accepted. Whole compiler/backend, arbitrary resource creation, returned loans, allocation, recursion and universal termination remain outside this increment."
+      ],
+      "discriminating_negative_matrix": [
+        {
+          "case": "entry arity vs successor arity",
+          "must_distinguish": "fewer-entry returns a local const; more-entry rejected; successor blocks retain legal unequal lengths"
+        },
+        {
+          "case": "resource origin joins",
+          "must_distinguish": "same root/parent/type on two incoming arms accepted; swapped source/workspace origins, fresh/fabricated origin and alias/duplication rejected before target execution"
+        },
+        {
+          "case": "backedges",
+          "must_distinguish": "actual loop header revisits with unchanged origin accepted; differing backedge origin rejected; unreachable/undefined/cross-function targets rejected"
+        },
+        {
+          "case": "two descriptor words",
+          "must_distinguish": "independent source/workspace lengths; short read source with long workspace; long source with short workspace; reordered scalar slots; no stale pointer/length reuse"
+        },
+        {
+          "case": "read-only discipline",
+          "must_distinguish": "load through readbuf accepted; store through readbuf and writable alias to read-only region rejected"
+        },
+        {
+          "case": "unsigned predicates",
+          "must_distinguish": "values0,2^63,2^64-1 across lt/le/gt/ge/ne and select; no signed interpretation"
+        },
+        {
+          "case": "effects and imports",
+          "must_distinguish": "scalar f96/f98 retain14; missing caller coverage and same-name wrong full signature/effect rejected"
+        },
+        {
+          "case": "first fault",
+          "must_distinguish": "no write before first fault vs visible exact prefix before later fault; unread/tail bytes and bothcanaries unchanged"
+        },
+        {
+          "case": "call cycle vs CFG loop",
+          "must_distinguish": "intraprocedural backedges accepted under fixed execution owner; same-module and cross-module recursive callcycles remain refused"
+        }
+      ]
+    }
+  ],
+  "scratch_memory_evidence": {
+    "existing_bounds": {
+      "source_bytes": 1048576,
+      "output_bytes": 1048576,
+      "workspace_bytes": 1048576,
+      "functions": 128,
+      "blocks": 1536,
+      "blocks_per_function": 256,
+      "parameters": 16,
+      "SSA": 2048,
+      "instructions": 8192,
+      "Core_nodes": 262144,
+      "relocations": 12000
+    },
+    "existing_regions": [
+      {
+        "name": "resource capability rows CAPBASE",
+        "begin": 875776,
+        "end": 924928
+      },
+      {
+        "name": "block graph known flags KBASE",
+        "begin": 924928,
+        "end": 926464
+      },
+      {
+        "name": "temporary packed resource graph",
+        "begin": 926464,
+        "end": 926480
+      },
+      {
+        "name": "256-entry graph queue",
+        "begin": 926480,
+        "end": 928528
+      },
+      {
+        "name": "perSSA formal origin",
+        "begin": 928528,
+        "end": 930576
+      },
+      {
+        "name": "perblock16 formal origins",
+        "begin": 930576,
+        "end": 955152
+      },
+      {
+        "name": "exact SSA names",
+        "begin": 955152,
+        "end": 1004304
+      },
+      {
+        "name": "exact block names",
+        "begin": 1004304,
+        "end": 1010448
+      },
+      {
+        "name": "module metadata start",
+        "begin": 1021888,
+        "end": null
+      }
+    ],
+    "conclusion": "The existing general graph/origin tables end before the existing module metadata begins. This is a concrete reuse seam, not proof that a future generated program or complete input fits every existing bound. All actual table indexing and compiler capacities must remain checked."
+  },
+  "evidence": {
+    "primary_files": [
+      {
+        "path": "tools/generate_hia_selfhost.py",
+        "git_blob": "5a509c2592420c6fcb869be2dc41da2e1630a419",
+        "mode": "100644",
+        "sha256": "3c31aebb1114987142c14742cd10ee3efb6967fb25b74c7d1fdb5620947466a0",
+        "size": 86483
+      },
+      {
+        "path": "tools/generate_hia_scalar_module_object.py",
+        "git_blob": "159ba29ac5ec5f616f63298d2b163e6c84cf7cef",
+        "mode": "100644",
+        "sha256": "6929a228666a38ef98ce77039702d847b9af31dee8e84c8f329a5e4e219127e9",
+        "size": 24969
+      },
+      {
+        "path": "tools/generate_hia_scalar_helper_module_object.py",
+        "git_blob": "5538766c8133452a93a2c71e90e4608bdcbfced0",
+        "mode": "100644",
+        "sha256": "72bb87e879b90f854f015d55d1ab964c8a059cca7210ce633479ead9b95ad49b",
+        "size": 10003
+      },
+      {
+        "path": "tools/hia_selfhost_names.py",
+        "git_blob": "5c09e9e88c413c036543ba8aaad458927ca3b95f",
+        "mode": "100644",
+        "sha256": "72d2a3aa4231304939be67de24762427c9d51d275e58d33f5f8c1b78717878aa",
+        "size": 45895
+      },
+      {
+        "path": "tools/hia_selfhost_effects.py",
+        "git_blob": "63016aaf9a70f6c97c2fa4ada89c06da3a2e0f05",
+        "mode": "100644",
+        "sha256": "7e4297659c6108767e593e43c36f247fb8dfd1b192b95e80ccea72ca0b9709cf",
+        "size": 13948
+      },
+      {
+        "path": "tools/hia_selfhost_limits.py",
+        "git_blob": "5705a617e63d0e5f65766ab85b7588f7b9b73d66",
+        "mode": "100644",
+        "sha256": "e232997b64253b8f8150785b8947f78d91dfe93a0b41537edc54eaeede52a055",
+        "size": 1853
+      }
+    ],
+    "retained_span_identities": {
+      "parse_params": {
+        "line": 219,
+        "bytes": 1111,
+        "sha256": "51a9690ed8221debc64b28f2ea64c9bdc6dbe332534291d619015c42b6734309"
+      },
+      "parse_block": {
+        "line": 254,
+        "bytes": 2192,
+        "sha256": "b17e76beb331ba552beb39d86daa99301fff5ede586a13a2106b7ddbfcdafdbb"
+      },
+      "args": {
+        "line": 324,
+        "bytes": 669,
+        "sha256": "9462899aa6d08dc6df2cbdc903dc0fd56bf2850495033b401f4d6ea50847f318"
+      },
+      "edge": {
+        "line": 350,
+        "bytes": 1279,
+        "sha256": "b384ea70bfe5df9cf1e7bcc3e23eadde089ecd35f375d29f8116244e8d2217fa"
+      },
+      "check_graph": {
+        "line": 756,
+        "bytes": 2032,
+        "sha256": "bd4a6cd54357a5c46179164734bb9a5ddaf07d78fb03791df6142b27bab8efd2"
+      },
+      "loan_live": {
+        "line": 1497,
+        "bytes": 208,
+        "sha256": "ff7ccc267ef274caf3292c5e211d24992e3d6bd3b63191b584915fc1f409f56e"
+      },
+      "loan_access": {
+        "line": 1502,
+        "bytes": 539,
+        "sha256": "809fd349f7fbd9086c55c3e8aecb790314a088e457de2e7fde036e4ce677e0fd"
+      },
+      "loan_call": {
+        "line": 1578,
+        "bytes": 734,
+        "sha256": "681cbc60ace1b8ee9a30c56088ba02aee564ce6004f964a8e0298c2ce0c3dc88"
+      },
+      "loan_incoming": {
+        "line": 1602,
+        "bytes": 2118,
+        "sha256": "dcba211115b9cb476678e6e7f038d50ec17ac6d3f6b19fe5a04c48d6f1a0fc76"
+      },
+      "loan_transfer": {
+        "line": 1669,
+        "bytes": 1744,
+        "sha256": "0036e8cfefad3e01e873dc9718da6362243a7dc95b207312b69e0d5a1d52ec68"
+      },
+      "copy_argument": {
+        "line": 923,
+        "bytes": 270,
+        "sha256": "7ef487c0bd5e145e9744d41cf202cd3392e6e8fe1419d5b57d3ec0b7740f162d"
+      },
+      "function_start": {
+        "line": 880,
+        "bytes": 1048,
+        "sha256": "fc4289e874f2ab2f02a1987c0a3a69b359ef0fb38844eb0058ab65074a31a11e"
+      },
+      "frame": {
+        "line": 920,
+        "bytes": 98,
+        "sha256": "ac6f6d42e6e74774eeca0f1b348fba1a9c2389ac6605f06ca168385c9a590312"
+      },
+      "operation": {
+        "line": 553,
+        "bytes": 5585,
+        "sha256": "7897430751095698a4ca923e3bcdab2b9b042be83dceb63346bd96a730c79f28"
+      },
+      "select_scalar": {
+        "line": 1378,
+        "bytes": 730,
+        "sha256": "f8d9a41ff1d8ec0ecc15c025790a6612acf1b31068b270dc72b5bab58a5da51c"
+      }
+    },
+    "full_original_source_already_sealed": true
+  },
+  "scope_limits": {
+    "actual_new_parent": null,
+    "actual_patch": null,
+    "new_protocol_identity": null,
+    "generated_output": null,
+    "actual_runtime_result": null,
+    "no_source_change": true,
+    "no_h_calls": true,
+    "no_Actions_calls": true,
+    "no_refs": true,
+    "no_platform_or_CLI_rerun": true
+  }
+}

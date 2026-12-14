@@ -1,0 +1,828 @@
+{
+  "schema": "hepta.audit.codex-0172-exact-source-compatibility.v1",
+  "reviewer": "runtime_agent_audit",
+  "scope": "Exact-source/config semantics and existing read-only observations; no model or protection changes.",
+  "decision": "HOLD_ORIGINAL_PUBLIC_PILOT_NO_EQUIVALENT_ISOLATION_PROOF",
+  "activity": {
+    "source_mutations": 0,
+    "model_calls": 0,
+    "network_model_requests": 0,
+    "credential_values_read": 0,
+    "cli_exec_sessions_started": 0,
+    "refs_written": 0,
+    "managed_guardian_sandbox_changed": false
+  },
+  "official_source": {
+    "repository": "openai/codex",
+    "commit": "3abf31016e5dce07567454292571151829135df0",
+    "tag": "rust-v0.172.0-alpha.2",
+    "annotated_tag_object": "5bebcbdd57f8479285f64833dbc359e3ec49efcb",
+    "tag_resolution_basis": "Root actual Git observation; reviewer independently fetched exact release commit and all cited files",
+    "version": "0.172.0-alpha.2",
+    "local_build_reproducibility_attested": false,
+    "default_branch_search_used_only_for_path_discovery": true
+  },
+  "local_observations": {
+    "discovery": {
+      "bytes": 23012,
+      "sha256": "bdaa17586a95bb4f16d6f2d3fc12bbd99a4ffd4388d2978e6068faf1bd623410",
+      "raw_held_privately": true
+    },
+    "local_program": {
+      "name": "codex",
+      "before": {
+        "bytes": 320253624,
+        "sha256": "b8c20a7af7f4608bd02dea61981fa42de10e49101ae19bfa9bff1ed6bc400ec0"
+      },
+      "after": {
+        "bytes": 320253624,
+        "sha256": "b8c20a7af7f4608bd02dea61981fa42de10e49101ae19bfa9bff1ed6bc400ec0"
+      },
+      "unchanged": true
+    },
+    "host_sibling": {
+      "bytes": 69331480,
+      "sha256": "9e405bebceecda7cbcdebd5aa42e32528216344eb5cf1dca32adcafba0d64930",
+      "basis": "Root independent read-only full hash; reviewer did not rerun binary"
+    },
+    "version": {
+      "argv_suffix": [
+        "--version"
+      ],
+      "returncode": 0,
+      "stdout": "codex-cli 0.172.0-alpha.2\n",
+      "stderr": "",
+      "stdout_sha256": "1657829ca839a0788cb65cda85928d0e830f5d929f288ca0b826d919e04047c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "seconds": 0.013386695005465299
+    },
+    "auth_status": {
+      "observed_text": "Logged in using ChatGPT",
+      "model_authorization_verified": false,
+      "secret_values_read": false
+    },
+    "original_registry": {
+      "bytes": 14843,
+      "sha256": "bfa5ab8737d025d41142e6f7e67428a2d5848d3fafdb2e454441549a3acb483e",
+      "git_blob": "294440460f46e3d2619bbbcbbcfcdc0714a31379",
+      "raw_utf8": "agent_message_board                      under development  false\nagent_message_board_mcp                  under development  false\nanalytics_plan_history                   experimental       false\napi_key_cyber_access_programs            stable             true\napi_key_model_discovery                  stable             true\napp_server_websocket_compression         under development  false\napply_patch_freeform                     removed            false\napply_patch_preserve_line_endings        removed            false\napply_patch_streaming_events             under development  false\napps                                     stable             true\napps_early_resource_discovery            under development  false\napps_mcp_path_override                   removed            false\nartifact                                 under development  false\nasync_compaction                         under development  false\nasync_compaction_root_only               under development  false\nauth_elicitation                         stable             true\nbackground_paginated_rollout_migration   under development  false\nbedrock_setup_wizard                     stable             true\nbrowser_annotation_api                   stable             true\nbrowser_use                              stable             true\nbrowser_use_external                     stable             true\nbrowser_use_full_cdp_access              stable             true\ncatalog_apps_instructions                under development  false\nchronicle                                under development  false\ncli_daybreak                             stable             true\ncli_resume_account_check                 under development  false\ncode_mode                                under development  false\ncode_mode_buffered_exec                  removed            false\ncode_mode_host                           stable             true\ncode_mode_host_grpc                      removed            false\ncode_mode_host_output_truncation         stable             true\ncode_mode_interrupt                      stable             true\ncode_mode_only                           under development  false\ncode_mode_only_strict_3p_tools           under development  false\ncode_mode_prewarm                        under development  false\ncode_mode_tool_description_first         removed            false\ncode_mode_tool_search                    under development  false\ncodex_apps_mcp_2026_07_28                under development  false\ncodex_git_commit                         removed            false\ncollaboration_modes                      removed            true\ncommand_sessions_world_state             under development  false\ncompaction_image_budget                  stable             true\ncomputer_use                             stable             true\nconcurrent_reasoning_summaries           under development  false\nconnector_tool_result_passthrough        under development  false\ncontent_item_kinds                       stable             true\ncontext_management                       under development  false\ncredential_masking                       under development  false\ncritical_path_timing                     under development  false\ncurrent_time_reminder                    under development  false\ncwd_relative_turn_diffs                  under development  false\ndaemon_auto_start                        stable             true\ndaybreak_program_propagation             under development  false\ndefault_mode_request_user_input          under development  false\ndefer_mailbox_preemption                 under development  false\ndeferred_executor                        under development  false\ndeferred_tool_world_state                stable             true\nelevated_windows_sandbox                 removed            false\nenable_fanout                            removed            false\nenable_mcp_apps                          under development  false\nenable_request_compression               stable             false\nexec_permission_approvals                under development  false\nexecuted_tool_call_metadata              under development  false\nexecutor_capability_discovery            under development  false\nexecutor_capability_discovery_v2         under development  false\nexperimental_windows_sandbox             removed            false\nexternal_agent_memory_import             under development  false\nexternal_migration                       removed            false\nfast_mode                                stable             true\nfile_backed_tool_audio                   under development  false\ngateway_setup_wizard                     stable             false\ngcp_setup_wizard                         stable             false\ngoals                                    stable             false\nguardian_approval                        stable             true\nguardian_conversation_history_tools      under development  false\nguardian_denial_reconsideration          under development  false\nguardian_enhanced_node_repl_transcripts  under development  false\nguardian_ext                             removed            false\nguardian_include_additional_context      stable             true\nguardian_native_multi_agent_history      under development  false\nguardian_nested_approval_context         under development  false\nguardian_node_repl_transcript_images     under development  false\nguardian_recorded_items                  under development  false\nguardian_reuse_parent_compaction         stable             true\nguardian_root_handoff_context            under development  false\nguardian_trust_orchestrator_connectors   under development  false\nguardianv2                               under development  false\nguardianv2.thread_context                removed            false\nguardianv2_decisions_comparison          under development  false\nguardianv3                               under development  false\nhooks                                    stable             true\nhosted_search_policy                     under development  false\nimage_detail_original                    removed            false\nimage_generation                         stable             true\nimage_generation_animation               under development  false\nimage_resize_notice                      under development  false\nin_app_browser                           stable             true\nin_app_chat                              stable             true\nin_app_dictation                         stable             true\nin_app_local_automation                  stable             true\nin_app_updates                           stable             true\nin_app_voice                             stable             true\nincremental_exec_tools                   under development  false\nincremental_tools                        stable             true\nincremental_tools_legacy                 stable             true\nincremental_tools_legacy_gcp             stable             true\ninstant_interrupt                        under development  true\ninterrupt_on_cancel                      under development  false\nitem_ids                                 removed            true\njs_repl                                  removed            false\njs_repl_tools_only                       removed            false\nlocal_thread_store_compression           under development  true\nlocal_thread_store_shared_compression    removed            false\nlogin_shell_package_path                 experimental       false\nmcp_2026_07_28                           under development  false\nmcp_connection_sharing                   under development  false\nmcp_lazy_stdio_startup                   stable             true\nmcp_oauth_refresh_coordination           stable             true\nmcp_shared_repl_cwd                      under development  false\nmcp_tool_list_changed                    under development  false\nmemories                                 stable             false\nmentions_v2                              stable             true\nmodel_catalog_in_context                 under development  false\nmulti_agent                              deprecated         true\nmulti_agent_mode                         removed            false\nmulti_agent_v2                           stable             false\nmulti_agent_v2_dynamic_tools             under development  false\nmulti_env_copy_file                      under development  false\nmulti_environment_mcp                    under development  false\nnetwork_proxy                            experimental       false\nnon_prefixed_mcp_tool_names              under development  false\nnonfatal_clock_read_errors               under development  false\nomit_app_server_notification_media       under development  false\nomit_skill_descriptions                  under development  false\noutput_token_replay                      under development  false\nper_environment_context                  under development  false\npersonality                              removed            false\nplugin_discovery_prefetch                removed            false\nplugin_hooks                             removed            false\nplugin_sharing                           stable             true\nplugins                                  stable             true\npowershell_shell_version                 under development  false\nprediction_preserve_parent_tools         stable             true\nprefer_mxc                               under development  false\nprevent_idle_sleep                       experimental       false\npsp                                      under development  false\nrealtime_conversation                    removed            true\nrealtime_frames_local                    under development  false\nreasoning_effort_override                stable             true\nrecommended_plugins                      stable             false\nremote_compaction_v2                     removed            false\nremote_control                           removed            false\nremote_models                            removed            false\nremote_plugin                            stable             true\nrequest_permissions_tool                 under development  false\nrequest_rule                             removed            false\nresize_all_images                        removed            true\nrespect_system_proxy                     experimental       false\nresponses_websockets                     removed            false\nresponses_websockets_v2                  removed            false\nrestored_history_prewarm                 under development  false\nretain_client_developer_messages         under development  false\nretain_client_tool_outputs               stable             true\nrollout_budget                           under development  false\nruntime_agent_instances                  under development  false\nruntime_metrics                          under development  false\nsafe_image_decoder                       under development  false\nsearch_tool                              removed            false\nsecret_auth_storage                      stable             false\nsend_async_message                       removed            false\nsend_message_to_user_async               under development  false\nshell_snapshot                           stable             true\nshell_snapshot_v2                        under development  false\nshell_tool                               stable             true\nshell_zsh_fork                           removed            false\nsimplified_selection_hints               under development  false\nskill_catalog_deltas                     under development  false\nskill_env_var_dependency_prompt          removed            false\nskill_mcp_dependency_install             stable             true\nskill_search                             stable             true\nskip_host_skill_discovery                under development  false\nsleep_tool                               stable             true\nsqlite                                   removed            true\nstable_environment_tools                 removed            false\nstandalone_web_search                    under development  false\nsteer                                    removed            true\nstep_model_switching                     under development  false\nsubagent_default_context_limits          under development  false\nsubagent_thread_environments             under development  false\nsuppress_model_change_announcements      stable             false\nsystem_proxy_fallback                    stable             true\nterminal_resize_reflow                   removed            true\nterminal_visualization_instructions      under development  false\ntoken_budget                             under development  false\ntool_call_mcp_elicitation                stable             true\ntool_search                              removed            false\ntool_search_always_defer_mcp_tools       removed            true\ntool_suggest                             stable             true\ntranscript_v2                            removed            false\ntui_app_server                           removed            true\ntui_extensions_statusline                experimental       false\ntui_multi_backend                        under development  false\ntui_workspace                            stable             true\nultrafast_mode                           stable             true\nunavailable_dummy_tools                  removed            false\nunbounded_connection_retries             stable             true\nundo                                     removed            false\nunified_exec                             stable             true\nunified_exec_tty                         stable             true\nunified_exec_zsh_fork                    removed            false\nunified_image_budget                     stable             true\nuntrusted_as_tool_output                 stable             true\nuse_agent_identity                       under development  false\nuse_legacy_landlock                      deprecated         false\nuse_linux_sandbox_bwrap                  removed            false\nuse_xaa                                  under development  false\nutc_environment_date                     under development  false\nview_image                               stable             true\nwake_on_agent_messages                   under development  false\nweb_search_cached                        deprecated         false\nweb_search_request                       deprecated         false\nwindows_sandbox_service                  under development  false\nworkspace_dependencies                   stable             true\nworkspace_owner_usage_nudge              removed            false\nworktrees                                removed            true\nwrite_stdin_approval                     stable             true\n"
+    },
+    "effective_override_registry": {
+      "bytes": 14864,
+      "sha256": "5c1b598be517e770c61d71bb50f98b9575d09d8fad8951eadcd1dd895118a028",
+      "git_blob": "9784e3764ca2b941694073ea72e660f379a78243",
+      "raw_utf8": "agent_message_board                      under development  false\nagent_message_board_mcp                  under development  false\nanalytics_plan_history                   experimental       false\napi_key_cyber_access_programs            stable             true\napi_key_model_discovery                  stable             true\napp_server_websocket_compression         under development  false\napply_patch_freeform                     removed            false\napply_patch_preserve_line_endings        removed            false\napply_patch_streaming_events             under development  false\napps                                     stable             false\napps_early_resource_discovery            under development  false\napps_mcp_path_override                   removed            false\nartifact                                 under development  false\nasync_compaction                         under development  false\nasync_compaction_root_only               under development  false\nauth_elicitation                         stable             true\nbackground_paginated_rollout_migration   under development  false\nbedrock_setup_wizard                     stable             true\nbrowser_annotation_api                   stable             false\nbrowser_use                              stable             false\nbrowser_use_external                     stable             false\nbrowser_use_full_cdp_access              stable             false\ncatalog_apps_instructions                under development  false\nchronicle                                under development  false\ncli_daybreak                             stable             true\ncli_resume_account_check                 under development  false\ncode_mode                                under development  false\ncode_mode_buffered_exec                  removed            false\ncode_mode_host                           stable             true\ncode_mode_host_grpc                      removed            false\ncode_mode_host_output_truncation         stable             true\ncode_mode_interrupt                      stable             true\ncode_mode_only                           under development  false\ncode_mode_only_strict_3p_tools           under development  false\ncode_mode_prewarm                        under development  false\ncode_mode_tool_description_first         removed            false\ncode_mode_tool_search                    under development  false\ncodex_apps_mcp_2026_07_28                under development  false\ncodex_git_commit                         removed            false\ncollaboration_modes                      removed            true\ncommand_sessions_world_state             under development  false\ncompaction_image_budget                  stable             true\ncomputer_use                             stable             false\nconcurrent_reasoning_summaries           under development  false\nconnector_tool_result_passthrough        under development  false\ncontent_item_kinds                       stable             true\ncontext_management                       under development  false\ncredential_masking                       under development  false\ncritical_path_timing                     under development  false\ncurrent_time_reminder                    under development  false\ncwd_relative_turn_diffs                  under development  false\ndaemon_auto_start                        stable             true\ndaybreak_program_propagation             under development  false\ndefault_mode_request_user_input          under development  false\ndefer_mailbox_preemption                 under development  false\ndeferred_executor                        under development  false\ndeferred_tool_world_state                stable             true\nelevated_windows_sandbox                 removed            false\nenable_fanout                            removed            false\nenable_mcp_apps                          under development  false\nenable_request_compression               stable             false\nexec_permission_approvals                under development  false\nexecuted_tool_call_metadata              under development  false\nexecutor_capability_discovery            under development  false\nexecutor_capability_discovery_v2         under development  false\nexperimental_windows_sandbox             removed            false\nexternal_agent_memory_import             under development  false\nexternal_migration                       removed            false\nfast_mode                                stable             true\nfile_backed_tool_audio                   under development  false\ngateway_setup_wizard                     stable             false\ngcp_setup_wizard                         stable             false\ngoals                                    stable             false\nguardian_approval                        stable             true\nguardian_conversation_history_tools      under development  false\nguardian_denial_reconsideration          under development  false\nguardian_enhanced_node_repl_transcripts  under development  false\nguardian_ext                             removed            false\nguardian_include_additional_context      stable             true\nguardian_native_multi_agent_history      under development  false\nguardian_nested_approval_context         under development  false\nguardian_node_repl_transcript_images     under development  false\nguardian_recorded_items                  under development  false\nguardian_reuse_parent_compaction         stable             true\nguardian_root_handoff_context            under development  false\nguardian_trust_orchestrator_connectors   under development  false\nguardianv2                               under development  false\nguardianv2.thread_context                removed            false\nguardianv2_decisions_comparison          under development  false\nguardianv3                               under development  false\nhooks                                    stable             false\nhosted_search_policy                     under development  false\nimage_detail_original                    removed            false\nimage_generation                         stable             false\nimage_generation_animation               under development  false\nimage_resize_notice                      under development  false\nin_app_browser                           stable             false\nin_app_chat                              stable             true\nin_app_dictation                         stable             true\nin_app_local_automation                  stable             false\nin_app_updates                           stable             true\nin_app_voice                             stable             true\nincremental_exec_tools                   under development  false\nincremental_tools                        stable             true\nincremental_tools_legacy                 stable             true\nincremental_tools_legacy_gcp             stable             true\ninstant_interrupt                        under development  true\ninterrupt_on_cancel                      under development  false\nitem_ids                                 removed            true\njs_repl                                  removed            false\njs_repl_tools_only                       removed            false\nlocal_thread_store_compression           under development  true\nlocal_thread_store_shared_compression    removed            false\nlogin_shell_package_path                 experimental       false\nmcp_2026_07_28                           under development  false\nmcp_connection_sharing                   under development  false\nmcp_lazy_stdio_startup                   stable             true\nmcp_oauth_refresh_coordination           stable             true\nmcp_shared_repl_cwd                      under development  false\nmcp_tool_list_changed                    under development  false\nmemories                                 stable             false\nmentions_v2                              stable             true\nmodel_catalog_in_context                 under development  false\nmulti_agent                              deprecated         false\nmulti_agent_mode                         removed            false\nmulti_agent_v2                           stable             false\nmulti_agent_v2_dynamic_tools             under development  false\nmulti_env_copy_file                      under development  false\nmulti_environment_mcp                    under development  false\nnetwork_proxy                            experimental       false\nnon_prefixed_mcp_tool_names              under development  false\nnonfatal_clock_read_errors               under development  false\nomit_app_server_notification_media       under development  false\nomit_skill_descriptions                  under development  false\noutput_token_replay                      under development  false\nper_environment_context                  under development  false\npersonality                              removed            false\nplugin_discovery_prefetch                removed            false\nplugin_hooks                             removed            false\nplugin_sharing                           stable             false\nplugins                                  stable             false\npowershell_shell_version                 under development  false\nprediction_preserve_parent_tools         stable             true\nprefer_mxc                               under development  false\nprevent_idle_sleep                       experimental       false\npsp                                      under development  false\nrealtime_conversation                    removed            true\nrealtime_frames_local                    under development  false\nreasoning_effort_override                stable             true\nrecommended_plugins                      stable             false\nremote_compaction_v2                     removed            false\nremote_control                           removed            false\nremote_models                            removed            false\nremote_plugin                            stable             false\nrequest_permissions_tool                 under development  false\nrequest_rule                             removed            false\nresize_all_images                        removed            true\nrespect_system_proxy                     experimental       false\nresponses_websockets                     removed            false\nresponses_websockets_v2                  removed            false\nrestored_history_prewarm                 under development  false\nretain_client_developer_messages         under development  false\nretain_client_tool_outputs               stable             true\nrollout_budget                           under development  false\nruntime_agent_instances                  under development  false\nruntime_metrics                          under development  false\nsafe_image_decoder                       under development  false\nsearch_tool                              removed            false\nsecret_auth_storage                      stable             false\nsend_async_message                       removed            false\nsend_message_to_user_async               under development  false\nshell_snapshot                           stable             false\nshell_snapshot_v2                        under development  false\nshell_tool                               stable             false\nshell_zsh_fork                           removed            false\nsimplified_selection_hints               under development  false\nskill_catalog_deltas                     under development  false\nskill_env_var_dependency_prompt          removed            false\nskill_mcp_dependency_install             stable             false\nskill_search                             stable             false\nskip_host_skill_discovery                under development  true\nsleep_tool                               stable             true\nsqlite                                   removed            true\nstable_environment_tools                 removed            false\nstandalone_web_search                    under development  false\nsteer                                    removed            true\nstep_model_switching                     under development  false\nsubagent_default_context_limits          under development  false\nsubagent_thread_environments             under development  false\nsuppress_model_change_announcements      stable             false\nsystem_proxy_fallback                    stable             true\nterminal_resize_reflow                   removed            true\nterminal_visualization_instructions      under development  false\ntoken_budget                             under development  false\ntool_call_mcp_elicitation                stable             true\ntool_search                              removed            false\ntool_search_always_defer_mcp_tools       removed            true\ntool_suggest                             stable             false\ntranscript_v2                            removed            false\ntui_app_server                           removed            true\ntui_extensions_statusline                experimental       false\ntui_multi_backend                        under development  false\ntui_workspace                            stable             true\nultrafast_mode                           stable             true\nunavailable_dummy_tools                  removed            false\nunbounded_connection_retries             stable             true\nundo                                     removed            false\nunified_exec                             stable             true\nunified_exec_tty                         stable             false\nunified_exec_zsh_fork                    removed            false\nunified_image_budget                     stable             true\nuntrusted_as_tool_output                 stable             true\nuse_agent_identity                       under development  false\nuse_legacy_landlock                      deprecated         false\nuse_linux_sandbox_bwrap                  removed            false\nuse_xaa                                  under development  false\nutc_environment_date                     under development  false\nview_image                               stable             false\nwake_on_agent_messages                   under development  false\nweb_search_cached                        deprecated         false\nweb_search_request                       deprecated         false\nwindows_sandbox_service                  under development  false\nworkspace_dependencies                   stable             false\nworkspace_owner_usage_nudge              removed            false\nworktrees                                removed            true\nwrite_stdin_approval                     stable             true\n",
+      "requested_settings": [
+        "features.apps=false",
+        "features.apps_early_resource_discovery=false",
+        "features.plugins=false",
+        "features.plugin_sharing=false",
+        "features.remote_plugin=false",
+        "features.plugin_discovery_prefetch=false",
+        "features.hooks=false",
+        "features.shell_tool=false",
+        "features.shell_snapshot=false",
+        "features.shell_snapshot_v2=false",
+        "features.unified_exec=false",
+        "features.unified_exec_tty=false",
+        "features.incremental_exec_tools=false",
+        "features.deferred_executor=false",
+        "features.browser_use=false",
+        "features.browser_use_external=false",
+        "features.browser_use_full_cdp_access=false",
+        "features.browser_annotation_api=false",
+        "features.computer_use=false",
+        "features.in_app_browser=false",
+        "features.in_app_local_automation=false",
+        "features.image_generation=false",
+        "features.view_image=false",
+        "features.multi_agent=false",
+        "features.multi_agent_v2=false",
+        "features.multi_agent_v2_dynamic_tools=false",
+        "features.agent_message_board=false",
+        "features.agent_message_board_mcp=false",
+        "features.runtime_agent_instances=false",
+        "features.memories=false",
+        "features.external_agent_memory_import=false",
+        "features.goals=false",
+        "features.chronicle=false",
+        "features.skill_mcp_dependency_install=false",
+        "features.skill_search=false",
+        "features.tool_suggest=false",
+        "features.workspace_dependencies=false",
+        "features.enable_mcp_apps=false",
+        "features.code_mode=false",
+        "features.code_mode_only=false",
+        "features.code_mode_host_grpc=false",
+        "features.code_mode_tool_search=false",
+        "features.artifact=false",
+        "features.request_permissions_tool=false",
+        "features.executor_capability_discovery=false",
+        "features.executor_capability_discovery_v2=false",
+        "features.standalone_web_search=false",
+        "features.code_mode_host=true",
+        "features.skip_host_skill_discovery=true"
+      ],
+      "stderr_bytes": 0,
+      "returncode": 0,
+      "model_calls": 0
+    },
+    "original_prepare": {
+      "evidence_bytes": 2038,
+      "evidence_sha256": "86e2f69fd8c53d8560894b1ba309a5eee4cfed1e77e4e14f02741a0e16a2eeee",
+      "private_raw_not_published": true,
+      "returncode": 1,
+      "error_message": "E_HIA_PUBLIC_CLI_PILOT: registered active CLI feature names required",
+      "plan_created": false,
+      "execution_directory_created": false,
+      "model_calls": 0,
+      "source_pins": [
+        {
+          "path": "tools/hia_agent_codex_transport.py",
+          "bytes": 20546,
+          "sha256": "62419e5a87933d8037797a6ec57948eea8ed2fc33c5077623e8fde4763deabe2",
+          "git_blob": "34d8c94d73b56693f27426dfee9ba5bf7e31592b",
+          "whole_file_fetched": true
+        },
+        {
+          "path": "tools/hia_macro_codex_provider.py",
+          "bytes": 17832,
+          "sha256": "d48c21d8cbc7f8b8a0a373555c6ce96646953a555051d3c8fdb634216e328f39",
+          "git_blob": "66ac5dd68847d933989222861bcd93b8afdef711",
+          "whole_file_fetched": true
+        },
+        {
+          "path": "tools/hia_macro_exec_adapter.py",
+          "bytes": 8154,
+          "sha256": "4eab643390c925a9d00bd00c17c5d48bc15a7158f7d6ccf0929738b1161e2d22",
+          "git_blob": "1a5fbe384c402246ddaee58857a6a681dd37d8dc",
+          "whole_file_fetched": true
+        },
+        {
+          "path": "tools/hia_macro_multistep_provider.py",
+          "bytes": 17418,
+          "sha256": "b488fadbedec76eca4a6bb2439b7d268b0122a0569145c1fcd09faf395d12082",
+          "git_blob": "12775fc9d89561d3e92376a92542a9fee73d8905",
+          "whole_file_fetched": true
+        },
+        {
+          "path": "tools/qualify_hia_cli_public_capability.py",
+          "bytes": 11249,
+          "sha256": "015418bcb7700f2abe1b7d2b538eff73f6796a0bc62c5328a0e65a393c9a3a16",
+          "git_blob": "638cc968ac539048b9995fc0eb08d506a428ea64",
+          "whole_file_fetched": true
+        }
+      ]
+    },
+    "registry_join": {
+      "rows": 226,
+      "required_names": 49,
+      "all_required_present": true,
+      "removed_required": [
+        "plugin_discovery_prefetch",
+        "code_mode_host_grpc"
+      ],
+      "disabled_requested": 47,
+      "disabled_observed_false": 46,
+      "disabled_observed_true": [
+        "unified_exec"
+      ],
+      "host_and_skip_observed_true": true,
+      "guardian_approval_observed_true": true
+    }
+  },
+  "findings": [
+    {
+      "id": "F1",
+      "conclusion": "原 public pilot 正确 HOLD，0 模型。",
+      "detail": "实际 prepare exit 1，未建计划/执行目录。49 required 全在 226 registry，但两个 removed；旧 0.144 HOLD 不变。",
+      "evidence": [
+        "original_prepare",
+        "registry_join"
+      ]
+    },
+    {
+      "id": "F2",
+      "conclusion": "plugin_discovery_prefetch 是 ignored compatibility key。",
+      "detail": "apply_map 与 managed requirement 解析都忽略。实际 plugins=false/remote_plugin=false 对应已读 plugins_for_config、skill snapshots/hooks、curated sync、remote refresh/read 的真实 plugins_enabled 门；不凭 tombstone 推导所有技能/MCP/网络关闭。",
+      "evidence": [
+        "features",
+        "managed",
+        "config",
+        "plugins"
+      ]
+    },
+    {
+      "id": "F3",
+      "conclusion": "code_mode_host_grpc 已 removed；真实本地默认运输为 gRPC over stdio。",
+      "detail": "两种布尔值均忽略并记录兼容警告，官方测试覆盖 true/false。HostConnection::spawn 固定 --listen grpc+stdio://、piped stdin/stdout。移除旧项不等于禁用 gRPC；host=true 仍是明确依赖，不证明无宿主能力。",
+      "evidence": [
+        "features",
+        "grpc-source-control",
+        "host-transport"
+      ]
+    },
+    {
+      "id": "F4",
+      "conclusion": "unified_exec 用户 false 被归一化为 true；shell_tool 是所审 shell 登记门。",
+      "detail": "ManagedFeatures 无 managed UnifiedExec pin 时强制 enable；Root 实际覆盖表同为 true。add_shell_tools 在 ShellTool=false 时先 return，不登记 ExecCommandHandler/WriteStdinHandler。不能将 requested false 写作 effective false，也不修改 managed requirements 规避；这仅证明所审 shell 登记路径。",
+      "evidence": [
+        "managed",
+        "tool-plan",
+        "effective_override_registry"
+      ]
+    },
+    {
+      "id": "F5",
+      "conclusion": "skip_host_skill_discovery=true 不足以证明公共输入隔离等价。",
+      "detail": "初始化/每轮仅在 skip=true 且无 contributor 要求 host discovery 时省略 snapshot；空 contributor 集合保留旧行为，默认 contributor=true，SkillsExtension=has_host_provider。exec 使用 in-process app-server，真实 thread_extensions 无条件安装 HostSkillProvider 并登记 contributor，故默认源链不因 skip=true 跳过 snapshot。官方 production_turn_keeps_full_snapshot_host_skill_prompt 在 skip=true 下仍保留 host prompt。本侧只读官方测试，未执行；0 模型，不声称本轮实际泄露/读取了私有技能。",
+      "evidence": [
+        "host-skip-init",
+        "host-skip-turn",
+        "registry",
+        "contributors",
+        "skills",
+        "app-extensions",
+        "processor",
+        "exec",
+        "skip-source-control"
+      ]
+    },
+    {
+      "id": "F6",
+      "conclusion": "旧 47 项不证明模型工具表面为空。",
+      "detail": "SleepTool 实际 true，可在独立新策略明确要求 false；tools.experimental_request_user_input.enabled 是另外默认 true 的工具配置，update_plan 默认 false。clock/ApplyPatch 还可由实际 model_info 声明；requested_tool_mode 优先 model_info.tool_mode，code_mode flags=false 仅作缺省。实际模型元数据/工具清单未知，不能称这些能力缺席。",
+      "evidence": [
+        "tool-plan",
+        "config",
+        "tools-mode"
+      ]
+    },
+    {
+      "id": "F7",
+      "conclusion": "Guardian、managed、sandbox、授权检查保持，不将所有新 true 开关一律关闭。",
+      "detail": "incremental_tools 系列控制提供方/协议工具声明布局，不是新增权限证明。输出截断、write_stdin_approval、untrusted_as_tool_output 与 Guardian 有各自保护/记账职责，本审没有改变它们。",
+      "evidence": [
+        "incremental",
+        "managed",
+        "effective_override_registry"
+      ]
+    },
+    {
+      "id": "F8",
+      "conclusion": "固定 source/binary 身份不等于可复现构建或模型权限证明。",
+      "detail": "实际 CLI version/hash 与官方精确 release commit/cited sources 均固定；未证明本地构建逐字对应。Logged in using ChatGPT 不证明 codex-auto-review 可用于此账户/提供方，也不是 OpenAI API key 授权。没有响应身份或费用观察。",
+      "evidence": [
+        "local_program",
+        "official_commit",
+        "auth_status"
+      ]
+    },
+    {
+      "id": "F9",
+      "conclusion": "原 model/cost/stream 限制保持，0 新可执行计划。",
+      "detail": "codex-auto-review/low/1session/60s/8192 input+output+reasoning 终态总和不变；8192 不是服务端中途 token 硬界。严格工具事件拒绝不能证明事前无工具派发。原 receipt 已明确 complete_capability_isolation_attested=false，本审不升级它；旧 0.144 HOLD 不变。",
+      "evidence": [
+        "hepta_pilot",
+        "hepta_adapter",
+        "hepta_transport"
+      ]
+    }
+  ],
+  "unchanged_pilot_contract": {
+    "model": "codex-auto-review",
+    "reasoning_effort": "low",
+    "cli_sessions": 1,
+    "wall_seconds": 60,
+    "terminal_conservative_tokens": 8192,
+    "token_convention": "input + output + reasoning, terminal audit",
+    "hard_mid_turn_token_cap": false,
+    "stdout_limit_bytes": 1048576,
+    "stderr_limit_bytes": 1048576,
+    "max_jsonl_line_bytes": 65536,
+    "expected_response": {
+      "assembly": "READY"
+    },
+    "prior_0144_hold_preserved": true,
+    "complete_capability_isolation_attested": false
+  },
+  "independent_version_strategy": {
+    "status": "DESIGN_ONLY_BLOCKED_NOT_EXECUTABLE",
+    "legacy_policy_unchanged": true,
+    "required": [
+      "Pin exact CLI/host bytes and effective registry",
+      "Classify two removed names explicitly, no arbitrary missing/removed exceptions",
+      "Record unified_exec=true and require effective shell_tool=false against actual registration gate",
+      "Keep managed/Guardian/sandbox/account protection unchanged",
+      "Resolve host-snapshot/public-input isolation before a new policy can claim equivalence",
+      "Inspect actual chosen model tool mode/definitions; requested feature flags do not override model values",
+      "Keep exact startup warnings, session/time/token/stream/identity conditions"
+    ],
+    "additional_narrow_tool_settings_for_review": [
+      {
+        "key": "features.sleep_tool",
+        "value": false
+      },
+      {
+        "key": "tools.experimental_request_user_input.enabled",
+        "value": false
+      },
+      {
+        "key": "tools.update_plan.enabled",
+        "value": false
+      }
+    ],
+    "remaining_model_dependent_surfaces": [
+      "model_info.tool_mode",
+      "model_info.apply_patch_tool_type",
+      "model_info.experimental_supported_tools including clock and asynchronous user messages"
+    ],
+    "not_performed": [
+      "No contributor removal",
+      "No managed policy edits",
+      "No Guardian/sandbox disable",
+      "No model invocation",
+      "No API credentials read",
+      "No broad warning allowlist"
+    ],
+    "pure_completion_followup": "Separate provider contract review only; not a pass for CLI policy."
+  },
+  "source_evidence": [
+    {
+      "label": "features",
+      "path": "codex-rs/features/src/lib.rs",
+      "repository": "openai/codex",
+      "ref": "3abf31016e5dce07567454292571151829135df0",
+      "git_blob": "0be0bffc1d86ced57f5f7da21e75ebef0b48da9b",
+      "bytes": 90532,
+      "sha256": "96124895b43ffb2eb2136c851d54f4696891de3a82cb69869beb17c23f7954f9",
+      "url": "https://github.com/openai/codex/blob/3abf31016e5dce07567454292571151829135df0/codex-rs/features/src/lib.rs",
+      "whole_file_fetched": true,
+      "excerpts": [
+        {
+          "start": 153,
+          "end": 166,
+          "utf8": "    ConnectorToolResultPassthrough,\n    /// Enable JavaScript code mode backed by the standalone host process.\n    CodeMode,\n    /// Expose ranked tool discovery inside JavaScript code mode.\n    CodeModeToolSearch,\n    /// Removed compatibility flag for the configurable code-mode exec yield timeout.\n    CodeModeBufferedExec,\n    /// Run JavaScript code mode in the standalone host process.\n    CodeModeHost,\n    /// Removed compatibility flag. The local code-mode host always uses gRPC over stdio.\n    CodeModeHostGrpc,\n    /// Truncate output in the process-owned code-mode host before sending it to Core.\n    CodeModeHostOutputTruncation,\n    /// Establish the code-mode host connection during session startup.\n"
+        },
+        {
+          "start": 750,
+          "end": 858,
+          "utf8": "    /// Apply a table of key -> bool toggles (e.g. from TOML).\n    pub fn apply_map(&mut self, m: &BTreeMap<String, bool>) {\n        for (k, v) in m {\n            match k.as_str() {\n                \"web_search_request\" => {\n                    self.record_legacy_usage_force(\n                        \"features.web_search_request\",\n                        Feature::WebSearchRequest,\n                    );\n                }\n                \"web_search_cached\" => {\n                    self.record_legacy_usage_force(\n                        \"features.web_search_cached\",\n                        Feature::WebSearchCached,\n                    );\n                }\n                \"shell_zsh_fork\" => {\n                    self.record_legacy_usage_force(\"shell_zsh_fork\", Feature::ShellZshFork);\n                    continue;\n                }\n                \"unified_exec_zsh_fork\" => {\n                    self.record_legacy_usage_force(\n                        \"unified_exec_zsh_fork\",\n                        Feature::UnifiedExecZshFork,\n                    );\n                    continue;\n                }\n                \"code_mode_host_grpc\" => {\n                    self.record_legacy_usage_force(\n                        \"features.code_mode_host_grpc\",\n                        Feature::CodeModeHostGrpc,\n                    );\n                    continue;\n                }\n                \"transcript_v2\" => {\n                    self.record_legacy_usage_force(\"features.transcript_v2\", Feature::TranscriptV2);\n                    continue;\n                }\n                \"tui_app_server\" | \"worktrees\" | \"realtime_conversation\" => {\n                    continue;\n                }\n                \"undo\" => {\n                    continue;\n                }\n                \"js_repl\" => {\n                    continue;\n                }\n                \"js_repl_tools_only\" => {\n                    continue;\n                }\n                \"remote_control\" | \"remote_compaction_v2\" => {\n                    continue;\n                }\n                \"apply_patch_freeform\" => {\n                    continue;\n                }\n                \"tool_search\" | \"tool_search_always_defer_mcp_tools\" | \"apps_mcp_path_override\" => {\n                    continue;\n                }\n                \"image_detail_original\" | \"resize_all_images\" | \"item_ids\" => {\n                    continue;\n                }\n                \"personality\" | \"plugin_discovery_prefetch\" | \"plugin_hooks\" => {\n                    continue;\n                }\n                \"skill_env_var_dependency_prompt\" => {\n                    continue;\n                }\n                \"terminal_resize_reflow\" => {\n                    continue;\n                }\n                \"use_legacy_landlock\" => {\n                    self.record_legacy_usage_force(\n                        \"features.use_legacy_landlock\",\n                        Feature::UseLegacyLandlock,\n                    );\n                }\n                \"guardianv2.thread_context\" => {\n                    self.record_legacy_usage_force(\n                        \"features.guardianv2.thread_context\",\n                        Feature::GuardianThreadContext,\n                    );\n                    continue;\n                }\n                _ => {}\n            }\n            if k == \"imagegenext\" && m.contains_key(Feature::ImageGeneration.key()) {\n                self.record_legacy_usage(k, Feature::ImageGeneration);\n                continue;\n            }\n            match feature_for_key(k) {\n                Some(feat) => {\n                    if matches!(feat, Feature::TuiAppServer) {\n                        continue;\n                    }\n                    if k != feat.key() {\n                        self.record_legacy_usage(k.as_str(), feat);\n                    }\n                    if *v {\n                        self.enable(feat);\n                    } else {\n                        self.disable(feat);\n                    }\n                }\n                None => {\n                    tracing::warn!(\"unknown feature key in config: {k}\");\n                }\n            }\n        }\n"
+        },
+        {
+          "start": 898,
+          "end": 912,
+          "utf8": "    match feature {\n        Feature::ShellZshFork | Feature::UnifiedExecZshFork => (\n            format!(\"`[features].{canonical}` is deprecated and ignored.\"),\n            Some(format!(\"The patched zsh backend has been removed. Shell commands now use the standard shell executor. Remove `{canonical}` from [features] in config.toml or profile configuration files.\")),\n        ),\n        Feature::GuardianThreadContext => (\n            \"`[features.guardianv2].thread_context` is deprecated and ignored.\".to_string(),\n            Some(\"Thread-owned Guardian context is always enabled. Remove `thread_context` from [features.guardianv2] in config.toml, including profile overrides.\".to_string()),\n        ),\n        Feature::CodeModeHostGrpc => (\n            \"`[features].code_mode_host_grpc` is deprecated and ignored.\".to_string(),\n            Some(\"The local code-mode host always uses gRPC over stdio. Remove this setting from your configuration.\".to_string()),\n        ),\n        Feature::TranscriptV2 => (\n            \"`[features].transcript_v2` is deprecated and ignored.\".to_string(),\n"
+        },
+        {
+          "start": 1370,
+          "end": 1385,
+          "utf8": "        stage: Stage::Removed,\n        default_enabled: false,\n    },\n    FeatureSpec {\n        id: Feature::CodeModeHost,\n        key: \"code_mode_host\",\n        stage: Stage::Stable,\n        default_enabled: true,\n    },\n    FeatureSpec {\n        id: Feature::CodeModeHostGrpc,\n        key: \"code_mode_host_grpc\",\n        stage: Stage::Removed,\n        default_enabled: false,\n    },\n    FeatureSpec {\n"
+        },
+        {
+          "start": 1978,
+          "end": 1990,
+          "utf8": "        stage: Stage::UnderDevelopment,\n        default_enabled: false,\n    },\n    FeatureSpec {\n        id: Feature::SkipHostSkillDiscovery,\n        key: \"skip_host_skill_discovery\",\n        stage: Stage::UnderDevelopment,\n        default_enabled: false,\n    },\n    FeatureSpec {\n        id: Feature::PluginHooks,\n        key: \"plugin_hooks\",\n        stage: Stage::Removed,\n"
+        },
+        {
+          "start": 2062,
+          "end": 2074,
+          "utf8": "        stage: Stage::Stable,\n        default_enabled: true,\n    },\n    FeatureSpec {\n        id: Feature::PluginDiscoveryPrefetch,\n        key: \"plugin_discovery_prefetch\",\n        stage: Stage::Removed,\n        default_enabled: false,\n    },\n    FeatureSpec {\n        id: Feature::PluginSharing,\n        key: \"plugin_sharing\",\n        stage: Stage::Stable,\n"
+        }
+      ]
+    },
+    {
+      "label": "managed",
+      "path": "codex-rs/core/src/config/managed_features.rs",
+      "repository": "openai/codex",
+      "ref": "3abf31016e5dce07567454292571151829135df0",
+      "git_blob": "d3f8b6d5b10b90481509c2068264d48ef3ac0a1e",
+      "bytes": 15657,
+      "sha256": "6f2d0928052336f6dfc962f3cc3a2584d1da7758b3e680c903a36bdcd38991fc",
+      "url": "https://github.com/openai/codex/blob/3abf31016e5dce07567454292571151829135df0/codex-rs/core/src/config/managed_features.rs",
+      "whole_file_fetched": true,
+      "excerpts": [
+        {
+          "start": 205,
+          "end": 223,
+          "utf8": "}\n\nfn normalize_candidate(\n    mut candidate: Features,\n    pinned_features: &BTreeMap<Feature, bool>,\n) -> Features {\n    // Legacy user opt-outs selected the removed shell backend. Only managed\n    // requirements may disable the remaining unified-exec implementation.\n    if !pinned_features.contains_key(&Feature::UnifiedExec) {\n        candidate.enable(Feature::UnifiedExec);\n    }\n\n    for (feature, enabled) in pinned_features {\n        candidate.set_enabled(*feature, *enabled);\n    }\n    candidate.normalize_dependencies();\n    candidate\n}\n\n"
+        }
+      ]
+    },
+    {
+      "label": "tool-plan",
+      "path": "codex-rs/core/src/tools/spec_plan.rs",
+      "repository": "openai/codex",
+      "ref": "3abf31016e5dce07567454292571151829135df0",
+      "git_blob": "a9adb45ef65a03521c70f8453b025e30d6cb09cc",
+      "bytes": 69216,
+      "sha256": "66d9611fce22b0cb89a72eb06321c1d1ad191cf2421ce7fd420341c792da5eab",
+      "url": "https://github.com/openai/codex/blob/3abf31016e5dce07567454292571151829135df0/codex-rs/core/src/tools/spec_plan.rs",
+      "whole_file_fetched": true,
+      "excerpts": [
+        {
+          "start": 1051,
+          "end": 1064,
+          "utf8": "fn register_code_mode_executors(\n    turn_context: &TurnContext,\n    model_info: &ModelInfo,\n    registry: &mut ToolRegistry,\n    indirect_prefixes: &IndirectNamespacePrefixes<'_>,\n) -> (\n    BTreeMap<String, ToolName>,\n    Option<Arc<Vec<codex_code_mode::ExecDefinition>>>,\n) {\n    let tool_mode = effective_tool_mode(turn_context, model_info);\n    if !matches!(tool_mode, ToolMode::CodeMode | ToolMode::CodeModeOnly) {\n        return (BTreeMap::new(), None);\n    }\n\n"
+        },
+        {
+          "start": 1288,
+          "end": 1326,
+          "utf8": "#[instrument(level = \"trace\", skip_all)]\nfn add_shell_tools(context: &CoreToolPlanContext<'_>, registry: &mut ToolRegistry) {\n    let turn_context = context.turn_context;\n    let features = turn_context.config.features.get();\n    let environment_mode = tool_environment_mode(context.environments);\n    if !features.enabled(Feature::ShellTool)\n        || matches!(context.model_info.shell_type, ConfigShellToolType::Disabled)\n    {\n        return;\n    }\n\n    if context.tool_policy.require_unified_exec && !features.enabled(Feature::UnifiedExec) {\n        return;\n    }\n    let exec_permission_approvals_enabled = features.enabled(Feature::ExecPermissionApprovals)\n        && context.tool_policy.expose_additional_permissions;\n    let include_environment_id = matches!(environment_mode, ToolEnvironmentMode::Multiple);\n    let options = ExecCommandHandlerOptions {\n        allow_tty: features.enabled(Feature::UnifiedExecTty),\n        exec_permission_approvals_enabled,\n        include_environment_id,\n        include_windows_shell_guidance: should_include_windows_shell_guidance(context.environments),\n        has_powershell: context.environments.turn_environments().any(|environment| {\n            environment\n                .shell\n                .as_ref()\n                .is_some_and(|shell| shell.shell_type == crate::shell::ShellType::PowerShell)\n        }),\n    };\n    if features.enabled(Feature::UnifiedExec) {\n        registry.add(ExecCommandHandler::new(options));\n        registry.add(WriteStdinHandler);\n    } else {\n        // Managed requirements are the only configuration path that can keep\n        // unified exec disabled. Preserve command execution without exposing a\n        // resumable process or write_stdin authority prohibited by policy.\n        registry.add(ExecCommandHandler::one_shot(options));\n    }\n}\n"
+        },
+        {
+          "start": 1328,
+          "end": 1350,
+          "utf8": "#[instrument(level = \"trace\", skip_all)]\nfn add_mcp_resource_tools(context: &CoreToolPlanContext<'_>, registry: &mut ToolRegistry) {\n    if context.mcp.has_servers()\n        || effective_tool_mode(context.turn_context, context.model_info) == ToolMode::CodeModeOnly\n    {\n        let messages = ResolvedModelMessages::from_model(context.model_info).mcp_resources();\n        let include_environment_id = context.mcp.config().mcp_server_catalog.exposure()\n            == codex_mcp::McpServerExposure::EnvironmentQualified;\n        registry.add(ListMcpResourcesHandler::new(\n            messages.and_then(|messages| messages.list_mcp_resources.as_ref()),\n            include_environment_id,\n        ));\n        registry.add(ListMcpResourceTemplatesHandler::new(\n            messages.and_then(|messages| messages.list_mcp_resource_templates.as_ref()),\n            include_environment_id,\n        ));\n        registry.add(ReadMcpResourceHandler::new(\n            messages.and_then(|messages| messages.read_mcp_resource.as_ref()),\n            include_environment_id,\n        ));\n    }\n}\n\n"
+        },
+        {
+          "start": 1352,
+          "end": 1466,
+          "utf8": "fn add_core_utility_tools(context: &CoreToolPlanContext<'_>, registry: &mut ToolRegistry) {\n    let turn_context = context.turn_context;\n    let features = turn_context.config.features.get();\n    let environment_mode = tool_environment_mode(context.environments);\n\n    if turn_context.config.update_plan_enabled {\n        registry.add(PlanHandler);\n    }\n\n    if features.enabled(Feature::DeferredExecutor) {\n        registry.add(\n            context\n                .wait_for_environment_tool_config\n                .map(Arc::as_ref)\n                .map_or_else(\n                    WaitForEnvironmentHandler::default,\n                    WaitForEnvironmentHandler::new,\n                ),\n        );\n    }\n\n    if turn_context.config.experimental_request_user_input_enabled {\n        registry.add_with_exposure(\n            RequestUserInputHandler {\n                available_modes: request_user_input_available_modes(features),\n            },\n            ToolExposure::DirectModelOnly,\n        );\n    }\n\n    if turn_context.config.experimental_request_user_input_enabled\n        && !turn_context.root_capabilities_restricted\n        && context\n            .model_info\n            .experimental_supported_tools\n            .iter()\n            // Existing model catalogs still advertise the previous name.\n            .any(|tool| {\n                matches!(\n                    tool.as_str(),\n                    \"request_user_input_async\" | \"send_user_message_async\"\n                )\n            })\n    {\n        let model_messages = ResolvedModelMessages::from_model(context.model_info);\n        registry.add_with_exposure(\n            RequestUserInputAsyncHandler {\n                description: model_messages\n                    .request_user_input_async_description()\n                    .to_string(),\n                parameters: model_messages\n                    .request_user_input_async_parameters_override()\n                    .map(str::to_owned),\n            },\n            ToolExposure::DirectModelOnly,\n        );\n    }\n\n    if !turn_context.root_capabilities_restricted\n        && (features.enabled(Feature::SendMessageToUserAsync)\n            || context\n                .model_info\n                .experimental_supported_tools\n                .iter()\n                .any(|tool| tool == \"send_message_to_user_async\"))\n    {\n        registry.add_with_exposure(SendMessageToUserAsyncHandler, ToolExposure::DirectModelOnly);\n    }\n\n    if features.enabled(Feature::RequestPermissionsTool) {\n        registry.add(RequestPermissionsHandler);\n    }\n\n    if features.enabled(Feature::TokenBudget) {\n        let model_messages = ResolvedModelMessages::from_model(context.model_info);\n        let messages = model_messages.context_management();\n        registry.add_with_exposure(\n            NewContextWindowHandler::new(\n                messages.and_then(|messages| messages.new_context.as_ref()),\n            ),\n            ToolExposure::DirectModelOnly,\n        );\n        registry.add(GetContextRemainingHandler::new(\n            messages.and_then(|messages| messages.get_context_remaining.as_ref()),\n        ));\n    }\n\n    let current_time_reminder_enabled = features.enabled(Feature::CurrentTimeReminder);\n    let model_has_clock = context\n        .model_info\n        .experimental_supported_tools\n        .iter()\n        .any(|tool| tool == \"clock\");\n    if current_time_reminder_enabled || model_has_clock {\n        registry.add(CurrentTimeHandler);\n    }\n    if features.enabled(Feature::SleepTool)\n        && match turn_context.config.sleep_tool_mode {\n            SleepToolMode::AlwaysOn => true,\n            SleepToolMode::ModelDriven => {\n                if current_time_reminder_enabled {\n                    turn_context\n                        .config\n                        .current_time_reminder\n                        .as_ref()\n                        .is_some_and(|config| config.sleep_tool)\n                } else {\n                    model_has_clock\n                }\n            }\n        }\n    {\n        registry.add(SleepHandler);\n    }\n\n"
+        },
+        {
+          "start": 1482,
+          "end": 1496,
+          "utf8": "\n    if context.model_info.apply_patch_tool_type.is_some() {\n        let include_environment_id = matches!(environment_mode, ToolEnvironmentMode::Multiple);\n        registry.add(ApplyPatchHandler::new(include_environment_id));\n    }\n\n    if context\n        .model_info\n        .experimental_supported_tools\n        .iter()\n        .any(|tool| tool == \"test_sync_tool\")\n    {\n        registry.add(TestSyncHandler);\n    }\n\n"
+        }
+      ]
+    },
+    {
+      "label": "host-skip-init",
+      "path": "codex-rs/core/src/session/session.rs",
+      "repository": "openai/codex",
+      "ref": "3abf31016e5dce07567454292571151829135df0",
+      "git_blob": "e14d15b4ae34421916e2ad22048f544e3639c353",
+      "bytes": 107172,
+      "sha256": "e30652b1b88ef2a3ba0affa345586cff3e86745fc3bc199e089612c0e3b104cc",
+      "url": "https://github.com/openai/codex/blob/3abf31016e5dce07567454292571151829135df0/codex-rs/core/src/session/session.rs",
+      "whole_file_fetched": true,
+      "excerpts": [
+        {
+          "start": 586,
+          "end": 630,
+          "utf8": "async fn warm_plugins_and_skills_for_session_init(\n    config: Arc<Config>,\n    plugins_manager: Arc<PluginsManager>,\n    skills_service: Arc<HostSkillsService>,\n    turn_environments: &TurnEnvironmentSnapshot,\n    extensions: &codex_extension_api::ExtensionRegistry<Config>,\n    session_source: &SessionSource,\n) -> Vec<SkillError> {\n    // Guardian does not consume skills, including the legacy empty-registry catalog.\n    if crate::guardian::is_basic_session_source(session_source) {\n        return Vec::new();\n    }\n    let plugins_input = config.plugins_config_input();\n    let plugin_outcome = plugins_manager.plugins_for_config(&plugins_input).await;\n    if config.features.enabled(Feature::SkipHostSkillDiscovery)\n        && !extensions.requires_host_skill_discovery()\n    {\n        return Vec::new();\n    }\n\n    let effective_skill_roots = plugin_outcome.effective_plugin_skill_roots();\n    let (skills_input, fs) = crate::skills::skills_load_input_for_environments(\n        &config,\n        &plugins_manager,\n        effective_skill_roots,\n        turn_environments,\n    );\n    let access =\n        fs.map(|environment| environment.fs_accessor(/*additional_permissions*/ None));\n    skills_service\n        .snapshot_for_config_on_executor(\n            &skills_input,\n            fs.zip(access.as_ref()).map(|(environment, access)| {\n                (\n                    environment.environment().filesystem_ref(),\n                    access as &dyn codex_file_system::EnvironmentAccess,\n                )\n            }),\n        )\n        .await\n        .outcome()\n        .errors\n        .clone()\n}\n\n"
+        }
+      ]
+    },
+    {
+      "label": "host-skip-turn",
+      "path": "codex-rs/core/src/session/turn_context.rs",
+      "repository": "openai/codex",
+      "ref": "3abf31016e5dce07567454292571151829135df0",
+      "git_blob": "0d44cbdbbec5aee1ddbf2cf130bc5b052d9f2197",
+      "bytes": 69155,
+      "sha256": "ced687c55884a5ee5edc8b556b2c0f15b8311ec2f9789f69ead387852dd40efe",
+      "url": "https://github.com/openai/codex/blob/3abf31016e5dce07567454292571151829135df0/codex-rs/core/src/session/turn_context.rs",
+      "whole_file_fetched": true,
+      "excerpts": [
+        {
+          "start": 1374,
+          "end": 1425,
+          "utf8": "                )\n            }\n        };\n        let plugins_input = per_turn_config.plugins_config_input();\n        let plugin_outcome = self\n            .services\n            .plugins_manager\n            .plugins_for_config(&plugins_input)\n            .await\n            .without_plugins(&session_configuration.disabled_plugin_ids);\n        let trusted_plugin_roots = TrustedPluginRoots::from_plugin_load_outcome(\n            &plugin_outcome,\n            per_turn_config.codex_home.as_path(),\n        );\n        let skill_discovery = if matches!(build_mode, TurnContextBuildMode::InjectItems)\n            || crate::guardian::is_basic_session_source(&session_configuration.session_source)\n            || (per_turn_config\n                .features\n                .enabled(Feature::SkipHostSkillDiscovery)\n                && !self.services.extensions.requires_host_skill_discovery())\n        {\n            // Executor and orchestrator catalogs are supplied independently of host skills.\n            None\n        } else {\n            let effective_skill_roots = plugin_outcome.effective_plugin_skill_roots();\n            let (skills_input, fs) = crate::skills::skills_load_input_for_environments(\n                &per_turn_config,\n                &self.services.plugins_manager,\n                effective_skill_roots,\n                &turn_environments,\n            );\n            let access = fs.map(|environment| {\n                let grants = self\n                    .services\n                    .granted_permissions_by_environment_id\n                    .lock()\n                    .expect(\"session permission grants lock poisoned\")\n                    .get(&environment.selection.environment_id)\n                    .cloned();\n                environment.fs_accessor(grants)\n            });\n            let snapshot = self\n                .services\n                .skills_service\n                .snapshot_for_config_on_executor(\n                    &skills_input,\n                    fs.zip(access.as_ref()).map(|(environment, access)| {\n                        (\n                            environment.environment().filesystem_ref(),\n                            access as &dyn EnvironmentAccess,\n                        )\n                    }),\n"
+        }
+      ]
+    },
+    {
+      "label": "registry",
+      "path": "codex-rs/ext/extension-api/src/registry.rs",
+      "repository": "openai/codex",
+      "ref": "3abf31016e5dce07567454292571151829135df0",
+      "git_blob": "46fd6e66a9798c4c85d6406e69a1a575d7484d10",
+      "bytes": 12758,
+      "sha256": "aed4e287533a1a5a7d9cf04a0978bf9018a1818f72b683de1d8ed466a60dae7a",
+      "url": "https://github.com/openai/codex/blob/3abf31016e5dce07567454292571151829135df0/codex-rs/ext/extension-api/src/registry.rs",
+      "whole_file_fetched": true,
+      "excerpts": [
+        {
+          "start": 244,
+          "end": 253,
+          "utf8": "    /// Whether any installed skill contributor needs a snapshot of host-owned skills.\n    ///\n    /// Registries without skill contributors retain legacy host discovery behavior.\n    pub fn requires_host_skill_discovery(&self) -> bool {\n        self.skill_invocation_contributors.is_empty()\n            || self\n                .skill_invocation_contributors\n                .iter()\n                .any(|contributor| contributor.requires_host_skill_discovery())\n    }\n"
+        }
+      ]
+    },
+    {
+      "label": "contributors",
+      "path": "codex-rs/ext/extension-api/src/contributors.rs",
+      "repository": "openai/codex",
+      "ref": "3abf31016e5dce07567454292571151829135df0",
+      "git_blob": "18bdf69bb49c83e1a37e1fc073d399e7dcc035b1",
+      "bytes": 21732,
+      "sha256": "5e57b076bf59181d46cf23ffe86dac463540be07e084adbbbb89c47bde2a5a2a",
+      "url": "https://github.com/openai/codex/blob/3abf31016e5dce07567454292571151829135df0/codex-rs/ext/extension-api/src/contributors.rs",
+      "whole_file_fetched": true,
+      "excerpts": [
+        {
+          "start": 373,
+          "end": 385,
+          "utf8": "pub trait SkillInvocationContributor: Send + Sync {\n    /// Whether this contributor needs a snapshot of host-owned skills.\n    ///\n    /// The default preserves legacy discovery for contributors that do not explicitly opt out.\n    fn requires_host_skill_discovery(&self) -> bool {\n        true\n    }\n\n    /// Called after one explicit skill load or deduplicated implicit skill invocation is observed.\n    fn on_skill_invocation<'a>(\n        &'a self,\n        _input: SkillInvocationInput<'a>,\n    ) -> ExtensionFuture<'a, ()> {\n"
+        }
+      ]
+    },
+    {
+      "label": "skills",
+      "path": "codex-rs/ext/skills/src/extension.rs",
+      "repository": "openai/codex",
+      "ref": "3abf31016e5dce07567454292571151829135df0",
+      "git_blob": "7ec6aa9989a154cd381029af29547a6da3aad400",
+      "bytes": 25049,
+      "sha256": "c1a88f6f06691ff41b0f57281d02aaa16d7972e4686864c0762a5a0f734926f7",
+      "url": "https://github.com/openai/codex/blob/3abf31016e5dce07567454292571151829135df0/codex-rs/ext/skills/src/extension.rs",
+      "whole_file_fetched": true,
+      "excerpts": [
+        {
+          "start": 300,
+          "end": 307,
+          "utf8": "impl<C> SkillInvocationContributor for SkillsExtension<C>\nwhere\n    C: Send + Sync + 'static,\n{\n    fn requires_host_skill_discovery(&self) -> bool {\n        self.providers.has_host_provider()\n    }\n\n"
+        },
+        {
+          "start": 618,
+          "end": 640,
+          "utf8": "pub fn install_with_providers_and_metrics<C>(\n    registry: &mut ExtensionRegistryBuilder<C>,\n    providers: SkillProviders,\n    metrics_client: Option<MetricsClient>,\n    config_from_host: impl Fn(&C) -> SkillsExtensionConfig + Send + Sync + 'static,\n) where\n    C: Send + Sync + 'static,\n{\n    let extension = Arc::new(SkillsExtension {\n        providers,\n        event_sink: registry.event_sink(),\n        config_from_host: Arc::new(config_from_host),\n        shadow_selection: Arc::new(ShadowSelectionExperiment::new(metrics_client)),\n    });\n    registry.thread_lifecycle_contributor(extension.clone());\n    registry.turn_lifecycle_contributor(Arc::new(SkillTelemetry));\n    registry.turn_lifecycle_contributor(extension.clone());\n    registry.config_contributor(extension.clone());\n    registry.prompt_contributor(extension.clone());\n    registry.turn_input_contributor(extension.clone());\n    registry.skill_invocation_contributor(extension.clone());\n    registry.tool_contributor(extension);\n}\n"
+        }
+      ]
+    },
+    {
+      "label": "app-extensions",
+      "path": "codex-rs/app-server/src/extensions.rs",
+      "repository": "openai/codex",
+      "ref": "3abf31016e5dce07567454292571151829135df0",
+      "git_blob": "1dcad2566d7ec025ef99f0276e4cf497e3ce1a8c",
+      "bytes": 25513,
+      "sha256": "877f27a6f9e790cd43dd113b01006e27c2e32a8082972dcbeaf9e86d65d83344",
+      "url": "https://github.com/openai/codex/blob/3abf31016e5dce07567454292571151829135df0/codex-rs/app-server/src/extensions.rs",
+      "whole_file_fetched": true,
+      "excerpts": [
+        {
+          "start": 118,
+          "end": 148,
+          "utf8": "    codex_image_generation_extension::install(&mut builder, auth_manager, |config: &Config| {\n        Some(config.codex_home.clone())\n    });\n    let mut skill_providers = codex_skills_extension::SkillProviders::new()\n        .with_executor_provider(executor_skill_provider)\n        .with_host_provider(Arc::new(codex_skills_extension::HostSkillProvider::new()));\n    if let Some(provider) = cloud_skill_provider {\n        skill_providers = skill_providers.with_cloud_provider(provider);\n    }\n    codex_skills_extension::install_with_providers_and_metrics(\n        &mut builder,\n        skill_providers,\n        codex_otel::global(),\n        |config: &Config| codex_skills_extension::SkillsExtensionConfig {\n            include_instructions: config.include_skill_instructions,\n            catalog_deltas_enabled: config\n                .features\n                .enabled(codex_features::Feature::SkillCatalogDeltas),\n            omit_descriptions: config\n                .features\n                .enabled(codex_features::Feature::OmitSkillDescriptions),\n            max_context_tokens: config.skill_max_context_tokens,\n            bundled_skills_enabled: config.bundled_skills_enabled(),\n            cloud_skill_enabled: config.cloud_skill_enabled,\n            shadow_selection_enabled: config\n                .features\n                .enabled(codex_features::Feature::SkillSearch),\n        },\n    );\n    builder.model_request_contributor(sample_responses);\n    Arc::new(builder.build())\n"
+        }
+      ]
+    },
+    {
+      "label": "processor",
+      "path": "codex-rs/app-server/src/message_processor.rs",
+      "repository": "openai/codex",
+      "ref": "3abf31016e5dce07567454292571151829135df0",
+      "git_blob": "0e9354b11c8d6fcdb99a9a1b9fc09b7a1d0adc3c",
+      "bytes": 92307,
+      "sha256": "6fa8cfaa1c15bc636329b097f5bdf081a1e1b256cb9c527cc428e7ec03266515",
+      "url": "https://github.com/openai/codex/blob/3abf31016e5dce07567454292571151829135df0/codex-rs/app-server/src/message_processor.rs",
+      "whole_file_fetched": true,
+      "excerpts": [
+        {
+          "start": 387,
+          "end": 415,
+          "utf8": "            let manager = ThreadManager::new(\n                config.as_ref(),\n                startup,\n                codex_core::CodexAppsToolsCache::default(),\n                session_source,\n                environment_manager,\n                thread_extensions(\n                    config.as_ref(),\n                    ThreadExtensionDependencies {\n                        sample_responses: Arc::clone(&sample_responses),\n                        event_sink: Arc::clone(&extension_event_sink),\n                        auth_manager: auth_manager.clone(),\n                        state_db: state_db.clone(),\n                        analytics_events_client: analytics_events_client.clone(),\n                        thread_manager: thread_manager.clone(),\n                        goal_service: Arc::clone(&goal_service),\n                        environment_manager: Arc::clone(&environment_manager_for_extensions),\n                        executor_skill_provider: Arc::clone(&executor_skill_provider),\n                        cloud_skill_provider: cloud_skill_provider.clone(),\n                        git_attribution_base_url: config.chatgpt_base_url.clone(),\n                        http_client_factory: config.http_client_factory(),\n                        queue_service: queue_service.clone(),\n                        turn_start_admission: Some(Arc::clone(&turn_start_admission)),\n                    },\n                ),\n                Arc::new(CodexHomeUserInstructionsProvider::new(\n                    config.codex_home.clone(),\n                )),\n                Some(analytics_events_client.clone()),\n"
+        }
+      ]
+    },
+    {
+      "label": "exec",
+      "path": "codex-rs/exec/src/lib.rs",
+      "repository": "openai/codex",
+      "ref": "3abf31016e5dce07567454292571151829135df0",
+      "git_blob": "2907eb56cbd55459d935c63e5d73128a00ae465a",
+      "bytes": 101672,
+      "sha256": "21fe100ac2496fdf8ace5b8dcccd265f120a73230a5e160863632f992b4dff1a",
+      "url": "https://github.com/openai/codex/blob/3abf31016e5dce07567454292571151829135df0/codex-rs/exec/src/lib.rs",
+      "whole_file_fetched": true,
+      "excerpts": [
+        {
+          "start": 803,
+          "end": 830,
+          "utf8": "    let in_process_start_args = InProcessClientStartArgs {\n        required_human_approval: false,\n        arg0_paths,\n        config: std::sync::Arc::new(config.clone()),\n        cli_overrides: cli_kv_overrides,\n        // An explicit thread/start cwd can grant trust when the sandbox is writable.\n        // Give the embedded server its working directory as a default instead.\n        loader_overrides: LoaderOverrides {\n            default_cwd: Some(config.cwd.clone()),\n            ..loader_overrides\n        },\n        strict_config,\n        cloud_config_bundle,\n        embedded_network_policy,\n        feedback: CodexFeedback::new(),\n        log_db: None,\n        state_db: state_db.clone(),\n        environment_manager: std::sync::Arc::new(environment_manager),\n        config_warnings,\n        session_source: SessionSource::Exec,\n        enable_codex_api_key_env: true,\n        client_name: \"codex_exec\".to_string(),\n        client_version: env!(\"CARGO_PKG_VERSION\").to_string(),\n        experimental_api: true,\n        mcp_server_openai_form_elicitation: false,\n        opt_out_notification_methods: Vec::new(),\n        channel_capacity: DEFAULT_IN_PROCESS_CHANNEL_CAPACITY,\n    };\n"
+        },
+        {
+          "start": 1109,
+          "end": 1118,
+          "utf8": "        .transpose()?;\n\n    let mut request_ids = RequestIdSequencer::new();\n    let client = AppServerClient::InProcess(\n        InProcessAppServerClient::start(in_process_start_args)\n            .await\n            .map_err(|err| {\n                anyhow::anyhow!(\"failed to initialize in-process app-server client: {err}\")\n            })?,\n    );\n"
+        },
+        {
+          "start": 858,
+          "end": 892,
+          "utf8": "async fn build_exec_config<BuildConfig, BuildFuture>(\n    overrides: ConfigOverrides,\n    preserve_headless_approval_policy: bool,\n    build_config: BuildConfig,\n) -> std::io::Result<Config>\nwhere\n    BuildConfig: Fn(ConfigOverrides) -> BuildFuture,\n    BuildFuture: Future<Output = std::io::Result<Config>>,\n{\n    let build_without_headless_approval_policy = || {\n        build_config(ConfigOverrides {\n            approval_policy: None,\n            ..overrides.clone()\n        })\n    };\n    match build_config(overrides.clone()).await {\n        Ok(config)\n            if config.approvals_reviewer == ApprovalsReviewer::AutoReview\n                && !preserve_headless_approval_policy =>\n        {\n            build_without_headless_approval_policy().await\n        }\n        Ok(config) => Ok(config),\n        Err(headless_error) if !preserve_headless_approval_policy => {\n            match build_without_headless_approval_policy().await {\n                Ok(config) if config.approvals_reviewer == ApprovalsReviewer::AutoReview => {\n                    Ok(config)\n                }\n                Ok(_) | Err(_) => Err(headless_error),\n            }\n        }\n        Err(headless_error) => Err(headless_error),\n    }\n}\n\n"
+        }
+      ]
+    },
+    {
+      "label": "plugins",
+      "path": "codex-rs/core-plugins/src/manager.rs",
+      "repository": "openai/codex",
+      "ref": "3abf31016e5dce07567454292571151829135df0",
+      "git_blob": "d410c26b79342552a969dffbf847739937b94de7",
+      "bytes": 154262,
+      "sha256": "3f72e7bf1891dfb9f81aa3997447e76d756f35993b51ba3ca1bb0bedfd45c7dd",
+      "url": "https://github.com/openai/codex/blob/3abf31016e5dce07567454292571151829135df0/codex-rs/core-plugins/src/manager.rs",
+      "whole_file_fetched": true,
+      "excerpts": [
+        {
+          "start": 925,
+          "end": 946,
+          "utf8": "    fn remote_global_catalog_active(&self, config: &PluginsConfigInput) -> bool {\n        config.remote_plugin_enabled && self.auth_mode().is_some_and(AuthMode::uses_codex_backend)\n    }\n\n    /// Starts the local curated marketplace sync when the remote catalog is unavailable.\n    pub fn maybe_start_curated_repo_sync_for_config(\n        self: &Arc<Self>,\n        config: &PluginsConfigInput,\n        on_effective_plugins_changed: Option<EffectivePluginsChangedCallback>,\n    ) {\n        if config.plugins_enabled\n            && !self.remote_global_catalog_active(config)\n            && MarketplacePolicy::from_requirements(config.config_layer_stack.requirements())\n                .validate_git_source(OPENAI_PLUGINS_GIT_URL, /*ref_name*/ None)\n                .is_ok()\n        {\n            self.start_curated_repo_sync(\n                config.http_client_factory.clone(),\n                on_effective_plugins_changed,\n            );\n        }\n    }\n"
+        },
+        {
+          "start": 967,
+          "end": 997,
+          "utf8": "    pub fn plugin_skill_snapshots_for_config(\n        &self,\n        config: &PluginsConfigInput,\n    ) -> Option<SkillRootSnapshots<PluginSkillRoot>> {\n        if !config.plugins_enabled {\n            return None;\n        }\n        let auth = self.auth_manager.auth_cached();\n        let key = PluginLoadCacheKey::from_config(\n            config,\n            self.codex_home.as_path(),\n            self.remote_global_catalog_active(config),\n            RemoteInstalledPluginsAuthIdentity::from_auth(auth.as_ref()),\n        );\n        LoadedPluginsCache::get(&self.loaded_plugins_cache, &key, &self.store)\n            .map(|cached| cached.plugin_skill_snapshots.clone())\n    }\n\n    #[instrument(\n        name = \"plugins_for_config\",\n        level = \"info\",\n        skip_all,\n        fields(\n            otel.name = \"plugins_for_config\",\n            plugins_enabled = config.plugins_enabled\n        )\n    )]\n    pub async fn plugins_for_config(&self, config: &PluginsConfigInput) -> PluginLoadOutcome {\n        if !config.plugins_enabled {\n            return PluginLoadOutcome::default();\n        }\n"
+        },
+        {
+          "start": 1463,
+          "end": 1480,
+          "utf8": "        )\n    }\n\n    pub fn cached_global_remote_discoverable_plugins_for_config(\n        &self,\n        config: &PluginsConfigInput,\n        auth: Option<&CodexAuth>,\n    ) -> Vec<crate::remote::RemoteDiscoverablePlugin> {\n        if !config.plugins_enabled || !config.remote_plugin_enabled {\n            return Vec::new();\n        }\n        let Some(auth) = auth.filter(|auth| auth.uses_codex_backend()) else {\n            return Vec::new();\n        };\n        let Some(account_id) = auth.get_account_id() else {\n            return Vec::new();\n        };\n        if account_id.is_empty() {\n"
+        },
+        {
+          "start": 1853,
+          "end": 1888,
+          "utf8": "        notify: RemoteInstalledPluginsCacheRefreshNotify,\n        on_effective_plugins_changed: Option<EffectivePluginsChangedCallback>,\n        change: EffectivePluginsChange,\n    ) {\n        if !config.plugins_enabled {\n            return;\n        }\n\n        let Some(generation) =\n            self.prepare_remote_installed_plugins_cache_generation(auth.as_ref())\n        else {\n            return;\n        };\n        self.schedule_remote_installed_plugins_cache_refresh(\n            RemoteInstalledPluginsCacheRefreshRequest {\n                generation,\n                service_config: self.remote_plugin_service_config(config),\n                auth,\n                notify,\n                on_effective_plugins_changed,\n                change,\n            },\n        );\n    }\n\n    pub fn maybe_start_remote_installed_plugin_bundle_sync(\n        self: &Arc<Self>,\n        config: &PluginsConfigInput,\n        auth: Option<CodexAuth>,\n        on_effective_plugins_changed: Option<EffectivePluginsChangedCallback>,\n        source: InstalledPluginSyncSource,\n    ) {\n        if !config.plugins_enabled {\n            return;\n        }\n\n"
+        },
+        {
+          "start": 2101,
+          "end": 2119,
+          "utf8": "        Ok((outcome, update))\n    }\n\n    fn maybe_start_remote_catalog_cache_refresh(\n        self: &Arc<Self>,\n        config: &PluginsConfigInput,\n        auth: Option<CodexAuth>,\n        scopes: BTreeSet<RemotePluginScope>,\n    ) {\n        if !config.plugins_enabled || scopes.is_empty() {\n            return;\n        }\n\n        self.schedule_remote_catalog_cache_refresh(RemoteCatalogCacheRefreshRequest {\n            service_config: self.remote_plugin_service_config(config),\n            auth,\n            scopes,\n        });\n    }\n"
+        }
+      ]
+    },
+    {
+      "label": "config",
+      "path": "codex-rs/core/src/config/mod.rs",
+      "repository": "openai/codex",
+      "ref": "3abf31016e5dce07567454292571151829135df0",
+      "git_blob": "e19b60095ea5cc5e1b8cb21c8b951aa812501b15",
+      "bytes": 229431,
+      "sha256": "759160ab883729341b152e270bd7a0efd0bc58e936b2c35ddc5d6b2c64432e4e",
+      "url": "https://github.com/openai/codex/blob/3abf31016e5dce07567454292571151829135df0/codex-rs/core/src/config/mod.rs",
+      "whole_file_fetched": true,
+      "excerpts": [
+        {
+          "start": 1911,
+          "end": 1928,
+          "utf8": "    /// Build the plugin-manager input from the effective config.\n    pub fn plugins_config_input(&self) -> PluginsConfigInput {\n        PluginsConfigInput::new(\n            self.config_layer_stack.clone(),\n            self.plugins.clone(),\n            self.model_provider_id.clone(),\n            self.features.enabled(Feature::Plugins),\n            self.features.enabled(Feature::RemotePlugin),\n            self.chatgpt_base_url.clone(),\n            self.http_client_factory(),\n            self.apps_mcp_product_sku.clone(),\n        )\n        .with_plugin_recommendations_enabled(self.features.plugin_recommendations_enabled())\n        .with_runtime_auth_mode(\n            (self.features.enabled(Feature::RuntimeAgentInstances)\n                && codex_runtime_agent_instance::is_openai_api_url(&self.chatgpt_base_url))\n            .then_some(self.runtime_auth_mode),\n        )\n"
+        },
+        {
+          "start": 2875,
+          "end": 2889,
+          "utf8": "fn resolve_experimental_request_user_input_enabled(config_toml: &ConfigToml) -> bool {\n    config_toml\n        .tools\n        .as_ref()\n        .and_then(|tools| tools.experimental_request_user_input.as_ref())\n        .is_none_or(|config| config.enabled)\n}\n\nfn resolve_update_plan_enabled(config_toml: &ConfigToml) -> bool {\n    config_toml\n        .tools\n        .as_ref()\n        .and_then(|tools| tools.update_plan.as_ref())\n        .is_some_and(|config| config.enabled)\n}\n"
+        },
+        {
+          "start": 4423,
+          "end": 4436,
+          "utf8": "        let include_apps_instructions = cfg.include_apps_instructions.unwrap_or(true);\n        let include_collaboration_mode_instructions =\n            cfg.include_collaboration_mode_instructions.unwrap_or(true);\n        let include_skill_instructions = cfg\n            .skills\n            .as_ref()\n            .and_then(|skills| skills.include_instructions)\n            .unwrap_or(true);\n        let skill_max_context_tokens = cfg\n            .skills\n            .as_ref()\n            .and_then(|skills| skills.max_context_tokens);\n        let include_environment_context = cfg.include_environment_context.unwrap_or(true);\n        let include_environment_context_time = cfg.include_environment_context_time.unwrap_or(true);\n"
+        }
+      ]
+    },
+    {
+      "label": "tools-mode",
+      "path": "codex-rs/core/src/tools/mod.rs",
+      "repository": "openai/codex",
+      "ref": "3abf31016e5dce07567454292571151829135df0",
+      "git_blob": "3bded5593d2c7e206227d42a5a872c3cd58b64df",
+      "bytes": 5011,
+      "sha256": "40db9999543969e7619adc7a4a4c340b38a1aab1780320aa30b25f75c663f562",
+      "url": "https://github.com/openai/codex/blob/3abf31016e5dce07567454292571151829135df0/codex-rs/core/src/tools/mod.rs",
+      "whole_file_fetched": true,
+      "excerpts": [
+        {
+          "start": 69,
+          "end": 91,
+          "utf8": "pub(crate) fn requested_tool_mode(turn_context: &TurnContext, model_info: &ModelInfo) -> ToolMode {\n    model_info.tool_mode.unwrap_or_else(|| {\n        if turn_context.config.features.enabled(Feature::CodeModeOnly) {\n            ToolMode::CodeModeOnly\n        } else if turn_context.config.features.enabled(Feature::CodeMode) {\n            ToolMode::CodeMode\n        } else {\n            ToolMode::Direct\n        }\n    })\n}\n\npub(crate) fn effective_tool_mode(turn_context: &TurnContext, model_info: &ModelInfo) -> ToolMode {\n    let requested_tool_mode = requested_tool_mode(turn_context, model_info);\n    if !turn_context.code_mode_available\n        && requested_tool_mode == ToolMode::CodeMode\n        && !turn_context.config.code_mode.disable_in_process_fallback\n    {\n        ToolMode::Direct\n    } else {\n        requested_tool_mode\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "label": "host-transport",
+      "path": "codex-rs/core/src/code_mode_host.rs",
+      "repository": "openai/codex",
+      "ref": "3abf31016e5dce07567454292571151829135df0",
+      "git_blob": "f5ca0ea5198f403278e8eafc7828d5b5754d6ea2",
+      "bytes": 12347,
+      "sha256": "a5f627ba172daf28d8e24915411951407909ee24a939bd27a6cfdc8ec1cd4c13",
+      "url": "https://github.com/openai/codex/blob/3abf31016e5dce07567454292571151829135df0/codex-rs/core/src/code_mode_host.rs",
+      "whole_file_fetched": true,
+      "excerpts": [
+        {
+          "start": 263,
+          "end": 300,
+          "utf8": "}\n\nimpl HostConnection {\n    fn spawn(host_program: &Path) -> io::Result<Self> {\n        let mut command = Command::from(background_command(host_program));\n        #[cfg(unix)]\n        command.process_group(/*pgroup*/ 0);\n        command\n            .args([\"--listen\", \"grpc+stdio://\"])\n            .stdin(Stdio::piped())\n            .stdout(Stdio::piped())\n            .stderr(Stdio::piped())\n            .kill_on_drop(/*kill_on_drop*/ true);\n        scrub_non_inheritable_env_vars(command.as_std_mut());\n        let mut child = command.spawn()?;\n        let stdin = child\n            .stdin\n            .take()\n            .ok_or_else(|| io::Error::other(\"code-mode host has no stdin\"))?;\n        let stdout = child\n            .stdout\n            .take()\n            .ok_or_else(|| io::Error::other(\"code-mode host has no stdout\"))?;\n        if let Some(stderr) = child.stderr.take() {\n            tokio::spawn(async move {\n                let mut lines = BufReader::new(stderr).lines();\n                while let Ok(Some(line)) = lines.next_line().await {\n                    tracing::debug!(\"code-mode host stderr: {line}\");\n                }\n            });\n        }\n        Ok(Self {\n            io: tokio::io::join(stdout, stdin),\n            child: Some(child),\n            alive: Arc::new(AtomicBool::new(true)),\n        })\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "label": "skip-source-control",
+      "path": "codex-rs/core/tests/suite/skills_extension.rs",
+      "repository": "openai/codex",
+      "ref": "3abf31016e5dce07567454292571151829135df0",
+      "git_blob": "bb68c4be1d833ede7daecc54efd16823ac9b6f8f",
+      "bytes": 161639,
+      "sha256": "0535f8095dbd743b46ffc6dfa2024f9202c03beac0c88a33e668fa1b4982ce29",
+      "url": "https://github.com/openai/codex/blob/3abf31016e5dce07567454292571151829135df0/codex-rs/core/tests/suite/skills_extension.rs",
+      "whole_file_fetched": true,
+      "excerpts": [
+        {
+          "start": 3478,
+          "end": 3522,
+          "utf8": "#[tokio::test(flavor = \"multi_thread\", worker_threads = 2)]\nasync fn production_turn_keeps_full_snapshot_host_skill_prompt() -> Result<()> {\n    let server = responses::start_mock_server().await;\n    let response = mount_sse_once(\n        &server,\n        sse(vec![ev_response_created(\"resp-1\"), ev_completed(\"resp-1\")]),\n    )\n    .await;\n    let codex_home = Arc::new(TempDir::new()?);\n    let skill_dir = codex_home.path().join(\"skills\").join(\"long-host\");\n    std::fs::create_dir_all(&skill_dir)?;\n    let prompt_tail = \"full host prompt tail\";\n    let skill_contents = format!(\n        \"---\\nname: long-host\\ndescription: Long host skill.\\n---\\n\\n# Long host skill\\n\\n{}\\n{prompt_tail}\\n\",\n        \"x\".repeat(8_000)\n    );\n    std::fs::write(skill_dir.join(\"SKILL.md\"), &skill_contents)?;\n    let (extensions, _) =\n        catalog_extensions(SkillCatalog::default(), /*include_host_provider*/ true);\n    let mut builder = test_codex()\n        .with_home(Arc::clone(&codex_home))\n        .with_extensions(extensions)\n        .with_config(|config| {\n            configure_catalog_test(config);\n            config\n                .features\n                .enable(Feature::SkipHostSkillDiscovery)\n                .expect(\"host skill provider must override the discovery opt-out\");\n        });\n    let test = builder.build_with_auto_env(&server).await?;\n\n    test.submit_turn(\"Use $long-host.\").await?;\n    let user_text = response\n        .single_request()\n        .message_input_texts(\"user\")\n        .join(\"\\n\");\n\n    assert!(user_text.contains(&skill_contents));\n    assert_eq!(\n        user_text.matches(\"<skill>\\n<name>long-host</name>\").count(),\n        1\n    );\n\n    Ok(())\n}\n"
+        }
+      ]
+    },
+    {
+      "label": "grpc-source-control",
+      "path": "codex-rs/features/src/tests.rs",
+      "repository": "openai/codex",
+      "ref": "3abf31016e5dce07567454292571151829135df0",
+      "git_blob": "37133a91950ba06279a33dca8ea10640969b87a5",
+      "bytes": 34784,
+      "sha256": "9c5eb2e619bc986c21095aaa806c258f157ce816a13b7ed6b017228b2aea3795",
+      "url": "https://github.com/openai/codex/blob/3abf31016e5dce07567454292571151829135df0/codex-rs/features/src/tests.rs",
+      "whole_file_fetched": true,
+      "excerpts": [
+        {
+          "start": 664,
+          "end": 684,
+          "utf8": "#[test]\nfn code_mode_host_grpc_is_recognized_and_ignored() {\n    assert!(crate::is_known_feature_key(\"code_mode_host_grpc\"));\n    for enabled in [false, true] {\n        let config: FeaturesToml = toml::from_str(&format!(\"code_mode_host_grpc = {enabled}\"))\n            .expect(\"legacy transport setting should deserialize\");\n        let mut features = Features::with_defaults();\n        features.apply_toml(&config);\n        assert_eq!(\n            features.enabled_features(),\n            Features::with_defaults().enabled_features()\n        );\n        assert_eq!(\n            features\n                .legacy_feature_usages()\n                .map(|usage| usage.feature)\n                .collect::<Vec<_>>(),\n            vec![Feature::CodeModeHostGrpc]\n        );\n    }\n}\n"
+        }
+      ]
+    },
+    {
+      "label": "cli",
+      "path": "codex-rs/exec/src/cli.rs",
+      "repository": "openai/codex",
+      "ref": "3abf31016e5dce07567454292571151829135df0",
+      "git_blob": "2f8f04817d769dad831f07309f91d892c36e247b",
+      "bytes": 11470,
+      "sha256": "dc36955d295470e542e9677dddf8b757f8d3bbcd6530a601dbb908aeec2d1668",
+      "url": "https://github.com/openai/codex/blob/3abf31016e5dce07567454292571151829135df0/codex-rs/exec/src/cli.rs",
+      "whole_file_fetched": true,
+      "excerpts": [
+        {
+          "start": 56,
+          "end": 85,
+          "utf8": "    pub skip_git_repo_check: bool,\n\n    /// Save trust for this project and future chats, including MCP commands outside the sandbox.\n    /// Persists even with --ephemeral. Does not override an explicitly untrusted project.\n    #[arg(long, global = true)]\n    pub trust: bool,\n\n    /// Run without persisting session files to disk.\n    #[arg(long = \"ephemeral\", global = true, default_value_t = false)]\n    pub ephemeral: bool,\n\n    /// Do not load `$CODEX_HOME/config.toml`; auth still uses `CODEX_HOME`.\n    #[arg(long = \"ignore-user-config\", global = true, default_value_t = false)]\n    pub ignore_user_config: bool,\n\n    /// Do not load user or project execpolicy `.rules` files.\n    #[arg(long = \"ignore-rules\", global = true, default_value_t = false)]\n    pub ignore_rules: bool,\n\n    /// Path to a JSON Schema file describing the model's final response shape.\n    #[arg(long = \"output-schema\", value_name = \"FILE\", global = true)]\n    pub output_schema: Option<PathBuf>,\n\n    #[clap(skip)]\n    pub config_overrides: CliConfigOverrides,\n\n    /// Specifies color settings for use in the output.\n    #[arg(long = \"color\", value_enum, default_value_t = Color::Auto)]\n    pub color: Color,\n\n"
+        }
+      ]
+    },
+    {
+      "label": "incremental",
+      "path": "codex-rs/core/src/session/step_context.rs",
+      "repository": "openai/codex",
+      "ref": "3abf31016e5dce07567454292571151829135df0",
+      "git_blob": "6041bf0f4645702b944f7e45f0e378d74cab7773",
+      "bytes": 5439,
+      "sha256": "82a5ea0468bce16bf1b789fd6cd15435c6edcdbccac9c8e9cdac7359a2af4227",
+      "url": "https://github.com/openai/codex/blob/3abf31016e5dce07567454292571151829135df0/codex-rs/core/src/session/step_context.rs",
+      "whole_file_fetched": true,
+      "excerpts": [
+        {
+          "start": 65,
+          "end": 94,
+          "utf8": "            Some(Feature::IncrementalTools)\n        } else {\n            match self.turn.config.model_provider_id.as_str() {\n                AMAZON_BEDROCK_PROVIDER_ID | AMAZON_BEDROCK_RUNTIME_PROVIDER_ID => {\n                    Some(Feature::IncrementalToolsLegacy)\n                }\n                GCP_PROVIDER_ID => Some(Feature::IncrementalToolsLegacyGcp),\n                _ => None,\n            }\n        }\n    }\n\n    /// Whether new context windows should record tool declarations in history.\n    pub(crate) fn incremental_tools_enabled(&self) -> bool {\n        self.incremental_tools_feature()\n            .is_some_and(|feature| self.turn.config.features.enabled(feature))\n    }\n\n    /// Pairs the step's environments with access using current session and originating-turn grants.\n    pub(crate) fn environments(&self) -> Vec<(&TurnEnvironment, impl EnvironmentAccess + '_)> {\n        self.environments\n            .turn_environments()\n            .map(|environment| (environment, self.fs_accessor(environment)))\n            .collect()\n    }\n\n    pub(crate) fn fs_accessor<'a>(\n        &self,\n        environment: &'a TurnEnvironment,\n    ) -> impl EnvironmentAccess + 'a + use<'a> {\n"
+        }
+      ]
+    }
+  ],
+  "hepta_sources": [
+    {
+      "path": "tools/hia_agent_codex_transport.py",
+      "bytes": 20546,
+      "sha256": "62419e5a87933d8037797a6ec57948eea8ed2fc33c5077623e8fde4763deabe2",
+      "git_blob": "34d8c94d73b56693f27426dfee9ba5bf7e31592b",
+      "whole_file_fetched": true
+    },
+    {
+      "path": "tools/hia_macro_codex_provider.py",
+      "bytes": 17832,
+      "sha256": "d48c21d8cbc7f8b8a0a373555c6ce96646953a555051d3c8fdb634216e328f39",
+      "git_blob": "66ac5dd68847d933989222861bcd93b8afdef711",
+      "whole_file_fetched": true
+    },
+    {
+      "path": "tools/hia_macro_exec_adapter.py",
+      "bytes": 8154,
+      "sha256": "4eab643390c925a9d00bd00c17c5d48bc15a7158f7d6ccf0929738b1161e2d22",
+      "git_blob": "1a5fbe384c402246ddaee58857a6a681dd37d8dc",
+      "whole_file_fetched": true
+    },
+    {
+      "path": "tools/hia_macro_multistep_provider.py",
+      "bytes": 17418,
+      "sha256": "b488fadbedec76eca4a6bb2439b7d268b0122a0569145c1fcd09faf395d12082",
+      "git_blob": "12775fc9d89561d3e92376a92542a9fee73d8905",
+      "whole_file_fetched": true
+    },
+    {
+      "path": "tools/qualify_hia_cli_public_capability.py",
+      "bytes": 11249,
+      "sha256": "015418bcb7700f2abe1b7d2b538eff73f6796a0bc62c5328a0e65a393c9a3a16",
+      "git_blob": "638cc968ac539048b9995fc0eb08d506a428ea64",
+      "whole_file_fetched": true
+    }
+  ],
+  "limitations": [
+    "Official tests read, not executed.",
+    "No runtime tool inventory or host skill trace produced.",
+    "No private skill contents read by this audit.",
+    "No source build reproducibility attestation.",
+    "No model output, token use, latency, NDU/economic benefit or requested-model authorization observed."
+  ]
+}

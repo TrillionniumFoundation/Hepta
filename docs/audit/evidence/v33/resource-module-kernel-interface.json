@@ -1,0 +1,1314 @@
+{
+  "schema": "hepta.audit.resource-module-kernel-interface-checkpoint.v1",
+  "status": "AUTHOR_AND_GENERATED_SOURCE_ONLY_NOT_NATIVE_QUALIFICATION",
+  "actual_parent": {
+    "commit": "dafd797f12c3175241d5977166a243db51b2cea7",
+    "tree": "37ab1fd742e3c487c79fc9bca0ef92bc1bb7fcf4",
+    "map": "e2a57fd0a9a007ca182a950267aa7351d09babc4"
+  },
+  "interfaces": {
+    "profile": "hia.resource-module-kernel.v1-linux-x86_64",
+    "magic_hex": "4849415253433031",
+    "version": 1,
+    "elf_flags": 827019848,
+    "internal_prefix": ".hia_resource_kernel_v1.",
+    "public_prefix": ".hia_resource_entry_v1.p",
+    "limits": {
+      "source_bytes": 1048576,
+      "output_bytes": 1048576,
+      "workspace_bytes": 1048576,
+      "functions": 128,
+      "blocks": 1536,
+      "blocks_per_function": 256,
+      "parameters": 16,
+      "SSA": 2048,
+      "instructions": 8192,
+      "Core_nodes": 262144,
+      "relocations": 12000
+    },
+    "functions": {
+      "module_type": {
+        "origin": "adapter",
+        "source": "def module_type(t:u64) -> u64:\n    if t == 1 or t == 2 or t == 4 or t == 5 or t == 6 or t == 7:\n        return 1\n    return 0\n",
+        "sha256": "972d653ba762ed2ba5e660fc6e2c0d5a85b9f2f7d54e3cf3c39c6492d665ea33"
+      },
+      "module_signature": {
+        "origin": "adapter",
+        "source": "def module_signature(w:mutbuf, fb:u64, count:u64, result:u64) -> u64:\n    if count > 16 or result != 1:\n        return 0\n    i = 0\n    while i < count:\n        t = get(w, fb + 48 + i * 8)\n        if t != 1 and t != 6 and t != 7:\n            return 0\n        i = i + 1\n    return 1\n",
+        "sha256": "9c69dbb1dd80aac0ae00dcc40a1d53c81df533f8387753bbe581358af242a13f"
+      },
+      "validate_exports": {
+        "origin": "adapter",
+        "source": "def validate_exports(s:readbuf, w:mutbuf) -> u64:\n    if get(w, 640) == 0 or get(w, 432) == 1:\n        return 0\n    i = 0\n    while i < get(w, 648):\n        record = 1010448 + i * 48\n        if get(w, record + 8) > 64:\n            return fail(w, 68)\n        put(w, 456, get(w, record))\n        put(w, 464, get(w, record + 8))\n        put(w, 472, get(w, record + 16))\n        f = lookup_identifier(s, w, 4096 + 240, 320, get(w, 64))\n        if f < get(w, 1021888 + 16) or f >= get(w, 64):\n            return fail(w, 68)\n        fb = 4096 + f * 320\n        if module_signature(w, fb, get(w, fb + 24), get(w, fb + 32)) != 1:\n            return fail(w, 68)\n        if get(w, fb + 184) != 1 or get(w, fb + 176) > 14 or (get(w, fb + 176) & 1) != 0:\n            return fail(w, 68)\n        put(w, record + 24, f)\n        i = i + 1\n    return 0\n",
+        "sha256": "e704806b8dd7fb0daf0268e0a1e560caf6ab98a0d654b1a6e6fcc75d88c0ebab"
+      },
+      "export_wrapper": {
+        "origin": "adapter",
+        "source": "def export_wrapper(o:mutbuf, w:mutbuf, record:u64) -> u64:\n    # Existing 13-byte two-pointer wrapper, now with a complete vector name.\n    # RDI -> 16-byte slots; RSI -> caller-owned u64 result; RAX -> zero status.\n    # A separate trusted owner must establish disjoint physical input regions.\n    f = get(w, record + 24)\n    put(w, record + 32, get(w, 56))\n    emit_bytes(o, w, 3850979413, 4)\n    emit(o, w, 232)\n    relocation(o, w, 1, f)\n    emit_bytes(o, w, 49201, 2)\n    emit_bytes(o, w, 50121, 2)\n    put(w, record + 40, get(w, 56) - get(w, record + 32))\n    return 0\n",
+        "sha256": "d05740db8f9c82c90d074bd821f61930985a4cf0443caf0942b1c9d2e6fa6402"
+      },
+      "resource_public_name": {
+        "origin": "adapter",
+        "source": "def resource_public_name(s:readbuf, o:mutbuf, w:mutbuf, record:u64) -> u64:\n    emit_bytes(o, w, 8315178040991246382, 8)\n    emit_bytes(o, w, 7954869205884630383, 8)\n    emit_bytes(o, w, 8083452765654315636, 8)\n    fb = 4096 + get(w, record + 24) * 320\n    count = get(w, fb + 24)\n    module_hex(o, w, count, 2)\n    i = 0\n    while i < count:\n        module_hex(o, w, get(w, fb + 48 + i * 8), 2)\n        i = i + 1\n    emit(o, w, 114)\n    module_hex(o, w, get(w, fb + 32), 2)\n    emit(o, w, 101)\n    module_hex(o, w, get(w, fb + 176), 2)\n    emit(o, w, 46)\n    i = 0\n    while i < get(w, record + 8):\n        emit(o, w, byte(s, get(w, record) + i))\n        i = i + 1\n    emit(o, w, 0)\n    return 0\n",
+        "sha256": "ba9fcd764c0d542804fd1f7b1f13e7148727f1ccd750657c686d78b6cc281e14"
+      },
+      "return_results": {
+        "origin": "adapter",
+        "source": "def return_results(s:readbuf, o:mutbuf, w:mutbuf) -> u64:\n    expect(s, w, 40)\n    v = expect(s, w, 256)\n    if variable(w, v) != 1:\n        return fail(w, 13)\n    expect(s, w, 41)\n    loan_finish(w)\n    account_nodes(w, 4)\n    load_var(o, w, 0, v, 0)\n    mem(o, w, 139, 2, 5, 18446744073709551608)\n    mem(o, w, 137, 0, 2, 0)\n    emit(o, w, 201)\n    emit(o, w, 195)\n    return 0\n",
+        "sha256": "20271fc8d80af0c02216cc2dc18929d9eb62d28d3d4d1faafb5506fdcdb057fe"
+      },
+      "module_frame": {
+        "origin": "module",
+        "source": "def module_frame(s:readbuf, w:mutbuf) -> u64:\n    if length(s) < 64:\n        return 0\n    if module_uint(s, 0) != 3544406931881937224 or module_uint(s, 8) != 1:\n        return 0\n    nm = module_uint(s, 16)\n    ni = module_uint(s, 24)\n    ne = module_uint(s, 32)\n    ns = module_uint(s, 40)\n    if module_uint(s, 48) != 0 or module_uint(s, 56) != 0:\n        return 0\n    if ni > 127 or ne > 128 or ns == 0:\n        return 0\n    if module_name(s, w, 64, nm) == 0:\n        return 0\n    put(w, 1021888 + 8, nm)\n    put(w, 1021888 + 16, ni)\n    put(w, 1021888 + 24, ne)\n    pos = 64 + nm\n    i = 0\n    j = 0\n    na = 0\n    nt = 0\n    nf = 0\n    count = 0\n    result = 0\n    effects = 0\n    fb = 0\n    value = 0\n    while i < ni:\n        if pos > length(s) or 176 > length(s) - pos:\n            return 0\n        put(w, 1022144 + i * 8, pos)\n        na = module_uint(s, pos)\n        nt = module_uint(s, pos + 8)\n        nf = module_uint(s, pos + 16)\n        count = module_uint(s, pos + 24)\n        result = module_uint(s, pos + 32)\n        effects = module_uint(s, pos + 168)\n        if effects > 14 or (effects & 1) != 0:\n            return 0\n        if count > 16 or result != 1:\n            return 0\n        fb = 4096 + i * 320\n        put(w, fb + 24, count)\n        put(w, fb + 32, result)\n        put(w, fb + 176, effects)\n        put(w, fb + 184, 1)\n        j = 0\n        while j < 16:\n            value = module_uint(s, pos + 40 + j * 8)\n            if j < count:\n                if module_type(value) == 0:\n                    return 0\n                put(w, fb + 48 + j * 8, value)\n            else:\n                if value != 0:\n                    return 0\n            j = j + 1\n        if module_signature(w, fb, count, result) != 1:\n            return 0\n        pos = pos + 176\n        if module_name(s, w, pos, na) == 0:\n            return 0\n        if lookup_identifier(s, w, 4096 + 240, 320, i) != i:\n            return 0\n        put(w, fb + 240, pos)\n        put(w, fb + 248, na)\n        put(w, fb + 256, get(w, 472))\n        pos = pos + na\n        if module_name(s, w, pos, nt) == 0:\n            return 0\n        if module_equal(s, pos, nt, 64, nm) == 1:\n            return 0\n        pos = pos + nt\n        if module_name(s, w, pos, nf) == 0:\n            return 0\n        pos = pos + nf\n        i = i + 1\n    i = 0\n    while i < ne:\n        if pos > length(s) or 16 > length(s) - pos:\n            return 0\n        na = module_uint(s, pos)\n        nf = module_uint(s, pos + 8)\n        put(w, 1023168 + i * 32, pos)\n        pos = pos + 16\n        if module_name(s, w, pos, na) == 0:\n            return 0\n        pos = pos + na\n        if module_name(s, w, pos, nf) == 0:\n            return 0\n        j = 0\n        while j < i:\n            if module_equal(s, pos, nf, get(w, 1023168 + j * 32 + 16), get(w, 1023168 + j * 32 + 24)) == 1:\n                return 0\n            j = j + 1\n        put(w, 1023168 + i * 32 + 16, pos)\n        put(w, 1023168 + i * 32 + 24, nf)\n        pos = pos + nf\n        i = i + 1\n    if pos > length(s) or ns != length(s) - pos:\n        return 0\n    put(w, 1021888 + 32, pos)\n    put(w, 1021888 + 40, ns)\n    return 1\n",
+        "sha256": "f9b1a74aa90cb8c414153423f9e04ff5d3281c6f352a96c93403c94595c0727d"
+      },
+      "module_exports": {
+        "origin": "module",
+        "source": "def module_exports(s:readbuf, w:mutbuf) -> u64:\n    i = 0\n    j = 0\n    f = 0\n    record = 0\n    n = get(w, 1021888 + 24)\n    while i < n:\n        record = get(w, 1023168 + i * 32)\n        if module_name(s, w, record + 16, module_uint(s, record)) == 0:\n            return fail(w, 68)\n        f = lookup_identifier(s, w, 4096 + 240, 320, get(w, 64))\n        if f < get(w, 1021888 + 16) or f == get(w, 64):\n            return fail(w, 68)\n        j = 0\n        while j < i:\n            if get(w, 1023168 + j * 32 + 8) == f:\n                return fail(w, 68)\n            j = j + 1\n        put(w, 1023168 + i * 32 + 8, f)\n        i = i + 1\n    i = 0\n    while i < get(w, 648):\n        f = get(w, 1010448 + i * 48 + 24)\n        j = 0\n        while j < n and get(w, 1023168 + j * 32 + 8) != f:\n            j = j + 1\n        if j == n:\n            return fail(w, 68)\n        i = i + 1\n    return 0\n",
+        "sha256": "da6d9916765e2a499bd7b30f8c63ff4b7448546cc3f1df42257d106f6fe6ad3e"
+      },
+      "module_namespace_size": {
+        "origin": "module",
+        "source": "def module_namespace_size(nm:u64, nf:u64, count:u64) -> u64:\n    return 24 + 19 + nm + nf + count * 2\n",
+        "sha256": "217d48788dc2560d32ce456829a0f984159c43e5b6e6873abeb67ef660b786ba"
+      },
+      "module_namespace": {
+        "origin": "module",
+        "source": "def module_namespace(s:readbuf, o:mutbuf, w:mutbuf, ma:u64, nm:u64, fa:u64, nf:u64, fb:u64) -> u64:\n    emit_bytes(o, w, 8315178040991246382, 8)\n    emit_bytes(o, w, 7308039709403542895, 8)\n    emit_bytes(o, w, 3328571751816064626, 8)\n    emit(o, w, 109)\n    module_hex(o, w, nm, 4)\n    i = 0\n    while i < nm:\n        emit(o, w, byte(s, ma + i))\n        i = i + 1\n    emit(o, w, 102)\n    module_hex(o, w, nf, 4)\n    i = 0\n    while i < nf:\n        emit(o, w, byte(s, fa + i))\n        i = i + 1\n    emit(o, w, 112)\n    count = get(w, fb + 24)\n    module_hex(o, w, count, 2)\n    i = 0\n    while i < count:\n        module_hex(o, w, get(w, fb + 48 + i * 8), 2)\n        i = i + 1\n    emit(o, w, 114)\n    module_hex(o, w, get(w, fb + 32), 2)\n    emit(o, w, 101)\n    module_hex(o, w, get(w, fb + 176), 2)\n    emit(o, w, 0)\n    return 0\n",
+        "sha256": "d52511b17658de342119174b9bd9bdfa7ee21e71996fd8d93e385cec0ca81186"
+      },
+      "module_finish": {
+        "origin": "module",
+        "source": "def module_finish(s:readbuf, o:mutbuf, w:mutbuf) -> u64:\n    ni = get(w, 1021888 + 16)\n    ne = get(w, 1021888 + 24)\n    np = get(w, 648)\n    put(w, 1021888 + 64, get(w, 56))\n    i = 0\n    j = 0\n    while i < np:\n        export_wrapper(o, w, 1010448 + i * 48)\n        i = i + 1\n    text = get(w, 56) - 64\n    align8(o, w)\n    symbols = get(w, 56)\n    emit8(o, w, 0)\n    emit8(o, w, 0)\n    emit8(o, w, 0)\n    emit8(o, w, 281487861612544)\n    emit8(o, w, 0)\n    emit8(o, w, 0)\n    string_size = 1\n    f = 0\n    fb = 0\n    end = 0\n    record = 0\n    nm = 0\n    nf = 0\n    ma = 0\n    fa = 0\n    i = 0\n    while i < ne:\n        record = 1023168 + i * 32\n        f = get(w, record + 8)\n        fb = 4096 + f * 320\n        end = get(w, 1021888 + 64)\n        if f + 1 < get(w, 64):\n            end = get(w, 4096 + (f + 1) * 320)\n        module_symbol(o, w, string_size, 1, get(w, fb) - 64, end - get(w, fb), 2)\n        string_size = string_size + module_namespace_size(get(w, 1021888 + 8), get(w, record + 24), get(w, fb + 24)) + 1\n        i = i + 1\n    i = 0\n    while i < np:\n        record = 1010448 + i * 48\n        module_symbol(o, w, string_size, 1, get(w, record + 32) - 64, get(w, record + 40), 0)\n        string_size = string_size + 24 + 10 + get(w, record + 8) + get(w, 4096 + get(w, record + 24) * 320 + 24) * 2\n        i = i + 1\n    i = 0\n    while i < ni:\n        record = get(w, 1022144 + i * 8)\n        module_symbol(o, w, string_size, 0, 0, 0, 2)\n        string_size = string_size + module_namespace_size(module_uint(s, record + 8), module_uint(s, record + 16), get(w, 4096 + i * 320 + 24)) + 1\n        i = i + 1\n    strings = get(w, 56)\n    emit(o, w, 0)\n    i = 0\n    while i < ne:\n        record = 1023168 + i * 32\n        fb = 4096 + get(w, record + 8) * 320\n        module_namespace(s, o, w, 64, get(w, 1021888 + 8), get(w, record + 16), get(w, record + 24), fb)\n        i = i + 1\n    i = 0\n    while i < np:\n        record = 1010448 + i * 48\n        resource_public_name(s, o, w, record)\n        i = i + 1\n    i = 0\n    while i < ni:\n        record = get(w, 1022144 + i * 8)\n        nm = module_uint(s, record + 8)\n        nf = module_uint(s, record + 16)\n        ma = record + 176 + module_uint(s, record)\n        fa = ma + nm\n        module_namespace(s, o, w, ma, nm, fa, nf, 4096 + i * 320)\n        i = i + 1\n    names = get(w, 56)\n    emit_bytes(o, w, 3314777386191695360, 8)\n    emit_bytes(o, w, 3314757496449366387, 8)\n    emit_bytes(o, w, 3314757496449692787, 8)\n    emit_bytes(o, w, 7089075323386685555, 8)\n    emit_bytes(o, w, 5129148576381677056, 8)\n    emit_bytes(o, w, 7738135737529095502, 8)\n    emit_bytes(o, w, 8371735875514674688, 8)\n    emit_bytes(o, w, 7632997, 4)\n    align8(o, w)\n    relocs = get(w, 56)\n    i = 0\n    target = 0\n    if get(w, 48) == 1:\n        while i < get(w, 1021888 + 56):\n            emit8(o, w, 0)\n            emit8(o, w, 0)\n            emit8(o, w, 0)\n            i = i + 1\n    else:\n        while i < get(w, 224):\n            record = 570368 + i * 24\n            target = get(w, record + 16)\n            if get(w, record + 8) == 1 and target < ni:\n                emit8(o, w, get(w, record) - 64)\n                emit8(o, w, ((2 + ne + np + target) << 32) | 4)\n                emit8(o, w, 18446744073709551612)\n            i = i + 1\n    headers = get(w, 56)\n    if get(w, 48) == 2:\n        put(o, 40, headers)\n        write4(o, 48, 827019848)\n        write4(o, 60, 262151)\n    elf_section(o, w, 0, 0, 0, 0, 0, 0, 0)\n    elf_section(o, w, 4294967297, 6, 64, text, 0, 16, 0)\n    elf_section(o, w, 8589934599, 0, symbols, (2 + ne + np + ni) * 24, 8589934595, 8, 24)\n    elf_section(o, w, 12884901903, 0, strings, string_size, 0, 1, 0)\n    elf_section(o, w, 12884901911, 0, names, 60, 0, 1, 0)\n    elf_section(o, w, 4294967329, 0, names + 60, 0, 0, 1, 0)\n    elf_section(o, w, 17179869233, 0, relocs, get(w, 1021888 + 56) * 24, 4294967298, 8, 24)\n    return 0\n",
+        "sha256": "20064ab4f571b05e7aa104fcb77f0e72f5a864548dcee11bc400557dc7aa97e5"
+      },
+      "function_start": {
+        "origin": "kernel",
+        "source": "def function_start(o:mutbuf, w:mutbuf) -> u64:\n    if byte(w, 48) == 0:\n        return 0\n    fb = 4096 + byte(w, 72) * 320\n    put(w, fb, state_get32(w, 56))\n    emit(o, w, 85)\n    emit(o, w, 72)\n    emit(o, w, 137)\n    emit(o, w, 229)\n    remain = frame(w)\n    amount = 0\n    while remain > 0:\n        amount = remain\n        if amount > 4096:\n            amount = 4096\n        emit(o, w, 72)\n        emit(o, w, 129)\n        emit(o, w, 236)\n        emit4(o, w, amount)\n        emit(o, w, 72)\n        emit(o, w, 139)\n        emit(o, w, 4)\n        emit(o, w, 36)\n        remain = remain - amount\n    mem(o, w, 137, 6, 5, 18446744073709551608)\n    i = 0\n    t = 0\n    while i < get(w, fb + 24):\n        t = get(w, fb + 48 + i * 8)\n        mem(o, w, 139, 0, 7, i * 16)\n        store_var(o, w, i, 0)\n        if t >= 6 and t <= 9:\n            mem(o, w, 139, 0, 7, i * 16 + 8)\n            store_var(o, w, i, 1)\n        i = i + 1\n    if get(w, fb + 264) != 0:\n        emit(o, w, 233)\n        relocation(o, w, 2, get(w, fb + 8) + get(w, fb + 264))\n    return 0\n",
+        "sha256": "ccafc20df6a0c7593c28051968102ac5e3fe956f76e83137cd4a75e534596d6c"
+      }
+    },
+    "source_selection": {
+      "schema": "hepta.hia.module-kernel-source-selection.v1",
+      "source_sha256": "a2eba6ff201268c478962045fb0668856acdea803f27b18f2aeceeb141c0d683",
+      "definitions": [
+        {
+          "name": "compile",
+          "origin": "module",
+          "bytes": 2035,
+          "sha256": "4e0be213efedd5d7051a8e06235c8cc2d3e985bf36eb99f6c22c831d984652bf"
+        },
+        {
+          "name": "module_type",
+          "origin": "adapter",
+          "bytes": 126,
+          "sha256": "972d653ba762ed2ba5e660fc6e2c0d5a85b9f2f7d54e3cf3c39c6492d665ea33"
+        },
+        {
+          "name": "module_signature",
+          "origin": "adapter",
+          "bytes": 281,
+          "sha256": "9c69dbb1dd80aac0ae00dcc40a1d53c81df533f8387753bbe581358af242a13f"
+        },
+        {
+          "name": "validate_exports",
+          "origin": "adapter",
+          "bytes": 836,
+          "sha256": "e704806b8dd7fb0daf0268e0a1e560caf6ab98a0d654b1a6e6fcc75d88c0ebab"
+        },
+        {
+          "name": "export_wrapper",
+          "origin": "adapter",
+          "bytes": 575,
+          "sha256": "d05740db8f9c82c90d074bd821f61930985a4cf0443caf0942b1c9d2e6fa6402"
+        },
+        {
+          "name": "resource_public_name",
+          "origin": "adapter",
+          "bytes": 697,
+          "sha256": "ba9fcd764c0d542804fd1f7b1f13e7148727f1ccd750657c686d78b6cc281e14"
+        },
+        {
+          "name": "module_function",
+          "origin": "adapter",
+          "bytes": 2308,
+          "sha256": "a6fcdcbf13be10f9b5b186e37f22d1aac63a23ca69bae5300abe5f758e334075"
+        },
+        {
+          "name": "instruction",
+          "origin": "adapter",
+          "bytes": 3872,
+          "sha256": "80ace65b43eab26414a5b19d91be861b6eb554655b7d7dfc2cf263bc4feba39f"
+        },
+        {
+          "name": "return_results",
+          "origin": "adapter",
+          "bytes": 380,
+          "sha256": "20271fc8d80af0c02216cc2dc18929d9eb62d28d3d4d1faafb5506fdcdb057fe"
+        },
+        {
+          "name": "fix_all",
+          "origin": "adapter",
+          "bytes": 883,
+          "sha256": "e9aa53e7826862cc8ec1727ccf8d5ceabab681e15afa876d1d2c7d9c228b33a8"
+        },
+        {
+          "name": "module_uint",
+          "origin": "module",
+          "bytes": 172,
+          "sha256": "3e3a8711acb58710b3a858e6c1cbbdc47a2bd495a8c717067c3e9921e1729951"
+        },
+        {
+          "name": "module_equal",
+          "origin": "module",
+          "bytes": 225,
+          "sha256": "20e91418b3d89b950579cd7d835685297257a681bfea6025713ee5e592921cae"
+        },
+        {
+          "name": "module_name",
+          "origin": "module",
+          "bytes": 759,
+          "sha256": "6b93f16cd6779cfcd55da190a53aae9d3001335a9721c1e022849dc7b98eb570"
+        },
+        {
+          "name": "module_frame",
+          "origin": "module",
+          "bytes": 3157,
+          "sha256": "f9b1a74aa90cb8c414153423f9e04ff5d3281c6f352a96c93403c94595c0727d"
+        },
+        {
+          "name": "expect",
+          "origin": "module",
+          "bytes": 323,
+          "sha256": "755fc992fb107e7f176231d46bac40e32aaf6aab3857f8b8030c4c957bdee8a3"
+        },
+        {
+          "name": "read_type",
+          "origin": "module",
+          "bytes": 208,
+          "sha256": "89ac5818863f1585b9fd3670e52df0bd74e46f99eee1229f4f3fdaaf00e90eb1"
+        },
+        {
+          "name": "relocation",
+          "origin": "module",
+          "bytes": 448,
+          "sha256": "183cde44e47cc3ca23e309b5f2133d51ca55d1a5e42a1473619becbf5adf8deb"
+        },
+        {
+          "name": "module_exports",
+          "origin": "module",
+          "bytes": 891,
+          "sha256": "da6d9916765e2a499bd7b30f8c63ff4b7448546cc3f1df42257d106f6fe6ad3e"
+        },
+        {
+          "name": "module_hex",
+          "origin": "module",
+          "bytes": 310,
+          "sha256": "6c4195cf7a34d93a4f6a0670c3e6d27da35b5b5b863aa7c3f950d1d5801a7c7d"
+        },
+        {
+          "name": "module_namespace_size",
+          "origin": "module",
+          "bytes": 102,
+          "sha256": "217d48788dc2560d32ce456829a0f984159c43e5b6e6873abeb67ef660b786ba"
+        },
+        {
+          "name": "module_namespace",
+          "origin": "module",
+          "bytes": 830,
+          "sha256": "d52511b17658de342119174b9bd9bdfa7ee21e71996fd8d93e385cec0ca81186"
+        },
+        {
+          "name": "module_symbol",
+          "origin": "module",
+          "bytes": 230,
+          "sha256": "a2002da8c9d910670f24e85a6f2b717042eca317781478a85499ae4b659f182c"
+        },
+        {
+          "name": "module_finish",
+          "origin": "module",
+          "bytes": 3913,
+          "sha256": "20064ab4f571b05e7aa104fcb77f0e72f5a864548dcee11bc400557dc7aa97e5"
+        },
+        {
+          "name": "parse_params",
+          "origin": "kernel",
+          "bytes": 1165,
+          "sha256": "3abd0c50cc3c0c4211c0aa6fbce42f36dae524aea1ed1abfb481bcea39e6279b"
+        },
+        {
+          "name": "parse_block",
+          "origin": "kernel",
+          "bytes": 2304,
+          "sha256": "cbb9f80bcc21d0625bffcf52945886dd400bd76802adb60bad1bf04feacbf61e"
+        },
+        {
+          "name": "args",
+          "origin": "kernel",
+          "bytes": 713,
+          "sha256": "4d915072aa8ebfc47540aac0221abc4c2f58c4df018fb3e7a42b13677738cd9f"
+        },
+        {
+          "name": "edge",
+          "origin": "kernel",
+          "bytes": 1278,
+          "sha256": "7e84f48bbbebdf1f4fab7e737f7c01c0f7c9780e666d3a59da8916f6db62d5d2"
+        },
+        {
+          "name": "operation",
+          "origin": "kernel",
+          "bytes": 5286,
+          "sha256": "fbf323538c917428610e67835bb705802905e22c1f2409981749134f934eff06"
+        },
+        {
+          "name": "define",
+          "origin": "kernel",
+          "bytes": 563,
+          "sha256": "e0bb0ba4a288d564373aaed7e3f605b9c9edfc86472b80f984fd38295872a344"
+        },
+        {
+          "name": "variable",
+          "origin": "kernel",
+          "bytes": 376,
+          "sha256": "c533bf9a029a0cc4d6ac9315c39dff2e83138cf19f78157b7d71bc8e800b5d14"
+        },
+        {
+          "name": "check_graph",
+          "origin": "kernel",
+          "bytes": 2167,
+          "sha256": "e1d607ff635835c56fd064879cb11f1b3bc0141a99ff231c1c18f6d792a3fb14"
+        },
+        {
+          "name": "check_calls",
+          "origin": "kernel",
+          "bytes": 1305,
+          "sha256": "a7a7c390f8dc147b59f151555430982dea972e1ec31e61fb7e3198317bead43a"
+        },
+        {
+          "name": "function_start",
+          "origin": "kernel",
+          "bytes": 1053,
+          "sha256": "ccafc20df6a0c7593c28051968102ac5e3fe956f76e83137cd4a75e534596d6c"
+        },
+        {
+          "name": "frame",
+          "origin": "kernel",
+          "bytes": 94,
+          "sha256": "b60fe09d159d79a1d62371264a50634bc5be91c5f53ce73564e1c1733cc94400"
+        },
+        {
+          "name": "copy_argument",
+          "origin": "kernel",
+          "bytes": 270,
+          "sha256": "7ef487c0bd5e145e9744d41cf202cd3392e6e8fe1419d5b57d3ec0b7740f162d"
+        },
+        {
+          "name": "load_var",
+          "origin": "kernel",
+          "bytes": 129,
+          "sha256": "ffdc2291c1eaeb9b8d6cf615e1c554fc6ba766a7b3fd85539050437534113adb"
+        },
+        {
+          "name": "store_var",
+          "origin": "kernel",
+          "bytes": 119,
+          "sha256": "cce945bd45e2c45c7b2a67ef9e8c85a16e82de6b182972234e5e215bcfae47ab"
+        },
+        {
+          "name": "normalize",
+          "origin": "kernel",
+          "bytes": 625,
+          "sha256": "ca262c7dd284dfb11b147f7fb6e823c05d876e637bdb76baf0549a4f47053d72"
+        },
+        {
+          "name": "mem",
+          "origin": "kernel",
+          "bytes": 191,
+          "sha256": "9f447e1d0391fdd1fad819cb103c2c62d44a60bbe8faf41abae8f8e791b65ed0"
+        },
+        {
+          "name": "emit8",
+          "origin": "kernel",
+          "bytes": 79,
+          "sha256": "6177ce587bb97ed2057305b02996752347dec9f1638496d7f3fe4222145d3308"
+        },
+        {
+          "name": "emit4",
+          "origin": "kernel",
+          "bytes": 79,
+          "sha256": "3e3338460c71f39f2830722cab0243a4530ac1693ab8202d001f30fa2c683b15"
+        },
+        {
+          "name": "emit",
+          "origin": "kernel",
+          "bytes": 220,
+          "sha256": "79ce56d2bad89fbf3f1c7baba69103b92c3dd1c3448d19457e462f3366c2f579"
+        },
+        {
+          "name": "write4",
+          "origin": "kernel",
+          "bytes": 155,
+          "sha256": "6526b816a4ff91379f98db409b9153cdec9577b64cb83b6ab11dc038ae10df94"
+        },
+        {
+          "name": "adjacent",
+          "origin": "kernel",
+          "bytes": 114,
+          "sha256": "f1e501a64c37cb08fe1acafe0cce93542edbfe289decff643d5957f61c167e01"
+        },
+        {
+          "name": "separated",
+          "origin": "kernel",
+          "bytes": 115,
+          "sha256": "e0dbf508053c514d9c95a1b7ca0ab8515ad26715548b2fd79f0309064f81a75c"
+        },
+        {
+          "name": "next_token",
+          "origin": "kernel",
+          "bytes": 2210,
+          "sha256": "8667f2f0b7e5ad962da0b53d229583a7fe1bd122cdcfeac96ebb22fdb06e4e92"
+        },
+        {
+          "name": "decimal",
+          "origin": "kernel",
+          "bytes": 560,
+          "sha256": "0a00fb19ce62fa92efda60eb92140204814118d318b3a2b2f1e30723ba8ce110"
+        },
+        {
+          "name": "is_word",
+          "origin": "kernel",
+          "bytes": 314,
+          "sha256": "f9787ab9ef2ac3e58b277c4d69435ccb36acedf8bd73e4e5428343375bd32ed3"
+        },
+        {
+          "name": "keyword",
+          "origin": "kernel",
+          "bytes": 8132,
+          "sha256": "b3dc5d182628724a52cd93e102ed0ed1f5496dc2dddef6376d835bcd1a4b4d42"
+        },
+        {
+          "name": "match",
+          "origin": "kernel",
+          "bytes": 544,
+          "sha256": "ec5c2fb577af797c65398c68b141516b383ec68d0e80246e69caf9fcbe240966"
+        },
+        {
+          "name": "fail",
+          "origin": "kernel",
+          "bytes": 163,
+          "sha256": "75e8ba111c00a2db4088af0a1f86966903092adac2bab4ba3e9febff87b9192f"
+        },
+        {
+          "name": "put",
+          "origin": "kernel",
+          "bytes": 381,
+          "sha256": "92f6be810f19892b652dfb23aac1fd06dddb6007394011d2a8ae0fdea199454b"
+        },
+        {
+          "name": "get",
+          "origin": "kernel",
+          "bytes": 382,
+          "sha256": "d0ed8b7a625a951b93ed6fdbc6d88980534e50757327b9bf3a881377ecf5dd03"
+        },
+        {
+          "name": "state_put32",
+          "origin": "kernel",
+          "bytes": 221,
+          "sha256": "3b28e52b54a136aa249e258bb7cc24caca2cb75eabf3eea4f4101367bd4e7c3d"
+        },
+        {
+          "name": "state_get32",
+          "origin": "kernel",
+          "bytes": 214,
+          "sha256": "84269344af46dd5e58645cb20a2c76131e3ca74b73e9f6fbb5d76729d17b0e0c"
+        },
+        {
+          "name": "elf_begin",
+          "origin": "kernel",
+          "bytes": 256,
+          "sha256": "6a3873c24ced574fb3eb01ee7d65dd4872c532ff1f05eaf66cbc0bc4bfd50eb1"
+        },
+        {
+          "name": "align8",
+          "origin": "kernel",
+          "bytes": 115,
+          "sha256": "23f34edca9ae4cfe5abb8781cf225befa021484229aae3453c73ea5e8da18a51"
+        },
+        {
+          "name": "elf_section",
+          "origin": "kernel",
+          "bytes": 328,
+          "sha256": "15e4b508b11ba89c00c574f6ab1ee546c87611959ed143de3a23d2d16992b5b8"
+        },
+        {
+          "name": "account_nodes",
+          "origin": "kernel",
+          "bytes": 183,
+          "sha256": "f096414373e522b5cb5954e50b662f29a06dc2d821564c97e19b6db54925459e"
+        },
+        {
+          "name": "emit_bytes",
+          "origin": "kernel",
+          "bytes": 730,
+          "sha256": "706c8c5137fba39a5880ac7ffc5290902759df426248683109ee3a8de67687a8"
+        },
+        {
+          "name": "select_scalar",
+          "origin": "kernel",
+          "bytes": 651,
+          "sha256": "9ad6e842b7b93e81222065e2bf5d6e27510492faefa7e603a5918a4e3400c735"
+        },
+        {
+          "name": "loan_live",
+          "origin": "kernel",
+          "bytes": 219,
+          "sha256": "7a94cbc319447fe2751b5cac97cf851c515b48c87f61086c5f1f64a433514d0f"
+        },
+        {
+          "name": "loan_access",
+          "origin": "kernel",
+          "bytes": 539,
+          "sha256": "c873327131980d6d0b07facff63087dcfd66623cf5e075c420923ef1a1fb704b"
+        },
+        {
+          "name": "loan_finish",
+          "origin": "kernel",
+          "bytes": 143,
+          "sha256": "d1b984c7f27748814607a4b6476b1c58e8c5455ed8642e220269df64ad67b266"
+        },
+        {
+          "name": "loan_call",
+          "origin": "kernel",
+          "bytes": 737,
+          "sha256": "86cb93699824a3d9756cc3f87462d5c42c39c7bb5d3148f4a4a13c6a6bf3fd70"
+        },
+        {
+          "name": "loan_incoming",
+          "origin": "kernel",
+          "bytes": 2134,
+          "sha256": "f4c363470458f08902e9388245c97d2b0b2bbe44c405b3cfbda68d91baa5997e"
+        },
+        {
+          "name": "loan_argument",
+          "origin": "kernel",
+          "bytes": 186,
+          "sha256": "8d5a6f97d7e53c36435de7b94666d5213af0d0db78445f8dfea54791eb6c8fd4"
+        },
+        {
+          "name": "loan_transfer",
+          "origin": "kernel",
+          "bytes": 1730,
+          "sha256": "86c1d66b5b09fdc1da373761cbfadbd9654a7e2afa501d499a3a25130c1c90bd"
+        },
+        {
+          "name": "owner_free",
+          "origin": "kernel",
+          "bytes": 362,
+          "sha256": "963dbf9b06f6fe6e009ede6b0d2500610aca4d6c4b410c8a032429e14e28b56d"
+        },
+        {
+          "name": "resource_type",
+          "origin": "kernel",
+          "bytes": 89,
+          "sha256": "8dea48cb632163c11a82ede5364f3f22bf22377a47901ae38634c4a351c6a3cb"
+        },
+        {
+          "name": "owner_type",
+          "origin": "kernel",
+          "bytes": 85,
+          "sha256": "cdb32939f15858f1f1e4d138616219b1b904a6fae764bffa0a9050f588a616f4"
+        },
+        {
+          "name": "cast_integer",
+          "origin": "kernel",
+          "bytes": 785,
+          "sha256": "199f73693ac4d1865eb4d742b7bb30daabc88478ed0c4c487b7aba0b897aa85c"
+        },
+        {
+          "name": "parse_effects",
+          "origin": "kernel",
+          "bytes": 708,
+          "sha256": "01339b5ac23a81c997aa27bb89114b33ad713c980fbe1428f9085d0610a5c923"
+        },
+        {
+          "name": "require_effects",
+          "origin": "kernel",
+          "bytes": 188,
+          "sha256": "f31d30d0f82d2eea91b59efcec2e878516ef4934d8b3e85c7966fb5268294aa8"
+        },
+        {
+          "name": "instruction_effects",
+          "origin": "kernel",
+          "bytes": 407,
+          "sha256": "a383ee4d8012a21f1fcbc415cb2f86115c03cc7937a5b07b779eadd20b4c2a98"
+        },
+        {
+          "name": "integer_type",
+          "origin": "kernel",
+          "bytes": 115,
+          "sha256": "64610ab00efff086abc034f2e05de552fb2eef47394b3c22bff0458273b171d5"
+        },
+        {
+          "name": "signed_type",
+          "origin": "kernel",
+          "bytes": 89,
+          "sha256": "c0ffa80f13f917b235ad1685f07acfe6b5b1bc89f752b389304c3cfa28fde863"
+        },
+        {
+          "name": "scalar_type",
+          "origin": "kernel",
+          "bytes": 111,
+          "sha256": "6e91565eb213cf89fa5fcc1066c726a02ae93ebfa53d0d052d30f4ba79240284"
+        },
+        {
+          "name": "integer_width",
+          "origin": "kernel",
+          "bytes": 200,
+          "sha256": "acd16d95348dccb7f70ad595f25adcc9f0ae58a6876871b7f4fabedf2228d8f5"
+        },
+        {
+          "name": "scalar_literal",
+          "origin": "kernel",
+          "bytes": 908,
+          "sha256": "4b52aa83dcd7734dfb94e5e4e8fc249c03f6dde732544f07b2a5b6e2f6a29d51"
+        },
+        {
+          "name": "explicit_trap",
+          "origin": "kernel",
+          "bytes": 298,
+          "sha256": "a3df062f50eeb55829a61338e289aff4664fb92d06c51f72a70ed2a6364c50f4"
+        },
+        {
+          "name": "identifier",
+          "origin": "kernel",
+          "bytes": 786,
+          "sha256": "d29501e6b90f7b678583ad9b111431d07f3ec3257cefffba141796ec88e3d390"
+        },
+        {
+          "name": "same_identifier",
+          "origin": "kernel",
+          "bytes": 545,
+          "sha256": "56a1f5dfc336b28814479e0455bdbe38bd0a03f84bd6b2ed516f8ffeced1aa54"
+        },
+        {
+          "name": "lookup_identifier",
+          "origin": "kernel",
+          "bytes": 554,
+          "sha256": "345b360bdb276f909a16a6a8961debbd6e87ff8a76e77f707d31bc91590ed6e7"
+        },
+        {
+          "name": "read_function_name",
+          "origin": "kernel",
+          "bytes": 1197,
+          "sha256": "f34403c49d5580124227b033893d6cf69cdfbd81bdcdbda812420858a3cba393"
+        },
+        {
+          "name": "reserved_function",
+          "origin": "kernel",
+          "bytes": 636,
+          "sha256": "b554cbced06a1f30e824eb5943977c8306d8491a512019f4ddd2bfe33cf4880b"
+        },
+        {
+          "name": "read_value_name",
+          "origin": "kernel",
+          "bytes": 960,
+          "sha256": "c7c83ada5f38c0c54b4fb2a5b9d891914e14b7f3531e409cb0f540a75ca42883"
+        },
+        {
+          "name": "instruction_ahead",
+          "origin": "kernel",
+          "bytes": 475,
+          "sha256": "f73fec52739657da5008f82bb42eb0470678575dc238aa1e2604b809117da185"
+        },
+        {
+          "name": "read_block_name",
+          "origin": "kernel",
+          "bytes": 661,
+          "sha256": "e9644d9429d0fb2befbe9412aef08a8f756397e5c202cbaeb5801990f2b28123"
+        },
+        {
+          "name": "discover_blocks",
+          "origin": "kernel",
+          "bytes": 1371,
+          "sha256": "1a1759586321d3cbcc77a494d12a384fe9b8cc085f8d9a9af815b33460836b21"
+        },
+        {
+          "name": "read_exports",
+          "origin": "kernel",
+          "bytes": 1314,
+          "sha256": "999fda826f5054ac7f1d1c8185ece5a9557983b4d8c657d24bed49b1d933b6b0"
+        },
+        {
+          "name": "export_loader_hook",
+          "origin": "kernel",
+          "bytes": 1340,
+          "sha256": "61c78111040b59c3f113575794e1207bd1ccbb429fe93da47024bbf3039e1a97"
+        }
+      ],
+      "calls": {
+        "compile": [
+          "check_calls",
+          "elf_begin",
+          "expect",
+          "fail",
+          "fix_all",
+          "get",
+          "identifier",
+          "module_equal",
+          "module_exports",
+          "module_finish",
+          "module_frame",
+          "module_function",
+          "next_token",
+          "put",
+          "read_exports",
+          "validate_exports"
+        ],
+        "module_type": [],
+        "module_signature": [
+          "get"
+        ],
+        "validate_exports": [
+          "fail",
+          "get",
+          "lookup_identifier",
+          "module_signature",
+          "put"
+        ],
+        "export_wrapper": [
+          "emit",
+          "emit_bytes",
+          "get",
+          "put",
+          "relocation"
+        ],
+        "resource_public_name": [
+          "emit",
+          "emit_bytes",
+          "get",
+          "module_hex"
+        ],
+        "module_function": [
+          "account_nodes",
+          "adjacent",
+          "check_graph",
+          "discover_blocks",
+          "expect",
+          "fail",
+          "function_start",
+          "get",
+          "module_signature",
+          "parse_block",
+          "parse_effects",
+          "parse_params",
+          "put",
+          "read_function_name",
+          "read_type",
+          "separated"
+        ],
+        "instruction": [
+          "account_nodes",
+          "adjacent",
+          "args",
+          "cast_integer",
+          "copy_argument",
+          "define",
+          "emit",
+          "emit8",
+          "expect",
+          "fail",
+          "frame",
+          "get",
+          "instruction_effects",
+          "integer_type",
+          "load_var",
+          "loan_call",
+          "mem",
+          "next_token",
+          "normalize",
+          "operation",
+          "put",
+          "read_function_name",
+          "read_type",
+          "relocation",
+          "require_effects",
+          "scalar_literal",
+          "separated",
+          "store_var",
+          "variable"
+        ],
+        "return_results": [
+          "account_nodes",
+          "emit",
+          "expect",
+          "fail",
+          "load_var",
+          "loan_finish",
+          "mem",
+          "variable"
+        ],
+        "fix_all": [
+          "fail",
+          "get",
+          "write4"
+        ],
+        "module_uint": [],
+        "module_equal": [],
+        "module_name": [
+          "match",
+          "put",
+          "reserved_function"
+        ],
+        "module_frame": [
+          "get",
+          "lookup_identifier",
+          "module_equal",
+          "module_name",
+          "module_signature",
+          "module_type",
+          "module_uint",
+          "put"
+        ],
+        "expect": [
+          "fail",
+          "get",
+          "next_token",
+          "read_block_name",
+          "read_value_name"
+        ],
+        "read_type": [
+          "fail",
+          "get",
+          "module_type",
+          "next_token"
+        ],
+        "relocation": [
+          "emit4",
+          "fail",
+          "get",
+          "put"
+        ],
+        "module_exports": [
+          "fail",
+          "get",
+          "lookup_identifier",
+          "module_name",
+          "module_uint",
+          "put"
+        ],
+        "module_hex": [
+          "emit"
+        ],
+        "module_namespace_size": [],
+        "module_namespace": [
+          "emit",
+          "emit_bytes",
+          "get",
+          "module_hex"
+        ],
+        "module_symbol": [
+          "emit8"
+        ],
+        "module_finish": [
+          "align8",
+          "elf_section",
+          "emit",
+          "emit8",
+          "emit_bytes",
+          "export_wrapper",
+          "get",
+          "module_namespace",
+          "module_namespace_size",
+          "module_symbol",
+          "module_uint",
+          "put",
+          "resource_public_name",
+          "write4"
+        ],
+        "parse_params": [
+          "define",
+          "expect",
+          "fail",
+          "get",
+          "put",
+          "read_type",
+          "state_get32"
+        ],
+        "parse_block": [
+          "account_nodes",
+          "adjacent",
+          "edge",
+          "emit",
+          "emit4",
+          "expect",
+          "explicit_trap",
+          "fail",
+          "get",
+          "instruction",
+          "instruction_ahead",
+          "load_var",
+          "loan_incoming",
+          "next_token",
+          "parse_params",
+          "put",
+          "return_results",
+          "separated",
+          "state_get32",
+          "state_put32",
+          "variable",
+          "write4"
+        ],
+        "args": [
+          "expect",
+          "fail",
+          "get",
+          "put",
+          "state_get32",
+          "state_put32",
+          "variable"
+        ],
+        "edge": [
+          "account_nodes",
+          "adjacent",
+          "args",
+          "copy_argument",
+          "emit",
+          "expect",
+          "fail",
+          "frame",
+          "get",
+          "loan_transfer",
+          "mem",
+          "put",
+          "relocation",
+          "separated",
+          "state_get32",
+          "store_var",
+          "variable"
+        ],
+        "operation": [
+          "emit",
+          "emit8",
+          "fail",
+          "get",
+          "integer_type",
+          "integer_width",
+          "load_var",
+          "loan_access",
+          "normalize",
+          "select_scalar",
+          "signed_type",
+          "variable"
+        ],
+        "define": [
+          "fail",
+          "get",
+          "put",
+          "state_get32"
+        ],
+        "variable": [
+          "fail",
+          "get",
+          "state_get32"
+        ],
+        "check_graph": [
+          "fail",
+          "get",
+          "next_token",
+          "parse_block",
+          "put",
+          "state_get32",
+          "state_put32"
+        ],
+        "check_calls": [
+          "fail",
+          "get",
+          "put"
+        ],
+        "function_start": [
+          "emit",
+          "emit4",
+          "frame",
+          "get",
+          "mem",
+          "put",
+          "relocation",
+          "state_get32",
+          "store_var"
+        ],
+        "frame": [
+          "get"
+        ],
+        "copy_argument": [
+          "frame",
+          "load_var",
+          "mem"
+        ],
+        "load_var": [
+          "mem"
+        ],
+        "store_var": [
+          "mem"
+        ],
+        "normalize": [
+          "emit",
+          "emit4",
+          "emit_bytes"
+        ],
+        "mem": [
+          "emit",
+          "emit4"
+        ],
+        "emit8": [
+          "emit_bytes"
+        ],
+        "emit4": [
+          "emit_bytes"
+        ],
+        "emit": [
+          "state_get32",
+          "state_put32"
+        ],
+        "write4": [],
+        "adjacent": [
+          "fail",
+          "state_get32"
+        ],
+        "separated": [
+          "fail",
+          "state_get32"
+        ],
+        "next_token": [
+          "decimal",
+          "fail",
+          "is_word",
+          "keyword",
+          "put",
+          "state_get32",
+          "state_put32"
+        ],
+        "decimal": [
+          "fail",
+          "state_put32"
+        ],
+        "is_word": [],
+        "keyword": [],
+        "match": [],
+        "fail": [
+          "state_get32",
+          "state_put32"
+        ],
+        "put": [],
+        "get": [],
+        "state_put32": [],
+        "state_get32": [],
+        "elf_begin": [
+          "emit8"
+        ],
+        "align8": [
+          "emit",
+          "state_get32"
+        ],
+        "elf_section": [
+          "emit8"
+        ],
+        "account_nodes": [
+          "fail",
+          "state_get32",
+          "state_put32"
+        ],
+        "emit_bytes": [
+          "emit",
+          "emit_bytes",
+          "state_get32",
+          "state_put32"
+        ],
+        "select_scalar": [
+          "emit",
+          "fail",
+          "get",
+          "load_var",
+          "scalar_type",
+          "variable"
+        ],
+        "loan_live": [
+          "get",
+          "resource_type",
+          "state_get32"
+        ],
+        "loan_access": [
+          "fail",
+          "get",
+          "loan_live"
+        ],
+        "loan_finish": [
+          "fail",
+          "get"
+        ],
+        "loan_call": [
+          "fail",
+          "get",
+          "loan_access",
+          "owner_free",
+          "owner_type",
+          "resource_type",
+          "variable"
+        ],
+        "loan_incoming": [
+          "fail",
+          "get",
+          "owner_type",
+          "put",
+          "resource_type",
+          "state_get32"
+        ],
+        "loan_argument": [
+          "fail",
+          "get"
+        ],
+        "loan_transfer": [
+          "fail",
+          "get",
+          "loan_argument",
+          "loan_live",
+          "owner_type",
+          "put",
+          "resource_type",
+          "variable"
+        ],
+        "owner_free": [
+          "fail",
+          "get",
+          "loan_live",
+          "owner_type",
+          "variable"
+        ],
+        "resource_type": [],
+        "owner_type": [],
+        "cast_integer": [
+          "emit_bytes",
+          "normalize",
+          "signed_type"
+        ],
+        "parse_effects": [
+          "account_nodes",
+          "expect",
+          "fail",
+          "next_token",
+          "state_get32"
+        ],
+        "require_effects": [
+          "fail",
+          "get"
+        ],
+        "instruction_effects": [],
+        "integer_type": [],
+        "signed_type": [],
+        "scalar_type": [
+          "integer_type"
+        ],
+        "integer_width": [],
+        "scalar_literal": [
+          "adjacent",
+          "expect",
+          "fail",
+          "integer_type",
+          "integer_width",
+          "next_token",
+          "signed_type",
+          "state_get32"
+        ],
+        "explicit_trap": [
+          "account_nodes",
+          "emit_bytes",
+          "fail",
+          "next_token",
+          "require_effects",
+          "separated",
+          "state_get32"
+        ],
+        "identifier": [
+          "fail",
+          "match",
+          "put",
+          "state_get32"
+        ],
+        "same_identifier": [
+          "state_get32"
+        ],
+        "lookup_identifier": [
+          "same_identifier",
+          "state_get32"
+        ],
+        "read_function_name": [
+          "fail",
+          "get",
+          "identifier",
+          "lookup_identifier",
+          "next_token",
+          "put",
+          "reserved_function",
+          "same_identifier",
+          "state_get32"
+        ],
+        "reserved_function": [
+          "match"
+        ],
+        "read_value_name": [
+          "fail",
+          "get",
+          "identifier",
+          "next_token",
+          "put",
+          "same_identifier",
+          "state_get32"
+        ],
+        "instruction_ahead": [
+          "state_get32"
+        ],
+        "read_block_name": [
+          "fail",
+          "get",
+          "identifier",
+          "lookup_identifier",
+          "next_token",
+          "put",
+          "state_get32"
+        ],
+        "discover_blocks": [
+          "fail",
+          "get",
+          "instruction_ahead",
+          "next_token",
+          "put",
+          "read_block_name",
+          "state_get32",
+          "state_put32"
+        ],
+        "read_exports": [
+          "account_nodes",
+          "adjacent",
+          "expect",
+          "export_loader_hook",
+          "fail",
+          "get",
+          "identifier",
+          "lookup_identifier",
+          "next_token",
+          "put",
+          "state_get32"
+        ],
+        "export_loader_hook": [
+          "match"
+        ]
+      },
+      "shared_semantics": [
+        "parse_params",
+        "parse_block",
+        "args",
+        "edge",
+        "check_graph",
+        "loan_live",
+        "loan_access",
+        "loan_call",
+        "loan_incoming",
+        "loan_argument",
+        "loan_transfer",
+        "loan_finish",
+        "resource_type",
+        "copy_argument",
+        "function_start",
+        "frame",
+        "operation",
+        "select_scalar",
+        "parse_effects",
+        "require_effects",
+        "define",
+        "variable"
+      ]
+    }
+  },
+  "abi": {
+    "rdi": "pointer to caller-owned 16-byte logical parameter slots",
+    "rsi": "pointer to caller-owned u64 result",
+    "rax": "zero status after normal return; not the logical result",
+    "wrapper_bytes": 13,
+    "public_name": ".hia_resource_entry_v1.p + count:02x + ordered types:02x each + r01e + effects:02x + '.' + logical source export",
+    "ordered_function_types": [
+      1,
+      6,
+      7
+    ],
+    "block_types": [
+      1,
+      2,
+      4,
+      5,
+      6,
+      7
+    ],
+    "returns": [
+      1
+    ],
+    "effects": "mask <=14 with alloc bit clear; exact original f121 closure uses14",
+    "physical_storage_rights": "must be established by independent trusted owner; not proved by descriptor or symbol"
+  },
+  "full_sources": {
+    "tools/hia_module_kernel_sources.py": {
+      "raw": "\"\"\"Select existing compiler semantics for an explicit module adapter.\n\nThis is a source-authoring utility. It parses definitions and resolves direct\ncalls; it neither evaluates supplied source nor emits target instructions.\nRetained definitions are copied byte for byte from base.source_program().\n\"\"\"\nfrom __future__ import annotations\n\nimport ast\nfrom dataclasses import dataclass\nfrom hashlib import sha256\n\n\nINTRINSICS = frozenset({'byte', 'choose', 'fill_range', 'length', 'store'})\nSHARED_SEMANTICS = (\n    'parse_params', 'parse_block', 'args', 'edge', 'check_graph',\n    'loan_live', 'loan_access', 'loan_call', 'loan_incoming',\n    'loan_argument', 'loan_transfer', 'loan_finish', 'resource_type',\n    'copy_argument', 'function_start', 'frame', 'operation', 'select_scalar',\n    'parse_effects', 'require_effects', 'define', 'variable',\n)\n# These are frame, profile-policy, or output-container seams. In particular,\n# this list cannot replace the shared CFG, origin-join, or operation functions.\nMODULE_SEAMS = frozenset({\n    'compile', 'expect', 'read_type', 'instruction', 'return_results',\n    'read_exports', 'validate_exports', 'export_wrapper', 'relocation',\n    'fix_all',\n})\n\n\n@dataclass(frozen=True)\nclass SelectedSources:\n    source: str\n    definitions: tuple[tuple[str, str, str, str], ...]\n    calls: tuple[tuple[str, tuple[str, ...]], ...]\n\n    def manifest(self) -> dict:\n        return {\n            'schema': 'hepta.hia.module-kernel-source-selection.v1',\n            'source_sha256': sha256(self.source.encode()).hexdigest(),\n            'definitions': [\n                {'name': name, 'origin': origin,\n                 'bytes': len(text.encode()), 'sha256': digest}\n                for name, origin, text, digest in self.definitions\n            ],\n            'calls': {name: list(callees) for name, callees in self.calls},\n            'shared_semantics': list(SHARED_SEMANTICS),\n        }\n\n\ndef _definitions(source: str, origin: str) -> dict[str, str]:\n    if type(source) is not str or not source.endswith('\\n'):\n        raise ValueError('compiler source must be complete LF-terminated text')\n    result = {}\n    for node in ast.parse(source, filename=origin).body:\n        if not isinstance(node, ast.FunctionDef) or node.decorator_list:\n            raise ValueError('compiler source contains a non-function definition')\n        if node.name in result:\n            raise ValueError('duplicate compiler function: ' + node.name)\n        text = ast.get_source_segment(source, node)\n        if text is None:\n            raise ValueError('missing complete function span')\n        result[node.name] = text + '\\n'\n    return result\n\n\ndef select_sources(kernel_source: str, module_source: str,\n                   adapter_source: str, *, entry: str = 'compile') -> SelectedSources:\n    \"\"\"Resolve the complete direct-call closure without changing function text.\n\n    Adapter replacements are limited to explicit module seams or functions\n    belonging to the module container. Shared semantic names cannot be shadowed.\n    An unknown call, duplicate definition, or unconnected required semantic\n    function is a build failure rather than an implicit host implementation.\n    \"\"\"\n    layers = (\n        ('kernel', _definitions(kernel_source, 'kernel')),\n        ('module', _definitions(module_source, 'module')),\n        ('adapter', _definitions(adapter_source, 'adapter')),\n    )\n    selected = {}\n    for origin, definitions in layers:\n        for name, text in definitions.items():\n            if name in selected:\n                old_origin, _ = selected[name]\n                if name in SHARED_SEMANTICS:\n                    raise ValueError('shared compiler semantics cannot be shadowed: ' + name)\n                if old_origin == 'kernel' and name not in MODULE_SEAMS:\n                    raise ValueError('undeclared kernel replacement: ' + name)\n            selected[name] = (origin, text)\n    if entry not in selected:\n        raise ValueError('missing compiler entry')\n    reachable = set()\n    calls = {}\n    pending = [entry]\n    while pending:\n        name = pending.pop()\n        if name in reachable:\n            continue\n        reachable.add(name)\n        _, text = selected[name]\n        callees = set()\n        for node in ast.walk(ast.parse(text)):\n            if isinstance(node, ast.Call):\n                if not isinstance(node.func, ast.Name):\n                    raise ValueError('indirect compiler call is unsupported')\n                callee = node.func.id\n                if callee in INTRINSICS:\n                    continue\n                if callee not in selected:\n                    raise ValueError('unresolved compiler call: ' + name + ' -> ' + callee)\n                callees.add(callee)\n        calls[name] = tuple(sorted(callees))\n        pending.extend(sorted(callees, reverse=True))\n    absent = set(SHARED_SEMANTICS) - reachable\n    if absent:\n        raise ValueError('required shared semantics are not connected: ' + ','.join(sorted(absent)))\n    # Entry first; then adapter, container and retained kernel in each original\n    # source's declaration order. Hash-map traversal never assigns function IDs.\n    order = [entry]\n    for origin, definitions in reversed(layers):\n        for name in definitions:\n            if name != entry and name in reachable and selected[name][0] == origin:\n                order.append(name)\n    if len(order) != len(reachable) or len(order) != len(set(order)):\n        raise ValueError('incomplete deterministic source ordering')\n    records = tuple((name, selected[name][0], selected[name][1],\n                     sha256(selected[name][1].encode()).hexdigest())\n                    for name in order)\n    text = '\\n'.join(record[2] for record in records)\n    return SelectedSources(text, records, tuple((name, calls[name]) for name in order))\n",
+      "id": {
+        "git_blob": "d98a61d63f401132765df55818d2d51580192963",
+        "size": 5849,
+        "sha256": "9c5f0924f01059beb34d081328daf2be37fc7d8ffde6492047908f51b802197f",
+        "mode": "100644"
+      }
+    },
+    "tools/generate_hia_resource_module_object.py": {
+      "raw": "\"\"\"Author an explicit resource-module object using the original semantic kernel.\n\nThis increment emits typed internal symbols and explicit two-pointer C entries.\nIt supplies no linker, installed owner, or implicit helper selection. Scalar\nfunctions and ordered readbuf/mutbuf parameters share the CFG and resource-origin\nimplementation. Declared effects are retained; allocation and returned loans\nremain outside this profile. No existing module profile is changed.\n\"\"\"\nfrom __future__ import annotations\n\nimport ast\nimport json\nimport re\nimport sys\nfrom hashlib import sha256\nfrom pathlib import Path\n\nROOT = Path(__file__).resolve().parents[1]\nif str(ROOT) not in sys.path:\n    sys.path.insert(0, str(ROOT))\n\nfrom hepta.hia_agent_assembly import render_assembly\nfrom tools import generate_hia_selfhost as base\nfrom tools import generate_hia_scalar_module_object as scalar\nfrom tools import generate_hia_scalar_helper_module_object as helper\nfrom tools.hia_module_kernel_sources import select_sources\n\nPROFILE = 'hia.resource-module-kernel.v1-linux-x86_64'\nMAGIC_BYTES = b'HIARSC01'\nMAGIC = int.from_bytes(MAGIC_BYTES, 'little')\nELF_FLAGS = int.from_bytes(b'HRK1', 'little')\nMBASE, IMPORTS, EXPORTS = scalar.MBASE, scalar.IMPORTS, scalar.EXPORTS\nNAMESPACE_PREFIX = b'.hia_resource_kernel_v1.'\nPUBLIC_PREFIX = b'.hia_resource_entry_v1.p'\nSOURCE_PATH = ROOT / 'examples/hia_bootstrap/resource_module_object.hepta'\nLIMITS = {\n    'source_bytes': 1048576, 'output_bytes': 1048576, 'workspace_bytes': 1048576,\n    'functions': 128, 'blocks': 1536, 'blocks_per_function': 256,\n    'parameters': 16, 'SSA': 2048, 'instructions': base.MAX_INSTRUCTIONS,\n    'Core_nodes': base.MAX_CORE_NODES, 'relocations': base.MAX_RELOCATIONS,\n}\n\n# Parser/ABI policy only. Arithmetic, per-byte checks, parallel edge copying,\n# CFG worklist replay, original-formal origins, and register/frame emission\n# below these calls are selected unchanged from base.source_program().\nADAPTER = r'''\ndef module_type(t:u64) -> u64:\n    if t == 1 or t == 2 or t == 4 or t == 5 or t == 6 or t == 7:\n        return 1\n    return 0\n\ndef module_signature(w:mutbuf, fb:u64, count:u64, result:u64) -> u64:\n    if count > 16 or result != 1:\n        return 0\n    i = 0\n    while i < count:\n        t = get(w, fb + 48 + i * 8)\n        if t != 1 and t != 6 and t != 7:\n            return 0\n        i = i + 1\n    return 1\n\ndef validate_exports(s:readbuf, w:mutbuf) -> u64:\n    if get(w, 640) == 0 or get(w, 432) == 1:\n        return 0\n    i = 0\n    while i < get(w, 648):\n        record = 1010448 + i * 48\n        if get(w, record + 8) > 64:\n            return fail(w, 68)\n        put(w, 456, get(w, record))\n        put(w, 464, get(w, record + 8))\n        put(w, 472, get(w, record + 16))\n        f = lookup_identifier(s, w, FBASE + 240, FSTRIDE, get(w, 64))\n        if f < get(w, MBASE + 16) or f >= get(w, 64):\n            return fail(w, 68)\n        fb = FBASE + f * FSTRIDE\n        if module_signature(w, fb, get(w, fb + 24), get(w, fb + 32)) != 1:\n            return fail(w, 68)\n        if get(w, fb + 184) != 1 or get(w, fb + 176) > 14 or (get(w, fb + 176) & 1) != 0:\n            return fail(w, 68)\n        put(w, record + 24, f)\n        i = i + 1\n    return 0\n\ndef export_wrapper(o:mutbuf, w:mutbuf, record:u64) -> u64:\n    # Existing 13-byte two-pointer wrapper, now with a complete vector name.\n    # RDI -> 16-byte slots; RSI -> caller-owned u64 result; RAX -> zero status.\n    # A separate trusted owner must establish disjoint physical input regions.\n    f = get(w, record + 24)\n    put(w, record + 32, get(w, 56))\n    emit_bytes(o, w, 3850979413, 4)\n    emit(o, w, 232)\n    relocation(o, w, 1, f)\n    emit_bytes(o, w, 49201, 2)\n    emit_bytes(o, w, 50121, 2)\n    put(w, record + 40, get(w, 56) - get(w, record + 32))\n    return 0\n\ndef resource_public_name(s:readbuf, o:mutbuf, w:mutbuf, record:u64) -> u64:\n    PUBLIC_PREFIX_EMIT\n    fb = FBASE + get(w, record + 24) * FSTRIDE\n    count = get(w, fb + 24)\n    module_hex(o, w, count, 2)\n    i = 0\n    while i < count:\n        module_hex(o, w, get(w, fb + 48 + i * 8), 2)\n        i = i + 1\n    emit(o, w, 114)\n    module_hex(o, w, get(w, fb + 32), 2)\n    emit(o, w, 101)\n    module_hex(o, w, get(w, fb + 176), 2)\n    emit(o, w, 46)\n    i = 0\n    while i < get(w, record + 8):\n        emit(o, w, byte(s, get(w, record) + i))\n        i = i + 1\n    emit(o, w, 0)\n    return 0\n\ndef module_function(s:readbuf, o:mutbuf, w:mutbuf) -> u64:\n    expect(s, w, @fn@)\n    separated(w)\n    if get(w, 32) != 0:\n        return fail(w, 49)\n    f = read_function_name(s, w, 1)\n    adjacent(w)\n    if f != get(w, 64) or f >= 128:\n        return fail(w, 2)\n    put(w, 72, f)\n    put(w, 64, f + 1)\n    put(w, 384, 0)\n    put(w, 392, 0)\n    fb = FBASE + f * FSTRIDE\n    if get(w, 48) == 0:\n        put(w, fb + 8, get(w, 80))\n        put(w, fb + 40, 0)\n        put(w, fb + 184, 1)\n        put(w, fb + 192, 1)\n    put(w, 480, 0)\n    fill_range(w, 955152, 49152, 0)\n    fill_range(w, VBASE, 32768, 0)\n    count = parse_params(s, w, 1)\n    if get(w, 40) != 0:\n        return 0\n    account_nodes(w, 8 + count * 3)\n    expect(s, w, 45)\n    adjacent(w)\n    expect(s, w, 62)\n    expect(s, w, 40)\n    rt = read_type(s, w)\n    expect(s, w, 41)\n    if module_signature(w, fb, count, rt) != 1:\n        return fail(w, 24)\n    if get(w, 432) == 1:\n        put(w, fb + 24, count)\n        put(w, fb + 32, rt)\n    else:\n        if count != get(w, fb + 24) or rt != get(w, fb + 32):\n            return fail(w, 24)\n    separated(w)\n    expect(s, w, @effects@)\n    adjacent(w)\n    expect(s, w, 40)\n    effects = parse_effects(s, w)\n    if effects > 14 or (effects & 1) != 0:\n        return fail(w, 65)\n    if get(w, 432) == 1:\n        put(w, fb + 176, effects)\n    else:\n        if effects != get(w, fb + 176):\n            return fail(w, 65)\n    separated(w)\n    expect(s, w, @entry@)\n    adjacent(w)\n    expect(s, w, 40)\n    adjacent(w)\n    discover_blocks(s, w)\n    entry_block = expect(s, w, 258)\n    if get(w, 432) == 1:\n        put(w, fb + 264, entry_block)\n    else:\n        if entry_block != get(w, fb + 264):\n            return fail(w, 4)\n    adjacent(w)\n    expect(s, w, 41)\n    # No return_loans suffix: only one scalar u64 result is admitted.\n    expect(s, w, 10)\n    put(w, 96, 0)\n    function_start(o, w)\n    while get(w, 8) == @block@ and get(w, 40) == 0:\n        parse_block(s, o, w)\n    expect(s, w, @end@)\n    expect(s, w, 10)\n    if get(w, 96) == 0:\n        return fail(w, 6)\n    if get(w, 432) == 1:\n        put(w, fb + 16, get(w, 96))\n    else:\n        if get(w, fb + 16) != get(w, 96):\n            return fail(w, 6)\n    if get(w, 48) == 0 and get(w, 432) == 0 and get(w, 40) == 0:\n        check_graph(s, o, w)\n    return 0\n\ndef instruction(s:readbuf, o:mutbuf, w:mutbuf) -> u64:\n    if get(w, 112) >= MAX_INSTRUCTIONS:\n        return fail(w, 54)\n    put(w, 112, get(w, 112) + 1)\n    v = 0\n    t = 0\n    if get(w, 8) == 95:\n        expect(s, w, 95)\n    else:\n        v = expect(s, w, 256)\n        expect(s, w, 58)\n        t = read_type(s, w)\n        # Borrowed identities enter through parameters and CFG edges only.\n        if t == 6 or t == 7:\n            return fail(w, 21)\n    expect(s, w, 61)\n    op = get(w, 8)\n    if op != @const@ and op != @call@ and op != @int.cast@ and op != @int.add.wrap@ and op != @int.sub.wrap@ and op != @int.mul.wrap@ and op != @bit.and@ and op != @bit.or@ and op != @bit.xor@ and op != @int.shl.checked@ and op != @int.shr.checked@ and op != @compare.eq@ and op != @compare.ne@ and op != @compare.lt@ and op != @compare.le@ and op != @compare.gt@ and op != @compare.ge@ and op != @bool.and@ and op != @bool.or@ and op != @bool.not@ and op != @select@ and op != @buffer.len@ and op != @buffer.load@ and op != @buffer.store@:\n        return fail(w, 36)\n    if (t == 0 and op != @buffer.store@) or (t != 0 and op == @buffer.store@):\n        return fail(w, 27)\n    require_effects(w, instruction_effects(op))\n    next_token(s, w)\n    adjacent(w)\n    n = args(s, w, 0)\n    account_nodes(w, 5 + n)\n    if t != 0:\n        account_nodes(w, 3)\n    a = 0\n    b = 0\n    at = 0\n    bt = 0\n    x = 0\n    i = 0\n    if n > 0:\n        a = get(w, ARGS)\n        at = variable(w, a)\n    if n > 1:\n        b = get(w, ARGS + 8)\n        bt = variable(w, b)\n    if get(w, 40) != 0:\n        return 0\n    if op == @const@:\n        account_nodes(w, 1)\n        separated(w)\n        expect(s, w, 123)\n        expect(s, w, @value@)\n        expect(s, w, 58)\n        x = scalar_literal(s, w, t)\n        expect(s, w, 125)\n        if n != 0:\n            return fail(w, 22)\n        emit(o, w, 72)\n        emit(o, w, 184)\n        emit8(o, w, x)\n    else:\n        if op == @call@:\n            loan_call(w, n)\n            account_nodes(w, 1)\n            separated(w)\n            expect(s, w, 123)\n            expect(s, w, @function@)\n            expect(s, w, 58)\n            if get(w, 32) != 1:\n                return fail(w, 49)\n            x = read_function_name(s, w, 0)\n            expect(s, w, 125)\n            if get(w, 432) == 0:\n                # Intraprocedural backedges are supported; call recursion is\n                # not. The original ten-function target is an acyclic graph.\n                if x >= get(w, 1024) or x == get(w, 72):\n                    return fail(w, 23)\n                fb = FBASE + x * FSTRIDE\n                require_effects(w, get(w, fb + 176))\n                if n != get(w, fb + 24) or t != get(w, fb + 32):\n                    return fail(w, 24)\n                if get(w, 48) == 0:\n                    store(w, CBASE + get(w, 72) * 128 + x, 1)\n                while i < n:\n                    av = get(w, ARGS + i * 8)\n                    typ = variable(w, av)\n                    if typ != get(w, fb + 48 + i * 8):\n                        return fail(w, 25)\n                    copy_argument(o, w, av, i, typ)\n                    i = i + 1\n                mem(o, w, 141, 7, 5, 0 - frame(w))\n                mem(o, w, 141, 6, 5, 0 - frame(w) + 512)\n                emit(o, w, 232)\n                relocation(o, w, 1, x)\n                mem(o, w, 139, 0, 5, 0 - frame(w) + 512)\n                normalize(o, w, t)\n        else:\n            if op == @int.cast@:\n                account_nodes(w, 1)\n                separated(w)\n                expect(s, w, 123)\n                expect(s, w, @mode@)\n                expect(s, w, 58)\n                expect(s, w, @wrap@)\n                expect(s, w, 125)\n                if n != 1 or integer_type(at) != 1 or integer_type(t) != 1:\n                    return fail(w, 26)\n                load_var(o, w, 0, a, 0)\n                cast_integer(o, w, t, 0, at)\n            else:\n                operation(o, w, op, n, a, b, at, bt, t)\n    if t != 0:\n        define(w, v, t)\n        if get(w, 40) != 0:\n            return 0\n        store_var(o, w, v, 0)\n    expect(s, w, 10)\n    return 0\n\ndef return_results(s:readbuf, o:mutbuf, w:mutbuf) -> u64:\n    expect(s, w, 40)\n    v = expect(s, w, 256)\n    if variable(w, v) != 1:\n        return fail(w, 13)\n    expect(s, w, 41)\n    loan_finish(w)\n    account_nodes(w, 4)\n    load_var(o, w, 0, v, 0)\n    mem(o, w, 139, 2, 5, 18446744073709551608)\n    mem(o, w, 137, 0, 2, 0)\n    emit(o, w, 201)\n    emit(o, w, 195)\n    return 0\n\ndef fix_all(o:mutbuf, w:mutbuf) -> u64:\n    i = 0\n    while i < get(w, 224):\n        at = get(w, FIXBASE + i * 24)\n        kind = get(w, FIXBASE + i * 24 + 8)\n        target = get(w, FIXBASE + i * 24 + 16)\n        if kind == 1:\n            if target >= get(w, MBASE + 16):\n                if target >= get(w, 64):\n                    return fail(w, 44)\n                write4(o, at, get(w, FBASE + target * FSTRIDE) - at - 4)\n        else:\n            if kind != 2 or target >= get(w, 80):\n                return fail(w, 44)\n            bb = BBASE + target * BSTRIDE\n            if get(w, bb + 16) >= get(w, 64):\n                return fail(w, 44)\n            fb = FBASE + get(w, bb + 16) * FSTRIDE\n            if target < get(w, fb + 8) or target >= get(w, fb + 8) + get(w, fb + 16):\n                return fail(w, 44)\n            write4(o, at, get(w, bb) - at - 4)\n        i = i + 1\n    return 0\n'''\n\n\ndef _replace_once(source: str, before: str, after: str) -> str:\n    if source.count(before) != 1:\n        raise ValueError('module container boundary changed')\n    return source.replace(before, after, 1)\n\n\ndef _module_template() -> str:\n    text = helper.SOURCE\n    for before, after in (\n        ('module_uint(s, 8) != 2', 'module_uint(s, 8) != 1'),\n        ('if count > 16 or module_type(result) == 0:',\n         'if count > 16 or result != 1:'),\n        ('        pos = pos + 176\\n',\n         '        if module_signature(w, fb, count, result) != 1:\\n'\n         '            return 0\\n'\n         '        pos = pos + 176\\n'),\n        ('    if kind == 256 or kind == 260:\\n',\n         '    if kind == 258:\\n'\n         '        return read_block_name(s, w, 0)\\n'\n         '    if kind == 256 or kind == 260:\\n'),\n        ('        put(o, 40, headers)\\n        write4(o, 60, 262151)',\n         '        put(o, 40, headers)\\n'\n         '        write4(o, 48, ELF_FLAGS)\\n'\n         '        write4(o, 60, 262151)'),\n        ('        string_size = string_size + get(w, record + 8) + 1',\n         '        string_size = string_size + PUBLIC_PREFIX_SIZE + 10 + get(w, record + 8) + get(w, FBASE + get(w, record + 24) * FSTRIDE + 24) * 2'),\n        ('        record = 1010448 + i * 48\\n'\n         '        j = 0\\n'\n         '        while j < get(w, record + 8):\\n'\n         '            emit(o, w, byte(s, get(w, record) + j))\\n'\n         '            j = j + 1\\n'\n         '        emit(o, w, 0)\\n'\n         '        i = i + 1',\n         '        record = 1010448 + i * 48\\n'\n         '        resource_public_name(s, o, w, record)\\n'\n         '        i = i + 1'),\n    ):\n        text = _replace_once(text, before, after)\n    return text\n\n\ndef _expand(source: str) -> str:\n    source = source.replace('NAMESPACE_PREFIX_SIZE', str(len(NAMESPACE_PREFIX)))\n    source = source.replace('NAMESPACE_PREFIX_EMIT', scalar._emissions(NAMESPACE_PREFIX))\n    source = source.replace('PUBLIC_PREFIX_SIZE', str(len(PUBLIC_PREFIX)))\n    source = source.replace('PUBLIC_PREFIX_EMIT', scalar._emissions(PUBLIC_PREFIX))\n    source = source.replace('SECTION_NAMES_EMIT', scalar._emissions(scalar.SECTION_NAMES))\n    values = {name: globals()[name] for name in ('MAGIC', 'ELF_FLAGS', 'MBASE', 'IMPORTS', 'EXPORTS')}\n    values.update({name: getattr(base, name) for name in (\n        'FBASE', 'FSTRIDE', 'BBASE', 'BSTRIDE', 'VBASE', 'ARGS', 'FIXBASE',\n        'CBASE', 'CSTATE', 'MAX_INSTRUCTIONS', 'MAX_CORE_NODES', 'MAX_RELOCATIONS')})\n    source = re.sub(r'\\b(' + '|'.join(values) + r')\\b',\n                    lambda match: str(values[match.group()]), source)\n    for word, number in base.W.items():\n        source = source.replace('@' + word + '@', str(number))\n    return source\n\n\ndef source_selection():\n    return select_sources(base.source_program(), _expand(_module_template()),\n                          _expand(ADAPTER))\n\n\ndef source_program() -> str:\n    return source_selection().source\n\n\ndef capacity(document: dict) -> dict:\n    functions = document['functions']\n    blocks = [block for function in functions for block in function['blocks']]\n    return {\n        'functions': len(functions), 'blocks': len(blocks),\n        'blocks_per_function': max(len(function['blocks']) for function in functions),\n        'parameters': max(len(block['params']) for block in blocks),\n        'SSA': max(len({value['name'] for block in function['blocks']\n                       for value in [*block['params'], *(v for op in block['ops'] for v in op['out'])]})\n                   for function in functions),\n        'instructions': sum(len(block['ops']) for block in blocks),\n    }\n\n\ndef document() -> dict:\n    nodes = ast.parse(source_program()).body\n    names = base._source_function_names(nodes)\n    signatures = {node.name: ([arg.annotation.id for arg in node.args.args], node.returns.id)\n                  for node in nodes}\n    total = base.total_scalar_functions(nodes)\n    functions = []\n    for node in nodes:\n        builder = base.Builder(node, names, signatures, total)\n        builder.statements(node.body)\n        functions.append({\n            'name': names[node.name],\n            'params': [builder.param(value) for value in builder.params],\n            'returns': [builder.returns], 'effects': ['read', 'write', 'trap'],\n            'entry': 'b0', 'blocks': builder.blocks,\n        })\n    result = base.compact_authoring_cfg({\n        'schema': 'hepta.hia.program.v8', 'module': 'selfhost', 'functions': functions,\n    })\n    actual = capacity(result)\n    if any(actual[name] > LIMITS[name] for name in actual):\n        raise ValueError('resource module producer exceeds unchanged compiler capacities: '\n                         + json.dumps(actual, sort_keys=True))\n    return result\n\n\ndef main() -> None:\n    if sys.argv[1:] not in ([], ['--check']):\n        raise SystemExit('usage: python -I -B tools/generate_hia_resource_module_object.py [--check]')\n    doc = document()\n    raw = render_assembly(doc).encode()\n    if len(raw) > LIMITS['source_bytes']:\n        raise ValueError('generated assembly exceeds unchanged source capacity')\n    if sys.argv[1:]:\n        if not SOURCE_PATH.is_file() or SOURCE_PATH.read_bytes() != raw:\n            raise SystemExit('generated resource module object source is stale')\n    else:\n        SOURCE_PATH.parent.mkdir(parents=True, exist_ok=True)\n        SOURCE_PATH.write_bytes(raw)\n    print(json.dumps({'profile': PROFILE, 'bytes': len(raw),\n                      'sha256': sha256(raw).hexdigest(), 'capacity': capacity(doc)},\n                     sort_keys=True))\n\n\nif __name__ == '__main__':\n    main()\n",
+      "id": {
+        "git_blob": "131eaa12d678bd6f2c361cd65854d59c0294f5d4",
+        "size": 17785,
+        "sha256": "cd6c3b5d8d867f4d213051fdf7c6aa17e74af9d829706d50dabbbd37727e6ea3",
+        "mode": "100644"
+      }
+    }
+  },
+  "actual_generation": {
+    "path": "examples/hia_bootstrap/resource_module_object.hepta",
+    "git_blob": "eb37365f7ce51f28989105a1ca40c6c12fd26ce5",
+    "size": 373605,
+    "sha256": "e09fbe7e35b685b0c8ca7b8b20c7233c85cc6a36ff187f359615b6cdd7c9e40d",
+    "mode": "100644",
+    "full_source_blob_created_and_full_GET": true,
+    "python_version": "3.12.16",
+    "closed_environment": true,
+    "capacity": {
+      "functions": 92,
+      "blocks": 1231,
+      "blocks_per_function": 75,
+      "parameters": 16,
+      "SSA": 846,
+      "instructions": 6403
+    }
+  },
+  "limits": {
+    "old_profiles_changed": false,
+    "product_ref": null,
+    "new_cold": null,
+    "target_native_execution": null,
+    "reference_VM_limit": 2000000,
+    "full_f121_native_build_pending": true
+  },
+  "observed_prior_controls": {
+    "source_pre_public_variant": {
+      "tests": 7,
+      "passed": 7,
+      "seconds": 16.309
+    },
+    "current_public_fixture_first_run": {
+      "tests": 8,
+      "failures": 1,
+      "reason": "test fixture passed f35 alone without its actual f38/f39 callees; producer correctly returned INVALID/error23. Current replacement uses actual leaf f39; final result pending."
+    }
+  }
+}

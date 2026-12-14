@@ -1,0 +1,411 @@
+{
+  "schema": "hepta.audit.root-local-cli-and-completion-readiness.v1",
+  "status": "HOLD_NO_MODEL_RUN",
+  "original_cli_pilot_unchanged": true,
+  "actual_cli_version": "0.172.0-alpha.2",
+  "cli_binary": {
+    "bytes": 320253624,
+    "sha256": "b8c20a7af7f4608bd02dea61981fa42de10e49101ae19bfa9bff1ed6bc400ec0"
+  },
+  "sibling_code_mode_host": {
+    "bytes": 69331480,
+    "sha256": "9e405bebceecda7cbcdebd5aa42e32528216344eb5cf1dca32adcafba0d64930"
+  },
+  "program_unchanged": true,
+  "readonly_observations": [
+    {
+      "command": [
+        "--version"
+      ],
+      "returncode": 0,
+      "seconds": 0.013386695005465299,
+      "stdout_bytes": 26,
+      "stderr_bytes": 0,
+      "stdout_sha256": "1657829ca839a0788cb65cda85928d0e830f5d929f288ca0b826d919e04047c2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "features",
+        "list"
+      ],
+      "returncode": 0,
+      "seconds": 0.03711022500647232,
+      "stdout_bytes": 14843,
+      "stderr_bytes": 0,
+      "stdout_sha256": "bfa5ab8737d025d41142e6f7e67428a2d5848d3fafdb2e454441549a3acb483e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "--help"
+      ],
+      "returncode": 0,
+      "seconds": 0.012525897996965796,
+      "stdout_bytes": 5860,
+      "stderr_bytes": 0,
+      "stdout_sha256": "b69c5454449539e250b4d7f636e612e7a6686d60d1a9d2d50c8b82628af00dde",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "login",
+        "status"
+      ],
+      "returncode": 0,
+      "seconds": 0.04032973600260448,
+      "stdout_bytes": 0,
+      "stderr_bytes": 24,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "16118df3eb3595e44a4721878cef0f79910e6564e10ff0e78e451e7c4e478947"
+    }
+  ],
+  "login_status": "Logged in using ChatGPT",
+  "login_is_API_authorization": false,
+  "registry": {
+    "required": [
+      "apps",
+      "apps_early_resource_discovery",
+      "plugins",
+      "plugin_sharing",
+      "remote_plugin",
+      "plugin_discovery_prefetch",
+      "hooks",
+      "shell_tool",
+      "shell_snapshot",
+      "shell_snapshot_v2",
+      "unified_exec",
+      "unified_exec_tty",
+      "incremental_exec_tools",
+      "deferred_executor",
+      "browser_use",
+      "browser_use_external",
+      "browser_use_full_cdp_access",
+      "browser_annotation_api",
+      "computer_use",
+      "in_app_browser",
+      "in_app_local_automation",
+      "image_generation",
+      "view_image",
+      "multi_agent",
+      "multi_agent_v2",
+      "multi_agent_v2_dynamic_tools",
+      "agent_message_board",
+      "agent_message_board_mcp",
+      "runtime_agent_instances",
+      "memories",
+      "external_agent_memory_import",
+      "goals",
+      "chronicle",
+      "skill_mcp_dependency_install",
+      "skill_search",
+      "tool_suggest",
+      "workspace_dependencies",
+      "enable_mcp_apps",
+      "code_mode",
+      "code_mode_only",
+      "code_mode_host_grpc",
+      "code_mode_tool_search",
+      "artifact",
+      "request_permissions_tool",
+      "executor_capability_discovery",
+      "executor_capability_discovery_v2",
+      "standalone_web_search",
+      "code_mode_host",
+      "skip_host_skill_discovery"
+    ],
+    "disabled": [
+      "apps",
+      "apps_early_resource_discovery",
+      "plugins",
+      "plugin_sharing",
+      "remote_plugin",
+      "plugin_discovery_prefetch",
+      "hooks",
+      "shell_tool",
+      "shell_snapshot",
+      "shell_snapshot_v2",
+      "unified_exec",
+      "unified_exec_tty",
+      "incremental_exec_tools",
+      "deferred_executor",
+      "browser_use",
+      "browser_use_external",
+      "browser_use_full_cdp_access",
+      "browser_annotation_api",
+      "computer_use",
+      "in_app_browser",
+      "in_app_local_automation",
+      "image_generation",
+      "view_image",
+      "multi_agent",
+      "multi_agent_v2",
+      "multi_agent_v2_dynamic_tools",
+      "agent_message_board",
+      "agent_message_board_mcp",
+      "runtime_agent_instances",
+      "memories",
+      "external_agent_memory_import",
+      "goals",
+      "chronicle",
+      "skill_mcp_dependency_install",
+      "skill_search",
+      "tool_suggest",
+      "workspace_dependencies",
+      "enable_mcp_apps",
+      "code_mode",
+      "code_mode_only",
+      "code_mode_host_grpc",
+      "code_mode_tool_search",
+      "artifact",
+      "request_permissions_tool",
+      "executor_capability_discovery",
+      "executor_capability_discovery_v2",
+      "standalone_web_search"
+    ],
+    "requiredCount": 49,
+    "registryCount": 226,
+    "missing": [],
+    "removed": [
+      "plugin_discovery_prefetch",
+      "code_mode_host_grpc"
+    ]
+  },
+  "original_prepare": {
+    "sources": [
+      {
+        "path": "tools/hia_agent_codex_transport.py",
+        "bytes": 20546,
+        "sha256": "62419e5a87933d8037797a6ec57948eea8ed2fc33c5077623e8fde4763deabe2"
+      },
+      {
+        "path": "tools/hia_macro_codex_provider.py",
+        "bytes": 17832,
+        "sha256": "d48c21d8cbc7f8b8a0a373555c6ce96646953a555051d3c8fdb634216e328f39"
+      },
+      {
+        "path": "tools/hia_macro_exec_adapter.py",
+        "bytes": 8154,
+        "sha256": "4eab643390c925a9d00bd00c17c5d48bc15a7158f7d6ccf0929738b1161e2d22"
+      },
+      {
+        "path": "tools/hia_macro_multistep_provider.py",
+        "bytes": 17418,
+        "sha256": "b488fadbedec76eca4a6bb2439b7d268b0122a0569145c1fcd09faf395d12082"
+      },
+      {
+        "path": "tools/qualify_hia_cli_public_capability.py",
+        "bytes": 11249,
+        "sha256": "015418bcb7700f2abe1b7d2b538eff73f6796a0bc62c5328a0e65a393c9a3a16"
+      }
+    ],
+    "returncode": 1,
+    "terminal_error": "E_HIA_PUBLIC_CLI_PILOT: registered active CLI feature names required",
+    "plan_created": false,
+    "execution_directory_created": false,
+    "original_stderr_sha256": "e8dd18e4d9a43081f848b88c1314f8bbb7f5c5e2e28435d4173f04bb288efc7a",
+    "original_stderr_path_omitted": true
+  },
+  "readonly_feature_override": {
+    "rc": 0,
+    "stdout_bytes": 14864,
+    "stderr_bytes": 0,
+    "disabled_all_false": false,
+    "dependencies_all_true": true,
+    "skip": {
+      "stage": "under development",
+      "enabled": true
+    },
+    "guardian": {
+      "stage": "stable",
+      "enabled": true
+    },
+    "stdout_sha256": "5c1b598be517e770c61d71bb50f98b9575d09d8fad8951eadcd1dd895118a028",
+    "report_bytes": 21743,
+    "model_calls": 0
+  },
+  "mismatches": {
+    "states": {
+      "unified_exec": {
+        "stage": "stable",
+        "enabled": true
+      }
+    },
+    "guardian": {
+      "stage": "stable",
+      "enabled": true
+    },
+    "source_registry": "5c1b598be517e770c61d71bb50f98b9575d09d8fad8951eadcd1dd895118a028",
+    "stderr": ""
+  },
+  "official_tag": {
+    "tag": "rust-v0.172.0-alpha.2",
+    "annotated_object": "5bebcbdd57f8479285f64833dbc359e3ec49efcb",
+    "commit": "3abf31016e5dce07567454292571151829135df0",
+    "local_binary_reproducible_build_proved": false
+  },
+  "root_full_official_sources": [
+    {
+      "label": "features",
+      "path": "codex-rs/features/src/lib.rs",
+      "git_blob": "0be0bffc1d86ced57f5f7da21e75ebef0b48da9b",
+      "bytes": 90532,
+      "sha256": "96124895b43ffb2eb2136c851d54f4696891de3a82cb69869beb17c23f7954f9"
+    },
+    {
+      "label": "managed",
+      "path": "codex-rs/core/src/config/managed_features.rs",
+      "git_blob": "d3f8b6d5b10b90481509c2068264d48ef3ac0a1e",
+      "bytes": 15657,
+      "sha256": "6f2d0928052336f6dfc962f3cc3a2584d1da7758b3e680c903a36bdcd38991fc"
+    },
+    {
+      "label": "tool-plan",
+      "path": "codex-rs/core/src/tools/spec_plan.rs",
+      "git_blob": "a9adb45ef65a03521c70f8453b025e30d6cb09cc",
+      "bytes": 69216,
+      "sha256": "66d9611fce22b0cb89a72eb06321c1d1ad191cf2421ce7fd420341c792da5eab"
+    },
+    {
+      "label": "host-skip-init",
+      "path": "codex-rs/core/src/session/session.rs",
+      "git_blob": "e14d15b4ae34421916e2ad22048f544e3639c353",
+      "bytes": 107172,
+      "sha256": "e30652b1b88ef2a3ba0affa345586cff3e86745fc3bc199e089612c0e3b104cc"
+    },
+    {
+      "label": "host-skip-turn",
+      "path": "codex-rs/core/src/session/turn_context.rs",
+      "git_blob": "0d44cbdbbec5aee1ddbf2cf130bc5b052d9f2197",
+      "bytes": 69155,
+      "sha256": "ced687c55884a5ee5edc8b556b2c0f15b8311ec2f9789f69ead387852dd40efe"
+    },
+    {
+      "label": "registry",
+      "path": "codex-rs/ext/extension-api/src/registry.rs",
+      "git_blob": "46fd6e66a9798c4c85d6406e69a1a575d7484d10",
+      "bytes": 12758,
+      "sha256": "aed4e287533a1a5a7d9cf04a0978bf9018a1818f72b683de1d8ed466a60dae7a"
+    },
+    {
+      "label": "contributors",
+      "path": "codex-rs/ext/extension-api/src/contributors.rs",
+      "git_blob": "18bdf69bb49c83e1a37e1fc073d399e7dcc035b1",
+      "bytes": 21732,
+      "sha256": "5e57b076bf59181d46cf23ffe86dac463540be07e084adbbbb89c47bde2a5a2a"
+    },
+    {
+      "label": "skills",
+      "path": "codex-rs/ext/skills/src/extension.rs",
+      "git_blob": "7ec6aa9989a154cd381029af29547a6da3aad400",
+      "bytes": 25049,
+      "sha256": "c1a88f6f06691ff41b0f57281d02aaa16d7972e4686864c0762a5a0f734926f7"
+    },
+    {
+      "label": "app-extensions",
+      "path": "codex-rs/app-server/src/extensions.rs",
+      "git_blob": "1dcad2566d7ec025ef99f0276e4cf497e3ce1a8c",
+      "bytes": 25513,
+      "sha256": "877f27a6f9e790cd43dd113b01006e27c2e32a8082972dcbeaf9e86d65d83344"
+    },
+    {
+      "label": "processor",
+      "path": "codex-rs/app-server/src/message_processor.rs",
+      "git_blob": "0e9354b11c8d6fcdb99a9a1b9fc09b7a1d0adc3c",
+      "bytes": 92307,
+      "sha256": "6fa8cfaa1c15bc636329b097f5bdf081a1e1b256cb9c527cc428e7ec03266515"
+    },
+    {
+      "label": "exec",
+      "path": "codex-rs/exec/src/lib.rs",
+      "git_blob": "2907eb56cbd55459d935c63e5d73128a00ae465a",
+      "bytes": 101672,
+      "sha256": "21fe100ac2496fdf8ace5b8dcccd265f120a73230a5e160863632f992b4dff1a"
+    },
+    {
+      "label": "plugins",
+      "path": "codex-rs/core-plugins/src/manager.rs",
+      "git_blob": "d410c26b79342552a969dffbf847739937b94de7",
+      "bytes": 154262,
+      "sha256": "3f72e7bf1891dfb9f81aa3997447e76d756f35993b51ba3ca1bb0bedfd45c7dd"
+    },
+    {
+      "label": "config",
+      "path": "codex-rs/core/src/config/mod.rs",
+      "git_blob": "e19b60095ea5cc5e1b8cb21c8b951aa812501b15",
+      "bytes": 229431,
+      "sha256": "759160ab883729341b152e270bd7a0efd0bc58e936b2c35ddc5d6b2c64432e4e"
+    },
+    {
+      "label": "tools-mode",
+      "path": "codex-rs/core/src/tools/mod.rs",
+      "git_blob": "3bded5593d2c7e206227d42a5a872c3cd58b64df",
+      "bytes": 5011,
+      "sha256": "40db9999543969e7619adc7a4a4c340b38a1aab1780320aa30b25f75c663f562"
+    },
+    {
+      "label": "host-transport",
+      "path": "codex-rs/core/src/code_mode_host.rs",
+      "git_blob": "f5ca0ea5198f403278e8eafc7828d5b5754d6ea2",
+      "bytes": 12347,
+      "sha256": "a5f627ba172daf28d8e24915411951407909ee24a939bd27a6cfdc8ec1cd4c13"
+    },
+    {
+      "label": "skip-source-control",
+      "path": "codex-rs/core/tests/suite/skills_extension.rs",
+      "git_blob": "bb68c4be1d833ede7daecc54efd16823ac9b6f8f",
+      "bytes": 161639,
+      "sha256": "0535f8095dbd743b46ffc6dfa2024f9202c03beac0c88a33e668fa1b4982ce29"
+    },
+    {
+      "label": "grpc-source-control",
+      "path": "codex-rs/features/src/tests.rs",
+      "git_blob": "37133a91950ba06279a33dca8ea10640969b87a5",
+      "bytes": 34784,
+      "sha256": "9c5eb2e619bc986c21095aaa806c258f157ce816a13b7ed6b017228b2aea3795"
+    },
+    {
+      "label": "cli",
+      "path": "codex-rs/exec/src/cli.rs",
+      "git_blob": "2f8f04817d769dad831f07309f91d892c36e247b",
+      "bytes": 11470,
+      "sha256": "dc36955d295470e542e9677dddf8b757f8d3bbcd6530a601dbb908aeec2d1668"
+    },
+    {
+      "label": "incremental",
+      "path": "codex-rs/core/src/session/step_context.rs",
+      "git_blob": "6041bf0f4645702b944f7e45f0e378d74cab7773",
+      "bytes": 5439,
+      "sha256": "82a5ea0468bce16bf1b789fd6cd15435c6edcdbccac9c8e9cdac7359a2af4227"
+    }
+  ],
+  "root_source_conclusions": {
+    "removed_compatibility_switches_do_not_prove_disabled_capability": true,
+    "user_unified_exec_false_is_normalized_without_managed_pin": true,
+    "shell_tool_false_returns_before_reviewed_shell_registration": true,
+    "skip_host_skill_discovery_is_conditional_on_contributors": true,
+    "current_app_server_host_provider_requests_host_skills": true,
+    "official_skip_host_provider_test_read_not_run": true,
+    "observed_private_data_leak": false,
+    "entire_tool_catalog_empty_proved": false
+  },
+  "independent_API_configuration": {
+    "OPENAI_API_KEY_configured": false,
+    "credential_value_printed": false,
+    "provider_calls": 0
+  },
+  "missing_tracked_coordinator_paths": [
+    "experiments/crossfile_eval.py",
+    "experiments/crossfile_eval/__init__.py",
+    "tests/test_openai_provider_adapter.py"
+  ],
+  "public_completion_new_version_status": "AUTHORING_OFFLINE_ONLY_NOT_PRODUCT_OR_MODEL_QUALIFIED",
+  "model_calls": 0,
+  "credential_values_read": 0,
+  "credential_store_reads": 0,
+  "config_or_credentials_changed": false,
+  "managed_guardian_or_sandbox_changed": false,
+  "NDU_gain_claimed": false,
+  "tracked_models_configuration_present": false,
+  "authorized_exact_model_revisions_verified": false
+}
