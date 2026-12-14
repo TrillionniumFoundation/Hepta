@@ -1,0 +1,30 @@
+--- a/ORDINARY_BOUND_V1.py
++++ b/ORDINARY_PRODUCER_BOUND_V2.py
+@@ -5,14 +5,14 @@
+ os.umask(0o022);os.sched_setaffinity(0,{31})
+ ROOT=Path("/home/qq/hia-audit-38b4-20261213/current-builtin-fields-a18-consumer-v15-38b4")
+ SOURCE=ROOT/"Hepta"
+-OUT=ROOT/"ordinary-v1"
++OUT=ROOT/"ordinary-producer-bound-v2"
+ HEAD="81124ed4a8fd45ffe5a7b20c38617cb8d802e707"
+ TREE="a79b9f581529afb8e3edfb68dad452905e0ee0c0"
+ MAP="649a08523797cfef32dd20129c1d276f505726bf4510550804efa2cd1f00cd24"
+ SOURCE_GATE_SHA="830042911acfdf9f9f17d3fd5c189f62a8c7320bff1db05345daad13978bfa4d"
+ FREEZE_PIN={"bytes":9227,"sha256":"edeffef6c3f619d42ada9ff369043703637ab5479197804564ee1ab5db8b59a6"}
+ assert FREEZE_PIN is not None,"source freeze and original eighteen plus eight source gate are not bound"
+-PRODUCER={"commit":"1fa1abbfbfdfa6587c2d144037b1ead6efd04c76","tree":"978d2dc666c5c2a0eda87f6ce0f11cdb9ae54033"}
++PRODUCER={"commit":"b456a2dd12b3808f0b3be6994f5c088767634e53","tree":"bf726799c1f6bab1aa303053b48d93ae348fc660"}
+ SUPPLIER=Path("/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1")
+ INPUTS={"compiler":SUPPLIER/"native-cold-storage/cold/qualification/base/B3.flat",
+  "source_builder":SUPPLIER/"chain/source-bootstrap/hia-source-build",
+@@ -134,8 +134,8 @@
+  assert before["source_map"]==freeze["source_map"] and before["physical"]==freeze["physical_map"]
+  result["source_before"]=before
+  assert physical_evidence.SOURCE_STATE==PRODUCER and physical_evidence.SOURCE_CAPTURE_COUNT==2209
+- assert physical_evidence.MANIFEST_PIN=={"bytes":1121,"sha256":"1f3ce62efdd72d2ebe068652109866f52be0eb04bbf9bef979ca64ebbb6b5a9e"}
+- assert physical_evidence.EXPANDED_PIN=={"bytes":3927712,"sha256":"8afb84780f70c28693f09b53fa77916437bd24f642fa6ba356aa027de4d6c69b"}
++ assert physical_evidence.MANIFEST_PIN=={"bytes":1121,"sha256":"7a458ebe2bf26074e57edf628412b2b83c11c2898978dfd806fd26d87dcbf94b"}
++ assert physical_evidence.EXPANDED_PIN=={"bytes":3960845,"sha256":"dba81ccede4121efd89b0b0fea9f8263cb8e14774d267876c3e53edcee5a587a"}
+  current_report=physical_evidence._REPORT_VALUE
+  assert current_report["passed"] is True and current_report["source_before"]==current_report["source_after"]==PRODUCER
+  assert len(current_report["native_calls"])==368 and len(current_report["source_inputs"])==2209
