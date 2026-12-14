@@ -1,0 +1,422 @@
+{
+  "schema": "hepta.audit.resource-v2-registration-six-path-peer.v1",
+  "reviewer": "backend_selfhost_audit",
+  "status": "NO_CONFIRMED_STATIC_BLOCKER_IN_SIX_REGISTRATION_PATHS",
+  "base": "7e19cbd7431c13acb8c9ffdf77be6f5676914674",
+  "reviewed_candidate_tree": "86d02e990398bd1bac0ce7933324182780a7fff2",
+  "scope": "Six existing registration paths only, original Source42 and metadata evidence read; no new execution. The original thirteen v2 source bodies and own three diagnostic afters are identity-bound, not independently re-signed here.",
+  "inputs": {
+    "index": {
+      "git_blob": "9618aede669d965b880145f846317917aeb2e448",
+      "bytes": 3333,
+      "sha256": "b967508680edca0890bb5dc8a22916527bcdf31b0ea60078e09dfa16a03a24d3"
+    },
+    "review": {
+      "git_blob": "0ad4db4fe557456269bb6af2ca5b90418ba5bc8a",
+      "bytes": 35961,
+      "sha256": "9f4b5283e18cea018d7ce5b72b36240f144aeacf9868c7f7002bd68642d7d27b"
+    },
+    "bundle": {
+      "git_blob": "98307f9dfd641096bb93a99c3fcf1b454f015697",
+      "bytes": 3776415,
+      "sha256": "472e5a1b1922714249cb62381968a25c828e77b8a4f3192011db2d970fe2ae1f"
+    },
+    "validation": {
+      "git_blob": "e495780f5065d95931bad2dc36db9cba1f267a93",
+      "bytes": 109182,
+      "sha256": "3035b1710bb85934950701b1a9a1fee83baa11a0c08203258c4a6269534942e5"
+    },
+    "source42-stderr": {
+      "git_blob": "0e466bb460dccaafce38d6efbf2a15a27697a043",
+      "bytes": 9275,
+      "sha256": "998c3a92f68a26f833d8ed7a5b154183146933cc0c8827cd8d44c6445b482b5c"
+    }
+  },
+  "actual_before6": [
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "git_blob": "9c1c6a0f2fb250d361292299be4f99810b17963a",
+      "bytes": 76390,
+      "sha256": "f69225d7f8eb69507c1795c177fc97bb6e62ef1e5d5f04925b756a3ae4e551d7",
+      "fresh_actual_before_exact": true
+    },
+    {
+      "path": "MANIFEST.in",
+      "git_blob": "96eba4f45c2f58af559ee4495c2a73c5945bfa4b",
+      "bytes": 10588,
+      "sha256": "6c559e829ce50b9bfd50076502592f9a7481eb566013ffde5b1c8c1d87d1d541",
+      "fresh_actual_before_exact": true
+    },
+    {
+      "path": "hepta/hia_agent_contract.py",
+      "git_blob": "d2a90d56e490c394bc351123f36636c1a44af576",
+      "bytes": 29846,
+      "sha256": "fc3eeb059bd0279c0551fc7c479576d554ec5a3fc54b503260725a1ba391c751",
+      "fresh_actual_before_exact": true
+    },
+    {
+      "path": "tests/test_hia_agent_installed_resources.py",
+      "git_blob": "d30b6a80802d90b3c252bc34a6d61668972cba95",
+      "bytes": 52410,
+      "sha256": "46e8f223931cab71517b21cf37d4592576af7ee9f6070b107e10e690f9288ba5",
+      "fresh_actual_before_exact": true
+    },
+    {
+      "path": "tools/build_hia_json_preflight.py",
+      "git_blob": "a5faa5465000bcc4df363f90cba6470f2222f9bd",
+      "bytes": 11532,
+      "sha256": "d403354433df9cffb33bdfb6ede39dad369b6ab82e6375f121c55e6feb1d79d9",
+      "fresh_actual_before_exact": true
+    },
+    {
+      "path": "tools/hia_selfhost_contract.py",
+      "git_blob": "015cbbc9cef7a52deae4c5aefc6056516a1c641f",
+      "bytes": 156089,
+      "sha256": "47f0f4dad5f451bbc21146d14e71e0359b5771e91c2461a44e728d211f356074",
+      "fresh_actual_before_exact": true
+    }
+  ],
+  "strict6": {
+    "files": [
+      {
+        "path": ".github/workflows/hia-core.yml",
+        "hunks": 2,
+        "added": false
+      },
+      {
+        "path": "MANIFEST.in",
+        "hunks": 1,
+        "added": false
+      },
+      {
+        "path": "hepta/hia_agent_contract.py",
+        "hunks": 2,
+        "added": false
+      },
+      {
+        "path": "tests/test_hia_agent_installed_resources.py",
+        "hunks": 1,
+        "added": false
+      },
+      {
+        "path": "tools/build_hia_json_preflight.py",
+        "hunks": 2,
+        "added": false
+      },
+      {
+        "path": "tools/hia_selfhost_contract.py",
+        "hunks": 2,
+        "added": false
+      }
+    ],
+    "total_hunks": 10,
+    "forward_exact": true,
+    "reverse_exact": true
+  },
+  "registration": {
+    "nonpackage": {
+      "old_rows": 931,
+      "new_rows": 942,
+      "old_unique": 920,
+      "new_unique": 931,
+      "added": [
+        "docs/HIA_RESOURCE_MODULE_KERNEL_V2.md",
+        "examples/hia_bootstrap/resource_module_frontend_v2.hepta",
+        "examples/hia_bootstrap/resource_module_linker_v2.hepta",
+        "examples/hia_bootstrap/resource_module_object_v2.hepta",
+        "tests/hia_resource_owned_adapter_v2.py",
+        "tests/test_hia_resource_module_kernel_v2.py",
+        "tests/test_hia_resource_modules_v2.py",
+        "tools/generate_hia_resource_module_frontend_v2.py",
+        "tools/generate_hia_resource_module_linker_v2.py",
+        "tools/generate_hia_resource_module_object_v2.py",
+        "tools/hia_compiler_resource_workspace_v2.py"
+      ],
+      "old_order_preserved": true
+    },
+    "workflow": {
+      "old_components": 86,
+      "new_components": 89,
+      "added_components": [
+        "resource_module_object_v2",
+        "resource_module_frontend_v2",
+        "resource_module_linker_v2"
+      ],
+      "old_selectors": 137,
+      "new_selectors": 139,
+      "added_selectors": [
+        "tests.test_hia_resource_module_kernel_v2.ResourceModuleKernelV2SourceTests",
+        "tests.test_hia_resource_modules_v2.ResourceModuleV2CompanionSourceTests"
+      ],
+      "old_order_preserved": true,
+      "selector_scope": "source job list only"
+    },
+    "builder": {
+      "old_candidates": 55,
+      "new_candidates": 58,
+      "added": {
+        "resource-module-object-v2": [
+          "resource_module_object_v2",
+          "resource-module-object"
+        ],
+        "resource-module-frontend-v2": [
+          "resource_module_frontend_v2",
+          "resource-module-frontend"
+        ],
+        "resource-module-linker-v2": [
+          "resource_module_linker_v2",
+          "resource-module-linker"
+        ]
+      },
+      "old55_same": true,
+      "guards": [
+        {
+          "name": "current_sources",
+          "unchanged": true
+        },
+        {
+          "name": "admit_cold_build",
+          "unchanged": true
+        }
+      ]
+    }
+  },
+  "resources_authority_core": {
+    "resources": {
+      "before": 188,
+      "after": 192,
+      "added": [
+        "docs/HIA_RESOURCE_MODULE_KERNEL_V2.md",
+        "examples/hia_bootstrap/resource_module_frontend_v2.hepta",
+        "examples/hia_bootstrap/resource_module_linker_v2.hepta",
+        "examples/hia_bootstrap/resource_module_object_v2.hepta"
+      ],
+      "sdist_explicit": true
+    },
+    "core": {
+      "count": 40,
+      "inventory_git_blob": "fe89b2ef8c2cf71c6a46b9d6a97237dc2df42ae1",
+      "inventory_sha256": "94298e39deffeb405e076a5822899af2221335929b033b75fefa3902511f0308",
+      "all40_declared_hashes_unchanged": true,
+      "no24changed_paths_in_core40": true,
+      "not_import_closure_execution": true
+    },
+    "authority": {
+      "files": 1178,
+      "packagePython": 247,
+      "nonpackageUnique": 931,
+      "with_support_self": 1179,
+      "authored_registered_bodies_match": true
+    }
+  },
+  "public_builder_checks": {
+    "initial": true,
+    "count_current_sources": 4,
+    "required_set": "\n        'hepta/hia_resource_module_native_v2.py', 'hepta/hia_resource_modules_v2.py',\n        'tools/generate_hia_resource_module_object_v2.py',\n        'tools/generate_hia_resource_module_frontend_v2.py',\n        'tools/generate_hia_resource_module_linker_v2.py',\n        'examples/hia_bootstrap/resource_module_object_v2.hepta',\n        'examples/hia_bootstrap/resource_module_frontend_v2.hepta',\n        'examples/hia_bootstrap/resource_module_linker_v2.hepta',",
+    "rechecks": [
+      "    if current_sources() != source_snapshot:",
+      "    if current_sources() != source_snapshot:",
+      "    if current_sources() != source_snapshot:"
+    ]
+  },
+  "thirteen_frozen_pins_for_this_tree": [
+    {
+      "path": "docs/HIA_RESOURCE_MODULE_KERNEL_V2.md",
+      "bytes": 11104,
+      "git_blob": "8e19d32be561df6a528408f21a9e685a77d24e8e",
+      "sha256": "ea985723be80806c398c9900abb067b02f14cc25aa0b44a51c79766f8fd7b00d"
+    },
+    {
+      "path": "examples/hia_bootstrap/resource_module_frontend_v2.hepta",
+      "bytes": 200157,
+      "git_blob": "8da2fc57b7f69f9f2bb74b93f5b6c9fd2b148ccd",
+      "sha256": "7a6320be2e074e71ab3041cddcdcf2bd464e160ce119064e967dfac74d24ef76"
+    },
+    {
+      "path": "examples/hia_bootstrap/resource_module_linker_v2.hepta",
+      "bytes": 129646,
+      "git_blob": "51f01bb4aef5f5c303e254c74ac9c4f8067c1ad6",
+      "sha256": "15d9388536e07be8ace629702f6057559b9699c75685e1e59b64c9589a2b3c0a"
+    },
+    {
+      "path": "examples/hia_bootstrap/resource_module_object_v2.hepta",
+      "bytes": 400506,
+      "git_blob": "20fc26568e7a0a9a05de44e5dad2d2ae6b8f5f2c",
+      "sha256": "798be25ce50f05d0f3da0d8f43f409818e69cfd8edbd93f2e3ea6c7f4d749c78"
+    },
+    {
+      "path": "hepta/hia_resource_module_native_v2.py",
+      "bytes": 22340,
+      "git_blob": "2d75f26e80465ae7f3fb1b425893aa80a3d2724c",
+      "sha256": "fb1ce5e56592b031b3232b0264d7ef9f0d280de81513304accdf3a1058fd0768"
+    },
+    {
+      "path": "hepta/hia_resource_modules_v2.py",
+      "bytes": 16222,
+      "git_blob": "75ea1926af756c2f6d746a6e9a46c9faf47387b4",
+      "sha256": "e1465382c2600c7df3638836ecc728957e3dcdaa24203798e7c4c26e516ca302"
+    },
+    {
+      "path": "tests/hia_resource_owned_adapter_v2.py",
+      "bytes": 23851,
+      "git_blob": "1433ddf426e83ac65e06c8614cfb652009e65ac3",
+      "sha256": "784e65830693809f8c1c55ed76ca7c5d489e1357e573dae29992438865425094"
+    },
+    {
+      "path": "tests/test_hia_resource_module_kernel_v2.py",
+      "bytes": 15847,
+      "git_blob": "5c9bc0a2aee9918f2356532b18c48b4a32cb5afa",
+      "sha256": "5cca9e93bb581cf9b330fdb6e39d13c32e63ac66b40b5ebf5a0efab16feadb8a"
+    },
+    {
+      "path": "tests/test_hia_resource_modules_v2.py",
+      "bytes": 17250,
+      "git_blob": "f96ab39a25c5d40394704f36888b4cf4e6e888d6",
+      "sha256": "c3713a8d1e492dd691895f6f5ad6aa56526da22f0e34fac93dacd5178a30d945"
+    },
+    {
+      "path": "tools/generate_hia_resource_module_frontend_v2.py",
+      "bytes": 6650,
+      "git_blob": "f4d3049c6727091daf67e92bd83b37c1cbb9dcb9",
+      "sha256": "e09d3667763924e6fb3ef4cbd56c1c3d8e8cc0e582d60f2213ec680bdb0356e8"
+    },
+    {
+      "path": "tools/generate_hia_resource_module_linker_v2.py",
+      "bytes": 9643,
+      "git_blob": "e3ae84e8b7741b43dff7284b196624a8f8dd900c",
+      "sha256": "0210b2f54670f37003fc495f65a736de14866591514dbb44c7d6fc0b82c94079"
+    },
+    {
+      "path": "tools/generate_hia_resource_module_object_v2.py",
+      "bytes": 12552,
+      "git_blob": "13650aec24c7d65fd73c2799280b9d19327a2483",
+      "sha256": "6f9dfb22ed47c41d9644af749041d8b5f4175eff6d483ddb089295989fcae5e7"
+    },
+    {
+      "path": "tools/hia_compiler_resource_workspace_v2.py",
+      "bytes": 50272,
+      "git_blob": "c28ad7580c7f9095830279f7b5b4b4482cdeae22",
+      "sha256": "2ee349ff9b539dbf8622b0605ca6c73636bc635aa45d21904f6c58da3eb447eb"
+    }
+  ],
+  "source42": {
+    "original_stderr": {
+      "git_blob": "0e466bb460dccaafce38d6efbf2a15a27697a043",
+      "bytes": 9275,
+      "sha256": "998c3a92f68a26f833d8ed7a5b154183146933cc0c8827cd8d44c6445b482b5c"
+    },
+    "tests": 42,
+    "unique": 42,
+    "seconds": 69.195,
+    "groups": {
+      "tests.test_hia_resource_module_kernel_v2.ResourceModuleKernelV2SourceTests": 9,
+      "tests.test_hia_resource_modules_v2.ResourceModuleV2CompanionSourceTests": 7,
+      "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests": 5,
+      "tests.test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests": 17,
+      "tests.test_hia_selfhost_contract.SelfhostContractTests": 4
+    },
+    "new_v2_16_definitions_match": true,
+    "original_source42_not_rerun_by_reviewer": true,
+    "ids": [
+      "tests.test_hia_resource_module_kernel_v2.ResourceModuleKernelV2SourceTests.test_generated_core_roundtrip_and_unchanged_limits",
+      "tests.test_hia_resource_module_kernel_v2.ResourceModuleKernelV2SourceTests.test_original_full_f0_closure_types_and_capacities_are_preserved",
+      "tests.test_hia_resource_module_kernel_v2.ResourceModuleKernelV2SourceTests.test_original_semantics_tail_staging_and_v1_bytes_remain_bound",
+      "tests.test_hia_resource_module_kernel_v2.ResourceModuleKernelV2SourceTests.test_reference_bool_u32_and_external_u32_declaration_are_positive",
+      "tests.test_hia_resource_module_kernel_v2.ResourceModuleKernelV2SourceTests.test_reference_direct_tail_with_parallel_resources_and_nonfirst_entry",
+      "tests.test_hia_resource_module_kernel_v2.ResourceModuleKernelV2SourceTests.test_reference_exact_tail_and_nonself_cycle_refusals_remain_transactional",
+      "tests.test_hia_resource_module_kernel_v2.ResourceModuleKernelV2SourceTests.test_reference_fill_range_still_checks_authority_types_effects_and_void",
+      "tests.test_hia_resource_module_kernel_v2.ResourceModuleKernelV2SourceTests.test_reference_old_packet_and_unadmitted_results_remain_rejected",
+      "tests.test_hia_resource_module_kernel_v2.ResourceModuleKernelV2SourceTests.test_reference_three_ordered_resources_fill_ranges_and_public_result",
+      "tests.test_hia_resource_modules_v2.ResourceModuleV2CompanionSourceTests.test_descriptor_result_joins_actual_reference_object_symbol_without_mapping",
+      "tests.test_hia_resource_modules_v2.ResourceModuleV2CompanionSourceTests.test_exact_full_f0_workspace_keeps_original_bodies_types_and_order",
+      "tests.test_hia_resource_modules_v2.ResourceModuleV2CompanionSourceTests.test_private_core_bool_u32_tail_and_effect_layers_remain_distinct",
+      "tests.test_hia_resource_modules_v2.ResourceModuleV2CompanionSourceTests.test_public_symbol_has_complete_result_order_and_canonical_bool_boundary",
+      "tests.test_hia_resource_modules_v2.ResourceModuleV2CompanionSourceTests.test_tail_pending_state_resets_before_next_ordinary_block",
+      "tests.test_hia_resource_modules_v2.ResourceModuleV2CompanionSourceTests.test_three_generated_owner_sources_roundtrip_with_original_structural_bounds",
+      "tests.test_hia_resource_modules_v2.ResourceModuleV2CompanionSourceTests.test_three_region_reference_fill_and_first_fault_keep_exact_prefix",
+      "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_actual_build_hook_uses_distinct_discovery_and_native_resource_paths",
+      "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_complete_source_binding_map_matches_each_actual_runtime_bridge",
+      "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_every_actual_worker_asset_is_in_source_release_and_shared_identity",
+      "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_sdist_manifest_explicitly_preserves_every_agent_resource",
+      "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests.test_source_builder_roles_remain_closed_and_compiler_data_remains_packaged",
+      "tests.test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_byte_limited_prefix_is_never_a_complete_original",
+      "tests.test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_complete_capture_keeps_originals_and_the_original_failure_message",
+      "tests.test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_control_signals_from_reads_and_retention_are_not_swallowed",
+      "tests.test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_diagnostic_errors_do_not_replace_the_qualification_failure",
+      "tests.test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_digest_and_page_identity_are_required_before_retention",
+      "tests.test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_failed_reads_do_not_invent_original_bodies_or_zero_byte_pins",
+      "tests.test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_missing_reference_is_not_an_observed_empty_original",
+      "tests.test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_oversized_evaluation_has_a_pin_but_starts_no_reads",
+      "tests.test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_page_bound_and_nonprogress_are_explicit",
+      "tests.test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_received_failure_is_raised_and_retained_without_post_failure_requests",
+      "tests.test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_received_success_keeps_original_sequence_and_report_bytes",
+      "tests.test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_report_keeps_an_immutable_snapshot_after_test_cleanup",
+      "tests.test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_report_limit_counts_actual_unicode_escaping",
+      "tests.test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_scripted_failure_raises_the_same_exception_object",
+      "tests.test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_serialized_limit_includes_escaping_and_marks_body_omission",
+      "tests.test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_successful_scripted_loop_has_no_diagnostic_reads",
+      "tests.test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_total_raw_bound_prevents_further_reads",
+      "tests.test_hia_selfhost_contract.SelfhostContractTests.test_hosted_agent_discovery_resources_are_in_actual_source_identity",
+      "tests.test_hia_selfhost_contract.SelfhostContractTests.test_release_freeze_inventory_covers_the_complete_selfhost_closure",
+      "tests.test_hia_selfhost_contract.SelfhostContractTests.test_contract_binds_support_and_complete_seed_source_closure",
+      "tests.test_hia_selfhost_contract.SelfhostContractTests.test_capacity_growth_preserves_workspace_and_core_byte_limits"
+    ]
+  },
+  "validation_read_scope": {
+    "exact_originals": 45,
+    "path_projected_records": 15,
+    "total_records": 60,
+    "commands": 19,
+    "all_return0": true,
+    "rounds_byte_equal": true,
+    "authored_inputs_unchanged": true,
+    "source_tests": 42,
+    "source_only_events": {
+      "counts": {
+        "process_handle": 1
+      },
+      "schema": "hepta.audit.source-only-events.v1"
+    },
+    "historical_r1_failure_retained": true,
+    "new_native_qualification": false
+  },
+  "source_author_report_scope": {
+    "h_processes_started": 0,
+    "native_images_loaded": 0,
+    "native_compilers_executed": 0,
+    "native_targets_executed": 0,
+    "cold_replay": 0,
+    "installed_native": 0,
+    "Runtime_MCP": 0,
+    "new_native_qualification": false,
+    "source_reference_VM_only": true,
+    "reference_VM_limits": "existing 2,000,000-step bounds retained",
+    "old_B0_receipts": "remain bound to c626; not transferred to this candidate"
+  },
+  "doc_correction_pending": {
+    "reported_by_Root": true,
+    "original_draft_heading_stale_for_registered_state": true,
+    "no_authoring_change_by_reviewer": true,
+    "old13_frozen_statement_applies_only_to_tree86d02": true,
+    "new_doc_support_tree_and_Source9_not_yet_read": true,
+    "oldSource42_not_transferred_to_new_bytes": true
+  },
+  "unperformed": [
+    "No product import, native image or target execution",
+    "No cold or installed qualification",
+    "No Actions API/original log request",
+    "No independent full3377-map replay in this six-path peer; Root owns full24/47/tree review",
+    "No refs/commits written"
+  ],
+  "conclusion": "The six wiring edits correctly register explicit new profiles without relaxing existing builder/current_sources/cold/old candidate/default gates. Root-reported stale author-document heading is a separate pending source correction; this receipt is bounded to original86d02 tree and its actualSource42 evidence.",
+  "findings": [
+    "Only3 explicit candidate mappings and v2 manifest protocol choices added; all55 old mapping/schema choices remain. New roles join resource-object-v2/resource-module-frontend-v2/resource-linker-v2 in unchanged installed-resource test machinery.",
+    "current_sources and admit_cold_build are byte-identical to actual7e19. New public v2 builder retains initial complete registered snapshot, explicit eight source names and all3 later source-map comparisons; none is bypassed by registration.",
+    "Discovery and source-package resource tuples gain exactly the v2 guide and3HIA bodies, all4 also explicit in MANIFEST.in. Existing role/resources and installation hashing function body remain unchanged.",
+    "SOURCE_FILES keeps all931 old tuple rows/order and adds11; remaining2 Python package files enter existing automatic inventory.931 unique nonpackage+247package=1178, plus support self=1179. Core40 tuple and all40 declared hashes unchanged; no candidate changed path overlaps those40.",
+    "Workflow appends exactly3 generators and2 Source selectors; old86/137 order retained as89/139. Original runner, other jobs, deadlines and qualification criteria remain byte-identical.",
+    "Support declaration preserves explicit no-native/no-whole-f0-refinement status, oldcaps,16-byteABI,1MiB region/2MiB aggregate,2s target and2M referenceVM declarations. Actual Source16 is reference-only, not public native builder/f0 execution.",
+    "Original stderr has42 uniqueOK=9+7 v2,17diagnostic,5resource,4contract. All16 v2 method definitions join original IDs; no reviewer test rerun.",
+    "Public evidence60records=45 exact originals+15 path projections. All public bytes/SHA/Git verified;19 recorded commands=18text-generation/check+1Source, allrc0,2rounds identical. r1 wrong journal invocation failure retained separately; Source audit records one current-process ctypes handle, no named images/mapping/child launches."
+  ]
+}

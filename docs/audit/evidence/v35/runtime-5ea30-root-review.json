@@ -1,0 +1,165 @@
+{
+  "schema": "hepta.runtime.format-and96c2-pair-published-root-review.v1",
+  "commit": {
+    "sha": "5ea30bebfed30c1f6c59813ea67bae03a77eb837",
+    "node_id": "C_kwDOU4ANVdoAKDVlYTMwYmViZmVkMzBjMWY2YzU5ODEzZWE2N2JhZTAzYTc3ZWI4Mzc",
+    "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/commits/5ea30bebfed30c1f6c59813ea67bae03a77eb837",
+    "html_url": "https://github.com/TrillionniumFoundation/hepta-runtime/commit/5ea30bebfed30c1f6c59813ea67bae03a77eb837",
+    "author": {
+      "name": "Qian QI",
+      "email": "102159240+ProfHepta@users.noreply.github.com",
+      "date": "2026-12-14T06:34:56Z"
+    },
+    "committer": {
+      "name": "Qian QI",
+      "email": "102159240+ProfHepta@users.noreply.github.com",
+      "date": "2026-12-14T06:34:56Z"
+    },
+    "tree": {
+      "sha": "4d3741fc6c65e4b4e9bad0bc39b292029daf78bf",
+      "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/trees/4d3741fc6c65e4b4e9bad0bc39b292029daf78bf"
+    },
+    "message": "fix(hia): apply original formatter corrections and pair resource integration with 96c2\n\nApply the six formatter changes reported by the original fe65 CI job. Freeze both existing Hepta integration workflows to the reviewed 96c2 source without changing commands, permissions, timeouts or qualification gates.\n\nReconcile main's source-projection correction using the unchanged official family and REA methods. Two actual generation rounds match the existing fe65 metadata bytes. Retain raw-reference NOT_REVERIFIED and the original fmt failure. New source pairing requires its own CI results.",
+    "parents": [
+      {
+        "sha": "fe65d8144e8ef7a49246126a3e5ec871de5af8b8",
+        "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/commits/fe65d8144e8ef7a49246126a3e5ec871de5af8b8",
+        "html_url": "https://github.com/TrillionniumFoundation/hepta-runtime/commit/fe65d8144e8ef7a49246126a3e5ec871de5af8b8"
+      },
+      {
+        "sha": "8da8ca25a59c186c155d9456ae17bd3836e53dd5",
+        "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/commits/8da8ca25a59c186c155d9456ae17bd3836e53dd5",
+        "html_url": "https://github.com/TrillionniumFoundation/hepta-runtime/commit/8da8ca25a59c186c155d9456ae17bd3836e53dd5"
+      }
+    ],
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "index": {
+    "git_blob": "c946f903f2088137d8119bc2e4154d605ef391b9",
+    "sha256": "8174ededf8748f61d2ac7944e94ac1b92298814ad398d00fa87bfa255c729749",
+    "bytes": 7340
+  },
+  "peer": {
+    "git_blob": "91ce8394d69e9036d0819ab5ea3ce1f0db1c286a",
+    "sha256": "a6c73c0dab1ce6bea327dbc10d054fc147b3b3f41afed89e2fa5a6d12a1fd010",
+    "bytes": 19422
+  },
+  "strict_root_replay": {
+    "forward_inverse_exact": true,
+    "index_derivation": "Original patch has no index headers; Root added verified before/after Git blob IDs as checking metadata only. Original patch is unmodified.",
+    "original_patch": {
+      "git_blob": "4af126ad017eca91e73c59a9972d382f41b7b138",
+      "sha256": "fa81fe98e01d009572e11b3ef9d9236419b3d2eed2b723ec47e39217060775cd",
+      "bytes": 4918
+    },
+    "indexed_patch_sha256": "a38a3dc2577174935c5c9b0118bcdf7d760b185209003af84226aac45e2efb80",
+    "inverse_patch_sha256": "6465ada8bd9747e602a78c2c22b57bf7f958133d54bd7ca9675686452e9213ee",
+    "files": [
+      {
+        "path": "src/mcp/hia_provider.rs",
+        "hunks": 2,
+        "added": false
+      },
+      {
+        "path": "src/mcp/hia_provider_tests.rs",
+        "hunks": 4,
+        "added": false
+      },
+      {
+        "path": ".github/workflows/hia-audited-candidate-integration.yml",
+        "hunks": 1,
+        "added": false
+      },
+      {
+        "path": ".github/workflows/hia-common-native-integration.yml",
+        "hunks": 1,
+        "added": false
+      }
+    ],
+    "hunks": 8,
+    "old_tree": "db3ce7aaabd8eedb01a6f07b9746cf55be101c18",
+    "new_tree": "4d3741fc6c65e4b4e9bad0bc39b292029daf78bf",
+    "changed": [
+      ".github/workflows/hia-audited-candidate-integration.yml",
+      ".github/workflows/hia-common-native-integration.yml",
+      "src/mcp/hia_provider.rs",
+      "src/mcp/hia_provider_tests.rs"
+    ],
+    "unchanged": 5361,
+    "all_files": 5365,
+    "total_bytes": 163850448,
+    "rust_nonwhitespace_equal": true,
+    "workflow_only_one_fixed_pin": true
+  },
+  "original_failure": {
+    "log": {
+      "bytes": 43162,
+      "sha256": "0b9c05198889e4ffc9c57a003cf395d5616d2b249cb7fe7c19c5ca51eb995bb0",
+      "git_blob": "461ea90a168f5925404d6b3d15ca14869475cc99"
+    },
+    "review": {
+      "bytes": 23449,
+      "sha256": "e690c899bf029fc64bbac1a30ca6f3ebb0ae4aedacced262dee47da5224718d6",
+      "git_blob": "d84823c7f5c54be536d3ea4505db4f6f8895714c"
+    },
+    "conclusion": "FAIL_FORMAT"
+  },
+  "separate_original_mcp": {
+    "log": {
+      "git_blob": "6296b0e515396b1c6f11ede567958ba0ed0c9327",
+      "sha256": "61fc218d43388c0af2445d272e92b46221d2215cc778792a85a0623329ddc8b0",
+      "bytes": 167177
+    },
+    "review": {
+      "git_blob": "37731a839eee65c4354c4ede83c8e3b375852956",
+      "sha256": "c5b9bfbb0a404163c996eb8b9fc0c97a664ba74decd32ef6dff0831014f27e75",
+      "bytes": 14369
+    },
+    "conclusion": "PASS_ON_FE65_PAIRED_7E19_ONLY"
+  },
+  "official_projection": {
+    "baseline_fe65_check": "PASS",
+    "rounds": 2,
+    "round1_equal_round2": true,
+    "outputs_equal_fe65": true,
+    "outputs": {
+      "deploy/contracts/hepta-hia-agent-native-v1.json": {
+        "bytes": 420492,
+        "sha256": "0ad4605ab58450300aa30cb5b5ef253199acfa79cdac4c4be82b09272b03bbab",
+        "git_blob": "b73e828f8cbdf03d12042450be3c4a9d2fb22ae7"
+      },
+      "docs/rea-native/compatibility/REA_6_8_0_LEDGER.json": {
+        "bytes": 792075,
+        "sha256": "5ca1f20693e83e89bc92fd7261207bdf1400a94bbce3006cfff65f19c1ec95cf",
+        "git_blob": "c7eaa733852989b9129619c8ef814b06796bddb8"
+      }
+    },
+    "main8da_semantics_retained": true,
+    "all_nonruntime_fields_preserved": true,
+    "raw_reference_authenticity": "NOT_REVERIFIED",
+    "historical_441_failure": "9890401c51189e583307e07286a34960d560f213"
+  },
+  "ref_publication": {
+    "expected": "fe65d8144e8ef7a49246126a3e5ec871de5af8b8",
+    "force": false,
+    "branches": [
+      "audit/runtime-current-main-typed-a6095",
+      "codex/runtime-resource-a6095"
+    ],
+    "readback_verified": true
+  },
+  "qualification_of_new_commit": "PENDING_ORIGINAL_CI",
+  "limits": [
+    "Four changed files/eight hunks only; two Rust files contain the original six formatter differences.",
+    "Both workflow source pins are now96c2; all other workflow bytes remain unchanged.",
+    "Source metadata generation passed twice and matched existing fe65 bytes; no generated file changed.",
+    "Original full CI Format failure remains preserved. Prior MCP success does not qualify this source pair.",
+    "No main promotion or branch deletion performed."
+  ]
+}

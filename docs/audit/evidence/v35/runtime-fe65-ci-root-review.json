@@ -1,0 +1,547 @@
+{
+  "schema": "hepta.audit.root-runtime-original-ci-failure.v1",
+  "repository": "TrillionniumFoundation/hepta-runtime",
+  "source": "fe65d8144e8ef7a49246126a3e5ec871de5af8b8",
+  "tree": "db3ce7aaabd8eedb01a6f07b9746cf55be101c18",
+  "paired_Hepta": "7e19cbd7431c13acb8c9ffdf77be6f5676914674",
+  "run": 49217787045,
+  "job": 151412151859,
+  "actual_conclusion": "failure",
+  "original": {
+    "bytes": 43162,
+    "sha256": "0b9c05198889e4ffc9c57a003cf395d5616d2b249cb7fe7c19c5ca51eb995bb0",
+    "git_blob": "461ea90a168f5925404d6b3d15ca14869475cc99"
+  },
+  "original_requested_once": true,
+  "full_Git_GET_verified": true,
+  "failed_gate": {
+    "number": 6,
+    "name": "Format",
+    "command": "cargo fmt --all -- --check",
+    "returncode": 1,
+    "cause": "rustfmt emitted six source layout differences in two HIA files",
+    "locations": {
+      "src/mcp/hia_provider.rs": [
+        290,
+        828
+      ],
+      "src/mcp/hia_provider_tests.rs": [
+        2591,
+        2624,
+        2645,
+        2763
+      ]
+    },
+    "raw_diff_excerpt": "test_nested_schema_number_cannot_be_replaced_with_boolean (__main__.HiaCatalogTests.test_nested_schema_number_cannot_be_replaced_with_boolean) ... ok\ntest_nonterminal_catalog_page_is_not_a_complete_registration (__main__.HiaCatalogTests.test_nonterminal_catalog_page_is_not_a_complete_registration) ... ok\ntest_schema_boolean_cannot_be_replaced_with_equal_python_integer (__main__.HiaCatalogTests.test_schema_boolean_cannot_be_replaced_with_equal_python_integer) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 0.388s\n\nOK\n##[group]Run cargo fmt --all -- --check\ncargo fmt --all -- --check\nshell: /usr/bin/bash -e {0}\nenv:\n  CARGO_INCREMENTAL: 0\n  CARGO_BUILD_JOBS: 1\n##[endgroup]\nDiff in /home/runner/work/hepta-runtime/hepta-runtime/src/mcp/hia_provider.rs:290:\n \tlet resource_pairs = match (\n \t\tprofile.resource_workspace_profile,\n \t\tprofile.resource_workspace_graph_manifest.as_deref(),\n-\t\tprofile\n-\t\t\t.resource_workspace_graph_manifest_sha256\n-\t\t\t.as_deref(),\n+\t\tprofile.resource_workspace_graph_manifest_sha256.as_deref(),\n \t\tprofile.resource_workspace_object_manifest.as_deref(),\n-\t\tprofile\n-\t\t\t.resource_workspace_object_manifest_sha256\n-\t\t\t.as_deref(),\n+\t\tprofile.resource_workspace_object_manifest_sha256.as_deref(),\n \t\tprofile.resource_workspace_linker_manifest.as_deref(),\n+\t\tprofile.resource_workspace_linker_manifest_sha256.as_deref(),\n+\t\tprofile.resource_workspace_frontend_manifest.as_deref(),\n \t\tprofile\n-\t\t\t.resource_workspace_linker_manifest_sha256\n+\t\t\t.resource_workspace_frontend_manifest_sha256\n \t\t\t.as_deref(),\n-\t\tprofile.resource_workspace_frontend_manifest.as_deref(),\n-\t\tprofile.resource_workspace_frontend_manifest_sha256.as_deref(),\n \t) {\n \t\t(None, None, None, None, None, None, None, None, None) => Vec::new(),\n \t\t(\nDiff in /home/runner/work/hepta-runtime/hepta-runtime/src/mcp/hia_provider.rs:828:\n \t\t\t\t|| result[\"llvm_codegen_used\"] != false\n \t\t\t\t|| result[\"external_assembler_used\"] != false)\n \t\t{\n-\t\t\tbail!(\"HIA resource workspace emission differs from its canonical unexecuted ELF scope\");\n+\t\t\tbail!(\n+\t\t\t\t\"HIA resource workspace emission differs from its canonical unexecuted ELF scope\"\n+\t\t\t);\n \t\t}\n \t\tif profile.typed_scalar_workspace_profile.is_none()\n \t\t\t&& profile.resource_workspace_profile.is_none()\nDiff in /home/runner/work/hepta-runtime/hepta-runtime/src/mcp/hia_provider_tests.rs:2591:\n \tlet mut selected = config();\n \tlet profile = selected.hia_worker.as_mut().unwrap();\n \tprofile.resource_workspace_profile = Some(ResourceWorkspaceProfile::FourOwnerElfV1);\n-\tprofile.resource_workspace_graph_manifest =\n-\t\tSome(\"/srv/hia-install/resource-graph.json\".into());\n+\tprofile.resource_workspace_graph_manifest = Some(\"/srv/hia-install/resource-graph.json\".into());\n \tprofile.resource_workspace_graph_manifest_sha256 = Some(\"3\".repeat(64));\n \tprofile.resource_workspace_object_manifest =\n \t\tSome(\"/srv/hia-install/resource-object.json\".into());\nDiff in /home/runner/work/hepta-runtime/hepta-runtime/src/mcp/hia_provider_tests.rs:2624:\n \tlet mut report = rejected_report(&request);\n \treport[\"response\"] = original[\"response\"].clone();\n \tlet result = &mut report[\"response\"][\"result\"];\n-\tresult[\"resource_workspace_profile\"] =\n-\t\tjson!(ResourceWorkspaceProfile::FourOwnerElfV1.as_str());\n+\tresult[\"resource_workspace_profile\"] = json!(ResourceWorkspaceProfile::FourOwnerElfV1.as_str());\n \tresult[\"target_triple\"] = json!(\"x86_64-unknown-linux-gnu\");\n \tresult[\"object_format\"] = json!(\"elf\");\n \tresult[\"codegen_backend\"] = json!(\"hia-native-resource-modules\");\nDiff in /home/runner/work/hepta-runtime/hepta-runtime/src/mcp/hia_provider_tests.rs:2645:\n \tlet mut report = rejected_report(&request);\n \treport[\"response\"] = original[\"response\"].clone();\n \tlet result = &mut report[\"response\"][\"result\"];\n-\tresult[\"resource_workspace_profile\"] =\n-\t\tjson!(ResourceWorkspaceProfile::FourOwnerElfV1.as_str());\n+\tresult[\"resource_workspace_profile\"] = json!(ResourceWorkspaceProfile::FourOwnerElfV1.as_str());\n \tresult[\"target_triple\"] = json!(\"x86_64-unknown-linux-gnu\");\n \tresult[\"object_format\"] = json!(\"elf\");\n \t(request, report)\nDiff in /home/runner/work/hepta-runtime/hepta-runtime/src/mcp/hia_provider_tests.rs:2763:\n \t\t\"resource_workspace_frontend_manifest\",\n \t] {\n \t\tlet mut raw = full.clone();\n-\t\traw[\"hia_worker\"][field] =\n-\t\t\tfull[\"hia_worker\"][\"resource_workspace_graph_manifest\"].clone();\n+\t\traw[\"hia_worker\"][field] = full[\"hia_worker\"][\"resource_workspace_graph_manifest\"].clone();\n \t\tassert!(serde_json::from_value::<RuntimeConfig>(raw)\n \t\t\t.unwrap()\n \t\t\t.validate()\n##[error]Process completed with exit code 1.\n"
+  },
+  "completed_preflight_source": {
+    "groups": 5,
+    "unique": 62,
+    "catalog_included": 11,
+    "group_details": [
+      {
+        "reported": 6,
+        "seconds": 0.001,
+        "records": [
+          {
+            "id": "test_runtime_ci_contract.RuntimeCiContractTests.test_each_lane_keeps_locked_feature_matrix_and_isolated_tests",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_runtime_ci_contract.RuntimeCiContractTests.test_guard_regressions_run_in_each_lane",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_runtime_ci_contract.RuntimeCiContractTests.test_head_is_checkout_bound_before_rust",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_runtime_ci_contract.RuntimeCiContractTests.test_local_runner_keeps_both_feature_modes_and_zero_retries",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_runtime_ci_contract.RuntimeCiContractTests.test_main_push_and_pull_request_trigger_ci",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_runtime_ci_contract.RuntimeCiContractTests.test_merge_is_independently_checkout_bound",
+            "outcome": "ok"
+          }
+        ],
+        "terminal": "OK"
+      },
+      {
+        "reported": 6,
+        "seconds": 0.002,
+        "records": [
+          {
+            "id": "test_source_byte_boundary.SourceBytesTests.test_denies_external_hard_link_to_mutable_source",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_source_byte_boundary.SourceBytesTests.test_deny_noncanonical_path",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_source_byte_boundary.SourceBytesTests.test_refuses_fifo_without_blocking",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_source_byte_boundary.SourceBytesTests.test_refuses_final_and_intermediate_symlinks",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_source_byte_boundary.SourceBytesTests.test_refuses_oversized_file_before_materializing_it",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_source_byte_boundary.SourceBytesTests.test_regular_nested_file_reads_expected_bytes_and_mode",
+            "outcome": "ok"
+          }
+        ],
+        "terminal": "OK"
+      },
+      {
+        "reported": 6,
+        "seconds": 0.002,
+        "records": [
+          {
+            "id": "test_qualification_path_fence.QualificationPathFenceTests.test_accept_absolute_external_path",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_qualification_path_fence.QualificationPathFenceTests.test_allow_diagnostics_without_source_context",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_qualification_path_fence.QualificationPathFenceTests.test_do_not_leak_path_details_in_denial",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_qualification_path_fence.QualificationPathFenceTests.test_refuse_alias_to_source_directory",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_qualification_path_fence.QualificationPathFenceTests.test_refuse_missing_empty_and_relative_entries",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_qualification_path_fence.QualificationPathFenceTests.test_refuse_source_root_and_nested_directory",
+            "outcome": "ok"
+          }
+        ],
+        "terminal": "OK"
+      },
+      {
+        "reported": 33,
+        "seconds": 5.226,
+        "records": [
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_allow_benign_diagnostics_but_pin_execution_identity",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_bounded_capture_and_nonzero_are_distinct",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_cargo_loader_compiler_git_and_python_environment_fails_closed",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_checkout_smudge_command_rejected_before_worktree_creation",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_conditional_include_fsmonitor_and_hooks_override_are_denied",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_distinct_source_and_merge_lanes_run_in_isolated_worktrees",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_execute_bounded_refuses_source_path_without_spawn",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_git_blob_digest_matches_exact_byte_payload",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_git_checkout_filter_is_refused_before_worktree",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_github_merge_requires_exact_second_parent",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_global_execution_config_is_isolated",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_graft_metadata_cannot_forge_second_parent",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_hidden_index_modification_is_denied",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_in_checkout_relative_symlink_is_also_rejected",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_inherited_pythonpath_denied_before_running_git",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_linear_commit_cannot_masquerade_as_github_merge",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_missing_merge_object_emits_blocked_receipt",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_missing_regression_suite_cannot_be_a_zero_test_success",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_orphan_descendant_retaining_output_pipe_is_killed",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_output_budget_and_timeout_fail_closed",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_parent_success_with_closed_pipes_cannot_hide_live_descendant",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_partial_clone_cannot_spawn_a_fetch_from_local_source_reads",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_path_in_source_root_denied_before_git_preflight",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_qualification_denies_process_filter_before_any_worktree",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_qualification_emits_blocked_report_without_git_launch",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_staged_source_mutation_cannot_preserve_exact_commit_evidence",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_staged_source_removal_cannot_shrink_attested_inventory",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_tracked_bytes_detect_modification",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_tracked_external_symlink_is_not_immutable_source_evidence",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_unreviewed_credentials_git_config_rejected",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_unreviewed_fsmonitor_never_executes_during_source_scan",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_untracked_source_is_denied",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_local_qualification.LocalQualificationTests.test_wrong_nextest_version_blocks_before_native_checks",
+            "outcome": "ok"
+          }
+        ],
+        "terminal": "OK"
+      },
+      {
+        "reported": 11,
+        "seconds": 0.388,
+        "records": [
+          {
+            "id": "__main__.ContractIndexTests.test_contract_count_requires_integer_type",
+            "outcome": "ok"
+          },
+          {
+            "id": "__main__.ContractIndexTests.test_independent_equal_typed_index_remains_valid",
+            "outcome": "ok"
+          },
+          {
+            "id": "__main__.ContractIndexTests.test_independent_index_boolean_number_aliases_are_rejected",
+            "outcome": "ok"
+          },
+          {
+            "id": "__main__.HiaCatalogTests.test_all_operation_hints_require_the_original_boolean_type",
+            "outcome": "ok"
+          },
+          {
+            "id": "__main__.HiaCatalogTests.test_complete_catalog_without_cursor_preserves_supported_capture_shapes",
+            "outcome": "ok"
+          },
+          {
+            "id": "__main__.HiaCatalogTests.test_complete_registered_catalog_and_frozen_contract_still_match",
+            "outcome": "ok"
+          },
+          {
+            "id": "__main__.HiaCatalogTests.test_malformed_definitions_and_annotations_fail_as_contract_errors",
+            "outcome": "ok"
+          },
+          {
+            "id": "__main__.HiaCatalogTests.test_missing_duplicate_or_additional_hia_routes_are_rejected",
+            "outcome": "ok"
+          },
+          {
+            "id": "__main__.HiaCatalogTests.test_nested_schema_number_cannot_be_replaced_with_boolean",
+            "outcome": "ok"
+          },
+          {
+            "id": "__main__.HiaCatalogTests.test_nonterminal_catalog_page_is_not_a_complete_registration",
+            "outcome": "ok"
+          },
+          {
+            "id": "__main__.HiaCatalogTests.test_schema_boolean_cannot_be_replaced_with_equal_python_integer",
+            "outcome": "ok"
+          }
+        ],
+        "terminal": "OK"
+      }
+    ],
+    "all_outcomes": "ok",
+    "actual_rust_compilation": false
+  },
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1
+    },
+    {
+      "name": "Checkout exact source HEAD",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "Verify checked-out source identity",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3
+    },
+    {
+      "name": "Install pinned Rust toolchain",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4
+    },
+    {
+      "name": "Local qualification guard regressions",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5
+    },
+    {
+      "name": "Format",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 6
+    },
+    {
+      "name": "Check all targets",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 7
+    },
+    {
+      "name": "Check all targets without remote filesystem",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 8
+    },
+    {
+      "name": "Clippy",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 9
+    },
+    {
+      "name": "Clippy without remote filesystem",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 10
+    },
+    {
+      "name": "Install pinned nextest",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 11
+    },
+    {
+      "name": "Install integration test tools",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 12
+    },
+    {
+      "name": "Test in isolated processes",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 13
+    },
+    {
+      "name": "Descriptor-relative file safety",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 14
+    },
+    {
+      "name": "Frozen REA local mapping checks",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 15
+    },
+    {
+      "name": "REA qualification evidence regressions",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 16
+    },
+    {
+      "name": "Control-plane regression",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 17
+    },
+    {
+      "name": "X230 qualification evidence regressions",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 18
+    },
+    {
+      "name": "Unbounded ingress and collector regressions",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 19
+    },
+    {
+      "name": "Test without remote filesystem in isolated processes",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 20
+    },
+    {
+      "name": "Release build",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 21
+    },
+    {
+      "name": "Release JavaScript MCP cancellation and recovery",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 22
+    },
+    {
+      "name": "Retain JavaScript cancellation evidence",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 23
+    },
+    {
+      "name": "Release binary REA parser and Linux syscall-denial smoke",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 24
+    },
+    {
+      "name": "Independent Python ZIP writer to shipped Rust worker static checks",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 25
+    },
+    {
+      "name": "Retain independent static ZIP fixtures and result",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 26
+    },
+    {
+      "name": "Release MCP replies under stderr backpressure",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 27
+    },
+    {
+      "name": "Retain original stderr backpressure evidence",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 28
+    },
+    {
+      "name": "Post Checkout exact source HEAD",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 56
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 57
+    }
+  ],
+  "skipped_later_gates": [
+    "Check all targets",
+    "Check all targets without remote filesystem",
+    "Clippy",
+    "Clippy without remote filesystem",
+    "Install pinned nextest",
+    "Install integration test tools",
+    "Test in isolated processes",
+    "Descriptor-relative file safety",
+    "Frozen REA local mapping checks",
+    "REA qualification evidence regressions",
+    "Control-plane regression",
+    "X230 qualification evidence regressions",
+    "Unbounded ingress and collector regressions",
+    "Test without remote filesystem in isolated processes",
+    "Release build",
+    "Release JavaScript MCP cancellation and recovery",
+    "Release binary REA parser and Linux syscall-denial smoke",
+    "Independent Python ZIP writer to shipped Rust worker static checks",
+    "Release MCP replies under stderr backpressure"
+  ],
+  "claims": {
+    "rust_format_passed": false,
+    "rust_compilation_passed": false,
+    "clippy_passed": false,
+    "nextest_passed": false,
+    "release_build_passed": false,
+    "resource_MCP_passed": false
+  },
+  "next_action": "Apply only the original formatter differences to the exact fe65 sources; join the current-main ledger projection and rebind the actual forthcoming Hepta merged source. Preserve this original failure and qualify the changed commit through its own CI.",
+  "limits": [
+    "An original format failure is not evidence of a Rust semantic defect, nor evidence that compilation would succeed.",
+    "The separate MCP run remains independent; this failed run does not determine its outcome.",
+    "The skipped prospective-merge job on a push event is distinct from this failed exact-head job.",
+    "The 62 Python preflight checks include the 11 catalog checks and are not additional Rust tests."
+  ]
+}

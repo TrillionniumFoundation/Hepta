@@ -1,0 +1,226 @@
+{
+  "schema": "hepta.runtime.main8da-fe65-REA-projection-narrow-review.v1",
+  "scope": "Read-only Git/V8 comparison; no source modification, official generator rerun, Rust/Source/MCP execution, Actions API/log calls, commit or ref mutation.",
+  "basis": {
+    "historical_base": "441ff80ccefccd3f9178aa6ab12ce8c977d7a49e",
+    "observed_main": "8da8ca25a59c186c155d9456ae17bd3836e53dd5",
+    "candidate": "fe65d8144e8ef7a49246126a3e5ec871de5af8b8",
+    "candidate_tree": "db3ce7aaabd8eedb01a6f07b9746cf55be101c18",
+    "candidate_paired_hepta": "7e19cbd7431c13acb8c9ffdf77be6f5676914674",
+    "final_combined_Hepta": null,
+    "final_Runtime_successor": null
+  },
+  "actual_compare": {
+    "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/compare/441ff80ccefccd3f9178aa6ab12ce8c977d7a49e...8da8ca25a59c186c155d9456ae17bd3836e53dd5",
+    "bytes": 19081,
+    "sha256": "e065c2fda0d202a542f2ebcdd464513f937d7d4f281336dbba25813feba5ab3b",
+    "git_blob": "91fc16be9d2e53112bfc458323e7c3109c8567cb",
+    "full_get": true,
+    "status": "ahead",
+    "ahead_by": 2,
+    "behind_by": 0,
+    "files": [
+      {
+        "filename": "docs/rea-native/compatibility/REA_6_8_0_LEDGER.json",
+        "status": "modified",
+        "sha": "f9e80180c5b63f6af593e1e8776a949d69d76d4c",
+        "changes": 10,
+        "patch": "@@ -1615,13 +1615,13 @@\n       },\n       {\n         \"path\": \"src/mcp/server.rs\",\n-        \"sha256\": \"13ad06e019e9d0bf041e24bec9be089fe471ed0086b8921834ff8ab4867d2e61\",\n-        \"bytes\": 197042\n+        \"sha256\": \"6a1af4e74de925a072ab6138df832af24241e9ddb9a620f6f8fb7ccaca1ee3e4\",\n+        \"bytes\": 198546\n       },\n       {\n         \"path\": \"src/mcp/server_tests.rs\",\n-        \"sha256\": \"4936d30854827ffc5c8338190e9d6319c6c2f9bd8d03115d4cdb380fe8b712ec\",\n-        \"bytes\": 48845\n+        \"sha256\": \"c9e68a35309cc5718fda527b8cfa37a88bd6fc7e13b1cfa09ccf29713873c548\",\n+        \"bytes\": 50958\n       },\n       {\n         \"path\": \"src/native_observation.rs\",\n@@ -2074,7 +2074,7 @@\n         \"bytes\": 23260\n       }\n     ],\n-    \"source_manifest_sha256\": \"479f5899aaadaac10bea7aca102ea502965e038f4540bcb0a87ecd361b471d17\"\n+    \"source_manifest_sha256\": \"95f997ffd002bbe14dda743cdc121b6d5d0b322c2f02c3090bfb8aac62924df7\"\n   },\n   \"environment_observations_sha256\": \"4ace5e8f041a05d205825fb2b2a41769fcfdc91f60810072eb7a6c17a12f3e9c\",\n   \"dependency_assessments\": {"
+      }
+    ]
+  },
+  "ledger_path": "docs/rea-native/compatibility/REA_6_8_0_LEDGER.json",
+  "complete_ledger_inputs": {
+    "main": {
+      "bytes": 792075,
+      "sha256": "aa87345d025228f6975a8c79bfc4f1c69ff2e771e0ffd147e67dc2e0bbf32c97",
+      "git_blob": "f9e80180c5b63f6af593e1e8776a949d69d76d4c",
+      "full_get": true
+    },
+    "candidate": {
+      "bytes": 792075,
+      "sha256": "5ca1f20693e83e89bc92fd7261207bdf1400a94bbce3006cfff65f19c1ec95cf",
+      "git_blob": "c7eaa733852989b9129619c8ef814b06796bddb8",
+      "full_get": true
+    }
+  },
+  "exact_differences": [
+    {
+      "path": "/runtime/source_files/281/sha256",
+      "main": "6a1af4e74de925a072ab6138df832af24241e9ddb9a620f6f8fb7ccaca1ee3e4",
+      "candidate": "e12548a69330db868fa8c99fe5e88462c5fbef26e827f9e1e2c8f519f2282792"
+    },
+    {
+      "path": "/runtime/source_files/281/bytes",
+      "main": 198546,
+      "candidate": 199896
+    },
+    {
+      "path": "/runtime/source_files/282/sha256",
+      "main": "c9e68a35309cc5718fda527b8cfa37a88bd6fc7e13b1cfa09ccf29713873c548",
+      "candidate": "bbbf808d5dc4ab3fefde9efad89975316150b5ed9d6ae1560ef7a88256413c2c"
+    },
+    {
+      "path": "/runtime/source_files/282/bytes",
+      "main": 50958,
+      "candidate": 53124
+    },
+    {
+      "path": "/runtime/source_manifest_sha256",
+      "main": "95f997ffd002bbe14dda743cdc121b6d5d0b322c2f02c3090bfb8aac62924df7",
+      "candidate": "cfc5754aa4d69bd89262bf5e81348146c3025eb52e3d829e18d6664e4465a85c"
+    }
+  ],
+  "strict_inverse": {
+    "exact": true,
+    "rows": [
+      "src/mcp/server.rs",
+      "src/mcp/server_tests.rs"
+    ],
+    "field_count": 5,
+    "other_complete_bytes_equal": true
+  },
+  "source_joins": [
+    {
+      "ref": "8da8ca25a59c186c155d9456ae17bd3836e53dd5",
+      "path": "src/mcp/server.rs",
+      "bytes": 198546,
+      "sha256": "6a1af4e74de925a072ab6138df832af24241e9ddb9a620f6f8fb7ccaca1ee3e4",
+      "git_blob": "be40111dc7b499b3960b27a1fe48c3ec8f8ff14e",
+      "full_get": true,
+      "ledger_or_original_method_match": true
+    },
+    {
+      "ref": "8da8ca25a59c186c155d9456ae17bd3836e53dd5",
+      "path": "src/mcp/server_tests.rs",
+      "bytes": 50958,
+      "sha256": "c9e68a35309cc5718fda527b8cfa37a88bd6fc7e13b1cfa09ccf29713873c548",
+      "git_blob": "c739eee15fcdb2c051ef66f82c0e6be921cbf482",
+      "full_get": true,
+      "ledger_or_original_method_match": true
+    },
+    {
+      "ref": "fe65d8144e8ef7a49246126a3e5ec871de5af8b8",
+      "path": "src/mcp/server.rs",
+      "bytes": 199896,
+      "sha256": "e12548a69330db868fa8c99fe5e88462c5fbef26e827f9e1e2c8f519f2282792",
+      "git_blob": "0b0fd4f3c71104766b9181420259073c374872d7",
+      "full_get": true,
+      "ledger_or_original_method_match": true
+    },
+    {
+      "ref": "fe65d8144e8ef7a49246126a3e5ec871de5af8b8",
+      "path": "src/mcp/server_tests.rs",
+      "bytes": 53124,
+      "sha256": "bbbf808d5dc4ab3fefde9efad89975316150b5ed9d6ae1560ef7a88256413c2c",
+      "git_blob": "03b9b90773017fd0c18b02397a87265b15d667f8",
+      "full_get": true,
+      "ledger_or_original_method_match": true
+    },
+    {
+      "ref": "fe65d8144e8ef7a49246126a3e5ec871de5af8b8",
+      "path": "scripts/rea_compatibility_ledger.py",
+      "bytes": 35925,
+      "sha256": "3e6ccb06e7a41f39e7a5ce1d27adff62e37fc3302ee585f514de350d7113478a",
+      "git_blob": "de03a8cde67595b6f99c505c01540b61da6cf052",
+      "full_get": true,
+      "ledger_or_original_method_match": true
+    }
+  ],
+  "full_manifest_digest_reconstruction": [
+    {
+      "key": "main",
+      "rows": 373,
+      "manifest": "95f997ffd002bbe14dda743cdc121b6d5d0b322c2f02c3090bfb8aac62924df7",
+      "canonical_ascii": true
+    },
+    {
+      "key": "candidate",
+      "rows": 373,
+      "manifest": "cfc5754aa4d69bd89262bf5e81348146c3025eb52e3d829e18d6664e4465a85c",
+      "canonical_ascii": true
+    }
+  ],
+  "source_scope": {
+    "both_have_373_rows": true,
+    "all_ordered_paths_equal": true,
+    "only_two_changed_record_paths": [
+      "src/mcp/server.rs",
+      "src/mcp/server_tests.rs"
+    ],
+    "workflow_paths_in_both": [],
+    "all_non_runtime_json_values_equal": true,
+    "complete_other_bytes_equal_after_exact_five_field_inverse": true,
+    "not_a_repeat_of_561_Rust_inventory": true
+  },
+  "official_method": {
+    "path": "scripts/rea_compatibility_ledger.py",
+    "git_blob": "de03a8cde67595b6f99c505c01540b61da6cf052",
+    "bytes": 35925,
+    "sha256": "3e6ccb06e7a41f39e7a5ce1d27adff62e37fc3302ee585f514de350d7113478a",
+    "full_actual_fe65_GET": true,
+    "equals_frozen_method": true,
+    "runtime_inventory_lines": [
+      271,
+      328
+    ],
+    "assemble_ledger_lines": [
+      407,
+      478
+    ],
+    "check_mapping_lines": [
+      506,
+      531
+    ],
+    "write_json_lines": [
+      533,
+      546
+    ]
+  },
+  "official_proven_source_projection": {
+    "evidence": {
+      "bytes": 162690,
+      "sha256": "ee98e0948a9a4e61d4514f8dec269dd66a453aaa88e2ab015d8748d50e5e2684",
+      "git_blob": "a80fe4707d8c4285492c9e2589a85c720d74ec07",
+      "full_get": true
+    },
+    "method": {
+      "bytes": 3974,
+      "sha256": "2d2349ad4d34d737e27935ca713629d3ef5e42eccc840e7db357d257ecbc9a13",
+      "git_blob": "c38b2ce451bfe59551521bbf4aba1656cf1b9c74"
+    },
+    "original441_fail": "9890401c51189e583307e07286a34960d560f213",
+    "raw_reference_authenticity": "NOT_REVERIFIED",
+    "new_execution": false
+  },
+  "conclusions": [
+    "The main repair correctly binds the unchanged441 server and server_tests bytes. The fe65 ledger correctly binds the new resource-profile server and server_tests bytes. They repair the same five projection fields for different actual source states.",
+    "There is no distinct upstream snapshot, qualification, summary, tools, dependency, environment or mapping-content change to preserve by copying the main ledger over the fe65 ledger. All other complete bytes are equal under the strict inverse.",
+    "Preserve the main fix's requirement for correct final-source projection, not its hashes for older Rust bytes. On the final merge source, use the unchanged official assemble_ledger/write_json and check-mapping.",
+    "A change restricted to the two Hepta-pin workflow lines does not directly enter the current373-row REA inventory; neither ledger includes a .github path. If all373 files/mapping/fixed inputs remain byte-identical to fe65, the official REA projection should remain the existing candidate bytes. This is a source-based conditional inference, not a new generator result.",
+    "The HIA family generator reads the exact src/mcp/hia_tool_catalog.json and registered11 definitions. Compare the actual final Hepta catalog before deciding whether family bytes stay unchanged. Do not predict the new combined Hepta catalog or installation identity.",
+    "Any actual final catalog/source change must use the official generator and exact final source. Preserve the previous original441 five-field failure and NOT_REVERIFIED raw-reference state; do not convert source consistency into authenticated upstream parity.",
+    "Do not relabel the in-flight fe65 Rust/MCP jobs as results of the future merge; no successor commit/ref was made here."
+  ],
+  "final_source_steps": [
+    "Root obtains and freezes actual combined Hepta commit/catalog and actual Runtime source merge retaining the resource Rust sources.",
+    "Retain the reviewed mapping/inputs/environment and snapshot_rows(stored.tools); verify the fixed snapshot digest, and retain the explicit absence/preconditions of the old projection method rather than silently loading new qualifications.",
+    "Use official deploy/hia_mcp_catalog.py --output deploy/contracts/hepta-hia-agent-native-v1.json for the actual catalog.",
+    "Use official assemble_ledger(root, published_pin(root, inputs), inputs, mapping, environment, snapshots), official write_json, then scripts/rea_compatibility_ledger.py check-mapping.",
+    "Repeat the two official projections on identical inputs and compare full output bytes; preserve all unchanged summaries/tools and original upstream status.",
+    "Bind the final full source tree and changed workflow pins to the real successor commit; qualify that identity separately."
+  ],
+  "limits": {
+    "compiler_or_Rust_check": false,
+    "source_test_run": false,
+    "metadata_regeneration": false,
+    "live_MCP": false,
+    "new_upstream_raw_authentication": false,
+    "source_or_generated_file_written": false,
+    "remote_ref_written": false,
+    "old_CI_relabelled": false,
+    "original_Actions_log_requests": 0,
+    "main_complete_tree_independently_rewalked": false,
+    "complete_Git_compare_read": true
+  }
+}

@@ -1,0 +1,526 @@
+{
+  "schema": "hepta.runtime.fe65-format-96c2-independent-peer.v1",
+  "reviewer": "backend_selfhost_audit",
+  "status": "NO_CONFIRMED_STATIC_BLOCKER_IN_ASSIGNED_INCREMENT",
+  "scope": "Only four changed files/eight hunks, original formatter diff, exact source/pair identity and official projection observations; no repeat Rust, Source, MCP or Actions work.",
+  "input": {
+    "index": {
+      "git_blob": "c946f903f2088137d8119bc2e4154d605ef391b9",
+      "bytes": 7340,
+      "sha256": "8174ededf8748f61d2ac7944e94ac1b92298814ad398d00fa87bfa255c729749"
+    },
+    "bundle": {
+      "bytes": 684081,
+      "sha256": "994757ce41ce5907ae4bd58c9e3f36b683884ad1afac9ddaf44e37e5368c865f",
+      "git_blob": "5a4062273fe46152ffbca14fedfaeb6b3cdf8b82",
+      "created": true,
+      "full_get_equal": true
+    },
+    "patch": {
+      "bytes": 4918,
+      "sha256": "fa81fe98e01d009572e11b3ef9d9236419b3d2eed2b723ec47e39217060775cd",
+      "git_blob": "4af126ad017eca91e73c59a9972d382f41b7b138",
+      "created": true,
+      "full_get_equal": true
+    },
+    "base_map": {
+      "bytes": 1114819,
+      "sha256": "c72a538f0c0717d2d9cb631cc9103aa85313146a02ee9e063ec1d7ee3f69ed90",
+      "git_blob": "9fb4d1fae42365e8bfb89fa154fa795048ff943c"
+    },
+    "after_map": {
+      "bytes": 1114819,
+      "sha256": "cc2d75e7dfbd3eefb6afc0449beec58f33c3b2b10f286608560ad78b9f7a92d5",
+      "git_blob": "05f0bdb931c49744a47da8b8fafcc8558872bb94",
+      "created": true,
+      "full_get_equal": true
+    },
+    "projection_observation": {
+      "bytes": 10581,
+      "sha256": "7aae3c308564d6d0a2ba70b1c18c25969ef30b862e477b51f51d3643a89e7ac5",
+      "git_blob": "4663813aefa1e2b1dd22573c175327c781e8137b",
+      "created": true,
+      "full_get_equal": true
+    },
+    "original_streams": {
+      "bytes": 12203,
+      "sha256": "88e8784ae1e0be874cdf21a03c17148448891fbfff7fc01adb612e92594f744c",
+      "git_blob": "4c2e71e172593bf49cfcdfb06a505d497467e17f",
+      "created": true,
+      "full_get_equal": true
+    },
+    "original_fmt_log": {
+      "bytes": 43162,
+      "sha256": "0b9c05198889e4ffc9c57a003cf395d5616d2b249cb7fe7c19c5ca51eb995bb0",
+      "git_blob": "461ea90a168f5925404d6b3d15ca14869475cc99"
+    }
+  },
+  "source": {
+    "base_commit": "fe65d8144e8ef7a49246126a3e5ec871de5af8b8",
+    "base_tree": "db3ce7aaabd8eedb01a6f07b9746cf55be101c18",
+    "proposed_parents": [
+      "fe65d8144e8ef7a49246126a3e5ec871de5af8b8",
+      "8da8ca25a59c186c155d9456ae17bd3836e53dd5"
+    ],
+    "actual_commit_api_trees": [
+      {
+        "commit": "fe65d8144e8ef7a49246126a3e5ec871de5af8b8",
+        "tree": "db3ce7aaabd8eedb01a6f07b9746cf55be101c18"
+      },
+      {
+        "commit": "8da8ca25a59c186c155d9456ae17bd3836e53dd5",
+        "tree": "012ca56d65d12d58ac0df8fa622211c76a1a8a2f"
+      }
+    ],
+    "paired_hepta": {
+      "commit": "96c2c0279c2390e3c3d67d52ac36b7d648a289d6",
+      "tree": "839cfc87b7d5bbc8f28bfb975df7167ac28e6626",
+      "catalog": {
+        "bytes": 421398,
+        "sha256": "77d270ed935b2e1e64e1f856a1c856818e0f1223dd6335361b348ca2bb6555b2",
+        "git_blob": "9b5c1318999f75bc8f9a79934504ca7e1aaecdac"
+      }
+    },
+    "candidate_commit": null,
+    "before": "db3ce7aaabd8eedb01a6f07b9746cf55be101c18",
+    "after": "4d3741fc6c65e4b4e9bad0bc39b292029daf78bf",
+    "paths": 5365,
+    "beforeBytes": 163850464,
+    "afterBytes": 163850448,
+    "changedPaths": [
+      ".github/workflows/hia-audited-candidate-integration.yml",
+      ".github/workflows/hia-common-native-integration.yml",
+      "src/mcp/hia_provider.rs",
+      "src/mcp/hia_provider_tests.rs"
+    ]
+  },
+  "paths": [
+    {
+      "path": "src/mcp/hia_provider.rs",
+      "mode": "100644",
+      "before": {
+        "bytes": 45470,
+        "sha256": "cc497a1a87d9087b987f9fb033161f6a7f890878b0bb254c45b8f1cadabf0a40",
+        "git_blob": "7ca96f9091002888f2f5c71d004303abb75ad78c"
+      },
+      "after": {
+        "bytes": 45463,
+        "sha256": "77dc1b9dfda022b90a5fd8d24e4ca466b64e1a86d44135ae234d9256212fa4c6",
+        "git_blob": "9dcdb969dd47e8d3abc1a785e4d38c928d9aca96"
+      },
+      "hunks": 2,
+      "full_after_body_published_and_get_verified": true
+    },
+    {
+      "path": "src/mcp/hia_provider_tests.rs",
+      "mode": "100644",
+      "before": {
+        "bytes": 111800,
+        "sha256": "0498265c1c6868cd1692c904dac9b6786edfbb19f7ff9240ba2541e360a5605e",
+        "git_blob": "d2a950a9c6d254d99b9898c39ce3de6672977a14"
+      },
+      "after": {
+        "bytes": 111791,
+        "sha256": "66f79112cbd24ce1c6d24f906b287ae8d8282815c54665fc32053ba956729c4f",
+        "git_blob": "8739292222c8f9afe5eb78b0ec0c4a912abdf1aa"
+      },
+      "hunks": 4,
+      "full_after_body_published_and_get_verified": true
+    },
+    {
+      "path": ".github/workflows/hia-audited-candidate-integration.yml",
+      "mode": "100644",
+      "before": {
+        "bytes": 24883,
+        "sha256": "9f796e5cf7fba50230892c9fa08523757bccd7e3cf030c94cba45613db87aeb7",
+        "git_blob": "8c88315cb84ed602c771341cd1b2926633d419d4"
+      },
+      "after": {
+        "bytes": 24883,
+        "sha256": "1ce4e8a27c5c2b98acbd292bbdeca6945b577f7628d7853c328248b154e3939e",
+        "git_blob": "6b40782aa1590c45eff4d752dc0a54cd5f5588b8"
+      },
+      "hunks": 1,
+      "full_after_body_published_and_get_verified": true
+    },
+    {
+      "path": ".github/workflows/hia-common-native-integration.yml",
+      "mode": "100644",
+      "before": {
+        "bytes": 23764,
+        "sha256": "72dd20a3a262080a9188792c6c4146644d4b676579d2f99eba6b587834c1e485",
+        "git_blob": "53e73054e585656c952a731aae5216fa14c49742"
+      },
+      "after": {
+        "bytes": 23764,
+        "sha256": "aa1604370299cd2c78dfa958741604225917ba0bf443572badded5b98778eb3a",
+        "git_blob": "853716af201a90aa17742f91daf37bf40747ab35"
+      },
+      "hunks": 1,
+      "full_after_body_published_and_get_verified": true
+    }
+  ],
+  "full_get_before_after": [
+    {
+      "path": "src/mcp/hia_provider.rs",
+      "side": "before",
+      "bytes": 45470,
+      "sha256": "cc497a1a87d9087b987f9fb033161f6a7f890878b0bb254c45b8f1cadabf0a40",
+      "git_blob": "7ca96f9091002888f2f5c71d004303abb75ad78c",
+      "fullGETequal": true
+    },
+    {
+      "path": "src/mcp/hia_provider.rs",
+      "side": "after",
+      "bytes": 45463,
+      "sha256": "77dc1b9dfda022b90a5fd8d24e4ca466b64e1a86d44135ae234d9256212fa4c6",
+      "git_blob": "9dcdb969dd47e8d3abc1a785e4d38c928d9aca96",
+      "fullGETequal": true
+    },
+    {
+      "path": "src/mcp/hia_provider_tests.rs",
+      "side": "before",
+      "bytes": 111800,
+      "sha256": "0498265c1c6868cd1692c904dac9b6786edfbb19f7ff9240ba2541e360a5605e",
+      "git_blob": "d2a950a9c6d254d99b9898c39ce3de6672977a14",
+      "fullGETequal": true
+    },
+    {
+      "path": "src/mcp/hia_provider_tests.rs",
+      "side": "after",
+      "bytes": 111791,
+      "sha256": "66f79112cbd24ce1c6d24f906b287ae8d8282815c54665fc32053ba956729c4f",
+      "git_blob": "8739292222c8f9afe5eb78b0ec0c4a912abdf1aa",
+      "fullGETequal": true
+    },
+    {
+      "path": ".github/workflows/hia-audited-candidate-integration.yml",
+      "side": "before",
+      "bytes": 24883,
+      "sha256": "9f796e5cf7fba50230892c9fa08523757bccd7e3cf030c94cba45613db87aeb7",
+      "git_blob": "8c88315cb84ed602c771341cd1b2926633d419d4",
+      "fullGETequal": true
+    },
+    {
+      "path": ".github/workflows/hia-audited-candidate-integration.yml",
+      "side": "after",
+      "bytes": 24883,
+      "sha256": "1ce4e8a27c5c2b98acbd292bbdeca6945b577f7628d7853c328248b154e3939e",
+      "git_blob": "6b40782aa1590c45eff4d752dc0a54cd5f5588b8",
+      "fullGETequal": true
+    },
+    {
+      "path": ".github/workflows/hia-common-native-integration.yml",
+      "side": "before",
+      "bytes": 23764,
+      "sha256": "72dd20a3a262080a9188792c6c4146644d4b676579d2f99eba6b587834c1e485",
+      "git_blob": "53e73054e585656c952a731aae5216fa14c49742",
+      "fullGETequal": true
+    },
+    {
+      "path": ".github/workflows/hia-common-native-integration.yml",
+      "side": "after",
+      "bytes": 23764,
+      "sha256": "aa1604370299cd2c78dfa958741604225917ba0bf443572badded5b98778eb3a",
+      "git_blob": "853716af201a90aa17742f91daf37bf40747ab35",
+      "fullGETequal": true
+    }
+  ],
+  "strict_replay": {
+    "forward": [
+      {
+        "path": "src/mcp/hia_provider.rs",
+        "hunks": 2,
+        "added": false
+      },
+      {
+        "path": "src/mcp/hia_provider_tests.rs",
+        "hunks": 4,
+        "added": false
+      },
+      {
+        "path": ".github/workflows/hia-audited-candidate-integration.yml",
+        "hunks": 1,
+        "added": false
+      },
+      {
+        "path": ".github/workflows/hia-common-native-integration.yml",
+        "hunks": 1,
+        "added": false
+      }
+    ],
+    "inverse": [
+      {
+        "path": "src/mcp/hia_provider.rs",
+        "hunks": 2,
+        "added": false
+      },
+      {
+        "path": "src/mcp/hia_provider_tests.rs",
+        "hunks": 4,
+        "added": false
+      },
+      {
+        "path": ".github/workflows/hia-audited-candidate-integration.yml",
+        "hunks": 1,
+        "added": false
+      },
+      {
+        "path": ".github/workflows/hia-common-native-integration.yml",
+        "hunks": 1,
+        "added": false
+      }
+    ],
+    "totalHunks": 8,
+    "normalization": "Only inserted full index identities from independently fullGET verified before/after; original hunk bodies unchanged.",
+    "semantics": [
+      {
+        "path": "src/mcp/hia_provider.rs",
+        "whitespaceNormalizedEqual": true
+      },
+      {
+        "path": "src/mcp/hia_provider_tests.rs",
+        "whitespaceNormalizedEqual": true
+      },
+      {
+        "path": ".github/workflows/hia-audited-candidate-integration.yml",
+        "exactSingleReplacement": true
+      },
+      {
+        "path": ".github/workflows/hia-common-native-integration.yml",
+        "exactSingleReplacement": true
+      }
+    ]
+  },
+  "formatter": {
+    "blocks": [
+      {
+        "path": "src/mcp/hia_provider.rs",
+        "line": 290,
+        "bodySame": true
+      },
+      {
+        "path": "src/mcp/hia_provider.rs",
+        "line": 828,
+        "bodySame": true
+      },
+      {
+        "path": "src/mcp/hia_provider_tests.rs",
+        "line": 2591,
+        "bodySame": true
+      },
+      {
+        "path": "src/mcp/hia_provider_tests.rs",
+        "line": 2624,
+        "bodySame": true
+      },
+      {
+        "path": "src/mcp/hia_provider_tests.rs",
+        "line": 2645,
+        "bodySame": true
+      },
+      {
+        "path": "src/mcp/hia_provider_tests.rs",
+        "line": 2763,
+        "bodySame": true
+      }
+    ],
+    "matched": true
+  },
+  "semantic_findings": [
+    "Both Rust before/after pairs are identical after removing whitespace, and every changed original formatter block was independently compared to the sealed original fmt failure at all six locations; no string literal, ordered tuple component, condition, refusal, test assertion or field value changes.",
+    "Each workflow has exactly one old7e19-to-actual96c2 SHA substitution. All other workflow bytes are unchanged, including selectors, per-command limits, 45-minute job limit, 60000ms request budget, permissions and failure/always-upload behavior.",
+    "Both complete source maps independently reconstruct true-NUL Git roots db3ce7aa... and4d3741fc...,5365 leaves. Exactly four same-path leaves differ, net16 fewer bytes; no new/deleted path or generated-output change.",
+    "Actual96c2's Hepta catalog identity matches the unchanged Runtime catalog pin421398B/9b5c1318...; the pairing change does not transfer any prior execution result."
+  ],
+  "projection": {
+    "official_methods": [
+      {
+        "path": "deploy/hia_mcp_catalog.py",
+        "bytes": 4881,
+        "sha256": "9b15904a2e9b7848505b1d5b985d3a2098a17ed96484ecf6ae575fbfec68ec37",
+        "git_blob": "23cebd30c1dc598d48ca818f5ffaef4f1f5ae36b",
+        "identical_in_both_source_maps": true
+      },
+      {
+        "path": "deploy/mcp_tool_contract.py",
+        "bytes": 4903,
+        "sha256": "b94224b8f5d0b922a534a98d9234c6ba5ba7cc030b01a284813f468f512fa560",
+        "git_blob": "f44a5233e12816c0b641da080f947d7225dff0e1",
+        "identical_in_both_source_maps": true
+      },
+      {
+        "path": "scripts/rea_compatibility_ledger.py",
+        "bytes": 35925,
+        "sha256": "3e6ccb06e7a41f39e7a5ce1d27adff62e37fc3302ee585f514de350d7113478a",
+        "git_blob": "de03a8cde67595b6f99c505c01540b61da6cf052",
+        "identical_in_both_source_maps": true
+      }
+    ],
+    "wrapper_method": {
+      "bytes": 9775,
+      "sha256": "7105227fa918b4a50ddc2f41c2ff8578490df193700f9c2c0038ece676580ca6",
+      "git_blob": "fc525fc449a4f588fe8dc7d6111e20daeb2ec8b5",
+      "created": true,
+      "full_get_equal": true
+    },
+    "method_review": "Wrapper calls unchanged registered-family generator and unchanged ledger snapshot_rows/digest_json/assemble_ledger/write_json/check_mapping; asserts retained snapshot digest and every nonruntime field, and does not edit generated JSON hash fields manually.",
+    "materialized_inputs": 388,
+    "materialized_input_bytes": 9578423,
+    "complete_checkout_claimed": false,
+    "original_commands": 6,
+    "all_command_returncodes_zero": true,
+    "original_stream_pins": [
+      {
+        "path": "actual-fe65-baseline-rea.stdout",
+        "bytes": 1329,
+        "sha256": "29da3fd905c5efb998bd1c324431b63b3db13dd4f72f26e7d01c711ce41c1c33",
+        "git_blob": "c657ccdf6efab6698d3af2b4830b87309551de25"
+      },
+      {
+        "path": "actual-fe65-baseline-rea.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "path": "family-round-1.stdout",
+        "bytes": 342,
+        "sha256": "4dcfe90c890c7c897c5f04e59ac3d86f01db1df4dee41217aef00302dde24abe",
+        "git_blob": "279853da350bc78164c463310f7cd50d3e0c8d97"
+      },
+      {
+        "path": "family-round-1.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "path": "rea-round-1.stdout",
+        "bytes": 1329,
+        "sha256": "29da3fd905c5efb998bd1c324431b63b3db13dd4f72f26e7d01c711ce41c1c33",
+        "git_blob": "c657ccdf6efab6698d3af2b4830b87309551de25"
+      },
+      {
+        "path": "rea-round-1.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "path": "family-round-2.stdout",
+        "bytes": 342,
+        "sha256": "4dcfe90c890c7c897c5f04e59ac3d86f01db1df4dee41217aef00302dde24abe",
+        "git_blob": "279853da350bc78164c463310f7cd50d3e0c8d97"
+      },
+      {
+        "path": "family-round-2.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "path": "rea-round-2.stdout",
+        "bytes": 1329,
+        "sha256": "29da3fd905c5efb998bd1c324431b63b3db13dd4f72f26e7d01c711ce41c1c33",
+        "git_blob": "c657ccdf6efab6698d3af2b4830b87309551de25"
+      },
+      {
+        "path": "rea-round-2.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "path": "final-diff-whitespace-check.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "path": "final-diff-whitespace-check.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      }
+    ],
+    "rounds": [
+      {
+        "deploy/contracts/hepta-hia-agent-native-v1.json": {
+          "bytes": 420492,
+          "sha256": "0ad4605ab58450300aa30cb5b5ef253199acfa79cdac4c4be82b09272b03bbab",
+          "git_blob": "b73e828f8cbdf03d12042450be3c4a9d2fb22ae7"
+        },
+        "docs/rea-native/compatibility/REA_6_8_0_LEDGER.json": {
+          "bytes": 792075,
+          "sha256": "5ca1f20693e83e89bc92fd7261207bdf1400a94bbce3006cfff65f19c1ec95cf",
+          "git_blob": "c7eaa733852989b9129619c8ef814b06796bddb8"
+        }
+      },
+      {
+        "deploy/contracts/hepta-hia-agent-native-v1.json": {
+          "bytes": 420492,
+          "sha256": "0ad4605ab58450300aa30cb5b5ef253199acfa79cdac4c4be82b09272b03bbab",
+          "git_blob": "b73e828f8cbdf03d12042450be3c4a9d2fb22ae7"
+        },
+        "docs/rea-native/compatibility/REA_6_8_0_LEDGER.json": {
+          "bytes": 792075,
+          "sha256": "5ca1f20693e83e89bc92fd7261207bdf1400a94bbce3006cfff65f19c1ec95cf",
+          "git_blob": "c7eaa733852989b9129619c8ef814b06796bddb8"
+        }
+      }
+    ],
+    "rounds_equal": true,
+    "outputs_equal_fe65": true,
+    "generated_changed_paths": [],
+    "main8da_vs_final_complete_ledger_diff": [
+      {
+        "path": "$.runtime.source_files[281].sha256",
+        "before": "6a1af4e74de925a072ab6138df832af24241e9ddb9a620f6f8fb7ccaca1ee3e4",
+        "after": "e12548a69330db868fa8c99fe5e88462c5fbef26e827f9e1e2c8f519f2282792"
+      },
+      {
+        "path": "$.runtime.source_files[281].bytes",
+        "before": 198546,
+        "after": 199896
+      },
+      {
+        "path": "$.runtime.source_files[282].sha256",
+        "before": "c9e68a35309cc5718fda527b8cfa37a88bd6fc7e13b1cfa09ccf29713873c548",
+        "after": "bbbf808d5dc4ab3fefde9efad89975316150b5ed9d6ae1560ef7a88256413c2c"
+      },
+      {
+        "path": "$.runtime.source_files[282].bytes",
+        "before": 50958,
+        "after": 53124
+      },
+      {
+        "path": "$.runtime.source_manifest_sha256",
+        "before": "95f997ffd002bbe14dda743cdc121b6d5d0b322c2f02c3090bfb8aac62924df7",
+        "after": "cfc5754aa4d69bd89262bf5e81348146c3025eb52e3d829e18d6664e4465a85c"
+      }
+    ],
+    "main_semantics": "Main's old-source projection is reconciled against actual newer fe65 server/server_tests bytes. Complete ledger comparison has only the five recorded runtime-source fields; no upstream snapshot, mapping, summary, tools or qualification field differs.",
+    "raw_reference_authenticity": "NOT_REVERIFIED",
+    "mapping": "PASS_IN_RETAINED_ORIGINALS",
+    "parity": "OPEN",
+    "qualified_tools": 0,
+    "published_tools": 229,
+    "historical_441_failure": "9890401c51189e583307e07286a34960d560f213",
+    "actual_native_catalog_verified": false
+  },
+  "limits": {
+    "new_rustfmt": false,
+    "new_rust_compilation": false,
+    "new_Source": false,
+    "new_MCP": false,
+    "new_native": false,
+    "original_Actions_log_requests": 0,
+    "Actions_requests": 0,
+    "refs_written": 0,
+    "commits_written": 0,
+    "independent_full_raw_reference_authentication": false,
+    "macro_expansion_or_whole_Rust_compilation": false
+  },
+  "conclusion": "Assigned minimal source increment is statically consistent. Original fmt failure and skipped later gates remain historical failures/pending observations; real Rust/MCP gates on the future published candidate remain required."
+}

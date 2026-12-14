@@ -1,0 +1,222 @@
+{
+  "schema": "hepta.audit.received-campaign-failure-retention-root-review.v1",
+  "base": {
+    "commit": "7e19cbd7431c13acb8c9ffdf77be6f5676914674",
+    "tree": "e761f0aa94acca76ff3112c7520847dd65bcdedc",
+    "files": 3364,
+    "bytes": 90483201,
+    "sole_parent": "612ec3677301b0f5a25154a0bd00b667d6ef48e9",
+    "commit_api": {
+      "git_blob": "3a8a4eded31368b011f6dd290a30b5223b7c5e84",
+      "bytes": 1722,
+      "sha256": "b3ca73cef2c3c9fdc3f5956b3ec76796c0af2952f6e875ee0916d3e3548ad196"
+    },
+    "full_map": {
+      "git_blob": "abd2fa48bad53afdbd9c460da1d659666970c68f",
+      "bytes": 563207,
+      "sha256": "7327e5216f86a3af749768953aa3ec267952adfcd9cb3cb99279d420e4f2fd5e"
+    }
+  },
+  "author_tree": {
+    "tree": "5b3758b86d8907dc3252f5cddf2e06d840ba7d74",
+    "files": 3364,
+    "bytes": 90505965,
+    "map": {
+      "git_blob": "e84d74c0c49a54a57ea45fd77a465e7492698c6b",
+      "bytes": 479106,
+      "sha256": "d615cc7f2634118b98a5d30982b15cd541ca72746f0d55d8d3277a588c624a58",
+      "create_and_full_get": true
+    },
+    "actual_commit": null,
+    "actual_ref": null
+  },
+  "bundle": {
+    "git_blob": "ad63421145b5015475ba294410e3c938fe23ded8",
+    "bytes": 268994,
+    "sha256": "6777182b383bc6754c254cc0b20046bd0354bd903fa2a1674551c86548c03be0",
+    "create_and_full_get": true
+  },
+  "paths": [
+    {
+      "path": "tools/hia_agent_native_qualification.py",
+      "before": {
+        "git_blob": "46f2f9846eda6c1b6ee626b9956b53190cc9e517",
+        "bytes": 28990,
+        "sha256": "12917c6ff75ad65a0f6f3b27dfbdfdea0362db7b7bcc50515c43b530294c8df1"
+      },
+      "after": {
+        "git_blob": "6924dbbf734d40ddac122cc71d3065260fb9bdea",
+        "bytes": 37287,
+        "sha256": "f02d643f70ad2fcf705dfddbf91879246ec87c4584a849bd64d5afdcc1571c20"
+      }
+    },
+    {
+      "path": "tools/qualify_hia_agent_journal_callers.py",
+      "before": {
+        "git_blob": "4d80f97bff0d4f8d1f30e6cf748dd9a7ffea6ba0",
+        "bytes": 12127,
+        "sha256": "ac1f1def9bd3e4e5deb135b3b93b0af65d4adeb98052f753400fdd495cc2c3c9"
+      },
+      "after": {
+        "git_blob": "05e6eabdaa03a36fd0a876139829502d44f53502",
+        "bytes": 12303,
+        "sha256": "6a9fd1a53da53d3553291d88b4131f1ab8d325384dcf34f822c413b7f01b586d"
+      }
+    },
+    {
+      "path": "tests/test_hia_agent_incomplete_evaluation_diagnostics.py",
+      "before": {
+        "git_blob": "784f2469ce3ccfbe4b1abf87ba3987567ecc7ef4",
+        "bytes": 19164,
+        "sha256": "044c94248239ee7ab9f9cbb3524cc30011ed0afd210256ca4a59b939f2577b29"
+      },
+      "after": {
+        "git_blob": "1c551f33a2add3398e6c590181f83163924f5d7f",
+        "bytes": 33455,
+        "sha256": "a849ce8b3f718d366d0740bffb0c0ade2ba68f0e779fcbeed20f4bc167a36096"
+      }
+    }
+  ],
+  "strict_patch_replay": {
+    "files": [
+      {
+        "path": "tools/hia_agent_native_qualification.py",
+        "hunks": 2,
+        "added": false
+      },
+      {
+        "path": "tools/qualify_hia_agent_journal_callers.py",
+        "hunks": 2,
+        "added": false
+      },
+      {
+        "path": "tests/test_hia_agent_incomplete_evaluation_diagnostics.py",
+        "hunks": 3,
+        "added": false
+      }
+    ],
+    "hunks": 7,
+    "pass": true
+  },
+  "controlled_Source": {
+    "tests": 17,
+    "original_methods_unchanged": 15,
+    "new_methods": 2,
+    "groups": [
+      {
+        "reported": 17,
+        "seconds": 0.03,
+        "records": [
+          {
+            "id": "test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_byte_limited_prefix_is_never_a_complete_original",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_complete_capture_keeps_originals_and_the_original_failure_message",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_control_signals_from_reads_and_retention_are_not_swallowed",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_diagnostic_errors_do_not_replace_the_qualification_failure",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_digest_and_page_identity_are_required_before_retention",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_failed_reads_do_not_invent_original_bodies_or_zero_byte_pins",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_missing_reference_is_not_an_observed_empty_original",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_oversized_evaluation_has_a_pin_but_starts_no_reads",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_page_bound_and_nonprogress_are_explicit",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_received_failure_is_raised_and_retained_without_post_failure_requests",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_received_success_keeps_original_sequence_and_report_bytes",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_report_keeps_an_immutable_snapshot_after_test_cleanup",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_report_limit_counts_actual_unicode_escaping",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_scripted_failure_raises_the_same_exception_object",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_serialized_limit_includes_escaping_and_marks_body_omission",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_successful_scripted_loop_has_no_diagnostic_reads",
+            "outcome": "ok"
+          },
+          {
+            "id": "test_hia_agent_incomplete_evaluation_diagnostics.IncompleteEvaluationDiagnosticSourceTests.test_total_raw_bound_prevents_further_reads",
+            "outcome": "ok"
+          }
+        ],
+        "terminal": "OK"
+      }
+    ],
+    "original_stderr": {
+      "git_blob": "ffca03ec436b48d6db2b0c33e59fec48b008c02a",
+      "bytes": 3799,
+      "sha256": "3f5f5bf063db49a27ca1a82c5557deb608ee147ec19b99b39c09da44a78f07d0",
+      "create_and_full_get": true
+    },
+    "execution_observer": {
+      "git_blob": "e4bf05d30c618a36e031e1a969a9b047d1195ca1",
+      "bytes": 4047,
+      "sha256": "e59ccc6cda870e962ec0524fc51c7dbab1d5885d16228e8b4cd0f49e999f60f3",
+      "create_and_full_get": true
+    },
+    "actual_python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "returncode": 0,
+    "source_before_after_equal": true
+  },
+  "independent_root_AST_observation": {
+    "executed": true,
+    "exit_code": 0,
+    "original_fifteen_test_bodies_byte_equal": true,
+    "old_ToolClient_Session_main_and_read_helpers_byte_equal": true,
+    "new_capture_has_no_tool_or_io_method_calls": true,
+    "product_imports": false,
+    "target_execution": false
+  },
+  "semantic_review": {
+    "automatic_failure_uses_already_received_values": true,
+    "exact_last_evaluate_record_bound_to_catalog_context_artifacts_receipts": true,
+    "existing_failure_type_and_message_preserved": true,
+    "no_extra_post_failure_tool_requests": true,
+    "canonical_JSON_snapshot_not_original_transport_wire": true,
+    "closed_public_shape_retains_private_field_exclusion": true,
+    "original_b384_failure_cause_unresolved": true
+  },
+  "limits": {
+    "generated_support_hashes_pending_combined_regeneration": true,
+    "actual_ref_changed": false,
+    "new_native_campaign_executed": false,
+    "new_model_calls": 0
+  }
+}

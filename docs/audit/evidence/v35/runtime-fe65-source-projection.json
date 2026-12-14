@@ -1,0 +1,2556 @@
+{
+  "schema": "hepta.runtime.resource-official-projection-evidence.v1",
+  "scope": "SOURCE_PROJECTION_ONLY_NOT_UPSTREAM_REAUTHENTICATION",
+  "base_commit": "441ff80ccefccd3f9178aa6ab12ce8c977d7a49e",
+  "hepta_commit": "7e19cbd7431c13acb8c9ffdf77be6f5676914674",
+  "method": {
+    "bytes": 3974,
+    "sha256": "2d2349ad4d34d737e27935ca713629d3ef5e42eccc840e7db357d257ecbc9a13",
+    "git_blob": "c38b2ce451bfe59551521bbf4aba1656cf1b9c74",
+    "raw_utf8": "\"\"\"Official fixed-source family and REA projection regeneration; no target execution.\"\"\"\nfrom pathlib import Path\nimport hashlib\nimport importlib.util\nimport json\nimport subprocess\nimport sys\n\nROOT = Path(__file__).resolve().parent / \"projection\"\nOUT = Path(__file__).resolve().parent\nREA = \"docs/rea-native/compatibility/REA_6_8_0_LEDGER.json\"\nFAMILY = \"deploy/contracts/hepta-hia-agent-native-v1.json\"\n\ndef pin(path):\n    raw = path.read_bytes()\n    return {\"bytes\": len(raw), \"sha256\": hashlib.sha256(raw).hexdigest(),\n            \"git_blob\": hashlib.sha1(b\"blob \" + str(len(raw)).encode() + b\"\\0\" + raw).hexdigest()}\n\ndef command(argv, label):\n    result = subprocess.run(argv, cwd=ROOT, capture_output=True, timeout=60)\n    (OUT / (label + \".stdout\")).write_bytes(result.stdout)\n    (OUT / (label + \".stderr\")).write_bytes(result.stderr)\n    record = {\"argv\": argv, \"returncode\": result.returncode,\n              \"stdout\": pin(OUT / (label + \".stdout\")),\n              \"stderr\": pin(OUT / (label + \".stderr\"))}\n    if result.returncode != 0:\n        raise RuntimeError(json.dumps(record, sort_keys=True))\n    return record\n\ndef main():\n    spec = importlib.util.spec_from_file_location(\"official_rea_projection\", ROOT / \"scripts/rea_compatibility_ledger.py\")\n    method = importlib.util.module_from_spec(spec)\n    spec.loader.exec_module(method)\n    inputs = method.read_json(ROOT / method.INPUTS_PATH)\n    mapping = method.read_json(ROOT / method.MAP_PATH)\n    environment = method.read_json(ROOT / method.ENVIRONMENT_PATH)\n    stored = method.read_json(ROOT / method.LEDGER_PATH)\n    snapshots = method.snapshot_rows(stored[\"tools\"])\n    assert method.digest_json(snapshots) == inputs[\"catalog_snapshot_sha256\"]\n    assert not (ROOT / \"docs/rea-native/compatibility/REA_6_8_0_QUALIFICATIONS.json\").exists()\n    original_summary = stored[\"summary\"]\n    original_tools = stored[\"tools\"]\n    records, rounds = [], []\n    for number in (1, 2):\n        records.append(command([sys.executable, \"-B\", \"deploy/hia_mcp_catalog.py\",\n                                \"--output\", FAMILY], \"family-round-\" + str(number)))\n        generated = method.assemble_ledger(ROOT, method.published_pin(ROOT, inputs),\n                                          inputs, mapping, environment, snapshots)\n        assert generated[\"summary\"] == original_summary and generated[\"tools\"] == original_tools\n        for key in stored:\n            if key != \"runtime\":\n                assert generated[key] == stored[key], key\n        method.write_json(ROOT / REA, generated)\n        method.check_mapping(ROOT, inputs, mapping, environment, method.read_json(ROOT / REA))\n        records.append(command([sys.executable, \"-B\", \"scripts/rea_compatibility_ledger.py\",\n                                \"check-mapping\"], \"rea-round-\" + str(number)))\n        rounds.append({path: pin(ROOT / path) for path in (FAMILY, REA)})\n    assert rounds[0] == rounds[1]\n    report = {\"schema\": \"hepta.runtime.resource-official-projection-observation.v1\",\n              \"scope\": \"SOURCE_PROJECTION_ONLY\", \"python\": sys.version,\n              \"base_commit\": \"441ff80ccefccd3f9178aa6ab12ce8c977d7a49e\",\n              \"hepta_commit\": \"7e19cbd7431c13acb8c9ffdf77be6f5676914674\",\n              \"baseline_check\": \"FAIL_PRESERVED_STALE_SERVER_AND_SERVER_TESTS_PROJECTION\",\n              \"baseline_difference_git\": \"9890401c51189e583307e07286a34960d560f213\",\n              \"raw_reference_authenticity\": \"NOT_REVERIFIED\",\n              \"official_method_unchanged\": pin(ROOT / \"scripts/rea_compatibility_ledger.py\"),\n              \"family_method_unchanged\": pin(ROOT / \"deploy/hia_mcp_catalog.py\"),\n              \"commands\": records, \"rounds\": rounds, \"byte_stable\": True,\n              \"rust_or_mcp_executed\": False, \"qualification_transferred\": False}\n    (OUT / \"official-projection-result.json\").write_text(json.dumps(report, indent=2) + \"\\n\")\n    print(json.dumps(report, sort_keys=True))\n\nif __name__ == \"__main__\":\n    main()\n"
+  },
+  "official_methods": [
+    {
+      "path": "deploy/hia_mcp_catalog.py",
+      "bytes": 4881,
+      "sha256": "9b15904a2e9b7848505b1d5b985d3a2098a17ed96484ecf6ae575fbfec68ec37",
+      "git_blob": "23cebd30c1dc598d48ca818f5ffaef4f1f5ae36b",
+      "raw_utf8": "#!/usr/bin/env python3\n# Copyright 2026 TrillionniumFoundation; SPDX-License-Identifier: Apache-2.0\n\"\"\"Freeze the registered HIA contract and verify an actual native tools/list.\n\nThe HIA-only contract is an explicit 11-tool allowlist for consumers that select\nthis family. It does not replace the full-operator facade's whole-catalog pin or\npublish additional tools through the separate public gateway policy.\n\"\"\"\nfrom __future__ import annotations\n\nimport argparse\nimport hashlib\nimport json\nfrom pathlib import Path\n\nfrom mcp_tool_contract import ANNOTATIONS, ToolContract, canonical, make_contract\n\nROOT = Path(__file__).resolve().parents[1]\nCATALOG_PATH = ROOT / \"src/mcp/hia_tool_catalog.json\"\nTOOL_NAMES = frozenset({\n    \"hia_describe\", \"hia_artifact\", \"hia_read\", \"hia_context\", \"hia_inspect\",\n    \"hia_candidate\", \"hia_verify\", \"hia_emit\", \"hia_evaluate\", \"hia_adopt\", \"hia_rollback\",\n})\n\n\ndef registered_tools():\n    catalog = json.loads(CATALOG_PATH.read_bytes())\n    tools = catalog[\"tools\"]\n    if len(tools) != len(TOOL_NAMES) or {tool[\"name\"] for tool in tools} != TOOL_NAMES:\n        raise ValueError(\"HIA registry and exact reviewed allowlist differ\")\n    result = []\n    for tool in tools:\n        definition = dict(tool)\n        definition[\"title\"] = tool[\"name\"].replace(\"_\", \" \").upper()\n        result.append(definition)\n    return result\n\n\ndef native_tools(value):\n    if isinstance(value, dict) and \"result\" in value:\n        value = value[\"result\"]\n    if isinstance(value, dict):\n        # An exact family comparison needs the complete observation. A page\n        # can contain all eleven known tools while later pages add HIA routes.\n        # MCP only signals the final page by omitting this opaque cursor.\n        if \"nextCursor\" in value:\n            raise ValueError(\"Complete tools/list required; collect every page before verification\")\n        value = value.get(\"tools\")\n    if not isinstance(value, list):\n        raise ValueError(\"An actual tools/list result is required\")\n    return value\n\n\ndef verify_native(value):\n    listing = native_tools(value)\n    if any(not isinstance(tool, dict) or not isinstance(tool.get(\"name\"), str)\n           for tool in listing):\n        raise ValueError(\"Actual tools/list contains an invalid tool definition\")\n    actual = [tool for tool in listing if tool[\"name\"].startswith(\"hia_\")]\n    if len(actual) != len(TOOL_NAMES) or {tool.get(\"name\") for tool in actual} != TOOL_NAMES:\n        raise ValueError(\"Actual native HIA registration differs from the exact allowlist\")\n    expected = {tool[\"name\"]: tool for tool in registered_tools()}\n    for tool in actual:\n        required = expected[tool[\"name\"]]\n        for key in (\"name\", \"title\", \"description\", \"inputSchema\", \"outputSchema\"):\n            # Python equality collapses JSON false/0 and true/1, including\n            # nested schema members. Compare the same typed canonical bytes\n            # used by the contract digest before accepting a live definition.\n            if canonical(tool.get(key)) != canonical(required[key]):\n                raise ValueError(f\"Actual HIA {tool['name']} {key} differs from its reviewed definition\")\n        annotations = tool.get(\"annotations\")\n        if (not isinstance(annotations, dict)\n                or any(type(annotations.get(key)) is not bool\n                       or annotations[key] is not required[\"annotations\"][key]\n                       for key in ANNOTATIONS)):\n            raise ValueError(f\"Actual HIA {tool['name']} operation annotations differ\")\n    return actual\n\n\ndef freeze():\n    result = make_contract(registered_tools())\n    result[\"name\"] = \"Hepta HIA Agent Native Tools\"\n    result[\"execution_backend\"] = \"Pinned HIA worker through the existing native durable process owner\"\n    return result\n\n\ndef main():\n    parser = argparse.ArgumentParser(description=__doc__)\n    parser.add_argument(\"--native-tools\", type=Path, help=\"Actual tools/list JSON to verify before freezing\")\n    parser.add_argument(\"--output\", required=True, type=Path)\n    args = parser.parse_args()\n    if args.native_tools:\n        verify_native(json.loads(args.native_tools.read_bytes()))\n    contract = freeze()\n    ToolContract(contract).verify_integrity()\n    payload = json.dumps(contract, ensure_ascii=False, indent=2, sort_keys=True).encode() + b\"\\n\"\n    args.output.parent.mkdir(parents=True, exist_ok=True)\n    args.output.write_bytes(payload)\n    print(json.dumps({\"contract_file_sha256\": hashlib.sha256(payload).hexdigest(),\n                      \"contract_catalog_sha256\": contract[\"catalog_sha256\"],\n                      \"hia_catalog_file_sha256\": hashlib.sha256(CATALOG_PATH.read_bytes()).hexdigest(),\n                      \"tool_count\": len(TOOL_NAMES),\n                      \"actual_native_catalog_verified\": args.native_tools is not None}, sort_keys=True))\n\n\nif __name__ == \"__main__\":\n    main()\n"
+    },
+    {
+      "path": "deploy/mcp_tool_contract.py",
+      "bytes": 4903,
+      "sha256": "b94224b8f5d0b922a534a98d9234c6ba5ba7cc030b01a284813f468f512fa560",
+      "git_blob": "f44a5233e12816c0b641da080f947d7225dff0e1",
+      "raw_utf8": "#!/usr/bin/env python3\n# Copyright 2026 TrillionniumFoundation; SPDX-License-Identifier: Apache-2.0\n\"\"\"Transport-independent, explicitly pinned native MCP tool contract.\nNo execution, authentication bypass or user policy lives here. Private adapters and\nfuture gateways consume the same definitions instead of implementing a second API.\n\"\"\"\nimport hashlib\nimport json\nimport os\nimport pathlib\nimport re\nimport stat\n\nANNOTATIONS=('readOnlyHint','destructiveHint','idempotentHint','openWorldHint')\nMAX_CONTRACT_BYTES=2*1024*1024\n\n\ndef canonical(value):\n    return json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False).encode('utf-8')\n\n\ndef catalog(tools):\n    if not isinstance(tools,list) or not 1<=len(tools)<=512:raise ValueError('bounded nonempty tool catalog required')\n    names=set();result=[]\n    for tool in tools:\n        if not isinstance(tool,dict):raise ValueError('invalid tool definition')\n        name=tool.get('name')\n        if not isinstance(name,str) or not re.fullmatch('[A-Za-z0-9_.-]{1,128}',name) or name in names:raise ValueError('invalid or duplicate tool name')\n        if not isinstance(tool.get('inputSchema'),dict) or tool['inputSchema'].get('type')!='object':raise ValueError('object input schema required')\n        if not isinstance(tool.get('description'),str) or not tool['description'].strip():raise ValueError('tool description required')\n        hints=tool.get('annotations')\n        if not isinstance(hints,dict) or any(type(hints.get(key)) is not bool for key in ANNOTATIONS):raise ValueError('all operation annotations must be explicit booleans')\n        if hints['readOnlyHint'] and hints['destructiveHint']:raise ValueError('contradictory operation annotations')\n        names.add(name);result.append(tool)\n    return sorted(result,key=lambda tool:tool['name'])\n\n\ndef make_contract(tools):\n    tools=catalog(tools)\n    return {'schema':'hepta-native-tool-contract-v1','name':'Hepta Runtime Full Operator',\n            'tool_count':len(tools),'catalog_sha256':hashlib.sha256(canonical(tools)).hexdigest(),\n            'execution_backend':'existing hepta-runtime; no gateway execution implementation',\n            'tools':tools}\n\n\nclass ToolContract:\n    def __init__(self,value):\n        if not isinstance(value,dict) or value.get('schema')!='hepta-native-tool-contract-v1':raise ValueError('unsupported contract version')\n        self.tools=catalog(value.get('tools'))\n        self.catalog_sha256=hashlib.sha256(canonical(self.tools)).hexdigest()\n        if (value.get('catalog_sha256')!=self.catalog_sha256\n            or type(value.get('tool_count')) is not int\n            or value['tool_count']!=len(self.tools)):raise ValueError('contract count or integrity mismatch')\n        self.by_name={t['name']:t for t in self.tools}\n    @classmethod\n    def load(cls,path,expected_sha256):\n        if not re.fullmatch('[0-9a-f]{64}',expected_sha256):raise ValueError('explicit contract-file SHA256 required')\n        fd=os.open(pathlib.Path(path),os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)\n        with os.fdopen(fd,'rb') as stream:\n            info=os.fstat(stream.fileno())\n            if not stat.S_ISREG(info.st_mode) or info.st_uid not in (0,os.getuid()) or info.st_mode&0o022:raise PermissionError('trusted-owner non-writable-by-others contract required')\n            raw=stream.read(MAX_CONTRACT_BYTES+1)\n        if len(raw)>MAX_CONTRACT_BYTES or hashlib.sha256(raw).hexdigest()!=expected_sha256:raise ValueError('contract file digest mismatch')\n        return cls(json.loads(raw))\n    def verify_integrity(self):\n        \"\"\"Ensure live objects still match the originally reviewed definition.\n\n        Python dicts are mutable even when loaded from a SHA-pinned file. Check\n        both the source list and the independently mutable name index, or a\n        later annotation change could silently turn a write into a read.\n        \"\"\"\n        current=catalog(self.tools)\n        if (hashlib.sha256(canonical(current)).hexdigest()!=self.catalog_sha256\n            or len(self.by_name)!=len(current)\n            # The index is independently mutable. Python equality considers\n            # false and 0 equal; canonical JSON must preserve their types here\n            # just as it does for the frozen source catalog's digest.\n            or any(canonical(self.by_name.get(tool['name']))!=canonical(tool) for tool in current)):\n            raise ValueError('in-memory tool contract drift; review and pin a new version')\n    def verify(self,tools):\n        self.verify_integrity()\n        actual=catalog(tools)\n        if hashlib.sha256(canonical(actual)).hexdigest()!=self.catalog_sha256:raise ValueError('upstream tool contract drift; review and pin a new version')\n    def allows(self,name):return isinstance(name,str) and name in self.by_name\n    def read_only(self,name):return self.by_name[name]['annotations']['readOnlyHint']\n"
+    },
+    {
+      "path": "scripts/rea_compatibility_ledger.py",
+      "bytes": 35925,
+      "sha256": "3e6ccb06e7a41f39e7a5ce1d27adff62e37fc3302ee585f514de350d7113478a",
+      "git_blob": "de03a8cde67595b6f99c505c01540b61da6cf052",
+      "raw_utf8": "#!/usr/bin/env python3\n# Copyright 2026 TrillionniumFoundation\n# Licensed under the Apache License, Version 2.0.\n\"\"\"Reproduce the frozen REA inventory without claiming behavioral parity.\n\nThis development tool reads authenticated historical catalogs, statically reads\nthe separately pinned source declarations, and inventories actual Rust handlers.\nIt never runs a target, an analysis engine, npm, or a model. A successful check\nestablishes an inventory invariant only. --require-parity is a separate gate and\ncannot succeed while any operation lacks qualified differential evidence.\n\"\"\"\n\nfrom __future__ import annotations\n\nimport argparse\nimport base64\nfrom collections import Counter\nimport hashlib\nimport importlib.util\nimport json\nimport math\nimport os\nfrom pathlib import Path, PurePosixPath\nimport re\nimport subprocess\nimport sys\nimport tempfile\nimport zipfile\n\n\nINPUTS_PATH = \"docs/rea-native/compatibility/REA_6_8_0_INPUTS.json\"\nMAP_PATH = \"docs/rea-native/compatibility/REA_6_8_0_CAPABILITY_MAP.json\"\nLEDGER_PATH = \"docs/rea-native/compatibility/REA_6_8_0_LEDGER.json\"\nENVIRONMENT_PATH = \"docs/rea-native/compatibility/REA_6_8_0_ENVIRONMENT.json\"\nSTATES = {\"operation_candidate\", \"partial_operation\", \"related_facility\", \"absent\"}\nMAX_JSON_BYTES = 16 * 1024 * 1024\nHELPERS = \"official|enhanced|native|artifact|session|functionWorkflow\"\nSNAPSHOT_FIELDS = (\"upstream_tool\", \"catalog_index\", \"family\", \"source_contract_paths\",\n                   \"schema_fingerprints\", \"upstream_annotations\")\nSCHEMA_FINGERPRINT_ALGORITHM = \"sha256(sorted-key Python JSON, ASCII strings, compact separators); ledger-only\"\n\n\nclass LedgerError(ValueError):\n    \"\"\"A rejected input or an invariant that cannot be established.\"\"\"\n\n\ndef require(condition, message):\n    if not condition:\n        raise LedgerError(message)\n\n\ndef sha256(data):\n    return hashlib.sha256(data).hexdigest()\n\n\ndef digest_json(value):\n    # A ledger fingerprint, not the REA Evidence RFC 8785 implementation.\n    return sha256(json.dumps(value, ensure_ascii=True, allow_nan=False,\n                            sort_keys=True, separators=(\",\", \":\")).encode())\n\n\ndef unique_object(pairs):\n    result = {}\n    for key, value in pairs:\n        require(key not in result, \"duplicate JSON member: \" + key)\n        result[key] = value\n    return result\n\n\ndef parse_json(data, label=\"JSON\"):\n    require(len(data) <= MAX_JSON_BYTES, label + \" exceeds the byte allowance\")\n    try:\n        def finite_float(token):\n            value = float(token)\n            require(math.isfinite(value), \"non-finite JSON number: \" + token)\n            return value\n        return json.loads(data, object_pairs_hook=unique_object, parse_float=finite_float,\n                          parse_constant=lambda x: (_ for _ in ()).throw(\n                              LedgerError(\"non-finite JSON constant: \" + x)))\n    except (UnicodeError, json.JSONDecodeError, RecursionError) as error:\n        raise LedgerError(label + \": invalid JSON\") from error\n\n\ndef read_json(path):\n    with Path(path).open(\"rb\") as handle:\n        return parse_json(handle.read(MAX_JSON_BYTES + 1), str(path))\n\n\ndef relative_path(root, relative):\n    require(isinstance(relative, str) and relative, \"empty relative path\")\n    posix = PurePosixPath(relative)\n    require(not posix.is_absolute() and \"..\" not in posix.parts\n            and \"\\\\\" not in relative and \":\" not in relative,\n            \"unsafe relative path: \" + relative)\n    target = Path(root).joinpath(*posix.parts)\n    require(target.resolve().is_relative_to(Path(root).resolve()),\n            \"path escapes the selected root: \" + relative)\n    return target\n\n\ndef compact_json_bytes(data):\n    \"\"\"Remove only insignificant whitespace from already validated JSON.\n\n    The capture was emitted by JSON.stringify. Keeping its string/number tokens\n    unchanged reproduces the original catalog digest without re-serializing\n    IEEE-754 numbers in Python, including exponent and negative-zero spelling.\n    \"\"\"\n    parse_json(data, \"catalog\")\n    out = bytearray()\n    in_string = False\n    escaped = False\n    for byte in data:\n        if in_string:\n            out.append(byte)\n            if escaped:\n                escaped = False\n            elif byte == 92:\n                escaped = True\n            elif byte == 34:\n                in_string = False\n        elif byte == 34:\n            in_string = True\n            out.append(byte)\n        elif byte not in (9, 10, 13, 32):\n            out.append(byte)\n    return bytes(out)\n\n\ndef published_pin(root, inputs):\n    require(inputs.get(\"schema\") == \"hepta.rea.compatibility-inputs.v1\",\n            \"unsupported input manifest schema\")\n    pin = read_json(relative_path(root, inputs[\"published_pin_path\"]))\n    require(pin[\"publishedPackage\"] == inputs[\"published_package\"],\n            \"published package selection drift\")\n    require(pin[\"upstreamGitSource\"] == inputs[\"source_commit\"],\n            \"source commit selection drift\")\n    return pin\n\n\ndef verify_inputs(root, cache, inputs):\n    pin = published_pin(root, inputs)\n    for item in inputs[\"reference_files\"]:\n        p = relative_path(cache, \"oracle/\" + item[\"path\"])\n        require(p.is_file(), \"missing reference input: \" + str(p))\n        data = p.read_bytes()\n        require(len(data) == item[\"bytes\"] and sha256(data) == item[\"sha256\"],\n                \"reference input identity mismatch: \" + item[\"path\"])\n    catalogs = {}\n    for profile in inputs[\"catalogs\"]:\n        raw = relative_path(cache, \"oracle/\" + profile[\"path\"]).read_bytes()\n        actual = sha256(compact_json_bytes(raw))\n        require(actual == pin[profile[\"pin_field\"]],\n                \"published catalog semantic digest drift: \" + profile[\"id\"])\n        tools = parse_json(raw)\n        require(isinstance(tools, list), \"catalog is not an array\")\n        require(len(tools) == pin[\"toolCount\"], \"published tool count drift\")\n        names = [item.get(\"name\") for item in tools]\n        require(all(isinstance(x, str) and re.fullmatch(r\"[a-z][a-z0-9_]*\", x)\n                    for x in names), \"invalid tool name\")\n        require(len(set(names)) == len(names), \"duplicate published tool name\")\n        names_digest = sha256(json.dumps(names, separators=(\",\", \":\")).encode())\n        require(names_digest == pin[\"toolNamesSha256\"],\n                \"published tool order/name digest drift\")\n        catalogs[profile[\"id\"]] = tools\n    require(set(catalogs) == {\"compact_input_full_output\", \"full_input_off_output\"},\n            \"both independent MCP schema profiles are required\")\n    require([t[\"name\"] for t in catalogs[\"compact_input_full_output\"]]\n            == [t[\"name\"] for t in catalogs[\"full_input_off_output\"]],\n            \"schema profiles disagree about tool identity/order\")\n    for item in inputs[\"source_files\"] + inputs.get(\"additional_source_files\", []):\n        data = relative_path(cache, \"upstream/\" + item[\"path\"]).read_bytes()\n        git_blob = hashlib.sha1(b\"blob \" + str(len(data)).encode()\n                                + bytes([0]) + data).hexdigest()\n        require(len(data) == item[\"bytes\"] and sha256(data) == item[\"sha256\"]\n                and git_blob == item[\"git_blob\"],\n                \"pinned Git source identity mismatch: \" + item[\"path\"])\n    return pin, catalogs\n\n\ndef source_inventory(cache, inputs):\n    \"\"\"Static declarations only; this is not execution of the Git build.\n\n    Every source byte is pinned before this narrowly scoped extractor runs.\n    Factory calls and metadata calls occur in the reviewed declaration owners.\n    Cross-file inclusions are explicit and pinned in the input manifest.\n    \"\"\"\n    groups = {}\n    origins = {}\n    sources = {}\n    for item in inputs[\"source_files\"]:\n        text = relative_path(cache, \"upstream/\" + item[\"path\"]).read_text()\n        sources[item[\"symbol\"]] = text\n        names = set(re.findall(r'\\btoolContractMetadata\\(\\s*\"([a-z0-9_]+)\"', text))\n        names.update(re.findall(r'\\b(?:' + HELPERS\n                                + r')\\(\\s*\"([a-z0-9_]+)\"', text))\n        if item[\"symbol\"] == \"HOPPER_MEMORY_TOOL_DEFINITIONS\":\n            names.update(re.findall(r'\\bname:\\s*\"([a-z0-9_]+)\"', text))\n        groups[item[\"symbol\"]] = names\n        for name in names:\n            origins.setdefault(name, set()).add(item[\"path\"])\n    for group, children in inputs[\"source_group_includes\"].items():\n        require(group in groups, \"unknown source group: \" + group)\n        for child in children:\n            require(child in groups, \"unknown included source group: \" + child)\n            groups[group].update(groups[child])\n    raw = sources[\"TOOL_FAMILY_DEFINITIONS\"]\n    require(\"export const TOOL_FAMILY_DEFINITIONS = [\" in raw,\n            \"pinned family declaration missing\")\n    body = raw.split(\"export const TOOL_FAMILY_DEFINITIONS = [\", 1)[1]\n    body = body.split(\"] as const satisfies\", 1)[0]\n    families = {}\n    for match in re.finditer(r'\\{\\s*id:\\s*\"([^\"]+)\"([\\s\\S]*?)(?=\\n  \\},)', body):\n        family, declaration = match.groups()\n        require(family not in families, \"duplicate source family: \" + family)\n        refs = re.findall(r\"TOOL_CONTRACT_GROUPS\\.([A-Z0-9_]+)\", declaration)\n        require(refs and all(x in groups for x in refs), \"unresolved family groups\")\n        families[family] = set().union(*(groups[x] for x in refs))\n    require(list(families) == inputs[\"tool_families\"], \"tool family selection drift\")\n    declared_ids = re.findall(r'^  \"([a-z-]+)\",$', sources[\"TOOL_FAMILY_IDS\"], re.M)\n    require(declared_ids == list(families), \"source family ID/order drift\")\n    by_tool = {}\n    for family, names in families.items():\n        for name in names:\n            require(name not in by_tool, \"tool has multiple source families: \" + name)\n            by_tool[name] = {\"family\": family, \"source_contract_paths\": sorted(origins[name])}\n    return by_tool\n\n\ndef validate_map(mapping, published_names, families):\n    require(mapping.get(\"schema\") == \"hepta.rea.capability-map.v1\",\n            \"unsupported capability map schema\")\n    require(set(mapping) == {\"schema\", \"runtime_baseline\", \"interfaces\", \"auxiliary_capabilities\",\n                             \"family_defaults\", \"overrides\", \"behavior_gates\"},\n            \"unknown capability map fields (qualification cannot be declared here)\")\n    require(set(mapping[\"family_defaults\"]) == set(families),\n            \"capability map omits or invents a family\")\n    require(set(mapping[\"overrides\"]) <= set(published_names),\n            \"capability override names a tool outside the published package\")\n    for interface in mapping[\"interfaces\"].values():\n        require(set(interface) <= {\"source_paths\", \"tests\", \"scope\"},\n                \"unknown interface fields (no handwritten PASS)\")\n    for gate in mapping[\"behavior_gates\"].values():\n        require(set(gate) == {\"common\", \"requirement\"}\n                and isinstance(gate[\"common\"], bool)\n                and isinstance(gate[\"requirement\"], str) and gate[\"requirement\"],\n                \"invalid behavior gate declaration (no handwritten PASS)\")\n    allowed = {\"implementation\", \"native_routes\", \"scope\", \"missing\", \"dependencies\",\n               \"extra_gates\", \"source_paths\", \"tests\", \"related_runtime_routes\",\n               \"related_auxiliary_capabilities\"}\n    for scope in list(mapping[\"family_defaults\"].values()) + list(mapping[\"overrides\"].values()):\n        require(set(scope) <= allowed, \"unknown scope fields (no handwritten PASS)\")\n        if \"implementation\" in scope:\n            require(scope[\"implementation\"] in STATES, \"unsupported implementation state\")\n        if \"native_routes\" in scope:\n            require(set(scope[\"native_routes\"]) <= set(mapping[\"interfaces\"]),\n                    \"mapping references an undeclared native interface\")\n        if \"extra_gates\" in scope:\n            require(set(scope[\"extra_gates\"]) <= set(mapping[\"behavior_gates\"]),\n                    \"mapping references an unknown behavior gate\")\n        require(set(scope.get(\"related_auxiliary_capabilities\", []))\n                <= set(mapping[\"auxiliary_capabilities\"]), \"unknown auxiliary capability\")\n    for capability in mapping[\"auxiliary_capabilities\"].values():\n        require(set(capability) <= {\"kind\", \"variant\", \"source_paths\", \"tests\", \"scope\",\n                                    \"entrypoint\", \"required\", \"upstream_tools\"},\n                \"unknown auxiliary fields (no handwritten PASS)\")\n        require(capability.get(\"kind\") in {\"rust_cli\", \"python_cli\"}, \"unknown auxiliary kind\")\n        require(set(capability.get(\"upstream_tools\", [])) <= set(published_names),\n                \"auxiliary mapping invents an upstream tool\")\n\n\ndef runtime_inventory(root, mapping):\n    server_path = \"src/mcp/server.rs\"\n    server = relative_path(root, server_path).read_text()\n    names = re.findall(r\"^\\s*(?:pub(?:\\([^)]*\\))?\\s+)?async\\s+fn\\s+(rea_[a-z0-9_]+)\\s*\\(\", server, re.M)\n    require(len(names) == len(set(names)), \"duplicate native REA handler\")\n    require(set(names) == set(mapping[\"interfaces\"]),\n            \"native handler mapping drift; unmapped=\"\n            + repr(sorted(set(names) - set(mapping[\"interfaces\"])))\n            + \"; absent=\" + repr(sorted(set(mapping[\"interfaces\"]) - set(names))))\n    paths = {server_path}\n    for name, interface in mapping[\"interfaces\"].items():\n        require(interface[\"source_paths\"], \"native interface lacks source binding: \" + name)\n        paths.update(interface[\"source_paths\"])\n        paths.update(interface.get(\"tests\", []))\n    for scope in list(mapping[\"family_defaults\"].values()) + list(mapping[\"overrides\"].values()):\n        paths.update(scope.get(\"source_paths\", []))\n        paths.update(scope.get(\"tests\", []))\n    auxiliary = []\n    cli_path = relative_path(root, \"src/cli.rs\")\n    main_path = relative_path(root, \"src/main.rs\")\n    if mapping[\"auxiliary_capabilities\"] or cli_path.exists() or main_path.exists():\n        cli = relative_path(root, \"src/cli.rs\").read_text()\n        main = relative_path(root, \"src/main.rs\").read_text()\n        variants = set(re.findall(r\"^\\s*(Rea[A-Z][A-Za-z0-9]+)(?:\\s*\\{|\\s*,|\\()\", cli, re.M))\n        mapped_variants = set()\n        for name, capability in sorted(mapping[\"auxiliary_capabilities\"].items()):\n            if capability[\"kind\"] == \"rust_cli\":\n                variant = capability[\"variant\"]\n                require(variant not in mapped_variants, \"duplicate auxiliary CLI variant\")\n                mapped_variants.add(variant)\n                present = variant in variants\n                if present:\n                    require(\"Commands::\" + variant in main, \"CLI variant lacks main dispatch\")\n            else:\n                present = all(relative_path(root, p).is_file() for p in capability[\"source_paths\"])\n            require(present or not capability.get(\"required\", True), \"missing required auxiliary: \" + name)\n            if present:\n                paths.update(capability[\"source_paths\"])\n                paths.update(capability.get(\"tests\", []))\n            auxiliary.append({\"id\": name, \"kind\": capability[\"kind\"],\n                              \"entrypoint\": capability[\"entrypoint\"],\n                              \"source_presence\": \"PRESENT\" if present else \"ABSENT\",\n                              \"scope\": capability[\"scope\"],\n                              \"upstream_tools\": capability.get(\"upstream_tools\", []),\n                              \"upstream_parity\": \"NOT_ESTABLISHED\"})\n        require(variants <= mapped_variants, \"unmapped REA CLI variants: \" + repr(variants - mapped_variants))\n        paths.update({\"src/cli.rs\", \"src/main.rs\"})\n    records = []\n    for name in sorted(paths):\n        path = relative_path(root, name)\n        require(path.is_file(), \"missing mapped runtime source/test: \" + name)\n        data = path.read_bytes()\n        records.append({\"path\": name, \"sha256\": sha256(data), \"bytes\": len(data)})\n    return {\"baseline_commit\": mapping[\"runtime_baseline\"],\n            \"discovery\": \"Rust source handler discovery, not live MCP tools/list\",\n            \"interface_count\": len(names), \"interfaces\": sorted(names),\n            \"auxiliary_capabilities\": auxiliary,\n            \"source_files\": records, \"source_manifest_sha256\": digest_json(records)}\n\n\ndef validate_environment(root, environment):\n    require(environment.get(\"schema\") == \"hepta.rea.compatibility-environment.v1\",\n            \"unsupported environment observation schema\")\n    probe = environment[\"probe\"]\n    require(sha256(relative_path(root, probe[\"path\"]).read_bytes()) == probe[\"sha256\"],\n            \"dependency probe source changed\")\n    seen = set()\n    for item in environment[\"observations\"]:\n        require(item[\"host\"] not in seen, \"duplicate configured host observation\")\n        seen.add(item[\"host\"])\n        require(item[\"exit_code\"] == 0 and item[\"output_complete\"] and item[\"output_durable\"],\n                \"dependency observation is not an authoritative completed job\")\n        value = item[\"observation\"]\n        require(value.get(\"qualification\") == \"DISCOVERY_ONLY\", \"discovery cannot qualify a provider\")\n        raw = (json.dumps(value, sort_keys=True) + \"\\n\").encode()\n        require(sha256(raw) == item[\"stdout_sha256\"], \"dependency observation stdout identity mismatch\")\n    require(seen, \"environment observation set is empty\")\n    for assessment in environment[\"components\"].values():\n        require(assessment[\"qualification\"] == \"NOT_ESTABLISHED\", \"dependency cannot declare parity\")\n        require(set(assessment[\"observed_hosts\"]) <= seen, \"unknown observed host in dependency assessment\")\n    return environment\n\n\ndef remaining_blockers(scope, dependencies, gates):\n    result = [{\"category\": \"code_and_contracts\", \"status\": \"OPEN\",\n               \"next_step\": scope[\"missing\"]},\n              {\"category\": \"behavioral_differential\", \"status\": \"OPEN\",\n               \"next_step\": \"Execute the required gates with frozen npm and independent expected facts\",\n               \"required_gates\": gates}]\n    if dependencies:\n        result.append({\"category\": \"provider_or_platform_qualification\", \"status\": \"OPEN\",\n                       \"components\": [dependency[\"component\"] for dependency in dependencies],\n                       \"next_step\": \"Use observed discovery hints to select/pin a profile; absence of a probe match is not a proven missing installation or license\"})\n    return result\n\n\ndef snapshot_rows(rows):\n    return [{key: row[key] for key in SNAPSHOT_FIELDS} for row in rows]\n\n\ndef mapped_fields(name, family, annotations, mapping, environment):\n    \"\"\"One projection for authenticated generation and the offline CI check.\"\"\"\n    scope = dict(mapping[\"family_defaults\"][family])\n    scope.update(mapping[\"overrides\"].get(name, {}))\n    require(scope[\"implementation\"] in STATES, \"missing implementation state\")\n    common = [key for key, gate in mapping[\"behavior_gates\"].items() if gate[\"common\"]]\n    required = list(dict.fromkeys(common + scope.get(\"extra_gates\", [])))\n    if annotations.get(\"readOnlyHint\") is False and \"effects_and_recovery\" not in required:\n        required.append(\"effects_and_recovery\")\n    require(set(required) <= set(mapping[\"behavior_gates\"]), \"unknown required gate\")\n    historical = []\n    if name == \"inspect_elf_notes\":\n        historical.append(\"Captured npm Evidence for one /usr/bin/true; generic digest replay only\")\n    if name == \"inspect_rust_binary\":\n        historical.append(\"Captured npm invalid-relative-path/missing-path rejections; no native operation parity\")\n    dependencies = []\n    for dependency in scope[\"dependencies\"]:\n        dependency = dict(dependency)\n        if environment is not None:\n            component = dependency[\"component\"]\n            require(component in environment[\"components\"], \"unassessed dependency: \" + component)\n            dependency[\"availability\"] = environment[\"components\"][component][\"status\"]\n            dependency[\"observation_ref\"] = component\n        dependencies.append(dependency)\n    return {\"native_implementation\": scope[\"implementation\"],\n            \"native_routes\": scope[\"native_routes\"],\n            \"native_scope\": scope[\"scope\"], \"remaining_behavior\": scope[\"missing\"],\n            \"dependencies\": dependencies,\n            \"related_runtime_routes\": scope.get(\"related_runtime_routes\", []),\n            \"related_auxiliary_capabilities\": scope.get(\"related_auxiliary_capabilities\", []),\n            \"required_behavior_gates\": required,\n            \"remaining_blockers\": remaining_blockers(scope, dependencies, required),\n            \"qualification\": {\"status\": \"OPEN\", \"passed_gates\": [],\n                              \"historical_reference_observations\": historical}}\n\n\ndef assemble_ledger(root, pin, inputs, mapping, environment, snapshots):\n    \"\"\"Project already authenticated or repository-pinned immutable snapshots.\n\n    The caller owns the distinction between full raw-input authentication and\n    local consistency checking. This function performs no download or execution.\n    \"\"\"\n    names = [row[\"upstream_tool\"] for row in snapshots]\n    validate_map(mapping, names, inputs[\"tool_families\"])\n    runtime = runtime_inventory(root, mapping)\n    if environment is not None:\n        validate_environment(root, environment)\n    rows = [{**snapshot, **mapped_fields(snapshot[\"upstream_tool\"], snapshot[\"family\"],\n                                        snapshot[\"upstream_annotations\"], mapping, environment)}\n            for snapshot in snapshots]\n    # The capability map can declare implementation scope, never PASS. An\n    # optional separate index points at exact operation receipts; the consumer\n    # replays their complete wire/fixture/schema/source checks read-only.\n    qualification_index = relative_path(root, \"docs/rea-native/compatibility/REA_6_8_0_QUALIFICATIONS.json\")\n    assessments = {}\n    if qualification_index.exists():\n        source = Path(__file__).with_name(\"rea_operation_evidence.py\")\n        spec = importlib.util.spec_from_file_location(\"rea_operation_evidence\", source)\n        consumer = importlib.util.module_from_spec(spec)\n        spec.loader.exec_module(consumer)\n        assessments = consumer.consume_index(root, snapshots, mapping)\n    for row in rows:\n        assessment = assessments.get(row[\"upstream_tool\"])\n        if assessment is None:\n            continue\n        required = set(row[\"required_behavior_gates\"])\n        passed = set(assessment[\"passed_gates\"])\n        require(passed <= set(mapping[\"behavior_gates\"]), \"receipt consumer returned an unknown behavior gate\")\n        qualified = (assessment[\"status\"] == \"QUALIFIED\"\n                     and row[\"native_implementation\"] == \"operation_candidate\"\n                     and required <= passed and not assessment.get(\"failed_checks\")\n                     and not assessment.get(\"unimplemented_required_observations\"))\n        row[\"qualification\"] = {**row[\"qualification\"],\n            \"status\": \"QUALIFIED\" if qualified else \"OPEN\",\n            \"passed_gates\": sorted(passed & required), \"operation_evidence\": assessment}\n        if qualified:\n            row[\"remaining_behavior\"] = \"None within the recorded frozen operation/profile qualification scope\"\n            row[\"remaining_blockers\"] = []\n        else:\n            row[\"remaining_blockers\"].append({\"category\": \"operation_qualification\", \"status\": \"OPEN\",\n                \"required_gates\": sorted(required - passed),\n                \"unimplemented_observations\": assessment.get(\"unimplemented_required_observations\", [])})\n    counts = Counter(row[\"native_implementation\"] for row in rows)\n    qualified_count = sum(row[\"qualification\"][\"status\"] == \"QUALIFIED\" for row in rows)\n    by_family = {family: {\"upstream_tools\": sum(r[\"family\"] == family for r in rows),\n                          \"qualified_tools\": sum(r[\"family\"] == family and r[\"qualification\"][\"status\"] == \"QUALIFIED\" for r in rows)}\n                 for family in inputs[\"tool_families\"]}\n    return {\"schema\": \"hepta.rea.compatibility-ledger.v1\",\n            \"qualification_scope\": (\"Verified frozen inventory and source mapping; operation qualifications are limited to their recorded profiles\"\n                                    if qualified_count else \"Verified frozen inventory and source mapping; no operation parity is established\"),\n            \"upstream\": {\"package\": pin[\"publishedPackage\"], \"package_sha256\": pin[\"tarballSha256\"],\n                         \"source_commit\": inputs[\"source_commit\"], \"catalog_sha256\": pin[\"catalogSha256\"],\n                         \"full_input_catalog_sha256\": pin[\"fullInputCatalogSha256\"],\n                         \"tool_names_sha256\": pin[\"toolNamesSha256\"],\n                         \"source_package_equivalence\": \"NOT_ESTABLISHED\",\n                         \"source_inventory_scope\": \"Static pinned declarations, not a live Git-built catalog\",\n                         \"source_declared_count\": len(rows) + len(inputs[\"expected_source_only_tools\"]),\n                         \"source_only_tools\": inputs[\"expected_source_only_tools\"]},\n            \"runtime\": runtime,\n            \"environment_observations_sha256\": digest_json(environment) if environment is not None else None,\n            \"dependency_assessments\": environment[\"components\"] if environment is not None else {},\n            \"mapping_sha256\": digest_json(mapping), \"inputs_sha256\": digest_json(inputs),\n            \"summary\": {\"published_tools\": len(rows), \"families\": len(by_family),\n                        \"native_interfaces\": runtime[\"interface_count\"],\n                        \"implementation_counts\": dict(sorted(counts.items())),\n                        \"qualified_tools\": qualified_count, \"open_tools\": len(rows) - qualified_count, \"by_family\": by_family},\n            \"behavior_gates\": mapping[\"behavior_gates\"], \"tools\": rows}\n\n\ndef generate(root, cache, inputs, mapping, environment=None):\n    pin, catalogs = verify_inputs(root, cache, inputs)\n    declarations = source_inventory(cache, inputs)\n    full = catalogs[\"full_input_off_output\"]\n    compact = catalogs[\"compact_input_full_output\"]\n    names = [row[\"name\"] for row in full]\n    require(set(names) <= set(declarations), \"npm tool missing a source family declaration\")\n    source_only = sorted(set(declarations) - set(names))\n    require(source_only == inputs[\"expected_source_only_tools\"], \"Git/npm source-only tool set drift\")\n    snapshots = []\n    for index, (left, right) in enumerate(zip(full, compact, strict=True)):\n        name = left[\"name\"]\n        snapshots.append({\"upstream_tool\": name, \"catalog_index\": index,\n                          \"family\": declarations[name][\"family\"],\n                          \"source_contract_paths\": declarations[name][\"source_contract_paths\"],\n                          \"schema_fingerprints\": {\n                              \"algorithm\": SCHEMA_FINGERPRINT_ALGORITHM,\n                              \"full_input\": digest_json(left[\"inputSchema\"]),\n                              \"compact_input\": digest_json(right[\"inputSchema\"]),\n                              \"full_output\": digest_json(right[\"outputSchema\"]) if \"outputSchema\" in right else None},\n                          \"upstream_annotations\": right.get(\"annotations\", {})})\n    require(digest_json(snapshots) == inputs[\"catalog_snapshot_sha256\"],\n            \"authenticated catalog projection differs from repository snapshot pin\")\n    return assemble_ledger(root, pin, inputs, mapping, environment, snapshots)\n\n\ndef check_mapping(root, inputs, mapping, environment, stored):\n    \"\"\"Check committed mapping/source consistency without reading raw references.\n\n    The repository snapshot pin was created by authenticated generation. This\n    check does not re-authenticate the raw catalog, Git source, npm package or\n    behavioral oracle and is intentionally independent of artifact availability.\n    \"\"\"\n    pin = published_pin(root, inputs)\n    require(stored.get(\"schema\") == \"hepta.rea.compatibility-ledger.v1\", \"unsupported ledger schema\")\n    rows = stored[\"tools\"]\n    require(isinstance(rows, list) and len(rows) == pin[\"toolCount\"], \"frozen published tool count drift\")\n    names = [row[\"upstream_tool\"] for row in rows]\n    require(all(isinstance(name, str) and re.fullmatch(r\"[a-z][a-z0-9_]*\", name) for name in names),\n            \"invalid stored upstream tool name\")\n    require(len(names) == len(set(names)), \"duplicate stored upstream tool name\")\n    require(sha256(json.dumps(names, separators=(\",\", \":\")).encode()) == pin[\"toolNamesSha256\"],\n            \"frozen published tool order/name digest drift\")\n    require([row[\"catalog_index\"] for row in rows] == list(range(len(rows))), \"stored catalog index drift\")\n    require(set(row[\"family\"] for row in rows) == set(inputs[\"tool_families\"]), \"stored tool family set drift\")\n    snapshots = snapshot_rows(rows)\n    require(digest_json(snapshots) == inputs[\"catalog_snapshot_sha256\"],\n            \"stored immutable catalog snapshot drift\")\n    expected = assemble_ledger(root, pin, inputs, mapping, environment, snapshots)\n    require(stored == expected, \"stored ledger differs from current repository mapping/source projection\")\n    return expected\n\n\ndef write_json(path, value):\n    path = Path(path)\n    path.parent.mkdir(parents=True, exist_ok=True)\n    payload = (json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False) + \"\\n\").encode()\n    descriptor, temporary = tempfile.mkstemp(prefix=\".rea-ledger-\", dir=path.parent)\n    try:\n        with os.fdopen(descriptor, \"wb\") as handle:\n            handle.write(payload)\n            handle.flush()\n            os.fsync(handle.fileno())\n        os.replace(temporary, path)\n    finally:\n        if os.path.exists(temporary):\n            os.unlink(temporary)\n\n\ndef restore(cache, inputs, gh):\n    \"\"\"Acquire exact read-only GitHub inputs; no target/provider execution.\"\"\"\n    cache.mkdir(parents=True, exist_ok=True)\n    artifact = inputs[\"artifact\"]\n    archive = cache / (str(artifact[\"id\"]) + \".zip\")\n    if not archive.exists():\n        request = [gh, \"api\", \"repos/\" + artifact[\"repository\"]\n                   + \"/actions/artifacts/\" + str(artifact[\"id\"]) + \"/zip\"]\n        result = subprocess.run(request, stdout=subprocess.PIPE, stderr=subprocess.PIPE,\n                                timeout=90, check=False)\n        require(result.returncode == 0, \"GitHub artifact download failed (no credentials printed)\")\n        require(sha256(result.stdout) == artifact[\"sha256\"], \"downloaded artifact digest mismatch\")\n        archive.write_bytes(result.stdout)\n    require(sha256(archive.read_bytes()) == artifact[\"sha256\"], \"cached artifact digest mismatch\")\n    wanted = {item[\"path\"]: item for item in inputs[\"reference_files\"]}\n    with zipfile.ZipFile(archive) as bundle:\n        members = bundle.infolist()\n        require(len({m.filename for m in members}) == len(members), \"duplicate archive member\")\n        require(sum(m.file_size for m in members) <= 40 * 1024 * 1024, \"oversized archive\")\n        for member in members:\n            relative_path(cache, member.filename)\n            if member.filename not in wanted:\n                continue\n            require(member.file_size <= MAX_JSON_BYTES, \"oversized reference member\")\n            raw = bundle.read(member)\n            require(sha256(raw) == wanted[member.filename][\"sha256\"], \"reference member digest mismatch\")\n            target = relative_path(cache, \"oracle/\" + member.filename)\n            target.parent.mkdir(parents=True, exist_ok=True)\n            if target.exists():\n                require(target.read_bytes() == raw, \"existing reference differs\")\n            else:\n                target.write_bytes(raw)\n    for item in inputs[\"source_files\"] + inputs.get(\"additional_source_files\", []):\n        target = relative_path(cache, \"upstream/\" + item[\"path\"])\n        if target.exists():\n            require(sha256(target.read_bytes()) == item[\"sha256\"], \"existing upstream source differs\")\n            continue\n        endpoint = \"repos/morluto/rea/contents/\" + item[\"path\"] + \"?ref=\" + inputs[\"source_commit\"]\n        result = subprocess.run([gh, \"api\", endpoint], stdout=subprocess.PIPE, stderr=subprocess.PIPE,\n                                check=False, timeout=30)\n        require(result.returncode == 0, \"GitHub source read failed: \" + item[\"path\"])\n        response = parse_json(result.stdout, \"GitHub source response\")\n        require(response.get(\"encoding\") == \"base64\", \"unexpected GitHub content encoding\")\n        raw = base64.b64decode(response[\"content\"].replace(\"\\n\", \"\"), validate=True)\n        require(response.get(\"sha\") == item[\"git_blob\"] and sha256(raw) == item[\"sha256\"],\n                \"downloaded upstream source identity mismatch\")\n        target.parent.mkdir(parents=True, exist_ok=True)\n        target.write_bytes(raw)\n    return {\"restored_reference_files\": len(wanted), \"restored_source_files\": len(inputs[\"source_files\"]) + len(inputs.get(\"additional_source_files\", [])),\n            \"cache_directory\": str(cache), \"artifact_sha256\": artifact[\"sha256\"]}\n\n\ndef main(argv=None):\n    parser = argparse.ArgumentParser(description=__doc__)\n    parser.add_argument(\"command\", choices=(\"generate\", \"check\", \"restore\", \"check-mapping\"))\n    parser.add_argument(\"--root\", type=Path, default=Path(__file__).resolve().parents[1])\n    parser.add_argument(\"--cache\", type=Path)\n    parser.add_argument(\"--inputs\", default=INPUTS_PATH)\n    parser.add_argument(\"--mapping\", default=MAP_PATH)\n    parser.add_argument(\"--ledger\", default=LEDGER_PATH)\n    parser.add_argument(\"--environment\", default=ENVIRONMENT_PATH)\n    parser.add_argument(\"--require-parity\", action=\"store_true\")\n    parser.add_argument(\"--gh\", default=\"gh\")\n    args = parser.parse_args(argv)\n    inputs = read_json(relative_path(args.root, args.inputs))\n    if args.command == \"check-mapping\":\n        require(args.cache is None, \"check-mapping does not read --cache; use check for full authentication\")\n        mapping = read_json(relative_path(args.root, args.mapping))\n        environment = read_json(relative_path(args.root, args.environment))\n        stored = read_json(relative_path(args.root, args.ledger))\n        ledger = check_mapping(args.root, inputs, mapping, environment, stored)\n        print(json.dumps({\"mapping_check\": \"PASS\", \"raw_reference_authenticity\": \"NOT_REVERIFIED\",\n                          \"parity_gate\": \"OPEN\" if ledger[\"summary\"][\"open_tools\"] else \"QUALIFIED\", **ledger[\"summary\"]}, sort_keys=True))\n        return 3 if args.require_parity and ledger[\"summary\"][\"open_tools\"] else 0\n    require(args.cache is not None, args.command + \" requires --cache\")\n    if args.command == \"restore\":\n        require(not args.require_parity, \"restore does not establish parity\")\n        print(json.dumps(restore(args.cache, inputs, args.gh), sort_keys=True))\n        return 0\n    mapping = read_json(relative_path(args.root, args.mapping))\n    environment = read_json(relative_path(args.root, args.environment))\n    ledger = generate(args.root, args.cache, inputs, mapping, environment)\n    destination = relative_path(args.root, args.ledger)\n    if args.command == \"generate\":\n        write_json(destination, ledger)\n    else:\n        require(read_json(destination) == ledger, \"stored ledger differs from current verified inputs/source mapping\")\n    print(json.dumps({\"inventory_check\": \"PASS\", \"raw_reference_authenticity\": \"VERIFIED_AGAINST_PINS\",\n                      \"parity_gate\": \"OPEN\" if ledger[\"summary\"][\"open_tools\"] else \"QUALIFIED\", **ledger[\"summary\"]}, sort_keys=True))\n    return 3 if args.require_parity and ledger[\"summary\"][\"open_tools\"] else 0\n\n\nif __name__ == \"__main__\":\n    try:\n        raise SystemExit(main())\n    except (LedgerError, OSError, KeyError, TypeError, ValueError, subprocess.SubprocessError) as error:\n        print(json.dumps({\"inventory_check\": \"FAIL\", \"error\": str(error)}, ensure_ascii=True), file=sys.stderr)\n        raise SystemExit(2)\n"
+    }
+  ],
+  "exact_baseline_input_files": [
+    {
+      "path": "Cargo.lock",
+      "bytes": 90188,
+      "sha256": "1509860cac0e7f26e6a845edfec1c87ae3bd92380ecaa357457e5263e861d631",
+      "git_blob": "23768e4ae7b4ba44d568134e91476b1c82069887"
+    },
+    {
+      "path": "Cargo.toml",
+      "bytes": 4259,
+      "sha256": "bf00111f6ec88df9df4d0d1d14c125a64ce4f6bdc6724ba20e70498f56dcae7f",
+      "git_blob": "af0960b6ad360f26589de66e26cdcabe2fb3266f"
+    },
+    {
+      "path": "deploy/hepta_browser_capture.py",
+      "bytes": 1817,
+      "sha256": "7ef7c2073fc5708851ed21b4cc4a2be02c43a045d0ac955290de8d7ad93d5b92",
+      "git_blob": "aa4b1dc9eb5e91c1aeb904d63eb7573c81ab8dc4"
+    },
+    {
+      "path": "deploy/hia_mcp_catalog.py",
+      "bytes": 4881,
+      "sha256": "9b15904a2e9b7848505b1d5b985d3a2098a17ed96484ecf6ae575fbfec68ec37",
+      "git_blob": "23cebd30c1dc598d48ca818f5ffaef4f1f5ae36b"
+    },
+    {
+      "path": "deploy/mcp_tool_contract.py",
+      "bytes": 4903,
+      "sha256": "b94224b8f5d0b922a534a98d9234c6ba5ba7cc030b01a284813f468f512fa560",
+      "git_blob": "f44a5233e12816c0b641da080f947d7225dff0e1"
+    },
+    {
+      "path": "docs/qualification/rea-apk-public-mcp-20261104-r2/README.md",
+      "bytes": 6996,
+      "sha256": "cdbd2990b2dc39a6fb36611647c4332e035dc6bca8e6630c8ee2b5c1c661f85d",
+      "git_blob": "0b7a95e25fc6a3e6bface437e46cc920d42e6800"
+    },
+    {
+      "path": "docs/qualification/rea-apk-public-mcp-20261104-r2/artifact-manifest.json",
+      "bytes": 4180,
+      "sha256": "3f64f9c2073d8580173009915de30e6a731c298c06a256b6e9dcd06a5f6e02e2",
+      "git_blob": "11d63c541897c3e96c7cc0b960239a0ae681999c"
+    },
+    {
+      "path": "docs/qualification/rea-apk-public-mcp-20261104-r2/post-exponent-fix-mcp.json",
+      "bytes": 2272,
+      "sha256": "fb887e65ec47357921856013a33f961040c1beaae7ab74b8d7a93a2733c057d0",
+      "git_blob": "6671cb75150c7227c3ba28cf9c2bb9db0ddba353"
+    },
+    {
+      "path": "docs/qualification/rea-apk-public-mcp-20261104-r2/rsa-exponent-after.json",
+      "bytes": 5920,
+      "sha256": "66193bd4f75e0dedaf6b3b327aeea81acb5652f0ef059f75bb97a9752f780692",
+      "git_blob": "2e40e0932515985e91cd450eef26a5fbf2bc64d8"
+    },
+    {
+      "path": "docs/qualification/rea-apk-public-mcp-20261104-r2/rsa-exponent-before.json",
+      "bytes": 3784,
+      "sha256": "af961dd078ee02719b70d48be4e5b8441e0e0f5c5c6da41e2fea4ee8d3d17fa3",
+      "git_blob": "66377d44f3cdbd4c7aa86e3203ce1f1391beb852"
+    },
+    {
+      "path": "docs/qualification/rea-asar-javascript-final-release-20261104-r2/MANIFEST.json",
+      "bytes": 54870,
+      "sha256": "b44abffada419d5e54b7c83fd100cb78f27d929388ae8d4d78e4ecf9bc2dee53",
+      "git_blob": "311139863bc6e79f56e59f2defb6040f031a8e52"
+    },
+    {
+      "path": "docs/qualification/rea-asar-javascript-final-release-20261104-r2/README.md",
+      "bytes": 8123,
+      "sha256": "c28999a50b4a5063ca50d3fe6811b6f47d695844f8762e31d18bdf01b52f2156",
+      "git_blob": "0bd7079ec37fee26992f39d1cc5c013ca47b9666"
+    },
+    {
+      "path": "docs/qualification/rea-asar-javascript-final-release-20261104-r2/final-summary.json",
+      "bytes": 6811,
+      "sha256": "c80dd65785193089e1caf85c696160013a92add5042eff51bceeedb37cf1a285",
+      "git_blob": "e4e7b7bc84ee211e233a297ec30fed1fb7e670db"
+    },
+    {
+      "path": "docs/qualification/rea-browser-final-release-20261104-r2/artifact-manifest.json",
+      "bytes": 92456,
+      "sha256": "0ae2776cb7c42c4d52cf5fa95279d67f3970fc7a2196dbae8b6f66c27ed0fabe",
+      "git_blob": "e0a423e228565ffadb6325158664bbd22ade1881"
+    },
+    {
+      "path": "docs/qualification/rea-browser-final-release-20261104-r2/deadline-workspace/qualification.json",
+      "bytes": 5452,
+      "sha256": "aff851f1c16fd9af27a0e1f4e8b0195b1ad6994d3a9bc5a282996321775d37ad",
+      "git_blob": "4a4c11fad134c1de0345853f88751e1aad3edea9"
+    },
+    {
+      "path": "docs/qualification/rea-browser-final-release-20261104-r2/gate-evidence/native-python-differential.json",
+      "bytes": 122347,
+      "sha256": "dc1da48e186ff91245e692bb8e94bd74cc702725df7bfc5c8425bf4ef55b69af",
+      "git_blob": "651bccd1881357a63b515b30302ed76f4fb8a2d9"
+    },
+    {
+      "path": "docs/qualification/rea-browser-final-release-20261104-r2/gate-evidence/qualification.json",
+      "bytes": 3780,
+      "sha256": "250347cf667eaf7b9fa42fc662fcd9f3f7a2a80ebcc6e11ab54307f009fb9b5d",
+      "git_blob": "7aed5b71c337f1180302a9b06be6b206703408e1"
+    },
+    {
+      "path": "docs/qualification/rea-browser-final-release-20261104-r2/native-workspace/qualification.json",
+      "bytes": 4883,
+      "sha256": "d18d03fbaddb37a596401e612a72fb07a569bdbe23992a182e8476f08d4c6366",
+      "git_blob": "fc8ae696c617cbff7d5a08edb0f0955c7276070b"
+    },
+    {
+      "path": "docs/qualification/rea-evidence-halfway-20261104-r2/after-fix-mcp.json",
+      "bytes": 744,
+      "sha256": "7ff3049517473f7fc82eb6581adf4faa3ee0338b76b448acf9fc920138f054ec",
+      "git_blob": "d0bcd26e15b0916259053faded14deb8fcf40566"
+    },
+    {
+      "path": "docs/qualification/rea-evidence-halfway-20261104-r2/before-fix-lib.json",
+      "bytes": 1583,
+      "sha256": "2e13e970d6e45172cb2dba3f92b5cb43f072debd5b49a8bd3219c25b00858dd1",
+      "git_blob": "3c6fec29ddbadf41a098b9f5bce8ce0245206f30"
+    },
+    {
+      "path": "docs/qualification/rea-evidence-halfway-20261104-r2/package-attestation.json",
+      "bytes": 529,
+      "sha256": "53f15146dfb6b5d445348090a527f1613e18f245f1d96e030367fc6d43163a92",
+      "git_blob": "8af289a8def31519f17a12f3f556ea9921d02576"
+    },
+    {
+      "path": "docs/qualification/rea-evidence-halfway-20261104-r2/qualification.json",
+      "bytes": 3649,
+      "sha256": "f5c214abfbe3801c1ea70203d517693a9e168731a07c800beaefe4f98871f5be",
+      "git_blob": "affae911c34d57eb045351da2dc0943a8601933e"
+    },
+    {
+      "path": "docs/qualification/rea-final-engine-regressions-20261104-r2/README.md",
+      "bytes": 6657,
+      "sha256": "bb49f5fa2bd4680c1747a2c43b0dd0e2e16dec288924877226f1bb7db957a009",
+      "git_blob": "22c78e674c0687ad7354353798d8f78e4488d646"
+    },
+    {
+      "path": "docs/qualification/rea-final-engine-regressions-20261104-r2/artifact-manifest.json",
+      "bytes": 1361,
+      "sha256": "0c06dfb74e59b5036c534084a34e63fdf49daa45327895cb7aff78631e93fcbb",
+      "git_blob": "5bfc8799d4ea1535fe3521fa30b510e96709e0ab"
+    },
+    {
+      "path": "docs/qualification/rea-final-engine-regressions-20261104-r2/browser-deadline.json",
+      "bytes": 5649,
+      "sha256": "8fcbb0f3533a51d4000256547721a2d6ca353fffc6ab18080a110d73ff5bbc7a",
+      "git_blob": "9d70ffcb4dcf99cc75646ad3b77d40c2c51305a8"
+    },
+    {
+      "path": "docs/qualification/rea-final-engine-regressions-20261104-r2/browser-native.json",
+      "bytes": 4982,
+      "sha256": "3a7769d73b4546c22133bbe194bcde31c2f1e40aa6239c151cbfef658b208cb2",
+      "git_blob": "ba75e589488caaa5061092c4365a923c3ecd32d7"
+    },
+    {
+      "path": "docs/qualification/rea-final-engine-regressions-20261104-r2/ghidra-qualification.json",
+      "bytes": 2665,
+      "sha256": "8767edd6158c3bc8ce65127150212468502422068be14dc336c2b2124a9bf9ff",
+      "git_blob": "a020e0f4da35959fda9cfe58b0744df3dd58a74d"
+    },
+    {
+      "path": "docs/qualification/rea-final-independent-release-20261104-r2/README.md",
+      "bytes": 5926,
+      "sha256": "dada3178c59ff6f90584dfb16246c33a43601ad73e33920bf0ac2fe285136f88",
+      "git_blob": "b08219889e3bf6ffbaca46fa54c23b109b5b9775"
+    },
+    {
+      "path": "docs/qualification/rea-final-independent-release-20261104-r2/apk-oracle-projection.json",
+      "bytes": 22452,
+      "sha256": "b9da4be40a59116ac4e9c02774f18846f27d9f69de9cadfca94129ca643a3a7d",
+      "git_blob": "630bdeaab8cf9c991430f6d8a0a906e61ce90fcc"
+    },
+    {
+      "path": "docs/qualification/rea-final-independent-release-20261104-r2/apk-public-mcp.json",
+      "bytes": 2270,
+      "sha256": "e40bf8e841f55f3425ee7c70e3a360b49811cf5b37f8a8ff8f2e1c50b04bf2bf",
+      "git_blob": "9735098304fd7091529fb41de2a9ba9b10ff1e72"
+    },
+    {
+      "path": "docs/qualification/rea-final-independent-release-20261104-r2/artifact-manifest.json",
+      "bytes": 950,
+      "sha256": "9ad8d6bc08e14ed1ea76662fa11581506dd3f2047c7a24c2bca29fe76de8e579",
+      "git_blob": "daa4ff4d7bf274a1c506304babc6140d4691781e"
+    },
+    {
+      "path": "docs/qualification/rea-final-independent-release-20261104-r2/combined-qualification.json",
+      "bytes": 11353,
+      "sha256": "b108d436c9ab969bd57a08e9c771b1c8d9efaf82cf5621f2be73de66177180a6",
+      "git_blob": "d56d17606540d4ad8e1889ad0dd65030460f046f"
+    },
+    {
+      "path": "docs/qualification/rea-final-independent-release-20261104-r2/evidence-public-mcp.json",
+      "bytes": 744,
+      "sha256": "e5ae3de70019c1b8c8361ab5c77c815e101c44b73dae3a6c58f9212e66756f29",
+      "git_blob": "8ed6bb6fe7a974f08c20093510b63b41cf1ac7d7"
+    },
+    {
+      "path": "docs/qualification/rea-final-source-map-release-20261104-r2/MANIFEST.json",
+      "bytes": 25624,
+      "sha256": "8c6e3e55b4fc2752d1cfb2579bb87b783fa364a79d0e16034a650ee0011044d5",
+      "git_blob": "c8eb48c7fc4c7f713ee51b2722446a1a0ee3a1dc"
+    },
+    {
+      "path": "docs/qualification/rea-final-source-map-release-20261104-r2/README.md",
+      "bytes": 8191,
+      "sha256": "b25cc159a325180fd149f8593421b1c83bca23436b57dd20202d30a26924b9d3",
+      "git_blob": "6657c0c32ae5ae9c1a7377306d45db841419dfc8"
+    },
+    {
+      "path": "docs/qualification/rea-final-source-map-release-20261104-r2/release/summary.json",
+      "bytes": 3035,
+      "sha256": "67b79efc7820f6d77b86ba1727f2fe0c16d5f96fc9d5abcacbafd038f2d0c75b",
+      "git_blob": "82f3025d602402d44550b81327adc9696de0645c"
+    },
+    {
+      "path": "docs/qualification/rea-final-source-map-release-20261104-r2/source-map/independent/qualification.json",
+      "bytes": 5533,
+      "sha256": "aba01c4ad779b6287a56ecfa74ef42c3c454564543ea2e225dd7a14ced4c05c1",
+      "git_blob": "31b94efb84d90e34cdc76863cc06e445ac11ad5b"
+    },
+    {
+      "path": "docs/qualification/rea-final-source-map-release-20261104-r2/source-map/mcp/qualification.json",
+      "bytes": 1400,
+      "sha256": "dcce6e0da523aef64aae8ea0432d8a75479bd22e00ac49ffb205c847ad4b56fb",
+      "git_blob": "ffcba3e12a66cf837904b49d6f85b97f5374f464"
+    },
+    {
+      "path": "docs/qualification/rea-final-source-map-release-20261104-r2/source-map/summary.json",
+      "bytes": 14356,
+      "sha256": "04119266f1f2dc66b3aeca8ef7fcc6f4f5ce6893d869da92691091cc15da4ad3",
+      "git_blob": "298724ba08e6e9a0fb9dbc5e5a5d04b5c955cde4"
+    },
+    {
+      "path": "docs/qualification/rea-final-source-map-release-20261104-r2/source-map/upstream/qualification.json",
+      "bytes": 2965,
+      "sha256": "f4087500bfc92f0aa70b971c38ef06c3490e7fa187d90c609fccb3c9e878c190",
+      "git_blob": "84a031a8faafbc969133b92ad98240398c4eb06f"
+    },
+    {
+      "path": "docs/qualification/rea-final-source-map-release-20261104-r2/summary.json",
+      "bytes": 4882,
+      "sha256": "29f4ac7733409300c1a33dc026247b0f9be6b4f46a75f6b56ab764cae955d05d",
+      "git_blob": "9a65bd42814a34472702ca0c437a5188ce2a33b0"
+    },
+    {
+      "path": "docs/qualification/rea-ghidra-analysis-20261104-r1/finite-c-provider-link.json",
+      "bytes": 600,
+      "sha256": "72c15c1308b72796ea6b2d5b8d91f5026195606b57f3b20192093d6efe183036",
+      "git_blob": "ccc9208b55bca01eb98617e5c83c9a0cd523277e"
+    },
+    {
+      "path": "docs/qualification/rea-ghidra-analysis-20261104-r1/mcp-native-r2/qualification.json",
+      "bytes": 2638,
+      "sha256": "75c63986ba73f6f554a78861500720f77dd1f828ef21296946ecf6e9fdca2c76",
+      "git_blob": "ad939f29399b04709a63864e5ee78c280f86d219"
+    },
+    {
+      "path": "docs/qualification/rea-ghidra-final-release-20261104-r2/artifact-manifest.json",
+      "bytes": 49331,
+      "sha256": "c29b0ae74994bf9f011bbf3ebc8f374558ea30a55237ac6530ec9463e516aa55",
+      "git_blob": "1020145922748014d7b65af4c2bb893d3227d05d"
+    },
+    {
+      "path": "docs/qualification/rea-ghidra-final-release-20261104-r2/workspace-evidence/qualification.json",
+      "bytes": 2631,
+      "sha256": "12a3aa864dbcea1fd319662d5208a52e9c1329360d816274e825b41b15e57f64",
+      "git_blob": "a18dce79301d3f8f76ea14aaeca794c3a7cf39fe"
+    },
+    {
+      "path": "docs/qualification/rea-ghidra-final-release-20261104-r2/workspace-evidence/release-wrapper-binding.json",
+      "bytes": 2388,
+      "sha256": "cc89bb5d64b7eabfb255e2589bfb77fe9e85a19d620125efabd1411e3847af61",
+      "git_blob": "9a890cea8b2b1db88e644e20b4959c8dc91dbc58"
+    },
+    {
+      "path": "docs/qualification/rea-javascript-ast-20261104-r1/qualification-v6.json",
+      "bytes": 7037,
+      "sha256": "282a5390493fb97b698d0a6b58aadd8e5b7e00e24ddf1310125efc9131142d96",
+      "git_blob": "ed9b9d032dd64c96d091d043f0474abf1d9a7c92"
+    },
+    {
+      "path": "docs/qualification/rea-javascript-ast-20261104-r1/reference-final-v6.json",
+      "bytes": 46487,
+      "sha256": "af99d06d1b4019460219d02f2c505b064bed10579bbd0fe6f3c1afb31a51a927",
+      "git_blob": "a395ebe295ac6f3b4ac30803f818fa75b3271d2a"
+    },
+    {
+      "path": "docs/qualification/rea-javascript-ast-20261104-r1/worker-isolation.json",
+      "bytes": 1561,
+      "sha256": "2add7c2ca6ab57a37fc3b3a626f9a0c3328251ab8cd364052372d34f1d36f9ce",
+      "git_blob": "8ca2beec13e1076f75ed26d4aac0ce0e8234fd9d"
+    },
+    {
+      "path": "docs/qualification/rea-javascript-cancellation-20261104-r1/negative-v6/evidence/before-v6/qualification.json",
+      "bytes": 10146,
+      "sha256": "3ba500ae10eb78bea119c5a1968f88d69f1521bac7c92c9281897a338c880f89",
+      "git_blob": "dd6b6cce3dcd1cb0fe9ee438ece3827c5f9efe5a"
+    },
+    {
+      "path": "docs/qualification/rea-javascript-cancellation-20261104-r1/negative-v6/handoff.json",
+      "bytes": 2596,
+      "sha256": "573bbd279ab8d8e2f3ac9abb9d1d17e15e7b485ce1d03ac45deba4ebabc0cc2a",
+      "git_blob": "6f292e4d5977711fdde87c58b6b5d7d1955a2278"
+    },
+    {
+      "path": "docs/qualification/rea-javascript-final-release-20261104-r1/artifact-manifest.json",
+      "bytes": 16108,
+      "sha256": "f2e2631ff047b4955e8201c31adc327ab31ac575f7a4005883d1a0d7175cd010",
+      "git_blob": "4a0b940956078bf87160c0db6467b8730e6ab644"
+    },
+    {
+      "path": "docs/qualification/rea-javascript-final-release-20261104-r1/gate-evidence/qualification.json",
+      "bytes": 18233,
+      "sha256": "a2263e6132b3fe4cab320e393a547ce91b1ac396b8fd04b43349d445bf3b0dc8",
+      "git_blob": "cd71ec478047046bba82d1ab77f4936e005ad297"
+    },
+    {
+      "path": "docs/qualification/rea-javascript-final-release-20261104-r1/gate-evidence/reference-final-release.json",
+      "bytes": 46487,
+      "sha256": "7161251118d1891aa17f5778a19f13bb13612c58a89661d48b32760709d67ca7",
+      "git_blob": "d37e12d96662b26c2149c4a9d1d78271178b734b"
+    },
+    {
+      "path": "docs/qualification/rea-js-cancellation-final-release-20261104-r2/artifact-manifest.json",
+      "bytes": 10529,
+      "sha256": "36b4be54682407d46d228a0abab8517f28cbcfb76a8b7a3ec408b8348afcf4c7",
+      "git_blob": "ff59a6ba09cb7334c40328e34a8f27d106527f90"
+    },
+    {
+      "path": "docs/qualification/rea-js-cancellation-final-release-20261104-r2/workspace-evidence/qualification.json",
+      "bytes": 9814,
+      "sha256": "1bd156350f9b37d92caa17368f9ba6deefcb4fed383be59f46215ebd4bc34d85",
+      "git_blob": "7ee79f197172b706bd03c21ea258cd643e5042af"
+    },
+    {
+      "path": "docs/qualification/rea-source-map-20261104-r2/README.md",
+      "bytes": 5358,
+      "sha256": "efc04f760f6cbb1c73a0d72e35f1645c5e7f0bc7196bff200ac3288a1f8f873f",
+      "git_blob": "688852f55e4d7bfbff177c32ada444480db9b928"
+    },
+    {
+      "path": "docs/qualification/rea-source-map-20261104-r2/development-r3/mcp/qualification.json",
+      "bytes": 1400,
+      "sha256": "3c87494d19ef2a38bc32704175d38ed522b4922267479e62cd455eb0407d4e9a",
+      "git_blob": "922b10a318027cf1e627d4632f59e36c2c30ee91"
+    },
+    {
+      "path": "docs/qualification/rea-source-map-20261104-r2/independent-r4/qualification.json",
+      "bytes": 5534,
+      "sha256": "52fa789771455f509cf6263be8d8d692897ef3db4a98adc23340349e630d95f0",
+      "git_blob": "f6b865b6e40b594d758249eb97ad7c64ea706ab6"
+    },
+    {
+      "path": "docs/qualification/rea-source-map-20261104-r2/upstream-r3/qualification.json",
+      "bytes": 2966,
+      "sha256": "ad2f9fab1ff9242f598e187c244f8f2dd201334ef3fda6e40572b45663526096",
+      "git_blob": "4efdb1085ff42b015509f2136f5b187035013ddd"
+    },
+    {
+      "path": "docs/rea-ghidra-instructions.md",
+      "bytes": 9517,
+      "sha256": "bc2726a22589f0635edb9090edd4029090677ed43f8f566666d029f86d7ae119",
+      "git_blob": "841d50388a1e6ad7423ef87ea9c3a02e5f07f73e"
+    },
+    {
+      "path": "docs/rea-model-gguf-layout-validation.md",
+      "bytes": 12977,
+      "sha256": "7c5439d81d61c830487971be1873cd6686fd39b48c851e6894fe8be2309f5921",
+      "git_blob": "74b0cd7e3eeb399f11f255878866d540e5de9007"
+    },
+    {
+      "path": "docs/rea-native/APK_SIGNATURE_NATIVE.md",
+      "bytes": 14856,
+      "sha256": "c2cfe3e2cb04a88638f4e794d839f9a2fa34fb8dad7bf06fb19b305025b09b2d",
+      "git_blob": "2bf45d850c1576192bc83dcec91f96a43fa7a4f2"
+    },
+    {
+      "path": "docs/rea-native/ASAR.md",
+      "bytes": 12042,
+      "sha256": "fe376e68a1fee2bbd6f57d536f28acc49333109b5c53bc0da127bde5965d3b52",
+      "git_blob": "12d4895914d27ec54385b1e5534511406fb6cedf"
+    },
+    {
+      "path": "docs/rea-native/ELF_ZSTD_DESTINATION_DIFFERENTIAL.md",
+      "bytes": 9591,
+      "sha256": "294a86b8fcfac9a45d05c72b06010dcbd864578938a5038963ce52b16c768a9b",
+      "git_blob": "db70e97aba53d647858e6b10f462c13f7542cd36"
+    },
+    {
+      "path": "docs/rea-native/EVIDENCE_CHECKPOINTS.md",
+      "bytes": 14425,
+      "sha256": "a5f98d5231cf4867ebe3a72a9f444587e4105761bfe503ec7a239d0a2ceceaa9",
+      "git_blob": "27bfdf8109fc5c6a87e311d7618c7e92d251feca"
+    },
+    {
+      "path": "docs/rea-native/JAVASCRIPT_AST.md",
+      "bytes": 15292,
+      "sha256": "9b119f1b3dd14e24eae4c30aa31235b7a64624afe9242ab1e4a72c50596c4c20",
+      "git_blob": "839474a0c9e0678fc1abafebf73e62f296b10ce1"
+    },
+    {
+      "path": "docs/rea-native/PUBLISHED_6_8_0_ORACLE.json",
+      "bytes": 1760,
+      "sha256": "163d38ff667afb619ee594c4b01870443941266bbc74b2a4dfa117d1f16dd8ee",
+      "git_blob": "d8d4f2609d7821882ef769c9dd0861bec8c064f6"
+    },
+    {
+      "path": "docs/rea-native/SOURCE_MAP.md",
+      "bytes": 12958,
+      "sha256": "1d128a1478f01d408f7a974733acb113c1b96008d393eac8143edb4b25aa2b56",
+      "git_blob": "7760c5dcbca14ec20fc808f709a59ec923994b40"
+    },
+    {
+      "path": "docs/rea-native/compatibility/REA_6_8_0_CAPABILITY_MAP.json",
+      "bytes": 157520,
+      "sha256": "006c0628a29760d8d2a5423902199cfedbf2c0ee25e0cd7197f17f3128b0800f",
+      "git_blob": "9a8f2b679a2330967838f230af425baf88bc518b"
+    },
+    {
+      "path": "docs/rea-native/compatibility/REA_6_8_0_ENVIRONMENT.json",
+      "bytes": 70207,
+      "sha256": "b1bd6c31cf869b4d27154e5221cd6e3358d6f6e96873629cdae77076f18488b4",
+      "git_blob": "92a68922ba2689d084c33e32f9e6a7164a494455"
+    },
+    {
+      "path": "docs/rea-native/compatibility/REA_6_8_0_INPUTS.json",
+      "bytes": 20897,
+      "sha256": "31b9fc41fd9e4a626072de0ea10446c25660eb347949270e40d6ce02b1abd119",
+      "git_blob": "44ece1a58ce1eafd8e0bdfda5c42c4265f36c03f"
+    },
+    {
+      "path": "docs/rea-native/compatibility/REA_6_8_0_LEDGER.json",
+      "bytes": 792075,
+      "sha256": "a594a77c3bd9304fe754f57eeb1e83dd35f589e598c20a53f271a1411562f327",
+      "git_blob": "b0f4801334df0466b41608b7891b2be4e416e863"
+    },
+    {
+      "path": "docs/rea-native/qualification/asar-20261104-r2/README.md",
+      "bytes": 6323,
+      "sha256": "9fd47bb4ea7027e29ae6d8a3bf2314570f89043deeba11575bdecc9383d4f589",
+      "git_blob": "2cee46d45d1fb8253e5a0cf856a347492c9873fa"
+    },
+    {
+      "path": "docs/rea-native/qualification/asar-20261104-r2/external/qualification.json",
+      "bytes": 24849,
+      "sha256": "23fca34f8e69e8d552a2f3d4864d9145ad4b59ac29f4434b36011956a76b8a80",
+      "git_blob": "ea14dea32eb48a9ace350d9c6f4dcaf34e7895d9"
+    },
+    {
+      "path": "docs/rea-native/qualification/asar-20261104-r2/manifest.json",
+      "bytes": 5151,
+      "sha256": "1b35510f9eb4048b74d1c62c884f97572a79dc234759d5a86e667dac2ade9ce9",
+      "git_blob": "afc6be95eab47ddb28571f584006fd7a7f0c2f0c"
+    },
+    {
+      "path": "docs/rea-native/validation/apk-signature-native.json",
+      "bytes": 167519,
+      "sha256": "3be561b76ac9e8a3a634e54c611f81703fe981da546a3876e4bcdf455264ee58",
+      "git_blob": "bbd825f620c75e1781eb804208cf9d9aa51b695b"
+    },
+    {
+      "path": "scripts/generate_apk_signature_fixtures.py",
+      "bytes": 11654,
+      "sha256": "f1854eb05127309d7f98702b5305bd863e7e048280914aebeee3ba964e833194",
+      "git_blob": "ba93e14545b2f4e21d3be6485421fd55991fff73"
+    },
+    {
+      "path": "scripts/qualify_apk_signature_native.py",
+      "bytes": 10831,
+      "sha256": "e48840986768a84e29fbab1839e62699b60362179822b0e70d31a08abd5cb784",
+      "git_blob": "d90858bc4300181ddbc48cb60812d7fe7a2ec936"
+    },
+    {
+      "path": "scripts/qualify_javascript_preload_wrappers.mjs",
+      "bytes": 8026,
+      "sha256": "1a1c23021ee2a23acfefebdf87949a58ef7f6e20b49b223fc06de2022d379696",
+      "git_blob": "1337b0a0d033ce643aa717a934712979a2309698"
+    },
+    {
+      "path": "scripts/qualify_javascript_type_erasure.mjs",
+      "bytes": 8149,
+      "sha256": "86fec0d125fcb7ae6ab5066dfca8643508e91d7862e926df3467c294ce55f988",
+      "git_blob": "574d508e406fba95390745e476ae685d056b805a"
+    },
+    {
+      "path": "scripts/rea-asar-reference.mjs",
+      "bytes": 6296,
+      "sha256": "b1950ff6bb2f06831e28938c4538f6e091bd76395a25cf115350a8cbf0db83d6",
+      "git_blob": "9fb1fd9f303fe339cb902c14d80637fb2eba38d9"
+    },
+    {
+      "path": "scripts/rea-evidence-number-mcp.py",
+      "bytes": 7661,
+      "sha256": "5eeeb7fb9a6d7e3d2dcdfa65dd9afb116577bf76e554d91bed9d8d2e94bd7a1b",
+      "git_blob": "0e987b55cbb1b05551a20a6a44d9e9c3cf9901ad"
+    },
+    {
+      "path": "scripts/rea-javascript-ast-reference.mjs",
+      "bytes": 19608,
+      "sha256": "329fa164859a1e54b8fe95fdf5e2690acb7eb1734b7f5278d3075aa30ae9c176",
+      "git_blob": "9da95977b0e392a5f8d669716c81d4f0c8be9abb"
+    },
+    {
+      "path": "scripts/rea-model-gguf-layout-diff.mjs",
+      "bytes": 11789,
+      "sha256": "32d97ad653035bf500224492044c5e7168f763558600a8a9833ee1fd082a1848",
+      "git_blob": "1aec17642d32dfdfab1ed72a30b5b86732555f07"
+    },
+    {
+      "path": "scripts/rea-model-gguf-layout-probe.cpp",
+      "bytes": 1778,
+      "sha256": "cb8934f1f313938d4455691a1ed5d882d91894f0680839bf8d81527ea13731b7",
+      "git_blob": "b38ca5ef7c549b0cce34aa9ea10bd35acf0cb436"
+    },
+    {
+      "path": "scripts/rea-model-worker-lifecycle.test.mjs",
+      "bytes": 6360,
+      "sha256": "a85068979b462eb67db31fc3047e65c8d50e8573f8d51927bade7f00fe2883fb",
+      "git_blob": "41196ad5890d30f622af43167dbe0b8a981d03e9"
+    },
+    {
+      "path": "scripts/rea-number-bit-reference.mjs",
+      "bytes": 5317,
+      "sha256": "9ab5ab164889f6ebde4ce2d7f074584a74c4276a55adf67c1be1102122ce6603",
+      "git_blob": "ec659f09ea4d2179306eff100f82eaf8c74af1d7"
+    },
+    {
+      "path": "scripts/rea-number-reference.mjs",
+      "bytes": 11041,
+      "sha256": "c8a443a1ec38a74db385efd49ce099cf17bac472f55985a48b7b89903c41a969",
+      "git_blob": "6a4ce82289dab5c07379c514e63158d1e8e529b7"
+    },
+    {
+      "path": "scripts/rea-source-map-content-reference.mjs",
+      "bytes": 11590,
+      "sha256": "2d38f9b0224b71e80962954b01c41fd024c689bf9213cb2d80c7df3100fe6d69",
+      "git_blob": "a040fe69f946395274ed3b0eacc1cf8fc9367234"
+    },
+    {
+      "path": "scripts/rea-source-map-reference.mjs",
+      "bytes": 10225,
+      "sha256": "4d1b1d1d3258f0353f6e3e3cc255d5bfe4e314e162062892ae5b994780809021",
+      "git_blob": "4e62d688469f1089e520ab3a68eece3f1221b3d7"
+    },
+    {
+      "path": "scripts/rea-source-map-upstream-reference.mjs",
+      "bytes": 6087,
+      "sha256": "e9f058e2b0c422174310e26983dc9a2ba4d1e6566b17db651e587dfa20c4d09f",
+      "git_blob": "283ff845b534ec12e96306f59aa40f6b4598bf21"
+    },
+    {
+      "path": "scripts/rea_compatibility_ledger.py",
+      "bytes": 35925,
+      "sha256": "3e6ccb06e7a41f39e7a5ce1d27adff62e37fc3302ee585f514de350d7113478a",
+      "git_blob": "de03a8cde67595b6f99c505c01540b61da6cf052"
+    },
+    {
+      "path": "scripts/rea_dependency_probe.py",
+      "bytes": 5104,
+      "sha256": "14fc3a083965574393a9808c83a8533c88609e76973ce3a29a819795e604c5a9",
+      "git_blob": "4b980c45aec331780957417cc0dbd88ffa6c0f22"
+    },
+    {
+      "path": "scripts/rea_elf_evidence_family_evidence.py",
+      "bytes": 37467,
+      "sha256": "c42f2a4c1b3f72124ca8e85b4178d890f3db74f0203fb99b4df664461fecfd01",
+      "git_blob": "96a133afd02cb48ba1f49a50a49dc993f1c6ffa2"
+    },
+    {
+      "path": "scripts/rea_elf_evidence_family_qualification.py",
+      "bytes": 50131,
+      "sha256": "8cc1f88805370bce55ec5cd3bea890431cb55338ee3ad3f09a17736fbb3bfed6",
+      "git_blob": "21ec8e00a2c5ec534ceea76d22943dcddd6075e0"
+    },
+    {
+      "path": "scripts/rea_evidence_checkpoint_upgrade.py",
+      "bytes": 82390,
+      "sha256": "615f0bbecdc30df2b48a9bf26b6546cf5f6218bc39a6c2cbbc8ec1fbe1715248",
+      "git_blob": "935bec53292a37e72bc12b277c1d20fcc6fecc15"
+    },
+    {
+      "path": "scripts/rea_evidence_import_fixtures.mjs",
+      "bytes": 11155,
+      "sha256": "7bde7c4e0430ce4928b465df4fb9102e4a3c4983b15c3d7f551156a26e703e69",
+      "git_blob": "1fb5952ad9c3a673baa507c2a687eda9aa9ac610"
+    },
+    {
+      "path": "scripts/rea_evidence_import_overflow.py",
+      "bytes": 13320,
+      "sha256": "4127b3d01b0d1d9800967c0fbd5d1da3f2f1ef0b267142e47e998c1519bc59b4",
+      "git_blob": "00f36fb5386993a60fc37a28e3459f5e27b38695"
+    },
+    {
+      "path": "scripts/rea_evidence_import_qualification.py",
+      "bytes": 32622,
+      "sha256": "c1748126e13671f3c247302dfd6f5a8927a6abd10d99aee0d154dfcff26271e7",
+      "git_blob": "49e1a76fd77a703d28fb69709f3470cbaad7a63f"
+    },
+    {
+      "path": "scripts/rea_json_differential.py",
+      "bytes": 32394,
+      "sha256": "a50826baf7d3fa6cc0634befff43fbb9faadff8574c2e99506068905fd2c6f99",
+      "git_blob": "c6af6d58e93cb985a02a9d730f9a446af26d49ce"
+    },
+    {
+      "path": "scripts/rea_overflow_error_fixture.py",
+      "bytes": 14544,
+      "sha256": "d863572fc9299e10cbb2840448c477a5ed5afbac5b23517de0ece77e96c1d0a4",
+      "git_blob": "921f89fe14095f56d5d420b51afdd382f24cef8a"
+    },
+    {
+      "path": "scripts/rea_recorded_core_corpus.py",
+      "bytes": 20922,
+      "sha256": "026a42ba0b3a37a9a448e46366f52ef44968df221201990dfbfa1624396ac7fa",
+      "git_blob": "dcea2840028cb643fd1d890b263f728a7a142507"
+    },
+    {
+      "path": "scripts/rea_recorded_core_differential.py",
+      "bytes": 36145,
+      "sha256": "0d3ab3c3db0b3ee3675ad360674a6e7c4cf5ef5b4112aacb6f0ddfc9f0ff7a8c",
+      "git_blob": "37a6105b845012e6e3b591c2b6e516682a9ca08f"
+    },
+    {
+      "path": "src/bin/jobctl.rs",
+      "bytes": 51649,
+      "sha256": "575e7b74f26f7ddada5f19ffafd6b9597307b565ac69de3c8091346fa516dc81",
+      "git_blob": "66324152ecc631c9502724629337b4abcb189d6e"
+    },
+    {
+      "path": "src/cli.rs",
+      "bytes": 5314,
+      "sha256": "1278169cc75e4e409dec013e9fdddfd1153fd10f4a70e7ee92a60e3b790bda6c",
+      "git_blob": "5866ce8ac6f8a377cd83e955a574034c52a3b380"
+    },
+    {
+      "path": "src/cli_recorded_core_tests.rs",
+      "bytes": 886,
+      "sha256": "846e55e11013412802a0bbb5d95dda6c4f0240ab410cf68f62ff04c9915c7840",
+      "git_blob": "1f6cce58bd8aea820014b85cb87f32f773fb1c95"
+    },
+    {
+      "path": "src/jobctl_engine_scratch_tests.rs",
+      "bytes": 8693,
+      "sha256": "16510ad8ac7778db8d302812928bee4ce009388f86d9523827ed1058ecc8bafa",
+      "git_blob": "ddf507e092d36ce71b09e8e4cc2c73b65a0d34b7"
+    },
+    {
+      "path": "src/jobctl_tests.rs",
+      "bytes": 49658,
+      "sha256": "86b2838f15b9f2563ebc479a5ab42aaf79f2cf786f6ad3f8137fdf4b55a7fdd8",
+      "git_blob": "fac6085aa8f2d063b93fa7930b096bf131bfba6b"
+    },
+    {
+      "path": "src/main.rs",
+      "bytes": 11896,
+      "sha256": "621d58e367dd1c9c558a01a5dd2f3427d9cc20187f71d1c14df86bf3515c0e7a",
+      "git_blob": "a1619ac4dbc9c5c61049731705f36f3983ec8191"
+    },
+    {
+      "path": "src/mcp/hia_tool_catalog.json",
+      "bytes": 330970,
+      "sha256": "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29",
+      "git_blob": "3a3d4f3100a3a4d1091f7af806da1049e5ccb18a"
+    },
+    {
+      "path": "src/mcp/mod.rs",
+      "bytes": 3608,
+      "sha256": "c97ae89b7094deb5fc23c2083508ed4a16a3afbb4c6140574269b355a0f1dd47",
+      "git_blob": "fb4900e1632de7c4cd21c41585238ed37eb5373a"
+    },
+    {
+      "path": "src/mcp/rea.rs",
+      "bytes": 16122,
+      "sha256": "d0ccad24494e4f0228caf8afd4ebd6f52c8bc98422febca186014c9d37026ea9",
+      "git_blob": "6d6ec86a58db25ad71f21b1e6de68b56ad154842"
+    },
+    {
+      "path": "src/mcp/rea_analysis_view.rs",
+      "bytes": 17924,
+      "sha256": "6fd4ef43a3e4e80d1d3e5de58cfc6ddcc0ab78e4e4a08604628669efeb844b2a",
+      "git_blob": "63048eb5fcd04b4c46e5e14e52fabc3c2628fac8"
+    },
+    {
+      "path": "src/mcp/rea_analysis_view_mcp_input.rs",
+      "bytes": 10881,
+      "sha256": "996085ecc5abb352825911efb6e172c196e90e92aaec2b529de8f3b23717b884",
+      "git_blob": "6fb339cfda700345d7eb949a865c8e438986ea98"
+    },
+    {
+      "path": "src/mcp/rea_analysis_view_mcp_input_tests.rs",
+      "bytes": 369987,
+      "sha256": "c91e1d796d94ec6dc0aef3e7c9a849648ed846c675f9342f4b74264adca784ec",
+      "git_blob": "655939473411af09caec84a0eb35ecb5fb594c07"
+    },
+    {
+      "path": "src/mcp/rea_analysis_view_tests.rs",
+      "bytes": 6488,
+      "sha256": "aaf174d28e91d2cdc94bf58ba3acafc0ec2e914183481dbc3c344cc17713d860",
+      "git_blob": "0df7767445536fad7469db5ddaf3c0f30f44e8da"
+    },
+    {
+      "path": "src/mcp/rea_apk_evidence.rs",
+      "bytes": 15599,
+      "sha256": "9300d7b07e65a12e1947a767bcf6edc5323328bd336d0ecfb8bf15f244cccd53",
+      "git_blob": "146d7f4f46218c9e64cb60375fee7275ea9624e4"
+    },
+    {
+      "path": "src/mcp/rea_apk_evidence_tests.rs",
+      "bytes": 10613,
+      "sha256": "6e7cff42636366c12dfc55231007eaf22c62e0a0e4f1aba6a4081bfb7b5d8189",
+      "git_blob": "c15bfc5abf419b0d65c39ebf414440dc2e7d0368"
+    },
+    {
+      "path": "src/mcp/rea_apk_mcp_input.rs",
+      "bytes": 8394,
+      "sha256": "d26fe8e1d4cc305255308cf9b253dc03231905ec356d6c59f55fbc749e6341fd",
+      "git_blob": "fa7c31ce48682b068b3c88e7dcdedf14c76f16d7"
+    },
+    {
+      "path": "src/mcp/rea_apk_mcp_input_tests.rs",
+      "bytes": 89789,
+      "sha256": "0ca667ae6cc049d55ca82b2564e5e35e507ec995a4fccbbd20e6598474ba2b4a",
+      "git_blob": "98b15377e5882660d3b245679d3aa74345f7293a"
+    },
+    {
+      "path": "src/mcp/rea_apk_signature.rs",
+      "bytes": 6989,
+      "sha256": "c22eaba4d1e463585b1ef484fc9d9f37d13d2123eb7a6e4c447194ce41e94ba1",
+      "git_blob": "5301a6d2bd9ad9aa344444065f3588f3170d6af8"
+    },
+    {
+      "path": "src/mcp/rea_apk_signature_archive.rs",
+      "bytes": 20624,
+      "sha256": "15d135bdef1752049faa0bd2ce8bed094ab533202926ef521cd05506e3bf8b10",
+      "git_blob": "e6b20fad67eaf993991bf14918d63335cbed6047"
+    },
+    {
+      "path": "src/mcp/rea_apk_signature_certificate.rs",
+      "bytes": 15640,
+      "sha256": "857bad2ad8ac2902dbbeaa861a9bad932d66f362b218a43932ee5408dd1284ff",
+      "git_blob": "305013fa398f6b5a6c0ebedadc3d4a0a06a8d932"
+    },
+    {
+      "path": "src/mcp/rea_apk_signature_observation.rs",
+      "bytes": 39710,
+      "sha256": "86a442325a18dd53e3f036220bd41268e017083f73208f7cdd758c1170d4c949",
+      "git_blob": "131403732c7ec88713efe58159b660c9f415e979"
+    },
+    {
+      "path": "src/mcp/rea_apk_signature_observation_tests.rs",
+      "bytes": 22910,
+      "sha256": "580a603408e71908e781a008288b3e27e334c9ecfaa71615759476e80a753dcc",
+      "git_blob": "97f18eb126652455745a6c17714b500db978a6af"
+    },
+    {
+      "path": "src/mcp/rea_apk_signature_parser.rs",
+      "bytes": 29676,
+      "sha256": "54994bab1bb1c2b29a4aaf53222a444aeb480f4f6d08e2b14b7fe3dc98224112",
+      "git_blob": "f2ccd4a5829287443b4510ed54be0d38133d4f19"
+    },
+    {
+      "path": "src/mcp/rea_apk_signature_tests.rs",
+      "bytes": 18615,
+      "sha256": "bbb7a3520442f0895593b316920311fce7cfcce4d7a05ffe6203fb3228d63d62",
+      "git_blob": "fe9e0c6444192809f2b1d0acc312af506da3b0c8"
+    },
+    {
+      "path": "src/mcp/rea_apk_signature_v1.rs",
+      "bytes": 21193,
+      "sha256": "30e4693256c5f978006dec737a5128618a20b4e126da6ee0c54c74ca5e91d21a",
+      "git_blob": "801fa341a82efa2e0cf6f59684fec4f1ae5a6d82"
+    },
+    {
+      "path": "src/mcp/rea_apk_signature_view.rs",
+      "bytes": 16237,
+      "sha256": "8745c301f87428948c85c717f79c0d2d955cca4d610863a3c3e6fff86eb14d32",
+      "git_blob": "feed6ee9cc4b4fc283fa5279adbe8e3601a87c0d"
+    },
+    {
+      "path": "src/mcp/rea_apk_signature_view_tests.rs",
+      "bytes": 6421,
+      "sha256": "55ed1695d3e798a6c055ca4d40579706abe8bd1f91e43dd96b19d9635ef17716",
+      "git_blob": "9449e71d72bbc040485b514ae8aad6aaa3c3a6b9"
+    },
+    {
+      "path": "src/mcp/rea_apk_signature_worker.rs",
+      "bytes": 5054,
+      "sha256": "ddeba5c332b51c7bb3f5a4f3e8a6a3cbce5b7b7b659f371e931744174f0769a5",
+      "git_blob": "134c08d490ae7e961e3c4c7c9ef93f1e299879ac"
+    },
+    {
+      "path": "src/mcp/rea_apk_static_worker.rs",
+      "bytes": 7269,
+      "sha256": "2f4593ac745fa432e703b3e18c2337260dd2db3702376907b23c373b32fd1778",
+      "git_blob": "c9c131e792e68499a3158aea26b15f4a6bf51f9b"
+    },
+    {
+      "path": "src/mcp/rea_apk_static_worker_tests.rs",
+      "bytes": 7246,
+      "sha256": "e4a85717e6a36e872281c280c2d24554c634f4e0ac2682c361da0710846835d6",
+      "git_blob": "6d3b6091466f690d5fd99e5d5d18324c354e9562"
+    },
+    {
+      "path": "src/mcp/rea_application.rs",
+      "bytes": 13152,
+      "sha256": "c181b12a1bcb945f907a153c2c49969088545282652604392d0e016b8b43ab5e",
+      "git_blob": "c8f327341b57c74ffdc042cf0ef31a272b0486cb"
+    },
+    {
+      "path": "src/mcp/rea_application_parser.rs",
+      "bytes": 25798,
+      "sha256": "8bae0e14eee22babb6d867ecb68fc78ed97c4889783c86954694ac0028871b7f",
+      "git_blob": "e6d968fc8713b5b85d438a8137fe810dbf265a54"
+    },
+    {
+      "path": "src/mcp/rea_application_tests.rs",
+      "bytes": 23886,
+      "sha256": "f5389c35f9e13381ed4536090345c9ed269955085055a19b62a0ed8a0fcc6d41",
+      "git_blob": "282b85449863c7d623a57c389901445285bd5b99"
+    },
+    {
+      "path": "src/mcp/rea_artifact_zip.rs",
+      "bytes": 10012,
+      "sha256": "fd3e2710ad72601762839e350fc0de132dcac5d1c065a5cf6de570032cac0e6a",
+      "git_blob": "b8fec6feed7764d2f795f216cef9fad41caaf265"
+    },
+    {
+      "path": "src/mcp/rea_artifact_zip_parser.rs",
+      "bytes": 16700,
+      "sha256": "090702cffa7f164bca810bc2c039aac424f3c83fe57ab427a86bfe9f3005a412",
+      "git_blob": "c5ce2e784f1fbd16e3ac92a46457c4e05a714b75"
+    },
+    {
+      "path": "src/mcp/rea_artifact_zip_parser_tests.rs",
+      "bytes": 9779,
+      "sha256": "61c7662f0b2c169b715065f29e3de44b54781db034d05162e08d7851d3e80e42",
+      "git_blob": "61f7f6514d510c363f6bb1f1d0a52631cb4e733e"
+    },
+    {
+      "path": "src/mcp/rea_artifact_zip_worker.rs",
+      "bytes": 5411,
+      "sha256": "dfabceef9ef5aec2cf7c91323aa31bbee38d2cf93031dcfc83d8c1ae11ae6308",
+      "git_blob": "343d90e8415e4c84337f5c3523cfe44709e0ff90"
+    },
+    {
+      "path": "src/mcp/rea_asar.rs",
+      "bytes": 14259,
+      "sha256": "fec78e24b7b5ca17100af830ecadf042894660370b828c246b5c2ba293dc61a1",
+      "git_blob": "4e18c374950afc64cb8aa7a026ada57152676e78"
+    },
+    {
+      "path": "src/mcp/rea_asar_parser.rs",
+      "bytes": 18656,
+      "sha256": "53138ad0708c2a444171b144b28c3c5baef7ba79391641fa9bce07b688b081ff",
+      "git_blob": "0b43f145417910a0e9c3816596671bf4e329c674"
+    },
+    {
+      "path": "src/mcp/rea_asar_parser_tests.rs",
+      "bytes": 11147,
+      "sha256": "820318b18837cad13d29fc8dd2d74723894de5caa767e92485e021c7e483a77c",
+      "git_blob": "931da84b16dbb153c51f360c7eb762dadee0c887"
+    },
+    {
+      "path": "src/mcp/rea_asar_tests.rs",
+      "bytes": 5959,
+      "sha256": "5c5e4ac3d4d53bff26e9d4404c5c535ab2b4cfdd65874e09c0d1afdbc36cad79",
+      "git_blob": "588b739f57d481809b8ce3de1b5ec595e8b4bea2"
+    },
+    {
+      "path": "src/mcp/rea_asar_worker.rs",
+      "bytes": 5663,
+      "sha256": "003462046dd35f014aec21f772f277c62d3cd73fe8982ec196b0573c225e59a1",
+      "git_blob": "cc51e265ca1a708b94d13efdb65a8b4d696d07de"
+    },
+    {
+      "path": "src/mcp/rea_binary_parser.rs",
+      "bytes": 10976,
+      "sha256": "a93ef0f7ef74aaffa1543aa3bb630df032cd0f81678ac9855a26f160ba263760",
+      "git_blob": "6d1ec2c7a21e4b17c94dc1e9eb906e4bf727068e"
+    },
+    {
+      "path": "src/mcp/rea_browser.rs",
+      "bytes": 2091,
+      "sha256": "486b3791305ae65e3c041b5475552e986e781eda111973aee0fa69a9feb5b6c8",
+      "git_blob": "333d2587820c8483478209cd3aff6807fb36db05"
+    },
+    {
+      "path": "src/mcp/rea_browser_capture.rs",
+      "bytes": 13473,
+      "sha256": "66dc99cfda952ca7c710a97e1609554acb2b810e8fb84d3dc0c875873a637dcf",
+      "git_blob": "16c593844d9d7a495bb29ebec25e99161b7aef7d"
+    },
+    {
+      "path": "src/mcp/rea_browser_cdp.rs",
+      "bytes": 20726,
+      "sha256": "8c29db490838c9580c888ae03f86640692d136933b7ed45791abeae0f2c1a872",
+      "git_blob": "923b0cea6eacb24d020fb84d69044649c4a79d39"
+    },
+    {
+      "path": "src/mcp/rea_browser_fixture.rs",
+      "bytes": 9180,
+      "sha256": "793321904c33bd3136b5ec52b5447669d1d68508d96b8c2a6db328a894dcd3c9",
+      "git_blob": "512ad01d64044bfca76128f15da71b878ec3b0ab"
+    },
+    {
+      "path": "src/mcp/rea_browser_input.rs",
+      "bytes": 12582,
+      "sha256": "a7b0343fd891076c47ce1208c8c33a430e37327ac7d5c8fd1115511743d5e224",
+      "git_blob": "70011519697591523763a4b7f9536e45cb3cc229"
+    },
+    {
+      "path": "src/mcp/rea_browser_process.rs",
+      "bytes": 13741,
+      "sha256": "234bd2162b7cc3bbc72a874c37895199a21c6a02a33eef00eefdd9a0a78ac521",
+      "git_blob": "dc4ccf9032cc8bc2e8dbc0497411af69847e6562"
+    },
+    {
+      "path": "src/mcp/rea_browser_process_tests.rs",
+      "bytes": 7820,
+      "sha256": "01ff41f1cd12b91e4fd5bbeca7069e6875fb23047072c3f3ffdc6c7f502442d8",
+      "git_blob": "fd8a6e20aaf25770da5061447f53258683485522"
+    },
+    {
+      "path": "src/mcp/rea_browser_tests.rs",
+      "bytes": 22117,
+      "sha256": "0a9eb1dbf2286774d0a768555017e829895427c6939439fa47cb5d35dc021393",
+      "git_blob": "967fe3cfea58d2909b7266dd51e436d2e5de9169"
+    },
+    {
+      "path": "src/mcp/rea_contract.rs",
+      "bytes": 23365,
+      "sha256": "9c8a0d503d6c90b281f6667a52fca7349b01fb1f8dc5eab281a7f65750fd319b",
+      "git_blob": "c8824865de6b939cf18b42a71149b2fba432662b"
+    },
+    {
+      "path": "src/mcp/rea_contract_failure_tests.rs",
+      "bytes": 13333,
+      "sha256": "e64925a346feb290e406f79a5ea9a57de1877390b26b50449a7169880f4bfc86",
+      "git_blob": "ad584cfdb77c784c2b7b12657f513bc4610c280c"
+    },
+    {
+      "path": "src/mcp/rea_contract_overflow_tests.rs",
+      "bytes": 11045,
+      "sha256": "73008f7202efcc2271c86280824765b58f30b0662e032bc2935668a046ad2a42",
+      "git_blob": "b12c8abb27eacc2e158e388d113974a415ff5c3e"
+    },
+    {
+      "path": "src/mcp/rea_contract_schemas/export_evidence_bundle.input.json",
+      "bytes": 726,
+      "sha256": "09a9a62510f387792a4bf0024e8e6a8aa5e4992b30ccfbe0665498cbda6e3d4e",
+      "git_blob": "306dcb8b1694bf1e11cbe432c1178ac15540d721"
+    },
+    {
+      "path": "src/mcp/rea_contract_schemas/export_evidence_bundle.output.json",
+      "bytes": 991,
+      "sha256": "718ab4eb982899644a3297eb574c42ed540c197ff844243a4147564ca552b24e",
+      "git_blob": "f44ef2208816b6d61d5cf1b9b2311974a07d88ae"
+    },
+    {
+      "path": "src/mcp/rea_contract_schemas/get_evidence_bundle.input.json",
+      "bytes": 1206,
+      "sha256": "beb86eeee7e181c314aa0270bef3c949bdb451dae2eafbe3fb5779b8c4044f07",
+      "git_blob": "339ef8dcafd683c22e26b4deadf565118a3d9cd2"
+    },
+    {
+      "path": "src/mcp/rea_contract_schemas/get_evidence_bundle.output.json",
+      "bytes": 41013,
+      "sha256": "8ee38c256334be3e69758f0c3cbae3af588acc5839e70ddd272771013d891202",
+      "git_blob": "f8f2334593bc4d4e0f0200052b35526b50a94394"
+    },
+    {
+      "path": "src/mcp/rea_contract_schemas/import_evidence_bundle.input.json",
+      "bytes": 554,
+      "sha256": "e3db54b13193cf052efcbbfc4e5cb9071a6e90b7b6b4107a2558064abc763010",
+      "git_blob": "b2b240358eeca24cdba942a0ae2c418f54cc9679"
+    },
+    {
+      "path": "src/mcp/rea_contract_schemas/import_evidence_bundle.output.json",
+      "bytes": 933,
+      "sha256": "f40b7e95059a498284311b6e8c8ef2b70a92ae2f1caf4372ad1b75fecbcb04f0",
+      "git_blob": "10830497416d486a27793185c69bebd0ca1ef594"
+    },
+    {
+      "path": "src/mcp/rea_contract_schemas/inspect_analysis_view.input.json",
+      "bytes": 71633,
+      "sha256": "231407819efabe950165cfe5be94afac88c1a1af4f2e41237ba03c12f2aba025",
+      "git_blob": "20eb19cdf0dbb126d4363252e36175cc73b7d735"
+    },
+    {
+      "path": "src/mcp/rea_contract_schemas/inspect_analysis_view.output.json",
+      "bytes": 382065,
+      "sha256": "e1c94cca176ede2e4e5d9d6c63b9de4f0aaf1cd19ff05ebf3a41de6e4ec656d9",
+      "git_blob": "cc2433e4cc945d10407c436c6a5e65d513568b27"
+    },
+    {
+      "path": "src/mcp/rea_contract_schemas/inspect_apk_signature.input.json",
+      "bytes": 6084,
+      "sha256": "17e02aaf8df2f43bd502bc0f732a87d67ec26d0c1f98776c83c59601864b9e07",
+      "git_blob": "fe25612de65c46c51f88cad41662c2789d68f9c8"
+    },
+    {
+      "path": "src/mcp/rea_contract_schemas/inspect_apk_signature.output.json",
+      "bytes": 62407,
+      "sha256": "5810af2a5682472277b19f891e2cd1524cea024a2604c015e37f707df82c4daf",
+      "git_blob": "f3dcf34353f015d626f61ebd7b47450e6237b38d"
+    },
+    {
+      "path": "src/mcp/rea_contract_schemas/inspect_elf_notes.input.json",
+      "bytes": 854,
+      "sha256": "05d9677e453f32abed21ace6a8550e36de6d523647723983d2c5764163de9372",
+      "git_blob": "8e30c3af1c67fe6a3f5b4637a5aa96e5669c2f49"
+    },
+    {
+      "path": "src/mcp/rea_contract_schemas/inspect_elf_notes.output.json",
+      "bytes": 26461,
+      "sha256": "a3a7bd395f7995d25660e7347b81bad32049458cd8b27518fe9aa4012869cade",
+      "git_blob": "fbfe7e848d5baf8e85cea6f2ce549e0686dcad09"
+    },
+    {
+      "path": "src/mcp/rea_elf_notes.rs",
+      "bytes": 15039,
+      "sha256": "dcc7e9f77be41e21f8df34952d656d121a74a7e6e433e0b5455484d6a6a6b86b",
+      "git_blob": "48076cf90a95bd29fcae52a051f3da7e7473931c"
+    },
+    {
+      "path": "src/mcp/rea_elf_notes_compression.rs",
+      "bytes": 20645,
+      "sha256": "c7106b85190834487523ab16d74b98c3ddc455197f4b977d5ff8df8ca789e639",
+      "git_blob": "b1295aea7e50e61785fbaed4d750ecda1b25d9f4"
+    },
+    {
+      "path": "src/mcp/rea_elf_notes_parser.rs",
+      "bytes": 21805,
+      "sha256": "5708f4ede936de948c19c5952462cd5b12b328fdf6d03ba908d37b160d8870dc",
+      "git_blob": "b32c2ffab878f92a6924cff02c5c05490d915027"
+    },
+    {
+      "path": "src/mcp/rea_elf_notes_parser_tests.rs",
+      "bytes": 30160,
+      "sha256": "d77d88b4e14601403f3f79199d9467d73eed609b1a1cacac5cad57c7a3d6e53c",
+      "git_blob": "ca4c8f5897e60a6ab82e9c2eb64c09216e0d1f85"
+    },
+    {
+      "path": "src/mcp/rea_elf_notes_tests.rs",
+      "bytes": 2558,
+      "sha256": "19b82765dea7192b197e01163a7f9e06631c63aef0997444323db61b5a242a38",
+      "git_blob": "2dd5c1fd889dc03021cba4a2d635fa3bfe4bc2d2"
+    },
+    {
+      "path": "src/mcp/rea_elf_notes_worker.rs",
+      "bytes": 5313,
+      "sha256": "aa576b2fbb408e8c63e651975767b962eea65012333912008b0a6a32cdc56dfb",
+      "git_blob": "cb877254bc962b5e9755251e45c833ebff9b881a"
+    },
+    {
+      "path": "src/mcp/rea_elf_notes_worker_tests.rs",
+      "bytes": 12625,
+      "sha256": "1b92b4bf79ab7535a6722c149550ae1e6a63cb1e66cc043f6770fb848055c4c7",
+      "git_blob": "294b98daee4376fd9cc17c8c930467a30b53c7d8"
+    },
+    {
+      "path": "src/mcp/rea_engine.rs",
+      "bytes": 17135,
+      "sha256": "946583fc250276084cd6ec146e7114b3caf2789071a13bbeae278d8e79b391f9",
+      "git_blob": "e16ed6638b024cc87e973c02860b4adeb9eeeec4"
+    },
+    {
+      "path": "src/mcp/rea_engine_directory.rs",
+      "bytes": 6951,
+      "sha256": "e338f3b27e52cd0c891114d9a41e96f2baf5d7508e93b50c5beec35311134fa9",
+      "git_blob": "8311da6dc75a97a604c688f70d6a49eaff153da2"
+    },
+    {
+      "path": "src/mcp/rea_engine_ghidra.rs",
+      "bytes": 15711,
+      "sha256": "6ef6a3a68f3ac52160f6a21a0dfcb0045a91a65e333901a7a705a3adeb855cb6",
+      "git_blob": "c218ba1e2c55986a50303a7bc6d09aecdd7982fe"
+    },
+    {
+      "path": "src/mcp/rea_engine_ghidra_tests.rs",
+      "bytes": 2431,
+      "sha256": "02d04913daec9e1741f107125beaa5406429be9a02b0048d7bbd037fe4cee216",
+      "git_blob": "72159976f1ad449b2cacc56fb18557ac430df606"
+    },
+    {
+      "path": "src/mcp/rea_engine_job_owner.rs",
+      "bytes": 7635,
+      "sha256": "2025571154747e012e40fe8493bf73d50f4bc1d13b58a7c877b942c9237f9d78",
+      "git_blob": "7be748b58ab97993e6196057f2e5ea3e9ab3d2c4"
+    },
+    {
+      "path": "src/mcp/rea_engine_profile.rs",
+      "bytes": 6392,
+      "sha256": "8ae64270b19420a1d96e08bc8de34fbeae54d3e1af62b3df6fdcc8dd2ecbe39e",
+      "git_blob": "0ca780ba668ef4d1ada8260130be695ef67c2dc5"
+    },
+    {
+      "path": "src/mcp/rea_engine_profile_tests.rs",
+      "bytes": 2935,
+      "sha256": "67d4aebc9d262f64f6b86247eb98b558ee70a826ead4f0191722a27c256195c9",
+      "git_blob": "9253584f992bcd09bc6dfcb0f0ee8e3b23272579"
+    },
+    {
+      "path": "src/mcp/rea_engine_scratch.rs",
+      "bytes": 4803,
+      "sha256": "f46cbdf947df157cc420f6ff1babb2ddd77b3c8f6d2bdc101318a45c8b4f47b6",
+      "git_blob": "279a6a2a6d0be6feaefed0c51e1d22cde1d31634"
+    },
+    {
+      "path": "src/mcp/rea_engine_scratch_tests.rs",
+      "bytes": 6217,
+      "sha256": "21eb5d7c61394ad9e183808585e936377c2efc04a421cc14e97e640ea0bc9799",
+      "git_blob": "f8e431f1d92fce7a6ea7ca5960762c8c794792be"
+    },
+    {
+      "path": "src/mcp/rea_engine_tests.rs",
+      "bytes": 1340,
+      "sha256": "eda227619f8f73ee718949c4ded54520217c6f99741b3401ceac5f11bc3d70e8",
+      "git_blob": "c52d03b1287a2e75e746c2cb0aa1fabc4e0e1469"
+    },
+    {
+      "path": "src/mcp/rea_engine_usage.rs",
+      "bytes": 5413,
+      "sha256": "8fd9ae08c04ec1b76936d3fa2a66ac4fffeb805e04ed53c3cf7ea2df8f02288a",
+      "git_blob": "db33ed4d05ea8c66fa488e289bd3def57e361033"
+    },
+    {
+      "path": "src/mcp/rea_engine_usage_tests.rs",
+      "bytes": 4467,
+      "sha256": "7b8250bfc8636e20b1e26e03295b82994cf852c5449e03a659f0c166254f55d7",
+      "git_blob": "511a197b03dae08069e203f6dc0953105fd96546"
+    },
+    {
+      "path": "src/mcp/rea_evidence.rs",
+      "bytes": 20926,
+      "sha256": "6586a51457a711ede1ce44c64a61f77b39d9fecffa460260d35951bbd53e7b18",
+      "git_blob": "044c5c25636901f0c817fac23d18b2d2d65c1492"
+    },
+    {
+      "path": "src/mcp/rea_evidence_checkpoint.rs",
+      "bytes": 3764,
+      "sha256": "8b192b883e01246440f21127a743c4044f2f51d617a392856f2980d4998adcb3",
+      "git_blob": "89683d806bfb29694d59c84e50206789deb19cb3"
+    },
+    {
+      "path": "src/mcp/rea_evidence_checkpoint_linux.rs",
+      "bytes": 17740,
+      "sha256": "2ae222c442f7cf703d8658191e6d28c7d75aa576eb81c6e652be5b9bd592b8b7",
+      "git_blob": "e6206d8d5fb7eb293162ab92dd22d19e37cd4ee2"
+    },
+    {
+      "path": "src/mcp/rea_evidence_checkpoint_order.rs",
+      "bytes": 5907,
+      "sha256": "3d508ee1eb04bdafd8d2e0ccfd118cf3b477187da71c296be013ea917ffc6000",
+      "git_blob": "f4e186ea67eb4a7dbb8ee2031aae7e79ab83eec5"
+    },
+    {
+      "path": "src/mcp/rea_evidence_checkpoint_order_tests.rs",
+      "bytes": 4009,
+      "sha256": "d9400e70a968cf20007bccd66343c1556455d67fd0015c32d62592b4a81d2017",
+      "git_blob": "288816e58aeae5d110f565c67ba6a4f7e653cdf6"
+    },
+    {
+      "path": "src/mcp/rea_evidence_checkpoint_state.rs",
+      "bytes": 8710,
+      "sha256": "4da6411b58bda8ca5e324011a01b68b8b62981cc2190500f6286f35f942d7b8a",
+      "git_blob": "697255fab9241585967cfe590177692ae945c724"
+    },
+    {
+      "path": "src/mcp/rea_evidence_checkpoint_store.rs",
+      "bytes": 24479,
+      "sha256": "8561244e7d7a30c82eaa7180ad8ebc526246b06086b6b0237b90b9d212df9e4a",
+      "git_blob": "245505bc31024d1167b401d25722e97af15e8156"
+    },
+    {
+      "path": "src/mcp/rea_evidence_checkpoint_tests.rs",
+      "bytes": 30346,
+      "sha256": "d8d8abad00dbd30a35e5fe31d1fc45c236e56113546766d6eb3da6215ca07885",
+      "git_blob": "617394be5dd1b6d09c5c9e681107ff3a2f6c3dc6"
+    },
+    {
+      "path": "src/mcp/rea_evidence_export.rs",
+      "bytes": 41884,
+      "sha256": "65666e8ab6850f210f4b4b10f3a197548245a192d854342cb5c7d7ebd33a9532",
+      "git_blob": "0740d55b5a905268dfeadd30b284e5013257f163"
+    },
+    {
+      "path": "src/mcp/rea_evidence_export_tests.rs",
+      "bytes": 34373,
+      "sha256": "89e729fb56c56eb065f7319fa7e418dd86ab22b5ed2e63046a5dd944050bb1ab",
+      "git_blob": "fb5b12e7435356fd19c35796dc9fdb4dd69c95f2"
+    },
+    {
+      "path": "src/mcp/rea_evidence_file.rs",
+      "bytes": 37283,
+      "sha256": "3d9b563b88f3e215cb7c8ee5d762f6e76df097860d074f09a35e9ca7985f2a80",
+      "git_blob": "35121a5d733c5f2b09ecda865fdac225d02bfd16"
+    },
+    {
+      "path": "src/mcp/rea_evidence_file_tests.rs",
+      "bytes": 38056,
+      "sha256": "5b769db0f4cc3701fd38dcc03d6ac35c06236286309363e2678b9a2ef5e76a4c",
+      "git_blob": "1078368ab267261eae1072853d46a119bb6adbd3"
+    },
+    {
+      "path": "src/mcp/rea_evidence_import.rs",
+      "bytes": 9675,
+      "sha256": "cb32ded9675a245bc82b7573856ae81d1d417d30991095f0534f63d973ee5ee2",
+      "git_blob": "f4352c28ed955742122b8c91be23b0b70b2621b6"
+    },
+    {
+      "path": "src/mcp/rea_evidence_import_tests.rs",
+      "bytes": 14465,
+      "sha256": "21b227ccf329fb2ec55b29a1c2e46fd66c582ac7dfd544ece3c86dc48b7bb5d7",
+      "git_blob": "2a6e079b580743010d26899f09559cdd8f7596a1"
+    },
+    {
+      "path": "src/mcp/rea_evidence_readback.rs",
+      "bytes": 12722,
+      "sha256": "b396c97f06e0b20f7c3974fda9ad4e65584346752593f870e044b7aad71c7132",
+      "git_blob": "92b102ba0a91b874fb3ab6be7685ee2aa7323ff0"
+    },
+    {
+      "path": "src/mcp/rea_evidence_readback_tests.rs",
+      "bytes": 11214,
+      "sha256": "64845d768a6c3022725e21b18ad490150778c26fd955e1bc1d0c71c60d7f2832",
+      "git_blob": "13546428c2e51cf03cd60442cf5979fe82bed2c9"
+    },
+    {
+      "path": "src/mcp/rea_evidence_root_string_tests.rs",
+      "bytes": 18110,
+      "sha256": "fc716028c59c3a293417663944c602f903d84a2a264e54610970ceca2f5bb543",
+      "git_blob": "d47d0a4aa621f321bebb29e1c78746e94647b7bd"
+    },
+    {
+      "path": "src/mcp/rea_evidence_session.rs",
+      "bytes": 21947,
+      "sha256": "c8d45001a6139f8985dfa0eb61008730d122cecb6c274fcd1c117221fb0182c5",
+      "git_blob": "8cc3f119956ffa1a67773a3020826c449156c971"
+    },
+    {
+      "path": "src/mcp/rea_evidence_session_tests.rs",
+      "bytes": 12441,
+      "sha256": "29b014b779e63834c14ac4bde547d12130f7e76c16fcfb60da8bedf27573b888",
+      "git_blob": "9c67b6091512df9f70c315d7e8f63cc44a84ea19"
+    },
+    {
+      "path": "src/mcp/rea_evidence_source.rs",
+      "bytes": 45310,
+      "sha256": "50c3c7520bb07d15ad54634f8d6f33d270cd7b2cb556212c5afe17bf2dcf3703",
+      "git_blob": "fb9afff8450f8d99a3fc03dbb883f97320ccf0c7"
+    },
+    {
+      "path": "src/mcp/rea_evidence_source_length.rs",
+      "bytes": 4488,
+      "sha256": "81e2a5d700615831e165091525247381c8cd1e408eaf2d4e8fa3eb80095aa64d",
+      "git_blob": "9f27fa376e53e0405139f2a92d9778f86590b91c"
+    },
+    {
+      "path": "src/mcp/rea_evidence_source_length_tests.rs",
+      "bytes": 1114,
+      "sha256": "e1cdc8c30dd4403561c44d053394b8a13ec1dcecbf63f84e8e5317d68a503f6c",
+      "git_blob": "62211eafa8e3f324811dcbeea77feb35eb64c213"
+    },
+    {
+      "path": "src/mcp/rea_evidence_source_process.rs",
+      "bytes": 7602,
+      "sha256": "e33033242ee23cf57af027965873053aa21858f537cfe525da09f71a86019ebd",
+      "git_blob": "06ee671ee8f22c61be6eb36f3f10aa39602bc9f5"
+    },
+    {
+      "path": "src/mcp/rea_evidence_source_process_coverage.rs",
+      "bytes": 14082,
+      "sha256": "75db1d74a5bf3811c77d7f230707fc75a0d5fde4edb4150f5a2261566b30bf01",
+      "git_blob": "33935b442b35d63d95a17468f68a4b4e27bb38af"
+    },
+    {
+      "path": "src/mcp/rea_evidence_source_process_schema.rs",
+      "bytes": 14910,
+      "sha256": "032b30708c40df9a898608c775685c1669279e122f2b0750a2b7792779e4d736",
+      "git_blob": "df292c8a6537c5c661cb4a9b9495e71e422c1583"
+    },
+    {
+      "path": "src/mcp/rea_evidence_source_process_semantics.rs",
+      "bytes": 7489,
+      "sha256": "8ce705568203497d7b05b7f53918f1167240572e0cc50e4c7cbe15667ae7954f",
+      "git_blob": "bbfe7a13ee2620e3469b568161ea760a3c0e6f50"
+    },
+    {
+      "path": "src/mcp/rea_evidence_source_process_tests.rs",
+      "bytes": 5464,
+      "sha256": "14dc30a0f7816d253ae5fe435ae3212b2bef8347fb4720044ebab76c38a1efd3",
+      "git_blob": "99f30a1e473362ba9621f85e2779a6df634bacb9"
+    },
+    {
+      "path": "src/mcp/rea_evidence_source_tests.rs",
+      "bytes": 12591,
+      "sha256": "f184f4c53e7ed2b9c2a191087af67d46a31bde6d66ff0df02be12f494c7f2605",
+      "git_blob": "7f7979378a9ef1551cee150234e3c27ec742746b"
+    },
+    {
+      "path": "src/mcp/rea_evidence_stream.rs",
+      "bytes": 5083,
+      "sha256": "473e1e4b35d315d2632560fb9e795b24b68702ef5b9089e27801b1962d33832f",
+      "git_blob": "37ad3d38d64991c1abdb3d6c080a8780e2056359"
+    },
+    {
+      "path": "src/mcp/rea_evidence_tests.rs",
+      "bytes": 15327,
+      "sha256": "8516c47e1b215f7d8d1c27389b3cdcd25605507ca58525026cf4b7706d13b09c",
+      "git_blob": "a83d4adc522be0ededa73c27b4cc1151856c589e"
+    },
+    {
+      "path": "src/mcp/rea_failure_order.rs",
+      "bytes": 5558,
+      "sha256": "a6a3c44fae39ef589a86beb58a1c2420fb548d9a9ff54242a5df70a8f26c89ba",
+      "git_blob": "b2faa965bf858828b9c898fe3cf5d171917c20d7"
+    },
+    {
+      "path": "src/mcp/rea_files.rs",
+      "bytes": 8671,
+      "sha256": "a4c920dd16647f3a61cbf1f9e68b9510ae123d2d7b2a8fd6b72f13ec147f0d11",
+      "git_blob": "293d251d5f1271858fd12297e8a35a73f565bf30"
+    },
+    {
+      "path": "src/mcp/rea_ghidra_analysis_1214_v3.java",
+      "bytes": 19363,
+      "sha256": "c795e179be454b950db6f0ac60e221ed327d646e703aff46e9376d93661a5f4c",
+      "git_blob": "509e3cbb8d2afec3b30cfcbec17b1f6b6cc7fcdf"
+    },
+    {
+      "path": "src/mcp/rea_ghidra_analysis_1214_v4.java",
+      "bytes": 40873,
+      "sha256": "dd98a5c72c4e61fe9356cfd00d87f804ab01939cd7dfbb23f4d6f2b1d19f55eb",
+      "git_blob": "b8c1373306b1c2866a5f99841103b19c01fa0734"
+    },
+    {
+      "path": "src/mcp/rea_ghidra_analysis_bridge.java",
+      "bytes": 19321,
+      "sha256": "1b20b872258f26ba75ac463afd1c35a544f76efd3f0bcc05e29515eb940fdf21",
+      "git_blob": "36bef8faf9e63d60349675181a62aed187a81dce"
+    },
+    {
+      "path": "src/mcp/rea_ghidra_contract.rs",
+      "bytes": 12111,
+      "sha256": "39470cbe46e5641ac442465d5e2a8e35bbfe78cc15816bbd1054d6461b9f9d8f",
+      "git_blob": "428bd3f125b41db0df0fbcdb42ae8875698316e0"
+    },
+    {
+      "path": "src/mcp/rea_ghidra_contract_tests.rs",
+      "bytes": 6385,
+      "sha256": "ffec6b84cd3a217d9f27eb9626e09816562ef64ee29f89d73f6874b06b5c0e19",
+      "git_blob": "40148c7b24c9c369809e9f98a73471538e7d9f4a"
+    },
+    {
+      "path": "src/mcp/rea_ghidra_contract_v4.rs",
+      "bytes": 15490,
+      "sha256": "e080e9d05b0fd173220b3e9d94f2ded0399b9d478309dda5c38d1eadacd94b58",
+      "git_blob": "cada12f1ea8bae18d3d25bfc42cadaaa70f0110d"
+    },
+    {
+      "path": "src/mcp/rea_ghidra_contract_v4_tests.rs",
+      "bytes": 23019,
+      "sha256": "e742dbfc4259bb716d65d93794a84ad59aafe079cbce628567619e17b35f332b",
+      "git_blob": "3065b30b9c1aede9e81809a19d0b03c6310a6479"
+    },
+    {
+      "path": "src/mcp/rea_ghidra_instructions.rs",
+      "bytes": 12916,
+      "sha256": "35036d290d8a91d929b81be60fba87546792b7df5aedc0210e663c5c73c5be15",
+      "git_blob": "da490329854869a5f01efab73e2a51c95ad4a2eb"
+    },
+    {
+      "path": "src/mcp/rea_ghidra_instructions_bridge.java",
+      "bytes": 30600,
+      "sha256": "b7eaf10c422e773006399bc6d200b21cc2e770d7a126354393c6c032f762a4e0",
+      "git_blob": "f80666bc7e0f60344d020d30ee16ea0d4fb31b08"
+    },
+    {
+      "path": "src/mcp/rea_ghidra_instructions_tests.rs",
+      "bytes": 9155,
+      "sha256": "64e6a1e8ad4133f71dde574534b9ab88a3f968df69bfd1de31274f9503ff929d",
+      "git_blob": "97b0cdc4370ed392cfd8727cc70d1803fe2f2123"
+    },
+    {
+      "path": "src/mcp/rea_ghidra_inventory_1214_v3.java",
+      "bytes": 8564,
+      "sha256": "2d5ee6195f3e080e8645e22da6f100c498809fe93eb6766ad10487d8dd326701",
+      "git_blob": "b08d1df31de850e607e52dbb19da41f59bf87a4b"
+    },
+    {
+      "path": "src/mcp/rea_ghidra_inventory_1214_v4.java",
+      "bytes": 8564,
+      "sha256": "a4d6d9d016152f292eb7f9b7f7ec038226323d73d239633a6e0beea823778c20",
+      "git_blob": "b9204d75b7c2649aadb863bb34b271e12f1b0716"
+    },
+    {
+      "path": "src/mcp/rea_ghidra_inventory_v2.java",
+      "bytes": 8542,
+      "sha256": "a4d166231a4eade27ae1e403b85718da9729c4d752822e9bf9a7ff7fe37878f4",
+      "git_blob": "97755d08a79f0b14885c8f09073df6d4e2471bb6"
+    },
+    {
+      "path": "src/mcp/rea_inline_order.rs",
+      "bytes": 3696,
+      "sha256": "67887ec3a1a1e01b7bc2d46edef35eb7f204d98c880fdd455b17bfd9b51917cb",
+      "git_blob": "af9a57347763e9bccc72a5491d9fb8d8deebf49b"
+    },
+    {
+      "path": "src/mcp/rea_javascript.rs",
+      "bytes": 11540,
+      "sha256": "9321a75f1d9bad5f96236a959f72e8f9a6a5ab624ab8850defedbc5f9a3d7484",
+      "git_blob": "708bf1cb18840215717c01fb9b718d060026b6f4"
+    },
+    {
+      "path": "src/mcp/rea_javascript_alias_tests.rs",
+      "bytes": 3105,
+      "sha256": "3201f498bc3e1567bff76e4deb1fd4f36ad5692f4c6f7282026fcf6fb52d45f3",
+      "git_blob": "340878cb92b71ca1526b2688cc91ae215cf27533"
+    },
+    {
+      "path": "src/mcp/rea_javascript_ast.rs",
+      "bytes": 26331,
+      "sha256": "c19cf768ee97e8c707821d4c6aa25f7dabaecb37464a168caefb3b6c31061b80",
+      "git_blob": "6483e8229aa56dc5046e61325c0a3901ad297479"
+    },
+    {
+      "path": "src/mcp/rea_javascript_graph.rs",
+      "bytes": 11820,
+      "sha256": "3ef2ea230bcc11049b0dd759f8cb9771e736fc62f98412cab89044cd64ea8c25",
+      "git_blob": "69d964d3796c1720f85a178b2c1ea0a8300ac61b"
+    },
+    {
+      "path": "src/mcp/rea_javascript_graph_report.rs",
+      "bytes": 9500,
+      "sha256": "31962e65a64e118c067ba2a1d973838650c56fa7ba5bab694ec66fd1651e0400",
+      "git_blob": "6d4f313e70923c213a203a9ceff15e9d25738a09"
+    },
+    {
+      "path": "src/mcp/rea_javascript_graph_tests.rs",
+      "bytes": 19012,
+      "sha256": "3454675161a4327679acd1fa75f1d294b480dbf744d290e470366455ed442957",
+      "git_blob": "4934f5221f7fdab7adc8bcb5482709bea9700dd2"
+    },
+    {
+      "path": "src/mcp/rea_javascript_graph_worker.rs",
+      "bytes": 5769,
+      "sha256": "05a0017ee5839e1ca61681b3685ef6d7735c46af4eb5e06b984bb760ac0e6c2a",
+      "git_blob": "c11e367a866bcfbc73e3427c36cf2907065651ee"
+    },
+    {
+      "path": "src/mcp/rea_javascript_tests.rs",
+      "bytes": 6971,
+      "sha256": "956d8974f746855c8c362b586e27729fa95b564101fde65001f01cbdf996e27e",
+      "git_blob": "5ab5c5670f4d1c693195816e831b534d936ce602"
+    },
+    {
+      "path": "src/mcp/rea_json_eof.rs",
+      "bytes": 16723,
+      "sha256": "f0fec6883a403eb18c9d6e75a248b4ffe0053b9bea669d7d9135fad1146d3621",
+      "git_blob": "52d08c0dfc34c6ba6758cbd8d7b7785939cf09fb"
+    },
+    {
+      "path": "src/mcp/rea_mcp_input.rs",
+      "bytes": 8588,
+      "sha256": "3400046533082a528d739401b5129b8187d887dbdba2f2bdb4c2ea89f8ad51aa",
+      "git_blob": "f78045a96aa6852211c8e858881c607180eb182d"
+    },
+    {
+      "path": "src/mcp/rea_mcp_input_tests.rs",
+      "bytes": 1882,
+      "sha256": "7d72fae612dc2ae994954637ec120faf75c88cf84224b3681d37f7d091eadc4a",
+      "git_blob": "472c9068613b2d0e0bcca1a294daf9e3b62b071b"
+    },
+    {
+      "path": "src/mcp/rea_mcp_transport.rs",
+      "bytes": 14477,
+      "sha256": "3aca3e49cb4ae779617a5439350da6304fcf275a55fb594baabf9c38f2b96862",
+      "git_blob": "c9d6c870a9f9d8e35fb7d8f8d9d77e224355ca8a"
+    },
+    {
+      "path": "src/mcp/rea_model.rs",
+      "bytes": 18594,
+      "sha256": "c7142c3ad85166e5c0a0c41213034053cc12277ffadb05ae9c4c713d77d5cf8c",
+      "git_blob": "94c50b2c813a89d5151eb399cf4e9fa6fb85df97"
+    },
+    {
+      "path": "src/mcp/rea_model_parser.rs",
+      "bytes": 24088,
+      "sha256": "ce14b24d0aa00281f241077d2bd2bc9982f7cd2deac8c7e1af6080ea724cd6fc",
+      "git_blob": "888c4e27ad58a246c5783b06e0651e5a17b05f6f"
+    },
+    {
+      "path": "src/mcp/rea_model_parser_tests.rs",
+      "bytes": 16688,
+      "sha256": "2d97b4bed49c92ddd270e06571755695c3f759320f30dead58389a9183c4be94",
+      "git_blob": "0e4ea38a3d8d34a339c40478ace22b3547ede4c0"
+    },
+    {
+      "path": "src/mcp/rea_model_session.rs",
+      "bytes": 27551,
+      "sha256": "b1b9d7dd3c64b2bffe2103c9d28c1eaf349a26527b7d457f11fd09fbc348e095",
+      "git_blob": "3a2128513510f1c01ddf2c18d1d62106241a2186"
+    },
+    {
+      "path": "src/mcp/rea_model_session_index.rs",
+      "bytes": 9365,
+      "sha256": "78949494daf1b69c972cadc296ff232ca2d085cbb46016482d04e152af32ed9b",
+      "git_blob": "567639840301cf6b0d3ce947b48d16a5eeb312b2"
+    },
+    {
+      "path": "src/mcp/rea_model_session_store.rs",
+      "bytes": 9810,
+      "sha256": "cca81c873da87e10fe5dcb2125b2e5e545d0444d6346e51e279d3485f41e43b6",
+      "git_blob": "9c2ac174ec79bc1d2d37c32fa4b635b6f52b7926"
+    },
+    {
+      "path": "src/mcp/rea_model_session_tests.rs",
+      "bytes": 30968,
+      "sha256": "4446044d54971fe16dde8c961c3aa1ee9306dea732350ba714f3bd978c3383a2",
+      "git_blob": "e22a50afb9c117680faa6a11963005c51814caf5"
+    },
+    {
+      "path": "src/mcp/rea_model_tests.rs",
+      "bytes": 6804,
+      "sha256": "035168a263cd774094e7b90b080c06080afc5867f955269d91382017f9d4110b",
+      "git_blob": "3ce9d5eb26124d963d6443d1e1bd06d626de992a"
+    },
+    {
+      "path": "src/mcp/rea_model_worker.rs",
+      "bytes": 5399,
+      "sha256": "eab6000c409775ed4f63b423463fb81013dbfd69911f2cb9b8c1f4315aa5fcee",
+      "git_blob": "79cbf4c48dd063b92b17d7b47e775614cba031e9"
+    },
+    {
+      "path": "src/mcp/rea_overflow_order.rs",
+      "bytes": 5811,
+      "sha256": "b21a79af1c72018f5c37a258b3215c8a00cc528249db13b86166f68fcecab016",
+      "git_blob": "65bfac1310b5196c0a8936ef9a9fb3a0498610ba"
+    },
+    {
+      "path": "src/mcp/rea_provider.rs",
+      "bytes": 25535,
+      "sha256": "c3a440361c7bcc45b6ea8673f4fb0a8988cd524bcac2530d64597660bbe1a7aa",
+      "git_blob": "8e3f9b19321a2d26c7a6469debb2f28becdaf70d"
+    },
+    {
+      "path": "src/mcp/rea_provider_tests.rs",
+      "bytes": 39504,
+      "sha256": "6761c99a8001343f0ce63a78f2c79b5a5997955e3f92c1871ba5f6a168ceb8bb",
+      "git_blob": "b3340d8ec88fb31d78549fec54ca3242b857151c"
+    },
+    {
+      "path": "src/mcp/rea_recorded_core_budget.rs",
+      "bytes": 4502,
+      "sha256": "c007c6bc7377da99aca0054d744cec104b8d466e0c84d60b83525e5e7e3b1271",
+      "git_blob": "9f5819079f7823613a3e2260564c77c79f2ec95f"
+    },
+    {
+      "path": "src/mcp/rea_recorded_core_layout.rs",
+      "bytes": 4111,
+      "sha256": "8599656a07c9339f5b1af61daa33b39d41f559cbc766fa04f6ccc562d08f82cd",
+      "git_blob": "bbd92681adccf5357b81c86b7eeb1681775d1dca"
+    },
+    {
+      "path": "src/mcp/rea_recorded_core_parser.rs",
+      "bytes": 15600,
+      "sha256": "bdb49c6874d09c0e9bc6524c93c022eba5b19f532271474a654c06be0aedbbf7",
+      "git_blob": "020e2e5a30a2232755a0e53ca23e203e423eba9e"
+    },
+    {
+      "path": "src/mcp/rea_recorded_core_parser_tests.rs",
+      "bytes": 25904,
+      "sha256": "f0a2fd31ea617efcd50e071a272dcfb7e9051f44143313111c69fa9b9799c9af",
+      "git_blob": "c6864fa266cd547e04ed6bef1280291f9667f228"
+    },
+    {
+      "path": "src/mcp/rea_recorded_core_sections.rs",
+      "bytes": 12726,
+      "sha256": "db898c0c76dc4bb0a0ebb8c21995895e2fbafe33548fc6d7e05a2a1bec8dde95",
+      "git_blob": "e1282666dda5c56885c318df205da3eaa75b8fcd"
+    },
+    {
+      "path": "src/mcp/rea_recorded_core_worker.rs",
+      "bytes": 13896,
+      "sha256": "e5dc24817d53dc5026d5d362e67cf64d60a842127cddd57f5dc98d89ed178e8e",
+      "git_blob": "cd2aad97a30c0097b35562aa3871bdfcc287fc64"
+    },
+    {
+      "path": "src/mcp/rea_recorded_core_worker_tests.rs",
+      "bytes": 10884,
+      "sha256": "a61b3040f7f8c6161788802b79861811af4b247aa4ecc2369daab93f73729e55",
+      "git_blob": "431ec3b0a77c096bb0f8ba85c8856918d4483059"
+    },
+    {
+      "path": "src/mcp/rea_residual_unknown.rs",
+      "bytes": 21107,
+      "sha256": "04354d3697a95ed6fc02b51d795227921efbd847feb51b955d950394b591f1b3",
+      "git_blob": "fd30008970d75e4a144b916161a7f4965546f3e0"
+    },
+    {
+      "path": "src/mcp/rea_residual_unknown_tests.rs",
+      "bytes": 3052,
+      "sha256": "5851ec6ca13df9ede3f868eef2b744ed85898b4d85a2686ef3bff861ca770816",
+      "git_blob": "f0eeddcf66c2f4cf9ae58c44d5fb0f4c75d6245e"
+    },
+    {
+      "path": "src/mcp/rea_response_encoding.rs",
+      "bytes": 22496,
+      "sha256": "b3761fc1e6ba87ced2e49fc7a077e8437d3b97b0f66f0bdf6260f351557a5531",
+      "git_blob": "c34309cdbf2be46fbc896649bc2ce18786daec82"
+    },
+    {
+      "path": "src/mcp/rea_response_order.rs",
+      "bytes": 22583,
+      "sha256": "d92259030202dd3df3cfe4ebb616f9ef94235946c481cd810e3e8abf178e9e08",
+      "git_blob": "138d9881e8182084bfb023737217fe952f5c43c4"
+    },
+    {
+      "path": "src/mcp/rea_seccomp.rs",
+      "bytes": 4624,
+      "sha256": "d789cc3c4846fc7f35b7d72ffb7d0780a8a02c3b5dd93ad056fbd9e6ed3e1c0b",
+      "git_blob": "0270e113ade9fb5629a96401d5c4024868ae3cfd"
+    },
+    {
+      "path": "src/mcp/rea_source_map.rs",
+      "bytes": 7179,
+      "sha256": "5818f53fca5b4a8a85c844dea7377c26198a66b6e1809f26e88e8cc078f102e0",
+      "git_blob": "eb164f28b20d1890ecfd6f880dfc58127da3a981"
+    },
+    {
+      "path": "src/mcp/rea_source_map_content.rs",
+      "bytes": 3350,
+      "sha256": "1b1e3e62002a5c1b13b9df3735f0261c163994b4f3a78a3c2ab4fcb88c9027fb",
+      "git_blob": "155ab996ff6d1c3ad3fe31d03743972e9ee669b8"
+    },
+    {
+      "path": "src/mcp/rea_source_map_content_tests.rs",
+      "bytes": 3681,
+      "sha256": "7fc8de0771c38172947737298c4e903db0b98a3b4fda9a9c42963487f5cb83b5",
+      "git_blob": "519fabffb60cc273060984d86393175905260304"
+    },
+    {
+      "path": "src/mcp/rea_source_map_parser.rs",
+      "bytes": 17915,
+      "sha256": "201ac0637581eddad3a34af444279ce73febf5dad1d29cad28ae92d556cc8cef",
+      "git_blob": "8821d7757a9bff58f4b0d69b6517d7ba5b0db5b8"
+    },
+    {
+      "path": "src/mcp/rea_source_map_tests.rs",
+      "bytes": 19161,
+      "sha256": "a27d0a67503ce25d221181a359aaeb8e5b197fb59ec1acad469af28b0c5982ef",
+      "git_blob": "4cb27ccc059f82e5a360d4be4ee0015d55fc86a1"
+    },
+    {
+      "path": "src/mcp/rea_source_map_worker.rs",
+      "bytes": 5766,
+      "sha256": "75087faa8d5ccc6aa288243ec68b843b2ecd0204f645e631964dd2c149ddf3b8",
+      "git_blob": "fcb6d6dbda2dc3ad8486955c6bab9be91950cbe2"
+    },
+    {
+      "path": "src/mcp/rea_static.rs",
+      "bytes": 15283,
+      "sha256": "008b6f1ba87265b67247fb1c7070473fe49c82c29d79294a266bbe3d951ed71d",
+      "git_blob": "1d83ae7d73bf34897eabf011b80fd22e34c72c53"
+    },
+    {
+      "path": "src/mcp/rea_static_summary.rs",
+      "bytes": 11315,
+      "sha256": "aba1cdf60506e607f7c9345f508ecb9c989460163f5f39df68e1a91a72217528",
+      "git_blob": "30b8295efa3539d2f70fac54e55d21416e5420ab"
+    },
+    {
+      "path": "src/mcp/rea_static_summary_tests.rs",
+      "bytes": 8668,
+      "sha256": "de2770f4ce840a20ba116e191dd7354eca842260c3cd0d03ae16f3227ff270e1",
+      "git_blob": "d742109e5ed03ab1ec944db64f9005af53cbfb4c"
+    },
+    {
+      "path": "src/mcp/rea_store.rs",
+      "bytes": 19729,
+      "sha256": "83144f0fce1671aef5e02c9567b87544f85f0affb86f3be6b89a35179f33f658",
+      "git_blob": "604f5c69ba796d3fd3a36b3adf143b5902984323"
+    },
+    {
+      "path": "src/mcp/rea_store_tests.rs",
+      "bytes": 21228,
+      "sha256": "b686565d1d54cedb63f8dd5535dbcce383a88814aaa2d3114bbd77aa2c7a279f",
+      "git_blob": "644f7be2df3ed93e98e9994522f80afa503d6639"
+    },
+    {
+      "path": "src/mcp/rea_structured_wire.rs",
+      "bytes": 9469,
+      "sha256": "cae260bb5c7d978283d67417a147950c6a9b334413a07fc7561e1b7b2b915a60",
+      "git_blob": "a20194ea5c826b208b12cf90195b20b365e965a4"
+    },
+    {
+      "path": "src/mcp/rea_tests.rs",
+      "bytes": 11692,
+      "sha256": "8df6cf043fd92e1166d9103cd31b0fc9b3c7712ce560902b31267a049f3fcd07",
+      "git_blob": "883769f6876444c5117aad696593cf6916ea7b08"
+    },
+    {
+      "path": "src/mcp/rea_web.rs",
+      "bytes": 7455,
+      "sha256": "1cc32cd7398b49fd5f94f76f6e9025550b2be733d5e4d14f02f155553f46106c",
+      "git_blob": "b38acf9bc64184698a39313b9062f7fbaab9cb7f"
+    },
+    {
+      "path": "src/mcp/rea_web_parser.rs",
+      "bytes": 13774,
+      "sha256": "eaf78393f1d59d729a6853a8bf551f718416cc2ea544ad36a17be4327246e60e",
+      "git_blob": "d52646b30b41b538867cb157affce057167919db"
+    },
+    {
+      "path": "src/mcp/rea_web_tests.rs",
+      "bytes": 11745,
+      "sha256": "0c94b2ac6b38d8f7ef79a0aed58fed8538ecca28365d9d2f3a98f1d90e21e355",
+      "git_blob": "636b96ed0be848091392c96b587c626fb081171f"
+    },
+    {
+      "path": "src/mcp/rea_worker.rs",
+      "bytes": 10701,
+      "sha256": "28ccab3ea5b1be540c6d4726b1fe1c250ef8c36062d67cb8e50917f11b49a221",
+      "git_blob": "05a70969ee8161adc085db07750b25e60a6b7fb3"
+    },
+    {
+      "path": "src/mcp/runtime/caller_scope.rs",
+      "bytes": 8967,
+      "sha256": "1db8a3f4235339d8a7aef6e247ddc8f42f4791a26efe4dd298490421b8ca1d9a",
+      "git_blob": "ea360b7627695d212fd4fbe9f7e71d1dc8858591"
+    },
+    {
+      "path": "src/mcp/runtime/jobs.rs",
+      "bytes": 181657,
+      "sha256": "7227e3f3fa36ee4069e2ddd5d1afe7185f0a8baa14bcd8881d955c0f577975d4",
+      "git_blob": "05f598eed1daafb97486f55af255f1f643659148"
+    },
+    {
+      "path": "src/mcp/runtime/request_results.rs",
+      "bytes": 50098,
+      "sha256": "8c5014cdf37bd1323384eb92f9a1183c7839b5f6f4aad5fd379e9637d568199a",
+      "git_blob": "a1c9874675a89a3cef3b5d29bc49924bc5f5fe55"
+    },
+    {
+      "path": "src/mcp/server.rs",
+      "bytes": 198546,
+      "sha256": "6a1af4e74de925a072ab6138df832af24241e9ddb9a620f6f8fb7ccaca1ee3e4",
+      "git_blob": "be40111dc7b499b3960b27a1fe48c3ec8f8ff14e"
+    },
+    {
+      "path": "src/mcp/server_tests.rs",
+      "bytes": 50958,
+      "sha256": "c9e68a35309cc5718fda527b8cfa37a88bd6fc7e13b1cfa09ccf29713873c548",
+      "git_blob": "c739eee15fcdb2c051ef66f82c0e6be921cbf482"
+    },
+    {
+      "path": "src/native_observation.rs",
+      "bytes": 10386,
+      "sha256": "a64c16b0555df11e2443081c6bf3e5e7b428d06067d714f270ecf081416d8bb7",
+      "git_blob": "2851c4327d37128b9a02475ea9de3b2cdaed67c4"
+    },
+    {
+      "path": "src/native_observation_wire.rs",
+      "bytes": 7710,
+      "sha256": "6fe1fbd26161f50bfae989c9f0d42713f311650a806eae348a230a4cc05d38c8",
+      "git_blob": "7c63ebc2564a31a013e7692c06147712a9f81c91"
+    },
+    {
+      "path": "src/native_scratch_tests.rs",
+      "bytes": 2825,
+      "sha256": "bdf8936779d54de11035565b6d6a23c42f9bda3c09e2d105da3ece080b9aa09d",
+      "git_blob": "1a5de33e938f5e764d11a3efbaf7f3840cf7ed93"
+    },
+    {
+      "path": "tests/fixtures/rea_apk_signature/provenance.json",
+      "bytes": 30900,
+      "sha256": "27195ce15de42db27d7b2fc6d29310729ac9c663f290f693b0cf777c9e79c50f",
+      "git_blob": "7a9f3d820f3863dd99dc3d16f91c3d3f78cdfc80"
+    },
+    {
+      "path": "tests/fixtures/rea_browser_env_observer.c",
+      "bytes": 6070,
+      "sha256": "87d9ed9110936af7aec8261357373786dad69cbc737f41a9e964f3bc4cfbd902",
+      "git_blob": "6340522bcd2ba924bd0c45f64aeffdbad53dca64"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_checkpoint/producer-run.stdout",
+      "bytes": 2234,
+      "sha256": "a64066ec86aa2dbc53fd0e737339ec4817b06c5efb01128acd4477fa7176b9ba",
+      "git_blob": "305454f50b7080b2b73e48650429b08eefa86927"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_checkpoint/provenance.json",
+      "bytes": 4232,
+      "sha256": "014f9a45c6108cdfe72487c56fee93cec411f6bb19cbdd585ffe6f71e93e0e1d",
+      "git_blob": "21768a2aee1b5d06ca37f284cb146b733b283cfa"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_checkpoint/unknown-verified.json",
+      "bytes": 5831,
+      "sha256": "97e4e75d4e56c9c7eca22c91a0b0309be475141d22724027e96b3f1049c96215",
+      "git_blob": "50ca63a3b6644dc99089871706cb9ba64710e104"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_checkpoint/upgrade-public-order/call-003-cold-complete.json",
+      "bytes": 54507,
+      "sha256": "2731674c30c89cc91124430db061599626410a23562faa0820ba36694a89fc71",
+      "git_blob": "5b53484dcf6efc17c8236cd215109f13ced73fb8"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_checkpoint/upgrade-public-order/call-026-unknown-verified-complete.json",
+      "bytes": 55178,
+      "sha256": "e6420a795dd15d1a44437dd4d540b008195bd603089839f779ecf100d011ca18",
+      "git_blob": "08a02f5378942217dffd1361035964a180e25216"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_checkpoint/upgrade-public-order/native-b2-apk-summary.result.json",
+      "bytes": 13705,
+      "sha256": "33ab788f423ae21e971a52d755b78f6dfcea05718fe261d5a5ab0c61d475a72f",
+      "git_blob": "01159b54ba842c41fd1d25e0ccaf2ee2391e20b6"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_checkpoint/upgrade-public-order/native-c25-cold-empty.http",
+      "bytes": 463,
+      "sha256": "2dc55a72fe08fac6240439cab6c7119be1252025b8d09ff7a8648f82a104593f",
+      "git_blob": "1cfb6068e107c92625b7a80b73097f57400c1af8"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_checkpoint/upgrade-public-order/provenance.json",
+      "bytes": 4962,
+      "sha256": "d94a30dabe7da2c4bd74f8edb28081d7d3898c6580c7dbc62e97968870406d0a",
+      "git_blob": "22d97f993eba7120a543ec946c9c18409cd117c6"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_checkpoint/upgrade-public-order/wire-0055-sent.json.gz",
+      "bytes": 110,
+      "sha256": "cd4c4c5eb273be358d625bcc3d8a4a867aff46816d0c2764e024c88305e30f84",
+      "git_blob": "32bd079ba0c98cd6682255f00cb1abda1cd1c16b"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_checkpoint/upgrade-public-order/wire-0056-received.json.gz",
+      "bytes": 1915,
+      "sha256": "63a215e60664c2f818fcba90d72ee9a8e49b19e36c561076cc1e83de71cb1570",
+      "git_blob": "4c2851afd506e45882f15ccfa2b64271485d33cf"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_checkpoint/upgrade-public-order/wire.jsonl",
+      "bytes": 47737,
+      "sha256": "dc95e62a9008731bae830389ef0470e95edfbffbe10ff973c0efc76af8b4657d",
+      "git_blob": "68bdd2eab962b5ef6a064feb9d932217beb42d21"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_file/import-error-text-original-118-rea-6_8_0-679ccf.json",
+      "bytes": 167169,
+      "sha256": "d15eb3fcc59d06c47e06f8efcc92978a7ef29aa679f808dda005fa078c434317",
+      "git_blob": "ca5e7d9dae6a5c79542f5266dad20bc5724fe5c8"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_file/import-error-text-original-rea-6_8_0-679ccf.json",
+      "bytes": 26600,
+      "sha256": "b74ccf73b6399eaa757514d8eed343a251a60ea11855f30deebb554d581e4d23",
+      "git_blob": "4caa481df752846aee8c90ec1db25edfe244a830"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_file/json-corpus-v1.json",
+      "bytes": 40035,
+      "sha256": "289d512884e2ee47fa784ad6f70d76813da1e2f54b84a9b35522320b63f0b4fb",
+      "git_blob": "6d34d24f4e5ba3b875e6f145d85b032c8f8b27a1"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_file/overflow-error-text-original-rea-6_8_0-679ccf.json",
+      "bytes": 76887,
+      "sha256": "2da4d1780865ac45738d1fa97d4869b02f02663f1951cb12e9c87127c6333442",
+      "git_blob": "618363931a630e9a5d44d1b067bfb67f4542728a"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_file/partial-unicode-node22-679ccf-raw.json",
+      "bytes": 7356,
+      "sha256": "c4a1fd20b0a73e01242cb6058f08111815153ef01c7c917b23661dc1b7850111",
+      "git_blob": "2a21b34b0d63ca43c459742b1b496006e8da7e8d"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_file/partial-unicode-node22-679ccf-receipt.json",
+      "bytes": 1892,
+      "sha256": "e16fab4450664ca958c9f4db133e39215d4d0da32b034c514ab848f8556d062b",
+      "git_blob": "e3098f637a5e0a265de5821f0c9ef8aa60d3741d"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_file/syntax-node22-679ccf-raw.json",
+      "bytes": 8435,
+      "sha256": "e7b9e4700f0f501e92a11cabdf732caad5d37f6341b1988b4dc80974ea4b0cd8",
+      "git_blob": "990d7be01da320aec7776d980f08d274974e8e46"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_file/syntax-node22-boundaries-679ccf-raw.json",
+      "bytes": 6315,
+      "sha256": "fa7d1a353d457b379589133274664c37119a912604dc1091740be8c236dedec7",
+      "git_blob": "93e1762a58c0d3d6b1c33bd4c7175923be6da180"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_file/syntax-reference-679ccf.json",
+      "bytes": 26170,
+      "sha256": "4e1559cc9656af599dc5e02707cef17bf5faa943d348136d6108395abd5527c7",
+      "git_blob": "6cb785d3b6bf3f93402496c3e19f862116a6cb3d"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_file/syntax-reference-r1.json",
+      "bytes": 39547,
+      "sha256": "82481a2ec3c3b74202f6d7c4fb2ac83dd87dc70d831a7840a0f4a226847dbc08",
+      "git_blob": "daf123f7799ab6ff7a91caa48bb050c42db27e25"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_import_errors.json",
+      "bytes": 72219,
+      "sha256": "7ca33cad4794963b2b048a92c34b71c179c5a3ac02a136849b1518e35f90a984",
+      "git_blob": "82bee6198fe8ad5da39c736515f3b8b0ac5f485f"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_root_string/node-probe.js",
+      "bytes": 969,
+      "sha256": "6ff57ad93a277b850a1c27935c9d02dbe4b7b0096414c76de455e23a553bb58a",
+      "git_blob": "72d22603bfa520700f43303912cf9962d1111f01"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_root_string/node-probe.stdout",
+      "bytes": 2529,
+      "sha256": "05bd4b43034a51666a6954a900150a2184946aab5b1b4657638eed26775808a0",
+      "git_blob": "49d06989b086176cb7af0ea72c1df78557fbb850"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_root_string/original-116-valid-json-control-12.json",
+      "bytes": 5782,
+      "sha256": "67aafb48282c3b8e538f05d58fa5f2dc5b137ab5faf746807d445068051362a0",
+      "git_blob": "43babe4b3beaa227c4c000ccca9d57f3446534cf"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_root_string/original-controls.json",
+      "bytes": 44099,
+      "sha256": "53fa6eace4cc9e9d8870e81f7c68f0eb382d9a42db17c97d18b97e090658acce",
+      "git_blob": "173d8e730e27d65af7c11f03be241aa27236532b"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_root_string/producer-r2.py",
+      "bytes": 9205,
+      "sha256": "7133ec323f7c21159f2de46e664f05129796ad335cc9e47b111f0d958921688e",
+      "git_blob": "543950de1e9d5775166744edd7c1e0957fa3a8d9"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_root_string/producer-run.stdout",
+      "bytes": 932,
+      "sha256": "a051657002c62ada20dff88912f66a6519e982908653ec526e0a74d049c7db10",
+      "git_blob": "0636caed2b5bd17b23267c3e5dd1b79a1fa23566"
+    },
+    {
+      "path": "tests/fixtures/rea_evidence_root_string/provenance.json",
+      "bytes": 10318,
+      "sha256": "afcbf591ceb8214025d18ec6570b8c0cd51ed6b402fbd0dd3705a4bf27bf70d5",
+      "git_blob": "0d98e9445ab3ab691bb54c0b18b69b2410ef05b3"
+    },
+    {
+      "path": "tests/fixtures/rea_ghidra_instructions/contract-window.json",
+      "bytes": 3598,
+      "sha256": "ccb526d8f83921589d14ef9e2ed5fa8c267ece25e389d5f62040cf6774c775e8",
+      "git_blob": "f5cab55d91728dcaf7ed85f02e032fd1249fef7f"
+    },
+    {
+      "path": "tests/fixtures/rea_ghidra_instructions/owned-instructions.S",
+      "bytes": 993,
+      "sha256": "c369c73667e23f03246dd7bf8dd31e13affffd234cbc9d83121c202f13aee5b6",
+      "git_blob": "313ebe2950d697cc4f612530dd3acb1e5782f932"
+    },
+    {
+      "path": "tests/fixtures/rea_javascript/alias-order-original-6.8.0.json",
+      "bytes": 14025,
+      "sha256": "e31deb92c3999a175ef1992ec749513b082c9863691e049b7e25060151610128",
+      "git_blob": "202ceafa2215d881489833b6c908efedf8cf28f5"
+    },
+    {
+      "path": "tests/fixtures/rea_javascript/barrel.ts",
+      "bytes": 102,
+      "sha256": "933a189fe15fd89dd2da2c8e545493a08ef90915eb4ae7b7f74341a1b9203a33",
+      "git_blob": "6f53e1e1486e078597744f41f813d55cf6d6fbdc"
+    },
+    {
+      "path": "tests/fixtures/rea_javascript/dynamic.ts",
+      "bytes": 370,
+      "sha256": "dd13687452aec4af7509e58704d03fafbc605bd9dccadca1cbb73dc13d99aa89",
+      "git_blob": "6a92febd919ae6b41b903c84f2634be401168cba"
+    },
+    {
+      "path": "tests/fixtures/rea_javascript/main.ts",
+      "bytes": 671,
+      "sha256": "b234b10d31dd5ca6e05f29c72e59f7376dbcf826a0a80af27aa784c63c4bfe84",
+      "git_blob": "f1dd786baddd5005d2673ce0b56a0b6f433687ad"
+    },
+    {
+      "path": "tests/fixtures/rea_javascript/manifest.json",
+      "bytes": 819,
+      "sha256": "54e9c5300b83041ab4debcbfd581575c03cfa639794a20b93df304c7c47743e4",
+      "git_blob": "55d21fca9530f2b6981566784e0f2ee670e83422"
+    },
+    {
+      "path": "tests/fixtures/rea_javascript/manual-golden.json",
+      "bytes": 1032,
+      "sha256": "d6ec76c812c7cd91305bb9815cf9ca79e8859f51df14cd506e152ced1afcd015",
+      "git_blob": "7b57e9a1e6d4ae077c91e604ead9ed5e3de90396"
+    },
+    {
+      "path": "tests/fixtures/rea_javascript/package.json",
+      "bytes": 281,
+      "sha256": "95036b0ee2ad78dc33940577dda995057e63ce73a14ca98b51d4942ab5560dd6",
+      "git_blob": "2f7499bbbd6e695140cbfb6987dd22a4e4bd1517"
+    },
+    {
+      "path": "tests/fixtures/rea_javascript/preload-original-rea-6_8_0-679ccf.json",
+      "bytes": 7833,
+      "sha256": "b1640feec76ac2ad11c08b469c103af382b4e4c99a63058dd35db16cc8256509",
+      "git_blob": "a04fe920392288723a13b879a12771abb7cd32bb"
+    },
+    {
+      "path": "tests/fixtures/rea_javascript/preload.cjs",
+      "bytes": 578,
+      "sha256": "ec12c2121240c0c303c47c03eb59ce99426c2a80cf0a48f8979309a315278b44",
+      "git_blob": "0274cd59cb69dd3bbff3ea4e2be547de59614262"
+    },
+    {
+      "path": "tests/fixtures/rea_javascript/reference.json",
+      "bytes": 46487,
+      "sha256": "355ac456b38f1995b462a56c620f1dffb801f93f857439f1d73b4568825cebab",
+      "git_blob": "133c1896445c70ef154d6ec3dd5b602f17dde5cf"
+    },
+    {
+      "path": "tests/fixtures/rea_javascript/renderer.tsx",
+      "bytes": 353,
+      "sha256": "5681ef03a71a5b6fa8bd1a2ffbaef49a29b4ee03d325822a2f61f292104ead04",
+      "git_blob": "e0a6509b2bb8763f0a4ad1e64785849577425ff6"
+    },
+    {
+      "path": "tests/fixtures/rea_javascript/shadowing.cjs",
+      "bytes": 439,
+      "sha256": "078d558eea51cddace73be0f349f9c139b9234cf2227da06922ae49fbfda56aa",
+      "git_blob": "d6698ddbdb2f275784c458d593607ca6beacbbdb"
+    },
+    {
+      "path": "tests/fixtures/rea_javascript/types.ts",
+      "bytes": 84,
+      "sha256": "836c0cbb42aca6af5c5d75ed0df1c31a665aa5799d625309538eaa10f0d9ece8",
+      "git_blob": "d8b81438c7324c6ed94d29efeb9bf0ffe9c7ddcd"
+    },
+    {
+      "path": "tests/fixtures/rea_javascript/util.js",
+      "bytes": 92,
+      "sha256": "92f9be1410544b52e185c7d7945b645c0a1efe31a89886e3e53de3e530b91cf7",
+      "git_blob": "4f92ed883b51b03003c03986f703ac0455474e9a"
+    },
+    {
+      "path": "tests/fixtures/rea_recorded_core/dynamic-sections-rea-6.8.0.json",
+      "bytes": 70934,
+      "sha256": "c44df75dc8d80ffcdf49791d371600ab172849c30abb33194bbd8a234117f111",
+      "git_blob": "b25243ae9cc0e318f8af548cdbfbde49a8832058"
+    },
+    {
+      "path": "tests/fixtures/rea_source_map/content-position-rea-6_8_0.json",
+      "bytes": 387197,
+      "sha256": "d7759254c1fa7732aed2cce36b118dd36bc14f2616e6756afdf10fa4192c72b1",
+      "git_blob": "62d403afe7e4a37397c931c8568d9904e2146c4a"
+    },
+    {
+      "path": "tests/fixtures/rea_source_map/content-position-rea-6_8_0.provenance.json",
+      "bytes": 8995,
+      "sha256": "55af62f87fe4acabfc748cadde6c37662fc5ebade067dc3642ba97cc1d8872d7",
+      "git_blob": "4cf7e787f5af693b3a9f7f125427848b1394aebe"
+    },
+    {
+      "path": "tests/rea_apk_signature_mcp.py",
+      "bytes": 18308,
+      "sha256": "633dd05e70696b5082f6d5f092e02a56f50ed5d43d7faf8b4ba64ff4105b1bbf",
+      "git_blob": "70156dbbf535413ea156d49c369e378c2d72aefc"
+    },
+    {
+      "path": "tests/rea_application_external.rs",
+      "bytes": 6851,
+      "sha256": "a82a41e04779f33fd60349b1c716096265aa48d42d3b0a331eeb4df6f1cd257a",
+      "git_blob": "2da84a6a378d4792b8699cd87c6b18ea49733b11"
+    },
+    {
+      "path": "tests/rea_artifact_zip_worker.rs",
+      "bytes": 2878,
+      "sha256": "d6844b13dfb83202c6f87324add7d48dba89acbf48d1d201113f97da3d8a89fc",
+      "git_blob": "3826ef7f527692151d8a47df887402a8a2b79877"
+    },
+    {
+      "path": "tests/rea_asar_external.rs",
+      "bytes": 10667,
+      "sha256": "1185c41d53113140717a21af63bc6a72c616c28c1ac6334dce0023be8254a439",
+      "git_blob": "29a5bc662f537f76ce1145900dad81b85d5d006c"
+    },
+    {
+      "path": "tests/rea_asar_qualification.py",
+      "bytes": 21366,
+      "sha256": "ab316b0e3d91312e38e13d388b1bdc52ff5005ba1a9728683e10cb3318c71f1b",
+      "git_blob": "f113065c431b1e079137a01225e4d7016ec6286c"
+    },
+    {
+      "path": "tests/rea_browser_capture_tests.py",
+      "bytes": 24753,
+      "sha256": "8efa3aa1da2e257a7275f354bcaa22ad65d6e53dcab2dac5907b767ec6f3699f",
+      "git_blob": "9e6aed6b430f071334d7e56b5d1b9b2a8210b157"
+    },
+    {
+      "path": "tests/rea_browser_deadline_external.py",
+      "bytes": 11840,
+      "sha256": "acd355c41cc0c60fb4a55e46427394603e8f7d2e1f113df06bde9190a235b4f8",
+      "git_blob": "99c462423bce549f1685e01c588164e99146d55e"
+    },
+    {
+      "path": "tests/rea_browser_environment.py",
+      "bytes": 10961,
+      "sha256": "2b67b11e81f0a57e6a0acdbbecf63a980011111c67dd45190776ffa5ba0a5b50",
+      "git_blob": "6b92a3915bd9d33665725d681230031c4673db25"
+    },
+    {
+      "path": "tests/rea_browser_external.py",
+      "bytes": 35798,
+      "sha256": "108b7a0ee5cfeeb4ee28100109ef9e3d7d4c117f733796ca43c41d60f4e0d08d",
+      "git_blob": "39515b7e967c25b160920369562ecfecf3bb745a"
+    },
+    {
+      "path": "tests/rea_browser_native_differential.py",
+      "bytes": 23414,
+      "sha256": "c8afe9428510c347f7e62e4710fe5d46a22117a3c52dd5ec09ae8b9a50b50c24",
+      "git_blob": "a494cfefb665afb021b4ae67ad34fa83d2a7c681"
+    },
+    {
+      "path": "tests/rea_elf_evidence_family_evidence_tests.py",
+      "bytes": 28643,
+      "sha256": "149243571ed67b2c9dd369c6cf6896d7dbb5b41a78f9e5b461593e5db0b56e4d",
+      "git_blob": "2466ac094419040e9edb4e1346cb79190e850bde"
+    },
+    {
+      "path": "tests/rea_elf_evidence_family_qualification_tests.py",
+      "bytes": 7801,
+      "sha256": "5d279bc2c7a5b79d8dccf28bdeb6633425e825feb4cd222e8406f3c9359b256f",
+      "git_blob": "e1e42596d2320fb1b6e1fd6c403f6a406fc1248a"
+    },
+    {
+      "path": "tests/rea_engine_cleanup_assertions.py",
+      "bytes": 7033,
+      "sha256": "fd5d02dbf8abc5d476d3abd0b9236db1127e2686a1aeb21f3e6c403a2ee20601",
+      "git_blob": "5b66d677243006760a6f678e5a2cf4fbbf5f9b35"
+    },
+    {
+      "path": "tests/rea_engine_owner_tests.py",
+      "bytes": 9966,
+      "sha256": "5b4db0b1e8856d2be77c08bd4edba696113c31bf78a75481c61e4219c5265d82",
+      "git_blob": "81fbb1c5956eb89ad549dfaac780f2e8621f84c5"
+    },
+    {
+      "path": "tests/rea_evidence_checkpoint_external.rs",
+      "bytes": 1087,
+      "sha256": "0d41b92d6c0baace89f62fa358dc306451c4c70da4f2d59951f7e6a50cf8eace",
+      "git_blob": "d59dc74a2746281efa4d852fc402ef88a5a01e57"
+    },
+    {
+      "path": "tests/rea_evidence_checkpoint_http.py",
+      "bytes": 13202,
+      "sha256": "5d159a3c1c8b2c296e9c5d221990c99f5b0a50045405361d03fdb80d8561c269",
+      "git_blob": "8422cf371e63f67bc7aeabe2351d15afe2450d5f"
+    },
+    {
+      "path": "tests/rea_evidence_checkpoint_upgrade_tests.py",
+      "bytes": 25502,
+      "sha256": "1b070b2480276f9b9beb4cf11394cbf019b9d04afc6c5978aaf5ee6239cc30e0",
+      "git_blob": "9e0002984aed764d3d0e28b70f6fcf34e8afb532"
+    },
+    {
+      "path": "tests/rea_evidence_import_qualification_tests.py",
+      "bytes": 5019,
+      "sha256": "4f4d31f84cdaec6aa2359200ddbd2deca7c8f3085dcc76e174f733f2301b7cb5",
+      "git_blob": "9a87ec95dcbcee4f91dba5b71f72931473b67029"
+    },
+    {
+      "path": "tests/rea_ghidra_analysis_external.py",
+      "bytes": 52547,
+      "sha256": "81bee053a5469a54f7962e69adf76a878f8d0608f41ec527b418165aa78abadf",
+      "git_blob": "c686b1ce0f9cb19ad6ec2e2e649309f6b7258fca"
+    },
+    {
+      "path": "tests/rea_ghidra_external.py",
+      "bytes": 13337,
+      "sha256": "62821709797e3a245e02504a2c2e51a6186fcc99cff982de4fee9add36618b46",
+      "git_blob": "ec283ca252844cfaafeec267c702327edb8bfdf5"
+    },
+    {
+      "path": "tests/rea_ghidra_instructions_contract.mjs",
+      "bytes": 6569,
+      "sha256": "2fb03a5568ce927a1ff171f0b4d970c7114afca8341cff6ff87ac15313135565",
+      "git_blob": "bb0d2e3297f3ce9bd31c77da626f64fbc3c2df83"
+    },
+    {
+      "path": "tests/rea_ghidra_v4_api.py",
+      "bytes": 15284,
+      "sha256": "5025552272c37049f51831b17ffd90f3ad5b6d783dd6b741bb3544f5cb33d104",
+      "git_blob": "1e8bb7a5496625cd8ad5277cff03c56d1c180fcf"
+    },
+    {
+      "path": "tests/rea_java_external.py",
+      "bytes": 17490,
+      "sha256": "42011fb7685208659f89603aa382a263c4145abe4c7847d6c102a7bb567a1f60",
+      "git_blob": "791c101d885008cf2fe450f632395c825a6eec2f"
+    },
+    {
+      "path": "tests/rea_javascript_cancellation_external.py",
+      "bytes": 25130,
+      "sha256": "7c7e504f2227846d6434ba1306454455aea1c3178799def379e5c37f1f54735d",
+      "git_blob": "2c6164c5a66e09bd2132fc6936af0bd76ea36a86"
+    },
+    {
+      "path": "tests/rea_javascript_graph_external.rs",
+      "bytes": 13091,
+      "sha256": "21a7d901eee043331f85e4a9906b10ecd98f01eeb99417dac74c73374bbb0b53",
+      "git_blob": "695fa542454ce888fb27ce831f64409ce3f43f27"
+    },
+    {
+      "path": "tests/rea_mcp_external.rs",
+      "bytes": 12055,
+      "sha256": "c819f3ebc34af368a9351c7393455e483b02e6fc9f0f98877befc2a707aac90c",
+      "git_blob": "5e319078eef932237a10699bf677e6db2ccce6fb"
+    },
+    {
+      "path": "tests/rea_model_session_http.py",
+      "bytes": 9988,
+      "sha256": "b6fb30835c26739b0982acd607763242d1db407d91083d53162dca0f1aee3818",
+      "git_blob": "2c21f9a334033086501c5b3662acbc52ca8df59c"
+    },
+    {
+      "path": "tests/rea_model_worker.rs",
+      "bytes": 5264,
+      "sha256": "7ceb4989c992fa10870bb69b5e04d8c8feabb32c30f8952d5cf454d4a9cb4fa3",
+      "git_blob": "2910b7475bd8895c54afadec491cf10a1d0aa8d1"
+    },
+    {
+      "path": "tests/rea_source_map_mcp.py",
+      "bytes": 12213,
+      "sha256": "25f42b6b625d903fab273a00bc53d46be8fd3b93f40f156927cfc0a478ed4770",
+      "git_blob": "e7638b5785d2dec4b88804bc12596d0bf03bb1ae"
+    },
+    {
+      "path": "tests/rea_static_external.rs",
+      "bytes": 17065,
+      "sha256": "62e135e719934ff7f2a25da22d0233343f4c017c552a8e412dee7a5afc8f5b5a",
+      "git_blob": "5a8eadf5d9a86df60db275c95717dd148af206cb"
+    },
+    {
+      "path": "tests/rea_web_external.rs",
+      "bytes": 7890,
+      "sha256": "25626b841b67957e03ff559dc591f320ac9d735c00867a0aff7688a772903e7b",
+      "git_blob": "ca269c77b9b6c8430d617e44bf99836f81a93c24"
+    },
+    {
+      "path": "vendor/ruzstd/src/decoding/block_decoder.rs",
+      "bytes": 11944,
+      "sha256": "2efe4f479fd9148d917684f146119ae2087738a3e10a8028095b636fab28cc44",
+      "git_blob": "6ee0f65c83692a9149112ad52d3e1558c5b96eeb"
+    },
+    {
+      "path": "vendor/ruzstd/src/decoding/errors.rs",
+      "bytes": 39665,
+      "sha256": "bc4ce01bcb676fc07ed46f9be7b5154493fbc61c58d0eb8ea3adc2c0f5ccf5b4",
+      "git_blob": "875ae1d42a0c27de6fa08a901eba9b0b045d0c97"
+    },
+    {
+      "path": "vendor/ruzstd/src/decoding/frame_decoder.rs",
+      "bytes": 26016,
+      "sha256": "17b386f04d5ab3252f07ce48fcb8a514af7f6bf29022f9cd3379745acb3c5473",
+      "git_blob": "937b794dfbbf046865076f01035fd7bf70f49ad3"
+    },
+    {
+      "path": "vendor/ruzstd/src/decoding/scratch.rs",
+      "bytes": 3875,
+      "sha256": "bfdaf5b09599846df802f9ae972dee49e7966e405e6007c2cac7c5fbac05a2c0",
+      "git_blob": "c43176c08fef45021cc1b652f98bc2dc1335fe20"
+    },
+    {
+      "path": "vendor/ruzstd/src/decoding/sequence_execution.rs",
+      "bytes": 5011,
+      "sha256": "4bdcc314050ca8fa0ac9a9f346bacd5a486916246f286adef95973adc8690d15",
+      "git_blob": "ad01eaf6b2803db05a849e176b5ac7070c16956e"
+    },
+    {
+      "path": "vendor/ruzstd/src/decoding/sequence_section_decoder.rs",
+      "bytes": 23260,
+      "sha256": "2156e8e12a7e60b6f00efdf277cfb7934647832311e71f51a3ab7104620f320b",
+      "git_blob": "0a075a6a631f4000e7e95e7ed21dfede2b90381f"
+    }
+  ],
+  "source_overlay": [
+    {
+      "path": "src/mcp/hia_provider.rs",
+      "before": {
+        "bytes": 38092,
+        "sha256": "5c829476943c06513dd9156b792da7ae819ccff9c9eb1355a0ce2680071538f1",
+        "git_blob": "c95dc84fa595b084bed9431a0425e75a6740c759"
+      },
+      "after": {
+        "bytes": 45470,
+        "sha256": "cc497a1a87d9087b987f9fb033161f6a7f890878b0bb254c45b8f1cadabf0a40",
+        "git_blob": "7ca96f9091002888f2f5c71d004303abb75ad78c"
+      }
+    },
+    {
+      "path": "src/mcp/hia_provider_tests.rs",
+      "before": {
+        "bytes": 89287,
+        "sha256": "92e36f0f17112cd57d547cd1e0768a7f8b17e87488ee6b770ad4e4d3d3fabbb6",
+        "git_blob": "9ec1331d3759e716c6ad1a8bfb9545e2e4955252"
+      },
+      "after": {
+        "bytes": 111800,
+        "sha256": "0498265c1c6868cd1692c904dac9b6786edfbb19f7ff9240ba2541e360a5605e",
+        "git_blob": "d2a950a9c6d254d99b9898c39ce3de6672977a14"
+      }
+    },
+    {
+      "path": "src/mcp/hia_contract_tests.rs",
+      "before": {
+        "bytes": 16721,
+        "sha256": "cc20e04e4caac0d6189bc502efdbfa43340eda1a4a754a5c2e33ea04859bb723",
+        "git_blob": "23202bb284379babf09ec67daf3b0122394e2849"
+      },
+      "after": {
+        "bytes": 21911,
+        "sha256": "28d4364b512a7d9c043d304b0244ca38b084408c405523651bc0b991990fbe18",
+        "git_blob": "f42563fcfcd8f97186cf143fd177fd5aadda8cf6"
+      }
+    },
+    {
+      "path": "src/mcp/server_tests.rs",
+      "before": {
+        "bytes": 50958,
+        "sha256": "c9e68a35309cc5718fda527b8cfa37a88bd6fc7e13b1cfa09ccf29713873c548",
+        "git_blob": "c739eee15fcdb2c051ef66f82c0e6be921cbf482"
+      },
+      "after": {
+        "bytes": 53124,
+        "sha256": "bbbf808d5dc4ab3fefde9efad89975316150b5ed9d6ae1560ef7a88256413c2c",
+        "git_blob": "03b9b90773017fd0c18b02397a87265b15d667f8"
+      }
+    },
+    {
+      "path": "src/mcp/server.rs",
+      "before": {
+        "bytes": 198546,
+        "sha256": "6a1af4e74de925a072ab6138df832af24241e9ddb9a620f6f8fb7ccaca1ee3e4",
+        "git_blob": "be40111dc7b499b3960b27a1fe48c3ec8f8ff14e"
+      },
+      "after": {
+        "bytes": 199896,
+        "sha256": "e12548a69330db868fa8c99fe5e88462c5fbef26e827f9e1e2c8f519f2282792",
+        "git_blob": "0b0fd4f3c71104766b9181420259073c374872d7"
+      }
+    },
+    {
+      "path": "src/mcp/hia_tool_catalog.json",
+      "before": {
+        "bytes": 330970,
+        "sha256": "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29",
+        "git_blob": "3a3d4f3100a3a4d1091f7af806da1049e5ccb18a"
+      },
+      "after": {
+        "bytes": 421398,
+        "sha256": "77d270ed935b2e1e64e1f856a1c856818e0f1223dd6335361b348ca2bb6555b2",
+        "git_blob": "9b5c1318999f75bc8f9a79934504ca7e1aaecdac"
+      }
+    },
+    {
+      "path": "tests/hia_native_helper_mcp_integration.py",
+      "before": {
+        "bytes": 213886,
+        "sha256": "2a943819084badc019ce222f10c8cca7a7fe82aa71b6eb64e342bf65ac05a542",
+        "git_blob": "2a8bd98d5889b19f8b41631a31c36350692e45a0"
+      },
+      "after": {
+        "bytes": 263278,
+        "sha256": "23547f08ce8dd3dcebf8d91f360946e831d71703b9d51677df5e5695d6dc2dd8",
+        "git_blob": "d8e26aba60d80f6234667b1bea06019d6515e645"
+      }
+    },
+    {
+      "path": "tests/test_hia_native_helper_mcp_integration.py",
+      "before": {
+        "bytes": 98603,
+        "sha256": "c56c5e02b1ab74595fd5e581f22ba3fdd91d8fb329381763e8425ab72dece220",
+        "git_blob": "78646c04df18f9c9333168eb718d26381bda179a"
+      },
+      "after": {
+        "bytes": 125274,
+        "sha256": "57e80eba5bb36b542433162d2fdb01d58238a8957104de42f376666f50829a5a",
+        "git_blob": "f8e91caedb367588c73c6528638565dc7ea2f263"
+      }
+    },
+    {
+      "path": "docs/HIA_AGENT_NATIVE_MCP.md",
+      "before": {
+        "bytes": 33138,
+        "sha256": "04165bd9c0595395077dd286b8671dc5a32e44a4be185e31d1da336323385706",
+        "git_blob": "b70e3581e3c79fb83ec84e8b78e52ab8e4ba69ef"
+      },
+      "after": {
+        "bytes": 37901,
+        "sha256": "1a7773dbd6e2ebb68e6c69bc2750a7c4d655a624ea88467fb525894cc1397be9",
+        "git_blob": "98e695e2969c57156e0e1ba092352ad6bfb513de"
+      }
+    }
+  ],
+  "baseline_difference": {
+    "git_blob": "9890401c51189e583307e07286a34960d560f213",
+    "status": "ORIGINAL_BASELINE_FAIL_PRESERVED"
+  },
+  "original_records": [
+    {
+      "path": "official-projection-result.json",
+      "bytes": 4620,
+      "sha256": "783e1ae4bab51016545ec3040ac7787bd84d90d431d6f8796bf641136dc12ed4",
+      "git_blob": "39cd7ecfcc365f26f878729401c9dbf0d876cd5e",
+      "raw_utf8": "{\n  \"schema\": \"hepta.runtime.resource-official-projection-observation.v1\",\n  \"scope\": \"SOURCE_PROJECTION_ONLY\",\n  \"python\": \"3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]\",\n  \"base_commit\": \"441ff80ccefccd3f9178aa6ab12ce8c977d7a49e\",\n  \"hepta_commit\": \"7e19cbd7431c13acb8c9ffdf77be6f5676914674\",\n  \"baseline_check\": \"FAIL_PRESERVED_STALE_SERVER_AND_SERVER_TESTS_PROJECTION\",\n  \"baseline_difference_git\": \"9890401c51189e583307e07286a34960d560f213\",\n  \"raw_reference_authenticity\": \"NOT_REVERIFIED\",\n  \"official_method_unchanged\": {\n    \"bytes\": 35925,\n    \"sha256\": \"3e6ccb06e7a41f39e7a5ce1d27adff62e37fc3302ee585f514de350d7113478a\",\n    \"git_blob\": \"de03a8cde67595b6f99c505c01540b61da6cf052\"\n  },\n  \"family_method_unchanged\": {\n    \"bytes\": 4881,\n    \"sha256\": \"9b15904a2e9b7848505b1d5b985d3a2098a17ed96484ecf6ae575fbfec68ec37\",\n    \"git_blob\": \"23cebd30c1dc598d48ca818f5ffaef4f1f5ae36b\"\n  },\n  \"commands\": [\n    {\n      \"argv\": [\n        \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3\",\n        \"-B\",\n        \"deploy/hia_mcp_catalog.py\",\n        \"--output\",\n        \"deploy/contracts/hepta-hia-agent-native-v1.json\"\n      ],\n      \"returncode\": 0,\n      \"stdout\": {\n        \"bytes\": 342,\n        \"sha256\": \"4dcfe90c890c7c897c5f04e59ac3d86f01db1df4dee41217aef00302dde24abe\",\n        \"git_blob\": \"279853da350bc78164c463310f7cd50d3e0c8d97\"\n      },\n      \"stderr\": {\n        \"bytes\": 0,\n        \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n        \"git_blob\": \"e69de29bb2d1d6434b8b29ae775ad8c2e48c5391\"\n      }\n    },\n    {\n      \"argv\": [\n        \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3\",\n        \"-B\",\n        \"scripts/rea_compatibility_ledger.py\",\n        \"check-mapping\"\n      ],\n      \"returncode\": 0,\n      \"stdout\": {\n        \"bytes\": 1329,\n        \"sha256\": \"29da3fd905c5efb998bd1c324431b63b3db13dd4f72f26e7d01c711ce41c1c33\",\n        \"git_blob\": \"c657ccdf6efab6698d3af2b4830b87309551de25\"\n      },\n      \"stderr\": {\n        \"bytes\": 0,\n        \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n        \"git_blob\": \"e69de29bb2d1d6434b8b29ae775ad8c2e48c5391\"\n      }\n    },\n    {\n      \"argv\": [\n        \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3\",\n        \"-B\",\n        \"deploy/hia_mcp_catalog.py\",\n        \"--output\",\n        \"deploy/contracts/hepta-hia-agent-native-v1.json\"\n      ],\n      \"returncode\": 0,\n      \"stdout\": {\n        \"bytes\": 342,\n        \"sha256\": \"4dcfe90c890c7c897c5f04e59ac3d86f01db1df4dee41217aef00302dde24abe\",\n        \"git_blob\": \"279853da350bc78164c463310f7cd50d3e0c8d97\"\n      },\n      \"stderr\": {\n        \"bytes\": 0,\n        \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n        \"git_blob\": \"e69de29bb2d1d6434b8b29ae775ad8c2e48c5391\"\n      }\n    },\n    {\n      \"argv\": [\n        \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3\",\n        \"-B\",\n        \"scripts/rea_compatibility_ledger.py\",\n        \"check-mapping\"\n      ],\n      \"returncode\": 0,\n      \"stdout\": {\n        \"bytes\": 1329,\n        \"sha256\": \"29da3fd905c5efb998bd1c324431b63b3db13dd4f72f26e7d01c711ce41c1c33\",\n        \"git_blob\": \"c657ccdf6efab6698d3af2b4830b87309551de25\"\n      },\n      \"stderr\": {\n        \"bytes\": 0,\n        \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\n        \"git_blob\": \"e69de29bb2d1d6434b8b29ae775ad8c2e48c5391\"\n      }\n    }\n  ],\n  \"rounds\": [\n    {\n      \"deploy/contracts/hepta-hia-agent-native-v1.json\": {\n        \"bytes\": 420492,\n        \"sha256\": \"0ad4605ab58450300aa30cb5b5ef253199acfa79cdac4c4be82b09272b03bbab\",\n        \"git_blob\": \"b73e828f8cbdf03d12042450be3c4a9d2fb22ae7\"\n      },\n      \"docs/rea-native/compatibility/REA_6_8_0_LEDGER.json\": {\n        \"bytes\": 792075,\n        \"sha256\": \"5ca1f20693e83e89bc92fd7261207bdf1400a94bbce3006cfff65f19c1ec95cf\",\n        \"git_blob\": \"c7eaa733852989b9129619c8ef814b06796bddb8\"\n      }\n    },\n    {\n      \"deploy/contracts/hepta-hia-agent-native-v1.json\": {\n        \"bytes\": 420492,\n        \"sha256\": \"0ad4605ab58450300aa30cb5b5ef253199acfa79cdac4c4be82b09272b03bbab\",\n        \"git_blob\": \"b73e828f8cbdf03d12042450be3c4a9d2fb22ae7\"\n      },\n      \"docs/rea-native/compatibility/REA_6_8_0_LEDGER.json\": {\n        \"bytes\": 792075,\n        \"sha256\": \"5ca1f20693e83e89bc92fd7261207bdf1400a94bbce3006cfff65f19c1ec95cf\",\n        \"git_blob\": \"c7eaa733852989b9129619c8ef814b06796bddb8\"\n      }\n    }\n  ],\n  \"byte_stable\": true,\n  \"rust_or_mcp_executed\": false,\n  \"qualification_transferred\": false\n}\n"
+    },
+    {
+      "path": "family-round-1.stdout",
+      "bytes": 342,
+      "sha256": "4dcfe90c890c7c897c5f04e59ac3d86f01db1df4dee41217aef00302dde24abe",
+      "git_blob": "279853da350bc78164c463310f7cd50d3e0c8d97",
+      "raw_utf8": "{\"actual_native_catalog_verified\": false, \"contract_catalog_sha256\": \"842d48adaac10f64db6ec6a7086156c29c21d49508c170cd61448bbca1167de1\", \"contract_file_sha256\": \"0ad4605ab58450300aa30cb5b5ef253199acfa79cdac4c4be82b09272b03bbab\", \"hia_catalog_file_sha256\": \"77d270ed935b2e1e64e1f856a1c856818e0f1223dd6335361b348ca2bb6555b2\", \"tool_count\": 11}\n"
+    },
+    {
+      "path": "family-round-1.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "raw_utf8": ""
+    },
+    {
+      "path": "family-round-2.stdout",
+      "bytes": 342,
+      "sha256": "4dcfe90c890c7c897c5f04e59ac3d86f01db1df4dee41217aef00302dde24abe",
+      "git_blob": "279853da350bc78164c463310f7cd50d3e0c8d97",
+      "raw_utf8": "{\"actual_native_catalog_verified\": false, \"contract_catalog_sha256\": \"842d48adaac10f64db6ec6a7086156c29c21d49508c170cd61448bbca1167de1\", \"contract_file_sha256\": \"0ad4605ab58450300aa30cb5b5ef253199acfa79cdac4c4be82b09272b03bbab\", \"hia_catalog_file_sha256\": \"77d270ed935b2e1e64e1f856a1c856818e0f1223dd6335361b348ca2bb6555b2\", \"tool_count\": 11}\n"
+    },
+    {
+      "path": "family-round-2.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "raw_utf8": ""
+    },
+    {
+      "path": "rea-round-1.stdout",
+      "bytes": 1329,
+      "sha256": "29da3fd905c5efb998bd1c324431b63b3db13dd4f72f26e7d01c711ce41c1c33",
+      "git_blob": "c657ccdf6efab6698d3af2b4830b87309551de25",
+      "raw_utf8": "{\"by_family\": {\"adb\": {\"qualified_tools\": 0, \"upstream_tools\": 24}, \"android\": {\"qualified_tools\": 0, \"upstream_tools\": 5}, \"apktool\": {\"qualified_tools\": 0, \"upstream_tools\": 2}, \"application\": {\"qualified_tools\": 0, \"upstream_tools\": 18}, \"artifact\": {\"qualified_tools\": 0, \"upstream_tools\": 23}, \"browser\": {\"qualified_tools\": 0, \"upstream_tools\": 12}, \"direct\": {\"qualified_tools\": 0, \"upstream_tools\": 41}, \"electron\": {\"qualified_tools\": 0, \"upstream_tools\": 6}, \"enhanced\": {\"qualified_tools\": 0, \"upstream_tools\": 15}, \"firmware\": {\"qualified_tools\": 0, \"upstream_tools\": 2}, \"flutter\": {\"qualified_tools\": 0, \"upstream_tools\": 2}, \"frida\": {\"qualified_tools\": 0, \"upstream_tools\": 9}, \"javascript-runtime\": {\"qualified_tools\": 0, \"upstream_tools\": 2}, \"jeb\": {\"qualified_tools\": 0, \"upstream_tools\": 4}, \"managed\": {\"qualified_tools\": 0, \"upstream_tools\": 7}, \"native\": {\"qualified_tools\": 0, \"upstream_tools\": 32}, \"pcap\": {\"qualified_tools\": 0, \"upstream_tools\": 2}, \"session\": {\"qualified_tools\": 0, \"upstream_tools\": 23}}, \"families\": 18, \"implementation_counts\": {\"absent\": 187, \"partial_operation\": 23, \"related_facility\": 19}, \"mapping_check\": \"PASS\", \"native_interfaces\": 37, \"open_tools\": 229, \"parity_gate\": \"OPEN\", \"published_tools\": 229, \"qualified_tools\": 0, \"raw_reference_authenticity\": \"NOT_REVERIFIED\"}\n"
+    },
+    {
+      "path": "rea-round-1.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "raw_utf8": ""
+    },
+    {
+      "path": "rea-round-2.stdout",
+      "bytes": 1329,
+      "sha256": "29da3fd905c5efb998bd1c324431b63b3db13dd4f72f26e7d01c711ce41c1c33",
+      "git_blob": "c657ccdf6efab6698d3af2b4830b87309551de25",
+      "raw_utf8": "{\"by_family\": {\"adb\": {\"qualified_tools\": 0, \"upstream_tools\": 24}, \"android\": {\"qualified_tools\": 0, \"upstream_tools\": 5}, \"apktool\": {\"qualified_tools\": 0, \"upstream_tools\": 2}, \"application\": {\"qualified_tools\": 0, \"upstream_tools\": 18}, \"artifact\": {\"qualified_tools\": 0, \"upstream_tools\": 23}, \"browser\": {\"qualified_tools\": 0, \"upstream_tools\": 12}, \"direct\": {\"qualified_tools\": 0, \"upstream_tools\": 41}, \"electron\": {\"qualified_tools\": 0, \"upstream_tools\": 6}, \"enhanced\": {\"qualified_tools\": 0, \"upstream_tools\": 15}, \"firmware\": {\"qualified_tools\": 0, \"upstream_tools\": 2}, \"flutter\": {\"qualified_tools\": 0, \"upstream_tools\": 2}, \"frida\": {\"qualified_tools\": 0, \"upstream_tools\": 9}, \"javascript-runtime\": {\"qualified_tools\": 0, \"upstream_tools\": 2}, \"jeb\": {\"qualified_tools\": 0, \"upstream_tools\": 4}, \"managed\": {\"qualified_tools\": 0, \"upstream_tools\": 7}, \"native\": {\"qualified_tools\": 0, \"upstream_tools\": 32}, \"pcap\": {\"qualified_tools\": 0, \"upstream_tools\": 2}, \"session\": {\"qualified_tools\": 0, \"upstream_tools\": 23}}, \"families\": 18, \"implementation_counts\": {\"absent\": 187, \"partial_operation\": 23, \"related_facility\": 19}, \"mapping_check\": \"PASS\", \"native_interfaces\": 37, \"open_tools\": 229, \"parity_gate\": \"OPEN\", \"published_tools\": 229, \"qualified_tools\": 0, \"raw_reference_authenticity\": \"NOT_REVERIFIED\"}\n"
+    },
+    {
+      "path": "rea-round-2.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "raw_utf8": ""
+    },
+    {
+      "path": "rea-baseline.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "raw_utf8": ""
+    },
+    {
+      "path": "rea-baseline.stderr",
+      "bytes": 112,
+      "sha256": "1ec02c7c93f45c92174cb0d8bf4858c630c9f1dddbb2ba30e2339c50a99f8190",
+      "git_blob": "8143fd71ab568e16f3197f928d7e506b661ffc8d",
+      "raw_utf8": "{\"inventory_check\": \"FAIL\", \"error\": \"stored ledger differs from current repository mapping/source projection\"}\n"
+    }
+  ],
+  "actual_outputs": [
+    {
+      "path": "deploy/contracts/hepta-hia-agent-native-v1.json",
+      "bytes": 420492,
+      "sha256": "0ad4605ab58450300aa30cb5b5ef253199acfa79cdac4c4be82b09272b03bbab",
+      "git_blob": "b73e828f8cbdf03d12042450be3c4a9d2fb22ae7",
+      "full_get": true
+    },
+    {
+      "path": "docs/rea-native/compatibility/REA_6_8_0_LEDGER.json",
+      "bytes": 792075,
+      "sha256": "5ca1f20693e83e89bc92fd7261207bdf1400a94bbce3006cfff65f19c1ec95cf",
+      "git_blob": "c7eaa733852989b9129619c8ef814b06796bddb8",
+      "full_get": true
+    }
+  ],
+  "raw_reference_authenticity": "NOT_REVERIFIED",
+  "original_snapshots_summary_tools_unchanged": true,
+  "no_rust_or_mcp_execution": true
+}

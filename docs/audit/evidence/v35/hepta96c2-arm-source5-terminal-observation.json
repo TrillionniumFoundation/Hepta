@@ -1,0 +1,74 @@
+{
+  "schema": "hepta.audit.arm-proof-merge-observed-terminal.v1",
+  "provenance": "Structured exec_command result displayed in the conversation; parsed observed stdout report retained here. This is not a recovered raw stderr or commands.json file and is not asserted to preserve raw stdout serialization bytes.",
+  "tool_chunk_id": "fca668",
+  "wall_time_seconds": 0.935267008,
+  "exit_code": 0,
+  "reported_stdout_value": {
+    "status": "SOURCE_MERGE_CONTROLS_PASS",
+    "commands": 4,
+    "rounds": [
+      {
+        "bytes": 244001,
+        "sha256": "8c6a7c536bf9a1f8e97c889221ef3e3abd3b8d717793cf78a9073b46749368d7",
+        "git_blob": "a3141b2332f5f2e14e09d7b73c9970ff38082268"
+      },
+      {
+        "bytes": 244001,
+        "sha256": "8c6a7c536bf9a1f8e97c889221ef3e3abd3b8d717793cf78a9073b46749368d7",
+        "git_blob": "a3141b2332f5f2e14e09d7b73c9970ff38082268"
+      }
+    ],
+    "source": {
+      "HIA_target_calls": 0,
+      "audit_event_counts": {
+        "ctypes.dlopen": 1,
+        "subprocess.Popen": 3
+      },
+      "errors": 0,
+      "failures": 0,
+      "note": "Three bounded original Python environment probes are Source subprocesses; no ARM native or solver proof execution.",
+      "proof_owner_calls": 0,
+      "schema": "hepta.audit.arm-proof-merge-source-controls.v1",
+      "skipped": 0,
+      "solver_calls": 0,
+      "tests_run": 5
+    }
+  },
+  "source_control_method": {
+    "bytes": 4558,
+    "git_blob": "d62214dea3cc8f339c1a0e5e00f099f8c754a96e",
+    "sha256": "f1aa16c5cdf787aa8c17f878c43388e3a2a60becfad25fd5c4423b2b7ac3fe53"
+  },
+  "executed_validation_driver": {
+    "bytes": 2391,
+    "git_blob": "86353391150c3df40a7243a1521063f20df4a55c",
+    "sha256": "6692a29bf5bd6ae812e821e2adf6dbc228055fe605cc12a0c4e1c139e58a4a42"
+  },
+  "auxiliary_pin_error": {
+    "original_reported_git_blob": "a3141b2332f5f2e14e09d7b73c9970ff38082268",
+    "cause": "Executed private driver hashed the two-byte backslash-zero sequence rather than a NUL in its Git blob prefix.",
+    "correct_true_NUL": {
+      "bytes": 244001,
+      "git_blob": "12c2edc04047fec4229aa35404f31d7520a4d104",
+      "sha256": "8c6a7c536bf9a1f8e97c889221ef3e3abd3b8d717793cf78a9073b46749368d7"
+    },
+    "SHA256_size_and_test_outcomes_affected": false,
+    "raw_original_receipts_not_overwritten": true
+  },
+  "support_recovery": "Reconstructed from actual9d87 full support by the only two actualmain source SHA substitutions; full244001B and SHA256 exactly match both observed official-generation rounds. True-NUL Git blob created and fullGET matched.",
+  "pending_unread_local_originals": [
+    "source-controls.stderr",
+    "source-controls.stdout",
+    "source-events.json",
+    "commands.json",
+    "support-round1.stdout/stderr",
+    "support-round2.stdout/stderr",
+    "support-check.stdout/stderr",
+    "identity-controls.json"
+  ],
+  "post_terminal_issue": "Environment went offline during apply_patch of a later packaging script. That packaging process was not launched. The known completed validation has not been rerun.",
+  "native": false,
+  "h": false,
+  "remote_refs_written": false
+}
