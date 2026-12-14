@@ -1,0 +1,72 @@
+{
+  "all_source_unchanged": true,
+  "base_head": "25c0909dfc0c726078cc637ecc99738c8a2adc24",
+  "base_tree": "d9393a71ee050983ca9846a28142608114cf20d1",
+  "budget_seconds": 900,
+  "candidate_paths": [
+    "tests/test_hia_current_constructor_preparation.py",
+    "tools/hia_current_constructor_component_replay.py",
+    "tools/verify_hia_current_constructor_components.py"
+  ],
+  "cleanup_seconds": 3,
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "tests.test_hia_current_constructor_preparation",
+        "-v"
+      ],
+      "elapsed_seconds": 149.3795780055225,
+      "process_group_terminal": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 15779,
+        "sha256": "62406aaf7f8dd425d42e91b10c854de93e3e49ffb2dd83f6734774d6ae050130"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "terminal": true,
+      "timed_out": false
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "-c",
+        "import json,hashlib\nfrom pathlib import Path\nfrom types import SimpleNamespace\nfrom tools import hia_current_constructor_component_replay as replay\nroot=Path(\"/home/qq/hia-audit-38b4-20261213/current-constructor-unified1889-c6-a10-38b4\")\nbase=Path(\"/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1\")\nargs=SimpleNamespace(native_input_profile=replay.UNIFIED_INPUT_PROFILE,\n    compiler=base/\"native-cold-storage/cold/qualification/base/B3.flat\",\n    source_builder=base/\"chain/source-bootstrap/hia-source-build\",\n    cold_report=base/\"native-cold-storage/cold/final-cold.json\",\n    post_release_report=base/\"chain/qualification.json\",\n    publication_report=base/\"canonical-publication-v1/OWNER.json\")\ncaptured={}\nretained=[]\ndef read(path):\n    p=Path(path)\n    raw,stamp=replay.previous._physical_read(p)\n    prior=captured.setdefault(str(p),(raw,stamp))\n    replay.require(prior==(raw,stamp),\"supplier/source changed within actual admission\")\n    return raw\ndef retain(raw):\n    row=replay.pin(raw)\n    retained.append(row)\n    return row\ncompiler,builder,identities,provenance=replay.check_inputs(args,read,retain)\nreplay.require(len(retained)==5 and identities==replay._input_identities(replay.UNIFIED_INPUT_PROFILE),\"five exact original inputs required\")\nfor name,(raw,stamp) in tuple(captured.items()):\n    replay.require(replay.previous._physical_read(Path(name))==(raw,stamp),\"terminal actual admission input changed\")\nsource_inputs={n:dict(replay.pin(v[0]),physical_stamp=list(v[1])) for n,v in sorted(captured.items())}\n(root/\"source-controls-v2/ACTUAL_INPUT_CAPTURES.json\").write_text(json.dumps(source_inputs,sort_keys=True,indent=2)+\"\\n\")\nreport={\"schema\":\"hepta.audit.current-c6-actual-supplier-admission.v1\",\"passed\":True,\"native_calls\":0,\n    \"source_profile\":replay.UNIFIED_INPUT_PROFILE,\"source\":str(replay.ROOT),\n    \"original_inputs\":{n:str(getattr(args,n)) for n in identities},\n    \"input_identities\":identities,\"input_provenance\":provenance,\"physical_captures\":len(captured),\n    \"complete_physical_inputs_unchanged\":True,\"all_sixty_original_phase_rows_checked\":True,\n    \"new_cold_executed\":False,\"whole_release_qualified\":False}\n(root/\"source-controls-v2/ACTUAL_INPUT_ADMISSION.json\").write_text(json.dumps(report,sort_keys=True,indent=2)+\"\\n\")\nprint(json.dumps(report,sort_keys=True),flush=True)\n"
+      ],
+      "elapsed_seconds": 2.4306420078501105,
+      "process_group_terminal": true,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 3259,
+        "sha256": "7e00711775a09ab2804081f7e91975e3a85acd0602ccc18f37280bf50aa630f3"
+      },
+      "terminal": true,
+      "timed_out": false
+    }
+  ],
+  "elapsed_seconds": 153.86863817833364,
+  "environment": {
+    "TMPDIR": "/home/qq/hia-audit-38b4-20261213/current-constructor-unified1889-c6-a10-38b4/source-controls-v2/tmp"
+  },
+  "native_calls": 0,
+  "passed": true,
+  "prior_attempt_preserved": "source-controls-v1",
+  "private_tmp_probe_bytes": 1048576,
+  "private_tmp_probe_sha256": "fbbab289f7f94b25736c58be46a994c441fd02552cc6022352e3d86d2fab7c83",
+  "schema": "hepta.audit.current-c6-source-controls.v1",
+  "skipped": 0,
+  "source": "/home/qq/hia-audit-38b4-20261213/current-constructor-unified1889-c6-a10-38b4/Hepta",
+  "source_files": 11025,
+  "unit_tests": 70
+}

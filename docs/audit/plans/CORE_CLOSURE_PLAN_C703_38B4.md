@@ -2,24 +2,24 @@
 
 保留明确入口、来源依赖和退出条件；资格只属于其精确来源。CORE-01 与 CORE-02 可并行，CORE-03 消费匹配 cold/post，CORE-04 验收服务，CORE-05/06 接续真实生命周期。已经通过的门只在来源改变或具体未决风险要求时重做。
 
-观察：2026-12-13 18:24 EST / 2026-12-13 23:24 UTC。
+观察：2026-12-13 21:14 EST / 2026-12-14 02:14 UTC；主线身份最后读取于01:29 UTC。
 
 | 工作 | 当前事实 | 下一项实际门 |
 | --- | --- | --- |
-| 完整外层协议 4af1 / c5b / a041 | 1,146项全部完成、0差异，原作业exit0、361.187秒；原15/90秒单项限制与四路并发不变；根读取8,022份案例原件并重算全部判据 | 资格限当前外层协议/分帧；统一版本的完整业务及普通交付仍须验收 |
-| 普通构造 A9 / 6e711135 | 完整3条源码命令通过，其中59项测试；总146.175秒，原900秒不变。单次调用共享实际reader，原四层/三层函数及finally完整保留 | 消费新的1889 cold/post/13产品原件，完成368实际门与1830秒完整普通入口 |
-| 1888 原生链 9edc26e5 | cold、五阶段发布/安装/自重建、正常七阶段13产物及有限nominal消费者已通过 | 作为已完成历史基线；不转授给1889 |
-| 统一1889后继 / a3ada195草稿 | A9、严格wire服务和原生ledger源码已固定；登记与新来源关系继续实现，尚无新cold/产品资格 | 1889 authority / 1888 cold真实冷启动、post、13产品、普通入口和默认双配置 |
-| Runtime 8c7bb34 | 实际c703 release已生成；四组目标门仍在运行。真实MCP已到native BOUND与JobRecord，但首个Worker在启动前因stdin接线错误失败，原exit1保留 | 从已经打开的原stdin文件句柄捕获并核对原请求；独立后继验收真实Worker |
-| HIA账本 c50 / helper ce8 | 16项原生/持久中断及9项helper控制已通过；真实接线已观察到BOUND和私有租约持久化 | 原owner、租约、真实Worker、被认证终态及恢复整链 |
-| 任务归属范围 | 原owner优先于新选择；UNKNOWN保留原job/lease。现有保证限定同一持久controller状态目录 | 跨状态目录需要显式任务归属继承协议，不能自动视为同一namespace |
-| Worker退役与回收 | 真实终态、选择/回滚引用与回收授权尚未整链验收 | 被认证的终态和实际资源身份闭合后释放、退役及确认目录缺席 |
+| 完整协议4af1 / c5b / a041 | 1,146项完成、0差异；根读取8,022份案例并重算判据 | 保留已完成协议资格，不转授不同源码或完整产品 |
+| 统一原生源码81635e24 | source门66项通过；cold有60相位、19类、479,890 nodes，14检查全真，B1=B2=B3、M1≠M2=M3；整条六命令链及安装后重建已根独立读回PASS | 正常七阶段13成员也已通过；四资产后继25c090的C6来源门70项及5原件准入由执行Agent观察PASS；368实际门已通过并根读原结果；继续1830秒普通入口及默认双配置 |
+| 当前cold生成的原生租约策略 | 16项原生控制、9项helper控制通过，50次helper进程观察；根读回完整报告和源绑定 | 资格限有限原生状态机与helper，不代表真实Worker释放/GC |
+| Runtime 05205a89 | 289检查通过、实际4个Worker；ACK丢失仍观察原job，更改body拒绝；撤销新执行仍可观察旧任务 | 有限生命周期通过；原账本5条仍全部BOUND |
+| 共同启动源码9b5aff51 | 29 REA、12启动AST及normal fmt通过；实际release成功；原四配置的default两组各119/119 PASS，c703两组尚未完成 | **真实新Worker失败**：原cgroup成功捕获，但exec返回Permission denied、exit127；新lease保留，不转成已释放 |
+| cgroup与终止消费 | 27项真实cgroup控制；Python消费者26项真实kernel/native-ledger组件控制通过；FD96门完成100次恒定描述符控制 | 组件使用合成controller owner和domain终态；不替代真实Worker资格 |
+| Rust原Owner/Job桥接b1107e3 | 已推送7个Rust来源、正常REA更新、独立静态review与完整组件包；normal source controls通过 | 前两次准备因未定位审计目录的nextest而HOLD，均未编译；第三次绑定已读工具路径及三工具完整哈希，正在原冻结来源上编译两个新增控制 |
+| 主线整合、退役与回收 | 新主线Hepta有201变更路径、Runtime有18；与冻结候选分别仅1项/0项同blob；整合仍OPEN | 完成语义合并和同源资格；随后真实终态、引用转换、恢复、退役及确认目录缺席 |
 
-本次完整原件与根复核见[当前证据索引](../evidence/root-review-20261213-2320-38b4/README.md)。统一1889后继未取得冷链、普通交付或默认双配置资格；当前继续执行，无定时续研替代任务。
+原始结果见[本次进度与证据索引](../evidence/root-review-20261214-0205-38b4/README.md)。01:29 UTC主线为Hepta `e63949fb`、Runtime `71cd458a`，全树清单分别3,303和5,365个文件。完整树清单和变更哈希对照已完成；新差异的逐项语义整合尚未完成，旧冻结资格不会自动转授主线。当前未宣告全目标闭合、生产启用或目录回收。
 
 ## CORE-01 · A · 完成 ordinary native prepare 的真实整入口
 
-当前普通入口已有完整reader与HIA作者。23ec3ab4的47来源/368实际native为已完成历史基线；6e711135的完整59项源码门以146.175秒通过原900限制，实际native调用为0。最终1889后继须先取得自己的cold/post/13产品，再完成新368与完整ordinary prepare；旧B4/B5 timeout全部保留。
+当前普通入口已有完整reader与HIA作者。23ec3ab4的47来源/368实际native为已完成历史基线；6e711135的完整59项源码门以146.175秒通过原900限制，实际native调用为0。81635已经取得自己的cold/post/13成员；25c四资产后继上的cf63 C6来源门70项及5原件准入由执行Agent观察PASS。新368已通过并根读原结果；继续完整ordinary prepare；旧B4/B5 timeout和C6临时目录quota失败全部保留。
 
 **入口/证据：** [tools/hia_native_final_proof_consumer_prepare.py](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/tools/hia_native_final_proof_consumer_prepare.py) — prepare(root, write=False); main() 默认不带 --write 或 --suite；[docs/HIA_CURRENT_PUBLICATION_ROOT_ORDINARY.md](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/docs/HIA_CURRENT_PUBLICATION_ROOT_ORDINARY.md) — Entry points and acceptance；保留旧 f787 / AI job1a26870cb1b-10ced-c0f7 的1830秒timeout。
 
@@ -35,7 +35,7 @@
 
 ## CORE-02 · A · 取得最终同源 native-only cold 与 post-bootstrap 整链
 
-HIA冷构建、冷调度器、原/修改编译器链和source-bootstrap入口已存在。c703清单1885/1884/1884已闭合，不再把eb32漏项或旧Worker pin当缺陷。
+HIA冷构建、冷调度器、原/修改编译器链和source-bootstrap入口已存在。c703清单1885/1884/1884已闭合。当前81635的1889 authority/1888 cold也已完成完整60相位冷链、post、发布/安装/重建；根读回原报告及正常终态。不重复已合格的冻结来源。
 
 **入口/证据：** [docs/HIA_NATIVE_SELFHOST_METADATA.json](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/docs/HIA_NATIVE_SELFHOST_METADATA.json) — /required_replay; /native_cold_qualification; /native_source_bootstrap; /native_delivery_status/final_native_only_cold_install_rebuild_and_interface_gates_required；[tools/hia_native_encoder_profile.py](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/tools/hia_native_encoder_profile.py) — --current-contract（只证明当前contract，不代表cold）；[examples/hia_bootstrap/cold_source_bootstrap_entry.hepta](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/examples/hia_bootstrap/cold_source_bootstrap_entry.hepta) — hia-source-bootstrap。
 
@@ -45,7 +45,7 @@ HIA冷构建、冷调度器、原/修改编译器链和source-bootstrap入口已
 
 **退出条件：**
 
-- 所选来源全部 cold input 实际 bytes 与契约匹配（c703 为1884，新 enum 域为1887）；同来源B1==B2==B3，M1!=M2、M2==M3、M3!=B3。
+- 所选来源全部 cold input 实际 bytes 与契约匹配（c703为1884，9ed enum域为1887，当前81635统一域为1888）；同来源B1==B2==B3，M1!=M2、M2==M3、M3!=B3。
 - 原180秒+3秒cleanup；19 families两编译器、B0前独立reference、无继承target镜像、无ancestor身份、lossless archive及owner清理全部原门满足。
 - post-bootstrap收据绑定本次cold、当前来源与qualification/base/B3.flat，不借ce6、7e或其他head资格。
 
@@ -101,7 +101,7 @@ native status/activate/rollback、精确sequence/current-release前提和lost-re
 
 ## CORE-06 · B · 完成持久retirement及已安装release回收，而非仅进程内计数
 
-c50bb173已经实现有限HIA原生持久lease/退役状态机与journal，16实际控制通过；ce8a38df的固定私有helper有9项控制、50次子进程及16项journal回归。原c703元数据的durable_recovery_journal=false属于旧来源。当前整套Worker持久生命周期与installed-release GC仍未闭合。
+c50bb173已经实现有限HIA原生持久lease/退役状态机与journal，16实际控制通过；ce8a38df的固定私有helper有9项控制、50次子进程及16项journal回归。原c703元数据的durable_recovery_journal=false属于旧来源。当前81635冷编译器生成的同策略另通过16项native与9项helper门。052的真实Worker有限生命周期通过；9b5原cgroup捕获成功后exec EACCES，原lease保留。Python终态消费者26项组件门通过，b110 Rust接线已发布、编译中；整套Worker持久生命周期与installed-release GC仍未闭合。
 
 **入口/证据：** [docs/HIA_NATIVE_SELFHOST_METADATA.json](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/docs/HIA_NATIVE_SELFHOST_METADATA.json) — /native_retirement_state/durable_recovery_journal=false；/native_retirement_state/installed_release_garbage_collection=false；/native_generation_retention/retained_hosted_boundaries；[examples/hia_bootstrap/retirement_state.hepta](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/examples/hia_bootstrap/retirement_state.hepta) — 单次effect/identity release状态owner；[hepta/hia_native_retirement.py](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/hepta/hia_native_retirement.py) — 实际loader/fd/path custody与retry_cleanup边界；[tools/qualify_hia_native_retirement_catalog.py](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/tools/qualify_hia_native_retirement_catalog.py) — PASS_RETAINED_CONTROLS_CURRENT_CONSUMER_PENDING；非whole release证明。
 
