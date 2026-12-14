@@ -3221,5 +3221,270 @@ class CurrentAuthorParentLeafComparisonSourceTests(unittest.TestCase):
         self.assertEqual(outcomes[1], outcomes[0])
 
 
+
+class CurrentObservedAuthorSnapshotSourceTests(unittest.TestCase):
+    def setUp(self):
+        import ast
+        import builtins
+        from types import FunctionType
+        self.source = generation.EXECUTED_SOURCE.decode("utf-8")
+        self.namespace = {"__builtins__": dict(vars(builtins)), "FunctionType": FunctionType,
+                          "__name__": "a17_private_snapshot_development"}
+        definitions = [node for node in ast.parse(self.source).body
+                       if isinstance(node, ast.FunctionDef)
+                       and node.name in ("_author_value", "_observed_author_value")]
+        self.assertEqual([node.name for node in definitions],
+                         ["_author_value", "_observed_author_value"])
+        module = ast.Module(body=definitions, type_ignores=[])
+        exec(compile(module, generation.__file__, "exec"), self.namespace)
+        self.original = self.namespace["_author_value"]
+        self.observed = self.namespace["_observed_author_value"]
+        self.initial = dict(self.namespace)
+
+    def restore(self):
+        self.namespace.clear()
+        self.namespace.update(self.initial)
+
+    def observe(self, candidate, value, events, setup=None, seen=None):
+        self.restore()
+        events.clear()
+        if setup is not None:
+            setup()
+        ancestors = set() if seen is None else set(seen)
+        retained = []
+        try:
+            if candidate:
+                result = self.observed(self.original, value, ancestors, retained)
+            else:
+                result = self.original(value, ancestors, retained)
+            outcome = ("value", result)
+        except Exception as exc:
+            outcome = ("error", type(exc).__name__, str(exc), getattr(exc, "name", None))
+        answer = (outcome, list(events), tuple(map(id, retained)), set(ancestors))
+        self.restore()
+        return answer
+
+    def pair(self, value, events=None, setup=None, seen=None):
+        events = [] if events is None else events
+        before = self.observe(False, value, events, setup, seen)
+        after = self.observe(True, value, events, setup, seen)
+        self.assertEqual(after, before)
+        return before
+
+    def test_complete_shapes_cycles_and_strong_reference_order(self):
+        import builtins
+        cycle = []
+        cycle.append(cycle)
+        captured = {"cycle": cycle}
+        def function(value=(1, None), *, option=b"word"):
+            return captured, value, option
+        class Owner:
+            scalar = 7
+            method = function
+            static = staticmethod(function)
+            classed = classmethod(function)
+            field = property(function, function, function, "all four fields")
+        class OpaqueList(list):
+            def __iter__(self):
+                raise AssertionError("opaque subtype must not be traversed")
+        values = [
+            None, False, 2**100, "text", b"bytes", -0.0, float("nan"),
+            (None, True, 3, "s", b"b"), [cycle, cycle],
+            {"tuple": (1, function), 2: Owner}, {3, 2, 1}, frozenset(("a", "b")),
+            function, Owner, Owner(), Owner.__dict__["static"],
+            Owner.__dict__["classed"], Owner.__dict__["field"], OpaqueList((1, 2)),
+            dict(vars(builtins)), dict(self.namespace)]
+        for value in values:
+            with self.subTest(kind=type(value).__name__):
+                result = self.pair(value)
+                self.assertEqual(result[0][0], "value")
+        self.pair(cycle, seen={id(cycle)})
+
+    def test_reflective_child_preserves_later_dynamic_global_reads(self):
+        ns, events, fired = self.namespace, [], [False]
+        action = [None]
+        class Meta(type):
+            __hash__ = type.__hash__
+            def __eq__(cls, other):
+                events.append(("meta", getattr(other, "__name__", "other")))
+                if not fired[0]:
+                    fired[0] = True
+                    action[0]()
+                return False
+        class Probe(metaclass=Meta):
+            pass
+        probe = Probe()
+        def logging_type(value):
+            events.append(("type", type(value).__name__))
+            return type(value)
+        def logging_vars(value):
+            events.append(("vars", value.__name__))
+            return vars(value)
+        def replacement(value, seen, held):
+            events.append(("replacement", type(value).__name__))
+            return ("changed-original-recursion", type(value).__name__)
+        class Later:
+            member = (3, 5)
+        for target, replacement_value in (
+                ("type", logging_type), ("vars", logging_vars),
+                ("_author_value", replacement)):
+            def setup(target=target, replacement_value=replacement_value):
+                fired[0] = False
+                action[0] = lambda: ns.__setitem__(target, replacement_value)
+            with self.subTest(global_name=target):
+                result = self.pair([probe, (7, Later, "tail")], events, setup)
+                self.assertEqual(result[0][0], "value")
+                self.assertTrue(any(row[0] == "meta" for row in result[1]))
+
+    def test_function_tuple_selection_and_missing_global_precede_empty_cell(self):
+        ns, events, fired = self.namespace, [], [False]
+        action = [None]
+        class Meta(type):
+            __hash__ = type.__hash__
+            def __eq__(cls, other):
+                events.append(("meta", getattr(other, "__name__", "other")))
+                if not fired[0]:
+                    fired[0] = True
+                    action[0]()
+                return False
+        class Probe(metaclass=Meta):
+            pass
+        probe = Probe()
+        def make(empty):
+            captured = 19
+            def function(*, option=probe):
+                return captured, option
+            if empty:
+                del captured
+            return function
+        def logging_tuple(values):
+            events.append(("tuple", "selected-after-kwdefaults"))
+            return tuple(values)
+        function = make(False)
+        def change_tuple():
+            fired[0] = False
+            action[0] = lambda: ns.__setitem__("tuple", logging_tuple)
+        result = self.pair(function, events, change_tuple)
+        self.assertEqual(result[0][0], "value")
+        self.assertIn(("tuple", "selected-after-kwdefaults"), result[1])
+        empty = make(True)
+        def remove_recursive_global():
+            fired[0] = False
+            def change():
+                del ns["_author_value"]
+                ns["NameError"] = lambda *args, **kwargs: AssertionError("wrong shadow")
+            action[0] = change
+        result = self.pair(empty, events, remove_recursive_global)
+        self.assertEqual(result[0], ("error", "NameError",
+                                    "name '_author_value' is not defined", "_author_value"))
+
+    def test_current_snapshot_precedes_right_operand_and_preserves_short_circuit(self):
+        events, ns = [], self.namespace
+        def replacement(value, seen, held):
+            events.append(("recursive", type(value).__name__))
+            return ("replacement", type(value).__name__)
+        class Right:
+            @property
+            def state(self):
+                events.append(("state", "after-whole-current"))
+                return "different"
+            @property
+            def second(self):
+                raise AssertionError("original false comparison must short-circuit")
+        def argument():
+            events.append(("argument", "replace-after-callable-selection"))
+            ns["_author_value"] = replacement
+            return [1, 2, 3]
+        results = []
+        for candidate in (False, True):
+            self.restore()
+            events.clear()
+            right = Right()
+            if candidate:
+                value = self.observed(ns["_author_value"], argument(), set(), []) == right.state and right.second
+            else:
+                value = ns["_author_value"](argument(), set(), []) == right.state and right.second
+            results.append((value, list(events)))
+        self.restore()
+        self.assertEqual(results[0], results[1])
+        self.assertIs(results[0][0], False)
+        self.assertEqual(results[0][1][-1], ("state", "after-whole-current"))
+
+    def test_source_inverse_keeps_original_body_and_only_one_existing_callsite(self):
+        import ast
+        import hashlib
+        raw = generation.EXECUTED_SOURCE
+        source = raw.decode("utf-8")
+        start = source.index("\ndef _observed_author_value(")
+        end = source.index("\ndef _capture_owner(", start)
+        restored = source[:start] + source[end:]
+        original = '            require(_author_value(dict(vars(module)), set(), []) == before,\n                    "complete source author data/defaults/closure changed")'
+        replacement = '            require(_observed_author_value(_author_value,\n                        dict(vars(module)), set(), []) == before,\n                    "complete source author data/defaults/closure changed")'
+        self.assertEqual(restored.count(replacement), 1)
+        restored = restored.replace(replacement, original, 1).encode("utf-8")
+        self.assertEqual(len(restored), 33326)
+        self.assertEqual(hashlib.sha256(restored).hexdigest(),
+                         "c966d9149396908a026e92b057f9ff4f35913d90141240811035955a739d37b0")
+        old, new = ast.parse(restored), ast.parse(raw)
+        old_function = next(n for n in old.body if isinstance(n, ast.FunctionDef)
+                            and n.name == "_author_value")
+        new_function = next(n for n in new.body if isinstance(n, ast.FunctionDef)
+                            and n.name == "_author_value")
+        self.assertEqual(ast.get_source_segment(restored.decode("utf-8"), old_function),
+                         ast.get_source_segment(source, new_function))
+        self.assertEqual(len([n for n in new.body if isinstance(n, ast.FunctionDef)]),
+                         len([n for n in old.body if isinstance(n, ast.FunctionDef)]) + 1)
+
+    def test_real_source_scope_checks_new_loaded_observer_before_physical_io(self):
+        import sys
+        read = lambda name: (current.ROOT / name).read_bytes()
+        scope = generation._SourceAuthorScope(read)
+        observed = generation._observed_author_value
+        original_code, original_defaults = observed.__code__, observed.__defaults__
+        original_kwdefaults = observed.__kwdefaults__
+        physical_code = type(scope.physical).read.__code__
+        counts = {"observer": 0, "physical": 0, "replacement": 0}
+        def replacement(*args, **kwargs):
+            raise AssertionError("changed observer must not run")
+        def observe(frame, event, argument):
+            if event == "call":
+                if frame.f_code is original_code:
+                    counts["observer"] += 1
+                if frame.f_code is physical_code:
+                    counts["physical"] += 1
+                if frame.f_code is replacement.__code__:
+                    counts["replacement"] += 1
+        previous = sys.getprofile()
+        try:
+            sys.setprofile(observe)
+            scope.verify()
+        finally:
+            sys.setprofile(previous)
+        self.assertEqual(counts["observer"], len(scope.values))
+        self.assertGreater(counts["physical"], 0)
+        self.assertEqual(counts["replacement"], 0)
+        for attribute in ("__code__", "__defaults__", "__kwdefaults__"):
+            with self.subTest(attribute=attribute):
+                counts.update(observer=0, physical=0, replacement=0)
+                try:
+                    if attribute == "__code__":
+                        observed.__code__ = replacement.__code__
+                    elif attribute == "__defaults__":
+                        observed.__defaults__ = (original_defaults[0] + (object(),),)
+                    else:
+                        observed.__kwdefaults__ = {"audit_marker": object()}
+                    sys.setprofile(observe)
+                    with self.assertRaisesRegex(
+                            ValueError, "^CLI history complete function or constant changed$"):
+                        scope.verify()
+                finally:
+                    sys.setprofile(previous)
+                    observed.__code__ = original_code
+                    observed.__defaults__ = original_defaults
+                    observed.__kwdefaults__ = original_kwdefaults
+                self.assertEqual(counts, {"observer": 0, "physical": 0, "replacement": 0})
+                scope.verify()
+
+
 if __name__ == "__main__":
     unittest.main()

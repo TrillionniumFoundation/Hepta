@@ -105,6 +105,196 @@ def _author_value(value, seen, held):
     return ("identity", kind, id(value))
 
 
+def _observed_author_value(original, value, seen, held, _operations=(
+        type, id, tuple, list, dict, set, frozenset, type(None), bool, int,
+        str, bytes, float, FunctionType, staticmethod, classmethod, property,
+        vars, NameError, _author_value, _author_value.__code__, _author_value.__defaults__,
+        _author_value.__kwdefaults__, _author_value.__closure__)):
+    """Build the full current snapshot; leave the caller's equality intact.
+
+    The original callable is selected before the value expression. No frozen
+    operand is inspected here. All live fields and strong references keep
+    their order. Reflective children use the retained callable; subsequent
+    fields resolve changed globals at their original evaluation points.
+    Nothing is retained beyond this one invocation.
+    """
+    (kind_of, identity, tuple_kind, list_kind, dict_kind, set_kind,
+     frozenset_kind, none_kind, bool_kind, int_kind, str_kind, bytes_kind,
+     float_kind, function_kind, static_kind, class_kind, property_kind,
+     attributes, name_error, retained, code, defaults, kwdefaults, closure) = _operations
+    if original is not retained or kind_of(seen) is not set_kind \
+            or kind_of(held) is not list_kind:
+        return original(value, seen, held)
+    namespace, builtins = original.__globals__, original.__builtins__
+    if kind_of(namespace) is not dict_kind or kind_of(builtins) is not dict_kind:
+        return original(value, seen, held)
+    lookups = (
+        ("type", kind_of), ("id", identity), ("tuple", tuple_kind),
+        ("list", list_kind), ("dict", dict_kind), ("set", set_kind),
+        ("frozenset", frozenset_kind), ("bool", bool_kind), ("int", int_kind),
+        ("str", str_kind), ("bytes", bytes_kind), ("float", float_kind),
+        ("FunctionType", function_kind), ("staticmethod", static_kind),
+        ("classmethod", class_kind), ("property", property_kind),
+        ("vars", attributes), ("_author_value", retained))
+
+    def reflection_current():
+        if original.__code__ is not code or original.__defaults__ is not defaults \
+                or original.__kwdefaults__ is not kwdefaults \
+                or original.__closure__ is not closure:
+            return False
+        for name, expected in lookups:
+            actual = namespace[name] if name in namespace else builtins.get(name)
+            if actual is not expected:
+                return False
+        return True
+
+    if not reflection_current():
+        return original(value, seen, held)
+    live = True
+
+    def resolve(name):
+        if name in namespace:
+            return namespace[name]
+        if name in builtins:
+            return builtins[name]
+        raise name_error("name '" + name + "' is not defined", name=name)
+
+    def visit(actual, ancestors, keep):
+        nonlocal live
+        kind = kind_of(actual)
+        if kind_of(kind) is not kind_of or kind is float_kind \
+                or kind is set_kind or kind is frozenset_kind:
+            result = retained(actual, ancestors, keep)
+            live = reflection_current()
+            return result
+        if kind is none_kind or kind is bool_kind or kind is int_kind \
+                or kind is str_kind or kind is bytes_kind:
+            return (kind, actual)
+        keep.append(actual)
+        if identity(actual) in ancestors:
+            return ("recursive", kind, identity(actual))
+        nested = ancestors | {identity(actual)}
+        if kind is tuple_kind or kind is list_kind:
+            # The original tuple callable is selected before its generator
+            # starts, including when a later child changes the global binding.
+            pack, rows = tuple_kind, []
+            for item in actual:
+                item_kind = kind_of(item)
+                if live and (item_kind is none_kind or item_kind is bool_kind
+                        or item_kind is int_kind or item_kind is str_kind
+                        or item_kind is bytes_kind):
+                    result = (item_kind, item)
+                else:
+                    selected = visit if live else resolve("_author_value")
+                    result = selected(item, nested, keep)
+                    if selected is not visit:
+                        live = reflection_current()
+                rows.append(result)
+            return (kind, pack(rows))
+        if kind is dict_kind:
+            pack, rows = tuple_kind, []
+            for key, item in actual.items():
+                key_kind = kind_of(key)
+                if live and (key_kind is none_kind or key_kind is bool_kind
+                        or key_kind is int_kind or key_kind is str_kind
+                        or key_kind is bytes_kind):
+                    observed_key = (key_kind, key)
+                else:
+                    selected = visit if live else resolve("_author_value")
+                    observed_key = selected(key, nested, keep)
+                    if selected is not visit:
+                        live = reflection_current()
+                item_kind = kind_of(item)
+                if live and (item_kind is none_kind or item_kind is bool_kind
+                        or item_kind is int_kind or item_kind is str_kind
+                        or item_kind is bytes_kind):
+                    observed_item = (item_kind, item)
+                else:
+                    selected = visit if live else resolve("_author_value")
+                    observed_item = selected(item, nested, keep)
+                    if selected is not visit:
+                        live = reflection_current()
+                rows.append((observed_key, observed_item))
+            return (kind, pack(rows))
+        if kind is function_kind:
+            actual_id = identity(actual)
+            code_id = identity(actual.__code__)
+            actual_code = actual.__code__
+            selected = visit if live else resolve("_author_value")
+            observed_defaults = selected(actual.__defaults__, nested, keep)
+            if selected is not visit:
+                live = reflection_current()
+            selected = visit if live else resolve("_author_value")
+            observed_kwdefaults = selected(actual.__kwdefaults__, nested, keep)
+            if selected is not visit:
+                live = reflection_current()
+            pack = tuple_kind if live else resolve("tuple")
+            cells = actual.__closure__ or ()
+            if live and pack is tuple_kind:
+                rows = []
+                for cell in cells:
+                    # Resolve before reading a cell: a missing global must
+                    # not be masked by the later empty-cell ValueError.
+                    selected = visit if live else resolve("_author_value")
+                    row = selected(cell.cell_contents, nested, keep)
+                    if selected is not visit:
+                        live = reflection_current()
+                    rows.append(row)
+                observed_cells = pack(rows)
+            else:
+                observed_cells = pack(resolve("_author_value")(
+                    cell.cell_contents, nested, keep) for cell in cells)
+                live = reflection_current()
+            return (kind, actual_id, code_id, actual_code,
+                    observed_defaults, observed_kwdefaults, observed_cells)
+        if kind is kind_of:
+            actual_id = identity(actual)
+            mro = tuple_kind(identity(item) for item in actual.__mro__)
+            pack, rows = tuple_kind, []
+            for name, item in attributes(actual).items():
+                item_kind = kind_of(item)
+                if live and (item_kind is none_kind or item_kind is bool_kind
+                        or item_kind is int_kind or item_kind is str_kind
+                        or item_kind is bytes_kind):
+                    observed_item = (item_kind, item)
+                else:
+                    selected = visit if live else resolve("_author_value")
+                    observed_item = selected(item, nested, keep)
+                    if selected is not visit:
+                        live = reflection_current()
+                rows.append((name, observed_item))
+            return (kind, actual_id, mro, pack(rows))
+        if kind is static_kind or kind is class_kind:
+            actual_id = identity(actual)
+            selected = visit if live else resolve("_author_value")
+            result = selected(actual.__func__, nested, keep)
+            if selected is not visit:
+                live = reflection_current()
+            return (kind, actual_id, result)
+        if kind is property_kind:
+            actual_id = identity(actual)
+            selected = visit if live else resolve("_author_value")
+            observed_get = selected(actual.fget, nested, keep)
+            if selected is not visit:
+                live = reflection_current()
+            selected = visit if live else resolve("_author_value")
+            observed_set = selected(actual.fset, nested, keep)
+            if selected is not visit:
+                live = reflection_current()
+            selected = visit if live else resolve("_author_value")
+            observed_del = selected(actual.fdel, nested, keep)
+            if selected is not visit:
+                live = reflection_current()
+            selected = visit if live else resolve("_author_value")
+            observed_doc = selected(actual.__doc__, nested, keep)
+            if selected is not visit:
+                live = reflection_current()
+            return (kind, actual_id, observed_get, observed_set, observed_del, observed_doc)
+        return ("identity", kind, identity(actual))
+
+    return visit(value, seen, held)
+
+
 def _capture_owner(read, outer):
     """Bind the retained physical reader before invoking any of its methods."""
     from tools import hia_current_prepare_compiler_binding as compiler
@@ -359,7 +549,8 @@ class _SourceAuthorScope:
                     "complete source author module identity changed")
             self.outer.HISTORY._verify_namespace(module, before)
         for module, before in self.values:
-            require(_author_value(dict(vars(module)), set(), []) == before,
+            require(_observed_author_value(_author_value,
+                        dict(vars(module)), set(), []) == before,
                     "complete source author data/defaults/closure changed")
         for name, raw in self.sources.items():
             require(self.physical.read(name) == raw and self.read(name) == raw,
