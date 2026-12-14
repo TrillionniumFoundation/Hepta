@@ -1,0 +1,100 @@
+{
+  "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+  "cleanup": {
+    "attempted": true,
+    "complete": true,
+    "deadline_exceeded": false,
+    "elapsed_ns": 261300746,
+    "errors": [],
+    "leader_reaped": true,
+    "observed_echild": true,
+    "remaining_direct_children": [],
+    "started_ns": 4317195366289741
+  },
+  "cleanup_seconds": 3,
+  "direct_and_adopted_children": [
+    {
+      "pgid": 2771539,
+      "pid": 2771540,
+      "ppid": 2771539,
+      "sid": 2771539,
+      "start_ticks": 431536540
+    }
+  ],
+  "event_overflow": false,
+  "events": [
+    {
+      "kind": "qualification_started",
+      "monotonic_ns": 4315365404507503,
+      "pid": 2771540
+    },
+    {
+      "kind": "owned_child_observed",
+      "monotonic_ns": 4315365404537462,
+      "pgid": 2771539,
+      "pid": 2771540,
+      "ppid": 2771539,
+      "sid": 2771539,
+      "start_ticks": 431536540
+    },
+    {
+      "kind": "owned_child_sigkill",
+      "monotonic_ns": 4317195382440256,
+      "pid": 2771540,
+      "start_ticks": 431536540
+    },
+    {
+      "kind": "owned_child_reaped",
+      "monotonic_ns": 4317195621497083,
+      "pid": 2771540,
+      "returncode": -9,
+      "start_ticks": 431536540
+    }
+  ],
+  "exit_observed_before_deadline": false,
+  "historical_descendant_inventory_complete": false,
+  "implementation_sha256": "65a4e0454f6cc873f7ba45964cb790381ff7199a118e2c132123a771fc884544",
+  "interrupted_signals": [],
+  "parent_pid": 2771512,
+  "platform": "linux",
+  "qualification_pid": 2771540,
+  "qualification_seconds": 1830,
+  "qualification_started": true,
+  "receipt_sha256": "92f56c8f9f73a582fde1857dbd9ba202b943cf4bc054c1321fd9d92218b3a852",
+  "reference_fixture_owner_profile": {
+    "changed_declarations": [
+      "SCHEMA",
+      "QUALIFICATION_SECONDS"
+    ],
+    "cleanup_seconds": 3,
+    "complete_byte_inverse_verified": true,
+    "complete_original_owner": {
+      "bytes": 17601,
+      "path": "/home/qq/hia-audit-38b4-20261213/current-builtin-fields-a18-consumer-v15-38b4/Hepta/tools/hia_selfhost_process_owner.py",
+      "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2"
+    },
+    "ordinary_cold_budget_seconds": 180,
+    "original_function_count": 12,
+    "profile": "hepta.hia.reference-fixture-process-owner.v1",
+    "profile_source": {
+      "bytes": 7382,
+      "path": "/home/qq/hia-audit-38b4-20261213/current-builtin-fields-a18-consumer-v15-38b4/Hepta/tools/hia_reference_fixture_process_owner.py",
+      "sha256": "65a4e0454f6cc873f7ba45964cb790381ff7199a118e2c132123a771fc884544"
+    },
+    "qualification_seconds": 1830,
+    "schema": "hepta.hia.reference-fixture-owner-source.v1",
+    "selected_complete_source": {
+      "bytes": 17611,
+      "sha256": "3a22964881b91ea9c581bdca891b4ec5f3614ea9a9969dc3cfd179aaf3c54bfd"
+    },
+    "whole_native_delivery_qualified": false
+  },
+  "request_sha256": "4ff88a1dce1ad2e8e470da369b89460581831f99df17e1220fd2517fba94167a",
+  "returncode": -9,
+  "schema": "hepta.hia.reference-fixture-process-owner.v1",
+  "status": "QUALIFICATION_TIMEOUT",
+  "subreaper_enabled": true,
+  "supervisor_pid": 2771539,
+  "supervisor_returncode": 1,
+  "timed_out": true
+}
