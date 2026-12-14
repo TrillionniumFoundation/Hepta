@@ -27,7 +27,7 @@ from tools import qualify_hia_current_shared_source_stages as observer
 
 SELF = 'tools/hia_current_shared_stage_binding.py'
 PROFILE = 'docs/HIA_CURRENT_SHARED_STAGE_BINDING_V1.json'
-PROFILE_PIN = {'bytes': 44512, 'sha256': 'db71b182fa10d0103c4e7e6d1e0dd7fdb8000214a6a79236138fd44eb2594655'}
+PROFILE_PIN = {'bytes': 44512, 'sha256': 'a69e190a31da53ab2af3bf35f658d3a08d4d4cf1fc58132d1923595f3b09e7fe'}
 PROFILE_NAME = 'current-compiler-shared-stages-v102'
 OBSERVATION = 'docs/HIA_CURRENT_SHARED_STAGES_NATIVE_V1.json'
 OBSERVATION_PIN = {'bytes': 1257286, 'sha256': '704556818083e9266623b7d40d0a36850bfb39b9a6c3ae579bf88c311197d9e9'}
@@ -300,8 +300,72 @@ def load_profile(root=ROOT):
     return profile
 
 
+# This layer follows the retained compiler binding. No historical run is
+# attributed to these new products. Replaying or inverting requires the full
+# image, including every unaffected comparison and publication.
+ROOT_BEFORE = {'bytes': 107716, 'sha256': 'ce478947421a62f5a8d356870fa4c33fcdc739d7dbe6ed79e07f16b28ffc21fc'}
+ROOT_AFTER = {'bytes': 107716, 'sha256': '38bd0cf3e17aeab9033fd6cedd1906521b530179701c315c90cbc16f62995803'}
+ROOT_INPUTS = {'docs/HIA_GENERATION_IDENTITY_COMPONENT_CATALOG.json': {'bytes': 3370, 'sha256': 'b56c4cd8c14e3ba49eec79ba742d67371a2cd61e24582fa042a91cdc0f227400'}, 'examples/hia_bootstrap/generation_component_identity_catalog.hepta': {'bytes': 57098, 'sha256': '53370f0ddd51e493bb3d055c74971b187061a4a5caadefd26f6e2010756d403b'}}
+# Node, literal handle, view, subject, view opcode, old bytes, new bytes.
+ROOT_EDITS = (
+    (437, 302, 301, 300, 13, 'bf23e09352978ff7d5ba8d958efb1c834043be2f6bdbdca3605732599057f5aa', '6c18730a0991c541d843dcae49f5f8700ccb8d36fc12c570fc290598cb77690d'),
+    (440, 304, 303, 300, 17, '1033560000000000', '1043560000000000'),
+    (451, 312, 311, 310, 13, 'c87dc2b7f0654e269ed430db248919e611a0291f4011ee23a11a13faa79927a1', 'ff3da0624cdc146b771410b5e355c079f31456dc2f467bbd4500b9c694eb8545'),
+    (458, 317, 316, 315, 13, 'c422efcb70d2bd42ce4511b839d3a37daa5afa2921646621c7cfc7a792b69a4b', '1966394f0bb9f3c2d5932815a94d100dc8ebd62e7a597f7015d674c48a638645'),
+    (504, 349, 348, 5, 13, '4bd9a3196b46943b89779fecf24d7977da642be2f450f1352e754f6d595f24f1', '81d53d58b79fcb7f9b40b41f8876ae74103d7a6badabc8560d13d1f7b6c389ca'),
+    (510, 353, 352, 17, 13, '44c69bf0ab6171f8368682c4d0f7c5ddc55f727f9eb0a3300af94456a38e0f1a', 'e112263850653173b356ff81aad62600aa3b9f1605f2e6de79bce957deefcb48'),
+    (564, 389, 388, 10, 13, 'f656ea0bb0e665eadef93d61e0e9a4841045c38b930bd12182e21b601a9c7f2b', '53370f0ddd51e493bb3d055c74971b187061a4a5caadefd26f6e2010756d403b'),
+    (567, 391, 390, 10, 17, '0fdf000000000000', '0adf000000000000'),
+    (570, 393, 392, 22, 13, 'cae65482cde32fd38a8cd6a08b79937472289d2c0fa91fe365c4b09f77dc6a6a', 'cddc3e9d5f57b404eecf92754bd8f1887578ab3be741f98e9c63192ea6c8239a'),
+    (840, 573, 572, 61, 13, 'de143b3023ddb02f64c602f5544f973a6200a39c562022af59287cf85abfd6d0', '59e50b24e081551aa5ec59b6281210561ccaf9a0cf9a258723f8db18e775ced5'),
+    (843, 575, 574, 61, 17, '8590030000000000', '8290030000000000'),
+    (846, 577, 576, 73, 13, 'b560697449936ee1236850cf9bf6f41ca1ca6d6caa97f25c7ee57446dea3dbd4', '56030037c6460846406ee8576edba91ee0e7dc7397fb6fe9f6f48b69b49668b1'),
+    (1152, 781, 780, 115, 13, 'd90dd781b79c2e6eb0b2dfcedf9b5f62e106c625ac39df96a0f228f89358f47b', '9c688b58e718ae92080da4834b1e6e0e9b9d89dc66d2b778695c557ad90f2f82'),
+    (1155, 783, 782, 115, 17, 'bd3f000000000000', 'be3f000000000000'),
+    (1158, 785, 784, 127, 13, '2ea080b782ca499e5050b6fada9154a88c125cb92c78d1d324cd62a478431829', 'd6e84019cf1cb997b77a3e0637f40a97dd928c77bcaf06e867da5d897e076c3c'),
+    (1284, 869, 868, 867, 13, 'c1b4095abeb4565f048810a10624645da124a14967b076076d21e434121ccedd', 'b56c4cd8c14e3ba49eec79ba742d67371a2cd61e24582fa042a91cdc0f227400'),
+    (1536, 1047, 1046, 1045, 13, 'c479423d6bd07f5624b3fdb6ce8e9044b94507bad470de11348ed4aa86137a84', '8a091135d8071737a84a32ebf9c80ce66a092d5d68f7d4f31f38be0f5027b905'),
+    (1543, 1052, 1051, 1050, 13, 'efe64a179e6ba420732e829865193f51021ffeb351b73ea8d80a238f44ffecc6', '30cf63a9620ed0722f9bf9255d551fda310fe0dd7721c0d2d98d6584cbf29c0e'),
+    (1561, 1065, 1064, 1063, 13, 'dd0ac695fc307983194cc181b27aad8b881310ef38f47032b0617f628a40507e', '173d4380372997b3f02f81ed6acd4751f364ddbc3a5976d673e9acb6c16805bc'),
+    (1568, 1070, 1069, 1068, 13, 'a99777482e8a27b24f3c39d6f42a61143047baf7c2f108a604fe9d0ff604c08c', '6b1ac9164445e9bdfb115dd46e4cf0a5c3f0c8cc932b657595a422788d4fb34d'),
+    (1586, 1083, 1082, 1081, 13, 'ffc9984c1a917b38249ecb47ff10bbf854c3d57775a8c3dbbcdf99cd6c3ba2f6', 'b631e29c0da010cffdd45afd1b2fc4234cbb985b9ee4c0794f691d08feb4e5ff'),
+    (1593, 1088, 1087, 1086, 13, '555ef6c8fd418a457ea4479d9e3630460d15ba18492c6112f6e51a5a87288d21', '64dc2f80c17e3744f6be49bf8b3d64150b40c3e63fdcfd44e8eaad9ab377d077'),
+    (1601, 1094, 1093, 1092, 13, '49a3005db13c67b17b6f4b35dba5b98a6043b04c9532487d65c41c2abf6c00e4', 'a7193860f324a94f09134909d81d07d80e2a06efa3ad970a5f498221644ed2fe'),
+    (1608, 1099, 1098, 1097, 13, '9da89659f66757dfdba2e45c3d4ca6f0d3dad5af46996147b0005545f2f5c6a3', '82ddd2c8e19502c339ed3cd82a2a71b3fae4636f73f07b90a8ea083e88a3a1d4'),
+    (1652, 1131, 1130, 1129, 13, '4d82676d4b9501517d8d310f8db43213f0d2b25d0d663d3786021ea56ad3b8d6', '5ab0f630f87c160f70b6adfbc9a0a1d9a963b4eb270b6ef5bb42bee425a70ce2'),
+    (1659, 1136, 1135, 1134, 13, '3732e977360f0d8a99b1fc2d3aec4e4911cc7e711ddb7dbbe8f82292526922a7', 'b1652d45902b3219917a460bb36d80b56006f67e4cf1da23dcdc8796f3b82f14'),
+    (1666, 1141, 1140, 1139, 13, 'd8ad28f3f8ffee4da162c7253ea9e14321591e59e25739ba103074353b0e2e83', 'b87d9b0ba27be442aed59ab41f4117b4c7b0d431e6b9a21aca70d08fb41fcd0a'),
+    (1673, 1146, 1145, 1144, 13, 'e78cdd7c8f3d00f2600ad075627dd388512045f95e485bb7095fbd5682f82c64', 'e463c52966e7b33a9e2bbd387eb517b9e9249c7c07aaa8d146189ccfcd29b83e'),
+    (1825, 1257, 1256, 1255, 13, '2252150dc43f0a1d5998728545406f8e313002ff22b95cc316ce8e9e1d3621cc', '01d673aff2e02563136222c193da890a5aa053f37dcb907d7aeff8463bc0d842'),
+    (1832, 1262, 1261, 1260, 13, '2671789b011f5c5c4dddc58471b399cbafa01c96bd2040a4dd0d98474a337594', 'b78b5f50ceadc6787a9cf3d4bff42c7ba63c949d88930edb0a2f3bda79a5ede5'),
+    (1851, 1274, 1273, 1272, 13, 'cd60f433983aa6ec337241a6c0847cb66ba9586440ac139fdd2fdcc01c6b81ef', '627e001ffca0f1df242cd114c0d34739c10cb2c24360bc4a33cd5453c4779940'),
+)
+
+
+def root_transform(raw, *, inverse=False):
+    before, after = (ROOT_AFTER, ROOT_BEFORE) if inverse else (ROOT_BEFORE, ROOT_AFTER)
+    require(type(raw) is bytes and pin(raw) == before, 'whole component graph differs')
+    published, nodes = previous.toolchain.parse_graph(raw)
+    require(published == 1 and len(nodes) == 1867 and sum(n[0] == 8 for n in nodes) == 578
+            and len({r[0] for r in ROOT_EDITS}) == len(ROOT_EDITS) == 31,
+            'component graph shape differs')
+    for i, h, v, subject, op, old, new in ROOT_EDITS:
+        x, y = (bytes.fromhex(s) for s in ((new, old) if inverse else (old, new)))
+        require(op in (13, 17) and len(x) == len(y) == (32 if op == 13 else 8) and x != y
+                and nodes[i-1] == (op, v, (subject,), b'')
+                and nodes[i] == (12, h, (), x)
+                and nodes[i+1] == (8, 0, (v, h), b''),
+                'component identity, literal or its assertion differs')
+        nodes[i] = (12, h, (), y)
+    result = previous.toolchain.encode_graph(published, nodes)
+    require(pin(result) == after, 'complete reconstructed graph differs')
+    return result
+
+
 def bind_graph(raw, stage, *, profile, compiler_profile, proof_profile):
     require(stage in previous.STAGES, 'stage outside the original fourteen graphs')
+    if stage == 'generation_root' and pin(raw) == ROOT_AFTER:
+        raw = root_transform(raw, inverse=True)
     if stage == sidecar.STAGE:
         require(stage not in STAGES and stage not in proof.STAGES and previous.graph_path(stage) == sidecar.GRAPH,
                 'sidecar stage must retain a distinct binding')
@@ -311,6 +375,10 @@ def bind_graph(raw, stage, *, profile, compiler_profile, proof_profile):
     if stage == 'llvm_public' and pin(raw) == component.CURRENT_GRAPH:
         raw = component.predecessor(raw)
     selected = proof.bind_graph(raw, stage, profile=proof_profile, compiler_profile=compiler_profile)
+    if stage == 'generation_root':
+        result = root_transform(selected)
+        require(root_transform(result, inverse=True) == selected, 'component inverse differs')
+        return result
     if stage == 'llvm_public':
         selected = component.forward(selected)
     return forward(selected, stage, profile=profile) if stage in STAGES else selected
@@ -321,6 +389,8 @@ def git_predecessor(raw, stage, *, profile, compiler_profile, proof_profile):
         return sidecar.git_predecessor(raw, compiler_profile=compiler_profile)
     current = bind_graph(raw, stage, profile=profile,
         compiler_profile=compiler_profile, proof_profile=proof_profile)
+    if stage == 'generation_root':
+        current = root_transform(current, inverse=True)
     if stage in STAGES:
         current = predecessor(current, stage, profile=profile)
     if stage == 'llvm_public':
@@ -334,13 +404,15 @@ def prepare(root=ROOT, *, write=False):
     profile = load_profile(root)
     compiler_profile, proof_profile = previous.load_profile(root), proof.load_profile(root)
     sidecar_profile = sidecar.load_profile(root)
-    names = {SELF, PROFILE, OBSERVATION, *profile['retained_inputs'],
+    names = {SELF, PROFILE, OBSERVATION, *ROOT_INPUTS, *profile['retained_inputs'],
         sidecar.SELF, sidecar.PROFILE, sidecar.OBSERVATION, *sidecar_profile['retained_inputs'],
         *profile['physical_native_inputs'], *proof_profile['retained_inputs'],
         proof.SELF, proof.PROFILE, proof.OBSERVATION, proof.CALLS, proof.DECLARATION,
         compiler.SELF, compiler.FIXTURE, compiler.CONSTRUCTION, previous.SELF, previous.PROFILE,
         ndu.SELF, ndu.PROFILE, ndu.OBSERVATION, ndu.CALLS}
     captured = {name: compiler._read(root / name) for name in sorted(names)}
+    require(all(pin(captured[name][0]) == expected for name, expected in ROOT_INPUTS.items()),
+            'component catalog pair differs')
     prepared = []
     for stage in previous.STAGES:
         name = previous.graph_path(stage)
@@ -370,7 +442,7 @@ def prepare(root=ROOT, *, write=False):
     return {'schema': 'hepta.hia.current-shared-stage-preparation.v1',
         'source_graphs_bound': 14, 'builder_graphs_bound': 12,
         'public_proof_relations': 6, 'component_identity_literals': 3,
-        'shared_stages': 2, 'shared_identity_literals': 27, 'all_current': True,
+        'component_root_literals': len(ROOT_EDITS), 'shared_stages': 2, 'shared_identity_literals': 27, 'all_current': True,
         'all_complete_predecessors_recovered': True,
         'original_operations_and_business_assertions_preserved': True,
         'native_release_execution_claimed': False, 'source_binding_only': True,
