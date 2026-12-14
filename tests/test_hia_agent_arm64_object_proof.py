@@ -248,10 +248,13 @@ class AgentArm64OwnedProofTests(ProofCase):
     def prove(self, service, session, candidate, emitted):
         arguments = self.arguments(session, candidate, emitted)
         with patch.object(HostedScalarObjectProducer, "build", side_effect=AssertionError("proof reemitted object")), \
-             patch.object(proof, "source_identity", wraps=proof.source_identity) as identity:
+             patch.object(proof, "source_identity", wraps=proof.source_identity) as identity, \
+             patch.object(proof.clang_capture, "run_bounded", wraps=proof.clang_capture.run_bounded) as capture:
             response = session.client.call("hia_verify", arguments)
         check, evidence = self.read_evidence(service, response)
         self.assertEqual(check["status"], "proved", evidence)
+        self.assertEqual(capture.call_count, 1)
+        self.assertNotIn("env", capture.call_args.kwargs)
         self.assertGreaterEqual(identity.call_count, 3)
         self.assertEqual(len({id(call.args[0]) for call in identity.call_args_list}), 1)
         return arguments, response, check, evidence
@@ -285,6 +288,20 @@ class AgentArm64OwnedProofTests(ProofCase):
                 self.assertEqual(stdout["receipt_sha256"], sha256(raw["owner/attempt.json"]).hexdigest())
                 for name in ("owner/attempt.json", "owner/worker.json"):
                     self.assertEqual(json.loads(raw[name])["import_locations"], proof.import_locations())
+                attempt = json.loads(raw["owner/attempt.json"])
+                owners = evidence["source_identity"]["owner"]
+                self.assertEqual(attempt["owner_before"], owners)
+                self.assertEqual(attempt["owner_after"], owners)
+                expected_roles = {"tool", "process_capture", "validation_owner_helpers"}
+                helper = ("windows_capture.py" if os.name == "nt" else
+                          "darwin_capture.py" if sys.platform == "darwin" else None)
+                if helper is not None:
+                    expected_roles.add("platform_process_capture")
+                    captured = owners["platform_process_capture"]
+                    self.assertEqual(captured["file"], helper)
+                    self.assertEqual(captured["sha256"], sha256(
+                        Path(proof.clang_capture.__file__).with_name(helper).read_bytes()).hexdigest())
+                self.assertEqual(set(owners), expected_roles)
                 self.assertTrue(all(value["result"] == value["expected"] for value in evidence["validation"]["obligations"]))
                 self.assertFalse(json.loads(raw["owner/queries/validation.json"])["ok"])
                 service._verification(response["result"]["verification_receipt"], session.context, candidate)
@@ -315,6 +332,11 @@ class AgentArm64OwnedProofTests(ProofCase):
             changed = deepcopy(evidence); changed["owner"]["returncode"] = 1; variants.append(changed)
             changed = deepcopy(evidence); changed["owner"]["cleanup_confirmed"] = False; variants.append(changed)
             changed = deepcopy(evidence); changed["source_identity"]["owner"]["tool"]["sha256"] = "0" * 64; variants.append(changed)
+            changed = deepcopy(evidence); changed["source_identity"]["owner"]["unknown_capture_role"] = {}; variants.append(changed)
+            if "platform_process_capture" in evidence["source_identity"]["owner"]:
+                changed = deepcopy(evidence); changed["source_identity"]["owner"].pop("platform_process_capture"); variants.append(changed)
+                changed = deepcopy(evidence); changed["source_identity"]["owner"]["platform_process_capture"]["file"] = "unselected_capture.py"; variants.append(changed)
+                changed = deepcopy(evidence); changed["source_identity"]["owner"]["platform_process_capture"]["sha256"] = "0" * 64; variants.append(changed)
             changed = deepcopy(evidence); changed["validation"]["obligations"][-1]["result"] = "unknown"; variants.append(changed)
             for index, changed in enumerate(variants):
                 with self.subTest(control=index), self.assertRaises(AgentRejected):
