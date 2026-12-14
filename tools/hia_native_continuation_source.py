@@ -66,7 +66,34 @@ COMPILER_SUPPORT = (
 )
 SUPPORT = (AUTHOR, PREPARE, OBSERVER, TEST, PREPARE_TEST, REGISTRATION_TEST,
            REGISTRATION_RETAINED_TEST, IDEMPOTENT_AUTHOR, IDEMPOTENT_AUTHOR_TEST,
-           *COMPILER_SUPPORT)
+           *COMPILER_SUPPORT,
+           '.github/workflows/hia-core.yml',
+           '.github/workflows/hia-native-record.yml',
+           'docs/HIA_CURRENT_RECORD_BOOTSTRAP.md',
+           'docs/HIA_MAIN_SOURCE_DOMAINS.md',
+           'tests/test_hia_current_arm64_target_dispatch.py',
+           'tests/test_hia_current_verified_record_bootstrap_source.py',
+           'tests/test_hia_main_source_domains.py',
+           'tools/qualify_hia_arm64_pipeline.py',
+           'tools/qualify_hia_current_arm64_components.py',
+           'tools/qualify_hia_current_verified_record_bootstrap.py',
+           'tools/qualify_hia_main_source_domains.py',
+           'tools/qualify_hia_mcp_job_bridge_current.py',
+           'tools/qualify_hia_mcp_selfhost_profile.py',
+           'tools/qualify_hia_worker_compiler_product.py',
+           'tools/qualify_hia_worker_compiler_selection.py',
+           'tests/test_hia_retained_record_bootstrap_source.py',
+           'tools/qualify_hia_retained_record_bootstrap_source.py',
+           'tools/qualify_hia_current_ndu_compiler_binding.py',
+           'docs/HIA_CURRENT_NDU_COMPILER_CONSTRUCTION_V1.json',
+           'docs/HIA_CURRENT_NDU_COMPILER_NATIVE_CALLS_V1.json',
+           'docs/HIA_CURRENT_NDU_COMPILER_BINDING_V1.json',
+           'docs/HIA_CURRENT_NDU_PACKAGE_POLICY_V1.json',
+           'tests/test_hia_current_ndu_compiler_binding.py',
+           'tools/generate_hia_current_ndu_compiler_binding.py',
+           'tools/hia_current_ndu_compiler_binding.py',
+           'tools/qualify_hia_current_ndu_package_policy.py',
+)
 READERS = (physical, lineage, package, identity, splices, leaf, process_owner)
 PACKAGE_SCOPE = ('Selection', 'extend_caller_profile', 'current_sdist_support')
 READER_BYTES = {Path(module.__file__).relative_to(ROOT).as_posix():

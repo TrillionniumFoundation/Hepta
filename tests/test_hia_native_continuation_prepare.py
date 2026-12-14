@@ -86,6 +86,7 @@ class NativeContinuationPreparationTests(unittest.TestCase):
             ('_continuation_preparation_edits', 'idempotent.preparation_edits'),
             ('_continuation_construction_function', 'idempotent.construction_function'),
             ('_continuation_compiler_graph', 'compiler.graph'),
+            ('_continuation_current_ndu_policy', '_continuation_current_ndu_policy'),
         ):
             indices = [i for i, key in enumerate(data.keys) if key.value == name]
             self.assertEqual(len(indices), 1)
@@ -183,6 +184,10 @@ class NativeContinuationPreparationTests(unittest.TestCase):
         restored = current.encoder._replace(deepcopy(new_record), selected, original)
         old_result = next(node.value for node in old_record.body if isinstance(node, ast.Return))
         new_result = next(node.value for node in restored.body if isinstance(node, ast.Return))
+        at = next(i for i, key in enumerate(new_result.keys) if key.value == 'current_ndu_compiler_profile')
+        self.assertEqual(new_result.values[at].value, 'current-compiler-v100')
+        new_result.keys.pop(at)
+        new_result.values.pop(at)
         for original_key, original_value, selected_key, selected_value in zip(
                 old_result.keys, old_result.values, new_result.keys, new_result.values):
             if original_key.value in ('source_count', 'cold_source_count'):
@@ -258,7 +263,7 @@ class NativeContinuationPreparationTests(unittest.TestCase):
         self.assertIs(scope.CATALOG_PINS, catalog_pins)
         self.assertIs(scope.PINS, author_pins)
         self.assertEqual(len(scope.WORKER_EDITS), 3)
-        self.assertEqual(len(scope.PREPARATION_EDITS), 17)
+        self.assertEqual(len(scope.PREPARATION_EDITS), 19)
         self.assertIs(scope._continuation_construction_function,
                       current.idempotent.construction_function)
         original = (ROOT / 'tools/hia_native_cold_prepare.py').read_bytes()
@@ -284,6 +289,38 @@ class NativeContinuationPreparationTests(unittest.TestCase):
             self.assertEqual(restored.args[0].func.id, '_continuation_retained_read')
             restored.args[0] = deepcopy(left.args[0])
             self.assertEqual(shape(left), shape(restored))
+
+    def test_current_ndu_selection_preserves_the_original_policy_pin_and_complete_author_body(self):
+        raw = Path(current.workspace.__file__).read_bytes()
+        old = current.leaf.preparation_program(raw)
+        selected = current.preparation_program(raw, self.selected())
+        before = next(n for n in old.body if isinstance(n, ast.FunctionDef) and n.name == 'ndu_main')
+        after = next(n for n in selected.body if isinstance(n, ast.FunctionDef) and n.name == 'ndu_main')
+        guard = ast.parse("require(pin(raw) == NDU_POLICY_PIN, 'complete current NDU package policy differs')").body[0]
+        self.assertEqual(sum(shape(node) == shape(guard) for node in ast.walk(after)), 1)
+        restored = deepcopy(after)
+        class RestoreRead(ast.NodeTransformer):
+            count = 0
+
+            def visit_Call(self, node):
+                if isinstance(node.func, ast.Name) and node.func.id == '_continuation_retained_read':
+                    self.count += 1
+                    return ast.Attribute(value=deepcopy(node.args[0]), attr='take', ctx=ast.Load())
+                return self.generic_visit(node)
+
+        inverse = RestoreRead()
+        restored = inverse.visit(restored)
+        self.assertEqual(inverse.count, 3)
+        new = ast.parse('raw, path = _continuation_current_ndu_policy(raw, capture), ROOT / constructor.ndu.PACKAGE_POLICY').body[0]
+        original = ast.parse('path = ROOT / constructor.ndu.PACKAGE_POLICY').body[0]
+        restored = current.encoder._replace(restored, new, original)
+        self.assertEqual(shape(restored), shape(before))
+        guard_at = next(i for i, node in enumerate(after.body) if shape(node) == shape(guard))
+        self.assertEqual(shape(after.body[guard_at + 1]), shape(new))
+        old_compare = ast.parse('self.capture.take(constructor.ndu.PACKAGE_POLICY) == policy', mode='eval').body
+        new_compare = ast.parse('self.capture.take(constructor.ndu.PACKAGE_POLICY) == _continuation_current_ndu_policy(policy, self.capture)', mode='eval').body
+        self.assertEqual(sum(shape(node) == shape(old_compare) for node in ast.walk(old)), 1)
+        self.assertEqual(sum(shape(node) == shape(new_compare) for node in ast.walk(selected)), 1)
 
     def test_complete_binding_keeps_original_main_and_exact_five_count_inputs(self):
         from tools import bind_hia_scalar_workspace_delivery as binding
