@@ -86,6 +86,7 @@ def root_path(index, name):
 # phase plans, observations, resource limits or unrelated bindings are replaced.
 ORIGINAL_QUALIFICATION_RECIPE_BYTES = 304864
 ORIGINAL_QUALIFICATION_RECIPE_SHA256 = "cb3ff5a00c0a282aa29d08b255e4f4c9f51d58d87dc7f7d97c880144d43ac7e0"
+SOURCE_FRAME_PROFILE = "current-source-length-frame-v1"
 QUALIFICATION_HELPERS = (
     (53, "qualification_assembly", "assembly", 4),
     (54, "qualification_projector", "projector", 5),
@@ -167,7 +168,20 @@ def qualification_helper_recipe(raw):
 
 
 
-def normalize_bundle_recipe(path):
+def normalize_bundle_recipe(path, *, source_phase_profile=None):
+    if source_phase_profile is not None:
+        if source_phase_profile != SOURCE_FRAME_PROFILE:
+            raise ValueError("unknown source-frame recipe profile")
+        from tools.generate_hia_cold_source_phase_plans import source_frame_recipe
+        path = Path(path)
+        root = path.parents[2]
+        if root / BUNDLE_RECIPE != path:
+            raise ValueError("source-frame recipe path differs")
+        before = path.read_bytes()
+        raw = source_frame_recipe(root, before, profile=source_phase_profile)
+        if raw != before:
+            path.write_bytes(raw)
+        return raw
     raw = bytearray(path.read_bytes())
     if raw[:8] != b"HIAQBT01":
         raise ValueError("closed bundle recipe magic")
@@ -772,9 +786,9 @@ def encode_metadata(root, result, sources, recipe_path=RECIPE):
             "recipe_bytes":len(recipe),"recipe_sha256":sha256(recipe).hexdigest()}
 
 
-def generate(root=ROOT, entry=True):
+def generate(root=ROOT, entry=True, *, source_phase_profile=None):
     root = Path(root)
-    recipe = normalize_bundle_recipe(root / BUNDLE_RECIPE)
+    recipe = normalize_bundle_recipe(root / BUNDLE_RECIPE, source_phase_profile=source_phase_profile)
     build = Build(root)
     stage_semantic(build)
     stage_orchestration(build, entry=entry)
@@ -790,12 +804,14 @@ def generate(root=ROOT, entry=True):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--source",type=Path,default=ROOT)
+    ap.add_argument("--source-phase-profile", choices=(SOURCE_FRAME_PROFILE,))
     ap.add_argument("--without-entry",action="store_true",
                     help="development component plans only; never a public build closure")
     ap.add_argument("--authority",type=Path,
                     help="final reviewed JSON path list; all listed files must actually exist")
     args = ap.parse_args()
-    result = generate(args.source,entry=not args.without_entry)
+    result = generate(args.source,entry=not args.without_entry,
+                      source_phase_profile=args.source_phase_profile)
     if args.authority:
         data = json.loads(args.authority.read_text())
         paths = data if isinstance(data,list) else data["paths"]

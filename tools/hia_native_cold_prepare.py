@@ -25,6 +25,7 @@ def main():
     parser.add_argument("--preseed", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--ndu-profile", choices=("current-composition-ndu-v1",))
+    parser.add_argument("--source-phase-profile", choices=("current-source-length-frame-v1",))
     args = parser.parse_args()
     source = args.source.resolve(strict=True)
     if source != Path(__file__).resolve().parents[1]:
@@ -53,6 +54,8 @@ def main():
     }
     if args.ndu_profile is not None:
         report["ndu_construction_profile"] = args.ndu_profile
+    if args.source_phase_profile is not None:
+        report["source_phase_recipe_profile"] = args.source_phase_profile
     def save():
         (output / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     def invoke(label, command, raw=None, timeout=120, child_env=None):
@@ -115,9 +118,11 @@ def main():
         module("source-qualification-phases", "tools.generate_hia_cold_source_phase_plans",
                ["--source", str(source)])
         plan_output_names = {AUTHORITY, RECIPE, POST_RECIPE, *extras}
+        if args.source_phase_profile is not None:
+            plan_output_names.add(BUNDLE_RECIPE)
         first_plan_outputs = None
         for repetition in range(2):
-            pre = generate(source)
+            pre = generate(source, source_phase_profile=args.source_phase_profile)
             post = build_plans(source)
             assert len(pre["stages"]) == 7 and len(post["stages"]) == 1
             assert pre["maximum_stage_imports"] <= 64 and post["maximum_stage_imports"] <= 64

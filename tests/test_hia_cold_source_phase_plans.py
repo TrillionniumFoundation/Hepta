@@ -383,5 +383,191 @@ class ColdCoreSourceReferenceTests(unittest.TestCase):
         self.assertIn("tools/hia_cold_qualification_reference_plan.py", SOURCE_FILES)
 
 
+class SourceFrameRecipeProfileTests(unittest.TestCase):
+    """The new recipe selects two complete existing graphs, never arbitrary counts."""
+
+    def fixture_root(self, directory):
+        from tools import generate_hia_cold_toolchain_build as build
+
+        root = Path(directory)
+        recipe = (author.ROOT / build.BUNDLE_RECIPE).read_bytes()
+        paths = [*build.phase_sources(recipe), build.BUNDLE_RECIPE,
+                 author.CATALOG, author.METADATA]
+        for name in paths:
+            target = root / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(author.ROOT / name, target)
+        return root
+
+    def serialize(self, records):
+        return b"HIAQPL01" + struct.pack("<3Q", len(records), 0, 0) + b"".join(
+            struct.pack("<4Q", op, identifier, len(args), len(data))
+            + struct.pack("<" + "Q" * len(args), *args) + data
+            for op, identifier, args, data in records)
+
+    def test_both_actual_complete_graphs_have_exact_old_and_forward_bytes(self):
+        for name, expected in PREDECESSORS.items():
+            raw = (author.ROOT / (author.PLANS + name + ".hiacases")).read_bytes()
+            with self.subTest(phase=name):
+                previous = author.source_frame_predecessor(raw, name)
+                self.assertEqual((len(previous), struct.unpack_from("<Q", previous, 8)[0],
+                                  sha256(previous).hexdigest()), expected)
+                self.assertEqual(author._source_frame_expand(previous), raw)
+                self.assertEqual(struct.unpack_from("<Q", raw, 8)[0], expected[1] + 4)
+
+    def test_changed_old_call_budget_and_nonframe_literal_are_refused(self):
+        for name in PREDECESSORS:
+            raw = (author.ROOT / (author.PLANS + name + ".hiacases")).read_bytes()
+            records = author._source_frame_records(raw)
+            call_index = next(i for i, row in enumerate(records) if row[0] == 5)
+            op, identifier, args, data = records[call_index]
+            calls = list(records)
+            calls[call_index] = (op, identifier, (*args[:2], 21, *args[3:]), data)
+            literal_index = next(i for i, row in enumerate(records)
+                                 if row[0] == 2 and row[3] and not row[3].startswith(b"HIAQMU01"))
+            op, identifier, args, data = records[literal_index]
+            literals = list(records)
+            literals[literal_index] = (op, identifier, args, bytes([data[0] ^ 1]) + data[1:])
+            for changed in (calls, literals):
+                with self.subTest(phase=name, changed_index=call_index if changed is calls else literal_index):
+                    with self.assertRaises(ValueError):
+                        author.source_frame_predecessor(self.serialize(changed), name)
+
+    def test_frame_must_measure_the_same_live_source_and_keep_all_operations(self):
+        for name in PREDECESSORS:
+            raw = (author.ROOT / (author.PLANS + name + ".hiacases")).read_bytes()
+            records = author._source_frame_records(raw)
+            start = author._source_frame_start(records)
+            cursor = start + 1 + (records[start + 1][0] == 1)
+            changed = list(records)
+            op, identifier, args, data = changed[cursor]
+            changed[cursor] = (op, identifier, (4096,), data)
+            header = list(records)
+            op, identifier, args, data = header[start]
+            header[start] = (op, identifier, args, data[:8] + struct.pack("<Q", 129))
+            for variant in (self.serialize(changed), self.serialize(header), raw + b"x", raw[:-1]):
+                with self.subTest(phase=name, sha256=sha256(variant).hexdigest()), self.assertRaises(ValueError):
+                    author.source_frame_predecessor(variant, name)
+        with self.assertRaisesRegex(ValueError, "unknown"):
+            author.source_frame_predecessor(b"", "reference-core")
+
+    def test_recipe_changes_only_the_two_known_node_count_words(self):
+        from tools import generate_hia_cold_toolchain_build as build
+
+        raw = (author.ROOT / build.BUNDLE_RECIPE).read_bytes()
+        previous = build.qualification_helper_recipe(author.source_frame_recipe_predecessor(raw))
+        expected = bytearray(previous)
+        roots = struct.unpack_from("<Q", previous, 16)[0]
+        for phase, _, count, _ in author.SOURCE_FRAME_PREDECESSORS.values():
+            struct.pack_into("<Q", expected, 256 + (roots + phase) * 384 + 104, count + 4)
+        actual = author.source_frame_recipe(author.ROOT, raw, profile=build.SOURCE_FRAME_PROFILE)
+        self.assertEqual(actual, bytes(expected))
+        self.assertEqual(author.source_frame_recipe_predecessor(actual), previous)
+        self.assertEqual(build.original_qualification_recipe(previous),
+                         build.original_qualification_recipe(
+                             author.source_frame_recipe_predecessor(actual)))
+        with self.assertRaisesRegex(ValueError, "original qualification"):
+            build.original_qualification_recipe(actual)
+
+    def test_actual_normalizer_is_explicit_and_idempotent_with_old_default_retained(self):
+        from tools import generate_hia_cold_toolchain_build as build
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.fixture_root(directory)
+            path = root / build.BUNDLE_RECIPE
+            previous = build.qualification_helper_recipe(author.source_frame_recipe_predecessor(path.read_bytes()))
+            path.write_bytes(previous)
+            self.assertEqual(build.normalize_bundle_recipe(path), previous)
+            before = {str(p.relative_to(root)): p.read_bytes()
+                      for p in root.rglob("*") if p.is_file()}
+            current = build.normalize_bundle_recipe(path, source_phase_profile=build.SOURCE_FRAME_PROFILE)
+            self.assertNotEqual(current, previous)
+            self.assertEqual(build.normalize_bundle_recipe(path, source_phase_profile=build.SOURCE_FRAME_PROFILE),
+                             current)
+            self.assertEqual(before, {str(p.relative_to(root)):
+                                     previous if p == path else p.read_bytes()
+                                     for p in root.rglob("*") if p.is_file()})
+            with self.assertRaisesRegex(ValueError, "original qualification"):
+                build.normalize_bundle_recipe(path)
+            self.assertEqual(path.read_bytes(), current)
+            with self.assertRaisesRegex(ValueError, "unknown"):
+                build.normalize_bundle_recipe(root / "absent", source_phase_profile="other")
+
+    def test_every_actual_plan_and_the_whole_catalog_are_still_required(self):
+        from tools import generate_hia_cold_toolchain_build as build
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.fixture_root(directory)
+            recipe = root / build.BUNDLE_RECIPE
+            before = recipe.read_bytes()
+            path = root / (author.PLANS + "reference-signed.hiacases")
+            original = path.read_bytes()
+            changed = bytearray(original);changed[-1] ^= 1
+            path.write_bytes(changed)
+            with self.assertRaisesRegex(ValueError, "not catalog-bound"):
+                build.normalize_bundle_recipe(recipe, source_phase_profile=build.SOURCE_FRAME_PROFILE)
+            self.assertEqual(recipe.read_bytes(), before)
+            path.write_bytes(original)
+            catalog = json.loads((root / author.CATALOG).read_bytes())
+            metadata = json.loads((root / author.METADATA).read_bytes())
+            row = next(row for row in catalog if row["id"] == "reference-signed")
+            changed = bytearray(original)
+            struct.pack_into("<Q", changed, 8, row["node_count"] + 1)
+            path.write_bytes(changed)
+            row.update(author.plan_pin(bytes(changed)))
+            metadata["native_cold_qualification"]["phase_plan_catalog"] = catalog
+            (root / author.CATALOG).write_text(json.dumps(catalog))
+            (root / author.METADATA).write_text(json.dumps(metadata))
+            with self.assertRaisesRegex(ValueError, "unrelated plan count"):
+                build.normalize_bundle_recipe(recipe, source_phase_profile=build.SOURCE_FRAME_PROFILE)
+            self.assertEqual(recipe.read_bytes(), before)
+
+    def test_mixed_recipe_counts_changed_deadline_and_changed_metadata_refuse_without_write(self):
+        from tools import generate_hia_cold_toolchain_build as build
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.fixture_root(directory)
+            recipe = root / build.BUNDLE_RECIPE
+            previous = author.source_frame_recipe_predecessor(recipe.read_bytes())
+            roots = struct.unpack_from("<Q", previous, 16)[0]
+            mixed = bytearray(previous)
+            struct.pack_into("<Q", mixed, 256 + (roots + 4) * 384 + 104, 8224)
+            for raw in (bytes(mixed), previous[:-1], previous[:300] + bytes([previous[300] ^ 1]) + previous[301:]):
+                recipe.write_bytes(raw)
+                with self.assertRaises(ValueError):
+                    build.normalize_bundle_recipe(recipe, source_phase_profile=build.SOURCE_FRAME_PROFILE)
+                self.assertEqual(recipe.read_bytes(), raw)
+            recipe.write_bytes(previous)
+            original = (root / author.METADATA).read_bytes()
+            for field, value in (("qualification_wall_limit_seconds", 181),
+                                 ("cleanup_wall_limit_seconds", 4),
+                                 ("phase_plan_catalog", [])):
+                metadata = json.loads(original)
+                metadata["native_cold_qualification"][field] = value
+                (root / author.METADATA).write_text(json.dumps(metadata))
+                with self.subTest(field=field), self.assertRaisesRegex(ValueError, "catalog or original deadlines"):
+                    build.normalize_bundle_recipe(recipe, source_phase_profile=build.SOURCE_FRAME_PROFILE)
+                self.assertEqual(recipe.read_bytes(), previous)
+
+    def test_both_public_author_entries_reject_unknown_profile_before_source_access(self):
+        for script, arguments in (
+            ("generate_hia_cold_toolchain_build.py", ["--source", "/absent-source"]),
+            ("hia_native_cold_prepare.py", ["--source", "/absent-source", "--base", "absent",
+                                           "--preseed", "/absent-preseed", "--output", "/absent-output"]),
+        ):
+            with self.subTest(script=script):
+                path = str(author.ROOT / "tools" / script)
+                argv = [path, *arguments, "--source-phase-profile", "unknown-profile"]
+                code = ("import sys,runpy;sys.path.insert(0," + repr(str(author.ROOT))
+                        + ");sys.argv=" + repr(argv) + ";runpy.run_path("
+                        + repr(path) + ",run_name='__main__')")
+                result = subprocess.run(
+                    [sys.executable, "-I", "-B", "-c", code],
+                    capture_output=True, timeout=20)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(b"invalid choice", result.stderr)
+                self.assertNotIn(b"Traceback", result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

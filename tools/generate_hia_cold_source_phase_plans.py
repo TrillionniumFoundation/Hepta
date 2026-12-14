@@ -30,6 +30,249 @@ CORE_INPUTS = "docs/HIA_COLD_CORE_CLI_REFERENCE_CASES.json"
 CORE_INPUTS_PIN = (2696265, "792cbbdf92f6c18ab9e7c94c6ca03467367507cb2292d9e56990c04293ef6516")
 COMPILER_SOURCE = "examples/hia_bootstrap/selfhost.hepta"
 
+SOURCE_FRAME_PREDECESSORS = {
+    "reference-names": (4, 1184703, 8220,
+        "0d9a2dce8365a026cec0c6c492174d95882e70b87995e292619915e6b138cf13"),
+    "base": (21, 1340550, 3394,
+        "c4bf8874508ff2e8a6d9da90275912c133693102f6c2fbda7cf7adf76ef9645c"),
+}
+SOURCE_FRAME_PREDECESSOR_BYTES = 474960
+
+
+def _source_frame_records(raw):
+    """Read complete plan bytes for a development graph relation only."""
+    if (type(raw) is not bytes or not 32 <= len(raw) <= 64 << 20
+            or raw[:8] != b"HIAQPL01"
+            or struct.unpack_from("<2Q", raw, 16) != (0, 0)):
+        raise ValueError("source-frame plan header")
+    count = struct.unpack_from("<Q", raw, 8)[0]
+    if not 1 <= count <= 65536:
+        raise ValueError("source-frame plan node count")
+    records = []
+    cursor = 32
+    for _ in range(count):
+        if len(raw) - cursor < 32:
+            raise ValueError("source-frame node header")
+        op, identifier, argc, size = struct.unpack_from("<4Q", raw, cursor)
+        if (not 1 <= op <= 17 or identifier > 4096 or argc > 128
+                or size > 1 << 20 or 32 + argc * 8 + size > len(raw) - cursor):
+            raise ValueError("source-frame node extent")
+        args = struct.unpack_from("<" + "Q" * argc, raw, cursor + 32)
+        start = cursor + 32 + argc * 8
+        records.append((op, identifier, args, raw[start:start + size]))
+        cursor = start + size
+    if cursor != len(raw):
+        raise ValueError("source-frame plan trailing bytes")
+    return records
+
+
+def _source_frame_references(op, args):
+    if op in (4, 11):
+        return set(range(len(args)))
+    if op == 5:
+        if len(args) < 5:
+            raise ValueError("source-frame run arguments")
+        return {0, 1, *range(5, len(args)), *({3} if args[3] else set())}
+    if op == 6:
+        return {0, 1}
+    if op in (3, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17):
+        return {0}
+    return set()
+
+
+def _source_frame_emit(plan, live, row):
+    op, identifier, args, payload = row
+    references = _source_frame_references(op, args)
+    if any(i >= len(args) or args[i] not in live for i in references):
+        raise ValueError("source-frame missing live input")
+    actual = tuple(live[value] if i in references else value
+                   for i, value in enumerate(args))
+    if op == 11:
+        if identifier or payload or len(args) != len(set(args)):
+            raise ValueError("source-frame drop shape")
+        plan.drop(*actual)
+        for value in args:
+            del live[value]
+    else:
+        if identifier and identifier in live:
+            raise ValueError("source-frame live result overwritten")
+        result = plan.op(op, actual, payload, output=bool(identifier))
+        if identifier:
+            live[identifier] = result
+
+
+def _source_frame_pack(records):
+    plan, live = Plan(), {}
+    for row in records:
+        _source_frame_emit(plan, live, row)
+    return plan.pack()
+
+
+def _source_frame_start(records):
+    starts = [i for i, row in enumerate(records)
+              if row[0] == 2 and row[3].startswith(b"HIAQMU01")]
+    if len(starts) != 1:
+        raise ValueError("one complete mutation frame is required")
+    return starts[0]
+
+
+def _source_frame_expand(previous):
+    """Rebuild the exact new graph; no source size is supplied to its native call."""
+    rows = _source_frame_records(previous)
+    start = _source_frame_start(rows)
+    old = rows[start]
+    data = old[3]
+    if (old[2] or not old[1] or len(data) < 25
+            or struct.unpack_from("<Q", data, 16)[0] != SOURCE_FRAME_PREDECESSOR_BYTES
+            or struct.unpack_from("<Q", data, 8)[0] != len(data) - 24
+            or not 1 <= len(data) - 24 <= 128):
+        raise ValueError("retained mutation frame differs")
+    cursor = start + 1
+    imported = None
+    if cursor < len(rows) and rows[cursor][0] == 1:
+        imported = rows[cursor]
+        if imported[2] or imported[3] != b"source":
+            raise ValueError("retained mutation source import differs")
+        cursor += 1
+    if (cursor >= len(rows) or rows[cursor][0] != 4 or rows[cursor][3]
+            or len(rows[cursor][2]) != 2 or rows[cursor][2][0] != old[1]):
+        raise ValueError("retained mutation request differs")
+    source_id = rows[cursor][2][1]
+    plan, live = Plan(), {}
+    for row in rows[:start]:
+        _source_frame_emit(plan, live, row)
+    prefix = plan.literal(data[:16])
+    if imported is not None:
+        _source_frame_emit(plan, live, imported)
+    if source_id not in live or old[1] in live:
+        raise ValueError("retained mutation source is not live")
+    size = plan.length(live[source_id])
+    name = plan.literal(data[24:])
+    head = plan.concat(prefix, size, name)
+    plan.drop(prefix, size, name)
+    live[old[1]] = head
+    for row in rows[cursor:]:
+        _source_frame_emit(plan, live, row)
+    return plan.pack()
+
+
+def source_frame_predecessor(raw, name):
+    """Invert just the four added framing nodes and check every retained byte."""
+    if name not in SOURCE_FRAME_PREDECESSORS:
+        raise ValueError("unknown source-frame phase")
+    _, expected_bytes, expected_nodes, expected_sha = SOURCE_FRAME_PREDECESSORS[name]
+    rows = _source_frame_records(raw)
+    if len(rows) != expected_nodes + 4:
+        raise ValueError("source-frame phase count differs")
+    start = _source_frame_start(rows)
+    prefix = rows[start]
+    if prefix[2] or not prefix[1] or len(prefix[3]) != 16:
+        raise ValueError("source-frame prefix differs")
+    cursor = start + 1
+    imported = []
+    if cursor < len(rows) and rows[cursor][0] == 1:
+        if rows[cursor][2] or rows[cursor][3] != b"source":
+            raise ValueError("source-frame captured source differs")
+        imported.append(rows[cursor])
+        cursor += 1
+    if cursor + 5 > len(rows):
+        raise ValueError("source-frame expression missing")
+    size, wrapper, head, drop, request = rows[cursor:cursor + 5]
+    if (size[0] != 10 or len(size[2]) != 1 or size[3]
+            or wrapper[0] != 2 or wrapper[2] or not 1 <= len(wrapper[3]) <= 128
+            or head[0] != 4 or head[2] != (prefix[1], size[1], wrapper[1]) or head[3]
+            or drop != (11, 0, head[2], b"")
+            or request[0] != 4 or request[2] != (head[1], size[2][0]) or request[3]
+            or not all(row[1] for row in (size, wrapper, head, request))
+            or struct.unpack_from("<Q", prefix[3], 8)[0] != len(wrapper[3])):
+        raise ValueError("source-frame full length expression differs")
+    replacement = (2, head[1], (), prefix[3]
+                   + struct.pack("<Q", SOURCE_FRAME_PREDECESSOR_BYTES) + wrapper[3])
+    previous = _source_frame_pack([*rows[:start], replacement, *imported,
+                                   *rows[cursor + 4:]])
+    if (len(previous) != expected_bytes
+            or sha256(previous).hexdigest() != expected_sha
+            or _source_frame_expand(previous) != raw):
+        raise ValueError("complete source-frame predecessor or forward replay differs")
+    return previous
+
+
+def source_frame_recipe_predecessor(raw):
+    """Keep the complete original recipe pin, including all unrelated fields."""
+    from tools.generate_hia_cold_toolchain_build import original_qualification_recipe
+
+    if (type(raw) is not bytes or len(raw) < 256 or raw[:8] != b"HIAQBT01"
+            or struct.unpack_from("<Q", raw, 16)[0] not in (53, 55)):
+        raise ValueError("source-frame recipe header")
+    roots = struct.unpack_from("<Q", raw, 16)[0]
+    if (struct.unpack_from("<2Q", raw, 24) != (60, 907)
+            or len(raw) != 256 + (roots + 60) * 384 + 907 * 288):
+        raise ValueError("source-frame complete recipe extent")
+    positions = [(256 + (roots + row[0]) * 384 + 104, row[2])
+                 for row in SOURCE_FRAME_PREDECESSORS.values()]
+    observed = tuple(struct.unpack_from("<Q", raw, at)[0] for at, _ in positions)
+    old = tuple(count for _, count in positions)
+    if observed not in (old, tuple(count + 4 for count in old)):
+        raise ValueError("source-frame recipe is neither complete closed profile")
+    previous = bytearray(raw)
+    for at, count in positions:
+        struct.pack_into("<Q", previous, at, count)
+    original_qualification_recipe(bytes(previous))
+    return bytes(previous)
+
+
+def source_frame_recipe(root, raw, *, profile):
+    """Bind a named two-field successor to all sixty actual source plans."""
+    from tools.generate_hia_cold_toolchain_build import (
+        SOURCE_FRAME_PROFILE, BUNDLE_RECIPE, phase_sources, qualification_helper_recipe)
+    from tools.generate_hia_cold_report_admit import validate_catalog
+    from tools.hia_native_worker_source_authority import _object
+
+    if profile != SOURCE_FRAME_PROFILE:
+        raise ValueError("unknown source-frame recipe profile")
+    previous = source_frame_recipe_predecessor(raw)
+    result = bytearray(qualification_helper_recipe(previous))
+    root = Path(root)
+    captured = {BUNDLE_RECIPE: raw}
+    for path in (CATALOG, METADATA):
+        captured[path] = (root / path).read_bytes()
+    catalog = validate_catalog(json.loads(captured[CATALOG], object_pairs_hook=_object))
+    metadata = json.loads(captured[METADATA], object_pairs_hook=_object)
+    qualification = metadata["native_cold_qualification"]
+    if (len(catalog) != 60 or qualification["phase_plan_catalog"] != catalog
+            or qualification["qualification_wall_limit_seconds"] != 180
+            or qualification["cleanup_wall_limit_seconds"] != 3):
+        raise ValueError("source-frame complete catalog or original deadlines differ")
+    by_name = {row["id"]: row for row in catalog}
+    paths = phase_sources(bytes(result))
+    if len(by_name) != 60 or {Path(path).stem for path in paths} != set(by_name):
+        raise ValueError("source-frame recipe and complete catalog differ")
+    roots = struct.unpack_from("<Q", result, 16)[0]
+    for index, path in enumerate(paths):
+        actual = (root / path).read_bytes()
+        captured[path] = actual
+        actual_pin = plan_pin(actual)
+        name = Path(path).stem
+        if actual_pin != {key: by_name[name][key] for key in actual_pin}:
+            raise ValueError("source-frame actual plan is not catalog-bound: " + name)
+        at = 256 + (roots + index) * 384 + 104
+        expected = struct.unpack_from("<Q", result, at)[0]
+        if name in SOURCE_FRAME_PREDECESSORS:
+            phase, _, count, _ = SOURCE_FRAME_PREDECESSORS[name]
+            if index != phase or expected != count or path != PLANS + name + ".hiacases":
+                raise ValueError("source-frame phase identity differs")
+            source_frame_predecessor(actual, name)
+            expected += 4
+            struct.pack_into("<Q", result, at, expected)
+        if actual_pin["node_count"] != expected:
+            raise ValueError("source-frame unrelated plan count differs: " + name)
+    if source_frame_recipe_predecessor(bytes(result)) != qualification_helper_recipe(previous):
+        raise ValueError("source-frame recipe inverse changed an unrelated byte")
+    for path, actual in captured.items():
+        if (root / path).read_bytes() != actual:
+            raise ValueError("source-frame captured input changed: " + path)
+    return bytes(result)
+
 
 class Imports(dict):
     """Preserve the original first-use import order and native handle lifetime."""
