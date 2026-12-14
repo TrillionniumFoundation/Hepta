@@ -204,8 +204,8 @@ def _author_snapshot_matches(value, before, _operations=(
     leaf_reflection_current = True
     custom_author_seen = False
     # Only these already captured builtin classes participate. Their live MRO
-    # and complete item sequence are still read at every occurrence. The table
-    # stores immutable leaf descriptions, never a comparison or admission.
+    # and complete item sequence are still read at every occurrence. The fixed
+    # class set stores no field descriptions, comparisons or admissions.
     builtin_fields = {cls: None for cls in (
         kind_of, none_kind, bool_kind, int_kind, str_kind, bytes_kind,
         float_kind, tuple_kind, list_kind, dict_kind, set_kind, frozenset_kind,
@@ -331,74 +331,53 @@ def _author_snapshot_matches(value, before, _operations=(
                 matched = observed == frozen[3] and matched
                 leaf_reflection_current = not custom_author_seen and reflection_unchanged()
                 return matched
-            layout = builtin_fields.get(actual) if builtin_fields_enabled else None
-            collect = builtin_fields_enabled and actual in builtin_fields and layout is None
-            observed_fields = [] if collect else None
-            field_index = 0
+            eligible = actual in builtin_fields
             for (name, item), (old_name, old_item) in pair(items.items(), frozen[3], strict=True):
-                # The original name comparison remains before its value.
-                # A custom name or frozen leaf keeps the complete old path
-                # for this and all subsequent fields in the invocation.
+                # Keep the original name comparison before its value. Any
+                # reflective name or noncanonical frozen leaf disables this
+                # invocation's fixed-builtin field path thereafter.
                 if kind_of(name) is not str_kind or kind_of(old_name) is not str_kind:
                     builtin_fields_enabled = False
                 matched = name == old_name and matched
-                if layout is None and not collect:
-                    matched = compare(item, old_item, nested) and matched
-                    continue
-                entry = layout[field_index] if layout is not None and field_index < size(layout) else None
-                observed = None
-                if collect:
+                if eligible and builtin_fields_enabled and leaf_reflection_current \
+                        and not custom_author_seen:
                     field_kind = kind_of(item)
                     scalar = (field_kind is none_kind or field_kind is bool_kind
                               or field_kind is int_kind or field_kind is str_kind
                               or field_kind is bytes_kind)
-                    if kind_of(name) is str_kind and (scalar or field_kind is immutable_field_kinds[0]
-                            or field_kind is immutable_field_kinds[1]
-                            or field_kind is immutable_field_kinds[2]
-                            or field_kind is immutable_field_kinds[3]
-                            or field_kind is immutable_field_kinds[4]
-                            or field_kind is immutable_field_kinds[5]):
-                        field_id = identity(item)
-                        observed = (name, item, field_kind, field_id, scalar,
-                                    ("identity", field_kind, field_id),
-                                    ("recursive", field_kind, field_id))
-                used = False
-                if builtin_fields_enabled and leaf_reflection_current \
-                        and not custom_author_seen and entry is not None \
-                        and name is entry[0] and item is entry[1]:
-                    field_kind, field_id, scalar = entry[2:5]
                     if scalar:
                         closed = (kind_of(old_item) is tuple_kind and size(old_item) == 2
                                   and old_item[0] is field_kind
                                   and kind_of(old_item[1]) is field_kind)
                         if closed:
                             matched = (old_item[1] == item) and matched
-                            used = True
-                    else:
+                            continue
+                        builtin_fields_enabled = False
+                    elif (field_kind is immutable_field_kinds[0]
+                            or field_kind is immutable_field_kinds[1]
+                            or field_kind is immutable_field_kinds[2]
+                            or field_kind is immutable_field_kinds[3]
+                            or field_kind is immutable_field_kinds[4]
+                            or field_kind is immutable_field_kinds[5]):
                         closed = (kind_of(old_item) is tuple_kind and size(old_item) == 3
                                   and kind_of(old_item[0]) is str_kind
                                   and old_item[1] is field_kind
                                   and kind_of(old_item[2]) is int_kind)
                         if closed:
+                            field_id = identity(item)
+                            recursive = field_id in nested
                             held.append(item)
-                            if field_id in nested:
-                                representation = entry[6]
+                            if recursive:
+                                representation = ("recursive", field_kind, field_id)
                             else:
-                                # Retain the original path-set allocation and
-                                # left-hand identity tuple comparison.
+                                # Preserve the original path-set allocation
+                                # and left-hand identity tuple comparison.
                                 unused_nested = nested | {field_id}
-                                representation = entry[5]
+                                representation = ("identity", field_kind, field_id)
                             matched = (representation == old_item) and matched
-                            used = True
-                    if not closed:
+                            continue
                         builtin_fields_enabled = False
-                if not used:
-                    matched = compare(item, old_item, nested) and matched
-                if collect:
-                    observed_fields.append(observed)
-                field_index += 1
-            if collect:
-                builtin_fields[actual] = tuple_kind(observed_fields)
+                matched = compare(item, old_item, nested) and matched
             return matched
         if kind in (static_kind, class_kind):
             if kind_of(frozen) is not tuple_kind or size(frozen) != 3 \
