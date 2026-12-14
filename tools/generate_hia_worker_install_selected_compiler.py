@@ -61,8 +61,9 @@ def publish_selected_compiler(recipe, *, root=ROOT):
     request = recipe.concat(recipe.literal(b'HIAWCIF1'), recipe.length(source_root),
         recipe.length(selection), recipe.length(supervisor), pins,
         source_root, selection, supervisor)
-    builder = recipe.leaf(Path(CONFIG_SOURCE).name)
-    configuration = recipe.run(builder, request)
+    from tools.generate_hia_worker_compiler_install_carrier import build_carrier
+    builder = build_carrier(recipe)
+    configuration = recipe.run(builder, request, 0)
     images = tuple(recipe.import_product(name) for name in IMAGES)
     frame = recipe.concat(recipe.literal(bound.PACKER_MAGIC),
         *(recipe.length(value) for value in (*images, configuration)), *images, configuration)
