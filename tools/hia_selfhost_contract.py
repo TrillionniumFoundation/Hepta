@@ -5194,6 +5194,8 @@ SOURCE_FILES = (
     'tools/generate_hia_current_ndu_compiler_binding.py',
     'tools/hia_current_ndu_compiler_binding.py',
     'tools/qualify_hia_current_ndu_package_policy.py',
+    'tools/build_hia_mcp_service_session_candidate.py',
+    'tools/qualify_hia_mcp_whole_wire_admission.py',
 )
 
 
