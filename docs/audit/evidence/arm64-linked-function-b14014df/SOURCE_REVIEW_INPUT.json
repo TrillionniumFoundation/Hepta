@@ -1,0 +1,176 @@
+{
+  "schema": "hepta.audit.b07-source-review.v1",
+  "head": "b14014dfb8df1d0c7e522ef3a512ea471bc19cd0",
+  "tree": "30eb2b51fa8bd6a60fd24c069703d698b8ab085c",
+  "parent": "13763b49c70d11d3f429a873a24e0a66ecad598c",
+  "files": {
+    ".github/workflows/hia-core.yml": {
+      "bytes": 71761,
+      "sha256": "7e2ff0a5295426492e7ae15d28f8aa2f5fac5eb96906b2f938bcd21c6af2af96",
+      "git_blob": "183c3ddba60be797e600a6f85d268b09a8a4776d"
+    },
+    "MANIFEST.in": {
+      "bytes": 9934,
+      "sha256": "97419aafd4cef0169f3e014b0e645bf681d0d12fccfc8f18f5aa0bf0d40942a6",
+      "git_blob": "bc7bb45ec3a6d1b6b52ac400189d1fc11cd40b8a"
+    },
+    "docs/HIA_ARM64_LINKED_FUNCTION_V1.md": {
+      "bytes": 6838,
+      "sha256": "b16ad15bccac13e69bb3164b5b7efd78cf9da4dda19407d63cbe96ba1b0f3a37",
+      "git_blob": "a618acf2e1bdd3f45daa5422277506a1d11aa236"
+    },
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json": {
+      "bytes": 209425,
+      "sha256": "9209424d2463dcb9bdf8dff9b138bb648baaa746143e484076dddf765f277142",
+      "git_blob": "421f15aa3791b36d0dd2354fd81861d941224e4e"
+    },
+    "hepta/hia_agent_contract.py": {
+      "bytes": 28768,
+      "sha256": "405a6f09602ef8f30601f543f303d8e529c073fa6b3c1f2361cbbcc4e77d3a37",
+      "git_blob": "b90ba208e935dcabc8187d2b92f454f2b0b205df"
+    },
+    "hepta/hia_arm64_final_image.py": {
+      "bytes": 15069,
+      "sha256": "4fc0e25a203e641d8cf775e483ff40d1edddfa97580f51aa0490a230bd29ed4c",
+      "git_blob": "0cf5b0925f56f27c85af37066210c73957311acc"
+    },
+    "hepta/hia_arm64_linked_validation.py": {
+      "bytes": 7763,
+      "sha256": "f648db39c4da5719ade362e391d3aecfb3f0098de8f9fdd806af4a165c60ebdc",
+      "git_blob": "f630ad0208359bc1ca7a7dfc29770956faab11de"
+    },
+    "tests/fixtures/hia_arm64_linked_retained.json.gz": {
+      "bytes": 35487,
+      "sha256": "5c5401fdab95d7e2940fe2792f7c7b587c294b19ce78fce54fb59791daf8b77f",
+      "git_blob": "4c522bf7a8564690780c8426a1a577ebd0e92715"
+    },
+    "tests/test_hia_agent_installed_resources.py": {
+      "bytes": 51664,
+      "sha256": "ce6dcc86ac6e618ad5cc8cd8036c5ad432ba4f798e3c3b7ad7e55873fe356eef",
+      "git_blob": "64620bf94798db7813cfae0e0a30a7187b6c60a3"
+    },
+    "tests/test_hia_arm64_final_image.py": {
+      "bytes": 12488,
+      "sha256": "a5ee7bf512ba97c24af299e52ea1229ccbb6901b4350ae770cd2024531b67e9f",
+      "git_blob": "5fbf30f848e64d739ce58ee884b53843e7a8b7f6"
+    },
+    "tests/test_hia_arm64_linked_validation.py": {
+      "bytes": 11532,
+      "sha256": "2901627945cfcd9502b62801d4e6d527191770d84e0cd1c7e780a8dc1e0a5259",
+      "git_blob": "588ed62836198f589d2457634dee56b3b36650ed"
+    },
+    "tools/check_hia_arm64_linked_function.py": {
+      "bytes": 17792,
+      "sha256": "5ba2790d90e21081ac839ad30eeca5f6b3bc2efc578c6ed18439385c757492b6",
+      "git_blob": "08a54d11621ed21211a393d9026d50f4694b8a60"
+    },
+    "tools/hia_selfhost_contract.py": {
+      "bytes": 131514,
+      "sha256": "53f28f01202ac3e2c486a4bb3ae121c7e577e1ef065e02f8517f267e2050fc99",
+      "git_blob": "5936957d46cc892d959ecebac94851a6927d7e90"
+    }
+  },
+  "preparation": {
+    "changed_files": [
+      ".github/workflows/hia-core.yml",
+      "MANIFEST.in",
+      "docs/HIA_ARM64_LINKED_FUNCTION_V1.md",
+      "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "hepta/hia_agent_contract.py",
+      "hepta/hia_arm64_final_image.py",
+      "hepta/hia_arm64_linked_validation.py",
+      "tests/fixtures/hia_arm64_linked_retained.json.gz",
+      "tests/test_hia_agent_installed_resources.py",
+      "tests/test_hia_arm64_final_image.py",
+      "tests/test_hia_arm64_linked_validation.py",
+      "tools/check_hia_arm64_linked_function.py",
+      "tools/hia_selfhost_contract.py"
+    ],
+    "commands": [
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "tools/generate_hia_selfhost_contract.py"
+        ],
+        "returncode": 0,
+        "seconds": 0.1877495003864169,
+        "stderr": "",
+        "stdout": "{\"mode\": \"written\", \"path\": \"docs/HIA_SELFHOST_CORE_SUPPORT.json\", \"profile\": \"selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec\", \"source_files\": 1109}\n"
+      },
+      {
+        "argv": [
+          "/usr/bin/python3",
+          "-B",
+          "tools/generate_hia_selfhost_contract.py",
+          "--check"
+        ],
+        "returncode": 0,
+        "seconds": 0.059324425645172596,
+        "stderr": "",
+        "stdout": "{\"mode\": \"checked\", \"path\": \"docs/HIA_SELFHOST_CORE_SUPPORT.json\", \"profile\": \"selfhost-core-linux-x86_64-v92p-native-closed-output-before-exec\", \"source_files\": 1109}\n"
+      }
+    ],
+    "diff_bytes": 131119,
+    "diff_sha256": "bef02370d29f541cb6c0d6038af110dafef10ce9051ea19d4bcf041d2df071fc",
+    "head": "13763b49c70d11d3f429a873a24e0a66ecad598c",
+    "native_executed": false,
+    "schema": "hepta.audit.b07-source-freeze-preparation.v1",
+    "source_contract_sha256": "9209424d2463dcb9bdf8dff9b138bb648baaa746143e484076dddf765f277142",
+    "source_domain_files": 1109,
+    "source_map_sha256": "26c64da967ea32d81edcb3cbd88e1fc86b232a3f9df082592d269f07ccf60d05",
+    "status": "SOURCE_PREPARED_NOT_QUALIFIED",
+    "tests_executed": false,
+    "tracked_files": 3310,
+    "tree": "30eb2b51fa8bd6a60fd24c069703d698b8ab085c",
+    "written_files": {
+      ".github/workflows/hia-core.yml": {
+        "bytes": 71761,
+        "sha256": "7e2ff0a5295426492e7ae15d28f8aa2f5fac5eb96906b2f938bcd21c6af2af96"
+      },
+      "MANIFEST.in": {
+        "bytes": 9934,
+        "sha256": "97419aafd4cef0169f3e014b0e645bf681d0d12fccfc8f18f5aa0bf0d40942a6"
+      },
+      "docs/HIA_ARM64_LINKED_FUNCTION_V1.md": {
+        "bytes": 6838,
+        "sha256": "b16ad15bccac13e69bb3164b5b7efd78cf9da4dda19407d63cbe96ba1b0f3a37"
+      },
+      "hepta/hia_agent_contract.py": {
+        "bytes": 28768,
+        "sha256": "405a6f09602ef8f30601f543f303d8e529c073fa6b3c1f2361cbbcc4e77d3a37"
+      },
+      "hepta/hia_arm64_final_image.py": {
+        "bytes": 15069,
+        "sha256": "4fc0e25a203e641d8cf775e483ff40d1edddfa97580f51aa0490a230bd29ed4c"
+      },
+      "hepta/hia_arm64_linked_validation.py": {
+        "bytes": 7763,
+        "sha256": "f648db39c4da5719ade362e391d3aecfb3f0098de8f9fdd806af4a165c60ebdc"
+      },
+      "tests/test_hia_agent_installed_resources.py": {
+        "bytes": 51664,
+        "sha256": "ce6dcc86ac6e618ad5cc8cd8036c5ad432ba4f798e3c3b7ad7e55873fe356eef"
+      },
+      "tests/test_hia_arm64_final_image.py": {
+        "bytes": 12488,
+        "sha256": "a5ee7bf512ba97c24af299e52ea1229ccbb6901b4350ae770cd2024531b67e9f"
+      },
+      "tests/test_hia_arm64_linked_validation.py": {
+        "bytes": 11532,
+        "sha256": "2901627945cfcd9502b62801d4e6d527191770d84e0cd1c7e780a8dc1e0a5259"
+      },
+      "tools/check_hia_arm64_linked_function.py": {
+        "bytes": 17792,
+        "sha256": "5ba2790d90e21081ac839ad30eeca5f6b3bc2efc578c6ed18439385c757492b6"
+      },
+      "tools/hia_selfhost_contract.py": {
+        "bytes": 131514,
+        "sha256": "53f28f01202ac3e2c486a4bb3ae121c7e577e1ef065e02f8517f267e2050fc99"
+      }
+    }
+  },
+  "tests_executed": false,
+  "native_executed": false,
+  "public_ref_moved": false
+}
