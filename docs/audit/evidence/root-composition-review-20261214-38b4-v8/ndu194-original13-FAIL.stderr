@@ -1,0 +1,39 @@
+test_admission_failure_without_before_is_not_called_unchanged (tests.test_hia_current_composition_ndu.CurrentCompositionNduCustodyTests.test_admission_failure_without_before_is_not_called_unchanged) ... ok
+test_complete_failure_snapshot_reads_later_members_and_index (tests.test_hia_current_composition_ndu.CurrentCompositionNduCustodyTests.test_complete_failure_snapshot_reads_later_members_and_index) ... ok
+test_final_save_failure_preserves_original_exception (tests.test_hia_current_composition_ndu.CurrentCompositionNduCustodyTests.test_final_save_failure_preserves_original_exception) ... ok
+test_missing_git_metadata_does_not_skip_original_source_reads (tests.test_hia_current_composition_ndu.CurrentCompositionNduCustodyTests.test_missing_git_metadata_does_not_skip_original_source_reads) ... fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+fatal: not a git repository (or any of the parent directories): .git
+ok
+test_original_failure_survives_source_loaded_and_capture_failures (tests.test_hia_current_composition_ndu.CurrentCompositionNduCustodyTests.test_original_failure_survives_source_loaded_and_capture_failures) ... ok
+test_postflight_difference_prevents_completed_construction_pass (tests.test_hia_current_composition_ndu.CurrentCompositionNduCustodyTests.test_postflight_difference_prevents_completed_construction_pass) ... ok
+test_unchanged_complete_postflight_passes_and_rejects_linked_capture (tests.test_hia_current_composition_ndu.CurrentCompositionNduCustodyTests.test_unchanged_complete_postflight_passes_and_rejects_linked_capture) ... ok
+test_actual_complete_source_and_inventory_tampering_refuse (tests.test_hia_current_composition_ndu.CurrentCompositionNduSourceTests.test_actual_complete_source_and_inventory_tampering_refuse) ... ok
+test_complete_physical_three_source_declaration_and_full_inverse (tests.test_hia_current_composition_ndu.CurrentCompositionNduSourceTests.test_complete_physical_three_source_declaration_and_full_inverse) ... ok
+test_original_flat_child_timeout_and_current_admission_are_explicit (tests.test_hia_current_composition_ndu.CurrentCompositionNduSourceTests.test_original_flat_child_timeout_and_current_admission_are_explicit) ... FAIL
+test_original_source_builder_abi_and_private_dispatch_use_all_four_calls (tests.test_hia_current_composition_ndu.CurrentCompositionNduSourceTests.test_original_source_builder_abi_and_private_dispatch_use_all_four_calls) ... ok
+test_synthetic_product_declaration_preserves_full_retained_constraints (tests.test_hia_current_composition_ndu.CurrentCompositionNduSourceTests.test_synthetic_product_declaration_preserves_full_retained_constraints) ... ok
+test_synthetic_product_inventory_role_record_and_budget_refusals (tests.test_hia_current_composition_ndu.CurrentCompositionNduSourceTests.test_synthetic_product_inventory_role_record_and_budget_refusals) ... ok
+
+======================================================================
+FAIL: test_original_flat_child_timeout_and_current_admission_are_explicit (tests.test_hia_current_composition_ndu.CurrentCompositionNduSourceTests.test_original_flat_child_timeout_and_current_admission_are_explicit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/current-ndu-194291-source-controls-v3/source/tests/test_hia_current_composition_ndu.py", line 175, in test_original_flat_child_timeout_and_current_admission_are_explicit
+    self.assertIn("qualification.NATIVE_OBSERVER is None and qualification.NATIVE_LINKED_OBSERVER is None "
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                  "and qualification._RELEASE_FLAT_OBSERVER.get() is None", guards)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'qualification.NATIVE_OBSERVER is None and qualification.NATIVE_LINKED_OBSERVER is None and qualification._RELEASE_FLAT_OBSERVER.get() is None' not found in ['root == ROOT and (not output.is_relative_to(root))', "type(expected_head) is str and len(expected_head) == 40 and all((c in '0123456789abcdef' for c in expected_head))", 'path not in captured or captured[path] == raw', "not Path(name).is_absolute() and '..' not in Path(name).parts", 'left > 0', 'remaining() >= 20', "git('rev-parse', 'HEAD').decode().strip() == expected_head", 'changed == OWNED_PATHS', "pin(authority_raw) == AUTHORITY and len(json.loads(authority_raw)['paths']) == 1913", 'pin(previous_raw) == PREVIOUS', 'pin(receipt_raw) == ROOT_RECEIPT', "tuple((row['name'] for row in initial_roots)) == preseed.ROOT_NAMES", 'qualification.NATIVE_OBSERVER is None and qualification.NATIVE_LINKED_OBSERVER is None and (qualification._RELEASE_FLAT_OBSERVER.get() is None)', "boot.profile('selfhost') == 'word'", 'generations[0] == generations[1] == generations[2]', 'len(frame) <= qualification.CAPACITY and remaining() >= 20', "call(seed, 'compile', current_sources[SELFHOST]) == compiler", 'original_rebuild.__closure__ is None', 'source_build._rebuild_source_seed is original_rebuild', 'gzip.decompress(target.read_bytes()) == raw', "result.returncode == 0 and result.stderr == b'' and result.stdout", "pin(take(path)) == {key: row[key] for key in ('bytes', 'sha256')} and stat.S_IMODE(path.stat().st_mode) == 320", 'type(timeout) in (int, float) and 0 < timeout <= 30', 'Path(directory) == output', 'actual_normalizer == normalizer', 'actual == products and len(published) == 8 and (set(published) == {path.name for path in work.iterdir()}) and (published[PUBLIC_CONTRACT_PRODUCT] == contract_raw)', 'previous_products is None or published == previous_products', "path.is_relative_to(root) and path.suffix == '.py'", 'path.parent == work and path.name not in published and (sha256(raw).hexdigest() == expected)', 'published[public] == products[name] and take(work / public) == products[name]']
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.451s
+
+FAILED (failures=1)
