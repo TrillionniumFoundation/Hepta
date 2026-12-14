@@ -1,0 +1,633 @@
+{
+  "b07_source": "b14014dfb8df1d0c7e522ef3a512ea471bc19cd0",
+  "changed_from_main": [
+    ".github/workflows/hia-core.yml",
+    "MANIFEST.in",
+    "docs/HIA_ARM64_LINKED_FUNCTION_V1.md",
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+    "hepta/hia_agent_contract.py",
+    "hepta/hia_arm64_final_image.py",
+    "hepta/hia_arm64_linked_validation.py",
+    "tests/fixtures/hia_arm64_linked_retained.json.gz",
+    "tests/test_hia_agent_installed_resources.py",
+    "tests/test_hia_arm64_final_image.py",
+    "tests/test_hia_arm64_linked_validation.py",
+    "tools/check_hia_arm64_linked_function.py",
+    "tools/hia_selfhost_contract.py"
+  ],
+  "checkout_parent": "b14014dfb8df1d0c7e522ef3a512ea471bc19cd0",
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/arm64-linked-function-b07-38b4/Hepta",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.003991556353867054,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/00.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/00.stdout",
+      "stdout_sha256": "07b6ed85bdfe6a1f71422dcf2af47db7f2e35f9b8e712f50b830ab1850be3860"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/arm64-linked-function-b07-38b4/Hepta",
+        "rev-parse",
+        "HEAD^{tree}"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.0032650278881192207,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/01.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/01.stdout",
+      "stdout_sha256": "9e7cd21a610da83215d49e51c7908c422d19f0eecd0336b43c2be6ce444231b4"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/arm64-linked-function-b07-38b4/Hepta",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=no"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.010952494107186794,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/02.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/02.stdout",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "clone",
+        "--shared",
+        "/home/qq/hia-audit-38b4-20261213/arm64-linked-function-b07-38b4/Hepta",
+        "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/Hepta"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.2736250478774309,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/03.stderr",
+      "stderr_sha256": "f88b26976d69bda3063a64a66d4f213b233afe7fffd4a206892cd8ccb0133fb6",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/03.stdout",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/Hepta",
+        "config",
+        "core.autocrlf",
+        "false"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.0017757611349225044,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/04.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/04.stdout",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/Hepta",
+        "add",
+        "--",
+        ".github/workflows/hia-core.yml",
+        "MANIFEST.in",
+        "docs/HIA_BORROWED_CFG_MODULES_V3.md",
+        "docs/HIA_BORROWED_WRITE_MODULES_V2.md",
+        "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+        "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json",
+        "examples/hia_bootstrap/borrowed_cfg_module_frontend.hepta",
+        "examples/hia_bootstrap/borrowed_cfg_module_linker.hepta",
+        "examples/hia_bootstrap/borrowed_cfg_module_object.hepta",
+        "examples/hia_bootstrap/borrowed_write_module_frontend.hepta",
+        "examples/hia_bootstrap/borrowed_write_module_linker.hepta",
+        "examples/hia_bootstrap/borrowed_write_module_object.hepta",
+        "hepta/hia_agent_contract.py",
+        "hepta/hia_borrowed_cfg_modules.py",
+        "hepta/hia_borrowed_cfg_native.py",
+        "hepta/hia_borrowed_write_modules.py",
+        "hepta/hia_borrowed_write_native.py",
+        "tests/hia_borrowed_cfg_owned_adapter.py",
+        "tests/hia_borrowed_write_owned_adapter.py",
+        "tests/test_hia_agent_installed_resources.py",
+        "tests/test_hia_borrowed_cfg_semantics.py",
+        "tests/test_hia_integrated_workflow.py",
+        "tests/test_hia_mutable_borrowed_semantics.py",
+        "tools/build_hia_borrowed_cfg_module_frontend.py",
+        "tools/build_hia_borrowed_cfg_module_linker.py",
+        "tools/build_hia_borrowed_cfg_module_object.py",
+        "tools/build_hia_borrowed_write_module_frontend.py",
+        "tools/build_hia_borrowed_write_module_linker.py",
+        "tools/build_hia_borrowed_write_module_object.py",
+        "tools/build_hia_json_preflight.py",
+        "tools/compile_hia_borrowed_cfg_modules.py",
+        "tools/compile_hia_borrowed_write_modules.py",
+        "tools/generate_hia_borrowed_cfg_module_frontend.py",
+        "tools/generate_hia_borrowed_cfg_module_linker.py",
+        "tools/generate_hia_borrowed_cfg_module_object.py",
+        "tools/generate_hia_borrowed_write_module_frontend.py",
+        "tools/generate_hia_borrowed_write_module_linker.py",
+        "tools/generate_hia_borrowed_write_module_object.py",
+        "tools/hia_compiler_borrowed_cfg_workspace.py",
+        "tools/hia_compiler_borrowed_write_workspace.py",
+        "tools/hia_selfhost_contract.py",
+        "tools/qualify_hia_cli_public_capability.py",
+        "docs/HIA_ARM64_LINKED_FUNCTION_V1.md",
+        "hepta/hia_arm64_final_image.py",
+        "hepta/hia_arm64_linked_validation.py",
+        "tests/fixtures/hia_arm64_linked_retained.json.gz",
+        "tests/test_hia_arm64_final_image.py",
+        "tests/test_hia_arm64_linked_validation.py",
+        "tools/check_hia_arm64_linked_function.py"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.16162257362157106,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/05.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/05.stdout",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/Hepta",
+        "write-tree"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.005590822547674179,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/06.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/06.stdout",
+      "stdout_sha256": "dd6b2bef15b35c6f8d67e39fe14df897df38161d42eb93b7cd1c0e69c4feef58"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/Hepta",
+        "ls-files",
+        "-z"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.001561296172440052,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/07.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/07.stdout",
+      "stdout_sha256": "5a7b024a96db143e7eec945fceb82e617dfd80fde7347f91be82db169387e9bd"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/Hepta",
+        "show",
+        "b14014dfb8df1d0c7e522ef3a512ea471bc19cd0:docs/HIA_ARM64_LINKED_FUNCTION_V1.md"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.010847149416804314,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/08.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/08.stdout",
+      "stdout_sha256": "b16ad15bccac13e69bb3164b5b7efd78cf9da4dda19407d63cbe96ba1b0f3a37"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/Hepta",
+        "show",
+        "b14014dfb8df1d0c7e522ef3a512ea471bc19cd0:hepta/hia_arm64_final_image.py"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.0023911641910672188,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/09.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/09.stdout",
+      "stdout_sha256": "4fc0e25a203e641d8cf775e483ff40d1edddfa97580f51aa0490a230bd29ed4c"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/Hepta",
+        "show",
+        "b14014dfb8df1d0c7e522ef3a512ea471bc19cd0:hepta/hia_arm64_linked_validation.py"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.001629347912967205,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/10.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/10.stdout",
+      "stdout_sha256": "f648db39c4da5719ade362e391d3aecfb3f0098de8f9fdd806af4a165c60ebdc"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/Hepta",
+        "show",
+        "b14014dfb8df1d0c7e522ef3a512ea471bc19cd0:tests/fixtures/hia_arm64_linked_retained.json.gz"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.0011314041912555695,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/11.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/11.stdout",
+      "stdout_sha256": "5c5401fdab95d7e2940fe2792f7c7b587c294b19ce78fce54fb59791daf8b77f"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/Hepta",
+        "show",
+        "b14014dfb8df1d0c7e522ef3a512ea471bc19cd0:tests/test_hia_arm64_final_image.py"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.00212809257209301,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/12.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/12.stdout",
+      "stdout_sha256": "a5ee7bf512ba97c24af299e52ea1229ccbb6901b4350ae770cd2024531b67e9f"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/Hepta",
+        "show",
+        "b14014dfb8df1d0c7e522ef3a512ea471bc19cd0:tests/test_hia_arm64_linked_validation.py"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.0012890314683318138,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/13.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/13.stdout",
+      "stdout_sha256": "2901627945cfcd9502b62801d4e6d527191770d84e0cd1c7e780a8dc1e0a5259"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/Hepta",
+        "show",
+        "b14014dfb8df1d0c7e522ef3a512ea471bc19cd0:tools/check_hia_arm64_linked_function.py"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.0022200560197234154,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/14.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/14.stdout",
+      "stdout_sha256": "5ba2790d90e21081ac839ad30eeca5f6b3bc2efc578c6ed18439385c757492b6"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "tools/generate_hia_selfhost_contract.py"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/Hepta",
+      "returncode": 0,
+      "seconds": 0.06316305231302977,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/15.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/15.stdout",
+      "stdout_sha256": "3cfac0d7d3bfddf937e47481188b1a26735eceb1ef38281360915041639bd439"
+    },
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-B",
+        "tools/generate_hia_selfhost_contract.py",
+        "--check"
+      ],
+      "cwd": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/Hepta",
+      "returncode": 0,
+      "seconds": 0.06073193624615669,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/16.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/16.stdout",
+      "stdout_sha256": "f25c512a2c337e8720b96fbf7992feff7148f3dcf22242fc48328e741755a924"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/Hepta",
+        "add",
+        "--",
+        ".github/workflows/hia-core.yml",
+        "MANIFEST.in",
+        "hepta/hia_agent_contract.py",
+        "tests/test_hia_agent_installed_resources.py",
+        "tools/hia_selfhost_contract.py",
+        "docs/HIA_ARM64_LINKED_FUNCTION_V1.md",
+        "hepta/hia_arm64_final_image.py",
+        "hepta/hia_arm64_linked_validation.py",
+        "tests/fixtures/hia_arm64_linked_retained.json.gz",
+        "tests/test_hia_arm64_final_image.py",
+        "tests/test_hia_arm64_linked_validation.py",
+        "tools/check_hia_arm64_linked_function.py",
+        "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.008941467851400375,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/17.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/17.stdout",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/Hepta",
+        "diff",
+        "--cached",
+        "--check",
+        "fe56f64dd1d523972b01d9b50fc0983384d296e7"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.004889295436441898,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/18.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/18.stdout",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/Hepta",
+        "diff",
+        "--cached",
+        "--name-only",
+        "fe56f64dd1d523972b01d9b50fc0983384d296e7"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.0013509150594472885,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/19.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/19.stdout",
+      "stdout_sha256": "9221d8e2f74e2f96d279c1459b9418dc731269ce88cce555d2fd2075fec24044"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/Hepta",
+        "diff",
+        "--cached",
+        "--binary",
+        "fe56f64dd1d523972b01d9b50fc0983384d296e7"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.0053263455629348755,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/20.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/20.stdout",
+      "stdout_sha256": "eb8404d2594ceb83b62c5bf7adfb8afc73b22c415e6ec27ae59f12f001394e13"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/Hepta",
+        "diff",
+        "--cached",
+        "fe56f64dd1d523972b01d9b50fc0983384d296e7",
+        "--",
+        "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.0022328365594148636,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/21.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/21.stdout",
+      "stdout_sha256": "0c4391e734011ea99ef34b7b7f40edd0bf9cea42333a26fae108b4547df4ebd8"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/Hepta",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.0010670702904462814,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/22.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/22.stdout",
+      "stdout_sha256": "07b6ed85bdfe6a1f71422dcf2af47db7f2e35f9b8e712f50b830ab1850be3860"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/Hepta",
+        "write-tree"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.004984968341886997,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/23.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/23.stdout",
+      "stdout_sha256": "219b30a7aacf141c590f53d6f6e58d4af47be7f3f2bc8ad160bb76d81ded391a"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/Hepta",
+        "ls-files",
+        "-z"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.0009916583076119423,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/24.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/24.stdout",
+      "stdout_sha256": "b0ba4426f204e09e98aed8b4569afda5afa3621d26de407de9dee28ab15eb818"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/arm64-linked-function-b07-38b4/Hepta",
+        "status",
+        "--porcelain=v1",
+        "--untracked-files=no"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.0027474910020828247,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/25.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/25.stdout",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "git",
+        "-C",
+        "/home/qq/hia-audit-38b4-20261213/arm64-linked-function-b07-38b4/Hepta",
+        "rev-parse",
+        "HEAD"
+      ],
+      "cwd": null,
+      "returncode": 0,
+      "seconds": 0.0008356403559446335,
+      "stderr": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/26.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/26.stdout",
+      "stdout_sha256": "07b6ed85bdfe6a1f71422dcf2af47db7f2e35f9b8e712f50b830ab1850be3860"
+    }
+  ],
+  "contract_after": {
+    "bytes": 225024,
+    "git_blob": "4582ea5ded6a5473651c0f1a547fd0869b98e527",
+    "sha256": "d19e3295b4382d264ebaa4be2e49389250d4ccf1e227ed056bf59b30b050a183"
+  },
+  "contract_before": {
+    "bytes": 224212,
+    "git_blob": "a35bf4e799336fa108a59a0ff80f2c8a8129d0ad",
+    "sha256": "1a57f8f5c86ae20b1d5c267101ce5c88d46a437f89bd6667ca115b1dc02a2dc5"
+  },
+  "contract_diff": {
+    "bytes": 8547,
+    "git_blob": "6df09d42292dd99e619f3e643feca3b83c40a556",
+    "sha256": "0c4391e734011ea99ef34b7b7f40edd0bf9cea42333a26fae108b4547df4ebd8"
+  },
+  "diff": {
+    "bytes": 131119,
+    "git_blob": "0a7f6a09003e0b58761862866a29ae219949575f",
+    "sha256": "eb8404d2594ceb83b62c5bf7adfb8afc73b22c415e6ec27ae59f12f001394e13"
+  },
+  "exact_main_tree": "fe56f64dd1d523972b01d9b50fc0983384d296e7",
+  "files": {
+    ".github/workflows/hia-core.yml": {
+      "bytes": 74066,
+      "git_blob": "33bc4c3d520f539862eee1a751ed2ed3d1014e93",
+      "sha256": "18a1c0e8412b2701aecab3e8aa1baf0e3739fd7eae6bbd482acbe19061a2d7f2"
+    },
+    "MANIFEST.in": {
+      "bytes": 10418,
+      "git_blob": "b9994c4ae2fb0c581a20a6f95d72acd904b9ef5e",
+      "sha256": "3e2ea3b796e71e2bc9c9a14c4825ce5ba3f9d9e038319c031e1671557d4bd1d3"
+    },
+    "docs/HIA_ARM64_LINKED_FUNCTION_V1.md": {
+      "bytes": 6838,
+      "git_blob": "a618acf2e1bdd3f45daa5422277506a1d11aa236",
+      "sha256": "b16ad15bccac13e69bb3164b5b7efd78cf9da4dda19407d63cbe96ba1b0f3a37"
+    },
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json": {
+      "bytes": 225024,
+      "git_blob": "4582ea5ded6a5473651c0f1a547fd0869b98e527",
+      "sha256": "d19e3295b4382d264ebaa4be2e49389250d4ccf1e227ed056bf59b30b050a183"
+    },
+    "hepta/hia_agent_contract.py": {
+      "bytes": 29234,
+      "git_blob": "618d3d3f8b2e905705598a1bca2490c0ae601302",
+      "sha256": "70f7e67c74c2c51b64f7f9ac385a6a8e27ea2b31120e0c4cfeb56320f1933605"
+    },
+    "hepta/hia_arm64_final_image.py": {
+      "bytes": 15069,
+      "git_blob": "0cf5b0925f56f27c85af37066210c73957311acc",
+      "sha256": "4fc0e25a203e641d8cf775e483ff40d1edddfa97580f51aa0490a230bd29ed4c"
+    },
+    "hepta/hia_arm64_linked_validation.py": {
+      "bytes": 7763,
+      "git_blob": "f630ad0208359bc1ca7a7dfc29770956faab11de",
+      "sha256": "f648db39c4da5719ade362e391d3aecfb3f0098de8f9fdd806af4a165c60ebdc"
+    },
+    "tests/fixtures/hia_arm64_linked_retained.json.gz": {
+      "bytes": 35487,
+      "git_blob": "4c522bf7a8564690780c8426a1a577ebd0e92715",
+      "sha256": "5c5401fdab95d7e2940fe2792f7c7b587c294b19ce78fce54fb59791daf8b77f"
+    },
+    "tests/test_hia_agent_installed_resources.py": {
+      "bytes": 52244,
+      "git_blob": "7adba895b937ebd4553748320a389bf2c0663e07",
+      "sha256": "ba9f3e928a7e2811620117790bbd439c8c4d51d2d444defc73e982386393101b"
+    },
+    "tests/test_hia_arm64_final_image.py": {
+      "bytes": 12488,
+      "git_blob": "5fbf30f848e64d739ce58ee884b53843e7a8b7f6",
+      "sha256": "a5ee7bf512ba97c24af299e52ea1229ccbb6901b4350ae770cd2024531b67e9f"
+    },
+    "tests/test_hia_arm64_linked_validation.py": {
+      "bytes": 11532,
+      "git_blob": "588ed62836198f589d2457634dee56b3b36650ed",
+      "sha256": "2901627945cfcd9502b62801d4e6d527191770d84e0cd1c7e780a8dc1e0a5259"
+    },
+    "tools/check_hia_arm64_linked_function.py": {
+      "bytes": 17792,
+      "git_blob": "08a54d11621ed21211a393d9026d50f4694b8a60",
+      "sha256": "5ba2790d90e21081ac839ad30eeca5f6b3bc2efc578c6ed18439385c757492b6"
+    },
+    "tools/hia_selfhost_contract.py": {
+      "bytes": 145294,
+      "git_blob": "75dfeffb9c7d32d2ffb18f0ab0c9469b8251488e",
+      "sha256": "f761a8152c0e828f57abb1aa25511368aecea63ec2e800b5d1d4d175c199e2e0"
+    }
+  },
+  "main_before": {
+    "bytes": 431298,
+    "files": 3335,
+    "git_blob": "bc7f0cf5560bb74a3044b7bd3f10d9f1319f0081",
+    "path": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/main-before.json",
+    "sha256": "b62bc6773e42614ce9e74d7398f058595fa891e11fc2225dfe8e9bdd261966be"
+  },
+  "main_source": "1f42d962952a9ab76ac9d09be453d074e587b7fb",
+  "old_unknown_preparation_replayed": false,
+  "original_transport_job": "1a2732c7f38-10ced-16c11",
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "qualification_run": false,
+  "schema": "hepta.audit.b07-public-blob-union-preparation.v1",
+  "source_after": {
+    "bytes": 432082,
+    "files": 3342,
+    "git_blob": "6f28c4899e0f80b0f40ccb1341571be858b3a7e9",
+    "path": "/home/qq/hia-audit-38b4-20261213/b07-main-union-1f42-source-v3-38b4/preparation-v1/source-after.json",
+    "sha256": "f41a844bc568880a1f418783904c467f92c7ed488c5f504491f5ec56e555676e"
+  },
+  "source_branch_moved": false,
+  "status": "SOURCE_PREPARED_NOT_QUALIFIED",
+  "tree": "15b647f548d944d1bbad03a3a0cfd61b76ffec28"
+}
