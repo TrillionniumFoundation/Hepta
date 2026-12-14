@@ -12,13 +12,13 @@ from hepta.hia_agent_assembly import assemble_program
 from hepta.hia_core_module_graph_native import WORKSPACE_SCHEMA
 from hepta.hia_program import verify_program
 from hepta.hia_program_tools import bounded_json_wire
-from hepta.hia_json_preflight_native import _source_resource_path
+from pathlib import Path
 
 # Immutable historical compiler fixture from Git 1f42d962952a9ab76ac9d09be453d074e587b7fb,
 # examples/hia_bootstrap/selfhost.hepta (blob 87bcf08aeec70fb62379ad18ec1e7d7169167685).
 # This witness keeps its original full-source and function pins while the
 # current compiler continues to evolve. It does not qualify the current compiler.
-COMPILER_SOURCE = _source_resource_path('tests/fixtures/hia_selfhost_afe63724.hepta')
+COMPILER_SOURCE = Path(__file__).resolve().parents[1] / 'tests/fixtures/hia_selfhost_afe63724.hepta'
 COMPILER_SOURCE_SHA256 = 'afe63724c1df9cd8aeccdac8909c345ce2fd589815a8aea563cec45e96773b76'
 FUNCTIONS = {
     'f36': '89966ad4a14411c6deffc2fe32fba4941f3bb02ef4c8230d16ce79b1b656f606',
@@ -89,6 +89,8 @@ def compiler_borrowed_write_workspace(*, entry='roundtrip'):
     provenance = {
         'schema': 'hepta.audit.real-compiler-borrowed-write-slice.v2',
         'compiler_source_path': 'tests/fixtures/hia_selfhost_afe63724.hepta',
+        'compiler_origin_revision': '1f42d962952a9ab76ac9d09be453d074e587b7fb',
+        'compiler_origin_path': 'examples/hia_bootstrap/selfhost.hepta',
         'compiler_source_bytes': len(raw), 'compiler_source_sha256': COMPILER_SOURCE_SHA256,
         'whole_original_core_sha256': checked.sha256, 'original_functions': spans,
         'original_bodies_and_declarations_preserved': True,

@@ -40,6 +40,8 @@ WORDS += ["buffer.load.u64.le", "buffer.load.u64.be",
 # Explicit flat ABI only. Append to keep every pre-existing token unchanged.
 WORDS += ["selfhost_flat_u64"]
 W = {s: i + 300 for i,s in enumerate(WORDS)}
+# Derive the ordinary type-code offset from this profile's actual token table.
+TYPE_CODE_BIAS = W['u64'] - 1
 # Scratch ABI: state 0..2047; function records; block records; local SSA types;
 # argument vector; relative relocation records; exact pending result names.
 # All are ordinary borrowed bytes. Six name slices occupy the former graph
@@ -706,7 +708,7 @@ def read_type(s:readbuf, w:mutbuf) -> u64:
         mode = get(w, 232)
         if (mode != 1 and mode != 2) or (t == @chain@ and mode != 1):
             return fail(w, 64)
-    return t - @u64@ + 1
+    return t - TYPE_CODE_BIAS
 
 def check_graph(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
     # Incoming graphs are immutable once discovered: later edges must match
@@ -1852,7 +1854,7 @@ def source_program(*, entry_profile="borrowed-u64-v96"):
     text = source.replace('KEYWORD_FUNCTION', keyword_source(words))
     for k,v in words.items(): text = text.replace('@'+k+'@', str(v))
     for key in ['FBASE','FSTRIDE','BBASE','BSTRIDE','VBASE','ARGS','FIXBASE','RESULT_NAMES','CAPBASE','KBASE','CAPTMP','QBASE','ORIGINBASE','BLOCKORIGIN',
-                'MAX_INSTRUCTIONS', 'MAX_CORE_NODES', 'MAX_RELOCATIONS', 'MAX_RESULTS', 'CALL_BUDGET', 'RESULT_OUTPUTS', 'RESULT_RETURNED', 'SCHEMA_STATE', 'CONST_VALUES', 'CONST_FLAGS']:
+                'MAX_INSTRUCTIONS', 'MAX_CORE_NODES', 'MAX_RELOCATIONS', 'MAX_RESULTS', 'CALL_BUDGET', 'RESULT_OUTPUTS', 'RESULT_RETURNED', 'SCHEMA_STATE', 'CONST_VALUES', 'CONST_FLAGS', 'TYPE_CODE_BIAS']:
         text = text.replace(key, str(globals()[key]))
     # These private header words are cleared in full before each semantic
     # pass. Their only writes are quote0/1, phase0..2, function counts0..128,

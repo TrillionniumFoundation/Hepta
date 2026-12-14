@@ -61,6 +61,96 @@ def retained_compilation_bytes(compilation):
 
 
 class SelfhostSourceTests(unittest.TestCase):
+    def test_derived_type_code_offset_preserves_actual_parser_values_and_refusals(self):
+        from unittest.mock import patch
+        from tools import generate_hia_selfhost as author
+        from hepta.hia_program import verify_program
+        from hepta.hia_program_runtime import _Machine, _Owner, _View
+
+        self.assertEqual(author.W['u64'], 323)
+        self.assertEqual(author.TYPE_CODE_BIAS, author.W['u64'] - 1)
+        self.assertEqual(author.TYPE_CODE_BIAS, 322)
+        current, names = author.document()
+        self.assertEqual(author.SOURCE.count('return t - TYPE_CODE_BIAS'), 1)
+        original_source = author.SOURCE.replace(
+            'return t - TYPE_CODE_BIAS', 'return t - @u64@ + 1')
+        with patch.object(author, 'SOURCE', original_source):
+            original, original_names = author.document()
+        self.assertEqual(names, original_names)
+        changed = [left['name'] for left, right in zip(
+            original['functions'], current['functions'], strict=True) if left != right]
+        self.assertEqual(changed, [names['read_type']])
+        count = lambda doc: sum(len(block['ops']) for fn in doc['functions']
+                                for block in fn['blocks'])
+        self.assertEqual(count(original) - count(current), 2)
+        self.assertLessEqual(count(current), MAX_INSTRUCTIONS)
+        programs = tuple(verify_program(doc) for doc in (original, current))
+        selected = [next(fn for fn in program.as_dict()['functions']
+                         if fn['name'] == names['read_type']) for program in programs]
+        cases = [(author.W[word], code) for word, code in author.TYPES.items()]
+        cases += [(0, 0), (author.W['u64'] - 1, 0),
+                  (author.W['unit'] + 1, 0), (0xffffffff, 0)]
+        for schema in (author.W['hepta.hia.program.v6'], author.W['hepta.hia.program.v9']):
+            for mode in range(4):
+                for token, code in cases:
+                    workspace = bytearray(1 << 20)
+                    for at, value in ((8, token), (232, mode), (author.SCHEMA_STATE, schema)):
+                        workspace[at:at + 8] = value.to_bytes(8, 'little')
+                    observations = []
+                    for program, function in zip(programs, selected, strict=True):
+                        source = _Owner(-1, bytearray())
+                        state = _Owner(-2, bytearray(workspace))
+                        machine = _Machine(program, 1000000, 64 << 20, None, 256)
+                        values = machine.invoke(function, [_View(source, False), _View(state, True)])
+                        observations.append((values, bytes(state.data)))
+                    with self.subTest(schema=schema, mode=mode, token=token):
+                        self.assertEqual(observations[0], observations[1])
+                        error = 41 if code == 0 else 0
+                        if code == 9 and schema == author.W['hepta.hia.program.v6']:
+                            error = 64
+                        if code in (8, 9) and (mode not in (1, 2) or (code == 9 and mode != 1)):
+                            error = 64
+                        self.assertEqual(observations[1][0], [0 if error else code])
+                        self.assertEqual(int.from_bytes(observations[1][1][40:48], 'little'), error)
+
+    def test_historical_witness_factories_keep_the_complete_original_fixture_and_origin(self):
+        from unittest.mock import patch
+        from tools import hia_compiler_scalar_helper_workspace as scalar
+        from tools import hia_compiler_borrowed_workspace as borrowed
+        from tools import hia_compiler_borrowed_write_workspace as write
+        from tools import hia_compiler_borrowed_cfg_workspace as cfg
+
+        root = Path(__file__).resolve().parents[1]
+        relative = 'tests/fixtures/hia_selfhost_afe63724.hepta'
+        fixture = root / relative
+        raw = fixture.read_bytes()
+        self.assertEqual(len(raw), 466227)
+        self.assertEqual(sha256(raw).hexdigest(),
+                         'afe63724c1df9cd8aeccdac8909c345ce2fd589815a8aea563cec45e96773b76')
+        pairs = ((scalar, scalar.compiler_helper_workspace),
+                 (borrowed, borrowed.compiler_borrowed_workspace),
+                 (write, write.compiler_borrowed_write_workspace),
+                 (cfg, cfg.compiler_borrowed_cfg_workspace))
+        with tempfile.TemporaryDirectory(prefix='hia-historical-witness-') as folder:
+            changed = Path(folder) / 'changed.hepta'
+            changed.write_bytes(raw + b'\n')
+            for module, factory in pairs:
+                with self.subTest(module=module.__name__):
+                    self.assertEqual(module.COMPILER_SOURCE, fixture)
+                    _, provenance = factory()
+                    self.assertEqual(provenance['compiler_source_path'], relative)
+                    self.assertEqual(provenance['compiler_source_bytes'], len(raw))
+                    self.assertEqual(provenance['compiler_source_sha256'], sha256(raw).hexdigest())
+                    self.assertEqual(provenance['compiler_origin_revision'],
+                                     '1f42d962952a9ab76ac9d09be453d074e587b7fb')
+                    self.assertEqual(provenance['compiler_origin_path'],
+                                     'examples/hia_bootstrap/selfhost.hepta')
+                    self.assertTrue(provenance['original_bodies_and_declarations_preserved'])
+                    self.assertFalse(provenance['executed'])
+                    with patch.object(module, 'COMPILER_SOURCE', changed):
+                        with self.assertRaisesRegex(ValueError, 'exact.*compiler'):
+                            factory()
+
     def test_private_scanner_words_preserve_full_value_and_zero_high_bytes_in_Core_VM(self):
         import ast
         from tools.generate_hia_selfhost import Builder, source_program
