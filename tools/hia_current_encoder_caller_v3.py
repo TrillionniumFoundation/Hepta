@@ -275,7 +275,9 @@ class CurrentDomain:
         require(set(self.roles['NATIVE_SOURCE_FILES']) <= set(self.native),
                 'actual complete resource declarations differ')
         initial = package._caller_initial_support(self)
-        self.original_support = tuple(name for name in initial if name not in package.native.RETIRED)
+        self.original_support = tuple(name for name in initial
+                                      if name not in package.native.RETIRED
+                                      and name not in self.resources)
         self.additional_support = tuple(name for name in self.manifest
                                         if name not in set(self.resources) | set(self.original_support))
         support = self.original_support + self.additional_support

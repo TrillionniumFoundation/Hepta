@@ -166,6 +166,22 @@ class CurrentEncoderCallerV3Tests(unittest.TestCase):
         self.assertFalse(any(current.QUALIFICATION.values()))
         domain.verify()
 
+    def test_promoted_linker_is_one_current_resource_and_never_support(self):
+        domain = self.domain
+        name = 'examples/hia_bootstrap/elf_static_linker.hepta'
+        self.assertIn(name, package._caller_initial_support(domain))
+        self.assertEqual(domain.resources.count(name), 1)
+        self.assertEqual(domain.manifest.count(name), 1)
+        self.assertEqual(domain.inventory.count(name), 1)
+        self.assertNotIn(name, domain.original_support)
+        self.assertNotIn(name, domain.additional_support)
+        support = domain.original_support + domain.additional_support
+        self.assertEqual(len(support), len(set(support)))
+        self.assertFalse(set(support).intersection(domain.resources))
+        self.assertEqual(len(support) + len(domain.resources), len(domain.manifest))
+        self.assertEqual(set(support) | set(domain.resources), set(domain.manifest))
+        domain.verify()
+
     def test_complete_original_plan_and_actual_unfiltered_current_inventory(self):
         with self.scope() as domain:
             suite, ids = current.load_original_suite(domain)
