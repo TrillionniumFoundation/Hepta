@@ -342,6 +342,9 @@ def _author_snapshot_matches(value, before, _operations=(
                 if kind_of(name) is not str_kind or kind_of(old_name) is not str_kind:
                     builtin_fields_enabled = False
                 matched = name == old_name and matched
+                if layout is None and not collect:
+                    matched = compare(item, old_item, nested) and matched
+                    continue
                 entry = layout[field_index] if layout is not None and field_index < size(layout) else None
                 observed = None
                 if collect:
