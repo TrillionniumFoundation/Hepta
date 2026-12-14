@@ -13,9 +13,10 @@ from hepta.hia_agent_assembly import assemble_program
 from hepta.hia_core_module_graph_native import WORKSPACE_SCHEMA
 from hepta.hia_program import verify_program
 from hepta.hia_program_tools import bounded_json_wire
-from hepta.hia_json_preflight_native import _source_resource_path
+from pathlib import Path
 
-COMPILER_SOURCE = _source_resource_path('examples/hia_bootstrap/selfhost.hepta')
+# Immutable historical input corpus; the active producer may evolve independently.
+COMPILER_SOURCE = Path(__file__).resolve().parents[1] / 'tests/fixtures/hia_selfhost_original_afe63724.hepta'
 COMPILER_SOURCE_SHA256 = 'afe63724c1df9cd8aeccdac8909c345ce2fd589815a8aea563cec45e96773b76'
 FUNCTIONS = {
     'f35': 'd5babe4d820731b017f5479c0c0a7fb52fcac03c8de83d1d02f5cec8bc13ee6e',
@@ -74,7 +75,9 @@ def compiler_borrowed_cfg_workspace(*, entry='f35'):
     }
     provenance = {
         'schema': 'hepta.audit.real-compiler-borrowed-cfg-slice.v3',
-        'compiler_source_path': 'examples/hia_bootstrap/selfhost.hepta',
+        'compiler_source_path': 'tests/fixtures/hia_selfhost_original_afe63724.hepta',
+        'compiler_origin_path': 'examples/hia_bootstrap/selfhost.hepta',
+        'compiler_origin_revision': '1f42d962952a9ab76ac9d09be453d074e587b7fb',
         'compiler_source_bytes': len(raw), 'compiler_source_sha256': COMPILER_SOURCE_SHA256,
         'whole_original_core_sha256': checked.sha256, 'original_functions': spans,
         'original_bodies_and_declarations_preserved': True,

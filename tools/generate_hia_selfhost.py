@@ -35,6 +35,8 @@ WORDS += ["checked", "null"]
 WORDS += ["allocation", "bounds", "division_by_zero", "overflow", "user"]
 WORDS += ["return_loans", "selfhost_exec", "exports"]
 W = {s: i + 300 for i,s in enumerate(WORDS)}
+# Fold the fixed token-to-type offset before authoring ordinary Core operations.
+TYPE_CODE_BIAS = W['u64'] - 1
 # Scratch ABI: state 0..2047; function records; block records; local SSA types;
 # argument vector; relative relocation records; bounded call graph and marks.
 # All are ordinary borrowed bytes. The graph occupies previously unused scratch
@@ -753,7 +755,7 @@ def read_type(s:readbuf, w:mutbuf) -> u64:
         mode = get(w, 232)
         if mode == 0 or (t == @chain@ and mode != 1):
             return fail(w, 64)
-    return t - @u64@ + 1
+    return t - TYPE_CODE_BIAS
 
 def check_graph(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
     # Incoming graphs are immutable once discovered: later edges must match
@@ -1823,7 +1825,7 @@ def source_program():
     text = SOURCE.replace('KEYWORD_FUNCTION', keyword_source(W))
     for k,v in W.items(): text = text.replace('@'+k+'@', str(v))
     for key in ['FBASE','FSTRIDE','BBASE','BSTRIDE','VBASE','ARGS','FIXBASE','CBASE','CSTATE','CAPBASE','KBASE','CAPTMP','QBASE','ORIGINBASE','BLOCKORIGIN',
-                'MAX_INSTRUCTIONS', 'MAX_CORE_NODES', 'MAX_RELOCATIONS']:
+                'MAX_INSTRUCTIONS', 'MAX_CORE_NODES', 'MAX_RELOCATIONS', 'TYPE_CODE_BIAS']:
         text = text.replace(key, str(globals()[key]))
     # These private header words are cleared in full before each semantic
     # pass. Their only writes are quote0/1, phase0..2, function counts0..128,

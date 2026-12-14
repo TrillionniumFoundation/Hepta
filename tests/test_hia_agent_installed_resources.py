@@ -10,6 +10,7 @@ RESOURCES=(tuple('docs/'+n for n in DISCOVERY_FILES)+NATIVE_SOURCE_FILES+SOURCE_
 # Agent resources and must not expand production discovery or _data roles.
 SDIST_SUPPORT_FILES=(
     'tests/fixtures/hia_compiler_rename_reference.json.gz',
+    'tests/fixtures/hia_selfhost_original_afe63724.hepta',
     'docs/HIA_NATIVE_SCALAR_LEAF_V1.md',
     'docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md',
 )

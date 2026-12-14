@@ -2562,11 +2562,9 @@ block b5(v41:readbuf,v42:mutbuf)
   v50:u64 = call(v42,v49) {"function":"f35"}
   ret(v50)
 block b7(v51:readbuf,v52:mutbuf,v53:u64)
-  v54:u64 = const() {"value":320}
+  v54:u64 = const() {"value":319}
   v55:u64 = int.sub.wrap(v53,v54)
-  v56:u64 = const() {"value":1}
-  v57:u64 = int.add.wrap(v55,v56)
-  ret(v57)
+  ret(v55)
 end
 fn f11(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u64) effects(read,write,trap) entry(b0)
 block b0(v0:readbuf,v1:mutbuf,v2:mutbuf)
