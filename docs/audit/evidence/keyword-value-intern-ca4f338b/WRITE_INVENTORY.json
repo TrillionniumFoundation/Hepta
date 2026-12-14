@@ -1,0 +1,1322 @@
+{
+  "dynamic_functions": {
+    "args": "def args(s:readbuf, w:mutbuf, is_edge:u64) -> u64:\n    expect(s, w, 40)\n    n = 0\n    v = 0\n    t = 0\n    j = 0\n    while state_get32(w, 8) != 41 and state_get32(w, 40) == 0:\n        v = expect(s, w, 256)\n        t = variable(w, v)\n        if n >= 16:\n            return fail(w, 15)\n        j = 0\n        while j < n:\n            if v == get(w, 569344 + j * 8) and ((t >= 7 and t <= 9) or (is_edge == 1 and t == 6)):\n                fail(w, 16)\n            j = j + 1\n        put(w, 569344 + n * 8, v)\n        n = n + 1\n        if state_get32(w, 8) != 41:\n            expect(s, w, 44)\n            if state_get32(w, 8) == 41:\n                fail(w, 17)\n    expect(s, w, 41)\n    state_put32(w, 136, n)\n    return n",
+    "check_calls": "def check_calls(w:mutbuf) -> u64:\n    n = byte(w, 64)\n    step = 0\n    f = 0\n    target = 0\n    ready = 0\n    pending = 0\n    while step < n:\n        f = 0\n        pending = 0\n        while f < n:\n            # First scan every row, including already marked rows: malformed\n            # targets must never be hidden by caller-supplied readiness bytes.\n            # Thereafter this immutable graph cannot gain an invalid target,\n            # and readiness only changes from zero to one.\n            if step == 0 or get(w, 874752 + f * 8) == 0:\n                ready = 1\n                target = 0\n                while target < 128:\n                    if byte(w, 858368 + f * 128 + target) != 0:\n                        if target >= n:\n                            return fail(w, 55)\n                        if get(w, 874752 + target * 8) == 0:\n                            ready = 0\n                    target = target + 1\n                if ready == 1:\n                    put(w, 874752 + f * 8, 1)\n            if get(w, 874752 + f * 8) == 0:\n                pending = pending + 1\n            f = f + 1\n        if pending == 0:\n            return 0\n        step = step + 1\n    f = 0\n    while f < n:\n        if get(w, 874752 + f * 8) == 0:\n            return fail(w, 56)\n        f = f + 1\n    return 0",
+    "check_graph": "def check_graph(s:readbuf, o:mutbuf, w:mutbuf) -> u64:\n    # Incoming graphs are immutable once discovered: later edges must match\n    # exactly. Queue each first discovery, then replay only an unchecked block.\n    # This keeps reverse source-order CFGs from reparsing the whole module.\n    start = get(w, 4096 + byte(w, 72) * 320 + 8)\n    count = state_get32(w, 96)\n    cursor = state_get32(w, 24)\n    blocks = state_get32(w, 80)\n    instructions = state_get32(w, 112)\n    nodes = state_get32(w, 248)\n    relocations = state_get32(w, 224)\n    externals = get(w, 344)\n    interned_count = get(w, 480)\n    bid = 0\n    i = 0\n    while get(w, 392) < get(w, 384) and state_get32(w, 40) == 0:\n        bid = get(w, 926480 + get(w, 392) * 8)\n        put(w, 392, get(w, 392) + 1)\n        if bid < start or bid >= start + count or bid == start + get(w, 4096 + byte(w, 72) * 320 + 264):\n            return fail(w, 42)\n        if get(w, 45056 + bid * 320 + 24) == 0:\n            # Initial parsing has already checked global SSA uniqueness.\n            # Clear only this block's definitions before replay so neither\n            # variable() nor loan_live() can observe a future instruction's\n            # stale capability. define() keeps its ordinary strict check.\n            i = 0\n            while i < interned_count:\n                if get(w, 536576 + i * 16 + 8) == bid + 1:\n                    put(w, 536576 + i * 16, 0)\n                i = i + 1\n            state_put32(w, 0, get(w, 45056 + bid * 320))\n            state_put32(w, 80, bid)\n            state_put32(w, 96, bid - start)\n            state_put32(w, 112, 0)\n            state_put32(w, 248, 4)\n            state_put32(w, 224, 0)\n            put(w, 344, 0)\n            next_token(s, w)\n            parse_block(s, o, w)\n    state_put32(w, 80, blocks)\n    state_put32(w, 96, count)\n    state_put32(w, 112, instructions)\n    state_put32(w, 248, nodes)\n    state_put32(w, 224, relocations)\n    put(w, 344, externals)\n    state_put32(w, 0, cursor)\n    next_token(s, w)\n    i = 0\n    while i < count:\n        if get(w, 45056 + (start + i) * 320 + 24) != 1:\n            return fail(w, 43)\n        i = i + 1\n    return 0",
+    "define": "def define(w:mutbuf, v:u64, t:u64) -> u64:\n    if v >= 2048 or t == 0 or t > 16:\n        return fail(w, 37)\n    if byte(w, 536576 + v * 16) != 0:\n        return fail(w, 38)\n    put(w, 536576 + v * 16, t)\n    store(w, 928528 + v, 0)\n    put(w, 536576 + v * 16 + 8, state_get32(w, 88) + 1)\n    if t >= 6 and t <= 9:\n        put(w, 875776 + v * 24, v)\n        put(w, 875776 + v * 24 + 8, 0)\n        put(w, 875776 + v * 24 + 16, 1)\n    fb = 4096 + byte(w, 72) * 320\n    if byte(w, 48) == 0:\n        if v > get(w, fb + 40):\n            put(w, fb + 40, v)\n    return 0",
+    "edge": "def edge(s:readbuf, o:mutbuf, w:mutbuf, arm:u64) -> u64:\n    separated(w)\n    b = expect(s, w, 258)\n    adjacent(w)\n    fbase = 4096 + byte(w, 72) * 320\n    bid = get(w, fbase + 8) + b\n    if b == get(w, fbase + 264) or b >= 256 or bid >= 1536:\n        return fail(w, 18)\n    bb = 45056 + bid * 320\n    n = args(s, w, 1)\n    loan_transfer(w, bid, n)\n    account_nodes(w, 4 + n)\n    if byte(w, 48) == 0:\n        put(w, 45056 + state_get32(w, 88) * 320 + 288 + arm * 8, bid)\n    else:\n        if b >= get(w, fbase + 16) or n != get(w, bb + 8):\n            return fail(w, 19)\n        i = 0\n        v = 0\n        t = 0\n        while i < n:\n            v = get(w, 569344 + i * 8)\n            t = variable(w, v)\n            if t != get(w, bb + 40 + i * 16):\n                fail(w, 20)\n            copy_argument(o, w, v, i, t)\n            i = i + 1\n        i = 0\n        while i < n:\n            v = get(w, bb + 32 + i * 16)\n            t = get(w, bb + 40 + i * 16)\n            mem(o, w, 139, 0, 5, 0 - frame(w) + i * 16)\n            store_var(o, w, v, 0)\n            if t >= 6 and t <= 9:\n                mem(o, w, 139, 0, 5, 0 - frame(w) + i * 16 + 8)\n                store_var(o, w, v, 1)\n            i = i + 1\n        emit(o, w, 233)\n        relocation(o, w, 2, bid)\n    return 0",
+    "export_wrapper": "def export_wrapper(o:mutbuf, w:mutbuf, record:u64) -> u64:\n    f = get(w, record + 24)\n    fb = 4096 + f * 320\n    count = get(w, fb + 24)\n    frame_size = (count + 4) * 16\n    put(w, record + 32, state_get32(w, 56))\n    emit_bytes(o, w, 3850979413, 4)\n    emit_bytes(o, w, 15499592, 3)\n    emit4(o, w, frame_size)\n    i = 0\n    while i < count:\n        if i == 0:\n            emit_bytes(o, w, 16288072, 3)\n        if i == 1:\n            emit_bytes(o, w, 15763784, 3)\n        if i == 2:\n            emit_bytes(o, w, 13666632, 3)\n        if i == 3:\n            emit_bytes(o, w, 13142344, 3)\n        if i == 4:\n            emit_bytes(o, w, 12618060, 3)\n        if i == 5:\n            emit_bytes(o, w, 13142348, 3)\n        if i >= 6:\n            mem(o, w, 139, 0, 5, 16 + (i - 6) * 8)\n        normalize(o, w, get(w, fb + 48 + i * 8))\n        mem(o, w, 137, 0, 5, 0 - frame_size + i * 16)\n        i = i + 1\n    mem(o, w, 141, 7, 5, 0 - frame_size)\n    mem(o, w, 141, 6, 5, 18446744073709551552)\n    emit(o, w, 232)\n    relocation(o, w, 1, f)\n    if get(w, fb + 184) == 0:\n        emit_bytes(o, w, 49201, 2)\n    else:\n        mem(o, w, 139, 0, 5, 18446744073709551552)\n        normalize(o, w, get(w, fb + 32))\n    emit_bytes(o, w, 50121, 2)\n    put(w, record + 40, state_get32(w, 56) - get(w, record + 32))\n    return 0",
+    "function_start": "def function_start(o:mutbuf, w:mutbuf) -> u64:\n    if byte(w, 48) == 0:\n        return 0\n    fb = 4096 + byte(w, 72) * 320\n    put(w, fb, state_get32(w, 56))\n    emit(o, w, 85)\n    emit(o, w, 72)\n    emit(o, w, 137)\n    emit(o, w, 229)\n    remain = frame(w)\n    amount = 0\n    while remain > 0:\n        amount = remain\n        if amount > 4096:\n            amount = 4096\n        emit(o, w, 72)\n        emit(o, w, 129)\n        emit(o, w, 236)\n        emit4(o, w, amount)\n        emit(o, w, 72)\n        emit(o, w, 139)\n        emit(o, w, 4)\n        emit(o, w, 36)\n        remain = remain - amount\n    mem(o, w, 137, 6, 5, 18446744073709551608)\n    i = 0\n    t = 0\n    while i < get(w, fb + 24):\n        t = get(w, fb + 48 + i * 8)\n        mem(o, w, 139, 0, 7, i * 16)\n        store_var(o, w, i, 0)\n        if t >= 6 and t <= 9:\n            mem(o, w, 139, 0, 7, i * 16 + 8)\n            store_var(o, w, i, 1)\n        i = i + 1\n    if get(w, fb + 264) != 0:\n        emit(o, w, 233)\n        relocation(o, w, 2, get(w, fb + 8) + get(w, fb + 264))\n    return 0",
+    "instruction": "def instruction(s:readbuf, o:mutbuf, w:mutbuf) -> u64:\n    if state_get32(w, 112) >= 8192:\n        return fail(w, 54)\n    state_put32(w, 112, state_get32(w, 112) + 1)\n    owned_read_outputs(s, w)\n    v = get(w, 296)\n    t = get(w, 304)\n    expect(s, w, 61)\n    op = state_get32(w, 8)\n    require_effects(w, instruction_effects(op))\n    x = get(w, 288)\n    if x > 1 and op != 358 and op != 379 and op != 383 and op != 384:\n        return fail(w, 66)\n    if (t >= 6 and t <= 9) and op != 374 and op != 375 and op != 358 and (op < 378 or op > 387):\n        fail(w, 21)\n    next_token(s, w)\n    adjacent(w)\n    n = args(s, w, 0)\n    account_nodes(w, 5 + n)\n    account_nodes(w, get(w, 288) * 3)\n    x = 0\n    a = 0\n    b = 0\n    at = 0\n    bt = 0\n    if n > 0:\n        a = get(w, 569344)\n        at = variable(w, a)\n    if n > 1:\n        b = get(w, 569344 + 8)\n        bt = variable(w, b)\n    if op >= 378 and op <= 387:\n        owned_instruction(o, w, op, n, a, at)\n        owned_define_outputs(w)\n        if state_get32(w, 40) != 0:\n            return 0\n        if op == 386 or op == 387:\n            loan_produce(w, v, a)\n        expect(s, w, 10)\n        return 0\n    if op == 336:\n        account_nodes(w, 1)\n        separated(w)\n        expect(s, w, 123)\n        expect(s, w, 314)\n        expect(s, w, 58)\n        x = scalar_literal(s, w, t)\n        expect(s, w, 125)\n        if n != 0:\n            fail(w, 22)\n        emit(o, w, 72)\n        emit(o, w, 184)\n        emit8(o, w, x)\n    else:\n        if op == 358:\n            loan_call(w, n)\n            account_nodes(w, 1)\n            separated(w)\n            expect(s, w, 123)\n            expect(s, w, 317)\n            expect(s, w, 58)\n            if byte(w, 32) != 1:\n                fail(w, 49)\n            x = read_function_name(s, w, 0)\n            expect(s, w, 125)\n            if x >= 128:\n                fail(w, 23)\n            else:\n                if byte(w, 432) == 0:\n                    if x == byte(w, 72):\n                        put(w, 256, v + 1)\n                    else:\n                        if byte(w, 48) == 0:\n                            store(w, 858368 + byte(w, 72) * 128 + x, 1)\n            if byte(w, 48) > 0:\n                if x >= get(w, 1024):\n                    fail(w, 23)\n                fb = 4096 + x * 320\n                require_effects(w, get(w, fb + 176))\n                if n != get(w, fb + 24) or t != get(w, fb + 32):\n                    fail(w, 24)\n                i = 0\n                av = 0\n                typ = 0\n                while i < n:\n                    av = get(w, 569344 + i * 8)\n                    typ = variable(w, av)\n                    if typ != get(w, fb + 48 + i * 8):\n                        fail(w, 25)\n                    copy_argument(o, w, av, i, typ)\n                    i = i + 1\n                if x == byte(w, 72):\n                    # All arguments were staged before overwriting any entry\n                    # parameter. Keep the frame and original result pointer;\n                    # The declared entry begins after the prologue, including\n                    # stack probes; it need not be the first source block.\n                    i = 0\n                    while i < n:\n                        mem(o, w, 139, 0, 5, 0 - frame(w) + i * 16)\n                        store_var(o, w, i, 0)\n                        if resource_type(get(w, fb + 48 + i * 8)) == 1:\n                            mem(o, w, 139, 0, 5, 0 - frame(w) + i * 16 + 8)\n                            store_var(o, w, i, 1)\n                        i = i + 1\n                    emit(o, w, 233)\n                    relocation(o, w, 2, get(w, fb + 8) + get(w, fb + 264))\n                else:\n                    mem(o, w, 141, 7, 5, 0 - frame(w))\n                    mem(o, w, 141, 6, 5, 0 - frame(w) + 512)\n                    emit(o, w, 232)\n                    relocation(o, w, 1, x)\n            owner_call_consume(w, n)\n            call_results(o, w, x)\n            expect(s, w, 10)\n            if get(w, 256) != 0 and state_get32(w, 8) != 311:\n                fail(w, 59)\n            return 0\n        else:\n            if op == 354:\n                account_nodes(w, 1)\n                separated(w)\n                expect(s, w, 123)\n                expect(s, w, 315)\n                expect(s, w, 58)\n                if state_get32(w, 8) == 388:\n                    x = 1\n                    require_effects(w, 8)\n                    next_token(s, w)\n                else:\n                    expect(s, w, 316)\n                expect(s, w, 125)\n                if n != 1 or integer_type(at) != 1 or integer_type(t) != 1:\n                    fail(w, 26)\n                load_var(o, w, 0, a, 0)\n                cast_integer(o, w, t, x, at)\n            else:\n                if op >= 374 and op <= 376:\n                    loan_operation(w, op, n, a, at, t)\n                else:\n                    if op >= 361 and op <= 368 and op != 364:\n                        checked_integer(o, w, op, n, a, b, at, bt, t)\n                    else:\n                        operation_dispatch(o, w, op, n, a, b, at, bt, t)\n    if t != 0:\n        define(w, v, t)\n        if state_get32(w, 40) != 0:\n            return 0\n        if op == 374 or op == 375:\n            loan_produce(w, v, a)\n            load_var(o, w, 0, a, 1)\n            store_var(o, w, v, 1)\n            load_var(o, w, 0, a, 0)\n        if get(w, 256) == 0:\n            store_var(o, w, v, 0)\n    else:\n        if op != 357 and op != 360 and op != 376 and (op < 369 or op > 373):\n            fail(w, 27)\n    expect(s, w, 10)\n    if get(w, 256) != 0 and state_get32(w, 8) != 311:\n        fail(w, 59)\n    return 0",
+    "loan_incoming": "def loan_incoming(w:mutbuf, bb:u64, count:u64, block:u64) -> u64:\n    if byte(w, 432) == 1:\n        put(w, 264, 0)\n        return 0\n    put(w, 280, 0)\n    put(w, 352, 0)\n    i = 0\n    v = 0\n    packed = 0\n    root = 0\n    parent = 0\n    origin = 0\n    if block == get(w, 4096 + byte(w, 72) * 320 + 264):\n        while i < 16:\n            packed = 0\n            if i < count and resource_type(get(w, bb + 40 + i * 16)) == 1:\n                packed = i | (i << 4)\n            store(w, bb + 304 + i, packed)\n            origin = 0\n            if i < count and (get(w, bb + 40 + i * 16) == 6 or get(w, bb + 40 + i * 16) == 7):\n                origin = i + 1\n            store(w, 930576 + state_get32(w, 88) * 16 + i, origin)\n            i = i + 1\n        store(w, 924928 + state_get32(w, 88), 1)\n    put(w, 264, byte(w, 924928 + state_get32(w, 88)))\n    if byte(w, 264) == 0:\n        if byte(w, 48) != 0:\n            return fail(w, 62)\n        return 0\n    put(w, 272, get(w, 272) + 1)\n    put(w, bb + 24, 1)\n    i = 0\n    while i < count:\n        v = get(w, bb + 32 + i * 16)\n        store(w, 928528 + v, byte(w, 930576 + state_get32(w, 88) * 16 + i))\n        if resource_type(get(w, bb + 40 + i * 16)) == 1:\n            packed = byte(w, bb + 304 + i)\n            root = packed & 15\n            parent = packed >> 4\n            if root >= count or parent >= count:\n                return fail(w, 62)\n            if resource_type(get(w, bb + 40 + root * 16)) == 0 or resource_type(get(w, bb + 40 + parent * 16)) == 0:\n                return fail(w, 62)\n            if owner_type(get(w, bb + 40 + i * 16)) == 1:\n                if root != i or parent != i:\n                    return fail(w, 62)\n                put(w, 352, get(w, 352) + 1)\n            put(w, 875776 + v * 24, get(w, bb + 32 + root * 16))\n            if root == i and parent == i:\n                put(w, 875776 + v * 24 + 8, 0)\n            else:\n                if parent == i:\n                    return fail(w, 62)\n                put(w, 875776 + v * 24 + 8, get(w, bb + 32 + parent * 16) + 1)\n                put(w, 280, get(w, 280) + 1)\n        i = i + 1\n    return 0",
+    "loan_operation": "def loan_operation(w:mutbuf, op:u64, n:u64, a:u64, at:u64, t:u64) -> u64:\n    if n != 1 or at < 6 or at > 8:\n        return fail(w, 62)\n    if op == 376:\n        if t != 0 or at > 7:\n            return fail(w, 62)\n        if byte(w, 264) == 1:\n            if get(w, 875776 + a * 24 + 8) == 0:\n                return fail(w, 62)\n            loan_access(w, a)\n            put(w, 875776 + a * 24 + 16, 0)\n            put(w, 280, get(w, 280) - 1)\n        return 0\n    if op == 374:\n        if t != 6:\n            return fail(w, 62)\n    else:\n        if op != 375 or (at != 7 and at != 8) or t != 7:\n            return fail(w, 62)\n    return loan_borrow(w, a, t)",
+    "loan_produce": "def loan_produce(w:mutbuf, v:u64, a:u64) -> u64:\n    store(w, 928528 + v, byte(w, 928528 + a))\n    put(w, 875776 + v * 24, get(w, 875776 + a * 24))\n    put(w, 875776 + v * 24 + 8, a + 1)\n    put(w, 280, get(w, 280) + 1)\n    return 0",
+    "loan_transfer": "def loan_transfer(w:mutbuf, bid:u64, n:u64) -> u64:\n    if byte(w, 264) == 0:\n        return 0\n    interned_count = get(w, 480)\n    i = 0\n    v = 0\n    root = 0\n    parent = 0\n    packed = 0\n    origin = 0\n    while i < interned_count and (get(w, 280) != 0 or get(w, 352) != 0):\n        if loan_live(w, i) == 1 and (get(w, 875776 + i * 24 + 8) != 0 or owner_type(byte(w, 536576 + i * 16)) == 1):\n            loan_argument(w, n, i)\n        i = i + 1\n    i = 0\n    while i < 16:\n        packed = 0\n        if i < n:\n            v = get(w, 569344 + i * 8)\n            if resource_type(variable(w, v)) == 1:\n                root = loan_argument(w, n, get(w, 875776 + v * 24))\n                parent = get(w, 875776 + v * 24 + 8)\n                if parent == 0:\n                    parent = i\n                else:\n                    parent = loan_argument(w, n, parent - 1)\n                packed = root | (parent << 4)\n        store(w, 926464 + i, packed)\n        i = i + 1\n    i = 0\n    while i < 16:\n        packed = byte(w, 926464 + i)\n        origin = 0\n        if i < n:\n            origin = byte(w, 928528 + get(w, 569344 + i * 8))\n        if byte(w, 924928 + bid) == 1:\n            if origin != byte(w, 930576 + bid * 16 + i):\n                return fail(w, 62)\n            if packed != byte(w, 45056 + bid * 320 + 304 + i):\n                return fail(w, 62)\n        else:\n            store(w, 45056 + bid * 320 + 304 + i, packed)\n            store(w, 930576 + bid * 16 + i, origin)\n        i = i + 1\n    if byte(w, 924928 + bid) == 0:\n        if get(w, 384) >= 256:\n            return fail(w, 62)\n        put(w, 926480 + get(w, 384) * 8, bid)\n        put(w, 384, get(w, 384) + 1)\n    store(w, 924928 + bid, 1)\n    return 0",
+    "owned_read_outputs": "def owned_read_outputs(s:readbuf, w:mutbuf) -> u64:\n    put(w, 288, 0)\n    put(w, 296, 2048)\n    put(w, 304, 0)\n    if state_get32(w, 8) == 95 and instruction_ahead(s, w) == 2:\n        next_token(s, w)\n        return 0\n    count = 0\n    v = 0\n    t = 0\n    while state_get32(w, 8) != 61 and state_get32(w, 40) == 0:\n        if count >= 3:\n            return fail(w, 66)\n        v = expect(s, w, 256)\n        expect(s, w, 58)\n        t = read_type(s, w)\n        put(w, 296 + count * 16, v)\n        put(w, 304 + count * 16, t)\n        count = count + 1\n        if state_get32(w, 8) != 61:\n            expect(s, w, 44)\n            if state_get32(w, 8) == 61:\n                return fail(w, 66)\n    put(w, 288, count)\n    if count == 0:\n        return fail(w, 66)\n    return 0",
+    "owner_consume": "def owner_consume(w:mutbuf, v:u64) -> u64:\n    if byte(w, 264) == 0:\n        return 0\n    if owner_type(variable(w, v)) == 0 or get(w, 352) == 0:\n        return fail(w, 62)\n    put(w, 875776 + v * 24 + 16, 0)\n    put(w, 352, get(w, 352) - 1)\n    return 0",
+    "owner_produce": "def owner_produce(w:mutbuf, v:u64) -> u64:\n    if owner_type(variable(w, v)) == 0:\n        return fail(w, 62)\n    put(w, 875776 + v * 24, v)\n    put(w, 875776 + v * 24 + 8, 0)\n    put(w, 875776 + v * 24 + 16, 1)\n    put(w, 352, get(w, 352) + 1)\n    return 0",
+    "parse_block": "def parse_block(s:readbuf, o:mutbuf, w:mutbuf) -> u64:\n    # This block-local pending result is separate from the v5 node counter at\n    # 248. A self call is admitted only when the next token is its exact ret.\n    put(w, 256, 0)\n    source_at = state_get32(w, 24)\n    expect(s, w, 309)\n    separated(w)\n    b = expect(s, w, 258)\n    adjacent(w)\n    if b != state_get32(w, 96) or b >= 256 or state_get32(w, 80) >= 1536:\n        return fail(w, 11)\n    state_put32(w, 88, state_get32(w, 80))\n    state_put32(w, 80, state_get32(w, 80) + 1)\n    bb = 45056 + state_get32(w, 88) * 320\n    if byte(w, 48) == 0:\n        put(w, bb, source_at)\n        put(w, bb + 16, byte(w, 72))\n        put(w, bb + 24, 0)\n        put(w, bb + 288, 18446744073709551615)\n        put(w, bb + 296, 18446744073709551615)\n    if byte(w, 48) > 0:\n        put(w, bb, state_get32(w, 56))\n    count = parse_params(s, w, 0)\n    account_nodes(w, 4 + count * 3)\n    if byte(w, 48) == 0:\n        put(w, bb + 8, count)\n    if b == get(w, 4096 + byte(w, 72) * 320 + 264):\n        if count != get(w, 4096 + byte(w, 72) * 320 + 24):\n            fail(w, 12)\n    if state_get32(w, 40) != 0:\n        return 0\n    loan_incoming(w, bb, count, b)\n    state_put32(w, 96, b + 1)\n    expect(s, w, 10)\n    while state_get32(w, 40) == 0 and instruction_ahead(s, w) != 0:\n        instruction(s, o, w)\n    if state_get32(w, 8) == 311:\n        next_token(s, w)\n        adjacent(w)\n        return_results(s, o, w)\n    else:\n        if state_get32(w, 8) == 307:\n            explicit_trap(s, o, w)\n            expect(s, w, 10)\n            return 0\n        if state_get32(w, 8) == 312:\n            next_token(s, w)\n            edge(s, o, w, 0)\n        else:\n            expect(s, w, 313)\n            account_nodes(w, 1)\n            separated(w)\n            v = expect(s, w, 256)\n            if variable(w, v) != 5:\n                fail(w, 14)\n            load_var(o, w, 0, v, 0)\n            emit(o, w, 72)\n            emit(o, w, 133)\n            emit(o, w, 192)\n            emit(o, w, 15)\n            emit(o, w, 132)\n            at = state_get32(w, 56)\n            emit4(o, w, 0)\n            edge(s, o, w, 0)\n            if byte(w, 48) == 2:\n                write4(o, at, state_get32(w, 56) - at - 4)\n            edge(s, o, w, 1)\n    expect(s, w, 10)\n    return 0",
+    "parse_function": "def parse_function(s:readbuf, o:mutbuf, w:mutbuf) -> u64:\n    expect(s, w, 303)\n    separated(w)\n    if byte(w, 32) != 0:\n        fail(w, 49)\n    f = read_function_name(s, w, 1)\n    adjacent(w)\n    if f != byte(w, 64) or f >= 128:\n        return fail(w, 2)\n    store(w, 72, f)\n    store(w, 64, f + 1)\n    put(w, 384, 0)\n    put(w, 392, 0)\n    fb = 4096 + f * 320\n    if byte(w, 48) == 0:\n        put(w, fb + 8, state_get32(w, 80))\n        put(w, fb + 40, 0)\n    put(w, 480, 0)\n    # Both tables are private to the current function. A name record is\n    # vacant when its size is zero; define() writes both SSA type and block\n    # origin before they can become live. Clearing their complete extents is\n    # equivalent to the former 2048 strided vacancy/type resets and lets the\n    # ordinary checked bulk operation emit two REP STOSB sequences.\n    fill_range(w, 955152, 49152, 0)\n    fill_range(w, 536576, 32768, 0)\n    count = parse_params(s, w, 1)\n    if state_get32(w, 40) != 0:\n        return 0\n    account_nodes(w, 7 + count * 3)\n    expect(s, w, 45)\n    adjacent(w)\n    expect(s, w, 62)\n    expect(s, w, 40)\n    rt = read_result_types(s, w)\n    if byte(w, 48) == 0:\n        put(w, fb + 24, count)\n        put(w, fb + 32, rt)\n    separated(w)\n    expect(s, w, 304)\n    adjacent(w)\n    expect(s, w, 40)\n    effects = parse_effects(s, w)\n    if byte(w, 48) == 0:\n        put(w, fb + 176, effects)\n    separated(w)\n    expect(s, w, 308)\n    adjacent(w)\n    expect(s, w, 40)\n    adjacent(w)\n    discover_blocks(s, w)\n    entry_block = expect(s, w, 258)\n    if byte(w, 48) == 0:\n        put(w, fb + 264, entry_block)\n    else:\n        if entry_block != get(w, fb + 264):\n            fail(w, 4)\n    adjacent(w)\n    expect(s, w, 41)\n    read_return_loans(s, w)\n    expect(s, w, 10)\n    if f == 0 and get(w, 640) == 0:\n        if count != 3 or rt != 3 or get(w, fb + 184) != 1:\n            fail(w, 5)\n        if get(w, fb + 48) != 6 or get(w, fb + 56) != 7 or get(w, fb + 64) != 7:\n            fail(w, 5)\n    state_put32(w, 96, 0)\n    function_start(o, w)\n    while state_get32(w, 8) == 309 and state_get32(w, 40) == 0:\n        parse_block(s, o, w)\n    expect(s, w, 310)\n    expect(s, w, 10)\n    if state_get32(w, 96) == 0:\n        fail(w, 6)\n    if byte(w, 48) == 0:\n        put(w, fb + 16, state_get32(w, 96))\n        if state_get32(w, 40) == 0 and byte(w, 432) == 0:\n            check_graph(s, o, w)\n    return 0",
+    "parse_params": "def parse_params(s:readbuf, w:mutbuf, signature:u64) -> u64:\n    expect(s, w, 40)\n    count = 0\n    v = 0\n    t = 0\n    base = 4096 + byte(w, 72) * 320\n    while state_get32(w, 8) != 41 and state_get32(w, 40) == 0:\n        v = expect(s, w, 256)\n        expect(s, w, 58)\n        t = read_type(s, w)\n        if count >= 16:\n            return fail(w, 7)\n        if signature == 1:\n            if v != count:\n                fail(w, 8)\n            if byte(w, 48) == 0:\n                put(w, base + 48 + count * 8, t)\n        else:\n            define(w, v, t)\n            if state_get32(w, 40) != 0:\n                return 0\n            if byte(w, 48) == 0:\n                put(w, 45056 + state_get32(w, 88) * 320 + 32 + count * 16, v)\n                put(w, 45056 + state_get32(w, 88) * 320 + 40 + count * 16, t)\n            if state_get32(w, 96) == get(w, base + 264):\n                if v != count or t != get(w, base + 48 + count * 8):\n                    fail(w, 9)\n        count = count + 1\n        if state_get32(w, 8) != 41:\n            expect(s, w, 44)\n            if state_get32(w, 8) == 41:\n                fail(w, 10)\n    expect(s, w, 41)\n    return count",
+    "put": "def put(w:mutbuf, at:u64, value:u64) -> u64:\n    store(w, at, value & 255)\n    store(w, at + 1, (value >> 8) & 255)\n    store(w, at + 2, (value >> 16) & 255)\n    store(w, at + 3, (value >> 24) & 255)\n    store(w, at + 4, (value >> 32) & 255)\n    store(w, at + 5, (value >> 40) & 255)\n    store(w, at + 6, (value >> 48) & 255)\n    store(w, at + 7, (value >> 56) & 255)\n    return 0",
+    "read_block_name": "def read_block_name(s:readbuf, w:mutbuf, definition:u64) -> u64:\n    if byte(w, 32) != 0:\n        return fail(w, 48)\n    identifier(s, w)\n    if state_get32(w, 40) != 0:\n        return 0\n    count = get(w, 488)\n    index = lookup_identifier(s, w, 1004304, 24, count)\n    if definition == 1:\n        if index != count or count >= 256:\n            return fail(w, 11)\n        put(w, 1004304 + count * 24, get(w, 456))\n        put(w, 1004304 + count * 24 + 8, get(w, 464))\n        put(w, 1004304 + count * 24 + 16, get(w, 472))\n        put(w, 488, count + 1)\n    else:\n        if index == count:\n            return fail(w, 19)\n    next_token(s, w)\n    return index",
+    "read_exports": "def read_exports(s:readbuf, w:mutbuf) -> u64:\n    put(w, 640, 0)\n    put(w, 648, 0)\n    if state_get32(w, 8) != 397:\n        return 0\n    put(w, 640, 1)\n    next_token(s, w)\n    adjacent(w)\n    expect(s, w, 40)\n    n = 0\n    record = 0\n    while state_get32(w, 8) != 41 and state_get32(w, 40) == 0:\n        if n >= 128 or byte(w, 32) != 0:\n            return fail(w, 68)\n        identifier(s, w)\n        if state_get32(w, 40) != 0:\n            return 0\n        if lookup_identifier(s, w, 1010448, 48, n) != n:\n            return fail(w, 68)\n        if export_loader_hook(s, get(w, 456), get(w, 464)) == 1:\n            return fail(w, 68)\n        record = 1010448 + n * 48\n        put(w, record, get(w, 456))\n        put(w, record + 8, get(w, 464))\n        put(w, record + 16, get(w, 472))\n        next_token(s, w)\n        n = n + 1\n        if state_get32(w, 8) != 41:\n            expect(s, w, 44)\n            if state_get32(w, 8) == 41:\n                return fail(w, 68)\n    expect(s, w, 41)\n    expect(s, w, 10)\n    if n == 0 or byte(w, 232) == 2:\n        return fail(w, 68)\n    # Explicit native scalar exports select an ELF object independently of the\n    # ordinary module label. Flat/stdio ABI would be ambiguous for this list.\n    store(w, 232, 1)\n    put(w, 648, n)\n    account_nodes(w, n + 1)\n    return 0",
+    "read_function_name": "def read_function_name(s:readbuf, w:mutbuf, definition:u64) -> u64:\n    if byte(w, 32) != 1 - definition:\n        return fail(w, 49)\n    identifier(s, w)\n    if state_get32(w, 40) != 0:\n        return 0\n    if reserved_function(s, get(w, 456), get(w, 464)) == 1:\n        return fail(w, 67)\n    f = 0\n    base = 0\n    if definition == 1:\n        f = byte(w, 64)\n        if f >= 128:\n            return fail(w, 2)\n        base = 4096 + f * 320\n        if byte(w, 48) == 0 and byte(w, 432) == 1:\n            if lookup_identifier(s, w, 4096 + 240, 320, f) != f:\n                return fail(w, 67)\n            put(w, base + 240, get(w, 456))\n            put(w, base + 248, get(w, 464))\n            put(w, base + 256, get(w, 472))\n        else:\n            if same_identifier(s, w, base + 240) != 1:\n                return fail(w, 67)\n    else:\n        # All signatures and exact names are discovered before any semantic\n        # admission. No placeholder call graph or self-tail identity is used.\n        if byte(w, 432) == 0:\n            f = lookup_identifier(s, w, 4096 + 240, 320, get(w, 1024))\n            if f == get(w, 1024):\n                return fail(w, 23)\n    next_token(s, w)\n    return f",
+    "read_result_types": "def read_result_types(s:readbuf, w:mutbuf) -> u64:\n    base = 4096 + byte(w, 72) * 320\n    count = 0\n    first = 0\n    t = 0\n    while state_get32(w, 8) != 41 and state_get32(w, 40) == 0:\n        if count >= 3:\n            return fail(w, 3)\n        t = read_type(s, w)\n        if scalar_type(t) != 1 and resource_type(t) != 1:\n            return fail(w, 3)\n        if count == 0:\n            first = t\n        if byte(w, 48) == 0:\n            put(w, base + 192 + count * 8, t)\n        count = count + 1\n        if state_get32(w, 8) != 41:\n            expect(s, w, 44)\n            if state_get32(w, 8) == 41:\n                return fail(w, 3)\n    expect(s, w, 41)\n    if byte(w, 48) == 0:\n        put(w, base + 184, count)\n    account_nodes(w, count)\n    return first",
+    "read_return_loans": "def read_return_loans(s:readbuf, w:mutbuf) -> u64:\n    base = 4096 + byte(w, 72) * 320\n    count = get(w, base + 184)\n    i = 0\n    origin = 0\n    t = 0\n    formal = 0\n    present = 0\n    if state_get32(w, 8) == 395:\n        present = 1\n        separated(w)\n        next_token(s, w)\n        adjacent(w)\n        expect(s, w, 40)\n        expect(s, w, 91)\n    while i < count and state_get32(w, 40) == 0:\n        origin = 0\n        t = get(w, base + 192 + i * 8)\n        if present == 1:\n            if state_get32(w, 8) == 389:\n                next_token(s, w)\n            else:\n                formal = expect(s, w, 260)\n                if formal >= get(w, base + 24):\n                    return fail(w, 62)\n                origin = formal + 1\n                formal = get(w, base + 48 + formal * 8)\n                if (formal != 6 and formal != 7) or (t == 7 and formal != 7):\n                    return fail(w, 62)\n        if (t == 6 or t == 7) != (origin != 0):\n            return fail(w, 62)\n        if byte(w, 48) == 0:\n            put(w, base + 216 + i * 8, origin)\n        i = i + 1\n        if present == 1 and i < count:\n            expect(s, w, 44)\n    if present == 1:\n        expect(s, w, 93)\n        expect(s, w, 41)\n        account_nodes(w, 1 + count)\n    return 0",
+    "read_value_name": "def read_value_name(s:readbuf, w:mutbuf, kind:u64) -> u64:\n    quoted = 0\n    if kind == 260:\n        quoted = 1\n    if byte(w, 32) != quoted:\n        return fail(w, 48)\n    identifier(s, w)\n    if state_get32(w, 40) != 0:\n        return 0\n    slot = ((state_get32(w, 472) * 2654435761) & 4294967295) >> 21\n    probes = 0\n    base = 0\n    index = 0\n    while probes < 2048:\n        base = 955152 + slot * 24\n        if byte(w, base + 8) == 0:\n            index = state_get32(w, 480)\n            if index >= 2048:\n                return fail(w, 37)\n            put(w, base, state_get32(w, 456))\n            put(w, base + 8, byte(w, 464))\n            put(w, base + 16, index)\n            put(w, 480, index + 1)\n            next_token(s, w)\n            return index\n        if same_identifier(s, w, base) == 1:\n            index = state_get32(w, base + 16)\n            next_token(s, w)\n            return index\n        slot = (slot + 1) & 2047\n        probes = probes + 1\n    return fail(w, 37)",
+    "relocation": "def relocation(o:mutbuf, w:mutbuf, kind:u64, target:u64) -> u64:\n    n = state_get32(w, 224)\n    if n >= 12000:\n        return fail(w, 44)\n    if byte(w, 48) == 2:\n        put(w, 570368 + n * 24, state_get32(w, 56))\n        put(w, 570368 + n * 24 + 8, kind)\n        put(w, 570368 + n * 24 + 16, target)\n    state_put32(w, 224, n + 1)\n    emit4(o, w, 0)\n    return 0",
+    "return_results": "def return_results(s:readbuf, o:mutbuf, w:mutbuf) -> u64:\n    base = 4096 + byte(w, 72) * 320\n    count = 0\n    v = 0\n    t = 0\n    expect(s, w, 40)\n    while state_get32(w, 8) != 41 and state_get32(w, 40) == 0:\n        if count >= get(w, base + 184):\n            return fail(w, 13)\n        v = expect(s, w, 256)\n        t = variable(w, v)\n        if t != get(w, base + 192 + count * 8):\n            return fail(w, 13)\n        if owner_type(t) == 1:\n            owner_free(w, v)\n        if t == 6 or t == 7:\n            returned_loan(w, v, get(w, base + 216 + count * 8))\n        put(w, 400 + count * 8, v)\n        if get(w, 256) != 0:\n            if v != get(w, 296 + count * 16):\n                return fail(w, 59)\n        else:\n            load_var(o, w, 0, v, 0)\n            mem(o, w, 139, 2, 5, 18446744073709551608)\n            mem(o, w, 137, 0, 2, count * 16)\n            if resource_type(t) == 1:\n                load_var(o, w, 0, v, 1)\n                mem(o, w, 137, 0, 2, count * 16 + 8)\n        count = count + 1\n        if state_get32(w, 8) != 41:\n            expect(s, w, 44)\n            if state_get32(w, 8) == 41:\n                return fail(w, 13)\n    expect(s, w, 41)\n    if count != get(w, base + 184):\n        return fail(w, 13)\n    i = 0\n    while i < count:\n        returned_consume(w, get(w, 400 + i * 8), get(w, base + 192 + i * 8))\n        i = i + 1\n    loan_finish(w)\n    account_nodes(w, 3 + count)\n    if get(w, 256) == 0:\n        emit(o, w, 201)\n        emit(o, w, 195)\n    return 0",
+    "returned_consume": "def returned_consume(w:mutbuf, v:u64, t:u64) -> u64:\n    # All returned capabilities are validated before consuming any of them.\n    # variable() still rejects duplicated result identities at this second pass.\n    if byte(w, 264) == 0:\n        return 0\n    if owner_type(t) == 1:\n        return owner_consume(w, v)\n    if t == 6 or t == 7:\n        variable(w, v)\n        if get(w, 875776 + v * 24 + 8) != 0:\n            put(w, 280, get(w, 280) - 1)\n        put(w, 875776 + v * 24 + 16, 0)\n    return 0",
+    "state_put32": "def state_put32(w:mutbuf, at:u64, value:u64) -> u64:\n    store(w, at, value & 255)\n    store(w, at + 1, (value >> 8) & 255)\n    store(w, at + 2, (value >> 16) & 255)\n    store(w, at + 3, (value >> 24) & 255)\n    return 0",
+    "validate_exports": "def validate_exports(s:readbuf, w:mutbuf) -> u64:\n    i = 0\n    record = 0\n    f = 0\n    fb = 0\n    j = 0\n    if get(w, 640) == 0 or byte(w, 432) == 1:\n        return 0\n    while i < get(w, 648):\n        record = 1010448 + i * 48\n        put(w, 456, get(w, record))\n        put(w, 464, get(w, record + 8))\n        put(w, 472, get(w, record + 16))\n        f = lookup_identifier(s, w, 4096 + 240, 320, byte(w, 64))\n        if f == byte(w, 64):\n            return fail(w, 68)\n        put(w, record + 24, f)\n        fb = 4096 + f * 320\n        if get(w, fb + 184) > 1:\n            return fail(w, 68)\n        if get(w, fb + 184) == 1:\n            if scalar_type(get(w, fb + 32)) == 0:\n                return fail(w, 68)\n        j = 0\n        while j < get(w, fb + 24):\n            if scalar_type(get(w, fb + 48 + j * 8)) == 0 or get(w, fb + 48 + j * 8) == 16:\n                return fail(w, 68)\n            j = j + 1\n        i = i + 1\n    return 0"
+  },
+  "schema": "hepta.audit.actual-composed-author-write-inventory.v1",
+  "source_sha256": "293bc028cf6b726e53edf10652d86563e3a1a46f76f9da62ff3101d5a7f1b9d2",
+  "writes": [
+    {
+      "call": "fill_range(w, 858368, 17408, 0)",
+      "dynamic_address": false,
+      "function": "compile",
+      "line": 11
+    },
+    {
+      "call": "fill_range(w, 924928, 1536, 0)",
+      "dynamic_address": false,
+      "function": "compile",
+      "line": 12
+    },
+    {
+      "call": "put(w, 432, 1)",
+      "dynamic_address": false,
+      "function": "compile",
+      "line": 13
+    },
+    {
+      "call": "fill_range(w, 0, 256, 0)",
+      "dynamic_address": false,
+      "function": "compile",
+      "line": 15
+    },
+    {
+      "call": "state_put32(w, 248, 4)",
+      "dynamic_address": false,
+      "function": "compile",
+      "line": 16
+    },
+    {
+      "call": "put(w, 264, 0)",
+      "dynamic_address": false,
+      "function": "compile",
+      "line": 17
+    },
+    {
+      "call": "put(w, 272, 0)",
+      "dynamic_address": false,
+      "function": "compile",
+      "line": 18
+    },
+    {
+      "call": "put(w, 344, 0)",
+      "dynamic_address": false,
+      "function": "compile",
+      "line": 19
+    },
+    {
+      "call": "put(w, 360, 0)",
+      "dynamic_address": false,
+      "function": "compile",
+      "line": 20
+    },
+    {
+      "call": "put(w, 368, 0)",
+      "dynamic_address": false,
+      "function": "compile",
+      "line": 21
+    },
+    {
+      "call": "store(w, 48, phase)",
+      "dynamic_address": false,
+      "function": "compile",
+      "line": 22
+    },
+    {
+      "call": "state_put32(w, 240, state_get32(w, 56))",
+      "dynamic_address": false,
+      "function": "compile",
+      "line": 49
+    },
+    {
+      "call": "store(w, 232, 1)",
+      "dynamic_address": false,
+      "function": "compile",
+      "line": 30
+    },
+    {
+      "call": "put(w, 1024, byte(w, 64))",
+      "dynamic_address": false,
+      "function": "compile",
+      "line": 58
+    },
+    {
+      "call": "put(w, 432, 0)",
+      "dynamic_address": false,
+      "function": "compile",
+      "line": 78
+    },
+    {
+      "call": "store(w, 232, 2)",
+      "dynamic_address": false,
+      "function": "compile",
+      "line": 34
+    },
+    {
+      "call": "store(w, 72, f)",
+      "dynamic_address": false,
+      "function": "parse_function",
+      "line": 95
+    },
+    {
+      "call": "store(w, 64, f + 1)",
+      "dynamic_address": false,
+      "function": "parse_function",
+      "line": 96
+    },
+    {
+      "call": "put(w, 384, 0)",
+      "dynamic_address": false,
+      "function": "parse_function",
+      "line": 97
+    },
+    {
+      "call": "put(w, 392, 0)",
+      "dynamic_address": false,
+      "function": "parse_function",
+      "line": 98
+    },
+    {
+      "call": "put(w, 480, 0)",
+      "dynamic_address": false,
+      "function": "parse_function",
+      "line": 103
+    },
+    {
+      "call": "fill_range(w, 955152, 49152, 0)",
+      "dynamic_address": false,
+      "function": "parse_function",
+      "line": 109
+    },
+    {
+      "call": "fill_range(w, 536576, 32768, 0)",
+      "dynamic_address": false,
+      "function": "parse_function",
+      "line": 110
+    },
+    {
+      "call": "state_put32(w, 96, 0)",
+      "dynamic_address": false,
+      "function": "parse_function",
+      "line": 151
+    },
+    {
+      "call": "put(w, fb + 8, state_get32(w, 80))",
+      "dynamic_address": true,
+      "function": "parse_function",
+      "line": 101
+    },
+    {
+      "call": "put(w, fb + 40, 0)",
+      "dynamic_address": true,
+      "function": "parse_function",
+      "line": 102
+    },
+    {
+      "call": "put(w, fb + 24, count)",
+      "dynamic_address": true,
+      "function": "parse_function",
+      "line": 121
+    },
+    {
+      "call": "put(w, fb + 32, rt)",
+      "dynamic_address": true,
+      "function": "parse_function",
+      "line": 122
+    },
+    {
+      "call": "put(w, fb + 176, effects)",
+      "dynamic_address": true,
+      "function": "parse_function",
+      "line": 129
+    },
+    {
+      "call": "put(w, fb + 264, entry_block)",
+      "dynamic_address": true,
+      "function": "parse_function",
+      "line": 138
+    },
+    {
+      "call": "put(w, fb + 16, state_get32(w, 96))",
+      "dynamic_address": true,
+      "function": "parse_function",
+      "line": 160
+    },
+    {
+      "call": "put(w, base + 48 + count * 8, t)",
+      "dynamic_address": true,
+      "function": "parse_params",
+      "line": 181
+    },
+    {
+      "call": "put(w, 45056 + state_get32(w, 88) * 320 + 32 + count * 16, v)",
+      "dynamic_address": true,
+      "function": "parse_params",
+      "line": 187
+    },
+    {
+      "call": "put(w, 45056 + state_get32(w, 88) * 320 + 40 + count * 16, t)",
+      "dynamic_address": true,
+      "function": "parse_params",
+      "line": 188
+    },
+    {
+      "call": "put(w, 256, 0)",
+      "dynamic_address": false,
+      "function": "parse_block",
+      "line": 203
+    },
+    {
+      "call": "state_put32(w, 88, state_get32(w, 80))",
+      "dynamic_address": false,
+      "function": "parse_block",
+      "line": 211
+    },
+    {
+      "call": "state_put32(w, 80, state_get32(w, 80) + 1)",
+      "dynamic_address": false,
+      "function": "parse_block",
+      "line": 212
+    },
+    {
+      "call": "state_put32(w, 96, b + 1)",
+      "dynamic_address": false,
+      "function": "parse_block",
+      "line": 232
+    },
+    {
+      "call": "put(w, bb, source_at)",
+      "dynamic_address": true,
+      "function": "parse_block",
+      "line": 215
+    },
+    {
+      "call": "put(w, bb + 16, byte(w, 72))",
+      "dynamic_address": true,
+      "function": "parse_block",
+      "line": 216
+    },
+    {
+      "call": "put(w, bb + 24, 0)",
+      "dynamic_address": true,
+      "function": "parse_block",
+      "line": 217
+    },
+    {
+      "call": "put(w, bb + 288, 18446744073709551615)",
+      "dynamic_address": true,
+      "function": "parse_block",
+      "line": 218
+    },
+    {
+      "call": "put(w, bb + 296, 18446744073709551615)",
+      "dynamic_address": true,
+      "function": "parse_block",
+      "line": 219
+    },
+    {
+      "call": "put(w, bb, state_get32(w, 56))",
+      "dynamic_address": true,
+      "function": "parse_block",
+      "line": 221
+    },
+    {
+      "call": "put(w, bb + 8, count)",
+      "dynamic_address": true,
+      "function": "parse_block",
+      "line": 225
+    },
+    {
+      "call": "state_put32(w, 136, n)",
+      "dynamic_address": false,
+      "function": "args",
+      "line": 293
+    },
+    {
+      "call": "put(w, 569344 + n * 8, v)",
+      "dynamic_address": true,
+      "function": "args",
+      "line": 286
+    },
+    {
+      "call": "put(w, 45056 + state_get32(w, 88) * 320 + 288 + arm * 8, bid)",
+      "dynamic_address": true,
+      "function": "edge",
+      "line": 309
+    },
+    {
+      "call": "state_put32(w, 112, state_get32(w, 112) + 1)",
+      "dynamic_address": false,
+      "function": "instruction",
+      "line": 340
+    },
+    {
+      "call": "put(w, 256, v + 1)",
+      "dynamic_address": false,
+      "function": "instruction",
+      "line": 407
+    },
+    {
+      "call": "store(w, 858368 + byte(w, 72) * 128 + x, 1)",
+      "dynamic_address": true,
+      "function": "instruction",
+      "line": 410
+    },
+    {
+      "call": "put(w, 536576 + v * 16, t)",
+      "dynamic_address": true,
+      "function": "define",
+      "line": 668
+    },
+    {
+      "call": "store(w, 928528 + v, 0)",
+      "dynamic_address": true,
+      "function": "define",
+      "line": 669
+    },
+    {
+      "call": "put(w, 536576 + v * 16 + 8, state_get32(w, 88) + 1)",
+      "dynamic_address": true,
+      "function": "define",
+      "line": 670
+    },
+    {
+      "call": "put(w, 875776 + v * 24, v)",
+      "dynamic_address": true,
+      "function": "define",
+      "line": 672
+    },
+    {
+      "call": "put(w, 875776 + v * 24 + 8, 0)",
+      "dynamic_address": true,
+      "function": "define",
+      "line": 673
+    },
+    {
+      "call": "put(w, 875776 + v * 24 + 16, 1)",
+      "dynamic_address": true,
+      "function": "define",
+      "line": 674
+    },
+    {
+      "call": "put(w, fb + 40, v)",
+      "dynamic_address": true,
+      "function": "define",
+      "line": 678
+    },
+    {
+      "call": "state_put32(w, 80, blocks)",
+      "dynamic_address": false,
+      "function": "check_graph",
+      "line": 741
+    },
+    {
+      "call": "state_put32(w, 96, count)",
+      "dynamic_address": false,
+      "function": "check_graph",
+      "line": 742
+    },
+    {
+      "call": "state_put32(w, 112, instructions)",
+      "dynamic_address": false,
+      "function": "check_graph",
+      "line": 743
+    },
+    {
+      "call": "state_put32(w, 248, nodes)",
+      "dynamic_address": false,
+      "function": "check_graph",
+      "line": 744
+    },
+    {
+      "call": "state_put32(w, 224, relocations)",
+      "dynamic_address": false,
+      "function": "check_graph",
+      "line": 745
+    },
+    {
+      "call": "put(w, 344, externals)",
+      "dynamic_address": false,
+      "function": "check_graph",
+      "line": 746
+    },
+    {
+      "call": "state_put32(w, 0, cursor)",
+      "dynamic_address": false,
+      "function": "check_graph",
+      "line": 747
+    },
+    {
+      "call": "put(w, 392, get(w, 392) + 1)",
+      "dynamic_address": false,
+      "function": "check_graph",
+      "line": 719
+    },
+    {
+      "call": "state_put32(w, 0, get(w, 45056 + bid * 320))",
+      "dynamic_address": false,
+      "function": "check_graph",
+      "line": 732
+    },
+    {
+      "call": "state_put32(w, 80, bid)",
+      "dynamic_address": false,
+      "function": "check_graph",
+      "line": 733
+    },
+    {
+      "call": "state_put32(w, 96, bid - start)",
+      "dynamic_address": false,
+      "function": "check_graph",
+      "line": 734
+    },
+    {
+      "call": "state_put32(w, 112, 0)",
+      "dynamic_address": false,
+      "function": "check_graph",
+      "line": 735
+    },
+    {
+      "call": "state_put32(w, 248, 4)",
+      "dynamic_address": false,
+      "function": "check_graph",
+      "line": 736
+    },
+    {
+      "call": "state_put32(w, 224, 0)",
+      "dynamic_address": false,
+      "function": "check_graph",
+      "line": 737
+    },
+    {
+      "call": "put(w, 344, 0)",
+      "dynamic_address": false,
+      "function": "check_graph",
+      "line": 738
+    },
+    {
+      "call": "put(w, 536576 + i * 16, 0)",
+      "dynamic_address": true,
+      "function": "check_graph",
+      "line": 730
+    },
+    {
+      "call": "put(w, 874752 + f * 8, 1)",
+      "dynamic_address": true,
+      "function": "check_calls",
+      "line": 782
+    },
+    {
+      "call": "put(w, fb, state_get32(w, 56))",
+      "dynamic_address": true,
+      "function": "function_start",
+      "line": 830
+    },
+    {
+      "call": "state_put32(w, 224, n + 1)",
+      "dynamic_address": false,
+      "function": "relocation",
+      "line": 925
+    },
+    {
+      "call": "put(w, 570368 + n * 24, state_get32(w, 56))",
+      "dynamic_address": true,
+      "function": "relocation",
+      "line": 922
+    },
+    {
+      "call": "put(w, 570368 + n * 24 + 8, kind)",
+      "dynamic_address": true,
+      "function": "relocation",
+      "line": 923
+    },
+    {
+      "call": "put(w, 570368 + n * 24 + 16, target)",
+      "dynamic_address": true,
+      "function": "relocation",
+      "line": 924
+    },
+    {
+      "call": "state_put32(w, 56, pos + 1)",
+      "dynamic_address": false,
+      "function": "emit",
+      "line": 963
+    },
+    {
+      "call": "state_put32(w, 120, pos)",
+      "dynamic_address": false,
+      "function": "next_token",
+      "line": 998
+    },
+    {
+      "call": "put(w, 16, 0)",
+      "dynamic_address": false,
+      "function": "next_token",
+      "line": 1007
+    },
+    {
+      "call": "store(w, 32, 0)",
+      "dynamic_address": false,
+      "function": "next_token",
+      "line": 1008
+    },
+    {
+      "call": "state_put32(w, 24, pos)",
+      "dynamic_address": false,
+      "function": "next_token",
+      "line": 1009
+    },
+    {
+      "call": "state_put32(w, 0, pos)",
+      "dynamic_address": false,
+      "function": "next_token",
+      "line": 1038
+    },
+    {
+      "call": "state_put32(w, 8, kind)",
+      "dynamic_address": false,
+      "function": "next_token",
+      "line": 1062
+    },
+    {
+      "call": "state_put32(w, 8, 0)",
+      "dynamic_address": false,
+      "function": "next_token",
+      "line": 1011
+    },
+    {
+      "call": "state_put32(w, 0, pos)",
+      "dynamic_address": false,
+      "function": "next_token",
+      "line": 1012
+    },
+    {
+      "call": "state_put32(w, 8, c)",
+      "dynamic_address": false,
+      "function": "next_token",
+      "line": 1016
+    },
+    {
+      "call": "state_put32(w, 0, pos + 1)",
+      "dynamic_address": false,
+      "function": "next_token",
+      "line": 1017
+    },
+    {
+      "call": "store(w, 32, 1)",
+      "dynamic_address": false,
+      "function": "next_token",
+      "line": 1026
+    },
+    {
+      "call": "state_put32(w, 8, 259)",
+      "dynamic_address": false,
+      "function": "next_token",
+      "line": 1031
+    },
+    {
+      "call": "put(w, 16, val)",
+      "dynamic_address": false,
+      "function": "next_token",
+      "line": 1032
+    },
+    {
+      "call": "state_put32(w, 0, pos + 1)",
+      "dynamic_address": false,
+      "function": "next_token",
+      "line": 1042
+    },
+    {
+      "call": "state_put32(w, 8, 95)",
+      "dynamic_address": false,
+      "function": "next_token",
+      "line": 1021
+    },
+    {
+      "call": "state_put32(w, 0, pos + 1)",
+      "dynamic_address": false,
+      "function": "next_token",
+      "line": 1022
+    },
+    {
+      "call": "state_put32(w, 0, pos)",
+      "dynamic_address": false,
+      "function": "decimal",
+      "line": 1082
+    },
+    {
+      "call": "state_put32(w, 40, code)",
+      "dynamic_address": false,
+      "function": "fail",
+      "line": 1279
+    },
+    {
+      "call": "state_put32(w, 104, state_get32(w, 24))",
+      "dynamic_address": false,
+      "function": "fail",
+      "line": 1280
+    },
+    {
+      "call": "store(w, at, value & 255)",
+      "dynamic_address": true,
+      "function": "put",
+      "line": 1284
+    },
+    {
+      "call": "store(w, at + 1, value >> 8 & 255)",
+      "dynamic_address": true,
+      "function": "put",
+      "line": 1285
+    },
+    {
+      "call": "store(w, at + 2, value >> 16 & 255)",
+      "dynamic_address": true,
+      "function": "put",
+      "line": 1286
+    },
+    {
+      "call": "store(w, at + 3, value >> 24 & 255)",
+      "dynamic_address": true,
+      "function": "put",
+      "line": 1287
+    },
+    {
+      "call": "store(w, at + 4, value >> 32 & 255)",
+      "dynamic_address": true,
+      "function": "put",
+      "line": 1288
+    },
+    {
+      "call": "store(w, at + 5, value >> 40 & 255)",
+      "dynamic_address": true,
+      "function": "put",
+      "line": 1289
+    },
+    {
+      "call": "store(w, at + 6, value >> 48 & 255)",
+      "dynamic_address": true,
+      "function": "put",
+      "line": 1290
+    },
+    {
+      "call": "store(w, at + 7, value >> 56 & 255)",
+      "dynamic_address": true,
+      "function": "put",
+      "line": 1291
+    },
+    {
+      "call": "store(w, at, value & 255)",
+      "dynamic_address": true,
+      "function": "state_put32",
+      "line": 1306
+    },
+    {
+      "call": "store(w, at + 1, value >> 8 & 255)",
+      "dynamic_address": true,
+      "function": "state_put32",
+      "line": 1307
+    },
+    {
+      "call": "store(w, at + 2, value >> 16 & 255)",
+      "dynamic_address": true,
+      "function": "state_put32",
+      "line": 1308
+    },
+    {
+      "call": "store(w, at + 3, value >> 24 & 255)",
+      "dynamic_address": true,
+      "function": "state_put32",
+      "line": 1309
+    },
+    {
+      "call": "state_put32(w, 248, nodes)",
+      "dynamic_address": false,
+      "function": "account_nodes",
+      "line": 1387
+    },
+    {
+      "call": "state_put32(w, 56, pos + remaining)",
+      "dynamic_address": false,
+      "function": "emit_bytes",
+      "line": 1406
+    },
+    {
+      "call": "put(w, 875776 + a * 24 + 16, 0)",
+      "dynamic_address": true,
+      "function": "loan_operation",
+      "line": 1642
+    },
+    {
+      "call": "put(w, 280, get(w, 280) - 1)",
+      "dynamic_address": false,
+      "function": "loan_operation",
+      "line": 1643
+    },
+    {
+      "call": "store(w, 928528 + v, byte(w, 928528 + a))",
+      "dynamic_address": true,
+      "function": "loan_produce",
+      "line": 1654
+    },
+    {
+      "call": "put(w, 875776 + v * 24, get(w, 875776 + a * 24))",
+      "dynamic_address": true,
+      "function": "loan_produce",
+      "line": 1655
+    },
+    {
+      "call": "put(w, 875776 + v * 24 + 8, a + 1)",
+      "dynamic_address": true,
+      "function": "loan_produce",
+      "line": 1656
+    },
+    {
+      "call": "put(w, 280, get(w, 280) + 1)",
+      "dynamic_address": false,
+      "function": "loan_produce",
+      "line": 1657
+    },
+    {
+      "call": "put(w, 280, 0)",
+      "dynamic_address": false,
+      "function": "loan_incoming",
+      "line": 1710
+    },
+    {
+      "call": "put(w, 352, 0)",
+      "dynamic_address": false,
+      "function": "loan_incoming",
+      "line": 1711
+    },
+    {
+      "call": "put(w, 264, byte(w, 924928 + state_get32(w, 88)))",
+      "dynamic_address": false,
+      "function": "loan_incoming",
+      "line": 1730
+    },
+    {
+      "call": "put(w, 272, get(w, 272) + 1)",
+      "dynamic_address": false,
+      "function": "loan_incoming",
+      "line": 1735
+    },
+    {
+      "call": "put(w, bb + 24, 1)",
+      "dynamic_address": true,
+      "function": "loan_incoming",
+      "line": 1736
+    },
+    {
+      "call": "put(w, 264, 0)",
+      "dynamic_address": false,
+      "function": "loan_incoming",
+      "line": 1708
+    },
+    {
+      "call": "store(w, 924928 + state_get32(w, 88), 1)",
+      "dynamic_address": true,
+      "function": "loan_incoming",
+      "line": 1729
+    },
+    {
+      "call": "store(w, 928528 + v, byte(w, 930576 + state_get32(w, 88) * 16 + i))",
+      "dynamic_address": true,
+      "function": "loan_incoming",
+      "line": 1740
+    },
+    {
+      "call": "store(w, bb + 304 + i, packed)",
+      "dynamic_address": true,
+      "function": "loan_incoming",
+      "line": 1723
+    },
+    {
+      "call": "store(w, 930576 + state_get32(w, 88) * 16 + i, origin)",
+      "dynamic_address": true,
+      "function": "loan_incoming",
+      "line": 1727
+    },
+    {
+      "call": "put(w, 875776 + v * 24, get(w, bb + 32 + root * 16))",
+      "dynamic_address": true,
+      "function": "loan_incoming",
+      "line": 1753
+    },
+    {
+      "call": "put(w, 352, get(w, 352) + 1)",
+      "dynamic_address": false,
+      "function": "loan_incoming",
+      "line": 1752
+    },
+    {
+      "call": "put(w, 875776 + v * 24 + 8, 0)",
+      "dynamic_address": true,
+      "function": "loan_incoming",
+      "line": 1755
+    },
+    {
+      "call": "put(w, 875776 + v * 24 + 8, get(w, bb + 32 + parent * 16) + 1)",
+      "dynamic_address": true,
+      "function": "loan_incoming",
+      "line": 1759
+    },
+    {
+      "call": "put(w, 280, get(w, 280) + 1)",
+      "dynamic_address": false,
+      "function": "loan_incoming",
+      "line": 1760
+    },
+    {
+      "call": "store(w, 924928 + bid, 1)",
+      "dynamic_address": true,
+      "function": "loan_transfer",
+      "line": 1822
+    },
+    {
+      "call": "store(w, 926464 + i, packed)",
+      "dynamic_address": true,
+      "function": "loan_transfer",
+      "line": 1800
+    },
+    {
+      "call": "put(w, 926480 + get(w, 384) * 8, bid)",
+      "dynamic_address": true,
+      "function": "loan_transfer",
+      "line": 1820
+    },
+    {
+      "call": "put(w, 384, get(w, 384) + 1)",
+      "dynamic_address": false,
+      "function": "loan_transfer",
+      "line": 1821
+    },
+    {
+      "call": "store(w, 45056 + bid * 320 + 304 + i, packed)",
+      "dynamic_address": true,
+      "function": "loan_transfer",
+      "line": 1814
+    },
+    {
+      "call": "store(w, 930576 + bid * 16 + i, origin)",
+      "dynamic_address": true,
+      "function": "loan_transfer",
+      "line": 1815
+    },
+    {
+      "call": "put(w, 875776 + v * 24, v)",
+      "dynamic_address": true,
+      "function": "owner_produce",
+      "line": 1841
+    },
+    {
+      "call": "put(w, 875776 + v * 24 + 8, 0)",
+      "dynamic_address": true,
+      "function": "owner_produce",
+      "line": 1842
+    },
+    {
+      "call": "put(w, 875776 + v * 24 + 16, 1)",
+      "dynamic_address": true,
+      "function": "owner_produce",
+      "line": 1843
+    },
+    {
+      "call": "put(w, 352, get(w, 352) + 1)",
+      "dynamic_address": false,
+      "function": "owner_produce",
+      "line": 1844
+    },
+    {
+      "call": "put(w, 875776 + v * 24 + 16, 0)",
+      "dynamic_address": true,
+      "function": "owner_consume",
+      "line": 1852
+    },
+    {
+      "call": "put(w, 352, get(w, 352) - 1)",
+      "dynamic_address": false,
+      "function": "owner_consume",
+      "line": 1853
+    },
+    {
+      "call": "put(w, 288, 0)",
+      "dynamic_address": false,
+      "function": "owned_read_outputs",
+      "line": 1882
+    },
+    {
+      "call": "put(w, 296, 2048)",
+      "dynamic_address": false,
+      "function": "owned_read_outputs",
+      "line": 1883
+    },
+    {
+      "call": "put(w, 304, 0)",
+      "dynamic_address": false,
+      "function": "owned_read_outputs",
+      "line": 1884
+    },
+    {
+      "call": "put(w, 288, count)",
+      "dynamic_address": false,
+      "function": "owned_read_outputs",
+      "line": 1904
+    },
+    {
+      "call": "put(w, 296 + count * 16, v)",
+      "dynamic_address": true,
+      "function": "owned_read_outputs",
+      "line": 1897
+    },
+    {
+      "call": "put(w, 304 + count * 16, t)",
+      "dynamic_address": true,
+      "function": "owned_read_outputs",
+      "line": 1898
+    },
+    {
+      "call": "put(w, 344, get(w, 344) + 1)",
+      "dynamic_address": false,
+      "function": "owned_import",
+      "line": 1950
+    },
+    {
+      "call": "put(w, 360, 1)",
+      "dynamic_address": false,
+      "function": "chain_drop_call",
+      "line": 2117
+    },
+    {
+      "call": "put(w, 368, state_get32(w, 56))",
+      "dynamic_address": false,
+      "function": "chain_drop_helper",
+      "line": 2126
+    },
+    {
+      "call": "put(w, base + 184, count)",
+      "dynamic_address": true,
+      "function": "read_result_types",
+      "line": 2347
+    },
+    {
+      "call": "put(w, base + 192 + count * 8, t)",
+      "dynamic_address": true,
+      "function": "read_result_types",
+      "line": 2339
+    },
+    {
+      "call": "put(w, 400 + count * 8, v)",
+      "dynamic_address": true,
+      "function": "return_results",
+      "line": 2368
+    },
+    {
+      "call": "put(w, base + 216 + i * 8, origin)",
+      "dynamic_address": true,
+      "function": "read_return_loans",
+      "line": 2596
+    },
+    {
+      "call": "put(w, 875776 + v * 24 + 16, 0)",
+      "dynamic_address": true,
+      "function": "returned_consume",
+      "line": 2629
+    },
+    {
+      "call": "put(w, 280, get(w, 280) - 1)",
+      "dynamic_address": false,
+      "function": "returned_consume",
+      "line": 2628
+    },
+    {
+      "call": "put(w, 512, owned_branch(o, w, 133))",
+      "dynamic_address": false,
+      "function": "cli_begin",
+      "line": 2668
+    },
+    {
+      "call": "put(w, 520, owned_branch(o, w, 131))",
+      "dynamic_address": false,
+      "function": "cli_begin",
+      "line": 2676
+    },
+    {
+      "call": "put(w, 528, owned_branch(o, w, 136))",
+      "dynamic_address": false,
+      "function": "cli_begin",
+      "line": 2687
+    },
+    {
+      "call": "put(w, 536, owned_branch(o, w, 132))",
+      "dynamic_address": false,
+      "function": "cli_begin",
+      "line": 2688
+    },
+    {
+      "call": "put(w, 544, owned_branch(o, w, 135))",
+      "dynamic_address": false,
+      "function": "cli_begin",
+      "line": 2692
+    },
+    {
+      "call": "put(w, 440, state_get32(w, 56))",
+      "dynamic_address": false,
+      "function": "cli_begin",
+      "line": 2701
+    },
+    {
+      "call": "put(w, 560, owned_branch(o, w, 132))",
+      "dynamic_address": false,
+      "function": "cli_begin",
+      "line": 2705
+    },
+    {
+      "call": "put(w, 568, owned_branch(o, w, 132))",
+      "dynamic_address": false,
+      "function": "cli_begin",
+      "line": 2708
+    },
+    {
+      "call": "put(w, 576, owned_branch(o, w, 135))",
+      "dynamic_address": false,
+      "function": "cli_begin",
+      "line": 2711
+    },
+    {
+      "call": "put(w, 584, owned_branch(o, w, 132))",
+      "dynamic_address": false,
+      "function": "cli_begin",
+      "line": 2718
+    },
+    {
+      "call": "put(w, 592, owned_branch(o, w, 142))",
+      "dynamic_address": false,
+      "function": "cli_begin",
+      "line": 2726
+    },
+    {
+      "call": "put(w, 600, owned_branch(o, w, 0))",
+      "dynamic_address": false,
+      "function": "cli_begin",
+      "line": 2733
+    },
+    {
+      "call": "put(w, 608, owned_branch(o, w, 0))",
+      "dynamic_address": false,
+      "function": "cli_begin",
+      "line": 2737
+    },
+    {
+      "call": "put(w, 616, owned_branch(o, w, 0))",
+      "dynamic_address": false,
+      "function": "cli_begin",
+      "line": 2743
+    },
+    {
+      "call": "put(w, 624, owned_branch(o, w, 0))",
+      "dynamic_address": false,
+      "function": "cli_begin",
+      "line": 2749
+    },
+    {
+      "call": "put(w, 448, state_get32(w, 56))",
+      "dynamic_address": false,
+      "function": "cli_begin",
+      "line": 2760
+    },
+    {
+      "call": "put(w, 456, begin)",
+      "dynamic_address": false,
+      "function": "identifier",
+      "line": 2807
+    },
+    {
+      "call": "put(w, 464, size)",
+      "dynamic_address": false,
+      "function": "identifier",
+      "line": 2808
+    },
+    {
+      "call": "put(w, 472, h)",
+      "dynamic_address": false,
+      "function": "identifier",
+      "line": 2809
+    },
+    {
+      "call": "put(w, base + 240, get(w, 456))",
+      "dynamic_address": true,
+      "function": "read_function_name",
+      "line": 2862
+    },
+    {
+      "call": "put(w, base + 248, get(w, 464))",
+      "dynamic_address": true,
+      "function": "read_function_name",
+      "line": 2863
+    },
+    {
+      "call": "put(w, base + 256, get(w, 472))",
+      "dynamic_address": true,
+      "function": "read_function_name",
+      "line": 2864
+    },
+    {
+      "call": "put(w, base, state_get32(w, 456))",
+      "dynamic_address": true,
+      "function": "read_value_name",
+      "line": 2914
+    },
+    {
+      "call": "put(w, base + 8, byte(w, 464))",
+      "dynamic_address": true,
+      "function": "read_value_name",
+      "line": 2915
+    },
+    {
+      "call": "put(w, base + 16, index)",
+      "dynamic_address": true,
+      "function": "read_value_name",
+      "line": 2916
+    },
+    {
+      "call": "put(w, 480, index + 1)",
+      "dynamic_address": false,
+      "function": "read_value_name",
+      "line": 2917
+    },
+    {
+      "call": "put(w, 1004304 + count * 24, get(w, 456))",
+      "dynamic_address": true,
+      "function": "read_block_name",
+      "line": 2954
+    },
+    {
+      "call": "put(w, 1004304 + count * 24 + 8, get(w, 464))",
+      "dynamic_address": true,
+      "function": "read_block_name",
+      "line": 2955
+    },
+    {
+      "call": "put(w, 1004304 + count * 24 + 16, get(w, 472))",
+      "dynamic_address": true,
+      "function": "read_block_name",
+      "line": 2956
+    },
+    {
+      "call": "put(w, 488, count + 1)",
+      "dynamic_address": false,
+      "function": "read_block_name",
+      "line": 2957
+    },
+    {
+      "call": "put(w, 488, 0)",
+      "dynamic_address": false,
+      "function": "discover_blocks",
+      "line": 2973
+    },
+    {
+      "call": "state_put32(w, 0, pos)",
+      "dynamic_address": false,
+      "function": "discover_blocks",
+      "line": 2991
+    },
+    {
+      "call": "state_put32(w, 8, token)",
+      "dynamic_address": false,
+      "function": "discover_blocks",
+      "line": 2992
+    },
+    {
+      "call": "put(w, 16, value)",
+      "dynamic_address": false,
+      "function": "discover_blocks",
+      "line": 2993
+    },
+    {
+      "call": "state_put32(w, 24, begin)",
+      "dynamic_address": false,
+      "function": "discover_blocks",
+      "line": 2994
+    },
+    {
+      "call": "store(w, 32, quoted)",
+      "dynamic_address": false,
+      "function": "discover_blocks",
+      "line": 2995
+    },
+    {
+      "call": "state_put32(w, 120, previous)",
+      "dynamic_address": false,
+      "function": "discover_blocks",
+      "line": 2996
+    },
+    {
+      "call": "state_put32(w, 0, scan + 1)",
+      "dynamic_address": false,
+      "function": "discover_blocks",
+      "line": 2989
+    },
+    {
+      "call": "put(w, 640, 0)",
+      "dynamic_address": false,
+      "function": "read_exports",
+      "line": 3000
+    },
+    {
+      "call": "put(w, 648, 0)",
+      "dynamic_address": false,
+      "function": "read_exports",
+      "line": 3001
+    },
+    {
+      "call": "put(w, 640, 1)",
+      "dynamic_address": false,
+      "function": "read_exports",
+      "line": 3004
+    },
+    {
+      "call": "store(w, 232, 1)",
+      "dynamic_address": false,
+      "function": "read_exports",
+      "line": 3036
+    },
+    {
+      "call": "put(w, 648, n)",
+      "dynamic_address": false,
+      "function": "read_exports",
+      "line": 3037
+    },
+    {
+      "call": "put(w, record, get(w, 456))",
+      "dynamic_address": true,
+      "function": "read_exports",
+      "line": 3021
+    },
+    {
+      "call": "put(w, record + 8, get(w, 464))",
+      "dynamic_address": true,
+      "function": "read_exports",
+      "line": 3022
+    },
+    {
+      "call": "put(w, record + 16, get(w, 472))",
+      "dynamic_address": true,
+      "function": "read_exports",
+      "line": 3023
+    },
+    {
+      "call": "put(w, 456, get(w, record))",
+      "dynamic_address": false,
+      "function": "validate_exports",
+      "line": 3051
+    },
+    {
+      "call": "put(w, 464, get(w, record + 8))",
+      "dynamic_address": false,
+      "function": "validate_exports",
+      "line": 3052
+    },
+    {
+      "call": "put(w, 472, get(w, record + 16))",
+      "dynamic_address": false,
+      "function": "validate_exports",
+      "line": 3053
+    },
+    {
+      "call": "put(w, record + 24, f)",
+      "dynamic_address": true,
+      "function": "validate_exports",
+      "line": 3057
+    },
+    {
+      "call": "put(w, record + 32, state_get32(w, 56))",
+      "dynamic_address": true,
+      "function": "export_wrapper",
+      "line": 3077
+    },
+    {
+      "call": "put(w, record + 40, state_get32(w, 56) - get(w, record + 32))",
+      "dynamic_address": true,
+      "function": "export_wrapper",
+      "line": 3110
+    }
+  ]
+}

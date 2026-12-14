@@ -1,0 +1,55 @@
+{
+  "schema": "hepta.audit.value-intern-frozen-source.v1",
+  "head": "ca4f338b45fec53168f32181b95f82ca24041c8f",
+  "tree": "7e4dcf625f0da118b48c56ac08faec4ebb1d0e41",
+  "parent": "208aaa493ddcb8f29aa8d2e64afe989eec9fd631",
+  "source_files": 3342,
+  "source_map_sha256": "42f84d666c0b71e4d1076976e9429035fe66bf59b24c751780e5ff3967595f8e",
+  "changed": {
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json": {
+      "bytes": 225024,
+      "git_blob": "847b8b2e44f11643ab34ff5f6001272b69ab17d3",
+      "sha256": "7b27c796ea6be2613a0adf6b96ae43427625eb049b9b5e6f4bf7a41e97b14449"
+    },
+    "examples/hia_bootstrap/selfhost.hepta": {
+      "bytes": 466227,
+      "git_blob": "136e78ff306f9d331d90cade3062670d6bba14fb",
+      "sha256": "db3326d0b5619980a46425ef0a0a3625a6dc524a4581b552d5443bdad70f0cac"
+    },
+    "examples/hia_bootstrap/selfhost_keyword_core.hepta": {
+      "bytes": 451531,
+      "git_blob": "de7f47602204cde3acfab265694eb86824926b3e",
+      "sha256": "3d72d20818a85f5d8190aff97d164ea388a00f589fd5a12483feed5709196f5a"
+    },
+    "tests/test_hia_selfhost.py": {
+      "bytes": 81493,
+      "git_blob": "4817c021389953ba137ace3942fa65ea0591a381",
+      "sha256": "f0af2c9ad4d1735ba7f91f7307f59d07bf6477b81bca27818890c19339b41171"
+    },
+    "tools/hia_selfhost_names.py": {
+      "bytes": 45927,
+      "git_blob": "ca3348b92e904fd90fa7979e626ac97900107786",
+      "sha256": "35ebd3f1d3ea54315f236b6870e1e496b734b8d01d53f42c8aed97694207079f"
+    }
+  },
+  "production_change": {
+    "function": "read_value_name",
+    "four_read_sites": [
+      "472: identifier hash",
+      "480: intern counter",
+      "456: identifier cursor",
+      "base+16: intern record index"
+    ],
+    "replacement": "get -> state_get32",
+    "author_byte_delta": 32,
+    "each_generated_hia_replacements": 4,
+    "generated_hia_sizes_unchanged": true,
+    "generic_get_and_all_writes_unchanged": true,
+    "inverse_reconstructs_complete_parent_author": true,
+    "dynamic_region_alias_reasoning_in": "READ32_SOURCE_REVIEW.md",
+    "constant_writer_inventory_is_universal_alias_proof": false
+  },
+  "formal_correctness_proved": false,
+  "old_timeout_attributed_solely_to_four_reads": false,
+  "qualification_source_is_not_larger_composition": true
+}

@@ -1,0 +1,130 @@
+{
+  "affinity": [
+    28,
+    29,
+    30
+  ],
+  "archive_worker_count": 1,
+  "cold": {
+    "bytes": 135107,
+    "checks": {
+      "export_manifest_matches_qualification": true,
+      "isolated_python_without_site": true,
+      "nested_full_qualification_pass": true,
+      "nested_process_exit_zero": true,
+      "no_ancestor_git_identity": true,
+      "no_bytecode_cache_created": true,
+      "no_inherited_home_or_python_cache": true,
+      "no_inherited_seed_or_successor_images": true,
+      "origin_hashes_preserved": true,
+      "owned_process_tree_cleanup_confirmed": true,
+      "source_export_hashes_preserved": true
+    },
+    "path": "/home/qq/hia-audit-38b4-20261213/keyword-intern-state32-208-38b4/qualification-ca4f338b-v1/cold.json",
+    "sha256": "e5769884ecee9813d8a5348fbb7b104442cb403c5e12f00b2f0ffe74f72d164d",
+    "status": "COLD_SELFHOST_REPLAY_PASS",
+    "wall_elapsed_ns": 137052345437
+  },
+  "commands": [
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_selfhost_keyword_delivery.KeywordDeliveryNativeTests"
+      ],
+      "elapsed_ns": 2067674482,
+      "outer_safety_seconds": 90,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 896,
+        "path": "/home/qq/hia-audit-38b4-20261213/keyword-intern-state32-208-38b4/keyword-ca4f338b-v1/00.stderr",
+        "sha256": "d7d0c18b5c06ef76f2068f478ef7a8b816e808191ecf48a0dc910be9a13cf649"
+      },
+      "stdout": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/keyword-intern-state32-208-38b4/keyword-ca4f338b-v1/00.stdout",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "argv": [
+        "/home/qq/hia-audit-38b4-20261213/common-b59c7add/root-source-controls-v1/venv/bin/python",
+        "-B",
+        "tools/qualify_hia_selfhost_keyword_bundle.py",
+        "--compiler",
+        "/home/qq/hia-audit-38b4-20261213/keyword-intern-state32-208-38b4/qualification-ca4f338b-v1/cold.cold/qualification.evidence/B3.image.bin",
+        "--cold-report",
+        "/home/qq/hia-audit-38b4-20261213/keyword-intern-state32-208-38b4/qualification-ca4f338b-v1/cold.json",
+        "--output",
+        "/home/qq/hia-audit-38b4-20261213/keyword-intern-state32-208-38b4/keyword-ca4f338b-v1/keyword-bundle.json"
+      ],
+      "elapsed_ns": 80142295368,
+      "outer_safety_seconds": 240,
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "path": "/home/qq/hia-audit-38b4-20261213/keyword-intern-state32-208-38b4/keyword-ca4f338b-v1/01.stderr",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 317,
+        "path": "/home/qq/hia-audit-38b4-20261213/keyword-intern-state32-208-38b4/keyword-ca4f338b-v1/01.stdout",
+        "sha256": "818cad6fea527a05980556a3bfdce36e74309fd2e8b8e7d43575f1c5c2538079"
+      }
+    }
+  ],
+  "compiler": {
+    "bytes": 673413,
+    "path": "/home/qq/hia-audit-38b4-20261213/keyword-intern-state32-208-38b4/qualification-ca4f338b-v1/cold.cold/qualification.evidence/B3.image.bin",
+    "sha256": "9053d735453b05fe0fd72c47de4571c683d96a7b46da0b1aab4ff18902b1e7dd"
+  },
+  "cpu_quota_percent": 200,
+  "cwd": "/home/qq/hia-audit-38b4-20261213/keyword-intern-state32-208-38b4/Hepta",
+  "delivery_skips": 0,
+  "delivery_tests": 4,
+  "envelope": {
+    "bytes": 134486,
+    "checks": {
+      "nested_native_qualification_pass": true,
+      "nested_source_identity_matches": true,
+      "owned_descendant_cleanup_confirmed": true,
+      "owned_process_completed_before_original_deadline": true,
+      "source_and_predecessor_custody_unchanged": true
+    },
+    "path": "/home/qq/hia-audit-38b4-20261213/keyword-intern-state32-208-38b4/keyword-ca4f338b-v1/keyword-bundle.json",
+    "sha256": "08cffe19af245c3f81cd23f4bdd9b38672e8f306b75cba32c78cf5b7b4cc7601"
+  },
+  "explicit_environment": {
+    "HEPTA_HIA_KEYWORD_DELIVERY_BOOTSTRAP": "/home/qq/hia-audit-38b4-20261213/keyword-intern-state32-208-38b4/qualification-ca4f338b-v1/cold.cold/qualification.evidence/B3.image.bin",
+    "HEPTA_HIA_KEYWORD_DELIVERY_EVIDENCE": "/home/qq/hia-audit-38b4-20261213/keyword-intern-state32-208-38b4/keyword-ca4f338b-v1/delivery",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "TMPDIR": "/home/qq/hia-audit-38b4-20261213/keyword-intern-state32-208-38b4/keyword-ca4f338b-v1/tmp"
+  },
+  "git_clean": true,
+  "head": "ca4f338b45fec53168f32181b95f82ca24041c8f",
+  "maximum_pending_archives": 2,
+  "native_worker_count": 2,
+  "nested": {
+    "bytes": 1112850,
+    "checks_passed": 5163,
+    "checks_total": 5163,
+    "families": 19,
+    "fresh_family_processes": 38,
+    "initialization_observations": 10,
+    "path": "/home/qq/hia-audit-38b4-20261213/keyword-intern-state32-208-38b4/keyword-ca4f338b-v1/keyword-bundle.evidence/qualification.json",
+    "sha256": "84ede1b8ae2b51baccdb9b8f50ba6adb8c68cce2725d04a0f436a603440d1d5b",
+    "wall_elapsed_ns": 78625037750
+  },
+  "original_208_timeout_preserved": true,
+  "original_cleanup_seconds": 3,
+  "original_module_budget_seconds": 180,
+  "outer_elapsed_ns": 82491415370,
+  "schema": "hepta.audit.value-intern-keyword-module.v1",
+  "source_after_sha256": "42f84d666c0b71e4d1076976e9429035fe66bf59b24c751780e5ff3967595f8e",
+  "source_before_sha256": "42f84d666c0b71e4d1076976e9429035fe66bf59b24c751780e5ff3967595f8e",
+  "source_files": 3342,
+  "source_unchanged": true,
+  "status": "PASS",
+  "tree": "7e4dcf625f0da118b48c56ac08faec4ebb1d0e41"
+}
