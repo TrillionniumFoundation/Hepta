@@ -2,29 +2,27 @@
 
 保留明确入口、来源依赖和退出条件。当前状态以本节和机器进度记录为准；各 CORE 项的历史记录不转移为新源码的资格。已有通过的门仅在来源改变或具体未决风险要求时重做。
 
-观察：2026-12-14 08:36 EST / 13:36 UTC。最近一次主线回读为 Hepta 167e21a8、Runtime 199cd498。每个结果均绑定自己的源码与实际执行，没有转移历史资格。
+观察：2026-12-14 10:40 EST / 15:40 UTC。最近主线回读为 Hepta 167e21a8、Runtime 37a4ca6a。所有结果绑定明确源码、实际文件和原执行；新主线增量单独审查。
 
 | 工作 | 已取得的实际结果 | 尚需完成 |
 | --- | --- | --- |
-| 直接后端容量 | acac 原作者生成 8,226 操作，超过原上限 34；098aade8 在不改上限的情况下生成 127 函数、1,526 block、8,185 操作，余量 1/10/7 | 容量结果不等于当前完整 native/cold 资格 |
-| 写入语义 | 2,744 对 put 和 702 对 emit 控制比较完整缓冲区、已写前缀和首个 fault；eeb959a4 的 6 项持久回归全通过。独立 Z3 的 11 项模型义务均 UNSAT，原成功终态已回读 | 证明有明确 Core 模型、互斥缓冲区和充足预算假设；新旧步数不同，未证明任意小预算中断或机器码转换 |
-| 双关键词 profile | bc19d49d 合并容量修复、旧 v1 的 98 词和当前 v2 的 106 词；保留完整 38 文件历史参考闭包，补齐 native sdist 的 12 个遗漏项，原生源码清单为 1,913 项 | 最终来源还须执行两域消费者、冷自举和交付 |
-| 原 144 作者链 | bc19 实际运行 57.061 秒，前 85 步通过；第 49 步真实生成两套 3+3 HIA，三个新文件由正常作者产生并封存。第 86 步 cli_format 因缺少 BUILD_TARGET_HELP 导出失败，无超时 | 82a 候选修复帮助文本接口和两域默认断言；另确认第 131 步旧 AST 投影不接受当前 CLI，正在修复精确投影及输入闭包；coverage、当前 contract、cold 尚未运行 |
-| 新产物归属 | v4 仅接纳已登记于三份清单、初态不存在的三个新文件；原 144 顺序、180 秒单步、2,700 秒总预算、HEAD/index 和未知文件拒绝保留。8 项归属控制全通过 | 这是验收基础设施控制，不是 HIA 原生执行资格 |
-| 独立扩展来源 | 25ed285b 是 bc19 的独立四文件配置后继；11,216 文件、702,723,244 字节与公开 Git、模式和唯一文件链接一致，工作树干净 | 共享第 86 步实际失败和第 131 步静态确定缺口，未重复运行；旧 1,134 文件 hosted 声明只是初始声明，必须正常生成新 contract |
-| 普通准备入口 | A13 的 99 项源码控制、自身 368 原生调用、2,209 captures、17 检查通过。D50 测试状态污染失败保留；修复恢复逻辑后的 b008 在原 900+3 秒门超时，84 项完成 | A15 的 113 项为完整旧 111 项加两项新控制；原冻结 PTY 结果未知。新独立物化已完成实际 clone/fetch/checkout，94.902 秒在审计脚本的标准产物前缀断言失败，正在核对原精确清单，未启动 113 项或 ordinary 1,830+3 秒门 |
-| Runtime 组合源码 | fe623988 的 9,004 文件前后相同；自身 fmt、29 项 REA、104 项集成测试通过，69.625 秒。373 份 Rust 输入和 2,721 份相关源码索引实际字节已核对 | 229 项 REA 对应能力仍 OPEN、该映射 0 项获资格；39 个新增路由均未获公开入口资格。没有真实 Worker 升级或切换安装 |
-| Runtime 新组件 | 199cd498 的 109 个新增文件已完整读取并重算 Git/SHA，8,930 旧文件未变。三个 source-map HIA 组件共 1,238 原生调用、1,222 完整 native/VM 比较；另 16 大边界用原生与原 Rust 比较，四个原进程成功终态独立回读 | JSON、indexed sections、完整报告、MCP 路由及默认 runtime 替换未接通。使用明确开发编译器，未取得当前编译器冷自举 |
-| 新 Hepta 主线 | 167e21a8 的 15 项修改包含历史输入固定和 read_type 纯式缩短；移植须按当前词号推导偏移，不能抄主线常数或覆盖双 profile | 修正历史 witness 来源；最终合成来源正常生成。主线自己的 formal 已通过，Core 在最后观察时仍运行；未重启原 CI |
-| Rust 与平台 | 92241bbc 四种原模式全部完成，152/142/152/142 次模式内执行；有限 Mac/Android、ARM 函数字节证据保留 | 588 是执行总和。完整 Worker 持久生命周期、全装载映像证明、全设备和普遍性能优势未因此成立 |
+| 原生配置完整生成 | 61661862 原 144 作者依次全部通过，160 次原调用全 0，无超时，101.765 秒；28 个已有文件正常更新，3 个 v2 文件由第 49 步真实产生。固定 profile 与索引不变 | 生成后 11,219 文件、703,421,612 字节。需正常 HIA contract 生产、冻结及自身 cold/post、安装重建；此结果没有执行资格 |
+| 第 86 步与主线移植 | 82a5840f 的 5 项、51785d54 的 2 项控制通过；真实帮助文本、按当前词号推导 type bias、精确历史 witness 均进入完整生成结果 | 局部控制不代表全后端证明 |
+| 第 131 步投影与容量 | 140de7c4 的 12 项投影控制通过。随后 0518 实际全链在前 130 步通过后，因 8,316 操作超过原 8,192 上限失败。61661862 保留有序检查写入，生成 6,658 操作；两个配置各 7/7 控制通过 | 原上限没有放宽。每域包含 50 对写入前缀/首个 fault 及 6 对完整 VM/CLI oracle；不是任意步数预算或 ISA 证明 |
+| 独立扩展配置 | 43027253 的完整树与 61661862 仅差四份既有 profile 对象，11,216 文件、702,782,314 字节。专项 7/7 通过 | 后继全链 19d20 实际在第 28 作者失败，前 27 通过，17.514 秒：四处 const:null 进入原仅接受字符串的 symbol 路径。正修复精确空常量语义，完整 144 尚未通过 |
+| 启动未知保留 | 扩展原身份 19cb0 回执未知；专用管理 fence 已报告成功，原身份不重放。后继使用完全独立的源码和输出 | 历史执行及过去效果仍未知；没有把目录不存在或等待时长当作未执行证明 |
+| 普通交付准备 | A15 原 113 项、A16 bf422a33 原 115 项均在 900 秒内未完成，各有 86 项明确通过。A16 全 11,027 文件与私有 Git 冻结通过，超时后全部源码和物理记录相同、清理完成 | 正定位真实热点，未提高预算。普通 CLI 的原 1,830+3 秒门未启动；恢复 B8 驱动的六函数、15 个终态条件和原调用已独立比较，仍未绑定 |
+| Runtime 当前组合 | c6f101f9 自身 9,165 文件前后相同；fmt、29 项 REA、104 项集成源码检查通过，无跳过。原 fetch 180 秒失败保留，精确原 Git 对象传输后运行原检查成功 | 229 项 REA 能力仍 OPEN、索引本身 0 项资格；完整 HIA runtime、公开路由、Worker 和默认切换仍未通过 |
+| Runtime 原件与新主线 | 651f5470 在 c6f101f9 上仅加 14 份证据文件，完整树及 ref 已回读。31aa8e8d 全树 9,200 文件、366,722,114 字节；最新主线 37a4ca6a 修正 regular JSON trailing comma 分类 | 新主线六个提交及原件独立审查中；不能借 c6 的成功。证据提交未宣称包含全部远端大体积输入/运输片 |
+| 既有机器码与平台依据 | 独立语言、直接机器码、有限自举、抽象形式化模型及 Mac/Android 有限真机执行已有证据 | 全语言/检查器健全性、全映像、全部 ABI、Worker 持久生命周期及设备矩阵仍未闭合；绝对安全和普遍性能优势未成立 |
 
-完整记录见[机器进度](../evidence/root-composition-review-20261214-38b4-v5/PROGRESS.json)和[原始结果索引](../evidence/root-composition-review-20261214-38b4-v5/README.md)。[容量修复与原件](https://github.com/TrillionniumFoundation/Hepta/commit/f7405b71940422e1d9381b6f9d5e880d7fc6ed42)、[双 profile 源码](https://github.com/TrillionniumFoundation/Hepta/commit/bc19d49d3c33043bedc08051df97a399eed6d9bf)、[独立扩展源码](https://github.com/TrillionniumFoundation/Hepta/commit/25ed285b2ebc491fbe17e76a59013e06816f5a72)及[Runtime 自身验收原件](https://github.com/TrillionniumFoundation/hepta-runtime/commit/2e9e5b627689c7921be5593bb9949c7708a301c5)均已公开并回读。
+完整记录见[机器进度](../evidence/root-composition-review-20261214-38b4-v6/PROGRESS.json)和[原始结果索引](../evidence/root-composition-review-20261214-38b4-v6/README.md)。[原生候选](https://github.com/TrillionniumFoundation/Hepta/commit/61661862e03f15134015ff290151863175bccc62)、[扩展候选](https://github.com/TrillionniumFoundation/Hepta/commit/430272531932f1bdc23bc094d6de4f85c315190d)、[Runtime 原件](https://github.com/TrillionniumFoundation/hepta-runtime/commit/651f54709effad27d6784cce337dde59fa38cc4e)均已公开；此前完整状态保留在 [a36ebe18](https://github.com/TrillionniumFoundation/Hepta/commit/a36ebe1842bd01e651a3fe2f1186a897a51b8699)。
 
-当前正常生成推进到第 86 步的接口缺口，并静态确定第 131 步的能力投影缺口。下一阶段完成共同源码修复、两域原 144 作者链与正常契约、同源 cold/post、ordinary 安装后自身重建，再接实际 Worker 生命周期和目标平台。失败与 UNKNOWN 原样保留，不加预算、不跳过检查、不重复已知失败。没有创建按小时续研任务，也没有把未来持续时长算成已经完成的工作。
+下一步推进正常 contract 生产与最终源码冻结、两配置自身 cold/post 和安装后重建，同时修复 ordinary 检查耗时，再接真实 CLI/Worker/MCP、升级恢复、退役和平台矩阵。失败和 UNKNOWN 原样保留，没有创建按小时续研任务，没有把未来工作时长算成已经完成。
 
 ## CORE-01 · A · 完成 ordinary native prepare 的真实整入口
 
-A13 的 99 项源码控制与自身 368 原生调用保留限定通过。B10 原 103 项门及 b008 原 111 项门分别在 900+3 秒内未完成，后者有 84 项通过；D50 测试清理污染共享状态的失败也保留。A15 117710 已审阅，113 项为旧 111 项加两项新控制，全部源与物理读取保留。原 freeze PTY 结果未知，不按耗时推定退出；完全独立可写目录的新物化必须取得自己的真实结果，才能单次启动原 113 项和之后的 ordinary 原 1,830+3 秒门。
+A13 的 99 项源码控制、自身 368 原生调用、2,209 captures 和 17 项组件检查保留限定通过。A15 原 113 项和 A16 bf422a33 原 115 项均在 900 秒内未完成，各有 86 项明确通过；都没有完整 suite PASS。A16 私有来源冻结通过，全部 11,027 文件和物理记录前后相同，超时清理完成。接下来定位实际热点，保留所有原检查，不重复同源失败或增加预算。恢复的 B8 ordinary 驱动已完整复核：六个原函数、15 个原终态条件和原 1,830+3 秒调用保留，仍未绑定或执行。
 
 **入口/证据：** [tools/hia_native_final_proof_consumer_prepare.py](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/tools/hia_native_final_proof_consumer_prepare.py) — prepare(root, write=False); main() 默认不带 --write 或 --suite；[docs/HIA_CURRENT_PUBLICATION_ROOT_ORDINARY.md](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/docs/HIA_CURRENT_PUBLICATION_ROOT_ORDINARY.md) — Entry points and acceptance；保留旧 f787 / AI job1a26870cb1b-10ced-c0f7 的1830秒timeout。
 

@@ -1,0 +1,86 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 641, in <module>
+    VERIFY_RESPONSE_SOURCE.write_text(render_assembly(document(profile='verify')))
+                                                      ~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 618, in document
+    nodes = ast.parse(source_program(CATALOG.read_bytes() if raw is None else raw,
+                      ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                     profile=profile)).body
+                                     ^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 585, in source_program
+    roles.append((role, catalog.add(output)))
+                        ~~~~~~~~~~~^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 361, in add
+    self.rules[key][1] = self.function(name, schema)
+                         ~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 463, in function
+    reject(call(properties[key], 'record') + ' == 0', scope + 2)
+           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 381, in call
+    return f'{self.add(sub)}(s, w, {node})'
+              ~~~~~~~~^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 361, in add
+    self.rules[key][1] = self.function(name, schema)
+                         ~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 425, in function
+    reject(f'{call(sub)} == 0')
+              ~~~~^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 381, in call
+    return f'{self.add(sub)}(s, w, {node})'
+              ~~~~~~~~^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 361, in add
+    self.rules[key][1] = self.function(name, schema)
+                         ~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 430, in function
+    reject(f'{call(schema["if"])} != 0 and {call(schema["then"])} == 0')
+                                            ~~~~^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 381, in call
+    return f'{self.add(sub)}(s, w, {node})'
+              ~~~~~~~~^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 361, in add
+    self.rules[key][1] = self.function(name, schema)
+                         ~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 463, in function
+    reject(call(properties[key], 'record') + ' == 0', scope + 2)
+           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 381, in call
+    return f'{self.add(sub)}(s, w, {node})'
+              ~~~~~~~~^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 361, in add
+    self.rules[key][1] = self.function(name, schema)
+                         ~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 510, in function
+    reject(call(schema['items'], 'record') + ' == 0', scope + 1)
+           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 381, in call
+    return f'{self.add(sub)}(s, w, {node})'
+              ~~~~~~~~^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 361, in add
+    self.rules[key][1] = self.function(name, schema)
+                         ~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 463, in function
+    reject(call(properties[key], 'record') + ' == 0', scope + 2)
+           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 381, in call
+    return f'{self.add(sub)}(s, w, {node})'
+              ~~~~~~~~^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 361, in add
+    self.rules[key][1] = self.function(name, schema)
+                         ~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 463, in function
+    reject(call(properties[key], 'record') + ' == 0', scope + 2)
+           ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 381, in call
+    return f'{self.add(sub)}(s, w, {node})'
+              ~~~~~~~~^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 361, in add
+    self.rules[key][1] = self.function(name, schema)
+                         ~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 414, in function
+    symbols = [self.symbol(self.symbols, text) for text in values]
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/extended-keyword-current-430272-authoring-v2/source/tools/generate_hia_agent_schema.py", line 367, in symbol
+    raise ValueError(f'unsupported catalog literal: {text!r}')
+ValueError: unsupported catalog literal: None
