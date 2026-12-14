@@ -1,7 +1,7 @@
 """Reconstruct two consumers with every original native graph comparison.
 
 The retained native-call implementation and Graph/Registry code stay intact.
-Only seven explicit source/image/product identities per graph may be proposed.
+Only explicitly named source/image/product identities per graph may be proposed.
 Two subsequent executions use the whole proposed graph with discovery off.
 This observes native component construction, not execution by the HIA DAG owner.
 """
@@ -32,6 +32,7 @@ TARGETS = {
         "core_source": 63, "core_image": 75, "canonical_source": 67,
         "canonical_image": 79, "component_packet": 1113,
         "object_product": 1118, "library_product": 1123,
+        "component_source": 109, "component_image": 121, "component_filter": 1088,
     },
     "generation_prepare": {
         "core_source": 4, "core_image": 16, "canonical_source": 13,
@@ -91,6 +92,7 @@ def qualify(compiler_path, builder_path, output, source_base):
     from tools import hia_current_release_toolchain_binding as binding
     from tools import hia_current_public_proof_binding as proof
     from tools import hia_current_ndu_compiler_binding as ndu
+    from tools import hia_current_llvm_public_component_layout as layout
     from tools import hia_native_release_dependencies as dependencies
     require(__debug__ and sys.flags.optimize == 0, "enabled original assertions required")
     output = Path(output).absolute()
@@ -200,6 +202,12 @@ def qualify(compiler_path, builder_path, output, source_base):
             report.setdefault("changed_source_inverses", {})[name] = {
                 "previous": pin(before), "current": pin(raw),
             }
+        raw = read(ROOT / layout.SOURCE)
+        before = layout.predecessor(raw)
+        report["changed_source_inverses"][layout.SOURCE] = {
+            "previous": pin(before), "current": pin(raw),
+            "exact_layout_profile": pin(read(ROOT / layout.PROFILE)),
+        }
         require(sys.getprofile() is None, "another actual-execution observer is active")
         save()
         sys.setprofile(trace)

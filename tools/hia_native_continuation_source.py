@@ -107,6 +107,11 @@ SUPPORT = (AUTHOR, PREPARE, OBSERVER, TEST, PREPARE_TEST, REGISTRATION_TEST,
     'docs/HIA_CURRENT_PUBLIC_PROOF_CONSUMER_NATIVE_CALLS_V1.json',
     'tools/qualify_hia_current_shared_source_stages.py',
     'tests/test_hia_mcp_catalog_bounded_keys.py',
+    'tools/hia_current_llvm_public_component_layout.py',
+    'docs/HIA_CURRENT_LLVM_PUBLIC_COMPONENT_LAYOUT_V1.json',
+    'tools/qualify_hia_current_llvm_component_layout.py',
+    'tools/qualify_hia_current_mcp_service_session.py',
+    'tests/test_hia_current_mcp_service_session_source.py',
 )
 READERS = (physical, lineage, package, identity, splices, leaf, process_owner)
 PACKAGE_SCOPE = ('Selection', 'extend_caller_profile', 'current_sdist_support')
