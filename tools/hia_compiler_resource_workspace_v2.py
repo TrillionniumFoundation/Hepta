@@ -1914,6 +1914,21 @@ FUNCTIONS = {
 }
 
 
+def _function_span_index(raw):
+    """Index original spans without hiding overlapping declarations by name."""
+    spans, end_by_name = {}, {}
+    body = re.compile(rb'(?ms)^fn [^\n]*\n.*?^end\n')
+    for header in re.finditer(rb'(?m)^fn ([^(\n]+)\(', raw):
+        name, start = header.group(1), header.start()
+        if start < end_by_name.get(name, 0):
+            continue
+        match = body.match(raw, start)
+        if match is not None:
+            spans.setdefault(name, []).append(match)
+            end_by_name[name] = match.end()
+    return spans
+
+
 def _original():
     raw = COMPILER_SOURCE.read_bytes()
     if len(raw) != 466227 or sha256(raw).hexdigest() != COMPILER_SOURCE_SHA256:
@@ -1927,8 +1942,9 @@ def _original():
         raise ValueError('original full compiler header/function order changed')
     by_name = {fn['name']: fn for fn in functions}
     spans = {}
+    indexed_spans = _function_span_index(raw)
     for name, expected in FUNCTIONS.items():
-        matches = list(re.finditer(rb'(?ms)^fn ' + name.encode() + rb'\([^\n]*\n.*?^end\n', raw))
+        matches = indexed_spans.get(name.encode(), ())
         if (len(matches) != 1 or len(matches[0].group()) != expected['bytes']
                 or sha256(matches[0].group()).hexdigest() != expected['sha256']):
             raise ValueError('original full compiler function span changed')

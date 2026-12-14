@@ -800,6 +800,8 @@ SOURCE_FILES = (
     'tools/generate_hia_resource_module_object_v2.py',
     'tools/hia_compiler_resource_workspace_v2.py',
     'docs/HIA_COMPILER_OWNED_THREE_BUFFER_V1.md',
+    'docs/HIA_AGENT_COMPILER_OWNED_RWW_V1.md',
+    'tests/test_hia_compiler_owned_agent_contract.py',
     'tests/hia_compiler_owned_adapter.py',
     'tests/test_hia_compiler_owned_profile.py',
     'examples/hia_bootstrap/core_module_graph.hepta',

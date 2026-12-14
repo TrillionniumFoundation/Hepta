@@ -43,6 +43,13 @@ from .hia_typed_workspace_producer import (
 from .hia_resource_workspace_producer import (
     selected_resource_workspace_producer, PROFILE as RESOURCE_WORKSPACE_PROFILE,
 )
+from .hia_compiler_owned_agent_contract import (
+    CONTRACT_RESOURCE as COMPILER_OWNED_CONTRACT_RESOURCE,
+    GUIDE_RESOURCE as COMPILER_OWNED_GUIDE_RESOURCE,
+    GUIDE_FILE as COMPILER_OWNED_GUIDE_FILE,
+    UNAVAILABLE_PROFILE_IDS as COMPILER_OWNED_UNAVAILABLE_PROFILE_IDS,
+    description as compiler_owned_discovery,
+)
 
 
 def _admit_raw_core_artifact(raw, ref, caller):
@@ -611,6 +618,10 @@ class HIAAgentService:
         if self.resource_workspace is not None:
             self.resources["resource_workspace_elf_guide"] = self.store.put(
                 _agent_resource_path("docs/HIA_AGENT_RESOURCE_WORKSPACE_ELF_V1.md").read_bytes(), "discovery")
+        self.resources[COMPILER_OWNED_CONTRACT_RESOURCE] = self.store.json(
+            compiler_owned_discovery(), "discovery")
+        self.resources[COMPILER_OWNED_GUIDE_RESOURCE] = self.store.put(
+            _agent_resource_path("docs/" + COMPILER_OWNED_GUIDE_FILE).read_bytes(), "discovery")
         from .hia_agent_macro_discovery import macro_policy_guidance
         self.resources["macro_policy"] = self.store.json(macro_policy_guidance(self.identities), "discovery")
         if self.resource_workspace is not None:
@@ -1131,6 +1142,11 @@ class HIAAgentService:
         if "cursor" in args:
             reject("E_HIA_CURSOR", "discovery has no further page for this bounded manifest")
         if "backend_profile" in args and args["backend_profile"] != self.profiles["backend"]["id"]:
+            if args["backend_profile"] in COMPILER_OWNED_UNAVAILABLE_PROFILE_IDS:
+                reject("E_HIA_PROFILE",
+                       "compiler-owned R/W/W has no selectable Agent producer; request manifest or backend "
+                       "without backend_profile and read compiler_owned_rww_contract and compiler_owned_rww_guide",
+                       retry_action="choose_supported_profile")
             if args["backend_profile"] == "hia.scalar-module-slots.v1-linux-x86_64":
                 reject("E_HIA_PROFILE",
                        "typed scalar modules are a source-tree component, not an installed Agent backend; "
@@ -1148,7 +1164,8 @@ class HIAAgentService:
                         self.resources["byte_bootstrap_guide"], self.resources["self_hosting_core_guide"],
                         self.resources["self_hosting_core_support"], self.profile_artifacts["validation"],
                         self.resources["machine_validation_guide"], self.resources["proof_contract_guide"],
-                        self.resources["buffer_lifecycle_guide"], self.resources["typed_scalar_modules_guide"]],
+                        self.resources["buffer_lifecycle_guide"], self.resources["typed_scalar_modules_guide"],
+                        self.resources[COMPILER_OWNED_CONTRACT_RESOURCE], self.resources[COMPILER_OWNED_GUIDE_RESOURCE]],
             "examples": [self.resources["examples"], self.resources["verification_examples"]],
             "diagnostics": [self.resources["diagnostics"]],
             "plans": [self.profile_artifacts["plan"], self.resources["plan_schema"],
