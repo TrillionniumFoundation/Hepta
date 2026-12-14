@@ -127,6 +127,15 @@ def _default_physical_callback(reader, read_argument=None):
     return None
 
 
+# These identities are captured once from the actual builtin operations used
+# by the original matcher. A caller may supply synchronized reflective
+# replacements, but those calls keep the complete retained authoring path.
+_AUTHOR_NATIVE_OPERATIONS = (
+    type, id, len, vars, tuple, list, dict, set, frozenset,
+    type(None), bool, int, str, bytes, float, FunctionType,
+    staticmethod, classmethod, property, zip)
+
+
 def _author_snapshot_matches(value, before, _operations=(
         type, id, len, vars, tuple, list, dict, set, frozenset,
         type(None), bool, int, str, bytes, float, FunctionType,
@@ -173,8 +182,47 @@ def _author_snapshot_matches(value, before, _operations=(
 
     if not reflection_unchanged():
         return original(value, set_kind(), held) == before
+    # Test identities before any additional builtin namespace observation.
+    # In particular, a substituted vars must not acquire six new calls (or a
+    # new first exception) on a primitive input that never reflected before.
+    if (kind_of is not _AUTHOR_NATIVE_OPERATIONS[0]
+            or identity is not _AUTHOR_NATIVE_OPERATIONS[1]
+            or size is not _AUTHOR_NATIVE_OPERATIONS[2]
+            or attributes is not _AUTHOR_NATIVE_OPERATIONS[3]
+            or tuple_kind is not _AUTHOR_NATIVE_OPERATIONS[4]
+            or list_kind is not _AUTHOR_NATIVE_OPERATIONS[5]
+            or dict_kind is not _AUTHOR_NATIVE_OPERATIONS[6]
+            or set_kind is not _AUTHOR_NATIVE_OPERATIONS[7]
+            or frozenset_kind is not _AUTHOR_NATIVE_OPERATIONS[8]
+            or none_kind is not _AUTHOR_NATIVE_OPERATIONS[9]
+            or bool_kind is not _AUTHOR_NATIVE_OPERATIONS[10]
+            or int_kind is not _AUTHOR_NATIVE_OPERATIONS[11]
+            or str_kind is not _AUTHOR_NATIVE_OPERATIONS[12]
+            or bytes_kind is not _AUTHOR_NATIVE_OPERATIONS[13]
+            or float_kind is not _AUTHOR_NATIVE_OPERATIONS[14]
+            or function_kind is not _AUTHOR_NATIVE_OPERATIONS[15]
+            or static_kind is not _AUTHOR_NATIVE_OPERATIONS[16]
+            or class_kind is not _AUTHOR_NATIVE_OPERATIONS[17]
+            or property_kind is not _AUTHOR_NATIVE_OPERATIONS[18]
+            or pair is not _AUTHOR_NATIVE_OPERATIONS[19]):
+        return original(value, set_kind(), held) == before
     leaf_reflection_current = True
     custom_author_seen = False
+    # Only these already captured builtin classes participate. Their live MRO
+    # and complete item sequence are still read at every occurrence. The table
+    # stores immutable leaf descriptions, never a comparison or admission.
+    builtin_fields = {cls: None for cls in (
+        kind_of, none_kind, bool_kind, int_kind, str_kind, bytes_kind,
+        float_kind, tuple_kind, list_kind, dict_kind, set_kind, frozenset_kind,
+        function_kind, static_kind, class_kind, property_kind)}
+    immutable_field_kinds = (
+        kind_of(attributes(tuple_kind)["__new__"]),
+        kind_of(attributes(str_kind)["join"]),
+        kind_of(attributes(tuple_kind)["__len__"]),
+        kind_of(attributes(dict_kind)["fromkeys"]),
+        kind_of(attributes(function_kind)["__code__"]),
+        kind_of(attributes(property_kind)["fget"]))
+    builtin_fields_enabled = True
 
     def retained(actual, frozen, seen):
         nonlocal leaf_reflection_current
@@ -185,7 +233,7 @@ def _author_snapshot_matches(value, before, _operations=(
         return result
 
     def compare(actual, frozen, seen):
-        nonlocal leaf_reflection_current, custom_author_seen
+        nonlocal leaf_reflection_current, custom_author_seen, builtin_fields_enabled
         kind = kind_of(actual)
         if kind_of(kind) is not kind_of:
             # A custom metaclass may run code during the original membership
@@ -288,9 +336,71 @@ def _author_snapshot_matches(value, before, _operations=(
                 matched = observed == frozen[3] and matched
                 leaf_reflection_current = not custom_author_seen and reflection_unchanged()
                 return matched
+            layout = builtin_fields.get(actual) if builtin_fields_enabled else None
+            collect = builtin_fields_enabled and actual in builtin_fields and layout is None
+            observed_fields = [] if collect else None
+            field_index = 0
             for (name, item), (old_name, old_item) in pair(items.items(), frozen[3], strict=True):
+                # The original name comparison remains before its value.
+                # A custom name or frozen leaf keeps the complete old path
+                # for this and all subsequent fields in the invocation.
+                if kind_of(name) is not str_kind or kind_of(old_name) is not str_kind:
+                    builtin_fields_enabled = False
                 matched = name == old_name and matched
-                matched = compare(item, old_item, nested) and matched
+                entry = layout[field_index] if layout is not None and field_index < size(layout) else None
+                observed = None
+                if collect:
+                    field_kind = kind_of(item)
+                    scalar = (field_kind is none_kind or field_kind is bool_kind
+                              or field_kind is int_kind or field_kind is str_kind
+                              or field_kind is bytes_kind)
+                    if kind_of(name) is str_kind and (scalar or field_kind is immutable_field_kinds[0]
+                            or field_kind is immutable_field_kinds[1]
+                            or field_kind is immutable_field_kinds[2]
+                            or field_kind is immutable_field_kinds[3]
+                            or field_kind is immutable_field_kinds[4]
+                            or field_kind is immutable_field_kinds[5]):
+                        field_id = identity(item)
+                        observed = (name, item, field_kind, field_id, scalar,
+                                    ("identity", field_kind, field_id),
+                                    ("recursive", field_kind, field_id))
+                used = False
+                if builtin_fields_enabled and leaf_reflection_current \
+                        and not custom_author_seen and entry is not None \
+                        and name is entry[0] and item is entry[1]:
+                    field_kind, field_id, scalar = entry[2:5]
+                    if scalar:
+                        closed = (kind_of(old_item) is tuple_kind and size(old_item) == 2
+                                  and old_item[0] is field_kind
+                                  and kind_of(old_item[1]) is field_kind)
+                        if closed:
+                            matched = (old_item[1] == item) and matched
+                            used = True
+                    else:
+                        closed = (kind_of(old_item) is tuple_kind and size(old_item) == 3
+                                  and kind_of(old_item[0]) is str_kind
+                                  and old_item[1] is field_kind
+                                  and kind_of(old_item[2]) is int_kind)
+                        if closed:
+                            held.append(item)
+                            if field_id in nested:
+                                representation = entry[6]
+                            else:
+                                # Retain the original path-set allocation and
+                                # left-hand identity tuple comparison.
+                                unused_nested = nested | {field_id}
+                                representation = entry[5]
+                            matched = (representation == old_item) and matched
+                            used = True
+                    if not closed:
+                        builtin_fields_enabled = False
+                if not used:
+                    matched = compare(item, old_item, nested) and matched
+                if collect:
+                    observed_fields.append(observed)
+                field_index += 1
+            if collect:
+                builtin_fields[actual] = tuple_kind(observed_fields)
             return matched
         if kind in (static_kind, class_kind):
             if kind_of(frozen) is not tuple_kind or size(frozen) != 3 \
