@@ -1,0 +1,173 @@
+{
+  "schema": "hepta.audit.main-arm-proof-platform-repair.v1",
+  "source": {
+    "base_commit": "e63949fb5030ad5f916a6626dc0ed84a0c02c94c",
+    "base_tree": "e11a01fbe6948b48c511daf82e1ead369976da70",
+    "commit": "13763b49c70d11d3f429a873a24e0a66ecad598c",
+    "tree": "32797c4a0a70ffaa738eb9eee931779970217e43",
+    "branch": "fix/hia-main-arm-proof-platform-20261214-38b4",
+    "pull_request": 1305,
+    "git_files": 3303,
+    "full_source_map": {
+      "encoding": "UTF-8; sorted object keys; indent=2; final LF",
+      "bytes": 427468,
+      "sha256": "1557d2d0bcabf3a6b1e42e1e126883d6ae0b17514e0dfa4b0f898c5e97df96b2"
+    },
+    "changed_files": [
+      {
+        "path": "hepta/hia_arm64_object_proof.py",
+        "mode": "100644",
+        "bytes": 28952,
+        "sha256": "9a18ebddd3b511204c6f684763cbee949a1f10ffb18489bae363716fd841ab06",
+        "git_blob": "5110a9d4476ffcc71d731a3c1ad74386da315168"
+      },
+      {
+        "path": "tests/test_hia_agent_arm64_object_proof.py",
+        "mode": "100644",
+        "bytes": 22647,
+        "sha256": "20223fb55468e10663567b616e6064c24f46bae47b3a921d7ef0f57587cb7401",
+        "git_blob": "a263f7bd334ffa3e8115801a9acd32fa7fe047a0"
+      },
+      {
+        "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+        "mode": "100644",
+        "bytes": 208613,
+        "sha256": "9d36fc0ee32994c42d08b52c12a990d89e662ff5435f31c0a068efbce5e51a9f",
+        "git_blob": "d6b9e812ee3957d14fd9542392f293cf3c3e80b1"
+      }
+    ],
+    "normal_contract_delta": [
+      {
+        "path": "source_identity.files.hepta/hia_arm64_object_proof.py",
+        "old": "693d63df21e25d6c96f0189e68247b51ed4b54ca50fec1efac691d8a42c4a20a",
+        "new": "9a18ebddd3b511204c6f684763cbee949a1f10ffb18489bae363716fd841ab06"
+      },
+      {
+        "path": "source_identity.files.tests/test_hia_agent_arm64_object_proof.py",
+        "old": "68c63bc6ade5333affe681da985db7c06ed9eeaf25078df5c552aba6cf688f7a",
+        "new": "20223fb55468e10663567b616e6064c24f46bae47b3a921d7ef0f57587cb7401"
+      }
+    ]
+  },
+  "outcome": "LOCAL_LINUX_AND_DARWIN_BOUNDED_PROOF_CONTROLS_PASS_OFFICIAL_FULL_CI_PENDING",
+  "bounded_scope": {
+    "linux": {
+      "object_tests": 21,
+      "agent_tests": 12,
+      "skips": 0,
+      "elapsed_ns": 19862735439,
+      "original_job": "1a272724951-10ced-15dbe"
+    },
+    "darwin": {
+      "agent_tests": 12,
+      "skips": 0,
+      "elapsed_ns": 10855715750,
+      "original_job": "1a272728638-10ced-15dc5"
+    },
+    "actual_positive_capture_not_mocked": true,
+    "proof_max_ms": 15000,
+    "cleanup_seconds": 3,
+    "all_source_before_after_identical": true,
+    "git_clean": true,
+    "native_target_instructions_executed": false,
+    "windows_qualification": false,
+    "new_cold_run": false,
+    "old_qualification_transferred": false,
+    "complete_official_ci_pass": false,
+    "whole_native_delivery_qualified": false
+  },
+  "fix": {
+    "helper_identity": "Preserve Linux's existing three roles; add only the actual darwin_capture.py or windows_capture.py platform_process_capture role on the respective platform.",
+    "capture_environment": "Omit env to use the original capture API's inherited-environment protocol; do not change capture admission policy.",
+    "consumer": "Exact owner_before/owner_after dictionary comparison remains. Missing helper, wrong helper name/hash, unknown role and original proof corruption controls remain fail-closed.",
+    "production_blob": "Complete production adapter is byte-identical to the previously reviewed 7e adapter; no old qualification is transferred.",
+    "test_strength": "The actual positive run is wrapped for observation, not replaced. It must invoke run_bounded exactly once without an env keyword."
+  },
+  "actual_darwin_helper": {
+    "path": "hepta/darwin_capture.py",
+    "bytes": 7394,
+    "git_blob": "bb9d8ce76f6fe3a023bff02cf7b4151d4db89d61",
+    "sha256": "e7d081c40a9f85c7b77e7d46ed16177e82a05c424f15507f968238b0e250699c"
+  },
+  "python": {
+    "linux": "3.14.4",
+    "darwin": "3.14.3",
+    "official_workflow_version": "3.14.10",
+    "local_versions_are_not_official_workflow_version": true
+  },
+  "dependencies": {
+    "jsonschema": "4.26.0",
+    "z3-solver": "4.15.4.0",
+    "attrs": "26.1.0",
+    "jsonschema-specifications": "2025.9.1",
+    "referencing": "0.37.0",
+    "rpds-py": "2026.9.1"
+  },
+  "retained_failures": [
+    {
+      "job_id": "1a2726f6820-10ced-15d90",
+      "host": "linux",
+      "state": "failed",
+      "exit_code": 1,
+      "archive_member": "linux-controls-v1/RESULT.json",
+      "error": "External observer omitted mkdir for its task-owned evidence parent. All 21 tests errored in setUp with FileNotFoundError; actual proofs and subsequent agent module were not executed.",
+      "new_attempt_change": "Only create the two evidence parent directories in external driver; frozen source, gate commands, tests and budgets unchanged."
+    },
+    {
+      "job_id": "1a27269862a-10ced-15d26",
+      "host": "darwin",
+      "state": "failed",
+      "exit_code": 1,
+      "archive_member": "preparation-v1/FAILURE.json",
+      "error": "The private copied venv lacked pip. Source checkout and byte checks completed; no proof tests started.",
+      "new_attempt_change": "Run ensurepip and install the fixed dependency wheels only in the new private venv. Preserve the old venv and source bytes."
+    }
+  ],
+  "archives": {
+    "linux": {
+      "public_archive": "linux/original-platform-controls.tar.xz",
+      "public_index": "linux/CAPSULE.json",
+      "bytes": 749908,
+      "git_blob": "fd4d0449cb2b0c24a5e19cddcff6507c1c89c212",
+      "path": "/home/qq/hia-audit-38b4-20261213/main-e639-arm-adapter-fix-38b4/public-controls-solid-v1/original-platform-controls.tar.xz",
+      "sha256": "f0288c16ba1b9b0ca8aed352f314333143f9162dbc7d961e4a346f3421b0c613",
+      "member_count": 1277,
+      "original_uncompressed_bytes": 26516806,
+      "original_zip_archive": {
+        "bytes": 7114932,
+        "git_blob": "fdbfdb0020010eaba8fd3f19a25491f090706332",
+        "path": "/home/qq/hia-audit-38b4-20261213/main-e639-arm-adapter-fix-38b4/public-controls-capsule-v1/original-platform-controls.zip",
+        "sha256": "b4ff02260c8d2105b4c85087e0123856594ad3411a5f2d946234f5975f12a5e1"
+      },
+      "all_original_zip_crc_size_sha_verified": true,
+      "all_tar_member_size_sha_verified": true,
+      "independent_transfer_whole_sha_and_git_verified": true,
+      "independent_local_member_decompression": false,
+      "qualification_rerun": false,
+      "inherited_environment_archived": false
+    },
+    "mac": {
+      "public_archive": "mac/original-platform-controls.tar.xz",
+      "public_index": "mac/CAPSULE.json",
+      "bytes": 703836,
+      "git_blob": "59fc8fddc9189f7d2e9909d904735b4c2058bc72",
+      "path": "/private/tmp/hia-main-e639-arm-adapter-fix-38b4/public-controls-solid-v1/original-platform-controls.tar.xz",
+      "sha256": "5b2bf8baa963b8d3fab83919d98518f2b9551e5415b856904357960416ddd3df",
+      "member_count": 815,
+      "original_uncompressed_bytes": 19195727,
+      "original_zip_archive": {
+        "bytes": 5084774,
+        "git_blob": "f1bccae679fdeb7d9a0a6cfba9dd3a053132f087",
+        "path": "/private/tmp/hia-main-e639-arm-adapter-fix-38b4/public-controls-capsule-v1/original-platform-controls.zip",
+        "sha256": "5ca7d133079b81d9ea8a0848f6bdd98c1602d049b842c152093664c5701d41e5"
+      },
+      "all_original_zip_crc_size_sha_verified": true,
+      "all_tar_member_size_sha_verified": true,
+      "independent_transfer_whole_sha_and_git_verified": true,
+      "independent_local_member_decompression": false,
+      "qualification_rerun": false,
+      "inherited_environment_archived": false
+    }
+  },
+  "qualification_scope": "Linux and Darwin actual host-side object proof/adaptor controls only. No ARM target instructions, Windows, complete current-main suite, 1889 supplier, whole language, Worker lifecycle or physical target qualification is granted."
+}

@@ -1,0 +1,240 @@
+{
+  "schema": "hepta.audit.concurrent-main-refresh.v1",
+  "reviewed_base": "e63949fb5030ad5f916a6626dc0ed84a0c02c94c",
+  "observed_main": "dafd797f12c3175241d5977166a243db51b2cea7",
+  "commits": [
+    {
+      "sha": "b384d12ab74f4304d6a44ae7e1c4b704de4707f1",
+      "message": "feat(hia): add explicit writable borrowed module v2 and generated sources\n\nPreserve the compiler's original f36/f37 bodies through a separate writable resource profile with ordered checked stores, explicit owned-buffer authority, versioned native object/frontend/linker roles, and new source/native controls. Keep readonly v1, Core39, compiler limits and default MCP behavior unchanged.\n\nInclude all five actual generated outputs. Two rounds are byte-stable and 13 Source controls pass locally. Shorten only the new JSON schema name to fit the existing 24-byte literal bound; retain the initial failure. Fresh cold and Native4 qualification for this complete source remain pending; this is not f121, general CFG or whole-selfhost closure."
+    },
+    {
+      "sha": "dafd797f12c3175241d5977166a243db51b2cea7",
+      "message": "feat(hia): add finite borrowed CFG module backend and independent controls"
+    }
+  ],
+  "files": [
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "status": "modified",
+      "git_blob": "469451480adeae086d2e5385540d01e0236c2854"
+    },
+    {
+      "path": "MANIFEST.in",
+      "status": "modified",
+      "git_blob": "ce85e49433f392f85ebdff546025812997478898"
+    },
+    {
+      "path": "docs/HIA_BORROWED_CFG_MODULES_V3.md",
+      "status": "added",
+      "git_blob": "733f0de69105ca253c54bbe60c0607c73d4530a3"
+    },
+    {
+      "path": "docs/HIA_BORROWED_WRITE_MODULES_V2.md",
+      "status": "added",
+      "git_blob": "99162ed84232a2c10e4133a18d276ecb94e42c3c"
+    },
+    {
+      "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "status": "modified",
+      "git_blob": "522979508ed6a592fcb3a8a4867ad0bd18b9b1a4"
+    },
+    {
+      "path": "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json",
+      "status": "modified",
+      "git_blob": "84ff0dd554732baec75ad0be7ea9dffd1b62c45c"
+    },
+    {
+      "path": "examples/hia_bootstrap/borrowed_cfg_module_frontend.hepta",
+      "status": "added",
+      "git_blob": "a83745b2bca7e66b08693157fdcc04a2f85930d6"
+    },
+    {
+      "path": "examples/hia_bootstrap/borrowed_cfg_module_linker.hepta",
+      "status": "added",
+      "git_blob": "f91a2fe3a9235300acf3beb8ab8251c452d333e2"
+    },
+    {
+      "path": "examples/hia_bootstrap/borrowed_cfg_module_object.hepta",
+      "status": "added",
+      "git_blob": "55ccafa9bbc4e48f9fe17b53c44bcd0aed191d9d"
+    },
+    {
+      "path": "examples/hia_bootstrap/borrowed_write_module_frontend.hepta",
+      "status": "added",
+      "git_blob": "cfed14dd6debcdb1794c5f8e17b9d24300891f3a"
+    },
+    {
+      "path": "examples/hia_bootstrap/borrowed_write_module_linker.hepta",
+      "status": "added",
+      "git_blob": "8312efc6ad334e59fe3595ea6f75ce1e8696cf78"
+    },
+    {
+      "path": "examples/hia_bootstrap/borrowed_write_module_object.hepta",
+      "status": "added",
+      "git_blob": "b4764c101a6e3624e89032a62e0418b67d7b7815"
+    },
+    {
+      "path": "hepta/hia_agent_contract.py",
+      "status": "modified",
+      "git_blob": "9c0d0993d05f6cefe24dedff09327b57a88393e2"
+    },
+    {
+      "path": "hepta/hia_borrowed_cfg_modules.py",
+      "status": "added",
+      "git_blob": "e36588b428cdc1e855f523b8ab60c750f8982278"
+    },
+    {
+      "path": "hepta/hia_borrowed_cfg_native.py",
+      "status": "added",
+      "git_blob": "b29759102f1b53edec9afeb824c9a2068a4d3310"
+    },
+    {
+      "path": "hepta/hia_borrowed_write_modules.py",
+      "status": "added",
+      "git_blob": "0c46297ecadcabff4dd6b10591bcc6d2b0597678"
+    },
+    {
+      "path": "hepta/hia_borrowed_write_native.py",
+      "status": "added",
+      "git_blob": "ac6aa7cd0153a1e672235cc2e96da54957d5a1bc"
+    },
+    {
+      "path": "tests/hia_borrowed_cfg_owned_adapter.py",
+      "status": "added",
+      "git_blob": "f20d9d8ee90f16539b6f02dd944a03ad5a90696d"
+    },
+    {
+      "path": "tests/hia_borrowed_write_owned_adapter.py",
+      "status": "added",
+      "git_blob": "f08449f86d5efc6fe55ccb116aaa2f68191f9933"
+    },
+    {
+      "path": "tests/test_hia_agent_installed_resources.py",
+      "status": "modified",
+      "git_blob": "07bb3e32339d90e4c0b427fdb2ae5439fd2430ac"
+    },
+    {
+      "path": "tests/test_hia_borrowed_cfg_semantics.py",
+      "status": "added",
+      "git_blob": "87005cd80007555375f654e2b2d105e31a79f7fb"
+    },
+    {
+      "path": "tests/test_hia_integrated_workflow.py",
+      "status": "modified",
+      "git_blob": "2bc8867e3b9de083fd065c961f59f6299484eaf6"
+    },
+    {
+      "path": "tests/test_hia_mutable_borrowed_semantics.py",
+      "status": "added",
+      "git_blob": "926de13cc7e70dc2d749f680881171ff7c4cf896"
+    },
+    {
+      "path": "tools/build_hia_borrowed_cfg_module_frontend.py",
+      "status": "added",
+      "git_blob": "71ed623122a885daee6b48ee33d3052a89cc796a"
+    },
+    {
+      "path": "tools/build_hia_borrowed_cfg_module_linker.py",
+      "status": "added",
+      "git_blob": "d3b19481ea8ac28a39665bf4dc8e937f2d6533de"
+    },
+    {
+      "path": "tools/build_hia_borrowed_cfg_module_object.py",
+      "status": "added",
+      "git_blob": "5b265ce3d6dbfa5359e88e1a1c19075012d3759a"
+    },
+    {
+      "path": "tools/build_hia_borrowed_write_module_frontend.py",
+      "status": "added",
+      "git_blob": "8fb665c8b918d24c9523074a85216db969a8c67c"
+    },
+    {
+      "path": "tools/build_hia_borrowed_write_module_linker.py",
+      "status": "added",
+      "git_blob": "ebf0dd161d35cbecf196889422571e798abd46c3"
+    },
+    {
+      "path": "tools/build_hia_borrowed_write_module_object.py",
+      "status": "added",
+      "git_blob": "7511e2972bbc7d31dd194cd74c94ae107c66cc07"
+    },
+    {
+      "path": "tools/build_hia_json_preflight.py",
+      "status": "modified",
+      "git_blob": "96a72ee25dffae3bd1e382aad67f157ffb16e2cc"
+    },
+    {
+      "path": "tools/compile_hia_borrowed_cfg_modules.py",
+      "status": "added",
+      "git_blob": "75d18e9e3b662fce183d93968f632bcac85b75d8"
+    },
+    {
+      "path": "tools/compile_hia_borrowed_write_modules.py",
+      "status": "added",
+      "git_blob": "b1a2dec4e43aeef341355ba675f899cd3797449f"
+    },
+    {
+      "path": "tools/generate_hia_borrowed_cfg_module_frontend.py",
+      "status": "added",
+      "git_blob": "0c4338504b074bebfaaee1daccae859e75709e4c"
+    },
+    {
+      "path": "tools/generate_hia_borrowed_cfg_module_linker.py",
+      "status": "added",
+      "git_blob": "4ba23a800a20d1f0ea0220ea02b1c9b64d74cff2"
+    },
+    {
+      "path": "tools/generate_hia_borrowed_cfg_module_object.py",
+      "status": "added",
+      "git_blob": "5fce57675c95f22c3e02fa586a60174333df2940"
+    },
+    {
+      "path": "tools/generate_hia_borrowed_write_module_frontend.py",
+      "status": "added",
+      "git_blob": "78e3b90c7988b7fdb25b5be5aad697bb15fe621e"
+    },
+    {
+      "path": "tools/generate_hia_borrowed_write_module_linker.py",
+      "status": "added",
+      "git_blob": "3ba5dc1b53de5dc216464e84e4939bdb248924e7"
+    },
+    {
+      "path": "tools/generate_hia_borrowed_write_module_object.py",
+      "status": "added",
+      "git_blob": "5d24e168dd531f0a0e61e98d0dd1fcd423a887ba"
+    },
+    {
+      "path": "tools/hia_compiler_borrowed_cfg_workspace.py",
+      "status": "added",
+      "git_blob": "1fc320588c2d4b3920859af5d31fc5980be1263c"
+    },
+    {
+      "path": "tools/hia_compiler_borrowed_write_workspace.py",
+      "status": "added",
+      "git_blob": "e0c76c973f7ef1c6530e2386be0ba2ed032c13e8"
+    },
+    {
+      "path": "tools/hia_selfhost_contract.py",
+      "status": "modified",
+      "git_blob": "a47be267a039aefb738df0839d9db539b5079bd0"
+    },
+    {
+      "path": "tools/qualify_hia_cli_public_capability.py",
+      "status": "modified",
+      "git_blob": "638cc968ac539048b9995fc0eb08d506a428ea64"
+    }
+  ],
+  "file_count": 42,
+  "adapter_and_test_unchanged": true,
+  "hosted_contract_source_count": 1134,
+  "complete_new_functional_review_performed": false,
+  "local_1376_qualification_transferred": false,
+  "observed_pr_synthetic_merge": {
+    "commit": "be3bea06912ff530d66db6081414470e55a0535b",
+    "tree": "fe56f64dd1d523972b01d9b50fc0983384d296e7",
+    "parents": [
+      "dafd797f12c3175241d5977166a243db51b2cea7",
+      "13763b49c70d11d3f429a873a24e0a66ecad598c"
+    ]
+  }
+}
