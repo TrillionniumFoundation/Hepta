@@ -152,6 +152,8 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", required=True)
+    parser.add_argument("--native-input-profile", choices=binding.NATIVE_INPUT_PROFILES,
+                        default=binding.NATIVE_INPUT_PROFILE)
     parser.add_argument("--compiler", type=Path, required=True)
     parser.add_argument("--source-builder", type=Path, required=True)
     parser.add_argument("--post-release-report", type=Path, required=True)

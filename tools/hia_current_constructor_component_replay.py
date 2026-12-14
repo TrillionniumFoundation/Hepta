@@ -363,7 +363,8 @@ def consume_replay(report, *, expected_source, product_bytes, read=None,
             and report["inputs"]["compiler"] == COMPILER_PIN
             and report["inputs"]["source_builder"] == BUILDER_PIN,
             "complete current observer, constructor or executable input differs")
-    check_provenance(report["input_provenance"], report["inputs"])
+    check_provenance(report["input_provenance"], report["inputs"],
+        native_contract=inputs.source_generation["source_generation"]["native_contract"])
     require(set(report["strict_replays"]) == set(STAGES), "all three current stages are required")
     for stage in STAGES:
         rows = report["strict_replays"][stage]
@@ -409,6 +410,8 @@ def consume_replay(report, *, expected_source, product_bytes, read=None,
 # This is a distinct actual supplier profile. The earlier 1885 distribution
 # record remains in its published source revision; it is not relabelled here.
 NATIVE_INPUT_PROFILE = "enum-workspace-1888-post-release-and-publication-v1"
+UNIFIED_INPUT_PROFILE = "unified-runtime-1889-post-release-and-publication-v1"
+NATIVE_INPUT_PROFILES = (NATIVE_INPUT_PROFILE, UNIFIED_INPUT_PROFILE)
 SUPPLIER_SOURCE = {"commit": "9edc26e5e1af676d639a956b95bd8268ebc9b9cd",
                    "tree": "dee16ef13ffdb1a562b9fa420e8bd8b6c869004d"}
 POST_RELEASE_PIN = {"bytes": 62570,
@@ -427,10 +430,68 @@ COLD_CHECKS = frozenset((
 ))
 
 
-def _input_identities():
-    return {"compiler": dict(COMPILER_PIN), "source_builder": dict(BUILDER_PIN),
-            "post_release_report": dict(POST_RELEASE_PIN),
-            "publication_report": dict(PUBLICATION_PIN), "cold_report": dict(COLD_PIN)}
+def _unified_supplier():
+    # Five complete original buffers from the actual 81635e24 full native chain
+    # and its subsequent seven-stage canonical publication.  The 1888 records
+    # remain a separate profile; these pins do not transfer whole-release scope.
+    return {
+        "profile": UNIFIED_INPUT_PROFILE,
+        "source": {
+            "commit": "81635e24f56c18120f7430bece161452324a6718",
+            "tree": "d882544cdfd624fa88a1f675dacbc87bc5276cea"},
+        "inputs": {
+            "compiler": dict(COMPILER_PIN), "source_builder": dict(BUILDER_PIN),
+            "post_release_report": {
+                "bytes": 66978,
+                "sha256": "01fae7a860c21fb8a087f45774e489f3850b2d34db03eb2a71bc5f70799eaa2c"},
+            "publication_report": {
+                "bytes": 20387,
+                "sha256": "ec962de36c596c280fe94b5d05e73e410238eae5ee585ce2694154437fb7785f"},
+            "cold_report": {
+                "bytes": 260558,
+                "sha256": "54106a932eb6fdbcd08e379fcc3fb355c121f478ab8708831235e8dbfec72198"}},
+        "native_sources": 1889, "cold_sources": 1888, "whole_source_files": 11025,
+        "source_profile": "native-unified-runtime-1889-stage37-v1",
+        "package_members": 373,
+        "post_schema": "hepta.hia.current-native-production-chain.v1",
+        "publication_schema": "hepta.audit.unified-runtime-1889-canonical-native-publication.v1"}
+
+
+def _supplier_profile(profile):
+    require(type(profile) is str and profile in NATIVE_INPUT_PROFILES,
+            "one explicitly declared native input profile is required")
+    if profile == NATIVE_INPUT_PROFILE:
+        selected = {
+            "profile": NATIVE_INPUT_PROFILE,
+            "source": dict(SUPPLIER_SOURCE),
+            "inputs": {
+                "compiler": dict(COMPILER_PIN), "source_builder": dict(BUILDER_PIN),
+                "post_release_report": dict(POST_RELEASE_PIN),
+                "publication_report": dict(PUBLICATION_PIN), "cold_report": dict(COLD_PIN)},
+            "native_sources": 1888, "cold_sources": 1887, "whole_source_files": 10992,
+            "source_profile": "native-enum-workspace-1888-stage37-v1",
+            "package_members": 373,
+            "post_schema": "hepta.audit.enum-1888-native-post-release-continuation.v1",
+            "publication_schema": "hepta.audit.enum-1888-canonical-native-publication.v1"}
+    else:
+        selected = _unified_supplier()
+    require(type(selected) is dict and set(selected) == {
+                "profile", "source", "inputs", "native_sources", "cold_sources",
+                "whole_source_files", "source_profile", "package_members",
+                "post_schema", "publication_schema"}
+            and selected["profile"] == profile
+            and set(selected["source"]) == {"commit", "tree"}
+            and set(selected["inputs"]) == {
+                "compiler", "source_builder", "post_release_report",
+                "publication_report", "cold_report"}
+            and selected["inputs"]["compiler"] == COMPILER_PIN
+            and selected["inputs"]["source_builder"] == BUILDER_PIN,
+            "complete supplier or retained constructor input identity differs")
+    return selected
+
+
+def _input_identities(profile=NATIVE_INPUT_PROFILE):
+    return deepcopy(_supplier_profile(profile)["inputs"])
 
 
 def _check_supplier_phases(post, cold, contract, cold_root):
@@ -489,6 +550,16 @@ def _check_supplier_phases(post, cold, contract, cold_root):
 
 
 def check_inputs(args, read, retain):
+    """Select one closed source profile before reading any supplier input."""
+    profile = getattr(args, "native_input_profile", NATIVE_INPUT_PROFILE)
+    require(type(profile) is str and profile in NATIVE_INPUT_PROFILES,
+            "one explicitly declared native input profile is required")
+    if profile == UNIFIED_INPUT_PROFILE:
+        return _check_unified_inputs(args, read, retain)
+    return _check_retained_inputs(args, read, retain)
+
+
+def _check_retained_inputs(args, read, retain):
     """Admit complete current-domain inputs from their exact two real gates."""
     compiler, builder = read(args.compiler), read(args.source_builder)
     post_raw, publication_raw, cold_raw = (
@@ -629,8 +700,180 @@ def check_inputs(args, read, retain):
     return compiler, builder, identities, provenance
 
 
-def check_provenance(provenance, inputs):
-    require(type(inputs) is dict and inputs == _input_identities(),
+def _check_unified_inputs(args, read, retain):
+    """Admit the original full chain and subsequent canonical publication."""
+    selected = _supplier_profile(UNIFIED_INPUT_PROFILE)
+    expected = selected["inputs"]
+    compiler, builder = read(args.compiler), read(args.source_builder)
+    post_raw, publication_raw, cold_raw = (
+        read(args.post_release_report), read(args.publication_report), read(args.cold_report))
+    raw_inputs = {"compiler": compiler, "source_builder": builder,
+                  "post_release_report": post_raw, "publication_report": publication_raw,
+                  "cold_report": cold_raw}
+    require({name: pin(raw) for name, raw in raw_inputs.items()} == expected,
+            "complete independently retained native input bytes differ")
+    post, publication, cold = json.loads(post_raw), json.loads(publication_raw), json.loads(cold_raw)
+    require(post["schema"] == "hepta.hia.current-native-production-chain.v1"
+            and post["schema"] == selected["post_schema"]
+            and all(post[name] is True for name in (
+                "passed", "whole_cold_qualified", "source_pins_preserved",
+                "installed_whole_source_rebuild_passed",
+                "native_product_construction_installation_and_rebuild"))
+            and all(post[name] is False for name in (
+                "production_activated", "whole_native_delivery_qualified",
+                "whole_stack_rewritten_in_hia", "resource_observation_affects_admission"))
+            and post["source_count"] == selected["native_sources"]
+            and post["source_head"] == selected["source"]["commit"]
+            and type(post["source"]) is str and Path(post["source"]).is_absolute()
+            and type(post["native_source"]) is str and Path(post["native_source"]).is_absolute()
+            and post["qualification_wall_limit_seconds"] == 180
+            and post["cleanup_wall_limit_seconds"] == 3
+            and post["ordinary_release_timeout_seconds"] == 1800,
+            "complete original full native production chain scope differs")
+    driver = post["driver"]
+    driver_name = "tools/hia_native_cold_chain.py"
+    require(type(driver) is dict and set(driver) == {"path", "bytes", "sha256"}
+            and Path(driver["path"]) == Path(post["source"]) / driver_name
+            and pin(read(ROOT / driver_name)) == {key: driver[key] for key in ("bytes", "sha256")},
+            "original full chain observer source differs")
+    require({key: post["cold"][key] for key in ("bytes", "sha256")} == expected["cold_report"]
+            and Path(post["cold"]["path"]).resolve(strict=True) == args.cold_report.resolve(strict=True)
+            and (Path(post["post_bootstrap"]["path"]) / "hia-source-build").resolve(strict=True)
+                == args.source_builder.resolve(strict=True)
+            and {key: post["post_bootstrap"]["installed"]["hia-source-build"][key]
+                 for key in ("bytes", "sha256")} == expected["source_builder"]
+            and all(post["generations"][name] == expected["compiler"] for name in ("B1", "B2", "B3")),
+            "actual compiler/builder paths or complete produced buffers differ")
+    commands = post["commands"]
+    require([row["label"] for row in commands] == [
+                "full-cold", "post-bootstrap", "ordinary-release", "depot-install",
+                "depot-verify", "installed-source-rebuild"]
+            and all(row["returncode"] == 0 and all(row[name] is True for name in (
+                "terminal", "leader_terminal", "process_group_terminal",
+                "observed_entry_process_terminal", "native_descendants_only"))
+                for row in commands),
+            "all six actual full-chain commands must have completed")
+    cold_argv = commands[0]["argv"]
+    require(type(cold_argv) is list and len(cold_argv) == 9
+            and cold_argv[1::2] == ["--source", "--output", "--toolchain", "--bundle"]
+            and Path(cold_argv[2]).resolve(strict=True) == Path(post["native_source"]).resolve(strict=True)
+            and Path(cold_argv[4]).resolve(strict=True) == args.cold_report.resolve(strict=True).parent
+            and Path(cold_argv[0]) == Path(cold_argv[6]) / "hia-cold"
+            and Path(cold_argv[8]) == Path(cold_argv[6]) / "cold-bundle.hiadat"
+            and commands[0]["observer_timeout_seconds"] == 360
+            and args.cold_report.resolve(strict=True).parent
+                == (Path(post["cold_storage"]) / "cold").resolve(strict=True),
+            "original full-cold input paths or unmodified observer budget differ")
+    commands = commands[1:]
+    for row in (commands[1], commands[4]):
+        argv = row["argv"]
+        require(type(argv) is list and len(argv) == 11
+                and argv[1::2] == ["--output", "--compiler", "--cold-report",
+                                   "--source", "--timeout-seconds"]
+                and Path(argv[4]).resolve(strict=True) == args.compiler.resolve(strict=True)
+                and Path(argv[6]).resolve(strict=True) == args.cold_report.resolve(strict=True)
+                and argv[10] == "1800" and row["observer_timeout_seconds"] == 1830,
+                "real ordinary and installed compiler input paths or budgets differ")
+    require(post["installation"]["all_member_bytes_modes_and_identities_match"] is True
+            and post["installation"]["member_count"] == selected["package_members"]
+            and post["ordinary_release"]["source_attested"] is True
+            and post["ordinary_release"]["files"] == selected["package_members"]
+            and {key: post["ordinary_release"][key] for key in ("bytes", "sha256")}
+                == {key: post["installed_rebuild"][key] for key in ("bytes", "sha256")}
+            and post["ordinary_release"]["receipt"] == post["installed_rebuild"]["receipt"],
+            "actual complete source release and installed rebuild differ")
+    require(publication["schema"] == selected["publication_schema"]
+            and publication["head"] == selected["source"]["commit"]
+            and publication["tree"] == selected["source"]["tree"]
+            and publication["source"] == post["source"]
+            and publication["source_files"] == selected["whole_source_files"]
+            and publication["source_before"] == publication["source_after"]
+            and all(publication[name] is True for name in (
+                "passed", "all_source_unchanged", "git_clean",
+                "canonical_reports_newly_produced", "exact_original_report_paths",
+                "prior_cold_bytes_unchanged", "prior_complete_chain_bytes_unchanged",
+                "native_component_construction_scope_only", "empty_observer_cache_unchanged"))
+            and all(publication[name] is False for name in (
+                "default_public_both_profiles_qualified", "installed_worker_qualified",
+                "native_budget_override", "new_cold_executed", "production_activated",
+                "prior_report_paths_rewritten", "previous_noncanonical_reports_relabelled",
+                "whole_language_qualified", "whole_native_delivery_qualified"))
+            and publication["previous_exact_cold"] == post["cold"]
+            and {key: publication["prior_original_full_chain"][key]
+                 for key in ("bytes", "sha256")} == expected["post_release_report"]
+            and Path(publication["prior_original_full_chain"]["path"]).resolve(strict=True)
+                == args.post_release_report.resolve(strict=True)
+            and publication["native_source_count"] == selected["native_sources"]
+            and publication["cold_source_count"] == selected["cold_sources"]
+            and publication["native_product_count"] == 10
+            and publication["original_stage_outer_seconds"] == 1800
+            and publication["published_members"] == 13,
+            "complete canonical publication supplier scope differs")
+    stages = publication["stages"]
+    require([row["label"] for row in stages] == [
+                "preseed", "preparation", "build", "export", "authoring", "frontend", "binding"]
+            and all(row["passed"] is True and row["returncode"] == 0
+                    and row["terminal"] is True and row["process_group_terminal"] is True
+                    and row["native_budget_override"] is False
+                    and row["outer_development_observer_seconds"] == 1800 for row in stages),
+            "all seven actual canonical publication commands must have completed")
+    portable = publication["portable_files"]
+    expected_portable = {
+        "native/bootstrap/linux-x86_64/bin/" + name for name in (
+            "hia-cold-build", "hia-cold-process-owner", "hia-cold-qualification-driver",
+            "hia-independent-subprocess", "hia-seed-assembly", "hia-seed-backend",
+            "hia-seed-filter-pack", "hia-seed-projector")}
+    expected_portable.update((
+        "native/bootstrap/linux-x86_64/manifest.json",
+        "native/frontend/linux-x86_64/bin/hia-native-distribution",
+        "native/frontend/linux-x86_64/bin/hia-subprocess-wheel",
+        "native/frontend/linux-x86_64/manifest.json",
+        "native/frontend/linux-x86_64/sources.hiasxm"))
+    require(set(portable) == expected_portable
+            and all(pin(read(ROOT / name)) == {key: row[key] for key in ("bytes", "sha256")}
+                    for name, row in portable.items()),
+            "complete current portable asset bytes differ from actual canonical publication")
+    require(cold["schema"] == "hepta.hia.selfhost-cold-replay.v2"
+            and cold["status"] == "NATIVE_COLD_SELFHOST_REPLAY_PASS"
+            and cold["profile"] == "selfhost-core-linux-x86_64-v96-borrowed-u64-flat"
+            and cold["returncode"] == 0 and set(cold["checks"]) == COLD_CHECKS
+            and all(value is True for value in cold["checks"].values())
+            and cold["generation_sha256"] == [expected["compiler"]["sha256"]] * 3
+            and cold["qualification_wall_limit_seconds"] == 180
+            and cold["cleanup_wall_limit_seconds"] == 3
+            and len(cold["qualification_families"]) == 19 and len(cold["phases"]) == 60
+            and post["cold_checks"] == cold["checks"],
+            "complete actual admitted compiler construction differs")
+    actual_native, contract = generation.unified_native_source_map(lambda name: read(ROOT / name))
+    require(cold["source_manifest"] == actual_native
+            and len(actual_native) == selected["native_sources"]
+            and len(contract["source_identity"]["files"]) == selected["cold_sources"],
+            "supplier cold is not bound to the actual complete current native source domain")
+    _check_supplier_phases(post, cold, contract, args.cold_report.resolve(strict=True).parent)
+    identities = {name: retain(raw) for name, raw in raw_inputs.items()}
+    provenance = {
+        "schema": "hepta.hia.current-constructor-native-input-provenance.v2",
+        "input_domain": selected["profile"],
+        "post_release_report": dict(expected["post_release_report"]),
+        "publication_report": dict(expected["publication_report"]), "cold_report": dict(expected["cold_report"]),
+        "compiler_generations": [dict(expected["compiler"]) for _ in range(3)],
+        "source_builder": dict(expected["source_builder"]),
+        "native_source_count": selected["native_sources"], "native_source_domain_matches_current": True,
+        "actual_retained_supplier_source": post["source"],
+        "actual_retained_supplier_identity": dict(selected["source"]),
+        "old_seed_report_used": False, "new_cold_run_claimed": False,
+        "default_public_both_profiles_qualified": False,
+        "whole_current_release_qualification_transferred": False,
+    }
+    check_provenance(provenance, identities)
+    return compiler, builder, identities, provenance
+
+
+def check_provenance(provenance, inputs, *, native_contract=None):
+    require(type(provenance) is dict, "complete native input provenance required")
+    selected = _supplier_profile(provenance.get("input_domain"))
+    expected = selected["inputs"]
+    require(type(inputs) is dict and inputs == expected,
             "complete current native input inventory differs")
     require(type(provenance) is dict and set(provenance) == {
         "schema", "input_domain", "post_release_report", "publication_report", "cold_report",
@@ -639,19 +882,28 @@ def check_provenance(provenance, inputs):
         "actual_retained_supplier_identity", "old_seed_report_used", "new_cold_run_claimed",
         "default_public_both_profiles_qualified", "whole_current_release_qualification_transferred"}
         and provenance["schema"] == "hepta.hia.current-constructor-native-input-provenance.v2"
-        and provenance["input_domain"] == NATIVE_INPUT_PROFILE
-        and provenance["post_release_report"] == POST_RELEASE_PIN
-        and provenance["publication_report"] == PUBLICATION_PIN
-        and provenance["cold_report"] == COLD_PIN
-        and provenance["compiler_generations"] == [COMPILER_PIN] * 3
-        and provenance["source_builder"] == BUILDER_PIN
-        and provenance["native_source_count"] == 1888
+        and provenance["input_domain"] == selected["profile"]
+        and provenance["post_release_report"] == expected["post_release_report"]
+        and provenance["publication_report"] == expected["publication_report"]
+        and provenance["cold_report"] == expected["cold_report"]
+        and provenance["compiler_generations"] == [expected["compiler"]] * 3
+        and provenance["source_builder"] == expected["source_builder"]
+        and provenance["native_source_count"] == selected["native_sources"]
         and provenance["native_source_domain_matches_current"] is True
-        and provenance["actual_retained_supplier_identity"] == SUPPLIER_SOURCE
+        and provenance["actual_retained_supplier_identity"] == selected["source"]
         and type(provenance["actual_retained_supplier_source"]) is str
         and Path(provenance["actual_retained_supplier_source"]).is_absolute()
         and all(provenance[name] is False for name in (
             "old_seed_report_used", "new_cold_run_claimed",
             "default_public_both_profiles_qualified", "whole_current_release_qualification_transferred")),
         "complete current native input provenance changed")
+    if native_contract is not None:
+        require(type(native_contract) is dict
+                and {"authority_paths", "source_files", "source_profile",
+                     "normal_source_domain_check_passed"} <= set(native_contract)
+                and native_contract["authority_paths"] == selected["native_sources"]
+                and native_contract["source_files"] == selected["cold_sources"]
+                and native_contract["source_profile"] == selected["source_profile"]
+                and native_contract["normal_source_domain_check_passed"] is True,
+                "retained supplier profile is not the actual captured native source domain")
     return True

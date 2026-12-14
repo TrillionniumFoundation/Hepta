@@ -1305,6 +1305,141 @@ class CurrentNativeSupplierSourceTests(unittest.TestCase):
 
 
 
+
+    def _profile_provenance(self, selected):
+        """Schema controls only; this fixture does not claim native execution."""
+        identities = deepcopy(selected["inputs"])
+        return {
+            "schema": "hepta.hia.current-constructor-native-input-provenance.v2",
+            "input_domain": selected["profile"],
+            "post_release_report": identities["post_release_report"],
+            "publication_report": identities["publication_report"],
+            "cold_report": identities["cold_report"],
+            "compiler_generations": [deepcopy(identities["compiler"]) for _ in range(3)],
+            "source_builder": identities["source_builder"],
+            "native_source_count": selected["native_sources"],
+            "native_source_domain_matches_current": True,
+            "actual_retained_supplier_source": "/qualification/fixture-source",
+            "actual_retained_supplier_identity": deepcopy(selected["source"]),
+            "old_seed_report_used": False, "new_cold_run_claimed": False,
+            "default_public_both_profiles_qualified": False,
+            "whole_current_release_qualification_transferred": False,
+        }
+
+    def _profile_contract(self, selected):
+        return {
+            "authority_paths": selected["native_sources"],
+            "source_files": selected["cold_sources"],
+            "source_profile": selected["source_profile"],
+            "normal_source_domain_check_passed": True,
+        }
+
+    def test_supplier_domains_cannot_be_crossed_or_upgrade_scope(self):
+        profiles = [replay._supplier_profile(name) for name in replay.NATIVE_INPUT_PROFILES]
+        self.assertEqual([(row["native_sources"], row["cold_sources"]) for row in profiles],
+                         [(1888, 1887), (1889, 1888)])
+        self.assertNotEqual(profiles[0]["source"], profiles[1]["source"])
+        for selected, other in (profiles, list(reversed(profiles))):
+            with self.subTest(profile=selected["profile"]):
+                inputs = replay._input_identities(selected["profile"])
+                provenance = self._profile_provenance(selected)
+                domain = self._profile_contract(selected)
+                self.assertTrue(replay.check_provenance(provenance, inputs,
+                                                       native_contract=domain))
+                with self.assertRaises(ValueError):
+                    replay.check_provenance(provenance, inputs,
+                        native_contract=self._profile_contract(other))
+                for field in ("post_release_report", "publication_report", "cold_report",
+                              "actual_retained_supplier_identity", "input_domain",
+                              "native_source_count"):
+                    mixed = deepcopy(provenance)
+                    mixed[field] = deepcopy(self._profile_provenance(other)[field])
+                    with self.subTest(mixed=field), self.assertRaises(ValueError):
+                        replay.check_provenance(mixed, inputs, native_contract=domain)
+                refused = deepcopy(provenance)
+                refused["native_source_domain_matches_current"] = False
+                with self.assertRaises(ValueError):
+                    replay.check_provenance(refused, inputs, native_contract=domain)
+                for field in ("old_seed_report_used", "new_cold_run_claimed",
+                              "default_public_both_profiles_qualified",
+                              "whole_current_release_qualification_transferred"):
+                    expanded = deepcopy(provenance)
+                    expanded[field] = True
+                    with self.subTest(expanded=field), self.assertRaises(ValueError):
+                        replay.check_provenance(expanded, inputs, native_contract=domain)
+                for field in inputs:
+                    missing = deepcopy(inputs)
+                    del missing[field]
+                    with self.subTest(missing_input=field), self.assertRaises(ValueError):
+                        replay.check_provenance(provenance, missing, native_contract=domain)
+                for field in domain:
+                    missing = dict(domain)
+                    del missing[field]
+                    with self.subTest(missing_domain=field), self.assertRaises(ValueError):
+                        replay.check_provenance(provenance, inputs, native_contract=missing)
+                changed = dict(domain, normal_source_domain_check_passed=False)
+                with self.assertRaises(ValueError):
+                    replay.check_provenance(provenance, inputs, native_contract=changed)
+                changed_inputs = replay._input_identities(selected["profile"])
+                changed_inputs["compiler"]["bytes"] += 1
+                self.assertEqual(replay._input_identities(selected["profile"]), inputs)
+
+    def test_unknown_supplier_is_refused_before_any_input_read(self):
+        from types import SimpleNamespace
+        def forbidden(*args):
+            self.fail("invalid supplier must not read, retain or dispatch native inputs")
+        for profile in (None, "", [], "unified-runtime-1890-post-release-and-publication-v1"):
+            with self.subTest(profile=profile), self.assertRaises(ValueError):
+                replay.check_inputs(SimpleNamespace(native_input_profile=profile),
+                                    forbidden, forbidden)
+
+    def test_complete_input_bytes_are_checked_before_json_or_source_replay(self):
+        from types import SimpleNamespace
+        for profile in replay.NATIVE_INPUT_PROFILES:
+            reads = []
+            args = SimpleNamespace(native_input_profile=profile,
+                compiler=Path("/input/compiler"), source_builder=Path("/input/builder"),
+                cold_report=Path("/input/cold"), post_release_report=Path("/input/post"),
+                publication_report=Path("/input/publication"))
+            def different_bytes(path):
+                reads.append(path)
+                return b"not a retained supplier buffer"
+            with self.subTest(profile=profile), \
+                 patch.object(replay.json, "loads",
+                              side_effect=AssertionError("JSON admission must not start")), \
+                 self.assertRaisesRegex(ValueError, "complete independently retained (1888 )?native input bytes"):
+                replay.check_inputs(args, different_bytes,
+                    lambda raw: self.fail("mismatched bytes must not be retained as admitted input"))
+            self.assertEqual(reads, [args.compiler, args.source_builder, args.post_release_report,
+                                     args.publication_report, args.cold_report])
+
+    def test_observer_profile_selection_is_explicit_and_closed(self):
+        import io
+        import sys
+        from tools import verify_hia_current_constructor_components as observer
+        base = [observer.SELF, "--base", "0" * 40, "--compiler", "/input/compiler",
+                "--source-builder", "/input/builder", "--cold-report", "/input/cold",
+                "--post-release-report", "/input/post", "--publication-report", "/input/publication",
+                "--output", "/output/new"]
+        for requested in (None, *replay.NATIVE_INPUT_PROFILES):
+            calls = []
+            argv = base if requested is None else base + ["--native-input-profile", requested]
+            with self.subTest(profile=requested), \
+                 patch.object(observer, "run", side_effect=lambda args: calls.append(vars(args))), \
+                 patch.object(observer.resource, "setrlimit"), patch.object(sys, "argv", argv):
+                observer.main()
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(calls[0]["native_input_profile"],
+                             replay.NATIVE_INPUT_PROFILE if requested is None else requested)
+        with patch.object(observer, "run",
+                          side_effect=AssertionError("unknown profile must not dispatch")), \
+             patch.object(sys, "argv", base + ["--native-input-profile", "unknown"]), \
+             patch.object(sys, "stderr", io.StringIO()), self.assertRaises(SystemExit) as rejected:
+            observer.main()
+        self.assertEqual(rejected.exception.code, 2)
+
+
+
 class CurrentBridgeOperationLifetimeSourceTests(unittest.TestCase):
     """Real retained bridge bodies plus finite custody lifecycle controls.
 
