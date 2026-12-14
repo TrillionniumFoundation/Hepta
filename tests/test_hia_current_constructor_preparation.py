@@ -1170,6 +1170,28 @@ class CurrentUnifiedConstructorCompositionSourceTests(unittest.TestCase):
         marker = b"class _BridgeOperationOwner:"
         self.assertEqual(current.EXECUTED_SOURCE.count(marker), 1)
         body = marker + current.EXECUTED_SOURCE.split(marker, 1)[1]
+        # A12 adds a separately checked profile scope and one call-site
+        # selection inside this suffix. Recover the complete A9 suffix;
+        # its original digest and all original function bodies stay fixed.
+        import ast
+        start_marker = b"def _profile_original_bindings("
+        end_marker = b"def _policy_namespace():"
+        self.assertEqual(body.count(start_marker), 1)
+        self.assertEqual(body.count(end_marker), 1)
+        start, end = body.index(start_marker), body.index(end_marker)
+        self.assertLess(start, end)
+        additions = ast.parse(body[start:end]).body
+        self.assertTrue(all(type(node) in (ast.FunctionDef, ast.ClassDef) for node in additions))
+        self.assertEqual(tuple(node.name for node in additions), (
+            "_profile_original_bindings", "_profile_selected_function",
+            "_ProfileOperationOwner", "_profile_scoped_original", "_profile_operation_view"))
+        body = body[:start] + body[end:]
+        selected = (b"        selected = _bridge_operation_view(original_bridge(base, reader), reader)\n"
+                    b"        return _profile_operation_view(selected)")
+        original = b"        return _bridge_operation_view(original_bridge(base, reader), reader)"
+        self.assertEqual(body.count(selected), 1)
+        self.assertNotIn(original, body)
+        body = body.replace(selected, original, 1)
         self.assertEqual(sha256(body).hexdigest(),
                          "2cee78c0b1e69a5ec3abed9e9da55bdcdf4c32087666fe9bd94a40fa79d90752")
 
