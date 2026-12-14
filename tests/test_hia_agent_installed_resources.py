@@ -12,6 +12,8 @@ SDIST_SUPPORT_FILES=(
     'tests/fixtures/hia_compiler_rename_reference.json.gz',
     'docs/HIA_NATIVE_SCALAR_LEAF_V1.md',
     'docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md',
+    'docs/HIA_ARM64_LINKED_FUNCTION_V1.md',
+    'tests/fixtures/hia_arm64_linked_retained.json.gz',
 )
 BUNDLED_SOURCE_BINDINGS={
     'borrowed_module_object':('hepta.hia_borrowed_module_native','borrowed-object'),

@@ -219,7 +219,10 @@ PUBLICATION_BUILD_FILES = (
 
 # Explicit executable Python validation resource, source-bound like the worker.
 # An installed worker must not rely on a development checkout/tools directory.
-OBJECT_VALIDATION_FILES = ('tools/check_hia_arm64_scalar_object.py',)
+OBJECT_VALIDATION_FILES = (
+    'tools/check_hia_arm64_scalar_object.py',
+    'tools/check_hia_arm64_linked_function.py',
+)
 
 
 def catalog():
