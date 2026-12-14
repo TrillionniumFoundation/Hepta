@@ -702,8 +702,10 @@ def read_type(s:readbuf, w:mutbuf) -> u64:
         return fail(w, 41)
     if t == @chain@ and get(w, SCHEMA_STATE) == @hepta.hia.program.v6@:
         return fail(w, 64)
-    if (t >= @buffer@ and t <= @chain@) and get(w, 232) != 1:
-        return fail(w, 64)
+    if t >= @buffer@ and t <= @chain@:
+        mode = get(w, 232)
+        if (mode != 1 and mode != 2) or (t == @chain@ and mode != 1):
+            return fail(w, 64)
     return t - @u64@ + 1
 
 def check_graph(s:readbuf, o:mutbuf, w:mutbuf) -> u64:

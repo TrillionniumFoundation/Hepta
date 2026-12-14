@@ -14,6 +14,8 @@ import os
 from pathlib import Path
 import resource
 
+OWNED_MEMORY_LIMIT = 64 << 20
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -25,7 +27,7 @@ def main():
         raise ValueError("CLI child request identity differs")
     request = json.loads(raw)
     if (set(request) != {"executable", "executable_sha256", "input", "input_sha256", "mode", "arguments"}
-            or request["mode"] not in {"ordinary", "closed-stdin", "full-stdout", "mmap-failure"}
+            or request["mode"] not in {"ordinary", "closed-stdin", "full-stdout", "mmap-failure", "owned-memory-limit"}
             or request["arguments"] not in ([], ["unexpected"])):
         raise ValueError("unknown CLI child request")
     executable, source = Path(request["executable"]), Path(request["input"])
@@ -54,6 +56,8 @@ def main():
     argv = [str(executable), *request["arguments"]]
     if request["mode"] == "mmap-failure":
         resource.setrlimit(resource.RLIMIT_AS, (2 << 20, 2 << 20))
+    if request["mode"] == "owned-memory-limit":
+        resource.setrlimit(resource.RLIMIT_AS, (OWNED_MEMORY_LIMIT, OWNED_MEMORY_LIMIT))
     os.execv(executable, argv)
 
 

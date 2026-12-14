@@ -1,7 +1,8 @@
-"""Authoring helpers for explicit libc-bound owned-buffer ELF output.
+"""Authoring helpers for explicit owned-buffer object/executable output.
 
-Only object output can carry the two closed allocator imports. Flat output
-refuses instructions which require them before its first output write. These
+Only object output carries the two closed allocator imports. Independent Linux
+x86-64 executable buffers use anonymous mmap/munmap syscalls. Flat output and
+executable chains remain refused before the first output write. These
 are restricted HIA authoring functions, consumed by native successors after
 B0; neither a Python object writer nor a loader rewrite creates their output.
 The default borrowed entry remains the same six pointer/length arguments.
@@ -91,11 +92,23 @@ def owned_allocate_libc(o:mutbuf, w:mutbuf, size:u64, out:u64, ok:u64, trapping:
     emit_bytes(o, w, 16155976, 3)
     empty = owned_branch(o, w, 132)
     oversize = owned_branch(o, w, 136)
-    emit_bytes(o, w, 48968, 2)
-    emit8(o, w, 1)
-    owned_import(o, w, 0)
-    emit_bytes(o, w, 12617032, 3)
-    failed = owned_branch(o, w, 132)
+    # The historic helper name is retained for the object-profile coverage;
+    # output mode alone chooses the emitted allocator, never a host fallback.
+    if get(w, 232) == 2:
+        # mmap(NULL,size,RW,PRIVATE|ANONYMOUS,-1,0), then unsigned errno range.
+        # HIA values reside in frame slots, not syscall-clobbered RCX/R11.
+        emit_bytes(o, w, 4683743612527902513, 8)
+        emit_bytes(o, w, 13891151839996420794, 8)
+        emit_bytes(o, w, 13315227950015053823, 8)
+        emit_bytes(o, w, 4415784996619419657, 8)
+        emit4(o, w, 4294963201)
+        failed = owned_branch(o, w, 131)
+    else:
+        emit_bytes(o, w, 48968, 2)
+        emit8(o, w, 1)
+        owned_import(o, w, 0)
+        emit_bytes(o, w, 12617032, 3)
+        failed = owned_branch(o, w, 132)
     store_var(o, w, out, 0)
     load_var(o, w, 0, size, 0)
     store_var(o, w, out, 1)
@@ -122,9 +135,20 @@ def owned_allocate_libc(o:mutbuf, w:mutbuf, size:u64, out:u64, ok:u64, trapping:
 
 def owned_drop_libc(o:mutbuf, w:mutbuf, source:u64) -> u64:
     load_var(o, w, 7, source, 0)
-    emit_bytes(o, w, 16745800, 3)
-    empty = owned_branch(o, w, 132)
-    owned_import(o, w, 1)
+    if get(w, 232) == 2:
+        # munmap uses the exact original base/length; the kernel rounds pages.
+        # Length distinguishes an empty owner without assuming a nonzero base.
+        load_var(o, w, 6, source, 1)
+        emit_bytes(o, w, 16155976, 3)
+        empty = owned_branch(o, w, 132)
+        # xor eax,eax; mov al,11; syscall; test eax,eax; jz +2; ud2.
+        # munmap returns zero or a negative errno; the fixed jump skips UD2.
+        emit_bytes(o, w, 13872499789363462193, 8)
+        emit4(o, w, 185533044)
+    else:
+        emit_bytes(o, w, 16745800, 3)
+        empty = owned_branch(o, w, 132)
+        owned_import(o, w, 1)
     owned_patch(o, w, empty)
     return 0
 
@@ -136,7 +160,8 @@ def owned_move_buffer(o:mutbuf, w:mutbuf, source:u64, out:u64) -> u64:
     return 0
 
 def owned_instruction(o:mutbuf, w:mutbuf, op:u64, n:u64, a:u64, at:u64) -> u64:
-    if get(w, 232) != 1:
+    mode = get(w, 232)
+    if (mode != 1 and mode != 2) or (mode == 2 and op >= @chain.empty@):
         return fail(w, 64)
     if op >= @chain.empty@:
         return chain_instruction(o, w, op, n, a, at)
