@@ -2474,14 +2474,16 @@
       "interface": "no arguments; source from stdin; compiled bytes to stdout",
       "kernel_dependencies": [
         "mmap",
+        "munmap",
         "read",
         "write",
         "exit"
       ],
       "output_capacity_bytes": 1048576,
+      "owned_buffer_allocator": "HIA-emitted Linux mmap/munmap syscalls; no libc imports",
       "signals": "inherited dispositions; SIGPIPE can terminate closed-pipe writes",
       "source_capacity_bytes": 1048576,
-      "supported_runtime_resources": "borrowed entry buffers/scalars only; owned/chain libc objects require selfhost_elf",
+      "supported_runtime_resources": "borrowed entry buffers/scalars and internal owned buffers; chains require selfhost_elf",
       "target": "Linux x86-64 static ET_EXEC, no PT_INTERP or libc",
       "whole_stack_cli_replaced": false
     },
@@ -2833,15 +2835,53 @@
         "drop": "single internal iterative helper frees payloads and nodes with constant 16-byte local frame",
         "head": "shared or exclusive local loan; empty chain traps for bounds",
         "node_bytes": 24,
+        "output_formats": [
+          "selfhost_elf",
+          "explicit scalar-export ELF"
+        ],
         "pop": "consume chain; nonempty returns tail and owned payload after freeing node; empty returns empty chain, empty buffer, false",
         "push": "consume chain and buffer; success returns extended chain, empty buffer, true; null allocation returns both inputs in fresh owner names and false",
         "scratch_is_heap": false
       },
       "excluded": [
-        "more than six results"
+        "more than six results",
+        "chains in selfhost_exec"
       ],
+      "executable_allocation": {
+        "assumptions": [
+          "Linux x86-64 syscall ABI",
+          "kernel mmap/munmap semantics"
+        ],
+        "automatic_secret_wipe": false,
+        "descriptor": "mapping base and original requested byte extent",
+        "drop": "munmap exact mapping base and original nonzero extent; empty owner consumed without syscall",
+        "imports": [],
+        "initial_bytes": "kernel-zeroed private anonymous mapping",
+        "kernel_failure_control_address_space_limit_bytes": 67108864,
+        "mandatory_failure": "Core allocation trap represented by UD2",
+        "maximum_size": 9223372036854775807,
+        "mmap_arguments": [
+          0,
+          "requested bytes",
+          3,
+          34,
+          -1,
+          0
+        ],
+        "native_qualification_wall_seconds": 5,
+        "output_format": "selfhost_exec",
+        "release_failure": "nonzero munmap result traps with UD2",
+        "syscalls": [
+          "mmap",
+          "munmap"
+        ],
+        "try_failure": "live empty owner and false for oversize or Linux mmap error in [-4095,-1]",
+        "workspace_is_heap": false,
+        "zero_length": "live logical owner with null pointer and zero length; no syscall; try_new succeeds"
+      },
       "existing_evidence": [
         "tools.qualify_hia_selfhost_owned_elf.qualify",
+        "tools.hia_selfhost_owned_exec.qualify",
         "tools.qualify_hia_selfhost_chain_elf.qualify",
         "tools.qualify_hia_selfhost_chain_flow.qualify",
         "tests.test_hia_selfhost_owned_flow.OwnedFlowSourceTests"
@@ -2893,7 +2933,7 @@
         "empty-head-*",
         "parameter-*"
       ],
-      "output_format": "selfhost_elf or explicit scalar-export ELF only",
+      "output_format": "selfhost_elf, explicit scalar-export ELF, or buffer-only selfhost_exec",
       "status": "bounded_subset"
     },
     {
@@ -3000,7 +3040,7 @@
   ],
   "general_core_opcode_count": 54,
   "general_core_opcodes_outside_profile": [],
-  "input_opcode_inventory_scope": "union of explicit output-format profiles; owned-buffer and chain operations require selfhost_elf; opcode-name coverage does not imply all Core types or result shapes",
+  "input_opcode_inventory_scope": "union of explicit output-format profiles; owned buffers support object/executable output and chains require selfhost_elf; opcode-name coverage does not imply all Core types or result shapes",
   "input_opcodes": [
     "bit.and",
     "bit.not",
@@ -3136,6 +3176,56 @@
       "chain.is_empty",
       "chain.pop",
       "chain.try_push",
+      "compare.eq",
+      "compare.ge",
+      "compare.gt",
+      "compare.le",
+      "compare.lt",
+      "compare.ne",
+      "const",
+      "int.add.checked",
+      "int.add.wrap",
+      "int.cast",
+      "int.div.checked",
+      "int.mul.checked",
+      "int.mul.wrap",
+      "int.neg.checked",
+      "int.rem.checked",
+      "int.shl.checked",
+      "int.shr.checked",
+      "int.sub.checked",
+      "int.sub.wrap",
+      "loan.end",
+      "owner.drop",
+      "owner.move",
+      "select"
+    ],
+    "selfhost_exec": [
+      "bit.and",
+      "bit.not",
+      "bit.or",
+      "bit.xor",
+      "bool.and",
+      "bool.not",
+      "bool.or",
+      "borrow.mut",
+      "borrow.read",
+      "buffer.copy",
+      "buffer.copy_range",
+      "buffer.fill",
+      "buffer.fill_range",
+      "buffer.len",
+      "buffer.load",
+      "buffer.load.u64.be",
+      "buffer.load.u64.le",
+      "buffer.move_within",
+      "buffer.new",
+      "buffer.store",
+      "buffer.store.u64.be",
+      "buffer.store.u64.le",
+      "buffer.swap",
+      "buffer.try_new",
+      "call",
       "compare.eq",
       "compare.ge",
       "compare.gt",
@@ -3338,7 +3428,8 @@
       "isize",
       "unit",
       "readbuf",
-      "mutbuf"
+      "mutbuf",
+      "buffer"
     ]
   },
   "internal_scalar_result_scope": {
@@ -3576,7 +3667,24 @@
     "reference": "independent Core VM, direct native backend, linked successor ELF and byte/result observations",
     "runtime": "explicit calloc/free ELF imports under the existing Core allocator contract"
   },
-  "profile": "selfhost-core-linux-x86_64-v96-borrowed-u64-flat",
+  "owned_executable_scope": {
+    "chains_supported": false,
+    "covered_by_this_language_run": false,
+    "finite_witnesses_are_all_input_correctness_proof": false,
+    "flat_owned_operations_supported": false,
+    "opcodes": [
+      "buffer.new",
+      "buffer.try_new",
+      "owner.drop",
+      "owner.move"
+    ],
+    "output_module": "selfhost_exec",
+    "per_program_wall_seconds": 5,
+    "qualification": "tools.hia_selfhost_owned_exec.qualify in both cold CLI generations",
+    "reference": "independent Core VM before B0; real kernel address-space failure and repeated release controls",
+    "runtime": "HIA-emitted Linux mmap/munmap syscalls without allocator imports"
+  },
+  "profile": "selfhost-core-linux-x86_64-v97-owned-buffer-exec-flat-boundary",
   "rejected_inputs": [
     {
       "boundary": "v9-only, exact u64/usize borrowed signature, effects and empty attributes",
@@ -5580,13 +5688,13 @@
   "source": {
     "authoring_map": {
       "path": "tools/generate_hia_selfhost.py",
-      "sha256": "15fd37b00727fe1d900b63e944f2e59313fb3cc1690342970c118d346679da35"
+      "sha256": "c92ce5fbb986997aca4fb69cf7e45e97ee8e829b4cccfb976db251c9ad9f060a"
     },
     "compiler": {
       "path": "examples/hia_bootstrap/selfhost.hepta",
-      "sha256": "d128e3db025798e802847184a95f798b6d9923c5ca5deb601bb35e009e374a6b"
+      "sha256": "07ee6df7b1ff1ede23ba23434d1324f0de29dec461b6a24ec7bafc530decf37f"
     },
-    "semantic_support_sha256": "a265e44035bbc0cd8a95c129ab5b60800a599584a8c9b6eb5c60da5c806c2012",
+    "semantic_support_sha256": "b70dabff7b8622fb3d80e516c07829051a3e0e019b4f36bf6ede498c4c8fa805",
     "support_projection_omits": [
       "source_identity"
     ]
