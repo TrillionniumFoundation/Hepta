@@ -158,12 +158,20 @@ class CurrentCompositionNduProfileSourceTests(unittest.TestCase):
     def test_loaded_original_body_defaults_and_constants_cannot_be_reselected(self):
         captured = current.Capture(ROOT)
         private, verify = current._author_view(captured)
-        with patch.object(original.inventory, "__code__", (lambda *args, **kwargs: []).__code__):
+        old_code = original.inventory.__code__
+        try:
+            original.inventory.__code__ = (lambda *args, **kwargs: []).__code__
             with self.assertRaisesRegex(ValueError, "loaded original author"):
                 verify()
-        with patch.object(original.inventory, "__kwdefaults__", {"profile": current.PROFILE}):
+        finally:
+            original.inventory.__code__ = old_code
+        old_defaults = original.inventory.__kwdefaults__
+        try:
+            original.inventory.__kwdefaults__ = {"profile": current.PROFILE}
             with self.assertRaisesRegex(ValueError, "loaded original author"):
                 verify()
+        finally:
+            original.inventory.__kwdefaults__ = old_defaults
         with patch.object(original, "WORK_BYTES", original.WORK_BYTES + 1):
             with self.assertRaisesRegex(ValueError, "loaded original package constants"):
                 verify()
