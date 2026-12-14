@@ -216,7 +216,10 @@ jobs:
               return value
           head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
           tree = subprocess.check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip()
-          parents = subprocess.check_output(["git", "show", "-s", "--format=%P", "HEAD"], text=True).split()
+          commit_raw = subprocess.check_output(["git", "cat-file", "commit", "HEAD"])
+          assert hashlib.sha1(b"commit " + str(len(commit_raw)).encode() + b"\0" + commit_raw).hexdigest() == head
+          parents = [line[7:].decode("ascii") for line in commit_raw.split(b"\n\n", 1)[0].splitlines()
+                     if line.startswith(b"parent ")]
           assert head == os.environ["VARIANT_SOURCE_REF"]
           assert tree == os.environ["VARIANT_SOURCE_TREE"]
           assert os.environ["VARIANT_COMPOSITION_PARENT"] in parents
