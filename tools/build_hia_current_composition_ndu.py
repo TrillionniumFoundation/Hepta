@@ -237,6 +237,7 @@ def finalize_capture(root, expected_head, before, captured, output, report,
         report["source_unchanged"] = False
         record("source-after", error)
 
+    report["source_modified"] = (not report["source_unchanged"]) if before is not None and after is not None else None
     observations = []
     for path, expected in sorted(captured.items()):
         row = {"path": str(path), "before": pin(expected)}
@@ -377,6 +378,9 @@ def build(source_root, root_receipt, output, expected_head):
             result = source_build._run_captured(program, operation, wire, output, timeout=min(120, remaining()))
             row.update(status="returned", returncode=result.returncode,
                        stdout=retain(result.stdout), stderr=retain(result.stderr))
+            require(result.returncode == 0 and result.stderr == b"" and result.stdout,
+                    "native component call refused at ordinal " + str(row["ordinal"]))
+            remaining()
         except BaseException as error:
             call_error = error
             row.update(status="exception", error=type(error).__name__ + ": " + str(error))
@@ -396,9 +400,6 @@ def build(source_root, root_receipt, output, expected_head):
                 row["save_error"] = type(save_error).__name__ + ": " + str(save_error)
                 if call_error is None:
                     raise
-        require(result.returncode == 0 and result.stderr == b"" and result.stdout,
-                "native component call refused at ordinal " + str(row["ordinal"]))
-        remaining()
         return result
 
     def call(program, operation, wire):
@@ -604,8 +605,7 @@ def build(source_root, root_receipt, output, expected_head):
         report.update(construction_completed=True,
                       independent_constructions=2, independent_normalizer_constructions=3,
                       all_eight_complete_products_equal=True,
-                      original_stage_ndu_rank_unchanged=True, original_stage_ndu_evaluator_unchanged=True,
-                      source_modified=False)
+                      original_stage_ndu_rank_unchanged=True, original_stage_ndu_evaluator_unchanged=True)
     except BaseException as error:
         original_error = error
         report.update(error=type(error).__name__ + ": " + str(error), traceback=traceback.format_exc())

@@ -263,6 +263,7 @@ class CurrentCompositionNduCustodyTests(unittest.TestCase):
                                        None, lambda: None, lambda: saves.append(deepcopy(report)))
         self.assertFalse(report["passed"])
         self.assertFalse(report["source_unchanged"])
+        self.assertTrue(report["source_modified"])
         self.assertEqual(len(saves), 1)
         self.assertFalse(saves[0]["passed"])
 
@@ -294,6 +295,7 @@ class CurrentCompositionNduCustodyTests(unittest.TestCase):
                                    lambda: saves.append(deepcopy(report)))
         self.assertFalse(report["passed"])
         self.assertFalse(report["source_unchanged"])
+        self.assertIsNone(report["source_modified"])
         self.assertFalse(report["postflight"]["source_before_established"])
         self.assertTrue(report["postflight"]["all_original_source_members_attempted"])
         self.assertEqual(len(saves), 1)
@@ -306,6 +308,7 @@ class CurrentCompositionNduCustodyTests(unittest.TestCase):
         self.assertTrue(report["passed"])
         self.assertTrue(report["source_unchanged"])
         self.assertTrue(report["postflight"]["captured_inputs_unchanged"])
+        self.assertFalse(report["source_modified"])
         original = self.root / "a.txt"
         alias = self.base / "hard-link"
         os.link(original, alias)
