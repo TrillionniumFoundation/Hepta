@@ -1,0 +1,637 @@
+{
+  "schema": "hepta.audit.stager-source20-independent-local-acceptance.v1",
+  "status": "SOURCE20_PASS",
+  "accepted_scope": "The exact five-file component and fixed Source20 method, independently executed once in the local Python environment; synthetic Source controls only.",
+  "inputs": {
+    "method": {
+      "bytes": 33586,
+      "git_blob": "0b200ebb18a71a15c2e1827050d5bb231031a2b3",
+      "sha256": "ca2e8e5b31f2a994a612f8020e3d253f52e61dfb9c9f84c26b65fbead7eef481"
+    },
+    "plan": {
+      "bytes": 5118,
+      "git_blob": "36a1be5c29e871ae4ed19ccf3b4e1b44bba516b0",
+      "sha256": "fc336c71d59b4983875507d4801f0b9463493e1bac52487b887c06f6dd6a8577"
+    },
+    "disabled_plan": {
+      "git_blob": "df01199dc07a8bfc80927524b42e72ccf0062b26",
+      "bytes": 5119,
+      "sha256": "399297c7de3a90b7f7ebcb3cc32f463875dee0f3fbfaf89ed596be07c2459375"
+    },
+    "component_tree": "14591c887b733e46adbb4449a169b1c883691361",
+    "component_files": 5,
+    "component_bytes": 237662,
+    "complete_repository_tree": false,
+    "root_method_review": "b665fd5cad84ab9b0e730ca3c87086f17c0ab8e6",
+    "product_component_and_hook_enabled": false
+  },
+  "local_environment": {
+    "python_version": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "python_bytes": 31028464,
+    "python_sha256": "23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5",
+    "python_git_blob": "07612358998088aeb2052c773a6ffbe55ef5a764",
+    "python_mode": "0755",
+    "python_nlink": 1,
+    "platform": "Linux",
+    "sigchld_default": true,
+    "plan_remote_identity_constraint": false,
+    "actual_method_outer_exit_code": 0,
+    "actual_tool_wall_seconds": 0.70633334,
+    "actual_method_elapsed_seconds": 0.7065235299960477
+  },
+  "budgets": {
+    "cleanup_seconds": 3,
+    "per_group_seconds": 30,
+    "per_stream_acceptance_bytes": 4194304,
+    "post_reserve_seconds": 30,
+    "whole_seconds": 120
+  },
+  "acceptance": {
+    "all17_original_hashes": true,
+    "source_stream_hash_join": true,
+    "component_before_after_byte_equal": true,
+    "python_before_after_byte_equal": true,
+    "terminal_marker_join": true,
+    "all20_exact_ids": true,
+    "original_failure_file_absent": true,
+    "actual_outer_exit": 0,
+    "matches": [
+      {
+        "label": "stager-source14",
+        "accepted": 14,
+        "exact_ids": [
+          "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_actual_dynamic_tags_keep_rpath_and_runpath_distinct",
+          "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_complete_copy_retains_bytes_and_clears_only_022",
+          "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_complete_original_elf_is_retained_unmodified",
+          "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_copy_mismatch_and_missing_landmarks_cannot_be_success",
+          "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_dependency_search_outside_prefix_requires_review",
+          "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_external_symlink_dependency_is_refused",
+          "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_file_extent_bound_precedes_copy_body",
+          "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_internal_absolute_symlink_is_rebased_inside_private_prefix",
+          "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_multiple_hard_links_are_refused_before_copy",
+          "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_other_architecture_or_incomplete_elf_is_refused",
+          "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_parser_refusal_preserves_complete_original_and_identity",
+          "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_private_inventory_refuses_group_or_other_writable_file",
+          "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_private_origin_is_static_evidence_not_a_usable_runtime",
+          "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_shared_source_contents_and_modes_remain_unchanged"
+        ],
+        "command_seconds": 0.21445839200168848,
+        "unittest_seconds": 0.017,
+        "cleanup_seconds": 0.050282270000025164,
+        "exit_code": 0
+      },
+      {
+        "label": "wiring-source6",
+        "accepted": 6,
+        "exact_ids": [
+          "__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_activation_requires_an_explicit_separate_pin_before_io",
+          "__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_candidate_output_cannot_approve_prefix_or_mutate_old_evidence",
+          "__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_default_disabled_never_reads_or_imports_candidate",
+          "__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_outer_ledger_counts_ordinary_bytes_and_refuses_total",
+          "__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_partial_failure_recounts_and_preserves_original_exception",
+          "__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_same_deadline_reaches_hook_and_late_return_is_refused"
+        ],
+        "command_seconds": 0.3060907830003998,
+        "unittest_seconds": 0.02,
+        "cleanup_seconds": 0.05023429999710061,
+        "exit_code": 0
+      }
+    ]
+  },
+  "cleanup_scope": "original process group and unreaped leader; not ECHILD or escaped descendants",
+  "provenance_boundaries": {
+    "remote_source20_status": "UNKNOWN",
+    "remote_recovery_receipt": "5e9df4dec6a8630d8dd8b60764020b46860531ef",
+    "remote_history_recovered": false,
+    "remote_prior_count": null,
+    "separate_local_run_not_remote_replay": true,
+    "prior_c507_component_source14_repeated": false,
+    "original_81_ELFs_read": 0,
+    "original_81_ELFs_transformed": 0,
+    "copied_runtime_executed": false,
+    "native_execution": false,
+    "qualification": false,
+    "runtime_usable": false,
+    "approved_environment": null,
+    "full_runtime_repository_qualification": false
+  },
+  "original_record_count": 17,
+  "exact_original_records": 7,
+  "explicit_projections": 10,
+  "records": [
+    {
+      "path": "preparation-start.json",
+      "representation": "explicit_public_projection",
+      "original": {
+        "bytes": 704,
+        "git_blob": "b99489fe906798bbc5b84d87774690e88dcbe120",
+        "sha256": "f410f9f862e97cc9814f832cfbe680f74127c9a4a5f2470e7d9c22972e277656"
+      },
+      "published": {
+        "bytes": 637,
+        "sha256": "653f71e438fa46f00ca8262022bf8f4553aaae682d37a7dc1fad422d8824dcf3",
+        "git_blob": "4effc15dec95b62a0be8a57aea12a4174cfb02c7"
+      },
+      "redacted_fields": [
+        "$.python_executable"
+      ],
+      "projection_note": "Absolute/private paths, process and filesystem identities are omitted. Original bytes remain private and are identified separately.",
+      "text": "{\n  \"SIGCHLD_default\": true,\n  \"mode\": 33261,\n  \"native\": false,\n  \"nlink\": 1,\n  \"original_81_read\": false,\n  \"platform\": \"linux\",\n  \"python_bytes\": 31028464,\n  \"python_executable\": \"<private>\",\n  \"python_git_blob\": \"07612358998088aeb2052c773a6ffbe55ef5a764\",\n  \"python_sha256\": \"23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5\",\n  \"python_version\": \"3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]\",\n  \"remote_original_intent_status\": \"UNKNOWN_UNCHANGED\",\n  \"same_plan_has_no_remote_host_or_python_pin\": true,\n  \"schema\": \"private.source20.local-independent-preparation.v1\",\n  \"status\": \"PREPARING_NOT_STARTED\"\n}\n"
+    },
+    {
+      "path": "preparation-complete.json",
+      "representation": "explicit_public_projection",
+      "original": {
+        "bytes": 9515,
+        "git_blob": "b94be6b31123743f6640329616fd83b123e0d156",
+        "sha256": "dbec57b52698258d49d5c2939f2468b3b8c706dfdc2575098d3caa68cffdee11"
+      },
+      "published": {
+        "bytes": 9575,
+        "sha256": "f81780e842316192c8f1df8accb61719770b26353f84aa0c28146283e3aa3a41",
+        "git_blob": "cae2539620e9f70ada82de9370121972ae03c5ac"
+      },
+      "redacted_fields": [
+        "$.component_after..github/scripts/hia_private_python_runpath_a6095.py.stat.st_ctime_ns",
+        "$.component_after..github/scripts/hia_private_python_runpath_a6095.py.stat.st_dev",
+        "$.component_after..github/scripts/hia_private_python_runpath_a6095.py.stat.st_gid",
+        "$.component_after..github/scripts/hia_private_python_runpath_a6095.py.stat.st_ino",
+        "$.component_after..github/scripts/hia_private_python_runpath_a6095.py.stat.st_mtime_ns",
+        "$.component_after..github/scripts/hia_private_python_runpath_a6095.py.stat.st_uid",
+        "$.component_after..github/scripts/hia_private_python_runpath_a6095_index.json.stat.st_ctime_ns",
+        "$.component_after..github/scripts/hia_private_python_runpath_a6095_index.json.stat.st_dev",
+        "$.component_after..github/scripts/hia_private_python_runpath_a6095_index.json.stat.st_gid",
+        "$.component_after..github/scripts/hia_private_python_runpath_a6095_index.json.stat.st_ino",
+        "$.component_after..github/scripts/hia_private_python_runpath_a6095_index.json.stat.st_mtime_ns",
+        "$.component_after..github/scripts/hia_private_python_runpath_a6095_index.json.stat.st_uid",
+        "$.component_after..github/scripts/hia_stage_private_python_a6095.py.stat.st_ctime_ns",
+        "$.component_after..github/scripts/hia_stage_private_python_a6095.py.stat.st_dev",
+        "$.component_after..github/scripts/hia_stage_private_python_a6095.py.stat.st_gid",
+        "$.component_after..github/scripts/hia_stage_private_python_a6095.py.stat.st_ino",
+        "$.component_after..github/scripts/hia_stage_private_python_a6095.py.stat.st_mtime_ns",
+        "$.component_after..github/scripts/hia_stage_private_python_a6095.py.stat.st_uid",
+        "$.component_after..github/scripts/test_hia_private_python_runpath_a6095.py.stat.st_ctime_ns",
+        "$.component_after..github/scripts/test_hia_private_python_runpath_a6095.py.stat.st_dev",
+        "$.component_after..github/scripts/test_hia_private_python_runpath_a6095.py.stat.st_gid",
+        "$.component_after..github/scripts/test_hia_private_python_runpath_a6095.py.stat.st_ino",
+        "$.component_after..github/scripts/test_hia_private_python_runpath_a6095.py.stat.st_mtime_ns",
+        "$.component_after..github/scripts/test_hia_private_python_runpath_a6095.py.stat.st_uid",
+        "$.component_after..github/workflows/hia-resource-v2-environment-a6095.yml.stat.st_ctime_ns",
+        "$.component_after..github/workflows/hia-resource-v2-environment-a6095.yml.stat.st_dev",
+        "$.component_after..github/workflows/hia-resource-v2-environment-a6095.yml.stat.st_gid",
+        "$.component_after..github/workflows/hia-resource-v2-environment-a6095.yml.stat.st_ino",
+        "$.component_after..github/workflows/hia-resource-v2-environment-a6095.yml.stat.st_mtime_ns",
+        "$.component_after..github/workflows/hia-resource-v2-environment-a6095.yml.stat.st_uid",
+        "$.component_before..github/scripts/hia_private_python_runpath_a6095.py.stat.st_ctime_ns",
+        "$.component_before..github/scripts/hia_private_python_runpath_a6095.py.stat.st_dev",
+        "$.component_before..github/scripts/hia_private_python_runpath_a6095.py.stat.st_gid",
+        "$.component_before..github/scripts/hia_private_python_runpath_a6095.py.stat.st_ino",
+        "$.component_before..github/scripts/hia_private_python_runpath_a6095.py.stat.st_mtime_ns",
+        "$.component_before..github/scripts/hia_private_python_runpath_a6095.py.stat.st_uid",
+        "$.component_before..github/scripts/hia_private_python_runpath_a6095_index.json.stat.st_ctime_ns",
+        "$.component_before..github/scripts/hia_private_python_runpath_a6095_index.json.stat.st_dev",
+        "$.component_before..github/scripts/hia_private_python_runpath_a6095_index.json.stat.st_gid",
+        "$.component_before..github/scripts/hia_private_python_runpath_a6095_index.json.stat.st_ino",
+        "$.component_before..github/scripts/hia_private_python_runpath_a6095_index.json.stat.st_mtime_ns",
+        "$.component_before..github/scripts/hia_private_python_runpath_a6095_index.json.stat.st_uid",
+        "$.component_before..github/scripts/hia_stage_private_python_a6095.py.stat.st_ctime_ns",
+        "$.component_before..github/scripts/hia_stage_private_python_a6095.py.stat.st_dev",
+        "$.component_before..github/scripts/hia_stage_private_python_a6095.py.stat.st_gid",
+        "$.component_before..github/scripts/hia_stage_private_python_a6095.py.stat.st_ino",
+        "$.component_before..github/scripts/hia_stage_private_python_a6095.py.stat.st_mtime_ns",
+        "$.component_before..github/scripts/hia_stage_private_python_a6095.py.stat.st_uid",
+        "$.component_before..github/scripts/test_hia_private_python_runpath_a6095.py.stat.st_ctime_ns",
+        "$.component_before..github/scripts/test_hia_private_python_runpath_a6095.py.stat.st_dev",
+        "$.component_before..github/scripts/test_hia_private_python_runpath_a6095.py.stat.st_gid",
+        "$.component_before..github/scripts/test_hia_private_python_runpath_a6095.py.stat.st_ino",
+        "$.component_before..github/scripts/test_hia_private_python_runpath_a6095.py.stat.st_mtime_ns",
+        "$.component_before..github/scripts/test_hia_private_python_runpath_a6095.py.stat.st_uid",
+        "$.component_before..github/workflows/hia-resource-v2-environment-a6095.yml.stat.st_ctime_ns",
+        "$.component_before..github/workflows/hia-resource-v2-environment-a6095.yml.stat.st_dev",
+        "$.component_before..github/workflows/hia-resource-v2-environment-a6095.yml.stat.st_gid",
+        "$.component_before..github/workflows/hia-resource-v2-environment-a6095.yml.stat.st_ino",
+        "$.component_before..github/workflows/hia-resource-v2-environment-a6095.yml.stat.st_mtime_ns",
+        "$.component_before..github/workflows/hia-resource-v2-environment-a6095.yml.stat.st_uid",
+        "$.python.stat.st_ctime_ns",
+        "$.python.stat.st_dev",
+        "$.python.stat.st_gid",
+        "$.python.stat.st_ino",
+        "$.python.stat.st_mtime_ns",
+        "$.python.stat.st_uid",
+        "$.python_executable"
+      ],
+      "projection_note": "Absolute/private paths, process and filesystem identities are omitted. Original bytes remain private and are identified separately.",
+      "text": "{\n  \"AST_files\": 4,\n  \"Source20_started\": false,\n  \"component_after\": {\n    \".github/scripts/hia_private_python_runpath_a6095.py\": {\n      \"pin\": {\n        \"bytes\": 30493,\n        \"git_blob\": \"632c7e2ce6a1a6e5cf9318d2f468b6250529e207\",\n        \"sha256\": \"487f33299aada8de30f2c715f7ca7dfc15b37bc64e00c314927d51a476e2434e\"\n      },\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 30493,\n        \"st_uid\": \"<private>\"\n      }\n    },\n    \".github/scripts/hia_private_python_runpath_a6095_index.json\": {\n      \"pin\": {\n        \"bytes\": 114469,\n        \"git_blob\": \"1fb93a673ce5653d6f70f19b49181ad816606275\",\n        \"sha256\": \"e2b553bebd270375d9e85e82dcaa70db3834c3461f4d14e4c2763d81aae4bf74\"\n      },\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 114469,\n        \"st_uid\": \"<private>\"\n      }\n    },\n    \".github/scripts/hia_stage_private_python_a6095.py\": {\n      \"pin\": {\n        \"bytes\": 67714,\n        \"git_blob\": \"5873a500148d4c81c38112ad1de8072088297275\",\n        \"sha256\": \"acfcc6869752eee09f8d6d839f897861c3fd54005d70013a9bc65570a7a906e6\"\n      },\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 67714,\n        \"st_uid\": \"<private>\"\n      }\n    },\n    \".github/scripts/test_hia_private_python_runpath_a6095.py\": {\n      \"pin\": {\n        \"bytes\": 16673,\n        \"git_blob\": \"fe1217680c735e9b529901f33a69f7e0a62abde1\",\n        \"sha256\": \"23c6dd0594268c8aeb9771f83ba0c5328b9cc5fd4f6cb091298321795a4c306a\"\n      },\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 16673,\n        \"st_uid\": \"<private>\"\n      }\n    },\n    \".github/workflows/hia-resource-v2-environment-a6095.yml\": {\n      \"pin\": {\n        \"bytes\": 8313,\n        \"git_blob\": \"53031bcde02d94a8ff239e5541cee6e86994eafb\",\n        \"sha256\": \"f5f246238eb70b1681c9d580e872faae42c080c836648d673cf1b3dba4a7eaa3\"\n      },\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 8313,\n        \"st_uid\": \"<private>\"\n      }\n    }\n  },\n  \"component_before\": {\n    \".github/scripts/hia_private_python_runpath_a6095.py\": {\n      \"pin\": {\n        \"bytes\": 30493,\n        \"git_blob\": \"632c7e2ce6a1a6e5cf9318d2f468b6250529e207\",\n        \"sha256\": \"487f33299aada8de30f2c715f7ca7dfc15b37bc64e00c314927d51a476e2434e\"\n      },\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 30493,\n        \"st_uid\": \"<private>\"\n      }\n    },\n    \".github/scripts/hia_private_python_runpath_a6095_index.json\": {\n      \"pin\": {\n        \"bytes\": 114469,\n        \"git_blob\": \"1fb93a673ce5653d6f70f19b49181ad816606275\",\n        \"sha256\": \"e2b553bebd270375d9e85e82dcaa70db3834c3461f4d14e4c2763d81aae4bf74\"\n      },\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 114469,\n        \"st_uid\": \"<private>\"\n      }\n    },\n    \".github/scripts/hia_stage_private_python_a6095.py\": {\n      \"pin\": {\n        \"bytes\": 67714,\n        \"git_blob\": \"5873a500148d4c81c38112ad1de8072088297275\",\n        \"sha256\": \"acfcc6869752eee09f8d6d839f897861c3fd54005d70013a9bc65570a7a906e6\"\n      },\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 67714,\n        \"st_uid\": \"<private>\"\n      }\n    },\n    \".github/scripts/test_hia_private_python_runpath_a6095.py\": {\n      \"pin\": {\n        \"bytes\": 16673,\n        \"git_blob\": \"fe1217680c735e9b529901f33a69f7e0a62abde1\",\n        \"sha256\": \"23c6dd0594268c8aeb9771f83ba0c5328b9cc5fd4f6cb091298321795a4c306a\"\n      },\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 16673,\n        \"st_uid\": \"<private>\"\n      }\n    },\n    \".github/workflows/hia-resource-v2-environment-a6095.yml\": {\n      \"pin\": {\n        \"bytes\": 8313,\n        \"git_blob\": \"53031bcde02d94a8ff239e5541cee6e86994eafb\",\n        \"sha256\": \"f5f246238eb70b1681c9d580e872faae42c080c836648d673cf1b3dba4a7eaa3\"\n      },\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 8313,\n        \"st_uid\": \"<private>\"\n      }\n    }\n  },\n  \"component_equal\": true,\n  \"elapsed_seconds\": 0.1630922750046011,\n  \"method\": {\n    \"bytes\": 33586,\n    \"git_blob\": \"0b200ebb18a71a15c2e1827050d5bb231031a2b3\",\n    \"sha256\": \"ca2e8e5b31f2a994a612f8020e3d253f52e61dfb9c9f84c26b65fbead7eef481\"\n  },\n  \"native_executed\": false,\n  \"original_81_read\": 0,\n  \"plan\": {\n    \"bytes\": 5118,\n    \"git_blob\": \"36a1be5c29e871ae4ed19ccf3b4e1b44bba516b0\",\n    \"sha256\": \"fc336c71d59b4983875507d4801f0b9463493e1bac52487b887c06f6dd6a8577\"\n  },\n  \"production_component_enabled\": false,\n  \"production_hook_enabled\": false,\n  \"python\": {\n    \"pin\": {\n      \"bytes\": 31028464,\n      \"git_blob\": \"07612358998088aeb2052c773a6ffbe55ef5a764\",\n      \"sha256\": \"23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5\"\n    },\n    \"stat\": {\n      \"st_ctime_ns\": \"<private>\",\n      \"st_dev\": \"<private>\",\n      \"st_gid\": \"<private>\",\n      \"st_ino\": \"<private>\",\n      \"st_mode\": 33261,\n      \"st_mtime_ns\": \"<private>\",\n      \"st_nlink\": 1,\n      \"st_size\": 31028464,\n      \"st_uid\": \"<private>\"\n    }\n  },\n  \"python_executable\": \"<private>\",\n  \"python_version\": \"3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]\",\n  \"remote_original_status\": \"UNKNOWN_UNCHANGED\",\n  \"schema\": \"hepta.audit.source20-local-independent-preparation.v1\",\n  \"source20_definition_count\": 20,\n  \"source20_ids\": [\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_actual_dynamic_tags_keep_rpath_and_runpath_distinct\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_complete_copy_retains_bytes_and_clears_only_022\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_complete_original_elf_is_retained_unmodified\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_copy_mismatch_and_missing_landmarks_cannot_be_success\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_dependency_search_outside_prefix_requires_review\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_external_symlink_dependency_is_refused\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_file_extent_bound_precedes_copy_body\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_internal_absolute_symlink_is_rebased_inside_private_prefix\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_multiple_hard_links_are_refused_before_copy\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_other_architecture_or_incomplete_elf_is_refused\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_parser_refusal_preserves_complete_original_and_identity\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_private_inventory_refuses_group_or_other_writable_file\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_private_origin_is_static_evidence_not_a_usable_runtime\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_shared_source_contents_and_modes_remain_unchanged\",\n    \"__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_activation_requires_an_explicit_separate_pin_before_io\",\n    \"__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_candidate_output_cannot_approve_prefix_or_mutate_old_evidence\",\n    \"__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_default_disabled_never_reads_or_imports_candidate\",\n    \"__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_outer_ledger_counts_ordinary_bytes_and_refuses_total\",\n    \"__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_partial_failure_recounts_and_preserves_original_exception\",\n    \"__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_same_deadline_reaches_hook_and_late_return_is_refused\"\n  ],\n  \"status\": \"PREPARATION_AST_PASS\"\n}\n"
+    },
+    {
+      "path": "launch-request.json",
+      "representation": "explicit_public_projection",
+      "original": {
+        "bytes": 1409,
+        "git_blob": "81ec6158568fac17ffddd75b492872b855694926",
+        "sha256": "9b83c975539ff0ed9e2d2f009c31961eec47904055a7e6d97ca1ab18c900f3b1"
+      },
+      "published": {
+        "bytes": 900,
+        "sha256": "a6457b9f776cb9be1a24ff05567ea7f188ce21a9f3b96117b98e71e3347a6c57",
+        "git_blob": "308a08520558c16dd5671586868e55220fc1832f"
+      },
+      "redacted_fields": [
+        "$.executable",
+        "$.args[2]",
+        "$.args[4]",
+        "$.args[8]",
+        "$.args[10]",
+        "$.cwd",
+        "$.stdout",
+        "$.stderr"
+      ],
+      "projection_note": "Absolute/private paths, process and filesystem identities are omitted. Original bytes remain private and are identified separately.",
+      "text": "{\n  \"schema\": \"private.source20.separate-local-authorized-launch.v1\",\n  \"executable\": \"<private>\",\n  \"args\": [\n    \"-I\",\n    \"-B\",\n    \"<private>\",\n    \"--plan\",\n    \"<private>\",\n    \"--plan-sha256\",\n    \"fc336c71d59b4983875507d4801f0b9463493e1bac52487b887c06f6dd6a8577\",\n    \"--component-root\",\n    \"<private>\",\n    \"--evidence\",\n    \"<private>\"\n  ],\n  \"cwd\": \"<private>\",\n  \"stdout\": \"<private>\",\n  \"stderr\": \"<private>\",\n  \"method\": \"0b200ebb18a71a15c2e1827050d5bb231031a2b3\",\n  \"active_plan\": \"36a1be5c29e871ae4ed19ccf3b4e1b44bba516b0\",\n  \"component_tree\": \"14591c887b733e46adbb4449a169b1c883691361\",\n  \"Root_explicit_separate_local_validation\": true,\n  \"not_remote_replay\": true,\n  \"remote_original_status\": \"UNKNOWN_UNCHANGED\",\n  \"whole_seconds\": 120,\n  \"per_group_seconds\": 30,\n  \"cleanup_seconds\": 3,\n  \"post_seconds\": 30,\n  \"per_stream_bytes\": 4194304,\n  \"Source20_launch_count_before\": 0\n}\n"
+    },
+    {
+      "path": "outer.stdout",
+      "representation": "exact_original_bytes",
+      "original": {
+        "bytes": 299,
+        "git_blob": "4af1a534a554e221678a108bfaf670f60645a8c7",
+        "sha256": "a6c7fc46e0d1f1fe7ac413a3290c1bb3044efcad0a82cd1067dcd70f022acf0e"
+      },
+      "published": {
+        "bytes": 299,
+        "git_blob": "4af1a534a554e221678a108bfaf670f60645a8c7",
+        "sha256": "a6c7fc46e0d1f1fe7ac413a3290c1bb3044efcad0a82cd1067dcd70f022acf0e"
+      },
+      "redacted_fields": [],
+      "text": "{\"expected_source_tests\": 20, \"native_execution\": false, \"qualification\": false, \"result\": {\"bytes\": 17448, \"git_blob\": \"8a56d9d50db4ffa32a833e700ffc94e4fd256228\", \"sha256\": \"95f1c5e2cf97489e393f9b8f15be9d8699791f5c497b1117d22187228b12704d\"}, \"source_tests_accepted\": 20, \"status\": \"SOURCE20_PASS\"}\n"
+    },
+    {
+      "path": "outer.stderr",
+      "representation": "exact_original_bytes",
+      "original": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "published": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "redacted_fields": [],
+      "text": ""
+    },
+    {
+      "path": "evidence/runner-identity.json",
+      "representation": "exact_original_bytes",
+      "original": {
+        "bytes": 3767,
+        "git_blob": "071670b1b603025d783d06ff3fc13dec9040034e",
+        "sha256": "e670f362f84a570742e6d4ecc4f4514e3a6f5635c606ce21c77d3ce89fcc14bb"
+      },
+      "published": {
+        "bytes": 3767,
+        "sha256": "e670f362f84a570742e6d4ecc4f4514e3a6f5635c606ce21c77d3ce89fcc14bb",
+        "git_blob": "071670b1b603025d783d06ff3fc13dec9040034e"
+      },
+      "redacted_fields": [],
+      "text": "{\n  \"component_files\": [\n    {\n      \"bytes\": 67714,\n      \"git_blob\": \"5873a500148d4c81c38112ad1de8072088297275\",\n      \"mode\": \"100644\",\n      \"path\": \".github/scripts/hia_stage_private_python_a6095.py\",\n      \"sha256\": \"acfcc6869752eee09f8d6d839f897861c3fd54005d70013a9bc65570a7a906e6\"\n    },\n    {\n      \"bytes\": 8313,\n      \"git_blob\": \"53031bcde02d94a8ff239e5541cee6e86994eafb\",\n      \"mode\": \"100644\",\n      \"path\": \".github/workflows/hia-resource-v2-environment-a6095.yml\",\n      \"sha256\": \"f5f246238eb70b1681c9d580e872faae42c080c836648d673cf1b3dba4a7eaa3\"\n    },\n    {\n      \"bytes\": 30493,\n      \"git_blob\": \"632c7e2ce6a1a6e5cf9318d2f468b6250529e207\",\n      \"mode\": \"100644\",\n      \"path\": \".github/scripts/hia_private_python_runpath_a6095.py\",\n      \"sha256\": \"487f33299aada8de30f2c715f7ca7dfc15b37bc64e00c314927d51a476e2434e\"\n    },\n    {\n      \"bytes\": 114469,\n      \"git_blob\": \"1fb93a673ce5653d6f70f19b49181ad816606275\",\n      \"mode\": \"100644\",\n      \"path\": \".github/scripts/hia_private_python_runpath_a6095_index.json\",\n      \"sha256\": \"e2b553bebd270375d9e85e82dcaa70db3834c3461f4d14e4c2763d81aae4bf74\"\n    },\n    {\n      \"bytes\": 16673,\n      \"git_blob\": \"fe1217680c735e9b529901f33a69f7e0a62abde1\",\n      \"mode\": \"100644\",\n      \"path\": \".github/scripts/test_hia_private_python_runpath_a6095.py\",\n      \"sha256\": \"23c6dd0594268c8aeb9771f83ba0c5328b9cc5fd4f6cb091298321795a4c306a\"\n    }\n  ],\n  \"method\": {\n    \"bytes\": 33586,\n    \"git_blob\": \"0b200ebb18a71a15c2e1827050d5bb231031a2b3\",\n    \"sha256\": \"ca2e8e5b31f2a994a612f8020e3d253f52e61dfb9c9f84c26b65fbead7eef481\"\n  },\n  \"plan\": {\n    \"bytes\": 5118,\n    \"git_blob\": \"36a1be5c29e871ae4ed19ccf3b4e1b44bba516b0\",\n    \"sha256\": \"fc336c71d59b4983875507d4801f0b9463493e1bac52487b887c06f6dd6a8577\"\n  },\n  \"source_groups\": [\n    {\n      \"argument\": \"--source-controls\",\n      \"class_name\": \"__main__.source_controls.<locals>.PrivatePythonSourceTests\",\n      \"count\": 14,\n      \"label\": \"stager-source14\",\n      \"methods\": [\n        \"test_complete_copy_retains_bytes_and_clears_only_022\",\n        \"test_shared_source_contents_and_modes_remain_unchanged\",\n        \"test_internal_absolute_symlink_is_rebased_inside_private_prefix\",\n        \"test_external_symlink_dependency_is_refused\",\n        \"test_multiple_hard_links_are_refused_before_copy\",\n        \"test_private_inventory_refuses_group_or_other_writable_file\",\n        \"test_file_extent_bound_precedes_copy_body\",\n        \"test_actual_dynamic_tags_keep_rpath_and_runpath_distinct\",\n        \"test_private_origin_is_static_evidence_not_a_usable_runtime\",\n        \"test_dependency_search_outside_prefix_requires_review\",\n        \"test_complete_original_elf_is_retained_unmodified\",\n        \"test_parser_refusal_preserves_complete_original_and_identity\",\n        \"test_other_architecture_or_incomplete_elf_is_refused\",\n        \"test_copy_mismatch_and_missing_landmarks_cannot_be_success\"\n      ],\n      \"schema\": \"hepta.audit.private-python-staging-source.v1\"\n    },\n    {\n      \"argument\": \"--wiring-source-controls\",\n      \"class_name\": \"__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests\",\n      \"count\": 6,\n      \"label\": \"wiring-source6\",\n      \"methods\": [\n        \"test_default_disabled_never_reads_or_imports_candidate\",\n        \"test_activation_requires_an_explicit_separate_pin_before_io\",\n        \"test_same_deadline_reaches_hook_and_late_return_is_refused\",\n        \"test_candidate_output_cannot_approve_prefix_or_mutate_old_evidence\",\n        \"test_outer_ledger_counts_ordinary_bytes_and_refuses_total\",\n        \"test_partial_failure_recounts_and_preserves_original_exception\"\n      ],\n      \"schema\": \"hepta.audit.runpath-stager-wiring-source.v1\"\n    }\n  ],\n  \"supervisor_origin\": \"b28665cdbfe9400d584bc2542b9452a42ad9ec29\"\n}\n"
+    },
+    {
+      "path": "evidence/component-before.json",
+      "representation": "explicit_public_projection",
+      "original": {
+        "bytes": 4030,
+        "git_blob": "6b76437520011c3297c22dd65e68e4da9c250ecf",
+        "sha256": "69e7742fe16a3d8b3d6c6d548b4e1156c30087d1cbc7c9ae74e51db0584f79d3"
+      },
+      "published": {
+        "bytes": 4147,
+        "sha256": "f6543e6d1391db9dfa4b00955a34aabab6c0c3d653523bf52bc69c1fbd278c5c",
+        "git_blob": "a7b1faaf67adedd220418257005b8a9ff28525b3"
+      },
+      "redacted_fields": [
+        "$.directories...st_ctime_ns",
+        "$.directories...st_dev",
+        "$.directories...st_gid",
+        "$.directories...st_ino",
+        "$.directories...st_mtime_ns",
+        "$.directories...st_uid",
+        "$.directories..github.st_ctime_ns",
+        "$.directories..github.st_dev",
+        "$.directories..github.st_gid",
+        "$.directories..github.st_ino",
+        "$.directories..github.st_mtime_ns",
+        "$.directories..github.st_uid",
+        "$.directories..github/scripts.st_ctime_ns",
+        "$.directories..github/scripts.st_dev",
+        "$.directories..github/scripts.st_gid",
+        "$.directories..github/scripts.st_ino",
+        "$.directories..github/scripts.st_mtime_ns",
+        "$.directories..github/scripts.st_uid",
+        "$.directories..github/workflows.st_ctime_ns",
+        "$.directories..github/workflows.st_dev",
+        "$.directories..github/workflows.st_gid",
+        "$.directories..github/workflows.st_ino",
+        "$.directories..github/workflows.st_mtime_ns",
+        "$.directories..github/workflows.st_uid",
+        "$.files[0].stat.st_ctime_ns",
+        "$.files[0].stat.st_dev",
+        "$.files[0].stat.st_gid",
+        "$.files[0].stat.st_ino",
+        "$.files[0].stat.st_mtime_ns",
+        "$.files[0].stat.st_uid",
+        "$.files[1].stat.st_ctime_ns",
+        "$.files[1].stat.st_dev",
+        "$.files[1].stat.st_gid",
+        "$.files[1].stat.st_ino",
+        "$.files[1].stat.st_mtime_ns",
+        "$.files[1].stat.st_uid",
+        "$.files[2].stat.st_ctime_ns",
+        "$.files[2].stat.st_dev",
+        "$.files[2].stat.st_gid",
+        "$.files[2].stat.st_ino",
+        "$.files[2].stat.st_mtime_ns",
+        "$.files[2].stat.st_uid",
+        "$.files[3].stat.st_ctime_ns",
+        "$.files[3].stat.st_dev",
+        "$.files[3].stat.st_gid",
+        "$.files[3].stat.st_ino",
+        "$.files[3].stat.st_mtime_ns",
+        "$.files[3].stat.st_uid",
+        "$.files[4].stat.st_ctime_ns",
+        "$.files[4].stat.st_dev",
+        "$.files[4].stat.st_gid",
+        "$.files[4].stat.st_ino",
+        "$.files[4].stat.st_mtime_ns",
+        "$.files[4].stat.st_uid"
+      ],
+      "projection_note": "Absolute/private paths, process and filesystem identities are omitted. Original bytes remain private and are identified separately.",
+      "text": "{\n  \"complete_repository_tree\": null,\n  \"component_tree\": \"14591c887b733e46adbb4449a169b1c883691361\",\n  \"directories\": {\n    \".\": {\n      \"st_ctime_ns\": \"<private>\",\n      \"st_dev\": \"<private>\",\n      \"st_gid\": \"<private>\",\n      \"st_ino\": \"<private>\",\n      \"st_mode\": 16832,\n      \"st_mtime_ns\": \"<private>\",\n      \"st_nlink\": 3,\n      \"st_size\": 60,\n      \"st_uid\": \"<private>\"\n    },\n    \".github\": {\n      \"st_ctime_ns\": \"<private>\",\n      \"st_dev\": \"<private>\",\n      \"st_gid\": \"<private>\",\n      \"st_ino\": \"<private>\",\n      \"st_mode\": 16877,\n      \"st_mtime_ns\": \"<private>\",\n      \"st_nlink\": 4,\n      \"st_size\": 80,\n      \"st_uid\": \"<private>\"\n    },\n    \".github/scripts\": {\n      \"st_ctime_ns\": \"<private>\",\n      \"st_dev\": \"<private>\",\n      \"st_gid\": \"<private>\",\n      \"st_ino\": \"<private>\",\n      \"st_mode\": 16832,\n      \"st_mtime_ns\": \"<private>\",\n      \"st_nlink\": 2,\n      \"st_size\": 120,\n      \"st_uid\": \"<private>\"\n    },\n    \".github/workflows\": {\n      \"st_ctime_ns\": \"<private>\",\n      \"st_dev\": \"<private>\",\n      \"st_gid\": \"<private>\",\n      \"st_ino\": \"<private>\",\n      \"st_mode\": 16832,\n      \"st_mtime_ns\": \"<private>\",\n      \"st_nlink\": 2,\n      \"st_size\": 60,\n      \"st_uid\": \"<private>\"\n    }\n  },\n  \"file_count\": 5,\n  \"files\": [\n    {\n      \"bytes\": 67714,\n      \"git_blob\": \"5873a500148d4c81c38112ad1de8072088297275\",\n      \"mode\": \"100644\",\n      \"path\": \".github/scripts/hia_stage_private_python_a6095.py\",\n      \"sha256\": \"acfcc6869752eee09f8d6d839f897861c3fd54005d70013a9bc65570a7a906e6\",\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 67714,\n        \"st_uid\": \"<private>\"\n      }\n    },\n    {\n      \"bytes\": 8313,\n      \"git_blob\": \"53031bcde02d94a8ff239e5541cee6e86994eafb\",\n      \"mode\": \"100644\",\n      \"path\": \".github/workflows/hia-resource-v2-environment-a6095.yml\",\n      \"sha256\": \"f5f246238eb70b1681c9d580e872faae42c080c836648d673cf1b3dba4a7eaa3\",\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 8313,\n        \"st_uid\": \"<private>\"\n      }\n    },\n    {\n      \"bytes\": 30493,\n      \"git_blob\": \"632c7e2ce6a1a6e5cf9318d2f468b6250529e207\",\n      \"mode\": \"100644\",\n      \"path\": \".github/scripts/hia_private_python_runpath_a6095.py\",\n      \"sha256\": \"487f33299aada8de30f2c715f7ca7dfc15b37bc64e00c314927d51a476e2434e\",\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 30493,\n        \"st_uid\": \"<private>\"\n      }\n    },\n    {\n      \"bytes\": 114469,\n      \"git_blob\": \"1fb93a673ce5653d6f70f19b49181ad816606275\",\n      \"mode\": \"100644\",\n      \"path\": \".github/scripts/hia_private_python_runpath_a6095_index.json\",\n      \"sha256\": \"e2b553bebd270375d9e85e82dcaa70db3834c3461f4d14e4c2763d81aae4bf74\",\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 114469,\n        \"st_uid\": \"<private>\"\n      }\n    },\n    {\n      \"bytes\": 16673,\n      \"git_blob\": \"fe1217680c735e9b529901f33a69f7e0a62abde1\",\n      \"mode\": \"100644\",\n      \"path\": \".github/scripts/test_hia_private_python_runpath_a6095.py\",\n      \"sha256\": \"23c6dd0594268c8aeb9771f83ba0c5328b9cc5fd4f6cb091298321795a4c306a\",\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 16673,\n        \"st_uid\": \"<private>\"\n      }\n    }\n  ],\n  \"total_bytes\": 237662\n}\n"
+    },
+    {
+      "path": "evidence/component-after.json",
+      "representation": "explicit_public_projection",
+      "original": {
+        "bytes": 4030,
+        "git_blob": "6b76437520011c3297c22dd65e68e4da9c250ecf",
+        "sha256": "69e7742fe16a3d8b3d6c6d548b4e1156c30087d1cbc7c9ae74e51db0584f79d3"
+      },
+      "published": {
+        "bytes": 4147,
+        "sha256": "f6543e6d1391db9dfa4b00955a34aabab6c0c3d653523bf52bc69c1fbd278c5c",
+        "git_blob": "a7b1faaf67adedd220418257005b8a9ff28525b3"
+      },
+      "redacted_fields": [
+        "$.directories...st_ctime_ns",
+        "$.directories...st_dev",
+        "$.directories...st_gid",
+        "$.directories...st_ino",
+        "$.directories...st_mtime_ns",
+        "$.directories...st_uid",
+        "$.directories..github.st_ctime_ns",
+        "$.directories..github.st_dev",
+        "$.directories..github.st_gid",
+        "$.directories..github.st_ino",
+        "$.directories..github.st_mtime_ns",
+        "$.directories..github.st_uid",
+        "$.directories..github/scripts.st_ctime_ns",
+        "$.directories..github/scripts.st_dev",
+        "$.directories..github/scripts.st_gid",
+        "$.directories..github/scripts.st_ino",
+        "$.directories..github/scripts.st_mtime_ns",
+        "$.directories..github/scripts.st_uid",
+        "$.directories..github/workflows.st_ctime_ns",
+        "$.directories..github/workflows.st_dev",
+        "$.directories..github/workflows.st_gid",
+        "$.directories..github/workflows.st_ino",
+        "$.directories..github/workflows.st_mtime_ns",
+        "$.directories..github/workflows.st_uid",
+        "$.files[0].stat.st_ctime_ns",
+        "$.files[0].stat.st_dev",
+        "$.files[0].stat.st_gid",
+        "$.files[0].stat.st_ino",
+        "$.files[0].stat.st_mtime_ns",
+        "$.files[0].stat.st_uid",
+        "$.files[1].stat.st_ctime_ns",
+        "$.files[1].stat.st_dev",
+        "$.files[1].stat.st_gid",
+        "$.files[1].stat.st_ino",
+        "$.files[1].stat.st_mtime_ns",
+        "$.files[1].stat.st_uid",
+        "$.files[2].stat.st_ctime_ns",
+        "$.files[2].stat.st_dev",
+        "$.files[2].stat.st_gid",
+        "$.files[2].stat.st_ino",
+        "$.files[2].stat.st_mtime_ns",
+        "$.files[2].stat.st_uid",
+        "$.files[3].stat.st_ctime_ns",
+        "$.files[3].stat.st_dev",
+        "$.files[3].stat.st_gid",
+        "$.files[3].stat.st_ino",
+        "$.files[3].stat.st_mtime_ns",
+        "$.files[3].stat.st_uid",
+        "$.files[4].stat.st_ctime_ns",
+        "$.files[4].stat.st_dev",
+        "$.files[4].stat.st_gid",
+        "$.files[4].stat.st_ino",
+        "$.files[4].stat.st_mtime_ns",
+        "$.files[4].stat.st_uid"
+      ],
+      "projection_note": "Absolute/private paths, process and filesystem identities are omitted. Original bytes remain private and are identified separately.",
+      "text": "{\n  \"complete_repository_tree\": null,\n  \"component_tree\": \"14591c887b733e46adbb4449a169b1c883691361\",\n  \"directories\": {\n    \".\": {\n      \"st_ctime_ns\": \"<private>\",\n      \"st_dev\": \"<private>\",\n      \"st_gid\": \"<private>\",\n      \"st_ino\": \"<private>\",\n      \"st_mode\": 16832,\n      \"st_mtime_ns\": \"<private>\",\n      \"st_nlink\": 3,\n      \"st_size\": 60,\n      \"st_uid\": \"<private>\"\n    },\n    \".github\": {\n      \"st_ctime_ns\": \"<private>\",\n      \"st_dev\": \"<private>\",\n      \"st_gid\": \"<private>\",\n      \"st_ino\": \"<private>\",\n      \"st_mode\": 16877,\n      \"st_mtime_ns\": \"<private>\",\n      \"st_nlink\": 4,\n      \"st_size\": 80,\n      \"st_uid\": \"<private>\"\n    },\n    \".github/scripts\": {\n      \"st_ctime_ns\": \"<private>\",\n      \"st_dev\": \"<private>\",\n      \"st_gid\": \"<private>\",\n      \"st_ino\": \"<private>\",\n      \"st_mode\": 16832,\n      \"st_mtime_ns\": \"<private>\",\n      \"st_nlink\": 2,\n      \"st_size\": 120,\n      \"st_uid\": \"<private>\"\n    },\n    \".github/workflows\": {\n      \"st_ctime_ns\": \"<private>\",\n      \"st_dev\": \"<private>\",\n      \"st_gid\": \"<private>\",\n      \"st_ino\": \"<private>\",\n      \"st_mode\": 16832,\n      \"st_mtime_ns\": \"<private>\",\n      \"st_nlink\": 2,\n      \"st_size\": 60,\n      \"st_uid\": \"<private>\"\n    }\n  },\n  \"file_count\": 5,\n  \"files\": [\n    {\n      \"bytes\": 67714,\n      \"git_blob\": \"5873a500148d4c81c38112ad1de8072088297275\",\n      \"mode\": \"100644\",\n      \"path\": \".github/scripts/hia_stage_private_python_a6095.py\",\n      \"sha256\": \"acfcc6869752eee09f8d6d839f897861c3fd54005d70013a9bc65570a7a906e6\",\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 67714,\n        \"st_uid\": \"<private>\"\n      }\n    },\n    {\n      \"bytes\": 8313,\n      \"git_blob\": \"53031bcde02d94a8ff239e5541cee6e86994eafb\",\n      \"mode\": \"100644\",\n      \"path\": \".github/workflows/hia-resource-v2-environment-a6095.yml\",\n      \"sha256\": \"f5f246238eb70b1681c9d580e872faae42c080c836648d673cf1b3dba4a7eaa3\",\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 8313,\n        \"st_uid\": \"<private>\"\n      }\n    },\n    {\n      \"bytes\": 30493,\n      \"git_blob\": \"632c7e2ce6a1a6e5cf9318d2f468b6250529e207\",\n      \"mode\": \"100644\",\n      \"path\": \".github/scripts/hia_private_python_runpath_a6095.py\",\n      \"sha256\": \"487f33299aada8de30f2c715f7ca7dfc15b37bc64e00c314927d51a476e2434e\",\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 30493,\n        \"st_uid\": \"<private>\"\n      }\n    },\n    {\n      \"bytes\": 114469,\n      \"git_blob\": \"1fb93a673ce5653d6f70f19b49181ad816606275\",\n      \"mode\": \"100644\",\n      \"path\": \".github/scripts/hia_private_python_runpath_a6095_index.json\",\n      \"sha256\": \"e2b553bebd270375d9e85e82dcaa70db3834c3461f4d14e4c2763d81aae4bf74\",\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 114469,\n        \"st_uid\": \"<private>\"\n      }\n    },\n    {\n      \"bytes\": 16673,\n      \"git_blob\": \"fe1217680c735e9b529901f33a69f7e0a62abde1\",\n      \"mode\": \"100644\",\n      \"path\": \".github/scripts/test_hia_private_python_runpath_a6095.py\",\n      \"sha256\": \"23c6dd0594268c8aeb9771f83ba0c5328b9cc5fd4f6cb091298321795a4c306a\",\n      \"stat\": {\n        \"st_ctime_ns\": \"<private>\",\n        \"st_dev\": \"<private>\",\n        \"st_gid\": \"<private>\",\n        \"st_ino\": \"<private>\",\n        \"st_mode\": 33152,\n        \"st_mtime_ns\": \"<private>\",\n        \"st_nlink\": 1,\n        \"st_size\": 16673,\n        \"st_uid\": \"<private>\"\n      }\n    }\n  ],\n  \"total_bytes\": 237662\n}\n"
+    },
+    {
+      "path": "evidence/python-before.json",
+      "representation": "explicit_public_projection",
+      "original": {
+        "bytes": 641,
+        "git_blob": "e272979334cc1a5d349c37ef32fcc6b3752e4428",
+        "sha256": "daced42f25a493fa50fa23ee3760a790237bd404f24454cfef70b9156721cdd0"
+      },
+      "published": {
+        "bytes": 571,
+        "sha256": "487eff90b993829983d23a99d56c8acee6811f7744402b16776f1684bbbfc1fb",
+        "git_blob": "93acb39e28196563fe47dd95b0a478f00bcb5f24"
+      },
+      "redacted_fields": [
+        "$.ctime_ns",
+        "$.executable",
+        "$.gid",
+        "$.mtime_ns",
+        "$.uid",
+        "$.device",
+        "$.inode"
+      ],
+      "projection_note": "Absolute/private paths, process and filesystem identities are omitted. Original bytes remain private and are identified separately.",
+      "text": "{\n  \"bytes\": 31028464,\n  \"ctime_ns\": \"<private>\",\n  \"device\": \"<private>\",\n  \"dont_write_bytecode\": true,\n  \"executable\": \"<private>\",\n  \"gid\": \"<private>\",\n  \"git_blob\": \"07612358998088aeb2052c773a6ffbe55ef5a764\",\n  \"inode\": \"<private>\",\n  \"isolated\": 1,\n  \"mode\": 33261,\n  \"mtime_ns\": \"<private>\",\n  \"nlink\": 1,\n  \"python_version\": \"3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]\",\n  \"scope\": \"actual Source interpreter only; not an approved copied runtime\",\n  \"sha256\": \"23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5\",\n  \"uid\": \"<private>\"\n}\n"
+    },
+    {
+      "path": "evidence/python-after.json",
+      "representation": "explicit_public_projection",
+      "original": {
+        "bytes": 641,
+        "git_blob": "e272979334cc1a5d349c37ef32fcc6b3752e4428",
+        "sha256": "daced42f25a493fa50fa23ee3760a790237bd404f24454cfef70b9156721cdd0"
+      },
+      "published": {
+        "bytes": 571,
+        "sha256": "487eff90b993829983d23a99d56c8acee6811f7744402b16776f1684bbbfc1fb",
+        "git_blob": "93acb39e28196563fe47dd95b0a478f00bcb5f24"
+      },
+      "redacted_fields": [
+        "$.ctime_ns",
+        "$.executable",
+        "$.gid",
+        "$.mtime_ns",
+        "$.uid",
+        "$.device",
+        "$.inode"
+      ],
+      "projection_note": "Absolute/private paths, process and filesystem identities are omitted. Original bytes remain private and are identified separately.",
+      "text": "{\n  \"bytes\": 31028464,\n  \"ctime_ns\": \"<private>\",\n  \"device\": \"<private>\",\n  \"dont_write_bytecode\": true,\n  \"executable\": \"<private>\",\n  \"gid\": \"<private>\",\n  \"git_blob\": \"07612358998088aeb2052c773a6ffbe55ef5a764\",\n  \"inode\": \"<private>\",\n  \"isolated\": 1,\n  \"mode\": 33261,\n  \"mtime_ns\": \"<private>\",\n  \"nlink\": 1,\n  \"python_version\": \"3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]\",\n  \"scope\": \"actual Source interpreter only; not an approved copied runtime\",\n  \"sha256\": \"23bc148d2b48964b621c5561ff2b81c1d9c7b717967a7491efbf12f4304882b5\",\n  \"uid\": \"<private>\"\n}\n"
+    },
+    {
+      "path": "evidence/stager-source14.command.json",
+      "representation": "explicit_public_projection",
+      "original": {
+        "bytes": 1833,
+        "git_blob": "641939e051985664c47f85aa02268944f8466b1b",
+        "sha256": "fc9d20e558b35a22da8ce2c4e844775e3885e50a06a1894bd1cf8749e4445686"
+      },
+      "published": {
+        "bytes": 1691,
+        "sha256": "290f30bcde3a15a23b98b8d464e1c2f89756a8243ffb587215092dfbc14c8fa3",
+        "git_blob": "127b72f043b499e516333e2837091780bb11e6a9"
+      },
+      "redacted_fields": [
+        "$.argv[0]",
+        "$.argv[3]",
+        "$.cleanup.signals[0].pgid",
+        "$.cleanup.signals[0].sid",
+        "$.cleanup.signals[1].pgid",
+        "$.cleanup.signals[1].sid"
+      ],
+      "projection_note": "Absolute/private paths, process and filesystem identities are omitted. Original bytes remain private and are identified separately.",
+      "text": "{\n  \"argv\": [\n    \"<private>\",\n    \"-I\",\n    \"-B\",\n    \"<private>\",\n    \"--source-controls\"\n  ],\n  \"capture_cap_exceeded\": false,\n  \"cleanup\": {\n    \"ECHILD_claimed\": false,\n    \"escaped_descendants_excluded\": false,\n    \"exit_code\": 0,\n    \"leader_reaped\": true,\n    \"scope\": \"original process group and leader only\",\n    \"seconds\": 0.050282270000025164,\n    \"signals\": [\n      {\n        \"leader_not_reaped\": true,\n        \"pgid\": \"<private>\",\n        \"sid\": \"<private>\",\n        \"signal\": 15\n      },\n      {\n        \"leader_not_reaped\": true,\n        \"pgid\": \"<private>\",\n        \"sid\": \"<private>\",\n        \"signal\": 9\n      }\n    ],\n    \"status\": \"GROUP_SIGNALED_AND_LEADER_REAPED\"\n  },\n  \"cleanup_failure\": null,\n  \"cleanup_seconds\": 3,\n  \"exit_code\": 0,\n  \"label\": \"stager-source14\",\n  \"leader_observed_without_reaping\": true,\n  \"original_failure\": null,\n  \"per_command_seconds\": 30,\n  \"seconds\": 0.21445839200168848,\n  \"status\": \"EXIT_ZERO\",\n  \"stderr\": {\n    \"available\": true,\n    \"complete\": true,\n    \"observed_prefix\": null,\n    \"observed_size\": 2573,\n    \"over_acceptance_cap\": false,\n    \"pin\": {\n      \"bytes\": 2573,\n      \"git_blob\": \"94cd4e1bf9d3405fcd65800fe7bce0a6731b14e8\",\n      \"sha256\": \"d7d4d9a8bdd4dfdf4ffb5de1d4069b03b40e601492b5833fafe0980c9f249107\"\n    },\n    \"stable\": true\n  },\n  \"stdout\": {\n    \"available\": true,\n    \"complete\": true,\n    \"observed_prefix\": null,\n    \"observed_size\": 3859,\n    \"over_acceptance_cap\": false,\n    \"pin\": {\n      \"bytes\": 3859,\n      \"git_blob\": \"4d70fe941256bfa6243aeafc77f1bc5e43257597\",\n      \"sha256\": \"9c83b65d04b0cf240eebb0cc2e4f71b10b66ab38adac1e8e4f7dbf3adb0593b1\"\n    },\n    \"stable\": true\n  },\n  \"timed_out\": false\n}\n"
+    },
+    {
+      "path": "evidence/stager-source14.stdout",
+      "representation": "exact_original_bytes",
+      "original": {
+        "bytes": 3859,
+        "git_blob": "4d70fe941256bfa6243aeafc77f1bc5e43257597",
+        "sha256": "9c83b65d04b0cf240eebb0cc2e4f71b10b66ab38adac1e8e4f7dbf3adb0593b1"
+      },
+      "published": {
+        "bytes": 3859,
+        "git_blob": "4d70fe941256bfa6243aeafc77f1bc5e43257597",
+        "sha256": "9c83b65d04b0cf240eebb0cc2e4f71b10b66ab38adac1e8e4f7dbf3adb0593b1"
+      },
+      "redacted_fields": [],
+      "text": "{\n  \"audit\": {\n    \"child\": 0,\n    \"library\": 0,\n    \"mmap\": 0\n  },\n  \"copied_runtime_executed\": false,\n  \"elapsed_seconds\": 0.016706874004739802,\n  \"errors\": 0,\n  \"expected_failures\": 0,\n  \"failures\": 0,\n  \"hosted_prefix_read\": false,\n  \"passed\": [\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_actual_dynamic_tags_keep_rpath_and_runpath_distinct\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_complete_copy_retains_bytes_and_clears_only_022\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_complete_original_elf_is_retained_unmodified\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_copy_mismatch_and_missing_landmarks_cannot_be_success\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_dependency_search_outside_prefix_requires_review\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_external_symlink_dependency_is_refused\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_file_extent_bound_precedes_copy_body\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_internal_absolute_symlink_is_rebased_inside_private_prefix\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_multiple_hard_links_are_refused_before_copy\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_other_architecture_or_incomplete_elf_is_refused\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_parser_refusal_preserves_complete_original_and_identity\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_private_inventory_refuses_group_or_other_writable_file\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_private_origin_is_static_evidence_not_a_usable_runtime\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_shared_source_contents_and_modes_remain_unchanged\"\n  ],\n  \"qualification\": false,\n  \"runtime\": \"3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]\",\n  \"schema\": \"hepta.audit.private-python-staging-source.v1\",\n  \"seen\": [\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_actual_dynamic_tags_keep_rpath_and_runpath_distinct\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_complete_copy_retains_bytes_and_clears_only_022\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_complete_original_elf_is_retained_unmodified\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_copy_mismatch_and_missing_landmarks_cannot_be_success\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_dependency_search_outside_prefix_requires_review\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_external_symlink_dependency_is_refused\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_file_extent_bound_precedes_copy_body\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_internal_absolute_symlink_is_rebased_inside_private_prefix\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_multiple_hard_links_are_refused_before_copy\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_other_architecture_or_incomplete_elf_is_refused\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_parser_refusal_preserves_complete_original_and_identity\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_private_inventory_refuses_group_or_other_writable_file\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_private_origin_is_static_evidence_not_a_usable_runtime\",\n    \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_shared_source_contents_and_modes_remain_unchanged\"\n  ],\n  \"skips\": 0,\n  \"tests_run\": 14,\n  \"unexpected_successes\": 0\n}\n"
+    },
+    {
+      "path": "evidence/stager-source14.stderr",
+      "representation": "exact_original_bytes",
+      "original": {
+        "bytes": 2573,
+        "git_blob": "94cd4e1bf9d3405fcd65800fe7bce0a6731b14e8",
+        "sha256": "d7d4d9a8bdd4dfdf4ffb5de1d4069b03b40e601492b5833fafe0980c9f249107"
+      },
+      "published": {
+        "bytes": 2573,
+        "git_blob": "94cd4e1bf9d3405fcd65800fe7bce0a6731b14e8",
+        "sha256": "d7d4d9a8bdd4dfdf4ffb5de1d4069b03b40e601492b5833fafe0980c9f249107"
+      },
+      "redacted_fields": [],
+      "text": "test_actual_dynamic_tags_keep_rpath_and_runpath_distinct (__main__.source_controls.<locals>.PrivatePythonSourceTests.test_actual_dynamic_tags_keep_rpath_and_runpath_distinct) ... ok\ntest_complete_copy_retains_bytes_and_clears_only_022 (__main__.source_controls.<locals>.PrivatePythonSourceTests.test_complete_copy_retains_bytes_and_clears_only_022) ... ok\ntest_complete_original_elf_is_retained_unmodified (__main__.source_controls.<locals>.PrivatePythonSourceTests.test_complete_original_elf_is_retained_unmodified) ... ok\ntest_copy_mismatch_and_missing_landmarks_cannot_be_success (__main__.source_controls.<locals>.PrivatePythonSourceTests.test_copy_mismatch_and_missing_landmarks_cannot_be_success) ... ok\ntest_dependency_search_outside_prefix_requires_review (__main__.source_controls.<locals>.PrivatePythonSourceTests.test_dependency_search_outside_prefix_requires_review) ... ok\ntest_external_symlink_dependency_is_refused (__main__.source_controls.<locals>.PrivatePythonSourceTests.test_external_symlink_dependency_is_refused) ... ok\ntest_file_extent_bound_precedes_copy_body (__main__.source_controls.<locals>.PrivatePythonSourceTests.test_file_extent_bound_precedes_copy_body) ... ok\ntest_internal_absolute_symlink_is_rebased_inside_private_prefix (__main__.source_controls.<locals>.PrivatePythonSourceTests.test_internal_absolute_symlink_is_rebased_inside_private_prefix) ... ok\ntest_multiple_hard_links_are_refused_before_copy (__main__.source_controls.<locals>.PrivatePythonSourceTests.test_multiple_hard_links_are_refused_before_copy) ... ok\ntest_other_architecture_or_incomplete_elf_is_refused (__main__.source_controls.<locals>.PrivatePythonSourceTests.test_other_architecture_or_incomplete_elf_is_refused) ... ok\ntest_parser_refusal_preserves_complete_original_and_identity (__main__.source_controls.<locals>.PrivatePythonSourceTests.test_parser_refusal_preserves_complete_original_and_identity) ... ok\ntest_private_inventory_refuses_group_or_other_writable_file (__main__.source_controls.<locals>.PrivatePythonSourceTests.test_private_inventory_refuses_group_or_other_writable_file) ... ok\ntest_private_origin_is_static_evidence_not_a_usable_runtime (__main__.source_controls.<locals>.PrivatePythonSourceTests.test_private_origin_is_static_evidence_not_a_usable_runtime) ... ok\ntest_shared_source_contents_and_modes_remain_unchanged (__main__.source_controls.<locals>.PrivatePythonSourceTests.test_shared_source_contents_and_modes_remain_unchanged) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 0.017s\n\nOK\n"
+    },
+    {
+      "path": "evidence/wiring-source6.command.json",
+      "representation": "explicit_public_projection",
+      "original": {
+        "bytes": 1835,
+        "git_blob": "45dd71b534491c7b4945fc9dfdaea45dcb1882d5",
+        "sha256": "e21365332f60ffb625118997ee127f73d27718ba3639d6330482d416a1373061"
+      },
+      "published": {
+        "bytes": 1693,
+        "sha256": "3a48eb10dc9e174e91102020e8a2adf2d0583508b1bdb3e72b044259e9a2483f",
+        "git_blob": "201c1e3e751ae5ba0aeae68f2ca69c625db36cfe"
+      },
+      "redacted_fields": [
+        "$.argv[0]",
+        "$.argv[3]",
+        "$.cleanup.signals[0].pgid",
+        "$.cleanup.signals[0].sid",
+        "$.cleanup.signals[1].pgid",
+        "$.cleanup.signals[1].sid"
+      ],
+      "projection_note": "Absolute/private paths, process and filesystem identities are omitted. Original bytes remain private and are identified separately.",
+      "text": "{\n  \"argv\": [\n    \"<private>\",\n    \"-I\",\n    \"-B\",\n    \"<private>\",\n    \"--wiring-source-controls\"\n  ],\n  \"capture_cap_exceeded\": false,\n  \"cleanup\": {\n    \"ECHILD_claimed\": false,\n    \"escaped_descendants_excluded\": false,\n    \"exit_code\": 0,\n    \"leader_reaped\": true,\n    \"scope\": \"original process group and leader only\",\n    \"seconds\": 0.05023429999710061,\n    \"signals\": [\n      {\n        \"leader_not_reaped\": true,\n        \"pgid\": \"<private>\",\n        \"sid\": \"<private>\",\n        \"signal\": 15\n      },\n      {\n        \"leader_not_reaped\": true,\n        \"pgid\": \"<private>\",\n        \"sid\": \"<private>\",\n        \"signal\": 9\n      }\n    ],\n    \"status\": \"GROUP_SIGNALED_AND_LEADER_REAPED\"\n  },\n  \"cleanup_failure\": null,\n  \"cleanup_seconds\": 3,\n  \"exit_code\": 0,\n  \"label\": \"wiring-source6\",\n  \"leader_observed_without_reaping\": true,\n  \"original_failure\": null,\n  \"per_command_seconds\": 30,\n  \"seconds\": 0.3060907830003998,\n  \"status\": \"EXIT_ZERO\",\n  \"stderr\": {\n    \"available\": true,\n    \"complete\": true,\n    \"observed_prefix\": null,\n    \"observed_size\": 1272,\n    \"over_acceptance_cap\": false,\n    \"pin\": {\n      \"bytes\": 1272,\n      \"git_blob\": \"d15d68f112c25a914387d896c2ae22a1093df84d\",\n      \"sha256\": \"d857a8c1a8444ea67b71a2d9f50577de399dc76d10db4ad400739c18459f297a\"\n    },\n    \"stable\": true\n  },\n  \"stdout\": {\n    \"available\": true,\n    \"complete\": true,\n    \"observed_prefix\": null,\n    \"observed_size\": 352,\n    \"over_acceptance_cap\": false,\n    \"pin\": {\n      \"bytes\": 352,\n      \"git_blob\": \"cac4a6350cac5c43168b4c5b85b9c0d4d1c1a230\",\n      \"sha256\": \"f35e8bf96c2fca2effee8a082813ed6f31873bfad8621650f36dc3fd2507ec46\"\n    },\n    \"stable\": true\n  },\n  \"timed_out\": false\n}\n"
+    },
+    {
+      "path": "evidence/wiring-source6.stdout",
+      "representation": "exact_original_bytes",
+      "original": {
+        "bytes": 352,
+        "git_blob": "cac4a6350cac5c43168b4c5b85b9c0d4d1c1a230",
+        "sha256": "f35e8bf96c2fca2effee8a082813ed6f31873bfad8621650f36dc3fd2507ec46"
+      },
+      "published": {
+        "bytes": 352,
+        "git_blob": "cac4a6350cac5c43168b4c5b85b9c0d4d1c1a230",
+        "sha256": "f35e8bf96c2fca2effee8a082813ed6f31873bfad8621650f36dc3fd2507ec46"
+      },
+      "redacted_fields": [],
+      "text": "{\"actual_81_ELFs_read\": 0, \"audit\": {\"child\": 0, \"library\": 0, \"mmap\": 0}, \"copied_runtime_executed\": false, \"elapsed_seconds\": 0.02038989099673927, \"qualification\": false, \"runtime_usable\": false, \"schema\": \"hepta.audit.runpath-stager-wiring-source.v1\", \"successful\": true, \"synthetic_interface_and_ordinary_file_controls_only\": true, \"tests_run\": 6}\n"
+    },
+    {
+      "path": "evidence/wiring-source6.stderr",
+      "representation": "exact_original_bytes",
+      "original": {
+        "bytes": 1272,
+        "git_blob": "d15d68f112c25a914387d896c2ae22a1093df84d",
+        "sha256": "d857a8c1a8444ea67b71a2d9f50577de399dc76d10db4ad400739c18459f297a"
+      },
+      "published": {
+        "bytes": 1272,
+        "git_blob": "d15d68f112c25a914387d896c2ae22a1093df84d",
+        "sha256": "d857a8c1a8444ea67b71a2d9f50577de399dc76d10db4ad400739c18459f297a"
+      },
+      "redacted_fields": [],
+      "text": "test_activation_requires_an_explicit_separate_pin_before_io (__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_activation_requires_an_explicit_separate_pin_before_io) ... ok\ntest_candidate_output_cannot_approve_prefix_or_mutate_old_evidence (__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_candidate_output_cannot_approve_prefix_or_mutate_old_evidence) ... ok\ntest_default_disabled_never_reads_or_imports_candidate (__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_default_disabled_never_reads_or_imports_candidate) ... ok\ntest_outer_ledger_counts_ordinary_bytes_and_refuses_total (__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_outer_ledger_counts_ordinary_bytes_and_refuses_total) ... ok\ntest_partial_failure_recounts_and_preserves_original_exception (__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_partial_failure_recounts_and_preserves_original_exception) ... ok\ntest_same_deadline_reaches_hook_and_late_return_is_refused (__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_same_deadline_reaches_hook_and_late_return_is_refused) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.020s\n\nOK\n"
+    },
+    {
+      "path": "evidence/result.json",
+      "representation": "explicit_public_projection",
+      "original": {
+        "bytes": 17448,
+        "git_blob": "8a56d9d50db4ffa32a833e700ffc94e4fd256228",
+        "sha256": "95f1c5e2cf97489e393f9b8f15be9d8699791f5c497b1117d22187228b12704d"
+      },
+      "published": {
+        "bytes": 17164,
+        "sha256": "ea2e00bd8883203e57ccc4c74761f87c630b866684a535e2ddc609604ed6ccb8",
+        "git_blob": "fe98c57dfb05455f32da81d3f687b861af806a04"
+      },
+      "redacted_fields": [
+        "$.groups[0].command.argv[0]",
+        "$.groups[0].command.argv[3]",
+        "$.groups[0].command.cleanup.signals[0].pgid",
+        "$.groups[0].command.cleanup.signals[0].sid",
+        "$.groups[0].command.cleanup.signals[1].pgid",
+        "$.groups[0].command.cleanup.signals[1].sid",
+        "$.groups[1].command.argv[0]",
+        "$.groups[1].command.argv[3]",
+        "$.groups[1].command.cleanup.signals[0].pgid",
+        "$.groups[1].command.cleanup.signals[0].sid",
+        "$.groups[1].command.cleanup.signals[1].pgid",
+        "$.groups[1].command.cleanup.signals[1].sid"
+      ],
+      "projection_note": "Absolute/private paths, process and filesystem identities are omitted. Original bytes remain private and are identified separately.",
+      "text": "{\n  \"approved_environment\": null,\n  \"budgets\": {\n    \"cleanup_seconds\": 3,\n    \"per_group_seconds\": 30,\n    \"per_stream_acceptance_bytes\": 4194304,\n    \"post_reserve_seconds\": 30,\n    \"whole_seconds\": 120\n  },\n  \"cleanup_scope\": \"original process group and unreaped leader; not ECHILD or escaped descendants\",\n  \"complete_repository_tree\": null,\n  \"component_and_python_before_after_equal\": true,\n  \"component_tree\": \"14591c887b733e46adbb4449a169b1c883691361\",\n  \"copied_runtime_executed\": false,\n  \"elapsed_seconds\": 0.7065235299960477,\n  \"expected_source_tests\": 20,\n  \"groups\": [\n    {\n      \"accepted_count\": 14,\n      \"command\": {\n        \"argv\": [\n          \"<private>\",\n          \"-I\",\n          \"-B\",\n          \"<private>\",\n          \"--source-controls\"\n        ],\n        \"capture_cap_exceeded\": false,\n        \"cleanup\": {\n          \"ECHILD_claimed\": false,\n          \"escaped_descendants_excluded\": false,\n          \"exit_code\": 0,\n          \"leader_reaped\": true,\n          \"scope\": \"original process group and leader only\",\n          \"seconds\": 0.050282270000025164,\n          \"signals\": [\n            {\n              \"leader_not_reaped\": true,\n              \"pgid\": \"<private>\",\n              \"sid\": \"<private>\",\n              \"signal\": 15\n            },\n            {\n              \"leader_not_reaped\": true,\n              \"pgid\": \"<private>\",\n              \"sid\": \"<private>\",\n              \"signal\": 9\n            }\n          ],\n          \"status\": \"GROUP_SIGNALED_AND_LEADER_REAPED\"\n        },\n        \"cleanup_failure\": null,\n        \"cleanup_seconds\": 3,\n        \"exit_code\": 0,\n        \"label\": \"stager-source14\",\n        \"leader_observed_without_reaping\": true,\n        \"original_failure\": null,\n        \"per_command_seconds\": 30,\n        \"seconds\": 0.21445839200168848,\n        \"status\": \"EXIT_ZERO\",\n        \"stderr\": {\n          \"available\": true,\n          \"complete\": true,\n          \"observed_prefix\": null,\n          \"observed_size\": 2573,\n          \"over_acceptance_cap\": false,\n          \"pin\": {\n            \"bytes\": 2573,\n            \"git_blob\": \"94cd4e1bf9d3405fcd65800fe7bce0a6731b14e8\",\n            \"sha256\": \"d7d4d9a8bdd4dfdf4ffb5de1d4069b03b40e601492b5833fafe0980c9f249107\"\n          },\n          \"stable\": true\n        },\n        \"stdout\": {\n          \"available\": true,\n          \"complete\": true,\n          \"observed_prefix\": null,\n          \"observed_size\": 3859,\n          \"over_acceptance_cap\": false,\n          \"pin\": {\n            \"bytes\": 3859,\n            \"git_blob\": \"4d70fe941256bfa6243aeafc77f1bc5e43257597\",\n            \"sha256\": \"9c83b65d04b0cf240eebb0cc2e4f71b10b66ab38adac1e8e4f7dbf3adb0593b1\"\n          },\n          \"stable\": true\n        },\n        \"timed_out\": false\n      },\n      \"expected_count\": 14,\n      \"expected_ids\": [\n        \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_actual_dynamic_tags_keep_rpath_and_runpath_distinct\",\n        \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_complete_copy_retains_bytes_and_clears_only_022\",\n        \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_complete_original_elf_is_retained_unmodified\",\n        \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_copy_mismatch_and_missing_landmarks_cannot_be_success\",\n        \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_dependency_search_outside_prefix_requires_review\",\n        \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_external_symlink_dependency_is_refused\",\n        \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_file_extent_bound_precedes_copy_body\",\n        \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_internal_absolute_symlink_is_rebased_inside_private_prefix\",\n        \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_multiple_hard_links_are_refused_before_copy\",\n        \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_other_architecture_or_incomplete_elf_is_refused\",\n        \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_parser_refusal_preserves_complete_original_and_identity\",\n        \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_private_inventory_refuses_group_or_other_writable_file\",\n        \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_private_origin_is_static_evidence_not_a_usable_runtime\",\n        \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_shared_source_contents_and_modes_remain_unchanged\"\n      ],\n      \"label\": \"stager-source14\",\n      \"source_result\": {\n        \"original_stderr\": {\n          \"bytes\": 2573,\n          \"git_blob\": \"94cd4e1bf9d3405fcd65800fe7bce0a6731b14e8\",\n          \"sha256\": \"d7d4d9a8bdd4dfdf4ffb5de1d4069b03b40e601492b5833fafe0980c9f249107\"\n        },\n        \"original_stdout\": {\n          \"bytes\": 3859,\n          \"git_blob\": \"4d70fe941256bfa6243aeafc77f1bc5e43257597\",\n          \"sha256\": \"9c83b65d04b0cf240eebb0cc2e4f71b10b66ab38adac1e8e4f7dbf3adb0593b1\"\n        },\n        \"report\": {\n          \"audit\": {\n            \"child\": 0,\n            \"library\": 0,\n            \"mmap\": 0\n          },\n          \"copied_runtime_executed\": false,\n          \"elapsed_seconds\": 0.016706874004739802,\n          \"errors\": 0,\n          \"expected_failures\": 0,\n          \"failures\": 0,\n          \"hosted_prefix_read\": false,\n          \"passed\": [\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_actual_dynamic_tags_keep_rpath_and_runpath_distinct\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_complete_copy_retains_bytes_and_clears_only_022\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_complete_original_elf_is_retained_unmodified\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_copy_mismatch_and_missing_landmarks_cannot_be_success\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_dependency_search_outside_prefix_requires_review\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_external_symlink_dependency_is_refused\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_file_extent_bound_precedes_copy_body\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_internal_absolute_symlink_is_rebased_inside_private_prefix\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_multiple_hard_links_are_refused_before_copy\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_other_architecture_or_incomplete_elf_is_refused\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_parser_refusal_preserves_complete_original_and_identity\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_private_inventory_refuses_group_or_other_writable_file\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_private_origin_is_static_evidence_not_a_usable_runtime\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_shared_source_contents_and_modes_remain_unchanged\"\n          ],\n          \"qualification\": false,\n          \"runtime\": \"3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]\",\n          \"schema\": \"hepta.audit.private-python-staging-source.v1\",\n          \"seen\": [\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_actual_dynamic_tags_keep_rpath_and_runpath_distinct\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_complete_copy_retains_bytes_and_clears_only_022\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_complete_original_elf_is_retained_unmodified\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_copy_mismatch_and_missing_landmarks_cannot_be_success\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_dependency_search_outside_prefix_requires_review\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_external_symlink_dependency_is_refused\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_file_extent_bound_precedes_copy_body\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_internal_absolute_symlink_is_rebased_inside_private_prefix\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_multiple_hard_links_are_refused_before_copy\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_other_architecture_or_incomplete_elf_is_refused\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_parser_refusal_preserves_complete_original_and_identity\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_private_inventory_refuses_group_or_other_writable_file\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_private_origin_is_static_evidence_not_a_usable_runtime\",\n            \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_shared_source_contents_and_modes_remain_unchanged\"\n          ],\n          \"skips\": 0,\n          \"tests_run\": 14,\n          \"unexpected_successes\": 0\n        },\n        \"source_tests\": 14,\n        \"unique_ids\": [\n          \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_actual_dynamic_tags_keep_rpath_and_runpath_distinct\",\n          \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_complete_copy_retains_bytes_and_clears_only_022\",\n          \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_complete_original_elf_is_retained_unmodified\",\n          \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_copy_mismatch_and_missing_landmarks_cannot_be_success\",\n          \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_dependency_search_outside_prefix_requires_review\",\n          \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_external_symlink_dependency_is_refused\",\n          \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_file_extent_bound_precedes_copy_body\",\n          \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_internal_absolute_symlink_is_rebased_inside_private_prefix\",\n          \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_multiple_hard_links_are_refused_before_copy\",\n          \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_other_architecture_or_incomplete_elf_is_refused\",\n          \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_parser_refusal_preserves_complete_original_and_identity\",\n          \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_private_inventory_refuses_group_or_other_writable_file\",\n          \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_private_origin_is_static_evidence_not_a_usable_runtime\",\n          \"__main__.source_controls.<locals>.PrivatePythonSourceTests.test_shared_source_contents_and_modes_remain_unchanged\"\n        ],\n        \"unittest_elapsed_seconds\": 0.017\n      },\n      \"status\": \"PASS\"\n    },\n    {\n      \"accepted_count\": 6,\n      \"command\": {\n        \"argv\": [\n          \"<private>\",\n          \"-I\",\n          \"-B\",\n          \"<private>\",\n          \"--wiring-source-controls\"\n        ],\n        \"capture_cap_exceeded\": false,\n        \"cleanup\": {\n          \"ECHILD_claimed\": false,\n          \"escaped_descendants_excluded\": false,\n          \"exit_code\": 0,\n          \"leader_reaped\": true,\n          \"scope\": \"original process group and leader only\",\n          \"seconds\": 0.05023429999710061,\n          \"signals\": [\n            {\n              \"leader_not_reaped\": true,\n              \"pgid\": \"<private>\",\n              \"sid\": \"<private>\",\n              \"signal\": 15\n            },\n            {\n              \"leader_not_reaped\": true,\n              \"pgid\": \"<private>\",\n              \"sid\": \"<private>\",\n              \"signal\": 9\n            }\n          ],\n          \"status\": \"GROUP_SIGNALED_AND_LEADER_REAPED\"\n        },\n        \"cleanup_failure\": null,\n        \"cleanup_seconds\": 3,\n        \"exit_code\": 0,\n        \"label\": \"wiring-source6\",\n        \"leader_observed_without_reaping\": true,\n        \"original_failure\": null,\n        \"per_command_seconds\": 30,\n        \"seconds\": 0.3060907830003998,\n        \"status\": \"EXIT_ZERO\",\n        \"stderr\": {\n          \"available\": true,\n          \"complete\": true,\n          \"observed_prefix\": null,\n          \"observed_size\": 1272,\n          \"over_acceptance_cap\": false,\n          \"pin\": {\n            \"bytes\": 1272,\n            \"git_blob\": \"d15d68f112c25a914387d896c2ae22a1093df84d\",\n            \"sha256\": \"d857a8c1a8444ea67b71a2d9f50577de399dc76d10db4ad400739c18459f297a\"\n          },\n          \"stable\": true\n        },\n        \"stdout\": {\n          \"available\": true,\n          \"complete\": true,\n          \"observed_prefix\": null,\n          \"observed_size\": 352,\n          \"over_acceptance_cap\": false,\n          \"pin\": {\n            \"bytes\": 352,\n            \"git_blob\": \"cac4a6350cac5c43168b4c5b85b9c0d4d1c1a230\",\n            \"sha256\": \"f35e8bf96c2fca2effee8a082813ed6f31873bfad8621650f36dc3fd2507ec46\"\n          },\n          \"stable\": true\n        },\n        \"timed_out\": false\n      },\n      \"expected_count\": 6,\n      \"expected_ids\": [\n        \"__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_activation_requires_an_explicit_separate_pin_before_io\",\n        \"__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_candidate_output_cannot_approve_prefix_or_mutate_old_evidence\",\n        \"__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_default_disabled_never_reads_or_imports_candidate\",\n        \"__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_outer_ledger_counts_ordinary_bytes_and_refuses_total\",\n        \"__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_partial_failure_recounts_and_preserves_original_exception\",\n        \"__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_same_deadline_reaches_hook_and_late_return_is_refused\"\n      ],\n      \"label\": \"wiring-source6\",\n      \"source_result\": {\n        \"original_stderr\": {\n          \"bytes\": 1272,\n          \"git_blob\": \"d15d68f112c25a914387d896c2ae22a1093df84d\",\n          \"sha256\": \"d857a8c1a8444ea67b71a2d9f50577de399dc76d10db4ad400739c18459f297a\"\n        },\n        \"original_stdout\": {\n          \"bytes\": 352,\n          \"git_blob\": \"cac4a6350cac5c43168b4c5b85b9c0d4d1c1a230\",\n          \"sha256\": \"f35e8bf96c2fca2effee8a082813ed6f31873bfad8621650f36dc3fd2507ec46\"\n        },\n        \"report\": {\n          \"actual_81_ELFs_read\": 0,\n          \"audit\": {\n            \"child\": 0,\n            \"library\": 0,\n            \"mmap\": 0\n          },\n          \"copied_runtime_executed\": false,\n          \"elapsed_seconds\": 0.02038989099673927,\n          \"qualification\": false,\n          \"runtime_usable\": false,\n          \"schema\": \"hepta.audit.runpath-stager-wiring-source.v1\",\n          \"successful\": true,\n          \"synthetic_interface_and_ordinary_file_controls_only\": true,\n          \"tests_run\": 6\n        },\n        \"source_tests\": 6,\n        \"unique_ids\": [\n          \"__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_activation_requires_an_explicit_separate_pin_before_io\",\n          \"__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_candidate_output_cannot_approve_prefix_or_mutate_old_evidence\",\n          \"__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_default_disabled_never_reads_or_imports_candidate\",\n          \"__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_outer_ledger_counts_ordinary_bytes_and_refuses_total\",\n          \"__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_partial_failure_recounts_and_preserves_original_exception\",\n          \"__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_same_deadline_reaches_hook_and_late_return_is_refused\"\n        ],\n        \"unittest_elapsed_seconds\": 0.02\n      },\n      \"status\": \"PASS\"\n    }\n  ],\n  \"method\": {\n    \"bytes\": 33586,\n    \"git_blob\": \"0b200ebb18a71a15c2e1827050d5bb231031a2b3\",\n    \"sha256\": \"ca2e8e5b31f2a994a612f8020e3d253f52e61dfb9c9f84c26b65fbead7eef481\"\n  },\n  \"method_and_plan_before_after_equal\": true,\n  \"native_execution\": false,\n  \"original_81_ELFs_read\": 0,\n  \"original_81_ELFs_transformed\": 0,\n  \"plan\": {\n    \"bytes\": 5118,\n    \"git_blob\": \"36a1be5c29e871ae4ed19ccf3b4e1b44bba516b0\",\n    \"sha256\": \"fc336c71d59b4983875507d4801f0b9463493e1bac52487b887c06f6dd6a8577\"\n  },\n  \"prior_c507_component_source14_repeated\": false,\n  \"qualification\": false,\n  \"runtime_usable\": false,\n  \"schema\": \"hepta.audit.private-python-stager-source20-result.v1\",\n  \"source_tests_accepted\": 20,\n  \"status\": \"SOURCE20_PASS\",\n  \"terminal_requirement\": \"Actual outer exit zero plus final SOURCE20_PASS, both exact successful groups and no failure/late error; result existence alone is insufficient.\"\n}\n"
+    }
+  ]
+}

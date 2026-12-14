@@ -1,0 +1,164 @@
+{
+  "schema": "hepta.audit.root-stager-source20-method-review.v1",
+  "status": "NO_CONFIRMED_STATIC_BLOCKER_IN_BOUNDED_SOURCE20_METHOD",
+  "scope": "Root independent incremental method review; product stager semantics separately reviewed by backend304a. No selected Source suite executed by this review.",
+  "inputs": {
+    "method_index": {
+      "git_blob": "f467d57fa767caf2cd6ae5aae411de8c3bcb15a2",
+      "bytes": 5769,
+      "sha256": "5bffaf8a18c0bfc10889794b9ce7998f66a6c79e9c8eb1e69e9156e9ea624c1e"
+    },
+    "method_bundle": {
+      "git_blob": "a59e0f2574f29e731b1833e6a003c60ba25737bf",
+      "bytes": 382019,
+      "sha256": "91ae68b82f70e01faa74350206868e0f0a043b8eb9d8bd5db035eba83364da5a"
+    },
+    "product_peer": {
+      "git_blob": "304a71e50ad8d52883abc9a53d72f3522d0f8fef",
+      "bytes": 19211,
+      "sha256": "57c61236bb25e10e9214c5d88e4a410365a380e8f4bf87ecbc23d81ec47ad8cd"
+    },
+    "prior_shared_method_peer": "579e692b5a2f5d025561430db2eebdc2a1c26872",
+    "prior_component_actual_root": "6f1d8bfebe878a740018c4af963d8e581a73ceca"
+  },
+  "root_mechanical": {
+    "strict_method_patch": {
+      "paths": 1,
+      "hunks": 8,
+      "strict_forward": true,
+      "strict_inverse": true
+    },
+    "unchanged_helpers": [
+      "pin",
+      "wire",
+      "save",
+      "platform_precheck",
+      "observe_leader",
+      "signal_original_group",
+      "cleanup_original_group",
+      "stream_observation",
+      "run_phase",
+      "read_stable",
+      "read_pinned"
+    ],
+    "component_tree": "14591c887b733e46adbb4449a169b1c883691361",
+    "component_files": [
+      {
+        "path": ".github/scripts/hia_stage_private_python_a6095.py",
+        "mode": "100644",
+        "bytes": 67714,
+        "sha256": "acfcc6869752eee09f8d6d839f897861c3fd54005d70013a9bc65570a7a906e6",
+        "git_blob": "5873a500148d4c81c38112ad1de8072088297275"
+      },
+      {
+        "path": ".github/workflows/hia-resource-v2-environment-a6095.yml",
+        "mode": "100644",
+        "bytes": 8313,
+        "sha256": "f5f246238eb70b1681c9d580e872faae42c080c836648d673cf1b3dba4a7eaa3",
+        "git_blob": "53031bcde02d94a8ff239e5541cee6e86994eafb"
+      },
+      {
+        "path": ".github/scripts/hia_private_python_runpath_a6095.py",
+        "mode": "100644",
+        "bytes": 30493,
+        "sha256": "487f33299aada8de30f2c715f7ca7dfc15b37bc64e00c314927d51a476e2434e",
+        "git_blob": "632c7e2ce6a1a6e5cf9318d2f468b6250529e207"
+      },
+      {
+        "path": ".github/scripts/hia_private_python_runpath_a6095_index.json",
+        "mode": "100644",
+        "bytes": 114469,
+        "sha256": "e2b553bebd270375d9e85e82dcaa70db3834c3461f4d14e4c2763d81aae4bf74",
+        "git_blob": "1fb93a673ce5653d6f70f19b49181ad816606275"
+      },
+      {
+        "path": ".github/scripts/test_hia_private_python_runpath_a6095.py",
+        "mode": "100644",
+        "bytes": 16673,
+        "sha256": "23c6dd0594268c8aeb9771f83ba0c5328b9cc5fd4f6cb091298321795a4c306a",
+        "git_blob": "fe1217680c735e9b529901f33a69f7e0a62abde1"
+      }
+    ],
+    "component_bytes": 237662,
+    "source_ids": [
+      "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_complete_copy_retains_bytes_and_clears_only_022",
+      "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_shared_source_contents_and_modes_remain_unchanged",
+      "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_internal_absolute_symlink_is_rebased_inside_private_prefix",
+      "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_external_symlink_dependency_is_refused",
+      "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_multiple_hard_links_are_refused_before_copy",
+      "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_private_inventory_refuses_group_or_other_writable_file",
+      "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_file_extent_bound_precedes_copy_body",
+      "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_actual_dynamic_tags_keep_rpath_and_runpath_distinct",
+      "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_private_origin_is_static_evidence_not_a_usable_runtime",
+      "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_dependency_search_outside_prefix_requires_review",
+      "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_complete_original_elf_is_retained_unmodified",
+      "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_parser_refusal_preserves_complete_original_and_identity",
+      "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_other_architecture_or_incomplete_elf_is_refused",
+      "__main__.source_controls.<locals>.PrivatePythonSourceTests.test_copy_mismatch_and_missing_landmarks_cannot_be_success",
+      "__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_default_disabled_never_reads_or_imports_candidate",
+      "__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_activation_requires_an_explicit_separate_pin_before_io",
+      "__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_same_deadline_reaches_hook_and_late_return_is_refused",
+      "__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_candidate_output_cannot_approve_prefix_or_mutate_old_evidence",
+      "__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_outer_ledger_counts_ordinary_bytes_and_refuses_total",
+      "__main__.wiring_source_controls.<locals>.RunpathWiringSourceTests.test_partial_failure_recounts_and_preserves_original_exception"
+    ],
+    "activation_delta": "enabled false -> true only; all product files unchanged",
+    "method": {
+      "bytes": 33586,
+      "sha256": "ca2e8e5b31f2a994a612f8020e3d253f52e61dfb9c9f84c26b65fbead7eef481",
+      "git_blob": "0b200ebb18a71a15c2e1827050d5bb231031a2b3"
+    },
+    "disabled_plan": {
+      "bytes": 5119,
+      "sha256": "399297c7de3a90b7f7ebcb3cc32f463875dee0f3fbfaf89ed596be07c2459375",
+      "git_blob": "df01199dc07a8bfc80927524b42e72ccf0062b26"
+    },
+    "active_plan": {
+      "bytes": 5118,
+      "sha256": "fc336c71d59b4983875507d4801f0b9463493e1bac52487b887c06f6dd6a8577",
+      "git_blob": "36a1be5c29e871ae4ed19ccf3b4e1b44bba516b0"
+    },
+    "budgets": {
+      "cleanup_seconds": 3,
+      "per_group_seconds": 30,
+      "per_stream_acceptance_bytes": 4194304,
+      "post_reserve_seconds": 30,
+      "whole_seconds": 120
+    },
+    "actual_execution": 0
+  },
+  "root_changed_method_read": {
+    "closed_plan": "Entire frozen_plan schema, duplicate-key refusal, exact method/component/group/budget/disabled-production identities; canonical JSON retains numeric/boolean type distinctions.",
+    "snapshots": "Exact five files and directory set, bounded enumeration under original deadline, unchanged before/after components/Python/method/plan; five-file component tree distinguished from fullRuntime.",
+    "acceptance": "Exact two raw-stream schemas, count14/6, all20 unique full unittest IDs, no skips/error/missing group, complete original stream pins matched to command; no c507 standalone rerun.",
+    "main": "First failure stops later groups; group states and original exception preserved; postcheck/result/flush use original120s deadline. Result presence alone is insufficient; actual outer terminal zero required.",
+    "shared_helpers": "11 complete function texts equal previously independently reviewed9bff helpers; original WNOWAIT before signaling, unreaped leader relation, PGID/SID and exception cleanup behavior remain unchanged."
+  },
+  "authorization": {
+    "allowed": "One actual Source20 invocation after exact input preparation and AST, with active36a1 plan whose only changed field is enabled.",
+    "actor": "verifier_platform_audit",
+    "environment": "Configured stable Linux operator, actual interpreter bytes/version retained; small CPU/memory budget; full private operational receipts retained with labeled public projections.",
+    "limits": {
+      "whole_seconds": 120,
+      "post_reserve_seconds": 30,
+      "per_group_seconds": 30,
+      "cleanup_seconds": 3,
+      "per_stream_acceptance_bytes": 4194304
+    },
+    "not_authorized_by_this_step": [
+      "Real81 original ELF staging/transformation",
+      "Executing copied Python or generated HIA targets",
+      "Changing production component/hook/workflow gates",
+      "Repeating unknown launches with new keys",
+      "Changing refs or fetching Actions original logs"
+    ]
+  },
+  "actual_source_tests": 0,
+  "AST_status_at_review": "Author local AST preparation failed before Python process on executor HTTP502. New isolated operator preparation/AST may proceed; no successful AST is assumed.",
+  "limitations": [
+    "No fullRuntime qualification.",
+    "4MiB is stream acceptance/readback boundary, not filesystem write quota.",
+    "Cleanup evidence addresses original group/leader, not ECHILD or escaped descendants.",
+    "Real81 transform and dependency/installed readiness remain OPEN."
+  ]
+}

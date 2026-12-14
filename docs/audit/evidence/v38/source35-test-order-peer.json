@@ -1,0 +1,73 @@
+{
+  "schema": "hepta.audit.compiler-owned-source-replay-order-peer.v1",
+  "status": "NO_CONFIRMED_STATIC_BLOCKER_IN_NARROW_SCOPE",
+  "reviewer": "backend_selfhost_audit",
+  "inputs": {
+    "bundle": {
+      "git_blob": "413de736f6c33c696e199ec10ea1dabfbdc453f7",
+      "bytes": 61192,
+      "sha256": "1a9c3ab4641f7aead051717d04de8b457d778f6c4c1b7ee874350edbd438934c"
+    },
+    "files": [
+      {
+        "path": "tests/test_hia_compiler_owned_source_agent.py",
+        "hunks": 2,
+        "added": false
+      }
+    ],
+    "hunks": 2,
+    "full_get_after": true,
+    "original_unified_preserved": true,
+    "reader_identity_headers_added": true,
+    "forward_reverse": true,
+    "before": {
+      "bytes": 25314,
+      "git_blob": "d00fc0626a691b78e3bce812f35a3080046ea6fe",
+      "sha256": "f3920e7208f689f141dd2ba2eb667091bb747edb27722a6c538f9575e1c60f92"
+    },
+    "after": {
+      "bytes": 25477,
+      "git_blob": "57a096aa3815ae7fad8d142c1cb3471e47fad677",
+      "sha256": "590680cb3ef65ba5d39cddbea20fad8a7c9b727ce346739abd744af684358384"
+    },
+    "patch": {
+      "bytes": 2727,
+      "git_blob": "fde7d177593b40560c7184f41673c9533859c6bb",
+      "sha256": "b66b6a3334399d409996c6aafe30348bb4a90ef9a81d4466fa3374496a511d5a"
+    }
+  },
+  "source_scope": {
+    "path": "tests/test_hia_compiler_owned_source_agent.py",
+    "method": "tests.test_hia_compiler_owned_source_agent.CompilerOwnedSourceAgentSourceTests.test_complete_service_route_retains_originals_and_replays_without_owners",
+    "production_changes": 0,
+    "test_method_count_unchanged": 7,
+    "actual_before_matches_frozen_bef6": true,
+    "full_after_read": true,
+    "class_and_method_from_actual_full_before": true
+  },
+  "findings": [
+    "The same candidate, verify and emit request objects and their same-context identities are replayed immediately after the first successful emit. The original exact response comparisons and graph/builder call counters remain.",
+    "read_build and candidate_inputs remain real bridge calls using the original context. They have moved earlier relative to independent retained-byte inspection; neither receives a fresh context, changed limit or bypass flag.",
+    "All twelve retained files, complete recovered payload equality, code versus independent ownership policy checks, compiler provenance artifact read, hia_read content, tampered target_executed refusal, incomplete-retention refusal and final no-extra-owner counter assertion remain.",
+    "candidate_inputs is now computed before the local copied dictionary is tampered. That dictionary mutation did not alter the store or candidate in either version; the same info is then passed to the same _validate_payload refusal.",
+    "The change no longer incidentally tests replay after the intervening raw-byte audit. No explicit ordering contract or assertion requiring that delay appears in this complete method. Both replay without owner calls and the later full retained-byte read remain covered.",
+    "The 60000 ms context lifetime and all production context guards remain unchanged. These replays could still exceed the original lifetime. No per-call timing was available or inferred."
+  ],
+  "limits": {
+    "source_execution": false,
+    "native_execution": false,
+    "actions_requests": false,
+    "ref_writes": false,
+    "python_ast_execution": false,
+    "whole_tree_reconstruction": false,
+    "all_assertion_ast_multiset": "AUTHOR_REPORTED_NOT_INDEPENDENTLY_EXECUTED",
+    "actual_latency_fix": null,
+    "original_failure_retained": true,
+    "original_failure_read_scope": "parent/author report only; no original job/log request or reread here"
+  },
+  "patch_reader_note": "The original valid ---/+++ unified patch has no diff/index headers. Added only independently verified path and full before/after blob headers in memory for the strict reader. Forward and reverse text reproduction both matched full pinned bodies; the original patch bytes are unchanged.",
+  "supersedes_unreported_draft": {
+    "git_blob": "5e4209c118b598a5c0482c98a6c71c7855f30d32",
+    "reason": "Correct the report-only class label to the exact class declaration. Source, patch, checks and result are unchanged."
+  }
+}
