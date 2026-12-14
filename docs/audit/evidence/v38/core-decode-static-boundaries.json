@@ -1,0 +1,125 @@
+{
+  "schema": "hia.f633.decode-static-work-decomposition.v1",
+  "state": "STATIC_PROPOSAL_ONLY_NO_NEW_MEASUREMENT_OR_SOURCE_EDIT",
+  "actual_source": {
+    "commit": "f633278170d7c82d09fd13548fdad017cc6827f7",
+    "tree": "6e6ceeb64e309d2e4ae781abee7db44a5102e00e",
+    "path": "hepta/hia_program.py",
+    "bytes": 45247,
+    "git_blob": "5d0027f4453759e4156a3496e64215c441a727e4",
+    "sha256": "76a222745e13fe29825a661be206243f137ada7b57292b07ab7513a40146fb92"
+  },
+  "observed_prefix": {
+    "index": "911a9ca3e9c5c0f199d7b6519a009318695c26f8",
+    "review": "8f22579690217a80e374b5f25c994234b77a267e",
+    "prefix_inclusive_seconds": 2.714748295,
+    "three_decode_inclusive_ms": 1218.25,
+    "workspace_wire_inclusive_ms": 472.298,
+    "three_primitive_shape_ms": 129.866,
+    "caveat": "All are already-recorded f633 Python3.12.16 observations. 'snapshot'1880.498ms names the workspace snapshot factory, not _bounded_detached_snapshot. _primitive_structure shape is not _structure byte accounting. No observed timer splits _decode into snapshot/byte-accounting/C encoder/internal decoder, so no one subcomponent is established as the dominant cost."
+  },
+  "current_three_admissions": [
+    {
+      "call": "assembly Core",
+      "input": "fresh syntax document dict",
+      "path": "_bounded_detached_snapshot -> _structure -> canonical json.dumps -> decode_internal_canonical -> original Core"
+    },
+    {
+      "call": "workspace second Core",
+      "input": "workspace core dict",
+      "path": "same complete _decode chain -> original independent Core -> original canonical bytes comparison"
+    },
+    {
+      "call": "adapter linked Core",
+      "input": "json.loads(core_raw) dict",
+      "path": "same complete _decode chain -> original independent Core -> closed resource policy"
+    }
+  ],
+  "responsibilities": [
+    {
+      "operation": "_bounded_detached_snapshot",
+      "required": "Bound and detach caller containers before canonical preflight/encoding. Capture each container's children before descent; reject keys/types/cycles/queued-node/depth/mutation in the original left-to-right snapshot order. No caller graph is used across a check/use boundary."
+    },
+    {
+      "operation": "_structure",
+      "required": "Exact output-byte preflight before allocation by json.dumps, retaining the original key order and right-to-left value traversal/error precedence; all structural and integer/string/cycle bounds remain."
+    },
+    {
+      "operation": "json.dumps",
+      "required": "Already uses the standard C-enabled encoder through sort_keys=True, compact separators, ensure_ascii=False, allow_nan=False. This is not a pending switch from a Python encoder. Canonical full bytes must remain exact."
+    },
+    {
+      "operation": "decode_internal_canonical",
+      "required": "Returns detached canonical materialization and, when selected, performs fresh intake/decoder checks and observations. Original selected three-decode/one-canonical/one-admission bridge must remain; private checked-data candidate does not remove it."
+    }
+  ],
+  "existing_optimizations_not_proposed_as_new": [
+    "_bounded_input_utf8_bytes already has an ASCII shortcut and bounded Unicode chunks.",
+    "_json_string_bytes already has an ASCII/no-escape shortcut after the lower-bound gate.",
+    "_structure already has a 1024-entry per-traversal string-size table, preserving the original smaller-remaining-budget refusal.",
+    "_bounded_detached_snapshot already uses active-container frames and captures child references, avoiding per-leaf work tuples.",
+    "Default decode_internal_canonical already calls json.loads directly on the checked canonical output without a second text preflight."
+  ],
+  "next_narrow_candidate_for_review": {
+    "location": "Only the exact-list child capture loop in _bounded_detached_snapshot, separate from the frozen checked-data candidate.",
+    "current_work": "For every child reference of an exact built-in list, Python performs len(children) >= available then children.append(child), after the original len(node) gate and before any child is descended.",
+    "possible_algorithm": "Retain the original len(node)/available gate and iterator. Capture at most available child references with a bounded standard-library iterator consumed by the native list constructor, then probe one additional item without appending it. If that probe yields, raise the original list-grew-past-node-budget refusal. Keep the existing descent, counts, frames, type/cycle checks, copy length and all later structure/encode/decode/Core operations.",
+    "conditions": [
+      "Only exact built-in list takes the proposed path; do not batch dictionary keys, whose key-type/error order matters.",
+      "Never materialize more than available references in the children list. The overflow probe is not appended and cannot enlarge the accepted node count.",
+      "Keep the existing pre-capture len gate and the original RuntimeError-to-HIAProgramRejected translation.",
+      "Preserve capture-before-descent and original sequential semantics, including available=0, exact boundary, overflow, empty list, aliases, cycles and depth.",
+      "No unbounded list(node), no caller-object reuse, no cache, no moved validation and no budget increase.",
+      "The proposed bounded stdlib iterator path requires a separate exact-source diff and differential Source controls before adoption. It is not implemented or measured here."
+    ],
+    "expected_value": "This targets Python per-child loop overhead inside the measured _decode envelope while leaving every check in place. The actual saved time is unknown; neither the 1.218s envelope nor current two-second failure establishes how much this loop costs."
+  },
+  "excluded_shortcuts": [
+    "Do not substitute raw JSON for the adapter's current dict admission without proving duplicate-field and rejection-order equivalence.",
+    "Do not bypass _structure based on a prior verification or caller-supplied flag, and do not allocate full encoded output before its size gate.",
+    "Do not replace the second or third independent Core admission with a cached checked object or hash.",
+    "Do not drop the selected canonical decode bridge or call current_core_json_intake merely to decide a shortcut.",
+    "Do not fuse snapshot and byte accounting by raising a byte error during the snapshot: it could precede an originally earlier structural refusal elsewhere in the caller tree."
+  ],
+  "frozen_checked_data": {
+    "index": {
+      "bytes": 7698,
+      "sha256": "308ff4f1dc16e16b4e90807b3efcfe3350fc373d374558627eefd91885f348ad",
+      "git_blob": "4206e678fd08358e2d0c7766df144007a3b2c0e8"
+    },
+    "method_index": {
+      "bytes": 4585,
+      "sha256": "7b5beaa61d48a8a7b6f5023058cf367c0dd2aaedffa02ac736ad4372cd14e2e6",
+      "git_blob": "e146eb1309cd4cd5c3c6115a75a03c1bf63185e4"
+    },
+    "same_call_scope": "Only two post-admission as_dict reconstructions; all three original _decode/Core paths retained.",
+    "timing_result": null
+  },
+  "exact_function_spans": {
+    "_bounded_detached_snapshot": {
+      "bytes": 3570,
+      "sha256": "774c6c1921f94de676142597cd13843025b75fef0649382ff2639eed5c2f5603",
+      "git_blob": "4974963b845bf699bee6777fb32247ee121373e0",
+      "text": "def _bounded_detached_snapshot(root):\n    \"\"\"Capture caller-owned JSON containers before byte accounting/encoding.\n\n    `_structure(original)` followed by `json.dumps(original)` is a check/use\n    race if another thread mutates the original dict or list. Instead retain\n    bounded references to each container's children, build a separate plain\n    dict/list tree, and validate/serialize *that exact detached tree*.\n    A nested caller tree is not claimed to be atomically snapshotted.\n    Every supported capture is independently rechecked by _structure.\n    \"\"\"\n    # Frames contain only active containers. Their iterators traverse the\n    # bounded, already captured child references, never the live caller tree.\n    # No per-leaf (node, parent, slot, depth, leaving) tasks or reversed\n    # enumerate lists are needed. Retaining each original container also\n    # prevents its identity being recycled while it remains on the active path.\n    frames = []\n    active = set()\n    count, queued = 0, 1\n    result = None\n    node, parent, slot = root, None, None\n    while True:\n        queued -= 1\n        count += 1\n        if count > MAX_NODES or len(frames) > MAX_DEPTH:\n            _reject(\"caller-owned tree exceeds snapshot budget\", \"E_HIA_LIMIT\")\n        kind = type(node)\n        if kind in (dict, list):\n            identity = id(node)\n            if identity in active:\n                _reject(\"cyclic caller-owned HIA tree\", \"E_HIA_FORMAT\")\n            active.add(identity)\n            available = MAX_NODES - count - queued\n            if len(node) > available:\n                _reject(\"caller-owned tree exceeds queued-node budget\", \"E_HIA_LIMIT\")\n            children = []\n            try:\n                if kind is dict:\n                    for key, child in node.items():\n                        if type(key) is not str:\n                            _reject(\"non-string caller-owned JSON key\", \"E_HIA_FORMAT\")\n                        if len(children) >= available:\n                            _reject(\"caller-owned dictionary grew past node budget\",\n                                    \"E_HIA_LIMIT\")\n                        children.append((key, child))\n                    copy = {}\n                else:\n                    for child in node:\n                        if len(children) >= available:\n                            _reject(\"caller-owned list grew past node budget\",\n                                    \"E_HIA_LIMIT\")\n                        children.append(child)\n                    copy = [None] * len(children)\n            except RuntimeError as exc:\n                raise HIAProgramRejected(\n                    \"caller-owned tree mutated during bounded snapshot\",\n                    \"E_HIA_FORMAT\") from exc\n            if parent is None:\n                result = copy\n            else:\n                parent[slot] = copy\n            queued += len(children)\n            frames.append((node, iter(children) if kind is dict else enumerate(children), copy))\n        else:\n            if kind not in (str, int, bool) and node is not None:\n                _reject(\"unsupported caller-owned JSON node\", \"E_HIA_FORMAT\")\n            if parent is None:\n                result = node\n            else:\n                parent[slot] = node\n        while frames:\n            original, children, parent = frames[-1]\n            try:\n                slot, node = next(children)\n                break\n            except StopIteration:\n                active.remove(id(original))\n                frames.pop()\n        else:\n            return result\n"
+    },
+    "_structure": {
+      "bytes": 4042,
+      "sha256": "f456f5c64a0a10cd81e6af6c1b1b4f6ab6ce61e08aed596b52127e13cd56ce3a",
+      "git_blob": "dc747c52a120ffb4b6530b66c5aea3c60df6e382",
+      "text": "def _structure(value):\n    \"\"\"Count exact canonical JSON bytes AND nodes before json.dumps.\n\n    In-process dicts are not byte-bounded by the text preflight. The active\n    identity set also refuses cycles, and queued leaf counts refuse huge\n    container fanout before extending the work stack. This is a size gate,\n    not a replacement for the canonical HIA typed SSA/ownership verifier.\n    \"\"\"\n    # Repeated immutable keys/strings need the same arithmetic, not a second\n    # character scan. This bounded table belongs to this one full traversal;\n    # every occurrence still consumes its own nodes/bytes. A smaller remaining\n    # budget always goes through the original helper, preserving its exact\n    # lower-bound/escape/surrogate rejection order. No admission is memoized.\n    string_sizes = {}\n\n    def string_bytes(value, remaining):\n        # Do not hash a caller's oversized string just to look it up. Preserve\n        # the original constant-time lower-bound refusal before any full scan.\n        if len(value) + 2 > remaining:\n            return _json_string_bytes(value, remaining)\n        size = string_sizes.get(value)\n        if size is not None and size <= remaining:\n            return size\n        size = _json_string_bytes(value, remaining)\n        if len(string_sizes) < 1024:\n            string_sizes[value] = size\n        return size\n\n    # Keep node references directly, rather than allocating a task tuple for\n    # every scalar. A private marker closes each active container and restores\n    # its depth; it cannot be confused with any caller-provided JSON value.\n    leaving = object()\n    pending = [value]\n    active = set()\n    count, queued, size, depth = 0, 1, 0, 0\n    while pending:\n        current = pending.pop()\n        if current is leaving:\n            depth = pending.pop()\n            active.remove(id(pending.pop()))\n            continue\n        queued -= 1\n        count += 1\n        if count > MAX_NODES or depth > MAX_DEPTH:\n            _reject(\"program exceeds structural budget\", \"E_HIA_LIMIT\")\n        kind = type(current)\n        if kind in (dict, list):\n            identity = id(current)\n            if identity in active:\n                _reject(\"cyclic HIA JSON structure\", \"E_HIA_FORMAT\")\n            active.add(identity)\n            children = len(current)\n            if children > MAX_NODES - count - queued:\n                _reject(\"program exceeds queued-node budget\", \"E_HIA_LIMIT\")\n            queued += children\n            size += 2 + max(0, children - 1)  # container plus commas\n            if kind is dict:\n                size += children  # colons\n                for key in current:\n                    if type(key) is not str:\n                        _reject(\"non-string JSON key\", \"E_HIA_FORMAT\")\n                    size += string_bytes(key, MAX_BYTES - size)\n                values = current.values()\n            else:\n                values = current\n            # Retain the original container until its active-path scope ends.\n            # Children are still captured before descent, in the same order;\n            # the stack therefore visits them right to left as before.\n            pending.extend((current, depth, leaving))\n            pending.extend(values)\n            depth += 1\n        elif kind is str:\n            size += string_bytes(current, MAX_BYTES - size)\n        elif kind is bool:\n            size += 4 if current else 5\n        elif kind is int:\n            # Fail without converting a potentially enormous host integer\n            # into a decimal string merely to discover it exceeds 8 MiB.\n            if current.bit_length() > MAX_BYTES * 4:\n                _reject(\"integer exceeds JSON byte budget\", \"E_HIA_LIMIT\")\n            size += len(str(current))\n        elif current is None:\n            size += 4\n        else:\n            _reject(\"only bounded integer JSON values are supported\", \"E_HIA_FORMAT\")\n        if size > MAX_BYTES:\n            _reject(\"program exceeds byte budget before encoding\", \"E_HIA_LIMIT\")\n    return size\n\n\n"
+    },
+    "_decode": {
+      "bytes": 6620,
+      "sha256": "b98d489f41383de453766b81f20567006400b808f215583c95aaa911d87faeaa",
+      "git_blob": "34ec0b44a3d93a4973bc8c2dc3b81a07d874a3eb",
+      "text": "def _decode(value):\n    if isinstance(value, VerifiedProgram):\n        value = value.canonical_bytes\n    try:\n        caller_owned = type(value) in (dict, list)\n        submitted_text = None\n        if type(value) is bytes:\n            if len(value) > MAX_BYTES:\n                _reject(\"program exceeds byte budget\", \"E_HIA_LIMIT\")\n            value = value.decode(\"utf-8\")\n        if type(value) is str:\n            _bounded_input_utf8_bytes(value)\n            submitted_text = value\n            # Bound value allocation before either selected decoder builds a\n            # graph. An optional HIA value arena does not bypass the canonical\n            # v7/composite Core verifier or rewrite its semantic checks.\n            try:\n                value = decode_hia_json(value, max_nodes=MAX_NODES, max_depth=MAX_DEPTH,\n                                        object_pairs_hook=_unique_pairs, parse_constant=_bad_constant)\n            except OverflowError as exc:\n                raise HIAProgramRejected(\n                    \"program exceeds structural budget before JSON allocation\",\n                    \"E_HIA_LIMIT\") from exc\n        if caller_owned:\n            value = _bounded_detached_snapshot(value)\n        _structure(value)\n        raw = (selected_canonical_wire(submitted_text, max_nodes=MAX_NODES, max_depth=MAX_DEPTH)\n               if submitted_text is not None else None)\n        if raw is None:\n            raw = json.dumps(value, sort_keys=True, separators=(\",\", \":\"),\n                             ensure_ascii=False, allow_nan=False).encode(\"utf-8\")\n        if len(raw) > MAX_BYTES:\n            _reject(\"program exceeds byte budget\", \"E_HIA_LIMIT\")\n        # Validation uses a detached snapshot, never the caller's mutable dict.\n        # This is our own already-structured, byte-bounded canonical output,\n        # not a submitted wire. Preserve the existing detached-object bridge\n        # without redundantly preflighting the same checked graph a second time.\n        return decode_internal_canonical(raw, max_nodes=MAX_NODES, max_depth=MAX_DEPTH), raw\n    except HIAProgramRejected:\n        raise\n    except (ValueError, TypeError, UnicodeError, RecursionError, OverflowError) as exc:\n        raise HIAProgramRejected(\"invalid/deep UTF-8 JSON\", \"E_HIA_FORMAT\") from exc\n\n\n@dataclass(frozen=True, slots=True)\nclass VerifiedProgram:\n    \"\"\"Immutable bytes, not an unforgeable receipt; consumers reverify them.\"\"\"\n\n    canonical_bytes: bytes\n    structured_bytes: bytes | None = None\n\n    @property\n    def sha256(self):\n        return payload_sha256(self.canonical_bytes).hex()\n\n    @property\n    def canonical_json(self):\n        return self.canonical_bytes.decode(\"utf-8\")\n\n    @property\n    def input_sha256(self):\n        return payload_sha256(self.structured_bytes if self.structured_bytes is not None\n                              else self.canonical_bytes).hex()\n\n    @property\n    def scalar_entrypoints(self):\n        # A nominal aggregate erased into scalar slots is still not a scalar\n        # public signature.  Generated protocol helpers are internal too.\n        document = self.as_dict()\n        if \"exports\" in document:\n            return frozenset(document[\"exports\"])\n        return frozenset(fn[\"name\"] for fn in document[\"functions\"]\n                         if all(type(p[\"type\"]) is str and p[\"type\"] in SCALARS for p in fn[\"params\"])\n                         and all(type(t) is str and t in SCALARS for t in fn[\"returns\"]))\n\n    @property\n    def normalization_report(self):\n        checked = verify_program(self)\n        core = checked.as_dict()\n        original = (decode_internal_canonical(checked.structured_bytes, max_nodes=MAX_NODES, max_depth=MAX_DEPTH)\n                    if checked.structured_bytes is not None else core)\n        return {\"input_sha256\": checked.input_sha256,\n                \"core_sha256\": checked.sha256,\n                \"input_schema\": original[\"schema\"],\n                \"input_profile\": profile_for_schema(original[\"schema\"]),\n                \"core_schema\": core[\"schema\"],\n                \"core_profile\": profile_for_schema(core[\"schema\"]),\n                \"structured_elaboration_rechecked\": checked.structured_bytes is not None,\n                \"primitive_core_rechecked\": True,\n                \"source_ast_required\": False,\n                \"public_scalar_entrypoints\": sorted(checked.scalar_entrypoints)}\n\n    def as_dict(self):\n        return decode_internal_canonical(self.canonical_bytes, max_nodes=MAX_NODES, max_depth=MAX_DEPTH)\n\n    def report(self):\n        # This public constructor is intentionally not an authority. Even a\n        # report rechecks the immutable bytes instead of trusting its class.\n        checked = verify_program(self)\n        data = checked.as_dict()\n        profile = profile_for_schema(data[\"schema\"])\n        return {\"schema\": \"hepta.hia.program-verification.v1\", \"ok\": True,\n                \"profile\": profile, \"program_sha256\": checked.sha256,\n                \"input_sha256\": checked.input_sha256,\n                \"normalization\": checked.normalization_report,\n                \"word_bits\": WORD_BITS, \"functions_checked\": len(data[\"functions\"]),\n                \"blocks_checked\": sum(len(f[\"blocks\"]) for f in data[\"functions\"]),\n                \"source_required\": False,\n                \"claims\": {\"typed_closed_ssa_checked\": True,\n                           \"linear_resources_and_loan_provenance_checked\": True,\n                           \"whole_language_soundness_proved\": False,\n                           \"backend_refinement_proved\": False,\n                           \"foreign_code_supported\": False,\n                           \"escaping_loans_supported\": False,\n                           \"parameter_bound_loan_returns_supported\": supports_feature(data[\"schema\"], \"parameter_loan_returns\"),\n                           \"concurrency_supported\": False,\n                           \"nominal_products_and_enums_checked\": checked.structured_bytes is not None,\n                           \"local_stored_loan_identity_checked\": checked.structured_bytes is not None,\n                           \"record_field_borrow_provenance_checked\": checked.structured_bytes is not None,\n                           \"cooperative_task_protocol_checked\": checked.structured_bytes is not None,\n                           \"background_tasks_supported\": False,\n                           \"recursive_heap_adts_supported\": False,\n                           \"recursive_buffer_chains_supported\": supports_feature(data[\"schema\"], \"recursive_chain\"),\n                           \"preemptive_or_async_cancellation_supported\": False}}\n\n"
+    }
+  },
+  "execution": {
+    "new_source_measurement": 0,
+    "profile": 0,
+    "Native": 0,
+    "source_edit_for_this_proposal": 0,
+    "ref_writes": 0
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "schema": "runtime.audit.f633-dedicated-gha-root-authorization.v1",
+  "decision": "PUBLISH_EXACT_REVIEWED_TREE_FOR_ONE_FIRST_ATTEMPT_GHA",
+  "parent": "d83590fe004b587a3470aeadba7cf63040fea5d8",
+  "candidate_tree": "3ea66d30231c93d94607065c4874746ee0caf2bc",
+  "branch": "fix/hia-compiler-owned-historical-gha-a6095",
+  "Hepta": "f633278170d7c82d09fd13548fdad017cc6827f7",
+  "root_static_review": {
+    "bytes": 4017,
+    "sha256": "742e3a73f27b291c54b3f6a0673d32b2614cdd6903b1b014a72792214c427880",
+    "git_blob": "cb8f5509b75e6281979d70c9cbff2fa72e3de620"
+  },
+  "peer": {
+    "bytes": 10180,
+    "sha256": "b957e5f1142a5bf72fb1ddd5a0e5d0ab38f88784766bdf5c37757604d91e9d99",
+    "git_blob": "7ba9c1fba1965f389eee057fdbdc3bd02312b625"
+  },
+  "whole_tree": {
+    "tree": "3ea66d30231c93d94607065c4874746ee0caf2bc",
+    "component_tree": "7173814a98edba902084d546dc49e8b82f302da2",
+    "files": 9431,
+    "bytes": 388356019,
+    "changed": 7,
+    "unchanged": 9424,
+    "actual_parent_tree": "19a121be0a2e3113b1b3505f6f4b6b5e09bc2a1e",
+    "strict": [
+      {
+        "label": "delta",
+        "paths": 5,
+        "hunks": 10,
+        "both_directions_exact": true
+      },
+      {
+        "label": "delta_inverse",
+        "paths": 5,
+        "hunks": 10,
+        "both_directions_exact": true
+      },
+      {
+        "label": "cumulative",
+        "paths": 7,
+        "hunks": 84,
+        "both_directions_exact": true
+      },
+      {
+        "label": "cumulative_inverse",
+        "paths": 7,
+        "hunks": 84,
+        "both_directions_exact": true
+      }
+    ],
+    "seven_before_after_and_actual_parent_body_pins": true,
+    "source_input_seven_bindings": true,
+    "all_75_function_bodies_unchanged": true,
+    "only_five_flags_mirrors_and_dependent_pins_changed": true,
+    "official_source12_not_yet_executed": true,
+    "native_not_executed": true
+  },
+  "source_status": {
+    "prior_disabled_Source12": "PASS_SEPARATE_BODY_IDENTITY",
+    "enabled_local_Source12": "DISPATCHED_TERMINAL_UNKNOWN_AFTER_EXECUTOR_OFFLINE",
+    "old_result_transferred": false,
+    "unpublished_candidate_has_own_GHA_Source12_gate": true
+  },
+  "reason": "The executor is offline. The already-reviewed unchanged workflow itself runs the exact twelve Source controls under 30+3 seconds and normal success chaining before the compile/owned step. The hosted job must establish its own result; publishing this candidate does not treat the interrupted local observation as success.",
+  "gates": {
+    "workflow_source_step": "Twelve offline controls for this exact method",
+    "native_next_step_requires_preceding_source_success": true,
+    "source_body": "7dafb290d75af4113560dfb82448bc02b7bdb87c",
+    "source_timeout_seconds": 30,
+    "source_cleanup_seconds": 3,
+    "python": "3.14.10",
+    "target_seconds": 2,
+    "compiler_child_seconds": 20,
+    "cold_build_seconds": 180,
+    "cleanup_seconds": 3,
+    "outer_compile_seconds": 480,
+    "outer_owned_seconds": 120,
+    "workflow_minutes": 20,
+    "run_attempt": 1,
+    "source_pin_and_tree_before_after": true,
+    "always_preserve_original_failure_records": true
+  },
+  "limits": [
+    "One new source-bound job, not a rerun of the old d835/b5bf failure.",
+    "No qualification exists until actual original observations are read. The small input and distinct historical full-f0 oracle must both satisfy their original predicates.",
+    "The unknown local Source12 session remains a separate unresolved observation. No replay or duplicate local invocation is authorized.",
+    "This dedicated d835 descendant does not integrate the separate afa Runtime main merge."
+  ]
+}

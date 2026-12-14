@@ -1,0 +1,215 @@
+{
+  "schema": "hia.runtime-afa-d835-validation-plan.v1",
+  "enabled": false,
+  "status": "NOT_RUN",
+  "runtime_source": {
+    "commit": null,
+    "tree": "f9779254d34770a8fdfbf5e93ef5553f1a63896b",
+    "files": 9601,
+    "bytes": 404072351,
+    "map": {
+      "bytes": 2044620,
+      "sha256": "4a4e6e0875d84f04a69c3ff8f9e32143b5773eeb68e7441ece971ecd23a2f67b",
+      "git_blob": "174019205363f8d043b4ce1d55fbeb6288da9ca7"
+    }
+  },
+  "source_pair": {
+    "hepta_commit": "f633278170d7c82d09fd13548fdad017cc6827f7",
+    "hepta_tree": "6e6ceeb64e309d2e4ae781abee7db44a5102e00e",
+    "hepta_map": {
+      "bytes": 937916,
+      "sha256": "29dc27e39f5aef88e863a7f7d4b90c8b18f42022307b6f4ce87924babda20f8e",
+      "git_blob": "dc2746a97df796e5b4851bc5aaa81a1f9877c442"
+    },
+    "catalog": {
+      "bytes": 522325,
+      "sha256": "597fcaee0ba4b2581a6c756fdb13f629cdc1e8b88a91ec759d8c6e9923e34b83",
+      "git_blob": "4b1902705afcbc4ccb2cc0891d1c1ebe4cc046ff"
+    }
+  },
+  "before_any_qualification": [
+    "Root independently replays this draft against complete afa and d835 Git trees.",
+    "Materialize an isolated complete source tree; do not test a patch-only or stale-generated tree.",
+    "Use original official generators for source-dependent metadata; unknown historical cache identity remains HOLD.",
+    "Create a new actual immutable candidate identity and record fresh tool/source identities; no result transfers from either parent."
+  ],
+  "generated_files": [
+    {
+      "path": "src/mcp/hia_tool_catalog.json",
+      "state": "EXACT_EXISTING_F633_AND_D835_BYTES",
+      "generator": "Official Hepta generated catalog already published at f633; exact copy identity retained."
+    },
+    {
+      "path": "deploy/contracts/hepta-hia-agent-native-v1.json",
+      "state": "EXACT_EXISTING_D835_BYTES_RECHECK_PENDING",
+      "producer": {
+        "bytes": 4881,
+        "sha256": "9b15904a2e9b7848505b1d5b985d3a2098a17ed96484ecf6ae575fbfec68ec37",
+        "git_blob": "23cebd30c1dc598d48ca818f5ffaef4f1f5ae36b"
+      }
+    },
+    {
+      "path": "docs/rea-native/compatibility/REA_6_8_0_LEDGER.json",
+      "state": "STALE_EXACT_AFA_BYTES_NOT_REGENERATED",
+      "producer": {
+        "bytes": 35925,
+        "sha256": "3e6ccb06e7a41f39e7a5ce1d27adff62e37fc3302ee585f514de350d7113478a",
+        "git_blob": "de03a8cde67595b6f99c505c01540b61da6cf052"
+      }
+    }
+  ],
+  "official_generation": {
+    "permitted_now": false,
+    "rounds": 2,
+    "working_directory": "the isolated complete candidate root",
+    "required_existing_cache": "Exact already-retained REA source/catalog/artifact inputs matching REA_6_8_0_INPUTS.json. No automatic Actions download in this plan.",
+    "commands": [
+      [
+        "python",
+        "-B",
+        "deploy/hia_mcp_catalog.py",
+        "--output",
+        "deploy/contracts/hepta-hia-agent-native-v1.json"
+      ],
+      [
+        "python",
+        "-B",
+        "scripts/rea_compatibility_ledger.py",
+        "generate",
+        "--root",
+        ".",
+        "--cache",
+        "<previously authenticated REA cache>"
+      ],
+      [
+        "python",
+        "-B",
+        "scripts/rea_compatibility_ledger.py",
+        "check",
+        "--root",
+        ".",
+        "--cache",
+        "<same previously authenticated REA cache>"
+      ],
+      [
+        "python",
+        "-B",
+        "scripts/rea_compatibility_ledger.py",
+        "check-mapping",
+        "--root",
+        "."
+      ]
+    ],
+    "comparison": "Require complete per-file maps equal between the two official rounds. Only declared derived paths may change; preserve all original unexecuted source.",
+    "failure": "Preserve first failure and exact outputs. Missing cache is HOLD. Never hand-edit derived hashes or replace authenticated generation with check-mapping.",
+    "scope": "Metadata/source consistency only; check-mapping does not reauthenticate raw REA inputs or confer behavioral parity."
+  },
+  "regression_commands_proposed": [
+    [
+      "python",
+      "-I",
+      "-B",
+      "tests/hia_mcp_catalog_tests.py",
+      "-v"
+    ],
+    [
+      "python",
+      "-I",
+      "-B",
+      "tests/rea_compatibility_ledger_tests.py",
+      "-v"
+    ],
+    [
+      "python",
+      "-I",
+      "-B",
+      "tests/test_hia_native_helper_mcp_integration.py",
+      "-v"
+    ],
+    [
+      "cargo",
+      "+1.95.0",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    [
+      "cargo",
+      "+1.95.0",
+      "test",
+      "--locked",
+      "--all-features",
+      "--lib",
+      "mcp::hia_provider::tests::",
+      "--",
+      "--test-threads=1"
+    ],
+    [
+      "cargo",
+      "+1.95.0",
+      "test",
+      "--locked",
+      "--all-features",
+      "--lib",
+      "mcp::hia_contract::tests::",
+      "--",
+      "--test-threads=1"
+    ],
+    [
+      "cargo",
+      "+1.95.0",
+      "test",
+      "--locked",
+      "--all-features",
+      "--lib",
+      "mcp::server::tests::hia_registered_",
+      "--",
+      "--test-threads=1"
+    ]
+  ],
+  "precise_new_definitions": {
+    "rust": [
+      "mcp::hia_provider::tests::arm_resource_and_compiler_sources_require_separate_administrator_profiles",
+      "mcp::hia_provider::tests::workspace_results_keep_their_targets_with_arm_profiles_registered"
+    ],
+    "python": [
+      "CombinedProfileFailureRetentionTests.test_unknown_outputs_keep_resource_arm_and_original_clients"
+    ],
+    "executed": false
+  },
+  "changed_existing_control": "resource_workspace_configuration_requires_exactly_nine_closed_admin_fields: registered ARM null serializes absent, true unknown null still fails. Main Typed null expectation preserved.",
+  "retained_scope": "Ordinary Source tests may use temporary filesystem/Git fixtures. They are not HIA native/MCP/SSH qualification; no Source command has run in this author task.",
+  "later_existing_qualification": {
+    "permitted_now": false,
+    "workflow_audited": ".github/workflows/hia-audited-candidate-integration.yml",
+    "outer_minutes": 50,
+    "common_workflow": ".github/workflows/hia-common-native-integration.yml",
+    "common_outer_minutes": 45,
+    "arm_context_ms": {
+      "hosted": 60000,
+      "supplied_proof": 60000,
+      "native_owner_v1": 60000,
+      "core_owner_v2": 60000,
+      "json_core_packet_v3": 180000
+    },
+    "arm_proof_owner_max_ms": 15000,
+    "constraints": "All original cold/compiler/owner/worker/proof bounds remain in existing source. No budget increase, skipped scene, retries or shared-profile authorization.",
+    "failure_records": "Retain legacy, Resource and each ARM client's UNKNOWN operation records through the existing finally collection; do not treat cancellation or timeout as PASS.",
+    "qualification_transfer": false
+  },
+  "separate_historical_gha": {
+    "preserved_d835_files": 7,
+    "unchanged": true,
+    "target": "b5bf60f7b7e693f66871ab79d481cb07221db2b9",
+    "original_branch": "fix/hia-compiler-owned-gha-a6095",
+    "original_parent_guard": "3266cf2b693086d57524f9ff74bc19bcbece9451 + a8c4a0c419623ff396a00c73517246a913771935",
+    "note": "Preserved historical dedicated controller is not rebound or authorized on the integration candidate. f08b is deliberately not imported."
+  },
+  "invocation_count": 0,
+  "ast_count": 0,
+  "unit_test_count": 0,
+  "native_count": 0,
+  "actions_log_requests": 0,
+  "ref_writes": 0
+}

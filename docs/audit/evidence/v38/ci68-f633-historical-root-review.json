@@ -1,0 +1,59 @@
+{
+  "schema": "hia.audit.ci68-f633-historical-gha-root-log-review.v1",
+  "repository": "TrillionniumFoundation/hepta-runtime",
+  "commit": "f08b445998eb23c53b8ae6155ff2ab9d399dd772",
+  "source_commit": "f633278170d7c82d09fd13548fdad017cc6827f7",
+  "run": 49398994799,
+  "job": 152043278462,
+  "ordinal": 68,
+  "original_log": {
+    "bytes": 39505,
+    "sha256": "935bf6227d823946f2caf5d2eeb2bbc16bcd6903f97fd8584056711282699138",
+    "git_blob": "0bc319d83b572034942f46d3294e83611a82408e"
+  },
+  "reservation": {
+    "bytes": 1856,
+    "sha256": "cfa97c1071947975592cae45bf875ac586bd05cbd726e75bd2079465da3b4e8b",
+    "git_blob": "aed5f1ec7545cf8e269d102845c0af575ff3a85d"
+  },
+  "original_endpoint_requested_once": true,
+  "conclusion": "FAILURE_WITH_ARCHIVED_SUBPHASE_RESULTS_NOT_YET_READ",
+  "verified_log": {
+    "controller_HEAD_exact": true,
+    "source_HEAD_exact": true,
+    "hosted_python": "3.14.10",
+    "six_control_sha256sum_OK": true,
+    "combined_compile_owned_step_exit": 1,
+    "final_checkout_step": "SUCCESS_METADATA",
+    "source12_step": "SUCCESS_METADATA",
+    "source12_actual_ids_and_stderr_read": false,
+    "success_step_count": 12,
+    "failed_step": "Fixed same-job public compile then owned RWW qualification"
+  },
+  "artifact": {
+    "id": 16813495133,
+    "name": "compiler-owned-historical-full-f0-f63327-49398994799-1",
+    "bytes": 68087122,
+    "sha256": "1f7123919d5b2ba327fc74045a97bc3d8e7f8689c40d73525a1724aae3962b5f",
+    "files_reported_by_upload": 2221,
+    "original_download_once": true,
+    "reusable_file_reference_retained": true,
+    "full_zip_bytes_hashed_by_Root": false,
+    "subphase_original_reports_read": false
+  },
+  "interpretation": [
+    "The new job failed. Its original log shows the fixed source/controller checkouts, exact control-file pins and overall compile/owned exit 1.",
+    "The Source12 step completed successfully in returned metadata, but its redirected stderr and per-method IDs have not yet been extracted from the archived original. Do not claim an independently counted Source12 pass inventory.",
+    "The log does not expose the redirected subphase reason. Do not infer that this is the old small-adapter 2-second timeout, a cold timeout, a compiler error, or target execution.",
+    "Original artifact retrieval returned a reusable ZIP file reference. Local executor is offline. A separate configured-host read-only ZIP processing task has unresolved launch/status, so no archived-byte or subphase conclusion is assigned to it.",
+    "No qualification is transferred from d835, disabled local Source12, unknown enabled local Source12, or f633's other native job."
+  ],
+  "limits_unchanged": {
+    "target_seconds": 2,
+    "compiler_child_seconds": 20,
+    "cold_build_seconds": 180,
+    "cleanup_seconds": 3
+  },
+  "next": "Read the already-downloaded original artifact without repeating the original log or artifact API request. Retain actual cause and stdout/stderr before selecting a corrective change.",
+  "private_task_identity_omitted": true
+}

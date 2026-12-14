@@ -1,0 +1,425 @@
+{
+  "schema": "runtime.audit.f633-enabled-source12-interrupted-capsule.v1",
+  "review": {
+    "schema": "runtime.audit.f633-enabled-source12-interrupted-observation.v1",
+    "status": "DISPATCHED_ONCE_TERMINAL_UNKNOWN",
+    "source_plan": {
+      "bytes": 5358,
+      "sha256": "cde45f2f7b4a17ee5f3f7f37db9bc44c4d54ba60a62515baeb0c98a652a54d93",
+      "git_blob": "08854000ad1a4c0dd9fe9b19b9e4c76f1b47bbb6"
+    },
+    "root_authorization": {
+      "bytes": 4017,
+      "sha256": "742e3a73f27b291c54b3f6a0673d32b2614cdd6903b1b014a72792214c427880",
+      "git_blob": "cb8f5509b75e6281979d70c9cbff2fa72e3de620"
+    },
+    "candidate": {
+      "index": "c58beb29113313101e756a8aeaa843bbc422fc5b",
+      "complete_tree": "3ea66d30231c93d94607065c4874746ee0caf2bc",
+      "component_tree": "7173814a98edba902084d546dc49e8b82f302da2",
+      "source_component_files": 7,
+      "complete_Runtime_checkout_materialized": false,
+      "unpublished_at_local_dispatch": true
+    },
+    "source_product": {
+      "commit": "f633278170d7c82d09fd13548fdad017cc6827f7",
+      "tree": "6e6ceeb64e309d2e4ae781abee7db44a5102e00e",
+      "complete_product_imported": false
+    },
+    "actual_preparation": {
+      "status": "SUCCESS_BEFORE_DISPATCH",
+      "python_version": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "all_seven_file_pins_equal": true,
+      "source_manifest_equal": true,
+      "method_owner_plan_pin_chain_equal": true,
+      "all_five_proposed_product_execution_flags": true,
+      "actual_preparation_result_pin": {
+        "bytes": 4174,
+        "sha256": "461fcd18d8567bcd64bada47d847568120517c9aacf9cbcd263e47d7c5100691",
+        "git_blob": "a9207f64f7e1b06e7fe64708db88d9c860a3ee0d"
+      },
+      "preparation_result_full_body_readback": false,
+      "preparation_result_pin_source": "Exact successful preparation stdout; its file body was not retrieved before disconnection.",
+      "preparation_failures_observed": 0
+    },
+    "actual_dispatch": {
+      "count": 1,
+      "command_shape": [
+        "<observed-Python>",
+        "-I",
+        "-B",
+        "<private-source12-root>/source12_observer.py",
+        "<private-source12-root>"
+      ],
+      "observer": {
+        "bytes": 6277,
+        "sha256": "a6b3d487f72c8d6fc1ec59240b99a9012c8e326854d739133691442db0e7d690",
+        "git_blob": "f06a30e85b290ea4f6a8684305282d7e6e729497"
+      },
+      "input_pin": {
+        "bytes": 2428,
+        "sha256": "bcfc8f75e47aa19b11aab20079482f1dccc1512753be652f4749193f1b8e24ca",
+        "git_blob": "a75f913c169120d5e467697c9d382209abb3e2a1"
+      },
+      "session_id": "<private>",
+      "initial_tool_returned_running": true,
+      "subsequent_running_poll_count": 2,
+      "all_tool_captured_output_so_far_empty": true,
+      "actual_source_stdout_file_empty": null
+    },
+    "terminal": {
+      "exit_code": null,
+      "source_test_count": null,
+      "source_test_result": null,
+      "ast_result": null,
+      "result_body": null,
+      "stdout_body": null,
+      "stderr_body": null,
+      "process_quiescence_verified": false
+    },
+    "recovery": {
+      "last_actual_error": "write_stdin failed: Unified exec process failed: exec-server transport disconnected; failed to resume exec-server session: recovery timed out after 45s",
+      "error_kind": "execution transport recovery",
+      "is_observed_Source_timeout": false,
+      "is_observed_test_failure": false,
+      "reason_original_process_stopped": null,
+      "environment_reported_offline_after_error": true,
+      "environment_transition_is_not_proven_cause": true
+    },
+    "preservation": {
+      "known_original_structured_records": 14,
+      "known_original_structured_bytes": 20820,
+      "public_exact_records": 1,
+      "public_explicit_projections": 13,
+      "public_all_created_and_full_get": true,
+      "private_original_archive_created": false,
+      "private_library_save_completed": false,
+      "reason": "Environment offline before final record/body recovery; no new archive or Library upload was attempted.",
+      "previous_completed_archives_untouched": true,
+      "original_source_artifact_files_may_exist_but_have_not_been_read_after_disconnect": true
+    },
+    "known_frozen_inputs": [
+      {
+        "path": "source/.github/scripts/qualify_compiler_owned_gha_a6095.py",
+        "kind": "frozen-source",
+        "bytes": 71861,
+        "sha256": "08e0a33e2620790c1be3a9d12645b197ec14ac89f8fbe498aece544ef6fda642",
+        "git_blob": "fd3a35f512abeb4d11533e7fb981616c87af6233"
+      },
+      {
+        "path": "source/.github/scripts/hia_compiler_owned_gha_owner_a6095.py",
+        "kind": "frozen-source",
+        "bytes": 23872,
+        "sha256": "93a4b34909b8f215159f274fa86e9a5965c4a3a0990cdc0fd77a6ea20b19b8c2",
+        "git_blob": "f4d72f9681ad92c5efba0bba1f53120568a34fca"
+      },
+      {
+        "path": "source/.github/scripts/hia_compiler_owned_gha_a6095.py",
+        "kind": "frozen-source",
+        "bytes": 31054,
+        "sha256": "ca34cf70975c1bd68b399be636b19dd0181fbbfd1a882f70cf38c60860ba18fe",
+        "git_blob": "3abf359b7e24c47e6ea4aee230dd880096d9404c"
+      },
+      {
+        "path": "source/.github/scripts/hia_compiler_owned_gha_plan_a6095.json",
+        "kind": "frozen-source",
+        "bytes": 16716,
+        "sha256": "a9e5024902b25f46fc4677cfc4d47cb035d30007c2ce443888476c09e968b56a",
+        "git_blob": "6f4a3828ce1877b5e4127790286224df55a185d5"
+      },
+      {
+        "path": "source/.github/scripts/hia_compiler_owned_gha_source_map_a6095.json",
+        "kind": "frozen-source",
+        "bytes": 937916,
+        "sha256": "29dc27e39f5aef88e863a7f7d4b90c8b18f42022307b6f4ce87924babda20f8e",
+        "git_blob": "dc2746a97df796e5b4851bc5aaa81a1f9877c442"
+      },
+      {
+        "path": "source/.github/scripts/test_hia_compiler_owned_gha_a6095.py",
+        "kind": "frozen-source",
+        "bytes": 29272,
+        "sha256": "c8ebf18d1396d8bf124bb5650810670603af90c1783658772c5a5a89334b2caf",
+        "git_blob": "7dafb290d75af4113560dfb82448bc02b7bdb87c"
+      },
+      {
+        "path": "source/.github/workflows/hia-compiler-owned-gha-a6095.yml",
+        "kind": "frozen-source",
+        "bytes": 8003,
+        "sha256": "f702aeae5005b390259d72ff6757407387ddc8be39ce40dc6db261f18f4df240",
+        "git_blob": "7fd399791a3e67c7988fda28d303d2d30c3e1e50"
+      },
+      {
+        "path": "source12_observer.py",
+        "kind": "frozen-observer",
+        "bytes": 6277,
+        "sha256": "a6b3d487f72c8d6fc1ec59240b99a9012c8e326854d739133691442db0e7d690",
+        "git_blob": "f06a30e85b290ea4f6a8684305282d7e6e729497"
+      },
+      {
+        "path": "inputs.json",
+        "kind": "frozen-inputs",
+        "bytes": 2428,
+        "sha256": "bcfc8f75e47aa19b11aab20079482f1dccc1512753be652f4749193f1b8e24ca",
+        "git_blob": "a75f913c169120d5e467697c9d382209abb3e2a1"
+      },
+      {
+        "path": "source-validation-plan.active.json",
+        "kind": "root-active-plan",
+        "bytes": 5358,
+        "sha256": "cde45f2f7b4a17ee5f3f7f37db9bc44c4d54ba60a62515baeb0c98a652a54d93",
+        "git_blob": "08854000ad1a4c0dd9fe9b19b9e4c76f1b47bbb6"
+      },
+      {
+        "path": "source-validation-plan.disabled.json",
+        "kind": "prior-disabled-plan",
+        "bytes": 5359,
+        "sha256": "c704f5570f7ae3404fc057601bc90d22961e1ba7f7f49ba9b57d8e457e6415d2",
+        "git_blob": "c0fc97d955696b7a81272558f88bf24b4bcb4579"
+      },
+      {
+        "path": "root-activation.json",
+        "kind": "root-authorization",
+        "bytes": 4017,
+        "sha256": "742e3a73f27b291c54b3f6a0673d32b2614cdd6903b1b014a72792214c427880",
+        "git_blob": "cb8f5509b75e6281979d70c9cbff2fa72e3de620"
+      }
+    ],
+    "interpretation": [
+      "One dispatch is established. Test completion, AST completion and process quiescence are not established.",
+      "The tool recovery error is not the Source30+3 deadline or a Source return code.",
+      "Empty tool output does not establish empty original stdout/stderr files.",
+      "No rerun is permitted; later recovery must inspect only this original task.",
+      "No earlier Source12 result is transferred to this enabled candidate.",
+      "The requested command is Source-only. No product main, Native workflow, Actions-original request or ref write was issued by this task."
+    ],
+    "subsequent_root_decision": {
+      "reported_by": "Root message after local transport loss",
+      "commit": "f08b445998eb23c53b8ae6155ff2ab9d399dd772",
+      "approval_blob": "09d4c5866a3d9e186fda57d52595507d14cd72b7",
+      "publication_receipt": "c11499d4c0ea130beeb5cc6f64dae0ae14b86941",
+      "independent_GHA_source_gate_required": true,
+      "local_unknown_not_transferred": true,
+      "not_independently_fetched_by_this_agent": true
+    },
+    "future_recovery": {
+      "original_only": true,
+      "new_local_run_authorized": false
+    },
+    "new_native_qualification": false,
+    "new_source_pass": false,
+    "ref_writes": 0,
+    "actions_original_requests": 0
+  },
+  "records": [
+    {
+      "name": "preparation/initial-exec.original.json",
+      "original_pin": {
+        "bytes": 399,
+        "sha256": "069c6a70f4ffd5b3a2632d90688215d894a15930d61e8e89441a3e06e357094f",
+        "git_blob": "9cc1f35b4a631d2701e679cf9d8eff60e838e144"
+      },
+      "public_pin": {
+        "bytes": 365,
+        "sha256": "a01707f5ee16068d91efd004ab80702ba98312b056fb95fea482b588a646ea85",
+        "git_blob": "965576687483ad133093d5ae9273a9c7ce40a9d1"
+      },
+      "representation": "explicit privacy projection of structured tool return/request",
+      "raw_utf8": "{\n  \"chunk_id\": \"<private>\",\n  \"wall_time_seconds\": 0.000037918,\n  \"exit_code\": 0,\n  \"original_token_count\": 64,\n  \"output\": \"{\\\"executable\\\": \\\"<observed-python-prefix>/bin/python3\\\", \\\"timeout_exists\\\": true, \\\"tmp\\\": {\\\"free\\\": 227987456, \\\"total\\\": 5225697280, \\\"used\\\": 4997709824}, \\\"version\\\": \\\"3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]\\\"}\\n\"\n}\n"
+    },
+    {
+      "name": "preparation/create-root-request.json",
+      "original_pin": {
+        "bytes": 502,
+        "sha256": "2dcc303f23f1107cddcc184a37ac855e04ec09a9ed1d893c99c81efb677b6fa8",
+        "git_blob": "4ac21e9f64dff5e65d8e9f078b6d077786f57276"
+      },
+      "public_pin": {
+        "bytes": 465,
+        "sha256": "722a054dfebc2ad6696eb0604a45bbc06a7afa32169675adb864c23b7d2fbe76",
+        "git_blob": "70731793508e0b8f90c23a4dc8633d96e4deabff"
+      },
+      "representation": "explicit privacy projection of structured tool return/request",
+      "raw_utf8": "{\n  \"cmd\": \"<observed-python-prefix>/bin/python3 -I -B - <<'PY'\\nimport os,json,tempfile,pathlib,shutil\\nos.umask(0o077)\\np=pathlib.Path(tempfile.mkdtemp(prefix='hia-a6095-f633-enabled-source12-r1-',dir='/tmp'))\\n(p/'source').mkdir(mode=0o700)\\n(p/'evidence').mkdir(mode=0o700)\\n(p/'preparation').mkdir(mode=0o700)\\nprint(json.dumps({'root':str(p),'mode':oct(p.stat().st_mode & 0o777),'tmp_free':shutil.disk_usage(p).free},sort_keys=True))\\nPY\",\n  \"workdir\": \"/\"\n}\n"
+    },
+    {
+      "name": "preparation/create-root-exec.original.json",
+      "original_pin": {
+        "bytes": 238,
+        "sha256": "4a0706e1ffdda37477544754c969090ddafba3cad6ee4a55f12a3536beb97ac1",
+        "git_blob": "38c95652903cefaa4fd2263ebecd120eabe6123b"
+      },
+      "public_pin": {
+        "bytes": 216,
+        "sha256": "0e78c6ad63f352bc9e147610202bdef5963b35f31421d024bf430cefb885d905",
+        "git_blob": "3d86ddff4c421c0171a216c6c6224e11471b6800"
+      },
+      "representation": "explicit privacy projection of structured tool return/request",
+      "raw_utf8": "{\n  \"chunk_id\": \"<private>\",\n  \"wall_time_seconds\": 0.00003947,\n  \"exit_code\": 0,\n  \"original_token_count\": 26,\n  \"output\": \"{\\\"mode\\\": \\\"0o700\\\", \\\"root\\\": \\\"<private-source12-root>\\\", \\\"tmp_free\\\": 207114240}\\n\"\n}\n"
+    },
+    {
+      "name": "preparation/materialization-operation.json",
+      "original_pin": {
+        "bytes": 4438,
+        "sha256": "15c334d80578e2d72388907ca8c48f44b95eb298a7a36b1deba4682ba35bfabc",
+        "git_blob": "d50cc7b6bdbc87cf8ad3498490b606d9e077a8a1"
+      },
+      "public_pin": {
+        "bytes": 4413,
+        "sha256": "6cf68cd3ef8cee1ec99278f0aff4795e0528f1966e1fb66d761ec4439fb2a421",
+        "git_blob": "8c9dfdef9a9abd8084102e42dad606638a56ec9c"
+      },
+      "representation": "explicit privacy projection of structured tool return/request",
+      "raw_utf8": "{\n  \"tool\": \"apply_patch\",\n  \"operation\": \"create-only\",\n  \"patch_pin\": {\n    \"bytes\": 1176876,\n    \"sha256\": \"691f243d87844d3b13399140e75e5ab6833eb1a8bfe66b92358eea02fcc3b01b\",\n    \"git_blob\": \"219459d3a76f5500eb308d153156b7e1a5ecf7b3\"\n  },\n  \"root\": \"<private-source12-root>\",\n  \"files\": [\n    {\n      \"path\": \"source/.github/scripts/qualify_compiler_owned_gha_a6095.py\",\n      \"kind\": \"frozen-source\",\n      \"bytes\": 71861,\n      \"sha256\": \"08e0a33e2620790c1be3a9d12645b197ec14ac89f8fbe498aece544ef6fda642\",\n      \"git_blob\": \"fd3a35f512abeb4d11533e7fb981616c87af6233\"\n    },\n    {\n      \"path\": \"source/.github/scripts/hia_compiler_owned_gha_owner_a6095.py\",\n      \"kind\": \"frozen-source\",\n      \"bytes\": 23872,\n      \"sha256\": \"93a4b34909b8f215159f274fa86e9a5965c4a3a0990cdc0fd77a6ea20b19b8c2\",\n      \"git_blob\": \"f4d72f9681ad92c5efba0bba1f53120568a34fca\"\n    },\n    {\n      \"path\": \"source/.github/scripts/hia_compiler_owned_gha_a6095.py\",\n      \"kind\": \"frozen-source\",\n      \"bytes\": 31054,\n      \"sha256\": \"ca34cf70975c1bd68b399be636b19dd0181fbbfd1a882f70cf38c60860ba18fe\",\n      \"git_blob\": \"3abf359b7e24c47e6ea4aee230dd880096d9404c\"\n    },\n    {\n      \"path\": \"source/.github/scripts/hia_compiler_owned_gha_plan_a6095.json\",\n      \"kind\": \"frozen-source\",\n      \"bytes\": 16716,\n      \"sha256\": \"a9e5024902b25f46fc4677cfc4d47cb035d30007c2ce443888476c09e968b56a\",\n      \"git_blob\": \"6f4a3828ce1877b5e4127790286224df55a185d5\"\n    },\n    {\n      \"path\": \"source/.github/scripts/hia_compiler_owned_gha_source_map_a6095.json\",\n      \"kind\": \"frozen-source\",\n      \"bytes\": 937916,\n      \"sha256\": \"29dc27e39f5aef88e863a7f7d4b90c8b18f42022307b6f4ce87924babda20f8e\",\n      \"git_blob\": \"dc2746a97df796e5b4851bc5aaa81a1f9877c442\"\n    },\n    {\n      \"path\": \"source/.github/scripts/test_hia_compiler_owned_gha_a6095.py\",\n      \"kind\": \"frozen-source\",\n      \"bytes\": 29272,\n      \"sha256\": \"c8ebf18d1396d8bf124bb5650810670603af90c1783658772c5a5a89334b2caf\",\n      \"git_blob\": \"7dafb290d75af4113560dfb82448bc02b7bdb87c\"\n    },\n    {\n      \"path\": \"source/.github/workflows/hia-compiler-owned-gha-a6095.yml\",\n      \"kind\": \"frozen-source\",\n      \"bytes\": 8003,\n      \"sha256\": \"f702aeae5005b390259d72ff6757407387ddc8be39ce40dc6db261f18f4df240\",\n      \"git_blob\": \"7fd399791a3e67c7988fda28d303d2d30c3e1e50\"\n    },\n    {\n      \"path\": \"source12_observer.py\",\n      \"kind\": \"frozen-observer\",\n      \"bytes\": 6277,\n      \"sha256\": \"a6b3d487f72c8d6fc1ec59240b99a9012c8e326854d739133691442db0e7d690\",\n      \"git_blob\": \"f06a30e85b290ea4f6a8684305282d7e6e729497\"\n    },\n    {\n      \"path\": \"inputs.json\",\n      \"kind\": \"frozen-inputs\",\n      \"bytes\": 2428,\n      \"sha256\": \"bcfc8f75e47aa19b11aab20079482f1dccc1512753be652f4749193f1b8e24ca\",\n      \"git_blob\": \"a75f913c169120d5e467697c9d382209abb3e2a1\"\n    },\n    {\n      \"path\": \"source-validation-plan.active.json\",\n      \"kind\": \"root-active-plan\",\n      \"bytes\": 5358,\n      \"sha256\": \"cde45f2f7b4a17ee5f3f7f37db9bc44c4d54ba60a62515baeb0c98a652a54d93\",\n      \"git_blob\": \"08854000ad1a4c0dd9fe9b19b9e4c76f1b47bbb6\"\n    },\n    {\n      \"path\": \"source-validation-plan.disabled.json\",\n      \"kind\": \"prior-disabled-plan\",\n      \"bytes\": 5359,\n      \"sha256\": \"c704f5570f7ae3404fc057601bc90d22961e1ba7f7f49ba9b57d8e457e6415d2\",\n      \"git_blob\": \"c0fc97d955696b7a81272558f88bf24b4bcb4579\"\n    },\n    {\n      \"path\": \"root-activation.json\",\n      \"kind\": \"root-authorization\",\n      \"bytes\": 4017,\n      \"sha256\": \"742e3a73f27b291c54b3f6a0673d32b2614cdd6903b1b014a72792214c427880\",\n      \"git_blob\": \"cb8f5509b75e6281979d70c9cbff2fa72e3de620\"\n    },\n    {\n      \"path\": \"preparation/initial-exec.original.json\",\n      \"kind\": \"structured-tool-return\",\n      \"bytes\": 399,\n      \"sha256\": \"069c6a70f4ffd5b3a2632d90688215d894a15930d61e8e89441a3e06e357094f\",\n      \"git_blob\": \"9cc1f35b4a631d2701e679cf9d8eff60e838e144\"\n    },\n    {\n      \"path\": \"preparation/create-root-exec.original.json\",\n      \"kind\": \"structured-tool-return\",\n      \"bytes\": 238,\n      \"sha256\": \"4a0706e1ffdda37477544754c969090ddafba3cad6ee4a55f12a3536beb97ac1\",\n      \"git_blob\": \"38c95652903cefaa4fd2263ebecd120eabe6123b\"\n    },\n    {\n      \"path\": \"preparation/create-root-request.json\",\n      \"kind\": \"exact-tool-request\",\n      \"bytes\": 502,\n      \"sha256\": \"2dcc303f23f1107cddcc184a37ac855e04ec09a9ed1d893c99c81efb677b6fa8\",\n      \"git_blob\": \"4ac21e9f64dff5e65d8e9f078b6d077786f57276\"\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "preparation/materialization-exec.original.json",
+      "original_pin": {
+        "bytes": 3,
+        "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+        "git_blob": "0967ef424bce6791893e9a57bb952f80fd536e93"
+      },
+      "public_pin": {
+        "bytes": 3,
+        "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+        "git_blob": "0967ef424bce6791893e9a57bb952f80fd536e93"
+      },
+      "representation": "exact structured tool return/request",
+      "raw_utf8": "{}\n"
+    },
+    {
+      "name": "preparation/preparation-request.json",
+      "original_pin": {
+        "bytes": 12824,
+        "sha256": "11e9919b8f3c4231ec1b635bc257aaedf5d4465314e94b306ab1bb94ad06c110",
+        "git_blob": "313a990d338ca1bc33d5f18a5429863421f1c6c8"
+      },
+      "public_pin": {
+        "bytes": 12737,
+        "sha256": "dbe6a25f6a90e9aa468324957f7f28048c3efb70adfad5521f62493ada05020a",
+        "git_blob": "a1ef15909452c9552a8ad7cdc1d7d4658a917cb7"
+      },
+      "representation": "explicit privacy projection of structured tool return/request",
+      "raw_utf8": "{\n  \"cmd\": \"<observed-python-prefix>/bin/python3 -I -B - <<'PY'\\nimport json,os,pathlib,hashlib,stat,re,sys,time\\nD=json.loads(\\\"{\\\\\\\"root\\\\\\\":\\\\\\\"<private-source12-root>\\\\\\\",\\\\\\\"expected\\\\\\\":[{\\\\\\\"path\\\\\\\":\\\\\\\"source/.github/scripts/qualify_compiler_owned_gha_a6095.py\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"frozen-source\\\\\\\",\\\\\\\"bytes\\\\\\\":71861,\\\\\\\"sha256\\\\\\\":\\\\\\\"08e0a33e2620790c1be3a9d12645b197ec14ac89f8fbe498aece544ef6fda642\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"fd3a35f512abeb4d11533e7fb981616c87af6233\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"source/.github/scripts/hia_compiler_owned_gha_owner_a6095.py\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"frozen-source\\\\\\\",\\\\\\\"bytes\\\\\\\":23872,\\\\\\\"sha256\\\\\\\":\\\\\\\"93a4b34909b8f215159f274fa86e9a5965c4a3a0990cdc0fd77a6ea20b19b8c2\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"f4d72f9681ad92c5efba0bba1f53120568a34fca\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"source/.github/scripts/hia_compiler_owned_gha_a6095.py\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"frozen-source\\\\\\\",\\\\\\\"bytes\\\\\\\":31054,\\\\\\\"sha256\\\\\\\":\\\\\\\"ca34cf70975c1bd68b399be636b19dd0181fbbfd1a882f70cf38c60860ba18fe\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"3abf359b7e24c47e6ea4aee230dd880096d9404c\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"source/.github/scripts/hia_compiler_owned_gha_plan_a6095.json\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"frozen-source\\\\\\\",\\\\\\\"bytes\\\\\\\":16716,\\\\\\\"sha256\\\\\\\":\\\\\\\"a9e5024902b25f46fc4677cfc4d47cb035d30007c2ce443888476c09e968b56a\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"6f4a3828ce1877b5e4127790286224df55a185d5\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"source/.github/scripts/hia_compiler_owned_gha_source_map_a6095.json\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"frozen-source\\\\\\\",\\\\\\\"bytes\\\\\\\":937916,\\\\\\\"sha256\\\\\\\":\\\\\\\"29dc27e39f5aef88e863a7f7d4b90c8b18f42022307b6f4ce87924babda20f8e\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"dc2746a97df796e5b4851bc5aaa81a1f9877c442\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"source/.github/scripts/test_hia_compiler_owned_gha_a6095.py\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"frozen-source\\\\\\\",\\\\\\\"bytes\\\\\\\":29272,\\\\\\\"sha256\\\\\\\":\\\\\\\"c8ebf18d1396d8bf124bb5650810670603af90c1783658772c5a5a89334b2caf\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"7dafb290d75af4113560dfb82448bc02b7bdb87c\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"source/.github/workflows/hia-compiler-owned-gha-a6095.yml\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"frozen-source\\\\\\\",\\\\\\\"bytes\\\\\\\":8003,\\\\\\\"sha256\\\\\\\":\\\\\\\"f702aeae5005b390259d72ff6757407387ddc8be39ce40dc6db261f18f4df240\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"7fd399791a3e67c7988fda28d303d2d30c3e1e50\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"source12_observer.py\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"frozen-observer\\\\\\\",\\\\\\\"bytes\\\\\\\":6277,\\\\\\\"sha256\\\\\\\":\\\\\\\"a6b3d487f72c8d6fc1ec59240b99a9012c8e326854d739133691442db0e7d690\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"f06a30e85b290ea4f6a8684305282d7e6e729497\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"inputs.json\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"frozen-inputs\\\\\\\",\\\\\\\"bytes\\\\\\\":2428,\\\\\\\"sha256\\\\\\\":\\\\\\\"bcfc8f75e47aa19b11aab20079482f1dccc1512753be652f4749193f1b8e24ca\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"a75f913c169120d5e467697c9d382209abb3e2a1\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"source-validation-plan.active.json\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"root-active-plan\\\\\\\",\\\\\\\"bytes\\\\\\\":5358,\\\\\\\"sha256\\\\\\\":\\\\\\\"cde45f2f7b4a17ee5f3f7f37db9bc44c4d54ba60a62515baeb0c98a652a54d93\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"08854000ad1a4c0dd9fe9b19b9e4c76f1b47bbb6\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"source-validation-plan.disabled.json\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"prior-disabled-plan\\\\\\\",\\\\\\\"bytes\\\\\\\":5359,\\\\\\\"sha256\\\\\\\":\\\\\\\"c704f5570f7ae3404fc057601bc90d22961e1ba7f7f49ba9b57d8e457e6415d2\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"c0fc97d955696b7a81272558f88bf24b4bcb4579\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"root-activation.json\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"root-authorization\\\\\\\",\\\\\\\"bytes\\\\\\\":4017,\\\\\\\"sha256\\\\\\\":\\\\\\\"742e3a73f27b291c54b3f6a0673d32b2614cdd6903b1b014a72792214c427880\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"cb8f5509b75e6281979d70c9cbff2fa72e3de620\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"preparation/initial-exec.original.json\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"structured-tool-return\\\\\\\",\\\\\\\"bytes\\\\\\\":399,\\\\\\\"sha256\\\\\\\":\\\\\\\"069c6a70f4ffd5b3a2632d90688215d894a15930d61e8e89441a3e06e357094f\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"9cc1f35b4a631d2701e679cf9d8eff60e838e144\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"preparation/create-root-exec.original.json\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"structured-tool-return\\\\\\\",\\\\\\\"bytes\\\\\\\":238,\\\\\\\"sha256\\\\\\\":\\\\\\\"4a0706e1ffdda37477544754c969090ddafba3cad6ee4a55f12a3536beb97ac1\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"38c95652903cefaa4fd2263ebecd120eabe6123b\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"preparation/create-root-request.json\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"exact-tool-request\\\\\\\",\\\\\\\"bytes\\\\\\\":502,\\\\\\\"sha256\\\\\\\":\\\\\\\"2dcc303f23f1107cddcc184a37ac855e04ec09a9ed1d893c99c81efb677b6fa8\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"4ac21e9f64dff5e65d8e9f078b6d077786f57276\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"preparation/materialization-inputs.json\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"preparation-manifest\\\\\\\",\\\\\\\"bytes\\\\\\\":4328,\\\\\\\"sha256\\\\\\\":\\\\\\\"f9afb454f56bb216555383db807da377105024d817b78b232ba74bc0492b543a\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"155a9ed400fa7ce054e19e5126b878628bcb0c35\\\\\\\"}],\\\\\\\"materialization_tool\\\\\\\":{},\\\\\\\"materialization_operation\\\\\\\":{\\\\\\\"tool\\\\\\\":\\\\\\\"apply_patch\\\\\\\",\\\\\\\"operation\\\\\\\":\\\\\\\"create-only\\\\\\\",\\\\\\\"patch_pin\\\\\\\":{\\\\\\\"bytes\\\\\\\":1176876,\\\\\\\"sha256\\\\\\\":\\\\\\\"691f243d87844d3b13399140e75e5ab6833eb1a8bfe66b92358eea02fcc3b01b\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"219459d3a76f5500eb308d153156b7e1a5ecf7b3\\\\\\\"},\\\\\\\"root\\\\\\\":\\\\\\\"<private-source12-root>\\\\\\\",\\\\\\\"files\\\\\\\":[{\\\\\\\"path\\\\\\\":\\\\\\\"source/.github/scripts/qualify_compiler_owned_gha_a6095.py\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"frozen-source\\\\\\\",\\\\\\\"bytes\\\\\\\":71861,\\\\\\\"sha256\\\\\\\":\\\\\\\"08e0a33e2620790c1be3a9d12645b197ec14ac89f8fbe498aece544ef6fda642\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"fd3a35f512abeb4d11533e7fb981616c87af6233\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"source/.github/scripts/hia_compiler_owned_gha_owner_a6095.py\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"frozen-source\\\\\\\",\\\\\\\"bytes\\\\\\\":23872,\\\\\\\"sha256\\\\\\\":\\\\\\\"93a4b34909b8f215159f274fa86e9a5965c4a3a0990cdc0fd77a6ea20b19b8c2\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"f4d72f9681ad92c5efba0bba1f53120568a34fca\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"source/.github/scripts/hia_compiler_owned_gha_a6095.py\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"frozen-source\\\\\\\",\\\\\\\"bytes\\\\\\\":31054,\\\\\\\"sha256\\\\\\\":\\\\\\\"ca34cf70975c1bd68b399be636b19dd0181fbbfd1a882f70cf38c60860ba18fe\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"3abf359b7e24c47e6ea4aee230dd880096d9404c\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"source/.github/scripts/hia_compiler_owned_gha_plan_a6095.json\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"frozen-source\\\\\\\",\\\\\\\"bytes\\\\\\\":16716,\\\\\\\"sha256\\\\\\\":\\\\\\\"a9e5024902b25f46fc4677cfc4d47cb035d30007c2ce443888476c09e968b56a\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"6f4a3828ce1877b5e4127790286224df55a185d5\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"source/.github/scripts/hia_compiler_owned_gha_source_map_a6095.json\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"frozen-source\\\\\\\",\\\\\\\"bytes\\\\\\\":937916,\\\\\\\"sha256\\\\\\\":\\\\\\\"29dc27e39f5aef88e863a7f7d4b90c8b18f42022307b6f4ce87924babda20f8e\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"dc2746a97df796e5b4851bc5aaa81a1f9877c442\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"source/.github/scripts/test_hia_compiler_owned_gha_a6095.py\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"frozen-source\\\\\\\",\\\\\\\"bytes\\\\\\\":29272,\\\\\\\"sha256\\\\\\\":\\\\\\\"c8ebf18d1396d8bf124bb5650810670603af90c1783658772c5a5a89334b2caf\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"7dafb290d75af4113560dfb82448bc02b7bdb87c\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"source/.github/workflows/hia-compiler-owned-gha-a6095.yml\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"frozen-source\\\\\\\",\\\\\\\"bytes\\\\\\\":8003,\\\\\\\"sha256\\\\\\\":\\\\\\\"f702aeae5005b390259d72ff6757407387ddc8be39ce40dc6db261f18f4df240\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"7fd399791a3e67c7988fda28d303d2d30c3e1e50\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"source12_observer.py\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"frozen-observer\\\\\\\",\\\\\\\"bytes\\\\\\\":6277,\\\\\\\"sha256\\\\\\\":\\\\\\\"a6b3d487f72c8d6fc1ec59240b99a9012c8e326854d739133691442db0e7d690\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"f06a30e85b290ea4f6a8684305282d7e6e729497\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"inputs.json\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"frozen-inputs\\\\\\\",\\\\\\\"bytes\\\\\\\":2428,\\\\\\\"sha256\\\\\\\":\\\\\\\"bcfc8f75e47aa19b11aab20079482f1dccc1512753be652f4749193f1b8e24ca\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"a75f913c169120d5e467697c9d382209abb3e2a1\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"source-validation-plan.active.json\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"root-active-plan\\\\\\\",\\\\\\\"bytes\\\\\\\":5358,\\\\\\\"sha256\\\\\\\":\\\\\\\"cde45f2f7b4a17ee5f3f7f37db9bc44c4d54ba60a62515baeb0c98a652a54d93\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"08854000ad1a4c0dd9fe9b19b9e4c76f1b47bbb6\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"source-validation-plan.disabled.json\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"prior-disabled-plan\\\\\\\",\\\\\\\"bytes\\\\\\\":5359,\\\\\\\"sha256\\\\\\\":\\\\\\\"c704f5570f7ae3404fc057601bc90d22961e1ba7f7f49ba9b57d8e457e6415d2\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"c0fc97d955696b7a81272558f88bf24b4bcb4579\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"root-activation.json\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"root-authorization\\\\\\\",\\\\\\\"bytes\\\\\\\":4017,\\\\\\\"sha256\\\\\\\":\\\\\\\"742e3a73f27b291c54b3f6a0673d32b2614cdd6903b1b014a72792214c427880\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"cb8f5509b75e6281979d70c9cbff2fa72e3de620\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"preparation/initial-exec.original.json\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"structured-tool-return\\\\\\\",\\\\\\\"bytes\\\\\\\":399,\\\\\\\"sha256\\\\\\\":\\\\\\\"069c6a70f4ffd5b3a2632d90688215d894a15930d61e8e89441a3e06e357094f\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"9cc1f35b4a631d2701e679cf9d8eff60e838e144\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"preparation/create-root-exec.original.json\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"structured-tool-return\\\\\\\",\\\\\\\"bytes\\\\\\\":238,\\\\\\\"sha256\\\\\\\":\\\\\\\"4a0706e1ffdda37477544754c969090ddafba3cad6ee4a55f12a3536beb97ac1\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"38c95652903cefaa4fd2263ebecd120eabe6123b\\\\\\\"},{\\\\\\\"path\\\\\\\":\\\\\\\"preparation/create-root-request.json\\\\\\\",\\\\\\\"kind\\\\\\\":\\\\\\\"exact-tool-request\\\\\\\",\\\\\\\"bytes\\\\\\\":502,\\\\\\\"sha256\\\\\\\":\\\\\\\"2dcc303f23f1107cddcc184a37ac855e04ec09a9ed1d893c99c81efb677b6fa8\\\\\\\",\\\\\\\"git_blob\\\\\\\":\\\\\\\"4ac21e9f64dff5e65d8e9f078b6d077786f57276\\\\\\\"}]}}\\\")\\nR=pathlib.Path(D[\\\"root\\\"])\\ndef pin(raw): return {\\\"bytes\\\":len(raw),\\\"sha256\\\":hashlib.sha256(raw).hexdigest(),\\\"git_blob\\\":hashlib.sha1(b\\\"blob \\\"+str(len(raw)).encode()+b\\\"\\\\0\\\"+raw).hexdigest()}\\ndef save(name,value):\\n raw=(json.dumps(value,indent=2,sort_keys=True)+\\\"\\\\n\\\").encode()\\n with (R/\\\"preparation\\\"/name).open(\\\"xb\\\") as f:f.write(raw)\\n return pin(raw)\\nsave(\\\"materialization-exec.original.json\\\",D[\\\"materialization_tool\\\"])\\nsave(\\\"materialization-operation.json\\\",D[\\\"materialization_operation\\\"])\\nobserved={}\\nfor item in D[\\\"expected\\\"]:\\n p=R/item[\\\"path\\\"]; a=p.stat(follow_symlinks=False)\\n assert stat.S_ISREG(a.st_mode) and a.st_nlink==1 and not (stat.S_IMODE(a.st_mode)&0o022), item[\\\"path\\\"]\\n raw=p.read_bytes(); b=p.stat(follow_symlinks=False)\\n fields=(\\\"st_dev\\\",\\\"st_ino\\\",\\\"st_mode\\\",\\\"st_nlink\\\",\\\"st_uid\\\",\\\"st_gid\\\",\\\"st_size\\\",\\\"st_mtime_ns\\\",\\\"st_ctime_ns\\\")\\n assert tuple(getattr(a,k) for k in fields)==tuple(getattr(b,k) for k in fields),item[\\\"path\\\"]\\n assert pin(raw)=={k:item[k] for k in (\\\"bytes\\\",\\\"sha256\\\",\\\"git_blob\\\")},item[\\\"path\\\"]\\n observed[item[\\\"path\\\"]]=pin(raw)\\nS=R/\\\"source\\\"; F=S/\\\".github/scripts\\\"\\nplan=json.loads((F/\\\"hia_compiler_owned_gha_plan_a6095.json\\\").read_bytes())\\nmethod=(F/\\\"qualify_compiler_owned_gha_a6095.py\\\").read_text(); owner=(F/\\\"hia_compiler_owned_gha_owner_a6095.py\\\").read_text(); controller=(F/\\\"hia_compiler_owned_gha_a6095.py\\\").read_text(); workflow=(S/\\\".github/workflows/hia-compiler-owned-gha-a6095.yml\\\").read_text()\\nassert re.findall(r\\\"^EXECUTION_ENABLED = (True|False)$\\\",method,re.M)==[\\\"True\\\"]\\nassert re.findall(r\\\"^TRANSPORT_ENABLED = (True|False)$\\\",owner,re.M)==[\\\"True\\\"]\\nassert re.findall(r\\\"^EXECUTION_ENABLED = (True|False)$\\\",controller,re.M)==[\\\"True\\\"]\\nassert plan[\\\"execution_enabled\\\"] is True\\nassert all(plan[\\\"activation\\\"][k] is True for k in (\\\"workflow_job_guard\\\",\\\"method_switch\\\",\\\"owner_switch\\\",\\\"controller_switch\\\",\\\"plan_switch\\\"))\\nassert \\\"if: \\\"+chr(36)+\\\"{{ true && github.event_name == 'push'\\\" in workflow\\nfor key,name in ((\\\"method\\\",\\\"qualify_compiler_owned_gha_a6095.py\\\"),(\\\"transport_owner\\\",\\\"hia_compiler_owned_gha_owner_a6095.py\\\"),(\\\"controller\\\",\\\"hia_compiler_owned_gha_a6095.py\\\")):assert plan[key]==pin((F/name).read_bytes())\\nassert re.findall(r'^METHOD_ENABLED_SHA256 = \\\"([0-9a-f]{64})\\\"$',owner,re.M)==[plan[\\\"method\\\"][\\\"sha256\\\"]]\\ninputs=json.loads((R/\\\"inputs.json\\\").read_bytes()); active=json.loads((R/\\\"source-validation-plan.active.json\\\").read_bytes())\\nassert active[\\\"enabled\\\"] is True and active[\\\"inputs\\\"]==pin((R/\\\"inputs.json\\\").read_bytes())\\nassert inputs[\\\"component_tree\\\"]==active[\\\"component_tree\\\"]==\\\"7173814a98edba902084d546dc49e8b82f302da2\\\"\\nactual_files=sorted(str(p.relative_to(S)) for p in S.rglob(\\\"*\\\") if p.is_file())\\nassert actual_files==sorted(x[\\\"path\\\"] for x in inputs[\\\"files\\\"])\\nassert list((R/\\\"evidence\\\").iterdir())==[]\\nvalue={\\\"schema\\\":\\\"runtime.audit.f633-enabled-source12-preparation.v1\\\",\\\"status\\\":\\\"READY_FOR_ONE_SOURCE_OBSERVER\\\",\\\"root\\\":str(R),\\\"python\\\":sys.executable,\\\"python_version\\\":sys.version,\\\"source_files\\\":7,\\\"all_five_execution_flags\\\":True,\\\"pins\\\":observed,\\\"source_started\\\":False,\\\"source_component_tree\\\":inputs[\\\"component_tree\\\"],\\\"method_owner_digest_equal\\\":True}\\nq=save(\\\"preparation-verification.json\\\",value)\\nprint(json.dumps({\\\"status\\\":value[\\\"status\\\"],\\\"preparation\\\":q,\\\"source_started\\\":False,\\\"files\\\":len(observed)},sort_keys=True))\\nPY\",\n  \"workdir\": \"/\"\n}\n"
+    },
+    {
+      "name": "preparation/preparation-exec.original.json",
+      "original_pin": {
+        "bytes": 396,
+        "sha256": "fe79319bcf2f91a6dbd28e34bde2d753f529709fb3a97da8d45b3d2f01798f52",
+        "git_blob": "b722dd592282a7f70e0c77dfbc40cda512517193"
+      },
+      "public_pin": {
+        "bytes": 399,
+        "sha256": "7fc5e3617dffe5d2a5ea7e691becc0a15053e8e299eb83bead99e6389e6f494b",
+        "git_blob": "df7d41e88f9a9a7f72d879f1336360457fdec118"
+      },
+      "representation": "explicit privacy projection of structured tool return/request",
+      "raw_utf8": "{\n  \"chunk_id\": \"<private>\",\n  \"wall_time_seconds\": 0.000037056,\n  \"exit_code\": 0,\n  \"original_token_count\": 62,\n  \"output\": \"{\\\"files\\\": 16, \\\"preparation\\\": {\\\"bytes\\\": 4174, \\\"git_blob\\\": \\\"a9207f64f7e1b06e7fe64708db88d9c860a3ee0d\\\", \\\"sha256\\\": \\\"461fcd18d8567bcd64bada47d847568120517c9aacf9cbcd263e47d7c5100691\\\"}, \\\"source_started\\\": false, \\\"status\\\": \\\"READY_FOR_ONE_SOURCE_OBSERVER\\\"}\\n\"\n}\n"
+    },
+    {
+      "name": "preparation/preparation-save-exec.original.json",
+      "original_pin": {
+        "bytes": 173,
+        "sha256": "57ed9b5834d6793162a47efbd21549bac95446a8bb69f8c525557eeafb6826f1",
+        "git_blob": "b246dd5f7ade74eb942c9357df020ade1ba5dba2"
+      },
+      "public_pin": {
+        "bytes": 176,
+        "sha256": "f75d6108753ef567bd056ed612401dda9dbc57a3cd1af6981074311f1c7a9111",
+        "git_blob": "35204d300c9ba85f458ecc49d28365e02a3ce34e"
+      },
+      "representation": "explicit privacy projection of structured tool return/request",
+      "raw_utf8": "{\n  \"chunk_id\": \"<private>\",\n  \"wall_time_seconds\": 0.000042835,\n  \"exit_code\": 0,\n  \"original_token_count\": 12,\n  \"output\": \"PREPARATION_RECORDS_SAVED_SOURCE_NOT_STARTED\\n\"\n}\n"
+    },
+    {
+      "name": "preparation/source-observer-request.json",
+      "original_pin": {
+        "bytes": 343,
+        "sha256": "e2974c4904317686fd27fd8d26d56d429d5783dfec1fcc810ee48027de95f8bb",
+        "git_blob": "0d9a7fef0b040b2ca5888a93ee3c4f1f23347fc0"
+      },
+      "public_pin": {
+        "bytes": 231,
+        "sha256": "7a59fe81a2bb4088d471d28c41d790bbdcab8a74e55bb27f7c3d9d38ed5bac9e",
+        "git_blob": "48cf13412c8b74caf57b5ad1a2e9faa014609aeb"
+      },
+      "representation": "explicit privacy projection of structured tool return/request",
+      "raw_utf8": "{\n  \"cmd\": \"'<observed-python-prefix>/bin/python3' '-I' '-B' '<private-source12-root>/source12_observer.py' '<private-source12-root>'\",\n  \"workdir\": \"<private-source12-root>\",\n  \"yield_time_ms\": 1000,\n  \"max_output_tokens\": 2000\n}\n"
+    },
+    {
+      "name": "preparation/source-observer-argv.json",
+      "original_pin": {
+        "bytes": 227,
+        "sha256": "5e6d9e5a63381530a5b95d1ccf2e23170bb4f80e1ec7f6f6f3b38594ab0bbd10",
+        "git_blob": "992a415e0a149d2fc2bdebb19a7ad1289400928a"
+      },
+      "public_pin": {
+        "bytes": 140,
+        "sha256": "7e0d4754b8c0527b55235afd393b9ec81ea37e8c14cfe661ca6899167324f1e1",
+        "git_blob": "6301b1cb1a08c9c4fcf0c40788b8382c35e58afc"
+      },
+      "representation": "explicit privacy projection of structured tool return/request",
+      "raw_utf8": "[\n  \"<observed-python-prefix>/bin/python3\",\n  \"-I\",\n  \"-B\",\n  \"<private-source12-root>/source12_observer.py\",\n  \"<private-source12-root>\"\n]\n"
+    },
+    {
+      "name": "execution/initial-exec.original.json",
+      "original_pin": {
+        "bytes": 131,
+        "sha256": "ae313f8f61e230df31fc073689f787f355b074190493c3cefd8a9c4f73687d77",
+        "git_blob": "01034f3bcee7ea522f7925f3a05b2dc04cadc6e2"
+      },
+      "public_pin": {
+        "bytes": 140,
+        "sha256": "a3293479efe1d9da875f8e93a0a2175063ae9abf2240c38ed2c444f01013c44b",
+        "git_blob": "b7392cd80bfdbe4c9617ee6a59497e1245fd786a"
+      },
+      "representation": "explicit privacy projection of structured tool return/request",
+      "raw_utf8": "{\n  \"chunk_id\": \"<private>\",\n  \"wall_time_seconds\": 1.001341837,\n  \"session_id\": \"<private>\",\n  \"original_token_count\": 0,\n  \"output\": \"\"\n}\n"
+    },
+    {
+      "name": "execution/poll-1.original.json",
+      "original_pin": {
+        "bytes": 131,
+        "sha256": "8eeadb55e8b813e30f7de426b4ea9dcf4d7296bda867d52586956a09c4149445",
+        "git_blob": "775bef1e68bb42bb271938edde51b7dcfcb8da5e"
+      },
+      "public_pin": {
+        "bytes": 140,
+        "sha256": "794a5e640346b0aa901da0794ef0088ae8869309dd9da8ac9b203e182125af9c",
+        "git_blob": "9f03fd73a45515e621d96707a8158276b25ad3c7"
+      },
+      "representation": "explicit privacy projection of structured tool return/request",
+      "raw_utf8": "{\n  \"chunk_id\": \"<private>\",\n  \"wall_time_seconds\": 5.001816271,\n  \"session_id\": \"<private>\",\n  \"original_token_count\": 0,\n  \"output\": \"\"\n}\n"
+    },
+    {
+      "name": "execution/poll-2.original.json",
+      "original_pin": {
+        "bytes": 131,
+        "sha256": "71ddcf3afbafb0f653795766a1bd19a5da1bfa154e4b6d5d2e058effbda836ca",
+        "git_blob": "668f5f5c56a8fd4fdbcd0b3541f692e0b50fe89f"
+      },
+      "public_pin": {
+        "bytes": 140,
+        "sha256": "2205f1b8b52e5ad95b354bdb77d8d4845b3f662b546f42680e4e7a90a35fac59",
+        "git_blob": "fcdfdccda67547038d809f096dbe0389f874c6fc"
+      },
+      "representation": "explicit privacy projection of structured tool return/request",
+      "raw_utf8": "{\n  \"chunk_id\": \"<private>\",\n  \"wall_time_seconds\": 5.000350145,\n  \"session_id\": \"<private>\",\n  \"original_token_count\": 0,\n  \"output\": \"\"\n}\n"
+    },
+    {
+      "name": "execution/recovery-error-observation.json",
+      "original_pin": {
+        "bytes": 884,
+        "sha256": "fb1a3b80a39f43041ba57c6ca479f96c782c738c102ac91412f4d7b4ed09389a",
+        "git_blob": "d107c054729dabae3498a7db663f8051493c8cc5"
+      },
+      "public_pin": {
+        "bytes": 890,
+        "sha256": "f3d2ca17b964523c8fcd45ae9add22f433d2eee6fa45962d4c813c1ff21c9f45",
+        "git_blob": "07e8b5ac6cdcf66b4f05e7662eab17a041badff6"
+      },
+      "representation": "explicit privacy projection of structured tool return/request",
+      "raw_utf8": "{\n  \"schema\": \"runtime.audit.f633-enabled-source12-exec-recovery-observation.v1\",\n  \"tool\": \"tools.write_stdin\",\n  \"request\": {\n    \"session_id\": \"<private>\",\n    \"chars\": \"\",\n    \"yield_time_ms\": 1000,\n    \"max_output_tokens\": 3000\n  },\n  \"observed_tool_error\": \"write_stdin failed: Unified exec process failed: exec-server transport disconnected; failed to resume exec-server session: recovery timed out after 45s\",\n  \"error_source\": \"Complete text from the actual tool response; no transport-wire capture is claimed.\",\n  \"terminal_exit_code\": null,\n  \"terminal_stdout\": null,\n  \"process_quiescence_verified\": false,\n  \"source_test_result\": null,\n  \"ast_result\": null,\n  \"interpretation\": \"Execution was dispatched once. The original process/result status is unknown; this is a tool transport recovery error, not an observed Source timeout or test failure.\",\n  \"rerun_attempted\": false\n}\n"
+    }
+  ]
+}

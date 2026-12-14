@@ -1,0 +1,286 @@
+{
+  "schema": "hia.audit.runtime-main-three-way-index.v1",
+  "status": "READ_ONLY_STATIC_INTEGRATION_REQUIRED",
+  "final_observation_utc": "2026-12-14 21:14:08 UTC",
+  "repository": "TrillionniumFoundation/hepta-runtime",
+  "review": {
+    "bytes": 9515,
+    "sha256": "75949625845fa4b1dbb8af466b066e9e64ec96953c92e3cbe33b745dc030c90d",
+    "git_blob": "1bc7fd049e84353c44e7c459ef7440db18406676",
+    "fullGET_verified": true
+  },
+  "full_evidence": {
+    "bytes": 1020675,
+    "sha256": "e72cd77851e8ffd8df83daa5d0a816ced90d26422f087df0845a2a17a5cbd727",
+    "git_blob": "4d030831cac626b889d823d59f03f879a51471ae",
+    "fullGET_verified": true
+  },
+  "current_heads": [
+    {
+      "repository": "Hepta",
+      "commit": "167e21a84ee86a46d62b0c9ec600eb25cfb42e14",
+      "tree": "7d5482be3f88d3e6d92f9a803940d1022ff9b937",
+      "leaves": 3339,
+      "bytes": 89700395,
+      "changed_since_task_baseline": false
+    },
+    {
+      "repository": "hepta-runtime",
+      "commit": "afa46b43a4c305079911666f87dbf8f8729a525f",
+      "tree": "2e0847051b89ea662940f0f2d631af7d5e7f952f",
+      "leaves": 9594,
+      "bytes": 402403112,
+      "changed_since_task_baseline": true
+    }
+  ],
+  "runtime_baselines": [
+    {
+      "role": "previous-main",
+      "commit": "3266cf2b693086d57524f9ff74bc19bcbece9451",
+      "tree": "5ee6f80b3e2e8d8e8284a5af5910b1c6c43b65d5",
+      "leaves": 9424,
+      "bytes": 386671771
+    },
+    {
+      "role": "preserved-tested-published",
+      "commit": "d83590fe004b587a3470aeadba7cf63040fea5d8",
+      "tree": "19a121be0a2e3113b1b3505f6f4b6b5e09bc2a1e",
+      "leaves": 9431,
+      "bytes": 388334804
+    }
+  ],
+  "result": {
+    "hepta_main_unchanged": "167e21a84ee86a46d62b0c9ec600eb25cfb42e14",
+    "runtime_main_advanced_from": "3266cf2b693086d57524f9ff74bc19bcbece9451",
+    "runtime_main_now": "afa46b43a4c305079911666f87dbf8f8729a525f",
+    "runtime_published_baseline_preserved": "d83590fe004b587a3470aeadba7cf63040fea5d8",
+    "runtime_main_delta": {
+      "paths": 182,
+      "added": 170,
+      "modified": 12,
+      "removed": 0
+    },
+    "runtime_d835_delta": {
+      "paths": 23,
+      "added": 7,
+      "modified": 16,
+      "removed": 0
+    },
+    "overlap_count": 9,
+    "overlap_same_final_blob": 0,
+    "current_only_delta_paths": 173,
+    "published_only_delta_paths": 14,
+    "graph": {
+      "merge_base": "3266cf2b693086d57524f9ff74bc19bcbece9451",
+      "current_vs_published": "diverged",
+      "current_ahead": 16,
+      "current_behind": 7
+    },
+    "unbuilt_union_leaf_count_arithmetic_only": 9601
+  },
+  "overlap_full_body_pins": [
+    {
+      "path": ".github/workflows/hia-audited-candidate-integration.yml",
+      "classification": "scalar_policy_conflict_plus_exchangeable_steps",
+      "baseline": {
+        "bytes": 17327,
+        "sha256": "b370cccb5311ff6d6cd8cdf2388897154b74e1e81d72fe2c088463ae8f8ff2ac",
+        "git_blob": "591d39e8484e6e5034e103959cf7650855f0512d"
+      },
+      "published": {
+        "bytes": 24883,
+        "sha256": "6eb3b41baa0b7b0f992ad3b93917b4db318dfa011b3a405ef98d9d01e176be2e",
+        "git_blob": "885b9720aefd090096543a64af9fad89a0fb08e9"
+      },
+      "current": {
+        "bytes": 17870,
+        "sha256": "ed74e867ef491fa234c81db161eb7516c31db058d061273ce92f4b3f18cc35e1",
+        "git_blob": "05fa96c167dacb89fb2f23eef73d82d763010622"
+      }
+    },
+    {
+      "path": "docs/HIA_AGENT_NATIVE_MCP.md",
+      "classification": "exchangeable_sections_with_required_boundary_wording",
+      "baseline": {
+        "bytes": 33138,
+        "sha256": "04165bd9c0595395077dd286b8671dc5a32e44a4be185e31d1da336323385706",
+        "git_blob": "b70e3581e3c79fb83ec84e8b78e52ab8e4ba69ef"
+      },
+      "published": {
+        "bytes": 42119,
+        "sha256": "7fb97ac8553f06183bfd5183595f30295d48c39b8802ee542e09db7d7b463fea",
+        "git_blob": "03ef91cdbafe2547e7b765a8dafbe123a855f1b2"
+      },
+      "current": {
+        "bytes": 43668,
+        "sha256": "9f3208445524978af6cb5430e248596ab9bc86c8727d25d3474711baaadbada8",
+        "git_blob": "dc3678a4c5c2c7d2f3365fcf3edf453a6f85346a"
+      }
+    },
+    {
+      "path": "docs/rea-native/compatibility/REA_6_8_0_LEDGER.json",
+      "classification": "derived_data_regeneration",
+      "baseline": {
+        "bytes": 792075,
+        "sha256": "aa87345d025228f6975a8c79bfc4f1c69ff2e771e0ffd147e67dc2e0bbf32c97",
+        "git_blob": "f9e80180c5b63f6af593e1e8776a949d69d76d4c"
+      },
+      "published": {
+        "bytes": 792075,
+        "sha256": "cd849045227e1deab8f2462f6a02af273965ab69f516e1e061466803f3ae6023",
+        "git_blob": "70586948ec127e3a4c0876c6cab29a1bb33751b0"
+      },
+      "current": {
+        "bytes": 792075,
+        "sha256": "81d8646472583a8434a7915bc079c511ca4bfa5fd6faac8dc8fffecaa43f64e9",
+        "git_blob": "51f6f93d0fec330d51d77958cb0f818e8833caa1"
+      }
+    },
+    {
+      "path": "src/mcp/hia_contract_tests.rs",
+      "classification": "exchangeable_appended_tests",
+      "baseline": {
+        "bytes": 16721,
+        "sha256": "cc20e04e4caac0d6189bc502efdbfa43340eda1a4a754a5c2e33ea04859bb723",
+        "git_blob": "23202bb284379babf09ec67daf3b0122394e2849"
+      },
+      "published": {
+        "bytes": 27303,
+        "sha256": "51a73d1e4e85dd4a457b3c75bdbfc1796b75e05de6e354a4d71da6f581d238ae",
+        "git_blob": "c5667c3ccfd50e53c94205e857f0bcd2ebe538a4"
+      },
+      "current": {
+        "bytes": 23419,
+        "sha256": "4809f4f1a68d442f163950414ab02cab3b2261506feaa1e27522072153d8c525",
+        "git_blob": "08cf6c737672a71b67e08497f20f6f1ed4b27aae"
+      }
+    },
+    {
+      "path": "src/mcp/hia_provider.rs",
+      "classification": "same_function_semantic_integration",
+      "baseline": {
+        "bytes": 38092,
+        "sha256": "5c829476943c06513dd9156b792da7ae819ccff9c9eb1355a0ce2680071538f1",
+        "git_blob": "c95dc84fa595b084bed9431a0425e75a6740c759"
+      },
+      "published": {
+        "bytes": 53999,
+        "sha256": "9088763980e87ff8f1cbde19153e6abf654e23331fe531cd6861365286515666",
+        "git_blob": "36cd89dda3d7f848077d86b10d0e678f9c05ce24"
+      },
+      "current": {
+        "bytes": 53568,
+        "sha256": "6b063541566938d5b7498b694dd247dfba29e08234ebd59edb2c33471ebc9d59",
+        "git_blob": "ce4b7b3225f450611022c2d091a9ab2e42db88c2"
+      }
+    },
+    {
+      "path": "src/mcp/hia_provider_tests.rs",
+      "classification": "append_groups_plus_existing_fixture_and_expectation_change",
+      "baseline": {
+        "bytes": 89287,
+        "sha256": "92e36f0f17112cd57d547cd1e0768a7f8b17e87488ee6b770ad4e4d3d3fabbb6",
+        "git_blob": "9ec1331d3759e716c6ad1a8bfb9545e2e4955252"
+      },
+      "published": {
+        "bytes": 131112,
+        "sha256": "91b765990b8688ffd6031aea36c23b359e454fff81ee21a3355d1aa11a773aeb",
+        "git_blob": "8b23de88708b4b261d6ef02590dcc0c272f5eb29"
+      },
+      "current": {
+        "bytes": 176936,
+        "sha256": "4ed0b1bd47953011eaa924f9928f5730c4ae935bd360157484a46c97591319bd",
+        "git_blob": "4e4cc1ac4cfefa4d09cc7e6252e6fdada2c7dc5c"
+      }
+    },
+    {
+      "path": "src/mcp/server_tests.rs",
+      "classification": "exchangeable_appended_tests",
+      "baseline": {
+        "bytes": 50958,
+        "sha256": "c9e68a35309cc5718fda527b8cfa37a88bd6fc7e13b1cfa09ccf29713873c548",
+        "git_blob": "c739eee15fcdb2c051ef66f82c0e6be921cbf482"
+      },
+      "published": {
+        "bytes": 55354,
+        "sha256": "b49378574679c55e804414a84ed5afea638fa2c646f3550054ee3fde314cb26b",
+        "git_blob": "df1b231ddda89c7f73e5bb313f592fd9042d4102"
+      },
+      "current": {
+        "bytes": 53453,
+        "sha256": "9db59006c449468aafeceaace17d0552c361e47862697a1f28e1442115464c7c",
+        "git_blob": "b30fca86076486179f2ae9a1dc5e9a91de5c212f"
+      }
+    },
+    {
+      "path": "tests/hia_native_helper_mcp_integration.py",
+      "classification": "append_helpers_plus_shared_main_failure_retention",
+      "baseline": {
+        "bytes": 213886,
+        "sha256": "2a943819084badc019ce222f10c8cca7a7fe82aa71b6eb64e342bf65ac05a542",
+        "git_blob": "2a8bd98d5889b19f8b41631a31c36350692e45a0"
+      },
+      "published": {
+        "bytes": 263278,
+        "sha256": "23547f08ce8dd3dcebf8d91f360946e831d71703b9d51677df5e5695d6dc2dd8",
+        "git_blob": "d8e26aba60d80f6234667b1bea06019d6515e645"
+      },
+      "current": {
+        "bytes": 464552,
+        "sha256": "7c4857c988c28e93102e80261fb7867cad47d841263cca04f207eef1508bdea3",
+        "git_blob": "bc065d89cd98b33418f224945f8ad8639a0c6941"
+      }
+    },
+    {
+      "path": "tests/test_hia_native_helper_mcp_integration.py",
+      "classification": "exchangeable_source_test_classes",
+      "baseline": {
+        "bytes": 98603,
+        "sha256": "c56c5e02b1ab74595fd5e581f22ba3fdd91d8fb329381763e8425ab72dece220",
+        "git_blob": "78646c04df18f9c9333168eb718d26381bda179a"
+      },
+      "published": {
+        "bytes": 125274,
+        "sha256": "57e80eba5bb36b542433162d2fdb01d58238a8957104de42f376666f50829a5a",
+        "git_blob": "f8e91caedb367588c73c6528638565dc7ea2f263"
+      },
+      "current": {
+        "bytes": 215190,
+        "sha256": "cce146df9f28dd2032d80c893717ea99f59e579886f9d4176fbb0576f7541f6e",
+        "git_blob": "e4781734d6c552bf0495ae9a1525b2bae25057be"
+      }
+    }
+  ],
+  "primary_findings": [
+    "Nine overlapping final blobs differ; this is not merely exchangeable appends.",
+    "Explicit ARM versus Resource/compiler-source admission and result-target integration is required in three provider functions.",
+    "Registered ARM null fields require the current Typed serialization expectation; old unknown-null assertion cannot simply survive.",
+    "Harness failed_jobs must retain both Resource and hosted ARM client records for original UNKNOWN worker outputs.",
+    "Workflow50/60min and dafd/b5bf source are explicit choices; no inner-cap change authorized.",
+    "REA ledger must be regenerated; eleven catalog input schemas identical, emit/verify outputs differ.",
+    "Hepta main is unchanged; no new Hepta-main overlap discovered."
+  ],
+  "verification": {
+    "recursive_trees": 4,
+    "all_true_nul_match": true,
+    "body_count": 27,
+    "body_bytes": 4706215,
+    "patches": 18,
+    "hunks": 78,
+    "forward_exact": 18,
+    "inverse_exact": 18,
+    "full_repo_bodies_read": false,
+    "AST": 0,
+    "tests": 0,
+    "Native": 0,
+    "Actions_logs": 0,
+    "merge": 0,
+    "refs": 0
+  },
+  "proposed_evidence_paths": [
+    "docs/audit/evidence/v38/runtime-main-three-way-index.json",
+    "docs/audit/evidence/v38/runtime-main-three-way-review.md",
+    "docs/audit/evidence/v38/runtime-main-three-way-evidence.json"
+  ],
+  "qualification_statement": "Preserve original d835 and afa results under their own identities. No combined candidate was created or qualified."
+}
