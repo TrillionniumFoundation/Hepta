@@ -46,7 +46,14 @@ jobs:
           python -B tools/qualify_hia_main_source_domains.py
           --profile current-main-arm64-source15.v1
           --output "${{ runner.temp }}/hia-main-current-arm-source"
-      - name: Preserve both complete main source domain observations
+      - name: Current borrowed v9 source profile admission controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_current_borrowed_source.CurrentBorrowedSourceAdmissionTests
+      - name: Current borrowed v9 reference semantics and fixture controls
+        run: >-
+          python -B tools/qualify_hia_current_borrowed_source.py
+          --source-profile current-main-borrowed-source14.v1
+          --output "${{ runner.temp }}/hia-main-current-borrowed-source"
+      - name: Preserve all complete main source domain observations
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -66,6 +73,12 @@ jobs:
             ${{ runner.temp }}/hia-main-current-arm-source/tests.stdout
             ${{ runner.temp }}/hia-main-current-arm-source/tests.stderr
             ${{ runner.temp }}/hia-main-current-arm-source/process-owner.json
+            ${{ runner.temp }}/hia-main-current-borrowed-source/report.json
+            ${{ runner.temp }}/hia-main-current-borrowed-source/controls.json
+            ${{ runner.temp }}/hia-main-current-borrowed-source/source-inputs.json
+            ${{ runner.temp }}/hia-main-current-borrowed-source/tests.stdout
+            ${{ runner.temp }}/hia-main-current-borrowed-source/tests.stderr
+            ${{ runner.temp }}/hia-main-current-borrowed-source/process-owner.json
       - name: Hosted Android arm64 scalar object source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_android_arm64_scalar
       - name: Hosted Linux AArch64 direct object and explicit platform source controls

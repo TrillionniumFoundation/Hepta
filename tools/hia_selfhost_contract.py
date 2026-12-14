@@ -5194,6 +5194,10 @@ SOURCE_FILES = (
     'tools/generate_hia_current_ndu_compiler_binding.py',
     'tools/hia_current_ndu_compiler_binding.py',
     'tools/qualify_hia_current_ndu_package_policy.py',
+    'tools/hia_current_borrowed_source.py',
+    'tools/qualify_hia_current_borrowed_source.py',
+    'tests/test_hia_current_borrowed_source.py',
+    'docs/HIA_CURRENT_BORROWED_SOURCE.md',
 )
 
 
