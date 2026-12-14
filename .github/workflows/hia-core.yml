@@ -31,8 +31,41 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests
       - name: Separate keyword-module source and workspace controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_keyword_modules tests.test_hia_selfhost_keyword_delivery.KeywordDeliverySourceTests tests.test_hia_selfhost_keyword_child_snapshot
-      - name: Hosted macOS arm64 scalar object source controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_scalar
+      - name: Complete main source domain admission controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_main_source_domains
+      - name: Complete original main ARM and borrowed source controls in their retained Git tree
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin dafd797f12c3175241d5977166a243db51b2cea7
+          test "$(git rev-parse dafd797f12c3175241d5977166a243db51b2cea7^{tree})" = 37ab1fd742e3c487c79fc9bca0ef92bc1bb7fcf4
+          python -B tools/qualify_hia_main_source_domains.py \
+            --profile retained-main-dafd-source29.v1 \
+            --output "$RUNNER_TEMP/hia-main-retained-source"
+      - name: Current hosted ARM source and explicit parser target controls
+        run: >-
+          python -B tools/qualify_hia_main_source_domains.py
+          --profile current-main-arm64-source15.v1
+          --output "${{ runner.temp }}/hia-main-current-arm-source"
+      - name: Preserve both complete main source domain observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-main-source-domains-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/hia-main-retained-source/report.json
+            ${{ runner.temp }}/hia-main-retained-source/controls.json
+            ${{ runner.temp }}/hia-main-retained-source/historical-git-index.json
+            ${{ runner.temp }}/hia-main-retained-source/historical-physical-inputs.json
+            ${{ runner.temp }}/hia-main-retained-source/tests.stdout
+            ${{ runner.temp }}/hia-main-retained-source/tests.stderr
+            ${{ runner.temp }}/hia-main-retained-source/process-owner.json
+            ${{ runner.temp }}/hia-main-current-arm-source/report.json
+            ${{ runner.temp }}/hia-main-current-arm-source/controls.json
+            ${{ runner.temp }}/hia-main-current-arm-source/tests.stdout
+            ${{ runner.temp }}/hia-main-current-arm-source/tests.stderr
+            ${{ runner.temp }}/hia-main-current-arm-source/process-owner.json
       - name: Hosted Android arm64 scalar object source controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_android_arm64_scalar
       - name: Hosted Linux AArch64 direct object and explicit platform source controls
@@ -576,8 +609,6 @@ jobs:
               'tests.test_hia_scalar_helper_native_frontend.ScalarHelperFrontendSourceTests',
               'tests.test_hia_scalar_helper_native_packet.ScalarHelperPacketSourceTests',
               'tests.test_hia_borrowed_modules_native.BorrowedModuleSourceTests',
-              'tests.test_hia_mutable_borrowed_semantics.MutableBorrowedSourceTests',
-              'tests.test_hia_borrowed_cfg_semantics.BorrowedCfgSourceTests',
               'tests.test_hia_typed_workspace_installed_pipeline.TypedWorkspaceInstalledSourceTests',
               'tests.test_hia_typed_workspace_scope_sources.TypedWorkspaceScopeSourceTests',
               'tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentSourceTests',

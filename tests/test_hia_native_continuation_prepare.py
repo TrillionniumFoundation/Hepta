@@ -258,7 +258,7 @@ class NativeContinuationPreparationTests(unittest.TestCase):
         self.assertIs(scope.CATALOG_PINS, catalog_pins)
         self.assertIs(scope.PINS, author_pins)
         self.assertEqual(len(scope.WORKER_EDITS), 3)
-        self.assertEqual(len(scope.PREPARATION_EDITS), 17)
+        self.assertEqual(len(scope.PREPARATION_EDITS), 19)
         self.assertIs(scope._continuation_construction_function,
                       current.idempotent.construction_function)
         original = (ROOT / 'tools/hia_native_cold_prepare.py').read_bytes()
