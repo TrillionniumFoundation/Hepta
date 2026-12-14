@@ -1450,7 +1450,7 @@ def support_contract(root=ROOT):
             'installed_or_native_qualification_claimed': False,
             'required_test_modules': ['tests.test_hia_resource_module_kernel_v2',
                                       'tests.test_hia_resource_modules_v2'],
-            'required_Source_test_counts': [9, 7],
+            'required_Source_test_counts': [9, 8],
             'frozen_author_document': 'docs/HIA_RESOURCE_MODULE_KERNEL_V2.md records its original author checkpoint, not current execution status',
             'qualification_transfer_from_prior_profiles': False,
             'support_declaration_is_execution_evidence': False,

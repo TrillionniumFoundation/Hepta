@@ -1992,7 +1992,10 @@ def compiler_resource_workspace(*, entry='f0'):
     visit('f0')
     if done != set(FUNCTIONS):
         raise ValueError('original f0 no longer reaches all125 exact functions')
-    core = copy.deepcopy(original)
+    # as_dict() returned this call's fresh private tree; the inventory and
+    # closure walks above only read it. Keep the independent second admission
+    # below, without copying that same unescaped tree a second time.
+    core = original
     if verify_program(core).canonical_bytes != checked.canonical_bytes:
         raise ValueError('whole private Core changed during workspace construction')
     workspace = {

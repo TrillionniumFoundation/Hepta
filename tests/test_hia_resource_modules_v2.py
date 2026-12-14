@@ -10,7 +10,9 @@ from __future__ import annotations
 import copy
 from hashlib import sha256
 import struct
+from types import SimpleNamespace
 import unittest
+from unittest import mock
 
 from hepta.hia_agent_assembly import assemble_program, render_assembly
 from hepta.hia_program import HIAProgramRejected, verify_program
@@ -22,6 +24,7 @@ from hepta.hia_resource_modules_v2 import _resource_profile_source
 from tools import generate_hia_resource_module_object_v2 as object_generator
 from tools import generate_hia_resource_module_frontend_v2 as frontend_generator
 from tools import generate_hia_resource_module_linker_v2 as linker_generator
+from tools import hia_compiler_resource_workspace_v2 as full_workspace
 from tools.hia_compiler_resource_workspace_v2 import compiler_resource_workspace
 from tools.hia_selfhost_capacity import count_nodes
 from tests.test_hia_resource_module_kernel_v2 import (
@@ -161,12 +164,58 @@ class ResourceModuleV2CompanionSourceTests(unittest.TestCase):
             body = span['source_text'].encode('ascii')
             self.assertEqual(len(body), span['source_bytes'], name)
             self.assertEqual(sha256(body).hexdigest(), span['source_sha256'], name)
-        self.assertEqual(sha256(bounded_json_wire(workspace, 8 << 20)).hexdigest(),
-                         provenance['workspace_sha256'])
+        workspace_wire = bounded_json_wire(workspace, 8 << 20)
+        provenance_wire = bounded_json_wire(provenance, 2 << 20)
+        self.assertEqual(sha256(workspace_wire).hexdigest(), provenance['workspace_sha256'])
+        self.assertEqual((len(workspace_wire), sha256(workspace_wire).hexdigest()),
+                         (1161321, '835f346379a6f49b0b438dc41360c8aa2036e469f28c49647d47cc3fe73d1240'))
+        self.assertEqual((len(provenance_wire), sha256(provenance_wire).hexdigest()),
+                         (599129, '53eb9c13bee7be67f8598866ad1255950e97430ecb77894bea8509dc58cc1fa0'))
         for key in ('public_boolean_input_qualified', 'pointer_ownership_established',
                     'executed', 'whole_f0_execution_or_bootstrap_qualified',
                     'general_call_recursion_admitted'):
             self.assertIs(provenance[key], False, key)
+
+        def mutable_ids(*values):
+            pending, seen = list(values), set()
+            while pending:
+                value = pending.pop()
+                if type(value) not in (dict, list) or id(value) in seen:
+                    continue
+                seen.add(id(value))
+                pending.extend(value.values() if type(value) is dict else value)
+            return seen
+
+        first_ids = mutable_ids(workspace, provenance)
+        module['core']['functions'][0]['params'][0]['type'] = 'u64'
+        provenance['calls'][0]['caller'] = 'mutated-first-result'
+        second, second_provenance = compiler_resource_workspace()
+        self.assertTrue(first_ids.isdisjoint(mutable_ids(second, second_provenance)))
+        self.assertEqual(bounded_json_wire(second, 8 << 20), workspace_wire)
+        self.assertEqual(bounded_json_wire(second_provenance, 2 << 20), provenance_wire)
+        self.assertEqual(module['core']['functions'][0]['params'][0]['type'], 'u64')
+        self.assertEqual(provenance['calls'][0]['caller'], 'mutated-first-result')
+
+    def test_full_f0_second_admission_preserves_refusal_order(self):
+        error = HIAProgramRejected('second-admission-source-control', 'E_HIA_EFFECT')
+        for refused in (True, False):
+            with self.subTest(second_admission_raises=refused):
+                verifier = (mock.Mock(side_effect=error) if refused else
+                            mock.Mock(return_value=SimpleNamespace(canonical_bytes=b'changed')))
+                with mock.patch.object(full_workspace, 'verify_program', verifier), \
+                        mock.patch.object(full_workspace, 'bounded_json_wire') as encode:
+                    if refused:
+                        with self.assertRaises(HIAProgramRejected) as caught:
+                            full_workspace.compiler_resource_workspace()
+                        self.assertIs(caught.exception, error)
+                    else:
+                        with self.assertRaisesRegex(
+                                ValueError, '^whole private Core changed during workspace construction$'):
+                            full_workspace.compiler_resource_workspace()
+                    verifier.assert_called_once()
+                    self.assertEqual(verifier.call_args.args[0]['module'], 'selfhost')
+                    self.assertEqual(len(verifier.call_args.args[0]['functions']), 125)
+                    encode.assert_not_called()
 
     def test_tail_pending_state_resets_before_next_ordinary_block(self):
         # In the first kernel test the self-tail block is physically last.
