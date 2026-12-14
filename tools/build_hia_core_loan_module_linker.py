@@ -1,0 +1,68 @@
+"""Build the explicit HCL1 typed linker from a matching full-source cold run.
+
+This builder is independent of the old output profiles. It never admits a new
+source against an older cold manifest, emits with Python, or activates a service.
+"""
+from __future__ import annotations
+
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE_RELATIVE = 'examples/hia_bootstrap/core_loan_module_linker.hepta'
+if __package__ in {None, ''}:
+    sys.path.insert(0, str(ROOT))
+
+
+def build(output: Path, compiler: Path, cold_report: Path) -> Path:
+    from tools.build_hia_json_preflight import admit_cold_build, current_sources
+    from tools.qualify_hia_selfhost import compile_stage
+    from hepta.hia_core_loan_module_linker_native import PROFILE, SCHEMA
+
+    compiler_raw = compiler.read_bytes()
+    cold_raw = cold_report.read_bytes()
+    sources = admit_cold_build(compiler_raw, cold_raw)
+    if SOURCE_RELATIVE not in sources:
+        raise ValueError('Core loan linker source is absent from the matching cold contract')
+    source_path = ROOT / SOURCE_RELATIVE
+    source_raw = source_path.read_bytes()
+    if sha256(source_raw).hexdigest() != sources[SOURCE_RELATIVE]:
+        raise ValueError('Core loan linker source changed after cold admission')
+    output.mkdir(mode=0o700)
+    image_path, receipt = compile_stage(output, 'core-loan-module-linker', compiler, source_raw)
+    image_raw = image_path.read_bytes()
+    if (compiler.read_bytes() != compiler_raw or cold_report.read_bytes() != cold_raw
+            or source_path.read_bytes() != source_raw or current_sources() != sources
+            or image_path.read_bytes() != image_raw):
+        raise ValueError('Core loan linker build inputs changed')
+    manifest = {'schema': SCHEMA, 'source_sha256': sha256(source_raw).hexdigest(),
+                'image_path': image_path.name, 'image_sha256': sha256(image_raw).hexdigest(),
+                'compiler_sha256': sha256(compiler_raw).hexdigest()}
+    path = output / 'manifest.json'
+    path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
+    (output / 'build.json').write_text(json.dumps({
+        'schema': 'hepta.hia.core-loan-module-linker-build.v1',
+        'status': 'NATIVE_CANDIDATE_BUILT', 'profile': PROFILE,
+        'source_manifest': sources, 'manifest': manifest,
+        'cold_report_sha256': sha256(cold_raw).hexdigest(),
+        'native_compile_receipt': receipt, 'production_activated': False,
+        'all_input_equivalence_proved': False, 'compiler_limits_changed': False,
+        'host_codegen_used': False,
+    }, indent=2, sort_keys=True) + '\n')
+    return path
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--compiler', type=Path, required=True)
+    parser.add_argument('--cold-report', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    print(build(args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve()))
+
+
+if __name__ == '__main__':
+    main()
