@@ -2038,7 +2038,7 @@ class HIAAgentService:
         from .hia_program_tools import inspect_program
         from .hia_edit_query import prepare_edit
         from .hia_program_native import emit_program_machine
-        program = self._program(args["program"])
+        program = self._program(args["program"], context=args["context"])
         selector = args.get("selector", {})
         request_manifest = os.environ.get('HEPTA_HIA_INSPECTION_REQUEST_MANIFEST')
         if request_manifest is not None:
@@ -2059,6 +2059,12 @@ class HIAAgentService:
         elif view == "summary":
             result = inspect_program(program)
         elif view == "lowering":
+            if self.typed_workspace is not None:
+                reject("E_HIA_TYPED_WORKSPACE_PROFILE", "Typed workspace lowering inspection cannot invoke the old direct emitter", "codegen")
+            if self.hosted_scalar is not None:
+                reject("E_HIA_HOSTED_SCALAR_PROFILE", "hosted ARM64 lowering inspection is unavailable", "codegen")
+            if self.producer is not None:
+                reject("E_HIA_SELFHOST_PROFILE", "selfhost lowering inspection is unavailable", "codegen")
             context = self._context(args["context"])
             image = emit_program_machine(program,
                 foreign_buffer_exports=tuple(map(tuple, context.get("foreign_buffer_exports", []))))
