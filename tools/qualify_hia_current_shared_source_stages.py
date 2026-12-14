@@ -282,4 +282,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    from tools.qualify_hia_current_shared_source_stages import main as selected_main
+    selected_main()
