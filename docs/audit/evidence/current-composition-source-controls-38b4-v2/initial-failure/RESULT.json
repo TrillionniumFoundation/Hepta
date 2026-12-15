@@ -1,0 +1,183 @@
+{
+  "after": {
+    "bytes": 704186402,
+    "files": 11237,
+    "physical": {
+      "bytes": 1819765,
+      "git_blob": "12040efa2f1ae0f0fb92c1db0cd0e4d5922a3a46",
+      "sha256": "2dd621f3e846765fe49800292f52d19c0905ffc1abc6082f2319a4d5e2e1f169"
+    },
+    "source": {
+      "bytes": 2831095,
+      "git_blob": "85514902facc7defa8d5312e0222d35edae783b6",
+      "sha256": "600fa349a157bcabd06f8a615cf277a8495f48c0771a2afa98fffa08211f1b96"
+    }
+  },
+  "before": {
+    "bytes": 704186402,
+    "files": 11237,
+    "physical": {
+      "bytes": 1819765,
+      "git_blob": "12040efa2f1ae0f0fb92c1db0cd0e4d5922a3a46",
+      "sha256": "2dd621f3e846765fe49800292f52d19c0905ffc1abc6082f2319a4d5e2e1f169"
+    },
+    "source": {
+      "bytes": 2831095,
+      "git_blob": "85514902facc7defa8d5312e0222d35edae783b6",
+      "sha256": "600fa349a157bcabd06f8a615cf277a8495f48c0771a2afa98fffa08211f1b96"
+    }
+  },
+  "cleanup_seconds": 3,
+  "command": [
+    "/tmp/hia-current-integration-venv-38b4/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "import runpy,sys;sys.path.insert(0,'/tmp/hia-current-integration-38b4/source');sys.argv=['tools/run_hia_unittest_gate.py']+['tests.test_hia_cold_qualification_helpers', 'tests.test_hia_cold_source_phase_plans', 'tests.test_hia_current_public_proof_release_sources', 'tests.test_hia_selfhost.DisposableChildIoSourceTests'];runpy.run_module('tools.run_hia_unittest_gate',run_name='__main__')"
+  ],
+  "environment": {
+    "affinity_actual": [
+      0
+    ],
+    "affinity_before": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "dependencies": {
+      "jsonschema": "4.26.0",
+      "setuptools": "78.1.1",
+      "z3-solver": "4.15.4.0"
+    },
+    "executable": "/tmp/hia-current-integration-venv-38b4/bin/python",
+    "nice": 10,
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "python_binary": {
+      "bytes": 13363368,
+      "git_blob": "fc1b02c448b9d7b4e425bb1b33437054a674e437",
+      "sha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796"
+    }
+  },
+  "error": "Traceback (most recent call last):\n  File \"/workspace/scratch/38b49c2e4241/hia-audit-38b4/composition/observe_source_checks.py\", line 103, in <module>\n    assert process.returncode == 0 and ownership[\"preparation_completed\"] is True\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+  "expected_tests": 55,
+  "native_executed": false,
+  "ordinary_release_qualified": false,
+  "owner": {
+    "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+    "cleanup": {
+      "attempted": true,
+      "complete": true,
+      "deadline_exceeded": false,
+      "elapsed_ns": 764856,
+      "errors": [],
+      "leader_reaped": true,
+      "observed_echild": true,
+      "remaining_direct_children": [],
+      "started_ns": 14121562534904
+    },
+    "cleanup_seconds": 3,
+    "direct_and_adopted_children": [
+      {
+        "pgid": 9,
+        "pid": 10,
+        "ppid": 9,
+        "sid": 9,
+        "start_ticks": 1408986
+      }
+    ],
+    "event_overflow": false,
+    "events": [
+      {
+        "kind": "qualification_started",
+        "monotonic_ns": 14089865908493,
+        "pid": 10
+      },
+      {
+        "kind": "owned_child_observed",
+        "monotonic_ns": 14089866121996,
+        "pgid": 9,
+        "pid": 10,
+        "ppid": 9,
+        "sid": 9,
+        "start_ticks": 1408986
+      },
+      {
+        "kind": "qualification_exit_observed",
+        "monotonic_ns": 14121562530529,
+        "pid": 10,
+        "si_code": 1,
+        "si_status": 1
+      },
+      {
+        "kind": "owned_child_reaped",
+        "monotonic_ns": 14121563124502,
+        "pid": 10,
+        "returncode": 1,
+        "start_ticks": 1408986
+      }
+    ],
+    "exit_observed_before_deadline": true,
+    "historical_descendant_inventory_complete": false,
+    "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+    "interrupted_signals": [],
+    "parent_pid": 4,
+    "platform": "linux",
+    "preparation_completed": false,
+    "qualification_pid": 10,
+    "qualification_seconds": 120,
+    "qualification_started": true,
+    "receipt_sha256": "863febf2d4fec1ef6552a81cb3ff4a06bf29ca2111c5bd236ef316a3225e69ce",
+    "request_sha256": "983072c3320fbfaaeee2d8ebbc96157a2c87e6fe33f7131e8f7c042832359286",
+    "returncode": 1,
+    "schema": "hepta.hia.selfhost-process-owner.v1",
+    "status": "QUALIFICATION_FAILED",
+    "subreaper_enabled": true,
+    "supervisor_pid": 9,
+    "supervisor_returncode": 1,
+    "terminated_descendants": 0,
+    "timed_out": false,
+    "work_deadline_ns": 14209803526075,
+    "work_started_ns": 14089803526075
+  },
+  "production_activated": false,
+  "qualification_seconds": 120,
+  "returncode": 1,
+  "schema": "hepta.audit.current-source-composition-source-checks.v1",
+  "seconds": 39.94251916999929,
+  "selectors": [
+    "tests.test_hia_cold_qualification_helpers",
+    "tests.test_hia_cold_source_phase_plans",
+    "tests.test_hia_current_public_proof_release_sources",
+    "tests.test_hia_selfhost.DisposableChildIoSourceTests"
+  ],
+  "source_gate_only": true,
+  "source_head": "5039047713acfd70182e1e4e8507fafeef490757",
+  "source_published": false,
+  "source_tree": "bfeedf2de30c7345171e83467110b28f870b6815",
+  "source_unchanged": true,
+  "status": "HOLD",
+  "stderr": {
+    "bytes": 796709,
+    "git_blob": "cf4f37abedf907bdee29d26a0d9e50bbec40658a",
+    "sha256": "976bc2992998494fc6a23d69aa5e14de7798896577a2c1c11f4c7b875ce89f76"
+  },
+  "stdout": {
+    "bytes": 0,
+    "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "unittest_summaries": [
+    [
+      55,
+      31.2
+    ]
+  ],
+  "whole_native_cold_qualified": false
+}
