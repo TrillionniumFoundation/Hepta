@@ -1,0 +1,62 @@
+name: HIA installed input isolation 38b4
+
+on:
+  push:
+    branches: ['audit/hia-installed-native-inputs-run-38b4-v2']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hia-installed-inputs-38b4-v2
+  cancel-in-progress: false
+
+jobs:
+  actual-installed-rebuild:
+    runs-on: ubuntu-24.04
+    # Transport/install/artifact time is separate from the unchanged 1830+3 owner.
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Require native isolation capability
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v bwrap >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install --no-install-recommends -y bubblewrap
+          fi
+          command -v bwrap
+          test "$(uname -m)" = x86_64
+          /usr/bin/python3 --version
+          test -z "$(git status --porcelain=v1)"
+      - name: Install complete owned inputs and rebuild in native-only isolation
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          /usr/bin/python3 -I -S -B .github/scripts/qualify_hia_installed_native_inputs.py \
+            --parts-sha256 af5868c5a39e9bc734266c31fa0eb21608dec33599da2854346b2ce64b167eff \
+            --rebuild-observer host-owned-inputs \
+            --output "$RUNNER_TEMP/core03-installed-inputs-full"
+      - name: Preserve full installation, native rebuild and original receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-installed-native-inputs-old1889-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          include-hidden-files: true
+          compression-level: 1
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/core03-installed-inputs-full/RESULT.json
+            ${{ runner.temp }}/core03-installed-inputs-full/transport/UNPACK.json
+            ${{ runner.temp }}/core03-installed-inputs-full/transport/PAYLOAD_AFTER.json
+            ${{ runner.temp }}/core03-installed-inputs-full/outer-owner.py
+            ${{ runner.temp }}/core03-installed-inputs-full/work/
+            ${{ runner.temp }}/core03-installed-inputs-full/logs/
