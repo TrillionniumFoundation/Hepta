@@ -1,0 +1,454 @@
+{
+  "schema": "hepta.audit.formal-source-and-original-record-readback.v1",
+  "read_only": true,
+  "new_kernel_execution": false,
+  "source_commit": "866adb290d6ccabdec3313cb3f3430ad92e734a2",
+  "models": [
+    {
+      "path": "formal/HiaSelectedCore.lean",
+      "bytes": 1968,
+      "sha256": "6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d",
+      "git_blob": "2f8db797ea34f0341c764c94545aee8c35d7413b",
+      "theorems": [
+        "HiaSelectedCore.run_append"
+      ]
+    },
+    {
+      "path": "formal/HiaRegisterSafety.lean",
+      "bytes": 4951,
+      "sha256": "40f10041a8031f5f459d30229d42528b2f990d88c0035b5c6d31d76608f7b10a",
+      "git_blob": "b76f2d94d9975dde2449a59d0829628ad1900435",
+      "theorems": [
+        "HiaSelectedCore.read_defined",
+        "HiaSelectedCore.evaluate_total",
+        "HiaSelectedCore.executeOne_total",
+        "HiaSelectedCore.run_total",
+        "HiaSelectedCore.execute_total",
+        "HiaSelectedCore.read_append_existing",
+        "HiaSelectedCore.dead_literal_preserves"
+      ]
+    },
+    {
+      "path": "formal/HiaCapabilityRenaming.lean",
+      "bytes": 12871,
+      "sha256": "8b427bae5f716c3a39945df652f63a75351aab12ee5f32a6b848fbec3997f4dc",
+      "git_blob": "d232af6af32137ce8acf91917b2d6f66d80dd347",
+      "theorems": [
+        "HiaCapabilityRenaming.name_preserved",
+        "HiaCapabilityRenaming.kind_preserved",
+        "HiaCapabilityRenaming.external_preserved",
+        "HiaCapabilityRenaming.origin_preserved",
+        "HiaCapabilityRenaming.name_equal_iff",
+        "HiaCapabilityRenaming.root_equal_iff",
+        "HiaCapabilityRenaming.parent_map_iff",
+        "HiaCapabilityRenaming.child_of_iff",
+        "HiaCapabilityRenaming.exclusive_alias_iff",
+        "HiaCapabilityRenaming.suspended_iff",
+        "HiaCapabilityRenaming.closed_preserved",
+        "HiaCapabilityRenaming.number_preserved",
+        "HiaCapabilityRenaming.rename_composes",
+        "HiaCapabilityRenaming.identity_rename",
+        "HiaCapabilityRenaming.projected_member",
+        "HiaCapabilityRenaming.local_retained",
+        "HiaCapabilityRenaming.only_external_forgotten",
+        "HiaCapabilityRenaming.local_inventory_projection",
+        "HiaCapabilityRenaming.local_inventory_rename",
+        "HiaCapabilityRenaming.parent_path_descends",
+        "HiaCapabilityRenaming.ranked_no_parent_cycle",
+        "HiaCapabilityRenaming.ranked_projection",
+        "HiaCapabilityRenaming.transported_rank_at",
+        "HiaCapabilityRenaming.ranked_rename",
+        "HiaCapabilityRenaming.transfer_closed",
+        "HiaCapabilityRenaming.transfer_local_inventory",
+        "HiaCapabilityRenaming.transfer_ranked",
+        "HiaCapabilityRenaming.trace_local_inventory",
+        "HiaCapabilityRenaming.trace_closed",
+        "HiaCapabilityRenaming.trace_ranked",
+        "HiaCapabilityRenaming.trace_no_parent_cycle"
+      ]
+    },
+    {
+      "path": "formal/HiaCapabilityLifecycle.lean",
+      "bytes": 13472,
+      "sha256": "e530f7e7bfbfd759a7ac27c81290a5ad1d0b4b524417d185981d47b3fb610020",
+      "git_blob": "a9cb37703b32a4f8886ebd80a417bf6ab1267992",
+      "theorems": [
+        "HiaCapabilityLifecycle.fresh_not_member",
+        "HiaCapabilityLifecycle.fresh_parent_absent",
+        "HiaCapabilityLifecycle.extend_rank_old",
+        "HiaCapabilityLifecycle.fresh_cons_unique",
+        "HiaCapabilityLifecycle.owner_closed",
+        "HiaCapabilityLifecycle.loan_closed",
+        "HiaCapabilityLifecycle.owner_ranked",
+        "HiaCapabilityLifecycle.loan_ranked",
+        "HiaCapabilityLifecycle.erased_member",
+        "HiaCapabilityLifecycle.erase_closed",
+        "HiaCapabilityLifecycle.erase_ranked",
+        "HiaCapabilityLifecycle.erase_unique",
+        "HiaCapabilityLifecycle.step_closed",
+        "HiaCapabilityLifecycle.step_ranked",
+        "HiaCapabilityLifecycle.step_unique",
+        "HiaCapabilityLifecycle.unique_projection",
+        "HiaCapabilityLifecycle.unique_rename",
+        "HiaCapabilityLifecycle.transfer_unique",
+        "HiaCapabilityLifecycle.trace_closed",
+        "HiaCapabilityLifecycle.trace_ranked",
+        "HiaCapabilityLifecycle.trace_unique",
+        "HiaCapabilityLifecycle.trace_no_parent_cycle"
+      ]
+    },
+    {
+      "path": "formal/HiaCapabilityBorrow.lean",
+      "bytes": 17828,
+      "sha256": "9435379c47d31f9d6c5349d2ded92bab5a5c145e0eca66a0479df55445924ae3",
+      "git_blob": "bcdc9dcc5c3faa9afeaf6fa4b925a8347c499f6b",
+      "theorems": [
+        "HiaCapabilityBorrow.unique_same_name",
+        "HiaCapabilityBorrow.path_mono",
+        "HiaCapabilityBorrow.path_endpoints",
+        "HiaCapabilityBorrow.path_retained",
+        "HiaCapabilityBorrow.path_rename",
+        "HiaCapabilityBorrow.comparable_mono",
+        "HiaCapabilityBorrow.comparable_symm",
+        "HiaCapabilityBorrow.compatible_owner",
+        "HiaCapabilityBorrow.loan_ancestor_path",
+        "HiaCapabilityBorrow.compatible_loan",
+        "HiaCapabilityBorrow.compatible_subgraph",
+        "HiaCapabilityBorrow.compatible_erase",
+        "HiaCapabilityBorrow.compatible_projection",
+        "HiaCapabilityBorrow.compatible_rename",
+        "HiaCapabilityBorrow.transfer_compatible",
+        "HiaCapabilityBorrow.child_blocks_access",
+        "HiaCapabilityBorrow.path_last_child",
+        "HiaCapabilityBorrow.ancestor_blocks_access",
+        "HiaCapabilityBorrow.accessible_exclusive",
+        "HiaCapabilityBorrow.borrow_suspends_source",
+        "HiaCapabilityBorrow.end_restores_access",
+        "HiaCapabilityBorrow.step_structural",
+        "HiaCapabilityBorrow.step_closed",
+        "HiaCapabilityBorrow.step_ranked",
+        "HiaCapabilityBorrow.step_unique",
+        "HiaCapabilityBorrow.step_compatible",
+        "HiaCapabilityBorrow.trace_closed",
+        "HiaCapabilityBorrow.trace_ranked",
+        "HiaCapabilityBorrow.trace_unique",
+        "HiaCapabilityBorrow.trace_compatible",
+        "HiaCapabilityBorrow.trace_no_parent_cycle",
+        "HiaCapabilityBorrow.trace_accessible_exclusive"
+      ]
+    },
+    {
+      "path": "formal/HiaInitializationPrefix.lean",
+      "bytes": 7183,
+      "sha256": "167316fc09da9a871b2fbcb3667966fcc6f9288b7ac1ede2f0aac501c8636278",
+      "git_blob": "cc8b98cef0b90485cd2bda30f75896574b08cf43",
+      "theorems": [
+        "HiaInitializationPrefix.write_at_index",
+        "HiaInitializationPrefix.write_at_other",
+        "HiaInitializationPrefix.zero_prefix",
+        "HiaInitializationPrefix.write_extends_prefix",
+        "HiaInitializationPrefix.prefix_value",
+        "HiaInitializationPrefix.prefix_outside",
+        "HiaInitializationPrefix.prefix_invariant",
+        "HiaInitializationPrefix.completed_fill_initialized",
+        "HiaInitializationPrefix.completed_fill_independent_of_initial",
+        "HiaInitializationPrefix.completed_fill_matches_zeroed",
+        "HiaInitializationPrefix.increment_within_limit",
+        "HiaInitializationPrefix.completed_exit_is_exact_bound",
+        "HiaInitializationPrefix.completed_exit_establishes_initialized",
+        "HiaInitializationPrefix.incomplete_prefix_is_not_full",
+        "HiaInitializationPrefix.skipped_zero_stays_uninitialized",
+        "HiaInitializationPrefix.stride_two_leaves_a_hole"
+      ]
+    },
+    {
+      "path": "formal/HiaNduBudgetErasure.lean",
+      "bytes": 4795,
+      "sha256": "6f3583caf3c3b952356485884d62d60fc99ca094c172feef153fcd60915d5107",
+      "git_blob": "b6b818c290b43b63655d2920a3bf4c4246b06342",
+      "theorems": [
+        "HiaNduBudgetErasure.keep_choose",
+        "HiaNduBudgetErasure.keep_add",
+        "HiaNduBudgetErasure.erase_remaining_budget",
+        "HiaNduBudgetErasure.minimum_feasible_iff",
+        "HiaNduBudgetErasure.cheaper_continuation_remains_feasible"
+      ]
+    }
+  ],
+  "original_report_blob": "06dac05d86a91edd03a511d604ddcd08a44dc720",
+  "original_report_expected_head": "421c2ca28c664cedc14fe3b840bedaa29f9d47c8",
+  "declared_theorem_count": 114,
+  "current_named_theorem_count": 114,
+  "original_positive_print_count": 114,
+  "complete_names_match": true,
+  "original_positive_returncode": 0,
+  "positive_output_digest_matches": true,
+  "original_negative_control": [
+    {
+      "name": "capability_kind_changed",
+      "returncode": 1,
+      "target_axioms": [
+        "sorryAx"
+      ]
+    }
+  ],
+  "axiom_union": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "full_current_checkout_qualification": false,
+  "historical_report_source_comparisons": [
+    {
+      "path": "docs/evidence/hia-audit-20261206/formal/raw/selected-qualification.json",
+      "files": [
+        {
+          "path": "formal/HiaSelectedCore.lean",
+          "reported": "6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d",
+          "current_sha256": "6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d",
+          "equal": true
+        },
+        {
+          "path": "formal/proof-dependencies.txt",
+          "reported": "77616e1c541092ffc3f6c32b02cf37746bef0466732c381e99e28de1b23310fa",
+          "current_sha256": "77616e1c541092ffc3f6c32b02cf37746bef0466732c381e99e28de1b23310fa",
+          "equal": true
+        },
+        {
+          "path": "formal/toolchain-lock.json",
+          "reported": "af6824b79535fcf144ff823444649ef218b8af84a211cb2e9fa3082629003036",
+          "current_sha256": "af6824b79535fcf144ff823444649ef218b8af84a211cb2e9fa3082629003036",
+          "equal": true
+        },
+        {
+          "path": "hepta/hia_bounded_memory.py",
+          "reported": "3413e3f7dfb77b7672eba6b99b1a2320cb6bd61c3842f37976ee4507ed1a4a3d",
+          "current_sha256": null,
+          "equal": null
+        },
+        {
+          "path": "hepta/hia_capability_flow.py",
+          "reported": "305b5f747761f72c57dd5ff726ef6ef1350242cbdd5524931b7548eb5d7a5587",
+          "current_sha256": "5c6d46a9a0134208de153ea769b64f126ea734d5ebb0f59becdbf6925fcf3c00",
+          "equal": false
+        },
+        {
+          "path": "hepta/hia_opcodes.py",
+          "reported": "05d09dad1057b9a929389ac80de1fddf533652e63160434ace41818c22f0289b",
+          "current_sha256": null,
+          "equal": null
+        },
+        {
+          "path": "hepta/hia_program.py",
+          "reported": "76a222745e13fe29825a661be206243f137ada7b57292b07ab7513a40146fb92",
+          "current_sha256": "cde910805097c0d12bd198be5c69d8bbb453185b25f4f476fe063cfd94f8f096",
+          "equal": false
+        },
+        {
+          "path": "hepta/hia_program_runtime.py",
+          "reported": "ce39be78627f253447f1d4e4b3272ba6689c594c31b22e3be204b1fcfea2ca56",
+          "current_sha256": null,
+          "equal": null
+        },
+        {
+          "path": "hepta/hia_schema.py",
+          "reported": "b6bd0864fbe2a90e8f2f705da1d81c8b1afae001d8608f54f8f1fca477cdf253",
+          "current_sha256": null,
+          "equal": null
+        },
+        {
+          "path": "tools/evidence_checks.py",
+          "reported": "720a9f55e73e3af3467918efabf0db8b5ff85da8ab07c3efd115d8b1423bd3d7",
+          "current_sha256": null,
+          "equal": null
+        },
+        {
+          "path": "tools/qualify_hia_selected_formal.py",
+          "reported": "f0fa4994e631cb912cbce2d2785650ea989992883e8afcffbd381553f16a704f",
+          "current_sha256": "f0fa4994e631cb912cbce2d2785650ea989992883e8afcffbd381553f16a704f",
+          "equal": true
+        }
+      ]
+    },
+    {
+      "path": "docs/evidence/hia-audit-20261206/formal/raw/register-qualification.json",
+      "files": [
+        {
+          "path": "formal/HiaRegisterSafety.lean",
+          "reported": "40f10041a8031f5f459d30229d42528b2f990d88c0035b5c6d31d76608f7b10a",
+          "current_sha256": "40f10041a8031f5f459d30229d42528b2f990d88c0035b5c6d31d76608f7b10a",
+          "equal": true
+        },
+        {
+          "path": "formal/HiaSelectedCore.lean",
+          "reported": "6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d",
+          "current_sha256": "6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d",
+          "equal": true
+        },
+        {
+          "path": "formal/proof-dependencies.txt",
+          "reported": "77616e1c541092ffc3f6c32b02cf37746bef0466732c381e99e28de1b23310fa",
+          "current_sha256": "77616e1c541092ffc3f6c32b02cf37746bef0466732c381e99e28de1b23310fa",
+          "equal": true
+        },
+        {
+          "path": "formal/toolchain-lock.json",
+          "reported": "af6824b79535fcf144ff823444649ef218b8af84a211cb2e9fa3082629003036",
+          "current_sha256": "af6824b79535fcf144ff823444649ef218b8af84a211cb2e9fa3082629003036",
+          "equal": true
+        },
+        {
+          "path": "hepta/hia_bounded_memory.py",
+          "reported": "3413e3f7dfb77b7672eba6b99b1a2320cb6bd61c3842f37976ee4507ed1a4a3d",
+          "current_sha256": null,
+          "equal": null
+        },
+        {
+          "path": "hepta/hia_capability_flow.py",
+          "reported": "305b5f747761f72c57dd5ff726ef6ef1350242cbdd5524931b7548eb5d7a5587",
+          "current_sha256": "5c6d46a9a0134208de153ea769b64f126ea734d5ebb0f59becdbf6925fcf3c00",
+          "equal": false
+        },
+        {
+          "path": "hepta/hia_json_preflight.py",
+          "reported": "a416fd10b755bbc0ae106e57076a940ee9c4732bd6a156ccf6bd50872d7b6f30",
+          "current_sha256": null,
+          "equal": null
+        },
+        {
+          "path": "hepta/hia_opcodes.py",
+          "reported": "05d09dad1057b9a929389ac80de1fddf533652e63160434ace41818c22f0289b",
+          "current_sha256": null,
+          "equal": null
+        },
+        {
+          "path": "hepta/hia_program.py",
+          "reported": "76a222745e13fe29825a661be206243f137ada7b57292b07ab7513a40146fb92",
+          "current_sha256": "cde910805097c0d12bd198be5c69d8bbb453185b25f4f476fe063cfd94f8f096",
+          "equal": false
+        },
+        {
+          "path": "hepta/hia_program_composite.py",
+          "reported": "cc5ab4c8dc68214e8868aab30405820c3662572de63952dec5f1fd1aaf180951",
+          "current_sha256": null,
+          "equal": null
+        },
+        {
+          "path": "hepta/hia_program_runtime.py",
+          "reported": "ce39be78627f253447f1d4e4b3272ba6689c594c31b22e3be204b1fcfea2ca56",
+          "current_sha256": null,
+          "equal": null
+        },
+        {
+          "path": "hepta/hia_schema.py",
+          "reported": "b6bd0864fbe2a90e8f2f705da1d81c8b1afae001d8608f54f8f1fca477cdf253",
+          "current_sha256": null,
+          "equal": null
+        },
+        {
+          "path": "tools/evidence_checks.py",
+          "reported": "720a9f55e73e3af3467918efabf0db8b5ff85da8ab07c3efd115d8b1423bd3d7",
+          "current_sha256": null,
+          "equal": null
+        },
+        {
+          "path": "tools/qualify_hia_register_safety.py",
+          "reported": "f5d2b313e5eb7d7ac2fc8fe7f84ce48b3389c4f570c79e3046785512417dc1b1",
+          "current_sha256": "f5d2b313e5eb7d7ac2fc8fe7f84ce48b3389c4f570c79e3046785512417dc1b1",
+          "equal": true
+        },
+        {
+          "path": "tools/qualify_hia_selected_formal.py",
+          "reported": "f0fa4994e631cb912cbce2d2785650ea989992883e8afcffbd381553f16a704f",
+          "current_sha256": "f0fa4994e631cb912cbce2d2785650ea989992883e8afcffbd381553f16a704f",
+          "equal": true
+        }
+      ]
+    },
+    {
+      "path": "docs/evidence/hia-architecture-audit-20261210/verifier/formal-inventory-report.original.json",
+      "files": [
+        {
+          "path": "formal/HiaCapabilityBorrow.lean",
+          "reported": "9435379c47d31f9d6c5349d2ded92bab5a5c145e0eca66a0479df55445924ae3",
+          "current_sha256": "9435379c47d31f9d6c5349d2ded92bab5a5c145e0eca66a0479df55445924ae3",
+          "equal": true
+        },
+        {
+          "path": "formal/HiaCapabilityLifecycle.lean",
+          "reported": "e530f7e7bfbfd759a7ac27c81290a5ad1d0b4b524417d185981d47b3fb610020",
+          "current_sha256": "e530f7e7bfbfd759a7ac27c81290a5ad1d0b4b524417d185981d47b3fb610020",
+          "equal": true
+        },
+        {
+          "path": "formal/HiaCapabilityRenaming.lean",
+          "reported": "8b427bae5f716c3a39945df652f63a75351aab12ee5f32a6b848fbec3997f4dc",
+          "current_sha256": "8b427bae5f716c3a39945df652f63a75351aab12ee5f32a6b848fbec3997f4dc",
+          "equal": true
+        },
+        {
+          "path": "formal/HiaInitializationPrefix.lean",
+          "reported": "167316fc09da9a871b2fbcb3667966fcc6f9288b7ac1ede2f0aac501c8636278",
+          "current_sha256": "167316fc09da9a871b2fbcb3667966fcc6f9288b7ac1ede2f0aac501c8636278",
+          "equal": true
+        },
+        {
+          "path": "formal/HiaNduBudgetErasure.lean",
+          "reported": "6f3583caf3c3b952356485884d62d60fc99ca094c172feef153fcd60915d5107",
+          "current_sha256": "6f3583caf3c3b952356485884d62d60fc99ca094c172feef153fcd60915d5107",
+          "equal": true
+        },
+        {
+          "path": "formal/HiaRegisterSafety.lean",
+          "reported": "40f10041a8031f5f459d30229d42528b2f990d88c0035b5c6d31d76608f7b10a",
+          "current_sha256": "40f10041a8031f5f459d30229d42528b2f990d88c0035b5c6d31d76608f7b10a",
+          "equal": true
+        },
+        {
+          "path": "formal/HiaSelectedCore.lean",
+          "reported": "6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d",
+          "current_sha256": "6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d",
+          "equal": true
+        },
+        {
+          "path": "formal/proof-dependencies.txt",
+          "reported": "77616e1c541092ffc3f6c32b02cf37746bef0466732c381e99e28de1b23310fa",
+          "current_sha256": "77616e1c541092ffc3f6c32b02cf37746bef0466732c381e99e28de1b23310fa",
+          "equal": true
+        },
+        {
+          "path": "formal/toolchain-lock.json",
+          "reported": "af6824b79535fcf144ff823444649ef218b8af84a211cb2e9fa3082629003036",
+          "current_sha256": "af6824b79535fcf144ff823444649ef218b8af84a211cb2e9fa3082629003036",
+          "equal": true
+        },
+        {
+          "path": "tools/hia_core_source_identity.py",
+          "reported": "24d88246cac15b63ec93203cf8789742cd801f7dc12c335aba81becddbbd1a87",
+          "current_sha256": null,
+          "equal": null
+        },
+        {
+          "path": "tools/qualify_hia_formal_inventory.py",
+          "reported": "df33d10b4bba4ad1fc03026063d43092fb3bfc6ade7a6941f203d3eeb518e102",
+          "current_sha256": "df33d10b4bba4ad1fc03026063d43092fb3bfc6ade7a6941f203d3eeb518e102",
+          "equal": true
+        },
+        {
+          "path": "tools/qualify_hia_selected_formal.py",
+          "reported": "f0fa4994e631cb912cbce2d2785650ea989992883e8afcffbd381553f16a704f",
+          "current_sha256": "f0fa4994e631cb912cbce2d2785650ea989992883e8afcffbd381553f16a704f",
+          "equal": true
+        }
+      ]
+    }
+  ],
+  "selected_actual_input_sha256": "e06a4ecd471ce2381140b51e89a08d39eed9809cea9e84788b4a7dff57d0d377",
+  "old_selected_production_source_differences": [
+    "hepta/hia_program.py",
+    "hepta/hia_capability_flow.py"
+  ],
+  "unknown_rows_are_unfetched_not_equal": true,
+  "source_identity_only_is_not_semantic_soundness": true,
+  "old_qualification_transferred_to_current_source": false
+}
