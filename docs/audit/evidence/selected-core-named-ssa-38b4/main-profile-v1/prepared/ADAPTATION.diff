@@ -1,0 +1,434 @@
+--- historical/named-qualifier.py
++++ tools/qualify_hia_selected_main_translation.py
+@@ -1,9 +1,11 @@
+-"""Check actual selected-Core translation with the proved Lean SSA compiler.
++"""Check current-main Core translation with the proved Lean SSA compiler.
+ 
+ This profile is independent of the retained x+y specification gate. It runs
+ Python source projection and the pinned Lean kernel only: no Core interpreter,
+ native backend, VM, supplied image or loaded-image gate is invoked. JSON
+ parsing and the production Python exporter are measured trust boundaries.
++Current-main source paths and bytes are observed; executed Python code is not
++attested by the historical loaded-source recorder, which main does not contain.
+ """
+ from __future__ import annotations
+ 
+@@ -24,8 +26,8 @@
+     sys.path.insert(0, str(ROOT))
+ from tools import hia_selected_named_binding as binding
+ 
+-SCHEMA = "hepta.hia.selected-named-translation.v1"
+-PROFILE = "selected-named-u32-translation-v1"
++SCHEMA = "hepta.hia.selected-named-translation.main.v1"
++PROFILE = "selected-main-named-u32-translation-v1"
+ SELECTED = ROOT / "formal/selected_u32_bias.core.hepta"
+ MAX_STREAM = 1 << 20
+ TIMEOUT_SECONDS = 60
+@@ -45,16 +47,10 @@
+     "formal/selected_u32_bias.core.hepta",
+     "formal/toolchain-lock.json",
+     "hepta/__init__.py",
+-    "hepta/hia_agent_contract_profile.py",
+     "hepta/hia_bounded_memory.py",
+-    "hepta/hia_bounded_memory_native.py",
+     "hepta/hia_capability_flow.py",
+     "hepta/hia_capability_renaming_native.py",
+     "hepta/hia_core_admission_native.py",
+-    "hepta/hia_core_diagnostic_protocol.py",
+-    "hepta/hia_default_native.py",
+-    "hepta/hia_default_native_pin.py",
+-    "hepta/hia_execution_ledger_native.py",
+     "hepta/hia_function_shape_native.py",
+     "hepta/hia_instruction_policy_native.py",
+     "hepta/hia_json_canonical_native.py",
+@@ -62,29 +58,26 @@
+     "hepta/hia_json_decode_native.py",
+     "hepta/hia_json_preflight.py",
+     "hepta/hia_json_preflight_native.py",
+-    "hepta/hia_loaded_source.py",
+-    "hepta/hia_native_admission_io.py",
+     "hepta/hia_native_helpers.py",
+     "hepta/hia_opcodes.py",
+     "hepta/hia_program.py",
+     "hepta/hia_program_runtime.py",
+     "hepta/hia_program_shape_native.py",
+-    "hepta/hia_scalar_reference_native.py",
+     "hepta/hia_schema.py",
+     "hepta/hia_sha256_native.py",
+     "pyproject.toml",
+     "tools/evidence_checks.py",
+     "tools/hia_selected_named_binding.py",
+     "tools/qualify_hia_selected_formal.py",
+-    "tools/qualify_hia_selected_named_translation.py",
++    "tools/qualify_hia_selected_main_translation.py",
+ )
+ CHECKER_FILES = (
+     "hia_program.py", "hia_capability_flow.py", "hia_json_preflight.py",
+     "hia_json_decode.py", "hia_json_canonical_native.py", "hia_sha256_native.py",
+-    "hia_opcodes.py", "hia_schema.py", "hia_native_admission_io.py",
++    "hia_opcodes.py", "hia_schema.py",
+     "hia_core_admission_native.py", "hia_function_shape_native.py",
+     "hia_instruction_policy_native.py", "hia_program_shape_native.py",
+-    "hia_native_helpers.py", "hia_default_native.py",
++    "hia_native_helpers.py",
+ )
+ CLAIMS = {
+     "lean_named_compiler_general_refinement_checked": True,
+@@ -95,6 +88,7 @@
+     "raw_json_parser_proved": False,
+     "python_exporter_general_refinement_proved": False,
+     "python_checker_soundness_proved": False,
++    "executed_python_code_attested": False,
+     "ssa_certificate_model_equivalence_proved": False,
+     "isa_elf_abi_or_loaded_image_refinement_proved": False,
+     "whole_language_soundness_proved": False,
+@@ -107,6 +101,9 @@
+     "Parsing, projection, Python source behavior and receipt authenticity are not kernel-proved.",
+     "The fixed x+y qualifier and its two changed-source rejection controls remain a separate required gate.",
+     "The external certificate-checker model is not identified with this compiler's functional environment.",
++    "Main source paths, import origins and present file bytes are observed; executed Python code is not attested.",
++    "Qualification requires a newly launched isolated Python -I -S -B process with no declared-source bytecode caches.",
++    "These process observations do not authenticate a hostile interpreter, import hook or prior process history.",
+     "Lean's pinned binary, reviewed support libraries, Python and the host remain trusted.",
+     "No VM, native code, ELF, ISA, ABI, memory, FFI, concurrency or installed rebuild is qualified here.",
+ )
+@@ -203,15 +200,46 @@
+ def portable_profile():
+     selected = {key: value for key, value in os.environ.items()
+                 if key.startswith(("HEPTA_", "HIA_"))}
+-    require(not selected, "named translation requires the unselected portable source profile")
+-    from hepta import hia_default_native_pin as portable
+-    require(portable.RELEASE_PIN is None, "an installed native default is outside this proof profile")
++    require(not selected, "main translation requires the unselected portable source profile")
+     from hepta import hia_native_helpers as helpers
+-    from hepta.hia_default_native import capture_default_bundle
+-    require(capture_default_bundle() is None and not helpers.native_helpers_scope_active()
++    require(Path(helpers.__file__).resolve() == ROOT / "hepta/hia_native_helpers.py",
++            "main helper source path differs")
++    require(not helpers.native_helpers_scope_active()
+             and helpers._SCOPE_OWNER is None and helpers._CORE_ARM64_BINDING is None
+             and helpers.current_core_json_intake() is None,
+             "a native helper owner is outside this proof profile")
++
++
++def source_process_conditions(paths=SOURCE_FILES):
++    """Observe a normal isolated source-only launch; do not attest code objects.
++
++    The caller must start a new trusted Python process. These flags and current
++    cache observations do not prove the absence of prior interpreter activity.
++    No custom loader, import hook or historical runtime module is installed.
++    """
++    flags = {"isolated": sys.flags.isolated, "no_site": sys.flags.no_site,
++             "ignore_environment": sys.flags.ignore_environment,
++             "dont_write_bytecode": sys.dont_write_bytecode,
++             "pycache_prefix": sys.pycache_prefix}
++    require(flags == {"isolated": 1, "no_site": 1, "ignore_environment": 1,
++                      "dont_write_bytecode": True, "pycache_prefix": None},
++            "main mathematical profile requires a new Python -I -S -B process")
++    python_paths = tuple(sorted(relative for relative in paths if relative.endswith(".py")))
++    require(len(python_paths) == len(set(python_paths)),
++            "main source process inventory contains duplicates")
++    caches = []
++    for relative in python_paths:
++        path = ROOT / relative
++        adjacent = path.with_suffix(".pyc")
++        if os.path.lexists(adjacent):
++            caches.append(str(adjacent))
++        cache = path.parent / "__pycache__"
++        if cache.exists():
++            caches.extend(str(value) for value in cache.glob(path.stem + ".*.pyc"))
++    require(not caches, "declared main source bytecode cache is present")
++    return {"schema": "hepta.hia.selected-main-source-process.v1", "flags": flags,
++            "python_paths": list(python_paths), "bytecode_caches": [],
++            "source_file_observation_only": True, "executed_python_code_attested": False}
+ 
+ 
+ def prepare_export(raw, models):
+@@ -346,9 +374,28 @@
+     return {"process": row, "axioms": axioms}
+ 
+ 
+-def executing_checker():
+-    from hepta.hia_loaded_source import loaded_source_identity
+-    return loaded_source_identity("hepta.hia_program", CHECKER_FILES)
++def checker_source_observation():
++    """Record present imported-module origins and source bytes, not code attestation."""
++    import importlib
++    from importlib.machinery import SourceFileLoader
++
++    portable_profile()
++    files = {}
++    for filename in CHECKER_FILES:
++        name = "hepta." + filename[:-3]
++        module = importlib.import_module(name)
++        expected = ROOT / "hepta" / filename
++        spec = module.__spec__
++        require(Path(module.__file__).resolve() == expected
++                and spec is not None and spec.name == name
++                and spec.origin == str(expected)
++                and isinstance(spec.loader, SourceFileLoader),
++                "main checker module import origin differs: " + name)
++        files[filename] = identity(expected)
++    portable_profile()
++    return {"schema": "hepta.hia.selected-main-checker-sources.v1",
++            "observation": "normal_import_origins_and_present_source_file_bytes",
++            "executed_python_code_attested": False, "files": files}
+ 
+ 
+ def qualify(lean, output_directory, *, core_path=SELECTED):
+@@ -373,6 +420,7 @@
+         report["input_before"] = identity(source_path)
+         require(not report["source_before"]["errors"] and not report["support_before"]["errors"],
+                 "source or proof support could not be completely observed")
++        report["python_source_process"] = source_process_conditions()
+         raw = read(source_path)
+         require(pin(raw) == {key: report["input_before"][key] for key in ("bytes", "sha256")},
+                 "raw input differs from the observed source")
+@@ -391,7 +439,7 @@
+                                        **observation}
+         require(prepared["original"]["actual-target.lean"] != prepared["changed_source"]["actual-target.lean"],
+                 "valid source variant did not change the actual production target")
+-        report["executing_checker"] = executing_checker()
++        report["checker_source_observation"] = checker_source_observation()
+         folder = output / "intentional-target-mismatch"
+         folder.mkdir(mode=0o700)
+         original = prepared["original"]
+@@ -407,6 +455,8 @@
+             **check_kernel(folder, names, executable,
+                            original=report["subjects"]["original"]["axioms"])}
+         portable_profile()
++        require(exact(report["python_source_process"], source_process_conditions()),
++                "main source process observations changed during qualification")
+     except BaseException as caught:
+         error = {"type": type(caught).__name__, "message": str(caught)}
+         report["error"] = error
+@@ -447,6 +497,8 @@
+             and report.get("source_subset_not_whole_checkout") is True
+             and report.get("fixed_specification_theorem_executed_by_this_profile") is False
+             and exact(report.get("theorems"), list(names)), "named translation scope differs")
++    require(exact(report.get("python_source_process"), source_process_conditions()),
++            "main source process observation differs")
+     executable = Path(report["lean_executable"]).resolve(strict=True)
+     lock = read_json(ROOT / "formal/toolchain-lock.json")
+     require(identity(executable)["sha256"] == lock["lean_binary_sha256"], "pinned Lean identity differs")
+@@ -482,8 +534,8 @@
+         expected[name] = files
+     require(expected["original"]["actual-target.lean"] != expected["changed_source"]["actual-target.lean"],
+             "actual source mutation no longer changes the production target")
+-    require(exact(report.get("executing_checker"), executing_checker()),
+-            "executing production checker identities differ")
++    require(exact(report.get("checker_source_observation"), checker_source_observation()),
++            "main checker source observation differs")
+     declaration = mismatched_target(expected["original"]["actual-target.lean"].decode("utf-8"))
+     _, projection = binding.decode_projection(raw)
+     text = binding.certificate(*models, projection, declaration)
+@@ -497,6 +549,8 @@
+                                original=report["subjects"]["original"]["axioms"])}
+     require(exact(report.get("negative"), negative), "negative evidence differs")
+     portable_profile()
++    require(exact(report.get("python_source_process"), source_process_conditions()),
++            "main source process observation changed during evidence replay")
+     require(exact(snapshot(ROOT, SOURCE_FILES), current_source)
+             and exact(snapshot(executable.parent.parent, support_paths()), current_support)
+             and exact(identity(source_path), current_input),
+--- historical/bridge-qualifier.py
++++ tools/qualify_hia_selected_main_model_bridge.py
+@@ -1,4 +1,4 @@
+-"""Bind two actual selected exports to the checked SSA model correspondence.
++"""Bind two current-main selected exports to the checked SSA correspondence.
+ 
+ This independent profile preserves the named-translation input and uses its
+ unchanged production exporter. It checks Python source data and three pinned
+@@ -18,16 +18,16 @@
+     sys.path.insert(0, str(ROOT))
+ from tools import hia_selected_model_bridge as bridge
+ from tools import hia_selected_named_binding as binding
+-from tools import qualify_hia_selected_named_translation as retained
+-
+-SCHEMA = "hepta.hia.selected-model-bridge.v1"
+-PROFILE = "selected-named-and-certificate-u32-translation-v1"
++from tools import qualify_hia_selected_main_translation as retained
++
++SCHEMA = "hepta.hia.selected-model-bridge.main.v1"
++PROFILE = "selected-main-named-and-certificate-u32-translation-v1"
+ SELECTED = retained.SELECTED
+ MAX_STREAM = retained.MAX_STREAM
+ TIMEOUT_SECONDS = retained.TIMEOUT_SECONDS
+ SOURCE_FILES = retained.SOURCE_FILES + tuple(bridge.MODEL_FILES) + (
+     "tools/hia_selected_model_bridge.py",
+-    "tools/qualify_hia_selected_model_bridge.py",
++    "tools/qualify_hia_selected_main_model_bridge.py",
+ )
+ CLAIMS = {
+     "lean_named_compiler_general_refinement_checked": True,
+@@ -42,6 +42,7 @@
+     "raw_json_parser_proved": False,
+     "python_exporter_general_refinement_proved": False,
+     "python_checker_soundness_proved": False,
++    "executed_python_code_attested": False,
+     "isa_elf_abi_or_loaded_image_refinement_proved": False,
+     "whole_language_soundness_proved": False,
+     "core_vm_or_native_execution_performed": False,
+@@ -55,6 +56,8 @@
+     "JSON parsing, Python projection, Python export, receipt authenticity and source loading remain trust boundaries.",
+     "The old fixed x+y specification qualifier and its changed-source rejection controls remain separate required gates.",
+     "Only the seven exact mathematical models and the explicit source subset are observed; no whole checkout is qualified.",
++    "Main source paths, normal import origins and file bytes are observed; executed Python code is not attested.",
++    "Qualification requires a newly launched trusted Python -I -S -B process without declared-source bytecode caches.",
+     "Lean's pinned binary, its reviewed support inventory, Python and the host remain trusted.",
+     "No VM, native code, ELF, ISA, ABI, memory, FFI, concurrency or installed rebuild is qualified here.",
+ )
+@@ -74,12 +77,12 @@
+     for module, relative in (
+         (bridge, "tools/hia_selected_model_bridge.py"),
+         (binding, "tools/hia_selected_named_binding.py"),
+-        (retained, "tools/qualify_hia_selected_named_translation.py"),
++        (retained, "tools/qualify_hia_selected_main_translation.py"),
+     ):
+         require(Path(module.__file__).resolve() == ROOT / relative,
+                 "selected bridge imported source path differs: " + relative)
+     require(retained.ROOT == ROOT and binding.MAX_INPUT == MAX_STREAM == 1 << 20
+-            and TIMEOUT_SECONDS == 60 and len(SOURCE_FILES) == len(set(SOURCE_FILES)) == 45,
++            and TIMEOUT_SECONDS == 60 and len(SOURCE_FILES) == len(set(SOURCE_FILES)) == 36,
+             "selected bridge retained source domain or limit differs")
+ 
+ 
+@@ -228,6 +231,7 @@
+         report["input_before"] = identity(source_path)
+         require(not report["source_before"]["errors"] and not report["support_before"]["errors"],
+                 "source or proof support could not be completely observed")
++        report["python_source_process"] = retained.source_process_conditions(SOURCE_FILES)
+         raw = read(source_path)
+         require(pin(raw) == {key: report["input_before"][key] for key in ("bytes", "sha256")},
+                 "raw input differs from the observed source")
+@@ -246,7 +250,7 @@
+                                        **observation}
+         require(prepared["original"]["actual-target.lean"] != prepared["changed_source"]["actual-target.lean"],
+                 "valid source variant did not change the actual production target")
+-        report["executing_checker"] = retained.executing_checker()
++        report["checker_source_observation"] = retained.checker_source_observation()
+         folder = output / "intentional-target-mismatch"
+         folder.mkdir(mode=0o700)
+         files = prepare_negative(prepared["original"], models)
+@@ -257,6 +261,8 @@
+             "files": {key: pin(value) for key, value in files.items()},
+             **check_negative(folder, names, executable, report["subjects"]["original"]["axioms"])}
+         portable_profile()
++        require(exact(report["python_source_process"], retained.source_process_conditions(SOURCE_FILES)),
++                "main source process observations changed during qualification")
+     except BaseException as caught:
+         error = {"type": type(caught).__name__, "message": str(caught)}
+         report["error"] = error
+@@ -297,6 +303,8 @@
+             and report.get("source_subset_not_whole_checkout") is True
+             and report.get("fixed_specification_theorem_executed_by_this_profile") is False
+             and exact(report.get("theorems"), list(names)), "model bridge scope differs")
++    require(exact(report.get("python_source_process"), retained.source_process_conditions(SOURCE_FILES)),
++            "main source process observation differs")
+     executable = Path(report["lean_executable"]).resolve(strict=True)
+     lock = read_json(ROOT / "formal/toolchain-lock.json")
+     require(identity(executable)["sha256"] == lock["lean_binary_sha256"], "pinned Lean identity differs")
+@@ -332,8 +340,8 @@
+         expected[name] = files
+     require(expected["original"]["actual-target.lean"] != expected["changed_source"]["actual-target.lean"],
+             "actual source mutation no longer changes the production target")
+-    require(exact(report.get("executing_checker"), retained.executing_checker()),
+-            "executing production checker identities differ")
++    require(exact(report.get("checker_source_observation"), retained.checker_source_observation()),
++            "main checker source observation differs")
+     files = prepare_negative(expected["original"], models)
+     folder = directory / "intentional-target-mismatch"
+     require(all(read(folder / relative) == body for relative, body in files.items()),
+@@ -344,6 +352,8 @@
+         **check_negative(folder, names, executable, report["subjects"]["original"]["axioms"])}
+     require(exact(report.get("negative"), negative), "negative evidence differs")
+     portable_profile()
++    require(exact(report.get("python_source_process"), retained.source_process_conditions(SOURCE_FILES)),
++            "main source process observation changed during evidence replay")
+     require(exact(snapshot(ROOT, SOURCE_FILES), current_source)
+             and exact(snapshot(executable.parent.parent, retained.support_paths()), current_support)
+             and exact(identity(source_path), current_input),
+--- historical/named-tests.py
++++ tests/test_hia_selected_main_translation.py
+@@ -8,7 +8,7 @@
+ import unittest
+ 
+ from tools import hia_selected_named_binding as binding
+-from tools import qualify_hia_selected_named_translation as formal
++from tools import qualify_hia_selected_main_translation as formal
+ 
+ 
+ class NamedTranslationDataTests(unittest.TestCase):
+@@ -105,9 +105,9 @@
+ class NamedTranslationEvidenceTests(unittest.TestCase):
+     @classmethod
+     def setUpClass(cls):
+-        path = os.environ.get("SELECTED_NAMED_EVIDENCE")
++        path = os.environ.get("SELECTED_MAIN_NAMED_EVIDENCE")
+         if not path:
+-            raise unittest.SkipTest("set SELECTED_NAMED_EVIDENCE to a completed named-translation report")
++            raise unittest.SkipTest("set SELECTED_MAIN_NAMED_EVIDENCE to a completed named-translation report")
+         cls.directory = Path(path).resolve(strict=True)
+         cls.report = json.loads((cls.directory / "qualification.json").read_bytes())
+ 
+@@ -126,6 +126,10 @@
+         mutations = (
+             lambda report: report["subjects"].pop("changed_source"),
+             lambda report: report["claims"].update(python_exporter_general_refinement_proved=True),
++            lambda report: report["claims"].update(executed_python_code_attested=True),
++            lambda report: report["checker_source_observation"]["files"].pop("hia_program.py"),
++            lambda report: report["checker_source_observation"].update(executed_python_code_attested=True),
++            lambda report: report.pop("python_source_process"),
+             lambda report: report["claims"].update(actual_raw_projection_to_actual_export_binding_checked=1),
+             lambda report: report.update(fixed_specification_theorem_executed_by_this_profile=True),
+         )
+--- historical/bridge-tests.py
++++ tests/test_hia_selected_main_model_bridge.py
+@@ -8,8 +8,8 @@
+ import unittest
+ 
+ from tools import hia_selected_model_bridge as bridge
+-from tools import qualify_hia_selected_model_bridge as formal
+-from tools import qualify_hia_selected_named_translation as retained
++from tools import qualify_hia_selected_main_model_bridge as formal
++from tools import qualify_hia_selected_main_translation as retained
+ 
+ 
+ class ModelBridgeDataTests(unittest.TestCase):
+@@ -23,6 +23,13 @@
+     def test_two_real_exports_keep_named_input_and_old_specification(self):
+         self.assertEqual(len(self.names), 96)
+         self.assertEqual(len(set(self.names)), 96)
++        observation = retained.checker_source_observation()
++        self.assertEqual(len(observation["files"]), 13)
++        self.assertIn("hia_program.py", observation["files"])
++        self.assertIn("hia_json_preflight.py", observation["files"])
++        self.assertIs(observation["executed_python_code_attested"], False)
++        self.assertFalse(formal.CLAIMS["executed_python_code_attested"])
++        self.assertEqual(formal.SCHEMA, "hepta.hia.selected-model-bridge.main.v1")
+         for files in (self.original, self.changed):
+             self.assertTrue(files["input.lean"].startswith(files["retained-named-input.lean"]))
+             self.assertIn(b"theorem selected_program_correct", files["production-export.lean"])
+@@ -100,9 +107,9 @@
+ class ModelBridgeEvidenceTests(unittest.TestCase):
+     @classmethod
+     def setUpClass(cls):
+-        path = os.environ.get("SELECTED_MODEL_BRIDGE_EVIDENCE")
++        path = os.environ.get("SELECTED_MAIN_MODEL_BRIDGE_EVIDENCE")
+         if not path:
+-            raise unittest.SkipTest("set SELECTED_MODEL_BRIDGE_EVIDENCE to a completed model-bridge report")
++            raise unittest.SkipTest("set SELECTED_MAIN_MODEL_BRIDGE_EVIDENCE to a completed model-bridge report")
+         cls.directory = Path(path).resolve(strict=True)
+         cls.report = formal.read_json(cls.directory / "qualification.json")
+ 
+@@ -124,6 +131,10 @@
+             lambda report: report["negative"]["axioms"].pop("HiaSelectedProductionBridge.actual_source_decodes"),
+             lambda report: report["source_after"]["files"].pop("formal/selected/HiaSelectedSsaBridgeProof.lean"),
+             lambda report: report["claims"].update(certificate_generation_complete_proved=True),
++            lambda report: report["checker_source_observation"]["files"].pop("hia_program.py"),
++            lambda report: report["checker_source_observation"].update(executed_python_code_attested=True),
++            lambda report: report["claims"].update(executed_python_code_attested=True),
++            lambda report: report.pop("python_source_process"),
+             lambda report: report.update(fixed_specification_theorem_executed_by_this_profile=True),
+         )
+         for index, mutate in enumerate(mutations):

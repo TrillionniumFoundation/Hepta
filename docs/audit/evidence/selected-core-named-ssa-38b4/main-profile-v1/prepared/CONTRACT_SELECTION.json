@@ -1,0 +1,19 @@
+{
+  "base_commit": "9821f0f6e07612eab26e564580aa465ecda02eb0",
+  "explicit_source_file_paths": 912,
+  "file_digests_source": "def file_digests(root=ROOT):\n    root = Path(root)\n    # Include the complete Python seed package, not a hand-maintained subset\n    # that can omit a transitively imported checker or native ABI dependency.\n    paths = sorted(set(SOURCE_FILES) | {\n        p.relative_to(root).as_posix() for p in (root / \"hepta\").rglob(\"*.py\")\n    })\n    return {path: sha256((root / path).read_bytes()).hexdigest() for path in paths}",
+  "generator": {
+    "bytes": 147078,
+    "git_blob": "762e8f26e49ee3b830002f08d822888ac8520786",
+    "path": "tools/hia_selfhost_contract.py",
+    "sha256": "a7efa08852aaa4c56b28a3ace4908cebc99de654b0cc17b8d03927e48b78cada"
+  },
+  "generator_executed": false,
+  "native_source_or_product_executed": false,
+  "new_hepta_python_paths": [],
+  "new_paths_in_explicit_contract": [],
+  "qualifications_inherited": false,
+  "reason": "The unchanged writer selects the explicit SOURCE_FILES union the hepta Python package. All candidate additions are outside both domains. Every base-tree path remains byte/mode-identical.",
+  "schema": "hepta.selected-main-formal.contract-selection.v1",
+  "status": "STATIC_SELECTION_UNCHANGED"
+}

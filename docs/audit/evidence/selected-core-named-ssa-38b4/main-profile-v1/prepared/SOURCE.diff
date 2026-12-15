@@ -1,0 +1,3325 @@
+--- /dev/null
++++ b/formal/selected/HiaNamedSelectedCore.lean
+@@ -0,0 +1,402 @@
++/-
++Append after the exact HiaSelectedCore.lean and HiaRegisterSafety.lean sources.
++This module defines its own named source AST, source interpreter, and compiler.
++It proves this Lean compiler's refinement, not the production JSON parser,
++Python exporter, native encoder, ABI, loader, or execution environment.
++-/
++namespace HiaNamedSelectedCore
++
++open HiaSelectedCore
++
++abbrev Name := String
++abbrev Values := Name → Option Word
++
++inductive Expression where
++  | literal (value : Word)
++  | add (left right : Name)
++  | sub (left right : Name)
++
++structure Instruction where
++  output : Name
++  expression : Expression
++
++structure NamedProgram where
++  first : Name
++  second : Name
++  code : List Instruction
++  result : Name
++
++def assign {α : Type} (environment : Name → Option α) (name : Name)
++    (value : α) : Name → Option α :=
++  fun query => if query = name then some value else environment query
++
++def evaluateNamed : Expression → Values → Option Word
++  | .literal value, _ => some value
++  | .add left right, environment => do
++      let a ← environment left
++      let b ← environment right
++      pure (a + b)
++  | .sub left right, environment => do
++      let a ← environment left
++      let b ← environment right
++      pure (a - b)
++
++def stepNamed (instruction : Instruction) (environment : Values) : Option Values :=
++  if environment instruction.output = none then
++    (evaluateNamed instruction.expression environment).map
++      (assign environment instruction.output)
++  else none
++
++def runNamed : List Instruction → Values → Option Values
++  | [], environment => some environment
++  | instruction :: rest, environment =>
++      (stepNamed instruction environment).bind (runNamed rest)
++
++def initialValues (first second : Name) (x y : Word) : Values :=
++  assign (assign (fun _ => none) first x) second y
++
++def executeNamed (program : NamedProgram) (x y : Word) : Option Word :=
++  if program.first = program.second then none
++  else (runNamed program.code (initialValues program.first program.second x y)).bind
++    (fun environment => environment program.result)
++
++structure Scope where
++  next : Nat
++  slot : Name → Option Nat
++
++def emptyScope : Scope := ⟨0, fun _ => none⟩
++
++def extendScope (scope : Scope) (name : Name) : Scope :=
++  ⟨scope.next + 1, assign scope.slot name scope.next⟩
++
++def initialScope (first second : Name) : Scope :=
++  extendScope (extendScope emptyScope first) second
++
++def compileExpression (scope : Scope) : Expression → Option Operation
++  | .literal value => some (.literal value)
++  | .add left right => do
++      let a ← scope.slot left
++      let b ← scope.slot right
++      pure (.add a b)
++  | .sub left right => do
++      let a ← scope.slot left
++      let b ← scope.slot right
++      pure (.sub a b)
++
++def compileInstruction (scope : Scope) (instruction : Instruction) :
++    Option (Operation × Scope) :=
++  if scope.slot instruction.output = none then
++    (compileExpression scope instruction.expression).map
++      (fun operation => (operation, extendScope scope instruction.output))
++  else none
++
++def compileCode : Scope → List Instruction → Option (List Operation × Scope)
++  | scope, [] => some ([], scope)
++  | scope, instruction :: rest => do
++      let (operation, nextScope) ← compileInstruction scope instruction
++      let (tail, finalScope) ← compileCode nextScope rest
++      pure (operation :: tail, finalScope)
++
++def Profile (program : NamedProgram) : Prop :=
++  program.first ≠ program.second ∧ 0 < program.code.length ∧
++    program.code.length ≤ 128
++
++instance (program : NamedProgram) : Decidable (Profile program) :=
++  inferInstanceAs (Decidable (program.first ≠ program.second ∧
++    0 < program.code.length ∧ program.code.length ≤ 128))
++
++def compileNamed (program : NamedProgram) : Option Program :=
++  if Profile program then do
++    let (code, finalScope) ← compileCode (initialScope program.first program.second) program.code
++    let result ← finalScope.slot program.result
++    pure ⟨code, result⟩
++  else none
++
++def ScopeValid (scope : Scope) : Prop :=
++  ∀ name index, scope.slot name = some index → index < scope.next
++
++def Corresponds (scope : Scope) (environment : Values) (registers : List Word) : Prop :=
++  scope.next = registers.length ∧ ScopeValid scope ∧
++    ∀ name, environment name = (scope.slot name).bind (read registers)
++
++theorem read_appended (registers : List Word) (value : Word) :
++    read (registers ++ [value]) registers.length = some value := by
++  induction registers with
++  | nil => rfl
++  | cons head rest ih => simpa [HiaSelectedCore.read] using ih
++
++theorem extend_scope_valid (scope : Scope) (name : Name) (valid : ScopeValid scope) :
++    ScopeValid (extendScope scope name) := by
++  intro query index found
++  by_cases same : query = name
++  · subst query
++    simp [extendScope, assign] at found
++    subst index
++    simp [extendScope]
++  · have old : scope.slot query = some index := by
++      simpa [extendScope, assign, same] using found
++    have bound := valid query index old
++    dsimp [extendScope]
++    omega
++
++theorem corresponds_extend (scope : Scope) (environment : Values)
++    (registers : List Word) (name : Name) (value : Word)
++    (related : Corresponds scope environment registers) :
++    Corresponds (extendScope scope name) (assign environment name value)
++      (registers ++ [value]) := by
++  refine ⟨?_, extend_scope_valid scope name related.2.1, ?_⟩
++  · simp [extendScope, related.1]
++  · intro query
++    by_cases same : query = name
++    · subst query
++      simp [extendScope, assign, related.1, read_appended]
++    · simp only [extendScope, assign, if_neg same]
++      rw [related.2.2 query]
++      cases found : scope.slot query with
++      | none => simp [found]
++      | some index =>
++          have bound : index < registers.length := by
++            simpa [← related.1] using related.2.1 query index found
++          simp [found, read_append_existing registers [value] index bound]
++
++theorem initial_corresponds (first second : Name) (x y : Word) :
++    Corresponds (initialScope first second) (initialValues first second x y) [x, y] := by
++  have empty : Corresponds emptyScope (fun _ => none) [] := by
++    refine ⟨rfl, ?_, ?_⟩
++    · intro name index found
++      cases found
++    · intro name
++      rfl
++  have one := corresponds_extend emptyScope (fun _ => none) [] first x empty
++  have two := corresponds_extend (extendScope emptyScope first)
++    (assign (fun _ => none) first x) [x] second y one
++  exact two
++
++theorem compile_expression_valid (scope : Scope) (expression : Expression)
++    (operation : Operation) (valid : ScopeValid scope)
++    (accepted : compileExpression scope expression = some operation) :
++    ValidOperation scope.next operation := by
++  cases expression with
++  | literal value =>
++      simp [compileExpression] at accepted
++      subst operation
++      trivial
++  | add left right =>
++      cases a : scope.slot left with
++      | none => simp [compileExpression, a] at accepted
++      | some li =>
++          cases b : scope.slot right with
++          | none => simp [compileExpression, a, b] at accepted
++          | some ri =>
++              simp [compileExpression, a, b] at accepted
++              subst operation
++              exact ⟨valid left li a, valid right ri b⟩
++  | sub left right =>
++      cases a : scope.slot left with
++      | none => simp [compileExpression, a] at accepted
++      | some li =>
++          cases b : scope.slot right with
++          | none => simp [compileExpression, a, b] at accepted
++          | some ri =>
++              simp [compileExpression, a, b] at accepted
++              subst operation
++              exact ⟨valid left li a, valid right ri b⟩
++
++theorem compile_expression_correct (scope : Scope) (environment : Values)
++    (registers : List Word) (expression : Expression) (operation : Operation)
++    (related : Corresponds scope environment registers)
++    (accepted : compileExpression scope expression = some operation) :
++    evaluate operation registers = evaluateNamed expression environment := by
++  cases expression with
++  | literal value =>
++      simp [compileExpression] at accepted
++      subst operation
++      rfl
++  | add left right =>
++      cases a : scope.slot left with
++      | none => simp [compileExpression, a] at accepted
++      | some li =>
++          cases b : scope.slot right with
++          | none => simp [compileExpression, a, b] at accepted
++          | some ri =>
++              simp [compileExpression, a, b] at accepted
++              subst operation
++              have leftValue := related.2.2 left
++              have rightValue := related.2.2 right
++              simp [a] at leftValue
++              simp [b] at rightValue
++              simp [evaluate, evaluateNamed, leftValue, rightValue]
++  | sub left right =>
++      cases a : scope.slot left with
++      | none => simp [compileExpression, a] at accepted
++      | some li =>
++          cases b : scope.slot right with
++          | none => simp [compileExpression, a, b] at accepted
++          | some ri =>
++              simp [compileExpression, a, b] at accepted
++              subst operation
++              have leftValue := related.2.2 left
++              have rightValue := related.2.2 right
++              simp [a] at leftValue
++              simp [b] at rightValue
++              simp [evaluate, evaluateNamed, leftValue, rightValue]
++
++theorem compile_instruction_correct (scope nextScope : Scope)
++    (environment : Values) (registers : List Word)
++    (instruction : Instruction) (operation : Operation)
++    (related : Corresponds scope environment registers)
++    (accepted : compileInstruction scope instruction = some (operation, nextScope)) :
++    ∃ nextValues nextRegisters,
++      stepNamed instruction environment = some nextValues ∧
++      executeOne operation registers = some nextRegisters ∧
++      Corresponds nextScope nextValues nextRegisters := by
++  by_cases fresh : scope.slot instruction.output = none
++  · cases compiled : compileExpression scope instruction.expression with
++    | none => simp [compileInstruction, fresh, compiled] at accepted
++    | some op =>
++        have pair : (op, extendScope scope instruction.output) = (operation, nextScope) := by
++          simpa [compileInstruction, fresh, compiled] using accepted
++        cases pair
++        have valid : ValidOperation registers.length operation := by
++          simpa [related.1] using
++            compile_expression_valid scope instruction.expression operation related.2.1 compiled
++        obtain ⟨value, evaluated⟩ := evaluate_total operation registers valid
++        have same := compile_expression_correct scope environment registers
++          instruction.expression operation related compiled
++        have sourceValue : evaluateNamed instruction.expression environment = some value := by
++          rw [← same]
++          exact evaluated
++        have freshValue : environment instruction.output = none := by
++          simpa [fresh] using related.2.2 instruction.output
++        refine ⟨assign environment instruction.output value, registers ++ [value], ?_, ?_,
++          corresponds_extend scope environment registers instruction.output value related⟩
++        · simp [stepNamed, freshValue, sourceValue]
++        · simp [executeOne, evaluated]
++  · simp [compileInstruction, fresh] at accepted
++
++theorem compile_code_correct (instructions : List Instruction) :
++    ∀ (scope finalScope : Scope) (environment : Values) (registers : List Word)
++      (operations : List Operation),
++      Corresponds scope environment registers →
++      compileCode scope instructions = some (operations, finalScope) →
++      ∃ finalValues finalRegisters,
++        runNamed instructions environment = some finalValues ∧
++        run operations registers = some finalRegisters ∧
++        Corresponds finalScope finalValues finalRegisters := by
++  induction instructions with
++  | nil =>
++      intro scope finalScope environment registers operations related accepted
++      have pair : ([], scope) = (operations, finalScope) := by
++        simpa [compileCode] using accepted
++      cases pair
++      exact ⟨environment, registers, rfl, rfl, related⟩
++  | cons instruction rest ih =>
++      intro scope finalScope environment registers operations related accepted
++      cases first : compileInstruction scope instruction with
++      | none => simp [compileCode, first] at accepted
++      | some pair =>
++          rcases pair with ⟨operation, nextScope⟩
++          cases tail : compileCode nextScope rest with
++          | none => simp [compileCode, first, tail] at accepted
++          | some pair =>
++              rcases pair with ⟨restOperations, lastScope⟩
++              have pair : (operation :: restOperations, lastScope) =
++                  (operations, finalScope) := by
++                simpa [compileCode, first, tail] using accepted
++              cases pair
++              obtain ⟨nextValues, nextRegisters, sourceStep, targetStep, nextRelated⟩ :=
++                compile_instruction_correct scope nextScope environment registers
++                  instruction operation related first
++              obtain ⟨finalValues, finalRegisters, sourceTail, targetTail, finalRelated⟩ :=
++                ih nextScope finalScope nextValues nextRegisters restOperations nextRelated tail
++              refine ⟨finalValues, finalRegisters, ?_, ?_, finalRelated⟩
++              · simp [runNamed, sourceStep, sourceTail]
++              · simp [run, targetStep, targetTail]
++
++theorem accepted_program_total_and_refines (source : NamedProgram) (target : Program)
++    (accepted : compileNamed source = some target) (x y : Word) :
++    ∃ value, executeNamed source x y = some value ∧ execute target [x, y] = some value := by
++  by_cases admitted : Profile source
++  · cases body : compileCode (initialScope source.first source.second) source.code with
++    | none => simp [compileNamed, admitted, body] at accepted
++    | some pair =>
++        rcases pair with ⟨operations, finalScope⟩
++        cases result : finalScope.slot source.result with
++        | none => simp [compileNamed, admitted, body, result] at accepted
++        | some index =>
++            have equal : ({ code := operations, result := index } : Program) = target := by
++              simpa [compileNamed, admitted, body, result] using accepted
++            cases equal
++            obtain ⟨values, registers, sourceRun, targetRun, related⟩ :=
++              compile_code_correct source.code (initialScope source.first source.second)
++                finalScope (initialValues source.first source.second x y) [x, y] operations
++                (initial_corresponds source.first source.second x y) body
++            have bound : index < registers.length := by
++              simpa [← related.1] using related.2.1 source.result index result
++            obtain ⟨value, readValue⟩ := read_defined registers index bound
++            have sourceValue : values source.result = some value := by
++              simpa [result, readValue] using related.2.2 source.result
++            refine ⟨value, ?_, ?_⟩
++            · simp [executeNamed, admitted.1, sourceRun, sourceValue]
++            · simp [execute, targetRun, readValue]
++  · simp [compileNamed, admitted] at accepted
++
++theorem compile_correct (source : NamedProgram) (target : Program)
++    (accepted : compileNamed source = some target) (x y : Word) :
++    executeNamed source x y = execute target [x, y] := by
++  obtain ⟨value, sourceResult, targetResult⟩ :=
++    accepted_program_total_and_refines source target accepted x y
++  rw [sourceResult, targetResult]
++
++def exampleProgram : NamedProgram :=
++  { first := "left", second := "right", result := "total",
++    code := [
++      ⟨"bias", .literal (BitVec.ofNat 32 7)⟩,
++      ⟨"shifted", .add "left" "bias"⟩,
++      ⟨"restored", .sub "shifted" "bias"⟩,
++      ⟨"total", .add "restored" "right"⟩] }
++
++def exampleRegisters : Program :=
++  { code := [.literal (BitVec.ofNat 32 7), .add 0 2, .sub 3 2, .add 4 1],
++    result := 5 }
++
++theorem example_accepted : compileNamed exampleProgram = some exampleRegisters := by
++  rfl
++
++theorem example_all_inputs (x y : Word) :
++    executeNamed exampleProgram x y = some (x + y) := by
++  rw [compile_correct exampleProgram exampleRegisters example_accepted x y]
++  simp [execute, exampleRegisters, run, executeOne, evaluate, HiaSelectedCore.read,
++    BitVec.add_sub_cancel]
++
++theorem undefined_operand_rejected :
++    compileNamed (NamedProgram.mk "x" "y"
++      [⟨"out", .add "x" "missing"⟩] "out") = none := by
++  rfl
++
++theorem reused_parameter_rejected :
++    compileNamed (NamedProgram.mk "x" "y"
++      [⟨"x", .literal (BitVec.ofNat 32 1)⟩] "x") = none := by
++  rfl
++
++theorem duplicate_output_rejected :
++    compileNamed (NamedProgram.mk "x" "y"
++      [⟨"out", .add "x" "y"⟩, ⟨"out", .sub "x" "y"⟩] "out") = none := by
++  rfl
++
++theorem undefined_return_rejected :
++    compileNamed (NamedProgram.mk "x" "y"
++      [⟨"out", .add "x" "y"⟩] "missing") = none := by
++  rfl
++
++theorem duplicate_parameters_rejected :
++    compileNamed (NamedProgram.mk "x" "x"
++      [⟨"out", .literal (BitVec.ofNat 32 1)⟩] "out") = none := by
++  rfl
++
++theorem forward_reference_rejected :
++    compileNamed (NamedProgram.mk "x" "y"
++      [⟨"out", .add "x" "later"⟩, ⟨"later", .literal (BitVec.ofNat 32 1)⟩] "out") = none := by
++  rfl
++
++end HiaNamedSelectedCore
+--- /dev/null
++++ b/formal/selected/HiaSelectedSsaReflection.lean
+@@ -0,0 +1,260 @@
++/-
++Append this reviewed fragment to unchanged HiaSelectedCore.lean and
++HiaRegisterSafety.lean. It is outside the retained formal/*.lean inventory.
++This is an unchecked source candidate, not a new qualification result.
++
++The named SSA evaluator does not call the register evaluator or mapping checker.
++The checker binds explicit source names, instruction indices, operand positions,
++output positions and the return position. All-input claims below concern only
++the fixed selected source, not every program accepted by the checker.
++-/
++namespace HiaSelectedSsaReflection
++
++open HiaSelectedCore
++
++inductive SsaOperation where
++  | literal (value : Word)
++  | add (left right : String)
++  | sub (left right : String)
++
++structure SsaInstruction where
++  output : String
++  operation : SsaOperation
++
++structure SsaProgram where
++  parameters : List String
++  code : List SsaInstruction
++  result : String
++
++structure MappingRow where
++  operationIndex : Nat
++  operandRegisters : List Nat
++  resultRegister : Nat
++  emitted : Operation
++
++structure Certificate where
++  inputRegisters : List Nat
++  rows : List MappingRow
++  resultRegister : Nat
++
++def position (name : String) : List String → Option Nat
++  | [] => none
++  | head :: rest =>
++      if name = head then some 0 else (position name rest).map Nat.succ
++
++def distinctNames : List String → Bool
++  | [] => true
++  | name :: rest => decide (position name rest = none) && distinctNames rest
++
++def checkOperation (names : List String) (source : SsaOperation)
++    (row : MappingRow) : Bool :=
++  match source, row.emitted with
++  | .literal value, .literal emitted =>
++      decide (value = emitted) && decide (row.operandRegisters = [])
++  | .add left right, .add a b =>
++      decide (position left names = some a) &&
++      decide (position right names = some b) &&
++      decide (row.operandRegisters = [a, b])
++  | .sub left right, .sub a b =>
++      decide (position left names = some a) &&
++      decide (position right names = some b) &&
++      decide (row.operandRegisters = [a, b])
++  | _, _ => false
++
++def checkRows (names : List String) (index : Nat) :
++    List SsaInstruction → List MappingRow → Bool
++  | [], [] => true
++  | instruction :: rest, row :: rows =>
++      decide (position instruction.output names = none) &&
++      decide (row.operationIndex = index) &&
++      decide (row.resultRegister = names.length) &&
++      checkOperation names instruction.operation row &&
++      checkRows (names ++ [instruction.output]) (index + 1) rest rows
++  | _, _ => false
++
++def checkCertificate (source : SsaProgram) (certificate : Certificate) : Bool :=
++  decide (source.parameters.length = 2) &&
++  distinctNames source.parameters &&
++  decide (1 ≤ source.code.length) &&
++  decide (source.code.length ≤ 128) &&
++  decide (certificate.inputRegisters = [0, 1]) &&
++  checkRows source.parameters 0 source.code certificate.rows &&
++  decide (position source.result
++    (source.parameters ++ source.code.map (fun instruction => instruction.output)) =
++      some certificate.resultRegister)
++
++def registerProgram (certificate : Certificate) : Program :=
++  { code := certificate.rows.map (fun row => row.emitted),
++    result := certificate.resultRegister }
++
++abbrev SsaEnvironment := List (String × Word)
++
++def readSsa (name : String) : SsaEnvironment → Option Word
++  | [] => none
++  | (key, value) :: rest =>
++      if name = key then some value else readSsa name rest
++
++def bindArguments : List String → List Word → Option SsaEnvironment
++  | [], [] => some []
++  | name :: names, value :: values =>
++      (bindArguments names values).map (fun rest => (name, value) :: rest)
++  | _, _ => none
++
++def evaluateSsa : SsaOperation → SsaEnvironment → Option Word
++  | .literal value, _ => some value
++  | .add left right, environment => do
++      let a ← readSsa left environment
++      let b ← readSsa right environment
++      pure (a + b)
++  | .sub left right, environment => do
++      let a ← readSsa left environment
++      let b ← readSsa right environment
++      pure (a - b)
++
++def stepSsa (instruction : SsaInstruction)
++    (environment : SsaEnvironment) : Option SsaEnvironment :=
++  if readSsa instruction.output environment = none then
++    (evaluateSsa instruction.operation environment).map
++      (fun value => environment ++ [(instruction.output, value)])
++  else none
++
++def runSsa : List SsaInstruction → SsaEnvironment → Option SsaEnvironment
++  | [], environment => some environment
++  | instruction :: rest, environment =>
++      (stepSsa instruction environment).bind (runSsa rest)
++
++def executeSsa (source : SsaProgram) (arguments : List Word) : Option Word :=
++  if distinctNames source.parameters = true then do
++    let environment ← bindArguments source.parameters arguments
++    let final ← runSsa source.code environment
++    readSsa source.result final
++  else none
++
++-- BEGIN FIXED SELECTED DATA
++def selectedSsa : SsaProgram :=
++  { parameters := ["left", "right"],
++    code := [
++      { output := "sum", operation := .add "left" "right" },
++      { output := "bias", operation := .literal (BitVec.ofNat 32 17) },
++      { output := "biased", operation := .add "sum" "bias" },
++      { output := "restored", operation := .sub "biased" "bias" }
++    ],
++    result := "restored" }
++
++def selectedCertificate : Certificate :=
++  { inputRegisters := [0, 1],
++    rows := [
++      { operationIndex := 0, operandRegisters := [0, 1],
++        resultRegister := 2, emitted := .add 0 1 },
++      { operationIndex := 1, operandRegisters := [],
++        resultRegister := 3, emitted := .literal (BitVec.ofNat 32 17) },
++      { operationIndex := 2, operandRegisters := [2, 3],
++        resultRegister := 4, emitted := .add 2 3 },
++      { operationIndex := 3, operandRegisters := [4, 3],
++        resultRegister := 5, emitted := .sub 4 3 }
++    ],
++    resultRegister := 5 }
++-- END FIXED SELECTED DATA
++
++theorem selected_certificate_checked :
++    checkCertificate selectedSsa selectedCertificate = true := by
++  decide
++
++theorem selected_register_well_formed :
++    WellFormed (registerProgram selectedCertificate) 2 := by
++  simp [HiaSelectedCore.WellFormed, HiaSelectedCore.ValidCode,
++    HiaSelectedCore.ValidOperation, registerProgram, selectedCertificate]
++
++theorem selected_register_correct (x y : Word) :
++    execute (registerProgram selectedCertificate) [x, y] =
++      some (specification x y) := by
++  simp [registerProgram, selectedCertificate, execute, run, executeOne,
++    evaluate, HiaSelectedCore.read, specification, BitVec.add_sub_cancel]
++
++theorem selected_ssa_correct (x y : Word) :
++    executeSsa selectedSsa [x, y] = some (specification x y) := by
++  simp [executeSsa, selectedSsa, distinctNames, position, bindArguments,
++    runSsa, stepSsa, evaluateSsa, readSsa, specification, BitVec.add_sub_cancel]
++
++theorem selected_semantics_agree (x y : Word) :
++    execute (registerProgram selectedCertificate) [x, y] =
++      executeSsa selectedSsa [x, y] := by
++  rw [selected_register_correct, selected_ssa_correct]
++
++theorem selected_reflection (x y : Word) :
++    checkCertificate selectedSsa selectedCertificate = true ∧
++    WellFormed (registerProgram selectedCertificate) 2 ∧
++    execute (registerProgram selectedCertificate) [x, y] =
++      executeSsa selectedSsa [x, y] ∧
++    executeSsa selectedSsa [x, y] = some (specification x y) := by
++  exact ⟨selected_certificate_checked, selected_register_well_formed,
++    selected_semantics_agree x y, selected_ssa_correct x y⟩
++
++theorem selected_register_total (x y : Word) :
++    ∃ value, execute (registerProgram selectedCertificate) [x, y] = some value := by
++  exact execute_total (registerProgram selectedCertificate) [x, y]
++    selected_register_well_formed
++
++def wrongOperandOrder : Certificate :=
++  { selectedCertificate with rows :=
++      { operationIndex := 0, operandRegisters := [1, 0],
++        resultRegister := 2, emitted := .add 1 0 } ::
++      selectedCertificate.rows.drop 1 }
++
++def wrongOutputSlot : Certificate :=
++  { selectedCertificate with rows :=
++      { operationIndex := 0, operandRegisters := [0, 1],
++        resultRegister := 3, emitted := .add 0 1 } ::
++      selectedCertificate.rows.drop 1 }
++
++def wrongReturnRegister : Certificate :=
++  { selectedCertificate with resultRegister := 2 }
++
++def wrongLiteral : Certificate :=
++  { selectedCertificate with rows := [
++      { operationIndex := 0, operandRegisters := [0, 1],
++        resultRegister := 2, emitted := .add 0 1 },
++      { operationIndex := 1, operandRegisters := [],
++        resultRegister := 3, emitted := .literal (BitVec.ofNat 32 18) },
++      { operationIndex := 2, operandRegisters := [2, 3],
++        resultRegister := 4, emitted := .add 2 3 },
++      { operationIndex := 3, operandRegisters := [4, 3],
++        resultRegister := 5, emitted := .sub 4 3 }
++    ] }
++
++theorem wrong_operand_order_rejected :
++    checkCertificate selectedSsa wrongOperandOrder = false := by
++  decide
++
++theorem wrong_output_slot_rejected :
++    checkCertificate selectedSsa wrongOutputSlot = false := by
++  decide
++
++theorem wrong_return_register_rejected :
++    checkCertificate selectedSsa wrongReturnRegister = false := by
++  decide
++
++theorem wrong_literal_rejected :
++    checkCertificate selectedSsa wrongLiteral = false := by
++  decide
++
++/- Arithmetic agreement alone cannot establish the exact source mapping.
++   The output-slot metadata is ignored by register execution. Returning the
++   earlier sum still meets the requirement. Both fail the mapping check. -/
++theorem wrong_output_slot_program_unchanged :
++    registerProgram wrongOutputSlot = registerProgram selectedCertificate := by
++  rfl
++
++theorem wrong_output_slot_still_meets_specification (x y : Word) :
++    execute (registerProgram wrongOutputSlot) [x, y] =
++      some (specification x y) := by
++  rw [wrong_output_slot_program_unchanged]
++  exact selected_register_correct x y
++
++theorem wrong_return_register_still_meets_specification (x y : Word) :
++    execute (registerProgram wrongReturnRegister) [x, y] =
++      some (specification x y) := by
++  simp [wrongReturnRegister, registerProgram, selectedCertificate, execute,
++    run, executeOne, evaluate, HiaSelectedCore.read, specification]
++
++end HiaSelectedSsaReflection
+--- /dev/null
++++ b/formal/selected/HiaSsaCertificateSoundness.lean
+@@ -0,0 +1,361 @@
++/-
++Append this source candidate after the exact e367 selected reflection fragment
++and its two unchanged register-machine models. No kernel run is claimed here.
++
++The theorem uses the existing Boolean certificate checker and the existing
++independent named-SSA and positional-register interpreters. No interpreter or
++certificate condition is replaced by a specification or a fixed test program.
++-/
++namespace HiaSsaCertificateSoundness
++
++open HiaSelectedCore HiaSelectedSsaReflection
++
++inductive Aligned : List String → List Word → SsaEnvironment → Prop where
++  | nil : Aligned [] [] []
++  | cons {names : List String} {registers : List Word}
++      {environment : SsaEnvironment}
++      (name : String) (value : Word)
++      (tail : Aligned names registers environment) :
++      Aligned (name :: names) (value :: registers) ((name, value) :: environment)
++
++theorem aligned_length {names : List String} {registers : List Word}
++    {environment : SsaEnvironment} (aligned : Aligned names registers environment) :
++    names.length = registers.length := by
++  induction aligned with
++  | nil => rfl
++  | cons name value tail ih => simpa using congrArg Nat.succ ih
++
++theorem aligned_append {names : List String} {registers : List Word}
++    {environment : SsaEnvironment} (aligned : Aligned names registers environment)
++    (name : String) (value : Word) :
++    Aligned (names ++ [name]) (registers ++ [value])
++      (environment ++ [(name, value)]) := by
++  induction aligned with
++  | nil => exact Aligned.cons name value Aligned.nil
++  | @cons names registers environment key head tail ih =>
++      simpa only [List.cons_append] using Aligned.cons key head ih
++
++theorem position_bound (names : List String) :
++    ∀ (query : String) (slot : Nat),
++      position query names = some slot → slot < names.length := by
++  induction names with
++  | nil =>
++      intro query slot found
++      simp [position] at found
++  | cons key names ih =>
++      intro query slot found
++      by_cases same : query = key
++      · have zeroSlot : 0 = slot := by simpa [position, same] using found
++        simp only [List.length_cons]
++        omega
++      · cases tailPosition : position query names with
++        | none => simp [position, same, tailPosition] at found
++        | some oldSlot =>
++            have nextSlot : Nat.succ oldSlot = slot := by
++              simpa [position, same, tailPosition] using found
++            have smaller := ih query oldSlot tailPosition
++            simp only [List.length_cons]
++            omega
++
++theorem aligned_read {names : List String} {registers : List Word}
++    {environment : SsaEnvironment} (aligned : Aligned names registers environment) :
++    ∀ (query : String) (slot : Nat), position query names = some slot →
++      readSsa query environment = HiaSelectedCore.read registers slot := by
++  induction aligned with
++  | nil =>
++      intro query slot found
++      simp [position] at found
++  | @cons names registers environment key value tail ih =>
++      intro query slot found
++      by_cases same : query = key
++      · have zeroSlot : 0 = slot := by simpa [position, same] using found
++        subst slot
++        simp [readSsa, same, HiaSelectedCore.read]
++      · cases tailPosition : position query names with
++        | none => simp [position, same, tailPosition] at found
++        | some oldSlot =>
++            have nextSlot : Nat.succ oldSlot = slot := by
++              simpa [position, same, tailPosition] using found
++            subst slot
++            simpa [readSsa, same, HiaSelectedCore.read] using
++              ih query oldSlot tailPosition
++
++theorem aligned_missing {names : List String} {registers : List Word}
++    {environment : SsaEnvironment} (aligned : Aligned names registers environment) :
++    ∀ query, position query names = none → readSsa query environment = none := by
++  induction aligned with
++  | nil =>
++      intro query missing
++      rfl
++  | @cons names registers environment key value tail ih =>
++      intro query missing
++      by_cases same : query = key
++      · simp [position, same] at missing
++      · cases tailPosition : position query names with
++        | none =>
++            simpa [readSsa, same] using ih query tailPosition
++        | some oldSlot =>
++            simp [position, same, tailPosition] at missing
++
++theorem bind_arguments_aligned (names : List String) (registers : List Word)
++    (sameLength : names.length = registers.length) :
++    ∃ environment, bindArguments names registers = some environment ∧
++      Aligned names registers environment := by
++  induction names generalizing registers with
++  | nil =>
++      cases registers with
++      | nil => exact ⟨[], rfl, Aligned.nil⟩
++      | cons value rest => simp at sameLength
++  | cons name names ih =>
++      cases registers with
++      | nil => simp at sameLength
++      | cons value rest =>
++          obtain ⟨environment, bound, aligned⟩ :=
++            ih rest (by simpa using sameLength)
++          refine ⟨(name, value) :: environment, ?_, Aligned.cons name value aligned⟩
++          simp [bindArguments, bound]
++
++theorem checked_operation_valid (names : List String) (source : SsaOperation)
++    (row : MappingRow) (checked : checkOperation names source row = true) :
++    ValidOperation names.length row.emitted := by
++  cases source with
++  | literal value =>
++      cases emission : row.emitted with
++      | literal emitted => simp [ValidOperation, emission]
++      | add left right => simp [checkOperation, emission] at checked
++      | sub left right => simp [checkOperation, emission] at checked
++  | add left right =>
++      cases emission : row.emitted with
++      | literal emitted => simp [checkOperation, emission] at checked
++      | sub a b => simp [checkOperation, emission] at checked
++      | add a b =>
++          have facts : position left names = some a ∧
++              position right names = some b ∧ row.operandRegisters = [a, b] := by
++            simpa only [checkOperation, emission, Bool.and_eq_true,
++              decide_eq_true_eq, and_assoc] using checked
++          simpa [ValidOperation, emission] using
++            And.intro (position_bound names left a facts.1)
++              (position_bound names right b facts.2.1)
++  | sub left right =>
++      cases emission : row.emitted with
++      | literal emitted => simp [checkOperation, emission] at checked
++      | add a b => simp [checkOperation, emission] at checked
++      | sub a b =>
++          have facts : position left names = some a ∧
++              position right names = some b ∧ row.operandRegisters = [a, b] := by
++            simpa only [checkOperation, emission, Bool.and_eq_true,
++              decide_eq_true_eq, and_assoc] using checked
++          simpa [ValidOperation, emission] using
++            And.intro (position_bound names left a facts.1)
++              (position_bound names right b facts.2.1)
++
++theorem checked_operation_agrees {names : List String} {registers : List Word}
++    {environment : SsaEnvironment} (aligned : Aligned names registers environment)
++    (source : SsaOperation) (row : MappingRow)
++    (checked : checkOperation names source row = true) :
++    evaluateSsa source environment = evaluate row.emitted registers := by
++  cases source with
++  | literal value =>
++      cases emission : row.emitted with
++      | literal emitted =>
++          have facts : value = emitted ∧ row.operandRegisters = [] := by
++            simpa only [checkOperation, emission, Bool.and_eq_true,
++              decide_eq_true_eq] using checked
++          simp [evaluateSsa, evaluate, emission, facts.1]
++      | add left right => simp [checkOperation, emission] at checked
++      | sub left right => simp [checkOperation, emission] at checked
++  | add left right =>
++      cases emission : row.emitted with
++      | literal emitted => simp [checkOperation, emission] at checked
++      | sub a b => simp [checkOperation, emission] at checked
++      | add a b =>
++          have facts : position left names = some a ∧
++              position right names = some b ∧ row.operandRegisters = [a, b] := by
++            simpa only [checkOperation, emission, Bool.and_eq_true,
++              decide_eq_true_eq, and_assoc] using checked
++          have leftRead := aligned_read aligned left a facts.1
++          have rightRead := aligned_read aligned right b facts.2.1
++          simp [evaluateSsa, evaluate, emission, leftRead, rightRead]
++  | sub left right =>
++      cases emission : row.emitted with
++      | literal emitted => simp [checkOperation, emission] at checked
++      | add a b => simp [checkOperation, emission] at checked
++      | sub a b =>
++          have facts : position left names = some a ∧
++              position right names = some b ∧ row.operandRegisters = [a, b] := by
++            simpa only [checkOperation, emission, Bool.and_eq_true,
++              decide_eq_true_eq, and_assoc] using checked
++          have leftRead := aligned_read aligned left a facts.1
++          have rightRead := aligned_read aligned right b facts.2.1
++          simp [evaluateSsa, evaluate, emission, leftRead, rightRead]
++
++theorem check_rows_cons_facts (names : List String) (index : Nat)
++    (instruction : SsaInstruction) (code : List SsaInstruction)
++    (row : MappingRow) (rows : List MappingRow)
++    (checked : checkRows names index (instruction :: code) (row :: rows) = true) :
++    position instruction.output names = none ∧
++    row.operationIndex = index ∧ row.resultRegister = names.length ∧
++    checkOperation names instruction.operation row = true ∧
++    checkRows (names ++ [instruction.output]) (index + 1) code rows = true := by
++  simpa only [checkRows, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using checked
++
++theorem check_certificate_facts (source : SsaProgram) (certificate : Certificate)
++    (checked : checkCertificate source certificate = true) :
++    source.parameters.length = 2 ∧ distinctNames source.parameters = true ∧
++    1 ≤ source.code.length ∧ source.code.length ≤ 128 ∧
++    certificate.inputRegisters = [0, 1] ∧
++    checkRows source.parameters 0 source.code certificate.rows = true ∧
++    position source.result
++      (source.parameters ++ source.code.map (fun instruction => instruction.output)) =
++        some certificate.resultRegister := by
++  simpa only [checkCertificate, Bool.and_eq_true, decide_eq_true_eq, and_assoc] using checked
++
++theorem checked_rows_valid (code : List SsaInstruction) :
++    ∀ (names : List String) (index : Nat) (rows : List MappingRow),
++      checkRows names index code rows = true →
++      ValidCode (rows.map (fun row => row.emitted)) names.length ∧
++      rows.length = code.length := by
++  induction code with
++  | nil =>
++      intro names index rows checked
++      cases rows with
++      | nil => exact ⟨True.intro, rfl⟩
++      | cons row rest => simp [checkRows] at checked
++  | cons instruction code ih =>
++      intro names index rows checked
++      cases rows with
++      | nil => simp [checkRows] at checked
++      | cons row rows =>
++          rcases check_rows_cons_facts names index instruction code row rows checked with
++            ⟨fresh, operationIndex, outputSlot, operationChecked, tailChecked⟩
++          obtain ⟨tailValid, sameLength⟩ :=
++            ih (names ++ [instruction.output]) (index + 1) rows tailChecked
++          constructor
++          · change ValidOperation names.length row.emitted ∧
++              ValidCode (rows.map (fun row => row.emitted)) (names.length + 1)
++            exact ⟨checked_operation_valid names instruction.operation row operationChecked,
++              by simpa using tailValid⟩
++          · simpa only [List.length_cons] using congrArg Nat.succ sameLength
++
++theorem checked_rows_simulate (code : List SsaInstruction) :
++    ∀ (names : List String) (index : Nat) (rows : List MappingRow)
++      (registers : List Word) (environment : SsaEnvironment),
++      checkRows names index code rows = true → Aligned names registers environment →
++      ∃ finalRegisters finalEnvironment,
++        run (rows.map (fun row => row.emitted)) registers = some finalRegisters ∧
++        runSsa code environment = some finalEnvironment ∧
++        Aligned (names ++ code.map (fun instruction => instruction.output))
++          finalRegisters finalEnvironment := by
++  induction code with
++  | nil =>
++      intro names index rows registers environment checked aligned
++      cases rows with
++      | nil => exact ⟨registers, environment, rfl, rfl, by simpa using aligned⟩
++      | cons row rest => simp [checkRows] at checked
++  | cons instruction code ih =>
++      intro names index rows registers environment checked aligned
++      cases rows with
++      | nil => simp [checkRows] at checked
++      | cons row rows =>
++          rcases check_rows_cons_facts names index instruction code row rows checked with
++            ⟨fresh, operationIndex, outputSlot, operationChecked, tailChecked⟩
++          have valid : ValidOperation registers.length row.emitted := by
++            rw [← aligned_length aligned]
++            exact checked_operation_valid names instruction.operation row operationChecked
++          obtain ⟨value, evaluated⟩ := evaluate_total row.emitted registers valid
++          have operationAgrees :=
++            checked_operation_agrees aligned instruction.operation row operationChecked
++          have freshRead := aligned_missing aligned instruction.output fresh
++          have registerStep :
++              executeOne row.emitted registers = some (registers ++ [value]) := by
++            simp [executeOne, evaluated]
++          have ssaStep : stepSsa instruction environment =
++              some (environment ++ [(instruction.output, value)]) := by
++            simp [stepSsa, freshRead, operationAgrees, evaluated]
++          obtain ⟨finalRegisters, finalEnvironment, registerRan, ssaRan, finalAligned⟩ :=
++            ih (names ++ [instruction.output]) (index + 1) rows
++              (registers ++ [value]) (environment ++ [(instruction.output, value)])
++              tailChecked (aligned_append aligned instruction.output value)
++          refine ⟨finalRegisters, finalEnvironment, ?_, ?_, ?_⟩
++          · simp [run, registerStep, registerRan]
++          · simp [runSsa, ssaStep, ssaRan]
++          · simpa [List.append_assoc] using finalAligned
++
++theorem checked_certificate_well_formed (source : SsaProgram)
++    (certificate : Certificate) (checked : checkCertificate source certificate = true) :
++    WellFormed (registerProgram certificate) 2 := by
++  rcases check_certificate_facts source certificate checked with
++    ⟨arity, distinct, lowerBound, upperBound, inputSlots, rowsChecked, resultFound⟩
++  obtain ⟨valid, sameLength⟩ :=
++    checked_rows_valid source.code source.parameters 0 certificate.rows rowsChecked
++  have resultBound := position_bound
++    (source.parameters ++ source.code.map (fun instruction => instruction.output))
++    source.result certificate.resultRegister resultFound
++  simp only [List.length_append, List.length_map, arity] at resultBound
++  constructor
++  · change ValidCode (certificate.rows.map (fun row => row.emitted)) 2
++    simpa only [arity] using valid
++  · change certificate.resultRegister <
++      2 + (certificate.rows.map (fun row => row.emitted)).length
++    simpa only [List.length_map, sameLength] using resultBound
++
++theorem checked_certificate_semantics (source : SsaProgram)
++    (certificate : Certificate) (arguments : List Word)
++    (checked : checkCertificate source certificate = true)
++    (argumentArity : arguments.length = 2) :
++    execute (registerProgram certificate) arguments = executeSsa source arguments := by
++  rcases check_certificate_facts source certificate checked with
++    ⟨arity, distinct, lowerBound, upperBound, inputSlots, rowsChecked, resultFound⟩
++  obtain ⟨environment, bound, aligned⟩ :=
++    bind_arguments_aligned source.parameters arguments (by omega)
++  obtain ⟨finalRegisters, finalEnvironment, registerRan, ssaRan, finalAligned⟩ :=
++    checked_rows_simulate source.code source.parameters 0 certificate.rows
++      arguments environment rowsChecked aligned
++  have resultRead := aligned_read finalAligned
++    source.result certificate.resultRegister resultFound
++  calc
++    execute (registerProgram certificate) arguments =
++        HiaSelectedCore.read finalRegisters certificate.resultRegister := by
++      simp [execute, registerProgram, registerRan]
++    _ = readSsa source.result finalEnvironment := resultRead.symm
++    _ = executeSsa source arguments := by
++      simp [executeSsa, distinct, bound, ssaRan]
++
++theorem checked_certificate_total (source : SsaProgram)
++    (certificate : Certificate) (arguments : List Word)
++    (checked : checkCertificate source certificate = true)
++    (argumentArity : arguments.length = 2) :
++    ∃ value, execute (registerProgram certificate) arguments = some value ∧
++      executeSsa source arguments = some value := by
++  have valid : WellFormed (registerProgram certificate) arguments.length := by
++    rw [argumentArity]
++    exact checked_certificate_well_formed source certificate checked
++  obtain ⟨value, ran⟩ := execute_total (registerProgram certificate) arguments valid
++  exact ⟨value, ran,
++    (checked_certificate_semantics source certificate arguments checked argumentArity).symm.trans ran⟩
++
++theorem checked_certificate_soundness (source : SsaProgram)
++    (certificate : Certificate) (checked : checkCertificate source certificate = true) :
++    WellFormed (registerProgram certificate) 2 ∧
++    ∀ x y : Word,
++      execute (registerProgram certificate) [x, y] = executeSsa source [x, y] ∧
++      ∃ value, executeSsa source [x, y] = some value := by
++  refine ⟨checked_certificate_well_formed source certificate checked, ?_⟩
++  intro x y
++  refine ⟨checked_certificate_semantics source certificate [x, y] checked rfl, ?_⟩
++  obtain ⟨value, registerResult, ssaResult⟩ :=
++    checked_certificate_total source certificate [x, y] checked rfl
++  exact ⟨value, ssaResult⟩
++
++theorem selected_reflection_from_generic (x y : Word) :
++    execute (registerProgram selectedCertificate) [x, y] =
++      executeSsa selectedSsa [x, y] := by
++  exact checked_certificate_semantics selectedSsa selectedCertificate [x, y]
++    selected_certificate_checked rfl
++
++theorem selected_specification_from_generic (x y : Word) :
++    execute (registerProgram selectedCertificate) [x, y] =
++      some (specification x y) := by
++  rw [selected_reflection_from_generic, selected_ssa_correct]
++
++end HiaSsaCertificateSoundness
+--- /dev/null
++++ b/formal/selected/HiaSelectedSsaBridgeSpec.lean
+@@ -0,0 +1,132 @@
++/-
++Frozen semantics and proof obligations for a pure Lean model bridge.
++This file declares executable AST projections and propositions to prove.
++It does not assert those propositions, add axioms, or claim a kernel result.
++
++Append after the exact common register models, the independent named compiler,
++and the two fixed external reflection/certificate source files listed in PLAN.json.
++No JSON parser, Python exporter, machine code, native execution, or loaded image
++is represented by these definitions.
++-/
++namespace HiaSelectedSsaBridgeSpec
++
++open HiaSelectedCore
++
++def toSsaOperation : HiaNamedSelectedCore.Expression →
++    HiaSelectedSsaReflection.SsaOperation
++  | .literal value => .literal value
++  | .add left right => .add left right
++  | .sub left right => .sub left right
++
++def fromSsaOperation : HiaSelectedSsaReflection.SsaOperation →
++    HiaNamedSelectedCore.Expression
++  | .literal value => .literal value
++  | .add left right => .add left right
++  | .sub left right => .sub left right
++
++def toSsaInstruction (instruction : HiaNamedSelectedCore.Instruction) :
++    HiaSelectedSsaReflection.SsaInstruction :=
++  { output := instruction.output,
++    operation := toSsaOperation instruction.expression }
++
++def fromSsaInstruction (instruction : HiaSelectedSsaReflection.SsaInstruction) :
++    HiaNamedSelectedCore.Instruction :=
++  { output := instruction.output,
++    expression := fromSsaOperation instruction.operation }
++
++def toSsa (source : HiaNamedSelectedCore.NamedProgram) :
++    HiaSelectedSsaReflection.SsaProgram :=
++  { parameters := [source.first, source.second],
++    code := source.code.map toSsaInstruction,
++    result := source.result }
++
++def fromSsa (source : HiaSelectedSsaReflection.SsaProgram) :
++    Option HiaNamedSelectedCore.NamedProgram :=
++  match source.parameters with
++  | [first, second] =>
++      some (HiaNamedSelectedCore.NamedProgram.mk first second
++        (source.code.map fromSsaInstruction) source.result)
++  | _ => none
++
++def valuesOf (environment : HiaSelectedSsaReflection.SsaEnvironment) :
++    HiaNamedSelectedCore.Values :=
++  fun name => HiaSelectedSsaReflection.readSsa name environment
++
++def EnvironmentAgrees (values : HiaNamedSelectedCore.Values)
++    (environment : HiaSelectedSsaReflection.SsaEnvironment) : Prop :=
++  ∀ name, values name = HiaSelectedSsaReflection.readSsa name environment
++
++def positionScope (names : List String) : HiaNamedSelectedCore.Scope :=
++  { next := names.length,
++    slot := fun name => HiaSelectedSsaReflection.position name names }
++
++/- The following are named proof goals, not theorem declarations or assumptions. -/
++def AstRoundTrips : Prop :=
++  (∀ source : HiaNamedSelectedCore.NamedProgram,
++    fromSsa (toSsa source) = some source) ∧
++  (∀ (source : HiaSelectedSsaReflection.SsaProgram)
++      (named : HiaNamedSelectedCore.NamedProgram),
++    fromSsa source = some named → toSsa named = source)
++
++def FreshAppendAgrees : Prop :=
++  ∀ (values : HiaNamedSelectedCore.Values)
++    (environment : HiaSelectedSsaReflection.SsaEnvironment)
++    (name : String) (value : Word),
++    EnvironmentAgrees values environment →
++    values name = none →
++    EnvironmentAgrees (HiaNamedSelectedCore.assign values name value)
++      (environment ++ [(name, value)])
++
++def SourceSemanticsAgree : Prop :=
++  ∀ (source : HiaNamedSelectedCore.NamedProgram) (x y : Word),
++    HiaNamedSelectedCore.executeNamed source x y =
++      HiaSelectedSsaReflection.executeSsa (toSsa source) [x, y]
++
++def FreshPositionScopeAgrees : Prop :=
++  ∀ (names : List String) (name : String),
++    HiaSelectedSsaReflection.position name names = none →
++    HiaNamedSelectedCore.extendScope (positionScope names) name =
++      positionScope (names ++ [name])
++
++def CheckedOperationCompiles : Prop :=
++  ∀ (names : List String) (source : HiaSelectedSsaReflection.SsaOperation)
++    (row : HiaSelectedSsaReflection.MappingRow),
++    HiaSelectedSsaReflection.checkOperation names source row = true →
++    HiaNamedSelectedCore.compileExpression (positionScope names)
++      (fromSsaOperation source) = some row.emitted
++
++def CheckedRowsCompile : Prop :=
++  ∀ (names : List String) (index : Nat)
++    (code : List HiaSelectedSsaReflection.SsaInstruction)
++    (rows : List HiaSelectedSsaReflection.MappingRow),
++    HiaSelectedSsaReflection.checkRows names index code rows = true →
++    HiaNamedSelectedCore.compileCode (positionScope names)
++      (code.map fromSsaInstruction) =
++      some (rows.map (fun row => row.emitted),
++        positionScope (names ++ code.map (fun instruction => instruction.output)))
++
++def CheckedCertificateCompiles : Prop :=
++  ∀ (source : HiaSelectedSsaReflection.SsaProgram)
++    (certificate : HiaSelectedSsaReflection.Certificate),
++    HiaSelectedSsaReflection.checkCertificate source certificate = true →
++    ∃ named : HiaNamedSelectedCore.NamedProgram,
++      fromSsa source = some named ∧
++      HiaNamedSelectedCore.compileNamed named =
++        some (HiaSelectedSsaReflection.registerProgram certificate)
++
++def CheckedCertificateThreeWayAgreement : Prop :=
++  ∀ (source : HiaSelectedSsaReflection.SsaProgram)
++    (certificate : HiaSelectedSsaReflection.Certificate),
++    HiaSelectedSsaReflection.checkCertificate source certificate = true →
++    ∃ named : HiaNamedSelectedCore.NamedProgram,
++      fromSsa source = some named ∧
++      HiaNamedSelectedCore.compileNamed named =
++        some (HiaSelectedSsaReflection.registerProgram certificate) ∧
++      ∀ x y : Word,
++        HiaNamedSelectedCore.executeNamed named x y =
++          HiaSelectedSsaReflection.executeSsa source [x, y] ∧
++        HiaSelectedSsaReflection.executeSsa source [x, y] =
++          execute (HiaSelectedSsaReflection.registerProgram certificate) [x, y] ∧
++        ∃ value, HiaSelectedSsaReflection.executeSsa source [x, y] = some value
++
++end HiaSelectedSsaBridgeSpec
+--- /dev/null
++++ b/formal/selected/HiaSelectedSsaBridgeProof.lean
+@@ -0,0 +1,391 @@
++/-
++Pure Lean bridge candidate. Append after the five frozen models and the plan
++definitions. Both interpreters, compiler and certificate checker are unchanged.
++No kernel result is asserted by this source file.
++-/
++namespace HiaSelectedSsaBridgeProof
++
++open HiaSelectedCore HiaNamedSelectedCore HiaSelectedSsaReflection
++  HiaSelectedSsaBridgeSpec
++
++theorem operation_round_trip (expression : Expression) :
++    fromSsaOperation (toSsaOperation expression) = expression := by
++  cases expression <;> rfl
++
++theorem operation_reverse_round_trip (operation : SsaOperation) :
++    toSsaOperation (fromSsaOperation operation) = operation := by
++  cases operation <;> rfl
++
++theorem instruction_round_trip (instruction : Instruction) :
++    fromSsaInstruction (toSsaInstruction instruction) = instruction := by
++  cases instruction with
++  | mk output expression => cases expression <;> rfl
++
++theorem instruction_reverse_round_trip (instruction : SsaInstruction) :
++    toSsaInstruction (fromSsaInstruction instruction) = instruction := by
++  cases instruction with
++  | mk output operation => cases operation <;> rfl
++
++theorem program_round_trip (source : NamedProgram) :
++    fromSsa (toSsa source) = some source := by
++  cases source with
++  | mk first second code result =>
++      simp [fromSsa, toSsa, List.map_map, Function.comp_def,
++        instruction_round_trip]
++
++theorem program_reverse_round_trip (source : SsaProgram) (named : NamedProgram)
++    (decoded : fromSsa source = some named) : toSsa named = source := by
++  rcases source with ⟨parameters, code, result⟩
++  cases parameters with
++  | nil => simp [fromSsa] at decoded
++  | cons first rest =>
++      cases rest with
++      | nil => simp [fromSsa] at decoded
++      | cons second tail =>
++          cases tail with
++          | nil =>
++              have same : (NamedProgram.mk first second
++                  (code.map fromSsaInstruction) result) = named := by
++                simpa [fromSsa] using decoded
++              cases same
++              simp [toSsa, List.map_map, Function.comp_def,
++                instruction_reverse_round_trip]
++          | cons third more => simp [fromSsa] at decoded
++
++theorem ast_round_trips : AstRoundTrips :=
++  ⟨program_round_trip, program_reverse_round_trip⟩
++
++theorem read_ssa_append (left right : SsaEnvironment) (query : String) :
++    readSsa query (left ++ right) =
++      match readSsa query left with
++      | none => readSsa query right
++      | some value => some value := by
++  induction left with
++  | nil => rfl
++  | cons entry tail ih =>
++      rcases entry with ⟨key, value⟩
++      by_cases same : query = key
++      · simp [readSsa, same]
++      · simp [readSsa, same, ih]
++
++theorem values_of_append_fresh (environment : SsaEnvironment) (name : String)
++    (value : Word) (fresh : readSsa name environment = none) :
++    valuesOf (environment ++ [(name, value)]) =
++      assign (valuesOf environment) name value := by
++  funext query
++  change readSsa query (environment ++ [(name, value)]) =
++    if query = name then some value else readSsa query environment
++  rw [read_ssa_append]
++  by_cases same : query = name
++  · subst query
++    simp [fresh, readSsa]
++  · cases found : readSsa query environment <;> simp [same, readSsa, found]
++
++theorem fresh_append_agrees : FreshAppendAgrees := by
++  intro values environment name value related fresh
++  have sameValues : values = valuesOf environment := funext related
++  subst values
++  have same := values_of_append_fresh environment name value fresh
++  intro query
++  exact congrFun same.symm query
++
++theorem expression_agrees (expression : Expression) (environment : SsaEnvironment) :
++    evaluateNamed expression (valuesOf environment) =
++      evaluateSsa (toSsaOperation expression) environment := by
++  cases expression <;> rfl
++
++theorem step_agrees (instruction : Instruction) (environment : SsaEnvironment) :
++    stepNamed instruction (valuesOf environment) =
++      (stepSsa (toSsaInstruction instruction) environment).map valuesOf := by
++  change (if readSsa instruction.output environment = none then
++      (evaluateNamed instruction.expression (valuesOf environment)).map
++        (assign (valuesOf environment) instruction.output) else none) =
++    (if readSsa instruction.output environment = none then
++      (evaluateSsa (toSsaOperation instruction.expression) environment).map
++        (fun value => environment ++ [(instruction.output, value)]) else none).map valuesOf
++  rw [expression_agrees]
++  by_cases fresh : readSsa instruction.output environment = none
++  · simp only [if_pos fresh]
++    cases evaluated : evaluateSsa (toSsaOperation instruction.expression) environment with
++    | none => simp [evaluated]
++    | some value =>
++        exact congrArg some
++          (values_of_append_fresh environment instruction.output value fresh).symm
++  · simp [fresh]
++
++theorem run_agrees (code : List Instruction) (environment : SsaEnvironment) :
++    runNamed code (valuesOf environment) =
++      (runSsa (code.map toSsaInstruction) environment).map valuesOf := by
++  induction code generalizing environment with
++  | nil => rfl
++  | cons instruction rest ih =>
++      simp only [runNamed, List.map_cons, runSsa]
++      rw [step_agrees]
++      cases stepped : stepSsa (toSsaInstruction instruction) environment with
++      | none => simp [stepped]
++      | some next => simp [stepped, ih]
++
++theorem values_of_arguments (first second : String) (x y : Word)
++    (distinct : first ≠ second) :
++    valuesOf [(first, x), (second, y)] = initialValues first second x y := by
++  funext query
++  by_cases firstMatch : query = first
++  · subst query
++    simp [valuesOf, readSsa, initialValues, assign, distinct]
++  · by_cases secondMatch : query = second
++    · subst query
++      simp [valuesOf, readSsa, initialValues, assign, Ne.symm distinct]
++    · simp [valuesOf, readSsa, initialValues, assign, firstMatch, secondMatch]
++
++theorem source_semantics_agree : SourceSemanticsAgree := by
++  intro source x y
++  by_cases same : source.first = source.second
++  · simp [executeNamed, executeSsa, toSsa, distinctNames, position, same]
++  · have externalRun :
++        executeSsa (toSsa source) [x, y] =
++          (runSsa (source.code.map toSsaInstruction)
++            [(source.first, x), (source.second, y)]).bind
++              (fun environment => readSsa source.result environment) := by
++        simp [executeSsa, toSsa, distinctNames, position, same, bindArguments]
++    rw [executeNamed, if_neg same, externalRun]
++    rw [← values_of_arguments source.first source.second x y same, run_agrees]
++    cases ran : runSsa (source.code.map toSsaInstruction)
++        [(source.first, x), (source.second, y)] <;> simp [ran, valuesOf]
++
++theorem position_append_single (names : List String) (name query : String) :
++    position query (names ++ [name]) =
++      match position query names with
++      | some index => some index
++      | none => if query = name then some names.length else none := by
++  induction names with
++  | nil => simp [position]
++  | cons key rest ih =>
++      by_cases same : query = key
++      · simp [position, same]
++      · cases found : position query rest with
++        | none =>
++            by_cases last : query = name
++            · subst query
++              simp [position, same, ih, found]
++            · simp [position, same, ih, found, last]
++        | some index => simp [position, same, ih, found]
++
++theorem fresh_position_scope_agrees : FreshPositionScopeAgrees := by
++  intro names name fresh
++  have slots : assign (fun query => position query names) name names.length =
++      (fun query => position query (names ++ [name])) := by
++    funext query
++    rw [position_append_single]
++    by_cases same : query = name
++    · subst query
++      simp [assign, fresh]
++    · cases found : position query names <;> simp [assign, same, found]
++  simpa [extendScope, positionScope] using
++    congrArg (fun slot => Scope.mk (names.length + 1) slot) slots
++
++theorem initial_position_scope (first second : String) (distinct : first ≠ second) :
++    initialScope first second = positionScope [first, second] := by
++  have firstScope : extendScope emptyScope first = positionScope [first] := by
++    simpa [emptyScope, positionScope] using
++      fresh_position_scope_agrees [] first rfl
++  rw [initialScope, firstScope]
++  exact fresh_position_scope_agrees [first] second
++    (by simp [position, Ne.symm distinct])
++
++theorem checked_operation_compiles : CheckedOperationCompiles := by
++  intro names source row checked
++  cases source with
++  | literal value =>
++      cases emission : row.emitted with
++      | literal emitted =>
++          have facts : value = emitted ∧ row.operandRegisters = [] := by
++            simpa only [checkOperation, emission, Bool.and_eq_true,
++              decide_eq_true_eq] using checked
++          simp [compileExpression, fromSsaOperation, emission, facts.1]
++      | add left right => simp [checkOperation, emission] at checked
++      | sub left right => simp [checkOperation, emission] at checked
++  | add left right =>
++      cases emission : row.emitted with
++      | literal emitted => simp [checkOperation, emission] at checked
++      | sub a b => simp [checkOperation, emission] at checked
++      | add a b =>
++          have facts : position left names = some a ∧
++              position right names = some b ∧ row.operandRegisters = [a, b] := by
++            simpa only [checkOperation, emission, Bool.and_eq_true,
++              decide_eq_true_eq, and_assoc] using checked
++          simp [compileExpression, fromSsaOperation, positionScope,
++            facts.1, facts.2.1, emission]
++  | sub left right =>
++      cases emission : row.emitted with
++      | literal emitted => simp [checkOperation, emission] at checked
++      | add a b => simp [checkOperation, emission] at checked
++      | sub a b =>
++          have facts : position left names = some a ∧
++              position right names = some b ∧ row.operandRegisters = [a, b] := by
++            simpa only [checkOperation, emission, Bool.and_eq_true,
++              decide_eq_true_eq, and_assoc] using checked
++          simp [compileExpression, fromSsaOperation, positionScope,
++            facts.1, facts.2.1, emission]
++
++theorem checked_rows_compile : CheckedRowsCompile := by
++  intro names index code
++  induction code generalizing names index with
++  | nil =>
++      intro rows checked
++      cases rows with
++      | nil => simp [compileCode, positionScope]
++      | cons row rows => simp [checkRows] at checked
++  | cons instruction code ih =>
++      intro rows checked
++      cases rows with
++      | nil => simp [checkRows] at checked
++      | cons row rows =>
++          rcases HiaSsaCertificateSoundness.check_rows_cons_facts
++              names index instruction code row rows checked with
++            ⟨fresh, operationIndex, outputSlot, operationChecked, tailChecked⟩
++          have compiledOperation := checked_operation_compiles
++            names instruction.operation row operationChecked
++          have compiledInstruction :
++              compileInstruction (positionScope names) (fromSsaInstruction instruction) =
++                some (row.emitted, positionScope (names ++ [instruction.output])) := by
++            change (if position instruction.output names = none then
++                (compileExpression (positionScope names)
++                  (fromSsaOperation instruction.operation)).map
++                    (fun operation => (operation,
++                      extendScope (positionScope names) instruction.output))
++                else none) = _
++            rw [if_pos fresh, compiledOperation]
++            rw [fresh_position_scope_agrees names instruction.output fresh]
++            rfl
++          have compiledTail :=
++            ih (names ++ [instruction.output]) (index + 1) rows tailChecked
++          simpa [compileCode, compiledInstruction, compiledTail, List.append_assoc]
++
++theorem two_parameters (names : List String) (arity : names.length = 2) :
++    ∃ first second, names = [first, second] := by
++  cases names with
++  | nil => simp at arity
++  | cons first rest =>
++      cases rest with
++      | nil => simp at arity
++      | cons second tail =>
++          cases tail with
++          | nil => exact ⟨first, second, rfl⟩
++          | cons third more => simp at arity
++
++theorem checked_certificate_compiles : CheckedCertificateCompiles := by
++  intro source certificate checked
++  rcases HiaSsaCertificateSoundness.check_certificate_facts source certificate checked with
++    ⟨arity, distinct, lowerBound, upperBound, inputSlots, rowsChecked, resultFound⟩
++  obtain ⟨first, second, parameters⟩ := two_parameters source.parameters arity
++  have different : first ≠ second := by
++    intro same
++    simp [parameters, distinctNames, position, same] at distinct
++  let named : NamedProgram :=
++    { first := first, second := second,
++      code := source.code.map fromSsaInstruction, result := source.result }
++  have decoded : fromSsa source = some named := by
++    simp [fromSsa, parameters, named]
++  have admitted : Profile named := by
++    exact ⟨different, by simpa [named] using lowerBound,
++      by simpa [named] using upperBound⟩
++  have body := checked_rows_compile source.parameters 0 source.code
++    certificate.rows rowsChecked
++  have initial := initial_position_scope first second different
++  have namedBody :
++      compileCode (initialScope first second) named.code =
++        some (certificate.rows.map (fun row => row.emitted),
++          positionScope
++            (source.parameters ++ source.code.map (fun instruction => instruction.output))) := by
++    simpa [named, initial, parameters] using body
++  have resultSlot :
++      (positionScope
++        (source.parameters ++ source.code.map (fun instruction => instruction.output))).slot
++          source.result = some certificate.resultRegister := resultFound
++  refine ⟨named, decoded, ?_⟩
++  simp [compileNamed, admitted, namedBody, resultSlot, registerProgram, named]
++
++theorem checked_certificate_three_way_agreement :
++    CheckedCertificateThreeWayAgreement := by
++  intro source certificate checked
++  obtain ⟨named, decoded, compiled⟩ :=
++    checked_certificate_compiles source certificate checked
++  have represented := program_reverse_round_trip source named decoded
++  refine ⟨named, decoded, compiled, ?_⟩
++  intro x y
++  have sourceAgreement :
++      executeNamed named x y = executeSsa source [x, y] := by
++    simpa [represented] using source_semantics_agree named x y
++  have targetAgreement :=
++    compile_correct named (registerProgram certificate) compiled x y
++  obtain ⟨value, sourceValue, targetValue⟩ :=
++    accepted_program_total_and_refines named (registerProgram certificate) compiled x y
++  exact ⟨sourceAgreement, sourceAgreement.symm.trans targetAgreement,
++    ⟨value, sourceAgreement.symm.trans sourceValue⟩⟩
++
++/- Concrete, nonempty controls. They establish no machine execution result. -/
++def alternateNamed : NamedProgram :=
++  { first := "input.a", second := "input.b", result := "difference",
++    code := [
++      ⟨"offset", .literal (BitVec.ofNat 32 7)⟩,
++      ⟨"reduced", .sub "input.a" "offset"⟩,
++      ⟨"restored", .add "reduced" "offset"⟩,
++      ⟨"difference", .sub "restored" "input.b"⟩] }
++
++def alternateRegisters : Program :=
++  { code := [.literal (BitVec.ofNat 32 7), .sub 0 2, .add 3 2, .sub 4 1],
++    result := 5 }
++
++def alternateCertificate : Certificate :=
++  { inputRegisters := [0, 1],
++    rows := [
++      ⟨0, [], 2, .literal (BitVec.ofNat 32 7)⟩,
++      ⟨1, [0, 2], 3, .sub 0 2⟩,
++      ⟨2, [3, 2], 4, .add 3 2⟩,
++      ⟨3, [4, 1], 5, .sub 4 1⟩],
++    resultRegister := 5 }
++
++theorem alternate_nonempty_compiles :
++    compileNamed alternateNamed = some alternateRegisters := by
++  rfl
++
++theorem alternate_certificate_accepts :
++    checkCertificate (toSsa alternateNamed) alternateCertificate = true := by
++  rfl
++
++theorem alternate_all_input_source_bridge (x y : Word) :
++    executeNamed alternateNamed x y =
++      executeSsa (toSsa alternateNamed) [x, y] :=
++  source_semantics_agree alternateNamed x y
++
++theorem selected_certificate_compiler_bridge :
++    ∃ named, fromSsa selectedSsa = some named ∧
++      compileNamed named = some (registerProgram selectedCertificate) :=
++  checked_certificate_compiles selectedSsa selectedCertificate selected_certificate_checked
++
++theorem non_two_arity_rejected :
++    fromSsa (SsaProgram.mk [] [] "x") = none ∧
++    fromSsa (SsaProgram.mk ["x"] [] "x") = none ∧
++    fromSsa (SsaProgram.mk ["x", "y", "z"] [] "x") = none := by
++  exact ⟨rfl, rfl, rfl⟩
++
++theorem duplicate_parameter_semantics_rejected (x y : Word) :
++    executeNamed (NamedProgram.mk "p" "p" [] "p") x y = none ∧
++      executeSsa (toSsa (NamedProgram.mk "p" "p" [] "p")) [x, y] = none := by
++  simp [executeNamed, executeSsa, toSsa, distinctNames, position]
++
++theorem ordered_subtraction_preserved :
++    compileNamed (NamedProgram.mk "left" "right"
++      [⟨"out", .sub "left" "right"⟩] "out") =
++        some (Program.mk [.sub 0 1] 2) ∧
++    compileNamed (NamedProgram.mk "left" "right"
++      [⟨"out", .sub "right" "left"⟩] "out") =
++        some (Program.mk [.sub 1 0] 2) := by
++  exact ⟨rfl, rfl⟩
++
++theorem output_metadata_not_erased :
++    registerProgram wrongOutputSlot = registerProgram selectedCertificate ∧
++      checkCertificate selectedSsa wrongOutputSlot = false := by
++  exact ⟨wrong_output_slot_program_unchanged, wrong_output_slot_rejected⟩
++
++end HiaSelectedSsaBridgeProof
+--- /dev/null
++++ b/tools/hia_selected_named_binding.py
+@@ -0,0 +1,219 @@
++"""Data projection and certificate assembly for named SelectedCore refinement.
++
++This module does not execute Core, invoke a native backend, or prove JSON parsing.
++The kernel checks the generated named-AST/actual-export acceptance certificate.
++"""
++from __future__ import annotations
++import json
++import re
++
++MAX_INPUT = 1 << 20
++IDENT = re.compile(r"[A-Za-z_][A-Za-z_0-9]{0,127}\Z")
++NAT = r"(?:0|[1-9][0-9]*)"
++TARGET = re.compile(
++    r"def selectedProgram : Program := \{\n  code := \[([^\n]*)\],\n"
++    r"  result := (" + NAT + r")\n\}\n\Z")
++OPERATION = re.compile(
++    r"(?:\.literal \(BitVec\.ofNat 32 (" + NAT + r")\)"
++    r"|\.(add|sub) (" + NAT + r") (" + NAT + r"))\Z")
++ORIGINAL_SUFFIX = (
++    "theorem selected_program_correct (x y : Word) :\n"
++    "    execute selectedProgram [x, y] = some (specification x y) := by\n"
++    "  simp [selectedProgram, execute, run, executeOne, evaluate, read, specification, BitVec.add_sub_cancel]\n"
++    "end HiaSelectedCore\n"
++    "#print axioms HiaSelectedCore.run_append\n"
++    "#print axioms HiaSelectedCore.selected_program_correct\n"
++)
++
++class BindingRejected(ValueError):
++    pass
++
++def require(condition, message):
++    if not condition:
++        raise BindingRejected(message)
++
++def fields(value, expected, label):
++    require(type(value) is dict and set(value) == set(expected), label + ": fields differ")
++
++def name(value, label):
++    require(type(value) is str and IDENT.fullmatch(value) is not None
++            and not value.startswith("__hia_"), label + ": unsupported identifier")
++    return value
++
++def pairs(items):
++    result = {}
++    for key, value in items:
++        require(key not in result, "duplicate JSON key")
++        result[key] = value
++    return result
++
++def forbidden_number(value):
++    raise BindingRejected("noninteger JSON number")
++
++def parameter(value):
++    fields(value, ("name", "type"), "parameter")
++    require(value["type"] == "u32" and type(value["type"]) is str, "parameter must be u32")
++    return name(value["name"], "parameter")
++
++def decode_projection(raw):
++    require(type(raw) is bytes and 0 < len(raw) <= MAX_INPUT, "raw input extent/type differs")
++    try:
++        document = json.loads(raw.decode("utf-8"), object_pairs_hook=pairs,
++                              parse_float=forbidden_number, parse_constant=forbidden_number)
++    except (UnicodeDecodeError, json.JSONDecodeError, RecursionError) as error:
++        raise BindingRejected("raw JSON decode failed") from error
++    fields(document, ("schema", "module", "functions"), "document")
++    require(document["schema"] == "hepta.hia.program.v6", "standalone primitive v6 required")
++    name(document["module"], "module")
++    functions = document["functions"]
++    require(type(functions) is list and len(functions) == 1, "one function required")
++    function = functions[0]
++    fields(function, ("name", "params", "returns", "effects", "entry", "blocks"), "function")
++    name(function["name"], "function")
++    require(type(function["params"]) is list and len(function["params"]) == 2,
++            "two parameters required")
++    first, second = (parameter(item) for item in function["params"])
++    require(function["returns"] == ["u32"] and function["effects"] == [],
++            "signature/effects differ")
++    require(type(function["blocks"]) is list and len(function["blocks"]) == 1,
++            "one block required")
++    block = function["blocks"][0]
++    fields(block, ("id", "params", "ops", "term"), "block")
++    require(name(function["entry"], "entry") == name(block["id"], "block"),
++            "entry is not the single block")
++    require(type(block["params"]) is list and len(block["params"]) == 2,
++            "block parameters differ")
++    for item in block["params"]:
++        parameter(item)
++    require(block["params"] == function["params"], "function/block parameter order differs")
++    operations = block["ops"]
++    require(type(operations) is list and 1 <= len(operations) <= 128,
++            "selected instruction extent differs")
++    code = []
++    for item in operations:
++        fields(item, ("op", "args", "out", "attrs"), "instruction")
++        require(type(item["out"]) is list and len(item["out"]) == 1, "one output required")
++        output = parameter(item["out"][0])
++        require(type(item["args"]) is list, "arguments must be a list")
++        opcode = item["op"]
++        require(type(opcode) is str, "opcode must be a string")
++        if opcode == "const":
++            fields(item["attrs"], ("value",), "constant attributes")
++            require(item["args"] == [], "constant arguments differ")
++            value = item["attrs"]["value"]
++            require(type(value) is int and 0 <= value < 2**32, "constant must be a u32 integer")
++            code.append({"output": output, "operation": "literal", "value": value})
++        else:
++            require(opcode in ("int.add.wrap", "int.sub.wrap"), "unsupported operation")
++            fields(item["attrs"], (), "arithmetic attributes")
++            require(len(item["args"]) == 2, "binary operation arity differs")
++            left, right = (name(arg, "operand") for arg in item["args"])
++            code.append({"output": output, "operation": "add" if opcode == "int.add.wrap" else "sub",
++                         "left": left, "right": right})
++    fields(block["term"], ("op", "values"), "terminator")
++    require(block["term"]["op"] == "ret" and type(block["term"]["values"]) is list
++            and len(block["term"]["values"]) == 1, "one-value return required")
++    result = name(block["term"]["values"][0], "return")
++    # Name resolution/freshness remains the Lean converter's responsibility.
++    return document, {"first": first, "second": second, "code": code, "result": result}
++
++def render_named(projection):
++    quote = lambda value: json.dumps(name(value, "AST name"), ensure_ascii=True)
++    rows = []
++    for item in projection["code"]:
++        output = quote(item["output"])
++        if item["operation"] == "literal":
++            value = item["value"]
++            require(type(value) is int and 0 <= value < 2**32, "AST literal differs")
++            expression = ".literal (BitVec.ofNat 32 " + str(value) + ")"
++        else:
++            require(item["operation"] in ("add", "sub"), "AST operation differs")
++            expression = "." + item["operation"] + " " + quote(item["left"]) + " " + quote(item["right"])
++        rows.append("⟨" + output + ", " + expression + "⟩")
++    return (
++        "def actualNamedSource : NamedProgram :=\n"
++        "  { first := " + quote(projection["first"]) + ", second := " + quote(projection["second"]) + ",\n"
++        "    code := [" + ", ".join(rows) + "],\n"
++        "    result := " + quote(projection["result"]) + " }\n"
++    )
++
++def decode_target_declaration(declaration):
++    require(type(declaration) is str and len(declaration) <= MAX_INPUT, "target declaration extent")
++    matched = TARGET.fullmatch(declaration)
++    require(matched is not None, "target declaration is outside the closed grammar")
++    tokens = matched.group(1).split(", ")
++    require(1 <= len(tokens) <= 128, "target operation extent")
++    operations = []
++    for token in tokens:
++        match = OPERATION.fullmatch(token)
++        require(match is not None, "target operation is outside the closed grammar")
++        if match.group(1) is not None:
++            value = int(match.group(1))
++            require(value < 2**32, "target literal differs")
++            operations.append({"operation": "literal", "value": value})
++        else:
++            left, right = int(match.group(3)), int(match.group(4))
++            require(left < 130 and right < 130, "target operand exceeds selected extent")
++            operations.append({"operation": match.group(2), "left": left, "right": right})
++    result = int(matched.group(2))
++    require(result < 130, "target result exceeds selected extent")
++    return {"code": operations, "result": result, "tokens": tokens}
++
++def extract_actual_target(generated, model):
++    require(type(generated) is str and len(generated) <= MAX_INPUT, "generated module extent")
++    prefix = model + "\nnamespace HiaSelectedCore\n"
++    require(generated.startswith(prefix) and generated.endswith(ORIGINAL_SUFFIX),
++            "actual exporter model or suffix differs")
++    declaration = generated[len(prefix):-len(ORIGINAL_SUFFIX)]
++    return declaration, decode_target_declaration(declaration)
++
++def compare_production_mapping(document, mapping, target):
++    fields(mapping, ("function", "input_registers", "instructions", "result_register"), "mapping")
++    function = document["functions"][0]
++    require(mapping["function"] == function["name"]
++            and type(mapping["input_registers"]) is list
++            and all(type(value) is int for value in mapping["input_registers"])
++            and mapping["input_registers"] == [0, 1], "mapping function/arguments differ")
++    rows, source = mapping["instructions"], function["blocks"][0]["ops"]
++    require(type(rows) is list and len(rows) == len(source) == len(target["code"]),
++            "mapping instruction extent differs")
++    for index, (row, original, operation, token) in enumerate(
++            zip(rows, source, target["code"], target["tokens"], strict=True)):
++        fields(row, ("operation_index", "hia_operation", "operand_registers",
++                     "result_register", "lean_operation"), "mapping row")
++        require(type(row["operation_index"]) is int and row["operation_index"] == index
++                and type(row["result_register"]) is int and row["result_register"] == index + 2,
++                "mapping allocation differs")
++        require(json.dumps(row["hia_operation"], sort_keys=True, allow_nan=False)
++                == json.dumps(original, sort_keys=True, allow_nan=False),
++                "mapping source operation differs")
++        expected = [] if operation["operation"] == "literal" else [operation["left"], operation["right"]]
++        require(type(row["operand_registers"]) is list
++                and all(type(value) is int for value in row["operand_registers"])
++                and row["operand_registers"] == expected
++                and row["lean_operation"] == token, "mapping/actual declaration differ")
++    require(type(mapping["result_register"]) is int and mapping["result_register"] == target["result"],
++            "mapping return differs")
++
++def theorem_names(model, safety, compiler):
++    old = ["HiaSelectedCore." + value for value in re.findall(r"^theorem (\w+)", model + "\n" + safety, re.M)]
++    new = ["HiaNamedSelectedCore." + value for value in re.findall(r"^theorem (\w+)", compiler, re.M)]
++    return old + new + ["HiaNamedSelectedBinding.bound_export_accepted",
++                        "HiaNamedSelectedBinding.bound_export_refines"]
++
++def certificate(model, safety, compiler, projection, target_declaration):
++    decode_target_declaration(target_declaration)
++    body = (
++        "\nnamespace HiaSelectedCore\n" + target_declaration + "end HiaSelectedCore\n"
++        "\nnamespace HiaNamedSelectedBinding\nopen HiaSelectedCore HiaNamedSelectedCore\n"
++        + render_named(projection) +
++        "\ntheorem bound_export_accepted :\n"
++        "    compileNamed actualNamedSource = some HiaSelectedCore.selectedProgram := by\n"
++        "  rfl\n"
++        "\ntheorem bound_export_refines (x y : Word) :\n"
++        "    executeNamed actualNamedSource x y = execute HiaSelectedCore.selectedProgram [x, y] := by\n"
++        "  exact compile_correct actualNamedSource HiaSelectedCore.selectedProgram bound_export_accepted x y\n"
++        "end HiaNamedSelectedBinding\n"
++    )
++    prints = "\n".join("#print axioms " + name for name in theorem_names(model, safety, compiler)) + "\n"
++    return "\n".join((model, safety, compiler, body, prints))
+--- /dev/null
++++ b/tools/hia_selected_model_bridge.py
+@@ -0,0 +1,191 @@
++"""Bind the actual selected export mapping to the checked mathematical SSA bridge.
++
++This module prepares source data. It does not execute Core or native code, and
++does not prove either Python projection or JSON parsing.
++"""
++from __future__ import annotations
++import json
++import re
++from tools import hia_selected_named_binding as named
++
++NAMESPACE = "HiaSelectedProductionBridge"
++THEOREMS = (
++    "actual_certificate_checked",
++    "actual_source_decodes",
++    "actual_export_matches_certificate",
++    "actual_compiled_from_certificate",
++    "actual_three_way_semantics",
++)
++MODEL_FILES = {
++    "formal/selected/HiaSelectedSsaReflection.lean":
++        (10082, "715dc98923b712cd4c7f4c9967532aa4212859186dd2982c168b3bf47606b6b9"),
++    "formal/selected/HiaSsaCertificateSoundness.lean":
++        (18366, "12a28d9e33997b38c0b5c61693645ca792c14791cb767e7b5a5eea008c32f988"),
++    "formal/selected/HiaSelectedSsaBridgeSpec.lean":
++        (5809, "9dcb749433424a1608f07a43816343a348b3de3b0b8a7d246dc0b82cbebbd3a9"),
++    "formal/selected/HiaSelectedSsaBridgeProof.lean":
++        (17323, "312cd92670ae2949996520213067f7f45b1160dd9424f8d6c50c93e45979e5db"),
++}
++MODEL_NAMESPACES = (
++    "HiaSelectedSsaReflection", "HiaSsaCertificateSoundness",
++    "HiaSelectedSsaBridgeSpec", "HiaSelectedSsaBridgeProof",
++)
++NEGATIVE_BINDINGS = frozenset({
++    "HiaNamedSelectedBinding.bound_export_accepted",
++    "HiaNamedSelectedBinding.bound_export_refines",
++    NAMESPACE + ".actual_export_matches_certificate",
++    NAMESPACE + ".actual_compiled_from_certificate",
++    NAMESPACE + ".actual_three_way_semantics",
++})
++NEGATIVE_RFL_MARKERS = (
++    "theorem bound_export_accepted :",
++    "theorem actual_export_matches_certificate :",
++)
++
++
++def require(condition, message):
++    if not condition:
++        raise ValueError(message)
++
++
++def natural(value):
++    require(type(value) is int and 0 <= value < 130,
++            "selected certificate register/index is outside its finite domain")
++    return str(value)
++
++
++def registers(values):
++    require(type(values) is list and len(values) <= 2,
++            "selected certificate register vector differs")
++    return "[" + ", ".join(natural(value) for value in values) + "]"
++
++
++def emitted(token):
++    require(type(token) is str, "selected certificate operation is not text")
++    match = named.OPERATION.fullmatch(token)
++    require(match is not None, "selected certificate operation is outside closed syntax")
++    if match.group(1) is not None:
++        require(int(match.group(1)) < 2**32, "selected certificate literal differs")
++    else:
++        natural(int(match.group(3)))
++        natural(int(match.group(4)))
++    return token
++
++
++def mapping_data(document, mapping):
++    """Preserve the actual map fields, including incorrect in-range positions.
++
++    Names are supplied by the existing independent named-source projection.
++    This renderer never substitutes recomputed expected positions for the map.
++    Exact row-source identity is checked; Lean must check the allocation and
++    relation to the actual production Program.
++    """
++    function = document["functions"][0]
++    operations = function["blocks"][0]["ops"]
++    named.fields(mapping, ("function", "input_registers", "instructions", "result_register"),
++                 "model bridge mapping")
++    require(mapping["function"] == function["name"], "model bridge function differs")
++    rows = mapping["instructions"]
++    require(type(rows) is list and 1 <= len(rows) == len(operations) <= 128,
++            "model bridge instruction denominator differs")
++    rendered = []
++    for operation, row in zip(operations, rows, strict=True):
++        named.fields(row, ("operation_index", "hia_operation", "operand_registers",
++                           "result_register", "lean_operation"), "model bridge row")
++        require(json.dumps(row["hia_operation"], sort_keys=True, allow_nan=False)
++                == json.dumps(operation, sort_keys=True, allow_nan=False),
++                "model bridge row no longer refers to the captured Core operation")
++        rendered.append(
++            "      ⟨" + natural(row["operation_index"]) + ", "
++            + registers(row["operand_registers"]) + ", "
++            + natural(row["result_register"]) + ", " + emitted(row["lean_operation"]) + "⟩")
++    return (
++        "def actualSsa : SsaProgram :=\n"
++        "  toSsa HiaNamedSelectedBinding.actualNamedSource\n\n"
++        "def actualCertificate : Certificate :=\n"
++        "  { inputRegisters := " + registers(mapping["input_registers"]) + ",\n"
++        "    rows := [\n" + ",\n".join(rendered) + "\n    ],\n"
++        "    resultRegister := " + natural(mapping["result_register"]) + " }\n"
++    )
++
++
++PRODUCTION_THEOREMS = """
++theorem actual_certificate_checked :
++    checkCertificate actualSsa actualCertificate = true := by
++  rfl
++
++theorem actual_source_decodes :
++    fromSsa actualSsa = some HiaNamedSelectedBinding.actualNamedSource := by
++  exact HiaSelectedSsaBridgeProof.program_round_trip
++    HiaNamedSelectedBinding.actualNamedSource
++
++theorem actual_export_matches_certificate :
++    registerProgram actualCertificate = HiaSelectedCore.selectedProgram := by
++  rfl
++
++theorem actual_compiled_from_certificate :
++    compileNamed HiaNamedSelectedBinding.actualNamedSource =
++      some HiaSelectedCore.selectedProgram := by
++  obtain ⟨source, decoded, compiled⟩ :=
++    HiaSelectedSsaBridgeProof.checked_certificate_compiles
++      actualSsa actualCertificate actual_certificate_checked
++  have same : source = HiaNamedSelectedBinding.actualNamedSource :=
++    Option.some.inj (decoded.symm.trans actual_source_decodes)
++  rw [same, actual_export_matches_certificate] at compiled
++  exact compiled
++
++theorem actual_three_way_semantics (x y : Word) :
++    executeNamed HiaNamedSelectedBinding.actualNamedSource x y =
++      executeSsa actualSsa [x, y] ∧
++    executeSsa actualSsa [x, y] =
++      execute HiaSelectedCore.selectedProgram [x, y] ∧
++    ∃ value, executeSsa actualSsa [x, y] = some value := by
++  obtain ⟨source, decoded, compiled, semantics⟩ :=
++    HiaSelectedSsaBridgeProof.checked_certificate_three_way_agreement
++      actualSsa actualCertificate actual_certificate_checked
++  have same : source = HiaNamedSelectedBinding.actualNamedSource :=
++    Option.some.inj (decoded.symm.trans actual_source_decodes)
++  simpa [same, actual_export_matches_certificate] using semantics x y
++"""
++
++
++def theorem_names(legacy_names, models):
++    require(len(models) == 4 and len(legacy_names) == 28,
++            "model bridge source inventory differs")
++    extra = []
++    for namespace, model in zip(MODEL_NAMESPACES, models, strict=True):
++        extra.extend(namespace + "." + name
++                     for name in re.findall(r"^theorem (\w+)", model, re.M))
++    require(len(extra) == 63, "model bridge fixed theorem inventory differs")
++    result = tuple(legacy_names) + tuple(extra) + tuple(NAMESPACE + "." + name for name in THEOREMS)
++    require(len(result) == len(set(result)) == 96
++            and NEGATIVE_BINDINGS <= set(result), "model bridge complete theorem inventory differs")
++    return result
++
++
++def extend(legacy_input, raw, mapping, legacy_models, bridge_models, target_declaration):
++    """Append checked model correspondence to one actual or explicitly derived target.
++
++    The complete original named-binding input is retained as an exact prefix.
++    The derived-negative caller changes only that target return; it uses the
++    original actual mapping, so both original acceptance and new target equality
++    must fail in the kernel. There is no target 'repair' or fallback.
++    """
++    document, projection = named.decode_projection(raw)
++    expected_legacy = named.certificate(*legacy_models, projection, target_declaration)
++    require(type(legacy_input) is str and legacy_input == expected_legacy,
++            "model bridge requires the exact retained named-binding input")
++    legacy_names = named.theorem_names(*legacy_models)
++    names = theorem_names(legacy_names, bridge_models)
++    data = mapping_data(document, mapping)
++    body = (
++        "\nnamespace " + NAMESPACE + "\n"
++        "open HiaSelectedCore HiaNamedSelectedCore HiaSelectedSsaReflection "
++        "HiaSelectedSsaBridgeSpec\n\n"
++        + data + PRODUCTION_THEOREMS + "\nend " + NAMESPACE + "\n")
++    extension_names = names[len(legacy_names):]
++    prints = "".join("#print axioms " + name + "\n" for name in extension_names)
++    combined = legacy_input + "\n" + "\n".join(bridge_models) + body + prints
++    require(len(combined.encode("utf-8")) <= named.MAX_INPUT,
++            "model bridge input exceeds the retained one-MiB bound")
++    return combined, data
+--- /dev/null
++++ b/tools/qualify_hia_selected_main_translation.py
+@@ -0,0 +1,579 @@
++"""Check current-main Core translation with the proved Lean SSA compiler.
++
++This profile is independent of the retained x+y specification gate. It runs
++Python source projection and the pinned Lean kernel only: no Core interpreter,
++native backend, VM, supplied image or loaded-image gate is invoked. JSON
++parsing and the production Python exporter are measured trust boundaries.
++Current-main source paths and bytes are observed; executed Python code is not
++attested by the historical loaded-source recorder, which main does not contain.
++"""
++from __future__ import annotations
++
++import argparse
++import copy
++from hashlib import sha256
++import json
++import os
++from pathlib import Path
++import re
++import stat
++import subprocess
++import sys
++import time
++
++ROOT = Path(__file__).resolve().parents[1]
++if __package__ in {None, ""}:
++    sys.path.insert(0, str(ROOT))
++from tools import hia_selected_named_binding as binding
++
++SCHEMA = "hepta.hia.selected-named-translation.main.v1"
++PROFILE = "selected-main-named-u32-translation-v1"
++SELECTED = ROOT / "formal/selected_u32_bias.core.hepta"
++MAX_STREAM = 1 << 20
++TIMEOUT_SECONDS = 60
++ALLOWED_AXIOMS = frozenset({"propext", "Quot.sound", "Classical.choice"})
++PROOF_FILES = {
++    "formal/HiaSelectedCore.lean": (1968, "6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d"),
++    "formal/HiaRegisterSafety.lean": (4951, "40f10041a8031f5f459d30229d42528b2f990d88c0035b5c6d31d76608f7b10a"),
++    "formal/selected/HiaNamedSelectedCore.lean": (17300, "7282295010f5d62a22a474c5c055998b3a80ceec091f1441309c51ca2a2039fc"),
++    "formal/toolchain-lock.json": (517, "af6824b79535fcf144ff823444649ef218b8af84a211cb2e9fa3082629003036"),
++    "formal/proof-dependencies.txt": (22994, "77616e1c541092ffc3f6c32b02cf37746bef0466732c381e99e28de1b23310fa"),
++}
++SOURCE_FILES = (
++    "formal/HiaRegisterSafety.lean",
++    "formal/HiaSelectedCore.lean",
++    "formal/proof-dependencies.txt",
++    "formal/selected/HiaNamedSelectedCore.lean",
++    "formal/selected_u32_bias.core.hepta",
++    "formal/toolchain-lock.json",
++    "hepta/__init__.py",
++    "hepta/hia_bounded_memory.py",
++    "hepta/hia_capability_flow.py",
++    "hepta/hia_capability_renaming_native.py",
++    "hepta/hia_core_admission_native.py",
++    "hepta/hia_function_shape_native.py",
++    "hepta/hia_instruction_policy_native.py",
++    "hepta/hia_json_canonical_native.py",
++    "hepta/hia_json_decode.py",
++    "hepta/hia_json_decode_native.py",
++    "hepta/hia_json_preflight.py",
++    "hepta/hia_json_preflight_native.py",
++    "hepta/hia_native_helpers.py",
++    "hepta/hia_opcodes.py",
++    "hepta/hia_program.py",
++    "hepta/hia_program_runtime.py",
++    "hepta/hia_program_shape_native.py",
++    "hepta/hia_schema.py",
++    "hepta/hia_sha256_native.py",
++    "pyproject.toml",
++    "tools/evidence_checks.py",
++    "tools/hia_selected_named_binding.py",
++    "tools/qualify_hia_selected_formal.py",
++    "tools/qualify_hia_selected_main_translation.py",
++)
++CHECKER_FILES = (
++    "hia_program.py", "hia_capability_flow.py", "hia_json_preflight.py",
++    "hia_json_decode.py", "hia_json_canonical_native.py", "hia_sha256_native.py",
++    "hia_opcodes.py", "hia_schema.py",
++    "hia_core_admission_native.py", "hia_function_shape_native.py",
++    "hia_instruction_policy_native.py", "hia_program_shape_native.py",
++    "hia_native_helpers.py",
++)
++CLAIMS = {
++    "lean_named_compiler_general_refinement_checked": True,
++    "actual_raw_projection_to_actual_export_binding_checked": True,
++    "two_actual_programs_bound_for_all_u32_argument_pairs": True,
++    "derived_mismatched_target_rejected": True,
++    "retained_fixed_specification_gate_replaced": False,
++    "raw_json_parser_proved": False,
++    "python_exporter_general_refinement_proved": False,
++    "python_checker_soundness_proved": False,
++    "executed_python_code_attested": False,
++    "ssa_certificate_model_equivalence_proved": False,
++    "isa_elf_abi_or_loaded_image_refinement_proved": False,
++    "whole_language_soundness_proved": False,
++    "core_vm_or_native_execution_performed": False,
++    "receipt_authorizes_execution": False,
++}
++LIMITS = (
++    "The general theorem quantifies over the Lean named AST accepted by compileNamed.",
++    "The two per-input certificates bind independently projected raw JSON to the actual unchanged Python export.",
++    "Parsing, projection, Python source behavior and receipt authenticity are not kernel-proved.",
++    "The fixed x+y qualifier and its two changed-source rejection controls remain a separate required gate.",
++    "The external certificate-checker model is not identified with this compiler's functional environment.",
++    "Main source paths, import origins and present file bytes are observed; executed Python code is not attested.",
++    "Qualification requires a newly launched isolated Python -I -S -B process with no declared-source bytecode caches.",
++    "These process observations do not authenticate a hostile interpreter, import hook or prior process history.",
++    "Lean's pinned binary, reviewed support libraries, Python and the host remain trusted.",
++    "No VM, native code, ELF, ISA, ABI, memory, FFI, concurrency or installed rebuild is qualified here.",
++)
++
++
++def require(condition, message):
++    if not condition:
++        raise ValueError(message)
++
++
++def pin(raw):
++    return {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}
++
++
++def encoded(value):
++    return (json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n").encode("utf-8")
++
++
++def exact(left, right):
++    return json.dumps(left, sort_keys=True, separators=(",", ":"), allow_nan=False) == json.dumps(
++        right, sort_keys=True, separators=(",", ":"), allow_nan=False)
++
++
++def read(path):
++    with Path(path).open("rb") as stream:
++        raw = stream.read(binding.MAX_INPUT + 1)
++    require(len(raw) <= binding.MAX_INPUT, "bounded data file exceeds one MiB: " + str(path))
++    return raw
++
++
++def read_json(path):
++    return json.loads(read(path).decode("utf-8"), object_pairs_hook=binding.pairs,
++                      parse_float=binding.forbidden_number, parse_constant=binding.forbidden_number)
++
++
++def write_json(path, value):
++    Path(path).write_bytes(encoded(value))
++
++
++def identity(path):
++    path = Path(path)
++    before = path.lstat()
++    require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1,
++            "source or support must be a regular single-link file: " + str(path))
++    digest, size = sha256(), 0
++    with path.open("rb") as stream:
++        for block in iter(lambda: stream.read(65536), b""):
++            digest.update(block)
++            size += len(block)
++    keys = ("st_dev", "st_ino", "st_mode", "st_size", "st_mtime_ns", "st_ctime_ns",
++            "st_uid", "st_gid", "st_nlink")
++    stamp = {key: str(getattr(before, key)) for key in keys}
++    require(stamp == {key: str(getattr(path.lstat(), key)) for key in keys}
++            and size == before.st_size, "file changed during identity read: " + str(path))
++    return {"bytes": size, "sha256": digest.hexdigest(), "physical": stamp}
++
++
++def snapshot(root, paths):
++    files, errors = {}, []
++    for relative in paths:
++        try:
++            files[relative] = identity(Path(root) / relative)
++        except BaseException as error:
++            errors.append({"path": relative, "type": type(error).__name__, "message": str(error)})
++    return {"files": files, "errors": errors}
++
++
++def support_paths():
++    paths = ["bin/lean", "lib/lean/libInit_shared.so",
++             "lib/lean/libleanshared.so", "lib/lean/libleanshared_1.so"]
++    paths += ["lib/lean/" + value for value in
++              (ROOT / "formal/proof-dependencies.txt").read_text().splitlines()
++              if value and not value.startswith("#")]
++    require(len(paths) == len(set(paths)) == 781, "reviewed support inventory differs")
++    require(all(not Path(value).is_absolute() and ".." not in Path(value).parts
++                for value in paths), "reviewed support path differs")
++    return tuple(sorted(paths))
++
++
++def proof_sources():
++    texts = []
++    for relative, (size, digest) in PROOF_FILES.items():
++        raw = read(ROOT / relative)
++        require(pin(raw) == {"bytes": size, "sha256": digest},
++                "reviewed named-translation proof source differs: " + relative)
++        if relative.endswith(".lean"):
++            texts.append(raw.decode("utf-8"))
++    require(len(texts) == 3, "named-translation model inventory differs")
++    names = binding.theorem_names(*texts)
++    require(len(names) == len(set(names)) == 28, "named-translation theorem inventory differs")
++    return tuple(texts), tuple(names)
++
++
++def portable_profile():
++    selected = {key: value for key, value in os.environ.items()
++                if key.startswith(("HEPTA_", "HIA_"))}
++    require(not selected, "main translation requires the unselected portable source profile")
++    from hepta import hia_native_helpers as helpers
++    require(Path(helpers.__file__).resolve() == ROOT / "hepta/hia_native_helpers.py",
++            "main helper source path differs")
++    require(not helpers.native_helpers_scope_active()
++            and helpers._SCOPE_OWNER is None and helpers._CORE_ARM64_BINDING is None
++            and helpers.current_core_json_intake() is None,
++            "a native helper owner is outside this proof profile")
++
++
++def source_process_conditions(paths=SOURCE_FILES):
++    """Observe a normal isolated source-only launch; do not attest code objects.
++
++    The caller must start a new trusted Python process. These flags and current
++    cache observations do not prove the absence of prior interpreter activity.
++    No custom loader, import hook or historical runtime module is installed.
++    """
++    flags = {"isolated": sys.flags.isolated, "no_site": sys.flags.no_site,
++             "ignore_environment": sys.flags.ignore_environment,
++             "dont_write_bytecode": sys.dont_write_bytecode,
++             "pycache_prefix": sys.pycache_prefix}
++    require(flags == {"isolated": 1, "no_site": 1, "ignore_environment": 1,
++                      "dont_write_bytecode": True, "pycache_prefix": None},
++            "main mathematical profile requires a new Python -I -S -B process")
++    python_paths = tuple(sorted(relative for relative in paths if relative.endswith(".py")))
++    require(len(python_paths) == len(set(python_paths)),
++            "main source process inventory contains duplicates")
++    caches = []
++    for relative in python_paths:
++        path = ROOT / relative
++        adjacent = path.with_suffix(".pyc")
++        if os.path.lexists(adjacent):
++            caches.append(str(adjacent))
++        cache = path.parent / "__pycache__"
++        if cache.exists():
++            caches.extend(str(value) for value in cache.glob(path.stem + ".*.pyc"))
++    require(not caches, "declared main source bytecode cache is present")
++    return {"schema": "hepta.hia.selected-main-source-process.v1", "flags": flags,
++            "python_paths": list(python_paths), "bytecode_caches": [],
++            "source_file_observation_only": True, "executed_python_code_attested": False}
++
++
++def prepare_export(raw, models):
++    document, projection = binding.decode_projection(raw)
++    portable_profile()
++    from tools import qualify_hia_selected_formal as exporter
++    require(Path(exporter.__file__).resolve() == ROOT / "tools/qualify_hia_selected_formal.py",
++            "production exporter source path differs")
++    checked, generated, mapping = exporter.export_program(raw)
++    require(checked.structured_bytes is None, "selected export must remain standalone Core")
++    canonical = checked.canonical_bytes
++    canonical_document, canonical_projection = binding.decode_projection(canonical)
++    require(exact(document, canonical_document) and exact(document, checked.as_dict())
++            and exact(projection, canonical_projection), "production and raw source projection differ")
++    declaration, target = binding.extract_actual_target(generated, models[0])
++    binding.compare_production_mapping(document, mapping, target)
++    certificate = binding.certificate(*models, projection, declaration)
++    portable_profile()
++    return {
++        "raw.core.json": raw, "canonical.core.json": canonical,
++        "checked-document.json": encoded(checked.as_dict()),
++        "production-export.lean": generated.encode("utf-8"),
++        "production-map.json": encoded(mapping),
++        "named-source.json": encoded(projection), "actual-target.json": encoded(target),
++        "actual-target.lean": declaration.encode("utf-8"),
++        "input.lean": certificate.encode("utf-8"),
++    }
++
++
++def changed_source(raw):
++    document, _ = binding.decode_projection(raw)
++    changed = copy.deepcopy(document)
++    operation = changed["functions"][0]["blocks"][0]["ops"][0]
++    if operation["op"] == "const":
++        operation["attrs"]["value"] = (operation["attrs"]["value"] + 1) % (2**32)
++    else:
++        operation["op"] = ("int.sub.wrap" if operation["op"] == "int.add.wrap" else "int.add.wrap")
++    result = encoded(changed)
++    require(result != raw, "positive source variant did not change the submitted bytes")
++    return result
++
++
++def mismatched_target(declaration):
++    target = binding.decode_target_declaration(declaration)
++    old = "  result := " + str(target["result"]) + "\n"
++    replacement = 1 if target["result"] == 0 else 0
++    require(declaration.count(old) == 1, "target return site differs")
++    return declaration.replace(old, "  result := " + str(replacement) + "\n", 1)
++
++
++def dependencies(log, names, *, original=None):
++    rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", log, re.M)
++    rows += [(name, "") for name in re.findall(
++        r"^'([^']+)' does not depend on any axioms$", log, re.M)]
++    require(len(rows) == len(names) and {name for name, _ in rows} == set(names),
++            "complete kernel axiom inventory differs")
++    result = {name: [item.strip() for item in values.split(",") if item.strip()]
++              for name, values in rows}
++    require(all(set(values) <= ALLOWED_AXIOMS | ({"sorryAx"} if original is not None else set())
++                for values in result.values()), "unreviewed kernel dependency")
++    if original is None:
++        require("error:" not in log and "sorryAx" not in log, "positive kernel input failed")
++    else:
++        require(set(original) == set(names), "positive dependency reference differs")
++        require(all(result[name] == original[name] for name in names[:-2]),
++                "mismatched target changed an original model dependency")
++        require(all("sorryAx" in result[name] for name in names[-2:]),
++                "mismatched target did not invalidate only the two binding theorems")
++    return result
++
++
++def run_lean(executable, folder):
++    folder = Path(folder)
++    argv = [str(executable), str(folder / "input.lean")]
++    environment = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8",
++                   "LEAN_SYSROOT": str(executable.parent.parent)}
++    result = {"argv": argv, "cwd": str(folder), "environment": environment,
++              "timeout_seconds": TIMEOUT_SECONDS, "returncode": None, "timeout": False}
++    stdout, stderr = b"", b""
++    start = time.monotonic_ns()
++    try:
++        completed = subprocess.run(argv, cwd=folder, env=environment,
++                                   capture_output=True, timeout=TIMEOUT_SECONDS)
++        result["returncode"] = completed.returncode
++        stdout, stderr = completed.stdout, completed.stderr
++    except subprocess.TimeoutExpired as error:
++        result["timeout"] = True
++        stdout, stderr = error.stdout or b"", error.stderr or b""
++        result["exception"] = {"type": type(error).__name__, "message": str(error)}
++    except BaseException as error:
++        result["exception"] = {"type": type(error).__name__, "message": str(error)}
++    finally:
++        result["elapsed_ns"] = str(time.monotonic_ns() - start)
++        (folder / "stdout").write_bytes(stdout)
++        (folder / "stderr").write_bytes(stderr)
++        result["stdout"], result["stderr"] = pin(stdout), pin(stderr)
++        result["within_stream_bound"] = len(stdout) + len(stderr) <= MAX_STREAM
++        write_json(folder / "PROCESS.json", result)
++    return result
++
++
++def check_kernel(folder, names, executable, *, original=None):
++    folder = Path(folder)
++    row = read_json(folder / "PROCESS.json")
++    stdout, stderr = read(folder / "stdout"), read(folder / "stderr")
++    require(exact(row.get("stdout"), pin(stdout)) and exact(row.get("stderr"), pin(stderr))
++            and row.get("within_stream_bound") is True
++            and len(stdout) + len(stderr) <= MAX_STREAM
++            and row.get("timeout") is False and "exception" not in row
++            and type(row.get("returncode")) is int
++            and row["returncode"] == (0 if original is None else 1),
++            "complete kernel process outcome differs")
++    require(row.get("argv") == [str(executable), str(folder / "input.lean")]
++            and row.get("cwd") == str(folder)
++            and exact(row.get("environment"), {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8",
++                  "LEAN_SYSROOT": str(executable.parent.parent)})
++            and type(row.get("timeout_seconds")) is int
++            and row["timeout_seconds"] == TIMEOUT_SECONDS,
++            "kernel command or original time budget differs")
++    require(type(row.get("elapsed_ns")) is str and row["elapsed_ns"].isdigit(),
++            "kernel elapsed observation differs")
++    log = (stdout + stderr).decode("utf-8")
++    axioms = dependencies(log, names, original=original)
++    if original is not None:
++        source = read(folder / "input.lean").decode("utf-8")
++        start = source.index("theorem bound_export_accepted :")
++        position = source.index("  rfl\n", start)
++        line = source[:position].count("\n") + 1
++        diagnostic = str(folder / "input.lean") + ":" + str(line) + ":2: error: tactic 'rfl' failed"
++        require(log.count("error:") == 1 and diagnostic in log,
++                "target mismatch failed outside the intended acceptance theorem")
++    return {"process": row, "axioms": axioms}
++
++
++def checker_source_observation():
++    """Record present imported-module origins and source bytes, not code attestation."""
++    import importlib
++    from importlib.machinery import SourceFileLoader
++
++    portable_profile()
++    files = {}
++    for filename in CHECKER_FILES:
++        name = "hepta." + filename[:-3]
++        module = importlib.import_module(name)
++        expected = ROOT / "hepta" / filename
++        spec = module.__spec__
++        require(Path(module.__file__).resolve() == expected
++                and spec is not None and spec.name == name
++                and spec.origin == str(expected)
++                and isinstance(spec.loader, SourceFileLoader),
++                "main checker module import origin differs: " + name)
++        files[filename] = identity(expected)
++    portable_profile()
++    return {"schema": "hepta.hia.selected-main-checker-sources.v1",
++            "observation": "normal_import_origins_and_present_source_file_bytes",
++            "executed_python_code_attested": False, "files": files}
++
++
++def qualify(lean, output_directory, *, core_path=SELECTED):
++    executable = Path(lean).resolve(strict=True)
++    models, names = proof_sources()
++    lock = read_json(ROOT / "formal/toolchain-lock.json")
++    require(identity(executable)["sha256"] == lock["lean_binary_sha256"],
++            "Lean must match the pinned binary SHA-256")
++    support = support_paths()
++    source_path = Path(core_path).resolve(strict=True)
++    output = Path(output_directory).absolute()
++    output.mkdir(mode=0o700, parents=True, exist_ok=False)
++    report = {"schema": SCHEMA, "profile": PROFILE, "ok": False, "status": "running",
++              "claims": {}, "limits": list(LIMITS), "subjects": {}, "negative": {},
++              "source_subset_not_whole_checkout": True, "core_path": str(source_path),
++              "lean_executable": str(executable), "theorems": list(names),
++              "fixed_specification_theorem_executed_by_this_profile": False}
++    error = None
++    try:
++        report["source_before"] = snapshot(ROOT, SOURCE_FILES)
++        report["support_before"] = snapshot(executable.parent.parent, support)
++        report["input_before"] = identity(source_path)
++        require(not report["source_before"]["errors"] and not report["support_before"]["errors"],
++                "source or proof support could not be completely observed")
++        report["python_source_process"] = source_process_conditions()
++        raw = read(source_path)
++        require(pin(raw) == {key: report["input_before"][key] for key in ("bytes", "sha256")},
++                "raw input differs from the observed source")
++        subjects = (("original", raw), ("changed_source", changed_source(raw)))
++        prepared = {}
++        for name, submitted in subjects:
++            folder = output / name
++            folder.mkdir(mode=0o700)
++            files = prepare_export(submitted, models)
++            for relative, body in files.items():
++                (folder / relative).write_bytes(body)
++            prepared[name] = files
++            run_lean(executable, folder)
++            observation = check_kernel(folder, names, executable)
++            report["subjects"][name] = {"files": {key: pin(value) for key, value in files.items()},
++                                       **observation}
++        require(prepared["original"]["actual-target.lean"] != prepared["changed_source"]["actual-target.lean"],
++                "valid source variant did not change the actual production target")
++        report["checker_source_observation"] = checker_source_observation()
++        folder = output / "intentional-target-mismatch"
++        folder.mkdir(mode=0o700)
++        original = prepared["original"]
++        declaration = mismatched_target(original["actual-target.lean"].decode("utf-8"))
++        _, projection = binding.decode_projection(raw)
++        text = binding.certificate(*models, projection, declaration)
++        (folder / "derived-target.lean").write_text(declaration, encoding="utf-8")
++        (folder / "input.lean").write_text(text, encoding="utf-8")
++        run_lean(executable, folder)
++        report["negative"] = {
++            "derived_not_production": True,
++            "target": pin(declaration.encode("utf-8")), "certificate": pin(text.encode("utf-8")),
++            **check_kernel(folder, names, executable,
++                           original=report["subjects"]["original"]["axioms"])}
++        portable_profile()
++        require(exact(report["python_source_process"], source_process_conditions()),
++                "main source process observations changed during qualification")
++    except BaseException as caught:
++        error = {"type": type(caught).__name__, "message": str(caught)}
++        report["error"] = error
++    finally:
++        report["source_after"] = snapshot(ROOT, SOURCE_FILES)
++        report["support_after"] = snapshot(executable.parent.parent, support)
++        try:
++            report["input_after"] = identity(source_path)
++        except BaseException as caught:
++            report["input_after_error"] = {"type": type(caught).__name__, "message": str(caught)}
++        report["source_unchanged"] = exact(report.get("source_before"), report["source_after"])
++        report["support_unchanged"] = exact(report.get("support_before"), report["support_after"])
++        report["input_unchanged"] = exact(report.get("input_before"), report.get("input_after"))
++        report["ok"] = (error is None and set(report["subjects"]) == {"original", "changed_source"}
++                        and report["negative"].get("derived_not_production") is True
++                        and report["source_unchanged"] and report["support_unchanged"]
++                        and report["input_unchanged"] and not report["source_after"]["errors"]
++                        and not report["support_after"]["errors"])
++        report["status"] = "kernel_checked_translation" if report["ok"] else "rejected"
++        report["claims"] = dict(CLAIMS) if report["ok"] else {key: False for key in CLAIMS}
++        write_json(output / "qualification.json", report)
++    return report
++
++
++def validate_report(report, directory):
++    """Recreate projection and actual export; read retained kernel streams.
++
++    This is consistency checking under the recorded source and host assumptions,
++    not authentication of a hostile report or permission to execute any input.
++    No new Lean, VM or native process is started by this reader.
++    """
++    directory = Path(directory).absolute()
++    models, names = proof_sources()
++    require(type(report) is dict and report.get("schema") == SCHEMA and report.get("profile") == PROFILE
++            and report.get("ok") is True and report.get("status") == "kernel_checked_translation",
++            "named translation terminal result differs")
++    require(exact(report.get("claims"), CLAIMS) and exact(report.get("limits"), list(LIMITS))
++            and report.get("source_subset_not_whole_checkout") is True
++            and report.get("fixed_specification_theorem_executed_by_this_profile") is False
++            and exact(report.get("theorems"), list(names)), "named translation scope differs")
++    require(exact(report.get("python_source_process"), source_process_conditions()),
++            "main source process observation differs")
++    executable = Path(report["lean_executable"]).resolve(strict=True)
++    lock = read_json(ROOT / "formal/toolchain-lock.json")
++    require(identity(executable)["sha256"] == lock["lean_binary_sha256"], "pinned Lean identity differs")
++    current_source = snapshot(ROOT, SOURCE_FILES)
++    current_support = snapshot(executable.parent.parent, support_paths())
++    require(not current_source["errors"] and not current_support["errors"]
++            and exact(current_source, report.get("source_before"))
++            and exact(current_source, report.get("source_after"))
++            and exact(current_support, report.get("support_before"))
++            and exact(current_support, report.get("support_after"))
++            and all(report.get(key) is True for key in
++                    ("source_unchanged", "support_unchanged", "input_unchanged")),
++            "source or support observation differs")
++    source_path = Path(report["core_path"]).resolve(strict=True)
++    current_input = identity(source_path)
++    raw = read(directory / "original/raw.core.json")
++    require(exact(current_input, report.get("input_before"))
++            and exact(current_input, report.get("input_after"))
++            and raw == read(source_path), "retained original Core input differs")
++    require(type(report.get("subjects")) is dict
++            and set(report["subjects"]) == {"original", "changed_source"},
++            "actual subject denominator differs")
++    expected = {}
++    for name, submitted in (("original", raw), ("changed_source", changed_source(raw))):
++        files = prepare_export(submitted, models)
++        folder = directory / name
++        require(all(read(folder / relative) == body for relative, body in files.items()),
++                "actual source, projection, mapping, target or certificate differs: " + name)
++        row = report["subjects"][name]
++        observation = check_kernel(folder, names, executable)
++        require(exact(row, {"files": {key: pin(value) for key, value in files.items()}, **observation}),
++                "retained kernel or actual subject identities differ")
++        expected[name] = files
++    require(expected["original"]["actual-target.lean"] != expected["changed_source"]["actual-target.lean"],
++            "actual source mutation no longer changes the production target")
++    require(exact(report.get("checker_source_observation"), checker_source_observation()),
++            "main checker source observation differs")
++    declaration = mismatched_target(expected["original"]["actual-target.lean"].decode("utf-8"))
++    _, projection = binding.decode_projection(raw)
++    text = binding.certificate(*models, projection, declaration)
++    folder = directory / "intentional-target-mismatch"
++    require(read(folder / "derived-target.lean") == declaration.encode("utf-8")
++            and read(folder / "input.lean") == text.encode("utf-8"),
++            "derived mathematical negative differs")
++    negative = {"derived_not_production": True, "target": pin(declaration.encode("utf-8")),
++                "certificate": pin(text.encode("utf-8")),
++                **check_kernel(folder, names, executable,
++                               original=report["subjects"]["original"]["axioms"])}
++    require(exact(report.get("negative"), negative), "negative evidence differs")
++    portable_profile()
++    require(exact(report.get("python_source_process"), source_process_conditions()),
++            "main source process observation changed during evidence replay")
++    require(exact(snapshot(ROOT, SOURCE_FILES), current_source)
++            and exact(snapshot(executable.parent.parent, support_paths()), current_support)
++            and exact(identity(source_path), current_input),
++            "source, checker or original input changed during evidence replay")
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--lean", required=True)
++    parser.add_argument("--output-directory", type=Path, required=True)
++    parser.add_argument("--core", type=Path, default=SELECTED)
++    args = parser.parse_args(argv)
++    try:
++        report = qualify(args.lean, args.output_directory, core_path=args.core)
++    except (ValueError, OSError, subprocess.SubprocessError) as error:
++        print(json.dumps({"schema": SCHEMA, "ok": False, "status": "rejected",
++                          "error": {"type": type(error).__name__, "message": str(error)}}))
++        return 2
++    print(json.dumps({"schema": SCHEMA, "ok": report["ok"], "status": report["status"],
++                      "actual_subjects": len(report["subjects"]),
++                      "theorem_count_per_positive": len(report["theorems"])}))
++    return 0 if report["ok"] else 1
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- /dev/null
++++ b/tools/qualify_hia_selected_main_model_bridge.py
+@@ -0,0 +1,382 @@
++"""Bind two current-main selected exports to the checked SSA correspondence.
++
++This independent profile preserves the named-translation input and uses its
++unchanged production exporter. It checks Python source data and three pinned
++Lean inputs only. The fixed x+y specification qualifier remains a separate gate.
++"""
++from __future__ import annotations
++
++import argparse
++import json
++from pathlib import Path
++import re
++import subprocess
++import sys
++
++ROOT = Path(__file__).resolve().parents[1]
++if __package__ in {None, ""}:
++    sys.path.insert(0, str(ROOT))
++from tools import hia_selected_model_bridge as bridge
++from tools import hia_selected_named_binding as binding
++from tools import qualify_hia_selected_main_translation as retained
++
++SCHEMA = "hepta.hia.selected-model-bridge.main.v1"
++PROFILE = "selected-main-named-and-certificate-u32-translation-v1"
++SELECTED = retained.SELECTED
++MAX_STREAM = retained.MAX_STREAM
++TIMEOUT_SECONDS = retained.TIMEOUT_SECONDS
++SOURCE_FILES = retained.SOURCE_FILES + tuple(bridge.MODEL_FILES) + (
++    "tools/hia_selected_model_bridge.py",
++    "tools/qualify_hia_selected_main_model_bridge.py",
++)
++CLAIMS = {
++    "lean_named_compiler_general_refinement_checked": True,
++    "generic_named_and_list_ssa_semantics_equal": True,
++    "accepted_certificate_implies_exact_named_compilation": True,
++    "actual_raw_projection_to_actual_export_binding_checked": True,
++    "actual_map_certificate_accepted_and_equal_actual_export": True,
++    "two_actual_programs_bound_for_all_u32_argument_pairs": True,
++    "derived_mismatched_target_rejected": True,
++    "certificate_generation_complete_proved": False,
++    "retained_fixed_specification_gate_replaced": False,
++    "raw_json_parser_proved": False,
++    "python_exporter_general_refinement_proved": False,
++    "python_checker_soundness_proved": False,
++    "executed_python_code_attested": False,
++    "isa_elf_abi_or_loaded_image_refinement_proved": False,
++    "whole_language_soundness_proved": False,
++    "core_vm_or_native_execution_performed": False,
++    "receipt_authorizes_execution": False,
++}
++LIMITS = (
++    "The generic bridge identifies the two Lean source semantics and proves accepted certificate to exact compileNamed.",
++    "That implication is one-way; certificate-generation completeness is not a theorem of this profile.",
++    "Two actual unchanged Python exports are bound to independently projected raw Core and actual mapping rows.",
++    "The complete prior named-binding input is retained and checked as a prefix of each extended input.",
++    "JSON parsing, Python projection, Python export, receipt authenticity and source loading remain trust boundaries.",
++    "The old fixed x+y specification qualifier and its changed-source rejection controls remain separate required gates.",
++    "Only the seven exact mathematical models and the explicit source subset are observed; no whole checkout is qualified.",
++    "Main source paths, normal import origins and file bytes are observed; executed Python code is not attested.",
++    "Qualification requires a newly launched trusted Python -I -S -B process without declared-source bytecode caches.",
++    "Lean's pinned binary, its reviewed support inventory, Python and the host remain trusted.",
++    "No VM, native code, ELF, ISA, ABI, memory, FFI, concurrency or installed rebuild is qualified here.",
++)
++
++require = retained.require
++pin = retained.pin
++encoded = retained.encoded
++exact = retained.exact
++read = retained.read
++read_json = retained.read_json
++write_json = retained.write_json
++identity = retained.identity
++snapshot = retained.snapshot
++
++
++def imported_sources():
++    for module, relative in (
++        (bridge, "tools/hia_selected_model_bridge.py"),
++        (binding, "tools/hia_selected_named_binding.py"),
++        (retained, "tools/qualify_hia_selected_main_translation.py"),
++    ):
++        require(Path(module.__file__).resolve() == ROOT / relative,
++                "selected bridge imported source path differs: " + relative)
++    require(retained.ROOT == ROOT and binding.MAX_INPUT == MAX_STREAM == 1 << 20
++            and TIMEOUT_SECONDS == 60 and len(SOURCE_FILES) == len(set(SOURCE_FILES)) == 36,
++            "selected bridge retained source domain or limit differs")
++
++
++def proof_sources():
++    imported_sources()
++    legacy, legacy_names = retained.proof_sources()
++    models = []
++    for relative, (size, digest) in bridge.MODEL_FILES.items():
++        raw = read(ROOT / relative)
++        require(pin(raw) == {"bytes": size, "sha256": digest},
++                "reviewed model bridge source differs: " + relative)
++        models.append(raw.decode("utf-8"))
++    return (legacy, tuple(models)), bridge.theorem_names(legacy_names, models)
++
++
++def decode_mapping(raw):
++    return json.loads(raw.decode("utf-8"), object_pairs_hook=binding.pairs,
++                      parse_float=binding.forbidden_number, parse_constant=binding.forbidden_number)
++
++
++def prepare_export(raw, models):
++    """One actual retained export; append mathematics without modifying it."""
++    legacy, extra = models
++    files = retained.prepare_export(raw, legacy)
++    original = files["input.lean"]
++    combined, data = bridge.extend(
++        original.decode("utf-8"), raw, decode_mapping(files["production-map.json"]),
++        legacy, extra, files["actual-target.lean"].decode("utf-8"))
++    return {**files, "retained-named-input.lean": original,
++            "ssa-certificate.lean": data.encode("utf-8"),
++            "input.lean": combined.encode("utf-8")}
++
++
++def prepare_negative(original, models):
++    """Only the target return changes; raw Core and actual map remain retained."""
++    legacy, extra = models
++    raw = original["raw.core.json"]
++    declaration = retained.mismatched_target(original["actual-target.lean"].decode("utf-8"))
++    _, projection = binding.decode_projection(raw)
++    named_input = binding.certificate(*legacy, projection, declaration)
++    combined, data = bridge.extend(
++        named_input, raw, decode_mapping(original["production-map.json"]),
++        legacy, extra, declaration)
++    return {
++        "derived-target.lean": declaration.encode("utf-8"),
++        "retained-raw.core.json": raw,
++        "retained-production-map.json": original["production-map.json"],
++        "retained-named-input.lean": named_input.encode("utf-8"),
++        "ssa-certificate.lean": data.encode("utf-8"),
++        "input.lean": combined.encode("utf-8"),
++    }
++
++
++def negative_dependencies(log, names, original):
++    rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", log, re.M)
++    rows += [(name, "") for name in re.findall(
++        r"^'([^']+)' does not depend on any axioms$", log, re.M)]
++    require(len(rows) == len(names) == 96 and {name for name, _ in rows} == set(names)
++            and set(original) == set(names), "complete negative model-bridge axiom inventory differs")
++    result = {name: [item.strip() for item in values.split(",") if item.strip()]
++              for name, values in rows}
++    for name in names:
++        if name in bridge.NEGATIVE_BINDINGS:
++            require("sorryAx" in result[name]
++                    and set(result[name]) <= retained.ALLOWED_AXIOMS | {"sorryAx"},
++                    "target mismatch did not invalidate the exact dependent binding: " + name)
++        else:
++            require(result[name] == original[name]
++                    and set(result[name]) <= retained.ALLOWED_AXIOMS,
++                    "target mismatch changed an independent theorem: " + name)
++    return result
++
++
++def negative_diagnostics(source, path):
++    expected = []
++    for marker in bridge.NEGATIVE_RFL_MARKERS:
++        require(source.count(marker) == 1, "negative acceptance theorem site differs")
++        start = source.index(marker)
++        position = source.index("  rfl\n", start)
++        next_theorem = source.find("\ntheorem ", start + len(marker))
++        require(next_theorem == -1 or position < next_theorem,
++                "negative rfl site is outside its intended theorem")
++        line = source[:position].count("\n") + 1
++        expected.append(str(path) + ":" + str(line) + ":2: error: tactic 'rfl' failed")
++    return tuple(expected)
++
++
++def check_negative(folder, names, executable, original):
++    folder = Path(folder)
++    row = read_json(folder / "PROCESS.json")
++    stdout, stderr = read(folder / "stdout"), read(folder / "stderr")
++    require(exact(row.get("stdout"), pin(stdout)) and exact(row.get("stderr"), pin(stderr))
++            and row.get("within_stream_bound") is True
++            and len(stdout) + len(stderr) <= MAX_STREAM
++            and row.get("timeout") is False and "exception" not in row
++            and type(row.get("returncode")) is int and row["returncode"] == 1,
++            "complete negative kernel process outcome differs")
++    require(row.get("argv") == [str(executable), str(folder / "input.lean")]
++            and row.get("cwd") == str(folder)
++            and exact(row.get("environment"), {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8",
++                  "LEAN_SYSROOT": str(executable.parent.parent)})
++            and type(row.get("timeout_seconds")) is int
++            and row["timeout_seconds"] == TIMEOUT_SECONDS,
++            "negative kernel command or original time budget differs")
++    require(type(row.get("elapsed_ns")) is str and row["elapsed_ns"].isdigit(),
++            "negative kernel elapsed observation differs")
++    log = (stdout + stderr).decode("utf-8")
++    axioms = negative_dependencies(log, names, original)
++    diagnostics = negative_diagnostics(
++        read(folder / "input.lean").decode("utf-8"), folder / "input.lean")
++    require(log.count("error:") == len(diagnostics) == 2
++            and all(value in log for value in diagnostics),
++            "target mismatch failed outside its two intended equality theorems")
++    return {"process": row, "axioms": axioms}
++
++
++def write_files(folder, files):
++    for relative, raw in files.items():
++        (folder / relative).write_bytes(raw)
++
++
++def portable_profile():
++    imported_sources()
++    retained.portable_profile()
++
++
++def qualify(lean, output_directory, *, core_path=SELECTED):
++    executable = Path(lean).resolve(strict=True)
++    models, names = proof_sources()
++    lock = read_json(ROOT / "formal/toolchain-lock.json")
++    require(identity(executable)["sha256"] == lock["lean_binary_sha256"],
++            "Lean must match the pinned binary SHA-256")
++    support = retained.support_paths()
++    source_path = Path(core_path).resolve(strict=True)
++    output = Path(output_directory).absolute()
++    output.mkdir(mode=0o700, parents=True, exist_ok=False)
++    report = {"schema": SCHEMA, "profile": PROFILE, "ok": False, "status": "running",
++              "claims": {}, "limits": list(LIMITS), "subjects": {}, "negative": {},
++              "source_subset_not_whole_checkout": True, "core_path": str(source_path),
++              "lean_executable": str(executable), "theorems": list(names),
++              "fixed_specification_theorem_executed_by_this_profile": False}
++    error = None
++    try:
++        report["source_before"] = snapshot(ROOT, SOURCE_FILES)
++        report["support_before"] = snapshot(executable.parent.parent, support)
++        report["input_before"] = identity(source_path)
++        require(not report["source_before"]["errors"] and not report["support_before"]["errors"],
++                "source or proof support could not be completely observed")
++        report["python_source_process"] = retained.source_process_conditions(SOURCE_FILES)
++        raw = read(source_path)
++        require(pin(raw) == {key: report["input_before"][key] for key in ("bytes", "sha256")},
++                "raw input differs from the observed source")
++        subjects = (("original", raw), ("changed_source", retained.changed_source(raw)))
++        prepared = {}
++        for name, submitted in subjects:
++            folder = output / name
++            folder.mkdir(mode=0o700)
++            files = prepare_export(submitted, models)
++            for relative, body in files.items():
++                (folder / relative).write_bytes(body)
++            prepared[name] = files
++            retained.run_lean(executable, folder)
++            observation = retained.check_kernel(folder, names, executable)
++            report["subjects"][name] = {"files": {key: pin(value) for key, value in files.items()},
++                                       **observation}
++        require(prepared["original"]["actual-target.lean"] != prepared["changed_source"]["actual-target.lean"],
++                "valid source variant did not change the actual production target")
++        report["checker_source_observation"] = retained.checker_source_observation()
++        folder = output / "intentional-target-mismatch"
++        folder.mkdir(mode=0o700)
++        files = prepare_negative(prepared["original"], models)
++        write_files(folder, files)
++        retained.run_lean(executable, folder)
++        report["negative"] = {
++            "derived_not_production": True,
++            "files": {key: pin(value) for key, value in files.items()},
++            **check_negative(folder, names, executable, report["subjects"]["original"]["axioms"])}
++        portable_profile()
++        require(exact(report["python_source_process"], retained.source_process_conditions(SOURCE_FILES)),
++                "main source process observations changed during qualification")
++    except BaseException as caught:
++        error = {"type": type(caught).__name__, "message": str(caught)}
++        report["error"] = error
++    finally:
++        report["source_after"] = snapshot(ROOT, SOURCE_FILES)
++        report["support_after"] = snapshot(executable.parent.parent, support)
++        try:
++            report["input_after"] = identity(source_path)
++        except BaseException as caught:
++            report["input_after_error"] = {"type": type(caught).__name__, "message": str(caught)}
++        report["source_unchanged"] = exact(report.get("source_before"), report["source_after"])
++        report["support_unchanged"] = exact(report.get("support_before"), report["support_after"])
++        report["input_unchanged"] = exact(report.get("input_before"), report.get("input_after"))
++        report["ok"] = (error is None and set(report["subjects"]) == {"original", "changed_source"}
++                        and report["negative"].get("derived_not_production") is True
++                        and report["source_unchanged"] and report["support_unchanged"]
++                        and report["input_unchanged"] and not report["source_after"]["errors"]
++                        and not report["support_after"]["errors"])
++        report["status"] = "kernel_checked_model_bridge" if report["ok"] else "rejected"
++        report["claims"] = dict(CLAIMS) if report["ok"] else {key: False for key in CLAIMS}
++        write_json(output / "qualification.json", report)
++    return report
++
++
++def validate_report(report, directory):
++    """Recreate projection and actual export; read retained kernel streams.
++
++    This is consistency checking under the recorded source and host assumptions,
++    not authentication of a hostile report or permission to execute any input.
++    No new Lean, VM or native process is started by this reader.
++    """
++    directory = Path(directory).absolute()
++    models, names = proof_sources()
++    require(type(report) is dict and report.get("schema") == SCHEMA and report.get("profile") == PROFILE
++            and report.get("ok") is True and report.get("status") == "kernel_checked_model_bridge",
++            "model bridge terminal result differs")
++    require(exact(report.get("claims"), CLAIMS) and exact(report.get("limits"), list(LIMITS))
++            and report.get("source_subset_not_whole_checkout") is True
++            and report.get("fixed_specification_theorem_executed_by_this_profile") is False
++            and exact(report.get("theorems"), list(names)), "model bridge scope differs")
++    require(exact(report.get("python_source_process"), retained.source_process_conditions(SOURCE_FILES)),
++            "main source process observation differs")
++    executable = Path(report["lean_executable"]).resolve(strict=True)
++    lock = read_json(ROOT / "formal/toolchain-lock.json")
++    require(identity(executable)["sha256"] == lock["lean_binary_sha256"], "pinned Lean identity differs")
++    current_source = snapshot(ROOT, SOURCE_FILES)
++    current_support = snapshot(executable.parent.parent, retained.support_paths())
++    require(not current_source["errors"] and not current_support["errors"]
++            and exact(current_source, report.get("source_before"))
++            and exact(current_source, report.get("source_after"))
++            and exact(current_support, report.get("support_before"))
++            and exact(current_support, report.get("support_after"))
++            and all(report.get(key) is True for key in
++                    ("source_unchanged", "support_unchanged", "input_unchanged")),
++            "source or support observation differs")
++    source_path = Path(report["core_path"]).resolve(strict=True)
++    current_input = identity(source_path)
++    raw = read(directory / "original/raw.core.json")
++    require(exact(current_input, report.get("input_before"))
++            and exact(current_input, report.get("input_after"))
++            and raw == read(source_path), "retained original Core input differs")
++    require(type(report.get("subjects")) is dict
++            and set(report["subjects"]) == {"original", "changed_source"},
++            "actual subject denominator differs")
++    expected = {}
++    for name, submitted in (("original", raw), ("changed_source", retained.changed_source(raw))):
++        files = prepare_export(submitted, models)
++        folder = directory / name
++        require(all(read(folder / relative) == body for relative, body in files.items()),
++                "actual source, projection, mapping, target or certificate differs: " + name)
++        row = report["subjects"][name]
++        observation = retained.check_kernel(folder, names, executable)
++        require(exact(row, {"files": {key: pin(value) for key, value in files.items()}, **observation}),
++                "retained kernel or actual subject identities differ")
++        expected[name] = files
++    require(expected["original"]["actual-target.lean"] != expected["changed_source"]["actual-target.lean"],
++            "actual source mutation no longer changes the production target")
++    require(exact(report.get("checker_source_observation"), retained.checker_source_observation()),
++            "main checker source observation differs")
++    files = prepare_negative(expected["original"], models)
++    folder = directory / "intentional-target-mismatch"
++    require(all(read(folder / relative) == body for relative, body in files.items()),
++            "derived mathematical negative differs")
++    negative = {
++        "derived_not_production": True,
++        "files": {key: pin(value) for key, value in files.items()},
++        **check_negative(folder, names, executable, report["subjects"]["original"]["axioms"])}
++    require(exact(report.get("negative"), negative), "negative evidence differs")
++    portable_profile()
++    require(exact(report.get("python_source_process"), retained.source_process_conditions(SOURCE_FILES)),
++            "main source process observation changed during evidence replay")
++    require(exact(snapshot(ROOT, SOURCE_FILES), current_source)
++            and exact(snapshot(executable.parent.parent, retained.support_paths()), current_support)
++            and exact(identity(source_path), current_input),
++            "source, checker or original input changed during evidence replay")
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--lean", required=True)
++    parser.add_argument("--output-directory", type=Path, required=True)
++    parser.add_argument("--core", type=Path, default=SELECTED)
++    args = parser.parse_args(argv)
++    try:
++        report = qualify(args.lean, args.output_directory, core_path=args.core)
++    except (ValueError, OSError, subprocess.SubprocessError) as error:
++        print(json.dumps({"schema": SCHEMA, "ok": False, "status": "rejected",
++                          "error": {"type": type(error).__name__, "message": str(error)}}))
++        return 2
++    print(json.dumps({"schema": SCHEMA, "ok": report["ok"], "status": report["status"],
++                      "actual_subjects": len(report["subjects"]),
++                      "theorem_count_per_positive": len(report["theorems"])}))
++    return 0 if report["ok"] else 1
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+--- /dev/null
++++ b/tests/test_hia_selected_main_translation.py
+@@ -0,0 +1,161 @@
++"""Data and retained mathematical-evidence controls; no HIA/VM/native run."""
++from __future__ import annotations
++
++import copy
++import json
++import os
++from pathlib import Path
++import unittest
++
++from tools import hia_selected_named_binding as binding
++from tools import qualify_hia_selected_main_translation as formal
++
++
++class NamedTranslationDataTests(unittest.TestCase):
++    def test_real_raw_names_are_projected_independently(self):
++        document, actual = binding.decode_projection(formal.SELECTED.read_bytes())
++        self.assertEqual(actual, {
++            "first": "left", "second": "right", "result": "restored",
++            "code": [
++                {"output": "sum", "operation": "add", "left": "left", "right": "right"},
++                {"output": "bias", "operation": "literal", "value": 17},
++                {"output": "biased", "operation": "add", "left": "sum", "right": "bias"},
++                {"output": "restored", "operation": "sub", "left": "biased", "right": "bias"},
++            ]})
++        self.assertEqual(document["functions"][0]["name"], "add_with_cancelled_bias")
++
++    def test_duplicate_json_keys_are_not_erased(self):
++        raw = formal.SELECTED.read_bytes()
++        changed = raw.replace(b'"schema": "hepta.hia.program.v6",',
++                              b'"schema": "hepta.hia.program.v6", "schema": "hepta.hia.program.v6",', 1)
++        self.assertNotEqual(raw, changed)
++        with self.assertRaisesRegex(binding.BindingRejected, "duplicate JSON key"):
++            binding.decode_projection(changed)
++
++    def test_boolean_literal_and_unmodeled_attributes_are_rejected(self):
++        for change in ("boolean", "attribute"):
++            document = json.loads(formal.SELECTED.read_bytes())
++            operations = document["functions"][0]["blocks"][0]["ops"]
++            if change == "boolean":
++                operations[1]["attrs"]["value"] = True
++            else:
++                operations[0]["attrs"]["saturating"] = True
++            with self.subTest(change=change), self.assertRaises(binding.BindingRejected):
++                binding.decode_projection(json.dumps(document).encode())
++
++    def test_valid_source_variant_changes_actual_export_without_changing_old_spec(self):
++        models, names = formal.proof_sources()
++        raw = formal.SELECTED.read_bytes()
++        original = formal.prepare_export(raw, models)
++        changed = formal.prepare_export(formal.changed_source(raw), models)
++        self.assertEqual(len(names), 28)
++        self.assertNotEqual(original["actual-target.lean"], changed["actual-target.lean"])
++        self.assertIn(b".add 0 1", original["actual-target.lean"])
++        self.assertIn(b".sub 0 1", changed["actual-target.lean"])
++        for files in (original, changed):
++            self.assertIn(b"def specification (left right : Word) : Word := left + right",
++                          files["production-export.lean"])
++            self.assertIn(binding.ORIGINAL_SUFFIX.encode(), files["production-export.lean"])
++            self.assertNotIn(b"theorem selected_program_correct", files["input.lean"])
++            self.assertIn(b"compile_correct actualNamedSource", files["input.lean"])
++
++    def test_const_only_and_argument_return_are_in_the_real_data_domain(self):
++        document = json.loads(formal.SELECTED.read_bytes())
++        function = document["functions"][0]
++        block = function["blocks"][0]
++        block["ops"] = [copy.deepcopy(block["ops"][1])]
++        block["term"]["values"] = [function["params"][0]["name"]]
++        raw = formal.encoded(document)
++        models, _ = formal.proof_sources()
++        actual = formal.prepare_export(raw, models)
++        changed = formal.prepare_export(formal.changed_source(raw), models)
++        self.assertEqual(actual["actual-target.lean"],
++                         b"def selectedProgram : Program := {\n  code := [.literal (BitVec.ofNat 32 17)],\n  result := 0\n}\n")
++        self.assertNotEqual(actual["actual-target.lean"], changed["actual-target.lean"])
++        mismatch = formal.mismatched_target(actual["actual-target.lean"].decode())
++        self.assertIn("  result := 1\n", mismatch)
++
++    def test_mapping_must_bind_source_operation_and_actual_output_slot(self):
++        models, _ = formal.proof_sources()
++        files = formal.prepare_export(formal.SELECTED.read_bytes(), models)
++        document = json.loads(files["raw.core.json"])
++        mapping = json.loads(files["production-map.json"])
++        target = json.loads(files["actual-target.json"])
++        for change in ("source", "output_slot"):
++            changed = copy.deepcopy(mapping)
++            if change == "source":
++                changed["instructions"][0]["hia_operation"]["args"].reverse()
++            else:
++                changed["instructions"][0]["result_register"] = 3
++            with self.subTest(change=change), self.assertRaises(binding.BindingRejected):
++                binding.compare_production_mapping(document, changed, target)
++
++    def test_profile_does_not_silently_expand_to_129_operations_or_other_widths(self):
++        for change in ("count", "width"):
++            document = json.loads(formal.SELECTED.read_bytes())
++            if change == "count":
++                block = document["functions"][0]["blocks"][0]
++                block["ops"] = [copy.deepcopy(block["ops"][1]) for _ in range(129)]
++            else:
++                document = json.loads(json.dumps(document).replace('"u32"', '"u64"'))
++            with self.subTest(change=change), self.assertRaises(binding.BindingRejected):
++                binding.decode_projection(formal.encoded(document))
++
++
++class NamedTranslationEvidenceTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        path = os.environ.get("SELECTED_MAIN_NAMED_EVIDENCE")
++        if not path:
++            raise unittest.SkipTest("set SELECTED_MAIN_NAMED_EVIDENCE to a completed named-translation report")
++        cls.directory = Path(path).resolve(strict=True)
++        cls.report = json.loads((cls.directory / "qualification.json").read_bytes())
++
++    def test_real_complete_kernel_and_data_binding(self):
++        formal.validate_report(self.report, self.directory)
++        self.assertTrue(self.report["ok"])
++        self.assertEqual(set(self.report["subjects"]), {"original", "changed_source"})
++        self.assertEqual(len(self.report["theorems"]), 28)
++        for row in self.report["subjects"].values():
++            self.assertEqual(row["process"]["returncode"], 0)
++            self.assertFalse(any("sorryAx" in values for values in row["axioms"].values()))
++        self.assertEqual(self.report["negative"]["process"]["returncode"], 1)
++        self.assertTrue(self.report["negative"]["derived_not_production"])
++
++    def test_missing_subject_or_promoted_claim_is_rejected(self):
++        mutations = (
++            lambda report: report["subjects"].pop("changed_source"),
++            lambda report: report["claims"].update(python_exporter_general_refinement_proved=True),
++            lambda report: report["claims"].update(executed_python_code_attested=True),
++            lambda report: report["checker_source_observation"]["files"].pop("hia_program.py"),
++            lambda report: report["checker_source_observation"].update(executed_python_code_attested=True),
++            lambda report: report.pop("python_source_process"),
++            lambda report: report["claims"].update(actual_raw_projection_to_actual_export_binding_checked=1),
++            lambda report: report.update(fixed_specification_theorem_executed_by_this_profile=True),
++        )
++        for index, mutate in enumerate(mutations):
++            changed = copy.deepcopy(self.report)
++            mutate(changed)
++            with self.subTest(index=index), self.assertRaises(ValueError):
++                formal.validate_report(changed, self.directory)
++
++    def test_truncated_negative_dependency_inventory_is_rejected(self):
++        changed = copy.deepcopy(self.report)
++        changed["negative"]["axioms"].pop("HiaNamedSelectedBinding.bound_export_accepted")
++        with self.assertRaises(ValueError):
++            formal.validate_report(changed, self.directory)
++
++    def test_changed_retained_target_is_rejected_and_restored(self):
++        target = self.directory / "original/actual-target.lean"
++        original = target.read_bytes()
++        try:
++            target.write_text(formal.mismatched_target(original.decode()), encoding="utf-8")
++            with self.assertRaises(ValueError):
++                formal.validate_report(self.report, self.directory)
++        finally:
++            target.write_bytes(original)
++        self.assertEqual(target.read_bytes(), original)
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- /dev/null
++++ b/tests/test_hia_selected_main_model_bridge.py
+@@ -0,0 +1,161 @@
++"""Source data and retained model-bridge evidence controls; no native execution."""
++from __future__ import annotations
++
++import copy
++import json
++import os
++from pathlib import Path
++import unittest
++
++from tools import hia_selected_model_bridge as bridge
++from tools import qualify_hia_selected_main_model_bridge as formal
++from tools import qualify_hia_selected_main_translation as retained
++
++
++class ModelBridgeDataTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.models, cls.names = formal.proof_sources()
++        cls.raw = retained.SELECTED.read_bytes()
++        cls.original = formal.prepare_export(cls.raw, cls.models)
++        cls.changed = formal.prepare_export(retained.changed_source(cls.raw), cls.models)
++
++    def test_two_real_exports_keep_named_input_and_old_specification(self):
++        self.assertEqual(len(self.names), 96)
++        self.assertEqual(len(set(self.names)), 96)
++        observation = retained.checker_source_observation()
++        self.assertEqual(len(observation["files"]), 13)
++        self.assertIn("hia_program.py", observation["files"])
++        self.assertIn("hia_json_preflight.py", observation["files"])
++        self.assertIs(observation["executed_python_code_attested"], False)
++        self.assertFalse(formal.CLAIMS["executed_python_code_attested"])
++        self.assertEqual(formal.SCHEMA, "hepta.hia.selected-model-bridge.main.v1")
++        for files in (self.original, self.changed):
++            self.assertTrue(files["input.lean"].startswith(files["retained-named-input.lean"]))
++            self.assertIn(b"theorem selected_program_correct", files["production-export.lean"])
++            self.assertNotIn(b"theorem selected_program_correct", files["input.lean"])
++            self.assertIn(b"checked_certificate_compiles\n", files["input.lean"])
++            self.assertIn(b"checked_certificate_three_way_agreement\n", files["input.lean"])
++            self.assertIn(b"theorem bound_export_accepted", files["retained-named-input.lean"])
++            self.assertIn(b"theorem actual_export_matches_certificate", files["input.lean"])
++        self.assertIn(b".add 0 1", self.original["actual-target.lean"])
++        self.assertIn(b".sub 0 1", self.changed["actual-target.lean"])
++        self.assertNotEqual(self.original["actual-target.lean"], self.changed["actual-target.lean"])
++        self.assertIn(b"\xe2\x9f\xa80, [0, 1], 2, .add 0 1\xe2\x9f\xa9",
++                      self.original["ssa-certificate.lean"])
++        self.assertIn(b"\xe2\x9f\xa80, [0, 1], 2, .sub 0 1\xe2\x9f\xa9",
++                      self.changed["ssa-certificate.lean"])
++
++    def test_actual_wrong_output_metadata_is_preserved_for_the_kernel(self):
++        document = json.loads(self.raw)
++        mapping = json.loads(self.original["production-map.json"])
++        changed = copy.deepcopy(mapping)
++        changed["instructions"][0]["result_register"] = 3
++        text = bridge.mapping_data(document, changed)
++        self.assertIn("⟨0, [0, 1], 3, .add 0 1⟩", text)
++        self.assertNotIn("⟨0, [0, 1], 2, .add 0 1⟩", text)
++        self.assertEqual(changed["instructions"][0]["lean_operation"],
++                         mapping["instructions"][0]["lean_operation"])
++        self.assertEqual(changed["result_register"], mapping["result_register"])
++
++    def test_source_row_identity_and_finite_map_syntax_are_required(self):
++        document = json.loads(self.raw)
++        mapping = json.loads(self.original["production-map.json"])
++        for field, value in (
++            ("hia_operation", {**mapping["instructions"][0]["hia_operation"], "args": ["right", "left"]}),
++            ("operation_index", True),
++            ("result_register", 130),
++            ("lean_operation", ".add 0 1\n#check Nat"),
++        ):
++            changed = copy.deepcopy(mapping)
++            changed["instructions"][0][field] = value
++            with self.subTest(field=field), self.assertRaises(ValueError):
++                bridge.mapping_data(document, changed)
++
++    def test_wrong_return_negative_retains_actual_mapping_and_both_equalities(self):
++        files = formal.prepare_negative(self.original, self.models)
++        self.assertEqual(files["retained-production-map.json"], self.original["production-map.json"])
++        self.assertEqual(files["retained-raw.core.json"], self.raw)
++        self.assertEqual(files["ssa-certificate.lean"], self.original["ssa-certificate.lean"])
++        self.assertEqual(files["derived-target.lean"],
++                         retained.mismatched_target(self.original["actual-target.lean"].decode()).encode())
++        self.assertTrue(files["input.lean"].startswith(files["retained-named-input.lean"]))
++        diagnostics = formal.negative_diagnostics(files["input.lean"].decode(), Path("input.lean"))
++        self.assertEqual(len(set(diagnostics)), 2)
++        self.assertEqual(bridge.NEGATIVE_BINDINGS, frozenset({
++            "HiaNamedSelectedBinding.bound_export_accepted",
++            "HiaNamedSelectedBinding.bound_export_refines",
++            "HiaSelectedProductionBridge.actual_export_matches_certificate",
++            "HiaSelectedProductionBridge.actual_compiled_from_certificate",
++            "HiaSelectedProductionBridge.actual_three_way_semantics",
++        }))
++
++    def test_named_prefix_and_complete_model_inventory_cannot_be_replaced(self):
++        legacy, extra = self.models
++        mapping = json.loads(self.original["production-map.json"])
++        arguments = (
++            self.original["retained-named-input.lean"].decode(),
++            self.raw, mapping, legacy, extra, self.original["actual-target.lean"].decode())
++        with self.assertRaises(ValueError):
++            bridge.extend(arguments[0] + "\n", *arguments[1:])
++        with self.assertRaises(ValueError):
++            bridge.theorem_names(self.names[:28], extra[:-1])
++        self.assertFalse(formal.CLAIMS["certificate_generation_complete_proved"])
++        self.assertFalse(formal.CLAIMS["retained_fixed_specification_gate_replaced"])
++
++
++class ModelBridgeEvidenceTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        path = os.environ.get("SELECTED_MAIN_MODEL_BRIDGE_EVIDENCE")
++        if not path:
++            raise unittest.SkipTest("set SELECTED_MAIN_MODEL_BRIDGE_EVIDENCE to a completed model-bridge report")
++        cls.directory = Path(path).resolve(strict=True)
++        cls.report = formal.read_json(cls.directory / "qualification.json")
++
++    def test_complete_actual_exports_and_kernel_evidence(self):
++        formal.validate_report(self.report, self.directory)
++        self.assertEqual(set(self.report["subjects"]), {"original", "changed_source"})
++        for row in self.report["subjects"].values():
++            self.assertEqual(row["process"]["returncode"], 0)
++            self.assertEqual(len(row["axioms"]), 96)
++            self.assertFalse(any("sorryAx" in values for values in row["axioms"].values()))
++        negative = self.report["negative"]
++        self.assertEqual(negative["process"]["returncode"], 1)
++        self.assertEqual({name for name, values in negative["axioms"].items() if "sorryAx" in values},
++                         bridge.NEGATIVE_BINDINGS)
++
++    def test_missing_observations_or_promoted_claims_are_rejected(self):
++        mutations = (
++            lambda report: report["subjects"].pop("changed_source"),
++            lambda report: report["negative"]["axioms"].pop("HiaSelectedProductionBridge.actual_source_decodes"),
++            lambda report: report["source_after"]["files"].pop("formal/selected/HiaSelectedSsaBridgeProof.lean"),
++            lambda report: report["claims"].update(certificate_generation_complete_proved=True),
++            lambda report: report["checker_source_observation"]["files"].pop("hia_program.py"),
++            lambda report: report["checker_source_observation"].update(executed_python_code_attested=True),
++            lambda report: report["claims"].update(executed_python_code_attested=True),
++            lambda report: report.pop("python_source_process"),
++            lambda report: report.update(fixed_specification_theorem_executed_by_this_profile=True),
++        )
++        for index, mutate in enumerate(mutations):
++            changed = copy.deepcopy(self.report)
++            mutate(changed)
++            with self.subTest(index=index), self.assertRaises(ValueError):
++                formal.validate_report(changed, self.directory)
++
++    def test_retained_mapping_change_is_rejected_and_restored(self):
++        path = self.directory / "original/production-map.json"
++        original = path.read_bytes()
++        changed = json.loads(original)
++        changed["instructions"][0]["result_register"] = 3
++        try:
++            path.write_bytes(formal.encoded(changed))
++            with self.assertRaises(ValueError):
++                formal.validate_report(self.report, self.directory)
++        finally:
++            path.write_bytes(original)
++        self.assertEqual(path.read_bytes(), original)
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- /dev/null
++++ b/formal/selected/MAIN_PROFILE.md
+@@ -0,0 +1,50 @@
++# Selected Core proofs for the current main source profile
++
++This optional profile connects actual raw Core and the current Python exporter to two proved Lean source semantics. It is separate from the native-branch profile frozen at source commit `73a75f2963c65dac83cdf7bc231ea1b9ac4641e6`. Receipts from that branch and the new `.main.v1` receipts are not interchangeable.
++
++## Accepted mathematical and data domain
++
++The independent projection accepts a standalone version-6 Core document containing exactly one function, two `u32` arguments, one `u32` return, no effects, one straight-line block and 1 through 128 operations. Its operations are constants, wrapping addition and ordered wrapping subtraction. SSA names remain explicit in the source model; the target uses positional registers. Duplicate names, undefined uses, unmodeled attributes and malformed returns are rejected.
++
++The actual production interface remains the existing `export_program` function in `tools/qualify_hia_selected_formal.py`. This profile calls the current Core checker and that exporter, retains their complete raw/canonical documents, mapping rows and emitted target, then independently renders mathematical obligations. The production exporter is unchanged. The profile does not invoke its Core interpreter or machine-code paths.
++
++The first general theorem proves correctness of the Lean named-to-positional compiler for every program it accepts. The second model bridge proves source-semantics agreement and that an accepted certificate implies the exact named-compiler result. The implication is one-way; certificate-generation completeness is not claimed.
++
++For each of two actual raw inputs, the extended certificate requires concrete certificate acceptance and exact equality to the actual exported target before applying those general theorems. The second input changes the first addition to subtraction and is a valid source-binding subject. It does not replace the old fixed `x+y` specification's changed-source rejection control.
++
++## Independent entry points
++
++| Entry point | Receipt schema | Positive axiom outputs |
++| --- | --- | --- |
++| `tools/qualify_hia_selected_main_translation.py` | `hepta.hia.selected-named-translation.main.v1` | 28 per actual input |
++| `tools/qualify_hia_selected_main_model_bridge.py` | `hepta.hia.selected-model-bridge.main.v1` | 96 per actual input |
++
++Launch the selected entry in a newly created trusted Python process using `python3 -I -S -B`, with explicit `--lean` and a new `--output-directory`. An optional `--core` selects the raw data input. The qualification process refuses present `HIA_` or `HEPTA_` selection variables and any active native-helper scope. The existing main helper presence query and intake selection guards are checked directly; no historical runtime module is restored or substituted.
++
++Each qualifier retains two positive Lean invocations and one derived wrong-return invocation, each with the original 60-second limit. The model-bridge negative keeps the actual raw source and actual production map. It requires the two designated failed equality proofs, exactly five affected dependency outputs containing `sorryAx`, and the other 91 dependency outputs equal to the positive run. No accepted proof may depend on `sorryAx`; the derived negative is retained as a failure.
++
++The 1 MiB stream rule is the existing completed-stream acceptance limit, not a real-time output termination mechanism. The original source and tool observations run in `finally`, including after a failure.
++
++## Current-main source and import observations
++
++The named profile observes 30 source paths; the model bridge observes 36. Both retain the same exact Lean 4.19 binary lock and 781 support-file inventory. The seven mathematical model texts are the already reviewed texts; the existing top-level seven-model/114-theorem inventory is unchanged.
++
++Main does not contain the historical loaded-source recorder. The new checker observation records 13 actual current-main modules, their normal `SourceFileLoader` origins, full present source-file bytes and physical file observations. It is deliberately named `checker_source_observation`. Its `executed_python_code_attested` field is false, as is the same claim in the receipt.
++
++The mathematical launch checks isolated mode, disabled site loading, ignored Python environment configuration, disabled bytecode writes, no alternate bytecode-cache prefix, and no current bytecode caches for the declared Python paths. A fresh private source materialization and a new process are required by the execution observer. These conditions do not prove an arbitrary process's prior history or authenticate a hostile interpreter/import hook. No custom loader or import-hook substitution is installed.
++
++Current main's actual Python checker, JSON parsing, independent projection, Python exporter and import execution remain explicit trusted computations. Full source bytes and per-input output equalities are observed; their general implementation correctness is not proved by Lean.
++
++## Controls and evidence requirements
++
++`tests/test_hia_selected_main_model_bridge.py` has five data methods and three evidence methods. A complete eight-method pass requires `SELECTED_MAIN_MODEL_BRIDGE_EVIDENCE` to name the actual completed model-bridge output directory. A run that skips the three evidence methods is only a data-control result.
++
++`tests/test_hia_selected_main_translation.py` retains the separate named-profile data and evidence controls. Its evidence directory variable is `SELECTED_MAIN_NAMED_EVIDENCE`. The two schemas are distinct.
++
++The evidence readers recreate the actual export and compare every retained input, output and complete kernel stream. They reject removed checker observations, deleted source rows, changed maps, promoted loaded-code claims and missing process observations. One data-output control rewrites and restores a generated mapping; only restored bytes, not unchanged inode timestamps, are asserted for that mutable output. Source and tool inputs retain their strict complete before/after observations.
++
++The original fixed-specification qualifier, its negative cases, existing formal models and existing CI gates are unchanged. Adding this source profile does not report its execution as already passed. Generic proof receipts, earlier source bindings, this main-specific binding and whole-repository product qualification retain their own source identities and outcomes.
++
++## Remaining proof boundaries
++
++Neither main profile proves a general JSON parser, Python checker or Python exporter refinement. It does not establish LLVM or instruction-set semantics, ELF/ABI conformance, loaded-image identity, memory/FFI/concurrency safety, installed rebuilding, or safety of the complete language. The receipt is evidence about the stated finite source/model relation and does not authorize execution.

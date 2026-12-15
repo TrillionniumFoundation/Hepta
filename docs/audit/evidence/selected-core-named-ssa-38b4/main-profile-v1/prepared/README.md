@@ -1,0 +1,11 @@
+# Current-main selected Core formal profile: prepared source
+
+The source candidate is [f15cb510f3a1d741c5f317e5a2cd0836d051b591](https://github.com/TrillionniumFoundation/Hepta/tree/f15cb510f3a1d741c5f317e5a2cd0836d051b591), with fixed main 9821f0f6e07612eab26e564580aa465ecda02eb0 as its only parent. It adds 12 paths and preserves every one of the 3,409 original tree entries byte-for-byte and mode-for-mode. All new source bytes and the complete resulting 3,421-file Git tree have been independently read back and rehashed.
+
+This is source preparation only. The retained static reader parses Python AST and hashes complete bytes; it imports no project module and runs no unit test, Lean proof, HIA program or product workflow. No source ref was created. The historical/native 73a75 profile remains unchanged and has not been run.
+
+The new main-specific entry points use the actual unchanged selected exporter and current main checker. They preserve the proved models and the original mathematical input and negative-control algorithms. Main lacks the historical loaded-source recorder, so the new observation explicitly reports normal import origins and full source-file identity, with executed_python_code_attested=false. A new trusted isolated Python -I -S -B process and absent declared-source bytecode caches are required for qualification; this is not code-object attestation.
+
+SOURCE.diff contains all 12 additions relative to fixed main. ADAPTATION.diff compares the two qualifiers and their controls with the previously reviewed historical profile. STATIC.json gives full source pins, the actual top-level import closure and the precise function-preservation checks. SOURCE_INPUTS.json contains the 30/36 source subsets. CONTRACT_SELECTION.json records that the unchanged normal contract writer selects none of these additions. PLAN.json records the exact remaining review and 3-by-60-second mathematical execution requirements.
+
+The future complete bridge control result requires eight methods and zero skips with SELECTED_MAIN_MODEL_BRIDGE_EVIDENCE set to the actual output. The fixed x+y gate, original seven top-level models and 114-theorem inventory remain separate. No whole-source, native-image or installed qualification is inherited.
