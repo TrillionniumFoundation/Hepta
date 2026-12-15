@@ -72,6 +72,34 @@ class AArch64SeparatedInputProfilesTests(unittest.TestCase):
                         publisher(other, program=checked, output=target)
             self.assertEqual(list(Path(directory).iterdir()), [])
 
+    def test_borrowed_byte_routes_keep_distinct_profiles_and_publications(self):
+        for example, name in (("read_byte", "read_byte"), ("guarded_update", "update_byte")):
+            with self.subTest(example=example), tempfile.TemporaryDirectory() as directory:
+                checked = verify_program((ROOT / "examples/hia_safe_core" /
+                                          (example + ".core.hepta")).read_bytes())
+                exports = ((name, 64),)
+                main = a64.emit_program_aarch64_direct(checked, foreign_buffer_exports=exports)
+                explicit = a64.emit_program_aarch64_direct_with_native_inputs(
+                    checked, foreign_buffer_exports=exports)
+                self.assertEqual(main.object_bytes, explicit.object_bytes)
+                self.assertNotEqual(main.profile, explicit.profile)
+                self.assertEqual(main.source_identity_scope, "main-declared-source-bytes.v1")
+                self.assertIn("native_helpers", json.loads(explicit.input_execution_bytes))
+                routes = (
+                    (a64.compile_program_aarch64_direct, main, "main",
+                     "hepta.hia.program.direct-linux-aarch64-borrowed-bytes-main-reference.v1"),
+                    (a64.compile_program_aarch64_direct_with_native_inputs, explicit, "explicit",
+                     "hepta.hia.program.direct-linux-aarch64-borrowed-bytes-reference.v1"),
+                )
+                for publisher, image, route, expected_profile in routes:
+                    target = Path(directory) / (route + ".o")
+                    receipt = publisher(image, program=checked, output=target)
+                    self.assertEqual(receipt["profile"], expected_profile)
+                    self.assertEqual(receipt["foreign_buffer_exports"], [[name, 64]])
+                    self.assertEqual(target.read_bytes(), image.object_bytes)
+                    self.assertFalse(receipt["claims"]["native_execution_qualified"])
+                    self.assertFalse(receipt["claims"]["backend_refinement_proved"])
+
     def test_explicit_publication_identifies_input_profile_and_keeps_execution_false(self):
         checked = verify_program(json.loads(SCALAR.read_text()))
         image = a64.emit_program_aarch64_direct_with_native_inputs(checked)

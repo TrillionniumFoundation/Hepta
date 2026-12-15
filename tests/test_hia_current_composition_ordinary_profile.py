@@ -627,7 +627,7 @@ class CurrentCompositionOrdinaryBindingSourceTests(unittest.TestCase):
             "a04967ccb25f17dc90c65b14acf7a9a5d4af812c15375404fe5fb761c271b092",
             "1b480aee30878cbb270a7902198a0e4b3778de50ebb53aa52bbd5013d6b50b42"))
         declared = json.loads((ROOT / "docs/HIA_SELFHOST_CORE_SUPPORT.json").read_bytes())
-        self.assertTrue(all(declared["files"][name] == sha256(raw).hexdigest()
+        self.assertTrue(all(declared["source_identity"]["files"][name] == sha256(raw).hexdigest()
                             for name, raw in actual.items()))
         native = {name: binding.pin(raw) for name, raw in actual.items()}
         actual_capture = binding.Capture(ROOT, native, {})
