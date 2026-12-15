@@ -1,0 +1,241 @@
+{
+  "after_errors": [],
+  "kill_cleanup_seconds": 3,
+  "observed": {
+    "candidate": {
+      "capture": {
+        "bytes": 53581,
+        "git_blob": "e148659e98bffad31fc1fba4ffea271ed4c805b3",
+        "sha256": "938ecedcae6816837e41de458c7197d4d31267bdf00291b34791702fa3eeaa66"
+      },
+      "command": {
+        "argv": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "-I",
+          "-B",
+          "/workspace/scratch/38b49c2e4241/native-1913-38b4/archive-lz-normal-author-v1/observe_main.py",
+          "/workspace/scratch/38b49c2e4241/native-1913-38b4/archive-lz-normal-author-v1/source-candidate",
+          "/workspace/scratch/38b49c2e4241/native-1913-38b4/archive-lz-normal-author-v1/run-v1/candidate"
+        ],
+        "returncode": 0,
+        "seconds": 3.4628035009991436
+      },
+      "host_tool_commands": [
+        {
+          "argv": [
+            "as",
+            "--64",
+            "/workspace/scratch/38b49c2e4241/native-1913-38b4/archive-lz-normal-author-v1/source-candidate/tools/hia_cold_master_syscalls.S",
+            "-o",
+            "/workspace/scratch/38b49c2e4241/native-1913-38b4/archive-lz-normal-author-v1/run-v1/tmp/hia-cold-master-author-9wv2cnef/a.o"
+          ],
+          "cwd": null,
+          "executable": "as",
+          "resolved": "/usr/bin/as"
+        },
+        {
+          "argv": [
+            "objcopy",
+            "-O",
+            "binary",
+            "-j",
+            ".text",
+            "/workspace/scratch/38b49c2e4241/native-1913-38b4/archive-lz-normal-author-v1/run-v1/tmp/hia-cold-master-author-9wv2cnef/a.o",
+            "/workspace/scratch/38b49c2e4241/native-1913-38b4/archive-lz-normal-author-v1/run-v1/tmp/hia-cold-master-author-9wv2cnef/a.bin"
+          ],
+          "cwd": null,
+          "executable": "objcopy",
+          "resolved": "/usr/bin/objcopy"
+        },
+        {
+          "argv": [
+            "nm",
+            "-n",
+            "/workspace/scratch/38b49c2e4241/native-1913-38b4/archive-lz-normal-author-v1/run-v1/tmp/hia-cold-master-author-9wv2cnef/a.o"
+          ],
+          "cwd": null,
+          "executable": "nm",
+          "resolved": "/usr/bin/nm"
+        },
+        {
+          "argv": [
+            "objdump",
+            "-r",
+            "/workspace/scratch/38b49c2e4241/native-1913-38b4/archive-lz-normal-author-v1/run-v1/tmp/hia-cold-master-author-9wv2cnef/a.o"
+          ],
+          "cwd": null,
+          "executable": "objdump",
+          "resolved": "/usr/bin/objdump"
+        }
+      ],
+      "loaded_module_count": 77,
+      "products": {
+        "examples/hia_bootstrap/cold_master_archive.hepta": {
+          "bytes": 217398,
+          "git_blob": "e1fbdc0ed0fbbfc8cc7faf328194330401ed7467",
+          "sha256": "76b01a2c076733d744b50118b3d2812ad72ad05215f312537bb21615447b8ac8"
+        },
+        "examples/hia_bootstrap/cold_master_archive_packer.hepta": {
+          "bytes": 21669,
+          "git_blob": "fccd763a77087d5d0af587774e15a935ec834582",
+          "sha256": "6f231855789a1a7eb9f4c72f975a0083c1bbb67aaa32d45dbf05b015434041e1"
+        }
+      },
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 211,
+        "git_blob": "06df012470922f83bd0b6ef0f4577d5dfdfda438",
+        "sha256": "c4c2128401a26430a69df87a488adebdd2464a4835d6f5a81616bfcb10c2ffbb"
+      }
+    },
+    "original": {
+      "capture": {
+        "bytes": 52812,
+        "git_blob": "9bb46321d835fd9d4cd6d86582f3fad8de6c8f63",
+        "sha256": "e9cce70cdd24c34f63c01f41ea09285063e5095718a5c9133168e72b14a6dbdd"
+      },
+      "command": {
+        "argv": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+          "-I",
+          "-B",
+          "/workspace/scratch/38b49c2e4241/native-1913-38b4/archive-lz-normal-author-v1/observe_main.py",
+          "/workspace/scratch/38b49c2e4241/native-1913-38b4/archive-lz-normal-author-v1/source-original",
+          "/workspace/scratch/38b49c2e4241/native-1913-38b4/archive-lz-normal-author-v1/run-v1/original"
+        ],
+        "returncode": 0,
+        "seconds": 2.8060024630012776
+      },
+      "host_tool_commands": [
+        {
+          "argv": [
+            "as",
+            "--64",
+            "/workspace/scratch/38b49c2e4241/native-1913-38b4/archive-lz-normal-author-v1/source-original/tools/hia_cold_master_syscalls.S",
+            "-o",
+            "/workspace/scratch/38b49c2e4241/native-1913-38b4/archive-lz-normal-author-v1/run-v1/tmp/hia-cold-master-author-tec5bngc/a.o"
+          ],
+          "cwd": null,
+          "executable": "as",
+          "resolved": "/usr/bin/as"
+        },
+        {
+          "argv": [
+            "objcopy",
+            "-O",
+            "binary",
+            "-j",
+            ".text",
+            "/workspace/scratch/38b49c2e4241/native-1913-38b4/archive-lz-normal-author-v1/run-v1/tmp/hia-cold-master-author-tec5bngc/a.o",
+            "/workspace/scratch/38b49c2e4241/native-1913-38b4/archive-lz-normal-author-v1/run-v1/tmp/hia-cold-master-author-tec5bngc/a.bin"
+          ],
+          "cwd": null,
+          "executable": "objcopy",
+          "resolved": "/usr/bin/objcopy"
+        },
+        {
+          "argv": [
+            "nm",
+            "-n",
+            "/workspace/scratch/38b49c2e4241/native-1913-38b4/archive-lz-normal-author-v1/run-v1/tmp/hia-cold-master-author-tec5bngc/a.o"
+          ],
+          "cwd": null,
+          "executable": "nm",
+          "resolved": "/usr/bin/nm"
+        },
+        {
+          "argv": [
+            "objdump",
+            "-r",
+            "/workspace/scratch/38b49c2e4241/native-1913-38b4/archive-lz-normal-author-v1/run-v1/tmp/hia-cold-master-author-tec5bngc/a.o"
+          ],
+          "cwd": null,
+          "executable": "objdump",
+          "resolved": "/usr/bin/objdump"
+        }
+      ],
+      "loaded_module_count": 76,
+      "products": {
+        "examples/hia_bootstrap/cold_master_archive.hepta": {
+          "bytes": 218095,
+          "git_blob": "9e25e4121e0c444e3d552cf2112bff8a9b2678b5",
+          "sha256": "1f19a143d9df440e63ec56b28d7db7f5866aa6708538b53ce9a3ef5057189207"
+        },
+        "examples/hia_bootstrap/cold_master_archive_packer.hepta": {
+          "bytes": 21669,
+          "git_blob": "fccd763a77087d5d0af587774e15a935ec834582",
+          "sha256": "6f231855789a1a7eb9f4c72f975a0083c1bbb67aaa32d45dbf05b015434041e1"
+        }
+      },
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 211,
+        "git_blob": "c73b4d7558e9ab3b87f6a299d0f61da3303f13ac",
+        "sha256": "a399480044f0d5d9921d638bfedef7931d242428ca54873aebf02c703cfc844c"
+      }
+    }
+  },
+  "owner": {
+    "argv": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-I",
+      "-B",
+      "/workspace/scratch/38b49c2e4241/native-1913-38b4/archive-lz-normal-author-v1/full_entry.py",
+      "work"
+    ],
+    "echild": true,
+    "group_terminal": true,
+    "historical_descendant_inventory_complete": false,
+    "returncode": 0,
+    "seconds": 6.376602674001333,
+    "stderr": {
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "timeout": false,
+    "waitpid": null
+  },
+  "owner_budget_seconds": 180,
+  "passed": true,
+  "schema": "native.archive-lz.complete-normal-author.v1",
+  "scope": "partial exact source closure; ordinary module main executed; no HIA/native products or whole-repository qualification",
+  "source_after": {
+    "candidate": {
+      "all_other_full_bytes_and_physical_unchanged": true,
+      "changed_bytes": [
+        "examples/hia_bootstrap/cold_master_archive.hepta"
+      ],
+      "complete_source_file_count": 482,
+      "output_rewrites_observed": {
+        "examples/hia_bootstrap/cold_master_archive.hepta": true,
+        "examples/hia_bootstrap/cold_master_archive_packer.hepta": true
+      }
+    },
+    "original": {
+      "all_other_full_bytes_and_physical_unchanged": true,
+      "changed_bytes": [],
+      "complete_source_file_count": 481,
+      "output_rewrites_observed": {
+        "examples/hia_bootstrap/cold_master_archive.hepta": true,
+        "examples/hia_bootstrap/cold_master_archive_packer.hepta": true
+      }
+    }
+  },
+  "source_commit": "307db4c5cc79d931f86914a502f2dde0895095b8",
+  "term_cleanup_seconds": 3,
+  "total_seconds": 6.504238503999659
+}
