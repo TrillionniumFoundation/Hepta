@@ -1,0 +1,195 @@
+{
+  "schema": "hepta.discovery-current-four-word-seed.static-peer-review.v1",
+  "status": "SOURCE_REVIEW_GO",
+  "inputs": [
+    {
+      "label": "frozen_v1",
+      "path": "/tmp/hia-discovery-v2-review-38b4/v1.py",
+      "bytes": 65042,
+      "sha256": "64ab0b5d757f9601f3ab10a0155b6aa4762692f0dbf18397ccec03fea467c5d9",
+      "git_blob": "0cb4fc6b9cd070a7db1fb4353985644718e1b807"
+    },
+    {
+      "label": "earlier_observed_v2",
+      "path": "/tmp/hia-discovery-v2-review-38b4/v2.py",
+      "bytes": 66563,
+      "sha256": "82f0fe4ba7f88aeb460863ac00b3dac0198d841185bef591b9052b6b11a76112",
+      "git_blob": "72157337bd750fb53e3db2b1021299cd06420c45"
+    },
+    {
+      "label": "current_v2",
+      "path": "/tmp/hia-discovery-v2-review-38b4/current.py",
+      "bytes": 66625,
+      "sha256": "fc7ca4d5ed2d2f6cc03e38012b713c279ffa95752e0e3f3992a19a1ef00d9eae",
+      "git_blob": "ed9631c64b0ed0d581e94edcd02a2adaa2020ae0"
+    },
+    {
+      "label": "compiler_author",
+      "path": "/tmp/hia-main-native-composition-38b4/source-discovery/tools/generate_hia_selfhost.py",
+      "bytes": 96283,
+      "sha256": "c92ce5fbb986997aca4fb69cf7e45e97ee8e829b4cccfb976db251c9ad9f060a",
+      "git_blob": "a44802ed7a96e21f4efa031980aaf12bec6ffdee"
+    },
+    {
+      "label": "limits",
+      "path": "/tmp/hia-main-native-composition-38b4/source-discovery/tools/hia_selfhost_limits.py",
+      "bytes": 1931,
+      "sha256": "d747df8aaf56ddcea8d51521022d3000762ffc1a6a23f82cd98f67de90bdeea5",
+      "git_blob": "fcc7d849a8442ae46ae414609d0e8ee519c1420b"
+    },
+    {
+      "label": "old_word_tests",
+      "path": "/tmp/hia-main-native-composition-38b4/source-discovery/tests/test_hia_discovery_word_author.py",
+      "bytes": 4039,
+      "sha256": "57a08d45a4e20a4c5fd137ba812cc48f5cb379b8d4a10081771a26074d83ab44",
+      "git_blob": "564eee590ff2bb18c72f43d9b503769f2a815794"
+    }
+  ],
+  "reviewed_current_source_still_equal": true,
+  "no_batch_source_program_inverse_ast_exact": true,
+  "unchanged_functions_or_classes": [
+    "Array",
+    "Marker",
+    "Table",
+    "metadata_domain",
+    "_capability_assignment",
+    "_capability_function_body",
+    "_capability_ast_equal",
+    "_check_capability_module_bindings",
+    "_project_current_capability",
+    "capabilities_from_source",
+    "structured_table",
+    "hash_functions",
+    "current_linear_helpers",
+    "current_table_bounds",
+    "bounded_ast_dump",
+    "current_bounded_lowering",
+    "_literal_word_seed",
+    "DiscoveryBuilder",
+    "document",
+    "main"
+  ],
+  "helper": {
+    "parameters": [
+      [
+        "w",
+        "mutbuf"
+      ],
+      [
+        "at",
+        "u64"
+      ],
+      [
+        "first",
+        "u64"
+      ],
+      [
+        "second",
+        "u64"
+      ],
+      [
+        "third",
+        "u64"
+      ],
+      [
+        "fourth",
+        "u64"
+      ]
+    ],
+    "stores": [
+      {
+        "offset": 0,
+        "bytes": 8,
+        "parameter": "first"
+      },
+      {
+        "offset": 8,
+        "bytes": 8,
+        "parameter": "second"
+      },
+      {
+        "offset": 16,
+        "bytes": 8,
+        "parameter": "third"
+      },
+      {
+        "offset": 24,
+        "bytes": 8,
+        "parameter": "fourth"
+      }
+    ],
+    "return": "u64 zero after four checked stores",
+    "internal_call_not_new_public_abi": true,
+    "retained_parameter_limit": 16,
+    "compiler_guards": "parse_params rejects count>=16; internal call checks exact arity and every parameter type before copy_argument; private arguments occupy 16-byte logical slots, independent of ordinary SysV register count."
+  },
+  "memory": {
+    "constants": {
+      "WORK_BYTES": 131072,
+      "TABLE_BASE": 4096,
+      "STACK_BASE": 32768,
+      "JSON_BASE": 65536,
+      "CURRENT_BOUNDED_AST_SHA256": "6bccc1be681b219c53257d43433c49870a9eb7d3a561a5c1e883395adb9918da",
+      "CURRENT_TABLE_SHA256": "30079000c542af68b0bd76374a5d23fa46e63cc6bc32566bc57802cd32731228"
+    },
+    "seed_domain": "4096 <= write start <=32760; each write is eight bytes; exclusive end <=32768",
+    "workspace_precondition": "discovery rejects length(w)<131072 before initialize(w)",
+    "raw_length_bound": 28672,
+    "raw_length_comparison": "strictly less",
+    "padding": "ceil to8 then ceil to32 equals ceil to32; 28672 is itself a multiple of32",
+    "seed_end_guard": "TABLE_BASE+len(seed)>STACK_BASE is rejected; equality is safe for the exclusive end",
+    "four_offsets": [
+      0,
+      8,
+      16,
+      24
+    ],
+    "arithmetic": "all offsets are below32768, so at+24 cannot wrap u64 or truncate on supported usize",
+    "byte_preservation": "fill_range clears the complete padded extent first. Every nonzero 32-byte group is split into four full-width little-endian u64 values and written at the same four offsets. All-zero groups remain zero. No table byte is omitted; only up to31 padding bytes are added below the stack.",
+    "full_width": "seed_words is appended after the SEMANTICS get/put narrowing pass and calls word_store directly; table data is never routed through sha_put32."
+  },
+  "selection": {
+    "condition": "capabilities is None and schema_version is None and at least one kind10 table node",
+    "explicit_historical_profiles": "provided capabilities or schema_version bypass the new batched path; original12 source capture and nonbatched source remain",
+    "no_kind10": "source_program reconstructs identically by the checked inverse, including seed_word_initializers=len(chunks)",
+    "new_whole_program_pin": "6bccc1be681b219c53257d43433c49870a9eb7d3a561a5c1e883395adb9918da",
+    "new_table_pin": "30079000c542af68b0bd76374a5d23fa46e63cc6bc32566bc57802cd32731228",
+    "retained_selection_functions_unchanged": true,
+    "old_qualification_transferred": false
+  },
+  "metadata": {
+    "seed_bytes": "len(raw), not padded length",
+    "table_sha256": "SHA256(raw)",
+    "seed_word_initializers": "actual word stores:4 per emitted batched call; zero words within a nonzero group count as writes",
+    "counts_guard_ast_unchanged": true,
+    "limits": {
+      "functions": 128,
+      "blocks": 1536,
+      "operations": 8192,
+      "max_ssa": 2047,
+      "assembly_bytes": 1048576
+    },
+    "report_scope": "SOURCE_GENERATION_NOT_RUNTIME_OR_COLD_QUALIFICATION"
+  },
+  "capture": {
+    "descriptor_projection_before_installation_profile_io": true,
+    "default_inputs_captured_before_cli_read": true,
+    "current_input_domain": 19,
+    "standalone_input_domain": 20,
+    "historical_input_domain": 12,
+    "author_itself_in_current_and_standalone": true,
+    "standalone_actual_writes_author_included": true,
+    "standalone_before_after_guard": true,
+    "executed_python_code_attestation_claimed": false
+  },
+  "earlier_observation": "The earlier721573 source still used the retained old whole-AST/table pins. Current ed9631 source explicitly installs a new complete source/table pair and keeps the complete regeneration/table-check/inverse functions unchanged. This review covers current ed9631 and does not claim the earlier default pin mismatch was a runtime failure.",
+  "not_executed": [
+    "author generation",
+    "unit tests",
+    "HIA VM",
+    "native machine code",
+    "installed fixture",
+    "additional workflow"
+  ],
+  "validation_boundary": "Root owns the actual generated counts and12-method VM result. This independent review performed standard-library source/AST inspection only; it does not reissue native, cold, loaded-code or whole-language qualification."
+}

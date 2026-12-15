@@ -1,0 +1,296 @@
+{
+  "schema": "hepta.audit.runtime-peer.build-profile-projection-v2.v1",
+  "status": "V1_FINDINGS_CLOSED_IN_EXACT_SOURCE",
+  "scope": "Complete V1-to-V2 source/AST review; no project import, author, unittest, Core VM, native, Lean or device execution.",
+  "prior_review": "26706870246aad5624247949c18fddc17f7b8c21",
+  "source_tree_not_frozen_by_this_peer": true,
+  "source_pins": [
+    {
+      "path": "tools/hia_build_profiles_source.py",
+      "bytes": 15633,
+      "sha256": "6f75e3ed68acf43e4e5c610c98b5277621826e37a6ab1cc771463130e897bdd9",
+      "git_blob": "40bca248a57e055d7882d6c4f4b96fca4e095134"
+    },
+    {
+      "path": "tools/generate_hia_cli_discovery_json.py",
+      "bytes": 66625,
+      "sha256": "fc7ca4d5ed2d2f6cc03e38012b713c279ffa95752e0e3f3992a19a1ef00d9eae",
+      "git_blob": "ed9631c64b0ed0d581e94edcd02a2adaa2020ae0"
+    },
+    {
+      "path": "tests/test_hia_build_profile_source_projection.py",
+      "bytes": 12554,
+      "sha256": "091d836ba2ab431140d956999e17f3b9e433903229b9e5c0f7ba8b1e8febe7fd",
+      "git_blob": "ee5308ac8f163a644ade4e124297c2fa88994546"
+    }
+  ],
+  "addressed": [
+    {
+      "finding": "Unchecked aliases in an accepted ImportFrom.",
+      "resolution": "_Reader.imported requires the complete AST to equal one of five fixed import forms before accepting the node. Native's three names, Android's eleven, assembly's five and the two MappingProxyType imports are exact. Extra/duplicate aliases, asnames, changed levels or owners cannot match. The original final rebinding scan remains byte-identical. This closes the specific V1 accepted-node bypass."
+    },
+    {
+      "finding": "CLI source read before capture-domain choice.",
+      "resolution": "generation uses only capabilities is None to choose its domain, then snapshots all nineteen current entries before source_program. The successful return compares the same nineteen. Explicit historical metadata retains the original twelve-entry interface."
+    },
+    {
+      "finding": "Standalone writer and capture omission.",
+      "resolution": "standalone_capabilities_source snapshots twenty entries before importing the stdio writer and checks the same twenty before returning the generated output."
+    },
+    {
+      "finding": "Descriptor refusal after profile I/O.",
+      "resolution": "The data projector finishes its declaration and binding checks before importing/calling installed_contract_profile. The added negative method makes profile access fail if reached after a deliberately rejected descriptor."
+    },
+    {
+      "finding": "Direct generator source omitted from dependency list.",
+      "resolution": "Both current and standalone now include tools/generate_hia_cli_discovery_json.py. The historical twelve-entry report is deliberately retained; it alone is not described as complete executing-code attestation."
+    }
+  ],
+  "exact_comparisons": {
+    "comparisons": {
+      "tests/test_hia_build_profile_source_projection.py": {
+        "added": [
+          "BuildProfileSourceTests.test_complete_import_declarations_are_required",
+          "BuildProfileSourceTests.test_current_and_standalone_source_domains_include_actual_writers",
+          "BuildProfileSourceTests.test_current_seed_writes_exact_table_and_complete_capabilities",
+          "BuildProfileSourceTests.test_descriptor_source_refusal_precedes_installation_profile_io"
+        ],
+        "after": {
+          "bytes": 12554,
+          "git_blob": "ee5308ac8f163a644ade4e124297c2fa88994546",
+          "sha256": "091d836ba2ab431140d956999e17f3b9e433903229b9e5c0f7ba8b1e8febe7fd"
+        },
+        "before": {
+          "bytes": 8252,
+          "git_blob": "3e2a3f9d084aeb9c0d892b9083577825da94649d",
+          "sha256": "a65374148935230587abde736d60493661bfa90dba76ee9d14d09b73609f8d4e"
+        },
+        "changed": [
+          "BuildProfileSourceTests"
+        ],
+        "removed": [],
+        "unchanged": [
+          "BuildProfileSourceTests.test_actual_authored_hia_renders_u64_numbers_and_keeps_buffer_refusals",
+          "BuildProfileSourceTests.test_actual_changed_literal_is_read_and_rebinding_is_rejected",
+          "BuildProfileSourceTests.test_changed_complete_function_and_import_refuse",
+          "BuildProfileSourceTests.test_complete_actual_api_values_without_executing_policy",
+          "BuildProfileSourceTests.test_descriptor_target_must_still_match_dispatch",
+          "BuildProfileSourceTests.test_new_call_has_no_arguments_and_cannot_be_a_bare_binding",
+          "BuildProfileSourceTests.test_small_integer_bytes_stay_exact_and_wide_domain_is_explicit",
+          "BuildProfileSourceTests.test_wide_table_bounds_keep_canonical_integer_type_and_range",
+          "data_copy",
+          "projected"
+        ]
+      },
+      "tools/generate_hia_cli_discovery_json.py": {
+        "added": [],
+        "after": {
+          "bytes": 66625,
+          "git_blob": "ed9631c64b0ed0d581e94edcd02a2adaa2020ae0",
+          "sha256": "fc7ca4d5ed2d2f6cc03e38012b713c279ffa95752e0e3f3992a19a1ef00d9eae"
+        },
+        "before": {
+          "bytes": 65042,
+          "git_blob": "0cb4fc6b9cd070a7db1fb4353985644718e1b807",
+          "sha256": "64ab0b5d757f9601f3ab10a0155b6aa4762692f0dbf18397ccec03fea467c5d9"
+        },
+        "changed": [
+          "_current_capability_bindings",
+          "generation",
+          "identities",
+          "source_program",
+          "standalone_capabilities_source"
+        ],
+        "removed": [],
+        "unchanged": [
+          "Array",
+          "Array.__init__",
+          "DiscoveryBuilder",
+          "DiscoveryBuilder.__init__",
+          "DiscoveryBuilder._linear_expr",
+          "DiscoveryBuilder.expr",
+          "Marker",
+          "Marker.__init__",
+          "Table",
+          "Table.__init__",
+          "Table.add",
+          "Table.encode",
+          "Table.node",
+          "_capability_assignment",
+          "_capability_ast_equal",
+          "_capability_function_body",
+          "_check_capability_module_bindings",
+          "_check_capability_module_bindings.bind",
+          "_check_capability_module_bindings.visit",
+          "_literal_word_seed",
+          "_project_current_capability",
+          "bounded_ast_dump",
+          "capabilities_from_source",
+          "capabilities_from_source.LiteralActions",
+          "capabilities_from_source.LiteralActions.visit_Call",
+          "current_bounded_lowering",
+          "current_linear_helpers",
+          "current_table_bounds",
+          "current_table_bounds.child",
+          "current_table_bounds.require",
+          "document",
+          "hash_functions",
+          "hash_functions.HashInput",
+          "hash_functions.HashInput.visit_Call",
+          "hash_functions.HashWords",
+          "hash_functions.HashWords.visit_Call",
+          "main",
+          "metadata_domain",
+          "source_program.Bind",
+          "source_program.Bind.visit_Call",
+          "source_program.Bind.visit_Name",
+          "structured_table",
+          "structured_table.visible"
+        ]
+      },
+      "tools/hia_build_profiles_source.py": {
+        "added": [],
+        "after": {
+          "bytes": 15633,
+          "git_blob": "40bca248a57e055d7882d6c4f4b96fca4e095134",
+          "sha256": "6f75e3ed68acf43e4e5c610c98b5277621826e37a6ab1cc771463130e897bdd9"
+        },
+        "before": {
+          "bytes": 14685,
+          "git_blob": "ba3ebc8d10d558675d037cc2e32d4907ad3bbf8b",
+          "sha256": "acdd4b9d5a153984734d5b35df7706bf13a3120b3289f6c75b54c01a53a8b1a4"
+        },
+        "changed": [
+          "_Reader",
+          "_Reader.imported"
+        ],
+        "removed": [],
+        "unchanged": [
+          "_Owner",
+          "_Owner.__init__",
+          "_Reader.__init__",
+          "_Reader.constant",
+          "_Reader.expression",
+          "_Reader.finish",
+          "_Reader.function",
+          "_Reader.tree",
+          "_reject",
+          "_same",
+          "_shape",
+          "build_profiles_from_source"
+        ]
+      }
+    },
+    "complete_diff": {
+      "bytes": 13406,
+      "git_blob": "fe56c0c9844e333e25d6a6ece3fcd249c13651c1",
+      "sha256": "b8d72e4ddb46107123d7f189166f7ce9d568c9db33a90edda6e8674985ee25cf"
+    },
+    "current_source_domain": [
+      "hepta/cli.py",
+      "hepta/hia_opcodes.py",
+      "hepta/hia_schema.py",
+      "tools/generate_hia_selfhost.py",
+      "tools/generate_hia_sha256.py",
+      "hepta/hia_agent_assembly.py",
+      "hepta/hia_core_api.py",
+      "hepta/hia_agent_contract_profile.py",
+      "hepta/hia_loaded_source.py",
+      "hepta/hia_native_admission_io.py",
+      "docs/HIA_AGENT_NATIVE_CONTRACT_PROFILE.json",
+      "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "hepta/hia_program_native.py",
+      "hepta/hia_program_selfhost.py",
+      "hepta/hia_program_aarch64_direct.py",
+      "hepta/hia_arm64_scalar.py",
+      "hepta/hia_android_arm64_scalar.py",
+      "tools/hia_build_profiles_source.py",
+      "tools/generate_hia_cli_discovery_json.py"
+    ],
+    "default_capture_precedes_source_program": true,
+    "historical_source_domain": [
+      "hepta/cli.py",
+      "hepta/hia_opcodes.py",
+      "hepta/hia_schema.py",
+      "tools/generate_hia_selfhost.py",
+      "tools/generate_hia_sha256.py",
+      "hepta/hia_agent_assembly.py",
+      "hepta/hia_core_api.py",
+      "hepta/hia_agent_contract_profile.py",
+      "hepta/hia_loaded_source.py",
+      "hepta/hia_native_admission_io.py",
+      "docs/HIA_AGENT_NATIVE_CONTRACT_PROFILE.json",
+      "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json"
+    ],
+    "new_test_methods": [
+      "BuildProfileSourceTests.test_complete_actual_api_values_without_executing_policy",
+      "BuildProfileSourceTests.test_actual_changed_literal_is_read_and_rebinding_is_rejected",
+      "BuildProfileSourceTests.test_changed_complete_function_and_import_refuse",
+      "BuildProfileSourceTests.test_descriptor_target_must_still_match_dispatch",
+      "BuildProfileSourceTests.test_new_call_has_no_arguments_and_cannot_be_a_bare_binding",
+      "BuildProfileSourceTests.test_complete_import_declarations_are_required",
+      "BuildProfileSourceTests.test_descriptor_source_refusal_precedes_installation_profile_io",
+      "BuildProfileSourceTests.test_current_and_standalone_source_domains_include_actual_writers",
+      "BuildProfileSourceTests.test_small_integer_bytes_stay_exact_and_wide_domain_is_explicit",
+      "BuildProfileSourceTests.test_wide_table_bounds_keep_canonical_integer_type_and_range",
+      "BuildProfileSourceTests.test_current_seed_writes_exact_table_and_complete_capabilities",
+      "BuildProfileSourceTests.test_actual_authored_hia_renders_u64_numbers_and_keeps_buffer_refusals"
+    ],
+    "old_test_methods": [
+      "BuildProfileSourceTests.test_complete_actual_api_values_without_executing_policy",
+      "BuildProfileSourceTests.test_actual_changed_literal_is_read_and_rebinding_is_rejected",
+      "BuildProfileSourceTests.test_changed_complete_function_and_import_refuse",
+      "BuildProfileSourceTests.test_descriptor_target_must_still_match_dispatch",
+      "BuildProfileSourceTests.test_new_call_has_no_arguments_and_cannot_be_a_bare_binding",
+      "BuildProfileSourceTests.test_small_integer_bytes_stay_exact_and_wide_domain_is_explicit",
+      "BuildProfileSourceTests.test_wide_table_bounds_keep_canonical_integer_type_and_range",
+      "BuildProfileSourceTests.test_actual_authored_hia_renders_u64_numbers_and_keeps_buffer_refusals"
+    ],
+    "product_imported": false,
+    "projector_refusal_precedes_profile_import": true,
+    "standalone_capture_precedes_writer_import": true,
+    "standalone_source_domain": [
+      "hepta/cli.py",
+      "hepta/hia_opcodes.py",
+      "hepta/hia_schema.py",
+      "tools/generate_hia_selfhost.py",
+      "tools/generate_hia_sha256.py",
+      "hepta/hia_agent_assembly.py",
+      "hepta/hia_core_api.py",
+      "hepta/hia_agent_contract_profile.py",
+      "hepta/hia_loaded_source.py",
+      "hepta/hia_native_admission_io.py",
+      "docs/HIA_AGENT_NATIVE_CONTRACT_PROFILE.json",
+      "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "hepta/hia_program_native.py",
+      "hepta/hia_program_selfhost.py",
+      "hepta/hia_program_aarch64_direct.py",
+      "hepta/hia_arm64_scalar.py",
+      "hepta/hia_android_arm64_scalar.py",
+      "tools/hia_build_profiles_source.py",
+      "tools/generate_hia_cli_discovery_json.py",
+      "tools/generate_hia_agent_stdio.py"
+    ],
+    "standalone_success_rechecks_same_full_domain": true,
+    "status": "PURE_AST_AND_SOURCE_COMPARISON_PASS",
+    "tests_executed": false
+  },
+  "scope_limits": [
+    "All eight original test method bodies are byte-identical; four methods were added. Tests cover duplicate imports, refusal before profile I/O, exact 12/19/20 lists and actual VM initialization/capability output. This peer did not execute them.",
+    "The V1 full uint64 encoding, table bounds, table_integer helper, old binding scanner, bounded lowering, builder and document functions are unchanged.",
+    "Four-word seed batching is selected only for the default metadata input with an actual kind-10 table node. Explicit historical inputs retain the old seed branch. The separate formal peer covers that batching change; this review does not infer arbitrary-fuel, memory-access-trace or ISA equivalence.",
+    "Before/after content snapshots cover stated direct data sources; they do not attest arbitrary module side effects, in-memory Python code, hostile monkeypatches or all transitive imports. Error paths reject output rather than returning qualified output; these functions do not themselves publish a finally-time source map.",
+    "Full composition source/packaging registration, ordinary generation and actual contract freezing remain later obligations. No native or whole-composition qualification follows from this review."
+  ],
+  "definite_new_blockers_in_finding_fixes": [],
+  "retained_original_failures": [
+    "V1 default generation exceeded the unchanged 8192-operation cap at 8230.",
+    "The root's historical report-observer expectation failure is not rewritten or re-executed by this peer."
+  ],
+  "mechanical_check": {
+    "result": "PASS",
+    "source_files_modified": false,
+    "product_imported": false,
+    "working_directory": "/tmp/runtime-discovery-v2-peer-r39"
+  }
+}
