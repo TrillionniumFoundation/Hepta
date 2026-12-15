@@ -1,0 +1,74 @@
+/dev/shm/hia-selected-ssa-proof-38b4/attempt-002/input.lean:291:25: error: invalid 'simp', proposition expected
+  List Word → Nat → Option Word
+/dev/shm/hia-selected-ssa-proof-38b4/attempt-002/input.lean:425:53: error: unknown identifier 'op'
+/dev/shm/hia-selected-ssa-proof-38b4/attempt-002/input.lean:427:66: error: unknown identifier 'op'
+/dev/shm/hia-selected-ssa-proof-38b4/attempt-002/input.lean:428:52: error: unknown identifier 'op'
+/dev/shm/hia-selected-ssa-proof-38b4/attempt-002/input.lean:430:33: error: unknown identifier 'op'
+/dev/shm/hia-selected-ssa-proof-38b4/attempt-002/input.lean:439:8: error: unsolved goals
+case pos.some.refl.intro.refine_2
+scope : Scope
+environment : Values
+registers : List Word
+instruction : Instruction
+operation : Operation
+related : Corresponds scope environment registers
+fresh : scope.slot instruction.output = none
+compiled : compileExpression scope instruction.expression = some operation
+accepted : compileInstruction scope instruction = some (operation, extendScope scope instruction.output)
+valid : ValidOperation registers.length sorry
+value : Word
+evaluated : evaluate sorry registers = some value
+same : evaluate sorry registers = evaluateNamed instruction.expression environment
+sourceValue : evaluateNamed instruction.expression environment = some value
+freshValue : environment instruction.output = none
+⊢ evaluate operation registers = some value
+/dev/shm/hia-selected-ssa-proof-38b4/attempt-002/input.lean:476:29: error: unknown identifier 'lastScope'
+/dev/shm/hia-selected-ssa-proof-38b4/attempt-002/input.lean:534:2: error: invalid 'simp', proposition expected
+  List Word → Nat → Option Word
+/dev/shm/hia-selected-ssa-proof-38b4/attempt-002/input.lean:532:54: error: unsolved goals
+x y : Word
+⊢ ((((HiaSelectedCore.read [x, y, 7#32] 0).bind
+              ((Option.map fun value => [x, y, 7#32, value]) ∘ fun a =>
+                (HiaSelectedCore.read [x, y, 7#32] 2).bind fun b => some (a + b))).bind
+          fun x =>
+          ((HiaSelectedCore.read x 3).bind
+                ((Option.map fun value => x ++ [value]) ∘ fun a =>
+                  (HiaSelectedCore.read x 2).bind fun b => some (a - b))).bind
+            fun x =>
+            (HiaSelectedCore.read x 4).bind
+              ((Option.map fun value => x ++ [value]) ∘ fun a =>
+                (HiaSelectedCore.read x 1).bind fun b => some (a + b))).bind
+      fun registers => HiaSelectedCore.read registers 5) =
+    some (x + y)
+/dev/shm/hia-selected-ssa-proof-38b4/attempt-002/input.lean:537:64: error: unexpected identifier; expected '}'
+/dev/shm/hia-selected-ssa-proof-38b4/attempt-002/input.lean:542:62: error: unexpected identifier; expected '}'
+/dev/shm/hia-selected-ssa-proof-38b4/attempt-002/input.lean:547:64: error: unexpected identifier; expected '}'
+/dev/shm/hia-selected-ssa-proof-38b4/attempt-002/input.lean:552:68: error: unexpected identifier; expected '}'
+/dev/shm/hia-selected-ssa-proof-38b4/attempt-002/input.lean:557:64: error: unexpected identifier; expected '}'
+/dev/shm/hia-selected-ssa-proof-38b4/attempt-002/input.lean:562:64: error: unexpected identifier; expected '}'
+'HiaSelectedCore.run_append' depends on axioms: [propext]
+'HiaSelectedCore.read_defined' depends on axioms: [propext]
+'HiaSelectedCore.evaluate_total' depends on axioms: [propext, Quot.sound]
+'HiaSelectedCore.executeOne_total' depends on axioms: [propext, Quot.sound]
+'HiaSelectedCore.run_total' depends on axioms: [propext, Quot.sound]
+'HiaSelectedCore.execute_total' depends on axioms: [propext, Quot.sound]
+'HiaSelectedCore.read_append_existing' depends on axioms: [propext]
+'HiaSelectedCore.dead_literal_preserves' depends on axioms: [propext, Quot.sound]
+'HiaNamedSelectedCore.read_appended' does not depend on any axioms
+'HiaNamedSelectedCore.extend_scope_valid' depends on axioms: [propext, Quot.sound]
+'HiaNamedSelectedCore.corresponds_extend' depends on axioms: [propext, Quot.sound]
+'HiaNamedSelectedCore.initial_corresponds' depends on axioms: [propext, Quot.sound]
+'HiaNamedSelectedCore.compile_expression_valid' depends on axioms: [propext, Quot.sound]
+'HiaNamedSelectedCore.compile_expression_correct' depends on axioms: [propext, Quot.sound]
+'HiaNamedSelectedCore.compile_instruction_correct' depends on axioms: [propext, sorryAx, Quot.sound]
+'HiaNamedSelectedCore.compile_code_correct' depends on axioms: [propext, sorryAx, Quot.sound]
+'HiaNamedSelectedCore.accepted_program_total_and_refines' depends on axioms: [propext, sorryAx, Quot.sound]
+'HiaNamedSelectedCore.compile_correct' depends on axioms: [propext, sorryAx, Quot.sound]
+'HiaNamedSelectedCore.example_accepted' depends on axioms: [propext]
+'HiaNamedSelectedCore.example_all_inputs' depends on axioms: [propext, sorryAx, Quot.sound]
+/dev/shm/hia-selected-ssa-proof-38b4/attempt-002/input.lean:588:14: error: unknown constant 'HiaNamedSelectedCore.undefined_operand_rejected'
+/dev/shm/hia-selected-ssa-proof-38b4/attempt-002/input.lean:589:14: error: unknown constant 'HiaNamedSelectedCore.reused_parameter_rejected'
+/dev/shm/hia-selected-ssa-proof-38b4/attempt-002/input.lean:590:14: error: unknown constant 'HiaNamedSelectedCore.duplicate_output_rejected'
+/dev/shm/hia-selected-ssa-proof-38b4/attempt-002/input.lean:591:14: error: unknown constant 'HiaNamedSelectedCore.undefined_return_rejected'
+/dev/shm/hia-selected-ssa-proof-38b4/attempt-002/input.lean:592:14: error: unknown constant 'HiaNamedSelectedCore.duplicate_parameters_rejected'
+/dev/shm/hia-selected-ssa-proof-38b4/attempt-002/input.lean:593:14: error: unknown constant 'HiaNamedSelectedCore.forward_reference_rejected'

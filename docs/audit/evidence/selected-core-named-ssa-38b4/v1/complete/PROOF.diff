@@ -1,0 +1,88 @@
+--- draft-001/HiaNamedSelectedCore.lean
++++ passed/HiaNamedSelectedCore.lean
+@@ -123,7 +123,7 @@
+     read (registers ++ [value]) registers.length = some value := by
+   induction registers with
+   | nil => rfl
+-  | cons head rest ih => simpa [read] using ih
++  | cons head rest ih => simpa [HiaSelectedCore.read] using ih
+ 
+ theorem extend_scope_valid (scope : Scope) (name : Name) (valid : ScopeValid scope) :
+     ScopeValid (extendScope scope name) := by
+@@ -257,12 +257,12 @@
+         have pair : (op, extendScope scope instruction.output) = (operation, nextScope) := by
+           simpa [compileInstruction, fresh, compiled] using accepted
+         cases pair
+-        have valid : ValidOperation registers.length op := by
++        have valid : ValidOperation registers.length operation := by
+           simpa [related.1] using
+-            compile_expression_valid scope instruction.expression op related.2.1 compiled
+-        obtain ⟨value, evaluated⟩ := evaluate_total op registers valid
++            compile_expression_valid scope instruction.expression operation related.2.1 compiled
++        obtain ⟨value, evaluated⟩ := evaluate_total operation registers valid
+         have same := compile_expression_correct scope environment registers
+-          instruction.expression op related compiled
++          instruction.expression operation related compiled
+         have sourceValue : evaluateNamed instruction.expression environment = some value := by
+           rw [← same]
+           exact evaluated
+@@ -308,7 +308,7 @@
+                 compile_instruction_correct scope nextScope environment registers
+                   instruction operation related first
+               obtain ⟨finalValues, finalRegisters, sourceTail, targetTail, finalRelated⟩ :=
+-                ih nextScope lastScope nextValues nextRegisters restOperations nextRelated tail
++                ih nextScope finalScope nextValues nextRegisters restOperations nextRelated tail
+               refine ⟨finalValues, finalRegisters, ?_, ?_, finalRelated⟩
+               · simp [runNamed, sourceStep, sourceTail]
+               · simp [run, targetStep, targetTail]
+@@ -366,36 +366,37 @@
+ theorem example_all_inputs (x y : Word) :
+     executeNamed exampleProgram x y = some (x + y) := by
+   rw [compile_correct exampleProgram exampleRegisters example_accepted x y]
+-  simp [execute, exampleRegisters, run, executeOne, evaluate, read, BitVec.add_sub_cancel]
++  simp [execute, exampleRegisters, run, executeOne, evaluate, HiaSelectedCore.read,
++    BitVec.add_sub_cancel]
+ 
+ theorem undefined_operand_rejected :
+-    compileNamed { first := "x", second := "y", result := "out",
+-      code := [⟨"out", .add "x" "missing"⟩] } = none := by
++    compileNamed (NamedProgram.mk "x" "y"
++      [⟨"out", .add "x" "missing"⟩] "out") = none := by
+   rfl
+ 
+ theorem reused_parameter_rejected :
+-    compileNamed { first := "x", second := "y", result := "x",
+-      code := [⟨"x", .literal (BitVec.ofNat 32 1)⟩] } = none := by
++    compileNamed (NamedProgram.mk "x" "y"
++      [⟨"x", .literal (BitVec.ofNat 32 1)⟩] "x") = none := by
+   rfl
+ 
+ theorem duplicate_output_rejected :
+-    compileNamed { first := "x", second := "y", result := "out",
+-      code := [⟨"out", .add "x" "y"⟩, ⟨"out", .sub "x" "y"⟩] } = none := by
++    compileNamed (NamedProgram.mk "x" "y"
++      [⟨"out", .add "x" "y"⟩, ⟨"out", .sub "x" "y"⟩] "out") = none := by
+   rfl
+ 
+ theorem undefined_return_rejected :
+-    compileNamed { first := "x", second := "y", result := "missing",
+-      code := [⟨"out", .add "x" "y"⟩] } = none := by
++    compileNamed (NamedProgram.mk "x" "y"
++      [⟨"out", .add "x" "y"⟩] "missing") = none := by
+   rfl
+ 
+ theorem duplicate_parameters_rejected :
+-    compileNamed { first := "x", second := "x", result := "out",
+-      code := [⟨"out", .literal (BitVec.ofNat 32 1)⟩] } = none := by
++    compileNamed (NamedProgram.mk "x" "x"
++      [⟨"out", .literal (BitVec.ofNat 32 1)⟩] "out") = none := by
+   rfl
+ 
+ theorem forward_reference_rejected :
+-    compileNamed { first := "x", second := "y", result := "out",
+-      code := [⟨"out", .add "x" "later"⟩, ⟨"later", .literal (BitVec.ofNat 32 1)⟩] } = none := by
++    compileNamed (NamedProgram.mk "x" "y"
++      [⟨"out", .add "x" "later"⟩, ⟨"later", .literal (BitVec.ofNat 32 1)⟩] "out") = none := by
+   rfl
+ 
+ end HiaNamedSelectedCore
