@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | R2 语言、自举、工具和验证器 | [Hepta 08ea279](https://github.com/TrillionniumFoundation/Hepta/tree/08ea279d79cdb5231cc3c2cc7798abe6fb8d590c) | [自举步骤](HIA_R2_V9_BRIDGE.md)、[本地发行和恢复](HIA_PAIRED_TRIAL.md) |
 | 独立的 12 工具入口和 Worker | [hepta-runtime 1a5782c](https://github.com/TrillionniumFoundation/hepta-runtime/tree/1a5782c4cef7e74a24a10e4f252df3875a761c7c) | [安装与工具契约](https://github.com/TrillionniumFoundation/hepta-runtime/tree/1a5782c4cef7e74a24a10e4f252df3875a761c7c/hia/authoring/r2_agent) |
-| 原生发行包与 Wheel | [Hepta 63018bf](https://github.com/TrillionniumFoundation/Hepta/tree/63018bf597feba5ee3015a23a4eb62fee2e33026) | 分卷总数上限 4，总成员上限 400，单卷上限 384 个成员和 256 MiB |
+| 原生发行包与 Wheel | [Hepta 60a09b4](https://github.com/TrillionniumFoundation/Hepta/tree/60a09b4185076eb9fcb7114e0eae755118596e6b) | 分卷总数上限 4，总成员上限 400，单卷上限 384 个成员和 256 MiB |
 
 ## 语言和自举
 
@@ -68,6 +68,24 @@ python3 -B -m unittest tests.test_hia_typed_elf_check tests.test_hia_r2_v9_bridg
 x86-64 ELF 的对应关系，当前覆盖无环、单基本块、无符号标量调用等受限程序。
 循环不变量、多借用、系统调用、并发和完整加载环境还需独立的证明义务。
 能通过一个子集的验证器无法推出整体绝对安全，也无法据此对 Rust 给出全局安全排序。
+
+## 复核分卷和清单
+
+以下命令在表中的**原生发行包**检出目录运行。新版清单 `HIAINV02` 按集合计算成员数。
+389 个成员可以分卷打包，清单阶段也要接受这个数量。旧版 `HIAINV01` 限制为
+384 个成员。两个版本分别从第 401 和第 385 个成员开始拒绝，返回 16 且不写出清单。
+
+```sh
+set -eu
+python3 -B -m unittest tests.test_hia_native_continuation_source \
+  tests.test_hia_source_build.SourceBuilderSourceTests.test_complete_generated_sources_and_disjoint_fixed_layout \
+  tests.test_hia_source_build.SourceBuilderNativeTests.test_source_inventory_orders_independent_digests_and_rejects_ambiguous_rows \
+  tests.test_hia_source_build.SourceBuilderNativeTests.test_inventory_distinguishes_collection_from_legacy_volume
+```
+
+清单测试按成员名排序后逐字节核对摘要、总长度和尾标。源码档案绑定到
+[3c7a5f9](https://github.com/TrillionniumFoundation/Hepta/commit/3c7a5f9ee7a78fd38a6e5e92b56078c1ee06b235)。
+只有为该输入重新生成原生发行契约并完成冷启动，才能继续验收安装和再构建。
 
 ## 性能与下一步验收
 
