@@ -1,7 +1,137 @@
 {
   "admission_authority": "hepta.hia_program.verify_program",
+  "authoring": {
+    "assembly_supported": true,
+    "entry_parameters": "entry block params must equal function params in names, types and order",
+    "example_assembly": "hia-asm.v1 hepta.hia.program.v8 sum_core\nfn sum(a:u32,b:u32) -> (u32) effects() entry(entry)\nblock entry(a:u32,b:u32)\n  answer:u32 = int.add.wrap(a,b)\n  ret(answer)\nend\n",
+    "example_core": {
+      "functions": [
+        {
+          "blocks": [
+            {
+              "id": "entry",
+              "ops": [
+                {
+                  "args": [
+                    "a",
+                    "b"
+                  ],
+                  "attrs": {},
+                  "op": "int.add.wrap",
+                  "out": [
+                    {
+                      "name": "answer",
+                      "type": "u32"
+                    }
+                  ]
+                }
+              ],
+              "params": [
+                {
+                  "name": "a",
+                  "type": "u32"
+                },
+                {
+                  "name": "b",
+                  "type": "u32"
+                }
+              ],
+              "term": {
+                "op": "ret",
+                "values": [
+                  "answer"
+                ]
+              }
+            }
+          ],
+          "effects": [],
+          "entry": "entry",
+          "name": "sum",
+          "params": [
+            {
+              "name": "a",
+              "type": "u32"
+            },
+            {
+              "name": "b",
+              "type": "u32"
+            }
+          ],
+          "returns": [
+            "u32"
+          ]
+        }
+      ],
+      "module": "sum_core",
+      "schema": "hepta.hia.program.v8"
+    },
+    "object_fields": {
+      "block": {
+        "optional": [],
+        "required": [
+          "id",
+          "params",
+          "ops",
+          "term"
+        ]
+      },
+      "branch_arm": {
+        "optional": [],
+        "required": [
+          "target",
+          "args"
+        ]
+      },
+      "function": {
+        "optional": [
+          "return_loans"
+        ],
+        "required": [
+          "name",
+          "params",
+          "returns",
+          "effects",
+          "entry",
+          "blocks"
+        ]
+      },
+      "instruction": {
+        "optional": [],
+        "required": [
+          "op",
+          "args",
+          "out",
+          "attrs"
+        ]
+      },
+      "program": {
+        "optional": [
+          "exports"
+        ],
+        "required": [
+          "schema",
+          "module",
+          "functions"
+        ]
+      },
+      "typed_value": {
+        "optional": [],
+        "required": [
+          "name",
+          "type"
+        ]
+      }
+    },
+    "value_representations": {
+      "args": "array of value names",
+      "attrs": "object with the exact attributes required by the selected opcode; {} when none",
+      "out": "array of typed_value objects; [] when the instruction has no outputs",
+      "params": "array of typed_value objects",
+      "returns": "array of type names"
+    }
+  },
   "backend_scope": "VM, direct LLVM and direct x86-64 machine backends have separate supported-target/entry-ABI checks; catalog inclusion grants no native entry ABI",
-  "catalog_sha256": "ca5e51df74cd7cc7ad8eeb1354c98a403f1278a115c9016ccb88ca0a627f7f10",
+  "catalog_sha256": "94a65db4653777596572c8ceafe5a49448697c92077d2fe5ff6ddae29703362a",
   "conditional_effects": {
     "call": "all callee effects",
     "int.cast": "checked mode requires trap"

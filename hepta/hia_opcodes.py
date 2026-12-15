@@ -251,6 +251,55 @@ def check_instruction(spec: OpcodeSpec, operands, results, attributes) -> frozen
     return frozenset(effects)
 
 
+def _authoring_metadata(schema: str, version: int) -> dict:
+    """Describe existing primitive syntax; this is not another admission path."""
+    core = {
+        "schema": schema, "module": "sum_core",
+        "functions": [{
+            "name": "sum",
+            "params": [{"name": "a", "type": "u32"}, {"name": "b", "type": "u32"}],
+            "returns": ["u32"], "effects": [], "entry": "entry",
+            "blocks": [{
+                "id": "entry",
+                "params": [{"name": "a", "type": "u32"}, {"name": "b", "type": "u32"}],
+                "ops": [{"op": "int.add.wrap", "args": ["a", "b"],
+                         "out": [{"name": "answer", "type": "u32"}], "attrs": {}}],
+                "term": {"op": "ret", "values": ["answer"]},
+            }],
+        }],
+    }
+    assembly_supported = schema in {
+        "hepta.hia.program.v6", "hepta.hia.program.v7", "hepta.hia.program.v8"}
+    assembly = ("hia-asm.v1 " + schema + " sum_core\n"
+                "fn sum(a:u32,b:u32) -> (u32) effects() entry(entry)\n"
+                "block entry(a:u32,b:u32)\n"
+                "  answer:u32 = int.add.wrap(a,b)\n"
+                "  ret(answer)\n"
+                "end\n") if assembly_supported else None
+    return {
+        "object_fields": {
+            "program": {"required": ["schema", "module", "functions"], "optional": ["exports"]},
+            "function": {"required": ["name", "params", "returns", "effects", "entry", "blocks"],
+                         "optional": ["return_loans"] if version >= 8 else []},
+            "typed_value": {"required": ["name", "type"], "optional": []},
+            "block": {"required": ["id", "params", "ops", "term"], "optional": []},
+            "instruction": {"required": ["op", "args", "out", "attrs"], "optional": []},
+            "branch_arm": {"required": ["target", "args"], "optional": []},
+        },
+        "value_representations": {
+            "params": "array of typed_value objects",
+            "returns": "array of type names",
+            "args": "array of value names",
+            "out": "array of typed_value objects; [] when the instruction has no outputs",
+            "attrs": "object with the exact attributes required by the selected opcode; {} when none",
+        },
+        "entry_parameters": "entry block params must equal function params in names, types and order",
+        "example_core": core,
+        "assembly_supported": assembly_supported,
+        "example_assembly": assembly,
+    }
+
+
 def opcode_catalog(schema: str | None = None) -> dict:
     """Detached complete catalog; hashes bind metadata, never grant admission."""
     schema = LATEST_CORE_SCHEMA if schema is None else schema
@@ -266,6 +315,7 @@ def opcode_catalog(schema: str | None = None) -> dict:
         "signature_rules": {"=N": "same type as zero-based operand N", "declared:T": "explicit result type in group T",
                             "null": "arity/types/effects determined by verified callee interface"},
         "instructions": rows,
+        "authoring": _authoring_metadata(schema, version),
         "terminators": [{"name": name, "fields": list(fields)} for name, fields in TERMINATORS.items()],
         "function_contract": {"return_loans": "explicit formal-name/null per return; parameter origin checked" if version >= 8 else "loan returns forbidden"},
         "conditional_effects": {"int.cast": "checked mode requires trap", "call": "all callee effects"},
@@ -288,5 +338,10 @@ def render_opcode_reference() -> str:
         rows.append(f"| `{spec.name}` | v{spec.since} | {fmt(spec.operands)} | {fmt(spec.results)} | {fmt(spec.attributes)} | {fmt(spec.effects)} | {fmt(spec.guards)} |")
     rows += ["", "`int.cast` additionally requires `trap` in checked mode. `call` propagates all callee effects. Traps abort; normal/error-as-value returns must balance ownership. VM fuel, call depth, native stack, payload and allocator overhead are separate budgets.", "",
         "Core v8 adds explicit `return_loans` contracts; it does not invent new opcodes. Assembly v1 accepts explicit primitive v6/v7/v8 and preserves this field. Historical schemas are accepted only through their named adapters; no profile is guessed.", "",
-        "Query the complete version-specific JSON with `hia catalog --schema hepta.hia.program.v8`. The catalog includes terminators, conditional effects, resource transitions, trap descriptions and exact scope limitations.", ""]
+        "Query the complete version-specific JSON with `hia catalog --schema hepta.hia.program.v8`. The catalog includes terminators, conditional effects, resource transitions, trap descriptions and exact scope limitations.", "",
+        "## Core JSON authoring", "",
+        "The catalog's `authoring.object_fields` describes the existing primitive document, function, typed value, block, instruction and branch-arm fields. `out` is an array of named typed values, not a list of type names. Entry block parameters repeat the exact function signature. Empty `args`, `out` and `attrs` fields remain explicit.", "",
+        "`authoring.example_core` is a complete program for the exact requested Core schema. `authoring.example_assembly` is present as text only for the existing v6/v7/v8 assembly targets and is null for v1-v5. These examples still require whole-program admission and the selected backend's separate checks.", "",
+        "The following v8 example corresponds to the sum example in `HIA_AGENT_ASSEMBLY.md`:", "", "```json",
+        json.dumps(opcode_catalog()["authoring"]["example_core"], indent=2), "```", ""]
     return "\n".join(rows)

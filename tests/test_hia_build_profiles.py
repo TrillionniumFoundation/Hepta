@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from contextlib import redirect_stderr, redirect_stdout
+from hashlib import sha256
 import io
 import json
 import os
@@ -13,9 +14,134 @@ from unittest.mock import patch
 
 from hepta.cli import _admit_program_input, agent_capabilities, hia_main
 from hepta.hia_core_api import BUILD_BACKENDS, build_core, build_profiles
-from hepta.hia_agent_assembly import render_assembly
+from hepta.hia_agent_assembly import assemble_program, render_assembly
+from hepta.hia_opcodes import opcode_catalog, render_opcode_reference
+from hepta.hia_program import verify_program
+from hepta.hia_schema import PRIMITIVE_PROFILES, SCHEMA_V8, schema_registry
 from hepta.hia_routes import route_inventory
 from hepta.object_symbols import inspect_object_symbols
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class AuthoringDiscoverySourceTests(unittest.TestCase):
+    """Public authoring data, without target emission or native execution."""
+
+    def setUp(self):
+        selected = {key: value for key, value in os.environ.items()
+                    if not key.startswith("HEPTA_HIA_")}
+        environment = patch.dict(os.environ, selected, clear=True)
+        environment.start()
+        self.addCleanup(environment.stop)
+
+    def test_exact_version_examples_keep_existing_assembly_scope(self):
+        for number, schema in enumerate(PRIMITIVE_PROFILES, 1):
+            with self.subTest(schema=schema):
+                catalog = opcode_catalog(schema)
+                authoring = catalog["authoring"]
+                core = authoring["example_core"]
+                self.assertEqual(core["schema"], schema)
+                checked = verify_program(core)
+                self.assertEqual(checked.as_dict(), core)
+                function = core["functions"][0]
+                block = function["blocks"][0]
+                self.assertEqual(set(block), set(authoring["object_fields"]["block"]["required"]))
+                self.assertEqual(block["params"], function["params"])
+                self.assertEqual(set(block["ops"][0]),
+                                 set(authoring["object_fields"]["instruction"]["required"]))
+                self.assertEqual(block["ops"][0]["out"], [{"name": "answer", "type": "u32"}])
+                self.assertEqual(authoring["object_fields"]["function"]["optional"],
+                                 ["return_loans"] if number == 8 else [])
+                self.assertEqual(authoring["assembly_supported"], number >= 6)
+                if number >= 6:
+                    self.assertEqual(assemble_program(authoring["example_assembly"]).sha256,
+                                     checked.sha256)
+                else:
+                    self.assertIsNone(authoring["example_assembly"])
+                self.assertFalse(catalog["safety_certificate"])
+
+    def test_existing_document_sum_and_core_example_are_the_same_program(self):
+        text = (ROOT / "docs/HIA_AGENT_ASSEMBLY.md").read_text()
+        assembly = text.split("```text\n", 1)[1].split("```", 1)[0]
+        core = json.loads(text.split("```json\n", 1)[1].split("```", 1)[0])
+        authoring = opcode_catalog(SCHEMA_V8)["authoring"]
+        self.assertEqual(assembly, authoring["example_assembly"])
+        self.assertEqual(core, authoring["example_core"])
+        self.assertEqual(assemble_program(assembly).sha256, verify_program(core).sha256)
+
+    def test_catalog_hash_registry_and_generated_outputs_include_authoring(self):
+        catalog = opcode_catalog()
+        self.assertEqual(schema_registry()["instruction_catalog"], catalog)
+        expected = catalog.pop("catalog_sha256")
+        raw = json.dumps(catalog, sort_keys=True, separators=(",", ":")).encode()
+        self.assertEqual(sha256(raw).hexdigest(), expected)
+        self.assertEqual(json.loads((ROOT / "docs/hia-opcode-catalog.v8.json").read_text()),
+                         json.loads(json.dumps(opcode_catalog())))
+        self.assertEqual((ROOT / "docs/HIA_OPCODE_REFERENCE.md").read_text(),
+                         render_opcode_reference())
+
+    def test_authoring_catalog_and_capabilities_are_detached(self):
+        catalog = opcode_catalog()
+        catalog["authoring"]["object_fields"]["block"]["required"].clear()
+        catalog["authoring"]["example_core"]["functions"][0]["params"][0]["type"] = "u64"
+        fresh = opcode_catalog()["authoring"]
+        self.assertEqual(fresh["object_fields"]["block"]["required"], ["id", "params", "ops", "term"])
+        self.assertEqual(fresh["example_core"]["functions"][0]["params"][0]["type"], "u32")
+        capabilities = agent_capabilities()
+        capabilities["authoring"]["catalog_command"].clear()
+        capabilities["authoring"]["documents"]["assembly_grammar"]["sha256"] = "0" * 64
+        fresh = agent_capabilities()["authoring"]
+        self.assertEqual(fresh["catalog_command"], ["hia", "catalog", "--schema", SCHEMA_V8])
+        self.assertNotEqual(fresh["documents"]["assembly_grammar"]["sha256"], "0" * 64)
+
+    def test_public_discovery_example_verifies_without_codegen(self):
+        def command(argv):
+            output, errors = io.StringIO(), io.StringIO()
+            with redirect_stdout(output), redirect_stderr(errors):
+                self.assertEqual(hia_main(argv), 0, errors.getvalue())
+            return json.loads(output.getvalue())
+        with patch("hepta.hia_program_native.emit_program_machine", side_effect=AssertionError("discovery emitted")), \
+             patch("subprocess.Popen", side_effect=AssertionError("discovery launched a process")):
+            capabilities = command(["capabilities"])
+            catalog = command(capabilities["authoring"]["catalog_command"][1:])
+            with tempfile.TemporaryDirectory(prefix="hia-authoring-example-") as folder:
+                source = Path(folder) / "sum.core.hepta"
+                source.write_text(json.dumps(catalog["authoring"]["example_core"]))
+                verified = command(["verify", str(source)])
+            self.assertTrue(verified["ok"])
+            self.assertFalse(capabilities["native_only_delivery_qualified"])
+            self.assertFalse(capabilities["production_activated"])
+
+    def test_document_locations_and_hashes_describe_actual_resources(self):
+        from hepta.hia_json_preflight_native import _source_resource_path
+        documents = agent_capabilities()["authoring"]["documents"]
+        self.assertEqual(set(documents), {"assembly_grammar", "core_language"})
+        for document in documents.values():
+            path = Path(document["path"])
+            self.assertTrue(path.is_absolute())
+            self.assertEqual(path, _source_resource_path(document["resource"]))
+            raw = path.read_bytes()
+            self.assertEqual(document["sha256"], sha256(raw).hexdigest())
+            self.assertEqual(document["byte_length"], len(raw))
+
+    def test_installed_document_resolution_keeps_existing_resource_boundary(self):
+        import hepta.hia_json_preflight_native as resources
+        names = ("HIA_AGENT_ASSEMBLY.md", "HIA_PROGRAM.md")
+        with tempfile.TemporaryDirectory(prefix="hia-authoring-resources-") as folder:
+            installed = Path(folder) / "installed"
+            docs = installed / "hepta/_data/docs"
+            docs.mkdir(parents=True)
+            for name in names:
+                (docs / name).write_bytes((ROOT / "docs" / name).read_bytes())
+            with patch.object(resources, "__file__", str(installed / "hepta/hia_json_preflight_native.py")):
+                described = agent_capabilities()["authoring"]["documents"]
+                self.assertEqual({Path(item["path"]) for item in described.values()},
+                                 {docs / name for name in names})
+                for item in described.values():
+                    self.assertEqual(item["sha256"], sha256(Path(item["path"]).read_bytes()).hexdigest())
+                (docs / "HIA_PROGRAM.md").unlink()
+                with self.assertRaises(FileNotFoundError):
+                    agent_capabilities()
 
 
 def portable_core():

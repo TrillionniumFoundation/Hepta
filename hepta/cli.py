@@ -16,6 +16,16 @@ HIA_BUILD_TARGETS = BUILD_TARGETS
 
 def agent_capabilities():
     """Describe the Core-only hosted entry, not whole native closure."""
+    from hashlib import sha256
+    from .hia_json_preflight_native import _source_resource_path
+    from .hia_schema import LATEST_CORE_SCHEMA
+    documents = {}
+    for name, resource in (("assembly_grammar", "docs/HIA_AGENT_ASSEMBLY.md"),
+                           ("core_language", "docs/HIA_PROGRAM.md")):
+        path = _source_resource_path(resource)
+        raw = path.read_bytes()
+        documents[name] = {"resource": resource, "path": str(path),
+                           "sha256": sha256(raw).hexdigest(), "byte_length": len(raw)}
     return {
         "schema": "hepta.hia.agent-entry.v1",
         "entry": "hia", "audience": "ai-agent", "language_core": "HIA",
@@ -23,6 +33,9 @@ def agent_capabilities():
         "high_level_hepta": "removed",
         "high_level_source_required": False,
         "inputs": ["standalone-hia-json", "explicit-hia-assembly"],
+        "authoring": {"core_schema": LATEST_CORE_SCHEMA,
+                      "catalog_command": ["hia", "catalog", "--schema", LATEST_CORE_SCHEMA],
+                      "documents": documents},
         "build": {"backend": "native", "kind": "object",
                   "target": BUILD_TARGETS[0], "fallback": False,
                   "target_choices": list(BUILD_TARGETS),
