@@ -65,6 +65,18 @@ separate sealed memfd on fd 0. Parent identity is checked around the parent
 death signal setup. The absolute monotonic deadline given to the owner
 includes time spent preparing its inputs.
 
+The front end binds a positive, visible parent PID, including PID 1 when a
+PID namespace's init process is its supervisor. Zero and values outside the
+signed Linux PID domain are refused. It sets PR_SET_PDEATHSIG(SIGTERM) and
+then reads the parent PID again; any change refuses the invocation. The
+front end itself must still have PID 2 or greater. The native owner receives
+that separate front-end PID, not the front end's parent PID.
+
+A PID value establishes identity, not independent proof of supervision.
+The launcher's existing process owner, cleanup and deadline obligations
+remain necessary. This admission does not remove the parent-death race
+check, change the child's exact-parent check, or extend the deadline.
+
 ## Source inventory and admission
 
 The CLI parses the captured cold report in HIA and converts its

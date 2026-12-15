@@ -196,7 +196,7 @@ def entry_start(s: readbuf, o: mutbuf, w: mutbuf, phase: u64, r: u64) -> u32:
         put(w, 2097152, r)
         return call(o, w, 2, 110, 0, 0, 0, 0, 0, 0, 0)
     if phase == 2:
-        if r < 2 or r > 2147483647:
+        if r < 1 or r > 2147483647:
             return finish(o, w, 65)
         put(w, 2097152 + 8, r)
         return call(o, w, 3, 157, 1, 15, 0, 0, 0, 0, 0)
