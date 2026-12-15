@@ -87,6 +87,12 @@ def root_path(index, name):
 ORIGINAL_QUALIFICATION_RECIPE_BYTES = 304864
 ORIGINAL_QUALIFICATION_RECIPE_SHA256 = "cb3ff5a00c0a282aa29d08b255e4f4c9f51d58d87dc7f7d97c880144d43ac7e0"
 SOURCE_FRAME_PROFILE = "current-source-length-frame-v1"
+QUALIFICATION_FACTORY_PROFILE = "current-word-factory-v1"
+QUALIFICATION_FACTORY_ROOT = 55
+QUALIFICATION_FACTORY_NAME = "qualification_factory"
+QUALIFICATION_FACTORY_BINDING = 268
+QUALIFICATION_FACTORY_PREDECESSOR_BYTES = 305632
+QUALIFICATION_FACTORY_PREDECESSOR_SHA256 = "da279547a6983a766c78b1df8d3ad11d2cd518b317bcf32a176873ce11d5c8d8"
 QUALIFICATION_HELPERS = (
     (53, "qualification_assembly", "assembly", 4),
     (54, "qualification_projector", "projector", 5),
@@ -168,7 +174,78 @@ def qualification_helper_recipe(raw):
 
 
 
-def normalize_bundle_recipe(path, *, source_phase_profile=None):
+def qualification_factory_predecessor(raw):
+    """Invert only the separately named factory and its one exact base binding.
+
+    The complete current 55-root predecessor remains pinned, including both
+    source-length relations and all sixty phases.  Original root 40 is retained.
+    """
+    if (type(raw) is not bytes or len(raw) < 256 or raw[:8] != b"HIAQBT01"):
+        raise ValueError("qualification factory recipe header")
+    roots, phases, bindings = struct.unpack_from("<3Q", raw, 16)
+    if (roots not in (55, 56) or phases != 60 or bindings != 907
+            or len(raw) != 256 + (roots + phases) * 384 + bindings * 288
+            or struct.unpack_from("<2Q", raw, 96) != (len(raw), len(raw))):
+        raise ValueError("qualification factory complete recipe extent")
+    if roots == 55:
+        previous = raw
+    else:
+        root_end = 256 + 55 * 384
+        added = raw[root_end:root_end + 384]
+        if added != qualification_helper_row(QUALIFICATION_FACTORY_ROOT,
+                                             QUALIFICATION_FACTORY_NAME):
+            raise ValueError("qualification factory root identity differs")
+        previous = bytearray(raw[:root_end] + raw[root_end + 384:])
+        struct.pack_into("<Q", previous, 16, 55)
+        struct.pack_into("<2Q", previous, 96, len(previous), len(previous))
+        at = 256 + (55 + 60) * 384 + QUALIFICATION_FACTORY_BINDING * 288
+        if (struct.unpack_from("<4Q", previous, at) != (0, 55, 0, 7)
+                or previous[at + 160:at + 167] != b"factory"):
+            raise ValueError("qualification factory base binding differs")
+        struct.pack_into("<Q", previous, at + 8, 40)
+        previous = bytes(previous)
+    if (len(previous) != QUALIFICATION_FACTORY_PREDECESSOR_BYTES
+            or sha256(previous).hexdigest() != QUALIFICATION_FACTORY_PREDECESSOR_SHA256):
+        raise ValueError("complete qualification factory predecessor differs")
+    return previous
+
+
+def qualification_factory_recipe(raw, *, profile):
+    """Select only the existing independently rebuilt LE word-store seed."""
+    if profile != QUALIFICATION_FACTORY_PROFILE:
+        raise ValueError("unknown qualification factory profile")
+    previous = qualification_factory_predecessor(raw)
+    root_end = 256 + 55 * 384
+    added = qualification_helper_row(QUALIFICATION_FACTORY_ROOT,
+                                     QUALIFICATION_FACTORY_NAME)
+    result = bytearray(previous[:root_end] + added + previous[root_end:])
+    struct.pack_into("<Q", result, 16, 56)
+    struct.pack_into("<2Q", result, 96, len(result), len(result))
+    start = 256 + (56 + 60) * 384
+    selected = []
+    for index in range(907):
+        at = start + index * 288
+        kind, role, source, size = struct.unpack_from("<4Q", result, at)
+        alias = bytes(result[at + 160:at + 160 + size])
+        if role == 40 or alias == b"factory":
+            if (index != QUALIFICATION_FACTORY_BINDING
+                    or (kind, role, source, size, alias) != (0, 40, 0, 7, b"factory")):
+                raise ValueError("qualification factory binding domain differs")
+            struct.pack_into("<Q", result, at + 8, QUALIFICATION_FACTORY_ROOT)
+            selected.append(index)
+    if selected != [QUALIFICATION_FACTORY_BINDING]:
+        raise ValueError("one complete base qualification factory is required")
+    result = bytes(result)
+    if qualification_factory_predecessor(result) != previous:
+        raise AssertionError("qualification factory extension lost original bytes")
+    return result
+
+
+def normalize_bundle_recipe(path, *, source_phase_profile=None, qualification_factory_profile=None):
+    if qualification_factory_profile is not None:
+        if (qualification_factory_profile != QUALIFICATION_FACTORY_PROFILE
+                or source_phase_profile != SOURCE_FRAME_PROFILE):
+            raise ValueError("unknown or incomplete qualification factory profile")
     if source_phase_profile is not None:
         if source_phase_profile != SOURCE_FRAME_PROFILE:
             raise ValueError("unknown source-frame recipe profile")
@@ -178,7 +255,8 @@ def normalize_bundle_recipe(path, *, source_phase_profile=None):
         if root / BUNDLE_RECIPE != path:
             raise ValueError("source-frame recipe path differs")
         before = path.read_bytes()
-        raw = source_frame_recipe(root, before, profile=source_phase_profile)
+        raw = source_frame_recipe(root, before, profile=source_phase_profile,
+                                  qualification_factory_profile=qualification_factory_profile)
         if raw != before:
             path.write_bytes(raw)
         return raw
@@ -459,7 +537,9 @@ class Stage:
         return image
 
 
-def stage_semantic(build):
+def stage_semantic(build, *, qualification_factory_profile=None):
+    if qualification_factory_profile not in (None, QUALIFICATION_FACTORY_PROFILE):
+        raise ValueError("unknown qualification factory profile")
     s = build.stage("semantic-roots").semantic_roots()
     p = s.p
     generic = s.wrap(s.flat("native_filter_packer", "v1"), "self-rebuild-generic-filter")
@@ -524,6 +604,9 @@ def stage_semantic(build):
         "derive-qualification-projector")
     s.publish_root(qualification_projector, 54, "qualification_projector")
     p.drop(*cached_offsets, cached_inner, *cached_front, qualification_projector_front)
+    if qualification_factory_profile is not None:
+        s.publish_root(s.seeds["word"], QUALIFICATION_FACTORY_ROOT,
+                       QUALIFICATION_FACTORY_NAME)
 
 
 def cold_sha(s):
@@ -786,11 +869,12 @@ def encode_metadata(root, result, sources, recipe_path=RECIPE):
             "recipe_bytes":len(recipe),"recipe_sha256":sha256(recipe).hexdigest()}
 
 
-def generate(root=ROOT, entry=True, *, source_phase_profile=None):
+def generate(root=ROOT, entry=True, *, source_phase_profile=None, qualification_factory_profile=None):
     root = Path(root)
-    recipe = normalize_bundle_recipe(root / BUNDLE_RECIPE, source_phase_profile=source_phase_profile)
+    recipe = normalize_bundle_recipe(root / BUNDLE_RECIPE, source_phase_profile=source_phase_profile,
+                                     qualification_factory_profile=qualification_factory_profile)
     build = Build(root)
-    stage_semantic(build)
+    stage_semantic(build, qualification_factory_profile=qualification_factory_profile)
     stage_orchestration(build, entry=entry)
     stage_tools(build)
     stage_vms(build)
@@ -805,13 +889,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--source",type=Path,default=ROOT)
     ap.add_argument("--source-phase-profile", choices=(SOURCE_FRAME_PROFILE,))
+    ap.add_argument("--qualification-factory-profile", choices=(QUALIFICATION_FACTORY_PROFILE,))
     ap.add_argument("--without-entry",action="store_true",
                     help="development component plans only; never a public build closure")
     ap.add_argument("--authority",type=Path,
                     help="final reviewed JSON path list; all listed files must actually exist")
     args = ap.parse_args()
     result = generate(args.source,entry=not args.without_entry,
-                      source_phase_profile=args.source_phase_profile)
+                      source_phase_profile=args.source_phase_profile,
+                      qualification_factory_profile=args.qualification_factory_profile)
     if args.authority:
         data = json.loads(args.authority.read_text())
         paths = data if isinstance(data,list) else data["paths"]

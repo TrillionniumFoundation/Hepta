@@ -13,7 +13,6 @@ from hashlib import sha256
 import json
 import mmap
 import os
-from pathlib import Path
 import resource
 import sys
 import time
@@ -22,8 +21,36 @@ MAX_BYTES = 1 << 20
 PACK_BYTES = 2 << 20
 
 
+
+def _io_path(value):
+    # The private caller resolves its four paths before writing the request.
+    # Use those exact ordinary POSIX strings without importing pathlib. Every
+    # other shape retains Path's type checks and lexical path normalization.
+    if (os.name == "posix" and type(value) is str and value.startswith("/")
+            and all(part and part != "." for part in value.split("/")[1:])):
+        return value
+    from pathlib import Path
+    return Path(value)
+
+
+def _read_text(path):
+    with open(_io_path(path), "r") as stream:
+        return stream.read()
+
+
+def _read_bytes(path):
+    with open(_io_path(path), "rb") as stream:
+        return stream.read()
+
+
+def _write_bytes(path, data):
+    path = _io_path(path)
+    view = memoryview(data)
+    with open(path, "wb") as stream:
+        return stream.write(view)
+
 def main():
-    request = json.loads(Path(sys.argv[1]).read_text())
+    request = json.loads(_read_text(sys.argv[1]))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     # Linux may still invoke a piped system crash handler with RLIMIT_CORE=0.
     # Deliberate UD2 witnesses must remain real SIGILL failures without spawning
@@ -38,8 +65,8 @@ def main():
     resource.setrlimit(resource.RLIMIT_STACK, (8 << 20, 8 << 20))
     resource.setrlimit(resource.RLIMIT_FSIZE, (16 << 20, 16 << 20))
     resource.setrlimit(resource.RLIMIT_NOFILE, (32, 32))
-    image = Path(request["image"]).read_bytes()
-    source = Path(request["source"]).read_bytes()
+    image = _read_bytes(request["image"])
+    source = _read_bytes(request["source"])
     assert sha256(image).hexdigest() == request["image_sha256"]
     assert sha256(source).hexdigest() == request["source_sha256"]
     pack_transport = request.get("transport") == "worker-section-pack-v1"
@@ -106,7 +133,7 @@ def main():
     if request.get("observe_trap_writes", False):
         shared_output.flush()
     else:
-        Path(request["output"]).write_bytes(output_bytes)
+        _write_bytes(request["output"], output_bytes)
     fields = {str(i): int.from_bytes(workspace_bytes[i:i + 8], "little")
               for i in (0, 8, 16, 24, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 224, 248, 1024)
               if workspace_size >= i + 8}

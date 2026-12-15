@@ -1146,6 +1146,153 @@ def disguised(x:u64) -> u64:
         self.assertFalse(result["all_input_correctness_or_performance_proved"])
 
 
+
+class DisposableChildIoSourceTests(unittest.TestCase):
+    """Exercise the real child's file helpers without executing its native main."""
+    @classmethod
+    def setUpClass(cls):
+        import types
+        path = Path(__file__).resolve().parents[1] / "tools/hia_selfhost_child.py"
+        cls.child = types.ModuleType("_hia_disposable_child_io_source_control")
+        cls.child.__file__ = str(path)
+        exec(compile(path.read_bytes(), str(path), "exec"), cls.child.__dict__)
+
+    @staticmethod
+    def observed(call):
+        try:
+            return ("returned", call())
+        except Exception as error:
+            return ("raised", type(error), str(error),
+                    getattr(error, "errno", None), getattr(error, "filename", None))
+
+    def test_private_request_paths_keep_exact_bytes_without_pathlib_import(self):
+        import builtins
+        import os
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            request_path = root / "request.json"
+            image, source, output = root / "image-λ.bin", root / "source.bin", root / "output.bin"
+            image_bytes, source_bytes = b"\x00\xff\r\nimage", b"\x80source\x00\r\n"
+            image.write_bytes(image_bytes); source.write_bytes(source_bytes)
+            output.write_bytes(b"old bytes must be truncated")
+            output.chmod(0o640)
+            request = {"format": "linked-selfhost", "image": str(image),
+                       "image_sha256": sha256(image_bytes).hexdigest(),
+                       "source": str(source), "source_sha256": sha256(source_bytes).hexdigest(),
+                       "output": str(output), "capacity": 8, "workspace_size": 0,
+                       "workspace_fill": 0}
+            raw = json.dumps(request, sort_keys=True) + "\n"
+            request_path.write_text(raw)
+            real_import = builtins.__import__
+            def importing(name, *args, **kwargs):
+                if name == "pathlib":
+                    raise AssertionError("resolved private paths imported pathlib")
+                return real_import(name, *args, **kwargs)
+            with patch.object(builtins, "__import__", side_effect=importing):
+                # No child main, executable mapping, process launch, or limit change.
+                text = self.child._read_text(str(request_path))
+                self.assertEqual(text, raw)
+                self.assertEqual(json.loads(text), request)
+                self.assertEqual(self.child._read_bytes(request["image"]), image_bytes)
+                self.assertEqual(self.child._read_bytes(request["source"]), source_bytes)
+                self.assertEqual(self.child._write_bytes(request["output"], b"\x00\xffnew"), 5)
+            self.assertEqual(output.read_bytes(), b"\x00\xffnew")
+            self.assertEqual(os.stat(output).st_mode & 0o777, 0o640)
+
+    def test_path_normalization_and_pathlike_inputs_keep_original_behavior(self):
+        import os
+        class Text(str):
+            pass
+        class PathLike:
+            def __init__(self, path):
+                self.path = path
+            def __fspath__(self):
+                return self.path
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            (root / "sub").mkdir()
+            target = root / "data.bin"
+            raw = b"\xff\x00path bytes"
+            target.write_bytes(raw)
+            values = (str(target), str(root) + "//data.bin",
+                      str(root) + "/./data.bin", str(root) + "/sub/../data.bin",
+                      str(target) + "/", str(target) + "/.",
+                      target, Text(str(target)), PathLike(str(target)))
+            for value in values:
+                with self.subTest(value=repr(value)):
+                    self.assertEqual(os.fspath(self.child._io_path(value)), str(Path(value)))
+                    self.assertEqual(self.observed(lambda: self.child._read_bytes(value)),
+                                     self.observed(lambda: Path(value).read_bytes()))
+                    target.write_bytes(raw)
+                    expected = self.observed(lambda: Path(value).write_bytes(b"replacement"))
+                    expected_bytes, expected_mode = target.read_bytes(), target.stat().st_mode
+                    target.write_bytes(raw)
+                    actual = self.observed(lambda: self.child._write_bytes(value, b"replacement"))
+                    self.assertEqual(actual, expected)
+                    self.assertEqual((target.read_bytes(), target.stat().st_mode),
+                                     (expected_bytes, expected_mode))
+
+    def test_invalid_path_types_are_rejected_before_opening_file_descriptors(self):
+        from unittest.mock import patch
+        class BadPathLike:
+            def __fspath__(self):
+                return 7
+        values = (None, True, 0, 7, 1.5, b"bytes-path", [], {}, BadPathLike())
+        for value in values:
+            with self.subTest(value=repr(value)):
+                expected_read = self.observed(lambda: Path(value).read_bytes())
+                expected_write = self.observed(lambda: Path(value).write_bytes(b"data"))
+                with patch("builtins.open", side_effect=AssertionError("invalid path reached open")):
+                    self.assertEqual(self.observed(lambda: self.child._read_bytes(value)),
+                                     expected_read)
+                    self.assertEqual(self.observed(lambda: self.child._write_bytes(value, b"data")),
+                                     expected_write)
+
+    def test_text_newlines_and_io_failures_match_path_methods(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            data = root / "text.json"
+            for raw in (b'{"value":"line\\ntext"}\r\n', "λ\r\ntext\rline\n".encode(),
+                        b"\xffinvalid UTF-8", b'{"invalid":}\n'):
+                with self.subTest(raw=raw):
+                    data.write_bytes(raw)
+                    self.assertEqual(self.observed(lambda: self.child._read_text(str(data))),
+                                     self.observed(lambda: data.read_text()))
+                    self.assertEqual(self.observed(lambda: json.loads(self.child._read_text(str(data)))),
+                                     self.observed(lambda: json.loads(data.read_text())))
+            for value in ("", root, str(root / "missing"), str(data / "child"), str(data) + "\x00"):
+                with self.subTest(path=repr(value)):
+                    self.assertEqual(self.observed(lambda: self.child._read_bytes(value)),
+                                     self.observed(lambda: Path(value).read_bytes()))
+
+    def test_write_payload_validation_modes_and_failure_order_match_path(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            target = root / "existing.bin"
+            for data in (b"", b"\x00\xff", bytearray(b"bytes"), memoryview(b"view"),
+                         "not binary", None, [1, 2]):
+                with self.subTest(data=repr(data)):
+                    target.write_bytes(b"retained preimage")
+                    target.chmod(0o640)
+                    expected = self.observed(lambda: target.write_bytes(data))
+                    expected_bytes, expected_mode = target.read_bytes(), target.stat().st_mode
+                    target.write_bytes(b"retained preimage")
+                    actual = self.observed(lambda: self.child._write_bytes(str(target), data))
+                    self.assertEqual(actual, expected)
+                    self.assertEqual((target.read_bytes(), target.stat().st_mode),
+                                     (expected_bytes, expected_mode))
+            for value in (None, str(root / "missing" / "file"), root):
+                # Invalid data must retain Path's ordering relative to path conversion/open.
+                self.assertEqual(self.observed(lambda: self.child._write_bytes(value, None)),
+                                 self.observed(lambda: Path(value).write_bytes(None)))
+            baseline, actual = root / "baseline-new", root / "actual-new"
+            self.assertEqual(baseline.write_bytes(b"created"),
+                             self.child._write_bytes(str(actual), b"created"))
+            self.assertEqual((actual.read_bytes(), actual.stat().st_mode),
+                             (baseline.read_bytes(), baseline.stat().st_mode))
+
+
 @unittest.skipUnless(NATIVE, "Linux x86-64 and GNU ld seed linker required")
 class SelfhostNativeTests(unittest.TestCase):
     @classmethod

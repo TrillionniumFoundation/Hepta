@@ -184,14 +184,14 @@ class ColdSourcePhasePlanTests(unittest.TestCase):
         recipe = (author.ROOT / BUNDLE_RECIPE).read_bytes()
         paths = [*phase_sources(recipe), BUNDLE_RECIPE, author.CATALOG, author.METADATA,
                  "examples/hia_bootstrap/bytesum.hepta", author.COMPILER_SOURCE,
-                 author.CORE_INPUTS]
+                 author.CORE_INPUTS, author.EXPORT_INPUTS]
         for name in paths:
             destination = root / name
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(author.ROOT / name, destination)
         return root
 
-    def test_regeneration_is_idempotent_and_preserves_other_58_catalog_entries(self):
+    def test_regeneration_is_idempotent_and_preserves_other_54_catalog_entries(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = self.fixture_root(temporary)
             before = json.loads((root / author.CATALOG).read_bytes())
@@ -203,7 +203,8 @@ class ColdSourcePhasePlanTests(unittest.TestCase):
             self.assertEqual(first, {name: (root / name).read_bytes() for name in first})
             after = json.loads((root / author.CATALOG).read_bytes())
             for left, right in zip(before, after):
-                if left["id"] not in self.new:
+                if left["id"] not in {*self.new, "reference-core", "reference-exports",
+                                      "modified-exports", "original-exports"}:
                     self.assertEqual(left, right)
                 else:
                     self.assertEqual({k: v for k, v in left.items() if k not in ("plan_sha256", "node_count")},
@@ -350,7 +351,7 @@ class ColdCoreSourceReferenceTests(unittest.TestCase):
             source = root / author.COMPILER_SOURCE
             original = source.read_bytes()
             source.write_bytes((root / "examples/hia_bootstrap/bytesum.hepta").read_bytes())
-            with self.assertRaisesRegex(ValueError, "source phase regeneration required.*reference-core"):
+            with self.assertRaisesRegex(ValueError, "actual compiler word helper is not unique"):
                 author.generate(root, check=True)
             self.assertEqual(before, {name: (root / name).read_bytes() for name in paths})
             generated = author.compose_reference_core(root)
@@ -391,12 +392,17 @@ class SourceFrameRecipeProfileTests(unittest.TestCase):
 
         root = Path(directory)
         recipe = (author.ROOT / build.BUNDLE_RECIPE).read_bytes()
+        if struct.unpack_from("<Q", recipe, 16)[0] == 56:
+            recipe = build.qualification_factory_predecessor(recipe)
         paths = [*build.phase_sources(recipe), build.BUNDLE_RECIPE,
                  author.CATALOG, author.METADATA]
         for name in paths:
             target = root / name
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(author.ROOT / name, target)
+            if name == build.BUNDLE_RECIPE:
+                target.write_bytes(recipe)
+            else:
+                shutil.copyfile(author.ROOT / name, target)
         return root
 
     def serialize(self, records):
@@ -455,6 +461,8 @@ class SourceFrameRecipeProfileTests(unittest.TestCase):
         from tools import generate_hia_cold_toolchain_build as build
 
         raw = (author.ROOT / build.BUNDLE_RECIPE).read_bytes()
+        if struct.unpack_from("<Q", raw, 16)[0] == 56:
+            raw = build.qualification_factory_predecessor(raw)
         previous = build.qualification_helper_recipe(author.source_frame_recipe_predecessor(raw))
         expected = bytearray(previous)
         roots = struct.unpack_from("<Q", previous, 16)[0]
@@ -567,6 +575,240 @@ class SourceFrameRecipeProfileTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 2)
                 self.assertIn(b"invalid choice", result.stderr)
                 self.assertNotIn(b"Traceback", result.stderr)
+
+
+class ColdExportsSourceLayoutTests(unittest.TestCase):
+    """Select current byte extents while preserving all three complete graphs."""
+
+    RETAINED = {
+        "reference-exports": (
+            1146904, 19310,
+            "3b00323bf6a9ce932fd94223f68725f89c28a5a426c2c42f9865a58667a98356"),
+        "modified-exports": (
+            493540, 3816,
+            "c14538188f94a5b6d984eee219359ba6b002543a8a220ab4082ccfb0d279b974"),
+        "original-exports": (
+            493540, 3816,
+            "c14538188f94a5b6d984eee219359ba6b002543a8a220ab4082ccfb0d279b974"),
+    }
+    # Retained plan fixture values only. Production derives every source extent
+    # from complete current helper bytes; it does not import these old lengths.
+    RETAINED_SOURCE_BYTES = (
+        2638, 2638, 2638, 2638, 2638, 2638, 2638, 2638,
+        2656, 2638, 2657, 2638, 2655, 2657,
+        2553, 2553, 2553, 2553, 2553, 2553, 2553, 2553,
+        2553, 2553, 2553, 2553, 2553, 2572,
+    )
+
+    @classmethod
+    def setUpClass(cls):
+        cls.source = (author.ROOT / author.COMPILER_SOURCE).read_bytes()
+        cls.layout, cls.total = author.word_bundle_layout(cls.source)
+        cls.current = author.compose_exports(author.ROOT)
+        cursor = 48
+        cls.retained_layout = []
+        if len(cls.layout) != len(cls.RETAINED_SOURCE_BYTES):
+            raise AssertionError("complete original 28-case layout required")
+        for row, size in zip(cls.layout, cls.RETAINED_SOURCE_BYTES):
+            cls.retained_layout.append(
+                {**row, "source_bytes": size, "record_offset": cursor})
+            cursor += 24 + size + 2 * row["size"]
+        cls.retained_total = cursor
+        with patch.object(author, "word_bundle_layout",
+                          return_value=(cls.retained_layout, cursor)):
+            cls.retained = author.compose_exports(author.ROOT)
+
+    def test_complete_original_three_plans_are_reproduced_without_execution(self):
+        self.assertEqual(set(self.current), set(self.RETAINED))
+        self.assertEqual(self.retained_total, 73854)
+        for name, plan in self.retained.items():
+            raw = plan.pack()
+            with self.subTest(phase=name):
+                self.assertEqual((len(raw), len(plan.nodes), sha256(raw).hexdigest()),
+                                 self.RETAINED[name])
+        self.assertEqual(self.retained["modified-exports"].pack(),
+                         self.retained["original-exports"].pack())
+        self.assertEqual(self.current["modified-exports"].pack(),
+                         self.current["original-exports"].pack())
+
+    def test_all_current_graph_differences_are_only_source_layout_arguments(self):
+        for name in self.RETAINED:
+            old, current = nodes(self.retained[name]), nodes(self.current[name])
+            self.assertEqual(len(old), len(current))
+            expected = {}
+            if name == "reference-exports":
+                by_name = {row["name"]: row for row in self.layout}
+                seen = set()
+                for row in old:
+                    label = row["label"]
+                    if label.endswith(":actual-source-bound-bundle-extent"):
+                        case = label.split(":")[0]
+                        if case not in seen:
+                            self.assertEqual(row["operation"], 7)
+                            expected[row["index"]] = (
+                                *row["args"][:3], by_name[case]["source_bytes"],
+                                row["args"][4])
+                            seen.add(case)
+                self.assertEqual(seen, set(by_name))
+            else:
+                # Existing import_reference_bundle: full header, digest
+                # comparison, then 28 complete records of three words/slices.
+                self.assertEqual(old[10]["operation"], 7)
+                expected[10] = (*old[10]["args"][:3], self.total, old[10]["args"][4])
+                for index, meta in enumerate(self.layout):
+                    start = 16 + index * 6
+                    at, size, source_bytes = (
+                        meta["record_offset"], meta["size"], meta["source_bytes"])
+                    for offset, value in enumerate((source_bytes, size, size)):
+                        row = old[start + offset]
+                        self.assertEqual(row["operation"], 7)
+                        expected[start + offset] = (
+                            row["args"][0], at + offset * 8, 8, value, row["args"][4])
+                    for offset, (position, length) in enumerate((
+                            (at + 24, source_bytes),
+                            (at + 24 + source_bytes, size),
+                            (at + 24 + source_bytes + size, size)), start=3):
+                        row = old[start + offset]
+                        self.assertEqual(row["operation"], 3)
+                        expected[start + offset] = (row["args"][0], position, length)
+                self.assertEqual(old[184]["operation"], 11)
+                self.assertEqual(old[184]["args"], (7,))
+            changed = []
+            for index, (before, after) in enumerate(zip(old, current)):
+                self.assertEqual({k: v for k, v in before.items() if k != "args"},
+                                 {k: v for k, v in after.items() if k != "args"})
+                self.assertEqual(after["args"], expected.get(index, before["args"]))
+                if before != after:
+                    changed.append(index)
+            self.assertTrue(changed)
+            self.assertEqual(
+                [(row["args"], row["data"], row["label"])
+                 for row in old if row["operation"] == 5],
+                [(row["args"], row["data"], row["label"])
+                 for row in current if row["operation"] == 5])
+        reference = nodes(self.current["reference-exports"])
+        publications = [row["data"] for row in reference if row["operation"] == 12]
+        self.assertEqual(publications, [
+            b"reference-scalar.bin", b"reference-allocator.bin",
+            b"reference-dense.bin", b"reference-reordered.bin", b"word-reference.bin"])
+        for name in ("modified-exports", "original-exports"):
+            self.assertEqual(sum(row["label"] == "exports:same-round-actual-compiler-source"
+                                 for row in nodes(self.current[name])), 1)
+
+    def source_fixture(self, directory):
+        root = Path(directory)
+        for path in (author.COMPILER_SOURCE, author.EXPORT_INPUTS):
+            target = root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes((author.ROOT / path).read_bytes())
+        return root
+
+    def test_complete_current_helper_bytes_drive_all_layouts_without_a_cache(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.source_fixture(directory)
+            path = root / author.COMPILER_SOURCE
+            first_end = self.source.index(
+                b"\nend\n", self.source.index(b"\nfn f36("))
+            changed = self.source[:first_end] + b"\n" + self.source[first_end:]
+            self.assertEqual(author.compiler_structure(changed),
+                             author.compiler_structure(self.source))
+            path.write_bytes(changed)
+            layout, total = author.word_bundle_layout(changed)
+            self.assertEqual(total, self.total + 28)
+            for index, (old, current) in enumerate(zip(self.layout, layout)):
+                self.assertEqual(current, {
+                    **old, "source_bytes": old["source_bytes"] + 1,
+                    "record_offset": old["record_offset"] + index})
+            produced = author.compose_exports(root)
+            for name in self.current:
+                self.assertNotEqual(produced[name].pack(), self.current[name].pack())
+            path.write_bytes(self.source)
+            repeated = author.compose_exports(root)
+            self.assertEqual({name: plan.pack() for name, plan in repeated.items()},
+                             {name: plan.pack() for name, plan in self.current.items()})
+
+    def test_unreviewed_inputs_and_missing_or_ambiguous_helpers_are_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = self.source_fixture(directory)
+            inputs = root / author.EXPORT_INPUTS
+            raw = inputs.read_bytes()
+            for changed in (raw + b"\n", b'{"programs":[],"refusals":[]}'):
+                inputs.write_bytes(changed)
+                with self.subTest(input_sha256=sha256(changed).hexdigest()), \
+                        self.assertRaisesRegex(ValueError, "complete retained exports inputs"):
+                    author.compose_exports(root)
+                self.assertEqual(inputs.read_bytes(), changed)
+            inputs.write_bytes(raw)
+            source = root / author.COMPILER_SOURCE
+            start = self.source.index(b"\nfn f36(") + 1
+            end = self.source.index(b"\nend\n", start) + 5
+            for changed in (
+                    self.source.replace(b"\nfn f36(", b"\nfn absent36(", 1),
+                    self.source + b"\n" + self.source[start:end]):
+                source.write_bytes(changed)
+                with self.subTest(source_sha256=sha256(changed).hexdigest()), \
+                        self.assertRaisesRegex(ValueError, "word helper is not unique"):
+                    author.compose_exports(root)
+                self.assertEqual(source.read_bytes(), changed)
+
+    def test_normal_check_refuses_stale_plans_without_writes_then_regenerates(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = ColdSourcePhasePlanTests.fixture_root(self, directory)
+            catalog = json.loads((root / author.CATALOG).read_bytes())
+            metadata = json.loads((root / author.METADATA).read_bytes())
+            for name, plan in self.retained.items():
+                raw = plan.pack()
+                (root / (author.PLANS + name + ".hiacases")).write_bytes(raw)
+                (root / (author.PLANS + name + ".json")).write_text(
+                    json.dumps(plan.describe(), separators=(",", ":")) + "\n")
+                next(row for row in catalog if row["id"] == name).update(author.plan_pin(raw))
+            metadata["native_cold_qualification"]["phase_plan_catalog"] = catalog
+            (root / author.CATALOG).write_text(json.dumps(catalog))
+            (root / author.METADATA).write_text(json.dumps(metadata))
+            before = {str(path.relative_to(root)): path.read_bytes()
+                      for path in root.rglob("*") if path.is_file()}
+            with self.assertRaisesRegex(ValueError, "source phase regeneration required.*reference-exports"):
+                author.generate(root, check=True)
+            self.assertEqual(before, {str(path.relative_to(root)): path.read_bytes()
+                                      for path in root.rglob("*") if path.is_file()})
+            result = author.generate(root)
+            self.assertEqual(set(result["plans"]), {
+                author.PLANS + name + ".hiacases" for name in (
+                    "base", "reference-names", "reference-core",
+                    "reference-exports", "modified-exports", "original-exports")})
+            self.assertFalse(result["whole_cold_qualified"])
+            self.assertEqual(author.generate(root, check=True)["changed"], [])
+            after = json.loads((root / author.CATALOG).read_bytes())
+            for old, new in zip(catalog, after):
+                if old["id"] not in self.RETAINED:
+                    self.assertEqual(old, new)
+                else:
+                    self.assertEqual({k: v for k, v in old.items()
+                                      if k not in ("plan_sha256", "node_count")},
+                                     {k: v for k, v in new.items()
+                                      if k not in ("plan_sha256", "node_count")})
+            for name, plan in self.current.items():
+                self.assertEqual((root / (author.PLANS + name + ".hiacases")).read_bytes(),
+                                 plan.pack())
+
+    def test_complete_inventory_and_new_development_dependencies_are_declared(self):
+        from tools.hia_selfhost_contract import SOURCE_FILES
+
+        inputs = author.exports_inputs(author.ROOT)
+        self.assertEqual(set(inputs), {"programs", "refusals"})
+        self.assertEqual([row["name"] for row in inputs["programs"]],
+                         ["scalar", "allocator", "dense", "reordered"])
+        self.assertEqual([len(row["calls"]) for row in inputs["programs"]], [74, 5, 128, 74])
+        self.assertEqual(len(inputs["refusals"]), 27)
+        self.assertEqual(len(self.layout), 28)
+        manifest = (author.ROOT / "MANIFEST.in").read_text().splitlines()
+        for name in (
+                author.EXPORT_INPUTS,
+                "tools/generate_hia_cold_exports_plan.py",
+                "tools/generate_hia_cold_export_word_source.py"):
+            with self.subTest(path=name):
+                self.assertIn(name, SOURCE_FILES)
+                self.assertIn("include " + name, manifest)
 
 
 if __name__ == "__main__":

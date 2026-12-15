@@ -22,6 +22,8 @@ from tools.hia_cold_qualification_names_plan import reference_names
 from tools.hia_cold_qualification_reference_plan import reference_core
 from tools.hia_cold_qualification_plan_parts import call, mutation_frame
 from tools.generate_hia_cold_observer_plan import qualify_observer_builds
+from tools.generate_hia_cold_exports_plan import (
+    word_bundle_layout, publish_reference_bundle, qualify_exports_from_bundle)
 
 PLANS = "examples/hia_bootstrap/cold_plans/"
 CATALOG = "docs/HIA_COLD_PLAN_CATALOG.json"
@@ -29,6 +31,8 @@ METADATA = "docs/HIA_NATIVE_SELFHOST_METADATA.json"
 CORE_INPUTS = "docs/HIA_COLD_CORE_CLI_REFERENCE_CASES.json"
 CORE_INPUTS_PIN = (2696265, "792cbbdf92f6c18ab9e7c94c6ca03467367507cb2292d9e56990c04293ef6516")
 COMPILER_SOURCE = "examples/hia_bootstrap/selfhost.hepta"
+EXPORT_INPUTS = "examples/hia_bootstrap/cold_exports_cases.json"
+EXPORT_INPUTS_PIN = (248613, "6f0ef4d90bb6183e550b8f004e431707a1cd0ce3de2cc45aa609acdb1a330df9")
 
 SOURCE_FRAME_PREDECESSORS = {
     "reference-names": (4, 1184703, 8220,
@@ -221,19 +225,26 @@ def source_frame_recipe_predecessor(raw):
     return bytes(previous)
 
 
-def source_frame_recipe(root, raw, *, profile):
+def source_frame_recipe(root, raw, *, profile, qualification_factory_profile=None):
     """Bind a named two-field successor to all sixty actual source plans."""
     from tools.generate_hia_cold_toolchain_build import (
-        SOURCE_FRAME_PROFILE, BUNDLE_RECIPE, phase_sources, qualification_helper_recipe)
+        SOURCE_FRAME_PROFILE, BUNDLE_RECIPE, phase_sources, qualification_helper_recipe,
+        QUALIFICATION_FACTORY_PROFILE, qualification_factory_predecessor,
+        qualification_factory_recipe)
     from tools.generate_hia_cold_report_admit import validate_catalog
     from tools.hia_native_worker_source_authority import _object
 
     if profile != SOURCE_FRAME_PROFILE:
         raise ValueError("unknown source-frame recipe profile")
+    physical_recipe = raw
+    if qualification_factory_profile is not None:
+        if qualification_factory_profile != QUALIFICATION_FACTORY_PROFILE:
+            raise ValueError("unknown qualification factory profile")
+        raw = qualification_factory_predecessor(raw)
     previous = source_frame_recipe_predecessor(raw)
     result = bytearray(qualification_helper_recipe(previous))
     root = Path(root)
-    captured = {BUNDLE_RECIPE: raw}
+    captured = {BUNDLE_RECIPE: physical_recipe}
     for path in (CATALOG, METADATA):
         captured[path] = (root / path).read_bytes()
     catalog = validate_catalog(json.loads(captured[CATALOG], object_pairs_hook=_object))
@@ -271,6 +282,8 @@ def source_frame_recipe(root, raw, *, profile):
     for path, actual in captured.items():
         if (root / path).read_bytes() != actual:
             raise ValueError("source-frame captured input changed: " + path)
+    if qualification_factory_profile is not None:
+        return qualification_factory_recipe(bytes(result), profile=qualification_factory_profile)
     return bytes(result)
 
 
@@ -400,6 +413,44 @@ def compose_reference_core(root):
     return plan
 
 
+def exports_inputs(root):
+    """Keep the complete four programs, 281 calls and 27 refusals unchanged."""
+    from tools.hia_native_worker_source_authority import _object
+
+    raw = (Path(root) / EXPORT_INPUTS).read_bytes()
+    if (len(raw), sha256(raw).hexdigest()) != EXPORT_INPUTS_PIN:
+        raise ValueError("complete retained exports inputs changed")
+    return json.loads(raw, object_pairs_hook=_object)
+
+
+def compose_exports(root):
+    """Reproduce all three original exports graphs from one current source.
+
+    Only static source extents and the resulting bundle offsets are authored
+    here.  The retained composers still produce the complete independent VM
+    references and exercise both actual compiler generations during cold replay.
+    """
+    root = Path(root)
+    inputs = exports_inputs(root)
+    source = (root / COMPILER_SOURCE).read_bytes()
+    layout, total = word_bundle_layout(source)
+    plan = Plan()
+    handles = Imports(plan)
+    publish_reference_bundle(plan, handles, inputs["programs"],
+                             handles["actual_compiler_source"], layout)
+    plans = {"reference-exports": plan}
+    for label in ("modified", "original"):
+        plan = Plan()
+        handles = Imports(plan)
+        compiler = handles["compiler"]
+        source_handle = handles["actual_compiler_source"]
+        qualify_exports_from_bundle(
+            plan, handles, compiler, source_handle, inputs["programs"],
+            inputs["refusals"], layout, total, label=label)
+        plans[label + "-exports"] = plan
+    return plans
+
+
 def plan_pin(raw):
     if (len(raw) < 32 or raw[:8] != b"HIAQPL01"
             or struct.unpack_from("<2Q", raw, 16) != (0, 0)):
@@ -413,8 +464,8 @@ def plan_pin(raw):
 def source_outputs(root):
     """Validate the complete existing catalog before changing a source phase.
 
-    Only the three named plans and their exact catalog/metadata entries are
-    regenerated.  The remaining 57 source plans must retain their original
+    Only the six named plans and their exact catalog/metadata entries are
+    regenerated.  The remaining 54 source plans must retain their original
     hashes and node counts; the normal native admission checks are unchanged.
     """
     from tools.generate_hia_cold_report_admit import validate_catalog
@@ -443,6 +494,7 @@ def source_outputs(root):
 
     plans = {"base": compose_base(root), "reference-names": compose_names(),
              "reference-core": compose_reference_core(root)}
+    plans.update(compose_exports(root))
     outputs = {}
     updated = deepcopy(catalog)
     for name, plan in plans.items():

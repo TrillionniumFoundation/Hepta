@@ -26,7 +26,10 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--ndu-profile", choices=("current-composition-ndu-v1",))
     parser.add_argument("--source-phase-profile", choices=("current-source-length-frame-v1",))
+    parser.add_argument("--qualification-factory-profile", choices=("current-word-factory-v1",))
     args = parser.parse_args()
+    if args.qualification_factory_profile is not None and args.source_phase_profile != "current-source-length-frame-v1":
+        parser.error("qualification factory profile requires the explicit current source-phase profile")
     source = args.source.resolve(strict=True)
     if source != Path(__file__).resolve().parents[1]:
         raise ValueError("preparation must run from the selected source directory")
@@ -56,6 +59,8 @@ def main():
         report["ndu_construction_profile"] = args.ndu_profile
     if args.source_phase_profile is not None:
         report["source_phase_recipe_profile"] = args.source_phase_profile
+    if args.qualification_factory_profile is not None:
+        report["qualification_factory_profile"] = args.qualification_factory_profile
     def save():
         (output / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     def invoke(label, command, raw=None, timeout=120, child_env=None):
@@ -122,7 +127,8 @@ def main():
             plan_output_names.add(BUNDLE_RECIPE)
         first_plan_outputs = None
         for repetition in range(2):
-            pre = generate(source, source_phase_profile=args.source_phase_profile)
+            pre = generate(source, source_phase_profile=args.source_phase_profile,
+                           qualification_factory_profile=args.qualification_factory_profile)
             post = build_plans(source)
             assert len(pre["stages"]) == 7 and len(post["stages"]) == 1
             assert pre["maximum_stage_imports"] <= 64 and post["maximum_stage_imports"] <= 64
