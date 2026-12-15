@@ -28,9 +28,19 @@ ROOT = Path(__file__).resolve().parents[1]
 class CurrentCompositionNduSourceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.previous_raw = (ROOT / candidate.RANK).read_bytes()
+        # The development constructor consumes the complete retained v99 input.
+        # The live RANK path now contains its separately observed successor.
+        cls.previous_raw = (ROOT / "docs/hia_current_composition_ndu_evidence/predecessor-contract.json").read_bytes()
+        if candidate.pin(cls.previous_raw) != candidate.PREVIOUS:
+            raise AssertionError("complete retained v99 fixture differs")
         cls.previous = json.loads(cls.previous_raw)
         cls.sources = {name: (ROOT / name).read_bytes() for name in cls.previous["source_files"]}
+
+    def test_retained_v99_reader_rejects_actual_current_declaration(self):
+        actual = (ROOT / candidate.RANK).read_bytes()
+        self.assertNotEqual(actual, self.previous_raw)
+        with self.assertRaisesRegex(ValueError, "complete retained v99 contract differs"):
+            candidate.source_declaration(actual, self.sources)
 
     def test_complete_physical_three_source_declaration_and_full_inverse(self):
         before = candidate.canonical(self.previous)
