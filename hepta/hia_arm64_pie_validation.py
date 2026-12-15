@@ -134,8 +134,9 @@ def _validate(source, object_bytes, final_bytes, target, profile, budget, query_
         if type(budget.timeout_ms) is not int or budget.timeout_ms != 15000:
             raise Arm64PieImageUnsupported("this finite PIE profile requires the original 15000 ms total budget")
         if query_directory is not None:
-            directory = Path(query_directory)
-            directory.mkdir(parents=False, exist_ok=False)
+            candidate = Path(query_directory)
+            candidate.mkdir(parents=False, exist_ok=False)
+            directory = candidate
             progress()
         result["checker_before"] = _checker_identity(budget)
         checked, function, _ = object_validation._core(source, budget)

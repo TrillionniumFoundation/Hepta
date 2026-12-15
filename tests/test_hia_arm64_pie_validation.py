@@ -245,6 +245,22 @@ class Arm64PieSourceTests(unittest.TestCase):
 
     def test_late_source_drift_and_diagnostic_publication_fail_closed(self):
         control = self.control_report()
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp) / "existing-proof"
+            directory.mkdir()
+            (directory / "validation.json").write_bytes(b"original validation sentinel\n")
+            (directory / "other-original.bin").write_bytes(b"other retained evidence\x00")
+            before = {p.name: p.read_bytes() for p in directory.iterdir()}
+            with patch.object(validation, "_checker_identity", side_effect=AssertionError("no checker")) as checker, \
+                    patch.object(original, "_validate", side_effect=AssertionError("no solver")) as invoke:
+                existing = self.validate(directory=directory)
+            self.assertFalse(existing["ok"])
+            self.assertEqual(existing["claims"], {})
+            self.assertEqual(existing["error"]["type"], "FileExistsError")
+            self.assertNotIn("publication_error", existing)
+            self.assertEqual({p.name: p.read_bytes() for p in directory.iterdir()}, before)
+            checker.assert_not_called()
+            invoke.assert_not_called()
         with patch.object(validation, "_checker_identity", side_effect=[{"control": 1}, {"control": 2}]), \
                 patch.object(original, "_validate", return_value=control):
             changed = self.validate()
