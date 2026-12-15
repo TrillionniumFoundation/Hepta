@@ -23,3 +23,7 @@ The source map and physical map were equal before and after the original cold bu
 future-upload-fix contains the original uploader and a one-line candidate adding include-hidden-files: true. That candidate has not been executed and was not pushed to the completed cold branch. The Runtime audited workflow already has this setting.
 
 The original native result, stdout/stderr, owner/request, complete phase index, official job log, complete readback, original runner sources and fresh terminal metadata are retained here. Metadata obtained through normalized connector responses is named JOB-LIST.json and ARTIFACT-LIST.json. No cold execution was repeated to recover or publish this evidence.
+
+## Independent public-chunk readback
+
+A later local reader independently fetched all four published Git chunks and verified the full original ZIP hash, Git identity, all 2,002 member CRCs and the unchanged three omissions in 18.360587021001265 seconds. This readback used an in-memory ZIP buffer and executed no native code. An earlier local copy attempt stopped with ENOSPC after verifying two chunks; its original HOLD report and reader remain preserved under readback/public-git. The execution host was subsequently replaced, so the old disposable partial cache was absent. No native attempt was repeated for either data readback.
