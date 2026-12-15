@@ -153,7 +153,7 @@ def build_references(directory, manifest, filenames, workers, *, profile=CLASSIC
         raise ValueError("reference source manifest changed before B0")
     for family, filename in {**filenames, "core": "independent-core-reference.json"}.items():
         with (directory / filename).open("x") as stream:
-            json.dump(references[family], stream, sort_keys=True, indent=2)
+            stream.write(json.dumps(references[family], sort_keys=True, separators=(",", ":")))
             stream.write("\n")
     return references, [receipt for family, result, receipt in observations]
 
@@ -166,7 +166,7 @@ def main():
     args = parser.parse_args()
     result = produce(args.family, args.profile)
     with args.output.open("x") as stream:
-        json.dump(result, stream, sort_keys=True, indent=2)
+        stream.write(json.dumps(result, sort_keys=True, separators=(",", ":")))
         stream.write("\n")
 
 

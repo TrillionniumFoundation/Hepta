@@ -360,14 +360,19 @@ def advise_macro(raw, *, bridge=None, timeout_ns=1_000_000_000,
                 "native_identity_validated_here": False,
                 "scope": "caller stopping predicate; no alternative admission or NDU evaluation",
             }
-        if remaining <= 0:
+        # Rows and their hashes also consume this invocation's allowance. The
+        # request is a decision snapshot; re-observe time before native dispatch.
+        dispatch_remaining = remaining
+        if remaining > 0 and not (skip_dominated_native and not competitive):
+            dispatch_remaining = data["budget"]["wall_ns"] - totals["observed_wall_ns"] - (time.perf_counter_ns() - started)
+        if dispatch_remaining <= 0:
             result["reason"] = "budget_exhausted_before_native"
         elif skip_dominated_native and not competitive:
             result.update(status="ADVISORY", reason="caller_no_feasible_strict_improvement")
         else:
             try:
                 response, identity = _native_rank(bridge, request,
-                    timeout_s=min(timeout_ns, remaining) / 1_000_000_000)
+                    timeout_s=min(timeout_ns, dispatch_remaining) / 1_000_000_000)
                 result.update(native_response=response, native_identity=identity,
                               native_ndu_evaluated=True)
                 selection = resolve_scalar_selection(request, response)

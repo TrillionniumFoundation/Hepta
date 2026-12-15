@@ -483,6 +483,123 @@ def disguised(x:u64) -> u64:
             with self.subTest(change=change), self.assertRaises(ValueError):
                 validate_envelope(changed, "signed", "pinned-source")
 
+    def test_reference_writers_keep_complete_payload_and_fresh_identity(self):
+        from math import copysign
+        from unittest import mock
+        from tools import hia_selfhost_references as refs
+        from tools.qualify_hia_selfhost import PHASE_REFERENCE_FILES, _read_phase_inputs
+        manifest = {"source.py": "a" * 64}
+        identity = refs.digest(manifest)
+        payload = {"cases": [{"id": "full-value", "values": [0, -1, (1 << 64) - 1],
+                              "expected_hex": "00ff"}],
+                   "text": "\u03bb\u2028\ud800\\\"\n", "numbers": [0.0, -0.0, 1.25],
+                   "nested": {"null": None, "accepted": True, "claims": False}}
+        envelope = {"schema": refs.SCHEMA, "family": "signed", "before_B0": True,
+                    "source_manifest_sha256": identity, "worker_pid": 123,
+                    "reference": payload, "reference_sha256": refs.digest(payload)}
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary).resolve()
+            output = directory / "reference-signed.worker.json"
+            argv = ["hia_selfhost_references.py", "--family", "signed", "--output", str(output)]
+            with mock.patch.object(refs.sys, "argv", argv), \
+                    mock.patch.object(refs, "produce", return_value=deepcopy(envelope)) as produce:
+                refs.main()
+            produce.assert_called_once_with("signed", refs.CLASSIC)
+            raw = output.read_bytes()
+            parsed = json.loads(raw)
+            self.assertEqual(parsed, envelope)
+            self.assertEqual(copysign(1.0, parsed["reference"]["numbers"][1]), -1.0)
+            self.assertEqual(raw.count(b"\n"), 1)
+            self.assertLess(len(raw), len((json.dumps(envelope, sort_keys=True, indent=2) + "\n").encode()))
+            with mock.patch.object(refs.subprocess, "Popen") as start:
+                child = start.return_value.__enter__.return_value
+                child.pid = 123
+                child.wait.return_value = 0
+                family, value, receipt = refs._run(directory, "signed", identity)
+            self.assertEqual((family, value), ("signed", payload))
+            self.assertEqual(receipt["worker_pid"], 123)
+            self.assertEqual(receipt["source_manifest_sha256"], identity)
+            self.assertEqual(receipt["reference_sha256"], refs.digest(payload))
+            self.assertEqual(receipt["report_sha256"], sha256(raw).hexdigest())
+            self.assertEqual(start.call_args.args[0][1:4], ["-I", "-S", "-B"])
+            tampered = deepcopy(parsed)
+            tampered["reference"]["cases"][0]["values"][-1] -= 1
+            with self.assertRaises(ValueError):
+                refs.validate_envelope(tampered, "signed", identity)
+
+            from tools import hia_selfhost_keyword_names as keyword_names
+            ordinary = {"cases": payload["cases"], "refusals": [],
+                        "equal_hash_control": {"names": ["aaB", "aba"], "hash": 123}}
+            ordinary_raw = (json.dumps(ordinary, sort_keys=True, indent=2) + "\n").encode()
+            component = {"schema": keyword_names.REFERENCE_SCHEMA, "before_B1": True,
+                         "ordinary": keyword_names.ordinary_reference(ordinary),
+                         "ordinary_reference_sha256": sha256(ordinary_raw).hexdigest(),
+                         "components": {"original": {}, "modified": {}}}
+            oracle = {"schema": keyword_names.ORACLE_SCHEMA, "before_B1": True,
+                      "ordinary_reference": ordinary, "component_reference": component}
+            keyword = {**envelope, "schema": refs.KEYWORD_SCHEMA, "profile": refs.KEYWORD_MODULES,
+                       "family": "names", "reference": oracle, "reference_sha256": refs.digest(oracle)}
+            keyword_output = directory / "reference-names.worker.json"
+            argv = ["hia_selfhost_references.py", "--family", "names", "--profile",
+                    refs.KEYWORD_MODULES, "--output", str(keyword_output)]
+            with mock.patch.object(refs.sys, "argv", argv), \
+                    mock.patch.object(refs, "produce", return_value=deepcopy(keyword)):
+                refs.main()
+            with mock.patch.object(refs.subprocess, "Popen") as start:
+                child = start.return_value.__enter__.return_value
+                child.pid = 123
+                child.wait.return_value = 0
+                family, value, receipt = refs._run(directory, "names", identity, refs.KEYWORD_MODULES)
+            self.assertEqual((family, value), ("names", oracle))
+            self.assertEqual(receipt["profile"], refs.KEYWORD_MODULES)
+            ordinary_path, component_path = directory / "ordinary.json", directory / "component.json"
+            self.assertEqual(keyword_names.materialize_reference(value, ordinary_path, component_path),
+                             component)
+            self.assertEqual(ordinary_path.read_bytes(), ordinary_raw)
+            self.assertEqual(json.loads(component_path.read_bytes()), component)
+            self.assertEqual(sha256(ordinary_path.read_bytes()).hexdigest(),
+                             component["ordinary_reference_sha256"])
+
+            filenames = dict(PHASE_REFERENCE_FILES)
+            reference_directory = directory / "references"
+            reference_directory.mkdir()
+            def finish(folder, family, source_identity, profile=refs.CLASSIC):
+                self.assertEqual(source_identity, identity)
+                self.assertEqual(profile, refs.CLASSIC)
+                value = {"family": family, "payload": deepcopy(payload)}
+                return family, value, {"family": family, "reference_sha256": refs.digest(value)}
+            with mock.patch.object(refs, "_run", side_effect=finish) as run, \
+                    mock.patch.object(refs, "snapshot", return_value=manifest), \
+                    mock.patch.object(refs, "ThreadPoolExecutor", wraps=refs.ThreadPoolExecutor) as pool, \
+                    mock.patch.object(refs.subprocess, "Popen", side_effect=AssertionError("no process in Source control")):
+                values, receipts = refs.build_references(reference_directory, manifest, filenames, 2)
+            pool.assert_called_once_with(max_workers=2)
+            self.assertEqual(run.call_count, len(refs.BUILDERS))
+            self.assertEqual({call.args[1] for call in run.call_args_list}, set(refs.BUILDERS))
+            self.assertEqual(len(receipts), len(refs.BUILDERS))
+            for family, filename in {**filenames, "core": "independent-core-reference.json"}.items():
+                path = reference_directory / filename
+                raw = path.read_bytes()
+                observed = _read_phase_inputs({"reference": {"path": str(path),
+                                               "sha256": sha256(raw).hexdigest()}})["reference"]
+                self.assertEqual(json.loads(observed), values[family])
+                self.assertEqual(refs.digest(json.loads(observed)), refs.digest(values[family]))
+                self.assertEqual(raw.count(b"\n"), 1)
+                with self.assertRaises(ValueError):
+                    _read_phase_inputs({"reference": {"path": str(path), "sha256": "0" * 64}})
+            refused = directory / "source-changed"
+            refused.mkdir()
+            with mock.patch.object(refs, "_run", side_effect=finish), \
+                    mock.patch.object(refs, "snapshot", return_value={"source.py": "b" * 64}), \
+                    mock.patch.object(refs.subprocess, "Popen", side_effect=AssertionError("no process in Source control")):
+                with self.assertRaises(ValueError):
+                    refs.build_references(refused, manifest, filenames, 2)
+            self.assertEqual(list(refused.iterdir()), [])
+            with mock.patch.object(refs, "ThreadPoolExecutor") as pool:
+                with self.assertRaises(ValueError):
+                    refs.build_references(refused, manifest, filenames, 3)
+                pool.assert_not_called()
+
     def test_authoring_short_circuit_cfg_preserves_trap_order_and_join_values(self):
         import ast
         from tools.generate_hia_selfhost import Builder

@@ -130,7 +130,13 @@ Every invocation returns a new state with its actual controller cost appended,
 including blocked/rejected native attempts. Callers must continue from that
 `next_state`. The function subtracts spent costs before native admission and
 checks the remaining budget again after the native call. It does not renew the
-original allowance. These are measured admission guards, not hard physical
+original allowance. Request construction and hashing consume that same allowance:
+immediately before native dispatch the controller re-observes elapsed time, blocks
+if no time remains, and caps the native timeout by the new remainder. The request
+remains a decision snapshot and a selected continuation is still checked afterward.
+The native helper accepts a relative timeout; argument/call scheduling and process
+startup can still overshoot. This closes the stale preparation-time allowance,
+not an end-to-end hard deadline. These are measured admission guards, not hard physical
 real-time guarantees or an unforgeable server quota; the runtime remains the
 authority for actual execution and adoption.
 

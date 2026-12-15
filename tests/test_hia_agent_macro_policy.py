@@ -159,12 +159,79 @@ class MacroAdviceTests(unittest.TestCase):
     def test_native_runtime_overrun_abstains_without_refund(self):
         data = state()
         data["budget"]["wall_ns"] = 1_000_000
-        with patch("hepta.hia_agent_macro_policy.time.perf_counter_ns", side_effect=[0, 10, 2_000_000, 2_000_010]), patch(
+        with patch("hepta.hia_agent_macro_policy.time.perf_counter_ns", side_effect=[0, 10, 20, 2_000_000, 2_000_010]), patch(
             "hepta.hia_agent_macro_policy._native_rank", side_effect=fixture_rank):
             result = advise_macro(wire(data), bridge={})
         self.assertEqual(result["reason"], "budget_exhausted_after_native")
         self.assertEqual(result["selected_id"], "abstain")
         self.assertGreater(result["observed_costs"]["observed_wall_ns"], data["budget"]["wall_ns"])
+
+    def test_request_preparation_exhaustion_blocks_native_and_is_charged(self):
+        for preparation_ns, guard_enabled in ((999_000, False), (1_000_000, False),
+                                               (999_000, True), (1_000_000, True)):
+            data = state()
+            data["budget"]["wall_ns"] = 1_000_000
+            before = deepcopy(data)
+            clock = [0]
+
+            def prepare(value):
+                result = digest(value)
+                if isinstance(value, dict) and set(value) == {"state", "plan"}:
+                    clock[0] += preparation_ns
+                return result
+
+            with self.subTest(preparation_ns=preparation_ns, guard_enabled=guard_enabled), patch(
+                "hepta.hia_agent_macro_policy.time.perf_counter_ns", side_effect=lambda: clock[0]
+            ), patch("hepta.hia_agent_macro_policy.digest", side_effect=prepare), patch(
+                "hepta.hia_agent_macro_policy._native_rank"
+            ) as rank:
+                result = advise_macro(wire(data), bridge={}, skip_dominated_native=guard_enabled)
+                rank.assert_not_called()
+                self.assertEqual(result["reason"], "budget_exhausted_before_native")
+                self.assertEqual(result["status"], "BLOCKED")
+                self.assertEqual(result["selected_id"], "abstain")
+                self.assertEqual(result["next_action"], "stop")
+                self.assertIsNotNone(result["native_request"])
+                self.assertIsNone(result["native_response"])
+                self.assertFalse(result["native_ndu_evaluated"])
+                self.assertEqual(result["ledger_entry"]["status"], "rejected")
+                self.assertEqual(result["controller_wall_ns"], preparation_ns)
+                self.assertEqual(result["observed_costs"]["observed_wall_ns"], 1000 + preparation_ns)
+                self.assertEqual(result["next_state"]["budget"], before["budget"])
+                self.assertEqual(data, before)
+
+    def test_request_preparation_reduces_native_timeout_without_renewal(self):
+        for timeout_ns, guard_enabled in ((1_000_000, False), (200_000, False),
+                                         (1_000_000, True), (200_000, True)):
+            data = state()
+            data["budget"]["wall_ns"] = 1_000_000
+            clock = [0]
+
+            def prepare(value):
+                result = digest(value)
+                if isinstance(value, dict) and set(value) == {"state", "plan"}:
+                    clock[0] += 400_000
+                return result
+
+            def rank(bridge, request, *, timeout_s):
+                self.assertEqual(timeout_s, min(timeout_ns, 599_000) / 1_000_000_000)
+                clock[0] += 20_000
+                return fixture_rank(bridge, request, timeout_s=timeout_s)
+
+            with self.subTest(timeout_ns=timeout_ns, guard_enabled=guard_enabled), patch(
+                "hepta.hia_agent_macro_policy.time.perf_counter_ns", side_effect=lambda: clock[0]
+            ), patch("hepta.hia_agent_macro_policy.digest", side_effect=prepare), patch(
+                "hepta.hia_agent_macro_policy._native_rank", side_effect=rank
+            ) as native:
+                result = advise_macro(wire(data), bridge={}, timeout_ns=timeout_ns,
+                                      skip_dominated_native=guard_enabled)
+                native.assert_called_once()
+                self.assertEqual(result["selected_id"], "measure")
+                self.assertEqual(result["controller_wall_ns"], 420_000)
+                self.assertEqual(result["observed_costs"]["observed_wall_ns"], 421_000)
+                self.assertEqual(result["ledger_entry"]["status"], "completed")
+                self.assertEqual(result["authority"], "DENY_ALL")
+                self.assertFalse(result["execution_authorized"])
 
     def test_plan_model_token_overrun_is_hard_violation(self):
         data = state()
