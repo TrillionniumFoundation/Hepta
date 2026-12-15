@@ -1,6 +1,6 @@
 # 当前 direct x64 优化职责与性能证据
 
-固定当前源码为 Hepta `b6020051d146601d8ba2a270f9d0f76c0331ec47` / tree `2ae3add5a324e44976ffabbcd09109ee20fa765f`。已独立读取完整3446行 map `6cacd167236acbcca284090d40c7ae321aeb9d73`，与其唯一父4d3的全图逐项比较：仅官方 SUPPORT 改变，本文18个完整源码正文逐字不变。b602 自身 Source/Formal/Native 门仍为待核，不能转授4d3的旧执行资格。本文无新编译、测试、SMT、Native 或 benchmark。
+固定当前源码为 Hepta `b6020051d146601d8ba2a270f9d0f76c0331ec47` / tree `2ae3add5a324e44976ffabbcd09109ee20fa765f`。已独立读取完整3446行 map `6cacd167236acbcca284090d40c7ae321aeb9d73`，与其唯一父4d3的全图逐项比较：仅官方 SUPPORT 改变，本文18个完整源码正文逐字不变。该18正文基线的初审没有运行编译、测试、SMT、Native或benchmark。后续b602自身Source1027与Formal154已实际通过，Native独立跟踪；下文R53记录实际cold失败和新增Source修复，均保留各自来源。
 
 **默认 direct x64 是确定性 lowering 加封闭计划检查；不是自动执行全程序盈利优化的管线。** 仓库另有真实的受限优化与 LLVM 研究路线，故“完全没有优化”也不准确。以下核对了实际入口、生产者、验证器、另行选择的优化接口和历史协议，不从单个 emitter 或关键词缺失推断全仓能力。
 
@@ -66,3 +66,11 @@ Agent可以决定尝试哪个Core变换、合法register/layout plan或workload 
 | experiments/hia_legacy_queue/IRPGO_PROTOCOL_20261029.json | 4152 | `9ba171c26aefd794039be5f916ef302e8b210e11` |
 
 b602完整map：`6cacd167236acbcca284090d40c7ae321aeb9d73`（952563 B；SHA-256 `84d8179b1ce900be94174c6a1325d420f93b9a1cfd553bbba28fdf6ed938f338`）。实际publication原件：`bdb07acd732562398ba7ef70dcc7579c8a57a117`（1152 B；SHA-256 `abd0c3a290a4cca24d89395ae21e2cb57e1d19d599df7d705e14efc3b01d2273`）。二者已全文GET/hash；本文未请求新ref/原Actions端点。源码存在、有限测试、数学/模型等价与实际性能测量分别陈述，不互相转授。
+
+## R53：真实 cold 失败与复制开销
+
+CI114的b602/a4b8完整cold在原180秒预算内超时，清理实际完成。38个验证阶段中36份返回报告全部检查为真，但阶段索引仅33份完整封存，不能把局部通过改成完整资格。完整原件已保留；这不是调大时限或减少原检查的理由。[CI114 Root](audit/evidence/v38/ci114-a4b8-root-review.json)
+
+已选改动只消除三类冗余复制：observer消费完整workspace尾部改为memoryview；精确bytes拼帧采用一次join，bytes子类保留原运算和错误行为；归档复用同一份完整canonical manifest bytes及其digest。完整wire、所有17项字段、独立ZIP回放、原件新鲜读取和容器hash均保留。workspace-view原Source8已实际通过；之后组合源码自己的完整observer9项加archive15项也实际通过，24/24、0skip，两项原文范围独立。组合补丁已发布376dcc；这些单元结果不证明cold提速。[Source8](audit/evidence/v38/observer-view-source8-root-review.json)、[组合Source24原件](audit/evidence/v38/combined-copy-source24-capsule.json)、[组合独审连接](audit/evidence/v38/combined-copy-source24-root-peer-join.json)
+
+原记录中的3,234,856,960字节是累计workspace载荷；它不是可归因的耗时。墙钟减native时间还混合了调度、进程、IPC与重叠，不能用来预测复制补丁的提速，更不能当生成机器码优于C++/Rust的比较。新的完整cold结果及相同语义的目标性能实测仍须独立取得。

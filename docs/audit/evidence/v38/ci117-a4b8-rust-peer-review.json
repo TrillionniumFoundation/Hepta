@@ -1,0 +1,1909 @@
+{
+  "schema": "hia.audit.ci117-a4b8-rust-independent-peer.v1",
+  "status": "PASS_WITH_SCOPE_LIMITS",
+  "reviewer": "runtime_agent_audit",
+  "subject": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "commit": "a4b8afc537fa7eaa1789d4469a9053d887819711",
+    "run_id": 49497863122,
+    "job_id": 152380453879,
+    "job_name": "Rust exact-head validation"
+  },
+  "source": {
+    "original_repository": "TrillionniumFoundation/Hepta",
+    "original": {
+      "bytes": 1365480,
+      "sha256": "223cbcc0b2113972fd940fc2312ac0ff997e3543547bddde1575124b15da918b",
+      "git_blob": "e6099a6d6a4993fdc35f53878d97fd402fb2481b"
+    },
+    "reservation": {
+      "bytes": 7543,
+      "sha256": "13e7b0d1c08bc3edcbf53176a1f1f6e7df413207514ead8c3385f92c661b6c51",
+      "git_blob": "ccc87eb6dc504ab46df2e72b8e6e753dacbeda6a"
+    },
+    "access": "Immutable sealed Git only; no Actions original endpoint or artifact download"
+  },
+  "terminal": {
+    "status": "completed",
+    "conclusion": "success",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Checkout exact source HEAD",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Verify checked-out source identity",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Install pinned Rust toolchain",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Local qualification guard regressions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Format",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Check all targets",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7
+      },
+      {
+        "name": "Check all targets without remote filesystem",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8
+      },
+      {
+        "name": "Clippy",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9
+      },
+      {
+        "name": "Clippy without remote filesystem",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10
+      },
+      {
+        "name": "Install pinned nextest",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11
+      },
+      {
+        "name": "Install integration test tools",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12
+      },
+      {
+        "name": "Test in isolated processes",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13
+      },
+      {
+        "name": "Descriptor-relative file safety",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14
+      },
+      {
+        "name": "Frozen REA local mapping checks",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15
+      },
+      {
+        "name": "REA qualification evidence regressions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 16
+      },
+      {
+        "name": "Control-plane regression",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17
+      },
+      {
+        "name": "X230 qualification evidence regressions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 18
+      },
+      {
+        "name": "Unbounded ingress and collector regressions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 19
+      },
+      {
+        "name": "Test without remote filesystem in isolated processes",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 20
+      },
+      {
+        "name": "Release build",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 21
+      },
+      {
+        "name": "Release JavaScript MCP cancellation and recovery",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 22
+      },
+      {
+        "name": "Retain JavaScript cancellation evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 23
+      },
+      {
+        "name": "Release binary REA parser and Linux syscall-denial smoke",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 24
+      },
+      {
+        "name": "Independent Python ZIP writer to shipped Rust worker static checks",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 25
+      },
+      {
+        "name": "Retain independent static ZIP fixtures and result",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 26
+      },
+      {
+        "name": "Release MCP replies under stderr backpressure",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 27
+      },
+      {
+        "name": "Retain original stderr backpressure evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 28
+      },
+      {
+        "name": "Post Checkout exact source HEAD",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 56
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 57
+      }
+    ],
+    "all_30_observed_steps_success": true,
+    "no_error_annotations": true
+  },
+  "parsing": {
+    "original_bytes_unmodified": true,
+    "provider_timestamp_removed_only_for_parsing": true,
+    "leading_BOM_original_line": 1,
+    "ANSI_removed_only_from_derived_parser_view": true,
+    "whole_nextest_rows_reparsed": true,
+    "old_CI_counts_not_inherited": true
+  },
+  "rust": {
+    "passing_observations": 5713,
+    "unique_binary_id": 2881,
+    "intersection": 2832,
+    "only_all": 47,
+    "only_no_default": 2,
+    "symmetric_difference": 49,
+    "skips_by_mode": [
+      {
+        "mode": "all-features",
+        "count": 46,
+        "listed_individually": false,
+        "declared_binaries": 20,
+        "binaries_with_printed_passes": 14
+      },
+      {
+        "mode": "no-default-features",
+        "count": 34,
+        "listed_individually": false,
+        "declared_binaries": 19,
+        "binaries_with_printed_passes": 3
+      }
+    ],
+    "groups": [
+      {
+        "mode": "all-features",
+        "start_line": 2083,
+        "declared_run": 2879,
+        "declared_binaries": 20,
+        "declared_skip": 46,
+        "end_line": 4964,
+        "seconds": 267.012,
+        "summary_run": 2879,
+        "summary_pass": 2879,
+        "summary_skip": 46,
+        "unique": 2879,
+        "by_binary": {
+          "hepta-runtime": 2770,
+          "hepta-runtime::rea_application_external": 1,
+          "hepta-runtime::rea_artifact_zip_worker": 2,
+          "hepta-runtime::rea_asar_external": 2,
+          "hepta-runtime::rea_evidence_checkpoint_external": 1,
+          "hepta-runtime::rea_javascript_graph_external": 2,
+          "hepta-runtime::rea_mcp_external": 2,
+          "hepta-runtime::rea_model_session_external": 1,
+          "hepta-runtime::rea_model_worker": 4,
+          "hepta-runtime::rea_web_external": 1,
+          "hepta-runtime::rea_worker": 4,
+          "hepta-runtime::bin/hepta-effect-ownerctl": 18,
+          "hepta-runtime::bin/hepta-runtime": 18,
+          "hepta-runtime::bin/hepta-runtime-jobctl": 53
+        }
+      },
+      {
+        "mode": "no-default-features",
+        "start_line": 5912,
+        "declared_run": 2834,
+        "declared_binaries": 19,
+        "declared_skip": 34,
+        "end_line": 8748,
+        "seconds": 270.221,
+        "summary_run": 2834,
+        "summary_pass": 2834,
+        "summary_skip": 34,
+        "unique": 2834,
+        "by_binary": {
+          "hepta-runtime": 2763,
+          "hepta-runtime::bin/hepta-effect-ownerctl": 18,
+          "hepta-runtime::bin/hepta-runtime-jobctl": 53
+        }
+      }
+    ],
+    "ordered_id_inventory": {
+      "bytes": 799338,
+      "sha256": "e128c958c8960c86f7c8b3312701b94b03d778c358327dec200e38f2ce5cd677",
+      "git_blob": "62c3b1ed8a6acfe3e4e0bcbd1ee4b4cc61f5bb42"
+    },
+    "inventory_format": "Derived TSV: mode, ordinal, original_log_line, literal binary, literal test_id; 5713 passing rows in original mode/order.",
+    "uniqueness_key": "(literal nextest binary, literal test_id)",
+    "within_mode_duplicates": 0,
+    "unparsed_PASS_FAIL_SKIP_TIMEOUT_LEAK_bracket_rows": 0,
+    "feature_set_difference": {
+      "only_all": [
+        {
+          "binary": "hepta-runtime",
+          "id": "mcp::fs::remote::remote_tests::connection_slots_cancel_setup_and_allow_the_same_waiter_to_connect"
+        },
+        {
+          "binary": "hepta-runtime",
+          "id": "mcp::fs::remote::remote_tests::connection_slots_remove_empty_slots_after_every_caller_is_cancelled"
+        },
+        {
+          "binary": "hepta-runtime",
+          "id": "mcp::fs::remote::remote_tests::connection_slots_replace_dead_sessions_and_remove_failed_replacements"
+        },
+        {
+          "binary": "hepta-runtime",
+          "id": "mcp::fs::remote::remote_tests::connection_slots_retry_after_failure_without_caching_errors"
+        },
+        {
+          "binary": "hepta-runtime",
+          "id": "mcp::fs::remote::remote_tests::connection_slots_share_one_setup_and_leave_other_hosts_available"
+        },
+        {
+          "binary": "hepta-runtime",
+          "id": "mcp::fs::remote::remote_tests::explicit_url_user_and_port_override_ssh_config"
+        },
+        {
+          "binary": "hepta-runtime",
+          "id": "mcp::fs::remote::remote_tests::file_hex_encoding_preserves_empty_zero_high_and_all_byte_values"
+        },
+        {
+          "binary": "hepta-runtime",
+          "id": "mcp::fs::remote::remote_tests::parses_connection_and_authentication_options"
+        },
+        {
+          "binary": "hepta-runtime",
+          "id": "mcp::fs::remote::remote_tests::parses_proxy_jump_forms"
+        },
+        {
+          "binary": "hepta-runtime::rea_application_external",
+          "id": "real_owned_packages_are_read_only_discoverable_and_hash_bound_across_restart"
+        },
+        {
+          "binary": "hepta-runtime::rea_artifact_zip_worker",
+          "id": "real_archive_worker_indexes_inert_apk_roles_without_verification_claims"
+        },
+        {
+          "binary": "hepta-runtime::rea_artifact_zip_worker",
+          "id": "real_archive_worker_rejects_truncation_without_partial_stdout"
+        },
+        {
+          "binary": "hepta-runtime::rea_asar_external",
+          "id": "actual_asar_mcp_and_graph_bind_explicit_members_preserve_plain_graph_identity_and_recover"
+        },
+        {
+          "binary": "hepta-runtime::rea_asar_external",
+          "id": "real_asar_worker_requires_readonly_regular_fd_and_emits_no_partial_malformed_report"
+        },
+        {
+          "binary": "hepta-runtime::rea_evidence_checkpoint_external",
+          "id": "real_http_evidence_checkpoint_survives_restart_with_owner_policy_and_order"
+        },
+        {
+          "binary": "hepta-runtime::rea_javascript_graph_external",
+          "id": "actual_mcp_preserves_type_modifier_scope_and_recovers_after_invalid_typescript"
+        },
+        {
+          "binary": "hepta-runtime::rea_javascript_graph_external",
+          "id": "actual_mcp_worker_matches_babel_imports_preserves_unknowns_and_never_executes"
+        },
+        {
+          "binary": "hepta-runtime::rea_mcp_external",
+          "id": "external_mcp_policy_worker_and_controller_restart"
+        },
+        {
+          "binary": "hepta-runtime::rea_mcp_external",
+          "id": "model_pages_ranges_and_archive_roles_use_the_shipped_mcp_workers"
+        },
+        {
+          "binary": "hepta-runtime::rea_model_session_external",
+          "id": "real_http_model_session_survives_restart_and_refuses_changed_authority"
+        },
+        {
+          "binary": "hepta-runtime::rea_model_worker",
+          "id": "real_model_worker_handles_four_gib_without_loading_payload"
+        },
+        {
+          "binary": "hepta-runtime::rea_model_worker",
+          "id": "real_model_worker_refuses_write_capable_descriptor"
+        },
+        {
+          "binary": "hepta-runtime::rea_model_worker",
+          "id": "real_model_worker_rejects_malformed_header_without_partial_stdout"
+        },
+        {
+          "binary": "hepta-runtime::rea_model_worker",
+          "id": "real_worker_retains_a_complete_directory_larger_than_an_mcp_page"
+        },
+        {
+          "binary": "hepta-runtime::rea_web_external",
+          "id": "offline_capture_package_and_restart_keep_original_sources_and_never_execute_targets"
+        },
+        {
+          "binary": "hepta-runtime::rea_worker",
+          "id": "real_worker_handles_wasm_and_reports_non_rea_evidence"
+        },
+        {
+          "binary": "hepta-runtime::rea_worker",
+          "id": "real_worker_refuses_more_than_32_mib_without_allocating_unboundedly"
+        },
+        {
+          "binary": "hepta-runtime::rea_worker",
+          "id": "real_worker_rejects_truncated_elf_without_partial_stdout"
+        },
+        {
+          "binary": "hepta-runtime::rea_worker",
+          "id": "real_worker_seccomp_denies_file_and_network_after_stdin"
+        },
+        {
+          "binary": "hepta-runtime::bin/hepta-runtime",
+          "id": "cli::config_receipt_tests::private_config_receipt_is_default_off"
+        },
+        {
+          "binary": "hepta-runtime::bin/hepta-runtime",
+          "id": "cli::config_receipt_tests::private_config_receipt_requires_explicit_opt_in"
+        },
+        {
+          "binary": "hepta-runtime::bin/hepta-runtime",
+          "id": "cli::config_receipt_tests::private_config_receipt_requires_selected_config"
+        },
+        {
+          "binary": "hepta-runtime::bin/hepta-runtime",
+          "id": "cli::recorded_core_tests::recorded_core_cli_is_hidden_and_accepts_no_source_arguments"
+        },
+        {
+          "binary": "hepta-runtime::bin/hepta-runtime",
+          "id": "cli::tests::file_pool_cli_requires_both_config_and_explicit_profile"
+        },
+        {
+          "binary": "hepta-runtime::bin/hepta-runtime",
+          "id": "cli::tests::file_pool_is_an_independent_default_off_startup_option"
+        },
+        {
+          "binary": "hepta-runtime::bin/hepta-runtime",
+          "id": "http_tests::http_auth_accepts_private_regular_token_and_one_trailing_newline"
+        },
+        {
+          "binary": "hepta-runtime::bin/hepta-runtime",
+          "id": "http_tests::http_auth_bounds_token_file_reads_and_rejects_nonfiles"
+        },
+        {
+          "binary": "hepta-runtime::bin/hepta-runtime",
+          "id": "http_tests::http_auth_rejects_nonprivate_and_linked_tokens"
+        },
+        {
+          "binary": "hepta-runtime::bin/hepta-runtime",
+          "id": "http_tests::http_mcp_accepts_only_loopback_ip_listeners"
+        },
+        {
+          "binary": "hepta-runtime::bin/hepta-runtime",
+          "id": "http_tests::http_mcp_denies_missing_auth_on_every_platform"
+        },
+        {
+          "binary": "hepta-runtime::bin/hepta-runtime",
+          "id": "http_tests::http_middleware_requires_token_denies_origin_and_preserves_scope"
+        },
+        {
+          "binary": "hepta-runtime::bin/hepta-runtime",
+          "id": "http_tests::http_startup_without_runtime_config_denies_public_listener"
+        },
+        {
+          "binary": "hepta-runtime::bin/hepta-runtime",
+          "id": "http_tests::http_startup_without_runtime_config_still_requires_auth"
+        },
+        {
+          "binary": "hepta-runtime::bin/hepta-runtime",
+          "id": "mcp_logging::tests::actual_tracing_keeps_message_only_wire_and_level_filter"
+        },
+        {
+          "binary": "hepta-runtime::bin/hepta-runtime",
+          "id": "mcp_logging::tests::blocked_stderr_cannot_hold_tracing_caller_or_current_thread_timer"
+        },
+        {
+          "binary": "hepta-runtime::bin/hepta-runtime",
+          "id": "mcp_logging::tests::failed_writer_disconnects_without_synchronous_request_fallback"
+        },
+        {
+          "binary": "hepta-runtime::bin/hepta-runtime",
+          "id": "mcp_logging::tests::oversized_diagnostic_is_bounded_utf8_with_explicit_truncation"
+        }
+      ],
+      "only_no_default": [
+        {
+          "binary": "hepta-runtime",
+          "id": "mcp::fs::remote::remote_unavailable_tests::local_io_remains_available_without_remote_filesystem_support"
+        },
+        {
+          "binary": "hepta-runtime",
+          "id": "mcp::fs::remote::remote_unavailable_tests::remote_operations_reject_both_schemes_without_touching_local_files"
+        }
+      ]
+    },
+    "scope_counts": [
+      {
+        "prefix": "mcp::hia_contract::",
+        "by_mode": [
+          {
+            "mode": "all-features",
+            "passes": 33
+          },
+          {
+            "mode": "no-default-features",
+            "passes": 33
+          }
+        ]
+      },
+      {
+        "prefix": "mcp::hia_provider::",
+        "by_mode": [
+          {
+            "mode": "all-features",
+            "passes": 121
+          },
+          {
+            "mode": "no-default-features",
+            "passes": 121
+          }
+        ]
+      },
+      {
+        "prefix": "mcp::hia_worker_release::",
+        "by_mode": [
+          {
+            "mode": "all-features",
+            "passes": 5
+          },
+          {
+            "mode": "no-default-features",
+            "passes": 5
+          }
+        ]
+      },
+      {
+        "prefix": "mcp::runtime::hia_release_ledger::",
+        "by_mode": [
+          {
+            "mode": "all-features",
+            "passes": 4
+          },
+          {
+            "mode": "no-default-features",
+            "passes": 4
+          }
+        ]
+      },
+      {
+        "prefix": "mcp::runtime::hia_release_owner::",
+        "by_mode": [
+          {
+            "mode": "all-features",
+            "passes": 13
+          },
+          {
+            "mode": "no-default-features",
+            "passes": 13
+          }
+        ]
+      },
+      {
+        "prefix": "mcp::rea_provider::",
+        "by_mode": [
+          {
+            "mode": "all-features",
+            "passes": 68
+          },
+          {
+            "mode": "no-default-features",
+            "passes": 68
+          }
+        ]
+      },
+      {
+        "prefix": "mcp::server::",
+        "by_mode": [
+          {
+            "mode": "all-features",
+            "passes": 23
+          },
+          {
+            "mode": "no-default-features",
+            "passes": 23
+          }
+        ]
+      }
+    ],
+    "skip_limit": "46 and 34 are per-mode summary skip observations. Individual skipped IDs are not printed and are not assigned fabricated identities. Declared binaries include binaries without printed PASS rows.",
+    "commands": [
+      "cargo nextest run --locked --all-targets --all-features --test-threads 1 --retries 0 --no-fail-fast",
+      "cargo nextest run --locked --all-targets --no-default-features --test-threads 1 --retries 0 --no-fail-fast"
+    ]
+  },
+  "python": {
+    "groups": [
+      {
+        "group": 1,
+        "step_line": 201,
+        "command": "/usr/bin/python3 -B -m unittest discover -s scripts -p 'test_runtime_ci_contract.py' -v",
+        "summary_line": 221,
+        "count": 6,
+        "seconds": 0.001,
+        "end_line": 223,
+        "end": "OK",
+        "printed_id_count": 6,
+        "dot_pattern": ""
+      },
+      {
+        "group": 2,
+        "step_line": 201,
+        "command": "/usr/bin/python3 -B -m unittest discover -s scripts -p 'test_source_byte_boundary.py' -v",
+        "summary_line": 232,
+        "count": 6,
+        "seconds": 0.002,
+        "end_line": 234,
+        "end": "OK",
+        "printed_id_count": 6,
+        "dot_pattern": ""
+      },
+      {
+        "group": 3,
+        "step_line": 201,
+        "command": "/usr/bin/python3 -B -m unittest discover -s scripts -p 'test_qualification_path_fence.py' -v",
+        "summary_line": 243,
+        "count": 6,
+        "seconds": 0.002,
+        "end_line": 245,
+        "end": "OK",
+        "printed_id_count": 6,
+        "dot_pattern": ""
+      },
+      {
+        "group": 4,
+        "step_line": 201,
+        "command": "/usr/bin/python3 -B -m unittest discover -s scripts -p 'test_local_qualification.py' -v",
+        "summary_line": 281,
+        "count": 33,
+        "seconds": 5.088,
+        "end_line": 283,
+        "end": "OK",
+        "printed_id_count": 33,
+        "dot_pattern": ""
+      },
+      {
+        "group": 5,
+        "step_line": 201,
+        "command": "/usr/bin/python3 -B tests/hia_mcp_catalog_tests.py -v",
+        "summary_line": 301,
+        "count": 15,
+        "seconds": 0.354,
+        "end_line": 303,
+        "end": "OK",
+        "printed_id_count": 15,
+        "dot_pattern": ""
+      },
+      {
+        "group": 6,
+        "step_line": 4965,
+        "command": "/usr/bin/python3 tests/file_capabilities.py",
+        "summary_line": 4974,
+        "count": 9,
+        "seconds": 0.462,
+        "end_line": 4976,
+        "end": "OK",
+        "printed_id_count": 0,
+        "dot_pattern": "........."
+      },
+      {
+        "group": 7,
+        "step_line": 4977,
+        "command": "/usr/bin/python3 -B tests/rea_compatibility_ledger_tests.py -v",
+        "summary_line": 5017,
+        "count": 29,
+        "seconds": 0.094,
+        "end_line": 5019,
+        "end": "OK",
+        "printed_id_count": 29,
+        "dot_pattern": ""
+      },
+      {
+        "group": 8,
+        "step_line": 5021,
+        "command": "/usr/bin/python3 -B -m unittest discover -s tests -p 'rea_*tests.py' -v",
+        "summary_line": 5393,
+        "count": 362,
+        "seconds": 7.359,
+        "end_line": 5395,
+        "end": "OK",
+        "printed_id_count": 362,
+        "dot_pattern": ""
+      },
+      {
+        "group": 9,
+        "step_line": 5396,
+        "command": "/usr/bin/python3 -B tests/runtime_registry_page_tests.py",
+        "summary_line": 5450,
+        "count": 29,
+        "seconds": 16.472,
+        "end_line": 5452,
+        "end": "OK",
+        "printed_id_count": 29,
+        "dot_pattern": ""
+      },
+      {
+        "group": 10,
+        "step_line": 5396,
+        "command": "/usr/bin/python3 -B tests/test_native_canary_resume.py",
+        "summary_line": 5455,
+        "count": 10,
+        "seconds": 1.073,
+        "end_line": 5457,
+        "end": "OK",
+        "printed_id_count": 0,
+        "dot_pattern": ".........."
+      },
+      {
+        "group": 11,
+        "step_line": 5396,
+        "command": "/usr/bin/python3 -B tests/chatgpt_v11_layered_read_tests.py",
+        "summary_line": 5484,
+        "count": 24,
+        "seconds": 0.133,
+        "end_line": 5486,
+        "end": "OK",
+        "printed_id_count": 24,
+        "dot_pattern": ""
+      },
+      {
+        "group": 12,
+        "step_line": 5396,
+        "command": "/usr/bin/python3 -B tests/chatgpt_v11_process_start_concurrency_tests.py",
+        "summary_line": 5504,
+        "count": 15,
+        "seconds": 0.11,
+        "end_line": 5506,
+        "end": "OK",
+        "printed_id_count": 15,
+        "dot_pattern": ""
+      },
+      {
+        "group": 13,
+        "step_line": 5396,
+        "command": "/usr/bin/python3 -B tests/chatgpt_v11_v4_session_binding_tests.py",
+        "summary_line": 5523,
+        "count": 14,
+        "seconds": 1.286,
+        "end_line": 5525,
+        "end": "OK",
+        "printed_id_count": 14,
+        "dot_pattern": ""
+      },
+      {
+        "group": 14,
+        "step_line": 5396,
+        "command": "/usr/bin/python3 -B tests/runtime_workflow_owner_tests.py",
+        "summary_line": 5543,
+        "count": 15,
+        "seconds": 0.06,
+        "end_line": 5545,
+        "end": "OK",
+        "printed_id_count": 15,
+        "dot_pattern": ""
+      },
+      {
+        "group": 15,
+        "step_line": 5396,
+        "command": "/usr/bin/python3 -B tests/chatgpt_v10_single_v4_effect_tests.py",
+        "summary_line": 5556,
+        "count": 8,
+        "seconds": 0.021,
+        "end_line": 5558,
+        "end": "OK",
+        "printed_id_count": 8,
+        "dot_pattern": ""
+      },
+      {
+        "group": 16,
+        "step_line": 5396,
+        "command": "/usr/bin/python3 -B tests/chatgpt_v10_stream_custody_tests.py",
+        "summary_line": 5579,
+        "count": 18,
+        "seconds": 0.036,
+        "end_line": 5581,
+        "end": "OK",
+        "printed_id_count": 18,
+        "dot_pattern": ""
+      },
+      {
+        "group": 17,
+        "step_line": 5396,
+        "command": "/usr/bin/python3 -B tests/test_computer_http.py",
+        "summary_line": 5584,
+        "count": 19,
+        "seconds": 0.71,
+        "end_line": 5586,
+        "end": "OK",
+        "printed_id_count": 0,
+        "dot_pattern": "..................."
+      },
+      {
+        "group": 18,
+        "step_line": 5396,
+        "command": "/usr/bin/python3 -B tests/full_operator_facade_tests.py",
+        "summary_line": 5620,
+        "count": 31,
+        "seconds": 10.137,
+        "end_line": 5622,
+        "end": "OK",
+        "printed_id_count": 31,
+        "dot_pattern": ""
+      },
+      {
+        "group": 19,
+        "step_line": 5396,
+        "command": "/usr/bin/python3 -B tests/full_operator_cancel_tests.py",
+        "summary_line": 5625,
+        "count": 29,
+        "seconds": 18.011,
+        "end_line": 5627,
+        "end": "OK",
+        "printed_id_count": 0,
+        "dot_pattern": "............................."
+      },
+      {
+        "group": 20,
+        "step_line": 5396,
+        "command": "/usr/bin/python3 -B tests/chatgpt_request_identity_tests.py",
+        "summary_line": 5630,
+        "count": 21,
+        "seconds": 3.119,
+        "end_line": 5632,
+        "end": "OK",
+        "printed_id_count": 0,
+        "dot_pattern": "....................."
+      },
+      {
+        "group": 21,
+        "step_line": 5396,
+        "command": "/usr/bin/python3 -B tests/full_operator_session_recovery_tests.py",
+        "summary_line": 5652,
+        "count": 17,
+        "seconds": 8.637,
+        "end_line": 5654,
+        "end": "OK",
+        "printed_id_count": 17,
+        "dot_pattern": ""
+      },
+      {
+        "group": 22,
+        "step_line": 5396,
+        "command": "/usr/bin/python3 -B tests/rea_browser_capture_tests.py",
+        "summary_line": 5657,
+        "count": 22,
+        "seconds": 0.247,
+        "end_line": 5659,
+        "end": "OK",
+        "printed_id_count": 0,
+        "dot_pattern": "......................"
+      },
+      {
+        "group": 23,
+        "step_line": 5396,
+        "command": "/usr/bin/python3 -B deploy/maintenance_20261017/native_rollout_tests.py",
+        "summary_line": 5662,
+        "count": 15,
+        "seconds": 0.109,
+        "end_line": 5664,
+        "end": "OK",
+        "printed_id_count": 0,
+        "dot_pattern": "..............."
+      },
+      {
+        "group": 24,
+        "step_line": 5396,
+        "command": "/usr/bin/python3 -B deploy/maintenance_20261017/recover_control_channel_tests.py",
+        "summary_line": 5667,
+        "count": 33,
+        "seconds": 0.048,
+        "end_line": 5669,
+        "end": "OK",
+        "printed_id_count": 0,
+        "dot_pattern": "................................."
+      },
+      {
+        "group": 25,
+        "step_line": 5670,
+        "command": "/usr/bin/python3 -B -m unittest discover -s tools/x230/20261028 -p '*_tests.py' -v",
+        "summary_line": 5738,
+        "count": 57,
+        "seconds": 3.46,
+        "end_line": 5740,
+        "end": "OK",
+        "printed_id_count": 57,
+        "dot_pattern": ""
+      },
+      {
+        "group": 26,
+        "step_line": 5670,
+        "command": "/usr/bin/python3 -B -m unittest discover -s tools/x230/20261029 -p '*_tests.py' -v",
+        "summary_line": 5749,
+        "count": 6,
+        "seconds": 0.007,
+        "end_line": 5751,
+        "end": "OK",
+        "printed_id_count": 6,
+        "dot_pattern": ""
+      },
+      {
+        "group": 27,
+        "step_line": 5670,
+        "command": "/usr/bin/python3 -B -m unittest discover -s tools/x230/20261030 -p '*_tests.py' -v",
+        "summary_line": 5789,
+        "count": 35,
+        "seconds": 0.549,
+        "end_line": 5791,
+        "end": "OK",
+        "printed_id_count": 35,
+        "dot_pattern": ""
+      },
+      {
+        "group": 28,
+        "step_line": 5792,
+        "command": "/usr/bin/python3 -B tests/dc_readonly_inventory_collector_tests.py",
+        "summary_line": 5808,
+        "count": 19,
+        "seconds": 1.277,
+        "end_line": 5810,
+        "end": "OK",
+        "printed_id_count": 0,
+        "dot_pattern": "..................."
+      },
+      {
+        "group": 29,
+        "step_line": 5792,
+        "command": "/usr/bin/python3 -B tests/chatgpt_bridge_stdio_tests.py",
+        "summary_line": 5829,
+        "count": 16,
+        "seconds": 9.049,
+        "end_line": 5831,
+        "end": "OK",
+        "printed_id_count": 16,
+        "dot_pattern": ""
+      },
+      {
+        "group": 30,
+        "step_line": 5792,
+        "command": "/usr/bin/python3 -B tests/chatgpt_bridge_http_tests.py",
+        "summary_line": 5834,
+        "count": 4,
+        "seconds": 2.115,
+        "end_line": 5836,
+        "end": "OK",
+        "printed_id_count": 0,
+        "dot_pattern": "...."
+      },
+      {
+        "group": 31,
+        "step_line": 5792,
+        "command": "/usr/bin/python3 -B tests/search_worker_tests.py",
+        "summary_line": 5839,
+        "count": 17,
+        "seconds": 1.907,
+        "end_line": 5841,
+        "end": "OK (skipped=1)",
+        "printed_id_count": 0,
+        "dot_pattern": "...........s....."
+      },
+      {
+        "group": 32,
+        "step_line": 5792,
+        "command": "/usr/bin/python3 -B tests/tunnel_client_patch_tests.py",
+        "summary_line": 5844,
+        "count": 5,
+        "seconds": 0.028,
+        "end_line": 5846,
+        "end": "OK",
+        "printed_id_count": 0,
+        "dot_pattern": "....."
+      },
+      {
+        "group": 33,
+        "step_line": 5792,
+        "command": "/usr/bin/python3 -B tests/tunnel_deployment_config_tests.py",
+        "summary_line": 5849,
+        "count": 2,
+        "seconds": 0.003,
+        "end_line": 5851,
+        "end": "OK",
+        "printed_id_count": 0,
+        "dot_pattern": ".."
+      },
+      {
+        "group": 34,
+        "step_line": 5792,
+        "command": "/usr/bin/python3 -B tests/runtime_http_probe_tests.py",
+        "summary_line": 5854,
+        "count": 5,
+        "seconds": 0.513,
+        "end_line": 5856,
+        "end": "OK",
+        "printed_id_count": 0,
+        "dot_pattern": "....."
+      }
+    ],
+    "observations": 952,
+    "passing_observations": 951,
+    "skipped_observations": 1,
+    "verbose_groups": 20,
+    "printed_literal_id_observations": 742,
+    "printed_literal_unique": 742,
+    "canonical_named_unique": 713,
+    "duplicate_canonical_named_ids": 29,
+    "dot_only_groups": [
+      {
+        "group": 6,
+        "command": "/usr/bin/python3 tests/file_capabilities.py",
+        "summary_line": 4974,
+        "count": 9,
+        "passing": 9,
+        "skipped": 0,
+        "exact_ids_available": false
+      },
+      {
+        "group": 10,
+        "command": "/usr/bin/python3 -B tests/test_native_canary_resume.py",
+        "summary_line": 5455,
+        "count": 10,
+        "passing": 10,
+        "skipped": 0,
+        "exact_ids_available": false
+      },
+      {
+        "group": 17,
+        "command": "/usr/bin/python3 -B tests/test_computer_http.py",
+        "summary_line": 5584,
+        "count": 19,
+        "passing": 19,
+        "skipped": 0,
+        "exact_ids_available": false
+      },
+      {
+        "group": 19,
+        "command": "/usr/bin/python3 -B tests/full_operator_cancel_tests.py",
+        "summary_line": 5625,
+        "count": 29,
+        "passing": 29,
+        "skipped": 0,
+        "exact_ids_available": false
+      },
+      {
+        "group": 20,
+        "command": "/usr/bin/python3 -B tests/chatgpt_request_identity_tests.py",
+        "summary_line": 5630,
+        "count": 21,
+        "passing": 21,
+        "skipped": 0,
+        "exact_ids_available": false
+      },
+      {
+        "group": 22,
+        "command": "/usr/bin/python3 -B tests/rea_browser_capture_tests.py",
+        "summary_line": 5657,
+        "count": 22,
+        "passing": 22,
+        "skipped": 0,
+        "exact_ids_available": false
+      },
+      {
+        "group": 23,
+        "command": "/usr/bin/python3 -B deploy/maintenance_20261017/native_rollout_tests.py",
+        "summary_line": 5662,
+        "count": 15,
+        "passing": 15,
+        "skipped": 0,
+        "exact_ids_available": false
+      },
+      {
+        "group": 24,
+        "command": "/usr/bin/python3 -B deploy/maintenance_20261017/recover_control_channel_tests.py",
+        "summary_line": 5667,
+        "count": 33,
+        "passing": 33,
+        "skipped": 0,
+        "exact_ids_available": false
+      },
+      {
+        "group": 28,
+        "command": "/usr/bin/python3 -B tests/dc_readonly_inventory_collector_tests.py",
+        "summary_line": 5808,
+        "count": 19,
+        "passing": 19,
+        "skipped": 0,
+        "exact_ids_available": false
+      },
+      {
+        "group": 30,
+        "command": "/usr/bin/python3 -B tests/chatgpt_bridge_http_tests.py",
+        "summary_line": 5834,
+        "count": 4,
+        "passing": 4,
+        "skipped": 0,
+        "exact_ids_available": false
+      },
+      {
+        "group": 31,
+        "command": "/usr/bin/python3 -B tests/search_worker_tests.py",
+        "summary_line": 5839,
+        "count": 17,
+        "passing": 16,
+        "skipped": 1,
+        "exact_ids_available": false
+      },
+      {
+        "group": 32,
+        "command": "/usr/bin/python3 -B tests/tunnel_client_patch_tests.py",
+        "summary_line": 5844,
+        "count": 5,
+        "passing": 5,
+        "skipped": 0,
+        "exact_ids_available": false
+      },
+      {
+        "group": 33,
+        "command": "/usr/bin/python3 -B tests/tunnel_deployment_config_tests.py",
+        "summary_line": 5849,
+        "count": 2,
+        "passing": 2,
+        "skipped": 0,
+        "exact_ids_available": false
+      },
+      {
+        "group": 34,
+        "command": "/usr/bin/python3 -B tests/runtime_http_probe_tests.py",
+        "summary_line": 5854,
+        "count": 5,
+        "passing": 5,
+        "skipped": 0,
+        "exact_ids_available": false
+      }
+    ],
+    "dot_observations": 210,
+    "dot_passing": 209,
+    "dot_skipped": 1,
+    "global_unique_test_count": null,
+    "ordered_visible_ids": {
+      "bytes": 164713,
+      "sha256": "dbb9ea1821a7b665816ea457722c94dc9e0ef71ddf5779ac49f93aa667e2fa85",
+      "git_blob": "eeacf4f16bcaa861addffb55758eb2d352a4b8c6"
+    },
+    "inventory_format": "Derived TSV: group, original_log_line, literal_id, canonical_named_id, outcome.",
+    "alias_rule": "Only __main__. prefixes emitted by a directly echoed single-file unittest command are replaced with that file's module basename; discovery module names are retained.",
+    "named_alias_duplicates": [
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_authenticated_catalog_requires_both_independent_profiles",
+        "observations": [
+          {
+            "group": 7,
+            "line": 4986,
+            "literal_id": "__main__.LedgerIntegrityTests.test_authenticated_catalog_requires_both_independent_profiles"
+          },
+          {
+            "group": 8,
+            "line": 5093,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_authenticated_catalog_requires_both_independent_profiles"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_auxiliary_cli_is_separate_from_published_tool_count_and_detects_drift",
+        "observations": [
+          {
+            "group": 7,
+            "line": 4987,
+            "literal_id": "__main__.LedgerIntegrityTests.test_auxiliary_cli_is_separate_from_published_tool_count_and_detects_drift"
+          },
+          {
+            "group": 8,
+            "line": 5094,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_auxiliary_cli_is_separate_from_published_tool_count_and_detects_drift"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_catalog_compaction_preserves_string_and_number_tokens",
+        "observations": [
+          {
+            "group": 7,
+            "line": 4988,
+            "literal_id": "__main__.LedgerIntegrityTests.test_catalog_compaction_preserves_string_and_number_tokens"
+          },
+          {
+            "group": 8,
+            "line": 5095,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_catalog_compaction_preserves_string_and_number_tokens"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_discovery_cannot_be_used_as_provider_qualification",
+        "observations": [
+          {
+            "group": 7,
+            "line": 4989,
+            "literal_id": "__main__.LedgerIntegrityTests.test_discovery_cannot_be_used_as_provider_qualification"
+          },
+          {
+            "group": 8,
+            "line": 5096,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_discovery_cannot_be_used_as_provider_qualification"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_duplicate_json_members_are_not_silently_overwritten",
+        "observations": [
+          {
+            "group": 7,
+            "line": 4990,
+            "literal_id": "__main__.LedgerIntegrityTests.test_duplicate_json_members_are_not_silently_overwritten"
+          },
+          {
+            "group": 8,
+            "line": 5097,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_duplicate_json_members_are_not_silently_overwritten"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_handwritten_pass_is_refused_in_interfaces_auxiliary_and_gate_declarations",
+        "observations": [
+          {
+            "group": 7,
+            "line": 4991,
+            "literal_id": "__main__.LedgerIntegrityTests.test_handwritten_pass_is_refused_in_interfaces_auxiliary_and_gate_declarations"
+          },
+          {
+            "group": 8,
+            "line": 5098,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_handwritten_pass_is_refused_in_interfaces_auxiliary_and_gate_declarations"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_having_no_external_dependencies_does_not_close_code_or_differential_blockers",
+        "observations": [
+          {
+            "group": 7,
+            "line": 4992,
+            "literal_id": "__main__.LedgerIntegrityTests.test_having_no_external_dependencies_does_not_close_code_or_differential_blockers"
+          },
+          {
+            "group": 8,
+            "line": 5099,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_having_no_external_dependencies_does_not_close_code_or_differential_blockers"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_malformed_catalog_is_not_hashed_as_valid",
+        "observations": [
+          {
+            "group": 7,
+            "line": 4993,
+            "literal_id": "__main__.LedgerIntegrityTests.test_malformed_catalog_is_not_hashed_as_valid"
+          },
+          {
+            "group": 8,
+            "line": 5100,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_malformed_catalog_is_not_hashed_as_valid"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_mapping_cannot_declare_a_passed_qualification",
+        "observations": [
+          {
+            "group": 7,
+            "line": 4994,
+            "literal_id": "__main__.LedgerIntegrityTests.test_mapping_cannot_declare_a_passed_qualification"
+          },
+          {
+            "group": 8,
+            "line": 5101,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_mapping_cannot_declare_a_passed_qualification"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_mapping_cannot_invent_an_upstream_tool_or_native_handler",
+        "observations": [
+          {
+            "group": 7,
+            "line": 4995,
+            "literal_id": "__main__.LedgerIntegrityTests.test_mapping_cannot_invent_an_upstream_tool_or_native_handler"
+          },
+          {
+            "group": 8,
+            "line": 5102,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_mapping_cannot_invent_an_upstream_tool_or_native_handler"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_mapping_cannot_rename_partial_to_equivalent",
+        "observations": [
+          {
+            "group": 7,
+            "line": 4996,
+            "literal_id": "__main__.LedgerIntegrityTests.test_mapping_cannot_rename_partial_to_equivalent"
+          },
+          {
+            "group": 8,
+            "line": 5103,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_mapping_cannot_rename_partial_to_equivalent"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_nonfinite_constants_are_refused",
+        "observations": [
+          {
+            "group": 7,
+            "line": 4997,
+            "literal_id": "__main__.LedgerIntegrityTests.test_nonfinite_constants_are_refused"
+          },
+          {
+            "group": 8,
+            "line": 5104,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_nonfinite_constants_are_refused"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_binds_immutable_snapshot_beyond_name_digest",
+        "observations": [
+          {
+            "group": 7,
+            "line": 4998,
+            "literal_id": "__main__.LedgerIntegrityTests.test_offline_check_binds_immutable_snapshot_beyond_name_digest"
+          },
+          {
+            "group": 8,
+            "line": 5105,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_binds_immutable_snapshot_beyond_name_digest"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_binds_observation_and_probe_bytes",
+        "observations": [
+          {
+            "group": 7,
+            "line": 4999,
+            "literal_id": "__main__.LedgerIntegrityTests.test_offline_check_binds_observation_and_probe_bytes"
+          },
+          {
+            "group": 8,
+            "line": 5106,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_binds_observation_and_probe_bytes"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_cannot_hide_cli_coverage_by_emptying_auxiliary_map",
+        "observations": [
+          {
+            "group": 7,
+            "line": 5000,
+            "literal_id": "__main__.LedgerIntegrityTests.test_offline_check_cannot_hide_cli_coverage_by_emptying_auxiliary_map"
+          },
+          {
+            "group": 8,
+            "line": 5107,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_cannot_hide_cli_coverage_by_emptying_auxiliary_map"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_detects_stale_source_bytes_and_unmapped_handlers",
+        "observations": [
+          {
+            "group": 7,
+            "line": 5001,
+            "literal_id": "__main__.LedgerIntegrityTests.test_offline_check_detects_stale_source_bytes_and_unmapped_handlers"
+          },
+          {
+            "group": 8,
+            "line": 5108,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_detects_stale_source_bytes_and_unmapped_handlers"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_needs_no_cache_network_process_or_current_git_head",
+        "observations": [
+          {
+            "group": 7,
+            "line": 5002,
+            "literal_id": "__main__.LedgerIntegrityTests.test_offline_check_needs_no_cache_network_process_or_current_git_head"
+          },
+          {
+            "group": 8,
+            "line": 5109,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_needs_no_cache_network_process_or_current_git_head"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_rejects_count_name_order_and_index_drift",
+        "observations": [
+          {
+            "group": 7,
+            "line": 5003,
+            "literal_id": "__main__.LedgerIntegrityTests.test_offline_check_rejects_count_name_order_and_index_drift"
+          },
+          {
+            "group": 8,
+            "line": 5110,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_rejects_count_name_order_and_index_drift"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_rejects_row_and_summary_fake_qualification",
+        "observations": [
+          {
+            "group": 7,
+            "line": 5004,
+            "literal_id": "__main__.LedgerIntegrityTests.test_offline_check_rejects_row_and_summary_fake_qualification"
+          },
+          {
+            "group": 8,
+            "line": 5111,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_rejects_row_and_summary_fake_qualification"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_reprojects_mapping_even_if_mapping_digest_is_updated",
+        "observations": [
+          {
+            "group": 7,
+            "line": 5005,
+            "literal_id": "__main__.LedgerIntegrityTests.test_offline_check_reprojects_mapping_even_if_mapping_digest_is_updated"
+          },
+          {
+            "group": 8,
+            "line": 5112,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_reprojects_mapping_even_if_mapping_digest_is_updated"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_retains_strict_parity_gate_and_rejects_cache_argument",
+        "observations": [
+          {
+            "group": 7,
+            "line": 5006,
+            "literal_id": "__main__.LedgerIntegrityTests.test_offline_check_retains_strict_parity_gate_and_rejects_cache_argument"
+          },
+          {
+            "group": 8,
+            "line": 5113,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_retains_strict_parity_gate_and_rejects_cache_argument"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_operation_candidate_is_not_a_qualification_without_receipts",
+        "observations": [
+          {
+            "group": 7,
+            "line": 5007,
+            "literal_id": "__main__.LedgerIntegrityTests.test_operation_candidate_is_not_a_qualification_without_receipts"
+          },
+          {
+            "group": 8,
+            "line": 5114,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_operation_candidate_is_not_a_qualification_without_receipts"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_optional_empty_index_preserves_inventory_and_fake_pass_is_rejected",
+        "observations": [
+          {
+            "group": 7,
+            "line": 5008,
+            "literal_id": "__main__.LedgerIntegrityTests.test_optional_empty_index_preserves_inventory_and_fake_pass_is_rejected"
+          },
+          {
+            "group": 8,
+            "line": 5115,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_optional_empty_index_preserves_inventory_and_fake_pass_is_rejected"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_raw_pin_update_cannot_hide_wrong_catalog_semantic_digest",
+        "observations": [
+          {
+            "group": 7,
+            "line": 5009,
+            "literal_id": "__main__.LedgerIntegrityTests.test_raw_pin_update_cannot_hide_wrong_catalog_semantic_digest"
+          },
+          {
+            "group": 8,
+            "line": 5116,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_raw_pin_update_cannot_hide_wrong_catalog_semantic_digest"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_reference_byte_tamper_is_refused_before_classification",
+        "observations": [
+          {
+            "group": 7,
+            "line": 5010,
+            "literal_id": "__main__.LedgerIntegrityTests.test_reference_byte_tamper_is_refused_before_classification"
+          },
+          {
+            "group": 8,
+            "line": 5117,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_reference_byte_tamper_is_refused_before_classification"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_relative_paths_and_symlink_escapes_are_refused",
+        "observations": [
+          {
+            "group": 7,
+            "line": 5011,
+            "literal_id": "__main__.LedgerIntegrityTests.test_relative_paths_and_symlink_escapes_are_refused"
+          },
+          {
+            "group": 8,
+            "line": 5118,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_relative_paths_and_symlink_escapes_are_refused"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_restore_rejects_duplicate_zip_members_without_network",
+        "observations": [
+          {
+            "group": 7,
+            "line": 5012,
+            "literal_id": "__main__.LedgerIntegrityTests.test_restore_rejects_duplicate_zip_members_without_network"
+          },
+          {
+            "group": 8,
+            "line": 5119,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_restore_rejects_duplicate_zip_members_without_network"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_runtime_inventory_detects_added_and_deleted_native_handlers",
+        "observations": [
+          {
+            "group": 7,
+            "line": 5013,
+            "literal_id": "__main__.LedgerIntegrityTests.test_runtime_inventory_detects_added_and_deleted_native_handlers"
+          },
+          {
+            "group": 8,
+            "line": 5120,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_runtime_inventory_detects_added_and_deleted_native_handlers"
+          }
+        ]
+      },
+      {
+        "canonical_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_unknown_mapping_gate_is_refused",
+        "observations": [
+          {
+            "group": 7,
+            "line": 5014,
+            "literal_id": "__main__.LedgerIntegrityTests.test_unknown_mapping_gate_is_refused"
+          },
+          {
+            "group": 8,
+            "line": 5121,
+            "literal_id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_unknown_mapping_gate_is_refused"
+          }
+        ]
+      }
+    ],
+    "global_unique_limit": "No exact unique count can be assigned to all 952 observations. 20 verbose groups print 742 distinct literal IDs; 29 LedgerIntegrityTests occur under __main__ in group7 and discover module in group8, leaving 713 named canonical IDs. Fourteen dot-only groups expose 210 observations, not complete IDs.",
+    "skip_limit": "The single s / OK(skipped=1) belongs to the echoed search_worker_tests.py group31; its exact case ID and reason are absent.",
+    "cross_group_limit": "The 22 dot-only rea_browser_capture_tests.py observations may overlap named discover cases, but no extra subtraction is made without original case IDs."
+  },
+  "catalog_and_mapping": {
+    "catalog_source_group": {
+      "group": 5,
+      "command": "/usr/bin/python3 -B tests/hia_mcp_catalog_tests.py -v",
+      "tests": 15,
+      "all_ok": true,
+      "ids": [
+        "__main__.BuildContractProfileTests.test_build_contract_selection_is_closed_and_does_not_read_an_arbitrary_path",
+        "__main__.BuildContractProfileTests.test_c703_is_an_explicit_exact_catalog_not_a_union_or_default_replacement",
+        "__main__.BuildContractProfileTests.test_default_profile_preserves_the_reviewed_leaf_and_arm_result_contracts",
+        "__main__.BuildContractProfileTests.test_other_build_contract_cannot_pass_actual_registration_comparison",
+        "__main__.ContractIndexTests.test_contract_count_requires_integer_type",
+        "__main__.ContractIndexTests.test_independent_equal_typed_index_remains_valid",
+        "__main__.ContractIndexTests.test_independent_index_boolean_number_aliases_are_rejected",
+        "__main__.HiaCatalogTests.test_all_operation_hints_require_the_original_boolean_type",
+        "__main__.HiaCatalogTests.test_complete_catalog_without_cursor_preserves_supported_capture_shapes",
+        "__main__.HiaCatalogTests.test_complete_registered_catalog_and_frozen_contract_still_match",
+        "__main__.HiaCatalogTests.test_malformed_definitions_and_annotations_fail_as_contract_errors",
+        "__main__.HiaCatalogTests.test_missing_duplicate_or_additional_hia_routes_are_rejected",
+        "__main__.HiaCatalogTests.test_nested_schema_number_cannot_be_replaced_with_boolean",
+        "__main__.HiaCatalogTests.test_nonterminal_catalog_page_is_not_a_complete_registration",
+        "__main__.HiaCatalogTests.test_schema_boolean_cannot_be_replaced_with_equal_python_integer"
+      ]
+    },
+    "ledger_source_group": {
+      "group": 7,
+      "command": "/usr/bin/python3 -B tests/rea_compatibility_ledger_tests.py -v",
+      "tests": 29,
+      "all_ok": true
+    },
+    "distinct_explicit_controls": 44,
+    "denominator_note": "These 44 controls are included in the Python observations, not added as another denominator. The 29 ledger IDs are repeated inside the discover group.",
+    "official_command": "/usr/bin/python3 -B scripts/rea_compatibility_ledger.py check-mapping",
+    "original_report_line": 5020,
+    "report": {
+      "by_family": {
+        "adb": {
+          "qualified_tools": 0,
+          "upstream_tools": 24
+        },
+        "android": {
+          "qualified_tools": 0,
+          "upstream_tools": 5
+        },
+        "apktool": {
+          "qualified_tools": 0,
+          "upstream_tools": 2
+        },
+        "application": {
+          "qualified_tools": 0,
+          "upstream_tools": 18
+        },
+        "artifact": {
+          "qualified_tools": 0,
+          "upstream_tools": 23
+        },
+        "browser": {
+          "qualified_tools": 0,
+          "upstream_tools": 12
+        },
+        "direct": {
+          "qualified_tools": 0,
+          "upstream_tools": 41
+        },
+        "electron": {
+          "qualified_tools": 0,
+          "upstream_tools": 6
+        },
+        "enhanced": {
+          "qualified_tools": 0,
+          "upstream_tools": 15
+        },
+        "firmware": {
+          "qualified_tools": 0,
+          "upstream_tools": 2
+        },
+        "flutter": {
+          "qualified_tools": 0,
+          "upstream_tools": 2
+        },
+        "frida": {
+          "qualified_tools": 0,
+          "upstream_tools": 9
+        },
+        "javascript-runtime": {
+          "qualified_tools": 0,
+          "upstream_tools": 2
+        },
+        "jeb": {
+          "qualified_tools": 0,
+          "upstream_tools": 4
+        },
+        "managed": {
+          "qualified_tools": 0,
+          "upstream_tools": 7
+        },
+        "native": {
+          "qualified_tools": 0,
+          "upstream_tools": 32
+        },
+        "pcap": {
+          "qualified_tools": 0,
+          "upstream_tools": 2
+        },
+        "session": {
+          "qualified_tools": 0,
+          "upstream_tools": 23
+        }
+      },
+      "families": 18,
+      "implementation_counts": {
+        "absent": 187,
+        "partial_operation": 23,
+        "related_facility": 19
+      },
+      "mapping_check": "PASS",
+      "native_interfaces": 37,
+      "open_tools": 229,
+      "parity_gate": "OPEN",
+      "published_tools": 229,
+      "qualified_tools": 0,
+      "raw_reference_authenticity": "NOT_REVERIFIED"
+    },
+    "boundary": "This is an exact-head mapping check, not regeneration or renewed upstream snapshot authenticity. It preserves NOT_REVERIFIED, OPEN parity, 229 published/open tools and zero qualified tools."
+  },
+  "build_gates": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "nextest": "cargo-nextest 0.9.137 (75ddba7e9 2026-05-26)",
+    "source_head_gate": "test \"$(git rev-parse HEAD)\" = \"$EXPECTED_HEAD_SHA\"; original printed full a4b8 hash",
+    "format": "cargo fmt --all -- --check",
+    "check": [
+      "cargo check --locked --all-targets --all-features",
+      "cargo check --locked --all-targets --no-default-features"
+    ],
+    "clippy": [
+      "cargo clippy --locked --all-targets --all-features -- -D warnings",
+      "cargo clippy --locked --all-targets --no-default-features -- -D warnings"
+    ],
+    "release": "cargo build --locked --all-features --release --bins --examples",
+    "release_finished_line": 9073,
+    "release_build_reported_duration": "7m 44s",
+    "source_parallelism": {
+      "CARGO_INCREMENTAL": 0,
+      "CARGO_BUILD_JOBS": 1,
+      "nextest_test_threads": 1,
+      "retries": 0
+    },
+    "all_actual_steps_success": true
+  },
+  "release_observations": {
+    "runtime_image_sha256": "4b8c7cd0c1582e076199aa1166803414f0e5a2f7b0e2331494ee397e13df14b4",
+    "javascript_cancellation": {
+      "original_lines": [
+        9093,
+        9094,
+        9095,
+        9096,
+        9097,
+        9098
+      ],
+      "phases": [
+        "runtime_copy_verified",
+        "baseline_mcp_worker_succeeded",
+        "owned_worker_sigstop_confirmed",
+        "cancellation_observed",
+        "same_owner_recovery_succeeded"
+      ],
+      "baseline_worker_succeeded": true,
+      "owned_stop_observed": true,
+      "cancellation_passed": true,
+      "elapsed_seconds": 0.020789916,
+      "same_owner_recovered": true,
+      "report_logged_qualified": true,
+      "report_sha256": "6b8d315b3673e28577801a10b3dd6fc441964964630e762d1b383a9bb4404c41",
+      "cleanup": {
+        "worker_present_before_harness_cleanup": false,
+        "manual_worker_sigkill_sent": false,
+        "worker_proc_absent_before_parent_close": true,
+        "parent_exit_code": 0,
+        "owner_reaped": true,
+        "reader_threads_joined": true,
+        "reader_errors": [],
+        "observed_worker_absent_at_end": true
+      },
+      "scope": "Release JavaScript MCP cancellation/recovery harness only. Qualification file and artifact contents were not downloaded."
+    },
+    "wasm_syscall_smoke": {
+      "command_lines": [
+        9129,
+        9146
+      ],
+      "actual_step_success": true,
+      "asserted_record_format": "hepta.rea.preview.v1",
+      "asserted_format": "wasm",
+      "asserted_coverage": "partial",
+      "asserted_rea_evidence_compatible": false,
+      "asserted_sandbox_status": "file_and_network_syscalls_denied",
+      "truncated_elf_requires_nonzero_empty_stdout_nonempty_stderr": true,
+      "boundary": "Assertions are evidenced by the complete logged shell and successful original step, not by independently read redirected report files."
+    },
+    "independent_zip_static": {
+      "command_lines": [
+        9152,
+        9234
+      ],
+      "actual_step_success": true,
+      "independent_python_zip_writer": true,
+      "structural_entries": 4,
+      "positive_cases": [
+        "inert APK-like ZIP structure",
+        "fake APK v2 signing block framing"
+      ],
+      "negative_cases": [
+        "truncated",
+        "duplicate",
+        "bad-apk-signing-block",
+        "bad-local-crc"
+      ],
+      "negative_requires_nonzero_empty_stdout_nonempty_stderr": true,
+      "coverage": "partial",
+      "rea_evidence_compatible": false,
+      "cryptographic_signature_qualified": false,
+      "boundary": "This step parses inert archive structure. No Android app, certificate authenticity, decompilation or target execution is qualified. Expected duplicate-member UserWarning is preserved."
+    },
+    "stderr_backpressure": {
+      "original_line": 9282,
+      "report_bytes": 5613,
+      "report_sha256": "ad5b526bd7a07c53f117e77b5f07797527d9d3f3affb707dab158503879b932f",
+      "status": "PASS",
+      "all_replies_before_stderr_release": true,
+      "source_commit": "a4b8afc537fa7eaa1789d4469a9053d887819711",
+      "image_sha256": "4b8c7cd0c1582e076199aa1166803414f0e5a2f7b0e2331494ee397e13df14b4",
+      "case_summary": [
+        {
+          "trace_enabled": false,
+          "before_release_elapsed_ns": 51457807,
+          "after_release_elapsed_ns": 130836,
+          "actual_audit_trace_seen": false,
+          "dispatch_refused": true,
+          "returncode": 0,
+          "error": null
+        },
+        {
+          "trace_enabled": true,
+          "before_release_elapsed_ns": 52127763,
+          "after_release_elapsed_ns": 92679,
+          "actual_audit_trace_seen": true,
+          "dispatch_refused": true,
+          "returncode": 0,
+          "error": null
+        }
+      ],
+      "scope": "Release diagnostic MCP response path under blocked stderr, two trace modes; actual dispatch refused. Not HIA compiler-owned MCP qualification."
+    }
+  },
+  "artifacts_log_metadata_only": [
+    {
+      "name": "rea-js-cancellation-runtime-head-ci-a4b8afc537fa7eaa1789d4469a9053d887819711-1",
+      "configuration_line": 9101,
+      "sha256": "ff77a96be333b55e9d289fe8f5550d3519ee3ee692f3f254b71e3da82ded1de6",
+      "bytes": 12370,
+      "id": 16866643545,
+      "completion_line": 9127,
+      "body_read": false
+    },
+    {
+      "name": "rea-zip-preview-a4b8afc537fa7eaa1789d4469a9053d887819711-1",
+      "configuration_line": 9237,
+      "sha256": "a5dbcf7841a868a548e7849405d093408d28876940be1bcdab1bb5594c9f6b79",
+      "bytes": 5376,
+      "id": 16867615068,
+      "completion_line": 9260,
+      "body_read": false
+    },
+    {
+      "name": "mcp-diagnostic-backpressure-runtime-head-ci-a4b8afc537fa7eaa1789d4469a9053d887819711-1",
+      "configuration_line": 9285,
+      "sha256": "f4560d8813c8cb7eed94ef19035322dc4271f7d15f3617bd0e272cf81a11fa12",
+      "bytes": 5384,
+      "id": 16866004034,
+      "completion_line": 9308,
+      "body_read": false
+    }
+  ],
+  "additional_checks": [
+    "head_metadata",
+    "terminal_all_30_steps",
+    "exact_head_log",
+    "no_error_annotations",
+    "nextest_no_retry_argv",
+    "strict_nextest_rows",
+    "python_all_summaries",
+    "mapping_pass_not_qualification",
+    "release_image_same",
+    "JS_sequence",
+    "JS_qualified_scoped",
+    "backpressure_cases",
+    "three_artifacts_metadata"
+  ],
+  "limits": [
+    "Only a4b8 exact-head Rust validation is closed; no qualification is transferred from adfc or to another Runtime/Hepta source.",
+    "The separate CI114 a4b8/b602 common cold/MCP failure is not altered by CI117 success; compiler-owned scene remained unreached there.",
+    "No HIA cold, full-f0 Native, live device deployment, full-core public API, new Agent learning or net performance claim follows.",
+    "All three retained artifacts are identified by log metadata only; their ZIP bytes and contained reports were not independently read by this peer.",
+    "This peer performed only immutable source/log reading and deterministic parsing. No tests, runtime/Native/MCP, refs, or original endpoints were executed or mutated."
+  ]
+}

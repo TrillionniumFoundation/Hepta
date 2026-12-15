@@ -1,6 +1,9 @@
-# b602：全 Core 自托管的未闭合边界与下一阶段
+# 全 Core 自托管：基线缺口与 R2 推进
 
 ## 结论与固定范围
+
+**R53更新：** 下表保留b602的实现职责基线。后继 [5be8](https://github.com/TrillionniumFoundation/Hepta/commit/5be8e3072c78153abc8f4177ad27455a3e435e57) 已修复workspace pipeline的保管边界，专项Source9实际通过；CI116两轮正式生成也已实际通过。公开API接缝已另行实现并组成a246515静态候选，Source14与Native1待执行；它仍不能被推为默认API、MCP或安装迁移完成。[R2复核](audit/evidence/v38/pipeline-r2-root-review.json)、[正式生成](audit/evidence/v38/ci116-r2-generation-root-review.json)
+
 
 本稿固定 Hepta `b6020051d146601d8ba2a270f9d0f76c0331ec47`，树 `2ae3add5a324e44976ffabbcd09109ee20fa765f`。它已完成官方派生同步；本稿不替其后续 Source、Formal、Native 或 MCP 运行下结论。SUPPORT 的 `whole_HIA_language_self_hosted=false` 仍准确：有限编译器固定点、若干原生组件与完整语言／产品入口贯通，是不同验收对象。[S1]
 
@@ -26,9 +29,11 @@
 
 以现有 `compile_workspace(..., pipeline_manifest=...)` 为实现基础，原始输入限定为有界、不可变、闭合 inline workspace bytes；原 HIA workspace policy、完整 primitive admission、frontend 和 bounded semantic compiler 必须全部执行。保持现有默认入口、composite 支持和 MCP 权限合同。Python 可继续承担操作系统边界与构建证据，不能暗中回退为 payload 解析器、materializer 或语义 checker。[S6][S7]
 
-**这不是把实验脚本换个名称。** 当前 `compile_pipeline` 使用 `Path.read_bytes()`、`subprocess.run(capture_output=True, timeout=20)` 和本地文件写入；其读入／输出界有部分在完整取得字节后检查。若将它提升为支持的公共入口，应复用已存在 `hia_program_selfhost` 中的固定 manifest pin、同 FD 保管、完整有界流、绝对期限、原 leader 清理及发布回读机制，并适配 pipeline 的确切 image/profile。不能因现有 receipt 写了“native”就省掉这些边界。[S4][S6]
+b602 时的 `compile_pipeline` 使用 `Path.read_bytes()`、`subprocess.run(capture_output=True, timeout=20)` 和本地写入，部分界在完整取得字节后检查。后继R2已改为有界同FD读取、密封镜像、完整有界流、贯穿准备/执行/发布/最终关闭的同一20秒期限、原leader清理及独占发布回读；最终关闭失败会撤回本次产物。专项Source9验证这些拒绝、截止和保管控制，真实Native仍需自己的结果。[R2源码](https://github.com/TrillionniumFoundation/Hepta/blob/5be8e3072c78153abc8f4177ad27455a3e435e57/tools/compile_hia_core_workspace.py)、[Source9原件](audit/evidence/v38/pipeline-r2-source9-capsule.json)
 
-完整 pipeline 与旧公共 selfhost 使用不同的 manifest／镜像 profile；必须分别保留各自上限和确切来源合同，不能改名套入旧选择器或放宽旧 profile。该适配及其公共接线尚未实现。
+这项修复仍有明确假设：宿主源码遍历、同UID并发、环境切换窗口及两文件发布的崩溃原子性不能从这些测试推出无条件保证。将该pipeline升为公开入口，还需独立manifest身份、从公开函数入口开始的期限、原来源绑定和发布前的对象接口检查；这些属于另一个正在实现的接缝。
+
+完整pipeline与旧公共selfhost使用不同manifest/镜像profile，必须分别保留各自上限与确切来源合同。R2只补其外围执行边界；公开接线不得改名套入旧选择器或放宽旧profile。新producer候选独立于五个build selector，source-export、安装和MCP范围也分别验收。
 
 ### 客观退出条件
 
@@ -52,4 +57,4 @@
 [S8]: https://github.com/TrillionniumFoundation/Hepta/blob/b6020051d146601d8ba2a270f9d0f76c0331ec47/hepta/hia_agent_worker.py
 [R1]: https://github.com/TrillionniumFoundation/hepta-runtime/blob/adfc83befbde4598ca7b1fef492f8ac7b7470304/src/mcp/hia_provider.rs
 
-本稿只读已有原件与固定源码。补读仅上述三个已有 adapter／pipeline 文件的精确 blob，并逐 size/SHA/Git 对 b602 全图；无 Source、Native、证明器、MCP、新 CI、Actions 原端点或 ref 操作。不重述旧证明计数，也不授权新的运行。
+上述b602职责表来自固定源码的只读审阅，三个既有adapter／pipeline正文逐size/SHA/Git接合全图；它不包含新执行。R53段落另引用本轮真实生成、Source与后继修复，不把这些结果转授基线全语言或运行授权。

@@ -1,0 +1,345 @@
+{
+  "schema": "hia.audit.cold-combined-source24-independent-results-peer.v1",
+  "status": "PASS_WITH_SCOPE_LIMITS",
+  "reviewer": "runtime_agent_audit",
+  "source": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "capsule": {
+      "bytes": 58578,
+      "sha256": "2e1304fb6b2c749df9d6b6203b9793aa91d739e0a92a2a60782fc141a9914809",
+      "git_blob": "e23d3c38e1162dcb2584bc7c997679e735d69a5e"
+    },
+    "frozen_index": {
+      "bytes": 11169,
+      "sha256": "b3c077c3a88db0d6fda2dacb15fb587b11a60a97122f0ab154a8fbe404842ae3",
+      "git_blob": "4df080a95419c54e25c2b0238b4a54bb696a9b21"
+    },
+    "base": {
+      "commit": "5be8e3072c78153abc8f4177ad27455a3e435e57",
+      "tree": "119d5ecbc87a3dced1711ab9b83c8d20553ad9d1"
+    },
+    "candidate_tree": "80a263a423912aa29fc3a9f842d7a7523ea8c08d",
+    "full_map": {
+      "bytes": 952790,
+      "sha256": "cf3e245e6900ebb4dddf56f9f94ef7941895cbe4cc624ddcd8006c7282308574",
+      "git_blob": "3190cead23fa5850f1b92856223c88b508bfa5f7"
+    }
+  },
+  "review_scope": "Existing Source24 execution records, raw bytes and pin joins, original child gate, exact IDs, observed input/tool/control before-after equality and cleanup. No repeated product author or complete-tree peer.",
+  "custody": {
+    "logical_records": 18,
+    "unique_complete_bodies": 14,
+    "logical_bytes": 49814,
+    "unique_bytes": 45717,
+    "original_file_records": 17,
+    "explicit_structured_terminal_projection": 1,
+    "all_body_and_record_bytes_sha256_true_NUL_git_pins_recomputed": true,
+    "outer_original_private_return_retrieved_by_this_peer": false,
+    "outer_projection_boundary": "Only chunk_id is redacted in the supplied structured-return projection. This is not raw transport-wire evidence."
+  },
+  "actual_result": {
+    "status": "SOURCE24_PASS",
+    "gate_passed": true,
+    "source_invocations": 1,
+    "observer_source": 9,
+    "archive_source": 15,
+    "unique_ids": 24,
+    "stderr_tests_seconds": 0.44,
+    "phase_seconds": 0.7702192530050525,
+    "method_seconds": 0.9628963680006564,
+    "outer_exit_code": 0,
+    "first_error": null,
+    "final_errors": [],
+    "skips": 0,
+    "errors": 0,
+    "failures": 0,
+    "IDs_exact_order_matches_index_plan_result": true
+  },
+  "selection": {
+    "original_gate": "tools/run_hia_unittest_gate.py",
+    "selectors": [
+      {
+        "selector": "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests",
+        "count": 9
+      },
+      {
+        "selector": "tests.test_hia_evidence_archive.EvidenceArchiveTests",
+        "count": 15
+      }
+    ],
+    "full_class_selection": true,
+    "source_child": {
+      "bytes": 8378,
+      "sha256": "1d382319c90da01dbc1dfcb216ab3058a12f4931f182d5f9725c2e05b1fce6e9",
+      "git_blob": "9ca5d64e1e0407af14dd161bf45faa841e495bc5"
+    },
+    "gate_loading": "Child runs the original gate via runpy with the two complete class selectors; it validates actual namespace and loaded module files after the gate."
+  },
+  "input_observations": {
+    "materialized_files": 6,
+    "materialized_bytes": 86845,
+    "input_map": {
+      "bytes": 1637,
+      "sha256": "a84cc6610bdcc43d253430ec280cdeb5410b1775181ac2d241e571fda073aeea",
+      "git_blob": "53484ce4f96c34b1e94e370e7d8caa2d4c19613f"
+    },
+    "source_before_after_raw_equal": true,
+    "source_snapshot": {
+      "bytes": 1637,
+      "sha256": "de4b28951766aa4639c28459d9b6238671fe69b15bfc3968c556a517bccdeebf",
+      "git_blob": "91b13c80a6525cadc5a79eb2304b2ea60626a6c1"
+    },
+    "input_and_observed_map_equal_as_complete_JSON_values": true,
+    "serialization_note": "Frozen input-map and observed snapshot differ only in JSON object key ordering; original pins were computed on their actual bytes and were not equated by rewriting.",
+    "loaded_modules": [
+      {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "module": "tests",
+        "path": "tests/__init__.py",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "bytes": 38824,
+        "git_blob": "1b72887372740c75ad6603e575f49a7102c3898c",
+        "module": "tests.test_hia_selfhost_native_observer",
+        "path": "tests/test_hia_selfhost_native_observer.py",
+        "sha256": "f020420f98ab928e8735317fdc25a1cc676d4fcf9d44cc3b86983d4f7b54b7b8"
+      },
+      {
+        "bytes": 14391,
+        "git_blob": "7044d70d1de4f75406e28412c6ee13b5dd0199fb",
+        "module": "tools.hia_selfhost_native_observer",
+        "path": "tools/hia_selfhost_native_observer.py",
+        "sha256": "309ca174e040af7e622b306d356f0bda89e5cc6aa1a9cfd93f2a95dac20ed9fd"
+      },
+      {
+        "bytes": 18296,
+        "git_blob": "570595562a31a206c7df076b5f604258e3088dab",
+        "module": "tests.test_hia_evidence_archive",
+        "path": "tests/test_hia_evidence_archive.py",
+        "sha256": "e3be0b9cb265dc0b0236a6cbd22a656770ccd1721c598e488a330796d9fdaafa"
+      },
+      {
+        "bytes": 14025,
+        "git_blob": "5531dc7a99dc826a282739fb324a60020db865f0",
+        "module": "tools.hia_evidence_archive",
+        "path": "tools/hia_evidence_archive.py",
+        "sha256": "8b8086259228c4c0c3093e7bdf23f220acd2eb406e7356c5eebcc3fe7a9a6ac5"
+      }
+    ],
+    "source_scope": "Only the six-file subset was materialized. The remaining 3440 leaves are a source-map projection, not a full executed checkout.",
+    "full_repository_qualification": false
+  },
+  "controls": {
+    "active_plan": {
+      "bytes": 6157,
+      "sha256": "24a8aa8ff1077059d850810068d8e5ffb651d1edffc92fa942034910f3000509",
+      "git_blob": "65b6bbab82f6e8c4ddb196f4b9d1c294d7574ae5"
+    },
+    "disabled_plan": {
+      "bytes": 6158,
+      "sha256": "e6996d169e05a972e14affb46e6bc8819494984c389c6f03e86a43b6fea33e25",
+      "git_blob": "d99ea8e358b81e8df31239c6115a280a8c1545e0"
+    },
+    "raw_enabled_only_change": true,
+    "control_inventory": {
+      "bytes": 1766,
+      "sha256": "d3bcd41fdfee7c105067e1f1fce5c8baddeaf8df5246185f464088ea30b947c1",
+      "git_blob": "301398c0f4a67996bde2055bea10c31585e6f56c"
+    },
+    "eight_control_pins_join_frozen_index": true,
+    "before_after_raw_equal": true,
+    "tool_inventory": {
+      "bytes": 694,
+      "sha256": "19eaff46cc89806d174287f7bd4f7c06f6a012e580247b044024bef3800b7284",
+      "git_blob": "0af739188134a94c5df26f5debb3ee10fb95b1fc"
+    },
+    "tool_before_after_raw_equal": true,
+    "python_version": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "python_executable_pin": {
+      "bytes": 13363368,
+      "git_blob": "fc1b02c448b9d7b4e425bb1b33437054a674e437",
+      "sha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796"
+    },
+    "isolated": true,
+    "dont_write_bytecode": true,
+    "dependencies": "stdlib only; jsonschema not used",
+    "budgets": {
+      "source_seconds": 120,
+      "cleanup_seconds": 3,
+      "whole_seconds": 600,
+      "post_seconds": 30,
+      "per_stream_bytes": 4194304
+    }
+  },
+  "command": {
+    "pin": {
+      "bytes": 1883,
+      "sha256": "6fa26150b30e4640cfc3f21ea7653fe4e29b9b86627ae7d0a3e20aa0d33b0658",
+      "git_blob": "4afc571beb0eee49e430317e6430899c0e9cd593"
+    },
+    "original_request": {
+      "bytes": 797,
+      "sha256": "66549fc15144712f9d43b691684ff1360ca00ff8043d247747f7d6f3b7d51e6a",
+      "git_blob": "905a4b1d4e210f1605ad120e23bbdedd027b6bc8"
+    },
+    "exit_code": 0,
+    "timed_out": false,
+    "streams_complete": true,
+    "stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "stderr": {
+      "bytes": 4857,
+      "sha256": "93e5bfe62a9ed7ec7f6941ad7540773f7873e9593da81a271c43ab8692640be2",
+      "git_blob": "d4a17567e9a029c74dd660ec5b1b4fc3090e604c"
+    },
+    "capture_cap_exceeded": false,
+    "cleanup": {
+      "ECHILD_claimed": false,
+      "escaped_descendants_excluded": false,
+      "exit_code": 0,
+      "leader_reaped": true,
+      "scope": "original process group and leader only",
+      "seconds": 0.050497871001425665,
+      "signals": [
+        {
+          "leader_not_reaped": true,
+          "pgid": 5,
+          "sid": 5,
+          "signal": 15
+        },
+        {
+          "leader_not_reaped": true,
+          "pgid": 5,
+          "sid": 5,
+          "signal": 9
+        }
+      ],
+      "status": "GROUP_SIGNALED_AND_LEADER_REAPED"
+    },
+    "cleanup_failure": null
+  },
+  "records": {
+    "result": {
+      "bytes": 12664,
+      "sha256": "be65edb2b708d789990d0ee6ac109f30ad8928ac41917bba707bdeae183a1f33",
+      "git_blob": "3fc0f65e7017fa9689c3f597c0c37f63d0d3aea6"
+    },
+    "child": {
+      "bytes": 3439,
+      "sha256": "215161aa0853bfa3e2ddd53dfa82ba8c0e6816138231f583c339691b22c7f584",
+      "git_blob": "ac3c375c223886e7fb59faa4c23ab37596e872e8"
+    },
+    "outer_request": {
+      "bytes": 4642,
+      "sha256": "edf420fb609e201bcc8a2f495873ae7510a441c050384593ad2fc0aeeb028f34",
+      "git_blob": "d76e856a0ae239082f188e9c784bca1d28c19abf"
+    },
+    "outer_terminal_projection": {
+      "bytes": 782,
+      "sha256": "8c1078e3e45715b4a6661093fa4a1f153055d10138ab2727178333215720b102",
+      "git_blob": "7e95c05c7c5bc9a9f4035e08e6b21ccf28891c41"
+    },
+    "method_stdout": {
+      "bytes": 241,
+      "sha256": "7cae491608d74a404b69e67893de5c4ef056662fdac844f920de262bbb45697b",
+      "git_blob": "02a74050e1112c208508f568e7f33bea3968d2b7"
+    },
+    "method_stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    }
+  },
+  "effects": {
+    "child_blocked_effects": [],
+    "native": 0,
+    "vm": 0,
+    "solver": 0,
+    "mcp": 0,
+    "official_generation": 0,
+    "qualification": false
+  },
+  "mechanical_check_count": 67,
+  "mechanical_checks": [
+    "body:d3bcd41fdfee7c105067e1f1fce5c8baddeaf8df5246185f464088ea30b947c1",
+    "body:24a8aa8ff1077059d850810068d8e5ffb651d1edffc92fa942034910f3000509",
+    "body:e6996d169e05a972e14affb46e6bc8819494984c389c6f03e86a43b6fea33e25",
+    "body:be65edb2b708d789990d0ee6ac109f30ad8928ac41917bba707bdeae183a1f33",
+    "body:de4b28951766aa4639c28459d9b6238671fe69b15bfc3968c556a517bccdeebf",
+    "body:215161aa0853bfa3e2ddd53dfa82ba8c0e6816138231f583c339691b22c7f584",
+    "body:66549fc15144712f9d43b691684ff1360ca00ff8043d247747f7d6f3b7d51e6a",
+    "body:6fa26150b30e4640cfc3f21ea7653fe4e29b9b86627ae7d0a3e20aa0d33b0658",
+    "body:93e5bfe62a9ed7ec7f6941ad7540773f7873e9593da81a271c43ab8692640be2",
+    "body:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "body:19eaff46cc89806d174287f7bd4f7c06f6a012e580247b044024bef3800b7284",
+    "body:7cae491608d74a404b69e67893de5c4ef056662fdac844f920de262bbb45697b",
+    "body:edf420fb609e201bcc8a2f495873ae7510a441c050384593ad2fc0aeeb028f34",
+    "body:8c1078e3e45715b4a6661093fa4a1f153055d10138ab2727178333215720b102",
+    "record:evidence/controls-after.json",
+    "record:evidence/controls-before.json",
+    "record:evidence/plan-active.json",
+    "record:evidence/plan-disabled.json",
+    "record:evidence/result.json",
+    "record:evidence/source-after.json",
+    "record:evidence/source-before.json",
+    "record:evidence/source-child-result.json",
+    "record:evidence/source-request.json",
+    "record:evidence/source24.command.json",
+    "record:evidence/source24.stderr",
+    "record:evidence/source24.stdout",
+    "record:evidence/tools-after.json",
+    "record:evidence/tools-before.json",
+    "record:method.stdout",
+    "record:method.stderr",
+    "record:outer-request.json",
+    "record:outer-terminal.json",
+    "18records14bodies",
+    "17raw1projection",
+    "enabled_only",
+    "plan_pins",
+    "bindings",
+    "input_map_pin",
+    "actual_sources_unchanged",
+    "loaded:tests",
+    "loaded:tests.test_hia_selfhost_native_observer",
+    "loaded:tools.hia_selfhost_native_observer",
+    "loaded:tests.test_hia_evidence_archive",
+    "loaded:tools.hia_evidence_archive",
+    "loaded_module_set",
+    "controls_unchanged",
+    "control:method.py",
+    "control:source-child.py",
+    "control:supervisor.py",
+    "control:input-map.json",
+    "control:closure.json",
+    "control:full-map.json",
+    "control:plan-active.json",
+    "control:plan-disabled.json",
+    "tools_unchanged",
+    "final_pins",
+    "exact24_unique_ids",
+    "stderr_summary",
+    "request_command",
+    "stream:stdout",
+    "stream:stderr",
+    "source_exit",
+    "cleanup",
+    "outer_terminal",
+    "outer_inputs",
+    "outer_result",
+    "pass_no_qualification"
+  ],
+  "limits": [
+    "The existing combined Source24 run is independently supported. This peer performed no test or product execution.",
+    "Cleanup records two signals to the original PGID/SID before leader reaping. They explicitly do not claim ECHILD or exclusion of escaped descendants.",
+    "No timing improvement, full cold/Native success, public API or deployment qualification is inferred.",
+    "SUPPORT was still stale on this author source; official generation is a separate operation.",
+    "Prior Source8 and never-dispatched separate Source2 are not substituted for this result.",
+    "This peer did not re-read the complete 3446-leaf source map or private transport return, and did not claim a complete physical source export."
+  ]
+}

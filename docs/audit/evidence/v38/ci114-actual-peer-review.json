@@ -1,0 +1,1799 @@
+{
+  "schema": "hia.audit.ci114-common-cold-independent-review.v1",
+  "scope": {
+    "read_only": true,
+    "qualification_or_product_execution": 0,
+    "tests_reexecuted": 0,
+    "new_actions_endpoint_requests": 0,
+    "new_artifact_downloads": 0,
+    "refs_written": 0,
+    "budgets_changed": 0,
+    "archive_read": "Already downloaded original; whole ZIP SHA and unique central names independently verified; selected originals read with ZipFile.read (CRC checked); no extraction/execution.",
+    "not_claimed": [
+      "whole artifact semantic verification",
+      "all nested binary/ZIP member CRCs independently re-read",
+      "successful cold qualification",
+      "compiler-owned path MCP exercise",
+      "strict causal attribution to any single machine instruction",
+      "host resource contention or performance regression proven"
+    ]
+  },
+  "subject": {
+    "runtime_commit": "a4b8afc537fa7eaa1789d4469a9053d887819711",
+    "runtime_tree": "a39bb0d1c7bcc09275aed1772a12b001f4a9739a",
+    "hepta_commit": "b6020051d146601d8ba2a270f9d0f76c0331ec47",
+    "hepta_tree": "2ae3add5a324e44976ffabbcd09109ee20fa765f",
+    "run_id": 49497863004,
+    "job_id": 152380452747
+  },
+  "original_log": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "git_blob": "a07d153657ee2ac04db1a30949927557d2d2d656",
+    "bytes": 155272,
+    "sha256": "255e9f93d8e15dc77591f0c9eaf1e9df469d9fae9897de9dcb5775062afe7faf",
+    "previous_log_only_review": {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "git_blob": "c12077a02eb35700c35a32383d9e40414807a773",
+      "scope": "First cause was UNKNOWN from log alone; original review remains unchanged. Archive now confirms timeout."
+    }
+  },
+  "artifact": {
+    "artifact_id": 16860277219,
+    "bytes": 68007211,
+    "sha256": "ee3457de13dc8824deab9e9a79052d5718867bd3a1e115a3f1096d59949586f4",
+    "central_members": 2784,
+    "unique_member_names": 2784
+  },
+  "selected_original_capsule": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "bytes": 568469,
+    "sha256": "48c073a0a8ed7648e3e5e63898421ce26ba7e5a0651829f1c4cf18359033633b",
+    "git_blob": "887e704fa61c7897680aa3fddc0a757d9d5623c6",
+    "full_get_equal": true,
+    "raw_names": 145,
+    "unique_utf8_bodies": 125,
+    "raw_utf8_total_bytes": 425013,
+    "additional_pins": "36 complete phase reports, 17 complete reference worker reports, 34 original stage archive/manifest joins, 6 complete generation image hashes and 4 trap output hashes. Those extra large/binary bodies stay in original archive."
+  },
+  "decisive_original_members": [
+    {
+      "name": "hia-common-cold.json",
+      "bytes": 142659,
+      "sha256": "eee3dfbcc152fee9bbce7db75288974daea844be2b2cf5e4b76e56562c517962",
+      "git_blob": "4aa658ed5188b4b3e9f940077aeb3884b54c0ed0"
+    },
+    {
+      "name": "hia-common-cold.cold/process-owner.json",
+      "bytes": 1816,
+      "sha256": "24ca1351eb37097e5cda985faee7683d96364edf988153866c9ae11f34afcdb0",
+      "git_blob": "d19590ee8ec91e9033d58be42f360edd0eab90f5"
+    },
+    {
+      "name": "hia-common-cold.cold/process-owner.json.request.json",
+      "bytes": 981,
+      "sha256": "930f8f50f29d24e01b7325665318ab752af604c10d4bed7e1a5b18817818564f",
+      "git_blob": "961e18025b71ee36995e5f23ac11fef1a70ba166"
+    },
+    {
+      "name": "hia-common-native/report.json",
+      "bytes": 3114,
+      "sha256": "f6e952e1ac2f43428634502697c022e31c76854e2b7cf8cc78c9a53544e9d6d7",
+      "git_blob": "4fbfb92b452a0822dd325b93ec78fcb03adcfd3d"
+    },
+    {
+      "name": "hia-common-stage/stage-outcomes.json",
+      "bytes": 1595,
+      "sha256": "3d97852476afbaa5f060c9e65a9d23d52e8cb4a20f8da5ab77203f7656fe91bf",
+      "git_blob": "c2e4848bf0009d75777113eee9604e7bef9e3e78"
+    },
+    {
+      "name": "hia-common-cold.cold/qualification.evidence/phase-index.json",
+      "bytes": 18997,
+      "sha256": "144a032bd74ab59448f8b5721b3547d5518c34e27ce7d8aa9f9ea3384bf5fb30",
+      "git_blob": "31b07c10991b6d74990dc9500ea4d5457d02ebde"
+    },
+    {
+      "name": "hia-common-cold.cold/qualification.evidence/phase-runs/explicit-traps-original/original-explicit-bounds-0-elf-build.request.json",
+      "bytes": 1055,
+      "sha256": "658117a76ee9c2c4ae54f039a776c30343f8b84f63b85d85eabc7ad5cefababc",
+      "git_blob": "fbd5618f35284f1a4200b4d88c849e7d27e909d1"
+    }
+  ],
+  "findings": {
+    "confirmed_first_gate": {
+      "status": "QUALIFICATION_TIMEOUT",
+      "timed_out": true,
+      "returncode": -9,
+      "qualification_seconds": 180,
+      "cleanup_seconds": 3,
+      "exit_observed_before_deadline": false,
+      "owner_started_ns": 516345271676,
+      "owner_deadline_ns": 696345271676,
+      "qualification_started_ns": 516410303967,
+      "cold_wall_elapsed_ns": 180186452785,
+      "cleanup_elapsed_ns": 44806955,
+      "cleanup_complete": true,
+      "observed_echild": true,
+      "leader_reaped": true,
+      "remaining_direct_children": [],
+      "cleanup_errors": [],
+      "historical_descendant_inventory_complete": false,
+      "qualification_final_report_present": false,
+      "original_child_stdout_bytes": 0,
+      "original_child_stderr_bytes": 0,
+      "interpretation": "The owner explicitly recorded expiry and SIGKILL cleanup. This is stronger than inferring timeout from -9 or log duration. ECHILD is the final local kernel observation, not a complete historical descendant inventory."
+    },
+    "top_cold_report": {
+      "status": "FAIL",
+      "true_checks": 6,
+      "total_checks": 11,
+      "nested_report_sha256": null,
+      "generation_sha256": [],
+      "modified_generation_sha256": [],
+      "false_checks": [
+        "export_manifest_matches_qualification",
+        "isolated_python_without_site",
+        "nested_full_qualification_pass",
+        "nested_process_exit_zero",
+        "no_ancestor_git_identity"
+      ],
+      "interpretation": "Four nested-dependent checks and generation arrays use the missing nested report as their admission input. They are unavailable, not evidence that B1/B2/B3 did not occur or that an isolation/source mismatch was observed. Nonzero exit itself is confirmed. The report is not promoted to PASS."
+    },
+    "generations": {
+      "receipt_status_all_returned": true,
+      "abi_status_all_zero": true,
+      "all_produced_bytes": 677119,
+      "full_image_sha_and_receipt_join": true,
+      "B1_B2_B3_sha256": "42a041509bf4c692912e24ff21ed8fb2ad8cf6051ab38de39b9f67369193b28d",
+      "M1_sha256": "f459d3a3dec5271d1bb4caa59f2127edaec588b8586def7a9324f3e36145bcaf",
+      "M2_M3_sha256": "7b795907c45ab1d33cd04152df33db9ecaef507a85df9e90bd0ea4d942dfc232",
+      "six_receipt_wall_sum_ns": 5942207645,
+      "qualification_status": "Partial retained generation evidence only; no final qualification."
+    },
+    "phase_completion": {
+      "scheduled": 38,
+      "index_completed": 33,
+      "index_exceptions": 0,
+      "index_pending": 5,
+      "full_reports": 36,
+      "full_process_receipts": 36,
+      "all_36_report_status": "PASS",
+      "all_36_process_returncode": 0,
+      "report_checks_total": 4962,
+      "report_checks_true": 4962,
+      "report_request_source_and_input_pin_joins": 36,
+      "final_two_reports_absent": [
+        "explicit-traps-original",
+        "explicit-traps-modified"
+      ],
+      "pending_with_pass_report": [
+        "multi-modified",
+        "keyword-original",
+        "keyword-modified"
+      ],
+      "index_semantics": "The exact qualifier marks completed only after the verified archive future resolves. Index pending therefore does not mean its phase worker never ran."
+    },
+    "archives": {
+      "original_archives": 34,
+      "whole_archive_bytes": 66394677,
+      "archive_pointer_and_manifest_pin_joins": 34,
+      "total_reported_inner_files_excluding_manifests": 42423,
+      "all_inner_files_independently_read": false,
+      "process_receipts_with_archive_completed_field": 33,
+      "multi_modified": {
+        "archive": {
+          "name": "hia-common-cold.cold/qualification.evidence/phase-runs/multi-modified.zip",
+          "bytes": 1936421,
+          "sha256": "4ebdd259b7f034270d977ed652ca094ad98d253c51390c4ee4a2c471eba65949",
+          "git_blob": "e7df4d8dd4e21f61f876ffbb0ba8040ff3f32bd2"
+        },
+        "pointer": {
+          "name": "hia-common-cold.cold/qualification.evidence/phase-runs/multi-modified/ARCHIVED.json",
+          "bytes": 657,
+          "sha256": "9ded1e25ce7c1bcd41017f8cf033dda116d7fb765aca08d8b8ac40a213c9f8c7",
+          "git_blob": "a32362fd47985459fb1f9c389648b28ae170ef1c"
+        },
+        "manifest": {
+          "name": "hia-common-cold.cold/qualification.evidence/phase-runs/multi-modified.zip!HIA_ARCHIVE_MANIFEST.json",
+          "bytes": 379552,
+          "sha256": "44b23e96cc70af02caac87487a5dfc64eca5fb51efb4e2ad268f2ea693bf07b9",
+          "git_blob": "e6a78e51b5a16f75296d01ec30f86af76ca970d1"
+        },
+        "process_archive_completion_field": false,
+        "index_state": "pending",
+        "interpretation": "Complete ZIP and ARCHIVED pointer exist and their hashes match. The parent phase process/index handoff had not been recorded; do not report the archive missing or infer its final completion timestamp."
+      },
+      "keyword_original_and_modified": "Both have raw case directories and PASS process/report originals, but no archive or completed index entry."
+    },
+    "last_partial_phase": {
+      "family": "explicit-traps",
+      "compiler_label": "original",
+      "raw_directory_members": 82,
+      "raw_receipts": 11,
+      "shape": "Two allocation cases each retain flat-build/ELF-build/flat-run/ELF-run/short-output receipts, plus bounds-0 flat-build receipt.",
+      "expected_traps": {
+        "receipts": 4,
+        "returncode": -4,
+        "actual_output_files_match_original_oracle": true,
+        "details": [
+          {
+            "case": "original-explicit-allocation-0-flat",
+            "oracle_id": "explicit-allocation-0",
+            "expected_trap": "allocation",
+            "actual_output": {
+              "name": "hia-common-cold.cold/qualification.evidence/phase-runs/explicit-traps-original/original-explicit-allocation-0-flat.output.bin",
+              "bytes": 8,
+              "sha256": "ed0b4dd158a46dc424a660c0e9aaa52558406cb7c106391897bb07fd8dc3ba99",
+              "git_blob": "a8348abbc9e14a0f8bd9b628fa30aed8e63b3208"
+            },
+            "actual_hex": "a5a5a5a5a5a5a5a5",
+            "matches_original_reference": true,
+            "returncode": -4
+          },
+          {
+            "case": "original-explicit-allocation-0-elf",
+            "oracle_id": "explicit-allocation-0",
+            "expected_trap": "allocation",
+            "actual_output": {
+              "name": "hia-common-cold.cold/qualification.evidence/phase-runs/explicit-traps-original/original-explicit-allocation-0-elf.output.bin",
+              "bytes": 8,
+              "sha256": "ed0b4dd158a46dc424a660c0e9aaa52558406cb7c106391897bb07fd8dc3ba99",
+              "git_blob": "a8348abbc9e14a0f8bd9b628fa30aed8e63b3208"
+            },
+            "actual_hex": "a5a5a5a5a5a5a5a5",
+            "matches_original_reference": true,
+            "returncode": -4
+          },
+          {
+            "case": "original-explicit-allocation-1-flat",
+            "oracle_id": "explicit-allocation-1",
+            "expected_trap": "allocation",
+            "actual_output": {
+              "name": "hia-common-cold.cold/qualification.evidence/phase-runs/explicit-traps-original/original-explicit-allocation-1-flat.output.bin",
+              "bytes": 8,
+              "sha256": "33a988c477db0ed65c4d776a7f1ab935dc91d935f2c8eba1ac1d264431c6877c",
+              "git_blob": "f30df7db07baf5f443c177112ad4fd7f93c6e71e"
+            },
+            "actual_hex": "4da5a5a5a5a5a5a5",
+            "matches_original_reference": true,
+            "returncode": -4
+          },
+          {
+            "case": "original-explicit-allocation-1-elf",
+            "oracle_id": "explicit-allocation-1",
+            "expected_trap": "allocation",
+            "actual_output": {
+              "name": "hia-common-cold.cold/qualification.evidence/phase-runs/explicit-traps-original/original-explicit-allocation-1-elf.output.bin",
+              "bytes": 8,
+              "sha256": "33a988c477db0ed65c4d776a7f1ab935dc91d935f2c8eba1ac1d264431c6877c",
+              "git_blob": "f30df7db07baf5f443c177112ad4fd7f93c6e71e"
+            },
+            "actual_hex": "4da5a5a5a5a5a5a5",
+            "matches_original_reference": true,
+            "returncode": -4
+          }
+        ],
+        "interpretation": "Explicit allocation trap observations are expected negative controls; the after-write variant intentionally differs from initial bytes."
+      },
+      "last_unfinished_request": {
+        "request_pin": {
+          "name": "hia-common-cold.cold/qualification.evidence/phase-runs/explicit-traps-original/original-explicit-bounds-0-elf-build.request.json",
+          "bytes": 1055,
+          "sha256": "658117a76ee9c2c4ae54f039a776c30343f8b84f63b85d85eabc7ad5cefababc",
+          "git_blob": "fbd5618f35284f1a4200b4d88c849e7d27e909d1"
+        },
+        "input_pin": {
+          "name": "hia-common-cold.cold/qualification.evidence/phase-runs/explicit-traps-original/original-explicit-bounds-0-elf-build.input.bin",
+          "bytes": 186,
+          "sha256": "66d6fd96ace4f5bd8e106d41c53aeabbba25955150e6d22c2526563f78933dfb",
+          "git_blob": "f5c0efb2a733e7e92a0e54395e6d0ee0fd268583"
+        },
+        "absent_suffixes": [
+          ".receipt.json",
+          ".stderr.log",
+          ".stdout.log",
+          ".output.bin",
+          ".o"
+        ]
+      },
+      "modified_phase_request_or_directory_present": false,
+      "unknown": "A request/input exists before this last build, but no output/receipt/streams. The artifact does not locate the precise instruction or prove that this native call entered, hung, or itself used the preceding 180 seconds."
+    },
+    "default_mcp": {
+      "status": "HOLD",
+      "error_type": "RuntimeError",
+      "error_message": "unchanged-budget cold qualification is incomplete; native integration remains HOLD",
+      "location": "tests/hia_native_helper_mcp_integration.py main -> admit_cold_compiler, source lines 4930 and 228",
+      "checks": {},
+      "transport_sessions": [],
+      "elapsed_ns": "573022776",
+      "interpretation": "Cold qualification admission failed before a transport session was retained. This failure does not exercise the newly repaired workspace path intake."
+    },
+    "stage_outcomes": {
+      "cold_cleanup_seconds": 3,
+      "cold_failure_does_not_suppress_independent_provider_tests": true,
+      "cold_wall_seconds": 180,
+      "compiler_source_call_has_its_own_closed_profile_and_worker": true,
+      "compiler_source_full_f0_execution_qualified": false,
+      "compiler_source_profile": "hepta.hia.agent.compiler-owned-rww-source.v1",
+      "compiler_source_stage_outcomes": {
+        "compiler_source_integration": "skipped",
+        "compiler_source_preparation": "skipped"
+      },
+      "compiler_source_target_execution_requested": false,
+      "hepta_source": "b6020051d146601d8ba2a270f9d0f76c0331ec47",
+      "original_stage_outcomes": {
+        "build": "success",
+        "cold": "failure",
+        "integration": "failure",
+        "language": "success",
+        "source_controls": "success"
+      },
+      "production_activated": false,
+      "resource_call_is_independent_of_typed_selection": true,
+      "resource_profile": "hepta.hia.agent.resource-workspace-elf.v1",
+      "resource_stage_outcomes": {
+        "resource_agent": "skipped",
+        "resource_integration": "skipped",
+        "resource_selection": "skipped"
+      },
+      "resource_target_execution_requested": false,
+      "runtime_source": "a4b8afc537fa7eaa1789d4469a9053d887819711",
+      "schema": "hepta.runtime.common-candidate-stages.v1",
+      "status": "HOLD",
+      "typed_failure_does_not_suppress_original_provider_diagnostics": true,
+      "typed_profile": "hepta.hia.agent.typed-scalar-workspace-elf.v1",
+      "typed_stage_outcomes": {
+        "typed_agent": "skipped",
+        "typed_installed": "skipped",
+        "typed_selection": "skipped"
+      },
+      "typed_target_execution_requested": false,
+      "whole_worker_native": false
+    },
+    "source_identity": {
+      "manifest_rows": 1207,
+      "exact_cached_b602_rows": 3446,
+      "missing_or_changed": [],
+      "qualification_source_pin": {
+        "bytes": 63776,
+        "git_blob": "317e4761266615321a144e7b01c87d797e5c2d96",
+        "mode": "100644",
+        "path": "tools/qualify_hia_selfhost.py",
+        "sha256": "09160d19c49d537af90df8f22e9649699e5b40f8bcade96556c4ed5cc62c800d"
+      },
+      "replay_source_pin": {
+        "bytes": 7322,
+        "git_blob": "0d53ccbd2e56240280938ab829fe9c9798f02075",
+        "mode": "100644",
+        "path": "tools/replay_hia_selfhost_cold.py",
+        "sha256": "732e93ce69fc997e9d9cb11aed89d015045f0a2f06c1962ea1134cc9359da38b"
+      },
+      "owner_source_pin": {
+        "bytes": 17601,
+        "git_blob": "6f600ab75894859b9840c0311cc8891a67b6c53a",
+        "mode": "100644",
+        "path": "tools/hia_selfhost_process_owner.py",
+        "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2"
+      },
+      "claims": "Manifest SHA entries compared to cached exact b602 full source map; not a new runtime/import test."
+    }
+  },
+  "timing": {
+    "clock": "Original monotonic nanoseconds, aligned to owner request started_ns; no new measurements of product execution.",
+    "aggregates": {
+      "report_count": 36,
+      "all_pass": true,
+      "checks": 4962,
+      "nontrue": [],
+      "native_child_reuse_reported": false,
+      "fresh_host_oracles": true,
+      "process_wall_sum_ns": 254079795028,
+      "report_elapsed_sum_ns": 242169515495,
+      "process_intervals_union_ns": 127521977421,
+      "process_elapsed_span_ns": 127521977421,
+      "first_phase_start_after_owner_ns": 52321267656,
+      "last_complete_before_deadline_ns": 156754923,
+      "archive_fields_present": 33,
+      "archive_lag_sum_ns_not_pure_archive_cost": 34464792357,
+      "unarchived_complete": [
+        "multi-modified",
+        "keyword-original",
+        "keyword-modified"
+      ],
+      "reference_wall_sum_ns_not_outerwall": 68570198334,
+      "phase_union_intervals": [
+        [
+          568666539332,
+          696188516753
+        ]
+      ]
+    },
+    "caveats": [
+      "The 254.079795028 s sum is concurrent worker time, not end-to-end wall.",
+      "Completed worker intervals cover 127.521977421 s continuously after the first phase starts; maximum two workers is fixed by exact source.",
+      "The 52.321267656 s prefix includes validation/source reads, independent references, B0/generation chains and sequential controls. Existing receipts do not independently allocate all of it.",
+      "Archive completion minus process completion includes queueing/overlap; its sum is not pure archive CPU or critical-path cost.",
+      "Last completed keyword phase ended only 156.754923 ms before the fixed deadline. This does not prove the remaining explicit-trap phases would have passed with any extra budget."
+    ],
+    "phases": [
+      {
+        "family": "names",
+        "compiler_label": "original",
+        "worker_pid": 18015,
+        "started_monotonic_ns": 568666539332,
+        "completed_monotonic_ns": 588845568658,
+        "wall_elapsed_ns": 20179029787,
+        "seconds_since_owner_start": 52.321267656,
+        "seconds_at_completion_since_owner_start": 72.500296982,
+        "archive_completed_monotonic_ns": 591800960043,
+        "archive_completion_lag_ns_includes_queue": 2955391385,
+        "process_receipt_sha256": "0890a71434f4ff4cfc465e444397d34f0863289cc9c8b00fe7ae8187d0b535f5"
+      },
+      {
+        "family": "names",
+        "compiler_label": "modified",
+        "worker_pid": 18016,
+        "started_monotonic_ns": 568666589954,
+        "completed_monotonic_ns": 588612122430,
+        "wall_elapsed_ns": 19945533398,
+        "seconds_since_owner_start": 52.321318278,
+        "seconds_at_completion_since_owner_start": 72.266850754,
+        "archive_completed_monotonic_ns": 590196262646,
+        "archive_completion_lag_ns_includes_queue": 1584140216,
+        "process_receipt_sha256": "f9211d9875885fe44c5b34cd94ada310ee92fb2c5ebd9f2cfe2f6582e0fe4c11"
+      },
+      {
+        "family": "exports",
+        "compiler_label": "original",
+        "worker_pid": 18850,
+        "started_monotonic_ns": 588624362336,
+        "completed_monotonic_ns": 591261115709,
+        "wall_elapsed_ns": 2636753854,
+        "seconds_since_owner_start": 72.27909066,
+        "seconds_at_completion_since_owner_start": 74.915844033,
+        "archive_completed_monotonic_ns": 592209508436,
+        "archive_completion_lag_ns_includes_queue": 948392727,
+        "process_receipt_sha256": "9e99497557389901e1803fa0c4d6bfe57c5f5e095ac72f5a1f11ebd1c3436bd5"
+      },
+      {
+        "family": "exports",
+        "compiler_label": "modified",
+        "worker_pid": 18851,
+        "started_monotonic_ns": 588860517822,
+        "completed_monotonic_ns": 591725875005,
+        "wall_elapsed_ns": 2865357614,
+        "seconds_since_owner_start": 72.515246146,
+        "seconds_at_completion_since_owner_start": 75.380603329,
+        "archive_completed_monotonic_ns": 592603777855,
+        "archive_completion_lag_ns_includes_queue": 877902850,
+        "process_receipt_sha256": "a55dec8dfc1f3a5a84910c5b1a501284204d584a3fb0d07d60c1b46bd28fcfb3"
+      },
+      {
+        "family": "chain",
+        "compiler_label": "original",
+        "worker_pid": 19052,
+        "started_monotonic_ns": 591268347377,
+        "completed_monotonic_ns": 606200225188,
+        "wall_elapsed_ns": 14931878863,
+        "seconds_since_owner_start": 74.923075701,
+        "seconds_at_completion_since_owner_start": 89.854953512,
+        "archive_completed_monotonic_ns": 608206880216,
+        "archive_completion_lag_ns_includes_queue": 2006655028,
+        "process_receipt_sha256": "8f7971463d582d470269464203734c591f09339cfd8809f237bd8c33225d1cde"
+      },
+      {
+        "family": "chain",
+        "compiler_label": "modified",
+        "worker_pid": 19079,
+        "started_monotonic_ns": 591812537412,
+        "completed_monotonic_ns": 607021072958,
+        "wall_elapsed_ns": 15208535936,
+        "seconds_since_owner_start": 75.467265736,
+        "seconds_at_completion_since_owner_start": 90.675801282,
+        "archive_completed_monotonic_ns": 610125600318,
+        "archive_completion_lag_ns_includes_queue": 3104527360,
+        "process_receipt_sha256": "33524da3e6c62793edd97fcd372556f2f3b2e585fc48e3640f1fc37e924c681a"
+      },
+      {
+        "family": "signed",
+        "compiler_label": "original",
+        "worker_pid": 20265,
+        "started_monotonic_ns": 606260816683,
+        "completed_monotonic_ns": 623522404418,
+        "wall_elapsed_ns": 17261588857,
+        "seconds_since_owner_start": 89.915545007,
+        "seconds_at_completion_since_owner_start": 107.177132742,
+        "archive_completed_monotonic_ns": 625704202965,
+        "archive_completion_lag_ns_includes_queue": 2181798547,
+        "process_receipt_sha256": "ea864b7d5cbaaec92cfc59ea57a72dc4342e1b20d64db4c0a0be3443551416e8"
+      },
+      {
+        "family": "signed",
+        "compiler_label": "modified",
+        "worker_pid": 20281,
+        "started_monotonic_ns": 607091608210,
+        "completed_monotonic_ns": 623783153720,
+        "wall_elapsed_ns": 16691545871,
+        "seconds_since_owner_start": 90.746336534,
+        "seconds_at_completion_since_owner_start": 107.437882044,
+        "archive_completed_monotonic_ns": 627969181733,
+        "archive_completion_lag_ns_includes_queue": 4186028013,
+        "process_receipt_sha256": "b1c998f93be22770d60a473226cd3770afdcf4c550b326c176c6f181af55ce76"
+      },
+      {
+        "family": "scalar-casts",
+        "compiler_label": "original",
+        "worker_pid": 21306,
+        "started_monotonic_ns": 623538074128,
+        "completed_monotonic_ns": 637862995835,
+        "wall_elapsed_ns": 14324922759,
+        "seconds_since_owner_start": 107.192802452,
+        "seconds_at_completion_since_owner_start": 121.517724159,
+        "archive_completed_monotonic_ns": 639801092710,
+        "archive_completion_lag_ns_includes_queue": 1938096875,
+        "process_receipt_sha256": "f2593a32b221cde4f24975e9bd87510c607f35dad7895548404f3db6ccc4a5de"
+      },
+      {
+        "family": "scalar-casts",
+        "compiler_label": "modified",
+        "worker_pid": 21320,
+        "started_monotonic_ns": 623802360251,
+        "completed_monotonic_ns": 638441030049,
+        "wall_elapsed_ns": 14638670148,
+        "seconds_since_owner_start": 107.457088575,
+        "seconds_at_completion_since_owner_start": 122.095758373,
+        "archive_completed_monotonic_ns": 641802567109,
+        "archive_completion_lag_ns_includes_queue": 3361537060,
+        "process_receipt_sha256": "af7e2c98358a36a96dcaffaf5e76c94e1abb360303375383e93e51dae39f5ef8"
+      },
+      {
+        "family": "cli",
+        "compiler_label": "original",
+        "worker_pid": 22311,
+        "started_monotonic_ns": 637876593155,
+        "completed_monotonic_ns": 658813094090,
+        "wall_elapsed_ns": 20936502198,
+        "seconds_since_owner_start": 121.531321479,
+        "seconds_at_completion_since_owner_start": 142.467822414,
+        "archive_completed_monotonic_ns": 659523057586,
+        "archive_completion_lag_ns_includes_queue": 709963496,
+        "process_receipt_sha256": "120809d6aeaff2979d02346743e654cc3865b02b739f086723bdde44b2c800d8"
+      },
+      {
+        "family": "cli",
+        "compiler_label": "modified",
+        "worker_pid": 22391,
+        "started_monotonic_ns": 638454781346,
+        "completed_monotonic_ns": 655594676541,
+        "wall_elapsed_ns": 17139896246,
+        "seconds_since_owner_start": 122.10950967,
+        "seconds_at_completion_since_owner_start": 139.249404865,
+        "archive_completed_monotonic_ns": 656128536470,
+        "archive_completion_lag_ns_includes_queue": 533859929,
+        "process_receipt_sha256": "183757db59e81188797962bad87de037193555bed75e06701ad3c125ed2380d3"
+      },
+      {
+        "family": "owned",
+        "compiler_label": "original",
+        "worker_pid": 22754,
+        "started_monotonic_ns": 655604604172,
+        "completed_monotonic_ns": 663172101134,
+        "wall_elapsed_ns": 7567498094,
+        "seconds_since_owner_start": 139.259332496,
+        "seconds_at_completion_since_owner_start": 146.826829458,
+        "archive_completed_monotonic_ns": 664010022484,
+        "archive_completion_lag_ns_includes_queue": 837921350,
+        "process_receipt_sha256": "b87d463a538f6427d9d6868a7ffb91a48ee6231b92e51ed6299d798988f589b6"
+      },
+      {
+        "family": "owned",
+        "compiler_label": "modified",
+        "worker_pid": 22928,
+        "started_monotonic_ns": 658822791740,
+        "completed_monotonic_ns": 666255652793,
+        "wall_elapsed_ns": 7432862285,
+        "seconds_since_owner_start": 142.477520064,
+        "seconds_at_completion_since_owner_start": 149.910381117,
+        "archive_completed_monotonic_ns": 667219908850,
+        "archive_completion_lag_ns_includes_queue": 964256057,
+        "process_receipt_sha256": "f10064c2cf2094fdebbc7c49ad6f33754299afa5b2beaea258c173fa71ea977d"
+      },
+      {
+        "family": "capacity",
+        "compiler_label": "original",
+        "worker_pid": 23292,
+        "started_monotonic_ns": 663184717925,
+        "completed_monotonic_ns": 671494032879,
+        "wall_elapsed_ns": 8309316046,
+        "seconds_since_owner_start": 146.839446249,
+        "seconds_at_completion_since_owner_start": 155.148761203,
+        "archive_completed_monotonic_ns": 671622069156,
+        "archive_completion_lag_ns_includes_queue": 128036277,
+        "process_receipt_sha256": "5cc7053d86cce31abb792046faacbcefd29fe873ab77ec959ef6a3b0262b2488"
+      },
+      {
+        "family": "capacity",
+        "compiler_label": "modified",
+        "worker_pid": 23448,
+        "started_monotonic_ns": 666267752134,
+        "completed_monotonic_ns": 674742966969,
+        "wall_elapsed_ns": 8475215987,
+        "seconds_since_owner_start": 149.922480458,
+        "seconds_at_completion_since_owner_start": 158.397695293,
+        "archive_completed_monotonic_ns": 674871396206,
+        "archive_completion_lag_ns_includes_queue": 128429237,
+        "process_receipt_sha256": "16872ef238581aacf9c05741bb91e94dabec9d2df9f759180c61d976d50c438a"
+      },
+      {
+        "family": "cfg",
+        "compiler_label": "original",
+        "worker_pid": 23463,
+        "started_monotonic_ns": 671501665635,
+        "completed_monotonic_ns": 673265789554,
+        "wall_elapsed_ns": 1764125011,
+        "seconds_since_owner_start": 155.156393959,
+        "seconds_at_completion_since_owner_start": 156.920517878,
+        "archive_completed_monotonic_ns": 673442436847,
+        "archive_completion_lag_ns_includes_queue": 176647293,
+        "process_receipt_sha256": "54e3ccf4fb570ebf370cd312f3ba9298b4bdeed35405b25fe2f31b06b022d7c1"
+      },
+      {
+        "family": "cfg",
+        "compiler_label": "modified",
+        "worker_pid": 23505,
+        "started_monotonic_ns": 673284686298,
+        "completed_monotonic_ns": 675019170745,
+        "wall_elapsed_ns": 1734485489,
+        "seconds_since_owner_start": 156.939414622,
+        "seconds_at_completion_since_owner_start": 158.673899069,
+        "archive_completed_monotonic_ns": 675154739561,
+        "archive_completion_lag_ns_includes_queue": 135568816,
+        "process_receipt_sha256": "95f1f793d413a6f5961e3ed2bc26975cb2ca81501112aa749b26d656c6eac352"
+      },
+      {
+        "family": "elf",
+        "compiler_label": "original",
+        "worker_pid": 23529,
+        "started_monotonic_ns": 674750935116,
+        "completed_monotonic_ns": 678009327510,
+        "wall_elapsed_ns": 3258393446,
+        "seconds_since_owner_start": 158.40566344,
+        "seconds_at_completion_since_owner_start": 161.664055834,
+        "archive_completed_monotonic_ns": 678156707271,
+        "archive_completion_lag_ns_includes_queue": 147379761,
+        "process_receipt_sha256": "8a1bc2174150ba940762ef31bceaeb63fad5c53dbec93b5e77661fb4ba8893a9"
+      },
+      {
+        "family": "elf",
+        "compiler_label": "modified",
+        "worker_pid": 23548,
+        "started_monotonic_ns": 675038528534,
+        "completed_monotonic_ns": 678318432084,
+        "wall_elapsed_ns": 3279904602,
+        "seconds_since_owner_start": 158.693256858,
+        "seconds_at_completion_since_owner_start": 161.973160408,
+        "archive_completed_monotonic_ns": 678444951815,
+        "archive_completion_lag_ns_includes_queue": 126519731,
+        "process_receipt_sha256": "27eccb1496de15a51b8d0a5f5bf5953e08e2167caa8cebf21d42e1b42da76816"
+      },
+      {
+        "family": "bulk",
+        "compiler_label": "original",
+        "worker_pid": 23570,
+        "started_monotonic_ns": 678019238945,
+        "completed_monotonic_ns": 679665384587,
+        "wall_elapsed_ns": 1646146773,
+        "seconds_since_owner_start": 161.673967269,
+        "seconds_at_completion_since_owner_start": 163.320112911,
+        "archive_completed_monotonic_ns": 680370422319,
+        "archive_completion_lag_ns_includes_queue": 705037732,
+        "process_receipt_sha256": "79b3305d4802c378ce67b502fdce0ecf42ad847445911487c7ae1168c8d2d6ac"
+      },
+      {
+        "family": "bulk",
+        "compiler_label": "modified",
+        "worker_pid": 23585,
+        "started_monotonic_ns": 678328275384,
+        "completed_monotonic_ns": 680074730696,
+        "wall_elapsed_ns": 1746455713,
+        "seconds_since_owner_start": 161.983003708,
+        "seconds_at_completion_since_owner_start": 163.72945902,
+        "archive_completed_monotonic_ns": 681080426279,
+        "archive_completion_lag_ns_includes_queue": 1005695583,
+        "process_receipt_sha256": "7183fc5cf682b0a6fb767c3f809d0e01abb4a6c5a9eb86e3ebd6fdded1723a20"
+      },
+      {
+        "family": "loan",
+        "compiler_label": "original",
+        "worker_pid": 23873,
+        "started_monotonic_ns": 679674172690,
+        "completed_monotonic_ns": 681017107738,
+        "wall_elapsed_ns": 1342935379,
+        "seconds_since_owner_start": 163.328901014,
+        "seconds_at_completion_since_owner_start": 164.671836062,
+        "archive_completed_monotonic_ns": 681464460712,
+        "archive_completion_lag_ns_includes_queue": 447352974,
+        "process_receipt_sha256": "85b07b63da52bca5bf3a651f77654612f7f8ca740541b021d8dcea37f81d49b4"
+      },
+      {
+        "family": "loan",
+        "compiler_label": "modified",
+        "worker_pid": 23913,
+        "started_monotonic_ns": 680084525155,
+        "completed_monotonic_ns": 681443747574,
+        "wall_elapsed_ns": 1359223000,
+        "seconds_since_owner_start": 163.739253479,
+        "seconds_at_completion_since_owner_start": 165.098475898,
+        "archive_completed_monotonic_ns": 681844033113,
+        "archive_completion_lag_ns_includes_queue": 400285539,
+        "process_receipt_sha256": "26c57a6d2aafa537c4c661e034386f6af1c90d1fc1733ab0ea2c4ddc790b9efa"
+      },
+      {
+        "family": "resource",
+        "compiler_label": "original",
+        "worker_pid": 24072,
+        "started_monotonic_ns": 681025800397,
+        "completed_monotonic_ns": 681742352635,
+        "wall_elapsed_ns": 716552719,
+        "seconds_since_owner_start": 164.680528721,
+        "seconds_at_completion_since_owner_start": 165.397080959,
+        "archive_completed_monotonic_ns": 681974617040,
+        "archive_completion_lag_ns_includes_queue": 232264405,
+        "process_receipt_sha256": "351798c59bb3e3e4cb2591d1fdafd92b8c5fe308ea0b1266cc2c124bbb9d65b3"
+      },
+      {
+        "family": "resource",
+        "compiler_label": "modified",
+        "worker_pid": 24119,
+        "started_monotonic_ns": 681450661526,
+        "completed_monotonic_ns": 682108981566,
+        "wall_elapsed_ns": 658321062,
+        "seconds_since_owner_start": 165.10538985,
+        "seconds_at_completion_since_owner_start": 165.76370989,
+        "archive_completed_monotonic_ns": 682277357282,
+        "archive_completion_lag_ns_includes_queue": 168375716,
+        "process_receipt_sha256": "8f4f8c85ace0d6096d37dee9d6350dc7d134aaf6a4f61d7ad2797f12dc096467"
+      },
+      {
+        "family": "tail",
+        "compiler_label": "original",
+        "worker_pid": 24138,
+        "started_monotonic_ns": 681752606694,
+        "completed_monotonic_ns": 682360729082,
+        "wall_elapsed_ns": 608123490,
+        "seconds_since_owner_start": 165.407335018,
+        "seconds_at_completion_since_owner_start": 166.015457406,
+        "archive_completed_monotonic_ns": 682500735072,
+        "archive_completion_lag_ns_includes_queue": 140005990,
+        "process_receipt_sha256": "2f71b47206380127593daf40a97cf597bae2369b7ce6a61c23905b723451be49"
+      },
+      {
+        "family": "tail",
+        "compiler_label": "modified",
+        "worker_pid": 24171,
+        "started_monotonic_ns": 682121212969,
+        "completed_monotonic_ns": 682762995158,
+        "wall_elapsed_ns": 641783271,
+        "seconds_since_owner_start": 165.775941293,
+        "seconds_at_completion_since_owner_start": 166.417723482,
+        "archive_completed_monotonic_ns": 682888602144,
+        "archive_completion_lag_ns_includes_queue": 125606986,
+        "process_receipt_sha256": "ba1e55bab7dc1fcb10c01c393f06c09320d413e76a6cad498d375429a8ad6efd"
+      },
+      {
+        "family": "select",
+        "compiler_label": "original",
+        "worker_pid": 24191,
+        "started_monotonic_ns": 682371195190,
+        "completed_monotonic_ns": 683563554692,
+        "wall_elapsed_ns": 1192360614,
+        "seconds_since_owner_start": 166.025923514,
+        "seconds_at_completion_since_owner_start": 167.218283016,
+        "archive_completed_monotonic_ns": 684145494535,
+        "archive_completion_lag_ns_includes_queue": 581939843,
+        "process_receipt_sha256": "dd5848d825fbc98e80bbde27fa9519e004b9ac0d9bcc947ae93220e2bad3e79c"
+      },
+      {
+        "family": "select",
+        "compiler_label": "modified",
+        "worker_pid": 24249,
+        "started_monotonic_ns": 682776475433,
+        "completed_monotonic_ns": 684036569841,
+        "wall_elapsed_ns": 1260094658,
+        "seconds_since_owner_start": 166.431203757,
+        "seconds_at_completion_since_owner_start": 167.691298165,
+        "archive_completed_monotonic_ns": 684749699900,
+        "archive_completion_lag_ns_includes_queue": 713130059,
+        "process_receipt_sha256": "be0f2044345beba00c4a9ccabb4be9b3114dbcd53a4362f6b5cefd661fecc65f"
+      },
+      {
+        "family": "effects",
+        "compiler_label": "original",
+        "worker_pid": 24478,
+        "started_monotonic_ns": 683571574180,
+        "completed_monotonic_ns": 685779391862,
+        "wall_elapsed_ns": 2207819095,
+        "seconds_since_owner_start": 167.226302504,
+        "seconds_at_completion_since_owner_start": 169.434120186,
+        "archive_completed_monotonic_ns": 686536158886,
+        "archive_completion_lag_ns_includes_queue": 756767024,
+        "process_receipt_sha256": "143411cb2c95f20663efef8eca922fa3b0c0d2fdcbfcef3123a8463a860234f9"
+      },
+      {
+        "family": "effects",
+        "compiler_label": "modified",
+        "worker_pid": 24555,
+        "started_monotonic_ns": 684043952450,
+        "completed_monotonic_ns": 686260299801,
+        "wall_elapsed_ns": 2216347702,
+        "seconds_since_owner_start": 167.698680774,
+        "seconds_at_completion_since_owner_start": 169.915028125,
+        "archive_completed_monotonic_ns": 687192840690,
+        "archive_completion_lag_ns_includes_queue": 932540889,
+        "process_receipt_sha256": "2506c75c55cb842c1e5130fd28791423f6033bc2c43d0b98b1dc39d5315af4aa"
+      },
+      {
+        "family": "multi",
+        "compiler_label": "original",
+        "worker_pid": 24842,
+        "started_monotonic_ns": 685789536442,
+        "completed_monotonic_ns": 693828905659,
+        "wall_elapsed_ns": 8039370189,
+        "seconds_since_owner_start": 169.444264766,
+        "seconds_at_completion_since_owner_start": 177.483633983,
+        "archive_completed_monotonic_ns": 695051643268,
+        "archive_completion_lag_ns_includes_queue": 1222737609,
+        "process_receipt_sha256": "f50b8daf9cb0a1a0dad760fa4585066867cb5d5e42772e45461ef3958c6e35b0"
+      },
+      {
+        "family": "multi",
+        "compiler_label": "modified",
+        "worker_pid": 24894,
+        "started_monotonic_ns": 686270140133,
+        "completed_monotonic_ns": 694231761525,
+        "wall_elapsed_ns": 7961621733,
+        "seconds_since_owner_start": 169.924868457,
+        "seconds_at_completion_since_owner_start": 177.886489849,
+        "archive_completed_monotonic_ns": null,
+        "archive_completion_lag_ns_includes_queue": null,
+        "process_receipt_sha256": "efe9fcfd74a56f6856c530476d225aab64d76158a12158163240bbd1341f4c8b"
+      },
+      {
+        "family": "keyword",
+        "compiler_label": "original",
+        "worker_pid": 25678,
+        "started_monotonic_ns": 693840605811,
+        "completed_monotonic_ns": 695796629249,
+        "wall_elapsed_ns": 1956023879,
+        "seconds_since_owner_start": 177.495334135,
+        "seconds_at_completion_since_owner_start": 179.451357573,
+        "archive_completed_monotonic_ns": null,
+        "archive_completion_lag_ns_includes_queue": null,
+        "process_receipt_sha256": "8998121762f5273a502523f0f10edc1fa596a22a510d3c38fc75502445db52f4"
+      },
+      {
+        "family": "keyword",
+        "compiler_label": "modified",
+        "worker_pid": 25726,
+        "started_monotonic_ns": 694243917863,
+        "completed_monotonic_ns": 696188516753,
+        "wall_elapsed_ns": 1944599260,
+        "seconds_since_owner_start": 177.898646187,
+        "seconds_at_completion_since_owner_start": 179.843245077,
+        "archive_completed_monotonic_ns": null,
+        "archive_completion_lag_ns_includes_queue": null,
+        "process_receipt_sha256": "14c0aca2dcbd3efbd62cc7d056eb28850cb649252d61fc11e9cfefbe82b02048"
+      }
+    ],
+    "independent_reference_workers": [
+      {
+        "family": "bulk",
+        "worker_pid": 17913,
+        "wall_elapsed_ns": 876297012,
+        "original_pin": {
+          "name": "hia-common-cold.cold/qualification.evidence/reference-bulk.worker.json",
+          "bytes": 222931,
+          "sha256": "475f1ff3d11fbb2915e6cfafd2607c7046e0776f333552616c7b8e8441891edf",
+          "git_blob": "7908e473ca21866799ed2197fe7faa7e526a8ee4"
+        }
+      },
+      {
+        "family": "capacity",
+        "worker_pid": 17907,
+        "wall_elapsed_ns": 6306666739,
+        "original_pin": {
+          "name": "hia-common-cold.cold/qualification.evidence/reference-capacity.worker.json",
+          "bytes": 6471,
+          "sha256": "f671983d1029fa5d1aa277664b551dfa1750d444e02bc70591aa3042f7cf97f2",
+          "git_blob": "b42cf2b3fa324893816684a7c5683a085d10f0ad"
+        }
+      },
+      {
+        "family": "cfg",
+        "worker_pid": 17915,
+        "wall_elapsed_ns": 944494455,
+        "original_pin": {
+          "name": "hia-common-cold.cold/qualification.evidence/reference-cfg.worker.json",
+          "bytes": 336018,
+          "sha256": "d7f2b8ecf51011faf9cf642103bd799d30c35b230bb41a9b0cd4ca831175b917",
+          "git_blob": "53ee0c8b6b474600bb079000b5e26a147cd98620"
+        }
+      },
+      {
+        "family": "cli",
+        "worker_pid": 17909,
+        "wall_elapsed_ns": 1290429083,
+        "original_pin": {
+          "name": "hia-common-cold.cold/qualification.evidence/reference-cli.worker.json",
+          "bytes": 702765,
+          "sha256": "b4bb2825fe53a2ab1cb4f31b5bae259825edc23f798b9bd49a23800791438d3a",
+          "git_blob": "51ce9e5256c05f1cb7cee3e7a71cd5ed74fbbc38"
+        }
+      },
+      {
+        "family": "core",
+        "worker_pid": 17920,
+        "wall_elapsed_ns": 340966326,
+        "original_pin": {
+          "name": "hia-common-cold.cold/qualification.evidence/reference-core.worker.json",
+          "bytes": 5734,
+          "sha256": "155ba44a93bc48382eb83bb0bed6d53cdbf89806fae62f77c82799792df1479c",
+          "git_blob": "3f37b71f991941112f6d820385f3aa03cefd600c"
+        }
+      },
+      {
+        "family": "effects",
+        "worker_pid": 17918,
+        "wall_elapsed_ns": 1478442051,
+        "original_pin": {
+          "name": "hia-common-cold.cold/qualification.evidence/reference-effects.worker.json",
+          "bytes": 513590,
+          "sha256": "5d3e13ce16088e65f7a6c756ab72b4d5a2441c076d8e5b2334578f1a792c6349",
+          "git_blob": "194ee55b75bdc288c233569a37067522de077dc6"
+        }
+      },
+      {
+        "family": "explicit-traps",
+        "worker_pid": 17911,
+        "wall_elapsed_ns": 238101893,
+        "original_pin": {
+          "name": "hia-common-cold.cold/qualification.evidence/reference-explicit-traps.worker.json",
+          "bytes": 25490,
+          "sha256": "21678e3383b76c124149529cef506801f01762b58746b778b4376138f858a88b",
+          "git_blob": "78c47d6dc98f64df7408e8896798a46fce2a156b"
+        }
+      },
+      {
+        "family": "exports",
+        "worker_pid": 17906,
+        "wall_elapsed_ns": 8213842486,
+        "original_pin": {
+          "name": "hia-common-cold.cold/qualification.evidence/reference-exports.worker.json",
+          "bytes": 610568,
+          "sha256": "1dd45cceb491bebd90fecabc3fc8410d9bf09473d11d1c21fa64e765b36a1134",
+          "git_blob": "3ca55970995c85cd9f8d95ab033846256f031379"
+        }
+      },
+      {
+        "family": "keyword",
+        "worker_pid": 17903,
+        "wall_elapsed_ns": 10869049920,
+        "original_pin": {
+          "name": "hia-common-cold.cold/qualification.evidence/reference-keyword.worker.json",
+          "bytes": 1330297,
+          "sha256": "35ecdabda3d17ca1f9fb1a9d46d5e49fdd97cc7aee83dca455d0d13cf221c0ed",
+          "git_blob": "f43aa0ed09ccf630a48062436e77959c1a0d44d3"
+        }
+      },
+      {
+        "family": "loan",
+        "worker_pid": 17914,
+        "wall_elapsed_ns": 602155563,
+        "original_pin": {
+          "name": "hia-common-cold.cold/qualification.evidence/reference-loan.worker.json",
+          "bytes": 160897,
+          "sha256": "c4a2f6a0a96f4003767cd6a569f313abf7cf3c7e3854a0ee196846c37a10173c",
+          "git_blob": "98893194ca77b39a1dcbc4d126127f4ac60f626d"
+        }
+      },
+      {
+        "family": "multi",
+        "worker_pid": 17919,
+        "wall_elapsed_ns": 3866563458,
+        "original_pin": {
+          "name": "hia-common-cold.cold/qualification.evidence/reference-multi.worker.json",
+          "bytes": 1610172,
+          "sha256": "cdaffadf8cc44b1c0cf72f461243fe94a98152f7c4d8b3b2408a10e912c93a7c",
+          "git_blob": "2e50e4819ae059abfdecb1e875c70f7c043eefb8"
+        }
+      },
+      {
+        "family": "names",
+        "worker_pid": 17899,
+        "wall_elapsed_ns": 8908636677,
+        "original_pin": {
+          "name": "hia-common-cold.cold/qualification.evidence/reference-names.worker.json",
+          "bytes": 2471868,
+          "sha256": "0661252edb4e9471be7aaf33a58dce25d5bb3ae83b8e2df9349587926a0b6727",
+          "git_blob": "9f1f827c82ab2d99507b024a34ce57d748cb1c66"
+        }
+      },
+      {
+        "family": "resource",
+        "worker_pid": 17912,
+        "wall_elapsed_ns": 257563536,
+        "original_pin": {
+          "name": "hia-common-cold.cold/qualification.evidence/reference-resource.worker.json",
+          "bytes": 14919,
+          "sha256": "d10a2aa470fe4e38332ae2421f9f998151ceffe2967651ec8cb03fac1b3417dd",
+          "git_blob": "70d8deb2ec609b4ca0449f5a7d2378a9ba522812"
+        }
+      },
+      {
+        "family": "scalar-casts",
+        "worker_pid": 17902,
+        "wall_elapsed_ns": 11021336682,
+        "original_pin": {
+          "name": "hia-common-cold.cold/qualification.evidence/reference-scalar-casts.worker.json",
+          "bytes": 2670796,
+          "sha256": "14042ab7ed2e65cdc67faa006bccd4ec63e54cd45ebed35a5d9b1b137cad30b8",
+          "git_blob": "38d1dcd430eaa1d5341771eff55612c4e11f4be3"
+        }
+      },
+      {
+        "family": "select",
+        "worker_pid": 17917,
+        "wall_elapsed_ns": 299002069,
+        "original_pin": {
+          "name": "hia-common-cold.cold/qualification.evidence/reference-select.worker.json",
+          "bytes": 107522,
+          "sha256": "f072a5a7347f2e4f88befe244f4f82fd8db85540cf55d5ed8e6e6a9610528874",
+          "git_blob": "c6a7ac9c9faffd933ecbefd379c08a82f7f86384"
+        }
+      },
+      {
+        "family": "signed",
+        "worker_pid": 17900,
+        "wall_elapsed_ns": 12785680600,
+        "original_pin": {
+          "name": "hia-common-cold.cold/qualification.evidence/reference-signed.worker.json",
+          "bytes": 3138366,
+          "sha256": "38d5c0732a680a07e3868dc529a043591096b727019ef89359c7b2e3f5392dc2",
+          "git_blob": "294f091b69ed96cb20e3f904706fd04614a178c6"
+        }
+      },
+      {
+        "family": "tail",
+        "worker_pid": 17916,
+        "wall_elapsed_ns": 270969784,
+        "original_pin": {
+          "name": "hia-common-cold.cold/qualification.evidence/reference-tail.worker.json",
+          "bytes": 10780,
+          "sha256": "f8172022a374cdcc2b808031f8ed7520c9e0eb02dd0d21a927ec03be116db206",
+          "git_blob": "b4fcaaaeac99fce78e23a9d5aac6aec36c6e5fdb"
+        }
+      }
+    ]
+  },
+  "phase_semantic_inventory": [
+    {
+      "family": "bulk",
+      "compiler_label": "modified",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-bulk-modified.json",
+        "bytes": 238596,
+        "sha256": "5682069b85d4a2e079e5db4a40f98444c5b76257e681c90458819996944100d6",
+        "git_blob": "2678234b70427fe01eb5c2621f80752939af66aa"
+      },
+      "status": "PASS",
+      "checks": 97,
+      "true_checks": 97,
+      "process_rc": 0,
+      "worker_pid": 23585,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 1431169000,
+      "observations_count": 97,
+      "observations_type": "list"
+    },
+    {
+      "family": "bulk",
+      "compiler_label": "original",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-bulk-original.json",
+        "bytes": 238591,
+        "sha256": "901454f7d60f09b1d0391389db5f473065b7d5eeb797a8335ab2f4f5e4caf98f",
+        "git_blob": "0c97c575b56f0958232bd3407f42706ad8398a0e"
+      },
+      "status": "PASS",
+      "checks": 97,
+      "true_checks": 97,
+      "process_rc": 0,
+      "worker_pid": 23570,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 1373607831,
+      "observations_count": 97,
+      "observations_type": "list"
+    },
+    {
+      "family": "capacity",
+      "compiler_label": "modified",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-capacity-modified.json",
+        "bytes": 19972,
+        "sha256": "a95cf478d5aaa3c963f0408a4fabaef0f6df2211b3792313556dba359751aa81",
+        "git_blob": "926f2676957faba2d742d7377e8080823a3a1065"
+      },
+      "status": "PASS",
+      "checks": 13,
+      "true_checks": 13,
+      "process_rc": 0,
+      "worker_pid": 23448,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 8102815265,
+      "observations_count": 13,
+      "observations_type": "list"
+    },
+    {
+      "family": "capacity",
+      "compiler_label": "original",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-capacity-original.json",
+        "bytes": 19971,
+        "sha256": "45dd7d3402161bcacf61925602868649060fe89a857a4f9df9cbc2dfd2917d0a",
+        "git_blob": "601f9091073567baa2175d36753c3b77d180f79d"
+      },
+      "status": "PASS",
+      "checks": 13,
+      "true_checks": 13,
+      "process_rc": 0,
+      "worker_pid": 23292,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 7943102389,
+      "observations_count": 13,
+      "observations_type": "list"
+    },
+    {
+      "family": "cfg",
+      "compiler_label": "modified",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-cfg-modified.json",
+        "bytes": 63290,
+        "sha256": "8120447c1fad0fee80e5245eaebdd29dec8a5a25cfb473f2079b9688d4a35b7f",
+        "git_blob": "13f0c010e36e8a91d93133f72b06793b7cbdef9b"
+      },
+      "status": "PASS",
+      "checks": 26,
+      "true_checks": 26,
+      "process_rc": 0,
+      "worker_pid": 23505,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 1476387682,
+      "observations_count": 26,
+      "observations_type": "list"
+    },
+    {
+      "family": "cfg",
+      "compiler_label": "original",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-cfg-original.json",
+        "bytes": 63291,
+        "sha256": "2325d6234fe3da41ac354253cc1c3c4c5597dd469198163672c0beb000a65671",
+        "git_blob": "ad7f3ce85ba2740c11b60dd0e4bf43aee72652d2"
+      },
+      "status": "PASS",
+      "checks": 26,
+      "true_checks": 26,
+      "process_rc": 0,
+      "worker_pid": 23463,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 1476692032,
+      "observations_count": 26,
+      "observations_type": "list"
+    },
+    {
+      "family": "chain",
+      "compiler_label": "modified",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-chain-modified.json",
+        "bytes": 4670084,
+        "sha256": "9d55f876c1fad79341730f6e8dc9b7a955dba8a651d440440b32105bcb672033",
+        "git_blob": "4cddbaaec1da50e4ad1fadc77235ebac4aaa944d"
+      },
+      "status": "PASS",
+      "checks": 137,
+      "true_checks": 137,
+      "process_rc": 0,
+      "worker_pid": 19079,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 14836662965,
+      "observations_count": 2,
+      "observations_type": "dict"
+    },
+    {
+      "family": "chain",
+      "compiler_label": "original",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-chain-original.json",
+        "bytes": 4670089,
+        "sha256": "241bae57f22c67bc9c61b207f973aee1fab3c851e986cbe9d4a39e9d1bfc6749",
+        "git_blob": "80c7c093781929973005d46ba9b1fac656e2b2ca"
+      },
+      "status": "PASS",
+      "checks": 137,
+      "true_checks": 137,
+      "process_rc": 0,
+      "worker_pid": 19052,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 14569310471,
+      "observations_count": 2,
+      "observations_type": "dict"
+    },
+    {
+      "family": "cli",
+      "compiler_label": "modified",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-cli-modified.json",
+        "bytes": 276469,
+        "sha256": "e45a74c25068739546a3ccced27256e8911aca918375fb54298a4b65feb39db8",
+        "git_blob": "fb21deb0ed9516ebe2081d78d31ce73869adf0ea"
+      },
+      "status": "PASS",
+      "checks": 68,
+      "true_checks": 68,
+      "process_rc": 0,
+      "worker_pid": 22391,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 16770350794,
+      "observations_count": 71,
+      "observations_type": "list"
+    },
+    {
+      "family": "cli",
+      "compiler_label": "original",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-cli-original.json",
+        "bytes": 283505,
+        "sha256": "807154baa7d2ddf62179a7791cac43e58a212147ba2a4a21f58213a22973a0a9",
+        "git_blob": "753dbf569923fedcef08cde7df025834fbc2b80d"
+      },
+      "status": "PASS",
+      "checks": 72,
+      "true_checks": 72,
+      "process_rc": 0,
+      "worker_pid": 22311,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 20606601091,
+      "observations_count": 74,
+      "observations_type": "list"
+    },
+    {
+      "family": "effects",
+      "compiler_label": "modified",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-effects-modified.json",
+        "bytes": 275211,
+        "sha256": "648ca9f7737a51dba75db9ab2f8c1734b876e7374e9f639646ef1503495e4a0a",
+        "git_blob": "6f568f3584ba608ec4e8a0276f49cdf50ca4f3d0"
+      },
+      "status": "PASS",
+      "checks": 116,
+      "true_checks": 116,
+      "process_rc": 0,
+      "worker_pid": 24555,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 1853779412,
+      "observations_count": 116,
+      "observations_type": "list"
+    },
+    {
+      "family": "effects",
+      "compiler_label": "original",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-effects-original.json",
+        "bytes": 275230,
+        "sha256": "c7bb7f8cb248d05f21be0df52600b43260ba6546d13712c70611a03e18f51c66",
+        "git_blob": "223560028ad3e6c1b4d327f6f67b4eaf5aace512"
+      },
+      "status": "PASS",
+      "checks": 116,
+      "true_checks": 116,
+      "process_rc": 0,
+      "worker_pid": 24478,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 1887255339,
+      "observations_count": 116,
+      "observations_type": "list"
+    },
+    {
+      "family": "elf",
+      "compiler_label": "modified",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-elf-modified.json",
+        "bytes": 18004,
+        "sha256": "44d90b21a164e7b72f28fd833c59ef29d68dd7febedf56e8d3d64d578d108859",
+        "git_blob": "bb124326dcf80b657f4c92282444a1255a76dc69"
+      },
+      "status": "PASS",
+      "checks": 11,
+      "true_checks": 11,
+      "process_rc": 0,
+      "worker_pid": 23548,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 2979993385,
+      "observations_count": 9,
+      "observations_type": "list"
+    },
+    {
+      "family": "elf",
+      "compiler_label": "original",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-elf-original.json",
+        "bytes": 18005,
+        "sha256": "50c103e8d696af7221dd810970839d6b6254e73332f43a38802c776b47a99953",
+        "git_blob": "dfbe925e7dbb49c3f672ea15e405ac8e0592787a"
+      },
+      "status": "PASS",
+      "checks": 11,
+      "true_checks": 11,
+      "process_rc": 0,
+      "worker_pid": 23529,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 2958508127,
+      "observations_count": 9,
+      "observations_type": "list"
+    },
+    {
+      "family": "exports",
+      "compiler_label": "modified",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-exports-modified.json",
+        "bytes": 163646,
+        "sha256": "1b20eed9e5e918cef803ddb154a7c4102d40a99d474dd0724c8818d9e7bf04f8",
+        "git_blob": "fcab8615b7262ae9ef135cd82ad9fdb8540ba98c"
+      },
+      "status": "PASS",
+      "checks": 348,
+      "true_checks": 348,
+      "process_rc": 0,
+      "worker_pid": 18851,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 2499028590,
+      "observations_count": 63,
+      "observations_type": "list"
+    },
+    {
+      "family": "exports",
+      "compiler_label": "original",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-exports-original.json",
+        "bytes": 163647,
+        "sha256": "e1b19f1a5dae3f90bf3bee4f996bc113a750544d3b66cf3ce349858e209b3f77",
+        "git_blob": "2172e8fd1564df7dc8e39deb18f95105847adb0b"
+      },
+      "status": "PASS",
+      "checks": 348,
+      "true_checks": 348,
+      "process_rc": 0,
+      "worker_pid": 18850,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 2297046504,
+      "observations_count": 63,
+      "observations_type": "list"
+    },
+    {
+      "family": "keyword",
+      "compiler_label": "modified",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-keyword-modified.json",
+        "bytes": 113675,
+        "sha256": "cb87ffacf20af43f993a59ebf9ef8c2beb2cd1bff303b5543f17c406a0c86501",
+        "git_blob": "e68a987389e857bcfaf459af2d42e0873858be25"
+      },
+      "status": "PASS",
+      "checks": 44,
+      "true_checks": 44,
+      "process_rc": 0,
+      "worker_pid": 25726,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 1578547495,
+      "observations_count": 48,
+      "observations_type": "list"
+    },
+    {
+      "family": "keyword",
+      "compiler_label": "original",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-keyword-original.json",
+        "bytes": 113676,
+        "sha256": "60eaf3a80564790ae50a98ef7cefcee5f828c654a6c656a02968d7b393a0002a",
+        "git_blob": "47bd4903e557d0bc5214db9a569d679f02c7f00f"
+      },
+      "status": "PASS",
+      "checks": 44,
+      "true_checks": 44,
+      "process_rc": 0,
+      "worker_pid": 25678,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 1544980516,
+      "observations_count": 48,
+      "observations_type": "list"
+    },
+    {
+      "family": "loan",
+      "compiler_label": "modified",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-loan-modified.json",
+        "bytes": 162070,
+        "sha256": "bc123d79aa80fd911cd0fe6db6b212c05f229e26c4fb46585bcc750fea3f10ef",
+        "git_blob": "3436517f45bab1163c74695ac308334657b79de5"
+      },
+      "status": "PASS",
+      "checks": 71,
+      "true_checks": 71,
+      "process_rc": 0,
+      "worker_pid": 23913,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 1012506387,
+      "observations_count": 71,
+      "observations_type": "list"
+    },
+    {
+      "family": "loan",
+      "compiler_label": "original",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-loan-original.json",
+        "bytes": 162078,
+        "sha256": "c9b3454c75fd604051f85badb025a286e107051d895ff7980fd46eed61470a81",
+        "git_blob": "cab23ffb1f01af638db7f8693e83f0ae2bcf48d9"
+      },
+      "status": "PASS",
+      "checks": 71,
+      "true_checks": 71,
+      "process_rc": 0,
+      "worker_pid": 23873,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 1021392867,
+      "observations_count": 71,
+      "observations_type": "list"
+    },
+    {
+      "family": "multi",
+      "compiler_label": "modified",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-multi-modified.json",
+        "bytes": 629223,
+        "sha256": "714b4b43fb6061e0e09db3437fcdd6165aaef1a65f8a2ca131d9bea1336e9dfc",
+        "git_blob": "38a5d67045f588febc077624543d1edaf2dd710a"
+      },
+      "status": "PASS",
+      "checks": 335,
+      "true_checks": 335,
+      "process_rc": 0,
+      "worker_pid": 24894,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 7584885035,
+      "observations_count": 417,
+      "observations_type": "list"
+    },
+    {
+      "family": "multi",
+      "compiler_label": "original",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-multi-original.json",
+        "bytes": 629218,
+        "sha256": "12f2bf0279b3c2be2a3625436d4f9ce947af0767fee04f879c5d8a68f51d08a2",
+        "git_blob": "12d7bd248226e85f003a2cdd5b8b328487b1a18f"
+      },
+      "status": "PASS",
+      "checks": 335,
+      "true_checks": 335,
+      "process_rc": 0,
+      "worker_pid": 24842,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 7647993143,
+      "observations_count": 417,
+      "observations_type": "list"
+    },
+    {
+      "family": "names",
+      "compiler_label": "modified",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-names-modified.json",
+        "bytes": 564441,
+        "sha256": "1da1aee521b499d82c51ce7125d3a57ec717a6bae5789a0574b1053da637282b",
+        "git_blob": "2d0b731329bb3423d63f326637b2bd8bc69b87ff"
+      },
+      "status": "PASS",
+      "checks": 257,
+      "true_checks": 257,
+      "process_rc": 0,
+      "worker_pid": 18016,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 19672185756,
+      "observations_count": 414,
+      "observations_type": "list"
+    },
+    {
+      "family": "names",
+      "compiler_label": "original",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-names-original.json",
+        "bytes": 564449,
+        "sha256": "31de44350cfe13435b2325290b0aa160d293c0b9d9002e50a2c4335a04f5c340",
+        "git_blob": "33d22ea91fbf5705a11898405170044ebb4485b9"
+      },
+      "status": "PASS",
+      "checks": 257,
+      "true_checks": 257,
+      "process_rc": 0,
+      "worker_pid": 18015,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 19897540508,
+      "observations_count": 414,
+      "observations_type": "list"
+    },
+    {
+      "family": "owned",
+      "compiler_label": "modified",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-owned-modified.json",
+        "bytes": 547484,
+        "sha256": "5b2e7cab4f479611688bac6fa823c8fa580f70f6dcb0a115dd2c2dbf3209ca35",
+        "git_blob": "d4b331837478b2d7aa379ee47e952da68d168521"
+      },
+      "status": "PASS",
+      "checks": 77,
+      "true_checks": 77,
+      "process_rc": 0,
+      "worker_pid": 22928,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 7110679487,
+      "observations_count": 1,
+      "observations_type": "list"
+    },
+    {
+      "family": "owned",
+      "compiler_label": "original",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-owned-original.json",
+        "bytes": 547483,
+        "sha256": "47ed745605040615faad279a012ee33ea55e601e336d540b1cdb9a5a70768113",
+        "git_blob": "bc7fd0a3c24880c1ea5aa8f683da09b75c3a0dd3"
+      },
+      "status": "PASS",
+      "checks": 77,
+      "true_checks": 77,
+      "process_rc": 0,
+      "worker_pid": 22754,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 7258900729,
+      "observations_count": 1,
+      "observations_type": "list"
+    },
+    {
+      "family": "resource",
+      "compiler_label": "modified",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-resource-modified.json",
+        "bytes": 38624,
+        "sha256": "ff20167d7e280bf9f12511b654471785d52ef44729a025e687f2a7d4cca77208",
+        "git_blob": "eb666928a78460d3a56319c04871f9050af607d9"
+      },
+      "status": "PASS",
+      "checks": 16,
+      "true_checks": 16,
+      "process_rc": 0,
+      "worker_pid": 24119,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 342439970,
+      "observations_count": 27,
+      "observations_type": "list"
+    },
+    {
+      "family": "resource",
+      "compiler_label": "original",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-resource-original.json",
+        "bytes": 38622,
+        "sha256": "963f69fd569e507e4215156bd3acb11c1c609efda4ea415ef9f0c3c31212cfaf",
+        "git_blob": "881d9ac47f4edb867509bf4c5c7fd161423e4c77"
+      },
+      "status": "PASS",
+      "checks": 16,
+      "true_checks": 16,
+      "process_rc": 0,
+      "worker_pid": 24072,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 373613399,
+      "observations_count": 27,
+      "observations_type": "list"
+    },
+    {
+      "family": "scalar-casts",
+      "compiler_label": "modified",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-scalar-casts-modified.json",
+        "bytes": 943693,
+        "sha256": "e3d95aa840b56d1ee87161d61b4f61bc3e498777a44cea258ceb195fcc244bb1",
+        "git_blob": "a400ea13f7c18e159fa389d44a4e16cfe13c2b69"
+      },
+      "status": "PASS",
+      "checks": 368,
+      "true_checks": 368,
+      "process_rc": 0,
+      "worker_pid": 21320,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 14304314151,
+      "observations_count": 484,
+      "observations_type": "list"
+    },
+    {
+      "family": "scalar-casts",
+      "compiler_label": "original",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-scalar-casts-original.json",
+        "bytes": 943691,
+        "sha256": "de620e183e1a959257b4b4a79a991e62a501e5e1d2a3a28f7bcb3fbe35bd8e6b",
+        "git_blob": "866a521fec85f7d3dff94f86108d8ce9201ec9c4"
+      },
+      "status": "PASS",
+      "checks": 368,
+      "true_checks": 368,
+      "process_rc": 0,
+      "worker_pid": 21306,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 13985787570,
+      "observations_count": 484,
+      "observations_type": "list"
+    },
+    {
+      "family": "select",
+      "compiler_label": "modified",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-select-modified.json",
+        "bytes": 215426,
+        "sha256": "9cadd34242abdd8d0d11a964a9215967aabd7bbb8ae2bc76853d1b0e16215a5a",
+        "git_blob": "b9ac8d450abec455aa6b0d5e2bdde0fd5406bda3"
+      },
+      "status": "PASS",
+      "checks": 152,
+      "true_checks": 152,
+      "process_rc": 0,
+      "worker_pid": 24249,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 965297989,
+      "observations_count": 160,
+      "observations_type": "list"
+    },
+    {
+      "family": "select",
+      "compiler_label": "original",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-select-original.json",
+        "bytes": 215423,
+        "sha256": "d44f1216786598550c6c185b4eea8c9bd7008636b60bcb5cfcb7a167d3d52e8f",
+        "git_blob": "27499b9438525e43189946dc563dd034d87e241e"
+      },
+      "status": "PASS",
+      "checks": 152,
+      "true_checks": 152,
+      "process_rc": 0,
+      "worker_pid": 24191,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 916977838,
+      "observations_count": 160,
+      "observations_type": "list"
+    },
+    {
+      "family": "signed",
+      "compiler_label": "modified",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-signed-modified.json",
+        "bytes": 813775,
+        "sha256": "ed532928f351f196a5ee852316c54ed5bf2d6033a35c7602165892a26749f469",
+        "git_blob": "5eefaef83d68cc95af475e93b75b9163917f93c1"
+      },
+      "status": "PASS",
+      "checks": 326,
+      "true_checks": 326,
+      "process_rc": 0,
+      "worker_pid": 20281,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 16350746178,
+      "observations_count": 430,
+      "observations_type": "list"
+    },
+    {
+      "family": "signed",
+      "compiler_label": "original",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-signed-original.json",
+        "bytes": 813789,
+        "sha256": "0bdcdd415f80fb930b84b61c7992f60e0e5d8a7881d96d0de72fbe88e1103426",
+        "git_blob": "2dd235d138f66db85850ed4170ed8165db07f019"
+      },
+      "status": "PASS",
+      "checks": 326,
+      "true_checks": 326,
+      "process_rc": 0,
+      "worker_pid": 20265,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 16951032181,
+      "observations_count": 430,
+      "observations_type": "list"
+    },
+    {
+      "family": "tail",
+      "compiler_label": "modified",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-tail-modified.json",
+        "bytes": 34580,
+        "sha256": "1299cb10b20325db7a0d7bf21ccc3e1b64325f9d07c852d28bec2041c481769c",
+        "git_blob": "69e725dba983add971d6f87e36b759751e0aa7ad"
+      },
+      "status": "PASS",
+      "checks": 17,
+      "true_checks": 17,
+      "process_rc": 0,
+      "worker_pid": 24171,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 304409747,
+      "observations_count": 24,
+      "observations_type": "list"
+    },
+    {
+      "family": "tail",
+      "compiler_label": "original",
+      "report": {
+        "name": "hia-common-cold.cold/qualification.evidence/phase-tail-original.json",
+        "bytes": 34576,
+        "sha256": "dd4a5851274bb2d9f6ef7f63ad4098317fddc6cee536e208e49ac1a7006f5925",
+        "git_blob": "f3b92b4ccfeb09530b591bb0d3eacd9e36c60cca"
+      },
+      "status": "PASS",
+      "checks": 17,
+      "true_checks": 17,
+      "process_rc": 0,
+      "worker_pid": 24138,
+      "report_request_process_join": true,
+      "report_elapsed_ns": 282973672,
+      "observations_count": 24,
+      "observations_type": "list"
+    }
+  ],
+  "static_source_read": {
+    "qualifier": {
+      "path": "tools/qualify_hia_selfhost.py",
+      "bytes": 63776,
+      "sha256": "09160d19c49d537af90df8f22e9649699e5b40f8bcade96556c4ed5cc62c800d",
+      "git_blob": "317e4761266615321a144e7b01c87d797e5c2d96",
+      "observed_source": "Original ZIP source export; exact b602 source map join"
+    },
+    "replay": {
+      "path": "tools/replay_hia_selfhost_cold.py",
+      "bytes": 7322,
+      "sha256": "732e93ce69fc997e9d9cb11aed89d015045f0a2f06c1962ea1134cc9359da38b",
+      "git_blob": "0d53ccbd2e56240280938ab829fe9c9798f02075"
+    },
+    "relevant_sections": [
+      "qualifier: _PhaseArchivePool/_seal_qualification_phase/_run_qualification_phase/_collect_qualification_phases (roughly 627–788): completed is archive-dependent.",
+      "qualifier: qualify 798–909: original prefix sequence and exactly two independently spawned phase workers, all 38 inventory entries.",
+      "replay 76–108: absent final nested report produces false admission checks and empty generation arrays."
+    ]
+  },
+  "repair_boundaries": {
+    "confirmed_product_semantic_failure": false,
+    "observed_blocker": "The fixed whole cold budget expired before all 38 phase/archive results and final report were closed.",
+    "permitted_followup_to_consider": "Optimize demonstrably repeated pure host/serialization/custody work within the exact existing qualification/source method after static review; retain all original oracles, fresh native invocations, two-worker policy, archive verification, scopes and 180+3 bounds.",
+    "not_justified": [
+      "Raising timeouts",
+      "Treating a stage ZIP/report alone as final cold approval",
+      "Skipping explicit traps or one compiler label",
+      "Attributing failure to the unexercised workspace path fix",
+      "Declaring host overload or a b602 semantic regression without separate evidence"
+    ],
+    "diagnostic_improvement_only": "If changed later, separate compute-complete and archive/index-complete status for readability while keeping original final admission criteria. This observation is not a correctness/performance fix."
+  },
+  "inspection_note": "One initial read-only analysis script used an over-small 2 MiB selection ceiling and stopped on a 4,670,089-byte phase report. After checking original central sizes, the review read the exact 19,715,809-byte phase JSON set. No original or product task was rerun, no result was changed."
+}

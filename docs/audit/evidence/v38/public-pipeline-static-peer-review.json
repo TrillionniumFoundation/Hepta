@@ -1,0 +1,526 @@
+{
+  "schema": "hia.audit.complete-pipeline-public-source-object-static-peer.v1",
+  "status": "NO_CONFIRMED_STATIC_BLOCKER_IN_REVIEWED_SCOPE",
+  "reviewer": "runtime_agent_audit",
+  "repository": "TrillionniumFoundation/Hepta",
+  "input_index": {
+    "bytes": 7377,
+    "sha256": "0560c863ed53fe2cd0ce4f5b6a1e569dba1ea90f9c425d918b9157283c11f6d4",
+    "git_blob": "33f630e960d413848dd831960867c4a2d9647405"
+  },
+  "input_bundle": {
+    "bytes": 1941864,
+    "sha256": "f5033c6cca2761601d32667c153612704e742e7a22789c45911679310e936563",
+    "git_blob": "a68b6a7c2eb33d1a1d88a2d8529f963eb4824eb9"
+  },
+  "base": {
+    "commit": "5be8e3072c78153abc8f4177ad27455a3e435e57",
+    "tree": "119d5ecbc87a3dced1711ab9b83c8d20553ad9d1"
+  },
+  "candidate": {
+    "tree": "7a3413219f9d36878e56336e95de91c99057157c",
+    "file_count": 3449,
+    "total_bytes": 94086192
+  },
+  "patch": {
+    "bytes": 72617,
+    "sha256": "629eae9eccf8480e4d3522e7946bb0b850bf60b3853340013fb1fd1cc7729dad",
+    "git_blob": "fe50758cfd1293d8ad9934f44d8842ab3c5fea03",
+    "create": true,
+    "full_get": true
+  },
+  "author_map": {
+    "bytes": 953619,
+    "sha256": "25e24ff85a716a2c9ed8d33ddfee9cd6f13abe127b0a25ae099f1f76ab56cbb0",
+    "git_blob": "b87fe286ff3cb4afa16c84831aef858ba0f22173",
+    "create": true,
+    "full_get": true
+  },
+  "scope": "Independent static review of the seven before/after bodies, strict patch, public producer/API, modified pipeline seam, nine Source controls and one Native definition. No execution.",
+  "identity_checks": {
+    "paths": 7,
+    "hunks": 16,
+    "all_before_after_actual_byte_pins_recomputed": true,
+    "strict_forward_and_reverse": true,
+    "base_true_NUL_tree": "119d5ecbc87a3dced1711ab9b83c8d20553ad9d1",
+    "candidate_true_NUL_tree": "7a3413219f9d36878e56336e95de91c99057157c",
+    "leaves": 3449,
+    "total_bytes": 94086192,
+    "checks": [
+      ".github/workflows/hia-core.yml before",
+      ".github/workflows/hia-core.yml after",
+      ".github/workflows/hia-core.yml alias",
+      "docs/HIA_COMPLETE_PIPELINE_SOURCE_OBJECT_V1.md after",
+      "docs/HIA_COMPLETE_PIPELINE_SOURCE_OBJECT_V1.md alias",
+      "hepta/hia_complete_pipeline_source.py after",
+      "hepta/hia_complete_pipeline_source.py alias",
+      "hepta/hia_core_api.py before",
+      "hepta/hia_core_api.py after",
+      "hepta/hia_core_api.py alias",
+      "tests/test_hia_complete_pipeline_source.py after",
+      "tests/test_hia_complete_pipeline_source.py alias",
+      "tools/compile_hia_core_workspace.py before",
+      "tools/compile_hia_core_workspace.py after",
+      "tools/compile_hia_core_workspace.py alias",
+      "tools/hia_selfhost_contract.py before",
+      "tools/hia_selfhost_contract.py after",
+      "patchpin",
+      ".github/workflows/hia-core.yml strictforward",
+      ".github/workflows/hia-core.yml strictreverse",
+      ".github/workflows/hia-core.yml hunks",
+      "docs/HIA_COMPLETE_PIPELINE_SOURCE_OBJECT_V1.md strictforward",
+      "docs/HIA_COMPLETE_PIPELINE_SOURCE_OBJECT_V1.md strictreverse",
+      "docs/HIA_COMPLETE_PIPELINE_SOURCE_OBJECT_V1.md hunks",
+      "hepta/hia_complete_pipeline_source.py strictforward",
+      "hepta/hia_complete_pipeline_source.py strictreverse",
+      "hepta/hia_complete_pipeline_source.py hunks",
+      "hepta/hia_core_api.py strictforward",
+      "hepta/hia_core_api.py strictreverse",
+      "hepta/hia_core_api.py hunks",
+      "tests/test_hia_complete_pipeline_source.py strictforward",
+      "tests/test_hia_complete_pipeline_source.py strictreverse",
+      "tests/test_hia_complete_pipeline_source.py hunks",
+      "tools/compile_hia_core_workspace.py strictforward",
+      "tools/compile_hia_core_workspace.py strictreverse",
+      "tools/compile_hia_core_workspace.py hunks",
+      "tools/hia_selfhost_contract.py strictforward",
+      "tools/hia_selfhost_contract.py strictreverse",
+      "tools/hia_selfhost_contract.py hunks",
+      "7paths16hunks",
+      "map_pin",
+      "candidate_map",
+      "base_true_tree",
+      ".github/workflows/hia-core.yml map",
+      "docs/HIA_COMPLETE_PIPELINE_SOURCE_OBJECT_V1.md map",
+      "hepta/hia_complete_pipeline_source.py map",
+      "hepta/hia_core_api.py map",
+      "tests/test_hia_complete_pipeline_source.py map",
+      "tools/compile_hia_core_workspace.py map",
+      "tools/hia_selfhost_contract.py map",
+      "old_API_complete_prefix"
+    ]
+  },
+  "files": [
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "mode": "100644",
+      "before": {
+        "bytes": 77660,
+        "sha256": "a54eca983d1e6c632952c03ca489bef7d6e50e2ab719c871bce7073d7e8c5b2b",
+        "git_blob": "44d800a5d412ce34d7132a2b11697f1ea084801a"
+      },
+      "after": {
+        "bytes": 77977,
+        "sha256": "63fa86213f57d0be83f7b706ed2d519f3f07a5c582fab9270332ab230ae456c5",
+        "git_blob": "04c27bdf2fab2ab85f88ec6ed1961c3573f08db9"
+      },
+      "hunks": 3
+    },
+    {
+      "path": "docs/HIA_COMPLETE_PIPELINE_SOURCE_OBJECT_V1.md",
+      "mode": "100644",
+      "before": null,
+      "after": {
+        "bytes": 8170,
+        "sha256": "51f16664314900e97c1d3c88fcf9bc1c1836fbb58cba879f2d2dfeebf3bbe82f",
+        "git_blob": "1fc7fd27be342f35836666378dd1d8249365ad09"
+      },
+      "hunks": 1
+    },
+    {
+      "path": "hepta/hia_complete_pipeline_source.py",
+      "mode": "100644",
+      "before": null,
+      "after": {
+        "bytes": 14636,
+        "sha256": "69a02404229c24b143e6ec67cfa1d11be6005559aef8668155fc16dea7db8a4a",
+        "git_blob": "301cf9d6c802efaca2e841a91449fdc924677974"
+      },
+      "hunks": 1
+    },
+    {
+      "path": "hepta/hia_core_api.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 11514,
+        "sha256": "0b257e661be0d53fce4e43f6045d0c4d316aac7c57a54c83e7dd4a2efb9c0085",
+        "git_blob": "3e218ba3b9b982daad38ae2bf0ed913ac2e50711"
+      },
+      "after": {
+        "bytes": 13002,
+        "sha256": "f207c85b8a63c2387ac26966de0befd48706fdfad32e531229735fa9317c625a",
+        "git_blob": "13c9329a617c92e5de3c9cadb00116cf06f85487"
+      },
+      "hunks": 1
+    },
+    {
+      "path": "tests/test_hia_complete_pipeline_source.py",
+      "mode": "100644",
+      "before": null,
+      "after": {
+        "bytes": 37600,
+        "sha256": "9877508c6d17dad0307ab5a50b0328b0826f60be66ac5f99aa4d9d9ca827d84d",
+        "git_blob": "de85e8449b8c24eb2899b37dc6cffef7404d11bc"
+      },
+      "hunks": 1
+    },
+    {
+      "path": "tools/compile_hia_core_workspace.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 16923,
+        "sha256": "f0c77db5c67ff4d0d53f9d627ff68fed6defcf4b269724e4bc0eae0ffd2f4a09",
+        "git_blob": "8a1b5ee8cbdc201df8c40532b50adaa5c7844642"
+      },
+      "after": {
+        "bytes": 19967,
+        "sha256": "4d9a5531086bb3cf5b5f46a68dd750c10fd8ad6e775694100173380206da370b",
+        "git_blob": "a6c40eaac9fa830b9c44a0b2492b32e6a8208992"
+      },
+      "hunks": 8
+    },
+    {
+      "path": "tools/hia_selfhost_contract.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 168921,
+        "sha256": "e9e4fc960f37260ae7b0176c4632420d3e46e9509ffd427f5b0ddbda14d9ef1b",
+        "git_blob": "95ca07d863d6f971b5a4aac9b29d0ee97ab6ecba"
+      },
+      "after": {
+        "bytes": 169025,
+        "sha256": "100d82fa27b1d74fc93efa7ae83dac951791a275dcb25a3a5020d42e84c1d71d",
+        "git_blob": "a599ae5d4f193d715a15f22395758826e829a5a4"
+      },
+      "hunks": 1
+    }
+  ],
+  "dependency_reads": [
+    {
+      "path": "hepta/artifact_publication.py",
+      "mode": "100644",
+      "git_blob": "67b4a06babb2098f71f130a72aff362790117a78",
+      "bytes": 6374,
+      "sha256": "09e17b2982a990706e8ee2ee23d3c009b1d2753261c5da2cf76927529122360d"
+    },
+    {
+      "path": "hepta/hia_core_module_graph_image.py",
+      "mode": "100644",
+      "git_blob": "21410bf29a29642d713aacf0c0d0d6424464b678",
+      "bytes": 2415,
+      "sha256": "8441b6562181755529a60f4784a84c544935c6ceb6b4d0ceb1733a7bbc6d5359"
+    },
+    {
+      "path": "hepta/hia_core_module_graph_native.py",
+      "mode": "100644",
+      "git_blob": "409d092cde0324ee816494e270aa355bb1b7baee",
+      "bytes": 9544,
+      "sha256": "67d07b7d1f48fcea7e75c3ef9c3154a10a5dfcd5e69a82099d02b2e41c01d8a0"
+    },
+    {
+      "path": "hepta/hia_program.py",
+      "mode": "100644",
+      "git_blob": "9c8005d31fd651a73da9a1e2d3eda63752efdbb2",
+      "bytes": 46366,
+      "sha256": "0def9c55955ed61ece92eaad9ef6f244e812c7b92f3e877227db7173f8045288"
+    },
+    {
+      "path": "hepta/hia_program_selfhost.py",
+      "mode": "100644",
+      "git_blob": "78dfc09c376c24a20588f4e0213210a092333d06",
+      "bytes": 24132,
+      "sha256": "14ad50b32563e176fcf3c0a3663becb73fdd12fbcbfe25a01b85d517c9854340"
+    },
+    {
+      "path": "hepta/hia_program_tools.py",
+      "mode": "100644",
+      "git_blob": "d4692ed9b46b593fa8180c6266717781b488cde5",
+      "bytes": 23278,
+      "sha256": "2dbfacb494aad4db4d7da1361bc55e0bc1d45d4122cd9c644e5c63e69d479ca7"
+    },
+    {
+      "path": "hepta/hia_schema.py",
+      "mode": "100644",
+      "git_blob": "28a7de9d1317a720f09e066427631b957bfdf16b",
+      "bytes": 5652,
+      "sha256": "b6bd0864fbe2a90e8f2f705da1d81c8b1afae001d8608f54f8f1fca477cdf253"
+    },
+    {
+      "path": "hepta/object_symbols.py",
+      "mode": "100644",
+      "git_blob": "9476bc3346cdc5e778a145f50c46c30190112780",
+      "bytes": 14652,
+      "sha256": "aff81d724d08ed4a8c3189e3370f75e234daa010ec9e9855aedc1019d55a693f"
+    },
+    {
+      "path": "tools/build_hia_core_workspace_pipeline.py",
+      "mode": "100644",
+      "git_blob": "16ef9884904c50b31fa11c5927418cfa10d9e844",
+      "bytes": 6507,
+      "sha256": "876daa5bafd2d0772cab3ca004e8a1face13db6ec45a20b83c15aa154469a4de"
+    },
+    {
+      "path": "hepta/hia_native_helpers.py",
+      "mode": "100644",
+      "git_blob": "35a98b28528fee027339ef63d7d752e42edc16e0",
+      "bytes": 62934,
+      "sha256": "c7112386b20bc372bdff9cdaa980a2bf360632d9b75132e224b559cebe29bf85"
+    },
+    {
+      "path": "hepta/hia_producer_scope_state.py",
+      "mode": "100644",
+      "git_blob": "3cf4acbc6e4c0a91b1e6d67a7c982b23e0d763c0",
+      "bytes": 569,
+      "sha256": "f942b2f4b37ab925e95c7bbf82ee93277dbee1ff56d303ad429438d5ec05c939"
+    }
+  ],
+  "dependency_scope": "All listed dependency bodies were retrieved and pinned; relevant unchanged verifier, runner, custody, namespace, workspace and publication functions were inspected. This is not a second audit of every definition in these dependencies.",
+  "function_locations": {
+    "hepta/hia_complete_pipeline_source.py": [
+      {
+        "name": "_reject",
+        "line": 58
+      },
+      {
+        "name": "_digest",
+        "line": 62
+      },
+      {
+        "name": "_remaining",
+        "line": 66
+      },
+      {
+        "name": "_unselected",
+        "line": 75
+      },
+      {
+        "name": "_source_root",
+        "line": 94
+      },
+      {
+        "name": "_loaded_source_binding",
+        "line": 101
+      },
+      {
+        "name": "_pipeline",
+        "line": 130
+      },
+      {
+        "name": "_frame_core",
+        "line": 143
+      },
+      {
+        "name": "_pairs",
+        "line": 187
+      },
+      {
+        "name": "_admit_context",
+        "line": 196
+      },
+      {
+        "name": "_inspect_capture_and_object",
+        "line": 241
+      },
+      {
+        "name": "_build_core_pipeline_object",
+        "line": 266
+      }
+    ],
+    "hepta/hia_core_api.py": [
+      {
+        "name": "build_profiles",
+        "line": 25
+      },
+      {
+        "name": "execute_core",
+        "line": 124
+      },
+      {
+        "name": "_validate_build_selection",
+        "line": 129
+      },
+      {
+        "name": "build_core",
+        "line": 183
+      },
+      {
+        "name": "build_core_pipeline_object",
+        "line": 216
+      }
+    ],
+    "tests/test_hia_complete_pipeline_source.py": [
+      {
+        "name": "_parameter",
+        "line": 37
+      },
+      {
+        "name": "_function",
+        "line": 41
+      },
+      {
+        "name": "_program",
+        "line": 49
+      },
+      {
+        "name": "_object",
+        "line": 68
+      },
+      {
+        "name": "_capture",
+        "line": 78
+      },
+      {
+        "name": "_fixture",
+        "line": 92
+      },
+      {
+        "name": "_invoke",
+        "line": 126
+      }
+    ],
+    "tools/compile_hia_core_workspace.py": [
+      {
+        "name": "_seal_code_descriptor",
+        "line": 19
+      },
+      {
+        "name": "compile_workspace",
+        "line": 30
+      },
+      {
+        "name": "compile_pipeline",
+        "line": 60
+      }
+    ],
+    "tools/hia_selfhost_contract.py": [
+      {
+        "name": "file_digests",
+        "line": 987
+      },
+      {
+        "name": "support_contract",
+        "line": 997
+      },
+      {
+        "name": "validate_contract",
+        "line": 2569
+      }
+    ]
+  },
+  "findings": [
+    {
+      "area": "Public API and absolute deadline",
+      "paths": [
+        "hepta/hia_core_api.py",
+        "hepta/hia_complete_pipeline_source.py",
+        "tools/compile_hia_core_workspace.py"
+      ],
+      "conclusion": "The public start precedes the producer lazy import. Exact int/float, finite, positive timeout <=20 is required; bool is refused. The same absolute deadline covers hosted verification/framing, full-source/manifest checks, sealed execution, object inspection, publication/readback and final closes. compile_pipeline takes min(original local 20s, supplied absolute deadline); the unchanged _run also takes the earlier absolute deadline.",
+      "boundary": "Cooperative checks do not asynchronously preempt an individual Python operation. Cleanup after a failed deadline remains cleanup; no performance result is claimed."
+    },
+    {
+      "area": "Closed selection",
+      "conclusion": "Only canonical Linux x86-64 target, object kind, no linker/machine plan and empty list/tuple foreign exports are admitted. An independent 64-lowercase-hex manifest SHA is mandatory. Native-helper presence (including empty/in-progress scope), shared compiler/hosted ContextVars, other loaded producer _ACTIVE variables and every HEPTA_HIA_*_MANIFEST key (including an empty value) reject. Presence checks repeat at sensitive stages.",
+      "boundary": "Presence checks are not a lock against concurrent trusted selection changes."
+    },
+    {
+      "area": "Real Core admission and closed workspace",
+      "conclusion": "The wrapper calls the existing complete verify_program, re-admitting nominal VerifiedProgram input. Structured/composite dual forms and non-v8 Core refuse. Detached data retains every function/body/call, including private and unreachable functions; only public exports move to the single inline module wrapper. Imports stay empty; entry matches the original module. Explicit exports are preserved, while absent exports use the original scalar_entrypoints rule. Sorted scalar exports obey 1..128 names, <=16 parameters, <=1 return and unchanged scalar types. Bounded wire remains <=8 MiB.",
+      "boundary": "Hosted acceptance does not imply acceptance by the native compiler's existing operation/capacity limits. A private context helper is not an alternative public Core authority route."
+    },
+    {
+      "area": "Source root and complete registered authority",
+      "conclusion": "source_root must be this producer's canonical nonsymlink source export. tools must be its namespace rather than an installed fallback. All loaded hepta/tools module origins must resolve there, all twelve required control modules must be present, and builder/contract ROOT must match. Source-route observed paths must belong to the registered authority. Original current_sources reads remain initial plus both check_inputs full rechecks.",
+      "boundary": "This observes a trusted Python process and current files; it is not bytecode attestation or a filesystem/selection lock."
+    },
+    {
+      "area": "Manifest pin and frozen executable",
+      "conclusion": "The <=1 MiB manifest is stable-read and compared against the independent whole SHA before metadata authorizes the fixed executable read. Original profile/source inventory/image filename/hash/ELF and <=4,198,400-byte bundle checks remain. The unchanged _sealed_executable copies exact captured code to a memfd, applies all four kernel seals and exact-preads it before _run. Execution uses that retained descriptor, immutable workspace and original deadline. The API never builds or repairs a compiler."
+    },
+    {
+      "area": "Actual capture and object acceptance before publication",
+      "conclusion": "Source mode requires exact typed capture fields for exit0, complete stdin write/hash, stdout length/hash, complete streams, empty stderr, leader reap, sealed-memfd execution and empty executable dependencies. Wall time must be finite/nonnegative. Existing object parsing requires ELF64 machine62, exact defined exports and undefined imports contained in unchanged calloc/free. These checks precede both publications.",
+      "boundary": "Object structure/symbol inventory is not source-to-machine semantic proof. The returned object is not executed."
+    },
+    {
+      "area": "Output transaction and first cause",
+      "conclusion": "The existing new-directory core.o/workspace.receipt.json transaction, no-replace publication, complete readback, source/input rechecks, retained inode rollback and final-close handling remain. Source receipts add the actual unmodified capture, complete admitted manifest, symbol inventory and explicit outer hosted/source-export scope. The old no-host-payload flag is explicitly limited to the inner native pipeline. Native rc2 remains CoreModuleRejected, rc3 OverflowError and other compilation exits OSError with original cause; timeout/output-limit errors keep their identity. An available actual capture is attached as pipeline_capture without changing partial flags or inventing complete streams.",
+      "boundary": "Legacy failed raw stream bodies are not exposed by this exception interface. Hashes/counts are not raw bodies. No new crash recovery, atomic two-file visibility, atomic conditional unlink against hostile same-UID replacement, ECHILD proof or all-descendant sandbox is claimed."
+    },
+    {
+      "area": "Legacy compatibility and authority bounds",
+      "conclusion": "The four old API function bodies and entire prior API prefix remain byte-for-byte. compile_workspace, _seal_code_descriptor and CLI suffix remain byte-for-byte; only compile_pipeline gains the optional three-field private seam. Its default path retains original receipt content and rc mapping. allow_nan=False changes no valid legacy receipt because that old receipt contains only fixed strings, hashes and booleans. Existing five profiles, build_core dispatch, CLI and Agent/Rust/catalog selectors are unchanged. Legacy selfhost caps remain 16 KiB manifest/1 MiB image; the separate complete pipeline keeps 1 MiB manifest, 4,198,400-byte bundle, 8 MiB input, 1 MiB object and 64 KiB stderr.",
+      "checks": {
+        "compile_workspace_unchanged": true,
+        "seal_descriptor_unchanged": true,
+        "cli_suffix_unchanged": true,
+        "contract_two_registrations": true,
+        "source9": 9,
+        "native1": 1
+      }
+    },
+    {
+      "area": "Nine Source definitions",
+      "ids": [
+        "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_public_deadline_precedes_lazy_import_and_five_profiles_remain",
+        "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_closed_selection_and_operator_pin_refuse_before_preparation",
+        "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_actual_core_admission_preserves_closed_single_module_and_detaches",
+        "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_real_core_refusals_precede_native_edge_and_framing_budget",
+        "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_manifest_origin_and_registered_source_fail_closed_before_publish",
+        "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_completed_capture_and_exact_object_inventory_precede_publication",
+        "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_original_deadline_and_two_output_rollback_cover_final_work",
+        "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_refusal_translation_preserves_original_partial_capture_and_first_cause",
+        "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_legacy_pipeline_keeps_original_receipt_caps_and_default_authority"
+      ],
+      "conclusion": "All nine methods match the index. They cover delayed lazy import and old profiles; closed arguments/pin; full admitted three-function Core plus detached workspace; real checker/framing refusals; source origin/authority; capture and object inventory; original deadline and two-output rollback; first-cause/partial capture; exact legacy receipt/caps.",
+      "boundary": "The process edge and current_sources authority lookup are explicitly mocked. Hosted verification, data-only object parsing, file custody and memfd sealing remain real definitions. No Source control has run for this candidate, and these controls cannot qualify the four-stage pipeline."
+    },
+    {
+      "area": "One Native definition",
+      "ids": [
+        "tests.test_hia_complete_pipeline_source.CompletePipelineNativeTests.test_actual_cold_bound_public_object_and_complete_capture"
+      ],
+      "conclusion": "It requires same-source cold and a new explicit evidence directory, without skip/fallback. The actual builder binds source/cold/compiler/image/manifest bytes, then the actual public API receives a separately captured manifest SHA. The test checks real receipt/capture/object/source readbacks and rejects the Source-control marker; Core, workspace/context, builder outputs, object, receipt and integration result are retained. The returned object is not executed.",
+      "boundary": "Native1 is defined but unexecuted. This is not a cold-import timing benchmark; expected-data preparation does not remove the API's own admission/framing."
+    },
+    {
+      "area": "Workflow, registration and docs",
+      "conclusion": "Only three workflow hunks add the exact Source class, append the separate Native class after the original three workspace selectors with its evidence directory, and retain that directory in the existing always artifact. Triggers, job timeouts, old selectors and other stages do not change. The contract only adds the new test/doc registrations; hepta Python already participates in the existing authority. The doc keeps source-export/object-only, operator pin not proof, five profiles unchanged and no installed/Agent/MCP route.",
+      "original_pipeline_test_unchanged": {
+        "path": "tests/test_hia_core_workspace_pipeline.py",
+        "mode": "100644",
+        "git_blob": "eeeab7b7b65e9c35590be2cc4a72f371986a5001",
+        "bytes": 39863,
+        "sha256": "692a1cdd1e4f78373ee01aa87323c56b98293afdb8f39b0a8ca11cc992268f9b"
+      }
+    }
+  ],
+  "execution": {
+    "product_imports": 0,
+    "Source": 0,
+    "Native": 0,
+    "VM": 0,
+    "solver": 0,
+    "MCP": 0,
+    "Lean": 0,
+    "metadata_generation": 0,
+    "refs": 0,
+    "Actions_original_endpoints": 0
+  },
+  "limits": [
+    "SUPPORT is stale on this candidate. Actual final-source official generation is still required; prior Source24 or Native results are not inherited.",
+    "Source9 substitutes native process and current source authority; actual matching-source Native1 remains independently necessary.",
+    "No sixth build profile, CLI selector, Agent/MCP route, Runtime administrator selector, installed capability or automatic deployment is introduced.",
+    "Core is bounded primitive-v8 with the old scalar export ABI. The unchanged native compiler may refuse hosted-admitted Core.",
+    "Failed raw streams are not exposed by the legacy runner, only actual capture counts/hashes; cleanup and publication limitations remain explicit.",
+    "No Source, Native, VM, solver, MCP, Lean, generator, refs or original Actions endpoints were executed or mutated by this peer."
+  ],
+  "validation_status": {
+    "Source9": "DEFINED_NOT_EXECUTED",
+    "Native1": "DEFINED_NOT_EXECUTED",
+    "AST": "author report only; this peer did not run Python AST or product imports",
+    "strict_replay": "seven paths / sixteen hunks forward and reverse in read-only JS",
+    "whole_source_execution": false
+  },
+  "merge_boundary": "Exactly the 5be8 author candidate was audited. Root must retain newer generated SUPPORT and the four copy-optimization paths on the actual successor. A child-I/O/workflow-selector merge needs its own exact after/map; this review does not sign an unseen merge."
+}

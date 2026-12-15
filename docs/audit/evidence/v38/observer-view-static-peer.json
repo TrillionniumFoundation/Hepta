@@ -1,0 +1,95 @@
+{
+  "schema": "hia.audit.native-observer-workspace-view-independent-static-peer.v1",
+  "outcome": "NO_CONFIRMED_STATIC_BLOCKER_IN_REVIEWED_CHANGE",
+  "base_commit": "b6020051d146601d8ba2a270f9d0f76c0331ec47",
+  "index": "5c473913b4438c515dfd9bb53330492e13447ee8",
+  "bundle": {
+    "bytes": 116689,
+    "sha256": "c6bc82ef669e56d24a423920c09d1be7bbb9722d1859ee66703d65d5a451855f",
+    "git_blob": "39d265bb77212b00d903a88968aa5b101a367df9",
+    "full_get_equal": true
+  },
+  "patch": {
+    "bytes": 6327,
+    "sha256": "119b66837e40e0aaa679ced4fd04b04ba94ff4e64e800a22b6a042c078a5f8c5",
+    "git_blob": "940c6cbd47eef0a8a1088f433cb0b28161a8f98b",
+    "full_get_equal": true,
+    "paths": 2,
+    "hunks": 2,
+    "forward_equal": true,
+    "reverse_equal": true
+  },
+  "files": [
+    {
+      "path": "tools/hia_selfhost_native_observer.py",
+      "before": {
+        "bytes": 14257,
+        "sha256": "676ab0c2b1c005c451c8425c4587e1840dc14993944ca6b949d62fc74494e6f1",
+        "git_blob": "1bfe7fd9d2ccee8e04e56d94d774fc4806613bda"
+      },
+      "after": {
+        "bytes": 14269,
+        "sha256": "c7db09264b82a59a6b039c9e7613c1bf8e49a67a0ba8fa194e18788d5c6afe2b",
+        "git_blob": "eb6a5881726fc24175dae7d3067a2fc50a030819"
+      }
+    },
+    {
+      "path": "tests/test_hia_selfhost_native_observer.py",
+      "before": {
+        "bytes": 30512,
+        "sha256": "a8face40a4b6bfe94146684fd87556743fea0f822b6022ab5192c444dab45cc9",
+        "git_blob": "598b87af084c2e3b0240ae9b72319b3e480e57a3"
+      },
+      "after": {
+        "bytes": 35426,
+        "sha256": "d26620e4a3f5c854cf0ff1bdd4ea133f78e43a7ec332d556c4b8df4728af9e39",
+        "git_blob": "2e78aa9ffe9fc65f18141a23f7c4d7b14915f02e"
+      }
+    }
+  ],
+  "checks": {
+    "checks": [
+      {
+        "path": "tools/hia_selfhost_native_observer.py",
+        "before": "1bfe7fd9d2ccee8e04e56d94d774fc4806613bda",
+        "after": "eb6a5881726fc24175dae7d3067a2fc50a030819",
+        "full_pins": true,
+        "base_join": true
+      },
+      {
+        "path": "tests/test_hia_selfhost_native_observer.py",
+        "before": "598b87af084c2e3b0240ae9b72319b3e480e57a3",
+        "after": "2e78aa9ffe9fc65f18141a23f7c4d7b14915f02e",
+        "full_pins": true,
+        "base_join": true
+      }
+    ],
+    "strict": {
+      "paths": 2,
+      "hunks": 2,
+      "forward": true,
+      "reverse": true
+    },
+    "production_one_expression": true,
+    "test_only_appended_method": true
+  },
+  "findings": [
+    "Exact response length/magic/stderr/returncode guards remain before the one changed expression. The view is over immutable captured stdout, not a live native workspace mapping; its only consumers are bounded 8-byte unsigned int.from_bytes reads. No mutable view is returned.",
+    "Source/output slicing, bytes return type, header/ABI fields, receipt/custody/error paths and limits remain unchanged. It removes the additional whole-tail owning copy; no timing or net performance result follows.",
+    "New test independently writes all17 little-endian uint64 words and explicit expected values; reviewer checked all17 with exact V8 BigInt arithmetic. It covers extents0/7/8/1031/1032/1048576 and rejects response owning slices above4096, so the prior whole-tail copy would fail the large case.",
+    "The test mocks execute, supplies no shared-output descriptor, verifies exactly one call and complete retained source/output/receipt. Mock flags are not native/kernel/RX/custody evidence.",
+    "Removing the new method exactly restores the old test file, including11 Native and7 Source methods. Existing Source class selection will collect the added eighth method. No Source/AST result is transferred."
+  ],
+  "static_audit_note": "The review-only JS literal checker initially omitted decimal1 in its regex and stopped at offset40. Correcting that review parser to accept decimal literals completed all17 comparisons. No candidate code or test was executed or changed.",
+  "unchanged_limits": {
+    "call_seconds": 20,
+    "cold_seconds": 180,
+    "cleanup_seconds": 3,
+    "workers": 2
+  },
+  "limitations": [
+    "Only2path/2hunk scope; no fresh full candidate-tree computation.",
+    "No Python AST, product import, Source, Native, VM, solver, timing, CI, Actions endpoint, artifact or ref operation.",
+    "SUPPORT remains stale until official generation; Source8 pending."
+  ]
+}

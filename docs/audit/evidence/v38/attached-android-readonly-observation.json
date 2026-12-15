@@ -1,0 +1,69 @@
+{
+  "schema": "hia.audit.attached-android-readonly-properties.v1",
+  "representation": "Explicit privacy projection of retained structured tool returns; device serial, job identities, route and private storage paths omitted.",
+  "host_alias": "ai395",
+  "device_match": "Exactly one authorized USB device was listed; its exact observed serial selected the subsequent read, without publishing the serial.",
+  "model": "XT2551-3",
+  "brand": "motorola",
+  "os_release": "16",
+  "api_level": "36",
+  "abi_list": "arm64-v8a",
+  "soc_manufacturer": "QTI",
+  "soc_model": "SM8750",
+  "board_platform": "sun",
+  "properties_stdout": {
+    "pin": {
+      "bytes": 203,
+      "sha256": "9789bb940aac39707d740955b050797bcf1d15805b2066b29895038871181ef2",
+      "git_blob": "4929a481f09f256f891cc95a6b6c300072e95129"
+    },
+    "content": "ro.product.model=XT2551-3\nro.product.brand=motorola\nro.product.cpu.abilist=arm64-v8a\nro.build.version.release=16\nro.build.version.sdk=36\nro.soc.manufacturer=QTI\nro.soc.model=SM8750\nro.board.platform=sun\n"
+  },
+  "observations": {
+    "adb_path_discovery": "/usr/bin/adb",
+    "device_list_exit": 0,
+    "properties_exit": 0,
+    "stdout_complete": true,
+    "stderr_empty": true,
+    "original_jobs_observed_once_no_relaunch": true,
+    "controller_read_only_workload": true
+  },
+  "private_snapshot_pins": {
+    "hia_phone_devices_absolute_start": {
+      "bytes": 1163,
+      "sha256": "323ee0abed69094e6990dd208f18e9aed6e842e65f4e89ba0637f12ca864898d",
+      "git_blob": "53a316a0525da52a71b15a5dd9b4471203021c21"
+    },
+    "hia_phone_devices_absolute_status": {
+      "bytes": 911,
+      "sha256": "2611de7f5e133d21539f1997632aceef697520b960b08870dd7d1c28d4126690",
+      "git_blob": "f7db2fd240e0848757e70677550747ad2d6505f5"
+    },
+    "hia_phone_devices_absolute_read": {
+      "bytes": 836,
+      "sha256": "c489329866c6c45f49b5068397664d46681f026ddcfa004c1824d6bf36fb89b5",
+      "git_blob": "fbb3464b5024b680064a7ce3f36b776905a797c5"
+    },
+    "hia_phone_properties_start": {
+      "bytes": 1463,
+      "sha256": "b8680d8bdaf5da9f7cabd5a062964f0b41f0f71344c3546214d238cc3e9869f4",
+      "git_blob": "50702555427c70dbfce6cc7b8b845f61a47b9ba2"
+    },
+    "hia_phone_properties_status": {
+      "bytes": 911,
+      "sha256": "ae73efc7a5a59ce32c15b47983cfc3b041fb66cb7d73ae0d2ad8b16ffba38dbc",
+      "git_blob": "8e5aa54fd256152aa9f158ca717a9d15a4cb4784"
+    },
+    "hia_phone_properties_read": {
+      "bytes": 1089,
+      "sha256": "3e4b6c4a24bc97d880a23d01d69f1ac4b54fe74d831d424c71d8726337d4dd77",
+      "git_blob": "6dc2efddb19437bee005dc537d57b9063e3cec71"
+    }
+  },
+  "limitations": [
+    "This hardware/OS/ABI observation does not establish a HIA compiler, linked object, loaded bytes, RX permissions or program execution on the phone.",
+    "No app launch, installation, permission alteration, rooting or service configuration change was requested.",
+    "No NPU driver/runtime or HIA accelerator code generation was tested.",
+    "The preceding inventory projection correctly recorded an earlier unobserved phone; this later observation supplements it without rewriting that history."
+  ]
+}

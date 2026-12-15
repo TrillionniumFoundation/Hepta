@@ -1,0 +1,1524 @@
+--- a/.github/workflows/hia-core.yml
++++ b/.github/workflows/hia-core.yml
+@@ -82,6 +82,7 @@
+               'tests.test_hia_core_workspace_json_native.CoreWorkspaceJsonSourceTests',
+               'tests.test_hia_core_workspace_json_cli.CoreWorkspaceJsonCliSourceTests',
+               'tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineSourceTests',
++              'tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests',
+               'tests.test_hia_agent_identity_native.AgentIdentitySourceTests',
+               'tests.test_hia_agent_slice_native.AgentSliceSourceTests',
+               'tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests',
+@@ -104,6 +105,7 @@
+               'tests.test_hia_selfhost_exports.ExportSourceTests',
+               'tests.test_hia_core_json_frontend_native.CoreJsonFrontendHiaSourceTests',
+               'tests.test_hia_selfhost.SelfhostSourceTests',
++              'tests.test_hia_selfhost.DisposableChildIoSourceTests',
+               'tests.test_hia_selected_certificate_export',
+               'tests.test_hia_selected_machine_validation.SelectedMachineBridgeSourceTests',
+               'tests.test_hia_selfhost_call_graph_efficiency.CallGraphSourceTests',
+@@ -824,9 +826,10 @@
+           HEPTA_HIA_RESOURCE_WORKSPACE_AGENT_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+           HEPTA_HIA_RESOURCE_WORKSPACE_AGENT_FIXTURE_EVIDENCE: ${{ runner.temp }}/resource-workspace-agent-fixture
+       - name: Native Core workspace JSON materialization and actual ABI
+-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_core_workspace_json_native tests.test_hia_core_workspace_json_cli tests.test_hia_core_workspace_pipeline
++        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_core_workspace_json_native tests.test_hia_core_workspace_json_cli tests.test_hia_core_workspace_pipeline tests.test_hia_complete_pipeline_source.CompletePipelineNativeTests
+         env:
+           HEPTA_HIA_CORE_MODULE_GRAPH_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
++          HEPTA_HIA_COMPLETE_PIPELINE_SOURCE_EVIDENCE: ${{ runner.temp }}/hia-complete-pipeline-source
+       - name: Native Core capability edge policy and actual CFG
+         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_capability_renaming_native
+         env:
+@@ -1124,6 +1127,7 @@
+             ${{ runner.temp }}/hia-cli-native/
+             ${{ runner.temp }}/hia-cold.cold/
+             ${{ runner.temp }}/hia-cold.json
++            ${{ runner.temp }}/hia-complete-pipeline-source/
+             ${{ runner.temp }}/hia-execution-budget/
+             ${{ runner.temp }}/hia-journal-callers.json
+             ${{ runner.temp }}/hia-json-wire-callers/
+--- /dev/null
++++ b/docs/HIA_COMPLETE_PIPELINE_SOURCE_OBJECT_V1.md
+@@ -0,0 +1,156 @@
++# Complete-pipeline Core object source export
++
++## Source contract and qualification scope
++
++This source-export interface was first reviewed against Hepta
++5be8e3072c78153abc8f4177ad27455a3e435e57 and composed with the later source
++repairs. Every changed source identity requires official metadata generation
++and a matching-source qualified compiler. This document defines the interface
++and validation requirements; current revision-specific results are recorded in
++[the current audit](CURRENT.md), without transferring older qualifications.
++
++The new public function is `hepta.hia_core_api.build_core_pipeline_object`.
++It is an explicit source-export entry. The existing five `build_profiles()`
++descriptors, `build_core` dispatch, CLI, Agent tool schemas, installed
++worker routes and Rust selectors stay unchanged. It is not a sixth advertised
++build profile or an alias for the separately qualified fixed-f0 compiler route.
++
++The initial author checkpoint contained static and AST review only. AST parsing
++is not a test result. The test module separates nine Source controls from one
++explicitly selected Native integration entry. Their definitions below are not
++evidence that either gate passed on any particular revision.
++
++## Interface
++
++```python
++from hepta.hia_core_api import build_core_pipeline_object
++
++object_path = build_core_pipeline_object(
++    primitive_core,
++    "/absolute/owned/new-output-directory",
++    source_root="/absolute/exact/source-export",
++    manifest="/absolute/operator-pipeline/build.json",
++    manifest_sha256="<operator-provided 64 lowercase hexadecimal digits>",
++    timeout_seconds=20,
++)
++```
++
++Success returns the new directory's `core.o` path, alongside the complete
++`workspace.receipt.json`. This is the existing two-output pipeline
++directory contract, not the old API's single-file destination.
++
++Only Linux x86-64 ELF64 relocatable objects are admitted. A different target,
++shared output, linker, machine plan, foreign-buffer export or another observed
++producer/helper selection refuses. The ordinary hosted verifier checks
++primitive Core v8. Composite/structured inputs do not become a new native
++language profile. The unchanged compiler retains its own operation, function,
++block, byte and arena limits; hosted admission does not imply native acceptance.
++
++The wrapper retains every admitted function and call, including private and
++unreachable functions, and forms one closed workspace with no imports. Public
++scalar names come from actual Core exports/entrypoints under the existing
++one-to-128-export and scalar ABI restrictions. No filesystem import discovery,
++package resolution or automatic compiler build/repair occurs. Native workspace
++processing continues to perform its independent mandatory primitive admission.
++
++## Time, identities and output acceptance
++
++The public call records its start before lazily importing the producer. Its
++finite positive timeout is at most twenty seconds. The same absolute deadline
++covers hosted admission, framing, manifest/source checks, the sealed compiler,
++object inspection, both publications, readback and final closes. The low-level
++entry additionally caps it by its unchanged local twenty seconds. There is no
++fresh allowance after preparation. Cooperative Python deadline checks do not
++make individual Python operations asynchronously preemptible.
++
++An independent operator SHA256 binds the entire bounded manifest before its
++fields can authorize a compiler read. Existing manifest/source/image checks,
++the initial current-source read and two later full rechecks remain. The exact
++canonical source export must contain the loaded wrapper and tools namespace.
++Critical control modules and every transitively loaded Hepta/tools Python
++module must originate there and belong to the current source authority.
++These are observations in a trusted Python process, not bytecode attestation or
++protection against monkeypatching. New hepta Python code is automatically in
++the existing authority; the new test and this document are explicitly
++registered. Any source change requires a fresh official SUPPORT generation.
++
++Before publication, the original capture must bind full stdin write/hash,
++complete stdout/hash/length, empty stderr, zero exit and leader reap. The
++receipt preserves that complete original capture dictionary. The existing
++object parser checks structure, exact defined exports and imports limited to
++the unchanged `calloc`/`free` allowance. These are format/inventory checks,
++not source-to-machine semantic proof.
++
++The receipt retains the admitted operator manifest, actual symbol inventory,
++wrapper context and registered hashes for the observed loaded product sources.
++Its nested scope says hosted Core admission and workspace framing occurred.
++The old no-host-payload flag applies only to the inner native pipeline.
++
++Native rc 2 and 3 retain the original Core-refusal/capacity exception mapping.
++Timeout/capture/output-limit first causes are not replaced by later exit codes.
++On a source-wrapper failure an available original observation is retained as
++`exception.pipeline_capture`; a missing observation remains missing.
++Partial flags and retained-byte counts are never changed into complete reads.
++The old runner does not preserve raw failed stdout/stderr bodies in this
++exception interface. Capture hashes and counts are not called raw streams.
++
++## Unchanged trust and failure limits
++
++The original custody code owns both publications and withdraws its own links
++after observed failure. It does not add crash recovery, two-file atomic
++visibility, atomic conditional unlink against same-UID replacement, or a lock
++against another thread changing environment selection. The syscall-only
++compiler's no-fork assumption and original leader/process-group cleanup are not
++upgraded to all-descendant ECHILD proof.
++
++The pipeline retains its own 1 MiB manifest, 4,198,400-byte image, 8 MiB input,
++1 MiB object stdout and 64 KiB stderr caps. The old public selfhost entry retains
++its 16 KiB manifest and 1 MiB image limits. No fallback or automatic budget
++increase is added.
++
++A successful receipt is not a Lean kernel result, machine-refinement proof,
++installed-worker qualification or execution authorization. The returned object
++is not loaded or executed. Agent/MCP and installed-package interfaces are
++outside this source-only patch.
++
++## Frozen validation entries, not results
++
++The Source selector is:
++
++```text
++tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests
++```
++
++Its nine methods cover deadline-before-import and five-profile compatibility;
++closed selection and pins; actual Core framing/detachment; hosted refusals and
++framing limits; source origin/authority; original capture and object inventory
++before publication; deadline/rollback; first-cause/partial-capture preservation;
++and unchanged legacy receipts/caps.
++
++They explicitly substitute the process edge and authority lookup. Actual
++hosted Core verification, byte-only object parsing, bounded file operations and
++kernel descriptor sealing remain real. No ELF, VM, Lean, solver or native
++compiler is executed. The existing Source job explicitly selects only this
++Source class alongside the original pipeline controls.
++
++The separate Native integration entry is:
++
++```text
++tests.test_hia_complete_pipeline_source.CompletePipelineNativeTests.test_actual_cold_bound_public_object_and_complete_capture
++```
++
++It requires the existing `HEPTA_HIA_CORE_MODULE_GRAPH_COLD_REPORT` and a new
++`HEPTA_HIA_COMPLETE_PIPELINE_SOURCE_EVIDENCE` directory. Missing inputs
++fail explicitly. It calls the unchanged public builder with complete
++matching-source cold checks, builds the actual four-stage image bundle, then
++calls the public API with a separately captured manifest SHA. It preserves Core,
++workspace/context, builder outputs, original capture, object, receipt, source
++joins and terminal result. The returned object is never executed. The Source
++class selector does not select this method. The existing Native workspace step
++adds this Native class after its three unchanged original selectors and supplies
++the evidence directory; the existing always-upload step retains it.
++
++Qualifying a concrete revision requires actual execution on officially
++generated and freshly qualified matching source. Old R2 Source9, historical
++Native jobs and other producer results cannot substitute for that execution.
++
+--- /dev/null
++++ b/hepta/hia_complete_pipeline_source.py
+@@ -0,0 +1,290 @@
++"""Explicit source-export Core -> complete native workspace -> ELF object.
++
++This seam is not an Agent selector or an installed-package backend. It admits
++one primitive-v8 Core with the ordinary hosted verifier, frames one closed
++workspace and uses the existing pinned four-stage pipeline. The generated
++object is never loaded or executed. Source and manifest pins are identities,
++not proofs of compiler correctness or complete language support.
++"""
++from __future__ import annotations
++
++from hashlib import sha256
++import importlib
++import importlib.util
++import json
++import math
++import os
++from pathlib import Path
++import re
++import sys
++import time
++
++from .hia_core_module_graph_image import MAX_BYTES, WORKSPACE_SCHEMA
++from .hia_native_helpers import native_helpers_scope_active
++from .hia_producer_scope_state import COMPILER_PRODUCER, HOSTED_SCALAR_PRODUCER
++from .hia_program import SCALARS, verify_program
++from .hia_program_tools import bounded_json_wire
++from .hia_program_selfhost import IMPORTS, SelfhostBuildRejected, TARGET, _path
++from .hia_schema import SCHEMA_V8
++from .object_symbols import inspect_object_symbols
++
++PROFILE = "hepta.hia.core.complete-pipeline-source-object.v1"
++CONTEXT_SCHEMA = "hepta.hia.core.complete-pipeline-source-context.v1"
++MAX_SECONDS = 20.0
++MAX_CONTEXT_BYTES = 65536
++ROOT = Path(__file__).resolve().parents[1]
++LOADED_SOURCE_PATHS = (
++    "hepta/hia_core_api.py",
++    "hepta/hia_complete_pipeline_source.py",
++    "hepta/hia_program.py",
++    "hepta/hia_program_tools.py",
++    "hepta/hia_program_selfhost.py",
++    "hepta/hia_native_helpers.py",
++    "hepta/hia_producer_scope_state.py",
++    "hepta/object_symbols.py",
++    "hepta/artifact_publication.py",
++    "tools/compile_hia_core_workspace.py",
++    "tools/build_hia_core_workspace_pipeline.py",
++    "tools/hia_selfhost_contract.py",
++)
++_CONTEXT_FIELDS = frozenset({
++    "schema", "profile", "target", "source_root", "core_schema",
++    "verified_input_sha256", "canonical_core_sha256", "canonical_core_bytes",
++    "workspace_sha256", "workspace_bytes", "function_count", "exports",
++    "loaded_source_paths",
++})
++
++
++def _reject(code, message):
++    raise SelfhostBuildRejected(code, message)
++
++
++def _digest(value):
++    return type(value) is str and re.fullmatch(r"[0-9a-f]{64}", value) is not None
++
++
++def _remaining(deadline):
++    if type(deadline) not in (int, float) or not math.isfinite(deadline):
++        _reject("E_HIA_SELFHOST_BUDGET", "a finite absolute pipeline deadline is required")
++    left = deadline - time.monotonic()
++    if left <= 0:
++        _reject("E_HIA_SELFHOST_TIMEOUT", "the source wrapper exhausted its original deadline")
++    return left
++
++
++def _unselected():
++    """Conservative presence check, not a lock against concurrent selection."""
++    if (native_helpers_scope_active()
++            or COMPILER_PRODUCER.get() is not None
++            or HOSTED_SCALAR_PRODUCER.get() is not None
++            or any(key.startswith("HEPTA_HIA_") and key.endswith("_MANIFEST")
++                   for key in os.environ)):
++        _reject("E_HIA_SELFHOST_PROFILE", "complete source pipeline cannot inherit another producer")
++    # A selected producer must already have imported its defining module.
++    # Inspect these ContextVars without importing another producer or image.
++    for name in ("hia_typed_workspace_producer", "hia_resource_workspace_producer",
++                 "hia_compiler_owned_source_producer"):
++        module = sys.modules.get("hepta." + name)
++        if module is not None:
++            active = getattr(module, "_ACTIVE", None)
++            if active is None or active.get() is not None:
++                _reject("E_HIA_SELFHOST_PROFILE", "complete source pipeline requires exclusive selection")
++
++
++def _source_root(value):
++    root = _path(value)
++    if root != ROOT or root.resolve(strict=True) != root:
++        _reject("E_HIA_SELFHOST_SOURCE", "source_root must be this exact nonsymlink source export")
++    return root
++
++
++def _loaded_source_binding(root, sources=None):
++    """Bind loaded module origins to the same complete source export."""
++    root = _source_root(root)
++    observed = set()
++    # Also check transitively loaded product modules; a matching caller string
++    # or the twelve control modules alone must not accept a mixed source tree.
++    # This observes a trusted Python process, not an attestation of its bytecode.
++    for name, module in tuple(sys.modules.items()):
++        if not (name == "hepta" or name.startswith("hepta.") or name.startswith("tools.")):
++            continue
++        relative = name.replace(".", "/")
++        location = getattr(module, "__file__", None)
++        expected = (root / (relative + ".py"), root / relative / "__init__.py")
++        if (type(location) is not str or Path(location).absolute() not in expected
++                or Path(location).resolve(strict=True) != Path(location).absolute()):
++            _reject("E_HIA_SELFHOST_SOURCE", "loaded source origin differs: " + name)
++        path = Path(location).absolute().relative_to(root).as_posix()
++        if sources is not None and (path not in sources or not _digest(sources[path])):
++            _reject("E_HIA_SELFHOST_SOURCE", "loaded source is outside the registered authority: " + path)
++        observed.add(path)
++    if not set(LOADED_SOURCE_PATHS) <= observed:
++        _reject("E_HIA_SELFHOST_SOURCE", "required source-export control modules are missing")
++    builder = sys.modules["tools.build_hia_core_workspace_pipeline"]
++    contract = sys.modules["tools.hia_selfhost_contract"]
++    if builder.ROOT != root or contract.ROOT != root:
++        _reject("E_HIA_SELFHOST_SOURCE", "pipeline builder or contract uses another source root")
++    return tuple(sorted(observed))
++
++
++def _pipeline(root):
++    # tools is a namespace in the source export, not an installed fallback.
++    spec = importlib.util.find_spec("tools")
++    locations = () if spec is None or spec.submodule_search_locations is None else tuple(
++        Path(item).absolute() for item in spec.submodule_search_locations)
++    if spec is None or spec.origin is not None or set(locations) != {root / "tools"}:
++        _reject("E_HIA_SELFHOST_SOURCE", "the same source-export tools namespace is required")
++    module = importlib.import_module("tools.compile_hia_core_workspace")
++    importlib.import_module("tools.build_hia_core_workspace_pipeline")
++    _loaded_source_binding(root)
++    return module
++
++
++def _frame_core(document, root, deadline):
++    """Preserve every admitted function; move only public exports to the wrapper."""
++    _remaining(deadline)
++    _unselected()
++    checked = verify_program(document)
++    _remaining(deadline)
++    value = checked.as_dict()
++    if (checked.structured_bytes is not None or value.get("schema") != SCHEMA_V8
++            or set(value) not in ({"schema", "module", "functions"},
++                                  {"schema", "module", "functions", "exports"})):
++        _reject("E_HIA_SELFHOST_PROFILE", "only explicit primitive-v8 Core is admitted")
++    exports = sorted(checked.scalar_entrypoints)
++    functions = {function["name"]: function for function in value["functions"]}
++    if not 1 <= len(exports) <= 128:
++        _reject("E_HIA_SELFHOST_PROFILE", "one to 128 existing scalar exports are required")
++    for name in exports:
++        function = functions[name]
++        if (len(function["params"]) > 16 or len(function["returns"]) > 1
++                or any(param["type"] not in SCALARS - {"unit"} for param in function["params"])
++                or any(kind not in SCALARS for kind in function["returns"])):
++            _reject("E_HIA_SELFHOST_PROFILE", "export is outside the unchanged scalar ABI: " + name)
++    # as_dict is a detached snapshot. No caller container backs this workspace.
++    core = {key: value[key] for key in ("schema", "module", "functions")}
++    workspace = {"schema": WORKSPACE_SCHEMA, "entry": core["module"],
++                 "modules": [{"core": core, "imports": [], "exports": exports}]}
++    _unselected()
++    wire = bounded_json_wire(workspace, MAX_BYTES, ensure_ascii=False)
++    _remaining(deadline)
++    canonical = checked.canonical_bytes
++    digest = sha256(canonical).hexdigest()
++    context = {
++        "schema": CONTEXT_SCHEMA, "profile": PROFILE, "target": TARGET,
++        "source_root": str(root), "core_schema": SCHEMA_V8,
++        "verified_input_sha256": digest, "canonical_core_sha256": digest,
++        "canonical_core_bytes": len(canonical),
++        "workspace_sha256": sha256(wire).hexdigest(), "workspace_bytes": len(wire),
++        "function_count": len(core["functions"]), "exports": exports,
++        "loaded_source_paths": list(LOADED_SOURCE_PATHS),
++    }
++    raw = bounded_json_wire(context, MAX_CONTEXT_BYTES)
++    _remaining(deadline)
++    return wire, raw
++
++
++def _pairs(items):
++    value = {}
++    for key, item in items:
++        if key in value:
++            _reject("E_HIA_SELFHOST_PROFILE", "duplicate source wrapper context field")
++        value[key] = item
++    return value
++
++
++def _admit_context(raw, wire, sources, deadline):
++    """Check internal receipt metadata, never accept it as Core authority.
++
++    Only the public wrapper constructs this context from its actual admission.
++    The native pipeline independently admits the complete workspace. Calling a
++    private Python helper is not an alternative public proof/admission route.
++    """
++    _remaining(deadline)
++    if type(raw) is not bytes or not 0 < len(raw) <= MAX_CONTEXT_BYTES:
++        _reject("E_HIA_SELFHOST_PROFILE", "a bounded immutable wrapper context is required")
++    value = json.loads(raw, object_pairs_hook=_pairs)
++    if type(value) is not dict or set(value) != _CONTEXT_FIELDS:
++        _reject("E_HIA_SELFHOST_PROFILE", "closed source wrapper context required")
++    fixed = {"schema": CONTEXT_SCHEMA, "profile": PROFILE, "target": TARGET,
++             "core_schema": SCHEMA_V8, "loaded_source_paths": list(LOADED_SOURCE_PATHS)}
++    if any(type(value[key]) is not type(item) or value[key] != item
++           for key, item in fixed.items()):
++        _reject("E_HIA_SELFHOST_PROFILE", "source wrapper profile or loaded-source inventory differs")
++    exports = value["exports"]
++    if (type(value["source_root"]) is not str
++            or type(exports) is not list or not 1 <= len(exports) <= 128
++            or any(type(name) is not str
++                   or re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]{0,127}", name) is None
++                   for name in exports)
++            or len(exports) != len(set(exports)) or exports != sorted(exports)
++            or type(value["function_count"]) is not int
++            or not len(exports) <= value["function_count"] <= 1024
++            or type(value["canonical_core_bytes"]) is not int
++            or not 0 < value["canonical_core_bytes"] <= MAX_BYTES
++            or type(value["workspace_bytes"]) is not int or value["workspace_bytes"] != len(wire)
++            or value["workspace_sha256"] != sha256(wire).hexdigest()
++            or not _digest(value["canonical_core_sha256"])
++            or value["verified_input_sha256"] != value["canonical_core_sha256"]):
++        _reject("E_HIA_SELFHOST_PROFILE", "source wrapper input binding differs")
++    _unselected()
++    if (type(sources) is not dict or not set(LOADED_SOURCE_PATHS) <= sources.keys()
++            or any(not _digest(sources[path]) for path in LOADED_SOURCE_PATHS)):
++        _reject("E_HIA_SELFHOST_SOURCE", "registered wrapper and complete pipeline sources are required")
++    _loaded_source_binding(value["source_root"], sources)
++    if bounded_json_wire(value, MAX_CONTEXT_BYTES) != raw:
++        _reject("E_HIA_SELFHOST_PROFILE", "source wrapper context must be canonical")
++    _remaining(deadline)
++    return value
++
++
++def _inspect_capture_and_object(wire, data, capture, context, deadline):
++    """Bind actual completed capture and exact object symbols before publication."""
++    _remaining(deadline)
++    expected = {
++        "returncode": 0, "stdin_bytes": len(wire), "stdin_written_bytes": len(wire),
++        "stdin_sha256": sha256(wire).hexdigest(),
++        "stdout_bytes": len(data), "stdout_sha256": sha256(data).hexdigest(),
++        "stderr_bytes": 0, "stderr_sha256": sha256(b"").hexdigest(),
++        "stdout_complete": True, "stderr_complete": True, "leader_reaped": True,
++        "execution": "sealed-memfd-exec", "runtime_executable_dependencies": [],
++    }
++    if (type(capture) is not dict
++            or any(type(capture.get(key)) is not type(value) or capture.get(key) != value
++                   for key, value in expected.items())
++            or type(capture.get("wall_seconds")) not in (int, float)
++            or not math.isfinite(capture["wall_seconds"]) or capture["wall_seconds"] < 0):
++        _reject("E_HIA_SELFHOST_CAPTURE", "original complete native capture does not bind this object")
++    symbols = inspect_object_symbols(data, "ELF64", 62)
++    if (symbols["defined"] != frozenset(context["exports"])
++            or not symbols["undefined"] <= IMPORTS):
++        _reject("E_HIA_SELFHOST_OBJECT", "complete pipeline object imports or exports differ")
++    _remaining(deadline)
++    return {key: sorted(value) for key, value in symbols.items()}
++
++
++def _build_core_pipeline_object(document, output_directory, *, source_root, manifest,
++                                manifest_sha256, deadline, target, kind, linker,
++                                machine_plan, foreign_buffer_exports):
++    """The public API supplies the deadline before importing this module."""
++    if (type(target) is not str or target != TARGET or type(kind) is not str or kind != "object"
++            or linker is not None or machine_plan is not None
++            or type(foreign_buffer_exports) not in (tuple, list) or foreign_buffer_exports):
++        _reject("E_HIA_SELFHOST_PROFILE", "source pipeline emits only canonical x86-64 ELF objects")
++    if not _digest(manifest_sha256) or manifest is None:
++        _reject("E_HIA_SELFHOST_PIN", "an independent lowercase operator manifest SHA256 is required")
++    if _remaining(deadline) > MAX_SECONDS:
++        _reject("E_HIA_SELFHOST_BUDGET", "source pipeline cannot extend its original twenty seconds")
++    _unselected()
++    root = _source_root(source_root)
++    pipeline = _pipeline(root)
++    _remaining(deadline)
++    wire, context = _frame_core(document, root, deadline)
++    _unselected()
++    _loaded_source_binding(root)
++    _remaining(deadline)
++    # The existing two-file directory transaction owns validation, publication,
++    # final closes and failure withdrawal under this same absolute deadline.
++    return pipeline.compile_pipeline(
++        wire, manifest, output_directory, _deadline=deadline,
++        _manifest_sha256=manifest_sha256, _source_context=context)
+--- a/hepta/hia_core_api.py
++++ b/hepta/hia_core_api.py
+@@ -210,3 +210,30 @@
+     return build_program_machine(verify_core(program), output, kind=kind,
+                                  linker="ld" if linker is None else linker,
+                                  **options)
++
++
++
++def build_core_pipeline_object(program, output_directory, *, source_root, manifest,
++                               manifest_sha256, timeout_seconds=20,
++                               target="x86_64-unknown-linux-gnu", kind="object",
++                               linker=None, machine_plan=None, foreign_buffer_exports=()):
++    """Explicit source-export primitive-v8 object build, separate from five profiles.
++
++    output_directory must be new; success retains core.o and the complete
++    workspace.receipt.json. This does not add a CLI/Agent/installed backend or
++    execute the generated object. The operator pins an existing complete
++    pipeline build.json; this call never builds or repairs a compiler.
++    """
++    import time
++    started = time.monotonic()
++    import math
++    if (type(timeout_seconds) not in (int, float) or not 0 < timeout_seconds <= 20
++            or not math.isfinite(timeout_seconds)):
++        raise ValueError("complete pipeline timeout must be finite and in (0,20] seconds")
++    deadline = started + timeout_seconds
++    # Import time is charged to the same public-call deadline.
++    from .hia_complete_pipeline_source import _build_core_pipeline_object
++    return _build_core_pipeline_object(
++        program, output_directory, source_root=source_root, manifest=manifest,
++        manifest_sha256=manifest_sha256, deadline=deadline, target=target, kind=kind,
++        linker=linker, machine_plan=machine_plan, foreign_buffer_exports=foreign_buffer_exports)
+--- /dev/null
++++ b/tests/test_hia_complete_pipeline_source.py
+@@ -0,0 +1,650 @@
++"""Source controls for the explicit complete-pipeline source export.
++
++All process edges are controlled observations; data-only ELF buffers are never
++executed. These tests exercise actual hosted Core admission, framing, object
++structure/symbol parsing, bounded file custody and publication. They do not
++establish native compiler correctness, a successful native build or MCP access.
++"""
++from contextlib import ExitStack
++import builtins
++import copy
++from hashlib import sha256
++import json
++import os
++from pathlib import Path
++import struct
++import sys
++import tempfile
++import time
++from types import SimpleNamespace
++import unittest
++from unittest.mock import patch
++
++from hepta import hia_core_api as api
++from hepta import hia_complete_pipeline_source as source
++from hepta import hia_program_selfhost as custody
++from hepta import artifact_publication as publication
++from hepta.hia_core_module_graph_native import CoreModuleRejected
++from hepta.hia_machine_elf import _reference_write_elf_object
++from hepta.hia_program import VerifiedProgram, verify_program
++from hepta.hia_schema import SCHEMA_V8
++from tools import compile_hia_core_workspace as pipeline
++from tools import build_hia_core_workspace_pipeline as builder
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def _parameter(name):
++    return {"name": name, "type": "u32"}
++
++
++def _function(name, parameter, operations, result):
++    params = [] if parameter is None else [_parameter(parameter)]
++    return {"name": name, "params": copy.deepcopy(params), "returns": ["u32"],
++            "effects": [], "entry": "entry",
++            "blocks": [{"id": "entry", "params": params, "ops": operations,
++                        "term": {"op": "ret", "values": [result]}}]}
++
++
++def _program():
++    return {
++        "schema": SCHEMA_V8, "module": "source_export_unit", "exports": ["main"],
++        "functions": [
++            _function("main", "input_word", [
++                {"op": "call", "args": ["input_word"], "out": [_parameter("answer")],
++                 "attrs": {"function": "helper"}}], "answer"),
++            _function("helper", "word", [
++                {"op": "const", "args": [], "out": [_parameter("one")],
++                 "attrs": {"value": 1}},
++                {"op": "int.add.wrap", "args": ["word", "one"],
++                 "out": [_parameter("next_word")], "attrs": {}}], "next_word"),
++            _function("unused_private", None, [
++                {"op": "const", "args": [], "out": [_parameter("nine")],
++                 "attrs": {"value": 9}}], "nine"),
++        ],
++    }
++
++
++def _object(export="main", imported=None):
++    # This is a relocatable data fixture, not native generation or execution.
++    text = b"\xc3" if imported is None else b"\xe8\0\0\0\0\xc3"
++    relocations = [] if imported is None else [
++        {"offset": 1, "symbol": imported, "type": 4, "addend": -4}]
++    return _reference_write_elf_object(
++        text, [{"name": export, "offset": 0, "size": len(text), "global": True}],
++        relocations)
++
++
++def _capture(wire, obj):
++    # Explicit controlled process observation, never labelled an actual run.
++    return {
++        "returncode": 0, "wall_seconds": 0.125,
++        "stdin_bytes": len(wire), "stdin_written_bytes": len(wire),
++        "stdin_sha256": sha256(wire).hexdigest(),
++        "stdout_bytes": len(obj), "stdout_sha256": sha256(obj).hexdigest(),
++        "stderr_bytes": 0, "stderr_sha256": sha256(b"").hexdigest(),
++        "stdout_complete": True, "stderr_complete": True, "leader_reaped": True,
++        "execution": "sealed-memfd-exec", "runtime_executable_dependencies": [],
++        "source_control_observation": True,
++    }
++
++
++def _fixture(folder, *, now=100.0):
++    root = Path(folder).resolve()
++    parent = root / "out"
++    parent.mkdir(mode=0o700)
++    code = bytearray(64)
++    code[:7] = b"\x7fELF\x02\x01\x01"
++    struct.pack_into("<HH", code, 16, 2, 62)
++    code = bytes(code)
++    executable = root / "hia-workspace-compile"
++    executable.write_bytes(code)
++    executable.chmod(0o600)
++    # Only the authority lookup is controlled. Loaded product origins and
++    # their file hashes are real; the five native source rows are unit data.
++    paths = source._loaded_source_binding(ROOT)
++    sources = {path: sha256((ROOT / path).read_bytes()).hexdigest() for path in paths}
++    sources.update({path: sha256(path.encode("ascii")).hexdigest() for path in builder.SOURCES})
++    metadata = {
++        "schema": builder.SCHEMA, "status": "NATIVE_WORKSPACE_PIPELINE_BUILT",
++        "profile": builder.PROFILE, "mandatory_complete_primitive_Core_admission": True,
++        "source_manifest": sources,
++        "source_sha256": {path: sources[path] for path in builder.SOURCES},
++        "executable_path": executable.name, "executable_sha256": sha256(code).hexdigest(),
++    }
++    manifest = root / "build.json"
++    manifest.write_bytes((json.dumps(metadata, sort_keys=True) + "\n").encode())
++    manifest.chmod(0o600)
++    deadline = now + 20.0
++    wire, context = source._frame_core(_program(), ROOT, deadline)
++    return SimpleNamespace(root=root, output=parent / "result", code=code,
++                           executable=executable, sources=sources, metadata=metadata,
++                           manifest=manifest, pin=sha256(manifest.read_bytes()).hexdigest(),
++                           wire=wire, context=context, deadline=deadline, obj=_object())
++
++
++def _invoke(fixture, **changes):
++    kwargs = {"_deadline": fixture.deadline, "_manifest_sha256": fixture.pin,
++              "_source_context": fixture.context}
++    kwargs.update(changes)
++    return pipeline.compile_pipeline(fixture.wire, fixture.manifest, fixture.output, **kwargs)
++
++
++class CompletePipelineSourceTests(unittest.TestCase):
++    def setUp(self):
++        self.stack = ExitStack()
++        self.addCleanup(self.stack.close)
++        environment = {key: value for key, value in os.environ.items()
++                       if not (key.startswith("HEPTA_HIA_") and key.endswith("_MANIFEST"))}
++        self.stack.enter_context(patch.dict(os.environ, environment, clear=True))
++        self.process_guard = self.stack.enter_context(
++            patch.object(custody, "_run", side_effect=AssertionError(
++                "an unconfigured real process edge is forbidden in Source controls")))
++        source._unselected()
++
++    def test_public_deadline_precedes_lazy_import_and_five_profiles_remain(self):
++        now = [100.0]
++        original_import = builtins.__import__
++        imports = []
++
++        def delayed(name, globals=None, locals=None, fromlist=(), level=0):
++            if name == "hia_complete_pipeline_source" and level == 1:
++                imports.append(name)
++                now[0] = 106.0
++            return original_import(name, globals, locals, fromlist, level)
++
++        with patch.object(time, "monotonic", side_effect=lambda: now[0]), \
++                patch.object(builtins, "__import__", side_effect=delayed), \
++                patch.object(source, "_build_core_pipeline_object", return_value="controlled") as invoke:
++            result = api.build_core_pipeline_object(
++                _program(), "/not-created/object-dir", source_root=ROOT,
++                manifest="/not-read/build.json", manifest_sha256="a" * 64)
++        self.assertEqual(result, "controlled")
++        self.assertEqual(imports, ["hia_complete_pipeline_source"])
++        self.assertEqual(invoke.call_args.kwargs["deadline"], 120.0)
++
++        now[0] = 100.0
++
++        def too_late(name, globals=None, locals=None, fromlist=(), level=0):
++            if name == "hia_complete_pipeline_source" and level == 1:
++                now[0] = 120.0
++            return original_import(name, globals, locals, fromlist, level)
++
++        with patch.object(time, "monotonic", side_effect=lambda: now[0]), \
++                patch.object(builtins, "__import__", side_effect=too_late), \
++                patch.object(source, "_pipeline") as prepare:
++            with self.assertRaises(custody.SelfhostBuildRejected) as caught:
++                api.build_core_pipeline_object(
++                    _program(), "/not-created/object-dir", source_root=ROOT,
++                    manifest="/not-read/build.json", manifest_sha256="a" * 64)
++        self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_TIMEOUT")
++        prepare.assert_not_called()
++        expected = ("native", "selfhost", "aarch64-direct",
++                    "macos-arm64-scalar-object-hosted", "android-arm64-scalar-object-hosted")
++        self.assertEqual(api.BUILD_BACKENDS, expected)
++        profiles = api.build_profiles()
++        self.assertEqual(set(profiles), set(expected))
++        self.assertTrue(profiles["native"]["default_selected"])
++        self.assertTrue(all(row["api_entry"] == "hepta.hia_core_api.build_core"
++                            for row in profiles.values()))
++        profiles["native"]["kinds"].clear()
++        self.assertEqual(api.build_profiles()["native"]["kinds"], ["object", "shared"])
++        with self.assertRaises(ValueError):
++            api._validate_build_selection(backend=source.PROFILE)
++        workflow = (ROOT / ".github/workflows/hia-core.yml").read_text()
++        source_step = workflow.split("- name: Core source and independent reference controls", 1)[1].split("  native:", 1)[0]
++        self.assertEqual(source_step.count(
++            "'tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests'"), 1)
++        self.assertNotIn("CompletePipelineNativeTests", source_step)
++        native_step = workflow.split("- name: Native Core workspace JSON materialization and actual ABI", 1)[1].split("      - name:", 1)[0]
++        self.assertIn("tests.test_hia_core_workspace_json_native tests.test_hia_core_workspace_json_cli "
++                      "tests.test_hia_core_workspace_pipeline tests.test_hia_complete_pipeline_source.CompletePipelineNativeTests", native_step)
++        self.assertIn("HEPTA_HIA_CORE_MODULE_GRAPH_COLD_REPORT:", native_step)
++        self.assertIn("HEPTA_HIA_COMPLETE_PIPELINE_SOURCE_EVIDENCE:", native_step)
++        artifact_step = workflow.split("- name: Preserve actual cold failure and stage evidence", 1)[1]
++        self.assertIn("if: always()", artifact_step)
++        self.assertIn("${{ runner.temp }}/hia-complete-pipeline-source/", artifact_step)
++
++    def test_closed_selection_and_operator_pin_refuse_before_preparation(self):
++        base = {"source_root": ROOT, "manifest": "/not-read/build.json",
++                "manifest_sha256": "a" * 64}
++        variants = [
++            {"target": "aarch64-unknown-linux-gnu"}, {"kind": "shared"}, {"linker": "ld"},
++            {"machine_plan": {}}, {"foreign_buffer_exports": ["main"]},
++            {"foreign_buffer_exports": None}, {"manifest": None},
++            {"manifest_sha256": None}, {"manifest_sha256": "A" * 64},
++            {"manifest_sha256": "a" * 63}, {"source_root": ROOT.parent},
++        ]
++        variants.extend({"timeout_seconds": value} for value in (
++            False, 0, -1, 21, float("nan"), float("inf"), "20", 10 ** 500))
++        with patch.object(source, "_pipeline") as prepare:
++            for values in variants:
++                with self.subTest(values=repr(values)), self.assertRaises((ValueError, TypeError)):
++                    api.build_core_pipeline_object(_program(), "/not-created/result", **(base | values))
++            for selector in ("HEPTA_HIA_JSON_DECODE_MANIFEST", "HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST"):
++                with self.subTest(selector=selector), patch.dict(os.environ, {selector: ""}):
++                    with self.assertRaises(custody.SelfhostBuildRejected):
++                        api.build_core_pipeline_object(_program(), "/not-created/result", **base)
++            token = source.COMPILER_PRODUCER.set(object())
++            try:
++                with self.assertRaises(custody.SelfhostBuildRejected):
++                    api.build_core_pipeline_object(_program(), "/not-created/result", **base)
++            finally:
++                source.COMPILER_PRODUCER.reset(token)
++            with patch.object(source, "native_helpers_scope_active", return_value=True):
++                with self.assertRaises(custody.SelfhostBuildRejected):
++                    api.build_core_pipeline_object(_program(), "/not-created/result", **base)
++        prepare.assert_not_called()
++        self.process_guard.assert_not_called()
++
++    def test_actual_core_admission_preserves_closed_single_module_and_detaches(self):
++        document = _program()
++        original = copy.deepcopy(document)
++        checked = verify_program(document)
++        deadline = time.monotonic() + 20
++        wire, raw_context = source._frame_core(document, ROOT, deadline)
++        workspace = json.loads(wire)
++        context = json.loads(raw_context)
++        self.assertEqual(set(workspace), {"schema", "entry", "modules"})
++        self.assertEqual(workspace["schema"], "hepta.hia.core-workspace.v1")
++        self.assertEqual(workspace["entry"], original["module"])
++        self.assertEqual(len(workspace["modules"]), 1)
++        module = workspace["modules"][0]
++        self.assertEqual(module, {
++            "core": {key: original[key] for key in ("schema", "module", "functions")},
++            "imports": [], "exports": ["main"]})
++        self.assertEqual([fn["name"] for fn in module["core"]["functions"]],
++                         ["main", "helper", "unused_private"])
++        self.assertEqual(module["core"]["functions"][0]["blocks"][0]["ops"][0]["attrs"],
++                         {"function": "helper"})
++        self.assertEqual(context["canonical_core_sha256"], sha256(checked.canonical_bytes).hexdigest())
++        self.assertEqual(context["verified_input_sha256"], context["canonical_core_sha256"])
++        self.assertEqual(context["workspace_sha256"], sha256(wire).hexdigest())
++        self.assertEqual((context["function_count"], context["workspace_bytes"]), (3, len(wire)))
++        document["functions"][1]["blocks"][0]["ops"][0]["attrs"]["value"] = 99
++        self.assertEqual(json.loads(wire), workspace)
++        self.assertEqual(source._frame_core(checked, ROOT, deadline), (wire, raw_context))
++        self.process_guard.assert_not_called()
++
++    def test_real_core_refusals_precede_native_edge_and_framing_budget(self):
++        invalid = []
++        old = _program()
++        old["schema"] = "hepta.hia.program.v7"
++        invalid.append(old)
++        unknown = _program()
++        unknown["unknown"] = 0
++        invalid.append(unknown)
++        private = _program()
++        private["functions"][2]["blocks"][0]["term"]["values"] = ["undefined"]
++        invalid.append(private)
++        missing_call = _program()
++        missing_call["functions"][0]["blocks"][0]["ops"][0]["attrs"]["function"] = "absent"
++        invalid.append(missing_call)
++        empty = _program()
++        empty["exports"] = []
++        invalid.append(empty)
++        checked = verify_program(_program())
++        # A caller-created dual form is re-admitted, never trusted by its class.
++        invalid.append(VerifiedProgram(checked.canonical_bytes, checked.canonical_bytes))
++        for document in invalid:
++            with self.subTest(document=type(document).__name__), self.assertRaises(ValueError):
++                source._frame_core(document, ROOT, time.monotonic() + 20)
++        with patch.object(source, "MAX_BYTES", 32), self.assertRaises(ValueError):
++            source._frame_core(_program(), ROOT, time.monotonic() + 20)
++        self.process_guard.assert_not_called()
++
++    def test_manifest_origin_and_registered_source_fail_closed_before_publish(self):
++        with patch.object(time, "monotonic", return_value=100.0), \
++                tempfile.TemporaryDirectory(prefix="hia-pipeline-source-pins-") as temporary:
++            fixture = _fixture(temporary)
++            with patch.object(builder, "current_sources", return_value=fixture.sources) as current, \
++                    patch.object(custody, "_sealed_executable") as seal:
++                with self.assertRaises(custody.SelfhostBuildRejected) as caught:
++                    _invoke(fixture, _manifest_sha256="0" * 64)
++                self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_PIN")
++                current.assert_not_called()
++                seal.assert_not_called()
++                with self.assertRaises(custody.SelfhostBuildRejected):
++                    pipeline.compile_pipeline(
++                        fixture.wire, fixture.manifest, fixture.output, _deadline=120.0)
++                seal.assert_not_called()
++            bad = SimpleNamespace(__file__=str(fixture.root / "foreign.py"))
++            with patch.dict(sys.modules, {"hepta._foreign_source_control": bad}):
++                with self.assertRaises(custody.SelfhostBuildRejected):
++                    source._loaded_source_binding(ROOT)
++            valid_paths = source._loaded_source_binding(ROOT)
++            self.assertTrue(set(source.LOADED_SOURCE_PATHS) <= set(valid_paths))
++            missing = dict(fixture.sources)
++            missing.pop("hepta/hia_complete_pipeline_source.py")
++            with self.assertRaises(custody.SelfhostBuildRejected):
++                source._admit_context(fixture.context, fixture.wire, missing, 120.0)
++            value = json.loads(fixture.context)
++            value["function_count"] = False
++            malformed = (json.dumps(value, sort_keys=True, separators=(",", ":"))).encode()
++            with self.assertRaises(custody.SelfhostBuildRejected):
++                source._admit_context(malformed, fixture.wire, fixture.sources, 120.0)
++            with patch.object(builder, "ROOT", fixture.root), \
++                    self.assertRaises(custody.SelfhostBuildRejected):
++                source._loaded_source_binding(ROOT)
++            drift = dict(fixture.sources)
++            drift["hepta/hia_core_api.py"] = "0" * 64
++            with patch.object(builder, "current_sources",
++                              side_effect=[fixture.sources, drift]), \
++                    patch.object(custody, "_run", return_value=(fixture.obj, _capture(fixture.wire, fixture.obj))):
++                with self.assertRaisesRegex(ValueError, "custody changed"):
++                    _invoke(fixture)
++            self.assertFalse(fixture.output.exists())
++
++    def test_completed_capture_and_exact_object_inventory_precede_publication(self):
++        import fcntl
++        with patch.object(time, "monotonic", return_value=100.0), \
++                tempfile.TemporaryDirectory(prefix="hia-pipeline-source-success-") as temporary:
++            fixture = _fixture(temporary)
++            capture = _capture(fixture.wire, fixture.obj)
++            descriptors = []
++
++            def observed(fd, wire, timeout, cwd, *, deadline):
++                descriptors.append(fd)
++                self.assertEqual(os.pread(fd, len(fixture.code) + 1, 0), fixture.code)
++                self.assertEqual(fcntl.fcntl(fd, 1034) & 15, 15)
++                self.assertEqual((wire, timeout, deadline), (fixture.wire, 20.0, 120.0))
++                self.assertTrue(Path(cwd).is_dir())
++                return fixture.obj, capture
++
++            with patch.object(builder, "current_sources", return_value=fixture.sources), \
++                    patch.object(custody, "_run", side_effect=observed) as run:
++                result = _invoke(fixture)
++            self.assertEqual(result, fixture.output / "core.o")
++            self.assertEqual(result.read_bytes(), fixture.obj)
++            record = json.loads((fixture.output / "workspace.receipt.json").read_bytes())
++            self.assertEqual(record["capture"], capture)
++            self.assertEqual(record["operator_manifest"], fixture.metadata)
++            self.assertEqual(record["binary_inventory"], {"defined": ["main"], "undefined": []})
++            self.assertEqual(record["output_sha256"], sha256(fixture.obj).hexdigest())
++            self.assertEqual(record["source_export"]["context"], json.loads(fixture.context))
++            self.assertTrue(record["source_export"]["hosted_Core_admission_and_workspace_framing"])
++            self.assertTrue(record["source_export"]["inner_native_payload_scope_only"])
++            self.assertFalse(record["host_payload_decoder_materializer_renderer_and_semantic_checker"])
++            for flag in ("generated_object_executed", "operator_pin_is_correctness_proof",
++                         "machine_refinement_proved", "installed_worker_qualified", "Agent_MCP_integrated"):
++                self.assertFalse(record["source_export"][flag])
++            self.assertTrue(set(source.LOADED_SOURCE_PATHS) <= record["source_export"]["loaded_source_sha256"].keys())
++            self.assertEqual({path.name for path in fixture.output.iterdir()},
++                             {"core.o", "workspace.receipt.json"})
++            self.assertEqual(run.call_count, 1)
++            with self.assertRaises(OSError):
++                os.fstat(descriptors[0])
++
++        invalid = [
++            ("stdout_complete", False), ("stderr_complete", False), ("leader_reaped", False),
++            ("stdin_written_bytes", 0), ("stdout_sha256", "0" * 64),
++            ("stderr_bytes", 1), ("returncode", False), ("wall_seconds", float("nan")),
++        ]
++        for field, wrong in invalid:
++            with self.subTest(field=field), patch.object(time, "monotonic", return_value=100.0), \
++                    tempfile.TemporaryDirectory(prefix="hia-pipeline-source-capture-") as temporary:
++                fixture = _fixture(temporary)
++                observed = _capture(fixture.wire, fixture.obj)
++                observed[field] = wrong
++                with patch.object(builder, "current_sources", return_value=fixture.sources), \
++                        patch.object(custody, "_run", return_value=(fixture.obj, observed)), \
++                        patch.object(publication, "publish_verified") as publish:
++                    with self.assertRaises(custody.SelfhostBuildRejected) as caught:
++                        _invoke(fixture)
++                self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_CAPTURE")
++                self.assertIs(caught.exception.pipeline_capture, observed)
++                publish.assert_not_called()
++                self.assertFalse(fixture.output.exists())
++        for obj in (_object(export="other"), _object(imported="forbidden_external")):
++            with self.subTest(object_sha256=sha256(obj).hexdigest()), \
++                    patch.object(time, "monotonic", return_value=100.0), \
++                    tempfile.TemporaryDirectory(prefix="hia-pipeline-source-symbols-") as temporary:
++                fixture = _fixture(temporary)
++                with patch.object(builder, "current_sources", return_value=fixture.sources), \
++                        patch.object(custody, "_run", return_value=(obj, _capture(fixture.wire, obj))), \
++                        patch.object(publication, "publish_verified") as publish:
++                    with self.assertRaises(custody.SelfhostBuildRejected) as caught:
++                        _invoke(fixture)
++                self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_OBJECT")
++                publish.assert_not_called()
++                self.assertFalse(fixture.output.exists())
++        permitted = _object(imported="calloc")
++        self.assertEqual(source._inspect_capture_and_object(
++            b"unit", permitted, _capture(b"unit", permitted), {"exports": ["main"]},
++            time.monotonic() + 20)["undefined"], ["calloc"])
++
++    def test_original_deadline_and_two_output_rollback_cover_final_work(self):
++        original_publish = publication.publish_verified
++        original_inspect = source._inspect_capture_and_object
++        original_close = custody._OutputDirectory.close
++        for case in ("admission-late", "child-late", "object-inspection-late",
++                     "second-publication-error", "final-close-late"):
++            with self.subTest(case=case), tempfile.TemporaryDirectory(prefix="hia-pipeline-source-time-") as temporary:
++                now = [100.0]
++                with patch.object(time, "monotonic", side_effect=lambda: now[0]):
++                    fixture = _fixture(temporary)
++                    original = OSError("controlled second publication refusal")
++                    run_calls = []
++
++                    def current():
++                        if case == "admission-late":
++                            now[0] = 120.0
++                        return dict(fixture.sources)
++
++                    def observed(fd, wire, timeout, cwd, *, deadline):
++                        run_calls.append((timeout, deadline))
++                        if case == "child-late":
++                            now[0] = 120.0
++                        return fixture.obj, _capture(wire, fixture.obj)
++
++                    def inspect(*args):
++                        result = original_inspect(*args)
++                        if case == "object-inspection-late":
++                            now[0] = 120.0
++                        return result
++
++                    def publish(stage, destination, raw):
++                        if case == "second-publication-error" and destination.name == "workspace.receipt.json":
++                            raise original
++                        return original_publish(stage, destination, raw)
++
++                    def close(directory):
++                        original_close(directory)
++                        if case == "final-close-late" and directory.path == fixture.output.parent:
++                            now[0] = 120.0
++
++                    with patch.object(builder, "current_sources", side_effect=current), \
++                            patch.object(custody, "_run", side_effect=observed), \
++                            patch.object(source, "_inspect_capture_and_object", side_effect=inspect), \
++                            patch.object(publication, "publish_verified", side_effect=publish), \
++                            patch.object(custody._OutputDirectory, "close", new=close):
++                        with self.assertRaises((custody.SelfhostBuildRejected, OSError)) as caught:
++                            _invoke(fixture)
++                    if case == "second-publication-error":
++                        self.assertIs(caught.exception, original)
++                    else:
++                        self.assertEqual(caught.exception.code, "E_HIA_SELFHOST_TIMEOUT")
++                    self.assertFalse(fixture.output.exists())
++                    self.assertFalse(list(fixture.output.parent.glob(".hia-workspace-*")))
++                    if case == "admission-late":
++                        self.assertEqual(run_calls, [])
++                    else:
++                        self.assertEqual(run_calls, [(20.0, 120.0)])
++
++    def test_refusal_translation_preserves_original_partial_capture_and_first_cause(self):
++        cases = [
++            ("E_HIA_SELFHOST_COMPILE", 2, CoreModuleRejected),
++            ("E_HIA_SELFHOST_COMPILE", 3, OverflowError),
++            ("E_HIA_SELFHOST_COMPILE", 1, OSError),
++            ("E_HIA_SELFHOST_TIMEOUT", 2, custody.SelfhostBuildRejected),
++            ("E_HIA_SELFHOST_OUTPUT_LIMIT", 3, custody.SelfhostBuildRejected),
++        ]
++        for code, status, kind in cases:
++            with self.subTest(code=code, status=status), \
++                    patch.object(time, "monotonic", return_value=100.0), \
++                    tempfile.TemporaryDirectory(prefix="hia-pipeline-source-refusal-") as temporary:
++                fixture = _fixture(temporary)
++                observation = {
++                    "returncode": status, "stdin_bytes": len(fixture.wire),
++                    "stdin_written_bytes": len(fixture.wire) - 1,
++                    "stdout_bytes_retained": 2, "stdout_sha256": sha256(b"\x7fE").hexdigest(),
++                    "stderr_bytes_retained": 0, "stderr_sha256": sha256(b"").hexdigest(),
++                    "stdout_complete": False, "stderr_complete": False, "leader_reaped": True,
++                }
++                original = custody.SelfhostBuildRejected(code, "controlled process refusal")
++                original.capture = observation
++                before = copy.deepcopy(observation)
++                with patch.object(builder, "current_sources", return_value=fixture.sources), \
++                        patch.object(custody, "_run", side_effect=original):
++                    with self.assertRaises(kind) as caught:
++                        _invoke(fixture)
++                self.assertIs(caught.exception.pipeline_capture, observation)
++                self.assertEqual(observation, before)
++                self.assertFalse(observation["stdout_complete"])
++                self.assertNotIn("stdout_bytes", observation)
++                self.assertNotIn("stdin_sha256", observation)
++                if code == "E_HIA_SELFHOST_COMPILE":
++                    self.assertIs(caught.exception.__cause__, original)
++                else:
++                    self.assertIs(caught.exception, original)
++                self.assertFalse(fixture.output.exists())
++
++    def test_legacy_pipeline_keeps_original_receipt_caps_and_default_authority(self):
++        with patch.object(time, "monotonic", return_value=100.0), \
++                tempfile.TemporaryDirectory(prefix="hia-pipeline-source-legacy-") as temporary:
++            fixture = _fixture(temporary)
++            with patch.object(builder, "current_sources", return_value=fixture.sources), \
++                    patch.object(custody, "_run", return_value=(fixture.obj, {"returncode": 0})) as run:
++                result = pipeline.compile_pipeline(fixture.wire, fixture.manifest, fixture.output)
++            expected = {
++                "schema": "hepta.hia.core-workspace-pipeline-compilation.v1",
++                "status": "NATIVE_LINKED_CORE_COMPILED",
++                "workspace_sha256": sha256(fixture.wire).hexdigest(),
++                "output_sha256": sha256(fixture.obj).hexdigest(),
++                "manifest_sha256": fixture.pin,
++                "executable_sha256": sha256(fixture.code).hexdigest(),
++                "host_payload_decoder_materializer_renderer_and_semantic_checker": False,
++                "mandatory_native_semantic_compiler": True, "sealed_code_descriptor": True,
++                "mandatory_complete_primitive_Core_admission": True,
++                "host_filesystem_build_install_custody": True,
++                "whole_native_delivery_qualified": False, "production_activated": False,
++            }
++            raw = (fixture.output / "workspace.receipt.json").read_bytes()
++            self.assertEqual(raw, (json.dumps(expected, indent=2, sort_keys=True) + "\n").encode())
++            self.assertEqual(result.read_bytes(), fixture.obj)
++            self.assertEqual(run.call_args.kwargs["deadline"], 120.0)
++            self.assertEqual((custody.MAX_MANIFEST_BYTES, custody.MAX_EXECUTABLE_BYTES,
++                              custody.MAX_OBJECT_BYTES, builder.BUNDLE_LIMIT),
++                             (16384, 1048576, 1048576, 4198400))
++
++
++
++class CompletePipelineNativeTests(unittest.TestCase):
++    """Explicit integration entry; never included by the Source class selector."""
++
++    def test_actual_cold_bound_public_object_and_complete_capture(self):
++        cold_name = os.environ.get("HEPTA_HIA_CORE_MODULE_GRAPH_COLD_REPORT")
++        evidence_name = os.environ.get("HEPTA_HIA_COMPLETE_PIPELINE_SOURCE_EVIDENCE")
++        self.assertTrue(cold_name, "the existing same-source cold report is required; no skip/fallback")
++        self.assertTrue(evidence_name, "a new explicit evidence directory is required")
++        cold = Path(cold_name).resolve(strict=True)
++        evidence = Path(evidence_name).absolute()
++        self.assertEqual(evidence.parent.resolve(strict=True), evidence.parent)
++        self.assertFalse(evidence.exists())
++        evidence.mkdir(mode=0o700)
++        before_sources = builder.current_sources()
++        cold_raw = cold.read_bytes()
++        cold_report = json.loads(cold_raw)
++        nested_path = Path(cold_report["nested_report"])
++        nested_raw = nested_path.read_bytes()
++        nested = json.loads(nested_raw)
++        compiler = Path(nested["generations"][-1]["produced_image"])
++        compiler_raw = compiler.read_bytes()
++        for name, raw in (("cold-report.json", cold_raw), ("nested-report.json", nested_raw)):
++            (evidence / name).write_bytes(raw)
++        result = {
++            "schema": "hepta.hia.complete-pipeline-source-integration.v1",
++            "status": "STARTED", "source_manifest": before_sources,
++            "cold_report_sha256": sha256(cold_raw).hexdigest(),
++            "nested_report_sha256": sha256(nested_raw).hexdigest(),
++            "compiler_sha256": sha256(compiler_raw).hexdigest(),
++            "generated_object_executed": False, "machine_semantics_proved": False,
++            "Agent_MCP_integrated": False, "installed_worker_qualified": False,
++        }
++        result_path = evidence / "native-result.json"
++        try:
++            # This unchanged public builder requires the complete matching-source
++            # cold qualification and builds its actual images.
++            executable = builder.build(evidence / "pipeline", compiler, cold)
++            manifest = executable.parent / "build.json"
++            manifest_raw = manifest.read_bytes()
++            manifest_pin = sha256(manifest_raw).hexdigest()
++            manifest_value = json.loads(manifest_raw)
++            executable_raw = executable.read_bytes()
++            executable_pin = sha256(executable_raw).hexdigest()
++            self.assertEqual(manifest_value["source_manifest"], before_sources)
++            self.assertEqual(manifest_value["cold_report_sha256"], sha256(cold_raw).hexdigest())
++            self.assertEqual(manifest_value["image_sha256"]["compiler"], sha256(compiler_raw).hexdigest())
++            self.assertEqual(manifest_value["executable_sha256"], executable_pin)
++            checked = verify_program(_program())
++            (evidence / "core.json").write_bytes(checked.canonical_bytes)
++            expected_wire, expected_context = source._frame_core(
++                checked, ROOT, time.monotonic() + 20)
++            (evidence / "expected-workspace.json").write_bytes(expected_wire)
++            (evidence / "expected-context.json").write_bytes(expected_context)
++            started = time.monotonic()
++            image = api.build_core_pipeline_object(
++                checked, evidence / "public-output", source_root=ROOT,
++                manifest=manifest, manifest_sha256=manifest_pin)
++            elapsed = time.monotonic() - started
++            object_raw = image.read_bytes()
++            receipt_raw = (image.parent / "workspace.receipt.json").read_bytes()
++            receipt = json.loads(receipt_raw)
++            self.assertEqual(receipt["manifest_sha256"], manifest_pin)
++            self.assertEqual(receipt["operator_manifest"], manifest_value)
++            self.assertEqual(receipt["executable_sha256"], executable_pin)
++            self.assertEqual(receipt["source_export"]["context"], json.loads(expected_context))
++            self.assertEqual(receipt["workspace_sha256"], sha256(expected_wire).hexdigest())
++            self.assertEqual(receipt["output_sha256"], sha256(object_raw).hexdigest())
++            self.assertEqual(receipt["binary_inventory"], {"defined": ["main"], "undefined": []})
++            capture = receipt["capture"]
++            self.assertEqual(type(capture["returncode"]), int)
++            self.assertEqual(capture["returncode"], 0)
++            self.assertEqual(capture["stdin_sha256"], sha256(expected_wire).hexdigest())
++            self.assertEqual(capture["stdout_sha256"], sha256(object_raw).hexdigest())
++            self.assertEqual((capture["stdin_written_bytes"], capture["stdout_bytes"],
++                              capture["stderr_bytes"]),
++                             (len(expected_wire), len(object_raw), 0))
++            self.assertTrue(all(capture[field] is True for field in (
++                "stdout_complete", "stderr_complete", "leader_reaped")))
++            self.assertEqual(capture["execution"], "sealed-memfd-exec")
++            self.assertEqual(capture["runtime_executable_dependencies"], [])
++            self.assertNotIn("source_control_observation", capture)
++            self.assertEqual(manifest.read_bytes(), manifest_raw)
++            self.assertEqual(executable.read_bytes(), executable_raw)
++            self.assertEqual(cold.read_bytes(), cold_raw)
++            self.assertEqual(nested_path.read_bytes(), nested_raw)
++            self.assertEqual(compiler.read_bytes(), compiler_raw)
++            self.assertEqual(builder.current_sources(), before_sources)
++            result.update(status="ACTUAL_PUBLIC_OBJECT_AND_CAPTURE_PASS",
++                          public_call_wall_seconds=elapsed,
++                          manifest_sha256=manifest_pin,
++                          executable_sha256=executable_pin,
++                          object_sha256=sha256(object_raw).hexdigest(),
++                          receipt_sha256=sha256(receipt_raw).hexdigest(),
++                          capture=capture)
++            result_path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
++        except BaseException as error:
++            result.update(status="FAILURE", error_type=type(error).__name__, error=str(error))
++            observation = getattr(error, "pipeline_capture", None)
++            if observation is not None:
++                result["original_pipeline_capture"] = observation
++            try:
++                result_path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
++            except BaseException as preserve_error:
++                error.add_note("integration result preservation failed: " + str(preserve_error))
++            raise
++
++if __name__ == "__main__":
++    unittest.main()
++
+--- a/tools/compile_hia_core_workspace.py
++++ b/tools/compile_hia_core_workspace.py
+@@ -57,7 +57,8 @@
+     return image
+ 
+ 
+-def compile_pipeline(wire,manifest_path,output):
++def compile_pipeline(wire,manifest_path,output,*,_deadline=None,
++                     _manifest_sha256=None,_source_context=None):
+     """Host custody for one trusted local pipeline, not an untrusted sandbox."""
+     import time
+     deadline=time.monotonic()+20
+@@ -66,8 +67,19 @@
+     from hepta.hia_core_module_graph_native import CoreModuleRejected
+     from hepta.hia_json_preflight_native import _unique_manifest_pairs
+     from hepta.hia_program_selfhost import (
+-        SelfhostBuildRejected,_path,_read,_OutputDirectory,_sealed_executable,_run)
++        SelfhostBuildRejected,_path,_read,_OutputDirectory,_sealed_executable,_run,_digest)
+     from hepta.artifact_publication import publish_verified,verify_published,withdraw_own_link
++    source_helpers=None;source_context=None;capture=None;symbols=None
++    selected=(_deadline is not None,_manifest_sha256 is not None,_source_context is not None)
++    if any(selected):
++        import math
++        if (not all(selected) or type(_deadline) not in (int,float)
++                or not math.isfinite(_deadline) or not _digest(_manifest_sha256)):
++            raise SelfhostBuildRejected('E_HIA_SELFHOST_PIN',
++                'the source wrapper requires its complete independent pin and finite deadline')
++        # Even a private caller cannot extend the original local twenty seconds.
++        deadline=min(deadline,_deadline)
++        from hepta import hia_complete_pipeline_source as source_helpers
+ 
+     def remaining():
+         budget=deadline-time.monotonic()
+@@ -81,6 +93,10 @@
+         # Do not inherit a new execution authority through the shared helper.
+         if os.environ.get('HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST'):
+             raise ValueError('native workspace pipeline does not select a publication owner')
++        if source_helpers is not None:
++            source_helpers._unselected()
++            if source_context is not None:
++                source_helpers._loaded_source_binding(source_context['source_root'],sources)
+ 
+     if platform.system()!='Linux' or platform.machine()!='x86_64':
+         raise ValueError('native workspace pipeline requires Linux x86-64')
+@@ -92,6 +108,9 @@
+     manifest=_read(manifest_path,1<<20)
+     manifest_raw=manifest.raw
+     remaining()
++    if _manifest_sha256 is not None and sha256(manifest_raw).hexdigest()!=_manifest_sha256:
++        raise SelfhostBuildRejected('E_HIA_SELFHOST_PIN',
++            'complete pipeline manifest differs from the independent operator SHA256')
+     metadata=json.loads(manifest_raw,object_pairs_hook=_unique_manifest_pairs);sources=current_sources()
+     remaining()
+     if (type(metadata) is not dict or metadata.get('schema')!=SCHEMA
+@@ -101,6 +120,8 @@
+             or metadata.get('source_sha256')!={name:sources.get(name) for name in SOURCES}
+             or metadata.get('executable_path')!='hia-workspace-compile'):
+         raise ValueError('native workspace pipeline source identity mismatch')
++    if source_helpers is not None:
++        source_context=source_helpers._admit_context(_source_context,wire,sources,deadline)
+     executable=_read(manifest_path.parent/'hia-workspace-compile',BUNDLE_LIMIT)
+     code=executable.raw
+     remaining()
+@@ -153,6 +174,9 @@
+         remaining()
+         if not 64<=len(obj)<=1<<20 or obj[:7]!=b'\x7fELF\x02\x01\x01' or struct.unpack_from('<HH',obj,16)!=(1,62):
+             raise ValueError('native workspace pipeline did not return an ELF object')
++        if source_helpers is not None:
++            symbols=source_helpers._inspect_capture_and_object(
++                wire,obj,capture,source_context,deadline)
+         check_inputs()
+         parent.check()
+         receipt={'schema':'hepta.hia.core-workspace-pipeline-compilation.v1','status':'NATIVE_LINKED_CORE_COMPILED',
+@@ -162,7 +186,21 @@
+             'mandatory_native_semantic_compiler':True,'sealed_code_descriptor':True,
+             'mandatory_complete_primitive_Core_admission':True,
+             'host_filesystem_build_install_custody':True,'whole_native_delivery_qualified':False,'production_activated':False}
+-        payloads=(('core.o',obj),('workspace.receipt.json',(json.dumps(receipt,indent=2,sort_keys=True)+'\n').encode('utf-8')))
++        if source_context is not None:
++            # Preserve the actual _run observation; never manufacture complete
++            # stream, exit or cleanup flags from an object header or hash.
++            receipt['capture']=capture
++            receipt['operator_manifest']=metadata
++            receipt['binary_inventory']=symbols
++            receipt['source_export']={
++                'context':source_context,
++                'loaded_source_sha256':{name:sources[name] for name in
++                    source_helpers._loaded_source_binding(source_context['source_root'],sources)},
++                'hosted_Core_admission_and_workspace_framing':True,
++                'inner_native_payload_scope_only':True,'source_export_only':True,'object_only':True,
++                'generated_object_executed':False,'operator_pin_is_correctness_proof':False,
++                'machine_refinement_proved':False,'installed_worker_qualified':False,'Agent_MCP_integrated':False}
++        payloads=(('core.o',obj),('workspace.receipt.json',(json.dumps(receipt,indent=2,sort_keys=True,allow_nan=False)+'\n').encode('utf-8')))
+         for name,raw in payloads:
+             remaining()
+             stage=folder/name
+@@ -201,6 +239,16 @@
+         remaining()
+     except BaseException as error:
+         failure=error
++        if source_helpers is not None:
++            # Preserve the first failing _run receipt through the existing
++            # rc2/rc3 exception translation. A missing observation stays absent.
++            observed=capture
++            if observed is None:
++                observed=getattr(error,'capture',None)
++            if observed is None and error.__cause__ is not None:
++                observed=getattr(error.__cause__,'capture',None)
++            if type(observed) is dict:
++                error.pipeline_capture=observed
+         rollback_parent=parent;rollback_directory=directory
+         if created is not None:
+             # A failure after successful final close must not leave a success
+--- a/tools/hia_selfhost_contract.py
++++ b/tools/hia_selfhost_contract.py
+@@ -823,6 +823,8 @@
+     'examples/hia_bootstrap/core_module_graph.hepta',
+     'tools/build_hia_core_module_graph.py',
+     'tools/compile_hia_core_workspace.py',
++    'docs/HIA_COMPLETE_PIPELINE_SOURCE_OBJECT_V1.md',
++    'tests/test_hia_complete_pipeline_source.py',
+     'tests/test_hia_core_module_graph_native.py',
+     'docs/HIA_CORE_MODULE_GRAPH.md',
+     'tools/qualify_hia_composite_bulk.py',
+--- a/tools/hia_selfhost_child.py
++++ b/tools/hia_selfhost_child.py
+@@ -13,16 +13,43 @@
+ import json
+ import mmap
+ import os
+-from pathlib import Path
+ import resource
+ import sys
+ import time
+ 
+ MAX_BYTES = 1 << 20
+ 
+ 
++def _io_path(value):
++    # The private caller resolves its four paths before writing the request.
++    # Use those exact ordinary POSIX strings without importing pathlib. Every
++    # other shape retains Path's type checks and lexical path normalization.
++    if (os.name == "posix" and type(value) is str and value.startswith("/")
++            and all(part and part != "." for part in value.split("/")[1:])):
++        return value
++    from pathlib import Path
++    return Path(value)
++
++
++def _read_text(path):
++    with open(_io_path(path), "r") as stream:
++        return stream.read()
++
++
++def _read_bytes(path):
++    with open(_io_path(path), "rb") as stream:
++        return stream.read()
++
++
++def _write_bytes(path, data):
++    path = _io_path(path)
++    view = memoryview(data)
++    with open(path, "wb") as stream:
++        return stream.write(view)
++
++
+ def main():
+-    request = json.loads(Path(sys.argv[1]).read_text())
++    request = json.loads(_read_text(sys.argv[1]))
+     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+     # Linux may still invoke a piped system crash handler with RLIMIT_CORE=0.
+     # Deliberate UD2 witnesses must remain real SIGILL failures without spawning
+@@ -37,8 +64,8 @@
+     resource.setrlimit(resource.RLIMIT_STACK, (8 << 20, 8 << 20))
+     resource.setrlimit(resource.RLIMIT_FSIZE, (16 << 20, 16 << 20))
+     resource.setrlimit(resource.RLIMIT_NOFILE, (32, 32))
+-    image = Path(request["image"]).read_bytes()
+-    source = Path(request["source"]).read_bytes()
++    image = _read_bytes(request["image"])
++    source = _read_bytes(request["source"])
+     assert sha256(image).hexdigest() == request["image_sha256"]
+     assert sha256(source).hexdigest() == request["source_sha256"]
+     assert 0 < len(image) <= 4 * MAX_BYTES and len(source) <= MAX_BYTES
+@@ -101,7 +128,7 @@
+     if request.get("observe_trap_writes", False):
+         shared_output.flush()
+     else:
+-        Path(request["output"]).write_bytes(output_bytes)
++        _write_bytes(request["output"], output_bytes)
+     fields = {str(i): int.from_bytes(workspace_bytes[i:i + 8], "little")
+               for i in (0, 8, 16, 24, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 224, 248, 1024)
+               if workspace_size >= i + 8}
+--- a/tests/test_hia_selfhost.py
++++ b/tests/test_hia_selfhost.py
+@@ -1035,6 +1035,153 @@
+         self.assertFalse(result["all_input_correctness_or_performance_proved"])
+ 
+ 
++
++class DisposableChildIoSourceTests(unittest.TestCase):
++    """Exercise the real child's file helpers without executing its native main."""
++    @classmethod
++    def setUpClass(cls):
++        import types
++        path = Path(__file__).resolve().parents[1] / "tools/hia_selfhost_child.py"
++        cls.child = types.ModuleType("_hia_disposable_child_io_source_control")
++        cls.child.__file__ = str(path)
++        exec(compile(path.read_bytes(), str(path), "exec"), cls.child.__dict__)
++
++    @staticmethod
++    def observed(call):
++        try:
++            return ("returned", call())
++        except Exception as error:
++            return ("raised", type(error), str(error),
++                    getattr(error, "errno", None), getattr(error, "filename", None))
++
++    def test_private_request_paths_keep_exact_bytes_without_pathlib_import(self):
++        import builtins
++        import os
++        from unittest.mock import patch
++        with tempfile.TemporaryDirectory() as temporary:
++            root = Path(temporary).resolve()
++            request_path = root / "request.json"
++            image, source, output = root / "image-λ.bin", root / "source.bin", root / "output.bin"
++            image_bytes, source_bytes = b"\x00\xff\r\nimage", b"\x80source\x00\r\n"
++            image.write_bytes(image_bytes); source.write_bytes(source_bytes)
++            output.write_bytes(b"old bytes must be truncated")
++            output.chmod(0o640)
++            request = {"format": "linked-selfhost", "image": str(image),
++                       "image_sha256": sha256(image_bytes).hexdigest(),
++                       "source": str(source), "source_sha256": sha256(source_bytes).hexdigest(),
++                       "output": str(output), "capacity": 8, "workspace_size": 0,
++                       "workspace_fill": 0}
++            raw = json.dumps(request, sort_keys=True) + "\n"
++            request_path.write_text(raw)
++            real_import = builtins.__import__
++            def importing(name, *args, **kwargs):
++                if name == "pathlib":
++                    raise AssertionError("resolved private paths imported pathlib")
++                return real_import(name, *args, **kwargs)
++            with patch.object(builtins, "__import__", side_effect=importing):
++                # No child main, executable mapping, process launch, or limit change.
++                text = self.child._read_text(str(request_path))
++                self.assertEqual(text, raw)
++                self.assertEqual(json.loads(text), request)
++                self.assertEqual(self.child._read_bytes(request["image"]), image_bytes)
++                self.assertEqual(self.child._read_bytes(request["source"]), source_bytes)
++                self.assertEqual(self.child._write_bytes(request["output"], b"\x00\xffnew"), 5)
++            self.assertEqual(output.read_bytes(), b"\x00\xffnew")
++            self.assertEqual(os.stat(output).st_mode & 0o777, 0o640)
++
++    def test_path_normalization_and_pathlike_inputs_keep_original_behavior(self):
++        import os
++        class Text(str):
++            pass
++        class PathLike:
++            def __init__(self, path):
++                self.path = path
++            def __fspath__(self):
++                return self.path
++        with tempfile.TemporaryDirectory() as temporary:
++            root = Path(temporary).resolve()
++            (root / "sub").mkdir()
++            target = root / "data.bin"
++            raw = b"\xff\x00path bytes"
++            target.write_bytes(raw)
++            values = (str(target), str(root) + "//data.bin",
++                      str(root) + "/./data.bin", str(root) + "/sub/../data.bin",
++                      str(target) + "/", str(target) + "/.",
++                      target, Text(str(target)), PathLike(str(target)))
++            for value in values:
++                with self.subTest(value=repr(value)):
++                    self.assertEqual(os.fspath(self.child._io_path(value)), str(Path(value)))
++                    self.assertEqual(self.observed(lambda: self.child._read_bytes(value)),
++                                     self.observed(lambda: Path(value).read_bytes()))
++                    target.write_bytes(raw)
++                    expected = self.observed(lambda: Path(value).write_bytes(b"replacement"))
++                    expected_bytes, expected_mode = target.read_bytes(), target.stat().st_mode
++                    target.write_bytes(raw)
++                    actual = self.observed(lambda: self.child._write_bytes(value, b"replacement"))
++                    self.assertEqual(actual, expected)
++                    self.assertEqual((target.read_bytes(), target.stat().st_mode),
++                                     (expected_bytes, expected_mode))
++
++    def test_invalid_path_types_are_rejected_before_opening_file_descriptors(self):
++        from unittest.mock import patch
++        class BadPathLike:
++            def __fspath__(self):
++                return 7
++        values = (None, True, 0, 7, 1.5, b"bytes-path", [], {}, BadPathLike())
++        for value in values:
++            with self.subTest(value=repr(value)):
++                expected_read = self.observed(lambda: Path(value).read_bytes())
++                expected_write = self.observed(lambda: Path(value).write_bytes(b"data"))
++                with patch("builtins.open", side_effect=AssertionError("invalid path reached open")):
++                    self.assertEqual(self.observed(lambda: self.child._read_bytes(value)),
++                                     expected_read)
++                    self.assertEqual(self.observed(lambda: self.child._write_bytes(value, b"data")),
++                                     expected_write)
++
++    def test_text_newlines_and_io_failures_match_path_methods(self):
++        with tempfile.TemporaryDirectory() as temporary:
++            root = Path(temporary).resolve()
++            data = root / "text.json"
++            for raw in (b'{"value":"line\\ntext"}\r\n', "λ\r\ntext\rline\n".encode(),
++                        b"\xffinvalid UTF-8", b'{"invalid":}\n'):
++                with self.subTest(raw=raw):
++                    data.write_bytes(raw)
++                    self.assertEqual(self.observed(lambda: self.child._read_text(str(data))),
++                                     self.observed(lambda: data.read_text()))
++                    self.assertEqual(self.observed(lambda: json.loads(self.child._read_text(str(data)))),
++                                     self.observed(lambda: json.loads(data.read_text())))
++            for value in ("", root, str(root / "missing"), str(data / "child"), str(data) + "\x00"):
++                with self.subTest(path=repr(value)):
++                    self.assertEqual(self.observed(lambda: self.child._read_bytes(value)),
++                                     self.observed(lambda: Path(value).read_bytes()))
++
++    def test_write_payload_validation_modes_and_failure_order_match_path(self):
++        with tempfile.TemporaryDirectory() as temporary:
++            root = Path(temporary).resolve()
++            target = root / "existing.bin"
++            for data in (b"", b"\x00\xff", bytearray(b"bytes"), memoryview(b"view"),
++                         "not binary", None, [1, 2]):
++                with self.subTest(data=repr(data)):
++                    target.write_bytes(b"retained preimage")
++                    target.chmod(0o640)
++                    expected = self.observed(lambda: target.write_bytes(data))
++                    expected_bytes, expected_mode = target.read_bytes(), target.stat().st_mode
++                    target.write_bytes(b"retained preimage")
++                    actual = self.observed(lambda: self.child._write_bytes(str(target), data))
++                    self.assertEqual(actual, expected)
++                    self.assertEqual((target.read_bytes(), target.stat().st_mode),
++                                     (expected_bytes, expected_mode))
++            for value in (None, str(root / "missing" / "file"), root):
++                # Invalid data must retain Path's ordering relative to path conversion/open.
++                self.assertEqual(self.observed(lambda: self.child._write_bytes(value, None)),
++                                 self.observed(lambda: Path(value).write_bytes(None)))
++            baseline, actual = root / "baseline-new", root / "actual-new"
++            self.assertEqual(baseline.write_bytes(b"created"),
++                             self.child._write_bytes(str(actual), b"created"))
++            self.assertEqual((actual.read_bytes(), actual.stat().st_mode),
++                             (baseline.read_bytes(), baseline.stat().st_mode))
++
++
+ @unittest.skipUnless(NATIVE, "Linux x86-64 and GNU ld seed linker required")
+ class SelfhostNativeTests(unittest.TestCase):
+     @classmethod

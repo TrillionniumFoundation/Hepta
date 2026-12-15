@@ -1,0 +1,155 @@
+{
+  "schema": "hia.audit.combined-observer-frame-archive-root-composition.v1",
+  "status": "STATIC_COMPOSITION_VERIFIED_SOURCE24_SEPARATE",
+  "base": {
+    "commit": "5be8e3072c78153abc8f4177ad27455a3e435e57",
+    "tree": "119d5ecbc87a3dced1711ab9b83c8d20553ad9d1"
+  },
+  "candidate": {
+    "tree": "80a263a423912aa29fc3a9f842d7a7523ea8c08d",
+    "files": 3446,
+    "bytes": 94033184
+  },
+  "components": {
+    "frame_archive": {
+      "index": "510f4c660a2ed4e75814ff0c0ec8523a8f72a515",
+      "peer": "d6633bd84202ab21e57f38c6f4d5cf3cb6f4625f"
+    },
+    "workspace_view": {
+      "index": "5c473913b4438c515dfd9bb53330492e13447ee8",
+      "bundle": "39d265bb77212b00d903a88968aa5b101a367df9",
+      "prior_Source8_result": "9c3650d8f015d79321499dca398e948339e335ea",
+      "prior_result_not_transferred": true
+    }
+  },
+  "strict": [
+    {
+      "path": "tools/hia_selfhost_native_observer.py",
+      "before": "1bfe7fd9d2ccee8e04e56d94d774fc4806613bda",
+      "after": "7044d70d1de4f75406e28412c6ee13b5dd0199fb",
+      "hunks": 2,
+      "nonoverlapping_original_contexts": true,
+      "exact_component_composition": true,
+      "strict_forward_reverse": true
+    },
+    {
+      "path": "tools/hia_evidence_archive.py",
+      "before": "1cbde89979552622d839504f61575aca6aa9dacf",
+      "after": "5531dc7a99dc826a282739fb324a60020db865f0",
+      "hunks": 2,
+      "nonoverlapping_original_contexts": true,
+      "exact_component_composition": true,
+      "strict_forward_reverse": true
+    },
+    {
+      "path": "tests/test_hia_selfhost_native_observer.py",
+      "before": "598b87af084c2e3b0240ae9b72319b3e480e57a3",
+      "after": "1b72887372740c75ad6603e575f49a7102c3898c",
+      "hunks": 2,
+      "nonoverlapping_original_contexts": true,
+      "exact_component_composition": true,
+      "strict_forward_reverse": true
+    },
+    {
+      "path": "tests/test_hia_evidence_archive.py",
+      "before": "69be0eabdda4511d8642aab61d7776b37ae8489c",
+      "after": "570595562a31a206c7df076b5f604258e3088dab",
+      "hunks": 1,
+      "nonoverlapping_original_contexts": true,
+      "exact_component_composition": true,
+      "strict_forward_reverse": true
+    }
+  ],
+  "source_selection": {
+    "groups": [
+      {
+        "selector": "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests",
+        "ids": [
+          "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests.test_complete_workspace_header_consumption_avoids_large_bytes_slices",
+          "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests.test_digest_reuse_is_per_invocation_and_late_custody_still_checked",
+          "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests.test_frame_join_preserves_complete_wire_and_bytes_subclass_operations",
+          "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests.test_invalid_request_or_preimage_precedes_capture_and_child",
+          "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests.test_invoke_reuses_immutable_request_digests_for_returned_response",
+          "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests.test_invoke_reuses_request_digests_for_failed_and_retained_output",
+          "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests.test_invoke_serializes_once_with_the_capture_descriptor_and_revalidates",
+          "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests.test_parameter_rejections_keep_the_original_type_and_range_contract",
+          "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests.test_wire_bytes_and_parameter_boundaries_are_unchanged"
+        ],
+        "count": 9
+      },
+      {
+        "selector": "tests.test_hia_evidence_archive.EvidenceArchiveTests",
+        "ids": [
+          "tests.test_hia_evidence_archive.EvidenceArchiveTests.test_changed_original_is_detected_before_any_retirement",
+          "tests.test_hia_evidence_archive.EvidenceArchiveTests.test_exact_binary_modes_and_nested_members_replay",
+          "tests.test_hia_evidence_archive.EvidenceArchiveTests.test_in_place_rewrite_during_replay_preserves_originals",
+          "tests.test_hia_evidence_archive.EvidenceArchiveTests.test_link_boundary_byte_change_with_restored_mtime_is_rejected",
+          "tests.test_hia_evidence_archive.EvidenceArchiveTests.test_manifest_wire_digest_retains_independent_replay_and_original_reads",
+          "tests.test_hia_evidence_archive.EvidenceArchiveTests.test_member_bytes_changed_during_zip_write_fail_independent_replay",
+          "tests.test_hia_evidence_archive.EvidenceArchiveTests.test_member_mutation_during_capture_preserves_all_originals",
+          "tests.test_hia_evidence_archive.EvidenceArchiveTests.test_mid_hash_rewrites_even_when_bytes_and_mtime_are_restored_are_rejected",
+          "tests.test_hia_evidence_archive.EvidenceArchiveTests.test_missing_owner_symlink_or_failed_replay_preserves_originals",
+          "tests.test_hia_evidence_archive.EvidenceArchiveTests.test_original_and_retired_nested_artifact_have_identical_bytes",
+          "tests.test_hia_evidence_archive.EvidenceArchiveTests.test_published_replacement_after_digest_is_rejected",
+          "tests.test_hia_evidence_archive.EvidenceArchiveTests.test_published_replacement_with_same_bytes_and_link_counts_is_rejected",
+          "tests.test_hia_evidence_archive.EvidenceArchiveTests.test_receipt_time_replacement_preserves_originals_and_discards_unsealed_receipt",
+          "tests.test_hia_evidence_archive.EvidenceArchiveTests.test_temporary_replacement_during_replay_preserves_originals",
+          "tests.test_hia_evidence_archive.EvidenceArchiveTests.test_wrong_receipt_or_changed_archive_cannot_substitute_retired_bytes"
+        ],
+        "count": 15
+      }
+    ],
+    "unique_ids": 24,
+    "physical_files": 6,
+    "physical_bytes": 86845,
+    "remaining_files_not_materialized": 3440
+  },
+  "controls": {
+    "method": {
+      "bytes": 19009,
+      "sha256": "af24503b66f30a0cdce66a5dbd22162bff74ea56eba77750a7f4e6b1106bfe30",
+      "git_blob": "d09fcc6c7d3c3d1909e8f33416f105be95317e07"
+    },
+    "child": {
+      "bytes": 8378,
+      "sha256": "1d382319c90da01dbc1dfcb216ab3058a12f4931f182d5f9725c2e05b1fce6e9",
+      "git_blob": "9ca5d64e1e0407af14dd161bf45faa841e495bc5"
+    },
+    "disabled_plan": {
+      "bytes": 6158,
+      "sha256": "e6996d169e05a972e14affb46e6bc8819494984c389c6f03e86a43b6fea33e25",
+      "git_blob": "d99ea8e358b81e8df31239c6115a280a8c1545e0"
+    },
+    "active_plan": {
+      "bytes": 6157,
+      "sha256": "24a8aa8ff1077059d850810068d8e5ffb651d1edffc92fa942034910f3000509",
+      "git_blob": "65b6bbab82f6e8c4ddb196f4b9d1c294d7574ae5"
+    },
+    "supervisor": {
+      "bytes": 31249,
+      "sha256": "3bbd2e95a742c0882e0b9cb3e40abb06b5a7e2df2b579fa4437522f01f8206f7",
+      "git_blob": "edb13a84224a58f2d79bca5b95eba22dd8b19573"
+    },
+    "delta": {
+      "bytes": 18886,
+      "sha256": "f6310062ebb505d64748737f0f5c8c08edcc83f04630c1c20b81c61a004049e8",
+      "git_blob": "2fb05ecd78f784d90fe73d403a66a30fc295ead5"
+    },
+    "strict_delta_replay": true,
+    "enabled_only_activation": true,
+    "budgets": {
+      "source_seconds": 120,
+      "cleanup_seconds": 3,
+      "whole_seconds": 600,
+      "post_seconds": 30,
+      "per_stream_bytes": 4194304
+    }
+  },
+  "boundaries": [
+    "Full original component before/after, all seven hunks and complete 3446-leaf tree recomputed.",
+    "The Source8 passed result is not transferred to this new combination. The separately executed Source24 originals are still to be joined.",
+    "The Source24 method explicitly selects all 9 observer Source and all 15 archive methods; old Native definitions remain unselected.",
+    "The phase is the declared Source24 120s plus3 cleanup; product cold180, two workers, full wire, independent replay and fresh native executions are unchanged.",
+    "No speedup, new Native or cold PASS follows from static composition. SUPPORT remains the base official body pending new generation."
+  ]
+}

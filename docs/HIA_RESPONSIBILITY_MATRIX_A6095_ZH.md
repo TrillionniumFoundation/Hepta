@@ -2,7 +2,7 @@
 
 **HIA 有自己的显式语法、Core 数据模型、类型及 effects/ownership 规则；实现这些规则的程序使用 Python、Rust 或 HIA，不改变输入语言的身份。** `.hepta` 是文件后缀，`hia-asm.v1` 是显式汇编语法；JSON Core 是结构化输入表示。两者都不能与“宿主实现语言”混为一谈。
 
-下表沿用 **Hepta `1f8f4cc5…`** 的完整职责基线，对照已发布的 **`4d3e67af…`**；当前审计分支为其正式派生子提交 **`b6020051…`**，Agent 外层当前为 **Runtime `a4b8afc5…`**。Runtime 的三路径 workspace 捕获修复及 Source9 已完成；自身 Rust／共同 MCP 门仍排队，历史 adfc Rust 成功单独保留。`4d3` 的新入口和 selected-machine 接线已有同次 Formal 及原件连接；官方生成已完成，后继 `b6020051d146601d8ba2a270f9d0f76c0331ec47` 只更新 SUPPORT，其他源码保持。b602 自身 Formal 154 个唯一测试已通过，Source／Native 仍待结果；新作业的 artifact 正文尚未独立读回。表中“有代码/有局部证据”不代表整个后端、整套 Core 或所有平台已经合格。
+下表保留 Hepta `1f8f4cc5…` 到 `4d3e67af…` 的逐项职责来源；其正式派生版本为 `b6020051…`。后继 `5be8e307…` 只修改 pipeline 保管工具和专项测试，Runtime 当前修复为 `a4b8afc5…`。b602 自身 Source 1,027 个唯一测试及 Formal154 已通过；同源 common CI114 则在原180秒 cold预算内未完成，后续MCP场景跳过。Source、Formal、Native、共同MCP、安装身份分别验收。CI116已实际正式生成R2对应SUPPORT，十条命令通过、两轮完整结果一致；其结果不授予完整Core或新Native资格。最新推进及原件见 [CURRENT](CURRENT.md)。
 
 | 职责 | `1f8` 的实际实现与范围 | `4d3` 变化及尚缺边界 | 不可变源码 |
 |---|---|---|---|
@@ -55,3 +55,13 @@
 [4d3 Formal 作业](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49481691356)确认 154 个唯一测试通过，包括新增六查询正例及字节负例。同次 58 件原件已由 Root 与独立审阅者完整核对，将实际 Core、mapping、certificate、Lean 输入及结果、六项正例查询与五项负例查询接到最终 ELF。负例第五项 SAT 后拒绝，第六项未执行，权限与可信基础边界保留。[独立原件复核](audit/evidence/v38/ci108-selected-peer-review.md)
 
 该提交 Source 与 Native 曾被过期 SUPPORT 前置拒绝。正式两轮生成实际通过，后继 [b602](https://github.com/TrillionniumFoundation/Hepta/commit/b6020051d146601d8ba2a270f9d0f76c0331ec47)只发布生成的 SUPPORT，1,206 源身份逐项接合；后继仍须取得自身三门。固定 f0、完整 Core、自举固定点和 Runtime 宿主分别属于表内各项职责，未合并为一种资格。
+
+## R53：边界修复与公开接线
+
+R2将既有workspace pipeline的有界读入、固定FD、原进程清理、同一绝对期限及独占发布/最终回读补齐；专项Source9通过。该修复是宿主操作系统边界的改进，不改变HIA算法，也不能计为又一部分HIA语言已自托管。[R2复核](audit/evidence/v38/pipeline-r2-root-review.json)
+
+显式公开 producer 正另行接入：primitive-v8单模块Core、source-export、独立manifest SHA、Linux x64对象输出，原五profile维持原合同。此条入口的Source、实际Native构建、安装版和MCP接线分别记录；当前不得从新函数名称推断已完成整套Core或默认Agent迁移。
+
+现有安装服务的实际只读发现已经返回语言/目标/后端合同，但其catalog、worker、backend尚未与本次审计来源join；[真实读取投影](audit/evidence/v38/installed-mcp-and-lan-readonly-observation.json)不构成当前代码的部署收据。
+
+当前a246515静态合流另加入source-export公开API及子进程I/O修复，九路径完整来源已固定；Source14和Native1尚未执行，分支尚未移动。[候选职责与检查](audit/evidence/v38/complete-source-candidate-root-review.json)

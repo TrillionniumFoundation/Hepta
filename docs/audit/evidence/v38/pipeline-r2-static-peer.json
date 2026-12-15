@@ -1,0 +1,306 @@
+{
+  "schema": "hia.audit.complete-pipeline-custody-r2-independent-static-peer.v1",
+  "repository": "TrillionniumFoundation/Hepta",
+  "reviewer": "verifier_platform_audit",
+  "status": "NO_CONFIRMED_STATIC_BLOCKER_IN_DECLARED_TRUSTED_LOCAL_SCOPE",
+  "base": {
+    "commit": "b6020051d146601d8ba2a270f9d0f76c0331ec47",
+    "tree": "2ae3add5a324e44976ffabbcd09109ee20fa765f"
+  },
+  "prior_contract_peer": {
+    "git_blob": "c3bd2ca84a031217ef1b6f70549de66d810c56a8",
+    "bytes": 11250,
+    "sha256": "c688fb60555ff0431977b61e378cc2f6ac5d7fe9b014ec6ff0c540036959d211"
+  },
+  "scope": "Complete static read of two candidate files and their custody/publication helper contracts, strict two-way patch replay and hash verification. No reviewer Source, VM, compiler, Native, solver, CI, Actions/artifact endpoint or ref mutation.",
+  "sources": [
+    {
+      "before": {
+        "path": "tools/compile_hia_core_workspace.py",
+        "bytes": 9126,
+        "sha256": "33c747b043840e5eab02a2c93445921d0d4c04d698ed21e9732c4a84101fd922",
+        "git_blob": "6515c8fe0b478278254e9c0165295538c11037c8"
+      },
+      "after": {
+        "path": "tools/compile_hia_core_workspace.py",
+        "bytes": 16923,
+        "sha256": "f0c77db5c67ff4d0d53f9d627ff68fed6defcf4b269724e4bc0eae0ffd2f4a09",
+        "git_blob": "8a1b5ee8cbdc201df8c40532b50adaa5c7844642"
+      }
+    },
+    {
+      "before": {
+        "path": "tests/test_hia_core_workspace_pipeline.py",
+        "bytes": 22942,
+        "sha256": "69b127714a1ee8065a0b8d97d0b45a8e99d31c2288950b8c63e3731dbffe94fa",
+        "git_blob": "f33b0b7f9dc7bd1626dc4ade4d77170e10f4fff1"
+      },
+      "after": {
+        "path": "tests/test_hia_core_workspace_pipeline.py",
+        "bytes": 39863,
+        "sha256": "692a1cdd1e4f78373ee01aa87323c56b98293afdb8f39b0a8ca11cc992268f9b",
+        "git_blob": "eeeab7b7b65e9c35590be2cc4a72f371986a5001"
+      }
+    }
+  ],
+  "patch": {
+    "path": "candidate.patch",
+    "bytes": 33574,
+    "sha256": "d59c337cccba88278efb9ea3f3b63818216cfdd2b7ecbca753106cadd922b752",
+    "git_blob": "efaf40fd32e3b19612c13162210016f62abbc231",
+    "paths": 2,
+    "hunks": 4,
+    "strict": [
+      {
+        "path": "tools/compile_hia_core_workspace.py",
+        "hunks": 3,
+        "forward": true,
+        "reverse": true
+      },
+      {
+        "path": "tests/test_hia_core_workspace_pipeline.py",
+        "hunks": 1,
+        "forward": true,
+        "reverse": true
+      }
+    ]
+  },
+  "original_r1": {
+    "production": {
+      "path": "tools/compile_hia_core_workspace.py",
+      "bytes": 15060,
+      "sha256": "50efbef321a79e788c563ecca67ce01df705900d77323012d1588d00e0e1033b",
+      "git_blob": "3cd0c9df674894d22d68772f80141d806d2c8489"
+    },
+    "test": {
+      "path": "tests/test_hia_core_workspace_pipeline.py",
+      "bytes": 38903,
+      "sha256": "a36a15ca89d065cd858d86fbab9ba712968a978968b26b2bd820d0a64b37179a",
+      "git_blob": "66640e903abe6f5dd0e64cb86e0950782a5a6f61"
+    },
+    "patch": {
+      "path": "candidate.patch",
+      "bytes": 30708,
+      "sha256": "5f63265659532236d7700f19ed32bc6e76eec4d9b5779597265fe2fae6a32b1f",
+      "git_blob": "d14e921d5cacefd68eec1d0869105859d3a3a928"
+    }
+  },
+  "author_index": {
+    "earlier_r1": {
+      "path": "candidate-pins.json",
+      "bytes": 884,
+      "sha256": "acfc9bcfd90dc72e69ae22d25d113797893caad392664e5b934fb756151c1329",
+      "git_blob": "3462f02c9490cf4f3815aa0479bfbe2b6b90f4cb"
+    },
+    "final_r2": {
+      "path": "candidate-pins.json",
+      "bytes": 884,
+      "sha256": "b161568512edb1a097ecb0cbadd08881cd36f8c498d6d0696a3f4c3c41e175f3",
+      "git_blob": "6489495e4dffd2b8053d2b3319de27a90a3d9253"
+    },
+    "final_join": "R2 source bodies and patch rehashed against the refreshed final index; the first stale-index observation is retained as an earlier state."
+  },
+  "preservation": {
+    "original_production_functions_unchanged": [
+      "_seal_code_descriptor",
+      "compile_workspace"
+    ],
+    "production_changed_function": "compile_pipeline",
+    "cli": "Only the pipeline branch preserves original manifest/output aliases for no-follow custody. Legacy resolve behavior unchanged.",
+    "original_test_functions_unchanged": [
+      "frame",
+      "expected_image",
+      "vm_pack",
+      "CoreWorkspacePipelineSourceTests.test_actual_kernel_code_seals_without_named_fcntl_constants",
+      "CoreWorkspacePipelineSourceTests.test_incomplete_or_untyped_kernel_seal_readback_refuses",
+      "CoreWorkspacePipelineSourceTests.test_incomplete_builder_refuses_before_output_creation_and_no_mixed_selection",
+      "CoreWorkspacePipelineSourceTests.test_independent_VM_complete_packer_bytes_before_new_native_seed",
+      "CoreWorkspacePipelineNativeTests.setUpClass",
+      "CoreWorkspacePipelineNativeTests.qualified_public_bridge",
+      "CoreWorkspacePipelineNativeTests.test_public_pipeline_seals_actual_native_code_without_named_constants",
+      "CoreWorkspacePipelineNativeTests.test_public_pipeline_refuses_incomplete_seals_before_exec_and_closes_fd",
+      "CoreWorkspacePipelineNativeTests.tearDownClass",
+      "CoreWorkspacePipelineNativeTests.call",
+      "CoreWorkspacePipelineNativeTests.native_limits",
+      "CoreWorkspacePipelineNativeTests.run_cli",
+      "CoreWorkspacePipelineNativeTests.test_complete_Core_gate_is_mandatory_before_frontend_compiler_and_has_no_fallback",
+      "CoreWorkspacePipelineNativeTests.test_copied_native_pipeline_and_actual_original_modified_projects",
+      "CoreWorkspacePipelineNativeTests.test_semantic_policy_and_feature_refusals_keep_empty_stdout",
+      "CoreWorkspacePipelineNativeTests.test_actual_descriptor_memory_and_EINTR_controls",
+      "CoreWorkspacePipelineNativeTests.test_actual_128_function_partial_output_and_129_semantic_refusal",
+      "CoreWorkspacePipelineNativeTests.test_native_packer_full_four_image_capacity_and_transactional_refusal"
+    ],
+    "original_module_and_test_tail": {
+      "old_module_prefix": true,
+      "all_old_test_tail": true
+    },
+    "new_test_methods": 7,
+    "new_fixture_helpers": 1,
+    "original_native_body_unchanged": true
+  },
+  "direct_dependency_readset": [
+    {
+      "path": "hepta/hia_program_selfhost.py",
+      "bytes": 24132,
+      "sha256": "14ad50b32563e176fcf3c0a3663becb73fdd12fbcbfe25a01b85d517c9854340",
+      "git_blob": "78dfc09c376c24a20588f4e0213210a092333d06"
+    },
+    {
+      "path": "hepta/artifact_publication.py",
+      "bytes": 6374,
+      "sha256": "09e17b2982a990706e8ee2ee23d3c009b1d2753261c5da2cf76927529122360d",
+      "git_blob": "67b4a06babb2098f71f130a72aff362790117a78"
+    },
+    {
+      "path": "hepta/clang_capture.py",
+      "bytes": 17604,
+      "sha256": "6934e8a2f2dc0c53c135f590dce48811d14482d4c1b9c30cd5083505bd93ea6a",
+      "git_blob": "91cdfcda1e9ad21eb5c6489f29963088a686ebfe"
+    },
+    {
+      "path": "tools/build_hia_core_workspace_pipeline.py",
+      "bytes": 6507,
+      "sha256": "876daa5bafd2d0772cab3ca004e8a1face13db6ec45a20b83c15aa154469a4de",
+      "git_blob": "16ef9884904c50b31fa11c5927418cfa10d9e844"
+    },
+    {
+      "path": "tools/generate_hia_core_workspace_pipeline.py",
+      "bytes": 8046,
+      "sha256": "2799a4ef98e315b5069cd2b5439935a07078d39cc49f6352fe1f68531a9a2e37",
+      "git_blob": "bafbe72d3431e8f7256645991ccd67a5a2939dce"
+    },
+    {
+      "path": "tools/qualify_hia_selfhost_cli.py",
+      "bytes": 12220,
+      "sha256": "78c1a599cfc003721403edfebb6294f81fed7446a90992c83018970c06ccb40c",
+      "git_blob": "f1f93b2261ff1efcfa2223b333284e34ea2c68cb"
+    },
+    {
+      "path": "tools/compile_hia_core_json.py",
+      "bytes": 3517,
+      "sha256": "03a9746b59199e7c083e2095bf7716b54f570aa46e53e433b92cf6d1ef1ce797",
+      "git_blob": "e6f78542cbc7e5610f3bec0329e092a6ae6aa193"
+    },
+    {
+      "path": "tools/build_hia_json_preflight.py",
+      "bytes": 11947,
+      "sha256": "ab72597328c04f6ae3e84c4693ca2e735bd29cabc5520b0860316d6165cf6371",
+      "git_blob": "9884ca4bccf51911d4abefee26959c598f7b4df1"
+    },
+    {
+      "path": "tests/test_hia_program_selfhost.py",
+      "bytes": 32706,
+      "sha256": "a45ed45cfc8bec14fee27e87cae75067ad4b31724caa684b3cba637a07dabfe9",
+      "git_blob": "83db6ef3b4d7d5639c7fbd771da46c1cc83353c7"
+    }
+  ],
+  "confirmed_r1_issue": {
+    "finding": "Final successful close/cleanup in finally could raise after the main rollback handler, and no final deadline check followed all closes. The two already-published products could survive this failure path.",
+    "r2_resolution": "Temporary cleanup and executable/output-directory/parent closes are now inside the main try, each released handle is disarmed before close, and remaining() checks the original deadline after each close. A close error or late close enters the original-failure rollback handler. A released numeric descriptor is never retried or treated as continuing custody."
+  },
+  "findings": [
+    {
+      "id": "C1",
+      "topic": "Separate pipeline profile",
+      "result": "PASS_STATIC",
+      "detail": "Pipeline manifest remains 1 MiB; complete image remains 4,198,400 bytes; immutable wire <=8 MiB; captured stdout/object <=1 MiB and shared stderr <=64 KiB. The legacy 16 KiB manifest/1 MiB executable contract is not widened. The original pipeline schema/status/profile/source/current_sources/complete-Core checks and ELF input/output header checks remain. No reuse of legacy _Selection."
+    },
+    {
+      "id": "C2",
+      "topic": "One original deadline",
+      "result": "PASS_STATIC",
+      "detail": "20 seconds starts at compile_pipeline entry. Preparation, selected-input rereads, process capture, staging, publication/readback, temporary cleanup and final closes use that same deadline. _run receives remaining time and the same absolute deadline. Filesystem/source reads are checked before/after; this is cooperative deadline enforcement, not proof that blocking I/O or failure cleanup ends within exactly 20 seconds."
+    },
+    {
+      "id": "C3",
+      "topic": "Input custody",
+      "result": "PASS_STATIC",
+      "detail": "Manifest and executable use bounded _read snapshots with no-follow, regular-file, link, owner and mode checks, then exact snapshot rereads before final acceptance. The input is exact immutable bytes. Original current_sources full-repository read behavior is retained and must not be described as newly fstat-bounded selected-file reading."
+    },
+    {
+      "id": "C4",
+      "topic": "Seal/capture contract",
+      "result": "PASS_STATIC",
+      "detail": "_sealed_executable precedes _run and actual complete seal bits are required. The retained _run writes complete immutable input, bounds both streams, preserves its original timeout and leader/group cleanup. Seal boundary adapts only capture/seal incompleteness and TypeError to the existing OSError caller contract; other rejection categories remain."
+    },
+    {
+      "id": "C5",
+      "topic": "First cause and rc2/rc3",
+      "result": "PASS_STATIC",
+      "detail": "Only E_HIA_SELFHOST_COMPILE with a capture dict may map rc2 to CoreModuleRejected or rc3 to OverflowError. Other completed compile return codes become OSError with the original cause. Timeout, output-limit and other primary categories are not replaced using a cleanup return code. The helper's COMPILE category covers its existing stream/input failures too; no stronger semantic conclusion is inferred from rc alone."
+    },
+    {
+      "id": "C6",
+      "topic": "Complete two-product publication",
+      "result": "PASS_STATIC",
+      "detail": "core.o and workspace.receipt.json are completely written, flushed and fsynced to private staging under a retained parent anchor. Output must be a new directory. Parent/output identities are retained and checked; each link is no-replace and both bodies are read back exactly. Original receipt schema/status/identities and whole_native_delivery_qualified=false/production_activated=false remain. This does not prove object semantics or grant execution authority."
+    },
+    {
+      "id": "C7",
+      "topic": "R2 failure withdrawal",
+      "result": "PASS_STATIC_WITH_TRUSTED_LOCAL_LIMITS",
+      "detail": "All success-path final closes now pass through the main exception handler. If handles have closed, withdrawal may reopen only matching original parent and output dev/ino. It withdraws owned staged inode links and only removes an empty output directory with the recorded identity. Missing custody or cleanup failure adds a note while retaining the original exception. It does not delete a known foreign replacement."
+    },
+    {
+      "id": "C8",
+      "topic": "Released handles",
+      "result": "PASS_STATIC",
+      "detail": "A handle is disarmed before close, preventing retry of an uncertain/recycled numeric fd. Finally only cleans handles still retained or reopened for rollback. This is not a certificate that an underlying failing close released its resource."
+    },
+    {
+      "id": "C9",
+      "topic": "Publisher selection",
+      "result": "PASS_STATIC_WITH_TRUSTED_PROCESS_ENVIRONMENT",
+      "detail": "Nonempty HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST is rejected before work and at publication/revalidation points. Under stable trusted process environment, this avoids deliberately selecting a new native publisher. The guard and publisher's later environment read are separate operations, so hostile concurrent thread mutation can race them. No environment lock or force-host publisher API is added."
+    },
+    {
+      "id": "C10",
+      "topic": "Caller/path compatibility",
+      "result": "PASS_STATIC",
+      "detail": "Original compile_workspace and legacy image routes remain byte-identical. The CLI pipeline path passes manifest/output aliases un-resolved into no-follow checking; other CLI branches retain prior resolution. No public API, fallback or default route is added."
+    }
+  ],
+  "trusted_local_boundaries": [
+    "Environment guard to publisher re-read is a race window. This patch does not promise unconditional host-only publication against hostile concurrent process-environment mutation.",
+    "After stage disappearance, destination lstat followed by unlink is not an atomic conditional unlink. It does not provide adversarial same-UID filesystem race safety.",
+    "The inspected existing contract relies on trusted local source/tool selection and cooperative same-UID/process behavior. No requirement for an untrusted-thread or arbitrary-code sandbox was established; this peer does not broaden it.",
+    "Two separate complete file publications do not provide atomic two-file visibility, crash recovery, or a filesystem transaction. Failed custody recovery may leave an owned file at a moved/inaccessible path rather than remove a foreign replacement.",
+    "current_sources retains original repository I/O; selected manifest/image bounds are not a bound on every trusted repository file.",
+    "Existing _run has leader/group custody. It is not a subreaper or a general all-descendant ECHILD guarantee.",
+    "Previously read four fixed compiler source bodies and packer route had only local closed calls and read/write/mmap/exit syscalls. This supports the existing no-fork source assumption, but was not independent actual-image machine-code validation.",
+    "The receipt remains a custody/build result, not a formal proof, installation permission or Native qualification."
+  ],
+  "source_controls": {
+    "scope": "Definitions independently read; no Source execution by this reviewer. New controls substitute _run and use data-only fixtures, so they do not validate generated machine-code semantics.",
+    "exact_narrow_selection": [
+      "tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineSourceTests.test_pipeline_data_only_sealed_capture_deadline_and_two_complete_outputs",
+      "tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineSourceTests.test_pipeline_bounded_files_and_publication_selection_refuse_before_process",
+      "tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineSourceTests.test_pipeline_original_deadline_and_fresh_input_checks_refuse_before_publication",
+      "tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineSourceTests.test_pipeline_status_translation_preserves_timeout_and_limit_first_causes",
+      "tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineSourceTests.test_pipeline_incomplete_seals_close_real_descriptor_before_actual_run_edge",
+      "tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineSourceTests.test_pipeline_publication_failure_late_result_and_parent_substitution",
+      "tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineSourceTests.test_pipeline_cli_keeps_manifest_and_output_aliases_for_no_follow_refusal",
+      "tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineSourceTests.test_actual_kernel_code_seals_without_named_fcntl_constants",
+      "tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineSourceTests.test_incomplete_or_untyped_kernel_seal_readback_refuses"
+    ],
+    "new_methods": 7,
+    "existing_seal_methods": 2,
+    "r2_new_subcases_in_existing_new_publication_method": [
+      "publication-selected-late",
+      "final-close-error",
+      "final-close-late"
+    ],
+    "r2_subcase_semantics": "A real close followed by an injected error and a real close advancing the fake clock both exercise the newly protected final region. Mid-publication environment selection refuses. Original second-file failure, late readback, foreign replacement and parent replacement cases remain.",
+    "unchanged_native_methods": "All original Native class bodies, original four Source methods and earlier helpers are retained; the planned narrow nine do not select the original VM or Native cases.",
+    "author_reported_execution_separate": {
+      "status": "REPORTED_BY_AUTHOR_NOT_INDEPENDENTLY_REVIEWED_IN_THIS_STATIC_PEER",
+      "count": 9,
+      "result_git_blob": "01e1bb6d080ea431f0b9a9fc0c2fd96493487eff",
+      "stderr_git_blob": "204fc2b3b58b6006ceee30bb5a5737fc33e79075",
+      "child_git_blob": "993b3eeb92ac0ee6f68af2f02fbcfe861f05a991",
+      "outer_explicit_projection_git_blob": "c29f044ee8c34bda8c2cc2804bf1707fd51578c8",
+      "limit": "The author has reported one completed 9/9 Source run. This peer does not claim to have full-read that run's original result/streams or to have rerun it."
+    }
+  },
+  "conclusion": "The exact R2 bytes close the confirmed R1 final-close/deadline defect. No remaining confirmed static blocker was found within the declared trusted-local complete-pipeline contract. Static acceptance does not extend to hostile same-UID races, atomic two-product transactions, arbitrary descendant containment or Native qualification. Execution evidence belongs to its separate source/test identity and must be reviewed independently."
+}

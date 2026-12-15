@@ -1,0 +1,185 @@
+{
+  "schema": "hia.audit.disposable-child-io-three-path-static-peer.v1",
+  "status": "NO_CONFIRMED_STATIC_BLOCKER_IN_REVIEWED_SCOPE",
+  "reviewer": "runtime_agent_audit",
+  "repository": "TrillionniumFoundation/Hepta",
+  "index": {
+    "bytes": 6632,
+    "sha256": "6723ffa93dfef79fadae208a8acaf27398d251299c776732c0bd2fdd51cc3390",
+    "git_blob": "56013d48640c7d958b817146932aee580b72f450"
+  },
+  "bundle": {
+    "bytes": 380686,
+    "sha256": "5e7e2e58f6c8e1b8afdce27bfef860d8842de4bb344ba4252bd6abdb051ce5f7",
+    "git_blob": "1f029dd9fdc3bc85ac629cc72f881838cfba6e89"
+  },
+  "base": {
+    "commit": "376dccd80b29cf83bf625dd8197efcf58a85b7c5",
+    "tree": "e2a9879c0bfb2df19c00b41941b8bdc5ff780b7c",
+    "parent": "8862ede584b17a2cff8a6b978dee535b9edbbcde",
+    "files": 3446,
+    "bytes": 94033184,
+    "actual_git_commit_tree_independently_read": true,
+    "full_leaf_merkle_equal": true
+  },
+  "upstream": {
+    "source_commit": "5ba101d85666b650d2496230b79b891215b9546d",
+    "source_parent": "a860309959ca8a37475ec9b239ac566687b0a826",
+    "generated_commit": "58062c5f39e73b652f1979e979e4a7908203dcc6",
+    "generated_tree": "308d61456d9765d0cf095b9001f0f3b813edab7d",
+    "source_paths": 2,
+    "only_generated_path": "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+  },
+  "candidate_author_metadata": {
+    "tree": "be4e43d5261aa245dc0c22107f9bcb236a5ad13c",
+    "files": 3446,
+    "bytes": 94042592,
+    "paths": 3,
+    "hunks": 5,
+    "unchanged_leaves": 3443,
+    "expected_only": true,
+    "committed_or_ref_updated": false
+  },
+  "files": [
+    {
+      "path": "tools/hia_selfhost_child.py",
+      "before": {
+        "bytes": 6791,
+        "sha256": "1d298396e97b6d362bcd51121eff1d2f411305133fadb1c974477b2dd9052c29",
+        "git_blob": "2ecbf3a04680eceee0537cb3d621073bac9c52f4"
+      },
+      "after": {
+        "bytes": 7582,
+        "sha256": "1468b9d83693ae803ba3ae6939e2b7cf443dcc0852f438d6edffae27503eac1e",
+        "git_blob": "d47cacdeab203e0ff44183aa779a0c3c6fbdcd3a"
+      },
+      "hunks": 3,
+      "strict_forward": true,
+      "strict_reverse": true
+    },
+    {
+      "path": "tests/test_hia_selfhost.py",
+      "before": {
+        "bytes": 81091,
+        "sha256": "d7a39b215f74482bf751d8bfc3c2a99909f6f9fd2156c2877a79d7b029462b95",
+        "git_blob": "8eefdcc91d0c03ef65a065bc96df92fba80a6c2a"
+      },
+      "after": {
+        "bytes": 89638,
+        "sha256": "8d80e2e395303f6eeebf80649ea096a9aef4f2645ec553a62c3d302080520d86",
+        "git_blob": "72f1527efd59a3fa845902e148aca4cb4f215d62"
+      },
+      "hunks": 1,
+      "strict_forward": true,
+      "strict_reverse": true
+    },
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "before": {
+        "bytes": 77660,
+        "sha256": "a54eca983d1e6c632952c03ca489bef7d6e50e2ab719c871bce7073d7e8c5b2b",
+        "git_blob": "44d800a5d412ce34d7132a2b11697f1ea084801a"
+      },
+      "after": {
+        "bytes": 77730,
+        "sha256": "dc844a4e195fb75fe7b8e4fef1a7349d0158aa566dd301dcd39976cf456bde16",
+        "git_blob": "fb9e51c875028d06591a2ca74c5df57b2ec5b662"
+      },
+      "hunks": 1,
+      "strict_forward": true,
+      "strict_reverse": true
+    }
+  ],
+  "patch": {
+    "bytes": 12129,
+    "sha256": "ca9d27dc45a6ad30e2ae68cdc212be35fdb81c455337215e628388136aec9e64",
+    "git_blob": "dddca3177b5b69ff30524e07a3a86bd3258f2f59",
+    "full_get": true
+  },
+  "standalone_selector": {
+    "bytes": 625,
+    "sha256": "7621859dde5dfaf20a057e8094ae4a94ac1973476f494fcd2fc0ecb52df82ae2",
+    "git_blob": "a7374dfc071e5de7bad4c2b527df10c2b6f0d6a1",
+    "full_get": true
+  },
+  "scope": "Exact three-path child I/O/test/selector increment. Complete maps and original Native implementation are not requalified.",
+  "checks": [
+    "tools/hia_selfhost_child.py before",
+    "tools/hia_selfhost_child.py after",
+    "tests/test_hia_selfhost.py before",
+    "tests/test_hia_selfhost.py after",
+    ".github/workflows/hia-core.yml before",
+    ".github/workflows/hia-core.yml after",
+    "strict_patch_pin",
+    "one_call:_read_text(sys.argv[1])",
+    "one_call:_read_bytes(request[\"image\"])",
+    "one_call:_read_bytes(request[\"source\"])",
+    "one_call:_write_bytes(request[\"output\"], output_bytes)",
+    "entire_old_child_inverse",
+    "only_test_insertion",
+    "8547_test_insert",
+    "workflow_one_line",
+    "five_actual_definition_ids",
+    "tools/hia_selfhost_child.py forward/reverse",
+    "tests/test_hia_selfhost.py forward/reverse",
+    ".github/workflows/hia-core.yml forward/reverse",
+    "3paths5hunks"
+  ],
+  "checks_count": 20,
+  "normalization": {
+    "all_six_before_after_pins": true,
+    "strict_paths": 3,
+    "strict_hunks": 5,
+    "complete_child_inverse": true,
+    "old_main_preserved_except_four_IO_calls": true,
+    "old_tests_restored_by_only_8547_byte_insertion": true,
+    "old_workflow_restored_by_one_selector_removal": true,
+    "insert_pin": {
+      "bytes": 8547,
+      "sha256": "7224db2742cd9aef5763087ddc54836109dfdbd52a87403bb417b14cae8ff80b",
+      "git_blob": "ba476d5c94c4bb37bdb4e6217144f4b4b13c21b3"
+    }
+  },
+  "findings": [
+    {
+      "area": "Private POSIX path fast path",
+      "conclusion": "Only exact builtin str absolute POSIX paths with no empty or dot component skip pathlib import. Other values, including str subclasses/PathLike, use Path(value). Double-slash/dot/trailing-slash normalization, relative/empty paths and invalid path-type rejection remain delegated to Path. Parent components remain as Path retains them; no path resolver or authorization is added."
+    },
+    {
+      "area": "Read/write and failure order",
+      "conclusion": "Helpers use ordinary text read/default encoding/newlines, rb and wb. _write_bytes converts the path before memoryview(data), then opens the file, matching Path.write_bytes buffer validation before create/truncate. Int/bool descriptor-valued paths are rejected. The existing symlink/file behavior is not claimed to be hardened custody."
+    },
+    {
+      "area": "Native main unchanged",
+      "conclusion": "Reversing four helper callsites, removing their helper definitions and restoring the Path import gives the whole original child verbatim. Limits, SHA/length checks, sealed loader, RW-to-RX path, buffers, trap output, native entry and receipts remain unchanged."
+    },
+    {
+      "area": "Five Source definitions",
+      "ids": [
+        "tests.test_hia_selfhost.DisposableChildIoSourceTests.test_private_request_paths_keep_exact_bytes_without_pathlib_import",
+        "tests.test_hia_selfhost.DisposableChildIoSourceTests.test_path_normalization_and_pathlike_inputs_keep_original_behavior",
+        "tests.test_hia_selfhost.DisposableChildIoSourceTests.test_invalid_path_types_are_rejected_before_opening_file_descriptors",
+        "tests.test_hia_selfhost.DisposableChildIoSourceTests.test_text_newlines_and_io_failures_match_path_methods",
+        "tests.test_hia_selfhost.DisposableChildIoSourceTests.test_write_payload_validation_modes_and_failure_order_match_path"
+      ],
+      "conclusion": "All five methods are declared once and call only helpers, not main. They compare actual Path behavior: canonical bytes without pathlib import; normalization/PathLike; invalid type before open; text/newline/IO failures; binary payload/mode/truncate/failure order. Every old test byte is retained. These definitions have not been run by this peer."
+    },
+    {
+      "area": "Existing selector",
+      "conclusion": "The Source tuple adds only DisposableChildIoSourceTests. Old selectors/Native stages are unchanged. Its one-hunk addition must compose with public-producer workflow changes, not replace that workflow; both share original44d800a5d412ce34d7132a2b11697f1ea084801a. This initial review does not sign an unseen composition."
+    }
+  ],
+  "performance_boundary": "No timings or speedup measured. The prior 4823 CI114 native-observer request/receipt pairs belong to another flat-code dispatch; their time or cold180 is not attributed to this patch. Other seed/linked phases are not counted here.",
+  "metadata_boundary": "SUPPORT is stale until official generation on the merged source. Prior Source24 does not qualify these five new methods.",
+  "activity": {
+    "Python_AST": 0,
+    "Source": 0,
+    "Native": 0,
+    "cold": 0,
+    "solver": 0,
+    "MCP": 0,
+    "generation": 0,
+    "Actions_endpoints": 0,
+    "refs": 0
+  }
+}

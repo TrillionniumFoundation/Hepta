@@ -1,0 +1,332 @@
+{
+  "schema": "hia.audit.read-only-installed-mcp-and-lan-observation.v1",
+  "representation": "Explicit privacy projection of retained structured tool snapshots, not a packet capture.",
+  "observations": {
+    "host_inventory_read": true,
+    "effective_config_read": true,
+    "hardware_reads": 5,
+    "hardware_reports": 4,
+    "hardware_failures": 1,
+    "hia_describe_manifest": "completed",
+    "hia_read_manifest": "completed",
+    "hia_read_backend": "completed",
+    "hia_read_compiler": "completed",
+    "hia_read_target": "initial accepted operation followed to its own completed original process output; no repeated hia_read"
+  },
+  "devices": [
+    {
+      "alias": "ai395",
+      "status": "READ_ONLY_HARDWARE_REPORT_RETURNED",
+      "reported_os": "linux",
+      "reported_isa": "x86_64",
+      "reported_kernel": "7.0.0-38-generic",
+      "cpu": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+      "memory_bytes": null,
+      "accelerator_device_present": true,
+      "current_hia_native_program_executed": false
+    },
+    {
+      "alias": "desktop",
+      "status": "READ_ONLY_HARDWARE_REPORT_RETURNED",
+      "reported_os": "linux",
+      "reported_isa": "x86_64",
+      "reported_kernel": "7.0.0-43-generic",
+      "cpu": "Intel(R) Xeon(R) CPU E5-2673 v3 @ 2.40GHz",
+      "memory_bytes": null,
+      "accelerator_device_present": false,
+      "current_hia_native_program_executed": false
+    },
+    {
+      "alias": "mac",
+      "status": "READ_ONLY_HARDWARE_REPORT_RETURNED",
+      "reported_os": "darwin",
+      "reported_isa": "arm64",
+      "reported_kernel": "25.6.0",
+      "cpu": "Apple M5",
+      "memory_bytes": 34359738368,
+      "accelerator_device_present": null,
+      "current_hia_native_program_executed": false
+    },
+    {
+      "alias": "pocket4",
+      "status": "READ_ONLY_HARDWARE_REPORT_RETURNED",
+      "reported_os": "linux",
+      "reported_isa": "x86_64",
+      "reported_kernel": "7.0.14-p4cred1",
+      "cpu": "AMD Ryzen AI 9 HX 370 w/ Radeon 890M",
+      "memory_bytes": null,
+      "accelerator_device_present": true,
+      "current_hia_native_program_executed": false
+    },
+    {
+      "alias": "rog",
+      "status": "HARDWARE_READ_FAILED",
+      "reported_os": null,
+      "reported_isa": null,
+      "failure": "Fixed configured endpoint attempts did not produce a hardware report.",
+      "current_hia_native_program_executed": false
+    },
+    {
+      "alias": "razr",
+      "status": "NOT_OBSERVED_IN_THIS_READ_ONLY_PASS",
+      "reported_os": null,
+      "reported_isa": null,
+      "current_hia_native_program_executed": false
+    }
+  ],
+  "installed_mcp": {
+    "installation": {
+      "backend_sha256": "929d12c5e99c8df5cc8c138aad7e9d527560b31dd8953126beec0a2920f0febe",
+      "catalog_sha256": "61325aadc2fa6740c84037227c9410f5e299267d908cfbbd0be6b05eedfbfbf8",
+      "worker_sha256": "7f767953145e722f4cf62cbb4e3617fa2f9b388f3940ad926b5bb9a7309ae642"
+    },
+    "manifest_pin": {
+      "bytes": 7048,
+      "sha256": "d05cf5c78bed8da1cb9486f307097e4a2303780dd76da1c7ee44bafbee08969c",
+      "git_blob": "066bd46ae5f32fb0cdca2e13d824b18d9f1a03f3"
+    },
+    "status": "implemented_bounded_profiles",
+    "profiles": {
+      "backend": {
+        "pin": {
+          "bytes": 1843,
+          "sha256": "8014880ee9d746896b56ca255831d2722a47cc2a93364eb5a5ef70e4bad6c8ee",
+          "git_blob": "18a4af739b79f0b30cc0fb1a58bedcda7563df02"
+        },
+        "content": {
+          "catalog_sha256": "61325aadc2fa6740c84037227c9410f5e299267d908cfbbd0be6b05eedfbfbf8",
+          "core_schemas": [
+            "hepta.hia.program.v1",
+            "hepta.hia.program.v2",
+            "hepta.hia.program.v3",
+            "hepta.hia.program.v4",
+            "hepta.hia.program.v5",
+            "hepta.hia.program.v6",
+            "hepta.hia.program.v7",
+            "hepta.hia.program.v8"
+          ],
+          "external_abi": "integer/bool scalar inputs, at most one scalar/unit result",
+          "implementation": {
+            "backend_sha256": "929d12c5e99c8df5cc8c138aad7e9d527560b31dd8953126beec0a2920f0febe",
+            "catalog_sha256": "61325aadc2fa6740c84037227c9410f5e299267d908cfbbd0be6b05eedfbfbf8",
+            "worker_sha256": "7f767953145e722f4cf62cbb4e3617fa2f9b388f3940ad926b5bb9a7309ae642"
+          },
+          "max_exports": 128,
+          "max_stack_frame_bytes": 65536,
+          "native_resource_limits": "disposable child wall/CPU/address-space limits; no VM tick guarantee",
+          "object_emission_external_tool": false,
+          "opcodes": [
+            "bit.and",
+            "bit.not",
+            "bit.or",
+            "bit.xor",
+            "bool.and",
+            "bool.not",
+            "bool.or",
+            "borrow.mut",
+            "borrow.read",
+            "buffer.copy",
+            "buffer.copy_range",
+            "buffer.fill",
+            "buffer.fill_range",
+            "buffer.len",
+            "buffer.load",
+            "buffer.move_within",
+            "buffer.new",
+            "buffer.store",
+            "buffer.swap",
+            "buffer.try_new",
+            "call",
+            "chain.empty",
+            "chain.head_mut",
+            "chain.head_read",
+            "chain.is_empty",
+            "chain.pop",
+            "chain.try_push",
+            "compare.eq",
+            "compare.ge",
+            "compare.gt",
+            "compare.le",
+            "compare.lt",
+            "compare.ne",
+            "const",
+            "int.add.checked",
+            "int.add.wrap",
+            "int.cast",
+            "int.div.checked",
+            "int.mul.checked",
+            "int.mul.wrap",
+            "int.neg.checked",
+            "int.rem.checked",
+            "int.shl.checked",
+            "int.shr.checked",
+            "int.sub.checked",
+            "int.sub.wrap",
+            "loan.end",
+            "owner.drop",
+            "owner.move",
+            "select"
+          ],
+          "profile": "hepta.hia.program.direct-linux-x86_64.v1",
+          "runtime_imports": [
+            "abort",
+            "calloc",
+            "free",
+            "malloc",
+            "memcpy",
+            "memmove",
+            "memset"
+          ],
+          "schema": "hepta.hia.agent.backend-profile.v1",
+          "self_hosted": false,
+          "shared_linker": "GNU ld only",
+          "target": "x86_64-unknown-linux-gnu",
+          "universal_backend_refinement_proved": false
+        }
+      },
+      "compiler": {
+        "pin": {
+          "bytes": 514,
+          "sha256": "94bfd4ff8f4710cbbcebcdbec9fc4bc509ddae5e1bf29c22f401dca129bdcc06",
+          "git_blob": "16842f1ebabf3ea796800f4d8dbbcc70d248f6fe"
+        },
+        "content": {
+          "backend": "hia-direct",
+          "catalog_sha256": "61325aadc2fa6740c84037227c9410f5e299267d908cfbbd0be6b05eedfbfbf8",
+          "external_assembler": false,
+          "implementation": {
+            "backend_sha256": "929d12c5e99c8df5cc8c138aad7e9d527560b31dd8953126beec0a2920f0febe",
+            "catalog_sha256": "61325aadc2fa6740c84037227c9410f5e299267d908cfbbd0be6b05eedfbfbf8",
+            "worker_sha256": "7f767953145e722f4cf62cbb4e3617fa2f9b388f3940ad926b5bb9a7309ae642"
+          },
+          "implicit_profitability_optimizer": false,
+          "llvm_codegen": false,
+          "schema": "hepta.hia.agent.compiler-profile.v1"
+        }
+      },
+      "target": {
+        "pin": {
+          "bytes": 256,
+          "sha256": "7713a9bb956eb35d0b6f0863918f63687b331f475fa4e2e0917d83f52e609538",
+          "git_blob": "efa6014767a783360f1fc02ef87ee988f776d3a7"
+        },
+        "content": {
+          "abi": "SysV AMD64 LP64 scalar entries",
+          "features": [
+            "baseline-x86-64"
+          ],
+          "isa": "x86-64",
+          "max_memory_bytes": "4294967296",
+          "min_memory_bytes": "67108864",
+          "operating_system": "Linux",
+          "schema": "hepta.hia.agent.target-profile.v1",
+          "triple": "x86_64-unknown-linux-gnu"
+        }
+      }
+    },
+    "entry_surface": "11 h_hia_* connector tools exposed; only describe and read used in this observation",
+    "cold_start": [
+      "read assembly_grammar/core_language and an exact opcode catalog",
+      "retain workload, objective and cost-policy JSON as artifacts",
+      "freeze context using discovered profiles",
+      "import or patch an explicit Core candidate",
+      "verify requested claims for the exact subject",
+      "emit using canonical lowering or a checked explicit machine plan",
+      "verify actual encoding and, when admitted, independent native refinement",
+      "evaluate baseline and candidate on the entire frozen workload",
+      "adopt only with qualifying receipts and expected generation/epoch"
+    ],
+    "unknown_external_costs": "null and incomplete, never inferred as zero",
+    "cold_start_learning_or_net_benefit_proved": false,
+    "execution_authority": "administrator-installed runtime provider, never supplied context",
+    "consumer_api": "HIAAgentService.acquire_slot/invoke_lease/release_slot",
+    "current_repository_source_identity_joined": false,
+    "notes": [
+      "These installed catalog/worker/backend identities have not been joined to audited Hepta 5be8/b602 or Runtime a4b8.",
+      "The target object is a declared Linux x86-64 SysV scalar profile, not a native target execution result.",
+      "Available methods and read-only discovery do not establish that the new full-Core pipeline is integrated."
+    ]
+  },
+  "private_snapshot_pins": {
+    "hia_runtime_host_list_observation": {
+      "bytes": 2013,
+      "sha256": "11341ae0ca882ff50750a56a55610ed9e04faecf8cc4cb6e39f89987dd5abdc2",
+      "git_blob": "875f6733400f9b0dc52abe22a661121f435ebd08"
+    },
+    "hia_runtime_effective_config_observation": {
+      "bytes": 5117,
+      "sha256": "03ca93c17857752fa7addd25d1ad9c530515582af41885d1903f688d5d44a56d",
+      "git_blob": "997e25500f84a087bd75caddc0fb7deeadf17626"
+    },
+    "hia_live_describe_manifest_observation": {
+      "bytes": 2186,
+      "sha256": "bd2495fe7182c0d19bd4446208ebeca9348ca20716c98bae9c835f75e883ef9b",
+      "git_blob": "53bbc583b09c02f12d4d5a555e4f0f0142c46c6a"
+    },
+    "hia_live_manifest_read": {
+      "bytes": 16970,
+      "sha256": "59e4d69d8d46876723a8f27d42739354593b38262556c1e5c277759c1acaea95",
+      "git_blob": "639bb5343b725171731719def25cf66d478499fa"
+    },
+    "hia_live_profile_backend_observation": {
+      "bytes": 5352,
+      "sha256": "aa2a4426a63a5a6191c6e0be2f215e949992653fc454d38f38fc1c797ef4a9cf",
+      "git_blob": "3073fe8c0b8103d3cc7d676d6596e5b4b14207f4"
+    },
+    "hia_live_profile_compiler_observation": {
+      "bytes": 2070,
+      "sha256": "cd111087e6899c9a078e588e8c8b95d786141443aae853ad4c4d061183e411d4",
+      "git_blob": "6c52ed8d6a302254b21d05746abb8952a89f1284"
+    },
+    "hia_live_profile_target_observation": {
+      "bytes": 748,
+      "sha256": "07f0692d1f251b5fe44b34eeeeb20265675e2b6d0bcf4bb6a807ea59b16c4904",
+      "git_blob": "91e3672f329b1ca60235972a88a6e475d23d2c98"
+    },
+    "hia_live_target_operation_status": {
+      "bytes": 913,
+      "sha256": "d1a8b85ed2e228e6669b8e698ce5ec4b4ab958118c9bad0968760b4d763bba9d",
+      "git_blob": "6be2f9e9fb0b8686db8007972b670cefbde3bdd2"
+    },
+    "hia_live_target_operation_read": {
+      "bytes": 4449,
+      "sha256": "9c4a43edbd8ea22cef96ed805a2d81c1f371338cef5eec9edcbfcc36f34a7f42",
+      "git_blob": "8069edde0850f8ce5a60618a1bec765767385bdd"
+    },
+    "hia_hardware_ai395": {
+      "bytes": 5662,
+      "sha256": "e26168dcf23e7a508b6438a2410b0e1e9eb2cf71bc0b0b56adeeb3d22de45e72",
+      "git_blob": "e2e19b21a5ccc947acfb7ae4667104d3148ea1b1"
+    },
+    "hia_hardware_desktop": {
+      "bytes": 7168,
+      "sha256": "f81e5d701fecd62f4b164851b3a9c515d16c44dd92c056445d089d2740c7e4d5",
+      "git_blob": "03b88971b9ac0894a9243c94b855042e45f30162"
+    },
+    "hia_hardware_mac": {
+      "bytes": 733,
+      "sha256": "c70c64d1b8e58a36b8f965549717b763f7c675c18e4f1c6e80be6cfb71fb8c8c",
+      "git_blob": "2a511787698d1ea6da464f1b9b142672711263b5"
+    },
+    "hia_hardware_pocket4": {
+      "bytes": 6474,
+      "sha256": "dc41d498630703f1b092746f6f061f2270a8cc0246288f880cdb790b10c889a8",
+      "git_blob": "99132647a13651705d1edc1dd9d2fc53b9490d70"
+    },
+    "hia_hardware_rog": {
+      "bytes": 1399,
+      "sha256": "4a12545f348adec7047b6bc0eb7482ead3fb9018dde79321daf80a82292c0a9a",
+      "git_blob": "3415cd6dc543e7fa9cc8c7ef740e3aa3772d0180"
+    }
+  },
+  "privacy": {
+    "excluded": "IP and route addresses, machine hostnames, board/product serials, private job identifiers, operator configuration details and server artifact URIs are omitted.",
+    "raw_snapshot_location": "Retained in the working session; hashes identify structured return snapshots, not transport wire."
+  },
+  "limits": [
+    "Hardware reporting establishes the reported OS/ISA/CPU only; it does not qualify compilation, ABI, linking, execution, memory safety, device APIs or deployment of the current HIA source.",
+    "Accelerator device presence does not establish a HIA GPU/NPU code generator or a usable device allocation.",
+    "No installs, deployments, generated HIA program execution, candidate/verify/emit/evaluate/adopt operations, process termination, device configuration or phone interaction were performed for these observations.",
+    "The ROG failure and absent phone observation remain open; no device-wide compatibility claim."
+  ]
+}
