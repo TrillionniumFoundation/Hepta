@@ -9,7 +9,8 @@ class CurrentGenerationSidecarBinding(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.profile = binding.load_profile()
-        cls.physical = binding.read(binding.GRAPH)
+        cls.physical = binding.previous.before_inventory(
+            binding.read(binding.GRAPH), binding.STAGE, profile=binding.previous.load_profile())
         cls.current = binding.selected_graph(cls.physical, profile=cls.profile)
         cls.previous = binding.predecessor(cls.current, profile=cls.profile)
         cls.observed = json.loads(binding.read(binding.OBSERVATION))

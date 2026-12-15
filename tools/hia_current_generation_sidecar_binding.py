@@ -18,7 +18,7 @@ compiler = observer.current
 original = observer.original
 SELF = 'tools/hia_current_generation_sidecar_binding.py'
 PROFILE = 'docs/HIA_CURRENT_GENERATION_SIDECAR_BINDING_V1.json'
-PROFILE_PIN = {'bytes': 17384, 'sha256': '2f993518d01c3485d434e418881b516501337bf76fb9f6d701284a6ab29d7e1a'}
+PROFILE_PIN = {'bytes': 17384, 'sha256': 'b3cffc422bcbf97c333eec5b09629b2a21a971b79faced8b7ee3d6475f9ebcec'}
 PROFILE_NAME = 'current-compiler-generation-sidecar-v104'
 OBSERVATION = 'docs/HIA_CURRENT_GENERATION_SIDECAR_CONSTRUCTION_V1.json'
 OBSERVER = observer.SELF
@@ -124,6 +124,18 @@ def git_predecessor(raw, *, profile=None, compiler_profile=None):
     return previous.retained_graph(before, STAGE, profile=toolchain)
 
 
+def observed_input(take, name, profile):
+    """Recover the exact proof reader recorded by the original sidecar run."""
+    raw = take(name)
+    if name == observer.proof.SELF:
+        require(pin(raw) == profile['retained_inputs'][name], 'current proof reader differs')
+        old_pin = {'bytes': 57761, 'sha256': 'ba45cc9351fda3b16c6002a12f69286371d6617b3f04329182ad439bf8d33a84'}
+        line = b'PROFILE_PIN = ' + repr(observer.proof.PROFILE_PIN).encode()
+        require(raw.count(line) == 1, 'one exact proof profile declaration required')
+        raw = raw.replace(line, b'PROFILE_PIN = ' + repr(old_pin).encode(), 1)
+    return raw
+
+
 def checked_observation(take, profile):
     raw = take(OBSERVATION)
     require(pin(raw) == profile['observation'], 'complete native sidecar observation differs')
@@ -145,7 +157,7 @@ def checked_observation(take, profile):
             and report['observer'] == pin(take(OBSERVER))
             and report['compiler'] == compiler.CURRENT_COMPILER
             and report['source_builder'] == previous.load_profile(ROOT)['current_builder']
-            and report['compiler_profile'] == {'path': previous.PROFILE, **previous.PROFILE_PIN}
+            and report['compiler_profile'] == {'path': previous.PROFILE, **previous.CONSTRUCTION_PROFILE}
             and report['explicit_identity_targets'] == profile['explicit_identity_targets'] == observer.TARGETS,
             'complete native sidecar scope, source, limits or typed identity roles differ')
     namespace, clones = observer.private_scope(take(observer.ORIGINAL), {})
@@ -168,7 +180,7 @@ def checked_observation(take, profile):
             and set(report['products']) == {ARTIFACT} and report['products'] == profile['products']
             and len(report['strict_replays']) == 2,
             'complete observed sidecar products or graph bindings differ')
-    physical = take(GRAPH)
+    physical = previous.before_inventory(take(GRAPH), STAGE, profile=previous.load_profile(ROOT))
     before = predecessor(physical, profile=profile) if pin(physical) == profile['relation']['after'] else physical
     after = forward(before, profile=profile)
     count, nodes = original.parse_graph(before)
@@ -218,7 +230,7 @@ def checked_observation(take, profile):
     require(set(report['executed_sources']) == set(profile['executed_sources']),
             'complete actual sidecar executed source domain differs')
     for name, row in report['executed_sources'].items():
-        require(row['source'] == profile['executed_sources'][name] == pin(take(name))
+        require(row['source'] == profile['executed_sources'][name] == pin(observed_input(take, name, profile))
                 and row['calls'] > 0 and row['definitions']
                 and all(value['complete_nested_code_shape_checked'] is True for value in row['definitions'].values()),
                 'actual sidecar executable source identity differs: ' + name)
@@ -227,7 +239,7 @@ def checked_observation(take, profile):
                 for name, value in report['input_captures'].items() if name.startswith(prefix)}
     require(captures == profile['physical_source_captures'], 'complete physical sidecar input domain differs')
     for name, identity in captures.items():
-        value = before if name == GRAPH else take(name)
+        value = before if name == GRAPH else observed_input(take, name, profile)
         require(pin(value) == identity, 'complete captured sidecar input changed: ' + name)
     return report
 

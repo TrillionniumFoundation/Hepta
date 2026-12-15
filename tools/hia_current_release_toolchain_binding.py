@@ -24,7 +24,7 @@ from tools import hia_borrowed_u64_release_binding as borrowed
 
 SELF = 'tools/hia_current_release_toolchain_binding.py'
 PROFILE = 'docs/HIA_CURRENT_RELEASE_TOOLCHAIN_BINDING_V1.json'
-PROFILE_PIN = {'bytes': 68711, 'sha256': '433b024f933570ac13863c06aba27811dba5fd72ef0205f27748e1e0dabb1c46'}
+PROFILE_PIN = {'bytes': 68711, 'sha256': 'b8ae03be834d1c609bd94d094743281703d5a736eac9cf5ccf3966f889b40fb8'}
 BASE = 'f98c98e9109b7bed4b8896c2972ed51059d10085'
 STAGES = toolchain.STAGES
 READERS = {
@@ -108,6 +108,51 @@ def construction_toolchain(lane):
     return result
 
 
+# The compiler construction record predates the HIAINV02 collection limit.
+# The recorded kit and its builder stay immutable. Apply the inventory change
+# only after the original release layers have selected their complete graphs.
+POLICY = 'examples/hia_bootstrap/source_build_policy.hepta'
+COLLECTION_POLICY = {'bytes': 95089, 'sha256': 'db77bb7fdc7821481cba9837216d81563a9730f1836ae40d4b6dcb3299a9847c'}
+COLLECTION_BUILDER = {'bytes': 819827, 'sha256': '543cc036b2913dfc1971a271df51a3817905d5c79282e080a4c5cae36093dd67'}
+CONSTRUCTION_PROFILE = {'bytes': 68711, 'sha256': '433b024f933570ac13863c06aba27811dba5fd72ef0205f27748e1e0dabb1c46'}
+
+
+def construction_policy(raw):
+    current = b'  v81:u64 = const() {"value":400}\n'
+    original = b'  v81:u64 = const() {"value":384}\n'
+    require(pin(raw) == COLLECTION_POLICY and raw.count(current) == 1,
+            'complete collection inventory source differs')
+    before = raw.replace(current, original, 1)
+    require(before.count(original) == 1 and before.replace(original, current, 1) == raw,
+            'inventory policy does not recover its construction source')
+    return before
+
+
+def inventory_graph(raw, stage, *, profile, reverse=False):
+    """Retarget only the checked digest of the imported hia-source-build."""
+    require(type(raw) is bytes and stage in STAGES, 'unregistered inventory graph')
+    if stage not in profile['builder_stages']:
+        return raw
+    old, new = profile['current_builder'], COLLECTION_BUILDER
+    require(old['bytes'] == new['bytes'] and old != new, 'inventory builder pair differs')
+    transition = {'previous_builder': old, 'current_builder': new}
+    left, right = (new, old) if reverse else (old, new)
+    changed, edits = borrowed.rewrite_builder(raw, left, right, profile=transition)
+    recovered, _ = borrowed.rewrite_builder(changed, right, left, profile=transition)
+    require(recovered == raw and [row['field'] for row in edits
+            if row['before_hex'] != row['after_hex']] == ['sha256'],
+            'inventory binding must change exactly one builder digest')
+    return changed
+
+
+def before_inventory(raw, stage, *, profile):
+    """Leave earlier inputs to their original whole-graph endpoint checks."""
+    require(type(raw) is bytes and stage in STAGES, 'unregistered inventory input')
+    if stage in profile['builder_stages'] and bytes.fromhex(COLLECTION_BUILDER['sha256']) in raw:
+        return inventory_graph(raw, stage, profile=profile, reverse=True)
+    return raw
+
+
 def load_profile(root=ROOT):
     root = Path(root)
     require(root.absolute() == ROOT == root.resolve(strict=True),
@@ -132,6 +177,10 @@ def load_profile(root=ROOT):
                 'whole_cold_qualified', 'whole_release_qualified',
                 'whole_native_delivery_qualified', 'whole_program_retirement')),
             'complete current release profile domain or scope differs')
+    prior_profile = dict(profile, reader_template={
+        'bytes': 13591, 'sha256': 'e4bfb258a8e017bd1cfcf2f835d1a4fc5e2e7c8f2106c017fa33db41cbbdaf3a'})
+    require(pin(canonical(prior_profile)) == CONSTRUCTION_PROFILE,
+            'original release toolchain profile differs beyond the reader')
     _readers()
     for name, expected in profile['retained_inputs'].items():
         require(pin(compiler._read(root / name)[0]) == expected,
@@ -157,8 +206,12 @@ def load_profile(root=ROOT):
             and first['compiler_source'] == compiler.CURRENT_SOURCE
             and first['compiler'] == compiler.CURRENT_COMPILER,
             'independently constructed complete compiler, builder or kit endpoints differ')
+    require(POLICY in report['source_pins'], 'missing source builder policy')
     for name, expected in report['source_pins'].items():
-        require(pin(compiler._read(root / name)[0]) == expected,
+        actual = compiler._read(root / name)[0]
+        if name == POLICY:
+            actual = construction_policy(actual)
+        require(pin(actual) == expected,
                 'current native component source differs: ' + name)
     return profile
 

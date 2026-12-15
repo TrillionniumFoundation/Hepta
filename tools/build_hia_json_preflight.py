@@ -36,9 +36,14 @@ def admit_cold_build(compiler_bytes: bytes, cold_bytes: bytes):
     from tools.hia_native_cold_admission import SCHEMA, admit_native_report, read_json
     from tools.hia_release_contract import source_domain, validate_release_contract
     qualification = read_json(cold_bytes)
+    # Reject an unrecognised envelope before reading a source tree. Only the
+    # validated contract can select which of the two reports is admissible.
+    hosted_schema = 'hepta.hia.selfhost-cold-replay.v1'
+    if type(qualification) is not dict or qualification.get('schema') not in (SCHEMA, hosted_schema):
+        raise ValueError('a completed matching native cold qualification is required')
     contract = validate_release_contract(ROOT)
     if source_domain(contract) == 'native':
-        if type(qualification) is not dict or qualification.get('schema') != SCHEMA:
+        if qualification['schema'] != SCHEMA:
             raise ValueError('native source domain requires a native-v2 cold qualification; '
                              'a completed matching native cold qualification is required')
         from tools.generate_hia_native_observer import reference_image
@@ -53,8 +58,7 @@ def admit_cold_build(compiler_bytes: bytes, cold_bytes: bytes):
         'no_inherited_home_or_python_cache', 'no_inherited_seed_or_successor_images',
         'origin_hashes_preserved', 'owned_process_tree_cleanup_confirmed',
         'source_export_hashes_preserved'}
-    if (type(qualification) is not dict
-            or qualification.get('schema') != 'hepta.hia.selfhost-cold-replay.v1'
+    if (qualification['schema'] != hosted_schema
             or qualification.get('profile') != PROFILE
             or qualification.get('status') != 'COLD_SELFHOST_REPLAY_PASS'
             or type(qualification.get('returncode')) is not int or qualification['returncode'] != 0

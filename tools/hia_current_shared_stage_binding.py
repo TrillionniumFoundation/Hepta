@@ -27,7 +27,7 @@ from tools import qualify_hia_current_shared_source_stages as observer
 
 SELF = 'tools/hia_current_shared_stage_binding.py'
 PROFILE = 'docs/HIA_CURRENT_SHARED_STAGE_BINDING_V1.json'
-PROFILE_PIN = {'bytes': 44512, 'sha256': 'a69e190a31da53ab2af3bf35f658d3a08d4d4cf1fc58132d1923595f3b09e7fe'}
+PROFILE_PIN = {'bytes': 44512, 'sha256': 'de6a9c01fc1914252735387de160b50577b9e18b3b6a57f6104eb63535166144'}
 PROFILE_NAME = 'current-compiler-shared-stages-v102'
 OBSERVATION = 'docs/HIA_CURRENT_SHARED_STAGES_NATIVE_V1.json'
 OBSERVATION_PIN = {'bytes': 1257286, 'sha256': '704556818083e9266623b7d40d0a36850bfb39b9a6c3ae579bf88c311197d9e9'}
@@ -165,7 +165,8 @@ def _stage_observation(stage, report, profile):
     row = profile['graphs'][stage]
     discovery = report['discovery'][stage]
     candidate = {key: report['candidate_graphs'][stage][key] for key in ('bytes', 'sha256')}
-    raw = read(previous.graph_path(stage))
+    raw = previous.before_inventory(read(previous.graph_path(stage)), stage,
+                                    profile=previous.load_profile(ROOT))
     before = raw if pin(raw) == row['before'] else predecessor(raw, stage, profile=profile)
     after = forward(before, stage, profile=profile)
     old_nodes, nodes = (previous.toolchain.parse_graph(value)[1] for value in (before, after))
@@ -263,8 +264,9 @@ def _input_observation(report, profile):
         'complete observed dependency product domain differs')
     for row in report['dependencies'].values():
         name = observer.BOOT + 'release_stage_' + row['stage'] + '.hiastd'
+        dependency = previous.before_inventory(read(name), row['stage'], profile=previous.load_profile(ROOT))
         require(row['whole_dependency_dag_executed'] is False
-            and pin(read(name)) == captures[name],
+            and pin(dependency) == captures[name],
             'dependency graph changed or gained an unexecuted qualification')
 
 
@@ -363,6 +365,13 @@ def root_transform(raw, *, inverse=False):
 
 
 def bind_graph(raw, stage, *, profile, compiler_profile, proof_profile):
+    before = previous.before_inventory(raw, stage, profile=compiler_profile)
+    selected = _component_graph(before, stage, profile=profile,
+                                compiler_profile=compiler_profile, proof_profile=proof_profile)
+    return previous.inventory_graph(selected, stage, profile=compiler_profile)
+
+
+def _component_graph(raw, stage, *, profile, compiler_profile, proof_profile):
     require(stage in previous.STAGES, 'stage outside the original fourteen graphs')
     if stage == 'generation_root' and pin(raw) == ROOT_AFTER:
         raw = root_transform(raw, inverse=True)
@@ -385,9 +394,10 @@ def bind_graph(raw, stage, *, profile, compiler_profile, proof_profile):
 
 
 def git_predecessor(raw, stage, *, profile, compiler_profile, proof_profile):
+    raw = previous.before_inventory(raw, stage, profile=compiler_profile)
     if stage == sidecar.STAGE:
         return sidecar.git_predecessor(raw, compiler_profile=compiler_profile)
-    current = bind_graph(raw, stage, profile=profile,
+    current = _component_graph(raw, stage, profile=profile,
         compiler_profile=compiler_profile, proof_profile=proof_profile)
     if stage == 'generation_root':
         current = root_transform(current, inverse=True)
@@ -404,7 +414,7 @@ def prepare(root=ROOT, *, write=False):
     profile = load_profile(root)
     compiler_profile, proof_profile = previous.load_profile(root), proof.load_profile(root)
     sidecar_profile = sidecar.load_profile(root)
-    names = {SELF, PROFILE, OBSERVATION, *ROOT_INPUTS, *profile['retained_inputs'],
+    names = {SELF, PROFILE, OBSERVATION, previous.POLICY, *ROOT_INPUTS, *profile['retained_inputs'],
         sidecar.SELF, sidecar.PROFILE, sidecar.OBSERVATION, *sidecar_profile['retained_inputs'],
         *profile['physical_native_inputs'], *proof_profile['retained_inputs'],
         proof.SELF, proof.PROFILE, proof.OBSERVATION, proof.CALLS, proof.DECLARATION,

@@ -34,7 +34,8 @@ class CurrentSharedStageTests(unittest.TestCase):
         changed = 0
         for stage in current.STAGES:
             row = self.profile['graphs'][stage]
-            raw = current.read(row['path'])
+            raw = current.previous.before_inventory(current.read(row['path']), stage,
+                                                    profile=self.compiler_profile)
             before = current.predecessor(raw, stage, profile=self.profile)
             self.assertEqual(current.pin(before), row['before'])
             self.assertEqual(sha1(b'blob ' + str(len(before)).encode() + b'\0' + before).hexdigest(),
@@ -49,6 +50,31 @@ class CurrentSharedStageTests(unittest.TestCase):
             self.assertEqual(sum(x[0] == 8 for x in b[1]), row['comparisons'])
             changed += len(changes)
         self.assertEqual(changed, 27)
+
+    def test_inventory_changes_only_the_twelve_source_builder_digests(self):
+        compiler = current.previous
+        old = self.compiler_profile['current_builder']
+        new = compiler.COLLECTION_BUILDER
+        changed = []
+        for stage in compiler.STAGES:
+            raw = current.read(compiler.graph_path(stage))
+            before = compiler.before_inventory(raw, stage, profile=self.compiler_profile)
+            self.assertEqual(compiler.inventory_graph(before, stage, profile=self.compiler_profile), raw)
+            if stage not in self.compiler_profile['builder_stages']:
+                self.assertEqual(before, raw)
+                continue
+            changed.append(stage)
+            left, right = [compiler.toolchain.parse_graph(g) for g in (before, raw)]
+            self.assertEqual(left[0], right[0])
+            edits = [(a, b) for a, b in zip(left[1], right[1], strict=True) if a != b]
+            self.assertEqual(len(edits), 1)
+            a, b = edits[0]
+            self.assertEqual(a[:3], b[:3])
+            self.assertEqual((a[0], a[3].hex(), b[3].hex()), (12, old['sha256'], new['sha256']))
+            with self.assertRaises(ValueError):
+                compiler.inventory_graph(raw, stage, profile=self.compiler_profile)
+        self.assertEqual(changed, self.compiler_profile['builder_stages'])
+        self.assertEqual(len(changed), 12)
 
     def test_extra_typed_literal_consumer_and_wrong_role_comparison_are_refused(self):
         stage = 'generation_prepare'

@@ -27,6 +27,11 @@ class CurrentReleaseToolchainTests(unittest.TestCase):
             with self.subTest(stage=stage):
                 row = self.profile['graphs'][stage]
                 raw = (ROOT / row['path']).read_bytes()
+                raw = current.before_inventory(raw, stage, profile=self.profile)
+                if stage == shared.sidecar.STAGE:
+                    raw = shared.sidecar.predecessor(raw)
+                if stage == 'generation_root':
+                    raw = shared.root_transform(raw, inverse=True)
                 if stage in shared.STAGES:
                     raw = shared.predecessor(raw, stage, profile=self.shared_profile)
                 if stage == 'llvm_public':
@@ -55,6 +60,15 @@ class CurrentReleaseToolchainTests(unittest.TestCase):
                 changed += len(changes)
         self.assertEqual(changed, 61)
 
+    def test_inventory_policy_recovers_only_the_recorded_construction_source(self):
+        policy = (ROOT / current.POLICY).read_bytes()
+        record = json.loads((ROOT / current.compiler.CONSTRUCTION).read_bytes())
+        prior = current.construction_policy(policy)
+        self.assertEqual(current.pin(prior), record['source_pins'][current.POLICY])
+        for other in (prior, policy[:-1], policy + b'\n', bytearray(policy)):
+            with self.assertRaises(ValueError):
+                current.construction_policy(other)
+
     def test_current_component_identities_come_from_both_actual_native_constructions(self):
         raw = (ROOT / current.compiler.CONSTRUCTION).read_bytes()
         self.assertEqual(current.pin(raw), {key: self.profile['construction'][key] for key in ('bytes', 'sha256')})
@@ -71,6 +85,7 @@ class CurrentReleaseToolchainTests(unittest.TestCase):
 
     def test_unknown_graphs_truncations_and_fifteenth_stage_are_rejected(self):
         raw = (ROOT / current.graph_path('value')).read_bytes()
+        raw = current.before_inventory(raw, 'value', profile=self.profile)
         changed = bytearray(raw)
         changed[-1] ^= 1
         for invalid in (bytes(changed), raw[:-1], raw + b'\0', bytearray(raw)):
@@ -83,6 +98,7 @@ class CurrentReleaseToolchainTests(unittest.TestCase):
 
     def test_original_typed_rewriter_refuses_identity_with_a_noncomparison_consumer(self):
         raw = (ROOT / current.graph_path('value')).read_bytes()
+        raw = current.before_inventory(raw, 'value', profile=self.profile)
         previous = current.retained_graph(raw, 'value', profile=self.profile)
         publications, nodes = current.toolchain.parse_graph(previous)
         literal = next(edit['handle'] for edit in self.profile['graphs']['value']['edits']['toolchain']
@@ -94,6 +110,7 @@ class CurrentReleaseToolchainTests(unittest.TestCase):
 
     def test_original_typed_rewriter_refuses_identity_compared_against_another_role(self):
         raw = (ROOT / current.graph_path('value')).read_bytes()
+        raw = current.before_inventory(raw, 'value', profile=self.profile)
         previous = current.retained_graph(raw, 'value', profile=self.profile)
         publications, nodes = current.toolchain.parse_graph(previous)
         edits = self.profile['graphs']['value']['edits']['toolchain']
@@ -112,6 +129,7 @@ class CurrentReleaseToolchainTests(unittest.TestCase):
 
     def test_original_builder_rewriter_refuses_an_additional_literal_consumer(self):
         raw = (ROOT / current.graph_path('value')).read_bytes()
+        raw = current.before_inventory(raw, 'value', profile=self.profile)
         previous = current.retained_graph(raw, 'value', profile=self.profile)
         intermediate, _ = current.toolchain.rewrite_predecessor(
             previous, self.profile['previous_toolchain'], self.profile['current_toolchain'])

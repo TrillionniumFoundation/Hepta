@@ -29,7 +29,7 @@ from tools.hia_audit_package_successor import project
 
 SELF = 'tools/hia_current_public_proof_binding.py'
 PROFILE = 'docs/HIA_CURRENT_PUBLIC_PROOF_BINDING_V1.json'
-PROFILE_PIN = {'bytes': 57761, 'sha256': 'ba45cc9351fda3b16c6002a12f69286371d6617b3f04329182ad439bf8d33a84'}
+PROFILE_PIN = {'bytes': 57761, 'sha256': '7b024e90d6334529f63ccda54d6d9cedffa7b8efd1ef8cc6b40357a3b5df7682'}
 PROFILE_NAME = 'current-compiler-public-proof-v101'
 BASE = previous.BASE
 OBSERVER = 'tools/qualify_hia_current_public_proof_binding.py'

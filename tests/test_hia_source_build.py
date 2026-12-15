@@ -323,6 +323,22 @@ class SourceBuilderSourceTests(unittest.TestCase):
                 build(base / 'absent', base / 'compiler', base / 'cold.json')
             self.assertFalse((base / 'absent').exists())
 
+    def test_only_recognized_cold_envelopes_reach_source_contract_admission(self):
+        from unittest.mock import patch
+        from tools.build_hia_json_preflight import admit_cold_build
+        from tools.hia_native_cold_admission import SCHEMA
+
+        with patch('tools.hia_release_contract.validate_release_contract',
+                   side_effect=ValueError('unmatched source contract')) as validate:
+            for report in (None, [], {}, {'schema': []}, {'schema': 'other'}):
+                with self.subTest(report=report), self.assertRaisesRegex(ValueError, 'cold qualification'):
+                    admit_cold_build(b'compiler', json.dumps(report).encode())
+            validate.assert_not_called()
+            for schema in (SCHEMA, 'hepta.hia.selfhost-cold-replay.v1'):
+                with self.subTest(schema=schema), self.assertRaisesRegex(ValueError, 'unmatched source contract'):
+                    admit_cold_build(b'compiler', json.dumps({'schema': schema}).encode())
+            self.assertEqual(validate.call_count, 2)
+
 
 class SourceBuilderNativeTests(unittest.TestCase):
     @classmethod
@@ -545,6 +561,26 @@ class SourceBuilderNativeTests(unittest.TestCase):
             app.write_bytes(rebuilt)
             app.chmod(0o500)
             previous = rebuilt
+
+    def test_inventory_builders_rebuild_each_other_from_exact_policy_sources(self):
+        from tools import hia_current_release_toolchain_binding as binding
+
+        recorded = json.loads((ROOT / binding.compiler.CONSTRUCTION).read_bytes())
+        prior = recorded['constructions']['current-first']['builder']
+        self.assertEqual(binding.pin(self.original_app), binding.COLLECTION_BUILDER)
+        self.assertEqual(prior, recorded['constructions']['current-second']['builder'])
+        legacy = [(name, mode, binding.construction_policy(raw)
+                   if name == 'source_build_policy.hepta' else raw)
+                  for name, mode, raw in self.sources]
+        old_kit = self.run_app(bundle(legacy))
+        old_app = self.run_app(old_kit, 'pack')
+        self.assertEqual(binding.pin(old_app), prior)
+        path = self.case / 'original-builder'
+        path.write_bytes(old_app)
+        path.chmod(0o500)
+        new_kit = self.run_app(self.input_bundle, app=path)
+        self.assertEqual(new_kit, self.run_app(self.input_bundle))
+        self.assertEqual(self.run_app(new_kit, 'pack', app=path), self.original_app)
 
     def test_actual_compiler_swap_restored_before_receipt_check_is_rejected(self):
         from tools.build_hia_source_build import _check_compile_receipt
