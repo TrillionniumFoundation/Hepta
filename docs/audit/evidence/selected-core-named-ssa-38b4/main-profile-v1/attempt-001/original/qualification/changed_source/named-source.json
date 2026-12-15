@@ -1,0 +1,30 @@
+{
+  "code": [
+    {
+      "left": "left",
+      "operation": "sub",
+      "output": "sum",
+      "right": "right"
+    },
+    {
+      "operation": "literal",
+      "output": "bias",
+      "value": 17
+    },
+    {
+      "left": "sum",
+      "operation": "add",
+      "output": "biased",
+      "right": "bias"
+    },
+    {
+      "left": "biased",
+      "operation": "sub",
+      "output": "restored",
+      "right": "bias"
+    }
+  ],
+  "first": "left",
+  "result": "restored",
+  "second": "right"
+}

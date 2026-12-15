@@ -1,0 +1,15 @@
+{
+  "kind": "tool_transport_not_math_gate",
+  "command": [
+    "python3",
+    "-B",
+    "restore.py"
+  ],
+  "result": {
+    "chunk_id": "239d85",
+    "wall_time_seconds": 0.008199945,
+    "exit_code": 1,
+    "original_token_count": 239,
+    "output": "Traceback (most recent call last):\n  File \"/tmp/hia-lean419-main-restore-38b4/restore.py\", line 48, in <module>\n    context = ssl.create_default_context(cafile=str(ca) if ca.is_file() else None)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/ssl.py\", line 723, in create_default_context\n    context.load_verify_locations(cafile, capath, cadata)\nssl.SSLError: [X509: NO_CERTIFICATE_OR_CRL_FOUND] no certificate or crl found (_ssl.c:4167)\n{\"elapsed_ns\": \"13146047\", \"error\": {\"message\": \"[X509: NO_CERTIFICATE_OR_CRL_FOUND] no certificate or crl found (_ssl.c:4167)\", \"type\": \"SSLError\"}, \"lean_or_hia_executed\": false, \"ok\": false, \"schema\": \"hepta.audit.selected-main-lean-restore.v1\", \"target\": \"/dev/shm/hia-selected-ssa-proof-38b4\", \"url\": \"https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst\"}\n"
+  }
+}
