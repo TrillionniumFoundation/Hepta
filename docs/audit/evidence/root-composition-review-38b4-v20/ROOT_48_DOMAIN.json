@@ -1,0 +1,126 @@
+{
+  "schema": "hepta.audit.root-current-installed-product-domain.v1",
+  "observed_utc": "2026-12-15 11:51:01 UTC",
+  "status": "CURRENT_DECLARED_SET_CONFIRMED_OLD51_RETAINED_NEW_GATE_PENDING",
+  "source": "5b9134b9c512d7c273149db8d0ecb88d017ce196",
+  "historical_actual_source": "aa91273099b1b7e4b358d7e4e19bb2b3263753d3",
+  "full_raw_inputs": [
+    {
+      "label": "actual",
+      "bytes": 18627,
+      "sha": "ae73af9631ca1898b070f421abd5fad9642167e9"
+    },
+    {
+      "label": "plan",
+      "bytes": 71211,
+      "sha": "ae101dd9be4b550ee9ed3698635d8aa05417e7a8"
+    },
+    {
+      "label": "prior_comparison",
+      "bytes": 14783,
+      "sha": "b8ef4a19093c3b4ed576a99c98fa8f612a597b75"
+    },
+    {
+      "label": "old_binder",
+      "bytes": 32077,
+      "sha": "1d8665cdf45763ba711f72da4d8b6b004313b0c2"
+    },
+    {
+      "label": "current_profile",
+      "bytes": 15351,
+      "sha": "89c6acd4addf8c90bb0944764948f59ea95f2737"
+    },
+    {
+      "label": "retained_construction_reader",
+      "bytes": 48009,
+      "sha": "939b372fb9b390467940e8960c4a8bae0a2832ef"
+    }
+  ],
+  "checks": {
+    "actual_count": 48,
+    "declared_unique_stage_paths": 48,
+    "top_level_installed_paths": 48,
+    "actual_vs_stage_paths": true,
+    "actual_vs_top_level_paths": true,
+    "complete_stage_rows_vs_independent_report": true,
+    "all_original_51_predicates_unchanged": [
+      {
+        "line": 153,
+        "text": "            and build['installed_count'] == 51 and len(build['stages']) == 7,"
+      },
+      {
+        "line": 160,
+        "text": "            and exported['original_stage_count'] == 7 and exported['installed_tool_count'] == 51,"
+      },
+      {
+        "line": 215,
+        "text": "            and len(stages) == 7 and len(tools) == 51"
+      }
+    ],
+    "retained_check_construction_compares_full_plan_paths_to_actual_manifest": true,
+    "retained_check_construction_compares_actual_bytes_and_modes": true
+  },
+  "actual_paths": [
+    "cold-bundle.hiadat",
+    "hia-cold",
+    "hia-cold-build",
+    "hia-cold-master",
+    "hia-cold-process-owner",
+    "hia-cold-qualification-driver",
+    "hia-cold-report-admit",
+    "hia-cold-source-export",
+    "hia-independent-subprocess",
+    "hia-seed-assembly",
+    "hia-seed-backend",
+    "hia-seed-filter-pack",
+    "hia-seed-projector",
+    "hia-source-bootstrap",
+    "hia-source-contract",
+    "hia-source-contract-manifest",
+    "roots/artifact-001-archive",
+    "roots/artifact-006-reference_packet",
+    "roots/artifact-007-vm",
+    "roots/artifact-008-cases_gate",
+    "roots/artifact-009-observer",
+    "roots/artifact-010-check",
+    "roots/artifact-011-linked_observer",
+    "roots/artifact-012-linked_check",
+    "roots/artifact-013-linker",
+    "roots/artifact-014-owned_inventory",
+    "roots/artifact-015-util",
+    "roots/artifact-020-structure",
+    "roots/artifact-023-word_source",
+    "roots/artifact-027-mutate",
+    "roots/artifact-028-alpha_tool",
+    "roots/artifact-031-linked_packer_root",
+    "roots/artifact-032-reference_packet_30m",
+    "roots/artifact-033-vm_30m",
+    "roots/artifact-042-observer_linker",
+    "roots/artifact-043-general_backend",
+    "roots/artifact-044-export_inventory",
+    "roots/artifact-045-general_linker",
+    "roots/artifact-046-allocator_policy",
+    "roots/artifact-047-allocator_bundle",
+    "roots/artifact-048-allocator_bind",
+    "roots/artifact-049-allocator_observer",
+    "roots/artifact-050-allocator_gate",
+    "roots/artifact-051-fault",
+    "roots/artifact-052-export_observer",
+    "roots/artifact-053-qualification_assembly",
+    "roots/artifact-054-qualification_projector",
+    "roots/artifact-055-qualification_factory"
+  ],
+  "limitations": [
+    "The actual installed inventory is from aa912; no 5b913 construct has executed.",
+    "The older full 51-product inventory has not been compared; no claim that exactly three particular products were removed.",
+    "The 1889 profile still changes only old source counts and retains all three 51 predicates; it cannot accept current 48 by merely changing 1889 to 1913.",
+    "A new explicit domain must retain the old accepted domain and full physical/source/byte constraints; no global count relaxation."
+  ],
+  "qualification": {
+    "new_current_construct": false,
+    "whole_cold": false,
+    "canonical": false,
+    "installed": false,
+    "native_execution_by_this_review": false
+  }
+}

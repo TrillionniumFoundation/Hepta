@@ -1,0 +1,163 @@
+{
+  "schema": "hepta.native-da664-fullcold-static-peer-review.v1",
+  "status": "SOURCE_REVIEW_GO",
+  "reviewer": "runtime_agent",
+  "runner_commit": "40114d4e4f5729c3f81d1b045f54664f0311b879",
+  "runner_tree": "42c87be796dbd4bca0bb33e595e295c41aa10eb9",
+  "source_commit": "da664843dc2673e731a3d3cc0086ca8d3741c4e8",
+  "source_tree": "a89eff8b570e903c8b35718e50ba819e3678314e",
+  "inputs": {
+    "da664-observer": {
+      "bytes": 40438,
+      "git": "92e2182425f92047e6271835fc85fd034f069fd9",
+      "sha256": "e956a11f10ac7e7b2c415648897dbf6244d1331092a5eb7727185b49cce968dd"
+    },
+    "da664-workflow": {
+      "bytes": 3323,
+      "git": "376976827c59ca1d0718d71962846d4719d457b1",
+      "sha256": "dc80c3bdd47863593edd4d293d3fd8e5c00d1f4f7d69a486643f05780611db39"
+    },
+    "da664-diff": {
+      "bytes": 8284,
+      "git": "f270d2423a6ffe7db9ee17c9eb62b78e9fa46e88",
+      "sha256": "d72669b048867fcf668c36acc94958caa5407ff2ba3bcb2a14ea6aa48c006579"
+    },
+    "da664-static": {
+      "bytes": 8852,
+      "git": "05b4ba84056d5f9bd6f4f8959e51b17537ee1058",
+      "sha256": "281b19fd6b2981131f175d1eb3e91312ac7dd614ac93b5b2b5d866b69400a07a"
+    },
+    "da664-before-0": {
+      "bytes": 40427,
+      "git": "7151cd5862b2df67e4f564e0e912f51f5fecfd76",
+      "sha256": "3705c08529571280683d17cae96c1e4588d77eed3af08ba1c9bd284633d021b0"
+    },
+    "da664-before-1": {
+      "bytes": 3323,
+      "git": "224922cea3ae73a36abcbf76566ba38a48e22a64",
+      "sha256": "48d626237de4708ec4777c764f9e7784d9855e0c3b5b089efbd61e4feb82dd9d"
+    }
+  },
+  "exact_diff_checks": {
+    "whole_observer_inverse_exact": true,
+    "whole_workflow_inverse_exact": true,
+    "assignment_changes": 19,
+    "other_text_changes": 2,
+    "whole_try_execution_acceptance_finally": {
+      "bytes": 9099,
+      "git": "b1ee908a5efc567d2f7938a832003d59058302fb",
+      "sha256": "d33dc9409efe60af9524e9194359f5229879b3adab9678f1639cc206fc47441a"
+    }
+  },
+  "independent_ast_checks": {
+    "changed_definition": [
+      "admit_original_inputs"
+    ],
+    "full_diff_exact": true,
+    "native_calls": 0,
+    "product_imports": 0,
+    "top_definitions": 22,
+    "unchanged_definitions": [
+      "pin",
+      "encoded",
+      "git_blob",
+      "stamp",
+      "ordinary",
+      "git",
+      "state",
+      "capture",
+      "audit_git",
+      "runner_snapshot",
+      "save",
+      "check_bytes",
+      "read_json",
+      "retain",
+      "write_metadata",
+      "setup_runner",
+      "NoRedirect",
+      "fetch_original_artifact",
+      "fetch_member_manifest",
+      "directory_inventory",
+      "restore_original"
+    ]
+  },
+  "original_manifest": {
+    "git": "28dd643b74fede796eae893337f49df6c684b0be",
+    "bytes": 715032,
+    "sha256": "d97efb6b273edd4c4c23ad3cc2454bc685e44edf93d312588d068c26019b8319",
+    "members": 2036,
+    "expanded_bytes": 465199024,
+    "exported_source_members": 1913,
+    "exported_source_bytes": 350591078,
+    "archive": {
+      "bytes": 115882789,
+      "git_blob": "63e489309946defc42c05e6ec1af712402b4e51e",
+      "sha256": "a51e4b0971068f3c2cc29fd5e12ee71a2ea4cf26a18add988a05470b09e97ed3"
+    }
+  },
+  "findings": [
+    "Exactly19 top-level source/transport assignments and two text replacements reproduce the new observer; inverse recovers all40427 original bytes. Only admit_original_inputs changes among22 top-level definitions, and only its independently summed exported byte total changes350589660→350591078.",
+    "The complete original9099-byte try/execution/acceptance/except/finally tail is byte-identical, including terminal-before-report admission, all six commands, failure preservation and postflight qualification revocation.",
+    "The same-source construction/export observation and its preparation report are read without rerunning preseed, preparation, construction or export. Complete115882789B archive and715032B member manifest have strict bytes/SHA/Git pins; the manifest's2036 entries and1913 exported source entries reproduce the declared totals.",
+    "Restoration uses exact private absolute original locations, exclusive writes, regular-file/symlink/path checks, complete CRC/SHA/Git/mode checks, full new physical inventory and unchanged restored-directory checks. It explicitly does not transfer old physical identity.",
+    "Actual current authority1913, complete sources1915 including two development plans,48 installed products/seven construction stages/seven bootstrap roots and collection post-plan remain enforced.",
+    "The original native chain file remains40341B Git2a173b1f21d6c168be659f4da62b59d543ada94e; its complete main remains22518B SHA40c41a342592b8ddfb2092de8635a8b5faf43b500689645e38f6084057afe146.",
+    "Native qualification180 seconds plus cleanup3,60 phases479890 nodes,2 phase workers/1 archive worker/max2 pending/max4 unsealed, six360/360/1830/360/360/1830 outer stages and aggregate5100+300=5400 remain unchanged. Workflow100-minute invocation and120-minute job caps are unchanged external bounds.",
+    "The full original chain is invoked once with release-format auto; the selected current plan must resolve collection. Its ordinary release/depot install/verify/installed-source rebuild remain the original six-stage chain, not an additional Worker installation fixture.",
+    "Token is removed before child production import/invocation; Git child environment excludes token keys. The API credential is not sent to artifact CDN redirects. Original capture/trace implementation is unchanged.",
+    "Qualification remains false until the actual complete original chain succeeds and all source/custody/runner postflights succeed. Installed rebuild scope still says the same exported source and currentB3/cold; it does not claim independent rebuild from only installed source."
+  ],
+  "precise_capture_scope": "capture() compares full tracked source bytes and modes with Git before/after; ordinary() checks each file's stable physical identity during a read. Only explicitly retain() captured inputs carry physical_stamp across the operation. This is not an assertion that every tracked file inode is unchanged for the entire run.",
+  "limits": {
+    "native_seconds": 180,
+    "cleanup_seconds": 3,
+    "phase_workers": 2,
+    "phases": 60,
+    "nodes": 479890,
+    "stages": [
+      [
+        "full-cold",
+        360
+      ],
+      [
+        "post-bootstrap",
+        360
+      ],
+      [
+        "ordinary-release",
+        1830
+      ],
+      [
+        "depot-install",
+        360
+      ],
+      [
+        "depot-verify",
+        360
+      ],
+      [
+        "installed-source-rebuild",
+        1830
+      ]
+    ],
+    "aggregate_seconds": 5400
+  },
+  "independent_original_archive_redownload": false,
+  "executed": {
+    "product_imports": 0,
+    "native_calls": 0,
+    "test_calls": 0,
+    "workflow_dispatches": 0,
+    "branch_updates": 0
+  },
+  "qualification": {
+    "native_whole_cold": false,
+    "ordinary_release_install_rebuild": false,
+    "whole_worker": false
+  },
+  "blockers": [],
+  "wording_correction": {
+    "superseded_review_blob": "f6527781dd59128977276e0f48cc1453d4a6911e",
+    "reason": "The earlier review sentence over-named preseed reports. The actual original-input admission reads the construction/export observation plus build/export/preparation reports. This static review does not independently replay61preseed calls."
+  }
+}

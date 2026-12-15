@@ -1,0 +1,68 @@
+{
+  "schema": "hepta.audit.root-actual-selected-binding-kernel-readback.v1",
+  "observed_utc": "2026-12-15 11:53:28 UTC",
+  "status": "TWO_ACTUAL_BINDINGS_PASS_ONE_DERIVED_MISMATCH_REJECTED",
+  "prepared_commit": "4e33a220ff5c5b905c9dad0db64b9e6f930b63d1",
+  "source_commit": "866adb290d6ccabdec3313cb3f3430ad92e734a2",
+  "original_file_count": 37,
+  "original_bytes": 180888,
+  "result_blob": "5066a9113e6d0204857bab57191305d58d4fa17e",
+  "producer_result_blob": "4349f53747ce376c693f15b91a5056d2e28dafb9",
+  "root_independent_full_proof_input_reconstruction": true,
+  "root_independent_named_and_register_projection_from_actual_json": true,
+  "original_33_sources_unchanged": true,
+  "input_41_physical_and_bytes_unchanged": true,
+  "toolchain_781_physical_and_bytes_unchanged": true,
+  "actual_loaded_checker_files": 16,
+  "positive_cases": [
+    {
+      "case": "original",
+      "input": "5f89d620cd75d96be7bdda3d75c0e2d2e45da0f8",
+      "original_export": "effcdbca3f3119261c3c19b8b951969e0bc5d7e1",
+      "source": "1e1e912cb6d4389771cf1881d96380a95edbd580",
+      "target": "babf7a9ec7eeed2b369dd8362d13edcff01ec862",
+      "elapsed_ns": "2305279440",
+      "theorems": 28,
+      "accepted": true
+    },
+    {
+      "case": "changed_sub",
+      "input": "7fa1a78391fd75640b6699d4e8e2f51f34436473",
+      "original_export": "19e61d6d44ddef87f608062b1b44242a86b1ffb7",
+      "source": "fd34b019358c3b7e70add46b4cf62b65881f97cd",
+      "target": "601dd3a552dbd2462cdba805cf0a4da9f22810df",
+      "elapsed_ns": "3034463999",
+      "theorems": 28,
+      "accepted": true
+    }
+  ],
+  "negative": {
+    "sole_derived_change": "target return register 5 -> 0; actual raw source and all proof algorithms unchanged",
+    "returncode": 1,
+    "original26_theorems_no_sorryAx": true,
+    "dependent_failed_binding_axioms": [
+      "HiaNamedSelectedBinding.bound_export_accepted",
+      "HiaNamedSelectedBinding.bound_export_refines"
+    ],
+    "elapsed_ns": "2856342707"
+  },
+  "public_readback": "All 37 original files / 180888 bytes / 31 unique blobs read back exactly from public Git objects; first upload-race 404 observation retained separately.",
+  "limits": [
+    "Two concrete source/export bindings over all two-u32 inputs; no general Python exporter or JSON parser soundness proof.",
+    "No Core VM/native/installation execution and no native refinement proved.",
+    "Old external x+y qualification remains a separate unchanged gate; changed_sub is a valid different source, not acceptance against the old fixed specification.",
+    "All nine whole CORE exits remain open."
+  ],
+  "evidence_commit": "d73e5b209db8d194ae094eed6cd7206c9a6f503f",
+  "evidence_tree": "b67cdf8890c0456fbfe0ba09b1881cfd099500ff",
+  "publication": {
+    "prepared_files": 81,
+    "complete_files": 119,
+    "exact_delta": 38,
+    "prior_all_bytes_modes_preserved": true,
+    "complete_merkle_recomputed": true,
+    "inventory_blob": "bc7fc60fde93f566273636993198c55c631aab11",
+    "raw_prefix": "docs/audit/evidence/selected-core-named-ssa-38b4/binding-v1/complete/raw/",
+    "root_path_review_correction": "Initial root mapping omitted raw/; actual tree read supplied that prefix. No source, proof, outputs or gate changed."
+  }
+}

@@ -1,12 +1,12 @@
 # Hepta / HIA 全仓架构审计与闭环进度
 
-检查点：V19。原始执行时间保留UTC，用户时区为America/New_York。最新状态以“当前实际结果”和机器记录为准。
+检查点：V20。原始执行时间保留UTC，用户时区为America/New_York。最新状态以“当前实际结果”和机器记录为准。
 
 ## 核心结论
 
 **HIA 已有独立低层语言、自有直接机器码后端和真实的有限自举。整套 core、普通交付、Worker 持久生命周期和全部目标平台尚未完成统一闭环。** Agent 可以成为优化决策的主体；形式化验证可以提供明确模型下的强保证；当前证据不能支持无条件绝对安全、全场景严格超过 Rust/C++ 或所有局域网设备通用。
 
-**源码归属：** aa912完整cold的原超时保留；866源门32项及窄优化原生门的完整原件和实际成本已经核对。authority兼容修复37a199ad的45项、组合来源5b9134的52项源码控制均已实际通过。组合来源正常61/11准备已启动，尚未取得整套原生资格。原安装重建退出65保留。Runtime PR473完整原门通过后已合并main 7a32775a。
+**源码归属：** aa912完整cold的原超时保留；866源门32项及窄优化原生门的完整原件和实际成本已经核对。authority兼容修复37a199ad的45项、组合来源5b9134的52项源码控制均已实际通过。组合来源正常61/11准备及生成来源da664的构造/导出已通过；完整cold/post和整套原生资格仍待完成。原安装重建退出65保留。Runtime PR473完整原门通过后已合并main 7a32775a。
 
 | 用户问题 | 审计判断 |
 | --- | --- |
@@ -22,7 +22,7 @@
 
 ## 当前实际结果
 
-检查点 V19。用户时区为 America/New_York；原始执行记录保留自身 UTC 时间。已核主线为 Hepta 9821f0f6、Runtime 7a32775a。下面各项绑定不同的固定来源，不能合并为同一产品的完整资格。**整个 HIA 原生产品仍未闭环。**
+检查点 V20。用户时区为 America/New_York；原始执行记录保留自身 UTC 时间。已核主线为 Hepta 9821f0f6、Runtime 7a32775a。下面各项绑定不同的固定来源，不能合并为同一产品的完整资格。**整个 HIA 原生产品仍未闭环。**
 
 | 工作 | 已取得的实际结果 | 当前阻塞与下一步 |
 | --- | --- | --- |
@@ -31,12 +31,13 @@
 | 第一版记录合并优化 | 47次原生构造和10次消费者/拒绝对照通过，完整原件已保留 | 8,192节点样本中driver 499.04→868.62 ms、归档器386.84→539.99 ms，发生性能回退；不升为默认合格方案 |
 | 收窄后的记录合并 | 原生v3的47次构造、10次消费者/拒绝控制通过，完整原件已公开；同一runner的8,192节点样本中driver 248.560→233.973 ms、归档器200.459→182.505 ms，逻辑字节完全一致 | 物理字节1,165,633→1,027,392，块20,480→16,384，回引用4,590保持；这是单次组件配对，完整cold和稳定性能优势仍需实际验证 |
 | 当前普通作者与新候选 | 正常authority的两种完整序列化兼容修复37a：原45项实际通过、零skip；与父PID修复组合的5b：原52项实际通过、零skip，完整原件公开 | root逐字读回结果及全部方法日志，1,913路径值和顺序不变；源码控制通过尚不构成组合原生或安装资格 |
-| 新原生准备 | 组合来源5b9134已冻结：11,247文件、704,642,940字节；原7根完整字节已核，实际source52原ZIP已绑定进终版63e3观察器 | 唯一正常61次preseed、11步prepare运行49527365936已创建，观察时排队；两次原600+3+3预算、owner/finally及原输入不变。旧native contract仍需正常生产者更新 |
+| 当前发布清单 | 当前构建计划与发布列表48个名称一致；旧binder的51计数已由显式1913/48 profile分开处理。4路径变化经root全文审查，旧1884/1889入口保持 | 候选bab28原14项控制实际通过、零跳过；root全读12原件并核全11,249来源物理与字节保持，不执行canonical产品main，完整发布仍待验收 |
+| 新原生准备与构造/导出 | 原61次preseed、11步prepare通过，仅正常生成3文件，冻结da664。唯一构造/导出也实际通过：7阶段、4,751节点、48产物、1,913来源/350,591,078字节；原生owner59.714975014秒 | root全读两个原ZIP的346和2,036成员，核全11,247源码字节/mode/Git及构造的1,948物理capture。唯一完整cold/post运行49550659308按原180+3秒和2 workers启动，结果待原件确认；普通整入口仍开放 |
 | 安装后独立重建 | 原install、verify、128字节源码校验通过，安装后重建退出65保留；独立原PID事实门已实际观测child PID2、parent PID1，24字节原流经root解码核对；修复保留父死亡信号、竞态和自身PID约束 | PID事实支持源码问题判断，但没有追溯证明原退出65的具体阶段。额外安装fixture被平台安全审查在执行前中止，未重试；整套安装重建仍开放，继续正常产品构建链 |
-| Runtime配对PR473 | 原audited和两组Rust/全部10 checks成功后已合并main 7a32775a；每组Rust 2,841+2,796项通过，原46/34 skips保留；root完整核对5个原release ZIP的70成员 | 原配对只覆盖58062c。合并后新CI仍运行：原cold、language、Typed installed及Agent/Worker步骤成功，实际MCP/SSH生命周期待自身结果；不借给较大1,913产品 |
-| Runtime原owner恢复 | 只读观察补丁becbe854、格式化来源17957fc已公开；root核对8文件改动、原32个绑定谓词和全部6个真实rustfmt输出；7项Python运输mock通过 | 唯一正常REA投影运行49528564495已创建并排队，随后执行原四模式Rust控制。缺JobRecord时保留原owner、UNKNOWN和observe_original，读取lease不授予重放、完成或退役权限；真实持久恢复未闭合 |
-| 形式化对应链 | 完整审查49个源码文件；7个模型的114项定理源码与原内核记录相同，另有最终ELF/RX字节的有限验证链 | Python检查器/导出器、解码器、SAT/装载和完整ISA的端到端精化尚缺。新增命名SSA→位置寄存器的一般语义保持与总性证明已实际通过：18项新定理加8项原依赖；仅propext/Quot.sound，原001未知与002失败保留 |
-| ARM / 手机 | 原Linux hosted AArch64有限原生门34场景/354正向调用通过；历史Android868调用及22条实际RX映射观察保留 | 有限函数、宿主系统观测或LAN工具可用，不等于同源完整平台产品。Mac当前只读系统事实已取得，不转作新HIA执行资格 |
+| Runtime配对PR473 | 已合并main7a；合并后CI和audited实际通过。cold内部109.822秒/外部110.617秒，5,149冷检查、1,242语言检查、117 MCP检查通过；root全读4个原ZIP的5,970成员 | 仅配对58062c；whole_worker_native=false，未激活生产；当前1,913产品和新owner补丁须独立验收 |
+| Runtime原owner恢复 | 只读源码、6文件真实格式化及正常REA映射完成；原29项检查/0skip通过，仅ledger更新，其余9,763源码物理/字节保持，固定来源85d462 | 唯一四模式Rust49536057541均实际成功，165/165/155/155共640次选定检查通过；筛选跳过数保留，原45分钟/单线程/零重试不变。完整原件由执行方读验，root独立复核继续；真实安装Worker恢复仍开放 |
+| 形式化对应链 | 原7模型114定理范围保持；命名SSA一般翻译18+8定理、两个实际导出各28项绑定、正式profile11项控制实际通过，37原件/32公开blob经root全读 | 模型桥第三轮89定理已通过并经root独立核验，首两轮失败保留。解析/导出/ISA/ABI/装载与完整并发精化继续开放 |
+| ARM / 手机 | 原Linux hosted AArch6434场景/354调用通过，历史Android868调用和22条RX观察保留。37路径静态审查明确既有工具、安装profile与产物范围 | 尚无自动LAN到手机原生Worker整链。c703/5fa与默认ecba目录不能混配；ARM object、Typed executable和实际目标执行分别验收 |
 
 第一版记录优化的上述时延是有限单次配对，支持“该样本发生回退”，不是统计稳定的通用性能结论。其逻辑字节保持相同，块数20,480→12,288，但物理字节1,165,633→1,196,873、回引用4,590→1,270；这说明只优化块数这一指标可能反而增加总体成本。该优化是本次工程分析提出，没有NDU自动选择的记录。
 
@@ -48,9 +49,14 @@
 
 新增固定来源：[窄优化v3原件](https://github.com/TrillionniumFoundation/Hepta/tree/94967acbec8e928eed4c39b09c8f0a4ae4b8dc06/docs/audit/evidence/native-cold-small-record-coalescing-38b4/component-v3)、[32项原件](https://github.com/TrillionniumFoundation/Hepta/tree/e46ed431a65257c815eb0406a4021a3883221557/docs/audit/evidence/current1913-short-arguments-source32-originals-38b4/v1)、[authority修复](https://github.com/TrillionniumFoundation/Hepta/commit/37a199ad68948ed996592e737a69dcf61f225937)、[父PID修复及正常作者原件](https://github.com/TrillionniumFoundation/Hepta/tree/e1b1495d9ba451bd5ad06f682494af96b189b3e5/docs/audit/evidence/release-entry-visible-parent-38b4/source-v1)、[Runtime原CI与合并原件](https://github.com/TrillionniumFoundation/Hepta/tree/173ad974a17a8036650253abe6e8da1d62160aac/docs/audit/evidence/runtime-pair-58062c-pr473-38b4/rust-and-merge)。
 
-当前机器记录在[PROGRESS.json](evidence/root-composition-review-38b4-v19/PROGRESS.json)。V18及之前的失败、完整字节和较窄资格保留在历史提交；新的PASS只关闭其实际对应条件。
+当前机器记录在[PROGRESS.json](evidence/root-composition-review-38b4-v20/PROGRESS.json)。V19及之前的失败、完整字节和较窄资格保留在历史提交；新的PASS只关闭其实际对应条件。
 
-本检查点新增原件：[45项源码控制](https://github.com/TrillionniumFoundation/Hepta/tree/b372c731fe1fcd7160d132c64d9d9a380f8852a5/docs/audit/evidence/current1913-authority-serialization-source45-originals-38b4/v1/)、[52项组合源码控制](https://github.com/TrillionniumFoundation/Hepta/tree/4dda661203faecffb27911e9336d824ef5e682d3/docs/audit/evidence/current1913-authority-entry-source52-originals-38b4/v1/)、[原隔离PID事实](https://github.com/TrillionniumFoundation/Hepta/tree/e524d1ba1a7f74adcaaf4fe673c94f889490803b/docs/audit/evidence/release-entry-visible-parent-38b4/pid-facts-v1/)、[Runtime只读恢复源码](https://github.com/TrillionniumFoundation/hepta-runtime/commit/17957fc4063b2755449f5ae236a8949521d19cda)、[形式化对应链审查](https://github.com/TrillionniumFoundation/Hepta/tree/0a44b3d67249f6ebda1b335e9bb53ea163e5ab9f/docs/audit/evidence/formal-chain-readonly-38b4/v1/)。新正常构建的[唯一运行](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49527365936)须以其原始结果结算。
+本检查点新增原件：[45项源码控制](https://github.com/TrillionniumFoundation/Hepta/tree/b372c731fe1fcd7160d132c64d9d9a380f8852a5/docs/audit/evidence/current1913-authority-serialization-source45-originals-38b4/v1/)、[52项组合源码控制](https://github.com/TrillionniumFoundation/Hepta/tree/4dda661203faecffb27911e9336d824ef5e682d3/docs/audit/evidence/current1913-authority-entry-source52-originals-38b4/v1/)、[原隔离PID事实](https://github.com/TrillionniumFoundation/Hepta/tree/e524d1ba1a7f74adcaaf4fe673c94f889490803b/docs/audit/evidence/release-entry-visible-parent-38b4/pid-facts-v1/)、[Runtime只读恢复源码](https://github.com/TrillionniumFoundation/hepta-runtime/commit/17957fc4063b2755449f5ae236a8949521d19cda)、[形式化对应链审查](https://github.com/TrillionniumFoundation/Hepta/tree/0a44b3d67249f6ebda1b335e9bb53ea163e5ab9f/docs/audit/evidence/formal-chain-readonly-38b4/v1/)。正常准备的[唯一运行](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49527365936)已取得完整原始PASS。
+
+
+本次完整原件：[61/11普通准备](https://github.com/TrillionniumFoundation/Hepta/tree/922f6b9eb2b6a8d57a7897d06e06f7f081d0226e/docs/audit/evidence/current1913-fresh-preseed-normal-actions-38b4/v1/)、[实际生成来源da664](https://github.com/TrillionniumFoundation/Hepta/commit/da664843dc2673e731a3d3cc0086ca8d3741c4e8)、[构造/导出原运行](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49538392332)、[root原件核验](evidence/root-composition-review-38b4-v20/ROOT_CONSTRUCT_ORIGINALS.json)、[1913/48候选](https://github.com/TrillionniumFoundation/Hepta/commit/bab28aedddc95de6a0154c9b77734ba2591d23e2)、[Runtime合并后原件](https://github.com/TrillionniumFoundation/hepta-runtime/tree/9648897db6cc13eea60068591b91e5683f70a9f9/docs/audit/evidence/runtime-postmerge-7a32775-originals-38b4/v1/)、[正常REA映射](https://github.com/TrillionniumFoundation/hepta-runtime/tree/8475f10bdf7a494599f0eb2112f078b59e2b5d8c/docs/audit/evidence/runtime-original-lease-observation-38b4/normalization-v1/)、[正式数学profile](https://github.com/TrillionniumFoundation/Hepta/tree/de93c206acbcd28dff9c80f6d3d367a9f97e5f0e/docs/audit/evidence/selected-core-named-ssa-38b4/formal-profile-v1/)。
+
+临时环境更换后，已从固定Git恢复审计和源码，核对原运行身份后继续；没有重跑已完成的产品门。**九项完整core退出条件保持原文，当前仍全部OPEN；组件条件按各自精确来源记录。**
 
 ## 一、独立语言与直接机器码后端
 
@@ -188,6 +194,10 @@ ARM 对象 checker 的当前窄范围为单函数、单块、最多六个 u8/u32
 
 最新形式化对应链审查覆盖49个完整源码文件：现有7个Lean模型的114项定理与历史原内核记录对应，但这不自动证明当前Python导出器、字节解码器、求解器及装载器。有限SafeCore路径确实独立检查调用条件非空、内存范围、ABI、终止和Core/机器执行结果，并绑定最终ELF及实际RX字节；其有效范围与每一步假设需要分别陈述。新增实现直接定义命名SSA源语义和位置寄存器转换。Lean 4.19实际内核已经通过一般定理 `accepted_program_total_and_refines` 与 `compile_correct`：对于任意被转换器接受的程序、任意两个u32输入，源程序和寄存器程序均终止并返回同一个值。范围为两个不同参数名、1至128条顺序const/add.wrap/sub.wrap指令和已定义返回名；变量不得重定义或前向引用。同次验证检查18项新定理、8项原依赖，含4步非空程序及6类拒绝。完整内核输入25,638字节由root逐字重构，26项公理输出独立核对，仅含 `propext`、`Quot.sound`，没有 `sorryAx` 或 `native_decide`。原001因环境更换保持未知，002真实失败完整保留，003实际退出0。该结果闭合了这个Lean转换器的语义保持与总性；实际JSON解析、Python导出、机器编码和装载对应仍须逐段补齐。见[新证明原始核对](evidence/root-composition-review-38b4-v19/ROOT_NAMED_SSA_KERNEL.json)。
 
+在上述一般定理之后，两个实际raw JSON源与生产导出结果已经分别绑定到Lean命名AST及精确寄存器产物，每个实例28项定理实际通过，派生的错误返回寄存器对照被拒绝。正式profile1c2b只增加6路径、保留旧固定x+y门；11项数据控制零跳过，39个产品源文件、45个外层输入和781个工具链文件前后保持。root全读37原件并核32个公开blob。这覆盖两个真实导出实例的全部u32输入与Lean转换器一般语义；任意Python/JSON解析器仍需证明。见[实际绑定](https://github.com/TrillionniumFoundation/Hepta/tree/d73e5b209db8d194ae094eed6cd7206c9a6f503f/docs/audit/evidence/selected-core-named-ssa-38b4/binding-v1/)。
+
+两个独立SSA模型之间的数学桥源码已实现：覆盖函数环境与列表环境对所有有限源码的语义对应，以及现有checker接受时与精确寄存器程序的对应。固定输入保留58个原定理、新增31个定理；首两轮真实语法/证明失败完整保留，经窄修后第三轮在4.721640747秒正常退出。root重建完整81,342字节输入、逐字核15原件、独立解析89项依赖，并完整读取781工具链文件，核其物理身份与原观察摘要相同。八项主桥义务与31项定理声明保持，主桥仅依赖标准propext/Quot.sound。这证明现有checker接受蕴含精确编译对应，未证明反向生成完备性。机器编码、ABI与装载对应继续推进。
+
 ## 七、能否超过 Rust/C++ 的性能
 
 特定算法、布局和热点可以超过特定 Rust/C++ 实现。对已经产生相同最优指令序列的程序，语言名称无法再提供严格优势，因此“所有程序和设备都更快”不适合作为可关闭的工程门。
@@ -231,10 +241,10 @@ Android 的 ARM64 ABI 和平台保留寄存器需要专门适配；macOS 对象�
 
 | 顺序 | 工作 | 可验收的结束条件 |
 | --- | --- | --- |
-| P0 | 完成当前窄优化及普通准备 | 45项和组合52项原源码门、实际PID事实已完成；唯一原61/11正常准备已启动；真实产物经正常生产者冻结，再进行当前来源完整自举 |
+| P0 | 完成当前窄优化及普通准备 | 45项、52项、原61/11准备及da664构造/导出已完成；继续1913/48 profile的完整发布和同源自举 |
 | P0 | 较大来源完整冷自举 | 新来源完成construct/export、原180+3秒/2 workers的全cold与修改源码固定点，再完成同源post；5供应输入与13资产均来自该实际链 |
 | P0 | 安装后独立重建 | 父PID候选和实际PID2/PPID1事实已核；原退出65保留。正常产品安装→校验→自身重建→完整包回读仍须完成；被拦截的额外fixture不重试 |
-| P0 | Runtime普通接入 | PR473完整原配对已通过并合并；继续较大1,913产品自己的CLI/Worker/MCP与默认入口，只读observe源码及原格式化已完成；先取得正常映射和四模式Rust实际结果，再完成真实持久恢复链 |
+| P0 | Runtime普通接入 | PR473完整原配对已通过并合并；继续较大1,913产品自己的CLI/Worker/MCP与默认入口，只读observe源码、真实格式化及原映射29项已完成；四模式原结果已全部成功，继续完整原件复核和真实持久恢复链 |
 | P1 | Worker迁移与回收 | 持久选择驱动实际启动；旧lease保持原代，新请求用新代；原owner/deadline/UNKNOWN和回滚条件跨重启一致；所有引用解除后才按实际身份回收 |
 | P1 | 作者、模块与后端闭环 | HIA作者驱动真实语义修改、自身再生和再构建；明确哪些Python作者/构建治理尚未移交；按支持契约补齐完整Core与目标后端 |
 | P1 | 形式化闭环 | 规格→Core变换→机器计划→最终映像→装载字节逐段连通；建立实际checker健全性及模型对应，公开系统、FFI、并发和硬件假设 |

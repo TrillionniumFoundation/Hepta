@@ -1,0 +1,980 @@
+{
+  "schema": "hia-lan-phone-routing-static-review.v1",
+  "status": "NO_CONFIRMED_CAPABILITY_ROUTING_MISMATCH_IN_REVIEWED_ROUTES",
+  "reviewer": "runtime_agent",
+  "sources": {
+    "runtime7a": {
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "commit": "7a32775a041bc6c6590fd545ba81775e61a053e4",
+      "tree": "d034b229c582238e982be53090e7c546e7f0d43a"
+    },
+    "hepta9821": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "commit": "9821f0f6e07612eab26e564580aa465ecda02eb0",
+      "tree": "dc01ef4df64fbfcb7720aadc1ea9c92751d9b4f2"
+    },
+    "heptada664": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "commit": "da664843dc2673e731a3d3cc0086ca8d3741c4e8",
+      "tree": "a89eff8b570e903c8b35718e50ba819e3678314e"
+    }
+  },
+  "scope": {
+    "method": "Read fixed public source bytes, full Git/SHA256 verification, bounded relevant-function review and JSON-data projection. No product imports or execution.",
+    "devices_contacted": 0,
+    "workers_started": 0,
+    "installation_fixtures": 0,
+    "native_executions": 0,
+    "tests_executed": 0,
+    "production_files_changed": 0,
+    "qualification_transferred": false,
+    "not_a_repository_wide_proof": true
+  },
+  "conclusion": "The reviewed paths distinguish configured execution hosts, fixed installed contract/producer selection, emitted target objects, and separate device qualification. I found no supported path that silently chooses an ISA/OS/backend from a LAN alias, treats an ARM object as phone execution, or retries a failed native selection through a different profile. Keep existing refusal boundaries; no product patch or mirrored implementation test is justified by this review.",
+  "call_chain": [
+    {
+      "stage": "Public tool discovery",
+      "behavior": "Runtime includes HIA tools only when a pinned HiaWorkerProfile exists. Both complete catalogues have 11 closed top-level input schemas; no caller-supplied host/executable/ISA/OS/ABI field. hia_describe backend_profile is an existing-profile lookup; hia_context target_profile binds an issued profile reference, not target selection.",
+      "evidence": [
+        {
+          "source": "runtime7a",
+          "path": "src/mcp/server.rs",
+          "functions": [
+            "call_tool",
+            "list_tools",
+            "dispatch_hia"
+          ],
+          "lines": [
+            420,
+            450,
+            4042,
+            4059,
+            4231,
+            4262
+          ]
+        },
+        {
+          "source": "runtime7a",
+          "path": "src/mcp/hia_contract.rs",
+          "functions": [
+            "CATALOG_BYTES",
+            "parse_catalog"
+          ],
+          "lines": [
+            19,
+            38,
+            51,
+            85
+          ]
+        },
+        {
+          "source": "hepta9821",
+          "path": "hepta/hia_agent_service.py",
+          "functions": [
+            "_hia_describe",
+            "_hia_context"
+          ],
+          "lines": [
+            992,
+            1027,
+            1093,
+            1157
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "LAN host authority and facts",
+      "behavior": "HostConfig fixes ssh_target, Platform(Linux|Macos), execution_mode and permissions. host_list is their public projection. hardware_snapshot reports platform.machine as observation. HIA process_params uses the administrator profile's host/executable/cwd and exact image/catalogue/helper pins. These facts do not select an output target or grant an execution capability.",
+      "evidence": [
+        {
+          "source": "runtime7a",
+          "path": "src/mcp/runtime/config.rs",
+          "functions": [
+            "Platform",
+            "HostConfig",
+            "RuntimeConfig"
+          ],
+          "lines": [
+            20,
+            105,
+            123,
+            125
+          ]
+        },
+        {
+          "source": "runtime7a",
+          "path": "src/mcp/runtime/inspect.rs",
+          "functions": [
+            "render_host_list",
+            "HARDWARE_CODE"
+          ],
+          "lines": [
+            50,
+            85,
+            110,
+            117
+          ]
+        },
+        {
+          "source": "runtime7a",
+          "path": "src/mcp/hia_provider.rs",
+          "functions": [
+            "validate_profile",
+            "process_params"
+          ],
+          "lines": [
+            232,
+            247,
+            864,
+            1042
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "Worker contract and immutable selection",
+      "behavior": "Runtime embeds ecba by default or 5fa only under its build-selected c703 cfg. validate_profile requires exact catalogue equality. da664 records native-c703-v1 and 5fa; its reader bounds/rechecks both complete resources and rejects a changed in-process selection. ARM/Typed native owners require separately generated agent-extended-v1. No per-request or environment contract switch exists in these paths.",
+      "evidence": [
+        {
+          "source": "runtime7a",
+          "path": "build.rs",
+          "functions": [
+            "main"
+          ],
+          "lines": [
+            10,
+            28
+          ]
+        },
+        {
+          "source": "runtime7a",
+          "path": "src/mcp/hia_provider.rs",
+          "functions": [
+            "validate_profile"
+          ],
+          "lines": [
+            300,
+            321,
+            361,
+            376
+          ]
+        },
+        {
+          "source": "heptada664",
+          "path": "hepta/hia_agent_contract_profile.py",
+          "functions": [
+            "installed_contract",
+            "installed_contract_profile"
+          ],
+          "lines": [
+            16,
+            24,
+            77,
+            113
+          ]
+        },
+        {
+          "source": "heptada664",
+          "path": "hepta/hia_agent_worker.py",
+          "functions": [
+            "main",
+            "_start_extended",
+            "_start"
+          ],
+          "lines": [
+            64,
+            91,
+            132,
+            225,
+            322,
+            339
+          ]
+        },
+        {
+          "source": "heptada664",
+          "path": "hepta/hia_native_helpers.py",
+          "functions": [
+            "native_helpers_scope"
+          ],
+          "lines": [
+            1035,
+            1039,
+            1063,
+            1090
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "Output profile and ABI",
+      "behavior": "Default Agent target is x86_64-unknown-linux-gnu / Linux / SysV AMD64 LP64; bounded borrowed-byte entries are explicit. An administrator-selected hosted ARM producer changes the target to arm64-apple-macos13/MACHO64 or aarch64-linux-android/ELF64 with one finite unsigned register-scalar function, 0..6 parameters, at most 64 operations, no FP/SIMD or whole-ABI claim. Context observation explicitly covers the Worker host only.",
+      "evidence": [
+        {
+          "source": "hepta9821",
+          "path": "hepta/hia_agent_service.py",
+          "functions": [
+            "_profiles",
+            "_hia_context"
+          ],
+          "lines": [
+            250,
+            275,
+            358,
+            385,
+            1145,
+            1157
+          ]
+        },
+        {
+          "source": "hepta9821",
+          "path": "hepta/hia_hosted_scalar_producer.py",
+          "functions": [
+            "description",
+            "build",
+            "check_receipt"
+          ],
+          "lines": [
+            230,
+            274,
+            333,
+            384,
+            391,
+            427
+          ]
+        },
+        {
+          "source": "hepta9821",
+          "path": "hepta/hia_android_arm64_scalar.py",
+          "functions": [
+            "android_arm64_scalar_object_profile",
+            "emit_android_arm64_scalar_object"
+          ],
+          "lines": [
+            48,
+            108
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "Exact object selection and checked return",
+      "behavior": "The ARM adapter chooses a builder from its fixed producer profile, admits current Core, publishes the bounded object and checks actual container machine/format/export inventory and retained receipt. Native ARM owner variants v1/v2/v3 run selected Linux x86-64 compiler components, not target ARM execution. Runtime independently rejects completed reports with an unselected target/format/owner, any hosted execution/adoption, linker_used, native_execution_observed or adopted=true.",
+      "evidence": [
+        {
+          "source": "hepta9821",
+          "path": "hepta/hia_hosted_scalar_producer.py",
+          "functions": [
+            "check_selection",
+            "description",
+            "build",
+            "check_receipt"
+          ],
+          "lines": [
+            217,
+            274,
+            333,
+            427
+          ]
+        },
+        {
+          "source": "runtime7a",
+          "path": "src/mcp/hia_provider.rs",
+          "functions": [
+            "validate_result_bindings",
+            "validate_report_with_contract"
+          ],
+          "lines": [
+            1142,
+            1215,
+            1301,
+            1321,
+            1555,
+            1594
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "Selected native Worker artifact",
+      "behavior": "The operator-selected native Worker release is explicitly linux-x86_64-native-worker-operator-snapshot-v1. Its capture requires the Linux operator lane and an exact immutable release/inventory/profile. The Python capture verifies ELF64 little-endian machine 62 and the fixed RX load/config, then binds original stdin/profile/catalogue/argv. It is not an automatic AArch64/Android Worker selector.",
+      "evidence": [
+        {
+          "source": "runtime7a",
+          "path": "src/mcp/hia_worker_release.rs",
+          "functions": [
+            "select"
+          ],
+          "lines": [
+            464,
+            491
+          ]
+        },
+        {
+          "source": "runtime7a",
+          "path": "src/mcp/runtime/hia_worker_entry.py",
+          "functions": [
+            "_hr_entry_sections",
+            "prepare_hia_worker_entry"
+          ],
+          "lines": [
+            170,
+            200,
+            333,
+            389
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "Native execution boundary",
+      "behavior": "Hosted ARM and Typed delivery reject evaluation/adoption/rollback/slot invocation before entering their execution path. Ordinary shared execution uses the retained exact bytes and isolated runner; its sealed-executable helper checks actual Linux x86-64, little endian, LP64, memfd/seals/fcntl. The ARM output target does not authorize this x86 execution route.",
+      "evidence": [
+        {
+          "source": "hepta9821",
+          "path": "hepta/hia_agent_service.py",
+          "functions": [
+            "_reject_hosted_execution",
+            "_hia_evaluate",
+            "_hia_adopt",
+            "invoke_lease"
+          ],
+          "lines": [
+            176,
+            184,
+            2411,
+            2414,
+            2636,
+            2639,
+            2790,
+            2814
+          ]
+        },
+        {
+          "source": "hepta9821",
+          "path": "hepta/hia_agent_runner.py",
+          "functions": [
+            "run_native_batch",
+            "_sealed_native_functions"
+          ],
+          "lines": [
+            75,
+            90,
+            258,
+            287
+          ]
+        },
+        {
+          "source": "hepta9821",
+          "path": "hepta/hia_program_selfhost.py",
+          "functions": [
+            "_require_host",
+            "_sealed_executable"
+          ],
+          "lines": [
+            67,
+            79,
+            269,
+            284
+          ]
+        },
+        {
+          "source": "heptada664",
+          "path": "hepta/hia_sealed_execution.py",
+          "functions": [
+            "_require_host",
+            "_sealed_executable"
+          ],
+          "lines": [
+            28,
+            58
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "Separate Android observation entry",
+      "behavior": "tools/qualify_hia_android_arm64_scalar.py is a separate explicit source/tool/device-bound development qualification entry. It requires the exact preobserved transport and boot/build identity, preserves complete linked function bytes, hashes the device executable before/after and records one bounded ADB shell-v2 invocation. Its own output explicitly says mcp_producer=false, whole_release_qualified=false, Bionic/JNI/App delivery unqualified. None of it is called by hia_describe or the hosted object emitter reviewed here.",
+      "evidence": [
+        {
+          "source": "hepta9821",
+          "path": "tools/qualify_hia_android_arm64_scalar.py",
+          "functions": [
+            "main",
+            "device_binding",
+            "device_artifact"
+          ],
+          "lines": [
+            207,
+            239,
+            307,
+            344,
+            392,
+            420
+          ]
+        },
+        {
+          "source": "hepta9821",
+          "path": "hepta/hia_android_arm64_scalar.py",
+          "functions": [
+            "module contract",
+            "android_arm64_scalar_object_profile"
+          ],
+          "lines": [
+            1,
+            6,
+            48,
+            67
+          ]
+        }
+      ]
+    }
+  ],
+  "cli_comparison": {
+    "main9821": "build_profiles() derives per-backend target/schema/finite limits from current producers, checks target against dispatch and marks target_selects_backend=false, native_execution_qualified=false. _validate_build_selection rejects a mismatched target/backend or hosted helper selection before Core/input effects.",
+    "candidate_da664": "The candidate adds a fixed-installed-profile CLI default (native-c703 -> auto, extended -> native), explicit auto x86 object/shared routes, and a pinned development AArch64 cross-object route. That compiler still runs on Linux x86-64; complete native public owner refuses AArch64. Its hosted ARM MCP availability is false under native-c703 and true only under the separately installed extended profile.",
+    "main_f9_behavior_not_transferred": "da664 lacks main9821's producer-derived build_profiles() table. The already explicit candidate field names do not promise phone execution; missing that richer main table is a source-composition difference, not evidence of incorrect target routing. Preserve both intended surfaces in a later audited composition, rather than copying the older table over the fixed-profile dispatcher.",
+    "references": [
+      {
+        "source": "hepta9821",
+        "path": "hepta/hia_core_api.py",
+        "functions": [
+          "build_profiles",
+          "_validate_build_selection"
+        ],
+        "lines": [
+          5,
+          121,
+          129,
+          180
+        ]
+      },
+      {
+        "source": "hepta9821",
+        "path": "hepta/cli.py",
+        "functions": [
+          "agent_capabilities"
+        ],
+        "lines": [
+          17,
+          55
+        ]
+      },
+      {
+        "source": "heptada664",
+        "path": "hepta/cli.py",
+        "functions": [
+          "_default_build_backend",
+          "_validate_cli_build_selection",
+          "agent_capabilities"
+        ],
+        "lines": [
+          17,
+          57,
+          68,
+          118
+        ]
+      },
+      {
+        "source": "heptada664",
+        "path": "hepta/hia_program_selfhost.py",
+        "functions": [
+          "build_program_selfhost"
+        ],
+        "lines": [
+          268,
+          313
+        ]
+      }
+    ]
+  },
+  "refusals": [
+    {
+      "case": "Unknown/unavailable Agent backend_profile",
+      "result": "E_HIA_PROFILE; the retained scalar-module guide request specifically says choose_supported_profile."
+    },
+    {
+      "case": "Hosted ARM evaluate/adopt/rollback/invoke",
+      "result": "E_HIA_HOSTED_SCALAR_PROFILE; Runtime additionally rejects any forged completed result for these actions."
+    },
+    {
+      "case": "Hosted ARM noncanonical/shared/executable output",
+      "result": "E_HIA_HOSTED_SCALAR_PROFILE or the existing executable-only Typed selection rejection, depending on the earliest existing check; no backend fallback."
+    },
+    {
+      "case": "C703 installation with ARM/Typed owner",
+      "result": "Configuration/profile refusal before the owner's product path; fixed native-c703 parser lacks extended options and service/native_helpers keep explicit guards."
+    },
+    {
+      "case": "Default ecba Runtime with da664 native5fa install",
+      "result": "validate_profile rejects catalogue mismatch. Select the proper build-time Runtime catalogue or a genuinely independent Extended installation."
+    },
+    {
+      "case": "Wrong CLI target/backend/helper selection",
+      "result": "Original ValueError or E_HIA_MACOS_ARM64_SCALAR/E_HIA_ANDROID_ARM64_SCALAR; selection precedes Core/input effects. A target flag never chooses another backend."
+    },
+    {
+      "case": "Missing Linux x86-64 LP64/sealing host capability in sealed compiler/runner",
+      "result": "E_HIA_SELFHOST_TARGET at the existing _require_host boundary. The outer ordinary Worker path may retain a terminated/invalid report rather than forward an inner exception, and this review does not invent a new typed outer error."
+    },
+    {
+      "case": "Worker admission failure versus uncertain launched Worker",
+      "result": "HIA_ADMISSION_REFUSED (or exact typed/stale-catalog cases) before admission; HIA_WORKER_TERMINATED/HIA_REPORT_INVALID/HIA_OPERATION_UNKNOWN after missing/mismatched terminal evidence. Same original key/operation remains; no replacement execution."
+    }
+  ],
+  "known_remaining_product_scope": [
+    "No reviewed generic tool route installs, selects or runs a phone-native Worker based only on LAN host facts.",
+    "ARM/Android object emission, native host-side compiler components, separate bounded device experiments, and a whole native mobile release remain different scopes.",
+    "Matching catalogue hashes/profile domains is required for Runtime/Hepta pairing but is not a substitute for exact-source installation/Worker/cold qualification.",
+    "The queued frozen-owner four-mode Rust gate is unrelated to this static LAN review and remains a single original run."
+  ],
+  "requested_patch": {
+    "needed_for_confirmed_mismatch": false,
+    "production_patch_prepared": false,
+    "reason": "No confirmed declaration/routing mismatch in the reviewed actual entry paths. Existing refusal logic already states the boundary; adding mirror tests or loosening profiles would not close the separate mobile delivery gap."
+  },
+  "data_checks": {
+    "catalogue_root_inputs_equal": [
+      {
+        "tool": "hia_describe",
+        "properties": [
+          "section",
+          "language_schema",
+          "backend_profile",
+          "cursor",
+          "max_bytes"
+        ],
+        "additional_properties": false
+      },
+      {
+        "tool": "hia_artifact",
+        "properties": [
+          "catalog_sha256",
+          "request_key",
+          "artifact_profile",
+          "source"
+        ],
+        "additional_properties": false
+      },
+      {
+        "tool": "hia_read",
+        "properties": [
+          "catalog_sha256",
+          "artifact",
+          "cursor",
+          "max_bytes"
+        ],
+        "additional_properties": false
+      },
+      {
+        "tool": "hia_context",
+        "properties": [
+          "catalog_sha256",
+          "request_key",
+          "compiler_profile",
+          "target_profile",
+          "baseline_program",
+          "workload",
+          "objective",
+          "budget"
+        ],
+        "additional_properties": false
+      },
+      {
+        "tool": "hia_inspect",
+        "properties": [
+          "catalog_sha256",
+          "context",
+          "program",
+          "view",
+          "selector",
+          "cursor",
+          "max_bytes"
+        ],
+        "additional_properties": false
+      },
+      {
+        "tool": "hia_candidate",
+        "properties": [
+          "catalog_sha256",
+          "context",
+          "request_key",
+          "change"
+        ],
+        "additional_properties": false
+      },
+      {
+        "tool": "hia_verify",
+        "properties": [
+          "catalog_sha256",
+          "context",
+          "request_key",
+          "candidate",
+          "base_program",
+          "validation_profile",
+          "subject",
+          "claims"
+        ],
+        "additional_properties": false
+      },
+      {
+        "tool": "hia_emit",
+        "properties": [
+          "catalog_sha256",
+          "context",
+          "request_key",
+          "candidate",
+          "backend_profile",
+          "output_kind",
+          "codegen",
+          "verification_receipts"
+        ],
+        "additional_properties": false
+      },
+      {
+        "tool": "hia_evaluate",
+        "properties": [
+          "catalog_sha256",
+          "context",
+          "request_key",
+          "baseline_artifact",
+          "candidate_artifact",
+          "build_receipt",
+          "verification_receipts"
+        ],
+        "additional_properties": false
+      },
+      {
+        "tool": "hia_adopt",
+        "properties": [
+          "catalog_sha256",
+          "context",
+          "request_key",
+          "target_slot",
+          "expected_current",
+          "candidate_artifact",
+          "evaluation_receipt",
+          "verification_receipts"
+        ],
+        "additional_properties": false
+      },
+      {
+        "tool": "hia_rollback",
+        "properties": [
+          "catalog_sha256",
+          "context",
+          "request_key",
+          "target_slot",
+          "expected_current",
+          "retained_generation",
+          "reason"
+        ],
+        "additional_properties": false
+      }
+    ],
+    "default_catalogue_sha256": "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29",
+    "c703_catalogue_sha256": "5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68",
+    "read_source_rows": 37,
+    "unique_public_source_blobs": 33,
+    "all_source_git_and_sha256_recomputed": true,
+    "review_not_imported": true
+  },
+  "source_inventory": [
+    {
+      "source": "runtime7a",
+      "path": "src/mcp/server.rs",
+      "git_blob": "ad24fac256741d0fcdeaee080e574c79b5fc3958",
+      "bytes": 191135,
+      "sha256": "6b923aa1139cf131e3e2367c9d5c0931f9dac7641b35eeec615867e543180cb1",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/7a32775a041bc6c6590fd545ba81775e61a053e4/src/mcp/server.rs"
+    },
+    {
+      "source": "runtime7a",
+      "path": "src/mcp/hia_provider.rs",
+      "git_blob": "f76d2d77808bb67a6322a89628a0f540f58f0f41",
+      "bytes": 70788,
+      "sha256": "27b9f645b0985ae97e64e26bd2e488bd8055d6b5e6b0d62ad453553b1c2e319f",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/7a32775a041bc6c6590fd545ba81775e61a053e4/src/mcp/hia_provider.rs"
+    },
+    {
+      "source": "runtime7a",
+      "path": "src/mcp/hia_contract.rs",
+      "git_blob": "cfc75e70b0c6b0a3de8d278666e828b7037714e0",
+      "bytes": 15519,
+      "sha256": "fd870f38148ec2ad7ef8ccc48b167cc59b9f3cf0fba332baba674d6e9306119b",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/7a32775a041bc6c6590fd545ba81775e61a053e4/src/mcp/hia_contract.rs"
+    },
+    {
+      "source": "runtime7a",
+      "path": "src/mcp/hia_worker_release.rs",
+      "git_blob": "b6ac7bbd506400f0ea721742cb93f3fd3155210c",
+      "bytes": 16839,
+      "sha256": "e287a236a25e7b53ae596b8f30af5277b6d4c6129a1e6e5eb7469217b5249566",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/7a32775a041bc6c6590fd545ba81775e61a053e4/src/mcp/hia_worker_release.rs"
+    },
+    {
+      "source": "runtime7a",
+      "path": "src/mcp/runtime/config.rs",
+      "git_blob": "5a56b470e567436de5dc0df00606465e28ca4646",
+      "bytes": 29342,
+      "sha256": "3e35a9741717ae626c8def3225ed7da142e22ba01281762509f2ddc7d1197593",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/7a32775a041bc6c6590fd545ba81775e61a053e4/src/mcp/runtime/config.rs"
+    },
+    {
+      "source": "runtime7a",
+      "path": "src/mcp/runtime/inspect.rs",
+      "git_blob": "9cc9f7c799c45dd0cef98cef76094c338fc215c8",
+      "bytes": 21176,
+      "sha256": "be9416a05d0a48ae63665ff3d2cca6f84bb4fb7231e8159754dba0d66b396aa2",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/7a32775a041bc6c6590fd545ba81775e61a053e4/src/mcp/runtime/inspect.rs"
+    },
+    {
+      "source": "runtime7a",
+      "path": "src/mcp/runtime/hia_worker_entry.py",
+      "git_blob": "8d287eb94729d32bb8df7928b83da50cfc72467b",
+      "bytes": 22115,
+      "sha256": "862a858c89c6d74adc28e0b4b52e7f876eef4bbed4033a2e91384766ec068ba0",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/7a32775a041bc6c6590fd545ba81775e61a053e4/src/mcp/runtime/hia_worker_entry.py"
+    },
+    {
+      "source": "hepta9821",
+      "path": "hepta/cli.py",
+      "git_blob": "4a41cd47726c196d1d430d7ad1433167e8ca56cd",
+      "bytes": 14605,
+      "sha256": "8d629110b6611de5313b031d5496371c49663ca8b6d2e8d1c913355fbefc51d6",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/9821f0f6e07612eab26e564580aa465ecda02eb0/hepta/cli.py"
+    },
+    {
+      "source": "hepta9821",
+      "path": "hepta/hia_core_api.py",
+      "git_blob": "3e218ba3b9b982daad38ae2bf0ed913ac2e50711",
+      "bytes": 11514,
+      "sha256": "0b257e661be0d53fce4e43f6045d0c4d316aac7c57a54c83e7dd4a2efb9c0085",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/9821f0f6e07612eab26e564580aa465ecda02eb0/hepta/hia_core_api.py"
+    },
+    {
+      "source": "hepta9821",
+      "path": "hepta/hia_agent_service.py",
+      "git_blob": "89e1aac0a7c8e43695f8c85e86e923a1f829aecd",
+      "bytes": 203598,
+      "sha256": "1e24b140a848bf1aaf586e0cd1a7a37923bfb380a2f038921188ed955c6bd6c4",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/9821f0f6e07612eab26e564580aa465ecda02eb0/hepta/hia_agent_service.py"
+    },
+    {
+      "source": "hepta9821",
+      "path": "hepta/hia_agent_worker.py",
+      "git_blob": "9035a10507b6ffb6e5f4870bc0f4cc2d64ba728a",
+      "bytes": 17795,
+      "sha256": "d6618311fd4b3767ee25a670f53b13afc90472771db4e4cbcb2dbae7eb5f6b79",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/9821f0f6e07612eab26e564580aa465ecda02eb0/hepta/hia_agent_worker.py"
+    },
+    {
+      "source": "hepta9821",
+      "path": "hepta/hia_agent_runner.py",
+      "git_blob": "4f6ab200678533aaed7379c6d10dbba5fddeaeca",
+      "bytes": 22030,
+      "sha256": "7881b8b31a891dd238a78ce04ea9549c7232620923c980fc7bfece66395d53ef",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/9821f0f6e07612eab26e564580aa465ecda02eb0/hepta/hia_agent_runner.py"
+    },
+    {
+      "source": "hepta9821",
+      "path": "hepta/hia_native_helpers.py",
+      "git_blob": "c9fc2ef944adfab5da983f3ed0998795e3a3e82c",
+      "bytes": 50665,
+      "sha256": "d572d24de6c49e4d3ee62b07a5929fd25988480663e8f9cec3148e001d01e089",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/9821f0f6e07612eab26e564580aa465ecda02eb0/hepta/hia_native_helpers.py"
+    },
+    {
+      "source": "hepta9821",
+      "path": "hepta/hia_android_arm64_scalar.py",
+      "git_blob": "14eddeb88d5f86031782eb1f49ed87d65fc644e4",
+      "bytes": 7100,
+      "sha256": "d6509a26e58a873d8397f67613af8fa1d6361ba7634cd46d80033c348bf9cf1b",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/9821f0f6e07612eab26e564580aa465ecda02eb0/hepta/hia_android_arm64_scalar.py"
+    },
+    {
+      "source": "heptada664",
+      "path": "hepta/cli.py",
+      "git_blob": "57d877fcc3fbff6dfb96a846ee14c39d762f881c",
+      "bytes": 21141,
+      "sha256": "6c6b17bdc9aae34bcffd59093f88201b9199108db4159f46e4c112fea02619c7",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/da664843dc2673e731a3d3cc0086ca8d3741c4e8/hepta/cli.py"
+    },
+    {
+      "source": "heptada664",
+      "path": "hepta/hia_core_api.py",
+      "git_blob": "2784058cb08c1fad793c0954921d8b554915583a",
+      "bytes": 6130,
+      "sha256": "548a75f0c02ec7b5239da837a6a388ab3ca91cea3986aa7fc36904a8718d23bc",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/da664843dc2673e731a3d3cc0086ca8d3741c4e8/hepta/hia_core_api.py"
+    },
+    {
+      "source": "heptada664",
+      "path": "hepta/hia_agent_service.py",
+      "git_blob": "0eede79aa4da601c1521e9ab9dad639e50ef00bb",
+      "bytes": 410416,
+      "sha256": "325e9aea9664fa7eb217eb9da2e5156a101a9bd535cf823dad4f99be858112ef",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/da664843dc2673e731a3d3cc0086ca8d3741c4e8/hepta/hia_agent_service.py"
+    },
+    {
+      "source": "heptada664",
+      "path": "hepta/hia_agent_worker.py",
+      "git_blob": "d281055d1ad7b138c898e9a2b8aa6e17d4372844",
+      "bytes": 27381,
+      "sha256": "e210245c988c691ca510778c3c9afeae780e306db9d7bd9820544cf898a02e39",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/da664843dc2673e731a3d3cc0086ca8d3741c4e8/hepta/hia_agent_worker.py"
+    },
+    {
+      "source": "heptada664",
+      "path": "hepta/hia_agent_runner.py",
+      "git_blob": "a7c39decb6bc3b8a526fd1200abc9719235348d2",
+      "bytes": 55448,
+      "sha256": "369b8b7987c46fd6339d4b75fd76c527c055fdb16f4f4a4b1afe5e4da2f3fe64",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/da664843dc2673e731a3d3cc0086ca8d3741c4e8/hepta/hia_agent_runner.py"
+    },
+    {
+      "source": "heptada664",
+      "path": "hepta/hia_native_helpers.py",
+      "git_blob": "05bc05c64ecca5d987fe7256d14c342ec119d132",
+      "bytes": 74673,
+      "sha256": "76a7e0c6bb802458b3783a0ece2d6e40c352402cb4a662b3180111ef3906fdf8",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/da664843dc2673e731a3d3cc0086ca8d3741c4e8/hepta/hia_native_helpers.py"
+    },
+    {
+      "source": "heptada664",
+      "path": "hepta/hia_android_arm64_scalar.py",
+      "git_blob": "14eddeb88d5f86031782eb1f49ed87d65fc644e4",
+      "bytes": 7100,
+      "sha256": "d6509a26e58a873d8397f67613af8fa1d6361ba7634cd46d80033c348bf9cf1b",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/da664843dc2673e731a3d3cc0086ca8d3741c4e8/hepta/hia_android_arm64_scalar.py"
+    },
+    {
+      "source": "hepta9821",
+      "path": "hepta/hia_hosted_scalar_producer.py",
+      "git_blob": "e707c31bf11f90a7b37b04015e755577d8352349",
+      "bytes": 34261,
+      "sha256": "99cfb97d7c2b4f9561beb2b83f9b8e5edf80ad53eedeec532cfe49832efd1852",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/9821f0f6e07612eab26e564580aa465ecda02eb0/hepta/hia_hosted_scalar_producer.py"
+    },
+    {
+      "source": "hepta9821",
+      "path": "hepta/hia_native_byte_abi.py",
+      "git_blob": "1c5e935b9544f824b1f589c36d34c8bf8a3aadce",
+      "bytes": 6602,
+      "sha256": "65393efd9d0fee950b45e06976f07c917e77843ad6ba151e39f20c763e54be39",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/9821f0f6e07612eab26e564580aa465ecda02eb0/hepta/hia_native_byte_abi.py"
+    },
+    {
+      "source": "hepta9821",
+      "path": "hepta/hia_arm64_scalar.py",
+      "git_blob": "e9078de375b9235f32d112d5b6bdcb4ad1375f59",
+      "bytes": 14040,
+      "sha256": "3e8d14c1e8c004b018b4fe4ff501d09eed33d23ca980b59c67069b284b23b284",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/9821f0f6e07612eab26e564580aa465ecda02eb0/hepta/hia_arm64_scalar.py"
+    },
+    {
+      "source": "hepta9821",
+      "path": "tools/qualify_hia_android_arm64_scalar.py",
+      "git_blob": "dc72653e3c856628febd938a22fea04d2d472cd3",
+      "bytes": 28288,
+      "sha256": "a965570b12710b2abc0354db1419eb6976047a3a00fd4c3d0b7d02e31d0699e5",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/9821f0f6e07612eab26e564580aa465ecda02eb0/tools/qualify_hia_android_arm64_scalar.py"
+    },
+    {
+      "source": "heptada664",
+      "path": "hepta/hia_hosted_scalar_producer.py",
+      "git_blob": "e707c31bf11f90a7b37b04015e755577d8352349",
+      "bytes": 34261,
+      "sha256": "99cfb97d7c2b4f9561beb2b83f9b8e5edf80ad53eedeec532cfe49832efd1852",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/da664843dc2673e731a3d3cc0086ca8d3741c4e8/hepta/hia_hosted_scalar_producer.py"
+    },
+    {
+      "source": "heptada664",
+      "path": "hepta/hia_native_byte_abi.py",
+      "git_blob": "e15324977e15e642a60de351bad5034f34893d4c",
+      "bytes": 6803,
+      "sha256": "9f41e1309450bb87b44b20ebf5f1d6eeee1e291f18e5c3f75749f6dcf9cbb63c",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/da664843dc2673e731a3d3cc0086ca8d3741c4e8/hepta/hia_native_byte_abi.py"
+    },
+    {
+      "source": "heptada664",
+      "path": "hepta/hia_arm64_scalar.py",
+      "git_blob": "e9078de375b9235f32d112d5b6bdcb4ad1375f59",
+      "bytes": 14040,
+      "sha256": "3e8d14c1e8c004b018b4fe4ff501d09eed33d23ca980b59c67069b284b23b284",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/da664843dc2673e731a3d3cc0086ca8d3741c4e8/hepta/hia_arm64_scalar.py"
+    },
+    {
+      "source": "heptada664",
+      "path": "tools/qualify_hia_android_arm64_scalar.py",
+      "git_blob": "dc72653e3c856628febd938a22fea04d2d472cd3",
+      "bytes": 28288,
+      "sha256": "a965570b12710b2abc0354db1419eb6976047a3a00fd4c3d0b7d02e31d0699e5",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/da664843dc2673e731a3d3cc0086ca8d3741c4e8/tools/qualify_hia_android_arm64_scalar.py"
+    },
+    {
+      "source": "heptada664",
+      "path": "hepta/hia_agent_contract_profile.py",
+      "git_blob": "c778b9bc17563200ffe46f90d8d78f21da59601d",
+      "bytes": 4694,
+      "sha256": "1bd88bc4fca5c1b601f869aae4d846c7ac38c66f72ad6deba33c32cd111f998a",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/da664843dc2673e731a3d3cc0086ca8d3741c4e8/hepta/hia_agent_contract_profile.py"
+    },
+    {
+      "source": "hepta9821",
+      "path": "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "git_blob": "3a3d4f3100a3a4d1091f7af806da1049e5ccb18a",
+      "bytes": 330970,
+      "sha256": "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/9821f0f6e07612eab26e564580aa465ecda02eb0/docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json"
+    },
+    {
+      "source": "heptada664",
+      "path": "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "git_blob": "6ddb73e18b593ecdb6b09e6c72ed2c49488f24bc",
+      "bytes": 237692,
+      "sha256": "5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/da664843dc2673e731a3d3cc0086ca8d3741c4e8/docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json"
+    },
+    {
+      "source": "heptada664",
+      "path": "docs/HIA_AGENT_NATIVE_CONTRACT_PROFILE.json",
+      "git_blob": "784c400c46497e580d19aa712e931ee74dfbdfc6",
+      "bytes": 170,
+      "sha256": "ca171bf56ec423087551a0becececf487f783964d7a88e8f27ddabeda1015041",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/da664843dc2673e731a3d3cc0086ca8d3741c4e8/docs/HIA_AGENT_NATIVE_CONTRACT_PROFILE.json"
+    },
+    {
+      "source": "hepta9821",
+      "path": "hepta/hia_program_selfhost.py",
+      "git_blob": "78dfc09c376c24a20588f4e0213210a092333d06",
+      "bytes": 24132,
+      "sha256": "14ad50b32563e176fcf3c0a3663becb73fdd12fbcbfe25a01b85d517c9854340",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/9821f0f6e07612eab26e564580aa465ecda02eb0/hepta/hia_program_selfhost.py"
+    },
+    {
+      "source": "heptada664",
+      "path": "hepta/hia_program_selfhost.py",
+      "git_blob": "b56aa580c14cc43aa765f110e9dbcce0a027d585",
+      "bytes": 22058,
+      "sha256": "2c1068b660a9b4dee9140ad66b76f11591d00d97f2ea835f84fe26b3c1b64499",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/da664843dc2673e731a3d3cc0086ca8d3741c4e8/hepta/hia_program_selfhost.py"
+    },
+    {
+      "source": "runtime7a",
+      "path": "build.rs",
+      "git_blob": "b4cbfdca6f5683c95351a234db83ecdc5b6dd731",
+      "bytes": 955,
+      "sha256": "38901766c800b2173798288c24b5d5713ac6c60551e3b59cec6a195fd4377a26",
+      "url": "https://github.com/TrillionniumFoundation/hepta-runtime/blob/7a32775a041bc6c6590fd545ba81775e61a053e4/build.rs"
+    },
+    {
+      "source": "heptada664",
+      "path": "hepta/hia_sealed_execution.py",
+      "git_blob": "a00457c58e68e94ce0e62fb3ae45e2b1f847bf16",
+      "bytes": 8316,
+      "sha256": "6a270993508765f55743054f52f87aefcdc8c5a47bc897a3dc36298d3acc0a19",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/blob/da664843dc2673e731a3d3cc0086ca8d3741c4e8/hepta/hia_sealed_execution.py"
+    }
+  ]
+}
