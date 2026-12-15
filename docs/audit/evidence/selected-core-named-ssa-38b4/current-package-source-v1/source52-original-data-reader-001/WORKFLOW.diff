@@ -1,0 +1,52 @@
+--- /dev/null
++++ b/.github/workflows/hia-source52-original-data.yml
+@@ -0,0 +1,49 @@
++name: Read fixed failed source52 originals as data
++on:
++  push:
++    branches:
++      - audit/hia-final-source52-original-data-38b4-v1
++permissions:
++  contents: write
++  actions: read
++concurrency:
++  group: hia-final-source52-original-data-38b4-v1
++  cancel-in-progress: false
++jobs:
++  read-original-data:
++    runs-on: ubuntu-24.04
++    timeout-minutes: 10
++    steps:
++      - name: Check out only the fixed data reader
++        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
++        with:
++          ref: ${{ github.sha }}
++          path: audit
++          persist-credentials: false
++          fetch-depth: 1
++          lfs: false
++          submodules: false
++      - name: Select the standard-library data interpreter
++        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
++        with:
++          python-version: '3.12.12'
++          check-latest: false
++      - name: Read and preserve the one original artifact
++        timeout-minutes: 8
++        shell: bash
++        env:
++          HIA_DATA_TOKEN: ${{ github.token }}
++          HIA_READBACK_OUTPUT: ${{ runner.temp }}/hia-source52-original-${{ github.run_id }}-${{ github.run_attempt }}/evidence
++        run: |
++          set -euo pipefail
++          python -I -S -B "$GITHUB_WORKSPACE/audit/read_source52_original.py"
++      - name: Preserve original bytes and every data-readback result
++        if: ${{ always() }}
++        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
++        with:
++          name: hia-source52-original-data-${{ github.run_id }}-${{ github.run_attempt }}
++          path: ${{ runner.temp }}/hia-source52-original-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
++          include-hidden-files: true
++          if-no-files-found: error
++          retention-days: 30
++          compression-level: 6

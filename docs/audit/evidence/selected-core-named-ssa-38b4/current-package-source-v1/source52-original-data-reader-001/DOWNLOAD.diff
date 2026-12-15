@@ -1,0 +1,57 @@
+--- a/8969997-download.py
++++ b/read_source52_original.py#download
+@@ -1,24 +1,30 @@
+-def download():
+-    token = DATA_TOKEN
+-    require(isinstance(token, str) and bool(token), "missing fixed-data transport access")
+-    class Redirect(urllib.request.HTTPRedirectHandler):
+-        def redirect_request(self, request, fp, code, msg, headers, newurl):
+-            require(urllib.parse.urlsplit(newurl).scheme == "https", "non-HTTPS redirect")
+-            selected = super().redirect_request(request, fp, code, msg, headers, newurl)
+-            if selected is not None:
+-                selected.remove_header("Authorization")
+-            return selected
+-    request = urllib.request.Request(
+-        "https://api.github.com/repos/TrillionniumFoundation/Hepta/actions/artifacts/16835665859/zip",
+-        headers={"User-Agent": "Hepta-fixed-data-reader", "Accept": "application/vnd.github+json",
+-                 "X-GitHub-Api-Version": "2022-11-28", "Authorization": "Bearer " + token})
+-    try:
+-        with urllib.request.build_opener(Redirect()).open(request, timeout=60) as response:
+-            raw = response.read(ARCHIVE["bytes"] + 1)
+-    except Exception:
+-        raise ValueError("fixed original artifact download failed") from None
+-    finally:
+-        request.remove_header("Authorization")
+-        token = None
+-    require(pin(raw) == ARCHIVE, "complete original artifact SHA differs")
+-    return raw
++def download():
++    token = DATA_TOKEN
++    require(isinstance(token, str) and bool(token), "missing fixed-data transport access")
++    selected = BINDING["artifact"]
++    require(type(selected["bytes"]) is int and 0 < selected["bytes"] <= 16 << 20,
++            "original ZIP exceeds the retained consumer transport bound")
++    class Redirect(urllib.request.HTTPRedirectHandler):
++        def redirect_request(self, request, fp, code, msg, headers, newurl):
++            require(urllib.parse.urlsplit(newurl).scheme == "https", "non-HTTPS redirect")
++            result = super().redirect_request(request, fp, code, msg, headers, newurl)
++            if result is not None:
++                result.remove_header("Authorization")
++            return result
++    request = urllib.request.Request(
++        "https://api.github.com/repos/TrillionniumFoundation/Hepta/actions/artifacts/"
++        + str(selected["id"]) + "/zip",
++        headers={"User-Agent": "Hepta-fixed-data-reader", "Accept": "application/vnd.github+json",
++                 "X-GitHub-Api-Version": "2022-11-28", "Authorization": "Bearer " + token})
++    try:
++        with urllib.request.build_opener(Redirect()).open(request, timeout=60) as response:
++            raw = response.read(selected["bytes"] + 1)
++    except Exception:
++        raise ValueError("fixed original artifact download failed") from None
++    finally:
++        request.remove_header("Authorization")
++        token = None
++    report["received_archive"] = save("ORIGINAL_ARTIFACT.zip", raw)
++    require(pin(raw) == {key: selected[key] for key in ("bytes", "sha256")},
++            "complete original artifact SHA differs")
++    return raw
