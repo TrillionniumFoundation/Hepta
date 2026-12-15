@@ -1,9 +1,9 @@
-name: CI87 fixed cold failure original byte inspection A6095
+name: CI87 fixed second stage evidence byte inspection A6095
 
 on:
   push:
     branches:
-      - audit/hia-cold-failure-readonly-a6095
+      - audit/hia-cold-stages-readonly-a6095
     paths:
       - .github/workflows/hia-cold-failure-readonly-a6095.yml
       - .github/scripts/hia_ci87_cold_failure_read_a6095.py
@@ -14,14 +14,14 @@ permissions:
   actions: read
 
 concurrency:
-  group: ci87-cold-failure-read-a6095-${{ github.run_id }}
+  group: ci87-cold-stages-read-a6095-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
   fixed-archive-read:
     # Default-disabled author draft. Root must explicitly activate both this gate
     # and the closed plan, then bind the resulting plan SHA below.
-    if: ${{ true && github.repository == 'TrillionniumFoundation/Hepta' && github.event_name == 'push' && github.ref == 'refs/heads/audit/hia-cold-failure-readonly-a6095' && github.run_attempt == 1 }}
+    if: ${{ true && github.repository == 'TrillionniumFoundation/Hepta' && github.event_name == 'push' && github.ref == 'refs/heads/audit/hia-cold-stages-readonly-a6095' && github.run_attempt == 1 }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
@@ -36,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          task="$RUNNER_TEMP/hia-ci87-cold-failure-read-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          task="$RUNNER_TEMP/hia-ci87-cold-stages-read-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           mkdir -m 700 "$task"
           mkdir -m 700 "$task/capture" "$task/capture/control"
           printf 'TASK_ROOT=%s\n' "$task" >> "$GITHUB_ENV"
@@ -55,13 +55,13 @@ jobs:
           umask 077
           test "$GITHUB_REPOSITORY" = TrillionniumFoundation/Hepta
           test "$GITHUB_EVENT_NAME" = push
-          test "$GITHUB_REF" = refs/heads/audit/hia-cold-failure-readonly-a6095
+          test "$GITHUB_REF" = refs/heads/audit/hia-cold-stages-readonly-a6095
           test "$GITHUB_RUN_ATTEMPT" = 1
           test "$GITHUB_SHA" = "$CONTROLLER_COMMIT"
           test "$WORKFLOW_COMMIT" = "$CONTROLLER_COMMIT"
           controller="$GITHUB_WORKSPACE/archive-controller"
           test "$(git --no-optional-locks -C "$controller" rev-parse HEAD)" = "$CONTROLLER_COMMIT"
-          test "$(git --no-optional-locks -C "$controller" show -s --format=%P HEAD)" = 97750a09f9de5728e8859a57597ae56b42575571
+          test "$(git --no-optional-locks -C "$controller" show -s --format=%P HEAD)" = 824c0a56a5c3308d9d32e14d110ce3f90c31161f
           controller_status=$(git --no-optional-locks -C "$controller" status --porcelain --untracked-files=all)
           test -z "$controller_status"
           expected_files='.github/scripts/hia_ci87_cold_failure_read_a6095.py
@@ -75,8 +75,8 @@ jobs:
           install -m 600 "$controller/.github/workflows/hia-cold-failure-readonly-a6095.yml" "$TASK_ROOT/capture/workflow.yml"
           cd "$TASK_ROOT/capture/control"
           sha256sum --check --strict <<'PINS'
-          e61bba6c5ffe7b4230b4c705dd820a40e2dfd277e5bbc089902765bfcee97cdb  reader.py
-          3d93c2d91ff45cbdbe380e2c2305967a0832d225f43bca7a9b2acf815e56de72  plan.json
+          6051c4b92d5720f771489f8bf51ce8b6fd1d8c7e7d856821365c07e93faa8419  reader.py
+          3070a1e6decdc2caf01a1d1e18174d6570360120ffeed9c87f4e627ef5b3beec  plan.json
           PINS
           printf '%s\n' "$GITHUB_SHA" > "$TASK_ROOT/capture/controller-commit.txt"
           printf '%s\n' "$GITHUB_REF" > "$TASK_ROOT/capture/controller-ref.txt"
@@ -106,7 +106,7 @@ jobs:
           done
           exit "$controls_status"
 
-      - name: Read the fixed original archive once and print exact selected records
+      - name: Read the same fixed original archive once for the closed stage selection
         timeout-minutes: 4
         env:
           ARCHIVE_API_TOKEN: ${{ github.token }}
@@ -120,15 +120,15 @@ jobs:
           /usr/bin/timeout --signal=TERM --kill-after=3s 210s \
             /usr/bin/python3 -I -B "$TASK_ROOT/capture/control/reader.py" \
             --plan "$TASK_ROOT/capture/control/plan.json" \
-            --plan-sha256 3d93c2d91ff45cbdbe380e2c2305967a0832d225f43bca7a9b2acf815e56de72 \
-            --reader-sha256 e61bba6c5ffe7b4230b4c705dd820a40e2dfd277e5bbc089902765bfcee97cdb \
+            --plan-sha256 3070a1e6decdc2caf01a1d1e18174d6570360120ffeed9c87f4e627ef5b3beec \
+            --reader-sha256 6051c4b92d5720f771489f8bf51ce8b6fd1d8c7e7d856821365c07e93faa8419 \
             --evidence "$TASK_ROOT/capture/inspection" \
             --controller-commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" \
             --run-attempt "$GITHUB_RUN_ATTEMPT" --ref "$GITHUB_REF" \
             2> "$TASK_ROOT/capture/reader.stderr" | tee "$TASK_ROOT/capture/reader.stdout"
           pipeline_status=("${PIPESTATUS[@]}")
           set -e
-          printf '{"schema":"hia.audit.ci87-cold-artifact-shell-return.v1","reader_command_returncode":%s,"tee_returncode":%s,"original_archive_reader_command_attempts":1,"original_artifact_id":16831938678,"original_run_id":49438912749,"qualification_replayed":false,"product_execution":false}\n' \
+          printf '{"schema":"hia.audit.ci87-cold-stage-shell-return.v2","reader_command_returncode":%s,"tee_returncode":%s,"original_archive_reader_command_attempts":1,"original_artifact_id":16831938678,"original_run_id":49438912749,"qualification_replayed":false,"product_execution":false}\n' \
             "${pipeline_status[0]}" "${pipeline_status[1]}" > "$TASK_ROOT/capture/outer-terminal.json"
           if test "${pipeline_status[0]}" -ne 0; then
             exit "${pipeline_status[0]}"
@@ -144,13 +144,13 @@ jobs:
           controller="$GITHUB_WORKSPACE/archive-controller"
           {
             test "$(git --no-optional-locks -C "$controller" rev-parse HEAD)" = "$CONTROLLER_COMMIT"
-            test "$(git --no-optional-locks -C "$controller" show -s --format=%P HEAD)" = 97750a09f9de5728e8859a57597ae56b42575571
+            test "$(git --no-optional-locks -C "$controller" show -s --format=%P HEAD)" = 824c0a56a5c3308d9d32e14d110ce3f90c31161f
             controller_status=$(git --no-optional-locks -C "$controller" status --porcelain --untracked-files=all)
             test -z "$controller_status"
             cd "$TASK_ROOT/capture/control"
             sha256sum --check --strict <<'PINS'
-          e61bba6c5ffe7b4230b4c705dd820a40e2dfd277e5bbc089902765bfcee97cdb  reader.py
-          3d93c2d91ff45cbdbe380e2c2305967a0832d225f43bca7a9b2acf815e56de72  plan.json
+          6051c4b92d5720f771489f8bf51ce8b6fd1d8c7e7d856821365c07e93faa8419  reader.py
+          3070a1e6decdc2caf01a1d1e18174d6570360120ffeed9c87f4e627ef5b3beec  plan.json
           PINS
             printf '%s\n' FIXED_CONTROLLER_AND_READER_INPUTS_RETAINED
           } > "$TASK_ROOT/capture/inputs-after.stdout" 2> "$TASK_ROOT/capture/inputs-after.stderr"
@@ -177,7 +177,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: CI87_Cold16831938678_Read1_${{ github.run_id }}_attempt${{ github.run_attempt }}_Original
+          name: CI87_Cold16831938678_Read2_${{ github.run_id }}_attempt${{ github.run_attempt }}_Original
           path: ${{ env.TASK_ROOT }}/capture/
           if-no-files-found: error
           include-hidden-files: true

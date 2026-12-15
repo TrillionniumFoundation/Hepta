@@ -1,10 +1,10 @@
 {
-  "schema": "hia.audit.ci87-cold-artifact-reader-plan.v1",
+  "schema": "hia.audit.ci87-cold-stage-reader-plan.v2",
   "enabled": true,
-  "controller_parent": "97750a09f9de5728e8859a57597ae56b42575571",
-  "controller_tree_scope": "Independent three-file evidence carrier only; no product workflows or product source checkout.",
+  "controller_parent": "824c0a56a5c3308d9d32e14d110ce3f90c31161f",
+  "controller_tree_scope": "Independent three-file second-stage evidence carrier only, based on the exact completed first reader; no product workflows or product source checkout.",
   "repository": "TrillionniumFoundation/Hepta",
-  "branch": "refs/heads/audit/hia-cold-failure-readonly-a6095",
+  "branch": "refs/heads/audit/hia-cold-stages-readonly-a6095",
   "original_run_id": 49438912749,
   "original_job_id": 152182977888,
   "original_source_commit": "97750a09f9de5728e8859a57597ae56b42575571",
@@ -20,17 +20,6 @@
     "git_blob": "09bcf29aa1d72f8b4256d644c98ad27557ce6173"
   },
   "complete_member_names": [
-    "hia-cold.json",
-    "hia-cold.cold/request.json",
-    "hia-cold.cold/process-owner.json",
-    "hia-cold.cold/process-owner.json.request.json",
-    "hia-cold.cold/process-owner.json.stdout.log",
-    "hia-cold.cold/process-owner.json.stderr.log",
-    "hia-cold.cold/stdout.log",
-    "hia-cold.cold/stderr.log"
-  ],
-  "presence_and_size_only_names": [
-    "hia-cold.cold/qualification.json",
     "hia-cold.cold/qualification.evidence/phase-index.json",
     "hia-cold.cold/qualification.evidence/B0.receipt.json",
     "hia-cold.cold/qualification.evidence/B1.receipt.json",
@@ -38,7 +27,72 @@
     "hia-cold.cold/qualification.evidence/B3.receipt.json",
     "hia-cold.cold/qualification.evidence/M1.receipt.json",
     "hia-cold.cold/qualification.evidence/M2.receipt.json",
-    "hia-cold.cold/qualification.evidence/M3.receipt.json"
+    "hia-cold.cold/qualification.evidence/M3.receipt.json",
+    "hia-cold.cold/qualification.evidence/B1.request.json",
+    "hia-cold.cold/qualification.evidence/B2.request.json",
+    "hia-cold.cold/qualification.evidence/B3.request.json",
+    "hia-cold.cold/qualification.evidence/M1.request.json",
+    "hia-cold.cold/qualification.evidence/M2.request.json",
+    "hia-cold.cold/qualification.evidence/M3.request.json",
+    "hia-cold.cold/qualification.evidence/phase-names-original.process.json",
+    "hia-cold.cold/qualification.evidence/phase-names-modified.process.json",
+    "hia-cold.cold/qualification.evidence/phase-exports-original.process.json",
+    "hia-cold.cold/qualification.evidence/phase-exports-modified.process.json",
+    "hia-cold.cold/qualification.evidence/phase-chain-original.process.json",
+    "hia-cold.cold/qualification.evidence/phase-chain-modified.process.json",
+    "hia-cold.cold/qualification.evidence/phase-signed-original.process.json",
+    "hia-cold.cold/qualification.evidence/phase-signed-modified.process.json",
+    "hia-cold.cold/qualification.evidence/phase-scalar-casts-original.process.json",
+    "hia-cold.cold/qualification.evidence/phase-scalar-casts-modified.process.json",
+    "hia-cold.cold/qualification.evidence/phase-cli-original.process.json",
+    "hia-cold.cold/qualification.evidence/phase-cli-modified.process.json",
+    "hia-cold.cold/qualification.evidence/phase-owned-original.process.json",
+    "hia-cold.cold/qualification.evidence/phase-owned-modified.process.json",
+    "hia-cold.cold/qualification.evidence/phase-capacity-original.process.json",
+    "hia-cold.cold/qualification.evidence/phase-capacity-modified.process.json",
+    "hia-cold.cold/qualification.evidence/phase-cfg-original.process.json",
+    "hia-cold.cold/qualification.evidence/phase-cfg-modified.process.json",
+    "hia-cold.cold/qualification.evidence/phase-elf-original.process.json",
+    "hia-cold.cold/qualification.evidence/phase-elf-modified.process.json",
+    "hia-cold.cold/qualification.evidence/phase-bulk-original.process.json",
+    "hia-cold.cold/qualification.evidence/phase-bulk-modified.process.json",
+    "hia-cold.cold/qualification.evidence/phase-loan-original.process.json",
+    "hia-cold.cold/qualification.evidence/phase-loan-modified.process.json",
+    "hia-cold.cold/qualification.evidence/phase-resource-original.process.json",
+    "hia-cold.cold/qualification.evidence/phase-resource-modified.process.json",
+    "hia-cold.cold/qualification.evidence/phase-tail-original.process.json",
+    "hia-cold.cold/qualification.evidence/phase-tail-modified.process.json",
+    "hia-cold.cold/qualification.evidence/phase-select-original.process.json",
+    "hia-cold.cold/qualification.evidence/phase-select-modified.process.json",
+    "hia-cold.cold/qualification.evidence/phase-effects-original.process.json",
+    "hia-cold.cold/qualification.evidence/phase-effects-modified.process.json",
+    "hia-cold.cold/qualification.evidence/phase-multi-original.request.json",
+    "hia-cold.cold/qualification.evidence/phase-multi-modified.request.json",
+    "hia-cold.cold/qualification.evidence/phase-multi-original.json",
+    "hia-cold.cold/qualification.evidence/phase-multi-original.stdout.log",
+    "hia-cold.cold/qualification.evidence/phase-multi-original.stderr.log",
+    "hia-cold.cold/qualification.evidence/phase-multi-modified.stdout.log",
+    "hia-cold.cold/qualification.evidence/phase-multi-modified.stderr.log",
+    "hia-cold.cold/qualification.evidence/phase-runs/multi-modified/modified-multi-reject-loan-parent-and-child-returned-parent-first.request.json",
+    "hia-cold.cold/qualification.evidence/phase-runs/multi-modified/modified-multi-reject-loan-parent-and-child-returned-parent-first.receipt.json",
+    "hia-cold.cold/qualification.evidence/phase-runs/multi-modified/modified-multi-reject-loan-parent-and-child-returned-parent-first.stdout.log",
+    "hia-cold.cold/qualification.evidence/phase-runs/multi-modified/modified-multi-reject-loan-parent-and-child-returned-parent-first.stderr.log",
+    "hia-cold.cold/qualification.evidence/phase-runs/multi-modified/modified-multi-reject-loan-wrong-same-type-formal.input.bin"
+  ],
+  "presence_and_size_only_names": [
+    "hia-cold.cold/qualification.json",
+    "hia-cold.cold/qualification.evidence/phase-multi-original.process.json",
+    "hia-cold.cold/qualification.evidence/phase-multi-modified.json",
+    "hia-cold.cold/qualification.evidence/phase-multi-modified.process.json",
+    "hia-cold.cold/qualification.evidence/phase-runs/multi-modified/modified-multi-reject-loan-wrong-same-type-formal.request.json",
+    "hia-cold.cold/qualification.evidence/phase-runs/multi-modified/modified-multi-reject-loan-wrong-same-type-formal.receipt.json",
+    "hia-cold.cold/qualification.evidence/phase-runs/multi-modified/modified-multi-reject-loan-cfg-join-swaps-formal-origins.input.bin",
+    "hia-cold.cold/qualification.evidence/phase-runs/multi-modified/modified-multi-reject-loan-cfg-join-swaps-formal-origins.request.json",
+    "hia-cold.cold/qualification.evidence/phase-runs/multi-modified/modified-multi-reject-loan-cfg-join-swaps-formal-origins.receipt.json",
+    "hia-cold.cold/qualification.evidence/phase-keyword-original.request.json",
+    "hia-cold.cold/qualification.evidence/phase-keyword-modified.request.json",
+    "hia-cold.cold/qualification.evidence/phase-explicit-traps-original.request.json",
+    "hia-cold.cold/qualification.evidence/phase-explicit-traps-modified.request.json"
   ],
   "transfer": {
     "original_artifact_zip_api_requests": 1,
@@ -47,7 +101,7 @@
     "retries": 0,
     "job_log_endpoint_requests": 0,
     "qualification_replayed": false,
-    "run_artifact_provenance": "Exact retained CI87 original job log; no new run or job metadata endpoint request."
+    "run_artifact_provenance": "Exact original CI87 artifact identity and CI95 retained complete directory. This second distinct read recovers only the closed stage selection; no qualification replay or run/job metadata endpoint."
   },
   "limits": {
     "reader_seconds": 180,
@@ -64,8 +118,8 @@
     "directory_bytes": 2097152,
     "manifest_bytes": 65536,
     "protocol_bytes": 4400000,
-    "selected_original_paths": 8,
-    "metadata_only_paths": 9,
+    "selected_original_paths": 58,
+    "metadata_only_paths": 13,
     "name_utf8_bytes": 1024,
     "block_chars": 4096
   },
@@ -88,9 +142,44 @@
       "bytes",
       "crc32"
     ],
-    "member_crc_coverage": "Only completely read selected members. All unselected member bodies remain unread; exact whole archive SHA is verified first.",
+    "member_crc_coverage": "Only completely read selected stage members. All unselected member bodies remain unread; exact whole archive SHA and the retained complete directory pin are verified first.",
     "record_missing_exact_names": true,
     "oversized_or_budget_skipped_members_explicit": true,
-    "text_representation": "Complete original UTF-8 bytes only; generated full central inventory and presence/size observations are labelled projections. Whole-body SHA deduplication and complete bounded frames; never prefix truncation."
+    "text_representation": "Complete original UTF-8 bytes only; generated full central inventory and presence/size observations are labelled projections. Whole-body SHA deduplication and complete bounded frames; never prefix truncation.",
+    "selection_intent": "phase-index and B0/B1/B2/B3/M1/M2/M3 receipts; six generation requests; 32 completed-family process receipts; multi family requests, available original report and four streams; last complete modified refusal four records and next 508-byte input.",
+    "prior_owner_records": "Previously recovered complete original cold report/request/owner/request/four streams stay in CI95 and are not re-labelled as new observations.",
+    "declared_selected_member_bytes_upper_bound": 803873,
+    "directory_plus_selected_bytes_upper_bound": 1790174
+  },
+  "prior_read": {
+    "controller_commit": "824c0a56a5c3308d9d32e14d110ce3f90c31161f",
+    "controller_tree": "76122b9739474f031f513c6ce49c1d8b43834b18",
+    "run_id": 49445846988,
+    "job_id": 152206696469,
+    "log": {
+      "bytes": 1791673,
+      "sha256": "ad1e91215e60a78e5276ccc2971bd3d99d1827e1a3606f8e72d0be3585d77e50",
+      "git_blob": "3329f1e54bdf3f096028e2e883aae9022ebfea02"
+    },
+    "manifest": {
+      "bytes": 6126,
+      "sha256": "52f99e291a6b7b1f71698496437d8569a82c7720b8dc7124d1eb070f37a484a4",
+      "git_blob": "0c39ed39e02bc82fa8d3d47dc5d382d3bec25c06"
+    },
+    "central_directory": {
+      "bytes": 986301,
+      "sha256": "9d789deec70f96c0816d32e3b97494265723f1450f50ff39577f0c794d465044",
+      "git_blob": "7aa1ab481047f588128e6e8ecd76fe95f10aa124"
+    },
+    "independent_stage_design": {
+      "bytes": 28630,
+      "sha256": "aefa3cfc6e622ede8e3699472783c30e49a5fdb0dc8e115d15b8257bb9b2a461",
+      "git_blob": "1047afa34044ea78fd689702b96694cd52b0b02c"
+    },
+    "fixed_selection": {
+      "bytes": 17998,
+      "sha256": "ee0ec7898409bf8f9269773f21779ce18304009f5d581a8647828f87f31dbdd4",
+      "git_blob": "c1599d3942834a17194e353c9982273ebfa0b592"
+    }
   }
 }
