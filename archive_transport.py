@@ -55,15 +55,16 @@ class PublicArtifactRedirect(urllib.request.HTTPRedirectHandler):
         return redirected
 
 def main():
-    if len(sys.argv) != 2 or sys.argv[1] not in PLANS:
-        raise ValueError("closed archive name")
+    if len(sys.argv) != 3 or sys.argv[1] != "generation" or sys.argv[2] not in {"0", "1"}:
+        raise ValueError("closed generation transport segment")
     name = sys.argv[1]
+    segment = int(sys.argv[2])
     plan = PLANS[name]
     started = time.monotonic()
     before = Path(__file__).read_bytes()
     if hashlib.sha256(before).hexdigest() != os.environ["OBSERVER_SHA256"]:
         raise ValueError("observer source pin")
-    output = Path(os.environ["RUNNER_TEMP"]) / ("extended-archive-transport-" + name)
+    output = Path(os.environ["RUNNER_TEMP"]) / ("extended-archive-transport-" + name + "-" + str(segment))
     output.mkdir(mode=0o700, exist_ok=False)
     token = os.environ.pop("GH_TOKEN", "")
     if not token:
@@ -103,11 +104,14 @@ def main():
                 raise ValueError("original member name or encryption")
         if zipped.testzip() is not None:
             raise ValueError("original member CRC")
+    range_start = 0 if segment == 0 else 5 * 1024 * 1024
+    range_end = min(5 * 1024 * 1024, len(archive)) if segment == 0 else len(archive)
     print("HEPTA_ARCHIVE_BEGIN " + json.dumps({"schema": "hepta.audit.original-archive-transport.v1",
-          "name": name, "original": plan, "observer": pin(before),
+          "name": name, "segment": segment, "range_start": range_start, "range_end": range_end,
+          "original": plan, "observer": pin(before),
           "product_execution": False, "source_qualification_transferred": False},
           sort_keys=True, separators=(",", ":")), flush=True)
-    for index, offset in enumerate(range(0, len(archive), CHUNK)):
+    for index, offset in enumerate(range(range_start, range_end, CHUNK), start=range_start // CHUNK):
         if time.monotonic() - started >= LIMIT_SECONDS:
             raise TimeoutError("transport original wall limit")
         piece = archive[offset:offset + CHUNK]
@@ -119,7 +123,9 @@ def main():
     if Path(__file__).read_bytes() != before:
         raise ValueError("observer changed")
     result = {"schema": "hepta.audit.original-archive-transport-result.v1",
-              "status": "PASS", "name": name, "original": plan, "archive": pin(archive),
+              "status": "PASS", "name": name, "segment": segment,
+              "range_start": range_start, "range_end": range_end,
+              "original": plan, "archive": pin(archive),
               "member_crc_observed": plan["members"], "observer": pin(before),
               "parts": parts, "wall_seconds": time.monotonic() - started,
               "wall_limit_seconds": LIMIT_SECONDS, "product_execution": False,

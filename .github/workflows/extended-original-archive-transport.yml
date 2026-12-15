@@ -1,35 +1,35 @@
-name: Retained Extended original archive transport
+name: Retained generation archive bounded log transport
 on:
   push:
     branches:
-      - audit/hia-extended-original-archive-transport-38b4-v1
+      - audit/hia-extended-original-archive-transport-38b4-v2
 permissions:
   contents: read
   actions: read
 jobs:
   transport:
-    name: Retained ${{ matrix.archive }} ZIP bytes
+    name: Retained generation ZIP segment ${{ matrix.segment }}
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     strategy:
       fail-fast: false
       matrix:
-        archive: [generation, contract]
+        segment: ["0", "1"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Read and transport the fixed original archive
+      - name: Transport fixed byte range of the original archive
         env:
           GH_TOKEN: ${{ github.token }}
-          OBSERVER_SHA256: 32fefe10780dbcc787636999b2ecacfc25989633c51e1be830104d0ab570fbdf
+          OBSERVER_SHA256: f0072cf66aeaba64963e9449aa16d342c4bde3737bcbd57daf74282ea36154fd
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -I -B archive_transport.py "${{ matrix.archive }}"
+        run: python -I -B archive_transport.py generation "${{ matrix.segment }}"
       - name: Retain transport metadata
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: extended-original-${{ matrix.archive }}-transport
-          path: ${{ runner.temp }}/extended-archive-transport-${{ matrix.archive }}/
+          name: extended-original-generation-segment-${{ matrix.segment }}-transport
+          path: ${{ runner.temp }}/extended-archive-transport-generation-${{ matrix.segment }}/
           if-no-files-found: error
