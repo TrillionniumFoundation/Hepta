@@ -1,0 +1,140 @@
+{
+  "schema": "hepta.audit.selected-model-bridge-integration-plan.v1",
+  "status": "FROZEN_SOURCE_ONLY_AWAITING_INDEPENDENT_REVIEW",
+  "candidate": {
+    "commit": "73a75f2963c65dac83cdf7bc231ea1b9ac4641e6",
+    "tree": "c01c24f1e3cff835c50168c22f12c71bdc1f52b5",
+    "parent": "4337ba798c9adae4e450cfccccd44c26ec970ade",
+    "files": 11259,
+    "bytes": 704805445,
+    "source_ref_created": false
+  },
+  "entrypoint": "tools/qualify_hia_selected_model_bridge.py:main",
+  "explicit_profile": "selected-named-and-certificate-u32-translation-v1",
+  "call_path": [
+    "new qualify -> new prepare_export twice",
+    "new prepare_export -> retained qualify_hia_selected_named_translation.prepare_export unchanged",
+    "retained prepare_export -> unchanged qualify_hia_selected_formal.export_program actual Python source route",
+    "retained export returns raw/canonical/checked document, full production export, actual instruction mapping, actual Program and original named certificate",
+    "new helper independently decodes raw projection; original named certificate must match exactly",
+    "new helper maps actual mapping fields without replacing in-range positions; actualSsa uses proved toSsa of actual named AST",
+    "append four exact models and five concrete bridge obligations",
+    "retained run_lean and positive check_kernel consume 96 dependencies",
+    "negative retains original map and raw source; only target return is derived differently",
+    "new negative checker requires exact two rfl failure locations and exact five dependent sorryAx bindings",
+    "finally snapshots all 45 sources, original input and 781 support files on all qualification paths"
+  ],
+  "unchanged_entries": [
+    "tools/qualify_hia_selected_formal.py",
+    "tools/hia_selected_named_binding.py",
+    "tools/qualify_hia_selected_named_translation.py",
+    "tools/qualify_hia_formal_inventory.py",
+    ".github/workflows/hia-formal.yml"
+  ],
+  "unchanged_model_inventories": {
+    "top_level_models": 7,
+    "top_level_theorems": 114,
+    "named_profile_theorems_per_positive": 28
+  },
+  "proposed_new_kernel_inventory": {
+    "old_generic_models": 26,
+    "external_models": 32,
+    "generic_bridge": 31,
+    "retained_named_bindings": 2,
+    "actual_certificate_bindings": 5,
+    "total": 96
+  },
+  "proposed_execution": {
+    "actual_exports": 2,
+    "lean_calls": 3,
+    "seconds_per_lean_call": 60,
+    "data_bytes_max": 1048576,
+    "stream_bytes_combined_max": 1048576,
+    "source_inputs": 45,
+    "lean_and_support_files": 781,
+    "subjects": [
+      "original",
+      "changed_source"
+    ],
+    "negative": "intentional-target-mismatch",
+    "new_workflow": null,
+    "native_calls": 0,
+    "core_interpreter_calls": 0,
+    "vm_calls": 0
+  },
+  "preserved_mathematical_domain": {
+    "parameters": 2,
+    "word_bits": 32,
+    "blocks": 1,
+    "operation_count": [
+      1,
+      128
+    ],
+    "operations": [
+      "const",
+      "int.add.wrap",
+      "int.sub.wrap"
+    ],
+    "returns": 1
+  },
+  "new_theorems": [
+    {
+      "name": "actual_certificate_checked",
+      "meaning": "unchanged external Boolean certificate checker accepts the actual rendered mapping"
+    },
+    {
+      "name": "actual_source_decodes",
+      "meaning": "proved source conversion decodes exactly to the actual independently projected named AST"
+    },
+    {
+      "name": "actual_export_matches_certificate",
+      "meaning": "registerProgram of the actual map equals the exact real production target"
+    },
+    {
+      "name": "actual_compiled_from_certificate",
+      "meaning": "uses generic checked_certificate_compiles and exact target equality to derive actual compileNamed"
+    },
+    {
+      "name": "actual_three_way_semantics",
+      "meaning": "uses generic checked_certificate_three_way_agreement to identify functional SSA, list SSA and actual register Program for all u32 pairs"
+    }
+  ],
+  "negative": {
+    "direct_rfl_failures": [
+      "HiaNamedSelectedBinding.bound_export_accepted",
+      "HiaSelectedProductionBridge.actual_export_matches_certificate"
+    ],
+    "exact_sorryAx_dependent_bindings": [
+      "HiaNamedSelectedBinding.bound_export_accepted",
+      "HiaNamedSelectedBinding.bound_export_refines",
+      "HiaSelectedProductionBridge.actual_export_matches_certificate",
+      "HiaSelectedProductionBridge.actual_compiled_from_certificate",
+      "HiaSelectedProductionBridge.actual_three_way_semantics"
+    ],
+    "all_other_dependencies_identical_to_original_positive": 91,
+    "source_and_actual_map_unchanged": true,
+    "negative_is_actual_production_export": false
+  },
+  "source_controls": {
+    "new_data_methods": 5,
+    "new_retained_evidence_methods": 3,
+    "executed": false,
+    "environment": "SELECTED_MODEL_BRIDGE_EVIDENCE",
+    "retained_prior_named_controls_unchanged": true
+  },
+  "proved_reference": {
+    "commit": "8306e50fdbd59d74ebe01e95172a6a025a002fc8",
+    "generic_theorems": 89,
+    "new_candidate_result_not_implied": true
+  },
+  "limits": [
+    "No execution of this candidate has occurred; source and frozen inputs alone do not constitute a pass.",
+    "The generic implication is accepted certificate -> exact Lean compilation, not the converse or certificate-generation completeness.",
+    "JSON parsing, Python projection, Python exporter and checker behavior in general are not kernel-proved.",
+    "The unchanged fixed x+y specification gate is separate; changed-source positive is translation correctness only.",
+    "The original 7 top-level models/114-theorem inventory and old 28-dependency named profile remain unchanged.",
+    "Neither generic proof nor two concrete bindings qualifies ISA/ELF/ABI, loaded image, concurrency, capabilities, memory, runtime or installed self-rebuild.",
+    "All 1913 native-selected entries remain identical, but the whole source commit changed and inherits no product qualification.",
+    "No native fixture, product workflow, system policy change or additional process was created."
+  ]
+}
