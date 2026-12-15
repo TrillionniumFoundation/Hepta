@@ -1,0 +1,255 @@
+{
+  "all_failure_source_and_runner_after_checks_retained": true,
+  "all_nine_helpers_identical": [
+    "blob",
+    "canonical",
+    "git",
+    "ordinary",
+    "pin",
+    "require",
+    "runner_snapshot",
+    "save",
+    "snapshot"
+  ],
+  "complete_forward_and_inverse": true,
+  "decision": "GO_SINGLE_SOURCE32_CI",
+  "environment": {
+    "dependencies": [
+      "jsonschema==4.26.0",
+      "setuptools==78.1.1",
+      "z3-solver==4.15.4.0"
+    ],
+    "one_cpu_affinity_retained": true,
+    "python": "3.12.12",
+    "runner": "ubuntu-24.04"
+  },
+  "full_original_failure_and_finally": {
+    "bytes": 1069,
+    "git_blob": "3e5561c84e3b0593883987309a776def81de3971",
+    "sha256": "7cd65f88a3ecbea61bb53f3b789d8b9ff52055044fbc0ea3953a7cbf7826fcdd"
+  },
+  "inputs": {
+    "author_review": {
+      "bytes": 11858,
+      "git_blob": "e53de2e912f55b2820cfac8c95b8d6f5f140414d",
+      "sha256": "43a1dead883b783a3678bc9cf894483508a64a75d0e10fb8ece072dce7d5b4cc"
+    },
+    "full_diff": {
+      "bytes": 12087,
+      "git_blob": "f55d585821e286899cf3d5e155dc79b9e137f752",
+      "sha256": "0ceec5dd929f4f19c68e3a11ce5d6e4b1669529a9c834c9dc01bf80b754f9758"
+    },
+    "gate_loader": {
+      "bytes": 2935,
+      "git_blob": "e3fd4bd38f16ae32c8b6e2c403d15f24f9a8d08d",
+      "sha256": "3adb7e277e8b5b6dbfb4b7225c84b6c1b73fa98ff7fe32f34bf01a46c74b7fa4"
+    },
+    "observer": {
+      "bytes": 19021,
+      "git_blob": "40e1fc36c23fa42dd7c50432652c5a99bf7c027c",
+      "sha256": "4d3d563bf4a16b72ad1f86fdcf1de02e68f368680ae384f00ba7eb39bf6c635f"
+    },
+    "old_observer": {
+      "bytes": 18825,
+      "git_blob": "cf04b581dc10d2b21a869408c6844fe6b8aab22e",
+      "sha256": "56233d0e13d80cb673fb60f047c68e01711baa08feb926704d5b1f2cc43b9c3b"
+    },
+    "old_workflow": {
+      "bytes": 2865,
+      "git_blob": "39a68a76bdb09cf719aa652afde92c275f1f6bc2",
+      "sha256": "6ad065fcdfb08ba767c098409b65ce1f3851bcab1443c688d3f0e2f46a564095"
+    },
+    "workflow": {
+      "bytes": 2903,
+      "git_blob": "f1a35407003652250917eff61b66ba13025b81d6",
+      "sha256": "417788070e38621bf0171e55306b3e8453f6498238704591b34b3b53925547a9"
+    }
+  },
+  "limitations": [
+    "Static exact source and control-selection review; no actual 32-test PASS is claimed.",
+    "Read 10 selected complete source blobs and full 11246-file Git tree; did not re-read all 704629685 product bytes.",
+    "The two new journal methods exercise an explicit hosted journal model and source inverse, not a native whole-cold gate."
+  ],
+  "native_contract": {
+    "authority_paths": 1913,
+    "fresh_preseed_required": true,
+    "normal_native_prepare_required": true,
+    "old_contract_does_not_qualify_new_driver": true,
+    "retained_bytes": 376045,
+    "retained_sha256": "879af6888e246eb424be61e7c0be4947f5c348e1d3e0c731286ced74f81c7222",
+    "retained_source_inputs": 1912,
+    "two_changed_inputs_checked_against_actual_complete_before_map": [
+      "docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
+      "examples/hia_bootstrap/cold_qualification_driver.hepta"
+    ]
+  },
+  "owner": {
+    "kill_cleanup_seconds": 3,
+    "new": {
+      "bytes": 2144,
+      "git_blob": "523fee3d3f55ba35b4af0905a8bd5c92841d4f2c",
+      "sha256": "676e0ff104eb97552f33198c9104b476e90ff521576f469bf13093f1fa57881e"
+    },
+    "old": {
+      "bytes": 2142,
+      "git_blob": "9f598e496f145b43d5437c44707ac5a5f2a4f246",
+      "sha256": "2db0eb85d2be8d70b2d601287e4e9161c32ae85381a2f8417a6d36d9c24b4437"
+    },
+    "only_change": "fixed seven-selector argv expansion",
+    "qualification_seconds": 180,
+    "same_process_group_and_echild_checks": true,
+    "term_cleanup_seconds": 3,
+    "zero_skips_required": true
+  },
+  "qualification_boundaries": {
+    "installed_rebuild_qualified": false,
+    "native_constructor_qualified": false,
+    "native_executions": 0,
+    "source_tests_executed_by_this_review": 0,
+    "whole_cold_qualified": false,
+    "whole_source_payload_read_by_this_review": false,
+    "whole_source_payload_will_be_read_before_and_after_gate": true
+  },
+  "runner_commit": "89a6276dc94fbec028ad584979e037be607b6d51",
+  "runner_tree": "78a5b2b0f145a97c34b0c8fb0fd4c1e99ccf020f",
+  "schema": "hepta.audit.platform-independent-source32-runner-review.v1",
+  "selector_inventory": [
+    {
+      "file": "tests/test_hia_cold_small_records.py",
+      "methods": [
+        "tests.test_hia_cold_small_records.ColdSmallRecordAuthorTests.test_default_author_selects_exact_reviewed_hia_and_complete_inverse",
+        "tests.test_hia_cold_small_records.ColdSmallRecordAuthorTests.test_earlier_author_profiles_are_retained_without_coalescing",
+        "tests.test_hia_cold_small_records.ColdSmallRecordAuthorTests.test_new_option_is_boolean_and_explicit_true_matches_default",
+        "tests.test_hia_cold_small_records.ColdSmallRecordAuthorTests.test_short_argument_records_keep_complete_bytes_and_next_state",
+        "tests.test_hia_cold_small_records.ColdSmallRecordAuthorTests.test_payload_word_and_empty_records_retain_original_codec_boundaries"
+      ],
+      "selector": "tests.test_hia_cold_small_records",
+      "source": {
+        "bytes": 7775,
+        "git_blob": "17048f9ec4308bf1539715ba063450a03f2e4401",
+        "sha256": "00e96744cab471536c602897e28364b077b97a7f489033ac25ddee3a2787f7d7"
+      }
+    },
+    {
+      "file": "tests/test_hia_cold_lz_dictionary.py",
+      "methods": [
+        "tests.test_hia_cold_lz_dictionary.ColdLzDictionaryTests.test_complete_cab8_author_and_hia_remain_reproducible",
+        "tests.test_hia_cold_lz_dictionary.ColdLzDictionaryTests.test_only_pack_lz_changes_and_its_remaining_ast_is_exact",
+        "tests.test_hia_cold_lz_dictionary.ColdLzDictionaryTests.test_all_linear_hash_basis_bits_and_all_dictionary_slots",
+        "tests.test_hia_cold_lz_dictionary.ColdLzDictionaryTests.test_historical_profiles_do_not_implicitly_change",
+        "tests.test_hia_cold_lz_dictionary.ColdLzDictionaryTests.test_only_the_original_admitted_packing_domain_can_select_queries"
+      ],
+      "selector": "tests.test_hia_cold_lz_dictionary",
+      "source": {
+        "bytes": 4187,
+        "git_blob": "a718ccc217cbe442ad198672074aef2f99bb096b",
+        "sha256": "c9d62cf89c3a197c45d10907ed1335a09476b2a7f4ca633eae3c741669cede0d"
+      }
+    },
+    {
+      "file": "tests/test_hia_cold_journal_raw_bypass.py",
+      "methods": [
+        "tests.test_hia_cold_journal_raw_bypass.ColdJournalRawBypassTests.test_frozen_u21_and_current_normal_authors_and_packer_are_exact",
+        "tests.test_hia_cold_journal_raw_bypass.ColdJournalRawBypassTests.test_only_optional_lookup_and_private_publication_change",
+        "tests.test_hia_cold_journal_raw_bypass.ColdJournalRawBypassTests.test_both_digest_profiles_retain_every_unrelated_function",
+        "tests.test_hia_cold_journal_raw_bypass.ColdJournalRawBypassTests.test_existing_historical_author_call_keeps_its_complete_source",
+        "tests.test_hia_cold_journal_raw_bypass.ColdJournalRawBypassTests.test_author_refuses_changed_private_domain_or_reapplication",
+        "tests.test_hia_cold_journal_raw_bypass.ColdJournalRawBypassTests.test_vm_uniform_and_actual_different_samples_have_exact_scope",
+        "tests.test_hia_cold_journal_raw_bypass.ColdJournalRawBypassTests.test_unsampled_difference_never_means_content_equality",
+        "tests.test_hia_cold_journal_raw_bypass.ColdJournalRawBypassTests.test_private_flag_resets_before_predicate_and_gates_every_store",
+        "tests.test_hia_cold_journal_raw_bypass.ColdJournalRawBypassTests.test_vm_outside_private_domain_is_conservative_and_read_only"
+      ],
+      "selector": "tests.test_hia_cold_journal_raw_bypass",
+      "source": {
+        "bytes": 11481,
+        "git_blob": "895aa64f7fc5f6ef1cae672a9c7a5be06b0216b1",
+        "sha256": "d6d5060b03040f7705262a716fa3dbcebfdc04db35774a8cb9e9b06d6a097be9"
+      }
+    },
+    {
+      "file": "tests/test_hia_cold_codec_word_reductions.py",
+      "methods": [
+        "tests.test_hia_cold_codec_word_reductions.ColdCodecWordReductionTests.test_explicit_parent_retains_all_current_source_bytes",
+        "tests.test_hia_cold_codec_word_reductions.ColdCodecWordReductionTests.test_only_two_private_scans_change",
+        "tests.test_hia_cold_codec_word_reductions.ColdCodecWordReductionTests.test_retained_historical_views_do_not_inherit_new_layer",
+        "tests.test_hia_cold_codec_word_reductions.ColdCodecWordReductionTests.test_decoder_and_implicit_truthy_selectors_cannot_opt_in"
+      ],
+      "selector": "tests.test_hia_cold_codec_word_reductions",
+      "source": {
+        "bytes": 2457,
+        "git_blob": "b3070e4ed20eab3d9014828029ecb885235e2a9f",
+        "sha256": "1446a70a03b18aee72c2c504fd7acc473e1f17738589cb45c844980354dee9de"
+      }
+    },
+    {
+      "file": "tests/test_hia_cold_driver_frame.py",
+      "methods": [
+        "tests.test_hia_cold_driver_frame.ColdDriverFrameTests.test_whole_original_source_and_fallback_are_preserved",
+        "tests.test_hia_cold_driver_frame.ColdDriverFrameTests.test_complete_guard_and_captured_scalar_store_order",
+        "tests.test_hia_cold_driver_frame.ColdDriverFrameTests.test_missing_duplicate_changed_and_already_guarded_helpers_are_refused",
+        "tests.test_hia_cold_driver_frame.ColdDriverFrameTests.test_original_view_refuses_changed_guard_or_fallback_before_return",
+        "tests.test_hia_cold_driver_frame.ColdDriverFrameTests.test_only_call_changes_in_emitted_driver"
+      ],
+      "selector": "tests.test_hia_cold_driver_frame",
+      "source": {
+        "bytes": 5529,
+        "git_blob": "56acf4c7709639dfb1f381a4a1ab2ac96f6b0dd7",
+        "sha256": "a4ccaba9fa387a765f885a5430dc4d489a6a327e3e98ef8c0f015e2f439228b8"
+      }
+    },
+    {
+      "file": "tests/test_hia_cold_codec_loops.py",
+      "methods": [
+        "tests.test_hia_cold_codec_loops.ColdCodecLoopScopeTests.test_all_four_native_sources_are_reproducible",
+        "tests.test_hia_cold_codec_loops.ColdCodecLoopScopeTests.test_changed_workspace_or_decoder_domain_is_not_silently_specialized",
+        "tests.test_hia_cold_codec_loops.ColdCodecLoopScopeTests.test_other_actor_logic_and_all_original_decoder_tests_stay_equal"
+      ],
+      "selector": "tests.test_hia_cold_codec_loops",
+      "source": {
+        "bytes": 4720,
+        "git_blob": "b190a00b63c908e2b4871698b8529a711cf83339",
+        "sha256": "14db8d541679bdb7ff8b10b07c79ee65a00daa4c8c59a8aea7c7338d438423a0"
+      }
+    },
+    {
+      "file": "tests/test_hia_cold_bulk_word.py",
+      "methods": [
+        "tests.test_hia_cold_bulk_word.ColdBulkWordScopeTests.test_driver_only_put_changes_and_original_partial_trap_order_remains"
+      ],
+      "selector": "tests.test_hia_cold_bulk_word.ColdBulkWordScopeTests.test_driver_only_put_changes_and_original_partial_trap_order_remains",
+      "source": {
+        "bytes": 7546,
+        "git_blob": "ba14c183ddebe03d8b324ee7c15a18569446e138",
+        "sha256": "e0cea3728b8a964c4f4524fdba41785076354115a5bd98e52fdcc15a2f0232c3"
+      }
+    }
+  ],
+  "source": {
+    "cleanup_seconds": 3,
+    "expected_tests": 32,
+    "head": "866adb290d6ccabdec3313cb3f3430ad92e734a2",
+    "inner_seconds": 180,
+    "native_authority_sha256": "08f2fa3ea89c9e0cc62570c21c9a216d2a170a4f6493a380a1d26a55d7c16e2c",
+    "source_bytes": 704629685,
+    "source_count": 11246,
+    "test_selectors": [
+      "tests.test_hia_cold_small_records",
+      "tests.test_hia_cold_lz_dictionary",
+      "tests.test_hia_cold_journal_raw_bypass",
+      "tests.test_hia_cold_codec_word_reductions",
+      "tests.test_hia_cold_driver_frame",
+      "tests.test_hia_cold_codec_loops",
+      "tests.test_hia_cold_bulk_word.ColdBulkWordScopeTests.test_driver_only_put_changes_and_original_partial_trap_order_remains"
+    ],
+    "tree": "aab19b64e1359ff0d25f32a062ed77f3deec60e2"
+  },
+  "source_tree_independently_recomputed": {
+    "runner_tree": "78a5b2b0f145a97c34b0c8fb0fd4c1e99ccf020f",
+    "source_bytes": 704629685,
+    "source_count": 11246,
+    "source_tree": "aab19b64e1359ff0d25f32a062ed77f3deec60e2"
+  },
+  "static_distinct_method_count": 32,
+  "unittest_gate_rejects_skips_expected_failures_and_unexpected_success": true,
+  "unittest_loader_requires_each_selector_nonempty_and_unique": true
+}
