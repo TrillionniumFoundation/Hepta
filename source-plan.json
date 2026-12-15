@@ -1,0 +1,131 @@
+{
+  "schema": "hepta.hia.extended-contract-source-composition-plan.v1",
+  "status": "UNQUALIFIED_PLAN",
+  "source_commit": "d6615c289d26c4cda5938a7c3e31f56018b8ec9d",
+  "source_tree": "e04f77cf298b581701c749118085b77b5035ab4e",
+  "source_files": 11228,
+  "source_bytes": 704472110,
+  "exact_parents": [
+    "aa2ec0e565f225ecd72e9d7ed06636d99a107f55",
+    "257f9665bbd2eb1db3ea2ad0680ced891455d351"
+  ],
+  "composition_parent": "257f9665bbd2eb1db3ea2ad0680ced891455d351",
+  "prior_generation": {
+    "source": "2d54d483e3ba6cbbb554b3832aadd8e763217e77",
+    "run_id": 49434501930,
+    "job_id": 152167830080,
+    "result_git_blob": "12b2459f027d033e5fe0b34d7d54bb282ec77eb4",
+    "result_bytes": 217365,
+    "result_sha256": "526b12fbf6de117cbf39415f7a3daba8b076988087048c9b9c3f66d73fe47c5e",
+    "normal_authors": 164,
+    "total_calls": 169,
+    "actual_generated_commit": "aa2ec0e565f225ecd72e9d7ed06636d99a107f55",
+    "no_reexecution": true
+  },
+  "changes": [
+    {
+      "path": "tools/hia_cold_native_transport_evidence.py",
+      "before": {
+        "path": "tools/hia_cold_native_transport_evidence.py",
+        "mode": "100644",
+        "sha": "9436cdc78577250f49bf73dafb5b81767b8735e0",
+        "size": 49721
+      },
+      "after": {
+        "path": "tools/hia_cold_native_transport_evidence.py",
+        "mode": "100644",
+        "sha": "0c29e528910d5213577696c306b7b013d5ea9e99",
+        "size": 97054
+      },
+      "sha256": "6e435fa3fa5815cc981e92b24e9f92e052989c59381395491392d6e4f67d5ba3"
+    },
+    {
+      "path": "tests/test_hia_cold_native_transport_control_sources.py",
+      "before": {
+        "path": "tests/test_hia_cold_native_transport_control_sources.py",
+        "mode": "100644",
+        "sha": "b9c4cfb94bf3c169990410020171a9c25c8a9aed",
+        "size": 6134
+      },
+      "after": {
+        "path": "tests/test_hia_cold_native_transport_control_sources.py",
+        "mode": "100644",
+        "sha": "7d6260285abcd7eaa0c442795a0da8fe12a91a93",
+        "size": 13565
+      },
+      "sha256": "cf8a0cebaf9da078af7480ef465d58580c7656e66b9fdc2bebbea602709dfd95"
+    }
+  ],
+  "fixed_profile": "agent-extended-v1",
+  "catalog_sha256": "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29",
+  "old_contract": {
+    "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+    "bytes": 806116,
+    "git_blob": "390e30bbaf5f5503333578ab8d4fc6bd492ca09b",
+    "sha256": "b4adb3263d79d7df0562355d42bd362c698dbf8d9bffc445b11be33e99c8aaf9",
+    "declared_files": 5308,
+    "valid_only_for_prior_source": true
+  },
+  "original_owner": {
+    "bytes": 2211,
+    "sha256": "9b84d6d87fee681f2a76cb6ea40c961cfd416874336a705253553ffffcd13a5c"
+  },
+  "controls": [
+    {
+      "name": "cold-observer-source-controls",
+      "selectors": [
+        "tests.test_hia_cold_native_transport_control_sources",
+        "tests.test_hia_cold_native_transport_controls.ColdNativeTransportControlsSourceTests",
+        "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests"
+      ],
+      "expected_tests": 23
+    },
+    {
+      "name": "complete-generated-source-consistency",
+      "selectors": [
+        "tests.test_hia_agent_schema_native.AgentSchemaSourceTests.test_generated_source_matches_catalog",
+        "tests.test_hia_agent_schema_native.AgentSchemaSourceTests.test_transitive_catalog_derived_sources_match"
+      ],
+      "expected_tests": 2
+    }
+  ],
+  "writer": {
+    "path": "tools/generate_hia_selfhost_contract.py",
+    "bytes": 1556,
+    "git_blob": "f6da215967fe8ee310778fb4a89ab92213a53724",
+    "sha256": "8bba0d916854d169955f54bd23b23bf8ccecf09c55cbd73895578e3dd47b2a99",
+    "argv": [
+      "<fixed-python>",
+      "-B",
+      "-m",
+      "tools.generate_hia_selfhost_contract"
+    ],
+    "check_argv": [
+      "<fixed-python>",
+      "-B",
+      "-m",
+      "tools.generate_hia_selfhost_contract",
+      "--check"
+    ]
+  },
+  "budgets": {
+    "call_seconds": 180,
+    "term_seconds": 3,
+    "kill_reap_seconds": 3,
+    "whole_seconds": 2700,
+    "automatic_retries": 0
+  },
+  "output_allowlist": [
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+  ],
+  "scope": {
+    "source_controls": true,
+    "hosted_contract_write_and_check": true,
+    "normal_164_author_reexecution": false,
+    "native_preseed": false,
+    "native_preparation": false,
+    "cold": false,
+    "worker": false,
+    "prior_qualification_transferred": false
+  }
+}
