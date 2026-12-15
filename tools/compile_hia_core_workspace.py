@@ -57,7 +57,8 @@ def compile_workspace(wire, graph_manifest, frontend_manifest, compiler, output,
     return image
 
 
-def compile_pipeline(wire,manifest_path,output):
+def compile_pipeline(wire,manifest_path,output,*,_deadline=None,
+                     _manifest_sha256=None,_source_context=None):
     """Host custody for one trusted local pipeline, not an untrusted sandbox."""
     import time
     deadline=time.monotonic()+20
@@ -66,8 +67,19 @@ def compile_pipeline(wire,manifest_path,output):
     from hepta.hia_core_module_graph_native import CoreModuleRejected
     from hepta.hia_json_preflight_native import _unique_manifest_pairs
     from hepta.hia_program_selfhost import (
-        SelfhostBuildRejected,_path,_read,_OutputDirectory,_sealed_executable,_run)
+        SelfhostBuildRejected,_path,_read,_OutputDirectory,_sealed_executable,_run,_digest)
     from hepta.artifact_publication import publish_verified,verify_published,withdraw_own_link
+    source_helpers=None;source_context=None;capture=None;symbols=None
+    selected=(_deadline is not None,_manifest_sha256 is not None,_source_context is not None)
+    if any(selected):
+        import math
+        if (not all(selected) or type(_deadline) not in (int,float)
+                or not math.isfinite(_deadline) or not _digest(_manifest_sha256)):
+            raise SelfhostBuildRejected('E_HIA_SELFHOST_PIN',
+                'the source wrapper requires its complete independent pin and finite deadline')
+        # Even a private caller cannot extend the original local twenty seconds.
+        deadline=min(deadline,_deadline)
+        from hepta import hia_complete_pipeline_source as source_helpers
 
     def remaining():
         budget=deadline-time.monotonic()
@@ -81,6 +93,10 @@ def compile_pipeline(wire,manifest_path,output):
         # Do not inherit a new execution authority through the shared helper.
         if os.environ.get('HEPTA_HIA_ARTIFACT_PUBLICATION_MANIFEST'):
             raise ValueError('native workspace pipeline does not select a publication owner')
+        if source_helpers is not None:
+            source_helpers._unselected()
+            if source_context is not None:
+                source_helpers._loaded_source_binding(source_context['source_root'],sources)
 
     if platform.system()!='Linux' or platform.machine()!='x86_64':
         raise ValueError('native workspace pipeline requires Linux x86-64')
@@ -92,6 +108,9 @@ def compile_pipeline(wire,manifest_path,output):
     manifest=_read(manifest_path,1<<20)
     manifest_raw=manifest.raw
     remaining()
+    if _manifest_sha256 is not None and sha256(manifest_raw).hexdigest()!=_manifest_sha256:
+        raise SelfhostBuildRejected('E_HIA_SELFHOST_PIN',
+            'complete pipeline manifest differs from the independent operator SHA256')
     metadata=json.loads(manifest_raw,object_pairs_hook=_unique_manifest_pairs);sources=current_sources()
     remaining()
     if (type(metadata) is not dict or metadata.get('schema')!=SCHEMA
@@ -101,6 +120,8 @@ def compile_pipeline(wire,manifest_path,output):
             or metadata.get('source_sha256')!={name:sources.get(name) for name in SOURCES}
             or metadata.get('executable_path')!='hia-workspace-compile'):
         raise ValueError('native workspace pipeline source identity mismatch')
+    if source_helpers is not None:
+        source_context=source_helpers._admit_context(_source_context,wire,sources,deadline)
     executable=_read(manifest_path.parent/'hia-workspace-compile',BUNDLE_LIMIT)
     code=executable.raw
     remaining()
@@ -153,6 +174,9 @@ def compile_pipeline(wire,manifest_path,output):
         remaining()
         if not 64<=len(obj)<=1<<20 or obj[:7]!=b'\x7fELF\x02\x01\x01' or struct.unpack_from('<HH',obj,16)!=(1,62):
             raise ValueError('native workspace pipeline did not return an ELF object')
+        if source_helpers is not None:
+            symbols=source_helpers._inspect_capture_and_object(
+                wire,obj,capture,source_context,deadline)
         check_inputs()
         parent.check()
         receipt={'schema':'hepta.hia.core-workspace-pipeline-compilation.v1','status':'NATIVE_LINKED_CORE_COMPILED',
@@ -162,7 +186,21 @@ def compile_pipeline(wire,manifest_path,output):
             'mandatory_native_semantic_compiler':True,'sealed_code_descriptor':True,
             'mandatory_complete_primitive_Core_admission':True,
             'host_filesystem_build_install_custody':True,'whole_native_delivery_qualified':False,'production_activated':False}
-        payloads=(('core.o',obj),('workspace.receipt.json',(json.dumps(receipt,indent=2,sort_keys=True)+'\n').encode('utf-8')))
+        if source_context is not None:
+            # Preserve the actual _run observation; never manufacture complete
+            # stream, exit or cleanup flags from an object header or hash.
+            receipt['capture']=capture
+            receipt['operator_manifest']=metadata
+            receipt['binary_inventory']=symbols
+            receipt['source_export']={
+                'context':source_context,
+                'loaded_source_sha256':{name:sources[name] for name in
+                    source_helpers._loaded_source_binding(source_context['source_root'],sources)},
+                'hosted_Core_admission_and_workspace_framing':True,
+                'inner_native_payload_scope_only':True,'source_export_only':True,'object_only':True,
+                'generated_object_executed':False,'operator_pin_is_correctness_proof':False,
+                'machine_refinement_proved':False,'installed_worker_qualified':False,'Agent_MCP_integrated':False}
+        payloads=(('core.o',obj),('workspace.receipt.json',(json.dumps(receipt,indent=2,sort_keys=True,allow_nan=False)+'\n').encode('utf-8')))
         for name,raw in payloads:
             remaining()
             stage=folder/name
@@ -201,6 +239,16 @@ def compile_pipeline(wire,manifest_path,output):
         remaining()
     except BaseException as error:
         failure=error
+        if source_helpers is not None:
+            # Preserve the first failing _run receipt through the existing
+            # rc2/rc3 exception translation. A missing observation stays absent.
+            observed=capture
+            if observed is None:
+                observed=getattr(error,'capture',None)
+            if observed is None and error.__cause__ is not None:
+                observed=getattr(error.__cause__,'capture',None)
+            if type(observed) is dict:
+                error.pipeline_capture=observed
         rollback_parent=parent;rollback_directory=directory
         if created is not None:
             # A failure after successful final close must not leave a success

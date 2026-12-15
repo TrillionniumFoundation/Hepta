@@ -823,6 +823,8 @@ SOURCE_FILES = (
     'examples/hia_bootstrap/core_module_graph.hepta',
     'tools/build_hia_core_module_graph.py',
     'tools/compile_hia_core_workspace.py',
+    'docs/HIA_COMPLETE_PIPELINE_SOURCE_OBJECT_V1.md',
+    'tests/test_hia_complete_pipeline_source.py',
     'tests/test_hia_core_module_graph_native.py',
     'docs/HIA_CORE_MODULE_GRAPH.md',
     'tools/qualify_hia_composite_bulk.py',
