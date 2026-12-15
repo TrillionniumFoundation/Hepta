@@ -1,0 +1,166 @@
+{
+  "schema": "hepta.audit.release-entry-visible-parent.readonly-review.v1",
+  "scope": "Static source, document and existing regression evidence only; no new runner, workflow, native fixture or product execution.",
+  "source": {
+    "commit": "9e430b0df0fe4de8f4863338e0e844baca50e4fe",
+    "tree": "c581e2db585113802fc9e627f5ace4c39f2a4f84",
+    "parent": "866adb290d6ccabdec3313cb3f3430ad92e734a2",
+    "evidence_commit": "e1b1495d9ba451bd5ad06f682494af96b189b3e5"
+  },
+  "files": [
+    {
+      "path": "tools/generate_hia_release_build_entry.py",
+      "bytes": 50407,
+      "sha256": "be9ced0725cf17695a3ceb9255090340eb4e353133693d764af61847a5c5196a",
+      "git_blob": "dc958e401262a30bd254c3624efdf2a82f473c25"
+    },
+    {
+      "path": "examples/hia_bootstrap/release_build_entry.hepta",
+      "bytes": 220181,
+      "sha256": "3528fa90fcfb0a2d3b988c4b27470229abe5623ca691fe4a765b10a2d05fcd79",
+      "git_blob": "8234ab53046ec175ff5a500dd4c0aca5b8cda86a"
+    },
+    {
+      "path": "docs/HIA_RELEASE_BUILD_ENTRY.md",
+      "bytes": 7891,
+      "sha256": "a2882f78e73858330789196e5aebca929297a34030a996572ea802481fb714c0",
+      "git_blob": "e2b7a48e4237d3cc414c85cd726259d4f3049c16"
+    },
+    {
+      "path": "tests/test_hia_release_build_entry_parent.py",
+      "bytes": 7174,
+      "sha256": "c154702aa379152d2b1aecd1ad6ecdf398847bce7d47dcdb82e4d1cf44181c23",
+      "git_blob": "a2ddf0d02e5afb50bfa3d926105d589a89edbf24"
+    }
+  ],
+  "exact_delta": {
+    "author": [
+      {
+        "offset": 8117,
+        "before": "2",
+        "after": "1"
+      }
+    ],
+    "hia": [
+      {
+        "offset": 42989,
+        "before": "2",
+        "after": "1"
+      }
+    ],
+    "hia_functions_before": 55,
+    "hia_functions_after": 55,
+    "changed_hia_functions": [
+      "f1"
+    ],
+    "inverse_author_git": "8c4e7c746ba1f7c77ae28b7bdda98c0f6d509d1e",
+    "inverse_hia_git": "98bbf476b0b2a4ef27b792ff643ddd6c9ecec67d"
+  },
+  "coverage": {
+    "methods": [
+      "test_visible_namespace_init_and_other_parents_keep_death_and_race_checks",
+      "test_invisible_out_of_range_and_error_parents_refuse_before_prctl",
+      "test_failed_parent_death_setup_refuses_before_parent_recheck",
+      "test_parent_change_after_setup_never_reaches_self_pid",
+      "test_front_end_itself_still_cannot_be_pid_one",
+      "test_original_deadline_and_clock_refusals_are_preserved",
+      "test_owner_request_uses_front_end_pid_and_unchanged_deadline"
+    ],
+    "method_count": 7,
+    "actual_execution": "Existing seven-control RESULT only, not rerun in this read-only review",
+    "positive_parent_domain": [
+      1,
+      2,
+      91,
+      2147483647
+    ],
+    "negative_parent_domain": [
+      "0",
+      "2147483648",
+      "9223372036854775808",
+      "18446744073709551615"
+    ],
+    "source_controls_only": true,
+    "syscalls_executed_by_controls": false,
+    "checks": [
+      "phase2 rejects zero/out-of-range before prctl",
+      "PR_SET_PDEATHSIG(SIGTERM) plan retained",
+      "phase3 negative errno refuses before parent recheck",
+      "phase4 changed parent refuses before getpid",
+      "phase701 own PID0/1/out-of-range refuses",
+      "phase7 original1800 monotonic deadline and failures retained",
+      "HIAOWN01 complete raw request carries separate own PID2, original deadline,10descriptors,5pins,name,inventory"
+    ]
+  },
+  "document_boundary": {
+    "positive_pid_is_identity_not_supervision_proof": true,
+    "numeric_guard_does_not_detect_pid_namespace": true,
+    "launcher_owner_cleanup_deadline_obligations_remain": true,
+    "mechanical_fixture_not_completed_release_explicit": true
+  },
+  "anchors": {
+    "author": {
+      "def entry_start(": 181,
+      "if r < 1 or r > 2147483647:": 199,
+      "if phase == 701:": 211,
+      "if phase == 704:": 150,
+      "def request(": 641
+    },
+    "tests": {
+      "test_visible_namespace_init_and_other_parents_keep_death_and_race_checks": 62,
+      "test_invisible_out_of_range_and_error_parents_refuse_before_prctl": 75,
+      "test_failed_parent_death_setup_refuses_before_parent_recheck": 83,
+      "test_parent_change_after_setup_never_reaches_self_pid": 91,
+      "test_front_end_itself_still_cannot_be_pid_one": 102,
+      "test_original_deadline_and_clock_refusals_are_preserved": 116,
+      "test_owner_request_uses_front_end_pid_and_unchanged_deadline": 137
+    },
+    "doc": {
+      "The front end binds a positive": 68,
+      "A PID value establishes identity": 75,
+      "These fixtures validate native entry custody.": 151
+    }
+  },
+  "evidence": {
+    "author_result": {
+      "git_blob": "b460603c360d121f96dc0c20a126c17899ec17e9",
+      "bytes": 85139
+    },
+    "author_owner": {
+      "git_blob": "35a1689858f526a0bb53492f291de2c7a244711a",
+      "bytes": 1389
+    },
+    "source_controls_result": {
+      "git_blob": "19d6d00c9cd0ee2e621aab34db6417856b0d8f34",
+      "bytes": 5886
+    },
+    "original_install_failure": {
+      "commit": "d035a6622cca5a3747721b37d93e9ebfe5a66256",
+      "native_result_git_blob": "64ff6df3fd125fdbec41189c0157b642696278fb",
+      "returncode": 65
+    }
+  },
+  "existing_pid_probe": {
+    "run_id": 49515441001,
+    "job_id": 152440771764,
+    "attempt": 1,
+    "head": "63e23474c02f4d92270820b9b65802b35fb12983",
+    "status": "queued",
+    "terminal_observed": false
+  },
+  "not_claimed": {
+    "actual_namespace_ppid_one_confirmed": false,
+    "native_entry_fix_passed": false,
+    "installed_rebuild_closed": false,
+    "whole1913_qualified": false
+  },
+  "new_activity": {
+    "runner_commit_created": false,
+    "ref_created": false,
+    "workflow_triggered": false,
+    "native_fixture_constructed": false,
+    "native_executed": false,
+    "old_failure_reproduced": false,
+    "preparation_stopped": true
+  }
+}

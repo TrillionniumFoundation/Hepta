@@ -1,0 +1,73 @@
+{
+  "argv": [
+    "/usr/bin/bwrap",
+    "--unshare-all",
+    "--die-with-parent",
+    "--new-session",
+    "--cap-drop",
+    "ALL",
+    "--ro-bind",
+    "/home/runner/work/_temp/hia-installed-parent-facts-38b4/child/installed",
+    "/installed",
+    "--bind",
+    "/home/runner/work/_temp/hia-installed-parent-facts-38b4/child/output",
+    "/output",
+    "--proc",
+    "/proc",
+    "--dev",
+    "/dev",
+    "--dir",
+    "/tmp",
+    "--chdir",
+    "/installed",
+    "--clearenv",
+    "--setenv",
+    "PATH",
+    "",
+    "--setenv",
+    "HOME",
+    "/tmp",
+    "--setenv",
+    "TMPDIR",
+    "/tmp",
+    "--info-fd",
+    "4",
+    "--block-fd",
+    "5",
+    "/installed/namespace-parent-facts"
+  ],
+  "isolation": {
+    "child_pid": 2443,
+    "namespaces": {
+      "mnt": "mnt:[4026532304]",
+      "net": "net:[4026532309]",
+      "pid": "pid:[4026532307]"
+    },
+    "original_inputs_unavailable": [
+      "/home/runner/work/Hepta/Hepta",
+      "/home/runner/work/_temp/hia-installed-parent-facts-38b4/child",
+      "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1"
+    ],
+    "passed": true,
+    "root_entries": [
+      "dev",
+      "installed",
+      "output",
+      "proc",
+      "tmp"
+    ],
+    "root_identity": [
+      49,
+      2
+    ]
+  },
+  "returncode": 0,
+  "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stdout": {
+    "bytes": 24,
+    "sha256": "43cafdd02efef007aaffb32e45b6872a61507adfcab004b645c8469da43df126"
+  }
+}

@@ -1,0 +1,648 @@
+{
+  "after_errors": [],
+  "child": {
+    "bytes": 15917,
+    "git_blob": "50aed72b62bbcfbcccd62c9171f9d8961fbfe58b",
+    "sha256": "471cdaf61e642e6c0306d6dd6c5675d3c4713faeef952631a14cc5b3aa006120"
+  },
+  "cleanup_seconds": 3,
+  "commands": [
+    {
+      "argv": [
+        "/usr/bin/python3",
+        "-I",
+        "-S",
+        "-B",
+        "/home/runner/work/Hepta/Hepta/.github/scripts/observe_hia_namespace_parent_facts.py",
+        "--child",
+        "--source-sha256",
+        "71932251a683bb02a5c96700173127c3c0eb5ad66079c3a307950bcd8684e05d",
+        "--output",
+        "/home/runner/work/_temp/hia-installed-parent-facts-38b4/child"
+      ],
+      "evidence_complete": true,
+      "finished_ns": 37296552724,
+      "label": "parent-facts",
+      "observation_errors": [],
+      "outer_observer_cleanup_seconds": 3,
+      "outer_observer_timeout": 180,
+      "owner": {
+        "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 5829957,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 37255114107
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 2439,
+            "pid": 2440,
+            "ppid": 2439,
+            "sid": 2439,
+            "start_ticks": 3711
+          },
+          {
+            "pgid": 2443,
+            "pid": 2443,
+            "ppid": 2439,
+            "sid": 2443,
+            "start_ticks": 3720
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 37113951113,
+            "pid": 2440
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 37113988743,
+            "pgid": 2439,
+            "pid": 2440,
+            "ppid": 2439,
+            "sid": 2439,
+            "start_ticks": 3711
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 37255111673,
+            "pid": 2440,
+            "si_code": 1,
+            "si_status": 0
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 37258241047,
+            "pgid": 2443,
+            "pid": 2443,
+            "ppid": 2439,
+            "sid": 2443,
+            "start_ticks": 3720
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 37258293013,
+            "pid": 2440,
+            "returncode": 0,
+            "start_ticks": 3711
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 37258342680,
+            "pid": 2443,
+            "returncode": 0,
+            "start_ticks": 3720
+          }
+        ],
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "df0ae62457868e494cbaa764c615ebcbb844ec27f89f7ff99f92903cfb1f3c41",
+        "interrupted_signals": [],
+        "parent_pid": 2437,
+        "platform": "linux",
+        "qualification_pid": 2440,
+        "qualification_seconds": 180,
+        "qualification_started": true,
+        "receipt_sha256": "888a25d4de31697e25fb70609d536034f3ee455743cc4286caf03b0f46df9f01",
+        "request_sha256": "1206f8ef9b1461670ec1de3c12c2bd821d3dff2973fe715f524166f99507ce97",
+        "returncode": 0,
+        "schema": "hepta.audit.installed-inputs-observer-owner.v1",
+        "status": "OWNED_PROCESS_COMPLETED",
+        "subreaper_enabled": true,
+        "supervisor_pid": 2439,
+        "supervisor_returncode": 0,
+        "timed_out": false
+      },
+      "owner_receipt": {
+        "bytes": 1712,
+        "sha256": "888a25d4de31697e25fb70609d536034f3ee455743cc4286caf03b0f46df9f01"
+      },
+      "owner_stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "owner_stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "returncode": 0,
+      "started_ns": 37061823842,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "terminal_status": "OWNED_PROCESS_COMPLETED",
+      "timed_out": false
+    }
+  ],
+  "current1913_qualification_granted": false,
+  "environment_after": {
+    "errors": [],
+    "passed": true,
+    "values": {
+      "bubblewrap_version": "0.6.1-1ubuntu0.3",
+      "bwrap": {
+        "path": "/usr/bin/bwrap",
+        "physical": [
+          "66305",
+          "76519",
+          "33261",
+          "0",
+          "0",
+          "1",
+          "72160",
+          "1789675994000000000",
+          "1797331222669060342"
+        ],
+        "pin": {
+          "bytes": 72160,
+          "git_blob": "dd875dcef14a7edf329c547b813847bf8638233e",
+          "sha256": "bf6cf3d4456665f5d80c14eb79a76e0ce87b39a0883e614a161658b4ec33492c"
+        }
+      },
+      "euid": 1001,
+      "kernel": [
+        "Linux",
+        "runnervm6a5jo",
+        "6.8.0-1073-azure",
+        "#82~22.04.1-Ubuntu SMP Tue Oct 27 22:13:07 UTC 2026",
+        "x86_64"
+      ],
+      "machine": "x86_64",
+      "os_release": {
+        "path": "/usr/lib/os-release",
+        "physical": [
+          "66305",
+          "6237",
+          "33188",
+          "0",
+          "0",
+          "1",
+          "386",
+          "1725967085000000000",
+          "1794383542477043056"
+        ],
+        "pin": {
+          "bytes": 386,
+          "git_blob": "55acd693f1e970e9dd3ebd788bc4f5f47cbed4ce",
+          "sha256": "594d5ddd35aedb47f00d9c34d140017907a5b9f93c975aba125fc924daac5c07"
+        }
+      },
+      "platform": "Linux-6.8.0-1073-azure-x86_64-with-glibc2.35",
+      "python": {
+        "path": "/usr/bin/python3.10",
+        "physical": [
+          "66305",
+          "6282",
+          "33261",
+          "0",
+          "0",
+          "1",
+          "5941800",
+          "1796224385000000000",
+          "1796677749680328963"
+        ],
+        "pin": {
+          "bytes": 5941800,
+          "git_blob": "aa2ee4f4cb1e4aada1093c40175b0867e9c64845",
+          "sha256": "badbe6a9bedb0a7c3ac0effa50119a7b55c20437fb921c67f871052f5d6467b9"
+        }
+      },
+      "python_version": "3.10.12 (main, Dec  2 2026, 15:13:05) [GCC 11.4.0]",
+      "python_version_info": [
+        3,
+        10,
+        12
+      ],
+      "uid": 1001
+    }
+  },
+  "environment_before": {
+    "errors": [],
+    "passed": true,
+    "values": {
+      "bubblewrap_version": "0.6.1-1ubuntu0.3",
+      "bwrap": {
+        "path": "/usr/bin/bwrap",
+        "physical": [
+          "66305",
+          "76519",
+          "33261",
+          "0",
+          "0",
+          "1",
+          "72160",
+          "1789675994000000000",
+          "1797331222669060342"
+        ],
+        "pin": {
+          "bytes": 72160,
+          "git_blob": "dd875dcef14a7edf329c547b813847bf8638233e",
+          "sha256": "bf6cf3d4456665f5d80c14eb79a76e0ce87b39a0883e614a161658b4ec33492c"
+        }
+      },
+      "euid": 1001,
+      "kernel": [
+        "Linux",
+        "runnervm6a5jo",
+        "6.8.0-1073-azure",
+        "#82~22.04.1-Ubuntu SMP Tue Oct 27 22:13:07 UTC 2026",
+        "x86_64"
+      ],
+      "machine": "x86_64",
+      "os_release": {
+        "path": "/usr/lib/os-release",
+        "physical": [
+          "66305",
+          "6237",
+          "33188",
+          "0",
+          "0",
+          "1",
+          "386",
+          "1725967085000000000",
+          "1794383542477043056"
+        ],
+        "pin": {
+          "bytes": 386,
+          "git_blob": "55acd693f1e970e9dd3ebd788bc4f5f47cbed4ce",
+          "sha256": "594d5ddd35aedb47f00d9c34d140017907a5b9f93c975aba125fc924daac5c07"
+        }
+      },
+      "platform": "Linux-6.8.0-1073-azure-x86_64-with-glibc2.35",
+      "python": {
+        "path": "/usr/bin/python3.10",
+        "physical": [
+          "66305",
+          "6282",
+          "33261",
+          "0",
+          "0",
+          "1",
+          "5941800",
+          "1796224385000000000",
+          "1796677749680328963"
+        ],
+        "pin": {
+          "bytes": 5941800,
+          "git_blob": "aa2ee4f4cb1e4aada1093c40175b0867e9c64845",
+          "sha256": "badbe6a9bedb0a7c3ac0effa50119a7b55c20437fb921c67f871052f5d6467b9"
+        }
+      },
+      "python_version": "3.10.12 (main, Dec  2 2026, 15:13:05) [GCC 11.4.0]",
+      "python_version_info": [
+        3,
+        10,
+        12
+      ],
+      "uid": 1001
+    }
+  },
+  "facts": {
+    "expected_ppid_not_forced": true,
+    "pid": 2,
+    "ppid": 1,
+    "syscalls": [
+      "getpid",
+      "getppid"
+    ],
+    "wire": {
+      "bytes": 24,
+      "git_blob": "c504b2d0008c125937642e2ebbbc82800014c681",
+      "sha256": "43cafdd02efef007aaffb32e45b6872a61507adfcab004b645c8469da43df126"
+    }
+  },
+  "hia_product_executions": 0,
+  "inputs_preserved": true,
+  "original_materialization_state": "UNKNOWN",
+  "original_product_failure_preserved": true,
+  "original_product_run": 49507872047,
+  "passed": true,
+  "qualification_seconds": 180,
+  "retained_owner_relation": {
+    "changed_declarations": [
+      "SCHEMA",
+      "QUALIFICATION_SECONDS"
+    ],
+    "cleanup_seconds": 3,
+    "complete_byte_inverse_verified": true,
+    "original_source": {
+      "bytes": 17601,
+      "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2"
+    },
+    "product_cleanup_seconds": 3,
+    "product_profile_changed": false,
+    "product_qualification_seconds": 1830,
+    "schema": "hepta.audit.installed-inputs-observer-owner.v1",
+    "selected_source": {
+      "bytes": 17613,
+      "sha256": "df0ae62457868e494cbaa764c615ebcbb844ec27f89f7ff99f92903cfb1f3c41"
+    },
+    "stage_seconds": [
+      600,
+      180,
+      1920
+    ]
+  },
+  "runner": {
+    "GITHUB_REF": "refs/heads/audit/hia-installed-parent-namespace-facts-38b4-v1",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "GITHUB_RUN_ID": "49515441001",
+    "GITHUB_SHA": "63e23474c02f4d92270820b9b65802b35fb12983",
+    "ImageOS": "ubuntu22",
+    "ImageVersion": "20261207.385.1"
+  },
+  "schema": "hepta.audit.installed-namespace-parent-facts.v1",
+  "source_after": {
+    "errors": [],
+    "files": {
+      ".github/scripts/check_hia_installed_namespace_environment.py": {
+        "path": "/home/runner/work/Hepta/Hepta/.github/scripts/check_hia_installed_namespace_environment.py",
+        "physical": [
+          "66305",
+          "2380548",
+          "33188",
+          "1001",
+          "1001",
+          "1",
+          "20236",
+          "1797331209009449309",
+          "1797331209009449309"
+        ],
+        "pin": {
+          "bytes": 20236,
+          "git_blob": "ca90978a13086b7fb35913c4838f5c9f7ba7ff6c",
+          "sha256": "649031c09deed8a5cdbd4f6d0b204664e551130df7315b0bf62433dd98025aaa"
+        }
+      },
+      ".github/scripts/observe_hia_namespace_parent_facts.py": {
+        "path": "/home/runner/work/Hepta/Hepta/.github/scripts/observe_hia_namespace_parent_facts.py",
+        "physical": [
+          "66305",
+          "2380549",
+          "33188",
+          "1001",
+          "1001",
+          "1",
+          "13132",
+          "1797331209009449309",
+          "1797331209009449309"
+        ],
+        "pin": {
+          "bytes": 13132,
+          "git_blob": "3e8472bd9b9a9b550c335e6c1185c59684fc04ff",
+          "sha256": "71932251a683bb02a5c96700173127c3c0eb5ad66079c3a307950bcd8684e05d"
+        }
+      },
+      ".github/scripts/qualify_hia_installed_native_inputs.py": {
+        "path": "/home/runner/work/Hepta/Hepta/.github/scripts/qualify_hia_installed_native_inputs.py",
+        "physical": [
+          "66305",
+          "2380550",
+          "33188",
+          "1001",
+          "1001",
+          "1",
+          "24809",
+          "1797331209009449309",
+          "1797331209009449309"
+        ],
+        "pin": {
+          "bytes": 24809,
+          "git_blob": "e21d5a9c9dbafb4cfd56e73bbe5ee49a1f308447",
+          "sha256": "920622c94f62fdb3efaa97f8817f2bc809e0eb92601761d92bab36a6aab78747"
+        }
+      },
+      ".github/workflows/hia-namespace-parent-facts-38b4.yml": {
+        "path": "/home/runner/work/Hepta/Hepta/.github/workflows/hia-namespace-parent-facts-38b4.yml",
+        "physical": [
+          "66305",
+          "2380552",
+          "33188",
+          "1001",
+          "1001",
+          "1",
+          "1772",
+          "1797331209010449308",
+          "1797331209010449308"
+        ],
+        "pin": {
+          "bytes": 1772,
+          "git_blob": "82e83ec1c15947c3c635e7588f57e63dafdcdbea",
+          "sha256": "59fd2a2d5e2babbb03be766184e24339db7f6c4c7c667b0319b5853a0179b191"
+        }
+      },
+      "tools/hia_installed_native_inputs.py": {
+        "path": "/home/runner/work/Hepta/Hepta/tools/hia_installed_native_inputs.py",
+        "physical": [
+          "66305",
+          "2380554",
+          "33188",
+          "1001",
+          "1001",
+          "1",
+          "46058",
+          "1797331209010449308",
+          "1797331209010449308"
+        ],
+        "pin": {
+          "bytes": 46058,
+          "git_blob": "c789ab3204db189006390d156ed1cf2afeb5077c",
+          "sha256": "375423c86654bbb0dca405469769bd6e1c038201b93f17c4764361478a813c2e"
+        }
+      },
+      "tools/hia_reference_fixture_process_owner.py": {
+        "path": "/home/runner/work/Hepta/Hepta/tools/hia_reference_fixture_process_owner.py",
+        "physical": [
+          "66305",
+          "2380555",
+          "33188",
+          "1001",
+          "1001",
+          "1",
+          "7382",
+          "1797331209010449308",
+          "1797331209010449308"
+        ],
+        "pin": {
+          "bytes": 7382,
+          "git_blob": "be977db5c0b28816fbffc9bb1d2f56748d303806",
+          "sha256": "65a4e0454f6cc873f7ba45964cb790381ff7199a118e2c132123a771fc884544"
+        }
+      },
+      "tools/hia_selfhost_process_owner.py": {
+        "path": "/home/runner/work/Hepta/Hepta/tools/hia_selfhost_process_owner.py",
+        "physical": [
+          "66305",
+          "2380556",
+          "33188",
+          "1001",
+          "1001",
+          "1",
+          "17601",
+          "1797331209010449308",
+          "1797331209010449308"
+        ],
+        "pin": {
+          "bytes": 17601,
+          "git_blob": "6f600ab75894859b9840c0311cc8891a67b6c53a",
+          "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2"
+        }
+      }
+    },
+    "passed": true
+  },
+  "source_before": {
+    "errors": [],
+    "files": {
+      ".github/scripts/check_hia_installed_namespace_environment.py": {
+        "path": "/home/runner/work/Hepta/Hepta/.github/scripts/check_hia_installed_namespace_environment.py",
+        "physical": [
+          "66305",
+          "2380548",
+          "33188",
+          "1001",
+          "1001",
+          "1",
+          "20236",
+          "1797331209009449309",
+          "1797331209009449309"
+        ],
+        "pin": {
+          "bytes": 20236,
+          "git_blob": "ca90978a13086b7fb35913c4838f5c9f7ba7ff6c",
+          "sha256": "649031c09deed8a5cdbd4f6d0b204664e551130df7315b0bf62433dd98025aaa"
+        }
+      },
+      ".github/scripts/observe_hia_namespace_parent_facts.py": {
+        "path": "/home/runner/work/Hepta/Hepta/.github/scripts/observe_hia_namespace_parent_facts.py",
+        "physical": [
+          "66305",
+          "2380549",
+          "33188",
+          "1001",
+          "1001",
+          "1",
+          "13132",
+          "1797331209009449309",
+          "1797331209009449309"
+        ],
+        "pin": {
+          "bytes": 13132,
+          "git_blob": "3e8472bd9b9a9b550c335e6c1185c59684fc04ff",
+          "sha256": "71932251a683bb02a5c96700173127c3c0eb5ad66079c3a307950bcd8684e05d"
+        }
+      },
+      ".github/scripts/qualify_hia_installed_native_inputs.py": {
+        "path": "/home/runner/work/Hepta/Hepta/.github/scripts/qualify_hia_installed_native_inputs.py",
+        "physical": [
+          "66305",
+          "2380550",
+          "33188",
+          "1001",
+          "1001",
+          "1",
+          "24809",
+          "1797331209009449309",
+          "1797331209009449309"
+        ],
+        "pin": {
+          "bytes": 24809,
+          "git_blob": "e21d5a9c9dbafb4cfd56e73bbe5ee49a1f308447",
+          "sha256": "920622c94f62fdb3efaa97f8817f2bc809e0eb92601761d92bab36a6aab78747"
+        }
+      },
+      ".github/workflows/hia-namespace-parent-facts-38b4.yml": {
+        "path": "/home/runner/work/Hepta/Hepta/.github/workflows/hia-namespace-parent-facts-38b4.yml",
+        "physical": [
+          "66305",
+          "2380552",
+          "33188",
+          "1001",
+          "1001",
+          "1",
+          "1772",
+          "1797331209010449308",
+          "1797331209010449308"
+        ],
+        "pin": {
+          "bytes": 1772,
+          "git_blob": "82e83ec1c15947c3c635e7588f57e63dafdcdbea",
+          "sha256": "59fd2a2d5e2babbb03be766184e24339db7f6c4c7c667b0319b5853a0179b191"
+        }
+      },
+      "tools/hia_installed_native_inputs.py": {
+        "path": "/home/runner/work/Hepta/Hepta/tools/hia_installed_native_inputs.py",
+        "physical": [
+          "66305",
+          "2380554",
+          "33188",
+          "1001",
+          "1001",
+          "1",
+          "46058",
+          "1797331209010449308",
+          "1797331209010449308"
+        ],
+        "pin": {
+          "bytes": 46058,
+          "git_blob": "c789ab3204db189006390d156ed1cf2afeb5077c",
+          "sha256": "375423c86654bbb0dca405469769bd6e1c038201b93f17c4764361478a813c2e"
+        }
+      },
+      "tools/hia_reference_fixture_process_owner.py": {
+        "path": "/home/runner/work/Hepta/Hepta/tools/hia_reference_fixture_process_owner.py",
+        "physical": [
+          "66305",
+          "2380555",
+          "33188",
+          "1001",
+          "1001",
+          "1",
+          "7382",
+          "1797331209010449308",
+          "1797331209010449308"
+        ],
+        "pin": {
+          "bytes": 7382,
+          "git_blob": "be977db5c0b28816fbffc9bb1d2f56748d303806",
+          "sha256": "65a4e0454f6cc873f7ba45964cb790381ff7199a118e2c132123a771fc884544"
+        }
+      },
+      "tools/hia_selfhost_process_owner.py": {
+        "path": "/home/runner/work/Hepta/Hepta/tools/hia_selfhost_process_owner.py",
+        "physical": [
+          "66305",
+          "2380556",
+          "33188",
+          "1001",
+          "1001",
+          "1",
+          "17601",
+          "1797331209010449308",
+          "1797331209010449308"
+        ],
+        "pin": {
+          "bytes": 17601,
+          "git_blob": "6f600ab75894859b9840c0311cc8891a67b6c53a",
+          "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2"
+        }
+      }
+    },
+    "passed": true
+  },
+  "whole_installed_rebuild_qualified": false
+}
