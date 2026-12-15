@@ -1,35 +1,35 @@
-name: Read actual current public-proof products
+name: Preserve completed cold original data
 on:
   push:
     branches:
-      - audit/hia-public-proof-success-data-38b4-v1
+      - audit/hia-child-io-cold-data-transport-38b4-v1
 permissions:
   contents: write
   actions: read
 concurrency:
-  group: hia-public-proof-success-data-38b4-v1
+  group: hia-child-io-cold-data-transport-38b4-v1
   cancel-in-progress: false
 jobs:
   data-only:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
           fetch-depth: 1
-      - name: Verify the complete original successful archive and transport fixed data
-        timeout-minutes: 5
+      - name: Transport the exact completed original archive as fixed Git blobs
+        timeout-minutes: 8
         env:
           HIA_DATA_TOKEN: ${{ github.token }}
-          HIA_READBACK_OUTPUT: ${{ runner.temp }}/public-proof-success-data
-        run: python3 -I -B read_original.py
-      - name: Retain original success, complete maps and actual product bytes
+          HIA_READBACK_OUTPUT: ${{ runner.temp }}/child-io-cold-original-data
+        run: python3 -I -B transport_original.py
+      - name: Retain data transport receipts
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: public-proof-success-data-${{ github.run_id }}
-          path: ${{ runner.temp }}/public-proof-success-data/
+          name: child-io-cold-original-data-${{ github.run_id }}
+          path: ${{ runner.temp }}/child-io-cold-original-data/
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 30
