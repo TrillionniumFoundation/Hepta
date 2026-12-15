@@ -1,11 +1,11 @@
-"""Check current-main Core translation with the proved Lean SSA compiler.
+"""Check certificate-extended Core exports with the proved Lean SSA compiler.
 
 This profile is independent of the retained x+y specification gate. It runs
 Python source projection and the pinned Lean kernel only: no Core interpreter,
 native backend, VM, supplied image or loaded-image gate is invoked. JSON
 parsing and the production Python exporter are measured trust boundaries.
-Current-main source paths and bytes are observed; executed Python code is not
-attested by the historical loaded-source recorder, which main does not contain.
+Declared source paths and bytes are observed; executed Python code is not
+attested. The separate historical loaded-source recorder is not used here.
 """
 from __future__ import annotations
 
@@ -25,9 +25,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if __package__ in {None, ""}:
     sys.path.insert(0, str(ROOT))
 from tools import hia_selected_named_binding as binding
+from tools import hia_selected_complete_export as complete
 
-SCHEMA = "hepta.hia.selected-named-translation.main.v1"
-PROFILE = "selected-main-named-u32-translation-v1"
+SCHEMA = "hepta.hia.selected-named-translation.certificate-extended.v1"
+PROFILE = "selected-certificate-extended-named-u32-translation-v1"
 SELECTED = ROOT / "formal/selected_u32_bias.core.hepta"
 MAX_STREAM = 1 << 20
 TIMEOUT_SECONDS = 60
@@ -70,7 +71,7 @@ SOURCE_FILES = (
     "tools/hia_selected_named_binding.py",
     "tools/qualify_hia_selected_formal.py",
     "tools/qualify_hia_selected_main_translation.py",
-)
+) + complete.SOURCE_FILES
 CHECKER_FILES = (
     "hia_program.py", "hia_capability_flow.py", "hia_json_preflight.py",
     "hia_json_decode.py", "hia_json_canonical_native.py", "hia_sha256_native.py",
@@ -245,6 +246,9 @@ def source_process_conditions(paths=SOURCE_FILES):
 def prepare_export(raw, models):
     document, projection = binding.decode_projection(raw)
     portable_profile()
+    require(Path(complete.__file__).resolve() == ROOT / "tools/hia_selected_complete_export.py",
+            "complete-export adapter source path differs")
+    complete.imported_sources(ROOT)
     from tools import qualify_hia_selected_formal as exporter
     require(Path(exporter.__file__).resolve() == ROOT / "tools/qualify_hia_selected_formal.py",
             "production exporter source path differs")
@@ -254,8 +258,8 @@ def prepare_export(raw, models):
     canonical_document, canonical_projection = binding.decode_projection(canonical)
     require(exact(document, canonical_document) and exact(document, checked.as_dict())
             and exact(projection, canonical_projection), "production and raw source projection differ")
-    declaration, target = binding.extract_actual_target(generated, models[0])
-    binding.compare_production_mapping(document, mapping, target)
+    declaration, target, register_mapping, adapter = complete.adapt(
+        ROOT, raw, generated, mapping, models[0])
     certificate = binding.certificate(*models, projection, declaration)
     portable_profile()
     return {
@@ -263,6 +267,8 @@ def prepare_export(raw, models):
         "checked-document.json": encoded(checked.as_dict()),
         "production-export.lean": generated.encode("utf-8"),
         "production-map.json": encoded(mapping),
+        "register-map.json": encoded(register_mapping),
+        "complete-export-adapter.json": encoded(adapter),
         "named-source.json": encoded(projection), "actual-target.json": encoded(target),
         "actual-target.lean": declaration.encode("utf-8"),
         "input.lean": certificate.encode("utf-8"),

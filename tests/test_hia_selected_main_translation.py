@@ -79,7 +79,7 @@ class NamedTranslationDataTests(unittest.TestCase):
         models, _ = formal.proof_sources()
         files = formal.prepare_export(formal.SELECTED.read_bytes(), models)
         document = json.loads(files["raw.core.json"])
-        mapping = json.loads(files["production-map.json"])
+        mapping = json.loads(files["register-map.json"])
         target = json.loads(files["actual-target.json"])
         for change in ("source", "output_slot"):
             changed = copy.deepcopy(mapping)

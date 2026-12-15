@@ -26,6 +26,11 @@ if __package__ in {None, ""}:
 from hepta.hia_program import verify_core
 from hepta.hia_program_runtime import execute_program
 from tools.evidence_checks import normalized_errors, strict_equal
+from tools.hia_selected_certificate import (
+    PROOF_SOURCES as CERTIFICATE_SOURCES,
+    dependencies as certificate_dependencies,
+    extend_export as extend_certificate_export,
+)
 
 SCHEMA = "hepta.hia.selected-formal.v1"
 MODEL = ROOT / "formal/HiaSelectedCore.lean"
@@ -50,13 +55,15 @@ LIMITS = [
     "Memory, borrowing, resource cancellation, control-flow loops, FFI and concurrent programs are outside this theorem.",
     "Optional native execution is a finite differential check and does not prove LLVM/native refinement.",
     "Lean standard libraries/runtime, the kernel executable and host are trusted; receipts do not attest a hostile producer.",
+    "Four separate certificate dependencies bind the rendered actual SSA and mapping to the original exported Program; Python rendering is still not proved.",
 ]
 SPECIFICATION = "for all x,y : BitVec 32, result = x + y modulo 2^32"
 SOURCE_FILES = (
     "formal/HiaSelectedCore.lean", "formal/toolchain-lock.json", "formal/proof-dependencies.txt",
     "tools/qualify_hia_selected_formal.py", "hepta/hia_program.py", "hepta/hia_capability_flow.py", "hepta/hia_opcodes.py", "hepta/hia_schema.py",
     "hepta/hia_program_runtime.py", "hepta/hia_bounded_memory.py", "tools/evidence_checks.py",
-)
+    "tools/hia_selected_certificate.py",
+) + tuple(name for name in CERTIFICATE_SOURCES if name != "formal/HiaSelectedCore.lean")
 
 
 def digest(data):
@@ -130,8 +137,10 @@ def export_program(document):
         "#print axioms HiaSelectedCore.run_append\n"
         "#print axioms HiaSelectedCore.selected_program_correct\n"
     )
-    return checked, generated, {"function": fn["name"], "input_registers": [0, 1],
-                                "instructions": mapping, "result_register": result}
+    instruction_map = {"function": fn["name"], "input_registers": [0, 1],
+                       "instructions": mapping, "result_register": result}
+    generated, instruction_map = extend_certificate_export(ROOT, core, generated, instruction_map)
+    return checked, generated, instruction_map
 
 
 def mutation_documents(core):
@@ -242,6 +251,7 @@ def qualify(lean, output_directory, *, core_path=SELECTED, clang=None):
         report["positive"] = positive
         require(positive["returncode"] == 0, "Lean rejected selected actual Core: " + positive["stdout"] + positive["stderr"])
         report["theorems"] = theorem_dependencies(positive["stdout"] + positive["stderr"])
+        report["certificate_theorems"] = certificate_dependencies(positive["stdout"] + positive["stderr"])
         for name, document in mutation_documents(checked.as_dict()).items():
             mutant, broken, _ = export_program(document)
             (output / (name + ".core.hepta")).write_bytes(mutant.canonical_bytes)
@@ -253,9 +263,12 @@ def qualify(lean, output_directory, *, core_path=SELECTED, clang=None):
             dependencies = theorem_dependencies(log, broken=True)
             require("sorryAx" in dependencies["selected_program_correct"],
                     "negative control did not reach the selected theorem")
+            require(dependencies["run_append"] == report["theorems"]["run_append"],
+                    "negative control changed the original model dependency")
+            certificate = certificate_dependencies(log, positive=report["certificate_theorems"])
             report["negative_mutations"].append({"mutation": name, "status": "rejected_as_expected",
                 "core_sha256": mutant.sha256, "generated_lean_sha256": digest(broken.encode()),
-                "theorems": dependencies, **observation})
+                "theorems": dependencies, "certificate_theorems": certificate, **observation})
         report["native"] = (_native(checked, clang, output) if clang is not None else
                             {"performed": False, "passed": False, "refinement_proved": False})
         require(_source_identity() == source_identity and digest(executable.read_bytes()) == executable_sha
@@ -300,7 +313,9 @@ def validate_report(report, directory):
     log = positive.get("stdout", "") + positive.get("stderr", "")
     require(type(positive.get("returncode")) is int and positive["returncode"] == 0
             and positive.get("output_sha256") == digest(log.encode())
-            and theorem_dependencies(log) == report.get("theorems"), "positive kernel evidence differs")
+            and theorem_dependencies(log) == report.get("theorems")
+            and certificate_dependencies(log) == report.get("certificate_theorems"),
+            "positive kernel evidence differs")
     negative = report.get("negative_mutations", [])
     require(type(negative) is list and len(negative) == len(MUTATIONS)
             and {entry.get("mutation") for entry in negative} == set(MUTATIONS), "negative control denominator differs")
@@ -316,7 +331,10 @@ def validate_report(report, directory):
                 and (directory / (name + ".lean")).read_text() == broken
                 and entry.get("output_sha256") == digest(log.encode())
                 and theorem_dependencies(log, broken=True) == entry.get("theorems")
-                and "sorryAx" in entry["theorems"]["selected_program_correct"], "changed-program rejection evidence differs")
+                and "sorryAx" in entry["theorems"]["selected_program_correct"]
+                and entry["theorems"]["run_append"] == report["theorems"]["run_append"]
+                and certificate_dependencies(log, positive=report["certificate_theorems"])
+                    == entry.get("certificate_theorems"), "changed-program rejection evidence differs")
     native = report.get("native", {})
     require(native.get("refinement_proved") is False, "native refinement claim is not justified")
     if native.get("performed") is True:
