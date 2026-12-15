@@ -355,12 +355,28 @@ def finish_report(report, output, payload, inventory, physical, original_error):
         raise RuntimeError("final installed-input observation failed; see retained RESULT")
 
 
+def host_rebuild_command(work, arguments):
+    """Observe rebuilding on the host; the product creates its one native sandbox."""
+    m.require(len(arguments) == 7
+              and arguments[:4] == ["rebuild", "--installed", "/work/installed", "--manifest-sha256"]
+              and m.digest(arguments[4])
+              and arguments[5:] == ["--output", "/work/rebuild"],
+              "host rebuild observer accepts only the exact owned-input invocation")
+    work = Path(work).absolute()
+    return [sys.executable, "-I", "-S", "-B",
+            str(ROOT / "tools/hia_installed_native_inputs.py"), "rebuild",
+            "--installed", str(work / "installed"), "--manifest-sha256", arguments[4],
+            "--output", str(work / "rebuild")]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     transport = parser.add_mutually_exclusive_group(required=True)
     transport.add_argument("--parts-sha256")
     transport.add_argument("--retained-capsule", type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--rebuild-observer", choices=("transport-namespace", "host-owned-inputs"),
+                        default="transport-namespace")
     args = parser.parse_args()
     os.umask(0o077)
     output = args.output.absolute()
@@ -369,7 +385,8 @@ def main():
     report = {"schema": "hepta.audit.installed-native-inputs-full.v1", "passed": False,
               "profile": m.PROFILE, "source_head": SOURCE_HEAD, "source_count": 1889,
               "current_1913_qualification_granted": False, "production_activated": False,
-              "qualification_seconds": 1830, "cleanup_seconds": 3, "commands": []}
+              "qualification_seconds": 1830, "cleanup_seconds": 3, "commands": [],
+              "rebuild_observer": args.rebuild_observer}
     inventory, physical, original_error = None, {}, None
     payload, work = output / "transport/unpacked/retained", output / "work"
     try:
@@ -391,7 +408,10 @@ def main():
         owner, owner_guard, relation = prepare_outer_owner(output)
         report["outer_owner_source"] = relation
         def run(label, arguments, timeout):
-            run_observed(outer_command(payload, work, arguments), label=label, timeout=timeout,
+            command = (host_rebuild_command(work, arguments)
+                       if label == "rebuild" and args.rebuild_observer == "host-owned-inputs"
+                       else outer_command(payload, work, arguments))
+            run_observed(command, label=label, timeout=timeout,
                          owner=owner, source_guard=owner_guard, log_dir=output / "logs",
                          report=report, cwd=ROOT)
         run("install", ["install", "--post-receipt", ORIGINAL + "/chain/qualification.json",
