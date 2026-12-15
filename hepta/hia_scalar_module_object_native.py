@@ -154,3 +154,8 @@ class ModuleImageSelection:
         for original, maximum in self._snapshots:
             if _read(original.path, maximum) != original:
                 raise ValueError('selected typed module file changed')
+
+
+# Bind the actual top-level execution before a proof requests its source identity.
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)

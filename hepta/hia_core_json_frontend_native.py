@@ -51,3 +51,8 @@ class NativeCoreJsonFrontend(NativeHiaJsonImage):
 
 def installed_frontend(manifest_path: str) -> NativeCoreJsonFrontend:
     return _installed_json_image(manifest_path, SOURCE, SCHEMA, NativeCoreJsonFrontend)
+
+
+# Bind the actual top-level execution before a proof requests its source identity.
+from .hia_loaded_source import register_loaded_module as _register_loaded_source
+_register_loaded_source(__name__)
