@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "<string>", line 27, in <module>
+  File "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-object-001/source/tools/generate_hia_current_budgeted_word_frontend.py", line 63, in main
+    raw = render_assembly(document()).encode()
+                          ^^^^^^^^^^
+  File "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-object-001/source/tools/generate_hia_current_budgeted_word_frontend.py", line 56, in document
+    return profile.document(source_program(), "current_budgeted_word_frontend", "pack_module")
+                            ^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-object-001/source/tools/generate_hia_current_budgeted_word_frontend.py", line 21, in source_program
+    literals = {"L_" + name: frontend.packed(value) for name, value in LITERALS.items()}
+                             ^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-object-001/source/tools/generate_hia_core_json_frontend.py", line 356, in packed
+    assert len(raw)<=24
+           ^^^^^^^^^^^^
+AssertionError

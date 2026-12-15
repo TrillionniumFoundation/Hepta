@@ -1,0 +1,16 @@
+--- a/observe_source_only.py
++++ b/observe_source_only.py
+@@ -60,11 +60,11 @@
+     else:
+         assert phase=='controls'
+         sys.path.insert(0,str(root/'tests'))
+-        suite=unittest.defaultTestLoader.loadTestsFromName('test_hia_current_budgeted_word_profile.CurrentBudgetedWordTests')
++        suite=unittest.defaultTestLoader.loadTestsFromName('test_hia_current_budgeted_word_profile.CurrentBudgetedWordTests.test_frontend_and_linker_preserve_other_complete_functions')
+         result=unittest.TextTestRunner(verbosity=2).run(suite)
+         record.update({'testsRun':result.testsRun,'failures':len(result.failures),
+                        'errors':len(result.errors),'skipped':len(result.skipped)})
+-        ok=result.wasSuccessful() and result.testsRun==10 and not result.skipped
++        ok=result.wasSuccessful() and result.testsRun==1 and not result.skipped
+ except BaseException as error:
+     record['exception']={'type':type(error).__name__,'message':str(error),'traceback':traceback.format_exc()}
+     traceback.print_exc()

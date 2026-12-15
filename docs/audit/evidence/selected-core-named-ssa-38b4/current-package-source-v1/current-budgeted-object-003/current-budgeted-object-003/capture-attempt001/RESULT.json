@@ -1,0 +1,91 @@
+{
+  "schema": "hepta.current-budgeted-word-source-attempt.v1",
+  "phase": "capture",
+  "budget_seconds": 60,
+  "term_seconds": 3,
+  "kill_seconds": 3,
+  "target_execution_requested": false,
+  "product_gate": false,
+  "observer_before": {
+    "bytes": 12380,
+    "sha256": "0b70559bdf7a60c9970e098bbd51184da3f611d4172318fd3da47dbe46910734",
+    "git_blob": "5a23bf0f0d42a88717c67367fd373dc6f48e3c1f",
+    "physical": [
+      65040,
+      326388,
+      33188,
+      1,
+      1000,
+      1000,
+      12380,
+      1797374676831010018,
+      1797374676831010018
+    ]
+  },
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-I",
+    "-S",
+    "-B",
+    "-c",
+    "\n\"\"\"Portable source-to-Core data capture, invoked only by its bounded observer.\"\"\"\nimport hashlib\nimport json\nimport os\nimport pathlib\nimport sys\nimport time\nimport traceback\n\nroot = pathlib.Path(sys.argv[1])\nout = pathlib.Path(sys.argv[2])\nphase = sys.argv[3]\nassert phase == \"capture\"\nsys.path.insert(0, str(root))\nfrom hepta import hia_native_helpers as helpers\nfrom hepta import hia_default_native_pin as pin\nfrom hepta.hia_program import _VERIFIED_ADMISSION\nfrom hepta.hia_agent_assembly import assemble_program\n\n\ndef portable():\n    return (pin.RELEASE_PIN is None and not helpers.native_helpers_scope_active()\n            and _VERIFIED_ADMISSION.get() is None\n            and not any(k.startswith(\"HEPTA_HIA_\") for k in os.environ))\n\n\ndef identity(raw):\n    return {\"bytes\": len(raw), \"sha256\": hashlib.sha256(raw).hexdigest(),\n            \"git_blob\": hashlib.sha1(b\"blob \" + str(len(raw)).encode() + b\"\\0\" + raw).hexdigest()}\n\n\ninputs = [\n    (\"frontend\", 203000, \"51e54b8bbe1a9a563aa115638b15a9ce4fdf0aa33f175cdfe01437f27ea2fe08\", \"eebfdb72fe6c2f016b7d88d26fe6a25c5eadd33d\"),\n    (\"object\", 265435, \"627958246957ab92399823bd439f9e5912652f314fedac72535545904aa85b0d\", \"a0458accdc7615ee4358f072e6e668d0a7a2aaf4\"),\n    (\"linker\", 127320, \"82f26b9f4a5587404210c964825876c2cd8555255796cdffe4462b32499b954f\", \"824cf52c90b50897cf30a8b1969a38d2e0222ba1\"),\n]\nrecord = {\"phase\": phase, \"portable_before\": portable(), \"target_executed\": False,\n          \"native_product_gate\": False, \"executed_python_code_attested\": False,\n          \"original_author_or_controls_repeated\": False, \"canonical\": []}\nok = False\ntry:\n    assert portable()\n    for stem, size, sha, git in inputs:\n        source = root / \"examples/hia_bootstrap\" / (\"current_budgeted_word_\" + stem + \".hepta\")\n        raw = source.read_bytes()\n        expected = {\"bytes\": size, \"sha256\": sha, \"git_blob\": git}\n        assert identity(raw) == expected\n        started = time.monotonic_ns()\n        checked = assemble_program(raw)\n        canonical = checked.canonical_bytes\n        output = out / (\"canonical_\" + stem + \".json\")\n        with output.open(\"xb\") as stream:\n            stream.write(canonical)\n        assert output.read_bytes() == canonical\n        record[\"canonical\"].append({\"source\": str(source.relative_to(root)), \"source_pin\": expected,\n            \"output\": output.name, \"output_pin\": identity(canonical), \"elapsed_ns\": time.monotonic_ns() - started})\n        assert portable()\n    ok = len(record[\"canonical\"]) == 3\nexcept BaseException as error:\n    record[\"exception\"] = {\"type\": type(error).__name__, \"message\": str(error), \"traceback\": traceback.format_exc()}\n    traceback.print_exc()\nfinally:\n    loaded, errors = [], []\n    for name, module in sorted(sys.modules.items()):\n        file = getattr(module, \"__file__\", None)\n        if file:\n            path = pathlib.Path(file)\n            if path.is_relative_to(root):\n                try:\n                    raw = path.read_bytes()\n                    loaded.append({\"module\": name, \"path\": str(path.relative_to(root)),\n                                   \"bytes\": len(raw), \"sha256\": hashlib.sha256(raw).hexdigest()})\n                except BaseException as error:\n                    errors.append({\"module\": name, \"type\": type(error).__name__, \"message\": str(error)})\n    record.update({\"loaded_source_files\": loaded, \"loaded_read_errors\": errors, \"portable_after\": portable()})\n    ok = ok and portable() and not errors\n    record[\"success\"] = ok\n    (out / \"CHILD_RESULT.json\").write_text(json.dumps(record, indent=2) + \"\\n\")\nsys.exit(0 if ok else 1)\n",
+    "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-object-003/source",
+    "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-object-003/capture-attempt001",
+    "capture"
+  ],
+  "pid": 3,
+  "returncode": 0,
+  "timed_out": false,
+  "group_present_after_wait": false,
+  "root_reaped": true,
+  "group_absent_after_cleanup": true,
+  "echild_after_reap": true,
+  "elapsed_ns": 919016653,
+  "changed": [],
+  "added": [],
+  "removed": [],
+  "source_relation_preserved": true,
+  "observer_after": {
+    "bytes": 12380,
+    "sha256": "0b70559bdf7a60c9970e098bbd51184da3f611d4172318fd3da47dbe46910734",
+    "git_blob": "5a23bf0f0d42a88717c67367fd373dc6f48e3c1f",
+    "physical": [
+      65040,
+      326388,
+      33188,
+      1,
+      1000,
+      1000,
+      12380,
+      1797374676831010018,
+      1797374676831010018
+    ]
+  },
+  "observer_unchanged": true,
+  "stdout": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+  },
+  "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+  },
+  "CHILD_RESULT.json": {
+    "bytes": 7504,
+    "sha256": "e445017b3d00c25ec3048ce250292a6869439475b29fb6161b81d699d5c695c4",
+    "git_blob": "299650d9e57d432388b2cc7209d6419d7010011a"
+  },
+  "BEFORE.json": {
+    "bytes": 44648,
+    "sha256": "657bc3534bd2b66798403b2008a7796531d6bb08b2907c523604bc9ed3fbf002",
+    "git_blob": "86b22d8ef65517ce41bc95d98e17b2f4d6b451e2"
+  },
+  "AFTER.json": {
+    "bytes": 44648,
+    "sha256": "657bc3534bd2b66798403b2008a7796531d6bb08b2907c523604bc9ed3fbf002",
+    "git_blob": "86b22d8ef65517ce41bc95d98e17b2f4d6b451e2"
+  },
+  "success": true
+}

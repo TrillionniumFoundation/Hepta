@@ -1,0 +1,95 @@
+{
+  "schema": "hepta.current-budgeted-word-source-attempt.v1",
+  "phase": "author",
+  "budget_seconds": 60,
+  "term_seconds": 3,
+  "kill_seconds": 3,
+  "target_execution_requested": false,
+  "product_gate": false,
+  "observer_before": {
+    "bytes": 12507,
+    "sha256": "62ae11e91713cf74a7b4db309824d560b21f85acf1b957562bd0138b78297bdb",
+    "git_blob": "8977688bac5bd805466b17d01d43e6eef3f59679",
+    "physical": [
+      65040,
+      1043575,
+      33188,
+      1,
+      1000,
+      1000,
+      12507,
+      1797374163898729170,
+      1797374163898729170
+    ]
+  },
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-I",
+    "-S",
+    "-B",
+    "-c",
+    "\nimport hashlib,importlib,json,os,pathlib,sys,time,traceback,unittest\nroot=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2]);phase=sys.argv[3]\nsys.path.insert(0,str(root))\nfrom hepta import hia_native_helpers as helpers\nfrom hepta import hia_default_native_pin as pin\nfrom hepta.hia_program import _VERIFIED_ADMISSION\ndef portable():\n    return (pin.RELEASE_PIN is None and not helpers.native_helpers_scope_active()\n            and _VERIFIED_ADMISSION.get() is None\n            and not any(k.startswith('HEPTA_HIA_') for k in os.environ))\nassert portable(), 'source attempt requires unselected portable authority'\nrecord={'phase':phase,'portable_before':portable(),'target_executed':False,\n        'native_product_gate':False,'executed_python_code_attested':False}\nok=False\ntry:\n    if phase=='author':\n        from hepta.hia_agent_assembly import assemble_program\n        rows=[];record['normal_authors']=rows\n        os.umask(0o022)\n        for stem in ('frontend','object','linker'):\n            name='tools.generate_hia_current_budgeted_word_'+stem\n            module=importlib.import_module(name)\n            assert module.SOURCE_PATH.is_relative_to(root)\n            assert not module.SOURCE_PATH.exists(), 'ordinary output already exists'\n            started=time.monotonic_ns();sys.argv=[name]\n            module.main()\n            raw=module.SOURCE_PATH.read_bytes()\n            checked=assemble_program(raw)\n            doc=checked.as_dict()\n            blocks=[b for f in doc['functions'] for b in f['blocks']]\n            operations=sum(len(b['ops']) for b in blocks)\n            assert doc['schema']=='hepta.hia.program.v8'\n            assert len(doc['functions'])<=128 and len(blocks)<=1536 and operations<=8192\n            rows.append({'module':name,'path':str(module.SOURCE_PATH.relative_to(root)),\n                'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),\n                'git_blob':hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\\0'+raw).hexdigest(),\n                'functions':len(doc['functions']),'blocks':len(blocks),'operations':operations,\n                'elapsed_ns':time.monotonic_ns()-started})\n        ok=len(rows)==3\n    else:\n        assert phase=='controls'\n        sys.path.insert(0,str(root/'tests'))\n        suite=unittest.defaultTestLoader.loadTestsFromName('test_hia_current_budgeted_word_profile.CurrentBudgetedWordTests')\n        result=unittest.TextTestRunner(verbosity=2).run(suite)\n        record.update({'testsRun':result.testsRun,'failures':len(result.failures),\n                       'errors':len(result.errors),'skipped':len(result.skipped)})\n        ok=result.wasSuccessful() and result.testsRun==10 and not result.skipped\nexcept BaseException as error:\n    record['exception']={'type':type(error).__name__,'message':str(error),'traceback':traceback.format_exc()}\n    traceback.print_exc()\nfinally:\n    loaded=[];errors=[]\n    for name,module in sorted(sys.modules.items()):\n        file=getattr(module,'__file__',None)\n        if file:\n            p=pathlib.Path(file)\n            if p.is_relative_to(root):\n                try:\n                    raw=p.read_bytes()\n                    loaded.append({'module':name,'path':str(p.relative_to(root)),\n                        'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()})\n                except BaseException as error:\n                    errors.append({'module':name,'type':type(error).__name__,'message':str(error)})\n    record.update({'loaded_source_files':loaded,'loaded_read_errors':errors,'portable_after':portable()})\n    ok=ok and portable() and not errors\n    record['success']=ok\n    (out/'CHILD_RESULT.json').write_text(json.dumps(record,indent=2)+'\\n')\nsys.exit(0 if ok else 1)\n",
+    "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-object-002/source",
+    "/workspace/scratch/38b49c2e4241/platform-38b4/current-budgeted-object-002/author-attempt001",
+    "author"
+  ],
+  "pid": 3,
+  "returncode": 0,
+  "timed_out": false,
+  "group_present_after_wait": false,
+  "root_reaped": true,
+  "group_absent_after_cleanup": true,
+  "echild_after_reap": true,
+  "elapsed_ns": 4352333421,
+  "changed": [],
+  "added": [
+    "examples/hia_bootstrap/current_budgeted_word_frontend.hepta",
+    "examples/hia_bootstrap/current_budgeted_word_linker.hepta",
+    "examples/hia_bootstrap/current_budgeted_word_object.hepta"
+  ],
+  "removed": [],
+  "source_relation_preserved": true,
+  "observer_after": {
+    "bytes": 12507,
+    "sha256": "62ae11e91713cf74a7b4db309824d560b21f85acf1b957562bd0138b78297bdb",
+    "git_blob": "8977688bac5bd805466b17d01d43e6eef3f59679",
+    "physical": [
+      65040,
+      1043575,
+      33188,
+      1,
+      1000,
+      1000,
+      12507,
+      1797374163898729170,
+      1797374163898729170
+    ]
+  },
+  "observer_unchanged": true,
+  "stdout": {
+    "bytes": 419,
+    "sha256": "77d0ac270317b269514d18acccb3bb01f3676e65ff226a6a334fe07835745f0d",
+    "git_blob": "f8dd66fa436889c2137fd62ee516bd801f4daf00"
+  },
+  "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+  },
+  "CHILD_RESULT.json": {
+    "bytes": 14461,
+    "sha256": "09a618ea8823cb3307808d17f986e95e385212f076a61f48bdb552b13c1c24ce",
+    "git_blob": "83059b27a06a0a4eb8da93fefc844d31fff2c73d"
+  },
+  "BEFORE.json": {
+    "bytes": 43356,
+    "sha256": "ad877f9191c4be0472a77e1193f15705bf444fd21d208586be74f77f29c999fb",
+    "git_blob": "cb87ee67c81db8574079680598502b46bd2dd07f"
+  },
+  "AFTER.json": {
+    "bytes": 44648,
+    "sha256": "bf6448c7e64188f6c8362b5aa665fe5b6a48ee67564e38564458ecd1e9f832d4",
+    "git_blob": "f7429ab9355212f2f1088eba5068b9732f1adab4"
+  },
+  "success": true
+}

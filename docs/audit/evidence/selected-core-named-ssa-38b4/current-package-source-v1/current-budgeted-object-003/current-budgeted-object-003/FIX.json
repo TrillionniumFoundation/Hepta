@@ -1,0 +1,18 @@
+{
+  "schema": "hepta.budgeted-word-source-oracle-fix.v1",
+  "original_control": "current-budgeted-object-002/controls-attempt001",
+  "original_tests": 10,
+  "original_ok": 9,
+  "original_failures": 1,
+  "original_skips": 0,
+  "original_failure_preserved": true,
+  "cause": "The unchanged packet writer mp_prefix also contains the deliberately new frame MAGIC; first test incorrectly expected only the input schema match in pack_module to differ.",
+  "fix": "Keep both explicit source domain changes and require complete mp_prefix byte inverse after exactly one header MAGIC literal substitution.",
+  "production_paths_changed": [],
+  "test_methods_changed": [
+    "test_frontend_and_linker_preserve_other_complete_functions"
+  ],
+  "next_focused_tests": 1,
+  "original_full_ten_not_relabelled_pass": true,
+  "observer_owner_functions_unchanged": true
+}

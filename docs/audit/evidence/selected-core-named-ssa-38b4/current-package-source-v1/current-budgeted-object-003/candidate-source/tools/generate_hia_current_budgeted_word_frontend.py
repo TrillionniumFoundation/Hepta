@@ -1,0 +1,73 @@
+"""Author the separate current-budgeted word JSON frame; no admission shortcut."""
+from __future__ import annotations
+import ast
+from pathlib import Path
+from hepta.hia_agent_assembly import render_assembly
+from tools import generate_hia_borrowed_module_frontend as prior
+from tools import generate_hia_scalar_helper_module_frontend as retained
+from tools import generate_hia_core_json_frontend as frontend
+from tools import hia_current_budgeted_word_author as profile
+
+SOURCE_PATH = Path(__file__).resolve().parents[1] / "examples/hia_bootstrap/current_budgeted_word_frontend.hepta"
+INPUT_SCHEMA = profile.INPUT_SCHEMA
+KEYS = prior.KEYS
+LITERALS = dict(prior.LITERALS, input_schema=INPUT_SCHEMA)
+PACKET = prior.PACKET
+
+
+def source_program():
+    constants = {"K_" + name: 1 << i for i, name in enumerate(KEYS)}
+    constants["MAGIC"] = profile.MAGIC
+    literals = {"L_" + name: frontend.packed(value) for name, value in LITERALS.items()}
+
+    class Expand(ast.NodeTransformer):
+        def visit_Call(self, node):
+            node = self.generic_visit(node)
+            args = []
+            for arg in node.args:
+                if isinstance(arg, ast.Name) and arg.id in literals:
+                    args.extend(ast.Constant(value) for value in literals[arg.id])
+                else:
+                    args.append(arg)
+            node.args = args
+            return node
+
+        def visit_Name(self, node):
+            if node.id in constants:
+                return ast.Constant(constants[node.id])
+            return node
+
+    own = Expand().visit(ast.parse(PACKET))
+    key = ["def key_id(w:mutbuf, node:u64) -> u64:",
+           "    start = get(w, 64 + node * 56 + 40)",
+           "    size = get(w, 64 + node * 56 + 48)"]
+    for i, name in enumerate(KEYS):
+        args = ", ".join(map(str, frontend.packed(name)))
+        key += ["    if same(w, start, size, " + args + ") == 1:",
+                "        return " + str(1 << i)]
+    key += ["    return 0"]
+    nodes = [*own.body, *retained._renderer_nodes(), *ast.parse("\n".join(key)).body]
+    if nodes[0].name != "pack_module" or len({n.name for n in nodes}) != len(nodes):
+        raise ValueError("incorrect current-budgeted word frontend inventory")
+    return ast.unparse(ast.fix_missing_locations(ast.Module(body=nodes, type_ignores=[]))) + "\n"
+
+
+def document():
+    return profile.document(source_program(), "current_budgeted_word_frontend", "pack_module")
+
+
+def main():
+    import sys
+    if sys.argv[1:] not in ([], ["--check"]):
+        raise SystemExit("usage: python -m tools.generate_hia_current_budgeted_word_frontend [--check]")
+    raw = render_assembly(document()).encode()
+    if sys.argv[1:]:
+        if SOURCE_PATH.read_bytes() != raw:
+            raise SystemExit("generated current-budgeted word frontend is stale")
+    else:
+        SOURCE_PATH.write_bytes(raw)
+    print(SOURCE_PATH)
+
+
+if __name__ == "__main__":
+    main()
