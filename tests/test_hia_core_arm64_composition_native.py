@@ -899,7 +899,7 @@ for i,(target,expected) in enumerate(inputs['mcp_expected'].items()):
             profiles=manifest['profiles']
             catalog_bytes=read(manifest['resources']['tool_catalog'])
             assert sha256(catalog_bytes).hexdigest()==catalog_sha
-            assert len(json.loads(catalog_bytes)['tools'])==11
+            assert len(json.loads(catalog_bytes)['tools'])==12
             example=json.loads(read(manifest['resources']['examples']))
             def arguments(**fields):
                 global sequence

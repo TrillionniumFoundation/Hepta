@@ -4,7 +4,10 @@ These values are substituted into the checked-in HIA source at authoring time.
 Native successor compilers do not import this module or consult Python state.
 """
 
-MAX_INSTRUCTIONS = 8192
+MAX_INSTRUCTIONS = 8576
+# Typed object v1 and its derived profiles retain their own reviewed wire
+# capacity. The selfhost compiler may itself contain more operations.
+MAX_TYPED_MODULE_INSTRUCTIONS = 8192
 MAX_CORE_NODES = 262144
 
 # An instruction creates at most one relative call; each block creates at most

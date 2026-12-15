@@ -469,6 +469,14 @@ tool('hia_rollback',
           'active_artifact': ARTIFACT, 'rollback_receipt': ARTIFACT,
           'future_calls_only': {'const': True}, 'past_effects_reversed': {'const': False}}))
 
+tool('hia_slot_status',
+     'Observe the current generation, epoch, active artifact digest and active lease count for one slot in its issued context. Reuse the request key for an exact replay. Use a fresh key for a new observation. This snapshot confers no adoption authority.',
+     obj(common(request_key=IDENT, target_slot=IDENT)),
+     obj({'target_slot': IDENT, 'context': CONTEXT, 'request_key': IDENT,
+          'current': CURRENT, 'active_artifact_sha256': nullable(SHA),
+          'in_flight_leases': {'type': 'integer', 'minimum': 0},
+          'snapshot_is_adoption_authority': {'const': False}}), readonly=True)
+
 # Add one explicit result selection while keeping each old result schema as the
 # exact else branch. A wider catalog does not activate an operator selection.
 TYPED_WORKSPACE_PROFILE = 'hepta.hia.agent.typed-scalar-workspace-elf.v1'
@@ -584,6 +592,7 @@ samples = {
                   'expected_current': {'generation': '1', 'epoch': '2'},
                   'candidate_artifact': ref, 'evaluation_receipt': ref,
                   'verification_receipts': [ref]},
+    'hia_slot_status': {**cmn, 'request_key': 'fixture:observation', 'target_slot': 'fixture:slot'},
     'hia_rollback': {**cmn, 'request_key': 'fixture:request', 'target_slot': 'fixture:slot',
                      'expected_current': {'generation': '2', 'epoch': '3'},
                      'retained_generation': '1', 'reason': 'fixture only'},

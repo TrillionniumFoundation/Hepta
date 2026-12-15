@@ -76,6 +76,15 @@ def publish_json_view(value, destination):
     return {"schema": "hepta.hia.json-view-output.v1", "ok": True,
             "output": str(target), "view_schema": value["schema"], "publication": receipt}
 
+def _admit_cli_input(raw):
+    """Select by the explicit wire header, never by suffix or failed parsing."""
+    if isinstance(raw, bytes) and raw.lstrip(b" \t\r\n").startswith(b"hia-asm."):
+        from .hia_agent_assembly import assemble_program
+        return assemble_program(raw)
+    from .hia_program import verify_program
+    return verify_program(raw)
+
+
 def _reference_hia_main(argv=None):
     parser = argparse.ArgumentParser(prog="hia", description="HIA Core Agent interface")
     parser.add_argument("--version", action="version", version="hia " + __version__)
@@ -123,7 +132,6 @@ def _reference_hia_main(argv=None):
         if args.hia_action=="capabilities":
             output_json(agent_capabilities())
             return 0
-        from .hia_program import verify_program
         from .hia_program_tools import read_bounded, decode_json, inspect_program, apply_program_patch, publish_program
         if args.hia_action == 'catalog':
             from .hia_opcodes import opcode_catalog
@@ -140,7 +148,7 @@ def _reference_hia_main(argv=None):
                 program = assemble_program(raw)
                 output_json(publish_program(program, args.output) if args.output else program.as_dict())
                 return 0
-            program = verify_program(raw)
+            program = _admit_cli_input(raw)
             text = render_assembly(program)
             if args.output:
                 from .artifact_publication import publish_verified
@@ -162,7 +170,7 @@ def _reference_hia_main(argv=None):
             else:
                 print(text, end='')
             return 0
-        program = verify_program(read_bounded(args.input))
+        program = _admit_cli_input(read_bounded(args.input))
         if args.hia_action == 'edit-batch-query':
             from .hia_edit_batch import prepare_batch
             query = prepare_batch(program, decode_json(read_bounded(args.selections)))

@@ -31,7 +31,7 @@ NONE, CONTINUE, LOOKUP, RESERVE, CACHE, REPLAY, VERIFY_REPLAY, ALIAS, ATOMIC, JO
 COST_WRITE, JOURNAL_WRITE = 1, 2
 TOOLS = ('hia_describe', 'hia_artifact', 'hia_read', 'hia_context', 'hia_inspect',
          'hia_candidate', 'hia_verify', 'hia_emit', 'hia_evaluate',
-         'hia_adopt', 'hia_rollback', 'hia_resource_read')
+         'hia_adopt', 'hia_rollback', 'hia_resource_read', 'hia_slot_status')
 
 
 def buffer_sizes(size):
@@ -174,7 +174,7 @@ class JournalSession:
                    8: {NONE, FINAL}, 9: {BOUND, REFUSE}, 10: {13}}
         if (word(0) != MAGIC or code not in actions[stage] or word(48) != code
                 or word(8) not in {0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11}
-                or word(16) > 12 or word(24) > 1 or word(32) > 1 or word(40) > 1
+                or word(16) > len(TOOLS) or word(24) > 1 or word(32) > 1 or word(40) > 1
                 or word(264) > 2 or word(272) > MAX_BYTES or word(280) > MAX_BYTES
                 or word(288) > 3):
             raise RuntimeError('invalid native journal instruction')
@@ -382,7 +382,7 @@ def call_with_native_journal(service, tool, arguments, manifest):
         if 'context' in arguments:
             context = service._context(arguments['context'])
             context_id = arguments['context']['id']
-            if tool not in {'hia_inspect', 'hia_rollback'}:
+            if tool not in {'hia_inspect', 'hia_rollback', 'hia_slot_status'}:
                 service._budget(context, candidate=tool == 'hia_candidate')
         mode = native_step(session.effect)
         if mode.action == ATOMIC:

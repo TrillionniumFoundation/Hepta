@@ -279,7 +279,7 @@ class Session:
 
 
 def scripted_loop(session, *, target_slot="qualification"):
-    """Exercise the 11 tools on an explicit client-selected Core simplification."""
+    """Exercise all 12 tools on an explicit client-selected Core simplification."""
     if not isinstance(target_slot, str) or not re.fullmatch(
             r"[A-Za-z0-9][A-Za-z0-9_.:/-]{0,191}", target_slot):
         raise ValueError("a bounded HIA target slot is required")
@@ -311,10 +311,20 @@ def scripted_loop(session, *, target_slot="qualification"):
         raise QualificationFailure("full u8 workload did not complete")
     if evaluation["outcome"] != "improved":
         raise QualificationFailure("explicit redundant arithmetic removal did not reduce artifact size")
+    def observe_slot():
+        return session.client.result("hia_slot_status", session.arguments(target_slot=target_slot))
+
+    initial = observe_slot()
+    if initial["current"] != {"generation": "0", "epoch": "0"} or initial["active_artifact_sha256"] is not None:
+        raise QualificationFailure("qualification requires a fresh slot")
     adoption = session.client.result("hia_adopt", session.arguments(target_slot=target_slot,
         expected_current={"generation": "0", "epoch": "0"},
         candidate_artifact=candidate_build["native_artifact"],
         evaluation_receipt=evaluation["evaluation_receipt"], verification_receipts=receipts))
+    active = observe_slot()
+    if (active["current"] != adoption["current"] or active["snapshot_is_adoption_authority"]
+            or active["active_artifact_sha256"] != candidate_build["native_artifact"]["sha256"]):
+        raise QualificationFailure("adopted slot observation differs")
     stale = session.client.call("hia_adopt", session.arguments(target_slot=target_slot,
         expected_current={"generation": "0", "epoch": "0"},
         candidate_artifact=candidate_build["native_artifact"],
@@ -323,7 +333,12 @@ def scripted_loop(session, *, target_slot="qualification"):
     rollback = session.client.result("hia_rollback", session.arguments(target_slot=target_slot,
         expected_current=adoption["current"], retained_generation=adoption["previous"]["generation"],
         reason="qualification restores retained baseline"))
-    return {"baseline": baseline, "candidate": candidate, "baseline_build": baseline_build,
+    restored = observe_slot()
+    if (restored["current"] != rollback["current"]
+            or restored["active_artifact_sha256"] != baseline_build["native_artifact"]["sha256"]):
+        raise QualificationFailure("rolled back slot observation differs")
+    return {"slot_status": [initial, active, restored],
+        "baseline": baseline, "candidate": candidate, "baseline_build": baseline_build,
         "candidate_build": candidate_build, "evaluation": evaluation,
         "adoption": adoption, "stale_adoption": stale, "rollback": rollback,
         "measurements": session.read_json(evaluation["measurements"]),

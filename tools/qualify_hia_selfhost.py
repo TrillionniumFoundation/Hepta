@@ -35,7 +35,10 @@ CAPACITY = 1 << 20
 INVALID, NO_SPACE = 0xffffffff, 0xfffffffe
 # Explicit per-phase transport; never enabled for seed or generation controls.
 NATIVE_OBSERVER = None
-QUALIFICATION_WORKERS = 2
+REFERENCE_WORKERS = 2
+# Only post-chain, independent oracles may overlap in this pool. Keep
+# reference, generation, execution and archive limits independently auditable.
+QUALIFICATION_WORKERS = 4
 QUALIFICATION_FAMILIES = ("capacity", "cfg", "elf", "chain", "owned", "bulk",
                           "loan", "resource", "tail", "select", "effects", "multi", "keyword", "signed", "scalar-casts", "explicit-traps", "cli", "names", "exports")
 PHASE_REFERENCE_FILES = {
@@ -630,7 +633,7 @@ class _PhaseArchivePool:
     Holding an oracle slot while archiving a stopped child unnecessarily
     serializes native work behind filesystem/compression work. The separate
     bounded lane retains every byte and all seal/replay checks. Its queue can
-    add at most two phase directories to the two currently executing phases;
+    add at most two phase directories to the four currently executing phases;
     a phase is not completed in the index until its archive succeeds.
     """
     def __init__(self):
@@ -682,7 +685,7 @@ def _run_qualification_phase(directory, family, label, compiler, manifest_digest
                "--phase-request", str(request_path), "--output", str(report_path)]
     started = time.monotonic_ns()
     with (directory / (stem + ".stdout.log")).open("wb") as stdout, (directory / (stem + ".stderr.log")).open("wb") as stderr:
-        # At most two host-oracle workers run concurrently. Their native calls
+        # At most four host-oracle workers run concurrently. Their native calls
         # remain individual resource-limited children; ordinary flat ABI calls
         # now exec a sealed HIA-emitted observer without a Python child runtime.
         with subprocess.Popen(command, cwd=phase_directory, stdin=subprocess.DEVNULL,
@@ -802,7 +805,7 @@ def qualify(output):
     directory.mkdir(parents=True, exist_ok=False, mode=0o700)
     source, sample = SOURCE.read_bytes(), SAMPLE.read_bytes()
     from tools.hia_selfhost_references import build_references
-    references, reference_receipts = build_references(directory, before, PHASE_REFERENCE_FILES, QUALIFICATION_WORKERS)
+    references, reference_receipts = build_references(directory, before, PHASE_REFERENCE_FILES, REFERENCE_WORKERS)
     resource_reference, bulk_reference, loan_reference, cfg_reference = [references[f] for f in ("resource", "bulk", "loan", "cfg")]
     capacity_reference, tail_reference, select_reference = [references[f] for f in ("capacity", "tail", "select")]
     effect_reference, multi_reference, keyword_reference = [references[f] for f in ("effects", "multi", "keyword")]
@@ -897,8 +900,8 @@ def qualify(output):
     manifest_digest = _phase_manifest_digest(before)
     # Original remote timeout 43347872271 left names/exports at the end.
     # Start long independent work first so sealing can overlap later short
-    # work. This changes neither the inventory nor the two-worker budget.
-    priority = ("names", "exports", "chain", "signed", "scalar-casts", "cli", "owned", "capacity")
+    # work. The four-way pool starts only after both chains have completed.
+    priority = ("names", "chain", "signed", "scalar-casts", "multi", "cli", "owned", "capacity", "exports")
     phase_order = (*priority, *(family for family in QUALIFICATION_FAMILIES if family not in priority))
     with _PhaseArchivePool() as archives:
         with ThreadPoolExecutor(max_workers=QUALIFICATION_WORKERS) as pool:
@@ -970,6 +973,7 @@ def qualify(output):
         "capacity_observations": [small, workspace], "elapsed_ns": time.monotonic_ns() - started,
         "qualification_scheduling": {
             "maximum_host_oracle_workers": QUALIFICATION_WORKERS,
+            "maximum_reference_workers": REFERENCE_WORKERS,
             "maximum_archive_workers": 1,
             "maximum_pending_archives": 2,
             "maximum_unsealed_phase_directories": QUALIFICATION_WORKERS + 2,

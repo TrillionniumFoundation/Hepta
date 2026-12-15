@@ -106,10 +106,12 @@ class ScalarHelperModuleSourceTests(unittest.TestCase):
         from tools.generate_hia_scalar_module_object import document as original_document
         from hepta.hia_scalar_module_object_native import SOURCE as ORIGINAL_SOURCE
         from tools.hia_selfhost_limits import MAX_INSTRUCTIONS, MAX_CORE_NODES, MAX_RELOCATIONS
+        from tools.hia_selfhost_limits import MAX_TYPED_MODULE_INSTRUCTIONS
         doc = document()
         self.assertEqual(HELPER_SOURCE.read_bytes(), render_assembly(doc).encode())
         self.assertEqual(ORIGINAL_SOURCE.read_bytes(), render_assembly(original_document()).encode())
-        self.assertEqual((MAX_INSTRUCTIONS, MAX_CORE_NODES, MAX_RELOCATIONS),
+        self.assertEqual(MAX_INSTRUCTIONS, 8576)
+        self.assertEqual((MAX_TYPED_MODULE_INSTRUCTIONS, MAX_CORE_NODES, MAX_RELOCATIONS),
                          (8192, 262144, 12000))
         self.assertLessEqual(len(doc['functions']), 128)
         self.assertLessEqual(sum(len(f['blocks']) for f in doc['functions']), 1536)

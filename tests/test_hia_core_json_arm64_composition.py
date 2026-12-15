@@ -236,11 +236,16 @@ class CoreJsonArm64SourceTests(unittest.TestCase):
             verify.assert_not_called()
             destination.assert_not_called()
 
-    def test_catalog_is_same_eleven_caller_inputs_and_explicit_version_only(self):
+    def test_catalog_is_same_twelve_caller_inputs_and_explicit_version_only(self):
         document, _ = catalog()
         inputs = {tool["name"]: tool["inputSchema"] for tool in document["tools"]}
-        self.assertEqual(len(inputs), 11)
+        self.assertEqual(len(document["tools"]), 12)
+        self.assertEqual(len(inputs), 12)
+        self.assertIn("hia_slot_status", inputs)
         self.assertEqual(sha256(canonical(inputs)).hexdigest(),
+                         "0e5b99fc1cef64be42e2a0cac9caa69d31e532c182c2ee48d33a6526d3f375c5")
+        original = {key: value for key, value in inputs.items() if key != "hia_slot_status"}
+        self.assertEqual(sha256(canonical(original)).hexdigest(),
                          "b0ac42f38b9ec81cb55e95fc1f7ae3c4c61482494ee9ac815b3a710b1f9e815b")
         encoded = canonical(inputs).decode()
         for name in (*FIELDS, *JSON_FIELDS, *PACKET_FIELDS):

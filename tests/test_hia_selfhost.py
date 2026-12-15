@@ -850,8 +850,12 @@ def disguised(x:u64) -> u64:
         from tools.hia_selfhost_limits import MAX_CORE_NODES
         rows = {row["case"]: row for row in independent_capacity_reference()["observations"]}
         maximum = rows["instructions-" + str(MAX_INSTRUCTIONS)]
-        self.assertEqual(maximum["expected_result"], 8176)
-        self.assertEqual(maximum["reference_result"]["result"], 8176)
+        # The fixture contributes one constant per function plus one initial
+        # zero and one call at each boundary. The other operations add one.
+        self.assertEqual(MAX_INSTRUCTIONS, 8576)
+        functions = 9
+        self.assertEqual(maximum["expected_result"], MAX_INSTRUCTIONS - 2 * functions)
+        self.assertEqual(maximum["reference_result"]["result"], 8558)
         self.assertEqual(rows["instructions-" + str(MAX_INSTRUCTIONS + 1)]["general_core"], "accepted")
         self.assertEqual(rows["structural-nodes-" + str(MAX_CORE_NODES)]["general_core"], "accepted")
         self.assertEqual(rows["structural-nodes-" + str(MAX_CORE_NODES + 1)]["code"], "E_HIA_LIMIT")
@@ -945,7 +949,9 @@ class SelfhostNativeTests(unittest.TestCase):
         for earlier, later in zip(generations, generations[1:]):
             self.assertEqual(earlier["produced_sha256"], later["artifact_sha256"])
         scheduling = self.report["qualification_scheduling"]
-        self.assertEqual(scheduling["maximum_host_oracle_workers"], 2)
+        self.assertEqual(scheduling["maximum_host_oracle_workers"], 4)
+        self.assertEqual(scheduling["maximum_reference_workers"], 2)
+        self.assertEqual(scheduling["maximum_unsealed_phase_directories"], 6)
         self.assertTrue(scheduling["fresh_seed_and_generation_chain_sequential"])
         self.assertFalse(scheduling["native_child_processes_reused"])
         self.assertTrue(scheduling["independent_references_completed_before_B0"])
@@ -953,6 +959,13 @@ class SelfhostNativeTests(unittest.TestCase):
         references = scheduling["reference_processes"]
         self.assertEqual({r["family"] for r in references}, set(BUILDERS))
         self.assertEqual(len({r["worker_pid"] for r in references}), len(BUILDERS))
+        events = [(row["started_monotonic_ns"], 1) for row in references]
+        events += [(row["completed_monotonic_ns"], -1) for row in references]
+        live = 0
+        for _, delta in sorted(events):
+            live += delta
+            self.assertLessEqual(live, 2)
+        self.assertEqual(live, 0)
         for row in references:
             self.assertEqual(row["returncode"], 0)
             self.assertLessEqual(row["completed_monotonic_ns"], scheduling["seed_started_monotonic_ns"])
@@ -968,7 +981,7 @@ class SelfhostNativeTests(unittest.TestCase):
         active = 0
         for _, delta in sorted(intervals):
             active += delta
-            self.assertLessEqual(active, 2)
+            self.assertLessEqual(active, scheduling["maximum_host_oracle_workers"])
         self.assertEqual(active, 0)
 
     def test_loans_keep_live_graphs_through_native_original_and_mutated_compilers(self):

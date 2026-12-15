@@ -13,7 +13,7 @@ from tools.hia_selfhost_limits import (MAX_INSTRUCTIONS, MAX_CORE_NODES,
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT_PATH = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
-PROFILE = 'selfhost-core-linux-x86_64-v93-owned-buffer-exec'
+PROFILE = 'selfhost-core-linux-x86_64-v94-owned-exec-shared-formals-8576'
 # Non-package closure; every hepta Python file is inventoried separately below.
 SOURCE_FILES = (
     'docs/HIA_AGENT_SELFHOST_SCALAR_LEAF_V1.md',

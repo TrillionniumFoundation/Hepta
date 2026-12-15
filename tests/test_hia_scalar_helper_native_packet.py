@@ -150,10 +150,12 @@ class ScalarHelperPacketSourceTests(unittest.TestCase):
         from hepta.hia_core_json_frontend_native import SOURCE as ORIGINAL_SOURCE
         from tools.generate_hia_core_json_frontend import document as original_document
         from tools.hia_selfhost_limits import MAX_INSTRUCTIONS, MAX_CORE_NODES, MAX_RELOCATIONS
+        from tools.hia_selfhost_limits import MAX_TYPED_MODULE_INSTRUCTIONS
         generated = document()
         self.assertEqual(SOURCE.read_bytes(), render_assembly(generated).encode())
         self.assertEqual(ORIGINAL_SOURCE.read_bytes(), render_assembly(original_document()).encode())
-        self.assertEqual((MAX_INSTRUCTIONS, MAX_CORE_NODES, MAX_RELOCATIONS), (8192, 262144, 12000))
+        self.assertEqual(MAX_INSTRUCTIONS, 8576)
+        self.assertEqual((MAX_TYPED_MODULE_INSTRUCTIONS, MAX_CORE_NODES, MAX_RELOCATIONS), (8192, 262144, 12000))
         self.assertLessEqual(len(generated['functions']), 128)
         self.assertLessEqual(sum(len(fn['blocks']) for fn in generated['functions']), 1536)
         self.assertLessEqual(sum(len(b['ops']) for fn in generated['functions']

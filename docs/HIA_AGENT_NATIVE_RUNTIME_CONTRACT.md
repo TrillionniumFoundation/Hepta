@@ -173,6 +173,12 @@ arguments and results, independently of the negotiated MCP protocol version.
 | `hia_evaluate` | Compare an immutable baseline/candidate pair under the frozen workload and budget |
 | `hia_adopt` | Conditionally install the Agent-selected candidate for future calls |
 | `hia_rollback` | Conditionally restore a retained compatible generation for future calls |
+| `hia_slot_status` | Read generation, epoch, active artifact digest and live lease count in the issued context |
+
+Slot observations use the ordinary replay journal. Reuse the exact request
+to recover its original result. A fresh request key obtains a new observation.
+No lease, execution, adoption or rollback authority is issued by a read.
+
 
 Large sources, patches, plans and results use immutable artifact references with
 digests, not arbitrary shell command strings or unbounded inline responses.
@@ -483,7 +489,7 @@ campaign are separate historical evidence.
 ## 12. Catalog validation scope
 
 The accompanying catalog contains self-contained JSON Schemas for the
-eleven tools. It can be validated without running a backend or native program.
+twelve tools. It can be validated without running a backend or native program.
 Schema validation establishes only the consistency of these wire definitions.
 It does not implement retained artifact lookup, hashing, authorization, semantic
 validation, direct code generation, runtime registration or native execution.

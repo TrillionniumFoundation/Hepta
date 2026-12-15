@@ -411,13 +411,13 @@ def worker(request_path):
                                           original_images,compiler,init_checks)
     checks.update({"initialization_"+k:v for k,v in init_checks.items()})
     compilers=(("original",original_bundle,original_images),("modified",modified_bundle,modified_images))
-    priority=("names","exports","chain","signed","scalar-casts","cli","owned","capacity")
+    priority=("names","chain","signed","scalar-casts","multi","cli","owned","capacity","exports")
     order=(*priority,*(name for name in FAMILIES if name not in priority))
     # Reuse the original bounded archive lane: one archiver, at most two
     # completed unsealed stages, and no native calls in that lane. Every
     # worker and archive future is observed before accepting the full matrix.
     with legacy._PhaseArchivePool() as archives:
-        with ThreadPoolExecutor(max_workers=2) as pool:
+        with ThreadPoolExecutor(max_workers=legacy.QUALIFICATION_WORKERS) as pool:
             scheduled=[(family,label,_submit_family(pool,directory,family,label,image,before,
                        {k:pin(v) for k,v in components.items()},archives))
                        for family in order for label,image,components in compilers]
@@ -441,6 +441,7 @@ def worker(request_path):
     record={"schema":"hepta.hia.keyword-bundle-qualification.v1",
         "profile":PROFILE,"status":"KEYWORD_MODULE_SELFHOST_PASS" if all(checks.values()) else "FAIL",
         "checks":checks,"source_manifest":before,"compiler_predecessor":request["compiler"],
+        "maximum_host_oracle_workers":legacy.QUALIFICATION_WORKERS,
         "cold_report":request["cold_report"],"inventory":inventory,
         "original_generations":original_generations,"modified_generations":modified_generations,
         "modified_semantic_source_sha256":digest(modified_sources["semantic"]),

@@ -10,6 +10,7 @@ import ast
 from pathlib import Path
 from hepta.hia_agent_assembly import render_assembly
 from tools import generate_hia_selfhost as base
+from tools.hia_selfhost_limits import MAX_TYPED_MODULE_INSTRUCTIONS
 
 PROFILE = 'hia.scalar-module-slots.v1-linux-x86_64'
 MAGIC = int.from_bytes(b'HIAMODC1', 'little')
@@ -704,7 +705,7 @@ def module_finish(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
     elf_section(o, w, 17179869233, 0, relocs, get(w, MBASE + 56) * 24, 4294967298, 8, 24)
     return 0
 
-'''
+'''.replace('MAX_INSTRUCTIONS', str(MAX_TYPED_MODULE_INSTRUCTIONS))
 
 NAMESPACE_PREFIX = b'.hia_slots_v1_effect0.'
 SECTION_NAMES = b'\0.text\0.symtab\0.strtab\0.shstrtab\0.note.GNU-stack\0.rela.text\0'

@@ -1,0 +1,25 @@
+hia-asm.v1 hepta.hia.program.v8 vector_add
+fn add_bytes(a:readbuf,b:readbuf,c:mutbuf) -> (usize) effects(read,write,trap) entry(start)
+block start(a:readbuf,b:readbuf,c:mutbuf)
+  zero:usize = const() {"value":0}
+  len:usize = buffer.len(a)
+  jump test(a,b,c,zero,len)
+block test(x:readbuf,y:readbuf,z:mutbuf,i:usize,n:usize)
+  test_more:bool = compare.lt(i,n)
+  branch test_more body(x,y,z,i,n) done(n)
+block body(left:readbuf,right:readbuf,out:mutbuf,index:usize,total:usize)
+  l:u8 = buffer.load(left,index)
+  r:u8 = buffer.load(right,index)
+  v:u8 = call(l,r) {"function":"plus"}
+  _ = buffer.store(out,index,v)
+  one:usize = const() {"value":1}
+  next:usize = int.add.wrap(index,one)
+  jump test(left,right,out,next,total)
+block done(result:usize)
+  ret(result)
+end
+fn plus(a:u8,b:u8) -> (u8) effects() entry(entry)
+block entry(a:u8,b:u8)
+  sum:u8 = int.add.wrap(a,b)
+  ret(sum)
+end

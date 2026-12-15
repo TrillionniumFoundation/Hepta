@@ -1,6 +1,6 @@
 # HIA qualification campaigns and original-request recovery
 
-`tools/hia_agent_native_qualification.py` exercises all eleven tools, an explicit
+`tools/hia_agent_native_qualification.py` exercises all twelve tools, an explicit
 native transformation, stale generation refusal, adoption and rollback. It is a
 scripted integration client. Its result does not establish fresh-Agent learning,
 NDU value, deployment of a formal gateway, or visibility in a ChatGPT tool list.

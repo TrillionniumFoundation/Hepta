@@ -785,7 +785,7 @@ class NativeLifecycleTests(AgentToolCase):
         self.assertFalse(build["external_assembler_used"])
         self.assertTrue(session.read(build["native_artifact"]).startswith(b"\x7fELF\x02\x01"))
 
-    def test_all_eleven_tools_and_full_u8_native_workload(self):
+    def test_all_twelve_tools_and_full_u8_native_workload(self):
         result = scripted_loop(self.session)
         self.assertEqual(set(self.client.tools), {row["tool"] for row in self.client.records})
         self.assertTrue(result["evaluation"]["termination_confirmed"])
@@ -818,6 +818,11 @@ class NativeLifecycleTests(AgentToolCase):
             candidate_artifact=build["native_artifact"],
             evaluation_receipt=evaluation["evaluation_receipt"], verification_receipts=receipts))
         lease = self.service.acquire_slot("leased")
+        key = self.session.arguments(target_slot="leased")
+        lease_snapshot = self.client.result("hia_slot_status", key)
+        self.assertEqual(lease_snapshot["in_flight_leases"], 1)
+        self.assertEqual(lease_snapshot["current"], adopted["current"])
+        self.assertFalse(lease_snapshot["snapshot_is_adoption_authority"])
         rolled_back = self.client.result("hia_rollback", self.session.arguments(target_slot="leased",
             expected_current=adopted["current"], retained_generation=adopted["previous"]["generation"],
             reason="retain in-flight candidate lease"))
@@ -835,6 +840,13 @@ class NativeLifecycleTests(AgentToolCase):
             self.service.invoke_lease(forged_lease, "transform", [0])
         self.service.release_slot(lease)
         self.service.release_slot(new_lease)
+        self.assertEqual(self.client.result("hia_slot_status", key), lease_snapshot)
+        fresh = self.client.result("hia_slot_status", self.session.arguments(target_slot="leased"))
+        self.assertEqual(fresh["in_flight_leases"], 0)
+        self.assertEqual(fresh["current"], rolled_back["current"])
+        self.assertEqual(fresh["active_artifact_sha256"], baseline["native_artifact"]["sha256"])
+        rejected = self.reject("hia_slot_status", {**key, "target_slot": "another"})
+        self.assertEqual(rejected["error"]["code"], "E_HIA_REQUEST_CONFLICT")
         with self.assertRaises(ValueError):
             self.service.invoke_lease(lease, "transform", [0])
 

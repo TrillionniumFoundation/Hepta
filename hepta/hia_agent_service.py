@@ -883,7 +883,7 @@ class HIAAgentService:
             if "context" in arguments:
                 context = self._context(arguments["context"])
                 context_id = arguments["context"]["id"]
-                if tool not in {"hia_inspect", "hia_rollback"}:
+                if tool not in {"hia_inspect", "hia_rollback", "hia_slot_status"}:
                     self._budget(context, candidate=tool == "hia_candidate")
             # Slot effect and exact response journal commit together. A crash
             # cannot leave a changed slot with a replayable uncommitted result.
@@ -2616,6 +2616,24 @@ class HIAAgentService:
         if self.typed_workspace is not None:
             self._reject_hosted_execution()
         return self._slot_snapshot(target_slot)
+
+    def _hia_slot_status(self, args):
+        """Return one consistent observation without issuing an artifact or a lease."""
+        self._reject_hosted_execution()
+        if self._scalar_delivery() and not self._selfhost_execution():
+            reject("E_HIA_EXECUTION_PROFILE", "delivery-only profiles cannot inspect slots", "adoption")
+        # The common admission path has already verified the issued context.
+        # Read all rows in one transaction, including the lease count.
+        with self.store.transaction():
+            snapshot = self._slot_snapshot(args["target_slot"])
+            if snapshot["context"] is not None and snapshot["context"] != args["context"]["id"]:
+                reject("E_HIA_SLOT_CONTEXT", "slot unavailable for this context", "adoption")
+            active = snapshot["active_artifact"]
+            return {"target_slot": args["target_slot"], "context": args["context"],
+                    "request_key": args["request_key"], "current": snapshot["current"],
+                    "active_artifact_sha256": None if active is None else active["sha256"],
+                    "in_flight_leases": snapshot["in_flight_leases"],
+                    "snapshot_is_adoption_authority": False}
 
     def _conditional_slot(self, args):
         if self._slot_ledger is not None:

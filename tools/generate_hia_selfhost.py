@@ -336,7 +336,7 @@ def args(s:readbuf, w:mutbuf, is_edge:u64) -> u64:
             return fail(w, 15)
         j = 0
         while j < n:
-            if v == get(w, ARGS + j * 8) and ((t >= 7 and t <= 9) or (is_edge == 1 and t == 6)):
+            if v == get(w, ARGS + j * 8) and ((t >= 7 and t <= 9 and (is_edge != 2 or t != 7)) or (is_edge == 1 and t == 6)):
                 fail(w, 16)
             j = j + 1
         put(w, ARGS + n * 8, v)
@@ -407,7 +407,12 @@ def instruction(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         fail(w, 21)
     next_token(s, w)
     adjacent(w)
-    n = args(s, w, 0)
+    # Mode 2 defers only duplicate mutbuf operands of calls to the
+    # callee-signature check. Edges and other operations stay linear.
+    x = 0
+    if op == @call@:
+        x = 2
+    n = args(s, w, x)
     account_nodes(w, 5 + n)
     account_nodes(w, get(w, 288) * 3)
     x = 0
@@ -445,7 +450,6 @@ def instruction(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         emit8(o, w, x)
     else:
         if op == @call@:
-            loan_call(w, n)
             account_nodes(w, 1)
             separated(w)
             expect(s, w, 123)
@@ -459,6 +463,9 @@ def instruction(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
                 fail(w, 23)
             else:
                 if get(w, 432) == 0:
+                    # The signature pass has populated the callee table, even
+                    # for calls to functions declared later in the document.
+                    loan_call(w, n, FBASE + x * FSTRIDE)
                     if x == get(w, 72):
                         put(w, 256, v + 1)
                     else:
@@ -477,8 +484,11 @@ def instruction(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
                 while i < n:
                     av = get(w, ARGS + i * 8)
                     typ = variable(w, av)
+                    # Passing a mutable view to a shared formal narrows
+                    # access for this call only. Both have the same ABI.
                     if typ != get(w, fb + 48 + i * 8):
-                        fail(w, 25)
+                        if typ != 7 or get(w, fb + 48 + i * 8) != 6:
+                            fail(w, 25)
                     copy_argument(o, w, av, i, typ)
                     i = i + 1
                 if x == get(w, 72):
@@ -1579,7 +1589,7 @@ def loan_finish(w:mutbuf) -> u64:
         return fail(w, 62)
     return 0
 
-def loan_call(w:mutbuf, n:u64) -> u64:
+def loan_call(w:mutbuf, n:u64, fb:u64) -> u64:
     if get(w, 264) == 0:
         return 0
     i = 0
@@ -1597,7 +1607,9 @@ def loan_call(w:mutbuf, n:u64) -> u64:
             while j < i:
                 other = get(w, ARGS + j * 8)
                 if resource_type(variable(w, other)) == 1 and get(w, CAPBASE + v * 24) == get(w, CAPBASE + other * 24):
-                    if variable(w, v) >= 7 or variable(w, other) >= 7:
+                    # Only two shared formals may refer to the same root.
+                    # Live loan and owner checks still use the actual values.
+                    if get(w, fb + 48 + i * 8) != 6 or get(w, fb + 48 + j * 8) != 6:
                         return fail(w, 62)
                 j = j + 1
         i = i + 1
@@ -1839,7 +1851,7 @@ def source_program():
     # Source positions are bounded by the <=1MiB input; token kinds/errors are
     # a closed inventory, blocks/SSA/arguments/relocations/nodes have the above
     # fixed admission limits. Output positions count only fixed templates for
-    # <=8192 instructions/1536 blocks/128 functions, never user-sized emission.
+    # <=8576 instructions/1536 blocks/128 functions, never user-sized emission.
     # Full header clearing leaves these words' high four bytes zero every pass.
     # Do not narrow numeric token payloads (word16), arbitrary SSA constants,
     # table entries, public values or the generic get/put helper semantics.

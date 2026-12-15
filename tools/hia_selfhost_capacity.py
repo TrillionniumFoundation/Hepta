@@ -29,7 +29,7 @@ def count_nodes(value):
 
 def instruction_capacity_source(instructions):
     if not 3072 <= instructions <= MAX_INSTRUCTIONS + 1:
-        raise ValueError("capacity fixture requires 3072..8193 operations")
+        raise ValueError(f"capacity fixture requires 3072..{MAX_INSTRUCTIONS + 1} operations")
     functions = (instructions + 1023) // 1024
     remaining, lines = instructions, []
     for fn in range(functions):

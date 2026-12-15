@@ -94,7 +94,7 @@ class SelfhostContractTests(unittest.TestCase):
         self.assertEqual(contract["limits"]["instructions"], MAX_INSTRUCTIONS)
         self.assertEqual(contract["limits"]["core_structural_nodes"], MAX_NODES)
         self.assertEqual(MAX_CORE_NODES, MAX_NODES)
-        self.assertEqual(RELOCATION_UPPER_BOUND, 11522)
+        self.assertEqual(RELOCATION_UPPER_BOUND, 11906)
         self.assertEqual(MAX_RELOCATIONS, 12000)
         self.assertFalse(contract["limits"]["block_entry_must_be_first_in_source"])
         self.assertEqual(contract["limits"]["function_entry_block_index_record_offset"], 264)
