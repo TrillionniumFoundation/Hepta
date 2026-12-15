@@ -1,4 +1,8 @@
-"""Actual current-source custody and complete predecessor preparation controls."""
+"""Exercise the fixed v7 reader on explicit physical v7 fixtures.
+
+Later product sources remain foreign to this immutable historical reader. These
+controls do not grant current-graph or native-product qualification.
+"""
 from __future__ import annotations
 from contextlib import contextmanager
 from hashlib import sha256
@@ -22,25 +26,31 @@ def isolated():
         for name in [history.SELF, history.FIXTURE, *fixture['stage_files']]:
             source, target = ROOT / name, root / name
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source, target)
+            if name in fixture['entries']:
+                # Materialize the fixture's complete declared input as a real
+                # file; callbacks never impersonate the product checkout.
+                target.write_bytes(history._whole(fixture['entries'][name]['current']))
+                shutil.copymode(source, target)
+            else:
+                shutil.copy2(source, target)
         yield root, fixture
 
 
 class BehaviorSourceHistoryTests(unittest.TestCase):
     def test_complete_old_and_current_whole_files_are_distinct(self):
-        view, proof = history.prepare(ROOT)
-        fixture = json.loads((ROOT / history.FIXTURE).read_bytes())
-        self.assertEqual(proof['scope'], 'EXPLICIT_PREDECESSOR_446_PORT_9_METHOD_DOMAIN')
-        for name, item in fixture['entries'].items():
-            current, old = history._whole(item['current']), history._whole(item['old'])
-            self.assertEqual((ROOT / name).read_bytes(), current)
-            self.assertNotEqual(current, old)
-            if old is None:
-                self.assertNotIn(name, view)
-            else:
-                self.assertEqual(view[name], old)
-                self.assertEqual(proof['prior_take'](ROOT / name), old)
-        history.verify_unchanged(proof)
+        with isolated() as (root, fixture):
+            view, proof = history.prepare(root)
+            self.assertEqual(proof['scope'], 'EXPLICIT_PREDECESSOR_446_PORT_9_METHOD_DOMAIN')
+            for name, item in fixture['entries'].items():
+                current, old = history._whole(item['current']), history._whole(item['old'])
+                self.assertEqual((root / name).read_bytes(), current)
+                self.assertNotEqual(current, old)
+                if old is None:
+                    self.assertNotIn(name, view)
+                else:
+                    self.assertEqual(view[name], old)
+                    self.assertEqual(proof['prior_take'](root / name), old)
+            history.verify_unchanged(proof)
 
     def test_each_unknown_or_partially_reverted_group_member_is_refused(self):
         with isolated() as (root, fixture):
@@ -125,3 +135,8 @@ class BehaviorSourceHistoryTests(unittest.TestCase):
                 proof['prior_take'](root/'not-in-closed-inventory')
             self.assertEqual(set(view),set(proof['view']))
             history.verify_unchanged(proof)
+
+    def test_later_workspace_is_not_qualified_by_fixed_v7_reader(self):
+        with self.assertRaisesRegex(ValueError,
+                r'^behavior history source is unknown or partially reverted: hepta/hia_agent_service\.py$'):
+            history.prepare(ROOT)
