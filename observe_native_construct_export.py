@@ -20,17 +20,17 @@ import traceback
 import urllib.request
 import zipfile
 
-HEAD = 'c75b466ed6ae1b80e7936fc54676198323be67ea'
-TREE = '392dbe9ee1b357c86ab53918a0ac0be53726de63'
-PREPARED_FROM = '85fe0d59c54c3813f9c774af07c046c852bded25'
-COUNT = 11227
-SOURCE_BYTES = 703601749
+HEAD = 'aa91273099b1b7e4b358d7e4e19bb2b3263753d3'
+TREE = '4631ffb3b1c0f1459361e0c22c1bf33d5c4dc94b'
+PREPARED_FROM = 'df7efdb10f957ae8ecd411ad0f353abf8e6919ea'
+COUNT = 11239
+SOURCE_BYTES = 704286500
 AUTHORITY_SHA256 = '0e59205db3c29c552a864f2bc171876eb2fe572facb01a803c74d2f594732924'
-PREPARATION_PIN = dict(bytes=40129, sha256='c7318627dd021ba72f77409318d92357df7fc0eb39d77b8a3571843f114cbe40')
+PREPARATION_PIN = dict(bytes=40458, sha256='2a917654a41fb84ede9d7c8621d1b93e481bf80811aee9c4c471c736f5436fdb')
 PRESEED_PIN = dict(bytes=67621, sha256='5f5fd895c51e4497f5ac167ddeaece3ec8a0089ff8b8361446703df657884d13')
 ORIGINAL_EXECUTION_PIN = dict(bytes=2353, sha256='6275d5fdf86459d264e846be2afa284f1ac91e82406f804a4a47826258a8e35d')
-RUNNER_BRANCH = 'audit/hia-c75b-construct-export-actions-38b4-v1'
-RUNNER_FILES = ('.github/workflows/hia-construct-export-c75b.yml', 'observe_native_construct_export.py')
+RUNNER_BRANCH = 'audit/hia-aa912-construct-export-actions-38b4-v1'
+RUNNER_FILES = ('.github/workflows/hia-construct-export-aa912.yml', 'observe_native_construct_export.py')
 DRIVERS = {
     'tools/hia_native_cold_construct.py': '2410a14a72c62671b70ace62845b23f541eb616b',
     'tools/hia_native_cold_export.py': '416f9d96ce0ee587a76d6f78605c4a115bb04919',
@@ -45,18 +45,18 @@ EXPECTED_CALL_LABELS = (
 
 PUBLIC_INPUTS = {
   "normal/actions-original.zip": {
-    "commit": "cdc9f774f4db903a66bca56b5617db8d72a504d7",
-    "path": "docs/audit/evidence/native-85fe-normal-prepare-actions-38b4/archive/original-normal-prepare.zip",
-    "bytes": 7401899,
-    "sha256": "3b0c4cc6254031e30f114a145e9bc5260ac4548cdca8d01a0333640569e71111",
-    "git_blob": "2fbf34ad973beb589cce229bfb88182127dbbf19"
+    "commit": "89e53c08b0a8d448737a577cafcaa64cec15943d",
+    "path": "docs/audit/evidence/native-df7-normal-prepare-actions-38b4/archive/original-normal-prepare.zip",
+    "bytes": 5955340,
+    "sha256": "56e1c752dc13527553c60886380cbdff9622ffde00a58d001d696a2e80759037",
+    "git_blob": "c84339bde03619098606fa6ef19641513640d810"
   },
   "normal/ARTIFACT_MANIFEST.json": {
-    "commit": "cdc9f774f4db903a66bca56b5617db8d72a504d7",
-    "path": "docs/audit/evidence/native-85fe-normal-prepare-actions-38b4/ARTIFACT_MANIFEST.json",
-    "bytes": 33398,
-    "sha256": "9e6f6111a6123117aeccdfe35656746a59c0288948a85789399991e5651b07db",
-    "git_blob": "8747581f727ccbba2dd8ca7e6f20e1b1562f06ef"
+    "commit": "89e53c08b0a8d448737a577cafcaa64cec15943d",
+    "path": "docs/audit/evidence/native-df7-normal-prepare-actions-38b4/ARTIFACT_MANIFEST.json",
+    "bytes": 41694,
+    "sha256": "4c8bb15b29c1ccc47f44f301c6ff2eb37168d44f15b05de183b564813f3531bd",
+    "git_blob": "1b670f37aab6a1e77e8b70e0820abbcd18fac489"
   },
   "roots/current-bootstrap-originals.zip": {
     "commit": "806fd6b2940824c5896ef273d76c77ced977edd0",
@@ -429,13 +429,13 @@ def read_original_archives():
     inventory = json.loads(retain(SUPPLIER / 'normal/ARTIFACT_MANIFEST.json'))
     check_bytes(raw, inventory['artifact'])
     expected = {x['path']: x for x in inventory['members']}
-    assert len(expected) == len(inventory['members']) == 122
+    assert len(expected) == len(inventory['members']) == 127
     members = {}
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         infos = archive.infolist()
-        assert len(infos) == 122 and len({x.filename for x in infos}) == 122
+        assert len(infos) == 127 and len({x.filename for x in infos}) == 127
         assert set(x.filename for x in infos) == set(expected)
-        assert sum(x.file_size for x in infos) == 16107198
+        assert sum(x.file_size for x in infos) == 15013745
         for info in infos:
             name = info.filename
             path = PurePosixPath(name)
@@ -446,12 +446,13 @@ def read_original_archives():
             assert info.CRC == expected[name]['crc32'] and len(body) == info.file_size
             members[name] = body
         assert archive.testzip() is None
-    check_bytes(members['RESULT.json'], dict(bytes=68810, sha256='65923b18ed79eef868c635153cc9851a86de54067de6e5f1b67b656ef62da92d'))
+    check_bytes(members['RESULT.json'], dict(bytes=76034, sha256='11e5b70cc23b4fbdc3fb46523168acdd6a4c0afe7679e556c4c793438f05f91c'))
     check_bytes(members['preparation/report.json'], PREPARATION_PIN)
     original = json.loads(members['RESULT.json'])
     assert original['status'] == 'PASS' and original['source_head'] == PREPARED_FROM
-    assert original['prepared_tree'] == TREE and original['before_source_tree'] == '1be3818cc5a1105033d83e3da533ca8e15b358b3'
+    assert original['prepared_tree'] == TREE and original['before_source_tree'] == '76f94c3ed8b6b706c780cd29398f90732cc1992d'
     assert original['native_source_count'] == 1913 and original['normal_preparation_calls'] == 11
+    assert original['qualification_factory_profile'] == 'current-word-factory-v1'
     assert original['head_index_unchanged'] and original['authority_unchanged'] and original['runner_unchanged']
     assert original['preseed_unchanged'] and not original['postflight_errors']
     assert original['all_changes_within_original_native_prepare_outputs']
@@ -476,6 +477,10 @@ def read_original_archives():
         "docs/HIA_COLD_PLAN_CATALOG.json",
         "docs/HIA_NATIVE_SELFHOST_METADATA.json",
         "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+        "examples/hia_bootstrap/cold_build_plans/00-semantic-roots.hiacases",
+        "examples/hia_bootstrap/cold_build_plans/build-plan.json",
+        "examples/hia_bootstrap/cold_build_recipe.hiadat",
+        "examples/hia_bootstrap/cold_bundle_recipe.hiadat",
         "examples/hia_bootstrap/cold_plans/modified-exports.hiacases",
         "examples/hia_bootstrap/cold_plans/modified-exports.json",
         "examples/hia_bootstrap/cold_plans/original-exports.hiacases",
@@ -492,7 +497,7 @@ def read_original_archives():
     for name in ('report.json', 'source-manifest.json', 'source-manifest.hiasxm', 'after-source-pins.json'):
         member = 'preparation/' + name
         write_input(PREPARATION / name, members[member], expected[member])
-    report['original_normal_preparation'] = dict(run_id=49443557641, job_id=152198805283,
+    report['original_normal_preparation'] = dict(run_id=49470703658, job_id=152290028619,
         outer=pin(members['RESULT.json']), inner=pin(members['preparation/report.json']),
         actual_source_tree=TREE, full_current_source_map_matches=True, original_outer_status='PASS',
         source_paths_are_original_provenance=True, rerun=False)
@@ -588,6 +593,7 @@ try:
     assert prep['passed'] and prep['base_commit'] == PREPARED_FROM
     assert prep['ndu_construction_profile'] == 'current-composition-ndu-v1'
     assert prep['source_phase_recipe_profile'] == 'current-source-length-frame-v1'
+    assert prep['qualification_factory_profile'] == 'current-word-factory-v1'
     assert prep['source_count'] == 1913 and prep['phase_count'] == 60
     assert tuple(row['label'] for row in prep['calls']) == EXPECTED_CALL_LABELS
     assert all(row['returncode'] == 0 and row['process_ownership']['preparation_completed']
