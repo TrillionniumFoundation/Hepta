@@ -2,11 +2,11 @@ name: Current1913 complete source controls
 on:
   push:
     branches:
-      - audit/hia-current1913-bound-source-actions-38b4-v2
+      - audit/hia-current1913-bound-source-actions-38b4-v3
 permissions:
   contents: read
 concurrency:
-  group: hia-current1913-bound-source-actions-38b4-v2
+  group: hia-current1913-bound-source-actions-38b4-v3
   cancel-in-progress: false
 jobs:
   complete-source-controls:
@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: TrillionniumFoundation/Hepta
-          ref: b5481f52303e272dbf1d0d05e1c1032f8d79e141
+          ref: a489430287afa021f20772adaffb407267bd8cd0
           path: product
           persist-credentials: false
           fetch-depth: 1
@@ -48,7 +48,7 @@ jobs:
           python -m venv "$RUNNER_TEMP/hia-current1913-venv"
           "$RUNNER_TEMP/hia-current1913-venv/bin/python" -m pip install --no-cache-dir \
             jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0
-      - name: Run the complete twenty-six source controls once
+      - name: Run the complete twenty-seven source controls once
         timeout-minutes: 8
         shell: bash
         run: |

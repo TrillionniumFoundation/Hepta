@@ -23,17 +23,17 @@ import time
 import traceback
 
 INPUT = {
-    "head": "b5481f52303e272dbf1d0d05e1c1032f8d79e141",
-    "tree": "c6fa0ad50e8686bb409d058f2f8e90b21d137c66",
+    "head": "a489430287afa021f20772adaffb407267bd8cd0",
+    "tree": "5bace687c326a57970c8918ecd740e9a9a4d3a6e",
     "source_count": 11244,
-    "source_bytes": 704437366,
-    "expected_tests": 26,
+    "source_bytes": 704442971,
+    "expected_tests": 27,
     "inner_seconds": 180,
     "cleanup_seconds": 3,
     "test_selector": "tests.test_hia_current_composition_ordinary_profile",
     "native_authority_sha256": "0e59205db3c29c552a864f2bc171876eb2fe572facb01a803c74d2f594732924",
 }
-RUNNER_BRANCH = "audit/hia-current1913-bound-source-actions-38b4-v2"
+RUNNER_BRANCH = "audit/hia-current1913-bound-source-actions-38b4-v3"
 RUNNER_FILES = (".github/workflows/hia-current1913-source.yml", "observe_current1913.py")
 TEST_OWNER_PIN = {"bytes": 2142, "sha256": "2db0eb85d2be8d70b2d601287e4e9161c32ae85381a2f8417a6d36d9c24b4437"}
 EXPECTED_CLASSES = ["CurrentCompositionOrdinaryProfileSourceTests","CurrentCompositionOrdinaryBindingSourceTests"]
@@ -63,7 +63,8 @@ EXPECTED_METHODS = [
     "test_complete_binding_data_schema_is_implemented_without_granting_execution",
     "test_loaded_factory_defaults_constants_and_full_code_are_checked",
     "test_complete_frozen_comparison_projects_changed_extra_inputs_before_original_reader",
-    "test_exported_private_views_keep_complete_identity_and_binding_domain"
+    "test_exported_private_views_keep_complete_identity_and_binding_domain",
+    "test_one_engine_runtime_values_remain_permitted_through_complete_view_aliases"
 ]
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -96,7 +97,7 @@ report = {
     "source_tree": INPUT["tree"],
     "source_count": INPUT["source_count"],
     "source_bytes": INPUT["source_bytes"],
-    "expected_tests": 26,
+    "expected_tests": 27,
     "test_seconds": 180,
     "cleanup_seconds": 3,
     "cleanup_escalation_seconds": 3,
@@ -296,7 +297,7 @@ try:
             "the complete original and new test classes differ")
     names = [node.name for item in classes for node in item.body
              if isinstance(node, ast.FunctionDef) and node.name.startswith("test_")]
-    require(names == EXPECTED_METHODS and len(set(names)) == 26,
+    require(names == EXPECTED_METHODS and len(set(names)) == 27,
             "current1913 complete method inventory differs")
     report["test_methods"] = names
     save()
