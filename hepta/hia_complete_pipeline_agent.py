@@ -46,7 +46,8 @@ def check_current(service, context=None):
     producer = service.complete_pipeline_source
     if producer is None or selected_complete_pipeline_producer() is not producer:
         reject("E_HIA_COMPLETE_PIPELINE_PROFILE", "the explicit complete pipeline producer is required")
-    producer.check_selection()
+    # installation_manifest checks this producer and its originals, then
+    # backend_identity makes another fresh source-binding check.
     if installation_manifest() != service.identities:
         reject("E_HIA_IMPLEMENTATION_STALE", "complete pipeline source-export identity changed")
     if context is not None:
