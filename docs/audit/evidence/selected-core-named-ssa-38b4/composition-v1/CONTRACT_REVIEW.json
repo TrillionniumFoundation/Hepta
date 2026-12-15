@@ -1,0 +1,212 @@
+{
+  "schema": "hepta.hia.selected-named-formal-native-domain-review.v1",
+  "kind": "static-source-and-Git-data-review",
+  "passed": true,
+  "source": {
+    "normal_commit": "da664843dc2673e731a3d3cc0086ca8d3741c4e8",
+    "formal_commit": "1c2b362c9687ed7568eebf84f38b2e1c8e10496c",
+    "combined_tree": "f29806db5753cb5973323b1852fd3b9ef360f782",
+    "combined_files": 11252,
+    "combined_bytes": 704713971
+  },
+  "native_domain": {
+    "authority_path": "docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
+    "authority_git_blob": "5d5c3361c2202bfed4e6deb697e62c7bd17efb2d",
+    "authority_bytes": 114992,
+    "authority_sha256": "08f2fa3ea89c9e0cc62570c21c9a216d2a170a4f6493a380a1d26a55d7c16e2c",
+    "selected_count": 1913,
+    "contract_path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+    "contract_files_count": 1912,
+    "contract_files_equal_authority_without_self": true,
+    "all_1913_mode_size_Git_blob_equal_between_normal_and_composition": true,
+    "selected_bytes": 350591078,
+    "changed_formal_paths_selected": 0,
+    "requires_domain_expansion_for_these_six_paths": false,
+    "comparison": "Git tree entries and actual explicit authority/contract JSON; this is not a new physical capture or execution"
+  },
+  "selection_path": [
+    {
+      "path": "tools/hia_native_cold_prepare.py",
+      "function": "main",
+      "fact": "loads the explicit authority once, captures only paths from it, keeps authority_raw byte-identical, constructs contract input from those exact rows, and emits native source manifests from the same paths"
+    },
+    {
+      "path": "tools/hia_native_worker_source_authority.py",
+      "function": "load_native_source_authority/checked_paths/native_model",
+      "fact": "accepts a fixed sorted unique ASCII list with closed source/data suffix sets; no directory glob discovers new tools or formal paths"
+    },
+    {
+      "path": "tools/hia_release_contract.py",
+      "function": "source_domain/validate_release_contract",
+      "fact": "the actual contract authoring_authority role selects the native branch; validation delegates to native_authority_contract rather than hosted support_contract"
+    },
+    {
+      "path": "tools/generate_hia_source_release_cold_admit.py",
+      "function": "native_authority_contract",
+      "fact": "captures exactly the listed paths, copies the actual native metadata, and fills files from all listed entries except the output contract itself"
+    },
+    {
+      "path": "tools/generate_hia_source_contract_generate.py",
+      "function": "HIA producer author",
+      "fact": "inventory admission uses supplied HIASPI records; native output excludes the self contract row, without filesystem discovery"
+    },
+    {
+      "path": "tools/generate_hia_selfhost_contract.py",
+      "function": "write_hosted_contract",
+      "fact": "explicitly refuses to overwrite an existing native-domain contract with the hosted source constructor"
+    }
+  ],
+  "hosted_domain_caveat": {
+    "ast_literal_data_only": true,
+    "formal_new_five_paths_in_literal_inventory": false,
+    "existing_workflow_path_in_literal_inventory": true,
+    "changed_workflow": ".github/workflows/hia-formal.yml",
+    "hepta_python_rglob_added_paths": 0,
+    "rust_source_rglob_added_paths": 0,
+    "meaning": "A separately selected hosted contract would need its existing workflow digest refreshed; the new five paths are not silently added. That hosted profile is not selected by this native contract.",
+    "literal_entries_count": 4974,
+    "unique_literal_paths_count": 4959
+  },
+  "whole_checkout_custody": {
+    "path": "tools/hia_core_source_identity.py",
+    "functions": [
+      "_inventory",
+      "_source_state"
+    ],
+    "changes": true,
+    "meaning": "Complete tracked-source HEAD/tree/files custody changes on composition even though all 1913 native selected files are identical. Existing normal/construction/installed evidence remains bound to its original exact source. This report transfers no whole-source qualification."
+  },
+  "inspected_source": [
+    {
+      "path": "tools/hia_native_worker_source_authority.py",
+      "bytes": 7697,
+      "sha256": "d56f76367d941171bd18ba893dbeb888e2dd46aa793e4e427746fd3782f3868b",
+      "git_blob": "28d9cfc456b0e869a7f69781a13d983a2ba85b4f"
+    },
+    {
+      "path": "tools/generate_hia_selfhost_contract.py",
+      "bytes": 1556,
+      "sha256": "8bba0d916854d169955f54bd23b23bf8ccecf09c55cbd73895578e3dd47b2a99",
+      "git_blob": "f6da215967fe8ee310778fb4a89ab92213a53724"
+    },
+    {
+      "path": "tools/hia_selfhost_contract.py",
+      "bytes": 443686,
+      "sha256": "1c1dc7587c0833beabcbeba5b4e824e70702c5819fdab634fe963b8edb902484",
+      "git_blob": "dbf437a0f436c5d387370bd620c5ee35f69d0c11"
+    },
+    {
+      "path": "tools/hia_release_contract.py",
+      "bytes": 2168,
+      "sha256": "3ddc68b8c10f22b46ae24f2532d6905a1a4d352bdd810f4fa4deab4a3f5fcf90",
+      "git_blob": "059e57c9a3ef4fb76c4543ce83467db3e9ecc9dc"
+    },
+    {
+      "path": "tools/generate_hia_source_release_cold_admit.py",
+      "bytes": 48168,
+      "sha256": "565d2d4206c10b1259b7ec0d967af9cddf4ee072aa5cd03b2206e1b9f49bf349",
+      "git_blob": "f863059df3f8c69d54fdbc833b96b682b5b5343e"
+    },
+    {
+      "path": "tools/generate_hia_source_contract_generate.py",
+      "bytes": 10814,
+      "sha256": "cacdc0f4234ca647392c2c65d69dc4f5da8021d2fb9608f4a1f7ffaf5bb7986f",
+      "git_blob": "bdf63be16dea0f14e3932c0f9cd49f046ac279a0"
+    },
+    {
+      "path": "tools/generate_hia_source_contract_manifest.py",
+      "bytes": 4518,
+      "sha256": "d9164ebe4af0354cdc308e9129521b464117b37689c13f7917464de68e154f56",
+      "git_blob": "0d4b1eec52d360bc3bb3f64ec1892023e410cbe8"
+    },
+    {
+      "path": "tools/hia_native_cold_prepare.py",
+      "bytes": 15137,
+      "sha256": "f70c4401661494cf2e65906b80ede2ea8bfe393f1d37e683f44b6a2ffe77bf89",
+      "git_blob": "08800aee233cae347831b5ec079745c4f2665634"
+    },
+    {
+      "path": "tools/hia_core_source_identity.py",
+      "bytes": 7622,
+      "sha256": "acc5ab12f54b777df7a8549fda6ee3ea317e633d43dd7cfce0667ff4162a07e1",
+      "git_blob": "c44289016fe30859ef2bfa4948f3cd0d29409d70"
+    }
+  ],
+  "changed_paths": [
+    {
+      "path": "formal/selected/HiaNamedSelectedCore.lean",
+      "bytes": 17300,
+      "sha256": "7282295010f5d62a22a474c5c055998b3a80ceec091f1441309c51ca2a2039fc",
+      "git_blob": "8d459e297e0c54d769ad01fbe51a46190513daca",
+      "native_authority_selected": false,
+      "native_contract_selected": false
+    },
+    {
+      "path": "formal/selected/README.md",
+      "bytes": 6400,
+      "sha256": "b94d41ec8b922b086ba2bc3a1806d0cbcedb0ed50e5db0b8aba2da6497433713",
+      "git_blob": "2b790bf6b576e65c56dd67d726a9969daa5327b1",
+      "native_authority_selected": false,
+      "native_contract_selected": false
+    },
+    {
+      "path": "tools/hia_selected_named_binding.py",
+      "bytes": 11703,
+      "sha256": "2142001e4982730c195f5fbdf0041b2ee6485bd04d8f887d802bd6ea79be942f",
+      "git_blob": "cdf6ac3a7cd93729dc39a199b450aa798d3c84dd",
+      "native_authority_selected": false,
+      "native_contract_selected": false
+    },
+    {
+      "path": "tools/qualify_hia_selected_named_translation.py",
+      "bytes": 26754,
+      "sha256": "46483cae1ceaba24d116977b95a06b2fff2f396a573ce249e6d092b27fbcfe8f",
+      "git_blob": "b5e02441df0a051ee5b20f2fffb193574079af91",
+      "native_authority_selected": false,
+      "native_contract_selected": false
+    },
+    {
+      "path": "tests/test_hia_selected_named_translation.py",
+      "bytes": 8289,
+      "sha256": "8847ea63f3c97a953e3a07f23cd95f261c78d072412851f2943708a32575865d",
+      "git_blob": "7c47f8e8be8438e161f9b4f5e894516664b6cb89",
+      "native_authority_selected": false,
+      "native_contract_selected": false
+    },
+    {
+      "path": ".github/workflows/hia-formal.yml",
+      "bytes": 20440,
+      "sha256": "2b9e3c62da6d4c840dd7275a9f1d2f749c1a0369693a372726df1b247eac73d3",
+      "git_blob": "e1e9c56def25e2a8767e68e3ae07e2184c2eec1c",
+      "native_authority_selected": false,
+      "native_contract_selected": false
+    }
+  ],
+  "native_execution": false,
+  "contract_generator_execution": false,
+  "Lean_execution": false,
+  "product_workflow_created": false,
+  "publication_authorized": "static composition plus docs-only evidence reachability; no source ref",
+  "evidence": {
+    "selected_entries": {
+      "path": "CONTRACT_SELECTED_FILES.json",
+      "bytes": 366507,
+      "sha256": "1e4acd73387e7b8bac84d1f76a6a0333b4ba3bb167ee74f23929624f28f0b188",
+      "git_blob": "4cb58a0a47e85e8bbaa385a41c02e5f0ef65220d"
+    },
+    "composition": {
+      "path": "COMPOSITION.json",
+      "bytes": 26322,
+      "sha256": "b0f7afa5d050fc6efa9cbbdae4f98562744bcf927a66bf10418deb34b1ae4d2a",
+      "git_blob": "ae0261c7d2fc80bd7a8e46953c85ff1550665ffe"
+    }
+  },
+  "claims_not_made": [
+    "new cold replay",
+    "new native construct/export qualification",
+    "ordinary installation closure",
+    "formal-to-ISA or loaded-image proof",
+    "general Python/JSON parser correctness",
+    "native selection of newly added proof/helper files"
+  ]
+}
