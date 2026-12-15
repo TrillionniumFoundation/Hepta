@@ -1,8 +1,7 @@
 {
-  "schema": "hepta.architecture.audit.root-review.v2",
+  "schema": "hepta.architecture.audit.root-review.v3",
   "report": {
-    "path": "docs/audit/HEPTA_ARCHITECTURE_AUDIT_38B4_ZH.md",
-    "blob": "8d108cb330630485b7b4a0d901f14308aa9ae8c4"
+    "path": "docs/audit/HEPTA_ARCHITECTURE_AUDIT_38B4_ZH.md"
   },
   "source": {
     "commit": "cf0d361cd56e951b539e84e526e4256bb25cac78",
@@ -35,7 +34,7 @@
   "corrections": [
     "File counts are files, never byte sizes or a completion percentage.",
     "The original full-cold stage reports rc1 and 196766477110ns; its inner process owner timeout rc124 is a different layer.",
-    "The current source52 is activated, not a PASS; own61/11 remain pending.",
+    "The original source52 actually failed with 51 OK and one codec-stage ERROR; its entire original stderr and artifact RESULT were read back before the narrow repair.",
     "The complete ordinary CORE01 exit retains original1830+3 and five actual current suppliers; source52/61/11 are prerequisites only.",
     "Root read the exact installed-block original reason: possible cybersecurity risk; the extra fixture was not retried.",
     "No permanent Rust dependency is substituted for the requested HIA native goal.",
@@ -47,7 +46,7 @@
     "run": 49617478916,
     "attempt": 1,
     "job": 152803313557,
-    "state": "SOURCE_GATE_FAIL_ORIGINAL_ARTIFACT_READBACK_PENDING",
+    "state": "SOURCE_GATE_FAIL_ORIGINAL_ARTIFACT_READBACK_COMPLETE",
     "original_tests": 52,
     "skips_required": 0,
     "seconds": 180,
@@ -68,14 +67,36 @@
     "artifact_sha256": "10fa22b4c200eb7ab6b71997ea7e077f49dc2fce5ed5bb126980ad69a255250d",
     "stderr_bytes": 12282,
     "stderr_sha256": "46a20f383e50478dcfb943237ab427ad24f94c7fcad0cbad69f1f50781fda7d8",
-    "source": "complete original official job log",
-    "full_original_artifact_read": false
+    "source": "original full artifact RESULT and stderr, independent complete data readbacks",
+    "full_original_artifact_read": true,
+    "root_full_original_stderr_and_result_read": true,
+    "passing_tests": 51,
+    "errors": 1,
+    "failed_test": "tests.test_hia_cold_codec_loops.ColdCodecLoopScopeTests.test_other_actor_logic_and_all_original_decoder_tests_stay_equal",
+    "original_stderr_git_blob": "beb9da118722eb582c20835521a743b2e6a52927",
+    "original_result_git_blob": "23f83fa68e6516c4b014d84772fce9e65e27d997",
+    "native_local_readback_git_blob": "52d301fc23f36d22dfaef3b684ec2e0e60abb99a",
+    "cloud_data_readback_git_blob": "1256e06c8f053dd653b20d145e48e1ed40d0ebb6"
   },
   "executions_added_for_this_document": 0,
   "product_source_mutated_by_document": false,
   "whole_qualification_transferred": false,
-  "local_workspace_offline": true,
+  "local_workspace_offline": false,
   "cloud_path_available": true,
   "all_blockers_closed": false,
-  "prior_report_commit": "a44a0905cd6bc23e7839290cfd591565c823ec1e"
+  "prior_report_commit": "d474f6fe18909d30517e86ea1ab39acf1224cfa8",
+  "original_workspace_recovered": false,
+  "new_unqualified_input": {
+    "head": "c5ba1b963bc6c0b993c4b0ed79591526fa154d94",
+    "tree": "c15c2f8884d44074892c747485dc8fc753fa0937",
+    "parent": "cf0d361cd56e951b539e84e526e4256bb25cac78",
+    "files": 11342,
+    "bytes": 709247002,
+    "complete_tree_merkle_recomputed": true,
+    "delta_from_previous_input_one_test": true,
+    "package_template_unbound": true,
+    "old_generated_outputs_absent": true,
+    "normal_author_pending": true,
+    "source53_pending": true
+  }
 }
