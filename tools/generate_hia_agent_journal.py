@@ -26,7 +26,7 @@ SOURCE_PATH = 'examples/hia_bootstrap/agent_journal.hepta'
 PRIVATE_BYTES = 32768
 TOOLS = ('hia_describe', 'hia_artifact', 'hia_read', 'hia_context',
          'hia_inspect', 'hia_candidate', 'hia_verify', 'hia_emit',
-         'hia_evaluate', 'hia_adopt', 'hia_rollback', 'hia_resource_read')
+         'hia_evaluate', 'hia_adopt', 'hia_rollback', 'hia_slot_status', 'hia_resource_read')
 MAGIC = int.from_bytes(b'HIAJRN02', 'little')
 
 ENTRY = r'''
@@ -339,7 +339,7 @@ def dispatch(s:readbuf, o:mutbuf, w:mutbuf, stage:u64) -> u64:
         if phase != 3 and phase != 4:
             return 4294967293
         role = get(w, p + 16)
-        if role < 1 or role > 11:
+        if role < 1 or role > 12:
             return 4294967293
         put(w, p + 328, role)
         put(w, p + 8, 10)
@@ -506,11 +506,14 @@ def prepare(s:readbuf, o:mutbuf, w:mutbuf) -> u64:
         return refuse(w, 5)
     if code == 0:
         return refuse(w, 1)
-    if code == 12:
+    if code == 13:
         put(w, p + 8, 7)
         return instruction(w, 7)
     put(w, p + 32, choose(code == 10 or code == 11, 1, 0))
-    key = field(w, arguments, 3)
+    key_field = 3
+    if code == 12:
+        key_field = 9
+    key = field(w, arguments, key_field)
     if key != 18446744073709551615:
         record = 64 + key * 56
         if get(w, record) == 4:
@@ -912,7 +915,7 @@ def source_program():
         entry, recipes, catalog_program(),
         matcher('tool_code', TOOLS),
         matcher('field_code', ('tool', 'arguments', 'request_key', 'digest', 'status', 'state', 'error',
-                               'selfhost_execution_backend')),
+                               'selfhost_execution_backend', 'observation_id')),
         matcher('value_code', ('completed', 'rejected')),
         literal('key_prefix', b'{"key":'), literal('key_tool', b',"tool":'),
         literal('cost_prefix', b'{"error":'), literal('null_literal', b'null'),

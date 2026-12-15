@@ -1,16 +1,16 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68",
-  "document_sha256": "e6de4da096638b374fdd500db1a10304bbd1216a075dbf6cf7db39cc3d1e7084",
-  "generator_sha256": "fcc152b61c8413452f6d5329609db40b185df769bcc9c1bc54f0ec4382bc1c4a",
+  "catalog_sha256": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
+  "document_sha256": "e4b69e324454137024eff4395146e8e0c9cbc64189adab39bf85e3ea64788a47",
+  "generator_sha256": "a8a51428cadfdf5876aaf3f5af0a269c68df188c239ef572ee86a47442964aa3",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
     "status": "not_run"
   },
-  "tool_count": 11,
-  "schema_count": 22,
-  "check_count": 112,
+  "tool_count": 12,
+  "schema_count": 24,
+  "check_count": 138,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -99,6 +99,24 @@
     {
       "case": "hia_rollback.outputSchema.well_formed",
       "passed": true
+    },
+    {
+      "case": "hia_slot_status.inputSchema.well_formed",
+      "passed": true
+    },
+    {
+      "case": "hia_slot_status.outputSchema.well_formed",
+      "passed": true
+    },
+    {
+      "case": "hia_slot_status.positive_request",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_slot_status.reject_unknown_argument",
+      "passed": true,
+      "expected": "reject"
     },
     {
       "case": "hia_describe.positive_request",
@@ -546,6 +564,116 @@
     },
     {
       "case": "verify.retained_evidence_artifact_required",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.closed_input",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "slot_status.reject_caller_request_key",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.reject_caller_expected_current",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.reject_caller_host",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.reject_caller_native_helpers_manifest",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.reject_observation_id.''",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.reject_observation_id.None",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.reject_observation_id.False",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.reject_observation_id.'xxxxxxxxxxxxxxxxxxx",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.reject_observation_id.'contains space'",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.native_absent_snapshot",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "slot_status.reject_result.snapshot_is_adoption_authority.True",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.reject_result.in_flight_leases.False",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.reject_result.in_flight_leases.-1",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.reject_result.snapshot_replayed.0",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.delivery.new_observation.False",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "slot_status.delivery_requires_operation.new_observation.False",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.delivery.original_observation.False",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "slot_status.delivery_requires_operation.original_observation.False",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.delivery.original_observation.True",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "slot_status.delivery_requires_operation.original_observation.True",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "slot_status.no_new_from_worker_replay",
       "passed": true,
       "expected": "reject"
     }

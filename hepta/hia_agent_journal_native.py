@@ -47,7 +47,7 @@ COST_WRITE, JOURNAL_WRITE = 1, 2
 CONTEXT_NONE, CONTEXT_READ, CONTEXT_BUDGET, CONTEXT_CANDIDATE = range(4)
 TOOLS = ('hia_describe', 'hia_artifact', 'hia_read', 'hia_context', 'hia_inspect',
          'hia_candidate', 'hia_verify', 'hia_emit', 'hia_evaluate',
-         'hia_adopt', 'hia_rollback', 'hia_resource_read')
+         'hia_adopt', 'hia_rollback', 'hia_slot_status', 'hia_resource_read')
 _TOOL_EFFECTS = tuple(attrgetter('_' + name) for name in TOOLS[:-1])
 
 
@@ -390,7 +390,7 @@ class JournalSession:
                    11: {CONTINUE, REFUSE}, 12: {CONTINUE, REFUSE}}
         if (word(0) != MAGIC or code not in actions[stage] or word(48) != code
                 or word(8) not in {0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11}
-                or word(16) > 12 or word(24) > 1 or word(32) > 1 or word(40) > 1
+                or word(16) > 13 or word(24) > 1 or word(32) > 1 or word(40) > 1
                 or word(264) > 2 or word(272) != len(response) or word(280) != len(cost)
                 or word(288) > 3):
             raise RuntimeError('invalid native journal instruction')
@@ -792,6 +792,8 @@ def _run_native_journal(hosted, service, session, tool, arguments, started, requ
                         service._check_journal_replay_identity()
                         if replay.action == VERIFY_REPLAY:
                             service._replay_verification(cached, arguments)
+                        if tool == "hia_slot_status":
+                            return service._replay_slot_status(cached, arguments)
                         return cached
             finally:
                 finish_sql_cleanup()

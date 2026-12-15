@@ -18,11 +18,11 @@ ROOT = Path(__file__).resolve().parents[1]
 PROFILES = {
     "agent-extended-v1": (
         "generate_hia_agent_native_contract_extended.py",
-        "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29",
+        "4347678d9b2987a0f78556fa63d9a9f4a6a4440cbb3e73fb5305a29636bd93c9",
     ),
     "native-c703-v1": (
         "generate_hia_agent_native_contract_c703.py",
-        "5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68",
+        "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
     ),
 }
 

@@ -383,6 +383,32 @@ tool('hia_rollback',
           'active_artifact': ARTIFACT, 'rollback_receipt': ARTIFACT,
           'future_calls_only': {'const': True}, 'past_effects_reversed': {'const': False}}))
 
+tool('hia_slot_status',
+     'Observe an Agent artifact slot through the selected native slot ledger. '
+     'Supply a new observation_id for a new observation; retry the identical ID and '
+     'arguments to retrieve that original observation, including after a lost reply. '
+     'An unknown original operation is retained and never replaced automatically. '
+     'The result is a snapshot, never adoption authority: adopt/rollback still require '
+     'their original generation/epoch compare-and-swap and evidence. This is not '
+     'the controller installed-Worker release selector. No reference fallback is used.',
+     obj({'catalog_sha256': SHA, 'observation_id': IDENT, 'target_slot': IDENT}),
+     obj({'observation_id': IDENT, 'target_slot': IDENT, 'current': CURRENT,
+          'active_artifact': nullable(ARTIFACT), 'context': nullable(IDENT),
+          'in_flight_leases': {'type': 'integer', 'minimum': 0, 'maximum': 18446744073709551615},
+          'snapshot_is_adoption_authority': {'const': False},
+          'snapshot_replayed': {'type': 'boolean'},
+          'observation_delivery': enum('worker_observation', 'new_observation', 'original_observation'),
+          'observation_operation': nullable(OPERATION)},
+         oneOf=[
+             {'properties': {'observation_delivery': {'const': 'worker_observation'},
+                             'observation_operation': {'type': 'null'}}},
+             {'properties': {'observation_delivery': {'const': 'new_observation'},
+                             'snapshot_replayed': {'const': False},
+                             'observation_operation': OPERATION}},
+             {'properties': {'observation_delivery': {'const': 'original_observation'},
+                             'observation_operation': OPERATION}},
+         ]), readonly=True)
+
 catalog = {
     'schema': 'hepta.hia.agent-native-tool-catalog.v1',
     'status': 'implemented_candidate_contract',
@@ -431,6 +457,8 @@ profile = {'id': 'fixture:profile', 'sha256': 'b' * 64}
 context = {'id': 'fixture:context', 'sha256': 'c' * 64}
 cmn = {'catalog_sha256': 'd' * 64, 'context': context}
 samples = {
+    'hia_slot_status': {'catalog_sha256': 'd' * 64, 'observation_id': 'fixture:observation',
+                        'target_slot': 'fixture:slot'},
     'hia_describe': {'section': 'manifest'},
     'hia_artifact': {'catalog_sha256': 'd' * 64, 'request_key': 'fixture:request',
                      'artifact_profile': profile, 'source': {'kind': 'utf8', 'text': 'fixture only'}},
@@ -654,6 +682,47 @@ for key in ('assumptions_artifact', 'evidence_artifact'):
     bad = copy.deepcopy(scoped_response)
     bad['result']['checks'][0][key] = None
     validate_case('hia_verify', 'outputSchema', bad, False, 'verify.retained_' + key + '_required')
+
+# Slot-observation wire controls do not invoke a Worker or native ledger.
+slot_input = {'catalog_sha256': 'd' * 64, 'observation_id': 'fixture:observation',
+              'target_slot': 'fixture:slot'}
+validate_case('hia_slot_status', 'inputSchema', slot_input, True, 'slot_status.closed_input')
+for name, value in [('request_key', 'legacy-key'), ('expected_current', {'generation': '0', 'epoch': '0'}),
+                    ('host', 'caller-selected'), ('native_helpers_manifest', '/caller/path')]:
+    validate_case('hia_slot_status', 'inputSchema', {**slot_input, name: value}, False,
+                  'slot_status.reject_caller_' + name)
+for value in ['', None, False, 'x' * 193, 'contains space']:
+    validate_case('hia_slot_status', 'inputSchema', {**slot_input, 'observation_id': value}, False,
+                  'slot_status.reject_observation_id.' + repr(value)[:20])
+slot_response = {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'fixture:report',
+    'status': 'completed', 'result': {'observation_id': 'fixture:observation',
+        'target_slot': 'fixture:slot', 'current': {'generation': '0', 'epoch': '0'},
+        'active_artifact': None, 'context': None, 'in_flight_leases': 0,
+        'snapshot_is_adoption_authority': False, 'snapshot_replayed': False,
+        'observation_delivery': 'worker_observation', 'observation_operation': None}}
+validate_case('hia_slot_status', 'outputSchema', slot_response, True, 'slot_status.native_absent_snapshot')
+for field, value in [('snapshot_is_adoption_authority', True), ('in_flight_leases', False),
+                     ('in_flight_leases', -1), ('snapshot_replayed', 0)]:
+    changed_slot = copy.deepcopy(slot_response)
+    changed_slot['result'][field] = value
+    validate_case('hia_slot_status', 'outputSchema', changed_slot, False,
+                  'slot_status.reject_result.' + field + '.' + repr(value))
+slot_operation = {'host': 'worker', 'job_id': 'original-job', 'request_sha256': 'e' * 64,
+                  'report_artifact': None}
+for delivery, replayed in [('new_observation', False), ('original_observation', False),
+                           ('original_observation', True)]:
+    changed_slot = copy.deepcopy(slot_response)
+    changed_slot['result'].update(observation_delivery=delivery,
+        snapshot_replayed=replayed, observation_operation=slot_operation)
+    validate_case('hia_slot_status', 'outputSchema', changed_slot, True,
+                  'slot_status.delivery.' + delivery + '.' + str(replayed))
+    changed_slot['result']['observation_operation'] = None
+    validate_case('hia_slot_status', 'outputSchema', changed_slot, False,
+                  'slot_status.delivery_requires_operation.' + delivery + '.' + str(replayed))
+changed_slot = copy.deepcopy(slot_response)
+changed_slot['result'].update(observation_delivery='new_observation', snapshot_replayed=True,
+                              observation_operation=slot_operation)
+validate_case('hia_slot_status', 'outputSchema', changed_slot, False, 'slot_status.no_new_from_worker_replay')
 
 runtime_check = {'status': 'not_run'}
 if options.runtime_checkout is not None:

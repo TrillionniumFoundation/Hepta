@@ -502,3 +502,44 @@ MCP references: [tools](https://modelcontextprotocol.io/specification/2026-07-28
 and [resources](https://modelcontextprotocol.io/specification/2026-07-28/server/resources).
 Use the runtime's negotiated supported protocol rather than forcing a protocol
 upgrade as a side effect of adding this application contract.
+
+
+## Slot observation catalogue successor
+
+The catalogue successor adds `hia_slot_status` after the eleven existing tools.
+The exact old ecba and native-C703 5fa catalogues remain separate observation-only
+domains for already persisted Runtime owners. They do not admit this twelfth tool.
+The new tool is an Agent artifact-slot observation, not an installed-Worker release
+selection or a replacement for its administrative status protocol.
+
+Supply the current `catalog_sha256`, a nonempty `observation_id`, and `target_slot`.
+The Runtime durable owner is keyed by the tool and observation ID; the native Agent
+journal likewise uses that ID instead of `request_key`. Identical retries read the
+original owner and retained snapshot. A changed slot, catalogue, or profile with
+the same ID conflicts with its original request. A genuinely new observation uses
+a new ID. An UNKNOWN original request is preserved without a replacement launch;
+allocating another ID is not recovery of that original request.
+
+The native slot ledger's existing opcode 2 supplies generation, epoch, active
+artifact, context, and active-lease count. The public route requires that selected
+native ledger and refuses a reference fallback. Its coherent read uses the
+existing store transaction and retains normal journal/owner bookkeeping. It
+does not execute an artifact, adopt, roll back, release an Agent artifact lease,
+or retire its code. The enclosing Worker job retains its existing installed-release
+lease admission and terminal-consumer lifecycle.
+
+The response echoes `observation_id` and always sets
+`snapshot_is_adoption_authority` to false. A direct Worker report has
+`observation_delivery: worker_observation`; its `snapshot_replayed` field reports
+whether the Agent journal supplied an old snapshot. The Runtime authenticates the
+original request and native job before adding `observation_operation` and marking
+`new_observation` or `original_observation`. A new marker requires an actual native
+`reused: false` admission receipt and no Worker snapshot replay. Absence before
+admission, a timestamp, and eventual successful completion are insufficient.
+
+This is a point-in-time observation. Adopt and rollback still compare the supplied
+generation/epoch against current state through the unchanged conditional ledger
+operation and require their original evidence. A snapshot never grants adoption
+authority or extends a lease. New catalogue, schema, journal, and Worker images
+require normal generation and their own qualification before installation; an
+old catalogue's passed tests do not qualify this successor.

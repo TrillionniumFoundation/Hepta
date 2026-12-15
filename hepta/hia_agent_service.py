@@ -915,7 +915,8 @@ class HIAAgentService:
                 reject("E_HIA_TOOL", "unknown HIA tool")
             # A syntactically valid key is claimed even when later validation
             # rejects the request. Changed retry arguments cannot reuse it.
-            candidate_key = arguments.get("request_key") if type(arguments) is dict else None
+            key_field = "observation_id" if tool == "hia_slot_status" else "request_key"
+            candidate_key = arguments.get(key_field) if type(arguments) is dict else None
             if type(candidate_key) is str and 1 <= len(candidate_key) <= 192:
                 key = digest({"tool": tool, "key": candidate_key})
                 with self.store.transaction():
@@ -963,6 +964,8 @@ class HIAAgentService:
                                             or retained["output_kind"] != arguments["output_kind"]
                                             or retained["verification_receipts"] != arguments["verification_receipts"]):
                                         reject("E_HIA_RECEIPT_BINDING", "cached Typed build differs from the original request")
+                            if tool == "hia_slot_status":
+                                return self._replay_slot_status(cached, arguments)
                             return cached
                         reject("E_HIA_REQUEST_UNKNOWN", "original request has durable intent but no confirmed terminal result",
                                retry_action="observe_original")
@@ -4352,6 +4355,34 @@ class HIAAgentService:
         return {"target_slot": slot, "current": {"generation": row["generation"], "epoch": row["epoch"]},
                 "active_artifact": decode_data(version["artifact"]), "context": row["context_id"],
                 "in_flight_leases": count, "snapshot_is_adoption_authority": False}
+
+    def _hia_slot_status(self, args):
+        # This new public route has no Python/reference slot fallback. The
+        # existing native snapshot uses ledger opcode 2; adoption remains opcode 3.
+        if self._slot_ledger is None:
+            reject("E_HIA_NATIVE_SLOT_LEDGER_REQUIRED", "slot observation requires the selected native slot ledger",
+                   retry_action="choose_supported_profile")
+        with self.store.transaction():
+            snapshot = self.inspect_slot(args["target_slot"])
+        return {**snapshot, "observation_id": args["observation_id"],
+                "snapshot_replayed": False, "observation_delivery": "worker_observation",
+                "observation_operation": None}
+
+    def _replay_slot_status(self, cached, arguments):
+        # The persisted original response remains unchanged. Only this decoded
+        # delivery copy records that no fresh snapshot was taken for this retry.
+        if cached.get("status") == "completed":
+            result = cached["result"]
+            if (result.get("observation_id") != arguments.get("observation_id")
+                    or result.get("target_slot") != arguments.get("target_slot")
+                    or result.get("snapshot_is_adoption_authority") is not False
+                    or result.get("snapshot_replayed") is not False
+                    or result.get("observation_delivery") != "worker_observation"
+                    or result.get("observation_operation") is not None):
+                reject("E_HIA_RECEIPT_BINDING", "retained slot observation differs from its original request")
+            result["snapshot_replayed"] = True
+            self._validate_tool_response("hia_slot_status", cached)
+        return cached
 
     def inspect_slot(self, target_slot):
         from .hia_native_helpers import check_installed_contract_selection
