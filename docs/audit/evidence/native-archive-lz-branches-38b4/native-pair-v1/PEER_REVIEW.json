@@ -1,0 +1,150 @@
+{
+  "schema": "hepta.audit.runtime-peer.archive-only-component.v1",
+  "status": "SOURCE_REVIEW_GO_FOR_ONE_FINITE_COMPONENT",
+  "repository": "TrillionniumFoundation/Hepta",
+  "observed_scope": "Read-only review of the complete 37,425-byte observer, 19,260-byte two-file diff, 7,747-byte plan and both workflows; stdlib AST and byte comparisons only.",
+  "product_executed": false,
+  "project_imported": false,
+  "native_component_executed": false,
+  "exact_source_checks": {
+    "candidate_observer": {
+      "bytes": 37425,
+      "git_blob": "36be445d9f96efef996dde60832a60cc20ae9808",
+      "sha256": "dae8995827b4bb34f0f9188af398a69afff1f0a490fcf19eda0615ee6d3aa787"
+    },
+    "changed_functions": [
+      "durable_begin",
+      "component",
+      "observe"
+    ],
+    "complete_diff": {
+      "bytes": 19260,
+      "git_blob": "2e7b3d2520cd2eef2435ecc62b852ec4f134c5a0",
+      "sha256": "4b4b3942d810e7f6507ef3f76091e87dc49ebfed105d110e8072e527c1b30f90"
+    },
+    "complete_diff_rebuilt_exactly": true,
+    "component_nested_all_byte_identical": [
+      "component.save",
+      "component.publish",
+      "component.remaining",
+      "component.CapturedSeeds",
+      "component.CapturedSeeds.invoke",
+      "component.call_native",
+      "component.run_driver",
+      "component.run_archive",
+      "component.source",
+      "component.native_packer"
+    ],
+    "functions_total": 31,
+    "oracle": {
+      "bytes": 2120,
+      "git_blob": "e9a68f132518a700b7646d5ee4c63b73f212bcf2",
+      "sha256": "8a787f5049d6931a27351d4effcdd395af1e38d94f975f176fbeae8f6465c6b5"
+    },
+    "original_observer": {
+      "bytes": 35358,
+      "git_blob": "2ead29e2beb9a5e34a94ecf8fa75d5383f9f3073",
+      "sha256": "b1a9b361b4722ff73a8bc72107994a47887fe195cd8df211c74f5b424b7554cf"
+    },
+    "owner_finally_main_tail": {
+      "bytes": 3113,
+      "git_blob": "c7747e06b8418e06f154c781f3c030afbed438bb",
+      "sha256": "afb76de4f0b0ffec747c9fd212d4e7ede82676ffad0d5d6bf2c714fcf3b58251"
+    },
+    "plans": {
+      "bytes": 1266,
+      "git_blob": "f3780befc37eab38e05e8cedd830644094250281",
+      "sha256": "5cbc8c4594976818b05808aa26292ad80b1d1ffacde7a3804ecf4a21ab6cc65a"
+    },
+    "product_executed": false,
+    "scope": "stdlib AST and byte comparisons only; no import, native, VM, compiler, or project test",
+    "status": "STATIC_EXACT_SOURCE_COMPARISONS_PASS",
+    "unchanged_functions": [
+      "persist",
+      "persist_small",
+      "durable_check",
+      "require",
+      "pin",
+      "wire",
+      "write",
+      "identity",
+      "read",
+      "git",
+      "snapshot",
+      "check_fd",
+      "sealed",
+      "load_decoder",
+      "fingerprint",
+      "decode_journal",
+      "plans",
+      "expected_journal",
+      "component.save",
+      "component.publish",
+      "component.remaining",
+      "component.CapturedSeeds",
+      "component.CapturedSeeds.invoke",
+      "component.call_native",
+      "component.run_driver",
+      "component.run_archive",
+      "component.source",
+      "component.native_packer"
+    ],
+    "workflow_after": {
+      "bytes": 6121,
+      "git_blob": "02d522180e592668f6d69423c95f0132585482e4",
+      "sha256": "9d5a565b881cf4709eb091efde36ceae261ba21505735331a9434c95e0e2a44b"
+    },
+    "workflow_before": {
+      "bytes": 5974,
+      "git_blob": "fa2c7bc59cf59347ebc22791e64d80b9662a0844",
+      "sha256": "17729bb009c06f9cabac6a11a90ea9a38d8ef1a0a9a89c2efd71501b2041df40"
+    }
+  },
+  "inputs": {
+    "baseline_head": "aa91273099b1b7e4b358d7e4e19bb2b3263753d3",
+    "baseline_tree": "4631ffb3b1c0f1459361e0c22c1bf33d5c4dc94b",
+    "candidate_generation_head": "307db4c5cc79d931f86914a502f2dde0895095b8",
+    "candidate_evidence_commit": "50703155fb5593e5d402b62092489cd6e5bab40e",
+    "candidate_hia": {
+      "bytes": 217398,
+      "git_blob": "e1fbdc0ed0fbbfc8cc7faf328194330401ed7467",
+      "sha256": "76b01a2c076733d744b50118b3d2812ad72ad05215f312537bb21615447b8ac8"
+    }
+  },
+  "findings": [
+    {
+      "boundary": "Construction and lane selection",
+      "conclusion": "The source change constructs one original driver and two archive policies. The driver must exactly equal the actual aa912 bootstrap image. Every lane invokes that unchanged driver freshly, and its corresponding old/new archive. The original four seed roots, SHA composition, packer sources and compile profiles remain selected."
+    },
+    {
+      "boundary": "Exact physical comparison is valid for these plans",
+      "conclusion": "The complete unchanged finite Plan/oracle functions contain import, literal, slice, concat, compare, word, length, drop, publish and SHA operations; they do not contain process/time operations. Their success journals and HIAQOK01 receipts do not serialize PID, path, file descriptors or the request deadline. HIAQAS01 likewise contains counts and content hashes. Those complete objects may therefore be compared byte for byte. Owner/call metadata is correctly excluded from byte equality."
+    },
+    {
+      "boundary": "Acceptance checks",
+      "conclusion": "Both lanes still compare the whole decoded journal to the independent oracle and every publication to expected bytes. Added lane equalities cover the complete physical journals, 64-byte driver receipts, archives, 128-byte archive receipts, all member maps and all physical/logical chunk counters. Both changed-journal checks retain exit 74 with empty stdout and empty archive. Original archive member inventory, hashes, name padding and final file/directory modes remain checked."
+    },
+    {
+      "boundary": "Owner and source identity",
+      "conclusion": "The same complete 11,239-file/704,286,500-byte physical source snapshots bracket execution. All nested call/driver/archive wrappers are byte-identical. The shared owner deadline remains 180 seconds plus 3 seconds cleanup, each compile retains the 30-second ceiling, and each child uses remaining owner time. Successful owner status, return codes, complete cleanup and observed ECHILD remain required."
+    },
+    {
+      "boundary": "Durable evidence",
+      "conclusion": "Per-call source inputs, compiler executables, stdout/stderr, physical journals and archives still enter content-addressed gzip objects with full decompression/readback. The owner and final report are copied after run_owned returns. This does not guarantee owner original survival if the executor vanishes before that copy. The workflow always uploads the retained directory, including hidden files."
+    },
+    {
+      "boundary": "Timing scope",
+      "conclusion": "Old/new run on the same new runner and opposite orders for the two unchanged plans. The new archive ratio records one finite pair; no statistical, whole-cold, installed Worker or Runtime-pair qualification is claimed. Driver timing has no optimization attribution because the driver is unchanged."
+    }
+  ],
+  "definite_blockers_found": [],
+  "execution_required": [
+    "Actual old/new native compilation and the ten original consumer/refusal controls have not been performed by this peer.",
+    "The new component must produce its own complete originals; prior component success is provenance only."
+  ],
+  "local_metadata_correction": {
+    "description": "The first read-only comparison report used a literal backslash-zero in its Git-hash helper. SHA-256 and exact byte/AST comparisons were unaffected. The helper was corrected to bytes([0]); all published pins now equal the public blobs. The original malformed metadata report remains local. No project code or native program was executed in either comparison.",
+    "original_path": "/tmp/runtime-archive-ab-peer-r39/ORIGINAL-METADATA-ESCAPING-ERROR.json"
+  },
+  "independent_review_does_not_authorize_additional_runs": true
+}
