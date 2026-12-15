@@ -562,5 +562,53 @@ class CurrentCompositionOrdinaryBindingSourceTests(unittest.TestCase):
 
 
 
+    def test_complete_frozen_comparison_projects_changed_extra_inputs_before_original_reader(self):
+        import base64
+        from types import FunctionType
+        binding, views = self.modules()
+        raw = (ROOT / (views.GENERATION.replace(".", "/") + ".py")).read_bytes()
+        node = views._definition((ROOT / views.SELF).read_bytes(), "build_generation", "_Views")
+        assignment = next(item for item in node.body if isinstance(item, ast.Assign)
+                          and any(isinstance(target, ast.Name) and target.id == "edits"
+                                  for target in item.targets))
+        edits = tuple(tuple(ast.literal_eval(value) for value in row.elts)
+                      for row in assignment.value.elts)
+        selected = views.selected_source(raw, edits)
+        programs = binding._code_index(compile(selected, "<complete-current1913-source-generation>",
+                                              "exec", dont_inherit=True))
+        code = programs["capture_source_generation.<locals>.comparison_read"][0]
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            (root / "extra").write_bytes(b"actual-current")
+            (root / "original-six").write_bytes(b"actual-six")
+            capture = binding.Capture(root, {"extra": binding.pin(b"actual-current"),
+                "original-six": binding.pin(b"actual-six")}, {})
+            owner = object.__new__(binding.Session)
+            owner.capture = capture
+            owner.binding = {"source": {"native_files": {}, "host_inputs": {
+                "extra": binding.pin(b"actual-current"), "original-six": binding.pin(b"actual-six")}},
+                "relations": {"extra": {"before": binding.pin(b"frozen-before"),
+                    "after": binding.pin(b"actual-current"),
+                    "before_base64": base64.b64encode(b"frozen-before").decode(),
+                    "edits": [{"offset": 0, "old_base64": base64.b64encode(b"frozen-before").decode(),
+                               "new_base64": base64.b64encode(b"actual-current").decode()}]}}}
+            captures = {}
+            previous = {"original-six": b"complete-original-six-predecessor"}
+            cell = lambda value: (lambda: value).__closure__[0]
+            values = {"captures": captures, "previous": previous, "read": capture.read}
+            function = FunctionType(code, {"require": binding.require,
+                "_current1913_comparison_predecessor": owner.predecessor}, "comparison_read", None,
+                tuple(cell(values[name]) for name in code.co_freevars))
+            self.assertEqual(function("extra"), b"frozen-before")
+            self.assertEqual(function("original-six"), b"complete-original-six-predecessor")
+            self.assertEqual(captures, {"extra": b"actual-current", "original-six": b"actual-six"})
+            self.assertEqual(capture.rows[root / "extra"][0], b"actual-current")
+            self.assertEqual(capture.read("extra"), b"actual-current")
+            capture.verify()
+            owner.binding["relations"]["extra"]["after"] = binding.pin(b"other")
+            with self.assertRaises(binding.BindingRefused):
+                function("extra")
+
+
 if __name__ == "__main__":
     unittest.main()

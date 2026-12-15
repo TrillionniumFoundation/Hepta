@@ -347,6 +347,8 @@ class _Views:
         edits = (
             ("return author.retained.source_predecessors(read)",
              "return author.retained.source_predecessors(_current1913_named(read).read)"),
+            ("        return previous.get(name, value)",
+             "        return previous[name] if name in previous else _current1913_comparison_predecessor(name, value)"),
             ("                require(domains[field][name] == frozen[field][name],\n"
              "                        \"an unregistered frozen input changed: \" + name)",
              "                _current1913_frozen(read, field, name, frozen[field][name])"),
@@ -356,6 +358,7 @@ class _Views:
              '"source_profile": "native-current-composition-1913-v1",'))
         namespace = _private(module, raw, edits=edits, overrides={
             "_current1913_named": self.named, "_current1913_frozen": self.frozen_input,
+            "_current1913_comparison_predecessor": self.owner.predecessor,
             "project": self.source_project, "unified_native_source_map": self.native_map},
             rebuild=("_SourceAuthorMemo", "_SourceAuthorScope"))
         self.generation_view = self.retain(GENERATION, namespace)
