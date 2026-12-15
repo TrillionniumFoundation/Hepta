@@ -162,13 +162,14 @@ theorem selected_certificate_checked :
 
 theorem selected_register_well_formed :
     WellFormed (registerProgram selectedCertificate) 2 := by
-  decide
+  simp [HiaSelectedCore.WellFormed, HiaSelectedCore.ValidCode,
+    HiaSelectedCore.ValidOperation, registerProgram, selectedCertificate]
 
 theorem selected_register_correct (x y : Word) :
     execute (registerProgram selectedCertificate) [x, y] =
       some (specification x y) := by
   simp [registerProgram, selectedCertificate, execute, run, executeOne,
-    evaluate, read, specification, BitVec.add_sub_cancel]
+    evaluate, HiaSelectedCore.read, specification, BitVec.add_sub_cancel]
 
 theorem selected_ssa_correct (x y : Word) :
     executeSsa selectedSsa [x, y] = some (specification x y) := by
@@ -254,6 +255,6 @@ theorem wrong_return_register_still_meets_specification (x y : Word) :
     execute (registerProgram wrongReturnRegister) [x, y] =
       some (specification x y) := by
   simp [wrongReturnRegister, registerProgram, selectedCertificate, execute,
-    run, executeOne, evaluate, read, specification]
+    run, executeOne, evaluate, HiaSelectedCore.read, specification]
 
 end HiaSelectedSsaReflection

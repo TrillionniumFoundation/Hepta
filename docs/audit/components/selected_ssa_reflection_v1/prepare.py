@@ -117,9 +117,9 @@ PINS = json.loads(r'''{
     }
   ],
   "fragment": {
-    "bytes": 9922,
-    "sha256": "901d7c292f61e51c9869506a15791f9665fc77f03a9eaebea2b108275a7ef17f",
-    "git_blob": "a93b0fdbb64892aecb6ad6e381743188853eeb08"
+    "bytes": 10082,
+    "sha256": "715dc98923b712cd4c7f4c9967532aa4212859186dd2982c168b3bf47606b6b9",
+    "git_blob": "e4fd1a4db19c3c261107a0d60c558a1b48383c0a"
   },
   "positive_theorems": [
     "HiaSelectedCore.run_append",
