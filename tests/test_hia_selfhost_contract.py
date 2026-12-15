@@ -1,20 +1,205 @@
 """Adversarial source identity and clean export checks for Selfhost-Core."""
 from __future__ import annotations
 
+from collections import Counter
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 from pathlib import Path
 import platform
 import shutil
 import tempfile
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from tools.hia_selfhost_contract import (CONTRACT_PATH, PROFILE, ROOT,
                                        validate_contract)
 from tools.replay_hia_selfhost_cold import cold_replay
 
 
+@contextmanager
+def _snapshot_source_fixture():
+    """Real small source files; no executable fixture or native admission."""
+    from tools import hia_selfhost_contract as contract
+    with tempfile.TemporaryDirectory(prefix="hia-source-snapshot-") as temporary:
+        root = Path(temporary)
+        for name in ("hepta", "tools", "docs"):
+            (root / name).mkdir()
+        (root / "hepta/seed.py").write_bytes(b"VALUE = 1\n")
+        (root / "tools/helper.py").write_bytes(b"VALUE = 2\n")
+        with patch.object(contract, "SOURCE_FILES", ("tools/helper.py",)):
+            # Raw contract whitespace is deliberately distinct from the
+            # generator's default. Its exact bytes must bind the snapshot.
+            raw = json.dumps(contract.support_contract(root), sort_keys=True).encode() + b"\r\n"
+            (root / CONTRACT_PATH).write_bytes(raw)
+            yield contract, root, raw
+
+
 class SelfhostContractTests(unittest.TestCase):
+    def test_validated_snapshot_reads_actual_members_once_and_binds_original_contract_bytes(self):
+        from tools.hia_selfhost_contract import validated_snapshot
+        expected = validate_contract()
+        raw_contract = (ROOT / CONTRACT_PATH).read_bytes()
+        reads = Counter()
+        original = Path.read_bytes
+
+        def observed(path):
+            data = original(path)
+            reads[path.relative_to(ROOT).as_posix()] += 1
+            return data
+
+        with patch.object(Path, "read_bytes", observed):
+            declared, snapshot = validated_snapshot()
+        self.assertEqual(declared, expected)
+        self.assertEqual(snapshot, {**expected["source_identity"]["files"],
+                                    CONTRACT_PATH: sha256(raw_contract).hexdigest()})
+        self.assertEqual(reads, Counter({name: 1 for name in snapshot}))
+
+    def test_validated_snapshot_refuses_actual_inventory_and_support_changes(self):
+        with _snapshot_source_fixture() as (contract, root, raw):
+            declared, before = contract.validated_snapshot(root)
+            self.assertEqual(declared, contract.validate_contract(root))
+            self.assertEqual(before[CONTRACT_PATH], sha256(raw).hexdigest())
+            self.assertNotEqual(raw, (json.dumps(declared, indent=2, sort_keys=True) + "\n").encode())
+            for case in ("missing", "added_package_source", "changed_source", "support_metadata"):
+                helper, added = root / "tools/helper.py", root / "hepta/added.py"
+                if case == "missing":
+                    helper.unlink()
+                elif case == "added_package_source":
+                    added.write_bytes(b"VALUE = 3\n")
+                elif case == "changed_source":
+                    helper.write_bytes(b"VALUE = 99\n")
+                else:
+                    changed = json.loads(raw)
+                    changed["limits"]["functions"] += 1
+                    (root / CONTRACT_PATH).write_text(json.dumps(changed))
+                expected_error = FileNotFoundError if case == "missing" else ValueError
+                for reader in (contract.validate_contract, contract.validated_snapshot):
+                    with self.subTest(case=case, reader=reader.__name__), self.assertRaises(expected_error):
+                        reader(root)
+                helper.write_bytes(b"VALUE = 2\n")
+                if added.exists():
+                    added.unlink()
+                (root / CONTRACT_PATH).write_bytes(raw)
+
+    def test_validated_snapshot_does_not_reuse_returned_values_across_boundaries(self):
+        with _snapshot_source_fixture() as (contract, root, raw):
+            declared, before = contract.validated_snapshot(root)
+            before["hepta/seed.py"] = "changed returned map"
+            declared["source_identity"]["files"]["hepta/seed.py"] = "changed returned declaration"
+            fresh, after = contract.validated_snapshot(root)
+            self.assertEqual(after["hepta/seed.py"], sha256((root / "hepta/seed.py").read_bytes()).hexdigest())
+            self.assertEqual(fresh["source_identity"]["files"]["hepta/seed.py"], after["hepta/seed.py"])
+            (root / "hepta/seed.py").write_bytes(b"VALUE = 7\n")
+            with self.assertRaisesRegex(ValueError, "source closure"):
+                contract.validated_snapshot(root)
+            with self.assertRaises(TypeError):
+                contract.validated_snapshot(root, source_manifest=after)
+
+    def test_reference_producer_keeps_distinct_actual_before_and_after_observations(self):
+        from tools import hia_selfhost_references as references
+        with _snapshot_source_fixture() as (contract, root, raw):
+            captures = []
+
+            def capture():
+                observed = contract.validated_snapshot(root)
+                captures.append(observed[1])
+                return observed
+
+            # The reference builder is a data-only stub. Actual contract/source
+            # readers and the production producer's before/after checks run.
+            builder = SimpleNamespace(independent_resource_reference=lambda: {"cases": []})
+            with patch.object(references, "validated_snapshot", capture), \
+                    patch.object(references.importlib, "import_module", return_value=builder):
+                report = references.produce("resource")
+                self.assertEqual(len(captures), 2)
+                self.assertIsNot(captures[0], captures[1])
+                self.assertEqual(captures[0], captures[1])
+                self.assertEqual(report["source_manifest_sha256"], references.digest(captures[0]))
+
+                def change_source_and_contract():
+                    (root / "hepta/seed.py").write_bytes(b"VALUE = 8\n")
+                    (root / CONTRACT_PATH).write_text(json.dumps(contract.support_contract(root)))
+                    return {"cases": []}
+
+                captures.clear()
+                builder.independent_resource_reference = change_source_and_contract
+                with self.assertRaisesRegex(ValueError, "source changed during execution"):
+                    references.produce("resource")
+                self.assertEqual(len(captures), 2)
+                self.assertNotEqual(captures[0], captures[1])
+
+    def test_reference_parent_still_checks_actual_sources_after_all_workers(self):
+        from tools import hia_selfhost_references as references
+        from tools.qualify_hia_selfhost import PHASE_REFERENCE_FILES
+        with _snapshot_source_fixture() as (contract, root, raw):
+            _, before = contract.validated_snapshot(root)
+            output = root / "references"
+            output.mkdir()
+            scans = []
+
+            def final_snapshot():
+                observed = {**contract.file_digests(root),
+                            CONTRACT_PATH: sha256((root / CONTRACT_PATH).read_bytes()).hexdigest()}
+                scans.append(observed)
+                return observed
+
+            def source_only_worker(directory, family, identity):
+                if family == "resource":
+                    (root / "hepta/seed.py").write_bytes(b"VALUE = 9\n")
+                return family, {"cases": []}, {"family": family}
+
+            # Scheduling remains real; only worker invocation is replaced by
+            # a data-only stub. The parent must refuse before publishing files.
+            with patch.object(references, "_run", source_only_worker), \
+                    patch.object(references, "snapshot", final_snapshot):
+                with self.assertRaisesRegex(ValueError, "source manifest changed before B0"):
+                    references.build_references(output, before, PHASE_REFERENCE_FILES, 2)
+            self.assertEqual(len(scans), 1)
+            self.assertNotEqual(scans[0], before)
+            self.assertEqual(list(output.iterdir()), [])
+
+    def test_phase_keeps_independent_actual_final_source_scan(self):
+        from tools import qualify_hia_selfhost as qualification
+        from tools import hia_selfhost_resources as resources
+        with _snapshot_source_fixture() as (contract, root, raw):
+            _, before = contract.validated_snapshot(root)
+            directory = root / "phase"
+            directory.mkdir()
+            inputs = {}
+            for name in ("native_observer", "compiler", "source", "sample", "modified_source", "reference"):
+                data = b"{}" if name == "reference" else b"source-only data; no machine code"
+                path = directory / name
+                path.write_bytes(data)
+                inputs[name] = {"path": str(path), "sha256": sha256(data).hexdigest()}
+            request = directory / "request.json"
+            request.write_text(json.dumps({"schema": "hepta.hia.selfhost-phase-request.v1",
+                "family": "resource", "compiler_label": "original", "directory": str(directory),
+                "inputs": inputs, "source_manifest_sha256": qualification._phase_manifest_digest(before)}))
+            scans = []
+
+            def final_snapshot():
+                observed = {**contract.file_digests(root),
+                            CONTRACT_PATH: sha256((root / CONTRACT_PATH).read_bytes()).hexdigest()}
+                scans.append(observed)
+                return observed
+
+            def source_only_phase(*arguments):
+                (root / "hepta/seed.py").write_bytes(b"VALUE = 10\n")
+                return []
+
+            # This exercises the phase's source boundary only. No observer or
+            # compiler bytes are loaded, emitted, interpreted or executed.
+            with patch.object(qualification, "validated_snapshot", lambda: contract.validated_snapshot(root)), \
+                    patch.object(qualification, "source_manifest", final_snapshot), \
+                    patch.object(qualification, "NATIVE_OBSERVER", None), \
+                    patch.object(resources, "qualify_resources", source_only_phase):
+                with self.assertRaisesRegex(ValueError, "qualification phase source changed"):
+                    qualification.qualification_phase(request)
+            self.assertEqual(len(scans), 1)
+            self.assertNotEqual(scans[0], before)
+
     def test_hosted_agent_discovery_resources_are_in_actual_source_identity(self):
         from hepta.hia_agent_contract import DISCOVERY_FILES
         declared = validate_contract()["source_identity"]["files"]

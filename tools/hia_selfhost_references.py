@@ -20,7 +20,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 if __package__ in {None, ""}:
     sys.path.insert(0, str(ROOT))
-from tools.hia_selfhost_contract import CONTRACT_PATH, file_digests, validate_contract
+from tools.hia_selfhost_contract import CONTRACT_PATH, file_digests, validated_snapshot
 
 BUILDERS = {
     "exports": ("tools.qualify_hia_selfhost_exports", "independent_reference"),
@@ -103,16 +103,16 @@ def produce(family, profile=CLASSIC):
     schema = profile_schema(profile)
     if family not in BUILDERS:
         raise ValueError("unknown independent reference family")
-    validate_contract()
-    identity = digest(snapshot())
+    _, before = validated_snapshot()
+    identity = digest(before)
     started = time.monotonic_ns()
     module, symbol = (("tools.hia_selfhost_keyword_names", "independent_reference")
                       if profile == KEYWORD_MODULES and family == "names" else BUILDERS[family])
     builder = getattr(importlib.import_module(module), symbol)
     reference = (builder((ROOT / "examples/hia_bootstrap/bytesum.hepta").read_bytes())
                  if family == "core" else builder())
-    validate_contract()
-    if digest(snapshot()) != identity:
+    _, after = validated_snapshot()
+    if digest(after) != identity:
         raise ValueError("independent reference source changed during execution")
     report = {"schema": schema, "family": family, "before_B0": True,
               "source_manifest_sha256": identity, "reference_sha256": digest(reference),

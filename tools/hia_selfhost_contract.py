@@ -2297,11 +2297,29 @@ def support_contract(root=ROOT):
     }
 
 
-def validate_contract(root=ROOT):
+def _validated_contract_capture(root):
     root = Path(root)
-    path = root / CONTRACT_PATH
-    declared = json.loads(path.read_text())
+    raw = (root / CONTRACT_PATH).read_bytes()
+    declared = json.loads(raw.decode("utf-8"))
     expected = support_contract(root)
     if declared != expected:
         raise ValueError("Selfhost-Core support contract differs from the current source closure")
-    return declared
+    return declared, expected, raw
+
+
+def validate_contract(root=ROOT):
+    return _validated_contract_capture(root)[0]
+
+
+def validated_snapshot(root=ROOT):
+    """Validate and bind one actual source observation without a second scan.
+
+    The manifest uses the freshly read actual files, never a caller-supplied
+    map or cached declaration. Its contract hash binds the same raw bytes
+    which were parsed and compared with the complete generated contract.
+    Callers must capture before and after independently. Like file_digests,
+    this is a checked file inventory, not an atomic filesystem snapshot.
+    """
+    declared, expected, raw = _validated_contract_capture(root)
+    return declared, {**expected["source_identity"]["files"],
+                      CONTRACT_PATH: sha256(raw).hexdigest()}
