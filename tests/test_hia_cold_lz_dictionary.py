@@ -24,7 +24,7 @@ class ColdLzDictionaryTests(unittest.TestCase):
 
     def test_only_pack_lz_changes_and_its_remaining_ast_is_exact(self):
         before = functions(driver.policy_source(codec_lz_dictionary=False))
-        after = functions(driver.policy_source(codec_lz_dictionary=True))
+        after = functions(driver.policy_source(codec_lz_dictionary=True, small_records=False))
         self.assertEqual(before.keys(), after.keys())
         self.assertEqual({name for name in before
                           if ast.dump(before[name]) != ast.dump(after[name])}, {'pack_lz'})

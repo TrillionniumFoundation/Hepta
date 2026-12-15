@@ -104,7 +104,7 @@ class ColdJournalRawBypassTests(unittest.TestCase):
         for memo in (False, True):
             with self.subTest(digest_memo=memo):
                 old = functions(driver.policy_source(digest_memo=memo, raw_index_bypass=False))
-                new = functions(driver.policy_source(digest_memo=memo, raw_index_bypass=True))
+                new = functions(driver.policy_source(digest_memo=memo, raw_index_bypass=True, small_records=False))
                 self.assertEqual(new.keys() - old.keys(), {'raw_index_enabled'})
                 self.assertFalse(old.keys() - new.keys())
                 self.assertEqual({name for name in old if ast.dump(old[name]) != ast.dump(new[name])},

@@ -1142,7 +1142,7 @@ def with_raw_index_bypass(source):
 
 
 def policy_source(*, word=True, digest_memo=True, raw_index_bypass=None, codec_word_reductions=None,
-                  codec_lz_dictionary=None):
+                  codec_lz_dictionary=None, small_records=None):
     if type(digest_memo) is not bool:
         raise ValueError("digest_memo must be an explicit boolean")
     # Retained frame/word controls select their complete historical author
@@ -1163,6 +1163,16 @@ def policy_source(*, word=True, digest_memo=True, raw_index_bypass=None, codec_w
         codec_lz_dictionary = codec_word_reductions
     if type(codec_lz_dictionary) is not bool:
         raise ValueError("codec_lz_dictionary must be an explicit boolean")
+    # This final private layer requires the complete current word profile.
+    # Disabling an earlier layer retains its historical author.
+    complete_small_record_profile = all((word, digest_memo, raw_index_bypass,
+                                         codec_word_reductions, codec_lz_dictionary))
+    if small_records is None:
+        small_records = complete_small_record_profile
+    if type(small_records) is not bool:
+        raise ValueError('small_records must be an explicit boolean')
+    if small_records and not complete_small_record_profile:
+        raise ValueError('small records require the complete current word profile')
     from tools.hia_cold_chunk_digest_memo import add_digest_memo
     body = add_digest_memo(SOURCE) if digest_memo else SOURCE
     if raw_index_bypass:
@@ -1206,7 +1216,11 @@ def policy_source(*, word=True, digest_memo=True, raw_index_bypass=None, codec_w
     text = specialize(ast.unparse(ast.fix_missing_locations(InlineWordReads().visit(tree))),
                       packing=True, word_reductions=codec_word_reductions,
                       lz_dictionary=codec_lz_dictionary)
-    return guarded_driver_frame(text) if word else text
+    text = guarded_driver_frame(text) if word else text
+    if small_records:
+        from tools.hia_cold_small_record_coalescing import coalesce_small_records
+        text = coalesce_small_records(text)
+    return text
 
 
 def template():
