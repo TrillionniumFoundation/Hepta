@@ -609,6 +609,106 @@ class CurrentCompositionOrdinaryBindingSourceTests(unittest.TestCase):
             with self.assertRaises(binding.BindingRefused):
                 function("extra")
 
+        # Exercise the unchanged production Registry and Graph on all five
+        # real current HIA buffers. This is a data-only source publication
+        # graph: no compiler or native image may run. The preimages below are
+        # explicitly synthetic comparison fixtures, not historical receipts.
+        import gzip
+        import struct
+        import time
+        names = tuple("examples/hia_bootstrap/" + name + ".hepta" for name in (
+            "composite_types", "core_admission", "core_nominal_report_json",
+            "json_canonical", "nominal_json"))
+        actual = {name: (ROOT / name).read_bytes() for name in names}
+        self.assertEqual(tuple(sha256(actual[name]).hexdigest() for name in names), (
+            "15babf63d418fd238bcb333ba1379a026d72a1258390677a39aed7c6f8f049b2",
+            "f04bd06d91ec335044393f9ca0e15ca4a22d3034ebaa21dde4fcc087d71cfecc",
+            "da58563ba07f4df3be75e76ea1f6332b4a60503482d9f5457c208070826e1f90",
+            "a04967ccb25f17dc90c65b14acf7a9a5d4af812c15375404fe5fb761c271b092",
+            "1b480aee30878cbb270a7902198a0e4b3778de50ebb53aa52bbd5013d6b50b42"))
+        declared = json.loads((ROOT / "docs/HIA_SELFHOST_CORE_SUPPORT.json").read_bytes())
+        self.assertTrue(all(declared["files"][name] == sha256(raw).hexdigest()
+                            for name, raw in actual.items()))
+        native = {name: binding.pin(raw) for name, raw in actual.items()}
+        actual_capture = binding.Capture(ROOT, native, {})
+        owner = object.__new__(binding.Session)
+        owner.capture = actual_capture
+        owner.binding = {"source": {"native_files": native, "host_inputs": {}},
+                         "relations": {}}
+        for index, (name, raw) in enumerate(actual.items()):
+            before = ("synthetic-retained-comparison-" + str(index)).encode()
+            owner.binding["relations"][name] = {"before": binding.pin(before),
+                "after": binding.pin(raw), "before_base64": base64.b64encode(before).decode(),
+                "edits": [{"offset": 0, "old_base64": base64.b64encode(before).decode(),
+                           "new_base64": base64.b64encode(raw).decode()}]}
+        captures = {}
+        values = {"captures": captures, "previous": {}, "read": actual_capture.read}
+        compare = FunctionType(code, {"require": binding.require,
+            "_current1913_comparison_predecessor": owner.predecessor}, "comparison_read", None,
+            tuple(cell(values[name]) for name in code.co_freevars))
+        historical = {name: compare(name) for name in names}
+        self.assertEqual(captures, actual)
+        self.assertTrue(all(historical[name] != actual[name] for name in names))
+
+        engine_raw = (ROOT / (views.ENGINE.replace(".", "/") + ".py")).read_bytes()
+        toolchain_raw = (ROOT / "tools/hia_native_toolchain_binding.py").read_bytes()
+        engine_codes = binding._code_index(compile(engine_raw, "<complete-original-engine>",
+                                                   "exec", dont_inherit=True))
+        toolchain_codes = binding._code_index(compile(toolchain_raw, "<complete-original-graph-codec>",
+                                                      "exec", dont_inherit=True))
+        with tempfile.TemporaryDirectory() as folder:
+            output = Path(folder).resolve()
+            (output / "dependency-products").mkdir()
+            (output / "native-cas").mkdir()
+            def refuse_native(*args, **kwargs):
+                self.fail("a source-only registry control attempted native execution")
+            namespace = {"__builtins__": __builtins__, "__name__": "source_registry_control",
+                "Path": Path, "struct": struct, "sha256": sha256, "json": json,
+                "gzip": gzip, "time": time, "SOURCE": ROOT, "OUT": output,
+                "read": actual_capture.read, "need": binding.require,
+                "PINS": {}, "TARGETS": {}, "report": {"dependencies": {}},
+                "started": time.monotonic(), "run": refuse_native}
+            for name in ("parse_graph", "encode_graph", "_capture_names"):
+                namespace[name] = FunctionType(toolchain_codes[name][0], namespace, name)
+            for name in ("pin", "canonical", "save", "retain", "named", "operands"):
+                namespace[name] = FunctionType(engine_codes[name][0], namespace, name)
+            for name in ("Graph", "Registry"):
+                namespace[name] = __build_class__(FunctionType(engine_codes[name][0], namespace), name)
+            nodes, publications = [], {}
+            for index, (name, raw) in enumerate(actual.items()):
+                handle = index * 2 + 1
+                alias, path = ("current-" + str(index)).encode(), name.encode()
+                capture_payload = struct.pack("<3Q", 1, len(alias), len(path)) + alias + path
+                product = "current-source-" + str(index) + ".hepta"
+                nodes.extend(((1, handle, (int.from_bytes(b"HIARAW01", "little"),), capture_payload),
+                    (12, handle + 1, (), sha256(raw).digest()),
+                    (7, 0, (handle, handle + 1), product.encode())))
+                publications[product] = raw
+            graph_raw = namespace["encode_graph"](5, nodes)
+            namespace["PINS"]["current_sources"] = (None, None, len(nodes), 5)
+            registry = namespace["Registry"]({"current_sources": graph_raw})
+            published = {name: registry.product(name) for name in publications}
+            self.assertEqual(published, publications)
+            self.assertEqual(registry.products, publications)
+            self.assertEqual(registry.graph("current_sources").overrides, {})
+            self.assertEqual({name: (output / "dependency-products" / name).read_bytes()
+                              for name in publications}, publications)
+            self.assertEqual({name: actual_capture.read(name) for name in names}, actual)
+            self.assertEqual(captures, actual)
+            self.assertEqual(owner.binding["source"]["native_files"], native)
+            self.assertEqual({name: row["complete_product"] for name, row in
+                              namespace["report"]["dependencies"].items()},
+                             {name: binding.pin(raw) for name, raw in publications.items()})
+            # The exact same original publication guard rejects history in
+            # the execution graph, even when history passed named comparison.
+            wrong = namespace["Registry"]({"current_sources": graph_raw})
+            wrong.graphs["current_sources"] = namespace["Graph"](
+                "current_sources", graph_raw, historical, wrong, "history-must-not-publish")
+            with self.assertRaisesRegex(binding.BindingRefused, "publication identity"):
+                wrong.product(next(iter(publications)))
+            self.assertEqual(wrong.products, {})
+            actual_capture.verify()
+
 
 if __name__ == "__main__":
     unittest.main()
