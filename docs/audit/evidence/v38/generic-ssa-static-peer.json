@@ -1,0 +1,74 @@
+{
+  "schema": "hia.audit.generic-ssa-certificate-semantic-static-peer.v1",
+  "reviewer": "runtime_agent_audit",
+  "status": "NO_CONFIRMED_SEMANTIC_COUNTEREXAMPLE_OR_STATIC_BLOCKER_IN_THIS_SCOPE",
+  "sources": [
+    {
+      "role": "core",
+      "bytes": 1968,
+      "sha256": "6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d",
+      "git_blob": "2f8db797ea34f0341c764c94545aee8c35d7413b"
+    },
+    {
+      "role": "register",
+      "bytes": 4951,
+      "sha256": "40f10041a8031f5f459d30229d42528b2f990d88c0035b5c6d31d76608f7b10a",
+      "git_blob": "b76f2d94d9975dde2449a59d0829628ad1900435"
+    },
+    {
+      "role": "fragment",
+      "bytes": 10082,
+      "sha256": "715dc98923b712cd4c7f4c9967532aa4212859186dd2982c168b3bf47606b6b9",
+      "git_blob": "e4fd1a4db19c3c261107a0d60c558a1b48383c0a"
+    },
+    {
+      "role": "proof",
+      "bytes": 18366,
+      "sha256": "12a28d9e33997b38c0b5c61693645ca792c14791cb767e7b5a5eea008c32f988",
+      "git_blob": "b5fadb6c34cca2a37515c5195b3c6eea413420ac"
+    }
+  ],
+  "scope": "Full new proof fragment and the three exact referenced model/fragment texts; no preparer, transport, tree replay or execution.",
+  "theorem_count": 18,
+  "theorems": [
+    "aligned_length",
+    "aligned_append",
+    "position_bound",
+    "aligned_read",
+    "aligned_missing",
+    "bind_arguments_aligned",
+    "checked_operation_valid",
+    "checked_operation_agrees",
+    "check_rows_cons_facts",
+    "check_certificate_facts",
+    "checked_rows_valid",
+    "checked_rows_simulate",
+    "checked_certificate_well_formed",
+    "checked_certificate_semantics",
+    "checked_certificate_total",
+    "checked_certificate_soundness",
+    "selected_reflection_from_generic",
+    "selected_specification_from_generic"
+  ],
+  "invariant": {
+    "relation": "Aligned names registers environment is a simultaneous three-list relation preserving element order, paired name/value correspondence and equal name/register lengths.",
+    "lookup": "position_bound supplies a valid register index; aligned_read relates first name lookup to the same positional register; aligned_missing turns the checker freshness premise into the exact stepSsa no-overwrite condition.",
+    "induction": "checked_rows_simulate inducts on source code, splits certificate rows in both empty/cons cases, and derives each original register operation's totality from the exact checkOperation facts and aligned lengths. Both independent step functions append the same evaluated value; Aligned is preserved by aligned_append.",
+    "final": "check_certificate_facts retains the original arity/distinctness/length/input-slot/row/return checks. checked_rows_valid gives exact code/row lengths; the final named result position supplies the register result bound. bind_arguments_aligned uses equal lengths derived from the two explicit arity premises.",
+    "dependence": "The generic induction does not inspect selectedSsa or selectedCertificate; those occur only in the final two specialization theorems. Acceptance is not asserted vacuously for all programs; every generic claim assumes the original checkCertificate = true."
+  },
+  "confirmed_boundaries": [
+    "No missing distinctness premise was found: Aligned lookup lemmas correctly use first-occurrence lookup even without Nodup; the top-level checker supplies distinct initial names and each step supplies output freshness.",
+    "No missing input-register premise was found for the stated claim: checkCertificate fixes [0,1], while both interpreters receive the same length-two list. The proof does not reinterpret arbitrary inputRegisters as an execution mapping.",
+    "The original register evaluator, named SSA evaluator and checker definitions are only referenced; the new fragment neither replaces their definitions nor introduces an axiom, sorry or admit declaration.",
+    "Lower/upper source length and exact row-index/output-slot metadata remain checker facts even where the semantic proof does not need each fact. Unused stronger hypotheses do not widen the accepted-checker premise.",
+    "The claim concerns the finite straight-line literal/add/sub Word=BitVec32 model with the original two-argument, 1..128-instruction checker. It is not a proof of production parsing, deserialization, code generation, ownership, machine code, CFG effects, execution budgets or arbitrary Core."
+  ],
+  "lean_status": {
+    "execution": 0,
+    "ast": 0,
+    "kernel": null,
+    "axiom_audit": null,
+    "reason": "Textual proof-shape review only. Actual elaboration and permitted-axiom output remain required; simp/induction constructor-pattern elaboration is not certified by this review."
+  }
+}

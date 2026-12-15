@@ -2,14 +2,14 @@
 
 **结论：HIA 已具有独立语言语义、直接机器码路径和有实际证据的限定自举；“整套 Core 已完全自托管”“全语言绝对安全”“全局性能超过 Rust/C++”“一份代码已经覆盖全部局域网设备”仍未成立。** 本版把已执行结果、已发布源码、静态审阅和后续目标分开记录。整体状态为 **OPEN**。
 
-**最新同源状态：** [Hepta97750a09](https://github.com/TrillionniumFoundation/Hepta/commit/97750a09f9de5728e8859a57597ae56b42575571)完成官方生成，自身Source969、Formal152通过，但Native cold只6/11、后续Native全跳过。Runtime80a自身Rust已通过；最新8cad合流的formatter停在工具安装，fmt0/check0、源码未变，修订4de01afe已发布新验证。当前结果以11.12及[CURRENT](../CURRENT.md)为准；以下旧提交继续保留各自历史范围。
+**最新同源状态：** [Hepta97750a09](https://github.com/TrillionniumFoundation/Hepta/commit/97750a09f9de5728e8859a57597ae56b42575571) 自身Source969、Formal152通过；CI95完整owner确认Native cold为原180秒超时，清理／ECHILD成立。Runtime实际fmt／check成功及catalog修复已发布为[53083f5f](https://github.com/TrillionniumFoundation/hepta-runtime/commit/53083f5ff4f8df996006ba74e970d9976d12e604)，Source44／自身Rust／共同MCP尚待执行。通用SSA候选b9ad已发布，尚无实际Lean。当前结论以11.13及[CURRENT](../CURRENT.md)为准，旧提交保留历史范围。
 
 
 已取得普通 Source／Formal／Native 完整结果的产品提交为 [Hepta 2f338f92](https://github.com/TrillionniumFoundation/Hepta/commit/2f338f92064e5b67f2d3b77f15ab4469ab4a67b1)。它承接以 f633 为父的 5ea10125 六项作者修改，再加入正式生成的 SUPPORT；完整最终树为 `9c9c34ea948af14fa1ab79b5ea017403cf28fae8`，3,394 文件、92,332,666 B。托管 CI70 的专项 Source15 和 13 个阶段已实际通过；本提交自己的正式 Source961（14 组、961 个唯一方法、无失败／错误／跳过）和 Formal152 也已通过；CI80 普通 Native 原日志现已核为 66 组、1,630 次通过观察／1,507 个唯一 ID，cold 11/11、language 1,242/1,242、keyword 5,163 分列。Source15 与正式 Source 使用各自选择器，不拼接计数；新的两秒执行结果另由下述 CI81 的原件授予，不能由 Source／普通 Native 结果推定。[CI70](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49408299864)、[CI70 完整原件复核](evidence/v38/ci70-source15-root-review.json)、[2f Source／CI73](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49410366958/job/152083656469)、[2f Formal／CI72](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49410366955/job/152083655830)
 
 前一产品 [f6332781](https://github.com/TrillionniumFoundation/Hepta/commit/f633278170d7c82d09fd13548fdad017cc6827f7) 的正式 Source955、Formal152 和普通 Native 均已有自己的成功原日志。CI69 的 66 组共 1,630 次成功观察、1,507 个唯一测试 ID；cold 11/11、language 1,242/1,242、keyword 5,163 分别成立。该 Native artifact 正文及 cold／owner 原报告尚未读，不把日志摘要写成全部产物独立验收。更早 [c6604cfd](https://github.com/TrillionniumFoundation/Hepta/commit/c6604cfdb3e7007b29b52c7f2998288e50034783) 自己的 Source955、Formal152 通过，但 cold 在 180.204207527 秒超时；7db 的 cold 失败及 b5 的 Native 成功继续分别保留。三次独立 Core admission、完整 wire 比对和原预算没有放宽。[CI69](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49380436647/job/151977320300)、[CI69 独立计数](evidence/v38/ci69-native-peer-review.md)、[c660 原失败](evidence/v38/ci64-c660-native-root-review.json)
 
-[Runtime d83590fe](https://github.com/TrillionniumFoundation/hepta-runtime/commit/d83590fe004b587a3470aeadba7cf63040fea5d8) 和固定 f633 的 [f08b4459](https://github.com/TrillionniumFoundation/hepta-runtime/commit/f08b445998eb23c53b8ae6155ff2ab9d399dd772) 均已取得各自正式 Rust CI 成功原日志。CI74 的 f08 两组 nextest 为 2,790／2,745 次通过，合计 5,535 次通过观察、2,792 个唯一 (binary,id)，另有 46／34 个 skip 摘要；这不能覆盖其 full-f0 专项失败。CI75 从已有捕获归档恢复了原 f08／f633 的有限正文：公开编译／链接成功，小输入报告在原两秒内通过，完整历史输入的原两秒 owner 超时，cleanup／ECHILD 成立，机器目标是否已经进入仍未判定。原日志台账现跟踪 90 个不同作业、91 次工具请求；CI71 的两次原日志请求均 Transport closed、无正文，这个历史不因后续恢复而改写。首次 JSON 编码对照为 349.925→340.135 ms，完整 child 为 1.156632→1.182663 秒，也未证明端到端提速。[CI74 完整复核](evidence/v38/ci74-f08-rust-root-review.json)、[CI74 独立 peer](evidence/v38/ci74-f08-rust-peer.json)、[CI75 恢复范围](evidence/v38/ci75-original-recovery-root-review.json)、[成本观察](evidence/v38/bounded-json-cost-r2-root-review.json)
+[Runtime d83590fe](https://github.com/TrillionniumFoundation/hepta-runtime/commit/d83590fe004b587a3470aeadba7cf63040fea5d8) 和固定 f633 的 [f08b4459](https://github.com/TrillionniumFoundation/hepta-runtime/commit/f08b445998eb23c53b8ae6155ff2ab9d399dd772) 均已取得各自正式 Rust CI 成功原日志。CI74 的 f08 两组 nextest 为 2,790／2,745 次通过，合计 5,535 次通过观察、2,792 个唯一 (binary,id)，另有 46／34 个 skip 摘要；这不能覆盖其 full-f0 专项失败。CI75 从已有捕获归档恢复了原 f08／f633 的有限正文：公开编译／链接成功，小输入报告在原两秒内通过，完整历史输入的原两秒 owner 超时，cleanup／ECHILD 成立，机器目标是否已经进入仍未判定。截至该历史段封存时，原日志台账跟踪 90 个不同作业、91 次工具请求；CI71 的两次原日志请求均 Transport closed、无正文，这个历史不因后续恢复而改写。首次 JSON 编码对照为 349.925→340.135 ms，完整 child 为 1.156632→1.182663 秒，也未证明端到端提速。[CI74 完整复核](evidence/v38/ci74-f08-rust-root-review.json)、[CI74 独立 peer](evidence/v38/ci74-f08-rust-peer.json)、[CI75 恢复范围](evidence/v38/ci75-original-recovery-root-review.json)、[成本观察](evidence/v38/bounded-json-cost-r2-root-review.json)
 
 
 **最新进展：** [Runtime c55baf08](https://github.com/TrillionniumFoundation/hepta-runtime/commit/c55baf083b249e72be402f553631cf936ef85004) 固定 Hepta 2f 的 CI81 已实际通过两个输入：小输入与完整历史编译器输入都由原 owner 在两秒内完成。完整输入仍是原 AFE 466,227 B，输出 673,413 B；从请求开始到观察退出为 **1.961436555 秒**，余量 **38.563445 毫秒**，完整清理与 ECHILD 成立。Root 与独立 peer 已核完整 37 个小记录正文、57 个名称及请求—owner—stdout—parent—最终结果关系。这关闭了该固定源码、两固定输入的一次执行门；单次普通托管机观察不证明稳定延迟、任意输入等价、通用 Agent 编译入口或整个宿主退役。[CI81 原始记录复核](evidence/v38/ci81-2f-owned-root-review.json)、[独立复核](evidence/v38/ci81-2f-owned-peer.json)
@@ -408,7 +408,7 @@ main 的 server.rs 逐字保留，十一项动态工具描述与当前完整 cat
 
 REA ledger 保持实际 main 原文且明确 STALE；其中 server_tests.rs 和 native_observation.rs 两条源记录待正式投影，229 项历史资格仍 OPEN、0 qualified、raw NOT_REVERIFIED。先运行固定官方 Rust 1.95.0 的 rustfmt 并封存实际格式变化，再对格式后的固定源码执行当前 profile-aware family／REA 生成器两轮，随后才是它自身的 Source／Rust／MCP。该作者提交标记 skip-ci；静态审阅、格式化、编译与运行的结论不能互相替代。
 
-### 11.12 当前同源结果与新失败
+### 11.12 CI90 封存时的同源结果与新失败
 
 官方CI85在固定c505上实际执行两轮、每轮五条原生成命令，10条命令均返回0，全程11.231116689秒。Root核41项关联，独立peer核208项；64个逻辑原件、31完整唯一正文／3,597,517 B均可从原日志还原。首图为c4baeb，其后四份完整源图逐字相同为b9a4ec；3,401文件成员、模式及所有非SUPPORT正文均保持。唯一SUPPORT增加812 B，只在source_identity.files新增7条并刷新5条哈希，1195→1202；其他能力、限制和安全字段全文不变。[Root](evidence/v38/ci85-c505-generation-root-review.json)、[peer](evidence/v38/ci85-c505-generation-peer.json)、[最终全图](evidence/v38/ci85-final-source-map.json)
 
@@ -426,19 +426,34 @@ Runtime formatter R3两项失败保全修复独审后实际运行。CI89在工�
 
 另确认catalog两条旧测试期望过期：default固定旧ecba、最外层假设Typed，当前实际为Compiler→Resource→Typed。作者补丁保留15个方法、C703独立pin、交叉拒绝及原leaf／ARM摘要，增加三层完整then固定摘要。待实际格式化源码上单独应用；当前官方投影应选择15 catalog＋29 ledger＝44项，不移用旧Source40结果。REA229行仍OPEN／0 qualified，raw NOT_REVERIFIED，common配对仍HOLD。
 
+### 11.13 CI91—95：Runtime 修复与 cold 原件取证
+
+CI91—94确认Rust1.95.0安装、一次fmt及一次check返回0；fmt1.713714152秒、check1.764890694秒，全方法19.425382365秒。三片完整恢复66名称、50唯一正文／6,762,296 B，Root核262项关联，原始inventory一致。9,758叶输入图绑定8cad，格式化只改五份Rust文件、27个hunk；独立同行逐字核源码，除排版外只有13个可选尾逗号，未涉及单元素tuple或macro，其他9,753叶不变。类型检查、Rust测试与MCP仍须另行取得。[Root](evidence/v38/ci91-ci94-rustfmt-root-review.json)、[源码peer](evidence/v38/ci91-ci94-rustfmt-source-peer.json)、[完整源码束](evidence/v38/runtime-rustfmt-actual-source-bundle.json)
+
+格式化后继[d0583e9f](https://github.com/TrillionniumFoundation/hepta-runtime/commit/d0583e9f45a4fba341dcdd2e8d57e7d712cb2356)唯一父8cad。[53083f5f](https://github.com/TrillionniumFoundation/hepta-runtime/commit/53083f5ff4f8df996006ba74e970d9976d12e604)随后以d058为唯一父，仅修catalog测试两处旧期望；15方法保留、13方法逐字相同。default完整pin改为当前597fcaee…，verify／emit从Compiler→Resource→Typed逐层固定六份完整then摘要，原两份leaf／ARM摘要、C703独立pin及交叉拒绝保留。Root以保留整数精度的实际catalog独立重算摘要。当前tree727013b48943e57f4a5078cc97cd5c46939d613a，9,758文件／408,478,945 B，实际树、父及ref已回读。官方Source44、当前Rust／MCP尚未执行。[修复Root](evidence/v38/runtime-catalog-tests-root-review.json)、[完整修复束](evidence/v38/runtime-catalog-tests-source-bundle.json)、[当前全图](evidence/v38/runtime53083-source-map.json)
+
+CI95使用独立三文件只读载体[824c0a56](https://github.com/TrillionniumFoundation/Hepta/commit/824c0a56a5c3308d9d32e14d110ce3f90c31161f)，没有重跑Native。固定原artifact16831938678的完整ZIP为61,078,582 B／a563e6cea878b683b12532bc82687af70500411352c258573c6cda03e8e53f3f；读取器核完整ZIP身份及所选CRC，恢复八个原件和全部7,002项目录。六个离线控制通过、reader和tee返回0、after-check成功。Root独立核46项关联，9名称／6唯一正文／1,270,735 B；不表示Root本地下载或逐项读取整个ZIP。[原日志](evidence/v38/ci95-original.log)、[Root完整复核](evidence/v38/ci95-cold-recovery-root-review.json)、[选择manifest](evidence/v38/ci95-selection-manifest.json)
+
+原owner明确记录QUALIFICATION_TIMEOUT、timed_out=true、returncode=-9，原预算180秒，cold wall180.174686204秒。cleanup47.022961毫秒，leader已回收、观察到ECHILD、无剩余子进程和错误。历史后代全量库存仍为false；四个完整stdout／stderr为空。最终嵌套qualification缺失，汇总generation数组为空不能证明B0/B1未执行。coldmanifest1,203项逐条匹配当前97750源码SHA：SUPPORT登记1,202项加SUPPORT自身，无身份漂移。[cold](evidence/v38/ci95-recovered/hia-cold.json)、[owner](evidence/v38/ci95-recovered/hia-cold.cold/process-owner.json)、[完整目录](evidence/v38/ci95-central-directory.json)
+
+phase-index为18,166 B，B0为87,722 B，B1为1,683 B，B2/B3/M1/M2/M3各1,675 B。这些收据目前只有目录大小与CRC，正文未读；下一步读取阶段原件确定耗时，不从存在推定成功或放宽预算。
+
+另已发布通用SSA候选[b9adf40d](https://github.com/TrillionniumFoundation/Hepta/commit/b9adf40dd7974132e9b8bc54d17063eb988a7bca)，tree7bfebe94a9d197af4c0a9737199e89c90a37cff1，唯一父e367，四个新文件／50,105 B，原3,398叶不变。18项新声明连接原checkCertificate和原SSA／register语义，范围是1至128条literal/add/sub的u32直线程序、任意两个Word输入。静态同行审阅未发现确认反例或缺失前提；实际Lean仍为0，40项正例／四个41项负例载体准备中，不加入已有14或114的成功数量。[作者束](evidence/v38/generic-ssa-author-bundle.json)、[完整图](evidence/v38/generic-ssa-source-map.json)、[静态peer](evidence/v38/generic-ssa-static-peer.json)
+
+原日志台账现为95个不同作业、96次请求；仅CI71记录过两次Transport closed，后续不再请求其endpoint。V45续接记录早于CI95最终Root复核，其中NOT_SEALED作为历史原件保留，由本节a5f041f…完整复核补足。
+
 ## 12. 下一步按依赖推进
 
 | 顺序 | 当前状态 | 关闭条件 |
 |---|---|---|
-| 1 | 97750自身Source969／Formal152通过，Native cold6/11失败 | 只读恢复原owner／stderr／阶段记录确定根因；保留原预算和失败，最小修复后取得新同源Native与安装结果。 |
-| 2 | Runtime8cad语义合流完成；formatter安装失败、fmt0/check0；4de01afe修复已发布 | 回收新完整原件，审实际Rust前后正文并固定新源码；80a自身Rust通过不转授。 |
-| 3 | catalog两项测试期望过期；作者补丁保留15方法和三层约束 | 在实际格式化源码上应用精确补丁，执行官方family／REA两轮生成及Source44，再取得自身Rust结果。 |
-| 4 | common配对仍HOLD，完整catalog相等门保留 | 两仓自身门通过后，固定同源同catalog实际验收Agent discovery／candidate／verify／emit／evaluate／adopt／rollback。 |
-| 5 | CI83固定SSA证明通过；通用checker soundness独立候选尚待实际Lean | 连接原checkCertificate、executeSsa与register语义，真实正反例通过后继续连接exporter、编码、链接和装载。 |
-| 6 | 全Core宿主退役、NDU净收益和普遍性能优势未成立 | 逐职责替代与真实调用验收；同语义、同预算比较，计入生成、证明、搜索及失败成本。 |
-| 7 | 逐设备完整交付未建立 | OS／ISA／ABI及系统接口分别验收；Linux、macOS、Windows、Android、GPU和NPU各有证据。 |
+| 1 | 97750自身Source969／Formal152通过，原180秒Native超时和清理已确认 | 读原阶段收据确定耗时，保留失败与预算；最小修复后取得同源Native及安装结果。 |
+| 2 | Runtime实际fmt／check成功，d058及测试修复53083已推送 | 固定53083执行官方family／REA两轮生成和Source44，采用实际产物，再取得自身Rust结果。 |
+| 3 | common仍HOLD，完整catalog相等门保留 | 两仓自身门通过后，同源同catalog实际验收Agent discovery／candidate／verify／emit／evaluate／adopt／rollback。 |
+| 4 | CI83固定SSA通过，b9ad通用18新声明无实际Lean | 执行40／41严格正反例，再连接exporter、编码、链接与装载，保留失败原件。 |
+| 5 | 全Core宿主退役、NDU净收益和普遍性能优势未成立 | 逐职责替代和真实调用；同语义同预算比较，计入生成、证明、搜索及失败成本。 |
+| 6 | 逐设备完整交付未建立 | OS／ISA／ABI及系统接口分别验收，Linux、macOS、Windows、Android、GPU和NPU各有证据。 |
 
-本轮的已发布代码、真实失败、后继修订和有限成功分别保留。整体仍为OPEN，没有全部blocker已关闭、绝对安全或40小时连续执行已完成的结论。
+整体仍为OPEN，没有全部blocker已关闭、绝对安全或40小时连续执行已完成的结论。
 
 ## 参考与证据入口
 

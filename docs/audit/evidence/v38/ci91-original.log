@@ -1,0 +1,746 @@
+﻿2026-12-15T02:02:24.0679041Z Current runner version: '2.338.2'
+2026-12-15T02:02:24.0696837Z ##[group]Runner Image Provisioner
+2026-12-15T02:02:24.0697505Z Hosted Compute Agent
+2026-12-15T02:02:24.0697857Z Version: 20261111.635
+2026-12-15T02:02:24.0698297Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-15T02:02:24.0698769Z Build Date: 2026-11-11T01:49:01Z
+2026-12-15T02:02:24.0699197Z Worker ID: {345826f1-4651-4cfc-8258-fa695b44f0fd}
+2026-12-15T02:02:24.0699631Z Region: centralus
+2026-12-15T02:02:24.0699974Z Cloud: Azure
+2026-12-15T02:02:24.0700345Z ##[endgroup]
+2026-12-15T02:02:24.0701174Z ##[group]Operating System
+2026-12-15T02:02:24.0701571Z Ubuntu
+2026-12-15T02:02:24.0701907Z 24.04.5
+2026-12-15T02:02:24.0702226Z LTS
+2026-12-15T02:02:24.0702577Z ##[endgroup]
+2026-12-15T02:02:24.0702948Z ##[group]Runner Image
+2026-12-15T02:02:24.0703308Z Image: ubuntu-24.04
+2026-12-15T02:02:24.0703704Z Version: 20261129.29.1
+2026-12-15T02:02:24.0704433Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-15T02:02:24.0705373Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-15T02:02:24.0705923Z ##[endgroup]
+2026-12-15T02:02:24.0706637Z ##[group]GITHUB_TOKEN Permissions
+2026-12-15T02:02:24.0707943Z Contents: read
+2026-12-15T02:02:24.0708400Z Metadata: read
+2026-12-15T02:02:24.0708747Z ##[endgroup]
+2026-12-15T02:02:24.0710124Z Secret source: Actions
+2026-12-15T02:02:24.0710664Z Cache mode: write
+2026-12-15T02:02:24.0711100Z Prepare workflow directory
+2026-12-15T02:02:24.1038719Z Prepare all required actions
+2026-12-15T02:02:24.1083597Z Getting action download info
+2026-12-15T02:02:24.4594258Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-15T02:02:24.5428044Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-15T02:02:24.6664573Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-15T02:02:24.8466963Z Complete job name: official-rustfmt
+2026-12-15T02:02:24.8892254Z ##[group]Run set -euo pipefail
+2026-12-15T02:02:24.8892615Z [36;1mset -euo pipefail[0m
+2026-12-15T02:02:24.8892885Z [36;1mumask 077[0m
+2026-12-15T02:02:24.8893227Z [36;1mtest "$GITHUB_REPOSITORY" = TrillionniumFoundation/hepta-runtime[0m
+2026-12-15T02:02:24.8893634Z [36;1mtest "$GITHUB_EVENT_NAME" = push[0m
+2026-12-15T02:02:24.8894014Z [36;1mtest "$GITHUB_REF" = refs/heads/audit/hia-runtime-rustfmt-a6095[0m
+2026-12-15T02:02:24.8894405Z [36;1mtest "$GITHUB_RUN_ATTEMPT" = 1[0m
+2026-12-15T02:02:24.8894720Z [36;1mtest "$GITHUB_SHA" = "$CONTROLLER_COMMIT"[0m
+2026-12-15T02:02:24.8895099Z [36;1mtest "$CONTROLLER_WORKFLOW_COMMIT" = "$CONTROLLER_COMMIT"[0m
+2026-12-15T02:02:24.8895468Z [36;1m[[ "$GITHUB_RUN_ID" =~ ^[0-9]+$ ]][0m
+2026-12-15T02:02:24.8895777Z [36;1m[[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]][0m
+2026-12-15T02:02:24.8896096Z [36;1m[[ "$RUNNER_TEMP" = /* ]][0m
+2026-12-15T02:02:24.8896412Z [36;1mtask_parent=$(cd -- "$RUNNER_TEMP" && pwd -P)[0m
+2026-12-15T02:02:24.8896884Z [36;1mTASK_ROOT="$task_parent/hia-runtime-rustfmt-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"[0m
+2026-12-15T02:02:24.8897442Z [36;1mmkdir -m 700 "$TASK_ROOT"[0m
+2026-12-15T02:02:24.8897789Z [36;1mmkdir -m 700 "$TASK_ROOT/capture" "$TASK_ROOT/capture/control"[0m
+2026-12-15T02:02:24.8898246Z [36;1m# runner context is not used in job-level env. Later steps receive[0m
+2026-12-15T02:02:24.8898777Z [36;1m# only this canonical task path through the supported environment file.[0m
+2026-12-15T02:02:24.8899226Z [36;1mprintf 'TASK_ROOT=%s\n' "$TASK_ROOT" >> "$GITHUB_ENV"[0m
+2026-12-15T02:02:24.8899667Z [36;1mprintf '%s\n' "$GITHUB_SHA" > "$TASK_ROOT/capture/controller-commit.txt"[0m
+2026-12-15T02:02:24.8900137Z [36;1mprintf '%s\n' "$GITHUB_REF" > "$TASK_ROOT/capture/controller-ref.txt"[0m
+2026-12-15T02:02:24.8900764Z [36;1mprintf '%s\n' "$GITHUB_RUN_ID" > "$TASK_ROOT/capture/run-id.txt"[0m
+2026-12-15T02:02:24.8901221Z [36;1mprintf '%s\n' "$GITHUB_RUN_ATTEMPT" > "$TASK_ROOT/capture/run-attempt.txt"[0m
+2026-12-15T02:02:24.8937918Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-15T02:02:24.8938356Z env:
+2026-12-15T02:02:24.8938626Z   AUTHOR_COMMIT: 8cad176519fa1a9ba9cfac8d799f6999fd985025
+2026-12-15T02:02:24.8938998Z   AUTHOR_TREE: bf63331d2aaa32e05cd2f8ea48e6e6757b73dcf8
+2026-12-15T02:02:24.8939486Z   AUTHOR_PARENTS: 70ff5927b1605cef632ea5c15c2bd6847a2d4886 80a404c0f6d35d37f384e5125c7423ab13de7923
+2026-12-15T02:02:24.8940003Z   CONTROLLER_COMMIT: 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:02:24.8940432Z   CONTROLLER_WORKFLOW_COMMIT: 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:02:24.8940810Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-15T02:02:24.8941073Z   PYTHONHASHSEED: 0
+2026-12-15T02:02:24.8941360Z   LC_ALL: C.UTF-8
+2026-12-15T02:02:24.8941588Z ##[endgroup]
+2026-12-15T02:02:24.9166615Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-15T02:02:24.9167001Z with:
+2026-12-15T02:02:24.9167363Z   ref: 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:02:24.9167680Z   path: rustfmt-controller
+2026-12-15T02:02:24.9168155Z   fetch-depth: 1
+2026-12-15T02:02:24.9168398Z   persist-credentials: false
+2026-12-15T02:02:24.9168695Z   repository: TrillionniumFoundation/hepta-runtime
+2026-12-15T02:02:24.9170709Z   token: ***
+2026-12-15T02:02:24.9170927Z   ssh-strict: true
+2026-12-15T02:02:24.9171152Z   ssh-user: git
+2026-12-15T02:02:24.9171371Z   clean: true
+2026-12-15T02:02:24.9171604Z   sparse-checkout-cone-mode: true
+2026-12-15T02:02:24.9171874Z   fetch-tags: false
+2026-12-15T02:02:24.9172105Z   show-progress: true
+2026-12-15T02:02:24.9172337Z   lfs: false
+2026-12-15T02:02:24.9172551Z   submodules: false
+2026-12-15T02:02:24.9172786Z   set-safe-directory: true
+2026-12-15T02:02:24.9173049Z   allow-unsafe-pr-checkout: false
+2026-12-15T02:02:24.9173334Z env:
+2026-12-15T02:02:24.9173599Z   AUTHOR_COMMIT: 8cad176519fa1a9ba9cfac8d799f6999fd985025
+2026-12-15T02:02:24.9173968Z   AUTHOR_TREE: bf63331d2aaa32e05cd2f8ea48e6e6757b73dcf8
+2026-12-15T02:02:24.9174458Z   AUTHOR_PARENTS: 70ff5927b1605cef632ea5c15c2bd6847a2d4886 80a404c0f6d35d37f384e5125c7423ab13de7923
+2026-12-15T02:02:24.9174968Z   CONTROLLER_COMMIT: 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:02:24.9175391Z   CONTROLLER_WORKFLOW_COMMIT: 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:02:24.9175770Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-15T02:02:24.9176030Z   PYTHONHASHSEED: 0
+2026-12-15T02:02:24.9176257Z   LC_ALL: C.UTF-8
+2026-12-15T02:02:24.9176565Z   TASK_ROOT: /home/runner/work/_temp/hia-runtime-rustfmt-49443362359-1
+2026-12-15T02:02:24.9176926Z ##[endgroup]
+2026-12-15T02:02:25.1481413Z Syncing repository: TrillionniumFoundation/hepta-runtime
+2026-12-15T02:02:25.1482946Z ##[group]Getting Git version info
+2026-12-15T02:02:25.1483682Z Working directory is '/home/runner/work/hepta-runtime/hepta-runtime/rustfmt-controller'
+2026-12-15T02:02:25.1484660Z [command]/usr/bin/git version
+2026-12-15T02:02:25.1502194Z git version 2.56.1
+2026-12-15T02:02:25.1515658Z ##[endgroup]
+2026-12-15T02:02:25.1523296Z Temporarily overriding HOME='/home/runner/work/_temp/57bb2c91-359d-4fe7-879c-31bb199b982f' before making global git config changes
+2026-12-15T02:02:25.1524738Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-15T02:02:25.1527849Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/hepta-runtime/hepta-runtime/rustfmt-controller
+2026-12-15T02:02:25.1574347Z ##[group]Determining repository object format
+2026-12-15T02:02:25.1575759Z ##[endgroup]
+2026-12-15T02:02:25.1576355Z ##[group]Initializing the repository
+2026-12-15T02:02:25.1579260Z [command]/usr/bin/git init /home/runner/work/hepta-runtime/hepta-runtime/rustfmt-controller
+2026-12-15T02:02:25.1709406Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-15T02:02:25.1710802Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-15T02:02:25.1711969Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-15T02:02:25.1712699Z hint: call:
+2026-12-15T02:02:25.1713444Z hint:
+2026-12-15T02:02:25.1713853Z hint: 	git config --global init.defaultBranch <name>
+2026-12-15T02:02:25.1714293Z hint:
+2026-12-15T02:02:25.1714658Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-15T02:02:25.1715403Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-15T02:02:25.1715972Z hint:
+2026-12-15T02:02:25.1716289Z hint: 	git branch -m <name>
+2026-12-15T02:02:25.1716648Z hint:
+2026-12-15T02:02:25.1717271Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-15T02:02:25.1720142Z Initialized empty Git repository in /home/runner/work/hepta-runtime/hepta-runtime/rustfmt-controller/.git/
+2026-12-15T02:02:25.1729636Z [command]/usr/bin/git remote add origin https://github.com/TrillionniumFoundation/hepta-runtime
+2026-12-15T02:02:25.1783363Z ##[endgroup]
+2026-12-15T02:02:25.1784007Z ##[group]Disabling automatic garbage collection
+2026-12-15T02:02:25.1785922Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-15T02:02:25.1818484Z ##[endgroup]
+2026-12-15T02:02:25.1819336Z ##[group]Setting up auth
+2026-12-15T02:02:25.1819767Z Removing SSH command configuration
+2026-12-15T02:02:25.1823623Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T02:02:25.1864234Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T02:02:25.2199319Z Removing HTTP extra header
+2026-12-15T02:02:25.2203699Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T02:02:25.2242519Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T02:02:25.2433237Z Removing includeIf entries pointing to credentials config files
+2026-12-15T02:02:25.2437751Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T02:02:25.2480410Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-15T02:02:25.2665517Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-d1076d24-e3be-4c52-96d8-abd33425e5a5.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-15T02:02:25.2716361Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/rustfmt-controller/.git.path /home/runner/work/_temp/git-credentials-d1076d24-e3be-4c52-96d8-abd33425e5a5.config
+2026-12-15T02:02:25.2756818Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/rustfmt-controller/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-d1076d24-e3be-4c52-96d8-abd33425e5a5.config
+2026-12-15T02:02:25.2794218Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/rustfmt-controller/.git.path /github/runner_temp/git-credentials-d1076d24-e3be-4c52-96d8-abd33425e5a5.config
+2026-12-15T02:02:25.2831595Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/rustfmt-controller/.git/worktrees/*.path /github/runner_temp/git-credentials-d1076d24-e3be-4c52-96d8-abd33425e5a5.config
+2026-12-15T02:02:25.2866684Z ##[endgroup]
+2026-12-15T02:02:25.2867391Z ##[group]Fetching the repository
+2026-12-15T02:02:25.2871878Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:02:31.9531300Z From https://github.com/TrillionniumFoundation/hepta-runtime
+2026-12-15T02:02:31.9532993Z  * branch            4de01afece32e220eb90540bb5a0a91c0948e3dc -> FETCH_HEAD
+2026-12-15T02:02:31.9538624Z [command]/usr/bin/git rev-parse --verify --quiet 4de01afece32e220eb90540bb5a0a91c0948e3dc^{object}
+2026-12-15T02:02:31.9572241Z 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:02:31.9576143Z ##[endgroup]
+2026-12-15T02:02:31.9577395Z ##[group]Determining the checkout info
+2026-12-15T02:02:31.9578584Z ##[endgroup]
+2026-12-15T02:02:31.9579316Z [command]/usr/bin/git sparse-checkout disable
+2026-12-15T02:02:32.0011464Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-15T02:02:32.0549104Z ##[group]Checking out the ref
+2026-12-15T02:02:32.0552346Z [command]/usr/bin/git checkout --progress --force 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:02:33.0668274Z Updating files:  99% (9570/9599)
+2026-12-15T02:02:33.0668755Z Updating files: 100% (9599/9599)
+2026-12-15T02:02:33.0669049Z Updating files: 100% (9599/9599), done.
+2026-12-15T02:02:33.0729739Z Note: switching to '4de01afece32e220eb90540bb5a0a91c0948e3dc'.
+2026-12-15T02:02:33.0729967Z 
+2026-12-15T02:02:33.0730112Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-15T02:02:33.0730499Z changes and commit them, and you can discard any commits you make in this
+2026-12-15T02:02:33.0730944Z state without impacting any branches by switching back to a branch.
+2026-12-15T02:02:33.0731176Z 
+2026-12-15T02:02:33.0731373Z If you want to create a new branch to retain commits you create, you may
+2026-12-15T02:02:33.0731905Z do so (now or later) by using -c with the switch command. Example:
+2026-12-15T02:02:33.0732143Z 
+2026-12-15T02:02:33.0732259Z   git switch -c <new-branch-name>
+2026-12-15T02:02:33.0732388Z 
+2026-12-15T02:02:33.0732470Z Or undo this operation with:
+2026-12-15T02:02:33.0732627Z 
+2026-12-15T02:02:33.0732691Z   git switch -
+2026-12-15T02:02:33.0732777Z 
+2026-12-15T02:02:33.0732957Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-15T02:02:33.0733164Z 
+2026-12-15T02:02:33.0733345Z HEAD is now at 4de01af fix: keep isolated rustfmt installation from updating its bootstrap rustup
+2026-12-15T02:02:33.0821528Z ##[endgroup]
+2026-12-15T02:02:33.0871901Z [command]/usr/bin/git log -1 --format=%H
+2026-12-15T02:02:33.0905119Z 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:02:33.0911820Z ##[group]Removing auth
+2026-12-15T02:02:33.0912128Z Removing SSH command configuration
+2026-12-15T02:02:33.0914791Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T02:02:33.0952374Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T02:02:33.1149120Z Removing HTTP extra header
+2026-12-15T02:02:33.1151766Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T02:02:33.1189114Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T02:02:33.1384809Z Removing includeIf entries pointing to credentials config files
+2026-12-15T02:02:33.1387424Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T02:02:33.1420494Z includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/rustfmt-controller/.git.path
+2026-12-15T02:02:33.1421098Z includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/rustfmt-controller/.git/worktrees/*.path
+2026-12-15T02:02:33.1421650Z includeif.gitdir:/github/workspace/rustfmt-controller/.git.path
+2026-12-15T02:02:33.1422100Z includeif.gitdir:/github/workspace/rustfmt-controller/.git/worktrees/*.path
+2026-12-15T02:02:33.1428076Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/rustfmt-controller/.git.path
+2026-12-15T02:02:33.1462052Z /home/runner/work/_temp/git-credentials-d1076d24-e3be-4c52-96d8-abd33425e5a5.config
+2026-12-15T02:02:33.1470152Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/rustfmt-controller/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-d1076d24\-e3be\-4c52\-96d8\-abd33425e5a5\.config
+2026-12-15T02:02:33.1512225Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/rustfmt-controller/.git/worktrees/*.path
+2026-12-15T02:02:33.1543827Z /home/runner/work/_temp/git-credentials-d1076d24-e3be-4c52-96d8-abd33425e5a5.config
+2026-12-15T02:02:33.1550708Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/rustfmt-controller/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-d1076d24\-e3be\-4c52\-96d8\-abd33425e5a5\.config
+2026-12-15T02:02:33.1603568Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/rustfmt-controller/.git.path
+2026-12-15T02:02:33.1633640Z /github/runner_temp/git-credentials-d1076d24-e3be-4c52-96d8-abd33425e5a5.config
+2026-12-15T02:02:33.1639534Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/rustfmt-controller/.git.path \/github\/runner_temp\/git\-credentials\-d1076d24\-e3be\-4c52\-96d8\-abd33425e5a5\.config
+2026-12-15T02:02:33.1679399Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/rustfmt-controller/.git/worktrees/*.path
+2026-12-15T02:02:33.1710162Z /github/runner_temp/git-credentials-d1076d24-e3be-4c52-96d8-abd33425e5a5.config
+2026-12-15T02:02:33.1715628Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/rustfmt-controller/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-d1076d24\-e3be\-4c52\-96d8\-abd33425e5a5\.config
+2026-12-15T02:02:33.1755608Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-15T02:02:33.1953104Z Removing credentials config '/home/runner/work/_temp/git-credentials-d1076d24-e3be-4c52-96d8-abd33425e5a5.config'
+2026-12-15T02:02:33.1960110Z ##[endgroup]
+2026-12-15T02:02:33.2112274Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-15T02:02:33.2112510Z with:
+2026-12-15T02:02:33.2112667Z   ref: 8cad176519fa1a9ba9cfac8d799f6999fd985025
+2026-12-15T02:02:33.2112855Z   path: rustfmt-source
+2026-12-15T02:02:33.2113002Z   fetch-depth: 2
+2026-12-15T02:02:33.2113148Z   persist-credentials: false
+2026-12-15T02:02:33.2113329Z   repository: TrillionniumFoundation/hepta-runtime
+2026-12-15T02:02:33.2114754Z   token: ***
+2026-12-15T02:02:33.2114891Z   ssh-strict: true
+2026-12-15T02:02:33.2115028Z   ssh-user: git
+2026-12-15T02:02:33.2115160Z   clean: true
+2026-12-15T02:02:33.2115304Z   sparse-checkout-cone-mode: true
+2026-12-15T02:02:33.2115468Z   fetch-tags: false
+2026-12-15T02:02:33.2115624Z   show-progress: true
+2026-12-15T02:02:33.2115782Z   lfs: false
+2026-12-15T02:02:33.2115909Z   submodules: false
+2026-12-15T02:02:33.2116056Z   set-safe-directory: true
+2026-12-15T02:02:33.2116218Z   allow-unsafe-pr-checkout: false
+2026-12-15T02:02:33.2116403Z env:
+2026-12-15T02:02:33.2116567Z   AUTHOR_COMMIT: 8cad176519fa1a9ba9cfac8d799f6999fd985025
+2026-12-15T02:02:33.2116802Z   AUTHOR_TREE: bf63331d2aaa32e05cd2f8ea48e6e6757b73dcf8
+2026-12-15T02:02:33.2117292Z   AUTHOR_PARENTS: 70ff5927b1605cef632ea5c15c2bd6847a2d4886 80a404c0f6d35d37f384e5125c7423ab13de7923
+2026-12-15T02:02:33.2117643Z   CONTROLLER_COMMIT: 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:02:33.2117896Z   CONTROLLER_WORKFLOW_COMMIT: 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:02:33.2118120Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-15T02:02:33.2118280Z   PYTHONHASHSEED: 0
+2026-12-15T02:02:33.2118419Z   LC_ALL: C.UTF-8
+2026-12-15T02:02:33.2118616Z   TASK_ROOT: /home/runner/work/_temp/hia-runtime-rustfmt-49443362359-1
+2026-12-15T02:02:33.2118829Z ##[endgroup]
+2026-12-15T02:02:33.2639687Z Syncing repository: TrillionniumFoundation/hepta-runtime
+2026-12-15T02:02:33.2648047Z ##[group]Getting Git version info
+2026-12-15T02:02:33.2657860Z Working directory is '/home/runner/work/hepta-runtime/hepta-runtime/rustfmt-source'
+2026-12-15T02:02:33.2677582Z [command]/usr/bin/git version
+2026-12-15T02:02:33.2708505Z git version 2.56.1
+2026-12-15T02:02:33.2720500Z ##[endgroup]
+2026-12-15T02:02:33.2727313Z Temporarily overriding HOME='/home/runner/work/_temp/35fe60bd-6272-4a85-b462-f0d8d9eb8782' before making global git config changes
+2026-12-15T02:02:33.2728047Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-15T02:02:33.2731800Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/hepta-runtime/hepta-runtime/rustfmt-source
+2026-12-15T02:02:33.2759527Z ##[group]Determining repository object format
+2026-12-15T02:02:33.2760855Z ##[endgroup]
+2026-12-15T02:02:33.2761243Z ##[group]Initializing the repository
+2026-12-15T02:02:33.2764087Z [command]/usr/bin/git init /home/runner/work/hepta-runtime/hepta-runtime/rustfmt-source
+2026-12-15T02:02:33.2800505Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-15T02:02:33.2801294Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-15T02:02:33.2802105Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-15T02:02:33.2802454Z hint: call:
+2026-12-15T02:02:33.2802590Z hint:
+2026-12-15T02:02:33.2802777Z hint: 	git config --global init.defaultBranch <name>
+2026-12-15T02:02:33.2802964Z hint:
+2026-12-15T02:02:33.2803162Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-15T02:02:33.2803465Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-15T02:02:33.2803686Z hint:
+2026-12-15T02:02:33.2803825Z hint: 	git branch -m <name>
+2026-12-15T02:02:33.2803981Z hint:
+2026-12-15T02:02:33.2804190Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-15T02:02:33.2804570Z Initialized empty Git repository in /home/runner/work/hepta-runtime/hepta-runtime/rustfmt-source/.git/
+2026-12-15T02:02:33.2818319Z [command]/usr/bin/git remote add origin https://github.com/TrillionniumFoundation/hepta-runtime
+2026-12-15T02:02:33.2966487Z ##[endgroup]
+2026-12-15T02:02:33.2966910Z ##[group]Disabling automatic garbage collection
+2026-12-15T02:02:33.2969264Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-15T02:02:33.3006449Z ##[endgroup]
+2026-12-15T02:02:33.3006838Z ##[group]Setting up auth
+2026-12-15T02:02:33.3007271Z Removing SSH command configuration
+2026-12-15T02:02:33.3013416Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T02:02:33.3034504Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T02:02:33.3231385Z Removing HTTP extra header
+2026-12-15T02:02:33.3236107Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T02:02:33.3275936Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T02:02:33.3462746Z Removing includeIf entries pointing to credentials config files
+2026-12-15T02:02:33.3473579Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T02:02:33.3510048Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-15T02:02:33.3693997Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-659d503d-7898-4917-ae04-7d0de7ee15df.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-15T02:02:33.3732691Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/rustfmt-source/.git.path /home/runner/work/_temp/git-credentials-659d503d-7898-4917-ae04-7d0de7ee15df.config
+2026-12-15T02:02:33.3804173Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/rustfmt-source/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-659d503d-7898-4917-ae04-7d0de7ee15df.config
+2026-12-15T02:02:33.3839124Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/rustfmt-source/.git.path /github/runner_temp/git-credentials-659d503d-7898-4917-ae04-7d0de7ee15df.config
+2026-12-15T02:02:33.3873814Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/rustfmt-source/.git/worktrees/*.path /github/runner_temp/git-credentials-659d503d-7898-4917-ae04-7d0de7ee15df.config
+2026-12-15T02:02:33.3907605Z ##[endgroup]
+2026-12-15T02:02:33.3908413Z ##[group]Fetching the repository
+2026-12-15T02:02:33.3912258Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin 8cad176519fa1a9ba9cfac8d799f6999fd985025
+2026-12-15T02:02:39.9900216Z From https://github.com/TrillionniumFoundation/hepta-runtime
+2026-12-15T02:02:39.9900822Z  * branch            8cad176519fa1a9ba9cfac8d799f6999fd985025 -> FETCH_HEAD
+2026-12-15T02:02:39.9908125Z [command]/usr/bin/git rev-parse --verify --quiet 8cad176519fa1a9ba9cfac8d799f6999fd985025^{object}
+2026-12-15T02:02:39.9940471Z 8cad176519fa1a9ba9cfac8d799f6999fd985025
+2026-12-15T02:02:39.9943628Z ##[endgroup]
+2026-12-15T02:02:39.9943972Z ##[group]Determining the checkout info
+2026-12-15T02:02:39.9948199Z ##[endgroup]
+2026-12-15T02:02:39.9957646Z [command]/usr/bin/git sparse-checkout disable
+2026-12-15T02:02:39.9991850Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-15T02:02:40.0061023Z ##[group]Checking out the ref
+2026-12-15T02:02:40.0064744Z [command]/usr/bin/git checkout --progress --force 8cad176519fa1a9ba9cfac8d799f6999fd985025
+2026-12-15T02:02:41.0215331Z Updating files:  98% (9584/9758)
+2026-12-15T02:02:41.0261627Z Updating files:  99% (9661/9758)
+2026-12-15T02:02:41.0262691Z Updating files: 100% (9758/9758)
+2026-12-15T02:02:41.0263442Z Updating files: 100% (9758/9758), done.
+2026-12-15T02:02:41.0326044Z Note: switching to '8cad176519fa1a9ba9cfac8d799f6999fd985025'.
+2026-12-15T02:02:41.0326326Z 
+2026-12-15T02:02:41.0327623Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-15T02:02:41.0328011Z changes and commit them, and you can discard any commits you make in this
+2026-12-15T02:02:41.0328267Z state without impacting any branches by switching back to a branch.
+2026-12-15T02:02:41.0328422Z 
+2026-12-15T02:02:41.0328564Z If you want to create a new branch to retain commits you create, you may
+2026-12-15T02:02:41.0328803Z do so (now or later) by using -c with the switch command. Example:
+2026-12-15T02:02:41.0328942Z 
+2026-12-15T02:02:41.0329006Z   git switch -c <new-branch-name>
+2026-12-15T02:02:41.0329103Z 
+2026-12-15T02:02:41.0329202Z Or undo this operation with:
+2026-12-15T02:02:41.0329288Z 
+2026-12-15T02:02:41.0329354Z   git switch -
+2026-12-15T02:02:41.0329456Z 
+2026-12-15T02:02:41.0329632Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-15T02:02:41.0329792Z 
+2026-12-15T02:02:41.0329961Z HEAD is now at 8cad176 Merge HIA owner observation with resource and compiler source profiles [skip ci]
+2026-12-15T02:02:41.0421596Z ##[endgroup]
+2026-12-15T02:02:41.0468518Z [command]/usr/bin/git log -1 --format=%H
+2026-12-15T02:02:41.0501375Z 8cad176519fa1a9ba9cfac8d799f6999fd985025
+2026-12-15T02:02:41.0508016Z ##[group]Removing auth
+2026-12-15T02:02:41.0508447Z Removing SSH command configuration
+2026-12-15T02:02:41.0542100Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T02:02:41.0578260Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T02:02:41.0776280Z Removing HTTP extra header
+2026-12-15T02:02:41.0779073Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T02:02:41.0813204Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T02:02:41.1008209Z Removing includeIf entries pointing to credentials config files
+2026-12-15T02:02:41.1010471Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T02:02:41.1041640Z includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/rustfmt-source/.git.path
+2026-12-15T02:02:41.1042209Z includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/rustfmt-source/.git/worktrees/*.path
+2026-12-15T02:02:41.1042572Z includeif.gitdir:/github/workspace/rustfmt-source/.git.path
+2026-12-15T02:02:41.1042873Z includeif.gitdir:/github/workspace/rustfmt-source/.git/worktrees/*.path
+2026-12-15T02:02:41.1049882Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/rustfmt-source/.git.path
+2026-12-15T02:02:41.1082903Z /home/runner/work/_temp/git-credentials-659d503d-7898-4917-ae04-7d0de7ee15df.config
+2026-12-15T02:02:41.1090573Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/rustfmt-source/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-659d503d\-7898\-4917\-ae04\-7d0de7ee15df\.config
+2026-12-15T02:02:41.1134949Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/rustfmt-source/.git/worktrees/*.path
+2026-12-15T02:02:41.1167858Z /home/runner/work/_temp/git-credentials-659d503d-7898-4917-ae04-7d0de7ee15df.config
+2026-12-15T02:02:41.1174017Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/hepta-runtime/hepta-runtime/rustfmt-source/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-659d503d\-7898\-4917\-ae04\-7d0de7ee15df\.config
+2026-12-15T02:02:41.1212340Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/rustfmt-source/.git.path
+2026-12-15T02:02:41.1241788Z /github/runner_temp/git-credentials-659d503d-7898-4917-ae04-7d0de7ee15df.config
+2026-12-15T02:02:41.1247517Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/rustfmt-source/.git.path \/github\/runner_temp\/git\-credentials\-659d503d\-7898\-4917\-ae04\-7d0de7ee15df\.config
+2026-12-15T02:02:41.1286573Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/rustfmt-source/.git/worktrees/*.path
+2026-12-15T02:02:41.1315635Z /github/runner_temp/git-credentials-659d503d-7898-4917-ae04-7d0de7ee15df.config
+2026-12-15T02:02:41.1320931Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/rustfmt-source/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-659d503d\-7898\-4917\-ae04\-7d0de7ee15df\.config
+2026-12-15T02:02:41.1359171Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-15T02:02:41.1560312Z Removing credentials config '/home/runner/work/_temp/git-credentials-659d503d-7898-4917-ae04-7d0de7ee15df.config'
+2026-12-15T02:02:41.1569045Z ##[endgroup]
+2026-12-15T02:02:41.1674722Z ##[group]Run set -euo pipefail
+2026-12-15T02:02:41.1674929Z [36;1mset -euo pipefail[0m
+2026-12-15T02:02:41.1675057Z [36;1mumask 077[0m
+2026-12-15T02:02:41.1675207Z [36;1mcontroller="$GITHUB_WORKSPACE/rustfmt-controller"[0m
+2026-12-15T02:02:41.1675400Z [36;1mdonor="$GITHUB_WORKSPACE/rustfmt-source"[0m
+2026-12-15T02:02:41.1675618Z [36;1mtest "$(git -C "$controller" rev-parse HEAD)" = "$CONTROLLER_COMMIT"[0m
+2026-12-15T02:02:41.1675856Z [36;1mtest "$(git -C "$donor" rev-parse HEAD)" = "$AUTHOR_COMMIT"[0m
+2026-12-15T02:02:41.1676083Z [36;1mtest "$(git -C "$donor" rev-parse 'HEAD^{tree}')" = "$AUTHOR_TREE"[0m
+2026-12-15T02:02:41.1676458Z [36;1mtest "$(git -C "$donor" show -s --format=%P HEAD)" = "$AUTHOR_PARENTS"[0m
+2026-12-15T02:02:41.1676736Z [36;1mcontroller_status=$(git -C "$controller" status --porcelain --untracked-files=all)[0m
+2026-12-15T02:02:41.1676970Z [36;1mtest -z "$controller_status"[0m
+2026-12-15T02:02:41.1677672Z [36;1mdonor_status=$(git -C "$donor" status --porcelain --untracked-files=all)[0m
+2026-12-15T02:02:41.1677892Z [36;1mtest -z "$donor_status"[0m
+2026-12-15T02:02:41.1678063Z [36;1mfor name in method.py plan.json source-map.json; do[0m
+2026-12-15T02:02:41.1678292Z [36;1m  test -f "$controller/.github/scripts/hia_runtime_rustfmt_a6095/$name"[0m
+2026-12-15T02:02:41.1678545Z [36;1m  test ! -L "$controller/.github/scripts/hia_runtime_rustfmt_a6095/$name"[0m
+2026-12-15T02:02:41.1678870Z [36;1m  install -m 600 "$controller/.github/scripts/hia_runtime_rustfmt_a6095/$name" "$TASK_ROOT/capture/control/$name"[0m
+2026-12-15T02:02:41.1679145Z [36;1mdone[0m
+2026-12-15T02:02:41.1679392Z [36;1minstall -m 600 "$controller/.github/workflows/hia-runtime-rustfmt-a6095.yml" "$TASK_ROOT/capture/workflow.yml"[0m
+2026-12-15T02:02:41.1679677Z [36;1mcd "$TASK_ROOT/capture/control"[0m
+2026-12-15T02:02:41.1679835Z [36;1msha256sum --check --strict <<'PINS'[0m
+2026-12-15T02:02:41.1680071Z [36;1mfaf2b45dfdd363e607c7bf118bf4eb51a009c161f226e399741bbe39677a6591  method.py[0m
+2026-12-15T02:02:41.1680370Z [36;1madb2976649019e0b29ff881c1b039ad6fe1405c683f2e334a685909b29734ecb  plan.json[0m
+2026-12-15T02:02:41.1680678Z [36;1mb90dd4199eeb3ac0ea0fb793c83fae5647901097fa8c122a3cd75f576231cb74  source-map.json[0m
+2026-12-15T02:02:41.1680908Z [36;1mPINS[0m
+2026-12-15T02:02:41.1681104Z [36;1mgit -C "$controller" rev-parse 'HEAD^{tree}' > "$TASK_ROOT/capture/controller-tree.txt"[0m
+2026-12-15T02:02:41.1681391Z [36;1mgit -C "$donor" rev-parse HEAD > "$TASK_ROOT/capture/author-commit.txt"[0m
+2026-12-15T02:02:41.1681660Z [36;1mgit -C "$donor" rev-parse 'HEAD^{tree}' > "$TASK_ROOT/capture/author-tree.txt"[0m
+2026-12-15T02:02:41.1681941Z [36;1mgit -C "$donor" show -s --format=%P HEAD > "$TASK_ROOT/capture/author-parents.txt"[0m
+2026-12-15T02:02:41.1682187Z [36;1mgit --version > "$TASK_ROOT/capture/git-version.txt"[0m
+2026-12-15T02:02:41.1682418Z [36;1m# The separate author checkout is the isolated formatting worktree.[0m
+2026-12-15T02:02:41.1716378Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-15T02:02:41.1716556Z env:
+2026-12-15T02:02:41.1716701Z   AUTHOR_COMMIT: 8cad176519fa1a9ba9cfac8d799f6999fd985025
+2026-12-15T02:02:41.1716895Z   AUTHOR_TREE: bf63331d2aaa32e05cd2f8ea48e6e6757b73dcf8
+2026-12-15T02:02:41.1717324Z   AUTHOR_PARENTS: 70ff5927b1605cef632ea5c15c2bd6847a2d4886 80a404c0f6d35d37f384e5125c7423ab13de7923
+2026-12-15T02:02:41.1717606Z   CONTROLLER_COMMIT: 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:02:41.1717828Z   CONTROLLER_WORKFLOW_COMMIT: 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:02:41.1718030Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-15T02:02:41.1718161Z   PYTHONHASHSEED: 0
+2026-12-15T02:02:41.1718273Z   LC_ALL: C.UTF-8
+2026-12-15T02:02:41.1718439Z   TASK_ROOT: /home/runner/work/_temp/hia-runtime-rustfmt-49443362359-1
+2026-12-15T02:02:41.1718628Z ##[endgroup]
+2026-12-15T02:02:41.3045729Z method.py: OK
+2026-12-15T02:02:41.3045985Z plan.json: OK
+2026-12-15T02:02:41.3055517Z source-map.json: OK
+2026-12-15T02:02:41.3198744Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+2026-12-15T02:02:41.3198969Z with:
+2026-12-15T02:02:41.3199090Z   python-version: 3.14.10
+2026-12-15T02:02:41.3199220Z   architecture: x64
+2026-12-15T02:02:41.3199336Z   check-latest: false
+2026-12-15T02:02:41.3200665Z   token: ***
+2026-12-15T02:02:41.3200787Z   update-environment: true
+2026-12-15T02:02:41.3200921Z   allow-prereleases: false
+2026-12-15T02:02:41.3201047Z   freethreaded: false
+2026-12-15T02:02:41.3201165Z env:
+2026-12-15T02:02:41.3201303Z   AUTHOR_COMMIT: 8cad176519fa1a9ba9cfac8d799f6999fd985025
+2026-12-15T02:02:41.3201656Z   AUTHOR_TREE: bf63331d2aaa32e05cd2f8ea48e6e6757b73dcf8
+2026-12-15T02:02:41.3201919Z   AUTHOR_PARENTS: 70ff5927b1605cef632ea5c15c2bd6847a2d4886 80a404c0f6d35d37f384e5125c7423ab13de7923
+2026-12-15T02:02:41.3202201Z   CONTROLLER_COMMIT: 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:02:41.3202455Z   CONTROLLER_WORKFLOW_COMMIT: 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:02:41.3202654Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-15T02:02:41.3202789Z   PYTHONHASHSEED: 0
+2026-12-15T02:02:41.3202904Z   LC_ALL: C.UTF-8
+2026-12-15T02:02:41.3203070Z   TASK_ROOT: /home/runner/work/_temp/hia-runtime-rustfmt-49443362359-1
+2026-12-15T02:02:41.3203257Z ##[endgroup]
+2026-12-15T02:02:41.4035982Z ##[group]Installed versions
+2026-12-15T02:02:41.4062023Z (node:2504) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-15T02:02:41.4062573Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-15T02:02:41.4063065Z Successfully set up CPython (3.14.10)
+2026-12-15T02:02:41.4063455Z ##[endgroup]
+2026-12-15T02:02:41.4218588Z ##[group]Run set -euo pipefail
+2026-12-15T02:02:41.4218803Z [36;1mset -euo pipefail[0m
+2026-12-15T02:02:41.4218932Z [36;1mumask 077[0m
+2026-12-15T02:02:41.4219234Z [36;1mpython -I -B -c 'import sys; assert sys.version_info[:3] == (3, 14, 10), sys.version; print(sys.version)' > "$TASK_ROOT/capture/setup-python-version.txt"[0m
+2026-12-15T02:02:41.4219712Z [36;1mpython -I -B -m venv --copies --without-pip "$TASK_ROOT/venv" > "$TASK_ROOT/capture/venv.stdout" 2> "$TASK_ROOT/capture/venv.stderr"[0m
+2026-12-15T02:02:41.4220050Z [36;1m"$TASK_ROOT/venv/bin/python" -I -B - "$TASK_ROOT" <<'PY'[0m
+2026-12-15T02:02:41.4220233Z [36;1mimport hashlib[0m
+2026-12-15T02:02:41.4220354Z [36;1mimport json[0m
+2026-12-15T02:02:41.4220472Z [36;1mimport os[0m
+2026-12-15T02:02:41.4220591Z [36;1mfrom pathlib import Path[0m
+2026-12-15T02:02:41.4220728Z [36;1mimport stat[0m
+2026-12-15T02:02:41.4220854Z [36;1mimport sys[0m
+2026-12-15T02:02:41.4221021Z [36;1mtask = Path(sys.argv[1]).resolve(strict=True)[0m
+2026-12-15T02:02:41.4221228Z [36;1minterpreter = Path(sys.executable).resolve(strict=True)[0m
+2026-12-15T02:02:41.4221438Z [36;1mprivate_root = (task / "venv").resolve(strict=True)[0m
+2026-12-15T02:02:41.4221644Z [36;1mprivate_bin = (private_root / "bin").resolve(strict=True)[0m
+2026-12-15T02:02:41.4221888Z [36;1mif (sys.version_info[:3] != (3, 14, 10) or interpreter.parent != private_bin[0m
+2026-12-15T02:02:41.4222139Z [36;1m        or Path(sys.prefix).resolve(strict=True) != private_root[0m
+2026-12-15T02:02:41.4222339Z [36;1m        or sys.prefix == sys.base_prefix):[0m
+2026-12-15T02:02:41.4222557Z [36;1m    raise ValueError("the exact independent interpreter was not selected")[0m
+2026-12-15T02:02:41.4222798Z [36;1mif any(name.startswith("HEPTA_") for name in os.environ):[0m
+2026-12-15T02:02:41.4223078Z [36;1m    raise ValueError("Source transport must not inherit a selected product-owner environment")[0m
+2026-12-15T02:02:41.4223467Z [36;1mcfg_path = private_root / "pyvenv.cfg"[0m
+2026-12-15T02:02:41.4223722Z [36;1mcfg_raw = cfg_path.read_bytes()[0m
+2026-12-15T02:02:41.4224052Z [36;1mcfg = dict(line.split(" = ", 1) for line in cfg_raw.decode("utf-8").splitlines()[0m
+2026-12-15T02:02:41.4224382Z [36;1m           if " = " in line)[0m
+2026-12-15T02:02:41.4224661Z [36;1mif cfg.get("include-system-site-packages") != "false":[0m
+2026-12-15T02:02:41.4225085Z [36;1m    raise ValueError("the independent environment must not inherit system site packages")[0m
+2026-12-15T02:02:41.4225495Z [36;1minfo = interpreter.stat(follow_symlinks=False)[0m
+2026-12-15T02:02:41.4225813Z [36;1mif (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1[0m
+2026-12-15T02:02:41.4226151Z [36;1m        or info.st_uid != os.getuid() or info.st_mode & 0o022[0m
+2026-12-15T02:02:41.4226456Z [36;1m        or not 0 <= info.st_size <= 64 << 20):[0m
+2026-12-15T02:02:41.4226828Z [36;1m    raise ValueError("the original strict interpreter-file conditions are not met")[0m
+2026-12-15T02:02:41.4227515Z [36;1mwith interpreter.open("rb") as stream:[0m
+2026-12-15T02:02:41.4227746Z [36;1m    raw = stream.read((64 << 20) + 1)[0m
+2026-12-15T02:02:41.4227983Z [36;1mafter = interpreter.stat(follow_symlinks=False)[0m
+2026-12-15T02:02:41.4228218Z [36;1mif (len(raw) != info.st_size or[0m
+2026-12-15T02:02:41.4228444Z [36;1m        (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns) !=[0m
+2026-12-15T02:02:41.4228735Z [36;1m        (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns)):[0m
+2026-12-15T02:02:41.4229019Z [36;1m    raise ValueError("interpreter observation was incomplete or changed")[0m
+2026-12-15T02:02:41.4229221Z [36;1mrecord = {[0m
+2026-12-15T02:02:41.4229395Z [36;1m    "schema": "hia.audit.runtime-rustfmt-tool-preparation.v1",[0m
+2026-12-15T02:02:41.4229643Z [36;1m    "python_version": sys.version,[0m
+2026-12-15T02:02:41.4229973Z [36;1m    "interpreter": {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),[0m
+2026-12-15T02:02:41.4230461Z [36;1m                    "mode": stat.S_IMODE(info.st_mode), "nlink": info.st_nlink},[0m
+2026-12-15T02:02:41.4230732Z [36;1m    "pyvenv_cfg": {"bytes": len(cfg_raw), "sha256": hashlib.sha256(cfg_raw).hexdigest()},[0m
+2026-12-15T02:02:41.4230992Z [36;1m    "third_party_packages_installed": False, "pip_used": False,[0m
+2026-12-15T02:02:41.4231213Z [36;1m    "product_imports": False, "target_execution": False,[0m
+2026-12-15T02:02:41.4231452Z [36;1m    "source_method_started": False,[0m
+2026-12-15T02:02:41.4231750Z [36;1m    "note": "Preparation only. The unchanged method separately records complete interpreter identities before and after.",[0m
+2026-12-15T02:02:41.4232028Z [36;1m}[0m
+2026-12-15T02:02:41.4232224Z [36;1mwith (task / "capture" / "tool-preparation.json").open("x", encoding="utf-8") as out:[0m
+2026-12-15T02:02:41.4232485Z [36;1m    json.dump(record, out, sort_keys=True, indent=2)[0m
+2026-12-15T02:02:41.4232663Z [36;1m    out.write("\n")[0m
+2026-12-15T02:02:41.4232791Z [36;1mPY[0m
+2026-12-15T02:02:41.4284416Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-15T02:02:41.4284619Z env:
+2026-12-15T02:02:41.4284769Z   AUTHOR_COMMIT: 8cad176519fa1a9ba9cfac8d799f6999fd985025
+2026-12-15T02:02:41.4284969Z   AUTHOR_TREE: bf63331d2aaa32e05cd2f8ea48e6e6757b73dcf8
+2026-12-15T02:02:41.4285234Z   AUTHOR_PARENTS: 70ff5927b1605cef632ea5c15c2bd6847a2d4886 80a404c0f6d35d37f384e5125c7423ab13de7923
+2026-12-15T02:02:41.4285520Z   CONTROLLER_COMMIT: 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:02:41.4285746Z   CONTROLLER_WORKFLOW_COMMIT: 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:02:41.4285945Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-15T02:02:41.4286079Z   PYTHONHASHSEED: 0
+2026-12-15T02:02:41.4286194Z   LC_ALL: C.UTF-8
+2026-12-15T02:02:41.4286361Z   TASK_ROOT: /home/runner/work/_temp/hia-runtime-rustfmt-49443362359-1
+2026-12-15T02:02:41.4286586Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T02:02:41.4286916Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-15T02:02:41.4287426Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T02:02:41.4287744Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T02:02:41.4288063Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T02:02:41.4288383Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-15T02:02:41.4288660Z ##[endgroup]
+2026-12-15T02:02:41.6295514Z ##[group]Run set -euo pipefail
+2026-12-15T02:02:41.6295817Z [36;1mset -euo pipefail[0m
+2026-12-15T02:02:41.6296005Z [36;1mumask 077[0m
+2026-12-15T02:02:41.6296185Z [36;1mcargo_proxy=$(type -P cargo)[0m
+2026-12-15T02:02:41.6296421Z [36;1mrustup_program=$(type -P rustup)[0m
+2026-12-15T02:02:41.6296648Z [36;1m[[ "$cargo_proxy" = /* ]][0m
+2026-12-15T02:02:41.6296852Z [36;1m[[ "$rustup_program" = /* ]][0m
+2026-12-15T02:02:41.6297387Z [36;1mcommand=([0m
+2026-12-15T02:02:41.6297658Z [36;1m  "$TASK_ROOT/venv/bin/python" -I -B "$TASK_ROOT/capture/control/method.py"[0m
+2026-12-15T02:02:41.6298010Z [36;1m  --source "$GITHUB_WORKSPACE/rustfmt-source"[0m
+2026-12-15T02:02:41.6298317Z [36;1m  --source-map "$TASK_ROOT/capture/control/source-map.json"[0m
+2026-12-15T02:02:41.6298626Z [36;1m  --plan "$TASK_ROOT/capture/control/plan.json"[0m
+2026-12-15T02:02:41.6298999Z [36;1m  --plan-sha256 adb2976649019e0b29ff881c1b039ad6fe1405c683f2e334a685909b29734ecb[0m
+2026-12-15T02:02:41.6299365Z [36;1m  --task-root "$TASK_ROOT/work"[0m
+2026-12-15T02:02:41.6299588Z [36;1m  --cargo-proxy "$cargo_proxy"[0m
+2026-12-15T02:02:41.6299798Z [36;1m  --rustup "$rustup_program"[0m
+2026-12-15T02:02:41.6300030Z [36;1m  --controller-sha "$CONTROLLER_COMMIT"[0m
+2026-12-15T02:02:41.6300273Z [36;1m  --event-name "$GITHUB_EVENT_NAME"[0m
+2026-12-15T02:02:41.6300524Z [36;1m  --event-ref "$GITHUB_REF"[0m
+2026-12-15T02:02:41.6300729Z [36;1m  --run-id "$GITHUB_RUN_ID"[0m
+2026-12-15T02:02:41.6300967Z [36;1m  --run-attempt "$GITHUB_RUN_ATTEMPT"[0m
+2026-12-15T02:02:41.6301185Z [36;1m)[0m
+2026-12-15T02:02:41.6301509Z [36;1m"$TASK_ROOT/venv/bin/python" -I -B - "$TASK_ROOT/capture/outer-request.json" "${command[@]}" <<'PY'[0m
+2026-12-15T02:02:41.6301943Z [36;1mimport json[0m
+2026-12-15T02:02:41.6302134Z [36;1mfrom pathlib import Path[0m
+2026-12-15T02:02:41.6302338Z [36;1mimport sys[0m
+2026-12-15T02:02:41.6302572Z [36;1mwith Path(sys.argv[1]).open("x", encoding="utf-8") as out:[0m
+2026-12-15T02:02:41.6302971Z [36;1m    json.dump({"schema": "hia.audit.runtime-rustfmt-outer-request.v1",[0m
+2026-12-15T02:02:41.6303337Z [36;1m               "argv": sys.argv[2:], "attempts": 1,[0m
+2026-12-15T02:02:41.6303650Z [36;1m               "method_seconds": 300, "method_post_reserve_seconds": 30,[0m
+2026-12-15T02:02:41.6304020Z [36;1m               "workflow_step_minutes": 6, "no_product_execution": True},[0m
+2026-12-15T02:02:41.6304339Z [36;1m              out, sort_keys=True, indent=2)[0m
+2026-12-15T02:02:41.6304597Z [36;1m    out.write("\n")[0m
+2026-12-15T02:02:41.6304797Z [36;1mPY[0m
+2026-12-15T02:02:41.6304964Z [36;1mcd "$TASK_ROOT"[0m
+2026-12-15T02:02:41.6305146Z [36;1mset +e[0m
+2026-12-15T02:02:41.6305457Z [36;1m"${command[@]}" > "$TASK_ROOT/capture/method.stdout" 2> "$TASK_ROOT/capture/method.stderr"[0m
+2026-12-15T02:02:41.6305812Z [36;1mmethod_status=$?[0m
+2026-12-15T02:02:41.6306001Z [36;1mset -e[0m
+2026-12-15T02:02:41.6306272Z [36;1mprintf '%s\n' "$method_status" > "$TASK_ROOT/capture/outer-returncode.txt"[0m
+2026-12-15T02:02:41.6307277Z [36;1mprintf '{"schema":"hia.audit.runtime-rustfmt-outer-terminal.v1","observed_exit_code":%s,"method_command_attempts":1,"product_execution":false,"semantic_diff_review":"PENDING"}\n' "$method_status" > "$TASK_ROOT/capture/outer-terminal.json"[0m
+2026-12-15T02:02:41.6308225Z [36;1mprintf 'HIA_RUNTIME_RUSTFMT_OUTER exit_code=%s attempts=1 semantic_review=PENDING\n' "$method_status"[0m
+2026-12-15T02:02:41.6308645Z [36;1mexit "$method_status"[0m
+2026-12-15T02:02:41.6355015Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-15T02:02:41.6355301Z env:
+2026-12-15T02:02:41.6355524Z   AUTHOR_COMMIT: 8cad176519fa1a9ba9cfac8d799f6999fd985025
+2026-12-15T02:02:41.6355835Z   AUTHOR_TREE: bf63331d2aaa32e05cd2f8ea48e6e6757b73dcf8
+2026-12-15T02:02:41.6356254Z   AUTHOR_PARENTS: 70ff5927b1605cef632ea5c15c2bd6847a2d4886 80a404c0f6d35d37f384e5125c7423ab13de7923
+2026-12-15T02:02:41.6356915Z   CONTROLLER_COMMIT: 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:02:41.6357432Z   CONTROLLER_WORKFLOW_COMMIT: 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:02:41.6357746Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-15T02:02:41.6357947Z   PYTHONHASHSEED: 0
+2026-12-15T02:02:41.6358118Z   LC_ALL: C.UTF-8
+2026-12-15T02:02:41.6358367Z   TASK_ROOT: /home/runner/work/_temp/hia-runtime-rustfmt-49443362359-1
+2026-12-15T02:02:41.6358720Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T02:02:41.6359246Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-15T02:02:41.6359584Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T02:02:41.6359919Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T02:02:41.6360229Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T02:02:41.6360544Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-15T02:02:41.6360810Z ##[endgroup]
+2026-12-15T02:03:01.2263880Z HIA_RUNTIME_RUSTFMT_OUTER exit_code=0 attempts=1 semantic_review=PENDING
+2026-12-15T02:03:01.2949658Z ##[group]Run set -euo pipefail
+2026-12-15T02:03:01.2949940Z [36;1mset -euo pipefail[0m
+2026-12-15T02:03:01.2950125Z [36;1mumask 077[0m
+2026-12-15T02:03:01.2950304Z [36;1mtest -d "$TASK_ROOT/capture"[0m
+2026-12-15T02:03:01.2950653Z [36;1mif test -d "$TASK_ROOT/work/evidence" && test ! -L "$TASK_ROOT/work/evidence"; then[0m
+2026-12-15T02:03:01.2951042Z [36;1m  test ! -e "$TASK_ROOT/capture/evidence"[0m
+2026-12-15T02:03:01.2951374Z [36;1m  mv -- "$TASK_ROOT/work/evidence" "$TASK_ROOT/capture/evidence"[0m
+2026-12-15T02:03:01.2951665Z [36;1mfi[0m
+2026-12-15T02:03:01.2951876Z [36;1mcontroller="$GITHUB_WORKSPACE/rustfmt-controller"[0m
+2026-12-15T02:03:01.2952165Z [36;1mdonor="$GITHUB_WORKSPACE/rustfmt-source"[0m
+2026-12-15T02:03:01.2952407Z [36;1m{[0m
+2026-12-15T02:03:01.2952649Z [36;1m  test "$(git -C "$controller" rev-parse HEAD)" = "$CONTROLLER_COMMIT"[0m
+2026-12-15T02:03:01.2952990Z [36;1m  test "$(git -C "$donor" rev-parse HEAD)" = "$AUTHOR_COMMIT"[0m
+2026-12-15T02:03:01.2953347Z [36;1m  test "$(git -C "$donor" rev-parse 'HEAD^{tree}')" = "$AUTHOR_TREE"[0m
+2026-12-15T02:03:01.2953696Z [36;1m  test "$(git -C "$donor" show -s --format=%P HEAD)" = "$AUTHOR_PARENTS"[0m
+2026-12-15T02:03:01.2954104Z [36;1m  controller_status=$(git -C "$controller" status --porcelain --untracked-files=all)[0m
+2026-12-15T02:03:01.2954451Z [36;1m  test -z "$controller_status"[0m
+2026-12-15T02:03:01.2954670Z [36;1m  cd "$TASK_ROOT/capture/control"[0m
+2026-12-15T02:03:01.2954910Z [36;1m  sha256sum --check --strict <<'PINS'[0m
+2026-12-15T02:03:01.2955292Z [36;1mfaf2b45dfdd363e607c7bf118bf4eb51a009c161f226e399741bbe39677a6591  method.py[0m
+2026-12-15T02:03:01.2955770Z [36;1madb2976649019e0b29ff881c1b039ad6fe1405c683f2e334a685909b29734ecb  plan.json[0m
+2026-12-15T02:03:01.2956284Z [36;1mb90dd4199eeb3ac0ea0fb793c83fae5647901097fa8c122a3cd75f576231cb74  source-map.json[0m
+2026-12-15T02:03:01.2956641Z [36;1mPINS[0m
+2026-12-15T02:03:01.2956918Z [36;1m  printf '%s\n' FIXED_CONTROLLER_CONTROLS_AND_SOURCE_COMMIT_RETAINED[0m
+2026-12-15T02:03:01.2957477Z [36;1m} > "$TASK_ROOT/capture/transport-after.stdout" 2> "$TASK_ROOT/capture/transport-after.stderr"[0m
+2026-12-15T02:03:01.2957975Z [36;1m# Formatted Rust bytes are retained by the method; semantic diff review is pending.[0m
+2026-12-15T02:03:01.2993555Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-15T02:03:01.2993727Z env:
+2026-12-15T02:03:01.2993869Z   AUTHOR_COMMIT: 8cad176519fa1a9ba9cfac8d799f6999fd985025
+2026-12-15T02:03:01.2994062Z   AUTHOR_TREE: bf63331d2aaa32e05cd2f8ea48e6e6757b73dcf8
+2026-12-15T02:03:01.2994318Z   AUTHOR_PARENTS: 70ff5927b1605cef632ea5c15c2bd6847a2d4886 80a404c0f6d35d37f384e5125c7423ab13de7923
+2026-12-15T02:03:01.2994593Z   CONTROLLER_COMMIT: 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:03:01.2994815Z   CONTROLLER_WORKFLOW_COMMIT: 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:03:01.2995007Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-15T02:03:01.2995139Z   PYTHONHASHSEED: 0
+2026-12-15T02:03:01.2995250Z   LC_ALL: C.UTF-8
+2026-12-15T02:03:01.2995408Z   TASK_ROOT: /home/runner/work/_temp/hia-runtime-rustfmt-49443362359-1
+2026-12-15T02:03:01.2995627Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T02:03:01.2995842Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-15T02:03:01.2996058Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T02:03:01.2996383Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T02:03:01.2996582Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T02:03:01.2996787Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-15T02:03:01.2996957Z ##[endgroup]
+2026-12-15T02:03:01.5354697Z ##[group]Run set -euo pipefail
+2026-12-15T02:03:01.5354917Z [36;1mset -euo pipefail[0m
+2026-12-15T02:03:01.5355042Z [36;1mumask 077[0m
+2026-12-15T02:03:01.5355195Z [36;1mcontroller="$GITHUB_WORKSPACE/rustfmt-controller"[0m
+2026-12-15T02:03:01.5355375Z [36;1mcd "$controller"[0m
+2026-12-15T02:03:01.5355518Z [36;1msha256sum --check --strict <<'LOGGER'[0m
+2026-12-15T02:03:01.5355844Z [36;1mfc882ed58925df3ffe2f2171343be49ec523988f2c1bc4a0fe8b8b6f7652b4e6  .github/scripts/hia_runtime_rustfmt_a6095/log_evidence.py[0m
+2026-12-15T02:03:01.5356142Z [36;1mLOGGER[0m
+2026-12-15T02:03:01.5356332Z [36;1mtest -d "$TASK_ROOT/capture"[0m
+2026-12-15T02:03:01.5356547Z [36;1mset -C[0m
+2026-12-15T02:03:01.5356868Z [36;1mset +e[0m
+2026-12-15T02:03:01.5357483Z [36;1mpython -I -B "$controller/.github/scripts/hia_runtime_rustfmt_a6095/log_evidence.py" inventory "$TASK_ROOT/capture" \[0m
+2026-12-15T02:03:01.5358027Z [36;1m  > "$TASK_ROOT/capture/transport-inventory.json" 2> "$TASK_ROOT/capture/transport-inventory.stderr"[0m
+2026-12-15T02:03:01.5358411Z [36;1minventory_status=$?[0m
+2026-12-15T02:03:01.5358645Z [36;1mset -e[0m
+2026-12-15T02:03:01.5358950Z [36;1mprintf '%s\n' "$inventory_status" > "$TASK_ROOT/capture/transport-inventory-returncode.txt"[0m
+2026-12-15T02:03:01.5359395Z [36;1mpython -I -B - "$TASK_ROOT/capture/transport-inventory.json" "$GITHUB_OUTPUT" <<'PY'[0m
+2026-12-15T02:03:01.5359688Z [36;1mimport hashlib[0m
+2026-12-15T02:03:01.5359931Z [36;1mimport json[0m
+2026-12-15T02:03:01.5360164Z [36;1mfrom pathlib import Path[0m
+2026-12-15T02:03:01.5360399Z [36;1mimport sys[0m
+2026-12-15T02:03:01.5360620Z [36;1mraw = Path(sys.argv[1]).read_bytes()[0m
+2026-12-15T02:03:01.5372461Z [36;1mif not 0 < len(raw) <= 512 << 10:[0m
+2026-12-15T02:03:01.5372754Z [36;1m    raise ValueError("complete producer inventory is unavailable")[0m
+2026-12-15T02:03:01.5373049Z [36;1mvalue = json.loads(raw)[0m
+2026-12-15T02:03:01.5373349Z [36;1mif (value.get("schema") != "hia.audit.runtime-rustfmt-inventory.v1"[0m
+2026-12-15T02:03:01.5373842Z [36;1m        or value.get("status") not in ("INVENTORY_COMPLETE", "HOLD_EVIDENCE_INCOMPLETE")[0m
+2026-12-15T02:03:01.5374217Z [36;1m        or not 1 <= value["part_plan"]["part_count"] <= 20[0m
+2026-12-15T02:03:01.5374541Z [36;1m        or value["context"]["source_commit"] != "8cad176519fa1a9ba9cfac8d799f6999fd985025"):[0m
+2026-12-15T02:03:01.5374811Z [36;1m    raise ValueError("original inventory identity differs")[0m
+2026-12-15T02:03:01.5375047Z [36;1minfo = {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),[0m
+2026-12-15T02:03:01.5375331Z [36;1m        "git_blob": hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()}[0m
+2026-12-15T02:03:01.5375617Z [36;1mwith Path(sys.argv[2]).open("a", encoding="utf-8") as output:[0m
+2026-12-15T02:03:01.5375829Z [36;1m    for name in ("bytes", "sha256", "git_blob"):[0m
+2026-12-15T02:03:01.5376026Z [36;1m        output.write(name + "=" + str(info[name]) + "\n")[0m
+2026-12-15T02:03:01.5376331Z [36;1m    output.write("part_indices=" + json.dumps(list(range(value["part_plan"]["part_count"])), separators=(",", ":")) + "\n")[0m
+2026-12-15T02:03:01.5376638Z [36;1mprint("HIA_RUNTIME_RUSTFMT_INVENTORY " + json.dumps([0m
+2026-12-15T02:03:01.5376913Z [36;1m    {"pin": info, "inventory_status": value["status"], "part_count": value["part_plan"]["part_count"],[0m
+2026-12-15T02:03:01.5377390Z [36;1m     "body_bytes_logged_here": 0, "global_evidence_complete": False}, sort_keys=True))[0m
+2026-12-15T02:03:01.5377606Z [36;1mPY[0m
+2026-12-15T02:03:01.5377717Z [36;1mexit "$inventory_status"[0m
+2026-12-15T02:03:01.5412228Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-15T02:03:01.5412553Z env:
+2026-12-15T02:03:01.5412692Z   AUTHOR_COMMIT: 8cad176519fa1a9ba9cfac8d799f6999fd985025
+2026-12-15T02:03:01.5412887Z   AUTHOR_TREE: bf63331d2aaa32e05cd2f8ea48e6e6757b73dcf8
+2026-12-15T02:03:01.5413298Z   AUTHOR_PARENTS: 70ff5927b1605cef632ea5c15c2bd6847a2d4886 80a404c0f6d35d37f384e5125c7423ab13de7923
+2026-12-15T02:03:01.5413579Z   CONTROLLER_COMMIT: 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:03:01.5413801Z   CONTROLLER_WORKFLOW_COMMIT: 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:03:01.5413994Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-15T02:03:01.5414122Z   PYTHONHASHSEED: 0
+2026-12-15T02:03:01.5414231Z   LC_ALL: C.UTF-8
+2026-12-15T02:03:01.5414389Z   TASK_ROOT: /home/runner/work/_temp/hia-runtime-rustfmt-49443362359-1
+2026-12-15T02:03:01.5414605Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T02:03:01.5414819Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-15T02:03:01.5415032Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T02:03:01.5415239Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T02:03:01.5415433Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T02:03:01.5415636Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-15T02:03:01.5415805Z ##[endgroup]
+2026-12-15T02:03:01.6581172Z .github/scripts/hia_runtime_rustfmt_a6095/log_evidence.py: OK
+2026-12-15T02:03:01.7787843Z HIA_RUNTIME_RUSTFMT_INVENTORY {"body_bytes_logged_here": 0, "global_evidence_complete": false, "inventory_status": "INVENTORY_COMPLETE", "part_count": 3, "pin": {"bytes": 17889, "git_blob": "89bab4517f8a52db6b7b8f7dfcd3b3d157de68a1", "sha256": "c7dad38d99808a87acb68b5a3ac200428cb42d77818fe1eda1e9219d50afb15c"}}
+2026-12-15T02:03:01.8363965Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-15T02:03:01.8364187Z with:
+2026-12-15T02:03:01.8364326Z   name: HIA_Runtime_Rustfmt_49443362359_attempt1_Original
+2026-12-15T02:03:01.8364568Z   path: /home/runner/work/_temp/hia-runtime-rustfmt-49443362359-1/capture/
+2026-12-15T02:03:01.8364792Z   if-no-files-found: error
+2026-12-15T02:03:01.8364970Z   include-hidden-files: true
+2026-12-15T02:03:01.8365096Z   retention-days: 14
+2026-12-15T02:03:01.8365212Z   compression-level: 6
+2026-12-15T02:03:01.8365327Z   overwrite: false
+2026-12-15T02:03:01.8365432Z env:
+2026-12-15T02:03:01.8365564Z   AUTHOR_COMMIT: 8cad176519fa1a9ba9cfac8d799f6999fd985025
+2026-12-15T02:03:01.8365755Z   AUTHOR_TREE: bf63331d2aaa32e05cd2f8ea48e6e6757b73dcf8
+2026-12-15T02:03:01.8366017Z   AUTHOR_PARENTS: 70ff5927b1605cef632ea5c15c2bd6847a2d4886 80a404c0f6d35d37f384e5125c7423ab13de7923
+2026-12-15T02:03:01.8366295Z   CONTROLLER_COMMIT: 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:03:01.8366539Z   CONTROLLER_WORKFLOW_COMMIT: 4de01afece32e220eb90540bb5a0a91c0948e3dc
+2026-12-15T02:03:01.8366732Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-15T02:03:01.8366857Z   PYTHONHASHSEED: 0
+2026-12-15T02:03:01.8366967Z   LC_ALL: C.UTF-8
+2026-12-15T02:03:01.8367237Z   TASK_ROOT: /home/runner/work/_temp/hia-runtime-rustfmt-49443362359-1
+2026-12-15T02:03:01.8367453Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T02:03:01.8367669Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-15T02:03:01.8367882Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T02:03:01.8368084Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T02:03:01.8368286Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T02:03:01.8368488Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-15T02:03:01.8368657Z ##[endgroup]
+2026-12-15T02:03:01.9461897Z (node:2646) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-15T02:03:01.9462369Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-15T02:03:01.9600066Z With the provided path, there will be 78 files uploaded
+2026-12-15T02:03:01.9603253Z Artifact name is valid!
+2026-12-15T02:03:01.9603704Z Root directory input is valid!
+2026-12-15T02:03:02.2709102Z Beginning upload of artifact content to blob storage
+2026-12-15T02:03:02.5019407Z (node:2646) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-15T02:03:02.9373071Z Uploaded bytes 4102456
+2026-12-15T02:03:02.9735896Z Finished uploading artifact content to blob storage!
+2026-12-15T02:03:02.9736593Z SHA256 digest of uploaded artifact zip is f0214b9f36d494a9e61e5947c1e696bfc2d84ba210fd32b6c588d95556220820
+2026-12-15T02:03:02.9738236Z Finalizing artifact upload
+2026-12-15T02:03:03.3464299Z Artifact HIA_Runtime_Rustfmt_49443362359_attempt1_Original.zip successfully finalized. Artifact ID 16834807714
+2026-12-15T02:03:03.3464812Z Artifact HIA_Runtime_Rustfmt_49443362359_attempt1_Original has been successfully uploaded! Final size is 4102456 bytes. Artifact ID is 16834807714
+2026-12-15T02:03:03.3469685Z Artifact download URL: https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49443362359/artifacts/16834807714
+2026-12-15T02:03:03.3651041Z Post job cleanup.
+2026-12-15T02:03:03.4440979Z (node:2659) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-15T02:03:03.4441378Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-15T02:03:03.4582289Z Post job cleanup.
+2026-12-15T02:03:03.5185807Z [command]/usr/bin/git version
+2026-12-15T02:03:03.5237800Z git version 2.56.1
+2026-12-15T02:03:03.5247778Z Temporarily overriding HOME='/home/runner/work/_temp/fa7312f9-eb50-4cde-a597-37e4e17c319d' before making global git config changes
+2026-12-15T02:03:03.5248195Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-15T02:03:03.5250314Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/hepta-runtime/hepta-runtime/rustfmt-source
+2026-12-15T02:03:03.5285080Z Removing SSH command configuration
+2026-12-15T02:03:03.5285580Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T02:03:03.5318128Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T02:03:03.5553503Z Removing HTTP extra header
+2026-12-15T02:03:03.5558965Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T02:03:03.5593441Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T02:03:03.5828660Z Removing includeIf entries pointing to credentials config files
+2026-12-15T02:03:03.5830094Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T02:03:03.5907234Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-15T02:03:03.6243488Z Post job cleanup.
+2026-12-15T02:03:03.6782284Z [command]/usr/bin/git version
+2026-12-15T02:03:03.6816758Z git version 2.56.1
+2026-12-15T02:03:03.6857769Z Temporarily overriding HOME='/home/runner/work/_temp/beea665c-6d4c-4e33-b952-163d19df651e' before making global git config changes
+2026-12-15T02:03:03.6858708Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-15T02:03:03.6859506Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/hepta-runtime/hepta-runtime/rustfmt-controller
+2026-12-15T02:03:03.6869673Z Removing SSH command configuration
+2026-12-15T02:03:03.6873495Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T02:03:03.6904575Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T02:03:03.7141144Z Removing HTTP extra header
+2026-12-15T02:03:03.7145853Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T02:03:03.7179085Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T02:03:03.7410087Z Removing includeIf entries pointing to credentials config files
+2026-12-15T02:03:03.7416467Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T02:03:03.7456414Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-15T02:03:03.7810194Z Evaluate and set job outputs
+2026-12-15T02:03:03.7818043Z Set output 'artifact_id'
+2026-12-15T02:03:03.7819733Z Set output 'artifact_sha256'
+2026-12-15T02:03:03.7820330Z Set output 'inventory_sha256'
+2026-12-15T02:03:03.7820637Z Set output 'inventory_git_blob'
+2026-12-15T02:03:03.7820921Z Set output 'inventory_bytes'
+2026-12-15T02:03:03.7821194Z Set output 'part_indices'
+2026-12-15T02:03:03.7821840Z Cleaning up orphan processes
+2026-12-15T02:03:03.8062570Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

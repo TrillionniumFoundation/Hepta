@@ -1,0 +1,1414 @@
+{
+  "schema": "hia.audit.runtime-rustfmt-r4-root-original-union-and-source-review.v1",
+  "status": "ACTUAL_FORMAT_AND_CHECK_PASS_FIVE_FILE_SOURCE_ACCEPTED",
+  "original_jobs": [
+    {
+      "ordinal": 91,
+      "reservation": {
+        "bytes": 2541,
+        "sha256": "c22419bfa966f76e2e89fb8ce7ed8c98168e5a6162d91a2e0d2b7cad2331ebdf",
+        "git_blob": "59c5bb1e698af1d662f05194821aeaf2e0981549"
+      },
+      "original": {
+        "bytes": 67438,
+        "sha256": "3d522e9c9e6415af91b9b1378f0c68aa0c37ccfe976bd477838b958383a73bd1",
+        "git_blob": "2768927b4cb26d06f31b776ca9a0a443743d6325"
+      }
+    },
+    {
+      "ordinal": 92,
+      "reservation": {
+        "bytes": 2476,
+        "sha256": "9f553f6809a21f58a565fd2e6c5711879efe84e5e220cb78d4bed447140f5ef2",
+        "git_blob": "a83370e288879e3f4fcdb66ec330059816090aa5"
+      },
+      "original": {
+        "bytes": 1416184,
+        "sha256": "57f3749f57e5e0239da04df12ddb3ca802a90a34d04597f7644ec02c7963e22a",
+        "git_blob": "bbd2ed0f6239da52e55507ec274afca7105ae475"
+      }
+    },
+    {
+      "ordinal": 93,
+      "reservation": {
+        "bytes": 2489,
+        "sha256": "02d7f472f3317c2e6a43ea4cd0c2ba307649a563e46f2b6a9461e9d05dacb4b3",
+        "git_blob": "0316a50c9e482982e1e6f51e00e0cd31d643a9a1"
+      },
+      "original": {
+        "bytes": 4046271,
+        "sha256": "c43462db91184a905cb622cb69546bbb654a003ff282bef9923b9ca14826667c",
+        "git_blob": "f83f16b7e69648af76c1d31f05529a86d229438b"
+      }
+    },
+    {
+      "ordinal": 94,
+      "reservation": {
+        "bytes": 2507,
+        "sha256": "cedcb78fea6016e4cc5aca096cfb54763a91455df36b212755d051c5220a5423",
+        "git_blob": "1314fdd10570e2780d88e8ab328bc1fe9de2cef6"
+      },
+      "original": {
+        "bytes": 4046270,
+        "sha256": "02279d33054305f73a50e345daf6bd3690f24c3d3242618f774c927b59cb9425",
+        "git_blob": "649c3f4717ed108a2613229dd1a1370bd1451f6f"
+      }
+    }
+  ],
+  "source": {
+    "bytes": 408476708,
+    "commit": "8cad176519fa1a9ba9cfac8d799f6999fd985025",
+    "files": 9758,
+    "map": {
+      "bytes": 2077756,
+      "git_blob": "454c53378ab53e3177b098515a77dda63a73621b",
+      "sha256": "b90dd4199eeb3ac0ea0fb793c83fae5647901097fa8c122a3cd75f576231cb74"
+    },
+    "parents": [
+      "70ff5927b1605cef632ea5c15c2bd6847a2d4886",
+      "80a404c0f6d35d37f384e5125c7423ab13de7923"
+    ],
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "tree": "bf63331d2aaa32e05cd2f8ea48e6e6757b73dcf8"
+  },
+  "controller": {
+    "attempt": "1",
+    "controller_sha": "4de01afece32e220eb90540bb5a0a91c0948e3dc",
+    "event": "push",
+    "ref": "refs/heads/audit/hia-runtime-rustfmt-a6095",
+    "run_id": "49443362359"
+  },
+  "producer_inventory": {
+    "bytes": 17889,
+    "sha256": "c7dad38d99808a87acb68b5a3ac200428cb42d77818fe1eda1e9219d50afb15c",
+    "git_blob": "89bab4517f8a52db6b7b8f7dfcd3b3d157de68a1"
+  },
+  "complete_source_bundle": {
+    "bytes": 1041100,
+    "sha256": "ca1f622ea6100c5000448188263f4c94e8698faf3ff59e9af76dcc86f8ceca40",
+    "git_blob": "8b8b5375a3b09808aa8ac14b56277d9b64a551e8"
+  },
+  "independent_peer": {
+    "bytes": 16150,
+    "sha256": "cdb30e688cae3f66a8bfeda7a0cf97b8870de0d3860074dfd13517b75ef64496",
+    "git_blob": "919689fe55ffe34d7041a02ab5c5d329b513af1b"
+  },
+  "union": {
+    "parts": 3,
+    "unique_bodies": 50,
+    "named_records": 66,
+    "pin_only_controls": 3,
+    "unique_raw_bytes": 6762296,
+    "all_required_present": true
+  },
+  "commands": [
+    {
+      "label": "git-source-before",
+      "argv": [
+        "/usr/bin/git",
+        "--no-pager",
+        "--no-replace-objects",
+        "--no-optional-locks",
+        "-c",
+        "color.ui=false",
+        "show",
+        "-s",
+        "--format=%H%n%T%n%P",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 0.06097465100000221,
+      "cleanup": "GROUP_SIGNALED_AND_LEADER_REAPED"
+    },
+    {
+      "label": "install-rust",
+      "argv": [
+        "/home/runner/.cargo/bin/rustup",
+        "toolchain",
+        "install",
+        "1.95.0",
+        "--profile",
+        "minimal",
+        "--component",
+        "rustfmt",
+        "--no-self-update"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 6.643404785000001,
+      "cleanup": "GROUP_SIGNALED_AND_LEADER_REAPED"
+    },
+    {
+      "label": "cargo-version",
+      "argv": [
+        "/home/runner/.cargo/bin/cargo",
+        "+1.95.0",
+        "--version"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 0.060748791000001745,
+      "cleanup": "GROUP_SIGNALED_AND_LEADER_REAPED"
+    },
+    {
+      "label": "rustc-version",
+      "argv": [
+        "/home/runner/work/_temp/hia-runtime-rustfmt-49443362359-1/work/rustup-home/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustc",
+        "--version",
+        "--verbose"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 0.06065164799999678,
+      "cleanup": "GROUP_SIGNALED_AND_LEADER_REAPED"
+    },
+    {
+      "label": "rustfmt-version",
+      "argv": [
+        "/home/runner/work/_temp/hia-runtime-rustfmt-49443362359-1/work/rustup-home/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustfmt",
+        "--version"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 0.060582043000003694,
+      "cleanup": "GROUP_SIGNALED_AND_LEADER_REAPED"
+    },
+    {
+      "label": "cargo-fmt",
+      "argv": [
+        "/home/runner/.cargo/bin/cargo",
+        "+1.95.0",
+        "fmt",
+        "--all"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 1.7137141520000014,
+      "cleanup": "GROUP_SIGNALED_AND_LEADER_REAPED"
+    },
+    {
+      "label": "cargo-fmt-check",
+      "argv": [
+        "/home/runner/.cargo/bin/cargo",
+        "+1.95.0",
+        "fmt",
+        "--all",
+        "--",
+        "--check"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 1.7648906940000018,
+      "cleanup": "GROUP_SIGNALED_AND_LEADER_REAPED"
+    },
+    {
+      "label": "git-format-patch",
+      "argv": [
+        "/usr/bin/git",
+        "--no-pager",
+        "--no-replace-objects",
+        "--no-optional-locks",
+        "-c",
+        "color.ui=false",
+        "diff",
+        "--no-ext-diff",
+        "--no-textconv",
+        "--full-index",
+        "--no-renames",
+        "--binary",
+        "HEAD",
+        "--"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 0.08123757499999584,
+      "cleanup": "GROUP_SIGNALED_AND_LEADER_REAPED"
+    },
+    {
+      "label": "git-source-after",
+      "argv": [
+        "/usr/bin/git",
+        "--no-pager",
+        "--no-replace-objects",
+        "--no-optional-locks",
+        "-c",
+        "color.ui=false",
+        "show",
+        "-s",
+        "--format=%H%n%T%n%P",
+        "HEAD"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "seconds": 0.06094264400000071,
+      "cleanup": "GROUP_SIGNALED_AND_LEADER_REAPED"
+    }
+  ],
+  "wall_seconds": 19.425382365,
+  "format_attempts": 1,
+  "check_attempts": 1,
+  "whole_source": {
+    "files": 9758,
+    "bytes": 408477397,
+    "tree": "cb9173bd5dcd1972bb4f6a39dbafaf054bcd345a",
+    "unchanged_leaves": 9753,
+    "changed": [
+      {
+        "after": {
+          "bytes": 12611,
+          "git_blob": "55610fa4a1b1f9a32bf92d76f7f371937221cb8c",
+          "sha256": "3a15a8c2f0e488eb2d9e47d8ebed9154e21ad19e43c2aec326e4f559c7b27085"
+        },
+        "after_record": "changed-after/src/mcp/hia_contract_retained_tests.rs",
+        "before": {
+          "bytes": 12459,
+          "git_blob": "b11dd891777842bf04024506e10ad9a6985ca1fc",
+          "sha256": "42fe50f6b2ca0fbf8f3964a3f1a4d0280f1eec0cd0ef52d11531a2eb0a58be72"
+        },
+        "before_record": "changed-before/src/mcp/hia_contract_retained_tests.rs",
+        "path": "src/mcp/hia_contract_retained_tests.rs"
+      },
+      {
+        "after": {
+          "bytes": 46814,
+          "git_blob": "0ac9b751b7a55c839114f1068742673098570464",
+          "sha256": "25dece42ab786f4b19126c9ae912cfb53141bdc68164ec706f99d44a22b56b9d"
+        },
+        "after_record": "changed-after/src/mcp/hia_contract_tests.rs",
+        "before": {
+          "bytes": 46786,
+          "git_blob": "8e49ec7fdccbfed70b59c2d4aaef2444be618bbc",
+          "sha256": "92ff053b8907ad87ac5ac89703227dcba44878c1901230ec9be9dbca9d0b35cc"
+        },
+        "before_record": "changed-before/src/mcp/hia_contract_tests.rs",
+        "path": "src/mcp/hia_contract_tests.rs"
+      },
+      {
+        "after": {
+          "bytes": 88248,
+          "git_blob": "30cbab5b21856430675f10b3fe8836996e1cb027",
+          "sha256": "5cced96df01a107304054f1722e330524642d2ea8d81775dd192a44dc586fa00"
+        },
+        "after_record": "changed-after/src/mcp/hia_provider.rs",
+        "before": {
+          "bytes": 88223,
+          "git_blob": "3aecde9e0fee8c04c66e3a348b39368ebc807f0c",
+          "sha256": "9755f5bca54936969a8bbf9191fcf46415a0d670352fc4ff4af557ac696b51b2"
+        },
+        "before_record": "changed-before/src/mcp/hia_provider.rs",
+        "path": "src/mcp/hia_provider.rs"
+      },
+      {
+        "after": {
+          "bytes": 20807,
+          "git_blob": "cb69b6f435a73e66cfba5efe85ddcc85e4fc8412",
+          "sha256": "e3b378eb4813cd2041ec423d5246ec380bd1eb4373e611435343dc192b331cb8"
+        },
+        "after_record": "changed-after/src/mcp/hia_provider_retained_tests.rs",
+        "before": {
+          "bytes": 20523,
+          "git_blob": "71719e1ade7b8b12a27c8142c505f786ea75dd22",
+          "sha256": "24aacca26005c770bd22e41fe8195d5f546e701234269bcc0237c87da0b1be33"
+        },
+        "before_record": "changed-before/src/mcp/hia_provider_retained_tests.rs",
+        "path": "src/mcp/hia_provider_retained_tests.rs"
+      },
+      {
+        "after": {
+          "bytes": 268894,
+          "git_blob": "db9607f13c50752d053a84f087c5498f3648af82",
+          "sha256": "4ed54316cf82d01d29bd244b9607f6bfacf0ab59725b721a021f589f041da11f"
+        },
+        "after_record": "changed-after/src/mcp/hia_provider_tests.rs",
+        "before": {
+          "bytes": 268694,
+          "git_blob": "bd88c28e399249fd10d8dbd57338d626462e7bc2",
+          "sha256": "aff38a081b1336cc57d31d0cba6aaad2702dd15d12e22c2dae0556d2488c955c"
+        },
+        "before_record": "changed-before/src/mcp/hia_provider_tests.rs",
+        "path": "src/mcp/hia_provider_tests.rs"
+      }
+    ]
+  },
+  "patch": {
+    "bytes": 30069,
+    "git_blob": "ba5a7cad89eb322fad93f25e95ab6211229fe84a",
+    "sha256": "ef3ad47b9a368874d2096096ca41771d8910fac14c7458e44e9323a390ccac9c",
+    "paths": 5,
+    "hunks": 27,
+    "strict_forward": true,
+    "strict_reverse": true
+  },
+  "semantic_review": "Root read every full diff hunk. Changes are layout or optional trailing commas; production authorization logic, profile separation, literals, expected values and all assertions preserved. Peer independently read all five complete original before bodies and all five after bodies, checked all tokens and 13 trailing commas. This is static semantic review, not a formal AST equivalence proof.",
+  "checks": [
+    {
+      "name": "producer inventory full raw pin",
+      "pass": true
+    },
+    {
+      "name": "producer complete 3 parts",
+      "pass": true
+    },
+    {
+      "name": "inventory no required missing errors unprocessed",
+      "pass": true
+    },
+    {
+      "name": "part 0 exact inventory raw",
+      "pass": true
+    },
+    {
+      "name": "part 0 full status and pin",
+      "pass": true
+    },
+    {
+      "name": "part 0 assigned emitted exact sets",
+      "pass": true
+    },
+    {
+      "name": "part 0 bytes bound",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 0903ca8cd6ee117793613943e802e05dff99726848ecda20e43c8fe37c332509",
+      "pass": true
+    },
+    {
+      "name": "body full pin 0903ca8cd6ee117793613943e802e05dff99726848ecda20e43c8fe37c332509",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 10d38d7c123b693cc02dd96cc4b1076ca1f06fe95fc21aceb534dfac7e68f3e7",
+      "pass": true
+    },
+    {
+      "name": "body full pin 10d38d7c123b693cc02dd96cc4b1076ca1f06fe95fc21aceb534dfac7e68f3e7",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 18c571f4f3fb330543d7ebfc63484efabc2d449d51ac59918b1a50b493cdd446",
+      "pass": true
+    },
+    {
+      "name": "body full pin 18c571f4f3fb330543d7ebfc63484efabc2d449d51ac59918b1a50b493cdd446",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 1c913d5c2baa165ecad9b579d17d4b395ef15558b4843851bbb7ff2ade35bd2b",
+      "pass": true
+    },
+    {
+      "name": "body full pin 1c913d5c2baa165ecad9b579d17d4b395ef15558b4843851bbb7ff2ade35bd2b",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 21e923568a260155c34a6f780f9513d3962c088aa3bbe8c91ab5385f470547d1",
+      "pass": true
+    },
+    {
+      "name": "body full pin 21e923568a260155c34a6f780f9513d3962c088aa3bbe8c91ab5385f470547d1",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 24aacca26005c770bd22e41fe8195d5f546e701234269bcc0237c87da0b1be33",
+      "pass": true
+    },
+    {
+      "name": "body full pin 24aacca26005c770bd22e41fe8195d5f546e701234269bcc0237c87da0b1be33",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 25dece42ab786f4b19126c9ae912cfb53141bdc68164ec706f99d44a22b56b9d",
+      "pass": true
+    },
+    {
+      "name": "body full pin 25dece42ab786f4b19126c9ae912cfb53141bdc68164ec706f99d44a22b56b9d",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 368a68d2e3aa5c175c2f3f6fb111dab941620a71c8cd8dceaca1723ab5312ab9",
+      "pass": true
+    },
+    {
+      "name": "body full pin 368a68d2e3aa5c175c2f3f6fb111dab941620a71c8cd8dceaca1723ab5312ab9",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 3a15a8c2f0e488eb2d9e47d8ebed9154e21ad19e43c2aec326e4f559c7b27085",
+      "pass": true
+    },
+    {
+      "name": "body full pin 3a15a8c2f0e488eb2d9e47d8ebed9154e21ad19e43c2aec326e4f559c7b27085",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 4009a08c5be4006305cac2d9e8afbdb1ffcfe360e643fa9dd12bf89cdd4aa7e6",
+      "pass": true
+    },
+    {
+      "name": "body full pin 4009a08c5be4006305cac2d9e8afbdb1ffcfe360e643fa9dd12bf89cdd4aa7e6",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 42fe50f6b2ca0fbf8f3964a3f1a4d0280f1eec0cd0ef52d11531a2eb0a58be72",
+      "pass": true
+    },
+    {
+      "name": "body full pin 42fe50f6b2ca0fbf8f3964a3f1a4d0280f1eec0cd0ef52d11531a2eb0a58be72",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "pass": true
+    },
+    {
+      "name": "body full pin 4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 446251e82f8d07f5a290a3a4f37899521754ca624b564e92e89103ef8f753acf",
+      "pass": true
+    },
+    {
+      "name": "body full pin 446251e82f8d07f5a290a3a4f37899521754ca624b564e92e89103ef8f753acf",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 4acd0f94f48275c793ecc8dc07442916c6dd8071c15939fc3051195dffeab696",
+      "pass": true
+    },
+    {
+      "name": "body full pin 4acd0f94f48275c793ecc8dc07442916c6dd8071c15939fc3051195dffeab696",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 4e3b14ef0c9ca2b822c6a19be0f8196191817c6050fb53052bcb60802b1f3898",
+      "pass": true
+    },
+    {
+      "name": "body full pin 4e3b14ef0c9ca2b822c6a19be0f8196191817c6050fb53052bcb60802b1f3898",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 4ed54316cf82d01d29bd244b9607f6bfacf0ab59725b721a021f589f041da11f",
+      "pass": true
+    },
+    {
+      "name": "body full pin 4ed54316cf82d01d29bd244b9607f6bfacf0ab59725b721a021f589f041da11f",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 4fdff2578428e9c5c08ddd7a0d3079c1a106b1cdaa46e73e46f7cd32b0fb9cad",
+      "pass": true
+    },
+    {
+      "name": "body full pin 4fdff2578428e9c5c08ddd7a0d3079c1a106b1cdaa46e73e46f7cd32b0fb9cad",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 53bf7a94f38958d130338d52ce6c4c295c07f935a6da11b0c12bc95dc1d11b94",
+      "pass": true
+    },
+    {
+      "name": "body full pin 53bf7a94f38958d130338d52ce6c4c295c07f935a6da11b0c12bc95dc1d11b94",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 5421de70fb5e24d8055575a233feb344b29d9878f3dce5b493e4978e4fd0722f",
+      "pass": true
+    },
+    {
+      "name": "body full pin 5421de70fb5e24d8055575a233feb344b29d9878f3dce5b493e4978e4fd0722f",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 566f435d038c706ab01cc2498889f6e2fc0c504225b3f834544a91c363877259",
+      "pass": true
+    },
+    {
+      "name": "body full pin 566f435d038c706ab01cc2498889f6e2fc0c504225b3f834544a91c363877259",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 5cced96df01a107304054f1722e330524642d2ea8d81775dd192a44dc586fa00",
+      "pass": true
+    },
+    {
+      "name": "body full pin 5cced96df01a107304054f1722e330524642d2ea8d81775dd192a44dc586fa00",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 673d336e8b8728ad55db69c5e84d6d5823103483b5f969f5c91acf30c4efbe66",
+      "pass": true
+    },
+    {
+      "name": "body full pin 673d336e8b8728ad55db69c5e84d6d5823103483b5f969f5c91acf30c4efbe66",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 7f4d610c9cf1b5864d2c2f576e0396bf7e9acce132b3f9d749cd844a4aceefdf",
+      "pass": true
+    },
+    {
+      "name": "body full pin 7f4d610c9cf1b5864d2c2f576e0396bf7e9acce132b3f9d749cd844a4aceefdf",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 92ff053b8907ad87ac5ac89703227dcba44878c1901230ec9be9dbca9d0b35cc",
+      "pass": true
+    },
+    {
+      "name": "body full pin 92ff053b8907ad87ac5ac89703227dcba44878c1901230ec9be9dbca9d0b35cc",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 9755f5bca54936969a8bbf9191fcf46415a0d670352fc4ff4af557ac696b51b2",
+      "pass": true
+    },
+    {
+      "name": "body full pin 9755f5bca54936969a8bbf9191fcf46415a0d670352fc4ff4af557ac696b51b2",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "pass": true
+    },
+    {
+      "name": "body full pin 9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 9fc5ae51f11b7398fbb7ee9dc7332b66c21989074c5f5e73026fb71ce7187932",
+      "pass": true
+    },
+    {
+      "name": "body full pin 9fc5ae51f11b7398fbb7ee9dc7332b66c21989074c5f5e73026fb71ce7187932",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate a3ffafdf83db69d7cb2e5cb859e04a6c62615b6dafd8bea34f3ece638efd9d5d",
+      "pass": true
+    },
+    {
+      "name": "body full pin a3ffafdf83db69d7cb2e5cb859e04a6c62615b6dafd8bea34f3ece638efd9d5d",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate aff38a081b1336cc57d31d0cba6aaad2702dd15d12e22c2dae0556d2488c955c",
+      "pass": true
+    },
+    {
+      "name": "body full pin aff38a081b1336cc57d31d0cba6aaad2702dd15d12e22c2dae0556d2488c955c",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate b8550f844bfea83824f558fcbe50b9d82df79402996d7a99d2ca59990eaf79aa",
+      "pass": true
+    },
+    {
+      "name": "body full pin b8550f844bfea83824f558fcbe50b9d82df79402996d7a99d2ca59990eaf79aa",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate bd1a79d69fc8a4ce93a2d7adbdf522f93df2088662cb08ca60f03aa2fd68b25b",
+      "pass": true
+    },
+    {
+      "name": "body full pin bd1a79d69fc8a4ce93a2d7adbdf522f93df2088662cb08ca60f03aa2fd68b25b",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate c10ec31b8c6e6e2693cf65fc1971b41edbc3da1ae7db6f9f3f36c4823f8dcab5",
+      "pass": true
+    },
+    {
+      "name": "body full pin c10ec31b8c6e6e2693cf65fc1971b41edbc3da1ae7db6f9f3f36c4823f8dcab5",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate c5737d421103929c52e0e7903b41ceb680d566a4d64e01452c339aafd4174808",
+      "pass": true
+    },
+    {
+      "name": "body full pin c5737d421103929c52e0e7903b41ceb680d566a4d64e01452c339aafd4174808",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate ce030afcab2dd59be21ebebad3c3cbdbe858dd70358cda8d0aaba4eb0c67a0a6",
+      "pass": true
+    },
+    {
+      "name": "body full pin ce030afcab2dd59be21ebebad3c3cbdbe858dd70358cda8d0aaba4eb0c67a0a6",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate d5eeced25fd54b0134675e8fc788959b45d04007df6d72b749acf8a3359c6e48",
+      "pass": true
+    },
+    {
+      "name": "body full pin d5eeced25fd54b0134675e8fc788959b45d04007df6d72b749acf8a3359c6e48",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate e051231fcc55a96bdcf4cbe4fb136120d96167ee71314013a42b31b866e30d13",
+      "pass": true
+    },
+    {
+      "name": "body full pin e051231fcc55a96bdcf4cbe4fb136120d96167ee71314013a42b31b866e30d13",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pass": true
+    },
+    {
+      "name": "body full pin e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate e3b378eb4813cd2041ec423d5246ec380bd1eb4373e611435343dc192b331cb8",
+      "pass": true
+    },
+    {
+      "name": "body full pin e3b378eb4813cd2041ec423d5246ec380bd1eb4373e611435343dc192b331cb8",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate e7fea1a7d68ac61fd5a360fcc62e180e585f819a9ceb14e5fd9d86eed56c8095",
+      "pass": true
+    },
+    {
+      "name": "body full pin e7fea1a7d68ac61fd5a360fcc62e180e585f819a9ceb14e5fd9d86eed56c8095",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate ef3ad47b9a368874d2096096ca41771d8910fac14c7458e44e9323a390ccac9c",
+      "pass": true
+    },
+    {
+      "name": "body full pin ef3ad47b9a368874d2096096ca41771d8910fac14c7458e44e9323a390ccac9c",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate f191972898eba18d24ea495a7cc6e996bfea9dfd461ef27c8d94f0978b75fdba",
+      "pass": true
+    },
+    {
+      "name": "body full pin f191972898eba18d24ea495a7cc6e996bfea9dfd461ef27c8d94f0978b75fdba",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate f34da7312c95eb8bd9efa8107cfe16e378a044a8b6335cc86d25538f62f61531",
+      "pass": true
+    },
+    {
+      "name": "body full pin f34da7312c95eb8bd9efa8107cfe16e378a044a8b6335cc86d25538f62f61531",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate f3bc6800a8fece822eefe42175b8cef6a50242ed43154f8ec90c4c6da20eb6eb",
+      "pass": true
+    },
+    {
+      "name": "body full pin f3bc6800a8fece822eefe42175b8cef6a50242ed43154f8ec90c4c6da20eb6eb",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate f5471b3eb008dc18e96c3ca3694b61b673448abc7c36df634de2a76d201901a9",
+      "pass": true
+    },
+    {
+      "name": "body full pin f5471b3eb008dc18e96c3ca3694b61b673448abc7c36df634de2a76d201901a9",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate f76fdbdec75fbb527d74b3ed2b735dbfb4e559a6ba1c1af3049373897fc6ff38",
+      "pass": true
+    },
+    {
+      "name": "body full pin f76fdbdec75fbb527d74b3ed2b735dbfb4e559a6ba1c1af3049373897fc6ff38",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate f80b102131f42294b6357c0fe1736761a71ae915d13865b73041c09c735a3294",
+      "pass": true
+    },
+    {
+      "name": "body full pin f80b102131f42294b6357c0fe1736761a71ae915d13865b73041c09c735a3294",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate fa0eeb25278e4277f56555dace49b3015c3c124e1cb6855fcfed598df3a71a1b",
+      "pass": true
+    },
+    {
+      "name": "body full pin fa0eeb25278e4277f56555dace49b3015c3c124e1cb6855fcfed598df3a71a1b",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate fcd9045ed92f6159c49adccbca00fc138f21b838994a7eec4bfcacbe47829bc3",
+      "pass": true
+    },
+    {
+      "name": "body full pin fcd9045ed92f6159c49adccbca00fc138f21b838994a7eec4bfcacbe47829bc3",
+      "pass": true
+    },
+    {
+      "name": "part 1 exact inventory raw",
+      "pass": true
+    },
+    {
+      "name": "part 1 full status and pin",
+      "pass": true
+    },
+    {
+      "name": "part 1 assigned emitted exact sets",
+      "pass": true
+    },
+    {
+      "name": "part 1 bytes bound",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 6b6aec2e233c64c516e8e5ac5cf735798b82c308f0fc283b4f67150aacc031b6",
+      "pass": true
+    },
+    {
+      "name": "body full pin 6b6aec2e233c64c516e8e5ac5cf735798b82c308f0fc283b4f67150aacc031b6",
+      "pass": true
+    },
+    {
+      "name": "part 2 exact inventory raw",
+      "pass": true
+    },
+    {
+      "name": "part 2 full status and pin",
+      "pass": true
+    },
+    {
+      "name": "part 2 assigned emitted exact sets",
+      "pass": true
+    },
+    {
+      "name": "part 2 bytes bound",
+      "pass": true
+    },
+    {
+      "name": "global no duplicate 6d0fdafa5d8fbf52d7f1f69ad1d74a2e532dfc4bd1edc0a9732dc0851beaddf7",
+      "pass": true
+    },
+    {
+      "name": "body full pin 6d0fdafa5d8fbf52d7f1f69ad1d74a2e532dfc4bd1edc0a9732dc0851beaddf7",
+      "pass": true
+    },
+    {
+      "name": "global complete exact body union",
+      "pass": true
+    },
+    {
+      "name": "global 6762296 raw bytes",
+      "pass": true
+    },
+    {
+      "name": "66 unique named aliases",
+      "pass": true
+    },
+    {
+      "name": "named full pin method.stdout",
+      "pass": true
+    },
+    {
+      "name": "named full pin method.stderr",
+      "pass": true
+    },
+    {
+      "name": "named full pin outer-terminal.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin outer-returncode.txt",
+      "pass": true
+    },
+    {
+      "name": "named full pin outer-request.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin tool-preparation.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin transport-after.stdout",
+      "pass": true
+    },
+    {
+      "name": "named full pin transport-after.stderr",
+      "pass": true
+    },
+    {
+      "name": "named full pin controller-commit.txt",
+      "pass": true
+    },
+    {
+      "name": "named full pin controller-ref.txt",
+      "pass": true
+    },
+    {
+      "name": "named full pin run-id.txt",
+      "pass": true
+    },
+    {
+      "name": "named full pin run-attempt.txt",
+      "pass": true
+    },
+    {
+      "name": "named full pin author-commit.txt",
+      "pass": true
+    },
+    {
+      "name": "named full pin author-tree.txt",
+      "pass": true
+    },
+    {
+      "name": "named full pin author-parents.txt",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/control-pins.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/source-before.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/source-controls.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/bootstrap-tools-before.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/tools-before.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/git-source-before.command.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/git-source-before.stdout",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/git-source-before.stderr",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/install-rust.command.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/install-rust.stdout",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/install-rust.stderr",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/cargo-version.command.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/cargo-version.stdout",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/cargo-version.stderr",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/rustc-version.command.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/rustc-version.stdout",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/rustc-version.stderr",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/rustfmt-version.command.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/rustfmt-version.stdout",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/rustfmt-version.stderr",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/cargo-fmt.command.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/cargo-fmt.stdout",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/cargo-fmt.stderr",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/cargo-fmt-check.command.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/cargo-fmt-check.stdout",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/cargo-fmt-check.stderr",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/git-format-patch.command.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/git-format-patch.stdout",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/git-format-patch.stderr",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/git-source-after.command.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/git-source-after.stdout",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/git-source-after.stderr",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/source-after-format.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/changed-sources.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/source-after-check.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/source-final.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/tools-after.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/source-final-observed.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/result.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/inventory.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/completion.json",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/changed-before/src/mcp/hia_contract_retained_tests.rs",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/changed-after/src/mcp/hia_contract_retained_tests.rs",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/changed-before/src/mcp/hia_contract_tests.rs",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/changed-after/src/mcp/hia_contract_tests.rs",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/changed-before/src/mcp/hia_provider.rs",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/changed-after/src/mcp/hia_provider.rs",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/changed-before/src/mcp/hia_provider_retained_tests.rs",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/changed-after/src/mcp/hia_provider_retained_tests.rs",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/changed-before/src/mcp/hia_provider_tests.rs",
+      "pass": true
+    },
+    {
+      "name": "named full pin evidence/changed-after/src/mcp/hia_provider_tests.rs",
+      "pass": true
+    },
+    {
+      "name": "3 exact pin-only controls",
+      "pass": true
+    },
+    {
+      "name": "actual source/controller/run",
+      "pass": true
+    },
+    {
+      "name": "one method success and complete result",
+      "pass": true
+    },
+    {
+      "name": "completion exact original result and inventory",
+      "pass": true
+    },
+    {
+      "name": "actual one fmt one check",
+      "pass": true
+    },
+    {
+      "name": "command git-source-before exact receipt",
+      "pass": true
+    },
+    {
+      "name": "command git-source-before exit/cleanup",
+      "pass": true
+    },
+    {
+      "name": "command git-source-before stdout complete",
+      "pass": true
+    },
+    {
+      "name": "command git-source-before stderr complete",
+      "pass": true
+    },
+    {
+      "name": "command install-rust exact receipt",
+      "pass": true
+    },
+    {
+      "name": "command install-rust exit/cleanup",
+      "pass": true
+    },
+    {
+      "name": "command install-rust stdout complete",
+      "pass": true
+    },
+    {
+      "name": "command install-rust stderr complete",
+      "pass": true
+    },
+    {
+      "name": "command cargo-version exact receipt",
+      "pass": true
+    },
+    {
+      "name": "command cargo-version exit/cleanup",
+      "pass": true
+    },
+    {
+      "name": "command cargo-version stdout complete",
+      "pass": true
+    },
+    {
+      "name": "command cargo-version stderr complete",
+      "pass": true
+    },
+    {
+      "name": "command rustc-version exact receipt",
+      "pass": true
+    },
+    {
+      "name": "command rustc-version exit/cleanup",
+      "pass": true
+    },
+    {
+      "name": "command rustc-version stdout complete",
+      "pass": true
+    },
+    {
+      "name": "command rustc-version stderr complete",
+      "pass": true
+    },
+    {
+      "name": "command rustfmt-version exact receipt",
+      "pass": true
+    },
+    {
+      "name": "command rustfmt-version exit/cleanup",
+      "pass": true
+    },
+    {
+      "name": "command rustfmt-version stdout complete",
+      "pass": true
+    },
+    {
+      "name": "command rustfmt-version stderr complete",
+      "pass": true
+    },
+    {
+      "name": "command cargo-fmt exact receipt",
+      "pass": true
+    },
+    {
+      "name": "command cargo-fmt exit/cleanup",
+      "pass": true
+    },
+    {
+      "name": "command cargo-fmt stdout complete",
+      "pass": true
+    },
+    {
+      "name": "command cargo-fmt stderr complete",
+      "pass": true
+    },
+    {
+      "name": "command cargo-fmt-check exact receipt",
+      "pass": true
+    },
+    {
+      "name": "command cargo-fmt-check exit/cleanup",
+      "pass": true
+    },
+    {
+      "name": "command cargo-fmt-check stdout complete",
+      "pass": true
+    },
+    {
+      "name": "command cargo-fmt-check stderr complete",
+      "pass": true
+    },
+    {
+      "name": "command git-format-patch exact receipt",
+      "pass": true
+    },
+    {
+      "name": "command git-format-patch exit/cleanup",
+      "pass": true
+    },
+    {
+      "name": "command git-format-patch stdout complete",
+      "pass": true
+    },
+    {
+      "name": "command git-format-patch stderr complete",
+      "pass": true
+    },
+    {
+      "name": "command git-source-after exact receipt",
+      "pass": true
+    },
+    {
+      "name": "command git-source-after exit/cleanup",
+      "pass": true
+    },
+    {
+      "name": "command git-source-after stdout complete",
+      "pass": true
+    },
+    {
+      "name": "command git-source-after stderr complete",
+      "pass": true
+    },
+    {
+      "name": "tool map unchanged before after",
+      "pass": true
+    },
+    {
+      "name": "map before 9758 unique",
+      "pass": true
+    },
+    {
+      "name": "map before bytes sum",
+      "pass": true
+    },
+    {
+      "name": "map before true NUL tree",
+      "pass": true
+    },
+    {
+      "name": "map after-format 9758 unique",
+      "pass": true
+    },
+    {
+      "name": "map after-format bytes sum",
+      "pass": true
+    },
+    {
+      "name": "map after-format true NUL tree",
+      "pass": true
+    },
+    {
+      "name": "map after-check 9758 unique",
+      "pass": true
+    },
+    {
+      "name": "map after-check bytes sum",
+      "pass": true
+    },
+    {
+      "name": "map after-check true NUL tree",
+      "pass": true
+    },
+    {
+      "name": "map final 9758 unique",
+      "pass": true
+    },
+    {
+      "name": "map final bytes sum",
+      "pass": true
+    },
+    {
+      "name": "map final true NUL tree",
+      "pass": true
+    },
+    {
+      "name": "map final-observed 9758 unique",
+      "pass": true
+    },
+    {
+      "name": "map final-observed bytes sum",
+      "pass": true
+    },
+    {
+      "name": "map final-observed true NUL tree",
+      "pass": true
+    },
+    {
+      "name": "fmt/check/final observed maps byte identical",
+      "pass": true
+    },
+    {
+      "name": "source-before exact published all leaf map",
+      "pass": true
+    },
+    {
+      "name": "exact five changed existing Rusts",
+      "pass": true
+    },
+    {
+      "name": "all memberships modes unchanged",
+      "pass": true
+    },
+    {
+      "name": "final true tree bytes",
+      "pass": true
+    },
+    {
+      "name": "exact patch file set",
+      "pass": true
+    },
+    {
+      "name": "whole before/after pin src/mcp/hia_contract_retained_tests.rs",
+      "pass": true
+    },
+    {
+      "name": "strict forward src/mcp/hia_contract_retained_tests.rs",
+      "pass": true
+    },
+    {
+      "name": "strict reverse src/mcp/hia_contract_retained_tests.rs",
+      "pass": true
+    },
+    {
+      "name": "whole before/after pin src/mcp/hia_contract_tests.rs",
+      "pass": true
+    },
+    {
+      "name": "strict forward src/mcp/hia_contract_tests.rs",
+      "pass": true
+    },
+    {
+      "name": "strict reverse src/mcp/hia_contract_tests.rs",
+      "pass": true
+    },
+    {
+      "name": "whole before/after pin src/mcp/hia_provider.rs",
+      "pass": true
+    },
+    {
+      "name": "strict forward src/mcp/hia_provider.rs",
+      "pass": true
+    },
+    {
+      "name": "strict reverse src/mcp/hia_provider.rs",
+      "pass": true
+    },
+    {
+      "name": "whole before/after pin src/mcp/hia_provider_retained_tests.rs",
+      "pass": true
+    },
+    {
+      "name": "strict forward src/mcp/hia_provider_retained_tests.rs",
+      "pass": true
+    },
+    {
+      "name": "strict reverse src/mcp/hia_provider_retained_tests.rs",
+      "pass": true
+    },
+    {
+      "name": "whole before/after pin src/mcp/hia_provider_tests.rs",
+      "pass": true
+    },
+    {
+      "name": "strict forward src/mcp/hia_provider_tests.rs",
+      "pass": true
+    },
+    {
+      "name": "strict reverse src/mcp/hia_provider_tests.rs",
+      "pass": true
+    }
+  ],
+  "original_result_unmodified": true,
+  "exclusions": {
+    "typecheck": false,
+    "Rust_tests": false,
+    "Source44": false,
+    "metadata_projection": false,
+    "clippy": false,
+    "MCP": false,
+    "Native": false,
+    "common_pairing": "HOLD",
+    "raw_reference_authenticity": "NOT_REVERIFIED",
+    "general_ECHILD": false,
+    "archive_zip_hashed_by_root": false
+  },
+  "archive": {
+    "reported_id": 16834807714,
+    "reported_zip_bytes": 4102456,
+    "reported_sha256": "f0214b9f36d494a9e61e5947c1e696bfc2d84ba210fd32b6c588d95556220820",
+    "root_checked": "Complete declared logical body union; ZIP binary not separately downloaded."
+  }
+}
