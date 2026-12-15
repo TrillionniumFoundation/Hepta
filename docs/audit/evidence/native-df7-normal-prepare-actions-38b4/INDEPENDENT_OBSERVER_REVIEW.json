@@ -1,0 +1,98 @@
+{
+  "schema": "hepta.audit.native-backend-df7-normal-prepare-independent-source-review.v1",
+  "status": "SOURCE_REVIEW_GO",
+  "source_head": "df7efdb10f957ae8ecd411ad0f353abf8e6919ea",
+  "source_tree": "76f94c3ed8b6b706c780cd29398f90732cc1992d",
+  "source_files": 11239,
+  "source_bytes": 704285344,
+  "reviewed": {
+    "observer": {
+      "bytes": 42288,
+      "sha256": "9cc96d7f51a33037eb71dc27eb9f329887abfe9f7c35876ac31f808cf79b6a06",
+      "git_blob": "26891aba03b7b694689c54adbcf4e36dfa6d8205"
+    },
+    "predecessor_observer": {
+      "bytes": 52035,
+      "sha256": "82c73d60dd26c6976ee4eadafd418e6477bd455f2e34e84a6d022e14444f0de2",
+      "git_blob": "87d2ce66ce557d60aa56e69083698e4006d3353c"
+    },
+    "workflow": {
+      "bytes": 2888,
+      "sha256": "b9854374e83113fa4fb8f55fe3f33befb02571443c81be0ee8da81a76ebf313a",
+      "git_blob": "63cac185b51bd09dcf83ff1217ea4eb1433be9d4"
+    }
+  },
+  "mechanical_checks": {
+    "full_new_observer_and_workflow_read": true,
+    "top_level_function_count_before": 17,
+    "top_level_function_count_after": 17,
+    "full_function_bytes_unchanged": [
+      "pin",
+      "git_at",
+      "git",
+      "save",
+      "state",
+      "stamp",
+      "ordinary",
+      "retain",
+      "require",
+      "canonical",
+      "blob",
+      "download_inputs",
+      "project_preseed_locator",
+      "runner_snapshot",
+      "setup_runner"
+    ],
+    "changed_functions": [
+      "capture",
+      "read_current_source_controls"
+    ],
+    "capture_delta": "Only exact source count 11227 to 11239 and source bytes 703601775 to 704285344.",
+    "original_owner": {
+      "bytes": 1347,
+      "sha256": "70e628ef528db97d34ef7b41c9d2a94870e9ac14a1b4fc31f129e6481e01a259",
+      "git_blob": "6061d10797997cf847d533a15c8b0ace67f4cc4d",
+      "full_bytes_equal": true
+    }
+  },
+  "findings": [
+    {
+      "area": "control admission",
+      "result": "Fixed public commit f42cf4e528e00f63f7125ffda30cf3051397e93f and exactly fifteen size/SHA256/Git-pinned inputs. Original 56 tests, 120+3 owner, no skip/timeout, complete source and physical before/after, raw commit, and cleanup assertions remain explicit."
+    },
+    {
+      "area": "source identity",
+      "result": "Actual complete checkout is read and compared to exact source-map 2831620 bytes / bb7db8d57a26c8f0f3e1dcbdf14994303e825b4309789538c608f75af8a54aae. Actual raw commit equals the retained df7 commit. Original host inode/index identities are not asserted across hosts; this run retains its own full before/after identity and index checks."
+    },
+    {
+      "area": "execution",
+      "result": "One original tools.hia_native_cold_prepare entry with all eleven labels, 600+3+3 outer supervision, original 120-second module calls and 30-second contract producer. Original preseed 16 source pins/six-image custody and reversible single hia-source-contract locator are unchanged."
+    },
+    {
+      "area": "profile",
+      "result": "The actual local df7 hia_native_cold_prepare source declares --qualification-factory-profile and current-word-factory-v1, requires the matching source-phase selection, forwards it, and records qualification_factory_profile. The observer passes and checks that exact option."
+    },
+    {
+      "area": "history and environment",
+      "result": "Old nineteen-test 85fe execution is HISTORICAL_ONLY with qualification transfer false. New 56-source gate and current Actions environment are distinguished. There is no same-host or same-Python-binary claim."
+    },
+    {
+      "area": "output and failure custody",
+      "result": "Authority remains the fixed 1913-path set. The allowed normal output domain includes reference-core, three exports plans, the two build plans, and cold_report_admit. Original failure/finally captures actual changed bytes, unknown files, HEAD/index, all retained inputs and runner identity. Prepared tree uses an independent index only after successful postflight."
+    }
+  ],
+  "scope": {
+    "native_executed": false,
+    "preseed_executed": false,
+    "source_controls_reexecuted": false,
+    "normal_preparation_executed": false,
+    "input_reader_executed_by_this_review": false,
+    "whole_native_cold_qualified": false,
+    "ordinary_release_qualified": false
+  },
+  "limits": [
+    "This independent review checked source semantics and local AST/full-function/owner byte comparisons. Parent INPUT_READBACK.json was read as evidence; its complete input-reader execution was not repeated.",
+    "The last optional local data-read command was not launched: exec-server transport disconnected and recovery timed out. Local persistence was temporarily unavailable; this report is retained as a public Git blob."
+  ],
+  "remaining_findings": []
+}
