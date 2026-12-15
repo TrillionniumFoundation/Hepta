@@ -1,0 +1,68 @@
+{
+  "schema": "hia.audit.ci87-own97750-native-original-failure-root-review.v1",
+  "status": "OWN_SOURCE_NATIVE_FAILED_ROOT_CAUSE_PENDING_ORIGINAL_ARTIFACT",
+  "repository": "TrillionniumFoundation/Hepta",
+  "commit": "97750a09f9de5728e8859a57597ae56b42575571",
+  "run": 49438912749,
+  "job": 152182977888,
+  "original": {
+    "bytes": 61241,
+    "sha256": "8c19d43096771c9571e25909b7fa35275e6d1736e2141395a6fabd972b816555",
+    "git_blob": "09bcf29aa1d72f8b4256d644c98ad27557ce6173"
+  },
+  "reservation": {
+    "bytes": 2465,
+    "sha256": "bf04964c97071ead3349a13fddb254ed1973f22e8b924e26ada0ae4ce318bc8e",
+    "git_blob": "9a9e1128c47f6bca9e27ef8f5490c5afd04321ce"
+  },
+  "completed_unittest_groups": [
+    {
+      "summary_line": 355,
+      "count": 4,
+      "seconds": 8.984,
+      "terminal": "OK",
+      "printed_rows": 4,
+      "unique_printed_ids": 4
+    },
+    {
+      "summary_line": 449,
+      "count": 60,
+      "seconds": 19.301,
+      "terminal": "OK",
+      "printed_rows": 60,
+      "unique_printed_ids": 60
+    }
+  ],
+  "completed_unittest_observations": 64,
+  "completed_unique_ids": 64,
+  "cold": {
+    "reported_status": "FAIL",
+    "checks_passed": 6,
+    "checks_total": 11,
+    "generation_sha256": [],
+    "modified_generation_sha256": [],
+    "reported_path": "/home/runner/work/_temp/hia-cold.json",
+    "root_cause": "UNKNOWN_UNTIL_ORIGINAL_OWNER_AND_STDERR_READ",
+    "phase_execution_not_inferred_from_empty_hash_arrays": true
+  },
+  "workflow": {
+    "first_failed_step": 10,
+    "first_failed_name": "Run python -B tools/replay_hia_selfhost_cold.py --output \"$RUNNER_TEMP/hia-cold.json\"",
+    "later_native_qualifications": "SKIPPED",
+    "source_job_separate": "SUCCESS_CI88",
+    "formal_job_separate": "SUCCESS_CI86"
+  },
+  "artifact": {
+    "id": 16831938678,
+    "reported_files": 7002,
+    "ZIP_bytes": 61078582,
+    "ZIP_sha256": "a563e6cea878b683b12532bc82687af70500411352c258573c6cda03e8e53f3f",
+    "body_read": false
+  },
+  "recovery": "A separate read-only fixed-artifact carrier is being prepared. It must preserve exact ZIP identity, central inventory and original cold/owner/request/stdout/stderr before interpreting failure.",
+  "limits": [
+    "The approximately180-second wall interval is not by itself a proof of timeout.",
+    "Empty generation arrays do not establish that B0/B1 were never entered; replay only adopts a completed nested qualification.",
+    "Previous2f CI80 success is not transferred. No rerun, deadline expansion or weakened gate was requested."
+  ]
+}

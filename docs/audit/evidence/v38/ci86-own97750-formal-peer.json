@@ -1,0 +1,319 @@
+{
+  "schema": "hia.audit.ci86-own97750-formal-independent-peer.v1",
+  "verdict": "ASSIGNED_ORIGINAL_LOG_COUNTS_AND_SCOPES_CLOSED",
+  "subject": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "commit": "97750a09f9de5728e8859a57597ae56b42575571",
+    "run_id": "49438912628",
+    "job_name": "formal",
+    "job_id": null,
+    "source_scope": "Exact97750 checkout recorded in original log, not a rerun of2f/e367 or a later source.",
+    "checkout_lines": [
+      37,
+      94,
+      103,
+      121,
+      124
+    ],
+    "expected_head_lines": [
+      331,
+      607
+    ]
+  },
+  "original": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "bytes": 76600,
+    "sha256": "8536f4d233209a2b0e70ed6de154b19b7234f1569e16b9b5e6131b3ac82f9ee0",
+    "git_blob": "61832abcbfec9e5506898ebdba31b9b1703e99b8",
+    "full_get": true,
+    "lines": 670,
+    "api_blob": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/61832abcbfec9e5506898ebdba31b9b1703e99b8"
+  },
+  "analysis_scope": {
+    "original_body": "Full original fetched and exact UTF-8 size/SHA/Git hash verified. All152 printed unittest IDs and all four summaries parsed and joined.",
+    "supporting_source": "Three exact97750 qualifier files fetched; formal-inventory contract read in full and register/initialization inventory boundaries inspected. Seven exact97750 model bodies fetched and checked against the official source-profile SHA values; qualified theorem declarations counted without executing Lean or Python.",
+    "normalization": "Only remove the original line timestamp, initial BOM and ANSI CSI escapes for parsing. Original bytes and one-based line positions are unchanged.",
+    "no_new_product_execution": true,
+    "no_actions_endpoint": true,
+    "no_artifact_download": true,
+    "no_ref_write": true
+  },
+  "tests": {
+    "observations": 152,
+    "unique_full_ids": 152,
+    "all_status_ok": true,
+    "skips": 0,
+    "groups": [
+      {
+        "name": "V8LeafSmt",
+        "from": 364,
+        "to": 370,
+        "summary": 373,
+        "count": 7,
+        "seconds": "0.550",
+        "unique": 7
+      },
+      {
+        "name": "Core/formal/scalar",
+        "from": 387,
+        "to": 498,
+        "summary": 501,
+        "count": 112,
+        "seconds": "11.872",
+        "unique": 112
+      },
+      {
+        "name": "ARM64 object validation",
+        "from": 518,
+        "to": 538,
+        "summary": 541,
+        "count": 21,
+        "seconds": "13.992",
+        "unique": 21
+      },
+      {
+        "name": "Agent ARM64 object proof",
+        "from": 580,
+        "to": 591,
+        "summary": 594,
+        "count": 12,
+        "seconds": "14.576",
+        "unique": 12
+      }
+    ],
+    "count_identity": "7 +112 +21 +12 =152, with152 distinct printed fully qualified IDs. The theorem inventory count is a different unit and is never added to this number."
+  },
+  "formal_inventory": {
+    "original_summary_line": 333,
+    "original_summary": {
+      "schema": "hepta.hia.formal-inventory.v1",
+      "ok": true,
+      "status": "kernel_checked_abstract_models",
+      "theorem_count": 114
+    },
+    "retained_model_count": 7,
+    "retained_theorem_count": 114,
+    "unique_model_declarations": 114,
+    "model_partition": [
+      {
+        "name": "HiaSelectedCore",
+        "path": "formal/HiaSelectedCore.lean",
+        "pin": {
+          "bytes": 1968,
+          "sha256": "6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d",
+          "git_blob": "2f8db797ea34f0341c764c94545aee8c35d7413b"
+        },
+        "count": 1
+      },
+      {
+        "name": "HiaRegisterSafety",
+        "path": "formal/HiaRegisterSafety.lean",
+        "pin": {
+          "bytes": 4951,
+          "sha256": "40f10041a8031f5f459d30229d42528b2f990d88c0035b5c6d31d76608f7b10a",
+          "git_blob": "b76f2d94d9975dde2449a59d0829628ad1900435"
+        },
+        "count": 7
+      },
+      {
+        "name": "HiaCapabilityRenaming",
+        "path": "formal/HiaCapabilityRenaming.lean",
+        "pin": {
+          "bytes": 12871,
+          "sha256": "8b427bae5f716c3a39945df652f63a75351aab12ee5f32a6b848fbec3997f4dc",
+          "git_blob": "d232af6af32137ce8acf91917b2d6f66d80dd347"
+        },
+        "count": 31
+      },
+      {
+        "name": "HiaCapabilityLifecycle",
+        "path": "formal/HiaCapabilityLifecycle.lean",
+        "pin": {
+          "bytes": 13472,
+          "sha256": "e530f7e7bfbfd759a7ac27c81290a5ad1d0b4b524417d185981d47b3fb610020",
+          "git_blob": "a9cb37703b32a4f8886ebd80a417bf6ab1267992"
+        },
+        "count": 22
+      },
+      {
+        "name": "HiaCapabilityBorrow",
+        "path": "formal/HiaCapabilityBorrow.lean",
+        "pin": {
+          "bytes": 17828,
+          "sha256": "9435379c47d31f9d6c5349d2ded92bab5a5c145e0eca66a0479df55445924ae3",
+          "git_blob": "bcdc9dcc5c3faa9afeaf6fa4b925a8347c499f6b"
+        },
+        "count": 32
+      },
+      {
+        "name": "HiaInitializationPrefix",
+        "path": "formal/HiaInitializationPrefix.lean",
+        "pin": {
+          "bytes": 7183,
+          "sha256": "167316fc09da9a871b2fbcb3667966fcc6f9288b7ac1ede2f0aac501c8636278",
+          "git_blob": "cc8b98cef0b90485cd2bda30f75896574b08cf43"
+        },
+        "count": 16
+      },
+      {
+        "name": "HiaNduBudgetErasure",
+        "path": "formal/HiaNduBudgetErasure.lean",
+        "pin": {
+          "bytes": 4795,
+          "sha256": "6f3583caf3c3b952356485884d62d60fc99ca094c172feef153fcd60915d5107",
+          "git_blob": "b6b818c290b43b63655d2920a3bf4c4246b06342"
+        },
+        "count": 5
+      }
+    ],
+    "sum": "1 +7 +31 +22 +32 +16 +5 =114",
+    "source_profile_all_seven_sha_match": true,
+    "allowed_axioms": [
+      "propext",
+      "Quot.sound",
+      "Classical.choice"
+    ],
+    "gate_scope": "The actual exact97750 qualifier admits only these seven reviewed model source hashes, expands their declared imports, checks complete theorem dependency names and the allowlist, requires a real negative mutation, and rechecks source/tool/support/exact clean checkout before returning kernel_checked_abstract_models.",
+    "raw_Lean_dependency_reports_independently_read": false,
+    "read_boundary": "The main log contains the formal-inventory summary, not the full114 positive/negative theorem dependency stdout or report.json. This review verifies the logged successful result and its fixed source/count contract; it does not claim independent reading of un-emitted artifact bodies.",
+    "explicit_false_claims": [
+      "python_checker_soundness_proved",
+      "isa_elf_abi_implementation_refinement_proved",
+      "whole_language_soundness_proved",
+      "serialized_receipt_authorizes_execution"
+    ]
+  },
+  "separate_profile_summaries": {
+    "selected_formal": {
+      "line": 350,
+      "summary": {
+        "ok": true,
+        "status": "passed",
+        "core_sha256": "dc4bd02b9ef128369c341128ccf151e2e844ca5a1d4addc9024b605cdc4ff340",
+        "negative_controls": 2,
+        "native_cases": 0
+      },
+      "scope": "Two reported negative controls and native_cases0; no SSA-reflection or production backend refinement is inferred."
+    },
+    "register_safety": {
+      "line": 351,
+      "summary": {
+        "ok": true,
+        "theorems": 14,
+        "negative_controls": 3,
+        "vm_cases": 272
+      },
+      "overlap": [
+        "HiaSelectedCore.read_defined",
+        "HiaSelectedCore.evaluate_total",
+        "HiaSelectedCore.executeOne_total",
+        "HiaSelectedCore.run_total",
+        "HiaSelectedCore.execute_total",
+        "HiaSelectedCore.read_append_existing",
+        "HiaSelectedCore.dead_literal_preserves",
+        "HiaSelectedCore.run_append"
+      ],
+      "overlap_count": 8,
+      "generated_selected_instance_declarations": [
+        "HiaSelectedCore.source_well_formed",
+        "HiaSelectedCore.candidate_well_formed",
+        "HiaSelectedCore.source_is_dead_extension",
+        "HiaSelectedCore.selected_source_total",
+        "HiaSelectedCore.selected_candidate_total",
+        "HiaSelectedCore.selected_rewrite_equivalent"
+      ],
+      "generated_count": 6,
+      "scope": "The14 dependency targets are7 generic RegisterSafety declarations plus run_append (all8 already in the114) and6 existing generated selected source/candidate instance declarations. This is a separate scoped qualification summary, not14 more retained model declarations and not the new e367 SSA-reflection14."
+    },
+    "initialization_prefix": {
+      "line": 352,
+      "summary": {
+        "status": "passed",
+        "theorems": 16,
+        "negative_controls": 3,
+        "wall_ns": 3564520288
+      },
+      "already_in_retained_inventory": 16,
+      "scope": "Every one of these16 declarations is already counted in the114. The three negative controls are not additional positive model declarations."
+    },
+    "e367_reflection": {
+      "included_in_this_gate": false,
+      "source_is_e367": false,
+      "reflection_status_or_IDs_emitted": false,
+      "scope": "The fixed97750 formal-inventory whitelist has only the seven original models and no selected_ssa_reflection_v1 entry. This log has no SELECTED_REFLECTION_KERNEL_CHECKED result. The independently checked e36714 proof unit remains separate; no CI83 result is transferred to CI86. No new full-tree absence scan was performed in this review."
+    }
+  },
+  "safe_core_loaded": {
+    "line": 609,
+    "summary": {
+      "ok": true,
+      "status": "passed",
+      "cases": 3,
+      "elapsed_seconds": 1.085914602999992,
+      "error": null
+    },
+    "scope": "Three finite original loaded-safe-core cases are reported separately. They are not appended to the152 unittest or114 model counts. Per-case raw artifact bodies were not read by this reviewer."
+  },
+  "tool_observations": {
+    "hosted_runner": "Ubuntu26.04.1 / image ubuntu-26.04 version20261129.15.1",
+    "python": "CPython3.14.10",
+    "z3_solver": "4.15.4.0",
+    "jsonschema": "4.26.0",
+    "installer_summary": {
+      "archive_sha256": "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe",
+      "installed_files": 809,
+      "lean_binary_sha256": "92c3d35b5bfaa5e0fea413a775d504cf46cd95e1345df61c2274f76779e7e023",
+      "schema": "hepta.hia.proof-checker-installation.v1"
+    },
+    "lean_version_from_fixed_command": "4.19.0",
+    "scope": "Installation/version/hash statements are in the original log. Tool binary/archive/support bodies were not fetched or executed in this peer."
+  },
+  "artifact_metadata_only": {
+    "artifact_id": "16832980938",
+    "files_reported": 1315,
+    "zip_bytes": 5592854,
+    "zip_sha256": "c53f45e778b165bac73d2667c39871c2a06a5ad935050dcf10e1c36778c757af",
+    "upload_lines": [
+      639,
+      650
+    ],
+    "downloaded": false,
+    "member_bodies_independently_read": 0
+  },
+  "source_dependencies": [
+    {
+      "path": "tools/qualify_hia_formal_inventory.py",
+      "commit": "97750a09f9de5728e8859a57597ae56b42575571",
+      "bytes": 13926,
+      "sha256": "df33d10b4bba4ad1fc03026063d43092fb3bfc6ade7a6941f203d3eeb518e102",
+      "git_blob": "d0311ac153686081a4b4591f11da2bfd07e3a619"
+    },
+    {
+      "path": "tools/qualify_hia_register_safety.py",
+      "commit": "97750a09f9de5728e8859a57597ae56b42575571",
+      "bytes": 17390,
+      "sha256": "f5d2b313e5eb7d7ac2fc8fe7f84ce48b3389c4f570c79e3046785512417dc1b1",
+      "git_blob": "ab67093dabd7b7e9863495b79b76f18726326196"
+    },
+    {
+      "path": "tools/qualify_hia_initialization_prefix.py",
+      "commit": "97750a09f9de5728e8859a57597ae56b42575571",
+      "bytes": 8167,
+      "sha256": "8a544e058ee6c39221758411149574f0d5b8770cdbe68dbe043994ed294541f6",
+      "git_blob": "9e28a737f661220425351b93e1d0bf41f0cc980a"
+    }
+  ],
+  "limits": [
+    "No conclusion of universal Core/native/ISA/ABI/Python exporter refinement follows from these model or test counts.",
+    "The152 test IDs,114 retained declarations,14 register targets,16 initialization targets,272 VM cases and3 loaded-safe-core cases are separately typed counts. No combined sum is issued.",
+    "Exact-source success belongs to97750. Previous failures, separate e367 reflection evidence and unrelated Native or Runtime jobs remain unchanged.",
+    "Root owns original Actions access and refs; this peer used only sealed Git original/source bodies and deterministic text analysis."
+  ],
+  "complete_test_and_model_inventory": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "bytes": 61273,
+    "sha256": "cd2fa7943da8f7a7340c4eec00014c96c1c30e61a934c99209b15585d4fe5cda",
+    "git_blob": "45d1875f8516106feff4a9f0c9f52eae8d9426b4",
+    "full_get": true
+  }
+}

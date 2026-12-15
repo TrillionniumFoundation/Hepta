@@ -1,0 +1,479 @@
+{
+  "schema": "hia.audit.runtime-rustfmt-independent-static-peer.r3",
+  "status": "NO_CONFIRMED_REMAINING_BLOCKER_IN_REVIEWED_STATIC_SCOPE",
+  "repository": "TrillionniumFoundation/hepta-runtime",
+  "reviewed_index": {
+    "bytes": 4188,
+    "sha256": "7c859f6fa7fe899d586b5f92735243734996217a272528d413c560bd9e13ce16",
+    "git_blob": "134f823f847f3b5a183de3986edad34f8695ea9a"
+  },
+  "reviewed_bundle": {
+    "bytes": 207073,
+    "sha256": "1f5d4aa50dea68d05e491ce0a6a710cd7f18e3c6b1fee7a857254a553552e2da",
+    "git_blob": "7390a8adb6bf46b04e364fb277dc56693af22eb9"
+  },
+  "historical_findings": {
+    "bytes": 11983,
+    "sha256": "b118318ed9c063268a39c84d31f9a83a00fb469dd34092c2babeae06b653e86d",
+    "git_blob": "92c374ccdd602fafc417a0df45a2972e717a10bd",
+    "full_get": true
+  },
+  "source": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "commit": "8cad176519fa1a9ba9cfac8d799f6999fd985025",
+    "parents": [
+      "70ff5927b1605cef632ea5c15c2bd6847a2d4886",
+      "80a404c0f6d35d37f384e5125c7423ab13de7923"
+    ],
+    "tree": "bf63331d2aaa32e05cd2f8ea48e6e6757b73dcf8",
+    "files": 9758,
+    "bytes": 408476708,
+    "map": {
+      "bytes": 2077756,
+      "sha256": "b90dd4199eeb3ac0ea0fb793c83fae5647901097fa8c122a3cd75f576231cb74",
+      "git_blob": "454c53378ab53e3177b098515a77dda63a73621b"
+    },
+    "actual_commit_metadata_independently_GET": true,
+    "full_leaf_map_rehashed": true,
+    "all9758_source_bodies_independently_fetched": false
+  },
+  "final_files": [
+    {
+      "key": "method",
+      "path": ".github/scripts/hia_runtime_rustfmt_a6095/method.py",
+      "mode": "100644",
+      "before": null,
+      "bytes": 43003,
+      "sha256": "122924ea583cf26b5b19917982316bf6d52e1bb3ef0ebf989ae433bc38fed467",
+      "git_blob": "33e3437d41bc6672185478d872e07a64f60dc643",
+      "full_Git_GET_and_hash": true
+    },
+    {
+      "key": "plan",
+      "path": ".github/scripts/hia_runtime_rustfmt_a6095/plan.json",
+      "mode": "100644",
+      "before": null,
+      "bytes": 3319,
+      "sha256": "ee173d4b8db04d79d9d64597423263a736e76290a8c01194a43693321e4ec285",
+      "git_blob": "225d529d493f45920809b68396b6f60fe5b49e6a",
+      "full_Git_GET_and_hash": true
+    },
+    {
+      "key": "map",
+      "path": ".github/scripts/hia_runtime_rustfmt_a6095/source-map.json",
+      "mode": "100644",
+      "before": null,
+      "bytes": 2077756,
+      "sha256": "b90dd4199eeb3ac0ea0fb793c83fae5647901097fa8c122a3cd75f576231cb74",
+      "git_blob": "454c53378ab53e3177b098515a77dda63a73621b",
+      "full_Git_GET_and_hash": true
+    },
+    {
+      "key": "logger",
+      "path": ".github/scripts/hia_runtime_rustfmt_a6095/log_evidence.py",
+      "mode": "100644",
+      "before": null,
+      "bytes": 30196,
+      "sha256": "1e73d75771c442fcbee5e049db644f7324d3c0288c99575c4f6e4c3d487aa699",
+      "git_blob": "c6a368b2235c92160e47500b40f48a438c37e6db",
+      "full_Git_GET_and_hash": true
+    },
+    {
+      "key": "workflow",
+      "path": ".github/workflows/hia-runtime-rustfmt-a6095.yml",
+      "mode": "100644",
+      "before": null,
+      "bytes": 21810,
+      "sha256": "dbc198297a2a8779badc54cb6e935714e34072fcb5545135f5527a8a087c900d",
+      "git_blob": "a670c386b8462a9cd1c8734100d3b6250cc1f972",
+      "full_Git_GET_and_hash": true
+    }
+  ],
+  "corrections": [
+    {
+      "id": "F1",
+      "status": "CLOSED_IN_SOURCE",
+      "reason": "The original finally full-source read retains Rust bytes after an attempted failed formatter. Under the same original deadline, failed-final-map.json is written. If it equals the already fully captured after-format map, the original changed-sources.json is referenced. Otherwise the actual changed existing Rust before/after bodies are retained under a fixed failed-final prefix. Original HOLD/failure details are preserved; capture errors are recorded separately and no fmt/check retry is added."
+    },
+    {
+      "id": "F2",
+      "status": "CLOSED_IN_SOURCE",
+      "reason": "The logger now joins the exact actual produced inventory to complete collected declared bodies. Successful method results still require the full normal inventory. Missing later phase records remain named missing/HOLD; available full stdout/stderr and other original bodies are transported instead of being suppressed simply because the method failed."
+    }
+  ],
+  "strict_replay": {
+    "original_five_additions": [
+      {
+        "path": ".github/scripts/hia_runtime_rustfmt_a6095/method.py",
+        "hunks": 1,
+        "added_lines": 747,
+        "forward_exact": true,
+        "reverse_empty": true,
+        "bytes": 40427,
+        "sha256": "de1bf766fa30823a1cbe44c5d1db46890806535d6c71e80502696403ec12fb08",
+        "git_blob": "13c38dae0b0a3e1cde93b4e12c30de685c9829f0"
+      },
+      {
+        "path": ".github/scripts/hia_runtime_rustfmt_a6095/plan.json",
+        "hunks": 1,
+        "added_lines": 119,
+        "forward_exact": true,
+        "reverse_empty": true,
+        "bytes": 3319,
+        "sha256": "7d404296c9373a91e349e1d5302af8720bfb1e14e90f1a2d2c16b1cf316125ab",
+        "git_blob": "abdcb8d508309bd2068e0f033ad0efd3cb434ddd"
+      },
+      {
+        "path": ".github/scripts/hia_runtime_rustfmt_a6095/source-map.json",
+        "hunks": 1,
+        "added_lines": 58562,
+        "forward_exact": true,
+        "reverse_empty": true,
+        "bytes": 2077756,
+        "sha256": "b90dd4199eeb3ac0ea0fb793c83fae5647901097fa8c122a3cd75f576231cb74",
+        "git_blob": "454c53378ab53e3177b098515a77dda63a73621b"
+      },
+      {
+        "path": ".github/scripts/hia_runtime_rustfmt_a6095/log_evidence.py",
+        "hunks": 1,
+        "added_lines": 558,
+        "forward_exact": true,
+        "reverse_empty": true,
+        "bytes": 28867,
+        "sha256": "bfcc221c4b71c1e39b12d1fa1257cfd4c89bafbeb8a56d31d84840fb87e2e3ec",
+        "git_blob": "f970623912704bdb23d39c7fdfcb169757f263bf"
+      },
+      {
+        "path": ".github/workflows/hia-runtime-rustfmt-a6095.yml",
+        "hunks": 1,
+        "added_lines": 411,
+        "forward_exact": true,
+        "reverse_empty": true,
+        "bytes": 21810,
+        "sha256": "e2e9b1a5a6585c08bfef84adf2d9c4efd396becd0026976ee434e1d8c3754031",
+        "git_blob": "b852a43647280e6cd40709bdf0099b5f980b7145"
+      }
+    ],
+    "R3_four_paths_eighteen_hunks": [
+      {
+        "path": ".github/scripts/hia_runtime_rustfmt_a6095/method.py",
+        "hunks": 6,
+        "forward": true,
+        "reverse": true
+      },
+      {
+        "path": ".github/scripts/hia_runtime_rustfmt_a6095/plan.json",
+        "hunks": 1,
+        "forward": true,
+        "reverse": true
+      },
+      {
+        "path": ".github/scripts/hia_runtime_rustfmt_a6095/log_evidence.py",
+        "hunks": 6,
+        "forward": true,
+        "reverse": true
+      },
+      {
+        "path": ".github/workflows/hia-runtime-rustfmt-a6095.yml",
+        "hunks": 5,
+        "forward": true,
+        "reverse": true
+      }
+    ],
+    "final_five_additions": [
+      {
+        "path": ".github/scripts/hia_runtime_rustfmt_a6095/method.py",
+        "forward": true,
+        "reverse_empty": true,
+        "hunks": 1,
+        "lines": 784
+      },
+      {
+        "path": ".github/scripts/hia_runtime_rustfmt_a6095/plan.json",
+        "forward": true,
+        "reverse_empty": true,
+        "hunks": 1,
+        "lines": 119
+      },
+      {
+        "path": ".github/scripts/hia_runtime_rustfmt_a6095/source-map.json",
+        "forward": true,
+        "reverse_empty": true,
+        "hunks": 1,
+        "lines": 58562
+      },
+      {
+        "path": ".github/scripts/hia_runtime_rustfmt_a6095/log_evidence.py",
+        "forward": true,
+        "reverse_empty": true,
+        "hunks": 1,
+        "lines": 576
+      },
+      {
+        "path": ".github/workflows/hia-runtime-rustfmt-a6095.yml",
+        "forward": true,
+        "reverse_empty": true,
+        "hunks": 1,
+        "lines": 411
+      }
+    ]
+  },
+  "functions": {
+    "method_changed": [
+      "preserve_changes",
+      "run"
+    ],
+    "logger_changed": [
+      "collect"
+    ],
+    "method_function_count": 28,
+    "logger_function_count": 15,
+    "success_phase_tail_same": true,
+    "all15helper_same": true,
+    "all8loggerhelper_same": true,
+    "plan_only_method_pin": true,
+    "default_disabled": true
+  },
+  "identity_checks": {
+    "exact_9758_leaf_source_tree": "bf63331d2aaa32e05cd2f8ea48e6e6757b73dcf8",
+    "source_total_bytes": 408476708,
+    "Rust_existing_paths": 645,
+    "original_Rust_total_bytes": 11269423,
+    "before_observed_map_size_from_fixed_rows": 2897097,
+    "format_args": [
+      "cargo",
+      "+1.95.0",
+      "fmt",
+      "--all"
+    ],
+    "check_args": [
+      "cargo",
+      "+1.95.0",
+      "fmt",
+      "--all",
+      "--",
+      "--check"
+    ],
+    "fixed_Cargo_toml_lock_and_rustfmt_bytes_full_GET": true,
+    "Rust_edition": "2021",
+    "rustfmt_config": "hard_tabs = true\n",
+    "carrier_merkle": {
+      "before_exact": true,
+      "after": {
+        "source_control_directory": {
+          "sha": "1a9865f76c84dd018df2cb6045c2308860a7cf82",
+          "entries": 4
+        },
+        "scripts": {
+          "sha": "bb82d5ca93584381c2e1fdfcb7d6c85297b98c51",
+          "entries": 3
+        },
+        "workflows": {
+          "sha": "3dc8b7a1cfc3d1f92639e597ec25afa79bc3ece1",
+          "entries": 16
+        },
+        "github": {
+          "sha": "1b4c9a3c4bc1b931ae24917424e505482f1a2dce",
+          "entries": 3
+        },
+        "root": {
+          "sha": "4b4b3f97d003234c031da14e0d5d5aedca853f58",
+          "entries": 32
+        }
+      },
+      "changed_leaves": [
+        {
+          "path": ".github/scripts/hia_runtime_rustfmt_a6095/method.py",
+          "git_blob": "33e3437d41bc6672185478d872e07a64f60dc643"
+        },
+        {
+          "path": ".github/scripts/hia_runtime_rustfmt_a6095/plan.json",
+          "git_blob": "225d529d493f45920809b68396b6f60fe5b49e6a"
+        },
+        {
+          "path": ".github/scripts/hia_runtime_rustfmt_a6095/source-map.json",
+          "git_blob": "454c53378ab53e3177b098515a77dda63a73621b"
+        },
+        {
+          "path": ".github/scripts/hia_runtime_rustfmt_a6095/log_evidence.py",
+          "git_blob": "c6a368b2235c92160e47500b40f48a438c37e6db"
+        }
+      ],
+      "only_expected_tree_edges": {
+        "root": [
+          ".github"
+        ],
+        "github": [
+          "scripts",
+          "workflows"
+        ],
+        "scripts": [
+          "hia_runtime_rustfmt_a6095"
+        ],
+        "workflows": [
+          "hia-runtime-rustfmt-a6095.yml"
+        ]
+      }
+    }
+  },
+  "source_and_execution_review": [
+    "The complete input map is bound to actual8cad/bf633 and the two ordered parents. The method separately reads every9758 source file at run time and checks true-NUL source tree and fixed Cargo/lock/rustfmt inputs.",
+    "Only existing .rs content changes are accepted on success. File members, modes and all other source bytes remain equal; after-check/final/finally maps must match. Final source drift forces HOLD.",
+    "The successful phase sequence, version checks, exact one formatting command, exact one check, tool/control rechecks and success status are byte-identical to the reviewed original method run tail.",
+    "Method counters record entry to a supervised phase; actual launch/completion remains established by the original command receipts, not counters alone.",
+    "No build, Clippy, typecheck, test target, native program, MCP route, catalog/family/REA projection or release is executed by the formatting method.",
+    "The fixed official Rust1.95.0 minimal rustfmt installation uses a new task-owned Rustup/Cargo directory and a closed child environment. Executable versions and full identities remain observations to obtain on the future run, not established by this static review.",
+    "Fifteen supervision/helper bodies are exactly equal to full-GET b15ec; WNOWAIT retains original leader identity, each TERM/KILL verifies PGID/SID before reap. This is group/leader cleanup, not ECHILD or escaped descendant exclusion.",
+    "Method limits remain whole300/post30/install120/fmt60/check60/other30/cleanup3 seconds. Existing4MiB stream,16MiB source file,1MiB Rust file,16MiB all-Rust,32MiB retained pair-set and64MiB evidence bounds are unchanged."
+  ],
+  "failure_and_transport_boundaries": [
+    "Failure capture is best-effort within the same original deadline and existing filesystem/size conditions. Expired deadline, unsafe/missing source member, write failure or over-cap capture remains explicit HOLD; complete failure originals are not promised when those conditions prevent reading them.",
+    "When a failed check/final observation requires both an earlier and a different failure-final body set, both may exist. The unchanged total capture/unique body/dynamic-name/part caps can still force transport HOLD. No cap is enlarged to guarantee arbitrary worst-case fit.",
+    "The two new optional metadata records are failed-final-map.json and failed-final-changed-sources.json; finalization-failure.json remains the third optional record. Fifty-six fixed normal names and three exact control references remain.",
+    "The logger keeps the actual method result unchanged. An inventory mismatch is still explicit evidence-HOLD while complete individually read diagnostics may be emitted.",
+    "At most20 read-only parts use SHA-ascending first-fit of whole bodies, <=2950000 raw and<=4400000 framed bytes each. The precomputed frame bound is checked before emitting. An interrupted or incomplete stream has no successful final framing contract.",
+    "PART_COMPLETE means only this assigned part; receiver must verify the producer original inventory, all same-context parts, exact body union and original method terminal. It cannot turn a method HOLD or missing later records into formatting success.",
+    "The artifact action preserves capture; each reader independently rehashes logical original bytes against the producer inventory. Original ZIP bytes are not rehashed by the readers, and the log states that limit."
+  ],
+  "workflow": {
+    "exact_controller_checkout": "github.sha",
+    "source_checkout": "8cad176519fa1a9ba9cfac8d799f6999fd985025",
+    "contents_permission": "read",
+    "persist_credentials": false,
+    "first_run_RUNNER_TEMP_via_GITHUB_ENV": true,
+    "job_env_runner_context": false,
+    "HOME_inherited_not_redefined": true,
+    "source_job_minutes": 15,
+    "method_step_minutes": 6,
+    "read_only_job_minutes": 8,
+    "activation_counts": {
+      "method_sha_occurrences": 2,
+      "plan_sha_occurrences": 3,
+      "logger_sha_occurrences": 2,
+      "job_false_gates": 2,
+      "method_policy_false": true,
+      "plan_enabled": false
+    },
+    "trigger_review": {
+      "base": "afa46b43a4c305079911666f87dbf8f8729a525f",
+      "branch": "audit/hia-runtime-rustfmt-a6095",
+      "changed_paths": [
+        ".github/scripts/hia_runtime_rustfmt_a6095/method.py",
+        ".github/scripts/hia_runtime_rustfmt_a6095/plan.json",
+        ".github/scripts/hia_runtime_rustfmt_a6095/source-map.json",
+        ".github/scripts/hia_runtime_rustfmt_a6095/log_evidence.py",
+        ".github/workflows/hia-runtime-rustfmt-a6095.yml"
+      ],
+      "evidence": "Full15 parent workflow text previously fetched and rehashed in this session; heads reread for exact branch/path evaluation. Existing workflow bodies unchanged.",
+      "existing": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "git_blob": "362d59d08f453d487b443438eb4e57e05307228f",
+          "bytes": 24380,
+          "exact_push_matches": false
+        },
+        {
+          "path": ".github/workflows/cloud-compute.yml",
+          "git_blob": "732a873b06794874dc408a090d86829b2b61811c",
+          "bytes": 1062,
+          "exact_push_matches": false
+        },
+        {
+          "path": ".github/workflows/hia-audited-candidate-integration.yml",
+          "git_blob": "05fa96c167dacb89fb2f23eef73d82d763010622",
+          "bytes": 17870,
+          "exact_push_matches": false
+        },
+        {
+          "path": ".github/workflows/hia-common-native-integration.yml",
+          "git_blob": "287917dd782d7aab3dae699c7f4a2b0b3166866f",
+          "bytes": 16208,
+          "exact_push_matches": false
+        },
+        {
+          "path": ".github/workflows/hia-native-helper-contract.yml",
+          "git_blob": "421ee74995f8ca056387096b190f97099ab17eba",
+          "bytes": 3210,
+          "exact_push_matches": false
+        },
+        {
+          "path": ".github/workflows/operator-parity.yml",
+          "git_blob": "ae0f27e03ab0b4eb3bcdce5f50636eaa69ebdc00",
+          "bytes": 22256,
+          "exact_push_matches": false
+        },
+        {
+          "path": ".github/workflows/rea-browser-real.yml",
+          "git_blob": "cab72205e3626dab166993f48d53773d7259ff2b",
+          "bytes": 7951,
+          "exact_push_matches": false
+        },
+        {
+          "path": ".github/workflows/rea-crosshost-preview.yml",
+          "git_blob": "c23482cadee1d07a611dc4d7df8157b36f37de2c",
+          "bytes": 3078,
+          "exact_push_matches": false
+        },
+        {
+          "path": ".github/workflows/rea-gdb-real.yml",
+          "git_blob": "fa0e66f51438692720b7505216eb0b27731da74c",
+          "bytes": 5376,
+          "exact_push_matches": false
+        },
+        {
+          "path": ".github/workflows/rea-ghidra-real.yml",
+          "git_blob": "99dbca513fbaa19dcc553fcf8c836ce3d1075ec5",
+          "bytes": 5164,
+          "exact_push_matches": false
+        },
+        {
+          "path": ".github/workflows/rea-real-apk.yml",
+          "git_blob": "a8e35874db0d5353b20a459d510c93894b54de3b",
+          "bytes": 7805,
+          "exact_push_matches": false
+        },
+        {
+          "path": ".github/workflows/rea-reference.yml",
+          "git_blob": "27da9521ac78d816b3362143c499442a2558a442",
+          "bytes": 5154,
+          "exact_push_matches": false
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "git_blob": "50cebfbd543f6d182cbd97995e52dc6313b9a3ba",
+          "bytes": 4872,
+          "exact_push_matches": false
+        },
+        {
+          "path": ".github/workflows/repository-hygiene.yml",
+          "git_blob": "90b1baf16a41eac0d6a2164fff76ef9101eee0f4",
+          "bytes": 10350,
+          "exact_push_matches": false
+        },
+        {
+          "path": ".github/workflows/runtime-capacity-shadow.yml",
+          "git_blob": "06fc25103b8a070c5424a107ac04896d7d6023b8",
+          "bytes": 744,
+          "exact_push_matches": false
+        }
+      ],
+      "new_workflow_matches_event_but_both_jobs_disabled": true
+    }
+  },
+  "activation": "All method/plan/job gates remain false. Root must rehash enabled method, bind enabled plan to it, update logger METHOD_PIN+PLAN_PIN and then workflow two method/three plan/two logger SHA occurrences plus both gates. Exact source8cad and all budgets stay fixed. No activation was performed by this review.",
+  "later_stage": "Formatted bytes still require semantic diff review and a new actual source identity before separately reviewed official metadata generation and Rust/Source/MCP gates. Common pairing remains HOLD. c505's generated successor97750 is a separate Hepta pairing dependency, not a change to this formatter's fixed input.",
+  "performed": {
+    "Git_fullGET": true,
+    "pure_JavaScript_hash_tree_and_strict_replay": true,
+    "Python_AST": false,
+    "YAML_engine": false,
+    "pure_Source_controls": 0,
+    "rustup": 0,
+    "rustfmt": 0,
+    "cargo": 0,
+    "Rust_tests": 0,
+    "Native": 0,
+    "Actions_original_requests": 0,
+    "refs": 0
+  }
+}

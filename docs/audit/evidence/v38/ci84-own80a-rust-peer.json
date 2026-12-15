@@ -1,0 +1,813 @@
+{
+  "schema": "hia.audit.ci84-runtime80a-independent-log-review.v1",
+  "verdict": "NO_CONFIRMED_CONTRADICTION_IN_THE_ASSIGNED_ORIGINAL_LOG_SCOPE",
+  "source": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "commit": "80a404c0f6d35d37f384e5125c7423ab13de7923",
+    "run_id": "49424259280",
+    "job_name": "Rust exact-head validation",
+    "job_id": null,
+    "job_id_note": "Not emitted in this original body; no extra API lookup was made.",
+    "root_reported_conclusion": "SUCCESS",
+    "independent_read_scope": "Complete sealed original log; deterministic parsing of every nextest PASS row and every unittest terminal summary; release command/assertion and emitted JSON review."
+  },
+  "original": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "bytes": 1346581,
+    "sha256": "3f9c30f642d89c3a5b6056f4da4abaa9be5606f87c2db2bc16ea74b514c06ffd",
+    "git_blob": "92f647cdc330fcc18a131ed0eb452eaa6b307bb2",
+    "full_get": true,
+    "source_lines": 9239,
+    "api_blob": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/92f647cdc330fcc18a131ed0eb452eaa6b307bb2"
+  },
+  "normalization": {
+    "raw_unchanged": true,
+    "description": "Line references are one-based positions in raw UTF-8 split on LF. For parsing only, remove initial BOM, the leading GitHub UTC timestamp, and ANSI CSI controls. Unicode byte length is used for all pins; JavaScript UTF-16 character length is not byte length.",
+    "timestamp_first": "2026-12-14T23:56:20.8025563Z",
+    "timestamp_last": "2026-12-15T01:20:49.2001696Z"
+  },
+  "identity": {
+    "exact_head_assertion_lines": [
+      184,
+      193
+    ],
+    "head_equal": "80a404c0f6d35d37f384e5125c7423ab13de7923",
+    "late_release_summary_source_equal": true,
+    "late_summary_line": 9194,
+    "tool_versions": {
+      "rustc": "1.95.0 (59807616e 2026-04-14)",
+      "cargo": "1.95.0 (f2d3ce0bd 2026-03-21)",
+      "nextest": "0.9.137 (75ddba7e9 2026-05-26)"
+    },
+    "tools_scope": "Versions printed in the original CI job. Executable bodies, full tool distributions and their hashes were not independently read in this review.",
+    "all_features_release_binary_logged_sha256": "25b9e528027d494ce2191c2aba0f2adc625f61b58263396a1844bcdbdf3b7e1b",
+    "binary_equal_between_cancellation_and_backpressure": true
+  },
+  "nextest": {
+    "common_options": {
+      "test_threads": 1,
+      "retries": 0,
+      "no_fail_fast": true,
+      "locked": true,
+      "all_targets": true
+    },
+    "groups": [
+      {
+        "name": "all-features",
+        "start": 2097,
+        "end": 4927,
+        "expected": 2828,
+        "binaries": 20,
+        "skipped": 46,
+        "observed": 2828,
+        "unique": 2828,
+        "sequence_exact": true,
+        "binaries_observed": {
+          "hepta-runtime": 2719,
+          "hepta-runtime::rea_application_external": 1,
+          "hepta-runtime::rea_artifact_zip_worker": 2,
+          "hepta-runtime::rea_asar_external": 2,
+          "hepta-runtime::rea_evidence_checkpoint_external": 1,
+          "hepta-runtime::rea_javascript_graph_external": 2,
+          "hepta-runtime::rea_mcp_external": 2,
+          "hepta-runtime::rea_model_session_external": 1,
+          "hepta-runtime::rea_model_worker": 4,
+          "hepta-runtime::rea_web_external": 1,
+          "hepta-runtime::rea_worker": 4,
+          "hepta-runtime::bin/hepta-effect-ownerctl": 18,
+          "hepta-runtime::bin/hepta-runtime": 18,
+          "hepta-runtime::bin/hepta-runtime-jobctl": 53
+        },
+        "other_statuses": [],
+        "pass_rows_complete_and_sequence_exact": true,
+        "summary_seconds": "328.158",
+        "command_line": 1818,
+        "pass_line_range": [
+          2098,
+          4925
+        ]
+      },
+      {
+        "name": "no-default-features",
+        "start": 5875,
+        "end": 8660,
+        "expected": 2783,
+        "binaries": 19,
+        "skipped": 34,
+        "observed": 2783,
+        "unique": 2783,
+        "sequence_exact": true,
+        "binaries_observed": {
+          "hepta-runtime": 2712,
+          "hepta-runtime::bin/hepta-effect-ownerctl": 18,
+          "hepta-runtime::bin/hepta-runtime-jobctl": 53
+        },
+        "other_statuses": [],
+        "pass_rows_complete_and_sequence_exact": true,
+        "summary_seconds": "310.939",
+        "command_line": 5822,
+        "pass_line_range": [
+          5876,
+          8658
+        ]
+      }
+    ],
+    "total_pass_observations": 5611,
+    "unique_binary_test_ids": 2830,
+    "intersection": 2781,
+    "only_all_features_count": 47,
+    "only_no_default_count": 2,
+    "only_all_features": [
+      "hepta-runtime mcp::fs::remote::remote_tests::connection_slots_cancel_setup_and_allow_the_same_waiter_to_connect",
+      "hepta-runtime mcp::fs::remote::remote_tests::connection_slots_remove_empty_slots_after_every_caller_is_cancelled",
+      "hepta-runtime mcp::fs::remote::remote_tests::connection_slots_replace_dead_sessions_and_remove_failed_replacements",
+      "hepta-runtime mcp::fs::remote::remote_tests::connection_slots_retry_after_failure_without_caching_errors",
+      "hepta-runtime mcp::fs::remote::remote_tests::connection_slots_share_one_setup_and_leave_other_hosts_available",
+      "hepta-runtime mcp::fs::remote::remote_tests::explicit_url_user_and_port_override_ssh_config",
+      "hepta-runtime mcp::fs::remote::remote_tests::file_hex_encoding_preserves_empty_zero_high_and_all_byte_values",
+      "hepta-runtime mcp::fs::remote::remote_tests::parses_connection_and_authentication_options",
+      "hepta-runtime mcp::fs::remote::remote_tests::parses_proxy_jump_forms",
+      "hepta-runtime::rea_application_external real_owned_packages_are_read_only_discoverable_and_hash_bound_across_restart",
+      "hepta-runtime::rea_artifact_zip_worker real_archive_worker_indexes_inert_apk_roles_without_verification_claims",
+      "hepta-runtime::rea_artifact_zip_worker real_archive_worker_rejects_truncation_without_partial_stdout",
+      "hepta-runtime::rea_asar_external actual_asar_mcp_and_graph_bind_explicit_members_preserve_plain_graph_identity_and_recover",
+      "hepta-runtime::rea_asar_external real_asar_worker_requires_readonly_regular_fd_and_emits_no_partial_malformed_report",
+      "hepta-runtime::rea_evidence_checkpoint_external real_http_evidence_checkpoint_survives_restart_with_owner_policy_and_order",
+      "hepta-runtime::rea_javascript_graph_external actual_mcp_preserves_type_modifier_scope_and_recovers_after_invalid_typescript",
+      "hepta-runtime::rea_javascript_graph_external actual_mcp_worker_matches_babel_imports_preserves_unknowns_and_never_executes",
+      "hepta-runtime::rea_mcp_external external_mcp_policy_worker_and_controller_restart",
+      "hepta-runtime::rea_mcp_external model_pages_ranges_and_archive_roles_use_the_shipped_mcp_workers",
+      "hepta-runtime::rea_model_session_external real_http_model_session_survives_restart_and_refuses_changed_authority",
+      "hepta-runtime::rea_model_worker real_model_worker_handles_four_gib_without_loading_payload",
+      "hepta-runtime::rea_model_worker real_model_worker_refuses_write_capable_descriptor",
+      "hepta-runtime::rea_model_worker real_model_worker_rejects_malformed_header_without_partial_stdout",
+      "hepta-runtime::rea_model_worker real_worker_retains_a_complete_directory_larger_than_an_mcp_page",
+      "hepta-runtime::rea_web_external offline_capture_package_and_restart_keep_original_sources_and_never_execute_targets",
+      "hepta-runtime::rea_worker real_worker_handles_wasm_and_reports_non_rea_evidence",
+      "hepta-runtime::rea_worker real_worker_refuses_more_than_32_mib_without_allocating_unboundedly",
+      "hepta-runtime::rea_worker real_worker_rejects_truncated_elf_without_partial_stdout",
+      "hepta-runtime::rea_worker real_worker_seccomp_denies_file_and_network_after_stdin",
+      "hepta-runtime::bin/hepta-runtime cli::config_receipt_tests::private_config_receipt_is_default_off",
+      "hepta-runtime::bin/hepta-runtime cli::config_receipt_tests::private_config_receipt_requires_explicit_opt_in",
+      "hepta-runtime::bin/hepta-runtime cli::config_receipt_tests::private_config_receipt_requires_selected_config",
+      "hepta-runtime::bin/hepta-runtime cli::recorded_core_tests::recorded_core_cli_is_hidden_and_accepts_no_source_arguments",
+      "hepta-runtime::bin/hepta-runtime cli::tests::file_pool_cli_requires_both_config_and_explicit_profile",
+      "hepta-runtime::bin/hepta-runtime cli::tests::file_pool_is_an_independent_default_off_startup_option",
+      "hepta-runtime::bin/hepta-runtime http_tests::http_auth_accepts_private_regular_token_and_one_trailing_newline",
+      "hepta-runtime::bin/hepta-runtime http_tests::http_auth_bounds_token_file_reads_and_rejects_nonfiles",
+      "hepta-runtime::bin/hepta-runtime http_tests::http_auth_rejects_nonprivate_and_linked_tokens",
+      "hepta-runtime::bin/hepta-runtime http_tests::http_mcp_accepts_only_loopback_ip_listeners",
+      "hepta-runtime::bin/hepta-runtime http_tests::http_mcp_denies_missing_auth_on_every_platform",
+      "hepta-runtime::bin/hepta-runtime http_tests::http_middleware_requires_token_denies_origin_and_preserves_scope",
+      "hepta-runtime::bin/hepta-runtime http_tests::http_startup_without_runtime_config_denies_public_listener",
+      "hepta-runtime::bin/hepta-runtime http_tests::http_startup_without_runtime_config_still_requires_auth",
+      "hepta-runtime::bin/hepta-runtime mcp_logging::tests::actual_tracing_keeps_message_only_wire_and_level_filter",
+      "hepta-runtime::bin/hepta-runtime mcp_logging::tests::blocked_stderr_cannot_hold_tracing_caller_or_current_thread_timer",
+      "hepta-runtime::bin/hepta-runtime mcp_logging::tests::failed_writer_disconnects_without_synchronous_request_fallback",
+      "hepta-runtime::bin/hepta-runtime mcp_logging::tests::oversized_diagnostic_is_bounded_utf8_with_explicit_truncation"
+    ],
+    "only_no_default_features": [
+      "hepta-runtime mcp::fs::remote::remote_unavailable_tests::local_io_remains_available_without_remote_filesystem_support",
+      "hepta-runtime mcp::fs::remote::remote_unavailable_tests::remote_operations_reject_both_schemes_without_touching_local_files"
+    ],
+    "complete_exact_id_inventory": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "bytes": 367382,
+      "sha256": "581f3dd8c9e258ef6817363fb78725200674eda2420d56af55f3202e09a08d20",
+      "git_blob": "7b2ee847b19c347bf757c69d7fd353488b3449e5",
+      "full_get": true
+    },
+    "skip_scope": "46 and 34 are the original nextest summary counts. Skipped IDs and reasons are not printed here, so the 80 skipped observations are not asserted to be 80 distinct tests. Advertised binary inventories (20/19) differ from binaries with at least one printed PASS (14/3); no missing PASS rows were inferred from zero-observation binaries.",
+    "test_identity_scope": "The unique key is the exact printed binary plus a space plus exact test name. Each feature group has a complete contiguous ordinal sequence and no duplicate key. The 2,830 count is the union of observed PASS IDs, not all possible tests or a general capability total."
+  },
+  "python": {
+    "terminal_groups": 34,
+    "unittest_observations": 948,
+    "skipped_observations": 1,
+    "non_skipped_observations": 947,
+    "all_34_terminal_ok": true,
+    "verbose_id_observations": 738,
+    "observations_without_printed_id": 210,
+    "whole_suite_unique_count": null,
+    "unique_count_reason": "The original contains both discovery and direct script runs; some modules are repeated and 210 observations have only dot progress. 948 is an observation count, never a claim of 948 unique or 948 non-skipped tests.",
+    "single_skip": {
+      "command": "/usr/bin/python3 -B tests/search_worker_tests.py",
+      "summary_line": 5802,
+      "terminal_line": 5804,
+      "count": 17,
+      "terminal": "OK (skipped=1)",
+      "individual_test_and_reason": "Not printed by this non-verbose group; not invented."
+    },
+    "groups": [
+      {
+        "line": 239,
+        "count": 6,
+        "seconds": "0.001",
+        "terminal_line": 241,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B -m unittest discover -s scripts -p 'test_runtime_ci_contract.py' -v",
+        "verbose_id_rows": 6,
+        "all_verbose_ids_available": true
+      },
+      {
+        "line": 250,
+        "count": 6,
+        "seconds": "0.002",
+        "terminal_line": 252,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B -m unittest discover -s scripts -p 'test_source_byte_boundary.py' -v",
+        "verbose_id_rows": 6,
+        "all_verbose_ids_available": true
+      },
+      {
+        "line": 261,
+        "count": 6,
+        "seconds": "0.003",
+        "terminal_line": 263,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B -m unittest discover -s scripts -p 'test_qualification_path_fence.py' -v",
+        "verbose_id_rows": 6,
+        "all_verbose_ids_available": true
+      },
+      {
+        "line": 299,
+        "count": 33,
+        "seconds": "5.262",
+        "terminal_line": 301,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B -m unittest discover -s scripts -p 'test_local_qualification.py' -v",
+        "verbose_id_rows": 33,
+        "all_verbose_ids_available": true
+      },
+      {
+        "line": 315,
+        "count": 11,
+        "seconds": "0.467",
+        "terminal_line": 317,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B tests/hia_mcp_catalog_tests.py -v",
+        "verbose_id_rows": 11,
+        "all_verbose_ids_available": true
+      },
+      {
+        "line": 4937,
+        "count": 9,
+        "seconds": "0.599",
+        "terminal_line": 4939,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 tests/file_capabilities.py",
+        "verbose_id_rows": 0,
+        "all_verbose_ids_available": false
+      },
+      {
+        "line": 4980,
+        "count": 29,
+        "seconds": "0.229",
+        "terminal_line": 4982,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B tests/rea_compatibility_ledger_tests.py -v",
+        "verbose_id_rows": 29,
+        "all_verbose_ids_available": true
+      },
+      {
+        "line": 5356,
+        "count": 362,
+        "seconds": "8.466",
+        "terminal_line": 5358,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B -m unittest discover -s tests -p 'rea_*tests.py' -v",
+        "verbose_id_rows": 362,
+        "all_verbose_ids_available": true
+      },
+      {
+        "line": 5413,
+        "count": 29,
+        "seconds": "29.591",
+        "terminal_line": 5415,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B tests/runtime_registry_page_tests.py",
+        "verbose_id_rows": 29,
+        "all_verbose_ids_available": true
+      },
+      {
+        "line": 5418,
+        "count": 10,
+        "seconds": "1.489",
+        "terminal_line": 5420,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B tests/test_native_canary_resume.py",
+        "verbose_id_rows": 0,
+        "all_verbose_ids_available": false
+      },
+      {
+        "line": 5447,
+        "count": 24,
+        "seconds": "0.185",
+        "terminal_line": 5449,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B tests/chatgpt_v11_layered_read_tests.py",
+        "verbose_id_rows": 24,
+        "all_verbose_ids_available": true
+      },
+      {
+        "line": 5467,
+        "count": 15,
+        "seconds": "0.133",
+        "terminal_line": 5469,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B tests/chatgpt_v11_process_start_concurrency_tests.py",
+        "verbose_id_rows": 15,
+        "all_verbose_ids_available": true
+      },
+      {
+        "line": 5486,
+        "count": 14,
+        "seconds": "1.513",
+        "terminal_line": 5488,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B tests/chatgpt_v11_v4_session_binding_tests.py",
+        "verbose_id_rows": 14,
+        "all_verbose_ids_available": true
+      },
+      {
+        "line": 5506,
+        "count": 15,
+        "seconds": "0.074",
+        "terminal_line": 5508,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B tests/runtime_workflow_owner_tests.py",
+        "verbose_id_rows": 15,
+        "all_verbose_ids_available": true
+      },
+      {
+        "line": 5519,
+        "count": 8,
+        "seconds": "0.028",
+        "terminal_line": 5521,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B tests/chatgpt_v10_single_v4_effect_tests.py",
+        "verbose_id_rows": 8,
+        "all_verbose_ids_available": true
+      },
+      {
+        "line": 5542,
+        "count": 18,
+        "seconds": "0.089",
+        "terminal_line": 5544,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B tests/chatgpt_v10_stream_custody_tests.py",
+        "verbose_id_rows": 18,
+        "all_verbose_ids_available": true
+      },
+      {
+        "line": 5547,
+        "count": 19,
+        "seconds": "0.832",
+        "terminal_line": 5549,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B tests/test_computer_http.py",
+        "verbose_id_rows": 0,
+        "all_verbose_ids_available": false
+      },
+      {
+        "line": 5583,
+        "count": 31,
+        "seconds": "10.192",
+        "terminal_line": 5585,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B tests/full_operator_facade_tests.py",
+        "verbose_id_rows": 31,
+        "all_verbose_ids_available": true
+      },
+      {
+        "line": 5588,
+        "count": 29,
+        "seconds": "18.108",
+        "terminal_line": 5590,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B tests/full_operator_cancel_tests.py",
+        "verbose_id_rows": 0,
+        "all_verbose_ids_available": false
+      },
+      {
+        "line": 5593,
+        "count": 21,
+        "seconds": "3.180",
+        "terminal_line": 5595,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B tests/chatgpt_request_identity_tests.py",
+        "verbose_id_rows": 0,
+        "all_verbose_ids_available": false
+      },
+      {
+        "line": 5615,
+        "count": 17,
+        "seconds": "8.679",
+        "terminal_line": 5617,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B tests/full_operator_session_recovery_tests.py",
+        "verbose_id_rows": 17,
+        "all_verbose_ids_available": true
+      },
+      {
+        "line": 5620,
+        "count": 22,
+        "seconds": "0.286",
+        "terminal_line": 5622,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B tests/rea_browser_capture_tests.py",
+        "verbose_id_rows": 0,
+        "all_verbose_ids_available": false
+      },
+      {
+        "line": 5625,
+        "count": 15,
+        "seconds": "0.145",
+        "terminal_line": 5627,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B deploy/maintenance_20261017/native_rollout_tests.py",
+        "verbose_id_rows": 0,
+        "all_verbose_ids_available": false
+      },
+      {
+        "line": 5630,
+        "count": 33,
+        "seconds": "0.060",
+        "terminal_line": 5632,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B deploy/maintenance_20261017/recover_control_channel_tests.py",
+        "verbose_id_rows": 0,
+        "all_verbose_ids_available": false
+      },
+      {
+        "line": 5701,
+        "count": 57,
+        "seconds": "4.602",
+        "terminal_line": 5703,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B -m unittest discover -s tools/x230/20261028 -p '*_tests.py' -v",
+        "verbose_id_rows": 57,
+        "all_verbose_ids_available": true
+      },
+      {
+        "line": 5712,
+        "count": 6,
+        "seconds": "0.009",
+        "terminal_line": 5714,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B -m unittest discover -s tools/x230/20261029 -p '*_tests.py' -v",
+        "verbose_id_rows": 6,
+        "all_verbose_ids_available": true
+      },
+      {
+        "line": 5752,
+        "count": 35,
+        "seconds": "1.430",
+        "terminal_line": 5754,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B -m unittest discover -s tools/x230/20261030 -p '*_tests.py' -v",
+        "verbose_id_rows": 35,
+        "all_verbose_ids_available": true
+      },
+      {
+        "line": 5771,
+        "count": 19,
+        "seconds": "1.407",
+        "terminal_line": 5773,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B tests/dc_readonly_inventory_collector_tests.py",
+        "verbose_id_rows": 0,
+        "all_verbose_ids_available": false
+      },
+      {
+        "line": 5792,
+        "count": 16,
+        "seconds": "9.255",
+        "terminal_line": 5794,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B tests/chatgpt_bridge_stdio_tests.py",
+        "verbose_id_rows": 16,
+        "all_verbose_ids_available": true
+      },
+      {
+        "line": 5797,
+        "count": 4,
+        "seconds": "2.149",
+        "terminal_line": 5799,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B tests/chatgpt_bridge_http_tests.py",
+        "verbose_id_rows": 0,
+        "all_verbose_ids_available": false
+      },
+      {
+        "line": 5802,
+        "count": 17,
+        "seconds": "2.771",
+        "terminal_line": 5804,
+        "terminal": "OK (skipped=1)",
+        "skipped": 1,
+        "command": "/usr/bin/python3 -B tests/search_worker_tests.py",
+        "verbose_id_rows": 0,
+        "all_verbose_ids_available": false
+      },
+      {
+        "line": 5807,
+        "count": 5,
+        "seconds": "0.073",
+        "terminal_line": 5809,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B tests/tunnel_client_patch_tests.py",
+        "verbose_id_rows": 0,
+        "all_verbose_ids_available": false
+      },
+      {
+        "line": 5812,
+        "count": 2,
+        "seconds": "0.004",
+        "terminal_line": 5814,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B tests/tunnel_deployment_config_tests.py",
+        "verbose_id_rows": 0,
+        "all_verbose_ids_available": false
+      },
+      {
+        "line": 5817,
+        "count": 5,
+        "seconds": "0.517",
+        "terminal_line": 5819,
+        "terminal": "OK",
+        "skipped": 0,
+        "command": "/usr/bin/python3 -B tests/runtime_http_probe_tests.py",
+        "verbose_id_rows": 0,
+        "all_verbose_ids_available": false
+      }
+    ],
+    "separate_mapping_check": {
+      "command": "/usr/bin/python3 -B scripts/rea_compatibility_ledger.py check-mapping",
+      "command_group_lines": [
+        4940,
+        4983
+      ],
+      "counted_as_unittest": false,
+      "scope": "A separate quiet check after the 29-test group; no raw REA snapshot reread or qualification was inferred."
+    }
+  },
+  "compiler_checks": [
+    {
+      "line_range": [
+        318,
+        324
+      ],
+      "commands": [
+        "cargo fmt --all -- --check"
+      ],
+      "observed_terminal": [],
+      "scope": "Quiet format check; completed step and later job output, no format change performed by this --check."
+    },
+    {
+      "line_range": [
+        325,
+        970
+      ],
+      "commands": [
+        "cargo check --locked --all-targets --all-features"
+      ],
+      "observed_terminal": [
+        {
+          "line": 970,
+          "text": "    Finished `dev` profile [optimized + debuginfo] target(s) in 2m 40s"
+        }
+      ],
+      "scope": "Original Finished terminal emitted; no compiler executed by this reviewer."
+    },
+    {
+      "line_range": [
+        971,
+        1021
+      ],
+      "commands": [
+        "cargo check --locked --all-targets --no-default-features"
+      ],
+      "observed_terminal": [
+        {
+          "line": 1021,
+          "text": "    Finished `dev` profile [optimized + debuginfo] target(s) in 1m 18s"
+        }
+      ],
+      "scope": "Original Finished terminal emitted; no compiler executed by this reviewer."
+    },
+    {
+      "line_range": [
+        1022,
+        1030
+      ],
+      "commands": [
+        "cargo clippy --locked --all-targets --all-features -- -D warnings"
+      ],
+      "observed_terminal": [
+        {
+          "line": 1030,
+          "text": "    Finished `dev` profile [optimized + debuginfo] target(s) in 1m 18s"
+        }
+      ],
+      "scope": "Original Finished terminal emitted; no compiler executed by this reviewer."
+    },
+    {
+      "line_range": [
+        1031,
+        1039
+      ],
+      "commands": [
+        "cargo clippy --locked --all-targets --no-default-features -- -D warnings"
+      ],
+      "observed_terminal": [
+        {
+          "line": 1039,
+          "text": "    Finished `dev` profile [optimized + debuginfo] target(s) in 1m 15s"
+        }
+      ],
+      "scope": "Original Finished terminal emitted; no compiler executed by this reviewer."
+    }
+  ],
+  "release": {
+    "build": {
+      "command": "cargo build --locked --all-features --release --bins --examples",
+      "command_line": 8661,
+      "terminal_line": 8985,
+      "terminal": "Finished `release` profile [optimized] target(s) in 9m 15s",
+      "scope": "This original release build is distinct from nextest's test-profile builds. Binary bytes are not independently read."
+    },
+    "javascript_cancellation": {
+      "lines": [
+        8986,
+        9010
+      ],
+      "logged_events": [
+        "runtime_copy_verified",
+        "baseline_mcp_worker_succeeded",
+        "owned_worker_sigstop_confirmed",
+        "cancellation_observed",
+        "same_owner_recovery_succeeded"
+      ],
+      "logged_runtime_sha256": "25b9e528027d494ce2191c2aba0f2adc625f61b58263396a1844bcdbdf3b7e1b",
+      "cancellation_passed": true,
+      "cancellation_elapsed_seconds": 0.02094161,
+      "logged_qualified": true,
+      "qualification_json_sha256": "edcd57887711c8a45c60c846a3e23f3f415d38d3546d1093104eb8f1b2872f1a",
+      "cleanup_projection": {
+        "worker_present_before_harness_cleanup": false,
+        "manual_worker_sigkill_sent": false,
+        "worker_proc_absent_before_parent_close": true,
+        "parent_alive_before_close": true,
+        "owner_children_before_close_count": 0,
+        "parent_shutdown": "stdin_eof",
+        "parent_exit_code": 0,
+        "parent_reaped": true,
+        "reader_threads_joined": true,
+        "reader_errors_count": 0,
+        "observed_worker_absent_at_end": true
+      },
+      "scope": "Actual logged fixed release harness result and cleanup summary. The full qualification.json, parent/worker streams and binary body are pin-only here. It is not a general safety or arbitrary-target qualification."
+    },
+    "rea_preview_smoke": {
+      "lines": [
+        9041,
+        9063
+      ],
+      "checks": [
+        "Fixed WASM preview yields hepta.rea.preview.v1, wasm, partial coverage and rea_evidence_compatible=false with empty stderr.",
+        "Fixed sandbox probe reports file_and_network_syscalls_denied with empty stderr.",
+        "Truncated ELF negative returns nonzero, empty stdout and nonempty stderr."
+      ],
+      "scope": "These are the exact fail-fast shell/Python assertions in the completed job, not independently fetched output JSON bodies. No whole ELF/WASM execution, signature or full REA qualification is inferred."
+    },
+    "zip_structural_checks": {
+      "lines": [
+        9064,
+        9146
+      ],
+      "checks": [
+        "Four inert APK-like members: four checked central/local entries, structure hint only, one legacy signature entry and signature limitation.",
+        "Synthetic signing-block framing: one ID pair, v2 ID present, v3 absent; explicit NOT cryptographic limitation; partial/non-REA result retained.",
+        "Four structural refusal cases (truncation, duplicate name, malformed signing-block framing, bad local CRC) each require nonzero exit, empty stdout and nonempty stderr."
+      ],
+      "scope": "Parsing/structural preview and refusal checks only. No Android installation, target execution, cryptographic signature authenticity or general archive safety claim."
+    },
+    "diagnostic_backpressure": {
+      "lines": [
+        9174,
+        9194
+      ],
+      "report_bytes": 5614,
+      "report_sha256": "a85c9c31beedd974df2bd8397f2b33fe84a806553e380068c73196412597d96c",
+      "status": "PASS",
+      "all_replies_before_stderr_release": true,
+      "source_commit": "80a404c0f6d35d37f384e5125c7423ab13de7923",
+      "image_sha256": "25b9e528027d494ce2191c2aba0f2adc625f61b58263396a1844bcdbdf3b7e1b",
+      "case_summary": [
+        {
+          "trace_enabled": false,
+          "before_release_elapsed_ns": 65829193,
+          "after_release_elapsed_ns": 182029,
+          "actual_audit_trace_seen": false,
+          "dispatch_refused": true,
+          "returncode": 0,
+          "error": null
+        },
+        {
+          "trace_enabled": true,
+          "before_release_elapsed_ns": 67592160,
+          "after_release_elapsed_ns": 127208,
+          "actual_audit_trace_seen": true,
+          "dispatch_refused": true,
+          "returncode": 0,
+          "error": null
+        }
+      ],
+      "scope": "Two actual logged case summaries for trace off/on, both exit0, dispatch refused, all replies before stderr release. The 5,614-byte report body and subsidiary streams are not independently read in this review."
+    }
+  },
+  "artifact_metadata_only": [
+    {
+      "purpose": "javascript-cancellation",
+      "artifact_id": "16830799089",
+      "files_reported": 14,
+      "zip_bytes": 12363,
+      "zip_sha256": "861c54cf8687eaacd05852a956dfa25bc8530a38c8a9bd0f0095688ebd0b674a",
+      "lines": [
+        9029,
+        9040
+      ]
+    },
+    {
+      "purpose": "zip-structural-preview",
+      "artifact_id": "16831718722",
+      "files_reported": 16,
+      "zip_bytes": 5378,
+      "zip_sha256": "6218791c9a74ef7d058fa60ba5ae416c84c7e1afd03ea8dff187b7ef9ccfcecc",
+      "lines": [
+        9162,
+        9173
+      ]
+    },
+    {
+      "purpose": "diagnostic-backpressure",
+      "artifact_id": "16831563877",
+      "files_reported": 13,
+      "zip_bytes": 5396,
+      "zip_sha256": "8e13c5134e71bb64e2077bb6d659d2c4c62df5e577f2b8b05aacbb6937cdfc8a",
+      "lines": [
+        9210,
+        9221
+      ]
+    }
+  ],
+  "terminal_scope": {
+    "github_error_annotations": 0,
+    "python_failed_terminals": 0,
+    "nextest_fail_retry_timeout_rows": 0,
+    "post_job_cleanup_observed": true,
+    "root_API_conclusion_independently_refetched": false,
+    "root_reported_success_supported_by_logged_steps": true,
+    "artifact_member_bodies_read": 0
+  },
+  "limits": [
+    "This is CI84 at exact Runtime80a. It does not confer formatting, Rust, Source, release, MCP or other qualification on the later8cad/25-path candidate or any other commit.",
+    "No Actions logs endpoint was called; no artifacts were downloaded; no source or target test/compiler/native process was launched; no refs were written.",
+    "No inference that 5,611 nextest observations or 948 Python observations are all independent unique program capabilities.",
+    "Nextest skip identities, Python non-verbose identities, full release report bodies and original artifact member bodies remain unread or unavailable at this scope.",
+    "Printed successful release assertions and summaries retain their own finite payload/preview/cleanup scope. They do not prove arbitrary programs, full REA, Android validity or the new compiler-owned qualification."
+  ]
+}
