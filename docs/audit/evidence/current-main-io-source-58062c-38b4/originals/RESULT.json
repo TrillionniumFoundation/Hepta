@@ -1,0 +1,539 @@
+{
+  "after": {
+    "files": 3372,
+    "physical": {
+      "bytes": 787742,
+      "git_blob": "b8bd05f18addd8eee69b8e9d10a2114a0a2ef3d8",
+      "sha256": "f7778501b611a5fcc1370a20b25c9cdefef2f91282d6635c72b482768687d226"
+    },
+    "source": {
+      "bytes": 845066,
+      "git_blob": "b784748e60bbb4214624b17c886776d875e49aac",
+      "sha256": "d4066da5975825ef80b8ec1e7da98f5cb9ed3833dacb83fe17e0b0af9b2b782f"
+    },
+    "total_bytes": 91092753
+  },
+  "after_io": {
+    "files": 3372,
+    "physical": {
+      "bytes": 787742,
+      "git_blob": "e0aca236c96316f0e86503e8f5359a0306e6bfde",
+      "sha256": "db0ae809f48cc18b95cd19de57fe575f058492b6cf53e389d30b6f7232c18906"
+    },
+    "source": {
+      "bytes": 845066,
+      "git_blob": "7b6e2e53e68a699f0f4a6c1d17adaafd78b71574",
+      "sha256": "31adf6a6d12b5504da471950615af2f369e49217c08537bdc493026fdf26fc36"
+    },
+    "total_bytes": 91092753
+  },
+  "before": {
+    "files": 3372,
+    "physical": {
+      "bytes": 787742,
+      "git_blob": "e0aca236c96316f0e86503e8f5359a0306e6bfde",
+      "sha256": "db0ae809f48cc18b95cd19de57fe575f058492b6cf53e389d30b6f7232c18906"
+    },
+    "source": {
+      "bytes": 845066,
+      "git_blob": "7b6e2e53e68a699f0f4a6c1d17adaafd78b71574",
+      "sha256": "31adf6a6d12b5504da471950615af2f369e49217c08537bdc493026fdf26fc36"
+    },
+    "total_bytes": 91092753
+  },
+  "calls": [
+    {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python",
+        "-B",
+        "/home/runner/work/Hepta/Hepta/source/tools/run_hia_unittest_gate.py",
+        "tests.test_hia_selfhost.DisposableChildIoSourceTests"
+      ],
+      "elapsed_seconds": 0.8410676999999964,
+      "label": "01-io",
+      "owner": {
+        "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 5682427,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 151790620679
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 2477,
+            "pid": 2478,
+            "ppid": 2477,
+            "sid": 2477,
+            "start_ticks": 15105
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 151054672055,
+            "pid": 2478
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 151054709771,
+            "pgid": 2477,
+            "pid": 2478,
+            "ppid": 2477,
+            "sid": 2477,
+            "start_ticks": 15105
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 151790616228,
+            "pid": 2478,
+            "si_code": 1,
+            "si_status": 0
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 151793776307,
+            "pid": 2478,
+            "returncode": 0,
+            "start_ticks": 15105
+          }
+        ],
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+        "interrupted_signals": [],
+        "parent_pid": 2465,
+        "platform": "linux",
+        "qualification_pid": 2478,
+        "qualification_seconds": 180,
+        "qualification_started": true,
+        "receipt_sha256": "af2cefa184a22602bbfff61a925d27e1369751e5c32222e6549322d38e1be66d",
+        "request_sha256": "f6bfe2378344ed5a905c66e3aee584f5fd7b82e9f64767942e2db548b93a1645",
+        "returncode": 0,
+        "schema": "hepta.hia.selfhost-process-owner.v1",
+        "status": "OWNED_PROCESS_COMPLETED",
+        "subreaper_enabled": true,
+        "supervisor_pid": 2477,
+        "supervisor_returncode": 0,
+        "timed_out": false
+      },
+      "skipped": 0,
+      "stderr": {
+        "bytes": 1052,
+        "git_blob": "15c82c9e36fa0d9c20aad993c8cf110d5bb5c7fd",
+        "sha256": "3019c045723781680f731754d23e6919a97e85860b736a7cc368e0548cd65e31"
+      },
+      "stdout": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "tests_run": 5
+    },
+    {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python",
+        "-B",
+        "/home/runner/work/Hepta/Hepta/source/tools/generate_hia_selfhost_contract.py"
+      ],
+      "elapsed_seconds": 0.21673316799999043,
+      "label": "02-normal-contract",
+      "owner": {
+        "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 5780458,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 152197020863
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 2480,
+            "pid": 2481,
+            "ppid": 2480,
+            "sid": 2480,
+            "start_ticks": 15208
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 152086091763,
+            "pid": 2481
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 152086135229,
+            "pgid": 2480,
+            "pid": 2481,
+            "ppid": 2480,
+            "sid": 2480,
+            "start_ticks": 15208
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 152197016057,
+            "pid": 2481,
+            "si_code": 1,
+            "si_status": 0
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 152200160132,
+            "pid": 2481,
+            "returncode": 0,
+            "start_ticks": 15208
+          }
+        ],
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+        "interrupted_signals": [],
+        "parent_pid": 2465,
+        "platform": "linux",
+        "qualification_pid": 2481,
+        "qualification_seconds": 180,
+        "qualification_started": true,
+        "receipt_sha256": "e4f2cc267a3f1778e1ea5e28cf5fd72fb88556c99d8c8304bab67548c6ed4652",
+        "request_sha256": "c26141e123ab7f30d4f2b5464854c0514c0fb87a9eaef8481c87dbfc1b294c3c",
+        "returncode": 0,
+        "schema": "hepta.hia.selfhost-process-owner.v1",
+        "status": "OWNED_PROCESS_COMPLETED",
+        "subreaper_enabled": true,
+        "supervisor_pid": 2480,
+        "supervisor_returncode": 0,
+        "timed_out": false
+      },
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 152,
+        "git_blob": "0ad961571372ad5438d335097d379661619d8c87",
+        "sha256": "59baa9daa4b2d65919f5558bdbe6f53674adb2ac325b8be1c6749967fa56c76f"
+      }
+    },
+    {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python",
+        "-B",
+        "/home/runner/work/Hepta/Hepta/source/tools/run_hia_unittest_gate.py",
+        "tests.test_hia_selfhost.SelfhostSourceTests",
+        "tests.test_hia_selfhost_contract.SelfhostContractTests",
+        "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests"
+      ],
+      "elapsed_seconds": 19.808777076000013,
+      "label": "03-original-source",
+      "owner": {
+        "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 5512647,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 172208196433
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 2483,
+            "pid": 2484,
+            "ppid": 2483,
+            "sid": 2483,
+            "start_ticks": 15251
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 152519768116,
+            "pid": 2484
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 152519807367,
+            "pgid": 2483,
+            "pid": 2484,
+            "ppid": 2483,
+            "sid": 2483,
+            "start_ticks": 15251
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 172208191166,
+            "pid": 2484,
+            "si_code": 1,
+            "si_status": 0
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 172211253247,
+            "pid": 2484,
+            "returncode": 0,
+            "start_ticks": 15251
+          }
+        ],
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+        "interrupted_signals": [],
+        "parent_pid": 2465,
+        "platform": "linux",
+        "qualification_pid": 2484,
+        "qualification_seconds": 180,
+        "qualification_started": true,
+        "receipt_sha256": "2cf6ee2ec7bac60fd2a5a40c12d92f89e9db0aaadf567bfc095ec59ba75a0067",
+        "request_sha256": "c02c7c3e646853d433840fc7de3b79afb51e834e37b42882e28918ec5b33a6f2",
+        "returncode": 0,
+        "schema": "hepta.hia.selfhost-process-owner.v1",
+        "status": "OWNED_PROCESS_COMPLETED",
+        "subreaper_enabled": true,
+        "supervisor_pid": 2483,
+        "supervisor_returncode": 0,
+        "timed_out": false
+      },
+      "skipped": 0,
+      "stderr": {
+        "bytes": 9572,
+        "git_blob": "4b015d8c2fcfb0e280c4b790e9e64320821cab97",
+        "sha256": "9e9cc549cecfbf7f3091b051bd3e9ba20e49b05ec346292ae54dfe3a98d499ca"
+      },
+      "stdout": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "tests_run": 48
+    },
+    {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python",
+        "-B",
+        "/home/runner/work/Hepta/Hepta/source/tools/generate_hia_selfhost_contract.py",
+        "--check"
+      ],
+      "elapsed_seconds": 0.2165380309999989,
+      "label": "04-contract-check",
+      "owner": {
+        "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+        "cleanup": {
+          "attempted": true,
+          "complete": true,
+          "deadline_exceeded": false,
+          "elapsed_ns": 5672773,
+          "errors": [],
+          "leader_reaped": true,
+          "observed_echild": true,
+          "remaining_direct_children": [],
+          "started_ns": 172450746007
+        },
+        "cleanup_seconds": 3,
+        "direct_and_adopted_children": [
+          {
+            "pgid": 2491,
+            "pid": 2492,
+            "ppid": 2491,
+            "sid": 2491,
+            "start_ticks": 17232
+          }
+        ],
+        "event_overflow": false,
+        "events": [
+          {
+            "kind": "qualification_started",
+            "monotonic_ns": 172329805073,
+            "pid": 2492
+          },
+          {
+            "kind": "owned_child_observed",
+            "monotonic_ns": 172329848485,
+            "pgid": 2491,
+            "pid": 2492,
+            "ppid": 2491,
+            "sid": 2491,
+            "start_ticks": 17232
+          },
+          {
+            "kind": "qualification_exit_observed",
+            "monotonic_ns": 172450741141,
+            "pid": 2492,
+            "si_code": 1,
+            "si_status": 0
+          },
+          {
+            "kind": "owned_child_reaped",
+            "monotonic_ns": 172453889193,
+            "pid": 2492,
+            "returncode": 0,
+            "start_ticks": 17232
+          }
+        ],
+        "exit_observed_before_deadline": true,
+        "historical_descendant_inventory_complete": false,
+        "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+        "interrupted_signals": [],
+        "parent_pid": 2465,
+        "platform": "linux",
+        "qualification_pid": 2492,
+        "qualification_seconds": 180,
+        "qualification_started": true,
+        "receipt_sha256": "4fef4b92c326242b8f195fbd718b0bc15056912a98f5b2031c61e4dc4ba383c0",
+        "request_sha256": "fd6349bf23abaa17d6c523ec9fc9c75d646d91e85cbd019c9a4606dbb233baf9",
+        "returncode": 0,
+        "schema": "hepta.hia.selfhost-process-owner.v1",
+        "status": "OWNED_PROCESS_COMPLETED",
+        "subreaper_enabled": true,
+        "supervisor_pid": 2491,
+        "supervisor_returncode": 0,
+        "timed_out": false
+      },
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 152,
+        "git_blob": "0eaaa82bb36a33a8d2376c84dfb4dbefc88bb9fa",
+        "sha256": "e14a12822c2e0042da4a1b2c0eda6d3dc1a5e740b84e82fbab3fcb655c02ae15"
+      }
+    }
+  ],
+  "cleanup_seconds_per_call": 3,
+  "cold_executed": false,
+  "elapsed_seconds": 22.29409720800001,
+  "generated_source_tree": "308d61456d9765d0cf095b9001f0f3b813edab7d",
+  "native_main_executed": false,
+  "normal_contract": {
+    "after": {
+      "bytes": 226836,
+      "git_blob": "6f921253943a701c04275367e1610e6327be6540",
+      "sha256": "5240ba2af4901ac5b0e346344b642f4e75d765efe94a6ffdf3e24152e58261c6"
+    },
+    "before": {
+      "bytes": 226836,
+      "git_blob": "c8a0b3d0987bd377a4315f0b679e4b64078f84ed",
+      "sha256": "ffb0d5b319597214dc7f22f085bae64a4b1a7a3500304ca0150d4efcf107653f"
+    },
+    "changed_source_pins": [
+      "tools/hia_selfhost_child.py",
+      "tests/test_hia_selfhost.py"
+    ],
+    "support_and_profile_unchanged": true
+  },
+  "observer": {
+    "bytes": 14853,
+    "git_blob": "94eab14583fa99fddadeac563416a1cd9a21550d",
+    "sha256": "601173a1950d350c8ca60d625c596131632dff6dc4ff3748d5f8f30ce90224ff"
+  },
+  "prepared": {
+    "files": 3372,
+    "physical": {
+      "bytes": 787742,
+      "git_blob": "b8bd05f18addd8eee69b8e9d10a2114a0a2ef3d8",
+      "sha256": "f7778501b611a5fcc1370a20b25c9cdefef2f91282d6635c72b482768687d226"
+    },
+    "source": {
+      "bytes": 845066,
+      "git_blob": "b784748e60bbb4214624b17c886776d875e49aac",
+      "sha256": "d4066da5975825ef80b8ec1e7da98f5cb9ed3833dacb83fe17e0b0af9b2b782f"
+    },
+    "total_bytes": 91092753
+  },
+  "production_activated": false,
+  "python": {
+    "path": "/opt/hostedtoolcache/Python/3.14.10/x64/bin/python3.14",
+    "sha256": "ee456eb76dd1a7a1b86a41a8002901f24a7b7ae9ca89ea8ceae77dc5a9f94cba",
+    "version": "3.14.10 (main, Oct 26 2026, 14:19:15) [GCC 13.3.0]"
+  },
+  "qualification_seconds_per_call": 180,
+  "schema": "hepta.audit.disposable-child-io-controls.v1",
+  "scope": "5 new I/O and 48 original source/VM controls; normal support-contract writer/check",
+  "source_head": "5ba101d85666b650d2496230b79b891215b9546d",
+  "source_tree": "3751574da00c50e048830878983d0c0f02e4c019",
+  "status": "PASS",
+  "tests": {
+    "tests.test_hia_selfhost.DisposableChildIoSourceTests": [
+      "test_private_request_paths_keep_exact_bytes_without_pathlib_import",
+      "test_path_normalization_and_pathlike_inputs_keep_original_behavior",
+      "test_invalid_path_types_are_rejected_before_opening_file_descriptors",
+      "test_text_newlines_and_io_failures_match_path_methods",
+      "test_write_payload_validation_modes_and_failure_order_match_path"
+    ],
+    "tests.test_hia_selfhost.SelfhostSourceTests": [
+      "test_private_scanner_words_preserve_full_value_and_zero_high_bytes_in_Core_VM",
+      "test_private_scanner_narrowing_does_not_touch_numeric_payload_or_generic_word_ABI",
+      "test_authoring_forwarders_preserve_parallel_values_and_ordered_effects",
+      "test_authoring_forwarders_keep_resource_joins_return_origins_and_loops",
+      "test_authoring_forwarders_leave_entry_and_empty_cycles_intact",
+      "test_authoring_scalar_liveness_retains_unobserved_checked_operations",
+      "test_shared_failure_guards_preserve_conditional_effects_and_argument_laziness",
+      "test_inferred_total_helpers_refuse_loops_checked_shifts_memory_and_recursion",
+      "test_constant_sharing_stays_block_local_and_preserves_all_arithmetic",
+      "test_total_scalar_if_conversion_preserves_values_without_speculating_traps",
+      "test_reference_process_envelopes_refuse_changed_identity_payload_and_provenance",
+      "test_authoring_short_circuit_cfg_preserves_trap_order_and_join_values",
+      "test_qualification_phase_merge_requires_complete_disjoint_boolean_results",
+      "test_qualification_phase_inputs_require_pinned_bytes_and_closed_inventory",
+      "test_qualification_phase_process_failures_preserve_logs_and_refuse_merge",
+      "test_archive_queue_bounds_pending_work_and_uses_one_thread",
+      "test_unsealed_phase_stays_pending_until_archive_completion",
+      "test_archive_failure_is_retained_while_other_completions_are_observed",
+      "test_complete_compiler_is_valid_core_and_reproducible_source",
+      "test_native_effect_table_matches_independent_core_instruction_contract",
+      "test_effect_witnesses_compare_all_declarations_and_refusals_with_general_core",
+      "test_compiler_itself_fits_declared_per_function_block_and_ssa_limits",
+      "test_codegen_mutation_is_valid_core_and_changes_one_literal",
+      "test_native_rejection_fixtures_also_fail_independent_core_frontend",
+      "test_readonly_alias_rules_distinguish_calls_from_linear_edges",
+      "test_resource_reference_and_refusals_are_independent_core_observations",
+      "test_call_graph_admission_distinguishes_general_core_from_fixed_profile",
+      "test_boolean_equality_admits_bool_but_rejects_ordering_and_mixed_types",
+      "test_tail_reference_uses_real_recursion_and_preserves_vm_budget_refusal",
+      "test_expanded_capacity_has_independent_execution_and_exact_structural_boundary",
+      "test_select_reference_covers_all_scalar_types_and_rejects_bad_signatures",
+      "test_loan_reference_covers_live_capability_graphs_and_lifecycle_refusals",
+      "test_cfg_worklist_preserves_the_review_subjects_and_block_boundaries",
+      "test_cfg_worklist_reference_covers_replays_and_late_join_refusals"
+    ],
+    "tests.test_hia_selfhost_contract.SelfhostContractTests": [
+      "test_hosted_agent_discovery_resources_are_in_actual_source_identity",
+      "test_release_freeze_inventory_covers_the_complete_selfhost_closure",
+      "test_contract_binds_support_and_complete_seed_source_closure",
+      "test_capacity_growth_preserves_workspace_and_core_byte_limits",
+      "test_upgrade_refuses_an_unpinned_historical_image_before_execution",
+      "test_changed_loader_or_broadened_support_cannot_reuse_the_contract",
+      "test_cold_output_refuses_existing_and_symbolic_paths_before_creating_artifacts"
+    ],
+    "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests": [
+      "test_wire_bytes_and_parameter_boundaries_are_unchanged",
+      "test_parameter_rejections_keep_the_original_type_and_range_contract",
+      "test_invalid_request_or_preimage_precedes_capture_and_child",
+      "test_invoke_serializes_once_with_the_capture_descriptor_and_revalidates",
+      "test_invoke_reuses_immutable_request_digests_for_returned_response",
+      "test_invoke_reuses_request_digests_for_failed_and_retained_output",
+      "test_digest_reuse_is_per_invocation_and_late_custody_still_checked"
+    ]
+  }
+}
