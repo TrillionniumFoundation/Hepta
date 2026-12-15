@@ -1,0 +1,686 @@
+--- /dev/null
++++ b/docs/HIA_ADMITTED_CORE_PROJECTION.md
+@@ -0,0 +1,117 @@
++# Admitted Core module projection
++
++This is an independent source-data profile. It prepares a complete relation
++between a verified primitive Core and explicit module partitions. It does not
++compile a new object, link an executable, grant memory ownership, execute an
++image, or establish compatibility with the current compiler's recursive ABI.
++
++The old scalar and borrowed v1/v2/v3 implementations, fixtures, selectors and
++acceptance domains remain unchanged. In particular, a v9 word-load projection
++cannot be supplied to the retained v8 HIABORR1 owner merely by changing a
++manifest or a name.
++
++## Existing boundary reused
++
++The current native workspace pipeline can return the actual complete linked
++Core through its --core-json mode, after its mandatory native admission step.
++project_linked_core(core_bytes, partition_bytes) accepts those retained bytes.
++It runs the existing full verify_program policy on the complete input once,
++then projects the resulting immutable canonical program without resolving
++workspace names again. It neither trusts a caller's success marker nor creates
++a second general resource checker.
++
++This is a host data adapter. It does not prove that any supplied bytes came from
++a prior native invocation. A caller that needs that provenance must also retain
++the original workspace, native input/output observation, roles and source
++identities. Existing admission keeps its original selected-authority rules;
++the accompanying source controls use the unselected portable Python profile.
++
++VerifiedProgram has a public constructor and is not an unforgeable receipt.
++Consequently the public input is immutable bytes, and check_projection always
++regenerates the relation from the original complete input. CoreProjection is
++also only retained data: it contains canonical_core and projection_bytes.
++
++## Explicit transport
++
++Partition schema: hepta.hia.core-module-partition.v1.
++
++The closed fields are schema, scope, root and modules. Each module has a unique
++name and a nonempty functions list. Each actual definition may occur exactly
++once. Whole-program mode requires root=null and includes every definition.
++Dependency-closure mode requires a real root and includes exactly its entire
++transitive call closure. Other complete-Core definitions are still admitted;
++their indexes are explicitly retained as omitted rather than silently dropped.
++
++The output schema is hepta.hia.admitted-core-module-projection.v1. It retains:
++
++- The full canonical Core pin and every function's canonical body pin.
++- Exact partition membership, actual function bodies and actual call-site
++  indexes, including block and operation positions.
++- Import declarations taken only from the actual target definitions, including
++  parameter and return order, effects and any return_loans field.
++- Logical exports required by real cross-object calls and the selected root.
++- Explicit whole-program versus subset coverage and downstream obligations.
++
++The original 64-object limit is retained. Every object is checked against
++128 local-definition-plus-import records, 1536 blocks, 8192 operations,
++16 parameters and six results. The original full-Core verifier keeps its own
++limits and resource rules. Representations remain bounded to 8 MiB. A passed
++projection does not establish that later assembly, object or final ELF bytes
++fit their separate limits.
++
++The module programs are projections, not separately verified standalone Core
++programs: external targets are actual import declarations, never invented
++function bodies. The output does not use an existing native object input
++schema, activate a native selector, or claim a linker profile.
++
++## Fixed current-compiler slice
++
++project_current_compiler_read_slice takes the entire fixed current source:
++
++- examples/hia_bootstrap/selfhost.hepta
++- 477114 bytes
++- SHA256 07ee6df7b1ff1ede23ba23434d1324f0de29dec461b6a24ec7bafc530decf37f
++- Git blob 939ff2b759465793faab3d48725ef51a84fb9028
++
++The public existing assemble_program path parses and verifies the complete
++original program before selection. The independent profile
++hepta.hia.current-compiler-read-slice.v1 selects actual f15 and f37, with f15
++calling f37. Their 2-function, 2-block, 18-operation closure uses the real v9
++buffer.load.u64.le. No replacement body or historical afe63724 fixture is used.
++
++The fixed source pin is a source binding, not permission to skip admission.
++Changes to any byte are refused by this profile. A later current compiler
++needs a new reviewed source relationship and normal qualification.
++
++The source CLI is:
++
++```sh
++python -m tools.prepare_hia_current_compiler_read_projection --output /absolute/new-directory
++python -m tools.prepare_hia_current_compiler_read_projection --output /absolute/new-directory --check
++```
++
++It writes only linked-core.json and projection.json. Check mode reads the
++actual full assembly source again, regenerates the complete relation and
++compares both retained outputs. It does not build or run machine code.
++
++## What this actually closes
++
++This candidate implements and checks the whole-Core-to-exact-module-data
++relation that the current scalar carrier does not retain. It can accept
++complete linked Core without repeating workspace resolution or importing a
++separate resolver. It keeps the old object/linker checks as required downstream
++work instead of deleting them.
++
++It does not shorten the current native compiler's actual build path yet.
++That next connection requires an explicit current-ABI object consumer, native
++word-operation emission with unchanged bounds, actual source-to-object
++correspondence, consistent caller/callee recursion budget handling, and the
++original object/linker custody and relocation checks. The retained two-pointer
++acyclic module ABI is not that current ABI. This candidate intentionally does
++not fabricate a compatible owner or describe its data output as an object.
++
++Current whole compiler, installation closure, formal ISA refinement and
++loaded-code safety remain outside this profile. No old qualification transfers
++to this candidate. Package/source-authority registration and a native handoff
++are subsequent explicit integration work; this patch does not broaden the
++frozen source contract.
+--- /dev/null
++++ b/hepta/hia_admitted_core_projection.py
+@@ -0,0 +1,302 @@
++"""Explicit complete-Core-to-module data projection.
++
++This module never emits, links, loads or executes target machine code. Its dataclass is
++retained data, not an unforgeable admission receipt. Public consumers recheck
++the complete Core with the existing verifier before comparing a projection.
++The old scalar and borrowed object profiles are unchanged and cannot consume
++this new transport merely because its source program was admitted. Existing
++admission follows its original selected-authority rules; source-only controls
++use the unselected portable Python profile.
++"""
++from __future__ import annotations
++
++from dataclasses import dataclass
++from hashlib import sha256
++import json
++import re
++
++from .hia_agent_assembly import assemble_program
++from .hia_program import VerifiedProgram, verify_program
++from .hia_program_tools import decode_json
++
++PROFILE = "hepta.hia.admitted-core-module-projection.v1"
++PARTITION_SCHEMA = "hepta.hia.core-module-partition.v1"
++CURRENT_PROFILE = "hepta.hia.current-compiler-read-slice.v1"
++MAX_BYTES = 8 << 20
++MAX_MODULES = 64
++MAX_FUNCTION_RECORDS = 128
++MAX_BLOCKS = 1536
++MAX_OPERATIONS = 8192
++MAX_PARAMETERS = 16
++MAX_RESULTS = 6
++_IDENT = re.compile(r"[A-Za-z_][A-Za-z_0-9]{0,127}\Z")
++CURRENT_SOURCE = {
++    "path": "examples/hia_bootstrap/selfhost.hepta",
++    "bytes": 477114,
++    "sha256": "07ee6df7b1ff1ede23ba23434d1324f0de29dec461b6a24ec7bafc530decf37f",
++    "git_blob": "939ff2b759465793faab3d48725ef51a84fb9028",
++}
++CURRENT_PARTITION = (
++    b'{"schema":"hepta.hia.core-module-partition.v1","scope":"dependency-closure",'
++    b'"root":"f15","modules":[{"name":"compiler_frame","functions":["f15"]},'
++    b'{"name":"compiler_word_read","functions":["f37"]}]}'
++)
++
++
++class CoreProjectionRejected(ValueError):
++    pass
++
++
++@dataclass(frozen=True, slots=True)
++class CoreProjection:
++    """Two immutable byte strings; callers cannot use the class as authority."""
++    canonical_core: bytes
++    projection_bytes: bytes
++
++
++def _pin(raw):
++    from hashlib import sha1
++    return {
++        "bytes": len(raw),
++        "sha256": sha256(raw).hexdigest(),
++        "git_blob": sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest(),
++    }
++
++
++def _bytes(raw, what):
++    if type(raw) is not bytes or not 0 < len(raw) <= MAX_BYTES:
++        raise CoreProjectionRejected(what + " requires nonempty bounded immutable bytes")
++    return raw
++
++
++def _wire(value):
++    # All values here come from bounded parsed bytes or the existing verifier.
++    raw = json.dumps(value, ensure_ascii=False, sort_keys=True,
++                     separators=(",", ":"), allow_nan=False).encode("utf-8")
++    if not 0 < len(raw) <= MAX_BYTES:
++        raise CoreProjectionRejected("projection representation exceeds unchanged 8 MiB input bound")
++    return raw
++
++
++def _name(value, what):
++    if type(value) is not str or _IDENT.fullmatch(value) is None or value.startswith("__hia_"):
++        raise CoreProjectionRejected(what + " has an invalid or reserved identifier")
++    return value
++
++
++def _partition(raw):
++    data = decode_json(_bytes(raw, "partition"))
++    if type(data) is not dict or set(data) != {"schema", "scope", "root", "modules"}:
++        raise CoreProjectionRejected("partition has unexpected fields")
++    if data["schema"] != PARTITION_SCHEMA or data["scope"] not in ("whole-program", "dependency-closure"):
++        raise CoreProjectionRejected("partition is outside the explicit projection profile")
++    if data["scope"] == "whole-program":
++        if data["root"] is not None:
++            raise CoreProjectionRejected("whole-program projection must not claim a subset root")
++    else:
++        _name(data["root"], "closure root")
++    modules = data["modules"]
++    if type(modules) is not list or not 1 <= len(modules) <= MAX_MODULES:
++        raise CoreProjectionRejected("partition is outside the existing 64-object bound")
++    module_names, function_names = set(), set()
++    for module in modules:
++        if type(module) is not dict or set(module) != {"name", "functions"}:
++            raise CoreProjectionRejected("module partition has unexpected fields")
++        name = _name(module["name"], "module")
++        if name in module_names:
++            raise CoreProjectionRejected("duplicate module name")
++        module_names.add(name)
++        names = module["functions"]
++        if type(names) is not list or not 1 <= len(names) <= MAX_FUNCTION_RECORDS:
++            raise CoreProjectionRejected("module needs real local definitions within the original bound")
++        for name in names:
++            _name(name, "function")
++            if name in function_names:
++                raise CoreProjectionRejected("a definition is assigned more than once")
++            function_names.add(name)
++    return data
++
++
++def _calls(function):
++    for bi, block in enumerate(function["blocks"]):
++        for oi, operation in enumerate(block["ops"]):
++            if operation["op"] == "call":
++                yield bi, oi, operation["attrs"]["function"]
++
++
++def _signature(function):
++    # Preserve the full interface, including output order and returned origins.
++    result = {
++        "params": [item["type"] for item in function["params"]],
++        "returns": list(function["returns"]),
++        "effects": list(function["effects"]),
++    }
++    if "return_loans" in function:
++        result["return_loans"] = function["return_loans"]
++    return result
++
++
++def _project_checked(checked, partition_raw, origin):
++    """Private continuation of an admission in this call, never a public receipt."""
++    if type(checked) is not VerifiedProgram or checked.structured_bytes is not None:
++        raise CoreProjectionRejected("projection requires complete primitive linked Core")
++    core_raw = _bytes(checked.canonical_bytes, "canonical Core")
++    document = checked.as_dict()
++    if (type(document["schema"]) is not str
++            or document["schema"] not in tuple("hepta.hia.program.v" + str(i) for i in range(1, 10))):
++        raise CoreProjectionRejected("projection requires a primitive Core schema")
++    partition = _partition(partition_raw)
++    functions = document["functions"]
++    indexes = {function["name"]: index for index, function in enumerate(functions)}
++    if len(indexes) != len(functions):
++        raise CoreProjectionRejected("complete Core has duplicate function names")
++    assigned = {name: mi for mi, module in enumerate(partition["modules"])
++                for name in module["functions"]}
++    if any(name not in indexes for name in assigned):
++        raise CoreProjectionRejected("partition names a function absent from the admitted Core")
++    if partition["scope"] == "whole-program":
++        wanted = set(indexes)
++    else:
++        wanted, pending = set(), [partition["root"]]
++        while pending:
++            name = pending.pop()
++            if name not in indexes:
++                raise CoreProjectionRejected("closure references an absent admitted function")
++            if name in wanted:
++                continue
++            wanted.add(name)
++            pending.extend(target for _, _, target in _calls(functions[indexes[name]]))
++    if set(assigned) != wanted:
++        raise CoreProjectionRejected("partition must cover the exact selected dependency domain once")
++    bodies = []
++    for index, function in enumerate(functions):
++        bodies.append({"index": index, "name": function["name"], **_pin(_wire(function))})
++    modules, call_bindings = [], []
++    externally_referenced = set()
++    for function in functions:
++        if function["name"] not in assigned:
++            continue
++        for bi, oi, target in _calls(function):
++            if target not in assigned:
++                raise CoreProjectionRejected("module call escapes the selected dependency closure")
++            call_bindings.append({
++                "caller_index": indexes[function["name"]], "block_index": bi,
++                "operation_index": oi, "target_index": indexes[target],
++                "target_module": assigned[target],
++            })
++            if assigned[function["name"]] != assigned[target]:
++                externally_referenced.add(target)
++    for mi, module in enumerate(partition["modules"]):
++        names = module["functions"]
++        selected = [functions[indexes[name]] for name in names]
++        targets = set()
++        block_count = sum(len(function["blocks"]) for function in selected)
++        op_count = sum(len(block["ops"]) for function in selected for block in function["blocks"])
++        if block_count > MAX_BLOCKS or op_count > MAX_OPERATIONS:
++            raise CoreProjectionRejected("module exceeds unchanged block/instruction capacity")
++        for function in selected:
++            if (len(function["params"]) > MAX_PARAMETERS or len(function["returns"]) > MAX_RESULTS
++                    or any(len(block["params"]) > MAX_PARAMETERS for block in function["blocks"])):
++                raise CoreProjectionRejected("module exceeds unchanged parameter/result capacity")
++            for bi, oi, target in _calls(function):
++                if target not in assigned:
++                    raise CoreProjectionRejected("module call escapes the selected dependency closure")
++                if assigned[target] != mi:
++                    targets.add(target)
++        ordered_targets = sorted(targets, key=indexes.__getitem__)
++        if len(selected) + len(ordered_targets) > MAX_FUNCTION_RECORDS:
++            raise CoreProjectionRejected("local definitions plus actual imports exceed 128 records")
++        imports = []
++        for target in ordered_targets:
++            target_function = functions[indexes[target]]
++            imports.append({
++                "alias": target, "module": partition["modules"][assigned[target]]["name"],
++                "symbol": target, "function_index": indexes[target],
++                "body": bodies[indexes[target]], "signature": _signature(target_function),
++            })
++        exports = [name for name in names if name in externally_referenced]
++        if partition["scope"] == "dependency-closure" and partition["root"] in names:
++            if partition["root"] not in exports:
++                exports.append(partition["root"])
++        if partition["scope"] == "whole-program":
++            for name in document.get("exports", []):
++                if name in names and name not in exports:
++                    exports.append(name)
++        projected = {"schema": document["schema"], "module": module["name"], "functions": selected}
++        modules.append({
++            "index": mi, "name": module["name"],
++            "function_indices": [indexes[name] for name in names],
++            "imports": imports, "logical_exports": exports,
++            "projected_core": projected, "projected_core_pin": _pin(_wire(projected)),
++            "blocks": block_count, "operations": op_count,
++            "function_records_including_imports": len(selected) + len(imports),
++        })
++    plan = {
++        "schema": PROFILE, "status": "ADMITTED_CORE_PROJECTION_UNEXECUTED",
++        "origin": origin, "core": _pin(core_raw), "core_schema": document["schema"],
++        "partition": partition, "all_core_functions": bodies, "modules": modules,
++        "call_bindings": call_bindings,
++        "omitted_function_indices": [i for i, f in enumerate(functions) if f["name"] not in assigned],
++        "whole_program_coverage": partition["scope"] == "whole-program",
++        "complete_core_admitted_before_projection": True,
++        "workspace_name_resolution_repeated": False,
++        "module_bodies_are_independently_admitted_programs": False,
++        "object_profile": None, "linker_profile": None, "object_emitted": False,
++        "target_executed": False, "native_compiler_abi_established": False,
++        "legacy_borrowed_object_compatibility_claimed": False,
++        "machine_code_space_qualified": False,
++        "downstream_required_checks": [
++            "actual module frontend framing and limits",
++            "all caller/callee ABI and full signatures",
++            "actual object local emission and source correspondence",
++            "all objects, definitions, relocations and final linker layout",
++        ],
++    }
++    return CoreProjection(core_raw, _wire(plan))
++
++
++def project_linked_core(core_bytes, partition_bytes):
++    """Recheck complete supplied Core once, then produce source-bound data.
++
++    The input may be the exact --core-json output of the existing native
++    workspace pipeline. This API does not trust an external success marker and
++    makes no claim that the host recheck proves the preceding native execution.
++    """
++    raw = _bytes(core_bytes, "linked Core")
++    partition = _bytes(partition_bytes, "partition")
++    checked = verify_program(raw)
++    return _project_checked(checked, partition, {"kind": "linked-core-bytes", "input": _pin(raw)})
++
++
++def project_current_compiler_read_slice(source_bytes):
++    """Parse/admit the full fixed current source; project its real f15/f37 closure."""
++    raw = _bytes(source_bytes, "current compiler source")
++    if _pin(raw) != {key: CURRENT_SOURCE[key] for key in ("bytes", "sha256", "git_blob")}:
++        raise CoreProjectionRejected("current compiler source bytes differ from the explicit fixed profile")
++    # The existing public parser verifies all 127 original functions before
++    # selection. No changed source is accepted using the expected digest.
++    checked = assemble_program(raw)
++    return _project_checked(checked, CURRENT_PARTITION,
++                            {"kind": CURRENT_PROFILE, "source": dict(CURRENT_SOURCE)})
++
++
++def check_projection(input_bytes, projection_bytes):
++    """Regenerate from actual origin bytes; never trust a dataclass/cache.
++
++    input_bytes is the original complete linked Core for a generic projection,
++    or the actual full assembly source for the fixed current compiler profile.
++    The returned canonical_core can be compared with a retained Core file.
++    """
++    raw = _bytes(projection_bytes, "projection")
++    plan = decode_json(raw)
++    if type(plan) is not dict or plan.get("schema") != PROFILE or type(plan.get("origin")) is not dict:
++        raise CoreProjectionRejected("unknown projection transport")
++    if plan["origin"].get("kind") == CURRENT_PROFILE:
++        expected = project_current_compiler_read_slice(input_bytes)
++    elif plan["origin"].get("kind") == "linked-core-bytes":
++        expected = project_linked_core(input_bytes, _wire(plan.get("partition")))
++    else:
++        raise CoreProjectionRejected("unknown projection origin")
++    if expected.projection_bytes != raw:
++        raise CoreProjectionRejected("projection differs from the complete regenerated source relation")
++    return expected
+--- /dev/null
++++ b/tests/test_hia_admitted_core_projection.py
+@@ -0,0 +1,171 @@
++"""Source-only controls: real complete-Core verifier, no object execution."""
++from __future__ import annotations
++import copy
++from hashlib import sha256
++import json
++from pathlib import Path
++import tempfile
++import unittest
++
++from hepta.hia_admitted_core_projection import (
++    CURRENT_SOURCE, CoreProjectionRejected, check_projection,
++    project_current_compiler_read_slice, project_linked_core,
++)
++from hepta.hia_program import HIAProgramRejected, VerifiedProgram, verify_program
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def wire(value):
++    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
++
++
++def partition(modules, *, scope="whole-program", root=None):
++    return wire({"schema": "hepta.hia.core-module-partition.v1",
++                 "scope": scope, "root": root,
++                 "modules": [{"name": name, "functions": names} for name, names in modules]})
++
++
++class AdmittedCoreProjectionTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.source = (ROOT / CURRENT_SOURCE["path"]).read_bytes()
++        cls.current = project_current_compiler_read_slice(cls.source)
++        cls.document = json.loads(cls.current.canonical_core)
++        cls.plan = json.loads(cls.current.projection_bytes)
++        selected = [copy.deepcopy(f) for f in cls.document["functions"] if f["name"] in ("f15", "f37")]
++        cls.small = {"schema": cls.document["schema"], "module": "current_read_closure", "functions": selected}
++        cls.small_raw = wire(cls.small)
++        cls.small_partition = partition([("caller", ["f15"]), ("reader", ["f37"])])
++
++    def test_actual_current_source_full_admission_and_exact_slice(self):
++        self.assertEqual(len(self.document["functions"]), 127)
++        self.assertEqual(self.plan["origin"]["source"]["sha256"], sha256(self.source).hexdigest())
++        self.assertEqual([m["function_indices"] for m in self.plan["modules"]], [[15], [37]])
++        self.assertEqual(len(self.plan["omitted_function_indices"]), 125)
++        self.assertFalse(self.plan["whole_program_coverage"])
++        self.assertFalse(self.plan["object_emitted"])
++        self.assertFalse(self.plan["native_compiler_abi_established"])
++        for module in self.plan["modules"]:
++            expected = [self.document["functions"][i] for i in module["function_indices"]]
++            self.assertEqual(module["projected_core"]["functions"], expected)
++        self.assertEqual(sum(m["operations"] for m in self.plan["modules"]), 18)
++        self.assertEqual(self.plan["modules"][1]["projected_core"]["functions"][0]["blocks"][0]["ops"][1]["op"],
++                         "buffer.load.u64.le")
++
++    def test_current_projection_rechecks_the_actual_full_source(self):
++        actual = check_projection(self.source, self.current.projection_bytes)
++        self.assertEqual(actual, self.current)
++        with self.assertRaises(CoreProjectionRejected):
++            check_projection(self.source + b"\n", self.current.projection_bytes)
++
++    def test_original_finite_profiles_still_reject_the_current_v9_input(self):
++        from hepta.hia_borrowed_modules import _finite_borrowed_source
++        from hepta.hia_borrowed_cfg_modules import _finite_borrowed_cfg_source
++        checked = verify_program(self.small_raw)
++        for original in (_finite_borrowed_source, _finite_borrowed_cfg_source):
++            with self.subTest(original=original.__name__):
++                with self.assertRaisesRegex(ValueError, "v8"):
++                    original(checked)
++
++    def test_actual_definition_signature_and_call_location_are_bound(self):
++        value = project_linked_core(self.small_raw, self.small_partition)
++        plan = json.loads(value.projection_bytes)
++        imported = plan["modules"][0]["imports"][0]
++        target = self.small["functions"][1]
++        self.assertEqual(imported["signature"]["params"], [p["type"] for p in target["params"]])
++        self.assertEqual(imported["signature"]["returns"], target["returns"])
++        self.assertEqual(imported["signature"]["effects"], target["effects"])
++        self.assertEqual(imported["symbol"], "f37")
++        call = plan["call_bindings"][0]
++        actual = self.small["functions"][call["caller_index"]]["blocks"][call["block_index"]]["ops"][call["operation_index"]]
++        self.assertEqual(actual["attrs"]["function"], self.small["functions"][call["target_index"]]["name"])
++        altered = copy.deepcopy(plan)
++        altered["modules"][0]["imports"][0]["signature"]["params"] = ["readbuf", "u64"]
++        with self.assertRaises(CoreProjectionRejected):
++            check_projection(self.small_raw, wire(altered))
++
++    def test_whole_core_refusal_precedes_subset_projection(self):
++        # A type error in an omitted function must not be hidden by selecting f15.
++        value = copy.deepcopy(self.document)
++        omitted = value["functions"][0]
++        omitted["blocks"][0]["ops"][0]["out"][0]["type"] = "bool"
++        source = wire(value)
++        requested = partition([("caller", ["f15"]), ("reader", ["f37"])],
++                              scope="dependency-closure", root="f15")
++        with self.assertRaises(HIAProgramRejected):
++            project_linked_core(source, requested)
++
++    def test_missing_extra_unknown_and_duplicate_assignments_refused(self):
++        cases = [
++            partition([("caller", ["f15"])]),
++            partition([("caller", ["f15"]), ("reader", ["f37"]), ("again", ["f37"])]),
++            partition([("caller", ["f15"]), ("reader", ["missing"])]),
++            partition([("caller", ["f15"]), ("reader", ["f37"]), ("extra", ["f0"])],
++                      scope="dependency-closure", root="f15"),
++        ]
++        for value in cases:
++            with self.subTest(partition=value):
++                with self.assertRaises(CoreProjectionRejected):
++                    project_linked_core(self.current.canonical_core, value)
++
++    def test_changed_actual_body_cannot_reuse_old_projection(self):
++        value = project_linked_core(self.small_raw, self.small_partition)
++        changed = copy.deepcopy(self.small)
++        constant = next(op for op in changed["functions"][0]["blocks"][0]["ops"] if op["op"] == "const")
++        constant["attrs"]["value"] += 1
++        with self.assertRaises(CoreProjectionRejected):
++            check_projection(wire(changed), value.projection_bytes)
++
++    def test_public_verified_container_is_not_a_receipt_input(self):
++        invalid = copy.deepcopy(self.small)
++        invalid["functions"][0]["blocks"][0]["term"]["values"] = ["absent"]
++        forged = VerifiedProgram(wire(invalid))
++        with self.assertRaises(CoreProjectionRejected):
++            project_linked_core(forged, self.small_partition)
++        with self.assertRaises(HIAProgramRejected):
++            project_linked_core(forged.canonical_bytes, self.small_partition)
++
++    def test_whole_domain_and_per_object_128_record_bound(self):
++        def fn(index):
++            return {"name": "f" + str(index), "params": [], "returns": ["u64"], "effects": [],
++                    "entry": "b0", "blocks": [{"id": "b0", "params": [],
++                    "ops": [{"op": "const", "args": [], "out": [{"name": "v0", "type": "u64"}],
++                             "attrs": {"value": 0}}],
++                    "term": {"op": "ret", "values": ["v0"]}}]}
++        functions = [fn(i) for i in range(129)]
++        functions[0]["blocks"][0]["ops"] = [
++            {"op": "call", "args": [], "out": [{"name": "v0", "type": "u64"}],
++             "attrs": {"function": "f127"}},
++            {"op": "call", "args": [], "out": [{"name": "v1", "type": "u64"}],
++             "attrs": {"function": "f128"}},
++        ]
++        raw = wire({"schema": "hepta.hia.program.v9", "module": "partition_capacity", "functions": functions})
++        good = partition([("left", ["f" + str(i) for i in range(126)]),
++                          ("right", ["f126", "f127", "f128"])])
++        p = json.loads(project_linked_core(raw, good).projection_bytes)
++        self.assertEqual(p["modules"][0]["function_records_including_imports"], 128)
++        self.assertTrue(p["whole_program_coverage"])
++        self.assertEqual(p["omitted_function_indices"], [])
++        bad = partition([("left", ["f" + str(i) for i in range(127)]),
++                         ("right", ["f127", "f128"])])
++        with self.assertRaisesRegex(CoreProjectionRejected, "128"):
++            project_linked_core(raw, bad)
++
++    def test_real_source_cli_prepare_and_check_only_data(self):
++        from tools.prepare_hia_current_compiler_read_projection import main
++        with tempfile.TemporaryDirectory() as td:
++            output = Path(td) / "projection"
++            args = ["--source", str(ROOT / CURRENT_SOURCE["path"]), "--output", str(output)]
++            self.assertEqual(main(args), 0)
++            self.assertEqual(set(p.name for p in output.iterdir()), {"linked-core.json", "projection.json"})
++            self.assertEqual((output / "linked-core.json").read_bytes(), self.current.canonical_core)
++            self.assertEqual(main(args + ["--check"]), 0)
++            with (output / "projection.json").open("ab") as stream:
++                stream.write(b" ")
++            with self.assertRaises(CoreProjectionRejected):
++                main(args + ["--check"])
++
++
++if __name__ == "__main__":
++    unittest.main()
+--- /dev/null
++++ b/tools/prepare_hia_current_compiler_read_projection.py
+@@ -0,0 +1,84 @@
++"""Prepare/check the explicit current compiler read projection; no code execution."""
++from __future__ import annotations
++import argparse
++from hashlib import sha256
++import json
++import os
++from pathlib import Path
++import stat
++
++from hepta.hia_admitted_core_projection import (
++    CURRENT_PROFILE, CURRENT_SOURCE, check_projection,
++    project_current_compiler_read_slice,
++)
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def _read(path, maximum):
++    flags = os.O_RDONLY | os.O_CLOEXEC | os.O_NOFOLLOW
++    fd = os.open(path, flags)
++    try:
++        first = os.fstat(fd)
++        if not stat.S_ISREG(first.st_mode) or first.st_nlink != 1 or first.st_size > maximum:
++            raise ValueError("a bounded ordinary single-link input is required")
++        with os.fdopen(fd, "rb", closefd=False) as stream:
++            raw = stream.read(maximum + 1)
++        last = os.fstat(fd)
++        def identity(s):
++            return (s.st_dev, s.st_ino, s.st_mode, s.st_nlink, s.st_uid, s.st_gid,
++                    s.st_size, s.st_mtime_ns, s.st_ctime_ns)
++        if identity(first) != identity(last) or len(raw) != first.st_size:
++            raise ValueError("input changed during complete read")
++        return raw, identity(last)
++    finally:
++        os.close(fd)
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--source", type=Path, default=ROOT / CURRENT_SOURCE["path"])
++    parser.add_argument("--output", type=Path, required=True)
++    parser.add_argument("--check", action="store_true")
++    args = parser.parse_args(argv)
++    source_path = args.source.absolute()
++    source, identity = _read(source_path, CURRENT_SOURCE["bytes"])
++    destination = args.output.absolute()
++    if args.check:
++        core, _ = _read(destination / "linked-core.json", 8 << 20)
++        plan, _ = _read(destination / "projection.json", 8 << 20)
++        expected = check_projection(source, plan)
++        if expected.canonical_core != core:
++            raise ValueError("retained Core differs from full original source admission")
++    else:
++        if destination.exists() or destination.is_symlink():
++            raise ValueError("output must be a new directory")
++        if destination.parent.resolve(strict=True) != destination.parent:
++            raise ValueError("output parent must be a real existing directory")
++        expected = project_current_compiler_read_slice(source)
++        # Publish only data; old ELF/borrowed schemas and owner selectors are not used.
++        destination.mkdir(mode=0o700)
++        for name, raw in (("linked-core.json", expected.canonical_core),
++                          ("projection.json", expected.projection_bytes)):
++            with (destination / name).open("xb") as stream:
++                stream.write(raw)
++                stream.flush()
++                os.fsync(stream.fileno())
++    if _read(source_path, CURRENT_SOURCE["bytes"]) != (source, identity):
++        raise ValueError("complete source or physical input changed")
++    result = {
++        "schema": "hepta.hia.current-compiler-read-projection-result.v1",
++        "profile": CURRENT_PROFILE,
++        "status": "SOURCE_PROJECTION_CHECKED" if args.check else "SOURCE_PROJECTION_PREPARED",
++        "source": dict(CURRENT_SOURCE),
++        "canonical_core_sha256": sha256(expected.canonical_core).hexdigest(),
++        "projection_sha256": sha256(expected.projection_bytes).hexdigest(),
++        "native_object_emitted": False, "target_executed": False,
++        "whole_compiler_qualified": False, "current_recursive_abi_established": False,
++    }
++    print(json.dumps(result, sort_keys=True))
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())

@@ -1,0 +1,53 @@
+{
+  "schema": "hepta.current-projection-source-controls-process.v1",
+  "budget_seconds": 60,
+  "term_seconds": 3,
+  "kill_seconds": 3,
+  "target_execution_requested": false,
+  "product_gate": false,
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-I",
+    "-S",
+    "-B",
+    "-c",
+    "\nimport hashlib,json,os,pathlib,sys,unittest\nroot=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2])\nsys.path.insert(0,str(root))\nfrom hepta import hia_native_helpers as helpers\nfrom hepta import hia_default_native_pin as pin\nfrom hepta.hia_program import _VERIFIED_ADMISSION\ndef portable():\n    return (pin.RELEASE_PIN is None and not helpers.native_helpers_scope_active()\n            and _VERIFIED_ADMISSION.get() is None\n            and not any(k.startswith('HEPTA_HIA_') for k in os.environ))\nassert portable(), 'source-only attempt requires unselected portable authority'\nsuite=unittest.defaultTestLoader.discover(str(root/'tests'),pattern='test_hia_admitted_core_projection.py')\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nloaded=[]\nfor name,module in sorted(sys.modules.items()):\n    file=getattr(module,'__file__',None)\n    if file:\n        p=pathlib.Path(file)\n        if p.is_relative_to(root):\n            raw=p.read_bytes()\n            loaded.append({'module':name,'path':str(p.relative_to(root)),\n                'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()})\nrecord={'testsRun':result.testsRun,'failures':len(result.failures),'errors':len(result.errors),\n    'skipped':len(result.skipped),'portable_selection_before_and_after':portable(),\n    'loaded_source_files':loaded,'executed_code_attested':False,\n    'target_execution_requested':False,'native_product_gate':False}\n(out/'UNIT_RESULT.json').write_text(json.dumps(record,indent=2)+'\\n')\nassert portable(), 'portable authority changed during source controls'\nsys.exit(0 if result.wasSuccessful() and result.testsRun==10 and not result.skipped else 1)\n",
+    "/workspace/scratch/38b49c2e4241/platform-38b4/current-admitted-projection-001/source",
+    "/workspace/scratch/38b49c2e4241/platform-38b4/current-admitted-projection-001/source-controls-attempt001"
+  ],
+  "pid": 3,
+  "returncode": 0,
+  "timed_out": false,
+  "group_present_after_wait": false,
+  "root_reaped": true,
+  "group_absent_after_cleanup": true,
+  "echild_after_reap": true,
+  "elapsed_ns": 11044596963,
+  "source_before": {
+    "bytes": 22851,
+    "sha256": "7838ab5ee601c3dc5b92b6b612cd29a7cc4682f1195d1af29c2b8c847b3813c9",
+    "git_blob": "fe1524b71f9f5cdeed4723f8c527e128a47f78af"
+  },
+  "source_after": {
+    "bytes": 22851,
+    "sha256": "7838ab5ee601c3dc5b92b6b612cd29a7cc4682f1195d1af29c2b8c847b3813c9",
+    "git_blob": "fe1524b71f9f5cdeed4723f8c527e128a47f78af"
+  },
+  "source_unchanged": true,
+  "stdout": {
+    "bytes": 1385,
+    "sha256": "f49f09402e84f76ba8508890dc1209e2cfa528f15a1ea3e2f619c0d7ae41e11b",
+    "git_blob": "0dbb09d55087beb61113c41fdbb7d99f10a3dbcd"
+  },
+  "stderr": {
+    "bytes": 1924,
+    "sha256": "80106f714b0d50e7ed2c3facd2187d8b99744e041e77924b9773eed1ae3ed599",
+    "git_blob": "9e907ae366fec95dbd97a9da1ae6fd113a2ebe4b"
+  },
+  "UNIT_RESULT.json": {
+    "bytes": 8664,
+    "sha256": "0c3cbc4f368a98560eb3c02e9567e029539f02b1dea3c489b713e43f6295857f",
+    "git_blob": "2009d90b0a30a2055e305dc33a04bd6472fab895"
+  },
+  "success": true
+}
