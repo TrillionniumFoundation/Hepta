@@ -1,0 +1,538 @@
+{
+  "actual_prior_normal_15_outputs": [
+    "docs/HIA_COLD_PLAN_CATALOG.json",
+    "docs/HIA_NATIVE_SELFHOST_METADATA.json",
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+    "examples/hia_bootstrap/cold_build_plans/00-semantic-roots.hiacases",
+    "examples/hia_bootstrap/cold_build_plans/build-plan.json",
+    "examples/hia_bootstrap/cold_build_recipe.hiadat",
+    "examples/hia_bootstrap/cold_bundle_recipe.hiadat",
+    "examples/hia_bootstrap/cold_plans/modified-exports.hiacases",
+    "examples/hia_bootstrap/cold_plans/modified-exports.json",
+    "examples/hia_bootstrap/cold_plans/original-exports.hiacases",
+    "examples/hia_bootstrap/cold_plans/original-exports.json",
+    "examples/hia_bootstrap/cold_plans/reference-exports.hiacases",
+    "examples/hia_bootstrap/cold_plans/reference-exports.json",
+    "examples/hia_bootstrap/cold_report_admit.hepta",
+    "examples/hia_bootstrap/source_release_cold_admit.hepta"
+  ],
+  "authority_relation": {
+    "actual_matches_normal_writer": true,
+    "actual_new_raw_returned_to_parser": true,
+    "fix_source": "37a199ad68948ed996592e737a69dcf61f225937",
+    "generic_exact_guard_preserved": true,
+    "normal_writer_full": {
+      "bytes": 114992,
+      "git_blob": "5d5c3361c2202bfed4e6deb697e62c7bd17efb2d",
+      "sha256": "08f2fa3ea89c9e0cc62570c21c9a216d2a170a4f6493a380a1d26a55d7c16e2c"
+    },
+    "previous_full": {
+      "bytes": 114992,
+      "git_blob": "48151a36651136448e81ebffd80a05bcb1d7336d",
+      "sha256": "0e59205db3c29c552a864f2bc171876eb2fe572facb01a803c74d2f594732924"
+    },
+    "same_complete_json_object_and_ordered_1913_paths": true
+  },
+  "normal_writer_output_domains": [
+    "release dependencies: authority and cold-source list only with --write; normal prepare invokes checking",
+    "stage recipes: named .hiastd and release_stage_read_adapters/*.S",
+    "Worker: 11 explicit modules and Page legacy branch; current NDU writes ndu_package_members.hepta",
+    "source phase: six explicit .hiacases/.json plans, catalog, metadata",
+    "toolchain/bootstrap: named .hiadat recipes, plan files and build-plan.json",
+    "normal prepare: source_release_cold_admit.hepta, cold_report_admit.hepta, native source contract"
+  ],
+  "preseed_or_prepare_executed": false,
+  "reviewed_full_sources": [
+    {
+      "contains_old_full_authority_pin": false,
+      "path": "tools/generate_hia_release_stage_recipes.py",
+      "source": {
+        "bytes": 19332,
+        "git_blob": "add10831b86b1bf9946a204ea5bdc83a51cae0c4",
+        "sha256": "eab2232ed8e80c938862511238d560cbacb1317ea8d23f9f24ddde87a04e89b3"
+      },
+      "write_expressions": [
+        {
+          "expression": "path.parent.mkdir(parents=True, exist_ok=True)",
+          "line": 371
+        },
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 372
+        }
+      ]
+    },
+    {
+      "contains_old_full_authority_pin": false,
+      "path": "tools/generate_hia_native_worker_sources.py",
+      "source": {
+        "bytes": 3259,
+        "git_blob": "7afe575d97c47709eb1dc6f3b968bdf837a4c9ff",
+        "sha256": "229774b9f330c0cb74234648d86c3f9f0c9bca84d3c7af9bd23b1d7bebdde5c9"
+      },
+      "write_expressions": []
+    },
+    {
+      "contains_old_full_authority_pin": false,
+      "path": "tools/generate_hia_cold_source_phase_plans.py",
+      "source": {
+        "bytes": 24643,
+        "git_blob": "470542459105883d292d6e1b968bc91a1f229e3b",
+        "sha256": "3ae19f0411932047956eb5b1e6948a0917e8f96fe389353de0c407535fd11ba6"
+      },
+      "write_expressions": [
+        {
+          "expression": "(root / name).write_bytes(raw)",
+          "line": 526
+        }
+      ]
+    },
+    {
+      "contains_old_full_authority_pin": false,
+      "path": "tools/generate_hia_cold_toolchain_build.py",
+      "source": {
+        "bytes": 44025,
+        "git_blob": "2c29008fb121f0a14b464f48dd4804b10199117b",
+        "sha256": "e209a937885727880e6925d6e6b20b520f6acd58377188d26be58e1b70b79a75"
+      },
+      "write_expressions": [
+        {
+          "expression": "(root / AUTHORITY).write_bytes(authority)",
+          "line": 865
+        },
+        {
+          "expression": "(root / recipe_path).write_bytes(recipe)",
+          "line": 866
+        },
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 284
+        },
+        {
+          "expression": "directory.mkdir(parents=True, exist_ok=True)",
+          "line": 318
+        },
+        {
+          "expression": "(directory / \"build-plan.json\").write_text(json.dumps(result, indent=2) + \"\\n\")",
+          "line": 348
+        },
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 261
+        },
+        {
+          "expression": "(self.root / path).write_bytes(packed)",
+          "line": 324
+        }
+      ]
+    },
+    {
+      "contains_old_full_authority_pin": false,
+      "path": "tools/generate_hia_cold_source_bootstrap.py",
+      "source": {
+        "bytes": 15100,
+        "git_blob": "f3cc584626f73b17f32d0c85fb3140644323c0d5",
+        "sha256": "3d12b34f49c4b7fddefc5d68f92eb3e9c55e1302bd9446467d38526f0b807a32"
+      },
+      "write_expressions": [
+        {
+          "expression": "(Path(root) / PLANS / \"build-plan.json\").write_text(json.dumps(result, indent=2) + \"\\n\")",
+          "line": 303
+        }
+      ]
+    },
+    {
+      "contains_old_full_authority_pin": false,
+      "path": "tools/generate_hia_core_companion_recipe.py",
+      "source": {
+        "bytes": 2133,
+        "git_blob": "c9cc0caf2789b213998bd36a29cc4f5e683382f1",
+        "sha256": "2e551f530429dc656f2a1b699fcc07b093d7914426f9803798e18bd1f17fa3d7"
+      },
+      "write_expressions": [
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 50
+        }
+      ]
+    },
+    {
+      "contains_old_full_authority_pin": false,
+      "path": "tools/generate_hia_source_agent_helper_manifest.py",
+      "source": {
+        "bytes": 10834,
+        "git_blob": "84919238694d1b6b21c92b4d5fcfb8033bc89de2",
+        "sha256": "925be755e00ff81c40fef6af6e6258d99526df5e2bd62b1b076c304d4e53a851"
+      },
+      "write_expressions": [
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 227
+        }
+      ]
+    },
+    {
+      "contains_old_full_authority_pin": false,
+      "path": "tools/generate_hia_agent_helper_recipe.py",
+      "source": {
+        "bytes": 3065,
+        "git_blob": "45a2e40e28058df52ae1bf5669e8c0bdf9d3c318",
+        "sha256": "f1f1e0368b3687345de88fa8a2969930d32ac3988936e11476bc390130e16981"
+      },
+      "write_expressions": [
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 65
+        }
+      ]
+    },
+    {
+      "contains_old_full_authority_pin": false,
+      "path": "tools/generate_hia_ndu_evaluator_recipe.py",
+      "source": {
+        "bytes": 2968,
+        "git_blob": "06e407cab0376d37348886320a0a71623e1dccbb",
+        "sha256": "42b9c56caecb36cfde3e429eb2f33e10db6f33ecc5b85dd1557b516b411a22bc"
+      },
+      "write_expressions": [
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 73
+        }
+      ]
+    },
+    {
+      "contains_old_full_authority_pin": false,
+      "path": "tools/generate_hia_release_extension_catalog.py",
+      "source": {
+        "bytes": 13388,
+        "git_blob": "7ffa9df18f1d3ce16de17e12ee9133ef4923af9a",
+        "sha256": "b740bbc7431409cf4a4e572cb7a936efe7bbc947a1de4ab51801bb4133a07ca3"
+      },
+      "write_expressions": [
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 261
+        }
+      ]
+    },
+    {
+      "contains_old_full_authority_pin": true,
+      "path": "tools/hia_current_composition_ndu_profile.py",
+      "source": {
+        "bytes": 18375,
+        "git_blob": "9a9256dcf7d3562b2cfb5207caf43515a5347349",
+        "sha256": "661fdd212025064d61347300a9c00e1da6512dd2249e673f304bc666fdf1979c"
+      },
+      "write_expressions": [
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 355
+        }
+      ]
+    },
+    {
+      "contains_old_full_authority_pin": false,
+      "path": "tools/generate_hia_ndu_package_members.py",
+      "source": {
+        "bytes": 15180,
+        "git_blob": "470d343cfc31b857f9c730759ef34dc63abc7e44",
+        "sha256": "f3fdacc2b7bbcfc4370c1bc1429da2d98b6e8cc6752cffa21137d3a2217c607a"
+      },
+      "write_expressions": [
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 367
+        }
+      ]
+    },
+    {
+      "contains_old_full_authority_pin": false,
+      "path": "tools/generate_hia_sqlite_connection.py",
+      "source": {
+        "bytes": 11716,
+        "git_blob": "1f2dd36b1cfdc8d1e57270b2aa12d2441c765aff",
+        "sha256": "8b86a209a179e3b5ba5bfb62af5f90919c2355bb7e5959d2f973eea93b1efbc0"
+      },
+      "write_expressions": [
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 226
+        },
+        {
+          "expression": "path.chmod(0o644)",
+          "line": 227
+        }
+      ]
+    },
+    {
+      "contains_old_full_authority_pin": false,
+      "path": "tools/generate_hia_sqlite_connection_platform.py",
+      "source": {
+        "bytes": 4913,
+        "git_blob": "916e23341b9c7b37a3578b6701541938fea44818",
+        "sha256": "49c0ca6c4a22bb05ec450988dbc0a6d94db6db78df243debecc2349ddeac8e0e"
+      },
+      "write_expressions": [
+        {
+          "expression": "path.write_bytes(result)",
+          "line": 157
+        },
+        {
+          "expression": "path.chmod(0o644)",
+          "line": 158
+        }
+      ]
+    },
+    {
+      "contains_old_full_authority_pin": false,
+      "path": "tools/generate_hia_artifact_page_manifest.py",
+      "source": {
+        "bytes": 11241,
+        "git_blob": "7cc606d1a416eef1e4b30f7f5b27e663ec516213",
+        "sha256": "befc2e35842d9dde75b47b19889674902714422345fe855f887a17b8d33a2617"
+      },
+      "write_expressions": [
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 219
+        }
+      ]
+    },
+    {
+      "contains_old_full_authority_pin": false,
+      "path": "tools/generate_hia_worker_install_identity.py",
+      "source": {
+        "bytes": 7576,
+        "git_blob": "5981596a368506e185b3c2cfefa496af065b188e",
+        "sha256": "6c8725360f6ab9c12993c2c109c8bc6343b65b35f2e81a80252934efec99bcac"
+      },
+      "write_expressions": [
+        {
+          "expression": "target.write_bytes(value)",
+          "line": 174
+        }
+      ]
+    },
+    {
+      "contains_old_full_authority_pin": false,
+      "path": "tools/generate_hia_worker_protocol_sources.py",
+      "source": {
+        "bytes": 4705,
+        "git_blob": "bf38459d38f00afcb23b39a121d0d958d7d2da2a",
+        "sha256": "f31bc82a2f6c83cb94fb46dcbfb578130c21e2f757edabadfd1fc97e30cb12bd"
+      },
+      "write_expressions": [
+        {
+          "expression": "target.write_bytes(raw)",
+          "line": 92
+        }
+      ]
+    },
+    {
+      "contains_old_full_authority_pin": false,
+      "path": "tools/hia_native_cold_prepare.py",
+      "source": {
+        "bytes": 15137,
+        "git_blob": "08800aee233cae347831b5ec079745c4f2665634",
+        "sha256": "f70c4401661494cf2e65906b80ede2ea8bfe393f1d37e683f44b6a2ffe77bf89"
+      },
+      "write_expressions": [
+        {
+          "expression": "output.mkdir(mode=0o700, parents=True, exist_ok=False)",
+          "line": 50
+        },
+        {
+          "expression": "(output / \"report.json\").write_text(json.dumps(report, indent=2, sort_keys=True) + \"\\n\")",
+          "line": 65
+        },
+        {
+          "expression": "path.write_text(json.dumps(value, indent=2) + \"\\n\")",
+          "line": 93
+        },
+        {
+          "expression": "(output / \"contract-producer-input.hiascg\").write_bytes(wire)",
+          "line": 185
+        },
+        {
+          "expression": "(source / CONTRACT_PATH).write_bytes(native_contract)",
+          "line": 191
+        },
+        {
+          "expression": "(output / \"source-manifest.hiasxm\").write_bytes(manifest)",
+          "line": 214
+        },
+        {
+          "expression": "(source / \"examples/hia_bootstrap\" / (role + \".hepta\")).write_text(gate_text)",
+          "line": 177
+        }
+      ]
+    },
+    {
+      "contains_old_full_authority_pin": false,
+      "path": "tools/hia_native_cold_preseed.py",
+      "source": {
+        "bytes": 17142,
+        "git_blob": "90079799b03378fd17cbe6b9264490a6a816c438",
+        "sha256": "60b2c24d6a7592f38cfde3d2c4dd08acfaecd9255401344706ab3c1118e83bdb"
+      },
+      "write_expressions": [
+        {
+          "expression": "self.output.mkdir(mode=0o700, parents=True, exist_ok=False)",
+          "line": 98
+        },
+        {
+          "expression": "self.calls.mkdir(mode=0o700)",
+          "line": 100
+        },
+        {
+          "expression": "self.root_dir.mkdir(mode=0o700)",
+          "line": 102
+        },
+        {
+          "expression": "self.products_dir.mkdir(mode=0o700)",
+          "line": 104
+        },
+        {
+          "expression": "(self.output / \"report.json\").write_text(json.dumps(self.record, indent=2, sort_keys=True) + \"\\n\")",
+          "line": 135
+        },
+        {
+          "expression": "(prefix.with_suffix(\".stdin.bin\")).write_bytes(raw)",
+          "line": 140
+        },
+        {
+          "expression": "prefix.with_suffix(\".stdout.bin\").write_bytes(child.stdout)",
+          "line": 146
+        },
+        {
+          "expression": "prefix.with_suffix(\".stderr.bin\").write_bytes(child.stderr)",
+          "line": 147
+        },
+        {
+          "expression": "fresh_root_dir.mkdir(mode=0o700, exist_ok=False)",
+          "line": 281
+        },
+        {
+          "expression": "target.write_bytes(raw)",
+          "line": 124
+        },
+        {
+          "expression": "target.chmod(0o500)",
+          "line": 125
+        },
+        {
+          "expression": "path.write_bytes(raw)",
+          "line": 235
+        },
+        {
+          "expression": "path.chmod(0o500 if executable else 0o400)",
+          "line": 236
+        },
+        {
+          "expression": "target.chmod(0o500)",
+          "line": 291
+        }
+      ]
+    },
+    {
+      "contains_old_full_authority_pin": false,
+      "path": "tools/hia_native_release_dependencies.py",
+      "source": {
+        "bytes": 14361,
+        "git_blob": "8535bc60e90d3f7493c5d5c0f724ce20510128dc",
+        "sha256": "35a3f2bd0efe29f9dbce70dc7a98bbe2fb77001647c96bab7c7fc27f5ae43451"
+      },
+      "write_expressions": [
+        {
+          "expression": "(root / path).write_bytes(raw)",
+          "line": 262
+        }
+      ]
+    },
+    {
+      "contains_old_full_authority_pin": false,
+      "path": "tools/hia_native_worker_source_authority.py",
+      "source": {
+        "bytes": 7697,
+        "git_blob": "28d9cfc456b0e869a7f69781a13d983a2ba85b4f",
+        "sha256": "d56f76367d941171bd18ba893dbeb888e2dd46aa793e4e427746fd3782f3868b"
+      },
+      "write_expressions": []
+    }
+  ],
+  "same_pin_hits_in_reviewed_normal_writer_set": [
+    "tools/hia_current_composition_ndu_profile.py"
+  ],
+  "schema": "hepta.audit.normal-prepare-seed-input-and-authority-consumer-source-review.v1",
+  "scope_limit": "Exact listed-source and actual prior-output review; not a proof of every transitive Python side effect.",
+  "seed16": {
+    "examples/hia_bootstrap/cold_build_entry.hepta": {
+      "bytes": 427812,
+      "sha256": "8384e2d9a88958b33b4e30be36de58d81562a4843023d26a62ae65a790f3c71d"
+    },
+    "examples/hia_bootstrap/cold_build_entry_packer.hepta": {
+      "bytes": 26815,
+      "sha256": "13fbecda8df44d6baa0524e7cf200ad9d3da9c481f48cbc86c6e26834d428326"
+    },
+    "examples/hia_bootstrap/cold_qualification_driver.hepta": {
+      "bytes": 376461,
+      "sha256": "cf190d253431fac254f92354d4f3389edd0a93bab93b2bf7d6105c86b7f9b40c"
+    },
+    "examples/hia_bootstrap/cold_qualification_driver_packer.hepta": {
+      "bytes": 21675,
+      "sha256": "ef03ea3c8ba5d4f2beb9140f5363b8d2f2afe94f0d943ba4eab527c4a33e741a"
+    },
+    "examples/hia_bootstrap/cold_replay_owner.hepta": {
+      "bytes": 142391,
+      "sha256": "20f77455c9890c377da01ab215b11b8bfaf9e11c5f5cbacb42184f70d62ea3c4"
+    },
+    "examples/hia_bootstrap/cold_replay_owner_packer.hepta": {
+      "bytes": 18767,
+      "sha256": "38042b0e5789148bd36155d59e986d6a09c5a0821b80755639b968fcb84ab4fc"
+    },
+    "examples/hia_bootstrap/cold_sha256_alias_packer.hepta": {
+      "bytes": 9032,
+      "sha256": "71e4d062e30c03d436ed1b7651652331b3dc5030929d02c69caeb485623274f7"
+    },
+    "examples/hia_bootstrap/cold_sha256_nonalias_rolling.hepta": {
+      "bytes": 57761,
+      "sha256": "4f357a9d36c14aad381b9b35440fae48f7f656251954d576ad4487660f0fa6a0"
+    },
+    "examples/hia_bootstrap/cold_sha256_stream.hepta": {
+      "bytes": 73499,
+      "sha256": "d2edf6e888abc06ae9dae60ee36f84772d5f9b49b52a40d0dc510265acbf955f"
+    },
+    "examples/hia_bootstrap/cold_source_bootstrap_entry.hepta": {
+      "bytes": 433463,
+      "sha256": "93f60d8015e92b3b7ace51c0d3a7354b236daa77af4c54ccc8d75a0d71e00fb7"
+    },
+    "examples/hia_bootstrap/cold_source_bootstrap_entry_packer.hepta": {
+      "bytes": 26826,
+      "sha256": "9f81a2b07e0aa89c9725e70eb967c7171ab26ea6e9e4d64a7882b321ec77b2a1"
+    },
+    "examples/hia_bootstrap/seed_backend_filter_packer.hepta": {
+      "bytes": 14278,
+      "sha256": "f41a8c261e8e0fee158b7c932745249f64a9190cba8f00eb2266ace0259c2633"
+    },
+    "examples/hia_bootstrap/seed_cold_bulk_word_backend.hepta": {
+      "bytes": 177218,
+      "sha256": "33732eea6047b6a6289dc9d9f8cd4844036fc18206c9ae85967b50eab6e6b4f5"
+    },
+    "examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta": {
+      "bytes": 178161,
+      "sha256": "3779169e35d69f5a4bb081fd95b0fa9a7b539ed4e2fd850f644940cbdd46b166"
+    },
+    "examples/hia_bootstrap/seed_word_backend.hepta": {
+      "bytes": 122554,
+      "sha256": "dd4f080c48475fa10ac069b94991bf43b265a658a335039240db692c51d85329"
+    },
+    "examples/hia_bootstrap/source_contract_generate.hepta": {
+      "bytes": 107617,
+      "sha256": "3e5d2eac075e0ab85ac22fa8cd1bde0c34ca9635d0cc520affe8db81504561ff"
+    }
+  },
+  "seed_intersection": [],
+  "source": "866adb290d6ccabdec3313cb3f3430ad92e734a2",
+  "source_retention": "Fresh seed source uses identity=False; final full-byte comparison permits a same-byte rewrite."
+}
