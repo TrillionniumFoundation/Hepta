@@ -53,6 +53,35 @@ its tree equals the tested f9 repair tree. Original push/PR formal and PR NDU
 research gates passed as well. These successful source-specific observations
 do not replace the separately retained failed local or historical runs.
 
+### Keyword producer successor and first-use evidence
+
+The explicit complete-keyword compiler producer is implemented in candidate
+[PR #1311](https://github.com/TrillionniumFoundation/Hepta/pull/1311), currently
+`e71c27caf97847c8b0442f8edc25177c8ba455e8`, paired with Runtime candidate
+[PR #472](https://github.com/TrillionniumFoundation/hepta-runtime/pull/472),
+`cd828b0139bff7be183b8f614de28362eb5059b7`. Complete initialized B3 selection,
+v2 provenance and installed resources are explicit; classic v1 remains separate.
+Original b32 keyword qualification passed 5/5 outer and 5,163/5,163 nested
+checks, followed by five successful native consumer observations. Original
+b32 source/native resource-assertion failures and PR cold timeout remain failures;
+e71 corrects only that stale exact resource expectation and its source digest.
+
+The original [new exact-pair run 49471813877](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49471813877)
+for b32 + cd828b **failed its unchanged cold prerequisite** and retained HOLD.
+It did not execute the new keyword MCP scene. The earlier f9 + 70ff qualification
+above remains valid only for that earlier exact source pair. New full-source and
+123-check keyword-pair acceptance remains open.
+R2 also passed its original audited 117-check workflow against the historical
+Hepta dafd797f pin; that separate regression result does not exercise keyword selection.
+
+A separate Agent with no inherited conversation completed 15 public CLI calls,
+including two preserved format errors, and generated four target objects from
+the same normalized Core. An independent C caller then checked the original
+Linux x86-64 object on 4,108 inputs. ARM target objects were not executed; this
+was a public hosted CLI experiment, not installed MCP or whole-device delivery.
+See sections 13–14 of the audit and the result ledger for original identities,
+artifacts, source boundaries and remaining acceptance.
+
 ### Repository ownership and cleanup
 
 The December 14 audit retains original source contracts, fixtures, successful
@@ -63,7 +92,8 @@ retirement. The dated snapshots below remain historical.
 
 ### Remaining product acceptance
 
-The exact source-pair gate is qualified within its declared scope. Current
+The earlier f9 + 70ff exact source-pair gate is qualified within its declared scope.
+The new keyword successor pair is not yet qualified. Current
 acceptance work covers live installation identity, selfhost module capacity,
 the broader typed lifecycle, actual default worker and durable owners,
 target-specific delivery, implementation refinement and measured optimization

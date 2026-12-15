@@ -12,6 +12,8 @@
 
 **新精确组合 `Hf9d7009 + R70ff592` 的原完整联合工作流已成功，原始归档经两条独立检查链复核一致。** 该结果关闭其声明的 GitHub 托管 Linux x86-64、实际 stdio MCP/SSH 与所选 native 生命周期资格；它不表示已经部署，也不扩大到 Typed 目标执行或 ARM 手机运行。第 10.3 节保留精确运行与原产物证据。
 
+第二阶段已实现显式 keyword 完整 bundle producer、安装资源和独立 MCP 场景。8b 与 b32 的原 push 各有 keyword/consumer 阶段成功，但各自整体 source 门仍失败；`Hb32 + Rcd828b` 的原精确配对因 cold 超时而 HOLD，新 keyword MCP 尚未执行。后继 `e71c27c` 只修复旧资源断言与对应 source identity，25 项源级控制通过，不能继承先前 native 资格。第 13 节分别保留这些来源与结果。
+
 | 用户问题 | 实际结论 |
 | --- | --- |
 | 是否独立的智能化汇编语言 | 是独立的 typed Core / 抽象汇编语言；智能化主要在显式 Agent 工具与优化协议，不能据此推定编译器具有自主学习能力 |
@@ -105,13 +107,17 @@ runtime 已注册 11 个 HIA 工具：`hia_describe`、`hia_artifact`、`hia_rea
 
 **关键缺口：typed workspace 的更一般模块路径仍停留在 core admission 范围；evaluate/adopt/rollback/slot invocation 未因此开放，behavior equivalence、encoding check、canonical refinement 也不能从窄 scalar profile 借用。** 窄 leaf lifecycle 已实现，不等于 typed 模块全链路完成。[Agent service](https://github.com/TrillionniumFoundation/Hepta/blob/167e21a84ee86a46d62b0c9ec600eb25cfb42e14/hepta/hia_agent_service.py)。
 
-进一步只读核对固定 Hf9 的 [linker 生成器](https://github.com/TrillionniumFoundation/Hepta/blob/f9d700967b7e2fdfe20e27c9a84b4d13892f623d/tools/generate_hia_elf_linker.py)和[实际 HIA linker 源](https://github.com/TrillionniumFoundation/Hepta/blob/f9d700967b7e2fdfe20e27c9a84b4d13892f623d/examples/hia_bootstrap/elf_static_linker.hepta)，当前 Typed 输出为 Linux x86-64 `ET_EXEC`、零参数 scalar entry，包装入口将返回值传给 `sys_exit`。[Linux wait 手册](https://man7.org/linux/man-pages/man2/wait.2.html)明确父进程读取的正常退出状态只有低 8 位。因此不能拿 exit status 核验完整 `u16/u32/u64` 返回值，也不能把该 `ET_EXEC` 直接交给现有 `ctypes.CDLL` shared consumer。首轮必须选择明确的窄 u8/exit-status profile，或先新增完整宽度结果通道/可调用 shared ABI；再实现对应 Typed 独立最终字节验证、不可变执行 subject 和真实 consumer，之后才接 lease/adopt/rollback 与 Runtime 两侧协议。取消 compile-only 的拒绝条件本身不能补齐这条链。
+固定源码的 [linker 生成器](https://github.com/TrillionniumFoundation/Hepta/blob/8b09f6f660ab873e0d328ea959ea8253532b605b/tools/generate_hia_elf_linker.py)将 Typed 零参数 scalar entry 的返回值传给 `sys_exit`，生成 Linux x86-64 `ET_EXEC`。[Linux wait 手册](https://man7.org/linux/man-pages/man2/wait.2.html)说明父进程正常退出状态只有低 8 位，因此这个退出码不能核验完整 `u16/u32/u64`，该产物也不能直接交给现有 `ctypes.CDLL` shared consumer。
+
+**完整宽度观测已有可复用基础。** [`FULL_WIDTH_OBSERVER` / `run_full_u64()`](https://github.com/TrillionniumFoundation/Hepta/blob/8b09f6f660ab873e0d328ea959ea8253532b605b/tests/test_hia_scalar_modules_native.py)已检查刚生成的 ELF、原 module object、固定 linker stub 和未变的公开 wrapper，以现有 RX loader 映射原字节，用 `ctypes.c_uint64` 调零参 wrapper，并在受原 owner 管理的独立 child 中保留完整结果、原 stdout、image/object/loader SHA 和清理回执。源码已有高位、回绕、16 个不同 `u64` 参数跨模块的检查。这是 test-only、pure-scalar RX/empty-RW 布局下的有限观测，不是通用 loader、生产执行许可或独立机器码 refinement。[模块合同](https://github.com/TrillionniumFoundation/Hepta/blob/8b09f6f660ab873e0d328ea959ea8253532b605b/docs/HIA_TYPED_SCALAR_MODULES_V1.md)。
+
+下一片应将上述入口和原字节约束连接到 Typed retained-build consumer、不可变执行 subject、真实 workload 与最终字节验证，再接 evaluate、lease/adopt/rollback 和 Runtime 协议。若选 stdout 字节方案，现有 [`native_filter_packer`](https://github.com/TrillionniumFoundation/Hepta/blob/8b09f6f660ab873e0d328ea959ea8253532b605b/tools/generate_hia_native_filter.py)和 HIA `put/get/write` 已能承载完整字节；尚缺零参 scalar 与三 buffer ABI 的适配。无需从零重造 I/O 部件，也不能靠取消 compile-only 拒绝条件补齐生产链。
 
 本轮实际配置中的 `hia_describe` 返回 implemented bounded profiles，且 `cold_start_learning_or_net_benefit_proved=false`。live catalog SHA 为 `61325aadc2fa6740c84037227c9410f5e299267d908cfbbd0be6b05eedfbfbf8`；两个固定仓库的默认 catalog 原 bytes 一致（330,970 bytes），SHA 为 `ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29`。读取路径已确认采用原文件 bytes 哈希，故确实不是同一 catalog；仅凭差异不能推断 live 更旧或更新。本轮没有部署或替换配置中的服务。
 
 让 Agent 决定搜索策略、布局、算法、fusion/vectorization 或目标 plan 是可行方向。应固定 canonical lowering 与 encoder，开放明确版本的显式 plan，对最终 artifact 检查与测量。透明、可重现、小可信基比“没有编译器”更可操作。
 
-本轮还做了一次新会话的探索性公开CLI试用：Agent从help、capabilities、catalog与公开assembly文档编写 `(17*x+23) mod 2^32`，共12次CLI调用，assembly初稿即通过，四个明确目标的对象均首次生成。原始命令、输入、对象和错误记录已封存；没有执行或链接这些对象。期间多读了一份公开 first-use 方法文档，超出最严格的语言入门输入限制；因此它不是纯净盲测，也不证明模型预训练知识隔离、一般可学习性或完整MCP生命周期。[试用摘要](evidence/fd4273-20261214/fresh-agent-summary.json)、[完整原始材料](evidence/fd4273-20261214/fresh-agent-f9d7009.tar.xz)。
+本轮还做了一次新会话的探索性公开CLI试用：Agent从help、capabilities、catalog与公开assembly文档编写 `(17*x+23) mod 2^32`，共12次CLI调用，assembly初稿即通过，四个明确目标的对象均首次生成。原始命令、输入、对象和错误记录已封存；没有执行或链接这些对象。期间多读了一份公开 first-use 方法文档，超出最严格的语言入门输入限制；因此它不是纯净盲测，也不证明模型预训练知识隔离、一般可学习性或完整MCP生命周期。后续另做了第 14 节限定公开输入、无对话继承的试验，两次观察分别保留。[试用摘要](evidence/fd4273-20261214/fresh-agent-summary.json)、[完整原始材料](evidence/fd4273-20261214/fresh-agent-f9d7009.tar.xz)。
 
 ## 6. NDU：宏观行为优化的定位
 
@@ -220,6 +226,8 @@ Android ABI 还规定栈/寄存器、对象格式及平台保留项，例如arm6
 局域网支持还需要设备能力发现、身份与权限、任务/产物版本、可靠传输、进程与取消所有权、失败恢复和升级策略。这些是 runtime/部署协议的职责，不能由 ISA encoder 单独完成。[固定 runtime provider](https://github.com/TrillionniumFoundation/hepta-runtime/blob/70ff5927b1605cef632ea5c15c2bd6847a2d4886/src/mcp/hia_provider.rs)。
 建议以 Linux x86-64 + 一台 Linux AArch64 + 一台 Android 真机建立首个可复核矩阵，再扩展 macOS；每项保留对应源码、对象、最终映像、实际加载和失败恢复证据。
 
+本轮后续只读设备发现记录为 `2026-12-15 05:55:02 UTC`：`h.host_list` 与 `h.effective_config` 均返回 MCP `-32603 request timed out`，未取得 host aliases 或有效能力清单。设备在线状态因此仍为 `UNKNOWN`，不能推出手机或主机离线；没有修改设备配置、重试请求或增加真机执行资格。[原请求结果](evidence/fd4273-keyword-20261215/device-discovery-timeout.json)。
+
 ## 10. 原 CI 失败、本轮修复与测试状态
 
 ### 10.1 保留每一次运行自己的结论
@@ -232,6 +240,7 @@ Android ABI 还规定栈/寄存器、对象格式及平台保留项，例如arm6
 | 本轮 Hf9 第一次本地完整 cold | 180.524 秒，6/11 outer、8/38 已封存阶段；`QUALIFICATION_TIMEOUT`，清理约 0.0923 秒且完整，3,340 个 tracked files 不变 | 初始局部自举和短测试通过不能覆盖该失败 |
 | Hf9 GitHub formal/NDU | [push formal 49453459692](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49453459692)、[PR formal 49453605031](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49453605031)、[PR NDU 49453605021](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49453605021) 成功 | 各 job 的范围仍独立 |
 | Hf9 GitHub Core | [push 49453459560](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49453459560)、[PR 49453605056](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49453605056) 均在 attempt 1 正式完成 success；各 native 92/92 步骤、source 27/27 步骤成功，无失败/跳过 | 步骤数不是独立测试或形式化定理总数；仍保留已声明产品边界 |
+| 第一批审计文档 main `a860309` | [原 Core 49466254633](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49466254633) attempt 1 正式完成 success；native job `152275316333` 的 92 步、source job `152275316747` 的 27 步成功 | 仅对应固定 `a860309959ca8a37475ec9b239ac566687b0a826`；不认证后来的 keyword 改动 |
 
 旧 runtime audited 归档中，35/38 阶段已封存 PASS，第 36 个 worker 本体已完成，B1/B2/B3 与 M1/M2/M3 产物存在；这仍不是完整联合资格完成。原 ZIP 与阶段时序已保留，不删除超时或把未封存结果补算成成功。
 Hf9 第二次本地cold先预编译uv安装的Python标准库，解释器和655个stdlib源码哈希保持；因workspace可用空间下降，输出另放独立/tmp文件系统。该次同样在原180秒门超时：总观测180.991秒、6/38阶段封存、6/11外层checks，cleanup完整且约0.0607秒。两次3340个tracked文件均不变。loader的单独import微基准改善，但整轮reference和native区间耗时反而增大；磁盘与主机负载也不同，不能宣称单变量因果收益。[两次原始摘要及环境比较](evidence/fd4273-20261214/cold-environment-comparison.json)。后继GitHub步骤或整轮成功保留其独立环境和身份，不覆盖这两次失败。
@@ -301,6 +310,7 @@ Typed 三份原 manifest/image、27 份 readback、10 份 build 原文件与 409
 | 优先级 | 当前 blocker | 闭合条件 |
 | --- | --- | --- |
 | P0 | 已资格源码与 live 发布的一致性 | 新 Hf9/R70ff 原联合门禁已通过；实际部署仍须绑定对应源码、catalog、二进制与安装验证，保留所有失败与未知尝试 |
+| P0 | 新 keyword 来源的完整原门与实际 MCP 资格 | 固定最终 H/R，通过原完整 source、180+3 秒 cold/keyword、123 项实际 MCP/SSH 与 owner/consumer/replay；保留 b32/W2 原失败，不继承局部阶段成功 |
 | P0 | selfhost 容量接近硬上限 | 真实模块/多 image 方案通过原语义和容量库存、三代固定点、修改源码因果链及完整 cold；不靠更换计数或无证提高上限 |
 | P1 | Typed workspace 通用闭环断点 | 先声明受支持模块域，再完成实际 Core→机器产物验证、加载、测量、adopt/rollback 与失败恢复；同一候选 identity 贯穿全链 |
 | P1 | 整套 Core/runtime 的原生 owner 迁移 | 按 owner 替换 parser/checker/编码、协议、持久化与恢复；真实调用方切换；原实现禁用后全部保留场景通过，明确剩余外部 TCB |
@@ -315,18 +325,116 @@ Typed 三份原 manifest/image、27 份 readback、10 份 build 原文件与 409
 
 ### 12.1 已有代码上的下一轮实施落点
 
-以下为固定 Hf9/R70ff 的后续实施切片，不计入 Hf9 已完成的修复和原资格结果。
+以下切片从固定 Hf9/R70ff 的缺口继续推进。A1/A2 已形成第 13 节的新候选和局部原始实证；b32 的原精确配对因 cold 超时而 HOLD，后继 e71 的完整资格仍待取得，不能回填为 Hf9 的原资格。B 仍为后续工作。
 
 | 顺序 | 实际主要落点 | 必须形成的可观察结果 |
 | --- | --- | --- |
-| A1 | `tools/build_hia_json_preflight.py`、`tools/build_hia_core_json_cli.py` | 同源 cold + keyword 原 qualification 的新 admission；frontend 与 packer 实际由完整初始化 bundle 编译 |
-| A2 | `hepta/hia_program_selfhost.py`、`hepta/hia_compiler_producer.py` | 独立版本的 compiler manifest/profile，绑定三组件、bundle、来源与实际 consumer；旧 v1 原义保持 |
-| B1 | `tools/generate_hia_elf_linker.py` 及实际生成的 HIA linker | 明确 Typed 完整结果与入口 ABI；旧 ET_EXEC compile-only 产物不被重新解释 |
+| A1 | `tools/hia_keyword_compiler_admission.py`、两个 Core-JSON builder | 已实现原 cold/keyword owner、完整 B1–B3 与 bundle 准入；新最终来源须通过原完整配对 |
+| A2 | `hepta/hia_program_selfhost.py`、`hepta/hia_compiler_producer.py`、安装资源 | 已实现显式 v2 family、完整 bundle provenance 与实际 consumer；原 v1 保持；新 MCP 场景待原配对收口 |
+| B1 | `tests/test_hia_scalar_modules_native.py` 的 full-u64 observer、现有 RX loader / process owner | 复用已有全宽观测，明确生产 consumer 接受的 entry/原字节/布局；test-only 观测不冒充独立 refinement |
 | B2 | `hepta/hia_typed_workspace_agent.py`、`hepta/hia_typed_workspace_producer.py` | 不可变执行 subject 绑定所有 objects、最终 bytes、entry、workload 和 checker；新增显式选择 |
 | B3 | `hepta/hia_agent_service.py` 与 Typed 专用 final-byte checker | 连接真实 baseline、workload、objective、ABI 和独立验证；保留原 pure-u8 shared 证明范围 |
 | B4 | `hepta/hia_agent_runner.py`、`hepta/hia_agent_selfhost_execution.py` | 消费被独立验证的同一 bytes，记录完整结果、成本、deadline、owner/cleanup 与原 receipt；回放不重新执行 |
 | B5 | `hepta/hia_agent_store.py`、Runtime `src/mcp/hia_provider.rs` | 在执行资格成立后接通 CAS/lease/adopt/rollback；两侧协议同步，旧 lease/新 lease/未来回滚语义均保留 |
 
-A 的准入、产物与已安装 consumer 必须用同一新源码重新资格；B 的依赖顺序为结果 ABI、最终字节验证与 subject、真实 consumer、evaluate、lease/adopt/rollback、Runtime 精确配对。旧 profile 的拒绝、预算与完整性检查应保持。源合同、package inventories、catalog 和真实生成字节也须成对更新，不能只给接口增加允许标志。
+A 的准入、产物与已安装 consumer 必须用同一新源码重新资格；B 的依赖顺序为明确复用现有结果观测边界、最终字节验证与 subject、真实 consumer、evaluate、lease/adopt/rollback、Runtime 精确配对。当前 pure-u8 shared 的证明和 loader 不能直接覆盖 Typed ET_EXEC。旧 profile 的拒绝、预算与完整性检查应保持；源合同和生成库存也须按依赖顺序一起更新。
+
+## 13. 第二阶段：keyword 完整 bundle 接入与新精确配对
+
+本节记录第 4.2 节基线缺口的后续实现。以下来源互相独立；第 10.3 节 `Hf9/R70ff` 的成功、初始 167 的证明、旧性能采样和本节 8b 的局部阶段结果，都不转记为新 `Hb32/Rcd828b` 的资格。
+
+### 13.1 已实现的接入及明确保留的边界
+
+[Hepta PR #1311](https://github.com/TrillionniumFoundation/Hepta/pull/1311) 的实现候选 `8b09f6f660ab873e0d328ea959ea8253532b605b` 新增显式 `hepta.hia.program-selfhost-compiler.v2` / `compiler_family=keyword-modules-v1`。builder 实读同源 cold、原 keyword qualification/owner、B1–B3 原输入、完整输出、receipt、frame 和三组件，核对完整初始化 bundle 后，实际用该 bundle 编译 frontend 与 packer。consumer 校验对应版本、原字节和完整 provenance；classic v1 保持原四项源绑定，keyword 三份 HIA 源同时加入安装资源。[准入实现](https://github.com/TrillionniumFoundation/Hepta/blob/8b09f6f660ab873e0d328ea959ea8253532b605b/tools/hia_keyword_compiler_admission.py)、[builder](https://github.com/TrillionniumFoundation/Hepta/blob/8b09f6f660ab873e0d328ea959ea8253532b605b/tools/build_hia_core_json_cli.py)、[consumer](https://github.com/TrillionniumFoundation/Hepta/blob/8b09f6f660ab873e0d328ea959ea8253532b605b/hepta/hia_program_selfhost.py)。
+
+operator pin 和 provenance 是身份准入，不是 consumer 独立重放全部 qualification 或机器码正确性证明。不得以裸 semantic image 代替完整 bundle，也不得把这个显式 producer 的实现说成全部 Python owner 已退休。[范围合同](https://github.com/TrillionniumFoundation/Hepta/blob/8b09f6f660ab873e0d328ea959ea8253532b605b/docs/HIA_KEYWORD_COMPILER_PRODUCER_V2.md)、[1,146 项同源与 R2 独立复核](evidence/fd4273-keyword-20261215/keyword-a8b-r2-independent-review.json)。
+
+[Runtime PR #472](https://github.com/TrillionniumFoundation/hepta-runtime/pull/472) 固定 `cd828b0139bff7be183b8f614de28362eb5059b7`，在原 classic/shared/leaf/ARM/Typed 场景之外增加独立 keyword MCP session：安装真实 v2 worker，执行 import→verify→emit→encoding，保留原 owner/request/raw stdout，与公开 CLI 对象逐字节对照，经 C consumer 检查全部 256 个 `u8` 输入，再重启并回放原 completed 请求。回放必须保持原 response 和 owner，不重新执行原 emit；失败和 UNKNOWN 仍走原 cleanup。[场景源码](https://github.com/TrillionniumFoundation/hepta-runtime/blob/cd828b0139bff7be183b8f614de28362eb5059b7/tests/hia_native_helper_mcp_integration.py)。116 项 source-only 控制通过仅支持该接线的源级检查；真实新场景的资格由下述原 run 决定。
+
+### 13.2 原 8b 运行：阶段成功与失败分别保留
+
+| 原来源及阶段 | 原观测 | 可支持的结论 |
+| --- | --- | --- |
+| [8b push run 49468512765](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49468512765) cold | 122.314913728 秒；outer 11/11、nested 5,149；PASS | 该次原 cold 的有限资格；不替代 source/language gate |
+| 同一 push 的 keyword qualification | 116.555514444 秒；nested 5,163/5,163、outer 5/5；原 180+3 秒预算内完成且 cleanup 完整 | 原完整 keyword bundle qualification PASS |
+| 同一 push 的 v2 producer native 控制 | 5 项，5.348 秒，5/5；`PASS_NATIVE_KEYWORD_COMPILER_CONSUMER` | 该来源的 builder/consumer/安装资源等有限场景通过；没有 Runtime 新场景资格或生产部署 |
+| 8b push/PR source，push language | 生成库存不一致，FAIL | 整体候选不能标全绿；原失败保留 |
+| [8b PR run 49468624135](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49468624135) cold | 180.174684750 秒；38 phase 中完成 32；TIMEOUT/FAIL；原 owner cleanup 完整 | 超时是失败，清理完成单独记账；不拿 push 成功覆盖 |
+| 本地 session 13067 | 开发态 source contract；controller 取消，exit 130；无原 owner terminal receipt | `CANCELLED`、cleanup `UNKNOWN`，不计为最终 8b 或 b32 的 native 资格 |
+
+上述 5,149、5,163 和 5 项分别属于原 cold、keyword qualification、consumer 测试层级，不能相加成独立语言性质。push 与 PR cold 的 1,147 份导出身份相同，其中 1,146 是合同成员，另 1 份为合同自身；原 wall time 不同，但没有据此识别出某个硬件、调度或重复计算热点。三个原 ZIP 及原 owner/phase/readback 已保留，失败没有重试后覆盖。[原 push 阶段](evidence/fd4273-keyword-20261215/keyword-8b-push-readback.json)、[原 PR cold](evidence/fd4273-keyword-20261215/keyword-8b-pr-cold-readback.json)、[同源时间对照](evidence/fd4273-keyword-20261215/keyword-8b-cold-timing-comparison.json)、[原记录归档清单](evidence/fd4273-keyword-20261215/keyword-8b-original-readbacks-manifest.json)、[取消尝试的原记录](evidence/fd4273-keyword-20261215/keyword-a-local-cancelled-13067-archive.json)。
+
+### 13.3 库存修复只更新两个生成字段
+
+8b 的 support 声明已增加 `native_keyword_compiler_producer`，但 language coverage 仍保留旧语义投影摘要。后继 [`b32f8a1f90cee77c64b9caca076d99540c957d69`](https://github.com/TrillionniumFoundation/Hepta/commit/b32f8a1f90cee77c64b9caca076d99540c957d69) 相比 8b 仅更新两行：coverage 的 `source.semantic_support_sha256` 为 `74e4098634676b38cd28a00541a96c998acfdfcdb2b7d2239814f61bd12a8a19`；support 的 coverage 原字节摘要为 `cd857e9c0dd29010ca40f11af2ccf79ad3a76f4836831602764ffd347d6bd232`。[精确 diff](https://github.com/TrillionniumFoundation/Hepta/compare/8b09f6f660ab873e0d328ea959ea8253532b605b...b32f8a1f90cee77c64b9caca076d99540c957d69)。
+
+原生成器先写 inventory，再写 contract；inventory 的语义投影排除 `source_identity`，故没有摘要循环。成员仍为 1,146，语义、预算、flags、实现字节和资格 claims 均未改变。原生成幂等及 contract 检查通过，20 项 source 控制以 24.764 秒通过（外层记录 25.174381520 秒）。这些是修复后的源级结果；改变过的来源身份仍须重新资格，不能继承 8b 的 native PASS。[两处字段独立复核](evidence/fd4273-keyword-20261215/keyword-inventory-metadata-repair-review.json)、[原 source 记录](evidence/fd4273-keyword-20261215/keyword-inventory-repair-source-controls.json)、[完整测试日志](evidence/fd4273-keyword-20261215/keyword-inventory-repair-source-controls.log)。
+
+随后 [b32 原 push Core 49471749223](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49471749223) 的生成库存门通过，但 source job `152293558123` 的 673 项测试有 1 项失败：旧安装资源断言仍要求 `COMPILER_BUILD_FILES` 只有 Core-JSON packer，而已实现的包装还包含 keyword table、core、bundle packer。原记录为 `Ran 673 tests in 431.087s; FAILED (failures=1)`。先前 20 项局部控制通过不能替代这次全 source 门，也不能将 b32 标成完整候选通过。原 PR source 也因同一断言失败：673 项、891.619 秒、1 failure；两份 formal 和 NDU 原运行则成功，所有原终态分别保留。[完整终态清单](evidence/fd4273-keyword-20261215/keyword-b32-ci-terminal-summary.json)。
+
+同一 b32 push 的原 keyword 阶段独立成功：outer 5/5、nested 5,163/5,163，nested wall 156.383644231 秒；owner 在原 180+3 秒门内正常返回，cleanup 完整，观测 0.007660181 秒。5 项 native consumer 观察保留原输入，实际 v2 manifest 绑定 b32 source contract，完整 B3 bundle 为 749,843 字节、SHA-256 `0247bbbe900861a3289cc4670dd8da43fad783941a6d4bc5320bbd235cebd0c7`。这是原 keyword/consumer 阶段成功，不是 Runtime 新 MCP 场景或整轮 Core 成功。[原 b32 阶段读回](evidence/fd4273-keyword-20261215/keyword-b32-original-positive-readback.json)。
+
+[b32 原 PR Core 49471758664](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49471758664) 的 cold 另为 180.197487270 秒超时：32/38 已封存阶段，原 owner cleanup 完整，观测 0.050034453 秒。push 的阶段成功不覆盖这次 PR 失败。原 PR ZIP 与下节 W2 ZIP 均完整留存。[原失败归档回执](evidence/fd4273-keyword-20261215/keyword-b32-w2-original-failure-archives.json)。
+
+同一 b32 push 的原 native job `152293557649` 后续也正式失败：`Native applications and actual Core memory controls` 的 292 项测试以 361.539 秒完成，其中唯一失败仍是上述 `installed_resources.py:128` 旧资源单项断言。此前原 language、自举执行及 leaf 阶段成功，但 step 20 以后的 native 门没有继续取得资格。e71 对该断言的修复同时覆盖这两个原失败位置，不能把后继修复追认为 b32 全门成功。[原始 job 日志与来源记录](evidence/fd4273-keyword-20261215/keyword-b32-original-logs.tar.xz)。
+
+### 13.4 新精确配对的原终态：cold 超时，integration HOLD
+
+| 角色 | 固定 commit | tree |
+| --- | --- | --- |
+| Hepta 实际源码 H | `b32f8a1f90cee77c64b9caca076d99540c957d69` | `70686b9781897c19a05ca4617e63111f2b674a88` |
+| Runtime 实际源码 R | `cd828b0139bff7be183b8f614de28362eb5059b7` | `ce97d05b32852441b47e19a042129228bce62c82` |
+| 独立编排 W | `aa6a1e9ebb54de9a92b3dc1ad1c1ee6810e17507` | `8198a23c612259298c14e5fa6b8665a13694abc3` |
+
+W 以 H 为 parent，仅新增 [`.github/workflows/hia-keyword-runtime-exact-pair.yml`](https://github.com/TrillionniumFoundation/Hepta/blob/aa6a1e9ebb54de9a92b3dc1ad1c1ee6810e17507/.github/workflows/hia-keyword-runtime-exact-pair.yml)。独立静态比对确认原 17 步均保留，runner、actions/依赖认证、Typed 参数与原期限不放宽；新门禁要求原 117 项和新增 6 项合计 123 个 check 均为 true，并读回原 v2 manifest、完整 bundle、原 owner/replay 和 cleanup，最终全部阶段成功才允许 PASS。[独立 workflow 复核](evidence/fd4273-keyword-20261215/keyword-w2-static-review-summary.json)。
+
+**[原 run 49471813877](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49471813877)、attempt 1 已正式结束为 failure，阶段报告为 HOLD。** cold 原 wall 为 180.173686671 秒，outer 6/11；owner `QUALIFICATION_TIMEOUT`、returncode −9，180 秒资格与 3 秒清理门未改变。cleanup 完整，观测 0.045517439 秒，leader 已回收、ECHILD 已确认、无残留直接子进程或清理错误。原 phase-index/完整封存为 33/38；另有 3 份 worker PASS 报告但未完成封存，合计 36 份 worker 报告。它们不能补算成完整 38 阶段或总资格成功。
+
+独立只读复核原 ZIP 的 4,518 项且无重名，1,147 份导出共 40,915,549 字节全部匹配固定 b32 Git blob 与报告，其中 1,146 是 source contract 成员、另 1 份为合同自身；它们与 b32 PR cold 的源清单相同。原 B1/B2/B3、M1/M2/M3 的输入、完整 1 MiB 输出、生成 image、前代 image、request/receipt 与 runner 摘要绑定全部匹配。六代原字节存在与总 qualification 超时可以同时成立，不能把前者代替后者。
+
+独立 language 阶段 1,242/1,242 通过，wall 106.145372751 秒；它声明的 compiler 全正确性、有限样例覆盖所有输入及全语言自举三项强结论均为 false。keyword qualification、三项 Typed gate 和 keyword scene readback 均 skipped。integration 原错误明确是 `admit_cold_compiler` 拒绝未完成的 cold，`checks={}`、`transport_sessions=[]`、`cleanup_errors=[]`；本次没有启动新 keyword MCP 会话，也没有该场景的实际 owner、consumer 或 completed replay 资格。
+
+原 ZIP 为 70,035,459 字节，SHA-256 `4fc07cdecc55b837255f1141bfe3aaa34b663b4e560f2de3b8bdbe1effb2b7da`。这些原始记录支持“前置资格失败导致新场景未执行”，不支持将失败归因于 keyword MCP 实现本身；也没有仅凭 wall time 建立硬件或重复计算热点的单一因果解释。[完整独立原件读回](evidence/fd4273-keyword-20261215/keyword-w2-original-artifact-readback.json)。
+
+### 13.5 资源闭集断言后继：源级修复完成，完整资格另计
+
+后继 [`e71c27caf97847c8b0442f8edc25177c8ba455e8`](https://github.com/TrillionniumFoundation/Hepta/commit/e71c27caf97847c8b0442f8edc25177c8ba455e8)，tree `d5b373dc82c551bfe5702a096c99fd3a616869c1`，parent 为 b32，仅修改安装资源测试的精确有序四项断言及 source contract 中该测试文件的摘要。其余资源角色、集合互斥、sdist/RESOURCES 和 classic v1 绑定均保持；没有修改编译实现、native 程序、flags 或预算。[固定 diff](https://github.com/TrillionniumFoundation/Hepta/compare/b32f8a1f90cee77c64b9caca076d99540c957d69...e71c27caf97847c8b0442f8edc25177c8ba455e8)。
+
+原 inventory 重新生成保持相同摘要，contract 检查及再次生成幂等通过；原 25 项 source 控制为 21.363 秒、0 skip、PASS。新 contract 为 `4ccfeb7769d95d1911ddc6cd4b6f84e88dc066a547a484c39ad6366a1d667990`，成员仍为 1,146。远端 commit/tree/parent 与两文件 diff 已独立核对；这些结果只关闭旧断言与实际包装不一致的问题，不把 8b/b32 的原阶段成功或 W2 原失败重新标成 e71 的运行结果。[独立收口复核](evidence/fd4273-keyword-20261215/keyword-a3-resource-repair-review.json)。
+
+128-function 等 compiler 容量上限、Typed 生产生命周期、完整 native ownership、全设备交付、一般性能与绝对安全目标仍然开放；新源码完整原门和实际 MCP 场景还须各自取得可复核证据。
 
 本节 CI 状态只对应记录时点。后续完整运行、源码合并、实际部署及最终 PASS/HOLD 状态以[配套结果清单](HIA_ARCHITECTURE_AUDIT_20261214_FD4273_RESULTS.json)为准；任何后继成功都不重标记167e21a的初始证明、c9f3ca8的原性能实验或先前超时失败。
+
+## 十四、补充：不继承对话历史的公开 CLI 首次使用试验
+
+为弥补第 4 节探索性试用的输入边界，本轮另启动 `fork_turns=none` 的独立 Agent。它只获得公开 CLI 路径、四个目标与数学任务，允许阅读由 help/discovery 明确指出的公开文档，禁止读取实现、测试、审计、方法文档及其他 Agent 工作。它实际使用 help、capabilities、v8 opcode catalog，以及 capabilities 明确指向的 selfhost support contract；没有读取例子文件。这是遵守程序性知识边界的观察，不是操作系统隔离，也无法排除模型既有预训练知识。
+
+固定来源为 Hepta `b32f8a1f90cee77c64b9caca076d99540c957d69`。root 在试验前逐文件核对 Git blob，事后核对 3,376 个 Git 文件原字节均未变化。父进程导入 owner 时产生的一份 Python cache 另行记录，并与对应固定源文件的独立编译代码对象相符。工具使用受限到 20 次调用，每次单独保留原 stdout/stderr、请求和 process-owner receipt，30 秒执行、3 秒清理；不与 cold qualification 的 180+3 门混算。
+
+任务是编写一个 `mix(x: u32) -> u32`，满足 `y = (29*x + 0x9e3779b9) mod 2^32`。Agent 用 15 次公开 CLI 调用完成：8 次发现/help、3 次验证（两次格式错误后成功）、4 次对象生成。两份错误稿和原诊断保留：第一次 block 应使用 `id/ops/params/term`，第二次 instruction 应使用 `args/attrs/op/out`。所有 15 个原 owner 均确认清理完成。参与者报告中两组并行发现调用（2/3、4/5）的叙述序号与记录分配顺序不同，完整读回采用原 owner 的顺序，没有改写原报告。
+
+| 同一 Core 的目标 | 明确 backend | 原对象字节数 | 本轮实际执行范围 |
+| --- | --- | ---: | --- |
+| Linux x86-64 | `native` | 1,024 | root 后续用独立 C 调用者链接原对象并执行 |
+| Linux AArch64 | `aarch64-direct` | 1,088 | 对象生成及 ELF64/AArch64 头部读回；未执行 |
+| macOS arm64 | `macos-arm64-scalar-object-hosted` | 518 | 对象生成及 Mach-O64/arm64 头部读回；未执行 |
+| Android arm64 | `android-arm64-scalar-object-hosted` | 856 | 对象生成及 ELF64/AArch64 头部读回；未执行 |
+
+公开 verifier 与四个 build 的规范化 Core 摘要均为 `0da330ce20148834c6c7c9c47dd89112df911727f0b607e70d2a98ebf3ddc000`。最终源文件原字节摘要另为 `bcb59864c81fa85eb513b8259ba8d3bbe7328a69f1bcb4228a6ab52426f8c31e`。不能把规范化摘要与原文件摘要混为一项。四个对象的实际字节数、SHA-256 与各自原 build receipt 一致；不同 ABI 产出不同对象。
+
+root 的后续 Linux x86-64 观察独立于参与者的 15 次调用：GCC 只用于编译数学 oracle 的 C 调用者并链接原 HIA 对象，没有替代 HIA 生成函数。原对象通过 12 个边界值及 4,096 个确定性 xorshift 输入，共 4,108 次结果比较，原调用者退出 0，编译/执行 owner 均正常结束且清理完整。该观察不是穷举全部 2^32 输入、机器码等价性证明或性能试验。ARM 对象没有执行；此入口是固定 checkout 的 hosted CLI，不是 installed native CLI、keyword 自举 producer 或真实 MCP 会话。
+
+这次观察支持“一名不继承本轮历史的 Agent 能从公开入口获得足够信息，写出小型便携 Core 并生成四种明确目标对象”的有限结论。两次错误暴露的是这条发现路径未直接提供完整 Core JSON 外层结构；不能据此声称仓库没有例子。已有 README、assembly 文档及 MCP 资源的可发现性应复用并改进，而不必先重写整套语法。
+
+[原参与者报告](evidence/fd4273-keyword-20261215/fresh-agent-b32-participant-report.json)、[独立读回与原生跟进](evidence/fd4273-keyword-20261215/fresh-agent-b32-readback.json)、[153 项原始材料包](evidence/fd4273-keyword-20261215/fresh-agent-b32-original-evidence.tar.xz)、[材料清单](evidence/fd4273-keyword-20261215/fresh-agent-b32-original-evidence-manifest.json)。归档 SHA-256 为 `79f084e44e1b54df401e098afbb9cb05b56b9eac0c2fccb1fbb67a739d31c952`，256,300 字节；包含原命令、错误稿、最终源、四对象、完整 owner 记录及独立 C 调用者。完整固定仓库由 Git 重现，逐文件原清单在包内。
+
+上述首次使用材料另经独立只读复核：153 个原成员、3,376 份固定源、15 份 owner/request 及四对象摘要一致；原 C 调用者的静态反汇编也保留实际 `mix` 调用和失败分支。没有重复运行参与者程序或资格测试。[独立复核](evidence/fd4273-keyword-20261215/fresh-agent-b32-independent-review.json)。
+
+### 补充回归记录：Runtime R2 的原 audited 工作流
+
+[Runtime 原 audited run 49470489469](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49470489469)，attempt 1，已成功。实际检出的 Hepta 是工作流原固定 `dafd797f12c3175241d5977166a243db51b2cea7`，Runtime 为 `cd828b0139bff7be183b8f614de28362eb5059b7`；artifact 名字中的 `fea32c50…` 是 PR merge preview，不是此次 Runtime checkout 身份。
+
+原八个阶段全部成功：cold outer 11/11、nested 5,049/5,049、178.670945847 秒，在原 180+3 门内完成，cleanup 完整；language 1,242/1,242；原 MCP/native integration 117/117、2,581.144321424 秒、27 个 transport sessions、cleanup errors 为空。这个旧固定来源的 nested 数为 5,049，不能套用 f9 的 5,149。完整 ZIP 原字节 SHA-256 与 API 一致，1,135 份导出共 40,211,860 字节逐一匹配原 source manifest 和固定 Git blob。
+
+这支持 R2 在原 audited 场景中的回归结果；该次没有请求新 `selfhost_keyword_object`，不能替代 b32/e71 新 keyword 精确配对的 123-check 门，也不重标记旧 Runtime 70ff 的历史失败。原报告明确是实际 stdio MCP 经 runner 内 loopback OpenSSH，未部署用户设备，worker JSON/journal 仍 hosted。Runtime binary 摘要被记录，但其二进制原字节不在本次离线复核范围。完整 Rust exact-head/prospective CI 的结果仍须另计。[原件读回](evidence/fd4273-keyword-20261215/runtime-r2-audited-original-readback.json)、[原件归档回执](evidence/fd4273-keyword-20261215/runtime-r2-and-b32-cold-original-archives.json)。
