@@ -1,0 +1,35 @@
+name: Retained Extended original archive transport
+on:
+  push:
+    branches:
+      - audit/hia-extended-original-archive-transport-38b4-v1
+permissions:
+  contents: read
+  actions: read
+jobs:
+  transport:
+    name: Retained ${{ matrix.archive }} ZIP bytes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        archive: [generation, contract]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Read and transport the fixed original archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OBSERVER_SHA256: 32fefe10780dbcc787636999b2ecacfc25989633c51e1be830104d0ab570fbdf
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -I -B archive_transport.py "${{ matrix.archive }}"
+      - name: Retain transport metadata
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: extended-original-${{ matrix.archive }}-transport
+          path: ${{ runner.temp }}/extended-archive-transport-${{ matrix.archive }}/
+          if-no-files-found: error
