@@ -12,7 +12,8 @@ import json
 from pathlib import Path
 import time
 
-from .hia_program_selfhost import PROFILE, SCHEMA, TARGET, _Selection, build_program_selfhost
+from .hia_program_selfhost import (PROFILE, KEYWORD_SCHEMA, TARGET, _Selection,
+                                   build_program_selfhost, compiler_provenance)
 
 from .hia_producer_scope_state import COMPILER_PRODUCER as _ACTIVE
 IDENTITY_SCHEMA = "hepta.hia.agent.compiler-producer.v1"
@@ -49,16 +50,18 @@ class SelfhostProducer:
         self.selection.check()
         value = self.selection.value
         description = {"schema": IDENTITY_SCHEMA, "kind": self.kind, "profile": PROFILE,
-                "target": TARGET, "manifest_schema": SCHEMA,
+                "target": TARGET, "manifest_schema": value["schema"],
                 "compiler_manifest_sha256": self.selection.sha256,
                 "compiler_executable_sha256": value["executable_sha256"],
                 "compiler_source_sha256": dict(value["source_sha256"]),
                 "compiler_cold_report_sha256": value["cold_report_sha256"],
-                "compiler_provenance": {key: value[key] for key in
-                    ("compiler_sha256", "frontend_sha256", "packer_sha256")},
+                "compiler_provenance": compiler_provenance(value),
                 "qualification": "development" if value["cold_report_sha256"] is None else
                     "operator_pinned_cold_report_identity_not_independent_replay",
                 "whole_worker_self_hosted": False}
+        if value["schema"] == KEYWORD_SCHEMA:
+            description["compiler_family"] = value["compiler_family"]
+            description["qualification"] = "builder_observed_keyword_qualification_identity_not_consumer_replay"
         if self.delivery_profile is not None:
             description["delivery_profile"] = self.delivery_profile
         if self.execution_profile is not None:

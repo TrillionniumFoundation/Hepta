@@ -61,6 +61,22 @@ def build_profiles():
             "compiler_host": "Linux x86-64 LP64",
             "input_scope": "bounded primitive Core v8 with scalar exports",
             "support_contract": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+            "compiler_families": {
+                "classic-v1": {
+                    "manifest_schema": selfhost.SCHEMA,
+                    "source_files": list(selfhost.SOURCE_FILES),
+                    "selection": "explicit operator-pinned manifest",
+                },
+                selfhost.KEYWORD_FAMILY: {
+                    "manifest_schema": selfhost.KEYWORD_SCHEMA,
+                    "source_files": list(selfhost.KEYWORD_SOURCE_FILES),
+                    "selection": "explicit operator-pinned manifest",
+                    "builder_admission": "same-source cold predecessor and completed keyword qualification",
+                    "complete_initialized_bundle_required": True,
+                    "consumer_replays_qualification": False,
+                    "classic_fallback": False,
+                },
+            },
             "max_source_bytes": selfhost.MAX_SOURCE_BYTES,
             "max_core_wire_bytes": selfhost.MAX_INPUT_BYTES,
             "max_artifact_bytes": selfhost.MAX_OBJECT_BYTES,

@@ -24,12 +24,16 @@ import sys
 import tempfile
 import time
 
+from copy import deepcopy
+
 from .artifact_publication import publish_verified, verify_published, withdraw_own_link
 from .clang_capture import _posix_observe, _require_posix_ownership, _terminate
 from .hia_json_preflight_native import _source_resource_path
 from .object_symbols import inspect_object_symbols
 
 SCHEMA = "hepta.hia.program-selfhost-compiler.v1"
+KEYWORD_SCHEMA = "hepta.hia.program-selfhost-compiler.v2"
+KEYWORD_FAMILY = "keyword-modules-v1"
 PROFILE = "hepta.hia.program.selfhost-elf-linux-x86_64.v1"
 TARGET = "x86_64-unknown-linux-gnu"
 SOURCE_FILES = (
@@ -38,6 +42,13 @@ SOURCE_FILES = (
     "examples/hia_bootstrap/core_json_cli_packer.hepta",
     "docs/HIA_SELFHOST_CORE_SUPPORT.json",
 )
+# v1 keeps its exact four source keys. The opt-in family has its own set.
+KEYWORD_COMPONENT_SOURCES = (
+    ("initializer", "examples/hia_bootstrap/selfhost_keyword_table.hepta"),
+    ("semantic", "examples/hia_bootstrap/selfhost_keyword_core.hepta"),
+    ("packer", "examples/hia_bootstrap/selfhost_keyword_bundle_packer.hepta"),
+)
+KEYWORD_SOURCE_FILES = tuple(path for _, path in KEYWORD_COMPONENT_SOURCES) + SOURCE_FILES[1:]
 MAX_MANIFEST_BYTES = 16384
 MAX_SOURCE_BYTES = 1 << 20
 MAX_EXECUTABLE_BYTES = 1 << 20
@@ -200,8 +211,72 @@ def _inspect_executable(raw):
         _reject("E_HIA_SELFHOST_EXECUTABLE", "compiler is not the closed syscall-only ELF profile")
 
 
+def _keyword_binding(value, raw=None):
+    """Check declared provenance and the embedded initialized bundle bytes.
+
+    The builder read the original qualification. Runtime consumes the operator
+    pin and installed sources; it does not independently replay that evidence.
+    """
+    bundle = value.get("keyword_bundle")
+    fields = {"schema", "profile", "qualification_report_sha256", "nested_report_sha256",
+              "predecessor_compiler_sha256", "bundle_sha256", "bundle_bytes",
+              "adapter_bytes", "adapter_sha256", "components", "initialization",
+              "qualification_wall_limit_seconds", "cleanup_wall_limit_seconds"}
+    if (value.get("compiler_family") != KEYWORD_FAMILY
+            or not _digest(value.get("cold_report_sha256"))
+            or type(bundle) is not dict or set(bundle) != fields
+            or bundle["schema"] != "hepta.hia.keyword-compiler-provenance.v1"
+            or bundle["profile"] != "selfhost-keyword-modules-v1-linux-x86_64"
+            or bundle["initialization"] != "private-workspace-initializer-before-semantic"
+            or bundle["qualification_wall_limit_seconds"] != 180
+            or bundle["cleanup_wall_limit_seconds"] != 3
+            or any(not _digest(bundle[key]) for key in (
+                "qualification_report_sha256", "nested_report_sha256", "predecessor_compiler_sha256",
+                "bundle_sha256", "adapter_sha256"))
+            or bundle["bundle_sha256"] != value.get("compiler_sha256")
+            or type(bundle["bundle_bytes"]) is not int
+            or not 0 < bundle["bundle_bytes"] <= MAX_EXECUTABLE_BYTES
+            or type(bundle["adapter_bytes"]) is not int
+            or not 0 < bundle["adapter_bytes"] < bundle["bundle_bytes"]
+            or type(bundle["components"]) is not dict
+            or set(bundle["components"]) != {key for key, _ in KEYWORD_COMPONENT_SOURCES}):
+        _reject("E_HIA_SELFHOST_MANIFEST", "unsupported initialized keyword compiler provenance")
+    for key, source in KEYWORD_COMPONENT_SOURCES:
+        component = bundle["components"][key]
+        if (type(component) is not dict
+                or set(component) != {"source_sha256", "image_sha256", "image_bytes"}
+                or not _digest(component["image_sha256"])
+                or not _digest(component["source_sha256"])
+                or component["source_sha256"] != value["source_sha256"].get(source)
+                or type(component["image_bytes"]) is not int
+                or not 0 < component["image_bytes"] <= MAX_EXECUTABLE_BYTES):
+            _reject("E_HIA_SELFHOST_MANIFEST", "keyword component source or image identity differs")
+    initializer = bundle["components"]["initializer"]
+    semantic = bundle["components"]["semantic"]
+    if bundle["adapter_bytes"] + initializer["image_bytes"] + semantic["image_bytes"] != bundle["bundle_bytes"]:
+        _reject("E_HIA_SELFHOST_MANIFEST", "initialized compiler component extents differ")
+    if raw is not None:
+        selected = raw[-bundle["bundle_bytes"]:]
+        start = bundle["adapter_bytes"]
+        end = start + initializer["image_bytes"]
+        if (len(raw) <= 176 + bundle["bundle_bytes"]
+                or sha256(selected).hexdigest() != bundle["bundle_sha256"]
+                or sha256(selected[:start]).hexdigest() != bundle["adapter_sha256"]
+                or sha256(selected[start:end]).hexdigest() != initializer["image_sha256"]
+                or sha256(selected[end:]).hexdigest() != semantic["image_sha256"]):
+            _reject("E_HIA_SELFHOST_EXECUTABLE", "embedded initialized keyword bundle differs")
+
+
+def compiler_provenance(value):
+    result = {key: value[key] for key in ("compiler_sha256", "frontend_sha256", "packer_sha256")}
+    if value["schema"] == KEYWORD_SCHEMA:
+        result.update(compiler_family=value["compiler_family"],
+                      keyword_bundle=deepcopy(value["keyword_bundle"]))
+    return result
+
+
 def manifest_value(executable, *, compiler_sha256, frontend_sha256, packer_sha256,
-                   source_sha256, cold_report_sha256):
+                   source_sha256, cold_report_sha256, keyword_bundle=None):
     """Build a selection record; callers retain their actual qualification scope.
 
     A null cold digest is a development build, never a fabricated cold pass.
@@ -210,12 +285,17 @@ def manifest_value(executable, *, compiler_sha256, frontend_sha256, packer_sha25
     """
     raw = Path(executable).read_bytes()
     _inspect_executable(raw)
-    return {"schema": SCHEMA, "profile": PROFILE, "target": TARGET,
+    value = {"schema": SCHEMA, "profile": PROFILE, "target": TARGET,
             "output_profile": "elf", "executable_path": Path(executable).name,
             "executable_sha256": sha256(raw).hexdigest(), "executable_bytes": len(raw),
             "compiler_sha256": compiler_sha256, "frontend_sha256": frontend_sha256,
             "packer_sha256": packer_sha256, "source_sha256": source_sha256,
             "cold_report_sha256": cold_report_sha256}
+    if keyword_bundle is not None:
+        value.update(schema=KEYWORD_SCHEMA, compiler_family=KEYWORD_FAMILY,
+                     keyword_bundle=deepcopy(keyword_bundle))
+        _keyword_binding(value, raw)
+    return value
 
 
 class _Selection:
@@ -230,8 +310,12 @@ class _Selection:
         fields = {"schema", "profile", "target", "output_profile", "executable_path",
                   "executable_sha256", "executable_bytes", "compiler_sha256",
                   "frontend_sha256", "packer_sha256", "source_sha256", "cold_report_sha256"}
+        keyword = type(value) is dict and value.get("schema") == KEYWORD_SCHEMA
+        source_files = KEYWORD_SOURCE_FILES if keyword else SOURCE_FILES
+        if keyword:
+            fields |= {"compiler_family", "keyword_bundle"}
         if (type(value) is not dict or set(value) != fields
-                or value["schema"] != SCHEMA or value["profile"] != PROFILE
+                or value["schema"] not in (SCHEMA, KEYWORD_SCHEMA) or value["profile"] != PROFILE
                 or value["target"] != TARGET or value["output_profile"] != "elf"
                 or type(value["executable_path"]) is not str or not value["executable_path"]
                 or Path(value["executable_path"]).name != value["executable_path"]
@@ -241,12 +325,14 @@ class _Selection:
                 or type(value["executable_bytes"]) is not int
                 or not 176 < value["executable_bytes"] <= MAX_EXECUTABLE_BYTES
                 or type(value["source_sha256"]) is not dict
-                or set(value["source_sha256"]) != set(SOURCE_FILES)
+                or set(value["source_sha256"]) != set(source_files)
                 or any(not _digest(digest) for digest in value["source_sha256"].values())
                 or value["cold_report_sha256"] is not None and not _digest(value["cold_report_sha256"])):
             _reject("E_HIA_SELFHOST_MANIFEST", "unsupported native compiler selection contract")
+        if keyword:
+            _keyword_binding(value)
         self.snapshots = [(manifest, MAX_MANIFEST_BYTES)]
-        for name in SOURCE_FILES:
+        for name in source_files:
             snapshot = _read(_source_resource_path(name), MAX_SOURCE_BYTES)
             if sha256(snapshot.raw).hexdigest() != value["source_sha256"][name]:
                 _reject("E_HIA_SELFHOST_SOURCE", "installed compiler source differs: " + name)
@@ -256,6 +342,8 @@ class _Selection:
                 or sha256(executable.raw).hexdigest() != value["executable_sha256"]):
             _reject("E_HIA_SELFHOST_EXECUTABLE", "compiler executable differs from the operator-pinned bytes")
         _inspect_executable(executable.raw)
+        if keyword:
+            _keyword_binding(value, executable.raw)
         self.snapshots.append((executable, MAX_EXECUTABLE_BYTES))
         self.value, self.sha256, self.executable = value, expected_sha256, executable.raw
         self.check()
@@ -486,8 +574,7 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
             "compiler_executable_sha256": selection.value["executable_sha256"],
             "compiler_source_sha256": selection.value["source_sha256"],
             "compiler_cold_report_sha256": selection.value["cold_report_sha256"],
-            "compiler_provenance": {key: selection.value[key] for key in (
-                "compiler_sha256", "frontend_sha256", "packer_sha256")},
+            "compiler_provenance": compiler_provenance(selection.value),
             "artifact_sha256": publication["sha256"], "artifact_bytes": publication["bytes"],
             "object_sha256": sha256(data).hexdigest(), "exports": exports,
             "binary_inventory": {name: sorted(values) for name, values in symbols.items()},

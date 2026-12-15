@@ -122,7 +122,12 @@ SOURCE_BUILD_FILES = (
 
 # Additional Core JSON compiler build data, not source-builder repack roles or
 # loadable native-image adapters. Shared compiler/frontend inputs stay above.
-COMPILER_BUILD_FILES = ('examples/hia_bootstrap/core_json_cli_packer.hepta',)
+COMPILER_BUILD_FILES = (
+    'examples/hia_bootstrap/core_json_cli_packer.hepta',
+    'examples/hia_bootstrap/selfhost_keyword_table.hepta',
+    'examples/hia_bootstrap/selfhost_keyword_core.hepta',
+    'examples/hia_bootstrap/selfhost_keyword_bundle_packer.hepta',
+)
 
 # Independent library producer source; no runtime adapter or MCP activation.
 SCALAR_LEAF_BUILD_FILES = ('examples/hia_bootstrap/scalar_leaf_native.hepta',)

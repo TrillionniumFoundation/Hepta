@@ -91,6 +91,7 @@ jobs:
               'tests.test_hia_elf_linker.ElfLinkerSourceTests',
               'tests.test_hia_core_json_cli.CoreJsonCliSourceTests',
               'tests.test_hia_program_selfhost.SelfhostBuildSourceTests',
+              'tests.test_hia_keyword_compiler_producer',
               'tests.test_hia_selfhost_word_io.WordIOSourceTests',
               'tests.test_hia_selfhost_emitter_words.EmitterSourceTests',
               'tests.test_hia_sha256_stream_native.Sha256StreamSourceTests',
@@ -261,6 +262,13 @@ jobs:
           --compiler "$RUNNER_TEMP/hia-cold.cold/qualification.evidence/B3.image.bin"
           --cold-report "$RUNNER_TEMP/hia-cold.json"
           --output "$RUNNER_TEMP/hia-keyword-bundle.json"
+      - name: Qualified keyword compiler producer through native Core JSON and installed API
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_keyword_compiler_producer_native
+        env:
+          HEPTA_HIA_KEYWORD_COMPILER_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_KEYWORD_COMPILER_QUALIFICATION: ${{ runner.temp }}/hia-keyword-bundle.json
+          HEPTA_HIA_KEYWORD_COMPILER_IMAGE: ${{ runner.temp }}/hia-keyword-bundle.evidence/B3-bundle.image.bin
+          HEPTA_HIA_KEYWORD_COMPILER_EVIDENCE: ${{ runner.temp }}/hia-keyword-compiler-producer
       - name: Preserve keyword-module candidate evidence
         if: always()
         uses: actions/upload-artifact@v4
