@@ -32,3 +32,32 @@ The other three original codec controls require normal HIA generation and were n
 5. Rebuild the new normal package/source identity and take that source through its own ordinary prepare, construct/export, cold, installed and runtime consumers. Do not transfer `1c4823` receipts to it.
 
 There is no new performance result and no claim that this closes the previous 180-second cold deadline or the separate installed rc65 result.
+
+## Call-budget and tick scope
+
+Independent source review passed (review blob
+4bd226851d432c819119e2fcae89b2d91c569ec5). Removing a get wrapper also removes
+its call-depth/private-stack charge and changes interpreter tick use. The
+argument/value/load relation is preserved; arbitrary already-depleted budgets
+are not claimed equivalent. The actual 45-function source graph is acyclic
+with longest path 6. A conservative frame-model estimate is 200736 bytes under
+the existing 2048 SSA limit, below the standard 6 MiB budget. This is a source
+model margin, not actual emitted-frame, native-execution or ISA qualification.
+The new HIA output still needs its real admission limits checked. No native
+execution or performance result is added by this review.
+
+## Actual shared-renderer admission
+
+The fixed old and candidate author texts were subsequently passed through the
+real bulk_word_document and render_assembly functions, then complete portable
+Core admission. The old assembly exactly reproduces e1fbdc0ed0fbbfc8cc7faf328194330401ed7467
+(217398 bytes). Candidate assembly is 895de9e95b53e08b479c15256dc1e3844694ae95
+(229271 bytes). Both have 45 functions and 846 blocks. Candidate metrics are
+3779 operations, 4625 including terminators, max SSA high-water 1458, 459 calls
+and 329 word loads, all within the original limits. Actual old metrics are
+3489/4335/1419/762/26 respectively. Sixty-seven fixed original dependency files
+were equal before and after. This closes the real HIA representation/admission
+check; it does not execute the full author entry, native codegen, VM or target.
+Total source observation was 3.117811 seconds, not a runtime benchmark.
+The first observer launch stopped before imports because its relative source-map
+locator was wrong. That locator was corrected; no target run was retried.
