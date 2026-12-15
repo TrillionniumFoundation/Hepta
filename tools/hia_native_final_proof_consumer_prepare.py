@@ -1212,6 +1212,12 @@ def prepare(root=ROOT, *, write=False):
         selected.verify()
 
 
+def prepare_current_composition(root=ROOT, *, write=False):
+    """Explicit registered current1913 entry; absent complete bindings refuse."""
+    from tools import hia_current_composition_ordinary_profile as composition
+    return composition.prepare(root, write=write)
+
+
 def run_borrowed(root=ROOT, *, suite="borrowed"):
     selected = publication_policy_reader(root)
     try:
@@ -1235,9 +1241,16 @@ def main():
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--suite", choices=("borrowed",))
+    parser.add_argument("--native-source-profile",
+                        choices=("native-current-composition-1913-v1",))
     args = parser.parse_args()
     require(not (args.write and args.suite), "historical controls never write current sources")
-    result = run_borrowed(args.root, suite=args.suite) if args.suite else prepare(args.root, write=args.write)
+    require(not (args.native_source_profile and args.suite),
+            "current composition selection cannot run a historical suite")
+    if args.native_source_profile:
+        result = prepare_current_composition(args.root, write=args.write)
+    else:
+        result = run_borrowed(args.root, suite=args.suite) if args.suite else prepare(args.root, write=args.write)
     print(json.dumps(result, sort_keys=True), flush=True)
 
 

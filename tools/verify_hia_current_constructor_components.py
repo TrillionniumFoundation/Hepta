@@ -152,7 +152,8 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", required=True)
-    parser.add_argument("--native-input-profile", choices=binding.NATIVE_INPUT_PROFILES,
+    parser.add_argument("--native-input-profile", choices=(*binding.NATIVE_INPUT_PROFILES,
+                        "current-composition-1913-post-release-and-publication-v1"),
                         default=binding.NATIVE_INPUT_PROFILE)
     parser.add_argument("--compiler", type=Path, required=True)
     parser.add_argument("--source-builder", type=Path, required=True)
@@ -162,7 +163,11 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
-    run(args)
+    if args.native_input_profile == "current-composition-1913-post-release-and-publication-v1":
+        from tools import hia_current_composition_ordinary_profile as composition
+        composition.component(args)
+    else:
+        run(args)
 
 
 if __name__ == "__main__":

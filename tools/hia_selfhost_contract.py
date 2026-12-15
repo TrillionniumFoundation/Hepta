@@ -1014,6 +1014,10 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 )
 
 SOURCE_FILES = (
+    # Explicit current1913 ordinary interface; execution remains unbound.
+    "docs/HIA_CURRENT_COMPOSITION_ORDINARY_V1.json",
+    "tests/test_hia_current_composition_ordinary_profile.py",
+    "tools/hia_current_composition_ordinary_profile.py",
     # BEGIN HIA_NATIVE_AUDIT_DEVELOPMENT_SUPPORT_44DE
     '.github/workflows/hia-native-mainline-audit-controls.yml',
     '.github/workflows/hia-proof-consumer-source.yml',
