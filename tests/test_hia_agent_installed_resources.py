@@ -125,7 +125,12 @@ class AgentInstalledResourceSourceTests(unittest.TestCase):
             'examples/hia_bootstrap/selfhost.hepta',
             'examples/hia_bootstrap/source_build_packer.hepta',
         ))
-        self.assertEqual(COMPILER_BUILD_FILES,('examples/hia_bootstrap/core_json_cli_packer.hepta',))
+        self.assertEqual(COMPILER_BUILD_FILES,(
+            'examples/hia_bootstrap/core_json_cli_packer.hepta',
+            'examples/hia_bootstrap/selfhost_keyword_table.hepta',
+            'examples/hia_bootstrap/selfhost_keyword_core.hepta',
+            'examples/hia_bootstrap/selfhost_keyword_bundle_packer.hepta',
+        ))
         self.assertEqual(SCALAR_LEAF_BUILD_FILES,('examples/hia_bootstrap/scalar_leaf_native.hepta',))
         self.assertTrue(set(SCALAR_LEAF_BUILD_FILES).isdisjoint((*NATIVE_SOURCE_FILES,*SOURCE_BUILD_FILES,*COMPILER_BUILD_FILES)))
         self.assertTrue(set(COMPILER_BUILD_FILES).isdisjoint(
