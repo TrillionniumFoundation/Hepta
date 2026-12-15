@@ -24,7 +24,10 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from hepta.hia_agent_macro_policy import (ARMS, COMPARISON_SCHEMA, PHASES,
-    STATE_SCHEMA, advise_macro, advise_ordinary, ordinary_plan_selection, assess_macro_comparison, digest, ledger_totals, wire)
+    STATE_SCHEMA, _recheck_advice_budget, _state, advise_macro, advise_ordinary, ordinary_plan_selection,
+    assess_macro_comparison, digest, ledger_totals, wire)
+from hepta.hia_ndu_optimizer import ns_to_ms_q32
+from hepta.hia_ndu_scalar_selection import resolve_scalar_selection
 from tools.hia_agent_native_qualification import (Session, ToolClient,
     add_program, exhaustive_u8_workload)
 
@@ -278,6 +281,100 @@ def _decision(state, strategy, bridge):
 
     return {"selected_id": selected, "advice": None, "status": "ADVISORY",
             "selection_basis": CONTROL_DESCRIPTIONS[strategy]}
+
+
+def _validate_ordinary_advice(state, ordinary, selected_id, outer_wall_ns):
+    """Replay the observations actually retained by this ordinary controller."""
+    _require(ordinary["state_sha256"] == digest(state)
+        and type(ordinary["controller_wall_ns"]) is int
+        and type(ordinary["decision_elapsed_ns"]) is int
+        and 0 <= ordinary["decision_elapsed_ns"] <= ordinary["controller_wall_ns"] <= outer_wall_ns,
+        "ordinary control must bind its original state and charged interval")
+    expected = ordinary_plan_selection(state, elapsed_ns=ordinary["decision_elapsed_ns"])
+    if "final_budget_check" in ordinary:
+        _recheck_advice_budget(state, ledger_totals(state["ledger"]), expected,
+                              ordinary["controller_wall_ns"])
+        _require("final_budget_check" in expected
+            and wire(ordinary["final_budget_check"]) == wire(expected["final_budget_check"]),
+            "ordinary final allowance does not match its measured interval")
+    # Earlier retained records only observed the ranking instant. Replaying
+    # them does not retroactively establish the new final-allowance guarantee.
+    _require(all(ordinary[key] == value for key, value in expected.items())
+        and selected_id == ordinary["selected_id"]
+        and ordinary["policy"] == "full_budget_argmin"
+        and ordinary["authority"] == "DENY_ALL"
+        and ordinary["execution_authorized"] is False
+        and ordinary["native_ndu_evaluated"] is False,
+        "ordinary control changed the complete-cost or original-budget rule")
+
+
+def _validate_native_advice(state, advice, selected_id, outer_wall_ns):
+    """Replay a retained final allowance after the original native admission.
+
+    The campaign separately checks the executable/build identity. No evaluator
+    runs here, and a historical receipt without the new observation acquires
+    no later timing guarantee merely by being read again.
+    """
+    if "final_budget_check" not in advice:
+        _require(advice.get("reason") != "budget_exhausted_after_controller"
+            and not ("decision_elapsed_ns" in advice and advice.get("status") == "ADVISORY"
+                     and advice.get("selected_id") != "abstain"),
+            "current native continuation advice requires its final allowance observation")
+        return False
+    _require(advice["native_ndu_evaluated"] is True
+        and advice["state_sha256"] == digest(state)
+        and advice["context_sha256"] == state["context_sha256"]
+        and wire(advice["installation"]) == wire(state["installation"])
+        and type(advice.get("decision_elapsed_ns")) is int
+        and type(advice["controller_wall_ns"]) is int
+        and 0 <= advice["decision_elapsed_ns"] <= advice["controller_wall_ns"] <= outer_wall_ns,
+        "native final allowance must bind its state and charged interval")
+    totals = _state(state)
+    remaining = state["budget"]["wall_ns"] - totals["observed_wall_ns"] - advice["decision_elapsed_ns"]
+    tokens = state["budget"]["model_tokens"] - totals["observed_model_tokens"]
+    _require(totals["complete"] and remaining > 0 and tokens >= 0,
+        "native ranking requires a complete original allowance")
+    state_sha = digest(state)
+    rows = [{"id": "abstain", "cost_q32": ns_to_ms_q32(state["stop_remaining_ns"]),
+        "uncertainty_q32": 0, "resource_q32": 0, "hard_violation": False,
+        "support_sha256": state_sha}]
+    for plan in state["plans"]:
+        cost = plan["remaining_cost_ns"] + plan["uncertainty_ns"]
+        rows.append({"id": plan["id"], "cost_q32": ns_to_ms_q32(cost),
+            "uncertainty_q32": ns_to_ms_q32(plan["uncertainty_ns"]),
+            "resource_q32": ns_to_ms_q32(cost),
+            "hard_violation": cost > remaining or plan["model_tokens"] > tokens,
+            "support_sha256": digest({"state": state_sha, "plan": plan})})
+    request = {"schema": "hepta.hia.ndu-request.v1",
+        "objective_sha256": digest({"objective": state["objective_sha256"], "state": state_sha}),
+        "generation": state["generation"], "resource_cap_q32": ns_to_ms_q32(remaining),
+        "candidates": rows}
+    _require(wire(advice["native_request"]) == wire(request),
+        "native ranking request differs from its original state and budget")
+    selection = resolve_scalar_selection(request, advice["native_response"])
+    _require(wire(advice["selection_resolution"]) == wire(selection)
+        and selection["selected_id"] != "abstain",
+        "native final allowance lost its original selected continuation")
+    plan = next(row for row in state["plans"] if row["id"] == selection["selected_id"])
+    expected = {"status": "ADVISORY", "selected_id": plan["id"], "next_action": plan["actions"][0],
+        "reason": "caller_pareto_tie_macro_advice" if selection["caller_tie_policy_applied"] else "native_macro_advice"}
+    _recheck_advice_budget(state, totals, expected, advice["controller_wall_ns"])
+    _require(wire({key: advice[key] for key in expected}) == wire(expected)
+        and selected_id == advice["selected_id"]
+        and advice["authority"] == "DENY_ALL" and advice["execution_authorized"] is False,
+        "native continuation differs from its final measured allowance")
+    receipt = {key: value for key, value in advice.items()
+        if key not in {"ledger_entry", "next_state", "observed_costs", "controller_wall_ns"}}
+    entry = {"id": "controller." + str(len(state["ledger"])), "phase": "controller",
+        "status": "completed", "wall_ns": advice["controller_wall_ns"],
+        "model_tokens": 0, "receipt_sha256": digest(receipt)}
+    next_state = deepcopy(state)
+    next_state["ledger"].append(entry)
+    _require(wire(advice["ledger_entry"]) == wire(entry)
+        and wire(advice["next_state"]) == wire(next_state)
+        and wire(advice["observed_costs"]) == wire(ledger_totals(next_state["ledger"])),
+        "native final allowance must retain every original and controller cost")
+    return True
 
 
 def _native_result_correct(use, task, artifact_sha):
@@ -722,20 +819,10 @@ def verify_campaign(root):
                 _require(events[at]["output"] == detail["decision"], "executed decision differs from original event")
                 ordinary = detail["decision"].get("ordinary_advice")
                 if ordinary is not None:
-                    _require(arm["strategy"] == "ordinary" and not provider_enabled
-                        and ordinary["state_sha256"] == digest(state)
-                        and type(ordinary["controller_wall_ns"]) is int
-                        and type(ordinary["decision_elapsed_ns"]) is int
-                        and 0 <= ordinary["decision_elapsed_ns"] <= ordinary["controller_wall_ns"] <= events[at]["wall_ns"],
-                        "ordinary control must bind its original state and charged interval")
-                    expected = ordinary_plan_selection(state, elapsed_ns=ordinary["decision_elapsed_ns"])
-                    _require(all(ordinary[key] == value for key, value in expected.items())
-                        and detail["decision"]["selected_id"] == ordinary["selected_id"]
-                        and ordinary["policy"] == "full_budget_argmin"
-                        and ordinary["authority"] == "DENY_ALL"
-                        and ordinary["execution_authorized"] is False
-                        and ordinary["native_ndu_evaluated"] is False,
-                        "ordinary control changed the complete-cost or original-budget rule")
+                    _require(arm["strategy"] == "ordinary" and not provider_enabled,
+                        "ordinary control requires its original campaign arm")
+                    _validate_ordinary_advice(state, ordinary, detail["decision"]["selected_id"],
+                                              events[at]["wall_ns"])
                 if provider_enabled:
                     receipt = result["provider_receipt"]
                     _require(receipt is not None and receipt["status"] == "completed", "decision lacks original complete provider")
@@ -761,17 +848,19 @@ def verify_campaign(root):
                          "native advice differs from executed decision")
                 _require(advice["authority"] == "DENY_ALL" and advice["execution_authorized"] is False,
                          "advice cannot grant execution authority")
+                state = obj(result["detail"]["state_sha256"])
+                _require(advice["state_sha256"] == digest(state), "advice state binding mismatch")
                 if advice["native_ndu_evaluated"]:
                     request, response = advice["native_request"], advice["native_response"]
                     _require(response["request_sha256"] == digest(request)
                         and response["objective_sha256"] == request["objective_sha256"]
                         and response["authority"] == "ADVISORY_ONLY", "native receipt request binding mismatch")
-                    state = obj(result["detail"]["state_sha256"])
-                    _require(advice["state_sha256"] == digest(state), "advice state binding mismatch")
                     _require(native_bridge is not None and advice["native_identity"] is not None
                         and all(advice["native_identity"][key] == native_bridge[key] for key in native_bridge),
                         "native executable/build identity differs from retained originals")
                     native_count += 1
+                _validate_native_advice(state, advice, detail["decision"]["selected_id"],
+                                        events[at]["wall_ns"])
             if row["correct"]:
                 use = result["detail"]["native_use"]
                 task = obj(row["input_sha256"])

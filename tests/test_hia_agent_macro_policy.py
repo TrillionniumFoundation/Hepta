@@ -240,6 +240,113 @@ class MacroAdviceTests(unittest.TestCase):
             advise_macro(wire(data), bridge={})
         self.assertTrue(rank.call_args.args[1]["candidates"][1]["hard_violation"])
 
+    def test_final_controller_check_withdraws_stale_native_advice_but_keeps_its_evidence(self):
+        from tools.qualify_hia_macro_campaign import _validate_native_advice
+        data = state()
+        data["budget"]["wall_ns"] = 2000
+        data["plans"][0].update(remaining_cost_ns=600, uncertainty_ns=100)
+        # Source-bound native transport is replaced by a deterministic fixture;
+        # this checks only caller budgeting, not native NDU qualification.
+        with patch("hepta.hia_agent_macro_policy.time.perf_counter_ns", side_effect=[0, 100, 100, 200, 301]), patch(
+                "hepta.hia_agent_macro_policy._native_rank", side_effect=fixture_rank) as rank:
+            result = advise_macro(wire(data), bridge={})
+        self.assertEqual(rank.call_count, 1)
+        self.assertEqual(result["selected_id"], "abstain")
+        self.assertEqual(result["next_action"], "stop")
+        self.assertEqual(result["reason"], "budget_exhausted_after_controller")
+        self.assertEqual(result["selection_resolution"]["selected_id"], "measure")
+        self.assertEqual(result["native_response"]["advisory_recommendation"], "measure")
+        self.assertTrue(result["native_ndu_evaluated"])
+        self.assertIsNotNone(result["native_identity"])
+        self.assertFalse(result["final_budget_check"]["feasible"])
+        self.assertEqual(result["final_budget_check"]["remaining_wall_ns"], 699)
+        self.assertEqual(result["controller_wall_ns"], 301)
+        self.assertEqual(result["observed_costs"]["observed_wall_ns"], 1301)
+        self.assertEqual(result["next_state"]["budget"], data["budget"])
+        self.assertFalse(result["execution_authorized"])
+        self.assertFalse(result["net_benefit_established"])
+        before_replay = deepcopy(result)
+        self.assertTrue(_validate_native_advice(data, result, "abstain", 302))
+        self.assertEqual(result, before_replay)
+
+    def test_final_native_advice_boundary_does_not_round_up_or_discard_available_time(self):
+        from tools.qualify_hia_macro_campaign import _validate_native_advice
+        for elapsed, cost, uncertainty, remaining in ((300, 600, 100, 700), (299, 600, 100, 701),
+                                                       (1000, 0, 0, 0), (1001, 0, 0, -1)):
+            data = state()
+            data["budget"]["wall_ns"] = 2000
+            data["plans"][0].update(remaining_cost_ns=cost, uncertainty_ns=uncertainty)
+            with self.subTest(elapsed=elapsed), patch(
+                    "hepta.hia_agent_macro_policy.time.perf_counter_ns", side_effect=[0, 100, 100, 200, elapsed]), patch(
+                    "hepta.hia_agent_macro_policy._native_rank", side_effect=fixture_rank):
+                result = advise_macro(wire(data), bridge={})
+            feasible = cost + uncertainty <= remaining
+            self.assertEqual(result["selected_id"], "measure" if feasible else "abstain")
+            self.assertEqual(result["final_budget_check"]["feasible"], feasible)
+            self.assertEqual(result["final_budget_check"]["remaining_wall_ns"], remaining)
+            self.assertEqual(result["observed_costs"]["observed_wall_ns"], 1000 + elapsed)
+            self.assertTrue(result["native_ndu_evaluated"])
+            self.assertTrue(_validate_native_advice(data, result, result["selected_id"], elapsed + 1))
+
+    def test_native_campaign_replay_preserves_tie_selection_and_failed_attempt_costs(self):
+        from tools.qualify_hia_macro_campaign import _validate_native_advice
+        data = state()
+        data["ledger"].append(entry("failed-search", "search", 25, 0, "failed"))
+        data["budget"]["wall_ns"] = 2025
+        data["plans"][0].update(remaining_cost_ns=600, uncertainty_ns=100)
+        data["plans"].append({**deepcopy(data["plans"][0]), "id": "alpha"})
+        with patch("hepta.hia_agent_macro_policy.time.perf_counter_ns", side_effect=[0, 100, 100, 200, 300]), patch(
+                "hepta.hia_agent_macro_policy._native_rank", side_effect=fixture_rank):
+            result = advise_macro(wire(data), bridge={})
+        self.assertEqual(result["selected_id"], "alpha")
+        self.assertIsNone(result["native_response"]["advisory_recommendation"])
+        self.assertEqual(result["selection_resolution"]["selected_id"], "alpha")
+        self.assertEqual(result["final_budget_check"]["remaining_wall_ns"], 700)
+        self.assertEqual(result["observed_costs"]["observed_wall_ns"], 1325)
+        self.assertEqual(result["observed_costs"]["failed_attempt_wall_ns"], 25)
+        self.assertEqual(result["observed_costs"]["observed_model_tokens"], 100)
+        self.assertTrue(_validate_native_advice(data, result, "alpha", 301))
+
+    def test_native_campaign_does_not_invent_a_final_observation_for_legacy_advice(self):
+        from tools.qualify_hia_macro_campaign import _validate_native_advice
+        data = state()
+        with patch("hepta.hia_agent_macro_policy.time.perf_counter_ns", side_effect=[0, 100, 100, 200, 300]), patch(
+                "hepta.hia_agent_macro_policy._native_rank", side_effect=fixture_rank):
+            legacy = advise_macro(wire(data), bridge={})
+        # Model the original successful format, which did not retain either
+        # timing field. This is a compatibility fixture, not a native receipt.
+        legacy.pop("decision_elapsed_ns")
+        legacy.pop("final_budget_check")
+        receipt = {key: value for key, value in legacy.items()
+            if key not in {"ledger_entry", "next_state", "observed_costs", "controller_wall_ns"}}
+        legacy["ledger_entry"]["receipt_sha256"] = digest(receipt)
+        legacy["next_state"]["ledger"][-1] = deepcopy(legacy["ledger_entry"])
+        before = deepcopy(legacy)
+        self.assertFalse(_validate_native_advice(data, legacy, "measure", 301))
+        self.assertEqual(legacy, before)
+
+    def test_native_campaign_preserves_current_abstention_paths_without_inventing_final_checks(self):
+        from tools.qualify_hia_macro_campaign import _validate_native_advice
+        for mode in ("empty", "stop_guard", "after_native"):
+            data = state()
+            data["budget"]["wall_ns"] = 2000
+            data["plans"][0].update(remaining_cost_ns=600, uncertainty_ns=100)
+            if mode == "empty":
+                data["plans"] = []
+            elif mode == "stop_guard":
+                data["plans"][0].update(remaining_cost_ns=data["stop_remaining_ns"], uncertainty_ns=0)
+            ticks = ([0, 100, 100, 1001, 1100] if mode == "after_native" else
+                     [0, 100, 100, 300] if mode == "empty" else [0, 100, 300])
+            with self.subTest(mode=mode), patch(
+                    "hepta.hia_agent_macro_policy.time.perf_counter_ns", side_effect=ticks), patch(
+                    "hepta.hia_agent_macro_policy._native_rank", side_effect=fixture_rank):
+                result = advise_macro(wire(data), bridge={}, skip_dominated_native=mode == "stop_guard")
+            self.assertEqual(result["selected_id"], "abstain")
+            self.assertIn("decision_elapsed_ns", result)
+            self.assertNotIn("final_budget_check", result)
+            self.assertFalse(_validate_native_advice(data, result, "abstain", ticks[-1] + 1))
+            self.assertEqual(result["observed_costs"]["observed_wall_ns"], 1000 + ticks[-1])
+
     def test_mutable_duplicate_and_nonfinite_inputs_rejected(self):
         for raw in (state(), b'{"schema":1,"schema":2}', b'{"a":NaN}', b'[' * 40 + b']' * 40):
             with self.subTest(raw=str(raw)[:40]), self.assertRaises(MacroPolicyRejected):

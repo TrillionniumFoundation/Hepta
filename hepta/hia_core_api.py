@@ -22,6 +22,105 @@ _BUILD_TARGET_BY_BACKEND = {
 }
 
 
+def build_profiles():
+    """Describe actual public build selections without compiling or selecting one.
+
+    The backend keys are accepted by both ``build_core`` and ``hia build``.
+    Target, grammar and finite scalar limits come from the existing producers.
+    Each call returns detached JSON data. These are implementation descriptors,
+    not Core admission, compiler selection, proof or device-execution receipts.
+    """
+    from . import hia_program_native as native
+    from . import hia_program_selfhost as selfhost
+    from . import hia_program_aarch64_direct as aarch64
+    from .hia_arm64_scalar import macos_arm64_scalar_object_profile
+    from .hia_android_arm64_scalar import android_arm64_scalar_object_profile
+    from .hia_agent_assembly import CORE_SCHEMAS as ASSEMBLY_SCHEMAS, WIRE_HEADER
+    from .hia_schema import COMPOSITE_SCHEMAS, SCHEMA_V8
+
+    profiles = {
+        "native": {
+            "profile": native.PROFILE, "target": native.TARGET,
+            "isa": "x86-64", "format": "ELF64", "producer": "hosted-python",
+            "core_schemas": sorted(native.CORE_SCHEMAS),
+            "composite_schemas": sorted(COMPOSITE_SCHEMAS),
+            "opcodes": sorted(native.SUPPORTED_OPCODES),
+            "permitted_imports": sorted(native.IMPORTS),
+            "kinds": ["object", "shared"], "self_hosted_compiler": False,
+            "native_helper_selection": "explicit existing operator selection",
+            "external_linker_kinds": ["shared"],
+            "shared_link_host": "Linux x86-64 LP64",
+            "max_text_bytes": native.MAX_TEXT_BYTES,
+            "max_artifact_bytes": native.MAX_ARTIFACT_BYTES,
+        },
+        "selfhost": {
+            "profile": selfhost.PROFILE, "target": selfhost.TARGET,
+            "isa": "x86-64", "format": "ELF64", "producer": "hia-native",
+            "core_schemas": [SCHEMA_V8], "composite_schemas": [],
+            "kinds": ["object"], "self_hosted_compiler": True,
+            "compiler_host": "Linux x86-64 LP64",
+            "input_scope": "bounded primitive Core v8 with scalar exports",
+            "support_contract": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+            "max_source_bytes": selfhost.MAX_SOURCE_BYTES,
+            "max_core_wire_bytes": selfhost.MAX_INPUT_BYTES,
+            "max_artifact_bytes": selfhost.MAX_OBJECT_BYTES,
+            "external_linker_kinds": [],
+            "permitted_imports": sorted(selfhost.IMPORTS),
+            "required_api_options": ["manifest", "manifest_sha256"],
+            "required_cli_options": ["--selfhost-manifest", "--selfhost-manifest-sha256"],
+        },
+        "aarch64-direct": {
+            "profile": aarch64.PROFILE, "target": aarch64.TARGET,
+            "isa": "AArch64", "format": "ELF64", "producer": "hosted-python",
+            "core_schemas": sorted(aarch64.CORE_SCHEMAS), "composite_schemas": [],
+            "opcodes": sorted(aarch64.SUPPORTED_OPCODES),
+            "permitted_imports": sorted(aarch64.IMPORTS),
+            "kinds": ["object"], "self_hosted_compiler": False,
+            "native_helper_selection": "rejected", "external_linker_kinds": [],
+            "max_text_bytes": aarch64.MAX_TEXT_BYTES,
+            "max_artifact_bytes": aarch64.MAX_ARTIFACT_BYTES,
+        },
+    }
+    for backend, producer in (
+            ("macos-arm64-scalar-object-hosted", macos_arm64_scalar_object_profile),
+            ("android-arm64-scalar-object-hosted", android_arm64_scalar_object_profile)):
+        declared = producer()
+        profiles[backend] = {
+            key: declared[key] for key in (
+                "profile", "target", "format", "producer", "core_schemas", "scalar_types",
+                "opcodes", "functions", "blocks", "results", "effects",
+                "max_parameters", "max_operations")
+        }
+        profiles[backend].update({
+            "isa": "AArch64", "composite_schemas": [], "kinds": ["object"],
+            "self_hosted_compiler": False, "native_helper_selection": "rejected",
+            "external_linker_kinds": [],
+            "permitted_imports": [],
+        })
+    for backend in BUILD_BACKENDS:
+        row = profiles[backend]
+        # A stale metadata mapping must never silently advertise another target.
+        if row["target"] != _BUILD_TARGET_BY_BACKEND[backend]:
+            raise RuntimeError("build target descriptor differs from dispatch: " + backend)
+        row.update({
+            "backend": backend, "api_entry": "hepta.hia_core_api.build_core",
+            "assembly_header": WIRE_HEADER,
+            "assembly_core_schemas": sorted(set(row["core_schemas"]) & ASSEMBLY_SCHEMAS),
+            "cli_arguments": ["--backend", backend, "--target", row["target"],
+                              "--kind", "object"],
+            "cli_kinds": ["object"], "default_kind": "object",
+            "default_selected": backend == "native", "target_selects_backend": False,
+            "hosted_admission_and_publication": True,
+            "direct_machine_code": True, "llvm_codegen_used": False,
+            "external_assembler_used": False, "fallback_used": False,
+            "whole_language_self_hosted": False, "native_execution_qualified": False,
+            "backend_refinement_proved": False, "whole_native_delivery_qualified": False,
+        })
+        row.setdefault("required_api_options", [])
+        row.setdefault("required_cli_options", [])
+    return profiles
+
+
 def execute_core(program, function, arguments, **limits):
     from .hia_program_runtime import execute_program
     return execute_program(verify_core(program), function, arguments, **limits)

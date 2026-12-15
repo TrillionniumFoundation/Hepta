@@ -43,6 +43,8 @@ ARTIFACT_OBLIGATIONS = (
     ("core_to_final_image_return_abort_and_caller_bytes", "unsat"),
 )
 PINNED_Z3_VERSION = "4.15.4"
+_SELECTED_CERTIFICATE_CORE_SHA256 = "dc4bd02b9ef128369c341128ccf151e2e844ca5a1d4addc9024b605cdc4ff340"
+_SELECTED_CERTIFICATE_OBLIGATION = "selected_register_certificate_to_final_image"
 WIDTHS = {"u8": 8, "u32": 32, "u64": 64, "usize": 64, "bool": 1}
 WIDTHS_V2 = {"u8": 8, "u16": 16, "u32": 32, "u64": 64, "usize": 64, "bool": 1}
 LOANS = {"readbuf", "mutbuf"}
@@ -403,9 +405,49 @@ def validate_safe_core_image(document, image, final_bytes, *, timeout_ms=15000, 
     return report
 
 
+def _selected_register_reference(theory, certificate):
+    """Interpret only immutable literal/add/sub register rows; no Lean parsing."""
+    require(type(certificate) is tuple and len(certificate) == 2,
+            "selected register certificate shape differs")
+    rows, result = certificate
+    require(type(rows) is tuple and len(rows) == 4 and len(theory.words) == 2
+            and theory.loan is None, "selected register certificate extent differs")
+    registers = [theory.normalized(word, "u32") for word in theory.words]
+    for row in rows:
+        theory.check_time()
+        require(type(row) is tuple and len(row) in (2, 3) and type(row[0]) is str,
+                "selected register operation shape differs")
+        if row[0] == "literal":
+            require(len(row) == 2 and type(row[1]) is int and 0 <= row[1] < 2**32,
+                    "selected register literal differs")
+            value = theory.bv(row[1])
+        else:
+            require(row[0] in {"add", "sub"} and len(row) == 3
+                    and all(type(slot) is int and 0 <= slot < len(registers) for slot in row[1:]),
+                    "selected register operand is not already available")
+            left, right = (registers[slot] for slot in row[1:])
+            value = left + right if row[0] == "add" else left - right
+        registers.append(theory.normalized(value, "u32"))
+    require(type(result) is int and 0 <= result < len(registers),
+            "selected register result differs")
+    theory.check_time()
+    return registers[result]
+
+
 def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                                 foreign_buffer_exports=(), timeout_ms=15000, query_directory=None,
                                 profile_version=1, artifact_layout=None, scalar_instruction_profile=None):
+    """Keep the original public profile and five-obligation contract unchanged."""
+    return _validate_safe_core_artifact(
+        document, object_bytes, final_bytes, foreign_buffer_exports=foreign_buffer_exports,
+        timeout_ms=timeout_ms, query_directory=query_directory, profile_version=profile_version,
+        artifact_layout=artifact_layout, scalar_instruction_profile=scalar_instruction_profile)
+
+
+def _validate_safe_core_artifact(document, object_bytes, final_bytes, *,
+                                 foreign_buffer_exports=(), timeout_ms=15000, query_directory=None,
+                                 profile_version=1, artifact_layout=None, scalar_instruction_profile=None,
+                                 _selected_certificate=None, _deadline=None):
     """Independently check exact object/final ELF bytes, without importing an emitter.
 
     Object text, symbols, relocations and loader state are decoded from the supplied
@@ -424,10 +466,24 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
             "unknown scalar instruction policy")
     require(scalar_instruction_profile is None or artifact_layout == LEAF_LAYOUT,
             "a scalar instruction policy requires the explicit leaf layout")
+    require((_selected_certificate is None and _deadline is None)
+            or (_selected_certificate is not None and type(_deadline) is float
+                and time.monotonic() < _deadline <= time.monotonic() + timeout_ms / 1000),
+            "selected validation must retain its original absolute deadline")
     checked = verify_program(document)
     _, artifact_profile, widths = _profile_configuration(profile_version)
     fn, blocks = _profile(checked, foreign_buffer_exports=foreign_buffer_exports,
                          profile_version=profile_version)
+    if _selected_certificate is not None:
+        require(checked.input_sha256 == checked.sha256 == _SELECTED_CERTIFICATE_CORE_SHA256
+                and profile_version == 1 and artifact_layout is None
+                and scalar_instruction_profile is None and foreign_buffer_exports == ()
+                and checked.as_dict()["schema"] == "hepta.hia.program.v6"
+                and fn["name"] == "add_with_cancelled_bias"
+                and [param["type"] for param in fn["params"]] == ["u32", "u32"]
+                and fn["returns"] == ["u32"] and fn["effects"] == []
+                and len(blocks) == 1 and len(blocks[fn["entry"]]["ops"]) == 4,
+                "selected bridge requires the fixed original v6 four-operation input")
     leaf = artifact_layout == LEAF_LAYOUT
     selfhost_scalar = artifact_layout == SELFHOST_SCALAR_LAYOUT
     if leaf or selfhost_scalar:
@@ -455,6 +511,9 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
         retained = Path(query_directory).absolute()
         retained.mkdir(parents=False, exist_ok=False)
     t = _Theory(z, timeout_ms, widths=widths)
+    if _selected_certificate is not None:
+        t.deadline = min(t.deadline, _deadline)
+        t.check_time()
     t.arguments(fn)
     extent = None if not foreign_buffer_exports else foreign_buffer_exports[0][1]
     reference = t.reference(fn, blocks, extent)
@@ -485,6 +544,12 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
     ]
     require(tuple((name, expected) for name, _, expected in obligations) == ARTIFACT_OBLIGATIONS,
             "the declared and executed obligation inventories differ")
+    if _selected_certificate is not None:
+        certificate_result = _selected_register_reference(t, _selected_certificate)
+        certificate_sha256 = sha256(json.dumps(
+            _selected_certificate, separators=(",", ":"), allow_nan=False).encode("ascii")).hexdigest()
+        obligations.append((_SELECTED_CERTIFICATE_OBLIGATION,
+                            z.Or(ma, mv != certificate_result), "unsat"))
     reports = []
 
     def report(status, *, complete):
@@ -513,7 +578,7 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
         checker = {"name": "hepta.hia_safe_core.validate_safe_core_artifact",
                    "source_identity": checker_identity, "solver": solver_identity,
                    "producer_reemission_used": False}
-        return {"schema": SCHEMA, "profile": artifact_profile, "ok": status == "smt_validated",
+        result = {"schema": SCHEMA, "profile": artifact_profile, "ok": status == "smt_validated",
                 "status": status, "complete": complete,
                 "artifact_input_profile": artifact_profile,
                 "validation_mode": "independent_supplied_bytes", "subject": subject,
@@ -526,9 +591,21 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
                 "model_counts": {"decoded_instructions": len(machine.code), "symbolic_machine_steps": machine.steps,
                                  "machine_terminal_paths": len(observed), "core_terminal_paths": len(reference),
                                  "maximum_observed_stack_bytes": -machine.minimum_stack_offset},
-                "obligations": list(reports), "claims": claims,
+                "obligations": list(reports[:len(ARTIFACT_OBLIGATIONS)]), "claims": claims,
                 "assumptions": assumptions, "limits": dict(LIMITS),
                 "elapsed_seconds": time.monotonic() - t.started}
+        if _selected_certificate is not None:
+            bridge_rows = reports[len(ARTIFACT_OBLIGATIONS):]
+            result["selected_register_certificate"] = {
+                "schema": "hepta.hia.selected-register-final-image-query.v1",
+                "input_sha256": checked.input_sha256, "core_sha256": checked.sha256,
+                "instruction_count": 4, "result_register": _selected_certificate[1],
+                "register_certificate_sha256": certificate_sha256,
+                "obligation": None if not bridge_rows else dict(bridge_rows[0]),
+                "complete": complete, "machine_model_equivalence_established": complete,
+                "lean_kernel_result_consumed": False, "isa_refinement_proved": False,
+                "execution_authority": False}
+        return result
 
     def check_deadline():
         try:
@@ -537,13 +614,19 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
             raise SafeCoreRejected("validation deadline expired; no completed proof",
                                    validation=report("unknown", complete=False)) from exc
 
+    selected_query_bytes = 0
     for index, (name, violation, expected) in enumerate(obligations):
         check_deadline()
         solver = z.Solver(ctx=t.ctx)
-        solver.set(timeout=max(1, int((t.deadline - time.monotonic()) * 1000)))
+        solver_timeout_ms = max(1, int((t.deadline - time.monotonic()) * 1000))
+        solver.set(timeout=solver_timeout_ms)
         solver.add(*assumptions, violation)
         query_bytes = (solver.sexpr() + "\n(check-sat)\n").encode()
         require(len(query_bytes) <= 16 * 1024 * 1024, "SMT query byte budget exceeded")
+        if _selected_certificate is not None:
+            selected_query_bytes += len(query_bytes)
+            require(selected_query_bytes <= len(ARTIFACT_OBLIGATIONS) * 16 * 1024 * 1024,
+                    "selected total queries exceed the original five-query upper bound")
         query_hash = sha256(query_bytes).hexdigest()
         filename = f"{index:02d}-{name}.smt2"
         if retained is not None:
@@ -553,6 +636,9 @@ def validate_safe_core_artifact(document, object_bytes, final_bytes, *,
         result = str(solver.check())
         reports.append({"name": name, "result": result, "expected": expected,
                         "query_sha256": query_hash, "elapsed_seconds": time.monotonic() - started})
+        if _selected_certificate is not None:
+            reports[-1]["solver_timeout_ms"] = solver_timeout_ms
+            reports[-1]["solver_reason_unknown"] = solver.reason_unknown() if result == "unknown" else None
         if retained is not None:
             reports[-1]["query_file"] = filename
             (retained / (filename + ".result.json")).write_text(json.dumps(reports[-1], indent=2) + "\n")

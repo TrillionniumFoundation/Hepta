@@ -39,11 +39,14 @@ jobs:
       - name: Explicit v8 leaf projection with original-input counterexample replay
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_v8_leaf_translation.V8LeafSmtTests
       - name: Verify exact final machine bytes and fail-closed proof controls
+        env:
+          HIA_SELECTED_MACHINE_EVIDENCE: ${{ runner.temp }}/hia-selected-machine-validation
         run: >-
           python -B tools/run_hia_unittest_gate.py
           tests.test_hia_formal_inventory
           tests.test_hia_safe_core
           tests.test_hia_safe_core_artifact
+          tests.test_hia_selected_machine_validation.SelectedMachineBridgeSmtTests
           tests.test_hia_proof_source_inventory
           tests.test_hia_safe_core_loader_contract
           tests.test_hia_safe_core_unsigned_casts
@@ -84,6 +87,7 @@ jobs:
           path: |
             ${{ runner.temp }}/hia-formal-inventory/
             ${{ runner.temp }}/hia-selected_formal/
+            ${{ runner.temp }}/hia-selected-machine-validation/
             ${{ runner.temp }}/hia-register_safety/
             ${{ runner.temp }}/hia-initialization_prefix/
             ${{ runner.temp }}/hia-proof-checker/installation.json

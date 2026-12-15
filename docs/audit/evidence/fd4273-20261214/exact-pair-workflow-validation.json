@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "scope": "static orchestration review only; GitHub Actions not run",
+  "source_workflow": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "commit": "70ff5927b1605cef632ea5c15c2bd6847a2d4886",
+    "path": ".github/workflows/hia-audited-candidate-integration.yml",
+    "sha256": "ed74e867ef491fa234c81db161eb7516c31db058d061273ce92f4b3f18cc35e1"
+  },
+  "candidate_workflow": {
+    "path": "audit-evidence/hia-runtime-exact-pair.yml",
+    "sha256": "fbbb232be488a1c5934fce52fc4ec464075fc66a8d6cd83963903457a253b736"
+  },
+  "steps": 17,
+  "unchanged_steps": [
+    "Checkout the frozen Hepta candidate",
+    "Restore original reviewed catalog checker source",
+    "Install qualification Python",
+    "Install native prerequisites and real OpenSSH",
+    "Reject foreign cold sources and cached or hidden import substitutions",
+    "Install pinned Runtime toolchain",
+    "Build the exact Runtime candidate",
+    "Original source-only cold replay with unchanged 180-second budget",
+    "Language qualification from the same Hepta source",
+    "Original Typed installed pipeline controls from the same cold",
+    "Original Typed Agent and installed worker controls from the same cold",
+    "Bind the original successful Agent fixture manifests for Typed MCP"
+  ],
+  "steps_with_only_reviewed_orchestration_changes": [
+    "Checkout exact Runtime candidate",
+    "Preserve candidate source identities",
+    "Real stdio MCP, SSH worker, native image and consumer lifecycle",
+    "Preserve original stage outcomes",
+    "Retain raw qualification reports, source exports and MCP records"
+  ],
+  "shell_blocks_syntax_checked": 13,
+  "python_heredocs_ast_checked": 2,
+  "all_stage_conditions_action_pins_auth_timeouts_preserved": true,
+  "all_original_gate_commands_preserved": true,
+  "all_runtime_source_references_use_fixed_runtime_sha": true,
+  "source_repositories_modified": false,
+  "workflow_published_or_dispatched": false,
+  "independent_static_review": {
+    "reviewer": "/root/verification_audit",
+    "scope": "read-only full unified diff review against runtime70ff original workflow",
+    "definite_logic_issues_found": false,
+    "execution_qualification": false
+  }
+}

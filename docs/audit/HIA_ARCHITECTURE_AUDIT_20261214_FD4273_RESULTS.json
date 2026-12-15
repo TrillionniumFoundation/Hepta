@@ -1,0 +1,666 @@
+{
+  "schema": "hepta.audit.architecture-results.v1",
+  "audit_date": "2026-12-14",
+  "timezone": "America/New_York",
+  "updated_at_utc": "2026-12-15 04:48:29 UTC",
+  "status": "SCOPED_IMPLEMENTATION_AND_EXACT_SOURCE_PAIR_QUALIFIED_PRODUCT_BLOCKERS_OPEN",
+  "subjects": {
+    "baseline_hepta": {
+      "commit": "167e21a84ee86a46d62b0c9ec600eb25cfb42e14",
+      "tree": "7d5482be3f88d3e6d92f9a803940d1022ff9b937",
+      "tracked_files": 3339,
+      "hia_sources": 202,
+      "production_python_modules": 241
+    },
+    "runtime": {
+      "commit": "70ff5927b1605cef632ea5c15c2bd6847a2d4886",
+      "tree": "4b1f8793faf5daca5f786f6c40ea04c86e903064",
+      "tracked_files": 9750
+    },
+    "repair": {
+      "commit": "f9d700967b7e2fdfe20e27c9a84b4d13892f623d",
+      "tree": "b8c630898aeee00372450b132e963ef8bf6bb450",
+      "pull_request": 1309,
+      "branch": "audit/hia-architecture-fd4273-20261214",
+      "tracked_files": 3340,
+      "source_contract_members": 1142
+    },
+    "pair_orchestrator": {
+      "commit": "162231c1dda26c5dddf2c0e52f658c06494f83d4",
+      "tree": "b759863a40c6546bd34c95b2c54c36edee041054",
+      "branch": "audit/hia-runtime-pair-f9d700-70ff592",
+      "hepta_source": "f9d700967b7e2fdfe20e27c9a84b4d13892f623d",
+      "runtime_source": "70ff5927b1605cef632ea5c15c2bd6847a2d4886",
+      "workflow": "hia-runtime-exact-pair.yml",
+      "run": 49455054684
+    }
+  },
+  "completed_fixes": [
+    {
+      "id": "public-build-discovery",
+      "description": "Five actual backend descriptors, explicit targets/pins/kinds/schema and route-to-selector mapping."
+    },
+    {
+      "id": "assembly-cli-intake",
+      "description": "One explicit grammar selection for reference and native-control effects; original byte parsing and Unicode header separators retained."
+    },
+    {
+      "id": "final-macro-budget",
+      "description": "Withdraw original continuation if final observed controller cost makes it infeasible; retain sunk costs."
+    },
+    {
+      "id": "macro-campaign-replay",
+      "description": "Recompute scoped ordinary/native final observations and bind native request/selection/ledger/receipt/next_state; no retrospective upgrade of legacy records."
+    },
+    {
+      "id": "ci-and-source-contract",
+      "description": "Add original controls to existing CI and bind four additional source members without changing qualification bounds."
+    }
+  ],
+  "local_regressions": [
+    {
+      "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_macro_policy tests.test_hia_macro_strong_control tests.test_hia_macro_campaign",
+      "tests": 85,
+      "skips": 0,
+      "seconds": 1.928,
+      "status": "PASS",
+      "source": "repair"
+    },
+    {
+      "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_build_profiles tests.test_hia_agent_entry tests.test_hia_arm64_scalar tests.test_hia_android_arm64_scalar tests.test_hia_aarch64_main",
+      "tests": 47,
+      "skips": 0,
+      "seconds": 10.467,
+      "status": "PASS",
+      "source": "repair"
+    },
+    {
+      "command": "python -B tools/check_hia_core_only.py",
+      "status": "PASS",
+      "source": "repair",
+      "hia_source_files": 202,
+      "package_python_files": 241,
+      "python_source_files": 1326,
+      "whole_native_delivery_qualified": false
+    },
+    {
+      "command": "python -B tools/generate_hia_selfhost_contract.py --check",
+      "status": "PASS",
+      "source_contract_members": 1142
+    },
+    {
+      "scope": "Real HIA native CLI-control development observations with hosted producer effects",
+      "python": "3.12.14",
+      "tests": 3,
+      "seconds": 5.949,
+      "status": "PASS",
+      "public_selected_native_arm_rejection_test": {
+        "tests": 1,
+        "seconds": 0.223,
+        "status": "PASS"
+      },
+      "not_full_cold_or_arm_execution": true
+    }
+  ],
+  "baseline_proofs": {
+    "source": "167e21a84ee86a46d62b0c9ec600eb25cfb42e14",
+    "lean_version": "4.19.0",
+    "lean_abstract_models": 7,
+    "lean_theorem_declarations": 114,
+    "register_qualification_theorem_checks": 14,
+    "register_checks_overlap_inventory": true,
+    "z3_distribution": "4.15.4.0",
+    "z3_engine": "4.15.4",
+    "selected_unittests": 18,
+    "selected_unittest_skips": 0,
+    "arm_object_reports": 22,
+    "arm_reports_are_within_selected_tests": true,
+    "historical_artifact_reemissions": 6,
+    "historical_artifact_new_timings": 0,
+    "original_manifest_members_verified": 305,
+    "whole_implementation_refinement_proved": false,
+    "summary": "evidence/fd4273-20261214/verification-summary.json"
+  },
+  "baseline_selfhost": {
+    "source": "167e21a84ee86a46d62b0c9ec600eb25cfb42e14",
+    "b1_equals_b2_equals_b3": true,
+    "b_image_bytes": 677119,
+    "b_image_sha256": "42a041509bf4c692912e24ff21ed8fb2ad8cf6051ab38de39b9f67369193b28d",
+    "m1_differs_m2_equals_m3": true,
+    "modified_fixed_point_differs_baseline": true,
+    "positive_chain_seconds": 13.790837865,
+    "not_full_cold": true
+  },
+  "capacity": {
+    "classic": {
+      "functions": 125,
+      "function_limit": 128,
+      "blocks": 1475,
+      "block_limit": 1536,
+      "operations": 8190,
+      "operation_limit": 8192
+    },
+    "keyword": {
+      "functions": 125,
+      "function_limit": 128,
+      "blocks": 1466,
+      "block_limit": 1536,
+      "operations": 7791,
+      "operation_limit": 8192
+    },
+    "same_block_repeated_integer_consts": {
+      "classic": 0,
+      "keyword": 0,
+      "existing_authoring_constant_cache_and_total_scalar_cse": true
+    },
+    "scan": "evidence/fd4273-20261214/local-const-capacity.json",
+    "keyword_components": {
+      "table": {
+        "functions": 8,
+        "blocks": 13,
+        "operations": 1639
+      },
+      "bundle_packer": {
+        "functions": 10,
+        "blocks": 49,
+        "operations": 760
+      }
+    },
+    "keyword_producer_gap": "Existing initialized bundle is not yet a compiler family of the public Core-JSON v1 manifest path; independent v2 admission/manifest/consumer work is the next source change and is not part of f9 qualification."
+  },
+  "live_discovery": {
+    "contract": "hepta.hia.agent-native.v1",
+    "language": "hepta.hia.program.v8",
+    "status": "implemented_bounded_profiles",
+    "cold_start_learning_or_net_benefit_proved": false,
+    "live_catalog_sha256": "61325aadc2fa6740c84037227c9410f5e299267d908cfbbd0be6b05eedfbfbf8",
+    "both_pinned_repo_catalog_sha256": "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29",
+    "pinned_catalog_bytes": 330970,
+    "hash_convention_verified_raw_bytes": true,
+    "deployment_changed": false,
+    "relative_age_or_semantic_diff_inferred": false
+  },
+  "fresh_agent_trial": {
+    "source": "f9d700967b7e2fdfe20e27c9a84b4d13892f623d",
+    "cli_calls": 12,
+    "cli_failures": 0,
+    "target_objects": 4,
+    "source_function": "u32 f(u32 x) = (17*x + 23) mod 2^32",
+    "no_target_execution": true,
+    "no_shared_linking": true,
+    "scope": "exploratory new-conversation public CLI observation; one extra public first-use methodology document read, so not strict blinded-input compliance; no pretraining isolation claim",
+    "summary": "evidence/fd4273-20261214/fresh-agent-summary.json"
+  },
+  "performance": {
+    "new_timing_performed": false,
+    "retained_source": "c9f3ca809e96df6832f797cce9139e970fd787dc",
+    "retained_date": "2026-12-11",
+    "rounds": 31,
+    "arms": 8,
+    "samples": 248,
+    "workload": "affine u8 indirect call, (3*x+1) mod 256",
+    "leaf_about_ns_per_call": 1.52,
+    "leaf_paired_intervals_cross_one": true,
+    "nonleaf_runtime_ratio_to_controls": [
+      1.86,
+      2.01
+    ],
+    "universal_superiority_established": false,
+    "formal_statistical_equivalence_established": false
+  },
+  "local_cold_attempts": [
+    {
+      "status": "FAIL",
+      "owner_status": "QUALIFICATION_TIMEOUT",
+      "source": "f9d700967b7e2fdfe20e27c9a84b4d13892f623d",
+      "python": "3.14.10",
+      "qualification_seconds": 180,
+      "cleanup_seconds": 3,
+      "wall_seconds": 180.524103957,
+      "outer_checks_passed": 6,
+      "outer_checks_total": 11,
+      "sealed_phases": 8,
+      "total_phases": 38,
+      "cleanup_complete": true,
+      "source_files_unchanged": 3340,
+      "summary": "evidence/fd4273-20261214/cold-initial-summary.json"
+    },
+    {
+      "status": "FAIL",
+      "owner_status": "QUALIFICATION_TIMEOUT",
+      "source": "f9d700967b7e2fdfe20e27c9a84b4d13892f623d",
+      "python": "3.14.10",
+      "qualification_seconds": 180,
+      "cleanup_seconds": 3,
+      "wall_seconds": 180.991107544,
+      "outer_checks_passed": 6,
+      "outer_checks_total": 11,
+      "sealed_phases": 6,
+      "total_phases": 38,
+      "cleanup_complete": true,
+      "source_files_unchanged": 3340,
+      "environment_changes": [
+        "precompiled unchanged CPython stdlib",
+        "output on separate /tmp filesystem",
+        "host load not controlled"
+      ],
+      "summary": "evidence/fd4273-20261214/cold-prepared-summary.json"
+    }
+  ],
+  "historical_runtime_failure": {
+    "run": 49418260662,
+    "artifact": 16822537203,
+    "runtime": "70ff5927b1605cef632ea5c15c2bd6847a2d4886",
+    "hepta": "dafd797f12c3175241d5977166a243db51b2cea7",
+    "status": "FAIL",
+    "native_integration": "HOLD",
+    "cold_wall_seconds": 180.216092873,
+    "sealed_phases": 35,
+    "total_phases": 38,
+    "worker_processes_completed": 36,
+    "generation_receipts_and_images_present": true,
+    "summary": "evidence/fd4273-20261214/runtime-70ff-original-phase-analysis.json"
+  },
+  "ci_runs": [
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "id": 49453459560,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49453459560",
+      "name": "HIA Core-only",
+      "event": "push",
+      "head_sha": "f9d700967b7e2fdfe20e27c9a84b4d13892f623d",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T03:15:08Z",
+      "updated_at": "2026-12-15T04:39:36Z"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "id": 49453605056,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49453605056",
+      "name": "HIA Core-only",
+      "event": "pull_request",
+      "head_sha": "f9d700967b7e2fdfe20e27c9a84b4d13892f623d",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T03:16:10Z",
+      "updated_at": "2026-12-15T04:42:27Z"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "id": 49453459692,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49453459692",
+      "name": "HIA formal and final machine bytes",
+      "event": "push",
+      "head_sha": "f9d700967b7e2fdfe20e27c9a84b4d13892f623d",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T03:15:08Z",
+      "updated_at": "2026-12-15T03:16:42Z"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "id": 49453605031,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49453605031",
+      "name": "HIA formal and final machine bytes",
+      "event": "pull_request",
+      "head_sha": "f9d700967b7e2fdfe20e27c9a84b4d13892f623d",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T03:16:10Z",
+      "updated_at": "2026-12-15T03:17:42Z"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "id": 49453605021,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49453605021",
+      "name": "HIA NDU feedback mechanism gates (research)",
+      "event": "pull_request",
+      "head_sha": "f9d700967b7e2fdfe20e27c9a84b4d13892f623d",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T03:16:10Z",
+      "updated_at": "2026-12-15T03:18:15Z"
+    },
+    {
+      "repository": "TrillionniumFoundation/Hepta",
+      "id": 49453602223,
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49453602223",
+      "name": "PR #1309",
+      "event": "dynamic",
+      "head_sha": "f9d700967b7e2fdfe20e27c9a84b4d13892f623d",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-15T03:16:09Z",
+      "updated_at": "2026-12-15T03:19:08Z"
+    }
+  ],
+  "pair_ci": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "id": 49455054684,
+    "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49455054684",
+    "status": "completed",
+    "conclusion": "success",
+    "original_8_stage_gates_retained": true,
+    "run_attempt": 1,
+    "finished_at": "2026-12-15T04:05:44Z",
+    "scope": "Original GitHub-hosted Linux x86_64 MCP/SSH selected native lifecycle qualification; no production deployment or whole-worker claim.",
+    "summary": "evidence/fd4273-20261214/newpair-qualification-summary.json",
+    "original_artifact": 16841777743,
+    "original_artifact_sha256": "ed789ae0249f93df65522439a34ddf4d494a2ffe518f075b8eccf3a17b4d443d",
+    "independent_original_artifact_review": "PASS"
+  },
+  "independent_review": {
+    "reviewer": "verification_audit",
+    "scope": "Static readback of the implementation and exact-pair workflow",
+    "findings_fixed": [
+      "native final-budget replay branch and legacy fields",
+      "Unicode assembly-header separator compatibility"
+    ],
+    "not_counted_as_new_test_execution": true,
+    "final_pair_report_readback": {
+      "status": "PASS",
+      "scope": "Report conclusion, section 10.3, next-step table and CURRENT opening against original pair evidence; original Core CI not implied complete.",
+      "refinements_adopted": [
+        "runner-local loopback OpenSSH stated",
+        "typed_installed exact-checkout scope and installed_wheel_tested=false stated"
+      ]
+    }
+  },
+  "open_blockers": [
+    {
+      "id": "live-release-identity",
+      "status": "OPEN",
+      "condition": "An explicitly selected deployed installation binds the qualified source/catalog/binary identities and target-specific installed lifecycle; live catalog currently differs and no deployment is claimed."
+    },
+    {
+      "id": "compiler-capacity",
+      "status": "OPEN",
+      "condition": "Qualified module/multi-image source, ABI, resource and modified-source selfhost chains without silently raising bounds."
+    },
+    {
+      "id": "typed-lifecycle",
+      "status": "OPEN",
+      "condition": "Supported typed module domain reaches independent artifact validation, actual evaluation, adoption, leases, rollback and recovery.",
+      "current_output": "Linux x86_64 ET_EXEC, zero-argument scalar entry, scalar return passed to sys_exit; parent exit status observes only low 8 bits.",
+      "first_dependencies": [
+        "Define full-width result transport or a separately declared u8 exit-status profile; current shared CDLL consumer cannot load ET_EXEC.",
+        "Bind exact execution subject, independent Typed final-byte validation and real workload.",
+        "Implement the matching consumer before exposing evaluate/adopt/rollback in both Python and Rust."
+      ],
+      "fixed_source_paths": [
+        "hepta/hia_typed_workspace_producer.py",
+        "hepta/hia_typed_workspace_agent.py",
+        "hepta/hia_scalar_modules.py",
+        "tools/generate_hia_elf_linker.py",
+        "examples/hia_bootstrap/elf_static_linker.hepta",
+        "hepta/hia_agent_service.py",
+        "hepta/hia_agent_runner.py",
+        "hepta/hia_agent_selfhost_execution.py",
+        "hepta/hia_agent_store.py"
+      ],
+      "runtime_fixed_source_path": "src/mcp/hia_provider.rs"
+    },
+    {
+      "id": "whole-native-owners",
+      "status": "OPEN",
+      "condition": "Actual public worker/admission/protocol/persistence/process owners migrated and original consumers qualified."
+    },
+    {
+      "id": "cross-device-delivery",
+      "status": "OPEN",
+      "condition": "Per-target ABI, final linking/loading, hardware execution, installation and recovery; GPU/NPU separate."
+    },
+    {
+      "id": "semantic-refinement",
+      "status": "OPEN",
+      "condition": "Connect declared models to actual checker/encoder/runtime and state all remaining trusted assumptions."
+    },
+    {
+      "id": "representative-performance",
+      "status": "OPEN",
+      "condition": "Predeclared workloads and matched Rust/C++ controls including total optimization cost."
+    },
+    {
+      "id": "ndu-net-benefit",
+      "status": "OPEN",
+      "condition": "Same-task/Agent/tools/budget strong ordinary controls with failures, unknown costs and observed reuse."
+    }
+  ],
+  "non_claims": [
+    "whole-language selfhost",
+    "whole-worker or whole-platform delivery",
+    "absolute safety",
+    "universal Rust/C++ performance superiority",
+    "general Agent learning or NDU net benefit",
+    "forty hours of completed work",
+    "local failures superseded by later successes"
+  ],
+  "code_report_and_small_originals_destination": "GitHub repository",
+  "large_original_archive_deliveries": [
+    {
+      "name": "hepta-f9d7009-cold-31410-original-evidence.zip",
+      "library_file_id": "libfile_fde3_f-9a309c557bb88191bb3763156808d9b7_8da960a3c0b48191a74898256d846263",
+      "file_size_bytes": 43912909
+    },
+    {
+      "name": "hepta-f9d7009-cold-31410-stdlib-pyc-evidence.zip",
+      "library_file_id": "libfile_fde3_f-1b501af0ede88191bf7b97d8d6ae43cf_8da960a3c0b48191a74898256d846263",
+      "file_size_bytes": 42701691
+    },
+    {
+      "name": "runtime-70ff-audited-original.zip",
+      "library_file_id": "libfile_fde3_f-26f2c0ba355c8191abf7ec3a6a2baae3_8da960a3c0b48191a74898256d846263",
+      "file_size_bytes": 66637240
+    },
+    {
+      "name": "original-artifact-16841777743.zip",
+      "library_file_id": "libfile_fde3_f-95ab2c98e30c81918391a77320e1174c_8da960a3c0b48191a74898256d846263",
+      "file_size_bytes": 151112441,
+      "sha256": "ed789ae0249f93df65522439a34ddf4d494a2ffe518f075b8eccf3a17b4d443d",
+      "github_run": 49455054684,
+      "github_artifact": 16841777743
+    }
+  ],
+  "committed_evidence_files": [
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/README.md",
+      "bytes": 4948,
+      "sha256": "3cbd2c63b37a0aac9d5cfc2af51b2abff36f854fc6fa5b4541b93fad61c66b31"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/baseline-archive-manifest.json",
+      "bytes": 705,
+      "sha256": "26aa22eda2da41e2d600cc6216459bce5d46e6ae2b509a9a45f682b0c0e3d6f1"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/baseline-bootstrap.tar.xz",
+      "bytes": 377160,
+      "sha256": "aaa93d2c7c19d8318f36a0954d72fd806bcd8dd0246ec33ea7cf701b13529735"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/baseline-verification.tar.xz",
+      "bytes": 99400,
+      "sha256": "9a7294143baee409a006b14b2c698431b37ff834dc0fcc3a3acbf1c33011e21d"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/cold-environment-comparison.json",
+      "bytes": 12832,
+      "sha256": "9b03cbc693aceff7ff8ef827dafc97db5c77d8d5e204b4b3adc717be2b30d993"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/cold-initial-archive-receipt.json",
+      "bytes": 752,
+      "sha256": "b2e4fb39e2db128f56545c3efb01926aa65d831414285bb1ed508b2b60d0ce90"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/cold-initial-summary.json",
+      "bytes": 5195,
+      "sha256": "55dbc5e43e74199ea311f564b231ab7440bcb2ec18832158135d07fedce09c4c"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/cold-prepared-archive-receipt.json",
+      "bytes": 722,
+      "sha256": "34fd1c183044489b17588f92cb5e473ddbafef5e33320712d93b19e454bdfcd1"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/cold-prepared-summary.json",
+      "bytes": 10058,
+      "sha256": "77685a3ee416bd7b201eafcc33c1166543cf108e0bc77816e98f8a6dae52d993"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/exact-pair-workflow-review.md",
+      "bytes": 3724,
+      "sha256": "c441c7903760ee63302c0c7eb8395c066c56f327aaa437ea586d4886a8d3658d"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/exact-pair-workflow-validation.json",
+      "bytes": 2210,
+      "sha256": "3900ff55e5ab3fdc6514f66f4e99f31cccd50b27bb20148b1d5c85dc16d9a6b6"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/fresh-agent-archive-manifest.json",
+      "bytes": 350,
+      "sha256": "9113fbb7901c3e0e12a587b0cb5e02147aefc4a0a4ef682763dcda4d4c7c30a7"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/fresh-agent-f9d7009.tar.xz",
+      "bytes": 38140,
+      "sha256": "5bfff0a48931540d29951ff0fecb02c8f79a61f307ad805167deb84e03503ab1"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/fresh-agent-summary.json",
+      "bytes": 14571,
+      "sha256": "d67c8a327cb160531bdf2a71439c55e735dc663eef1a8295a03c91428addb8ca"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/local-const-analysis.tar.xz",
+      "bytes": 6752,
+      "sha256": "a6e393169b6ce13d35c657906c24ef690c024e5b77b7d213fcb637170b29a7b8"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/local-const-capacity.json",
+      "bytes": 112884,
+      "sha256": "9b7b38c97760fa5523518e05435833f54bba21c86b4e7d85818d496eee65dcda"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/newpair-artifact-verification.json",
+      "bytes": 8852,
+      "sha256": "087b9dabf3d89b9de5acf604e7429bea14030350514589e66c0501decf565fe8"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/newpair-cold-report.original.json",
+      "bytes": 135072,
+      "sha256": "7c9122b157cbb09a538dba69feb3d42c7c5ee7006f7710e08cd8443616c6be5f"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/newpair-qualification-summary.json",
+      "bytes": 2915,
+      "sha256": "d7985756b7fdf92a32d7104306b8dd0ab551431583d2f08f2ec37cfd1498cea5"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/newpair-qualification-summary.md",
+      "bytes": 4151,
+      "sha256": "2cdf838d0d593d82102af256a4a3c66e54c41964fb44aa8f9b61bfa3d558ec1c"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/newpair-source-export-github-binding.json",
+      "bytes": 355,
+      "sha256": "d0be94031779c735064d4271014a90544b6b5a33bd81112cfafb11fdd32fec15"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/newpair-stage-outcomes.original.json",
+      "bytes": 1327,
+      "sha256": "d639ed25fcfa3807e920992d4eb1c68f59d60833ccbb4945da6e6af7dc86b419"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/newpair-terminal-github-observation.json",
+      "bytes": 5807,
+      "sha256": "8f26071ae95832568f46f45003854d097508d30e6788b42eed0d9675938d1bc7"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/original-core-ci-records-manifest.json",
+      "bytes": 1719,
+      "sha256": "6c0d8008581a662ff69907182dde9d171de85baaa04a182cba5060c25f4f0741"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/original-core-ci-records.tar.xz",
+      "bytes": 142924,
+      "sha256": "4b3b809f3fae25f724a1726b0abeefe1b71eab675ba70f730295f95903f347cb"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/original-core-ci-summary.json",
+      "bytes": 29220,
+      "sha256": "f975892f7e3323d609f98df1f4ad263fd30c1dfbd73f546fcff4e42c01e7f626"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/pair-49455054684-cold-language-readback.json",
+      "bytes": 62672,
+      "sha256": "37cb27fdaafc1171854c9a8d235341909d9dd39aa704e20de72aa26a79bffe8b"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/runtime-70ff-original-phase-analysis.json",
+      "bytes": 62742,
+      "sha256": "d87f73f88e92cde8eafda732c05420c5dd985a45dc2f6db58ed67becd88c134d"
+    },
+    {
+      "path": "docs/audit/evidence/fd4273-20261214/verification-summary.json",
+      "bytes": 101393,
+      "sha256": "c6db2f4df58bc6545cba4b95b31a5f7f2dd79ac95e29ba7da6e51cdc8ee47e00"
+    }
+  ],
+  "qualified_scopes": [
+    {
+      "id": "exact-source-pair",
+      "status": "CLOSED_WITH_DECLARED_SCOPE",
+      "hepta": "f9d700967b7e2fdfe20e27c9a84b4d13892f623d",
+      "runtime": "70ff5927b1605cef632ea5c15c2bd6847a2d4886",
+      "run": 49455054684,
+      "stages_success": 8,
+      "cold_outer_checks": 11,
+      "cold_nested_checks": 5149,
+      "cold_phases": 38,
+      "cold_wall_seconds": 104.889077973,
+      "language_checks": 1242,
+      "native_checks": 117,
+      "source_export_files": 1143,
+      "source_export_github_mismatches": 0,
+      "production_deployed": false,
+      "whole_worker_native": false
+    },
+    {
+      "id": "full-original-core-ci",
+      "status": "CLOSED_WITH_DECLARED_SCOPE",
+      "source": "f9d700967b7e2fdfe20e27c9a84b4d13892f623d",
+      "tree": "b8c630898aeee00372450b132e963ef8bf6bb450",
+      "runs": [
+        49453459560,
+        49453605056
+      ],
+      "attempt": 1,
+      "native_steps_per_job": 92,
+      "source_steps_per_job": 27,
+      "all_steps_success": true,
+      "pr_checkout": "bc8fa51798d2eb1bf174c84308ce1af5d11b1c5a",
+      "pr_checkout_tree_equals_source": true,
+      "formal_push_and_pr": "PASS",
+      "ndu_research_pr": "PASS",
+      "whole_product_acceptance": false
+    }
+  ],
+  "original_core_ci_evidence": {
+    "summary": "evidence/fd4273-20261214/original-core-ci-summary.json",
+    "raw_records": "evidence/fd4273-20261214/original-core-ci-records.tar.xz",
+    "record_manifest": "evidence/fd4273-20261214/original-core-ci-records-manifest.json",
+    "native_artifact_zip_bytes_downloaded": false,
+    "original_job_logs_and_api_retained": true,
+    "exact_core_process_owner_timings_available": false,
+    "separate_exact_pair_full_artifact_verified": true
+  }
+}
