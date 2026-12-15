@@ -1,0 +1,46 @@
+name: HIA installed namespace parent facts 38b4
+on:
+  push:
+    branches: ['audit/hia-installed-parent-namespace-facts-38b4-v1']
+permissions:
+  contents: read
+concurrency:
+  group: hia-installed-parent-namespace-facts-38b4-v1
+  cancel-in-progress: false
+jobs:
+  namespace-parent-facts:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Install the same declared namespace tool
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y bubblewrap=0.6.1-1ubuntu0.3
+          test "$(uname -m)" = x86_64
+          /usr/bin/python3 --version
+          test -z "$(git status --porcelain=v1)"
+      - name: Observe two syscalls in the unchanged installed namespace
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/python3 -I -S -B .github/scripts/observe_hia_namespace_parent_facts.py \
+            --source-sha256 71932251a683bb02a5c96700173127c3c0eb5ad66079c3a307950bcd8684e05d \
+            --output "$RUNNER_TEMP/hia-installed-parent-facts-38b4"
+      - name: Preserve original facts and process owner receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-installed-parent-facts-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-installed-parent-facts-38b4/
+          if-no-files-found: error
+          include-hidden-files: true
+          compression-level: 6
+          retention-days: 14
