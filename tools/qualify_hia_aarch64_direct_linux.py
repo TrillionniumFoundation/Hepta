@@ -41,13 +41,13 @@ builtins.__import__=admitted
 def no_process(*args,**kwargs): raise AssertionError("object emitter launched an external process")
 subprocess.Popen=no_process
 from hepta.hia_program import verify_program
-from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct
+from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct_with_native_inputs
 from hashlib import sha256
 source=pathlib.Path(sys.argv[1]);folder=pathlib.Path(sys.argv[2])
 raw=source.read_bytes()
 assert 0<len(raw)<=8*1024*1024
 checked=verify_program(raw)
-image=emit_program_aarch64_direct(checked)
+image=emit_program_aarch64_direct_with_native_inputs(checked)
 assert not any("llvm" in name for name in sys.modules)
 (folder/"core.o").write_bytes(image.object_bytes)
 (folder/"input-execution.json").write_bytes(image.input_execution_bytes+b"\n")

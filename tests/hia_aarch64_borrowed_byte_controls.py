@@ -15,11 +15,11 @@ from unittest.mock import patch
 from unicorn import UC_HOOK_CODE
 from hepta.hia_program import verify_program
 from hepta.hia_program_aarch64_direct import (
-    TARGET, emit_program_aarch64_direct, compile_program_aarch64_direct,
-    build_program_aarch64_direct,
+    TARGET, emit_program_aarch64_direct_with_native_inputs, compile_program_aarch64_direct_with_native_inputs,
+    build_program_aarch64_direct_with_native_inputs,
 )
 from hepta.hia_native_aarch64_byte_abi import (
-    PROFILE, MAX_EXTENT, ABI_EXTENT, ABI_NULL, ABI_ADDRESS, ABI_ALIAS,
+    NATIVE_INPUT_PROFILE as PROFILE, MAX_EXTENT, ABI_EXTENT, ABI_NULL, ABI_ADDRESS, ABI_ALIAS,
 )
 from tests.hia_aarch64_direct_emulator import A64Emulator
 from tests.test_hia_program import b, branch, c, f, i, jump, ret
@@ -73,8 +73,8 @@ class A64ByteAdmissionControls(unittest.TestCase):
     def test_manifest_is_explicit_and_scalar_admission_remains_closed(self):
         program = verify_program(byte_program())
         with self.assertRaisesRegex(ValueError, "entrypoints"):
-            emit_program_aarch64_direct(program)
-        image = emit_program_aarch64_direct(program, foreign_buffer_exports=(("copy_bytes", 4096),))
+            emit_program_aarch64_direct_with_native_inputs(program)
+        image = emit_program_aarch64_direct_with_native_inputs(program, foreign_buffer_exports=(("copy_bytes", 4096),))
         self.assertEqual(image.exports, ("copy_bytes",))
         self.assertEqual(image.foreign_buffer_exports, (("copy_bytes", 4096),))
         self.assertEqual((image.profile, image.target), (PROFILE, TARGET))
@@ -87,13 +87,13 @@ class A64ByteAdmissionControls(unittest.TestCase):
                          (("copy_bytes", 32), ("copy_bytes", 32)),
                          (("copy_bytes", 32, 7),), (["copy_bytes", 32],)):
             with self.subTest(manifest=manifest), self.assertRaisesRegex(ValueError, "E_HIA_BYTE_ABI"):
-                emit_program_aarch64_direct(program, foreign_buffer_exports=manifest)
+                emit_program_aarch64_direct_with_native_inputs(program, foreign_buffer_exports=manifest)
 
     def test_existing_export_contract_cannot_be_extended(self):
         source = byte_program()
         source["exports"] = []
         with self.assertRaisesRegex(ValueError, "scalar export contract"):
-            emit_program_aarch64_direct(verify_program(source),
+            emit_program_aarch64_direct_with_native_inputs(verify_program(source),
                                        foreign_buffer_exports=(("copy_bytes", 32),))
 
     def test_owned_resources_and_loader_hook_exports_are_refused(self):
@@ -101,12 +101,12 @@ class A64ByteAdmissionControls(unittest.TestCase):
         source["functions"] = [f("owner", [("x", "buffer")], ["u32"], ["alloc"], [
             b("entry", [("x", "buffer")], [i("owner.drop", ["x"]), c("v", "u32", 0)], ret("v"))])]
         with self.assertRaisesRegex(ValueError, "requires loans"):
-            emit_program_aarch64_direct(verify_program(source), foreign_buffer_exports=(("owner", 32),))
+            emit_program_aarch64_direct_with_native_inputs(verify_program(source), foreign_buffer_exports=(("owner", 32),))
         for name in ("_init", "_fini"):
             source = byte_program()
             source["functions"][2]["name"] = name
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, "closed native ABI"):
-                emit_program_aarch64_direct(verify_program(source), foreign_buffer_exports=((name, 32),))
+                emit_program_aarch64_direct_with_native_inputs(verify_program(source), foreign_buffer_exports=((name, 32),))
         source = byte_program()
         source["functions"][2]["name"] = "__hia_borrowed"
         with self.assertRaisesRegex(ValueError, "E_HIA_NAME"):
@@ -120,9 +120,9 @@ class A64ByteAdmissionControls(unittest.TestCase):
             program = verify_program(document)
             if count == 9:
                 with self.assertRaisesRegex(ValueError, "requires loans"):
-                    emit_program_aarch64_direct(program, foreign_buffer_exports=(("ranges", 32),))
+                    emit_program_aarch64_direct_with_native_inputs(program, foreign_buffer_exports=(("ranges", 32),))
             else:
-                image = emit_program_aarch64_direct(program, foreign_buffer_exports=(("ranges", 32),))
+                image = emit_program_aarch64_direct_with_native_inputs(program, foreign_buffer_exports=(("ranges", 32),))
                 runner = A64Emulator(image.object_bytes)
                 self.assertEqual(runner.call("ranges", [0, 0] * 8, "u64")["result"], 13)
                 words = [runner.HEAP, 1] * 8
@@ -132,7 +132,7 @@ class A64ByteAdmissionControls(unittest.TestCase):
 
     def test_manifest_profile_text_and_object_mutations_fail_before_publication(self):
         program = verify_program(byte_program())
-        image = emit_program_aarch64_direct(program, foreign_buffer_exports=(("copy_bytes", 4096),))
+        image = emit_program_aarch64_direct_with_native_inputs(program, foreign_buffer_exports=(("copy_bytes", 4096),))
         mutations = [replace(image, foreign_buffer_exports=(("copy_bytes", 4097),)),
                      replace(image, foreign_buffer_exports=()), replace(image, profile="other"),
                      replace(image, text_bytes=image.text_bytes[:-4] + bytes(4)),
@@ -142,14 +142,14 @@ class A64ByteAdmissionControls(unittest.TestCase):
                 if changed == image:
                     changed = replace(image, object_bytes=image.object_bytes[:-1] + b"\xff")
                 with self.subTest(index=index), self.assertRaises(ValueError):
-                    compile_program_aarch64_direct(changed, program=program,
+                    compile_program_aarch64_direct_with_native_inputs(changed, program=program,
                                                   output=Path(directory) / str(index))
             self.assertEqual(list(Path(directory).iterdir()), [])
 
     def test_object_publication_binds_manifest_and_caller_obligations(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "bytes.o"
-            report = build_program_aarch64_direct(byte_program(), output,
+            report = build_program_aarch64_direct_with_native_inputs(byte_program(), output,
                                                    foreign_buffer_exports=(("copy_bytes", 4096),))
             self.assertEqual(report["foreign_buffer_exports"], [["copy_bytes", 4096]])
             self.assertEqual(report["profile"], PROFILE)
@@ -160,7 +160,7 @@ class A64ByteAdmissionControls(unittest.TestCase):
             self.assertIn("status << 32", report["external_abi"])
             before = output.read_bytes()
             with self.assertRaises(ValueError):
-                build_program_aarch64_direct(byte_program(), output,
+                build_program_aarch64_direct_with_native_inputs(byte_program(), output,
                                              foreign_buffer_exports=(("copy_bytes", 4096),))
             self.assertEqual(output.read_bytes(), before)
 
@@ -175,8 +175,8 @@ def admitted(name,*args,**kwargs):
 builtins.__import__=admitted
 def forbidden(*args,**kwargs):raise AssertionError("external process launched")
 subprocess.Popen=forbidden
-from hepta.hia_program_aarch64_direct import build_program_aarch64_direct
-report=build_program_aarch64_direct(json.loads(sys.argv[1]),sys.argv[2],foreign_buffer_exports=(("copy_bytes",4096),))
+from hepta.hia_program_aarch64_direct import build_program_aarch64_direct_with_native_inputs
+report=build_program_aarch64_direct_with_native_inputs(json.loads(sys.argv[1]),sys.argv[2],foreign_buffer_exports=(("copy_bytes",4096),))
 assert report["claims"]["foreign_buffer_entrypoints_exposed"]
 assert not any("llvm" in name for name in sys.modules)
 '''
@@ -191,13 +191,13 @@ assert not any("llvm" in name for name in sys.modules)
 import json,pathlib,sys
 sys.path.insert(0,sys.argv[1])
 from hepta.hia_program import verify_program
-from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct
+from hepta.hia_program_aarch64_direct import emit_program_aarch64_direct_with_native_inputs
 from hepta.hia_loaded_source import VerifiedSourceRejected
 program=verify_program(json.loads(sys.argv[2]))
-emit_program_aarch64_direct(program,foreign_buffer_exports=(("copy_bytes",32),))
+emit_program_aarch64_direct_with_native_inputs(program,foreign_buffer_exports=(("copy_bytes",32),))
 path=pathlib.Path(sys.argv[1])/"hepta/hia_native_aarch64_byte_abi.py"
 with path.open("ab")as stream:stream.write(b"\n# actual drift after load\n")
-try:emit_program_aarch64_direct(program,foreign_buffer_exports=(("copy_bytes",32),))
+try:emit_program_aarch64_direct_with_native_inputs(program,foreign_buffer_exports=(("copy_bytes",32),))
 except VerifiedSourceRejected as error:assert "source changed" in str(error)
 else:raise AssertionError("mutated loaded A64 byte ABI was admitted")
 '''
@@ -216,7 +216,7 @@ else:raise AssertionError("mutated loaded A64 byte ABI was admitted")
 class A64ByteExecutionControls(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.image = emit_program_aarch64_direct(verify_program(byte_program()), foreign_buffer_exports=(
+        cls.image = emit_program_aarch64_direct_with_native_inputs(verify_program(byte_program()), foreign_buffer_exports=(
             ("copy_bytes", MAX_EXTENT), ("echo_status", MAX_EXTENT),
             ("readonly", MAX_EXTENT), ("mixed", MAX_EXTENT)))
 
