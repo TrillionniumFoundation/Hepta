@@ -1,12 +1,12 @@
-name: HIA cold observer source relations
+name: HIA current constructor source diagnostics
 on:
   push:
     branches:
-      - audit/hia-cold-observer-source-relations-38b4-v1
+      - audit/hia-constructor-source-diagnostic-38b4-v1
 permissions:
   contents: read
 concurrency:
-  group: hia-cold-observer-source-relations-38b4-v1
+  group: hia-constructor-source-diagnostic-38b4-v1
   cancel-in-progress: false
 jobs:
   retained-controls:
@@ -24,7 +24,7 @@ jobs:
           path: audit
           persist-credentials: false
           fetch-depth: 1
-      - name: Check out the exact observer source relation correction
+      - name: Check out exact current source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: TrillionniumFoundation/Hepta
@@ -43,24 +43,24 @@ jobs:
         run: |
           set -euo pipefail
           command -v ld
-          python -m venv "$RUNNER_TEMP/hia-observer-source-venv"
-          "$RUNNER_TEMP/hia-observer-source-venv/bin/python" -m pip install --no-cache-dir \
+          python -m venv "$RUNNER_TEMP/hia-constructor-diagnostic-venv"
+          "$RUNNER_TEMP/hia-constructor-diagnostic-venv/bin/python" -m pip install --no-cache-dir \
             setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
-      - name: Run 23 source relation and frame controls once
+      - name: Observe the three current source entries once
         timeout-minutes: 12
         shell: bash
         run: |
           set -euo pipefail
-          "$RUNNER_TEMP/hia-observer-source-venv/bin/python" -I -B \
-            "$GITHUB_WORKSPACE/audit/observe_observer_source.py" \
+          "$RUNNER_TEMP/hia-constructor-diagnostic-venv/bin/python" -I -B \
+            "$GITHUB_WORKSPACE/audit/observe_constructor_entries.py" \
             --source "$GITHUB_WORKSPACE/product" \
-            --evidence "$RUNNER_TEMP/hia-observer-source-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            --evidence "$RUNNER_TEMP/hia-constructor-diagnostic-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
       - name: Preserve every original result and complete source maps
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: hia-observer-source-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/hia-observer-source-${{ github.run_id }}-${{ github.run_attempt }}/
+          name: hia-constructor-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-constructor-diagnostic-${{ github.run_id }}-${{ github.run_attempt }}/
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 30

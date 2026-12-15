@@ -1,11 +1,11 @@
-"""Observe complete cold observer source relations and retained frame source controls; no native qualification."""
+"""Observe three actual constructor source-admission entry points; preserve refusals, without native product execution."""
 from pathlib import Path
 import argparse, gzip, hashlib, importlib.metadata, json, os, platform
 import re, signal, stat, subprocess, sys, time, traceback
 
 HEAD = "257f9665bbd2eb1db3ea2ad0680ced891455d351"
 TREE = "88b45aef53a65fbd0461f136ad5e4996b7e9d09b"
-GROUPS = (("cold-observer-source-controls", ("tests.test_hia_cold_native_transport_control_sources", "tests.test_hia_cold_native_transport_controls.ColdNativeTransportControlsSourceTests", "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests"), 23),)
+GROUPS = (("constructor-source-entry-observation", ("-c", "import hashlib, json, traceback\nfrom tools import hia_current_constructor_consumers as retained\nfrom tools import hia_current_constructor_release_binding as binding\nfrom tools import hia_current_composition_ndu_profile as composition\nobservations = []\ndef current_package():\n    raw = composition.package_policy(profile=composition.PROFILE)\n    actual = (composition.ROOT / \"examples/hia_bootstrap/ndu_package_members.hepta\").read_bytes()\n    if raw != actual:\n        raise ValueError(\"actual current NDU package author output differs\")\n    return {\"bytes\": len(raw), \"sha256\": hashlib.sha256(raw).hexdigest(), \"physical_output_equal\": True}\ndef retained_constructor():\n    previous, selected = retained.predecessors()\n    return {\"source_relations\": len(previous), \"profile\": selected[\"profile\"]}\ndef ordinary_constructor():\n    owner = binding.ConstructorInputs()\n    return owner.record()\nfor name, operation in ((\"current-composition-ndu-package\", current_package), (\"retained-v99-current-checkout\", retained_constructor), (\"ordinary-constructor-inputs-current-checkout\", ordinary_constructor)):\n    row = {\"name\": name, \"passed\": False}\n    observations.append(row)\n    print(\"BEGIN_SOURCE_ENTRY \" + name, flush=True)\n    try:\n        row[\"value\"] = operation()\n        row[\"passed\"] = True\n    except Exception as error:\n        row[\"exception_type\"] = type(error).__name__\n        row[\"message\"] = str(error)\n        row[\"traceback\"] = traceback.format_exc()\n    print(\"HIA_SOURCE_ENTRY \" + json.dumps(row, sort_keys=True), flush=True)\nprint(json.dumps({\"schema\": \"hepta.audit.current-constructor-source-diagnostic.v1\", \"observations\": observations, \"native_product_executed\": False, \"qualification_transferred\": False}, sort_keys=True), flush=True)\nraise SystemExit(0 if all(row[\"passed\"] for row in observations) else 1)\n"), None),)
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--source", required=True, type=Path)
@@ -20,7 +20,7 @@ TMP.mkdir(mode=0o700)
 os.environ.update(TMPDIR=str(TMP), PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1")
 sys.dont_write_bytecode = True
 START = time.monotonic()
-report = {"schema": "hepta.hia.cold-observer-source-relation-observation.v1",
+report = {"schema": "hepta.hia.constructor-source-entry-observation.v1",
           "head": HEAD, "tree": TREE, "passed": False, "calls": [],
           "scope": __doc__, "platform": platform.platform(), "python": sys.version,
           "run_id": os.environ.get("GITHUB_RUN_ID"),
@@ -85,7 +85,7 @@ def retain_map(name, rows):
 def run_group(name, selectors, count):
     directory = OUT / name
     directory.mkdir(mode=0o700)
-    argv = [sys.executable, "-B", "tools/run_hia_unittest_gate.py", *selectors]
+    argv = [sys.executable, "-B", *selectors]
     record = {"name": name, "argv": argv, "expected_tests": count, "started": True}
     report["calls"].append(record)
     save()
