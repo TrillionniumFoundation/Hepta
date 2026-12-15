@@ -751,12 +751,16 @@ class CurrentCompositionOrdinaryBindingSourceTests(unittest.TestCase):
                     del exported.unregistered
             with self.subTest(view=name, mutation="deleted-field"):
                 original_entry = exported.entry
+                original_bindings = dict(vars(exported))
                 try:
                     del exported.entry
                     with self.assertRaisesRegex(binding.BindingRefused, "bindings/code/data"):
                         selected.verify()
                 finally:
-                    exported.entry = original_entry
+                    vars(exported).clear()
+                    vars(exported).update(original_bindings)
+                self.assertIs(exported.entry, original_entry)
+                selected.verify()
             with self.subTest(view=name, mutation="nested-data"):
                 try:
                     exported.settings["original"][0] = 9
