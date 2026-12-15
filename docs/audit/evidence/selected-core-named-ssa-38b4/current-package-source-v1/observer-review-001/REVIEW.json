@@ -1,0 +1,41 @@
+{
+  "schema": "hepta.normal-package-data-observer.source-review.v1",
+  "status": "CHANGES_REQUIRED_BEFORE_EXECUTION",
+  "observer": {
+    "bytes": 6804,
+    "sha256": "be98aa9f84c8377f4c47e52ecac39b5c6b360190c5aeafe8c50396d4e827822f",
+    "git_blob": "a93192d1e179170731e91828a3746dec9fb57ecd"
+  },
+  "input_commit": "478453fa9bd2cffbabc4f70bdbeeae7bbb1d4fb7",
+  "input_tree": "5d25905ac6ed3e9746467c1825e96c7630eaf987",
+  "scope": "Pure source review; no author, source controls, native, VM, installation or Worker was executed.",
+  "findings": [
+    {
+      "id": "OBS-01",
+      "location": "run() and all three stage success predicates",
+      "fact": "process_group_present_after_root_wait is recorded but is not an acceptance condition. Cleanup occurs only for root wait timeout.",
+      "required_change": "Require root reaped and process group absent for acceptance. On timeout, exception, or residual group, preserve the original outcome and use the existing TERM 3 seconds and KILL 3 seconds limits to clean up. Do not claim a historical descendant inventory or ECHILD that was not observed."
+    },
+    {
+      "id": "OBS-02",
+      "location": "run() exception paths and snapshot()",
+      "fact": "Exceptions before run() saves RESULT.json lose that phase's structured terminal and stream pins. snapshot() stops at the first failed file and its partially accumulated map is not saved.",
+      "required_change": "Save the phase's first exception, available full stdout/stderr and terminal observations in a finally path. On failure, visit every originally expected and currently visible source path, recording per-path failures without skipping later paths; retain any successful partial observations and do not promote incomplete observations to an unchanged assertion."
+    }
+  ],
+  "preserved_constraints": {
+    "stage_budget_seconds": 180,
+    "term_grace_seconds": 3,
+    "kill_grace_seconds": 3,
+    "exact_normal_outputs": [
+      "tools/hia_build_profile_current_package.py",
+      "tests/fixtures/hia_build_profile_current_package_v1.json",
+      "tests/fixtures/hia_build_profile_current_package_history_v1.json.gz"
+    ],
+    "output_mode": "0644",
+    "controls_expected": 8,
+    "skips_allowed": 0,
+    "native_vm_install_worker": false
+  },
+  "qualification": "The full source input map and only-three-output checks are appropriate data/source boundaries. The observer must not describe them as native, installed, or complete compiler qualification."
+}

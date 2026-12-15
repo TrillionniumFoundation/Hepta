@@ -1,0 +1,35 @@
+{
+  "schema": "hepta.normal-package-data-observer.source-review.v2",
+  "status": "SOURCE_REVIEW_GO",
+  "observer": {
+    "bytes": 8475,
+    "sha256": "f23027f7019145b903372e3ed5d094d2aadf9b01705559dded6a8311753bfb7a",
+    "git_blob": "e74b0edff9550025595f80e64974f1bbd4eb516c"
+  },
+  "previous_observer": {
+    "bytes": 6804,
+    "git_blob": "a93192d1e179170731e91828a3746dec9fb57ecd"
+  },
+  "input_commit": "478453fa9bd2cffbabc4f70bdbeeae7bbb1d4fb7",
+  "input_tree": "5d25905ac6ed3e9746467c1825e96c7630eaf987",
+  "resolved": [
+    "All three stages now require successful, which requires rc0, reaped root, no timeout/exception/cleanup error, no residual group at root wait, and group absent after cleanup.",
+    "Popen and wait failures retain the original traceback. The finally path attempts existing TERM 3s and KILL 3s group cleanup; phase records preserve stdout/stderr pins and the available terminal facts.",
+    "snapshot collects directory and per-file errors, continues other paths, and returns files plus errors. capture saves the entire observation before refusing any path errors. Failure handling saves another complete available snapshot."
+  ],
+  "acceptance_scope": [
+    "The initial full physical map must exactly match the fixed 11342-entry input Git source index and actual HEAD/tree.",
+    "Generation may alter exactly SELF and add exactly its two data files; all three must be regular single-link 0644 and non-output files retain full content/physical observations.",
+    "Normal --check and 8 non-skipped source/data controls must preserve the complete generated source map.",
+    "The normal data author, --check, and controls keep their separate 180 second deadlines and 3+3 second cleanup bounds."
+  ],
+  "limitations": [
+    "No historical descendant inventory or ECHILD claim is made by this observer.",
+    "This review did not execute author, --check, controls, native code, VM, installation or Worker.",
+    "This observer qualifies the stated source/data relationships only; native delivery, compiler semantics, full build and installed closure remain separate."
+  ],
+  "specific_previous_findings_closed": [
+    "OBS-01",
+    "OBS-02"
+  ]
+}

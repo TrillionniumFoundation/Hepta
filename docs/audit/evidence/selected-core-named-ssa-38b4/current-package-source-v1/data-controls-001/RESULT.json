@@ -1,0 +1,42 @@
+{
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-I",
+    "-S",
+    "-B",
+    "-c",
+    "import sys,unittest\nsys.path.insert(0,'/tmp/hia-build-profile-package-relation-38b4/candidate')\nsuite=unittest.defaultTestLoader.discover('/tmp/hia-build-profile-package-relation-38b4/candidate/tests',pattern=\"test_hia_build_profile_package_relation.py\")\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nraise SystemExit(0 if result.wasSuccessful() and result.testsRun==9 and not result.skipped else 1)\n"
+  ],
+  "budget_seconds": 60,
+  "elapsed_seconds": 1.213221402000272,
+  "expected_methods": 9,
+  "native_vm_or_worker_executed": false,
+  "original_error": null,
+  "python": {
+    "binary": {
+      "bytes": 13363368,
+      "git_blob": "fc1b02c448b9d7b4e425bb1b33437054a674e437",
+      "physical": {
+        "st_ctime_ns": 1797187530000000000,
+        "st_dev": 27,
+        "st_gid": 65534,
+        "st_ino": 9223372036854867618,
+        "st_mode": 33261,
+        "st_mtime_ns": 1797187530000000000,
+        "st_nlink": 1,
+        "st_size": 13363368,
+        "st_uid": 65534
+      },
+      "sha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796"
+    },
+    "executable": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12",
+    "version": "3.12.16"
+  },
+  "returncode": 0,
+  "schema": "hepta.package-relation.data-controls-attempt.v1",
+  "source_before_after_equal": true,
+  "source_capture_scope": "Data-only inputs and two candidate Python files; no loaded-code attestation.",
+  "source_count": 15,
+  "source_observation_failures": {},
+  "status": "DATA_CONTROLS_PASS"
+}
