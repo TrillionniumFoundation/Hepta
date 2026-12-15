@@ -1,0 +1,37 @@
+Traceback (most recent call last):
+  File "/candidate/tools/hia_installed_native_inputs.py", line 584, in observe_isolation
+    info = read_json(bytes(data))
+  File "/candidate/tools/hia_installed_native_inputs.py", line 89, in read_json
+    return json.loads(raw, object_pairs_hook=unique, parse_constant=invalid)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/json/__init__.py", line 365, in loads
+    return cls(**kw).decode(s)
+           ~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/candidate/tools/hia_installed_native_inputs.py", line 863, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/candidate/tools/hia_installed_native_inputs.py", line 774, in main
+    _rebuild_child(args.installed, args.manifest_sha256, args.output)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/candidate/tools/hia_installed_native_inputs.py", line 690, in _rebuild_child
+    stdout = isolated_run(root, output, ["/installed/" + CONTROL_PATHS["exporter"]],
+                          value["origin_paths"], "native-source-verify", stdin=request,
+                          pass_fds=(*descriptors, request))
+  File "/candidate/tools/hia_installed_native_inputs.py", line 648, in isolated_run
+    isolation = observe_isolation(process, read_fd, origins)
+  File "/candidate/tools/hia_installed_native_inputs.py", line 587, in observe_isolation
+    require(bool(part), "sandbox info is incomplete")
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/candidate/tools/hia_installed_native_inputs.py", line 69, in require
+    raise ValueError(message)
+ValueError: sandbox info is incomplete
