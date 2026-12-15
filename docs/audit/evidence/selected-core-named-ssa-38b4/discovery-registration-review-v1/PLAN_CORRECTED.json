@@ -1,0 +1,207 @@
+{
+  "schema": "hepta.discovery-product-registration.static-review.v1",
+  "status": "REGISTRATION_DRAFT_READY_WITH_EXPLICIT_HISTORY_GAPS",
+  "source_subject": {
+    "native_commit": "307db4c5cc79d931f86914a502f2dde0895095b8",
+    "composition_main": "9821f0f6e07612eab26e564580aa465ecda02eb0",
+    "resolved_contract_git": "50cb9ad17340b67a3cc357779d5398fd3c30de44",
+    "resolved_manifest_git": "c5dcd5cb9c75ebcf70095073715fda0cc4592676",
+    "workflow_git": "25fe188ee8ffcfede8f9bde19e9e967476e3811f"
+  },
+  "current_profile": {
+    "profile": "native-c703-v1",
+    "bytes": 170,
+    "git_blob": "784c400c46497e580d19aa712e931ee74dfbdfc6",
+    "sha256": "ca171bf56ec423087551a0becececf487f783964d7a88e8f27ddabeda1015041",
+    "catalog_sha256": "5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68"
+  },
+  "changes": {
+    "hand_written_registration": [
+      {
+        "path": "MANIFEST.in",
+        "action": "Add exactly tools/hia_build_profiles_source.py and tests/test_hia_build_profile_source_projection.py as explicit include lines."
+      },
+      {
+        "path": "tools/hia_selfhost_contract.py",
+        "action": "Add the same two paths once to SOURCE_FILES; all previous entries/order and all five function bodies remain byte identical.",
+        "tuple_entries_before": 4977,
+        "tuple_entries_after": 4979,
+        "unique_before": 4962,
+        "unique_after": 4964
+      },
+      {
+        "path": ".github/workflows/hia-core.yml",
+        "action": "Optional prepared one-selector diff adds BuildProfileSourceTests to the existing complete discovery source gate, preserving its runner/condition/all prior selectors. It has not been applied or triggered."
+      }
+    ],
+    "already_registered": [
+      {
+        "path": "tools/generate_hia_cli_discovery_json.py",
+        "manifest": true,
+        "hosted_source_tuple": true,
+        "native_authority": false,
+        "action": "Replace with the reviewed current author; no additional runtime registration."
+      },
+      {
+        "path": "examples/hia_bootstrap/cli_discovery_json.hepta",
+        "manifest": true,
+        "hosted_source_tuple": true,
+        "native_authority": true,
+        "action": "Replace only with normal frozen-profile author output."
+      },
+      {
+        "path": "examples/hia_bootstrap/core_cli/capabilities.hepta",
+        "manifest": true,
+        "hosted_source_tuple": true,
+        "native_authority": true,
+        "action": "Replace only with normal standalone author output."
+      }
+    ],
+    "authority": {
+      "path": "docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
+      "count": 1913,
+      "added_paths": [],
+      "python_inputs_admitted": false,
+      "reason": "Both HIA output paths already belong to the exact native catalog. checked_paths accepts the explicit native/data suffixes and excludes .py; development author/test registration belongs to the separate source-release catalog."
+    }
+  },
+  "normal_generation": [
+    {
+      "step": "Freeze the explicit installed contract profile before capture",
+      "entry": "tools/generate_hia_agent_native_contract.py --contract-profile native-c703-v1",
+      "scope": "Only when changing/selecting the profile; the current observed 170-byte profile is already native-c703-v1. Preserve the separate agent-extended variant; its different capability table cannot inherit this pair of current pins."
+    },
+    {
+      "step": "Generate the two discovery HIA inputs in a fresh author process",
+      "entries": [
+        "tools/generate_hia_cli_discovery_json.py",
+        "tools/generate_hia_cli_discovery_json.py --standalone-capabilities"
+      ],
+      "scope": "The actual ed9631 main writes by default when --check is absent; no --write option exists. Current 19-source and standalone 20-source observations, followed by exact --check controls. This review did not execute these entries and does not invent the second output's pin."
+    },
+    {
+      "step": "Normal native source preparation and contract production",
+      "entry": "tools/hia_native_cold_prepare.py",
+      "facts": [
+        "Requires the selected source HEAD and fixed native-c703-v1 profile.",
+        "Checks every preseed source and native producer product pin; reuse is conditional on those exact inputs, not on an old whole qualification.",
+        "Regenerates release recipes, worker native authority, source phase plans and two identical construction serializations.",
+        "Builds HIASCG01 from actual metadata and HIASPI01 inventory; invokes the bound hia-source-contract producer, compares complete JSON against native_authority_contract, and writes the actual native stdout as HIA_SELFHOST_CORE_SUPPORT.json.",
+        "Writes source-manifest.hiasxm plus JSON and complete before/after pins; checks the native authority and metadata files unchanged.",
+        "Source-only receipt explicitly leaves whole_cold_qualified and whole_native_delivery_qualified false."
+      ]
+    },
+    {
+      "step": "Subsequent product construction/cold/install qualification",
+      "scope": "Must bind the actual new source map and actual producer outputs. Old discovery/native/installed receipts are not relabelled or transferred by the registration patch."
+    }
+  ],
+  "forbidden_shortcuts": [
+    "Do not use write_hosted_contract() to overwrite the native contract: the normal generator explicitly rejects that domain.",
+    "Do not edit source_identity.files or replace native contract hashes manually.",
+    "Do not put Python authors/tests in the 1913 native authority to repair development packaging.",
+    "Do not modify old R5/v8/v9 or optional-helper golden fixture bytes or weaken their exact relation checks."
+  ],
+  "actual_static_gaps": [
+    {
+      "consumer": "tools/hia_cli_discovery_source_history.py:SourceHistory.__init__",
+      "source_git": "fb626908abfaf0e67112d7fb4e29c7d8e5feeaf2",
+      "guard": "Actual WORD_AUTHOR goes through optional_successor.to_predecessor and complete endpoint Git comparisons; CURRENT_GENERATION retains 340439 bytes/7689 operations/table3741f6....",
+      "consequence": "The new complete author/table is a distinct source generation. Preserve the historical helper/fixtures and add an explicit successor relation/current qualifier selection covering every changed physical member of that old seven-file domain, plus the new source dependencies.",
+      "required_evidence": "Full old/new bytes, inverse and forward replay, exact actual generation/output pins. Existing old fixture and retained assertion bodies stay fixed."
+    },
+    {
+      "consumer": "tools/hia_native_final_component_package.py:Selection._load/base_read/checked_current_sources/current_sdist_support",
+      "source_git": "6920dc72e7abd5a51a966fb194090525d81d7914",
+      "guard": "Registration inverse, compose_registration equality, complete base Git endpoints, and exact support/resources/manifest equality.",
+      "consequence": "Two new MANIFEST/SOURCE_FILES entries alone are insufficient for the retained installed-resource selectors. Add an explicit current composition registration/source relation before selecting the retained caller tests. This is an existing complete-domain guard, not permission to alter its old profile or accept arbitrary additions."
+    },
+    {
+      "consumer": "tools/hia_native_sdist.py:stage_source_snapshot",
+      "source_git": "57d23579bc528e04eb74ed9bf50470839b7fd996",
+      "facts": "The normal snapshot already unions SOURCE_FILES, exact MANIFEST includes, admitted native files and package Python sources under physical-file checks; it needs the declarations and valid native contract, not a widened glob or a new native authority domain."
+    }
+  ],
+  "fixture_policy": {
+    "preserve": [
+      "tests/fixtures/hia_cli_discovery_verified_build.json",
+      "tests/fixtures/hia_cli_discovery_word_memory.json",
+      "tests/fixtures/hia_cli_discovery_default_successor.json",
+      "tests/fixtures/hia_cli_discovery_aarch64_source_successor.json",
+      "tests/fixtures/hia_cli_discovery_generic_word_successor.json",
+      "tests/fixtures/hia_cli_discovery_ast_identity_successor.json",
+      "tests/fixtures/hia_cli_discovery_optional_helper_successor.json",
+      "tests/fixtures/hia_cli_discovery_r5_cases.json",
+      "tests/fixtures/hia_native_final_component_package_v1.json",
+      "tests/fixtures/hia_native_final_component_package_history_v1.json.gz"
+    ],
+    "new_relation_status": "Not implemented in this draft; must be separately named and frozen. Do not update old golden pins merely to make the current source pass."
+  },
+  "original_sources_unchanged": true,
+  "executed": {
+    "standard_library_ast_and_data_only": true,
+    "project_import": false,
+    "generator": false,
+    "test": false,
+    "native_vm_worker": false,
+    "workflow": false
+  },
+  "qualification_transferred": false,
+  "inputs": [
+    {
+      "path": "tools/hia_native_cold_prepare.py",
+      "bytes": 15137,
+      "sha256": "f70c4401661494cf2e65906b80ede2ea8bfe393f1d37e683f44b6a2ffe77bf89",
+      "git_blob": "08800aee233cae347831b5ec079745c4f2665634",
+      "source_commit": "307db4c5cc79d931f86914a502f2dde0895095b8"
+    },
+    {
+      "path": "tools/generate_hia_selfhost_contract.py",
+      "bytes": 1556,
+      "sha256": "8bba0d916854d169955f54bd23b23bf8ccecf09c55cbd73895578e3dd47b2a99",
+      "git_blob": "f6da215967fe8ee310778fb4a89ab92213a53724",
+      "source_commit": "307db4c5cc79d931f86914a502f2dde0895095b8"
+    },
+    {
+      "path": "tools/hia_release_contract.py",
+      "bytes": 2168,
+      "sha256": "3ddc68b8c10f22b46ae24f2532d6905a1a4d352bdd810f4fa4deab4a3f5fcf90",
+      "git_blob": "059e57c9a3ef4fb76c4543ce83467db3e9ecc9dc",
+      "source_commit": "307db4c5cc79d931f86914a502f2dde0895095b8"
+    },
+    {
+      "path": "tools/hia_cli_discovery_source_history.py",
+      "bytes": 32965,
+      "sha256": "050e1664836838a41cbce8472bcafcb05441bc6b40e7d9d6daf373d90a75aa07",
+      "git_blob": "fb626908abfaf0e67112d7fb4e29c7d8e5feeaf2",
+      "source_commit": "307db4c5cc79d931f86914a502f2dde0895095b8"
+    },
+    {
+      "path": "tools/hia_native_final_component_package.py",
+      "bytes": 35033,
+      "sha256": "4133a96638301c6c69f1d8968529eeb1f558b34a03013f072f6c6105f48f981e",
+      "git_blob": "6920dc72e7abd5a51a966fb194090525d81d7914",
+      "source_commit": "307db4c5cc79d931f86914a502f2dde0895095b8"
+    },
+    {
+      "path": "tools/hia_native_sdist.py",
+      "bytes": 35143,
+      "sha256": "07e792abcd89484aa1cb6feced6e9caadde2d7f82b075ad2f9ceb4e811a64d76",
+      "git_blob": "57d23579bc528e04eb74ed9bf50470839b7fd996",
+      "source_commit": "307db4c5cc79d931f86914a502f2dde0895095b8"
+    },
+    {
+      "path": "docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
+      "bytes": 114992,
+      "sha256": "08f2fa3ea89c9e0cc62570c21c9a216d2a170a4f6493a380a1d26a55d7c16e2c",
+      "git_blob": "5d5c3361c2202bfed4e6deb697e62c7bd17efb2d",
+      "source_commit": "307db4c5cc79d931f86914a502f2dde0895095b8"
+    }
+  ],
+  "documentation_correction": {
+    "previous_git_blob": "5d5e83379cab7067913e25258b07e93733cb6e6f",
+    "only_change": "Correct two unexecuted CLI spellings and their explanation; remove nonexistent --write.",
+    "source_implementation": "ed9631c64b0ed0d581e94edcd02a2adaa2020ae0",
+    "incorrect_cli_was_executed": false
+  }
+}
