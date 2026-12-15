@@ -1,0 +1,18 @@
+hia-asm.v1 hepta.hia.program.v9 selfhost_exec
+fn f0(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
+block b0(v0:readbuf,v1:mutbuf,v2:mutbuf)
+  v3:usize = const() {"value":0}
+  v4:u8 = const() {"value":72}
+  _ = buffer.store(v1,v3,v4)
+  v5:usize = const() {"value":1}
+  v6:u8 = const() {"value":73}
+  _ = buffer.store(v1,v5,v6)
+  v7:usize = const() {"value":2}
+  v8:u8 = const() {"value":65}
+  _ = buffer.store(v1,v7,v8)
+  v9:usize = const() {"value":3}
+  v10:u8 = const() {"value":10}
+  _ = buffer.store(v1,v9,v10)
+  v11:u32 = const() {"value":4}
+  ret(v11)
+end
