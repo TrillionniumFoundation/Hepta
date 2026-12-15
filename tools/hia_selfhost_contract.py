@@ -1594,6 +1594,7 @@ SOURCE_FILES = (
     'tools/hia_cold_driver_frame.py',
     'tools/hia_cold_chunk_digest_memo.py',
     'tools/hia_cold_small_record_coalescing.py',
+    'tools/hia_cold_archive_lz_branches.py',
     'tools/hia_cold_guarded_read.py',
     'tools/hia_cold_guarded_write.py',
     'tools/hia_component_reader_source.py',
