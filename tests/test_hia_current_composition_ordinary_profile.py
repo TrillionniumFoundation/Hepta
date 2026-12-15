@@ -710,5 +710,101 @@ class CurrentCompositionOrdinaryBindingSourceTests(unittest.TestCase):
             actual_capture.verify()
 
 
+    def test_exported_private_views_keep_complete_identity_and_binding_domain(self):
+        binding, views = self.modules()
+        owner = object.__new__(binding.Session)
+        owner.closed = False
+        selected = object.__new__(views._Views)
+        selected.owner, selected.selection = owner, {"control": "synthetic"}
+        selected.selection_bytes = binding.canonical(selected.selection)
+        selected.histories, selected.namespaces, selected.guards = [], {}, []
+        selected.export_guards = ()
+        def complete_entry(value=3, *, extra=2):
+            return value + extra
+        for name in views.EXPORTED_VIEWS:
+            namespace = {"entry": complete_entry, "settings": {"original": [1, 2]}}
+            if name == "engine_view":
+                exported = SimpleNamespace(**namespace, LIMIT=1830, PER_CALL=120)
+                for field in views.RUNTIME_ENGINE_FIELDS:
+                    setattr(exported, field, None)
+            else:
+                exported = selected.retain(name, namespace)
+            setattr(selected, name, exported)
+        selected.guards = [(value, dict(value)) for value in selected.namespaces.values()]
+        selected.freeze_exports()
+        selected.verify()
+        for name in views.EXPORTED_VIEWS:
+            exported = getattr(selected, name)
+            with self.subTest(view=name, mutation="replacement"):
+                try:
+                    setattr(selected, name, SimpleNamespace(**vars(exported)))
+                    with self.assertRaisesRegex(binding.BindingRefused, "exported view identity"):
+                        selected.verify()
+                finally:
+                    setattr(selected, name, exported)
+            with self.subTest(view=name, mutation="added-field"):
+                try:
+                    exported.unregistered = object()
+                    with self.assertRaisesRegex(binding.BindingRefused, "bindings/code/data"):
+                        selected.verify()
+                finally:
+                    del exported.unregistered
+            with self.subTest(view=name, mutation="deleted-field"):
+                original_entry = exported.entry
+                try:
+                    del exported.entry
+                    with self.assertRaisesRegex(binding.BindingRefused, "bindings/code/data"):
+                        selected.verify()
+                finally:
+                    exported.entry = original_entry
+            with self.subTest(view=name, mutation="nested-data"):
+                try:
+                    exported.settings["original"][0] = 9
+                    with self.assertRaisesRegex(binding.BindingRefused, "bindings/code/data"):
+                        selected.verify()
+                finally:
+                    exported.settings["original"][0] = 1
+            selected.verify()
+        original_code = complete_entry.__code__
+        original_defaults = complete_entry.__defaults__
+        original_kwdefaults = complete_entry.__kwdefaults__
+        try:
+            complete_entry.__code__ = (lambda: 0).__code__
+            with self.assertRaisesRegex(binding.BindingRefused, "bindings/code/data"):
+                selected.verify()
+        finally:
+            complete_entry.__code__ = original_code
+        try:
+            complete_entry.__defaults__ = (4,)
+            with self.assertRaisesRegex(binding.BindingRefused, "bindings/code/data"):
+                selected.verify()
+        finally:
+            complete_entry.__defaults__ = original_defaults
+        try:
+            complete_entry.__kwdefaults__ = {"extra": 4}
+            with self.assertRaisesRegex(binding.BindingRefused, "bindings/code/data"):
+                selected.verify()
+        finally:
+            complete_entry.__kwdefaults__ = original_kwdefaults
+        engine = selected.engine_view
+        old_runtime = {name: getattr(engine, name) for name in views.RUNTIME_ENGINE_FIELDS}
+        try:
+            for name in views.RUNTIME_ENGINE_FIELDS:
+                setattr(engine, name, object())
+            selected.verify()
+        finally:
+            for name, value in old_runtime.items():
+                setattr(engine, name, value)
+        try:
+            engine.PER_CALL = 121
+            with self.assertRaisesRegex(binding.BindingRefused, "bindings/code/data"):
+                selected.verify()
+        finally:
+            engine.PER_CALL = 120
+        selected.verify()
+        with self.assertRaisesRegex(binding.BindingRefused, "frozen twice"):
+            selected.freeze_exports()
+
+
 if __name__ == "__main__":
     unittest.main()

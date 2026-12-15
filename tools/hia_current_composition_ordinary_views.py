@@ -38,6 +38,8 @@ PROGRAM_PINS = {
 }
 RUNTIME_ENGINE_FIELDS = frozenset(("SOURCE", "OUT", "started", "captured", "PINS",
                                    "report", "compiler", "builder"))
+EXPORTED_VIEWS = ("current_view", "generation_view", "engine_view", "constructor_view",
+                  "component_view", "replay_view", "physical_view", "source_view")
 require, pin = admission.require, admission.pin
 
 
@@ -154,6 +156,7 @@ class _Views:
                 "one admitted current1913 session required")
         self.owner = owner
         self.modules, self.raw, self.namespaces, self.guards = {}, {}, {}, []
+        self.export_guards = ()
         for name in CORE_MODULES:
             module, _ = owner.code.module(name)
             self.modules[name] = module
@@ -183,6 +186,24 @@ class _Views:
             require(set(namespace) == set(before), "private namespace gained or lost a binding")
             for key, value in before.items():
                 require(namespace[key] is value, "private namespace identity changed: " + key)
+        for name, exported, before in self.export_guards:
+            require(getattr(self, name) is exported and type(exported) is SimpleNamespace,
+                    "private exported view identity changed: " + name)
+            selected = {key: value for key, value in vars(exported).items()
+                        if name != "engine_view" or key not in RUNTIME_ENGINE_FIELDS}
+            require(admission._value_state(selected) == before,
+                    "private exported view bindings/code/data changed: " + name)
+
+    def freeze_exports(self):
+        require(not self.export_guards, "private exported views were frozen twice")
+        rows = []
+        for name in EXPORTED_VIEWS:
+            exported = getattr(self, name)
+            require(type(exported) is SimpleNamespace, "complete private exported view required")
+            selected = {key: value for key, value in vars(exported).items()
+                        if name != "engine_view" or key not in RUNTIME_ENGINE_FIELDS}
+            rows.append((name, exported, admission._value_state(selected)))
+        self.export_guards = tuple(rows)
 
     def retain(self, name, namespace):
         require(name not in self.namespaces, "private namespace was selected twice")
@@ -446,6 +467,7 @@ class _Views:
         self.build_physical()
         self.build_source_owner()
         self.guards = [(value, dict(value)) for value in self.namespaces.values()]
+        self.freeze_exports()
         self.verify()
         return self
 
