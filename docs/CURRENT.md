@@ -1,6 +1,76 @@
 # HIA: current implementation and acceptance
 
-## Current fixed-source status — 2026-12-13
+## Fixed-source architecture audit — 2026-12-14
+
+The [December 14 architecture audit](audit/HIA_ARCHITECTURE_AUDIT_20261214_FD4273_ZH.md)
+examines Hepta `167e21a84ee86a46d62b0c9ec600eb25cfb42e14` and Runtime
+`70ff5927b1605cef632ea5c15c2bd6847a2d4886`. Its first implementation commit is
+[`f9d700967b7e2fdfe20e27c9a84b4d13892f623d`](https://github.com/TrillionniumFoundation/Hepta/commit/f9d700967b7e2fdfe20e27c9a84b4d13892f623d),
+with public build discovery, actual assembly intake in reference/native-control
+CLI paths, and final macro-budget checks with scoped ordinary/native replay.
+The accompanying [result ledger](audit/HIA_ARCHITECTURE_AUDIT_20261214_FD4273_RESULTS.json)
+records exact source identities, original runs, and remaining blockers.
+
+**Independent typed assembly, direct machine code and bounded selfhosting are
+implemented. Whole-language/worker ownership, absolute safety, universal
+performance superiority and complete all-device delivery remain unestablished.**
+
+The inspected classic compiler now contains **125 functions, 1,475 blocks and
+8,190 operations**, leaving only **2** operations under the unchanged 8,192 limit.
+The separate keyword core contains **125 / 1,466 / 7,791**, leaving 401 operations
+but retaining the same function ceiling. The older 8,136 / 56 figure below is
+historical and must not be used for current capacity decisions.
+
+The audit re-executed original and modified-source generation chains, checked
+114 abstract-model Lean declarations, and retained source-specific machine-byte
+validation and scoped tests. These are separate guarantees, not a whole-system
+proof. Both local full-cold timeout observations remain failures. Successful
+GitHub steps and later complete runs retain their own environments and identities;
+no test or original 180-second qualification budget was removed or relaxed.
+
+The pre-existing Runtime audited failure tested **dafd797f + 70ff5927**, not the
+new repair. An independent workflow at
+[`162231c1dda26c5dddf2c0e52f658c06494f83d4`](https://github.com/TrillionniumFoundation/Hepta/commit/162231c1dda26c5dddf2c0e52f658c06494f83d4)
+qualifies **f9d7009 + 70ff5927**, recording its orchestration identity separately
+and preserving the original cold, Typed, MCP/SSH and lifecycle gates.
+
+The original [exact-pair run 49455054684](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49455054684),
+attempt 1, **completed successfully**. All eight stages passed: cold **11/11**
+outer and **5,149/5,149** nested checks across **38/38** phases in **104.889 seconds**
+under the original **180+3-second** budget; language **1,242/1,242** and selected
+native integration **117/117**. Independent readback verified the original ZIP
+digest, generation chains, Typed original artifacts, and every one of **1,143**
+source-export files against both their manifest and the pinned GitHub tree.
+This qualifies that declared Linux x86-64 MCP/SSH scope. It does not deploy the
+installation, execute Typed or ARM targets, or retire hosted worker owners.
+
+The original repair [push Core run](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49453459560)
+and [PR Core run](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49453605056)
+also both **completed successfully on attempt 1**: each native job has 92/92
+successful steps and each source job 27/27, with no failed or skipped steps.
+The PR checked out merge commit `bc8fa51798d2eb1bf174c84308ce1af5d11b1c5a`;
+its tree equals the tested f9 repair tree. Original push/PR formal and PR NDU
+research gates passed as well. These successful source-specific observations
+do not replace the separately retained failed local or historical runs.
+
+### Repository ownership and cleanup
+
+The December 14 audit retains original source contracts, fixtures, successful
+and failed observations. Its archive manifest separates implementation evidence
+from whole-product acceptance. The source and native owners that remain open are
+listed in the current audit and result ledger; helper existence is not ownership
+retirement. The dated snapshots below remain historical.
+
+### Remaining product acceptance
+
+The exact source-pair gate is qualified within its declared scope. Current
+acceptance work covers live installation identity, selfhost module capacity,
+the broader typed lifecycle, actual default worker and durable owners,
+target-specific delivery, implementation refinement and measured optimization
+benefit. See the current result ledger for completed and open items. Older
+acceptance lists below retain their original source and observation date.
+
+## Historical fixed-source status — 2026-12-13
 
 **The bounded HIA native leaf/selfhost integration is now merged. Whole-language and whole-worker HIA ownership, universal safety, general performance superiority and complete mobile/desktop delivery remain open.** Source implementation, observed execution and release qualification below refer to distinct fixed commits.
 
@@ -145,7 +215,7 @@ The [full audit](audit/HIA_ARCHITECTURE_AUDIT_20261211_38B4_ZH.md) records sourc
 
 An independent candidate is now being implemented from qualified Hepta main. Its proposed operator selector is `selfhost-scalar-shared-execution-v1`; the existing build/proof-only delivery and default refusal remain unchanged. Evaluation, adoption and future lease invocation must share one captured Core/object/final/proof subject, fresh child-owned verification, sealed/live RX byte binding and complete-RAX observations. The original deadlines, durable request owner, budget, slot CAS and journal remain authoritative. The paired Runtime provider must accept exactly the same explicit profile. This work is not yet qualified. See the [source-based design and acceptance plan](audit/evidence/selfhost-scalar-execution-plan-1775/PROPOSAL.md).
 
-### Remaining product acceptance
+### Historical remaining product acceptance — December 11
 
 1. Complete one exact common release's original full CI and real Runtime/SSH callers; preserve every failed or unknown original observation. Do not combine different source pins into one success.
 2. Migrate remaining Python/Rust/SQLite, foreign-object custody, durable journal, recovery, loading and release owners only after their original callers pass on one replacement.

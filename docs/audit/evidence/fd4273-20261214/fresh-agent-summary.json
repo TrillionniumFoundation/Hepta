@@ -1,0 +1,409 @@
+{
+  "schema": "bounded-hia-public-entry-trial.v1",
+  "task": "f(x) = (17*x + 23) mod 2^32, one u32 parameter and one u32 result",
+  "result": "four_requested_objects_built",
+  "learning_scope_status": "QUALIFIED_BY_DISCLOSED_METHOD_DOCUMENT_ACCESS",
+  "start_utc": "2026-12-15T03:32:27.385919+00:00",
+  "end_utc": "2026-12-15T03:36:53.708624+00:00",
+  "elapsed_seconds_to_report": 266.32264709472656,
+  "limits": {
+    "max_cli_calls": 50,
+    "max_wall_seconds": 900
+  },
+  "actual_cli_calls": 12,
+  "failed_cli_calls": 0,
+  "failed_orchestration_calls": 1,
+  "authored_source_versions": 1,
+  "syntax_repairs": 0,
+  "build_retries": 0,
+  "source": {
+    "repository": "/workspace/scratch/fd4273b2e961/Hepta-f9d7009-cold",
+    "commit_before": "f9d700967b7e2fdfe20e27c9a84b4d13892f623d",
+    "tree_before": "b8c630898aeee00372450b132e963ef8bf6bb450",
+    "commit_after": "f9d700967b7e2fdfe20e27c9a84b4d13892f623d",
+    "tree_after": "b8c630898aeee00372450b132e963ef8bf6bb450",
+    "git_status_before": "clean",
+    "git_status_after": "clean"
+  },
+  "python": "/workspace/scratch/fd4273b2e961/backend-evidence/python/cpython-3.14.10-linux-x86_64-gnu/bin/python3.14",
+  "python_version": "3.14.10 (main, Dec  1 2026, 15:53:52) [Clang 23.1.3 ]",
+  "host_platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "input": {
+    "name": "affine-v1.hia",
+    "bytes": 267,
+    "sha256": "2a758e4c03a8673407560e94e3c637b7619ca3c376ea318135e4c85431b0806e"
+  },
+  "assembly_check": {
+    "accepted": true,
+    "core_schema": "hepta.hia.program.v8",
+    "core_sha256": "15a61d77f8ec89b592df9f895175d014bdcc641afb5fb61e8239736258a49453",
+    "deployment_authority": false,
+    "diagnostic": null,
+    "native_artifact_created": false,
+    "safety_certificate": false,
+    "schema": "hepta.hia.assembly-diagnostic.v1",
+    "source_bytes": 267,
+    "source_sha256": "2a758e4c03a8673407560e94e3c637b7619ca3c376ea318135e4c85431b0806e"
+  },
+  "results": [
+    {
+      "target": "x86_64-unknown-linux-gnu",
+      "backend": "native",
+      "file": "linux-x86_64.o",
+      "bytes": 1016,
+      "sha256": "459c99f27a80748a407b4540340965cb45bc21cdec81fd83d9e4d3d904156ef7",
+      "core_sha256": "15a61d77f8ec89b592df9f895175d014bdcc641afb5fb61e8239736258a49453",
+      "ok": true,
+      "receipt_log": "015.stdout",
+      "status": "native_emitted_not_executed",
+      "object_header": {
+        "name": "linux-x86_64.o",
+        "bytes": 1016,
+        "sha256": "459c99f27a80748a407b4540340965cb45bc21cdec81fd83d9e4d3d904156ef7",
+        "format": "ELF",
+        "class": 2,
+        "byte_order": 1,
+        "object_type": 1,
+        "machine": 62
+      }
+    },
+    {
+      "target": "aarch64-unknown-linux-gnu",
+      "backend": "aarch64-direct",
+      "file": "linux-aarch64.o",
+      "bytes": 1080,
+      "sha256": "9b665ead4ced209f45b56c1fc5b20f6338055e1eb5a3f053ce0fb5e299bb17aa",
+      "core_sha256": "15a61d77f8ec89b592df9f895175d014bdcc641afb5fb61e8239736258a49453",
+      "ok": true,
+      "receipt_log": "016.stdout",
+      "status": "native_emitted_not_executed",
+      "object_header": {
+        "name": "linux-aarch64.o",
+        "bytes": 1080,
+        "sha256": "9b665ead4ced209f45b56c1fc5b20f6338055e1eb5a3f053ce0fb5e299bb17aa",
+        "format": "ELF",
+        "class": 2,
+        "byte_order": 1,
+        "object_type": 1,
+        "machine": 183
+      }
+    },
+    {
+      "target": "arm64-apple-macos13",
+      "backend": "macos-arm64-scalar-object-hosted",
+      "file": "macos-arm64.o",
+      "bytes": 516,
+      "sha256": "d55e74ca9439d91dddef636c8b9bd74aa02de7872736ae3df592b76089832ddd",
+      "core_sha256": "15a61d77f8ec89b592df9f895175d014bdcc641afb5fb61e8239736258a49453",
+      "ok": true,
+      "receipt_log": "017.stdout",
+      "status": "hosted_direct_macos_arm64_scalar_object_published",
+      "object_header": {
+        "name": "macos-arm64.o",
+        "bytes": 516,
+        "sha256": "d55e74ca9439d91dddef636c8b9bd74aa02de7872736ae3df592b76089832ddd",
+        "format": "Mach-O64",
+        "cpu_type": 16777228,
+        "cpu_subtype": 0,
+        "file_type": 1
+      }
+    },
+    {
+      "target": "aarch64-linux-android",
+      "backend": "android-arm64-scalar-object-hosted",
+      "file": "android-arm64.o",
+      "bytes": 856,
+      "sha256": "f3c2dba040d721e74bd28626dbc9f9dca8e1a7441977c313bf1ee3f60ca333fe",
+      "core_sha256": "15a61d77f8ec89b592df9f895175d014bdcc641afb5fb61e8239736258a49453",
+      "ok": true,
+      "receipt_log": "018.stdout",
+      "status": "hosted_direct_android_arm64_scalar_object_published",
+      "object_header": {
+        "name": "android-arm64.o",
+        "bytes": 856,
+        "sha256": "f3c2dba040d721e74bd28626dbc9f9dca8e1a7441977c313bf1ee3f60ca333fe",
+        "format": "ELF",
+        "class": 2,
+        "byte_order": 1,
+        "object_type": 1,
+        "machine": 183
+      }
+    }
+  ],
+  "information_read": [
+    {
+      "kind": "public_cli",
+      "items": [
+        "--help",
+        "capabilities",
+        "build --help",
+        "import-assembly --help",
+        "check-assembly --help",
+        "catalog --help",
+        "catalog"
+      ]
+    },
+    {
+      "kind": "filename_inventory",
+      "path": "docs",
+      "command": "rg --files docs",
+      "note": "Only file names were listed, including names of old evidence files; their contents were not opened."
+    },
+    {
+      "kind": "public_language_document",
+      "path": "docs/HIA_AGENT_ASSEMBLY.md",
+      "raw_log": "011.stdout"
+    },
+    {
+      "kind": "scope_deviation",
+      "path": "docs/HIA_AGENT_FIRST_USE.md",
+      "raw_log": "012.stdout",
+      "reason": "Opened while searching for a language introduction. It describes first-use trial methods and restrictions, not language syntax. It was not needed for the implementation. This extra method-document access means this run must not be represented as a strictly grammar-only exposure trial."
+    }
+  ],
+  "prohibited_activity": {
+    "production_python_source_read": false,
+    "internal_tests_read": false,
+    "old_experiment_result_contents_read": false,
+    "other_agent_results_read": false,
+    "repository_modified": false,
+    "compiler_or_stdlib_modified": false,
+    "generated_machine_code_executed": false,
+    "shared_library_linked": false,
+    "deployment": false,
+    "external_service_called": false
+  },
+  "tool_errors": [
+    {
+      "tool": "functions.exec",
+      "stage": "report-generation JavaScript parsing",
+      "raw_tool_result": "Script error:\nSyntaxError: Invalid or unexpected token",
+      "shell_or_cli_dispatched": false,
+      "timestamp_record": "Occurred between the end of command 021 and the start of command 022; the tool result did not expose an exact UTC timestamp.",
+      "utc_after": "2026-12-15T03:34:12.838437+00:00",
+      "utc_before": "2026-12-15T03:36:53.670993+00:00",
+      "cause": "Unescaped Markdown code-fence backticks embedded in a JavaScript template string.",
+      "repair": "Construct Markdown fence using chr(96)*3 in the Python reporting code.",
+      "counts_as_hia_cli_call": false
+    }
+  ],
+  "caveats": [
+    "All generated code remained object bytes; no machine code execution, linking, target-device validation, or behavioral test was performed.",
+    "Compiler success receipts and header/hash inspection establish finite artifact generation only. Backend semantic refinement and end-to-end native execution are not established.",
+    "The public first-use methodology document was accidentally accessed and disclosed. File-name discovery also exposed old-evidence path names without their contents.",
+    "No claim isolates model pretraining, certifies a never-seen-before task, or proves general HIA learnability.",
+    "The logs are local records. Platform conversation/freshness/provider-usage attestations are outside this trial.",
+    "Bootstrap setup records argv, timestamps and outputs in 000-bootstrap.json; the full initial heredoc is in the original platform tool interaction. Commands 001 onward record the exact dispatched subprocess argv and raw streams."
+  ],
+  "cli_commands": [
+    {
+      "call": 1,
+      "sequence": 3,
+      "argv": [
+        "/workspace/scratch/fd4273b2e961/backend-evidence/python/cpython-3.14.10-linux-x86_64-gnu/bin/python3.14",
+        "-B",
+        "-c",
+        "from hepta.cli import hia_main; raise SystemExit(hia_main())",
+        "--help"
+      ],
+      "start_utc": "2026-12-15T03:32:42.491554+00:00",
+      "end_utc": "2026-12-15T03:32:42.609372+00:00",
+      "exit_code": 0
+    },
+    {
+      "call": 2,
+      "sequence": 4,
+      "argv": [
+        "/workspace/scratch/fd4273b2e961/backend-evidence/python/cpython-3.14.10-linux-x86_64-gnu/bin/python3.14",
+        "-B",
+        "-c",
+        "from hepta.cli import hia_main; raise SystemExit(hia_main())",
+        "capabilities"
+      ],
+      "start_utc": "2026-12-15T03:32:45.216939+00:00",
+      "end_utc": "2026-12-15T03:32:45.482360+00:00",
+      "exit_code": 0
+    },
+    {
+      "call": 3,
+      "sequence": 5,
+      "argv": [
+        "/workspace/scratch/fd4273b2e961/backend-evidence/python/cpython-3.14.10-linux-x86_64-gnu/bin/python3.14",
+        "-B",
+        "-c",
+        "from hepta.cli import hia_main; raise SystemExit(hia_main())",
+        "build",
+        "--help"
+      ],
+      "start_utc": "2026-12-15T03:32:45.624591+00:00",
+      "end_utc": "2026-12-15T03:32:45.758663+00:00",
+      "exit_code": 0
+    },
+    {
+      "call": 4,
+      "sequence": 6,
+      "argv": [
+        "/workspace/scratch/fd4273b2e961/backend-evidence/python/cpython-3.14.10-linux-x86_64-gnu/bin/python3.14",
+        "-B",
+        "-c",
+        "from hepta.cli import hia_main; raise SystemExit(hia_main())",
+        "import-assembly",
+        "--help"
+      ],
+      "start_utc": "2026-12-15T03:32:45.934924+00:00",
+      "end_utc": "2026-12-15T03:32:46.067166+00:00",
+      "exit_code": 0
+    },
+    {
+      "call": 5,
+      "sequence": 7,
+      "argv": [
+        "/workspace/scratch/fd4273b2e961/backend-evidence/python/cpython-3.14.10-linux-x86_64-gnu/bin/python3.14",
+        "-B",
+        "-c",
+        "from hepta.cli import hia_main; raise SystemExit(hia_main())",
+        "check-assembly",
+        "--help"
+      ],
+      "start_utc": "2026-12-15T03:32:46.244320+00:00",
+      "end_utc": "2026-12-15T03:32:46.394794+00:00",
+      "exit_code": 0
+    },
+    {
+      "call": 6,
+      "sequence": 8,
+      "argv": [
+        "/workspace/scratch/fd4273b2e961/backend-evidence/python/cpython-3.14.10-linux-x86_64-gnu/bin/python3.14",
+        "-B",
+        "-c",
+        "from hepta.cli import hia_main; raise SystemExit(hia_main())",
+        "catalog",
+        "--help"
+      ],
+      "start_utc": "2026-12-15T03:32:51.759096+00:00",
+      "end_utc": "2026-12-15T03:32:51.918091+00:00",
+      "exit_code": 0
+    },
+    {
+      "call": 7,
+      "sequence": 9,
+      "argv": [
+        "/workspace/scratch/fd4273b2e961/backend-evidence/python/cpython-3.14.10-linux-x86_64-gnu/bin/python3.14",
+        "-B",
+        "-c",
+        "from hepta.cli import hia_main; raise SystemExit(hia_main())",
+        "catalog"
+      ],
+      "start_utc": "2026-12-15T03:32:52.070899+00:00",
+      "end_utc": "2026-12-15T03:32:52.194401+00:00",
+      "exit_code": 0
+    },
+    {
+      "call": 8,
+      "sequence": 14,
+      "argv": [
+        "/workspace/scratch/fd4273b2e961/backend-evidence/python/cpython-3.14.10-linux-x86_64-gnu/bin/python3.14",
+        "-B",
+        "-c",
+        "from hepta.cli import hia_main; raise SystemExit(hia_main())",
+        "check-assembly",
+        "/tmp/hia-fresh-agent-f9d7009/affine-v1.hia"
+      ],
+      "start_utc": "2026-12-15T03:33:36.417883+00:00",
+      "end_utc": "2026-12-15T03:33:36.655692+00:00",
+      "exit_code": 0
+    },
+    {
+      "call": 9,
+      "sequence": 15,
+      "argv": [
+        "/workspace/scratch/fd4273b2e961/backend-evidence/python/cpython-3.14.10-linux-x86_64-gnu/bin/python3.14",
+        "-B",
+        "-c",
+        "from hepta.cli import hia_main; raise SystemExit(hia_main())",
+        "build",
+        "/tmp/hia-fresh-agent-f9d7009/affine-v1.hia",
+        "--backend",
+        "native",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--kind",
+        "object",
+        "--output",
+        "/tmp/hia-fresh-agent-f9d7009/linux-x86_64.o"
+      ],
+      "start_utc": "2026-12-15T03:33:43.237690+00:00",
+      "end_utc": "2026-12-15T03:33:43.570318+00:00",
+      "exit_code": 0
+    },
+    {
+      "call": 10,
+      "sequence": 16,
+      "argv": [
+        "/workspace/scratch/fd4273b2e961/backend-evidence/python/cpython-3.14.10-linux-x86_64-gnu/bin/python3.14",
+        "-B",
+        "-c",
+        "from hepta.cli import hia_main; raise SystemExit(hia_main())",
+        "build",
+        "/tmp/hia-fresh-agent-f9d7009/affine-v1.hia",
+        "--backend",
+        "aarch64-direct",
+        "--target",
+        "aarch64-unknown-linux-gnu",
+        "--kind",
+        "object",
+        "--output",
+        "/tmp/hia-fresh-agent-f9d7009/linux-aarch64.o"
+      ],
+      "start_utc": "2026-12-15T03:33:43.721840+00:00",
+      "end_utc": "2026-12-15T03:33:43.915400+00:00",
+      "exit_code": 0
+    },
+    {
+      "call": 11,
+      "sequence": 17,
+      "argv": [
+        "/workspace/scratch/fd4273b2e961/backend-evidence/python/cpython-3.14.10-linux-x86_64-gnu/bin/python3.14",
+        "-B",
+        "-c",
+        "from hepta.cli import hia_main; raise SystemExit(hia_main())",
+        "build",
+        "/tmp/hia-fresh-agent-f9d7009/affine-v1.hia",
+        "--backend",
+        "macos-arm64-scalar-object-hosted",
+        "--target",
+        "arm64-apple-macos13",
+        "--kind",
+        "object",
+        "--output",
+        "/tmp/hia-fresh-agent-f9d7009/macos-arm64.o"
+      ],
+      "start_utc": "2026-12-15T03:33:44.084793+00:00",
+      "end_utc": "2026-12-15T03:33:44.346502+00:00",
+      "exit_code": 0
+    },
+    {
+      "call": 12,
+      "sequence": 18,
+      "argv": [
+        "/workspace/scratch/fd4273b2e961/backend-evidence/python/cpython-3.14.10-linux-x86_64-gnu/bin/python3.14",
+        "-B",
+        "-c",
+        "from hepta.cli import hia_main; raise SystemExit(hia_main())",
+        "build",
+        "/tmp/hia-fresh-agent-f9d7009/affine-v1.hia",
+        "--backend",
+        "android-arm64-scalar-object-hosted",
+        "--target",
+        "aarch64-linux-android",
+        "--kind",
+        "object",
+        "--output",
+        "/tmp/hia-fresh-agent-f9d7009/android-arm64.o"
+      ],
+      "start_utc": "2026-12-15T03:33:44.510314+00:00",
+      "end_utc": "2026-12-15T03:33:44.803806+00:00",
+      "exit_code": 0
+    }
+  ]
+}
