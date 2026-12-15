@@ -1,7 +1,7 @@
 name: Disposable child I/O original cold gate
 on:
   push:
-    branches: ["audit/hia-child-io-cold-19a145-38b4-v1"]
+    branches: ["audit/hia-current-main-io-cold-58062c-38b4-v1"]
 permissions:
   contents: read
 jobs:
@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: TrillionniumFoundation/Hepta
-          ref: 19a1453e6b3c06feafd3def2b02bdb4302030d59
+          ref: 58062c5f39e73b652f1979e979e4a7908203dcc6
           path: source
           persist-credentials: false
           fetch-depth: 1
@@ -30,7 +30,8 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: disposable-child-io-19a145-cold-originals
+          name: current-main-child-io-58062c-cold-originals
           path: evidence
           if-no-files-found: error
           compression-level: 9
+          include-hidden-files: true

@@ -12,12 +12,12 @@ import subprocess
 import sys
 import time
 
-SOURCE_HEAD = "19a1453e6b3c06feafd3def2b02bdb4302030d59"
-SOURCE_TREE = "917cc7e4328d8b85398cc3a306a66d098f73ec8d"
-FILES = 3335
-BYTES = 89197178
+SOURCE_HEAD = "58062c5f39e73b652f1979e979e4a7908203dcc6"
+SOURCE_TREE = "308d61456d9765d0cf095b9001f0f3b813edab7d"
+FILES = 3372
+BYTES = 91092753
 PYTHON_SHA256 = "ee456eb76dd1a7a1b86a41a8002901f24a7b7ae9ca89ea8ceae77dc5a9f94cba"
-CAPTURE_SHA256 = "b31ad494f514c4bffb9edc4bca088445c23641d673b5c17fdb13754de607b179"
+CAPTURE_SHA256 = "601173a1950d350c8ca60d625c596131632dff6dc4ff3748d5f8f30ce90224ff"
 PINS = {
     "tools/replay_hia_selfhost_cold.py": "732e93ce69fc997e9d9cb11aed89d015045f0a2f06c1962ea1134cc9359da38b",
     "tools/hia_selfhost_process_owner.py": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
@@ -25,7 +25,7 @@ PINS = {
     "tools/hia_selfhost_native_observer.py": "676ab0c2b1c005c451c8425c4587e1840dc14993944ca6b949d62fc74494e6f1",
     "tools/hia_selfhost_child.py": "1468b9d83693ae803ba3ae6939e2b7cf443dcc0852f438d6edffae27503eac1e",
     "tests/test_hia_selfhost.py": "1f16b02abedf488a56398bf94c711549cc8b2af22364801c103c289d654565a5",
-    "docs/HIA_SELFHOST_CORE_SUPPORT.json": "f1022a1f72f7764f62fb6fec38e0c0171dd8dddb0b405eedfc7d0d2f6844b6b0",
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json": "5240ba2af4901ac5b0e346344b642f4e75d765efe94a6ffdf3e24152e58261c6",
 }
 EXPECTED_CHECKS = {
     "nested_process_exit_zero", "owned_process_tree_cleanup_confirmed",
