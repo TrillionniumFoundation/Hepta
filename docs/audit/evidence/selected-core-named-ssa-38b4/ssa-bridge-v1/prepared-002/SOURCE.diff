@@ -1,0 +1,51 @@
+--- attempt001/source/HiaSelectedSsaBridgeSpec.lean
++++ attempt002/source/HiaSelectedSsaBridgeSpec.lean
+@@ -44,8 +44,8 @@
+     Option HiaNamedSelectedCore.NamedProgram :=
+   match source.parameters with
+   | [first, second] =>
+-      some { first := first, second := second,
+-        code := source.code.map fromSsaInstruction, result := source.result }
++      some (HiaNamedSelectedCore.NamedProgram.mk first second
++        (source.code.map fromSsaInstruction) source.result)
+   | _ => none
+ 
+ def valuesOf (environment : HiaSelectedSsaReflection.SsaEnvironment) :
+--- attempt001/source/HiaSelectedSsaBridgeProof.lean
++++ attempt002/source/HiaSelectedSsaBridgeProof.lean
+@@ -109,7 +109,6 @@
+     cases evaluated : evaluateSsa (toSsaOperation instruction.expression) environment with
+     | none => simp [evaluated]
+     | some value =>
+-        simp only [evaluated, Option.map_some]
+         exact congrArg some
+           (values_of_append_fresh environment instruction.output value fresh).symm
+   · simp [fresh]
+@@ -134,7 +133,8 @@
+   · subst query
+     simp [valuesOf, readSsa, initialValues, assign, distinct]
+   · by_cases secondMatch : query = second
+-    · simp [valuesOf, readSsa, initialValues, assign, firstMatch, secondMatch]
++    · subst query
++      simp [valuesOf, readSsa, initialValues, assign, Ne.symm distinct]
+     · simp [valuesOf, readSsa, initialValues, assign, firstMatch, secondMatch]
+ 
+ theorem source_semantics_agree : SourceSemanticsAgree := by
+@@ -165,7 +165,8 @@
+       · cases found : position query rest with
+         | none =>
+             by_cases last : query = name
+-            · simp [position, same, ih, found, last]
++            · subst query
++              simp [position, same, ih, found]
+             · simp [position, same, ih, found, last]
+         | some index => simp [position, same, ih, found]
+ 
+@@ -254,7 +255,6 @@
+                       extendScope (positionScope names) instruction.output))
+                 else none) = _
+             rw [if_pos fresh, compiledOperation]
+-            simp only [Option.map_some]
+             rw [fresh_position_scope_agrees names instruction.output fresh]
+           have compiledTail :=
+             ih (names ++ [instruction.output]) (index + 1) rows tailChecked
