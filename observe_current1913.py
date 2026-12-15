@@ -1,6 +1,6 @@
-"""Observe one complete current1913 source gate on an independent fixed GitHub checkout.
+"""Observe the complete narrow-journal source gate on an independent fixed GitHub checkout.
 
-The audit branch is only a runner. Product bytes always belong to the fixed current1913 source commit.
+The audit branch is only a runner. Product bytes always belong to the fixed 866adb source commit.
 This does not execute or qualify a native constructor, cold build or delivery.
 """
 from __future__ import annotations
@@ -23,49 +23,34 @@ import time
 import traceback
 
 INPUT = {
-    "head": "9029e1172bee41697bb856a20b7b763e3b18bd82",
-    "tree": "b0e9e921387c6ee612286a8bc518955ce2d656e0",
-    "source_count": 11244,
-    "source_bytes": 704615744,
-    "expected_tests": 28,
+    "head": "866adb290d6ccabdec3313cb3f3430ad92e734a2",
+    "tree": "aab19b64e1359ff0d25f32a062ed77f3deec60e2",
+    "source_count": 11246,
+    "source_bytes": 704629685,
+    "expected_tests": 32,
     "inner_seconds": 180,
     "cleanup_seconds": 3,
-    "test_selector": "tests.test_hia_current_composition_ordinary_profile",
-    "native_authority_sha256": "0e59205db3c29c552a864f2bc171876eb2fe572facb01a803c74d2f594732924",
+    "test_selectors": [
+        "tests.test_hia_cold_small_records",
+        "tests.test_hia_cold_lz_dictionary",
+        "tests.test_hia_cold_journal_raw_bypass",
+        "tests.test_hia_cold_codec_word_reductions",
+        "tests.test_hia_cold_driver_frame",
+        "tests.test_hia_cold_codec_loops",
+        "tests.test_hia_cold_bulk_word.ColdBulkWordScopeTests.test_driver_only_put_changes_and_original_partial_trap_order_remains"
+    ],
+    "native_authority_sha256": "08f2fa3ea89c9e0cc62570c21c9a216d2a170a4f6493a380a1d26a55d7c16e2c"
 }
-RUNNER_BRANCH = "audit/hia-current1913-bound-source-actions-38b4-v5"
+RUNNER_BRANCH = "audit/hia-short-arguments-source-actions-38b4-v1"
 RUNNER_FILES = (".github/workflows/hia-current1913-source.yml", "observe_current1913.py")
-TEST_OWNER_PIN = {"bytes": 2142, "sha256": "2db0eb85d2be8d70b2d601287e4e9161c32ae85381a2f8417a6d36d9c24b4437"}
-EXPECTED_CLASSES = ["CurrentCompositionOrdinaryProfileSourceTests","CurrentCompositionOrdinaryBindingSourceTests"]
+TEST_OWNER_PIN = {"bytes":2144,"sha256":"676e0ff104eb97552f33198c9104b476e90ff521576f469bf13093f1fa57881e"}
+EXPECTED_CLASSES = ["ColdSmallRecordAuthorTests"]
 EXPECTED_METHODS = [
-    "test_complete_fixed_declaration_keeps_all_obligations_unbound",
-    "test_ordinary_entry_refuses_both_write_modes_and_preserves_registered_bytes",
-    "test_component_entry_refuses_without_reading_supplier_or_creating_output",
-    "test_unknown_and_cross_profile_values_refuse_before_capture",
-    "test_single_binding_or_qualification_bit_cannot_enable_execution",
-    "test_changed_shape_counts_budget_and_duplicate_keys_refuse",
-    "test_fixed_physical_capture_rejects_links_and_oversized_inputs",
-    "test_postflight_runs_and_preserves_the_original_unbound_error",
-    "test_complete_previous_entrypoint_bytes_and_functions_restore",
-    "test_real_public_clis_select_the_unbound_profile_without_output",
-    "test_three_registered_sources_and_explicit_public_cli_choices",
-    "test_fixed_registry_cannot_be_replaced_in_loaded_namespace",
-    "test_complete_relations_replay_and_reject_other_preimages",
-    "test_duplicate_json_nonfinite_and_boolean_byte_sizes_refuse",
-    "test_capture_checks_same_bytes_inode_replacement_and_links",
-    "test_named_comparison_never_replaces_physical_callback",
-    "test_private_complete_classes_preserve_super_defaults_and_original_namespace",
-    "test_complete_program_selection_requires_unique_preimage_and_full_inverse",
-    "test_all_complete_retained_programs_and_selections_replay_inversely",
-    "test_full_supplier_bodies_are_reused_without_dropping_predicates",
-    "test_original_sixty_phase_topology_and_cleanup_remain_required",
-    "test_current_provenance_rejects_old_domain_and_broader_claims",
-    "test_complete_binding_data_schema_is_implemented_without_granting_execution",
-    "test_loaded_factory_defaults_constants_and_full_code_are_checked",
-    "test_complete_frozen_comparison_projects_changed_extra_inputs_before_original_reader",
-    "test_exported_private_views_keep_complete_identity_and_binding_domain",
-    "test_one_engine_runtime_values_remain_permitted_through_complete_view_aliases",
-    "test_actual_normal_report_binds_binary_manifest_separately_from_json"
+    "test_default_author_selects_exact_reviewed_hia_and_complete_inverse",
+    "test_earlier_author_profiles_are_retained_without_coalescing",
+    "test_new_option_is_boolean_and_explicit_true_matches_default",
+    "test_short_argument_records_keep_complete_bytes_and_next_state",
+    "test_payload_word_and_empty_records_retain_original_codec_boundaries"
 ]
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -92,13 +77,13 @@ ENV = {"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C",
        "GIT_CONFIG_GLOBAL": "/dev/null"}
 started = time.monotonic()
 report = {
-    "schema": "hepta.audit.current1913-bound-actions-source-controls.v1",
+    "schema": "hepta.audit.current1913-short-arguments-actions-source-controls.v1",
     "passed": False,
     "source_head": INPUT["head"],
     "source_tree": INPUT["tree"],
     "source_count": INPUT["source_count"],
     "source_bytes": INPUT["source_bytes"],
-    "expected_tests": 28,
+    "expected_tests": 32,
     "test_seconds": 180,
     "cleanup_seconds": 3,
     "cleanup_escalation_seconds": 3,
@@ -278,10 +263,10 @@ try:
     runner_before = runner_snapshot("RUNNER_BEFORE")
     report["runner_before"] = runner_before
     own_raw = ordinary(AUDIT / "observe_current1913.py")[0]
-    start = own_raw.index(b'\n    argv = [sys.executable, "-B", "tools/run_hia_unittest_gate.py", INPUT["test_selector"]]') + 1
+    start = own_raw.index(b'\n    argv = [sys.executable, "-B", "tools/run_hia_unittest_gate.py", *INPUT["test_selectors"]]') + 1
     end_marker = b'    report["passed"] = True\n'
     end = own_raw.index(end_marker, start) + len(end_marker)
-    require(pin(own_raw[start:end]) == TEST_OWNER_PIN, "original complete 2142-byte test owner changed")
+    require(pin(own_raw[start:end]) == TEST_OWNER_PIN, "original test owner with only explicit selector expansion changed")
     report["original_test_owner"] = TEST_OWNER_PIN
     before = snapshot("SOURCE_BEFORE")
     report["source_before"] = before
@@ -291,18 +276,42 @@ try:
             and len(authority_value["paths"]) == 1913, "actual native authority differs")
     report["native_authority"] = {**pin(authority), "files": 1913, "changed": False}
     (EVIDENCE / "HIA_NATIVE_SOURCE_AUTHORITY.json").write_bytes(authority)
-    test_source = ordinary(SOURCE / "tests/test_hia_current_composition_ordinary_profile.py")[0]
+    test_source = ordinary(SOURCE / "tests/test_hia_cold_small_records.py")[0]
     module = ast.parse(test_source)
     classes = [node for node in module.body if isinstance(node, ast.ClassDef)]
     require([node.name for node in classes] == EXPECTED_CLASSES,
             "the complete original and new test classes differ")
     names = [node.name for item in classes for node in item.body
              if isinstance(node, ast.FunctionDef) and node.name.startswith("test_")]
-    require(names == EXPECTED_METHODS and len(set(names)) == 28,
+    require(names == EXPECTED_METHODS and len(set(names)) == 5,
             "current1913 complete method inventory differs")
     report["test_methods"] = names
+    report["all_test_selectors"] = INPUT["test_selectors"]
+    # The current native contract producer has not executed for these new inputs.
+    contract_path = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+    contract_raw = ordinary(SOURCE / contract_path)[0]
+    require(pin(contract_raw) == {"bytes": 376045, "sha256":
+            "879af6888e246eb424be61e7c0be4947f5c348e1d3e0c731286ced74f81c7222"},
+            "the retained pending native contract was replaced")
+    contract = json.loads(contract_raw)
+    native_files = contract["source_identity"]["files"]
+    require(type(native_files) is dict and len(native_files) == 1912
+            and set(native_files) == set(authority_value["paths"]) - {contract_path},
+            "the fixed current native contract input domain differs")
+    captured = json.loads(gzip.decompress((EVIDENCE / "SOURCE_BEFORE.json.gz").read_bytes()))
+    changed_inputs = sorted(name for name, digest in native_files.items()
+                            if captured[name]["sha256"] != digest)
+    require(changed_inputs == ["docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
+                               "examples/hia_bootstrap/cold_qualification_driver.hepta"],
+            "unexpected unproduced native contract input")
+    report["pending_native_contract"] = {
+        "old_contract": pin(contract_raw), "source_inputs": 1912,
+        "changed_actual_inputs": changed_inputs, "actual_native_producer_executed": False,
+        "new_preseed_required": True, "normal_native_prepare_required": True,
+        "source_gate_grants_native_construction": False,
+    }
     save()
-    argv = [sys.executable, "-B", "tools/run_hia_unittest_gate.py", INPUT["test_selector"]]
+    argv = [sys.executable, "-B", "tools/run_hia_unittest_gate.py", *INPUT["test_selectors"]]
     report["command"] = argv
     begin = time.monotonic()
     with (EVIDENCE / "stdout.bin").open("xb") as stdout, (EVIDENCE / "stderr.bin").open("xb") as stderr:
