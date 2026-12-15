@@ -1,0 +1,783 @@
+--- original-final-author-text
++++ candidate-final-author-text
+@@ -1,8 +1,8 @@
+ def advance(s: readbuf, o: mutbuf, w: mutbuf) -> u32:
+     if length(o) != 128 or length(w) != 4194304:
+         return 0
+-    phase = get(w, 0)
+-    r = get(w, 8)
++    phase = word_load(w, 0)
++    r = word_load(w, 8)
+     if phase >= 200 and phase < 250:
+         return transfer(s, o, w, phase, r)
+     if phase >= 250 and phase < 300:
+@@ -49,15 +49,15 @@
+         put(w, 2000, r)
+         return call(o, w, 4, 5, uint(s, 24, 8), 1200, 0, 0, 0, 0, 12)
+     if p == 4:
+-        if getn(w, 1224, 4) & 61440 != 16384 or getn(w, 1224, 4) & 63 != 0 or getn(w, 1228, 4) != get(w, 2000):
++        if getn(w, 1224, 4) & 61440 != 16384 or getn(w, 1224, 4) & 63 != 0 or getn(w, 1228, 4) != word_load(w, 2000):
+             return finish(o, w, 65)
+         return call(o, w, 5, 5, uint(s, 72, 8), 1200, 0, 0, 0, 0, 12)
+     if p == 5:
+-        if regular(w) == 0 or get(w, 1248) != 0:
++        if regular(w) == 0 or word_load(w, 1248) != 0:
+             return finish(o, w, 65)
+         return call(o, w, 6, 5, uint(s, 40, 8), 1200, 0, 0, 0, 0, 12)
+     if p == 6:
+-        if getn(w, 1224, 4) & 61440 != 32768 or get(w, 1248) != 64:
++        if getn(w, 1224, 4) & 61440 != 32768 or word_load(w, 1248) != 64:
+             return finish(o, w, 65)
+         return call(o, w, 7, 72, uint(s, 40, 8), 1034, 0, 0, 0, 0, 0)
+     if p == 7:
+@@ -65,11 +65,11 @@
+             return finish(o, w, 65)
+         return reading(o, w, uint(s, 40, 8), 10000, 64, 0, 8)
+     if p == 8:
+-        if get(w, 10000) != 3544415710778313032 or get(w, 10008) != uint(s, 64, 8) or get(w, 10016) != uint(s, 56, 8) or (get(w, 10024) == 0):
++        if word_load(w, 10000) != 3544415710778313032 or word_load(w, 10008) != uint(s, 64, 8) or word_load(w, 10016) != uint(s, 56, 8) or (word_load(w, 10024) == 0):
+             return finish(o, w, 65)
+         return call(o, w, 9, 5, uint(s, 48, 8), 1200, 0, 0, 0, 0, 12)
+     if p == 9:
+-        if getn(w, 1224, 4) & 61440 != 32768 or get(w, 1248) != uint(s, 56, 8):
++        if getn(w, 1224, 4) & 61440 != 32768 or word_load(w, 1248) != uint(s, 56, 8):
+             return finish(o, w, 65)
+         return call(o, w, 10, 72, uint(s, 48, 8), 1034, 0, 0, 0, 0, 0)
+     if p == 10:
+@@ -81,11 +81,11 @@
+             return finish(o, w, 65)
+         return call(o, w, 12, 5, uint(s, 32, 8), 1200, 0, 0, 0, 0, 12)
+     if p == 12:
+-        if regular(w) == 0 or get(w, 1248) != get(w, 10024):
+-            return finish(o, w, 65)
+-        put(w, 2016, get(w, 1200))
+-        put(w, 2024, get(w, 1208))
+-        return hash_view(o, w, uint(s, 32, 8), 0, get(w, 10024), 13)
++        if regular(w) == 0 or word_load(w, 1248) != word_load(w, 10024):
++            return finish(o, w, 65)
++        put(w, 2016, word_load(w, 1200))
++        put(w, 2024, word_load(w, 1208))
++        return hash_view(o, w, uint(s, 32, 8), 0, word_load(w, 10024), 13)
+     if p == 13:
+         if same(w, 4096, 10032, 32) == 0:
+             return finish(o, w, 74)
+@@ -97,34 +97,34 @@
+         put(w, 2008, r)
+         return call(o, w, 15, 91, r, 384, 0, 0, 0, 0, 0)
+     if p == 15:
+-        return call(o, w, 16, 77, get(w, 2008), get(w, 10024), 0, 0, 0, 0, 0)
++        return call(o, w, 16, 77, word_load(w, 2008), word_load(w, 10024), 0, 0, 0, 0, 0)
+     if p == 16:
+         put(w, 2240, 0)
+         return resume(s, o, w, 20)
+     if p == 20:
+-        if get(w, 2240) == get(w, 10024):
+-            return call(o, w, 17, 72, get(w, 2008), 1033, 15, 0, 0, 0, 0)
+-        if get(w, 2240) > get(w, 10024):
+-            return finish(o, w, 74)
+-        put(w, 2248, minimum(65536, get(w, 10024) - get(w, 2240)))
++        if word_load(w, 2240) == word_load(w, 10024):
++            return call(o, w, 17, 72, word_load(w, 2008), 1033, 15, 0, 0, 0, 0)
++        if word_load(w, 2240) > word_load(w, 10024):
++            return finish(o, w, 74)
++        put(w, 2248, minimum(65536, word_load(w, 10024) - word_load(w, 2240)))
+         return deadline(s, o, w, 21)
+     if p == 21:
+-        return reading(o, w, uint(s, 32, 8), 3866624, get(w, 2248), get(w, 2240), 22)
++        return reading(o, w, uint(s, 32, 8), 3866624, word_load(w, 2248), word_load(w, 2240), 22)
+     if p == 22:
+-        return writing_at(o, w, get(w, 2008), 3866624, get(w, 2248), get(w, 2240), 23)
++        return writing_at(o, w, word_load(w, 2008), 3866624, word_load(w, 2248), word_load(w, 2240), 23)
+     if p == 23:
+-        put(w, 2240, get(w, 2240) + get(w, 2248))
++        put(w, 2240, word_load(w, 2240) + word_load(w, 2248))
+         return resume(s, o, w, 20)
+     if p == 17:
+-        return call(o, w, 18, 72, get(w, 2008), 1034, 0, 0, 0, 0, 0)
++        return call(o, w, 18, 72, word_load(w, 2008), 1034, 0, 0, 0, 0, 0)
+     if p == 18:
+         if r & 15 != 15:
+             return finish(o, w, 74)
+-        return call(o, w, 19, 5, get(w, 2008), 1200, 0, 0, 0, 0, 12)
++        return call(o, w, 19, 5, word_load(w, 2008), 1200, 0, 0, 0, 0, 12)
+     if p == 19:
+-        if getn(w, 1224, 4) & 61440 != 32768 or getn(w, 1224, 4) & 511 != 384 or getn(w, 1228, 4) != get(w, 2000) or (get(w, 1248) != get(w, 10024)):
+-            return finish(o, w, 74)
+-        return hash_view(o, w, get(w, 2008), 0, get(w, 10024), 24)
++        if getn(w, 1224, 4) & 61440 != 32768 or getn(w, 1224, 4) & 511 != 384 or getn(w, 1228, 4) != word_load(w, 2000) or (word_load(w, 1248) != word_load(w, 10024)):
++            return finish(o, w, 74)
++        return hash_view(o, w, word_load(w, 2008), 0, word_load(w, 10024), 24)
+     if p == 24:
+         if same(w, 4096, 10032, 32) == 0:
+             return finish(o, w, 74)
+@@ -137,13 +137,13 @@
+         put(w, 2312, 0)
+         return resume(s, o, w, 500)
+     if p == 190:
+-        if get(w, 1400) * 1000000000 + get(w, 1408) >= uint(s, 16, 8):
++        if word_load(w, 1400) * 1000000000 + word_load(w, 1408) >= uint(s, 16, 8):
+             return finish(o, w, 124)
+-        return resume(s, o, w, get(w, 2096))
++        return resume(s, o, w, word_load(w, 2096))
+     return finish(o, w, 65)
+ 
+ def regular(w: mutbuf) -> u64:
+-    if getn(w, 1224, 4) & 61440 != 32768 or getn(w, 1224, 4) & 63 != 0 or getn(w, 1228, 4) != get(w, 2000) or (get(w, 1216) != 1) or (get(w, 1248) >> 63 != 0):
++    if getn(w, 1224, 4) & 61440 != 32768 or getn(w, 1224, 4) & 63 != 0 or getn(w, 1228, 4) != word_load(w, 2000) or (word_load(w, 1216) != 1) or (word_load(w, 1248) >> 63 != 0):
+         return 0
+     return 1
+ 
+@@ -155,103 +155,103 @@
+     if failed(r):
+         return finish(o, w, 74)
+     if p == 500:
+-        if get(w, 2032) == get(w, 10024):
+-            if get(w, 2040) != uint(s, 64, 8) or get(w, 2048) != 0 or get(w, 2056) != 0:
++        if word_load(w, 2032) == word_load(w, 10024):
++            if word_load(w, 2040) != uint(s, 64, 8) or word_load(w, 2048) != 0 or word_load(w, 2056) != 0:
+                 return finish(o, w, 74)
+             return call(o, w, 300, 257, uint(s, 24, 8), 61000, 720896, 0, 0, 0, 12)
+-        if get(w, 2032) > get(w, 10024) or get(w, 10024) - get(w, 2032) < 33:
++        if word_load(w, 2032) > word_load(w, 10024) or word_load(w, 10024) - word_load(w, 2032) < 33:
+             return finish(o, w, 74)
+         return deadline(s, o, w, 501)
+     if p == 501:
+-        return journal_window_read(s, o, w, 800000, 32, get(w, 2032), 502)
++        return journal_window_read(s, o, w, 800000, 32, word_load(w, 2032), 502)
+     if p == 502:
+-        size = get(w, 800016)
+-        if get(w, 800000) == 3688547331399043400:
+-            if size != 8 or get(w, 800024) != 3 or get(w, 800008) == 0 or (get(w, 800008) > 65504) or (get(w, 10024) - get(w, 2032) < 40):
++        size = word_load(w, 800016)
++        if word_load(w, 800000) == 3688547331399043400:
++            if size != 8 or word_load(w, 800024) != 3 or word_load(w, 800008) == 0 or (word_load(w, 800008) > 65504) or (word_load(w, 10024) - word_load(w, 2032) < 40):
+                 return finish(o, w, 74)
+-            put(w, 2256, get(w, 800008))
+-            return journal_window_read(s, o, w, 800032, 8, get(w, 2032) + 32, 505)
+-        if size == 0 or size > 65504 or size > get(w, 10024) - get(w, 2032) - 32:
+-            return finish(o, w, 74)
+-        return journal_window_read(s, o, w, 800032, size, get(w, 2032) + 32, 503)
++            put(w, 2256, word_load(w, 800008))
++            return journal_window_read(s, o, w, 800032, 8, word_load(w, 2032) + 32, 505)
++        if size == 0 or size > 65504 or size > word_load(w, 10024) - word_load(w, 2032) - 32:
++            return finish(o, w, 74)
++        return journal_window_read(s, o, w, 800032, size, word_load(w, 2032) + 32, 503)
+     if p == 503:
+-        encoded = get(w, 800016) + 32
++        encoded = word_load(w, 800016) + 32
+         size = archive_unpack_chunk(w, encoded)
+         if size == 0 or journal_bytes(w, size) == 0:
+             return finish(o, w, 74)
+         if encoded >= 64:
+             fingerprint = chunk_fingerprint(w, 800000, encoded)
+-            chunk_cache_store(w, fingerprint, get(w, 2032), encoded)
+-        put(w, 2032, get(w, 2032) + encoded)
++            chunk_cache_store(w, fingerprint, word_load(w, 2032), encoded)
++        put(w, 2032, word_load(w, 2032) + encoded)
+         return resume(s, o, w, 500)
+     if p == 505:
+-        prior = get(w, 800032)
+-        if prior >= get(w, 2032) or get(w, 2032) - prior < 64:
++        prior = word_load(w, 800032)
++        if prior >= word_load(w, 2032) or word_load(w, 2032) - prior < 64:
+             return finish(o, w, 74)
+         put(w, 2272, prior)
+-        return reading(o, w, get(w, 2008), 800000, 32, prior, 506)
++        return reading(o, w, word_load(w, 2008), 800000, 32, prior, 506)
+     if p == 506:
+-        if get(w, 800000) != 3544432143323187528 and get(w, 800000) != 3616489737361115464:
+-            return finish(o, w, 74)
+-        payload = get(w, 800016)
++        if word_load(w, 800000) != 3544432143323187528 and word_load(w, 800000) != 3616489737361115464:
++            return finish(o, w, 74)
++        payload = word_load(w, 800016)
+         if payload < 32 or payload > 65504:
+             return finish(o, w, 74)
+         encoded = payload + 32
+-        if encoded > get(w, 2032) - get(w, 2272) or get(w, 800008) != get(w, 2256):
++        if encoded > word_load(w, 2032) - word_load(w, 2272) or word_load(w, 800008) != word_load(w, 2256):
+             return finish(o, w, 74)
+         put(w, 2280, encoded)
+-        return reading(o, w, get(w, 2008), 800032, encoded - 32, get(w, 2272) + 32, 507)
++        return reading(o, w, word_load(w, 2008), 800032, encoded - 32, word_load(w, 2272) + 32, 507)
+     if p == 507:
+-        fingerprint = chunk_fingerprint(w, 800000, get(w, 2280))
++        fingerprint = chunk_fingerprint(w, 800000, word_load(w, 2280))
+         slot = chunk_cache_slot(fingerprint)
+-        if get(w, slot) != fingerprint or get(w, slot + 8) != get(w, 2272) + 1 or get(w, slot + 16) != get(w, 2280):
+-            return finish(o, w, 74)
+-        size = archive_unpack_chunk(w, get(w, 2280))
+-        if size == 0 or size != get(w, 2256) or journal_bytes(w, size) == 0:
+-            return finish(o, w, 74)
+-        put(w, 2032, get(w, 2032) + 40)
++        if word_load(w, slot) != fingerprint or word_load(w, slot + 8) != word_load(w, 2272) + 1 or word_load(w, slot + 16) != word_load(w, 2280):
++            return finish(o, w, 74)
++        size = archive_unpack_chunk(w, word_load(w, 2280))
++        if size == 0 or size != word_load(w, 2256) or journal_bytes(w, size) == 0:
++            return finish(o, w, 74)
++        put(w, 2032, word_load(w, 2032) + 40)
+         return resume(s, o, w, 500)
+     if p == 510:
+-        put(w, 2304, get(w, 2320))
+-        put(w, 2312, get(w, 2328))
+-        return journal_window_read(s, o, w, get(w, 2336), get(w, 2344), get(w, 2352), get(w, 2360))
++        put(w, 2304, word_load(w, 2320))
++        put(w, 2312, word_load(w, 2328))
++        return journal_window_read(s, o, w, word_load(w, 2336), word_load(w, 2344), word_load(w, 2352), word_load(w, 2360))
+     return finish(o, w, 65)
+ 
+ def journal_window_read(s: readbuf, o: mutbuf, w: mutbuf, buffer: u64, count: u64, offset: u64, after: u64) -> u32:
+     if count == 0 or count > 65536 or buffer < 800000 or (buffer > 865536) or (count > 865536 - buffer):
+         return finish(o, w, 74)
+-    if offset > get(w, 10024) or count > get(w, 10024) - offset:
++    if offset > word_load(w, 10024) or count > word_load(w, 10024) - offset:
+         return finish(o, w, 74)
+-    if offset >= get(w, 2304) and offset - get(w, 2304) <= get(w, 2312) and (count <= get(w, 2312) - (offset - get(w, 2304))):
+-        copyw(w, buffer, 3866624 + offset - get(w, 2304), count)
++    if offset >= word_load(w, 2304) and offset - word_load(w, 2304) <= word_load(w, 2312) and (count <= word_load(w, 2312) - (offset - word_load(w, 2304))):
++        copyw(w, buffer, 3866624 + offset - word_load(w, 2304), count)
+         return resume(s, o, w, after)
+     put(w, 2312, 0)
+     put(w, 2320, offset)
+-    put(w, 2328, minimum(65536, get(w, 10024) - offset))
++    put(w, 2328, minimum(65536, word_load(w, 10024) - offset))
+     put(w, 2336, buffer)
+     put(w, 2344, count)
+     put(w, 2352, offset)
+     put(w, 2360, after)
+-    return reading(o, w, get(w, 2008), 3866624, get(w, 2328), offset, 510)
++    return reading(o, w, word_load(w, 2008), 3866624, word_load(w, 2328), offset, 510)
+ 
+ def journal_bytes(w: mutbuf, size: u64) -> u64:
+     at = 0
+     while at < size:
+-        if get(w, 2056) != 0:
+-            n = minimum(size - at, get(w, 2056))
++        if word_load(w, 2056) != 0:
++            n = minimum(size - at, word_load(w, 2056))
+             at = at + n
+-            put(w, 2056, get(w, 2056) - n)
++            put(w, 2056, word_load(w, 2056) - n)
+         else:
+-            n = minimum(size - at, 64 - get(w, 2048))
+-            copyw(w, 12000 + get(w, 2048), 940000 + at, n)
++            n = minimum(size - at, 64 - word_load(w, 2048))
++            copyw(w, 12000 + word_load(w, 2048), 940000 + at, n)
+             at = at + n
+-            put(w, 2048, get(w, 2048) + n)
+-            if get(w, 2048) == 64:
+-                if get(w, 12000) != 3544416788815104328 or get(w, 12008) != get(w, 2040) or get(w, 12016) == 0 or (get(w, 12016) > 17) or (get(w, 12024) > 4096) or (get(w, 12032) > 128) or (get(w, 12040) > 1048576) or (get(w, 12048) > 9223372036853726207) or (get(w, 12056) != 0):
++            put(w, 2048, word_load(w, 2048) + n)
++            if word_load(w, 2048) == 64:
++                if word_load(w, 12000) != 3544416788815104328 or word_load(w, 12008) != word_load(w, 2040) or word_load(w, 12016) == 0 or (word_load(w, 12016) > 17) or (word_load(w, 12024) > 4096) or (word_load(w, 12032) > 128) or (word_load(w, 12040) > 1048576) or (word_load(w, 12048) > 9223372036853726207) or (word_load(w, 12056) != 0):
+                     return 0
+-                put(w, 2056, get(w, 12032) * 8 + get(w, 12040) + get(w, 12048))
++                put(w, 2056, word_load(w, 12032) * 8 + word_load(w, 12040) + word_load(w, 12048))
+                 put(w, 2048, 0)
+-                put(w, 2040, get(w, 2040) + 1)
++                put(w, 2040, word_load(w, 2040) + 1)
+     return 1
+ 
+ def inventory(s: readbuf, o: mutbuf, w: mutbuf, p: u64, r: u64) -> u32:
+@@ -266,7 +266,7 @@
+         return call(o, w, 301, 217, r, 500000, 65536, 0, 0, 0, 12)
+     if p == 301:
+         if r == 0:
+-            if get(w, 2072) == 0 or get(w, 2080) != 1:
++            if word_load(w, 2072) == 0 or word_load(w, 2080) != 1:
+                 return finish(o, w, 74)
+             sort_files(w)
+             return sha(o, w, 700, 0, 1)
+@@ -276,13 +276,13 @@
+         put(w, 2112, 0)
+         return resume(s, o, w, 302)
+     if p == 302:
+-        at = get(w, 2112)
+-        if at == get(w, 2104):
+-            return call(o, w, 301, 217, get(w, 2064), 500000, 65536, 0, 0, 0, 12)
+-        if at > get(w, 2104) or get(w, 2104) - at < 20:
++        at = word_load(w, 2112)
++        if at == word_load(w, 2104):
++            return call(o, w, 301, 217, word_load(w, 2064), 500000, 65536, 0, 0, 0, 12)
++        if at > word_load(w, 2104) or word_load(w, 2104) - at < 20:
+             return finish(o, w, 74)
+         n = getn(w, 500016 + at, 2)
+-        if n < 20 or n > get(w, 2104) - at:
++        if n < 20 or n > word_load(w, 2104) - at:
+             return finish(o, w, 74)
+         put(w, 2112, at + n)
+         count = 0
+@@ -292,7 +292,7 @@
+             return finish(o, w, 74)
+         if count == 1 and byte(w, 500019 + at) == 46 or (count == 2 and getn(w, 500019 + at, 2) == 11822):
+             return resume(s, o, w, 302)
+-        if count == 0 or count > 127 or byte(w, 500019 + at) == 46 or (get(w, 2072) == 4096):
++        if count == 0 or count > 127 or byte(w, 500019 + at) == 46 or (word_load(w, 2072) == 4096):
+             return finish(o, w, 65)
+         i = 0
+         while i < count:
+@@ -300,7 +300,7 @@
+             if (c < 48 or c > 57) and (c < 65 or c > 90) and (c < 97 or c > 122) and (c != 45) and (c != 46) and (c != 95):
+                 return finish(o, w, 65)
+             i = i + 1
+-        row = 1500000 + get(w, 2072) * 192
++        row = 1500000 + word_load(w, 2072) * 192
+         zero_range(w, row, 192)
+         copyw(w, row, 500019 + at, count)
+         put(w, row + 128, count)
+@@ -313,31 +313,31 @@
+     if p == 304:
+         if regular(w) == 0:
+             return finish(o, w, 65)
+-        row = 1500000 + get(w, 2072) * 192
+-        put(w, row + 136, get(w, 1248))
+-        put(w, row + 144, get(w, 1200))
+-        put(w, row + 152, get(w, 1208))
+-        if get(w, 1200) == get(w, 2016) and get(w, 1208) == get(w, 2024):
+-            if get(w, 1248) != get(w, 10024):
++        row = 1500000 + word_load(w, 2072) * 192
++        put(w, row + 136, word_load(w, 1248))
++        put(w, row + 144, word_load(w, 1200))
++        put(w, row + 152, word_load(w, 1208))
++        if word_load(w, 1200) == word_load(w, 2016) and word_load(w, 1208) == word_load(w, 2024):
++            if word_load(w, 1248) != word_load(w, 10024):
+                 return finish(o, w, 74)
+-            put(w, 2080, get(w, 2080) + 1)
++            put(w, 2080, word_load(w, 2080) + 1)
+         return deadline(s, o, w, 307)
+     if p == 307:
+-        return hash_view(o, w, get(w, 2120), 0, get(w, 1500136 + get(w, 2072) * 192), 305)
++        return hash_view(o, w, word_load(w, 2120), 0, word_load(w, 1500136 + word_load(w, 2072) * 192), 305)
+     if p == 305:
+-        row = 1500000 + get(w, 2072) * 192
+-        if get(w, row + 144) == get(w, 2016) and get(w, row + 152) == get(w, 2024) and (same(w, 4096, 10032, 32) == 0):
+-            return finish(o, w, 74)
+-        copyw(w, 1500160 + get(w, 2072) * 192, 4096, 32)
+-        return call(o, w, 306, 3, get(w, 2120), 0, 0, 0, 0, 0, 0)
++        row = 1500000 + word_load(w, 2072) * 192
++        if word_load(w, row + 144) == word_load(w, 2016) and word_load(w, row + 152) == word_load(w, 2024) and (same(w, 4096, 10032, 32) == 0):
++            return finish(o, w, 74)
++        copyw(w, 1500160 + word_load(w, 2072) * 192, 4096, 32)
++        return call(o, w, 306, 3, word_load(w, 2120), 0, 0, 0, 0, 0, 0)
+     if p == 306:
+-        put(w, 2072, get(w, 2072) + 1)
++        put(w, 2072, word_load(w, 2072) + 1)
+         return resume(s, o, w, 302)
+     return finish(o, w, 65)
+ 
+ def sort_files(w: mutbuf) -> u64:
+     i = 1
+-    while i < get(w, 2072):
++    while i < word_load(w, 2072):
+         j = i
+         while j != 0 and name_less(w, 1500000 + j * 192, 1500000 + (j - 1) * 192) == 1:
+             copyw(w, 13000, 1500000 + j * 192, 192)
+@@ -349,13 +349,13 @@
+ 
+ def name_less(w: mutbuf, a: u64, b: u64) -> u64:
+     i = 0
+-    while i < minimum(get(w, a + 128), get(w, b + 128)):
++    while i < minimum(word_load(w, a + 128), word_load(w, b + 128)):
+         x = byte(w, a + i)
+         y = byte(w, b + i)
+         if x != y:
+             return choose(x < y, 1, 0)
+         i = i + 1
+-    return choose(get(w, a + 128) < get(w, b + 128), 1, 0)
++    return choose(word_load(w, a + 128) < word_load(w, b + 128), 1, 0)
+ 
+ def zero_range(w: mutbuf, at: u64, n: u64) -> u64:
+     i = 0
+@@ -374,16 +374,16 @@
+         put(w, 2136, 0)
+         put(w, 2144, 0)
+         put(w, 62000, 3544423347230165320)
+-        put(w, 62008, get(w, 2072))
++        put(w, 62008, word_load(w, 2072))
+         put(w, 62016, uint(s, 64, 8))
+         put(w, 62024, uint(s, 56, 8))
+         copy_input(s, w, 80, 62032, 32)
+         return append(s, o, w, 62000, 64, 701)
+     if p == 701:
+-        if get(w, 2144) == get(w, 2072):
++        if word_load(w, 2144) == word_load(w, 2072):
+             copyw(w, 4160, 1008000, 1184)
+             return sha(o, w, 900, 2, 1)
+-        row = 1500000 + get(w, 2144) * 192
++        row = 1500000 + word_load(w, 2144) * 192
+         return call(o, w, 702, 257, uint(s, 24, 8), row, 657408, 0, 0, 0, 12)
+     if p == 702:
+         if r < 3:
+@@ -399,60 +399,60 @@
+         if r != 0:
+             return finish(o, w, 74)
+         copyw(w, 1009200, 4160, 1184)
+-        row = 1500000 + get(w, 2144) * 192
+-        put(w, 62000, get(w, row + 128))
+-        put(w, 62008, get(w, row + 136))
++        row = 1500000 + word_load(w, 2144) * 192
++        put(w, 62000, word_load(w, row + 128))
++        put(w, 62008, word_load(w, row + 136))
+         copyw(w, 62016, row + 160, 32)
+         copyw(w, 62048, row, 128)
+         return append(s, o, w, 62000, 176, 705)
+     if p == 705:
+-        row = 1500000 + get(w, 2144) * 192
+-        if get(w, 2160) == get(w, row + 136):
++        row = 1500000 + word_load(w, 2144) * 192
++        if word_load(w, 2160) == word_load(w, row + 136):
+             copyw(w, 4160, 1009200, 1184)
+             return sha(o, w, 710, 2, 1)
+-        put(w, 2168, minimum(65536, get(w, row + 136) - get(w, 2160)))
++        put(w, 2168, minimum(65536, word_load(w, row + 136) - word_load(w, 2160)))
+         return deadline(s, o, w, 706)
+     if p == 706:
+-        return reading(o, w, get(w, 2152), 700000, get(w, 2168), get(w, 2160), 707)
++        return reading(o, w, word_load(w, 2152), 700000, word_load(w, 2168), word_load(w, 2160), 707)
+     if p == 707:
+         copyw(w, 4160, 1009200, 1184)
+-        copyw(w, 65537, 700000, get(w, 2168))
+-        return sha(o, w, 708, 1, get(w, 2168) + 1)
++        copyw(w, 65537, 700000, word_load(w, 2168))
++        return sha(o, w, 708, 1, word_load(w, 2168) + 1)
+     if p == 708:
+         if r != 0:
+             return finish(o, w, 74)
+         copyw(w, 1009200, 4160, 1184)
+-        return append(s, o, w, 700000, get(w, 2168), 709)
++        return append(s, o, w, 700000, word_load(w, 2168), 709)
+     if p == 709:
+-        put(w, 2160, get(w, 2160) + get(w, 2168))
++        put(w, 2160, word_load(w, 2160) + word_load(w, 2168))
+         return resume(s, o, w, 705)
+     if p == 710:
+-        if r != 32 or same(w, 4096, 1500160 + get(w, 2144) * 192, 32) == 0:
+-            return finish(o, w, 74)
+-        return call(o, w, 711, 5, get(w, 2152), 1200, 0, 0, 0, 0, 12)
++        if r != 32 or same(w, 4096, 1500160 + word_load(w, 2144) * 192, 32) == 0:
++            return finish(o, w, 74)
++        return call(o, w, 711, 5, word_load(w, 2152), 1200, 0, 0, 0, 0, 12)
+     if p == 711:
+         if same_file(w) == 0:
+             return finish(o, w, 74)
+-        return call(o, w, 712, 91, get(w, 2152), 256, 0, 0, 0, 0, 0)
++        return call(o, w, 712, 91, word_load(w, 2152), 256, 0, 0, 0, 0, 0)
+     if p == 712:
+-        return call(o, w, 713, 74, get(w, 2152), 0, 0, 0, 0, 0, 0)
++        return call(o, w, 713, 74, word_load(w, 2152), 0, 0, 0, 0, 0, 0)
+     if p == 713:
+-        return call(o, w, 714, 3, get(w, 2152), 0, 0, 0, 0, 0, 0)
++        return call(o, w, 714, 3, word_load(w, 2152), 0, 0, 0, 0, 0, 0)
+     if p == 714:
+-        put(w, 2144, get(w, 2144) + 1)
++        put(w, 2144, word_load(w, 2144) + 1)
+         return resume(s, o, w, 701)
+     if p == 880:
+         if r != 0:
+             return finish(o, w, 74)
+         copyw(w, 1008000, 4160, 1184)
+-        return writing_at(o, w, uint(s, 72, 8), get(w, 2200), get(w, 2208), get(w, 2136), 881)
++        return writing_at(o, w, uint(s, 72, 8), word_load(w, 2200), word_load(w, 2208), word_load(w, 2136), 881)
+     if p == 881:
+-        put(w, 2136, get(w, 2136) + get(w, 2208))
+-        return resume(s, o, w, get(w, 2216))
++        put(w, 2136, word_load(w, 2136) + word_load(w, 2208))
++        return resume(s, o, w, word_load(w, 2216))
+     return finish(o, w, 65)
+ 
+ def append(s: readbuf, o: mutbuf, w: mutbuf, at: u64, size: u64, after: u64) -> u32:
+-    if size == 0 or size > 65536 or get(w, 2136) > 9223372036854775807 - size:
++    if size == 0 or size > 65536 or word_load(w, 2136) > 9223372036854775807 - size:
+         return finish(o, w, 65)
+     put(w, 2200, at)
+     put(w, 2208, size)
+@@ -462,8 +462,8 @@
+     return sha(o, w, 880, 1, size + 1)
+ 
+ def same_file(w: mutbuf) -> u64:
+-    row = 1500000 + get(w, 2144) * 192
+-    if regular(w) == 0 or get(w, 1248) != get(w, row + 136) or get(w, 1200) != get(w, row + 144) or (get(w, 1208) != get(w, row + 152)):
++    row = 1500000 + word_load(w, 2144) * 192
++    if regular(w) == 0 or word_load(w, 1248) != word_load(w, row + 136) or word_load(w, 1200) != word_load(w, row + 144) or (word_load(w, 1208) != word_load(w, row + 152)):
+         return 0
+     return 1
+ 
+@@ -476,31 +476,31 @@
+         copyw(w, 1010500, 4096, 32)
+         return call(o, w, 901, 74, uint(s, 72, 8), 0, 0, 0, 0, 0, 0)
+     if p == 901:
+-        return hash_view(o, w, uint(s, 72, 8), 0, get(w, 2136), 902)
++        return hash_view(o, w, uint(s, 72, 8), 0, word_load(w, 2136), 902)
+     if p == 902:
+         if same(w, 4096, 1010500, 32) == 0:
+             return finish(o, w, 74)
+         return call(o, w, 903, 5, uint(s, 72, 8), 1200, 0, 0, 0, 0, 12)
+     if p == 903:
+-        if regular(w) == 0 or get(w, 1248) != get(w, 2136):
+-            return finish(o, w, 74)
+-        return call(o, w, 904, 8, get(w, 2064), 0, 0, 0, 0, 0, 0)
++        if regular(w) == 0 or word_load(w, 1248) != word_load(w, 2136):
++            return finish(o, w, 74)
++        return call(o, w, 904, 8, word_load(w, 2064), 0, 0, 0, 0, 0, 0)
+     if p == 904:
+         if r != 0:
+             return finish(o, w, 74)
+         put(w, 2224, 0)
+         zero_range(w, 2300000, 32768)
+-        return call(o, w, 905, 217, get(w, 2064), 500000, 65536, 0, 0, 0, 12)
++        return call(o, w, 905, 217, word_load(w, 2064), 500000, 65536, 0, 0, 0, 12)
+     if p == 905:
+         if r == 0:
+-            if get(w, 2224) != get(w, 2072):
++            if word_load(w, 2224) != word_load(w, 2072):
+                 return finish(o, w, 74)
+             return call(o, w, 910, 91, uint(s, 24, 8), 320, 0, 0, 0, 0, 0)
+         if r > 65536:
+             return finish(o, w, 74)
+         if verify_names(w, r) == 0:
+             return finish(o, w, 74)
+-        return call(o, w, 905, 217, get(w, 2064), 500000, 65536, 0, 0, 0, 12)
++        return call(o, w, 905, 217, word_load(w, 2064), 500000, 65536, 0, 0, 0, 12)
+     if p == 910:
+         return call(o, w, 911, 74, uint(s, 24, 8), 0, 0, 0, 0, 0, 0)
+     if p == 911:
+@@ -508,23 +508,23 @@
+     if p == 912:
+         return call(o, w, 913, 74, uint(s, 72, 8), 0, 0, 0, 0, 0, 0)
+     if p == 913:
+-        return call(o, w, 914, 3, get(w, 2064), 0, 0, 0, 0, 0, 0)
++        return call(o, w, 914, 3, word_load(w, 2064), 0, 0, 0, 0, 0, 0)
+     if p == 914:
+         put(w, 62000, 3544424446741793096)
+-        put(w, 62008, get(w, 2072))
+-        put(w, 62016, get(w, 2136))
+-        put(w, 62024, get(w, 2040))
++        put(w, 62008, word_load(w, 2072))
++        put(w, 62016, word_load(w, 2136))
++        put(w, 62024, word_load(w, 2040))
+         copy_input(s, w, 80, 62032, 32)
+         copyw(w, 62064, 10032, 32)
+         copyw(w, 62096, 1010500, 32)
+         put(w, 2232, 0)
+         return call(o, w, 915, 1, 1, 62000, 128, 0, 0, 0, 12)
+     if p == 915:
+-        if r == 0 or r > 128 - get(w, 2232):
+-            return finish(o, w, 74)
+-        put(w, 2232, get(w, 2232) + r)
+-        if get(w, 2232) != 128:
+-            return call(o, w, 915, 1, 1, 62000 + get(w, 2232), 128 - get(w, 2232), 0, 0, 0, 12)
++        if r == 0 or r > 128 - word_load(w, 2232):
++            return finish(o, w, 74)
++        put(w, 2232, word_load(w, 2232) + r)
++        if word_load(w, 2232) != 128:
++            return call(o, w, 915, 1, 1, 62000 + word_load(w, 2232), 128 - word_load(w, 2232), 0, 0, 0, 12)
+         return finish(o, w, 0)
+     return finish(o, w, 65)
+ 
+@@ -546,16 +546,16 @@
+         else:
+             index = 0
+             found = 0
+-            while index < get(w, 2072) and found == 0:
++            while index < word_load(w, 2072) and found == 0:
+                 row = 1500000 + index * 192
+-                if get(w, row + 128) == count and same(w, row, 500019 + at, count) == 1:
++                if word_load(w, row + 128) == count and same(w, row, 500019 + at, count) == 1:
+                     found = 1
+                 else:
+                     index = index + 1
+-            if index == get(w, 2072) or get(w, 2300000 + index * 8) != 0:
++            if index == word_load(w, 2072) or word_load(w, 2300000 + index * 8) != 0:
+                 return 0
+             put(w, 2300000 + index * 8, 1)
+-            put(w, 2224, get(w, 2224) + 1)
++            put(w, 2224, word_load(w, 2224) + 1)
+             at = at + n
+     return 1
+ 
+@@ -567,11 +567,11 @@
+     return 0
+ 
+ def unpack_chunk_rle(w: mutbuf, encoded: u64) -> u64:
+-    if encoded < 33 or encoded > 65536 or (get(w, 800000) != 3544432143323187528 and get(w, 800000) != 3616489737361115464):
+-        return 0
+-    size = get(w, 800008)
+-    payload = get(w, 800016)
+-    mode = get(w, 800024)
++    if encoded < 33 or encoded > 65536 or (word_load(w, 800000) != 3544432143323187528 and word_load(w, 800000) != 3616489737361115464):
++        return 0
++    size = word_load(w, 800008)
++    payload = word_load(w, 800016)
++    mode = word_load(w, 800024)
+     if size == 0 or size > 65504 or payload != encoded - 32 or (mode > 1):
+         return 0
+     if mode == 0:
+@@ -585,7 +585,7 @@
+     while pos < end:
+         if end - pos < 8:
+             return 0
+-        token = get(w, pos)
++        token = word_load(w, pos)
+         amount = token >> 1
+         pos = pos + 8
+         if amount == 0:
+@@ -599,7 +599,7 @@
+         else:
+             if end - pos < 8 or amount > size - out >> 3:
+                 return 0
+-            value = get(w, pos)
++            value = word_load(w, pos)
+             pos = pos + 8
+             byte_value = value & 255
+             if value == byte_value * 72340172838076673:
+@@ -758,48 +758,48 @@
+ def transfer(s: readbuf, o: mutbuf, w: mutbuf, phase: u64, r: u64) -> u32:
+     if phase == 200:
+         if r == 18446744073709551612:
+-            return call(o, w, 200, 18, get(w, 768), get(w, 776), get(w, 784), get(w, 792), 0, 0, 12)
+-        if failed(r) or r == 0 or r > get(w, 784):
+-            return finish(o, w, 74)
+-        put(w, 776, get(w, 776) + r)
+-        put(w, 784, get(w, 784) - r)
+-        put(w, 792, get(w, 792) + r)
+-        if get(w, 784) != 0:
+-            return call(o, w, 200, 18, get(w, 768), get(w, 776), get(w, 784), get(w, 792), 0, 0, 12)
+-        return resume(s, o, w, get(w, 800))
++            return call(o, w, 200, 18, word_load(w, 768), word_load(w, 776), word_load(w, 784), word_load(w, 792), 0, 0, 12)
++        if failed(r) or r == 0 or r > word_load(w, 784):
++            return finish(o, w, 74)
++        put(w, 776, word_load(w, 776) + r)
++        put(w, 784, word_load(w, 784) - r)
++        put(w, 792, word_load(w, 792) + r)
++        if word_load(w, 784) != 0:
++            return call(o, w, 200, 18, word_load(w, 768), word_load(w, 776), word_load(w, 784), word_load(w, 792), 0, 0, 12)
++        return resume(s, o, w, word_load(w, 800))
+     if phase == 201:
+         if r == 18446744073709551612:
+-            return call(o, w, 201, 17, get(w, 808), get(w, 816), get(w, 824), get(w, 832), 0, 0, 12)
+-        if failed(r) or r == 0 or r > get(w, 824):
+-            return finish(o, w, 74)
+-        put(w, 816, get(w, 816) + r)
+-        put(w, 824, get(w, 824) - r)
+-        put(w, 832, get(w, 832) + r)
+-        if get(w, 824) != 0:
+-            return call(o, w, 201, 17, get(w, 808), get(w, 816), get(w, 824), get(w, 832), 0, 0, 12)
+-        return resume(s, o, w, get(w, 840))
++            return call(o, w, 201, 17, word_load(w, 808), word_load(w, 816), word_load(w, 824), word_load(w, 832), 0, 0, 12)
++        if failed(r) or r == 0 or r > word_load(w, 824):
++            return finish(o, w, 74)
++        put(w, 816, word_load(w, 816) + r)
++        put(w, 824, word_load(w, 824) - r)
++        put(w, 832, word_load(w, 832) + r)
++        if word_load(w, 824) != 0:
++            return call(o, w, 201, 17, word_load(w, 808), word_load(w, 816), word_load(w, 824), word_load(w, 832), 0, 0, 12)
++        return resume(s, o, w, word_load(w, 840))
+     if phase == 202:
+         if r == 18446744073709551612:
+-            return call(o, w, 202, 40, get(w, 856), get(w, 848), 872, get(w, 864), 0, 0, 48)
+-        if failed(r) or r == 0 or r > get(w, 864):
+-            return finish(o, w, 74)
+-        put(w, 864, get(w, 864) - r)
+-        if get(w, 864) != 0:
+-            return call(o, w, 202, 40, get(w, 856), get(w, 848), 872, get(w, 864), 0, 0, 48)
+-        return resume(s, o, w, get(w, 880))
++            return call(o, w, 202, 40, word_load(w, 856), word_load(w, 848), 872, word_load(w, 864), 0, 0, 48)
++        if failed(r) or r == 0 or r > word_load(w, 864):
++            return finish(o, w, 74)
++        put(w, 864, word_load(w, 864) - r)
++        if word_load(w, 864) != 0:
++            return call(o, w, 202, 40, word_load(w, 856), word_load(w, 848), 872, word_load(w, 864), 0, 0, 48)
++        return resume(s, o, w, word_load(w, 880))
+     if failed(r):
+         return finish(o, w, 74)
+     if phase == 210:
+         if r < 3:
+             return finish(o, w, 74)
+         put(w, 888, r)
+-        return writing(o, w, r, get(w, 904), get(w, 912), 211)
++        return writing(o, w, r, word_load(w, 904), word_load(w, 912), 211)
+     if phase == 211:
+-        return call(o, w, 212, 72, get(w, 888), 1033, 15, 0, 0, 0, 0)
++        return call(o, w, 212, 72, word_load(w, 888), 1033, 15, 0, 0, 0, 0)
+     if phase == 212:
+-        put(w, 144, get(w, 888))
+-        put(w, 152, get(w, 912))
+-        return resume(s, o, w, get(w, 896))
++        put(w, 144, word_load(w, 888))
++        put(w, 152, word_load(w, 912))
++        return resume(s, o, w, word_load(w, 896))
+     return finish(o, w, 65)
+ 
+ def hash_view(o: mutbuf, w: mutbuf, file: u64, offset: u64, size: u64, resume: u64) -> u32:
+@@ -814,20 +814,20 @@
+     if phase == 250 or phase == 252:
+         if r != 0:
+             return finish(o, w, 74)
+-        if get(w, 56) == get(w, 48):
++        if word_load(w, 56) == word_load(w, 48):
+             return sha(o, w, 253, 2, 1)
+-        return call(o, w, 251, 17, get(w, 40), 65537, minimum(65536, get(w, 48) - get(w, 56)), get(w, 64) + get(w, 56), 0, 0, 12)
++        return call(o, w, 251, 17, word_load(w, 40), 65537, minimum(65536, word_load(w, 48) - word_load(w, 56)), word_load(w, 64) + word_load(w, 56), 0, 0, 12)
+     if phase == 251:
+         if r == 18446744073709551612:
+-            return call(o, w, 251, 17, get(w, 40), 65537, minimum(65536, get(w, 48) - get(w, 56)), get(w, 64) + get(w, 56), 0, 0, 12)
+-        if failed(r) or r == 0 or r > minimum(65536, get(w, 48) - get(w, 56)):
+-            return finish(o, w, 74)
+-        put(w, 56, get(w, 56) + r)
++            return call(o, w, 251, 17, word_load(w, 40), 65537, minimum(65536, word_load(w, 48) - word_load(w, 56)), word_load(w, 64) + word_load(w, 56), 0, 0, 12)
++        if failed(r) or r == 0 or r > minimum(65536, word_load(w, 48) - word_load(w, 56)):
++            return finish(o, w, 74)
++        put(w, 56, word_load(w, 56) + r)
+         return sha(o, w, 252, 1, r + 1)
+     if phase == 253:
+         if r != 32:
+             return finish(o, w, 74)
+-        return resume(s, o, w, get(w, 72))
++        return resume(s, o, w, word_load(w, 72))
+     return finish(o, w, 65)
+ 
+ def resume(s: readbuf, o: mutbuf, w: mutbuf, phase: u64) -> u32:
+@@ -933,11 +933,11 @@
+     return 0
+ 
+ def archive_validate_chunk_rle(w: mutbuf, encoded: u64) -> u64:
+-    if encoded < 33 or encoded > 65536 or (get(w, 800000) != 3544432143323187528 and get(w, 800000) != 3616489737361115464):
+-        return 0
+-    size = get(w, 800008)
+-    payload = get(w, 800016)
+-    mode = get(w, 800024)
++    if encoded < 33 or encoded > 65536 or (word_load(w, 800000) != 3544432143323187528 and word_load(w, 800000) != 3616489737361115464):
++        return 0
++    size = word_load(w, 800008)
++    payload = word_load(w, 800016)
++    mode = word_load(w, 800024)
+     if size == 0 or size > 65504 or payload != encoded - 32 or (mode > 1):
+         return 0
+     if mode == 0:
+@@ -950,7 +950,7 @@
+     while pos < end:
+         if end - pos < 8:
+             return 0
+-        token = get(w, pos)
++        token = word_load(w, pos)
+         amount = token >> 1
+         pos = pos + 8
+         if amount == 0:
+@@ -963,7 +963,7 @@
+         else:
+             if end - pos < 8 or amount > size - out >> 3:
+                 return 0
+-            value = get(w, pos)
++            value = word_load(w, pos)
+             pos = pos + 8
+             out = out + amount * 8
+     if pos != end or out != size:
+@@ -981,7 +981,7 @@
+     mode = word_load(w, 800024)
+     if size == 0 or size > 65504 or payload != encoded - 32 or (mode > 2):
+         return 0
+-    if get(w, 2056) < size:
++    if word_load(w, 2056) < size:
+         return unpack_chunk(w, encoded)
+     if mode < 2:
+         return archive_validate_chunk_rle(w, encoded)

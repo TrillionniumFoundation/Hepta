@@ -1,0 +1,62 @@
+--- a/tools/generate_hia_cold_master_archive.py
++++ b/tools/generate_hia_cold_master_archive.py
+@@ -13,6 +13,7 @@
+ from tools.hia_cold_archive_payload import specialize_archive_payload
+ from tools.hia_cold_archive_lz_word import specialize_archive_lz_word
+ from tools.hia_cold_archive_lz_branches import specialize_archive_lz_branches
++from tools.hia_cold_archive_get import inline_archive_get
+ from tools.hia_cold_journal_backrefs import HELPERS as BACKREF_HELPERS, REF_MAGIC
+ from tools.generate_hia_cold_master_common import helpers,packer,DECODER
+ ROOT=Path(__file__).resolve().parents[1]
+@@ -586,10 +587,13 @@
+         i = i+1
+     return 0
+ '''
+-def source():
++def source(*, inline_get=True):
++ if type(inline_get) is not bool:
++  raise ValueError("archive get selection requires an explicit Boolean")
+  text=SOURCE+'\n'+DECODER+'\n'+BACKREF_HELPERS+'\n'+helpers()
+  for key,raw in [('REQUEST',b'HIAQARQ1'),('DRIVER_OK',b'HIAQOK01'),('JOURNAL',b'HIAQJL01'),('ARCHIVE',b'HIAQAR01'),('SUCCESS',b'HIAQAS01'),('BACKREF',b'HIAQAZ03'),('AZ01',b'HIAQAZ01'),('AZ02',b'HIAQAZ02')]:text=text.replace('@'+key+'@',str(int.from_bytes(raw,'little')))
+- return specialize_archive_lz_branches(specialize_archive_lz_word(specialize_archive_payload(specialize(accelerate(text,bulk=True,word=True)))))
++ text=specialize_archive_lz_branches(specialize_archive_lz_word(specialize_archive_payload(specialize(accelerate(text,bulk=True,word=True)))))
++ return inline_archive_get(text) if inline_get else text
+ 
+ def main():
+  for name,text in [('cold_master_archive',source()),('cold_master_archive_packer',packer(b'HIAQAP01'))]:
+--- a/tests/test_hia_cold_codec_loops.py
++++ b/tests/test_hia_cold_codec_loops.py
+@@ -20,9 +20,9 @@
+ 
+ 
+ def codec_stage(author, function):
+-    """Observe the codec before its three later, independently checked stages.
++    """Observe the codec before its four later, independently checked stages.
+ 
+-    The payload, token-word and LZ-branch stages require the specialized
++    The payload, token-word, LZ-branch and get-inlining stages require the specialized
+     decoder and each preceding stage as their input. Running them after
+     replacing ``specialize`` with an identity is not a valid baseline. Both
+     sides of the codec comparison stop at this same boundary. The reproduction
+@@ -32,7 +32,8 @@
+     if author is archive:
+         with patch.object(author, 'specialize_archive_payload', lambda source: source), \
+                 patch.object(author, 'specialize_archive_lz_word', lambda source: source), \
+-                patch.object(author, 'specialize_archive_lz_branches', lambda source: source):
++                patch.object(author, 'specialize_archive_lz_branches', lambda source: source), \
++                patch.object(author, 'inline_archive_get', lambda source: source):
+             return function()
+     return function()
+ 
+@@ -93,9 +94,9 @@
+ class ColdCodecStageBoundaryTests(unittest.TestCase):
+     def test_later_archive_validator_requires_predecessors_and_restores_scope(self):
+         names = ('specialize_archive_payload', 'specialize_archive_lz_word',
+-                 'specialize_archive_lz_branches')
++                 'specialize_archive_lz_branches', 'inline_archive_get')
+         stages = {name: getattr(archive, name) for name in names}
+-        # The real final validator must still refuse a source from which its
++        # The real LZ-branch validator must still refuse a source from which its
+         # payload and token-word predecessors have been removed.
+         with patch.object(archive, names[0], lambda source: source), \
+                 patch.object(archive, names[1], lambda source: source):

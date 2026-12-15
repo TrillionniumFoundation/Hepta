@@ -1,5 +1,5 @@
 {
-  "schema": "hepta.architecture.audit.root-review.v5",
+  "schema": "hepta.architecture.audit.root-review.v6",
   "report": {
     "path": "docs/audit/HEPTA_ARCHITECTURE_AUDIT_38B4_ZH.md"
   },
@@ -9,7 +9,7 @@
     "files": 11344,
     "bytes": 722051881,
     "normal_package_passed": true,
-    "source53_passed": false
+    "source53_passed": true
   },
   "main_observed": {
     "Hepta": "de567cf3f21b6f80865ee087923d3c24c76a362c",
@@ -86,7 +86,7 @@
   "local_workspace_offline": false,
   "cloud_path_available": true,
   "all_blockers_closed": false,
-  "prior_report_commit": "46b11b182f3f8cb28c46207cd70caba036906541",
+  "prior_report_commit": "3d99208f7c7eefa6dad191f4aea6a185ec690b78",
   "original_workspace_recovered": false,
   "new_unqualified_input": {
     "head": "c5ba1b963bc6c0b993c4b0ed79591526fa154d94",
@@ -99,7 +99,7 @@
     "package_template_unbound": true,
     "old_generated_outputs_absent": true,
     "normal_author_pending": false,
-    "source53_pending": true
+    "source53_pending": false
   },
   "normal_package_context_repair": {
     "failed_run": 49632388855,
@@ -160,7 +160,8 @@
     "actual_final_tree": "d62ba5cbf0c34b6c2cd15e7ce6b7713ca0d4b2df",
     "files": 11344,
     "bytes": 722051881,
-    "source53_passed": false
+    "source53_passed": true,
+    "second_independent_readback": "e87d633baca5cd47d0f5886d84c57e00d53c7369"
   },
   "previous_combined_source": {
     "commit": "cf0d361cd56e951b539e84e526e4256bb25cac78",
@@ -169,5 +170,119 @@
     "bytes": 722047908
   },
   "historical_independent_final_source_review": "d8e2bede661d69cb1450bc0b407a28059eab4990",
-  "actual_final_git_tree_delta_review": "ff48619e1ec914b4b09fc190be254bf8333b9923"
+  "actual_final_git_tree_delta_review": "ff48619e1ec914b4b09fc190be254bf8333b9923",
+  "source53": {
+    "run": 49637204289,
+    "job": 152874008168,
+    "attempt": 1,
+    "source": "1c4823c96d1223ced35020124fc4467e92bdf9c5",
+    "runner": "60d0af9ba7a55d73419f8d9e951e08e1af9734f7",
+    "original_result_git_blob": "cb5f731b254d7ab8636142abf3d7c781920478e8",
+    "original_job_log_git_blob": "3d250684046a9f8553cf95c76e66c4f9d22b39f6",
+    "readback_git_blob": "d6e7145fc2aed4e137b26d757899bc58d4cbec06",
+    "full_archive_and_12_members_read_by_native_agent": true,
+    "root_complete_original_result_and_joblog_read": true,
+    "root_physical_source_checkout_reread": false,
+    "checks": {
+      "complete_success_output": true,
+      "echild": true,
+      "exact_53": true,
+      "no_timeout": true,
+      "original_passed": true,
+      "process_group_terminal": true,
+      "returncode_zero": true,
+      "runner_unchanged": true,
+      "source_unchanged": true,
+      "waitpid_none": true,
+      "zero_skips": true
+    },
+    "test": {
+      "echild": true,
+      "group_terminal": true,
+      "returncode": 0,
+      "seconds": 58.979786003,
+      "skipped": 0,
+      "stderr": {
+        "bytes": 10563,
+        "sha256": "d781522ca955428ff6af0616b7b8a9d1ae6e7c66da07e2615052b17975738eea"
+      },
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "tests": 53,
+      "timeout": false,
+      "waitpid": null
+    },
+    "observer_seconds": 64.679972937
+  },
+  "normal_61_11": {
+    "runner": "efd92661eda7608c5a8df5ca8dc69323eb20d921",
+    "run": 49641799235,
+    "job": 152890420155,
+    "attempt": 1,
+    "passed": false,
+    "last_observed": "queued",
+    "no_duplicate_run": true
+  },
+  "runtime_postmerge": {
+    "source": "f9dfe4f4b7ddebe0f715c051b0a1dac31316fbf9",
+    "run": 49610967832,
+    "job": 152779837979,
+    "attempt": 1,
+    "conclusion": "success",
+    "readback": "609bfc3978b3fe3c3d1ca0afe3350844c8c29b88",
+    "evidence_commit": "9b02d31b5871cc57d2dd2fc80b5ef66a2ac9b4fb",
+    "full_original_artifacts": 3,
+    "full_original_members": 43,
+    "nextest": [
+      {
+        "counts": {
+          "passed": 2852,
+          "skipped": 46
+        },
+        "elapsed_literal": " 302.731s",
+        "feature_mode": "--all-features",
+        "raw": "Summary [ 302.731s] 2852 tests run: 2852 passed, 46 skipped",
+        "tests_run": 2852
+      },
+      {
+        "counts": {
+          "passed": 2807,
+          "skipped": 34
+        },
+        "elapsed_literal": " 293.896s",
+        "feature_mode": "--no-default-features",
+        "raw": "Summary [ 293.896s] 2807 tests run: 2807 passed, 34 skipped",
+        "tests_run": 2807
+      }
+    ],
+    "same_release_image": true,
+    "deployment": false
+  },
+  "workspace_version_candidate": {
+    "evidence_commit": "5ef51630f3f98dd47a089aa577f8b64ac66a8b2b",
+    "review": "8a354bdc97b2b12da7e7797d44804883533ae459",
+    "changed_source_files": 3,
+    "changed_bytes": 3,
+    "native_input_metadata_changed": true,
+    "generated_support_changed": false,
+    "product_source_changed": false,
+    "native_executed": false
+  },
+  "archive_get_candidate": {
+    "path": "docs/audit/evidence/archive-get-candidate-38b4/v1",
+    "source": "1c4823c96d1223ced35020124fc4467e92bdf9c5",
+    "call_sites": 303,
+    "whole_AST_and_inverse": true,
+    "prepared_production_files": 4,
+    "source_tests": 6,
+    "source_tests_failed": 0,
+    "source_tests_skipped": 0,
+    "source_test_wall_ns": 3752833506,
+    "normal_HIA_generated": false,
+    "native_executed": false,
+    "performance_result": false,
+    "activated": false
+  }
 }
