@@ -1,14 +1,14 @@
-"""Read one fixed failed source52 artifact as data; never execute repository code.
+"""Read one fixed actual source53 artifact as data; never execute repository code.
 
-Successful data custody does not change the original failure or qualify a product.
+Successful data custody preserves the actual gate result and grants no native qualification.
 """
 from pathlib import Path, PurePosixPath
 from hashlib import sha1, sha256
 import base64, binascii, gzip, io, json, os, re, stat, time, traceback
 import urllib.parse, urllib.request, zipfile
 
-INPUTS_PIN = {"bytes":3902,"sha256":"7f64821993e36724a5f76c9eea3760bae46b6e745f812b0649fad0d6d661729d","git_blob":"8fbaf3f8cd31fe9678367d72d86e7f560b4a7012"}
-READER_BRANCH = "audit/hia-final-source52-original-data-38b4-v1"
+INPUTS_PIN = {'bytes': 4071, 'sha256': '69aebe99e43fa2a54b804afa3a2ef991bcded187cae737c5da77bd02d3d81922', 'git_blob': 'c3f5738c8a68931042cefcba9b168548d2ae4095'}
+READER_BRANCH = "audit/hia-final-source53-original-data-38b4-v1"
 HERE = Path(__file__).absolute().parent
 OUT = Path(os.environ["HIA_READBACK_OUTPUT"]).absolute()
 DATA_TOKEN = os.environ.pop("HIA_DATA_TOKEN", None)
@@ -16,7 +16,7 @@ START = time.monotonic()
 BINDING = None
 retained, published, transport = {}, {}, {}
 report = {
-    "schema": "hepta.audit.fixed-source52-original-data-readback.v1",
+    "schema": "hepta.audit.fixed-source53-original-data-readback.v1",
     "data_integrity_passed": False, "original_source_gate_accepted": None,
     "original_source_gate_reexecuted": False, "project_code_imported": False,
     "native_executed": False, "vm_executed": False, "worker_executed": False,
@@ -96,8 +96,8 @@ def save(name, raw):
 
 def reader_snapshot():
     rows, errors = {}, []
-    for name in ("read_source52_original.py", "INPUTS.json",
-                 ".github/workflows/hia-source52-original-data.yml"):
+    for name in ("read_source53_original.py", "INPUTS.json",
+                 ".github/workflows/hia-source53-original-data.yml"):
         try:
             raw, stamp = ordinary(HERE / name)
             rows[name] = {"pin": full_pin(raw), "physical": stamp}
@@ -246,34 +246,34 @@ def read_source_control(members):
             and result["source_only"] is True, "original result schema or source-only scope differs")
     require(result["source_head"] == source["head"] and result["source_tree"] == source["tree"]
             and result["source_count"] == source["files"] and result["source_bytes"] == source["bytes"]
-            and result["expected_tests"] == 52 and result["test_seconds"] == 180
+            and result["expected_tests"] == 53 and result["test_seconds"] == 180
             and result["cleanup_seconds"] == result["cleanup_escalation_seconds"] == 3,
-            "source52 source or original budgets differ")
+            "source53 source or original budgets differ")
     require(all(result[name] is False for name in (
         "native_executed", "native_construct_qualified", "whole_cold_qualified",
-        "whole_native_delivery_qualified")), "source52 has an expanded qualification claim")
+        "whole_native_delivery_qualified")), "source53 has an expanded qualification claim")
     require(tuple(result["all_test_selectors"]) == tuple(protocol["selectors"]),
-            "source52 selectors differ")
+            "source53 selectors differ")
     test = result["test"]
-    require(result["passed"] is BINDING["original_failure"]["passed"]
+    require(result["passed"] is BINDING["original_terminal"]["passed"]
             and all(test[name] == value and type(test[name]) is type(value)
-                    for name, value in BINDING["original_failure"].items() if name != "passed"),
-            "this fixed failed original has a different terminal record")
+                    for name, value in BINDING["original_terminal"].items() if name != "passed"),
+            "this fixed actual original has a different terminal record")
     for name in ("stdout", "stderr"):
-        require(pin(members[name + ".bin"]) == test[name], "source52 original stream differs")
+        require(pin(members[name + ".bin"]) == test[name], "source53 original stream differs")
     require(pin(members["stderr.bin"]) == BINDING["stderr"], "fixed original stderr differs")
-    require(result["source_before"] == result["source_after"], "source52 original snapshot records differ")
+    require(result["source_before"] == result["source_after"], "source53 original snapshot records differ")
     maps = []
     for label in ("SOURCE_BEFORE", "SOURCE_AFTER"):
         zipped = members[label + ".json.gz"]
         data = uncompress(zipped, protocol["max_map_expanded_bytes"])
         summary = result[label.lower()]
         require(pin(zipped) == summary["map_gzip"] and pin(data) == summary["map"],
-                "source52 snapshot pins differ")
+                "source53 snapshot pins differ")
         rows = document(data)
         require(type(rows) is dict and len(rows) == source["files"]
                 and sum(row["bytes"] for row in rows.values()) == source["bytes"],
-                "source52 full source denominator differs")
+                "source53 full source denominator differs")
         for name, row in rows.items():
             require(canonical_path(name) and type(row) is dict
                     and set(row) == {"bytes", "sha256", "git_blob", "git_mode", "mode", "nlink", "physical"}
@@ -284,85 +284,85 @@ def read_source_control(members):
                     and row["mode"] == (0o755 if row["git_mode"] == "100755" else 0o644)
                     and type(row["physical"]) is list and len(row["physical"]) == 9
                     and all(type(value) is int for value in row["physical"]),
-                    "source52 complete row or physical/mode fields differ")
+                    "source53 complete row or physical/mode fields differ")
             observed = row["physical"]
             require(stat.S_ISREG(observed[2]) and stat.S_IMODE(observed[2]) == row["mode"]
                     and observed[5] == row["nlink"] and observed[6] == row["bytes"],
-                    "source52 recorded physical fields are internally inconsistent")
-        require(metadata_tree(rows) == source["tree"], "source52 full source metadata Merkle root differs")
+                    "source53 recorded physical fields are internally inconsistent")
+        require(metadata_tree(rows) == source["tree"], "source53 full source metadata Merkle root differs")
         ordered = sorted(rows, key=lambda name: name.encode())
         listing = b"".join((rows[name]["git_mode"] + " blob " + rows[name]["git_blob"]
                             + "\t" + name).encode() + b"\0" for name in ordered)
         index = b"".join((rows[name]["git_mode"] + " " + rows[name]["git_blob"]
                           + " 0\t" + name).encode() + b"\0" for name in ordered)
         require(pin(listing) == summary["tree_listing"] and pin(index) == summary["index"],
-                "source52 recorded tree listing or clean index differs")
+                "source53 recorded tree listing or clean index differs")
         require(summary["head"] == source["head"] and summary["tree"] == source["tree"]
                 and summary["files"] == source["files"] and summary["source_bytes"] == source["bytes"],
-                "source52 snapshot identity differs")
+                "source53 snapshot identity differs")
         commit_raw = members[label + ".commit"]
         require(blob(commit_raw, "commit") == source["head"]
                 and pin(commit_raw) == summary["commit"]
                 and commit_raw.split(b"\n", 1)[0] == ("tree " + source["tree"]).encode(),
-                "source52 complete actual commit bytes differ")
+                "source53 complete actual commit bytes differ")
         maps.append((data, rows))
     require(maps[0][0] == maps[1][0]
             and members["SOURCE_BEFORE.commit"] == members["SOURCE_AFTER.commit"],
-            "source52 full original physical maps or raw commits differ")
+            "source53 full original physical maps or raw commits differ")
     rows = maps[0][1]
     for label in ("RUNNER_BEFORE", "RUNNER_AFTER"):
         record = document(members[label + ".json"])
         require(record == result[label.lower()] and record["head"] == original["runner_head"]
-                and record["tree"] == original["runner_tree"], "source52 original runner identity differs")
+                and record["tree"] == original["runner_tree"], "source53 original runner identity differs")
         require(set(record["files"]) == set(BINDING["runner_files"]),
-                "source52 runner file inventory differs")
+                "source53 runner file inventory differs")
         for name, expected in BINDING["runner_files"].items():
             actual = members["runner/" + name]
             require(full_pin(actual) == expected
                     and record["files"][name] == {**expected, "git_mode": "100644"},
-                    "source52 complete runner bytes differ")
+                    "source53 complete runner bytes differ")
         require(metadata_tree(record["files"]) == original["runner_tree"],
-                "source52 runner metadata Merkle root differs")
+                "source53 runner metadata Merkle root differs")
         ordered = sorted(record["files"], key=lambda name: name.encode())
         index = b"".join(("100644 " + record["files"][name]["git_blob"]
                           + " 0\t" + name).encode() + b"\0" for name in ordered)
-        require(pin(index) == record["index"], "source52 runner index differs")
-    require(result["runner_before"] == result["runner_after"], "source52 original runner changed")
+        require(pin(index) == record["index"], "source53 runner index differs")
+    require(result["runner_before"] == result["runner_after"], "source53 original runner changed")
     environment = result["environment"]
     require(environment["trigger_head"] == original["runner_head"]
             and str(environment["run_id"]) == str(original["run_id"])
             and str(environment["run_attempt"]) == str(original["run_attempt"])
             and environment["repository"] == BINDING["repository"],
-            "source52 original Actions run differs")
+            "source53 original Actions run differs")
     actual_owner = members["runner/observe_current1913.py"]
     start = actual_owner.index(b'\n    argv = [sys.executable, "-B", "tools/run_hia_unittest_gate.py", *INPUT["test_selectors"]]') + 1
     marker = b'    report["passed"] = True\n'
     stop = actual_owner.index(marker, start) + len(marker)
     require(pin(actual_owner[start:stop]) == BINDING["owner"]
             and result["original_test_owner"] == BINDING["owner"],
-            "source52 original process owner bytes differ")
+            "source53 original process owner bytes differ")
     require(result["command"] == [environment["executable"], "-B", "tools/run_hia_unittest_gate.py",
-                                 *protocol["selectors"]], "source52 original argv differs")
+                                 *protocol["selectors"]], "source53 original argv differs")
     authority_raw = members["HIA_NATIVE_SOURCE_AUTHORITY.json"]
     authority = document(authority_raw)
     require(full_pin(authority_raw) == BINDING["authority"]
             and result["native_authority"] == {**pin(authority_raw), "files": 1913, "changed": False},
-            "source52 actual authority bytes or report differ")
+            "source53 actual authority bytes or report differ")
     names = authority["paths"]
     require(type(names) is list and len(names) == len(set(names)) == 1913
-            and all(name in rows for name in names), "source52 native authority inventory differs")
+            and all(name in rows for name in names), "source53 native authority inventory differs")
     actual_authority_row = rows["docs/HIA_NATIVE_SOURCE_AUTHORITY.json"]
     require({key: actual_authority_row[key] for key in ("bytes", "sha256", "git_blob")}
-            == BINDING["authority"], "source52 authority is not the recorded source file")
+            == BINDING["authority"], "source53 authority is not the recorded source file")
     actual_contract_row = rows["docs/HIA_SELFHOST_CORE_SUPPORT.json"]
     require({key: actual_contract_row[key] for key in ("bytes", "sha256", "git_blob")}
-            == BINDING["contract"], "source52 pending contract source identity differs")
+            == BINDING["contract"], "source53 pending contract source identity differs")
     require(result["pending_native_contract"] == {
         "old_contract": {key: BINDING["contract"][key] for key in ("bytes", "sha256")},
         "source_inputs": 1912, "changed_actual_inputs": BINDING["pending"],
         "actual_native_producer_executed": False, "new_preseed_required": True,
         "normal_native_prepare_required": True, "source_gate_grants_native_construction": False},
-        "source52 pending native contract admission differs")
+        "source53 pending native contract admission differs")
     stderr = members["stderr.bin"]
     gate_checks = {
         "original_passed": result["passed"] is True,
@@ -373,7 +373,7 @@ def read_source_control(members):
         "process_group_terminal": test["group_terminal"] is True,
         "echild": test["echild"] is True,
         "waitpid_none": test["waitpid"] is None,
-        "exact_52": test["tests"] == 52 and re.findall(rb"Ran (\d+) tests? in", stderr) == [b"52"],
+        "exact_53": test["tests"] == 53 and re.findall(rb"Ran (\d+) tests? in", stderr) == [b"53"],
         "zero_skips": test["skipped"] == 0 and not re.search(rb"skipped=[1-9][0-9]*", stderr),
         "complete_success_output": re.search(rb"\nOK\n?$", stderr) is not None,
     }
@@ -458,7 +458,7 @@ try:
     inputs_raw, _ = ordinary(HERE / "INPUTS.json")
     require(full_pin(inputs_raw) == INPUTS_PIN, "fixed data-reader input declaration differs")
     BINDING = document(inputs_raw)
-    require(BINDING["schema"] == "hepta.audit.fixed-source52-original-data-inputs.v1"
+    require(BINDING["schema"] == "hepta.audit.fixed-source53-original-data-inputs.v1"
             and BINDING["repository"] == "TrillionniumFoundation/Hepta",
             "fixed data-reader input schema differs")
     require(os.environ.get("GITHUB_ACTIONS") == "true"
@@ -476,8 +476,8 @@ try:
     members = read_members(original)
     diagnose(members)
     read_source_control(members)
-    require(report["original_source_gate_accepted"] is False,
-            "the fixed failed source52 original was incorrectly accepted")
+    require(report["original_source_gate_accepted"] is BINDING["original_terminal"]["passed"],
+            "the complete gate checks disagree with this fixed actual original terminal")
     report["data_integrity_passed"] = True
 except BaseException as error:
     report["errors"].append({"stage": "data_readback", "error": type(error).__name__ + ": " + str(error),
@@ -516,7 +516,9 @@ finally:
     report["transport"] = transport
     report["publication_errors"] = publication_errors
     report["seconds"] = time.monotonic() - START
-    report["status"] = ("DATA_READBACK_PASS_WITH_ORIGINAL_SOURCE_GATE_FAIL"
+    report["status"] = (("DATA_READBACK_PASS_WITH_ORIGINAL_SOURCE_GATE_PASS"
+                         if report["original_source_gate_accepted"] else
+                         "DATA_READBACK_PASS_WITH_ORIGINAL_SOURCE_GATE_FAIL")
                         if report["data_integrity_passed"] and not publication_errors
                         else "DATA_READBACK_INCOMPLETE_OR_FAILED")
     save("READBACK.json", wire(report))
@@ -527,7 +529,7 @@ finally:
         final_publication["errors"].append(
             {"path": "READBACK.json", "error": type(error).__name__ + ": " + str(error)})
     save("PUBLICATION.json", wire(final_publication))
-    print("HIA_SOURCE52_DATA_READBACK " + json.dumps({
+    print("HIA_SOURCE53_DATA_READBACK " + json.dumps({
         "status": report["status"], "data_integrity_passed": report["data_integrity_passed"],
         "original_source_gate_accepted": report["original_source_gate_accepted"],
         "failing_test_ids": report.get("failing_test_ids"), **final_publication}, sort_keys=True), flush=True)
