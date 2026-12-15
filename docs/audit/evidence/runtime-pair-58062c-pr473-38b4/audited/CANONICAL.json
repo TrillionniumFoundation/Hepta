@@ -1,0 +1,163 @@
+{
+  "artifact": {
+    "bytes": 151101312,
+    "git_blob": "186f37bc38c487ec8230bc8509c4b360479cd308",
+    "sha256": "3b9f2f864101f9e97b823e0cff3b69a4992fded9a080e5ffd03c6318bd10fea3"
+  },
+  "artifact_id": 16862632152,
+  "cold": {
+    "all_exported_source_sha256_match": true,
+    "checks": 11,
+    "cleanup_seconds": 3,
+    "generation_sha256": [
+      "42a041509bf4c692912e24ff21ed8fb2ad8cf6051ab38de39b9f67369193b28d",
+      "42a041509bf4c692912e24ff21ed8fb2ad8cf6051ab38de39b9f67369193b28d",
+      "42a041509bf4c692912e24ff21ed8fb2ad8cf6051ab38de39b9f67369193b28d"
+    ],
+    "inner_checks": 5149,
+    "inner_elapsed_ns": 104947268592,
+    "modified_generation_sha256": [
+      "f459d3a3dec5271d1bb4caa59f2127edaec588b8586def7a9324f3e36145bcaf",
+      "7b795907c45ab1d33cd04152df33db9ecaef507a85df9e90bd0ea4d942dfc232",
+      "7b795907c45ab1d33cd04152df33db9ecaef507a85df9e90bd0ea4d942dfc232"
+    ],
+    "owner": {
+      "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+      "cleanup": {
+        "attempted": true,
+        "complete": true,
+        "deadline_exceeded": false,
+        "elapsed_ns": 6079444,
+        "errors": [],
+        "leader_reaped": true,
+        "observed_echild": true,
+        "remaining_direct_children": [],
+        "started_ns": 390216043445
+      },
+      "cleanup_seconds": 3,
+      "direct_and_adopted_children": [
+        {
+          "pgid": 17226,
+          "pid": 17227,
+          "ppid": 17226,
+          "sid": 17226,
+          "start_ticks": 28487
+        }
+      ],
+      "event_overflow": false,
+      "events": [
+        {
+          "kind": "qualification_started",
+          "monotonic_ns": 284879341917,
+          "pid": 17227
+        },
+        {
+          "kind": "owned_child_observed",
+          "monotonic_ns": 284879386405,
+          "pgid": 17226,
+          "pid": 17227,
+          "ppid": 17226,
+          "sid": 17226,
+          "start_ticks": 28487
+        },
+        {
+          "kind": "qualification_exit_observed",
+          "monotonic_ns": 390216036946,
+          "pid": 17227,
+          "si_code": 1,
+          "si_status": 0
+        },
+        {
+          "kind": "owned_child_reaped",
+          "monotonic_ns": 390219314977,
+          "pid": 17227,
+          "returncode": 0,
+          "start_ticks": 28487
+        }
+      ],
+      "exit_observed_before_deadline": true,
+      "historical_descendant_inventory_complete": false,
+      "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+      "interrupted_signals": [],
+      "parent_pid": 17224,
+      "platform": "linux",
+      "qualification_pid": 17227,
+      "qualification_seconds": 180,
+      "qualification_started": true,
+      "request_sha256": "8c720c3dcfae7788ee2936dbd0ee0d6d9a32d45d55c4f6f32e6059398eccfa4f",
+      "returncode": 0,
+      "schema": "hepta.hia.selfhost-process-owner.v1",
+      "status": "OWNED_PROCESS_COMPLETED",
+      "subreaper_enabled": true,
+      "supervisor_pid": 17226,
+      "timed_out": false
+    },
+    "phase_count": 38,
+    "qualification_seconds": 180,
+    "source_export_entries": 1143,
+    "status": "COLD_SELFHOST_REPLAY_PASS",
+    "wall_elapsed_ns": 105652676443
+  },
+  "integration": {
+    "all_checks_true": true,
+    "checks": 117,
+    "cleanup_errors": [],
+    "elapsed_ns": "1798323371996",
+    "runtime_binary_sha256": "c2ca5c9ea2ab71a9503964a9b3494632d33da89c7fe1d62667aad96f825cbeb1",
+    "scope": {
+      "fresh_model_learning_test": false,
+      "native_helpers": [
+        "HEPTA_HIA_AGENT_IDENTITY_MANIFEST"
+      ],
+      "net_optimization_benefit_proved": false,
+      "production_deployed": false,
+      "transport": "actual_stdio_mcp_to_existing_owner_over_loopback_openssh",
+      "whole_worker_native": false,
+      "worker_json_and_journal": "hosted_python"
+    },
+    "sources_before_after_equal": true,
+    "status": "PASS"
+  },
+  "language": {
+    "counts": {
+      "checked_arithmetic_traps_per_compiler": 150,
+      "checked_cast_traps_per_compiler": 36,
+      "checks_passed": 1242,
+      "checks_total": 1242,
+      "compilers": 2,
+      "positive_programs_per_compiler": 138,
+      "rejections_per_compiler": 274,
+      "scalar_witnesses": 1183,
+      "shift_traps_per_compiler": 20,
+      "traps_per_compiler": 206
+    },
+    "elapsed_ns": 67517465040,
+    "status": "SELFHOST_LANGUAGE_COVERAGE_PASS"
+  },
+  "native_reexecuted": false,
+  "old_70ff_timeout_preserved": true,
+  "original_job": 152370803705,
+  "original_run": 49495039081,
+  "original_stage_outcomes": {
+    "build": "success",
+    "cold": "success",
+    "integration": "success",
+    "language": "success",
+    "source_controls": "success"
+  },
+  "production_activated": false,
+  "rust_gates_pending": true,
+  "schema": "runtime-pr473-audited-original-canonical.v1",
+  "source": {
+    "hepta": "58062c5f39e73b652f1979e979e4a7908203dcc6",
+    "hepta_tree": "308d61456d9765d0cf095b9001f0f3b813edab7d",
+    "runtime": "53eb258870ef1a8991e105854e8591104e13159a",
+    "runtime_tree": "d034b229c582238e982be53090e7c546e7f0d43a"
+  },
+  "typed_stage_outcomes": {
+    "typed_agent": "success",
+    "typed_installed": "success",
+    "typed_selection": "success"
+  },
+  "whole_worker_native": false
+}
