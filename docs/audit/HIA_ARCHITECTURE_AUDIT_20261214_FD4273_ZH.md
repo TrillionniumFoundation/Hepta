@@ -329,7 +329,7 @@ Typed 三份原 manifest/image、27 份 readback、10 份 build 原文件与 409
 
 | 顺序 | 实际主要落点 | 必须形成的可观察结果 |
 | --- | --- | --- |
-| A1 | `tools/hia_keyword_compiler_admission.py`、两个 Core-JSON builder | 已实现原 cold/keyword owner、完整 B1–B3 与 bundle 准入；新最终来源须通过原完整配对 |
+| A1 | [候选 8b09 的 keyword 编译器准入器](https://github.com/TrillionniumFoundation/Hepta/blob/8b09f6f660ab873e0d328ea959ea8253532b605b/tools/hia_keyword_compiler_admission.py)、两个 Core-JSON builder | 已实现原 cold/keyword owner、完整 B1–B3 与 bundle 准入；新最终来源须通过原完整配对 |
 | A2 | `hepta/hia_program_selfhost.py`、`hepta/hia_compiler_producer.py`、安装资源 | 已实现显式 v2 family、完整 bundle provenance 与实际 consumer；原 v1 保持；新 MCP 场景待原配对收口 |
 | B1 | `tests/test_hia_scalar_modules_native.py` 的 full-u64 observer、现有 RX loader / process owner | 复用已有全宽观测，明确生产 consumer 接受的 entry/原字节/布局；test-only 观测不冒充独立 refinement |
 | B2 | `hepta/hia_typed_workspace_agent.py`、`hepta/hia_typed_workspace_producer.py` | 不可变执行 subject 绑定所有 objects、最终 bytes、entry、workload 和 checker；新增显式选择 |
