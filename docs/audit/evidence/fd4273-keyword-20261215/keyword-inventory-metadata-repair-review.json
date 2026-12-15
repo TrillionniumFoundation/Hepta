@@ -1,0 +1,89 @@
+{
+  "schema": "hepta.audit.generated-inventory-metadata-repair-review.v1",
+  "reviewer": "verification_audit",
+  "status": "PASS_STATIC_METADATA_SCOPE_AND_BINDING",
+  "base_commit": "8b09f6f660ab873e0d328ea959ea8253532b605b",
+  "repair_commit_at_review": null,
+  "reviewed_worktree": "Hepta-keyword-producer-fd4273",
+  "method": "Read-only raw-byte hashes, full recursive JSON comparison against fixed baseline, source inspection of the existing generators. No generators, repository tests or native artifacts were executed by this reviewer.",
+  "cause": {
+    "previous_f9_semantic_support_sha256": "f5eaf189130436ae886c7b46d3af858a103bc39f20dab4e3d292e786273ffc1f",
+    "current_8b_semantic_support_sha256": "74e4098634676b38cd28a00541a96c998acfdfcdb2b7d2239814f61bd12a8a19",
+    "changed_support_top_level_keys_from_f9": [
+      "native_keyword_compiler_producer"
+    ],
+    "observation": "The checked-in coverage inventory retained the previous semantic-support digest after the keyword compiler declaration was added.",
+    "source_ci_failure": "The original reported git diff --exit-code failure changed only source.semantic_support_sha256 in docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json."
+  },
+  "files": {
+    "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json": {
+      "old_sha256": "841852e750cc855fd049346e4caa4b7ba5e4521c9f88eb5efa6ec15b1162229c",
+      "new_sha256": "cd857e9c0dd29010ca40f11af2ccf79ad3a76f4836831602764ffd347d6bd232",
+      "old_bytes": 179888,
+      "new_bytes": 179888,
+      "changed_json_paths": [
+        "/source/semantic_support_sha256"
+      ]
+    },
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json": {
+      "old_sha256": "aaa7f751b3ea0dbd1bf1eb623bcb64f2207411b697da0179da11f9a73fb591cd",
+      "new_sha256": "dc95dd177d148a413b9015d07972d5443c1e64c2353d08e1bb0a2ad7e9d1126d",
+      "old_bytes": 228644,
+      "new_bytes": 228644,
+      "changed_json_paths": [
+        "/source_identity/files/docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json"
+      ],
+      "source_members": 1146,
+      "new_semantic_sha256": "74e4098634676b38cd28a00541a96c998acfdfcdb2b7d2239814f61bd12a8a19"
+    }
+  },
+  "changed_tracked_files": [
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+    "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json"
+  ],
+  "untracked_files": [],
+  "invariant_results": {
+    "support_semantics_equal_before_and_after": true,
+    "coverage_claims_features_cases_and_limits_equal_before_and_after": true,
+    "source_member_set_equal": true,
+    "source_members": 1146,
+    "changed_source_members": [
+      "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json"
+    ],
+    "compiler_and_runtime_implementation_bytes_changed": false,
+    "workflow_flags_or_budgets_changed": false,
+    "formal_or_native_claims_expanded": false,
+    "file_byte_sizes_unchanged": true
+  },
+  "dependency_review": {
+    "coverage_generator": "tests/test_hia_selfhost_language_coverage.py --generate-inventory",
+    "contract_generator": "tools/generate_hia_selfhost_contract.py",
+    "source_contract_implementation": "tools/hia_selfhost_contract.py",
+    "semantic_projection": "semantic_contract(contract) removes only source_identity before canonical JSON hashing.",
+    "coverage_generation": "coverage_manifest() obtains support_contract() and records semantic projection hash, actual compiler source identity and the existing finite inventory.",
+    "coverage_only_write": "--generate-inventory writes only COVERAGE_PATH and returns before qualify_language(); it does not regenerate the source lock or run native qualification.",
+    "contract_generation": "support_contract() records each SOURCE_FILES original-byte digest; the coverage JSON is a member.",
+    "required_refresh_order": [
+      "generate language inventory",
+      "generate support source contract"
+    ],
+    "no_digest_cycle": "The first step omits source_identity, so the second step's updated coverage-file digest cannot alter the first step's semantic digest.",
+    "existing_ci_order": "After committing both regenerated metadata files, the existing contract --check followed by inventory generation and git diff --exit-code checks coherent committed content; no gate ordering or flags need relaxation."
+  },
+  "qualification_boundary": {
+    "generator_idempotence_result": "Owned by runtime_audit, to be recorded from its actual check output; not inferred from this review.",
+    "source_ci_reexecution_result": "PENDING_AT_REVIEW",
+    "native_qualification_for_repaired_identity": "NOT_ESTABLISHED_BY_METADATA_REPAIR",
+    "old_8b_source_identity_transferred": false,
+    "old_f9_pair_qualification_transferred": false,
+    "old_formal_hardware_performance_results_relabelled": false,
+    "old_reports_modified": false,
+    "recommendation": "Commit both metadata updates together, preserve prior failed/cancelled records, and qualify the final exact Hepta/runtime pair."
+  },
+  "source_urls": [
+    "https://github.com/TrillionniumFoundation/Hepta/blob/8b09f6f660ab873e0d328ea959ea8253532b605b/tests/test_hia_selfhost_language_coverage.py",
+    "https://github.com/TrillionniumFoundation/Hepta/blob/8b09f6f660ab873e0d328ea959ea8253532b605b/tools/generate_hia_selfhost_contract.py",
+    "https://github.com/TrillionniumFoundation/Hepta/blob/8b09f6f660ab873e0d328ea959ea8253532b605b/tools/hia_selfhost_contract.py",
+    "https://github.com/TrillionniumFoundation/Hepta/blob/8b09f6f660ab873e0d328ea959ea8253532b605b/.github/workflows/hia-core.yml"
+  ]
+}
