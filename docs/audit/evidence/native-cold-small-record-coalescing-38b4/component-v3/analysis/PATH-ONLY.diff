@@ -1,0 +1,13 @@
+--- prior-v2-data-reader.py
++++ v3-data-reader.py
+@@ -2,8 +2,8 @@
+ from pathlib import Path
+ import ast, bisect, collections, gzip, hashlib, json, struct, time
+ BASE=Path(__file__).resolve().parent
+-ORIG=BASE/'originals'
+-ROOT=Path('/tmp/runtime-aa912-journal-component-38b4-v2/source')
++ORIG=BASE.parent/'retained'/'originals'
++ROOT=BASE/'decoder-source'
+ def pin(raw):
+     return dict(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),git_blob=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest())
+ def wire(value): return (json.dumps(value,sort_keys=True,indent=2)+'\n').encode()
