@@ -237,3 +237,27 @@ def build_core_pipeline_object(program, output_directory, *, source_root, manife
         program, output_directory, source_root=source_root, manifest=manifest,
         manifest_sha256=manifest_sha256, deadline=deadline, target=target, kind=kind,
         linker=linker, machine_plan=machine_plan, foreign_buffer_exports=foreign_buffer_exports)
+
+
+def build_scalar_record_pipeline_object(program, output_directory, *, source_root,
+                                        manifest, manifest_sha256, timeout_seconds=20,
+                                        target="x86_64-unknown-linux-gnu", kind="object"):
+    """Explicit native record lowering followed by the unchanged primitive pipeline.
+
+    Accepts original composite-v4 JSON in the documented scalar-record subset.
+    The independently pinned operator bundle must include all native owners
+    and the same-cold primitive pipeline. No default profile, CLI, installed or
+    Agent selection changes. Success creates an object and its complete receipt;
+    it does not execute that object or prove compiler/machine refinement.
+    """
+    import time
+    started = time.monotonic()
+    import math
+    if (type(timeout_seconds) not in (int, float) or not 0 < timeout_seconds <= 20
+            or not math.isfinite(timeout_seconds)):
+        raise ValueError("scalar record pipeline timeout must be finite and in (0,20] seconds")
+    deadline = started + timeout_seconds
+    from .hia_scalar_record_pipeline_source import _build_scalar_record_pipeline_object
+    return _build_scalar_record_pipeline_object(program, output_directory,
+        source_root=source_root, manifest=manifest, manifest_sha256=manifest_sha256,
+        deadline=deadline, target=target, kind=kind)

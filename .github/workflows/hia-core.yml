@@ -220,6 +220,8 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py 'tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests'
       - name: Complete-pipeline Agent controls in an isolated process
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests
+      - name: Native scalar-record source export controls in an isolated process
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_scalar_record_pipeline_source.ScalarRecordPipelineSourceTests
   native:
     runs-on: ubuntu-latest
     steps:
@@ -834,6 +836,13 @@ jobs:
         env:
           HEPTA_HIA_CORE_MODULE_GRAPH_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_COMPLETE_PIPELINE_SOURCE_EVIDENCE: ${{ runner.temp }}/hia-complete-pipeline-source
+      - name: Native scalar-record original input to complete primitive object pipeline
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_scalar_record_pipeline_source.ScalarRecordPipelineNativeTests
+        env:
+          HEPTA_HIA_SCALAR_RECORD_PIPELINE_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_SCALAR_RECORD_PIPELINE_EVIDENCE: ${{ runner.temp }}/hia-scalar-record-pipeline
+          HEPTA_HIA_COMPOSITE_FUNCTIONS_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_COMPOSITE_FIXTURE_EVIDENCE: ${{ runner.temp }}/hia-scalar-record-pipeline/native-owner-builds
       - name: Native Core capability edge policy and actual CFG
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_capability_renaming_native
         env:
@@ -1132,6 +1141,7 @@ jobs:
             ${{ runner.temp }}/hia-cold.cold/
             ${{ runner.temp }}/hia-cold.json
             ${{ runner.temp }}/hia-complete-pipeline-source/
+            ${{ runner.temp }}/hia-scalar-record-pipeline/
             ${{ runner.temp }}/hia-execution-budget/
             ${{ runner.temp }}/hia-journal-callers.json
             ${{ runner.temp }}/hia-json-wire-callers/

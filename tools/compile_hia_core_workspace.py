@@ -58,7 +58,7 @@ def compile_workspace(wire, graph_manifest, frontend_manifest, compiler, output,
 
 
 def compile_pipeline(wire,manifest_path,output,*,_deadline=None,
-                     _manifest_sha256=None,_source_context=None):
+                     _manifest_sha256=None,_source_context=None,_scalar_record=False):
     """Host custody for one trusted local pipeline, not an untrusted sandbox."""
     import time
     deadline=time.monotonic()+20
@@ -71,6 +71,9 @@ def compile_pipeline(wire,manifest_path,output,*,_deadline=None,
     from hepta.artifact_publication import publish_verified,verify_published,withdraw_own_link
     source_helpers=None;source_context=None;capture=None;symbols=None
     selected=(_deadline is not None,_manifest_sha256 is not None,_source_context is not None)
+    if type(_scalar_record) is not bool or (_scalar_record and not all(selected)):
+        raise SelfhostBuildRejected('E_HIA_SELFHOST_PROFILE',
+            'the scalar record wrapper requires its complete private source context')
     if any(selected):
         import math
         if (not all(selected) or type(_deadline) not in (int,float)
@@ -79,7 +82,10 @@ def compile_pipeline(wire,manifest_path,output,*,_deadline=None,
                 'the source wrapper requires its complete independent pin and finite deadline')
         # Even a private caller cannot extend the original local twenty seconds.
         deadline=min(deadline,_deadline)
-        from hepta import hia_complete_pipeline_source as source_helpers
+        if _scalar_record:
+            from hepta import hia_scalar_record_pipeline_source as source_helpers
+        else:
+            from hepta import hia_complete_pipeline_source as source_helpers
 
     def remaining():
         budget=deadline-time.monotonic()
@@ -138,6 +144,8 @@ def compile_pipeline(wire,manifest_path,output,*,_deadline=None,
                 or current_sources()!=sources):
             raise ValueError('native workspace pipeline custody changed during compilation')
         host_publication()
+        if _scalar_record:
+            source_helpers._check_context_inputs(source_context,sources,deadline)
         remaining()
 
     parent=_OutputDirectory(output.parent)
