@@ -1,0 +1,61 @@
+{
+  "schema": "hia.audit.runtime-three-loop-closure-root-admission.v1",
+  "status": "ADMITTED_NEW_BRANCH_PUBLICATION_AND_ORIGINAL_GATES",
+  "repository": "TrillionniumFoundation/hepta-runtime",
+  "branch": "codex/hia-three-loop-closure-a6095",
+  "commit": "85be54b00fbe151c7bae272e3cd63dda5ca372c2",
+  "tree": "db32af99df1eacc42f024395ee3a3e954136ddd1",
+  "parent": "22394a1d4bdf3ac32e3f47680a59a5e589fc8803",
+  "candidate": {
+    "bytes": 246466,
+    "sha256": "3c2db86d45c6e38e2ec71fe20ac3f37277cfa338c133c611d5a113c613ecd326",
+    "git_blob": "44c16fbd926652bf5396bdbcc71c65a319300168"
+  },
+  "peer": {
+    "bytes": 17015,
+    "sha256": "fe3398f1bd10fd86ea02645a0b738845037ce5449a603e405519cfd15ac731e7",
+    "git_blob": "ec14ce929b96e8768e8b2d21e749281372c35b66"
+  },
+  "root_original_reviews": [
+    {
+      "bytes": 97254,
+      "sha256": "7363be21c3bc0eb6a0a26dfcfadca652fb6e8b82b071c057f0f8c3ff4600b533",
+      "git_blob": "6ff93d34ff2864885592ed08814f765d3d2cdce8"
+    },
+    {
+      "bytes": 123492,
+      "sha256": "3264e40596c99cd979a19c9c05964e493417833cbd191a3b973e65b99ec808fe",
+      "git_blob": "12164657d75c95b312b98acaa271ee3fe8824e57"
+    },
+    {
+      "bytes": 69749,
+      "sha256": "f02ac1a7529e574d80d2928e015c30144250dfb31c8bcc69ed88d58d97a60a65",
+      "git_blob": "eae2167ece54b55c17364279c2c21471d451be06"
+    }
+  ],
+  "checks": {
+    "three_files_three_hunks": true,
+    "full_before_after_and_strict_reverse_read": true,
+    "all9758actual_created_tree_leaves_paths_modes_bytes_shas_match": true,
+    "actual_commit_only_parent_and_tree_join": true,
+    "all3actual_after_blobs_Git_readback": true,
+    "complete_peer_read": true,
+    "fresh_new_branch_absent": true,
+    "original_old_Rust_run_not_cancelled": true
+  },
+  "new_budget": {
+    "aggregate_runner_minutes": 60,
+    "old": 45,
+    "original_all_operation_deadlines_unchanged": true,
+    "old_CI148_cancelled_retained": true
+  },
+  "new_required_gates": [
+    "ordinary Rust exact-head",
+    "default/all native contract",
+    "default/no-default native contract",
+    "c703/all native contract",
+    "c703/no-default native contract",
+    "full common MCP integration"
+  ],
+  "limitations": "No new Rust or complete MCP PASS is inferred from static review. Publishing new branch allows old2239 Rust run to finish without concurrent cancellation."
+}

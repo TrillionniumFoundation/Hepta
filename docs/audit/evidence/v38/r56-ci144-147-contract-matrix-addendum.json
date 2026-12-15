@@ -1,0 +1,300 @@
+{
+  "schema": "hia.audit.runtime-contract-matrix-ci144-ci147-addendum.v1",
+  "status": "ADDITIONAL_DEFAULT_FAILURE_CONFIRMED_ONE_LITERAL_REPAIR_NOT_SUFFICIENT_FOR_MATRIX",
+  "source": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "commit": "22394a1d4bdf3ac32e3f47680a59a5e589fc8803",
+    "tree": "78b4cb7f2e9aa18d4b943b91992c39ec267441a8",
+    "run_id": 49598217798
+  },
+  "preserved_prior_peer": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "bytes": 12933,
+    "sha256": "0ea92b033a8f408964df7220036c1bcd521752a45e3c530f475664c58f8fa0d8",
+    "git_blob": "b7f6b4b65a0ab6103a2fd834eb93f700ce5444c1",
+    "scope": "The immutable peer reviewed only the one-literal default catalog pin repair against CI144/145. It does not claim a complete matrix fix or any execution of the candidate."
+  },
+  "read_scope": {
+    "all_four_originals": "Full immutable Git text bodies and hashes; no Actions endpoint",
+    "new_source": {
+      "bytes": 12611,
+      "sha256": "3a15a8c2f0e488eb2d9e47d8ebed9154e21ad19e43c2aec326e4f559c7b27085",
+      "git_blob": "55610fa4a1b1f9a32bf92d76f7f371937221cb8c"
+    },
+    "new_source_path": "src/mcp/hia_contract_retained_tests.rs",
+    "catalog": {
+      "bytes": 633885,
+      "sha256": "270ff722fc01a64fbad8e028ac19c4c1eb1188bdce5e8d9e2525d178c371f846",
+      "git_blob": "dfda331c8aac736ecc10fbf004fadc21b316d091"
+    }
+  },
+  "parsing": {
+    "range": "Each single Starting N tests marker through, but excluding, the unique nextest Summary. Failure recap after Summary is excluded.",
+    "coverage": "Every selected ordinal 1..N occurs exactly once; every selected ID unique within its job; complete status rows counted.",
+    "selected_skip_vs_exclusion": "No selected SKIP record. The nextest 2681/2738 skipped totals are selector exclusions; per-binary filtered-out summaries are not additional observations.",
+    "actual_checkout": "Full logs bind the exact fetch/checkout/printed commit to 22394a1d4bdf3ac32e3f47680a59a5e589fc8803."
+  },
+  "jobs": [
+    {
+      "ordinal": 144,
+      "head": "22394a1d4bdf3ac32e3f47680a59a5e589fc8803",
+      "run_id": 49598217798,
+      "job_id": 152733947865,
+      "profile": "c703-native-v1",
+      "features": "all",
+      "original": {
+        "bytes": 139422,
+        "sha256": "331ff7847bebc6417adba9126efba8e1a40f69da5bac77bde5ec420866a57d70",
+        "git_blob": "7a59f4b8c88628edc371b6ac4bff552f93868d93"
+      },
+      "selected": 179,
+      "unique": 179,
+      "passed": 178,
+      "failed": 1,
+      "selected_skips": 0,
+      "filter_excluded": 2738,
+      "start_line": 1578,
+      "summary_line": 1779,
+      "summary": "     Summary [   8.031s] 179 tests run: 178 passed, 1 failed, 2738 skipped",
+      "exit_code": 100,
+      "failed_ids": [
+        {
+          "status": "FAIL",
+          "seconds": 0.006,
+          "ordinal": 14,
+          "total": 179,
+          "binary": "hepta-runtime",
+          "id": "mcp::hia_contract::tests::hia_build_contract_exact_catalog_and_descriptions_are_fixed_at_build_time",
+          "log_line": 1592
+        }
+      ],
+      "ordered_selected_id_json_pin": {
+        "bytes": 18145,
+        "sha256": "cffabd93e33e5b73f4eb652fd8608ce6795a6e9b1d02c25220a35af94504eba6",
+        "git_blob": "f741e66dd8e2d3d7a1282cd4f22111d6b63dd440"
+      },
+      "artifact_metadata_lines": [
+        "SHA256 digest of uploaded artifact zip is 6a2e19877f3880fee9b9caea7b4e1d4dd691d6ab9ec3be380603efff1af7becc",
+        "Artifact hia-helper-contract-22394a1d4bdf3ac32e3f47680a59a5e589fc8803-c703-native-v1-all-1.zip successfully finalized. Artifact ID 16909269123",
+        "Artifact hia-helper-contract-22394a1d4bdf3ac32e3f47680a59a5e589fc8803-c703-native-v1-all-1 has been successfully uploaded! Final size is 10943 bytes. Artifact ID is 16909269123"
+      ]
+    },
+    {
+      "ordinal": 145,
+      "head": "22394a1d4bdf3ac32e3f47680a59a5e589fc8803",
+      "run_id": 49598217798,
+      "job_id": 152733948602,
+      "profile": "c703-native-v1",
+      "features": "no-default",
+      "original": {
+        "bytes": 135411,
+        "sha256": "46f3a3af34fd22e225ee23de3f136c16f713971f8dcefd5554e749e3a0424f3b",
+        "git_blob": "1097819af5abf9005e20a0baa1523e1a42466e76"
+      },
+      "selected": 179,
+      "unique": 179,
+      "passed": 178,
+      "failed": 1,
+      "selected_skips": 0,
+      "filter_excluded": 2681,
+      "start_line": 1508,
+      "summary_line": 1709,
+      "summary": "     Summary [   9.717s] 179 tests run: 178 passed, 1 failed, 2681 skipped",
+      "exit_code": 100,
+      "failed_ids": [
+        {
+          "status": "FAIL",
+          "seconds": 0.007,
+          "ordinal": 14,
+          "total": 179,
+          "binary": "hepta-runtime",
+          "id": "mcp::hia_contract::tests::hia_build_contract_exact_catalog_and_descriptions_are_fixed_at_build_time",
+          "log_line": 1522
+        }
+      ],
+      "ordered_selected_id_json_pin": {
+        "bytes": 18145,
+        "sha256": "cffabd93e33e5b73f4eb652fd8608ce6795a6e9b1d02c25220a35af94504eba6",
+        "git_blob": "f741e66dd8e2d3d7a1282cd4f22111d6b63dd440"
+      },
+      "artifact_metadata_lines": [
+        "SHA256 digest of uploaded artifact zip is fb994f1e750d1d38c53afdeb3ae0d209987585c65a4848cab0a0cf77951e39a9",
+        "Artifact hia-helper-contract-22394a1d4bdf3ac32e3f47680a59a5e589fc8803-c703-native-v1-no-default-1.zip successfully finalized. Artifact ID 16911716282",
+        "Artifact hia-helper-contract-22394a1d4bdf3ac32e3f47680a59a5e589fc8803-c703-native-v1-no-default-1 has been successfully uploaded! Final size is 10510 bytes. Artifact ID is 16911716282"
+      ]
+    },
+    {
+      "ordinal": "ci146",
+      "head": "22394a1d4bdf3ac32e3f47680a59a5e589fc8803",
+      "run_id": 49598217798,
+      "job_id": 152733948593,
+      "profile": "default",
+      "features": "no-default",
+      "original": {
+        "bytes": 140343,
+        "sha256": "3392c476075e875c623fd0d3e570be941dd9ab377b2cb05e2a3080bc3ea47311",
+        "git_blob": "2070e68556d7c9bc1a0efb2a4a40d4ad765d6b96"
+      },
+      "selected": 193,
+      "unique": 193,
+      "passed": 191,
+      "failed": 2,
+      "selected_skips": 0,
+      "filter_excluded": 2681,
+      "start_line": 1520,
+      "summary_line": 1755,
+      "summary": "2026-12-15T17:41:41.4101189Z      Summary [  21.971s] 193 tests run: 191 passed, 2 failed, 2681 skipped",
+      "exit_code": 100,
+      "failed_ids": [
+        {
+          "status": "FAIL",
+          "seconds": 0.019,
+          "ordinal": 3,
+          "total": 193,
+          "binary": "hepta-runtime",
+          "id": "mcp::hia_contract::retained_tests::hia_retained_ecba_old_schema_remains_the_exact_nested_default_branch",
+          "log_line": 1523
+        },
+        {
+          "status": "FAIL",
+          "seconds": 0.008,
+          "ordinal": 18,
+          "total": 193,
+          "binary": "hepta-runtime",
+          "id": "mcp::hia_contract::tests::hia_build_contract_exact_catalog_and_descriptions_are_fixed_at_build_time",
+          "log_line": 1558
+        }
+      ],
+      "ordered_selected_id_json_pin": {
+        "bytes": 19683,
+        "sha256": "2fc03d220b9afb6878276fac6143e225a9a6122df7d6ec5e680aa90bc6fc769b",
+        "git_blob": "bd0505acb68cb58f5266d5072940af788bd874fc"
+      },
+      "artifact_metadata_lines": [
+        {
+          "text": "2026-12-15T17:41:42.3379769Z SHA256 digest of uploaded artifact zip is 568f232b97a580e87b4d79b6bc148e7c0ce99d197731368acdc3067657d2ebec",
+          "line": 1785
+        },
+        {
+          "text": "2026-12-15T17:41:42.3382141Z Finalizing artifact upload",
+          "line": 1786
+        },
+        {
+          "text": "2026-12-15T17:41:42.7263373Z Artifact hia-helper-contract-22394a1d4bdf3ac32e3f47680a59a5e589fc8803-default-no-default-1 has been successfully uploaded! Final size is 11050 bytes. Artifact ID is 16911921991",
+          "line": 1788
+        },
+        {
+          "text": "2026-12-15T17:41:42.7267741Z Artifact download URL: https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49598217798/artifacts/16911921991",
+          "line": 1789
+        }
+      ]
+    },
+    {
+      "ordinal": "ci147",
+      "head": "22394a1d4bdf3ac32e3f47680a59a5e589fc8803",
+      "run_id": 49598217798,
+      "job_id": 152733948922,
+      "profile": "default",
+      "features": "all",
+      "original": {
+        "bytes": 145167,
+        "sha256": "528fb5541478288c58baff7c8ad32f634eac3d4f98836cd11eecfd338b6d3495",
+        "git_blob": "402a82c004f94ae9249e61ce5c79d6d54de659fa"
+      },
+      "selected": 193,
+      "unique": 193,
+      "passed": 191,
+      "failed": 2,
+      "selected_skips": 0,
+      "filter_excluded": 2738,
+      "start_line": 1603,
+      "summary_line": 1838,
+      "summary": "2026-12-15T17:45:39.1645668Z      Summary [  22.821s] 193 tests run: 191 passed, 2 failed, 2738 skipped",
+      "exit_code": 100,
+      "failed_ids": [
+        {
+          "status": "FAIL",
+          "seconds": 0.02,
+          "ordinal": 3,
+          "total": 193,
+          "binary": "hepta-runtime",
+          "id": "mcp::hia_contract::retained_tests::hia_retained_ecba_old_schema_remains_the_exact_nested_default_branch",
+          "log_line": 1606
+        },
+        {
+          "status": "FAIL",
+          "seconds": 0.009,
+          "ordinal": 18,
+          "total": 193,
+          "binary": "hepta-runtime",
+          "id": "mcp::hia_contract::tests::hia_build_contract_exact_catalog_and_descriptions_are_fixed_at_build_time",
+          "log_line": 1641
+        }
+      ],
+      "ordered_selected_id_json_pin": {
+        "bytes": 19683,
+        "sha256": "2fc03d220b9afb6878276fac6143e225a9a6122df7d6ec5e680aa90bc6fc769b",
+        "git_blob": "bd0505acb68cb58f5266d5072940af788bd874fc"
+      },
+      "artifact_metadata_lines": [
+        {
+          "text": "2026-12-15T17:45:40.0016504Z SHA256 digest of uploaded artifact zip is 64feda2d21c9610e06b0947d3791edbc0fbe298e89c31823d7d3bcb0a08de97d",
+          "line": 1868
+        },
+        {
+          "text": "2026-12-15T17:45:40.0017389Z Finalizing artifact upload",
+          "line": 1869
+        },
+        {
+          "text": "2026-12-15T17:45:40.4237847Z Artifact hia-helper-contract-22394a1d4bdf3ac32e3f47680a59a5e589fc8803-default-all-1 has been successfully uploaded! Final size is 11492 bytes. Artifact ID is 16911797044",
+          "line": 1871
+        },
+        {
+          "text": "2026-12-15T17:45:40.4243675Z Artifact download URL: https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49598217798/artifacts/16911797044",
+          "line": 1872
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "observations": 744,
+    "passed_observations": 738,
+    "failed_observations": 6,
+    "unique_ids": 193,
+    "c703_unique_ids": 179,
+    "default_unique_ids": 193,
+    "c703_same_ids_across_feature_modes": true,
+    "default_same_ids_across_feature_modes": true,
+    "c703_ids_are_subset_of_default_ids": true
+  },
+  "late_finding": {
+    "id": "mcp::hia_contract::retained_tests::hia_retained_ecba_old_schema_remains_the_exact_nested_default_branch",
+    "enabled_by": "#[cfg(not(hia_c703_native_contract))]",
+    "failure_location": "src/mcp/hia_contract_retained_tests.rs:319:13",
+    "observed_left": {
+      "required": [
+        "complete_pipeline_source_profile"
+      ]
+    },
+    "expected_right": {
+      "required": [
+        "compiler_owned_source_profile"
+      ]
+    },
+    "source": "The unchanged default-only test assumes compiler_owned_source_profile is the outer hia_emit/hia_verify result branch, then follows its else into resource_workspace_profile. Current default catalog places complete_pipeline_source_profile outside that branch. Both new raw logs fail at this first outer expectation.",
+    "repair_scope": "This addendum does not author or approve a retained-schema repair. Preserve all historical nested checks and reject controls; Root is inspecting the exact source/schema. The existing single-literal candidate changes none of this source and therefore cannot close both observed default failures."
+  },
+  "qualification_boundary": {
+    "candidate_executed": false,
+    "candidate_published_by_this_agent": false,
+    "artifact_bodies_downloaded": false,
+    "ordinary_rust_status_inferred": false,
+    "independent_mcp_run_id": 49598217749,
+    "independent_mcp_status": "Last Root observation RUNNING; its original terminal not read here",
+    "product_mutation": false,
+    "refs_written": false,
+    "tests_run": false,
+    "native_or_solver_or_device_execution": false
+  },
+  "records_preserved": "CI144/145 and their prior one-literal peer remain immutable. CI146/147 are late original observations, not a rerun or overwritten result."
+}

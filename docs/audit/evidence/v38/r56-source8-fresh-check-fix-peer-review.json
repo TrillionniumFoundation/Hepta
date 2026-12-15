@@ -1,0 +1,386 @@
+{
+  "schema": "hia.audit.complete-pipeline-current-check-independent-peer.v1",
+  "reviewer": "runtime_agent_audit",
+  "repository": "TrillionniumFoundation/Hepta",
+  "status": "STATIC_SCOPE_NO_CONFIRMED_BLOCKER_NO_EXECUTION",
+  "conclusion": "The one-call removal is covered by two unchanged fresh complete selection checks inside the immediately following installation_manifest call. All sixteen caller sites, context checks, actual Core re-admission and native/publication first-cause implementation remain unchanged. Concurrent and multiple-fault ordering is not claimed identical. No Source/Native/MCP result or measured speedup is established.",
+  "inputs": {
+    "base_commit": "2eed1e50bf0659c698e9b0e0c48ed14e70aab5f1",
+    "base_tree": "6da38315ba532ea6da50c6151893dd32f1ed7cd2",
+    "index": {
+      "bytes": 5321,
+      "sha256": "e46a0b8f2ab5dc8f11e5817daed391aef2f595c7c967ad682134c99846aab047",
+      "git_blob": "3a97d85285aff7a268956d3da767093c696722d4"
+    },
+    "bundle": {
+      "bytes": 65298,
+      "sha256": "24d02cfefcec3e5b7c17a9050ba192ca16144b5395f4a22284dda924ab2d6bfd",
+      "git_blob": "75be7f0f9d808576a27a686da6caf5d6e1bebb47"
+    },
+    "author_review": {
+      "bytes": 48558,
+      "sha256": "731e0cfd08561f76fe34b2523c54e1afae729e9cf315c404e8a7dfcac4ce61d4",
+      "git_blob": "290b0aebb541e1380ec84f1d7d0da4079e000b6c"
+    },
+    "patch": {
+      "bytes": 696,
+      "sha256": "dacbe9557bf35e6f72dc8794a4d8464841d8bd34bef496482271c6c3999d89fe",
+      "git_blob": "969e93dc901cc5913e58786d0e52cff10b5df95e"
+    },
+    "source_readset": [
+      {
+        "path": "hepta/hia_complete_pipeline_agent.py",
+        "bytes": 27598,
+        "sha256": "137dbe946cf59d7f2c089fa9209b73719c190d80dee5d858e823a388c8fa25cd",
+        "git_blob": "c17c9b1758487eb78ae65442af98dd7569a6f176",
+        "full_text_read": true
+      },
+      {
+        "path": "hepta/hia_complete_pipeline_producer.py",
+        "bytes": 14650,
+        "sha256": "06a733ceb329e4755ff7516eff5949d16765c11494ab3a8ca5b5576e5ff4d681",
+        "git_blob": "97636efe61efedaecccad550e9cf46854e7f161d",
+        "full_text_read": true
+      },
+      {
+        "path": "hepta/hia_agent_contract.py",
+        "bytes": 30918,
+        "sha256": "8b25bd1c2c98e0fc6a64fd5258c71a3b3bcd4d67cd4e9529f85e4b63649aeace",
+        "git_blob": "2f2c7a58f3692a17234101cf086d532ea119ba2e",
+        "full_text_read": true
+      },
+      {
+        "path": "tests/test_hia_complete_pipeline_agent.py",
+        "bytes": 33512,
+        "sha256": "b14af7877eed5c60c0313d5b645f506e0e2f6e0c3d21e867ebd1ca384b8027e4",
+        "git_blob": "d06d5df9e9a65f4150f6e66cc44e722780748c30",
+        "full_text_read": true
+      }
+    ],
+    "changed_path": {
+      "path": "hepta/hia_complete_pipeline_agent.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 27598,
+        "sha256": "137dbe946cf59d7f2c089fa9209b73719c190d80dee5d858e823a388c8fa25cd",
+        "git_blob": "c17c9b1758487eb78ae65442af98dd7569a6f176"
+      },
+      "after": {
+        "bytes": 27705,
+        "sha256": "f57327ac13fd442db621e42eaaf3be4f78f104ab2bf4ead71acf47fe44cf3b42",
+        "git_blob": "ef8ff821a0ebc7c991c13f0071b1864e08cfde27"
+      }
+    }
+  },
+  "scope": {
+    "complete_texts_read": true,
+    "strict_one_path_checked": true,
+    "full_maps_not_recomputed": true,
+    "author_map_references": {
+      "base": {
+        "bytes": 954918,
+        "sha256": "7bf103012c31740709c58c58affa37c9c27dfd8c349c68ce89da044b3a3d1a22",
+        "git_blob": "f7204856b5983dadd450142d15d7e154b10ba1b9"
+      },
+      "candidate": {
+        "bytes": 954930,
+        "sha256": "b67627fe44f5e3707be143513946807ae77dd8593b0166e959d668cb50f15781",
+        "git_blob": "b267ffc57cc35997c6038b3d3a656790b9b87051"
+      }
+    },
+    "author_claimed_candidate": {
+      "tree": "dc43d093282b73d6c659af489a592055ef502c5e",
+      "file_count": 3454,
+      "total_bytes": 94330875
+    },
+    "original_CI138_log_not_decoded_in_this_peer": true,
+    "author_timing_values_not_independently_adopted": true
+  },
+  "mechanics": {
+    "paths": 1,
+    "hunks": 1,
+    "forward_exact": true,
+    "reverse_exact": true,
+    "whole_file_inverse_of_one_function": true,
+    "only_removed_call": "check_current: producer.check_selection()",
+    "added_comments": 2,
+    "original_check_current_call_sites": [
+      "check_current(service, context)",
+      "producer = check_current(service, context)",
+      "check_current(service, context)",
+      "producer = check_current(service, context)",
+      "check_current(service, context)",
+      "check_current(service)",
+      "producer = check_current(service, context)",
+      "producer = check_current(service, info[\"context\"])",
+      "check_current(service, info[\"context\"])",
+      "producer = check_current(service, context)",
+      "check_current(service, context)",
+      "check_current(service, context)",
+      "check_current(service, context)",
+      "check_current(service)",
+      "check_current(service)",
+      "producer = check_current(service).description()"
+    ],
+    "unchanged_call_sites": 16,
+    "unchanged_context_tail": true,
+    "before_function_pin": {
+      "bytes": 670,
+      "sha256": "0e39123e2e85b98aa63234cfb6c7fb5a4ca518390c9768738586cce7cf09cfb0",
+      "git_blob": "c5a974f151883f11cd3282311051d01679a1cd5b"
+    },
+    "after_function_pin": {
+      "bytes": 777,
+      "sha256": "42f316988aec038e6e54546ab6b6b1d64d8f1ac2c158208c0ba1ae25f7c6f165",
+      "git_blob": "8df0f955c0f4f366f810686d313923492dde2e97"
+    },
+    "patch": {
+      "bytes": 696,
+      "sha256": "dacbe9557bf35e6f72dc8794a4d8464841d8bd34bef496482271c6c3999d89fe",
+      "git_blob": "969e93dc901cc5913e58786d0e52cff10b5df95e"
+    },
+    "sole_executable_change": "Remove producer.check_selection() immediately before installation_manifest(); add two comments; no other source text changes.",
+    "no_new_cache_or_exception_handler": true
+  },
+  "independent_static_counts": {
+    "counts": {
+      "check_current": {
+        "before": 3,
+        "after": 2
+      },
+      "_admit": {
+        "before": 11,
+        "after": 8
+      },
+      "create_candidate": {
+        "before": 18,
+        "after": 13
+      },
+      "candidate_inputs": {
+        "before": 18,
+        "after": 13
+      }
+    },
+    "derivation": {
+      "installation_manifest": "One explicit pipeline.check_selection, plus source_binding.check_selection through backend_identity/description.",
+      "_admit": "Three check_current calls, including _seconds, plus two direct admit_core checks.",
+      "create_candidate": "_admit, two further check_current calls and one originals check.",
+      "candidate_inputs": "Two check_current calls, _admit and one originals check."
+    },
+    "scope": "Successful direct complete-pipeline call expansion, excluding outer service checks and other helper callers. Not measured execution counts or a performance qualification."
+  },
+  "source8": {
+    "path": "tests/test_hia_complete_pipeline_agent.py",
+    "pin": {
+      "bytes": 33512,
+      "sha256": "b14af7877eed5c60c0313d5b645f506e0e2f6e0c3d21e867ebd1ca384b8027e4",
+      "git_blob": "d06d5df9e9a65f4150f6e66cc44e722780748c30"
+    },
+    "ids": [
+      "tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests.test_default_five_profiles_and_eleven_caller_schemas_are_preserved",
+      "tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests.test_closed_operator_cli_and_actual_worker_forwarding_preserve_guards",
+      "tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests.test_actual_structured_origin_and_unsupported_requests_never_enter_native",
+      "tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests.test_real_service_public_object_route_retains_originals_and_replays_after_restart",
+      "tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests.test_retained_build_requires_nonempty_same_subject_admission_and_exact_bytes",
+      "tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests.test_refusals_and_publication_failure_retain_actual_capture_and_first_cause",
+      "tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests.test_preparation_time_is_charged_and_expiry_precedes_public_api",
+      "tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests.test_fresh_originals_lifetime_and_bounded_failure_inventory_are_required"
+    ],
+    "all_eight_methods_unmodified": true,
+    "new_or_rerun_tests": false
+  },
+  "function_evidence": [
+    {
+      "name": "contract.installation_manifest",
+      "start_line": 256,
+      "end_line": 312,
+      "body_pin": {
+        "bytes": 3287,
+        "sha256": "f243d04a24d5ff067422fd92318a40cd8a465b9757b12c6fcd34c4489f2df236",
+        "git_blob": "9595227c0a8ecee569dcbadd7d6dc69947cedb82"
+      }
+    },
+    {
+      "name": "producer.check_selection",
+      "start_line": 183,
+      "end_line": 191,
+      "body_pin": {
+        "bytes": 569,
+        "sha256": "6748b5be559047be69ab73e12e82c647053fa3d37a1602aaa4c1d7d0360ec68b",
+        "git_blob": "6a7e4e9ab41a95dca5c92539e552f4e7825d51a8"
+      }
+    },
+    {
+      "name": "producer.source_binding",
+      "start_line": 192,
+      "end_line": 206,
+      "body_pin": {
+        "bytes": 813,
+        "sha256": "92466dcc4d60c499f3fd2e68bfc9d32076a985d469dc24256255f15ef55cdc1e",
+        "git_blob": "916388bed6a95b6b8db28fbbdf2cc79164356610"
+      }
+    },
+    {
+      "name": "producer.originals",
+      "start_line": 207,
+      "end_line": 212,
+      "body_pin": {
+        "bytes": 314,
+        "sha256": "d4913616a12b1a94d6c11a0ae4947d24f379dccb57da03cf6f8d1b40ca5da0f3",
+        "git_blob": "754fda8940007236ad17e4a40a247e0d08f7c533"
+      }
+    },
+    {
+      "name": "producer.description",
+      "start_line": 213,
+      "end_line": 227,
+      "body_pin": {
+        "bytes": 874,
+        "sha256": "e43a56fedbf5a855d2ec3b3ef9c4b1db883411f0283440665f1de776b903b72d",
+        "git_blob": "275aeb7a2b0e06e48bb9e6b54d67115b362fef1c"
+      }
+    },
+    {
+      "name": "producer.backend_identity",
+      "start_line": 228,
+      "end_line": 233,
+      "body_pin": {
+        "bytes": 323,
+        "sha256": "484a32dd3373bb11447fbf8b570135f17de28c5c59a268161884a0954c7623b9",
+        "git_blob": "f13fa9c724db5eccb388cfdd05060d8799ea62f5"
+      }
+    },
+    {
+      "name": "producer.admit_core",
+      "start_line": 234,
+      "end_line": 253,
+      "body_pin": {
+        "bytes": 1153,
+        "sha256": "a0b9c44ff1e8f6f6ba7a80a94ffb4de26db38c52a94e644f76f5ecea7aaeae97",
+        "git_blob": "3fca3491f2f3066d1294b166fd057ca292248259"
+      }
+    },
+    {
+      "name": "producer.build_core",
+      "start_line": 254,
+      "end_line": 270,
+      "body_pin": {
+        "bytes": 844,
+        "sha256": "1a67a4562dafb61628a220c2fa762e093f10f3f9e0b8a996074f34d3e55f74c5",
+        "git_blob": "b2a6493197ae2d7d4e42a1acc0a9c89d626d03b9"
+      }
+    },
+    {
+      "name": "bridge-before.check_current",
+      "start_line": 45,
+      "end_line": 58,
+      "body_pin": {
+        "bytes": 671,
+        "sha256": "25c06b5a069bb2696e2b949607514d1fba5979a086620e299ed4b367d071411c",
+        "git_blob": "88a99803db3b48e4cff6367ad87bb4309b8909b0"
+      }
+    },
+    {
+      "name": "bridge-before._seconds",
+      "start_line": 71,
+      "end_line": 75,
+      "body_pin": {
+        "bytes": 130,
+        "sha256": "7bc312bfe48c26c17e533f1a5b5545074bad270c16846da749ee530419b76f54",
+        "git_blob": "8daf67fb1a6d9cb7851f87dff10e3291b53be6af"
+      }
+    },
+    {
+      "name": "bridge-before._admit",
+      "start_line": 80,
+      "end_line": 89,
+      "body_pin": {
+        "bytes": 448,
+        "sha256": "27a43291d4379125bb69533669ceae88a9810ff71b704fc436e807040dfd0148",
+        "git_blob": "9b006d2f63dee43f6e58e4d6a785d94c7158313e"
+      }
+    },
+    {
+      "name": "bridge-before.create_candidate",
+      "start_line": 90,
+      "end_line": 128,
+      "body_pin": {
+        "bytes": 2530,
+        "sha256": "bf036b8c107f54be5b35ad40b29db9f4f1c95b84f388c523f871bc3d77b3f29e",
+        "git_blob": "67cf4027701a77b84e5638afd52568aedce4a27f"
+      }
+    },
+    {
+      "name": "bridge-before.candidate_inputs",
+      "start_line": 129,
+      "end_line": 178,
+      "body_pin": {
+        "bytes": 3447,
+        "sha256": "894a2875a9eb2a477f152e3661c7c52f352b6127ab285cf1561febeb1561faaf",
+        "git_blob": "a27ebcb41e5eb956492d6ea0fd82f5e965ba64db"
+      }
+    }
+  ],
+  "activities": {
+    "Source": false,
+    "Native": false,
+    "MCP": false,
+    "solver": false,
+    "AST": false,
+    "original_Actions_endpoint": false,
+    "artifact_download": false,
+    "ref_write": false
+  },
+  "surviving_check_chain": [
+    {
+      "stage": "bridge.check_current",
+      "fact": "Require service.complete_pipeline_source to be the exact currently selected producer object before installation_manifest. The original context budget/positive-remaining tail follows the complete identity comparison."
+    },
+    {
+      "stage": "contract.installation_manifest",
+      "fact": "Read actual worker/resources; enforce producer mutual exclusion; call pipeline.check_selection freshly, assign producer=pipeline, then call producer.backend_identity(worker_sha256)."
+    },
+    {
+      "stage": "producer.check_selection",
+      "fact": "Check live lifetime, original PID/thread owner and active selector, recompute source_inputs/loaded-source binding, then reread every original manifest/cold/executable snapshot and compare complete retained identity/bytes."
+    },
+    {
+      "stage": "producer.backend_identity -> description -> source_binding",
+      "fact": "Derive the identity from this call's source binding; source_binding starts with a second fresh check_selection. There is no memoization or cross-request cache."
+    }
+  ],
+  "preserved": {
+    "admission": "_admit still calls actual producer.admit_core on original input. admit_core invokes real verify_program and passes the VerifiedProgram object to _frame_core, preserving structured-origin/domain refusal. candidate_inputs still re-admits original bytes on every request/replay and compares the complete retained observations.",
+    "deadlines": "Context budget checks, producer entry deadline, remaining-budget handoff and post-call current checks remain byte-identical. The patch does not modify a controller or timing/byte limit; it does not establish an end-to-end hard deadline.",
+    "receipts": "Candidate, verification, build and native receipt logic outside check_current is byte-identical. Retained receipts remain comparisons, not admission authority.",
+    "first_cause": "Native/publication exception capture code is byte-identical. No new catch, suppression, fallback or synthetic stderr is added.",
+    "effects": "No new profile or native entry is selected. All sixteen existing check_current call sites and their pre/post placement remain.",
+    "tests": "All eight original test definitions and their assertions/subtests are unchanged. No source identity is mocked or cached by this patch."
+  },
+  "test_source_observations": [
+    "The actual Source fixture uses builder.current_sources; this review does not replace it with an approved-table mock.",
+    "The unchanged native rc2/rc3 and publication-failure cases retain original exception identity, capture fields and no-payload assertions, with only the existing process edge mocked.",
+    "The unchanged preparation budget method calls the producer directly, charges selection/import time and expects zero public/native calls after exhaustion; it is unaffected by this bridge-only deletion.",
+    "The unchanged lifetime, wrong selection, modified original file, incomplete cold and bounded failure inventory controls remain defined; none has been run by this reviewer."
+  ],
+  "concurrent_and_multiple_fault_boundary": {
+    "stable_fault": "With the pinned functions, a persistent invalid lifetime, owner, source binding or original snapshot is still rejected by a remaining complete check before check_current returns or its caller reaches the unchanged effect boundary.",
+    "error_order": "The removed earliest complete check used to precede installation_manifest's worker/resource reads. Those reads now occur before the first remaining complete check. With simultaneous independent faults, a worker/resource I/O error can therefore precede the producer/source-custody error that would previously have arisen first.",
+    "mutation": "The number and times of observations change. Neither version provides an atomic multi-file snapshot. Exact behavior under transient concurrent mutations, hostile same-process monkeypatching or same-UID source mutation is not proven equivalent or contained.",
+    "trust": "The argument relies on the exact pinned contract and producer functions in the existing trusted local Python/filesystem environment. No caller approval boolean, stat-only shortcut or new source authority is introduced.",
+    "assessment": "This explicit ordering/observation-window boundary is not a confirmed blocker to the requested minimal optimization. It prevents describing the patch as universally exception-order preserving or race equivalent."
+  },
+  "required_acceptance": {
+    "metadata": "SUPPORT remains stale after this source change. Use the original official generator; do not handwrite metadata.",
+    "Source": "A new exact-source run must pass the unchanged eight-ID 120-second gate and ordinary Source selection, including the earlier legacy fixture controls. No old PASS transfers.",
+    "Native_MCP": "Native/MCP qualification is separate; nothing is newly qualified here.",
+    "history": "CI138 timeout and previous original results stay retained. The author log analysis is referenced, not independently re-decoded or turned into a measured root-cause/speedup claim."
+  },
+  "key_code_fragments": {
+    "check_current_before": "def check_current(service, context=None):\n    producer = service.complete_pipeline_source\n    if producer is None or selected_complete_pipeline_producer() is not producer:\n        reject(\"E_HIA_COMPLETE_PIPELINE_PROFILE\", \"the explicit complete pipeline producer is required\")\n    producer.check_selection()\n    if installation_manifest() != service.identities:\n        reject(\"E_HIA_IMPLEMENTATION_STALE\", \"complete pipeline source-export identity changed\")\n    if context is not None:\n        service._budget(context)\n        if service._remaining_ms(context) <= 0:\n            reject(\"E_HIA_BUDGET\", \"complete pipeline context deadline expired\")\n    return producer\n\n\n",
+    "manifest_selection": "pipeline.check_selection()\n        producer = pipeline",
+    "manifest_backend": "producer.backend_identity(worker_sha256)",
+    "backend": "    def backend_identity(self, worker_source_sha256):\n        if not _digest(worker_source_sha256):\n            raise ValueError(\"actual worker source SHA256 is required\")\n        return sha256(_wire({\"producer\": self.description(),\n                             \"worker_source_sha256\": worker_source_sha256})).hexdigest()\n\n",
+    "source_binding": "    def source_binding(self):\n        self.check_selection()\n        manifest, cold, executable = (item[0] for item in self._snapshots)\n        return {\n            \"schema\": BINDING_SCHEMA, \"profile\": PROFILE, \"source_scope\": SOURCE_SCOPE,\n            \"source_root\": self.source_root, \"source_manifest\": _decode(self._source_raw),\n            \"source_manifest_sha256\": sha256(self._source_raw).hexdigest(),\n            \"manifest_sha256\": sha256(manifest.raw).hexdigest(),\n            \"cold_report_sha256\": sha256(cold.raw).hexdigest(),\n            \"executable_sha256\": sha256(executable.raw).hexdigest(),\n            \"image_sha256\": _decode(manifest.raw)[\"image_sha256\"],\n            \"selection_implies_native_entry\": False, \"compiler_correctness_proved\": False,\n            \"target_executed\": False,\n        }\n\n"
+  }
+}

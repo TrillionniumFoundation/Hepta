@@ -1,0 +1,30 @@
+{
+  "schema": "hia.audit.original-job-log-offline-persistence-change.v1",
+  "reason": "User environment reports local executor offline. Public original logs remain sealed and fully read back in the same authorized Git repository; no local write or local durability claim.",
+  "old_helper": {
+    "bytes": 3855,
+    "sha256": "62327be63228ff96dddc794b6c9e1a122efb0039749c1ca93de480d7dc81f4e3",
+    "git_blob": "8edf70dc0d637621ed0d3451d004f8e495a8badf"
+  },
+  "new_helper": {
+    "bytes": 3784,
+    "sha256": "ff9c23afb45ca19db35bbcad84c8cb475c49a0c010bef713b6f3b9e44fb7a7bd",
+    "git_blob": "19e90f8c3da962082798564bc3eadcd748dc93d4"
+  },
+  "next_ordinal": 150,
+  "reserved_jobs": 149,
+  "original_endpoint_attempts": 150,
+  "unchanged": [
+    "Root sole original endpoint reader",
+    "terminal metadata required",
+    "pre-endpoint Git reservation plus full GET",
+    "same unique job ledger and ordinal",
+    "one endpoint call only",
+    "no automatic original retry",
+    "full original body and exact Git readback",
+    "no new workflow dispatch",
+    "no proof or execution scope change"
+  ],
+  "original_endpoint_calls_in_this_change": 0,
+  "new_helper_source": "async function rootOriginalOnce(input,tools,load,store,H){\n const reserved=load(\"original_logs_reserved_latest\");if(!Array.isArray(reserved)||new Set(reserved).size!==reserved.length)throw Error(\"invalid ledger\");if(reserved.includes(input.job_id))throw Error(\"reserved original\");const ordinal=load(\"next_original_ordinal\");if(input.ordinal!==ordinal||ordinal!==reserved.length+1)throw Error(\"ordinal mismatch\");if(!input.terminal||input.terminal.status!==\"completed\"||input.terminal.id!==input.job_id||input.terminal.run_id!==input.run_id)throw Error(\"terminal missing\");\n const attempts=load(\"original_endpoint_attempts_latest\")+1,next=[...reserved,input.job_id];\n const reservation={schema:\"hia.audit.original-job-log-once-reservation.v1\",ordinal,repository:input.repository,job_id:input.job_id,run_id:input.run_id,controller_commit:input.controller_commit,purpose:input.purpose,observed_terminal:input.terminal,original_jobs_reserved:next,distinct_jobs:next.length,original_endpoint_tool_attempts:attempts,ci71_exception_two_attempts_exhausted:true,old_originals_must_not_be_requested_again:true,automatic_retry:false};\n const raw=JSON.stringify(reservation,null,2)+\"\\n\",pin=H.pin(raw);const created=await tools.mcp__codex_apps__github_create_blob({repository_full_name:\"TrillionniumFoundation/Hepta\",content:raw,encoding:\"utf-8\"});if(created.structuredContent?.sha!==pin.git_blob)throw Error(\"reservation create\");\n const read=await tools.mcp__codex_apps__github_fetch_blob({repository_full_name:\"TrillionniumFoundation/Hepta\",blob_sha:pin.git_blob});if(read.structuredContent?.content!==raw)throw Error(\"reservation read\");\n store(\"original_logs_reserved_latest\",next);store(\"original_endpoint_attempts_latest\",attempts);store(\"next_original_ordinal\",ordinal+1);store(\"ci\"+ordinal+\"_reservation_raw\",raw);store(\"ci\"+ordinal+\"_reservation_pin\",pin);\n store(\"ci\"+ordinal+\"_local_persistence\",{status:\"NOT_ATTEMPTED_EXECUTOR_OFFLINE\",reservation_Git_full_GET:true,original_Git_full_GET_pending:true});\n let output;try{output=await tools.mcp__codex_apps__github_fetch_workflow_job_logs({repo_full_name:input.repository,job_id:input.job_id});}catch(error){const failure={schema:\"hia.audit.original-job-log-no-retry-failure.v1\",reservation:pin,error:String(error),no_bytes_returned:true,retry_allowed:false};const fr=JSON.stringify(failure,null,2)+\"\\n\";store(\"ci\"+ordinal+\"_endpoint_failure_raw\",fr);const fc=await tools.mcp__codex_apps__github_create_blob({repository_full_name:\"TrillionniumFoundation/Hepta\",content:fr,encoding:\"utf-8\"});store(\"ci\"+ordinal+\"_endpoint_failure_blob\",fc.structuredContent?.sha);return{ordinal,reservation:pin,failure:H.pin(fr),status:\"ENDPOINT_FAILED_NO_RETRY\"};}\n const body=output.structuredContent?.content;if(typeof body!==\"string\"){store(\"ci\"+ordinal+\"_endpoint_noncontent\",output);throw Error(\"no content; DO NOT RETRY\");}store(\"ci\"+ordinal+\"_original_raw\",body);const bp=H.pin(body);\n const recovery=JSON.stringify({reservation,pin:bp,original_body:body})+\"\\n\";\n store(\"ci\"+ordinal+\"_recovery_raw\",recovery);\n const saved=await tools.mcp__codex_apps__github_create_blob({repository_full_name:\"TrillionniumFoundation/Hepta\",content:body,encoding:\"utf-8\"});if(saved.structuredContent?.sha!==bp.git_blob)throw Error(\"original save; no refetch\");const got=await tools.mcp__codex_apps__github_fetch_blob({repository_full_name:\"TrillionniumFoundation/Hepta\",blob_sha:bp.git_blob});if(got.structuredContent?.content!==body)throw Error(\"original GET; no endpoint refetch\");store(\"ci\"+ordinal+\"_original_pin\",bp);store(\"ci\"+ordinal+\"_local_persistence\",{status:\"NOT_ATTEMPTED_EXECUTOR_OFFLINE\",reservation_Git_full_GET:true,original_Git_full_GET:true});return{ordinal,reservation:pin,original:bp,status:\"ORIGINAL_SEALED_ONCE\",next_ordinal:ordinal+1};\n}"
+}

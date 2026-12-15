@@ -1,0 +1,290 @@
+{
+  "schema": "hia.audit.ci149-runtime-ordinary-original-review.v1",
+  "status": "ACTUAL_OLD2239_RUST_SELECTED_TEST_FAILURES_BOTH_COVERED_BY_PENDING85BE_FIX",
+  "source": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "commit": "22394a1d4bdf3ac32e3f47680a59a5e589fc8803",
+    "tree": "78b4cb7f2e9aa18d4b943b91992c39ec267441a8"
+  },
+  "run": 49598217778,
+  "job": 152733950608,
+  "original": {
+    "bytes": 671294,
+    "sha256": "4d1abf76c05a41ec3ad75a0f12e5f5de82e41338264c2cee895134206bc7bc27",
+    "git_blob": "3b17dda4ca9d5f0301670f043a12e362d2a42100"
+  },
+  "reservation": {
+    "bytes": 8148,
+    "sha256": "68fc55d82a6cfead6d7afd9e018c9b51b729a0dfccc48edab5ab542a5451f02a",
+    "git_blob": "3a63693f1996ea674dfe1b269ac6693400da6104"
+  },
+  "actual_selected": {
+    "run": 2885,
+    "passed": 2883,
+    "failed": 2,
+    "unique_binary_and_id": 2885,
+    "duplicate_summary_recap_not_counted": true,
+    "summary": "     Summary [ 316.261s] 2885 tests run: 2883 passed, 2 failed, 46 skipped",
+    "reported_seconds": 316.261,
+    "reported_skipped": 46,
+    "selection_context": [
+      {
+        "line": 1836,
+        "text": "cargo nextest run --locked --all-targets --all-features \\"
+      },
+      {
+        "line": 1837,
+        "text": "  --test-threads 1 --retries 0 --no-fail-fast"
+      },
+      {
+        "line": 2115,
+        "text": "    Starting 2885 tests across 20 binaries (46 tests skipped)"
+      },
+      {
+        "line": 2930,
+        "text": "        PASS [   0.025s] ( 775/2885) hepta-runtime mcp::rea_evidence_checkpoint::platform::tests::state_directory_ancestor_sync_failure_cannot_be_skipped_on_retry"
+      },
+      {
+        "line": 3641,
+        "text": "        PASS [   0.007s] (1486/2885) hepta-runtime mcp::runtime::jobs::inventory_streaming_tests::unselected_nonregular_hardlinked_and_non_utf8_receipts_are_not_skipped"
+      },
+      {
+        "line": 4775,
+        "text": "        PASS [   0.006s] (2620/2885) hepta-runtime mcp::weight_bellman::tests::zero_probability_is_skipped_after_validation_but_still_charged"
+      },
+      {
+        "line": 5042,
+        "text": "     Summary [ 316.261s] 2885 tests run: 2883 passed, 2 failed, 46 skipped"
+      }
+    ],
+    "no_success_claim_for_skipped_or_omitted_later_gates": true,
+    "ordered_selected_identity_sha256": "546d68585293e2efd9cc49106e3a8c94db877bc74c9dfad764bef630f4cca65d",
+    "failures": [
+      {
+        "line": 2471,
+        "status": "FAIL",
+        "seconds": 0.016,
+        "ordinal": 356,
+        "total": 2885,
+        "binary": "hepta-runtime",
+        "id": "mcp::hia_contract::retained_tests::hia_retained_ecba_old_schema_remains_the_exact_nested_default_branch"
+      },
+      {
+        "line": 2506,
+        "status": "FAIL",
+        "seconds": 0.007,
+        "ordinal": 371,
+        "total": 2885,
+        "binary": "hepta-runtime",
+        "id": "mcp::hia_contract::tests::hia_build_contract_exact_catalog_and_descriptions_are_fixed_at_build_time"
+      }
+    ]
+  },
+  "correspondence": {
+    "same_default_hash_failure_as_CI144_147": true,
+    "same_retained_complete_wrapper_failure_as_CI146_147": true,
+    "published_successor_commit": "85be54b00fbe151c7bae272e3cd63dda5ca372c2",
+    "successor_publication": {
+      "bytes": 1614,
+      "sha256": "df2a9ffac70c0eb77151dabb4d68684173784eb2841cfb593e0906328e63426d",
+      "git_blob": "21b46ac3bcfae53144bf39eafddc07679a725473"
+    },
+    "no_actual_successor_result_yet": true
+  },
+  "actual_job_metadata": {
+    "id": 152733950608,
+    "name": "Rust exact-head validation",
+    "status": "completed",
+    "conclusion": "failure",
+    "run_id": 49598217778,
+    "logs_url": null,
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Checkout exact source HEAD",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Verify checked-out source identity",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Install pinned Rust toolchain",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Local qualification guard regressions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Format",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Check all targets",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7
+      },
+      {
+        "name": "Check all targets without remote filesystem",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8
+      },
+      {
+        "name": "Clippy",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9
+      },
+      {
+        "name": "Clippy without remote filesystem",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10
+      },
+      {
+        "name": "Install pinned nextest",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11
+      },
+      {
+        "name": "Install integration test tools",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12
+      },
+      {
+        "name": "Test in isolated processes",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 13
+      },
+      {
+        "name": "Descriptor-relative file safety",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 14
+      },
+      {
+        "name": "Frozen REA local mapping checks",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 15
+      },
+      {
+        "name": "REA qualification evidence regressions",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 16
+      },
+      {
+        "name": "Control-plane regression",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 17
+      },
+      {
+        "name": "X230 qualification evidence regressions",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 18
+      },
+      {
+        "name": "Unbounded ingress and collector regressions",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 19
+      },
+      {
+        "name": "Test without remote filesystem in isolated processes",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 20
+      },
+      {
+        "name": "Release build",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 21
+      },
+      {
+        "name": "Release JavaScript MCP cancellation and recovery",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 22
+      },
+      {
+        "name": "Retain JavaScript cancellation evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 23
+      },
+      {
+        "name": "Release binary REA parser and Linux syscall-denial smoke",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 24
+      },
+      {
+        "name": "Independent Python ZIP writer to shipped Rust worker static checks",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 25
+      },
+      {
+        "name": "Retain independent static ZIP fixtures and result",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 26
+      },
+      {
+        "name": "Release MCP replies under stderr backpressure",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 27
+      },
+      {
+        "name": "Retain original stderr backpressure evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 28
+      },
+      {
+        "name": "Post Checkout exact source HEAD",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 56
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 57
+      }
+    ]
+  },
+  "limitations": [
+    "Test group failure prevents later gated validations; not whole ordinaryCI PASS",
+    "Old original not rerun or refetched",
+    "These counts are Rust unittest observations, not count of HIA machine executions",
+    "Only next exact85be original jobs may qualify that candidate"
+  ]
+}

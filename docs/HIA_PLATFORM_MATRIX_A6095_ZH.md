@@ -1,10 +1,18 @@
 # 平台、LAN 与手机：固定源码与只读观察
 
-## R55 当前进展
+## R56 当前进展
 
-当前工作分支为[Hepta2eed1e50](https://github.com/TrillionniumFoundation/Hepta/commit/2eed1e50bf0659c698e9b0e0c48ed14e70aab5f1)／[Runtime58f0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b)。CI129 Agent Source8曾在原120秒内8/8通过，e8b公开Native1及cold11/11通过，7e741 Formal154通过；CI134四个旧fixture/schema方法已最小修复。CI138两轮正式生成完成，但当前Source8再度120秒超时，原失败保留。Runtime正式family与44项Source已通过；分页Source2冻结已降为实际1,531文件，随后工具复读合同HOLD、0测试。当前配对MCP仍待。[完整当前状态](CURRENT.md)
+本轮生成与初始MCP配对的产品基线为[Hepta 4e49ae94](https://github.com/TrillionniumFoundation/Hepta/commit/4e49ae94601dfc000218a929ac12c354da412134)与[Runtime 58f0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b)。CI141的十条正式生成命令及原Agent Source8全部通过，零skip；Source8命令耗时104.807741527秒，原120秒上限不变。CI140分页Source2 R3也已2/2通过、零skip。CI138超时、CI139准备HOLD及更早失败均保留为历史，不改记成功。[CI141](audit/evidence/v38/r56-ci141-generation-source8-root-review.json)、[CI140](audit/evidence/v38/r56-ci140-source2-r3-root-review.json)
 
-以下b602与R53/R54段落保留各自固定源码及封存时点；它们不是当前全部能力或资格的声明。
+7e741自己的CI142 Native已成功，67组1,646次通过观察／1,523个唯一ID，cold11/11及公开Native1通过；这是该历史来源的结果。4e49完整Source已由CI143实际通过：17组1,059个唯一ID、零skip；其配对MCP已在CI148的45分钟总额度下取消；前两份MCP摘要18／41项通过，第三compiler-owned场景未完成，artifact正文未读。[CI148](audit/evidence/v38/r56-ci148-mcp-cancelled-root-review.json)MCP载体22394只改58f0的一份工作流，不能把旧Native、专项Source或当前main的结果移给它。[CI142](audit/evidence/v38/r56-ci142-7e741-native-root-review.json)、[CI143完整Source](audit/evidence/v38/r56-ci143-4e49-full-source-root-review.json)、[当前配对准入](audit/evidence/v38/r56-current-pair-admission.json)、[完整当前状态](CURRENT.md)
+
+Runtime22394的独立HIA contract矩阵四项均失败：CI144／145的两个c703模式各179个选中ID、178 PASS／1 FAIL；CI146／147的两个default模式各193个选中ID、191 PASS／2 FAIL，均无选中skip。默认catalog SHA预期与retained-schema旧外层断言分别过期。新后继85be54b0已发布：保留全部旧断言，明确检查complete外层，并仅把MCP作业总额度45→60分钟；原操作预算不变。新的Rust、四项矩阵与MCP结果尚未取得。[四项原件复核](audit/evidence/v38/r56-ci144-147-contract-matrix-addendum.json)、[三路径独审](audit/evidence/v38/r56-runtime-three-loop-closure-peer-review.json)、[实际发布](audit/evidence/v38/r56-runtime-three-loop-closure-publication.json)
+
+旧Runtime22394的普通Rust作业随后在CI149失败：首个all-features组于20个binary选中2,885项，2,883 PASS／2 FAIL，316.261秒；仍是同一默认SHA与retained外层断言，没有新增失败类型。另有46项runner报告的skip位于该2,885项之外，后续依赖步骤未执行，不能记为普通CI通过。新85be的普通Rust、四项合同矩阵与MCP共六个job已观测为QUEUED，尚无任何新终态。[CI149 Root原件复核](audit/evidence/v38/r56-ci149-old-runtime-rust-root-review.json)、[85be初始排队状态](audit/evidence/v38/r56-runtime85be-initial-queued-status.json)
+
+固定工作分支与另行观察的main分开：后续main读取已见Hepta de567cf3（PR1313）和Runtime ba5360fc。新named-binding与4e49现有certificate扩展输出存在跨文件格式／来源闭包冲突，尚未合并；静态审阅没有授予新执行资格。[main增量独审](audit/evidence/v38/r56-main-freshness-static-review.json)
+
+以下b602与R53至R55段落保留各自固定源码及封存时点；其中“当前”“待验收”均属当时记录。R56当前状态以上文和本页R56小节为准，历史结果不改写。
 
 **下文平台源码深读基线**：Hepta `b6020051d146601d8ba2a270f9d0f76c0331ec47`，tree `2ae3add5a324e44976ffabbcd09109ee20fa765f`，3446 文件；不代表当前 main。源码/Core 可交换、格式/ABI 产物、OS 装载/RX、Runtime 远程执行、GPU/NPU 是五项独立能力。该基线的设备观察属于只读发现；后续R54已实际生成Linux x64、macOS ARM64和Android ARM64三种对象，并完成桌面C ABI的8项有限输入调用；R54时Mac/Android执行尚待；R55已取得Mac有限C ABI8通过，Android另验。设备观察、安装版身份和固定源码分别记录，不互相转授资格。[本轮只读观察][readonly]
 
@@ -33,9 +41,9 @@
 | **ai395** | Linux x86_64；Ryzen AI MAX+395 | 按 Linux x64 准备 `native`；另核 LP64、安装与依赖、linked/loaded bytes、RX/ABI、owner 时限与清理。`selfhost` 须另有合格的固定编译器 |
 | **desktop** | Linux x86_64；Xeon E5-2673 v3；固定799来源的C链接和8输入调用已通过 | 已有有限整数ABI证据；完整当前安装、全输入和其他设备资格仍另验，不由该用例推断性能 |
 | **pocket4** | Linux x86_64；Ryzen AI 9 HX370 | 按实际 x86-64 身份准备 Linux x64 路线；仍须该设备、该安装的完整执行验收 |
-| **Mac** | Darwin arm64；Apple M5；32 GiB | 可准备有限标量 Mach-O 对象；还需 Apple linker/SDK、适用签名/装载策略、loaded bytes/RX/整数 ABI 与 owner；不借 Linux ARM 资源能力 |
+| **Mac** | Darwin arm64；Apple M5；32 GiB；固定799a的有限C ABI已8/8通过 | 对象、工具、最终Mach-O及原始调用结果已接合；当前分支、全输入、安装、签名密码学及实测页权限仍另验，不借Linux ARM资源能力 |
 | **ROG** | 本次固定硬件读取失败 | OS/ISA 与可用性未确认，不能计为可用 HIA 宿主，也不由别名猜 Windows 或 Linux |
-| **AI MAX 所连 Motorola** | 后续 USB 只读补充：XT2551-3；Android 16/API 36；arm64-v8a；QTI SM8750 | 已确认该连接设备报告的 OS/ABI；当前 HIA 安装、对象装载、生成目标执行与 NPU 尚未验收。普通 App 仍需 NDK/linker、Bionic/JNI 和系统策略接线 |
+| **AI MAX 所连 Motorola** | 既有USB只读补充：XT2551-3；Android16/API36；arm64-v8a；QTI SM8750 | R56的Android R1／R2都在ai395准备控制文件时因errno122停止，尚未进入链接／ADB／目标阶段；没有新增Android运行资格。普通App仍需Bionic/JNI和系统策略，加速器另验 |
 
 手机补观测在原只读 inventory 之后执行：先取得唯一 USB 授权设备列表，再按实际 serial 读取八项 getprop；原两个任务均 exit0、完整 EOF、空 stderr。公开补充省略 serial 与私有操作身份；未启动 App、安装目标或运行 HIA 程序。[手机只读补充](audit/evidence/v38/attached-android-readonly-observation.json) 原投影中“尚未观察手机”保留其早先时点含义。
 
@@ -53,7 +61,7 @@
 | worker | `7f767953145e722f4cf62cbb4e3617fa2f9b388f3940ad926b5bb9a7309ae642` |
 | backend | `929d12c5e99c8df5cc8c138aad7e9d527560b31dd8953126beec0a2920f0febe` |
 
-该安装声明 target 为 `x86_64-unknown-linux-gnu`、Linux、SysV AMD64；backend 提供 primitive v1–v8 object，`self_hosted=false`、`universal_backend_refinement_proved=false`。运行时 imports 为 `abort/calloc/free/malloc/memcpy/memmove/memset`；compiler 声明不使用外部 assembler、LLVM 或隐式 profitability optimizer。**这些是读回的合同，不是新编译或执行收据。** 该安装尚未与本轮 Hepta b602／5be8 或 Runtime a4b8 的完整来源对应，不能签发这些源码的部署资格；本次没有调用 verify、emit、evaluate 或 adopt。[公开投影][readonly] 保留完整三项 profile 内容，省略私有地址、配置和操作标识。
+该安装声明 target 为 `x86_64-unknown-linux-gnu`、Linux、SysV AMD64；backend 提供 primitive v1–v8 object，`self_hosted=false`、`universal_backend_refinement_proved=false`。运行时 imports 为 `abort/calloc/free/malloc/memcpy/memmove/memset`；compiler 声明不使用外部 assembler、LLVM 或隐式 profitability optimizer。**这些是读回的合同，不是新编译或执行收据。** 该历史安装观察未与R56的Hepta4e49／Runtime22394完整来源闭合，不能签发当前源码的部署资格；该次只读观察没有调用verify、emit、evaluate或adopt。[公开投影][readonly] 保留完整三项 profile 内容，省略私有地址、配置和操作标识。
 
 **Runtime/LAN**：[当前路由][routes] 允许 Mac/Android 经独立管理员 `--hosted-scalar-object-profile` 选择对象 producer，但 `mcp_evaluate_adopt_supported=false`；`aarch64-direct` 的 MCP producer 为 false。五个 build profile 不是远端执行权限清单。目标须另有匹配 installed source/profile、授权、请求/产物身份、资源所有权及超时/撤销/清理回读；源机指针、RX 状态和 operator 可达性不成为另一进程/设备的权限。
 
@@ -61,9 +69,11 @@
 
 下一步按设备固定 OS/ISA 与源码，选 profile，再验对象/ABI、OS loaded bytes/RX/owner，最后验 Runtime 远程调用。未覆盖平台可显式改用另一已验 CPU 环境，或另验适配宿主上的 Core interpreter；不是隐式退路。**不承诺一份 binary 跑全部，也不由跨平台对象生成推断跨设备性能。**
 
-## 4. complete-pipeline 已实现，当前仍待执行验收
+## 4. complete-pipeline的公开对象与MCP分别验收
 
-公开 `hepta.hia_core_api.build_core_pipeline_object` 已随799/86b进入工作分支，Source14修正后14/14通过；其单模块primitive-v8、Linux x64 object-only及独立manifest/源码/期限要求保持。新Agent source-pipeline接线已由b370进入37fa，Runtime对应作者已发布948397；新目录已经实际生成，Source8原120秒超时，仍须完成同源Source、Rust和真实新profile MCP。原五profile保持原合同，不向它们转授新资格。[Source14](audit/evidence/v38/complete-source14-r2-root-review.json)、[新接线](https://github.com/TrillionniumFoundation/Hepta/blob/b370a25e4af14a3fc0d5793c9b9adf932e9a8e84/docs/HIA_COMPLETE_PIPELINE_AGENT_SOURCE_V1.md)
+公开 `hepta.hia_core_api.build_core_pipeline_object` 保持单模块primitive-v8、Linux x64 object-only、独立manifest SHA、实际源码绑定及从公开入口开始的同一至多20秒期限。Source14 R2已14/14通过；7e741自己的CI142公开Native1实际完成同源cold、原四阶段builder和公开API对象构建，核完整capture及对象接口。它没有执行新生成的对象，也没有授予当前Agent/MCP或安装资格。[Source14](audit/evidence/v38/complete-source14-r2-root-review.json)、[CI142独审](audit/evidence/v38/r56-ci142-7e741-native-peer-review.json)
+
+新Agent source-object接线已经在4e49形成实际发布源码；CI141十条正式生成命令及原Source8均通过，原120秒门保持。4e49完整Source已由CI143实际通过17组1,059个唯一ID，公开Source9与Agent8包含其中；Runtime22394同源MCP已由CI148原日志确认取消；前两场景部分完成，尚无全作业资格。[CI148](audit/evidence/v38/r56-ci148-mcp-cancelled-root-review.json)[CI143](audit/evidence/v38/r56-ci143-4e49-full-source-root-review.json) 该MCP载体仅改58f0的一份工作流，原cold180秒、两worker、对象未执行限制和重启重放不变。原五个build profiles的默认行为与允许域保持，不把这个显式source-export入口当成第六个通用backend或全部平台迁移。[CI141](audit/evidence/v38/r56-ci141-generation-source8-root-review.json)、[同源准入](audit/evidence/v38/r56-current-pair-admission.json)、[当前接线合同](https://github.com/TrillionniumFoundation/Hepta/blob/4e49ae94601dfc000218a929ac12c354da412134/docs/HIA_COMPLETE_PIPELINE_AGENT_SOURCE_V1.md)
 
 [readonly]: audit/evidence/v38/installed-mcp-and-lan-readonly-observation.json
 [api]: https://github.com/TrillionniumFoundation/Hepta/blob/b6020051d146601d8ba2a270f9d0f76c0331ec47/hepta/hia_core_api.py
@@ -82,6 +92,23 @@
 
 Android原timeout帮助命令返回125与完整帮助文本；它未执行HIA对象、App、GPU或NPU程序。跨平台的下一项是原对象与各机链接器/SDK/ABI、实际加载及八项有限输入的结果逐台接合；手机CPU、JNI/App及GPU/NPU各自需要验收。当前主线快照及后继结果见[CURRENT](CURRENT.md)。
 
-## R55 实际设备更新
+## R55 实际设备更新（历史时点）
 
 Mac33,736B PIE及172B HIA文本、8次C调用目标与完整144B oracle输出均已核对；52名字／41正文及私有原传输完整保留。这是固定799a有限ABI结果，不覆盖当前分支、全输入或性能。Android新唯一授权USB匹配XT2551-3/API36/arm64-v8a/SM8750；实际4096页、UID2000、五个Bionic/linker/toybox文件及/data挂载已核，尚无HIA链接或目标执行。[Mac Root](audit/evidence/v38/lan-mac-c-r2-root-review.json)、[Android Root](audit/evidence/v38/android-readonly-root-review.json)
+
+## R56：Android准备失败与机器证明边界
+
+Android C阶段仍无运行结果。R1与改用另一tmpfs的R2，两次desktop准备均通过；固定260份源／12项工具保持。两次ai395都在写android_case.py时返回errno122（EDQUOT），尚未进入120秒case时钟、链接、ADB或目标。它们是已知准备失败，不是目标ABI失败、UNKNOWN或Android运行PASS。两份Root回执分别记录1,303,940／1,320,978 B私有wire本地保存；本版不据此声称后续耐久归档已读回。R3实际第一次desktop状态观察遇到SSH255，随后只恢复同一个原job，取得outer0、完整420 B stdout及124,408 B准备结果；Root已接合全部260源。控制器没有恢复派发后续阶段，仍为HOLD：relay、120秒case时钟、链接、ADB与目标均未开始。恢复成功的准备结果不改写R1／R2，也不构成Android执行资格。后继保存回执已确认R2／R3共七份私有原件、2,109,217 B完成保存与完整字节读回；本版核对的是公开保存回执及原pin，不重新展开私有原件，也不扩大执行资格。[七份原件保存回执](audit/evidence/v38/r56-android-r2-r3-private-preservation-receipt.json)[R3实际Root复核](audit/evidence/v38/r56-android-r3-actual-root-review.json)[R1 Root](audit/evidence/v38/r56-android-r1-preparation-root-review.json)、[R2 Root](audit/evidence/v38/r56-android-r2-preparation-root-review.json)、[desktop完整准备](audit/evidence/v38/r56-android-r1-desktop-preparation.json)
+
+| 要证明的层次 | 当前可使用的依据 | 仍须取得的结果 |
+|---|---|---|
+| 同Core的ARM对象 | 原864 B Android ELF对象、有限AArch64编码／符号checker的明确支持域 | 不能因此声称任意Core、完整ISA或所有对象性质已证明 |
+| Android链接后文件 | 控制器要求实际ELF、工具／设备身份及完整172 B HIA文本接合 | 当前尚未链接；动态ET_DYN／PIE不符合现有静态linked validator的接受合同，不能跳过该拒绝来签发证明 |
+| 实际加载与C ABI | 原设备OS/ISA/资源只读记录可用于固定下一case | 新linked bytes、loader依赖、八项有限调用原流和期限／清理结果；仍不是全输入证明 |
+| App、Runtime与GPU/NPU | 官方平台ABI和各自驱动／运行库条件 | JNI/App权限、当前源码服务安装及每个加速器backend独立验收 |
+
+原对象checker可用于它实际接受的ET_REL子集。新载体固定799a的原公开CLI、261份来源和同一15,000 ms owner总期限，五查询仍是一个SAT非空前提加四个UNSAT义务；目前只完成静态核对，未运行solver。其Python／Core／A64整数栈模型、CPython及固定Z3仍是可信基础，不称Lean或完整ISA证明。现有linked parser明确要求ET_EXEC并拒绝动态段、解释器及未定义导入，故Bionic／linker64的动态ET_DYN PIE须另补合适连接命题。仅比对文本、读ELF头或看到一次C输出，不能替代完整链接语义证明。[对象载体独审](audit/evidence/v38/r56-arm64-object-proof-controller-peer.json)
+
+Mac R2新增独审已将控制、原请求／终态、完整Mach-O和144 B oracle接合，支持固定799a的这八项有限ABI调用。原R1环境拒绝仍保留；HDG1内层link/run返回值与外层任务exit0分别核对，没有把未单独序列化的OS waitid当原始receipt，也没有把段标志当实时RX权限。[Mac独审](audit/evidence/v38/r56-mac-r2-peer-review.json)
+
+后续按当前已授权设备和固定输入修复准备条件，再用明确的新控制版本进入链接／执行；不换身份、不延长预算，也不由主机空闲总容量推断用户quota已足。跨设备共享的是受支持的源码和合同，目标对象、系统加载、服务和加速器仍逐项验收。

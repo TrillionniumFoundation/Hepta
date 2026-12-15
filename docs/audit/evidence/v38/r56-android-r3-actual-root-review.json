@@ -1,0 +1,120 @@
+{
+  "schema": "hia.audit.android-cabi-r3-actual-review.v1",
+  "status": "HOLD_FIRST_DESKTOP_STATUS_SSH_TRANSPORT_FAILURE_ORIGINAL_PREPARATION_RECOVERED",
+  "source": {
+    "commit": "799a9e0ec2a1417a772714e6559774639a91093d",
+    "tree": "7335339ab07b79a1bde5cc1792a08354a9d0702d"
+  },
+  "admission": {
+    "bytes": 7554,
+    "sha256": "ef1199d664856b1908e0b595e39fa43dc3e55b738be1fae7765753bd6c9bf858",
+    "git_blob": "63d29abacb90830fed72271ec758ca2e760cdb9b"
+  },
+  "bundle": {
+    "bytes": 467879,
+    "sha256": "47e46a7c10750c0adda8d13585182cbe60ec544402fec33cf7df59dab7318f04",
+    "git_blob": "b78606132482b8814166b73f6f22372e93668095"
+  },
+  "peer": {
+    "bytes": 21899,
+    "sha256": "22ab7698f4aa94f2e6a6a25945bde7e4bab99c57e61698c2119e5eb7ad3b5a67",
+    "git_blob": "8f91147ac6aeb6127f8b839aaaf5699e8553ec63"
+  },
+  "active_plan": {
+    "bytes": 2581,
+    "sha256": "ddf54fd3a3f945090f6f942335f791f65296778bc73f1e00f3143b7591188581",
+    "git_blob": "96b0f94ec0082329309175790b3cc5118dae0b77"
+  },
+  "actual_case": {
+    "invocations": 1,
+    "original_state": "HOLD",
+    "launched_phases": [
+      "prep-desktop"
+    ],
+    "fresh_original_start": true,
+    "first_status_error": {
+      "isError": true,
+      "error_code": "INVALID_ARGUMENT",
+      "remote_helper_exit": 255,
+      "reason": "SSH connection closed"
+    },
+    "case_clock_started": false,
+    "relay_preparation": false,
+    "C_links": 0,
+    "ADB_queries": 0,
+    "target_invocations": 0,
+    "HIA_generations": 0,
+    "acceptance": false
+  },
+  "original_same_job_recovery": {
+    "process_replays": 0,
+    "controller_resumes": 0,
+    "new_case_clock": 0,
+    "status": "succeeded",
+    "exit_code": 0,
+    "timed_out": false,
+    "cancelled": false,
+    "output_complete": true,
+    "output_durable": true,
+    "terminal_publication_confirmed": true,
+    "stdout_bytes": 420,
+    "stderr_bytes": 0,
+    "stdout_sha256": "a7f64f834a3c5dc8d9514779d8e89a23aaecfc45ee958fc865bbe56dcdd5ab08",
+    "stdout_summary_elapsed_seconds": 17.64785857219249,
+    "preparation_result_elapsed_seconds": 17.602180984802544,
+    "original_result": {
+      "bytes": 124408,
+      "sha256": "0c4978c0ad32927af8f51a3855310799d168bc55a2bfe9afadddd6356ecab310"
+    },
+    "original_complete_two_page_read": true,
+    "whole_pin_equal_stdout_result_pin": true,
+    "source_rows": 260,
+    "all_source_rows_match_fixed_map": true,
+    "source_commit": "799a9e0ec2a1417a772714e6559774639a91093d",
+    "source_tree": "7335339ab07b79a1bde5cc1792a08354a9d0702d",
+    "worker": {
+      "bytes": 45603,
+      "git_blob": "1546cc29a1d0e3f7a40c5119f509fbdf2b9c9880",
+      "sha256": "b654398c80feb425d02d3303ba15d76a075089f1033358527019c89e1d636d74"
+    },
+    "inputs": {
+      "bytes": 117188,
+      "git_blob": "a421f80a36f668360b951d7274dbbf76460f97e1",
+      "sha256": "41550a74a98d9a889a753a11cdd5a7da6e8fb63a7ec9f434295e88c2972e301c"
+    },
+    "AST": {
+      "function_definitions": 24,
+      "parsed": true
+    },
+    "role": "desktop only; relay identity and parent null",
+    "first_stream_read_error_retained": true,
+    "stream_recovery": "Same original job and initial byte offsets after no bytes returned",
+    "case_stays": "HOLD"
+  },
+  "private_records": {
+    "actual_case_wire": {
+      "bytes": 480324,
+      "sha256": "e4e38f4b3844855e69eedb0fe6f397ed715351085165ec8eeffec8920593cd01"
+    },
+    "observer_recovery": {
+      "bytes": 3702,
+      "sha256": "88a5a65290070106b0210a4d5c8cda9a2e37b4f29ace6a34fffa4b8b74358108"
+    },
+    "preparation_readback": {
+      "bytes": 167795,
+      "sha256": "3feb6df60635f16dcb8fd600abdbf5303f4098f56549b96c04512aad5720796d"
+    },
+    "durable_preservation": "delegated; no claim before actual receipt",
+    "paths_serial_keys_roots_not_public": true
+  },
+  "prior_failures": {
+    "R1": "EDQUOT before case clock/link/ADB/target; unchanged",
+    "R2": "EDQUOT before case clock/link/ADB/target; unchanged"
+  },
+  "next_scope": "Separately reviewed future controller: bounded exact original-observation SSH transport recovery only; zero start/write/target replays and unchanged original deadlines/device.",
+  "limits": [
+    "Recovered preparation does not qualify Android C ABI",
+    "R3 contains no actual C link, phone deployment or target execution",
+    "No whole ABI/App/GPU/NPU/all-device portability claim"
+  ]
+}

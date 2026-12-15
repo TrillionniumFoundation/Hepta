@@ -1,0 +1,186 @@
+{
+  "schema": "hia.audit.android-cabi-r2-root-actual-review.v1",
+  "status": "HOLD_PREPARATION_EDQUOT_NOT_TARGET_FAILURE",
+  "inputs": {
+    "author_index": {
+      "bytes": 4237,
+      "sha256": "d1751eaba7c8e01f9632aedbf4fa42e8afc62d05a3bccd4c1e4420bee471c2a1",
+      "git_blob": "db412a08373704fee13883af6649776c38c45c36"
+    },
+    "bundle": {
+      "bytes": 439689,
+      "sha256": "c045f8091b7c73ffca5838266bf2b4d9a6a7b7e056f322a0baecf59b9d8938d6",
+      "git_blob": "7c8965005e4f9ebefbbbfb62268d1f181edde141"
+    },
+    "peer": {
+      "bytes": 8449,
+      "sha256": "8736e396db60817f80b80f427613b7799d431edf4a1a0e7bb6514463db194733",
+      "git_blob": "0546db07c018363e933725d8f41cae218e80d2d9"
+    },
+    "root_admission": {
+      "bytes": 5553,
+      "sha256": "b8cab07e893cb79b8775afef18b554a9213ee0e9fd53d48b78cb8080efbcdeaf",
+      "git_blob": "d01ee8afd8e25c040c4fc1bba84cb41b4429c5d8"
+    },
+    "active_plan": {
+      "bytes": 2581,
+      "sha256": "9967c7688e9612067d138351cc1e364ea6ebc623451641d0e8cba7555b8262d2",
+      "git_blob": "066e60694abf9123c6952da9843a98f9b82f01bc"
+    }
+  },
+  "source": {
+    "commit": "799a9e0ec2a1417a772714e6559774639a91093d",
+    "tree": "7335339ab07b79a1bde5cc1792a08354a9d0702d"
+  },
+  "actual": [
+    {
+      "phase": "prep-desktop",
+      "terminal": {
+        "state": "succeeded",
+        "exit_code": 0,
+        "timed_out": false,
+        "cancelled": false,
+        "output_complete": true,
+        "output_durable": true,
+        "terminal_publication_confirmed": true,
+        "log_truncated": {
+          "stderr": false,
+          "stdout": false
+        },
+        "log_errors": {
+          "stderr": null,
+          "stdout": null
+        },
+        "log_synced": {
+          "stderr": true,
+          "stdout": true
+        },
+        "log_bytes": {
+          "stderr": {
+            "seen": 0,
+            "stored": 0
+          },
+          "stdout": {
+            "seen": 419,
+            "stored": 419
+          }
+        }
+      },
+      "summary": {
+        "ok": true,
+        "role": "desktop",
+        "elapsed_seconds": 8.16507570585236,
+        "HIA_generations": 0,
+        "C_links": 0,
+        "ADB_queries": 0,
+        "target_invocations": 0
+      },
+      "original_streams": {
+        "stdout": {
+          "bytes": 419,
+          "sha256": "8b78313ac5c470ed3f8d49e3224ebaffa35f132fac3a1b694a72a5b5c6d41a3e",
+          "git_blob": "df5345307f1c9efbc7516d99a1eb65ada898afcc"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+        }
+      },
+      "stderr": "",
+      "outer_elapsed_seconds": 13.839
+    },
+    {
+      "phase": "prep-ai395",
+      "terminal": {
+        "state": "failed",
+        "exit_code": 1,
+        "timed_out": false,
+        "cancelled": false,
+        "output_complete": true,
+        "output_durable": true,
+        "terminal_publication_confirmed": true,
+        "log_truncated": {
+          "stderr": false,
+          "stdout": false
+        },
+        "log_errors": {
+          "stderr": null,
+          "stdout": null
+        },
+        "log_synced": {
+          "stderr": true,
+          "stdout": true
+        },
+        "log_bytes": {
+          "stderr": {
+            "seen": 333,
+            "stored": 333
+          },
+          "stdout": {
+            "seen": 267,
+            "stored": 267
+          }
+        }
+      },
+      "summary": {
+        "ok": false,
+        "error": {
+          "message": "[Errno 122] Disk quota exceeded",
+          "type": "OSError"
+        },
+        "elapsed_seconds": 0.012157195247709751,
+        "HIA_generations": 0,
+        "C_links": 0,
+        "ADB_queries": 0,
+        "target_invocations": 0
+      },
+      "original_streams": {
+        "stdout": {
+          "bytes": 267,
+          "sha256": "b46ec37b8624aa85e98f2ecb91a70e561af5c4bc5f100efb704d8d236533373e",
+          "git_blob": "9136f538f9f30acbbec294da320fa9ac90ec5c5a"
+        },
+        "stderr": {
+          "bytes": 333,
+          "sha256": "d972ddd4c6a3d0d500a285209c92d47d81e8b0fea56c888a8aea12abd4923388",
+          "git_blob": "9c7f7b2809d72c54d6970fb6c264188bece98cfe"
+        }
+      },
+      "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 42, in <module>\n    module.write_new(root/\"android_case.py\",payload[\"worker\"].encode(),deadline)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<fixed Android worker>\", line 78, in write_new\nOSError: [Errno 122] Disk quota exceeded\n",
+      "outer_elapsed_seconds": null
+    }
+  ],
+  "first_failure": "ai395 data-only preparation, write_new(root/android_case.py), OSError errno122 EDQUOT, even on distinct /dev/shm tmpfs",
+  "counts": {
+    "preparation_phases": 2,
+    "C_links": 0,
+    "ADB_queries": 0,
+    "target_invocations": 0,
+    "HIA_generations": 0
+  },
+  "clock": {
+    "case_started": false,
+    "accepted": false,
+    "case_timer_120_seconds_started": false
+  },
+  "originals": {
+    "complete_private_wire": {
+      "bytes": 1320978,
+      "sha256": "9f8efdb3c4bf5e180a84b082e191e37c14fedacbc443ae63633bd9b66f2da361",
+      "git_blob": "22520a26d42c0d9198e1903051513dde8e107efe"
+    },
+    "original_tool_content_strings_retained": true,
+    "outer_streams_full_bytes_retained": true,
+    "private_local_archive_written": true,
+    "durable_private_archive_readback": "PENDING_SEPARATE_RETENTION_RECEIPT"
+  },
+  "interpretation": [
+    "Known actual failed terminal, not UNKNOWN; the original R2 case is not restarted.",
+    "Aggregate free capacity and W_OK did not establish per-UID quota headroom on either tmpfs.",
+    "Desktop preparation passed; relay preparation failed before the controller accepted a relay root. This is not evidence of an A64 code/link/ABI failure.",
+    "No target or cross-platform qualification is conferred."
+  ],
+  "next_scope": "A separately reviewed fresh case may use task-owned ordinary storage under the already observed canonical operator-home ext4 filesystem. No quota, permission or mount change; old cases retained.",
+  "privacy": "No device serial, private durable key, private wire body, private operator-home or Library identifier in this record."
+}

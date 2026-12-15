@@ -1,0 +1,3986 @@
+{
+  "ADB_queries": 0,
+  "AST": {
+    "function_definitions": 24,
+    "parsed": true
+  },
+  "C_links": 0,
+  "HIA_generations": 0,
+  "elapsed_seconds": 1.7805367927066982,
+  "fixed_inputs": {
+    "bytes": 117188,
+    "git_blob": "a421f80a36f668360b951d7274dbbf76460f97e1",
+    "sha256": "41550a74a98d9a889a753a11cdd5a7da6e8fb63a7ec9f434295e88c2972e301c"
+  },
+  "input": {
+    "bytes": 185783,
+    "git_blob": "e8b608935030ffb425b951d4518cf540a1ee120d",
+    "sha256": "3d7f8a642ff709d7223733e494aa9dcf7c5e456de7f8ca1908bda4d38d57dce5"
+  },
+  "observation": {
+    "controls": {
+      "android-arm64.o": {
+        "bytes": 864,
+        "git_blob": "465d0bac83ea4c29b85a402d11445958c9601114",
+        "sha256": "0bed00e43c1ac3aca3a42d7a42111253db3a29866ea1b06cc194abecde256c40"
+      },
+      "android_case.py": {
+        "bytes": 45603,
+        "git_blob": "1546cc29a1d0e3f7a40c5119f509fbdf2b9c9880",
+        "sha256": "b654398c80feb425d02d3303ba15d76a075089f1033358527019c89e1d636d74"
+      },
+      "caller.c": {
+        "bytes": 1145,
+        "git_blob": "6cf782fd2eddbfec2e9f5fdf97221e02d0ca983f",
+        "sha256": "6ff9e119c3d58ea3a2ca3f233067dad8044aed4e84311de5aee9a0d4483f013a"
+      },
+      "capture/hepta/__init__.py": {
+        "bytes": 93,
+        "git_blob": "e6552fb9c70e53bf50f4887bfc1cbaa1ee0c7d5e",
+        "sha256": "43cd8172431b605cf0dde08fded7f88fce808aab7018b2b0158334c114ff7fec"
+      },
+      "capture/hepta/clang_capture.py": {
+        "bytes": 17604,
+        "git_blob": "91cdfcda1e9ad21eb5c6489f29963088a686ebfe",
+        "sha256": "6934e8a2f2dc0c53c135f590dce48811d14482d4c1b9c30cd5083505bd93ea6a"
+      },
+      "core.json": {
+        "bytes": 1920,
+        "git_blob": "647fb1eb84fab97ecf29bc960e1d848c42487459",
+        "sha256": "f7d344e4b5119f31f349bc47c6722595ed543d427df0e2cb9b9911fe14e4f7d5"
+      },
+      "expected.stdout": {
+        "bytes": 144,
+        "git_blob": "849c1a2ad53217e12fc94822cd6d088c8cc22678",
+        "sha256": "bff47b9abab9568b67a3823f0dc7aba073acc44dbe76563b0bd801527d42e7ef"
+      },
+      "inputs.json": {
+        "bytes": 117188,
+        "git_blob": "a421f80a36f668360b951d7274dbbf76460f97e1",
+        "sha256": "41550a74a98d9a889a753a11cdd5a7da6e8fb63a7ec9f434295e88c2972e301c"
+      },
+      "object-receipt.json": {
+        "bytes": 2183,
+        "git_blob": "12f9d469ee6645815c4680cf0119ec14b90172b0",
+        "sha256": "c9fa1c8f6be4d5141d2e9df78a1c6ba4de3cf7cbcc258fc130ba34c02c8253da"
+      },
+      "object-stage-result.json": {
+        "bytes": 3878,
+        "git_blob": "ea362af2f68579395b236f8e17f3952b12769ce3",
+        "sha256": "ebe4cb0e1c3a56941ea364dcaf478ad58293409882cde360f2cf72fc4bfeb05c"
+      },
+      "plan.json": {
+        "bytes": 2581,
+        "git_blob": "46ec73d017b3a93fc7623d0b8c1accefe908ebc9",
+        "sha256": "8a30aea596c8d26d78b862d052fa8562d475edb4c085f8a2da6f44830bc790ca"
+      },
+      "source-map.json": {
+        "bytes": 66047,
+        "git_blob": "ad7280b6f344267355efac73750c9fe4352cd3b7",
+        "sha256": "cb3f1fb325fbcf0b591010774bc1a8eff13451ed45b488350b32d2bb1c6c6067"
+      }
+    },
+    "python_version": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+    "source": {
+      "files": [
+        {
+          "bytes": 676,
+          "git_blob": "f7fc56ef15b09ff456e6869548bbfbca75fe52d5",
+          "identity": [
+            2050,
+            36974089,
+            676,
+            1797335420794943341,
+            1797335420794943341,
+            384
+          ],
+          "path": "docs/HIA_BYTE_WRAPPER_ABI.json",
+          "sha256": "2c190f967a740b7c72b0ebf854a06361886e407fb1c8cbcb83ea7a5ddfe89d51"
+        },
+        {
+          "bytes": 898,
+          "git_blob": "0b7e457dce794039351a5cb96a47c3bea0f42004",
+          "identity": [
+            2050,
+            36974090,
+            898,
+            1797335420800901548,
+            1797335420800901548,
+            384
+          ],
+          "path": "docs/HIA_CORE_EMITTER_ABI.json",
+          "sha256": "431aa7a5f6566f912bcc33302853e4f5952c1e54f19c3a601ee54122954fb1d6"
+        },
+        {
+          "bytes": 3021,
+          "git_blob": "e50d24f62d42bf1c98e054b5b0928a1ce9ab8cf5",
+          "identity": [
+            2050,
+            36974091,
+            3021,
+            1797335420805901375,
+            1797335420805901375,
+            384
+          ],
+          "path": "docs/HIA_CORE_LOWERING_ABI.json",
+          "sha256": "bd8a8d512b6dc323cad6d9bfe6384a315f62b5a055df6e62acc468dc94b7c57f"
+        },
+        {
+          "bytes": 1252,
+          "git_blob": "e08d0fbb89fde64832bf1f95152cf0434589d3e6",
+          "identity": [
+            2050,
+            36974169,
+            1252,
+            1797335420810901203,
+            1797335420810901203,
+            384
+          ],
+          "path": "docs/HIA_MACHINE_OBJECT_ABI.json",
+          "sha256": "1cf2884ca1b5da7fd43d0e29ca8a575e4240e0a55548e0ca6d1fa430d75714c3"
+        },
+        {
+          "bytes": 93,
+          "git_blob": "e6552fb9c70e53bf50f4887bfc1cbaa1ee0c7d5e",
+          "identity": [
+            2050,
+            36974171,
+            93,
+            1797335420817597788,
+            1797335420817597788,
+            384
+          ],
+          "path": "hepta/__init__.py",
+          "sha256": "43cd8172431b605cf0dde08fded7f88fce808aab7018b2b0158334c114ff7fec"
+        },
+        {
+          "bytes": 56,
+          "git_blob": "f07508daac712edeb9f837dabf5fd580015407da",
+          "identity": [
+            2050,
+            36974172,
+            56,
+            1797335420821900824,
+            1797335420821900824,
+            384
+          ],
+          "path": "hepta/__main__.py",
+          "sha256": "70d01cf96e5cc66c9f53b4191216a91085eb50a38c266219f9fbd3ee0ff61353"
+        },
+        {
+          "bytes": 12279,
+          "git_blob": "27440078567742dc4fe07156d6d53906101bd8b9",
+          "identity": [
+            2050,
+            36974173,
+            12279,
+            1797335420828731332,
+            1797335420828731332,
+            384
+          ],
+          "path": "hepta/artifact_publication_native.py",
+          "sha256": "68f7f0641f1a5ab9f1152823d8e42faffd0d64436a3470016d311e31fc81b5d6"
+        },
+        {
+          "bytes": 6374,
+          "git_blob": "67b4a06babb2098f71f130a72aff362790117a78",
+          "identity": [
+            2050,
+            36974174,
+            6374,
+            1797335420834901885,
+            1797335420834901885,
+            384
+          ],
+          "path": "hepta/artifact_publication.py",
+          "sha256": "09e17b2982a990706e8ee2ee23d3c009b1d2753261c5da2cf76927529122360d"
+        },
+        {
+          "bytes": 17604,
+          "git_blob": "91cdfcda1e9ad21eb5c6489f29963088a686ebfe",
+          "identity": [
+            2050,
+            36974175,
+            17604,
+            1797335420840782572,
+            1797335420840782572,
+            384
+          ],
+          "path": "hepta/clang_capture.py",
+          "sha256": "6934e8a2f2dc0c53c135f590dce48811d14482d4c1b9c30cd5083505bd93ea6a"
+        },
+        {
+          "bytes": 14605,
+          "git_blob": "4a41cd47726c196d1d430d7ad1433167e8ca56cd",
+          "identity": [
+            2050,
+            36974176,
+            14605,
+            1797335420846808702,
+            1797335420846808702,
+            384
+          ],
+          "path": "hepta/cli.py",
+          "sha256": "8d629110b6611de5313b031d5496371c49663ca8b6d2e8d1c913355fbefc51d6"
+        },
+        {
+          "bytes": 7394,
+          "git_blob": "bb9d8ce76f6fe3a023bff02cf7b4151d4db89d61",
+          "identity": [
+            2050,
+            36974177,
+            7394,
+            1797335420852628463,
+            1797335420852628463,
+            384
+          ],
+          "path": "hepta/darwin_capture.py",
+          "sha256": "e7d081c40a9f85c7b77e7d46ed16177e82a05c424f15507f968238b0e250699c"
+        },
+        {
+          "bytes": 11420,
+          "git_blob": "b334960b7d0923f501ccc3f016d781a853dd47d3",
+          "identity": [
+            2050,
+            36974178,
+            11420,
+            1797335420858676852,
+            1797335420858676852,
+            384
+          ],
+          "path": "hepta/elf_shared_abi.py",
+          "sha256": "f9afbaa95a3aa5a9163546da42b601d3ac98648d8da68e6122008e381177ed02"
+        },
+        {
+          "bytes": 6494,
+          "git_blob": "aadfc7d7b3aae066bbcd7a5ba882b01a80662a45",
+          "identity": [
+            2050,
+            36974195,
+            6494,
+            1797335420864566248,
+            1797335420864566248,
+            384
+          ],
+          "path": "hepta/hia_aarch64_elf.py",
+          "sha256": "8d71f69231533eeaafcafa31beb2d89f9455ec095554a630a10b95a3bc25f097"
+        },
+        {
+          "bytes": 30777,
+          "git_blob": "9e7b3efd66d8d3705618fa01f70182f18fbe90c3",
+          "identity": [
+            2050,
+            36974200,
+            30777,
+            1797335420870879589,
+            1797335420870879589,
+            384
+          ],
+          "path": "hepta/hia_adaptive.py",
+          "sha256": "e1c37cab4f525f4cbd974f0419c8abffa52de6709c37eb0c2f20e9ccb2672c52"
+        },
+        {
+          "bytes": 16324,
+          "git_blob": "dbfc9de62df7274b4404ff57a7da277f43d54fc8",
+          "identity": [
+            2050,
+            36974201,
+            16324,
+            1797335420877109434,
+            1797335420877109434,
+            384
+          ],
+          "path": "hepta/hia_agent_assembly.py",
+          "sha256": "dd520599f670e51fa734510eb238124fda60b48a0129e0b4ae11f12f7b659cc6"
+        },
+        {
+          "bytes": 1530,
+          "git_blob": "2f82adbd26fac989ac383ed7080be0038e3bfa5f",
+          "identity": [
+            2050,
+            36974202,
+            1530,
+            1797335420882898723,
+            1797335420882898723,
+            384
+          ],
+          "path": "hepta/hia_agent_binary64_format_native.py",
+          "sha256": "6188d2a863ed4b8032e3e5692b7d2c711cf22c2d8cf8ad24a718290bfd173795"
+        },
+        {
+          "bytes": 1656,
+          "git_blob": "1a7a62784c08955a57076131f2c7541b51196915",
+          "identity": [
+            2050,
+            36974203,
+            1656,
+            1797335420888994003,
+            1797335420888994003,
+            384
+          ],
+          "path": "hepta/hia_agent_binary64_native.py",
+          "sha256": "a753fcd6ecc58cf9517715a41c350d3ef0d1361b56aaf7d74007f914d58adcb1"
+        },
+        {
+          "bytes": 8823,
+          "git_blob": "8c1074a9437d4343f0d00c36b8dc3c24c68ce2a0",
+          "identity": [
+            2050,
+            36974204,
+            8823,
+            1797335420894664251,
+            1797335420894664251,
+            384
+          ],
+          "path": "hepta/hia_agent_buffers.py",
+          "sha256": "e71239529e0900c2efed0cbeecfacb308690de2b46bdcef4f7b122d3bf5695b3"
+        },
+        {
+          "bytes": 4833,
+          "git_blob": "1044eabe9ef5a637134487381e94da6c9f391e74",
+          "identity": [
+            2050,
+            36974211,
+            4833,
+            1797335420899898138,
+            1797335420899898138,
+            384
+          ],
+          "path": "hepta/hia_agent_candidate_native.py",
+          "sha256": "a61452a75d55b9b155d6fbe91b78b8060b2fd1c44187af2fbb384f6f0daa43e1"
+        },
+        {
+          "bytes": 30563,
+          "git_blob": "119a344698d9bea6c5e49dc874694b3e46669a48",
+          "identity": [
+            2050,
+            36974220,
+            30563,
+            1797335420906729609,
+            1797335420906729609,
+            384
+          ],
+          "path": "hepta/hia_agent_contract.py",
+          "sha256": "0ec6bcf5b1cc8d749095f7e368fff556c5f59437212403d60f97f1539991bea2"
+        },
+        {
+          "bytes": 3795,
+          "git_blob": "06e67e2aa226c68e3c8ebcb5016cade37fa80f47",
+          "identity": [
+            2050,
+            36974221,
+            3795,
+            1797335420912726834,
+            1797335420912726834,
+            384
+          ],
+          "path": "hepta/hia_agent_data_json_native.py",
+          "sha256": "1a1539bd66536aa118ce36ae817d17a716a6a2cde60a05d1524c5b42271bf505"
+        },
+        {
+          "bytes": 909,
+          "git_blob": "88fd9fd335286fc6e2aaf11cd26c116d4f568018",
+          "identity": [
+            2050,
+            36974328,
+            909,
+            1797335420918562037,
+            1797335420918562037,
+            384
+          ],
+          "path": "hepta/hia_agent_exec.py",
+          "sha256": "05ff21ed82659d6830450e1d000dbbd7f72f5baf65b5d3b0725638fcb864b93b"
+        },
+        {
+          "bytes": 2022,
+          "git_blob": "b9fa8d5753d6ad1ea194d705c5f45b51b2833a44",
+          "identity": [
+            2050,
+            36974329,
+            2022,
+            1797335420923897311,
+            1797335420923897311,
+            384
+          ],
+          "path": "hepta/hia_agent_identity_native.py",
+          "sha256": "3756a7d6e524ac7455746431c22d380921d373981eebf18e3f3657f9794fa1fc"
+        },
+        {
+          "bytes": 22994,
+          "git_blob": "988d1c3fea7c443bd3f56835fd5d353e2e43bacf",
+          "identity": [
+            2050,
+            36974330,
+            22994,
+            1797335420929897104,
+            1797335420929897104,
+            384
+          ],
+          "path": "hepta/hia_agent_journal_native.py",
+          "sha256": "cb0ca8d98bbf0af3192ec1048a5f02d0abfe95b806a93e0de0097c58a0ae2a6a"
+        },
+        {
+          "bytes": 18778,
+          "git_blob": "4a41c199ba56ab7f5326df165bbf4ccecdfb3a2f",
+          "identity": [
+            2050,
+            36974331,
+            18778,
+            1797335420936229580,
+            1797335420936229580,
+            384
+          ],
+          "path": "hepta/hia_agent_leaf_execution.py",
+          "sha256": "6c6bd1227e2102b1fd6b5a039d65ff995eafbb5a49cc84ebab4cf1cfc7b0c2c8"
+        },
+        {
+          "bytes": 27198,
+          "git_blob": "2c48e4e73aad63078c172d0b317f27db3261e69d",
+          "identity": [
+            2050,
+            36974336,
+            27198,
+            1797335420942148046,
+            1797335420942148046,
+            384
+          ],
+          "path": "hepta/hia_agent_leaf_service.py",
+          "sha256": "e2edf9c93ef185341952102c5ad769f32c3c83e79e3387634a0e53d72e92a72e"
+        },
+        {
+          "bytes": 4926,
+          "git_blob": "84a0c24132d65c3ef42c62fcc5bf9ec29eb8d947",
+          "identity": [
+            2050,
+            36974340,
+            4926,
+            1797335420948384268,
+            1797335420948384268,
+            384
+          ],
+          "path": "hepta/hia_agent_macro_discovery.py",
+          "sha256": "3ee3f31f21719d0eee7414d8bee8ccb046d213ea44310764c21b727eac3c9951"
+        },
+        {
+          "bytes": 32675,
+          "git_blob": "12eade44547db374ff591ecf69b718856006023d",
+          "identity": [
+            2050,
+            36974341,
+            32675,
+            1797335420954145653,
+            1797335420954145653,
+            384
+          ],
+          "path": "hepta/hia_agent_macro_policy.py",
+          "sha256": "6281424665db4ebf4da4de6dcceadfa43144c5d29948259be74189425db497d2"
+        },
+        {
+          "bytes": 22030,
+          "git_blob": "4f6ab200678533aaed7379c6d10dbba5fddeaeca",
+          "identity": [
+            2050,
+            36974342,
+            22030,
+            1797335420960600779,
+            1797335420960600779,
+            384
+          ],
+          "path": "hepta/hia_agent_runner.py",
+          "sha256": "7881b8b31a891dd238a78ce04ea9549c7232620923c980fc7bfece66395d53ef"
+        },
+        {
+          "bytes": 18007,
+          "git_blob": "7fa94ae4e862941ea9e19eb02c573a644765b811",
+          "identity": [
+            2050,
+            36974343,
+            18007,
+            1797335420966856113,
+            1797335420966856113,
+            384
+          ],
+          "path": "hepta/hia_agent_selfhost_execution.py",
+          "sha256": "b6c514d424c01d423f35cd69a87f02400fbea43d75b6d2c2e96d68d7eb2c6480"
+        },
+        {
+          "bytes": 235507,
+          "git_blob": "2a5b75ac0d81e44eefc69fb2f23f603f1cfca120",
+          "identity": [
+            2050,
+            36974344,
+            235507,
+            1797335420975305607,
+            1797335420975305607,
+            384
+          ],
+          "path": "hepta/hia_agent_service.py",
+          "sha256": "b126ff278aa06469f392d772a1698da12c2b024efb200171779d5ce11a40c230"
+        },
+        {
+          "bytes": 7031,
+          "git_blob": "a8529bad4bb50669fb31ea4b91df570454956f2f",
+          "identity": [
+            2050,
+            36974346,
+            7031,
+            1797335420984788953,
+            1797335420984788953,
+            384
+          ],
+          "path": "hepta/hia_agent_slice_native.py",
+          "sha256": "0668422e78cff3a58963ac1fd1836abc8c720c90b7661f03e133a640e2c69460"
+        },
+        {
+          "bytes": 1907,
+          "git_blob": "e8e4dbd9765ea17120e5022101a319d7ec78f2d2",
+          "identity": [
+            2050,
+            36974347,
+            1907,
+            1797335420990853753,
+            1797335420990853753,
+            384
+          ],
+          "path": "hepta/hia_agent_snapshot_json_native.py",
+          "sha256": "182279489d58fcfbfbc639e368dede9d08fcac1ef11267a81752f672353373f0"
+        },
+        {
+          "bytes": 3822,
+          "git_blob": "87122bfd850eea9919292e343c278d0d6180704c",
+          "identity": [
+            2050,
+            36974348,
+            3822,
+            1797335420996578895,
+            1797335420996578895,
+            384
+          ],
+          "path": "hepta/hia_agent_snapshot_native.py",
+          "sha256": "1d3b0df887c064c281af3bb690a68a97a4d2c1c7c63e94bc6939a2b304dcfb73"
+        },
+        {
+          "bytes": 21825,
+          "git_blob": "95a31480933b4c6de151b88cf7e4cc5a35e407d0",
+          "identity": [
+            2050,
+            36974352,
+            21825,
+            1797335421002638776,
+            1797335421002638776,
+            384
+          ],
+          "path": "hepta/hia_agent_store.py",
+          "sha256": "d51503beefbf043075deb7e626f1810b42d8842a51da21f4f71abddf1a3f0f9e"
+        },
+        {
+          "bytes": 24983,
+          "git_blob": "17389b752056cf951a6586eae9fe91bbd09c9c48",
+          "identity": [
+            2050,
+            36976945,
+            24983,
+            1797335421008910890,
+            1797335421008910890,
+            384
+          ],
+          "path": "hepta/hia_agent_worker.py",
+          "sha256": "b4c88b60e8eec341a8c370708bcab2d937c073a300c70a854b909192c4543612"
+        },
+        {
+          "bytes": 7100,
+          "git_blob": "14eddeb88d5f86031782eb1f49ed87d65fc644e4",
+          "identity": [
+            2050,
+            36976946,
+            7100,
+            1797335421015072543,
+            1797335421015072543,
+            384
+          ],
+          "path": "hepta/hia_android_arm64_scalar.py",
+          "sha256": "d6509a26e58a873d8397f67613af8fa1d6361ba7634cd46d80033c348bf9cf1b"
+        },
+        {
+          "bytes": 6324,
+          "git_blob": "04da48b3421b86efa963cd0eaf63298dd5b1a612",
+          "identity": [
+            2050,
+            36976948,
+            6324,
+            1797335421020654006,
+            1797335421020654006,
+            384
+          ],
+          "path": "hepta/hia_arm64_encoding_native.py",
+          "sha256": "bad86486c93a93fc5b6840a1bb289abec74b3ea04adf52fee8da0b3e329d1ec3"
+        },
+        {
+          "bytes": 15069,
+          "git_blob": "0cf5b0925f56f27c85af37066210c73957311acc",
+          "identity": [
+            2050,
+            36976949,
+            15069,
+            1797335421026834991,
+            1797335421026834991,
+            384
+          ],
+          "path": "hepta/hia_arm64_final_image.py",
+          "sha256": "4fc0e25a203e641d8cf775e483ff40d1edddfa97580f51aa0490a230bd29ed4c"
+        },
+        {
+          "bytes": 7763,
+          "git_blob": "f630ad0208359bc1ca7a7dfc29770956faab11de",
+          "identity": [
+            2050,
+            36976951,
+            7763,
+            1797335421032598492,
+            1797335421032598492,
+            384
+          ],
+          "path": "hepta/hia_arm64_linked_validation.py",
+          "sha256": "f648db39c4da5719ade362e391d3aecfb3f0098de8f9fdd806af4a165c60ebdc"
+        },
+        {
+          "bytes": 6824,
+          "git_blob": "c6b6edc9ef35919ace0a0014a8885bd7b7356799",
+          "identity": [
+            2050,
+            36976953,
+            6824,
+            1797335497514264714,
+            1797335497514264714,
+            384
+          ],
+          "path": "hepta/hia_arm64_object_container_native.py",
+          "sha256": "3a9e63c7e008ee151f445a33f94bbbe2c5361b0da7196e3007545121b8dc46ee"
+        },
+        {
+          "bytes": 8424,
+          "git_blob": "af1b3bb8f0b45f07c0cc9a9b3f9d8e3159ae33bf",
+          "identity": [
+            2050,
+            36976954,
+            8424,
+            1797335497519264542,
+            1797335497519264542,
+            384
+          ],
+          "path": "hepta/hia_arm64_object_format.py",
+          "sha256": "acd6e16dbd8054041a332da71ddc11aae8258c3568a036fe79bf3255fdb45f15"
+        },
+        {
+          "bytes": 9837,
+          "git_blob": "07a2ebd28e2ca89d72054f4c5e5f6ec16cc67c68",
+          "identity": [
+            2050,
+            36976955,
+            9837,
+            1797335497524264371,
+            1797335497524264371,
+            384
+          ],
+          "path": "hepta/hia_arm64_object_machine.py",
+          "sha256": "1a22844c473cf2d03900a57d319ff6767d1c37ff4c636e49018555913b0964d1"
+        },
+        {
+          "bytes": 28952,
+          "git_blob": "5110a9d4476ffcc71d731a3c1ad74386da315168",
+          "identity": [
+            2050,
+            36976957,
+            28952,
+            1797335497529264199,
+            1797335497529264199,
+            384
+          ],
+          "path": "hepta/hia_arm64_object_proof.py",
+          "sha256": "9a18ebddd3b511204c6f684763cbee949a1f10ffb18489bae363716fd841ab06"
+        },
+        {
+          "bytes": 18385,
+          "git_blob": "239ed2b4d473d0ae5cd108b38a89e5d5f4eea034",
+          "identity": [
+            2050,
+            36976958,
+            18385,
+            1797335497534264027,
+            1797335497534264027,
+            384
+          ],
+          "path": "hepta/hia_arm64_object_validation.py",
+          "sha256": "38a71f4becabc865415ad8d2f211a38e1f9a8bd510eaf70155e5b6e95eb2047b"
+        },
+        {
+          "bytes": 13186,
+          "git_blob": "69582a82f1d0a4d2c8370ac1a8b34bec12f5652a",
+          "identity": [
+            2050,
+            36976960,
+            13186,
+            1797335497539263856,
+            1797335497539263856,
+            384
+          ],
+          "path": "hepta/hia_arm64_scalar_core_json_native.py",
+          "sha256": "621f0f90c958ad7890516fdecf688af10658e4e0ed9d70dae9a8509e669d2bb9"
+        },
+        {
+          "bytes": 11096,
+          "git_blob": "07d0c7df5c565a98e5cfab0e0164269bc88410b1",
+          "identity": [
+            2050,
+            36976961,
+            11096,
+            1797335497544263685,
+            1797335497544263685,
+            384
+          ],
+          "path": "hepta/hia_arm64_scalar_core_native.py",
+          "sha256": "1e41147824432824ea383c01de8106324e0a36ff8e34d6a49ddbfc312ed608fb"
+        },
+        {
+          "bytes": 8175,
+          "git_blob": "476a83ff524fc6107deed3ca62e4a3686eb3f362",
+          "identity": [
+            2050,
+            36976963,
+            8175,
+            1797335497550263479,
+            1797335497550263479,
+            384
+          ],
+          "path": "hepta/hia_arm64_scalar_lowering_native.py",
+          "sha256": "32e335c6bff858d68398ca0a6d3a3ad5eaff9617dba6809012ab96a380b75689"
+        },
+        {
+          "bytes": 10350,
+          "git_blob": "b4cbe5ce1eb72ee91cb29afe7fdc463192955706",
+          "identity": [
+            2050,
+            36976964,
+            10350,
+            1797335497555263307,
+            1797335497555263307,
+            384
+          ],
+          "path": "hepta/hia_arm64_scalar_native_lowering.py",
+          "sha256": "0399bac8435e162952c0995c74a170040939c2deda5f89f087cd9931c5246c81"
+        },
+        {
+          "bytes": 9983,
+          "git_blob": "5488741f9503d1c262a7d248ba5e1726816acb42",
+          "identity": [
+            2050,
+            36976966,
+            9983,
+            1797335497560263136,
+            1797335497560263136,
+            384
+          ],
+          "path": "hepta/hia_arm64_scalar_native_object.py",
+          "sha256": "648bf8e7eddf002bd080f657662ce70bd7e62fe91a6e7f3260680b15931f2b6f"
+        },
+        {
+          "bytes": 10446,
+          "git_blob": "e0d043281a146118e4e4f4c267f3ae9dfe4619bf",
+          "identity": [
+            2050,
+            36976967,
+            10446,
+            1797335497566328127,
+            1797335497566328127,
+            384
+          ],
+          "path": "hepta/hia_arm64_scalar_native.py",
+          "sha256": "12b682c919c1fda68388744e08840bd18315e24d8b3524b7d953875cd3cee66e"
+        },
+        {
+          "bytes": 5819,
+          "git_blob": "7fbb9c48e09463b2a7277c39e2b2accedd1634f0",
+          "identity": [
+            2050,
+            36976969,
+            5819,
+            1797335497571262758,
+            1797335497571262758,
+            384
+          ],
+          "path": "hepta/hia_arm64_scalar_packet_native.py",
+          "sha256": "bf90ddd16fbc5d6b8d14583123b0ca5d13f5a9a1858b3a59296c6007b9325a42"
+        },
+        {
+          "bytes": 14040,
+          "git_blob": "e9078de375b9235f32d112d5b6bdcb4ad1375f59",
+          "identity": [
+            2050,
+            36976970,
+            14040,
+            1797335497576262587,
+            1797335497576262587,
+            384
+          ],
+          "path": "hepta/hia_arm64_scalar.py",
+          "sha256": "3e8d14c1e8c004b018b4fe4ff501d09eed33d23ca980b59c67069b284b23b284"
+        },
+        {
+          "bytes": 29551,
+          "git_blob": "409039e9852ef6f042dc12a4773938fb8a36e8fd",
+          "identity": [
+            2050,
+            36976971,
+            29551,
+            1797335497582262381,
+            1797335497582262381,
+            384
+          ],
+          "path": "hepta/hia_artifact_session.py",
+          "sha256": "6e7fa1c20b25da6f085b1c43603e66df758609399a580da8afa32583b5a67453"
+        },
+        {
+          "bytes": 29432,
+          "git_blob": "808135dc72c5a3d7b24954fde3383d3ba2337c42",
+          "identity": [
+            2050,
+            36976972,
+            29432,
+            1797335497588262175,
+            1797335497588262175,
+            384
+          ],
+          "path": "hepta/hia_background_optimizer.py",
+          "sha256": "d5a3c81eb0d7907fe872565b6ca6605708f8a6f13fd5a8d55788a9a13a095f7b"
+        },
+        {
+          "bytes": 17572,
+          "git_blob": "e36588b428cdc1e855f523b8ab60c750f8982278",
+          "identity": [
+            2050,
+            36976973,
+            17572,
+            1797335497594261969,
+            1797335497594261969,
+            384
+          ],
+          "path": "hepta/hia_borrowed_cfg_modules.py",
+          "sha256": "ea76dcae148517b529017e43100a8ddf5c4dcc0a279acffd3cf3b75cba277c3f"
+        },
+        {
+          "bytes": 19847,
+          "git_blob": "b29759102f1b53edec9afeb824c9a2068a4d3310",
+          "identity": [
+            2050,
+            36977450,
+            19847,
+            1797335497599261798,
+            1797335497599261798,
+            384
+          ],
+          "path": "hepta/hia_borrowed_cfg_native.py",
+          "sha256": "8d4f48284499099ebde9e6626fb5c82bab9a7582ba92311a73c8d4a722bf9662"
+        },
+        {
+          "bytes": 19414,
+          "git_blob": "ba6d38438d0b6031e5864ac2d3c22b2e950cb221",
+          "identity": [
+            2050,
+            36977452,
+            19414,
+            1797335497605261592,
+            1797335497605261592,
+            384
+          ],
+          "path": "hepta/hia_borrowed_module_native.py",
+          "sha256": "0507f217156ab46749f53a034a13d5c9315c194cf995a01b4702571313c35788"
+        },
+        {
+          "bytes": 17791,
+          "git_blob": "b03778645470d5a206559d587750a27f3bc20872",
+          "identity": [
+            2050,
+            36977453,
+            17791,
+            1797335497611261386,
+            1797335497611261386,
+            384
+          ],
+          "path": "hepta/hia_borrowed_modules.py",
+          "sha256": "8be5f3457fea0555b48946ca37e4d6cf05c038d107740471754b755ae3e87e0f"
+        },
+        {
+          "bytes": 14984,
+          "git_blob": "0c46297ecadcabff4dd6b10591bcc6d2b0597678",
+          "identity": [
+            2050,
+            36977454,
+            14984,
+            1797335497617261180,
+            1797335497617261180,
+            384
+          ],
+          "path": "hepta/hia_borrowed_write_modules.py",
+          "sha256": "a09bd53b777320131b285352f4baf77eece377df5d734da8a3769b560bdd9ef0"
+        },
+        {
+          "bytes": 19889,
+          "git_blob": "ac6aa7cd0153a1e672235cc2e96da54957d5a1bc",
+          "identity": [
+            2050,
+            36977455,
+            19889,
+            1797335497622261009,
+            1797335497622261009,
+            384
+          ],
+          "path": "hepta/hia_borrowed_write_native.py",
+          "sha256": "b7e4f55048a3dd66efa07695bb74914bf542287d50308da774fee60aad41d2dc"
+        },
+        {
+          "bytes": 2744,
+          "git_blob": "35deffb3582a10ab46728d6300f7244e0d616687",
+          "identity": [
+            2050,
+            36977456,
+            2744,
+            1797335497628610588,
+            1797335497628610588,
+            384
+          ],
+          "path": "hepta/hia_bounded_memory.py",
+          "sha256": "3413e3f7dfb77b7672eba6b99b1a2320cb6bd61c3842f37976ee4507ed1a4a3d"
+        },
+        {
+          "bytes": 14745,
+          "git_blob": "fcdd6b9851f0fd3201ed259c4380fbf59f23d481",
+          "identity": [
+            2050,
+            36980631,
+            14745,
+            1797335497633260632,
+            1797335497633260632,
+            384
+          ],
+          "path": "hepta/hia_bounded_unroll.py",
+          "sha256": "06268254148d1deea4966b4383ddcfe5ffdcb1855e7158be2120dd8922244032"
+        },
+        {
+          "bytes": 1252,
+          "git_blob": "419570bdcc2e083cd51287fa6d89915cb732fd65",
+          "identity": [
+            2050,
+            36997806,
+            1252,
+            1797335497639260426,
+            1797335497639260426,
+            384
+          ],
+          "path": "hepta/hia_bounded_wire.py",
+          "sha256": "653c896e3536a0c1be035144344e6d572ce25d8ea223105eecb3be0c21e82286"
+        },
+        {
+          "bytes": 11201,
+          "git_blob": "12501ee831388b28e97e5766897cc6fd64569b12",
+          "identity": [
+            2050,
+            36997813,
+            11201,
+            1797335497644260254,
+            1797335497644260254,
+            384
+          ],
+          "path": "hepta/hia_byte_sum.py",
+          "sha256": "a808103de7a3af495cd3fe14a271595a7e4f4ef2d1bb20cbebbd55c820161d7c"
+        },
+        {
+          "bytes": 1314,
+          "git_blob": "1db4fe4497bdd3d57b48dc555a6791b7c07c7b73",
+          "identity": [
+            2050,
+            36997827,
+            1314,
+            1797335497650260049,
+            1797335497650260049,
+            384
+          ],
+          "path": "hepta/hia_byte_wrapper_native.py",
+          "sha256": "a090a59b49296aa5ab94cc90a2e61f01e91d452350c3cb6a08c66480d1dc3368"
+        },
+        {
+          "bytes": 9742,
+          "git_blob": "3c65c7435f9f8fdac848feaba3d72566dbb03980",
+          "identity": [
+            2050,
+            36997828,
+            9742,
+            1797335497655259877,
+            1797335497655259877,
+            384
+          ],
+          "path": "hepta/hia_byte_wrapper_selection.py",
+          "sha256": "b126f85c0d8ffd05fd10754c502efdf341a2f4235754fdc6f1536bd98bdcd29f"
+        },
+        {
+          "bytes": 22259,
+          "git_blob": "16e35e4c103cea16df90a0670d77515bc5830a32",
+          "identity": [
+            2050,
+            37019860,
+            22259,
+            1797335497660259706,
+            1797335497660259706,
+            384
+          ],
+          "path": "hepta/hia_call_expansion.py",
+          "sha256": "7afea7ec08b47468ef7409a50c32e11d0baebc9302c04a51f4b7010d1202ca42"
+        },
+        {
+          "bytes": 9845,
+          "git_blob": "8f19fbb22eb8d98c0f5efe3332cb09b2030146f0",
+          "identity": [
+            2050,
+            37019861,
+            9845,
+            1797335497666259500,
+            1797335497666259500,
+            384
+          ],
+          "path": "hepta/hia_candidate_budget_native.py",
+          "sha256": "d0fe66ff4605644807d387f28e03dcf6d1a2e39769740ef74e3cd70510551948"
+        },
+        {
+          "bytes": 3064,
+          "git_blob": "145fa7b3a79531f9db65527d60677cc5831ddb25",
+          "identity": [
+            2050,
+            37019862,
+            3064,
+            1797335497671259328,
+            1797335497671259328,
+            384
+          ],
+          "path": "hepta/hia_capability_flow.py",
+          "sha256": "305b5f747761f72c57dd5ff726ef6ef1350242cbdd5524931b7548eb5d7a5587"
+        },
+        {
+          "bytes": 5844,
+          "git_blob": "8ef23584c54ccfc6428f68ac111190ab1d177776",
+          "identity": [
+            2050,
+            37019863,
+            5844,
+            1797335497677259122,
+            1797335497677259122,
+            384
+          ],
+          "path": "hepta/hia_capability_renaming_native.py",
+          "sha256": "ada73917685e0076a65e0015d21508677f529bdbac1a0e2375ef110ef70a51cb"
+        },
+        {
+          "bytes": 28848,
+          "git_blob": "9bfb418119301130e54b8a3ec765edb14f4fd40b",
+          "identity": [
+            2050,
+            37019864,
+            28848,
+            1797335497682258951,
+            1797335497682258951,
+            384
+          ],
+          "path": "hepta/hia_cli_native.py",
+          "sha256": "32477583d8be05927b2178ec2281f5bb934364fc5c2104c6b86330157e12d81a"
+        },
+        {
+          "bytes": 7007,
+          "git_blob": "cda4e8f12d0f5a0a09ba823653373831efd86caf",
+          "identity": [
+            2050,
+            37019865,
+            7007,
+            1797335497688258745,
+            1797335497688258745,
+            384
+          ],
+          "path": "hepta/hia_compiler_leaf_producer.py",
+          "sha256": "700f82a1f6a8950f9655b02ce6229bbf7a19ff92cdd5f612f26264f0d3349926"
+        },
+        {
+          "bytes": 5354,
+          "git_blob": "9f352a430813acc9f3dcc2df1cf7321c3287b6ac",
+          "identity": [
+            2050,
+            37019866,
+            5354,
+            1797335497693258573,
+            1797335497693258573,
+            384
+          ],
+          "path": "hepta/hia_compiler_owned_agent_contract.py",
+          "sha256": "c888f505b528259a90a441efc93c30077807ee0a57661de57a543c9024ab14b3"
+        },
+        {
+          "bytes": 5426,
+          "git_blob": "c9ce59b14cc1566e11df20d6431e0ac060fb7f1e",
+          "identity": [
+            2050,
+            37019867,
+            5426,
+            1797335497699258367,
+            1797335497699258367,
+            384
+          ],
+          "path": "hepta/hia_compiler_owned_modules.py",
+          "sha256": "17ecbaabc08efff2c36e1c5dffdcd549cfc8efe05adea9d2c0b72eb15f47df0b"
+        },
+        {
+          "bytes": 11061,
+          "git_blob": "062c9c06a9447d5afda1dbe0d6fa702005eb0930",
+          "identity": [
+            2050,
+            37019868,
+            11061,
+            1797335497704258196,
+            1797335497704258196,
+            384
+          ],
+          "path": "hepta/hia_compiler_owned_profile.py",
+          "sha256": "99a7e0f1d02d38cef837c83960a0ee56f1eb79058f74b77f1e2afd9a0dab8eaa"
+        },
+        {
+          "bytes": 30345,
+          "git_blob": "c2b04c9f94417f136d5dc8feab6e34a40668940f",
+          "identity": [
+            2050,
+            37019869,
+            30345,
+            1797335497709258025,
+            1797335497709258025,
+            384
+          ],
+          "path": "hepta/hia_compiler_owned_source_agent.py",
+          "sha256": "d905ab5ac414d186e57d7e73159af73f05197c7326c9028a0c65fb2fb29b15cf"
+        },
+        {
+          "bytes": 32449,
+          "git_blob": "b62c1337d9babb35b824568a4294b8444bf9f6a2",
+          "identity": [
+            2050,
+            37019870,
+            32449,
+            1797335497717257750,
+            1797335497717257750,
+            384
+          ],
+          "path": "hepta/hia_compiler_owned_source_producer.py",
+          "sha256": "928335e17bd76ed05d636e5b55595d80321e9cde1591cd3f9f15f4a333eb5000"
+        },
+        {
+          "bytes": 8759,
+          "git_blob": "e2a6a146b36c55f838ac163578a0ac451266b0a0",
+          "identity": [
+            2050,
+            37019871,
+            8759,
+            1797335497723257544,
+            1797335497723257544,
+            384
+          ],
+          "path": "hepta/hia_compiler_producer.py",
+          "sha256": "cbc5247488b1b6c0437c697f1d8a1f600b27b9c4548bc7f5c79112ad5e2fdbda"
+        },
+        {
+          "bytes": 14636,
+          "git_blob": "301cf9d6c802efaca2e841a91449fdc924677974",
+          "identity": [
+            2050,
+            37019872,
+            14636,
+            1797335497728257373,
+            1797335497728257373,
+            384
+          ],
+          "path": "hepta/hia_complete_pipeline_source.py",
+          "sha256": "69a02404229c24b143e6ec67cfa1d11be6005559aef8668155fc16dea7db8a4a"
+        },
+        {
+          "bytes": 1106,
+          "git_blob": "0647175649afb2f0f8b731f9ffb98167e52750b0",
+          "identity": [
+            2050,
+            37019873,
+            1106,
+            1797335497734257167,
+            1797335497734257167,
+            384
+          ],
+          "path": "hepta/hia_composite_constructor_errors.py",
+          "sha256": "d19bd1da6a08a4e78994fb97005061279569c2bb865486f8707927b281a583db"
+        },
+        {
+          "bytes": 21045,
+          "git_blob": "81eb030127e1336fb9073bb84675746bf2cbd7f1",
+          "identity": [
+            2050,
+            37019874,
+            21045,
+            1797335497739256996,
+            1797335497739256996,
+            384
+          ],
+          "path": "hepta/hia_composite_constructor_native.py",
+          "sha256": "30dfbd3d89466b102512e8d9ef547eddb5982dff3f8a1da6f0b2f56b26db889d"
+        },
+        {
+          "bytes": 8264,
+          "git_blob": "ec1d0edc36bdc08804a2c6bb56fe4547712a2d57",
+          "identity": [
+            2050,
+            37019875,
+            8264,
+            1797335497745256790,
+            1797335497745256790,
+            384
+          ],
+          "path": "hepta/hia_composite_function_tokens.py",
+          "sha256": "d60f6e87242d85adbf752d7a3fdebc84bfb3949b0c0d11fb338ddfae679b6906"
+        },
+        {
+          "bytes": 7456,
+          "git_blob": "bb01bb39ccd37fcedc3fa1fcde24bbf9a2859ba0",
+          "identity": [
+            2050,
+            37019876,
+            7456,
+            1797335497750256618,
+            1797335497750256618,
+            384
+          ],
+          "path": "hepta/hia_composite_functions_errors.py",
+          "sha256": "64324171706dc1f8646b124653327bd2d84b6d1ba5f110e7f4d356993a05f604"
+        },
+        {
+          "bytes": 21388,
+          "git_blob": "021540e7079d785fe70dc43313a0aef4f4c717ca",
+          "identity": [
+            2050,
+            37019877,
+            21388,
+            1797335497756256413,
+            1797335497756256413,
+            384
+          ],
+          "path": "hepta/hia_composite_functions_native.py",
+          "sha256": "5937cfc67acb33e74775bb5bb96ed4d735cc282a0dbd8afdcb178fdd83de8d1d"
+        },
+        {
+          "bytes": 19278,
+          "git_blob": "41284d074ae96949e069ca3a04d9828c1747f149",
+          "identity": [
+            2050,
+            37019878,
+            19278,
+            1797335497761256241,
+            1797335497761256241,
+            384
+          ],
+          "path": "hepta/hia_composite_outer_native.py",
+          "sha256": "acd0e3907035abf0df884746a06c0998a361182a54edc100de2f743b55f0fe37"
+        },
+        {
+          "bytes": 22462,
+          "git_blob": "4439da51875bfae24a94ed314990efd6f15149da",
+          "identity": [
+            2050,
+            37019879,
+            22462,
+            1797335497767256035,
+            1797335497767256035,
+            384
+          ],
+          "path": "hepta/hia_composite_types_native.py",
+          "sha256": "18a7ad425674355559db78186a7bf4d993e0aff6a6e3fc45e4988ee4847905fb"
+        },
+        {
+          "bytes": 6079,
+          "git_blob": "4db2d19dbc78b8e8dda345c76fb33e2607915f22",
+          "identity": [
+            2050,
+            37019880,
+            6079,
+            1797335497772255864,
+            1797335497772255864,
+            384
+          ],
+          "path": "hepta/hia_continuation.py",
+          "sha256": "6168a1cd0f828245c01a58a1fa507c24d608d7c2da3f81b17bce102a80ccd7c4"
+        },
+        {
+          "bytes": 6418,
+          "git_blob": "39da379fd2909d7b1fa9405ed42f8cc80313ec65",
+          "identity": [
+            2050,
+            37019881,
+            6418,
+            1797335497777255692,
+            1797335497777255692,
+            384
+          ],
+          "path": "hepta/hia_core_admission_native.py",
+          "sha256": "e0d795bda755a5b4895ccfb37eec1de19a6db9b5077432c04660bb8162e71f82"
+        },
+        {
+          "bytes": 2309,
+          "git_blob": "fe89b2ef8c2cf71c6a46b9d6a97237dc2df42ae1",
+          "identity": [
+            2050,
+            37019882,
+            2309,
+            1797335497782255520,
+            1797335497782255520,
+            384
+          ],
+          "path": "hepta/hia_core_admission_sources.py",
+          "sha256": "94298e39deffeb405e076a5822899af2221335929b033b75fefa3902511f0308"
+        },
+        {
+          "bytes": 13002,
+          "git_blob": "13c9329a617c92e5de3c9cadb00116cf06f85487",
+          "identity": [
+            2050,
+            37019883,
+            13002,
+            1797335509523852856,
+            1797335509523852856,
+            384
+          ],
+          "path": "hepta/hia_core_api.py",
+          "sha256": "f207c85b8a63c2387ac26966de0befd48706fdfad32e531229735fa9317c625a"
+        },
+        {
+          "bytes": 2698,
+          "git_blob": "075960e905a405f9764dcce423a65c4cce4cde71",
+          "identity": [
+            2050,
+            37019884,
+            2698,
+            1797335509529852650,
+            1797335509529852650,
+            384
+          ],
+          "path": "hepta/hia_core_emitter_native.py",
+          "sha256": "7823b44924666a31ddc60fc8fa67da10ac98bc5ea575863dc9b8c53f63bd0a1a"
+        },
+        {
+          "bytes": 9835,
+          "git_blob": "21367a51442c5337a3bc554223d4953281f6cc44",
+          "identity": [
+            2050,
+            37019885,
+            9835,
+            1797335509534852479,
+            1797335509534852479,
+            384
+          ],
+          "path": "hepta/hia_core_emitter_selection.py",
+          "sha256": "de87f0103c4d8f462cb1053e3f2fddfca0c65b787b918549f2e692ab46081644"
+        },
+        {
+          "bytes": 2725,
+          "git_blob": "8f25d29b4811653517ecb766ecde7a0e886a57bf",
+          "identity": [
+            2050,
+            37019886,
+            2725,
+            1797335509539852308,
+            1797335509539852308,
+            384
+          ],
+          "path": "hepta/hia_core_json_frontend_native.py",
+          "sha256": "155d8750731cff5a2a622df42c8e55344bb256217c497468adc853ed762af769"
+        },
+        {
+          "bytes": 18521,
+          "git_blob": "51cf6125cf459be05dd1d3ded8ede19fafced228",
+          "identity": [
+            2050,
+            37019887,
+            18521,
+            1797335509544852136,
+            1797335509544852136,
+            384
+          ],
+          "path": "hepta/hia_core_json_intake_native.py",
+          "sha256": "0f2928c207f21323c8c8422debce61341e47d001d0c312530ed6e14db0717270"
+        },
+        {
+          "bytes": 21280,
+          "git_blob": "5c20026fe1e8c93de2fc207438ebb658cd95eebe",
+          "identity": [
+            2050,
+            37019888,
+            21280,
+            1797335509549851965,
+            1797335509549851965,
+            384
+          ],
+          "path": "hepta/hia_core_lowering_native.py",
+          "sha256": "1318348b9c435dd8481281f7616ca5f33b498ddcd59f864e8beea1c07d9712d6"
+        },
+        {
+          "bytes": 10433,
+          "git_blob": "8481e5f12f27893d42a9561742685393e8df685f",
+          "identity": [
+            2050,
+            37019889,
+            10433,
+            1797335509554851793,
+            1797335509554851793,
+            384
+          ],
+          "path": "hepta/hia_core_lowering_selection.py",
+          "sha256": "8684ba2008a44efadf20ec0736b98a0f8848a509bfe5854c7a072de645834c8d"
+        },
+        {
+          "bytes": 2415,
+          "git_blob": "21410bf29a29642d713aacf0c0d0d6424464b678",
+          "identity": [
+            2050,
+            37019890,
+            2415,
+            1797335509560851588,
+            1797335509560851588,
+            384
+          ],
+          "path": "hepta/hia_core_module_graph_image.py",
+          "sha256": "8441b6562181755529a60f4784a84c544935c6ceb6b4d0ceb1733a7bbc6d5359"
+        },
+        {
+          "bytes": 9544,
+          "git_blob": "409d092cde0324ee816494e270aa355bb1b7baee",
+          "identity": [
+            2050,
+            37019891,
+            9544,
+            1797335509565851416,
+            1797335509565851416,
+            384
+          ],
+          "path": "hepta/hia_core_module_graph_native.py",
+          "sha256": "67d07b7d1f48fcea7e75c3ef9c3154a10a5dfcd5e69a82099d02b2e41c01d8a0"
+        },
+        {
+          "bytes": 6065,
+          "git_blob": "bd84b3086ce3e5c5ab3544ab83741967015629a6",
+          "identity": [
+            2050,
+            37019892,
+            6065,
+            1797335509570851245,
+            1797335509570851245,
+            384
+          ],
+          "path": "hepta/hia_core_patch_native.py",
+          "sha256": "624b97556b80df11a12de85edd513625ecccdde9dad4925617437a12da165100"
+        },
+        {
+          "bytes": 8607,
+          "git_blob": "b44d36b28e00a79391df7d4ef26bb6eb91d7f26a",
+          "identity": [
+            2050,
+            37019893,
+            8607,
+            1797335509576851039,
+            1797335509576851039,
+            384
+          ],
+          "path": "hepta/hia_core_upgrade.py",
+          "sha256": "550608c7b654c0af45cda8f122230188c1989069fda2dac4e05c285f7ce77570"
+        },
+        {
+          "bytes": 1823,
+          "git_blob": "a563f576920f49c850bd32a7327e502c30b19128",
+          "identity": [
+            2050,
+            37019894,
+            1823,
+            1797335509581850868,
+            1797335509581850868,
+            384
+          ],
+          "path": "hepta/hia_core_workspace_facts_native.py",
+          "sha256": "ef75b80424f570cc73cc176cffa1c54a896e139468c6ab04f994e199c3cb4820"
+        },
+        {
+          "bytes": 3561,
+          "git_blob": "06ef2fd6cca55dd0695029c080d963947ba1b30a",
+          "identity": [
+            2050,
+            37019895,
+            3561,
+            1797335509586850696,
+            1797335509586850696,
+            384
+          ],
+          "path": "hepta/hia_core_workspace_json_native.py",
+          "sha256": "21404338dbbbd9946d6d806010698d33eb34970a19f313a1c046fb5ef4c1caa1"
+        },
+        {
+          "bytes": 1397,
+          "git_blob": "a9ffcc5a45729365cc9df8b5fffb47090a5792e8",
+          "identity": [
+            2050,
+            37019896,
+            1397,
+            1797335509591850525,
+            1797335509591850525,
+            384
+          ],
+          "path": "hepta/hia_core_workspace_materialize_native.py",
+          "sha256": "b63e98af3f170ceddc6823cf266013e33f1a1d0dbb8fed236bcd57c86d448360"
+        },
+        {
+          "bytes": 5641,
+          "git_blob": "4fdc173d3c54c79cf9c5630769f4b7c9b5b4b5f7",
+          "identity": [
+            2050,
+            37019897,
+            5641,
+            1797335509596850353,
+            1797335509596850353,
+            384
+          ],
+          "path": "hepta/hia_crc_kernel.py",
+          "sha256": "5ee0c37280bf4bee6c8b6c3254220ba89c36d14ad8ca9e8c83b296d230a8468c"
+        },
+        {
+          "bytes": 6375,
+          "git_blob": "0d49d385f58e9d3ae88c34a4d3aef52738c995d3",
+          "identity": [
+            2050,
+            37019898,
+            6375,
+            1797335509601850182,
+            1797335509601850182,
+            384
+          ],
+          "path": "hepta/hia_crc_linear.py",
+          "sha256": "33a838d0aa89cc845c4256f8b2183243c1de3dacda85fbaa918b54b0c648cccc"
+        },
+        {
+          "bytes": 25616,
+          "git_blob": "d9678c88f1daf9f0e7d78e6e578a59b9f20d78b0",
+          "identity": [
+            2050,
+            37019899,
+            25616,
+            1797335509606850011,
+            1797335509606850011,
+            384
+          ],
+          "path": "hepta/hia_durable_queue.py",
+          "sha256": "6c7212b891242da141f573e5e93964047ca1774bf554e78cf3354dd2e9d3b9e6"
+        },
+        {
+          "bytes": 11634,
+          "git_blob": "e373951ea4ba88c0af2787f24b20906994f82157",
+          "identity": [
+            2050,
+            37019900,
+            11634,
+            1797335509612849805,
+            1797335509612849805,
+            384
+          ],
+          "path": "hepta/hia_economic_search.py",
+          "sha256": "39bf5582cb348103c7d1b75ae7a24bd1688c27848a0a2d394e73f7c6adbd0be4"
+        },
+        {
+          "bytes": 14037,
+          "git_blob": "f2c5394c2dedcbe367a7286bbf479fec91b2874d",
+          "identity": [
+            2050,
+            37019901,
+            14037,
+            1797335509617849634,
+            1797335509617849634,
+            384
+          ],
+          "path": "hepta/hia_edit_batch.py",
+          "sha256": "7aedff21b35289f3bed175db833fb13a5947a0c1491a54ab318af1f89732b949"
+        },
+        {
+          "bytes": 25213,
+          "git_blob": "3fa7b41ed13a4463465e057dc716f4019fca7c63",
+          "identity": [
+            2050,
+            37019902,
+            25213,
+            1797335509623849428,
+            1797335509623849428,
+            384
+          ],
+          "path": "hepta/hia_edit_query.py",
+          "sha256": "5838602587529e4900d2454e4e5a1280fecb554f54f79e7dc408a189ce007bce"
+        },
+        {
+          "bytes": 6899,
+          "git_blob": "f01c13610246254aa924408ba6d532e5720275fa",
+          "identity": [
+            2050,
+            37019904,
+            6899,
+            1797335509628849256,
+            1797335509628849256,
+            384
+          ],
+          "path": "hepta/hia_entry_layout.py",
+          "sha256": "cb7db6d76119d1dd3285caaaa14530b340ab3a23ab55d987153ba4caac0b6f88"
+        },
+        {
+          "bytes": 18804,
+          "git_blob": "049411cfec7803a64979c64101f6ff725bcb4ea5",
+          "identity": [
+            2050,
+            37019905,
+            18804,
+            1797335509633849085,
+            1797335509633849085,
+            384
+          ],
+          "path": "hepta/hia_execution_budget_native.py",
+          "sha256": "60476815528305252fe9d2d76559d851b60fb7472840910f118b3cbecb73c69e"
+        },
+        {
+          "bytes": 3051,
+          "git_blob": "55ac17d65078d0f8b5dd2def50cfa79f90822134",
+          "identity": [
+            2050,
+            37019906,
+            3051,
+            1797335509638848913,
+            1797335509638848913,
+            384
+          ],
+          "path": "hepta/hia_execution_budget.py",
+          "sha256": "c80e104b6b45dff989ba13c1ac523c0c780de7d23ce32e28c199cf627adf8ae4"
+        },
+        {
+          "bytes": 847,
+          "git_blob": "8d15a967cda6d7bc598e894afbe4399474d6b04d",
+          "identity": [
+            2050,
+            37019907,
+            847,
+            1797335509643848742,
+            1797335509643848742,
+            384
+          ],
+          "path": "hepta/hia_execution_observation_native.py",
+          "sha256": "3e0256ce0a4cc80ce8d1331db531894f7b1ab2744a1d7f2b9e831a82f6732858"
+        },
+        {
+          "bytes": 10205,
+          "git_blob": "a108671ce21b1015e7bc16d1a71ff5f4b33065cd",
+          "identity": [
+            2050,
+            37019908,
+            10205,
+            1797335509648848571,
+            1797335509648848571,
+            384
+          ],
+          "path": "hepta/hia_execution_observation_selection.py",
+          "sha256": "6c1d40e0d821b2a7c1205f3b8ef878033b4f398d785c773960920962904f679d"
+        },
+        {
+          "bytes": 10587,
+          "git_blob": "142637c49dcfc75130c2d0e3f229858bd6b10100",
+          "identity": [
+            2050,
+            37019909,
+            10587,
+            1797335509653848399,
+            1797335509653848399,
+            384
+          ],
+          "path": "hepta/hia_finite_actions.py",
+          "sha256": "1a43781b3f5a24780f17867ec42b350b22266b26c2c3074ac0cc88789e9f1079"
+        },
+        {
+          "bytes": 56671,
+          "git_blob": "c9a0885c6ef0b4bbd94e67bdd6c99622ac91348d",
+          "identity": [
+            2050,
+            37019910,
+            56671,
+            1797335509659848194,
+            1797335509659848194,
+            384
+          ],
+          "path": "hepta/hia_finite_context.py",
+          "sha256": "ef4c98b53c67be1d1a0b5b897517099bc88fdcd88c32d4fee2c0f6c087eec18c"
+        },
+        {
+          "bytes": 10756,
+          "git_blob": "cc71207c707aac5d4b091c645247375e7f8e969d",
+          "identity": [
+            2050,
+            37019911,
+            10756,
+            1797335509664848022,
+            1797335509664848022,
+            384
+          ],
+          "path": "hepta/hia_full_cost_gate.py",
+          "sha256": "a6d8e5f7355089dc1071d9ce72a5c59973fe9610e31002a3d212176092fa3e49"
+        },
+        {
+          "bytes": 3974,
+          "git_blob": "17552169e6926ee31e4ebb56be20ea5aaebdf07a",
+          "identity": [
+            2050,
+            37019912,
+            3974,
+            1797335509670847816,
+            1797335509670847816,
+            384
+          ],
+          "path": "hepta/hia_function_shape_native.py",
+          "sha256": "c13520b9aa18f0fb52167e0d35f4cf67e5c57cf5b3156c881847141eb32b3bed"
+        },
+        {
+          "bytes": 24153,
+          "git_blob": "4bf760afc5736884a39c082735dfbb1c146cca7a",
+          "identity": [
+            2050,
+            37019913,
+            24153,
+            1797335509675847645,
+            1797335509675847645,
+            384
+          ],
+          "path": "hepta/hia_guarded_batch.py",
+          "sha256": "03ddf6d99fab1decf12307d32ae10432874e9fc8460acbacca0db308e93ad90d"
+        },
+        {
+          "bytes": 25800,
+          "git_blob": "a9e1c04ebcfa459a2f9a0154604aaf8d71f0510c",
+          "identity": [
+            2050,
+            37019914,
+            25800,
+            1797335509681847439,
+            1797335509681847439,
+            384
+          ],
+          "path": "hepta/hia_guarded_optimization.py",
+          "sha256": "22c975b02844137070d8682486f94cc36438c03567e6c83d4edb870632966b40"
+        },
+        {
+          "bytes": 79254,
+          "git_blob": "3da82f15ca9dd6013406e1a5c1a93166bc6958ad",
+          "identity": [
+            2050,
+            37019916,
+            79254,
+            1797335509687847234,
+            1797335509687847234,
+            384
+          ],
+          "path": "hepta/hia_heap_bound.py",
+          "sha256": "62dbb3e9335350b415a2da8808b2b87048407343001ba6668ab2023f4ea0cce1"
+        },
+        {
+          "bytes": 2641,
+          "git_blob": "4e23c24ebe16bc83eef4fb8b1f4c3fbed496c3e2",
+          "identity": [
+            2050,
+            37019917,
+            2641,
+            1797335509693847028,
+            1797335509693847028,
+            384
+          ],
+          "path": "hepta/hia_host_import.py",
+          "sha256": "f58b477c044929b8228fc7dc30f66ba33c377654c521098c2f2bdbfe9a93af93"
+        },
+        {
+          "bytes": 42153,
+          "git_blob": "c507d79abd8377627b0d8255198f62352a383981",
+          "identity": [
+            2050,
+            37019918,
+            42153,
+            1797335509698846857,
+            1797335509698846857,
+            384
+          ],
+          "path": "hepta/hia_host_region.py",
+          "sha256": "3c7abd2d020b8f72cbc905bf9de52af4b18e333d0f773b369bd4ce31b84b9945"
+        },
+        {
+          "bytes": 34261,
+          "git_blob": "e707c31bf11f90a7b37b04015e755577d8352349",
+          "identity": [
+            2050,
+            37019919,
+            34261,
+            1797335509704846651,
+            1797335509704846651,
+            384
+          ],
+          "path": "hepta/hia_hosted_scalar_producer.py",
+          "sha256": "99cfb97d7c2b4f9561beb2b83f9b8e5edf80ad53eedeec532cfe49832efd1852"
+        },
+        {
+          "bytes": 22452,
+          "git_blob": "32397f825fe26970ed094f97320b46e5b13a9467",
+          "identity": [
+            2050,
+            37019921,
+            22452,
+            1797335509709846480,
+            1797335509709846480,
+            384
+          ],
+          "path": "hepta/hia_incremental.py",
+          "sha256": "85429a716da029cc09ed4fc40cff0fc48ff5f1a0b943e5520d1507bb24aac230"
+        },
+        {
+          "bytes": 6862,
+          "git_blob": "c6fbe829cf6a5d7fd227f14b53e7e915bb9b01c7",
+          "identity": [
+            2050,
+            37019922,
+            6862,
+            1797335509715846274,
+            1797335509715846274,
+            384
+          ],
+          "path": "hepta/hia_inductive.py",
+          "sha256": "66eb6077d727b15b7f206c9f87bb30b5fa50b7befa7757caca7f79ab1334f6ce"
+        },
+        {
+          "bytes": 11968,
+          "git_blob": "235cdd5559f5c980dbeb278d8f2d1960a2df2730",
+          "identity": [
+            2050,
+            37019923,
+            11968,
+            1797335509720846102,
+            1797335509720846102,
+            384
+          ],
+          "path": "hepta/hia_initialization.py",
+          "sha256": "bba535d6f5d9439bf6a3968c08a1c582a629ab2eac0cacd548783b5b40e9db16"
+        },
+        {
+          "bytes": 3257,
+          "git_blob": "0661c7dfeb093c5b1fded258a2addaaf077a9c88",
+          "identity": [
+            2050,
+            37019924,
+            3257,
+            1797335509725845931,
+            1797335509725845931,
+            384
+          ],
+          "path": "hepta/hia_instruction_policy_native.py",
+          "sha256": "73e771f4819199849f2d6148ec9d6e6c1ad9e90c847e6f95c7f32214e5e30e23"
+        },
+        {
+          "bytes": 11572,
+          "git_blob": "4f09307de03edffa27202ff9d5020f4b4d83fbfd",
+          "identity": [
+            2050,
+            37019925,
+            11572,
+            1797335509731845725,
+            1797335509731845725,
+            384
+          ],
+          "path": "hepta/hia_invocation_bank.py",
+          "sha256": "8e65009da3e41bc1429504a530478416e366a53ed95ea96e54d5f6b5fc3849ff"
+        },
+        {
+          "bytes": 3780,
+          "git_blob": "9f501e85533be956b67e9d0b2b53c24f1d8cd78c",
+          "identity": [
+            2050,
+            37019927,
+            3780,
+            1797335509736845554,
+            1797335509736845554,
+            384
+          ],
+          "path": "hepta/hia_json_canonical_native.py",
+          "sha256": "002480a3af657bc6d28668d742a2f94425686db294b724ccbd9fe283b503357d"
+        },
+        {
+          "bytes": 6764,
+          "git_blob": "f67656b83e27e5aad6fdf5bcbfd0dd978dff7d67",
+          "identity": [
+            2050,
+            37019928,
+            6764,
+            1797335509741845382,
+            1797335509741845382,
+            384
+          ],
+          "path": "hepta/hia_json_decode_native.py",
+          "sha256": "5ed167e86808547e48e0d4cf75b97d678e421dda7f388adb2bdf82b7e7e4dbca"
+        },
+        {
+          "bytes": 2842,
+          "git_blob": "065b32ce7d725fd92f537804b529975b6cf81851",
+          "identity": [
+            2050,
+            37019929,
+            2842,
+            1797335509746845211,
+            1797335509746845211,
+            384
+          ],
+          "path": "hepta/hia_json_decode.py",
+          "sha256": "0f122e34ed779ed7eb1e2ed43e3cba18c0e6ff342c47a2d7c83cab5e8aec2e7e"
+        },
+        {
+          "bytes": 9406,
+          "git_blob": "585946dad868dea2c2977a66ba5d0e714e924238",
+          "identity": [
+            2050,
+            37019931,
+            9406,
+            1797335509752845005,
+            1797335509752845005,
+            384
+          ],
+          "path": "hepta/hia_json_preflight_native.py",
+          "sha256": "18fb7c914eee26f24a0a8600e75a15e91a95469ca5bfc3e9793e2246b48932ea"
+        },
+        {
+          "bytes": 9696,
+          "git_blob": "53da30b76d3fd5c07dd7aece3363994ee4ae41a7",
+          "identity": [
+            2050,
+            37019933,
+            9696,
+            1797335509757844834,
+            1797335509757844834,
+            384
+          ],
+          "path": "hepta/hia_json_preflight.py",
+          "sha256": "a416fd10b755bbc0ae106e57076a940ee9c4732bd6a156ccf6bd50872d7b6f30"
+        },
+        {
+          "bytes": 21643,
+          "git_blob": "852605d18d4729d3c1217a702005ca6879c9ff53",
+          "identity": [
+            2050,
+            37019935,
+            21643,
+            1797335509762844662,
+            1797335509762844662,
+            384
+          ],
+          "path": "hepta/hia_json_wire_native.py",
+          "sha256": "3838d2a5efddefd07f6f526f9e84637fbae7b210dc0a4046b30dbd66fd41180d"
+        },
+        {
+          "bytes": 23240,
+          "git_blob": "aae5594e7411c2ce626cb54cf36b99eeb50f622c",
+          "identity": [
+            2050,
+            37019936,
+            23240,
+            1797335521443444321,
+            1797335521443444321,
+            384
+          ],
+          "path": "hepta/hia_linux_kernel.py",
+          "sha256": "3598b2cd68409e051283870b85f7c0528f9d293193da45f103cbf443e091f507"
+        },
+        {
+          "bytes": 12232,
+          "git_blob": "c3f8df2e0f7df6db230168b8d39f316290951e29",
+          "identity": [
+            2050,
+            37019937,
+            12232,
+            1797335521448444150,
+            1797335521448444150,
+            384
+          ],
+          "path": "hepta/hia_machine_aarch64_direct.py",
+          "sha256": "3dc939414a1c69e5db69a818123e89389b4b3d51eb739443f05fd25f8c52ecf0"
+        },
+        {
+          "bytes": 7648,
+          "git_blob": "dc2f3811cf5f703be5b3c44a48e66876459ad1a3",
+          "identity": [
+            2050,
+            37019939,
+            7648,
+            1797335521453443978,
+            1797335521453443978,
+            384
+          ],
+          "path": "hepta/hia_machine_aarch64_elf.py",
+          "sha256": "5de61dd4d97d902708392a7916686b7ae02548c9b688ee20f07fa79f77fae30c"
+        },
+        {
+          "bytes": 7274,
+          "git_blob": "2b61c8683c5668ff96482346cd72bfa750c5dfd4",
+          "identity": [
+            2050,
+            37019940,
+            7274,
+            1797335521458443807,
+            1797335521458443807,
+            384
+          ],
+          "path": "hepta/hia_machine_aarch64_macho.py",
+          "sha256": "1bb62a114f63f63f8d88701df5119bc0751e43eb371095b5d5ac5447f5690fe5"
+        },
+        {
+          "bytes": 8088,
+          "git_blob": "08c300e2fe8bb849c08d37e4ff57243a86576148",
+          "identity": [
+            2050,
+            37019941,
+            8088,
+            1797335521463443636,
+            1797335521463443636,
+            384
+          ],
+          "path": "hepta/hia_machine_elf.py",
+          "sha256": "c577ec1ef6cb1fb1e0bf58db2df66ae1b29c0685d40477c7d6d1a0ff37b09e31"
+        },
+        {
+          "bytes": 11753,
+          "git_blob": "0d26d10c5a4cd0ac28a2e0e17771e697ead0e2c5",
+          "identity": [
+            2050,
+            37019942,
+            11753,
+            1797335521469443430,
+            1797335521469443430,
+            384
+          ],
+          "path": "hepta/hia_machine_encoding_native.py",
+          "sha256": "b001c9d90904c69bceddfde035b924735f6ca92f227b88233713f66ebfc5f8de"
+        },
+        {
+          "bytes": 7405,
+          "git_blob": "a1e338b92e3aaed11b53cc21812b0903c3a389f0",
+          "identity": [
+            2050,
+            37019945,
+            7405,
+            1797335521474443259,
+            1797335521474443259,
+            384
+          ],
+          "path": "hepta/hia_machine_instructions_native.py",
+          "sha256": "de132b5e62707ab39e3d29b1124fbe685b49277a9d5500b33271cf5e97a75bc0"
+        },
+        {
+          "bytes": 2028,
+          "git_blob": "9ed453fbf7186fa28f4acf2ac86f18246cf41fa9",
+          "identity": [
+            2050,
+            37019946,
+            2028,
+            1797335521479997641,
+            1797335521479997641,
+            384
+          ],
+          "path": "hepta/hia_machine_object_native.py",
+          "sha256": "3dbde86e89e1fd3202d209cca9cb0e3c07b9fd0e55c43cf0bfc2178e5d742d59"
+        },
+        {
+          "bytes": 9957,
+          "git_blob": "3de6d00bea86a76a481a92d19f7123213a9910be",
+          "identity": [
+            2050,
+            37019947,
+            9957,
+            1797335521484442916,
+            1797335521484442916,
+            384
+          ],
+          "path": "hepta/hia_machine_object_selection.py",
+          "sha256": "25672cb6ea4ca6ecb5615888abf89ee2eb75c729e9e2a0139d6c53cade9497fe"
+        },
+        {
+          "bytes": 14598,
+          "git_blob": "414f31dd8b8548518f3d92e1e0fcba6b0fb6c98f",
+          "identity": [
+            2050,
+            37019948,
+            14598,
+            1797335521490442710,
+            1797335521490442710,
+            384
+          ],
+          "path": "hepta/hia_machine_plan_native.py",
+          "sha256": "3f448ece9bb417437280b861eb3eae143568fd4a64c3ef18c35e98f04de7eb21"
+        },
+        {
+          "bytes": 14956,
+          "git_blob": "813ef7502aa58fbd157397f0dda1e90869ef3c61",
+          "identity": [
+            2050,
+            37019949,
+            14956,
+            1797335521495442539,
+            1797335521495442539,
+            384
+          ],
+          "path": "hepta/hia_machine_plan.py",
+          "sha256": "663c05402e25e5e2f114b32001240f31d12dd0893f8e3f8e901b2f4adc9cf794"
+        },
+        {
+          "bytes": 10555,
+          "git_blob": "c4ec50f81810b9dbbb65c42206ca66bef77b2a4c",
+          "identity": [
+            2050,
+            37019950,
+            10555,
+            1797335521501442334,
+            1797335521501442334,
+            384
+          ],
+          "path": "hepta/hia_machine_state_native.py",
+          "sha256": "f6bbe9de37c6a70b841fe236bf4e4a3f28b6dde77aef661d33690f82cb9155a1"
+        },
+        {
+          "bytes": 15167,
+          "git_blob": "18c19c5424406c246ce7ca979a83d91581b839e1",
+          "identity": [
+            2050,
+            37019951,
+            15167,
+            1797335521506442162,
+            1797335521506442162,
+            384
+          ],
+          "path": "hepta/hia_machine_x64.py",
+          "sha256": "545b1f8a1a302cb70d30e6432af2b565c9a787454f5286c467fe1a7f0bbaa121"
+        },
+        {
+          "bytes": 50538,
+          "git_blob": "698cc280566c74ba409f566b654e6ccdfa33eb2d",
+          "identity": [
+            2050,
+            37019953,
+            50538,
+            1797335521512441957,
+            1797335521512441957,
+            384
+          ],
+          "path": "hepta/hia_multiversion.py",
+          "sha256": "140df5b3882a48b50053f9d28a67f5797d454a515c04d59a61826d92c8b74435"
+        },
+        {
+          "bytes": 24765,
+          "git_blob": "c27fd79a132aa1de6ac19265cde13312fadeacb8",
+          "identity": [
+            2050,
+            37019954,
+            24765,
+            1797335521518441751,
+            1797335521518441751,
+            384
+          ],
+          "path": "hepta/hia_narrowing.py",
+          "sha256": "7f30ae46f04008913b349f7ca0c51453622e79882e2d01eb2add3c229ca501c6"
+        },
+        {
+          "bytes": 6132,
+          "git_blob": "3e8bb82e047e593d0f7fa73456c05c88084a1908",
+          "identity": [
+            2050,
+            37019955,
+            6132,
+            1797335521524441545,
+            1797335521524441545,
+            384
+          ],
+          "path": "hepta/hia_native_aarch64_byte_abi.py",
+          "sha256": "41df0bc9d50f92d08e1f30b301924ce8d13d2e4cbc099e7bab49bd01380aa43a"
+        },
+        {
+          "bytes": 6602,
+          "git_blob": "1c5e935b9544f824b1f589c36d34c8bf8a3aadce",
+          "identity": [
+            2050,
+            37019956,
+            6602,
+            1797335521529441374,
+            1797335521529441374,
+            384
+          ],
+          "path": "hepta/hia_native_byte_abi.py",
+          "sha256": "65393efd9d0fee950b45e06976f07c917e77843ad6ba151e39f20c763e54be39"
+        },
+        {
+          "bytes": 12794,
+          "git_blob": "b05029de348e0b1322e66f88423c77d8a75381c8",
+          "identity": [
+            2050,
+            37019957,
+            12794,
+            1797335521535441169,
+            1797335521535441169,
+            384
+          ],
+          "path": "hepta/hia_native_byte_runner.py",
+          "sha256": "b049c58b6b7e4d8196e14b32eff18184279712193b15590edfce2d349978efbc"
+        },
+        {
+          "bytes": 7782,
+          "git_blob": "d17f957a0afefb0d0a6bbd9a2fe1a49ecc696099",
+          "identity": [
+            2050,
+            37019959,
+            7782,
+            1797335521541440963,
+            1797335521541440963,
+            384
+          ],
+          "path": "hepta/hia_native_continuation_inprocess.py",
+          "sha256": "34081d23cab3733dcdc26fa233cde63056b3d149f89de72c3f20059191718eaa"
+        },
+        {
+          "bytes": 5917,
+          "git_blob": "c13a9cfba8b7d64cd68a14b72d94c2b93c48e454",
+          "identity": [
+            2050,
+            37019961,
+            5917,
+            1797335521546624764,
+            1797335521546624764,
+            384
+          ],
+          "path": "hepta/hia_native_continuation_selection.py",
+          "sha256": "0b21aec25122b2b03918fc26cf0bd9dfeb2432b7d897bd4cd40cabdeb6ff379d"
+        },
+        {
+          "bytes": 8558,
+          "git_blob": "310a178af59c216b7cb824fde2e037450bd27030",
+          "identity": [
+            2050,
+            37019962,
+            8558,
+            1797335521552440586,
+            1797335521552440586,
+            384
+          ],
+          "path": "hepta/hia_native_continuation.py",
+          "sha256": "a465e03b091a22f4a8221bf5aeb9798c5efd650a99ee88acd97d48f990c1ee77"
+        },
+        {
+          "bytes": 42855,
+          "git_blob": "5f1b1c08f045eaf4be36064ccd89f4ceffa5ca38",
+          "identity": [
+            2050,
+            37019966,
+            42855,
+            1797335521558440381,
+            1797335521558440381,
+            384
+          ],
+          "path": "hepta/hia_native_differential.py",
+          "sha256": "023edd809b1460484084c8c65251622119efc712c0502e8575d49c9424eab02a"
+        },
+        {
+          "bytes": 62934,
+          "git_blob": "35a98b28528fee027339ef63d7d752e42edc16e0",
+          "identity": [
+            2050,
+            37019967,
+            62934,
+            1797335521564440175,
+            1797335521564440175,
+            384
+          ],
+          "path": "hepta/hia_native_helpers.py",
+          "sha256": "c7112386b20bc372bdff9cdaa980a2bf360632d9b75132e224b559cebe29bf85"
+        },
+        {
+          "bytes": 9918,
+          "git_blob": "5ab55d90e1d60a8b0233e1e899edd125fecb008e",
+          "identity": [
+            2050,
+            37019968,
+            9918,
+            1797335521570439969,
+            1797335521570439969,
+            384
+          ],
+          "path": "hepta/hia_native_paired_replay.py",
+          "sha256": "0b3fcb3020715ec3c522d3659aa35768c1d050146b9ac592b189e53aba0f5abc"
+        },
+        {
+          "bytes": 17498,
+          "git_blob": "40cb3d033a4e4a010f571a2e6774fe1564c2baa6",
+          "identity": [
+            2050,
+            37019969,
+            17498,
+            1797335521576439764,
+            1797335521576439764,
+            384
+          ],
+          "path": "hepta/hia_native_retirement.py",
+          "sha256": "934fcf26a56295afb828867430526e02234d7b5f409f1f272e838730953978ed"
+        },
+        {
+          "bytes": 10543,
+          "git_blob": "7746ad27dd713bae5d906c5e480d7d0142e595d1",
+          "identity": [
+            2050,
+            37019970,
+            10543,
+            1797335521581439592,
+            1797335521581439592,
+            384
+          ],
+          "path": "hepta/hia_ndu_cache.py",
+          "sha256": "2d6865a449b6e448d8cc2731517bb0be94061aa4b8b9adb2874834703d60cc36"
+        },
+        {
+          "bytes": 33221,
+          "git_blob": "fe096c52f40641c49c1b12d5cfb5cbd84925303a",
+          "identity": [
+            2050,
+            37019971,
+            33221,
+            1797335521587439387,
+            1797335521587439387,
+            384
+          ],
+          "path": "hepta/hia_ndu_cost.py",
+          "sha256": "f29ce1dd1355b461d8c58a70ae85cf1a93435090baeed2c0ea1b990dc8006882"
+        },
+        {
+          "bytes": 23776,
+          "git_blob": "033a9d06fc45f384b609195498b2613af07135a4",
+          "identity": [
+            2050,
+            37019972,
+            23776,
+            1797335521593439181,
+            1797335521593439181,
+            384
+          ],
+          "path": "hepta/hia_ndu_dynamic.py",
+          "sha256": "67d8384e886f8aae0b3253e6983143cb648be50d9df2fd7ec67b9e8f00c2c4be"
+        },
+        {
+          "bytes": 9451,
+          "git_blob": "a213b043f73fb46dd81dd433e356b5603c93e88c",
+          "identity": [
+            2050,
+            37019974,
+            9451,
+            1797335521599438976,
+            1797335521599438976,
+            384
+          ],
+          "path": "hepta/hia_ndu_module_costs.py",
+          "sha256": "dc8a7bff063d5464ba7afc73b5f36e099f0165078dab9d75a38264e39801022e"
+        },
+        {
+          "bytes": 29402,
+          "git_blob": "41f5b752e883188ba6174835f976ea8ad0a32462",
+          "identity": [
+            2050,
+            37019975,
+            29402,
+            1797335521604438804,
+            1797335521604438804,
+            384
+          ],
+          "path": "hepta/hia_ndu_optimizer.py",
+          "sha256": "cff354df1dd9cca34cffd5a92775678562a7caa1c97e3b80b7f23aed60551576"
+        },
+        {
+          "bytes": 27424,
+          "git_blob": "a154235c8784fdaa2ec1aced652581ebfee94a42",
+          "identity": [
+            2050,
+            37019976,
+            27424,
+            1797335521610438599,
+            1797335521610438599,
+            384
+          ],
+          "path": "hepta/hia_ndu_persistent_ranker.py",
+          "sha256": "e7b5085df25af2c746a93748dfe794b739d76dcc738d3ff69a7bd1c12ea5504c"
+        },
+        {
+          "bytes": 12707,
+          "git_blob": "cac6243748e4b42322811069ccc86d62681400f3",
+          "identity": [
+            2050,
+            37019977,
+            12707,
+            1797335521616438393,
+            1797335521616438393,
+            384
+          ],
+          "path": "hepta/hia_ndu_policy.py",
+          "sha256": "3169839978df292b8972ec0d8b911b927b235599ba79610a6ca544ca0ed5a111"
+        },
+        {
+          "bytes": 13421,
+          "git_blob": "019940c1c071b3de7880cba7fcbed6b3082f5306",
+          "identity": [
+            2050,
+            37019978,
+            13421,
+            1797335521622438188,
+            1797335521622438188,
+            384
+          ],
+          "path": "hepta/hia_ndu_prepared_ranker.py",
+          "sha256": "e62f45d582013d23a78d60d441dad1f059330addf9412b7ed1439f33f9323b03"
+        },
+        {
+          "bytes": 11857,
+          "git_blob": "f4d43fd22e2d4ae95a31f5d4fc2e7d1dee5e0142",
+          "identity": [
+            2050,
+            37019979,
+            11857,
+            1797335521628437982,
+            1797335521628437982,
+            384
+          ],
+          "path": "hepta/hia_ndu_raw_model.py",
+          "sha256": "8702aa1489345b23780e0ace0d815b542a93aeb058216f6d1c6ff983e1993491"
+        },
+        {
+          "bytes": 8355,
+          "git_blob": "e678ae2b7dd89e7710bbb6e2dd1f1c5b943f1899",
+          "identity": [
+            2050,
+            37019980,
+            8355,
+            1797335521634437777,
+            1797335521634437777,
+            384
+          ],
+          "path": "hepta/hia_ndu_raw_session.py",
+          "sha256": "b83099b55ddf0e8fc158e3a5d92e6dc33b643a6f77656afb39075b523ff735a2"
+        },
+        {
+          "bytes": 8829,
+          "git_blob": "29157c5cc13ede427dbc942e6c35355721d6b91a",
+          "identity": [
+            2050,
+            37019982,
+            8829,
+            1797335521639437605,
+            1797335521639437605,
+            384
+          ],
+          "path": "hepta/hia_ndu_response.py",
+          "sha256": "3c1951bbedc53940727660c683ddd2bba4fe1c6b5ea164f5ee5eca17a8d8a948"
+        },
+        {
+          "bytes": 7110,
+          "git_blob": "fa0504ecf14c2eb6bd3230765216bcc939088f7a",
+          "identity": [
+            2050,
+            37019983,
+            7110,
+            1797335521645437400,
+            1797335521645437400,
+            384
+          ],
+          "path": "hepta/hia_ndu_scalar_selection.py",
+          "sha256": "280e287cde21fec7e49f38c07ada2f9f15a9b3c7fd8038432951abbf4b95f101"
+        },
+        {
+          "bytes": 17575,
+          "git_blob": "08ed19aaaf2ee8dddfe201478b694a41e8f3d602",
+          "identity": [
+            2050,
+            37019984,
+            17575,
+            1797335521650437228,
+            1797335521650437228,
+            384
+          ],
+          "path": "hepta/hia_ndu_session.py",
+          "sha256": "78bb0ce6d745a75dd8c6c14d671f21217cae0c6ecaaddeb43bf49189b5d7fba0"
+        },
+        {
+          "bytes": 24271,
+          "git_blob": "6f943819fad4621d7d4a6da474a26ffd8d0a1a11",
+          "identity": [
+            2050,
+            37019985,
+            24271,
+            1797335521656437023,
+            1797335521656437023,
+            384
+          ],
+          "path": "hepta/hia_ndu_stateful.py",
+          "sha256": "830b7dd13988d734f388d711ac25571693d073c2ec549d8f8ddea41b6949e107"
+        },
+        {
+          "bytes": 22703,
+          "git_blob": "9aaa74e9c915d1dd116b85f57b861411a0264dbb",
+          "identity": [
+            2050,
+            37019987,
+            22703,
+            1797335521662436817,
+            1797335521662436817,
+            384
+          ],
+          "path": "hepta/hia_ndu.py",
+          "sha256": "affa916479adc7d9c232a24b247f10d6c52fe03363fbba4e13711726eb5b961d"
+        },
+        {
+          "bytes": 7472,
+          "git_blob": "fff643e3c7e3ee15e3afe142c622ed5776775d0a",
+          "identity": [
+            2050,
+            37019992,
+            7472,
+            1797335535191973385,
+            1797335535191973385,
+            384
+          ],
+          "path": "hepta/hia_nominal_json_native.py",
+          "sha256": "0eb702f4278126a5c8ee0bfe2939378a92b87867a0dac4f8d0db1c8ce2b3808f"
+        },
+        {
+          "bytes": 20723,
+          "git_blob": "eb2d086258503e6e4e9b5aa16ccb059eebe1d4b3",
+          "identity": [
+            2050,
+            37019994,
+            20723,
+            1797335535196973214,
+            1797335535196973214,
+            384
+          ],
+          "path": "hepta/hia_opcodes.py",
+          "sha256": "05d09dad1057b9a929389ac80de1fddf533652e63160434ace41818c22f0289b"
+        },
+        {
+          "bytes": 12329,
+          "git_blob": "603a112c0366e9c3478104d998d08d27929b5fec",
+          "identity": [
+            2050,
+            37019995,
+            12329,
+            1797335535201973043,
+            1797335535201973043,
+            384
+          ],
+          "path": "hepta/hia_optimization_contract.py",
+          "sha256": "e1dba71f07784fbeeb1539189046d2320e23eeee4f21ce4212524adf1ed82cdc"
+        },
+        {
+          "bytes": 25804,
+          "git_blob": "7702e176559377f53e430f0af4aa5ec29e650d72",
+          "identity": [
+            2050,
+            37019997,
+            25804,
+            1797335535206972872,
+            1797335535206972872,
+            384
+          ],
+          "path": "hepta/hia_optimization.py",
+          "sha256": "6417034cf821addc0a873bdf7b0ea19c258a7e9d436e5081fc99981825878991"
+        },
+        {
+          "bytes": 307,
+          "git_blob": "61fbaf8d62c728cbc37459613ce19ed4fffce076",
+          "identity": [
+            2050,
+            37019998,
+            307,
+            1797335535211972700,
+            1797335535211972700,
+            384
+          ],
+          "path": "hepta/hia_oracle.py",
+          "sha256": "b0e75d3f80eafef54c98431e04ed449816368d9e1902267b26bfde3c0da900e3"
+        },
+        {
+          "bytes": 5545,
+          "git_blob": "cb54cd30d1f4996658b97ae333d4e3416018172f",
+          "identity": [
+            2050,
+            37019999,
+            5545,
+            1797335535217972495,
+            1797335535217972495,
+            384
+          ],
+          "path": "hepta/hia_paired_holdout.py",
+          "sha256": "ab330d1c80fb7b9828f68831e492fd9c113ec5e71b534d5a7e2a2d1587137f80"
+        },
+        {
+          "bytes": 8527,
+          "git_blob": "0d270c59bcf6f844dd8fe4e48f67ce8722362474",
+          "identity": [
+            2050,
+            37020001,
+            8527,
+            1797335535222972324,
+            1797335535222972324,
+            384
+          ],
+          "path": "hepta/hia_patch_impact.py",
+          "sha256": "b61710dc320c4b65206a2e6efed67ac525e900a782886be6c289e8acc681e3a1"
+        },
+        {
+          "bytes": 12492,
+          "git_blob": "6de45fe78b9a6dd548c5416a89a3e2c889b869a5",
+          "identity": [
+            2050,
+            37020002,
+            12492,
+            1797335535227972153,
+            1797335535227972153,
+            384
+          ],
+          "path": "hepta/hia_planning.py",
+          "sha256": "4eec407232fc664fe36612ea95ad42af74ef23f42205f6b02a0c81e1fbe80a0f"
+        },
+        {
+          "bytes": 4515,
+          "git_blob": "a0bc9a76f0a40b176c72c1ebac4c7f048ff75ed7",
+          "identity": [
+            2050,
+            37020003,
+            4515,
+            1797335535232971981,
+            1797335535232971981,
+            384
+          ],
+          "path": "hepta/hia_prepared.py",
+          "sha256": "bf0285705531f3950aaec6c2f31ac60fe13a354079a2218239676d7b619afe87"
+        },
+        {
+          "bytes": 569,
+          "git_blob": "3cf4acbc6e4c0a91b1e6d67a7c982b23e0d763c0",
+          "identity": [
+            2050,
+            37020004,
+            569,
+            1797335535238971776,
+            1797335535238971776,
+            384
+          ],
+          "path": "hepta/hia_producer_scope_state.py",
+          "sha256": "f942b2f4b37ab925e95c7bbf82ee93277dbee1ff56d303ad429438d5ec05c939"
+        },
+        {
+          "bytes": 38237,
+          "git_blob": "672ec975523655b231dc92efc588d10cfe2479fb",
+          "identity": [
+            2050,
+            37020008,
+            38237,
+            1797335535244971571,
+            1797335535244971571,
+            384
+          ],
+          "path": "hepta/hia_program_aarch64_direct.py",
+          "sha256": "dffc44acc26d74b460303c8a4ec59c68ac063245ee1c12ae2590d1d88455bfd4"
+        },
+        {
+          "bytes": 25585,
+          "git_blob": "1c20034ef3f54652ae48c93592aa5bde5d539686",
+          "identity": [
+            2050,
+            37020011,
+            25585,
+            1797335535249971399,
+            1797335535249971399,
+            384
+          ],
+          "path": "hepta/hia_program_aarch64.py",
+          "sha256": "acf68a7164514dddc559830d15b27ced165ffc82820dcfa75599ebd0a2094192"
+        },
+        {
+          "bytes": 68738,
+          "git_blob": "b06d009e403e77288a19eb929e6296bf68532db3",
+          "identity": [
+            2050,
+            37020012,
+            68738,
+            1797335535256971160,
+            1797335535256971160,
+            384
+          ],
+          "path": "hepta/hia_program_composite.py",
+          "sha256": "cc5ab4c8dc68214e8868aab30405820c3662572de63952dec5f1fd1aaf180951"
+        },
+        {
+          "bytes": 59581,
+          "git_blob": "3a86ba4757ca4af584671e90f686a20e00524370",
+          "identity": [
+            2050,
+            37020013,
+            59581,
+            1797335535263409976,
+            1797335535263409976,
+            384
+          ],
+          "path": "hepta/hia_program_llvm.py",
+          "sha256": "334776f8bf9623ffbb172393cda8a59d6950e66c9794f7c9d41d7f9bbd57667b"
+        },
+        {
+          "bytes": 52502,
+          "git_blob": "b5ffa3f9266cf5c8e6bfb8cf90050bf58a1dd973",
+          "identity": [
+            2050,
+            37020014,
+            52502,
+            1797335535269970714,
+            1797335535269970714,
+            384
+          ],
+          "path": "hepta/hia_program_native.py",
+          "sha256": "df9b5dd322ff0d4fa896704fcba042ced1fa4361d52fa335bf2411bab1b3a05b"
+        },
+        {
+          "bytes": 29957,
+          "git_blob": "dd24880949eef55aa7516ddafe9e023c09ec48d6",
+          "identity": [
+            2050,
+            37020015,
+            29957,
+            1797335535275970509,
+            1797335535275970509,
+            384
+          ],
+          "path": "hepta/hia_program_runtime.py",
+          "sha256": "ce39be78627f253447f1d4e4b3272ba6689c594c31b22e3be204b1fcfea2ca56"
+        },
+        {
+          "bytes": 24132,
+          "git_blob": "78dfc09c376c24a20588f4e0213210a092333d06",
+          "identity": [
+            2050,
+            37020016,
+            24132,
+            1797335535281970304,
+            1797335535281970304,
+            384
+          ],
+          "path": "hepta/hia_program_selfhost.py",
+          "sha256": "14ad50b32563e176fcf3c0a3663becb73fdd12fbcbfe25a01b85d517c9854340"
+        },
+        {
+          "bytes": 2704,
+          "git_blob": "9225668cc917645cc3b11f8306fbabf8812637b3",
+          "identity": [
+            2050,
+            37020017,
+            2704,
+            1797335535290969995,
+            1797335535290969995,
+            384
+          ],
+          "path": "hepta/hia_program_shape_native.py",
+          "sha256": "e69825796cea37b008f585d589f597cd40efa74e42ba4d8ea6dfecb8a1cffb0a"
+        },
+        {
+          "bytes": 23278,
+          "git_blob": "d4692ed9b46b593fa8180c6266717781b488cde5",
+          "identity": [
+            2050,
+            37020018,
+            23278,
+            1797335535298969722,
+            1797335535298969722,
+            384
+          ],
+          "path": "hepta/hia_program_tools.py",
+          "sha256": "2dbfacb494aad4db4d7da1361bc55e0bc1d45d4122cd9c644e5c63e69d479ca7"
+        },
+        {
+          "bytes": 46366,
+          "git_blob": "9c8005d31fd651a73da9a1e2d3eda63752efdbb2",
+          "identity": [
+            2050,
+            37020019,
+            46366,
+            1797335535304969516,
+            1797335535304969516,
+            384
+          ],
+          "path": "hepta/hia_program.py",
+          "sha256": "0def9c55955ed61ece92eaad9ef6f244e812c7b92f3e877227db7173f8045288"
+        },
+        {
+          "bytes": 32849,
+          "git_blob": "ff57487309b50a89f1ba25990949b5c9b605f153",
+          "identity": [
+            2050,
+            37020022,
+            32849,
+            1797335535311969276,
+            1797335535311969276,
+            384
+          ],
+          "path": "hepta/hia_proof_contract.py",
+          "sha256": "19430010551e7031491f328bd8fb6691276a54093589d3c4cc593fc38ca62d78"
+        },
+        {
+          "bytes": 11548,
+          "git_blob": "d69f900342a11224102175b8c55d3ca3299afdf5",
+          "identity": [
+            2050,
+            37020023,
+            11548,
+            1797335535316969105,
+            1797335535316969105,
+            384
+          ],
+          "path": "hepta/hia_queue_commit.py",
+          "sha256": "fa27649b45d9175b7176c3566d6b59f3bf10472795825f6cdd0d8c70e391f08d"
+        },
+        {
+          "bytes": 12993,
+          "git_blob": "f5e8d09cfb2ca66dc121083a89daf62d5499b7a3",
+          "identity": [
+            2050,
+            37020024,
+            12993,
+            1797335535322968900,
+            1797335535322968900,
+            384
+          ],
+          "path": "hepta/hia_reduction.py",
+          "sha256": "f91c44c6d810d344b23b9207436bc987fdd94dfae072eb409357d4df7e8318aa"
+        },
+        {
+          "bytes": 22340,
+          "git_blob": "2d75f26e80465ae7f3fb1b425893aa80a3d2724c",
+          "identity": [
+            2050,
+            37020025,
+            22340,
+            1797335535327968729,
+            1797335535327968729,
+            384
+          ],
+          "path": "hepta/hia_resource_module_native_v2.py",
+          "sha256": "fb1ce5e56592b031b3232b0264d7ef9f0d280de81513304accdf3a1058fd0768"
+        },
+        {
+          "bytes": 21601,
+          "git_blob": "6705969d8942652508e44d8a1ebb7c694050f808",
+          "identity": [
+            2050,
+            37020026,
+            21601,
+            1797335535333968523,
+            1797335535333968523,
+            384
+          ],
+          "path": "hepta/hia_resource_module_native.py",
+          "sha256": "b135ff21d7a53814c461e8d794037b2ef7f77c3683eecb379b75d41686d11902"
+        },
+        {
+          "bytes": 16524,
+          "git_blob": "26877fd589b6629c62a7c912963360f22dfbc5a6",
+          "identity": [
+            2050,
+            37020027,
+            16524,
+            1797335535338968352,
+            1797335535338968352,
+            384
+          ],
+          "path": "hepta/hia_resource_modules_v2.py",
+          "sha256": "74a760c00c13b27002eeda162c03f54231be952cd438fa3c31ae62da0a2aebeb"
+        },
+        {
+          "bytes": 25721,
+          "git_blob": "db11af8a52a14ce878847d9ca1b15ba53cc2ad80",
+          "identity": [
+            2050,
+            37020028,
+            25721,
+            1797335535344968146,
+            1797335535344968146,
+            384
+          ],
+          "path": "hepta/hia_resource_modules.py",
+          "sha256": "6b3cb2cb83289b47b5d99d7ef92bcafabc308cbb3f394c2ee69073b2f01da598"
+        },
+        {
+          "bytes": 33842,
+          "git_blob": "39c3e2b6c4464e7aef6d67eb0534b703465f449a",
+          "identity": [
+            2050,
+            37020029,
+            33842,
+            1797335535350967941,
+            1797335535350967941,
+            384
+          ],
+          "path": "hepta/hia_resource_workspace_agent.py",
+          "sha256": "65590db0c4b10c188a107f3bee27f71302e498132e08822c20b6ba60f0ac7239"
+        },
+        {
+          "bytes": 9918,
+          "git_blob": "f6ff5b8a0b0995dc87a8f05b9760bb3001ccdc25",
+          "identity": [
+            2050,
+            37020030,
+            9918,
+            1797335535355967770,
+            1797335535355967770,
+            384
+          ],
+          "path": "hepta/hia_resource_workspace_producer.py",
+          "sha256": "ebddcc6c9d544a7ca3acca18227ba8360f51e7b5fb3a97af2c7480d594882359"
+        },
+        {
+          "bytes": 8375,
+          "git_blob": "c3a834f9cd8f103e6c1daf37e640cb1f5223a379",
+          "identity": [
+            2050,
+            37019988,
+            8375,
+            1797335546747577796,
+            1797335546747577796,
+            384
+          ],
+          "path": "hepta/hia_result_cache.py",
+          "sha256": "2023525c1474f7c8f7f4c6b1fe95b13148ea63771c17a8e35fa40670d2bba65f"
+        },
+        {
+          "bytes": 3335,
+          "git_blob": "8b8e522a900bccf30d376d7771ea3fa078b3a536",
+          "identity": [
+            2050,
+            37019991,
+            3335,
+            1797335546752577625,
+            1797335546752577625,
+            384
+          ],
+          "path": "hepta/hia_retirement_effects.py",
+          "sha256": "d4de0f5f98949a510ee4550a7d28f8c6bdf9f15d5959eea6f161b951233ab9b9"
+        },
+        {
+          "bytes": 30474,
+          "git_blob": "c6d0248cdbd427b8e39b9c1e0d1a42733ca6d183",
+          "identity": [
+            2050,
+            37020034,
+            30474,
+            1797335546757577454,
+            1797335546757577454,
+            384
+          ],
+          "path": "hepta/hia_retirement_state_native.py",
+          "sha256": "312b6e5771218e276d7add681d2e8412ee1dfff200bf939cc7e49aefa43eb564"
+        },
+        {
+          "bytes": 9016,
+          "git_blob": "45feabc7c7b87a951da63f1eb1e70c9219cf4929",
+          "identity": [
+            2050,
+            37020035,
+            9016,
+            1797335546763577248,
+            1797335546763577248,
+            384
+          ],
+          "path": "hepta/hia_routes.py",
+          "sha256": "fd1377b08e7810eb8d6874d0a7d3c2a7da6d620c174bb291292968bc69daf8d8"
+        },
+        {
+          "bytes": 7293,
+          "git_blob": "72edd2d48863c3ef9663595acf1e22d7e33688f3",
+          "identity": [
+            2050,
+            37020036,
+            7293,
+            1797335546768577077,
+            1797335546768577077,
+            384
+          ],
+          "path": "hepta/hia_rust_byte_cleanup.py",
+          "sha256": "8475962d02380e040c383105b77021bc420181d2ac599818a58a76c05b797e98"
+        },
+        {
+          "bytes": 23449,
+          "git_blob": "d55477041f9cf704b892df553d2a4ba3214c8f3a",
+          "identity": [
+            2050,
+            37020037,
+            23449,
+            1797335546773576906,
+            1797335546773576906,
+            384
+          ],
+          "path": "hepta/hia_rust_byte_dag.py",
+          "sha256": "738164528fb198e2c7c03b6029ebd610d4f38fd759f7b48588bead8b8bc559da"
+        },
+        {
+          "bytes": 37286,
+          "git_blob": "a1471bd6d05209f2be0a253b8bb8f0eab73f987d",
+          "identity": [
+            2050,
+            37020038,
+            37286,
+            1797335546778576735,
+            1797335546778576735,
+            384
+          ],
+          "path": "hepta/hia_rust_crosscheck.py",
+          "sha256": "9125fe4136d9e4c3120f364e13e6a158661d8799a5107773e3a256f123c93884"
+        },
+        {
+          "bytes": 22267,
+          "git_blob": "d549e1bafdb976a60b8c43c74dc3918daea11f6f",
+          "identity": [
+            2050,
+            37020039,
+            22267,
+            1797335546784576530,
+            1797335546784576530,
+            384
+          ],
+          "path": "hepta/hia_safe_core_elf.py",
+          "sha256": "2f6ef7c6ade26d54d3d02ba1f35e450086a4c1ea81b60dbeb3f1f0b30a07cb6f"
+        },
+        {
+          "bytes": 12884,
+          "git_blob": "22f94fb7505b012036abc95cf5281b78469021af",
+          "identity": [
+            2050,
+            37020043,
+            12884,
+            1797335546789576358,
+            1797335546789576358,
+            384
+          ],
+          "path": "hepta/hia_safe_core_leaf_elf.py",
+          "sha256": "57e177e703756efbe72d02f197c74625d28ac50347e04e29b90a5a59226ea657"
+        },
+        {
+          "bytes": 8913,
+          "git_blob": "d7c4bb0226cd157a31f80e93e52604daf4974a00",
+          "identity": [
+            2050,
+            37020046,
+            8913,
+            1797335546795576153,
+            1797335546795576153,
+            384
+          ],
+          "path": "hepta/hia_safe_core_loaded.py",
+          "sha256": "6ff0698e19d3d77356dd2bc0ee285245473fcae1820986b1584c0266ae888fd7"
+        },
+        {
+          "bytes": 2271,
+          "git_blob": "9cf139c1f8d669dab60154067956c585226a34cc",
+          "identity": [
+            2050,
+            37020049,
+            2271,
+            1797335546800575982,
+            1797335546800575982,
+            384
+          ],
+          "path": "hepta/hia_safe_core_selfhost_elf.py",
+          "sha256": "77ee378ef0ae40c5e92c9dea59692625683eb34be9e40f23894069262822c0a9"
+        },
+        {
+          "bytes": 22046,
+          "git_blob": "2015937f9f504a6fb9d2dd3194fa27c199563f95",
+          "identity": [
+            2050,
+            37020052,
+            22046,
+            1797335546805575811,
+            1797335546805575811,
+            384
+          ],
+          "path": "hepta/hia_safe_core_x64.py",
+          "sha256": "765eb15c829524b96179f6cc52d55784aca97bde890214d4b5ba4485d2f50581"
+        },
+        {
+          "bytes": 40910,
+          "git_blob": "3ad65c053a8f2da45d6a1263d419306aeaa1045f",
+          "identity": [
+            2050,
+            37020053,
+            40910,
+            1797335546811575605,
+            1797335546811575605,
+            384
+          ],
+          "path": "hepta/hia_safe_core.py",
+          "sha256": "0bdb27695c612eed90743ace8b536b0eb832db928dd3a200ffd99d75fee72bbb"
+        },
+        {
+          "bytes": 12129,
+          "git_blob": "66d18f7644154c79f8f7b33bc927fa6c09f7db36",
+          "identity": [
+            2050,
+            37020054,
+            12129,
+            1797335546817575400,
+            1797335546817575400,
+            384
+          ],
+          "path": "hepta/hia_scalar_call_validation.py",
+          "sha256": "76265b09c7819e29b8e6e5ff3df3e26abdb2d04cf2fd06d27b64d88cc59d9f04"
+        },
+        {
+          "bytes": 4922,
+          "git_blob": "dd559325f8b0763dba4328325600d6c181c9a8ca",
+          "identity": [
+            2050,
+            37020055,
+            4922,
+            1797335546822575229,
+            1797335546822575229,
+            384
+          ],
+          "path": "hepta/hia_scalar_helper_module_frontend_native.py",
+          "sha256": "3693d597006e122c011aaf7d038b8b7be7255a771dcdd784a8a2102edd2e17f4"
+        },
+        {
+          "bytes": 2856,
+          "git_blob": "37af2312646452174edc563b70a7e74e6b389b36",
+          "identity": [
+            2050,
+            37020056,
+            2856,
+            1797335546828575024,
+            1797335546828575024,
+            384
+          ],
+          "path": "hepta/hia_scalar_helper_modules.py",
+          "sha256": "acf95905f787f2c8fd5cff69e67d6d6fe8a7e005dadfb12cbcefe9fdfbe29fb2"
+        },
+        {
+          "bytes": 1476,
+          "git_blob": "bbfda533a188dabd89dd85b76bfc4dc66a80b4f1",
+          "identity": [
+            2050,
+            37020057,
+            1476,
+            1797335546833574853,
+            1797335546833574853,
+            384
+          ],
+          "path": "hepta/hia_scalar_helper_native_frontend.py",
+          "sha256": "c07764dadef95a2bc6a5ef4fae25ddfba78d08ea576965fb84e78e5317f15750"
+        },
+        {
+          "bytes": 1548,
+          "git_blob": "9f3531bcd7e81f015cebf1790a9bf85a860fb2b5",
+          "identity": [
+            2050,
+            37020060,
+            1548,
+            1797335546838574681,
+            1797335546838574681,
+            384
+          ],
+          "path": "hepta/hia_scalar_helper_native_packet.py",
+          "sha256": "19fbbdfad52ce6669de20753f04ea4972de59352a5ef41a19d1826579f97d750"
+        },
+        {
+          "bytes": 10399,
+          "git_blob": "7cab827375d6e738e35a85c7bc1e5cf2a2ed9711",
+          "identity": [
+            2050,
+            37020063,
+            10399,
+            1797335546844574476,
+            1797335546844574476,
+            384
+          ],
+          "path": "hepta/hia_scalar_leaf_native_shared.py",
+          "sha256": "e2870c65129451ba5d228004a5f88a78ac727d8e90adcb2cfbd1ef35073879be"
+        },
+        {
+          "bytes": 14620,
+          "git_blob": "7c3219421cbecf01766740814b21abcd78976c67",
+          "identity": [
+            2050,
+            37020064,
+            14620,
+            1797335546849574305,
+            1797335546849574305,
+            384
+          ],
+          "path": "hepta/hia_scalar_leaf_native.py",
+          "sha256": "cddaa26a32fac3a81d554ec4208cba023445c0cc5463e077912ea6421087359d"
+        },
+        {
+          "bytes": 1439,
+          "git_blob": "f2fd227d47de750a483531be31d18d396bb53d75",
+          "identity": [
+            2050,
+            37020065,
+            1439,
+            1797335546854574134,
+            1797335546854574134,
+            384
+          ],
+          "path": "hepta/hia_scalar_leaf_protocol.py",
+          "sha256": "c87d5fb7ddb0eaab6f72d0f4bb52b1d3343610afac6bbe0f9a88fd8a798afbc1"
+        },
+        {
+          "bytes": 17459,
+          "git_blob": "0ab0e58910559ecc9bb42151ad9fab1a215af076",
+          "identity": [
+            2050,
+            37020066,
+            17459,
+            1797335546860573929,
+            1797335546860573929,
+            384
+          ],
+          "path": "hepta/hia_scalar_leaf.py",
+          "sha256": "c14331019d253dace845e3d4f072ecfb2e2611faf482a71efbfd4ce0d8a3659b"
+        },
+        {
+          "bytes": 31375,
+          "git_blob": "c9ab6be53c192484df55b18d94a627bf6fa333b6",
+          "identity": [
+            2050,
+            37020067,
+            31375,
+            1797335546866573723,
+            1797335546866573723,
+            384
+          ],
+          "path": "hepta/hia_scalar_lowering_check.py",
+          "sha256": "ce622a85751a8108babf2eda2286eb7ca5fb9ac3b3ebee06cd5552fea59e181b"
+        },
+        {
+          "bytes": 8764,
+          "git_blob": "1de90ac8619921dd6c5878824247b10bf61568c2",
+          "identity": [
+            2050,
+            37020077,
+            8764,
+            1797335546872573518,
+            1797335546872573518,
+            384
+          ],
+          "path": "hepta/hia_scalar_module_object_native.py",
+          "sha256": "f99dda3a5b4c0a9f62f5e8ff6a4db254a97a844f6b855c89afcad1a7e395d39a"
+        },
+        {
+          "bytes": 31346,
+          "git_blob": "54d85a6601ebdd50e5d16246674d8836360699a1",
+          "identity": [
+            2050,
+            37020080,
+            31346,
+            1797335546878573313,
+            1797335546878573313,
+            384
+          ],
+          "path": "hepta/hia_scalar_modules.py",
+          "sha256": "6ace9384a161c756bbaa6412964d4078ce6c7ce35bc5c69f5a70ce573bfc016b"
+        },
+        {
+          "bytes": 11147,
+          "git_blob": "a1e3088c22ead8cc3071f2426c183fefbb339c8d",
+          "identity": [
+            2050,
+            37020081,
+            11147,
+            1797335546883573141,
+            1797335546883573141,
+            384
+          ],
+          "path": "hepta/hia_scalar_proof_contract.py",
+          "sha256": "bfdd4258a4979b9db9173595acb6456b2afd120268619fd34fa720272f730ff0"
+        },
+        {
+          "bytes": 12171,
+          "git_blob": "83a7e07da35ec5be5f2729ee6e15dcb1f89b77e0",
+          "identity": [
+            2050,
+            37020082,
+            12171,
+            1797335546889572936,
+            1797335546889572936,
+            384
+          ],
+          "path": "hepta/hia_scalar_state.py",
+          "sha256": "f8951828b9d12b1e9fa658dd06bd7dac61d7b20d5bc5e44c4f66f3a8ca484beb"
+        },
+        {
+          "bytes": 18328,
+          "git_blob": "128f879f2d4c5b8369abc87042257bed9d2c9b4f",
+          "identity": [
+            2050,
+            37020083,
+            18328,
+            1797335546894572765,
+            1797335546894572765,
+            384
+          ],
+          "path": "hepta/hia_scalar_totality.py",
+          "sha256": "9a7d3523031d31101385c69d374ee3c533e730049047b2b9e09d2ccd8faa500f"
+        },
+        {
+          "bytes": 5652,
+          "git_blob": "28a7de9d1317a720f09e066427631b957bfdf16b",
+          "identity": [
+            2050,
+            37020084,
+            5652,
+            1797335546899572594,
+            1797335546899572594,
+            384
+          ],
+          "path": "hepta/hia_schema.py",
+          "sha256": "b6bd0864fbe2a90e8f2f705da1d81c8b1afae001d8608f54f8f1fca477cdf253"
+        },
+        {
+          "bytes": 10961,
+          "git_blob": "5911120706f20f6ee633aa86160a68a914dc3340",
+          "identity": [
+            2050,
+            37020086,
+            10961,
+            1797335546905572389,
+            1797335546905572389,
+            384
+          ],
+          "path": "hepta/hia_selfhost_leaf_proof.py",
+          "sha256": "249e2b80d8a2a37d2b8de27d46ef454d7b32008bef0ca332ec3f481626f1bf20"
+        },
+        {
+          "bytes": 10973,
+          "git_blob": "57a754b5cc66d284b0e400c31ed8be4d531a067f",
+          "identity": [
+            2050,
+            37020087,
+            10973,
+            1797335546910572217,
+            1797335546910572217,
+            384
+          ],
+          "path": "hepta/hia_selfhost_scalar_shared.py",
+          "sha256": "dfd02d1d4e0da82c7f5d908e6c1a3c9de93c3c15ff7fc9501a3970f51471ca21"
+        },
+        {
+          "bytes": 11021,
+          "git_blob": "66c16f71b5f149547ddd8ba0dfc0127954cbee22",
+          "identity": [
+            2050,
+            37020093,
+            11021,
+            1797335546915572046,
+            1797335546915572046,
+            384
+          ],
+          "path": "hepta/hia_selfhost_shared_proof.py",
+          "sha256": "26884c3c226efcf9872121d9626adbd9e113b0dadd7f1524664af020e84193f3"
+        },
+        {
+          "bytes": 2312,
+          "git_blob": "2ef1b301edd4ba5982ae0a914fa72e17f98acbba",
+          "identity": [
+            2050,
+            37020095,
+            2312,
+            1797335546921571841,
+            1797335546921571841,
+            384
+          ],
+          "path": "hepta/hia_sha256_native.py",
+          "sha256": "0f7fd574dfcc886e559c594eccb8f2aec163154a3c61080aabe9a93332a02013"
+        },
+        {
+          "bytes": 2729,
+          "git_blob": "40111768d25c54ef81c24ee49247dc681e5d6f23",
+          "identity": [
+            2050,
+            37020096,
+            2729,
+            1797335546926571670,
+            1797335546926571670,
+            384
+          ],
+          "path": "hepta/hia_sha256_stream_native.py",
+          "sha256": "95557ec0f9fb9d027290213d9b7e269a4feef7c2f5c8e90348e83db5b060b2ab"
+        },
+        {
+          "bytes": 23319,
+          "git_blob": "9e4e23db908cc9b5bca863c2e5193231bfb45ac0",
+          "identity": [
+            2050,
+            37020097,
+            23319,
+            1797335546931571499,
+            1797335546931571499,
+            384
+          ],
+          "path": "hepta/hia_slot_ledger_native.py",
+          "sha256": "9595b61a527521ed4b8577cb8b2f681655715b09bd6fd053f98e893de9b27922"
+        },
+        {
+          "bytes": 6736,
+          "git_blob": "6c4d005b35814607379a7393a95d7fb0fe776943",
+          "identity": [
+            2050,
+            37020099,
+            6736,
+            1797335546937571293,
+            1797335546937571293,
+            384
+          ],
+          "path": "hepta/hia_specialization.py",
+          "sha256": "3d87cd790dd41a8011c725de3cd0bb5e06be2492ba9aaa2a81c0d045ab704fbf"
+        },
+        {
+          "bytes": 44950,
+          "git_blob": "bfa3b5f463364b9ab7136d2c6f280ae23d37e37a",
+          "identity": [
+            2050,
+            37020101,
+            44950,
+            1797335546943571088,
+            1797335546943571088,
+            384
+          ],
+          "path": "hepta/hia_stateful.py",
+          "sha256": "e85ac7270b2edf9c3b998e62b01033aac7aab6d610b1395cdb2e25891e5f6b49"
+        },
+        {
+          "bytes": 22227,
+          "git_blob": "fdef7467a994748c77c3300a1aace1c3da1a07d1",
+          "identity": [
+            2050,
+            37020103,
+            22227,
+            1797335546949570883,
+            1797335546949570883,
+            384
+          ],
+          "path": "hepta/hia_static_budget.py",
+          "sha256": "c26ec6ba5badc4c8c4863dbbfab9cfbe99e8167c8b674f216763694f1995b1d5"
+        },
+        {
+          "bytes": 3869,
+          "git_blob": "d5a25ff84ad9873252c862c82fac9b41c31709bb",
+          "identity": [
+            2050,
+            37020105,
+            3869,
+            1797335546954570712,
+            1797335546954570712,
+            384
+          ],
+          "path": "hepta/hia_swap_opt.py",
+          "sha256": "136c3c5f79921c65256da5ae74e48177ca7579268cb7bbd02648b3bae806dce1"
+        },
+        {
+          "bytes": 5796,
+          "git_blob": "96ff51bbdba80911f9120dd0b0559ad48ca09309",
+          "identity": [
+            2050,
+            37020106,
+            5796,
+            1797335546959570540,
+            1797335546959570540,
+            384
+          ],
+          "path": "hepta/hia_task_helpers_native.py",
+          "sha256": "9dc0223190e45f08f93eb01c914eed3e73d2c4d2fb2a79f4efde1b19b72f9da7"
+        },
+        {
+          "bytes": 25421,
+          "git_blob": "2dfae4cfe055404ac8b7febe94210635c01f4265",
+          "identity": [
+            2050,
+            37020107,
+            25421,
+            1797335546965570335,
+            1797335546965570335,
+            384
+          ],
+          "path": "hepta/hia_translation_validation.py",
+          "sha256": "1b3bc18ad72609cf8f89ae9efe657e1e5f532d438120f8c5535e7cbb85619eeb"
+        },
+        {
+          "bytes": 27861,
+          "git_blob": "beac8f6c67700223de3d3cd6fa9daff6126a8ed9",
+          "identity": [
+            2050,
+            37020109,
+            27861,
+            1797335546971570130,
+            1797335546971570130,
+            384
+          ],
+          "path": "hepta/hia_typed_workspace_agent.py",
+          "sha256": "c3cdb28241e19e3e62dd29a944db36f6bdc73733c3780a1820d35ffe9cf5c126"
+        },
+        {
+          "bytes": 8685,
+          "git_blob": "01d85147500cba4ada9c4467a3ff42f65bab7ab4",
+          "identity": [
+            2050,
+            37020110,
+            8685,
+            1797335546977569924,
+            1797335546977569924,
+            384
+          ],
+          "path": "hepta/hia_typed_workspace_producer.py",
+          "sha256": "46965285e09d0f0e53b81dfa27cbfa580c7050fbe2564224c282b736badab05c"
+        },
+        {
+          "bytes": 22577,
+          "git_blob": "8b901f651e89ee1a36c1d8950d79dcfc7bbf21f3",
+          "identity": [
+            2050,
+            37020111,
+            22577,
+            1797335546982569753,
+            1797335546982569753,
+            384
+          ],
+          "path": "hepta/hia_v8_leaf_translation.py",
+          "sha256": "ead490407727e7ded9337ad05d77999d614609f371f714ce75db577aa732b85e"
+        },
+        {
+          "bytes": 7771,
+          "git_blob": "a6e1589b125f74f216f7f0a85ca16ee576f8e9e7",
+          "identity": [
+            2050,
+            37020112,
+            7771,
+            1797335546987569582,
+            1797335546987569582,
+            384
+          ],
+          "path": "hepta/hia_worker_bundle.py",
+          "sha256": "a32cee8164ac6b3cd9062fa6e637a37dcb3a34e11b0047015c3d6af3098384dc"
+        },
+        {
+          "bytes": 20176,
+          "git_blob": "92303baa85c55fc642de8b1aa272da65e645c614",
+          "identity": [
+            2050,
+            37020068,
+            20176,
+            1797335557426212411,
+            1797335557426212411,
+            384
+          ],
+          "path": "hepta/hia_worker_report_native.py",
+          "sha256": "c8539747922892195722f72f9b763eb1d9503b4fe80318eee33ee88a812ed597"
+        },
+        {
+          "bytes": 5101,
+          "git_blob": "507df66c11a85d8ebab1eca94caacf35c7ec9d12",
+          "identity": [
+            2050,
+            37020069,
+            5101,
+            1797335557432212206,
+            1797335557432212206,
+            384
+          ],
+          "path": "hepta/hia_worker_request_native.py",
+          "sha256": "38d65bea0fe1ea7d5694bbecb06276183afe987405dbfa40f43224e20e43e9b0"
+        },
+        {
+          "bytes": 17689,
+          "git_blob": "1f8080870923056cbfde4b703568a86576af1ee1",
+          "identity": [
+            2050,
+            37020113,
+            17689,
+            1797335557438212001,
+            1797335557438212001,
+            384
+          ],
+          "path": "hepta/hia_worker_scheduling_bundle.py",
+          "sha256": "112e10ed38deb987743103e5e6d2807df6a4db6b84009b0406fe9cd97890db3c"
+        },
+        {
+          "bytes": 29449,
+          "git_blob": "bb4cec3d2c55fb6b79d5c12bf02f1120b744bd63",
+          "identity": [
+            2050,
+            37020116,
+            29449,
+            1797335557444211795,
+            1797335557444211795,
+            384
+          ],
+          "path": "hepta/hia_x86_search.py",
+          "sha256": "32faf9913b91e54b41979f5a6eda8d9da7069f353d528e8d454602c2115e9ff6"
+        },
+        {
+          "bytes": 5583,
+          "git_blob": "539c1c045803e185e925f48d7e9f2b816ea1dccd",
+          "identity": [
+            2050,
+            37020118,
+            5583,
+            1797335557449211624,
+            1797335557449211624,
+            384
+          ],
+          "path": "hepta/native_mapping_identity.py",
+          "sha256": "e85114ea20081dc97ccca299e80a954c3c2165de63d22b776948a1c4001ff010"
+        },
+        {
+          "bytes": 3742,
+          "git_blob": "fd34a12008e783ee486819547b6fec6caf35bb75",
+          "identity": [
+            2050,
+            37020120,
+            3742,
+            1797335557454211453,
+            1797335557454211453,
+            384
+          ],
+          "path": "hepta/native_tool_identity.py",
+          "sha256": "0a67117d44d32154c0743a7111fd96170891386d0bd0164ae2955cc793846810"
+        },
+        {
+          "bytes": 6155,
+          "git_blob": "5231ee37ef4ca65a3175a1162178ea21b9503082",
+          "identity": [
+            2050,
+            37020122,
+            6155,
+            1797335557459211282,
+            1797335557459211282,
+            384
+          ],
+          "path": "hepta/object_structure.py",
+          "sha256": "4fb0b3d962e4b7f6ba508257bf605f4403d402e4f3d7e05cffa084b91651f5a8"
+        },
+        {
+          "bytes": 14652,
+          "git_blob": "9476bc3346cdc5e778a145f50c46c30190112780",
+          "identity": [
+            2050,
+            37020123,
+            14652,
+            1797335557465211077,
+            1797335557465211077,
+            384
+          ],
+          "path": "hepta/object_symbols.py",
+          "sha256": "aff81d724d08ed4a8c3189e3370f75e234daa010ec9e9855aedc1019d55a693f"
+        },
+        {
+          "bytes": 9497,
+          "git_blob": "e1ef2002eec821751472bd0135bb7026796ef3da",
+          "identity": [
+            2050,
+            37020124,
+            9497,
+            1797335557470210906,
+            1797335557470210906,
+            384
+          ],
+          "path": "hepta/windows_capture.py",
+          "sha256": "0daadfd048cdf08d31344cd2485e78ef3efaac4055850f0ea13501e813414baa"
+        },
+        {
+          "bytes": 426,
+          "git_blob": "ca913dcef0c60ef1b3d27447e25f732e4dcd517f",
+          "identity": [
+            2050,
+            37020126,
+            426,
+            1797335557475210735,
+            1797335557475210735,
+            384
+          ],
+          "path": "pyproject.toml",
+          "sha256": "97b48ef4d10f96bab48f1149d8f4093e4080c4bfb9cb361a9e4951bbbf54eb0e"
+        }
+      ],
+      "scope": "full 260 immutable emission-source export",
+      "source_commit": "799a9e0ec2a1417a772714e6559774639a91093d",
+      "source_tree": "7335339ab07b79a1bde5cc1792a08354a9d0702d"
+    },
+    "tools": {
+      "android-c-driver": {
+        "canonical_path": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang",
+        "gid": 1000,
+        "identity": [
+          2050,
+          11561704,
+          201,
+          1780480022449335040,
+          1780480022449463700,
+          509
+        ],
+        "nlink": 1,
+        "pin": {
+          "bytes": 201,
+          "git_blob": "3e33320d236abbfa5f2fde27dc5b837b3be61779",
+          "sha256": "c0e2e0373d192a8f9339e3148b2c56d41f60286ea5ff6ed3920c767be8090857"
+        },
+        "selected_path": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang",
+        "uid": 1000
+      },
+      "android-driver-engine": {
+        "canonical_path": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang-19",
+        "gid": 1000,
+        "identity": [
+          2050,
+          11561858,
+          135276024,
+          1780480027700526179,
+          1780480029964467666,
+          509
+        ],
+        "nlink": 1,
+        "pin": {
+          "bytes": 135276024,
+          "git_blob": "97c7de47543197673399e933d8f7bae4a85b6549",
+          "sha256": "6156dd4e5e466333197a00b8d20bca72c292186643b749dcaaa3aa9164afb1de"
+        },
+        "selected_path": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang",
+        "uid": 1000
+      },
+      "android-linker": {
+        "canonical_path": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/lld",
+        "gid": 1000,
+        "identity": [
+          2050,
+          11561818,
+          60914016,
+          1780480024907598360,
+          1780480024909598308,
+          509
+        ],
+        "nlink": 1,
+        "pin": {
+          "bytes": 60914016,
+          "git_blob": "58f0e2e71369051801719ca75f99414ae6b1454c",
+          "sha256": "0bb0398c038e4c8b5e01e61061f6d9349961fb495efb4cbf2552e36058acf0be"
+        },
+        "selected_path": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/ld.lld",
+        "uid": 1000
+      },
+      "android-object-inspector": {
+        "canonical_path": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readobj",
+        "gid": 1000,
+        "identity": [
+          2050,
+          11561865,
+          7256448,
+          1780480030565452132,
+          1780480030566528479,
+          509
+        ],
+        "nlink": 1,
+        "pin": {
+          "bytes": 7256448,
+          "git_blob": "b7245b62a2a586ab08848da00c532791bc913a09",
+          "sha256": "2a28d786027488ebd0e260efe59d15c5dedb939eacbae34a6a9065a3a2f6d054"
+        },
+        "selected_path": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf",
+        "uid": 1000
+      },
+      "ndk-file-crtbegin_dynamic.o": {
+        "canonical_path": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/28/crtbegin_dynamic.o",
+        "gid": 1000,
+        "identity": [
+          2050,
+          11556988,
+          3784,
+          1780480021404213267,
+          1780480021404213267,
+          436
+        ],
+        "nlink": 1,
+        "pin": {
+          "bytes": 3784,
+          "git_blob": "d19d7c2bab8a57c9d29dc6e425f7ee53a000c000",
+          "sha256": "657b0fb54296a3f97d5587d511203db23a730e14f5961244debe7ab06f3c9fd9"
+        },
+        "selected_path": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/lib/aarch64-linux-android/28/crtbegin_dynamic.o",
+        "uid": 1000
+      },
+      "ndk-file-crtend_android.o": {
+        "canonical_path": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/28/crtend_android.o",
+        "gid": 1000,
+        "identity": [
+          2050,
+          11556982,
+          840,
+          1780480021402100851,
+          1780480021402100851,
+          436
+        ],
+        "nlink": 1,
+        "pin": {
+          "bytes": 840,
+          "git_blob": "862a022fd222ac80c84b6124191adc1e162fc7cb",
+          "sha256": "60ac71634f21a7b2ba70e0c60deaaeee2058f4aa06b7000dc63677771a87c3b6"
+        },
+        "selected_path": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/lib/aarch64-linux-android/28/crtend_android.o",
+        "uid": 1000
+      },
+      "ndk-file-libc.so": {
+        "canonical_path": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/28/libc.so",
+        "gid": 1000,
+        "identity": [
+          2050,
+          11556983,
+          225936,
+          1780480021402688932,
+          1780480021403518747,
+          509
+        ],
+        "nlink": 1,
+        "pin": {
+          "bytes": 225936,
+          "git_blob": "7de14371d71c7579caf502f4492358d457a47585",
+          "sha256": "c23f16f1d4bef9913cfa328cd095708ac66386b9ab7852599caa7625ca829f80"
+        },
+        "selected_path": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/lib/aarch64-linux-android/28/libc.so",
+        "uid": 1000
+      },
+      "ndk-file-libclang_rt.builtins-aarch64-android.a": {
+        "canonical_path": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/19/lib/linux/libclang_rt.builtins-aarch64-android.a",
+        "gid": 1000,
+        "identity": [
+          2050,
+          11445495,
+          494764,
+          1780480017589787452,
+          1780480017589787452,
+          436
+        ],
+        "nlink": 1,
+        "pin": {
+          "bytes": 494764,
+          "git_blob": "fade037a86c0244579a5ebbfc8af25f302c12f90",
+          "sha256": "9c94855d5c2e6db3797dc4b45fc4122927bd508944ac8ca4f4519c68a58f2ab1"
+        },
+        "selected_path": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/lib/clang/19/lib/linux/libclang_rt.builtins-aarch64-android.a",
+        "uid": 1000
+      },
+      "ndk-file-libdl.so": {
+        "canonical_path": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/28/libdl.so",
+        "gid": 1000,
+        "identity": [
+          2050,
+          11556984,
+          12808,
+          1780480021403518747,
+          1780480021403726740,
+          509
+        ],
+        "nlink": 1,
+        "pin": {
+          "bytes": 12808,
+          "git_blob": "4cd88ef5ff3f8f4c9cfbd264acb15db378b9f20e",
+          "sha256": "7278f2b138d8904fa74add2c90dcbfa1e7850ef7dd17d2f0b6612f818237fa6e"
+        },
+        "selected_path": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/lib/aarch64-linux-android/28/libdl.so",
+        "uid": 1000
+      },
+      "ndk-file-libm.so": {
+        "canonical_path": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/28/libm.so",
+        "gid": 1000,
+        "identity": [
+          2050,
+          11556977,
+          53712,
+          1780480021400719145,
+          1780480021401178895,
+          509
+        ],
+        "nlink": 1,
+        "pin": {
+          "bytes": 53712,
+          "git_blob": "629f91ecb208d779305289204ecaa0d545de50fa",
+          "sha256": "7ab492d23464c6f14562891f27d344999f7a1d2a940d2b683ddbc1427c179d1c"
+        },
+        "selected_path": "/opt/android-sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/../sysroot/usr/lib/aarch64-linux-android/28/libm.so",
+        "uid": 1000
+      },
+      "ndk-version-document": {
+        "canonical_path": "/opt/android-sdk/ndk/28.2.13676358/source.properties",
+        "gid": 1000,
+        "identity": [
+          2050,
+          11446889,
+          108,
+          1780480032642817193,
+          1780480032642817193,
+          436
+        ],
+        "nlink": 1,
+        "pin": {
+          "bytes": 108,
+          "git_blob": "7a7852d338254ab514d8eca9a956a7d1e42a00b2",
+          "sha256": "c00aa236fdb205e9be9edd9e2169763e48aca52735efff4e16f34205d49783b5"
+        },
+        "selected_path": "/opt/android-sdk/ndk/28.2.13676358/source.properties",
+        "uid": 1000
+      },
+      "python": {
+        "canonical_path": "/usr/bin/python3.12",
+        "gid": 0,
+        "identity": [
+          2050,
+          36441177,
+          8025024,
+          1795630396000000000,
+          1796210518576809153,
+          493
+        ],
+        "nlink": 1,
+        "pin": {
+          "bytes": 8025024,
+          "git_blob": "a6fb98067b06d944e53c2402004b523fd56849a9",
+          "sha256": "6aadb2fdb67d93edade833a074619e6be6b060d25ef47b0cebb6f0aa952bd410"
+        },
+        "selected_path": "/usr/bin/python3.12",
+        "uid": 0
+      }
+    }
+  },
+  "ok": true,
+  "private_identity_scope": null,
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "role": "desktop",
+  "root": "/tmp/hia-android-cabi-799a-desktop-ochrntbz",
+  "schema": "hia.audit.android-data-preparation.v1",
+  "target_invocations": 0,
+  "worker": {
+    "bytes": 45603,
+    "git_blob": "1546cc29a1d0e3f7a40c5119f509fbdf2b9c9880",
+    "sha256": "b654398c80feb425d02d3303ba15d76a075089f1033358527019c89e1d636d74"
+  }
+}

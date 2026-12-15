@@ -1,0 +1,655 @@
+diff --git a/docs/CURRENT.md b/docs/CURRENT.md
+--- a/docs/CURRENT.md
++++ b/docs/CURRENT.md
+@@ -2,9 +2,9 @@
+ 
+ **HIA 已是有独立语法和语义的语言，有直接机器码后端，也有实际运行的限定自举链。整套Core自托管、无条件绝对安全、普遍快于Rust/C++、覆盖全部LAN设备，仍未成立。当前整体状态为OPEN。**
+ 
+-R55工作分支已发布[Hepta2eed1e50](https://github.com/TrillionniumFoundation/Hepta/commit/2eed1e50bf0659c698e9b0e0c48ed14e70aab5f1)与[Runtime58f0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b)。前者保留两份旧测试修复及实际正式生成的SUPPORT，自身原门仍待；后者只发布两轮官方生成得到的family合同，原44项Source控制全部通过。这些是工作分支源码，尚未据此合并main或迁移安装服务。
++R56固定工作分支为[Hepta 4e49ae94](https://github.com/TrillionniumFoundation/Hepta/commit/4e49ae94601dfc000218a929ac12c354da412134)与[Runtime 58f0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b)。Hepta已发布CI141实际生成的SUPPORT；其父af5cb只去掉一次重复来源检查，紧随其后的两次即时完整重验仍保留。Runtime产品代码不变，上一轮真实MCP载体[22394a1d](https://github.com/TrillionniumFoundation/hepta-runtime/commit/22394a1d4bdf3ac32e3f47680a59a5e589fc8803)仅更新58f0的一份工作流。它们没有据此合并main或迁移安装服务。[Hepta发布](audit/evidence/v38/r56-hepta4e49-generated-publication.json)、[配对发布](audit/evidence/v38/r56-current-pair-publication.json)
+ 
+-当前完整来源图为Hepta3,454文件／94,330,768 B、Runtime9,758文件／408,905,703 B。已逐项核对Git提交、树与文件身份，深入核读语言、后端、Core、自举、Agent/MCP、NDU、验证器、平台与实际CI。清单覆盖不等于每一行都已形式化证明，不编造全仓完成百分比。
++Hepta完整树为37eeaa22e95e9f102e22d9834288b02e57d21861，3,454文件／94,330,875 B；MCP载体22394的树为78b4cb7f2e9aa18d4b943b91992c39ec267441a8，9,758文件／408,905,692 B。完整Git叶身份已核，源码深读、实际测试、原件读取和数学证明仍分别记录，清单覆盖不等于每一行都已证明。[配对来源与边界](audit/evidence/v38/r56-current-pair-admission.json)
+ 
+ 入口：[详细审计](audit/HIA_ARCHITECTURE_DECISIONS_V38_ZH.md)、[职责矩阵](HIA_RESPONSIBILITY_MATRIX_A6095_ZH.md)、[Agent启动](HIA_AGENT_STARTUP_A6095_ZH.md)、[自托管边界](HIA_SELFHOST_FRONTIER_A6095_ZH.md)、[优化与性能](HIA_OPTIMIZATION_AND_PERFORMANCE_A6095_ZH.md)、[平台与设备](HIA_PLATFORM_MATRIX_A6095_ZH.md)、[证据索引](audit/evidence/v38/index.json)。
+ 
+@@ -12,81 +12,94 @@
+ 
+ | 问题 | 当前判断 | 决定性边界 |
+ |---|---|---|
+-| HIA 是否独立语言？ | 是。显式 `hia-asm.v1`、结构化 Core、类型、effects、ownership、CFG 等构成自己的语法与规则。 | 实现程序当前含 Python，不使输入语言变成 Python；JSON 只是表示。语言独立与编译器自托管分别验收。 |
+-| 是否直接翻译为机器码？ | 有。direct x86-64 路线自行选择和编码指令并写 ELF 对象，不经过 LLVM 或外部 assembler。 | 链接、装载、运行库、内核及硬件仍有职责。类型/ABI/寄存器/重定位的正确性义务仍存在。 |
+-| 能否用 HIA 写自身整套 Core？ | 已有多个 HIA 原生组件及有限编译器固定点；限定公开编译链已有Source及Native实测，完整Core仍未闭合。 | Python 输入桥、部分 composite/nominal 路线、默认 API、worker/service/SQLite 等不能从有限 B1=B2=B3 推成已退役。 |
+-| 是否需要 MCP/tools 让 Agent 学会？ | 需要稳定的可发现合同；仓库已实现 11 项 HIA MCP 工具。 | 先发现 schema、语法、示例、目标、限制，再形成候选及实际收据。新API与Agent/provider接线已形成源码；CI129 Source8通过，后继CI138再次超时；当前配对真实MCP和安装服务仍分别验收。 |
+-| 优化能否完全由上下文 AI 主导？ | 搜索与选择可以由 Agent 主导；后端仍须确定性实现所选程序和计划。 | ABI、编码、分配和独立检查不是可删除的“优化黑盒”。Agent 也不能用自己的声明替代验证。 |
+-| NDU 能否优化宏观行为？ | 可以把候选次序、验证深度、复用、测量与停止策略作为优化对象。 | 既有宏观控制测试支持控制逻辑，尚未证明真实 Agent 的完整成本或净收益。 |
+-| verifier 能否给绝对安全并全面超过 Rust？ | 不应作绝对承诺。可以证明明确前提下的具体功能、资源或机器性质。 | 现有模型、checker、宿主、FFI、loader、硬件与权限仍在可信基础内；比较须包括 Rust 的证明工具与同等假设。 |
+-| 现在是否全局优化并普遍快于 Rust/C++？ | 没有此证据。默认 direct 仍有栈槽路线；另有显式计划及有限变换和研究路线。 | 需要同算法、语义、检查、ABI、硬件和强优化基线的实测；直接机器码本身不保证更快。 |
+-| 一套代码是否覆盖 LAN 和手机？ | 五个公开 profile 提供不同范围的对象生成；源码交集内可以分别面向多目标构建。 | 同源码不等于同 binary，也不等于目标加载、执行、App API 或 GPU/NPU 可用。Mac/Android 当前公共 scalar 路线有限。 |
++| HIA 是否独立语言？ | 是。显式hia-asm.v1、结构化Core、类型、effects、ownership、CFG等构成自己的语法与规则。 | 实现程序当前含Python，不使输入语言变成Python；JSON只是表示。语言独立与编译器自托管分别验收。 |
++| 是否直接翻译为机器码？ | 有。direct x86-64路线自行选择和编码指令并写ELF对象，不经过LLVM或外部assembler。 | 链接、装载、运行库、内核及硬件仍有职责。类型、ABI、寄存器映射、编码及重定位义务仍存在。 |
++| 能否用HIA写自身整套Core？ | 已有多个HIA原生组件、有限编译器固定点及实际公开对象构建；完整Core仍未闭合。 | Python输入桥、composite/nominal路线、完整current compiler覆盖、默认API与worker/service/SQLite不能由有限B1=B2=B3推成已退役。 |
++| MCP/tools能否帮助Agent学习并使用？ | 可以。仓库实现11项工具，新complete-pipeline source-object接线已有代码及Source8实测。 | Agent先发现实际schema、语法、示例和限制。CI148部分MCP场景已完成但总作业取消；安装服务另验，日志摘要与Source控制不扩展执行权限。 |
++| 优化能否由上下文AI主导？ | 算法、数据布局、候选搜索与选择可以由Agent主导。 | 后端仍要确定性实现所选计划，独立检查ABI、编码、值位置及冲突。Agent自己的判断不能替代证据。 |
++| NDU能否优化宏观行为？ | 候选次序、复用、验证深度、测量与停止策略都可作为优化对象。 | 控制逻辑已存在，不等于真实Agent净收益已测得；模型、失败搜索、证明、构建和运行都要计入成本。 |
++| verifier能否给绝对安全并全面超过Rust？ | 不作绝对承诺。明确规格和假设下，可证明具体功能、资源或机器性质。 | checker、宿主、FFI、loader、内核与硬件仍是可信基础；公平比较应包括Rust及其证明工具，而非只比较语言名称。 |
++| 现在是否全局优化并普遍快于Rust/C++？ | 没有此证据。默认direct仍有栈槽路线，另有受检显式计划、有限变换与LLVM研究路线。 | 需要同算法、语义、检查、ABI、硬件与强优化基线。直接机器码、一次少检查或较小文件都不保证运行更快。 |
++| 一套代码是否覆盖LAN和手机？ | 支持域交集内的同一Core可分别构建不同ISA/ABI的对象。 | 同源码不等于同binary或同OS/API，也不等于Runtime、GPU/NPU已可用；逐设备加载与执行须有自己的原件。 |
+ 
+-源码与合同逐项定位见[职责矩阵](HIA_RESPONSIBILITY_MATRIX_A6095_ZH.md)及[优化源码核读](HIA_OPTIMIZATION_AND_PERFORMANCE_A6095_ZH.md)。
++实现和合同定位见[职责矩阵](HIA_RESPONSIBILITY_MATRIX_A6095_ZH.md)及[优化源码核读](HIA_OPTIMIZATION_AND_PERFORMANCE_A6095_ZH.md)。
+ 
+-## 二、这轮实际结果
++## 二、R56实际结果与正在运行的门
+ 
+-| 对象 | 已取得的实际结果 | 资格边界 |
++| 对象 | 实际结果 | 资格边界 |
+ |---|---|---|
+-| Agent完整pipeline Source8 | CI129原8方法全部通过、零skip；84.487秒，原120秒上限保持；10条正式生成命令均exit0 | 不是当前配对真实MCP或全Core自托管 |
+-| Hepta7e741 Formal | CI130四组7＋114＋21＋12，共154个唯一方法通过、零skip | 114项抽象定理、14寄存器定理/272VM等分别记录，不等于全机器安全 |
+-| Hepta e8b Native | CI131原67组1,646次PASS观察／1,523个唯一ID、零skip；公开Native1、cold11/11实际通过 | 大artifact只核日志元数据，不转授新014725全部门 |
+-| Hepta7e741 Source | CI134共1,042方法观察，1,038打印ok；808项聚合组2failures＋4errors，涉及4个方法 | 原失败保留，隔离的Source9与AgentSource8未到达 |
+-| Hepta014725修复 | 两路径／五hunks，新增9行、删除0行，全部原断言和生产代码保留 | 后继CI138的十条生成命令全部成功并发布2eed；Source8再超时，后继自身门待 |
+-| Runtime Source44 | 两轮官方结果相同，44/44、零skip；只有family变更，REA ledger不变 | live MCP为false，raw真实性未重验，qualified_tools为0 |
+-| Runtime Source2 | CI139已冻结1,531文件／62,170,939 B；随后外部工具复读合同HOLD，child未发起、0测试 | CI132原8,192文件上限失败保留；当前仍未取得2方法实际结果 |
++| CI140分页Source2 R3 | 原2个方法通过，零skip；20名字／15正文完整，253个loaded模块和1,531份工具文件接合 | 六份固定源码的mock-edge Source控制；不是Native、真实MCP或分页性能测量 |
++| CI141正式生成＋Agent Source8 | 十条命令exit0；两轮五产物及最终图一致；8/8、零skip；命令104.807741527秒，原120秒上限不变 | 发布同一实际最终图为4e49；该专项结果不替代另行CI143完整Source，也不宣布Native、MCP或安装已通过 |
++| CI142，7e741自己的Native | 67组、1,646次ok观察／1,523个唯一ID、零skip/failure/error；cold11/11、公开Native1通过 | 整个run仍因旧Source CI134失败；不能把Native job成功改成整个run成功或转授4e49 |
++| Runtime 58f0的已有派生与Source44 | 两轮family输出一致，44/44、零skip；REA ledger不变 | 原raw真实性未重验，qualified_tools仍0；不替代真实MCP |
++| CI143，4e49普通完整Source，载体dc38b13a | **PASS：17组、1,059个唯一ID，零重复／skip／failure／error** | 聚合808、公开Source9及Agent8均在原选择器内实际完成；不新增Formal/Native或MCP资格 |
++| CI144／CI145，Runtime22394的c703合同矩阵 | **两个模式各179个选中ID：178 PASS／1 FAIL，零选中skip** | 第一默认catalog SHA断言仍是旧预期值；修复已随85be发布，待新矩阵终态 |
++| CI146／CI147，同一Runtime的default合同矩阵 | **两个模式各193个选中ID：191 PASS／2 FAIL，零选中skip** | 另有retained-schema旧外层断言失败；85be显式检查新外层并保留全部旧嵌套断言，尚无复验结果 |
++| CI149，旧Runtime22394普通Rust | **2,885选中项：2,883 PASS／2 FAIL** | 20个binary、316.261秒；同两类陈旧测试断言，46个外部skip及后续未执行gate不计通过 |
++| CI148，4e49／Runtime22394真实MCP | **CANCELLED：第三个compiler-owned场景未完成** | 151个unittest全ok、前两份MCP摘要18／41项全真；不是全作业PASS，artifact正文未读 |
++| 新Runtime85be54b0后继 | 已实际发布，六项新门已观测QUEUED，尚无终态 | 两测试修复＋MCP总额度45→60分钟；原操作预算不变，不继承旧结果 |
+ 
+-CI129完整收齐68名字／34正文，Source8保持原测试及预算后已通过；旧CI122超时仍保留，observer采样不证明唯一热点或提速比例。[原日志](audit/evidence/v38/ci129-generation-source8-original.log.txt)、[Root](audit/evidence/v38/ci129-generation-source8-root-review.json)、[同行连接](audit/evidence/v38/ci127-129-root-peer-join.json)
++CI140保留原六份源码、两个ID、字节和时间上限。修复把外部工具的同FD完整读取与更严格的产品sealed-input读取分开，记录实际权限、硬链接和前后身份；它不是把外部工具变成不可变可信基。实际1,531文件／62,170,939 B、253个loaded模块及206个存在的cache均已接合，未知加载来源仍拒绝。CI132原8,192文件上限失败、CI139复读HOLD及其缺失的具体失败路径／属性都保留。[Root](audit/evidence/v38/r56-ci140-source2-r3-root-review.json)、[完整记录](audit/evidence/v38/r56-ci140-source2-r3-capsule.json)
+ 
+-CI134的两个fixture用object.__new__绕过构造器，漏设新complete_pipeline_source字段；另外两个方法仍按旧schema层级取compiler/resource分支。生产构造器已有该字段。014725仅补None、明确断言新外层并进入原else，包括resource末尾独立emit读取；所有原错误码、拒绝输入和断言保留。SUPPORT未手改；CI138实际生成只更新两个测试身份，已进入2eed。[原失败](audit/evidence/v38/ci134-7e741-source-root-review.json)、[修复](audit/evidence/v38/ci134-test-fixture-repair-root-review.json)
++CI141收齐68名字／34正文、3,828,449 B；unittest自身103.943秒，外层该命令104.807741527秒，两者不混称。SUPPORT仅更新bridge源码身份，catalog、schema、journal、coverage原字节保持。af5cb没有缓存来源结果，也没有删测试或延长预算；两次即时完整来源检查仍在，多个故障同时发生时的错误先后和瞬态观察窗口不声称完全等价。这个结果关闭本次专项门，不证明稳定时延、唯一超时根因或普遍提速。[Root](audit/evidence/v38/r56-ci141-generation-source8-root-review.json)、[完整记录](audit/evidence/v38/r56-ci141-generation-source8-capsule.json)、[修复独审](audit/evidence/v38/r56-source8-fresh-check-fix-peer-review.json)
+ 
+-7e741 Formal154与e8b Native的计数均从完整原日志独立核对。有限B1=B2=B3与公开Native1确实成立；大artifact正文未下载的边界保留。7e741自己的Native在本次封存时仍执行中。[Formal](audit/evidence/v38/ci130-7e741-formal-root-review.json)、[Native](audit/evidence/v38/ci131-e8b-native-root-review.json)
++CI143实际checkout为4e49／tree37ee，32个作业元数据步骤全部成功；28个配置步骤中26份实际run正文逐字接合原24份脚本与两份身份守卫。聚合808方法、公开Source9和Agent8全部完成；Agent8本次88.486秒，原120秒上限不变。89个生成组件、315项wire检查及语言清单输出分别记录，不加到1,059个unittest ID中。前后commit／tree／工作流及tracked diff均一致。该完整Source结果确实覆盖CI134四个修复方法所在的原门，不借用专项Source成功；仍不是新Native、Formal或真实MCP结果。[CI143 Root](audit/evidence/v38/r56-ci143-4e49-full-source-root-review.json)
+ 
+-Source44三分片合并为35名字、24正文、7,808,482 B。before来源图与d2bd全9,758叶相符；after只把family更新为实际632,979 B。官方普通mapping检查返回0，严格parity仍返回3；REA qualified仍0。58f0发布的是生成字节，没有人为改成功标记。[完整复核](audit/evidence/v38/source44-r55-root-review.json)、[发布](audit/evidence/v38/source44-generated-publication.json)
++CI142实际checkout是7e741；首份reservation使用了未经核实的fallback身份，该字段无效，原件与显式更正共同保留。95个job步骤成功，原工作流87个脚本逐项接合。1,646是Native作业内测试观察数，包含Source及控制类，不能解释为1,646次独立机器执行。公开Native1确实经过同源cold、原builder、完整manifest和新API，核对象、符号、收据与完整capture；生成对象未执行，machine_semantics_proved、Agent_MCP_integrated、installed_worker_qualified均为false。两个artifact只读到上传日志元数据，没有取得其正文或重新验证大包内的冷报告、镜像和对象。[Root](audit/evidence/v38/r56-ci142-7e741-native-root-review.json)、[独审](audit/evidence/v38/r56-ci142-7e741-native-peer-review.json)、[身份更正](audit/evidence/v38/r56-ci142-reservation-correction.json)
+ 
+-Source2原6份完整正文和14项缺件均保留，具体超额子树未知。新冻结选择固定工具module origin和缓存、完整实际package目录、metadata与启动文件；独立child前后继续拒绝未知加载来源，不允许测试后扩充清单，原2IDs及所有cap不变，已通过Source44不重跑。[原失败](audit/evidence/v38/ci132-page64-source2-root-review.json)
++CI144／CI145属于Runtime22394的独立HIA contract矩阵run49598217798。c703-native-v1的all与no-default两个模式各实际选中179个唯一ID（两者为同一组ID），各178 PASS、1 FAIL、零选中skip；2,738／2,681是nextest筛选排除，不能记为已选中测试跳过。唯一失败均为`hia_build_contract_exact_catalog_and_descriptions_are_fixed_at_build_time`，停在第719行的第一个默认catalog SHA断言。该方法无论选中哪个profile，都会同时核两份catalog；实际默认catalog SHA为270ff722…c371f846，测试仍固定旧597fcaee…3e34b83，C703的5fa3f5dd…9913ca68保持正确。[CI144原流](audit/evidence/v38/r56-ci144-c703-all-original.log)、[CI145原流](audit/evidence/v38/r56-ci145-c703-no-default-original.log)、[Root复核](audit/evidence/v38/r56-ci144-145-catalog-pin-root-review.json)
+ 
+-CI138当前Source8再次于120.051秒超时：前五方法完成，第六已进入，最后两项未进入；67名字／35正文完整收齐，缺source-after-tests但source-final完整。十条生成命令、两轮五产物及最终完整来源图相同，只有SUPPORT两项测试哈希变化，1,214项来源逐一接合。发布生成字节不宣布Source8通过。CI129的通过保留为其来源结果。[CI138](audit/evidence/v38/ci138-generation-source8-root-review.json)
++随后取得的CI146／CI147分别为同一run的default/no-default与default/all：各193个选中唯一ID、191 PASS／2 FAIL、零选中skip；摘要分别21.971／22.821秒。除同一哈希断言外，default-only方法`hia_retained_ecba_old_schema_remains_the_exact_nested_default_branch`在第319行期待compiler_owned_source_profile，但实际外层已是complete_pipeline_source_profile。全四项共744次观察、738 PASS／6 FAIL，跨模式只有193个唯一ID；失败复述行不重复计数。这个新失败必须单独保留，不能以单行哈希修复宣布矩阵已关闭。[CI146原流](audit/evidence/v38/r56-ci146-default-no-default-original.log)、[CI147原流](audit/evidence/v38/r56-ci147-default-all-original.log)、[四项独立复核](audit/evidence/v38/r56-ci144-147-contract-matrix-addendum.json)、[default矩阵Root核对](audit/evidence/v38/r56-ci146-147-default-root-review.json)
+ 
+-Source2 R2已实际把冻结收窄到1,531文件／62,170,939 B，在4.483秒完成；随后工具复读使用要求有界、普通文件、单链接且禁止组／其他用户写入的sealed-input读取合同而HOLD，child仍未启动。具体被拒文件的属性没有在原失败中保留，正在核查工具观察与产品密封输入的不同职责，不改共享系统文件权限。[CI139](audit/evidence/v38/ci139-page64-tool-contract-root-review.json)
++新后继在原单行哈希修复上补入retained测试的明确新外层：先要求allOf恰好一项及complete_pipeline_source_profile条件，再沿else执行原compiler、resource与ECBA完整相等断言。全部11项inputSchema、按这三层明确条件取得的旧outputSchema，均由完整catalog独立比较一致；生产代码、catalog和旧拒绝控制不变。两个测试路径未进入已读family／REA来源登记，本片没有额外派生更新义务。原单行稿在未发布时被替代；两文件合并修复已完成静态审阅，仍须正式矩阵验证。[原单行稿](audit/evidence/v38/r56-runtime-catalog-test-pin-fix-bundle.json)、[最终三路径候选](audit/evidence/v38/r56-runtime-three-loop-closure-bundle.json)、[最终独审](audit/evidence/v38/r56-runtime-three-loop-closure-peer-review.json)
+ 
+-## 三、真实MCP、NDU与性能
++旧Runtime22394的普通Rust作业随后在CI149失败：首个all-features组于20个binary选中2,885项，2,883 PASS／2 FAIL，316.261秒；仍是同一默认SHA与retained外层断言，没有新增失败类型。另有46项runner报告的skip位于该2,885项之外，后续依赖步骤未执行，不能记为普通CI通过。新85be的普通Rust、四项合同矩阵与MCP共六个job已观测为QUEUED，尚无任何新终态。[CI149 Root原件复核](audit/evidence/v38/r56-ci149-old-runtime-rust-root-review.json)、[85be初始排队状态](audit/evidence/v38/r56-runtime85be-initial-queued-status.json)
+ 
+-完整pipeline source-object profile的API、Agent和Rust provider已实现，11工具及调用输入保持。管理员固定profile、source root、manifest及SHA、cold报告及SHA；当前范围是生成未执行对象。Agent先读实际schema、语法、示例和拒绝反馈即可在上下文中学习，不要求模型预训练掌握HIA。当前配对真实MCP与安装服务迁移仍待。
++CI148是独立MCP run49598217749／job152733948080的真实终态：原45分钟总额度耗尽时取消，停在第三个compiler-owned场景，没有该场景完成报告。此前151个唯一unittest ID全部ok；Typed Agent三项98.565秒、Resource Agent三项108.177秒。两份完整MCP stdout摘要分别18／41项全真，第一份包含新complete-pipeline对象／原件接合、执行与机器证明拒绝、三owner重启重放；cold11／language1,242分列，不加到151个测试数。日志支持已完成部分，不支持全MCP作业PASS；176,918,768 B artifact正文未下载，不能声称全部对象、收据和镜像已独立重读。[CI148原流](audit/evidence/v38/r56-ci148-mcp-cancelled-original.log)、[Root复核](audit/evidence/v38/r56-ci148-mcp-cancelled-root-review.json)
+ 
+-旧CI123曾通过cold11/11、language1,242项和默认／Typed／Resource的有限MCP报告，固定f0场景最终取消，不能转授当前配对。407次完整read合计1,088.327秒是原件传输成本，不是机器码速度。当前16→64KiB分页保持完整捕获上限；尚无实际4倍提速结论。旧adc的CI128 Rust两组2,879／2,834次PASS、46／34skip，合计5,713次观察、2,881个唯一ID；Python952次观察含1skip，不能记成952唯一方法。[CI128](audit/evidence/v38/ci128-adc-rust-root-review.json)
++三路径后继[Runtime85be54b0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/85be54b00fbe151c7bae272e3cd63dda5ca372c2)已发布在独立分支，唯一父22394，tree db32af99df1eacc42f024395ee3a3e954136ddd1、9,758叶全部核对。它包含两份测试修正，以及MCP工作流两行说明和总作业额度45→60分钟；原脚本、cold180秒、两worker及所有操作／证明／capture预算逐字保持。原前两段MCP组时间戳约为644.423／866.387秒，第三段开始约379.322秒后遇到总作业取消；这不是第三段完整耗时或死锁证据。新额度是明确的作业安排变化，不是编译提速或成功保证。新分支不取消旧Rust运行，也未重复手动dispatch；当前只确认发布，新的Rust、四项矩阵与MCP终态仍待。[准入](audit/evidence/v38/r56-runtime-three-loop-closure-admission.json)、[发布](audit/evidence/v38/r56-runtime-three-loop-closure-publication.json)
+ 
+-Agent可提出算法、数据布局、融合、专门化和机器计划；NDU可优化候选次序、复用、验证深度、测量与停止策略。确定性ABI、编码和独立checker仍需执行。总收益须包含模型、失败搜索、证明、构建、测量与运行成本。默认direct x64存在栈槽路线和受限显式计划，没有全程序最优或普遍快于强Rust/C++基线的证据。
++早期QUEUED／RUNNING回执保留当时记录，随后CI143成功、CI144–147矩阵失败及CI148取消分别写入；三个run不互相代签。
+ 
+-## 四、同一Core的真实设备进度
++### R55及更早失败继续保留
+ 
+-| 设备 | 本轮已取得证据 | 尚缺 |
+-|---|---|---|
+-| desktop Linux x64 | 固定799a生成1,024B ELF；C链接与8输入调用通过；247B HIA文本与两处重定位接合到16,344B PIE | 全输入、当前工作分支及完整服务迁移 |
+-| Mac ARM64 | 同一来源524B Mach-O由C调用；一次链接＋一次8输入运行成功；144B输出与独立oracle一致 | 当前新分支、全部Core、App/GPU与全输入 |
+-| Android ARM64 | 同一来源864B ELF已生成；主机NDK11文件、ADB、唯一USB身份和设备资源已只读观察 | Android链接、装载和ABI执行，JNI/App/NPU另验 |
+-| AI MAX／pocket4 | CPU/OS及部分加速器节点已观测 | 当前HIA逐设备运行与安装；节点不等于NPU后端 |
+-| ROG | 固定硬件读取曾失败 | 可达性、OS/ISA及执行资格 |
++CI138的Source8于120.050728秒超时：前五方法ok，第六进入未完，最后两项未进入；缺source-after-tests但source-final完整。十条生成命令成功，只发布实际SUPPORT为2eed，没有把该轮Source改记通过。CI139在工具复读合同处HOLD、child未发起、0测试。R56后继的成功不消除这两次原结果。[CI138](audit/evidence/v38/ci138-generation-source8-root-review.json)、[CI139](audit/evidence/v38/ci139-page64-tool-contract-root-review.json)
+ 
+-Mac完整收齐52名字／41正文及原私有传输响应；33,736B PIE前后相同，172B HIA指令完整位于最终文件，8次C main的BL均到calculate。四份快照、五个已加载模块及工具身份接合。61.843秒case含约59秒编排，桌面15.849秒也含链接与读回，均不作为函数性能。签名结构和文件映射标志不等于签名密码学验证或实测运行时页权限。[Mac原件](audit/evidence/v38/lan-mac-c-r2-capsule.json)、[Root](audit/evidence/v38/lan-mac-c-r2-root-review.json)
++CI134涉及四个旧fixture/schema方法：两个绕过构造器的fixture漏设complete_pipeline_source，另两个仍按旧schema层级检查。014725只补None并显式检查新外层、进入原else；全部拒绝断言和生产guard保留。该修复已在当前来源链中，CI143已实际通过完整Source原门；这不改写CI134原失败。7e741的Formal154、e8b Native CI131和7e741 Native CI142各自成立，不消除CI134。[原失败](audit/evidence/v38/ci134-7e741-source-root-review.json)、[修复](audit/evidence/v38/ci134-test-fixture-repair-root-review.json)
+ 
+-Android新的一次只读匹配观察确认唯一已授权USB设备仍为XT2551-3／Android16／API36／arm64-v8a／SM8750，页大小4096，shell UID2000；五个Bionic/linker/toybox文件前后身份一致，/data/local/tmp所在挂载未见noexec。它是新的身份观测，不称作恢复旧serial；公开投影不含serial，完整私有原件另保留。当前0编译、0链接、0目标运行、0安装。[只读完整投影](audit/evidence/v38/android-new-identity-resources-capsule.json)
++## 三、Agent、NDU与性能的实际下一步
+ 
+-五个公开CPU build profiles是输入域和目标对象格式选择；在共同支持域内同一Core可分别构建各ISA/ABI。源码相同不等于binary相同，更不等于OS API、Windows PE/COFF＋Win64、JNI/App或GPU/NPU自动可用。
++完整pipeline source-object profile要求管理员固定profile、source root、manifest及SHA、cold报告及SHA；Agent不能借请求中的路径选择编译器或扩大权限。11工具输入不变，当前真实MCP门检查发现、context、candidate、Core验证、emit、完整readback和重启重放。编译过程可运行获准的固定原生编译器；生成对象仍不获执行、evaluate、adopt或rollback权限。现有安装服务的只读发现不能替代这次源码的安装收据。[配对合同](audit/evidence/v38/r56-current-pair-admission.json)、[Agent指南](HIA_AGENT_STARTUP_A6095_ZH.md)
+ 
+-## 五、下一步工作与完成边界
++旧CI123默认／Typed／Resource的有限成功及后续取消保留；407次完整read合计1,088.327秒属于原件传输成本。CI140证明64KiB分页的两个控制通过，不证明比16KiB快四倍。旧adc CI128两组Rust的2,879／2,834次PASS、46／34skip，以及Python952次观察含1skip，仍只属于该来源。[CI128](audit/evidence/v38/ci128-adc-rust-root-review.json)
+ 
+-全Core还需composite/nominal lowering、完整current compiler覆盖、默认公开payload链与worker/service/持久化边界。有限固定点不证明这些职责已退出。Verifier可在明确假设下证明比普通未验证Rust更强的具体功能或资源性质；规格、checker、后端refinement、FFI、loader、内核和硬件仍构成边界，比较应包含Rust＋Verus等工具。
++高性能与强安全可以共同推进：Agent提出算法、数据布局、融合、专门化及受检机器计划；确定性后端完成映射，独立checker拒绝不满足合同的候选；在正确性成立后才按完整成本决定采纳。默认栈槽、编译保管与证明成本、最终程序运行成本须分开测量。对同语义强Rust/C++基线，既报告收益，也报告无收益或失败，不能把一次Source通过当机器码性能结论。
+ 
+-| 顺序 | 下一交付与关闭条件 |
++## 四、同一Core的设备进度
++
++| 设备／层次 | 已有证据 | R56边界与下一步 |
++|---|---|---|
++| desktop Linux x64 | 固定799a的1,024B对象经C链接和8输入调用通过；247B HIA文本与两处重定位接到16,344B PIE | 有限整数ABI，不覆盖当前分支全输入、全Core或服务迁移 |
++| Mac ARM64 | 同源524B对象经一次链接和一次8输入调用；144B输出与oracle一致 | 独审闭合52名字／41正文及原传输；33,736B PIE稳定、172B HIA文本接合；不扩大为全输入、当前分支或GPU资格 |
++| Android ARM64 | 同源864B对象与既有设备身份观察保留；本轮desktop准备的260源／12工具核验通过 | ai395的R1／R2准备均在写控制文件时报errno122；未开始case时钟、链接、ADB或目标，没有Android运行PASS |
++| AI MAX／pocket4／ROG | 前两者有固定CPU/OS及部分节点观察；ROG固定读取失败 | 不猜部署成功；分别需要可达性、安装与实际设备结果 |
++| GPU／NPU／App API | 外部平台有独立驱动和运行库要求 | CPU对象、节点或手机型号不证明HIA已有对应后端；JNI、Windows ABI、加速器另验 |
++
++Android R1在原临时目录、R2改用另一tmpfs后，都在ai395的数据准备写入android_case.py时报errno122（EDQUOT）。两次desktop准备成功，均未进入120秒case时钟、链接、ADB或目标；它们是明确的准备失败，不是ABI失败或UNKNOWN。R1／R2私有wire分别为1,303,940／1,320,978 B；本版所据Root回执记录本地保存，耐久归档须另接后继回执，不推定完成。空闲总量和W_OK不能证明每UID配额充足。R3实际第一次desktop状态观察遇到SSH255，随后只恢复同一个原job，取得outer0、完整420 B stdout及124,408 B准备结果；Root已接合全部260源。控制器没有恢复派发后续阶段，仍为HOLD：relay、120秒case时钟、链接、ADB与目标均未开始。恢复成功的准备结果不改写R1／R2，也不构成Android执行资格。[R3实际Root复核](audit/evidence/v38/r56-android-r3-actual-root-review.json)[R1 Root](audit/evidence/v38/r56-android-r1-preparation-root-review.json)、[R2 Root](audit/evidence/v38/r56-android-r2-preparation-root-review.json)、[desktop准备](audit/evidence/v38/r56-android-r1-desktop-preparation.json)
++
++既有ARM对象checker可检查所支持的ET_REL。固定799a原公开CLI／261份源／五个SMT义务的载体已静态审阅，保持同一15,000 ms owner总期限，solver尚未执行；实际依赖READY身份仍需绑定。现有linked validator只接受受限静态ET_EXEC，拒绝动态解释器、导入和相关元数据；Android拟用的ET_DYN／PIE不在其域内。不能跳过拒绝或仅比对172B文本就宣称完整链接证明。[对象证明载体边界](audit/evidence/v38/r56-arm64-object-proof-controller-peer.json)Mac有限C ABI原件已独审；签名结构、文件段标志不等于签名密码学验证或实测页权限。Mac61.843秒和desktop15.849秒均含编排／链接／读回，不是函数benchmark。[Mac独审](audit/evidence/v38/r56-mac-r2-peer-review.json)、[平台矩阵](HIA_PLATFORM_MATRIX_A6095_ZH.md)
++
++## 五、后续关闭条件
++
++| 顺序 | 下一交付与准确关闭条件 |
+ |---|---|
+-| 1. 当前来源验证 | 014725的正式生成已发布2eed；审阅并验证Source8重复检查最小修复，再运行最终源码的原Source/Formal/Native。修复Source2外部工具观察合同，保留原2IDs、全部预算及历史失败。 |
+-| 2. 同源Agent接入 | 固定正式生成后的Hepta与Runtime58f0，实际stdio MCP完成discover/context/candidate/verify/emit/readback/replay，绑定source、cold、manifest和完整产物；安装服务另验。 |
+-| 3. 全Core自托管 | 用HIA补齐composite/nominal lowering、完整current compiler覆盖与公共payload链；冷固定点、独立验证、真实产品调用分别验收，宿主OS职责明示。 |
+-| 4. 证明到机器 | 将Core性质与lowering、对象、链接后机器字节连接；列出checker、FFI、内核和硬件假设，与Rust＋证明工具在同等前提下比较。 |
+-| 5. Agent/NDU与性能 | 采用同算法、语义、检查、ABI、硬件及强优化Rust/C++基线；计入模型推理、失败搜索、证明、构建、测量和运行总成本，报告无收益例。 |
+-| 6. LAN与手机 | 对共同支持域源码分别构建各ISA/ABI，再逐设备取得链接、装载、权限、ABI调用和Runtime安装证据；CPU、App API、GPU/NPU分别验收。 |
++| 1. 当前来源普通门 | 4e49完整Source的CI143已通过；Runtime修复catalog测试固定pin与retained分支预期，保留CI144–147原失败及全部旧合同断言，再由正式矩阵验收。CI148取消保留，由85be另取矩阵与MCP真实结果；当前Native／Formal按自身来源验收，原操作预算保持。 |
++| 2. Agent真实交付 | 完成85be的第三场景及全作业，将CI148已有日志摘要与实际对象／收据接合；再按同一安装身份核发现、拒绝、回读与重放。部署迁移另验，compile-only对象不获得执行或采纳权限。 |
++| 3. 完整Core自托管 | 在明确域中补齐composite/nominal lowering、完整current compiler覆盖与公共payload链；把有限固定点、编译器语义、宿主服务和默认入口分别验收。 |
++| 4. 从性质到机器 | 保留既有selected x86 Core／certificate／Lean／SMT／实际字节接合；对更广域和ARM动态链接单列缺口与可信基础，不把已有固定实例算作通用证明。 |
++| 5. 可核性能收益 | 固定算法、整数语义、检查、ABI、硬件和强优化基线；计入模型、失败搜索、验证、构建、测量及运行全部成本，报告无收益例。 |
++| 6. LAN与手机 | 先关闭Android准备失败，再按同Core／各ISA/ABI取得真实链接、装载与有限调用证据；当前源码安装、App API、GPU/NPU分别验收。 |
+ 
+-最近读取main为Hepta9821f0f6与Runtime7a32775a；相对共同祖先，前者40路径均为文档／证据，后者两路径为历史工作流pin与说明。别的源码上的cold和Agent收据不转授当前分支。[main差异](audit/evidence/v38/r55-live-main-review.json)
++main另行静态审阅先核Hepta8b635141，随后实际读取已到[Hepta de567cf3](https://github.com/TrillionniumFoundation/Hepta/commit/de567cf3f21b6f80865ee087923d3c24c76a362c)；[Runtime ba5360fc](https://github.com/TrillionniumFoundation/hepta-runtime/commit/ba5360fc033b82541e4d291b244910eedd581dc0)保持。新PR1313的named-binding期待旧exporter后缀和恰好四个mapping字段，4e49输出则已有certificate尾部与ssa_certificate字段；即使路径无冲突，直接合入也会拒绝，新增profile的来源闭包也须补齐。正确下一步是保留两侧真实数据和旧证明边界、显式接合接口并验收；不能删除证书扩展、任意忽略尾部或把main声明转签为当前结果。两仓仍未合并，[独审](audit/evidence/v38/r56-main-freshness-static-review.json)不授予新的Lean、Source、Native、MCP或设备资格。
+ 
+-原失败、取消、UNKNOWN、未读artifact及缺件继续保留。当前不声称全部blocker闭合，也不声称已完成40小时连续运行。后续按准确源码与原始终态更新。
++原失败、取消、UNKNOWN、未读artifact与缺件继续保留。这里没有承诺所有blocker已闭合，也没有声称40小时连续运行完成；下一结论由准确源码与实际原终态决定。
+diff --git a/docs/HIA_PLATFORM_MATRIX_A6095_ZH.md b/docs/HIA_PLATFORM_MATRIX_A6095_ZH.md
+--- a/docs/HIA_PLATFORM_MATRIX_A6095_ZH.md
++++ b/docs/HIA_PLATFORM_MATRIX_A6095_ZH.md
+@@ -1,11 +1,19 @@
+ # 平台、LAN 与手机：固定源码与只读观察
+ 
+-## R55 当前进展
++## R56 当前进展
+ 
+-当前工作分支为[Hepta2eed1e50](https://github.com/TrillionniumFoundation/Hepta/commit/2eed1e50bf0659c698e9b0e0c48ed14e70aab5f1)／[Runtime58f0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b)。CI129 Agent Source8曾在原120秒内8/8通过，e8b公开Native1及cold11/11通过，7e741 Formal154通过；CI134四个旧fixture/schema方法已最小修复。CI138两轮正式生成完成，但当前Source8再度120秒超时，原失败保留。Runtime正式family与44项Source已通过；分页Source2冻结已降为实际1,531文件，随后工具复读合同HOLD、0测试。当前配对MCP仍待。[完整当前状态](CURRENT.md)
++当前固定工作分支为[Hepta 4e49ae94](https://github.com/TrillionniumFoundation/Hepta/commit/4e49ae94601dfc000218a929ac12c354da412134)与[Runtime 58f0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b)。CI141的十条正式生成命令及原Agent Source8全部通过，零skip；Source8命令耗时104.807741527秒，原120秒上限不变。CI140分页Source2 R3也已2/2通过、零skip。CI138超时、CI139准备HOLD及更早失败均保留为历史，不改记成功。[CI141](audit/evidence/v38/r56-ci141-generation-source8-root-review.json)、[CI140](audit/evidence/v38/r56-ci140-source2-r3-root-review.json)
+ 
+-以下b602与R53/R54段落保留各自固定源码及封存时点；它们不是当前全部能力或资格的声明。
++7e741自己的CI142 Native已成功，67组1,646次通过观察／1,523个唯一ID，cold11/11及公开Native1通过；这是该历史来源的结果。4e49完整Source已由CI143实际通过：17组1,059个唯一ID、零skip；其配对MCP已在CI148的45分钟总额度下取消；前两份MCP摘要18／41项通过，第三compiler-owned场景未完成，artifact正文未读。[CI148](audit/evidence/v38/r56-ci148-mcp-cancelled-root-review.json)MCP载体22394只改58f0的一份工作流，不能把旧Native、专项Source或当前main的结果移给它。[CI142](audit/evidence/v38/r56-ci142-7e741-native-root-review.json)、[CI143完整Source](audit/evidence/v38/r56-ci143-4e49-full-source-root-review.json)、[当前配对准入](audit/evidence/v38/r56-current-pair-admission.json)、[完整当前状态](CURRENT.md)
+ 
++Runtime22394的独立HIA contract矩阵四项均失败：CI144／145的两个c703模式各179个选中ID、178 PASS／1 FAIL；CI146／147的两个default模式各193个选中ID、191 PASS／2 FAIL，均无选中skip。默认catalog SHA预期与retained-schema旧外层断言分别过期。新后继85be54b0已发布：保留全部旧断言，明确检查complete外层，并仅把MCP作业总额度45→60分钟；原操作预算不变。新的Rust、四项矩阵与MCP结果尚未取得。[四项原件复核](audit/evidence/v38/r56-ci144-147-contract-matrix-addendum.json)、[三路径独审](audit/evidence/v38/r56-runtime-three-loop-closure-peer-review.json)、[实际发布](audit/evidence/v38/r56-runtime-three-loop-closure-publication.json)
++
++旧Runtime22394的普通Rust作业随后在CI149失败：首个all-features组于20个binary选中2,885项，2,883 PASS／2 FAIL，316.261秒；仍是同一默认SHA与retained外层断言，没有新增失败类型。另有46项runner报告的skip位于该2,885项之外，后续依赖步骤未执行，不能记为普通CI通过。新85be的普通Rust、四项合同矩阵与MCP共六个job已观测为QUEUED，尚无任何新终态。[CI149 Root原件复核](audit/evidence/v38/r56-ci149-old-runtime-rust-root-review.json)、[85be初始排队状态](audit/evidence/v38/r56-runtime85be-initial-queued-status.json)
++
++固定工作分支与另行观察的main分开：后续main读取已见Hepta de567cf3（PR1313）和Runtime ba5360fc。新named-binding与4e49现有certificate扩展输出存在跨文件格式／来源闭包冲突，尚未合并；静态审阅没有授予新执行资格。[main增量独审](audit/evidence/v38/r56-main-freshness-static-review.json)
++
++以下b602与R53至R55段落保留各自固定源码及封存时点；其中“当前”“待验收”均属当时记录。R56当前状态以上文和本页R56小节为准，历史结果不改写。
++
+ **下文平台源码深读基线**：Hepta `b6020051d146601d8ba2a270f9d0f76c0331ec47`，tree `2ae3add5a324e44976ffabbcd09109ee20fa765f`，3446 文件；不代表当前 main。源码/Core 可交换、格式/ABI 产物、OS 装载/RX、Runtime 远程执行、GPU/NPU 是五项独立能力。该基线的设备观察属于只读发现；后续R54已实际生成Linux x64、macOS ARM64和Android ARM64三种对象，并完成桌面C ABI的8项有限输入调用；R54时Mac/Android执行尚待；R55已取得Mac有限C ABI8通过，Android另验。设备观察、安装版身份和固定源码分别记录，不互相转授资格。[本轮只读观察][readonly]
+ 
+ ## 1. 五个 build profiles 到哪里为止
+@@ -33,9 +41,9 @@
+ | **ai395** | Linux x86_64；Ryzen AI MAX+395 | 按 Linux x64 准备 `native`；另核 LP64、安装与依赖、linked/loaded bytes、RX/ABI、owner 时限与清理。`selfhost` 须另有合格的固定编译器 |
+ | **desktop** | Linux x86_64；Xeon E5-2673 v3；固定799来源的C链接和8输入调用已通过 | 已有有限整数ABI证据；完整当前安装、全输入和其他设备资格仍另验，不由该用例推断性能 |
+ | **pocket4** | Linux x86_64；Ryzen AI 9 HX370 | 按实际 x86-64 身份准备 Linux x64 路线；仍须该设备、该安装的完整执行验收 |
+-| **Mac** | Darwin arm64；Apple M5；32 GiB | 可准备有限标量 Mach-O 对象；还需 Apple linker/SDK、适用签名/装载策略、loaded bytes/RX/整数 ABI 与 owner；不借 Linux ARM 资源能力 |
++| **Mac** | Darwin arm64；Apple M5；32 GiB；固定799a的有限C ABI已8/8通过 | 对象、工具、最终Mach-O及原始调用结果已接合；当前分支、全输入、安装、签名密码学及实测页权限仍另验，不借Linux ARM资源能力 |
+ | **ROG** | 本次固定硬件读取失败 | OS/ISA 与可用性未确认，不能计为可用 HIA 宿主，也不由别名猜 Windows 或 Linux |
+-| **AI MAX 所连 Motorola** | 后续 USB 只读补充：XT2551-3；Android 16/API 36；arm64-v8a；QTI SM8750 | 已确认该连接设备报告的 OS/ABI；当前 HIA 安装、对象装载、生成目标执行与 NPU 尚未验收。普通 App 仍需 NDK/linker、Bionic/JNI 和系统策略接线 |
++| **AI MAX 所连 Motorola** | 既有USB只读补充：XT2551-3；Android16/API36；arm64-v8a；QTI SM8750 | R56的Android R1／R2都在ai395准备控制文件时因errno122停止，尚未进入链接／ADB／目标阶段；没有新增Android运行资格。普通App仍需Bionic/JNI和系统策略，加速器另验 |
+ 
+ 手机补观测在原只读 inventory 之后执行：先取得唯一 USB 授权设备列表，再按实际 serial 读取八项 getprop；原两个任务均 exit0、完整 EOF、空 stderr。公开补充省略 serial 与私有操作身份；未启动 App、安装目标或运行 HIA 程序。[手机只读补充](audit/evidence/v38/attached-android-readonly-observation.json) 原投影中“尚未观察手机”保留其早先时点含义。
+ 
+@@ -53,7 +61,7 @@
+ | worker | `7f767953145e722f4cf62cbb4e3617fa2f9b388f3940ad926b5bb9a7309ae642` |
+ | backend | `929d12c5e99c8df5cc8c138aad7e9d527560b31dd8953126beec0a2920f0febe` |
+ 
+-该安装声明 target 为 `x86_64-unknown-linux-gnu`、Linux、SysV AMD64；backend 提供 primitive v1–v8 object，`self_hosted=false`、`universal_backend_refinement_proved=false`。运行时 imports 为 `abort/calloc/free/malloc/memcpy/memmove/memset`；compiler 声明不使用外部 assembler、LLVM 或隐式 profitability optimizer。**这些是读回的合同，不是新编译或执行收据。** 该安装尚未与本轮 Hepta b602／5be8 或 Runtime a4b8 的完整来源对应，不能签发这些源码的部署资格；本次没有调用 verify、emit、evaluate 或 adopt。[公开投影][readonly] 保留完整三项 profile 内容，省略私有地址、配置和操作标识。
++该安装声明 target 为 `x86_64-unknown-linux-gnu`、Linux、SysV AMD64；backend 提供 primitive v1–v8 object，`self_hosted=false`、`universal_backend_refinement_proved=false`。运行时 imports 为 `abort/calloc/free/malloc/memcpy/memmove/memset`；compiler 声明不使用外部 assembler、LLVM 或隐式 profitability optimizer。**这些是读回的合同，不是新编译或执行收据。** 该历史安装观察未与R56的Hepta4e49／Runtime22394完整来源闭合，不能签发当前源码的部署资格；该次只读观察没有调用verify、emit、evaluate或adopt。[公开投影][readonly] 保留完整三项 profile 内容，省略私有地址、配置和操作标识。
+ 
+ **Runtime/LAN**：[当前路由][routes] 允许 Mac/Android 经独立管理员 `--hosted-scalar-object-profile` 选择对象 producer，但 `mcp_evaluate_adopt_supported=false`；`aarch64-direct` 的 MCP producer 为 false。五个 build profile 不是远端执行权限清单。目标须另有匹配 installed source/profile、授权、请求/产物身份、资源所有权及超时/撤销/清理回读；源机指针、RX 状态和 operator 可达性不成为另一进程/设备的权限。
+ 
+@@ -61,10 +69,12 @@
+ 
+ 下一步按设备固定 OS/ISA 与源码，选 profile，再验对象/ABI、OS loaded bytes/RX/owner，最后验 Runtime 远程调用。未覆盖平台可显式改用另一已验 CPU 环境，或另验适配宿主上的 Core interpreter；不是隐式退路。**不承诺一份 binary 跑全部，也不由跨平台对象生成推断跨设备性能。**
+ 
+-## 4. complete-pipeline 已实现，当前仍待执行验收
++## 4. complete-pipeline的公开对象与MCP分别验收
+ 
+-公开 `hepta.hia_core_api.build_core_pipeline_object` 已随799/86b进入工作分支，Source14修正后14/14通过；其单模块primitive-v8、Linux x64 object-only及独立manifest/源码/期限要求保持。新Agent source-pipeline接线已由b370进入37fa，Runtime对应作者已发布948397；新目录已经实际生成，Source8原120秒超时，仍须完成同源Source、Rust和真实新profile MCP。原五profile保持原合同，不向它们转授新资格。[Source14](audit/evidence/v38/complete-source14-r2-root-review.json)、[新接线](https://github.com/TrillionniumFoundation/Hepta/blob/b370a25e4af14a3fc0d5793c9b9adf932e9a8e84/docs/HIA_COMPLETE_PIPELINE_AGENT_SOURCE_V1.md)
++公开 `hepta.hia_core_api.build_core_pipeline_object` 保持单模块primitive-v8、Linux x64 object-only、独立manifest SHA、实际源码绑定及从公开入口开始的同一至多20秒期限。Source14 R2已14/14通过；7e741自己的CI142公开Native1实际完成同源cold、原四阶段builder和公开API对象构建，核完整capture及对象接口。它没有执行新生成的对象，也没有授予当前Agent/MCP或安装资格。[Source14](audit/evidence/v38/complete-source14-r2-root-review.json)、[CI142独审](audit/evidence/v38/r56-ci142-7e741-native-peer-review.json)
+ 
++新Agent source-object接线已经在4e49形成实际发布源码；CI141十条正式生成命令及原Source8均通过，原120秒门保持。4e49完整Source已由CI143实际通过17组1,059个唯一ID，公开Source9与Agent8包含其中；Runtime22394同源MCP已由CI148原日志确认取消；前两场景部分完成，尚无全作业资格。[CI148](audit/evidence/v38/r56-ci148-mcp-cancelled-root-review.json)[CI143](audit/evidence/v38/r56-ci143-4e49-full-source-root-review.json) 该MCP载体仅改58f0的一份工作流，原cold180秒、两worker、对象未执行限制和重启重放不变。原五个build profiles的默认行为与允许域保持，不把这个显式source-export入口当成第六个通用backend或全部平台迁移。[CI141](audit/evidence/v38/r56-ci141-generation-source8-root-review.json)、[同源准入](audit/evidence/v38/r56-current-pair-admission.json)、[当前接线合同](https://github.com/TrillionniumFoundation/Hepta/blob/4e49ae94601dfc000218a929ac12c354da412134/docs/HIA_COMPLETE_PIPELINE_AGENT_SOURCE_V1.md)
++
+ [readonly]: audit/evidence/v38/installed-mcp-and-lan-readonly-observation.json
+ [api]: https://github.com/TrillionniumFoundation/Hepta/blob/b6020051d146601d8ba2a270f9d0f76c0331ec47/hepta/hia_core_api.py
+ [routes]: https://github.com/TrillionniumFoundation/Hepta/blob/b6020051d146601d8ba2a270f9d0f76c0331ec47/hepta/hia_routes.py
+@@ -82,6 +92,23 @@
+ 
+ Android原timeout帮助命令返回125与完整帮助文本；它未执行HIA对象、App、GPU或NPU程序。跨平台的下一项是原对象与各机链接器/SDK/ABI、实际加载及八项有限输入的结果逐台接合；手机CPU、JNI/App及GPU/NPU各自需要验收。当前主线快照及后继结果见[CURRENT](CURRENT.md)。
+ 
+-## R55 实际设备更新
++## R55 实际设备更新（历史时点）
+ 
+ Mac33,736B PIE及172B HIA文本、8次C调用目标与完整144B oracle输出均已核对；52名字／41正文及私有原传输完整保留。这是固定799a有限ABI结果，不覆盖当前分支、全输入或性能。Android新唯一授权USB匹配XT2551-3/API36/arm64-v8a/SM8750；实际4096页、UID2000、五个Bionic/linker/toybox文件及/data挂载已核，尚无HIA链接或目标执行。[Mac Root](audit/evidence/v38/lan-mac-c-r2-root-review.json)、[Android Root](audit/evidence/v38/android-readonly-root-review.json)
++
++## R56：Android准备失败与机器证明边界
++
++Android C阶段仍无运行结果。R1与改用另一tmpfs的R2，两次desktop准备均通过；固定260份源／12项工具保持。两次ai395都在写android_case.py时返回errno122（EDQUOT），尚未进入120秒case时钟、链接、ADB或目标。它们是已知准备失败，不是目标ABI失败、UNKNOWN或Android运行PASS。两份Root回执分别记录1,303,940／1,320,978 B私有wire本地保存；本版不据此声称后续耐久归档已读回。R3实际第一次desktop状态观察遇到SSH255，随后只恢复同一个原job，取得outer0、完整420 B stdout及124,408 B准备结果；Root已接合全部260源。控制器没有恢复派发后续阶段，仍为HOLD：relay、120秒case时钟、链接、ADB与目标均未开始。恢复成功的准备结果不改写R1／R2，也不构成Android执行资格。[R3实际Root复核](audit/evidence/v38/r56-android-r3-actual-root-review.json)[R1 Root](audit/evidence/v38/r56-android-r1-preparation-root-review.json)、[R2 Root](audit/evidence/v38/r56-android-r2-preparation-root-review.json)、[desktop完整准备](audit/evidence/v38/r56-android-r1-desktop-preparation.json)
++
++| 要证明的层次 | 当前可使用的依据 | 仍须取得的结果 |
++|---|---|---|
++| 同Core的ARM对象 | 原864 B Android ELF对象、有限AArch64编码／符号checker的明确支持域 | 不能因此声称任意Core、完整ISA或所有对象性质已证明 |
++| Android链接后文件 | 控制器要求实际ELF、工具／设备身份及完整172 B HIA文本接合 | 当前尚未链接；动态ET_DYN／PIE不符合现有静态linked validator的接受合同，不能跳过该拒绝来签发证明 |
++| 实际加载与C ABI | 原设备OS/ISA/资源只读记录可用于固定下一case | 新linked bytes、loader依赖、八项有限调用原流和期限／清理结果；仍不是全输入证明 |
++| App、Runtime与GPU/NPU | 官方平台ABI和各自驱动／运行库条件 | JNI/App权限、当前源码服务安装及每个加速器backend独立验收 |
++
++原对象checker可用于它实际接受的ET_REL子集。新载体固定799a的原公开CLI、261份来源和同一15,000 ms owner总期限，五查询仍是一个SAT非空前提加四个UNSAT义务；目前只完成静态核对，未运行solver。其Python／Core／A64整数栈模型、CPython及固定Z3仍是可信基础，不称Lean或完整ISA证明。现有linked parser明确要求ET_EXEC并拒绝动态段、解释器及未定义导入，故Bionic／linker64的动态ET_DYN PIE须另补合适连接命题。仅比对文本、读ELF头或看到一次C输出，不能替代完整链接语义证明。[对象载体独审](audit/evidence/v38/r56-arm64-object-proof-controller-peer.json)
++
++Mac R2新增独审已将控制、原请求／终态、完整Mach-O和144 B oracle接合，支持固定799a的这八项有限ABI调用。原R1环境拒绝仍保留；HDG1内层link/run返回值与外层任务exit0分别核对，没有把未单独序列化的OS waitid当原始receipt，也没有把段标志当实时RX权限。[Mac独审](audit/evidence/v38/r56-mac-r2-peer-review.json)
++
++后续按当前已授权设备和固定输入修复准备条件，再用明确的新控制版本进入链接／执行；不换身份、不延长预算，也不由主机空闲总容量推断用户quota已足。跨设备共享的是受支持的源码和合同，目标对象、系统加载、服务和加速器仍逐项验收。
+diff --git a/docs/HIA_SELFHOST_FRONTIER_A6095_ZH.md b/docs/HIA_SELFHOST_FRONTIER_A6095_ZH.md
+--- a/docs/HIA_SELFHOST_FRONTIER_A6095_ZH.md
++++ b/docs/HIA_SELFHOST_FRONTIER_A6095_ZH.md
+@@ -1,14 +1,22 @@
+ # 全 Core 自托管：能力边界与接线进展
+ 
+-## R55 当前进展
++## R56 当前进展
+ 
+-当前工作分支为[Hepta2eed1e50](https://github.com/TrillionniumFoundation/Hepta/commit/2eed1e50bf0659c698e9b0e0c48ed14e70aab5f1)／[Runtime58f0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b)。CI129 Agent Source8曾在原120秒内8/8通过，e8b公开Native1及cold11/11通过，7e741 Formal154通过；CI134四个旧fixture/schema方法已最小修复。CI138两轮正式生成完成，但当前Source8再度120秒超时，原失败保留。Runtime正式family与44项Source已通过；分页Source2冻结已降为实际1,531文件，随后工具复读合同HOLD、0测试。当前配对MCP仍待。[完整当前状态](CURRENT.md)
++当前固定工作分支为[Hepta 4e49ae94](https://github.com/TrillionniumFoundation/Hepta/commit/4e49ae94601dfc000218a929ac12c354da412134)与[Runtime 58f0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b)。CI141的十条正式生成命令及原Agent Source8全部通过，零skip；Source8命令耗时104.807741527秒，原120秒上限不变。CI140分页Source2 R3也已2/2通过、零skip。CI138超时、CI139准备HOLD及更早失败均保留为历史，不改记成功。[CI141](audit/evidence/v38/r56-ci141-generation-source8-root-review.json)、[CI140](audit/evidence/v38/r56-ci140-source2-r3-root-review.json)
+ 
+-以下b602与R53/R54段落保留各自固定源码及封存时点；它们不是当前全部能力或资格的声明。
++7e741自己的CI142 Native已成功，67组1,646次通过观察／1,523个唯一ID，cold11/11及公开Native1通过；这是该历史来源的结果。4e49完整Source已由CI143实际通过：17组1,059个唯一ID、零skip；其配对MCP已在CI148的45分钟总额度下取消；前两份MCP摘要18／41项通过，第三compiler-owned场景未完成，artifact正文未读。[CI148](audit/evidence/v38/r56-ci148-mcp-cancelled-root-review.json)MCP载体22394只改58f0的一份工作流，不能把旧Native、专项Source或当前main的结果移给它。[CI142](audit/evidence/v38/r56-ci142-7e741-native-root-review.json)、[CI143完整Source](audit/evidence/v38/r56-ci143-4e49-full-source-root-review.json)、[当前配对准入](audit/evidence/v38/r56-current-pair-admission.json)、[完整当前状态](CURRENT.md)
+ 
++Runtime22394的独立HIA contract矩阵四项均失败：CI144／145的两个c703模式各179个选中ID、178 PASS／1 FAIL；CI146／147的两个default模式各193个选中ID、191 PASS／2 FAIL，均无选中skip。默认catalog SHA预期与retained-schema旧外层断言分别过期。新后继85be54b0已发布：保留全部旧断言，明确检查complete外层，并仅把MCP作业总额度45→60分钟；原操作预算不变。新的Rust、四项矩阵与MCP结果尚未取得。[四项原件复核](audit/evidence/v38/r56-ci144-147-contract-matrix-addendum.json)、[三路径独审](audit/evidence/v38/r56-runtime-three-loop-closure-peer-review.json)、[实际发布](audit/evidence/v38/r56-runtime-three-loop-closure-publication.json)
++
++旧Runtime22394的普通Rust作业随后在CI149失败：首个all-features组于20个binary选中2,885项，2,883 PASS／2 FAIL，316.261秒；仍是同一默认SHA与retained外层断言，没有新增失败类型。另有46项runner报告的skip位于该2,885项之外，后续依赖步骤未执行，不能记为普通CI通过。新85be的普通Rust、四项合同矩阵与MCP共六个job已观测为QUEUED，尚无任何新终态。[CI149 Root原件复核](audit/evidence/v38/r56-ci149-old-runtime-rust-root-review.json)、[85be初始排队状态](audit/evidence/v38/r56-runtime85be-initial-queued-status.json)
++
++固定工作分支与另行观察的main分开：后续main读取已见Hepta de567cf3（PR1313）和Runtime ba5360fc。新named-binding与4e49现有certificate扩展输出存在跨文件格式／来源闭包冲突，尚未合并；静态审阅没有授予新执行资格。[main增量独审](audit/evidence/v38/r56-main-freshness-static-review.json)
++
++以下b602与R53至R55段落保留各自固定源码及封存时点；其中“当前”“待验收”均属当时记录。R56当前状态以上文和本页R56小节为准，历史结果不改写。
++
+ ## 结论与固定范围
+ 
+-**R54更新：** 下表保留b602职责基线。公开pipeline的Source14实测14/14通过，CI119正式生成发布86b；86b自身Formal154通过，其组合Source随后因正常namespace导入与封闭来源要求冲突而失败。37fa保留全部selector并将两类Source单独运行，附入CI122两轮一致的实际生成产物；该轮Agent Source8仍在120秒超时，5方法ok、后续未完成。Runtime948397接线已发布，Rust/真实MCP仍须各自验收。LAN三个对象由hosted路径生成，不能计为完整Core、composite/nominal或宿主服务退役。[最新完整状态](CURRENT.md)、[Source失败](audit/evidence/v38/ci121-86b-source-root-review.json)、[Source8](audit/evidence/v38/ci122-source8-root-review.json)
++**R54历史时点：** 下表保留b602职责基线。公开pipeline的Source14实测14/14通过，CI119正式生成发布86b；86b自身Formal154通过，其组合Source随后因正常namespace导入与封闭来源要求冲突而失败。37fa保留全部selector并将两类Source单独运行，附入CI122两轮一致的实际生成产物；该轮Agent Source8仍在120秒超时，5方法ok、后续未完成。Runtime948397接线已发布，Rust/真实MCP仍须各自验收。LAN三个对象由hosted路径生成，不能计为完整Core、composite/nominal或宿主服务退役。[最新完整状态](CURRENT.md)、[Source失败](audit/evidence/v38/ci121-86b-source-root-review.json)、[Source8](audit/evidence/v38/ci122-source8-root-review.json)
+ 
+ 
+ 下表深读基线固定 Hepta `b6020051d146601d8ba2a270f9d0f76c0331ec47`，树 `2ae3add5a324e44976ffabbcd09109ee20fa765f`。它已完成官方派生同步；本稿不替其后续 Source、Formal、Native 或 MCP 运行下结论。SUPPORT 的 `whole_HIA_language_self_hosted=false` 仍准确：有限编译器固定点、若干原生组件与完整语言／产品入口贯通，是不同验收对象。[S1]
+@@ -37,7 +45,7 @@
+ 
+ b602 时的 `compile_pipeline` 使用 `Path.read_bytes()`、`subprocess.run(capture_output=True, timeout=20)` 和本地写入，部分界在完整取得字节后检查。后继R2已改为有界同FD读取、密封镜像、完整有界流、贯穿准备/执行/发布/最终关闭的同一20秒期限、原leader清理及独占发布回读；最终关闭失败会撤回本次产物。专项Source9验证这些拒绝、截止和保管控制，真实Native仍需自己的结果。[R2源码](https://github.com/TrillionniumFoundation/Hepta/blob/5be8e3072c78153abc8f4177ad27455a3e435e57/tools/compile_hia_core_workspace.py)、[Source9原件](audit/evidence/v38/pipeline-r2-source9-capsule.json)
+ 
+-这项修复仍有明确假设：宿主源码遍历、同UID并发、环境切换窗口及两文件发布的崩溃原子性不能从这些测试推出无条件保证。将该pipeline升为公开入口，还需独立manifest身份、从公开函数入口开始的期限、原来源绑定和发布前的对象接口检查；这些已在后继公开API/Agent实现，Source14及各自来源的Agent Source8／Native1已有实际结果；当前配对MCP和安装仍待。
++这项修复仍有明确假设：宿主源码遍历、同UID并发、环境切换窗口及两文件发布的崩溃原子性不能从这些测试推出无条件保证。将该pipeline升为公开入口，还需独立manifest身份、从公开函数入口开始的期限、原来源绑定和发布前的对象接口检查；这些已在后继公开API/Agent实现。R56已有Source14、CI141 Agent Source8及7e741的CI142公开Native1实际结果；当前4e49／22394的CI148 MCP已取消，部分场景结果保留；安装迁移另验，专项或历史成功不覆盖取消。[CI148](audit/evidence/v38/r56-ci148-mcp-cancelled-root-review.json)
+ 
+ 完整pipeline与旧公共selfhost使用不同manifest/镜像profile，必须分别保留各自上限与确切来源合同。R2只补其外围执行边界；公开接线不得改名套入旧选择器或放宽旧profile。新producer候选独立于五个build selector，source-export、安装和MCP范围也分别验收。
+ 
+@@ -65,6 +73,21 @@
+ 
+ 上述b602职责表来自固定源码的只读审阅，三个既有adapter／pipeline正文逐size/SHA/Git接合全图；它不包含新执行。R53段落另引用本轮真实生成、Source与后继修复，不把这些结果转授基线全语言或运行授权。
+ 
+-## R55 剩余自托管边界
++## R55 剩余自托管边界（历史时点）
+ 
+ 完整pipeline已是显式公开API并接入Agent，已经超过入口提案阶段。Source14、CI129 Source8与e8b Native1分别给出有限运行依据；当前CI138 Source8超时仍需修复成本。composite/nominal lowering、全current compiler覆盖、默认宿主退役、worker/SQLite与平台迁移仍未由这些结果证明。先关闭准确来源的公开链及MCP，再扩大语言域。[CI138](audit/evidence/v38/ci138-generation-source8-root-review.json)、[Native](audit/evidence/v38/ci131-e8b-native-root-review.json)
++
++## R56：公开链已推进到哪里，仍怎样关闭全Core缺口
++
++当前4e49已包含实际官方派生；CI141原八项Agent Source控制全部通过，重复来源检查修复没有缓存或放宽域。7e741的CI142 Native1已经真实从同源cold和原builder得到完整pipeline镜像，再经公开API生成对象、保存capture并核符号与收据。该结果验证了一条实际compiler/image→object路径，不只是存在一个函数或mock成功；但输出对象未执行，whole-Core、machine semantics及安装迁移都没有由它获资格。[CI141](audit/evidence/v38/r56-ci141-generation-source8-root-review.json)、[CI142](audit/evidence/v38/r56-ci142-7e741-native-peer-review.json)
++
++当前MCP门进一步核同源的发现、上下文、候选、Core准入、对象构建、完整回读及重启重放。R56后续已取得CI148取消原件；已完成两份MCP摘要包含对象与重放检查，第三compiler-owned场景未完成，原cold180秒与两worker不变。[CI148](audit/evidence/v38/r56-ci148-mcp-cancelled-root-review.json)完整普通Source随后已在CI143实际通过17组1,059个唯一ID，包含原聚合808、公开Source9及Agent8；其完整选择器与前后来源均接合，专项Source8没有替代这次普通门。[CI143](audit/evidence/v38/r56-ci143-4e49-full-source-root-review.json)、[原门准入](audit/evidence/v38/r56-current-pair-admission.json)
++
++| 剩余目标 | 最小实质交付 | 不应混淆的成功 |
++|---|---|---|
++| 当前公开产品调用贯通 | 取得4e49／22394真实MCP终态，将服务器签发的引用、当前source/cold/manifest、实际对象和原receipt逐一接合 | 旧local service、旧Typed/Resource、固定f0或Source进程替身不是新profile结果 |
++| 扩大语言覆盖 | 在HIA中实现并验证尚缺的composite/nominal lowering和当前compiler不支持域，保留lowering后的独立primitive准入 | 完整primitive admission不等于所有Core形式；current compiler与历史AFE fixture不互换 |
++| 默认公共链与安装 | 对明确选择的入口保全source、镜像、期限、输出和调用资格，再单独证明安装worker实际加载它 | 显式source-export能力不自动切换原五profile，不使Python服务／SQLite／Runtime退役 |
++| 编译正确性 | 将真实输入、映射、证书、对象和最终链接字节连接到适用的语义模型，显式列明可信基础 | 有限B1=B2=B3是字节固定点；C ABI八输入、固定x86 SMT或ARM对象存在都不是通用编译器证明 |
++
++HIA作为独立语言，可以先完成明确输入域的编译器自托管，再逐步扩大域；宿主保管职责应公开保留，不能为了“全HIA”标签隐藏OS、文件、时钟和服务依赖。R56取得专项Source2／Source8及4e49完整Source的各自成功；完整Core、当前真实MCP及当前Native／Formal仍按各自来源和验收门推进。旧CI138超时、CI139 HOLD及其未知失败属性继续作为历史证据保留，不回填为后继成功。[当前状态与下一步](CURRENT.md)
+diff --git a/docs/HIA_AGENT_STARTUP_A6095_ZH.md b/docs/HIA_AGENT_STARTUP_A6095_ZH.md
+--- a/docs/HIA_AGENT_STARTUP_A6095_ZH.md
++++ b/docs/HIA_AGENT_STARTUP_A6095_ZH.md
+@@ -1,11 +1,19 @@
+ # HIA Agent 启动与发现指南（固定来源）
+ 
+-## R55 当前进展
++## R56 当前进展
+ 
+-当前工作分支为[Hepta2eed1e50](https://github.com/TrillionniumFoundation/Hepta/commit/2eed1e50bf0659c698e9b0e0c48ed14e70aab5f1)／[Runtime58f0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b)。CI129 Agent Source8曾在原120秒内8/8通过，e8b公开Native1及cold11/11通过，7e741 Formal154通过；CI134四个旧fixture/schema方法已最小修复。CI138两轮正式生成完成，但当前Source8再度120秒超时，原失败保留。Runtime正式family与44项Source已通过；分页Source2冻结已降为实际1,531文件，随后工具复读合同HOLD、0测试。当前配对MCP仍待。[完整当前状态](CURRENT.md)
++当前固定工作分支为[Hepta 4e49ae94](https://github.com/TrillionniumFoundation/Hepta/commit/4e49ae94601dfc000218a929ac12c354da412134)与[Runtime 58f0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b)。CI141的十条正式生成命令及原Agent Source8全部通过，零skip；Source8命令耗时104.807741527秒，原120秒上限不变。CI140分页Source2 R3也已2/2通过、零skip。CI138超时、CI139准备HOLD及更早失败均保留为历史，不改记成功。[CI141](audit/evidence/v38/r56-ci141-generation-source8-root-review.json)、[CI140](audit/evidence/v38/r56-ci140-source2-r3-root-review.json)
+ 
+-以下b602与R53/R54段落保留各自固定源码及封存时点；它们不是当前全部能力或资格的声明。
++7e741自己的CI142 Native已成功，67组1,646次通过观察／1,523个唯一ID，cold11/11及公开Native1通过；这是该历史来源的结果。4e49完整Source已由CI143实际通过：17组1,059个唯一ID、零skip；其配对MCP已在CI148的45分钟总额度下取消；前两份MCP摘要18／41项通过，第三compiler-owned场景未完成，artifact正文未读。[CI148](audit/evidence/v38/r56-ci148-mcp-cancelled-root-review.json)MCP载体22394只改58f0的一份工作流，不能把旧Native、专项Source或当前main的结果移给它。[CI142](audit/evidence/v38/r56-ci142-7e741-native-root-review.json)、[CI143完整Source](audit/evidence/v38/r56-ci143-4e49-full-source-root-review.json)、[当前配对准入](audit/evidence/v38/r56-current-pair-admission.json)、[完整当前状态](CURRENT.md)
+ 
++Runtime22394的独立HIA contract矩阵四项均失败：CI144／145的两个c703模式各179个选中ID、178 PASS／1 FAIL；CI146／147的两个default模式各193个选中ID、191 PASS／2 FAIL，均无选中skip。默认catalog SHA预期与retained-schema旧外层断言分别过期。新后继85be54b0已发布：保留全部旧断言，明确检查complete外层，并仅把MCP作业总额度45→60分钟；原操作预算不变。新的Rust、四项矩阵与MCP结果尚未取得。[四项原件复核](audit/evidence/v38/r56-ci144-147-contract-matrix-addendum.json)、[三路径独审](audit/evidence/v38/r56-runtime-three-loop-closure-peer-review.json)、[实际发布](audit/evidence/v38/r56-runtime-three-loop-closure-publication.json)
++
++旧Runtime22394的普通Rust作业随后在CI149失败：首个all-features组于20个binary选中2,885项，2,883 PASS／2 FAIL，316.261秒；仍是同一默认SHA与retained外层断言，没有新增失败类型。另有46项runner报告的skip位于该2,885项之外，后续依赖步骤未执行，不能记为普通CI通过。新85be的普通Rust、四项合同矩阵与MCP共六个job已观测为QUEUED，尚无任何新终态。[CI149 Root原件复核](audit/evidence/v38/r56-ci149-old-runtime-rust-root-review.json)、[85be初始排队状态](audit/evidence/v38/r56-runtime85be-initial-queued-status.json)
++
++固定工作分支与另行观察的main分开：后续main读取已见Hepta de567cf3（PR1313）和Runtime ba5360fc。新named-binding与4e49现有certificate扩展输出存在跨文件格式／来源闭包冲突，尚未合并；静态审阅没有授予新执行资格。[main增量独审](audit/evidence/v38/r56-main-freshness-static-review.json)
++
++以下b602与R53至R55段落保留各自固定源码及封存时点；其中“当前”“待验收”均属当时记录。R56当前状态以上文和本页R56小节为准，历史结果不改写。
++
+ **R54时点入口记录：** Hepta的显式source-pipeline接线已由b370进入[37fa](https://github.com/TrillionniumFoundation/Hepta/commit/37fa0fe677434cc74b20d0b403621db8934e24cd)，[Runtime948397](https://github.com/TrillionniumFoundation/hepta-runtime/commit/948397110b75ed2773b050bfc11ee6a764e3e3c4)已发布对应provider。实际新目录已生成，11项调用输入保持；Runtime嵌入目录与family/REA仍须同步。Source8原120秒超时未取得整体资格，真实stdio MCP仍待验收。这一profile需要独立、固定来源的worker进程：普通namespace package也可能因无具体文件来源被严格拒绝；组合Source已作进程隔离，生产守卫保留。[入口合同](https://github.com/TrillionniumFoundation/Hepta/blob/37fa0fe677434cc74b20d0b403621db8934e24cd/docs/HIA_COMPLETE_PIPELINE_AGENT_SOURCE_V1.md)、[Runtime审阅](audit/evidence/v38/mcp-runtime-integration-peer-review.json)、[最新状态](CURRENT.md)
+ 
+ **旧配对的实际MCP结果：** Runtime adc915／Hepta86 的CI123已记录默认＋Typed的15项检查和Resource的41项检查PASS，以及cold11/11和语言覆盖1,242项；固定f0 compile-only阶段随后被取消，整体未通过。这些原始结果只覆盖该配对，不覆盖上面的新profile。[实际原日志](audit/evidence/v38/ci123-adc86-common-original.log.txt)、[复核边界](audit/evidence/v38/ci123-adc86-common-root-review.json)
+@@ -78,13 +86,15 @@
+ - **Typed／Resource workspace**：管理员分别选择三／四 owner；仅 compile-only。保存原 workspace，baseline 为 null，只验 `core_admission`，canonical emit 为未执行 ELF；evaluate/adopt/rollback、live buffers 和目标执行均拒绝。
+ - **compiler-source**：管理员另选固定源码导出、四个 v2 owner 及十项选择字段；仅接受原固定 f0 完整 workspace。candidate/verify/emit 已接线，保留十二份原件；v2 `UNEXECUTED` build 与独立 policy/provenance 分开。它不接受任意程序，不继承 Resource v1 或安装路线资格；历史 1f8/adfc 配对实际四 owner 准备通过，随后新增 MCP 场景返回 HOLD；完整 report 已确认首因是 workspace 超过文本接口字符上限。a4b8 使用已有管理员根中的 path 捕获完整字节，保留 SHA 与精确读取上限；Source9 和原 workspace 纯数据回归已通过。b602/a4b8 新实际配对的原 cold 门超时，compiler-source 场景随后跳过，尚未产生新的 MCP 验收结果；当前不授予该场景资格。这里 compile-only 限制的是生成目标的执行和采纳；编译过程仍可能调用被严格绑定的原生 owner，不能因此把它描述为完全无原生执行的只读调用。[固定 f0 合同][compiler]
+ 
++- **complete-pipeline source-object**：这是独立显式producer，不是旧compiler-owned固定f0的别名。管理员固定profile、source root、manifest及SHA、cold报告及SHA；原11工具入参不增加caller选择权。请求只接受该profile的primitive-v8单模块Core，保留真实Core准入、同context非空证明收据、来源和原件新鲜重验。emit返回未执行对象；encoding claim、evaluate、adopt、rollback等越界行为仍按profile拒绝。CI141 Source8通过；4e49／Runtime22394的CI148第一份MCP摘要已报告该profile对象与三owner重放检查通过，但总作业在后续compiler-owned场景取消；artifact正文未读，安装资格另验。[CI148](audit/evidence/v38/r56-ci148-mcp-cancelled-root-review.json)[当前合同](https://github.com/TrillionniumFoundation/Hepta/blob/4e49ae94601dfc000218a929ac12c354da412134/docs/HIA_COMPLETE_PIPELINE_AGENT_SOURCE_V1.md)、[原门准入](audit/evidence/v38/r56-current-pair-admission.json)
++
+ ## 5. 主线新增的 build_profiles
+ 
+ 主线 `a860309959ca8a37475ec9b239ac566687b0a826`、合流 `4d3e67afd390eef77a48da6e2dd1428a1def8e0a` 与实际派生后继 `b6020051d146601d8ba2a270f9d0f76c0331ec47` 的 `hia capabilities` 新增 `build.profiles`；Python 入口是 `hepta.hia_core_api.build_profiles()`，**1f8 没有此新增 API**。
+ 
+ 五项为 native、selfhost、aarch64-direct、macos-arm64-scalar-object-hosted、android-arm64-scalar-object-hosted。读取各项的 schema、target、`cli_arguments` 与 required options；native 默认，target 不会自动选择 backend；selfhost 必须另有实际 manifest/hash。CLI 的这些描述选择 object 输出，不能据此声称已在设备运行或已证明 backend refinement。它是 hosted CLI/API 的发现信息，不是新增 MCP 权限。另一个已构建组件的 `hia-native capabilities` 报告其编译时选定的 flat/elf/exec 配置；该程序的单命令 stdin/stdout 协议也不等于 MCP，不能混接到上述服务。[实现与真实对象示例][profiles]
+ 
+-新独立 `hepta.hia_core_api.build_core_pipeline_object` 已冻结为a246515候选，限primitive-v8单模块Core、Linux x86-64 ELF object-only，要求独立operator manifest SHA、实际源码根及从公开入口开始的同一至多20秒期限。当前快照尚未发布分支或执行Source14/Native1。它不是第六个 `build_profiles()` 选择；原 `build_core()`、五个CLI backend、Agent/MCP和安装版入口均未因此扩展。Agent不能在 `hia_emit` 中自行提交manifest路径来取得这个source-export选择。[候选完整合同与源码](audit/evidence/v38/complete-source-candidate-bundle.json)
++独立公开 `hepta.hia_core_api.build_core_pipeline_object` 已发布并保留primitive-v8单模块Core、Linux x86-64 ELF object-only、独立operator manifest SHA、实际源码根及从公开入口开始的同一至多20秒期限。a246的Source14原13/14失败保留，修正后799的14/14通过；7e741的CI142公开Native1已真实构建并验证对象与完整capture。它不是第六个 `build_profiles()` 选择，原 `build_core()` 与五个CLI backend默认行为保持。后续独立Agent/provider接线已实现，但当前真实MCP仍须自己的终态；安装服务未因API存在自动迁移。Agent不能在 `hia_emit` 中自行提交manifest路径取得source-export选择。[原Source14](audit/evidence/v38/complete-source14-r2-root-review.json)、[真实Native1](audit/evidence/v38/r56-ci142-7e741-native-peer-review.json)
+ 
+ ## 6. Agent、NDU 与验证器各做什么
+ 
+@@ -102,12 +112,28 @@
+ [profiles]: https://github.com/TrillionniumFoundation/Hepta/blob/4d3e67afd390eef77a48da6e2dd1428a1def8e0a/tests/test_hia_build_profiles.py
+ [macro]: https://github.com/TrillionniumFoundation/Hepta/blob/b6020051d146601d8ba2a270f9d0f76c0331ec47/hepta/hia_agent_macro_discovery.py
+ 
+-## 当前验收依据
++## 历史验收依据（固定来源）
+ 
+ 历史 [adfc 共同 MCP 作业](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49478581576) 包含 143 个已完成测试 ID 与独立场景终态；实际错误由同次完整 report 的[投影](audit/evidence/v38/ci107-actual-error-projection.json)与[Root 正文核对](audit/evidence/v38/ci107-actual-report-root-review.json)说明。历史 [adfc Rust](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49478581509) 全部实际步骤成功。
+ 
+ 已发布的三路径修复有[精确来源回执](audit/evidence/v38/runtime-a4b8-publication.json)、[Source9 原件与数据回归](audit/evidence/v38/runtime-path-source9-public-capsule.json)及[独立审阅](audit/evidence/v38/runtime-path-source9-peer-review.json)。新 [b602/a4b8 common](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49497863004) 的 CI114 原件确认 cold 的 `QUALIFICATION_TIMEOUT` 与完整清理；默认 MCP 因资格不完整停止，后续 workspace 场景没有执行。[a4b8 Rust](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49497863122) 是另一实际成功作业，30项实际步骤均成功；它关闭该Runtime来源的Rust门，不改变共同cold与MCP结果。新的只读安装发现仅支持资源与合同已回读，不是这些场景的运行。本文是接入说明，不是当前仓库已部署或任意设备执行授权。
+ 
+-## R55 Agent验收更新
++## R55 Agent验收更新（历史时点）
+ 
+ 完整pipeline source-object profile已实现，11工具及输入schema保持；服务器配置决定支持域，当前只生成未执行对象。Runtime family双轮生成及44项Source通过；64KiB reader的两控制尚被工具准备阻断，旧Source4和旧MCP有限结果不能转授新配对。Agent可由实际schema、示例和错误反馈在上下文中学习HIA；独立checker与来源绑定始终保留。[Source44](audit/evidence/v38/source44-r55-root-review.json)、[CI139](audit/evidence/v38/ci139-page64-tool-contract-root-review.json)
++
++## R56：Agent现在可依据什么行动
++
++当前产品固定为4e49／58f0；真实MCP载体22394只改同源工作流，不改变服务代码。CI141的8项Source控制已在原120秒内通过，CI140的2项分页控制也通过；两者分别验证固定Source边界，不等于新安装服务或真实stdio已经成功。[Source8](audit/evidence/v38/r56-ci141-generation-source8-root-review.json)、[Source2](audit/evidence/v38/r56-ci140-source2-r3-root-review.json)
++
++| Agent应确认的事实 | 接受依据 | 暂不能做的推断 |
++|---|---|---|
++| 当前服务器提供什么 | 实际tools/list、catalog、profile与服务器签发的引用 | 文档示例hash、旧安装或另一工作分支不是当前权限 |
++| 能否导入这份Core | 当前profile的schema、真实Core准入及实际拒绝反馈 | primitive-v8支持不能扩为composite／nominal／任意工作区 |
++| 是否成功生成对象 | 同次candidate、同context证明、build receipt、完整对象字节与source/cold/manifest接合 | 传输exit0、某个引用存在或旧Source成功不是构建成功 |
++| 是否能运行或采纳 | 该profile明确授予的操作与实际独立资格 | compile-only不授权执行对象、evaluate、adopt或rollback |
++| 能否复用前次结果 | 当前来源、完整原件、寿命与重放条件再次通过 | 缓存一个“检查通过”布尔值或旧receipt不能替代当前准入 |
++
++4e49的[完整Source](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49598210186/job/152733920820)已由CI143实际通过：17组、1,059个唯一ID，零skip，公开Source9与Agent8都在其内。[本次真实MCP](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49598217749/job/152733948080)已在CI148取消；前两份MCP摘要18／41项通过，第三场景未完成，没有全作业PASS。[CI148](audit/evidence/v38/r56-ci148-mcp-cancelled-root-review.json)[CI143复核](audit/evidence/v38/r56-ci143-4e49-full-source-root-review.json) 旧7e741 Native1证明公开API确实能调用固定编译链产生未执行对象，却不替代此处服务器协议、重启重放或安装结果。[配对发布](audit/evidence/v38/r56-current-pair-publication.json)、[CI142边界](audit/evidence/v38/r56-ci142-7e741-native-root-review.json)
++
++“让Agent在上下文中学会HIA”的可执行起点是实际发现资源、一个允许域内的合法例子和明确反馈，再让它保留候选与原收据；不必先让模型预训练掌握所有语法。要证明学习效率或NDU收益，则还须完整模型交互、token／费用、失败尝试、验证／构建和运行成本。当前没有普遍优于Rust/C++、所有设备可运行或Agent宿主已经退役的结论。
+diff --git a/docs/HIA_RESPONSIBILITY_MATRIX_A6095_ZH.md b/docs/HIA_RESPONSIBILITY_MATRIX_A6095_ZH.md
+--- a/docs/HIA_RESPONSIBILITY_MATRIX_A6095_ZH.md
++++ b/docs/HIA_RESPONSIBILITY_MATRIX_A6095_ZH.md
+@@ -1,11 +1,19 @@
+ # HIA：语言独立性、自托管与跨平台职责矩阵
+ 
+-## R55 当前进展
++## R56 当前进展
+ 
+-当前工作分支为[Hepta2eed1e50](https://github.com/TrillionniumFoundation/Hepta/commit/2eed1e50bf0659c698e9b0e0c48ed14e70aab5f1)／[Runtime58f0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b)。CI129 Agent Source8曾在原120秒内8/8通过，e8b公开Native1及cold11/11通过，7e741 Formal154通过；CI134四个旧fixture/schema方法已最小修复。CI138两轮正式生成完成，但当前Source8再度120秒超时，原失败保留。Runtime正式family与44项Source已通过；分页Source2冻结已降为实际1,531文件，随后工具复读合同HOLD、0测试。当前配对MCP仍待。[完整当前状态](CURRENT.md)
++当前固定工作分支为[Hepta 4e49ae94](https://github.com/TrillionniumFoundation/Hepta/commit/4e49ae94601dfc000218a929ac12c354da412134)与[Runtime 58f0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b)。CI141的十条正式生成命令及原Agent Source8全部通过，零skip；Source8命令耗时104.807741527秒，原120秒上限不变。CI140分页Source2 R3也已2/2通过、零skip。CI138超时、CI139准备HOLD及更早失败均保留为历史，不改记成功。[CI141](audit/evidence/v38/r56-ci141-generation-source8-root-review.json)、[CI140](audit/evidence/v38/r56-ci140-source2-r3-root-review.json)
+ 
+-以下b602与R53/R54段落保留各自固定源码及封存时点；它们不是当前全部能力或资格的声明。
++7e741自己的CI142 Native已成功，67组1,646次通过观察／1,523个唯一ID，cold11/11及公开Native1通过；这是该历史来源的结果。4e49完整Source已由CI143实际通过：17组1,059个唯一ID、零skip；其配对MCP已在CI148的45分钟总额度下取消；前两份MCP摘要18／41项通过，第三compiler-owned场景未完成，artifact正文未读。[CI148](audit/evidence/v38/r56-ci148-mcp-cancelled-root-review.json)MCP载体22394只改58f0的一份工作流，不能把旧Native、专项Source或当前main的结果移给它。[CI142](audit/evidence/v38/r56-ci142-7e741-native-root-review.json)、[CI143完整Source](audit/evidence/v38/r56-ci143-4e49-full-source-root-review.json)、[当前配对准入](audit/evidence/v38/r56-current-pair-admission.json)、[完整当前状态](CURRENT.md)
+ 
++Runtime22394的独立HIA contract矩阵四项均失败：CI144／145的两个c703模式各179个选中ID、178 PASS／1 FAIL；CI146／147的两个default模式各193个选中ID、191 PASS／2 FAIL，均无选中skip。默认catalog SHA预期与retained-schema旧外层断言分别过期。新后继85be54b0已发布：保留全部旧断言，明确检查complete外层，并仅把MCP作业总额度45→60分钟；原操作预算不变。新的Rust、四项矩阵与MCP结果尚未取得。[四项原件复核](audit/evidence/v38/r56-ci144-147-contract-matrix-addendum.json)、[三路径独审](audit/evidence/v38/r56-runtime-three-loop-closure-peer-review.json)、[实际发布](audit/evidence/v38/r56-runtime-three-loop-closure-publication.json)
++
++旧Runtime22394的普通Rust作业随后在CI149失败：首个all-features组于20个binary选中2,885项，2,883 PASS／2 FAIL，316.261秒；仍是同一默认SHA与retained外层断言，没有新增失败类型。另有46项runner报告的skip位于该2,885项之外，后续依赖步骤未执行，不能记为普通CI通过。新85be的普通Rust、四项合同矩阵与MCP共六个job已观测为QUEUED，尚无任何新终态。[CI149 Root原件复核](audit/evidence/v38/r56-ci149-old-runtime-rust-root-review.json)、[85be初始排队状态](audit/evidence/v38/r56-runtime85be-initial-queued-status.json)
++
++固定工作分支与另行观察的main分开：后续main读取已见Hepta de567cf3（PR1313）和Runtime ba5360fc。新named-binding与4e49现有certificate扩展输出存在跨文件格式／来源闭包冲突，尚未合并；静态审阅没有授予新执行资格。[main增量独审](audit/evidence/v38/r56-main-freshness-static-review.json)
++
++以下b602与R53至R55段落保留各自固定源码及封存时点；其中“当前”“待验收”均属当时记录。R56当前状态以上文和本页R56小节为准，历史结果不改写。
++
+ **HIA 有自己的显式语法、Core 数据模型、类型及 effects/ownership 规则；实现这些规则的程序使用 Python、Rust 或 HIA，不改变输入语言的身份。** `.hepta` 是文件后缀，`hia-asm.v1` 是显式汇编语法；JSON Core 是结构化输入表示。两者都不能与“宿主实现语言”混为一谈。
+ 
+ 下表保留 Hepta `1f8f4cc5…` 到 `4d3e67af…` 的逐项职责来源；其正式派生版本为 `b6020051…`。后继 `5be8e307…` 只修改 pipeline 保管工具和专项测试，该轮Runtime修复为 `a4b8afc5…`。b602 自身 Source 1,027 个唯一测试及 Formal154 已通过；同源 common CI114 则在原180秒 cold预算内未完成，后续MCP场景跳过。Source、Formal、Native、共同MCP、安装身份分别验收。CI116已实际正式生成R2对应SUPPORT，十条命令通过、两轮完整结果一致；其结果不授予完整Core或新Native资格。最新推进及原件见 [CURRENT](CURRENT.md)。
+@@ -56,7 +64,7 @@
+ [safe]: https://github.com/TrillionniumFoundation/Hepta/blob/4d3e67afd390eef77a48da6e2dd1428a1def8e0a/hepta/hia_safe_core.py
+ [compact]: https://github.com/TrillionniumFoundation/Hepta/blob/1f8f4cc5d6eff42dd951c3b09eee404b0c23f13b/tools/hia_selfhost_references.py
+ 
+-## 实际结果更新
++## 4d3／b602实际结果更新（历史时点）
+ 
+ [4d3 Formal 作业](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49481691356)确认 154 个唯一测试通过，包括新增六查询正例及字节负例。同次 58 件原件已由 Root 与独立审阅者完整核对，将实际 Core、mapping、certificate、Lean 输入及结果、六项正例查询与五项负例查询接到最终 ELF。负例第五项 SAT 后拒绝，第六项未执行，权限与可信基础边界保留。[独立原件复核](audit/evidence/v38/ci108-selected-peer-review.md)
+ 
+@@ -71,6 +79,29 @@
+ 现有安装服务的实际只读发现已经返回语言/目标/后端合同，但其catalog、worker、backend尚未与本次审计来源join；[真实读取投影](audit/evidence/v38/installed-mcp-and-lan-readonly-observation.json)不构成当前代码的部署收据。
+ 
+ R54：公开API/child I/O的Source14通过，CI119实际生成已发布86b，86b Formal154通过；该版组合Source失败的进程导入冲突已在37fa修正。CI122两轮产物逐字一致，但Agent Source8原120秒超时，前5项ok不能授予整组资格。37fa/Runtime948397的接线、正式派生、源码测试、实际Native、真实MCP与安装迁移分别验收；上述结果没有关闭完整Core、默认路线和多平台职责缺口。[最新状态](CURRENT.md)、[CI121](audit/evidence/v38/ci121-86b-source-root-review.json)、[CI122](audit/evidence/v38/ci122-source8-root-review.json)
+-## R55 职责更新
++## R55 职责更新（历史时点）
+ 
+ 公开pipeline已有API、Agent、Rust provider与限定Source8/Native1实测。014725仅修复旧测试，2eed仅发布正式SUPPORT；生产拒绝守卫未放宽。Runtime58f0只发布官方family。语言独立、有限编译器自托管、默认产品链、宿主支撑与每平台执行仍分别验收。[当前总表](CURRENT.md)、[CI134修复](audit/evidence/v38/ci134-test-fixture-repair-root-review.json)
++
++## R56：实现、实际验收与证明各自承担什么
++
++R56当前工作分支是4e49／58f0，MCP22394仅改工作流；另行静态审阅的main已到de567cf3／ba536，跨文件接口冲突未合并。CI141两轮官方生成与Source8、CI143完整普通Source均已真实通过；真实MCP已在CI148取消，部分场景通过不覆盖取消，结论不互相转授。[CI148](audit/evidence/v38/r56-ci148-mcp-cancelled-root-review.json)[CI143](audit/evidence/v38/r56-ci143-4e49-full-source-root-review.json) 以下责任不因一个门成功而相互取消。[当前来源](audit/evidence/v38/r56-current-pair-admission.json)、[实际生成](audit/evidence/v38/r56-ci141-generation-source8-root-review.json)
++
++| 责任层 | 本版可采用的证据 | 仍不能由它签发的结论 |
++|---|---|---|
++| 来源、输入与接口保管 | CI140 Source2的原2IDs通过；CI141 Source8的原8IDs通过，六份分页输入、实际工具／loaded身份及当前Agent来源分别核对 | Source控制不是真实MCP、目标执行或不可变宿主证明 |
++| 普通Source整合 | CI143在4e49上完成17组1,059个唯一ID，包含聚合808和独立Source9／Agent8；89组件生成与315项wire检查分列 | Source、合约和生成检查不等于Native、形式化证明或真实远端执行 |
++| 编译链实际执行 | 7e741的CI142 Native1完成fresh cold、原builder和公开API对象构建；cold11/11也有该作业的实际日志 | 生成对象未执行；旧Native不授予当前4e49、安装worker或全Core资格 |
++| 当前协议与重放 | 4e49／22394的前两份MCP摘要18／41项通过，包含新profile对象与重放检查 | CI148整作业取消，第三compiler-owned未完成；artifact未读，部分结果不能代填全作业或安装资格 |
++| 运行环境与设备 | 固定799a的desktop／Mac C ABI八输入有完整原件；Android本轮准备失败 | 设备例子不证明全输入／所有平台，也不替代GPU/NPU、App API或当前安装 |
++| 性能决策 | Agent可提出候选，确定性lowering实施所选计划，NDU可计入控制与证明成本 | 一次Source通过、少一次读取、较小对象或有限ABI成功都不是净性能优势 |
++
++### 形式化段的准确连接
++
++已完成的CI108保留同次58件selected原文：实际Core、mapping、证书数据、三次Lean调用、对象／最终ELF、正例六查询以及负例五查询。正例是第1项SAT与后5项UNSAT；负例第5项SAT形成反例并拒绝，第6项未执行，不能写成负例也通过六项证明。Lean与Python/Z3使用明确的模型和可信基础，机器检查器没有把Lean内核结果作为已消费的授权令牌；`Lean_kernel_result_consumed=false`的边界保持。既有抽象114项、register_safety的14项／272VM、初始化16项和生产selected桥各自记录，不相加为“全语言已证明”。[CI108完整接合](audit/evidence/v38/ci108-selected-peer-review.md)
++
++这条selected x86链已超出只写抽象定理的阶段，连接到了实际编译和最终字节；它仍是所选实例与受限机器模型，不是整Python exporter、所有Core、完整ISA、loader或硬件的精化证明。CI142的Native日志也不能补成其大artifact中全部证明原文已重读。后续更广的编译正确性应明确扩展真实certificate判定、lowering和最终byte解码的关系，而不是把更多测试数当定理数。[CI142原件范围](audit/evidence/v38/r56-ci142-7e741-native-peer-review.json)
++
++固定ARM对象载体已静态接合原公开CLI、261份源、15,000 ms总owner期限及五个原查询，当前还没有solver原终态。对象checker只适用于受限ET_REL；现有linked validator要求静态ET_EXEC，不能为Android动态ET_DYN／PIE签发证明。完整动态链接、加载和相关证明仍待，Python／A64模型及solver可信基础明确保留。[载体独审](audit/evidence/v38/r56-arm64-object-proof-controller-peer.json) Mac的固定C ABI八输入提供不同层次的运行证据，不消除该缺口。[Android准备边界](audit/evidence/v38/r56-android-r1-preparation-root-review.json)、[Mac原件独审](audit/evidence/v38/r56-mac-r2-peer-review.json)
++
++当前最有价值的顺序是先接合正在运行的同源产品门，再扩大Core和机器证明域，并在语义成立后测完整性能成本。语言独立、编译器自托管、宿主支撑退役、证明覆盖与跨平台部署各有自己的关闭条件。
+diff --git a/docs/HIA_OPTIMIZATION_AND_PERFORMANCE_A6095_ZH.md b/docs/HIA_OPTIMIZATION_AND_PERFORMANCE_A6095_ZH.md
+--- a/docs/HIA_OPTIMIZATION_AND_PERFORMANCE_A6095_ZH.md
++++ b/docs/HIA_OPTIMIZATION_AND_PERFORMANCE_A6095_ZH.md
+@@ -1,13 +1,21 @@
+ # 当前 direct x64 优化职责与性能证据
+ 
+-## R55 当前进展
++## R56 当前进展
+ 
+-当前工作分支为[Hepta2eed1e50](https://github.com/TrillionniumFoundation/Hepta/commit/2eed1e50bf0659c698e9b0e0c48ed14e70aab5f1)／[Runtime58f0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b)。CI129 Agent Source8曾在原120秒内8/8通过，e8b公开Native1及cold11/11通过，7e741 Formal154通过；CI134四个旧fixture/schema方法已最小修复。CI138两轮正式生成完成，但当前Source8再度120秒超时，原失败保留。Runtime正式family与44项Source已通过；分页Source2冻结已降为实际1,531文件，随后工具复读合同HOLD、0测试。当前配对MCP仍待。[完整当前状态](CURRENT.md)
++当前固定工作分支为[Hepta 4e49ae94](https://github.com/TrillionniumFoundation/Hepta/commit/4e49ae94601dfc000218a929ac12c354da412134)与[Runtime 58f0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b)。CI141的十条正式生成命令及原Agent Source8全部通过，零skip；Source8命令耗时104.807741527秒，原120秒上限不变。CI140分页Source2 R3也已2/2通过、零skip。CI138超时、CI139准备HOLD及更早失败均保留为历史，不改记成功。[CI141](audit/evidence/v38/r56-ci141-generation-source8-root-review.json)、[CI140](audit/evidence/v38/r56-ci140-source2-r3-root-review.json)
+ 
+-以下b602与R53/R54段落保留各自固定源码及封存时点；它们不是当前全部能力或资格的声明。
++7e741自己的CI142 Native已成功，67组1,646次通过观察／1,523个唯一ID，cold11/11及公开Native1通过；这是该历史来源的结果。4e49完整Source已由CI143实际通过：17组1,059个唯一ID、零skip；其配对MCP已在CI148的45分钟总额度下取消；前两份MCP摘要18／41项通过，第三compiler-owned场景未完成，artifact正文未读。[CI148](audit/evidence/v38/r56-ci148-mcp-cancelled-root-review.json)MCP载体22394只改58f0的一份工作流，不能把旧Native、专项Source或当前main的结果移给它。[CI142](audit/evidence/v38/r56-ci142-7e741-native-root-review.json)、[CI143完整Source](audit/evidence/v38/r56-ci143-4e49-full-source-root-review.json)、[当前配对准入](audit/evidence/v38/r56-current-pair-admission.json)、[完整当前状态](CURRENT.md)
+ 
+-以下18正文性能深读的历史基线为 Hepta `b6020051d146601d8ba2a270f9d0f76c0331ec47` / tree `2ae3add5a324e44976ffabbcd09109ee20fa765f`。已独立读取完整3446行 map `6cacd167236acbcca284090d40c7ae321aeb9d73`，与其唯一父4d3的全图逐项比较：仅官方 SUPPORT 改变，本文18个完整源码正文逐字不变。该18正文基线的初审没有运行编译、测试、SMT、Native或benchmark。后续b602自身Source1027与Formal154已实际通过，Native独立跟踪；下文R53记录实际cold失败和新增Source修复，均保留各自来源。
++Runtime22394的独立HIA contract矩阵四项均失败：CI144／145的两个c703模式各179个选中ID、178 PASS／1 FAIL；CI146／147的两个default模式各193个选中ID、191 PASS／2 FAIL，均无选中skip。默认catalog SHA预期与retained-schema旧外层断言分别过期。新后继85be54b0已发布：保留全部旧断言，明确检查complete外层，并仅把MCP作业总额度45→60分钟；原操作预算不变。新的Rust、四项矩阵与MCP结果尚未取得。[四项原件复核](audit/evidence/v38/r56-ci144-147-contract-matrix-addendum.json)、[三路径独审](audit/evidence/v38/r56-runtime-three-loop-closure-peer-review.json)、[实际发布](audit/evidence/v38/r56-runtime-three-loop-closure-publication.json)
+ 
++旧Runtime22394的普通Rust作业随后在CI149失败：首个all-features组于20个binary选中2,885项，2,883 PASS／2 FAIL，316.261秒；仍是同一默认SHA与retained外层断言，没有新增失败类型。另有46项runner报告的skip位于该2,885项之外，后续依赖步骤未执行，不能记为普通CI通过。新85be的普通Rust、四项合同矩阵与MCP共六个job已观测为QUEUED，尚无任何新终态。[CI149 Root原件复核](audit/evidence/v38/r56-ci149-old-runtime-rust-root-review.json)、[85be初始排队状态](audit/evidence/v38/r56-runtime85be-initial-queued-status.json)
++
++固定工作分支与另行观察的main分开：后续main读取已见Hepta de567cf3（PR1313）和Runtime ba5360fc。新named-binding与4e49现有certificate扩展输出存在跨文件格式／来源闭包冲突，尚未合并；静态审阅没有授予新执行资格。[main增量独审](audit/evidence/v38/r56-main-freshness-static-review.json)
++
++以下b602与R53至R55段落保留各自固定源码及封存时点；其中“当前”“待验收”均属当时记录。R56当前状态以上文和本页R56小节为准，历史结果不改写。
++
++以下18正文性能深读的历史基线为 Hepta `b6020051d146601d8ba2a270f9d0f76c0331ec47` / tree `2ae3add5a324e44976ffabbcd09109ee20fa765f`。已独立读取完整3446行 map `6cacd167236acbcca284090d40c7ae321aeb9d73`，与其唯一父4d3的全图逐项比较：仅官方 SUPPORT 改变，本文18个完整源码正文逐字不变。该18正文基线的初审没有运行编译、测试、SMT、Native或benchmark。在该历史时点，b602自身Source1027与Formal154已实际通过，Native另行跟踪；下文R53记录实际cold失败和新增Source修复，均保留各自来源。
++
+ **默认 direct x64 是确定性 lowering 加封闭计划检查；不是自动执行全程序盈利优化的管线。** 仓库另有真实的受限优化与 LLVM 研究路线，故“完全没有优化”也不准确。以下核对了实际入口、生产者、验证器、另行选择的优化接口和历史协议，不从单个 emitter 或关键词缺失推断全仓能力。
+ 
+ | 方向 | 当前源码中的实际能力 | 不能据此承诺的性能 |
+@@ -93,6 +101,24 @@
+ 
+ 固定799来源生成的Linux x64对象已由独立C caller完成8项有限输入调用，247 B HIA代码及两处链接重定位已接合到最终PIE。记录的15.849秒是包含链接、控制与中间读回的case时长，不是函数延迟或吞吐量；没有因此声称快于Rust/C++。同一大报告的分页成本正在由CI123实际原记录定位，也不能把读取优化冒充机器代码优化。[桌面ABI原件复核](audit/evidence/v38/lan-desktop-c-root-review.json)
+ 
+-## R55 新增成本证据
++## R55 新增成本证据（历史时点）
+ 
+ CI129原Source8耗时84.487秒，CI138相同八方法在120秒超时，前五完成、第六未完；保持原预算，正在由逐项observer核实重复来源校验成本。Mac ABI8的61.843秒含约59秒编排，桌面15.849秒也含链接与读回，都不是函数benchmark。旧CI123的407次read共1,088.327秒是传输成本，16→64KiB页不能推出实测4倍收益。没有新增普遍胜过Rust/C++或全局最优结论。[CI138](audit/evidence/v38/ci138-generation-source8-root-review.json)、[Mac](audit/evidence/v38/lan-mac-c-r2-root-review.json)
++
++## R56：删除一次冗余检查，保留真实成本边界
++
++af5cb在complete-pipeline bridge中删除一次冗余producer.check_selection，紧随其后的installation_manifest仍即时完整重验来源，producer入口也保留自己的即时完整检查。没有新增缓存、跨请求复用或“上轮已通过”的布尔凭据；原16个调用点、Core准入、输入和输出身份、原期限与拒绝门保留。多个故障同时存在时的首个错误顺序及瞬态并发观察窗口不保证逐事件相同，受信进程／宿主文件假设也未升级。[修复独审](audit/evidence/v38/r56-source8-fresh-check-fix-peer-review.json)
++
++| 观察 | 实际数值或结果 | 只能说明什么 |
++|---|---|---|
++| CI138旧Source8 | 原120秒上限触发，前5方法ok，第6未完、后2未进入 | 原失败成立；源码中的重复扫描不是已测得的唯一耗时根因 |
++| CI141修复后专项Source8 | unittest 103.943秒；命令104.807741527秒，8/8、零skip；原120秒保持 | 该固定来源的一次专项门通过，不是与旧runner配对的性能实验 |
++| CI143同源完整Source | 1,059唯一ID全过；其中Agent8为88.486秒，原120秒保持 | 独立的完整产品Source结果；不能将不同作业耗时差写成优化百分比 |
++| CI140分页Source2 | 两个mock-edge控制通过，完整工具／来源身份接合 | 分页正确性与边界通过，不是16→64KiB的四倍传输加速实测 |
++| 7e741 CI142 Native1／设备ABI8 | 公开编译链对象构建及旧固定设备输入实际通过 | 说明代码路径真实运行；没有强Rust/C++基线，也没有目标延迟／吞吐benchmark |
++
++CI129的84.487秒、CI138的超时、CI141的104.807741527秒与CI143的88.486秒来自不同实际作业，机器调度、文件系统及其他成本未受控，不能选最快值或把差值归因于一行修改。CI141的两轮生成、完整来源图和产物相等说明正式身份闭合；不证明稳定时延或全体请求都在此时长内完成。[CI141原件](audit/evidence/v38/r56-ci141-generation-source8-root-review.json)、[CI143普通门](audit/evidence/v38/r56-ci143-4e49-full-source-root-review.json)
++
++“高性能＋强安全”的下一步应落到一个具体负载：Agent提出算法、布局、融合或现有可验的寄存器／机器计划，确定性后端实现它，独立checker先确认所声明的语义和资源前提，再比较真实目标与强基线。默认栈槽的搬运、edge/call staging、显式plan的保存成本与检查慢路都有具体源码责任；不能由Agent提议直接删掉这些语义。若新候选超出checker域，保持拒绝或unknown，另补真实模型连接，不能用“AI认为等价”替代。
++
++净收益应把模型推理、token／费用、失败搜索、编译、证明、捕获、传输和运行都计入。重复热点可以用合法、范围明确的验证复用降低成本，但复用必须有输入／源码／工具／配置身份、有效期和失败撤销条件；本次修复没有实现这种缓存。当前没有普遍胜过C++/Rust、完整全程序最优、所有循环自动向量化或所有平台共同加速的证据。受限功能正确性、更强的局部机器性质与较低总成本可以逐项取得，彼此不自动推导。
+diff --git a/docs/audit/HIA_ARCHITECTURE_DECISIONS_V38_ZH.md b/docs/audit/HIA_ARCHITECTURE_DECISIONS_V38_ZH.md
+--- a/docs/audit/HIA_ARCHITECTURE_DECISIONS_V38_ZH.md
++++ b/docs/audit/HIA_ARCHITECTURE_DECISIONS_V38_ZH.md
+@@ -1,8 +1,8 @@
+-# HIA 架构、机器码、自举与 Agent 接入审计（证据系列 V38，修订 R55）
++# HIA 架构、机器码、自举与 Agent 接入审计（证据系列 V38，修订 R56）
+ 
+ **结论：HIA 已具有独立语言语义、直接机器码路径和有实际证据的限定自举；“整套 Core 已完全自托管”“全语言绝对安全”“全局性能超过 Rust/C++”“一份代码已经覆盖全部局域网设备”仍未成立。** 本版把已执行结果、已发布源码、静态审阅和后续目标分开记录。整体状态为 **OPEN**。
+ 
+-**最新同源状态：** Hepta2eed1e50与Runtime58f0已发布。CI129 Source8曾8/8通过，e8b公开Native1通过，7e741 Formal154通过；旧fixture/schema修复的实际SUPPORT已生成。CI138当前Source8再次超时，Source2在工具复读合同处HOLD，均保留原失败。Runtime两轮family及Source44完成；同一799a来源的桌面与Mac C ABI8通过，Android仅完成新身份及工具／资源只读核验。详见11.21和[CURRENT](../CURRENT.md)，11.1–11.20保留各自封存时点。
++**最新同源状态：** 当前固定产品为Hepta4e49ae94／Runtime58f0。CI140分页Source2 R3已2/2通过、零skip；CI141十条正式生成命令及原Agent Source8全部通过，命令104.807741527秒、原120秒保持；4e49完整Source随后在CI143完成17组1,059个唯一ID、零skip。7e741自己的CI142 Native已成功，cold11/11与公开Native1成立，但该run仍保留旧Source CI134失败；它不转授4e49。配对MCP载体22394的CI148已在45分钟总额度下取消；前两份MCP摘要18／41项通过，第三compiler-owned场景未完成。独立contract矩阵CI144–147四项均失败：两个c703模式各178 PASS／1 FAIL，两个default模式各191 PASS／2 FAIL；85be三路径修复后继已发布，明确修两处断言并只把MCP总额度45→60分钟；原操作预算不变，尚无新门结果。旧普通Rust的CI149亦为2,883 PASS／2 FAIL，仍是同两处断言；85be六项新门已观测QUEUED。Android R1／R2都在ai395准备写文件时EDQUOT，尚无链接／ADB／目标执行；Mac固定八输入的原件独审已闭合。CI138超时、CI139 HOLD和所有更早失败保留。最新事实见11.22及[CURRENT](../CURRENT.md)，11.1–11.21完整保留各自历史封存时点。[CI140](evidence/v38/r56-ci140-source2-r3-root-review.json)、[CI141](evidence/v38/r56-ci141-generation-source8-root-review.json)、[CI143](evidence/v38/r56-ci143-4e49-full-source-root-review.json)
+ 
+ 
+ 此前已取得普通 Source／Formal／Native 完整结果的历史产品提交为 [Hepta 2f338f92](https://github.com/TrillionniumFoundation/Hepta/commit/2f338f92064e5b67f2d3b77f15ab4469ab4a67b1)。它承接以 f633 为父的 5ea10125 六项作者修改，再加入正式生成的 SUPPORT；完整最终树为 `9c9c34ea948af14fa1ab79b5ea017403cf28fae8`，3,394 文件、92,332,666 B。托管 CI70 的专项 Source15 和 13 个阶段已实际通过；本提交自己的正式 Source961（14 组、961 个唯一方法、无失败／错误／跳过）和 Formal152 也已通过；CI80 普通 Native 原日志现已核为 66 组、1,630 次通过观察／1,507 个唯一 ID，cold 11/11、language 1,242/1,242、keyword 5,163 分列。Source15 与正式 Source 使用各自选择器，不拼接计数；新的两秒执行结果另由下述 CI81 的原件授予，不能由 Source／普通 Native 结果推定。[CI70](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49408299864)、[CI70 完整原件复核](evidence/v38/ci70-source15-root-review.json)、[2f Source／CI73](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49410366958/job/152083656469)、[2f Formal／CI72](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49410366955/job/152083655830)
+@@ -22,6 +22,12 @@
+ 
+ | 对象 | 精确身份 | 本版如何使用 |
+ |---|---|---|
++| R56固定Hepta产品 | [4e49ae94](https://github.com/TrillionniumFoundation/Hepta/commit/4e49ae94601dfc000218a929ac12c354da412134)，tree37eeaa22e95e9f102e22d9834288b02e57d21861；3,454文件／94,330,875 B | 父af5cb去掉一次重复来源检查；CI141实际SUPPORT已发布，CI143普通完整Source已通过；本来源Native／Formal不借旧结果 |
++| R56固定Runtime产品与MCP载体 | [58f0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b) → [22394a1d](https://github.com/TrillionniumFoundation/hepta-runtime/commit/22394a1d4bdf3ac32e3f47680a59a5e589fc8803)，tree78b4cb7f2e9aa18d4b943b91992c39ec267441a8；9,758文件／408,905,692 B | 产品代码不变，仅一份MCP工作流绑定4e49；CI148在45分钟总额度下取消，前两场景部分结果保留，第三场景未完成 |
++| R56 Runtime合同矩阵已读终态 | Runtime22394，CI144–147，run49598217798的四个profile／feature组合 | c703两个模式各178 PASS／1 FAIL，default两个模式各191 PASS／2 FAIL；catalog固定SHA与retained旧外层断言分别待修，独立MCP和普通Rust不代填 |
++| R56已发布Runtime验收后继 | [85be54b0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/85be54b00fbe151c7bae272e3cd63dda5ca372c2)，sole parent22394，tree db32af99df1eacc42f024395ee3a3e954136ddd1，9,758叶 | 两测试修正＋MCP总额度45→60分钟；生产与操作预算不变，六项新门已观测QUEUED，新的Rust／四矩阵／MCP终态待取得 |
++| R56新增的历史来源Native终态 | [7e741adb](https://github.com/TrillionniumFoundation/Hepta/commit/7e741adb6fc4cd54458d984887c6a937056ed495)，CI142 | 67组1,646次ok／1,523唯一ID、零skip；原run因CI134失败，Native job成功与run失败分别记录；artifact仅日志元数据 |
++| R56独立main时效观察 | [Hepta de567cf3](https://github.com/TrillionniumFoundation/Hepta/commit/de567cf3f21b6f80865ee087923d3c24c76a362c) 与 [Runtime ba5360fc](https://github.com/TrillionniumFoundation/hepta-runtime/commit/ba5360fc033b82541e4d291b244910eedd581dc0) | 不同于固定配对，未合并；PR1313新binding与现有证书扩展输出有明确接口／来源闭包冲突，见11.22；不迁移新main自述资格 |
+ | Hepta 已完整取得原 Source/Formal/Native 成功的基线 | [16c0d200](https://github.com/TrillionniumFoundation/Hepta/commit/16c0d20089eefc270a65229c18b2c42fc9ae61b2) | 原有各层资格的事实来源；新 compiler-owned 完整 f0 方法仍另行验收 |
+ | 前置处理和 Agent discovery | [06a32ab7](https://github.com/TrillionniumFoundation/Hepta/commit/06a32ab77f6cf7aadc294388b4c81d6b95344d40) | Source935、Formal152与Native1630次执行、1507唯一方法，均已原日志复核 |
+ | 新 source-bound producer | [1c2ab84b](https://github.com/TrillionniumFoundation/Hepta/commit/1c2ab84be0e53369f4f09b26d4eaab7f8da43315) | 本地新producer Source7通过；整提交正式Source935、Formal152、Native1630成功；新的完整f0 Native/MCP方法未因此获资格 |
+@@ -39,9 +45,11 @@
+ | Runtime 原合流主线基线 | [afa46b43](https://github.com/TrillionniumFoundation/hepta-runtime/commit/afa46b43a4c305079911666f87dbf8f8729a525f) | 9,594 文件、402,403,112 B 完整 Git 树已核；与 d835 的合流以此为基线，不再称为最新 main |
+ | Runtime 合流作者与正式来源投影 | [059391dc](https://github.com/TrillionniumFoundation/hepta-runtime/commit/059391dcacf5e9c8cb621d99afcb117ee8893ee9) → [80a404c0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/80a404c0f6d35d37f384e5125c7423ab13de7923) | 059391 的两父为 afa／d835；Source40 与两轮正式投影实际通过后，80a 以它为唯一父发布 ledger。最终 tree a5a7cc5a、9,601 文件／404,072,351 B；自身 Rust 在途，MCP 与最新 main 合流仍待，raw NOT_REVERIFIED |
+ | Runtime 固定 f633 的历史 oracle 后继 | [f08b4459](https://github.com/TrillionniumFoundation/hepta-runtime/commit/f08b445998eb23c53b8ae6155ff2ab9d399dd772) | sole parent d835；9,431 文件、388,356,019 B。CI74 自身 Rust 成功；CI75 恢复原 Source12 为 12/12，编译／链接成功、小输入报告通过，完整历史输入的原两秒 owner 超时。独立 owner／parent 等 13 份存在但未输出的正文仍有缺口 |
+-| Runtime 最新 main 观察 | [70ff5927](https://github.com/TrillionniumFoundation/hepta-runtime/commit/70ff5927b1605cef632ea5c15c2bd6847a2d4886) | tree 4b1f8793、9,750 文件／406,452,836 B；相对 afa 的 179 路径与本分支 23 路径有 9 个不同正文交点。完整图已核；对应三方合流源码 8cad 已发布，仍待格式化、正式投影与自身验收，原提交自述 CI 成功未转签 |
++| Runtime 当时的main观察（历史） | [70ff5927](https://github.com/TrillionniumFoundation/hepta-runtime/commit/70ff5927b1605cef632ea5c15c2bd6847a2d4886) | tree 4b1f8793、9,750 文件／406,452,836 B；相对 afa 的 179 路径与本分支 23 路径有 9 个不同正文交点。完整图已核；对应三方合流源码 8cad 已发布，仍待格式化、正式投影与自身验收，原提交自述 CI 成功未转签 |
+ | selected SSA reflection 源码候选 | [e19e93fc](https://github.com/TrillionniumFoundation/Hepta/commit/e19e93fc6bd67bf1daae8fed71bcf278faaae110) | 原四文件执行 CI82 时失败；最小修订 e3675e4e 随后通过 CI83 固定 SSA 检查，新 14 项命题与原 7 模型／114 项统计分列，见 11.9 |
+ 
++表中R56行是当前固定状态；其余行保留历史来源和当时的“在途／待”描述，不作为后继终态。R56发布及配对身份见[发布原件](evidence/v38/r56-hepta4e49-generated-publication.json)、[配对准入](evidence/v38/r56-current-pair-admission.json)，main时效与具体冲突见[静态独审](evidence/v38/r56-main-freshness-static-review.json)。
++
+ 这些 main 更新属于并行工作，不能归功于本次 Root 的发布，也不能用来覆盖已保存失败。Root 本轮自己的产品发布使用独立分支和有预期旧值的 ref 更新，没有覆盖两个 main。运行中状态仅是本版最后一次观察，不能解释为实时状态或持续后台工作的承诺。
+ 
+ 关键新增证据见 [新增Source与Formal原件复核](evidence/v38/ci48-root-review.json)、[新增Native原件复核](evidence/v38/ci50-root-review.json)、[前一批Native原件](evidence/v38/ci44-root-review.json)、[producer 独立最终复核](evidence/v37/compiler-owned-producer-root-review.json)、[producer 发布回执](evidence/v37/compiler-owned-producer-publication.json)。既有基线和历史设备证据见 [V36 固定报告](HIA_ARCHITECTURE_DECISIONS_V36_ZH.md)。
+@@ -776,18 +784,100 @@
+ 五个公开CPU build profiles是输入域和目标对象格式选择；在共同支持域内同一Core可分别构建各ISA/ABI。源码相同不等于binary相同，更不等于OS API、Windows PE/COFF＋Win64、JNI/App或GPU/NPU自动可用。
+ 
+ 
++
++## 11.22 R56：当前来源的完整Source通过，真实MCP与设备边界分开推进
++
++### 11.22.1 当前固定来源与真实终态
++
++本轮当前产品是[Hepta4e49ae94](https://github.com/TrillionniumFoundation/Hepta/commit/4e49ae94601dfc000218a929ac12c354da412134)／[Runtime58f0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b)。4e49是af5cb的一份实际生成SUPPORT后继，3,454叶／94,330,875 B完整图已核。Runtime的当前真实MCP载体22394是58f0的工作流单叶后继，产品代码未改，完整9,758叶身份已核；正式来源投影仍不宣称重验历史raw真实性。[Hepta发布](evidence/v38/r56-hepta4e49-generated-publication.json)、[配对准入](evidence/v38/r56-current-pair-admission.json)、[配对发布](evidence/v38/r56-current-pair-publication.json)
++
++| 作业／来源 | 本轮实际结果 | 保留的范围 |
++|---|---|---|
++| CI140，分页Source2 R3 | 2/2、零skip；20名字／15正文完整；1,531工具文件及253个loaded模块接合 | 六份固定输入的mock-edge Source；不是真实MCP、机器执行或分页性能实验 |
++| CI141，af5cb正式生成＋Source8 | 十条原命令exit0；两轮五产物、final及after-tests图一致；8/8、零skip | 原120秒门不变；发布同一实际生成结果为4e49 |
++| CI142，7e741自己的Native | 67组，1,646次ok／1,523唯一ID，零skip／failure／error；cold11/11、公开Native1通过 | Native job成功，整个run因旧Source CI134仍失败；不转授4e49或当前MCP |
++| CI143，4e49完整Source | 17组，1,059个唯一ID，零重复／skip／failure／error；原聚合808、公开Source9、Agent8都完成 | 89生成组件及315 wire检查分列；不加成测试数，也不改成Native或证明 |
++| CI144／CI145，22394的c703合同矩阵 | 各179个选中ID中178 PASS／1 FAIL、零选中skip | 首个默认catalog SHA断言过期；修复已随85be发布，尚无新矩阵终态 |
++| CI146／CI147，同一Runtime的default合同矩阵 | 各193个选中ID中191 PASS／2 FAIL、零选中skip | 另有retained-schema旧外层预期失败；85be显式检查新外层并保留全部旧断言，尚无复验结果 |
++| CI149，旧Runtime22394普通Rust | 2,885选中项中2,883 PASS／2 FAIL，20个binary、316.261秒 | 同两类陈旧断言；46项skip在选中数之外，后续gate跳过，非全CI成功 |
++| CI148，4e49／22394真实MCP | CANCELLED：原45分钟总额度，第三compiler-owned场景未完成 | 151个unittest全ok；前两份MCP摘要18／41项全真，artifact仅日志元数据，非全作业PASS |
++
++CI140保留原两个ID和全部cap。外部工具采用同FD完整读取和前后属性观察；产品／控制仍走原sealed-input读取，未知加载来源或cache仍拒绝。1531份文件合计62,170,939 B；253个loaded模块与206份存在的cache有身份接合。工具权限和硬链接只是被观察的事实，不把外部系统工具提升为不可变可信基。CI132原8,192文件上限失败和CI139准备HOLD永久保留，CI139具体失败路径／权限属性仍未知。[Root](evidence/v38/r56-ci140-source2-r3-root-review.json)、[完整记录](evidence/v38/r56-ci140-source2-r3-capsule.json)
++
++CI141收齐68名字／34正文、3,828,449 B。unittest本体103.943秒，包含启动等成本的命令104.807741527秒，原120秒上限不变；全方法122.663936271秒，不与单条Source命令混称。SUPPORT只更新bridge源码哈希，catalog／schema／journal／coverage未变。af5cb删除一次重复check_selection，紧接的installation_manifest与producer入口仍进行两次即时完整重验，无缓存、无跨请求复用、无删测试或改时限。多故障情况下首因顺序和瞬态观察窗口不保证完全一致；受信宿主假设不升级。[Root](evidence/v38/r56-ci141-generation-source8-root-review.json)、[完整记录](evidence/v38/r56-ci141-generation-source8-capsule.json)、[修复独审](evidence/v38/r56-source8-fresh-check-fix-peer-review.json)
++
++CI143固定实际4e49／tree37ee，32个元数据步骤成功。28个配置步骤中26份实际run正文，逐字接合原24份Hepta脚本及两份身份守卫，前后commit／tree／工作流和tracked diff均一致。原聚合808、独立公开Source9和Agent8全部完成；Agent8本次88.486秒，原120秒门保持。这次完整Source确实覆盖了CI134四个fixture/schema修复方法所在的原门，不借用专项8项的结果；旧CI134失败仍保留。[CI143完整Root复核](evidence/v38/r56-ci143-4e49-full-source-root-review.json)
++
++CI144／CI145属于Runtime22394的独立HIA contract矩阵run49598217798。c703-native-v1的all与no-default两个模式各实际选中179个唯一ID（两者为同一组ID），各178 PASS、1 FAIL、零选中skip；2,738／2,681是nextest筛选排除，不能记为已选中测试跳过。唯一失败均为`hia_build_contract_exact_catalog_and_descriptions_are_fixed_at_build_time`，停在第719行的第一个默认catalog SHA断言。该方法无论选中哪个profile，都会同时核两份catalog；实际默认catalog SHA为270ff722…c371f846，测试仍固定旧597fcaee…3e34b83，C703的5fa3f5dd…9913ca68保持正确。[CI144原流](evidence/v38/r56-ci144-c703-all-original.log)、[CI145原流](evidence/v38/r56-ci145-c703-no-default-original.log)、[Root复核](evidence/v38/r56-ci144-145-catalog-pin-root-review.json)
++
++随后取得的CI146／CI147分别为同一run的default/no-default与default/all：各193个选中唯一ID、191 PASS／2 FAIL、零选中skip；摘要分别21.971／22.821秒。除同一哈希断言外，default-only方法`hia_retained_ecba_old_schema_remains_the_exact_nested_default_branch`在第319行期待compiler_owned_source_profile，但实际外层已是complete_pipeline_source_profile。全四项共744次观察、738 PASS／6 FAIL，跨模式只有193个唯一ID；失败复述行不重复计数。这个新失败必须单独保留，不能以单行哈希修复宣布矩阵已关闭。[CI146原流](evidence/v38/r56-ci146-default-no-default-original.log)、[CI147原流](evidence/v38/r56-ci147-default-all-original.log)、[四项独立复核](evidence/v38/r56-ci144-147-contract-matrix-addendum.json)、[default矩阵Root核对](evidence/v38/r56-ci146-147-default-root-review.json)
++
++新后继在原单行哈希修复上补入retained测试的明确新外层：先要求allOf恰好一项及complete_pipeline_source_profile条件，再沿else执行原compiler、resource与ECBA完整相等断言。全部11项inputSchema、按这三层明确条件取得的旧outputSchema，均由完整catalog独立比较一致；生产代码、catalog和旧拒绝控制不变。两个测试路径未进入已读family／REA来源登记，本片没有额外派生更新义务。原单行稿在未发布时被替代；两文件合并修复已完成静态审阅，仍须正式矩阵验证。[原单行稿](evidence/v38/r56-runtime-catalog-test-pin-fix-bundle.json)、[最终三路径候选](evidence/v38/r56-runtime-three-loop-closure-bundle.json)、[最终独审](evidence/v38/r56-runtime-three-loop-closure-peer-review.json)
++
++旧Runtime22394的普通Rust作业随后在CI149失败：首个all-features组于20个binary选中2,885项，2,883 PASS／2 FAIL，316.261秒；仍是同一默认SHA与retained外层断言，没有新增失败类型。另有46项runner报告的skip位于该2,885项之外，后续依赖步骤未执行，不能记为普通CI通过。新85be的普通Rust、四项合同矩阵与MCP共六个job已观测为QUEUED，尚无任何新终态。[CI149 Root原件复核](evidence/v38/r56-ci149-old-runtime-rust-root-review.json)、[85be初始排队状态](evidence/v38/r56-runtime85be-initial-queued-status.json)
++
++CI148是独立MCP run49598217749／job152733948080的真实终态：原45分钟总额度耗尽时取消，停在第三个compiler-owned场景，没有该场景完成报告。此前151个唯一unittest ID全部ok；Typed Agent三项98.565秒、Resource Agent三项108.177秒。两份完整MCP stdout摘要分别18／41项全真，第一份包含新complete-pipeline对象／原件接合、执行与机器证明拒绝、三owner重启重放；cold11／language1,242分列，不加到151个测试数。日志支持已完成部分，不支持全MCP作业PASS；176,918,768 B artifact正文未下载，不能声称全部对象、收据和镜像已独立重读。[CI148原流](evidence/v38/r56-ci148-mcp-cancelled-original.log)、[Root复核](evidence/v38/r56-ci148-mcp-cancelled-root-review.json)
++
++三路径后继[Runtime85be54b0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/85be54b00fbe151c7bae272e3cd63dda5ca372c2)已发布在独立分支，唯一父22394，tree db32af99df1eacc42f024395ee3a3e954136ddd1、9,758叶全部核对。它包含两份测试修正，以及MCP工作流两行说明和总作业额度45→60分钟；原脚本、cold180秒、两worker及所有操作／证明／capture预算逐字保持。原前两段MCP组时间戳约为644.423／866.387秒，第三段开始约379.322秒后遇到总作业取消；这不是第三段完整耗时或死锁证据。新额度是明确的作业安排变化，不是编译提速或成功保证。新分支不取消旧Rust运行，也未重复手动dispatch；当前只确认发布，新的Rust、四项矩阵与MCP终态仍待。[准入](evidence/v38/r56-runtime-three-loop-closure-admission.json)、[发布](evidence/v38/r56-runtime-three-loop-closure-publication.json)
++
++Source的CI143成功、合同矩阵CI144–147失败与MCP的CI148取消分别记录；发布回执中更早的QUEUED／RUNNING保留当时状态，不用partial PASS覆盖取消。
++
++### 11.22.2 CI142的真实对象路径与原件上限
++
++CI142原checkout确为7e741。首份reservation曾使用未经验证的fallback身份；该字段无效，原reservation与显式更正同时保留，最终来源由实际run及原checkout接合确定。95个job步骤成功，87个原工作流脚本逐项对应，67个测试组完整计数；3条多行docstring ID与10条动态local ID按完整原文恢复。1,646是含Source／控制在内的作业内观察，不能解释为1,646次独立目标机器执行。[身份更正](evidence/v38/r56-ci142-reservation-correction.json)、[Root](evidence/v38/r56-ci142-7e741-native-root-review.json)、[独审](evidence/v38/r56-ci142-7e741-native-peer-review.json)
++
++公开Native1真实经过同源cold、原四阶段builder和公开source-export API，得到并核对完整manifest／image来源、对象符号和导出、收据及capture。它生成的对象没有执行，machine_semantics_proved、Agent_MCP_integrated、installed_worker_qualified仍为false。cold11/11及B1=B2=B3、language1,242与keyword5,163分别记录，不互相相加。旧local service／Typed／Resource场景不能代填新complete-pipeline真实MCP结果。
++
++两个artifact仅取得上传日志元数据，约1.15 GB主包及keyword包未下载；因此不能声称已独立重读其全部冷报告、原始镜像、对象、SMT或环境文件。本次结论是完整原日志及工作流接合支持的范围，区别于早先CI108对58件选定原文的完整读取。
++
++
++### 11.22.3 形式化连接、源码接线与可信基础
++
++现有selected x86链已取得实际Core／mapping／证书、三次Lean调用、真实对象和最终ELF之间的连接；CI108完整58件原文中，正例第1项SAT、后5项UNSAT，实际字节负例在第5项SAT形成反例并拒绝，第6项未执行。机器checker的Lean_kernel_result_consumed仍为false：同次输入和输出可接合，不等于Python机器检查器消费了Lean内核的授权。原114项抽象声明、register_safety的14项／272VM、初始化16项及新证书桥分列，不累加为全语言或完整ISA证明。[CI108独立原件接合](evidence/v38/ci108-selected-peer-review.md)
++
++当前ARM工作复用原公开对象checker，固定799a来源的261份导出、1,920 B原Core和864 B Android ET_REL；完整calculate文本172 B。载体只调用原CLI一次，owner总15,000 ms覆盖捕获、全部五查询、清理和终端发布，不是每query15秒。一个SAT确认前提非空，四个UNSAT分别检查私有已初始化栈范围、整数callee状态／SP、恢复LR后的完整返回及full x0等于Core零扩展结果。控制与源图已经静态核对，实际READY解释器／Z3身份及solver终态仍待，不将计划或原件hash称为证明结果。[ARM载体独审](evidence/v38/r56-arm64-object-proof-controller-peer.json)
++
++该ARM模型依赖private576 B栈、对齐SP、有效LR、完整文本不变映射，以及可信Python／Core／A64解码和整数栈模型、CPython及固定Z3。文件身份不证明加载内存与文件对应；没有完整ABI、FP/SIMD、并发／信号、侧信道或Lean证明。现有linked-image profile要求受限静态ET_EXEC并拒绝动态解释器、元数据和未定义导入；拟用Bionic／linker64的Android ET_DYN PIE不能借此获证。对象证明、链接字节关系、设备有限调用和OS权限必须各自取证，不绕过不兼容判定。
++
++### 11.22.4 Android准备失败与Mac有限运行
++
++| 阶段／设备 | 原终态 | 准确解释 |
++|---|---|---|
++| Android R1 desktop准备 | 260份源／12项工具核验通过，exit0 | 数据与工具准备，不是链接或目标执行 |
++| Android R1 ai395准备 | 写android_case.py时errno122 EDQUOT、exit1 | 在120秒case钟、链接、ADB和目标之前停止 |
++| Android R2 desktop准备 | 同一固定输入的独立准备exit0 | 不改写R1结果 |
++| Android R2 ai395准备 | 改用另一tmpfs后，同一写入位置仍EDQUOT、exit1 | 总free和W_OK不足以证明每UID配额；没有Android runtime PASS |
++| 固定799a Mac R2 | 原一次链接＋一次八输入运行通过，144 B stdout等于oracle | 与新Android准备失败不同；不转授当前4e49或全输入／全平台 |
++
++R1／R2私有wire分别1,303,940／1,320,978 B；本版所据Root准备回执记录本地保存，耐久归档需另接明确后继回执。失败不是UNKNOWN，也不是A64代码／ABI失败。R3实际第一次desktop状态观察遇到SSH255，随后只恢复同一个原job，取得outer0、完整420 B stdout及124,408 B准备结果；Root已接合全部260源。控制器没有恢复派发后续阶段，仍为HOLD：relay、120秒case时钟、链接、ADB与目标均未开始。恢复成功的准备结果不改写R1／R2，也不构成Android执行资格。[R3实际Root复核](evidence/v38/r56-android-r3-actual-root-review.json)[R1 Root](evidence/v38/r56-android-r1-preparation-root-review.json)、[R2 Root](evidence/v38/r56-android-r2-preparation-root-review.json)、[desktop准备](evidence/v38/r56-android-r1-desktop-preparation.json)
++
++Mac独审核52名字／41正文，33,736 B Mach-O前后逐字相同，172 B HIA文本与8次C调用目标接合；HDG1内层link/run的0与外层0分别核对。原R1环境拒绝保留，未单独序列化的OS waitid不是已取得原件；签名结构和段标志不等于密码学签名验证或实时RX页检查。61.843秒包含约59秒编排，desktop15.849秒也包含链接和回读，均非函数benchmark。[Mac独审](evidence/v38/r56-mac-r2-peer-review.json)
++
++五个公开CPU build profiles仍表示各自输入域和目标对象格式。共同支持域的一份Core可以分别构建不同对象，不能承诺一份binary在x64 Linux／Windows、Mac ARM、Android和GPU/NPU通行。设备CPU／OS、当前源码安装、Runtime远程调用、App API和每个加速器驱动／backend分别验收；ROG、AI MAX、pocket4及手机的历史可达性／资源观察不替代当前执行收据。
++
++### 11.22.5 main合流与“高性能＋强安全”的实质下一步
++
++本轮时效审阅先固定Hepta8b635141，最后读取已推进到de567cf3（PR1313）；Runtime仍ba5360fc。它们与4e49／58f0不是同一图。PR1312区分HTTP(S)文档链接和本地引用，保留实际本地缺件拒绝；PR1313新增named模型／桥接profile，但没有自动纳入原普通Source／Formal选择器。这是静态实现与声明，不能算已执行的新Lean结果。[main完整静态审阅](evidence/v38/r56-main-freshness-static-review.json)
++
++已确认的未来合流阻断是跨文件接口：新named-binding期待旧exporter的固定后缀及恰好四个mapping字段；4e49的真实exporter已有certificate尾部和ssa_certificate字段，新的来源清单还未包含这些实际依赖。路径没有冲突也不能直接合入并改名转签。最小修复应显式定位原register数据、同时保留和验证完整证书扩展，更新真实来源闭包与profile身份，保持旧固定spec／负控，再验新profile；不能截掉尾部、忽略任意未知字段或删除旧证明来求通过。Runtime五处路径交点及派生身份亦须另候选处理，旧owner缺失仍保留原UNKNOWN，不授权重放或替代owner。
++
++用户所要的高性能可由Agent主导搜索，但候选实施仍需要确定性的lowering／寄存器栈计划／ABI／编码和独立验证。默认栈槽、显式受检register plan、特定fold／call／loop变换及LLVM研究路线各有域，不能统一称自动全程序最优。af5cb关闭一次重复检查，CI141和CI143取得真实Source成功；CI129的84.487秒、CI141命令104.807741527秒、CI143 Agent8的88.486秒来自不同作业，不能相减后宣传提速或唯一根因。[性能职责与实测边界](../HIA_OPTIMIZATION_AND_PERFORMANCE_A6095_ZH.md)
++
++接下来最有价值的闭环是：完成85be的全部MCP场景，将CI148已有日志结果与来源／对象／重放原件接合；再对一个checker可覆盖的负载，固定相同算法、布局、整数与错误语义、ABI、硬件及强优化Rust/C++基线，测完整收益。NDU账本要包含模型推理、token／费用、失败候选、编译、证明、捕获和传输；报告无收益或更慢的例子。全Core自托管、扩大证明域和每台设备部署继续按具体职责完成，不把更多抽象定理数或更多测试数当整体安全和性能结论。
++
+ ## 12. 按依赖推进的关闭条件
+ 
+-| 顺序 | 下一交付与关闭条件 |
++| 顺序 | 下一交付与准确关闭条件 |
+ |---|---|
+-| 1. 当前来源验证 | 014725的正式生成已发布2eed；审阅并验证Source8重复检查最小修复，再运行最终源码的原Source/Formal/Native。修复Source2外部工具观察合同，保留原2IDs、全部预算及历史失败。 |
+-| 2. 同源Agent接入 | 固定正式生成后的Hepta与Runtime58f0，实际stdio MCP完成discover/context/candidate/verify/emit/readback/replay，绑定source、cold、manifest和完整产物；安装服务另验。 |
+-| 3. 全Core自托管 | 用HIA补齐composite/nominal lowering、完整current compiler覆盖与公共payload链；冷固定点、独立验证、真实产品调用分别验收，宿主OS职责明示。 |
+-| 4. 证明到机器 | 将Core性质与lowering、对象、链接后机器字节连接；列出checker、FFI、内核和硬件假设，与Rust＋证明工具在同等前提下比较。 |
+-| 5. Agent/NDU与性能 | 采用同算法、语义、检查、ABI、硬件及强优化Rust/C++基线；计入模型推理、失败搜索、证明、构建、测量和运行总成本，报告无收益例。 |
+-| 6. LAN与手机 | 对共同支持域源码分别构建各ISA/ABI，再逐设备取得链接、装载、权限、ABI调用和Runtime安装证据；CPU、App API、GPU/NPU分别验收。 |
++| 1. 当前来源普通门 | 4e49完整Source的CI143已实际通过；Source2 R3及Agent Source8也有各自原件。Runtime修复catalog固定pin与retained外层预期，保留CI144–147原失败及全部旧合同断言，完整修复经正式矩阵验收。当前Native／Formal与普通Rust各需自己的来源及终态，旧结果不代签。 |
++| 2. 同源Agent接入 | 保留CI148取消与已完成部分；85be以60分钟总额度安排原场景，实际完成后逐项接合discover、context、candidate、Core证明、emit、对象回读与重放。cold180秒、两worker及全部操作权限／预算不变，安装服务另验。 |
++| 3. 全Core自托管 | 补齐HIA内的composite／nominal lowering、完整current compiler覆盖与公共payload链；有限固定点、真实编译调用、默认入口和宿主服务分别验收，不把primitive准入等同全部Core。 |
++| 4. 证明到机器 | 保留CI108真实Core／certificate／Lean／SMT／对象／最终字节连接。ARM先对固定原对象用原15,000 ms／五义务取得实际solver原件；动态ET_DYN需另有合适模型，不能套静态ET_EXEC合同。 |
++| 5. Agent／NDU净收益 | 固定同算法、语义、检查、ABI、硬件及强优化基线；计入模型、失败搜索、证明、构建、测量、传输与运行总成本，保留无收益例。不得从一次门通过、文件更小或低级代码形式推出普遍性能优势。 |
++| 6. LAN与手机 | Android先关闭新case的数据准备阻断，再取得原对象→链接文件→实际八输入的完整原流和期限／清理证据。R1／R2 EDQUOT保留；current源码安装、App API、GPU/NPU与每台设备分别验收。 |
++| 7. 新main合流 | 先解决PR1313与现有certificate扩展的真实接口／来源闭包冲突及Runtime交点，再形成独立候选并正式生成。保留旧负控和资格边界，不因Git路径可合并而宣称语义兼容。 |
+ 
+-历史UNKNOWN、原失败与缺件保留。整体OPEN；具体证明、机器性能、每台设备和完整Core分别验收，不声称全部闭合或40小时完成。
++CI148取消已经入账，85be后继结果仍须同次真实终态与可用原件；本文不预报后继成功，也不提供未来后台工作承诺。历史UNKNOWN、取消、失败与未读artifact保持原状。整体仍OPEN：具体证明、真实机器性能、每台设备和完整Core各有可核关闭条件，不声称绝对安全、全平台、全输入、普遍超过Rust/C++或40小时全部完成。
+ 
+ ## 参考与证据入口
+ 

@@ -1,12 +1,20 @@
 # 当前 direct x64 优化职责与性能证据
 
-## R55 当前进展
+## R56 当前进展
 
-当前工作分支为[Hepta2eed1e50](https://github.com/TrillionniumFoundation/Hepta/commit/2eed1e50bf0659c698e9b0e0c48ed14e70aab5f1)／[Runtime58f0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b)。CI129 Agent Source8曾在原120秒内8/8通过，e8b公开Native1及cold11/11通过，7e741 Formal154通过；CI134四个旧fixture/schema方法已最小修复。CI138两轮正式生成完成，但当前Source8再度120秒超时，原失败保留。Runtime正式family与44项Source已通过；分页Source2冻结已降为实际1,531文件，随后工具复读合同HOLD、0测试。当前配对MCP仍待。[完整当前状态](CURRENT.md)
+本轮生成与初始MCP配对的产品基线为[Hepta 4e49ae94](https://github.com/TrillionniumFoundation/Hepta/commit/4e49ae94601dfc000218a929ac12c354da412134)与[Runtime 58f0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b)。CI141的十条正式生成命令及原Agent Source8全部通过，零skip；Source8命令耗时104.807741527秒，原120秒上限不变。CI140分页Source2 R3也已2/2通过、零skip。CI138超时、CI139准备HOLD及更早失败均保留为历史，不改记成功。[CI141](audit/evidence/v38/r56-ci141-generation-source8-root-review.json)、[CI140](audit/evidence/v38/r56-ci140-source2-r3-root-review.json)
 
-以下b602与R53/R54段落保留各自固定源码及封存时点；它们不是当前全部能力或资格的声明。
+7e741自己的CI142 Native已成功，67组1,646次通过观察／1,523个唯一ID，cold11/11及公开Native1通过；这是该历史来源的结果。4e49完整Source已由CI143实际通过：17组1,059个唯一ID、零skip；其配对MCP已在CI148的45分钟总额度下取消；前两份MCP摘要18／41项通过，第三compiler-owned场景未完成，artifact正文未读。[CI148](audit/evidence/v38/r56-ci148-mcp-cancelled-root-review.json)MCP载体22394只改58f0的一份工作流，不能把旧Native、专项Source或当前main的结果移给它。[CI142](audit/evidence/v38/r56-ci142-7e741-native-root-review.json)、[CI143完整Source](audit/evidence/v38/r56-ci143-4e49-full-source-root-review.json)、[当前配对准入](audit/evidence/v38/r56-current-pair-admission.json)、[完整当前状态](CURRENT.md)
 
-以下18正文性能深读的历史基线为 Hepta `b6020051d146601d8ba2a270f9d0f76c0331ec47` / tree `2ae3add5a324e44976ffabbcd09109ee20fa765f`。已独立读取完整3446行 map `6cacd167236acbcca284090d40c7ae321aeb9d73`，与其唯一父4d3的全图逐项比较：仅官方 SUPPORT 改变，本文18个完整源码正文逐字不变。该18正文基线的初审没有运行编译、测试、SMT、Native或benchmark。后续b602自身Source1027与Formal154已实际通过，Native独立跟踪；下文R53记录实际cold失败和新增Source修复，均保留各自来源。
+Runtime22394的独立HIA contract矩阵四项均失败：CI144／145的两个c703模式各179个选中ID、178 PASS／1 FAIL；CI146／147的两个default模式各193个选中ID、191 PASS／2 FAIL，均无选中skip。默认catalog SHA预期与retained-schema旧外层断言分别过期。新后继85be54b0已发布：保留全部旧断言，明确检查complete外层，并仅把MCP作业总额度45→60分钟；原操作预算不变。新的Rust、四项矩阵与MCP结果尚未取得。[四项原件复核](audit/evidence/v38/r56-ci144-147-contract-matrix-addendum.json)、[三路径独审](audit/evidence/v38/r56-runtime-three-loop-closure-peer-review.json)、[实际发布](audit/evidence/v38/r56-runtime-three-loop-closure-publication.json)
+
+旧Runtime22394的普通Rust作业随后在CI149失败：首个all-features组于20个binary选中2,885项，2,883 PASS／2 FAIL，316.261秒；仍是同一默认SHA与retained外层断言，没有新增失败类型。另有46项runner报告的skip位于该2,885项之外，后续依赖步骤未执行，不能记为普通CI通过。新85be的普通Rust、四项合同矩阵与MCP共六个job已观测为QUEUED，尚无任何新终态。[CI149 Root原件复核](audit/evidence/v38/r56-ci149-old-runtime-rust-root-review.json)、[85be初始排队状态](audit/evidence/v38/r56-runtime85be-initial-queued-status.json)
+
+固定工作分支与另行观察的main分开：后续main读取已见Hepta de567cf3（PR1313）和Runtime ba5360fc。新named-binding与4e49现有certificate扩展输出存在跨文件格式／来源闭包冲突，尚未合并；静态审阅没有授予新执行资格。[main增量独审](audit/evidence/v38/r56-main-freshness-static-review.json)
+
+以下b602与R53至R55段落保留各自固定源码及封存时点；其中“当前”“待验收”均属当时记录。R56当前状态以上文和本页R56小节为准，历史结果不改写。
+
+以下18正文性能深读的历史基线为 Hepta `b6020051d146601d8ba2a270f9d0f76c0331ec47` / tree `2ae3add5a324e44976ffabbcd09109ee20fa765f`。已独立读取完整3446行 map `6cacd167236acbcca284090d40c7ae321aeb9d73`，与其唯一父4d3的全图逐项比较：仅官方 SUPPORT 改变，本文18个完整源码正文逐字不变。该18正文基线的初审没有运行编译、测试、SMT、Native或benchmark。在该历史时点，b602自身Source1027与Formal154已实际通过，Native另行跟踪；下文R53记录实际cold失败和新增Source修复，均保留各自来源。
 
 **默认 direct x64 是确定性 lowering 加封闭计划检查；不是自动执行全程序盈利优化的管线。** 仓库另有真实的受限优化与 LLVM 研究路线，故“完全没有优化”也不准确。以下核对了实际入口、生产者、验证器、另行选择的优化接口和历史协议，不从单个 emitter 或关键词缺失推断全仓能力。
 
@@ -93,6 +101,24 @@ LAN R2已实际生成Linux x64 1,024 B、macOS ARM64 524 B、Android ARM64 864 B
 
 固定799来源生成的Linux x64对象已由独立C caller完成8项有限输入调用，247 B HIA代码及两处链接重定位已接合到最终PIE。记录的15.849秒是包含链接、控制与中间读回的case时长，不是函数延迟或吞吐量；没有因此声称快于Rust/C++。同一大报告的分页成本正在由CI123实际原记录定位，也不能把读取优化冒充机器代码优化。[桌面ABI原件复核](audit/evidence/v38/lan-desktop-c-root-review.json)
 
-## R55 新增成本证据
+## R55 新增成本证据（历史时点）
 
 CI129原Source8耗时84.487秒，CI138相同八方法在120秒超时，前五完成、第六未完；保持原预算，正在由逐项observer核实重复来源校验成本。Mac ABI8的61.843秒含约59秒编排，桌面15.849秒也含链接与读回，都不是函数benchmark。旧CI123的407次read共1,088.327秒是传输成本，16→64KiB页不能推出实测4倍收益。没有新增普遍胜过Rust/C++或全局最优结论。[CI138](audit/evidence/v38/ci138-generation-source8-root-review.json)、[Mac](audit/evidence/v38/lan-mac-c-r2-root-review.json)
+
+## R56：删除一次冗余检查，保留真实成本边界
+
+af5cb在complete-pipeline bridge中删除一次冗余producer.check_selection，紧随其后的installation_manifest仍即时完整重验来源，producer入口也保留自己的即时完整检查。没有新增缓存、跨请求复用或“上轮已通过”的布尔凭据；原16个调用点、Core准入、输入和输出身份、原期限与拒绝门保留。多个故障同时存在时的首个错误顺序及瞬态并发观察窗口不保证逐事件相同，受信进程／宿主文件假设也未升级。[修复独审](audit/evidence/v38/r56-source8-fresh-check-fix-peer-review.json)
+
+| 观察 | 实际数值或结果 | 只能说明什么 |
+|---|---|---|
+| CI138旧Source8 | 原120秒上限触发，前5方法ok，第6未完、后2未进入 | 原失败成立；源码中的重复扫描不是已测得的唯一耗时根因 |
+| CI141修复后专项Source8 | unittest 103.943秒；命令104.807741527秒，8/8、零skip；原120秒保持 | 该固定来源的一次专项门通过，不是与旧runner配对的性能实验 |
+| CI143同源完整Source | 1,059唯一ID全过；其中Agent8为88.486秒，原120秒保持 | 独立的完整产品Source结果；不能将不同作业耗时差写成优化百分比 |
+| CI140分页Source2 | 两个mock-edge控制通过，完整工具／来源身份接合 | 分页正确性与边界通过，不是16→64KiB的四倍传输加速实测 |
+| 7e741 CI142 Native1／设备ABI8 | 公开编译链对象构建及旧固定设备输入实际通过 | 说明代码路径真实运行；没有强Rust/C++基线，也没有目标延迟／吞吐benchmark |
+
+CI129的84.487秒、CI138的超时、CI141的104.807741527秒与CI143的88.486秒来自不同实际作业，机器调度、文件系统及其他成本未受控，不能选最快值或把差值归因于一行修改。CI141的两轮生成、完整来源图和产物相等说明正式身份闭合；不证明稳定时延或全体请求都在此时长内完成。[CI141原件](audit/evidence/v38/r56-ci141-generation-source8-root-review.json)、[CI143普通门](audit/evidence/v38/r56-ci143-4e49-full-source-root-review.json)
+
+“高性能＋强安全”的下一步应落到一个具体负载：Agent提出算法、布局、融合或现有可验的寄存器／机器计划，确定性后端实现它，独立checker先确认所声明的语义和资源前提，再比较真实目标与强基线。默认栈槽的搬运、edge/call staging、显式plan的保存成本与检查慢路都有具体源码责任；不能由Agent提议直接删掉这些语义。若新候选超出checker域，保持拒绝或unknown，另补真实模型连接，不能用“AI认为等价”替代。
+
+净收益应把模型推理、token／费用、失败搜索、编译、证明、捕获、传输和运行都计入。重复热点可以用合法、范围明确的验证复用降低成本，但复用必须有输入／源码／工具／配置身份、有效期和失败撤销条件；本次修复没有实现这种缓存。当前没有普遍胜过C++/Rust、完整全程序最优、所有循环自动向量化或所有平台共同加速的证据。受限功能正确性、更强的局部机器性质与较低总成本可以逐项取得，彼此不自动推导。

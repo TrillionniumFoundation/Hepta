@@ -1,0 +1,1262 @@
+{
+  "schema": "hia.audit.ci142-hepta-native-independent-peer.v1",
+  "reviewer": "verifier_platform_audit",
+  "repository": "TrillionniumFoundation/Hepta",
+  "outcome": "CI142_NATIVE_JOB_SUCCESS_WITH_EXACT_HEAD_AND_FINITE_LOG_SCOPE",
+  "conclusion_zh": "67 组 unittest 的 Ran 汇总与 1,646 条实际具名结果逐项一致：1,523 个唯一 literal ID，全部 ok，0 skip/failure/error。此结论仅归属实际 7e741 Native 作业；整个 workflow run 的 failure 与该 Native job 的 success 分列。",
+  "identity": {
+    "actual_head": "7e741adb6fc4cd54458d984887c6a937056ed495",
+    "actual_tree": "ff074990f95a1daae882047d19d2c2dc30edc9e3",
+    "head_branch": "audit/hia-main-machine-merge-a6095",
+    "run_id": 49568973140,
+    "job_id": 152628931720,
+    "run_attempt": 1,
+    "job_name": "native",
+    "native_status": "completed",
+    "native_conclusion": "success",
+    "whole_run_conclusion": "failure",
+    "sibling_boundary": "The sibling Source failure remains CI134 as identified by Root; that sibling log is not newly reviewed here. Native success does not turn the whole run into success.",
+    "original_log": {
+      "bytes": 596195,
+      "sha256": "b09c03d15fd3e8286e78b743efc183ee0468f62f237f30a643e71ba09fcd0d37",
+      "git_blob": "5e8385a6a182bd5370abaa0a1e616281765e3f7c"
+    },
+    "invalid_reservation": {
+      "bytes": 20648,
+      "sha256": "66303872a275928a3df19010a0ea8249d9915463053dab09e3dc1965484d148c",
+      "git_blob": "e7bb83ae56fc4a4d23ef5b3d4b47113f99a2a2e3",
+      "invalid_controller_commit": "7e5483fa5d9c79476c1077806e0501be8c5111b1c",
+      "reason": "Unverified fallback used because job metadata omitted head_sha.",
+      "retained_unchanged": true,
+      "may_not_be_used_as_source_identity": true
+    },
+    "explicit_correction": {
+      "bytes": 16598,
+      "sha256": "5167260fafad13730917b13dd3d4805a6bdefe1366a22aeaf28a4933282618eb",
+      "git_blob": "80fba02d661b611ded243440960d2928b57d2d54",
+      "correct_head": "7e741adb6fc4cd54458d984887c6a937056ed495",
+      "original_log_and_reservation_join": true,
+      "scope": "Sealed correction includes actual run GET body; no original endpoint repeated by this peer."
+    },
+    "raw_binding": [
+      {
+        "lines": [
+          94,
+          96
+        ],
+        "kind": "exact git fetch / branch target",
+        "head": "7e741adb6fc4cd54458d984887c6a937056ed495"
+      },
+      {
+        "lines": [
+          107,
+          108
+        ],
+        "kind": "git log -1 --format=%H and actual output",
+        "head": "7e741adb6fc4cd54458d984887c6a937056ed495"
+      }
+    ],
+    "invalid_fallback_present_in_log": false,
+    "metadata_steps": {
+      "total": 95,
+      "completed_success": 95,
+      "other": 0
+    }
+  },
+  "read_scope": {
+    "whole_original_fetched_hashed_and_structurally_parsed": true,
+    "whole_original_bytes": 596195,
+    "original_not_modified": true,
+    "normalization": "Timestamp/BOM-at-start and ANSI stripping only for explicit parsing projection; selected raw records preserve verbatim bytes.",
+    "workflow": {
+      "path": ".github/workflows/hia-core.yml",
+      "ref": "7e741adb6fc4cd54458d984887c6a937056ed495",
+      "bytes": 78434,
+      "sha256": "1a394c0d291fc39a742f8cabced807d12e283e6ec8d0ed413699ae55b1645cf1",
+      "git_blob": "d703ed58d29dd3c0d377f1433e84e15565c9fce4"
+    },
+    "focused_full_body_fetches": [
+      {
+        "path": "tests/test_hia_complete_pipeline_source.py",
+        "ref": "7e741adb6fc4cd54458d984887c6a937056ed495",
+        "bytes": 37758,
+        "sha256": "ed594a8b52af6ca035e9b6de0a2f7e4bb0a159623c823fc07a1cf12edb4f83f8",
+        "git_blob": "257764ec7d12f6160653fe3c7d852eb79980cd86"
+      },
+      {
+        "path": "tests/test_hia_agent_stdio.py",
+        "ref": "7e741adb6fc4cd54458d984887c6a937056ed495",
+        "bytes": 33163,
+        "sha256": "32b9aa0574d31dec4848eddc83c3c78785a7ae4aeda7b1ef95e4aa79351649b2",
+        "git_blob": "6a8aff5cda38d2e2fd1c17fff5523545dfe94351"
+      },
+      {
+        "path": "tools/replay_hia_selfhost_cold.py",
+        "ref": "7e741adb6fc4cd54458d984887c6a937056ed495",
+        "bytes": 7322,
+        "sha256": "732e93ce69fc997e9d9cb11aed89d015045f0a2f06c1962ea1134cc9359da38b",
+        "git_blob": "0d53ccbd2e56240280938ab829fe9c9798f02075"
+      },
+      {
+        "path": "tools/run_hia_unittest_gate.py",
+        "ref": "7e741adb6fc4cd54458d984887c6a937056ed495",
+        "bytes": 1309,
+        "sha256": "269ae81a37262fc2ddc7437b02371f4f3b4aebb7e2f68c6596bf5ae1d7d91282",
+        "git_blob": "e75ad2f4ce1400190fb87564e5dbf52effa511e1"
+      },
+      {
+        "path": "tests/test_hia_agent_native_tools.py",
+        "ref": "7e741adb6fc4cd54458d984887c6a937056ed495",
+        "bytes": 57547,
+        "sha256": "18b53cc08165224c30e9f0a790b556e33962b3ae41b3f401a732cc7efeec25bd",
+        "git_blob": "54b41c9d4f7751707c55d02599382bfe73f4d3cd"
+      },
+      {
+        "path": "tests/test_hia_agent_tool_discovery.py",
+        "ref": "7e741adb6fc4cd54458d984887c6a937056ed495",
+        "bytes": 13364,
+        "sha256": "96e0ef0da4668161120329565ab55111486a5439cf548c8ac6f2994c65f4b643",
+        "git_blob": "339d1e6c4ca83edf9c11b1b134d23994078bef33"
+      }
+    ],
+    "semantic_scope": "Complete public Native1 method and fixture; strict unittest gate; cold replay contract; local AgentToolCase and discovery consumer; native compiler stdio scope. Other tests have exact selector/ID/terminal review, not a new semantic audit of all implementation bodies.",
+    "artifact_downloads": 0,
+    "artifact_bodies_read": 0,
+    "new_product_test_native_solver_lean_mcp_device_execution": 0,
+    "original_actions_endpoint_calls": 0,
+    "ref_writes": 0,
+    "method": "Pure in-memory JavaScript text parsing/hashing of sealed evidence and exact source. No subprocess, product import or retry."
+  },
+  "workflow": {
+    "commit": "7e741adb6fc4cd54458d984887c6a937056ed495",
+    "native_steps": 91,
+    "run_scripts": 87,
+    "actual_run_scripts": 87,
+    "exact_script_matches": 87,
+    "mismatches": 0,
+    "full_binding": {
+      "bytes": 81190,
+      "sha256": "2b68507d64838ed0b75fc01132c51defe34c94a31f3afb3fc9c70a0a9f7673fa",
+      "git_blob": "036b8d89473bd0d1af9403c685a29216bce66a63"
+    },
+    "comparison": "All actual printed run scripts matched in order to fixed workflow native steps, including folded/literal YAML handling. Both normalized script byte hashes match for all 87.",
+    "environment": "Original log reports Ubuntu and successful CPython 3.14.10 setup. Prerequisite commands match source; not all installed tool/library binary bodies were independently read.",
+    "public_native_selector": "python -B tools/run_hia_unittest_gate.py tests.test_hia_core_workspace_json_native tests.test_hia_core_workspace_json_cli tests.test_hia_core_workspace_pipeline tests.test_hia_complete_pipeline_source.CompletePipelineNativeTests",
+    "complete_agent_source_selector_in_native": false,
+    "strict_gate": "Original gate requires nonempty inventory, exact testsRun count, no failures/errors/skips/expected failures/unexpected successes and wasSuccessful. Inline gates/selectors remain in full script binding."
+  },
+  "unittest": {
+    "groups": 67,
+    "observations": 1646,
+    "unique_literal_ids": 1523,
+    "ok": 1646,
+    "skips": 0,
+    "failures": 0,
+    "errors": 0,
+    "expected_failures": 0,
+    "unexpected_successes": 0,
+    "group_terminals": {
+      "OK": 67
+    },
+    "per_group_count_match": true,
+    "frequency_histogram": {
+      "once": 1410,
+      "twice": 103,
+      "thrice": 10
+    },
+    "repeated_ids": 113,
+    "extra_repeat_observations": 123,
+    "unnamed_dot_only_groups": 0,
+    "unparsed_verbose_lines": 0,
+    "denominator": "Unittest observations scheduled inside the Native job include Source/control classes. They are not 1,646 distinct machine-code executions or 1,523 independent semantic proofs.",
+    "dynamic_current_invocation": {
+      "count": 10,
+      "group": 6,
+      "prefix": "__main__.check_native_report_assertions.<locals>.CurrentInvocationAssertions.",
+      "literal_identity_preserved": true
+    },
+    "multiline": [
+      {
+        "method": "test_process_killed_after_effect_leaves_unknown_intent_and_never_replays",
+        "id": "tests.test_hia_agent_native_tools.ArtifactContractTests.test_process_killed_after_effect_leaves_unknown_intent_and_never_replays",
+        "status": "ok",
+        "line": 631,
+        "status_line": 632,
+        "continuation": [
+          "Interrupt the real process between retained artifact and result commit. ... ok"
+        ]
+      },
+      {
+        "method": "test_installed_final_image_is_independently_proved_and_actually_loaded",
+        "id": "tests.test_hia_agent_installed_resources.AgentInstalledResourceTests.test_installed_final_image_is_independently_proved_and_actually_loaded",
+        "status": "ok",
+        "line": 1037,
+        "status_line": 1038,
+        "continuation": [
+          "One wheel supplies producer, checker and loader across fresh processes. ... ok"
+        ]
+      },
+      {
+        "method": "test_process_killed_after_effect_leaves_unknown_intent_and_never_replays",
+        "id": "tests.test_hia_agent_native_tools.ArtifactContractTests.test_process_killed_after_effect_leaves_unknown_intent_and_never_replays",
+        "status": "ok",
+        "line": 3630,
+        "status_line": 3631,
+        "continuation": [
+          "Interrupt the real process between retained artifact and result commit. ... ok"
+        ]
+      }
+    ],
+    "no_subtest_or_assertion_inflation": true,
+    "full_inventory": {
+      "bytes": 474206,
+      "sha256": "e6eefe557862eeacb6dba3556d5fac7104dfcac363f8ee7b056c1e561110e25c",
+      "git_blob": "34918e7f5fc48920c60b486003d6e7996812e4f4"
+    },
+    "groups_summary": [
+      {
+        "group": 1,
+        "tests": 4,
+        "reported_seconds": 8.136,
+        "terminal": "OK",
+        "ran_line": 355,
+        "terminal_line": 357,
+        "step": "Complete agent tool discovery and independent native proof requests",
+        "workflow_step": 6,
+        "run_log_line": 336
+      },
+      {
+        "group": 2,
+        "tests": 60,
+        "reported_seconds": 15.181,
+        "terminal": "OK",
+        "ran_line": 449,
+        "terminal_line": 451,
+        "step": "Original build and execution deadlines",
+        "workflow_step": 7,
+        "run_log_line": 358
+      },
+      {
+        "group": 3,
+        "tests": 4,
+        "reported_seconds": 2.931,
+        "terminal": "OK",
+        "ran_line": 533,
+        "terminal_line": 535,
+        "step": "Separate keyword-module native delivery controls",
+        "workflow_step": 10,
+        "run_log_line": 512
+      },
+      {
+        "group": 4,
+        "tests": 102,
+        "reported_seconds": 272.605,
+        "terminal": "OK",
+        "ran_line": 708,
+        "terminal_line": 710,
+        "step": "Original ordinary callers through HIA JSON wire",
+        "workflow_step": 13,
+        "run_log_line": 590
+      },
+      {
+        "group": 5,
+        "tests": 2,
+        "reported_seconds": 3.79,
+        "terminal": "OK",
+        "ran_line": 729,
+        "terminal_line": 731,
+        "step": "Original call graph and native convergence controls",
+        "workflow_step": 14,
+        "run_log_line": 712
+      },
+      {
+        "group": 6,
+        "tests": 10,
+        "reported_seconds": 0.004,
+        "terminal": "OK",
+        "ran_line": 757,
+        "terminal_line": 759,
+        "step": null,
+        "workflow_step": 15,
+        "run_log_line": 732
+      },
+      {
+        "group": 7,
+        "tests": 10,
+        "reported_seconds": 134.09,
+        "terminal": "OK",
+        "ran_line": 787,
+        "terminal_line": 789,
+        "step": "Explicit selfhost scalar execution, ownership and refusal gates",
+        "workflow_step": 16,
+        "run_log_line": 761
+      },
+      {
+        "group": 8,
+        "tests": 27,
+        "reported_seconds": 148.82,
+        "terminal": "OK",
+        "ran_line": 833,
+        "terminal_line": 835,
+        "step": "HIA-owned scalar leaf frame, independent bytes and full-RAX gates",
+        "workflow_step": 17,
+        "run_log_line": 790
+      },
+      {
+        "group": 9,
+        "tests": 292,
+        "reported_seconds": 295.278,
+        "terminal": "OK",
+        "ran_line": 1205,
+        "terminal_line": 1207,
+        "step": "Native applications and actual Core memory controls",
+        "workflow_step": 18,
+        "run_log_line": 836
+      },
+      {
+        "group": 10,
+        "tests": 24,
+        "reported_seconds": 20.852,
+        "terminal": "OK",
+        "ran_line": 1248,
+        "terminal_line": 1250,
+        "step": "Native HIA multi-image scheduling and source-bound installed entry",
+        "workflow_step": 19,
+        "run_log_line": 1208
+      },
+      {
+        "group": 11,
+        "tests": 11,
+        "reported_seconds": 39.816,
+        "terminal": "OK",
+        "ran_line": 1279,
+        "terminal_line": 1283,
+        "step": "Five-family native in-process worker scheduling custody",
+        "workflow_step": 20,
+        "run_log_line": 1251
+      },
+      {
+        "group": 12,
+        "tests": 9,
+        "reported_seconds": 30.475,
+        "terminal": "OK",
+        "ran_line": 1359,
+        "terminal_line": 1361,
+        "step": "Native execution ledger policy and installed real runtime callers",
+        "workflow_step": 24,
+        "run_log_line": 1326
+      },
+      {
+        "group": 13,
+        "tests": 11,
+        "reported_seconds": 40.21,
+        "terminal": "OK",
+        "ran_line": 1413,
+        "terminal_line": 1415,
+        "step": "Native ELF object writer and actual source-bound installed controls",
+        "workflow_step": 26,
+        "run_log_line": 1376
+      },
+      {
+        "group": 14,
+        "tests": 10,
+        "reported_seconds": 16.861,
+        "terminal": "OK",
+        "ran_line": 1480,
+        "terminal_line": 1482,
+        "step": "Native byte wrapper and actual source-bound installed controls",
+        "workflow_step": 29,
+        "run_log_line": 1444
+      },
+      {
+        "group": 15,
+        "tests": 11,
+        "reported_seconds": 11.725,
+        "terminal": "OK",
+        "ran_line": 1548,
+        "terminal_line": 1550,
+        "step": "Native Core emitter and actual source-bound installed controls",
+        "workflow_step": 32,
+        "run_log_line": 1511
+      },
+      {
+        "group": 16,
+        "tests": 12,
+        "reported_seconds": 30.729,
+        "terminal": "OK",
+        "ran_line": 1617,
+        "terminal_line": 1619,
+        "step": "Native Core lowering and actual source-bound installed controls",
+        "workflow_step": 35,
+        "run_log_line": 1579
+      },
+      {
+        "group": 17,
+        "tests": 12,
+        "reported_seconds": 8.975,
+        "terminal": "OK",
+        "ran_line": 1672,
+        "terminal_line": 1674,
+        "step": "Native machine plan and actual source-bound installed controls",
+        "workflow_step": 37,
+        "run_log_line": 1634
+      },
+      {
+        "group": 18,
+        "tests": 45,
+        "reported_seconds": 19.902,
+        "terminal": "OK",
+        "ran_line": 1735,
+        "terminal_line": 1737,
+        "step": "Actual original callers with HIA machine plans",
+        "workflow_step": 38,
+        "run_log_line": 1675
+      },
+      {
+        "group": 19,
+        "tests": 9,
+        "reported_seconds": 5.057,
+        "terminal": "OK",
+        "ran_line": 1774,
+        "terminal_line": 1776,
+        "step": "Native machine encoding and actual source-bound installed controls",
+        "workflow_step": 39,
+        "run_log_line": 1739
+      },
+      {
+        "group": 20,
+        "tests": 8,
+        "reported_seconds": 4.044,
+        "terminal": "OK",
+        "ran_line": 1800,
+        "terminal_line": 1802,
+        "step": "Supplied AArch64 linked-function and fresh object proof controls",
+        "workflow_step": 40,
+        "run_log_line": 1777
+      },
+      {
+        "group": 21,
+        "tests": 15,
+        "reported_seconds": 8.977,
+        "terminal": "OK",
+        "ran_line": 1844,
+        "terminal_line": 1846,
+        "step": "Native HIA A64 encoding and explicit object identity controls",
+        "workflow_step": 41,
+        "run_log_line": 1803
+      },
+      {
+        "group": 22,
+        "tests": 15,
+        "reported_seconds": 9.228,
+        "terminal": "OK",
+        "ran_line": 1888,
+        "terminal_line": 1890,
+        "step": "Native HIA A64 object containers and actual installed two-owner controls",
+        "workflow_step": 42,
+        "run_log_line": 1847
+      },
+      {
+        "group": 23,
+        "tests": 18,
+        "reported_seconds": 32.865,
+        "terminal": "OK",
+        "ran_line": 1935,
+        "terminal_line": 1937,
+        "step": "Native HIA whole-function A64 lowering and installed container controls",
+        "workflow_step": 43,
+        "run_log_line": 1891
+      },
+      {
+        "group": 24,
+        "tests": 6,
+        "reported_seconds": 1.969,
+        "terminal": "OK",
+        "ran_line": 1970,
+        "terminal_line": 1972,
+        "step": "Native HIA scalar packet ownership and exact original object controls",
+        "workflow_step": 44,
+        "run_log_line": 1938
+      },
+      {
+        "group": 25,
+        "tests": 9,
+        "reported_seconds": 41.065,
+        "terminal": "OK",
+        "ran_line": 2008,
+        "terminal_line": 2010,
+        "step": "Native Core and ARM64 owner composition controls",
+        "workflow_step": 45,
+        "run_log_line": 1973
+      },
+      {
+        "group": 26,
+        "tests": 7,
+        "reported_seconds": 75.172,
+        "terminal": "OK",
+        "ran_line": 2044,
+        "terminal_line": 2046,
+        "step": "Native raw Core JSON and six-owner ARM64 composition controls",
+        "workflow_step": 46,
+        "run_log_line": 2011
+      },
+      {
+        "group": 27,
+        "tests": 12,
+        "reported_seconds": 5.186,
+        "terminal": "OK",
+        "ran_line": 2085,
+        "terminal_line": 2087,
+        "step": "Native machine state and actual source-bound installed controls",
+        "workflow_step": 47,
+        "run_log_line": 2047
+      },
+      {
+        "group": 28,
+        "tests": 12,
+        "reported_seconds": 5.811,
+        "terminal": "OK",
+        "ran_line": 2126,
+        "terminal_line": 2128,
+        "step": "Native machine instructions and actual source-bound installed controls",
+        "workflow_step": 48,
+        "run_log_line": 2088
+      },
+      {
+        "group": 29,
+        "tests": 22,
+        "reported_seconds": 20.58,
+        "terminal": "OK",
+        "ran_line": 2219,
+        "terminal_line": 2221,
+        "step": "Native worker policy and pinned multi-image custody",
+        "workflow_step": 52,
+        "run_log_line": 2171
+      },
+      {
+        "group": 30,
+        "tests": 24,
+        "reported_seconds": 14.896,
+        "terminal": "OK",
+        "ran_line": 2263,
+        "terminal_line": 2265,
+        "step": "Native fifteen-action CLI current selfhost routing and installed resources",
+        "workflow_step": 53,
+        "run_log_line": 2222
+      },
+      {
+        "group": 31,
+        "tests": 17,
+        "reported_seconds": 9.665,
+        "terminal": "OK",
+        "ran_line": 2300,
+        "terminal_line": 2302,
+        "step": "Native Core module graph and actual workspace projects",
+        "workflow_step": 54,
+        "run_log_line": 2266
+      },
+      {
+        "group": 32,
+        "tests": 6,
+        "reported_seconds": 5.521,
+        "terminal": "OK",
+        "ran_line": 2335,
+        "terminal_line": 2337,
+        "step": "Native typed scalar HIA module objects and actual cross-module calls",
+        "workflow_step": 55,
+        "run_log_line": 2303
+      },
+      {
+        "group": 33,
+        "tests": 4,
+        "reported_seconds": 6.643,
+        "terminal": "OK",
+        "ran_line": 2368,
+        "terminal_line": 2370,
+        "step": "Native real compiler helper objects and declared-effect interfaces",
+        "workflow_step": 56,
+        "run_log_line": 2338
+      },
+      {
+        "group": 34,
+        "tests": 3,
+        "reported_seconds": 4.05,
+        "terminal": "OK",
+        "ran_line": 2400,
+        "terminal_line": 2402,
+        "step": "Native per-module helper text through the HIA frontend",
+        "workflow_step": 57,
+        "run_log_line": 2371
+      },
+      {
+        "group": 35,
+        "tests": 4,
+        "reported_seconds": 5.166,
+        "terminal": "OK",
+        "ran_line": 2433,
+        "terminal_line": 2435,
+        "step": "Native helper packets through the HIA module frontend",
+        "workflow_step": 58,
+        "run_log_line": 2403
+      },
+      {
+        "group": 36,
+        "tests": 4,
+        "reported_seconds": 7.724,
+        "terminal": "OK",
+        "ran_line": 2466,
+        "terminal_line": 2468,
+        "step": "Native borrowed resource module objects and owned slot ABI",
+        "workflow_step": 59,
+        "run_log_line": 2436
+      },
+      {
+        "group": 37,
+        "tests": 4,
+        "reported_seconds": 16.91,
+        "terminal": "OK",
+        "ran_line": 2499,
+        "terminal_line": 2501,
+        "step": "Native writable borrowed modules with exclusive owned bytes",
+        "workflow_step": 60,
+        "run_log_line": 2469
+      },
+      {
+        "group": 38,
+        "tests": 5,
+        "reported_seconds": 19.315,
+        "terminal": "OK",
+        "ran_line": 2533,
+        "terminal_line": 2535,
+        "step": "Native finite borrowed CFG modules and ordered branch faults",
+        "workflow_step": 61,
+        "run_log_line": 2502
+      },
+      {
+        "group": 39,
+        "tests": 5,
+        "reported_seconds": 14.049,
+        "terminal": "OK",
+        "ran_line": 2567,
+        "terminal_line": 2569,
+        "step": "Native original resource kernel closure and owned disjoint typed slots",
+        "workflow_step": 62,
+        "run_log_line": 2536
+      },
+      {
+        "group": 40,
+        "tests": 3,
+        "reported_seconds": 13.053,
+        "terminal": "OK",
+        "ran_line": 2599,
+        "terminal_line": 2601,
+        "step": "Native fixed-scope Typed installed API and exact source authority",
+        "workflow_step": 63,
+        "run_log_line": 2570
+      },
+      {
+        "group": 41,
+        "tests": 3,
+        "reported_seconds": 82.03,
+        "terminal": "OK",
+        "ran_line": 2631,
+        "terminal_line": 2633,
+        "step": "Native Typed workspace Agent service and installed worker without ELF execution",
+        "workflow_step": 64,
+        "run_log_line": 2602
+      },
+      {
+        "group": 42,
+        "tests": 3,
+        "reported_seconds": 92.967,
+        "terminal": "OK",
+        "ran_line": 2663,
+        "terminal_line": 2665,
+        "step": "Native resource workspace Agent service and installed worker without target execution",
+        "workflow_step": 65,
+        "run_log_line": 2634
+      },
+      {
+        "group": 43,
+        "tests": 44,
+        "reported_seconds": 43.659,
+        "terminal": "OK",
+        "ran_line": 2727,
+        "terminal_line": 2729,
+        "step": "Native Core workspace JSON materialization and actual ABI",
+        "workflow_step": 66,
+        "run_log_line": 2666
+      },
+      {
+        "group": 44,
+        "tests": 10,
+        "reported_seconds": 2.825,
+        "terminal": "OK",
+        "ran_line": 2756,
+        "terminal_line": 2758,
+        "step": "Native Core capability edge policy and actual CFG",
+        "workflow_step": 67,
+        "run_log_line": 2730
+      },
+      {
+        "group": 45,
+        "tests": 21,
+        "reported_seconds": 32.56,
+        "terminal": "OK",
+        "ran_line": 2796,
+        "terminal_line": 2798,
+        "step": "Native explicit workspace facts and semantic ELF materialization",
+        "workflow_step": 68,
+        "run_log_line": 2759
+      },
+      {
+        "group": 46,
+        "tests": 10,
+        "reported_seconds": 7.871,
+        "terminal": "OK",
+        "ran_line": 2825,
+        "terminal_line": 2827,
+        "step": "Native full Core function declarations SSA and CFG",
+        "workflow_step": 69,
+        "run_log_line": 2799
+      },
+      {
+        "group": 47,
+        "tests": 12,
+        "reported_seconds": 8.443,
+        "terminal": "OK",
+        "ran_line": 2856,
+        "terminal_line": 2858,
+        "step": "Native whole primitive Core declaration SSA CFG and export admission",
+        "workflow_step": 70,
+        "run_log_line": 2828
+      },
+      {
+        "group": 48,
+        "tests": 10,
+        "reported_seconds": 3.281,
+        "terminal": "OK",
+        "ran_line": 2885,
+        "terminal_line": 2887,
+        "step": "Native complete local instruction policy",
+        "workflow_step": 71,
+        "run_log_line": 2859
+      },
+      {
+        "group": 49,
+        "tests": 47,
+        "reported_seconds": 64.203,
+        "terminal": "OK",
+        "ran_line": 2951,
+        "terminal_line": 2953,
+        "step": "Native exact-byte artifact publication and real kernel races",
+        "workflow_step": 72,
+        "run_log_line": 2888
+      },
+      {
+        "group": 50,
+        "tests": 11,
+        "reported_seconds": 21.739,
+        "terminal": "OK",
+        "ran_line": 2981,
+        "terminal_line": 2983,
+        "step": "Native whole primitive Core admission and body resource flow",
+        "workflow_step": 73,
+        "run_log_line": 2954
+      },
+      {
+        "group": 51,
+        "tests": 7,
+        "reported_seconds": 20.985,
+        "terminal": "OK",
+        "ran_line": 3007,
+        "terminal_line": 3009,
+        "step": "Standalone native complete Core admission CLI",
+        "workflow_step": 74,
+        "run_log_line": 2984
+      },
+      {
+        "group": 52,
+        "tests": 27,
+        "reported_seconds": 52.573,
+        "terminal": "OK",
+        "ran_line": 3054,
+        "terminal_line": 3056,
+        "step": "Native snapshot-bound edits and complete Core patch CLI",
+        "workflow_step": 75,
+        "run_log_line": 3010
+      },
+      {
+        "group": 53,
+        "tests": 25,
+        "reported_seconds": 32.525,
+        "terminal": "OK",
+        "ran_line": 3099,
+        "terminal_line": 3101,
+        "step": "Native ordinary Agent candidate bytes diagnostics and real crash cuts",
+        "workflow_step": 76,
+        "run_log_line": 3057
+      },
+      {
+        "group": 54,
+        "tests": 122,
+        "reported_seconds": 527.213,
+        "terminal": "OK",
+        "ran_line": 3270,
+        "terminal_line": 3272,
+        "step": "Native complete nominal types helpers constructor functions and outer lowering",
+        "workflow_step": 77,
+        "run_log_line": 3102
+      },
+      {
+        "group": 55,
+        "tests": 18,
+        "reported_seconds": 25.849,
+        "terminal": "OK",
+        "ran_line": 3319,
+        "terminal_line": 3321,
+        "step": "Native worker request admission and ordinary request continuity",
+        "workflow_step": 78,
+        "run_log_line": 3273
+      },
+      {
+        "group": 56,
+        "tests": 34,
+        "reported_seconds": 49.205,
+        "terminal": "OK",
+        "ran_line": 3384,
+        "terminal_line": 3386,
+        "step": "Native worker pinned helper custody and journal composition",
+        "workflow_step": 79,
+        "run_log_line": 3322
+      },
+      {
+        "group": 57,
+        "tests": 26,
+        "reported_seconds": 156.417,
+        "terminal": "OK",
+        "ran_line": 3440,
+        "terminal_line": 3442,
+        "step": "Native request journal decisions and actual SQL crash controls",
+        "workflow_step": 80,
+        "run_log_line": 3387
+      },
+      {
+        "group": 58,
+        "tests": 25,
+        "reported_seconds": 291.109,
+        "terminal": "OK",
+        "ran_line": 3494,
+        "terminal_line": 3496,
+        "step": "Native execution budgets and both request-journal lifecycles",
+        "workflow_step": 81,
+        "run_log_line": 3443
+      },
+      {
+        "group": 59,
+        "tests": 19,
+        "reported_seconds": 46.607,
+        "terminal": "OK",
+        "ran_line": 3542,
+        "terminal_line": 3544,
+        "step": "Native candidate budgets and pinned state owner composition",
+        "workflow_step": 82,
+        "run_log_line": 3497
+      },
+      {
+        "group": 60,
+        "tests": 28,
+        "reported_seconds": 289.623,
+        "terminal": "OK",
+        "ran_line": 3595,
+        "terminal_line": 3597,
+        "step": "Native slot versions leases and original Agent transactions",
+        "workflow_step": 83,
+        "run_log_line": 3545
+      },
+      {
+        "group": 61,
+        "tests": 107,
+        "reported_seconds": 691.239,
+        "terminal": "OK",
+        "ran_line": 3734,
+        "terminal_line": 3736,
+        "step": "Ordinary Agent callers with native journal and retained owner forbidden",
+        "workflow_step": 84,
+        "run_log_line": 3598
+      },
+      {
+        "group": 62,
+        "tests": 19,
+        "reported_seconds": 6.305,
+        "terminal": "OK",
+        "ran_line": 3783,
+        "terminal_line": 3785,
+        "step": "Native immutable release installation and recovery observations",
+        "workflow_step": 85,
+        "run_log_line": 3738
+      },
+      {
+        "group": 63,
+        "tests": 29,
+        "reported_seconds": 35.75,
+        "terminal": "OK",
+        "ran_line": 3844,
+        "terminal_line": 3846,
+        "step": "Native release selection CAS rollback and crash recovery",
+        "workflow_step": 86,
+        "run_log_line": 3786
+      },
+      {
+        "group": 64,
+        "tests": 31,
+        "reported_seconds": 56.638,
+        "terminal": "OK",
+        "ran_line": 3904,
+        "terminal_line": 3906,
+        "step": "Native retained retirement and real resource release controls",
+        "workflow_step": 87,
+        "run_log_line": 3847
+      },
+      {
+        "group": 65,
+        "tests": 22,
+        "reported_seconds": 56.468,
+        "terminal": "OK",
+        "ran_line": 3955,
+        "terminal_line": 3957,
+        "step": "Native assembly source build and self-repacking",
+        "workflow_step": 88,
+        "run_log_line": 3907
+      },
+      {
+        "group": 66,
+        "tests": 18,
+        "reported_seconds": 26.88,
+        "terminal": "OK",
+        "ran_line": 4005,
+        "terminal_line": 4007,
+        "step": "Native raw JSON nominal packets and actual constructor ingress",
+        "workflow_step": 89,
+        "run_log_line": 3958
+      },
+      {
+        "group": 67,
+        "tests": 50,
+        "reported_seconds": 33.892,
+        "terminal": "OK",
+        "ran_line": 4079,
+        "terminal_line": 4081,
+        "step": "Native JSON wire entry, exact graph budgets, key cache and installed resources",
+        "workflow_step": 90,
+        "run_log_line": 4010
+      }
+    ]
+  },
+  "cold_and_nested": {
+    "evidence_level": "Complete original-log summaries and actual current-invocation assertion IDs. Artifact reports/binaries were not independently read.",
+    "cold": {
+      "log_line": 511,
+      "checks_passed": 11,
+      "checks_total": 11,
+      "generation_sha256": [
+        "42a041509bf4c692912e24ff21ed8fb2ad8cf6051ab38de39b9f67369193b28d",
+        "42a041509bf4c692912e24ff21ed8fb2ad8cf6051ab38de39b9f67369193b28d",
+        "42a041509bf4c692912e24ff21ed8fb2ad8cf6051ab38de39b9f67369193b28d"
+      ],
+      "modified_generation_sha256": [
+        "f459d3a3dec5271d1bb4caa59f2127edaec588b8586def7a9324f3e36145bcaf",
+        "7b795907c45ab1d33cd04152df33db9ecaef507a85df9e90bd0ea4d942dfc232",
+        "7b795907c45ab1d33cd04152df33db9ecaef507a85df9e90bd0ea4d942dfc232"
+      ],
+      "output": "/home/runner/work/_temp/hia-cold.json",
+      "status": "COLD_SELFHOST_REPLAY_PASS",
+      "original_contract_seconds": {
+        "qualification": 180,
+        "cleanup": 3
+      }
+    },
+    "cold_contract_checks": [
+      "nested_process_exit_zero",
+      "owned_process_tree_cleanup_confirmed",
+      "nested_full_qualification_pass",
+      "source_export_hashes_preserved",
+      "origin_hashes_preserved",
+      "export_manifest_matches_qualification",
+      "isolated_python_without_site",
+      "no_inherited_seed_or_successor_images",
+      "no_inherited_home_or_python_cache",
+      "no_bytecode_cache_created",
+      "no_ancestor_git_identity"
+    ],
+    "fixedpoint": "All three original generation hashes equal 42a041509bf4c692912e24ff21ed8fb2ad8cf6051ab38de39b9f67369193b28d. Modified chain second and third hashes equal 7b795907c45ab1d33cd04152df33db9ecaef507a85df9e90bd0ea4d942dfc232, different from both the first modified hash and original chain. This is the logged finite fixed-point result, not independent image-body readback.",
+    "language": {
+      "log_line": 760,
+      "counts": {
+        "checked_arithmetic_traps_per_compiler": 150,
+        "checked_cast_traps_per_compiler": 36,
+        "checks_passed": 1242,
+        "checks_total": 1242,
+        "compilers": 2,
+        "positive_programs_per_compiler": 138,
+        "rejections_per_compiler": 274,
+        "scalar_witnesses": 1183,
+        "shift_traps_per_compiler": 20,
+        "traps_per_compiler": 206
+      },
+      "error": null,
+      "output": "/home/runner/work/_temp/hia-language.json",
+      "status": "SELFHOST_LANGUAGE_COVERAGE_PASS"
+    },
+    "keyword": {
+      "log_line": 549,
+      "checks": {
+        "nested_native_qualification_pass": true,
+        "nested_source_identity_matches": true,
+        "owned_descendant_cleanup_confirmed": true,
+        "owned_process_completed_before_original_deadline": true,
+        "source_and_predecessor_custody_unchanged": true
+      },
+      "nested_checks": 5163,
+      "status": "KEYWORD_MODULE_QUALIFICATION_PASS"
+    },
+    "loader_preflight": {
+      "log_line": 335,
+      "schema": "hepta.hia.caller-inventory-preflight.v1",
+      "scope": "LOADER_ONLY",
+      "status": "PASS",
+      "tests_executed": 0,
+      "native_executed": false,
+      "source_stable": true,
+      "groups": 16,
+      "exception": null,
+      "mismatches": []
+    },
+    "loader_note": "16 loader inventory groups executed zero tests/native; not added to 67 unittest groups.",
+    "all_logged_json_and_worker_counters": {
+      "bytes": 123193,
+      "sha256": "be495e0e68e7132acc00dbfaacd84f4bde48ab07c223c4ed5f3b178effb63214",
+      "git_blob": "79727a694de51302f424d21bc27113519e121c92"
+    },
+    "no_addition_to_unittest_denominator": true,
+    "no_owner_raw_or_ECHILD_reinspection": true,
+    "no_performance_benchmark_claim": true
+  },
+  "public_pathways": {
+    "complete_pipeline_object": {
+      "id": "tests.test_hia_complete_pipeline_source.CompletePipelineNativeTests.test_actual_cold_bound_public_object_and_complete_capture",
+      "line": 2724,
+      "group": 43,
+      "status": "ok",
+      "group_tests": 44,
+      "group_seconds": 43.659,
+      "source": {
+        "bytes": 37758,
+        "sha256": "ed594a8b52af6ca035e9b6de0a2f7e4bb0a159623c823fc07a1cf12edb4f83f8",
+        "git_blob": "257764ec7d12f6160653fe3c7d852eb79980cd86"
+      },
+      "input": "Primitive-v8 source_export_unit: exported main calls private helper for uint32 add-wrap by one; unused_private remains admitted. Explicit exports=[main].",
+      "path": "Same-source cold/nested final compiler -> unchanged public complete-pipeline builder -> actual build.json/images -> verify_program -> api.build_core_pipeline_object -> ELF object/workspace receipt.",
+      "passed_assertions": [
+        "Manifest/source/cold/compiler/image and independent operator manifest SHA match.",
+        "Actual Core framing/context/workspace hash match receipt.",
+        "Object hash and exact defined=[main], undefined=[] inventory match.",
+        "Capture rc int0; full stdin length/hash and object stdout length/hash match; stderr length0.",
+        "stdout_complete, stderr_complete, leader_reaped true; sealed-memfd-exec; no runtime executable dependencies or source_control_observation mock marker.",
+        "Manifest/image/cold/nested/compiler/current_sources remain unchanged."
+      ],
+      "evidence_level": "Actual ok plus exact source establishes these assertions passed. native-result.json/capture/object/build.json/image bodies were not read in this peer.",
+      "explicit_result_flags": {
+        "generated_object_executed": false,
+        "machine_semantics_proved": false,
+        "Agent_MCP_integrated": false,
+        "installed_worker_qualified": false
+      },
+      "limit": "Actual compiler/image-to-object public API integration; does not execute the output object or qualify new complete-pipeline MCP transport."
+    },
+    "discovery": {
+      "methods": [
+        {
+          "id": "tests.test_hia_agent_tool_discovery.ToolDiscoveryTests.test_catalog_changes_before_publication_are_not_relabelled",
+          "group": 1,
+          "line": 349,
+          "status": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_tool_discovery.ToolDiscoveryTests.test_complete_paged_catalog_is_the_exact_server_contract",
+          "group": 1,
+          "line": 350,
+          "status": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_tool_discovery.ToolDiscoveryTests.test_discovered_examples_keep_conditional_and_identity_requirements",
+          "group": 1,
+          "line": 351,
+          "status": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_tool_discovery.ToolDiscoveryTests.test_discovered_templates_bind_actual_core_and_emitted_native_results",
+          "group": 1,
+          "line": 352,
+          "status": "ok"
+        }
+      ],
+      "scope": "Exact source uses local HIAAgentService and ToolClient/service.call; its docstring excludes fresh-model/live-MCP qualification.",
+      "assertions": "Public catalog pages/schema, emitted artifact/build receipts and existing independent SafeCore encoding/lowering claims are checked; discovery proof path retains global_safety_proved=false and execution_authority_granted=false."
+    },
+    "old_eleven_tool_flow": {
+      "methods": [
+        {
+          "id": "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_all_eleven_tools_and_full_u8_native_workload",
+          "line": 657,
+          "group": 4,
+          "status": "ok"
+        },
+        {
+          "id": "tests.test_hia_agent_native_tools.NativeLifecycleTests.test_all_eleven_tools_and_full_u8_native_workload",
+          "line": 3656,
+          "group": 61,
+          "status": "ok"
+        }
+      ],
+      "scope": "AgentToolCase constructs HIAAgentService and ToolClient(self.service.call); scripted_loop covers original eleven-tool finite native workload. Not Rust MCP transport for new profile.",
+      "caller_summary_lines": [
+        711,
+        3737
+      ]
+    },
+    "old_installed_worker_paths": {
+      "typed": [
+        {
+          "id": "tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests.test_real_installed_one_request_worker_binds_three_owners_and_original_replays",
+          "group": 41,
+          "line": 2626,
+          "status": "ok"
+        },
+        {
+          "id": "tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests.test_service_public_flow_preserves_real_raw_bytes_and_exact_replay_entries",
+          "group": 41,
+          "line": 2627,
+          "status": "ok"
+        },
+        {
+          "id": "tests.test_hia_typed_workspace_agent.TypedWorkspaceAgentNativeTests.test_service_rejects_foreign_receipts_execution_and_partial_publication",
+          "group": 41,
+          "line": 2628,
+          "status": "ok"
+        }
+      ],
+      "resource": [
+        {
+          "id": "tests.test_hia_resource_workspace_installed_agent.ResourceWorkspaceAgentNativeTests.test_real_installed_one_request_worker_binds_four_owners_and_original_replays",
+          "group": 42,
+          "line": 2658,
+          "status": "ok"
+        },
+        {
+          "id": "tests.test_hia_resource_workspace_installed_agent.ResourceWorkspaceAgentNativeTests.test_service_public_flow_preserves_real_raw_bytes_and_exact_replay_entries",
+          "group": 42,
+          "line": 2659,
+          "status": "ok"
+        },
+        {
+          "id": "tests.test_hia_resource_workspace_installed_agent.ResourceWorkspaceAgentNativeTests.test_service_rejects_foreign_receipts_execution_and_partial_publication",
+          "group": 42,
+          "line": 2660,
+          "status": "ok"
+        }
+      ],
+      "scope": "Three actual methods each cover original object-only installed worker/replay/refusal paths; no alias or transfer to new complete-pipeline profile."
+    },
+    "native_compiler_stdio": {
+      "native_methods": 15,
+      "source_controls": 3,
+      "group": 9,
+      "scope": "HIA compiler CLI stdin/stdout, not hepta-runtime MCP transport.",
+      "source": {
+        "bytes": 33163,
+        "sha256": "32b9aa0574d31dec4848eddc83c3c78785a7ae4aeda7b1ef95e4aa79351649b2",
+        "git_blob": "6a8aff5cda38d2e2fd1c17fff5523545dfe94351"
+      }
+    },
+    "new_current_bridge": {
+      "root_supplied_prefix": "4e49ae",
+      "full_sha_not_invented": true,
+      "qualification_transferred": false,
+      "new_complete_agent_native_selector_observed": false,
+      "reason": "CI142 exact7e741 is not the subsequently changed bridge. Current complete-pipeline emit/read/build/replay/stdio needs its own exact-source evidence; none of the old local Agent, typed/resource worker or public object-only observations closes it."
+    }
+  },
+  "artifacts": {
+    "scope": "Upload-action metadata only. File counts are declared upload candidates, not independently enumerated ZIP inventories; logged SHA is not an independently downloaded-body hash.",
+    "records": [
+      {
+        "name": "hia-keyword-module-evidence",
+        "id": 16893578571,
+        "zip_bytes": 67198282,
+        "sha256": "9043695b9bcee89428b9bd3969bd1588406430bcc83f6b7e89a59d3a0e05e944",
+        "logged_upload_file_count": 1336,
+        "upload_count_line": 570,
+        "digest_line": 585,
+        "terminal_lines": [
+          587,
+          588
+        ],
+        "body_read": false
+      },
+      {
+        "name": "hia-core-native-7e741adb6fc4cd54458d984887c6a937056ed495-1",
+        "id": 16903357949,
+        "zip_bytes": 1151432109,
+        "sha256": "53fedece1060bcfe9fdc7e8ea628f9e31dd0272bb631533db9c0cf343f3dedb6",
+        "logged_upload_file_count": 70753,
+        "upload_count_line": 4175,
+        "digest_line": 4319,
+        "terminal_lines": [
+          4321,
+          4322
+        ],
+        "body_read": false
+      }
+    ],
+    "body_read": false
+  },
+  "limits": [
+    "Invalid reservation, correction and raw original retained separately and immutable.",
+    "No re-run, original endpoint, artifact download, target/device call, ref mutation or solver/Lean execution.",
+    "Full log parsing does not reconstruct hidden nested streams, owner receipts, every binary or every implementation.",
+    "Native success stays at7e741; CI134 failure remains; no transfer to4e49ae, whole-Core proof or universal execution authority.",
+    "Reported times are this-run observations, not general speed or comparative benchmark results."
+  ],
+  "mechanical_checks": {
+    "passed": 42,
+    "total": 42,
+    "record": {
+      "bytes": 11314,
+      "sha256": "faaff3862be941280b46079ef0e19665e26789bea22064d9308057db377fe223",
+      "git_blob": "7789f833c78446b56fdfc2d6a6e0172188e72735"
+    }
+  },
+  "related": {
+    "inventory": {
+      "bytes": 474206,
+      "sha256": "e6eefe557862eeacb6dba3556d5fac7104dfcac363f8ee7b056c1e561110e25c",
+      "git_blob": "34918e7f5fc48920c60b486003d6e7996812e4f4"
+    },
+    "workflow_binding": {
+      "bytes": 81190,
+      "sha256": "2b68507d64838ed0b75fc01132c51defe34c94a31f3afb3fc9c70a0a9f7673fa",
+      "git_blob": "036b8d89473bd0d1af9403c685a29216bce66a63"
+    },
+    "capsule": {
+      "bytes": 123193,
+      "sha256": "be495e0e68e7132acc00dbfaacd84f4bde48ab07c223c4ed5f3b178effb63214",
+      "git_blob": "79727a694de51302f424d21bc27113519e121c92"
+    },
+    "checks": {
+      "bytes": 11314,
+      "sha256": "faaff3862be941280b46079ef0e19665e26789bea22064d9308057db377fe223",
+      "git_blob": "7789f833c78446b56fdfc2d6a6e0172188e72735"
+    }
+  }
+}

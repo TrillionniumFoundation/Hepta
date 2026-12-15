@@ -1,0 +1,180 @@
+{
+  "schema": "hia.audit.root.android-cabi-r1-actual-review.v1",
+  "status": "HOLD_PREPARATION_EDQUOT_BEFORE_CASE",
+  "source": {
+    "commit": "799a9e0ec2a1417a772714e6559774639a91093d",
+    "tree": "7335339ab07b79a1bde5cc1792a08354a9d0702d"
+  },
+  "admission": {
+    "bytes": 4451,
+    "sha256": "3befb07bf9c757b6719f9e83f8c4f2a94cef3ab96ea6d10647553c4e71a458e1",
+    "git_blob": "20c25da4e961d71886a737c1708e1a7a6b94fb58"
+  },
+  "peer": {
+    "bytes": 22653,
+    "sha256": "812af3ddc1feaaaff610a2ebdc0f24a4f324c849f0b7c8b9f973bcd98dfa211b",
+    "git_blob": "7d9822c1e9ae13c38ced28529a042ee9d5a03ee9"
+  },
+  "active_plan": {
+    "bytes": 2581,
+    "sha256": "8a30aea596c8d26d78b862d052fa8562d475edb4c085f8a2da6f44830bc790ca",
+    "git_blob": "46ec73d017b3a93fc7623d0b8c1accefe908ebc9"
+  },
+  "private_original_wire": {
+    "bytes": 1303940,
+    "sha256": "bd59b6f93e5262afca9142dae08031e9caaa077f929b29336aec5029178a4608",
+    "git_blob": "20346fa4e0da6bcb5fd46c7c57d1a2882b33a81d"
+  },
+  "private_wire_library_archive": "PENDING_SEPARATE_ACTUAL_RETENTION",
+  "private_original_scope": "Full local serialization of original tool response wrappers and content strings, including exact payloads, job identities, pages and all returned terminal streams. Not published here.",
+  "phases": {
+    "prep-desktop": {
+      "terminal": {
+        "state": "succeeded",
+        "exit_code": 0,
+        "timed_out": false,
+        "cancelled": false,
+        "output_complete": true,
+        "output_durable": true,
+        "terminal_publication_confirmed": true,
+        "log_bytes": {
+          "stderr": {
+            "seen": 0,
+            "stored": 0
+          },
+          "stdout": {
+            "seen": 421,
+            "stored": 421
+          }
+        },
+        "log_truncated": {
+          "stderr": false,
+          "stdout": false
+        },
+        "log_errors": {
+          "stderr": null,
+          "stdout": null
+        },
+        "log_synced": {
+          "stderr": true,
+          "stdout": true
+        }
+      },
+      "stderr": "",
+      "stdout_summary": {
+        "ADB_queries": 0,
+        "AST": {
+          "function_definitions": 24,
+          "parsed": true
+        },
+        "C_links": 0,
+        "HIA_generations": 0,
+        "elapsed_seconds": 1.8267842116765678,
+        "ok": true,
+        "result": {
+          "bytes": 124347,
+          "git_blob": "135407e7933342f76a570d2a24b69b2c93133b07",
+          "sha256": "1f2607ade85025f2cd2c855293ea27dff3bff08925cd85b71f0fae188db58ab1"
+        },
+        "role": "desktop",
+        "root": "<task-private-root>",
+        "target_invocations": 0
+      }
+    },
+    "prep-ai395": {
+      "terminal": {
+        "state": "failed",
+        "exit_code": 1,
+        "timed_out": false,
+        "cancelled": false,
+        "output_complete": true,
+        "output_durable": true,
+        "terminal_publication_confirmed": true,
+        "log_bytes": {
+          "stderr": {
+            "seen": 333,
+            "stored": 333
+          },
+          "stdout": {
+            "seen": 263,
+            "stored": 263
+          }
+        },
+        "log_truncated": {
+          "stderr": false,
+          "stdout": false
+        },
+        "log_errors": {
+          "stderr": null,
+          "stdout": null
+        },
+        "log_synced": {
+          "stderr": true,
+          "stdout": true
+        }
+      },
+      "stderr": "Traceback (most recent call last):\n  File \"<string>\", line 42, in <module>\n    module.write_new(root/\"android_case.py\",payload[\"worker\"].encode(),deadline)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<fixed Android worker>\", line 78, in write_new\nOSError: [Errno 122] Disk quota exceeded\n",
+      "stdout_summary": {
+        "ADB_queries": 0,
+        "C_links": 0,
+        "HIA_generations": 0,
+        "elapsed_seconds": 0.012514284811913967,
+        "error": {
+          "message": "[Errno 122] Disk quota exceeded",
+          "type": "OSError"
+        },
+        "ok": false,
+        "root": "<task-private-root>",
+        "target_invocations": 0
+      }
+    }
+  },
+  "desktop_preparation_original": {
+    "bytes": 124347,
+    "sha256": "1f2607ade85025f2cd2c855293ea27dff3bff08925cd85b71f0fae188db58ab1",
+    "git_blob": "135407e7933342f76a570d2a24b69b2c93133b07"
+  },
+  "desktop_verified": {
+    "complete_source_files": 260,
+    "source_bytes": 4050120,
+    "all_260_rows_join_original_map": true,
+    "tools": 12,
+    "NDK_resources": 11,
+    "body_result_seconds": 1.7805367927066982,
+    "stdout_completed_seconds": 1.8267842116765678,
+    "source": "one full actual observation, not a completed link/run post-observation"
+  },
+  "relay_failure": {
+    "errno": 122,
+    "message": "Disk quota exceeded",
+    "location": "preparation.py line42 -> write_new -> writing android_case.py",
+    "elapsed_seconds": 0.012514284811913967,
+    "actual_outer_exit": 1,
+    "complete_stdout_bytes": 263,
+    "complete_stderr_bytes": 333,
+    "known_terminal": true,
+    "timeout": false
+  },
+  "clock_started": false,
+  "accepted": false,
+  "case_phases_started": [],
+  "actual_counts": {
+    "data_preparations_attempted": 2,
+    "C_links": 0,
+    "ADB_queries": 0,
+    "target_invocations": 0,
+    "HIA_generations": 0,
+    "installations": 0
+  },
+  "automatic_retry": false,
+  "private_wire_controller_relay_persistence": false,
+  "persistence_reason": "Relay preparation did not return an accepted root; controller state was retained and fully materialized locally. Durable Library completion is a separate pending check.",
+  "privacy": {
+    "serial_published": false,
+    "durable_keys_published": false,
+    "phone_identity_body_published": false,
+    "task_private_root_in_stdout_summaries": "explicitly replaced by <task-private-root>",
+    "raw_desktop_preparation_scanned_clear": true
+  },
+  "scope": "Actual failed preparation is retained, not UNKNOWN or success. It gives no Android linking/runtime ABI result. Diagnose host staging allocation before a separately reviewed new candidate; do not restart this frozen invocation."
+}

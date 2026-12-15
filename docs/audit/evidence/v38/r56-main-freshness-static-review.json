@@ -1,0 +1,670 @@
+{
+  "schema": "hia.audit.current-main-original-owner-and-docref-independent-review.v1",
+  "reviewer": "runtime_agent_audit",
+  "status": "STATIC_REVIEW_COMPLETE_WITH_EXPLICIT_INTEGRATION_HOLD",
+  "observed_utc": "2026-12-15 17:15:30 UTC",
+  "boundaries": {
+    "product_execution": 0,
+    "source_tests": 0,
+    "native_or_vm": 0,
+    "mcp_or_ssh": 0,
+    "lean_or_solver": 0,
+    "original_actions_log_requests": 0,
+    "artifact_downloads": 0,
+    "refs_changed": 0,
+    "commits_created": 0,
+    "merged_candidates_created": 0,
+    "activity": "Git reads; complete leaf/tree hashing; string/JSON inspection; strict patch replay; immutable review blobs and local recovery only.",
+    "fixed_pair_unchanged": {
+      "Hepta": {
+        "commit": "4e49ae94601dfc000218a929ac12c354da412134",
+        "tree": "37eeaa22e95e9f102e22d9834288b02e57d21861",
+        "parent": "af5cb52d43a344ed73d01bc2fa12f8668b9c04eb"
+      },
+      "Runtime": {
+        "commit": "58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b",
+        "tree": "2d64676d51adaab1a498e7e24c0eb635548732a2",
+        "parent": "d2bd9c194798af000685a0f56e887109c29ff37d"
+      }
+    },
+    "no_qualification_transfer": true
+  },
+  "references": {
+    "hepta": {
+      "repo": "TrillionniumFoundation/Hepta",
+      "base": {
+        "commit": "a860309959ca8a37475ec9b239ac566687b0a826",
+        "tree": "19503dfa93ef07780ac0a59d8aa067d329410bcd"
+      },
+      "frozen": {
+        "commit": "4e49ae94601dfc000218a929ac12c354da412134",
+        "tree": "37eeaa22e95e9f102e22d9834288b02e57d21861",
+        "parent": "af5cb52d43a344ed73d01bc2fa12f8668b9c04eb"
+      },
+      "requested": {
+        "commit": "8b635141028a9feca8e5516e7ef1a23fa125e0bb",
+        "tree": "b504ce3ad2c2c0c52271321d0e9dcfa30727c4a9"
+      },
+      "observed": {
+        "commit": "de567cf3f21b6f80865ee087923d3c24c76a362c",
+        "tree": "d9ca535b4f67fd12db748cb4e64285482aaff4c7",
+        "parents": [
+          "8b635141028a9feca8e5516e7ef1a23fa125e0bb",
+          "d13d5271415bbd6d3ce651b68ed2c82c4ae5b589"
+        ]
+      }
+    },
+    "runtime": {
+      "repo": "TrillionniumFoundation/hepta-runtime",
+      "base": {
+        "commit": "70ff5927b1605cef632ea5c15c2bd6847a2d4886",
+        "tree": "4b1f8793faf5daca5f786f6c40ea04c86e903064"
+      },
+      "frozen": {
+        "commit": "58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b",
+        "tree": "2d64676d51adaab1a498e7e24c0eb635548732a2",
+        "parent": "d2bd9c194798af000685a0f56e887109c29ff37d"
+      },
+      "requested": {
+        "commit": "ba5360fc033b82541e4d291b244910eedd581dc0",
+        "tree": "6714f8d293ce4a2e566458d4be1655f8014e1b12"
+      },
+      "observed": {
+        "commit": "ba5360fc033b82541e4d291b244910eedd581dc0",
+        "tree": "6714f8d293ce4a2e566458d4be1655f8014e1b12"
+      }
+    }
+  },
+  "freshness": {
+    "requested_hepta": "8b635141028a9feca8e5516e7ef1a23fa125e0bb",
+    "later_actual_main": "de567cf3f21b6f80865ee087923d3c24c76a362c",
+    "later_delta": {
+      "pull_request": 1313,
+      "parent": "8b635141028a9feca8e5516e7ef1a23fa125e0bb",
+      "paths_added": 12,
+      "bytes_added": 164111
+    },
+    "runtime_actual_main_still": "ba5360fc033b82541e4d291b244910eedd581dc0",
+    "last_ref_read_only": true,
+    "statement": "The originally requested PR1312 snapshot remains separately reconstructed. One final freshness read found PR1313 and its complete 12-file delta was also read and included. This report is fixed to that observation; it makes no claim about later ref movement.",
+    "comparison_history": {
+      "hepta_requested": {
+        "ahead": 3,
+        "behind": 40
+      },
+      "hepta_observed": {
+        "ahead": 5,
+        "behind": 40
+      },
+      "runtime": {
+        "ahead": 6,
+        "behind": 20
+      },
+      "commit_history_response_page_size": 1,
+      "all_commit_bodies_claimed": false,
+      "complete_leaf_differences_independently_verified": true
+    }
+  },
+  "conclusion": {
+    "runtime_missing_owner_branch": "No confirmed static authority escalation or replay path was found in the reviewed new branch. Missing original JobRecord remains unknown, with the exact original operation retained, including when a validated ledger observation says ABSENT, RELEASED or UNLAUNCHED.",
+    "requested_hepta_pr1312": "The local documentation-reference scanner now excludes paths lying inside absolute HTTP(S) links. Local references remain checked; no network fetch or remote-source qualification is added.",
+    "later_hepta_pr1313": "Adds optional current-main mathematical translation/model-bridge profiles with explicit parser/exporter/host trust boundaries. The new production-export reader is not drop-in compatible with the frozen branch's certificate-extended exporter.",
+    "merge_status": "Do not call a whole-tree or automatic merge clean. Git-path intersections are limited, but there is a confirmed cross-file semantic incompatibility in the newly observed Hepta PR1313, five Runtime path intersections, and derived metadata that must be regenerated.",
+    "execution_status": "No new code was executed. Test definitions, receipt checks and proof declarations are static evidence only."
+  },
+  "exact_divergence": {
+    "hepta_requested": {
+      "repo": "hepta",
+      "counts": {
+        "unchanged": 3325,
+        "frozen_only_changed": 123,
+        "main_only_changed": 42,
+        "both_changed_same": 0,
+        "both_changed_different": 1
+      },
+      "head_difference_count": 166,
+      "direct": {
+        "added_in_main": 37,
+        "removed_in_main": 82,
+        "modified": 47,
+        "mode_changed": 0
+      },
+      "frozen": {
+        "files": 3454,
+        "bytes": 94330875,
+        "tree": "37eeaa22e95e9f102e22d9834288b02e57d21861"
+      },
+      "current": {
+        "files": 3409,
+        "bytes": 93100551,
+        "tree": "b504ce3ad2c2c0c52271321d0e9dcfa30727c4a9"
+      },
+      "base": {
+        "files": 3372,
+        "bytes": 91083415,
+        "tree": "19503dfa93ef07780ac0a59d8aa067d329410bcd"
+      }
+    },
+    "hepta_observed": {
+      "repo": "hepta_observed_tip",
+      "counts": {
+        "unchanged": 3325,
+        "frozen_only_changed": 123,
+        "main_only_changed": 54,
+        "both_changed_different": 1
+      },
+      "head_difference_count": 178,
+      "direct": {
+        "added_in_main": 49,
+        "removed_in_main": 82,
+        "modified": 47,
+        "mode_changed": 0
+      },
+      "current": {
+        "commit": "de567cf3f21b6f80865ee087923d3c24c76a362c",
+        "tree": "d9ca535b4f67fd12db748cb4e64285482aaff4c7",
+        "files": 3421,
+        "bytes": 93264662
+      },
+      "frozen": {
+        "files": 3454,
+        "bytes": 94330875,
+        "tree": "37eeaa22e95e9f102e22d9834288b02e57d21861"
+      },
+      "base": {
+        "files": 3372,
+        "bytes": 91083415,
+        "tree": "19503dfa93ef07780ac0a59d8aa067d329410bcd"
+      }
+    },
+    "runtime": {
+      "repo": "runtime",
+      "counts": {
+        "unchanged": 9726,
+        "frozen_only_changed": 22,
+        "main_only_changed": 6,
+        "both_changed_same": 0,
+        "both_changed_different": 5
+      },
+      "head_difference_count": 33,
+      "direct": {
+        "added_in_main": 1,
+        "removed_in_main": 8,
+        "modified": 24,
+        "mode_changed": 0
+      },
+      "frozen": {
+        "files": 9758,
+        "bytes": 408905703,
+        "tree": "2d64676d51adaab1a498e7e24c0eb635548732a2"
+      },
+      "current": {
+        "files": 9751,
+        "bytes": 406492620,
+        "tree": "6714f8d293ce4a2e566458d4be1655f8014e1b12"
+      },
+      "base": {
+        "files": 9750,
+        "bytes": 406452836,
+        "tree": "4b1f8793faf5daca5f786f6c40ea04c86e903064"
+      }
+    },
+    "path_intersections": {
+      "hepta": [
+        "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+      ],
+      "runtime": [
+        ".github/workflows/hia-audited-candidate-integration.yml",
+        "docs/HIA_AGENT_NATIVE_MCP.md",
+        "docs/rea-native/compatibility/REA_6_8_0_LEDGER.json",
+        "src/mcp/hia_provider.rs",
+        "src/mcp/hia_provider_tests.rs"
+      ]
+    },
+    "note": "Added/removed counts are head-to-head differences, not a proposal to add/remove those files. Frozen-only changes must not be overwritten by selecting current main wholesale."
+  },
+  "runtime_original_owner": {
+    "source_pins": {
+      "provider": "67a6f8545d1f02c56a1e190ca6b4947e94ee1062",
+      "jobs": "e95517d52f6ff0ca822184c889c4d2088d740571",
+      "ledger": "14404d82e177a83fc2ddefa1c1843f71b1c4fe5f",
+      "transport": "6f31c6d873746acc84db7ac7dda472d699bb797d",
+      "owner": "409f6762b54c5e15f2cc277df9c79a619dcda269",
+      "terminal": "2db19730c1bbe21cb68fedf2808ea975f27843be",
+      "fence": "1eafd5b8813095cb0e4ae5ebc448cf8357c42a6d",
+      "ssh": "19aceb849581697e604132c7c842d39786ba0758",
+      "ssh_direct": "e99c84fa6633a4aca6aa8c47693c695a490e6258"
+    },
+    "routing": [
+      "observe_frozen first validates the retained tool/arguments/config contract and invokes the pre-existing observe_request with the original prepared request.",
+      "Ok(Some(raw)) requires the original native job id. Its existing completed/current-contract terminal-consumer path remains separate.",
+      "Only Ok(None) under the current catalog calls observe_hia_release_ledger. A historical retained catalog gets no new helper authority. An original observation error is not converted to ABSENT.",
+      "original_job_unavailable always uses pending_with_contract with HIA_ORIGINAL_JOB_UNAVAILABLE; the original host/job/request identity and retry_action observe_original remain. The helper supplies an explanatory snapshot, not a business result."
+    ],
+    "no_replay_no_new_business_owner": [
+      "No call in the new observer allocates a replacement JobRecord, calls the business launch path, resets the original idempotency key, releases/deletes the installed release, or treats unknown as no-effect.",
+      "The exact host/owner lane and retained OwnerLock are transferred into run_start_io, so cancellation of the awaiting MCP caller does not intentionally drop the guards while the physical observation remains active.",
+      "observe_unpublished_owner checks deadline, complete retained-owner bytes and registry absence before the helper; on success it repeats deadline, owner bytes and absence checks. A record appearing or owner changing invalidates the snapshot.",
+      "An exception before the post-checks returns an error/unknown rather than a successful observation; post-checks are not falsely claimed to have occurred on every failing path."
+    ],
+    "deadline": [
+      "The new ledger-observation suboperation fixes an absolute Instant before policy work and lane acquisition, with min(original timeout_seconds,15). The same deadline bounds lane wait, physical observation and public acknowledgement.",
+      "Transport receives at most actual remaining duration. It requires finite elapsed time, exit 0, reaped child, no worker/process-launch grant and complete result within 65536 bytes before accepting.",
+      "The remote fixed Python helper reserves 0.25 seconds of its original window for cleanup and uses the same remote deadline for capture, spawn, output and cleanup.",
+      "This does not create a hard end-to-end MCP deadline: the pre-existing observe_request lane wait is outside the new suboperation window; blocking filesystem work or a disconnected remote process has its existing host/transport limitations. Acknowledgement timeout is not proof of remote child termination."
+    ],
+    "identity_and_state": [
+      "The request is derived from the FrozenOwner: subject/authority, lease owner_key+job_id, complete prepared request digest and a domain-separated original job digest.",
+      "Closed canonical LF result decoding and complete round-trip equality reject extra, missing or duplicate fields. Full subject, collection, worker inventory, authority, config, helper, policy image/source and all seven module hashes are matched.",
+      "The observed result requires operation observe, changed=false, no pending intent/recovered update, no process launch or installed-release deletion authorization, captured_sources_rechecked=true, native_policy=true and the original fixed helper-deadline declaration.",
+      "State size remains 320+144*n with n<=4096. Sequence must be positive and phase 1..4. Phase>=3 forbids current/rollback references and accepts only retained RELEASED or UNLAUNCHED rows.",
+      "ABSENT requires retained_lease=null and status ABSENT. RESERVED uses zero job/receipt; BOUND uses the original job and zero receipt; RELEASED uses original job and nonzero receipt; FENCED uses zero/original job and zero receipt; UNLAUNCHED uses zero job and nonzero receipt. The top-level job echo is not evidence that a row was bound.",
+      "The old bind-first-owner acceptance conditions remain: exact original BOUND row, phase1, sequence>=2 and size>=464. Shared identity checks now run before binding-specific checks, so malformed multi-fault input can have a different first diagnostic; the accepted authority/state domain is not enlarged."
+    ],
+    "terminal_authority": [
+      "A missing JobRecord never reaches consume_hia_release_terminal.",
+      "Even a completed ordinary response is not sufficient by itself: the existing private consumer independently requires original owner bytes, native job/request identity, kernel quiescence and durable terminal proof.",
+      "Historical catalog observation is excluded from new helper and terminal-consumer authority."
+    ],
+    "physical_process_and_tcb": [
+      "Read-only here means no new business owner/job or release mutation. The path still starts fixed SSH/Python helper processes; it is not a zero-process operation.",
+      "Operator-configured helper sources are captured from canonical absolute policy-approved locations using descriptor-relative NOFOLLOW, regular/single-link/owner/non-group-world-writable checks, full hashes and before/after identity.",
+      "A concrete deployed operator configuration/helper implementation was not read. Six of the seven configured module source paths are absent from both compared Hepta trees; only hepta/hia_json_preflight_native.py is present in both with the same pin. Runtime validates configured complete pins and closed receipts, but this audit cannot independently establish the installed helper's implementation or live behavior. Absence from these checkouts does not itself prove a deployment defect.",
+      "The transport's 65536-byte output rule is completed-buffer acceptance, not a demonstrated real-time memory cap. Unknown cleanup/network failure keeps the original authority reserved."
+    ],
+    "tests": [
+      {
+        "path": "src/mcp/hia_provider_tests.rs",
+        "before": 91,
+        "after": 94,
+        "added": [
+          "selected_missing_job_lease_observations_preserve_the_original_unknown_operation",
+          "selected_missing_job_lease_observation_errors_are_not_absence_or_private_diagnostics",
+          "selected_missing_job_without_helper_keeps_the_original_unknown_contract"
+        ],
+        "removed": []
+      },
+      {
+        "path": "src/mcp/runtime/hia_release_ledger_tests.rs",
+        "before": 4,
+        "after": 11,
+        "added": [
+          "hia_release_ledger_observation_retains_each_original_state_without_binding_the_job_echo",
+          "hia_release_ledger_observation_rejects_changed_identity_effects_and_incoherent_rows",
+          "hia_release_ledger_observation_requires_complete_canonical_closed_bytes",
+          "hia_release_ledger_missing_record_observation_checks_owner_and_record_before_and_after",
+          "hia_release_ledger_missing_record_observation_refuses_concurrent_publication_and_owner_change",
+          "hia_release_ledger_missing_record_observation_never_converts_error_or_expiry_to_absence",
+          "hia_release_ledger_fixed_observation_transport_controls"
+        ],
+        "removed": []
+      },
+      {
+        "path": "src/mcp/runtime/effect_owner_fence_tests.rs",
+        "before": 29,
+        "after": 30,
+        "added": [
+          "hia_missing_job_lease_observation_never_acquires_or_reconstructs_an_owner"
+        ],
+        "removed": []
+      }
+    ],
+    "nested_python_test_ids": [
+      "test_only_the_two_fixed_operation_pairs_preserve_the_complete_request",
+      "test_crossed_and_other_operations_are_refused",
+      "test_missing_unknown_duplicate_and_nonobject_requests_are_refused",
+      "test_canonical_whole_request_bytes_are_required",
+      "test_unknown_transport_does_not_capture_or_spawn",
+      "test_observation_uses_the_fixed_child_and_preserves_all_original_request_bytes",
+      "test_pending_or_failed_helper_never_becomes_an_absent_result"
+    ],
+    "registration": "The 11 new Rust test definitions are in existing test modules; one invokes the seven mock-only Python transport controls. Existing ci.yml remains 362d59d08f453d487b443438eb4e57e05307228f and retains all-targets/all-features plus no-default nextest, retries0, fmt/check/clippy/release and existing Python checks. No new test result or feature-specific execution denominator is claimed.",
+    "merge_function_join": [
+      {
+        "name": "retained_operation",
+        "base_frozen_same": true,
+        "main_base_same": true,
+        "base_function_git_blob": "d521c7c75a9906d348b1686036a32638896ca5c6",
+        "frozen_function_git_blob": "d521c7c75a9906d348b1686036a32638896ca5c6"
+      },
+      {
+        "name": "observe_frozen",
+        "base_frozen_same": true,
+        "main_base_same": false,
+        "base_function_git_blob": "fe432daecd5cbcafc4d9bf5ef0c6941d520f9e2f",
+        "frozen_function_git_blob": "fe432daecd5cbcafc4d9bf5ef0c6941d520f9e2f"
+      },
+      {
+        "name": "execute_selected",
+        "base_frozen_same": true,
+        "main_base_same": true,
+        "base_function_git_blob": "34abfabf087cc7cb00170f703a034b60b6b4cfa9",
+        "frozen_function_git_blob": "34abfabf087cc7cb00170f703a034b60b6b4cfa9"
+      },
+      {
+        "name": "execute",
+        "base_frozen_same": true,
+        "main_base_same": true,
+        "base_function_git_blob": "509592f9d1d233212d6f34615e72eb4d6b93cef1",
+        "frozen_function_git_blob": "509592f9d1d233212d6f34615e72eb4d6b93cef1"
+      },
+      {
+        "name": "pending_with_contract",
+        "base_frozen_same": true,
+        "main_base_same": true,
+        "base_function_git_blob": "625f5770d5988a8e230fe788479ff38d740b33e6",
+        "frozen_function_git_blob": "625f5770d5988a8e230fe788479ff38d740b33e6"
+      },
+      {
+        "name": "observe_prepared_with_contract",
+        "base_frozen_same": false,
+        "main_base_same": true,
+        "base_function_git_blob": "b54f79d19f581d99fb2dd321124c488c4267a1d9",
+        "frozen_function_git_blob": "909413de91b5803c316571bdea32ba3282f52a20"
+      }
+    ],
+    "merge_precaution": "observe_frozen was byte-identical between the Runtime merge base and frozen branch before this main change. The new helper name and three added provider test names do not collide with frozen definitions. Preserve the frozen branch's separately changed observe_prepared_with_contract and all complete-pipeline/Resource/f0 profile code; replacing the whole provider file with main would regress them.",
+    "installed_helper_tree_presence": [
+      {
+        "path": "hepta/hia_loaded_source.py",
+        "current_git_blob": null,
+        "frozen_git_blob": null
+      },
+      {
+        "path": "hepta/hia_native_admission_io.py",
+        "current_git_blob": null,
+        "frozen_git_blob": null
+      },
+      {
+        "path": "hepta/hia_json_preflight_native.py",
+        "current_git_blob": "585946dad868dea2c2977a66ba5d0e714e924238",
+        "frozen_git_blob": "585946dad868dea2c2977a66ba5d0e714e924238"
+      },
+      {
+        "path": "hepta/hia_installed_release_ledger_protocol.py",
+        "current_git_blob": null,
+        "frozen_git_blob": null
+      },
+      {
+        "path": "hepta/hia_installed_release_ledger_native.py",
+        "current_git_blob": null,
+        "frozen_git_blob": null
+      },
+      {
+        "path": "hepta/hia_installed_release_journal.py",
+        "current_git_blob": null,
+        "frozen_git_blob": null
+      },
+      {
+        "path": "hepta/hia_installed_release_helper_ops.py",
+        "current_git_blob": null,
+        "frozen_git_blob": null
+      }
+    ]
+  },
+  "hepta_pr1312": {
+    "paths": [
+      {
+        "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+        "before": "c8a0b3d0987bd377a4315f0b679e4b64078f84ed",
+        "after": "db3652a07c0292fcb6fd51ccef4e75bfffe7ad36",
+        "hunks": 2,
+        "strict_bidirectional": true
+      },
+      {
+        "path": "docs/audit/HIA_ARCHITECTURE_AUDIT_20261214_FD4273_ZH.md",
+        "before": "5158f6736a1caac0ab9393a18e8c9c6a31a00536",
+        "after": "ce3e53ce934d4268d453a0673686931b7409ea9b",
+        "hunks": 1,
+        "strict_bidirectional": true
+      },
+      {
+        "path": "tests/test_hia_core_only.py",
+        "before": "8a922383ed7f6b679d6c61efe6f1de161b310005",
+        "after": "a1c356a8a1d3eb264c79b17925bd339f7993e01c",
+        "hunks": 1,
+        "strict_bidirectional": true
+      },
+      {
+        "path": "tools/check_hia_core_only.py",
+        "before": "9cc52267c4b3f896fdb8fb305474e4e614804f0d",
+        "after": "f17a3fee415a3ab54bb2d1661e340f5a411a795c",
+        "hunks": 2,
+        "strict_bidirectional": true
+      }
+    ],
+    "scanner": "DOCUMENTED_SCRIPT matches only local tools/tests Python spellings. _documented_local_scripts excludes matches whose start lies within an ABSOLUTE_WEB_REFERENCE HTTP(S) span; uppercase HTTPS is included. It does not fetch URLs or assert that remote files exist.",
+    "retained_rejections": "Adjacent local plain/backtick/relative documentation references still require the exact local path. The two new tests retain historical/cross-repository links and reject missing local references adjacent by whitespace/newline.",
+    "original_selection": "The unchanged hia-core workflow still runs tools/check_hia_core_only.py and the complete tests.test_hia_core_only module. No new workflow selector or relaxed source/compiler gate was introduced.",
+    "support": "Main SUPPORT retains 1142 source rows and changes only the full SHA256 values for this checker and its test, matching the actual read bodies. Frozen SUPPORT has 1214 rows and must be preserved/regenerated as a combined identity rather than replaced by main's smaller document.",
+    "interpretation_limit": "The scanner is textual, not a full Markdown/URI parser. Remote references remain historical citations, not current source or current qualification.",
+    "historical_evidence_scope": "The additional pre-PR1312 documentation/evidence changes were fully byte-read/pinned and strictly replayed. Four tar.xz evidence containers were only observed in the complete Git tree, not downloaded/opened or requalified."
+  },
+  "hepta_pr1313_observed_after_task": {
+    "source_commit": "de567cf3f21b6f80865ee087923d3c24c76a362c",
+    "tree": "d9ca535b4f67fd12db748cb4e64285482aaff4c7",
+    "complete_delta": "12 added text files, 164111 bytes; all twelve were full-GET/hash checked and strict new-file patches replayed both ways. No original production, workflow or SUPPORT leaf changes in this PR.",
+    "mathematical_domain": "Standalone Core v6, one straight-line function, two u32 inputs, one u32 result, no effects, 1..128 const/wrapping-add/ordered-sub operations. Named SSA is rendered independently; positional targets come from the actual exporter.",
+    "proof_structure": "Named compiler correctness is proved by compile-code induction under scope/value/register correspondence. The bridge relates list-SSA and functional-name environments, freshness, operand positions and checked rows; accepted certificates imply the exact named compiler result, then source/target agreement and totality. This is a source-level theorem structure review, not a new Lean run.",
+    "declaration_inventory": [
+      {
+        "git_blob": "2f8db797ea34f0341c764c94545aee8c35d7413b",
+        "theorem_count": 1,
+        "source_placeholder_or_axiom_declarations_detected": 0
+      },
+      {
+        "git_blob": "b76f2d94d9975dde2449a59d0829628ad1900435",
+        "theorem_count": 7,
+        "source_placeholder_or_axiom_declarations_detected": 0
+      },
+      {
+        "git_blob": "8d459e297e0c54d769ad01fbe51a46190513daca",
+        "theorem_count": 18,
+        "source_placeholder_or_axiom_declarations_detected": 0
+      },
+      {
+        "git_blob": "e4fd1a4db19c3c261107a0d60c558a1b48383c0a",
+        "theorem_count": 14,
+        "source_placeholder_or_axiom_declarations_detected": 0
+      },
+      {
+        "git_blob": "b5fadb6c34cca2a37515c5195b3c6eea413420ac",
+        "theorem_count": 18,
+        "source_placeholder_or_axiom_declarations_detected": 0
+      },
+      {
+        "git_blob": "c3be92045f98d3a8cf1fc5530365720e826aaf89",
+        "theorem_count": 0,
+        "source_placeholder_or_axiom_declarations_detected": 0
+      },
+      {
+        "git_blob": "5add86237a89ee2a1cb70f54d5a1d7809f3de269",
+        "theorem_count": 31,
+        "source_placeholder_or_axiom_declarations_detected": 0
+      }
+    ],
+    "receipts": "The named profile requires 28 axiom outputs per actual input; the bridge requires 96. Both retain two actual positive inputs and one explicitly derived wrong-target input. Positive dependencies exclude sorryAx. The bridge negative requires exactly two designated rfl diagnostics and exactly five affected dependencies, leaving the other 91 equal to the positive reference.",
+    "process_and_trust": "New qualifiers retain separate .main.v1 schemas, source subsets30/36, 781 tool-support entries, pinned Lean4.19, three per-process60s bounds and completed-stream1MiB acceptance. They require a fresh trusted -I -S -B source process and reject HIA_/HEPTA_ selections/native helper scopes. Source-loader origins/present bytes are observations; executed_python_code_attested remains false.",
+    "ordinary_selector_limit": "Neither new qualifier nor either new test module is explicitly selected by the current unchanged hia-core.yml or hia-formal.yml. The evidence classes skip without their dedicated retained-evidence directories. Existing ordinary Source/Formal success therefore cannot establish execution of these new profiles.",
+    "new_test_ids": {
+      "named": [
+        "test_real_raw_names_are_projected_independently",
+        "test_duplicate_json_keys_are_not_erased",
+        "test_boolean_literal_and_unmodeled_attributes_are_rejected",
+        "test_valid_source_variant_changes_actual_export_without_changing_old_spec",
+        "test_const_only_and_argument_return_are_in_the_real_data_domain",
+        "test_mapping_must_bind_source_operation_and_actual_output_slot",
+        "test_profile_does_not_silently_expand_to_129_operations_or_other_widths",
+        "test_real_complete_kernel_and_data_binding",
+        "test_missing_subject_or_promoted_claim_is_rejected",
+        "test_truncated_negative_dependency_inventory_is_rejected",
+        "test_changed_retained_target_is_rejected_and_restored"
+      ],
+      "bridge": [
+        "test_two_real_exports_keep_named_input_and_old_specification",
+        "test_actual_wrong_output_metadata_is_preserved_for_the_kernel",
+        "test_source_row_identity_and_finite_map_syntax_are_required",
+        "test_wrong_return_negative_retains_actual_mapping_and_both_equalities",
+        "test_named_prefix_and_complete_model_inventory_cannot_be_replaced",
+        "test_complete_actual_exports_and_kernel_evidence",
+        "test_missing_observations_or_promoted_claims_are_rejected",
+        "test_retained_mapping_change_is_rejected_and_restored"
+      ]
+    },
+    "confirmed_integration_conflict": {
+      "id": "HEPTA_PR1313_FROZEN_EXPORT_FORMAT",
+      "status": "CONFIRMED_STATIC_IF_COMBINED_WITH_FROZEN_4E49",
+      "main_binding": {
+        "path": "tools/hia_selected_named_binding.py",
+        "blob": "cdf6ac3a7cd93729dc39a199b450aa798d3c84dd",
+        "functions": [
+          "extract_actual_target",
+          "compare_production_mapping"
+        ]
+      },
+      "frozen_exporter": {
+        "path": "tools/qualify_hia_selected_formal.py",
+        "blob": "f0cedc264b087c4e879656996c7e6366bb7757e9",
+        "helper": "155aadb3e887e860ee65d1d693267689a4f868ee"
+      },
+      "facts": [
+        "The main reader requires generated.endswith(ORIGINAL_SUFFIX) and a mapping with exactly function/input_registers/instructions/result_register.",
+        "Frozen export_program preserves the same original emitter prefix, then calls extend_certificate_export. That helper appends checked certificate model/theorem text after ORIGINAL_SUFFIX and adds mapping.ssa_certificate.",
+        "Consequently a path-clean import of the twelve PR1313 files into frozen4e49 rejects at extract_actual_target; relaxing only that check would still fail the mapping closed-field check. No execution was needed to identify these exact incompatible contracts.",
+        "The new profiles' declared source subsets also omit the frozen exporter's added certificate-helper/model dependencies. Simply relabeling current-main receipts would not observe the combined import/source closure."
+      ],
+      "minimal_future_resolution": "Design an explicit reviewed boundary for the original register declaration/mapping inside the full certificate-extended export, verify and retain the complete extension and original certificate obligations, update the declared source closure and profile identity, and validate both old fixed-specification negatives and new 28/96-profile controls. Do not delete the existing certificate extension or make the reader silently ignore arbitrary tails/keys. No repair is authored in this audit.",
+      "current_main_defect_claimed": false
+    }
+  },
+  "derived_metadata": {
+    "rea": {
+      "records": 373,
+      "canonical_manifest_sha256": "044cf305b1c277ffb72b76c20cbd03778566bf94f28ac35306df067cdf8add65",
+      "jobs": {
+        "path": "src/mcp/runtime/jobs.rs",
+        "sha256": "f14702433010512a1476460d02c94c094f6f104d68f1dca8174c267555c16548",
+        "bytes": 195130
+      },
+      "summary": {
+        "published_tools": 229,
+        "families": 18,
+        "native_interfaces": 37,
+        "qualified_tools": 0,
+        "open_tools": 229
+      },
+      "method": {
+        "path": "scripts/rea_compatibility_ledger.py",
+        "git_blob": "de03a8cde67595b6f99c505c01540b61da6cf052",
+        "function": "digest_json",
+        "definition": "json.dumps ensure_ascii=True, allow_nan=False, sort_keys=True, separators=(',',':'); SHA256"
+      }
+    },
+    "rea_delta": "Relative to70ff, current main changes only the existing jobs.rs source record's bytes/SHA and the canonical source-manifest digest. 373 paths, 229 tool rows, scope, implementation summaries and qualified_tools=0 remain. Frozen58f0 instead contains the server_tests.rs and native_observation.rs source changes. A future combined tree needs the existing official mapping generator to include all actual rows; no manual digest merge or qualification-row promotion.",
+    "catalog": "Current main retains catalog3a3d4f3100a3a4d1091f7af806da1049e5ccb18a/330970B, while frozen58f0 carries dfda331c8aac736ecc10fbf004fadc21b316d091/633885B. New observation does not change inputSchema. Whole current-main adoption would discard the frozen complete-pipeline outer result contract and related retained-catalog behavior.",
+    "workflows": "The audited workflow incoming delta only changes its Hepta literal dafd... to58062c5f39e73b652f1979e979e4a7908203dcc6. Its pre-existing main outer cap is60min; frozen audited workflow has its separate50min and Resource additions. The actual frozen common workflow remains a distinct45min route. These are not interchangeable budgets or source pairs; no workflow was activated here.",
+    "lan_document": "New LAN guidance correctly requires completed discovery, full server-issued references, hia_read next_cursor/EOF and whole-byte hashes before JSON parsing; installation digests are not source-commit or hardware attestation. Host inventory is not a grant to install/use another host. The newer main LAN text must be integrated with frozen Resource/f0/source-pipeline scope text without transferring old device or pair outcomes."
+  },
+  "merge_recommendation": [
+    "Keep currently executing4e49/58f0 pair unchanged. This audit does not invalidate or widen its exact identities.",
+    "Hepta PR1312 checker/test changes are source-disjoint from frozen edits; preserve all frozen-only leaves and regenerate SUPPORT using the official chain after an explicitly reviewed combined candidate.",
+    "PR1313 additions are textually disjoint but have the confirmed exporter-format/source-closure incompatibility above. Resolve that interface independently or keep the optional profile outside the first integration; do not assert clean semantic merge.",
+    "For Runtime, preserve frozen provider/profile/result logic; incorporate the new missing-original observation function/branch plus ledger/transport/jobs and all eleven new Rust controls. The observe_frozen common-base match makes this a narrow candidate, not a reason to choose one full provider file.",
+    "Resolve the five exact overlapping paths intentionally: audited workflow source/budget policy, provider, provider tests, LAN guide and official REA ledger. Preserve the frozen common workflow and all its scenes.",
+    "After any future integration, perform exact-source ordinary Rust/Source/formal checks and actual required MCP/native qualification under separately authorized original budgets. No current-main or historical receipt transfers to that candidate."
+  ],
+  "evidence": {
+    "tree_reconstruction": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "bytes": 3335529,
+      "sha256": "d36bbf2ffea81e069eb34b539c637fb3593e41a68341a6174844cd67993e8778",
+      "git_blob": "42b873fd2ca8fca67bf1d9a8ecf3e72404ea0f92",
+      "create_and_full_get": true
+    },
+    "full_source_pins_and_head_deltas": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "bytes": 314273,
+      "sha256": "3640c91efe0da234ae6a9645a2c15e6ded51bd96ab7bd77b5b02ff57e7e28976",
+      "git_blob": "b53078ac25b28538c94551024751615a16ae3d90",
+      "create_and_full_get": true
+    },
+    "complete_production_interface_patches": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "bytes": 250464,
+      "sha256": "ba562130c1cefd49f787fe4dd88c62aeaa6b1885dab74de3209cac43fc682e08",
+      "git_blob": "947d38b559e9f3ee11b307608e385a6810d2cf3a",
+      "create_and_full_get": true
+    },
+    "strict_summary": {
+      "requested_incoming_texts": 50,
+      "requested_incoming_hunks": 81,
+      "additional_pr1313_texts": 12,
+      "additional_hunks": 12,
+      "binary_metadata_only": 4,
+      "latest_requested_merge_parent_texts": 14,
+      "latest_requested_merge_parent_hunks": 26,
+      "all_forward_reverse_exact": true
+    },
+    "semantic_joins": {
+      "provider_new_helper_name_collision": false,
+      "provider_added_test_name_collisions": [],
+      "provider_original_observe_frozen_exact_frozen_base": true,
+      "selected_export_prelude_exact_before_extension": true,
+      "main_export_function_pin": {
+        "bytes": 2905,
+        "sha256": "2cbae8776d05fcbcc21bd21fe575a49f16474af694a7d23541cba184a407f70b",
+        "git_blob": "f48e3f92929fe8d7432e528bf04a54c424c0ce15"
+      },
+      "frozen_export_function_pin": {
+        "bytes": 3033,
+        "sha256": "af88ee028f77d05d68f0f3b1d79eae88daa073f464310f81384e110190a9f1d4",
+        "git_blob": "c60170a1f4a68a19d7a8e54bad2090213708468a"
+      },
+      "declared_model_theorems": 26,
+      "legacy_per_input": 28,
+      "extra_mathematical_theorems": 63,
+      "extended_per_input": 96,
+      "support_count": {
+        "main": 1142,
+        "frozen": 1214
+      },
+      "original_workflow_changed_by_pr1313": false,
+      "new_formal_entrypoints_explicitly_in_core_or_formal_workflow": false
+    },
+    "raw_ref_observations": {
+      "hepta": {
+        "raw_pin": {
+          "bytes": 354,
+          "sha256": "58ba89c03ac350da56180aed39a7ea63e1dffad1f7b65a6cdce251d98b557cea",
+          "git_blob": "05e81b6697691c06bb9aef70dee4601fafa95210"
+        },
+        "object": {
+          "sha": "de567cf3f21b6f80865ee087923d3c24c76a362c",
+          "type": "commit",
+          "url": "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/commits/de567cf3f21b6f80865ee087923d3c24c76a362c"
+        }
+      },
+      "runtime": {
+        "raw_pin": {
+          "bytes": 370,
+          "sha256": "554eb8d18f4451f99bc2c7b201af5043b99ef88e60b78830339b2342bc0c1ecc",
+          "git_blob": "24bd1ed588653634a1f9af575dd93cf2370de7db"
+        },
+        "object": {
+          "sha": "ba5360fc033b82541e4d291b244910eedd581dc0",
+          "type": "commit",
+          "url": "https://api.github.com/repos/TrillionniumFoundation/hepta-runtime/git/commits/ba5360fc033b82541e4d291b244910eedd581dc0"
+        }
+      }
+    },
+    "new_pr1313_ref_read_changes_current_main_statement": true,
+    "git_metadata_originals_and_explicit_projections": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "bytes": 56648,
+      "sha256": "92eeeffc6860fcf43a3864930f04a2c8d83c70050b1ce9224289b11096e46d7c",
+      "git_blob": "ea8e0e42873927887ad977d3c6e77132286c4bff",
+      "create_and_full_get": true
+    }
+  },
+  "final_limit": "No installed-helper deployment, archived historical original evidence, CI result, kernel result, device behavior, performance improvement or merged-source outcome was established by this read-only audit."
+}
