@@ -1,0 +1,69 @@
+{
+  "schema": "hepta.audit.installed-environment-workflow-delta.v1",
+  "previous_head": "d9d317b7be3436d233242241ebbbceddb1956e5a",
+  "complete_inverse": true,
+  "edits": [
+    {
+      "before": "audit/hia-installed-native-inputs-run-38b4-v2",
+      "after": "audit/hia-installed-native-inputs-run-38b4-v3"
+    },
+    {
+      "before": "group: hia-installed-inputs-38b4-v2",
+      "after": "group: hia-installed-inputs-38b4-v3"
+    },
+    {
+      "before": "runs-on: ubuntu-24.04",
+      "after": "runs-on: ubuntu-22.04"
+    },
+    {
+      "before": "      - name: Require native isolation capability\n        shell: bash\n        run: |\n          set -euo pipefail\n          if ! command -v bwrap >/dev/null; then\n            sudo apt-get update\n            sudo apt-get install --no-install-recommends -y bubblewrap\n          fi\n          command -v bwrap\n          test \"$(uname -m)\" = x86_64\n          /usr/bin/python3 --version\n          test -z \"$(git status --porcelain=v1)\"\n",
+      "after": "      - name: Install the selected namespace tool\n        shell: bash\n        run: |\n          set -euo pipefail\n          sudo apt-get update\n          sudo apt-get install --no-install-recommends -y bubblewrap=0.6.1-1ubuntu0.3\n          test \"$(uname -m)\" = x86_64\n          /usr/bin/python3 --version\n          test -z \"$(git status --porcelain=v1)\"\n      - name: Observe both complete namespace domains\n        shell: bash\n        run: |\n          set -euo pipefail\n          /usr/bin/python3 -I -S -B .github/scripts/check_hia_installed_namespace_environment.py \\\n            --source-sha256 649031c09deed8a5cdbd4f6d0b204664e551130df7315b0bf62433dd98025aaa \\\n            --output \"$RUNNER_TEMP/core03-environment-preflight\"\n"
+    },
+    {
+      "before": "          umask 077\n          /usr/bin/python3 -I -S -B .github/scripts/qualify_hia_installed_native_inputs.py",
+      "after": "          umask 077\n          /usr/bin/python3 -I -S -B .github/scripts/check_hia_installed_namespace_environment.py \\\n            --source-sha256 649031c09deed8a5cdbd4f6d0b204664e551130df7315b0bf62433dd98025aaa \\\n            --verify-environment BEFORE_NATIVE \\\n            --output \"$RUNNER_TEMP/core03-environment-preflight\"\n          /usr/bin/python3 -I -S -B .github/scripts/qualify_hia_installed_native_inputs.py"
+    },
+    {
+      "before": "      - name: Preserve full installation, native rebuild and original receipts\n",
+      "after": "      - name: Observe the preserved namespace environment\n        if: always()\n        shell: bash\n        run: |\n          set -euo pipefail\n          /usr/bin/python3 -I -S -B .github/scripts/check_hia_installed_namespace_environment.py \\\n            --source-sha256 649031c09deed8a5cdbd4f6d0b204664e551130df7315b0bf62433dd98025aaa \\\n            --verify-environment AFTER_NATIVE \\\n            --output \"$RUNNER_TEMP/core03-environment-preflight\"\n      - name: Preserve full installation, native rebuild and original receipts\n"
+    },
+    {
+      "before": "            ${{ runner.temp }}/core03-installed-inputs-full/logs/\n",
+      "after": "            ${{ runner.temp }}/core03-installed-inputs-full/logs/\n            ${{ runner.temp }}/core03-environment-preflight/\n"
+    }
+  ],
+  "observer_unchanged": {
+    "bytes": 24809,
+    "git_blob": "e21d5a9c9dbafb4cfd56e73bbe5ee49a1f308447",
+    "sha256": "920622c94f62fdb3efaa97f8817f2bc809e0eb92601761d92bab36a6aab78747"
+  },
+  "original_limits": {
+    "outer": [
+      600,
+      180,
+      1920
+    ],
+    "product": 1830,
+    "inner": 1800,
+    "cleanup": 3,
+    "members": 384,
+    "bytes": 536870912
+  },
+  "environment_probe": {
+    "qualification": 180,
+    "cleanup": 3,
+    "hia_product_executions": 0,
+    "outer_python_marker": 1,
+    "inner_fixed_elf_marker": 1
+  },
+  "source": {
+    "bytes": 20236,
+    "sha256": "649031c09deed8a5cdbd4f6d0b204664e551130df7315b0bf62433dd98025aaa",
+    "git_blob": "ca90978a13086b7fb35913c4838f5c9f7ba7ff6c"
+  },
+  "workflow": {
+    "bytes": 3437,
+    "sha256": "965bafbe0781ab9bc8a6d5c3abc3d55c7bd23003a45afdeecbcd44ed72ad8140",
+    "git_blob": "404b206df19d41922845883fde0cae3a5e6626f1"
+  }
+}
