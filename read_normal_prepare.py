@@ -14,7 +14,78 @@ ORIGINAL_RUN = 49443557641
 ORIGINAL_JOB = 152198805283
 ARTIFACT_ID = 16833683126
 ARTIFACT = {'bytes': 7401899, 'sha256': '3b0c4cc6254031e30f114a145e9bc5260ac4548cdca8d01a0333640569e71111'}
-BRANCH = 'audit/hia-85fe-normal-prepare-readback-38b4-v1'
+BRANCH = 'audit/hia-85fe-normal-prepare-readback-38b4-v2'
+DATA_TOKEN = None
+GENERATED_FILES = (
+    "docs/HIA_COLD_PLAN_CATALOG.json",
+    "docs/HIA_NATIVE_SELFHOST_METADATA.json",
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+    "examples/hia_bootstrap/cold_plans/modified-exports.hiacases",
+    "examples/hia_bootstrap/cold_plans/modified-exports.json",
+    "examples/hia_bootstrap/cold_plans/original-exports.hiacases",
+    "examples/hia_bootstrap/cold_plans/original-exports.json",
+    "examples/hia_bootstrap/cold_plans/reference-exports.hiacases",
+    "examples/hia_bootstrap/cold_plans/reference-exports.json",
+    "examples/hia_bootstrap/cold_report_admit.hepta",
+    "examples/hia_bootstrap/source_release_cold_admit.hepta",
+)
+SELECTED_FILES = (
+    "RESULT.json",
+    "RUNNER_AFTER.json",
+    "RUNNER_BEFORE.json",
+    "SOURCE_AFTER.json.gz",
+    "SOURCE_BEFORE.json.gz",
+    "generated/docs/HIA_COLD_PLAN_CATALOG.json",
+    "generated/docs/HIA_NATIVE_SELFHOST_METADATA.json",
+    "generated/docs/HIA_SELFHOST_CORE_SUPPORT.json",
+    "generated/examples/hia_bootstrap/cold_plans/modified-exports.hiacases",
+    "generated/examples/hia_bootstrap/cold_plans/modified-exports.json",
+    "generated/examples/hia_bootstrap/cold_plans/original-exports.hiacases",
+    "generated/examples/hia_bootstrap/cold_plans/original-exports.json",
+    "generated/examples/hia_bootstrap/cold_plans/reference-exports.hiacases",
+    "generated/examples/hia_bootstrap/cold_plans/reference-exports.json",
+    "generated/examples/hia_bootstrap/cold_report_admit.hepta",
+    "generated/examples/hia_bootstrap/source_release_cold_admit.hepta",
+    "inputs/current-source-controls/ARTIFACT_READBACK.json",
+    "inputs/current-source-controls/RESULT.json",
+    "inputs/current-source-controls/stderr.bin",
+    "preparation/after-source-pins.json",
+    "preparation/report.json",
+    "preparation/source-manifest.hiasxm",
+    "preparation/source-manifest.json",
+    "stderr",
+    "stdout",
+)
+TRANSPORT_PATHS = (
+    "MEMBERS.json",
+    "archive/original-normal-prepare.zip",
+    "READBACK.json",
+    "originals/RESULT.json",
+    "originals/RUNNER_AFTER.json",
+    "originals/RUNNER_BEFORE.json",
+    "originals/SOURCE_AFTER.json.gz",
+    "originals/SOURCE_BEFORE.json.gz",
+    "originals/generated/docs/HIA_COLD_PLAN_CATALOG.json",
+    "originals/generated/docs/HIA_NATIVE_SELFHOST_METADATA.json",
+    "originals/generated/docs/HIA_SELFHOST_CORE_SUPPORT.json",
+    "originals/generated/examples/hia_bootstrap/cold_plans/modified-exports.hiacases",
+    "originals/generated/examples/hia_bootstrap/cold_plans/modified-exports.json",
+    "originals/generated/examples/hia_bootstrap/cold_plans/original-exports.hiacases",
+    "originals/generated/examples/hia_bootstrap/cold_plans/original-exports.json",
+    "originals/generated/examples/hia_bootstrap/cold_plans/reference-exports.hiacases",
+    "originals/generated/examples/hia_bootstrap/cold_plans/reference-exports.json",
+    "originals/generated/examples/hia_bootstrap/cold_report_admit.hepta",
+    "originals/generated/examples/hia_bootstrap/source_release_cold_admit.hepta",
+    "originals/inputs/current-source-controls/ARTIFACT_READBACK.json",
+    "originals/inputs/current-source-controls/RESULT.json",
+    "originals/inputs/current-source-controls/stderr.bin",
+    "originals/preparation/after-source-pins.json",
+    "originals/preparation/report.json",
+    "originals/preparation/source-manifest.hiasxm",
+    "originals/preparation/source-manifest.json",
+    "originals/stderr",
+    "originals/stdout",
+)
 CALLS = (
     'release-source-dependencies', 'release-stage-recipes', 'worker-native-authority',
     'source-qualification-phases', 'native-contract-producer', 'worker-native-authority-check',
@@ -26,9 +97,11 @@ OUT = PARSER.parse_args().evidence.absolute()
 assert not OUT.exists() and not any(path.is_symlink() for path in OUT.parents)
 OUT.mkdir(mode=0o700, parents=True)
 started = time.monotonic()
-report = {'schema': 'hepta.audit.normal-native-85fe-original-artifact-readback.v1',
+report = {'schema': 'hepta.audit.normal-native-85fe-original-artifact-readback.v2',
     'status': 'RUNNING', 'workflow_run': ORIGINAL_RUN, 'workflow_job': ORIGINAL_JOB,
     'artifact_id': ARTIFACT_ID, 'artifact': ARTIFACT, 'source_head': HEAD,
+    'prior_data_reader': {'run': 49445166660, 'job': 152204335114, 'conclusion': 'cancelled'},
+    'transport_scope': 'fixed original bytes to Git blobs; no commits or refs',
     'source_before_tree': BEFORE_TREE, 'source_after_tree': AFTER_TREE,
     'reader_native_executed': False, 'product_source_bytes_reread': False,
     'source_gate_reexecuted': False, 'preseed_reexecuted': False,
@@ -125,7 +198,55 @@ def tree_hash(rows):
         return git_object(bytes(payload), 'tree')
     return visit('')
 
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+blob = git_object
+document = json_read
+
+def publish_blob(raw):
+    """Fixed raw-data transport. Never create commits, refs, subprocesses or native execution."""
+    require(isinstance(DATA_TOKEN, str) and bool(DATA_TOKEN), "fixed-data token unavailable")
+    require(0 <= len(raw) <= 32 << 20, "fixed-data blob exceeds transport bound")
+    expected = blob(raw)
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, request, fp, code, msg, headers, newurl):
+            raise ValueError("Git blob API redirect refused")
+    opener = urllib.request.build_opener(NoRedirect())
+    headers = {"User-Agent": "Hepta-fixed-data-transport", "Accept": "application/vnd.github+json",
+               "X-GitHub-Api-Version": "2022-11-28", "Authorization": "Bearer " + DATA_TOKEN}
+    request = urllib.request.Request(
+        "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs",
+        data=json.dumps({"content": base64.b64encode(raw).decode("ascii"), "encoding": "base64"}).encode(),
+        headers={**headers, "Content-Type": "application/json"}, method="POST")
+    try:
+        with opener.open(request, timeout=60) as response:
+            response_raw = response.read(65537)
+        require(len(response_raw) <= 65536 and document(response_raw)["sha"] == expected,
+                "Git blob response identity differs")
+        read_request = urllib.request.Request(
+            "https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/" + expected,
+            headers=headers)
+        with opener.open(read_request, timeout=60) as response:
+            read_raw = response.read((len(raw) * 2) + (1 << 20) + 1)
+        require(len(read_raw) <= (len(raw) * 2) + (1 << 20), "Git blob readback exceeds bound")
+        value = document(read_raw)
+        require(value["sha"] == expected and value["size"] == len(raw) and value["encoding"] == "base64",
+                "Git blob readback metadata differs")
+        encoded = "".join(value["content"].split())
+        actual = base64.b64decode(encoded, validate=True)
+        require(base64.b64encode(actual).decode("ascii") == encoded and actual == raw,
+                "Git blob full raw data readback differs")
+    except Exception:
+        raise ValueError("fixed Git blob transport or complete readback failed") from None
+    finally:
+        request.remove_header("Authorization")
+        headers.clear()
+    return {**pin(raw), "git_blob": expected, "complete_git_readback": True}
+
 def publish(path, raw, *, transport=True):
+    require(path in TRANSPORT_PATHS, "fixed transport output is not allowlisted")
     relative = safe_name(path)
     target = OUT / relative
     target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -135,12 +256,10 @@ def publish(path, raw, *, transport=True):
     item = {'path': path, **pin(raw), 'git_blob': git_object(raw)}
     assert pin(target.read_bytes()) == pin(raw)
     if transport:
-        print('HIA_FILE ' + json.dumps(item, sort_keys=True), flush=True)
-        for offset in range(0, len(raw), 49152):
-            chunk = raw[offset:offset + 49152]
-            print('HIA_BYTES ' + json.dumps({'path': path, 'offset': offset, **pin(chunk),
-                'base64': base64.b64encode(chunk).decode()}, sort_keys=True), flush=True)
-        print('HIA_END ' + json.dumps(item, sort_keys=True), flush=True)
+        actual = publish_blob(raw)
+        assert actual == {**pin(raw), 'git_blob': item['git_blob'], 'complete_git_readback': True}
+        item['complete_git_readback'] = True
+        print('HIA_GIT_DATA ' + json.dumps(item, sort_keys=True), flush=True)
     return item
 
 try:
@@ -149,7 +268,8 @@ try:
     assert os.environ.get('GITHUB_REF') == 'refs/heads/' + BRANCH
     assert os.environ.get('GITHUB_RUN_ATTEMPT') == '1'
     assert sys.version_info[:2] == (3, 12)
-    token = os.environ.pop('HIA_ARTIFACT_TOKEN')
+    DATA_TOKEN = os.environ.pop('HIA_DATA_TOKEN')
+    token = DATA_TOKEN
     class Redirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self, request, fp, code, message, headers, newurl):
             assert urllib.parse.urlsplit(newurl).scheme == 'https'
@@ -278,22 +398,19 @@ try:
         native_contract=inner['native_contract'], native_authority_paths=1913,
         source19_result=nested_manifest['RESULT.json'],
         source19_stderr=nested_manifest['stderr.bin'])
-    publish('MEMBERS.json', canonical(manifest))
-    selected = {'RESULT.json', 'RUNNER_BEFORE.json', 'RUNNER_AFTER.json', 'stdout', 'stderr',
-                'inputs/current-source-controls/RESULT.json',
-                'inputs/current-source-controls/stderr.bin',
-                'inputs/current-source-controls/ARTIFACT_READBACK.json'}
-    selected.update(name for name in files if name.startswith(('generated/', 'preparation/')))
+    assert generated == set(GENERATED_FILES)
+    report['member_manifest'] = publish('MEMBERS.json', canonical(manifest))
+    selected = set(SELECTED_FILES)
     assert selected <= files.keys()
     transported = []
     for name in sorted(selected):
         transported.append(publish('originals/' + name, files[name]))
-    parts = []
-    for index, offset in enumerate(range(0, len(raw), 1024 * 1024)):
-        parts.append(publish('archive/normal-prepare.part%03d.bin' % index, raw[offset:offset + 1024 * 1024]))
-    report['archive_parts'] = parts
+    report['original_archive'] = publish('archive/original-normal-prepare.zip', raw)
     report['transported_files'] = transported
-    report['archive_parts_concatenate_to_original_zip'] = True
+    report['transported_original_members'] = len(transported)
+    report['archive_is_exact_original_zip'] = True
+    report['all_selected_blobs_completely_read_back'] = all(
+        item['complete_git_readback'] for item in transported)
     assert time.monotonic() - started < 180
 except BaseException:
     report['status'] = 'FAIL'
@@ -303,8 +420,12 @@ finally:
     report['reader_seconds'] = time.monotonic() - started
     report['reader_run'] = os.environ.get('GITHUB_RUN_ID')
     report['reader_head'] = os.environ.get('GITHUB_SHA')
-    publish('READBACK.json', canonical(report))
-    print('HIA_SUMMARY ' + json.dumps({key: report.get(key) for key in (
-        'status', 'artifact_id', 'member_count', 'changed_count', 'source_bytes_after',
-        'source_after_tree', 'reader_seconds', 'whole_cold_qualified')}, sort_keys=True), flush=True)
+    try:
+        receipt = publish('READBACK.json', canonical(report))
+        print('HIA_SUMMARY ' + json.dumps({**{key: report.get(key) for key in (
+            'status', 'artifact_id', 'member_count', 'changed_count', 'source_bytes_after',
+            'source_after_tree', 'reader_seconds', 'whole_cold_qualified')},
+            'readback_git_blob': receipt['git_blob']}, sort_keys=True), flush=True)
+    finally:
+        DATA_TOKEN = None
 raise SystemExit(0 if report['status'] == 'PASS' else 1)
