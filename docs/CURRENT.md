@@ -26,9 +26,13 @@
 
 Runtime 的四项 HIA 合同矩阵全部通过：两个 default 模式各 193 项、两个 c703 模式各 179 项，共 744 次观察、193 个不同测试 ID，零选中失败／跳过。该提交普通 Rust CI159 也已成功结束：all-features／no-default-features 分别 2,885／2,840 次通过，去重为 2,887 个 binary/test ID；分别报告 46／34 次跳过。34 组 Python 共 952 次观察，951 通过、1 跳过，其中 742 个可逐名核对。23 段实际 shell 命令与冻结工作流逐字相等。三个原始 artifact、43 个完整成员核对了取消与同 owner 恢复、stderr 背压回复及有限 ZIP 结构检查。[矩阵](audit/evidence/v38/r57-runtime85be-contract-matrix.json)、[CI159](audit/evidence/v38/r57-ci159-runtime-root-review.json)、[artifact 复核](audit/evidence/v38/r57-ci159-artifact-root-review.json)
 
-[Hepta 70bcd773](https://github.com/TrillionniumFoundation/Hepta/commit/70bcd773ce063419eee533abfd3532efb2356e19) 自身完整 Source 已在 CI158 通过：17 组、1,059 个不同测试 ID、零跳过。CI154 的 selected 证明链也已通过：Source29、证据检查7，以及九次 Lean 检查中预期的五接受／四拒绝。独立复核重建了实际 Lean 输入、真实 Core／SSA 绑定及全部九次检查。它证明限定程序在明确模型中的性质，不扩展为整个 Python 实现或物理 ISA 的正确性。该提交自己的 Native CI156 在原 180 秒 keyword 总限额内超时，失败保留。原归档已定位相邻重复源码扫描；四路径修复候选 7f5566b1 已双审，保持全部 38 阶段、两 worker、固定点、前后来源验证和原限额。正式生成载体 b50c4b10 的十条官方命令全部成功，两轮及最终的五份派生正文逐字相同；随后 Source8 因测试夹具漏接原 PROFILES 常量报 10 项 NameError，原失败及缺少 after-tests 映射的证据 HOLD 保留。夹具修复 [f5b629c1](https://github.com/TrillionniumFoundation/hepta-runtime/commit/f5b629c1077c1ebcb0f78c92f352ee8d3205151f) 已双审并发布，仅恢复受原源码 AST 约束的常量绑定和相关身份；产品源码、八方法、两轮生成及限额均不变，等待新提交自己的结果。[首次失败](audit/evidence/v38/r57-ci162-generation-failure-root-review.json)、[夹具后继](audit/evidence/v38/r57-native-scan-r2-publication.json)[Source](audit/evidence/v38/r57-ci158-source-root-review.json)、[证明 Root](audit/evidence/v38/r57-ci154-selected-proof-root-review.json)、[证明独审](audit/evidence/v38/r57-ci154-selected-proof-peer.json)
+[扫描优化后继 c96c3e03](https://github.com/TrillionniumFoundation/Hepta/commit/c96c3e03dfc8362ef6fb3d09307ddc05f81b1840) 已保留正式生成的 SUPPORT。CI164 的十条官方生成命令及八项 Source 控制全部成功；两轮五份产物相同，完整 3,469 叶的生成后、测试后及最终映射一致。只有 SUPPORT 内四项预定源码指纹改变。完整原始日志和 100 成员归档已复核，Source8 为 0.767 秒、生成与控制合计 22.198765491 秒；这不是编译性能成绩。保持原 38 阶段、两 worker、180 秒的同源冷启动和 Native 资格仍待取得。原 CI156 超时和 CI162 的夹具 NameError／HOLD 均保留。[CI164 原件复核](audit/evidence/v38/r58-ci164-generation-root-review.json)、[生成后源码发布](audit/evidence/v38/r58-native-scan-generated-publication.json)
 
-与 main 的接口冲突已实现为 [bd5874cc](https://github.com/TrillionniumFoundation/Hepta/commit/bd5874ccb94fd4419ce6555224d269672c9d0ac2)：以 de567cf3 为唯一父，13 个路径改变，3,415 个原叶及全部 1,142 项 SUPPORT authority 保持；来源闭包和新的五字段输出均已接合。新提交自己的 Formal CI160 已通过 152 个不同测试、零跳过，八段命令与该提交的工作流逐字相等；selected CI161 的 Source29、证据7及九次 Lean 中五接受／四预期拒绝也已通过，96 份完整原件与 3,428 叶完整 Git 树已核。Source／Native 仍须各自终态，旧提交结果不转授。[自身 Formal](audit/evidence/v38/r57-ci160-main-formal-root-review.json)、[自身 selected](audit/evidence/v38/r57-ci161-main-selected-root-review.json)[移植复核](audit/evidence/v38/r57-selected-main-port-root-review.json)、[发布](audit/evidence/v38/r57-selected-main-port-publication.json)
+[main 接口移植 bd5874cc](https://github.com/TrillionniumFoundation/Hepta/commit/bd5874ccb94fd4419ce6555224d269672c9d0ac2) 自身 Source CI163 已成功：14 组、888 个不同测试 ID，零失败、错误和跳过；21 段实际命令与冻结工作流逐字相同。Root 与独立审阅一致。三次 tracked diff 都发生在最后一组测试前，因此不将其称为所有测试后的完整快照。自身 Formal152 和 selected Source29／证据7／九次 Lean 五接受四预期拒绝仍分别有效；selected 的独立复核也已完成。该提交 Native 仍在执行。[Source Root](audit/evidence/v38/r58-ci163-source-root-review.json)、[Source 独审](audit/evidence/v38/r58-ci163-source-peer.json)、[selected 独审](audit/evidence/v38/r58-ci161-selected-peer.json)
+
+结构化 Core 的 scalar record 入口已发布为 [72c59f1d](https://github.com/TrillionniumFoundation/Hepta/commit/72c59f1dce4aa204965647834ec19a74ee8fa04a)。原始 structured 输入经同源的 HIA constructor／types／functions／outer 镜像后，进入独立 primitive admission 和既有对象生成链；当前范围是无递归、无泛型、无资源字段的 bool／整数 record、单 block 及 make／get／unpack。完整十路径补丁、来源图及两份专项独审已接合，原公开默认行为与同一 20 秒总期限保持。正式两轮生成与 Source7 载体已发布为 [Runtime ddec02f9](https://github.com/TrillionniumFoundation/hepta-runtime/commit/ddec02f947e922565ac411f7eb230845de2f636c)，等待其自身结果；Native1 尚未执行。Source 正例中的两处进程模拟不能充当真实原生阶段结果。[源码静态复核](audit/evidence/v38/r58-scalar-source-root-review.json)、[发布](audit/evidence/v38/r58-scalar-source-publication.json)、[夹具独审](audit/evidence/v38/r58-scalar-fixture-peer.json)、[capture 接缝独审](audit/evidence/v38/r58-scalar-capture-peer.json)、[生成载体](audit/evidence/v38/r58-scalar-carrier-publication.json)
+
+新的 Android PIE 函数绑定源码已发布为 [dab87763](https://github.com/TrillionniumFoundation/Hepta/commit/dab87763adc007474050d4eb2a43c3e76732b4e4)。它检查原 7,192 B ET_DYN 的完整 172 B 函数、八处直接 BL 编码、LOAD 映射、14 项 RELA 和 DT_DEBUG／PLT GOT 写区间，并显式复用原五项对象语义义务与同一 15,000 ms 预算。R2 修复了页对齐末端达到 2^64 时空加载偏移区间仍可被接受的问题，并补全测试与夹具的来源登记。后续独审又发现：已有证据目录被拒绝后，诊断写入仍可能覆盖旧记录；该源码仍未执行，R3 正在按“目录新建成功后才取得写入资格”修正。SUPPORT 待正式生成，Source9 与实际五项求解均未取得结果。统一加载偏移关系以正确私有/COW loader、OS 地址可用性、函数字节不变及原调用/栈条件为假设，不等于物理装载、C main、完整 ABI 或整个进程已证明。[R2 静态复核](audit/evidence/v38/r58-pie-source-root-review.json)、[源码发布](audit/evidence/v38/r58-pie-source-publication.json)
 
 Android R4 的浮点 timeout 被 API 拒绝，历史链接和目标执行次数仍为零。R5 对请求剩余 timeout 取整数下界，12 项 Source 控制和独审后，唯一一次实际运行的五阶段均成功。两个准备阶段先于原 120 秒验收时钟；链接／部署／执行在不重置时钟的 57.535 秒内验收，8 个实际 C ABI 返回值匹配。结束后的原件回读错误及 EVIDENCE_HOLD_AFTER_FINITE_OBSERVATION 保留；独立保存恢复已完成，3,327,172 B 完整状态从保存端逐字回读相同。Root 的 1,672 项数据核对及独审核到全部 89 份阶段原件、13 次内部捕获和 7,192 B 最终文件与手机前后完整回读相同；恢复没有重跑链接、ADB 或目标。[R4](audit/evidence/v38/r57-android-r4-hold-root-review.json)、[R5 修复](audit/evidence/v38/r57-android-r5-source-root-review.json)、[R5 原件与恢复 Root](audit/evidence/v38/r57-android-r5-actual-root-review.json)、[独审](audit/evidence/v38/r57-android-r5-actual-peer.json)
 
@@ -46,7 +50,10 @@ ARM64 固定对象的实际五项证明已通过并经 Root 独立复核：一�
 | ARM64 固定对象 | Hepta 799a9e0e／原 864 B 对象 | 五项原义务取得 SAT／UNSAT／UNSAT／UNSAT／UNSAT，完整报告、查询与终态接合 |
 | Android R5 实际 C ABI | 原固定对象与 R5 五阶段控制 | 8 输入实际返回值匹配；独立原件保存恢复单列，有限执行不代签完整 ABI |
 | selected 证明扩展 | Hepta 70bcd773 | 自身 Source1,059、既有 Formal154、selected Source29／证据7／九次 Lean 预期结果已取得；Native180 秒超时 |
-| 最新 main 接口移植 | Hepta bd5874cc，父 de567cf3 | 13 路径移植已发布，完整 Git 树与来源闭包已核；自身 Formal152 与 selected36 已通过，Source／Native 待终态 |
+| 最新 main 接口移植 | Hepta bd5874cc，父 de567cf3 | 自身 Source888、Formal152 和 selected36 已通过；Native 待终态 |
+| 重复源码扫描修复 | Hepta c96c3e03，继承 7f5566b1 的相同产品源码 | CI164 两轮正式生成与 Source8 通过；同源冷启动／Native38 待验收 |
+| structured scalar record 入口 | Hepta 72c59f1d，父 4e49ae94 | 已发布并完成静态双审；Runtime ddec02f9 的正式生成／Source7 待结果，Native1 待验收 |
+| Android PIE 函数绑定 | Hepta dab87763，父 bd5874cc | R2 已发布，后续独审发现旧目录写入问题，R3 修复中；Source9／五项求解未执行 |
 
 553 是审计原件时的算术、哈希和来源接合断言数，1,242 是语言覆盖检查数，18／41／15 是场景断言数。它们都不加到单元测试数或形式化定理数里。两个执行方案的 256 输入比对是有限域穷举；selected u32 模型中的任意双输入结论则来自 Lean，两者证据类型不同。
 
@@ -66,9 +73,9 @@ NDU 可以把状态设为程序版本、任务分布、设备、剩余预算、�
 |---|---|---|
 | P0 | 完成 bd5874cc 自身验收并处理新失败 | 当前提交的来源、正式证明、Source、Native 原件全部接合；不能借 70bc 的成功 |
 | P0 | 推进当前设备的链接／装载与安装服务 | timeout 修复、实际 8 输入、完整原件独立复核与保存端逐字回读已完成；保留原 HOLD，继续单列最终映像、装载证明和安装服务 |
-| P0 | 将已通过的 ARM64 对象证明连接到最终映像 | 五义务与原清理证据已闭合；下一步另建 PIE／ET_DYN、链接符号及加载内存对应的明确模型，不转授对象层结论 |
-| P0 | 验收 Native keyword 四路径扫描修复 | 双审候选已形成；官方生成 SUPPORT、必要 Source 和完整原资格取得同源原件，保留 180 秒和全部负例 |
-| P0 | 接通原生 record 阶段并继续整套自托管 | 复用已有 HIA composite 内核，以显式来源绑定将真实 structured 输入交原生阶段，再独立 primitive admission 与对象生成；完整编译器、JSON、协议、错误、链接和 Worker 继续逐项验收 |
+| P0 | 将已通过的 ARM64 对象证明连接到最终映像 | 对象五义务已有原结果；PIE 函数源码已形成并在修复目录拒绝路径。修复后官方生成，再执行 Source9 与当前 44 文件检查器的五项新求解；加载内存对应另验 |
+| P0 | 验收 Native keyword 四路径扫描修复 | CI164 已完成官方生成与 Source8，c96c3e03 已发布；继续以同一源码、原 38 阶段、两 worker 和 180 秒取得冷启动／Native 原件 |
+| P0 | 接通原生 record 阶段并继续整套自托管 | 72c59f1d 已连接有限 scalar record 原生链，取得其正式生成、Source7 和真实 Native1 后关闭此入口；完整编译器、JSON、协议、错误、链接和 Worker 继续逐项验收 |
 | P1 | 扩展实现到语义的证明链 | 先扩大真实 Core／SSA 与模型的绑定，再加入分支、循环、调用、多借用、链接及装载；每个阶段明确规格和可信基础 |
 | P1 | 形成设备矩阵 | 对每台固定 OS／ISA／ABI／工具版本，以同一 Core 验证对象、装载、C ABI 和 Runtime；GPU／NPU 另设后端 |
 | P1 | 证明上下文优化的收益 | 同预算 Agent／NDU 对照、保留输入、相同语义和检查，比较 GCC／Clang／Rust 优化构建，报告搜索成本与摊销点 |

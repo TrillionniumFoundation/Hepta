@@ -1,0 +1,116 @@
+{
+  "schema": "hepta.audit.scalar-capture-pipeline-independent-narrow-peer.v1",
+  "status": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_STATIC_SEAMS",
+  "reviewer": "backend_selfhost_audit",
+  "files": [
+    {
+      "path": "hepta/clang_capture.py",
+      "before": {
+        "bytes": 17604,
+        "sha256": "6934e8a2f2dc0c53c135f590dce48811d14482d4c1b9c30cd5083505bd93ea6a",
+        "git_blob": "91cdfcda1e9ad21eb5c6489f29963088a686ebfe"
+      },
+      "after": {
+        "bytes": 18620,
+        "sha256": "e5696a795c47f67c59bddc66a193f9e3853d5256497fcbc0176cc72765047b07",
+        "git_blob": "8180c8ed569c38aa0d8ba610f83b392a15352ff3"
+      },
+      "exact_inverse_edits": 5,
+      "whole_file_normalizes_exactly": true,
+      "unchanged_top_level_definitions": [
+        "CaptureRejected",
+        "CaptureResult",
+        "CaptureFailure",
+        "_require_posix_ownership",
+        "_posix_observe",
+        "_child_exited",
+        "_terminate",
+        "_compiler_returncode",
+        "_read_final",
+        "_decode"
+      ],
+      "hunks": 5
+    },
+    {
+      "path": "tools/compile_hia_core_workspace.py",
+      "before": {
+        "bytes": 19967,
+        "sha256": "4d9a5531086bb3cf5b5f46a68dd750c10fd8ad6e775694100173380206da370b",
+        "git_blob": "a6c40eaac9fa830b9c44a0b2492b32e6a8208992"
+      },
+      "after": {
+        "bytes": 20455,
+        "sha256": "2b37aecc7cf69e04f43ca859e2dc76ad1dd4b9da681684d1bbb1b282bbb506e2",
+        "git_blob": "752bbf5e6c5a435fe4b129bf2b66778094e1fd6d"
+      },
+      "exact_inverse_edits": 4,
+      "whole_file_normalizes_exactly": true,
+      "unchanged_top_level_definitions": [
+        "_seal_code_descriptor",
+        "compile_workspace"
+      ],
+      "hunks": 4
+    }
+  ],
+  "actual_work": {
+    "complete_before_after_read": true,
+    "whole_file_inverse_normalization": true,
+    "ast_parse_only": true,
+    "source_tests_executed": 0,
+    "native_or_solver_or_target_executed": 0,
+    "refs_changed": 0
+  },
+  "findings": [
+    {
+      "topic": "Default capture equivalence",
+      "conclusion": "Removing exactly five listed optional-deadline insertions reproduces the complete original file. _deadline=None makes no new time.monotonic call. Relative timeout validation, argv/environment gates, launch selection, return code handling, raw streams and all exception/finally bodies retain their original text."
+    },
+    {
+      "topic": "Same absolute clock",
+      "conclusion": "A finite numeric non-boolean absolute value is required. Expiry is checked before preparation and again before launch. The existing poll deadline becomes min(original relative deadline, supplied absolute deadline). Normal completion checks it after both bounded raw reads. The composing _lower immediately checks its original deadline after run_bounded returns and after temporary-directory cleanup; subsequent pipeline work receives that same deadline and cannot extend its own existing twenty seconds."
+    },
+    {
+      "topic": "First cause and cleanup",
+      "conclusion": "The existing CaptureRejected catch sets failure and re-raises it unchanged. Cleanup refusal and raw-evidence-read failure append capture_error; interruptions get notes. The new last-deadline check is on the normal path, not in catch/finally, so it does not overwrite an earlier timeout, output-size, ownership, guardian, encoding or cleanup error. A late successful read is rejected with original bounded capture attached by the unchanged finally."
+    },
+    {
+      "topic": "Scope of timing",
+      "conclusion": "The capture helper checks before final UTF-8 decoding/status close, rather than making a new claim that all cleanup is a hard clock boundary. This composing caller explicitly performs its own post-return and post-temporary-cleanup remaining checks. Original three-second leader reap and cleanup can consume time outside the main child deadline; this is bounded process custody, not real-time enforcement, a sandbox, or ECHILD whole-tree proof."
+    },
+    {
+      "topic": "False-default dispatch",
+      "conclusion": "Removing the four exact pipeline edits restores the entire old file. _scalar_record defaults to literal False; old direct three-argument calls and existing complete-pipeline private context retain the original helper. Non-bool values, or True without all three original private arguments, fail before file/child/publication effects. No public backend default or legacy selector cap changes."
+    },
+    {
+      "topic": "True record seam",
+      "conclusion": "The selected helper admits the closed immutable context, same original deadline, exact operator graph, Python identity, structured input, original child capture and primitive workspace. Initial _admit_context precedes code execution. The two existing check_inputs calls now also recheck the record graph/tool identities after compilation before publication and again after publication. Its source identity and manifest/image fresh reads remain."
+    },
+    {
+      "topic": "Original pipeline custody",
+      "conclusion": "The original independent manifest SHA, source-root identity, pipeline manifest/image limits, sealed executable, bounded stdout/stderr, rc2/rc3 mappings, output shape, source/context captures, publication guard, inode-aware withdrawal and final close/deadline path remain byte-for-byte outside the four edits. A failure after publication still enters the existing rollback path."
+    }
+  ],
+  "additional_read_scope": [
+    "hepta/hia_scalar_record_pipeline_source.py::_lower",
+    "hepta/hia_scalar_record_pipeline_source.py::_bundle",
+    "hepta/hia_scalar_record_pipeline_source.py::_loaded_source_binding",
+    "hepta/hia_scalar_record_pipeline_source.py::_tool_identity",
+    "hepta/hia_scalar_record_pipeline_source.py::_check_context_inputs",
+    "hepta/hia_scalar_record_pipeline_source.py::_admit_context",
+    "hepta/hia_scalar_record_pipeline_source.py::_build_scalar_record_pipeline_object",
+    "tests/test_hia_scalar_record_pipeline_source.py selected deadline/capture definitions (read only)"
+  ],
+  "not_signed": [
+    "Full native nominal-record lowering semantics",
+    "Actual new Source or Native results",
+    "Full source map / complete ten-file candidate integration",
+    "A sandbox, escaped-descendant exclusion, hard RSS or CPU limit",
+    "Environment race freedom or atomic two-file publication",
+    "An actual proof/permission implied by a private Python context dictionary"
+  ],
+  "patch": {
+    "bytes": 4623,
+    "sha256": "ee2854a9ec6a16764e6274e590ca4562232f9f6d26f1585594f9de9d4c3fed62",
+    "git_blob": "2b9892641e53afb937a90151d38e976267f107ae"
+  }
+}

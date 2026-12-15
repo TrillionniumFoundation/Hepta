@@ -1,0 +1,140 @@
+{
+  "schema": "hia.audit.native-scalar-record-pipeline-root-source-admission.v1",
+  "status": "STATIC_ROOT_ACCEPTED_FOR_NONQUALIFYING_SOURCE_PUBLICATION",
+  "repository": "TrillionniumFoundation/Hepta",
+  "base": {
+    "commit": "4e49ae94601dfc000218a929ac12c354da412134",
+    "tree": "37eeaa22e95e9f102e22d9834288b02e57d21861",
+    "file_count": 3454,
+    "total_bytes": 94330875
+  },
+  "author_candidate": {
+    "tree": "d237f9dda05a7ad7dabe4bbfe5b406c73afc8a90",
+    "file_count": 3459,
+    "total_bytes": 94423466
+  },
+  "final_candidate": {
+    "tree": "5d72653039f7f015e1d07e2e82defc72da990cda",
+    "files": 3459,
+    "bytes": 94423724
+  },
+  "author_packet": {
+    "index": {
+      "bytes": 7966,
+      "sha256": "5099350b4f2519270c9ea058d562aefd3ab1585210177a9f5ee4753ab6210960",
+      "git_blob": "e1744ec2ae617a0e4a87a697ce785139a7c001a3"
+    },
+    "bundle": {
+      "bytes": 728014,
+      "sha256": "2d607499d771453fb687a896a46785fdc9c8dc06ae76cca7b1f590edcb852131",
+      "git_blob": "ad1872cfe4d1e3fbbf405e33aee370f2604d7869"
+    },
+    "strict_patch": {
+      "bytes": 100560,
+      "sha256": "55ab7a0c03157dbecf377d8599d2184cbbf45ef0b53f7e879fd331d58a15463c",
+      "git_blob": "9238fb0c9c2cef6edaa402a5c0e1051aa64d9971"
+    },
+    "map": {
+      "bytes": 666726,
+      "sha256": "e7e272de4091dafb0924f82f0126877f6bd141ce70804f347d9ff51fc722e34d",
+      "git_blob": "4bcac0b93c96750e5d0cef097c6eeb9dd7159a65"
+    }
+  },
+  "root_review": {
+    "full_new_producer_child_package_document_tests_read": true,
+    "full_changed_run_bounded_and_compile_pipeline_functions_read": true,
+    "old_API_full_prefix_preserved": true,
+    "strict_forward_reverse": {
+      "paths": 10,
+      "hunks": 19,
+      "all": true
+    },
+    "exact_base_and_author_final_trees_rebuilt": true,
+    "all_3459_candidate_leaves_joined": true,
+    "static_data_checks": 3559,
+    "all_checks_passed": true,
+    "python_AST_files": 8,
+    "source_execution": 0,
+    "native_execution": 0,
+    "official_generation": 0,
+    "document_correction": {
+      "path": "docs/HIA_SCALAR_RECORD_PIPELINE_SOURCE_V1.md",
+      "before": {
+        "bytes": 8630,
+        "sha256": "58c1643932407f0ff82219b0743b0181f637900661c834dc199c7bf8326a53a8",
+        "git_blob": "dd7a1fdc088bca69a204d1bfa00d4b9bc7ad970e"
+      },
+      "after": {
+        "bytes": 8888,
+        "sha256": "c0dc0f4541b8f10ed5e478d508b28950987a791f9588e07d8027ee5339bb6def",
+        "git_blob": "657b359419b4600d405477ccf05e4cc87b12fa7b"
+      },
+      "old": "* 七个 Source 方法使用真实完整 source authority、图与文件保管、原 Core admission、\n  framing、ELF symbols 与发布逻辑；仅 native process edges 为明确 recording mocks。\n  这些测试不编译、运行镜像或证明 native 语义。",
+      "replacement": "* 七个 Source 方法中的正向集成使用真实完整 source authority、图与文件保管、原 Core\n  admission、framing、ELF symbols 与发布逻辑；该正向路径只把 native child 与 pipeline\n  两个执行边界替换为 recording mocks。期限与首因等独立失败控制另对时钟、导入、入口\n  调度、准备调用和解释器身份观察注入指定故障，并用禁止调用的 Popen 观察确认提前拒绝。\n  这些 Source 测试不编译、运行镜像或证明 native 语义。",
+      "reason": "Precisely distinguish positive process-edge recording mocks from deliberate clock/import/dispatch/source identity fault controls; no product or test changes"
+    }
+  },
+  "fixture_peer": {
+    "index": {
+      "bytes": 1775,
+      "sha256": "455a9d064586577bfd6bca36472da43422f74de1d21c2be77ba126eb028ddee0",
+      "git_blob": "94db1214357e923172946ca7cae8d118da41272a"
+    },
+    "review": {
+      "bytes": 29146,
+      "sha256": "d166db6a5558b81c928214f6d9873643d6986769dee1cb503366a8f4e2287f77",
+      "git_blob": "02c3e582e558698b2e110ed284739a53352740e2"
+    },
+    "result": "NO_CONFIRMED_STATIC_BLOCKER_IN_FROZEN_SOURCE_FIXTURE_AND_NATIVE_INTERFACE_SCOPE",
+    "scope": "Static Source7/Native1 definitions and fixture/custody/native interfaces; no execution"
+  },
+  "capture_peer": {
+    "review": {
+      "bytes": 6631,
+      "sha256": "742f61119c5c3b0fd010bb9ec453029be42da76ca1eb4bcb644e29c08ec6b858",
+      "git_blob": "e5aada6741b06fbd47d3a580616f2bdec74a50cf"
+    },
+    "result": "NO_CONFIRMED_BLOCKER_IN_REVIEWED_STATIC_SEAMS",
+    "scope": "Static full before/after capture and pipeline seam; no execution"
+  },
+  "semantics": [
+    "Explicit new API accepts original composite-v4 raw input; existing five default profiles and original complete primitive API stay exact.",
+    "Subset gate limits shape and size, preserving native responsibility for fields/types/arity/SSA. No host nominal elaboration is prepared before verify_program(raw) in the child.",
+    "All five original native selections and all eleven exact images are independently pinned from matching source/compiler/cold. Python continues to own JSON transport, source custody and independent primitive admission.",
+    "Parent rechecks original raw/canonical/primitive identities, complete function/export inventory and scalar interfaces; old complete primitive pipeline performs full admission and object generation.",
+    "The same absolute <=20 second acceptance deadline starts before lazy producer import; new capture deadline only shortens its relative deadline. Both original capture failures and publication rollback are preserved.",
+    "Returned object is not executed. Child source/current interpreter file observations do not attest hostile or previously loaded Python bytecode."
+  ],
+  "source_tests": {
+    "defined": 7,
+    "positive_execution_edges_recording_mocks": true,
+    "additional_fault_controls": "clock/import/public dispatch/preparation/Popen/tool identity",
+    "run": false
+  },
+  "native_test": {
+    "defined": 1,
+    "run": false,
+    "positive": "Actual same-source cold builds all owners and primitive pipeline; original raw structured bytes to real child to actual ELF object",
+    "negative": "Separate same-budget missing-field call requires actual native E_HIA_TYPE and child rc2, with no output",
+    "primitive_VM_oracle_cases": 8,
+    "object_execution": false
+  },
+  "qualification": {
+    "support": "BASE ORIGINAL UNCHANGED; STALE",
+    "official_generation_required": true,
+    "Source7_required": true,
+    "real_same_revision_cold_and_Native1_required": true,
+    "ancestor_results_transfer": false,
+    "whole_Core_selfhost": false,
+    "whole_native_worker": false,
+    "MCP_installed_integration_added": false,
+    "machine_refinement": false,
+    "universal_performance": false
+  },
+  "publication": {
+    "branch": "audit/hia-scalar-record-author-a6095",
+    "commit_message_contains_skip_ci": true,
+    "source_only": true,
+    "production_activation": false
+  }
+}

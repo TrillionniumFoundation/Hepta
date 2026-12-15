@@ -885,6 +885,18 @@ Android R4 的原 timeout 浮点 API 拒绝仍保留，实际链接与目标执�
 
 全 Core 的新定点分析确认，既有 HIA 内核已能承担 composite constructor／types／functions／outer；缺口在多镜像身份闭合、显式调用和真实 structured 输入与现有 primitive pipeline 的接合。先按原依赖及限额连接 scalar record 子域，保留旧 primitive guard 和独立 admission；作者阶段不记为新的实际能力。完整 compiler、task／资源／借用、JSON／协议及 Worker 仍逐项推进。
 
+### 11.24 R58：正式扫描生成、main Source 与两个原生入口的源码推进
+
+[扫描优化后继 c96c3e03](https://github.com/TrillionniumFoundation/Hepta/commit/c96c3e03dfc8362ef6fb3d09307ddc05f81b1840) 已保留正式生成的 SUPPORT。CI164 的十条官方生成命令及八项 Source 控制全部成功；两轮五份产物相同，完整 3,469 叶的生成后、测试后及最终映射一致。只有 SUPPORT 内四项预定源码指纹改变。完整原始日志和 100 成员归档已复核，Source8 为 0.767 秒、生成与控制合计 22.198765491 秒；这不是编译性能成绩。保持原 38 阶段、两 worker、180 秒的同源冷启动和 Native 资格仍待取得。原 CI156 超时和 CI162 的夹具 NameError／HOLD 均保留。[CI164 原件复核](evidence/v38/r58-ci164-generation-root-review.json)、[生成后源码发布](evidence/v38/r58-native-scan-generated-publication.json)
+
+[main 接口移植 bd5874cc](https://github.com/TrillionniumFoundation/Hepta/commit/bd5874ccb94fd4419ce6555224d269672c9d0ac2) 自身 Source CI163 已成功：14 组、888 个不同测试 ID，零失败、错误和跳过；21 段实际命令与冻结工作流逐字相同。Root 与独立审阅一致。三次 tracked diff 都发生在最后一组测试前，因此不将其称为所有测试后的完整快照。自身 Formal152 和 selected Source29／证据7／九次 Lean 五接受四预期拒绝仍分别有效；selected 的独立复核也已完成。该提交 Native 仍在执行。[Source Root](evidence/v38/r58-ci163-source-root-review.json)、[Source 独审](evidence/v38/r58-ci163-source-peer.json)、[selected 独审](evidence/v38/r58-ci161-selected-peer.json)
+
+结构化 Core 的 scalar record 入口已发布为 [72c59f1d](https://github.com/TrillionniumFoundation/Hepta/commit/72c59f1dce4aa204965647834ec19a74ee8fa04a)。原始 structured 输入经同源的 HIA constructor／types／functions／outer 镜像后，进入独立 primitive admission 和既有对象生成链；当前范围是无递归、无泛型、无资源字段的 bool／整数 record、单 block 及 make／get／unpack。完整十路径补丁、来源图及两份专项独审已接合，原公开默认行为与同一 20 秒总期限保持。正式两轮生成与 Source7 载体已发布为 [Runtime ddec02f9](https://github.com/TrillionniumFoundation/hepta-runtime/commit/ddec02f947e922565ac411f7eb230845de2f636c)，等待其自身结果；Native1 尚未执行。Source 正例中的两处进程模拟不能充当真实原生阶段结果。[源码静态复核](evidence/v38/r58-scalar-source-root-review.json)、[发布](evidence/v38/r58-scalar-source-publication.json)、[夹具独审](evidence/v38/r58-scalar-fixture-peer.json)、[capture 接缝独审](evidence/v38/r58-scalar-capture-peer.json)、[生成载体](evidence/v38/r58-scalar-carrier-publication.json)
+
+新的 Android PIE 函数绑定源码已发布为 [dab87763](https://github.com/TrillionniumFoundation/Hepta/commit/dab87763adc007474050d4eb2a43c3e76732b4e4)。它检查原 7,192 B ET_DYN 的完整 172 B 函数、八处直接 BL 编码、LOAD 映射、14 项 RELA 和 DT_DEBUG／PLT GOT 写区间，并显式复用原五项对象语义义务与同一 15,000 ms 预算。R2 修复了页对齐末端达到 2^64 时空加载偏移区间仍可被接受的问题，并补全测试与夹具的来源登记。后续独审又发现：已有证据目录被拒绝后，诊断写入仍可能覆盖旧记录；该源码仍未执行，R3 正在按“目录新建成功后才取得写入资格”修正。SUPPORT 待正式生成，Source9 与实际五项求解均未取得结果。统一加载偏移关系以正确私有/COW loader、OS 地址可用性、函数字节不变及原调用/栈条件为假设，不等于物理装载、C main、完整 ABI 或整个进程已证明。[R2 静态复核](evidence/v38/r58-pie-source-root-review.json)、[源码发布](evidence/v38/r58-pie-source-publication.json)
+
+这些新结果分别绑定各自提交。新的 scalar、PIE 和扫描后继须取得自己的原生验证；两个新增 profile 尚无实际运行结论。完整 Core、Worker 与逐设备安装仍是开放工程事项。
+
 ## 12. 按依赖推进的关闭条件
 
 | 顺序 | 当前进展与下一关闭条件 |
@@ -895,9 +907,9 @@ Android R4 的原 timeout 浮点 API 拒绝仍保留，实际链接与目标执�
 | 4. 证明到机器 | selected Core／SSA 到 Lean 已扩展；固定 ARM64 对象五项证明也已通过。下一步是分支、循环、调用、多借用及 PIE／ET_DYN 与加载内存的对应模型，不能将 ET_REL 对象结论套到动态映像。 |
 | 5. Agent／NDU 净收益 | 隔离后端成本时固定算法、布局、语义和 ABI；评价整体 Agent／NDU 时固定问题、可观察语义、输入分布、设备和搜索预算，允许更换算法。两者都使用强优化 Rust／C++ 基线，完整计入失败搜索、推理、证明、构建、部署摊销并保留无收益样本。必需验证门不由 NDU 跳过。 |
 | 6. LAN 与手机 | Android R5 已实际完成固定对象的链接与八输入执行；原保存回读 HOLD 保留；完整原件的独立保存恢复和保存端逐字回读已完成。当前源码安装、完整 ABI、App API、GPU／NPU 与每台设备分别验收，R1—R4 历史失败不改写。 |
-| 7. 新 main 合流 | PR1313 相关 Hepta 接口与来源闭包移植已形成 bd587，该提交自身 Formal152 和 selected36／九次 Lean 已通过，Source／Native 继续验收；Runtime 最新 main 的交点另做同源整合。保留负例与资格边界，不以 Git 可合并替代语义兼容。 |
+| 7. 新 main 合流 | PR1313 相关 Hepta 接口与来源闭包移植已形成 bd587，该提交自身 Source888、Formal152 和 selected36／九次 Lean 已通过，Native 继续验收；Runtime 最新 main 的交点另做同源整合。保留负例与资格边界，不以 Git 可合并替代语义兼容。 |
 
-CI157 与 CI159 已有同次真实终态和完整原件；bd587 自身 Formal 与 selected 已成功；Source／Native 的终态继续单列。历史失败、取消、unknown 和未读取 artifact 按原记录保留。整套自托管与逐设备产品交付继续按具体职责闭合。数学保证明确程序集合、性质、输入域与可信假设，性能保证明确基线、设备、分布与全部成本；不承诺无条件绝对安全、普遍性能优越或未经记录的连续运行时长。
+CI157 与 CI159 已有同次真实终态和完整原件；bd587 自身 Source、Formal 与 selected 已成功；Native 的终态继续单列。历史失败、取消、unknown 和未读取 artifact 按原记录保留。整套自托管与逐设备产品交付继续按具体职责闭合。数学保证明确程序集合、性质、输入域与可信假设，性能保证明确基线、设备、分布与全部成本；不承诺无条件绝对安全、普遍性能优越或未经记录的连续运行时长。
 
 ## 参考与证据入口
 

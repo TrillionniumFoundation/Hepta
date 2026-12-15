@@ -1,0 +1,103 @@
+{
+  "schema": "hia.audit.arm64-pie-r2-root-source-admission.v1",
+  "status": "SOURCE_ADMITTED_FOR_PUBLICATION_STATIC_ONLY",
+  "base": {
+    "commit": "bd5874ccb94fd4419ce6555224d269672c9d0ac2",
+    "tree": "c2553f81897689f035c337c45c635e8a8440a8bf",
+    "files": 3428,
+    "bytes": 93344737
+  },
+  "candidate": {
+    "commit": null,
+    "tree": "6d9a817bffefbd4d57896500a32958514bfd8bef",
+    "files": 3432,
+    "bytes": 93416410,
+    "proposed_sole_parent": "bd5874ccb94fd4419ce6555224d269672c9d0ac2"
+  },
+  "author_index": {
+    "bytes": 5777,
+    "sha256": "55bb372eb43b3c6df760a5b0610400686aa09a96d0ebfec1c5d6d0e6687d52f8",
+    "git_blob": "5d23e0d234d0225790fea853ee50e1d706b5746f"
+  },
+  "author_bundle": {
+    "bytes": 647872,
+    "sha256": "605fc625555dbf9e944d8bba391c707c6eab4fdad45dd193c5bd6cb52d41deed",
+    "git_blob": "67a786bc44d2f4e350cedd720fbc2e922e3e8f91"
+  },
+  "author_map": {
+    "bytes": 662686,
+    "sha256": "0080466807211d9b64126b69c730482cb1cf1894ba621ccf09f7602d79d02c42",
+    "git_blob": "6ce8bbd0bf124552d46a592b1b5ced6b4012c3c1"
+  },
+  "root_review": {
+    "entire_two_production_modules_read": true,
+    "all_nine_Source_and_one_Formal_method_definitions_read": true,
+    "complete_original_fixture_and_inputs_joined": true,
+    "full_R1_six_path_patch_and_R2_seven_path_patch_replayed": true,
+    "R1_R2_three_delta_paths_forward_and_reverse_exact": true,
+    "all_candidate_map_rows": 3432,
+    "full_actual_after_blob_bodies": 7,
+    "Python_AST_files": 4,
+    "new_files": 4,
+    "modified_existing_files": 3,
+    "actual_Git_tree_recomputed": "6d9a817bffefbd4d57896500a32958514bfd8bef"
+  },
+  "root_findings_resolved": [
+    {
+      "finding": "Rounded exclusive LOAD end equal to 2**64 admitted an empty or negative uniform bias interval",
+      "resolution": "Explicit high < 2**64 guard before returning binding; two finite Source cases require rejection within the existing method."
+    },
+    {
+      "finding": "Non-package PIE test and fixture omitted from source authority",
+      "resolution": "Both paths added to SOURCE_FILES; original inventory algorithm and all old registrations retained."
+    }
+  ],
+  "observed_document_correction": "R2 design opening still mentions only two modified existing files; actual source map and patch have three, including contract registration. This root record states actual seven-path scope.",
+  "accepted_scope": {
+    "profile": "hepta.hia.arm64-scalar-supplied-pie-function-semantics.v1",
+    "target": "aarch64-linux-android",
+    "inputs": {
+      "object": {
+        "bytes": 864,
+        "sha256": "0bed00e43c1ac3aca3a42d7a42111253db3a29866ea1b06cc194abecde256c40",
+        "git_blob": "465d0bac83ea4c29b85a402d11445958c9601114"
+      },
+      "pie": {
+        "bytes": 7192,
+        "sha256": "d4f9e833f7c0d50d43152b930e8cb901c303b7a044702f4b695aede8d92d140b",
+        "git_blob": "4d4f29255ba66eb429005e16ad59054fa7f374aa"
+      },
+      "source": {
+        "bytes": 1920,
+        "sha256": "f7d344e4b5119f31f349bc47c6722595ed543d427df0e2cb9b9911fe14e4f7d5",
+        "git_blob": "647fb1eb84fab97ecf29bc960e1d848c42487459"
+      }
+    },
+    "semantic_queries": 5,
+    "original_total_owner_budget_ms": 15000,
+    "checker_sources": 44,
+    "Source_methods": 9,
+    "Formal_methods": 1,
+    "uniform_bias": "Conditional aligned numeric nonwrapping relation; strict exclusive rounded end <= 2**64-1. OS/CPU placement admissibility and correct private/COW loader are assumptions.",
+    "function": "Complete selected 172-byte/43-instruction function and eight encoded direct BL target bindings; no call reachability claim.",
+    "loader_writes": "14 RELA plus DT_DEBUG and PLT GOT bookkeeping checked outside executable LOAD ranges.",
+    "original_object_API_and_owner_unchanged": true
+  },
+  "qualification": {
+    "official_SUPPORT": "STALE_UNGENERATED",
+    "Source": "NOT_EXECUTED",
+    "SMT": "NOT_EXECUTED",
+    "device": "NOT_EXECUTED",
+    "target": "NOT_EXECUTED",
+    "next": "Official source generation and fresh bounded Source/SMT owner on exact current source; original object proof is not transferred."
+  },
+  "not_claimed": [
+    "Whole executable or C-main correctness",
+    "Complete AAPCS64/ISA correctness",
+    "Physical loaded memory correspondence",
+    "Android/Bionic/kernel loader correctness",
+    "Execution authority",
+    "Whole HIA cross-platform completion",
+    "Absolute safety"
+  ]
+}

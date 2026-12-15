@@ -1,0 +1,38 @@
+{
+  "schema": "hia.audit.scalar-record-source-publication.v1",
+  "repository": "TrillionniumFoundation/Hepta",
+  "branch": "audit/hia-scalar-record-author-a6095",
+  "commit": "72c59f1dce4aa204965647834ec19a74ee8fa04a",
+  "parent": "4e49ae94601dfc000218a929ac12c354da412134",
+  "tree": "5d72653039f7f015e1d07e2e82defc72da990cda",
+  "files": 3459,
+  "bytes": 94423724,
+  "full_actual_commit_and_tree_all_leaves_checked": true,
+  "actual_ref_readback_equal": true,
+  "root_admission": {
+    "bytes": 6845,
+    "sha256": "f82a7785d030d6a1593c92065b3a3f1d8a94c93d992d9985c29d62a9dbd604cb",
+    "git_blob": "24038ad2a3b22ac82522dabb012189c66a5cedce"
+  },
+  "support": "STALE; official generation required",
+  "product_and_test_bodies_equal_author_candidate": true,
+  "root_document_correction": {
+    "path": "docs/HIA_SCALAR_RECORD_PIPELINE_SOURCE_V1.md",
+    "before": {
+      "bytes": 8630,
+      "sha256": "58c1643932407f0ff82219b0743b0181f637900661c834dc199c7bf8326a53a8",
+      "git_blob": "dd7a1fdc088bca69a204d1bfa00d4b9bc7ad970e"
+    },
+    "after": {
+      "bytes": 8888,
+      "sha256": "c0dc0f4541b8f10ed5e478d508b28950987a791f9588e07d8027ee5339bb6def",
+      "git_blob": "657b359419b4600d405477ccf05e4cc87b12fa7b"
+    },
+    "old": "* 七个 Source 方法使用真实完整 source authority、图与文件保管、原 Core admission、\n  framing、ELF symbols 与发布逻辑；仅 native process edges 为明确 recording mocks。\n  这些测试不编译、运行镜像或证明 native 语义。",
+    "replacement": "* 七个 Source 方法中的正向集成使用真实完整 source authority、图与文件保管、原 Core\n  admission、framing、ELF symbols 与发布逻辑；该正向路径只把 native child 与 pipeline\n  两个执行边界替换为 recording mocks。期限与首因等独立失败控制另对时钟、导入、入口\n  调度、准备调用和解释器身份观察注入指定故障，并用禁止调用的 Popen 观察确认提前拒绝。\n  这些 Source 测试不编译、运行镜像或证明 native 语义。",
+    "reason": "Precisely distinguish positive process-edge recording mocks from deliberate clock/import/dispatch/source identity fault controls; no product or test changes"
+  },
+  "Source_runs": 0,
+  "Native_runs": 0,
+  "production_activated": false
+}
