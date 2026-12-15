@@ -19,8 +19,41 @@ from unittest.mock import patch
 
 from jsonschema import Draft202012Validator, ValidationError
 
-from hepta.hia_agent_service import HIAAgentService
+from hepta.hia_agent_service import HIAAgentService, reject
 from hepta.hia_agent_store import AgentRejected
+
+# The native bootstrap fixture retains the C703 resource domain. This oracle is
+# the original C703 method; only its function name, indentation and package import
+# are adapted for this test module. The later Extended reference adds Typed/ARM
+# resources and cannot be the oracle for this retained native bootstrap.
+# Source: c70309069c56a222cd08d1cea93c6a50d159deb7/hepta/hia_agent_service.py
+# Original method UTF-8 SHA-256: bfed8acb543c9234c553c3e01ff37bfa24233c1a8b57adae3215a2839fc6c481
+def _retained_c703_describe_reference(self, args):
+    from hepta.hia_opcodes import opcode_catalog
+    if "cursor" in args:
+        reject("E_HIA_CURSOR", "discovery has no further page for this bounded manifest")
+    if "backend_profile" in args and args["backend_profile"] != self.profiles["backend"]["id"]:
+        reject("E_HIA_PROFILE", "requested backend profile is unavailable")
+    language_schema = args.get("language_schema", "hepta.hia.program.v8")
+    language = opcode_catalog(language_schema)
+    profile, language_ref = self.store.profile(language_schema, language)
+    section = args["section"]
+    resources = {
+        "manifest": [self.manifest],
+        "language": [self.resources["schema_registry"], self.resources["assembly_grammar"], self.resources["core_language"], language_ref],
+        "backend": [self.profile_artifacts["backend"], self.profile_artifacts["lowering"], self.profile_artifacts["target"],
+                    self.resources["byte_bootstrap_guide"], self.resources["self_hosting_core_guide"],
+                    self.resources["self_hosting_core_support"], self.profile_artifacts["validation"],
+                    self.resources["machine_validation_guide"], self.resources["proof_contract_guide"],
+                    self.resources["buffer_lifecycle_guide"]],
+        "examples": [self.resources["examples"]], "diagnostics": [self.resources["diagnostics"]],
+        "plans": [self.profile_artifacts["plan"], self.resources["plan_schema"],
+                  self.resources["machine_plan_guide"], self.resources["macro_policy"],
+                  self.resources["macro_policy_guide"]],
+    }[section]
+    return {"catalog_sha256": self.catalog_sha256, "manifest": self.manifest,
+        "language_catalogs": [profile], "backend_profiles": [self.profiles["backend"]],
+        "artifact_profiles": [self.profiles["artifact"]], "resources": resources, "next_cursor": None}
 
 
 class DiscoveredClient:
@@ -292,11 +325,11 @@ class RetainedBootstrapDiscoveryTests(unittest.TestCase):
         self.assertNotIn("verification_examples", self.service.resources)
 
     def test_all_six_sections_keep_exact_retained_results_with_bootstrap_only(self):
-        from hepta.hia_agent_service import _SERVICE_DISCOVERY_DESCRIBE_REFERENCE
+        self.assertNotIn("typed_scalar_modules_guide", self.service.resources)
         for section in ("manifest", "language", "backend", "examples", "diagnostics", "plans"):
             with self.subTest(section=section):
                 arguments = {"section": section}
-                expected = _SERVICE_DISCOVERY_DESCRIBE_REFERENCE(self.service, arguments)
+                expected = _retained_c703_describe_reference(self.service, arguments)
                 actual = self.service.call("hia_describe", arguments)
                 self.assertEqual(actual["status"], "completed")
                 self.assertEqual(actual["result"], expected)
