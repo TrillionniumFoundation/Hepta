@@ -1,0 +1,62 @@
+{
+  "schema": "hepta.exact-package-data-publication.source-review.v1",
+  "status": "SOURCE_REVIEW_GO",
+  "runner_commit": "7219e5c89bd6a9d577e234c1505230a542600b68",
+  "runner_tree": "dc175725a0510a03aa39c652eba82d7321de460c",
+  "parent": [
+    "5e7cb2312306e11a12ff2dee408ea33e61e5e2de"
+  ],
+  "full_public_tree_metadata_read": true,
+  "tree_independently_recomputed": true,
+  "paths": [
+    {
+      "path": ".github/workflows/publish-hia-package-data.yml",
+      "mode": "100644",
+      "git_blob": "582f00d8302880a2f853dc2887de7e427e2564fa",
+      "bytes": 694
+    },
+    {
+      "path": "payload/manifest.json",
+      "mode": "100644",
+      "git_blob": "7bef5ca9c14e2eddf7abfae6ffa2e43a610d68f0",
+      "bytes": 891
+    },
+    {
+      "path": "payload/part-000.b64",
+      "mode": "100644",
+      "git_blob": "c194cbdcb528d2a958773921cbe052e5afa516fc",
+      "bytes": 8388608
+    },
+    {
+      "path": "payload/part-001.b64",
+      "mode": "100644",
+      "git_blob": "52b6ab2052c43b6698bbff0eabb2fc7992323a7a",
+      "bytes": 8542224
+    },
+    {
+      "path": "tools/publish_hia_package_data.py",
+      "mode": "100644",
+      "git_blob": "ff822dc7a59f7645af51677d2aa9e3c52948dfd8",
+      "bytes": 3178
+    }
+  ],
+  "checks": [
+    "The runner contains exactly five ordinary files: fixed publisher, fixed workflow, manifest and two data parts. No Hepta package/module or native executable is present in this checkout.",
+    "Publisher binds the current repository identity and only posts to https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs. There is no ref/tree/commit API mutation or project subprocess/import.",
+    "Each data part is read as a regular single-link file with stable inode/size/mtime/ctime and its full length/SHA256/Git checked. Canonical Base64 decoding is required, followed by the independently fixed full binary length/SHA256/Git check.",
+    "The complete two local parts were independently read and decoded, and their reconstructed binary was compared byte-for-byte with the original normal-author-001 output.",
+    "The first POST must return the expected original binary blob SHA. The receipt identifies input commit and actual runner head, and the second POST must return that receipt's computed Git SHA.",
+    "Workflow uses the fixed checkout action SHA, persist-credentials false, no submodules or LFS, ubuntu-24.04, five-minute job and two-minute publishing-step limits. Only the publishing step receives the current repository GITHUB_TOKEN as HIA_ARTIFACT_PUBLISH_TOKEN.",
+    "The token is used in the Authorization header, is absent from both request contents and receipts, and is not printed by this program."
+  ],
+  "reconstruction": {
+    "base64_bytes": 16930832,
+    "binary_bytes": 12698123,
+    "binary_sha256": "79c6fea11dff727d14126aff8385b32a9226d47e749100f1f4fc311f12aeeb8f",
+    "binary_git_blob": "67f92396ec13776c227961adc468cb69abfbde88",
+    "same_original_product_bytes": true
+  },
+  "source_input": "478453fa9bd2cffbabc4f70bdbeeae7bbb1d4fb7",
+  "scope": "Source and exact-data transport review only. The reviewer did not execute the publisher, dispatch a workflow, repeat the normal author/tests, import the project, or execute native/VM/install/Worker. A successful publication will not change any product qualification.",
+  "failure_interpretation": "The job's actual terminal status and HTTP responses remain authoritative. A first POST may publish the binary before a later receipt POST fails; such a partial transport outcome must retain that distinction and must not be relabelled as product qualification."
+}
