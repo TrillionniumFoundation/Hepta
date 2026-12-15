@@ -1,0 +1,53 @@
+{
+  "schema": "hia.audit.runtime-main7616-root-two-path-review.v1",
+  "source": {
+    "commit": "7616e33b9aab8deca1caa2182f1902400822f2bd",
+    "tree": "ab60f1d533c350d1bff15eb7932aa68f0be5a133",
+    "parents": [
+      "70ff5927b1605cef632ea5c15c2bd6847a2d4886",
+      "2e09032b28d9bb2e46e592195e0005caab3b69de"
+    ]
+  },
+  "files": [
+    {
+      "path": ".github/workflows/hia-audited-candidate-integration.yml",
+      "observed_main_after": {
+        "bytes": 17870,
+        "sha256": "11834f7ba123e59702260ec19a2e0e42f962d7b66298eb72bf3ea34102e8d660",
+        "git_blob": "079bf27f9a74306c3aed4c8dd6ebd051bd01811d"
+      },
+      "a4b8_branch_body": {
+        "bytes": 25505,
+        "sha256": "717ed42996f25a2d290e57258dba2791f1fe563531667d06c7af00e5ac7933da",
+        "git_blob": "114f6ca55fa4fe805a6865c341b746d15b0ef9df"
+      },
+      "main_delta_patch": "@@ -41,7 +41,7 @@ permissions:\n env:\n   # Freeze this feature pair; historical results retain their original source pins.\n   # The exact producer must still pass all existing Runtime admission checks.\n-  HEPTA_SOURCE_SHA: 'dafd797f12c3175241d5977166a243db51b2cea7'\n+  HEPTA_SOURCE_SHA: '19a1453e6b3c06feafd3def2b02bdb4302030d59'\n   CARGO_INCREMENTAL: '0'\n   CARGO_PROFILE_DEV_DEBUG: '0'\n   CARGO_PROFILE_TEST_DEBUG: '0'"
+    },
+    {
+      "path": "docs/HIA_AGENT_NATIVE_MCP.md",
+      "observed_main_after": {
+        "bytes": 45465,
+        "sha256": "3ac6b958aac01eb260be508d1502116c6c4da9e723e7099c185fbc3c7300b3b2",
+        "git_blob": "3e57069c02390c3ed00694f3aabbb6f8f346d408"
+      },
+      "a4b8_branch_body": {
+        "bytes": 53275,
+        "sha256": "946b885a9021a60c1a3e51bbd6e6ddf893f36398f0edaf1499c0e2e6099cc59b",
+        "git_blob": "b098c3066d61b75f182969a52fe642b1bb90d7b1"
+      },
+      "main_delta_patch": "@@ -649,6 +649,33 @@ run qualifies the recorded Runtime commit with the frozen Hepta commit. It does\n not qualify the latest Hepta main, update the producer pin, or deploy a worker.\n Changing that pin requires a separately reviewed producer/source pair.\n \n+The audited lane selects Hepta `19a1453e6b3c06feafd3def2b02bdb4302030d59`\n+(tree `917cc7e4328d8b85398cc3a306a66d098f73ec8d`). This successor of\n+`dafd797f12c3175241d5977166a243db51b2cea7` changes four disposable-child file\n+operations, adds five focused controls, and includes the unchanged normal\n+author's regenerated source contract. Execution, limits, seals, ABI and trap\n+handling remain unchanged. The I/O equivalence scope is the fixed private caller\n+and its resolved paths. The common lane retains its separate\n+`208aaa493ddcb8f29aa8d2e64afe989eec9fd631` pin.\n+\n+The original Runtime `70ff5927b1605cef632ea5c15c2bd6847a2d4886` / `dafd797`\n+[post-merge cold timeout](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49418260662)\n+remains a failed result. The successor's\n+[source controls](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49456355668)\n+and [standalone cold](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49458292500)\n+passed. The latter retained 180-second qualification, 3-second cleanup and two\n+workers: 98.823593134 seconds, all 38 phases and 5,049 inner checks complete.\n+That whole-attempt result does not assign the entire timing change to file I/O.\n+\n+The audited workflow must generate its own matching cold report and B3, then\n+complete the original language, Typed installed/Agent and actual MCP/SSH/native\n+stages for the new exact source pair. It does not reuse the standalone attempt's\n+reports, images or installation. The harness retains full Git/source-contract\n+binding and exact catalog equality. Hepta `19a1453e` and this Runtime contain the\n+same 330,970-byte catalog, SHA-256\n+`ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29`.\n+A standalone cold pass does not qualify those later stages or activate a worker.\n+\n Both lanes also retain the original three runtime catalog controls: accepting\n the reviewed catalog, refusing a missing operation annotation, and refusing\n catalog drift. They execute these fixtures against the original checker from"
+    }
+  ],
+  "production_Rust_source_delta": false,
+  "observed_main_audited_pin": "19a1453e6b3c06feafd3def2b02bdb4302030d59",
+  "observed_main_catalog": {
+    "bytes": 330970,
+    "sha256": "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29",
+    "scope": "historicalpair docs,notnewRuntimea4b8"
+  },
+  "a4b8_audited_lane_still": "f633278170d7c82d09fd13548fdad017cc6827f7",
+  "a4b8_common_lane": "b6020051d146601d8ba2a270f9d0f76c0331ec47",
+  "a4b8_catalog_bytes": 522325,
+  "scope": "Wholeafterbodiesofactual2pathdiffreadandhashed; no rerunor qualificationof19a; no blindoverwriteofcurrentexpandedworkflow orcatalog.",
+  "new_code_needed_for_workspace_path_fix": false
+}

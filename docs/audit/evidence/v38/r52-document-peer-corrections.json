@@ -1,0 +1,99 @@
+{
+  "schema": "hia.audit.r52-document-review-corrections.v1",
+  "input_packet": {
+    "bytes": 208647,
+    "sha256": "7d943278fdee4599ae3f32a8a147651e7acbe56a9e9afbd65741326a911a9a22",
+    "git_blob": "8fdeebc0ad6e9dbf4df68ff9b28fc3d323f426fa"
+  },
+  "reviewed_full_documents": 7,
+  "reviewers": [
+    "backend_selfhost_audit",
+    "runtime_agent_audit",
+    "verifier_platform_audit"
+  ],
+  "runtime": {
+    "reviewed_packet": {
+      "bytes": 208647,
+      "sha256": "7d943278fdee4599ae3f32a8a147651e7acbe56a9e9afbd65741326a911a9a22",
+      "git_blob": "8fdeebc0ad6e9dbf4df68ff9b28fc3d323f426fa"
+    },
+    "status": "APPLIED",
+    "replacements": [
+      {
+        "store": "agent_startup_guide_r4_raw",
+        "from": "两种分页的下一页请求均原样传回各自返回的 `cursor`",
+        "to": "两种分页的下一页请求字段都叫 `cursor`；其值分别原样取自 MCP 上一页的 `nextCursor` 和 HIA 上一页的 `next_cursor`"
+      },
+      {
+        "store": "docs_r52_refresh_current_draft",
+        "from": "REA 15＋29 项控制及正式映射通过",
+        "to": "HIA catalog 15 项、REA ledger 29 项控制及正式 check-mapping 通过"
+      },
+      {
+        "store": "docs_r52_new_section",
+        "from": "adfc自身Rust、REA实际44项及check-mapping已通过",
+        "to": "adfc自身Rust、HIA catalog 15项、REA ledger 29项及check-mapping已通过"
+      }
+    ],
+    "other_runtime_claims": "REVIEWED_NO_FURTHER_ERRORS"
+  },
+  "backend": {
+    "packet": {
+      "bytes": 208647,
+      "sha256": "7d943278fdee4599ae3f32a8a147651e7acbe56a9e9afbd65741326a911a9a22",
+      "git_blob": "8fdeebc0ad6e9dbf4df68ff9b28fc3d323f426fa"
+    },
+    "status": "APPLIED",
+    "changes": [
+      {
+        "store": "hia_responsibility_matrix_r4_raw",
+        "from": "新增 selected certificate 到实际 final ELF 的第六 SMT 义务及字节负控，已在 4d3 同源 Formal 的两个真实 SMT 方法中通过；同次原件的逐项接合仍待完成。不能据此宣称完整 ISA refinement、所有输入/平台的绝对安全或无需可信检查器。",
+        "to": "新增 selected certificate 到实际 final ELF 解码模型的第六 SMT 义务及字节负控。4d3 同源 Formal 的正例完成六项查询；字节负例在原第五项 SAT 后拒绝，第六项未执行。同次58件原件已由 Root 与独立审阅者逐项接合。此结果仍限于固定程序、mapping及机器模型，不能宣称完整 ISA refinement、所有输入／平台的绝对安全或无需可信检查器。"
+      },
+      {
+        "store": "docs_r52_new_section",
+        "from": "历史超时、未读原件、CI71两次读取失败与Source12／CI68未知均保留。最新整体仍OPEN；不声称全部blocker闭合、绝对安全、普遍更快或40小时持续运行已完成。",
+        "to": "历史失败与未读原件继续保留。本地 Source12 的一次派发后终态仍为 UNKNOWN；CI71 两次原日志读取均未返回正文，断连原因仍未判定。CI68 的关键资格结果已由 CI75 从既存归档恢复：Source12通过、公开编译／链接成功、小输入报告通过，完整历史输入的原两秒 owner 超时；13份存在但未输出的独立 owner 等原件缺口仍保留。最新整体仍为 OPEN，不声称全部 blocker 闭合、绝对安全、普遍更快或40小时持续运行已完成。"
+      },
+      {
+        "store": "hia_selfhost_frontier_raw",
+        "from": "`hia_program._decode` 仍负责有界快照、解码／canonical transport；`_verify_program_impl` 为公共准入入口。选中原生 admission 后可走 HIA 完整 primitive 检查，但默认仍有 Python 检查路径。",
+        "to": "公开 API `hia_program.verify_program` 委托内部 `_verify_program_impl` 完成准入；`_decode` 仍负责有界快照、解码／canonical transport。显式选中原生 admission 后可走 HIA 的完整 primitive 检查，但默认仍有 Python 检查路径。"
+      }
+    ],
+    "profile_separation_sentence_added": true
+  },
+  "verifier": {
+    "packet": {
+      "bytes": 208647,
+      "sha256": "7d943278fdee4599ae3f32a8a147651e7acbe56a9e9afbd65741326a911a9a22",
+      "git_blob": "8fdeebc0ad6e9dbf4df68ff9b28fc3d323f426fa"
+    },
+    "status": "APPLIED",
+    "changes": [
+      {
+        "store": "hia_responsibility_matrix_r4_raw",
+        "from": "新增 selected certificate 到实际 final ELF 的第六 SMT 义务及字节负控，已在 4d3 同源 Formal 的两个真实 SMT 方法中通过；同次原件的逐项接合仍待完成。不能据此宣称完整 ISA refinement、所有输入/平台的绝对安全或无需可信检查器。",
+        "to": "新增 selected certificate 到实际 final ELF 解码模型的第六 SMT 义务及字节负控。4d3 同源 Formal 的正例完成六项查询；字节负例在原第五项 SAT 后拒绝，第六项未执行。同次58件原件已由 Root 与独立审阅者逐项接合。此结果仍限于固定程序、mapping及机器模型，不能宣称完整 ISA refinement、所有输入／平台的绝对安全或无需可信检查器。"
+      },
+      {
+        "store": "docs_r52_refresh_current_draft",
+        "from": "六项桥接定理的依赖报告分别保留。",
+        "to": "六项定理依赖报告（原两项＋新增四桥）分别保留。"
+      }
+    ]
+  },
+  "subsequent_actual_fact": "b602ownFormal154PASS_CI113; othergatesqueued",
+  "ownFormal": {
+    "bytes": 49635,
+    "sha256": "fb384e5c0be9f97effec742e814fbcf3caf9adcc00f60c915cf0799f4b048217",
+    "git_blob": "95608310359a56585dd5d11f0fb1bfeeb4dcbea3"
+  },
+  "ownFormalPeer": {
+    "bytes": 35548,
+    "sha256": "fc559e5376bc2e332d8d760a835b531bb21874fa75393af33dd547e01382cd6b",
+    "git_blob": "18198f62bb8f3cd925de4f66ed5e05db5a9bf598"
+  },
+  "historical_sections_11_1_to_11_17_preserved": true,
+  "source_code_changed_by_document_revision": false
+}

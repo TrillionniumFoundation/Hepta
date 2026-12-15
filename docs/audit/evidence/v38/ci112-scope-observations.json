@@ -1,0 +1,989 @@
+{
+  "schema": "hia.audit.ci112.scope-observations.v1",
+  "original": {
+    "bytes": 1367549,
+    "sha256": "13d7b2440315b7587af31623a81ad99ee61388581a6634f2564d73dd9883607f",
+    "git_blob": "821fd3c0abeeedd4f3d50b6c60ceb556709301a6"
+  },
+  "terminal": {
+    "id": 152316144819,
+    "name": "Rust exact-head validation",
+    "status": "completed",
+    "conclusion": "success",
+    "run_id": 49478581509,
+    "logs_url": null,
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Checkout exact source HEAD",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Verify checked-out source identity",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Install pinned Rust toolchain",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Local qualification guard regressions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Format",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Check all targets",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7
+      },
+      {
+        "name": "Check all targets without remote filesystem",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8
+      },
+      {
+        "name": "Clippy",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9
+      },
+      {
+        "name": "Clippy without remote filesystem",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10
+      },
+      {
+        "name": "Install pinned nextest",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11
+      },
+      {
+        "name": "Install integration test tools",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12
+      },
+      {
+        "name": "Test in isolated processes",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13
+      },
+      {
+        "name": "Descriptor-relative file safety",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14
+      },
+      {
+        "name": "Frozen REA local mapping checks",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15
+      },
+      {
+        "name": "REA qualification evidence regressions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 16
+      },
+      {
+        "name": "Control-plane regression",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17
+      },
+      {
+        "name": "X230 qualification evidence regressions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 18
+      },
+      {
+        "name": "Unbounded ingress and collector regressions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 19
+      },
+      {
+        "name": "Test without remote filesystem in isolated processes",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 20
+      },
+      {
+        "name": "Release build",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 21
+      },
+      {
+        "name": "Release JavaScript MCP cancellation and recovery",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 22
+      },
+      {
+        "name": "Retain JavaScript cancellation evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 23
+      },
+      {
+        "name": "Release binary REA parser and Linux syscall-denial smoke",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 24
+      },
+      {
+        "name": "Independent Python ZIP writer to shipped Rust worker static checks",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 25
+      },
+      {
+        "name": "Retain independent static ZIP fixtures and result",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 26
+      },
+      {
+        "name": "Release MCP replies under stderr backpressure",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 27
+      },
+      {
+        "name": "Retain original stderr backpressure evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 28
+      },
+      {
+        "name": "Post Checkout exact source HEAD",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 56
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 57
+      }
+    ]
+  },
+  "source": "adfc83befbde4598ca7b1fef492f8ac7b7470304",
+  "provider_bom_lines": [
+    1
+  ],
+  "provider_header_continuations": [
+    {
+      "line": 9136,
+      "text": "!/home/runner/work/_temp/rea-javascript-cancellation/hepta-runtime-qualified"
+    },
+    {
+      "line": 9137,
+      "text": "!/home/runner/work/_temp/rea-javascript-cancellation/state/**"
+    }
+  ],
+  "line_count": 9360,
+  "first_timestamp": "2026-12-15T06:48:37.7642144Z",
+  "last_timestamp": "2026-12-15T08:28:05.9806030Z",
+  "command_headers": [
+    {
+      "start_line": 34,
+      "header_end_line": 54,
+      "end_line": 198,
+      "label": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "header": [
+        "with:",
+        "  persist-credentials: false",
+        "  ref: adfc83befbde4598ca7b1fef492f8ac7b7470304",
+        "  repository: TrillionniumFoundation/hepta-runtime",
+        "  token: ***",
+        "  ssh-strict: true",
+        "  ssh-user: git",
+        "  clean: true",
+        "  sparse-checkout-cone-mode: true",
+        "  fetch-depth: 1",
+        "  fetch-tags: false",
+        "  show-progress: true",
+        "  lfs: false",
+        "  submodules: false",
+        "  set-safe-directory: true",
+        "  allow-unsafe-pr-checkout: false",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 199,
+      "header_end_line": 207,
+      "end_line": 208,
+      "label": "test \"$(git rev-parse HEAD)\" = \"$EXPECTED_HEAD_SHA\"",
+      "header": [
+        "test \"$(git rev-parse HEAD)\" = \"$EXPECTED_HEAD_SHA\"",
+        "printf 'SOURCE_HEAD_SHA=%s\\n' \"$EXPECTED_HEAD_SHA\"",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1",
+        "  EXPECTED_HEAD_SHA: adfc83befbde4598ca7b1fef492f8ac7b7470304"
+      ]
+    },
+    {
+      "start_line": 209,
+      "header_end_line": 219,
+      "end_line": 233,
+      "label": "rustup toolchain install 1.95.0 --profile minimal",
+      "header": [
+        "rustup toolchain install 1.95.0 --profile minimal",
+        "rustup component add rustfmt clippy --toolchain 1.95.0",
+        "rustup default 1.95.0",
+        "rustc --version",
+        "cargo --version",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 234,
+      "header_end_line": 245,
+      "end_line": 336,
+      "label": "set -euo pipefail",
+      "header": [
+        "set -euo pipefail",
+        "/usr/bin/python3 -B -m unittest discover -s scripts -p 'test_runtime_ci_contract.py' -v",
+        "/usr/bin/python3 -B -m unittest discover -s scripts -p 'test_source_byte_boundary.py' -v",
+        "/usr/bin/python3 -B -m unittest discover -s scripts -p 'test_qualification_path_fence.py' -v",
+        "/usr/bin/python3 -B -m unittest discover -s scripts -p 'test_local_qualification.py' -v",
+        "/usr/bin/python3 -B tests/hia_mcp_catalog_tests.py -v",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 337,
+      "header_end_line": 343,
+      "end_line": 343,
+      "label": "cargo fmt --all -- --check",
+      "header": [
+        "cargo fmt --all -- --check",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 344,
+      "header_end_line": 350,
+      "end_line": 989,
+      "label": "cargo check --locked --all-targets --all-features",
+      "header": [
+        "cargo check --locked --all-targets --all-features",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 990,
+      "header_end_line": 996,
+      "end_line": 1040,
+      "label": "cargo check --locked --all-targets --no-default-features",
+      "header": [
+        "cargo check --locked --all-targets --no-default-features",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 1041,
+      "header_end_line": 1047,
+      "end_line": 1049,
+      "label": "cargo clippy --locked --all-targets --all-features -- -D warnings",
+      "header": [
+        "cargo clippy --locked --all-targets --all-features -- -D warnings",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 1050,
+      "header_end_line": 1056,
+      "end_line": 1058,
+      "label": "cargo clippy --locked --all-targets --no-default-features -- -D warnings",
+      "header": [
+        "cargo clippy --locked --all-targets --no-default-features -- -D warnings",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 1059,
+      "header_end_line": 1066,
+      "end_line": 1740,
+      "label": "cargo install --locked --version '=0.9.137' cargo-nextest",
+      "header": [
+        "cargo install --locked --version '=0.9.137' cargo-nextest",
+        "cargo nextest --version",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 1741,
+      "header_end_line": 1749,
+      "end_line": 1834,
+      "label": "sudo apt-get update",
+      "header": [
+        "sudo apt-get update",
+        "sudo apt-get install --no-install-recommends -y ripgrep python3-jsonschema",
+        "rg --version",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 1835,
+      "header_end_line": 1843,
+      "end_line": 4997,
+      "label": "umask 022",
+      "header": [
+        "umask 022",
+        "cargo nextest run --locked --all-targets --all-features \\",
+        "  --test-threads 1 --retries 0 --no-fail-fast",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 4998,
+      "header_end_line": 5004,
+      "end_line": 5009,
+      "label": "/usr/bin/python3 tests/file_capabilities.py",
+      "header": [
+        "/usr/bin/python3 tests/file_capabilities.py",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 5010,
+      "header_end_line": 5018,
+      "end_line": 5053,
+      "label": "set -euo pipefail",
+      "header": [
+        "set -euo pipefail",
+        "/usr/bin/python3 -B tests/rea_compatibility_ledger_tests.py -v",
+        "/usr/bin/python3 -B scripts/rea_compatibility_ledger.py check-mapping",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 5054,
+      "header_end_line": 5061,
+      "end_line": 5428,
+      "label": "set -euo pipefail",
+      "header": [
+        "set -euo pipefail",
+        "/usr/bin/python3 -B -m unittest discover -s tests -p 'rea_*tests.py' -v",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 5429,
+      "header_end_line": 5451,
+      "end_line": 5702,
+      "label": "set -euo pipefail",
+      "header": [
+        "set -euo pipefail",
+        "/usr/bin/python3 -B tests/runtime_registry_page_tests.py",
+        "/usr/bin/python3 -B tests/test_native_canary_resume.py",
+        "/usr/bin/python3 -B tests/chatgpt_v11_layered_read_tests.py",
+        "/usr/bin/python3 -B tests/chatgpt_v11_process_start_concurrency_tests.py",
+        "/usr/bin/python3 -B tests/chatgpt_v11_v4_session_binding_tests.py",
+        "/usr/bin/python3 -B tests/runtime_workflow_owner_tests.py",
+        "/usr/bin/python3 -B tests/chatgpt_v10_single_v4_effect_tests.py",
+        "/usr/bin/python3 -B tests/chatgpt_v10_stream_custody_tests.py",
+        "/usr/bin/python3 -B tests/test_computer_http.py",
+        "/usr/bin/python3 -B tests/full_operator_facade_tests.py",
+        "/usr/bin/python3 -B tests/full_operator_cancel_tests.py",
+        "/usr/bin/python3 -B tests/chatgpt_request_identity_tests.py",
+        "/usr/bin/python3 -B tests/full_operator_session_recovery_tests.py",
+        "/usr/bin/python3 -B tests/rea_browser_capture_tests.py",
+        "/usr/bin/python3 -B deploy/maintenance_20261017/native_rollout_tests.py",
+        "/usr/bin/python3 -B deploy/maintenance_20261017/recover_control_channel_tests.py",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 5703,
+      "header_end_line": 5711,
+      "end_line": 5824,
+      "label": "/usr/bin/python3 -B -m unittest discover -s tools/x230/20261028 -p '*_tests.py' -v",
+      "header": [
+        "/usr/bin/python3 -B -m unittest discover -s tools/x230/20261028 -p '*_tests.py' -v",
+        "/usr/bin/python3 -B -m unittest discover -s tools/x230/20261029 -p '*_tests.py' -v",
+        "/usr/bin/python3 -B -m unittest discover -s tools/x230/20261030 -p '*_tests.py' -v",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 5825,
+      "header_end_line": 5838,
+      "end_line": 5889,
+      "label": "set -euo pipefail",
+      "header": [
+        "set -euo pipefail",
+        "/usr/bin/python3 -B tests/dc_readonly_inventory_collector_tests.py",
+        "/usr/bin/python3 -B tests/chatgpt_bridge_stdio_tests.py",
+        "/usr/bin/python3 -B tests/chatgpt_bridge_http_tests.py",
+        "/usr/bin/python3 -B tests/search_worker_tests.py",
+        "/usr/bin/python3 -B tests/tunnel_client_patch_tests.py",
+        "/usr/bin/python3 -B tests/tunnel_deployment_config_tests.py",
+        "/usr/bin/python3 -B tests/runtime_http_probe_tests.py",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 5890,
+      "header_end_line": 5898,
+      "end_line": 8781,
+      "label": "umask 022",
+      "header": [
+        "umask 022",
+        "cargo nextest run --locked --all-targets --no-default-features \\",
+        "  --test-threads 1 --retries 0 --no-fail-fast",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 8782,
+      "header_end_line": 8788,
+      "end_line": 9106,
+      "label": "cargo build --locked --all-features --release --bins --examples",
+      "header": [
+        "cargo build --locked --all-features --release --bins --examples",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 9107,
+      "header_end_line": 9125,
+      "end_line": 9131,
+      "label": "python3 - <<'PY'",
+      "header": [
+        "python3 - <<'PY'",
+        "import hashlib, os, subprocess, sys",
+        "from pathlib import Path",
+        "binary = Path(\"target/release/hepta-runtime\").resolve(strict=True)",
+        "with binary.open(\"rb\") as stream:",
+        "    digest = hashlib.file_digest(stream, \"sha256\").hexdigest()",
+        "subprocess.run([",
+        "    sys.executable, \"-u\", \"tests/rea_javascript_cancellation_external.py\",",
+        "    \"--runtime\", str(binary), \"--expected-runtime-sha256\", digest,",
+        "    \"--workspace\", str(Path(os.environ[\"RUNNER_TEMP\"]) / \"rea-javascript-cancellation\"),",
+        "    \"--allow-owned-child-signals\", \"--allow-local-mcp\",",
+        "], check=True)",
+        "PY",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 9132,
+      "header_end_line": 9147,
+      "end_line": 9161,
+      "label": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+      "header": [
+        "with:",
+        "  name: rea-js-cancellation-runtime-head-ci-adfc83befbde4598ca7b1fef492f8ac7b7470304-1",
+        "  path: /home/runner/work/_temp/rea-javascript-cancellation/",
+        "!/home/runner/work/_temp/rea-javascript-cancellation/hepta-runtime-qualified",
+        "!/home/runner/work/_temp/rea-javascript-cancellation/state/**",
+        "",
+        "  if-no-files-found: warn",
+        "  retention-days: 14",
+        "  compression-level: 6",
+        "  overwrite: false",
+        "  include-hidden-files: false",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 9162,
+      "header_end_line": 9184,
+      "end_line": 9184,
+      "label": "set -euo pipefail",
+      "header": [
+        "set -euo pipefail",
+        "binary=\"./target/release/hepta-runtime\"",
+        "test -x \"$binary\"",
+        "printf '\\x00asm\\x01\\x00\\x00\\x00' | \"$binary\" rea-worker --selected-path=/controlled/release.wasm > \"$RUNNER_TEMP/rea-release-good.json\" 2> \"$RUNNER_TEMP/rea-release-good.err\"",
+        "test ! -s \"$RUNNER_TEMP/rea-release-good.err\"",
+        "python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r[\"record_format\"]==\"hepta.rea.preview.v1\" and r[\"normalized_result\"][\"format\"]==\"wasm\" and r[\"rea_evidence_compatible\"] is False and r[\"coverage\"][\"status\"]==\"partial\"' \"$RUNNER_TEMP/rea-release-good.json\"",
+        "",
+        "printf '\\x00asm\\x01\\x00\\x00\\x00' | \"$binary\" rea-worker --selected-path=/controlled/release.wasm --sandbox-probe > \"$RUNNER_TEMP/rea-release-sandbox.json\" 2> \"$RUNNER_TEMP/rea-release-sandbox.err\"",
+        "test ! -s \"$RUNNER_TEMP/rea-release-sandbox.err\"",
+        "python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r[\"status\"]==\"file_and_network_syscalls_denied\"' \"$RUNNER_TEMP/rea-release-sandbox.json\"",
+        "",
+        "if printf '\\x7fELF\\x02\\x01\\x01' | \"$binary\" rea-worker --selected-path=/controlled/invalid.elf > \"$RUNNER_TEMP/rea-release-bad.out\" 2> \"$RUNNER_TEMP/rea-release-bad.err\"; then",
+        "  echo \"ERROR: release worker accepted truncated ELF\" >&2",
+        "  exit 1",
+        "fi",
+        "test ! -s \"$RUNNER_TEMP/rea-release-bad.out\"",
+        "test -s \"$RUNNER_TEMP/rea-release-bad.err\"",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 9185,
+      "header_end_line": 9265,
+      "end_line": 9267,
+      "label": "set -euo pipefail",
+      "header": [
+        "set -euo pipefail",
+        "binary=\"./target/release/hepta-runtime\"",
+        "mkdir -p \"$RUNNER_TEMP/rea-zip-evidence\"",
+        "python3 - <<'PY'",
+        "import os, zipfile",
+        "from pathlib import Path",
+        "root = Path(os.environ[\"RUNNER_TEMP\"]) / \"rea-zip-evidence\"",
+        "good = root / \"apk-like-structural-only.zip\"",
+        "with zipfile.ZipFile(good, \"w\", compression=zipfile.ZIP_STORED) as archive:",
+        "    archive.writestr(\"AndroidManifest.xml\", b\"not a real Android manifest\")",
+        "    archive.writestr(\"classes.dex\", b\"not actual dex code\")",
+        "    archive.writestr(\"resources.arsc\", b\"not actual resources\")",
+        "    archive.writestr(\"META-INF/CERT.RSA\", b\"not a real certificate\")",
+        "(root / \"truncated.zip\").write_bytes(good.read_bytes()[:-1])",
+        "with zipfile.ZipFile(root / \"duplicate.zip\", \"w\") as archive:",
+        "    archive.writestr(\"duplicate.txt\", b\"first\")",
+        "    archive.writestr(\"duplicate.txt\", b\"second\")",
+        "# Independent Python-written APK Signing Block *framing*, not a",
+        "# cryptographic signature. CRCs of ZIP members are authentic.",
+        "data = good.read_bytes()",
+        "end = len(data) - 22",
+        "directory = int.from_bytes(data[end + 16:end + 20], \"little\")",
+        "bogus_value = b\"not-signed\"",
+        "pair = (4 + len(bogus_value)).to_bytes(8, \"little\") + (0x7109871A).to_bytes(4, \"little\") + bogus_value",
+        "length = len(pair) + 24",
+        "block = length.to_bytes(8, \"little\") + pair + length.to_bytes(8, \"little\") + b\"APK Sig Block 42\"",
+        "wrapped = bytearray(data[:directory] + block + data[directory:])",
+        "shifted_end = end + len(block)",
+        "wrapped[shifted_end + 16:shifted_end + 20] = (directory + len(block)).to_bytes(4, \"little\")",
+        "(root / \"fake-apk-signing-block.zip\").write_bytes(wrapped)",
+        "with zipfile.ZipFile(root / \"fake-apk-signing-block.zip\") as archive:",
+        "    assert archive.testzip() is None and len(archive.namelist()) == 4",
+        "malformed = bytearray(wrapped)",
+        "new_directory = directory + len(block)",
+        "malformed[new_directory - 24:new_directory - 16] = (length + 1).to_bytes(8, \"little\")",
+        "(root / \"bad-apk-signing-block.zip\").write_bytes(malformed)",
+        "bad_crc = bytearray(data)",
+        "bad_crc[14] ^= 1  # local header CRC differs from central directory",
+        "(root / \"bad-local-crc.zip\").write_bytes(bad_crc)",
+        "PY",
+        "cat \"$RUNNER_TEMP/rea-zip-evidence/apk-like-structural-only.zip\" | \"$binary\" rea-worker --selected-path=/controlled/apk-like.zip > \"$RUNNER_TEMP/rea-zip-evidence/observed.json\"",
+        "python3 - \"$RUNNER_TEMP/rea-zip-evidence/observed.json\" <<'PY'",
+        "import json, sys",
+        "record = json.load(open(sys.argv[1]))",
+        "result = record[\"normalized_result\"]",
+        "facts = result[\"header_facts\"]",
+        "assert record[\"rea_evidence_compatible\"] is False",
+        "assert record[\"coverage\"][\"status\"] == \"partial\"",
+        "assert result[\"format\"] == \"zip\"",
+        "assert facts[\"declared_entries\"] == facts[\"checked_central_and_local_entries\"] == 4",
+        "assert facts[\"apk_structure_hint_only\"] is True",
+        "assert facts[\"legacy_signature_entry_count\"] == 1",
+        "assert \"signature\" in \" \".join(record[\"limitations\"]).lower()",
+        "PY",
+        "cat \"$RUNNER_TEMP/rea-zip-evidence/fake-apk-signing-block.zip\" | \"$binary\" rea-worker --selected-path=/controlled/fake-signed.apk > \"$RUNNER_TEMP/rea-zip-evidence/signing-block-structure.json\"",
+        "python3 - \"$RUNNER_TEMP/rea-zip-evidence/signing-block-structure.json\" <<'PY'",
+        "import json, sys",
+        "record = json.load(open(sys.argv[1]))",
+        "facts = record[\"normalized_result\"][\"header_facts\"]",
+        "assert record[\"rea_evidence_compatible\"] is False",
+        "assert record[\"coverage\"][\"status\"] == \"partial\"",
+        "assert facts[\"apk_signing_block_structure_present\"] is True",
+        "assert facts[\"apk_signing_block_id_pairs\"] == 1",
+        "assert facts[\"apk_v2_scheme_id_present\"] is True",
+        "assert facts[\"apk_v3_scheme_id_present\"] is False",
+        "assert \"NOT cryptographic\" in \" \".join(record[\"limitations\"])",
+        "PY",
+        "for invalid in truncated duplicate bad-apk-signing-block bad-local-crc; do",
+        "  if cat \"$RUNNER_TEMP/rea-zip-evidence/$invalid.zip\" | \"$binary\" rea-worker --selected-path=/controlled/bad.zip > \"$RUNNER_TEMP/rea-zip-evidence/$invalid.out\" 2> \"$RUNNER_TEMP/rea-zip-evidence/$invalid.err\"; then",
+        "    echo \"ERROR: REA preview accepted invalid $invalid archive\" >&2",
+        "    exit 1",
+        "  fi",
+        "  test ! -s \"$RUNNER_TEMP/rea-zip-evidence/$invalid.out\"",
+        "  test -s \"$RUNNER_TEMP/rea-zip-evidence/$invalid.err\"",
+        "done",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 9268,
+      "header_end_line": 9280,
+      "end_line": 9294,
+      "label": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+      "header": [
+        "with:",
+        "  name: rea-zip-preview-adfc83befbde4598ca7b1fef492f8ac7b7470304-1",
+        "  path: /home/runner/work/_temp/rea-zip-evidence/",
+        "  if-no-files-found: warn",
+        "  retention-days: 14",
+        "  compression-level: 6",
+        "  overwrite: false",
+        "  include-hidden-files: false",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 9295,
+      "header_end_line": 9314,
+      "end_line": 9315,
+      "label": "python3 - <<'PYCODE'",
+      "header": [
+        "python3 - <<'PYCODE'",
+        "import hashlib, os, subprocess, sys",
+        "from pathlib import Path",
+        "binary = Path(\"target/release/hepta-runtime\").resolve(strict=True)",
+        "with binary.open(\"rb\") as stream:",
+        "    digest = hashlib.file_digest(stream, \"sha256\").hexdigest()",
+        "source = subprocess.check_output([\"git\", \"rev-parse\", \"HEAD\"], text=True).strip()",
+        "subprocess.run([",
+        "    sys.executable, \"-I\", \"-B\", \"tests/check_mcp_diagnostic_backpressure.py\",",
+        "    \"--binary\", str(binary), \"--expected-binary-sha256\", digest,",
+        "    \"--expected-source\", source,",
+        "    \"--output\", str(Path(os.environ[\"RUNNER_TEMP\"]) / \"mcp-diagnostic-backpressure\"),",
+        "], check=True)",
+        "PYCODE",
+        "shell: /usr/bin/bash -e {0}",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    },
+    {
+      "start_line": 9316,
+      "header_end_line": 9328,
+      "end_line": 9360,
+      "label": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+      "header": [
+        "with:",
+        "  name: mcp-diagnostic-backpressure-runtime-head-ci-adfc83befbde4598ca7b1fef492f8ac7b7470304-1",
+        "  path: /home/runner/work/_temp/mcp-diagnostic-backpressure/",
+        "  if-no-files-found: warn",
+        "  retention-days: 14",
+        "  compression-level: 6",
+        "  overwrite: false",
+        "  include-hidden-files: false",
+        "env:",
+        "  CARGO_INCREMENTAL: 0",
+        "  CARGO_BUILD_JOBS: 1"
+      ]
+    }
+  ],
+  "json_observations": [
+    {
+      "line": 5053,
+      "value": {
+        "by_family": {
+          "adb": {
+            "qualified_tools": 0,
+            "upstream_tools": 24
+          },
+          "android": {
+            "qualified_tools": 0,
+            "upstream_tools": 5
+          },
+          "apktool": {
+            "qualified_tools": 0,
+            "upstream_tools": 2
+          },
+          "application": {
+            "qualified_tools": 0,
+            "upstream_tools": 18
+          },
+          "artifact": {
+            "qualified_tools": 0,
+            "upstream_tools": 23
+          },
+          "browser": {
+            "qualified_tools": 0,
+            "upstream_tools": 12
+          },
+          "direct": {
+            "qualified_tools": 0,
+            "upstream_tools": 41
+          },
+          "electron": {
+            "qualified_tools": 0,
+            "upstream_tools": 6
+          },
+          "enhanced": {
+            "qualified_tools": 0,
+            "upstream_tools": 15
+          },
+          "firmware": {
+            "qualified_tools": 0,
+            "upstream_tools": 2
+          },
+          "flutter": {
+            "qualified_tools": 0,
+            "upstream_tools": 2
+          },
+          "frida": {
+            "qualified_tools": 0,
+            "upstream_tools": 9
+          },
+          "javascript-runtime": {
+            "qualified_tools": 0,
+            "upstream_tools": 2
+          },
+          "jeb": {
+            "qualified_tools": 0,
+            "upstream_tools": 4
+          },
+          "managed": {
+            "qualified_tools": 0,
+            "upstream_tools": 7
+          },
+          "native": {
+            "qualified_tools": 0,
+            "upstream_tools": 32
+          },
+          "pcap": {
+            "qualified_tools": 0,
+            "upstream_tools": 2
+          },
+          "session": {
+            "qualified_tools": 0,
+            "upstream_tools": 23
+          }
+        },
+        "families": 18,
+        "implementation_counts": {
+          "absent": 187,
+          "partial_operation": 23,
+          "related_facility": 19
+        },
+        "mapping_check": "PASS",
+        "native_interfaces": 37,
+        "open_tools": 229,
+        "parity_gate": "OPEN",
+        "published_tools": 229,
+        "qualified_tools": 0,
+        "raw_reference_authenticity": "NOT_REVERIFIED"
+      }
+    },
+    {
+      "line": 9126,
+      "value": {
+        "phase": "runtime_copy_verified",
+        "unix_ns": 1797323280928635589,
+        "monotonic_ns": 5979606147127,
+        "sha256": "4b8c7cd0c1582e076199aa1166803414f0e5a2f7b0e2331494ee397e13df14b4"
+      }
+    },
+    {
+      "line": 9127,
+      "value": {
+        "phase": "baseline_mcp_worker_succeeded",
+        "unix_ns": 1797323281035768343,
+        "monotonic_ns": 5979713278859,
+        "owner_pid": 84955
+      }
+    },
+    {
+      "line": 9128,
+      "value": {
+        "phase": "owned_worker_sigstop_confirmed",
+        "unix_ns": 1797323281046706413,
+        "monotonic_ns": 5979724216819,
+        "worker_pid": 84967,
+        "worker_start_ticks": 597972
+      }
+    },
+    {
+      "line": 9129,
+      "value": {
+        "phase": "cancellation_observed",
+        "unix_ns": 1797323281067946154,
+        "monotonic_ns": 5979745456500,
+        "passed": true,
+        "elapsed_seconds": 0.021203906
+      }
+    },
+    {
+      "line": 9130,
+      "value": {
+        "phase": "same_owner_recovery_succeeded",
+        "unix_ns": 1797323281078605464,
+        "monotonic_ns": 5979756115990
+      }
+    },
+    {
+      "line": 9131,
+      "value": {
+        "qualified": true,
+        "qualification": "/home/runner/work/_temp/rea-javascript-cancellation/qualification.json",
+        "qualification_sha256": "5f9d0c2695720714e03b7bae3059d29e720942507da9f1fe487cafbdee62bed9",
+        "cleanup": {
+          "worker_present_before_harness_cleanup": false,
+          "manual_worker_sigkill_sent": false,
+          "worker_proc_absent_before_parent_close": true,
+          "parent_alive_before_close": true,
+          "owner_children_before_close": [],
+          "parent": {
+            "owner_pid": 84955,
+            "shutdown": "stdin_eof",
+            "exit_code": 0,
+            "owner_reaped": true,
+            "reader_threads_joined": true,
+            "reader_errors": []
+          },
+          "observed_worker_absent_at_end": true
+        }
+      }
+    },
+    {
+      "line": 9315,
+      "value": {
+        "report": "/home/runner/work/_temp/mcp-diagnostic-backpressure/report.json",
+        "bytes": 5614,
+        "sha256": "b487d2540228bbd63dc3ee1466e7be5576790c53c9151edb8efd10423aa7cda2",
+        "status": "PASS",
+        "all_replies_before_stderr_release": true,
+        "source_commit": "adfc83befbde4598ca7b1fef492f8ac7b7470304",
+        "image_sha256": "4b8c7cd0c1582e076199aa1166803414f0e5a2f7b0e2331494ee397e13df14b4",
+        "case_summary": [
+          {
+            "trace_enabled": false,
+            "before_release_elapsed_ns": 85083010,
+            "after_release_elapsed_ns": 217889,
+            "actual_audit_trace_seen": false,
+            "dispatch_refused": true,
+            "returncode": 0,
+            "error": null
+          },
+          {
+            "trace_enabled": true,
+            "before_release_elapsed_ns": 85759852,
+            "after_release_elapsed_ns": 142004,
+            "actual_audit_trace_seen": true,
+            "dispatch_refused": true,
+            "returncode": 0,
+            "error": null
+          }
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "rea-js-cancellation-runtime-head-ci-adfc83befbde4598ca7b1fef492f8ac7b7470304-1",
+      "file_count_claimed": 14,
+      "bytes_claimed": 12350,
+      "artifact_id": 16857648441,
+      "sha256_claimed": "dc6a34b87d594dc740d69291946a80177963b6975f36126da12c97a7e4ba2048",
+      "scope": "publication metadata in original log; ZIP bytes not retrieved or verified",
+      "line": 9132
+    },
+    {
+      "name": "rea-zip-preview-adfc83befbde4598ca7b1fef492f8ac7b7470304-1",
+      "file_count_claimed": 16,
+      "bytes_claimed": 5376,
+      "artifact_id": 16857358698,
+      "sha256_claimed": "5ad0fbdc192333ec160d2803a77f7809425a45953264bb78eda06df0d193a67d",
+      "scope": "publication metadata in original log; ZIP bytes not retrieved or verified",
+      "line": 9268
+    },
+    {
+      "name": "mcp-diagnostic-backpressure-runtime-head-ci-adfc83befbde4598ca7b1fef492f8ac7b7470304-1",
+      "file_count_claimed": 13,
+      "bytes_claimed": 5386,
+      "artifact_id": 16858192112,
+      "sha256_claimed": "387405b862a40a0f15f0d8c6bbab6d54c4e23b434ff22e5e49545ffa0f550067",
+      "scope": "publication metadata in original log; ZIP bytes not retrieved or verified",
+      "line": 9316
+    }
+  ]
+}

@@ -1,0 +1,680 @@
+{
+  "schema": "hia.audit.compiler-workspace-path-intake-independent-peer.v1",
+  "status": "NO_CONFIRMED_STATIC_BLOCKER_WITHIN_REVIEWED_SCOPE",
+  "reviewer": "backend_selfhost_audit",
+  "scope": {
+    "base_runtime": "adfc83befbde4598ca7b1fef492f8ac7b7470304",
+    "submitted_hepta_pair": "1f8f4cc5d6eff42dd951c3b09eee404b0c23f13b",
+    "author_index": {
+      "bytes": 4710,
+      "sha256": "2f0edd6ad35801b5c6ced1cad5a88e9ca3ea72e5b207016bad3330a78e20cb30",
+      "git_blob": "a1ea9101a1d9e2a4c5ca2d475db1ded5208ad39f"
+    },
+    "author_bundle": {
+      "bytes": 1860257,
+      "sha256": "42ce22d7342bba8923a3e53778a8a5961ccf1e9376c99b5eb33b3e4d65c7ee23",
+      "git_blob": "57eb5845d84dd7e627ebccade8721909cee5516d"
+    },
+    "paths": 3,
+    "hunks": 5,
+    "author_ast_only": true,
+    "peer_source_native_mcp_execution": 0,
+    "peer_original_actions_endpoint_reads": 0,
+    "peer_ref_writes": 0,
+    "peer_product_edits": 0
+  },
+  "reviewed_files": [
+    {
+      "path": "tests/hia_native_helper_mcp_integration.py",
+      "before": {
+        "bytes": 556459,
+        "sha256": "b3a9ca2b46f0f8c582a67750c8b2949fed6dbf8bafef7b218f32bb52e2992e66",
+        "git_blob": "2d30e85ac7afc740d51e8ffc6804f3967a7a39cb"
+      },
+      "after": {
+        "bytes": 560063,
+        "sha256": "d5b99e528c0c9905915e82d44cebad90ac772767171aa05bb8317bc6104192fe",
+        "git_blob": "7782df96e2b56cbb7ffbacfa4b63977219bdf3ac"
+      }
+    },
+    {
+      "path": "tests/test_hia_native_helper_mcp_integration.py",
+      "before": {
+        "bytes": 260958,
+        "sha256": "13fd6b53b3337d90e30c45fe0002b10a8a4c739e818376f8d1a5639baec86651",
+        "git_blob": "3c30e24c9ce0f5b143e8488cb44859420b3ade97"
+      },
+      "after": {
+        "bytes": 269277,
+        "sha256": "11a6fda610e27dc098344a1b94b90b4cd08a48e76442b40088cbf5fd4981ce6d",
+        "git_blob": "fdbae0403dfc01a3239f420fe89fef3ad11d5110"
+      }
+    },
+    {
+      "path": ".github/workflows/hia-common-native-integration.yml",
+      "before": {
+        "bytes": 44220,
+        "sha256": "22826d1136d2d5d51a5c111cd7766250cd1fda1b514ee99b06d60ed3444015b4",
+        "git_blob": "3f01c0fc56abc87a5929fd6c6667467415337868"
+      },
+      "after": {
+        "bytes": 44220,
+        "sha256": "a4fb3413fda8cb67a257c24259e48266df55f697bd928e7ab16e4b7f50460623",
+        "git_blob": "6af9ea0ed4b1b2799fca2fb8dba777439781e330"
+      }
+    }
+  ],
+  "strict_replay": {
+    "patch": {
+      "bytes": 16155,
+      "sha256": "46fecf97042bfeda9273f365ccfcc1c35d3699ffd51000bb28da02f635515b47",
+      "git_blob": "5f3687a11da5197199bb3f161aaf0bfd4388f83a",
+      "paths": 3,
+      "hunks": 5
+    },
+    "all_before_and_after_bytes_sha256_git_blob_independently_recomputed": true,
+    "forward": true,
+    "reverse": true,
+    "separately_retrieved_actual_base_harness_equal": true,
+    "entire_harness_normalization": "Remove only the new helper and reverse the new input_root formal, the exact one artifact call and the one main input_root keyword: the complete remaining after text equals actual adfc harness 2d30 byte-for-byte.",
+    "entire_test_normalization": "Remove only the four inserted control definitions: the complete remaining after test file equals before byte-for-byte.",
+    "workflow_normalization": "Replace only new harness pin7782 with original2d30: full workflow equals original3f01 byte-for-byte.",
+    "mechanical_checks": {
+      "checks": [
+        "patch exact pin",
+        "tests/hia_native_helper_mcp_integration.py before",
+        "tests/hia_native_helper_mcp_integration.py embedded before",
+        "tests/hia_native_helper_mcp_integration.py after",
+        "tests/hia_native_helper_mcp_integration.py embedded after",
+        "tests/hia_native_helper_mcp_integration.py strict forward reverse",
+        "tests/test_hia_native_helper_mcp_integration.py before",
+        "tests/test_hia_native_helper_mcp_integration.py embedded before",
+        "tests/test_hia_native_helper_mcp_integration.py after",
+        "tests/test_hia_native_helper_mcp_integration.py embedded after",
+        "tests/test_hia_native_helper_mcp_integration.py strict forward reverse",
+        ".github/workflows/hia-common-native-integration.yml before",
+        ".github/workflows/hia-common-native-integration.yml embedded before",
+        ".github/workflows/hia-common-native-integration.yml after",
+        ".github/workflows/hia-common-native-integration.yml embedded after",
+        ".github/workflows/hia-common-native-integration.yml strict forward reverse",
+        "author AST record body"
+      ],
+      "paths": 3,
+      "hunks": 5,
+      "workflow_only_exact_harness_pin": true,
+      "harness_normalized_full_file_equal": true,
+      "source_inputs": "Full pinned adfc originals; Hepta1f8 API unchanged",
+      "new_helper": {
+        "bytes": 3533,
+        "sha256": "b064dde0322d1621fcef1df89b6e085b7c92f39fa84927e901126f1b7f5c43c2",
+        "git_blob": "f2397c3f23e5e2203a41edf59d11b93fb70a88a4"
+      }
+    },
+    "semantic_assertions": [
+      "original bound",
+      "same inputs",
+      "same context60s",
+      "complete f0",
+      "context-free capture",
+      "complete write",
+      "exclusive nofollow",
+      "unchanged Source module selector",
+      "same45min"
+    ]
+  },
+  "exact_existing_contract": {
+    "sources": [
+      {
+        "repository": "TrillionniumFoundation/Hepta",
+        "path": "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+        "bytes": 522325,
+        "sha256": "597fcaee0ba4b2581a6c756fdb13f629cdc1e8b88a91ec759d8c6e9923e34b83",
+        "git_blob": "4b1902705afcbc4ccb2cc0891d1c1ebe4cc046ff"
+      },
+      {
+        "repository": "TrillionniumFoundation/Hepta",
+        "path": "hepta/hia_agent_store.py",
+        "bytes": 21825,
+        "sha256": "d51503beefbf043075deb7e626f1810b42d8842a51da21f4f71abddf1a3f0f9e",
+        "git_blob": "95a31480933b4c6de151b88cf7e4cc5a35e407d0"
+      },
+      {
+        "repository": "TrillionniumFoundation/Hepta",
+        "path": "hepta/hia_agent_service.py",
+        "bytes": 235507,
+        "sha256": "b126ff278aa06469f392d772a1698da12c2b024efb200171779d5ce11a40c230",
+        "git_blob": "2a5b75ac0d81e44eefc69fb2f23f603f1cfca120"
+      },
+      {
+        "repository": "TrillionniumFoundation/Hepta",
+        "path": "hepta/hia_agent_worker.py",
+        "bytes": 24983,
+        "sha256": "b4c88b60e8eec341a8c370708bcab2d937c073a300c70a854b909192c4543612",
+        "git_blob": "17389b752056cf951a6586eae9fe91bbd09c9c48"
+      },
+      {
+        "repository": "TrillionniumFoundation/Hepta",
+        "path": "tools/hia_agent_native_qualification.py",
+        "bytes": 37287,
+        "sha256": "f02d643f70ad2fcf705dfddbf91879246ec87c4584a849bd64d5afdcc1571c20",
+        "git_blob": "6924dbbf734d40ddac122cc71d3065260fb9bdea"
+      },
+      {
+        "repository": "TrillionniumFoundation/Hepta",
+        "path": "tools/hia_agent_native_transport.py",
+        "bytes": 11732,
+        "sha256": "fee7fe26e6f8c52570d678d75572f494e33975deb36fb026f22ae16a8b2d5149",
+        "git_blob": "be73b1490a2d5f8b98c29fec6124e32085e8f2b6"
+      },
+      {
+        "repository": "TrillionniumFoundation/hepta-runtime",
+        "path": "src/mcp/hia_provider.rs",
+        "bytes": 88248,
+        "sha256": "5cced96df01a107304054f1722e330524642d2ea8d81775dd192a44dc586fa00",
+        "git_blob": "30cbab5b21856430675f10b3fe8836996e1cb027"
+      }
+    ],
+    "inline_source": {
+      "kind": "utf8",
+      "text_maxLength": 65536,
+      "unit": "JSON Schema string characters, not UTF-8 bytes"
+    },
+    "path_source": {
+      "kind": "path",
+      "path_minLength": 1,
+      "path_maxLength": 4096,
+      "max_bytes_min": 1,
+      "max_bytes_max": 8388608,
+      "required": [
+        "kind",
+        "path",
+        "expected_sha256",
+        "max_bytes"
+      ],
+      "additionalProperties": false,
+      "expected_sha256": "Required field with nullable SHA schema; this candidate supplies the exact non-null SHA of the entire byte payload."
+    },
+    "profile": "The artifact profile retains inline/path caps and the existing administrator root count and digest. The caller cannot supply replacement roots or a grant.",
+    "runtime": "normalize_capture_path runs after exact input/catalog admission and before worker request SHA calculation. It requires the configured worker host, no caller user/port override, an absolute normal path inside both artifact_roots and host read prefixes and outside protected prefixes.",
+    "worker": "process_params passes only configured --artifact-root arguments. The worker constructs HIAAgentService with them and the selected producer/installation identity.",
+    "service": "_hia_artifact checks the exact artifact profile; capture_path opens the trusted root and each directory with NOFOLLOW, reads one bounded ordinary file through a stable FD, and verifies the requested whole SHA. It retains the bytes as kind=input with both program-admission and execution-authority flags false.",
+    "immutable_semantics": "AgentStore content identity is computed from complete content hash/kind/metadata. Using a path does not partition or reinterpret the workspace, and does not create compiler/target authority."
+  },
+  "new_helper_review": {
+    "root": "The sole scene caller passes the existing main-local inputs=output/inputs directory, originally created0700. compiler_config retains artifact_roots=[inputs], fixed loopback and existing host permissions. No root/config/host/allow-list expansion.",
+    "file": "Nonempty bytes <=8MiB; canonical absolute private owner0700 root; rootFD opened nofollow; new fixed basename created O_RDWR|O_CREAT|O_EXCL|O_NOFOLLOW|O_CLOEXEC mode0600. Existing or symbolic-link entry fails rather than being overwritten.",
+    "complete_bytes": "The same workspace_raw from the actual fixed f0 constructor and unchanged bounded_json_wire call is written in full, flushed and fsynced, then read back through the same FD for whole byte equality. UID, regular type, exact0600, nlink1, size and stable identity checked.",
+    "capture": "A normal Session.arguments(context=False) creates the new run's artifact request; full path/non-null SHA/exact length go through ToolClient. Its ordinary schema checks and request journal are untouched.",
+    "return": "After capture, original FD/path identity and root dev/ino/mode/uid are checked. Result must carry the expected SHA, canonical byte length, and both authority flags exactly False; normal ToolClient additionally validates the full reference/result schema.",
+    "failures": "File and original caller-workspace/provenance evidence are retained on failure; FDs close via with/finally. No helper retry, no deletion, no key mutation. A changed body cannot replace an old request in its durable namespace.",
+    "preserved_program_flow": "The fixed f0 constructor, complete import format core-workspace-json.v1, original Core-only verification, compile-only emit, four machine/execution refusals, three original candidate/verify/emit owner replay requests and all twelve original build-file/policy/provenance checks remain exact.",
+    "preserved_time": "The original session.freeze and60,000ms context precede construction and capture, as before. No input work is moved outside that context. All worker/transport/180+3 build/45-minute workflow limits remain unchanged.",
+    "limits": "Static correctness review does not establish end-to-end timing or a new MCP/Native result."
+  },
+  "controls": {
+    "new_definitions": [
+      "CompilerOwnedSourceMcpControls.test_workspace_path_capture_preserves_large_bytes_with_existing_schema",
+      "CompilerOwnedSourceMcpControls.test_workspace_path_capture_refuses_existing_or_symlink_entries",
+      "CompilerOwnedSourceMcpControls.test_workspace_path_capture_checks_owner_mode_and_links_independent_of_uid",
+      "CompilerOwnedSourceMcpControls.test_workspace_path_capture_rejects_mutation_and_invented_receipts"
+    ],
+    "selection": "The existing complete test module command python -I -B tests/test_hia_native_helper_mcp_integration.py -v is unchanged. Existing workflow installs jsonschema4.26.0 before it.",
+    "large_payload": "The committed positive control uses synthetic ASCII JSON of exactly1,161,321 bytes. It independently validates rejection by the actual inline schema, and acceptance of the new path request by that same schema, checks whole file bytes/SHA/length and no inline helper/Popen use. It is not the retained real f0 workspace.",
+    "negatives": [
+      "Existing ordinary input and symlink entries refused without changing originals or dispatch.",
+      "Root/file UID, mode and nlink refusals checked without relying on privileged CI UID.",
+      "Mutation and false SHA/length/admission/execution receipts rejected."
+    ],
+    "old_definitions": "All previous test text is preserved exactly. Author AST record reports198 old definitions unchanged; this reviewer did not run a new AST/parser/test process.",
+    "not_executed": [
+      "four new Source controls",
+      "retained actual workspace data regression",
+      "same-source MCP/Native common workflow"
+    ]
+  },
+  "actual_failure_evidence_boundary": {
+    "supplied_projection": {
+      "bytes": 9072,
+      "sha256": "88443317881b57ab7fa44d9aa869deff2aa08266fc0d26c51cf161253c8e0147",
+      "git_blob": "f7d41b6099bd00133edc568830eb946f2be7864b"
+    },
+    "representation": "explicit_projection_from_complete_original_report",
+    "projection_pin_independently_checked": true,
+    "reported_observation": "Root/author recovery reports ValidationError in ToolClient.call input-schema check before workspace artifact journaling/dispatch;43 completed prior calls and0 candidate/verify/emit calls; actual full workspace1,161,321 characters/bytes.",
+    "independent_source_consistency": "Exact original ToolClient line133 validates input before line139 intent journaling and line142 dispatch; original scene line4491 calls Session.artifact and exceeds the immutable inline bound for the reported complete payload.",
+    "scope": "This peer read and hashed the explicit projection and exact source; it did not recover or re-read the original ZIP/22MB report. It does not pretend the projection is transport wire or overwrite the original failed CI107."
+  },
+  "optional_latest_pair": {
+    "verdict": "STATICALLY_COMPATIBLE_TO_REBIND_THIS_SAME_CANDIDATE_TO_B602_WITH_ONE_ADDITIONAL_IDENTITY_LITERAL; NEW_ACTUAL_QUALIFICATION_REQUIRED",
+    "requested_commit": "b6020051d146601d8ba2a270f9d0f76c0331ec47",
+    "commit_provenance": "Root reports actual non-force publication and full tree/ref readback; independent peer reconstructs matching final tree from CI111 complete observed source map.",
+    "tree": "2ae3add5a324e44976ffabbcd09109ee20fa765f",
+    "file_count": 3446,
+    "total_bytes": 93996115,
+    "parent": "4d3e67afd390eef77a48da6e2dd1428a1def8e0a",
+    "source_evidence": {
+      "original": {
+        "bytes": 5085462,
+        "sha256": "c63d50d28651e247010b0d1e83a199afdb02da789efd4680b937249a4b7ba99b",
+        "git_blob": "bde7e2cab20c4d8a8f27d93d09f35227fa452112"
+      },
+      "manifest": {
+        "bytes": 13488,
+        "sha256": "0fbab7cb4cbbbbddfd9b242fa28a63e4af31a2e11514311614ad6f9d861eac7c",
+        "git_blob": "40ca4a97c9a7f92e891c344198ee4a2aa07f0c8d"
+      },
+      "source_before": {
+        "bytes": 952563,
+        "sha256": "02886ffbe10b300725d15013b36513aa54fc303efa7e7601098c87de2a681233",
+        "git_blob": "e808adf8eb65bc0ef9561c6e83cb97e226ddd637"
+      },
+      "source_final": {
+        "bytes": 952563,
+        "sha256": "84d8179b1ce900be94174c6a1325d420f93b9a1cfd553bbba28fdf6ed938f338",
+        "git_blob": "6cacd167236acbcca284090d40c7ae321aeb9d73"
+      }
+    },
+    "whole_catalog_unchanged": {
+      "bytes": 522325,
+      "sha256": "597fcaee0ba4b2581a6c756fdb13f629cdc1e8b88a91ec759d8c6e9923e34b83",
+      "git_blob": "4b1902705afcbc4ccb2cc0891d1c1ebe4cc046ff"
+    },
+    "exact_unchanged_dependencies": [
+      {
+        "path": "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+        "pin": {
+          "bytes": 522325,
+          "git_blob": "4b1902705afcbc4ccb2cc0891d1c1ebe4cc046ff",
+          "mode": "100644",
+          "path": "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+          "sha256": "597fcaee0ba4b2581a6c756fdb13f629cdc1e8b88a91ec759d8c6e9923e34b83"
+        }
+      },
+      {
+        "path": "hepta/hia_agent_contract.py",
+        "pin": {
+          "bytes": 30563,
+          "git_blob": "119a344698d9bea6c5e49dc874694b3e46669a48",
+          "mode": "100644",
+          "path": "hepta/hia_agent_contract.py",
+          "sha256": "0ec6bcf5b1cc8d749095f7e368fff556c5f59437212403d60f97f1539991bea2"
+        }
+      },
+      {
+        "path": "hepta/hia_agent_service.py",
+        "pin": {
+          "bytes": 235507,
+          "git_blob": "2a5b75ac0d81e44eefc69fb2f23f603f1cfca120",
+          "mode": "100644",
+          "path": "hepta/hia_agent_service.py",
+          "sha256": "b126ff278aa06469f392d772a1698da12c2b024efb200171779d5ce11a40c230"
+        }
+      },
+      {
+        "path": "hepta/hia_agent_store.py",
+        "pin": {
+          "bytes": 21825,
+          "git_blob": "95a31480933b4c6de151b88cf7e4cc5a35e407d0",
+          "mode": "100644",
+          "path": "hepta/hia_agent_store.py",
+          "sha256": "d51503beefbf043075deb7e626f1810b42d8842a51da21f4f71abddf1a3f0f9e"
+        }
+      },
+      {
+        "path": "hepta/hia_agent_worker.py",
+        "pin": {
+          "bytes": 24983,
+          "git_blob": "17389b752056cf951a6586eae9fe91bbd09c9c48",
+          "mode": "100644",
+          "path": "hepta/hia_agent_worker.py",
+          "sha256": "b4c88b60e8eec341a8c370708bcab2d937c073a300c70a854b909192c4543612"
+        }
+      },
+      {
+        "path": "tools/hia_agent_native_qualification.py",
+        "pin": {
+          "bytes": 37287,
+          "git_blob": "6924dbbf734d40ddac122cc71d3065260fb9bdea",
+          "mode": "100644",
+          "path": "tools/hia_agent_native_qualification.py",
+          "sha256": "f02d643f70ad2fcf705dfddbf91879246ec87c4584a849bd64d5afdcc1571c20"
+        }
+      },
+      {
+        "path": "tools/hia_agent_native_transport.py",
+        "pin": {
+          "bytes": 11732,
+          "git_blob": "be73b1490a2d5f8b98c29fec6124e32085e8f2b6",
+          "mode": "100644",
+          "path": "tools/hia_agent_native_transport.py",
+          "sha256": "fee7fe26e6f8c52570d678d75572f494e33975deb36fb026f22ae16a8b2d5149"
+        }
+      },
+      {
+        "path": "hepta/hia_compiler_owned_agent_contract.py",
+        "pin": {
+          "bytes": 5354,
+          "git_blob": "9f352a430813acc9f3dcc2df1cf7321c3287b6ac",
+          "mode": "100644",
+          "path": "hepta/hia_compiler_owned_agent_contract.py",
+          "sha256": "c888f505b528259a90a441efc93c30077807ee0a57661de57a543c9024ab14b3"
+        }
+      },
+      {
+        "path": "hepta/hia_compiler_owned_modules.py",
+        "pin": {
+          "bytes": 5426,
+          "git_blob": "c9ce59b14cc1566e11df20d6431e0ac060fb7f1e",
+          "mode": "100644",
+          "path": "hepta/hia_compiler_owned_modules.py",
+          "sha256": "17ecbaabc08efff2c36e1c5dffdcd549cfc8efe05adea9d2c0b72eb15f47df0b"
+        }
+      },
+      {
+        "path": "hepta/hia_compiler_owned_profile.py",
+        "pin": {
+          "bytes": 11061,
+          "git_blob": "062c9c06a9447d5afda1dbe0d6fa702005eb0930",
+          "mode": "100644",
+          "path": "hepta/hia_compiler_owned_profile.py",
+          "sha256": "99a7e0f1d02d38cef837c83960a0ee56f1eb79058f74b77f1e2afd9a0dab8eaa"
+        }
+      },
+      {
+        "path": "hepta/hia_compiler_owned_source_agent.py",
+        "pin": {
+          "bytes": 30345,
+          "git_blob": "c2b04c9f94417f136d5dc8feab6e34a40668940f",
+          "mode": "100644",
+          "path": "hepta/hia_compiler_owned_source_agent.py",
+          "sha256": "d905ab5ac414d186e57d7e73159af73f05197c7326c9028a0c65fb2fb29b15cf"
+        }
+      },
+      {
+        "path": "hepta/hia_compiler_owned_source_producer.py",
+        "pin": {
+          "bytes": 32449,
+          "git_blob": "b62c1337d9babb35b824568a4294b8444bf9f6a2",
+          "mode": "100644",
+          "path": "hepta/hia_compiler_owned_source_producer.py",
+          "sha256": "928335e17bd76ed05d636e5b55595d80321e9cde1591cd3f9f15f4a333eb5000"
+        }
+      },
+      {
+        "path": "tools/hia_compiler_resource_workspace_v2.py",
+        "pin": {
+          "bytes": 52135,
+          "git_blob": "f4fabde66200cb189a7b035de389df36d68dd18f",
+          "mode": "100644",
+          "path": "tools/hia_compiler_resource_workspace_v2.py",
+          "sha256": "9068d8aa2233a74048da840ece5affeae09e049d461df560d5a497b9a1fc6cb8"
+        }
+      },
+      {
+        "path": "tests/fixtures/hia_selfhost_original_afe63724.hepta",
+        "pin": {
+          "bytes": 466227,
+          "git_blob": "87bcf08aeec70fb62379ad18ec1e7d7169167685",
+          "mode": "100644",
+          "path": "tests/fixtures/hia_selfhost_original_afe63724.hepta",
+          "sha256": "afe63724c1df9cd8aeccdac8909c345ce2fd589815a8aea563cec45e96773b76"
+        }
+      },
+      {
+        "path": "tests/hia_compiler_owned_adapter.py",
+        "pin": {
+          "bytes": 30424,
+          "git_blob": "5f6613fa2436cc8a24e09af6d279cf2c8bcc7948",
+          "mode": "100644",
+          "path": "tests/hia_compiler_owned_adapter.py",
+          "sha256": "760f0d90bc7e232f2b2bd893c5553ce06e5c36bc74762c21fa50974902cf4a03"
+        }
+      },
+      {
+        "path": "tools/build_hia_json_preflight.py",
+        "pin": {
+          "bytes": 11947,
+          "git_blob": "9884ca4bccf51911d4abefee26959c598f7b4df1",
+          "mode": "100644",
+          "path": "tools/build_hia_json_preflight.py",
+          "sha256": "ab72597328c04f6ae3e84c4693ca2e735bd29cabc5520b0860316d6165cf6371"
+        }
+      },
+      {
+        "path": "tools/build_hia_core_module_graph.py",
+        "pin": {
+          "bytes": 808,
+          "git_blob": "6da6c45c6e84f2b66205444bc20338866c1083e6",
+          "mode": "100644",
+          "path": "tools/build_hia_core_module_graph.py",
+          "sha256": "a00ae7685a464c047299c57e4f7714b6e94121f3e46eaf096bf8fe682ea0fd17"
+        }
+      },
+      {
+        "path": "tools/build_hia_resource_module_object.py",
+        "pin": {
+          "bytes": 827,
+          "git_blob": "4396e2f4941aef03fb52aa73f0d56b6570362448",
+          "mode": "100644",
+          "path": "tools/build_hia_resource_module_object.py",
+          "sha256": "2ac8021698a25c6296d5cf7bd4d347333079637f3bb2ba30382a7485525bf1a6"
+        }
+      },
+      {
+        "path": "tools/build_hia_resource_module_frontend.py",
+        "pin": {
+          "bytes": 831,
+          "git_blob": "efd23e9cdcb4be102d63e026919e00019a4d48f7",
+          "mode": "100644",
+          "path": "tools/build_hia_resource_module_frontend.py",
+          "sha256": "d0a3526baef5449f62fee41e9552165235f93804691e3e7034f304bc8969c239"
+        }
+      },
+      {
+        "path": "tools/build_hia_resource_module_linker.py",
+        "pin": {
+          "bytes": 827,
+          "git_blob": "80ad5adf5d9ad41f2809ed604298cdef3679e3c5",
+          "mode": "100644",
+          "path": "tools/build_hia_resource_module_linker.py",
+          "sha256": "242d811d19fee28f6b563bbb8a495e7983e877972945bc709495ed49e6615e73"
+        }
+      },
+      {
+        "path": "tools/qualify_hia_selfhost.py",
+        "pin": {
+          "bytes": 63776,
+          "git_blob": "317e4761266615321a144e7b01c87d797e5c2d96",
+          "mode": "100644",
+          "path": "tools/qualify_hia_selfhost.py",
+          "sha256": "09160d19c49d537af90df8f22e9649699e5b40f8bcade96556c4ed5cc62c800d"
+        }
+      },
+      {
+        "path": "tools/replay_hia_selfhost_cold.py",
+        "pin": {
+          "bytes": 7322,
+          "git_blob": "0d53ccbd2e56240280938ab829fe9c9798f02075",
+          "mode": "100644",
+          "path": "tools/replay_hia_selfhost_cold.py",
+          "sha256": "732e93ce69fc997e9d9cb11aed89d015045f0a2f06c1962ea1134cc9359da38b"
+        }
+      },
+      {
+        "path": "tools/hia_selfhost_process_owner.py",
+        "pin": {
+          "bytes": 17601,
+          "git_blob": "6f600ab75894859b9840c0311cc8891a67b6c53a",
+          "mode": "100644",
+          "path": "tools/hia_selfhost_process_owner.py",
+          "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2"
+        }
+      },
+      {
+        "path": "examples/hia_bootstrap/selfhost.hepta",
+        "pin": {
+          "bytes": 469038,
+          "git_blob": "6c1907da8081671b9ccfd3afedaff6acffa8d7c6",
+          "mode": "100644",
+          "path": "examples/hia_bootstrap/selfhost.hepta",
+          "sha256": "510783fa234defb5ea27c19f48463ceee7c0664f04283ad12bfe6d61d56f8c8b"
+        }
+      },
+      {
+        "path": "examples/hia_bootstrap/core_module_graph.hepta",
+        "pin": {
+          "bytes": 61190,
+          "git_blob": "c4c433885802c1d71d4c911a4117b335e09fcd77",
+          "mode": "100644",
+          "path": "examples/hia_bootstrap/core_module_graph.hepta",
+          "sha256": "35b7a42093ea22ab67ec27c5109646cf90de21ac83209920286c4a191a549452"
+        }
+      },
+      {
+        "path": "examples/hia_bootstrap/resource_module_object_v2.hepta",
+        "pin": {
+          "bytes": 400506,
+          "git_blob": "20fc26568e7a0a9a05de44e5dad2d2ae6b8f5f2c",
+          "mode": "100644",
+          "path": "examples/hia_bootstrap/resource_module_object_v2.hepta",
+          "sha256": "798be25ce50f05d0f3da0d8f43f409818e69cfd8edbd93f2e3ea6c7f4d749c78"
+        }
+      },
+      {
+        "path": "examples/hia_bootstrap/resource_module_frontend_v2.hepta",
+        "pin": {
+          "bytes": 200157,
+          "git_blob": "8da2fc57b7f69f9f2bb74b93f5b6c9fd2b148ccd",
+          "mode": "100644",
+          "path": "examples/hia_bootstrap/resource_module_frontend_v2.hepta",
+          "sha256": "7a6320be2e074e71ab3041cddcdcf2bd464e160ce119064e967dfac74d24ef76"
+        }
+      },
+      {
+        "path": "examples/hia_bootstrap/resource_module_linker_v2.hepta",
+        "pin": {
+          "bytes": 129646,
+          "git_blob": "51f01bb4aef5f5c303e254c74ac9c4f8067c1ad6",
+          "mode": "100644",
+          "path": "examples/hia_bootstrap/resource_module_linker_v2.hepta",
+          "sha256": "15d9388536e07be8ace629702f6057559b9699c75685e1e59b64c9589a2b3c0a"
+        }
+      },
+      {
+        "path": "hepta/hia_program.py",
+        "pin": {
+          "bytes": 46366,
+          "git_blob": "9c8005d31fd651a73da9a1e2d3eda63752efdbb2",
+          "mode": "100644",
+          "path": "hepta/hia_program.py",
+          "sha256": "0def9c55955ed61ece92eaad9ef6f244e812c7b92f3e877227db7173f8045288"
+        }
+      },
+      {
+        "path": "hepta/hia_program_tools.py",
+        "pin": {
+          "bytes": 23278,
+          "git_blob": "d4692ed9b46b593fa8180c6266717781b488cde5",
+          "mode": "100644",
+          "path": "hepta/hia_program_tools.py",
+          "sha256": "2dbfacb494aad4db4d7da1361bc55e0bc1d45d4122cd9c644e5c63e69d479ca7"
+        }
+      },
+      {
+        "path": "hepta/hia_agent_assembly.py",
+        "pin": {
+          "bytes": 16324,
+          "git_blob": "dbfc9de62df7274b4404ff57a7da277f43d54fc8",
+          "mode": "100644",
+          "path": "hepta/hia_agent_assembly.py",
+          "sha256": "dd520599f670e51fa734510eb238124fda60b48a0129e0b4ae11f12f7b659cc6"
+        }
+      },
+      {
+        "path": "hepta/hia_native_helpers.py",
+        "pin": {
+          "bytes": 62934,
+          "git_blob": "35a98b28528fee027339ef63d7d752e42edc16e0",
+          "mode": "100644",
+          "path": "hepta/hia_native_helpers.py",
+          "sha256": "c7112386b20bc372bdff9cdaa980a2bf360632d9b75132e224b559cebe29bf85"
+        }
+      },
+      {
+        "path": "tools/run_hia_compiler_owned_source_worker.py",
+        "pin": {
+          "bytes": 541,
+          "git_blob": "38a83dc5ce4c17919b2da56bfdd721501b797965",
+          "mode": "100644",
+          "path": "tools/run_hia_compiler_owned_source_worker.py",
+          "sha256": "bc07d6675c2a7937d89fb89ca7c42c786e8a0eb7edc8346ff6a4cc5ef01a1876"
+        }
+      }
+    ],
+    "support": {
+      "pin": {
+        "bytes": 252567,
+        "sha256": "06075fd1015854b4ed79e6f36089d6cf4ae1750584262fbc2ef7c84935035f02",
+        "git_blob": "5f8b147f76d966a30e68213c7c3248d891ea814f"
+      },
+      "before_count": 1202,
+      "after_count": 1206,
+      "updated_paths": [
+        ".github/workflows/hia-core.yml",
+        ".github/workflows/hia-formal.yml",
+        "docs/HIA_AGENT_MACRO_POLICY.md",
+        "hepta/cli.py",
+        "hepta/hia_agent_macro_policy.py",
+        "hepta/hia_cli_native.py",
+        "hepta/hia_core_api.py",
+        "hepta/hia_routes.py",
+        "hepta/hia_safe_core.py",
+        "tests/test_hia_agent_macro_policy.py",
+        "tests/test_hia_cli_native.py",
+        "tools/hia_selfhost_contract.py"
+      ],
+      "added_paths": [
+        "tests/test_hia_build_profiles.py",
+        "tests/test_hia_macro_campaign.py",
+        "tests/test_hia_macro_strong_control.py",
+        "tools/qualify_hia_macro_campaign.py"
+      ],
+      "removed_paths": [],
+      "all_1206_sha_join_actual_full_map": true,
+      "only_source_identity_files_changed": true
+    },
+    "full_source_admission": "Unchanged current_sources() first validates the actual generated contract, then adds SUPPORT itself. New full authority therefore has1207 entries; no old count or manifest is reused. admit_cold_build requires all11 checks and a same-current-source fresh B3.",
+    "four_owner_binding": {
+      "method": {
+        "bytes": 68943,
+        "sha256": "eac04f8792b9ca14403c974448b31c396ac0dfe53b5b4078041fd6658978e9eb",
+        "git_blob": "4c07e8b03db67ee60fb101c991eeac9234a86da2"
+      },
+      "functions": [
+        "four_owner_options",
+        "read_owner_bundles",
+        "read_compilation"
+      ],
+      "scope": "Existing workflow uses only these original helper interfaces with the actual new current_sources; it does not call the old method's fixed-source compiler/owned phases. Each build and final readback compare the complete dynamic new sources, original role/source/compiler/full receipts and cold hash."
+    },
+    "identities": "installation_manifest hashes actual current package/discovery/backend files. The workflow freshly observes selected worker/backend/catalog identities; it does not retain1f8 worker/backend or old B3 identities. Compiler/source fixture and33 critical interfaces are exact unchanged, while broader main/SafeCore changes remain subject to this new paired run.",
+    "permitted_workflow_delta": {
+      "old_literal": "HEPTA_SOURCE_SHA: '1f8f4cc5d6eff42dd951c3b09eee404b0c23f13b'",
+      "new_literal": "HEPTA_SOURCE_SHA: 'b6020051d146601d8ba2a270f9d0f76c0331ec47'",
+      "unique_literal_count": 1,
+      "expected_complete_after": {
+        "bytes": 44220,
+        "sha256": "85e95f3bfc88535c37dddd415fb12d27461ddf64cdf28d65d40fe0eaa3d79989",
+        "git_blob": "5df3ef98c8accb724933ac237d3eee63cafe30fc"
+      },
+      "not_created_by_reviewer": true
+    },
+    "no_transfer": [
+      "No inherited1f8 cold/Source/Native/MCP qualification.",
+      "No reuse of old B3/owner images without current-source gate.",
+      "No promised45-minute completion or performance gain.",
+      "The actual latest-pair workflow must equal the reviewed new harness workflow plus this one literal; broader changes require fresh review."
+    ]
+  },
+  "conclusion": "No confirmed static blocker in the submitted3-path/5-hunk fix. It uses the existing bounded path contract and preserves complete bytes, configured authority, request/replay semantics and old qualification boundaries. A same-candidate one-literal b602 rebind is statically justified by exact source and generated-authority joins; its future result is not pre-approved or claimed."
+}

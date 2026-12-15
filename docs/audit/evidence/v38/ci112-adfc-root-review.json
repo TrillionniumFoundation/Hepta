@@ -1,0 +1,1182 @@
+{
+  "schema": "hia.audit.ci112-adfc-rust-root-log-review.v2",
+  "status": "SUCCESS_WITH_EXPLICIT_LOG_ONLY_SCOPE",
+  "source": {
+    "repo": "TrillionniumFoundation/hepta-runtime",
+    "commit": "adfc83befbde4598ca7b1fef492f8ac7b7470304",
+    "tree": "9895cfc49d0b51fce0074393d2d9f558279bb24e"
+  },
+  "run": 49478581509,
+  "job": 152316144819,
+  "original": {
+    "bytes": 1367549,
+    "sha256": "13d7b2440315b7587af31623a81ad99ee61388581a6634f2564d73dd9883607f",
+    "git_blob": "821fd3c0abeeedd4f3d50b6c60ceb556709301a6"
+  },
+  "reservation": {
+    "bytes": 7504,
+    "sha256": "c5ea1d940dd7bb3b57988ca72e8da4e102af5b06a6a17ca6ebf68aa037e59a8a",
+    "git_blob": "b5ec5add03a70d8a41476fdbecef3384d068cc14"
+  },
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1
+    },
+    {
+      "name": "Checkout exact source HEAD",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "Verify checked-out source identity",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3
+    },
+    {
+      "name": "Install pinned Rust toolchain",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4
+    },
+    {
+      "name": "Local qualification guard regressions",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5
+    },
+    {
+      "name": "Format",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6
+    },
+    {
+      "name": "Check all targets",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7
+    },
+    {
+      "name": "Check all targets without remote filesystem",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8
+    },
+    {
+      "name": "Clippy",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9
+    },
+    {
+      "name": "Clippy without remote filesystem",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 10
+    },
+    {
+      "name": "Install pinned nextest",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 11
+    },
+    {
+      "name": "Install integration test tools",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 12
+    },
+    {
+      "name": "Test in isolated processes",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 13
+    },
+    {
+      "name": "Descriptor-relative file safety",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 14
+    },
+    {
+      "name": "Frozen REA local mapping checks",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 15
+    },
+    {
+      "name": "REA qualification evidence regressions",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 16
+    },
+    {
+      "name": "Control-plane regression",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 17
+    },
+    {
+      "name": "X230 qualification evidence regressions",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 18
+    },
+    {
+      "name": "Unbounded ingress and collector regressions",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 19
+    },
+    {
+      "name": "Test without remote filesystem in isolated processes",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 20
+    },
+    {
+      "name": "Release build",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 21
+    },
+    {
+      "name": "Release JavaScript MCP cancellation and recovery",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 22
+    },
+    {
+      "name": "Retain JavaScript cancellation evidence",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 23
+    },
+    {
+      "name": "Release binary REA parser and Linux syscall-denial smoke",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 24
+    },
+    {
+      "name": "Independent Python ZIP writer to shipped Rust worker static checks",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 25
+    },
+    {
+      "name": "Retain independent static ZIP fixtures and result",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 26
+    },
+    {
+      "name": "Release MCP replies under stderr backpressure",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 27
+    },
+    {
+      "name": "Retain original stderr backpressure evidence",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 28
+    },
+    {
+      "name": "Post Checkout exact source HEAD",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 56
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 57
+    }
+  ],
+  "all_actual_steps_success": true,
+  "counts": {
+    "rust_pass_observations": 5713,
+    "rust_unique_binary_id": 2881,
+    "rust_summaries": [
+      {
+        "line": 4997,
+        "seconds": 301.443,
+        "run": 2879,
+        "passed": 2879,
+        "skipped": 46
+      },
+      {
+        "line": 8781,
+        "seconds": 295.036,
+        "run": 2834,
+        "passed": 2834,
+        "skipped": 34
+      }
+    ],
+    "python_groups": 34,
+    "python_test_observations": 952,
+    "python_results": [
+      {
+        "line": 254,
+        "count": 6,
+        "seconds": 0.002,
+        "result": "OK"
+      },
+      {
+        "line": 265,
+        "count": 6,
+        "seconds": 0.003,
+        "result": "OK"
+      },
+      {
+        "line": 276,
+        "count": 6,
+        "seconds": 0.003,
+        "result": "OK"
+      },
+      {
+        "line": 314,
+        "count": 33,
+        "seconds": 5.525,
+        "result": "OK"
+      },
+      {
+        "line": 334,
+        "count": 15,
+        "seconds": 0.636,
+        "result": "OK"
+      },
+      {
+        "line": 5007,
+        "count": 9,
+        "seconds": 0.732,
+        "result": "OK"
+      },
+      {
+        "line": 5050,
+        "count": 29,
+        "seconds": 0.139,
+        "result": "OK"
+      },
+      {
+        "line": 5426,
+        "count": 362,
+        "seconds": 8.801,
+        "result": "OK"
+      },
+      {
+        "line": 5483,
+        "count": 29,
+        "seconds": 33.017,
+        "result": "OK"
+      },
+      {
+        "line": 5488,
+        "count": 10,
+        "seconds": 1.58,
+        "result": "OK"
+      },
+      {
+        "line": 5517,
+        "count": 24,
+        "seconds": 0.237,
+        "result": "OK"
+      },
+      {
+        "line": 5537,
+        "count": 15,
+        "seconds": 0.157,
+        "result": "OK"
+      },
+      {
+        "line": 5556,
+        "count": 14,
+        "seconds": 1.677,
+        "result": "OK"
+      },
+      {
+        "line": 5576,
+        "count": 15,
+        "seconds": 0.093,
+        "result": "OK"
+      },
+      {
+        "line": 5589,
+        "count": 8,
+        "seconds": 0.037,
+        "result": "OK"
+      },
+      {
+        "line": 5612,
+        "count": 18,
+        "seconds": 0.049,
+        "result": "OK"
+      },
+      {
+        "line": 5617,
+        "count": 19,
+        "seconds": 0.977,
+        "result": "OK"
+      },
+      {
+        "line": 5653,
+        "count": 31,
+        "seconds": 10.233,
+        "result": "OK"
+      },
+      {
+        "line": 5658,
+        "count": 29,
+        "seconds": 18.181,
+        "result": "OK"
+      },
+      {
+        "line": 5663,
+        "count": 21,
+        "seconds": 3.207,
+        "result": "OK"
+      },
+      {
+        "line": 5685,
+        "count": 17,
+        "seconds": 8.707,
+        "result": "OK"
+      },
+      {
+        "line": 5690,
+        "count": 22,
+        "seconds": 0.274,
+        "result": "OK"
+      },
+      {
+        "line": 5695,
+        "count": 15,
+        "seconds": 0.151,
+        "result": "OK"
+      },
+      {
+        "line": 5700,
+        "count": 33,
+        "seconds": 0.08,
+        "result": "OK"
+      },
+      {
+        "line": 5771,
+        "count": 57,
+        "seconds": 4.197,
+        "result": "OK"
+      },
+      {
+        "line": 5782,
+        "count": 6,
+        "seconds": 0.012,
+        "result": "OK"
+      },
+      {
+        "line": 5822,
+        "count": 35,
+        "seconds": 0.855,
+        "result": "OK"
+      },
+      {
+        "line": 5841,
+        "count": 19,
+        "seconds": 1.379,
+        "result": "OK"
+      },
+      {
+        "line": 5862,
+        "count": 16,
+        "seconds": 9.467,
+        "result": "OK"
+      },
+      {
+        "line": 5867,
+        "count": 4,
+        "seconds": 2.182,
+        "result": "OK"
+      },
+      {
+        "line": 5872,
+        "count": 17,
+        "seconds": 3.067,
+        "result": "OK (skipped=1)"
+      },
+      {
+        "line": 5877,
+        "count": 5,
+        "seconds": 0.038,
+        "result": "OK"
+      },
+      {
+        "line": 5882,
+        "count": 2,
+        "seconds": 0.005,
+        "result": "OK"
+      },
+      {
+        "line": 5887,
+        "count": 5,
+        "seconds": 0.521,
+        "result": "OK"
+      }
+    ],
+    "python_printed": 742,
+    "python_printed_ok": 742,
+    "python_printed_skip": 0,
+    "python_unique_printed": 742
+  },
+  "python_accounting": {
+    "observed": 952,
+    "passed": 951,
+    "skipped": 1,
+    "explicit_printed_passing_ids": 742,
+    "dot_observations": 210,
+    "dot_skips": 1,
+    "normalized_named_unique": 713,
+    "explicit_named_duplicate_cases": 29,
+    "known_alias_command_lines": [
+      5012,
+      5056
+    ],
+    "total_unique_tests": "UNKNOWN_DOT_ONLY_GROUPS",
+    "skip_group": {
+      "group": 31,
+      "module": "tests/search_worker_tests.py",
+      "command_line": 5830,
+      "ran_line": 5872,
+      "observations": 17,
+      "passed": 16,
+      "skipped": 1,
+      "skip_method_and_reason": "NOT_PRINTED"
+    },
+    "duplicate_named_ids": [
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_authenticated_catalog_requires_both_independent_profiles",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_authenticated_catalog_requires_both_independent_profiles",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_authenticated_catalog_requires_both_independent_profiles"
+        ],
+        "lines": [
+          5019,
+          5126
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_auxiliary_cli_is_separate_from_published_tool_count_and_detects_drift",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_auxiliary_cli_is_separate_from_published_tool_count_and_detects_drift",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_auxiliary_cli_is_separate_from_published_tool_count_and_detects_drift"
+        ],
+        "lines": [
+          5020,
+          5127
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_catalog_compaction_preserves_string_and_number_tokens",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_catalog_compaction_preserves_string_and_number_tokens",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_catalog_compaction_preserves_string_and_number_tokens"
+        ],
+        "lines": [
+          5021,
+          5128
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_discovery_cannot_be_used_as_provider_qualification",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_discovery_cannot_be_used_as_provider_qualification",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_discovery_cannot_be_used_as_provider_qualification"
+        ],
+        "lines": [
+          5022,
+          5129
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_duplicate_json_members_are_not_silently_overwritten",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_duplicate_json_members_are_not_silently_overwritten",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_duplicate_json_members_are_not_silently_overwritten"
+        ],
+        "lines": [
+          5023,
+          5130
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_handwritten_pass_is_refused_in_interfaces_auxiliary_and_gate_declarations",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_handwritten_pass_is_refused_in_interfaces_auxiliary_and_gate_declarations",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_handwritten_pass_is_refused_in_interfaces_auxiliary_and_gate_declarations"
+        ],
+        "lines": [
+          5024,
+          5131
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_having_no_external_dependencies_does_not_close_code_or_differential_blockers",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_having_no_external_dependencies_does_not_close_code_or_differential_blockers",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_having_no_external_dependencies_does_not_close_code_or_differential_blockers"
+        ],
+        "lines": [
+          5025,
+          5132
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_malformed_catalog_is_not_hashed_as_valid",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_malformed_catalog_is_not_hashed_as_valid",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_malformed_catalog_is_not_hashed_as_valid"
+        ],
+        "lines": [
+          5026,
+          5133
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_mapping_cannot_declare_a_passed_qualification",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_mapping_cannot_declare_a_passed_qualification",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_mapping_cannot_declare_a_passed_qualification"
+        ],
+        "lines": [
+          5027,
+          5134
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_mapping_cannot_invent_an_upstream_tool_or_native_handler",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_mapping_cannot_invent_an_upstream_tool_or_native_handler",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_mapping_cannot_invent_an_upstream_tool_or_native_handler"
+        ],
+        "lines": [
+          5028,
+          5135
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_mapping_cannot_rename_partial_to_equivalent",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_mapping_cannot_rename_partial_to_equivalent",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_mapping_cannot_rename_partial_to_equivalent"
+        ],
+        "lines": [
+          5029,
+          5136
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_nonfinite_constants_are_refused",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_nonfinite_constants_are_refused",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_nonfinite_constants_are_refused"
+        ],
+        "lines": [
+          5030,
+          5137
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_binds_immutable_snapshot_beyond_name_digest",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_offline_check_binds_immutable_snapshot_beyond_name_digest",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_binds_immutable_snapshot_beyond_name_digest"
+        ],
+        "lines": [
+          5031,
+          5138
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_binds_observation_and_probe_bytes",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_offline_check_binds_observation_and_probe_bytes",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_binds_observation_and_probe_bytes"
+        ],
+        "lines": [
+          5032,
+          5139
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_cannot_hide_cli_coverage_by_emptying_auxiliary_map",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_offline_check_cannot_hide_cli_coverage_by_emptying_auxiliary_map",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_cannot_hide_cli_coverage_by_emptying_auxiliary_map"
+        ],
+        "lines": [
+          5033,
+          5140
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_detects_stale_source_bytes_and_unmapped_handlers",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_offline_check_detects_stale_source_bytes_and_unmapped_handlers",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_detects_stale_source_bytes_and_unmapped_handlers"
+        ],
+        "lines": [
+          5034,
+          5141
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_needs_no_cache_network_process_or_current_git_head",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_offline_check_needs_no_cache_network_process_or_current_git_head",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_needs_no_cache_network_process_or_current_git_head"
+        ],
+        "lines": [
+          5035,
+          5142
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_rejects_count_name_order_and_index_drift",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_offline_check_rejects_count_name_order_and_index_drift",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_rejects_count_name_order_and_index_drift"
+        ],
+        "lines": [
+          5036,
+          5143
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_rejects_row_and_summary_fake_qualification",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_offline_check_rejects_row_and_summary_fake_qualification",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_rejects_row_and_summary_fake_qualification"
+        ],
+        "lines": [
+          5037,
+          5144
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_reprojects_mapping_even_if_mapping_digest_is_updated",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_offline_check_reprojects_mapping_even_if_mapping_digest_is_updated",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_reprojects_mapping_even_if_mapping_digest_is_updated"
+        ],
+        "lines": [
+          5038,
+          5145
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_retains_strict_parity_gate_and_rejects_cache_argument",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_offline_check_retains_strict_parity_gate_and_rejects_cache_argument",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_offline_check_retains_strict_parity_gate_and_rejects_cache_argument"
+        ],
+        "lines": [
+          5039,
+          5146
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_operation_candidate_is_not_a_qualification_without_receipts",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_operation_candidate_is_not_a_qualification_without_receipts",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_operation_candidate_is_not_a_qualification_without_receipts"
+        ],
+        "lines": [
+          5040,
+          5147
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_optional_empty_index_preserves_inventory_and_fake_pass_is_rejected",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_optional_empty_index_preserves_inventory_and_fake_pass_is_rejected",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_optional_empty_index_preserves_inventory_and_fake_pass_is_rejected"
+        ],
+        "lines": [
+          5041,
+          5148
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_raw_pin_update_cannot_hide_wrong_catalog_semantic_digest",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_raw_pin_update_cannot_hide_wrong_catalog_semantic_digest",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_raw_pin_update_cannot_hide_wrong_catalog_semantic_digest"
+        ],
+        "lines": [
+          5042,
+          5149
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_reference_byte_tamper_is_refused_before_classification",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_reference_byte_tamper_is_refused_before_classification",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_reference_byte_tamper_is_refused_before_classification"
+        ],
+        "lines": [
+          5043,
+          5150
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_relative_paths_and_symlink_escapes_are_refused",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_relative_paths_and_symlink_escapes_are_refused",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_relative_paths_and_symlink_escapes_are_refused"
+        ],
+        "lines": [
+          5044,
+          5151
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_restore_rejects_duplicate_zip_members_without_network",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_restore_rejects_duplicate_zip_members_without_network",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_restore_rejects_duplicate_zip_members_without_network"
+        ],
+        "lines": [
+          5045,
+          5152
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_runtime_inventory_detects_added_and_deleted_native_handlers",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_runtime_inventory_detects_added_and_deleted_native_handlers",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_runtime_inventory_detects_added_and_deleted_native_handlers"
+        ],
+        "lines": [
+          5046,
+          5153
+        ]
+      },
+      {
+        "id": "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_unknown_mapping_gate_is_refused",
+        "raw_ids": [
+          "__main__.LedgerIntegrityTests.test_unknown_mapping_gate_is_refused",
+          "rea_compatibility_ledger_tests.LedgerIntegrityTests.test_unknown_mapping_gate_is_refused"
+        ],
+        "lines": [
+          5047,
+          5154
+        ]
+      }
+    ],
+    "note": "742 distinct literal verbose IDs contain29 duplicate LedgerIntegrity methods under __main__ and module prefixes; canonical named distinct=713.210 dot observations contain209 pass and1skip. Separate browser22 dot group cannot be individually joined;952 is observations,notunique."
+  },
+  "catalog_controls": [
+    {
+      "line": 317,
+      "name": "test_build_contract_selection_is_closed_and_does_not_read_an_arbitrary_path",
+      "id": "__main__.BuildContractProfileTests.test_build_contract_selection_is_closed_and_does_not_read_an_arbitrary_path",
+      "result": "ok"
+    },
+    {
+      "line": 318,
+      "name": "test_c703_is_an_explicit_exact_catalog_not_a_union_or_default_replacement",
+      "id": "__main__.BuildContractProfileTests.test_c703_is_an_explicit_exact_catalog_not_a_union_or_default_replacement",
+      "result": "ok"
+    },
+    {
+      "line": 319,
+      "name": "test_default_profile_preserves_the_reviewed_leaf_and_arm_result_contracts",
+      "id": "__main__.BuildContractProfileTests.test_default_profile_preserves_the_reviewed_leaf_and_arm_result_contracts",
+      "result": "ok"
+    },
+    {
+      "line": 320,
+      "name": "test_other_build_contract_cannot_pass_actual_registration_comparison",
+      "id": "__main__.BuildContractProfileTests.test_other_build_contract_cannot_pass_actual_registration_comparison",
+      "result": "ok"
+    },
+    {
+      "line": 321,
+      "name": "test_contract_count_requires_integer_type",
+      "id": "__main__.ContractIndexTests.test_contract_count_requires_integer_type",
+      "result": "ok"
+    },
+    {
+      "line": 322,
+      "name": "test_independent_equal_typed_index_remains_valid",
+      "id": "__main__.ContractIndexTests.test_independent_equal_typed_index_remains_valid",
+      "result": "ok"
+    },
+    {
+      "line": 323,
+      "name": "test_independent_index_boolean_number_aliases_are_rejected",
+      "id": "__main__.ContractIndexTests.test_independent_index_boolean_number_aliases_are_rejected",
+      "result": "ok"
+    },
+    {
+      "line": 324,
+      "name": "test_all_operation_hints_require_the_original_boolean_type",
+      "id": "__main__.HiaCatalogTests.test_all_operation_hints_require_the_original_boolean_type",
+      "result": "ok"
+    },
+    {
+      "line": 325,
+      "name": "test_complete_catalog_without_cursor_preserves_supported_capture_shapes",
+      "id": "__main__.HiaCatalogTests.test_complete_catalog_without_cursor_preserves_supported_capture_shapes",
+      "result": "ok"
+    },
+    {
+      "line": 326,
+      "name": "test_complete_registered_catalog_and_frozen_contract_still_match",
+      "id": "__main__.HiaCatalogTests.test_complete_registered_catalog_and_frozen_contract_still_match",
+      "result": "ok"
+    },
+    {
+      "line": 327,
+      "name": "test_malformed_definitions_and_annotations_fail_as_contract_errors",
+      "id": "__main__.HiaCatalogTests.test_malformed_definitions_and_annotations_fail_as_contract_errors",
+      "result": "ok"
+    },
+    {
+      "line": 328,
+      "name": "test_missing_duplicate_or_additional_hia_routes_are_rejected",
+      "id": "__main__.HiaCatalogTests.test_missing_duplicate_or_additional_hia_routes_are_rejected",
+      "result": "ok"
+    },
+    {
+      "line": 329,
+      "name": "test_nested_schema_number_cannot_be_replaced_with_boolean",
+      "id": "__main__.HiaCatalogTests.test_nested_schema_number_cannot_be_replaced_with_boolean",
+      "result": "ok"
+    },
+    {
+      "line": 330,
+      "name": "test_nonterminal_catalog_page_is_not_a_complete_registration",
+      "id": "__main__.HiaCatalogTests.test_nonterminal_catalog_page_is_not_a_complete_registration",
+      "result": "ok"
+    },
+    {
+      "line": 331,
+      "name": "test_schema_boolean_cannot_be_replaced_with_equal_python_integer",
+      "id": "__main__.HiaCatalogTests.test_schema_boolean_cannot_be_replaced_with_equal_python_integer",
+      "result": "ok"
+    }
+  ],
+  "ledger_controls": [
+    {
+      "line": 5019,
+      "name": "test_authenticated_catalog_requires_both_independent_profiles",
+      "id": "__main__.LedgerIntegrityTests.test_authenticated_catalog_requires_both_independent_profiles",
+      "result": "ok"
+    },
+    {
+      "line": 5020,
+      "name": "test_auxiliary_cli_is_separate_from_published_tool_count_and_detects_drift",
+      "id": "__main__.LedgerIntegrityTests.test_auxiliary_cli_is_separate_from_published_tool_count_and_detects_drift",
+      "result": "ok"
+    },
+    {
+      "line": 5021,
+      "name": "test_catalog_compaction_preserves_string_and_number_tokens",
+      "id": "__main__.LedgerIntegrityTests.test_catalog_compaction_preserves_string_and_number_tokens",
+      "result": "ok"
+    },
+    {
+      "line": 5022,
+      "name": "test_discovery_cannot_be_used_as_provider_qualification",
+      "id": "__main__.LedgerIntegrityTests.test_discovery_cannot_be_used_as_provider_qualification",
+      "result": "ok"
+    },
+    {
+      "line": 5023,
+      "name": "test_duplicate_json_members_are_not_silently_overwritten",
+      "id": "__main__.LedgerIntegrityTests.test_duplicate_json_members_are_not_silently_overwritten",
+      "result": "ok"
+    },
+    {
+      "line": 5024,
+      "name": "test_handwritten_pass_is_refused_in_interfaces_auxiliary_and_gate_declarations",
+      "id": "__main__.LedgerIntegrityTests.test_handwritten_pass_is_refused_in_interfaces_auxiliary_and_gate_declarations",
+      "result": "ok"
+    },
+    {
+      "line": 5025,
+      "name": "test_having_no_external_dependencies_does_not_close_code_or_differential_blockers",
+      "id": "__main__.LedgerIntegrityTests.test_having_no_external_dependencies_does_not_close_code_or_differential_blockers",
+      "result": "ok"
+    },
+    {
+      "line": 5026,
+      "name": "test_malformed_catalog_is_not_hashed_as_valid",
+      "id": "__main__.LedgerIntegrityTests.test_malformed_catalog_is_not_hashed_as_valid",
+      "result": "ok"
+    },
+    {
+      "line": 5027,
+      "name": "test_mapping_cannot_declare_a_passed_qualification",
+      "id": "__main__.LedgerIntegrityTests.test_mapping_cannot_declare_a_passed_qualification",
+      "result": "ok"
+    },
+    {
+      "line": 5028,
+      "name": "test_mapping_cannot_invent_an_upstream_tool_or_native_handler",
+      "id": "__main__.LedgerIntegrityTests.test_mapping_cannot_invent_an_upstream_tool_or_native_handler",
+      "result": "ok"
+    },
+    {
+      "line": 5029,
+      "name": "test_mapping_cannot_rename_partial_to_equivalent",
+      "id": "__main__.LedgerIntegrityTests.test_mapping_cannot_rename_partial_to_equivalent",
+      "result": "ok"
+    },
+    {
+      "line": 5030,
+      "name": "test_nonfinite_constants_are_refused",
+      "id": "__main__.LedgerIntegrityTests.test_nonfinite_constants_are_refused",
+      "result": "ok"
+    },
+    {
+      "line": 5031,
+      "name": "test_offline_check_binds_immutable_snapshot_beyond_name_digest",
+      "id": "__main__.LedgerIntegrityTests.test_offline_check_binds_immutable_snapshot_beyond_name_digest",
+      "result": "ok"
+    },
+    {
+      "line": 5032,
+      "name": "test_offline_check_binds_observation_and_probe_bytes",
+      "id": "__main__.LedgerIntegrityTests.test_offline_check_binds_observation_and_probe_bytes",
+      "result": "ok"
+    },
+    {
+      "line": 5033,
+      "name": "test_offline_check_cannot_hide_cli_coverage_by_emptying_auxiliary_map",
+      "id": "__main__.LedgerIntegrityTests.test_offline_check_cannot_hide_cli_coverage_by_emptying_auxiliary_map",
+      "result": "ok"
+    },
+    {
+      "line": 5034,
+      "name": "test_offline_check_detects_stale_source_bytes_and_unmapped_handlers",
+      "id": "__main__.LedgerIntegrityTests.test_offline_check_detects_stale_source_bytes_and_unmapped_handlers",
+      "result": "ok"
+    },
+    {
+      "line": 5035,
+      "name": "test_offline_check_needs_no_cache_network_process_or_current_git_head",
+      "id": "__main__.LedgerIntegrityTests.test_offline_check_needs_no_cache_network_process_or_current_git_head",
+      "result": "ok"
+    },
+    {
+      "line": 5036,
+      "name": "test_offline_check_rejects_count_name_order_and_index_drift",
+      "id": "__main__.LedgerIntegrityTests.test_offline_check_rejects_count_name_order_and_index_drift",
+      "result": "ok"
+    },
+    {
+      "line": 5037,
+      "name": "test_offline_check_rejects_row_and_summary_fake_qualification",
+      "id": "__main__.LedgerIntegrityTests.test_offline_check_rejects_row_and_summary_fake_qualification",
+      "result": "ok"
+    },
+    {
+      "line": 5038,
+      "name": "test_offline_check_reprojects_mapping_even_if_mapping_digest_is_updated",
+      "id": "__main__.LedgerIntegrityTests.test_offline_check_reprojects_mapping_even_if_mapping_digest_is_updated",
+      "result": "ok"
+    },
+    {
+      "line": 5039,
+      "name": "test_offline_check_retains_strict_parity_gate_and_rejects_cache_argument",
+      "id": "__main__.LedgerIntegrityTests.test_offline_check_retains_strict_parity_gate_and_rejects_cache_argument",
+      "result": "ok"
+    },
+    {
+      "line": 5040,
+      "name": "test_operation_candidate_is_not_a_qualification_without_receipts",
+      "id": "__main__.LedgerIntegrityTests.test_operation_candidate_is_not_a_qualification_without_receipts",
+      "result": "ok"
+    },
+    {
+      "line": 5041,
+      "name": "test_optional_empty_index_preserves_inventory_and_fake_pass_is_rejected",
+      "id": "__main__.LedgerIntegrityTests.test_optional_empty_index_preserves_inventory_and_fake_pass_is_rejected",
+      "result": "ok"
+    },
+    {
+      "line": 5042,
+      "name": "test_raw_pin_update_cannot_hide_wrong_catalog_semantic_digest",
+      "id": "__main__.LedgerIntegrityTests.test_raw_pin_update_cannot_hide_wrong_catalog_semantic_digest",
+      "result": "ok"
+    },
+    {
+      "line": 5043,
+      "name": "test_reference_byte_tamper_is_refused_before_classification",
+      "id": "__main__.LedgerIntegrityTests.test_reference_byte_tamper_is_refused_before_classification",
+      "result": "ok"
+    },
+    {
+      "line": 5044,
+      "name": "test_relative_paths_and_symlink_escapes_are_refused",
+      "id": "__main__.LedgerIntegrityTests.test_relative_paths_and_symlink_escapes_are_refused",
+      "result": "ok"
+    },
+    {
+      "line": 5045,
+      "name": "test_restore_rejects_duplicate_zip_members_without_network",
+      "id": "__main__.LedgerIntegrityTests.test_restore_rejects_duplicate_zip_members_without_network",
+      "result": "ok"
+    },
+    {
+      "line": 5046,
+      "name": "test_runtime_inventory_detects_added_and_deleted_native_handlers",
+      "id": "__main__.LedgerIntegrityTests.test_runtime_inventory_detects_added_and_deleted_native_handlers",
+      "result": "ok"
+    },
+    {
+      "line": 5047,
+      "name": "test_unknown_mapping_gate_is_refused",
+      "id": "__main__.LedgerIntegrityTests.test_unknown_mapping_gate_is_refused",
+      "result": "ok"
+    }
+  ],
+  "official_REA_mapping": {
+    "by_family": {
+      "adb": {
+        "qualified_tools": 0,
+        "upstream_tools": 24
+      },
+      "android": {
+        "qualified_tools": 0,
+        "upstream_tools": 5
+      },
+      "apktool": {
+        "qualified_tools": 0,
+        "upstream_tools": 2
+      },
+      "application": {
+        "qualified_tools": 0,
+        "upstream_tools": 18
+      },
+      "artifact": {
+        "qualified_tools": 0,
+        "upstream_tools": 23
+      },
+      "browser": {
+        "qualified_tools": 0,
+        "upstream_tools": 12
+      },
+      "direct": {
+        "qualified_tools": 0,
+        "upstream_tools": 41
+      },
+      "electron": {
+        "qualified_tools": 0,
+        "upstream_tools": 6
+      },
+      "enhanced": {
+        "qualified_tools": 0,
+        "upstream_tools": 15
+      },
+      "firmware": {
+        "qualified_tools": 0,
+        "upstream_tools": 2
+      },
+      "flutter": {
+        "qualified_tools": 0,
+        "upstream_tools": 2
+      },
+      "frida": {
+        "qualified_tools": 0,
+        "upstream_tools": 9
+      },
+      "javascript-runtime": {
+        "qualified_tools": 0,
+        "upstream_tools": 2
+      },
+      "jeb": {
+        "qualified_tools": 0,
+        "upstream_tools": 4
+      },
+      "managed": {
+        "qualified_tools": 0,
+        "upstream_tools": 7
+      },
+      "native": {
+        "qualified_tools": 0,
+        "upstream_tools": 32
+      },
+      "pcap": {
+        "qualified_tools": 0,
+        "upstream_tools": 2
+      },
+      "session": {
+        "qualified_tools": 0,
+        "upstream_tools": 23
+      }
+    },
+    "families": 18,
+    "implementation_counts": {
+      "absent": 187,
+      "partial_operation": 23,
+      "related_facility": 19
+    },
+    "mapping_check": "PASS",
+    "native_interfaces": 37,
+    "open_tools": 229,
+    "parity_gate": "OPEN",
+    "published_tools": 229,
+    "qualified_tools": 0,
+    "raw_reference_authenticity": "NOT_REVERIFIED"
+  },
+  "REA_scope": "Mapping PASS preserves229 OPEN,0qualified and raw NOT_REVERIFIED; no whole-provider qualification.",
+  "retained_artifacts": [
+    {
+      "name": "rea-js-cancellation-runtime-head-ci-adfc83befbde4598ca7b1fef492f8ac7b7470304-1",
+      "bytes": 12350,
+      "id": 16857648441,
+      "sha256": "dc6a34b87d594dc740d69291946a80177963b6975f36126da12c97a7e4ba2048",
+      "body_read": false
+    },
+    {
+      "name": "rea-zip-preview-adfc83befbde4598ca7b1fef492f8ac7b7470304-1",
+      "bytes": 5376,
+      "id": 16857358698,
+      "sha256": "5ad0fbdc192333ec160d2803a77f7809425a45953264bb78eda06df0d193a67d",
+      "body_read": false
+    },
+    {
+      "name": "mcp-diagnostic-backpressure-runtime-head-ci-adfc83befbde4598ca7b1fef492f8ac7b7470304-1",
+      "bytes": 5386,
+      "id": 16858192112,
+      "sha256": "387405b862a40a0f15f0d8c6bbab6d54c4e23b434ff22e5e49545ffa0f550067",
+      "body_read": false
+    }
+  ],
+  "release_scope": "Actual release build and JS cancellation, static ZIP and stderr-backpressure steps passed. Artifact bodies were not downloaded/reviewed here; original stdout summaries retained in log.",
+  "rust_ids_pin": {
+    "bytes": 684549,
+    "sha256": "328d5b6dfd39912196ea9edd8dbfdef0516ceb8b72428f89b80fa29721df2014",
+    "git_blob": "f71c5ed849168f8912abe7197e03553097494a36"
+  },
+  "python_ids_pin": {
+    "bytes": 82655,
+    "sha256": "5a92bbbe2f4f9b82463f74d7e3fd2d1cd0e742e0f5771035e07419a27892afca",
+    "git_blob": "6085bb1c751a195f7cdae50e63388e0a192c6785"
+  },
+  "new_a4b8_qualification": false,
+  "no_original_log_retry": true,
+  "supersedes_review": {
+    "bytes": 23641,
+    "sha256": "c6e2a654656e50032611289c79e3acd85b1bd518967dde9930d7caf4c30c748d",
+    "git_blob": "a210eda844748ef0f340b6a37b6507e1e75f2e2b"
+  }
+}

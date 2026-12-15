@@ -1,0 +1,1049 @@
+{
+  "schema": "hia.audit.ci113-b602-formal-independent-log-review.v1",
+  "status": "SEALED_ORIGINAL_LOG_SCOPE_CONFIRMED",
+  "repository": "TrillionniumFoundation/Hepta",
+  "reviewer": "verifier_platform_audit",
+  "task_boundaries": {
+    "git_sealed_bodies_only": true,
+    "new_actions_original_requests": 0,
+    "artifact_downloads": 0,
+    "product_or_solver_executions": 0,
+    "ref_writes": 0,
+    "artifact_bodies_reviewed": 0
+  },
+  "evidence": {
+    "original": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "bytes": 77425,
+      "sha256": "15ca222c8b60fe4c87a67cf53192f176fec8925b5163a7807557c76d693dd016",
+      "git_blob": "9f9bb3cd3dd69b4101c7930e5938cb4c2841841e",
+      "read": "complete UTF-8 body, preserving initial BOM; independent size/SHA256/Git blob verified"
+    },
+    "reservation": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "bytes": 5349,
+      "sha256": "fd4476ea6f63935da3299dfc8022bc15d3aca309e1ee26e609dcaf05df1c9e53",
+      "git_blob": "399225218d3c7e9277ec3ba032186235ab045a5f",
+      "read": "complete original reservation including stored terminal metadata"
+    },
+    "parsing": {
+      "timestamp_prefix_removed_for_parsing_only": true,
+      "raw_log_unchanged": true,
+      "physical_lines": 674,
+      "log_end_has_final_newline": true,
+      "all_literal_verbose_test_lines_classified": true,
+      "all_Ran_summaries_joined_to_exact_rows": true,
+      "ordered_literal_ids_sha256": "6556a601e49386627210f030ba690e770a4e49f8e3b01fe7b73d483e70169b79",
+      "test_id_reconstruction": "Each literal ID is the exact class key + '.' + method string; each [method, original_log_line] has an observed literal ... ok. No names are shortened or normalized."
+    }
+  },
+  "identity": {
+    "commit": "b6020051d146601d8ba2a270f9d0f76c0331ec47",
+    "run_id": 49493382424,
+    "job_id": 152365254928,
+    "job_name": "formal",
+    "checkout_log_lines": [
+      103,
+      104,
+      121,
+      124
+    ],
+    "expected_head_lines": [
+      331,
+      610
+    ],
+    "conclusion_from_reservation": "success",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Run actions/setup-python@v5",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Install pinned verification prerequisites",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Replay every retained abstract model and its axiom dependencies",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Replay original actual-Core and initialization mutation gates",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Explicit v8 leaf projection with original-input counterexample replay",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7
+      },
+      {
+        "name": "Verify exact final machine bytes and fail-closed proof controls",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8
+      },
+      {
+        "name": "Independent supplied ARM64 scalar object semantics without execution",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9
+      },
+      {
+        "name": "Explicit Agent ARM64 proof through the actual bounded public CLI",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10
+      },
+      {
+        "name": "Bind fresh model checks to actual loaded executable bytes",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11
+      },
+      {
+        "name": "Retain exact-head positive and negative proof evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12
+      },
+      {
+        "name": "Post Run actions/setup-python@v5",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 23
+      },
+      {
+        "name": "Post Run actions/checkout@v4",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 24
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 25
+      }
+    ],
+    "current_other_gates": "Not inspected by this review."
+  },
+  "tests": {
+    "total_observations": 154,
+    "unique_literal_ids": 154,
+    "passed": 154,
+    "skipped": 0,
+    "failed": 0,
+    "errors": 0,
+    "duplicates": [],
+    "groups": [
+      {
+        "name": "V8LeafSmtTests",
+        "declared": 7,
+        "observed": 7,
+        "seconds": 0.516,
+        "terminal": "OK",
+        "summary_line": 373,
+        "terminal_line": 375,
+        "literal_ids_by_class": {
+          "tests.test_hia_v8_leaf_translation.V8LeafSmtTests": [
+            [
+              "test_boolean_and_unit_return_values_share_the_original_signature",
+              364
+            ],
+            [
+              "test_checked_operation_order_preserves_the_first_trap_code",
+              365
+            ],
+            [
+              "test_forged_scope_projection_and_nested_authority_are_rejected",
+              366
+            ],
+            [
+              "test_receipt_rebinds_raw_and_full_original_not_only_selected_canonical",
+              367
+            ],
+            [
+              "test_unsigned_compare_is_not_a_signed_compare_after_wrap_cast",
+              368
+            ],
+            [
+              "test_wrapping_cancellation_signed_and_unsigned",
+              369
+            ],
+            [
+              "test_wrong_scalar_rewrite_replays_the_original_v8",
+              370
+            ]
+          ]
+        }
+      },
+      {
+        "name": "exact final-machine bytes / proof controls (12 selectors)",
+        "declared": 114,
+        "observed": 114,
+        "seconds": 11.088,
+        "terminal": "OK",
+        "summary_line": 504,
+        "terminal_line": 506,
+        "literal_ids_by_class": {
+          "tests.test_hia_formal_inventory.FormalInventoryTests": [
+            [
+              "test_bad_archive_is_rejected_before_tar_and_existing_install_is_preserved",
+              388
+            ],
+            [
+              "test_current_models_have_unique_complete_qualified_theorems",
+              389
+            ],
+            [
+              "test_custom_import_placeholder_and_fake_diagnostic_are_not_admitted",
+              390
+            ],
+            [
+              "test_dirty_wrong_and_same_tree_merge_sources_cannot_claim_expected_head",
+              391
+            ],
+            [
+              "test_incomplete_duplicate_and_custom_axiom_reports_reject",
+              392
+            ],
+            [
+              "test_indented_theorem_is_included_and_nested_comment_cannot_hide_code",
+              393
+            ],
+            [
+              "test_new_or_missing_model_cannot_silently_escape_the_gate",
+              394
+            ]
+          ],
+          "tests.test_hia_safe_core.SafeCoreDecoderTests": [
+            [
+              "test_unsupported_opcode_and_branch_into_an_immediate_are_rejected",
+              395
+            ]
+          ],
+          "tests.test_hia_safe_core.SafeCoreTests": [
+            [
+              "test_abort_symbol_version_cannot_be_rebound",
+              396
+            ],
+            [
+              "test_all_input_obligations_and_exact_final_bytes_are_bound",
+              397
+            ],
+            [
+              "test_all_unsigned_conditions_are_checked_on_actual_final_images",
+              398
+            ],
+            [
+              "test_borrowed_guarded_update_preserves_all_other_bytes_and_abi_rejections",
+              399
+            ],
+            [
+              "test_checked_add_and_sub_are_proved_at_every_admitted_integer_width",
+              400
+            ],
+            [
+              "test_faulty_add_producer_cannot_revalidate_its_own_wrong_machine_code",
+              401
+            ],
+            [
+              "test_faulty_callee_saved_register_clobber_is_detected",
+              402
+            ],
+            [
+              "test_faulty_equal_extent_guard_produces_a_real_memory_bound_counterexample",
+              403
+            ],
+            [
+              "test_faulty_wide_foreign_store_is_not_a_byte_store",
+              404
+            ],
+            [
+              "test_final_instruction_byte_change_cannot_reuse_source_or_a_receipt",
+              405
+            ],
+            [
+              "test_final_relocation_target_must_match_exact_symbol_and_plt",
+              406
+            ],
+            [
+              "test_gnu_hash_bloom_bucket_and_chain_must_resolve_the_export",
+              407
+            ],
+            [
+              "test_load_alignment_and_permissions_cannot_be_promoted",
+              408
+            ],
+            [
+              "test_loader_metadata_cannot_be_read_from_an_unloaded_benign_copy",
+              409
+            ],
+            [
+              "test_loader_metadata_cannot_disable_its_load_binding",
+              410
+            ],
+            [
+              "test_loop_call_allocation_and_unsupported_types_are_outside_profile",
+              411
+            ],
+            [
+              "test_missing_solver_never_publishes_a_candidate",
+              412
+            ],
+            [
+              "test_native_wrapping_boundaries_match_independent_math",
+              413
+            ],
+            [
+              "test_nonreturning_abort_call_cannot_push_beyond_the_declared_stack",
+              414
+            ],
+            [
+              "test_nonreturning_abort_call_must_still_write_to_the_admitted_stack",
+              415
+            ],
+            [
+              "test_partial_page_overlay_cannot_evade_whole_section_mapping_checks",
+              416
+            ],
+            [
+              "test_plt_indirection_cannot_redirect_to_another_got_slot",
+              417
+            ],
+            [
+              "test_readonly_bounds_abort_matches_native_model_without_assuming_in_bounds_inputs",
+              418
+            ],
+            [
+              "test_relro_cannot_remove_execution_from_the_checked_text",
+              419
+            ],
+            [
+              "test_relro_must_keep_its_reviewed_writable_mapping",
+              420
+            ],
+            [
+              "test_saved_smt_queries_replay_with_the_bound_solver",
+              421
+            ],
+            [
+              "test_solver_unknown_never_publishes_a_candidate",
+              422
+            ],
+            [
+              "test_sysv_hash_cycles_or_missing_symbols_are_rejected",
+              423
+            ],
+            [
+              "test_unrelated_second_relro_authority_cannot_hide_from_got_filter",
+              424
+            ],
+            [
+              "test_unsigned_scalar_boolean_bitwise_cast_and_select_models",
+              425
+            ]
+          ],
+          "tests.test_hia_safe_core_artifact.SafeCoreArtifactTests": [
+            [
+              "test_alternate_core_is_not_qualified_by_matching_producer_metadata",
+              426
+            ],
+            [
+              "test_emission_and_linking_can_be_disabled_during_consumer_validation",
+              427
+            ],
+            [
+              "test_equivalent_noncanonical_instruction_bytes_are_independently_accepted",
+              428
+            ],
+            [
+              "test_exact_supplied_bytes_and_scoped_checker_identity_are_bound",
+              429
+            ],
+            [
+              "test_final_bytes_cannot_disagree_with_the_supplied_object",
+              430
+            ],
+            [
+              "test_fresh_consumer_does_not_import_native_producers",
+              431
+            ],
+            [
+              "test_imul_carry_matches_signed_not_unsigned_truncation",
+              432
+            ],
+            [
+              "test_imul_zero_flag_is_arbitrary_after_a_known_zero_flag",
+              433
+            ],
+            [
+              "test_joint_object_and_final_arithmetic_mutation_produces_a_counterexample",
+              434
+            ],
+            [
+              "test_joint_product_to_sum_mutation_is_refuted",
+              435
+            ],
+            [
+              "test_last_identity_check_cannot_publish_a_proof_after_the_deadline",
+              436
+            ],
+            [
+              "test_pinned_input_mismatch_rejects_before_any_solver_query",
+              437
+            ],
+            [
+              "test_rejected_command_retains_original_bytes_queries_and_counterexample",
+              438
+            ],
+            [
+              "test_wrapping_multiplication_is_proved_and_executed_at_all_unsigned_widths",
+              439
+            ]
+          ],
+          "tests.test_hia_safe_core_artifact.SafeCoreImmutableInputTests": [
+            [
+              "test_imul_register_fields_and_unreviewed_encodings",
+              440
+            ],
+            [
+              "test_mutable_buffers_and_bytes_subclasses_are_rejected_before_parsing",
+              441
+            ]
+          ],
+          "tests.test_hia_selected_machine_validation.SelectedMachineBridgeSmtTests": [
+            [
+              "test_01_actual_compilation_establishes_all_six_queries",
+              442
+            ],
+            [
+              "test_02_actual_joint_byte_mutation_is_refuted_before_the_sixth_query",
+              443
+            ]
+          ],
+          "tests.test_hia_proof_source_inventory.CoreAdmissionSourceInventoryTests": [
+            [
+              "test_relative_import_closure_and_inventory_itself_are_bound",
+              444
+            ]
+          ],
+          "tests.test_hia_proof_source_inventory.ProofSourceInventoryTests": [
+            [
+              "test_comment_only_changes_update_both_source_identities",
+              445
+            ],
+            [
+              "test_safe_core_refuses_comment_drift_during_validation",
+              446
+            ],
+            [
+              "test_scalar_proof_refuses_comment_drift_during_validation",
+              447
+            ],
+            [
+              "test_unchanged_private_sources_keep_both_positive_proofs",
+              448
+            ]
+          ],
+          "tests.test_hia_safe_core_loader_contract.SafeCoreLoaderContractTests": [
+            [
+              "test_non_load_headers_can_change_order_without_changing_the_image",
+              449
+            ],
+            [
+              "test_real_direct_linker_pins_both_lookup_tables",
+              450
+            ],
+            [
+              "test_unsorted_load_headers_reject_before_solver_identity",
+              451
+            ]
+          ],
+          "tests.test_hia_safe_core_unsigned_casts.UnsignedCastProfileTests": [
+            [
+              "test_default_scope_and_strict_version",
+              452
+            ],
+            [
+              "test_reference_matches_integer_math_at_every_cast_boundary",
+              453
+            ],
+            [
+              "test_retained_tools_bind_the_explicit_version",
+              454
+            ],
+            [
+              "test_u16_arithmetic_and_dirty_abi",
+              455
+            ],
+            [
+              "test_u16_bits_comparisons_select_and_typed_cfg",
+              456
+            ],
+            [
+              "test_wrapping_and_checked_casts_are_distinct",
+              457
+            ]
+          ],
+          "tests.test_hia_safe_core_cmovne.CmovneLeafTests": [
+            [
+              "test_actual_subject_proofs_refutations_and_native_witnesses",
+              458
+            ],
+            [
+              "test_all_register_fields_include_rex_extensions_and_aliases",
+              459
+            ],
+            [
+              "test_branch_cannot_enter_a_cmov_operand",
+              460
+            ],
+            [
+              "test_unreviewed_forms_fail_even_when_unreachable",
+              461
+            ]
+          ],
+          "tests.test_hia_safe_core_loaded.SafeCoreLoadedTests": [
+            [
+              "test_another_sealed_file_and_unsealed_descriptor_are_refused",
+              462
+            ],
+            [
+              "test_different_entry_within_same_sealed_rx_file_is_rejected",
+              463
+            ],
+            [
+              "test_missing_kernel_memory_evidence_refuses_without_consuming_caller_fd",
+              464
+            ],
+            [
+              "test_private_cow_modification_cannot_hide_behind_unchanged_sealed_file",
+              465
+            ],
+            [
+              "test_same_smt_checked_elf_entry_and_actual_executable_bytes_are_observed",
+              466
+            ]
+          ],
+          "tests.test_hia_scalar_leaf.ScalarLeafActualTests": [
+            [
+              "test_affine_actual_elf_smt_and_loaded_bytes_all_u8_inputs",
+              467
+            ],
+            [
+              "test_each_admitted_operation_has_real_proof_and_loaded_results",
+              468
+            ],
+            [
+              "test_independent_noncanonical_bytes_and_wrong_core_control",
+              469
+            ],
+            [
+              "test_loaded_bytes_require_the_owned_sealed_mapping_and_explicit_layout",
+              470
+            ],
+            [
+              "test_loader_authorities_and_permissions_have_static_rejection_controls",
+              471
+            ],
+            [
+              "test_nonleaf_instruction_shapes_are_refused_before_loading",
+              472
+            ],
+            [
+              "test_old_wrapper_profile_is_unchanged_and_layouts_do_not_alias",
+              473
+            ],
+            [
+              "test_proof_failure_cannot_publish_an_artifact",
+              474
+            ]
+          ],
+          "tests.test_hia_scalar_leaf.ScalarLeafAdmissionTests": [
+            [
+              "test_complete_explicit_plan_and_inclusive_lifetimes",
+              475
+            ],
+            [
+              "test_scoped_types_effects_and_selected_helpers_fail_closed",
+              476
+            ]
+          ],
+          "tests.test_hia_scalar_leaf_immediates.ScalarLeafImmediateActualTests": [
+            [
+              "test_all_alu_forms_have_fresh_proof_and_full_RAX_observations",
+              477
+            ],
+            [
+              "test_body_immediates_require_explicit_leaf_policy_without_default_widening",
+              478
+            ],
+            [
+              "test_independent_noncanonical_supplied_bytes_do_not_rerun_the_producer",
+              479
+            ],
+            [
+              "test_materialized_constant_supports_both_immediate_and_register_uses",
+              480
+            ]
+          ],
+          "tests.test_hia_scalar_leaf_immediates.ScalarLeafImmediateAdmissionTests": [
+            [
+              "test_decoded_immediate_policy_refuses_unreviewed_actions_destinations_and_literals",
+              481
+            ],
+            [
+              "test_each_alu_action_honors_explicit_width_and_exact_literal",
+              482
+            ],
+            [
+              "test_embedded_constant_requires_every_use_to_be_an_immediate_rhs",
+              483
+            ],
+            [
+              "test_embedded_values_still_require_complete_inclusive_register_lifetimes",
+              484
+            ],
+            [
+              "test_forms_are_complete_typed_and_bound_to_the_declared_schema",
+              485
+            ],
+            [
+              "test_immediate_policy_stays_separate_from_selfhost_and_ordinary_layouts",
+              486
+            ],
+            [
+              "test_immediate_selection_requires_a_supported_binary_rhs_constant",
+              487
+            ],
+            [
+              "test_internal_policy_tuple_is_typed_before_register_membership",
+              488
+            ],
+            [
+              "test_simm8_never_reinterprets_high_u8_literals_as_negative_values",
+              489
+            ],
+            [
+              "test_v1_retains_exact_prior_machine_bytes_and_default_policy",
+              490
+            ],
+            [
+              "test_v2_register_choices_preserve_v1_bytes_without_implicit_rewriting",
+              491
+            ]
+          ],
+          "tests.test_hia_selfhost_scalar_shared.SelfhostScalarInstructionTests": [
+            [
+              "test_exact_spellings_are_gated_without_expanding_the_old_decoder",
+              492
+            ],
+            [
+              "test_neighboring_unreviewed_register_forms_and_nonboolean_selector_refuse",
+              493
+            ],
+            [
+              "test_public_api_admits_scope_and_budget_before_compiler_selection",
+              494
+            ]
+          ],
+          "tests.test_hia_selfhost_scalar_shared.SelfhostScalarSuppliedArtifactTests": [
+            [
+              "test_a_different_core_result_is_refuted_without_native_execution",
+              495
+            ],
+            [
+              "test_actual_sealed_whole_text_and_full_rax_for_all_u8_and_high_bits",
+              496
+            ],
+            [
+              "test_full_fresh_obligations_and_scope_are_retained",
+              497
+            ],
+            [
+              "test_independent_validation_never_reemits_or_runs_the_compiler",
+              498
+            ],
+            [
+              "test_old_profiles_and_unknown_layout_do_not_accept_the_new_partition",
+              499
+            ],
+            [
+              "test_original_object_partition_and_closed_loader_binding",
+              500
+            ],
+            [
+              "test_v7_or_wider_core_cannot_relabel_the_selfhost_profile",
+              501
+            ]
+          ]
+        }
+      },
+      {
+        "name": "ARM64 supplied-object semantics",
+        "declared": 21,
+        "observed": 21,
+        "seconds": 13.117,
+        "terminal": "OK",
+        "summary_line": 544,
+        "terminal_line": 546,
+        "literal_ids_by_class": {
+          "tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests": [
+            [
+              "test_arbitrary_entry_high_bits_require_full_zero_extended_x0",
+              521
+            ],
+            [
+              "test_body_cannot_access_saved_frame_or_read_uninitialized_stack",
+              522
+            ],
+            [
+              "test_capture_failure_retains_prefix_and_does_not_invent_cleanup",
+              523
+            ],
+            [
+              "test_command_final_publication_is_inside_the_original_owner_deadline",
+              524
+            ],
+            [
+              "test_command_inherits_native_helper_selection_and_refuses_it",
+              525
+            ],
+            [
+              "test_command_pin_failure_preserves_capture_and_original_reason",
+              526
+            ],
+            [
+              "test_exhausted_publication_keeps_sat_nonvacuity_without_approval",
+              527
+            ],
+            [
+              "test_explicit_shift_aliases_normalize_u8_and_u32",
+              528
+            ],
+            [
+              "test_fresh_validator_import_does_not_load_a_producer",
+              529
+            ],
+            [
+              "test_instruction_class_distinguishes_zero_register_and_stack_pointer",
+              530
+            ],
+            [
+              "test_invalid_core_and_selected_native_helper_are_not_silently_reinterpreted",
+              531
+            ],
+            [
+              "test_maximum_frame_and_operation_bounds",
+              532
+            ],
+            [
+              "test_noncanonical_no_local_frame_identity_is_proved_without_reemission",
+              533
+            ],
+            [
+              "test_public_command_retains_actual_inputs_queries_and_owned_terminal",
+              534
+            ],
+            [
+              "test_query_directory_is_new_and_existing_evidence_is_untouched",
+              535
+            ],
+            [
+              "test_same_eleven_portable_cores_in_both_actual_object_formats",
+              536
+            ],
+            [
+              "test_saved_register_write_and_additional_control_transfer_are_unsupported",
+              537
+            ],
+            [
+              "test_source_identity_change_after_queries_cannot_approve",
+              538
+            ],
+            [
+              "test_symbol_mapping_and_target_metadata_must_bind_complete_text",
+              539
+            ],
+            [
+              "test_unknown_solver_keeps_prior_results_and_original_queries",
+              540
+            ],
+            [
+              "test_unknown_text_padding_and_additional_object_bytes_are_not_ignored",
+              541
+            ]
+          ]
+        }
+      },
+      {
+        "name": "Agent ARM64 bounded public-CLI proof",
+        "declared": 12,
+        "observed": 12,
+        "seconds": 12.495,
+        "terminal": "OK",
+        "summary_line": 597,
+        "terminal_line": 599,
+        "literal_ids_by_class": {
+          "tests.test_hia_agent_arm64_object_proof.AgentArm64OwnedProofTests": [
+            [
+              "test_both_actual_objects_use_installed_owner_and_all_original_queries",
+              583
+            ],
+            [
+              "test_durable_completed_replay_reads_original_evidence_without_new_owner",
+              584
+            ],
+            [
+              "test_original_terminal_query_and_scope_corruption_is_refused",
+              585
+            ]
+          ],
+          "tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls": [
+            [
+              "test_capture_failure_keeps_raw_prefix_and_unknown_cleanup",
+              586
+            ],
+            [
+              "test_explicit_selection_changes_backend_and_default_omits_proof",
+              587
+            ],
+            [
+              "test_final_context_deadline_cannot_publish_a_late_result",
+              588
+            ],
+            [
+              "test_insufficient_remaining_budget_is_unknown_without_launch_or_replay",
+              589
+            ],
+            [
+              "test_new_metadata_pairing_is_strict_in_both_schema_consumers",
+              590
+            ],
+            [
+              "test_old_selection_keeps_machine_proof_refusal",
+              591
+            ],
+            [
+              "test_proof_flag_requires_target_and_preserves_helper_conflicts",
+              592
+            ],
+            [
+              "test_public_discovery_binds_example_guide_owner_and_supported_claims",
+              593
+            ],
+            [
+              "test_unsupported_claims_and_execution_do_not_invoke_owner",
+              594
+            ]
+          ]
+        }
+      }
+    ],
+    "class_counts": {
+      "tests.test_hia_v8_leaf_translation.V8LeafSmtTests": 7,
+      "tests.test_hia_formal_inventory.FormalInventoryTests": 7,
+      "tests.test_hia_safe_core.SafeCoreDecoderTests": 1,
+      "tests.test_hia_safe_core.SafeCoreTests": 30,
+      "tests.test_hia_safe_core_artifact.SafeCoreArtifactTests": 14,
+      "tests.test_hia_safe_core_artifact.SafeCoreImmutableInputTests": 2,
+      "tests.test_hia_selected_machine_validation.SelectedMachineBridgeSmtTests": 2,
+      "tests.test_hia_proof_source_inventory.CoreAdmissionSourceInventoryTests": 1,
+      "tests.test_hia_proof_source_inventory.ProofSourceInventoryTests": 4,
+      "tests.test_hia_safe_core_loader_contract.SafeCoreLoaderContractTests": 3,
+      "tests.test_hia_safe_core_unsigned_casts.UnsignedCastProfileTests": 6,
+      "tests.test_hia_safe_core_cmovne.CmovneLeafTests": 4,
+      "tests.test_hia_safe_core_loaded.SafeCoreLoadedTests": 5,
+      "tests.test_hia_scalar_leaf.ScalarLeafActualTests": 8,
+      "tests.test_hia_scalar_leaf.ScalarLeafAdmissionTests": 2,
+      "tests.test_hia_scalar_leaf_immediates.ScalarLeafImmediateActualTests": 4,
+      "tests.test_hia_scalar_leaf_immediates.ScalarLeafImmediateAdmissionTests": 11,
+      "tests.test_hia_selfhost_scalar_shared.SelfhostScalarInstructionTests": 3,
+      "tests.test_hia_selfhost_scalar_shared.SelfhostScalarSuppliedArtifactTests": 7,
+      "tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests": 21,
+      "tests.test_hia_agent_arm64_object_proof.AgentArm64OwnedProofTests": 3,
+      "tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls": 9
+    },
+    "selected_machine_exact_ids": [
+      {
+        "id": "tests.test_hia_selected_machine_validation.SelectedMachineBridgeSmtTests.test_01_actual_compilation_establishes_all_six_queries",
+        "status": "ok",
+        "line": 442
+      },
+      {
+        "id": "tests.test_hia_selected_machine_validation.SelectedMachineBridgeSmtTests.test_02_actual_joint_byte_mutation_is_refuted_before_the_sixth_query",
+        "status": "ok",
+        "line": 443
+      }
+    ],
+    "count_boundaries": [
+      "7 + 114 + 21 + 12 = 154; both SelectedMachineBridgeSmtTests are already included in the second 114-test group.",
+      "The separate 114 abstract-model declaration summary is not a unit-test count and is not added to 154.",
+      "Register-safety 14 / initialization-prefix 16 summaries are separate qualifier summaries; they are not added as extra model inventory declarations or unit tests.",
+      "No generic 40/41 independent-carrier run is claimed from this job."
+    ]
+  },
+  "actual_stdout_summaries": [
+    {
+      "log_line": 317,
+      "archive_sha256": "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe",
+      "executable": "/home/runner/work/_temp/hia-proof-checker/lean-4.19.0-linux/bin/lean",
+      "installed_files": 809,
+      "lean_binary_sha256": "92c3d35b5bfaa5e0fea413a775d504cf46cd95e1345df61c2274f76779e7e023",
+      "schema": "hepta.hia.proof-checker-installation.v1"
+    },
+    {
+      "log_line": 333,
+      "schema": "hepta.hia.formal-inventory.v1",
+      "ok": true,
+      "status": "kernel_checked_abstract_models",
+      "theorem_count": 114
+    },
+    {
+      "log_line": 350,
+      "ok": true,
+      "status": "passed",
+      "core_sha256": "dc4bd02b9ef128369c341128ccf151e2e844ca5a1d4addc9024b605cdc4ff340",
+      "negative_controls": 2,
+      "native_cases": 0
+    },
+    {
+      "log_line": 351,
+      "ok": true,
+      "theorems": 14,
+      "negative_controls": 3,
+      "vm_cases": 272
+    },
+    {
+      "log_line": 352,
+      "status": "passed",
+      "theorems": 16,
+      "negative_controls": 3,
+      "wall_ns": 3291663491
+    },
+    {
+      "log_line": 612,
+      "ok": true,
+      "status": "passed",
+      "cases": 3,
+      "elapsed_seconds": 0.9312820589999973,
+      "error": null
+    }
+  ],
+  "qualifier_interpretation": {
+    "formal_inventory": {
+      "line": 333,
+      "status": "kernel_checked_abstract_models",
+      "theorem_count": 114,
+      "scope": "original retained inventory; full inventory/dependency artifact reports not read in this review"
+    },
+    "selected_formal": {
+      "line": 350,
+      "status": "passed",
+      "core_sha256": "dc4bd02b9ef128369c341128ccf151e2e844ca5a1d4addc9024b605cdc4ff340",
+      "negative_controls": 2,
+      "native_cases": 0,
+      "scope": "same-job qualifier command/summary observed; no re-reading of this job's three Lean inputs, six dependency reports, or per-call terminal artifacts"
+    },
+    "register_safety": {
+      "line": 351,
+      "ok": true,
+      "theorems": 14,
+      "negative_controls": 3,
+      "vm_cases": 272
+    },
+    "initialization_prefix": {
+      "line": 352,
+      "status": "passed",
+      "theorems": 16,
+      "negative_controls": 3,
+      "wall_ns": 3291663491
+    },
+    "safe_core_loaded": {
+      "line": 612,
+      "status": "passed",
+      "cases": 3,
+      "elapsed_seconds": 0.9312820589999973,
+      "scope": "summary from this job, not independent inspection of new mapped bytes or individual case artifacts"
+    },
+    "selected_machine": {
+      "own_job_two_test_terminals": "Both exact IDs have literal ... ok.",
+      "positive_test_contract": "test_01_actual_compilation_establishes_all_six_queries",
+      "negative_test_contract": "test_02_actual_joint_byte_mutation_is_refuted_before_the_sixth_query",
+      "scope": "This is own b602 execution evidence at test/summary level. The log does not expose the individual six/five query texts, solver outputs, exact mutated bytes, or dependency bodies.",
+      "prior_CI108_58_members": "Historical 4d3 full-body review remains historical. None of its 58 bodies or exact counterexample/raw-RSP observations are re-labelled as independently read b602 artifact bodies.",
+      "lean_kernel_result_consumed_claimed": false,
+      "whole_Core_or_ISA_refinement_claimed": false,
+      "ARM_device_execution_claimed": false,
+      "generic_execution_authority_claimed": false
+    }
+  },
+  "tools_as_logged": {
+    "os": "Ubuntu 26.04.1 LTS",
+    "runner_image": "ubuntu-26.04",
+    "runner_image_version": "20261129.15.1",
+    "python": "CPython 3.14.10",
+    "z3_solver_package": "4.15.4.0",
+    "jsonschema": "4.26.0",
+    "lean": "4.19.0-linux",
+    "lean_archive_sha256": "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe",
+    "lean_binary_sha256": "92c3d35b5bfaa5e0fea413a775d504cf46cd95e1345df61c2274f76779e7e023",
+    "installed_files_reported": 809,
+    "binary_or_support_bodies_rehashed_by_this_review": false
+  },
+  "artifact_metadata_only": {
+    "name": "hia-formal-b6020051d146601d8ba2a270f9d0f76c0331ec47-1",
+    "artifact_id": 16859547857,
+    "run_id": 49493382424,
+    "zip_bytes_as_logged": 5681837,
+    "zip_sha256_as_logged": "09ce427d653d814f8bf3aed0a765ee7c4cd81f025496aefd0dcd64d1b3e4d432",
+    "upload_file_count_as_logged": 1363,
+    "upload_success_log_lines": [
+      650,
+      652,
+      653
+    ],
+    "declared_upload_paths": [
+      "hia-formal-inventory/",
+      "hia-selected_formal/",
+      "hia-selected-machine-validation/",
+      "hia-register_safety/",
+      "hia-initialization_prefix/",
+      "hia-proof-checker/installation.json",
+      "hia-safe-core-loaded/",
+      "hia-arm64-object-validation/",
+      "hia-arm64-agent-object-proof/"
+    ],
+    "crc_inventory_read": false,
+    "zip_hash_independently_recomputed": false,
+    "member_names_or_bytes_read": false,
+    "statement": "Only the log's upload result is reviewed; no new ZIP or selected-member body was downloaded or read."
+  },
+  "conclusion_zh": [
+    "b602 自身 Formal 的已封原日志与已封终态一致：15 个步骤成功，四组 154 个唯一测试 ID 全部 ok，无 skip/error/failure。",
+    "两个 selected-machine SMT 方法确在本次 114 项机器验证组中执行并通过；本次日志范围足以记录自己的方法级通过，但不足以替代新 artifact 的逐查询、原字节、Lean 输入/依赖和反例接合。",
+    "原 114 模型声明、14/16 条辅助摘要、3 loaded cases 与 154 测试分开计数。",
+    "4d3 的 58 件完整原件及其同次模型/机器接合没有迁移为 b602 的新原件读取。本次 artifact 仅日志元数据；Source/Native/Runtime 门不由本报告转授。"
+  ]
+}

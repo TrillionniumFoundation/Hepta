@@ -1,0 +1,1265 @@
+{
+  "schema": "hia.audit.ci109-ci110-independent-actual-log-review.v1",
+  "status": "CONFIRMED_SHARED_SOURCE_CONTRACT_PREFLIGHT_FAILURE",
+  "author": "backend_selfhost_audit",
+  "task_scope": "Independent full sealed-job-log verification and static source attribution. No new Source, compiler, Native, cold owner, original Actions endpoint, artifact download or ref write.",
+  "actual_source": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "commit": "4d3e67afd390eef77a48da6e2dd1428a1def8e0a",
+    "tree": "5bb692360cf54cb2ae92a19a2b164a2c39e93583",
+    "parents": [
+      "1f8f4cc5d6eff42dd951c3b09eee404b0c23f13b",
+      "a860309959ca8a37475ec9b239ac566687b0a826"
+    ],
+    "file_count": 3446,
+    "total_bytes": 93995666,
+    "full_map": "8c50e6cd356001cc4533e184d32ce2c45949620c",
+    "source_merge_peer": "cb9a1b5c8b0ff92372baf0f60a68ecb81bc0bb21"
+  },
+  "originals": {
+    "source": {
+      "ordinal": "CI109",
+      "bytes": 81668,
+      "sha256": "b7bc4227514c767c7063839b5fee16a9e85daf6795eca76705305c6da7123517",
+      "git_blob": "e23ab9e9bb2142fcc983b733c6349126b6b568f5",
+      "line_count": 705
+    },
+    "native": {
+      "ordinal": "CI110",
+      "bytes": 61680,
+      "sha256": "5bc0c99ad427e48c38a42950c304f55c2d2ec7e8088e82761501be88750062d5",
+      "git_blob": "e225f8109e29db4f92de6180e821fbc0ed33795d",
+      "line_count": 664
+    }
+  },
+  "common_failure": {
+    "exception_class": "ValueError",
+    "message": "Selfhost-Core support contract differs from the current source closure",
+    "source_command": "python -B tools/generate_hia_selfhost_contract.py --check",
+    "source_trace": [
+      {
+        "path": "tools/generate_hia_selfhost_contract.py",
+        "line": 30,
+        "call": "main()"
+      },
+      {
+        "path": "tools/generate_hia_selfhost_contract.py",
+        "line": 20,
+        "call": "validate_contract()"
+      },
+      {
+        "path": "tools/hia_selfhost_contract.py",
+        "line": 2573,
+        "call": "raise ValueError"
+      }
+    ],
+    "source_log_lines": [
+      679,
+      688
+    ],
+    "source_step_exit_code": 1,
+    "native_command": "python -B tools/replay_hia_selfhost_cold.py --output \"$RUNNER_TEMP/hia-cold.json\"",
+    "native_trace": [
+      {
+        "path": "tools/replay_hia_selfhost_cold.py",
+        "line": 129,
+        "call": "main()"
+      },
+      {
+        "path": "tools/replay_hia_selfhost_cold.py",
+        "line": 119,
+        "call": "cold_replay(args.output)"
+      },
+      {
+        "path": "tools/replay_hia_selfhost_cold.py",
+        "line": 24,
+        "call": "validate_contract()"
+      },
+      {
+        "path": "tools/hia_selfhost_contract.py",
+        "line": 2573,
+        "call": "raise ValueError"
+      }
+    ],
+    "native_log_lines": [
+      511,
+      522
+    ],
+    "native_step_exit_code": 1
+  },
+  "static_causality": {
+    "fully_read_sources": [
+      {
+        "path": "tools/replay_hia_selfhost_cold.py",
+        "bytes": 7322,
+        "sha256": "732e93ce69fc997e9d9cb11aed89d015045f0a2f06c1962ea1134cc9359da38b",
+        "git_blob": "0d53ccbd2e56240280938ab829fe9c9798f02075",
+        "mode": "100644"
+      },
+      {
+        "path": "tools/hia_selfhost_contract.py",
+        "bytes": 168921,
+        "sha256": "e9e4fc960f37260ae7b0176c4632420d3e46e9509ffd427f5b0ddbda14d9ef1b",
+        "git_blob": "95ca07d863d6f971b5a4aac9b29d0ee97ab6ecba",
+        "mode": "100644"
+      },
+      {
+        "path": "tools/generate_hia_selfhost_contract.py",
+        "bytes": 1029,
+        "sha256": "fa752ad75b91575419f6a389049f17a171abbb3647e2a4a0ad0bd334dd7ba980",
+        "git_blob": "8697f63b20f2817b3cc6071c60946e5f9bb2fbc3",
+        "mode": "100644"
+      }
+    ],
+    "declared_support_leaf": {
+      "bytes": 252118,
+      "git_blob": "77d5bae3632eaf5497730d494903d717a36a5485",
+      "mode": "100644",
+      "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "sha256": "759737caad7f4a132ed1bcc2254ca3a416a95cfa394b5718841a7892328f479d"
+    },
+    "same_support_blob_in_1f8": true,
+    "validation_semantics": "Read the declared JSON at CONTRACT_PATH; independently compute support_contract(root); require full Python object equality. The actual exception is thrown by that equality guard.",
+    "cold_order": [
+      "validate_contract() (failed)",
+      "validate and create output paths",
+      "copy and pin source export",
+      "validate exported source contract",
+      "create private home/temp",
+      "write qualification request",
+      "record monotonic start and call run_owned",
+      "read nested result and check eleven cold conditions"
+    ],
+    "conclusion": "The reported Native failure occurs before cold output creation, request emission, nested qualification and run_owned. It is the same stale derived-contract gate as Source, not a separately observed cold algorithm failure or 180-second timeout.",
+    "owner_entered": false,
+    "cold_180_second_budget_started": false,
+    "nested_generation_or_multi_started": false,
+    "basis": "Exception at the first cold_replay statement, joined to exact actual-source function ordering; not inferred only from missing artifact or step name.",
+    "log_interval_seconds": 0.1602564,
+    "log_interval_scope": "Run-step heading 07:28:45.2322544Z to exit1 annotation 07:28:45.3925108Z. This is a job-log timestamp interval, not measured cold owner wall time or CPU time.",
+    "no_global_native_nonexecution_claim": "Before the cold gate, CI110 actually ran direct-native, sealed-runner and transport controls. Only this cold replay/nested owner was not entered."
+  },
+  "source_prior_observations": {
+    "observed_tests": 129,
+    "unique_test_ids": 129,
+    "unittest_groups": 11,
+    "observed_skips": 0,
+    "observed_failures": 0,
+    "observed_errors": 0,
+    "class_counts": {
+      "tests.test_hia_caller_inventory.CallerInventoryTests": 7,
+      "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests": 7,
+      "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests": 14,
+      "tests.test_hia_selfhost_keyword_modules.KeywordReferenceProfileTests": 4,
+      "tests.test_hia_selfhost_keyword_delivery.KeywordDeliverySourceTests": 1,
+      "tests.test_hia_selfhost_keyword_child_snapshot.KeywordObserverSnapshotTests": 3,
+      "tests.test_hia_arm64_scalar.CoreObjectTargetDispatchSourceTests": 5,
+      "tests.test_hia_arm64_scalar.MacOSArm64ScalarSourceTests": 10,
+      "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests": 11,
+      "tests.test_hia_aarch64_main.AArch64MainProfileTests": 10,
+      "tests.test_hia_agent_hosted_scalar_producer.HostedScalarProducerTests": 15,
+      "tests.test_hia_arm64_final_image.Arm64FinalFunctionBindingTests": 8,
+      "tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls": 9,
+      "tests.test_hia_v8_leaf_translation.V8LeafSourceTests": 20,
+      "tests.test_hia_agent_execution_request_binding.ExecutionRequestBindingSourceTests": 5
+    },
+    "groups": [
+      {
+        "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_caller_inventory",
+        "log_start_line": 154,
+        "summary": [
+          {
+            "count": 7,
+            "seconds": 0.536,
+            "line": 174
+          }
+        ],
+        "ok": true,
+        "observed_test_ids": [
+          "tests.test_hia_caller_inventory.CallerInventoryTests.test_added_method_is_rejected_by_real_loader_inventory",
+          "tests.test_hia_caller_inventory.CallerInventoryTests.test_duplicate_ids_are_rejected_with_matching_count_and_frozen_ids",
+          "tests.test_hia_caller_inventory.CallerInventoryTests.test_execution_guard_stops_runner_before_any_test_body",
+          "tests.test_hia_caller_inventory.CallerInventoryTests.test_frozen_order_drift_is_rejected_with_same_count",
+          "tests.test_hia_caller_inventory.CallerInventoryTests.test_removed_method_is_rejected_by_real_loader_inventory",
+          "tests.test_hia_caller_inventory.CallerInventoryTests.test_report_denominator_drift_is_rejected",
+          "tests.test_hia_caller_inventory.CallerInventoryTests.test_repository_declarations_match_real_loading_without_execution"
+        ],
+        "observed_test_log_lines": [
+          165,
+          166,
+          167,
+          168,
+          169,
+          170,
+          171
+        ]
+      },
+      {
+        "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests",
+        "log_start_line": 177,
+        "summary": [
+          {
+            "count": 7,
+            "seconds": 0.103,
+            "line": 197
+          }
+        ],
+        "ok": true,
+        "observed_test_ids": [
+          "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests.test_digest_reuse_is_per_invocation_and_late_custody_still_checked",
+          "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests.test_invalid_request_or_preimage_precedes_capture_and_child",
+          "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests.test_invoke_reuses_immutable_request_digests_for_returned_response",
+          "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests.test_invoke_reuses_request_digests_for_failed_and_retained_output",
+          "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests.test_invoke_serializes_once_with_the_capture_descriptor_and_revalidates",
+          "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests.test_parameter_rejections_keep_the_original_type_and_range_contract",
+          "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests.test_wire_bytes_and_parameter_boundaries_are_unchanged"
+        ],
+        "observed_test_log_lines": [
+          188,
+          189,
+          190,
+          191,
+          192,
+          193,
+          194
+        ]
+      },
+      {
+        "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_selfhost_keyword_modules tests.test_hia_selfhost_keyword_delivery.KeywordDeliverySourceTests tests.test_hia_selfhost_keyword_child_snapshot",
+        "log_start_line": 200,
+        "summary": [
+          {
+            "count": 22,
+            "seconds": 7.073,
+            "line": 235
+          }
+        ],
+        "ok": true,
+        "observed_test_ids": [
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_complete_keyword_inventory_exact_lengths_ids_and_bytes",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_existing_maximal_regions_do_not_overlap_table",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_generated_match_function_is_byte_identical",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_generated_sources_are_current_and_under_unchanged_caps",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_keyword_subjects_cover_every_occupied_byte_and_length_policy",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_lookup_fixture_is_independently_admitted",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_only_entry_keyword_and_scanner_call_change",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_phase_activity_archive_failure_keeps_original_index_exception",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_phase_activity_child_failure_retains_actual_stage_and_original_streams",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_phase_activity_dispatch_failure_never_claims_actual_start",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_phase_activity_distinguishes_native_exit_from_pending_archive",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_phase_activity_failed_atomic_write_preserves_last_original_snapshot",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_phase_activity_rejects_regression_bad_identity_terminal_and_byte_overflow",
+          "tests.test_hia_selfhost_keyword_modules.KeywordModuleSourceTests.test_scanner_control_flow_and_first_refusal_order_preserved",
+          "tests.test_hia_selfhost_keyword_modules.KeywordReferenceProfileTests.test_complete_ordinary_vm_oracle_matches_retained_inventory",
+          "tests.test_hia_selfhost_keyword_modules.KeywordReferenceProfileTests.test_materialization_binds_both_reference_files_before_native_generation",
+          "tests.test_hia_selfhost_keyword_modules.KeywordReferenceProfileTests.test_profiles_bind_schema_identity_and_payload_without_changing_classic",
+          "tests.test_hia_selfhost_keyword_modules.KeywordReferenceProfileTests.test_syntax_authoring_matches_original_alpha_bytes_on_admitted_fixture",
+          "tests.test_hia_selfhost_keyword_delivery.KeywordDeliverySourceTests.test_source_uses_unchanged_compiler_capacity_and_closed_adapter_holes",
+          "tests.test_hia_selfhost_keyword_child_snapshot.KeywordObserverSnapshotTests.test_full_workspace_and_extra_span_observations_remain_active",
+          "tests.test_hia_selfhost_keyword_child_snapshot.KeywordObserverSnapshotTests.test_initialization_edit_and_entry_snapshots_are_independent",
+          "tests.test_hia_selfhost_keyword_child_snapshot.KeywordObserverSnapshotTests.test_source_output_and_return_observations_remain_active"
+        ],
+        "observed_test_log_lines": [
+          211,
+          212,
+          213,
+          214,
+          215,
+          216,
+          217,
+          218,
+          219,
+          220,
+          221,
+          222,
+          223,
+          224,
+          225,
+          226,
+          227,
+          228,
+          229,
+          230,
+          231,
+          232
+        ]
+      },
+      {
+        "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_scalar",
+        "log_start_line": 238,
+        "summary": [
+          {
+            "count": 15,
+            "seconds": 1.718,
+            "line": 266
+          }
+        ],
+        "ok": true,
+        "observed_test_ids": [
+          "tests.test_hia_arm64_scalar.CoreObjectTargetDispatchSourceTests.test_four_explicit_routes_publish_the_selected_producers_bytes",
+          "tests.test_hia_arm64_scalar.CoreObjectTargetDispatchSourceTests.test_help_distinguishes_backends_and_unknown_target_is_not_reinterpreted",
+          "tests.test_hia_arm64_scalar.CoreObjectTargetDispatchSourceTests.test_hosted_cli_builds_exact_selected_bytes_without_x86_fallback",
+          "tests.test_hia_arm64_scalar.CoreObjectTargetDispatchSourceTests.test_invalid_or_mismatched_targets_and_arm_options_refuse_before_input",
+          "tests.test_hia_arm64_scalar.CoreObjectTargetDispatchSourceTests.test_narrow_arm_dispatch_keeps_selected_helpers_and_selfhost_refusals",
+          "tests.test_hia_arm64_scalar.MacOSArm64ScalarSourceTests.test_admitted_core_outside_finite_profile_is_not_lowered",
+          "tests.test_hia_arm64_scalar.MacOSArm64ScalarSourceTests.test_every_narrow_parameter_operation_and_return_is_normalized",
+          "tests.test_hia_arm64_scalar.MacOSArm64ScalarSourceTests.test_explicit_target_and_unsupported_requests_keep_refusals",
+          "tests.test_hia_arm64_scalar.MacOSArm64ScalarSourceTests.test_invalid_core_is_rejected_by_current_checker",
+          "tests.test_hia_arm64_scalar.MacOSArm64ScalarSourceTests.test_native_observer_parser_requires_complete_actual_evidence",
+          "tests.test_hia_arm64_scalar.MacOSArm64ScalarSourceTests.test_portable_native_fixtures_match_independent_current_core_execution",
+          "tests.test_hia_arm64_scalar.MacOSArm64ScalarSourceTests.test_profile_description_is_detached_and_does_not_grant_qualification",
+          "tests.test_hia_arm64_scalar.MacOSArm64ScalarSourceTests.test_public_discovery_resolves_actual_hosted_object_builder",
+          "tests.test_hia_arm64_scalar.MacOSArm64ScalarSourceTests.test_reverified_immutable_core_and_parameter_frame_boundaries",
+          "tests.test_hia_arm64_scalar.MacOSArm64ScalarSourceTests.test_source_change_refuses_and_publication_preserves_existing_files"
+        ],
+        "observed_test_log_lines": [
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          255,
+          256,
+          257,
+          258,
+          259,
+          260,
+          261,
+          262,
+          263
+        ]
+      },
+      {
+        "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_android_arm64_scalar",
+        "log_start_line": 269,
+        "summary": [
+          {
+            "count": 11,
+            "seconds": 1.404,
+            "line": 293
+          }
+        ],
+        "ok": true,
+        "observed_test_ids": [
+          "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_current_core_and_finite_frame_boundaries",
+          "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_every_step_width_normalization_and_portable_core_results",
+          "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_explicit_target_and_hosted_selection_are_required",
+          "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_invalid_current_core_never_publishes",
+          "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_mac_frozen_object_and_text_bytes_survive_shared_lowering",
+          "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_observation_parser_rejects_incomplete_ordinary_records",
+          "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_original_adb_cli_feature_lines_are_recognized_without_widening",
+          "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_profile_is_detached_and_has_no_unearned_qualification",
+          "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_public_discovery_builds_actual_android_elf_without_host_tools",
+          "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_source_change_and_publication_keep_original_refusals",
+          "tests.test_hia_android_arm64_scalar.AndroidArm64ScalarSourceTests.test_valid_core_outside_profile_retains_refusals"
+        ],
+        "observed_test_log_lines": [
+          280,
+          281,
+          282,
+          283,
+          284,
+          285,
+          286,
+          287,
+          288,
+          289,
+          290
+        ]
+      },
+      {
+        "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main",
+        "log_start_line": 296,
+        "summary": [
+          {
+            "count": 10,
+            "seconds": 0.889,
+            "line": 319
+          }
+        ],
+        "ok": true,
+        "observed_test_ids": [
+          "tests.test_hia_aarch64_main.AArch64MainProfileTests.test_cli_selection_and_native_target_rejection",
+          "tests.test_hia_aarch64_main.AArch64MainProfileTests.test_common_core_api_and_cli_preserve_each_narrow_platform_profile",
+          "tests.test_hia_aarch64_main.AArch64MainProfileTests.test_explicit_borrowed_read_and_mutable_profiles",
+          "tests.test_hia_aarch64_main.AArch64MainProfileTests.test_explicit_target_kind_and_linker_contract",
+          "tests.test_hia_aarch64_main.AArch64MainProfileTests.test_fresh_public_build_cannot_use_llvm_x64_or_external_processes",
+          "tests.test_hia_aarch64_main.AArch64MainProfileTests.test_matches_independent_assembler_instructions_and_relocations",
+          "tests.test_hia_aarch64_main.AArch64MainProfileTests.test_native_helper_selections_are_rejected_before_core_admission",
+          "tests.test_hia_aarch64_main.AArch64MainProfileTests.test_primitive_schemas_one_through_eight_are_deterministic",
+          "tests.test_hia_aarch64_main.AArch64MainProfileTests.test_public_api_and_default_x64_selection",
+          "tests.test_hia_aarch64_main.AArch64MainProfileTests.test_publication_preserves_an_existing_artifact"
+        ],
+        "observed_test_log_lines": [
+          307,
+          308,
+          309,
+          310,
+          311,
+          312,
+          313,
+          314,
+          315,
+          316
+        ]
+      },
+      {
+        "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_hosted_scalar_producer",
+        "log_start_line": 322,
+        "summary": [
+          {
+            "count": 15,
+            "seconds": 15.093,
+            "line": 350
+          }
+        ],
+        "ok": true,
+        "observed_test_ids": [
+          "tests.test_hia_agent_hosted_scalar_producer.HostedScalarProducerTests.test_bootstrap_from_public_discovery_without_a_client_catalog_checkout",
+          "tests.test_hia_agent_hosted_scalar_producer.HostedScalarProducerTests.test_default_direct_result_omits_all_arm_selection_fields",
+          "tests.test_hia_agent_hosted_scalar_producer.HostedScalarProducerTests.test_discovery_core_admission_and_actual_objects_for_both_targets",
+          "tests.test_hia_agent_hosted_scalar_producer.HostedScalarProducerTests.test_durable_replay_checks_same_retained_object_without_reemission",
+          "tests.test_hia_agent_hosted_scalar_producer.HostedScalarProducerTests.test_execution_and_slot_effects_are_unavailable",
+          "tests.test_hia_agent_hosted_scalar_producer.HostedScalarProducerTests.test_native_owner_operator_fields_are_complete_before_any_selection_load",
+          "tests.test_hia_agent_hosted_scalar_producer.HostedScalarProducerTests.test_native_owner_result_shapes_do_not_imply_proof_or_new_caller_options",
+          "tests.test_hia_agent_hosted_scalar_producer.HostedScalarProducerTests.test_native_proofs_shared_output_and_machine_plans_are_explicitly_refused",
+          "tests.test_hia_agent_hosted_scalar_producer.HostedScalarProducerTests.test_operator_selection_conflicts_refuse_without_clearing_environment",
+          "tests.test_hia_agent_hosted_scalar_producer.HostedScalarProducerTests.test_outside_finite_core_is_refused_before_candidate_publication",
+          "tests.test_hia_agent_hosted_scalar_producer.HostedScalarProducerTests.test_retained_producer_receipt_requires_current_exact_source_and_target",
+          "tests.test_hia_agent_hosted_scalar_producer.HostedScalarProducerTests.test_selected_manifest_binds_target_without_changing_worker_source",
+          "tests.test_hia_agent_hosted_scalar_producer.HostedScalarProducerTests.test_target_format_result_schema_is_strict_in_both_validators",
+          "tests.test_hia_agent_hosted_scalar_producer.HostedScalarProducerTests.test_unsigned_widths_and_parameter_boundary_match_public_emitters",
+          "tests.test_hia_agent_hosted_scalar_producer.HostedScalarProducerTests.test_worker_manifest_and_request_use_the_same_selected_backend"
+        ],
+        "observed_test_log_lines": [
+          333,
+          334,
+          335,
+          336,
+          337,
+          338,
+          339,
+          340,
+          341,
+          342,
+          343,
+          344,
+          345,
+          346,
+          347
+        ]
+      },
+      {
+        "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_final_image",
+        "log_start_line": 353,
+        "summary": [
+          {
+            "count": 8,
+            "seconds": 0.047,
+            "line": 374
+          }
+        ],
+        "ok": true,
+        "observed_test_ids": [
+          "tests.test_hia_arm64_final_image.Arm64FinalFunctionBindingTests.test_all_eleven_actual_retained_objects_bind_complete_unique_final_functions",
+          "tests.test_hia_arm64_final_image.Arm64FinalFunctionBindingTests.test_bound_bytes_and_record_are_immutable_and_no_emitter_is_used",
+          "tests.test_hia_arm64_final_image.Arm64FinalFunctionBindingTests.test_complete_file_virtual_rx_mapping_and_aliases_refuse",
+          "tests.test_hia_arm64_final_image.Arm64FinalFunctionBindingTests.test_every_function_byte_binds_but_other_data_is_not_a_semantic_claim",
+          "tests.test_hia_arm64_final_image.Arm64FinalFunctionBindingTests.test_exact_export_extent_visibility_and_symbol_uniqueness_refuse",
+          "tests.test_hia_arm64_final_image.Arm64FinalFunctionBindingTests.test_header_format_unknown_target_and_complete_file_extent_refuse",
+          "tests.test_hia_arm64_final_image.Arm64FinalFunctionBindingTests.test_section_range_bss_dynamic_relocations_and_symbol_alias_refuse",
+          "tests.test_hia_arm64_final_image.Arm64FinalFunctionBindingTests.test_truncated_tables_strings_and_undefined_externals_refuse"
+        ],
+        "observed_test_log_lines": [
+          364,
+          365,
+          366,
+          367,
+          368,
+          369,
+          370,
+          371
+        ]
+      },
+      {
+        "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls",
+        "log_start_line": 377,
+        "summary": [
+          {
+            "count": 9,
+            "seconds": 7.095,
+            "line": 399
+          }
+        ],
+        "ok": true,
+        "observed_test_ids": [
+          "tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls.test_capture_failure_keeps_raw_prefix_and_unknown_cleanup",
+          "tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls.test_explicit_selection_changes_backend_and_default_omits_proof",
+          "tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls.test_final_context_deadline_cannot_publish_a_late_result",
+          "tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls.test_insufficient_remaining_budget_is_unknown_without_launch_or_replay",
+          "tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls.test_new_metadata_pairing_is_strict_in_both_schema_consumers",
+          "tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls.test_old_selection_keeps_machine_proof_refusal",
+          "tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls.test_proof_flag_requires_target_and_preserves_helper_conflicts",
+          "tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls.test_public_discovery_binds_example_guide_owner_and_supported_claims",
+          "tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls.test_unsupported_claims_and_execution_do_not_invoke_owner"
+        ],
+        "observed_test_log_lines": [
+          388,
+          389,
+          390,
+          391,
+          392,
+          393,
+          394,
+          395,
+          396
+        ]
+      },
+      {
+        "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_v8_leaf_translation.V8LeafSourceTests",
+        "log_start_line": 402,
+        "summary": [
+          {
+            "count": 20,
+            "seconds": 0.105,
+            "line": 435
+          }
+        ],
+        "ok": true,
+        "observed_test_ids": [
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_changed_source_cannot_promote_a_synthetic_terminal",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_explicit_raw_bytes_and_function_are_required",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_late_synthetic_terminal_is_not_a_proof",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_legacy_v1_v7_whitelist_and_receipt_schema_are_unchanged",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_native_manifest_presence_refuses_before_admission_or_source_read",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_old_primitive_version_and_structured_projection_are_not_new_raw_v8",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_original_replay_mismatch_cannot_promote_a_synthetic_counterexample",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_projection_is_rechecked_before_the_old_query",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_public_selection_and_full_signature_are_preserved",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_raw_identity_and_independently_reverified_projection_stay_separate",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_real_empty_worker_scope_is_refused_without_owner_loading",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_real_f96_effects_and_f98_call_remain_unknown",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_resources_and_explicit_null_return_loans_are_not_erased",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_scope_presence_query_never_checks_bound_objects",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_selection_after_legacy_return_refuses_before_subject_hash_or_replay",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_selection_during_final_source_observation_cannot_be_accepted",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_timeout_is_bounded_before_query",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_valid_acyclic_branch_is_still_outside_new_leaf_domain",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_whole_original_is_verified_before_extracting_valid_leaf",
+          "tests.test_hia_v8_leaf_translation.V8LeafSourceTests.test_wrong_legacy_subject_cannot_promote_a_synthetic_terminal"
+        ],
+        "observed_test_log_lines": [
+          413,
+          414,
+          415,
+          416,
+          417,
+          418,
+          419,
+          420,
+          421,
+          422,
+          423,
+          424,
+          425,
+          426,
+          427,
+          428,
+          429,
+          430,
+          431,
+          432
+        ]
+      },
+      {
+        "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_execution_request_binding.ExecutionRequestBindingSourceTests",
+        "log_start_line": 438,
+        "summary": [
+          {
+            "count": 5,
+            "seconds": 0.002,
+            "line": 456
+          }
+        ],
+        "ok": true,
+        "observed_test_ids": [
+          "tests.test_hia_agent_execution_request_binding.ExecutionRequestBindingSourceTests.test_binding_does_not_mutate_caller_arguments",
+          "tests.test_hia_agent_execution_request_binding.ExecutionRequestBindingSourceTests.test_default_and_delivery_only_keep_original_two_field_wire",
+          "tests.test_hia_agent_execution_request_binding.ExecutionRequestBindingSourceTests.test_existing_hosted_binding_is_preserved",
+          "tests.test_hia_agent_execution_request_binding.ExecutionRequestBindingSourceTests.test_explicit_execution_changes_digest_but_not_tool_key_owner",
+          "tests.test_hia_agent_execution_request_binding.ExecutionRequestBindingSourceTests.test_retained_replay_identity_check_is_selected_only"
+        ],
+        "observed_test_log_lines": [
+          449,
+          450,
+          451,
+          452,
+          453
+        ]
+      }
+    ],
+    "catalog": {
+      "command": "python -B tools/generate_hia_agent_native_contract.py",
+      "following_git_diff_exit_code": 0,
+      "evidence_line": 472,
+      "output": {
+        "catalog_sha256": "597fcaee0ba4b2581a6c756fdb13f629cdc1e8b88a91ec759d8c6e9923e34b83",
+        "tool_count": 11,
+        "schema_count": 22,
+        "check_count": 284,
+        "claims": {
+          "wire_schema_checks_passed": true,
+          "runtime_tools_registered": false,
+          "runtime_integration_tested": false,
+          "direct_native_execution_tested": false,
+          "agent_cold_start_tested": false,
+          "net_optimization_gain_measured": false
+        }
+      },
+      "limit": "Schema/catalog checks and zero diff; false runtime/Native/performance claims preserved."
+    },
+    "component_generation": {
+      "count": 89,
+      "unique_count": 89,
+      "ordered_modules": [
+        "core_workspace_pipeline",
+        "core_workspace_facts",
+        "core_workspace_facts_cli",
+        "core_workspace_materialize",
+        "core_workspace_cli",
+        "capability_renaming",
+        "core_module_graph",
+        "scalar_module_object",
+        "scalar_helper_module_object",
+        "scalar_helper_module_frontend",
+        "borrowed_module_object",
+        "borrowed_module_frontend",
+        "borrowed_module_linker",
+        "borrowed_write_module_object",
+        "borrowed_write_module_frontend",
+        "borrowed_write_module_linker",
+        "borrowed_cfg_module_object",
+        "borrowed_cfg_module_frontend",
+        "borrowed_cfg_module_linker",
+        "resource_module_object",
+        "resource_module_frontend",
+        "resource_module_linker",
+        "resource_module_object_v2",
+        "resource_module_frontend_v2",
+        "resource_module_linker_v2",
+        "core_workspace_json",
+        "core_workspace_json_cli",
+        "agent_identity",
+        "agent_slice",
+        "elf_linker",
+        "native_filter",
+        "core_json_cli",
+        "agent_stdio",
+        "agent_snapshot",
+        "agent_snapshot_json",
+        "agent_snapshot_json_cli",
+        "sha256_stream",
+        "native_observer",
+        "sha256",
+        "json_preflight",
+        "json_decode",
+        "json_canonical",
+        "core_json_frontend",
+        "selfhost",
+        "selfhost_keyword_modules",
+        "agent_binary64",
+        "agent_data_json",
+        "instruction_policy",
+        "program_shape",
+        "function_shape",
+        "artifact_publication",
+        "core_admission_cli",
+        "core_admission",
+        "agent_binary64_format",
+        "core_patch",
+        "core_patch_cli",
+        "core_patch_result_cli",
+        "composite_types",
+        "task_helpers",
+        "composite_functions",
+        "composite_constructor",
+        "composite_outer",
+        "worker_request",
+        "release_install",
+        "release_selection",
+        "retirement_state",
+        "agent_journal",
+        "execution_budget",
+        "candidate_budget",
+        "source_build",
+        "nominal_json",
+        "slot_ledger",
+        "cli_control",
+        "cli_format",
+        "json_wire",
+        "worker_report",
+        "machine_encoding",
+        "arm64_encoding",
+        "arm64_object_container",
+        "arm64_scalar_packet",
+        "machine_state",
+        "machine_instructions",
+        "machine_plan",
+        "core_lowering",
+        "core_emitter",
+        "byte_wrapper",
+        "machine_object",
+        "execution_observation",
+        "continuation"
+      ],
+      "execution_semantics": "The original set -eu loop executes each of the 89 modules in order; one git diff --exit-code follows the completed loop. Reaching the next step without an error annotation evidences completion of the loop and that aggregate diff check. Separate per-module receipts and per-module diff checks are not present.",
+      "body_log_lines": [
+        473,
+        655
+      ],
+      "reported_json_outputs": [
+        {
+          "line": 507,
+          "value": {
+            "bytes": 374376,
+            "capacity": {
+              "SSA": 846,
+              "blocks": 1233,
+              "blocks_per_function": 75,
+              "functions": 92,
+              "instructions": 6418,
+              "parameters": 16
+            },
+            "profile": "hia.resource-module-kernel.v1-linux-x86_64",
+            "sha256": "ecd03ef5e26e47ed8ac501a57183210a541e49cb49804fdf94ded467e36164a6"
+          }
+        },
+        {
+          "line": 510,
+          "value": {
+            "bytes": 400506,
+            "capacity": {
+              "SSA": 846,
+              "blocks": 1319,
+              "blocks_per_function": 75,
+              "functions": 95,
+              "instructions": 6766,
+              "parameters": 16
+            },
+            "profile": "hia.resource-module-kernel.v2-linux-x86_64",
+            "sha256": "798be25ce50f05d0f3da0d8f43f409818e69cfd8edbd93f2e3ea6c7f4d749c78"
+          }
+        },
+        {
+          "line": 532,
+          "value": {
+            "blocks": 1475,
+            "bytes": 469038,
+            "functions": {
+              "account_nodes": "f44",
+              "adjacent": "f28",
+              "align8": "f42",
+              "args": "f4",
+              "bulk_buffer": "f49",
+              "bulk_range_guard": "f48",
+              "call_loan": "f106",
+              "call_results": "f95",
+              "cast_integer": "f89",
+              "chain_bytes_drop": "f86",
+              "chain_bytes_head": "f87",
+              "chain_bytes_is_empty": "f88",
+              "chain_bytes_pop": "f85",
+              "chain_bytes_push": "f84",
+              "chain_drop_call": "f80",
+              "chain_drop_helper": "f81",
+              "chain_instruction": "f83",
+              "chain_store_transfer": "f82",
+              "check_calls": "f12",
+              "check_graph": "f11",
+              "checked_integer": "f46",
+              "cli_begin": "f107",
+              "cli_finish": "f109",
+              "cli_to": "f108",
+              "compile": "f0",
+              "copy_argument": "f16",
+              "decimal": "f31",
+              "define": "f8",
+              "discover_blocks": "f119",
+              "edge": "f5",
+              "elf_begin": "f40",
+              "elf_finish": "f41",
+              "elf_section": "f43",
+              "emit": "f25",
+              "emit4": "f24",
+              "emit8": "f23",
+              "emit_bytes": "f45",
+              "expect": "f27",
+              "explicit_trap": "f102",
+              "export_loader_hook": "f124",
+              "export_wrapper": "f122",
+              "exports_finish": "f123",
+              "fail": "f35",
+              "fix_all": "f22",
+              "frame": "f15",
+              "function_start": "f14",
+              "get": "f37",
+              "guard_failure": "f110",
+              "identifier": "f111",
+              "instruction": "f6",
+              "instruction_ahead": "f117",
+              "instruction_effects": "f92",
+              "integer_type": "f96",
+              "integer_width": "f99",
+              "is_word": "f32",
+              "keyword": "f33",
+              "load_var": "f17",
+              "loan_access": "f52",
+              "loan_ancestor": "f53",
+              "loan_argument": "f60",
+              "loan_borrow": "f56",
+              "loan_call": "f58",
+              "loan_finish": "f57",
+              "loan_incoming": "f59",
+              "loan_live": "f51",
+              "loan_operation": "f54",
+              "loan_produce": "f55",
+              "loan_transfer": "f61",
+              "lookup_identifier": "f113",
+              "match": "f34",
+              "mem": "f20",
+              "next_token": "f30",
+              "normalize": "f19",
+              "operation": "f7",
+              "operation_dispatch": "f50",
+              "owned_allocate_libc": "f74",
+              "owned_branch": "f70",
+              "owned_define_outputs": "f69",
+              "owned_drop_libc": "f75",
+              "owned_elf_finish": "f79",
+              "owned_elf_relocations": "f78",
+              "owned_immediate": "f72",
+              "owned_import": "f73",
+              "owned_instruction": "f77",
+              "owned_move_buffer": "f76",
+              "owned_patch": "f71",
+              "owned_read_outputs": "f68",
+              "owner_call_consume": "f65",
+              "owner_consume": "f64",
+              "owner_free": "f62",
+              "owner_produce": "f63",
+              "owner_type": "f67",
+              "parse_block": "f3",
+              "parse_effects": "f90",
+              "parse_function": "f1",
+              "parse_params": "f2",
+              "put": "f36",
+              "read_block_name": "f118",
+              "read_exports": "f120",
+              "read_function_name": "f114",
+              "read_result_types": "f93",
+              "read_return_loans": "f103",
+              "read_type": "f10",
+              "read_value_name": "f116",
+              "relocation": "f21",
+              "require_effects": "f91",
+              "reserved_function": "f115",
+              "resource_type": "f66",
+              "return_results": "f94",
+              "returned_consume": "f105",
+              "returned_loan": "f104",
+              "same_identifier": "f112",
+              "scalar_literal": "f100",
+              "scalar_type": "f98",
+              "select_scalar": "f47",
+              "separated": "f29",
+              "signed_integer": "f101",
+              "signed_type": "f97",
+              "state_get32": "f39",
+              "state_put32": "f38",
+              "store_var": "f18",
+              "validate_exports": "f121",
+              "variable": "f9",
+              "wrapper": "f13",
+              "write4": "f26"
+            },
+            "operations": 8190
+          }
+        },
+        {
+          "line": 533,
+          "value": {
+            "initializer": {
+              "blocks": 13,
+              "functions": 8,
+              "instructions": 1639,
+              "maximum_SSA_names_per_function": 319,
+              "path": "examples/hia_bootstrap/selfhost_keyword_table.hepta",
+              "source_bytes": 71008,
+              "source_sha256": "0975ceaba49952966df3fb85c526ffec0c11fc6d36f1da5e264b55014bec5f9f"
+            },
+            "packer": {
+              "blocks": 49,
+              "functions": 10,
+              "instructions": 760,
+              "maximum_SSA_names_per_function": 363,
+              "path": "examples/hia_bootstrap/selfhost_keyword_bundle_packer.hepta",
+              "source_bytes": 36563,
+              "source_sha256": "fd49cd6aa1d15071d60d86618b79349b2a1ff6e0995e77718a8485a8ccc13cea"
+            },
+            "semantic": {
+              "blocks": 1466,
+              "functions": 125,
+              "instructions": 7791,
+              "maximum_SSA_names_per_function": 846,
+              "path": "examples/hia_bootstrap/selfhost_keyword_core.hepta",
+              "source_bytes": 454342,
+              "source_sha256": "d7d6af569d4d4bbde763d10230c68197708d68979980917b423b4789bcec5c74"
+            },
+            "table": {
+              "bytes": 5296,
+              "end": 1021888,
+              "keyword_count": 98,
+              "length_policy": 32,
+              "start": 1016592,
+              "table_sha256": "834e88f4a28568bf2ef6e2b6483f69221aa68af43236d846c6154e82a1cf3672"
+            }
+          }
+        }
+      ]
+    },
+    "core_only": {
+      "command": "python -B tools/check_hia_core_only.py",
+      "output": {
+        "hia_source_files": 208,
+        "hia_source_manifest_sha256": "38536a5c914591ad27189d5f12a4d2833e796de92dca6add834c2b168ca344d2",
+        "hia_source_suffix": ".hepta",
+        "high_level_source_language": "removed",
+        "package_python_files": 254,
+        "python_source_files": 1377,
+        "schema": "hepta.hia.core-only-source-check.v1",
+        "source_manifest_sha256": "5d427de0169a2198c6e82fddb919d990c29e10468a4aaaaf09f9c8f47a320677",
+        "status": "PASS",
+        "whole_native_delivery_qualified": false
+      },
+      "evidence_line": 667,
+      "limit": "Source inventory/discipline result only; whole_native_delivery_qualified remains false."
+    },
+    "not_reached": "The later broad Source gate and remaining ordinary Source-job steps are not established by this failed job. Do not import any old Source denominator or mark the entire Source job passed."
+  },
+  "native_prior_observations": {
+    "observed_tests": 64,
+    "unique_test_ids": 64,
+    "unittest_groups": 2,
+    "observed_skips": 0,
+    "observed_failures": 0,
+    "observed_errors": 0,
+    "class_counts": {
+      "tests.test_hia_agent_tool_discovery.ToolDiscoveryTests": 4,
+      "tests.test_hia_program_native.DirectExecutionTests": 11,
+      "tests.test_hia_program_native.DirectObjectTests": 13,
+      "tests.test_hia_program_native.DirectSystemLinkerTests": 2,
+      "tests.test_hia_program_native_review.DirectNativeIndependentReview": 3,
+      "tests.test_hia_program_native_review.DirectNativeProfileReview": 3,
+      "tests.test_hia_agent_runner_deadline.RunnerDeadlineTests": 4,
+      "tests.test_hia_agent_runner_sealed.SealedRunnerTests": 6,
+      "tests.test_hia_agent_native_transport_pagination.NativeDiscoveryPaginationTests": 12,
+      "tests.test_hia_agent_native_transport_pagination.NativeWriteDeadlineTests": 6
+    },
+    "groups": [
+      {
+        "command": "python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_tool_discovery",
+        "log_start_line": 336,
+        "summary": [
+          {
+            "count": 4,
+            "seconds": 6.769,
+            "line": 355
+          }
+        ],
+        "ok": true,
+        "observed_test_ids": [
+          "tests.test_hia_agent_tool_discovery.ToolDiscoveryTests.test_catalog_changes_before_publication_are_not_relabelled",
+          "tests.test_hia_agent_tool_discovery.ToolDiscoveryTests.test_complete_paged_catalog_is_the_exact_server_contract",
+          "tests.test_hia_agent_tool_discovery.ToolDiscoveryTests.test_discovered_examples_keep_conditional_and_identity_requirements",
+          "tests.test_hia_agent_tool_discovery.ToolDiscoveryTests.test_discovered_templates_bind_actual_core_and_emitted_native_results"
+        ],
+        "observed_test_log_lines": [
+          349,
+          350,
+          351,
+          352
+        ]
+      },
+      {
+        "command": "python -B - <<'PY'",
+        "log_start_line": 358,
+        "summary": [
+          {
+            "count": 60,
+            "seconds": 12.805,
+            "line": 449
+          }
+        ],
+        "ok": true,
+        "observed_test_ids": [
+          "tests.test_hia_program_native.DirectExecutionTests.test_all_integer_widths_wrapping_bits_shifts_and_signed_division",
+          "tests.test_hia_program_native.DirectExecutionTests.test_allocator_observer_checks_actual_frees_and_failed_allocation",
+          "tests.test_hia_program_native.DirectExecutionTests.test_bulk_operations_v2_through_v6_match_vm",
+          "tests.test_hia_program_native.DirectExecutionTests.test_checked_arithmetic_comparisons_casts_and_unary",
+          "tests.test_hia_program_native.DirectExecutionTests.test_checked_failures_abort_in_isolated_native_processes",
+          "tests.test_hia_program_native.DirectExecutionTests.test_owned_memory_zero_initialization_and_ordinary_error_cleanup",
+          "tests.test_hia_program_native.DirectExecutionTests.test_real_loops_calls_multiple_returns_and_parallel_block_moves",
+          "tests.test_hia_program_native.DirectExecutionTests.test_recursive_chain_and_composite_v7_have_real_dynamic_execution",
+          "tests.test_hia_program_native.DirectExecutionTests.test_scalar_c_abi_register_and_stack_arguments",
+          "tests.test_hia_program_native.DirectExecutionTests.test_v8_chain_head_returned_loans_and_pop",
+          "tests.test_hia_program_native.DirectExecutionTests.test_v8_parameter_loans_calls_cfg_recursion_and_aliases",
+          "tests.test_hia_program_native.DirectObjectTests.test_all_versioned_agent_core_examples_are_emitted_without_llvm",
+          "tests.test_hia_program_native.DirectObjectTests.test_artifact_mutation_rejected_even_with_recomputed_object_digest",
+          "tests.test_hia_program_native.DirectObjectTests.test_cli_native_object_and_explicit_target_rejection",
+          "tests.test_hia_program_native.DirectObjectTests.test_existing_output_is_preserved",
+          "tests.test_hia_program_native.DirectObjectTests.test_foreign_target_is_explicitly_rejected",
+          "tests.test_hia_program_native.DirectObjectTests.test_forged_verified_core_is_reverified_before_emission",
+          "tests.test_hia_program_native.DirectObjectTests.test_object_build_in_fresh_process_prohibits_llvm_import_and_process_launch",
+          "tests.test_hia_program_native.DirectObjectTests.test_object_build_within_caller_deadline_preserves_exact_bytes",
+          "tests.test_hia_program_native.DirectObjectTests.test_object_deadline_expiry_after_publication_withdraws_own_output",
+          "tests.test_hia_program_native.DirectObjectTests.test_object_deadline_expiry_during_inspection_prevents_publication",
+          "tests.test_hia_program_native.DirectObjectTests.test_object_deadline_expiry_during_real_reemission_prevents_publication",
+          "tests.test_hia_program_native.DirectObjectTests.test_object_generation_is_deterministic_and_bound_to_exact_core",
+          "tests.test_hia_program_native.DirectObjectTests.test_route_inventory_names_explicit_direct_machine_selection",
+          "tests.test_hia_program_native.DirectSystemLinkerTests.test_cli_native_shared_library_is_callable_with_ld",
+          "tests.test_hia_program_native.DirectSystemLinkerTests.test_system_linker_alone_produces_callable_shared_library",
+          "tests.test_hia_program_native_review.DirectNativeIndependentReview.test_dirty_high_bits_callee_saves_stack_arguments_and_page_probe",
+          "tests.test_hia_program_native_review.DirectNativeIndependentReview.test_invalid_complete_ranges_trap_before_any_partial_write",
+          "tests.test_hia_program_native_review.DirectNativeIndependentReview.test_zero_byte_memory_operations_call_neither_allocator_nor_libc_memory",
+          "tests.test_hia_program_native_review.DirectNativeProfileReview.test_future_verifier_admission_cannot_silently_extend_machine_lowering",
+          "tests.test_hia_program_native_review.DirectNativeProfileReview.test_nonexported_core_hook_name_stays_a_private_renamed_function",
+          "tests.test_hia_program_native_review.DirectNativeProfileReview.test_public_loader_hook_symbols_rejected_before_object_publication",
+          "tests.test_hia_agent_runner_deadline.RunnerDeadlineTests.test_expired_process_startup_terminates_the_original_child",
+          "tests.test_hia_agent_runner_deadline.RunnerDeadlineTests.test_expired_serialization_never_starts_a_child_and_removes_preparation",
+          "tests.test_hia_agent_runner_deadline.RunnerDeadlineTests.test_real_reference_process_completes_under_remaining_budget",
+          "tests.test_hia_agent_runner_deadline.RunnerDeadlineTests.test_request_preparation_is_deducted_from_the_communicate_timeout",
+          "tests.test_hia_agent_runner_sealed.SealedRunnerTests.test_cached_same_export_library_is_rejected_before_invocation",
+          "tests.test_hia_agent_runner_sealed.SealedRunnerTests.test_loader_error_closes_sealed_descriptor",
+          "tests.test_hia_agent_runner_sealed.SealedRunnerTests.test_mapping_refusal_and_missing_symbol_release_both_owned_resources",
+          "tests.test_hia_agent_runner_sealed.SealedRunnerTests.test_public_native_fallback_and_reference_mode_keep_their_results",
+          "tests.test_hia_agent_runner_sealed.SealedRunnerTests.test_repeated_loads_execute_new_bytes_without_fd_or_mapping_leaks",
+          "tests.test_hia_agent_runner_sealed.SealedRunnerTests.test_same_inode_overwrite_after_hash_cannot_change_executed_bytes",
+          "tests.test_hia_agent_native_transport_pagination.NativeDiscoveryPaginationTests.test_accepted_replay_can_finish_within_original_deadline",
+          "tests.test_hia_agent_native_transport_pagination.NativeDiscoveryPaginationTests.test_accepted_replay_keeps_original_key_and_total_deadline",
+          "tests.test_hia_agent_native_transport_pagination.NativeDiscoveryPaginationTests.test_complete_catalog_bytes_and_tool_count_are_bounded",
+          "tests.test_hia_agent_native_transport_pagination.NativeDiscoveryPaginationTests.test_fresh_cursor_pages_still_have_a_finite_limit",
+          "tests.test_hia_agent_native_transport_pagination.NativeDiscoveryPaginationTests.test_malformed_pages_cursors_and_duplicate_names_are_refused",
+          "tests.test_hia_agent_native_transport_pagination.NativeDiscoveryPaginationTests.test_real_empty_opaque_cursor_is_forwarded_without_ending_discovery",
+          "tests.test_hia_agent_native_transport_pagination.NativeDiscoveryPaginationTests.test_real_null_cursor_is_not_a_complete_observation",
+          "tests.test_hia_agent_native_transport_pagination.NativeDiscoveryPaginationTests.test_real_repeated_cursor_is_rejected_before_a_third_page",
+          "tests.test_hia_agent_native_transport_pagination.NativeDiscoveryPaginationTests.test_real_slow_pages_share_one_original_deadline",
+          "tests.test_hia_agent_native_transport_pagination.NativeDiscoveryPaginationTests.test_real_two_page_catalog_is_preserved",
+          "tests.test_hia_agent_native_transport_pagination.NativeDiscoveryPaginationTests.test_repeated_empty_cursor_keeps_the_existing_cycle_bound",
+          "tests.test_hia_agent_native_transport_pagination.NativeDiscoveryPaginationTests.test_timeout_before_any_accepted_result_stays_unknown",
+          "tests.test_hia_agent_native_transport_pagination.NativeWriteDeadlineTests.test_accepted_replay_write_timeout_keeps_original_operation",
+          "tests.test_hia_agent_native_transport_pagination.NativeWriteDeadlineTests.test_buffered_frames_share_deadline_and_skip_blank_lines",
+          "tests.test_hia_agent_native_transport_pagination.NativeWriteDeadlineTests.test_partial_writes_preserve_complete_rpc_and_notification_frames",
+          "tests.test_hia_agent_native_transport_pagination.NativeWriteDeadlineTests.test_response_decode_cost_cannot_admit_late_completion",
+          "tests.test_hia_agent_native_transport_pagination.NativeWriteDeadlineTests.test_stalled_rpc_and_notify_obey_deadline_and_fence_partial_frames",
+          "tests.test_hia_agent_native_transport_pagination.NativeWriteDeadlineTests.test_writable_poll_cannot_admit_bytes_after_deadline"
+        ],
+        "observed_test_log_lines": [
+          387,
+          388,
+          389,
+          390,
+          391,
+          392,
+          393,
+          394,
+          395,
+          396,
+          397,
+          398,
+          399,
+          400,
+          401,
+          402,
+          403,
+          404,
+          405,
+          406,
+          407,
+          408,
+          409,
+          410,
+          411,
+          412,
+          413,
+          414,
+          415,
+          416,
+          417,
+          418,
+          419,
+          420,
+          421,
+          422,
+          423,
+          424,
+          425,
+          426,
+          427,
+          428,
+          429,
+          430,
+          431,
+          432,
+          433,
+          434,
+          435,
+          436,
+          437,
+          438,
+          439,
+          440,
+          441,
+          442,
+          443,
+          444,
+          445,
+          446
+        ]
+      }
+    ],
+    "caller_inventory": {
+      "line": 335,
+      "value": {
+        "schema": "hepta.hia.caller-inventory-preflight.v1",
+        "scope": "LOADER_ONLY",
+        "status": "PASS",
+        "tests_executed": 0,
+        "native_executed": false,
+        "source_stable": true,
+        "groups": 16,
+        "exception": null,
+        "mismatches": []
+      }
+    },
+    "direct_gate": {
+      "selected_modules": [
+        "tests.test_hia_program_native",
+        "tests.test_hia_program_native_review",
+        "tests.test_hia_agent_runner_deadline",
+        "tests.test_hia_agent_runner_sealed",
+        "tests.test_hia_agent_native_transport_pagination"
+      ],
+      "observed_tests": 60,
+      "seconds": 12.805,
+      "complete_nonempty_loader_check": true,
+      "errors_failures_skips_expected_failures_unexpected_successes_all_rejected": true,
+      "log_lines": [
+        358,
+        451
+      ]
+    },
+    "dependency_preparation": {
+      "cargo_version": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+      "rustc_version": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "command": "cargo fetch --locked --manifest-path rust/hia-core-shadow/Cargo.toml",
+      "manifest_and_lock_sha_checks": "both OK",
+      "git_diff": "no error before next step",
+      "limit": "Dependency preparation and input stability, not evidence of Rust build/tests.",
+      "log_lines": [
+        452,
+        497
+      ]
+    },
+    "post_failure_retention": {
+      "keyword_upload": "No matching files warning; no keyword artifact uploaded.",
+      "general_artifact_metadata": {
+        "name": "hia-core-native-4d3e67afd390eef77a48da6e2dd1428a1def8e0a-1",
+        "run_id": 49481691375,
+        "artifact_id": 16854895529,
+        "reported_files": 2,
+        "reported_zip_bytes": 125805,
+        "reported_zip_sha256": "096da5826ad626a76e7eb9e5020e963640f9db9e02db8d8d300f57011162c7a9"
+      },
+      "artifact_body_read": false,
+      "limit": "Upload metadata is not an inspection of the ZIP or its two filenames. No artifact retrieval is needed to establish this first-line gate failure."
+    },
+    "not_reached": "No cold qualification, subsequent keyword qualification, language/caller matrix, full-f0 or general later Native gate result is established by this failed job."
+  },
+  "necessary_fix": {
+    "production_algorithm_change_required_by_these_logs": false,
+    "derivative_action": "Run the already authored official two-round five-command chain on exact 4d3; preserve exact full catalog and five-output allowlist; publish only the actual generated delta and full final map; then obtain that successor's own ordinary CI.",
+    "queued_carrier_reported_by_root": "c31535d89a686960eac36a60ef15ca3c685e6582",
+    "carrier_static_peer": "f2fa2d0743916dcfb0fadfed3d6ca8251aa7d41e",
+    "per_round_commands": [
+      "python -I -B tools/generate_hia_agent_native_contract.py",
+      "python -B -m tools.generate_hia_agent_journal",
+      "python -I -B tests/test_hia_selfhost_language_coverage.py --generate-inventory",
+      "python -I -B tools/generate_hia_selfhost_contract.py",
+      "python -I -B tools/generate_hia_selfhost_contract.py --check"
+    ],
+    "allowed_derived_paths": [
+      "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json",
+      "examples/hia_bootstrap/agent_journal.hepta",
+      "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json",
+      "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+    ],
+    "forbidden_shortcuts": [
+      "Do not bypass or weaken validate_contract.",
+      "Do not hand-write source hashes or qualification claims.",
+      "Do not raise the 180-second owner, 2-second target or worker-concurrency limits.",
+      "Do not treat c315 as executed or successful before its actual records.",
+      "Do not transfer parent Source/Native/formal or compact-reference performance results to 4d3 or its successor."
+    ],
+    "residual_uncertainty": "Passing regenerated source identity admits the cold path; it does not prove that later cold runtime or any other gate will pass. These logs neither measure compact-reference speed nor resolve or reproduce the earlier actual cold timeout."
+  },
+  "review_integrity": {
+    "assertion_count": 35,
+    "assertions": [
+      "source log bytes",
+      "source log sha256",
+      "source log git_blob",
+      "source actual source commit present",
+      "source observed unittest IDs all ok",
+      "source IDs join summary without duplicates",
+      "source every group IDs/summary/OK join",
+      "source unique terminal contract error",
+      "source unique logged step exit1",
+      "native log bytes",
+      "native log sha256",
+      "native log git_blob",
+      "native actual source commit present",
+      "native observed unittest IDs all ok",
+      "native IDs join summary without duplicates",
+      "native every group IDs/summary/OK join",
+      "native unique terminal contract error",
+      "native unique logged step exit1",
+      "Source 11 groups 129",
+      "Native 2 groups 64",
+      "89 unique component generators",
+      "tools/replay_hia_selfhost_cold.py bytes joins final source map",
+      "tools/replay_hia_selfhost_cold.py sha256 joins final source map",
+      "tools/replay_hia_selfhost_cold.py git_blob joins final source map",
+      "tools/hia_selfhost_contract.py bytes joins final source map",
+      "tools/hia_selfhost_contract.py sha256 joins final source map",
+      "tools/hia_selfhost_contract.py git_blob joins final source map",
+      "tools/generate_hia_selfhost_contract.py bytes joins final source map",
+      "tools/generate_hia_selfhost_contract.py sha256 joins final source map",
+      "tools/generate_hia_selfhost_contract.py git_blob joins final source map",
+      "SUPPORT unchanged from 1f8 to 4d3",
+      "cold first statement is validate_contract",
+      "contract validation precedes cold run_owned",
+      "exact declared-vs-recomputed support equality guard",
+      "public review excludes private transport/host identifiers"
+    ],
+    "original_action_endpoint_reads": 0,
+    "artifact_downloads": 0,
+    "new_product_or_test_executions": 0,
+    "new_qualification_runs": 0,
+    "ref_writes": 0,
+    "all_ids_retained": true,
+    "final_precision_note": "The aggregate component git-diff check is after the 89-command loop, not repeated after each module."
+  },
+  "final_conclusion": "Both actual jobs remain FAILURE. All listed completed controls are preserved within their exact source and scopes. The same stale SUPPORT equality gate caused both failures; no second cold-runtime failure is observed."
+}

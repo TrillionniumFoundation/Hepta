@@ -1,0 +1,110 @@
+{
+  "schema": "hia.audit.ci107-path-intake-b602-candidate-index.v1",
+  "status": "PRODUCT_FROZEN_SOURCE_RESULTS_PENDING",
+  "base_runtime": "adfc83befbde4598ca7b1fef492f8ac7b7470304",
+  "proposed_hepta": "b6020051d146601d8ba2a270f9d0f76c0331ec47",
+  "original_failure_hepta": "1f8f4cc5d6eff42dd951c3b09eee404b0c23f13b",
+  "bundle": {
+    "bytes": 1850847,
+    "sha256": "e5872042f8860255b20a308c6c36fd7fe5add5f73e9d2b775eb613aad9b2a891",
+    "git_blob": "4f92d6c36f0a8e185678a80f15e21baddc86e3d5"
+  },
+  "files": [
+    {
+      "path": "tests/hia_native_helper_mcp_integration.py",
+      "before": {
+        "bytes": 556459,
+        "sha256": "b3a9ca2b46f0f8c582a67750c8b2949fed6dbf8bafef7b218f32bb52e2992e66",
+        "git_blob": "2d30e85ac7afc740d51e8ffc6804f3967a7a39cb"
+      },
+      "after": {
+        "bytes": 560063,
+        "sha256": "d5b99e528c0c9905915e82d44cebad90ac772767171aa05bb8317bc6104192fe",
+        "git_blob": "7782df96e2b56cbb7ffbacfa4b63977219bdf3ac"
+      }
+    },
+    {
+      "path": "tests/test_hia_native_helper_mcp_integration.py",
+      "before": {
+        "bytes": 260958,
+        "sha256": "13fd6b53b3337d90e30c45fe0002b10a8a4c739e818376f8d1a5639baec86651",
+        "git_blob": "3c30e24c9ce0f5b143e8488cb44859420b3ade97"
+      },
+      "after": {
+        "bytes": 269277,
+        "sha256": "11a6fda610e27dc098344a1b94b90b4cd08a48e76442b40088cbf5fd4981ce6d",
+        "git_blob": "fdbae0403dfc01a3239f420fe89fef3ad11d5110"
+      }
+    },
+    {
+      "path": ".github/workflows/hia-common-native-integration.yml",
+      "before": {
+        "bytes": 44220,
+        "sha256": "22826d1136d2d5d51a5c111cd7766250cd1fda1b514ee99b06d60ed3444015b4",
+        "git_blob": "3f01c0fc56abc87a5929fd6c6667467415337868"
+      },
+      "after": {
+        "bytes": 44220,
+        "sha256": "85e95f3bfc88535c37dddd415fb12d27461ddf64cdf28d65d40fe0eaa3d79989",
+        "git_blob": "5df3ef98c8accb724933ac237d3eee63cafe30fc"
+      }
+    }
+  ],
+  "strict_patch": {
+    "bytes": 16475,
+    "sha256": "fb4236880cd0cd93f1143ea8a2ff0034bfd70194c7fa11eb6f5a0493578940ce",
+    "git_blob": "c84e28bc2c565bf94e666111e1e5037f61ed420b",
+    "paths": 3,
+    "hunks": 6
+  },
+  "pair_overlay": {
+    "bytes": 651,
+    "sha256": "b28b513ab94d9a1d59eb0a3e62abfcce50af5cd64a812c908a89fce3af32f89a",
+    "git_blob": "2a8cf399ee085eabac0023fd016f23400eab2434",
+    "scope": "33 key source bodies and full catalog equal according to independent Backend and Root joins; fresh b602 source/Native and common gate results remain required"
+  },
+  "independent_static_peer": "41f24499525886723929c5d6047c091a1ceb97b9",
+  "actual_cause": {
+    "type": "ValidationError",
+    "trace": [
+      "main:7602",
+      "compiler_owned_source_mcp_scene:4491",
+      "Session.artifact:220",
+      "ToolClient.result:162",
+      "ToolClient.call:133",
+      "Draft202012Validator.validate:450"
+    ],
+    "failure_stage": "client input-schema validation before workspace hia_artifact journal/dispatch",
+    "compiler_calls": 43,
+    "compiler_candidate_verify_emit_calls": 0,
+    "workspace_bytes": 1161321,
+    "workspace_characters": 1161321,
+    "inline_limit_characters": 65536,
+    "path_limit_bytes": 8388608,
+    "original_log": {
+      "bytes": 212864,
+      "sha256": "f6ab4e04f1cdc378b7522649def3dd13812753b7dda17e4bb33268e2025b2ae1",
+      "git_blob": "53982644778ba5f434ca7179183c1103d488170c"
+    },
+    "diagnostic_projection": {
+      "bytes": 9072,
+      "sha256": "88443317881b57ab7fa44d9aa869deff2aa08266fc0d26c51cf161253c8e0147",
+      "git_blob": "f7d41b6099bd00133edc568830eb946f2be7864b"
+    },
+    "original_workspace": {
+      "bytes": 1161321,
+      "sha256": "835f346379a6f49b0b438dc41360c8aa2036e469f28c49647d47cc3fe73d1240",
+      "git_blob": "7ac3a36ac801ab52db429d32ada8cee41100d783"
+    },
+    "original_provenance": {
+      "bytes": 599276,
+      "sha256": "a03dd7a9a895964afa6719721f22e1c230d927ee02d9329ba0d813f5e182b927",
+      "git_blob": "a5e017a76e417227bd1b4ca6e98a407f763036bf"
+    },
+    "hepta_commit": "1f8f4cc5d6eff42dd951c3b09eee404b0c23f13b"
+  },
+  "source_state": "NOT_DISPATCHED; nine actual original/new controls and separate full-original-workspace data capture are authorized and preparation is in progress",
+  "all_product_budgets_unchanged": true,
+  "no_new_workflow": true,
+  "no_author_ref_or_product_execution": true
+}

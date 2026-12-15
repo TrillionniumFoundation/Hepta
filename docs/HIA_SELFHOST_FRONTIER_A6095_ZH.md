@@ -1,0 +1,55 @@
+# b602：全 Core 自托管的未闭合边界与下一阶段
+
+## 结论与固定范围
+
+本稿固定 Hepta `b6020051d146601d8ba2a270f9d0f76c0331ec47`，树 `2ae3add5a324e44976ffabbcd09109ee20fa765f`。它已完成官方派生同步；本稿不替其后续 Source、Formal、Native 或 MCP 运行下结论。SUPPORT 的 `whole_HIA_language_self_hosted=false` 仍准确：有限编译器固定点、若干原生组件与完整语言／产品入口贯通，是不同验收对象。[S1]
+
+**编译器自托管与所有运行支撑改写为 HIA，也应分开验收。** Rust 承担 MCP 和进程保管，并不独自否定某个编译器的自托管；同样，编译器能编译自身，也不能据此宣称 Python worker、SQLite 或 Rust Runtime 已经退役。SUPPORT 中 `native_retirement_state` 说的是进程内 foreign 资源的释放／重试状态，不是宿主语言退役开关。[S1][R1]
+
+## 尚未闭合的具体职责
+
+| 边界 | b602 的实际实现与入口 | HIA 已承担的部分；尚缺的贯通 |
+|---|---|---|
+| 公共输入与完整准入 | 公开 API `hia_program.verify_program` 委托内部 `_verify_program_impl` 完成准入；`_decode` 仍负责有界快照、解码／canonical transport。显式选中原生 admission 后可走 HIA 的完整 primitive 检查，但默认仍有 Python 检查路径。 | `core_admission.hepta` 已覆盖完整 primitive v1–v8 的声明、类型、CFG、effects 和资源关系；这不替代当前默认输入桥，也不使其编译器覆盖域自动变成完整 Core。[S1][S2] |
+| composite／nominal lowering | 公共 verifier 遇 composite 调用 Python `hia_program_composite.elaborate_program`，随后独立重验生成的 primitive Core；structured 与 canonical 两种原文必须相符。 | workspace pipeline 只接受明确 primitive v8，不能把 composite、旧版本或 nominal 擦除后冒充支持。要完成全 Core，需要在 HIA 中实现对应 lowering／诊断并保留后续独立准入，或者明确把它排除在阶段合同外。[S2][S3] |
+| 公共构建与代码生成 | `build_core(backend="native")` 调 Python direct emitter；显式 `backend="selfhost"` 调 `build_program_selfhost`，仍先执行 Python `verify_program`、`as_dict`、导出检查与 JSON 编码。 | selfhost 子进程已经负责表示 lowering、语义检查、机器码及 ELF 输出；父 Python 仍负责公共准入、源码／镜像身份、期限、进程和发布。仅绕过 LLVM 或外部汇编器，不会消除指令选择、值位置／寄存器映射、ABI 与编码正确性义务。[S3][S4] |
+| 语言覆盖与 current compiler | 当前 `selfhost.hepta` 是 469,038 B、SHA256 `510783fa…56f8c8b`；compiler-owned 固定 f0 则读取 466,227 B 的历史 AFE fixture。 | 历史 125 函数／8,136 operations 的闭包不是 current compiler。当前 compiler profile 仍有 128 functions、8,192 instructions、内部结果数等界；一般 Core checker／对象链接仍有声明未实现域。这些是该编译 profile 的限制，不是整个 HIA 语言上限。有限 B1=B2=B3 不证明所有输入、所有 Core 形式或所有后端。[S1][S5] |
+| workspace 到最终产物 | `compile_workspace(..., pipeline_manifest=...)` 已能让 HIA 连续承担 workspace JSON、图与物化、完整 primitive admission、frontend 和 bounded compiler。输出为 x86-64 ELF ET_REL。 | 这条路线仍是显式工具入口，`production_activated=false`；普通 API／worker 未因此统一使用它。其 `compile_pipeline` 仍用 Python 读取 manifest／镜像、启动进程及写文件，最终链接、装载和执行是另外的义务。现有 HIA static linker 也明确不是通用链接器。[S1][S6][S7] |
+| Agent 领域服务与持久化 | Python worker 调用 service／store；Rust provider 负责固定 host、catalog、权限、请求／重放与原 owner 的终态关联。 | HIA 已有 worker-request、stdio dispatcher 和 journal 决策组件；但 service 操作、上下文／证明授权、SQLite 事务与耐久性、外部对象、时钟和安装仍有宿主责任。SUPPORT 明示 ordinary worker/service/SQLite 未替换、默认 native selection 未切换。[S1][S8][R1] |
+| 引导、安装与平台 | 当前 pipeline builder 仍是 Python，要求同源 fresh cold；公共五个 build profiles 中，除限定 Linux x86-64 selfhost 分支外，其他相应 producer 仍标 hosted。 | HIA source-build、release-install、release-selection 能承担各自明确的原生环节，但不等于公共项目构建、live worker migration 或全部平台交付。五个 profiles 是选择描述，不能把某一平台对象输出当设备运行／全平台自托管资格。[S1][S3][S7] |
+
+上表中的 `false` 是合同边界，不应另计为若干次运行失败。反过来，组件存在也不能代替其当前源码上的接线与实际验收。
+
+## 建议的最小下一阶段
+
+**交付“一条显式、可安装的 primitive-v8 workspace → x86-64 ELF 对象构建入口”，复用现有四段 native pipeline，先关闭这一条入口的宿主 payload 处理依赖。**
+
+以现有 `compile_workspace(..., pipeline_manifest=...)` 为实现基础，原始输入限定为有界、不可变、闭合 inline workspace bytes；原 HIA workspace policy、完整 primitive admission、frontend 和 bounded semantic compiler 必须全部执行。保持现有默认入口、composite 支持和 MCP 权限合同。Python 可继续承担操作系统边界与构建证据，不能暗中回退为 payload 解析器、materializer 或语义 checker。[S6][S7]
+
+**这不是把实验脚本换个名称。** 当前 `compile_pipeline` 使用 `Path.read_bytes()`、`subprocess.run(capture_output=True, timeout=20)` 和本地文件写入；其读入／输出界有部分在完整取得字节后检查。若将它提升为支持的公共入口，应复用已存在 `hia_program_selfhost` 中的固定 manifest pin、同 FD 保管、完整有界流、绝对期限、原 leader 清理及发布回读机制，并适配 pipeline 的确切 image/profile。不能因现有 receipt 写了“native”就省掉这些边界。[S4][S6]
+
+完整 pipeline 与旧公共 selfhost 使用不同的 manifest／镜像 profile；必须分别保留各自上限和确切来源合同，不能改名套入旧选择器或放宽旧 profile。该适配及其公共接线尚未实现。
+
+### 客观退出条件
+
+1. **入口和域明确。** 一条固定 CLI／API 能接收该 raw workspace profile；非法版本、nominal/composite、非闭合导入、越界和不支持的 ABI 明确拒绝。普通 public verifier、旧入口和默认选择不变，不接受 caller receipt 或预验证字典替代实际 admission。
+2. **完整当前来源闭合。** 使用当前 active compiler，而非历史 AFE 固定 f0；fresh cold、各 HIA component、packer、最终可执行镜像和实际生成对象来自同一完整 source authority。保存全部原文与 receipt，验证前后身份；SUPPORT 只能由原生成器更新。
+3. **证明本入口实际不依赖宿主 payload 实现。** 正例必须真实经过 workspace policy → 完整 Core admission → frontend → native compiler；有针对性的控制让 Python payload decoder／materializer／renderer／semantic checker 一旦被调用就失败。它们不能被替身模拟成成功；组件拒绝、timeout、unknown、来源变化均不得 fallback 或发布成功。
+4. **语义与 bytes 两端都验收。** 有代表性的合法输入与原路径比较完整输出／ABI／语义；真实无效类型、effects、资源边、结构和不支持输入仍被对应阶段拒绝。最终 ET_REL 的完整字节、符号和允许导入必须与请求及 receipt 绑定，篡改必须拒绝。有限用例成功仍不宣称全输入证明。
+5. **保管和预算不退让。** 源码、镜像、manifest、输出均完整有界读取并前后核验；只执行核准的 sealed code，输出经原发布／回读流程。沿现有阶段和总期限，保留 cold 的 180 秒与两 worker 上限；不预热移出计时、不以重试或加预算换成功。对同一固定最终源码完成原受影响门后，才把该入口标成已交付。
+
+该阶段完成后，能声称的是“此受限入口的 payload 编译链已由 HIA 承担，宿主仅保留声明的保管职责”。下一项才是 composite／nominal lowering 与更广 compiler 覆盖；Agent 持久化和多平台迁移另立验收。compact JSON 的性能收益仍需实际同源流程观察，不能据此次派生同步或静态省字节推算。
+
+## 不可变来源
+
+[S1]: https://github.com/TrillionniumFoundation/Hepta/blob/b6020051d146601d8ba2a270f9d0f76c0331ec47/docs/HIA_SELFHOST_CORE_SUPPORT.json
+[S2]: https://github.com/TrillionniumFoundation/Hepta/blob/b6020051d146601d8ba2a270f9d0f76c0331ec47/hepta/hia_program.py
+[S3]: https://github.com/TrillionniumFoundation/Hepta/blob/b6020051d146601d8ba2a270f9d0f76c0331ec47/hepta/hia_core_api.py
+[S4]: https://github.com/TrillionniumFoundation/Hepta/blob/b6020051d146601d8ba2a270f9d0f76c0331ec47/hepta/hia_program_selfhost.py
+[S5]: https://github.com/TrillionniumFoundation/Hepta/blob/b6020051d146601d8ba2a270f9d0f76c0331ec47/tools/hia_compiler_resource_workspace_v2.py
+[S6]: https://github.com/TrillionniumFoundation/Hepta/blob/b6020051d146601d8ba2a270f9d0f76c0331ec47/tools/compile_hia_core_workspace.py
+[S7]: https://github.com/TrillionniumFoundation/Hepta/blob/b6020051d146601d8ba2a270f9d0f76c0331ec47/tools/build_hia_core_workspace_pipeline.py
+[S8]: https://github.com/TrillionniumFoundation/Hepta/blob/b6020051d146601d8ba2a270f9d0f76c0331ec47/hepta/hia_agent_worker.py
+[R1]: https://github.com/TrillionniumFoundation/hepta-runtime/blob/adfc83befbde4598ca7b1fef492f8ac7b7470304/src/mcp/hia_provider.rs
+
+本稿只读已有原件与固定源码。补读仅上述三个已有 adapter／pipeline 文件的精确 blob，并逐 size/SHA/Git 对 b602 全图；无 Source、Native、证明器、MCP、新 CI、Actions 原端点或 ref 操作。不重述旧证明计数，也不授权新的运行。
