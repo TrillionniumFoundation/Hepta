@@ -1,13 +1,13 @@
-name: Exact 1242 failed cold artifact custody
+name: Exact 1242 original cold journal readback
 on:
   push:
     branches:
-      - audit/hia-1242-cold-failure-custody-actions-38b4-v1
+      - audit/hia-1242-cold-journal-reader-actions-38b4-v1
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: hia-1242-cold-failure-custody-actions-38b4-v1
+  group: hia-1242-cold-journal-reader-actions-38b4-v1
   cancel-in-progress: false
 jobs:
   read-original-artifact:
@@ -36,13 +36,13 @@ jobs:
         run: |
           set -euo pipefail
           /usr/bin/timeout --signal=TERM --kill-after=3 180s \
-            python -I -B "$GITHUB_WORKSPACE/audit/read_cold_failure_artifact.py"
+            python -I -B "$GITHUB_WORKSPACE/audit/read_cold_journals.py"
       - name: Retain all recovered metadata and the independent result
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: hia-1242-cold-failure-custody-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/hia-1242-cold-failure-custody-${{ github.run_id }}-${{ github.run_attempt }}/
+          name: hia-1242-cold-journal-reader-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-1242-cold-journal-reader-${{ github.run_id }}-${{ github.run_attempt }}/
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 30
