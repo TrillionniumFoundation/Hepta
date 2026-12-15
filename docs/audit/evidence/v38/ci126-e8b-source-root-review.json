@@ -1,0 +1,175 @@
+{
+  "schema": "hia.audit.ci126-original-source-root-review.v1",
+  "source_commit": "e8b0013834da5526935787e6220a885c31835b04",
+  "run_id": 49555885477,
+  "job_id": 152582190083,
+  "original": {
+    "bytes": 112530,
+    "sha256": "fde0d8ecf5dbb4ffce73accb79dfef2921f264143c3c64e3a732989729bd7c96",
+    "git_blob": "b2c6327b336b37f2425be533fd8f06e099dca3ee"
+  },
+  "terminal": "completed/failure",
+  "unittest": {
+    "groups": 15,
+    "reported": 243,
+    "passed": 242,
+    "failed_methods": 1,
+    "skipped": 0,
+    "groups_detail": [
+      {
+        "line": 174,
+        "text": "Ran 7 tests in 0.889s",
+        "count": 7
+      },
+      {
+        "line": 199,
+        "text": "Ran 9 tests in 0.207s",
+        "count": 9
+      },
+      {
+        "line": 237,
+        "text": "Ran 22 tests in 13.639s",
+        "count": 22
+      },
+      {
+        "line": 268,
+        "text": "Ran 15 tests in 3.251s",
+        "count": 15
+      },
+      {
+        "line": 295,
+        "text": "Ran 11 tests in 2.558s",
+        "count": 11
+      },
+      {
+        "line": 321,
+        "text": "Ran 10 tests in 1.507s",
+        "count": 10
+      },
+      {
+        "line": 352,
+        "text": "Ran 15 tests in 24.346s",
+        "count": 15
+      },
+      {
+        "line": 376,
+        "text": "Ran 8 tests in 0.079s",
+        "count": 8
+      },
+      {
+        "line": 401,
+        "text": "Ran 9 tests in 11.034s",
+        "count": 9
+      },
+      {
+        "line": 437,
+        "text": "Ran 20 tests in 0.196s",
+        "count": 20
+      },
+      {
+        "line": 458,
+        "text": "Ran 5 tests in 0.003s",
+        "count": 5
+      },
+      {
+        "line": 725,
+        "text": "Ran 7 tests in 0.009s",
+        "count": 7
+      },
+      {
+        "line": 750,
+        "text": "Ran 9 tests in 0.103s",
+        "count": 9
+      },
+      {
+        "line": 853,
+        "text": "Ran 87 tests in 2.854s",
+        "count": 87
+      },
+      {
+        "line": 889,
+        "text": "Ran 9 tests in 0.571s",
+        "count": 9
+      }
+    ]
+  },
+  "failure_lines": [
+    {
+      "line": 878,
+      "text": "FAIL: test_public_deadline_precedes_lazy_import_and_five_profiles_remain (tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_public_deadline_precedes_lazy_import_and_five_profiles_remain)"
+    },
+    {
+      "line": 879,
+      "text": "----------------------------------------------------------------------"
+    },
+    {
+      "line": 880,
+      "text": "Traceback (most recent call last):"
+    },
+    {
+      "line": 881,
+      "text": "  File \"/home/runner/work/Hepta/Hepta/tests/test_hia_complete_pipeline_source.py\", line 199, in test_public_deadline_precedes_lazy_import_and_five_profiles_remain"
+    },
+    {
+      "line": 882,
+      "text": "    self.assertEqual(source_step.count("
+    },
+    {
+      "line": 883,
+      "text": "    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^"
+    },
+    {
+      "line": 884,
+      "text": "        \"'tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests'\"), 1)"
+    },
+    {
+      "line": 885,
+      "text": "        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+    },
+    {
+      "line": 886,
+      "text": "AssertionError: 0 != 1"
+    },
+    {
+      "line": 887,
+      "text": ""
+    },
+    {
+      "line": 888,
+      "text": "----------------------------------------------------------------------"
+    },
+    {
+      "line": 889,
+      "text": "Ran 9 tests in 0.571s"
+    },
+    {
+      "line": 890,
+      "text": ""
+    },
+    {
+      "line": 891,
+      "text": "FAILED (failures=1)"
+    },
+    {
+      "line": 892,
+      "text": "##[error]Process completed with exit code 1."
+    }
+  ],
+  "interpretation": "The unchanged Source9 method finished its actual deadline and original five-profile checks before failing the old workflow-location assertion. The public Source9 group was8ok/1fail. Agent8 and the aggregate Source suite were not entered after that failure.",
+  "correction": {
+    "commit": "912aec5f68f11a898e4c26dbab0a5b79678f5768",
+    "workflow": {
+      "bytes": 78434,
+      "sha256": "1a394c0d291fc39a742f8cabced807d12e283e6ec8d0ed413699ae55b1645cf1",
+      "git_blob": "d703ed58d29dd3c0d377f1433e84e15565c9fce4"
+    },
+    "admission": {
+      "bytes": 3924,
+      "sha256": "4c8175f52393f599fa6da2618ef3df03627cf0c0c1be733c63cdc5bd8e0736ca",
+      "git_blob": "7ff7e0d587db4422e25a43dee7b9cc3a3a13e707"
+    },
+    "scope": "Only Source step order and shell selector quoting. All test implementations and complete Native job unchanged.",
+    "official_generation_carrier": "700165d957c97a3758e7bfac4acf5f7eb4d9586b",
+    "current_result": "PENDING; no prior success transferred."
+  }
+}

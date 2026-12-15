@@ -1,6 +1,12 @@
 # HIA Agent 启动与发现指南（固定来源）
 
-**R54新入口：** Hepta的显式source-pipeline接线已由b370进入[37fa](https://github.com/TrillionniumFoundation/Hepta/commit/37fa0fe677434cc74b20d0b403621db8934e24cd)，[Runtime948397](https://github.com/TrillionniumFoundation/hepta-runtime/commit/948397110b75ed2773b050bfc11ee6a764e3e3c4)已发布对应provider。实际新目录已生成，11项调用输入保持；Runtime嵌入目录与family/REA仍须同步。Source8原120秒超时未取得整体资格，真实stdio MCP仍待验收。这一profile需要独立、固定来源的worker进程：普通namespace package也可能因无具体文件来源被严格拒绝；组合Source已作进程隔离，生产守卫保留。[入口合同](https://github.com/TrillionniumFoundation/Hepta/blob/37fa0fe677434cc74b20d0b403621db8934e24cd/docs/HIA_COMPLETE_PIPELINE_AGENT_SOURCE_V1.md)、[Runtime审阅](audit/evidence/v38/mcp-runtime-integration-peer-review.json)、[最新状态](CURRENT.md)
+## R55 当前进展
+
+当前工作分支为[Hepta2eed1e50](https://github.com/TrillionniumFoundation/Hepta/commit/2eed1e50bf0659c698e9b0e0c48ed14e70aab5f1)／[Runtime58f0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b)。CI129 Agent Source8曾在原120秒内8/8通过，e8b公开Native1及cold11/11通过，7e741 Formal154通过；CI134四个旧fixture/schema方法已最小修复。CI138两轮正式生成完成，但当前Source8再度120秒超时，原失败保留。Runtime正式family与44项Source已通过；分页Source2冻结已降为实际1,531文件，随后工具复读合同HOLD、0测试。当前配对MCP仍待。[完整当前状态](CURRENT.md)
+
+以下b602与R53/R54段落保留各自固定源码及封存时点；它们不是当前全部能力或资格的声明。
+
+**R54时点入口记录：** Hepta的显式source-pipeline接线已由b370进入[37fa](https://github.com/TrillionniumFoundation/Hepta/commit/37fa0fe677434cc74b20d0b403621db8934e24cd)，[Runtime948397](https://github.com/TrillionniumFoundation/hepta-runtime/commit/948397110b75ed2773b050bfc11ee6a764e3e3c4)已发布对应provider。实际新目录已生成，11项调用输入保持；Runtime嵌入目录与family/REA仍须同步。Source8原120秒超时未取得整体资格，真实stdio MCP仍待验收。这一profile需要独立、固定来源的worker进程：普通namespace package也可能因无具体文件来源被严格拒绝；组合Source已作进程隔离，生产守卫保留。[入口合同](https://github.com/TrillionniumFoundation/Hepta/blob/37fa0fe677434cc74b20d0b403621db8934e24cd/docs/HIA_COMPLETE_PIPELINE_AGENT_SOURCE_V1.md)、[Runtime审阅](audit/evidence/v38/mcp-runtime-integration-peer-review.json)、[最新状态](CURRENT.md)
 
 **旧配对的实际MCP结果：** Runtime adc915／Hepta86 的CI123已记录默认＋Typed的15项检查和Resource的41项检查PASS，以及cold11/11和语言覆盖1,242项；固定f0 compile-only阶段随后被取消，整体未通过。这些原始结果只覆盖该配对，不覆盖上面的新profile。[实际原日志](audit/evidence/v38/ci123-adc86-common-original.log.txt)、[复核边界](audit/evidence/v38/ci123-adc86-common-root-review.json)
 
@@ -101,3 +107,7 @@ Agent 可通过上述资源、合法例子和明确错误反馈学习 HIA，再�
 历史 [adfc 共同 MCP 作业](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49478581576) 包含 143 个已完成测试 ID 与独立场景终态；实际错误由同次完整 report 的[投影](audit/evidence/v38/ci107-actual-error-projection.json)与[Root 正文核对](audit/evidence/v38/ci107-actual-report-root-review.json)说明。历史 [adfc Rust](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49478581509) 全部实际步骤成功。
 
 已发布的三路径修复有[精确来源回执](audit/evidence/v38/runtime-a4b8-publication.json)、[Source9 原件与数据回归](audit/evidence/v38/runtime-path-source9-public-capsule.json)及[独立审阅](audit/evidence/v38/runtime-path-source9-peer-review.json)。新 [b602/a4b8 common](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49497863004) 的 CI114 原件确认 cold 的 `QUALIFICATION_TIMEOUT` 与完整清理；默认 MCP 因资格不完整停止，后续 workspace 场景没有执行。[a4b8 Rust](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49497863122) 是另一实际成功作业，30项实际步骤均成功；它关闭该Runtime来源的Rust门，不改变共同cold与MCP结果。新的只读安装发现仅支持资源与合同已回读，不是这些场景的运行。本文是接入说明，不是当前仓库已部署或任意设备执行授权。
+
+## R55 Agent验收更新
+
+完整pipeline source-object profile已实现，11工具及输入schema保持；服务器配置决定支持域，当前只生成未执行对象。Runtime family双轮生成及44项Source通过；64KiB reader的两控制尚被工具准备阻断，旧Source4和旧MCP有限结果不能转授新配对。Agent可由实际schema、示例和错误反馈在上下文中学习HIA；独立checker与来源绑定始终保留。[Source44](audit/evidence/v38/source44-r55-root-review.json)、[CI139](audit/evidence/v38/ci139-page64-tool-contract-root-review.json)

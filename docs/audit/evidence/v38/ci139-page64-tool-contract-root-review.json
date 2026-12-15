@@ -1,0 +1,109 @@
+{
+  "schema": "hia.audit.ci139-page64-tool-observation-root-review.v1",
+  "status": "TOOLS_FROZEN_BUT_PARENT_TOOL_READ_CONTRACT_HOLD",
+  "original": {
+    "bytes": 775744,
+    "sha256": "25cfcb5dbb24f47bedeb5a30deb59fc655ed09939837d6806dcf3294f0862b31",
+    "git_blob": "e69603cc1a7dade6fba021b97ca08e5bd55120f9"
+  },
+  "reservation": {
+    "bytes": 5009,
+    "sha256": "4d674dc9ee8bf2fe20a380bc8918a11f85590b41d990e20c74da33fb7fd51a81",
+    "git_blob": "e521b01765494316623c72a0ba19557ea1aeaf17"
+  },
+  "controller_commit": "d0ca1d37511424345cc73626147630d5eb9b14d2",
+  "run_id": 49580655248,
+  "job_id": 152670811796,
+  "evidence": {
+    "logical_names": 8,
+    "unique_bodies": 8,
+    "unique_bytes": 530521,
+    "missing_required": [
+      "evidence/page-source2.command.json",
+      "evidence/page-source2.stdout",
+      "evidence/page-source2.stderr",
+      "evidence/source-after.json",
+      "evidence/tools-before.json",
+      "evidence/tools-after.json",
+      "evidence/controls-before.json",
+      "evidence/controls-after.json",
+      "evidence/child-loaded-before.json",
+      "evidence/child-loaded-after.json",
+      "evidence/child-result.json",
+      "evidence/request.json"
+    ]
+  },
+  "preparation": {
+    "files": 1531,
+    "bytes": 62170939,
+    "directory_entries": 1463,
+    "seconds": 4.482858807000014,
+    "pin": {
+      "bytes": 4368,
+      "sha256": "30ccec671df89e16734255e79cf2f91e8da9829f15fe1afbd14d1e4a09651d01",
+      "git_blob": "fe8cca68d9f9a76f22fc66dd4fcee99ed1ea6a69"
+    },
+    "toolmap": {
+      "bytes": 520859,
+      "sha256": "f94fee78557fe83b2fa7b0b634fc4c55c99fceda7acea38743be0c448c1b9923",
+      "git_blob": "c1df7a0f19783c77656812051911b0da8346c099"
+    }
+  },
+  "actual_parent": {
+    "MCP": false,
+    "automatic_retry": false,
+    "budgets": {
+      "cleanup_seconds": 3,
+      "phase_seconds": 30,
+      "post_seconds": 30,
+      "stream_bytes": 4194304,
+      "whole_seconds": 600
+    },
+    "candidate": {
+      "harness_git_blob": "4ff3c9fa8b21b86ee74b6d47db300f345329fe29",
+      "runtime_commit": "d2bd9c194798af000685a0f56e887109c29ff37d",
+      "runtime_file_count": 9758,
+      "runtime_source_total_bytes": 408794143,
+      "runtime_tree": "8aee41aa84fde1c5461464635498d4e71422449c",
+      "source_control_git_blob": "441ab77079b82d9e08543e16c09b61ca90dd4e92"
+    },
+    "failure": {
+      "message": "fixed input must remain bounded/regular/single-link/non-writable",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/_temp/hia-page64-source2.RSnbWW/controls/source_method.py\", line 157, in main\n    before_tools = tools_snapshot()\n  File \"/home/runner/work/_temp/hia-page64-source2.RSnbWW/controls/source_method.py\", line 117, in tools_snapshot\n    supervisor.read_pinned(Path(row[\"path\"]), expected, 64 << 20)\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/_temp/hia-page64-source2.RSnbWW/controls/source_supervisor.py\", line 299, in read_pinned\n    raw, _ = read_stable(path, limit)\n             ~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/home/runner/work/_temp/hia-page64-source2.RSnbWW/controls/source_supervisor.py\", line 254, in read_stable\n    raise ValueError(\"fixed input must remain bounded/regular/single-link/non-writable\")\nValueError: fixed input must remain bounded/regular/single-link/non-writable\n",
+      "type": "ValueError"
+    },
+    "native": false,
+    "phase": null,
+    "plan": {
+      "bytes": 3106,
+      "git_blob": "87515edb037c5930746f686cbd011cb3ed16bb6a",
+      "sha256": "3d7696f7f3614fb7598ee71b4d09047acf458346d6ac3127171eb01f21592a3a"
+    },
+    "post_failure": {
+      "message": "complete Source2 preparation was not accepted",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/_temp/hia-page64-source2.RSnbWW/controls/source_method.py\", line 198, in main\n    raise ValueError(\"complete Source2 preparation was not accepted\")\nValueError: complete Source2 preparation was not accepted\n",
+      "type": "ValueError"
+    },
+    "schema": "hia.audit.runtime-page64-source2-parent-result.v1",
+    "seconds": 4.53938590300001,
+    "source_child_launch_requested": false,
+    "source_child_started": false,
+    "source_tests_accepted": 0,
+    "status": "HOLD",
+    "tool_map": {
+      "bytes": 520859,
+      "git_blob": "c1df7a0f19783c77656812051911b0da8346c099",
+      "sha256": "f94fee78557fe83b2fa7b0b634fc4c55c99fceda7acea38743be0c448c1b9923"
+    },
+    "tool_preparation": {
+      "bytes": 4368,
+      "git_blob": "fe8cca68d9f9a76f22fc66dd4fcee99ed1ea6a69",
+      "sha256": "30ccec671df89e16734255e79cf2f91e8da9829f15fe1afbd14d1e4a09651d01"
+    }
+  },
+  "exact_rejected_tool_metadata_not_recorded": true,
+  "child_launched": false,
+  "tests": 0,
+  "caps_unchanged": true,
+  "static_next": "Match observed external-tool byte measurements to their own stable read contract; preserve product sealed-file reader, fixed two Source methods and all caps. Do not chmod shared toolchain."
+}

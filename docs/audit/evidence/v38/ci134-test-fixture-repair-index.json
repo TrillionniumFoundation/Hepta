@@ -1,0 +1,126 @@
+{
+  "schema": "hia.audit.ci134-fixture-schema-repair-index.v1",
+  "status": "STATIC_AUTHOR_ONLY_SUPPORT_STALE",
+  "repository": "TrillionniumFoundation/Hepta",
+  "base_commit": "7e741adb6fc4cd54458d984887c6a937056ed495",
+  "base_tree": "ff074990f95a1daae882047d19d2c2dc30edc9e3",
+  "original_failure": {
+    "bytes": 321449,
+    "sha256": "4df4b30beb93313c0f2d5685a574771e0236712c182ea5586536a73332599e29",
+    "git_blob": "80054e1937775d967d2409c637950ffc88d06231"
+  },
+  "review": {
+    "bytes": 14575,
+    "sha256": "5b0371ec6041c24ace5c86f1ab2810ac47a7904e4e7a0ce993ecde2a5127bf17",
+    "git_blob": "51ec880dda939f8a94db31a3ddfab9dc3c1ef9fd"
+  },
+  "bundle": {
+    "bytes": 114046,
+    "sha256": "3fb21b5fc0943030c36991d9fcb6b2031647e5995d23face224d07b195438311",
+    "git_blob": "07b43d566a65fae6d73784a14b4bd929187a68a9"
+  },
+  "patch": {
+    "bytes": 3109,
+    "sha256": "1b35a3ce06360ef92da55724f06e03a48e30971585b22df8c4b3040efaacfa52",
+    "git_blob": "0989c09d94d2d8c365629a13adcbe5d2c1bcc79c"
+  },
+  "full_candidate_map": {
+    "bytes": 954914,
+    "sha256": "e7ff721425dbad53a13c2e63b9370aae54afd103f9e20ed6ef5b76d452f83c84",
+    "git_blob": "0a956a6740d60ad28d7b55272c1e91c06f4f0ecf"
+  },
+  "candidate": {
+    "tree": "6d0ba0ab0edf47c0a2046fc4bc40d5ddfeee7831",
+    "files": 3454,
+    "bytes": 94330768,
+    "unchanged_leaves": 3452,
+    "actual_commit_created": false,
+    "ref_updated": false
+  },
+  "files": [
+    {
+      "path": "tests/test_hia_compiler_owned_source_agent.py",
+      "before": {
+        "bytes": 25477,
+        "sha256": "590680cb3ef65ba5d39cddbea20fad8a7c9b727ce346739abd744af684358384",
+        "git_blob": "57a096aa3815ae7fad8d142c1cb3471e47fad677"
+      },
+      "after": {
+        "bytes": 25723,
+        "sha256": "881474edf5b6c79d0a1741ba4ab841997b3d7f0b27b4c0fe2ccca6f301afa725",
+        "git_blob": "8f6baf231f23ff9b033dca62bf1962f416e92d9d"
+      }
+    },
+    {
+      "path": "tests/test_hia_resource_workspace_agent.py",
+      "before": {
+        "bytes": 18557,
+        "sha256": "1b5e45b92b34963872a10ae2e0579dbd07ad6d59ede5fa8ad68ab959a27bb11a",
+        "git_blob": "5ebadc7eb263ef61f1ae8606feeeb6c25bf8b1b8"
+      },
+      "after": {
+        "bytes": 18843,
+        "sha256": "27b1c38faf617a0e3ad3c1d90a9205662642b1dfb8855220b669a8f1a1fbe1a5",
+        "git_blob": "b121b4864791326e55a7514963aa5df69b3730d6"
+      }
+    }
+  ],
+  "strict": {
+    "paths": 2,
+    "hunks": 5,
+    "inserted_lines": 9,
+    "removed_lines": 0,
+    "forward_exact": true,
+    "inverse_exact": true
+  },
+  "affected_four_ids": [
+    "tests.test_hia_compiler_owned_source_agent.CompilerOwnedSourceAgentSourceTests.test_compile_only_refusals_precede_execution_and_direct_emitter_consumers",
+    "tests.test_hia_compiler_owned_source_agent.CompilerOwnedSourceAgentSourceTests.test_full_caller_schema_and_formal_source_gate_registration_are_preserved",
+    "tests.test_hia_resource_workspace_agent.ResourceWorkspaceAgentSourceTests.test_selected_execution_and_non_core_proof_routes_refuse_before_consumers",
+    "tests.test_hia_resource_workspace_agent.ResourceWorkspaceAgentSourceTests.test_new_result_schema_preserves_unselected_schema_and_has_no_execution_claim"
+  ],
+  "scope": {
+    "all_original_method_ids": 15,
+    "unchanged_method_bodies": 11,
+    "original_assertions_preserved": true,
+    "all_production_unchanged": true,
+    "workflow_unchanged": true,
+    "source_tests": 0,
+    "native_executions": 0,
+    "AST_parses": 0
+  },
+  "production_evidence": [
+    {
+      "kind": "constructor-bypassing fixtures",
+      "production": {
+        "path": "hepta/hia_agent_service.py",
+        "pin": {
+          "bytes": 246981,
+          "sha256": "3c1c49703450c29db6db73e94dedfb863e1a486cfcbb7adb316c9aa6bb4d43c2",
+          "git_blob": "e7d7fe969e95c5860de83f8bb95ca3fc91a7c49c"
+        },
+        "constructor_line": 259,
+        "first_guard_line": 203,
+        "verify_guard_line": 1841,
+        "compile_guard_line": 2168
+      }
+    },
+    {
+      "kind": "new wrapper around intact older result schemas",
+      "production": {
+        "path": "tools/generate_hia_agent_native_contract.py",
+        "pin": {
+          "bytes": 81226,
+          "sha256": "ea2c793d7995ffa4aa98bb9a2d296bac6e2e2f8700f8902a8a14447f047d9b09",
+          "git_blob": "ebb1235c3ce249935e5c7d1d7f59fed27dfa8d65"
+        },
+        "complete_wrapper_start": 643,
+        "copy_original_line": 650,
+        "wrapper_line": 678,
+        "compiler_wrapper_line": 619,
+        "resource_wrapper_line": 550
+      }
+    }
+  ],
+  "summary": "Two __new__ fixtures explicitly set complete_pipeline_source=None. Two schema methods assert the new complete-pipeline outer condition and enter its else before preserving all previous compiler/resource/Typed assertions. The resource method's separate final emit lookup adds the same necessary extra else. No production fallback/guard changes; official generation and actual existing gates remain pending."
+}

@@ -1,0 +1,63 @@
+{
+  "schema": "hia.audit.ci134-fixture-repair-root-admission.v1",
+  "status": "STATIC_ADMITTED_FOR_OFFICIAL_GENERATION",
+  "base_commit": "7e741adb6fc4cd54458d984887c6a937056ed495",
+  "base_tree": "ff074990f95a1daae882047d19d2c2dc30edc9e3",
+  "candidate_tree": "6d0ba0ab0edf47c0a2046fc4bc40d5ddfeee7831",
+  "original_failure": {
+    "bytes": 321449,
+    "sha256": "4df4b30beb93313c0f2d5685a574771e0236712c182ea5586536a73332599e29",
+    "git_blob": "80054e1937775d967d2409c637950ffc88d06231"
+  },
+  "author_index": {
+    "bytes": 4954,
+    "sha256": "c8dde0f17928f03d6347434caba233dad3c5c5ae1b52a877732f8171afb89c30",
+    "git_blob": "b7eb72390179654760503007fb683afe2dfc3ad4"
+  },
+  "strict_patch": {
+    "bytes": 3109,
+    "sha256": "1b35a3ce06360ef92da55724f06e03a48e30971585b22df8c4b3040efaacfa52",
+    "git_blob": "0989c09d94d2d8c365629a13adcbe5d2c1bcc79c"
+  },
+  "checks": [
+    {
+      "path": "tests/test_hia_compiler_owned_source_agent.py",
+      "before": {
+        "bytes": 25477,
+        "sha256": "590680cb3ef65ba5d39cddbea20fad8a7c9b727ce346739abd744af684358384",
+        "git_blob": "57a096aa3815ae7fad8d142c1cb3471e47fad677"
+      },
+      "after": {
+        "bytes": 25723,
+        "sha256": "881474edf5b6c79d0a1741ba4ab841997b3d7f0b27b4c0fe2ccca6f301afa725",
+        "git_blob": "8f6baf231f23ff9b033dca62bf1962f416e92d9d"
+      },
+      "old_lines_preserved": true
+    },
+    {
+      "path": "tests/test_hia_resource_workspace_agent.py",
+      "before": {
+        "bytes": 18557,
+        "sha256": "1b5e45b92b34963872a10ae2e0579dbd07ad6d59ede5fa8ad68ab959a27bb11a",
+        "git_blob": "5ebadc7eb263ef61f1ae8606feeeb6c25bf8b1b8"
+      },
+      "after": {
+        "bytes": 18843,
+        "sha256": "27b1c38faf617a0e3ad3c1d90a9205662642b1dfb8855220b669a8f1a1fbe1a5",
+        "git_blob": "b121b4864791326e55a7514963aa5df69b3730d6"
+      },
+      "old_lines_preserved": true
+    }
+  ],
+  "changed_paths": 2,
+  "hunks": 5,
+  "insertions": 9,
+  "deletions": 0,
+  "remaining_leaves_unchanged": 3452,
+  "production_unchanged": true,
+  "workflow_unchanged": true,
+  "all_original_lines_preserved": true,
+  "SUPPORT": "STALE until official generator",
+  "source_or_native_execution": 0,
+  "explanation": "Constructor-bypassing old fixtures initialize the new optional field, and old schema assertions first enter the new explicit complete-pipeline outer branch. All previous refusal and schema assertions remain."
+}

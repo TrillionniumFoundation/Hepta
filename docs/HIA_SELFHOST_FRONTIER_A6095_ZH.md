@@ -1,11 +1,17 @@
 # 全 Core 自托管：能力边界与接线进展
 
+## R55 当前进展
+
+当前工作分支为[Hepta2eed1e50](https://github.com/TrillionniumFoundation/Hepta/commit/2eed1e50bf0659c698e9b0e0c48ed14e70aab5f1)／[Runtime58f0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b)。CI129 Agent Source8曾在原120秒内8/8通过，e8b公开Native1及cold11/11通过，7e741 Formal154通过；CI134四个旧fixture/schema方法已最小修复。CI138两轮正式生成完成，但当前Source8再度120秒超时，原失败保留。Runtime正式family与44项Source已通过；分页Source2冻结已降为实际1,531文件，随后工具复读合同HOLD、0测试。当前配对MCP仍待。[完整当前状态](CURRENT.md)
+
+以下b602与R53/R54段落保留各自固定源码及封存时点；它们不是当前全部能力或资格的声明。
+
 ## 结论与固定范围
 
 **R54更新：** 下表保留b602职责基线。公开pipeline的Source14实测14/14通过，CI119正式生成发布86b；86b自身Formal154通过，其组合Source随后因正常namespace导入与封闭来源要求冲突而失败。37fa保留全部selector并将两类Source单独运行，附入CI122两轮一致的实际生成产物；该轮Agent Source8仍在120秒超时，5方法ok、后续未完成。Runtime948397接线已发布，Rust/真实MCP仍须各自验收。LAN三个对象由hosted路径生成，不能计为完整Core、composite/nominal或宿主服务退役。[最新完整状态](CURRENT.md)、[Source失败](audit/evidence/v38/ci121-86b-source-root-review.json)、[Source8](audit/evidence/v38/ci122-source8-root-review.json)
 
 
-本稿固定 Hepta `b6020051d146601d8ba2a270f9d0f76c0331ec47`，树 `2ae3add5a324e44976ffabbcd09109ee20fa765f`。它已完成官方派生同步；本稿不替其后续 Source、Formal、Native 或 MCP 运行下结论。SUPPORT 的 `whole_HIA_language_self_hosted=false` 仍准确：有限编译器固定点、若干原生组件与完整语言／产品入口贯通，是不同验收对象。[S1]
+下表深读基线固定 Hepta `b6020051d146601d8ba2a270f9d0f76c0331ec47`，树 `2ae3add5a324e44976ffabbcd09109ee20fa765f`。它已完成官方派生同步；本稿不替其后续 Source、Formal、Native 或 MCP 运行下结论。SUPPORT 的 `whole_HIA_language_self_hosted=false` 仍准确：有限编译器固定点、若干原生组件与完整语言／产品入口贯通，是不同验收对象。[S1]
 
 **编译器自托管与所有运行支撑改写为 HIA，也应分开验收。** Rust 承担 MCP 和进程保管，并不独自否定某个编译器的自托管；同样，编译器能编译自身，也不能据此宣称 Python worker、SQLite 或 Rust Runtime 已经退役。SUPPORT 中 `native_retirement_state` 说的是进程内 foreign 资源的释放／重试状态，不是宿主语言退役开关。[S1][R1]
 
@@ -23,7 +29,7 @@
 
 上表中的 `false` 是合同边界，不应另计为若干次运行失败。反过来，组件存在也不能代替其当前源码上的接线与实际验收。
 
-## 建议的最小下一阶段
+## b602基线提出的入口及后续验收
 
 **交付“一条显式、可安装的 primitive-v8 workspace → x86-64 ELF 对象构建入口”，复用现有四段 native pipeline，先关闭这一条入口的宿主 payload 处理依赖。**
 
@@ -31,7 +37,7 @@
 
 b602 时的 `compile_pipeline` 使用 `Path.read_bytes()`、`subprocess.run(capture_output=True, timeout=20)` 和本地写入，部分界在完整取得字节后检查。后继R2已改为有界同FD读取、密封镜像、完整有界流、贯穿准备/执行/发布/最终关闭的同一20秒期限、原leader清理及独占发布回读；最终关闭失败会撤回本次产物。专项Source9验证这些拒绝、截止和保管控制，真实Native仍需自己的结果。[R2源码](https://github.com/TrillionniumFoundation/Hepta/blob/5be8e3072c78153abc8f4177ad27455a3e435e57/tools/compile_hia_core_workspace.py)、[Source9原件](audit/evidence/v38/pipeline-r2-source9-capsule.json)
 
-这项修复仍有明确假设：宿主源码遍历、同UID并发、环境切换窗口及两文件发布的崩溃原子性不能从这些测试推出无条件保证。将该pipeline升为公开入口，还需独立manifest身份、从公开函数入口开始的期限、原来源绑定和发布前的对象接口检查；这些属于另一个正在实现的接缝。
+这项修复仍有明确假设：宿主源码遍历、同UID并发、环境切换窗口及两文件发布的崩溃原子性不能从这些测试推出无条件保证。将该pipeline升为公开入口，还需独立manifest身份、从公开函数入口开始的期限、原来源绑定和发布前的对象接口检查；这些已在后继公开API/Agent实现，Source14及各自来源的Agent Source8／Native1已有实际结果；当前配对MCP和安装仍待。
 
 完整pipeline与旧公共selfhost使用不同manifest/镜像profile，必须分别保留各自上限与确切来源合同。R2只补其外围执行边界；公开接线不得改名套入旧选择器或放宽旧profile。新producer候选独立于五个build selector，source-export、安装和MCP范围也分别验收。
 
@@ -58,3 +64,7 @@ b602 时的 `compile_pipeline` 使用 `Path.read_bytes()`、`subprocess.run(capt
 [R1]: https://github.com/TrillionniumFoundation/hepta-runtime/blob/adfc83befbde4598ca7b1fef492f8ac7b7470304/src/mcp/hia_provider.rs
 
 上述b602职责表来自固定源码的只读审阅，三个既有adapter／pipeline正文逐size/SHA/Git接合全图；它不包含新执行。R53段落另引用本轮真实生成、Source与后继修复，不把这些结果转授基线全语言或运行授权。
+
+## R55 剩余自托管边界
+
+完整pipeline已是显式公开API并接入Agent，已经超过入口提案阶段。Source14、CI129 Source8与e8b Native1分别给出有限运行依据；当前CI138 Source8超时仍需修复成本。composite/nominal lowering、全current compiler覆盖、默认宿主退役、worker/SQLite与平台迁移仍未由这些结果证明。先关闭准确来源的公开链及MCP，再扩大语言域。[CI138](audit/evidence/v38/ci138-generation-source8-root-review.json)、[Native](audit/evidence/v38/ci131-e8b-native-root-review.json)

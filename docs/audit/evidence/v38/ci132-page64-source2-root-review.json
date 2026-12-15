@@ -1,0 +1,95 @@
+{
+  "schema": "hia.audit.ci132-page64-source2-root-review.v1",
+  "status": "PREPARATION_HOLD_NO_TEST_CHILD",
+  "repository": "TrillionniumFoundation/hepta-runtime",
+  "controller_commit": "9bceb3ec07ab0ad765a2375a4ccc373fe98bf301",
+  "run_id": 49572381268,
+  "job_id": 152641117332,
+  "original": {
+    "bytes": 48962,
+    "sha256": "d89c596f7953d8d7037b8c7ba035b0f14ca93b6c5c62fdc4dbdc23bb77aa8074",
+    "git_blob": "c4dac3a7057ef55225d34fe19d0de3dfe976849a"
+  },
+  "reservation": {
+    "bytes": 4937,
+    "sha256": "4b62f735965d2bc0bae5e75f087d2b1c6cc2ee86c6d68978a22d76967b9547e0",
+    "git_blob": "3cc8e8d04206610ea8ebb4aece1a76e247c9ab2a"
+  },
+  "decoded": {
+    "logical_records": 6,
+    "unique_raw_bytes": 4469,
+    "status": "HOLD_EVIDENCE_INCOMPLETE",
+    "missing_required": [
+      "evidence/tool-preparation.json",
+      "evidence/page-source2.command.json",
+      "evidence/page-source2.stdout",
+      "evidence/page-source2.stderr",
+      "evidence/source-after.json",
+      "evidence/tools-before.json",
+      "evidence/tools-after.json",
+      "evidence/controls-before.json",
+      "evidence/controls-after.json",
+      "evidence/child-loaded-before.json",
+      "evidence/child-loaded-after.json",
+      "evidence/child-result.json",
+      "evidence/request.json",
+      "controls/tool-map.json"
+    ]
+  },
+  "actual_parent": {
+    "MCP": false,
+    "automatic_retry": false,
+    "budgets": {
+      "cleanup_seconds": 3,
+      "phase_seconds": 30,
+      "post_seconds": 30,
+      "stream_bytes": 4194304,
+      "whole_seconds": 600
+    },
+    "candidate": {
+      "harness_git_blob": "4ff3c9fa8b21b86ee74b6d47db300f345329fe29",
+      "runtime_commit": "d2bd9c194798af000685a0f56e887109c29ff37d",
+      "runtime_file_count": 9758,
+      "runtime_source_total_bytes": 408794143,
+      "runtime_tree": "8aee41aa84fde1c5461464635498d4e71422449c",
+      "source_control_git_blob": "441ab77079b82d9e08543e16c09b61ca90dd4e92"
+    },
+    "failure": {
+      "message": "tool-file count bound",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/_temp/hia-page64-source2.m3dYqL/controls/source_method.py\", line 149, in main\n    tool_map, tool_map_pin, preparation_pin = freezer.freeze(root, deadline - 30.0)\n                                              ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/_temp/hia-page64-source2.m3dYqL/controls/freeze_tools.py\", line 127, in freeze\n    raise ValueError(\"tool-file count bound\")\nValueError: tool-file count bound\n",
+      "type": "ValueError"
+    },
+    "native": false,
+    "phase": null,
+    "plan": {
+      "bytes": 2920,
+      "git_blob": "3c38509948eb6f6994e726320d2c2fd61611fa1c",
+      "sha256": "95af25164827a5a88a68e57597b71a1681109efaac758aebbc271e21e8249553"
+    },
+    "post_failure": {
+      "message": "complete Source2 preparation was not accepted",
+      "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/_temp/hia-page64-source2.m3dYqL/controls/source_method.py\", line 198, in main\n    raise ValueError(\"complete Source2 preparation was not accepted\")\nValueError: complete Source2 preparation was not accepted\n",
+      "type": "ValueError"
+    },
+    "schema": "hia.audit.runtime-page64-source2-parent-result.v1",
+    "seconds": 1.2375921440000042,
+    "source_child_launch_requested": false,
+    "source_child_started": false,
+    "source_tests_accepted": 0,
+    "status": "HOLD"
+  },
+  "complete_parent_original": {
+    "bytes": 2024,
+    "sha256": "a2affc18b50707079d46e242b883bd0fa2867dd30c8a0892a2c2ce4d96b34596",
+    "git_blob": "aa063c965a5a7ff2ec868f21e53dcfeb845257c1"
+  },
+  "first_failure": "freeze_tools.py line127: ValueError(tool-file count bound)",
+  "tool_file_cap": 8192,
+  "child_launch_requested": false,
+  "child_started": false,
+  "source_tests": 0,
+  "original_caps_preserved": true,
+  "exact_overflow_path_not_retained": true,
+  "static_scope_diagnosis": "Whole stdlib/venv traversal is broader than the selected child import closure; exact actual overflowing path is unknown.",
+  "next": "Minimal bounded selected-module/package tool freeze with independent child loading guards; no increased cap, timeout, removed IDs or Source44 rerun."
+}
