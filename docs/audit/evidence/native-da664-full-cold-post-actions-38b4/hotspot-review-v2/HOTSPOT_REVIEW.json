@@ -1,0 +1,220 @@
+{
+  "schema": "hepta.audit.native-cold-readonly-hotspot-review.v1",
+  "source": "da664843dc2673e731a3d3cc0086ca8d3741c4e8",
+  "run_id": 49550659308,
+  "scope": "Independent aggregation of complete previously published original-data readbacks; no new product execution and no fresh hardware wall-time measurement.",
+  "inputs": {
+    "cost_readback": {
+      "git_blob": "04a4dc54a7762751fb52e6a4d92c26fdcceec02b",
+      "bytes": 66971
+    },
+    "exec_decomposition": {
+      "git_blob": "de29a9d8c62cb640eafd829521081cd7498046c9",
+      "bytes": 35205
+    },
+    "phase_prefix_map": {
+      "git_blob": "42819cc9c765fbb4134194d2fcbfee4c8c80e8d3",
+      "bytes": 42660
+    },
+    "codec_counts": {
+      "git_blob": "b9440d6f5e57d0e08e97c8d92996f9520870faba",
+      "bytes": 34310
+    },
+    "original_terminal_decode": {
+      "git_blob": "191babdd3d74a1dec06a72b8b3258cc35081250b",
+      "bytes": 8318
+    },
+    "original_archive_author": {
+      "git_blob": "b68a8f9fca2a69b9e6ed68b082785dde0a71d298",
+      "bytes": 22647
+    },
+    "current_archive_author": {
+      "git_blob": "f1ec3c73087ec1d47b37794f3fdb785d6a8098a6",
+      "bytes": 22757
+    }
+  },
+  "original_trace_pins": {
+    "PHASE_PREFIX_MAP.json": {
+      "bytes": 42660,
+      "git_blob": "42819cc9c765fbb4134194d2fcbfee4c8c80e8d3",
+      "sha256": "8a5a74c21907cbeed3cec03dbb6c09d222a8cddce2572a1dc1167e301ac9634c"
+    },
+    "full-cold.exec.trace": {
+      "bytes": 5863514,
+      "git_blob": "4205f297a1abaaa91a42d082d1d0bf7fc62b7a73",
+      "sha256": "dfeea6e81f422312366610df8994b9f5119ae9ec55ee2e94415ed72c6da58581"
+    },
+    "full-cold.resources.jsonl": {
+      "bytes": 69468,
+      "git_blob": "7882b5ea563658c19a9a0e47f4b7855802b10e2e",
+      "sha256": "c0d44f2fe0876548d84f58bf29bf75b8ef92996cabd5c8faf73fe74260383b88"
+    },
+    "original-full-cold-post-chain.resources.jsonl": {
+      "bytes": 75937,
+      "git_blob": "c71c131d7762d1c2778192fcf27b8df34fc118e3",
+      "sha256": "3ea0a1f1b8063de3613544913305dde7d8ae944c6ccbae213e70cced84e10c8a"
+    }
+  },
+  "phase_count": 26,
+  "heavy_phases": [
+    "base",
+    "original-signed",
+    "modified-signed",
+    "original-scalar-casts",
+    "modified-scalar-casts"
+  ],
+  "aggregates": {
+    "totals": {
+      "physical_bytes": 294389560,
+      "logical_bytes": 5088656314,
+      "expanded_lz_tokens": 111778804,
+      "physical_lz_tokens": 37692595
+    },
+    "groups": {
+      "heavy": {
+        "physical_bytes": 188784483,
+        "logical_bytes": 4572567219,
+        "expanded_lz_tokens": 84429278,
+        "physical_lz_tokens": 23665762
+      },
+      "other": {
+        "physical_bytes": 105605077,
+        "logical_bytes": 516089095,
+        "expanded_lz_tokens": 27349526,
+        "physical_lz_tokens": 14026833
+      }
+    },
+    "heavy_share": {
+      "physical_bytes": 0.6412743814692342,
+      "logical_bytes": 0.8985804772116115,
+      "expanded_lz_tokens": 0.7553245783520819,
+      "physical_lz_tokens": 0.627862369253165
+    }
+  },
+  "exec_counts": {
+    "execve": 1,
+    "execveat": 23901
+  },
+  "observed_roles": {
+    "/home/runner/work/_temp/hia-auth": {
+      "pids": 1,
+      "exec_calls": 1,
+      "terminal": 1,
+      "reported_utime_ticks": 0,
+      "reported_stime_ticks": 0,
+      "sigchld_records": 0
+    },
+    "child": {
+      "pids": 11923,
+      "exec_calls": 11923,
+      "terminal": 11923,
+      "reported_utime_ticks": 14699,
+      "reported_stime_ticks": 48,
+      "sigchld_records": 11923
+    },
+    "hia-cold-child": {
+      "pids": 11925,
+      "exec_calls": 11925,
+      "terminal": 11925,
+      "reported_utime_ticks": 0,
+      "reported_stime_ticks": 0,
+      "sigchld_records": 11925
+    },
+    "hia-cold-cli": {
+      "pids": 2,
+      "exec_calls": 2,
+      "terminal": 2,
+      "reported_utime_ticks": 1311,
+      "reported_stime_ticks": 67,
+      "sigchld_records": 2
+    },
+    "hia-cold-master": {
+      "pids": 51,
+      "exec_calls": 51,
+      "terminal": 51,
+      "reported_utime_ticks": 11754,
+      "reported_stime_ticks": 1173,
+      "sigchld_records": 50
+    }
+  },
+  "raw_master_cpu_annotations": [
+    {
+      "missing_cpu_pids": [
+        22478
+      ],
+      "observed_processes": 26,
+      "processes_with_sigchld_cpu_record": 25,
+      "role_from_this_run_fd": "phase_drivers",
+      "system_ticks": 953,
+      "user_ticks": 5675
+    },
+    {
+      "missing_cpu_pids": [],
+      "observed_processes": 24,
+      "processes_with_sigchld_cpu_record": 24,
+      "role_from_this_run_fd": "phase_archivers",
+      "system_ticks": 129,
+      "user_ticks": 4400
+    },
+    {
+      "missing_cpu_pids": [],
+      "observed_processes": 1,
+      "processes_with_sigchld_cpu_record": 1,
+      "role_from_this_run_fd": "master",
+      "system_ticks": 91,
+      "user_ticks": 1679
+    }
+  ],
+  "trace_measurement_limits": [
+    "No timestamps or syscall durations; cannot calculate fork or exec wall time.",
+    "Counts are exec invocations and observed SIGCHLD relationships, not all forks.",
+    "One phase driver lacks SIGCHLD CPU annotation; zero ticks do not mean zero time.",
+    "Cgroup counters cover hosted-compute-agent.service, not an isolated product counter.",
+    "Prefix reads establish first request identities only, not full phase/archive sealing.",
+    "Exit2 and SIGILL can be expected refusals; not new failures without plan comparison."
+  ],
+  "root_failure": {
+    "result_still_failed": true,
+    "inner_deadline_seconds": 180,
+    "inner_returncode": 124,
+    "entry_returncode": 1,
+    "entry_wall_seconds": 196.76647711,
+    "next_five_stages_executed": false
+  },
+  "terminal_scalar_casts": {
+    "common_absolute_deadline_ns": 331282414824,
+    "original_node_index": 19315,
+    "modified_node_index": 17248,
+    "original_target_pid": 0,
+    "modified_target_pid": 0,
+    "both_before_fork_deadline_refusals": true,
+    "leaf_result_mismatch_claimed": false
+  },
+  "current_change_scope": {
+    "final_input_head": "c5ba1b963bc6c0b993c4b0ed79591526fa154d94",
+    "archive_adds_only_lz_branch_import_and_outer_call": true,
+    "old_archive_already_used_opaque_payload_validation": true,
+    "old_archive_already_skipped_uniform_payload_materialization": true,
+    "logical_bytes_are_not_materialized_archive_write_bytes": true,
+    "local_lz_component_speedup_is_not_whole_cold_speedup": true
+  },
+  "candidate_priorities": [
+    "Finish the single current normal package/source53/preseed/prepare/construct/cold sequence with its original acceptance conditions.",
+    "If the current full-cold gate still misses its original deadline, rank the five heavy phase driver/archive code paths using their actual new-run receipts and full sources.",
+    "Preserve all cases, independent oracle domains, per-invocation isolation, original deadlines, full archive bytes and refusal behavior while evaluating any focused production transformation.",
+    "Measure changed code on the same admitted workload; neither logical-byte fractions nor raw SIGCHLD CPU annotations predict exclusive wall-time savings."
+  ],
+  "prohibited_inferences": [
+    "23,902 exec calls prove a measured fork/exec wall-time bottleneck.",
+    "Zero or missing CPU ticks prove a free phase.",
+    "Cgroup service counters are an isolated product CPU profile.",
+    "All 5,088,656,314 decoded logical bytes are physically written by the current opaque archive validator.",
+    "The component's roughly four-to-five percent benefit guarantees passing the 180-second whole-cold gate.",
+    "Removing cases, enlarging the budget or reusing old successes closes a new-source blocker."
+  ],
+  "original_failure_preserved": true,
+  "product_executed": false,
+  "original_pipeline_rerun": false,
+  "source_modified": false,
+  "new_native_or_whole_qualification_claimed": false
+}
