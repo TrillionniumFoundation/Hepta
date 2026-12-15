@@ -2,11 +2,11 @@ name: Fresh final-source preseed and normal preparation
 on:
   push:
     branches:
-      - audit/hia-final-common-fresh-preseed-normal-actions-38b4-v1
+      - audit/hia-final-common-source53-fresh-preseed-normal-actions-38b4-v1
 permissions:
   contents: read
 concurrency:
-  group: hia-final-common-fresh-preseed-normal-actions-38b4-v1
+  group: hia-final-common-source53-fresh-preseed-normal-actions-38b4-v1
   cancel-in-progress: false
 jobs:
   fresh-preseed-normal-prepare:
@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: TrillionniumFoundation/Hepta
-          ref: UNBOUND_FINAL_PRODUCT_COMMIT
+          ref: 1c4823c96d1223ced35020124fc4467e92bdf9c5
           path: product
           persist-credentials: false
           fetch-depth: 1

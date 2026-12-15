@@ -21,23 +21,23 @@ TMP = OUT.parent / 'tmp'
 SUPPLIER = OUT / 'inputs'
 PRESEED = OUT / 'fresh-preseed'
 PREPARATION = OUT / 'preparation'
-# Bind these literals only to the final source and its actual source52 original.
-HEAD = None
-SOURCE_COUNT = None
-SOURCE_BYTES = None
-TREE = None
+# Bind these literals only to the final source and its actual source53 original.
+HEAD = '1c4823c96d1223ced35020124fc4467e92bdf9c5'
+SOURCE_COUNT = 11344
+SOURCE_BYTES = 722051881
+TREE = 'd62ba5cbf0c34b6c2cd15e7ce6b7713ca0d4b2df'
 PROFILE = 'current-composition-ndu-v1'
 SOURCE_PHASE_PROFILE = 'current-source-length-frame-v1'
 FACTORY_PROFILE = 'current-word-factory-v1'
-RUNNER_BRANCH = 'audit/hia-final-common-fresh-preseed-normal-actions-38b4-v1'
+RUNNER_BRANCH = 'audit/hia-final-common-source53-fresh-preseed-normal-actions-38b4-v1'
 RUNNER_FILES = ('.github/workflows/hia-fresh-preseed-normal.yml', 'observe_native_prepare.py')
 PREPARATION_OWNER_PIN = {'bytes': 1347, 'sha256': '70e628ef528db97d34ef7b41c9d2a94870e9ac14a1b4fc31f129e6481e01a259'}
 ROOT_RECEIPT_PIN = {'bytes': 2059, 'sha256': 'be2029ae3dc8301a852db910ba4ef02b0424951941fc6f2a8464c4ecb321258e',
                     'git_blob': '2254b7c3c626ee9773fbf4d17011c5b9e41787d5'}
-SOURCE_CONTROL_HEAD = None
-SOURCE_CONTROL_TREE = None
-SOURCE_CONTROL_RUN = None
-SOURCE_CONTROL_JOB = None
+SOURCE_CONTROL_HEAD = '60d0af9ba7a55d73419f8d9e951e08e1af9734f7'
+SOURCE_CONTROL_TREE = 'e460e648d17fdf9196f9c6ca2e15b3aa2ba0edfe'
+SOURCE_CONTROL_RUN = 49637204289
+SOURCE_CONTROL_JOB = 152874008168
 SOURCE_CONTROL_FILES = (
     'RESULT.json', 'SOURCE_BEFORE.json.gz', 'SOURCE_AFTER.json.gz',
     'SOURCE_BEFORE.commit', 'SOURCE_AFTER.commit', 'RUNNER_BEFORE.json',
@@ -56,7 +56,7 @@ EXPECTED_CALL_LABELS = (
     'source-qualification-phases', 'native-contract-producer', 'worker-native-authority-check',
     'source_release_cold_admit-check', 'cold_report_admit-check',
     'release-stage-recipes-check', 'source-qualification-phases-check', 'release-contract-check')
-BOUND_INPUTS = {'root_transport': {'commit': 'a9796f70e97bf96363186886ad62233e89bb18bf', 'path': 'docs/audit/evidence/current1913-short-arguments-preseed-inputs-38b4/v1/preseed-inputs-v1/original-seven-roots-transport.zip', 'bytes': 325975, 'sha256': '4404c61a68198f65cfa3dbb43ac2fe9803a6ae912f8da635275b473e7ca4f37f', 'git_blob': '6ccdbcba26b6527c4e5d707437167e86371ee3dd'}, 'source_control': None}
+BOUND_INPUTS = {'root_transport': {'commit': 'a9796f70e97bf96363186886ad62233e89bb18bf', 'path': 'docs/audit/evidence/current1913-short-arguments-preseed-inputs-38b4/v1/preseed-inputs-v1/original-seven-roots-transport.zip', 'bytes': 325975, 'sha256': '4404c61a68198f65cfa3dbb43ac2fe9803a6ae912f8da635275b473e7ca4f37f', 'git_blob': '6ccdbcba26b6527c4e5d707437167e86371ee3dd'}, 'source_control': {'commit': '39cdeec4ad054c68cb2c9acb26115acd68967daf', 'path': 'docs/audit/evidence/native-archive-lz-branches-38b4/source53-original-data-v1/run49639125000/ORIGINAL_ARTIFACT.zip', 'bytes': 2077097, 'sha256': '052237e759483d8868682d29d5f07e04e85acc3cf61c5fe20c566c9f120e77f6', 'git_blob': '21a0dcf56f8e5667c24e07d097596b9c70a488f4'}}
 ROOT_ROWS = [{'name': 'hia-seed-assembly', 'bytes': 2253647, 'sha256': '671a968198e651e79e87a17a1ca3cf2fddcfaaf37572666479b9057ff670968c'}, {'name': 'hia-seed-projector', 'bytes': 418284, 'sha256': 'bded06c364aa15811da6f3d005b31e06342df6261705db636692d73f41e37369'}, {'name': 'hia-seed-backend', 'bytes': 150975, 'sha256': 'd7d02d3dcd889c18e95645857df2b36871319ed11734df2ab4d9a8f42a1b66fb'}, {'name': 'hia-seed-filter-pack', 'bytes': 14373, 'sha256': 'bd9f7c5d09a044737c549f860a581bb44e9d5e007fd9dd1ce15524cafff918f0'}, {'name': 'hia-cold-qualification-driver', 'bytes': 515477, 'sha256': 'a741e4a0bc27f7f5bd4820080913f80a999957e4fa51b49df1655c26977693de'}, {'name': 'hia-independent-subprocess', 'bytes': 155730, 'sha256': '85d1e1a6b05351a4bc35ec210b69fa86d32ea7f63dfb629c477d93af606ee99b'}, {'name': 'hia-cold-process-owner', 'bytes': 169691, 'sha256': 'c1afe45376530e8a59b40164b85ee54a129d158fccf33fc45d0f7f91818d49c6'}]
 EXPECTED_SEED_SOURCES = {'examples/hia_bootstrap/cold_build_entry.hepta': {'bytes': 427812, 'sha256': '8384e2d9a88958b33b4e30be36de58d81562a4843023d26a62ae65a790f3c71d'}, 'examples/hia_bootstrap/cold_build_entry_packer.hepta': {'bytes': 26815, 'sha256': '13fbecda8df44d6baa0524e7cf200ad9d3da9c481f48cbc86c6e26834d428326'}, 'examples/hia_bootstrap/cold_qualification_driver.hepta': {'bytes': 376461, 'sha256': 'cf190d253431fac254f92354d4f3389edd0a93bab93b2bf7d6105c86b7f9b40c'}, 'examples/hia_bootstrap/cold_qualification_driver_packer.hepta': {'bytes': 21675, 'sha256': 'ef03ea3c8ba5d4f2beb9140f5363b8d2f2afe94f0d943ba4eab527c4a33e741a'}, 'examples/hia_bootstrap/cold_replay_owner.hepta': {'bytes': 142391, 'sha256': '20f77455c9890c377da01ab215b11b8bfaf9e11c5f5cbacb42184f70d62ea3c4'}, 'examples/hia_bootstrap/cold_replay_owner_packer.hepta': {'bytes': 18767, 'sha256': '38042b0e5789148bd36155d59e986d6a09c5a0821b80755639b968fcb84ab4fc'}, 'examples/hia_bootstrap/cold_sha256_alias_packer.hepta': {'bytes': 9032, 'sha256': '71e4d062e30c03d436ed1b7651652331b3dc5030929d02c69caeb485623274f7'}, 'examples/hia_bootstrap/cold_sha256_nonalias_rolling.hepta': {'bytes': 57761, 'sha256': '4f357a9d36c14aad381b9b35440fae48f7f656251954d576ad4487660f0fa6a0'}, 'examples/hia_bootstrap/cold_sha256_stream.hepta': {'bytes': 73499, 'sha256': 'd2edf6e888abc06ae9dae60ee36f84772d5f9b49b52a40d0dc510265acbf955f'}, 'examples/hia_bootstrap/cold_source_bootstrap_entry.hepta': {'bytes': 433463, 'sha256': '93f60d8015e92b3b7ace51c0d3a7354b236daa77af4c54ccc8d75a0d71e00fb7'}, 'examples/hia_bootstrap/cold_source_bootstrap_entry_packer.hepta': {'bytes': 26826, 'sha256': '9f81a2b07e0aa89c9725e70eb967c7171ab26ea6e9e4d64a7882b321ec77b2a1'}, 'examples/hia_bootstrap/seed_backend_filter_packer.hepta': {'bytes': 14278, 'sha256': 'f41a8c261e8e0fee158b7c932745249f64a9190cba8f00eb2266ace0259c2633'}, 'examples/hia_bootstrap/seed_cold_bulk_word_backend.hepta': {'bytes': 177218, 'sha256': '33732eea6047b6a6289dc9d9f8cd4844036fc18206c9ae85967b50eab6e6b4f5'}, 'examples/hia_bootstrap/seed_cold_endian_shift_backend.hepta': {'bytes': 178161, 'sha256': '3779169e35d69f5a4bb081fd95b0fa9a7b539ed4e2fd850f644940cbdd46b166'}, 'examples/hia_bootstrap/seed_word_backend.hepta': {'bytes': 122554, 'sha256': 'dd4f080c48475fa10ac069b94991bf43b265a658a335039240db692c51d85329'}, 'examples/hia_bootstrap/source_contract_generate.hepta': {'bytes': 107617, 'sha256': '3e5d2eac075e0ab85ac22fa8cd1bde0c34ca9635d0cc520affe8db81504561ff'}}
 EXPECTED_SEED_CALLS = ('source_contract_generate-core', 'source_contract_generate-project', 'seed_cold_bulk_word_backend-core', 'seed_cold_bulk_word_backend-project', 'seed_cold_bulk_word_backend-flat-v1', 'seed_backend_filter_packer-core', 'seed_backend_filter_packer-project', 'seed_backend_filter_packer-flat-v1', 'seed_backend_filter_packer-v1-filter', 'seed-cold-bulk-word-transport', 'source_contract_generate-flat-cold-bulk-word', 'source_contract_generate-cold-bulk-word-filter', 'cold_sha256_stream-core', 'cold_sha256_stream-project', 'seed_word_backend-core', 'seed_word_backend-project', 'seed_word_backend-flat-v1', 'seed-word-transport', 'cold_sha256_stream-flat-word', 'cold_sha256_nonalias_rolling-core', 'cold_sha256_nonalias_rolling-project', 'seed_cold_endian_shift_backend-core', 'seed_cold_endian_shift_backend-project', 'seed_cold_endian_shift_backend-flat-v1', 'seed-cold-endian-shift-transport', 'cold_sha256_nonalias_rolling-flat-cold-endian-shift', 'cold_sha256_alias_packer-core', 'cold_sha256_alias_packer-project', 'cold_sha256_alias_packer-flat-word', 'cold_sha256_alias_packer-word-filter', 'cold-sha-dispatch', 'cold_qualification_driver-core', 'cold_qualification_driver-project', 'cold_qualification_driver-flat-cold-bulk-word', 'cold_qualification_driver_packer-core', 'cold_qualification_driver_packer-project', 'cold_qualification_driver_packer-flat-v1', 'cold_qualification_driver_packer-v1-filter', 'current-qualification-driver', 'cold_replay_owner-core', 'cold_replay_owner-project', 'cold_replay_owner-flat-v1', 'cold_replay_owner_packer-core', 'cold_replay_owner_packer-project', 'cold_replay_owner_packer-flat-v1', 'cold_replay_owner_packer-v1-filter', 'current-process-owner', 'cold_build_entry-core', 'cold_build_entry-project', 'cold_build_entry-flat-cold-bulk-word', 'cold_build_entry_packer-core', 'cold_build_entry_packer-project', 'cold_build_entry_packer-flat-v1', 'cold_build_entry_packer-v1-filter', 'cold_source_bootstrap_entry-core', 'cold_source_bootstrap_entry-project', 'cold_source_bootstrap_entry-flat-cold-bulk-word', 'cold_source_bootstrap_entry_packer-core', 'cold_source_bootstrap_entry_packer-project', 'cold_source_bootstrap_entry_packer-flat-v1', 'cold_source_bootstrap_entry_packer-v1-filter')
@@ -64,7 +64,7 @@ EXPECTED_PRODUCTS = ('hia-source-contract', 'tmp-build-entry-packer', 'tmp-build
 if any(value is None for value in (HEAD, TREE, SOURCE_COUNT, SOURCE_BYTES,
         SOURCE_CONTROL_HEAD, SOURCE_CONTROL_TREE, SOURCE_CONTROL_RUN, SOURCE_CONTROL_JOB,
         BOUND_INPUTS['source_control'])):
-    raise ValueError('final source and its actual source52 originals are unbound; no native stage may run')
+    raise ValueError('final source and its actual source53 originals are unbound; no native stage may run')
 if OUT.exists() or TMP.exists():
     raise ValueError('unique preparation evidence and temporary directories must be absent')
 os.umask(0o022)
@@ -344,76 +344,76 @@ def download_bound_zip(label, declaration, names):
     return root
 
 def read_source_control():
-    root = download_bound_zip('source52', BOUND_INPUTS['source_control'], SOURCE_CONTROL_FILES)
+    root = download_bound_zip('source53', BOUND_INPUTS['source_control'], SOURCE_CONTROL_FILES)
     raw = ordinary(root / 'RESULT.json')[0]
     result = json.loads(raw)
     require(result['schema'] == 'hepta.audit.current1913-authority-entry-actions-source-controls.v1'
             and result['passed'] is True and result['source_only'] is True
             and result['source_unchanged'] is True and result['runner_unchanged'] is True,
-            'source52 did not complete its original gate')
+            'source53 did not complete its original gate')
     require(result['source_head'] == HEAD and result['source_tree'] == TREE
             and result['source_count'] == SOURCE_COUNT and result['source_bytes'] == SOURCE_BYTES
-            and result['expected_tests'] == 52 and result['test_seconds'] == 180
+            and result['expected_tests'] == 53 and result['test_seconds'] == 180
             and result['cleanup_seconds'] == result['cleanup_escalation_seconds'] == 3,
-            'source52 source or budgets differ')
+            'source53 source or budgets differ')
     require(all(result[name] is False for name in (
         'native_executed', 'native_construct_qualified', 'whole_cold_qualified',
-        'whole_native_delivery_qualified')), 'source52 has an expanded qualification claim')
+        'whole_native_delivery_qualified')), 'source53 has an expanded qualification claim')
     require(tuple(result['all_test_selectors']) == SOURCE_TEST_SELECTORS,
-            'source52 selectors differ')
+            'source53 selectors differ')
     test = result['test']
     require(test['returncode'] == 0 and test['timeout'] is False and test['group_terminal'] is True
             and test['echild'] is True and test['waitpid'] is None
-            and test['tests'] == 52 and test['skipped'] == 0,
-            'source52 owner or test terminal differs')
+            and test['tests'] == 53 and test['skipped'] == 0,
+            'source53 owner or test terminal differs')
     for name in ('stdout', 'stderr'):
         require(pin(ordinary(root / (name + '.bin'))[0]) == test[name],
-                'source52 original stream differs')
+                'source53 original stream differs')
     stderr = ordinary(root / 'stderr.bin')[0]
-    require(re.findall(rb'Ran (\d+) tests? in', stderr) == [b'52']
+    require(re.findall(rb'Ran (\d+) tests? in', stderr) == [b'53']
             and re.search(rb'\nOK\n?$', stderr) is not None,
-            'source52 complete original output does not record 52 passing tests')
-    require(result['source_before'] == result['source_after'], 'source52 original snapshots differ')
+            'source53 complete original output does not record 53 passing tests')
+    require(result['source_before'] == result['source_after'], 'source53 original snapshots differ')
     rawmaps = []
     for label in ('SOURCE_BEFORE', 'SOURCE_AFTER'):
         zipped = ordinary(root / (label + '.json.gz'))[0]
         data = gzip.decompress(zipped)
         require(pin(zipped) == result['source_before']['map_gzip']
-                and pin(data) == result['source_before']['map'], 'source52 snapshot pins differ')
+                and pin(data) == result['source_before']['map'], 'source53 snapshot pins differ')
         rows = json.loads(data)
         require(len(rows) == SOURCE_COUNT and sum(row['bytes'] for row in rows.values()) == SOURCE_BYTES,
-                'source52 full source denominator differs')
+                'source53 full source denominator differs')
         require(all(row['nlink'] == 1 and row['git_mode'] in ('100644', '100755')
                     and row['mode'] == (0o755 if row['git_mode'] == '100755' else 0o644)
                     and type(row['physical']) is list and len(row['physical']) == 9
-                    for row in rows.values()), 'source52 physical or mode fields differ')
+                    for row in rows.values()), 'source53 physical or mode fields differ')
         commit_raw = ordinary(root / (label + '.commit'))[0]
         require(blob(commit_raw, 'commit') == HEAD
                 and pin(commit_raw) == result['source_before']['commit']
                 and commit_raw == git('cat-file', 'commit', HEAD),
-                'source52 complete actual commit bytes differ')
+                'source53 complete actual commit bytes differ')
         rawmaps.append(data)
-    require(rawmaps[0] == rawmaps[1], 'source52 full original physical maps differ')
+    require(rawmaps[0] == rawmaps[1], 'source53 full original physical maps differ')
     for label in ('RUNNER_BEFORE', 'RUNNER_AFTER'):
         record = json.loads(ordinary(root / (label + '.json'))[0])
         require(record == result[label.lower()] and record['head'] == SOURCE_CONTROL_HEAD
-                and record['tree'] == SOURCE_CONTROL_TREE, 'source52 original runner identity differs')
-    require(result['runner_before'] == result['runner_after'], 'source52 original runner changed')
+                and record['tree'] == SOURCE_CONTROL_TREE, 'source53 original runner identity differs')
+    require(result['runner_before'] == result['runner_after'], 'source53 original runner changed')
     environment = result['environment']
     require(environment['trigger_head'] == SOURCE_CONTROL_HEAD
             and str(environment['run_id']) == str(SOURCE_CONTROL_RUN)
             and str(environment['run_attempt']) == '1',
-            'source52 original Actions run differs')
+            'source53 original Actions run differs')
     for name, expected in result['runner_before']['files'].items():
         actual = ordinary(root / 'runner' / name)[0]
         require(pin(actual) == {key: expected[key] for key in ('bytes', 'sha256')}
-                and blob(actual) == expected['git_blob'], 'source52 runner source bytes differ')
+                and blob(actual) == expected['git_blob'], 'source53 runner source bytes differ')
     require(ordinary(root / 'HIA_NATIVE_SOURCE_AUTHORITY.json')[0]
             == ordinary(SOURCE / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json')[0],
-            'source52 actual authority is different')
+            'source53 actual authority is different')
     report['source_control_input'] = {'run_id': SOURCE_CONTROL_RUN, 'job_id': SOURCE_CONTROL_JOB,
         'runner_head': SOURCE_CONTROL_HEAD, 'path': str(root / 'RESULT.json'), **pin(raw),
-        'tests': 52, 'reexecuted': False, 'native_qualification_transferred': False,
+        'tests': 53, 'reexecuted': False, 'native_qualification_transferred': False,
         'original_physical_fields_compared_only_within_original_gate': True}
     return rows
 
@@ -618,7 +618,7 @@ try:
               {'git_mode': row['mode']} for row in before}
     selected = {name: {key: row[key] for key in ('bytes', 'sha256', 'git_blob', 'git_mode')}
                 for name, row in controlled.items()}
-    require(actual == selected, 'source52 original complete content/mode map differs from actual input')
+    require(actual == selected, 'source53 original complete content/mode map differs from actual input')
     report['source_control_actual_map_matches'] = True
     authority_raw = ordinary(SOURCE / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json')[0]
     require(pin(authority_raw) == {'bytes': 114992, 'sha256':
