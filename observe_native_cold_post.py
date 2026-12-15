@@ -1,4 +1,4 @@
-"""Consume the exact successful da664 construction through the original full chain.
+"""Consume actual same-source construction through the original full chain.
 
 This external observer restores original artifact bytes with explicit new physical
 custody, then invokes the complete unmodified cold/post/release/install main once.
@@ -24,36 +24,45 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-HEAD = 'da664843dc2673e731a3d3cc0086ca8d3741c4e8'
-TREE = 'a89eff8b570e903c8b35718e50ba819e3678314e'
-COUNT = 11247
-SOURCE_BYTES = 704642940
+HEAD = '27cf72205df9af0c740f13c1f54acc078ee2b0df'
+TREE = '21d6514982d9a055a45e321b7de81a98d41835b2'
+COUNT = 11344
+SOURCE_BYTES = 722051693
 AUTHORITY_SHA256 = '08f2fa3ea89c9e0cc62570c21c9a216d2a170a4f6493a380a1d26a55d7c16e2c'
-RUNNER_BRANCH = 'audit/hia-da664-full-cold-post-actions-38b4-v1'
-RUNNER_FILES = ('.github/workflows/hia-da664-full-cold-post.yml', 'observe_native_cold_post.py')
-ORIGINAL_RUN = 49538392332
-ORIGINAL_JOB = 152520728057
-ORIGINAL_RUNNER = 'c76226bf0c7384ac78e6195d4760e391e7bb55ff'
-ARTIFACT_ID = 16882430687
-ARTIFACT_PIN = {'bytes': 115882789, 'sha256': 'a51e4b0971068f3c2cc29fd5e12ee71a2ea4cf26a18add988a05470b09e97ed3', 'git_blob': '63e489309946defc42c05e6ec1af712402b4e51e'}
-ARCHIVE_MEMBERS = 2036
-ARCHIVE_BYTES = 465199024
-CUSTODY_COMMIT = '3d622ebde1c584112a0b0f6da2861a544514acf2'
-CUSTODY_PREFIX = 'docs/audit/evidence/native-da664-construct-export-actions-38b4/'
-MANIFEST_PIN = {'bytes': 715032, 'sha256': 'd97efb6b273edd4c4c23ad3cc2454bc685e44edf93d312588d068c26019b8319', 'git_blob': '28dd643b74fede796eae893337f49df6c684b0be'}
-ORIGINAL_PINS = {'observation/RESULT.json': {'bytes': 1864200, 'sha256': '33517df60668a82f0ef3eac1074b896909d1943766446147a79c49f9c85a60a9'}, 'build/qualification.json': {'bytes': 18766, 'sha256': '4b014913f4a4774ebde220d6db06c51b950074dda7b3349b847757a57194f913'}, 'export/qualification.json': {'bytes': 2778, 'sha256': 'bdde68caa6b40be41c0af6ad10bd94169ac86617327933440d975ef568b07e40'}, 'inputs/preparation/report.json': {'bytes': 40045, 'sha256': 'e72467a7858b8d63d9a091d76067b4c8b0fe0a08735570eb041d427de55bd29a'}}
+RUNNER_BRANCH = 'audit/hia-final-common-full-cold-post-actions-38b4-v1'
+RUNNER_FILES = ('.github/workflows/hia-final-common-full-cold-post.yml', 'observe_native_cold_post.py')
+ORIGINAL_RUN = 49670329044
+ORIGINAL_JOB = 152992413594
+ORIGINAL_RUNNER = 'e35fab1803977b55a50be6af0a619645847cc0c0'
+ARTIFACT_ID = 16941138882
+ARTIFACT_PIN = {'bytes': 115759497, 'git_blob': 'a5cb7020a2b63c638f0abf73f8f0a3f36d24d1ac', 'sha256': '39e12baed93500a36509c5823e108701db62ca28d0206bb3bf9f6c240d88939f'}
+ARCHIVE_MEMBERS = 2039
+ARCHIVE_BYTES = 465140358
+CUSTODY_COMMIT = 'ae1af016c150582811954fb87f2f6a6d4e0dfd84'
+CUSTODY_PREFIX = 'docs/audit/evidence/native-archive-lz-branches-38b4/coherent-source-construct-original-v1/'
+MANIFEST_PIN = {'bytes': 754459, 'sha256': 'e0c7ed7f19c971302f6b08807839dbfb38c204463e13a2906046636438d590bf', 'git_blob': 'bfd989cda555332cf38555247ffa081058cdaff2'}
+ORIGINAL_PINS = {'observation/RESULT.json': {'bytes': 1868832, 'sha256': '44a609ef1d7ea38267130e1c87e27e8d22016a405fe08f71de75b173e8e07c7a'}, 'build/qualification.json': {'bytes': 18766, 'sha256': '3ad44bd42346a31d82db0657ed0fd2c8bbd045e2e8dd6e5cfbf304d7715bcca3'}, 'export/qualification.json': {'bytes': 2776, 'sha256': '7c1c0e6104c2d75ca129881f4c0688afe7b165b89903574ff21f2689395d7d35'}, 'inputs/preparation/report.json': {'bytes': 39907, 'sha256': '167dfdd42359bcf42205e6bb651b9e80db3a8f3fe79acc260fc13ce76771a123'}}
 CHAIN_PIN = dict(bytes=40341, sha256='fb49df0f0c99de6b39368c4465fd937c7997cd16e18e93dec27d40459e7f11cb',
                  git_blob='2a173b1f21d6c168be659f4da62b59d543ada94e')
 CHAIN_MAIN_PIN = dict(bytes=22518, sha256='40c41a342592b8ddfb2092de8635a8b5faf43b500689645e38f6084057afe146')
-ORIGINAL_SUPPLIER = Path('/home/runner/work/_temp/hia-authority-entry-construct-export-49538392332-1/evidence')
+ORIGINAL_SUPPLIER = Path('/home/runner/work/_temp/hia-authority-entry-construct-export-49670329044-1/evidence')
 ORIGINAL_PRODUCT = Path('/home/runner/work/Hepta/Hepta/product')
 EXPECTED_PHASES = 60
 EXPECTED_NODES = 479890
+NATIVE_SOURCE_BYTES = 350760204
 AGGREGATE_OBSERVER_SECONDS = 5400
 STAGES = (
     ('full-cold', 360), ('post-bootstrap', 360), ('ordinary-release', 1830),
     ('depot-install', 360), ('depot-verify', 360), ('installed-source-rebuild', 1830),
 )
+
+# No restoration, evidence creation or product execution is possible while unbound.
+assert all(value is not None for value in (
+    HEAD, TREE, COUNT, SOURCE_BYTES, ORIGINAL_RUN, ORIGINAL_JOB, ORIGINAL_RUNNER,
+    ARTIFACT_ID, ARTIFACT_PIN, ARCHIVE_MEMBERS, ARCHIVE_BYTES, CUSTODY_COMMIT,
+    CUSTODY_PREFIX, MANIFEST_PIN, ORIGINAL_PINS, ORIGINAL_SUPPLIER, EXPECTED_NODES,
+    NATIVE_SOURCE_BYTES,
+)), 'actual same-source construction/export inputs are UNBOUND'
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--source', type=Path, required=True)
@@ -559,7 +568,7 @@ def admit_original_inputs(authority):
         assert actual['sha256'] == digest and actual['mode'] == 0o400
         assert raw[:4] != b'\x7fELF' and path.suffix.lower() not in ('.py', '.pyc', '.rs', '.flat', '.so', '.o', '.elf', '.whl')
         exported_bytes += actual['bytes']
-    assert exported_bytes == exported['source_bytes'] == 350591078
+    assert exported_bytes == exported['source_bytes'] == NATIVE_SOURCE_BYTES
     post_plan = read_json(retain(SOURCE / 'examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json'))
     assert post_plan['release_format'] == 'collection' and len(post_plan['stages']) == 1
     assert len([r for r in post_plan['publications'] if r['flags'] == 1]) == 9
