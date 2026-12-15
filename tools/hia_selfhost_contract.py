@@ -42,6 +42,8 @@ SOURCE_FILES = (
     'docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md',
     'tools/check_hia_arm64_scalar_object.py',
     'tests/test_hia_arm64_object_validation.py',
+    'tests/test_hia_arm64_pie_validation.py',
+    'tests/fixtures/arm64_pie_android_case.json',
     'tests/test_hia_selfhost_keyword_child_snapshot.py',
     'docs/HIA_AGENT_ARM64_OBJECT_PROOF_V1.md',
     'tests/test_hia_agent_arm64_object_proof.py',
