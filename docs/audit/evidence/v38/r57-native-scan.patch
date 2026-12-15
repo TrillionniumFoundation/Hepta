@@ -1,0 +1,60 @@
+--- a/tools/hia_selfhost_references.py
++++ b/tools/hia_selfhost_references.py
+@@ -79,16 +79,19 @@
+     schema = profile_schema(profile)
+     if family not in BUILDERS:
+         raise ValueError("unknown independent reference family")
+-    validate_contract()
+-    identity = digest(snapshot())
++    contract = validate_contract()
++    identity = digest({**contract["source_identity"]["files"],
++                       CONTRACT_PATH: sha256((ROOT / CONTRACT_PATH).read_bytes()).hexdigest()})
+     started = time.monotonic_ns()
+     module, symbol = (("tools.hia_selfhost_keyword_names", "independent_reference")
+                       if profile == KEYWORD_MODULES and family == "names" else BUILDERS[family])
+     builder = getattr(importlib.import_module(module), symbol)
+     reference = (builder((ROOT / "examples/hia_bootstrap/bytesum.hepta").read_bytes())
+                  if family == "core" else builder())
+-    validate_contract()
+-    if digest(snapshot()) != identity:
++    contract = validate_contract()
++    after = {**contract["source_identity"]["files"],
++             CONTRACT_PATH: sha256((ROOT / CONTRACT_PATH).read_bytes()).hexdigest()}
++    if digest(after) != identity:
+         raise ValueError("independent reference source changed during execution")
+     report = {"schema": schema, "family": family, "before_B0": True,
+               "source_manifest_sha256": identity, "reference_sha256": digest(reference),
+--- a/tools/qualify_hia_selfhost.py
++++ b/tools/qualify_hia_selfhost.py
+@@ -507,8 +507,9 @@
+         expected_inputs.add("sample_image")
+     if set(request["inputs"]) != expected_inputs:
+         raise ValueError("qualification phase input inventory differs")
+-    validate_contract()
+-    before = source_manifest()
++    contract = validate_contract()
++    before = {**contract["source_identity"]["files"],
++              CONTRACT_PATH: digest((ROOT / CONTRACT_PATH).read_bytes())}
+     if _phase_manifest_digest(before) != request["source_manifest_sha256"]:
+         raise ValueError("qualification phase source identity differs")
+     data = _read_phase_inputs(request["inputs"])
+--- a/tools/hia_selfhost_keyword_names.py
++++ b/tools/hia_selfhost_keyword_names.py
+@@ -267,7 +267,6 @@
+               "reference","ordinary_reference"}
+     if set(request["inputs"])!=required or set(request["component_images"])!=set(SOURCE_PATHS):
+         raise ValueError("component names phase input inventory differs")
+-    native.validate_contract()
+     before=current_sources()
+     if native._phase_manifest_digest(before)!=request["source_manifest_sha256"]:
+         raise ValueError("component names source identity differs")
+--- a/tools/hia_selfhost_keyword_delivery_cases.py
++++ b/tools/hia_selfhost_keyword_delivery_cases.py
+@@ -245,7 +245,6 @@
+     _validate_phase_pins(request["component_images"])
+     if set(request["inputs"])!=required or set(request["component_images"])!=set(SOURCE_PATHS):
+         raise ValueError("component delivery phase input inventory differs")
+-    native.validate_contract()
+     before=current_sources()
+     if native._phase_manifest_digest(before)!=request["source_manifest_sha256"]:
+         raise ValueError("component delivery source identity differs")

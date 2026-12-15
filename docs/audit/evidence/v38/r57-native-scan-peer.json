@@ -1,0 +1,158 @@
+{
+  "schema": "hia.audit.native-source-scan-reuse-independent-peer.v1",
+  "status": "NO_CONFIRMED_STATIC_BLOCKER_IN_FOUR_FUNCTION_SCOPE",
+  "input_index": "2048157780a9ed6315d0d2d3fba7b9cc0db539c0",
+  "input_bundle": "05de36830451268bffebbbbc453b9729e24ffad1",
+  "patch": "008cf36af96f483572adfeba6457875e72c74ed0",
+  "base_commit": "70bcd773ce063419eee533abfd3532efb2356e19",
+  "mechanical": {
+    "checks": [
+      {
+        "path": "tools/hia_selfhost_references.py",
+        "before_hash": true,
+        "after_hash": true,
+        "before_full_tree": true,
+        "forward": true,
+        "reverse": true
+      },
+      {
+        "path": "tools/qualify_hia_selfhost.py",
+        "before_hash": true,
+        "after_hash": true,
+        "before_full_tree": true,
+        "forward": true,
+        "reverse": true
+      },
+      {
+        "path": "tools/hia_selfhost_keyword_names.py",
+        "before_hash": true,
+        "after_hash": true,
+        "before_full_tree": true,
+        "forward": true,
+        "reverse": true
+      },
+      {
+        "path": "tools/hia_selfhost_keyword_delivery_cases.py",
+        "before_hash": true,
+        "after_hash": true,
+        "before_full_tree": true,
+        "forward": true,
+        "reverse": true
+      }
+    ],
+    "base_tree": "aa028909b6d2942d17b891ec28124e663f07a54f",
+    "after_tree": "4cba079d894222d9538cb323aaae6438def04513",
+    "files": 3469,
+    "before_bytes": 94520809,
+    "after_bytes": 94521135,
+    "unchanged": 3465,
+    "dependency_pins": [
+      {
+        "path": "tools/hia_selfhost_contract.py",
+        "bytes": 169183,
+        "sha256": "55a49cbfbad0845b0efb1a8e2b84705d9e8f0be2d9890cc33b71e9143a03f57b",
+        "git_blob": "ef731daaaa24046bf8d99352c841c4f2558defba",
+        "base_match": true
+      },
+      {
+        "path": "tools/build_hia_selfhost_keyword_bundle.py",
+        "bytes": 10008,
+        "sha256": "ba3d2aafe0e222fa9de39ed64523fb38dadc0fae95b0cccde78d6c823c687a71",
+        "git_blob": "93e83485ecf113ef7acce6cebab2aa5bd5b866a0",
+        "base_match": true
+      }
+    ]
+  },
+  "definition_inventory": [
+    {
+      "path": "tools/hia_selfhost_references.py",
+      "definitions": 8,
+      "changed": [
+        "produce"
+      ]
+    },
+    {
+      "path": "tools/qualify_hia_selfhost.py",
+      "definitions": 26,
+      "changed": [
+        "qualification_phase"
+      ]
+    },
+    {
+      "path": "tools/hia_selfhost_keyword_names.py",
+      "definitions": 11,
+      "changed": [
+        "qualification_phase"
+      ]
+    },
+    {
+      "path": "tools/hia_selfhost_keyword_delivery_cases.py",
+      "definitions": 9,
+      "changed": [
+        "qualification_phase"
+      ]
+    }
+  ],
+  "authority": {
+    "declared_tuple_entries": 968,
+    "hepta_python_leaves": 257,
+    "deduplicated_members": 1214,
+    "missing_from_actual_base": 0,
+    "changed_paths_registered": 4,
+    "other_members_unchanged": true,
+    "declared_members_and_hepta_package_unchanged": true
+  },
+  "semantic_findings": [
+    {
+      "subject": "validate_contract",
+      "finding": "The actual ef731da module first reads the declared SUPPORT JSON, recomputes support_contract(root), including current file_digests over the complete registered union, compares the full dictionaries, and only then returns declared. A successfully returned source_identity.files equals that freshly computed file-digest dictionary under stable trusted source inputs."
+    },
+    {
+      "subject": "reference.produce",
+      "finding": "The new local contract mapping is consumed immediately to construct a new dictionary, adding an independently reread SUPPORT hash. The builder does not receive that mapping. Both complete validate_contract calls remain, one before builder lookup/execution and one after it; the before/after manifest digest comparison and full original report payload remain. No cross-call state or cache was introduced."
+    },
+    {
+      "subject": "classic qualification_phase",
+      "finding": "The initial complete validate_contract result replaces only the immediately repeated source_manifest scan. The request's manifest digest still must match before inputs or family work. All original input reads, family dispatch branches, post-input read, and fresh post-source_manifest comparison remain verbatim."
+    },
+    {
+      "subject": "keyword names and delivery qualification_phase",
+      "finding": "The imported current_sources is actual 93e83485 and itself calls the original complete validate_contract before copying returned file digests and rereading SUPPORT. Removing its immediately preceding native.validate_contract eliminates one redundant full scan, while both original before and after current_sources calls remain. Original source/reference/image and post-custody checks are unchanged."
+    }
+  ],
+  "failure_and_concurrency_boundaries": [
+    "Invalid profile/family/input-inventory rejection still precedes source validation and any family edge.",
+    "Under stable inputs, ordinary contract mismatch still rejects before work; later persistent source/SUPPORT changes fail the retained fresh post-checks.",
+    "The removed extra scans were additional observations at later instants. If a same-UID writer mutates between those observations, an exact first exception or observation time need not match the old implementation. This is not atomic filesystem snapshotting and does not guarantee detection of change-and-revert between observations.",
+    "A builder exception continues to propagate directly before the later post-check, exactly as before. No new finally or exception replacement was introduced.",
+    "Returned mapping identity is local, not an external mutable authority; no cached validation is accepted by another call."
+  ],
+  "unchanged_boundaries": {
+    "owner_seconds": 180,
+    "workers": 2,
+    "qualification_families": 19,
+    "phase_generation_pairs": 38,
+    "fresh_processes": true,
+    "all_original_cases_and_VM_checks": true,
+    "original_input_image_archive_and_output_checks": true
+  },
+  "required_next": {
+    "SUPPORT": "Stale; all four registered source hashes must be regenerated by the original official command. No handwritten production SUPPORT and no qualification transfer.",
+    "finite_Source": "Prepare explicit mocked-edge regression for current complete authority, before/post source and SUPPORT mismatch, exact request/input/image custody, per-call freshness and original early rejection. Not executed in this review.",
+    "official_generation": "Two unchanged five-command rounds; retain all five complete outputs and complete source maps; stabilize before any subsequent qualification."
+  },
+  "observations": {
+    "Python_AST_only": true,
+    "Source_execution": 0,
+    "Native_execution": 0,
+    "Lean_solver_MCP_execution": 0,
+    "Actions_endpoints": 0,
+    "ref_mutations": 0
+  },
+  "nonclaims": [
+    "No measured speedup",
+    "No proof the 180-second timeout is fixed",
+    "No whole merge acceptance",
+    "No new Native or kernel qualification"
+  ]
+}

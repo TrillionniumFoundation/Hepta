@@ -1,18 +1,22 @@
 # 平台、LAN 与手机：固定源码与只读观察
 
-## R56 当前进展
+## R57 当前已核结果
 
-本轮生成与初始MCP配对的产品基线为[Hepta 4e49ae94](https://github.com/TrillionniumFoundation/Hepta/commit/4e49ae94601dfc000218a929ac12c354da412134)与[Runtime 58f0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/58f0e7ea4d31ad597673e1b90171cbc63fb2eb5b)。CI141的十条正式生成命令及原Agent Source8全部通过，零skip；Source8命令耗时104.807741527秒，原120秒上限不变。CI140分页Source2 R3也已2/2通过、零skip。CI138超时、CI139准备HOLD及更早失败均保留为历史，不改记成功。[CI141](audit/evidence/v38/r56-ci141-generation-source8-root-review.json)、[CI140](audit/evidence/v38/r56-ci140-source2-r3-root-review.json)
+已完成的真实 MCP 验收绑定 [Hepta 4e49ae94](https://github.com/TrillionniumFoundation/Hepta/commit/4e49ae94601dfc000218a929ac12c354da412134) 与 [Runtime 85be54b0](https://github.com/TrillionniumFoundation/hepta-runtime/commit/85be54b00fbe151c7bae272e3cd63dda5ca372c2)。CI157 的 151 个选中单元测试全部通过、零跳过；三个场景各自的 18／41／15 项断言全真，实际调用 11 项 HIA 工具。冷启动 11 项及语言覆盖 1,242 项分别通过；两个有限自举执行方案各覆盖全部 256 个 u8 输入。Worker 的 JSON／日志层仍使用 Python，compiler-owned 完整 f0 与 complete-pipeline source 场景仍是编译对象边界。三份大报告的完整正文和所选原件已核，不把归档全部 8,272 个成员声称为已独立完成语义审计。[真实 MCP 原件复核](audit/evidence/v38/r57-ci157-real-mcp-root-review.json)
 
-7e741自己的CI142 Native已成功，67组1,646次通过观察／1,523个唯一ID，cold11/11及公开Native1通过；这是该历史来源的结果。4e49完整Source已由CI143实际通过：17组1,059个唯一ID、零skip；其配对MCP已在CI148的45分钟总额度下取消；前两份MCP摘要18／41项通过，第三compiler-owned场景未完成，artifact正文未读。[CI148](audit/evidence/v38/r56-ci148-mcp-cancelled-root-review.json)MCP载体22394只改58f0的一份工作流，不能把旧Native、专项Source或当前main的结果移给它。[CI142](audit/evidence/v38/r56-ci142-7e741-native-root-review.json)、[CI143完整Source](audit/evidence/v38/r56-ci143-4e49-full-source-root-review.json)、[当前配对准入](audit/evidence/v38/r56-current-pair-admission.json)、[完整当前状态](CURRENT.md)
+Runtime 的四项 HIA 合同矩阵全部通过：两个 default 模式各 193 项、两个 c703 模式各 179 项，共 744 次观察、193 个不同测试 ID，零选中失败／跳过。该提交普通 Rust CI159 也已成功结束：all-features／no-default-features 分别 2,885／2,840 次通过，去重为 2,887 个 binary/test ID；分别报告 46／34 次跳过。34 组 Python 共 952 次观察，951 通过、1 跳过，其中 742 个可逐名核对。23 段实际 shell 命令与冻结工作流逐字相等。三个原始 artifact、43 个完整成员核对了取消与同 owner 恢复、stderr 背压回复及有限 ZIP 结构检查。[矩阵](audit/evidence/v38/r57-runtime85be-contract-matrix.json)、[CI159](audit/evidence/v38/r57-ci159-runtime-root-review.json)、[artifact 复核](audit/evidence/v38/r57-ci159-artifact-root-review.json)
 
-Runtime22394的独立HIA contract矩阵四项均失败：CI144／145的两个c703模式各179个选中ID、178 PASS／1 FAIL；CI146／147的两个default模式各193个选中ID、191 PASS／2 FAIL，均无选中skip。默认catalog SHA预期与retained-schema旧外层断言分别过期。新后继85be54b0已发布：保留全部旧断言，明确检查complete外层，并仅把MCP作业总额度45→60分钟；原操作预算不变。新的Rust、四项矩阵与MCP结果尚未取得。[四项原件复核](audit/evidence/v38/r56-ci144-147-contract-matrix-addendum.json)、[三路径独审](audit/evidence/v38/r56-runtime-three-loop-closure-peer-review.json)、[实际发布](audit/evidence/v38/r56-runtime-three-loop-closure-publication.json)
+[Hepta 70bcd773](https://github.com/TrillionniumFoundation/Hepta/commit/70bcd773ce063419eee533abfd3532efb2356e19) 自身完整 Source 已在 CI158 通过：17 组、1,059 个不同测试 ID、零跳过。CI154 的 selected 证明链也已通过：Source29、证据检查7，以及九次 Lean 检查中预期的五接受／四拒绝。独立复核重建了实际 Lean 输入、真实 Core／SSA 绑定及全部九次检查。它证明限定程序在明确模型中的性质，不扩展为整个 Python 实现或物理 ISA 的正确性。该提交自己的 Native CI156 在原 180 秒 keyword 总限额内超时，失败保留。原归档已定位相邻重复源码扫描；四路径修复候选 7f5566b1 已双审，保持全部 38 阶段、两 worker、固定点、前后来源验证和原限额。正式生成载体 b50c4b10 的十条官方命令全部成功，两轮及最终的五份派生正文逐字相同；随后 Source8 因测试夹具漏接原 PROFILES 常量报 10 项 NameError，原失败及缺少 after-tests 映射的证据 HOLD 保留。夹具修复 [f5b629c1](https://github.com/TrillionniumFoundation/hepta-runtime/commit/f5b629c1077c1ebcb0f78c92f352ee8d3205151f) 已双审并发布，仅恢复受原源码 AST 约束的常量绑定和相关身份；产品源码、八方法、两轮生成及限额均不变，等待新提交自己的结果。[首次失败](audit/evidence/v38/r57-ci162-generation-failure-root-review.json)、[夹具后继](audit/evidence/v38/r57-native-scan-r2-publication.json)[Source](audit/evidence/v38/r57-ci158-source-root-review.json)、[证明 Root](audit/evidence/v38/r57-ci154-selected-proof-root-review.json)、[证明独审](audit/evidence/v38/r57-ci154-selected-proof-peer.json)
 
-旧Runtime22394的普通Rust作业随后在CI149失败：首个all-features组于20个binary选中2,885项，2,883 PASS／2 FAIL，316.261秒；仍是同一默认SHA与retained外层断言，没有新增失败类型。另有46项runner报告的skip位于该2,885项之外，后续依赖步骤未执行，不能记为普通CI通过。新85be的普通Rust、四项合同矩阵与MCP共六个job已观测为QUEUED，尚无任何新终态。[CI149 Root原件复核](audit/evidence/v38/r56-ci149-old-runtime-rust-root-review.json)、[85be初始排队状态](audit/evidence/v38/r56-runtime85be-initial-queued-status.json)
+与 main 的接口冲突已实现为 [bd5874cc](https://github.com/TrillionniumFoundation/Hepta/commit/bd5874ccb94fd4419ce6555224d269672c9d0ac2)：以 de567cf3 为唯一父，13 个路径改变，3,415 个原叶及全部 1,142 项 SUPPORT authority 保持；来源闭包和新的五字段输出均已接合。新提交自己的 Formal CI160 已通过 152 个不同测试、零跳过，八段命令与该提交的工作流逐字相等；selected CI161 的 Source29、证据7及九次 Lean 中五接受／四预期拒绝也已通过，96 份完整原件与 3,428 叶完整 Git 树已核。Source／Native 仍须各自终态，旧提交结果不转授。[自身 Formal](audit/evidence/v38/r57-ci160-main-formal-root-review.json)、[自身 selected](audit/evidence/v38/r57-ci161-main-selected-root-review.json)[移植复核](audit/evidence/v38/r57-selected-main-port-root-review.json)、[发布](audit/evidence/v38/r57-selected-main-port-publication.json)
 
-固定工作分支与另行观察的main分开：后续main读取已见Hepta de567cf3（PR1313）和Runtime ba5360fc。新named-binding与4e49现有certificate扩展输出存在跨文件格式／来源闭包冲突，尚未合并；静态审阅没有授予新执行资格。[main增量独审](audit/evidence/v38/r56-main-freshness-static-review.json)
+Android R4 的浮点 timeout 被 API 拒绝，历史链接和目标执行次数仍为零。R5 对请求剩余 timeout 取整数下界，12 项 Source 控制和独审后，唯一一次实际运行的五阶段均成功。两个准备阶段先于原 120 秒验收时钟；链接／部署／执行在不重置时钟的 57.535 秒内验收，8 个实际 C ABI 返回值匹配。结束后的原件回读错误及 EVIDENCE_HOLD_AFTER_FINITE_OBSERVATION 保留；独立保存恢复已完成，3,327,172 B 完整状态从保存端逐字回读相同。Root 的 1,672 项数据核对及独审核到全部 89 份阶段原件、13 次内部捕获和 7,192 B 最终文件与手机前后完整回读相同；恢复没有重跑链接、ADB 或目标。[R4](audit/evidence/v38/r57-android-r4-hold-root-review.json)、[R5 修复](audit/evidence/v38/r57-android-r5-source-root-review.json)、[R5 原件与恢复 Root](audit/evidence/v38/r57-android-r5-actual-root-review.json)、[独审](audit/evidence/v38/r57-android-r5-actual-peer.json)
 
-以下b602与R53至R55段落保留各自固定源码及封存时点；其中“当前”“待验收”均属当时记录。R56当前状态以上文和本页R56小节为准，历史结果不改写。
+ARM64 固定对象的实际五项证明已通过并经 Root 独立复核：一项 SAT 非空性、四项 UNSAT，完整 172 B／43 指令与原 864 B ET_REL 对象绑定，owner／worker／outer 均为 0，13 份 owner 原件齐全。实际捕获 2.3021994028240442 秒。它只覆盖原 Python／Z3 模型中的固定对象；R5 的最终 PIE 中完整函数仍为相同 172 B，八处实际 C 调用和动态重定位不覆盖函数均由独立 ELF 解析核实；这项文件绑定尚不等于 PIE／ET_DYN 装载内存、C 调用方或整个进程的语义证明。[实际对象证明](audit/evidence/v38/r57-arm64-actual-root-review.json)
+
+整套 Core／Worker 自托管和逐设备交付仍有具体缺口。高性能以明确工作负载、设备和全部成本下的净收益验收；无条件绝对安全、对所有程序普遍超过 Rust／C++ 不作为可保证关闭的工程结论。
+
+下文的 b602、R53 至 R56 段落是各自封存时点的源码与证据记录；其中“当前”“待”不能覆盖本节的新终态。历史失败和原预算保留。
 
 **下文平台源码深读基线**：Hepta `b6020051d146601d8ba2a270f9d0f76c0331ec47`，tree `2ae3add5a324e44976ffabbcd09109ee20fa765f`，3446 文件；不代表当前 main。源码/Core 可交换、格式/ABI 产物、OS 装载/RX、Runtime 远程执行、GPU/NPU 是五项独立能力。该基线的设备观察属于只读发现；后续R54已实际生成Linux x64、macOS ARM64和Android ARM64三种对象，并完成桌面C ABI的8项有限输入调用；R54时Mac/Android执行尚待；R55已取得Mac有限C ABI8通过，Android另验。设备观察、安装版身份和固定源码分别记录，不互相转授资格。[本轮只读观察][readonly]
 
@@ -112,3 +116,13 @@ Android C阶段仍无运行结果。R1与改用另一tmpfs的R2，两次desktop�
 Mac R2新增独审已将控制、原请求／终态、完整Mach-O和144 B oracle接合，支持固定799a的这八项有限ABI调用。原R1环境拒绝仍保留；HDG1内层link/run返回值与外层任务exit0分别核对，没有把未单独序列化的OS waitid当原始receipt，也没有把段标志当实时RX权限。[Mac独审](audit/evidence/v38/r56-mac-r2-peer-review.json)
 
 后续按当前已授权设备和固定输入修复准备条件，再用明确的新控制版本进入链接／执行；不换身份、不延长预算，也不由主机空闲总容量推断用户quota已足。跨设备共享的是受支持的源码和合同，目标对象、系统加载、服务和加速器仍逐项验收。
+
+## R57 平台执行与证明状态
+
+同一 Core 的三种目标对象已经取得；桌面、Mac 和 Android 的有限 C ABI 结果属于各自原机记录。Android R4 在链接任务创建前因浮点 timeout 被 API 拒绝，历史执行数保持为零。R5 使用原剩余时钟的整数下界，12 项 Source 控制和独审后完成唯一一次实机验证：五阶段均 succeeded，8 输入返回值匹配；两个准备阶段在原 120 秒验收时钟开始前完成，链接／部署／执行在该窗口的 57.535 秒内验收。完整 7,192 B 最终文件与手机端前后回读已由 Root 独立核对。原件保存回读错误单列为 EVIDENCE_HOLD_AFTER_FINITE_OBSERVATION；完整状态已完成保存端逐字回读；Root1,672 项数据核对与独审均完成，恢复未重新运行链接或目标。[修复与 Source](audit/evidence/v38/r57-android-r5-source-root-review.json)
+
+ARM64 原固定 ET_REL 对象的五项义务已实际取得一 SAT 与四 UNSAT，完整 172 B／43 条指令、Core 与对象 SHA、261 份来源和固定 Python／Z3 的前后身份均接合。13 份必需 owner 原件齐全，owner、worker、outer 均退出 0。原 isolated validation 文件仍是 partial_diagnostic；成功依据是完整 owner／worker 报告、stdout receipt SHA 和实际 outer 终态的共同接合。[Root 独立复核](audit/evidence/v38/r57-arm64-actual-root-review.json)
+
+这五项证明针对固定对象的明确整数、栈、callee-state、返回地址和结果模型。Android R5 针对 Bionic、PIE／ET_DYN 与当前设备的八次有限 C ABI 观察；当前实际 4 KiB 页面及单一 ELF 布局不能自动证明其他页面配置、设备或完整 ABI。对象证明没有覆盖加载后的内存与文件字节对应；八个输入也不是对全部输入或整个进程的证明。
+
+GPU／Hexagon NPU 需要独立 kernel／算子 lowering、执行接口与数值语义验收；LAN 提供连接，逐设备的 OS／ISA／ABI／Runtime 仍要接线。CPU 标量验证不签发手机 App、GPU 或 NPU 能力。

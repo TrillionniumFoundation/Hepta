@@ -1,0 +1,523 @@
+{
+  "schema": "hia.audit.android-r5-timeout.independent-peer.v1",
+  "status": "NO_CONFIRMED_STATIC_BLOCKER_IN_TWO_HUNKS; ACTUAL_SOURCE12_ORIGINALS_JOINED",
+  "repository": "TrillionniumFoundation/Hepta",
+  "scope": "Independent narrow review of the integer-timeout job() insertion, its disabled plan pin update, and the already-completed single local mock Source12. No new Source, h, Android, link, ADB, target, solver, MCP, ref or Actions-original endpoint call.",
+  "product": {
+    "before_orchestrator": {
+      "bytes": 27841,
+      "sha256": "cf92f4e6cce1141f5be94afea75fcf5b61743021771872e084e332c305e240cc",
+      "git_blob": "733452d30728b29ec24bce1f6e728bc0da70624a"
+    },
+    "after_orchestrator": {
+      "bytes": 28304,
+      "sha256": "7c35248a0ec895cad7f5293bfc0dec4e6a762d03fa41530199bfd629ceea090c",
+      "git_blob": "4fce69b39083a65cc3aa0583725b7bfab1923825"
+    },
+    "before_plan": {
+      "bytes": 2582,
+      "sha256": "df7b6a1828b1657e0511fba3f87a97d8455561bc45e554251dd77b9f623214d9",
+      "git_blob": "b97f85ff5f43be689616e4bd23f41a2edf770217"
+    },
+    "after_plan": {
+      "bytes": 2582,
+      "sha256": "c75fa1994ff65f784c7c0074c43ff0d40702247e7bea9e6c53c541cb7511f2dc",
+      "git_blob": "cd8d9cb7bfaef0b7c1d1f88c21e8e341dc713d77"
+    },
+    "component_tree_before": "cc7596a8975ff27b301bb45c5dae8170ee0a0e46",
+    "component_tree_after": "9054bdd69a7fcd8ed5b71621c337569bbc44a4f9",
+    "changed_paths": 2,
+    "hunks": 2,
+    "inserted_lines": 7,
+    "enabled": false,
+    "source_commit": "799a9e0ec2a1417a772714e6559774639a91093d",
+    "unchanged_files": [
+      "android_case.py",
+      "prepare.py",
+      "inputs.json"
+    ],
+    "all_other_orchestrator_bytes": "Exact equality after removing the unique seven-line insertion",
+    "source_worker_and_case_scope": "The fixed 799a object and eight C inputs remain unchanged."
+  },
+  "verdict": {
+    "product": "No confirmed blocker in the reviewed two-path delta.",
+    "source": "12 exact ordered IDs PASS, zero skip, one Node child, original phase0 and outer0; this validates the recording-mock controls only.",
+    "Android": "NOT_EXECUTED_BY_THIS_R5_SOURCE. Android activation remains Root-owned and disabled in the reviewed product plan.",
+    "qualification_transfer": false
+  },
+  "reasoning": [
+    "The type and finite-number assertion runs before any new phase reservation or process_start. The timed path samples remaining() from the existing live case clock; it never creates or resets a clock.",
+    "For timed stages, the dispatched integer equals floor(min(requested timeout, freshly observed remaining seconds)). Preparations preserve their original integer33. A positive safe integer is required; wrong types, nonfinite values, nonpositive and positive-subsecond results refuse before dispatch.",
+    "Math.floor is conservative. For the observed119.996 request the new value is119, rather than rounding up. The range is also narrower than general u64, which is harmless for the fixed33-to120-second case paths and is not claimed as a complete API schema implementation.",
+    "Only timeout_seconds in a fresh request clone is changed. Original request objects, stdin bytes and floating remaining_seconds supplied to the worker remain intact. No policy/input/environment/device permission is added.",
+    "All five phase shapes still route through one process_start occurrence. The old call(), stream/status acceptance, same-job read recovery, worker boundaries, fixed link/target allowances and complete catch/finally execution tail are byte-identical.",
+    "An unsuccessful start is not retried. No recovery loop for process_start or writes is introduced; the earlier read-only SSH255 recovery remains byte-identical.",
+    "Sampling remaining time and dispatching an asynchronous tool are not atomic. The existing acceptance clock/latch and post-return checks remain the boundary; this is not a synchronized remote hard-kill guarantee or a promise the case will finish."
+  ],
+  "source_controls": {
+    "method": {
+      "bytes": 12547,
+      "sha256": "8b356765b67f74ac6c8075e0fac992a6f844d5a6c1d07d2c827cb17f8c90d830",
+      "git_blob": "f5064396720ceb95db269bdbad735f9e3cab8c27"
+    },
+    "child": {
+      "bytes": 18103,
+      "sha256": "0770cd2a411833915861b6fc6c6786d6ef66b087241ea990f046f1c853baa4ec",
+      "git_blob": "c5e9b9bb860c5ae0e9fd4691b8b13f9b5ef9ec98"
+    },
+    "supervisor": {
+      "bytes": 31249,
+      "sha256": "3bbd2e95a742c0882e0b9cb3e40abb06b5a7e2df2b579fa4437522f01f8206f7",
+      "git_blob": "edb13a84224a58f2d79bca5b95eba22dd8b19573"
+    },
+    "data_map": {
+      "bytes": 2436,
+      "sha256": "84e73d4c1e538c6bf8dabe51a1a85049af0b847dd66470780a9bc0798f3ed5c6",
+      "git_blob": "722472e60bc2d266b30e13324682361c94a46c85"
+    },
+    "disabled_plan": {
+      "bytes": 3417,
+      "sha256": "f397faaf0cc79f1587001d21abac0988fcc4ea4ebc0d9002bc1b3a1762246040",
+      "git_blob": "ca81aea44de650cd4d4327211e89678923989c79"
+    },
+    "active_plan": {
+      "bytes": 3416,
+      "sha256": "c9b7fa5977c7f64d70442612dbb01015ce58c4f5682a13353a11d35dbb3a36c3",
+      "git_blob": "7ba5024e04b125bfe5cadf4562551fba77fdb8ec"
+    },
+    "sole_Source_activation_change": "Exactly one enabled:false to enabled:true literal; product plan remainsfalse.",
+    "limits": {
+      "whole_seconds": 600,
+      "post_seconds": 30,
+      "source_seconds": 30,
+      "cleanup_seconds": 3,
+      "stream_bytes": 4194304
+    },
+    "actual_runtime": {
+      "python": "3.12.16",
+      "node": "v24.24.0",
+      "not_reused_from_prior_desktop_Source12": true
+    },
+    "semantic_read": [
+      "Exact before/after source slices are full-pin verified before vm.runInNewContext; the execution tail is not included or called.",
+      "The VM receives recording mocks, a deterministic clock and mock timers. The h-like tool names are ordinary local functions; no MCP server is exposed.",
+      "The regression invokes the exact R4 job helper with119.996 and observes the mocked u64-boundary refusal, then invokes exact R5 with119 and verifies unchanged119.996 stdin.",
+      "Controls cover integer1 and ordinary integers; positive subsecond/nonfinite/wrong-type/unsafe-untimed values; expired, closed, regressed or latched clocks; a stale request capped by fresh remaining112s; five original stage shapes; start-error and incomplete/nonzero terminal refusal; exact unchanged tail/worker/input/plan limits.",
+      "This is not a live h API schema test or a full remote-system simulation. The child result's zero real-effects counters are supported by the frozen slice/mock design, not promoted to Android execution evidence."
+    ],
+    "ordered_ids": [
+      "AndroidR5TimeoutSource.test_decimal_floor_preserves_exact_worker_stdin_and_request_fields",
+      "AndroidR5TimeoutSource.test_exact_integers_including_one_second_are_not_reduced_or_extended",
+      "AndroidR5TimeoutSource.test_positive_subsecond_budget_rejects_before_any_start",
+      "AndroidR5TimeoutSource.test_nonfinite_timeout_rejects_before_any_start",
+      "AndroidR5TimeoutSource.test_zero_negative_and_negative_zero_have_no_execution",
+      "AndroidR5TimeoutSource.test_wrong_types_and_unrepresentable_untimed_timeout_are_rejected",
+      "AndroidR5TimeoutSource.test_expired_closed_regressed_or_latched_clock_never_starts_or_resets",
+      "AndroidR5TimeoutSource.test_fresh_remaining_caps_stale_request_without_changing_stdin",
+      "AndroidR5TimeoutSource.test_all_five_real_stage_shapes_share_one_uint_start_path",
+      "AndroidR5TimeoutSource.test_observed_u64_boundary_rejects_r4_decimal_and_accepts_r5",
+      "AndroidR5TimeoutSource.test_start_errors_and_nonzero_or_incomplete_terminal_remain_hold_without_retry",
+      "AndroidR5TimeoutSource.test_worker_inputs_preparation_execution_tail_recovery_and_all_budgets_are_exact"
+    ],
+    "actual": {
+      "tests": 12,
+      "passed": 12,
+      "skipped": 0,
+      "child_seconds": 0.189171065,
+      "phase_seconds": 0.38069685599998593,
+      "parent_seconds": 2.924399660000063,
+      "inclusive_times_not_additive": true,
+      "phase_exit_code": 0,
+      "outer_exit_code": 0,
+      "source_launches": 1,
+      "execution_retries": 0,
+      "remote_dispatches": 0,
+      "stderr_bytes": 1133,
+      "stdout_bytes": 80,
+      "first_error": null,
+      "post_errors": [],
+      "before_after": {
+        "source_rows": 10,
+        "control_rows": 6,
+        "tools": 2,
+        "raw_equal": true
+      },
+      "custody": {
+        "leader_observed_without_reaping": true,
+        "leader_reaped": true,
+        "ECHILD_claimed": false,
+        "escaped_descendants_excluded": false
+      }
+    }
+  },
+  "evidence": {
+    "source_capsule": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "bytes": 45690,
+      "sha256": "6ffe5112a0a2f19e103d2785be5cff022976667bba5c0f083daae46f40c7715a",
+      "git_blob": "7cc74b4d21094169d8e0a40380cc84276a1b308c",
+      "create_and_full_get": true
+    },
+    "author_bundle": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "bytes": 587549,
+      "sha256": "6ab40aa29bd9458346451b83682fd77887ad0940c4cde70f2f95c2c020d20ba6",
+      "git_blob": "7f4660536ef46b9ead39e2839db34859763657fc",
+      "create_and_full_get": true
+    },
+    "strict_patch": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "bytes": 1502,
+      "sha256": "c9c4386de1f239924b1c2b201ea37bf28e0752339afaa6b96c32d94630709c08",
+      "git_blob": "25f159d19e77a16e2495f53f2038f9989c2b9177",
+      "create_and_full_get": true
+    },
+    "public_logical_records": 17,
+    "public_unique_bodies": 14,
+    "original_records": 11,
+    "explicit_projection_records": 6,
+    "independent_local_private_readback": {
+      "bytes": 21168,
+      "sha256": "037f7bf6c4009e531990a8a2dca25f4ba2080cc72b12917b23512ed8d71dd5a4",
+      "members": 21,
+      "payloads": 20,
+      "all_EOF_CRC_SHA_Git_and_manifest_joined": true,
+      "all_five_literal_projections_reconstructed_exactly": true,
+      "outer_structured_projection_exact_after_declared_field_changes": true,
+      "original_terminal_initial_session_observer_and_dispatch_joins": true,
+      "fresh_remote_Library_materialization_by_this_peer": false,
+      "private_bytes_republished": false
+    },
+    "retention_receipt": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "bytes": 901,
+      "sha256": "766aef9ef245185a9254ca50f57961b02878b0fbaeaed98b96904cd6da981ccf",
+      "git_blob": "2487c24e8add313d1b9819a0004cfe325166c5d6",
+      "create_and_full_get": true
+    },
+    "retention_precision": "The author receipt says durable save accepted and remote_download_readback_performed=false. This peer independently read the existing local21-member original ZIP; it does not convert that into a new remote materialization claim.",
+    "mechanical_data_assertions": 172,
+    "large_identity_integers": "Private/archive identity joins were performed by Python integer JSON parsing, not rounded V8 number values.",
+    "data_reader_history": "Data-only reader assumptions about source_root being a string and preparation/control-list order were corrected to the actual root field and exact unique path-to-pin membership. Final172 assertions passed. No product, Source or device rerun occurred.",
+    "private_content_policy": "No operator root, serial, private durable key, chunk_id or Library identifier is reproduced."
+  },
+  "history": {
+    "R1_R2": "EDQUOT preparation failures remain historical.",
+    "R3": "HOLD/SSH observation history remains unchanged.",
+    "R4": "Root's actual fractional-timeout refusal is retained; this peer did not separately re-read that earlier private Android wire.",
+    "R4_Source12": "Historical PASS did not cover the newly observed timeout integer contract and is not substituted for R5 controls.",
+    "new_Android_case": "Requires its own Root activation and actual evidence; this review signs no target outcome."
+  },
+  "input_readset": {
+    "index": {
+      "git_blob": "cd552ee2c36031844de8cfc00b86b9c133b75fbd",
+      "bytes": 5864
+    },
+    "bundle": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "bytes": 587549,
+      "sha256": "6ab40aa29bd9458346451b83682fd77887ad0940c4cde70f2f95c2c020d20ba6",
+      "git_blob": "7f4660536ef46b9ead39e2839db34859763657fc",
+      "create_and_full_get": true
+    },
+    "patch": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "bytes": 1502,
+      "sha256": "c9c4386de1f239924b1c2b201ea37bf28e0752339afaa6b96c32d94630709c08",
+      "git_blob": "25f159d19e77a16e2495f53f2038f9989c2b9177",
+      "create_and_full_get": true
+    },
+    "old_orchestrator": {
+      "bytes": 27841,
+      "sha256": "cf92f4e6cce1141f5be94afea75fcf5b61743021771872e084e332c305e240cc",
+      "git_blob": "733452d30728b29ec24bce1f6e728bc0da70624a"
+    },
+    "old_plan": {
+      "bytes": 2582,
+      "sha256": "df7b6a1828b1657e0511fba3f87a97d8455561bc45e554251dd77b9f623214d9",
+      "git_blob": "b97f85ff5f43be689616e4bd23f41a2edf770217"
+    },
+    "all_source_controls": {
+      "android_r5_source_method": {
+        "bytes": 12547,
+        "sha256": "8b356765b67f74ac6c8075e0fac992a6f844d5a6c1d07d2c827cb17f8c90d830",
+        "git_blob": "f5064396720ceb95db269bdbad735f9e3cab8c27"
+      },
+      "android_r5_source_child": {
+        "bytes": 18103,
+        "sha256": "0770cd2a411833915861b6fc6c6786d6ef66b087241ea990f046f1c853baa4ec",
+        "git_blob": "c5e9b9bb860c5ae0e9fd4691b8b13f9b5ef9ec98"
+      },
+      "android_source_supervisor": {
+        "bytes": 31249,
+        "sha256": "3bbd2e95a742c0882e0b9cb3e40abb06b5a7e2df2b579fa4437522f01f8206f7",
+        "git_blob": "edb13a84224a58f2d79bca5b95eba22dd8b19573"
+      },
+      "android_r5_source_map": {
+        "bytes": 2436,
+        "sha256": "84e73d4c1e538c6bf8dabe51a1a85049af0b847dd66470780a9bc0798f3ed5c6",
+        "git_blob": "722472e60bc2d266b30e13324682361c94a46c85"
+      },
+      "android_r5_source_plan_disabled": {
+        "bytes": 3417,
+        "sha256": "f397faaf0cc79f1587001d21abac0988fcc4ea4ebc0d9002bc1b3a1762246040",
+        "git_blob": "ca81aea44de650cd4d4327211e89678923989c79"
+      },
+      "android_r5_source_plan_active": {
+        "bytes": 3416,
+        "sha256": "c9b7fa5977c7f64d70442612dbb01015ce58c4f5682a13353a11d35dbb3a36c3",
+        "git_blob": "7ba5024e04b125bfe5cadf4562551fba77fdb8ec"
+      }
+    },
+    "public_evidence": {
+      "evidence/child-result.json": {
+        "bytes": 2554,
+        "sha256": "c88ec15e41e85e8db9c1dfd96b41cbf16d0fe53faa703b0692d87d863bb89208",
+        "git_blob": "2c32f0825b9b25be24060f54dd5595ab6fff7225",
+        "kind": "original",
+        "original_pin": {
+          "bytes": 2554,
+          "sha256": "c88ec15e41e85e8db9c1dfd96b41cbf16d0fe53faa703b0692d87d863bb89208",
+          "git_blob": "2c32f0825b9b25be24060f54dd5595ab6fff7225"
+        }
+      },
+      "evidence/controls-after.json": {
+        "bytes": 2702,
+        "sha256": "453f95d848546287051d6f013932f19213074b548c4c42cdfed3fd39a97b2548",
+        "git_blob": "7b782ea4626733e34ab12165a1dc4a5bcb572723",
+        "kind": "original",
+        "original_pin": {
+          "bytes": 2702,
+          "sha256": "453f95d848546287051d6f013932f19213074b548c4c42cdfed3fd39a97b2548",
+          "git_blob": "7b782ea4626733e34ab12165a1dc4a5bcb572723"
+        }
+      },
+      "evidence/controls-before.json": {
+        "bytes": 2702,
+        "sha256": "453f95d848546287051d6f013932f19213074b548c4c42cdfed3fd39a97b2548",
+        "git_blob": "7b782ea4626733e34ab12165a1dc4a5bcb572723",
+        "kind": "original",
+        "original_pin": {
+          "bytes": 2702,
+          "sha256": "453f95d848546287051d6f013932f19213074b548c4c42cdfed3fd39a97b2548",
+          "git_blob": "7b782ea4626733e34ab12165a1dc4a5bcb572723"
+        }
+      },
+      "evidence/parent-result.json": {
+        "bytes": 5046,
+        "sha256": "41291f25e2bb694f7561a25036fabe9e3465290267c02cb44bae2c4a6cceb6a7",
+        "git_blob": "ad12be5400d679652f93540184f60b10d01d9431",
+        "kind": "explicit_literal_projection",
+        "original_pin": {
+          "bytes": 5124,
+          "sha256": "ad024b383b71598c019916230a089add4b49067921d94681b5ecaaa946def43d",
+          "git_blob": "c5323279e5456c169743550d583f378e89e1b913"
+        },
+        "projection": {
+          "literals": [
+            "exact task-root literal"
+          ],
+          "all_other_utf8_bytes_unchanged": true
+        }
+      },
+      "evidence/request.json": {
+        "bytes": 834,
+        "sha256": "1dd63c36a50052a28207185e6721188560690efb6276bc0f98d8359ce3fa6f27",
+        "git_blob": "2bf26e3844fa26903b1280289c467559bc213a15",
+        "kind": "explicit_literal_projection",
+        "original_pin": {
+          "bytes": 959,
+          "sha256": "441aa8b1fe7e6bcadc9af1d5e4a01a4fb0a55b4104834d057c72f9be58209a14",
+          "git_blob": "077a47784eb577eaedf61f708e4f0e0c635cb643"
+        },
+        "projection": {
+          "literals": [
+            "exact task-root literal",
+            "exact quoted inherited HOME"
+          ],
+          "all_other_utf8_bytes_unchanged": true
+        }
+      },
+      "evidence/source-after.json": {
+        "bytes": 4520,
+        "sha256": "7dd950edf9b5325dc15bafb1bcc75111092fb47e540e8e69002a00a042496f27",
+        "git_blob": "e06753f23e96ba16ecadfa53fa0cd66da7f7cb33",
+        "kind": "original",
+        "original_pin": {
+          "bytes": 4520,
+          "sha256": "7dd950edf9b5325dc15bafb1bcc75111092fb47e540e8e69002a00a042496f27",
+          "git_blob": "e06753f23e96ba16ecadfa53fa0cd66da7f7cb33"
+        }
+      },
+      "evidence/source-before.json": {
+        "bytes": 4520,
+        "sha256": "7dd950edf9b5325dc15bafb1bcc75111092fb47e540e8e69002a00a042496f27",
+        "git_blob": "e06753f23e96ba16ecadfa53fa0cd66da7f7cb33",
+        "kind": "original",
+        "original_pin": {
+          "bytes": 4520,
+          "sha256": "7dd950edf9b5325dc15bafb1bcc75111092fb47e540e8e69002a00a042496f27",
+          "git_blob": "e06753f23e96ba16ecadfa53fa0cd66da7f7cb33"
+        }
+      },
+      "evidence/source12.command.json": {
+        "bytes": 1757,
+        "sha256": "e39296bbea0a90ae292f22843fc2bfa69e7e0ba5ee3ec96abad867b649a8981b",
+        "git_blob": "f56949371b776b3908437714ff69cb9d32e55c63",
+        "kind": "explicit_literal_projection",
+        "original_pin": {
+          "bytes": 1835,
+          "sha256": "954bba915b605d2709e4834811a7c53852ccb347c71ddae192d514ceba34f360",
+          "git_blob": "52668206be7863650315b6dab2c76093de22bfd1"
+        },
+        "projection": {
+          "literals": [
+            "exact task-root literal"
+          ],
+          "all_other_utf8_bytes_unchanged": true
+        }
+      },
+      "evidence/source12.stderr": {
+        "bytes": 1133,
+        "sha256": "e32bc7d596e5f2e3a5f4595688729208db334639c6700d41834fb510d5756f9d",
+        "git_blob": "1ee79e85a1aa1069875dc0d4645faf6ee160ff4d",
+        "kind": "original",
+        "original_pin": {
+          "bytes": 1133,
+          "sha256": "e32bc7d596e5f2e3a5f4595688729208db334639c6700d41834fb510d5756f9d",
+          "git_blob": "1ee79e85a1aa1069875dc0d4645faf6ee160ff4d"
+        }
+      },
+      "evidence/source12.stdout": {
+        "bytes": 80,
+        "sha256": "f49028b39a64e4789e7ac2fa15d2f275f2bc2fa1887646d1b6fd38b2d5716c0a",
+        "git_blob": "7741ab5761b924414d0819606d23edcc52fbc160",
+        "kind": "original",
+        "original_pin": {
+          "bytes": 80,
+          "sha256": "f49028b39a64e4789e7ac2fa15d2f275f2bc2fa1887646d1b6fd38b2d5716c0a",
+          "git_blob": "7741ab5761b924414d0819606d23edcc52fbc160"
+        }
+      },
+      "evidence/tools-after.json": {
+        "bytes": 1186,
+        "sha256": "502f4e47b16f7f8526acce19b90c475a63bc4c9f3b8cbe31d0a4e65724abe8e4",
+        "git_blob": "b3858414468cf2c142174875fb0892506b55c721",
+        "kind": "original",
+        "original_pin": {
+          "bytes": 1186,
+          "sha256": "502f4e47b16f7f8526acce19b90c475a63bc4c9f3b8cbe31d0a4e65724abe8e4",
+          "git_blob": "b3858414468cf2c142174875fb0892506b55c721"
+        }
+      },
+      "evidence/tools-before.json": {
+        "bytes": 1186,
+        "sha256": "502f4e47b16f7f8526acce19b90c475a63bc4c9f3b8cbe31d0a4e65724abe8e4",
+        "git_blob": "b3858414468cf2c142174875fb0892506b55c721",
+        "kind": "original",
+        "original_pin": {
+          "bytes": 1186,
+          "sha256": "502f4e47b16f7f8526acce19b90c475a63bc4c9f3b8cbe31d0a4e65724abe8e4",
+          "git_blob": "b3858414468cf2c142174875fb0892506b55c721"
+        }
+      },
+      "preparation-manifest.json": {
+        "bytes": 3958,
+        "sha256": "a8605ade8232725047c5b0eee04bfac56ff20c1e9dfcf070f1cf17d8a4a8e831",
+        "git_blob": "e64178843a517e70f565e87a54b85234cefd0400",
+        "kind": "explicit_literal_projection",
+        "original_pin": {
+          "bytes": 4010,
+          "sha256": "6265b8cafab85946809a508f56a620972297061d19c3ea73a1cfba100e65363f",
+          "git_blob": "7e044434d5d96696038ab38d79435182f4b86225"
+        },
+        "projection": {
+          "literals": [
+            "exact task-root literal"
+          ],
+          "all_other_utf8_bytes_unchanged": true
+        }
+      },
+      "preparation-result.json": {
+        "bytes": 3759,
+        "sha256": "19fc58026abde2b5b055972fa9fe93a7bf3d3ef21f90f0794b05af9903d6d2a2",
+        "git_blob": "9276e5867419563ab41200ce89cb9ba9aa2fc29e",
+        "kind": "original",
+        "original_pin": {
+          "bytes": 3759,
+          "sha256": "19fc58026abde2b5b055972fa9fe93a7bf3d3ef21f90f0794b05af9903d6d2a2",
+          "git_blob": "9276e5867419563ab41200ce89cb9ba9aa2fc29e"
+        }
+      },
+      "outer-request.json": {
+        "bytes": 1211,
+        "sha256": "b3de750c8f79ab05d672eb163589c902d5bacde4b57273a4d026efe64c9e524f",
+        "git_blob": "109774140dc9a2e9241dde7e1ef039d5b659310e",
+        "kind": "explicit_literal_projection",
+        "original_pin": {
+          "bytes": 1289,
+          "sha256": "76c78986d3d1771d2b9d008c880ed4c4a0e5741d4ef5d96e28904040a3194971",
+          "git_blob": "0a3aa6331b099709d3cdf431de5f9f697ac2d859"
+        },
+        "projection": {
+          "literals": [
+            "exact task-root literal"
+          ],
+          "all_other_utf8_bytes_unchanged": true
+        }
+      },
+      "outer-terminal.json": {
+        "bytes": 361,
+        "sha256": "b4a28bb8819413a1e7b5512ad41efe0f5936d8b4469d0dcf872b38f423161c91",
+        "git_blob": "bc9673bb015d09c3e2f2aa1d2bfdcedce50a82a1",
+        "kind": "explicit_structured_projection",
+        "original_pin": {
+          "bytes": 254,
+          "sha256": "ebff4f6dae8d0276ee9df2797a7f67433a73724fdfcc95ba0fdbc41db4e091e8",
+          "git_blob": "5188035c55c9e3471531f75e7f7ed10d4ce608e0"
+        },
+        "projection": {
+          "replaced": [
+            "chunk_id"
+          ],
+          "added": [
+            "provenance"
+          ]
+        }
+      },
+      "tool-observation.stdout": {
+        "bytes": 986,
+        "sha256": "ce5e9a62fcd932403eb8538ed335f25e4d968f77cb25553a17c174942e0e3002",
+        "git_blob": "d327c8915ed8af56e076b9dd0f84ee0a59a8c396",
+        "kind": "original",
+        "original_pin": {
+          "bytes": 986,
+          "sha256": "ce5e9a62fcd932403eb8538ed335f25e4d968f77cb25553a17c174942e0e3002",
+          "git_blob": "d327c8915ed8af56e076b9dd0f84ee0a59a8c396"
+        }
+      }
+    },
+    "private_retention": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "bytes": 901,
+      "sha256": "766aef9ef245185a9254ca50f57961b02878b0fbaeaed98b96904cd6da981ccf",
+      "git_blob": "2487c24e8add313d1b9819a0004cfe325166c5d6",
+      "create_and_full_get": true
+    }
+  },
+  "peer_new_execution": {
+    "product": 0,
+    "Source": 0,
+    "Native": 0,
+    "Android": 0,
+    "h": 0,
+    "link": 0,
+    "ADB": 0,
+    "target": 0,
+    "solver": 0,
+    "MCP": 0,
+    "Actions_original_endpoints": 0,
+    "ref_writes": 0,
+    "data_only_hash_and_JSON_joins": true
+  }
+}

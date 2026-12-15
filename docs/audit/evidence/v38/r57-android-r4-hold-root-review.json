@@ -1,0 +1,94 @@
+{
+  "schema": "hia.audit.android-r4-original-hold-review.v1",
+  "status": "HOLD_LINK_REQUEST_REJECTED_NO_LINK_OR_TARGET_STARTED",
+  "admission": {
+    "bytes": 13028,
+    "sha256": "5466d28b4f3b41fcda2ee0f8b585d4e65061941e3f966202befc05b0fc50e0fa",
+    "git_blob": "63c16d21cbedff36005e3c40225df8b25715cf77"
+  },
+  "active_plan": {
+    "bytes": 2581,
+    "sha256": "4d59a95467c9ff6095f2687116c0cedb4d3fd16e147deaea341c2d2d664f6f76",
+    "git_blob": "7a4b78be47efe3b10abc5e1542b338ecff35c4bf"
+  },
+  "source_controls": {
+    "git_blob": "a75efc87841d59fb4a230531f6b47238365adceb",
+    "bytes": 87489,
+    "sha256": "6909e83c1e1cc9f56060c228b9f74ca21be9c724cfc3a0c018ed5e3f2ed796e5"
+  },
+  "preparations": [
+    {
+      "role": "prep-desktop",
+      "one_start": true,
+      "summary_ok": true,
+      "elapsed_seconds": 2.0057101054117084,
+      "result": {
+        "bytes": 124408,
+        "git_blob": "d6936d33981a1ed0d873ad6733d60f2182821720",
+        "sha256": "8606e3a841ce47bac78393e3793e30476306be72864d89096b36273f68e5e884"
+      },
+      "HIA_generations": 0,
+      "C_links": 0,
+      "ADB_queries": 0,
+      "target_invocations": 0,
+      "complete_result_readback": true
+    },
+    {
+      "role": "prep-ai395",
+      "one_start": true,
+      "summary_ok": true,
+      "elapsed_seconds": 0.03172983881086111,
+      "result": {
+        "bytes": 6807,
+        "git_blob": "c004225d7b28e7424f40af2c1beb83b61e7f7f4a",
+        "sha256": "852e2cb49ed917ebf817f2394e83053a296cfeb6813ae4a12356190bc67e643c"
+      },
+      "HIA_generations": 0,
+      "C_links": 0,
+      "ADB_queries": 0,
+      "target_invocations": 0,
+      "complete_result_readback": true
+    }
+  ],
+  "link_request": {
+    "attempts": 1,
+    "returned_isError": true,
+    "error_code": "INVALID_ARGUMENT",
+    "original_error": [
+      "failed to deserialize parameters: invalid type: floating point `119.996`, expected u64"
+    ],
+    "timeout_seconds": 119.996,
+    "job_id_returned": false
+  },
+  "case_clock": {
+    "limit_ms": 120000,
+    "elapsed_until_hold_ms": 1232,
+    "timer_expired": false,
+    "accepted_before_close": false
+  },
+  "observation_recovery": {
+    "extra_calls_reserved": 0,
+    "execution_retries": 0
+  },
+  "private_full_wire": {
+    "bytes": 1341279,
+    "sha256": "2dbdc8f3a9b70d3934d5d01a0a775367620a9c44e8c0dadc9e199872d2a6ee11",
+    "git_blob": "c70edcb7774dfcecb3478b71a6a8bbf8b4c6e823",
+    "chunks": 3,
+    "exact_bytes_readback": true,
+    "independent_Root_recovery_after_environment_switch": true,
+    "post_run_retention_read_error": "One original ai395 SSH255 return retained; recovered only the same version and offsets. This is later data custody, not execution or case promotion.",
+    "public_upload_of_private_bytes": false,
+    "private_namespace_omitted": true
+  },
+  "execution": {
+    "C_links": 0,
+    "ADB_queries": 0,
+    "target_invocations": 0,
+    "installation": 0,
+    "HIA_generation": 0
+  },
+  "finding": "The orchestration passes a fractional timeout_seconds to process_start, whose actual deserializer requires u64. The API rejected before issuing a durable link job. Existing Source12 tests exercised observation recovery, not this execution-parameter contract.",
+  "next": "Keep R4 HOLD. Author a separate R5 revision using a positive integer timeout not greater than remaining budget; decline launch below one second. Preserve the fractional stdin deadline, one original 120-second case clock and all other bounds. Add contract source coverage before a separate new revision admission.",
+  "claims": "No Android C ABI pass or target result; preparatory successes do not close this case."
+}

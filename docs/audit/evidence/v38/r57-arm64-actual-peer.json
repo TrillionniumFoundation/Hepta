@@ -1,0 +1,696 @@
+{
+  "active_plan": {
+    "bytes": 1852,
+    "git_blob": "f7c4de76c7a8df1990d752c1b8761cdee8f2d043",
+    "sha256": "e0c97831700e10f530dfb3508043cf6b1e6020751dfb8ee3422ab421fbfa7b78"
+  },
+  "actual_elapsed_seconds": {
+    "carrier": 2.3021994028240442,
+    "owner_attempt": 0.9498360459692776,
+    "owner_stdout": 0.9540614457800984,
+    "validation": 0.7418451067060232,
+    "worker": 0.744711765088141
+  },
+  "assertion_count": 124,
+  "assumptions": [
+    "The caller provides a live, private, nonwrapping 576-byte stack range below an aligned SP.",
+    "The caller's LR is a valid aligned return address and the complete inspected text is mapped unchanged at an aligned code address.",
+    "Entry x0-x29 have arbitrary 64-bit values; only each Core argument's declared low bits determine its logical value. LR also obeys the stated return-address precondition.",
+    "The independent Python object/decoder/integer/stack/Core models, canonical Core admission, CPython and identified Z3 are trusted.",
+    "File snapshots identify source and solver files, not the correspondence of loaded Python/native memory to those files.",
+    "No concurrency, signals, faults, stack exhaustion, timing, side-channel, FP/SIMD, pointer authentication or platform process-safety claim is made."
+  ],
+  "capsule": {
+    "bytes": 394467,
+    "git_blob": "1fd6b56c0a3246fca628ea2d93adb67630d93bec",
+    "sha256": "a5c692ccccb075008e4aba08251b639d305f7846d7f9569ed493439079a4d0ef"
+  },
+  "checks": [
+    {
+      "check": "31 unique logical names",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes android-arm64.o",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes core.json",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes owner-terminal.json",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes owner.stderr",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes owner.stdout",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes owner/attempt.json",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes owner/candidate.o",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes owner/queries/01-caller_precondition_is_satisfiable.smt2",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes owner/queries/02-stack_accesses_within_owned_initialized_frame.smt2",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes owner/queries/03-integer_callee_state_and_sp_preserved.smt2",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes owner/queries/04-complete_straight_line_returns_to_restored_lr.smt2",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes owner/queries/05-full_x0_equals_zero_extended_core_result.smt2",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes owner/queries/validation.json",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes owner/request.json",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes owner/source.core.hepta",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes owner/worker.json",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes owner/worker.stderr",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes owner/worker.stdout",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes plan.json",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes request.json",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes runtime-after.json",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes runtime-before.json",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes runtime-manifest.json",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes source-after.json",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes source-before.json",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes source-map.json",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes inventory.json",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes result.json",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes outer.stdout",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes outer.stderr",
+      "pass": true
+    },
+    {
+      "check": "complete retained bytes outer-terminal.public-projection.json",
+      "pass": true
+    },
+    {
+      "check": "all25 unique bodies exact",
+      "pass": true
+    },
+    {
+      "check": "logical byte total",
+      "pass": true
+    },
+    {
+      "check": "exact Root active plan",
+      "pass": true
+    },
+    {
+      "check": "active fixed original controller",
+      "pass": true
+    },
+    {
+      "check": "exact READY runtime",
+      "pass": true
+    },
+    {
+      "check": "exact fixed source261 map",
+      "pass": true
+    },
+    {
+      "check": "source fixed799/tree",
+      "pass": true
+    },
+    {
+      "check": "original bounds preserved",
+      "pass": true
+    },
+    {
+      "check": "inventory26 complete exact output subset",
+      "pass": true
+    },
+    {
+      "check": "inventory pin android-arm64.o",
+      "pass": true
+    },
+    {
+      "check": "inventory pin core.json",
+      "pass": true
+    },
+    {
+      "check": "inventory pin owner-terminal.json",
+      "pass": true
+    },
+    {
+      "check": "inventory pin owner.stderr",
+      "pass": true
+    },
+    {
+      "check": "inventory pin owner.stdout",
+      "pass": true
+    },
+    {
+      "check": "inventory pin owner/attempt.json",
+      "pass": true
+    },
+    {
+      "check": "inventory pin owner/candidate.o",
+      "pass": true
+    },
+    {
+      "check": "inventory pin owner/queries/01-caller_precondition_is_satisfiable.smt2",
+      "pass": true
+    },
+    {
+      "check": "inventory pin owner/queries/02-stack_accesses_within_owned_initialized_frame.smt2",
+      "pass": true
+    },
+    {
+      "check": "inventory pin owner/queries/03-integer_callee_state_and_sp_preserved.smt2",
+      "pass": true
+    },
+    {
+      "check": "inventory pin owner/queries/04-complete_straight_line_returns_to_restored_lr.smt2",
+      "pass": true
+    },
+    {
+      "check": "inventory pin owner/queries/05-full_x0_equals_zero_extended_core_result.smt2",
+      "pass": true
+    },
+    {
+      "check": "inventory pin owner/queries/validation.json",
+      "pass": true
+    },
+    {
+      "check": "inventory pin owner/request.json",
+      "pass": true
+    },
+    {
+      "check": "inventory pin owner/source.core.hepta",
+      "pass": true
+    },
+    {
+      "check": "inventory pin owner/worker.json",
+      "pass": true
+    },
+    {
+      "check": "inventory pin owner/worker.stderr",
+      "pass": true
+    },
+    {
+      "check": "inventory pin owner/worker.stdout",
+      "pass": true
+    },
+    {
+      "check": "inventory pin plan.json",
+      "pass": true
+    },
+    {
+      "check": "inventory pin request.json",
+      "pass": true
+    },
+    {
+      "check": "inventory pin runtime-after.json",
+      "pass": true
+    },
+    {
+      "check": "inventory pin runtime-before.json",
+      "pass": true
+    },
+    {
+      "check": "inventory pin runtime-manifest.json",
+      "pass": true
+    },
+    {
+      "check": "inventory pin source-after.json",
+      "pass": true
+    },
+    {
+      "check": "inventory pin source-before.json",
+      "pass": true
+    },
+    {
+      "check": "inventory pin source-map.json",
+      "pass": true
+    },
+    {
+      "check": "inventory exact byte total",
+      "pass": true
+    },
+    {
+      "check": "all13 original owner records actually present",
+      "pass": true
+    },
+    {
+      "check": "original result successful within same30s",
+      "pass": true
+    },
+    {
+      "check": "original result no reemission/link/target/final claims",
+      "pass": true
+    },
+    {
+      "check": "actual authoritative outer0",
+      "pass": true
+    },
+    {
+      "check": "ordinary request original33s512MiB",
+      "pass": true
+    },
+    {
+      "check": "single durable start not replay",
+      "pass": true
+    },
+    {
+      "check": "outer zero capture errors",
+      "pass": true
+    },
+    {
+      "check": "outer exact full original streams",
+      "pass": true
+    },
+    {
+      "check": "ordinary lossless stdout",
+      "pass": true
+    },
+    {
+      "check": "ordinary lossless stderr",
+      "pass": true
+    },
+    {
+      "check": "source snapshots complete byte equal",
+      "pass": true
+    },
+    {
+      "check": "source snapshots261 join map",
+      "pass": true
+    },
+    {
+      "check": "runtime snapshots complete byte equal",
+      "pass": true
+    },
+    {
+      "check": "runtime Python/library match READY",
+      "pass": true
+    },
+    {
+      "check": "runtime10bindings/7metadata match READY",
+      "pass": true
+    },
+    {
+      "check": "exact raw input and owner snapshot core.json",
+      "pass": true
+    },
+    {
+      "check": "exact raw input and owner snapshot android-arm64.o",
+      "pass": true
+    },
+    {
+      "check": "actual864B ELF64 little AArch64 ET_REL",
+      "pass": true
+    },
+    {
+      "check": "actual172B text hash",
+      "pass": true
+    },
+    {
+      "check": "owner original outer terminal0/reaped",
+      "pass": true
+    },
+    {
+      "check": "owner public joins complete attempt bytes",
+      "pass": true
+    },
+    {
+      "check": "owner status/timeout/source target",
+      "pass": true
+    },
+    {
+      "check": "worker original report complete pin",
+      "pass": true
+    },
+    {
+      "check": "worker status and original output",
+      "pass": true
+    },
+    {
+      "check": "worker original terminal0/reaped/cleanup",
+      "pass": true
+    },
+    {
+      "check": "worker complete raw stdout",
+      "pass": true
+    },
+    {
+      "check": "worker complete raw stderr",
+      "pass": true
+    },
+    {
+      "check": "worker stderr complete empty",
+      "pass": true
+    },
+    {
+      "check": "original owner identity before/after equal",
+      "pass": true
+    },
+    {
+      "check": "owner source identity process_capture",
+      "pass": true
+    },
+    {
+      "check": "owner source identity tool",
+      "pass": true
+    },
+    {
+      "check": "owner source identity validation_owner_helpers",
+      "pass": true
+    },
+    {
+      "check": "owner and worker import origins equal",
+      "pass": true
+    },
+    {
+      "check": "worker request exact raw hashes/15000ms",
+      "pass": true
+    },
+    {
+      "check": "owner/worker/public input identities match",
+      "pass": true
+    },
+    {
+      "check": "complete worker/owner validation equal",
+      "pass": true
+    },
+    {
+      "check": "query diagnostic preserves every computed field",
+      "pass": true
+    },
+    {
+      "check": "isolated query report remains nonterminal diagnostic",
+      "pass": true
+    },
+    {
+      "check": "semantic raw/canonical/object distinct exact binds",
+      "pass": true
+    },
+    {
+      "check": "exact supplied-object binding no imports/relocs",
+      "pass": true
+    },
+    {
+      "check": "five actual expected results in fixed order",
+      "pass": true
+    },
+    {
+      "check": "complete original SMT2 and report 1",
+      "pass": true
+    },
+    {
+      "check": "complete original SMT2 and report 2",
+      "pass": true
+    },
+    {
+      "check": "complete original SMT2 and report 3",
+      "pass": true
+    },
+    {
+      "check": "complete original SMT2 and report 4",
+      "pass": true
+    },
+    {
+      "check": "complete original SMT2 and report 5",
+      "pass": true
+    },
+    {
+      "check": "6478 query bytes within original16MiB",
+      "pass": true
+    },
+    {
+      "check": "query timeout remaining decreases no reset",
+      "pass": true
+    },
+    {
+      "check": "full43 decoded instruction words bind actualtext",
+      "pass": true
+    },
+    {
+      "check": "checker/solver before-after exact",
+      "pass": true
+    },
+    {
+      "check": "43 checker files exactly source bound",
+      "pass": true
+    },
+    {
+      "check": "actual solver engine/library/bindings bound READY",
+      "pass": true
+    },
+    {
+      "check": "actual worker CPython bound READY",
+      "pass": true
+    },
+    {
+      "check": "no target/compiler/linker/adoption proof claims",
+      "pass": true
+    },
+    {
+      "check": "scope explicitly supplied object only",
+      "pass": true
+    },
+    {
+      "check": "same carrier deadline retained in request/result",
+      "pass": true
+    }
+  ],
+  "claims": {
+    "bounded_private_stack_only": true,
+    "core_result_equivalent": true,
+    "finite_normal_return": true,
+    "integer_callee_state_preserved": true,
+    "nonvacuous_caller_precondition": true
+  },
+  "controller": {
+    "bytes": 22919,
+    "git_blob": "a86f532ba3efc8fed8a72c751ac861958945cd71",
+    "sha256": "c5a72dad5a8ee376021fd382b0e9018d09a4d58791fcb093c76e3c93a02fcb80"
+  },
+  "five_queries": [
+    {
+      "bytes": 402,
+      "elapsed_seconds": 0.009944444987922907,
+      "expected": "sat",
+      "name": "caller_precondition_is_satisfiable",
+      "query_file": "01-caller_precondition_is_satisfiable.smt2",
+      "result": "sat",
+      "smt2_sha256": "b3db292ea8a6fde417dadf72cb84c09f6e47cc060b11262563e847c1adee091f",
+      "timeout_ms": 11202
+    },
+    {
+      "bytes": 3104,
+      "elapsed_seconds": 0.22488839784637094,
+      "expected": "unsat",
+      "name": "stack_accesses_within_owned_initialized_frame",
+      "query_file": "02-stack_accesses_within_owned_initialized_frame.smt2",
+      "result": "unsat",
+      "smt2_sha256": "e87356720331a25bdf9b7881db4d8847c317130b8e90eeae8223456a36c4e72a",
+      "timeout_ms": 11188
+    },
+    {
+      "bytes": 1848,
+      "elapsed_seconds": 0.00019950512796640396,
+      "expected": "unsat",
+      "name": "integer_callee_state_and_sp_preserved",
+      "query_file": "03-integer_callee_state_and_sp_preserved.smt2",
+      "result": "unsat",
+      "smt2_sha256": "402e52ff15f60b6fe16085cabfb847809d6dd727258787b72ba3d57afb77714e",
+      "timeout_ms": 10959
+    },
+    {
+      "bytes": 523,
+      "elapsed_seconds": 0.00016552116721868515,
+      "expected": "unsat",
+      "name": "complete_straight_line_returns_to_restored_lr",
+      "query_file": "04-complete_straight_line_returns_to_restored_lr.smt2",
+      "result": "unsat",
+      "smt2_sha256": "37a20638ffb5a2e6f933a750f68d00ed555618289e56abf0815c316dc5c9f588",
+      "timeout_ms": 10955
+    },
+    {
+      "bytes": 601,
+      "elapsed_seconds": 0.0001587187871336937,
+      "expected": "unsat",
+      "name": "full_x0_equals_zero_extended_core_result",
+      "query_file": "05-full_x0_equals_zero_extended_core_result.smt2",
+      "result": "unsat",
+      "smt2_sha256": "da4383d72aec4326e216e01a97750694c6f56e7410b2e31e6f082206a6f62c85",
+      "timeout_ms": 10952
+    }
+  ],
+  "inventory_original": {
+    "bytes": 5493,
+    "git_blob": "63c0b07260a8ff9b2afd2451b68cbb6915156727",
+    "sha256": "9260ffc87ea73bd2016f0510e82e97fdd8a9e4fa6bc4f41effec46de116548a7"
+  },
+  "isolated_query_report": {
+    "claims": {},
+    "computed_ok": true,
+    "computed_status": "smt_validated_not_executed",
+    "finality": {
+      "requires_successful_owner_terminal": true,
+      "terminal": false
+    },
+    "meaning": "The query-side file deliberately carries no terminal authority. Success is joined to the complete owner/worker receipts, receipt-bound stdout, and actual outer terminal.",
+    "ok": false,
+    "status": "partial_diagnostic"
+  },
+  "limitations": [
+    "One fixed supplied 864-byte ARM64 ET_REL object; 43 decoded instructions and complete172-byte function.",
+    "Existing original Python model, Core admission, CPython and identified Z3 remain trusted.",
+    "File identity does not establish loaded-memory correspondence.",
+    "No target execution, final PIE/ET_DYN proof, whole ISA/ABI, FP/SIMD, side-channel, kernel or detached descendant containment claim.",
+    "Independent Root original-evidence review remains required; no proof or execution retry."
+  ],
+  "local_observation_note": "Before launch a write receipt numeric byte count was initially tested as boolean; corrected from original response before the single proof launch, with no source/plan change. During data-only review, owner receipt and later stdout elapsed values were initially assumed equal; preserved distinct actual values and their bounded ordering. The nonterminal query report was initially compared to the terminal validation including status/claims; its explicit false/partial_diagnostic/empty-claims boundary is instead retained and joined through the actual owner terminal. No proof rerun or original change.",
+  "logical_bytes": 349078,
+  "missing_owner_records": [],
+  "original_owner_records": [
+    "owner/attempt.json",
+    "owner/request.json",
+    "owner/worker.json",
+    "owner/worker.stdout",
+    "owner/worker.stderr",
+    "owner/source.core.hepta",
+    "owner/candidate.o",
+    "owner/queries/validation.json",
+    "owner/queries/01-caller_precondition_is_satisfiable.smt2",
+    "owner/queries/02-stack_accesses_within_owned_initialized_frame.smt2",
+    "owner/queries/03-integer_callee_state_and_sp_preserved.smt2",
+    "owner/queries/04-complete_straight_line_returns_to_restored_lr.smt2",
+    "owner/queries/05-full_x0_equals_zero_extended_core_result.smt2"
+  ],
+  "outer_terminal_projection": {
+    "bytes": 1140,
+    "git_blob": "50214ea709f562345890d3c652bf6ec652c1dd3b",
+    "sha256": "ecdd820c7e010540bcf30a5c4fcd46c3946a59ac576c30cf2e8ba8a3e7d47c07"
+  },
+  "owner_attempt_original": {
+    "bytes": 44559,
+    "git_blob": "9a5d207e598a95075687643791ab0229da1e5a54",
+    "sha256": "29e4603d2fc0522b0d3cfb67f300a8b69ced758a2bd7d7c968724fdf1bcb6a11"
+  },
+  "owner_source_paths": {
+    "process_capture": "hepta/clang_capture.py",
+    "tool": "tools/check_hia_arm64_scalar_object.py",
+    "validation_owner_helpers": "hepta/hia_arm64_object_validation.py"
+  },
+  "result": "ACTUAL_FIXED_OBJECT_FIVE_QUERY_PASS",
+  "result_original": {
+    "bytes": 503,
+    "git_blob": "3279e3125ce6fce7a06bd69f48c340c12f298faf",
+    "sha256": "97c0fe0e6395ba93e2fdab170c3f9fa7548d6d2fb9d82ada6bdf1106efa577c9"
+  },
+  "retained_records": 31,
+  "retained_unique_bodies": 25,
+  "root_admission": {
+    "bytes": 25228,
+    "git_blob": "f334fee46e63c6babb44d14f34cc23994ef577a3",
+    "sha256": "7eae8ca0c4614ab4fa96422bfc04d1c8e27b2fa67715a54a2d9522016fad4107"
+  },
+  "runtime_manifest": {
+    "bytes": 18382,
+    "git_blob": "e2af3b756ef4badd6530d8c586f08ac7eea67822",
+    "sha256": "1204cfccb4bf66183185922f53a52b0580b9dd4dd6bb1a6580cbdadee86deff0"
+  },
+  "schema": "hia.audit.arm64-object-proof-actual-review.v1",
+  "scope": {
+    "adopted": false,
+    "final_image_checked": false,
+    "fp_simd_proved": false,
+    "lean_kernel_proved": false,
+    "loaded_image_checked": false,
+    "loaded_python_correspondence_proved": false,
+    "mcp_arm_proof_enabled": false,
+    "native_execution_observed": false,
+    "re_emission_used": false,
+    "supplied_object_only": true,
+    "whole_abi_proved": false,
+    "whole_isa_proved": false
+  },
+  "source_commit": "799a9e0ec2a1417a772714e6559774639a91093d",
+  "source_map": {
+    "bytes": 66294,
+    "git_blob": "84853cb242194ba5bd51f0f5666dafafa21f96cb",
+    "sha256": "9d31f7ea790e7dc9aa5308a67ad378006b37f5b262b5d5dc0176ba36df23a033"
+  },
+  "validation_original": {
+    "bytes": 38571,
+    "git_blob": "9ffa09ca4f5fe26676956d8eac9bee13c9d7318d",
+    "sha256": "c4da1e7cbd1dc1cb81c579ae8ad5a84b4ae52d64fec7054eb2eb2f4fcb016901"
+  },
+  "worker_original": {
+    "bytes": 42210,
+    "git_blob": "11182d796ad6c7e7e13a124d5f7a5f8b6c169b0c",
+    "sha256": "546688ac0ecf3dd5ebc526053eefe78f0b38d7ca2b1563717d556ad2cba80ade"
+  }
+}

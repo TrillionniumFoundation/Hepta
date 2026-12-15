@@ -1,0 +1,1485 @@
+{
+  "schema": "hia.audit.ci154.selected-proof-independent-peer.v1",
+  "status": "PASS_WITH_EXPLICIT_FINITE_SCOPE",
+  "reviewer": "verifier_platform_audit",
+  "source": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "commit": "70bcd773ce063419eee533abfd3532efb2356e19",
+    "parent": "4e49ae94601dfc000218a929ac12c354da412134",
+    "tree": "aa028909b6d2942d17b891ec28124e663f07a54f",
+    "files": 3469,
+    "bytes": 94520809,
+    "workflow": {
+      "path": ".github/workflows/hia-selected-certificate-proof.yml",
+      "bytes": 8031,
+      "sha256": "9553c26df8c18883ccff7a95a12e8ada06ab96111cfdd8ed774b7a201dce8533",
+      "git_blob": "b3301246ff34872f1caab978c431ec7f8928582c"
+    },
+    "run_id": "49618457434",
+    "job_id": "152806817207"
+  },
+  "original_log": {
+    "bytes": 6240925,
+    "sha256": "ac5025c306318a7c1205e6a2349cd651c9de5af09cd7ec5a670ecb37b6f5631b",
+    "git_blob": "7495ec98007a297d5293414ecd0f0f5096ac54a5"
+  },
+  "judgment": "在已完整读取的原件范围内未发现确认阻断。九次实际 Lean 终态、全部公理依赖、真实 Core / 导出 / 映射和前后源码身份可闭合：五次接受，四次指定拒绝。此结论仅属于上述 70bcd 源；不转授当前 main 或未来合流。",
+  "method": {
+    "operations": [
+      "Git sealed-blob read only",
+      "Full V8 data-only base64/UTF-8/frame/JSON parsing",
+      "SHA256/Git identity and exact-byte comparisons",
+      "Independent static reconstruction of all nine retained Lean input texts from actual Core/mapping and pinned source constants",
+      "No import or invocation of product code"
+    ],
+    "new_product_or_test_execution": 0,
+    "actions_original_endpoint_requests": 0,
+    "artifact_downloads": 0,
+    "ref_writes": 0,
+    "metadata_scope": "Root supplied job success / all 16 steps successful. Peer independently verified the full original log's successful gates and retained process results; no separate Actions status request was made.",
+    "precision": "Physical identity large decimal fields and recorded elapsed_ns strings were preserved without JavaScript Number conversion; the all-u32-pair input count remains an exact decimal string."
+  },
+  "framing": {
+    "original": {
+      "bytes": 6240925,
+      "sha256": "ac5025c306318a7c1205e6a2349cd651c9de5af09cd7ec5a670ecb37b6f5631b",
+      "git_blob": "7495ec98007a297d5293414ecd0f0f5096ac54a5"
+    },
+    "begin_line": 494,
+    "end_line": 872,
+    "transport_bom_prefix_lines": [
+      1,
+      621,
+      749
+    ],
+    "normalization": "Optional leading BOM immediately before timestamp only; original remains unchanged.",
+    "parts": 376,
+    "payload": {
+      "bytes": 4617937,
+      "sha256": "3f1dbc825f763ac7a1ed322843179a3f45aa6b19eff865d4e506e426c5e1dbae",
+      "git_blob": "de5d01facd161ad3fc265812033f022c2c446b21"
+    },
+    "metadata": {
+      "bytes": 4617937,
+      "part_bytes": 12288,
+      "schema": "hia.selected-proof.frames.v1",
+      "sha256": "3f1dbc825f763ac7a1ed322843179a3f45aa6b19eff865d4e506e426c5e1dbae"
+    },
+    "members": 96,
+    "member_bytes": 3451197,
+    "missing": [],
+    "all_member_sha256_equal": true,
+    "all_names_unique": true
+  },
+  "summary": {
+    "source_controls": {
+      "passed": 29,
+      "unique": 29,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "seconds_recorded": "0.147"
+    },
+    "evidence_controls": {
+      "passed": 7,
+      "unique": 7,
+      "skips": 0,
+      "failures": 0,
+      "errors": 0,
+      "seconds_recorded": "9.003"
+    },
+    "total_named_control_ids": 36,
+    "nine_lean_processes": {
+      "accepts_rc0": 5,
+      "intended_refusals_rc1": 4,
+      "all_stderr_empty": true
+    },
+    "axiom_reports_per_input": {
+      "fixed": 6,
+      "named": 28,
+      "bridge": 96
+    },
+    "dependency_observations_across_nine_inputs": 390,
+    "mechanical_peer_assertions": 206,
+    "all_mechanical_assertions_passed": true,
+    "official_support_check": {
+      "logged": true,
+      "source_files": 1214,
+      "profile": "selfhost-core-linux-x86_64-v93-owned-buffer-exec"
+    }
+  },
+  "findings": [
+    {
+      "topic": "旧固定规格保持独立",
+      "detail": "原 fixed x+y mod 2^32 正例 rc0；两个实际 Core 变异（首 add 改 sub、return 改 left）各 rc1，均保留完整嵌入 stdout/stderr。错误仅在原 selected_program_correct 的 62:65 未解目标；run_append 与前三项新 certificate 依赖保持正例，fixed-spec certificate 后继相应含 sorryAx。没有把负例解释成成功 kernel proof。"
+    },
+    {
+      "topic": "两个实际源的 named 与 bridge 接合",
+      "detail": "original 与 changed_source 均从保留的实际 raw Core、canonical Core、checked document、完整 production-export、完整 production-map、named projection、register map 逐件接合。首 add→sub 的 changed_source 在 named/bridge 是合法翻译正例，不是继续满足旧 x+y 规格的断言；其 full exporter 中保留旧规格文本，adapter 明确 fixed_specification_kernel_checked=false。"
+    },
+    {
+      "topic": "完整输出边界",
+      "detail": "从实际 Core 按原定义独立重建位置寄存器 0/1 输入、2..5 输出、四操作与 return；从冻结模型/字符串常量重建完整 fixed exports 及所有九份 Lean input，全部逐字等于本次原件。production-map 为五个顶层字段，ssa_certificate 元数据实际 TEN（10）字段；没有忽略 certificate tail 或按旧四字段裁剪。adapter 五类完整内容 pins、四 proof-source pins 与 false authority flags 全部逐项相同。"
+    },
+    {
+      "topic": "负控只拒绝指定连接",
+      "detail": "named 错误 return5→0：唯一 rfl 错误 586:2，只有 bound_export_accepted / bound_export_refines 的依赖含 sorryAx，其余26与 original 正例逐项相同。bridge 同一派生错误：仅 586:2 与 1797:2；上述2项加 actual_export_matches_certificate / actual_compiled_from_certificate / actual_three_way_semantics 共5项依赖含 sorryAx，其余91逐项相同。负控保留原 raw/export/map/adapter，未修理输入来通过。"
+    },
+    {
+      "topic": "公理 inventory 与数学范围",
+      "detail": "所有九次 stdout 的完整依赖解析与各 qualification 声明逐项一致，无缺失、额外或重复声明。五次接受仅使用 propext / Quot.sound / Classical.choice 的允许集合，均无 sorryAx 或 error。28/96 是各次输入的依赖输出条目数，重复记录不能相加为全语言 theorem 总数，也不加入旧 Formal 114 或 unittest 数字。"
+    },
+    {
+      "topic": "源码与工具身份",
+      "detail": "commit/tree 前后及 406134 B NUL tree 原件完全相同；完整3469叶/mode/size/Git SHA 逐项等于实际已发布70bcd图，并重算 true Git tree。named34/bridge40受声明源的完整物理身份和内容 pins 前后相同；13 checker 来源行、25/27 Python路径、无源码 bytecode cache 标志均闭合。工具781项前后相同：777 olean +3 shared libraries +Lean binary；与 fixed 780 support＋binary、pinned archive/installer receipt 接合。installer 的809 installed_files 另列，不改写成781。"
+    },
+    {
+      "topic": "源码观察与执行证明边界",
+      "detail": "上述 source/stat/hash 记录只是受信主机上的文件观察，python_source_process.executed_python_code_attested=false。未把全部3469源正文独立读取、执行历史或 hostile interpreter/loader 证明纳入结论。"
+    },
+    {
+      "topic": "时限与原件",
+      "detail": "六个新 PROCESS 原件分别记录60秒、timeout=false、within_stream_bound=true、完整stdout/stderr及准确decimal elapsed_ns，全部≤1MiB。原 fixed 三次仅在 qualification JSON 嵌入完整 process return/streams，不含 elapsed/timeout 字段；只按原源码60秒规则说明，不虚构本次独立时钟/清理收据。"
+    },
+    {
+      "topic": "归档范围",
+      "detail": "96成员3,451,197 B 已由原日志帧完整读回；日志另报告 artifact 16920450150、706880 B、96文件与 ZIP SHA。没有请求或下载该ZIP，不能把ZIP metadata表述为archive body independently read。"
+    }
+  ],
+  "process_results": [
+    {
+      "group": "fixed",
+      "case": "positive",
+      "returncode": 0,
+      "stream_representation": "complete strings embedded in qualification.json",
+      "stdout": {
+        "bytes": 572,
+        "sha256": "a695c23ec29e7f3525f22621e271f4d8ed745a00a31088a6de0b62b8f8410da7",
+        "git_blob": "adbd59f023e596b8b017090a2c8da56199789a8b"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      "input": {
+        "bytes": 37938,
+        "sha256": "f57ca60e8e99aeeb64b6510efcf59132b0618b47dc4f83b0fffd60a2a74c3aa2",
+        "git_blob": "6e7e9105c0f63ea2a6c3150cff2caf91f397368e"
+      },
+      "elapsed_ns": null,
+      "timeout_field": null,
+      "recorded_timeout_policy": "Original frozen _run_lean subprocess timeout=60; successful report has no per-run elapsed/timeout field."
+    },
+    {
+      "group": "fixed",
+      "case": "first_add_becomes_sub",
+      "returncode": 1,
+      "stream_representation": "complete strings embedded in qualification.json",
+      "stdout": {
+        "bytes": 725,
+        "sha256": "cf50d31624ab11eb7f188145f6e9da0d5adbf436e4c1d5522670b16f58ceb0f1",
+        "git_blob": "0c19ebed2f9ed8ae1b6f0828d4e6356c27b35943"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      "input": {
+        "bytes": 37938,
+        "sha256": "fe613d50f32067c28a19dea8ed82caaa0a2a2cb3cc09889353e2e3a23489d3d0",
+        "git_blob": "603f73ff94fa96491e89f2575783272fbb429093"
+      },
+      "elapsed_ns": null,
+      "timeout_field": null,
+      "recorded_timeout_policy": "Original frozen _run_lean subprocess timeout=60; successful report has no per-run elapsed/timeout field."
+    },
+    {
+      "group": "fixed",
+      "case": "return_first_argument",
+      "returncode": 1,
+      "stream_representation": "complete strings embedded in qualification.json",
+      "stdout": {
+        "bytes": 720,
+        "sha256": "f18c86856a33b113daecc3bcf4be403c6c624a88be791fdd3d209565de1563d9",
+        "git_blob": "a7dd16d9d86ae6f28d9a7e3971afeaf6d74401bd"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      "input": {
+        "bytes": 37934,
+        "sha256": "6c5cd6730a77ec663761b7c4e96c50464e16e90cd56d2ceccbbe93e74c1cf81c",
+        "git_blob": "f96332ff69ed9e6bc6df84fc186ced299b07f501"
+      },
+      "elapsed_ns": null,
+      "timeout_field": null,
+      "recorded_timeout_policy": "Original frozen _run_lean subprocess timeout=60; successful report has no per-run elapsed/timeout field."
+    },
+    {
+      "group": "named",
+      "case": "original",
+      "argv": [
+        "/home/runner/work/_temp/hia-selected-proof-checker/lean-4.19.0-linux/bin/lean",
+        "/home/runner/work/_temp/hia-selected-proof-named/original/input.lean"
+      ],
+      "cwd": "/home/runner/work/_temp/hia-selected-proof-named/original",
+      "elapsed_ns": "1226724773",
+      "environment": {
+        "LANG": "C.UTF-8",
+        "LEAN_SYSROOT": "/home/runner/work/_temp/hia-selected-proof-checker/lean-4.19.0-linux",
+        "PATH": "/usr/bin:/bin"
+      },
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 2404,
+        "sha256": "e7e0e949698423212029fc60ea08488edcca538378ae7155952123f378dbe43a"
+      },
+      "timeout": false,
+      "timeout_seconds": 60,
+      "within_stream_bound": true,
+      "input": {
+        "bytes": 26667,
+        "sha256": "b974fa757fd6526ecab1b1ee8a8360edd3a8f0616281fb7c2e88d3bacfe62335",
+        "git_blob": "5f89d620cd75d96be7bdda3d75c0e2d2e45da0f8"
+      },
+      "stdout_original": {
+        "bytes": 2404,
+        "sha256": "e7e0e949698423212029fc60ea08488edcca538378ae7155952123f378dbe43a",
+        "git_blob": "acc680c715fb790f9c71fc30067d753a5d94912e"
+      },
+      "stderr_original": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      }
+    },
+    {
+      "group": "named",
+      "case": "changed_source",
+      "argv": [
+        "/home/runner/work/_temp/hia-selected-proof-checker/lean-4.19.0-linux/bin/lean",
+        "/home/runner/work/_temp/hia-selected-proof-named/changed_source/input.lean"
+      ],
+      "cwd": "/home/runner/work/_temp/hia-selected-proof-named/changed_source",
+      "elapsed_ns": "1192132273",
+      "environment": {
+        "LANG": "C.UTF-8",
+        "LEAN_SYSROOT": "/home/runner/work/_temp/hia-selected-proof-checker/lean-4.19.0-linux",
+        "PATH": "/usr/bin:/bin"
+      },
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 2410,
+        "sha256": "783ea69b8f957c4d8a4d33efa1b67d91fb9238b20e5795da7749ef02e3a04167"
+      },
+      "timeout": false,
+      "timeout_seconds": 60,
+      "within_stream_bound": true,
+      "input": {
+        "bytes": 26667,
+        "sha256": "ed5e622509f482bfd619a32eca5ee8f37314d2ea136d9563a5ff4c4fd05d93ff",
+        "git_blob": "7fa1a78391fd75640b6699d4e8e2f51f34436473"
+      },
+      "stdout_original": {
+        "bytes": 2410,
+        "sha256": "783ea69b8f957c4d8a4d33efa1b67d91fb9238b20e5795da7749ef02e3a04167",
+        "git_blob": "f4c904a604d7c330af75213e8474724a0198b981"
+      },
+      "stderr_original": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      }
+    },
+    {
+      "group": "named",
+      "case": "intentional-target-mismatch",
+      "argv": [
+        "/home/runner/work/_temp/hia-selected-proof-checker/lean-4.19.0-linux/bin/lean",
+        "/home/runner/work/_temp/hia-selected-proof-named/intentional-target-mismatch/input.lean"
+      ],
+      "cwd": "/home/runner/work/_temp/hia-selected-proof-named/intentional-target-mismatch",
+      "elapsed_ns": "1226541356",
+      "environment": {
+        "LANG": "C.UTF-8",
+        "LEAN_SYSROOT": "/home/runner/work/_temp/hia-selected-proof-checker/lean-4.19.0-linux",
+        "PATH": "/usr/bin:/bin"
+      },
+      "returncode": 1,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 2748,
+        "sha256": "1952bfab7f27e01a75048cb1aebad765bd5c79022921194aa8b737e403e77017"
+      },
+      "timeout": false,
+      "timeout_seconds": 60,
+      "within_stream_bound": true,
+      "input": {
+        "bytes": 26667,
+        "sha256": "1dcb1bcb5f4d567215b1a3035d11b372cca8ae7691c78b19024b2b9d33289fae",
+        "git_blob": "ad1d22d2fd1c0153a954350845151ee00c4185fb"
+      },
+      "stdout_original": {
+        "bytes": 2748,
+        "sha256": "1952bfab7f27e01a75048cb1aebad765bd5c79022921194aa8b737e403e77017",
+        "git_blob": "8156c90486a65c21d388b713c3bc96894d6a118b"
+      },
+      "stderr_original": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      }
+    },
+    {
+      "group": "bridge",
+      "case": "original",
+      "argv": [
+        "/home/runner/work/_temp/hia-selected-proof-checker/lean-4.19.0-linux/bin/lean",
+        "/home/runner/work/_temp/hia-selected-proof-bridge/original/input.lean"
+      ],
+      "cwd": "/home/runner/work/_temp/hia-selected-proof-bridge/original",
+      "elapsed_ns": "3125244846",
+      "environment": {
+        "LANG": "C.UTF-8",
+        "LEAN_SYSROOT": "/home/runner/work/_temp/hia-selected-proof-checker/lean-4.19.0-linux",
+        "PATH": "/usr/bin:/bin"
+      },
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 8819,
+        "sha256": "de0ed8f2c4c74ca3199df7257d1136f2c944773b7d25fe989b08d210d268ffca"
+      },
+      "timeout": false,
+      "timeout_seconds": 60,
+      "within_stream_bound": true,
+      "input": {
+        "bytes": 84909,
+        "sha256": "5df5d1092d940b14555664b09c5de838ac3470082ec885ac36e8e09fc21f4dca",
+        "git_blob": "b07730fcb55b61ed547bdeaee785c5268a4d6ef3"
+      },
+      "stdout_original": {
+        "bytes": 8819,
+        "sha256": "de0ed8f2c4c74ca3199df7257d1136f2c944773b7d25fe989b08d210d268ffca",
+        "git_blob": "6849587780229742949eff5a62fdca8a16d3f452"
+      },
+      "stderr_original": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      }
+    },
+    {
+      "group": "bridge",
+      "case": "changed_source",
+      "argv": [
+        "/home/runner/work/_temp/hia-selected-proof-checker/lean-4.19.0-linux/bin/lean",
+        "/home/runner/work/_temp/hia-selected-proof-bridge/changed_source/input.lean"
+      ],
+      "cwd": "/home/runner/work/_temp/hia-selected-proof-bridge/changed_source",
+      "elapsed_ns": "3128158274",
+      "environment": {
+        "LANG": "C.UTF-8",
+        "LEAN_SYSROOT": "/home/runner/work/_temp/hia-selected-proof-checker/lean-4.19.0-linux",
+        "PATH": "/usr/bin:/bin"
+      },
+      "returncode": 0,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 8831,
+        "sha256": "0ea87241189831e18f48c0b883aa6e2b8a847990eca466d013616b4c075ba81b"
+      },
+      "timeout": false,
+      "timeout_seconds": 60,
+      "within_stream_bound": true,
+      "input": {
+        "bytes": 84909,
+        "sha256": "18b9718d34ca49351ef8479de7219cecda501947de611c95c0c622d5b4e09723",
+        "git_blob": "c0b265cd8d23d35bff45f7a9652e10d1cfe43d5a"
+      },
+      "stdout_original": {
+        "bytes": 8831,
+        "sha256": "0ea87241189831e18f48c0b883aa6e2b8a847990eca466d013616b4c075ba81b",
+        "git_blob": "7123a5416b125f485e1b769da162363f35318156"
+      },
+      "stderr_original": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      }
+    },
+    {
+      "group": "bridge",
+      "case": "intentional-target-mismatch",
+      "argv": [
+        "/home/runner/work/_temp/hia-selected-proof-checker/lean-4.19.0-linux/bin/lean",
+        "/home/runner/work/_temp/hia-selected-proof-bridge/intentional-target-mismatch/input.lean"
+      ],
+      "cwd": "/home/runner/work/_temp/hia-selected-proof-bridge/intentional-target-mismatch",
+      "elapsed_ns": "3111345052",
+      "environment": {
+        "LANG": "C.UTF-8",
+        "LEAN_SYSROOT": "/home/runner/work/_temp/hia-selected-proof-checker/lean-4.19.0-linux",
+        "PATH": "/usr/bin:/bin"
+      },
+      "returncode": 1,
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 9515,
+        "sha256": "1d9fe13fefadb9ef151f7514712bbd958f8f5cb833889b6ca82cb4c58c266dbf"
+      },
+      "timeout": false,
+      "timeout_seconds": 60,
+      "within_stream_bound": true,
+      "input": {
+        "bytes": 84909,
+        "sha256": "a85a66e3a0b0880751caa9d59b1054ee9cb5bd447bc36990b8254d94d158d440",
+        "git_blob": "c82ca6817901b3d1437fffcaf236cce30dca2930"
+      },
+      "stdout_original": {
+        "bytes": 9515,
+        "sha256": "1d9fe13fefadb9ef151f7514712bbd958f8f5cb833889b6ca82cb4c58c266dbf",
+        "git_blob": "14389d14a1b68554b7d1db414eddee69cf06629f"
+      },
+      "stderr_original": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      }
+    }
+  ],
+  "report_pins": {
+    "fixed": {
+      "bytes": 8891,
+      "sha256": "7a4b168f5ca0ff9cc9bcf1b5f867b8c9599ff03d0d97d6bb67f44cdc62bb7202",
+      "git_blob": "891f56a85cb23bdddfb28574504b5c7e26cb9a54"
+    },
+    "named": {
+      "bytes": 842786,
+      "sha256": "64af1d03928853e1c7d6657f15330766f694090c5bbc61392fd679e9e3c2e818",
+      "git_blob": "d863f59d1e0f2503d9432a474ebfe7f04f1c283f"
+    },
+    "bridge": {
+      "bytes": 876970,
+      "sha256": "55663a5900e1067bf6a88ea0c6079014167230c74d613ff2e80be4d312db2029",
+      "git_blob": "8e71b79246891a34d7b8da16afa9ad067fa48115"
+    }
+  },
+  "fixed_specification": {
+    "statement": "for all x,y : BitVec 32, result = x + y modulo 2^32",
+    "input_domain_size": "18446744073709551616",
+    "native": {
+      "passed": false,
+      "performed": false,
+      "refinement_proved": false
+    },
+    "original_two_theorems": {
+      "run_append": [
+        "propext"
+      ],
+      "selected_program_correct": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    "four_certificate_theorems": {
+      "actual_certificate_checked": [
+        "propext"
+      ],
+      "actual_export_matches_certificate": [
+        "propext"
+      ],
+      "actual_export_matches_ssa": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "actual_ssa_meets_fixed_specification": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  },
+  "claims": {
+    "fixed": {
+      "actual_core_operations_reverified_before_export": true,
+      "changed_actual_core_rejected_against_fixed_specification": true,
+      "independent_lean_register_semantics_used": true,
+      "llvm_or_native_refinement_proved": false,
+      "python_exporter_refinement_proved": false,
+      "python_verifier_soundness_proved": false,
+      "resource_lifetimes_or_concurrency_proved": false,
+      "selected_imported_program_all_u32_inputs_proved": true,
+      "whole_language_soundness_proved": false
+    },
+    "named": {
+      "actual_raw_projection_to_actual_export_binding_checked": true,
+      "core_vm_or_native_execution_performed": false,
+      "derived_mismatched_target_rejected": true,
+      "executed_python_code_attested": false,
+      "isa_elf_abi_or_loaded_image_refinement_proved": false,
+      "lean_named_compiler_general_refinement_checked": true,
+      "python_checker_soundness_proved": false,
+      "python_exporter_general_refinement_proved": false,
+      "raw_json_parser_proved": false,
+      "receipt_authorizes_execution": false,
+      "retained_fixed_specification_gate_replaced": false,
+      "ssa_certificate_model_equivalence_proved": false,
+      "two_actual_programs_bound_for_all_u32_argument_pairs": true,
+      "whole_language_soundness_proved": false
+    },
+    "bridge": {
+      "accepted_certificate_implies_exact_named_compilation": true,
+      "actual_map_certificate_accepted_and_equal_actual_export": true,
+      "actual_raw_projection_to_actual_export_binding_checked": true,
+      "certificate_generation_complete_proved": false,
+      "core_vm_or_native_execution_performed": false,
+      "derived_mismatched_target_rejected": true,
+      "executed_python_code_attested": false,
+      "generic_named_and_list_ssa_semantics_equal": true,
+      "isa_elf_abi_or_loaded_image_refinement_proved": false,
+      "lean_named_compiler_general_refinement_checked": true,
+      "python_checker_soundness_proved": false,
+      "python_exporter_general_refinement_proved": false,
+      "raw_json_parser_proved": false,
+      "receipt_authorizes_execution": false,
+      "retained_fixed_specification_gate_replaced": false,
+      "two_actual_programs_bound_for_all_u32_argument_pairs": true,
+      "whole_language_soundness_proved": false
+    }
+  },
+  "limitations": [
+    "General soundness claims concern the exact Lean models and their acceptance premises; Python raw JSON parser, verifier, projection, exporter and code-loading implementation remain in the trusted boundary.",
+    "Named/bridge profiles do not replace the old fixed-specification qualifier. Their changed-source accepts do not prove the fixed x+y specification for subtraction.",
+    "Bridge acceptance implies exact named compilation and semantic agreement; certificate-generation completeness is explicitly not proved.",
+    "No native/VM target execution, final ISA/ELF/ABI/loaded-image refinement, memory/FFI/concurrency proof, execution authority, installed rebuild or whole-language safety follows.",
+    "The complete retained tool inventories were read and joined as observations. The 777 raw olean /3 raw shared-library bodies were not separately fetched by this peer.",
+    "Current main and any future merged source require their own exact source binding and qualification; CI154 is not transferable.",
+    "Source29 and Evidence7 are distinct actual unittest gates. The dedicated run is not an ordinary full Source/Native rerun or a repeat of the old 114-model gate."
+  ],
+  "artifact": {
+    "representation": "log_metadata_only",
+    "id": "16920450150",
+    "name": "hia-selected-certificate-70bcd773ce063419eee533abfd3532efb2356e19-1",
+    "bytes": 706880,
+    "sha256": "7dbb00ede627a62237f141a28ab941379ee32590a183c065970fbf95f9a98fd8",
+    "files_reported": 96,
+    "downloaded_or_archive_body_read": false
+  },
+  "checks": {
+    "source_and_tools": [
+      {
+        "id": "complete_nul_tree_before_after_exact",
+        "pass": true,
+        "detail": {
+          "bytes": 406134
+        }
+      },
+      {
+        "id": "tree_terminates_nul",
+        "pass": true
+      },
+      {
+        "id": "tree_unique_and_extent",
+        "pass": true
+      },
+      {
+        "id": "all_3469_leaves_equal_actual_published_git_tree",
+        "pass": true
+      },
+      {
+        "id": "true_git_tree",
+        "pass": true
+      },
+      {
+        "id": "commit_before",
+        "pass": true
+      },
+      {
+        "id": "tree_before",
+        "pass": true
+      },
+      {
+        "id": "commit_after",
+        "pass": true
+      },
+      {
+        "id": "tree_after",
+        "pass": true
+      },
+      {
+        "id": "named_all_source_stat_and_bytes_before_after_exact",
+        "pass": true
+      },
+      {
+        "id": "named_all_source_pins_join_frozen_source_map",
+        "pass": true
+      },
+      {
+        "id": "named_input_before_after_exact",
+        "pass": true
+      },
+      {
+        "id": "named_full_781_tool_stat_before_after_exact",
+        "pass": true
+      },
+      {
+        "id": "named_13_checker_source_rows_join",
+        "pass": true
+      },
+      {
+        "id": "named_python_isolated_no_site_no_cache",
+        "pass": true
+      },
+      {
+        "id": "named_all_declared_python_paths_covered",
+        "pass": true
+      },
+      {
+        "id": "bridge_all_source_stat_and_bytes_before_after_exact",
+        "pass": true
+      },
+      {
+        "id": "bridge_all_source_pins_join_frozen_source_map",
+        "pass": true
+      },
+      {
+        "id": "bridge_input_before_after_exact",
+        "pass": true
+      },
+      {
+        "id": "bridge_full_781_tool_stat_before_after_exact",
+        "pass": true
+      },
+      {
+        "id": "bridge_13_checker_source_rows_join",
+        "pass": true
+      },
+      {
+        "id": "bridge_python_isolated_no_site_no_cache",
+        "pass": true
+      },
+      {
+        "id": "bridge_all_declared_python_paths_covered",
+        "pass": true
+      },
+      {
+        "id": "named_bridge_shared_source_physical_identity",
+        "pass": true
+      },
+      {
+        "id": "named_bridge_full_support_identity_equal",
+        "pass": true
+      },
+      {
+        "id": "fixed_15_source_sha_join",
+        "pass": true
+      },
+      {
+        "id": "fixed_780_support_plus_binary_join_new_781",
+        "pass": true
+      },
+      {
+        "id": "support_inventory_composition",
+        "pass": true
+      },
+      {
+        "id": "installer_and_lock_and_all_profiles_binary_join",
+        "pass": true,
+        "detail": {
+          "installer_files": 809,
+          "observed_support_files": 781,
+          "whole_installed_raw_bytes_read_here": false
+        }
+      },
+      {
+        "id": "retained_full_model_formal/HiaSelectedCore.lean",
+        "pass": true
+      },
+      {
+        "id": "retained_full_model_formal/HiaRegisterSafety.lean",
+        "pass": true
+      }
+    ],
+    "processes_and_axioms": [
+      {
+        "id": "fixed_positive_outcome_and_full_stream_hash",
+        "pass": true
+      },
+      {
+        "id": "fixed_positive_six_exact_axiom_outputs",
+        "pass": true
+      },
+      {
+        "id": "fixed_positive_allowed_no_error",
+        "pass": true
+      },
+      {
+        "id": "fixed_first_add_becomes_sub_outcome_and_full_stream_hash",
+        "pass": true
+      },
+      {
+        "id": "fixed_first_add_becomes_sub_six_exact_axiom_outputs",
+        "pass": true
+      },
+      {
+        "id": "fixed_first_add_becomes_sub_only_selected_spec_failure",
+        "pass": true
+      },
+      {
+        "id": "fixed_first_add_becomes_sub_first_three_certificate_dependencies_equal",
+        "pass": true
+      },
+      {
+        "id": "fixed_return_first_argument_outcome_and_full_stream_hash",
+        "pass": true
+      },
+      {
+        "id": "fixed_return_first_argument_six_exact_axiom_outputs",
+        "pass": true
+      },
+      {
+        "id": "fixed_return_first_argument_only_selected_spec_failure",
+        "pass": true
+      },
+      {
+        "id": "fixed_return_first_argument_first_three_certificate_dependencies_equal",
+        "pass": true
+      },
+      {
+        "id": "named_original_process_report_exact",
+        "pass": true
+      },
+      {
+        "id": "named_original_full_two_streams_join",
+        "pass": true
+      },
+      {
+        "id": "named_original_original_budget_command_env",
+        "pass": true
+      },
+      {
+        "id": "named_original_full_axiom_inventory",
+        "pass": true
+      },
+      {
+        "id": "named_original_positive_allowed_no_error",
+        "pass": true
+      },
+      {
+        "id": "named_changed_source_process_report_exact",
+        "pass": true
+      },
+      {
+        "id": "named_changed_source_full_two_streams_join",
+        "pass": true
+      },
+      {
+        "id": "named_changed_source_original_budget_command_env",
+        "pass": true
+      },
+      {
+        "id": "named_changed_source_full_axiom_inventory",
+        "pass": true
+      },
+      {
+        "id": "named_changed_source_positive_allowed_no_error",
+        "pass": true
+      },
+      {
+        "id": "named_intentional-target-mismatch_process_report_exact",
+        "pass": true
+      },
+      {
+        "id": "named_intentional-target-mismatch_full_two_streams_join",
+        "pass": true
+      },
+      {
+        "id": "named_intentional-target-mismatch_original_budget_command_env",
+        "pass": true
+      },
+      {
+        "id": "named_intentional-target-mismatch_full_axiom_inventory",
+        "pass": true
+      },
+      {
+        "id": "named_negative_exact_dependents_only",
+        "pass": true,
+        "detail": {
+          "affected": [
+            "HiaNamedSelectedBinding.bound_export_accepted",
+            "HiaNamedSelectedBinding.bound_export_refines"
+          ],
+          "unaffected": 26
+        }
+      },
+      {
+        "id": "named_negative_site_theorem bound_export_accepted :",
+        "pass": true
+      },
+      {
+        "id": "named_negative_only_intended_errors",
+        "pass": true,
+        "detail": {
+          "expected": [
+            "/home/runner/work/_temp/hia-selected-proof-named/intentional-target-mismatch/input.lean:586:2: error: tactic 'rfl' failed"
+          ]
+        }
+      },
+      {
+        "id": "bridge_original_process_report_exact",
+        "pass": true
+      },
+      {
+        "id": "bridge_original_full_two_streams_join",
+        "pass": true
+      },
+      {
+        "id": "bridge_original_original_budget_command_env",
+        "pass": true
+      },
+      {
+        "id": "bridge_original_full_axiom_inventory",
+        "pass": true
+      },
+      {
+        "id": "bridge_original_positive_allowed_no_error",
+        "pass": true
+      },
+      {
+        "id": "bridge_changed_source_process_report_exact",
+        "pass": true
+      },
+      {
+        "id": "bridge_changed_source_full_two_streams_join",
+        "pass": true
+      },
+      {
+        "id": "bridge_changed_source_original_budget_command_env",
+        "pass": true
+      },
+      {
+        "id": "bridge_changed_source_full_axiom_inventory",
+        "pass": true
+      },
+      {
+        "id": "bridge_changed_source_positive_allowed_no_error",
+        "pass": true
+      },
+      {
+        "id": "bridge_intentional-target-mismatch_process_report_exact",
+        "pass": true
+      },
+      {
+        "id": "bridge_intentional-target-mismatch_full_two_streams_join",
+        "pass": true
+      },
+      {
+        "id": "bridge_intentional-target-mismatch_original_budget_command_env",
+        "pass": true
+      },
+      {
+        "id": "bridge_intentional-target-mismatch_full_axiom_inventory",
+        "pass": true
+      },
+      {
+        "id": "bridge_negative_exact_dependents_only",
+        "pass": true,
+        "detail": {
+          "affected": [
+            "HiaNamedSelectedBinding.bound_export_accepted",
+            "HiaNamedSelectedBinding.bound_export_refines",
+            "HiaSelectedProductionBridge.actual_export_matches_certificate",
+            "HiaSelectedProductionBridge.actual_compiled_from_certificate",
+            "HiaSelectedProductionBridge.actual_three_way_semantics"
+          ],
+          "unaffected": 91
+        }
+      },
+      {
+        "id": "bridge_negative_site_theorem bound_export_accepted :",
+        "pass": true
+      },
+      {
+        "id": "bridge_negative_site_theorem actual_export_matches_certificate :",
+        "pass": true
+      },
+      {
+        "id": "bridge_negative_only_intended_errors",
+        "pass": true,
+        "detail": {
+          "expected": [
+            "/home/runner/work/_temp/hia-selected-proof-bridge/intentional-target-mismatch/input.lean:586:2: error: tactic 'rfl' failed",
+            "/home/runner/work/_temp/hia-selected-proof-bridge/intentional-target-mismatch/input.lean:1797:2: error: tactic 'rfl' failed"
+          ]
+        }
+      },
+      {
+        "id": "all_nine_terminal_split",
+        "pass": true
+      }
+    ],
+    "independent_data_reconstruction": [
+      {
+        "id": "static_named_28_inventory_matches_actual",
+        "pass": true
+      },
+      {
+        "id": "static_bridge_96_inventory_matches_actual",
+        "pass": true
+      },
+      {
+        "id": "fixed_complete_lean_exact_original",
+        "pass": true
+      },
+      {
+        "id": "fixed_actual_canonical_core_exact_original",
+        "pass": true
+      },
+      {
+        "id": "fixed_complete_map_exact",
+        "pass": true
+      },
+      {
+        "id": "named_original_raw_canonical_checked_json_same",
+        "pass": true
+      },
+      {
+        "id": "named_original_entire_production_export_and_map_exact",
+        "pass": true
+      },
+      {
+        "id": "named_original_projection_and_register_map_exact",
+        "pass": true
+      },
+      {
+        "id": "named_original_entire_kernel_input_exact",
+        "pass": true
+      },
+      {
+        "id": "bridge_original_raw_canonical_checked_json_same",
+        "pass": true
+      },
+      {
+        "id": "bridge_original_entire_production_export_and_map_exact",
+        "pass": true
+      },
+      {
+        "id": "bridge_original_projection_and_register_map_exact",
+        "pass": true
+      },
+      {
+        "id": "bridge_original_entire_kernel_input_exact",
+        "pass": true
+      },
+      {
+        "id": "fixed_complete_lean_exact_changed_source",
+        "pass": true
+      },
+      {
+        "id": "fixed_actual_canonical_core_exact_changed_source",
+        "pass": true
+      },
+      {
+        "id": "named_changed_source_raw_canonical_checked_json_same",
+        "pass": true
+      },
+      {
+        "id": "named_changed_source_entire_production_export_and_map_exact",
+        "pass": true
+      },
+      {
+        "id": "named_changed_source_projection_and_register_map_exact",
+        "pass": true
+      },
+      {
+        "id": "named_changed_source_entire_kernel_input_exact",
+        "pass": true
+      },
+      {
+        "id": "bridge_changed_source_raw_canonical_checked_json_same",
+        "pass": true
+      },
+      {
+        "id": "bridge_changed_source_entire_production_export_and_map_exact",
+        "pass": true
+      },
+      {
+        "id": "bridge_changed_source_projection_and_register_map_exact",
+        "pass": true
+      },
+      {
+        "id": "bridge_changed_source_entire_kernel_input_exact",
+        "pass": true
+      },
+      {
+        "id": "fixed_complete_lean_exact_return_first_argument",
+        "pass": true
+      },
+      {
+        "id": "fixed_actual_canonical_core_exact_return_first_argument",
+        "pass": true
+      },
+      {
+        "id": "named_derived_negative_full_input_exact",
+        "pass": true
+      },
+      {
+        "id": "bridge_derived_negative_full_input_exact",
+        "pass": true
+      },
+      {
+        "id": "negative_retains_retained-production-export.lean",
+        "pass": true
+      },
+      {
+        "id": "negative_retains_retained-production-map.json",
+        "pass": true
+      },
+      {
+        "id": "negative_retains_retained-raw.core.json",
+        "pass": true
+      },
+      {
+        "id": "negative_retains_retained-register-map.json",
+        "pass": true
+      },
+      {
+        "id": "negative_retains_retained-complete-export-adapter.json",
+        "pass": true
+      }
+    ],
+    "report_member_joins": [
+      {
+        "id": "reported_file_named_original_actual-target.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_named_original_actual-target.lean",
+        "pass": true
+      },
+      {
+        "id": "reported_file_named_original_canonical.core.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_named_original_checked-document.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_named_original_complete-export-adapter.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_named_original_input.lean",
+        "pass": true
+      },
+      {
+        "id": "reported_file_named_original_named-source.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_named_original_production-export.lean",
+        "pass": true
+      },
+      {
+        "id": "reported_file_named_original_production-map.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_named_original_raw.core.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_named_original_register-map.json",
+        "pass": true
+      },
+      {
+        "id": "adapter_named_original_all_pin_fields",
+        "pass": true
+      },
+      {
+        "id": "adapter_named_original_metadata_complete",
+        "pass": true
+      },
+      {
+        "id": "adapter_named_original_flags",
+        "pass": true
+      },
+      {
+        "id": "reported_file_named_changed_source_actual-target.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_named_changed_source_actual-target.lean",
+        "pass": true
+      },
+      {
+        "id": "reported_file_named_changed_source_canonical.core.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_named_changed_source_checked-document.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_named_changed_source_complete-export-adapter.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_named_changed_source_input.lean",
+        "pass": true
+      },
+      {
+        "id": "reported_file_named_changed_source_named-source.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_named_changed_source_production-export.lean",
+        "pass": true
+      },
+      {
+        "id": "reported_file_named_changed_source_production-map.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_named_changed_source_raw.core.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_named_changed_source_register-map.json",
+        "pass": true
+      },
+      {
+        "id": "adapter_named_changed_source_all_pin_fields",
+        "pass": true
+      },
+      {
+        "id": "adapter_named_changed_source_metadata_complete",
+        "pass": true
+      },
+      {
+        "id": "adapter_named_changed_source_flags",
+        "pass": true
+      },
+      {
+        "id": "named_negative_certificate",
+        "pass": true
+      },
+      {
+        "id": "named_negative_target",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_original_actual-target.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_original_actual-target.lean",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_original_canonical.core.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_original_checked-document.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_original_complete-export-adapter.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_original_input.lean",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_original_named-source.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_original_production-export.lean",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_original_production-map.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_original_raw.core.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_original_register-map.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_original_retained-named-input.lean",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_original_ssa-certificate.lean",
+        "pass": true
+      },
+      {
+        "id": "adapter_bridge_original_all_pin_fields",
+        "pass": true
+      },
+      {
+        "id": "adapter_bridge_original_metadata_complete",
+        "pass": true
+      },
+      {
+        "id": "adapter_bridge_original_flags",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_changed_source_actual-target.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_changed_source_actual-target.lean",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_changed_source_canonical.core.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_changed_source_checked-document.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_changed_source_complete-export-adapter.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_changed_source_input.lean",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_changed_source_named-source.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_changed_source_production-export.lean",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_changed_source_production-map.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_changed_source_raw.core.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_changed_source_register-map.json",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_changed_source_retained-named-input.lean",
+        "pass": true
+      },
+      {
+        "id": "reported_file_bridge_changed_source_ssa-certificate.lean",
+        "pass": true
+      },
+      {
+        "id": "adapter_bridge_changed_source_all_pin_fields",
+        "pass": true
+      },
+      {
+        "id": "adapter_bridge_changed_source_metadata_complete",
+        "pass": true
+      },
+      {
+        "id": "adapter_bridge_changed_source_flags",
+        "pass": true
+      },
+      {
+        "id": "bridge_negative_file_derived-target.lean",
+        "pass": true
+      },
+      {
+        "id": "bridge_negative_file_input.lean",
+        "pass": true
+      },
+      {
+        "id": "bridge_negative_file_retained-complete-export-adapter.json",
+        "pass": true
+      },
+      {
+        "id": "bridge_negative_file_retained-named-input.lean",
+        "pass": true
+      },
+      {
+        "id": "bridge_negative_file_retained-production-export.lean",
+        "pass": true
+      },
+      {
+        "id": "bridge_negative_file_retained-production-map.json",
+        "pass": true
+      },
+      {
+        "id": "bridge_negative_file_retained-raw.core.json",
+        "pass": true
+      },
+      {
+        "id": "bridge_negative_file_retained-register-map.json",
+        "pass": true
+      },
+      {
+        "id": "bridge_negative_file_ssa-certificate.lean",
+        "pass": true
+      },
+      {
+        "id": "fixed_file_source_sha256",
+        "pass": true
+      },
+      {
+        "id": "fixed_file_core_sha256",
+        "pass": true
+      },
+      {
+        "id": "fixed_file_generated_lean_sha256",
+        "pass": true
+      },
+      {
+        "id": "fixed_file_instruction_map_sha256",
+        "pass": true
+      },
+      {
+        "id": "fixed_file_lean_support_manifest_sha256",
+        "pass": true
+      }
+    ],
+    "source_and_evidence_controls": [
+      {
+        "id": "exact_selected_class_NamedTranslationDataTests",
+        "pass": true
+      },
+      {
+        "id": "exact_selected_class_ModelBridgeDataTests",
+        "pass": true
+      },
+      {
+        "id": "exact_selected_class_SelectedFormalInputTests",
+        "pass": true
+      },
+      {
+        "id": "exact_selected_class_SelectedCertificateExportSourceTests",
+        "pass": true
+      },
+      {
+        "id": "exact_selected_class_CompleteExportAdapterSourceTests",
+        "pass": true
+      },
+      {
+        "id": "exact_selected_class_NamedTranslationEvidenceTests",
+        "pass": true
+      },
+      {
+        "id": "exact_selected_class_ModelBridgeEvidenceTests",
+        "pass": true
+      },
+      {
+        "id": "36_unique_all_ok_no_skip_or_error",
+        "pass": true
+      },
+      {
+        "id": "two_terminal_groups_29_and_7",
+        "pass": true
+      }
+    ],
+    "workflow_and_artifact_metadata": [
+      {
+        "id": "actual_workflow_blob_joins_full_tree",
+        "pass": true
+      },
+      {
+        "id": "actual_checkout_is_70bcd",
+        "pass": true
+      },
+      {
+        "id": "actual_expected_command_0",
+        "pass": true
+      },
+      {
+        "id": "actual_expected_command_1",
+        "pass": true
+      },
+      {
+        "id": "actual_expected_command_2",
+        "pass": true
+      },
+      {
+        "id": "actual_expected_command_3",
+        "pass": true
+      },
+      {
+        "id": "actual_expected_command_4",
+        "pass": true
+      },
+      {
+        "id": "actual_expected_command_5",
+        "pass": true
+      },
+      {
+        "id": "official_support_check_1214_logged",
+        "pass": true
+      },
+      {
+        "id": "pre_post_tracked_diff_and_copies",
+        "pass": true
+      },
+      {
+        "id": "artifact_metadata_exact_log",
+        "pass": true
+      }
+    ]
+  },
+  "related_source_peers": {
+    "adapter": "f0836aff904efdac08f8a317f4f322734ea2d99e",
+    "workflow": "2a3ee3de05fe5d5783bfe5b2f9ab507b123f07c6",
+    "separate_current_main_integration": "b3fea8698599de11a90e241c96f4d56b012184d9"
+  },
+  "supplements": {
+    "readset": {
+      "bytes": 92222,
+      "sha256": "5a882130645de84ddd208a22a41469dd870950cd4f7637bcf27d62cd8a3111a1",
+      "git_blob": "4f3be82905c649b610a0f859e8518c5b84bb0ac6"
+    },
+    "original_process_capsule": {
+      "bytes": 62345,
+      "sha256": "23a70d58b4512d5c17dade33437ca03383a047acb50cc03fa5faff556069f165",
+      "git_blob": "daf9fa5314134610a4559cfcd3fbda26f4d79e01"
+    }
+  }
+}
