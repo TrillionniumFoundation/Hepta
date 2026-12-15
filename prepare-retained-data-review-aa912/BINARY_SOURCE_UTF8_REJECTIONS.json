@@ -1,0 +1,52 @@
+{
+  "schema": "hepta.audit.retained-graph-api-format-rejections.v1",
+  "scope": "The two initial graph utf8 requests returned errors; any comparison of their absent content is invalid and unused. Both complete graph buffers were subsequently fetched as base64 and verified against Git SHA and full SHA256.",
+  "requests": [
+    {
+      "repository_full_name": "TrillionniumFoundation/Hepta",
+      "path": "examples/hia_bootstrap/release_stage_generation_prepare.hiastd",
+      "ref": "b8ed2f03b2b6a58de95e874f7b901176457bafa6",
+      "encoding": "utf-8"
+    },
+    {
+      "repository_full_name": "TrillionniumFoundation/Hepta",
+      "path": "examples/hia_bootstrap/release_stage_generation_prepare.hiastd",
+      "ref": "aa91273099b1b7e4b358d7e4e19bb2b3263753d3",
+      "encoding": "utf-8"
+    }
+  ],
+  "results": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "HTTPError: 400: Could not decode this GitHub file as UTF-8 text. If you know its path, use fetch_file with encoding=\"base64\" at the same revision to retrieve the bytes. (Response: None)"
+          }
+        ],
+        "structuredContent": {
+          "error": "HTTPError: 400: Could not decode this GitHub file as UTF-8 text. If you know its path, use fetch_file with encoding=\"base64\" at the same revision to retrieve the bytes. (Response: None)",
+          "error_code": "INVALID_ARGUMENT"
+        },
+        "isError": true
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "HTTPError: 400: Could not decode this GitHub file as UTF-8 text. If you know its path, use fetch_file with encoding=\"base64\" at the same revision to retrieve the bytes. (Response: None)"
+          }
+        ],
+        "structuredContent": {
+          "error": "HTTPError: 400: Could not decode this GitHub file as UTF-8 text. If you know its path, use fetch_file with encoding=\"base64\" at the same revision to retrieve the bytes. (Response: None)",
+          "error_code": "INVALID_ARGUMENT"
+        },
+        "isError": true
+      }
+    }
+  ]
+}
