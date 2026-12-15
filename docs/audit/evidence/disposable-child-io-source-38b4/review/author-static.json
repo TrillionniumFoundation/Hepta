@@ -1,0 +1,99 @@
+{
+  "schema": "hepta.audit.disposable-child-io-source-review.v2",
+  "base_repository": "TrillionniumFoundation/Hepta",
+  "base_commit": "dafd797f12c3175241d5977166a243db51b2cea7",
+  "scope": "SOURCE_ONLY: five proposed standard-library file I/O controls; no native main, Worker or permission experiment",
+  "before": {
+    "tools/hia_selfhost_child.py": {
+      "bytes": 6791,
+      "sha256": "1d298396e97b6d362bcd51121eff1d2f411305133fadb1c974477b2dd9052c29",
+      "git_blob": "2ecbf3a04680eceee0537cb3d621073bac9c52f4"
+    },
+    "tests/test_hia_selfhost.py": {
+      "path": "tests/test_hia_selfhost.py",
+      "bytes": 73063,
+      "sha256": "706118a6d9cf8b706b02438c5d40caac400cfbf377cc0719c40a3bfa5b68d46b",
+      "git_blob": "b7f64e931e3af68795690745bd41f46319ee8ef9"
+    }
+  },
+  "after": {
+    "tools/hia_selfhost_child.py": {
+      "bytes": 7582,
+      "sha256": "1468b9d83693ae803ba3ae6939e2b7cf443dcc0852f438d6edffae27503eac1e",
+      "git_blob": "d47cacdeab203e0ff44183aa779a0c3c6fbdcd3a"
+    },
+    "tests/test_hia_selfhost.py": {
+      "bytes": 81610,
+      "sha256": "1f16b02abedf488a56398bf94c711549cc8b2af22364801c103c289d654565a5",
+      "git_blob": "a1bfd536971a5bcfba1761e3b8fb7ee8f5fd2132"
+    }
+  },
+  "diff": {
+    "bytes": 11493,
+    "sha256": "4bb5fb2cbd92392d681d2534b00cb01d75f3a7c7789fbe2e59e67f70a774e874",
+    "git_blob": "280094c4a667144f5f11a2c4746a50b4d9ceba60"
+  },
+  "checks": {
+    "old_child_all_remaining_top_level_AST_exact_after_four_call_inverse": true,
+    "old_main_AST_exact_after_four_call_inverse": true,
+    "all_old_test_AST_exact_after_removing_one_new_class": true,
+    "original_native_class_decorator_kept": true,
+    "new_class_no_skip_decorator": true,
+    "changed_main_calls": 4,
+    "helpers_added": [
+      "_io_path",
+      "_read_bytes",
+      "_read_text",
+      "_write_bytes"
+    ],
+    "new_test_methods": [
+      "test_private_request_paths_keep_exact_bytes_without_pathlib_import",
+      "test_path_normalization_and_pathlike_inputs_keep_original_behavior",
+      "test_invalid_path_types_are_rejected_before_opening_file_descriptors",
+      "test_text_newlines_and_io_failures_match_path_methods",
+      "test_write_payload_validation_modes_and_failure_order_match_path"
+    ]
+  },
+  "semantics": {
+    "fast_path": "Only exact str on POSIX, absolute and without empty or dot components. Every other input shape invokes the original Path constructor. Dot-dot is not normalized or resolved.",
+    "caller": "The fixed original invoke() serializes image, source, output and request argv via Path.resolve(). It creates the supported fast-path strings.",
+    "fallback": "Original pathlib.Path preserves input type errors and pathlike/relative/double-slash/trailing-slash/dot normalization. Integer file descriptors cannot reach open.",
+    "read": "Same r/rb mode, default encoding/newline, context exit before consuming returned content.",
+    "write": "Path conversion first; memoryview validation before opening/truncation; same wb mode, existing-mode preservation and actual byte-count return.",
+    "unchanged": "All original main AST after four call substitutions is equal, including limits/exec/seals/mmap/ABI/traps/output custody. Full byte inverse also equal; all original test AST and native skip decorator unchanged."
+  },
+  "cost_evidence": {
+    "repository": "TrillionniumFoundation/hepta-runtime",
+    "canonical": {
+      "bytes": 10786,
+      "sha256": "7c5436ebf7ba0144896ba74643d47acb0d9a098f4326e212b413b10071b94876",
+      "git_blob": "0f07bc219f55dd88889cdfaaf9c82adae9f9b07f"
+    },
+    "import_only": {
+      "bytes": 5318,
+      "sha256": "1922a1a65baa6ca1b1e6f6e2520ce759f81a37ba0ffdd598301b86a92cd221f8",
+      "git_blob": "07ae8f856ee1f69e5787750ef71811400c36d210"
+    },
+    "observation_scope": "1176 retained observations, 50.996049002 seconds wall; only1152 returned observations carry native timings totaling1.936116322 seconds. No attribution of the difference to imports. Local24pairs median6.426722ms is only standalone stdlib import timing."
+  },
+  "validation": {
+    "source_ast": "PASS",
+    "unit_tests": "NOT_RUN",
+    "cold": "NOT_RUN",
+    "new_native_qualification": false,
+    "normal_focused_argv": [
+      "python",
+      "-B",
+      "tools/run_hia_unittest_gate.py",
+      "tests.test_hia_selfhost.DisposableChildIoSourceTests"
+    ],
+    "focused_budget_seconds": 180
+  },
+  "development_note": "An unpublished first insertion placed the new class after the existing native decorator; the whole-test-AST check rejected it before tests. Corrected insertion is before that decorator; the original entire module AST is now exact after removing only the new class. No product code was executed in that check.",
+  "not_claimed": [
+    "current 180-second gate passes",
+    "unchanged native source identity",
+    "CI runner speedup",
+    "all wall-minus-native cost is Python"
+  ]
+}

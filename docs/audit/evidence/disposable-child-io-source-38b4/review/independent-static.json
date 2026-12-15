@@ -1,0 +1,40 @@
+{
+  "schema": "hepta.audit.disposable-child-io-static-review.v1",
+  "status": "SOURCE_REVIEW_GO",
+  "original_child": {
+    "bytes": 6791,
+    "sha256": "1d298396e97b6d362bcd51121eff1d2f411305133fadb1c974477b2dd9052c29",
+    "git_blob": "2ecbf3a04680eceee0537cb3d621073bac9c52f4"
+  },
+  "candidate_child": {
+    "bytes": 7582,
+    "sha256": "1468b9d83693ae803ba3ae6939e2b7cf443dcc0852f438d6edffae27503eac1e",
+    "git_blob": "d47cacdeab203e0ff44183aa779a0c3c6fbdcd3a"
+  },
+  "complete_diff": {
+    "bytes": 11493,
+    "sha256": "4bb5fb2cbd92392d681d2534b00cb01d75f3a7c7789fbe2e59e67f70a774e874",
+    "git_blob": "280094c4a667144f5f11a2c4746a50b4d9ceba60"
+  },
+  "caller": {
+    "commit": "dafd797f12c3175241d5977166a243db51b2cea7",
+    "path": "tools/qualify_hia_selfhost.py",
+    "bytes": 63776,
+    "sha256": "09160d19c49d537af90df8f22e9649699e5b40f8bcade96556c4ed5cc62c800d",
+    "git_blob": "317e4761266615321a144e7b01c87d797e5c2d96"
+  },
+  "whole_child_inverse_exact": true,
+  "scope": "The four existing invoke call sites use resolved ordinary absolute POSIX str paths. The child remains a private qualification helper.",
+  "findings": [
+    "The complete original child is recovered after deleting the four new helpers, restoring the Path import, and reversing exactly four I/O calls. All native ABI, caps, image/source hashes, trap-write branch, seals, mapping and resource-limit bodies are byte-identical.",
+    "The exact caller at lines 147–151 resolves image/source/output; line 161 resolves request argv and retains the original isolated child and timeout20. No ordinary tool argument becomes an executable selector.",
+    "Only exact str absolute paths with nonempty non-dot components take the direct open path. Other shapes first construct Path, so integer/bytes/pathlike coercion and the known lexical normalization path remain before file opening. Parent-directory '..' components are not removed by this fast path.",
+    "The read helpers keep their context manager across the complete read. The write helper constructs Path-compatible path first, then memoryview(data), then opens/truncates wb and returns write count. No replacement or permission chmod is introduced.",
+    "The 5 new source methods cover private canonical paths without importing pathlib, fallback forms/pathlike, invalid types before open, text/JSON errors and binary payload validation/truncation/mode. They do not execute child.main or grant native/cold qualification."
+  ],
+  "limits": [
+    "This review does not claim the original180s timeout is entirely caused by pathlib. Performance and complete native qualification require the actual source-specific gate.",
+    "Lazy fallback imports occur at the point of fallback; for noncanonical image/source requests this can be after resource limits, whereas the previous import was at startup. The verified private caller's four resolved canonical strings avoid that branch. Thus the review is scoped to the actual private caller plus helper I/O semantics, not arbitrary mutated requests under all import/resource states.",
+    "No tests, native children or source changes were performed by this reviewer."
+  ]
+}

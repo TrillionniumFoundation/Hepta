@@ -1,0 +1,50 @@
+{
+  "schema": "hepta.audit.child-io-source-identities.v1",
+  "scope": "5 I/O plus 48 original source/VM controls and the normal contract writer/check; no cold qualification transferred",
+  "base": {
+    "head": "dafd797f12c3175241d5977166a243db51b2cea7",
+    "tree": "37ab1fd742e3c487c79fc9bca0ef92bc1bb7fcf4"
+  },
+  "source": {
+    "head": "1434ee23aa3b8b6c56b07f14af7574591c45d7cc",
+    "tree": "45cf4bc522c5bbf94cfdc5014768e202a2562b5d",
+    "files": 3335,
+    "bytes": 89197178
+  },
+  "prepared": {
+    "head": "19a1453e6b3c06feafd3def2b02bdb4302030d59",
+    "tree": "917cc7e4328d8b85398cc3a306a66d098f73ec8d",
+    "files": 3335,
+    "bytes": 89197178,
+    "normal_writer_delta": [
+      "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+    ],
+    "contract_json_delta": [
+      "/source_identity/files/tests/test_hia_selfhost.py",
+      "/source_identity/files/tools/hia_selfhost_child.py"
+    ]
+  },
+  "original_preflight_failure": {
+    "runner": "509e5f8c5b536b289e218095ad127735f9efac3b",
+    "run": 49455882943,
+    "job": 152240653093,
+    "product_calls": 0,
+    "reason": "ubuntu-latest selected a different CPython image; original hard pin refused before source or tests"
+  },
+  "actual_success": {
+    "runner": "00904be119a7d8ca0b1de88ce03a1ecd21837448",
+    "run": 49456355668,
+    "job": 152242247218,
+    "os": "ubuntu-24.04",
+    "python_version": "3.14.10",
+    "python_sha256": "ee456eb76dd1a7a1b86a41a8002901f24a7b7ae9ca89ea8ceae77dc5a9f94cba",
+    "tests": 53,
+    "skipped": 0,
+    "calls": 4,
+    "elapsed_seconds": 27.708483284
+  },
+  "historical_70ff_cold_failure_preserved": true,
+  "cold_result_included": false,
+  "whole_runtime_qualified": false,
+  "production_activated": false
+}
