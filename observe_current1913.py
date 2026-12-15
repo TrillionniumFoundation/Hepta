@@ -304,7 +304,8 @@ try:
     changed_inputs = sorted(name for name, digest in native_files.items()
                             if captured[name]["sha256"] != digest)
     require(changed_inputs == ["docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
-                               "examples/hia_bootstrap/cold_qualification_driver.hepta"],
+                               "examples/hia_bootstrap/cold_qualification_driver.hepta",
+                               "examples/hia_bootstrap/release_build_entry.hepta"],
             "unexpected unproduced native contract input")
     report["pending_native_contract"] = {
         "old_contract": pin(contract_raw), "source_inputs": 1912,
