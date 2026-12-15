@@ -1,0 +1,185 @@
+name: CI87 fixed cold failure original byte inspection A6095
+
+on:
+  push:
+    branches:
+      - audit/hia-cold-failure-readonly-a6095
+    paths:
+      - .github/workflows/hia-cold-failure-readonly-a6095.yml
+      - .github/scripts/hia_ci87_cold_failure_read_a6095.py
+      - .github/scripts/hia_ci87_cold_failure_read_a6095_plan.json
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ci87-cold-failure-read-a6095-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  fixed-archive-read:
+    # Default-disabled author draft. Root must explicitly activate both this gate
+    # and the closed plan, then bind the resulting plan SHA below.
+    if: ${{ true && github.repository == 'TrillionniumFoundation/Hepta' && github.event_name == 'push' && github.ref == 'refs/heads/audit/hia-cold-failure-readonly-a6095' && github.run_attempt == 1 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    env:
+      CONTROLLER_COMMIT: ${{ github.sha }}
+      WORKFLOW_COMMIT: ${{ github.workflow_sha }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Create this independent reader capture directory
+        run: |
+          set -euo pipefail
+          umask 077
+          task="$RUNNER_TEMP/hia-ci87-cold-failure-read-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir -m 700 "$task"
+          mkdir -m 700 "$task/capture" "$task/capture/control"
+          printf 'TASK_ROOT=%s\n' "$task" >> "$GITHUB_ENV"
+
+      - name: Checkout the exact read-only controller
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: archive-controller
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Freeze this independent byte-reader request
+        run: |
+          set -euo pipefail
+          umask 077
+          test "$GITHUB_REPOSITORY" = TrillionniumFoundation/Hepta
+          test "$GITHUB_EVENT_NAME" = push
+          test "$GITHUB_REF" = refs/heads/audit/hia-cold-failure-readonly-a6095
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$GITHUB_SHA" = "$CONTROLLER_COMMIT"
+          test "$WORKFLOW_COMMIT" = "$CONTROLLER_COMMIT"
+          controller="$GITHUB_WORKSPACE/archive-controller"
+          test "$(git --no-optional-locks -C "$controller" rev-parse HEAD)" = "$CONTROLLER_COMMIT"
+          test "$(git --no-optional-locks -C "$controller" show -s --format=%P HEAD)" = 97750a09f9de5728e8859a57597ae56b42575571
+          controller_status=$(git --no-optional-locks -C "$controller" status --porcelain --untracked-files=all)
+          test -z "$controller_status"
+          expected_files='.github/scripts/hia_ci87_cold_failure_read_a6095.py
+          .github/scripts/hia_ci87_cold_failure_read_a6095_plan.json
+          .github/workflows/hia-cold-failure-readonly-a6095.yml'
+          actual_files=$(git --no-optional-locks -C "$controller" ls-files)
+          test "$actual_files" = "$expected_files"
+          test -d "$TASK_ROOT/capture/control"
+          install -m 600 "$controller/.github/scripts/hia_ci87_cold_failure_read_a6095.py" "$TASK_ROOT/capture/control/reader.py"
+          install -m 600 "$controller/.github/scripts/hia_ci87_cold_failure_read_a6095_plan.json" "$TASK_ROOT/capture/control/plan.json"
+          install -m 600 "$controller/.github/workflows/hia-cold-failure-readonly-a6095.yml" "$TASK_ROOT/capture/workflow.yml"
+          cd "$TASK_ROOT/capture/control"
+          sha256sum --check --strict <<'PINS'
+          e61bba6c5ffe7b4230b4c705dd820a40e2dfd277e5bbc089902765bfcee97cdb  reader.py
+          3d93c2d91ff45cbdbe380e2c2305967a0832d225f43bca7a9b2acf815e56de72  plan.json
+          PINS
+          printf '%s\n' "$GITHUB_SHA" > "$TASK_ROOT/capture/controller-commit.txt"
+          printf '%s\n' "$GITHUB_REF" > "$TASK_ROOT/capture/controller-ref.txt"
+          printf '%s\n' "$GITHUB_RUN_ID" > "$TASK_ROOT/capture/controller-run.txt"
+          printf '%s\n' "$GITHUB_RUN_ATTEMPT" > "$TASK_ROOT/capture/controller-attempt.txt"
+          /usr/bin/python3 -I -B --version > "$TASK_ROOT/capture/python-version.txt" 2>&1
+
+      - name: Six ordinary reader controls without network or artifact access
+        timeout-minutes: 1
+        run: |
+          set -euo pipefail
+          umask 077
+          set +e
+          /usr/bin/timeout --signal=TERM --kill-after=3s 30s \
+            /usr/bin/python3 -I -B "$TASK_ROOT/capture/control/reader.py" --source-controls \
+            > "$TASK_ROOT/capture/source-controls.stdout" 2> "$TASK_ROOT/capture/source-controls.stderr"
+          controls_status=$?
+          set -e
+          printf '%s\n' "$controls_status" > "$TASK_ROOT/capture/source-controls.returncode"
+          for stream in source-controls.stdout source-controls.stderr; do
+            stream_bytes=$(wc -c < "$TASK_ROOT/capture/$stream")
+            if test "$stream_bytes" -le 65536; then
+              cat "$TASK_ROOT/capture/$stream"
+            else
+              printf 'SOURCE_CONTROL_STREAM_OVERSIZE_RETAINED_IN_ARTIFACT %s %s\n' "$stream" "$stream_bytes"
+            fi
+          done
+          exit "$controls_status"
+
+      - name: Read the fixed original archive once and print exact selected records
+        timeout-minutes: 4
+        env:
+          ARCHIVE_API_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          # The token is a step-scoped environment variable, never a CLI argument.
+          # The reader removes it from its environment and sends it only to the
+          # fixed api.github.com archive request, never to the 302 Location.
+          set +e
+          /usr/bin/timeout --signal=TERM --kill-after=3s 210s \
+            /usr/bin/python3 -I -B "$TASK_ROOT/capture/control/reader.py" \
+            --plan "$TASK_ROOT/capture/control/plan.json" \
+            --plan-sha256 3d93c2d91ff45cbdbe380e2c2305967a0832d225f43bca7a9b2acf815e56de72 \
+            --reader-sha256 e61bba6c5ffe7b4230b4c705dd820a40e2dfd277e5bbc089902765bfcee97cdb \
+            --evidence "$TASK_ROOT/capture/inspection" \
+            --controller-commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" \
+            --run-attempt "$GITHUB_RUN_ATTEMPT" --ref "$GITHUB_REF" \
+            2> "$TASK_ROOT/capture/reader.stderr" | tee "$TASK_ROOT/capture/reader.stdout"
+          pipeline_status=("${PIPESTATUS[@]}")
+          set -e
+          printf '{"schema":"hia.audit.ci87-cold-artifact-shell-return.v1","reader_command_returncode":%s,"tee_returncode":%s,"original_archive_reader_command_attempts":1,"original_artifact_id":16831938678,"original_run_id":49438912749,"qualification_replayed":false,"product_execution":false}\n' \
+            "${pipeline_status[0]}" "${pipeline_status[1]}" > "$TASK_ROOT/capture/outer-terminal.json"
+          if test "${pipeline_status[0]}" -ne 0; then
+            exit "${pipeline_status[0]}"
+          fi
+          test "${pipeline_status[1]}" -eq 0
+
+      - name: Recheck the exact controller and frozen reader inputs
+        if: always()
+        run: |
+          set -euo pipefail
+          umask 077
+          test -d "$TASK_ROOT/capture"
+          controller="$GITHUB_WORKSPACE/archive-controller"
+          {
+            test "$(git --no-optional-locks -C "$controller" rev-parse HEAD)" = "$CONTROLLER_COMMIT"
+            test "$(git --no-optional-locks -C "$controller" show -s --format=%P HEAD)" = 97750a09f9de5728e8859a57597ae56b42575571
+            controller_status=$(git --no-optional-locks -C "$controller" status --porcelain --untracked-files=all)
+            test -z "$controller_status"
+            cd "$TASK_ROOT/capture/control"
+            sha256sum --check --strict <<'PINS'
+          e61bba6c5ffe7b4230b4c705dd820a40e2dfd277e5bbc089902765bfcee97cdb  reader.py
+          3d93c2d91ff45cbdbe380e2c2305967a0832d225f43bca7a9b2acf815e56de72  plan.json
+          PINS
+            printf '%s\n' FIXED_CONTROLLER_AND_READER_INPUTS_RETAINED
+          } > "$TASK_ROOT/capture/inputs-after.stdout" 2> "$TASK_ROOT/capture/inputs-after.stderr"
+
+      - name: Print only bounded reader status after the original command
+        if: always()
+        run: |
+          set -euo pipefail
+          for record in outer-terminal.json reader.stderr; do
+            item="$TASK_ROOT/capture/$record"
+            if test -f "$item"; then
+              size=$(wc -c < "$item")
+              if test "$size" -le 65536; then
+                cat "$item"
+              else
+                printf 'READER_STATUS_OVERSIZE_RETAINED_IN_ARTIFACT %s %s\n' "$record" "$size"
+              fi
+            else
+              printf 'READER_STATUS_ABSENT %s\n' "$record"
+            fi
+          done
+
+      - name: Always save the complete original ZIP and selected reader records
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: CI87_Cold16831938678_Read1_${{ github.run_id }}_attempt${{ github.run_attempt }}_Original
+          path: ${{ env.TASK_ROOT }}/capture/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 14
+          compression-level: 0

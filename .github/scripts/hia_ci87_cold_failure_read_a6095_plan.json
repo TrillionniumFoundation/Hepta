@@ -1,0 +1,96 @@
+{
+  "schema": "hia.audit.ci87-cold-artifact-reader-plan.v1",
+  "enabled": true,
+  "controller_parent": "97750a09f9de5728e8859a57597ae56b42575571",
+  "controller_tree_scope": "Independent three-file evidence carrier only; no product workflows or product source checkout.",
+  "repository": "TrillionniumFoundation/Hepta",
+  "branch": "refs/heads/audit/hia-cold-failure-readonly-a6095",
+  "original_run_id": 49438912749,
+  "original_job_id": 152182977888,
+  "original_source_commit": "97750a09f9de5728e8859a57597ae56b42575571",
+  "original_artifact_id": 16831938678,
+  "original_artifact": {
+    "bytes": 61078582,
+    "sha256": "a563e6cea878b683b12532bc82687af70500411352c258573c6cda03e8e53f3f",
+    "uploaded_files_observation": 7002
+  },
+  "original_log": {
+    "bytes": 61241,
+    "sha256": "8c19d43096771c9571e25909b7fa35275e6d1736e2141395a6fabd972b816555",
+    "git_blob": "09bcf29aa1d72f8b4256d644c98ad27557ce6173"
+  },
+  "complete_member_names": [
+    "hia-cold.json",
+    "hia-cold.cold/request.json",
+    "hia-cold.cold/process-owner.json",
+    "hia-cold.cold/process-owner.json.request.json",
+    "hia-cold.cold/process-owner.json.stdout.log",
+    "hia-cold.cold/process-owner.json.stderr.log",
+    "hia-cold.cold/stdout.log",
+    "hia-cold.cold/stderr.log"
+  ],
+  "presence_and_size_only_names": [
+    "hia-cold.cold/qualification.json",
+    "hia-cold.cold/qualification.evidence/phase-index.json",
+    "hia-cold.cold/qualification.evidence/B0.receipt.json",
+    "hia-cold.cold/qualification.evidence/B1.receipt.json",
+    "hia-cold.cold/qualification.evidence/B2.receipt.json",
+    "hia-cold.cold/qualification.evidence/B3.receipt.json",
+    "hia-cold.cold/qualification.evidence/M1.receipt.json",
+    "hia-cold.cold/qualification.evidence/M2.receipt.json",
+    "hia-cold.cold/qualification.evidence/M3.receipt.json"
+  ],
+  "transfer": {
+    "original_artifact_zip_api_requests": 1,
+    "location_requests": 1,
+    "redirects_after_location": 0,
+    "retries": 0,
+    "job_log_endpoint_requests": 0,
+    "qualification_replayed": false,
+    "run_artifact_provenance": "Exact retained CI87 original job log; no new run or job metadata endpoint request."
+  },
+  "limits": {
+    "reader_seconds": 180,
+    "http_call_seconds": 20,
+    "workflow_outer_seconds": 210,
+    "outer_cleanup_seconds": 3,
+    "job_minutes": 10,
+    "source_controls_seconds": 30,
+    "zip_chunk_bytes": 1048576,
+    "zip_entries": 10000,
+    "declared_uncompressed_bytes": 2147483648,
+    "text_file_bytes": 2950000,
+    "unique_text_and_directory_bytes": 2950000,
+    "directory_bytes": 2097152,
+    "manifest_bytes": 65536,
+    "protocol_bytes": 4400000,
+    "selected_original_paths": 8,
+    "metadata_only_paths": 9,
+    "name_utf8_bytes": 1024,
+    "block_chars": 4096
+  },
+  "effects": {
+    "zip_extract": false,
+    "product_import": false,
+    "product_execution": false,
+    "native_execution": false,
+    "cold_replay": false,
+    "subprocess_from_reader": false,
+    "ref_write": false,
+    "qualification": false
+  },
+  "capture": {
+    "keep_complete_original_zip": true,
+    "keep_partial_transport_on_failure": true,
+    "emit_complete_central_directory": true,
+    "central_directory_fields": [
+      "name",
+      "bytes",
+      "crc32"
+    ],
+    "member_crc_coverage": "Only completely read selected members. All unselected member bodies remain unread; exact whole archive SHA is verified first.",
+    "record_missing_exact_names": true,
+    "oversized_or_budget_skipped_members_explicit": true,
+    "text_representation": "Complete original UTF-8 bytes only; generated full central inventory and presence/size observations are labelled projections. Whole-body SHA deduplication and complete bounded frames; never prefix truncation."
+  }
+}
