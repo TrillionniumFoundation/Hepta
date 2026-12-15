@@ -1,0 +1,77 @@
+{
+  "schema": "hepta.audit.named-selected-external-source-review.v1",
+  "status": "static_source_review_not_execution",
+  "external_source": "86b6350b3905692156ce584a7f29eea680316765",
+  "external_tree": "feafb87df214a896f0f031c5b931c4afd5135521",
+  "candidate_source": "1c2b362c9687ed7568eebf84f38b2e1c8e10496c",
+  "candidate_parent": "5b9134b9c512d7c273149db8d0ecb88d017ce196",
+  "inspected": [
+    {
+      "path": "tools/hia_selected_certificate.py",
+      "bytes": 10758,
+      "sha256": "f505878bc048360df01be6d07721bb6a00cdaf415d6973a439d35c055ebf467a",
+      "git_blob": "155aadb3e887e860ee65d1d693267689a4f868ee"
+    },
+    {
+      "path": "tools/hia_selected_machine_validation.py",
+      "bytes": 10852,
+      "sha256": "a7121531c5c7abedf25101848e87cef848d53af3b1204d9141c32250f9e59131",
+      "git_blob": "7ce3740d5a1716a410dba848b0066c2007cae056"
+    },
+    {
+      "path": "tools/qualify_hia_selected_formal.py",
+      "bytes": 21946,
+      "sha256": "a87bc207e2fe25482947dfd437324fe53c8b9c70ce04ec4375fd6ce1d36a71c0",
+      "git_blob": "f0cedc264b087c4e879656996c7e6366bb7757e9"
+    },
+    {
+      "path": "docs/audit/components/selected_ssa_reflection_v1/HiaSelectedSsaReflection.lean",
+      "bytes": 10082,
+      "sha256": "715dc98923b712cd4c7f4c9967532aa4212859186dd2982c168b3bf47606b6b9",
+      "git_blob": "e4fd1a4db19c3c261107a0d60c558a1b48383c0a"
+    },
+    {
+      "path": "docs/audit/components/selected_ssa_certificate_soundness_v1/HiaSsaCertificateSoundness.lean",
+      "bytes": 18366,
+      "sha256": "12a28d9e33997b38c0b5c61693645ca792c14791cb767e7b5a5eea008c32f988",
+      "git_blob": "b5fadb6c34cca2a37515c5195b3c6eea413420ac"
+    }
+  ],
+  "findings": [
+    {
+      "component": "external certificate checker",
+      "source_entry": "checkCertificate / checked_certificate_soundness",
+      "result": "The source theorem is generic over accepted certificates, not only the selected x+y instance. It checks instruction indices, append positions, named operand positions, emitted operations and return register. This review does not supply an actual kernel outcome for that source."
+    },
+    {
+      "component": "external raw exporter extension",
+      "source_entry": "extend_export / certificate_dependencies",
+      "result": "The Python helper appends four bridge obligations to the unchanged selected target/specification. It retains the old x+y negative controls, requires the first three certificate dependencies unchanged for those negatives, and permits the final fixed-specification bridge alone to inherit their expected sorryAx. The raw Core values passed here still come from the production checker; the Python projection itself is not a kernel theorem."
+    },
+    {
+      "component": "external machine wrapper",
+      "source_entry": "validate_selected_certificate_artifact",
+      "result": "This wrapper pins the original 1017-byte source, recreates the mapping, and requests the existing Safe Core validator plus a register-certificate obligation. Its explicit result states that no Lean kernel outcome has been consumed and ISA/loaded/execution authority are not established. The imported Safe Core implementation is outside this five-file review; no execution or SMT result was obtained here."
+    },
+    {
+      "component": "this candidate compiler refinement",
+      "source_entry": "compileNamed / accepted_program_total_and_refines / compile_correct",
+      "result": "The exact already kernel-checked 17300-byte module proves its own named-to-positional conversion algorithm for all accepted programs. The source interpreter uses a functional environment. The external reflection model uses a list environment and a separately supplied certificate, so source names and arithmetic alone do not identify their semantics."
+    },
+    {
+      "component": "smallest shared interface",
+      "source_entry": "raw Core / complete instruction-map / actual Program",
+      "result": "Retain identical source bytes and actual exporter outputs with complete hashes. Keep each profile's distinct terminal result. An explicit theorem connecting list-position lookup and the functional allocation map is still required before composing the generic SSA semantics. A reviewable adapter is also required for the external appended export shape and extra ssa_certificate map field; this candidate intentionally rejects that unadmitted shape."
+    }
+  ],
+  "boundaries": {
+    "external_branch_imported": false,
+    "external_qualification_transferred": false,
+    "native_machine_validation_performed": false,
+    "external_models_kernel_checked_here": false,
+    "old_selected_qualifier_changed": false,
+    "old_7_model_inventory_changed": false,
+    "workflow_triggered": false,
+    "candidate_execution_started": false
+  }
+}
