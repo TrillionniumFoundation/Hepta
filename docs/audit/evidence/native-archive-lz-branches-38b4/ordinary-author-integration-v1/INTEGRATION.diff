@@ -1,0 +1,249 @@
+--- a/MANIFEST.in
++++ b/MANIFEST.in
+@@ -3532,6 +3532,7 @@
+ include tools/hia_cold_cases_generic_plan.py
+ include tools/hia_cold_chunk_digest_memo.py
+ include tools/hia_cold_small_record_coalescing.py
++include tools/hia_cold_archive_lz_branches.py
+ include tools/hia_cold_codec_loops.py
+ include tools/hia_cold_journal_backrefs.py
+ include tools/hia_cold_qualification_base_plan.py
+--- a/examples/hia_bootstrap/cold_master_archive.hepta
++++ b/examples/hia_bootstrap/cold_master_archive.hepta
+@@ -5190,12 +5190,12 @@
+   v141:bool = compare.lt(v139,v140)
+   branch v141 b16(v121) b17(v121,v124,v127,v128,v129)
+ block b15(v130:mutbuf,v133:u64,v136:u64,v137:u64,v138:u64)
+-  v387:bool = compare.ne(v136,v137)
+-  v388:bool = compare.ne(v138,v133)
+-  v389:bool = bool.or(v387,v388)
+-  v390:u64 = const() {"value":0}
+-  v391:u64 = select(v389,v390,v133)
+-  ret(v391)
++  v343:bool = compare.ne(v136,v137)
++  v344:bool = compare.ne(v138,v133)
++  v345:bool = bool.or(v343,v344)
++  v346:u64 = const() {"value":0}
++  v347:u64 = select(v345,v346,v133)
++  ret(v347)
+ block b16(v142:mutbuf)
+   v160:u64 = const() {"value":0}
+   ret(v160)
+@@ -5211,33 +5211,33 @@
+   v169:u64 = const() {"value":3}
+   v170:u64 = int.add.wrap(v157,v169)
+   v171:u64 = const() {"value":0}
+-  v172:bool = compare.eq(v168,v171)
+-  branch v172 b18(v151) b19(v151,v154,v170,v158,v159,v162,v164,v168)
+-block b18(v173:mutbuf)
++  v172:bool = compare.eq(v164,v171)
++  branch v172 b18(v151,v154,v170,v158,v159,v168) b19(v151,v154,v170,v158,v159,v162,v164,v168)
++block b18(v173:mutbuf,v176:u64,v179:u64,v180:u64,v181:u64,v184:u64)
+   v197:u64 = const() {"value":0}
+-  ret(v197)
++  v198:bool = compare.eq(v184,v197)
++  branch v198 b20(v173) b21(v173,v176,v179,v180,v181,v184)
+ block b19(v185:mutbuf,v188:u64,v191:u64,v192:u64,v193:u64,v194:u64,v195:u64,v196:u64)
+-  v198:u64 = const() {"value":0}
+-  v199:bool = compare.eq(v195,v198)
+-  branch v199 b20(v185,v188,v191,v192,v193,v196) b21(v185,v188,v191,v192,v193,v194,v195,v196)
+-block b20(v200:mutbuf,v203:u64,v206:u64,v207:u64,v208:u64,v211:u64)
+-  v224:u64 = int.sub.wrap(v207,v206)
+-  v225:bool = compare.gt(v211,v224)
+-  v226:u64 = int.sub.wrap(v203,v208)
+-  v227:bool = compare.gt(v211,v226)
+-  v228:bool = bool.or(v225,v227)
+-  branch v228 b22(v200) b23(v200,v203,v206,v207,v208,v211)
+-block b21(v212:mutbuf,v215:u64,v218:u64,v219:u64,v220:u64,v221:u64,v222:u64,v223:u64)
+   v256:u64 = const() {"value":1}
+-  v257:bool = compare.ne(v222,v256)
++  v257:bool = compare.ne(v195,v256)
+   v258:u64 = const() {"value":8}
+-  v259:bool = compare.lt(v223,v258)
++  v259:bool = compare.lt(v196,v258)
+   v260:bool = bool.or(v257,v259)
+-  v261:u64 = int.sub.wrap(v219,v218)
++  v261:u64 = int.sub.wrap(v192,v191)
+   v262:u64 = const() {"value":2}
+   v263:bool = compare.lt(v261,v262)
+   v264:bool = bool.or(v260,v263)
+-  branch v264 b24(v212) b25(v212,v215,v218,v219,v220,v221,v223)
++  branch v264 b24(v185) b25(v185,v188,v191,v192,v193,v194,v196)
++block b20(v199:mutbuf)
++  v223:u64 = const() {"value":0}
++  ret(v223)
++block b21(v211:mutbuf,v214:u64,v217:u64,v218:u64,v219:u64,v222:u64)
++  v224:u64 = int.sub.wrap(v218,v217)
++  v225:bool = compare.gt(v222,v224)
++  v226:u64 = int.sub.wrap(v214,v219)
++  v227:bool = compare.gt(v222,v226)
++  v228:bool = bool.or(v225,v227)
++  branch v228 b22(v211) b23(v211,v214,v217,v218,v219,v222)
+ block b22(v229:mutbuf)
+   v253:u64 = const() {"value":0}
+   ret(v253)
+@@ -5249,37 +5249,24 @@
+   v289:u64 = const() {"value":0}
+   ret(v289)
+ block b25(v277:mutbuf,v280:u64,v283:u64,v284:u64,v285:u64,v286:u64,v288:u64)
+-  v290:u64 = int.sub.wrap(v284,v283)
+-  v291:u64 = const() {"value":5}
+-  v292:bool = compare.ge(v290,v291)
+-  branch v292 b26(v277,v280,v283,v284,v285,v286,v288) b27(v277,v280,v283,v284,v285,v288)
+-block b26(v293:mutbuf,v296:u64,v299:u64,v300:u64,v301:u64,v302:u64,v304:u64)
+-  v317:u64 = const() {"value":24}
+-  v318:u64 = int.shr.checked(v302,v317)
+-  v319:u64 = const() {"value":65535}
+-  v320:u64 = bit.and(v318,v319)
+-  jump b28(v293,v296,v299,v300,v301,v304,v320)
+-block b27(v305:mutbuf,v308:u64,v311:u64,v312:u64,v313:u64,v316:u64)
+-  v321:usize = int.cast(v311) {"mode":"wrap"}
+-  v322:u64 = buffer.load.u64.le(v305,v321)
+-  v323:u64 = const() {"value":65535}
+-  v324:u64 = bit.and(v322,v323)
+-  jump b28(v305,v308,v311,v312,v313,v316,v324)
+-block b28(v325:mutbuf,v328:u64,v331:u64,v332:u64,v333:u64,v336:u64,v337:u64)
+-  v338:u64 = const() {"value":2}
+-  v339:u64 = int.add.wrap(v331,v338)
+-  v340:u64 = const() {"value":0}
+-  v341:bool = compare.eq(v337,v340)
+-  v342:bool = compare.gt(v337,v333)
+-  v343:bool = bool.or(v341,v342)
+-  v344:u64 = int.sub.wrap(v328,v333)
+-  v345:bool = compare.gt(v336,v344)
+-  v346:bool = bool.or(v343,v345)
+-  branch v346 b29(v325) b30(v325,v328,v339,v332,v333,v336)
+-block b29(v347:mutbuf)
+-  v373:u64 = const() {"value":0}
+-  ret(v373)
+-block b30(v360:mutbuf,v363:u64,v366:u64,v367:u64,v368:u64,v371:u64)
+-  v374:u64 = int.add.wrap(v368,v371)
+-  jump b13(v360,v363,v366,v367,v374)
++  v290:u64 = const() {"value":24}
++  v291:u64 = int.shr.checked(v286,v290)
++  v292:u64 = const() {"value":65535}
++  v293:u64 = bit.and(v291,v292)
++  v294:u64 = const() {"value":2}
++  v295:u64 = int.add.wrap(v283,v294)
++  v296:u64 = const() {"value":0}
++  v297:bool = compare.eq(v293,v296)
++  v298:bool = compare.gt(v293,v285)
++  v299:bool = bool.or(v297,v298)
++  v300:u64 = int.sub.wrap(v280,v285)
++  v301:bool = compare.gt(v288,v300)
++  v302:bool = bool.or(v299,v301)
++  branch v302 b26(v277) b27(v277,v280,v295,v284,v285,v288)
++block b26(v303:mutbuf)
++  v329:u64 = const() {"value":0}
++  ret(v329)
++block b27(v316:mutbuf,v319:u64,v322:u64,v323:u64,v324:u64,v327:u64)
++  v330:u64 = int.add.wrap(v324,v327)
++  jump b13(v316,v319,v322,v323,v330)
+ end
+--- a/tools/generate_hia_cold_master_archive.py
++++ b/tools/generate_hia_cold_master_archive.py
+@@ -12,6 +12,7 @@
+ from tools.hia_cold_codec_loops import specialize
+ from tools.hia_cold_archive_payload import specialize_archive_payload
+ from tools.hia_cold_archive_lz_word import specialize_archive_lz_word
++from tools.hia_cold_archive_lz_branches import specialize_archive_lz_branches
+ from tools.hia_cold_journal_backrefs import HELPERS as BACKREF_HELPERS, REF_MAGIC
+ from tools.generate_hia_cold_master_common import helpers,packer,DECODER
+ ROOT=Path(__file__).resolve().parents[1]
+@@ -588,7 +589,7 @@
+ def source():
+  text=SOURCE+'\n'+DECODER+'\n'+BACKREF_HELPERS+'\n'+helpers()
+  for key,raw in [('REQUEST',b'HIAQARQ1'),('DRIVER_OK',b'HIAQOK01'),('JOURNAL',b'HIAQJL01'),('ARCHIVE',b'HIAQAR01'),('SUCCESS',b'HIAQAS01'),('BACKREF',b'HIAQAZ03'),('AZ01',b'HIAQAZ01'),('AZ02',b'HIAQAZ02')]:text=text.replace('@'+key+'@',str(int.from_bytes(raw,'little')))
+- return specialize_archive_lz_word(specialize_archive_payload(specialize(accelerate(text,bulk=True,word=True))))
++ return specialize_archive_lz_branches(specialize_archive_lz_word(specialize_archive_payload(specialize(accelerate(text,bulk=True,word=True)))))
+ 
+ def main():
+  for name,text in [('cold_master_archive',source()),('cold_master_archive_packer',packer(b'HIAQAP01'))]:
+--- /dev/null
++++ b/tools/hia_cold_archive_lz_branches.py
+@@ -0,0 +1,75 @@
++"""Private source transform for the fixed 4 MiB archive opaque LZ validator.
++
++The general decoder, journal scanner, physical reads, hash, CRC and back-reference
++checks are unchanged. The actual prior validator is admitted as a whole AST.
++Every original token rejection remains: amount==0 moves only into the literal
++branch because the match branch already rejects all amounts below eight.
++The already loaded token word contains the two distance bytes at bits24..39,
++including a five-byte encoded tail; both reads in the original implementation
++are inside the fixed 4 MiB workspace. No new input read or output write occurs.
++This is a source transformation, not a native or whole-cold qualification.
++"""
++import ast
++import copy
++
++BASELINE_VALIDATOR = "\ndef archive_unpack_chunk(w:mutbuf, encoded:u64) -> u64:\n    if encoded < 33 or encoded > 65536:\n        return 0\n    magic = word_load(w, 800000)\n    if magic != 3544432143323187528 and magic != 3616489737361115464:\n        return 0\n    size = word_load(w, 800008)\n    payload = word_load(w, 800016)\n    mode = word_load(w, 800024)\n    if size == 0 or size > 65504 or payload != encoded - 32 or mode > 2:\n        return 0\n    if get(w, 2056) < size:\n        return unpack_chunk(w, encoded)\n    if mode < 2:\n        return archive_validate_chunk_rle(w, encoded)\n    if magic != 3616489737361115464:\n        return 0\n    pos = 800032\n    end = 800000 + encoded\n    out = 0\n    while pos < end:\n        if end - pos < 3:\n            return 0\n        token_word = word_load(w, pos)\n        token = token_word & 255\n        amount = (token_word >> 8) & 65535\n        pos = pos + 3\n        if amount == 0:\n            return 0\n        if token == 0:\n            if amount > end - pos or amount > size - out:\n                return 0\n            pos = pos + amount\n            out = out + amount\n        else:\n            if token != 1 or amount < 8 or end - pos < 2:\n                return 0\n            if end - pos >= 5:\n                distance = (token_word >> 24) & 65535\n            else:\n                distance = word_load(w, pos) & 65535\n            pos = pos + 2\n            if distance == 0 or distance > out or amount > size - out:\n                return 0\n            out = out + amount\n    if pos != end or out != size:\n        return 0\n    return size\n"
++ZERO_AMOUNT = "if amount == 0:\n    return 0"
++GUARDED_DISTANCE = "if end - pos >= 5:\n    distance = (token_word >> 24) & 65535\nelse:\n    distance = word_load(w, pos) & 65535"
++REUSED_DISTANCE = "distance = (token_word >> 24) & 65535"
++
++def _dump(node):
++    return ast.dump(node, include_attributes=False)
++
++def _replace_once(statements, before, after):
++    expected = [_dump(node) for node in before]
++    positions = [i for i in range(len(statements) - len(before) + 1)
++                 if [_dump(node) for node in statements[i:i+len(before)]] == expected]
++    if len(positions) != 1:
++        raise ValueError("archive LZ branch statement changed")
++    at = positions[0]
++    statements[at:at+len(before)] = copy.deepcopy(after)
++
++def _optimized_validator():
++    node = ast.parse(BASELINE_VALIDATOR).body[0]
++    loops = [item for item in node.body if isinstance(item, ast.While)]
++    if len(loops) != 1:
++        raise ValueError("one exact original token loop required")
++    loop = loops[0]
++    choices = [item for item in loop.body if isinstance(item, ast.If)
++               and _dump(item.test) == _dump(ast.parse("token == 0", mode="eval").body)]
++    if len(choices) != 1:
++        raise ValueError("one exact original token choice required")
++    choice = choices[0]
++    _replace_once(loop.body, ast.parse(ZERO_AMOUNT).body, [])
++    choice.body[:0] = ast.parse(ZERO_AMOUNT).body
++    _replace_once(choice.orelse, ast.parse(GUARDED_DISTANCE).body,
++                  ast.parse(REUSED_DISTANCE).body)
++    return ast.fix_missing_locations(node)
++
++def specialize_archive_lz_branches(source):
++    tree = ast.parse(source)
++    definitions = {}
++    for node in tree.body:
++        if not isinstance(node, ast.FunctionDef) or node.name in definitions:
++            raise ValueError("archive branch transform requires unique functions")
++        definitions[node.name] = node
++    if not tree.body or tree.body[0].name != "advance":
++        raise ValueError("archive branch transform requires original entry")
++    guard = ast.parse("if length(o) != 128 or length(w) != 4194304:\n    return 0").body[0]
++    if not tree.body[0].body or _dump(tree.body[0].body[0]) != _dump(guard):
++        raise ValueError("archive branch transform requires original 4 MiB guard")
++    current = definitions.get("archive_unpack_chunk")
++    expected = ast.parse(BASELINE_VALIDATOR).body[0]
++    if current is None or _dump(current) != _dump(expected):
++        raise ValueError("complete original opaque validator changed")
++    tree.body[tree.body.index(current)] = _optimized_validator()
++    return ast.unparse(ast.fix_missing_locations(tree)) + "\n"
++
++def restore_archive_lz_branches(source):
++    tree = ast.parse(source)
++    found = [node for node in tree.body if isinstance(node, ast.FunctionDef)
++             and node.name == "archive_unpack_chunk"]
++    if len(found) != 1 or _dump(found[0]) != _dump(_optimized_validator()):
++        raise ValueError("complete selected validator changed")
++    tree.body[tree.body.index(found[0])] = ast.parse(BASELINE_VALIDATOR).body[0]
++    return ast.unparse(ast.fix_missing_locations(tree)) + "\n"
+--- a/tools/hia_selfhost_contract.py
++++ b/tools/hia_selfhost_contract.py
+@@ -1594,6 +1594,7 @@
+     'tools/hia_cold_driver_frame.py',
+     'tools/hia_cold_chunk_digest_memo.py',
+     'tools/hia_cold_small_record_coalescing.py',
++    'tools/hia_cold_archive_lz_branches.py',
+     'tools/hia_cold_guarded_read.py',
+     'tools/hia_cold_guarded_write.py',
+     'tools/hia_component_reader_source.py',
