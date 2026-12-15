@@ -1,0 +1,26 @@
+{
+  "failure_headers": [
+    {
+      "bytes": 1910,
+      "end": 12239,
+      "git_blob": "273406fe2abf267fd9c9be49d3947e0a76e6a424",
+      "kind": "ERROR",
+      "sha256": "136d0fc6388cea4eb970475a67b98a1d72aa16ced215dcbc2cb69b2f3e8808e8",
+      "start": 10329,
+      "test": "test_other_actor_logic_and_all_original_decoder_tests_stay_equal (tests.test_hia_cold_codec_loops.ColdCodecLoopScopeTests.test_other_actor_logic_and_all_original_decoder_tests_stay_equal)",
+      "text": "ERROR: test_other_actor_logic_and_all_original_decoder_tests_stay_equal (tests.test_hia_cold_codec_loops.ColdCodecLoopScopeTests.test_other_actor_logic_and_all_original_decoder_tests_stay_equal)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/runner/work/Hepta/Hepta/product/tests/test_hia_cold_codec_loops.py\", line 76, in test_other_actor_logic_and_all_original_decoder_tests_stay_equal\n    before = functions(original(author, lambda: codec_stage(author, function)))\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Hepta/Hepta/product/tests/test_hia_cold_codec_loops.py\", line 19, in original\n    return function()\n           ^^^^^^^^^^\n  File \"/home/runner/work/Hepta/Hepta/product/tests/test_hia_cold_codec_loops.py\", line 76, in <lambda>\n    before = functions(original(author, lambda: codec_stage(author, function)))\n                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Hepta/Hepta/product/tests/test_hia_cold_codec_loops.py\", line 35, in codec_stage\n    return function()\n           ^^^^^^^^^^\n  File \"/home/runner/work/Hepta/Hepta/product/tools/generate_hia_cold_master_archive.py\", line 592, in source\n    return specialize_archive_lz_branches(specialize_archive_lz_word(specialize_archive_payload(specialize(accelerate(text,bulk=True,word=True)))))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/Hepta/Hepta/product/tools/hia_cold_archive_lz_branches.py\", line 64, in specialize_archive_lz_branches\n    raise ValueError(\"complete original opaque validator changed\")\nValueError: complete original opaque validator changed\n\n----------------------------------------------------------------------\n"
+    }
+  ],
+  "original_gate_reexecuted": false,
+  "ran_records": [
+    52
+  ],
+  "stderr": {
+    "bytes": 12282,
+    "git_blob": "beb9da118722eb582c20835521a743b2e6a52927",
+    "sha256": "46a20f383e50478dcfb943237ab427ad24f94c7fcad0cbad69f1f50781fda7d8"
+  },
+  "terminal_lines": [
+    "FAILED (errors=1)"
+  ]
+}
