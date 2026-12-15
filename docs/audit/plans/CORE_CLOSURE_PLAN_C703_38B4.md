@@ -2,30 +2,29 @@
 
 保留明确入口、来源依赖和退出条件。当前状态以本节和机器进度记录为准；各 CORE 项的历史记录不转移为新源码的资格。已有通过的门仅在来源改变或具体未决风险要求时重做。
 
-观察：2026-12-14 18:09:22 EST / 2026-12-14 23:09:22 UTC。主线重新回读仍为 Hepta 167e21a8、Runtime afa46b43。下列各项绑定自己的来源，尚未构成统一整套产品资格。
+观察：2026-12-14 19:21:51 EST / 2026-12-15 00:21:51 UTC。主线重新回读为 Hepta 167e21a8、Runtime 70ff5927。下列结果各自绑定明确源码；完整产品资格仍 OPEN。
 
-| 工作 | 已取得的实际结果 | 当前阻塞或下一门 |
+| 工作 | 当前实际结果 | 未闭合的门 |
 | --- | --- | --- |
-| NDU 正常 prepare | 原 11 调用全部返回零，实际 23 份变化冻结为 25f28a4e；原外层遗漏两份开发输出的 FAIL 保留 | 25f 后继 construct 在 s6 真实失败，不能进入 cold/post |
-| NDU 配方修复 | 06036791 的 8 项原 source-length 控制在独立 Actions 完整通过、零 skip，原 180+3+3 预算不变；11,227 文件及 1,913 项 native authority 前后相同 | 只关闭源码控制门。原同盘迁移在不可读进程检查处失败，零文件移动；六份原 preseed 输入已完整保全，正在核独立 Actions 观察器，随后执行原正常生成和构建 |
-| Extended 同源 cold | eae66990 在原 180+3 秒、两 worker 条件下通过 11/11，实际 99.463 秒；B1=B2=B3，均为 650,214 字节；全 11,219 来源前后相同 | 属于 eae 原来源；外部 fixture 后继和其他候选不继承该 whole-tree cold |
-| Extended 原生 schema | 同一 B3 生成三份机器映像，保持原 128/1536/8192 限额；152 个实际原生案例的返回及三缓冲区完整 hash 匹配保留 VM 记录 | 原 2 PASS / 1 FAIL 门保留，后继仅修明确 profile 的 fixture；尚无全输入、整套 Worker 或完整 ISA 等价证明 |
-| ordinary 完整来源门 | v15 81124ed4 的 21 个反射控制和后继完整 26 项均实际通过。26 项用时 871.311 秒、零 skip；原 900+3 owner、两项 check、七项终态谓词及全源/Git 物理检查均通过 | 原 1b0f2 的 H 回执仍 UNKNOWN；独立同一 invocation 日志确认 ENOSPC、约 850.474 秒 exit 1，原单项 ERROR 的完整异常仍缺失。不能把原失败改成成功 |
-| ordinary 整入口 | 实际 26 项结果已经绑定原 1,830+3 秒入口；六个 helper、十五项终态谓词和五份供应输入保留 | 首次绑定入口在运行 owner 前拒绝：模板的 1fa producer 与冻结原 manifest 的 b456 producer 不一致。已核同原报告的 2,209 份捕获输入并纠正固定绑定，后继 1b5b8 实际运行中，尚无终态 |
-| Runtime Typed 错误修复 | 35a9 使用私有错误类型保留 Typed 范围拒绝与 catalog 优先级；70d 仅修三处旧测试常量断言，绑定实际 C703 catalog。旧 6998/35a9 失败均保留 | 修复不授予 Typed machine-proof 或执行权限 |
-| Runtime 实际集成 | 当前 70d 的 common 与 audited 两条 native workflow 均 PASS，分别通过 15 与 117 项实际 MCP/SSH/原生生命周期检查；各自还通过 11 cold、1,242 language、108 源码及两组三项 Typed 控制 | 对应 Hepta 208aaa49 / dafd797f；不是 060/eae/v15 统一来源的资格。Ubuntu 的 ARM 目标生产与证明也不等于手机或 Mac 真机执行 |
-| Runtime 完整 CI | 当前提交本身完整通过：all-features 2,841 PASS / 46 skip；no-default 2,796 PASS / 34 skip；两种编译、Clippy、release 及实际二进制恢复/ZIP/背压门全部 PASS。四 helper 模式 154/144/154/144 通过，共 596 次模式内执行 | 合并预览树与当前提交相同，但其原独立 CI 尚在第二套完整测试中，仍待终态。596 不是独立测试数量；REA 更大范围 229 项仍 OPEN；生产未激活 |
-| Android 有限真机范围 | 原 11 程序、868 调用、22 份完整文本及 22 次实际 r-xp 映射结果保持原来源资格 | 全 ABI、JNI/App、手机编译宿主、GPU/NPU、Windows/iOS 和完整同源发布仍未闭合 |
+| 正常 prepare | 060 的原 11 调用全部成功，外层 102.115 秒；两个实际 recipe/contract 差量冻结为 1242cc64，完整 11,227 来源已核 | 先前 25f 配方节点数失败保留 |
+| 原生 construct/export | 1242 的两个公共入口均返回零，外层 140.103 秒，全源前后不变，原预算不变 | 继续消费同次产物进入 cold/post；该来源尚无整链资格。首次目录错误及后续证据运输失败分别保留 |
+| 统一源码生成 | 28ec 的 144＋20 原作者、配套校验及 11 次 native prepare 全部成功，528.443 秒；20 个真实差量冻结为 0879dd8c，11,228 文件/703,810,472 字节，根侧整树重算一致 | 合入来源登记修复，处理 discovery、来源历史、audit manifest 和 Extended 变体登记，再验收精确新来源 |
+| 来源登记修复 | 十模块自己的执行帧已补原允许输入登记；原 35 项标量＋7 项身份测试 PASS。后继 6bb 仅修 ARM profile/CLI 夹具，15 项 ARM PASS，全部零 skip | 没有扩大输入域或改 verifier；当前结果尚未转移至统一源码 |
+| C703 discovery | 94cb 仅修测试，冻结原 C703 完整参考方法，保留六 section 及不完整扩展对拒绝 | 原六方法门已启动，尚无结果；production service 未改 |
+| Extended 资格 | eae 原 cold 11/11 PASS；同一 B3 三份 schema 映像的 152 个原生案例匹配保留 VM；原件 59/59 分片公开 | 属于 eae 的有限资格；不推广至统一来源、全部输入或完整 Worker |
+| ordinary 整入口 | v15 完整 26 项来源门 PASS，871.311 秒，原 900+3 及全来源检查保留 | 原 1,830+3 整入口真实超时，外层 1,832.984 秒、return -9，清理成功；未提高预算或替换结果 |
+| 安装独立性 | 旧 373 成员包仅覆盖 1,889 来源中的 17 个，缺失 1,872 源码及独立 B3/cold/authority。新增 installed-native-inputs-v1 已通过八项实际 exporter/隔离控制和完整输入准入 | 完整旧包与源码已完成运输封装；真正隔离安装和安装后重建仍待执行。宿主运输实现为 Python，不能称全部工具链原生 HIA |
+| Runtime 合并 | PR #470 已合并为 70ff5927；此前 70d 与合并预览均完成原完整 CI。每套 all-features 2,841 PASS/46 skip，no-default 2,796 PASS/34 skip；两 native、四 helper 模式均 PASS | 合并后 audited native 冷构建在原 180 秒门超时，主线不能记为全绿；完整 Rust 原测试仍在运行 |
+| Runtime 停点 | 原 B1/B2/B3 已生成，均 673,413 字节且 hash 相同；35 相位完成归档，keyword-modified 已返回零但未汇总；显式 traps 两侧缺终态 | outer generations=[] 表示未汇总；child 已禁 core dump，根因尚未确定。后续 Typed 为 SKIP、集成为 HOLD |
+| Android 真机 | 原来源 11 程序/868 调用、22 份文本与 22 次 r-xp 映射结果保留 | 全 ABI、JNI/App、手机编译宿主、GPU/NPU、Windows/iOS 和同源发布仍 OPEN |
 
-当前机器进度见 [PROGRESS.json](../evidence/root-composition-review-20261214-38b4-v11/PROGRESS.json)，原始记录见 [证据索引](../evidence/root-composition-review-20261214-38b4-v11/README.md)。[上一完整快照](https://github.com/TrillionniumFoundation/Hepta/commit/6533be79f9e2cfd5ea18d270a0d6cb7f09ac877e)保留此前结果。当前候选：[NDU 06036791](https://github.com/TrillionniumFoundation/Hepta/commit/06036791342031bb2bc0b408b6a64eb19ef942b9)、[Extended eae66990](https://github.com/TrillionniumFoundation/Hepta/commit/eae6699064633be4f39da395cc762d0239600a5e)、[ordinary v15](https://github.com/TrillionniumFoundation/Hepta/commit/81124ed4a8fd45ffe5a7b20c38617cb8d802e707)、[Runtime 70d80af9](https://github.com/TrillionniumFoundation/hepta-runtime/commit/70d80af96e214f80b422fd0421c141b4382997b6)，[Runtime PR #470](https://github.com/TrillionniumFoundation/hepta-runtime/pull/470)。
+当前记录见 [PROGRESS.json](../evidence/root-composition-review-20261214-38b4-v12/PROGRESS.json) 及 [原件索引](../evidence/root-composition-review-20261214-38b4-v12/README.md)。[上一快照](https://github.com/TrillionniumFoundation/Hepta/commit/281d782a6e05ea80d2b52e836f810bf388188040)保留原失败与观察。源码：[1242](https://github.com/TrillionniumFoundation/Hepta/commit/1242cc64b2d2d9eb09380e267b39c314dc0f2738)、[0879](https://github.com/TrillionniumFoundation/Hepta/commit/0879dd8ca97961d7150bc66fa14f1d60f1e4abfc)、[6bb](https://github.com/TrillionniumFoundation/Hepta/commit/6bb0fe1e1b910047e6884d25d789fd9b7ebd74de)、[安装输入实现](https://github.com/TrillionniumFoundation/Hepta/commit/19a43dda4fa6fed059ac2b0487a501060a4be2f1)、[已合并 Runtime PR](https://github.com/TrillionniumFoundation/hepta-runtime/pull/470)。
 
-本地执行环境返回 502；当前结果来自持续可用的远端 Git、CI 和独立原作业。会话内状态已从公开提交恢复，没有重复原作业。容量回收仅处理已经完整保留副本的自身重复产物或确认无依赖的旧工作负载。没有建立每小时续研任务，没有把排队、部分通过、计划或缺失终态记成成功。
+本地执行环境离线，工作通过实际可用的 Git、Actions 和远端作业继续。FAIL、UNKNOWN、SKIP 保留；未建每小时任务，未以运输或局部测试代替产品资格，未宣称已连续运行 40 小时。
 
 ## CORE-01 · A · 完成 ordinary native prepare 的真实整入口
 
-v15 来源 81124ed4 已完成全 11,027 文件物化、21 项反射控制和完整 26 项源码控制。后继 26 项为 871.311 秒、零 skip，原 900+3 owner、两个 check、七项谓词及全源/Git 前后检查都通过。原 1b0f2 的缺失 H 回执仍为 UNKNOWN，独立 journal 的 ENOSPC/exit 1 与无法恢复的单项异常分别记录；502.820 秒的单方法诊断 PASS 也没有替代完整门。
-
-原 1,830+3 普通入口已绑定真实 26 项结果，但首次入口在 owner 启动前发现旧模板的 producer 身份与冻结 manifest 不一致而拒绝。已核同真实 b456 原报告及全部 2,209 份 source_inputs，后继 1b5b8 已越过全部前置并按原预算实际运行；十五项终态谓词、六个 helper、供应输入、原预算及所有先前失败保留。只有实际整入口通过才关闭 CORE-01。
+v15 81124ed4 的 21 项反射和完整 26 项来源门均 PASS；26 项 871.311 秒、零 skip，原 900+3 预算、两项 check、七项谓词及全源物理检查通过。实际 1b5b8 普通入口已取得失败终态：原 1,830+3 秒内未完成，外层 1,832.984 秒、return -9，清理完整/ECHILD，源码、五份供应输入及 13 项资产保持原样。此前 producer 绑定 preflight 失败、原 1b0f2 UNKNOWN/ENOSPC 与缺失异常原样保留。CORE-01 仍 OPEN；不得用增大时间窗或单项结果代替该入口。
 
 v13/v14 微样本没有改善，v15 约 4.4% 的微样本变化不构成普通入口或 HIA 程序端到端加速结论。
 
@@ -43,9 +42,9 @@ v13/v14 微样本没有改善，v15 约 4.4% 的微样本变化不构成普通�
 
 ## CORE-02 · A · 取得最终同源 native-only cold 与 post-bootstrap 整链
 
-25f28a4e 的原 construct 实际失败：s0–s5 成功，s6 descriptorcomposeimage 返回 2，两个阶段配方节点数比正常产物少四。显式 source-length 修复已冻结为 06036791，新增 8 控制尚未执行。原正常 prepare 的 11 次调用结果、外层输出记账 FAIL 和实际 23 份变化都保留。
+060 的八项来源控制通过后，原 11 次正常 prepare 实际成功，两个真实 recipe/contract 差量冻结为 1242cc64。其实际 construct/export 均成功，外层 140.103 秒；当前继续消费同次产物进入原 cold/post，尚无该来源完整整链资格。统一来源 28ec 另完成 144＋20 个原作者和 11 次 native prepare，20 个真实差量已冻结为 0879dd8c；后继仍需自己的资格。
 
-Extended eae66990 已完成原 180+3 秒、两 worker 冷构建，11/11 通过，B1=B2=B3 为 650,214 字节；同一 B3 构建三份 schema 映像。外部 fixture 修正限定 profile 后，152 个原生案例与保留 VM 的返回和三缓冲区 hash 匹配。此为有限同源/schema 资格，完整 core、Worker 和安装链尚待实际验收。
+Extended eae66990 保留原 180+3 秒两 worker cold 11/11 PASS 及同一 B3 的三份 schema/152 个实际原生案例结果。该组件资格不能覆盖统一源码、完整安装或 Worker。
 
 **入口/证据：** [docs/HIA_NATIVE_SELFHOST_METADATA.json](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/docs/HIA_NATIVE_SELFHOST_METADATA.json) — /required_replay; /native_cold_qualification; /native_source_bootstrap; /native_delivery_status/final_native_only_cold_install_rebuild_and_interface_gates_required；[tools/hia_native_encoder_profile.py](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/tools/hia_native_encoder_profile.py) — --current-contract（只证明当前contract，不代表cold）；[examples/hia_bootstrap/cold_source_bootstrap_entry.hepta](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/examples/hia_bootstrap/cold_source_bootstrap_entry.hepta) — hia-source-bootstrap。
 
@@ -55,13 +54,15 @@ Extended eae66990 已完成原 180+3 秒、两 worker 冷构建，11/11 通过�
 
 **退出条件：**
 
-- 所选来源全部 cold input 实际 bytes 与契约匹配（c703为1884，9ed enum域为1887，当前81635统一域为1888）；同来源B1==B2==B3，M1!=M2、M2==M3、M3!=B3。
+- 所选来源全部 cold input 实际 bytes 与契约匹配（c703为1884，9ed enum域为1887，81635旧统一域为1889，当前1242/0879域为1913）；同来源B1==B2==B3，M1!=M2、M2==M3、M3!=B3。
 - 原180秒+3秒cleanup；19 families两编译器、B0前独立reference、无继承target镜像、无ancestor身份、lossless archive及owner清理全部原门满足。
 - post-bootstrap收据绑定本次cold、当前来源与qualification/base/B3.flat，不借ce6、7e或其他head资格。
 
 ## CORE-03 · A · ordinary install → 已安装自身重建 → 完整包回读
 
-HIASET01 collection owner/install/finalizer、hia-release-build、ordinary native wheel构建与安装资格器均已有实现；组件pack/install通过不能代替普通入口。
+**本轮独立安装审计：** 对旧 81635e24 的实际包、1,889 文件完整 source manifest、B3、cold 和安装重建调用逐项回读发现，373 个包成员只提供了 17 个完整源码文件，缺少 1,872 个；旧重建仍从安装目录外取得源码和控制输入。已有 native release-build 并不能据此推出安装后独立重建。新增 opt-in `installed-native-inputs-v1` 用原 HIA exporter 复制并核完整来源，用实际 release-set 安装，并规划在只暴露已安装内容的新 mount/PID/network namespace 内调用 release-build。八项实际小型控制已通过，包括原输入路径在执行 barrier 放行前实测 ENOENT；完整输入准入通过，完整隔离安装/重建尚未执行。宿主运输与观察代码仍为 Python。384 成员、512 MiB Worker 包和原 1,800 秒内部/1,830+3 秒外部门保持不变。该实现针对明确旧 1,889 来源，尚未取得当前 1,913 来源或统一候选的资格。
+
+当前退出条件仍包含原默认 ordinary 分发入口；新增 opt-in 独立安装 profile 的通过也不能自动关闭默认入口和当前同源交付。
 
 **入口/证据：** [tools/qualify_hia_native_default_distribution.py](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/tools/qualify_hia_native_default_distribution.py) — --source ABS --output NEW --build-default --reuse-cold-for-false；[.github/workflows/hia-native-default-install.yml](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/.github/workflows/hia-native-default-install.yml) — omitted 与 explicit-false 两次 public default调用、每次7个原CLI case；[docs/HIA_NATIVE_RELEASE_OWNER.md](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/docs/HIA_NATIVE_RELEASE_OWNER.md) — hia-release-owner / installed hia-release-build；[docs/HIA_NATIVE_RELEASE_COLLECTION.md](https://github.com/TrillionniumFoundation/Hepta/blob/c70309069c56a222cd08d1cea93c6a50d159deb7/docs/HIA_NATIVE_RELEASE_COLLECTION.md) — whole-source release；ordinary/install/rebuild原1800秒。
 
