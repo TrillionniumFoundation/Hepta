@@ -2,11 +2,11 @@ name: Exact authority-entry native construct and export
 on:
   push:
     branches:
-      - audit/hia-authority-entry-construct-export-actions-38b4-v1
+      - audit/hia-final-common-construct-export-actions-38b4-v1
 permissions:
   contents: read
 concurrency:
-  group: hia-authority-entry-construct-export-actions-38b4-v1
+  group: hia-final-common-construct-export-actions-38b4-v1
   cancel-in-progress: false
 jobs:
   native-construction-and-export:
@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: TrillionniumFoundation/Hepta
-          ref: da664843dc2673e731a3d3cc0086ca8d3741c4e8
+          ref: UNBOUND_FINAL_PRODUCT_COMMIT
           path: product
           persist-credentials: false
           fetch-depth: 1
