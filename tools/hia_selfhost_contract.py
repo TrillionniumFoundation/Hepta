@@ -1018,6 +1018,8 @@ SOURCE_FILES = (
     "docs/HIA_CURRENT_COMPOSITION_ORDINARY_V1.json",
     "tests/test_hia_current_composition_ordinary_profile.py",
     "tools/hia_current_composition_ordinary_profile.py",
+    "tools/hia_current_composition_ordinary_binding.py",
+    "tools/hia_current_composition_ordinary_views.py",
     # BEGIN HIA_NATIVE_AUDIT_DEVELOPMENT_SUPPORT_44DE
     '.github/workflows/hia-native-mainline-audit-controls.yml',
     '.github/workflows/hia-proof-consumer-source.yml',

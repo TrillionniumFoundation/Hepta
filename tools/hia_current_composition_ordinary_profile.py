@@ -1,10 +1,8 @@
-"""Closed, explicitly unbound entry for the current 1913 ordinary domain.
+"""Closed current1913 entry with complete fixed-data adapter dispatch.
 
-This first interface registers the two public request paths and their complete
-obligations. It intentionally cannot execute a product. A later reviewed source
-must supply the complete source relations, actual five-buffer supplier, fresh
-physical component record and selected ordinary adapters. Old 1888/1889 callers
-continue through their original entry and are not accepted as a fallback here.
+The registry remains UNBOUND until actual supplier records are frozen. Neither
+the declaration nor a caller can create data pins or select Python code. Old
+1888/1889 callers keep their original entries and full acceptance domains.
 """
 from __future__ import annotations
 
@@ -63,18 +61,19 @@ def _invalid_constant(value):
 
 
 def declaration(raw):
-    """Admit only the complete fixed UNBOUND declaration, never an input receipt."""
+    """Admit a complete source-fixed declaration, never a caller's receipt."""
     require(type(raw) is bytes and pin(raw) == DOCUMENT_PIN
             and raw == DECLARATION_BYTES, "complete registered declaration differs")
     value = json.loads(raw, object_pairs_hook=_unique, parse_constant=_invalid_constant)
     require((json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n").encode() == raw,
             "canonical complete declaration required")
-    require(value["state"] == "UNBOUND" and value["source_profile"] == SOURCE_PROFILE
+    require(value["state"] in ("UNBOUND", "BOUND") and value["source_profile"] == SOURCE_PROFILE
             and value["input_profile"] == INPUT_PROFILE
             and set(value["bindings"]) == set(MISSING_BINDINGS)
-            and all(item is None for item in value["bindings"].values())
+            and (value["state"] != "UNBOUND"
+                 or all(item is None for item in value["bindings"].values()))
             and value["qualification"] == {
-                "interface_only": True, "native_execution_authorized": False,
+                "interface_only": value["state"] == "UNBOUND", "native_execution_authorized": False,
                 "cold_qualified": False, "component_qualified": False,
                 "ordinary_qualified": False, "whole_delivery_qualified": False},
             "an interface declaration cannot grant execution qualification")
@@ -151,13 +150,40 @@ def _refuse_unbound(root, operation):
             failure.add_note("postflight registered source verification failed: " + repr(error))
 
 
+def _request(root, operation, *, write=False, args=None):
+    from tools import hia_current_composition_ordinary_binding as binding
+    if binding.REGISTRY[SOURCE_PROFILE] is None:
+        return _refuse_unbound(root, operation)
+    value, captured = _capture_declaration(root)
+    failure = None
+    try:
+        selected = binding.registry(SOURCE_PROFILE)
+        expected = {"source_relation": binding.pin(binding.canonical(selected["relations"])),
+            "supplier": binding.pin(binding.canonical(selected["supplier"])),
+            "physical_component": selected["physical"]["current_record"],
+            "ordinary_adapter": binding.pin(binding.canonical(selected["adapters"]))}
+        require(value["state"] == "BOUND" and value["bindings"] == expected,
+                "fixed declaration and complete registry differ")
+        return binding.dispatch(root, operation, profile=SOURCE_PROFILE, write=write, args=args)
+    except BaseException as error:
+        failure = error
+        raise
+    finally:
+        try:
+            _verify(captured)
+        except BaseException as error:
+            if failure is None:
+                raise
+            failure.add_note("postflight registered source verification failed: " + repr(error))
+
+
 def prepare(root=ROOT, *, write=False, profile=SOURCE_PROFILE):
     require(type(profile) is str and profile == SOURCE_PROFILE, "unknown source profile")
     require(type(write) is bool, "write must be a bool")
-    return _refuse_unbound(root, "ordinary")
+    return _request(root, "ordinary", write=write)
 
 
 def component(args):
     profile = getattr(args, "native_input_profile", None)
     require(type(profile) is str and profile == INPUT_PROFILE, "unknown native input profile")
-    return _refuse_unbound(ROOT, "component")
+    return _request(ROOT, "component", args=args)

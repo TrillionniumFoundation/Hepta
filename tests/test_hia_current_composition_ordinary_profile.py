@@ -199,5 +199,368 @@ class CurrentCompositionOrdinaryProfileSourceTests(unittest.TestCase):
         self.assertEqual(set(current.SOURCES), {current.SELF, current.DOCUMENT})
 
 
+class CurrentCompositionOrdinaryBindingSourceTests(unittest.TestCase):
+    """Finite source/data controls; no supplier or native qualification."""
+    @staticmethod
+    def modules():
+        from tools import hia_current_composition_ordinary_binding as binding
+        from tools import hia_current_composition_ordinary_views as views
+        return binding, views
+
+    def test_fixed_registry_cannot_be_replaced_in_loaded_namespace(self):
+        from types import MappingProxyType
+        binding, _ = self.modules()
+        with self.assertRaisesRegex(binding.BindingRefused, "UNBOUND"):
+            binding.registry(binding.SOURCE_PROFILE)
+        value = MappingProxyType({binding.SOURCE_PROFILE: (b"{}", binding.pin(b"{}"))})
+        with patch.object(binding, "REGISTRY", value):
+            with self.assertRaisesRegex(binding.BindingRefused, "executing source"):
+                binding.registry(binding.SOURCE_PROFILE)
+        self.assertIsNone(binding.REGISTRY[binding.SOURCE_PROFILE])
+
+    def test_complete_relations_replay_and_reject_other_preimages(self):
+        import base64
+        binding, _ = self.modules()
+        before, after = b"first\nsecond\nlast\n", b"first\nSECOND!\nlast\n"
+        relation = {"before": binding.pin(before), "after": binding.pin(after),
+            "before_base64": base64.b64encode(before).decode(),
+            "edits": [{"offset": 6, "old_base64": base64.b64encode(b"second").decode(),
+                       "new_base64": base64.b64encode(b"SECOND!").decode()}]}
+        self.assertEqual(binding.replay_relation(before, relation), after)
+        with self.assertRaises(binding.BindingRefused):
+            binding.replay_relation(before + b"x", relation)
+        changed = json.loads(json.dumps(relation))
+        changed["edits"][0]["offset"] = 7
+        with self.assertRaises(binding.BindingRefused):
+            binding.replay_relation(before, changed)
+        changed = json.loads(json.dumps(relation))
+        changed["edits"].append(dict(changed["edits"][0]))
+        with self.assertRaises(binding.BindingRefused):
+            binding.replay_relation(before, changed)
+
+    def test_duplicate_json_nonfinite_and_boolean_byte_sizes_refuse(self):
+        binding, _ = self.modules()
+        for raw in (b'{"a":1,"a":1}', b'{"a":NaN}', b'{"a":Infinity}'):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                binding.document(raw)
+        for size in (True, False, -1, 1 << 31):
+            with self.subTest(size=size), self.assertRaises(binding.BindingRefused):
+                binding.checked_pin({"bytes": size, "sha256": "0" * 64})
+        self.assertEqual(binding.checked_pin(binding.pin(b"")), binding.pin(b""))
+
+    def test_capture_checks_same_bytes_inode_replacement_and_links(self):
+        binding, _ = self.modules()
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            source = root / "source"
+            source.write_bytes(b"complete source")
+            capture = binding.Capture(root, {"source": binding.pin(source.read_bytes())}, {})
+            self.assertEqual(capture.read("source"), b"complete source")
+            moved = root / "held"
+            source.rename(moved)
+            source.write_bytes(b"complete source")
+            with self.assertRaisesRegex(binding.BindingRefused, "physical input changed"):
+                capture.read("source")
+            source.unlink()
+            source.symlink_to("held")
+            with self.assertRaises(OSError):
+                binding.Capture._read(source, binding.pin(b"complete source"))
+            source.unlink()
+            os.link(moved, source)
+            with self.assertRaisesRegex(binding.BindingRefused, "identity"):
+                binding.Capture._read(source, binding.pin(b"complete source"))
+
+    def test_named_comparison_never_replaces_physical_callback(self):
+        import base64
+        binding, views = self.modules()
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            (root / "item").write_bytes(b"current")
+            expected = binding.pin(b"current")
+            capture = binding.Capture(root, {"item": expected}, {})
+            owner = object.__new__(binding.Session)
+            owner.capture = capture
+            owner.binding = {"source": {"native_files": {}, "host_inputs": {"item": expected}},
+                "relations": {"item": {"before": binding.pin(b"before"), "after": expected,
+                    "before_base64": base64.b64encode(b"before").decode(),
+                    "edits": [{"offset": 0, "old_base64": base64.b64encode(b"before").decode(),
+                               "new_base64": base64.b64encode(b"current").decode()}]}}}
+            named = views._NamedComparison(owner, capture.read)
+            self.assertEqual(named.read("item"), b"before")
+            self.assertEqual(capture.read("item"), b"current")
+            self.assertEqual(capture.rows[root / "item"][0], b"current")
+            named.verify()
+            false_read = views._NamedComparison(owner, lambda name: b"before")
+            with self.assertRaisesRegex(binding.BindingRefused, "physical bytes"):
+                false_read.read("item")
+
+    def test_private_complete_classes_preserve_super_defaults_and_original_namespace(self):
+        from types import ModuleType
+        binding, views = self.modules()
+        raw = (b"OFFSET = 1\n"
+               b"def call(value=3, *, extra=2):\n    return Child().run(value) + extra\n"
+               b"class Base:\n    def run(self, value):\n        return value + OFFSET\n"
+               b"class Child(Base):\n    def run(self, value):\n        return super().run(value) + OFFSET\n")
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "complete.py"
+            path.write_bytes(raw)
+            module = ModuleType("complete1913_fixture")
+            module.__file__ = str(path)
+            exec(compile(raw, str(path), "exec", dont_inherit=True), vars(module))
+            output = SimpleNamespace()
+            chosen = views._private(module, raw, overrides={"OFFSET": 7},
+                                    rebuild=("Base", "Child"), destination=vars(output))
+            self.assertIs(chosen, vars(output))
+            self.assertIs(output.call.__globals__, vars(output))
+            self.assertEqual(output.call(), 19)
+            self.assertEqual(module.call(), 7)
+            self.assertEqual(output.call.__defaults__, module.call.__defaults__)
+            self.assertEqual(output.call.__kwdefaults__, module.call.__kwdefaults__)
+            self.assertIs(output.Child.__bases__[0], output.Base)
+            self.assertIsNot(output.Child, module.Child)
+            self.assertEqual(path.read_bytes(), raw)
+
+    def test_complete_program_selection_requires_unique_preimage_and_full_inverse(self):
+        binding, views = self.modules()
+        raw = b"def value():\n    return 1889\n"
+        selected = views.selected_source(raw, (("return 1889", "return 1913"),))
+        self.assertEqual(selected, b"def value():\n    return 1913\n")
+        self.assertEqual(selected.replace(b"return 1913", b"return 1889"), raw)
+        for bad in (b"def value():\n    return 1913\n",
+                    raw + b"def other():\n    return 1889\n"):
+            with self.assertRaises(binding.BindingRefused):
+                views.selected_source(bad, (("return 1889", "return 1913"),))
+
+    def test_all_complete_retained_programs_and_selections_replay_inversely(self):
+        binding, views = self.modules()
+        factory_raw = (ROOT / views.SELF).read_bytes()
+        programs = {}
+        for name, expected in views.PROGRAM_PINS.items():
+            raw = (ROOT / (name.replace(".", "/") + ".py")).read_bytes()
+            self.assertEqual(binding.pin(raw), {"bytes": expected[0], "sha256": expected[1]})
+            programs[name] = raw
+        pairs = (("build_current", views.CURRENT), ("build_generation", views.GENERATION),
+                 ("build_replay", views.REPLAY), ("build_source_owner", views.SOURCE_OWNER))
+        for method, module in pairs:
+            node = views._definition(factory_raw, method, "_Views")
+            assignment = [item for item in node.body if isinstance(item, ast.Assign)
+                          and any(isinstance(target, ast.Name) and target.id == "edits"
+                                  for target in item.targets)]
+            self.assertEqual(len(assignment), 1)
+            rows = []
+            for row in assignment[0].value.elts:
+                values = []
+                for item in row.elts:
+                    if isinstance(item, ast.Name):
+                        self.assertEqual((method, item.id), ("build_current", "block"))
+                        value = views._constructor_slice(programs[module])
+                    else:
+                        value = ast.literal_eval(item)
+                    values.append(value)
+                rows.append(tuple(values))
+            original = programs[module]
+            selected = views.selected_source(original, tuple(rows))
+            restored = selected.decode()
+            for before, after in reversed(rows):
+                self.assertEqual(restored.count(after), 1)
+                restored = restored.replace(after, before, 1)
+            self.assertEqual(restored.encode(), original)
+            self.assertEqual(ast.dump(ast.parse(restored), include_attributes=False),
+                             ast.dump(ast.parse(original), include_attributes=False))
+        ordinary = views._definition(factory_raw, "selected_namespace")
+        calls = [n for n in ast.walk(ordinary) if isinstance(n, ast.Call)
+                 and isinstance(n.func, ast.Call)
+                 and isinstance(n.func.func, ast.Attribute) and n.func.func.attr == "make_reader"]
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(ast.dump(calls[0].args[0]), "Name(id='root', ctx=Load())")
+        self.assertEqual(len(calls[0].args), 1)
+
+    def test_full_supplier_bodies_are_reused_without_dropping_predicates(self):
+        from types import CodeType
+        binding, _ = self.modules()
+        raw = (ROOT / binding.REPLAY).read_bytes()
+        selected = binding.retained_programs(raw, {"sentinel": object()})
+        code = compile(raw, "<captured-current1913-retained-supplier>", "exec", dont_inherit=True)
+        originals = {item.co_name: item for item in code.co_consts if type(item) is CodeType}
+        for name in binding.RETAINED_FUNCTIONS:
+            self.assertEqual(selected[name].__code__, originals[name])
+            self.assertIs(selected[name].__globals__, selected)
+            self.assertIsNone(selected[name].__closure__)
+        self.assertEqual(selected["check_provenance"].__kwdefaults__, {"native_contract": None})
+        with self.assertRaisesRegex(binding.BindingRefused, "original supplier program"):
+            binding.retained_programs(raw + b"\n", {})
+
+    def test_original_sixty_phase_topology_and_cleanup_remain_required(self):
+        from copy import deepcopy
+        binding, _ = self.modules()
+        scope = binding.retained_programs((ROOT / binding.REPLAY).read_bytes(),
+            {"require": binding.require})
+        catalog, executions, indexes = [], [], []
+        cold_root = Path("/synthetic-current1913/cold")
+        for index in range(60):
+            name = "phase-%02d" % index
+            kind = "reference" if index < 19 else "base" if index == 19 else "qualification"
+            plan = {"id": name, "kind": kind, "family": "retained-family", "label": name,
+                    "plan_sha256": "1" * 64, "node_count": index + 1}
+            catalog.append(plan)
+            executions.append(dict(plan, journal_sha256="2" * 64, archive_sha256="3" * 64,
+                nodes_retained=index + 1, returncode=0, cleanup_complete=True, sealed=True))
+            indexes.append({"id": name,
+                "journal": {"path": str(cold_root / "qualification" / name / "evidence.hiaqj"),
+                            "bytes": 8, "sha256": "2" * 64},
+                "archive": {"path": str(cold_root / "qualification" / (name + ".hiaqar")),
+                            "bytes": 8, "sha256": "3" * 64}})
+        post = {"phases": indexes, "qualification_nodes": sum(range(1, 61))}
+        cold = {"phases": executions}
+        contract = {"native_cold_qualification": {"phase_plan_catalog": catalog}}
+        check = scope["_check_supplier_phases"]
+        self.assertTrue(check(post, cold, contract, cold_root))
+        for field, replacement in (("sealed", False), ("cleanup_complete", False),
+                                   ("nodes_retained", 0), ("returncode", 1), ("kind", "reference")):
+            changed = deepcopy(cold)
+            changed["phases"][-1][field] = replacement
+            with self.subTest(field=field), self.assertRaises(binding.BindingRefused):
+                check(post, changed, contract, cold_root)
+        changed = deepcopy(post)
+        changed["phases"][0]["archive"]["path"] += ".other"
+        with self.assertRaises(binding.BindingRefused):
+            check(changed, cold, contract, cold_root)
+        with self.assertRaises(binding.BindingRefused):
+            check(post, {"phases": executions[:-1]}, contract, cold_root)
+
+    def test_current_provenance_rejects_old_domain_and_broader_claims(self):
+        from copy import deepcopy
+        binding, _ = self.modules()
+        identities = {name: binding.pin(name.encode()) for name in binding.INPUT_NAMES}
+        supplier = {"profile": binding.INPUT_PROFILE, "inputs": identities,
+            "source": {"commit": "a" * 40, "tree": "b" * 40},
+            "native_sources": 1913, "cold_sources": 1912, "source_profile": binding.SOURCE_PROFILE}
+        scope = binding.retained_programs((ROOT / binding.REPLAY).read_bytes(),
+            {"require": binding.require, "Path": Path,
+             "_supplier_profile": binding.selected_supplier(supplier)})
+        record = {"schema": "hepta.hia.current-constructor-native-input-provenance.v2",
+            "input_domain": binding.INPUT_PROFILE,
+            "post_release_report": identities["post_release_report"],
+            "publication_report": identities["publication_report"], "cold_report": identities["cold_report"],
+            "compiler_generations": [identities["compiler"]] * 3,
+            "source_builder": identities["source_builder"], "native_source_count": 1913,
+            "native_source_domain_matches_current": True,
+            "actual_retained_supplier_source": "/synthetic-current1913",
+            "actual_retained_supplier_identity": supplier["source"],
+            "old_seed_report_used": False, "new_cold_run_claimed": False,
+            "default_public_both_profiles_qualified": False,
+            "whole_current_release_qualification_transferred": False}
+        native = {"authority_paths": 1913, "source_files": 1912,
+                  "source_profile": binding.SOURCE_PROFILE, "normal_source_domain_check_passed": True}
+        check = scope["check_provenance"]
+        self.assertTrue(check(record, identities, native_contract=native))
+        for key, value in (("native_source_count", 1889), ("new_cold_run_claimed", True),
+                           ("input_domain", "unified-runtime-1889-post-release-and-publication-v1"),
+                           ("whole_current_release_qualification_transferred", True), ("extra", None)):
+            changed = deepcopy(record)
+            changed[key] = value
+            with self.subTest(field=key), self.assertRaises(binding.BindingRefused):
+                check(changed, identities, native_contract=native)
+        for field, value in (("source_files", 1888), ("source_profile", "old")):
+            with self.subTest(field=field), self.assertRaises(binding.BindingRefused):
+                check(record, identities, native_contract=dict(native, **{field: value}))
+
+    def test_complete_binding_data_schema_is_implemented_without_granting_execution(self):
+        from copy import deepcopy
+        binding, views = self.modules()
+        fixed = binding.pin(b"synthetic complete buffer")
+        native = {"native/item-%04d" % i: dict(fixed) for i in range(1911)}
+        native.update({binding.AUTHORITY: binding.AUTHORITY_PIN, binding.CONTRACT: dict(fixed)})
+        hosts = {name.replace(".", "/") + ".py": dict(fixed) for name in views.CORE_MODULES}
+        hosts.update({binding.REPLAY: binding.REPLAY_PIN,
+            "tools/hia_release_contract.py": dict(fixed), binding.FACTORY_PATH: dict(fixed),
+            "tools/hia_native_cold_chain.py": dict(fixed),
+            "tools/verify_hia_current_constructor_components.py": dict(fixed),
+            "evidence/retained.json": dict(fixed), "evidence/normal.json": dict(fixed),
+            "evidence/manifest.json": dict(fixed)})
+        adapters = {}
+        for operation, (module, entry) in binding.ADAPTERS.items():
+            adapters[operation] = {"module": module, "entry": entry, "source": dict(fixed),
+                "program_sha256": "1" * 64,
+                "factory": {"module": binding.FACTORY_MODULE, "entry": binding.FACTORY_ENTRY,
+                            "source": dict(fixed), "program_sha256": "2" * 64},
+                "namespace": {name: {"kind": "function" if operation == "ordinary" else "namespace",
+                                     "factory_export": name} for name in binding.NAMESPACE_KEYS[operation]}}
+        selected = {"schema": binding.SCHEMA, "source_profile": binding.SOURCE_PROFILE,
+            "input_profile": binding.INPUT_PROFILE,
+            "supplier": {"profile": binding.INPUT_PROFILE,
+                "source": {"commit": "a" * 40, "tree": "b" * 40},
+                "inputs": {name: dict(fixed) for name in binding.INPUT_NAMES},
+                "native_sources": 1913, "cold_sources": 1912, "whole_source_files": 11239,
+                "source_profile": binding.SOURCE_PROFILE, "package_members": 373,
+                "post_schema": "hepta.hia.current-native-production-chain.v1",
+                "publication_schema": "synthetic-data-schema"},
+            "source": {"authority": binding.AUTHORITY_PIN, "contract": dict(fixed),
+                       "native_files": native, "host_inputs": hosts},
+            "locations": {name: "/synthetic-current1913/" + name for name in binding.INPUT_NAMES},
+            "relations": {}, "physical": {"retained_comparison": {
+                "path": "evidence/retained.json", "pin": dict(fixed)}, "current_record": None},
+            "adapters": adapters,
+            "views": {"constructor_table_stage36": dict(fixed), "root_graph": dict(fixed),
+                "products": {name: dict(fixed) for name in (
+                    "hia-generation-prepare.so", "hia-generation-sidecar-component.so", "hia-generation-component-root.so")},
+                "normal_generation": {"base_commit": "c" * 40,
+                    "report": {"path": "evidence/normal.json", "pin": dict(fixed)},
+                    "manifest": {"path": "evidence/manifest.json", "pin": dict(fixed)}}},
+            "claims": {name: False for name in binding.FALSE_CLAIMS}}
+        self.assertTrue(binding.validate_registry(selected))
+        self.assertIsNone(binding.REGISTRY[binding.SOURCE_PROFILE])
+        for group, key, value in (("supplier", "native_sources", 1889),
+                ("supplier", "cold_sources", 1913), ("supplier", "package_members", True),
+                ("claims", "historical_qualification_transferred", True),
+                ("locations", "compiler", "relative/image")):
+            changed = deepcopy(selected)
+            changed[group][key] = value
+            with self.subTest(group=group, field=key), self.assertRaises(binding.BindingRefused):
+                binding.validate_registry(changed)
+        changed = deepcopy(selected)
+        del changed["source"]["host_inputs"][views.SOURCE_OWNER.replace(".", "/") + ".py"]
+        with self.assertRaises(binding.BindingRefused):
+            binding.validate_registry(changed)
+        changed = deepcopy(selected)
+        changed["adapters"]["ordinary"]["factory"]["module"] = "tools.caller_supplied"
+        with self.assertRaises(binding.BindingRefused):
+            binding.validate_registry(changed)
+
+    def test_loaded_factory_defaults_constants_and_full_code_are_checked(self):
+        binding, views = self.modules()
+        expected = binding.pin((ROOT / views.SELF).read_bytes())
+        capture = binding.Capture(ROOT, {views.SELF: expected}, {})
+        code = binding.CodeCustody(capture)
+        self.assertTrue(code.declarations(binding.FACTORY_MODULE))
+        self.assertTrue(code.verify())
+        old = views.PROGRAM_PINS[views.CURRENT]
+        try:
+            views.PROGRAM_PINS[views.CURRENT] = (old[0] + 1, old[1])
+            with self.assertRaisesRegex(binding.BindingRefused, "factory data"):
+                code.verify()
+        finally:
+            views.PROGRAM_PINS[views.CURRENT] = old
+        self.assertTrue(code.verify())
+        function = views.selected_source
+        original = function.__code__
+        try:
+            function.__code__ = (lambda raw, edits: raw).__code__
+            with self.assertRaisesRegex(binding.BindingRefused, "canonical function code"):
+                code.verify()
+        finally:
+            function.__code__ = original
+        self.assertTrue(code.verify())
+        original = views._private.__kwdefaults__
+        try:
+            views._private.__kwdefaults__ = dict(original, rebuild=("other",))
+            with self.assertRaisesRegex(binding.BindingRefused, "defaults"):
+                code.verify()
+        finally:
+            views._private.__kwdefaults__ = original
+        self.assertTrue(code.verify())
+
+
+
 if __name__ == "__main__":
     unittest.main()
