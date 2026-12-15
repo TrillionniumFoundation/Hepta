@@ -1,0 +1,157 @@
+{
+  "schema": "hepta.hia.selected-ssa-mathematical-bridge-summary.v1",
+  "status": "KERNEL_PASS_LIMITED_MATHEMATICAL_BRIDGE",
+  "attempt": 3,
+  "prepared_commit": "ff8e56975d744ab2ef1b56db75735be590fef2e5",
+  "scope": {
+    "word": "BitVec 32",
+    "source_semantics": "all finite two-field NamedProgram ASTs, including equal rejection results",
+    "checked_compilation": "all SsaProgram/Certificate pairs accepted by the unchanged Boolean checker: exactly two distinct parameters, 1..128 const/add/sub instructions, fresh names, defined ordered operands, exact output/index/return mapping",
+    "direction": "accepted external certificate implies exact existing named compiler result; no converse certificate-generation completeness is claimed"
+  },
+  "source_versions": {
+    "named": "1c2b362c9687ed7568eebf84f38b2e1c8e10496c",
+    "static_composition": "4337ba798c9adae4e450cfccccd44c26ec970ade",
+    "external": "86b6350b3905692156ce584a7f29eea680316765"
+  },
+  "final_sources": {
+    "spec": {
+      "bytes": 5809,
+      "git_blob": "c3be92045f98d3a8cf1fc5530365720e826aaf89",
+      "sha256": "9dcb749433424a1608f07a43816343a348b3de3b0b8a7d246dc0b82cbebbd3a9"
+    },
+    "proof": {
+      "bytes": 17323,
+      "git_blob": "5add86237a89ee2a1cb70f54d5a1d7809f3de269",
+      "sha256": "312cd92670ae2949996520213067f7f45b1160dd9424f8d6c50c93e45979e5db"
+    },
+    "kernel_input": {
+      "bytes": 81342,
+      "git_blob": "c2b21d36a24398abb13447577e6da096a83cb01b",
+      "sha256": "a3840ac9f02f0e39f9ef0a63b14d3ac1ca3e81ad3ce4b962bbe5d3877758b29a"
+    }
+  },
+  "actual": {
+    "returncode": 0,
+    "timeout": false,
+    "limit_seconds": 60,
+    "elapsed_ns": "4721640747",
+    "printed_theorems": 89,
+    "previous_theorems": 58,
+    "new_generic_and_auxiliary": 23,
+    "new_controls": 8,
+    "all12_inputs_unchanged": true,
+    "all781_toolchain_files_unchanged": true,
+    "raw_files": 15,
+    "raw_bytes": 225744,
+    "all_raw_public_readback": true,
+    "stderr_bytes": 0,
+    "no_sorryAx": true,
+    "no_elaboration_error": true,
+    "dependency_union": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "discharged_obligations": [
+    {
+      "proposition": "HiaSelectedSsaBridgeSpec.AstRoundTrips",
+      "theorem": "HiaSelectedSsaBridgeProof.ast_round_trips",
+      "actual_axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "proposition": "HiaSelectedSsaBridgeSpec.FreshAppendAgrees",
+      "theorem": "HiaSelectedSsaBridgeProof.fresh_append_agrees",
+      "actual_axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "proposition": "HiaSelectedSsaBridgeSpec.SourceSemanticsAgree",
+      "theorem": "HiaSelectedSsaBridgeProof.source_semantics_agree",
+      "actual_axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "proposition": "HiaSelectedSsaBridgeSpec.FreshPositionScopeAgrees",
+      "theorem": "HiaSelectedSsaBridgeProof.fresh_position_scope_agrees",
+      "actual_axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "proposition": "HiaSelectedSsaBridgeSpec.CheckedOperationCompiles",
+      "theorem": "HiaSelectedSsaBridgeProof.checked_operation_compiles",
+      "actual_axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "proposition": "HiaSelectedSsaBridgeSpec.CheckedRowsCompile",
+      "theorem": "HiaSelectedSsaBridgeProof.checked_rows_compile",
+      "actual_axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "proposition": "HiaSelectedSsaBridgeSpec.CheckedCertificateCompiles",
+      "theorem": "HiaSelectedSsaBridgeProof.checked_certificate_compiles",
+      "actual_axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "proposition": "HiaSelectedSsaBridgeSpec.CheckedCertificateThreeWayAgreement",
+      "theorem": "HiaSelectedSsaBridgeProof.checked_certificate_three_way_agreement",
+      "actual_axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "retained_failures": [
+    {
+      "attempt": 1,
+      "status": "FAIL",
+      "returncode": 1,
+      "elapsed_ns": "5238294519",
+      "result_blob": "ed37708df9b5e136e8c4823819324ba7cd922e29",
+      "reason": "record layout parse error and four proof-step errors",
+      "timeout": false
+    },
+    {
+      "attempt": 2,
+      "status": "FAIL",
+      "returncode": 1,
+      "elapsed_ns": "4311439638",
+      "result_blob": "c851fa8554b9d85f66e50dc513322e306130784b",
+      "reason": "one remaining Option.map-on-some definitional equality",
+      "timeout": false
+    }
+  ],
+  "native_HIA_execution": false,
+  "VM_execution": false,
+  "installer_execution": false,
+  "product_workflow": false,
+  "claims_not_established": [
+    "general_JSON_parser_correctness",
+    "general_Python_exporter_correctness",
+    "actual_production_certificate_adapter_qualified",
+    "certificate_generation_completeness",
+    "emitter_ISA_ABI_correspondence",
+    "final_or_loaded_machine_code_safety",
+    "whole_language_or_branch_qualification",
+    "absolute_safety"
+  ]
+}

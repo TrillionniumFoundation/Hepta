@@ -1,0 +1,205 @@
+{
+  "schema": "hepta.hia.selected-ssa-model-bridge-plan.v1",
+  "status": "SEMANTICS_AND_PROOF_OBLIGATIONS_FROZEN_NOT_KERNEL_CHECKED",
+  "source_commits": {
+    "named": "1c2b362c9687ed7568eebf84f38b2e1c8e10496c",
+    "static_composition": "4337ba798c9adae4e450cfccccd44c26ec970ade",
+    "external": "86b6350b3905692156ce584a7f29eea680316765"
+  },
+  "shared_models_complete_public_readback_equal": true,
+  "inputs_in_append_order": [
+    {
+      "path": "formal/HiaSelectedCore.lean",
+      "origin": "common",
+      "bytes": 1968,
+      "sha256": "6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d",
+      "git_blob": "2f8db797ea34f0341c764c94545aee8c35d7413b",
+      "theorems": [
+        "run_append"
+      ]
+    },
+    {
+      "path": "formal/HiaRegisterSafety.lean",
+      "origin": "common",
+      "bytes": 4951,
+      "sha256": "40f10041a8031f5f459d30229d42528b2f990d88c0035b5c6d31d76608f7b10a",
+      "git_blob": "b76f2d94d9975dde2449a59d0829628ad1900435",
+      "theorems": [
+        "read_defined",
+        "evaluate_total",
+        "executeOne_total",
+        "run_total",
+        "execute_total",
+        "read_append_existing",
+        "dead_literal_preserves"
+      ]
+    },
+    {
+      "path": "formal/selected/HiaNamedSelectedCore.lean",
+      "origin": "named",
+      "bytes": 17300,
+      "sha256": "7282295010f5d62a22a474c5c055998b3a80ceec091f1441309c51ca2a2039fc",
+      "git_blob": "8d459e297e0c54d769ad01fbe51a46190513daca",
+      "theorems": [
+        "read_appended",
+        "extend_scope_valid",
+        "corresponds_extend",
+        "initial_corresponds",
+        "compile_expression_valid",
+        "compile_expression_correct",
+        "compile_instruction_correct",
+        "compile_code_correct",
+        "accepted_program_total_and_refines",
+        "compile_correct",
+        "example_accepted",
+        "example_all_inputs",
+        "undefined_operand_rejected",
+        "reused_parameter_rejected",
+        "duplicate_output_rejected",
+        "undefined_return_rejected",
+        "duplicate_parameters_rejected",
+        "forward_reference_rejected"
+      ]
+    },
+    {
+      "path": "docs/audit/components/selected_ssa_reflection_v1/HiaSelectedSsaReflection.lean",
+      "origin": "external",
+      "bytes": 10082,
+      "sha256": "715dc98923b712cd4c7f4c9967532aa4212859186dd2982c168b3bf47606b6b9",
+      "git_blob": "e4fd1a4db19c3c261107a0d60c558a1b48383c0a",
+      "theorems": [
+        "selected_certificate_checked",
+        "selected_register_well_formed",
+        "selected_register_correct",
+        "selected_ssa_correct",
+        "selected_semantics_agree",
+        "selected_reflection",
+        "selected_register_total",
+        "wrong_operand_order_rejected",
+        "wrong_output_slot_rejected",
+        "wrong_return_register_rejected",
+        "wrong_literal_rejected",
+        "wrong_output_slot_program_unchanged",
+        "wrong_output_slot_still_meets_specification",
+        "wrong_return_register_still_meets_specification"
+      ]
+    },
+    {
+      "path": "docs/audit/components/selected_ssa_certificate_soundness_v1/HiaSsaCertificateSoundness.lean",
+      "origin": "external",
+      "bytes": 18366,
+      "sha256": "12a28d9e33997b38c0b5c61693645ca792c14791cb767e7b5a5eea008c32f988",
+      "git_blob": "b5fadb6c34cca2a37515c5195b3c6eea413420ac",
+      "theorems": [
+        "aligned_length",
+        "aligned_append",
+        "position_bound",
+        "aligned_read",
+        "aligned_missing",
+        "bind_arguments_aligned",
+        "checked_operation_valid",
+        "checked_operation_agrees",
+        "check_rows_cons_facts",
+        "check_certificate_facts",
+        "checked_rows_valid",
+        "checked_rows_simulate",
+        "checked_certificate_well_formed",
+        "checked_certificate_semantics",
+        "checked_certificate_total",
+        "checked_certificate_soundness",
+        "selected_reflection_from_generic",
+        "selected_specification_from_generic"
+      ]
+    }
+  ],
+  "spec": {
+    "path": "HiaSelectedSsaBridgeSpec.lean",
+    "bytes": 5812,
+    "sha256": "e9b51d3042c11859e290fd2c753bd5b50ef1e060590577591278d0eb89f37790",
+    "git_blob": "ccc573445f552d8f86e86c988e62575afbec35ec"
+  },
+  "semantics": {
+    "word": "identical HiaSelectedCore.Word = BitVec 32",
+    "operations": [
+      "exact literal Word",
+      "ordered named add",
+      "ordered named sub"
+    ],
+    "named_parameters": "two ordered String fields",
+    "external_parameters": "List String; bridge decoder accepts exactly two entries",
+    "name_conversion": "identity, no renaming, sorting, sanitizing, normalization, or duplicate erasure",
+    "code_conversion": "one-for-one list map in original order",
+    "result_conversion": "identity String",
+    "list_environment": "head-first readSsa lookup; successful fresh assignment appends one pair",
+    "functional_environment": "Name -> Option Word; assign replaces the chosen name",
+    "freshness": "assignment equivalence requires missing name and is obtained from unchanged step/compile/check guards",
+    "duplicate_parameters": "both source interpreters reject them; initial positional-scope equality will explicitly require distinct first and second",
+    "execution_scope": "source interpreter equality for every finite NamedProgram, including identical rejection results; certificate/compile correspondence only for original accepted 1..128-operation domain",
+    "no_weakening": "all original source, compile, checker, operation-index, operand-vector, output-slot and result-position conditions remain intact"
+  },
+  "proof_obligations": [
+    {
+      "name": "AstRoundTrips",
+      "purpose": "exact two-parameter AST representation in both directions; other arities decode to none"
+    },
+    {
+      "name": "FreshAppendAgrees",
+      "purpose": "function overwrite equals list append only under the existing fresh-name check"
+    },
+    {
+      "name": "SourceSemanticsAgree",
+      "purpose": "independent expression, step, run and return simulations; holds for all x,y and source names, not a fixed arithmetic specification"
+    },
+    {
+      "name": "FreshPositionScopeAgrees",
+      "purpose": "scope.next is exact list length and slot agrees with head-first position; prove extension under fresh name and initial scope under distinct parameters"
+    },
+    {
+      "name": "CheckedOperationCompiles",
+      "purpose": "all three existing checker operation cases force exact Lean compiler operation including ordered operands and literal"
+    },
+    {
+      "name": "CheckedRowsCompile",
+      "purpose": "induction over every accepted row with exact final scope; preserve row cardinality, ordering and output allocation"
+    },
+    {
+      "name": "CheckedCertificateCompiles",
+      "purpose": "the current external Boolean check accepting implies the existing Lean named compiler accepts and returns precisely registerProgram certificate"
+    },
+    {
+      "name": "CheckedCertificateThreeWayAgreement",
+      "purpose": "compose AST, compiler and source-semantic bridges to general three-way semantics and totality without adding semantic equality assumptions"
+    }
+  ],
+  "nonvacuity_and_rejection_controls": [
+    "the already concrete four-operation external selectedSsa and selectedCertificate decode and compile exactly",
+    "an independently named multistep const/add/sub program with a different result name accepts",
+    "ordered subtraction with different argument order is not identified by the bridge",
+    "zero/one/three parameter external ASTs are rejected by the bridge decoder",
+    "duplicate parameters, reused parameter/output names, forward reference, undefined operand and undefined return retain existing rejection",
+    "wrong row output slot can have identical registerProgram yet remains rejected by checkCertificate; do not weaken the bridge to target arithmetic equality",
+    "wrong return register and wrong literal retain exact rejection",
+    "generic theorem dependency inspection must contain no sorryAx or added axiom; no native_decide"
+  ],
+  "planned_verification": {
+    "kind": "Lean kernel mathematics plus immutable source-data observations only",
+    "toolchain": "existing exact Lean 4.19.0 lock and 781-file inventory",
+    "native_or_VM": false,
+    "HIA_execution": false,
+    "installer": false,
+    "product_workflow": false,
+    "source_helpers_unchanged": true,
+    "external_python_adapter": false,
+    "actual_execution_status": "not started"
+  },
+  "proof_boundary": {
+    "proved_now": false,
+    "general_JSON_parser": false,
+    "general_Python_exporter": false,
+    "external_branch_whole_qualification": false,
+    "emitter_ISA_ABI": false,
+    "loaded_bytes": false,
+    "absolute_safety": false
+  },
+  "subsequent_minimal_adapter": "Only after the generic mathematical bridge passes, an independent data profile may render the same already captured raw-source AST and certificate into these fixed models. That would check concrete input binding; it would not prove either Python projector or JSON parser generally."
+}

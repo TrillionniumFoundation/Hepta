@@ -1,0 +1,842 @@
+{
+  "ISA_or_loaded_image_proved": false,
+  "attempt": 3,
+  "bridge_theorem_count": 31,
+  "call": {
+    "argv": [
+      "/dev/shm/hia-selected-ssa-proof-38b4/toolchain/bin/lean",
+      "/dev/shm/hia-selected-ssa-bridge-38b4/next-003/attempt-003/input.lean"
+    ],
+    "cwd": "/dev/shm/hia-selected-ssa-bridge-38b4/next-003/attempt-003",
+    "elapsed_ns": "4721640747",
+    "environment": {
+      "LANG": "C.UTF-8",
+      "LEAN_SYSROOT": "/dev/shm/hia-selected-ssa-proof-38b4/toolchain",
+      "PATH": "/usr/bin:/bin"
+    },
+    "returncode": 0,
+    "stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 8180,
+      "sha256": "8e70e2f6decdfa29e952c547748ea4552fb7e32914903849ba5265776f93796b"
+    },
+    "timeout": false,
+    "timeout_seconds": 60,
+    "within_stream_bound": true
+  },
+  "expected_theorems": [
+    "HiaSelectedCore.run_append",
+    "HiaSelectedCore.read_defined",
+    "HiaSelectedCore.evaluate_total",
+    "HiaSelectedCore.executeOne_total",
+    "HiaSelectedCore.run_total",
+    "HiaSelectedCore.execute_total",
+    "HiaSelectedCore.read_append_existing",
+    "HiaSelectedCore.dead_literal_preserves",
+    "HiaNamedSelectedCore.read_appended",
+    "HiaNamedSelectedCore.extend_scope_valid",
+    "HiaNamedSelectedCore.corresponds_extend",
+    "HiaNamedSelectedCore.initial_corresponds",
+    "HiaNamedSelectedCore.compile_expression_valid",
+    "HiaNamedSelectedCore.compile_expression_correct",
+    "HiaNamedSelectedCore.compile_instruction_correct",
+    "HiaNamedSelectedCore.compile_code_correct",
+    "HiaNamedSelectedCore.accepted_program_total_and_refines",
+    "HiaNamedSelectedCore.compile_correct",
+    "HiaNamedSelectedCore.example_accepted",
+    "HiaNamedSelectedCore.example_all_inputs",
+    "HiaNamedSelectedCore.undefined_operand_rejected",
+    "HiaNamedSelectedCore.reused_parameter_rejected",
+    "HiaNamedSelectedCore.duplicate_output_rejected",
+    "HiaNamedSelectedCore.undefined_return_rejected",
+    "HiaNamedSelectedCore.duplicate_parameters_rejected",
+    "HiaNamedSelectedCore.forward_reference_rejected",
+    "HiaSelectedSsaReflection.selected_certificate_checked",
+    "HiaSelectedSsaReflection.selected_register_well_formed",
+    "HiaSelectedSsaReflection.selected_register_correct",
+    "HiaSelectedSsaReflection.selected_ssa_correct",
+    "HiaSelectedSsaReflection.selected_semantics_agree",
+    "HiaSelectedSsaReflection.selected_reflection",
+    "HiaSelectedSsaReflection.selected_register_total",
+    "HiaSelectedSsaReflection.wrong_operand_order_rejected",
+    "HiaSelectedSsaReflection.wrong_output_slot_rejected",
+    "HiaSelectedSsaReflection.wrong_return_register_rejected",
+    "HiaSelectedSsaReflection.wrong_literal_rejected",
+    "HiaSelectedSsaReflection.wrong_output_slot_program_unchanged",
+    "HiaSelectedSsaReflection.wrong_output_slot_still_meets_specification",
+    "HiaSelectedSsaReflection.wrong_return_register_still_meets_specification",
+    "HiaSsaCertificateSoundness.aligned_length",
+    "HiaSsaCertificateSoundness.aligned_append",
+    "HiaSsaCertificateSoundness.position_bound",
+    "HiaSsaCertificateSoundness.aligned_read",
+    "HiaSsaCertificateSoundness.aligned_missing",
+    "HiaSsaCertificateSoundness.bind_arguments_aligned",
+    "HiaSsaCertificateSoundness.checked_operation_valid",
+    "HiaSsaCertificateSoundness.checked_operation_agrees",
+    "HiaSsaCertificateSoundness.check_rows_cons_facts",
+    "HiaSsaCertificateSoundness.check_certificate_facts",
+    "HiaSsaCertificateSoundness.checked_rows_valid",
+    "HiaSsaCertificateSoundness.checked_rows_simulate",
+    "HiaSsaCertificateSoundness.checked_certificate_well_formed",
+    "HiaSsaCertificateSoundness.checked_certificate_semantics",
+    "HiaSsaCertificateSoundness.checked_certificate_total",
+    "HiaSsaCertificateSoundness.checked_certificate_soundness",
+    "HiaSsaCertificateSoundness.selected_reflection_from_generic",
+    "HiaSsaCertificateSoundness.selected_specification_from_generic",
+    "HiaSelectedSsaBridgeProof.operation_round_trip",
+    "HiaSelectedSsaBridgeProof.operation_reverse_round_trip",
+    "HiaSelectedSsaBridgeProof.instruction_round_trip",
+    "HiaSelectedSsaBridgeProof.instruction_reverse_round_trip",
+    "HiaSelectedSsaBridgeProof.program_round_trip",
+    "HiaSelectedSsaBridgeProof.program_reverse_round_trip",
+    "HiaSelectedSsaBridgeProof.ast_round_trips",
+    "HiaSelectedSsaBridgeProof.read_ssa_append",
+    "HiaSelectedSsaBridgeProof.values_of_append_fresh",
+    "HiaSelectedSsaBridgeProof.fresh_append_agrees",
+    "HiaSelectedSsaBridgeProof.expression_agrees",
+    "HiaSelectedSsaBridgeProof.step_agrees",
+    "HiaSelectedSsaBridgeProof.run_agrees",
+    "HiaSelectedSsaBridgeProof.values_of_arguments",
+    "HiaSelectedSsaBridgeProof.source_semantics_agree",
+    "HiaSelectedSsaBridgeProof.position_append_single",
+    "HiaSelectedSsaBridgeProof.fresh_position_scope_agrees",
+    "HiaSelectedSsaBridgeProof.initial_position_scope",
+    "HiaSelectedSsaBridgeProof.checked_operation_compiles",
+    "HiaSelectedSsaBridgeProof.checked_rows_compile",
+    "HiaSelectedSsaBridgeProof.two_parameters",
+    "HiaSelectedSsaBridgeProof.checked_certificate_compiles",
+    "HiaSelectedSsaBridgeProof.checked_certificate_three_way_agreement",
+    "HiaSelectedSsaBridgeProof.alternate_nonempty_compiles",
+    "HiaSelectedSsaBridgeProof.alternate_certificate_accepts",
+    "HiaSelectedSsaBridgeProof.alternate_all_input_source_bridge",
+    "HiaSelectedSsaBridgeProof.selected_certificate_compiler_bridge",
+    "HiaSelectedSsaBridgeProof.non_two_arity_rejected",
+    "HiaSelectedSsaBridgeProof.duplicate_parameter_semantics_rejected",
+    "HiaSelectedSsaBridgeProof.ordered_subtraction_preserved",
+    "HiaSelectedSsaBridgeProof.output_metadata_not_erased"
+  ],
+  "inputs_after": {
+    "errors": [],
+    "files": {
+      "INPUTS.json": {
+        "bytes": 18038,
+        "physical": {
+          "st_ctime_ns": "1797340188960413505",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2250",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340188960413505",
+          "st_nlink": "1",
+          "st_size": "18038",
+          "st_uid": "1000"
+        },
+        "sha256": "d0f661ee410643e3629ebf01b17e15edaea1d41e83924a772aeeef903605367f"
+      },
+      "PLAN.json": {
+        "bytes": 9044,
+        "physical": {
+          "st_ctime_ns": "1797340188588430534",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2246",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340188588430534",
+          "st_nlink": "1",
+          "st_size": "9044",
+          "st_uid": "1000"
+        },
+        "sha256": "97ecc727f484751997daf15e4f6ea09e0f9d338bb67dd9360587ee04d7a9c63a"
+      },
+      "observe_bridge.py": {
+        "bytes": 8241,
+        "physical": {
+          "st_ctime_ns": "1797340188864417900",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2249",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340188864417900",
+          "st_nlink": "1",
+          "st_size": "8241",
+          "st_uid": "1000"
+        },
+        "sha256": "4606a4eb56be722bf931a97fbefb7455849e4cbbac347cf17cda5c8a331b7a86"
+      },
+      "source/HiaNamedSelectedCore.lean": {
+        "bytes": 17300,
+        "physical": {
+          "st_ctime_ns": "1797340188124451776",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2241",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340188124451776",
+          "st_nlink": "1",
+          "st_size": "17300",
+          "st_uid": "1000"
+        },
+        "sha256": "7282295010f5d62a22a474c5c055998b3a80ceec091f1441309c51ca2a2039fc"
+      },
+      "source/HiaRegisterSafety.lean": {
+        "bytes": 4951,
+        "physical": {
+          "st_ctime_ns": "1797340188004457268",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2240",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340188004457268",
+          "st_nlink": "1",
+          "st_size": "4951",
+          "st_uid": "1000"
+        },
+        "sha256": "40f10041a8031f5f459d30229d42528b2f990d88c0035b5c6d31d76608f7b10a"
+      },
+      "source/HiaSelectedCore.lean": {
+        "bytes": 1968,
+        "physical": {
+          "st_ctime_ns": "1797340187912461480",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2239",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340187912461480",
+          "st_nlink": "1",
+          "st_size": "1968",
+          "st_uid": "1000"
+        },
+        "sha256": "6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d"
+      },
+      "source/HiaSelectedSsaBridgeProof.lean": {
+        "bytes": 17323,
+        "physical": {
+          "st_ctime_ns": "1797340188496434745",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2245",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340188496434745",
+          "st_nlink": "1",
+          "st_size": "17323",
+          "st_uid": "1000"
+        },
+        "sha256": "312cd92670ae2949996520213067f7f45b1160dd9424f8d6c50c93e45979e5db"
+      },
+      "source/HiaSelectedSsaBridgeSpec.lean": {
+        "bytes": 5809,
+        "physical": {
+          "st_ctime_ns": "1797340188404438957",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2244",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340188404438957",
+          "st_nlink": "1",
+          "st_size": "5809",
+          "st_uid": "1000"
+        },
+        "sha256": "9dcb749433424a1608f07a43816343a348b3de3b0b8a7d246dc0b82cbebbd3a9"
+      },
+      "source/HiaSelectedSsaReflection.lean": {
+        "bytes": 10082,
+        "physical": {
+          "st_ctime_ns": "1797340188216447563",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2242",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340188216447563",
+          "st_nlink": "1",
+          "st_size": "10082",
+          "st_uid": "1000"
+        },
+        "sha256": "715dc98923b712cd4c7f4c9967532aa4212859186dd2982c168b3bf47606b6b9"
+      },
+      "source/HiaSsaCertificateSoundness.lean": {
+        "bytes": 18366,
+        "physical": {
+          "st_ctime_ns": "1797340188308443352",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2243",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340188308443352",
+          "st_nlink": "1",
+          "st_size": "18366",
+          "st_uid": "1000"
+        },
+        "sha256": "12a28d9e33997b38c0b5c61693645ca792c14791cb767e7b5a5eea008c32f988"
+      },
+      "source/proof-dependencies.txt": {
+        "bytes": 22994,
+        "physical": {
+          "st_ctime_ns": "1797340188772422111",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2248",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340188772422111",
+          "st_nlink": "1",
+          "st_size": "22994",
+          "st_uid": "1000"
+        },
+        "sha256": "77616e1c541092ffc3f6c32b02cf37746bef0466732c381e99e28de1b23310fa"
+      },
+      "source/toolchain-lock.json": {
+        "bytes": 517,
+        "physical": {
+          "st_ctime_ns": "1797340188680426322",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2247",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340188680426322",
+          "st_nlink": "1",
+          "st_size": "517",
+          "st_uid": "1000"
+        },
+        "sha256": "af6824b79535fcf144ff823444649ef218b8af84a211cb2e9fa3082629003036"
+      }
+    }
+  },
+  "inputs_before": {
+    "errors": [],
+    "files": {
+      "INPUTS.json": {
+        "bytes": 18038,
+        "physical": {
+          "st_ctime_ns": "1797340188960413505",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2250",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340188960413505",
+          "st_nlink": "1",
+          "st_size": "18038",
+          "st_uid": "1000"
+        },
+        "sha256": "d0f661ee410643e3629ebf01b17e15edaea1d41e83924a772aeeef903605367f"
+      },
+      "PLAN.json": {
+        "bytes": 9044,
+        "physical": {
+          "st_ctime_ns": "1797340188588430534",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2246",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340188588430534",
+          "st_nlink": "1",
+          "st_size": "9044",
+          "st_uid": "1000"
+        },
+        "sha256": "97ecc727f484751997daf15e4f6ea09e0f9d338bb67dd9360587ee04d7a9c63a"
+      },
+      "observe_bridge.py": {
+        "bytes": 8241,
+        "physical": {
+          "st_ctime_ns": "1797340188864417900",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2249",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340188864417900",
+          "st_nlink": "1",
+          "st_size": "8241",
+          "st_uid": "1000"
+        },
+        "sha256": "4606a4eb56be722bf931a97fbefb7455849e4cbbac347cf17cda5c8a331b7a86"
+      },
+      "source/HiaNamedSelectedCore.lean": {
+        "bytes": 17300,
+        "physical": {
+          "st_ctime_ns": "1797340188124451776",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2241",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340188124451776",
+          "st_nlink": "1",
+          "st_size": "17300",
+          "st_uid": "1000"
+        },
+        "sha256": "7282295010f5d62a22a474c5c055998b3a80ceec091f1441309c51ca2a2039fc"
+      },
+      "source/HiaRegisterSafety.lean": {
+        "bytes": 4951,
+        "physical": {
+          "st_ctime_ns": "1797340188004457268",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2240",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340188004457268",
+          "st_nlink": "1",
+          "st_size": "4951",
+          "st_uid": "1000"
+        },
+        "sha256": "40f10041a8031f5f459d30229d42528b2f990d88c0035b5c6d31d76608f7b10a"
+      },
+      "source/HiaSelectedCore.lean": {
+        "bytes": 1968,
+        "physical": {
+          "st_ctime_ns": "1797340187912461480",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2239",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340187912461480",
+          "st_nlink": "1",
+          "st_size": "1968",
+          "st_uid": "1000"
+        },
+        "sha256": "6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d"
+      },
+      "source/HiaSelectedSsaBridgeProof.lean": {
+        "bytes": 17323,
+        "physical": {
+          "st_ctime_ns": "1797340188496434745",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2245",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340188496434745",
+          "st_nlink": "1",
+          "st_size": "17323",
+          "st_uid": "1000"
+        },
+        "sha256": "312cd92670ae2949996520213067f7f45b1160dd9424f8d6c50c93e45979e5db"
+      },
+      "source/HiaSelectedSsaBridgeSpec.lean": {
+        "bytes": 5809,
+        "physical": {
+          "st_ctime_ns": "1797340188404438957",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2244",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340188404438957",
+          "st_nlink": "1",
+          "st_size": "5809",
+          "st_uid": "1000"
+        },
+        "sha256": "9dcb749433424a1608f07a43816343a348b3de3b0b8a7d246dc0b82cbebbd3a9"
+      },
+      "source/HiaSelectedSsaReflection.lean": {
+        "bytes": 10082,
+        "physical": {
+          "st_ctime_ns": "1797340188216447563",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2242",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340188216447563",
+          "st_nlink": "1",
+          "st_size": "10082",
+          "st_uid": "1000"
+        },
+        "sha256": "715dc98923b712cd4c7f4c9967532aa4212859186dd2982c168b3bf47606b6b9"
+      },
+      "source/HiaSsaCertificateSoundness.lean": {
+        "bytes": 18366,
+        "physical": {
+          "st_ctime_ns": "1797340188308443352",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2243",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340188308443352",
+          "st_nlink": "1",
+          "st_size": "18366",
+          "st_uid": "1000"
+        },
+        "sha256": "12a28d9e33997b38c0b5c61693645ca792c14791cb767e7b5a5eea008c32f988"
+      },
+      "source/proof-dependencies.txt": {
+        "bytes": 22994,
+        "physical": {
+          "st_ctime_ns": "1797340188772422111",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2248",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340188772422111",
+          "st_nlink": "1",
+          "st_size": "22994",
+          "st_uid": "1000"
+        },
+        "sha256": "77616e1c541092ffc3f6c32b02cf37746bef0466732c381e99e28de1b23310fa"
+      },
+      "source/toolchain-lock.json": {
+        "bytes": 517,
+        "physical": {
+          "st_ctime_ns": "1797340188680426322",
+          "st_dev": "38",
+          "st_gid": "1000",
+          "st_ino": "2247",
+          "st_mode": "33188",
+          "st_mtime_ns": "1797340188680426322",
+          "st_nlink": "1",
+          "st_size": "517",
+          "st_uid": "1000"
+        },
+        "sha256": "af6824b79535fcf144ff823444649ef218b8af84a211cb2e9fa3082629003036"
+      }
+    }
+  },
+  "inputs_unchanged": true,
+  "json_parser_proved": false,
+  "kernel_input": {
+    "bytes": 81342,
+    "sha256": "a3840ac9f02f0e39f9ef0a63b14d3ac1ca3e81ad3ce4b962bbe5d3877758b29a"
+  },
+  "native_decide_used": false,
+  "native_hia_execution": false,
+  "no_elaboration_errors": true,
+  "only_standard_axioms": true,
+  "original_theorem_count": 58,
+  "passed": true,
+  "printed_exactly_all_theorems": true,
+  "product_workflow": false,
+  "python_exporter_proved": false,
+  "schema": "hepta.audit.selected-ssa-model-bridge-kernel.v1",
+  "source_commits": {
+    "external": "86b6350b3905692156ce584a7f29eea680316765",
+    "named": "1c2b362c9687ed7568eebf84f38b2e1c8e10496c",
+    "static_composition": "4337ba798c9adae4e450cfccccd44c26ec970ade"
+  },
+  "source_inputs": {
+    "bytes": 18038,
+    "sha256": "d0f661ee410643e3629ebf01b17e15edaea1d41e83924a772aeeef903605367f"
+  },
+  "theorem_axioms": {
+    "HiaNamedSelectedCore.accepted_program_total_and_refines": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaNamedSelectedCore.compile_code_correct": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaNamedSelectedCore.compile_correct": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaNamedSelectedCore.compile_expression_correct": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaNamedSelectedCore.compile_expression_valid": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaNamedSelectedCore.compile_instruction_correct": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaNamedSelectedCore.corresponds_extend": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaNamedSelectedCore.duplicate_output_rejected": [],
+    "HiaNamedSelectedCore.duplicate_parameters_rejected": [
+      "propext"
+    ],
+    "HiaNamedSelectedCore.example_accepted": [
+      "propext"
+    ],
+    "HiaNamedSelectedCore.example_all_inputs": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaNamedSelectedCore.extend_scope_valid": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaNamedSelectedCore.forward_reference_rejected": [
+      "propext"
+    ],
+    "HiaNamedSelectedCore.initial_corresponds": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaNamedSelectedCore.read_appended": [
+      "propext"
+    ],
+    "HiaNamedSelectedCore.reused_parameter_rejected": [
+      "propext"
+    ],
+    "HiaNamedSelectedCore.undefined_operand_rejected": [],
+    "HiaNamedSelectedCore.undefined_return_rejected": [],
+    "HiaSelectedCore.dead_literal_preserves": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedCore.evaluate_total": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedCore.executeOne_total": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedCore.execute_total": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedCore.read_append_existing": [
+      "propext"
+    ],
+    "HiaSelectedCore.read_defined": [
+      "propext"
+    ],
+    "HiaSelectedCore.run_append": [
+      "propext"
+    ],
+    "HiaSelectedCore.run_total": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaBridgeProof.alternate_all_input_source_bridge": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaBridgeProof.alternate_certificate_accepts": [
+      "propext"
+    ],
+    "HiaSelectedSsaBridgeProof.alternate_nonempty_compiles": [
+      "propext"
+    ],
+    "HiaSelectedSsaBridgeProof.ast_round_trips": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaBridgeProof.checked_certificate_compiles": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaBridgeProof.checked_certificate_three_way_agreement": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaBridgeProof.checked_operation_compiles": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaBridgeProof.checked_rows_compile": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaBridgeProof.duplicate_parameter_semantics_rejected": [
+      "propext"
+    ],
+    "HiaSelectedSsaBridgeProof.expression_agrees": [
+      "propext"
+    ],
+    "HiaSelectedSsaBridgeProof.fresh_append_agrees": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaBridgeProof.fresh_position_scope_agrees": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaBridgeProof.initial_position_scope": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaBridgeProof.instruction_reverse_round_trip": [],
+    "HiaSelectedSsaBridgeProof.instruction_round_trip": [],
+    "HiaSelectedSsaBridgeProof.non_two_arity_rejected": [],
+    "HiaSelectedSsaBridgeProof.operation_reverse_round_trip": [],
+    "HiaSelectedSsaBridgeProof.operation_round_trip": [],
+    "HiaSelectedSsaBridgeProof.ordered_subtraction_preserved": [],
+    "HiaSelectedSsaBridgeProof.output_metadata_not_erased": [
+      "propext"
+    ],
+    "HiaSelectedSsaBridgeProof.position_append_single": [
+      "propext"
+    ],
+    "HiaSelectedSsaBridgeProof.program_reverse_round_trip": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaBridgeProof.program_round_trip": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaBridgeProof.read_ssa_append": [
+      "propext"
+    ],
+    "HiaSelectedSsaBridgeProof.run_agrees": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaBridgeProof.selected_certificate_compiler_bridge": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaBridgeProof.source_semantics_agree": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaBridgeProof.step_agrees": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaBridgeProof.two_parameters": [
+      "propext"
+    ],
+    "HiaSelectedSsaBridgeProof.values_of_append_fresh": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaBridgeProof.values_of_arguments": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaReflection.selected_certificate_checked": [
+      "propext"
+    ],
+    "HiaSelectedSsaReflection.selected_reflection": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaReflection.selected_register_correct": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaReflection.selected_register_total": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaReflection.selected_register_well_formed": [
+      "propext"
+    ],
+    "HiaSelectedSsaReflection.selected_semantics_agree": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaReflection.selected_ssa_correct": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaReflection.wrong_literal_rejected": [
+      "propext"
+    ],
+    "HiaSelectedSsaReflection.wrong_operand_order_rejected": [
+      "propext"
+    ],
+    "HiaSelectedSsaReflection.wrong_output_slot_program_unchanged": [
+      "propext"
+    ],
+    "HiaSelectedSsaReflection.wrong_output_slot_rejected": [
+      "propext"
+    ],
+    "HiaSelectedSsaReflection.wrong_output_slot_still_meets_specification": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaReflection.wrong_return_register_rejected": [
+      "propext"
+    ],
+    "HiaSelectedSsaReflection.wrong_return_register_still_meets_specification": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.aligned_append": [],
+    "HiaSsaCertificateSoundness.aligned_length": [
+      "propext"
+    ],
+    "HiaSsaCertificateSoundness.aligned_missing": [
+      "propext"
+    ],
+    "HiaSsaCertificateSoundness.aligned_read": [
+      "propext"
+    ],
+    "HiaSsaCertificateSoundness.bind_arguments_aligned": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.check_certificate_facts": [
+      "propext"
+    ],
+    "HiaSsaCertificateSoundness.check_rows_cons_facts": [
+      "propext"
+    ],
+    "HiaSsaCertificateSoundness.checked_certificate_semantics": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.checked_certificate_soundness": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.checked_certificate_total": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.checked_certificate_well_formed": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.checked_operation_agrees": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.checked_operation_valid": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.checked_rows_simulate": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.checked_rows_valid": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.position_bound": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.selected_reflection_from_generic": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.selected_specification_from_generic": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "toolchain_after": {
+    "errors": [],
+    "files": 781,
+    "manifest": {
+      "bytes": 164748,
+      "sha256": "2ed4983afe0027c0c87086c504ad091f63f6d9a95d83f3860620e754d5da463e"
+    },
+    "observations_sha256": "503fd9688b9f020425396294b87c8a55370ccad1914e50f223f1d02ecefa711c"
+  },
+  "toolchain_before": {
+    "errors": [],
+    "files": 781,
+    "manifest": {
+      "bytes": 164748,
+      "sha256": "2ed4983afe0027c0c87086c504ad091f63f6d9a95d83f3860620e754d5da463e"
+    },
+    "observations_sha256": "503fd9688b9f020425396294b87c8a55370ccad1914e50f223f1d02ecefa711c"
+  },
+  "toolchain_unchanged": true,
+  "vm_execution": false
+}
