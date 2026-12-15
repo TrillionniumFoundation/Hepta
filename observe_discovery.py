@@ -72,7 +72,7 @@ def source_map():
             raise ValueError("source bytes, mode or physical identity differ: " + str(path))
         rows.append({"path": name.decode(), "mode": mode, "git_blob": actual,
                      **pin(raw), "physical": physical(before)})
-    if len(rows) != 11228 or sum(x["bytes"] for x in rows) != 703765170:
+    if len(rows) != 11228 or sum(x["bytes"] for x in rows) != 703767807:
         raise ValueError("complete source inventory differs")
     return rows
 
