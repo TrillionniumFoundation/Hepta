@@ -1,6 +1,6 @@
 # 平台、LAN 与手机：固定源码与只读观察
 
-**固定审计分支**：Hepta `b6020051d146601d8ba2a270f9d0f76c0331ec47`，tree `2ae3add5a324e44976ffabbcd09109ee20fa765f`，3446 文件；不代表当前 main。源码/Core 可交换、格式/ABI 产物、OS 装载/RX、Runtime 远程执行、GPU/NPU 是五项独立能力。本轮新增设备硬件信息与已安装服务的只读发现，没有新增编译、目标执行、solver 或 artifact 下载。设备观察、安装版身份和固定源码分别记录，不互相转授资格。[本轮只读观察][readonly]
+**固定审计分支**：Hepta `b6020051d146601d8ba2a270f9d0f76c0331ec47`，tree `2ae3add5a324e44976ffabbcd09109ee20fa765f`，3446 文件；不代表当前 main。源码/Core 可交换、格式/ABI 产物、OS 装载/RX、Runtime 远程执行、GPU/NPU 是五项独立能力。该基线的设备观察属于只读发现；后续R54已实际生成Linux x64、macOS ARM64和Android ARM64三种对象，并完成桌面C ABI的8项有限输入调用；后两设备执行仍待。设备观察、安装版身份和固定源码分别记录，不互相转授资格。[本轮只读观察][readonly]
 
 ## 1. 五个 build profiles 到哪里为止
 
@@ -25,7 +25,7 @@
 | 设备别名 | 实际只读观察 | 可准备路线与尚缺验收 |
 |---|---|---|
 | **ai395** | Linux x86_64；Ryzen AI MAX+395 | 按 Linux x64 准备 `native`；另核 LP64、安装与依赖、linked/loaded bytes、RX/ABI、owner 时限与清理。`selfhost` 须另有合格的固定编译器 |
-| **desktop** | Linux x86_64；Xeon E5-2673 v3 | 同一 Linux x64 路线；本次未执行 HIA 程序，不由 CPU 型号推断已部署或性能 |
+| **desktop** | Linux x86_64；Xeon E5-2673 v3；固定799来源的C链接和8输入调用已通过 | 已有有限整数ABI证据；完整当前安装、全输入和其他设备资格仍另验，不由该用例推断性能 |
 | **pocket4** | Linux x86_64；Ryzen AI 9 HX370 | 按实际 x86-64 身份准备 Linux x64 路线；仍须该设备、该安装的完整执行验收 |
 | **Mac** | Darwin arm64；Apple M5；32 GiB | 可准备有限标量 Mach-O 对象；还需 Apple linker/SDK、适用签名/装载策略、loaded bytes/RX/整数 ABI 与 owner；不借 Linux ARM 资源能力 |
 | **ROG** | 本次固定硬件读取失败 | OS/ISA 与可用性未确认，不能计为可用 HIA 宿主，也不由别名猜 Windows 或 Linux |
@@ -57,7 +57,7 @@
 
 ## 4. complete-pipeline 已实现，当前仍待执行验收
 
-新公开 `hepta.hia_core_api.build_core_pipeline_object` 已完成静态合流候选a246515：显式source-export、primitive-v8单模块Core、Linux x86-64 ELF object-only，要求独立operator manifest SHA及同一入口期限。当前快照尚未移动代码分支，Source14与真实Native1也未执行。原五个 `build_profiles()`、`build_core()` 和CLI选择保持原合同；候选不是第六个可选profile，也未接入Agent/MCP或安装版。[完整来源及边界](audit/evidence/v38/complete-source-candidate-index.json)
+公开 `hepta.hia_core_api.build_core_pipeline_object` 已随799/86b进入工作分支，Source14修正后14/14通过；其单模块primitive-v8、Linux x64 object-only及独立manifest/源码/期限要求保持。新Agent source-pipeline接线已由b370进入37fa，Runtime对应作者已发布948397；新目录已经实际生成，Source8原120秒超时，仍须完成同源Source、Rust和真实新profile MCP。原五profile保持原合同，不向它们转授新资格。[Source14](audit/evidence/v38/complete-source14-r2-root-review.json)、[新接线](https://github.com/TrillionniumFoundation/Hepta/blob/b370a25e4af14a3fc0d5793c9b9adf932e9a8e84/docs/HIA_COMPLETE_PIPELINE_AGENT_SOURCE_V1.md)
 
 [readonly]: audit/evidence/v38/installed-mcp-and-lan-readonly-observation.json
 [api]: https://github.com/TrillionniumFoundation/Hepta/blob/b6020051d146601d8ba2a270f9d0f76c0331ec47/hepta/hia_core_api.py
@@ -69,3 +69,9 @@
 [android-history]: https://github.com/TrillionniumFoundation/Hepta/blob/b6020051d146601d8ba2a270f9d0f76c0331ec47/docs/evidence/hia-aarch64-main-20261211/PR1265_ANDROID_REVIEW.json
 [android-abi]: https://developer.android.com/ndk/guides/abis
 [qnn]: https://docs.qualcomm.com/nav/home/QNN_general_overview.html?product=924033590759186372
+
+## 5. R54：三种实际对象与设备执行边界
+
+桌面首轮Linux对象已生成，但脚本错误要求空引用而拒绝，原R1 HOLD保留。后继R2复用已核验的固定源码，在独立的小控制目录中实际完成三个目标：Linux x64 ELF 1,024 B、macOS ARM64 Mach-O 524 B、Android ARM64 ELF 864 B，三个子进程及原outer均exit0。Root与独立审阅分别核对完整二进制、59个逻辑记录/31份正文、8份260文件来源快照、83个已加载模块，以及控制/Python前后身份；两个ARM对象的172 B文本相同，格式与符号约定不同。Linux精确保留abort导入，两ARM无未定义符号。原R1 HOLD及旧复制准备UNKNOWN保留，未知任务没有重启。桌面后续C阶段已完成一次链接和一次8输入调用：完整144 B stdout与Root独立BigInt oracle一致，stderr空，原outer与目标均exit0；16,344 B PIE前后逐字一致。Root另读全部45名字/34正文及9份原transport响应，并将247 B HIA文本接合到最终PIE：239字节不变，两处共8字节PLT32重定位逐项算符号地址。260源文件、16项工具、4份前后快照与4个加载模块身份一致，原同一120秒case实际15.849秒，含编排与回读，不作性能成绩。该有限桌面ABI结果不覆盖Mac/Android执行、JNI/App或全部输入安全。[C完整原件](audit/evidence/v38/lan-desktop-c-capsule.json)、[C Root复核](audit/evidence/v38/lan-desktop-c-root-review.json)[R2完整原件](audit/evidence/v38/lan-desktop-r2-capsule.json)、[Root](audit/evidence/v38/lan-desktop-r2-root-review.json)、[独审](audit/evidence/v38/lan-desktop-r2-peer-review.json)、[C阶段准入](audit/evidence/v38/lan-desktop-c-root-admission.json)
+
+Android原timeout帮助命令返回125与完整帮助文本；它未执行HIA对象、App、GPU或NPU程序。跨平台的下一项是原对象与各机链接器/SDK/ABI、实际加载及八项有限输入的结果逐台接合；手机CPU、JNI/App及GPU/NPU各自需要验收。当前主线快照及后继结果见[CURRENT](CURRENT.md)。

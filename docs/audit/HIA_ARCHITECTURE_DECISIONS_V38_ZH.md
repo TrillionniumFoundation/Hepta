@@ -1,8 +1,8 @@
-# HIA 架构、机器码、自举与 Agent 接入审计（证据系列 V38，修订 R53）
+# HIA 架构、机器码、自举与 Agent 接入审计（证据系列 V38，修订 R54）
 
 **结论：HIA 已具有独立语言语义、直接机器码路径和有实际证据的限定自举；“整套 Core 已完全自托管”“全语言绝对安全”“全局性能超过 Rust/C++”“一份代码已经覆盖全部局域网设备”仍未成立。** 本版把已执行结果、已发布源码、静态审阅和后续目标分开记录。整体状态为 **OPEN**。
 
-**最新同源状态：** 已发布修复为 Hepta [376dccd8](https://github.com/TrillionniumFoundation/Hepta/commit/376dccd80b29cf83bf625dd8197efcf58a85b7c5) 与 Runtime [a4b8afc5](https://github.com/TrillionniumFoundation/hepta-runtime/commit/a4b8afc537fa7eaa1789d4469a9053d887819711)。b602自身Source1027和Formal154、a4b8自身Rust CI117均已实际通过；b602/a4b8共同CI114则在原180秒cold门超时，后续MCP场景未执行。R2外围保管Source9、CI116正式生成和复制组合Source24已有各自原件；公开Core pipeline与上游child I/O已组成a246515静态候选，当前快照尚未发布该分支或执行Source14/Native1。已补实际安装服务只读发现及LAN/USB手机观察。详见11.19与 [CURRENT](../CURRENT.md)；11.1–11.18保留各自封存时点，不把历史排队或PASS当最新状态。
+**最新同源状态：** Hepta工作分支已发布[37fa0fe6](https://github.com/TrillionniumFoundation/Hepta/commit/37fa0fe677434cc74b20d0b403621db8934e24cd)，Runtime为[94839711](https://github.com/TrillionniumFoundation/hepta-runtime/commit/948397110b75ed2773b050bfc11ee6a764e3e3c4)。公开API Source14通过，CI119正式生成发布86b，86b Formal154通过；其组合Source失败已定位并修正进程隔离。新Agent的两轮正式产物一致，但Source8在120秒超时，前5项ok不能授予整组资格。三种LAN目标文件已实际生成并独立验收，桌面C链接及8输入执行已接合完整原件；Mac/Android目标执行仍待。详见11.20与[CURRENT](../CURRENT.md)；11.1–11.19保留各自封存时点。
 
 
 此前已取得普通 Source／Formal／Native 完整结果的历史产品提交为 [Hepta 2f338f92](https://github.com/TrillionniumFoundation/Hepta/commit/2f338f92064e5b67f2d3b77f15ab4469ab4a67b1)。它承接以 f633 为父的 5ea10125 六项作者修改，再加入正式生成的 SUPPORT；完整最终树为 `9c9c34ea948af14fa1ab79b5ea017403cf28fae8`，3,394 文件、92,332,666 B。托管 CI70 的专项 Source15 和 13 个阶段已实际通过；本提交自己的正式 Source961（14 组、961 个唯一方法、无失败／错误／跳过）和 Formal152 也已通过；CI80 普通 Native 原日志现已核为 66 组、1,630 次通过观察／1,507 个唯一 ID，cold 11/11、language 1,242/1,242、keyword 5,163 分列。Source15 与正式 Source 使用各自选择器，不拼接计数；新的两秒执行结果另由下述 CI81 的原件授予，不能由 Source／普通 Native 结果推定。[CI70](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49408299864)、[CI70 完整原件复核](evidence/v38/ci70-source15-root-review.json)、[2f Source／CI73](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49410366958/job/152083656469)、[2f Formal／CI72](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49410366955/job/152083655830)
@@ -704,13 +704,34 @@ CI117 Python为34组952次观察：951 PASS、1skip。742条打印ID中有29条�
 
 这给出逐设备验证的实际起点，不代表有限对象生成已经完成Mac/Android装载、JNI/Bionic/App或GPU/NPU适配。/dev/accel可见也不是HIA后端支持。最新职责和路线分别见[平台矩阵](../HIA_PLATFORM_MATRIX_A6095_ZH.md)、[Agent指南](../HIA_AGENT_STARTUP_A6095_ZH.md)、[自举缺口](../HIA_SELFHOST_FRONTIER_A6095_ZH.md)、[优化与性能](../HIA_OPTIMIZATION_AND_PERFORMANCE_A6095_ZH.md)。
 
+
+## 11.20 R54：实际生成、Source失败与三种目标文件
+
+37fa在b370上只改5条路径：四份CI122实际生成产物，以及Source workflow的两类进程隔离。全部3,454文件/94,330,234 B、唯一父提交、完整Git树和非强制ref回读已核；它是待自身资格的作者后继。Runtime948397已发布两份provider/test源文件，完成原工具实际格式化及独立静态审阅；嵌入目录、family/REA、Rust、真实新profile stdio MCP和安装服务迁移分别未取得新资格。[发布](evidence/v38/hepta-source-isolation-generated-publication.json)、[Runtime静态审阅](evidence/v38/mcp-runtime-integration-peer-review.json)
+
+内层公开Core pipeline及child I/O的Source14，首轮13通过/1失败，修正了测试在冻结源码后迟延导入依赖的构造顺序，第二轮14/14通过。生产守卫未改；86份冻结源文件、73个加载模块以及前后控制/工具身份已接合。CI119两轮共10条正式生成命令全部0，五产物与完整来源图逐字一致，实际SUPPORT已发布86b。[Source14原件](evidence/v38/complete-source14-r2-capsule.json)、[Root](evidence/v38/complete-source14-r2-root-review.json)、[CI119 Root](evidence/v38/ci119-generation-root-review.json)
+
+历史b602自身Native的CI118已完整核读：95步骤成功，67组1,638次PASS观察/1,515唯一打印ID，零skip/error，cold日志11/11且B1=B2=B3。Native和keyword大artifact目前仅核日志元数据，正文未下载；该旧门不覆盖37fa。[Native Root](evidence/v38/ci118-b602-native-root-review.json)、[独审接合](evidence/v38/ci118-b602-native-root-peer-join.json)
+
+86b自身CI120 Formal的4组7+114+21+12方法，共154唯一ID全ok、零skip。114项抽象模型定理、register_safety的14定理/272 VM、初始化16定理以及3项loaded检查按各自范围记录；不能把其中某个native_cases=0扩展为整项Formal没有加载执行。1,363文件/5,684,291 B artifact仍仅是日志元数据，未读取其单独证明或机器正文。[Formal Root](evidence/v38/ci120-86b-formal-root-review.json)、[独审接合](evidence/v38/ci120-86b-formal-root-peer-join.json)
+
+86b自己的组合Source在CI121失败：15组共1,051个唯一方法，1,046个ok；5个方法产生13条错误记录（3条直接错误、10条subtest错误），主组817项用时848.046秒。首因已由源码和原日志接合：loadTestsFromNames预先导入公共completion测试，正常的tools.provider_adapter namespace package没有具体__file__，与完整pipeline的封闭来源要求冲突。37fa将公开Source9和Agent Source8分别移入原gate的独立进程，所有Source selector及整个Native job保持；生产守卫和测试正文未改。修复自己的实际结果仍待取得。[失败原日志](evidence/v38/ci121-86b-source-original.log.txt)、[Root计数](evidence/v38/ci121-86b-source-root-review.json)、[因果与修复](evidence/v38/ci121-source-isolation-review.json)
+
+新接线的CI122已完成两轮、共10条正式生成命令，全部exit0；5份产物在两轮与最终回读中逐字一致，原11项工具顺序、名称及全部输入schema保持。随后Source8在原120秒期限超时：前5方法ok，第6进入后没有终态，最后2项未进入；不能由最后打印位置判为死锁，也不能把结果中的source_tests=0解释为未运行任何测试。原清理50.21毫秒并回收leader；独立source-final完整，专门的source-after-tests记录缺失照实保留。4份实际变更产物已进入37fa；同源观察载体7acbb已发布，保留原预算与完整8项，并增加分段耗时和调用栈，结果待取得。[原日志](evidence/v38/ci122-source8-original.log.txt)、[Root完整接合](evidence/v38/ci122-source8-root-review.json)、[实际部分stderr](evidence/v38/ci122-source8.stderr.txt)
+
+CI123对Runtime adc915／Hepta86的联合门已取得取消终态与完整原日志：冷启动11/11及B1=B2=B3、语言覆盖1,242项、默认＋Typed MCP的15项报告检查、Resource MCP的41项报告检查分别打印PASS；5组147个具名Source/控制测试均ok，四个v2 owner准备也完成。固定f0 compile-only场景随后被取消，整项仍为CANCELLED，不能转授新37fa／948资格。完整169,184,756 B artifact已经下载并核SHA；其中固定编译器报告为STARTED，保留三操作、重放及后续原件分页，仍缺最终成功与收尾验收。下一步定位原件读取成本，原45分钟及cold180＋3预算保持。[原日志](evidence/v38/ci123-adc86-common-original.log.txt)、[Root日志范围复核](evidence/v38/ci123-adc86-common-root-review.json)
+
+新source-pipeline保持六项管理员配置和11项工具入参，连接真实Core准入、原件保管、candidate/verify/emit及重启重放。Source控制只替代进程执行边缘；真实MCP必须使用同源cold和完整manifest，固定profile、原权限、请求归属及对象输出合同。前五Source方法通过不等同于stdio、安装或目标执行。[Agent接线](evidence/v38/mcp-pipeline-integration-peer-review.json)、[实际完整目录生成](evidence/v38/ci122-source8-root-review.json)
+
+后继R2复用已核验的固定源码，在独立的小控制目录中实际完成三个目标：Linux x64 ELF 1,024 B、macOS ARM64 Mach-O 524 B、Android ARM64 ELF 864 B，三个子进程及原outer均exit0。Root与独立审阅分别核对完整二进制、59个逻辑记录/31份正文、8份260文件来源快照、83个已加载模块，以及控制/Python前后身份；两个ARM对象的172 B文本相同，格式与符号约定不同。Linux精确保留abort导入，两ARM无未定义符号。原R1 HOLD及旧复制准备UNKNOWN保留，未知任务没有重启。桌面后续C阶段已完成一次链接和一次8输入调用：完整144 B stdout与Root独立BigInt oracle一致，stderr空，原outer与目标均exit0；16,344 B PIE前后逐字一致。Root另读全部45名字/34正文及9份原transport响应，并将247 B HIA文本接合到最终PIE：239字节不变，两处共8字节PLT32重定位逐项算符号地址。260源文件、16项工具、4份前后快照与4个加载模块身份一致，原同一120秒case实际15.849秒，含编排与回读，不作性能成绩。该有限桌面ABI结果不覆盖Mac/Android执行、JNI/App或全部输入安全。[C完整原件](evidence/v38/lan-desktop-c-capsule.json)、[C Root复核](evidence/v38/lan-desktop-c-root-review.json)[R2完整原件](evidence/v38/lan-desktop-r2-capsule.json)、[Root](evidence/v38/lan-desktop-r2-root-review.json)、[独审](evidence/v38/lan-desktop-r2-peer-review.json)、[C阶段准入](evidence/v38/lan-desktop-c-root-admission.json)
+
 ## 12. 按依赖推进的关闭条件
 
 | 顺序 | 交付与关闭条件 |
 |---|---|
-| 1. 同源资格 | 完成 R2、复制组合和公开 producer 的实际生成、源码门及新的完整 Native/cold；失败保留首因。再配对 Runtime 跑所有 MCP 场景，不能跳过失败门或借旧 PASS。 |
-| 2. 公开 pipeline | 固定 current compiler 和独立 manifest 身份；真实 Core → workspace → 完整 HIA pipeline → 对象，检查 exports/imports、完整输入/产物/收据、总期限、拒绝与失败清理。Source 和真实 Native 分别验收。 |
-| 3. 产品接入 | 为该精确入口补 discovery、source-export/安装合同与 Rust provider 选择；保持权限、owner、请求身份及 compile-only 边界，不能由 Agent 自选路径扩大权限。 |
+| 1. 同源资格 | 验证37fa隔离修复，定位Source8原120秒超时；以同一源码完成正式生成及Source/Native，再配对Runtime完成目录/family/REA、Rust和全部MCP场景。保留已有失败及缺件。 |
+| 2. 公开 pipeline | 固定 current compiler 和独立 manifest 身份；真实 Core → workspace → 完整 HIA pipeline → 对象，检查 exports/imports、完整输入/产物/收据、总期限、拒绝与失败清理。Source14已通过，真实Native1及完整cold须取得自己的结果。 |
+| 3. 产品接入 | 完成已实现新profile在真实stdio MCP上的discover→context→candidate→verify→emit→readback/replay，保留实际cold/source/manifest身份、权限和请求归属；再取得安装服务迁移收据。 |
 | 4. 全 Core 自托管 | 列出所有语法/Core/复合与 nominal 形式的覆盖矩阵；关闭宿主 payload 依赖，取得当前编译器自己的完整冷固定点、不同种子/独立验证及实际产品调用链证据。 |
 | 5. 安全证明 | 扩大具体性质和机器语义范围，证明检查器/证书边界并列明 TCB；对 Rust＋其证明工具使用同等假设，保留 unknown/unsupported。 |
 | 6. NDU 与性能 | 固定同语义强 C++/Rust 基线，记录完整模型交互、费用和失败搜索成本；测 steady-state、tail latency、构建/验证成本、代码/栈及无收益案例。 |

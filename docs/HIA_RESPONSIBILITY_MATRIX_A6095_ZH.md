@@ -2,7 +2,7 @@
 
 **HIA 有自己的显式语法、Core 数据模型、类型及 effects/ownership 规则；实现这些规则的程序使用 Python、Rust 或 HIA，不改变输入语言的身份。** `.hepta` 是文件后缀，`hia-asm.v1` 是显式汇编语法；JSON Core 是结构化输入表示。两者都不能与“宿主实现语言”混为一谈。
 
-下表保留 Hepta `1f8f4cc5…` 到 `4d3e67af…` 的逐项职责来源；其正式派生版本为 `b6020051…`。后继 `5be8e307…` 只修改 pipeline 保管工具和专项测试，Runtime 当前修复为 `a4b8afc5…`。b602 自身 Source 1,027 个唯一测试及 Formal154 已通过；同源 common CI114 则在原180秒 cold预算内未完成，后续MCP场景跳过。Source、Formal、Native、共同MCP、安装身份分别验收。CI116已实际正式生成R2对应SUPPORT，十条命令通过、两轮完整结果一致；其结果不授予完整Core或新Native资格。最新推进及原件见 [CURRENT](CURRENT.md)。
+下表保留 Hepta `1f8f4cc5…` 到 `4d3e67af…` 的逐项职责来源；其正式派生版本为 `b6020051…`。后继 `5be8e307…` 只修改 pipeline 保管工具和专项测试，该轮Runtime修复为 `a4b8afc5…`。b602 自身 Source 1,027 个唯一测试及 Formal154 已通过；同源 common CI114 则在原180秒 cold预算内未完成，后续MCP场景跳过。Source、Formal、Native、共同MCP、安装身份分别验收。CI116已实际正式生成R2对应SUPPORT，十条命令通过、两轮完整结果一致；其结果不授予完整Core或新Native资格。最新推进及原件见 [CURRENT](CURRENT.md)。
 
 | 职责 | `1f8` 的实际实现与范围 | `4d3` 变化及尚缺边界 | 不可变源码 |
 |---|---|---|---|
@@ -64,4 +64,4 @@ R2将既有workspace pipeline的有界读入、固定FD、原进程清理、同�
 
 现有安装服务的实际只读发现已经返回语言/目标/后端合同，但其catalog、worker、backend尚未与本次审计来源join；[真实读取投影](audit/evidence/v38/installed-mcp-and-lan-readonly-observation.json)不构成当前代码的部署收据。
 
-当前a246515静态合流另加入source-export公开API及子进程I/O修复，九路径完整来源已固定；Source14和Native1尚未执行，分支尚未移动。[候选职责与检查](audit/evidence/v38/complete-source-candidate-root-review.json)
+R54：公开API/child I/O的Source14通过，CI119实际生成已发布86b，86b Formal154通过；该版组合Source失败的进程导入冲突已在37fa修正。CI122两轮产物逐字一致，但Agent Source8原120秒超时，前5项ok不能授予整组资格。37fa/Runtime948397的接线、正式派生、源码测试、实际Native、真实MCP与安装迁移分别验收；上述结果没有关闭完整Core、默认路线和多平台职责缺口。[最新状态](CURRENT.md)、[CI121](audit/evidence/v38/ci121-86b-source-root-review.json)、[CI122](audit/evidence/v38/ci122-source8-root-review.json)

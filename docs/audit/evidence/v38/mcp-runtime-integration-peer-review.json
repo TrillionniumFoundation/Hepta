@@ -1,0 +1,215 @@
+{
+  "schema": "hia.audit.runtime-complete-pipeline-provider-static-peer.v1",
+  "verdict": "NO_CONFIRMED_STATIC_BLOCKER_IN_REVIEWED_TWO_FILE_INTEGRATION",
+  "status": "STATIC_PEER_NO_RUST_TEST_NATIVE_OR_MCP_QUALIFICATION",
+  "repository": "TrillionniumFoundation/hepta-runtime",
+  "inputs": {
+    "author_bundle": {
+      "bytes": 859185,
+      "sha256": "3928ab8502d100d0a0b4eabd1d66f79c63b5c01e44900f051aaaebba6e542f68",
+      "git_blob": "0a69541483d799fb5b380cd2ca626c6236c21402"
+    },
+    "author_patch": {
+      "bytes": 28464,
+      "sha256": "0463632860a9ecc9be03ffecbd02e26b07dcfc8f56566a7dccefe8baa89e31d6",
+      "git_blob": "4beb93260bfd01ddad2778c0238aeb4883203415"
+    },
+    "format_index": {
+      "bytes": 4855,
+      "sha256": "5010ccde9972f04ad15237a8180ea133c98489f1df9a048e49de7a0b2dc48338",
+      "git_blob": "76d49c619fdd7a16cb213bd16da519f072142169"
+    },
+    "format_patch": {
+      "bytes": 29603,
+      "sha256": "883ff3b291eaa008511f1150d39d73d2d71aba5228eb87cc114ad3eed1092d98",
+      "git_blob": "e91f0784b700c26240032acf26da90865c02a4f9"
+    },
+    "prior_hepta_integration_peer": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "git_blob": "72952d00a10cd1c7e056591b05169d0e76da53bf"
+    },
+    "prior_hepta_producer_bridge_peer": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "git_blob": "e9e87a6f4039db8c4d1f4b2321735433de375615"
+    }
+  },
+  "base": {
+    "author_commit": "a4b8afc537fa7eaa1789d4469a9053d887819711",
+    "author_tree": "a39bb0d1c7bcc09275aed1772a12b001f4a9739a",
+    "actual_integration_commit": "adc9151a1c894109dd088c6a4ede3a68e6a25f0b",
+    "actual_integration_tree": "8ee41d8f8f8ba00da694b1a90806950185aa4d5c",
+    "actual_two_before_files_full_read_and_hash_joined": true,
+    "other_descendant_workflow": "The adc common-workflow 86b source selection is outside these two files and must remain unchanged."
+  },
+  "files": [
+    {
+      "path": "src/mcp/hia_provider.rs",
+      "actual_adc_before": {
+        "bytes": 88248,
+        "sha256": "5cced96df01a107304054f1722e330524642d2ea8d81775dd192a44dc586fa00",
+        "git_blob": "30cbab5b21856430675f10b3fe8836996e1cb027"
+      },
+      "author_after": {
+        "bytes": 96134,
+        "sha256": "ee44a4f38a57a1bd0a6e30b7d95f2744c4e0f1dccd656ee927442f0a0b3bbc2a",
+        "git_blob": "cb26872d8cc8d48a532a4291b4ea197bb00cb689"
+      },
+      "formatted_after": {
+        "bytes": 96406,
+        "sha256": "cc8578c7ed117b0162e37e1c03ebed76342a3cf0978c24067abeea5769a35f5b",
+        "git_blob": "c11b04d97d2de2b28df046e726598ae966631873"
+      }
+    },
+    {
+      "path": "src/mcp/hia_provider_tests.rs",
+      "actual_adc_before": {
+        "bytes": 268894,
+        "sha256": "4ed54316cf82d01d29bd244b9607f6bfacf0ab59725b721a021f589f041da11f",
+        "git_blob": "db9607f13c50752d053a84f087c5498f3648af82"
+      },
+      "author_after": {
+        "bytes": 284190,
+        "sha256": "92a697f0d91afa81c4630c9877a770d97d80f8f69231ce8b1f5e6c1a7db47546",
+        "git_blob": "59c215ef304503469bda81842894296f665adb44"
+      },
+      "formatted_after": {
+        "bytes": 284872,
+        "sha256": "375a9fa90bf1a4bb2b1de67437922deb076f967410465a2d9cbed09223edc370",
+        "git_blob": "4fda87f132fb6596d744c1906f66326048c64fd0"
+      }
+    }
+  ],
+  "mechanical": {
+    "author_strict": [
+      {
+        "path": "src/mcp/hia_provider.rs",
+        "hunks": 16,
+        "forward": true,
+        "reverse": true
+      },
+      {
+        "path": "src/mcp/hia_provider_tests.rs",
+        "hunks": 1,
+        "forward": true,
+        "reverse": true
+      }
+    ],
+    "format_strict": [
+      {
+        "path": "src/mcp/hia_provider.rs",
+        "hunks": 10,
+        "forward": true,
+        "reverse": true
+      },
+      {
+        "path": "src/mcp/hia_provider_tests.rs",
+        "hunks": 12,
+        "forward": true,
+        "reverse": true
+      }
+    ],
+    "all_embedded_and_standalone_pins_checked": true,
+    "old_provider_functions": 41,
+    "old_function_bodies_exactly_unchanged": 37,
+    "changed_original_functions": [
+      "validate_profile",
+      "process_params",
+      "validate_frozen_with_contract",
+      "validate_result_bindings"
+    ],
+    "new_function": "CompletePipelineSourceProfile::as_str",
+    "formatted_function_count": 42,
+    "old_test_prefix_bytes": 268894,
+    "old_test_prefix_byte_identical_even_after_formatting": true,
+    "new_test_methods": 6,
+    "format_hunks_read_in_full": true,
+    "format_observation": "All22 format hunks contain layout changes and syntactically optional trailing separators; no changed identifier, literal, guard or assertion was found. This is a static comparison, not a Rust compilation proof."
+  },
+  "findings": [
+    {
+      "area": "Closed six-field operator selection",
+      "result": "PASS_STATIC",
+      "detail": "The new enum admits only hepta.hia.agent.complete-pipeline-source-object.v1. Six Option fields default to absent and skip serialization when absent; explicit null maps back to the old absent shape, preserving prior profile/request bytes. Partial tuples are rejected, as are unknown enum values and unknown profile fields. The selected root must equal the configured working directory exactly, and manifest/cold paths must differ."
+    },
+    {
+      "area": "Host and path policy",
+      "result": "PASS_STATIC",
+      "detail": "The existing Linux executing/writable host requirement, profile digest checks, catalog identity, resource bounds and approved-root checks remain. Manifest and cold records require exact lowercase SHA256, canonical absolute lexical paths, permitted read prefixes, exclusion from protected roots and mutable state. The sibling hia-workspace-compile image path receives the same read-policy/state exclusion checks. The source cwd remains disjoint from the state root and within allowed cwd prefixes. These are configured host-policy checks, not independent remote same-FD file observation; actual file/image/source pin verification belongs to the already reviewed Hepta producer."
+    },
+    {
+      "area": "Exclusive producer and retained-owner boundaries",
+      "result": "PASS_STATIC",
+      "detail": "A selected complete pipeline rejects any non-null native_helpers_,selfhost_,hosted_scalar_,typed_scalar_workspace_,resource_workspace_,compiler_owned_source_ or worker_release_ field. Worker-release and Typed checks also explicitly reject the new family. C703 builds refuse this profile. Frozen historical catalogs reject complete_pipeline_source_ fields, while existing owner admission, terminal consumer and observe-only logic remain byte-identical. Existing producer branches receive no default change."
+    },
+    {
+      "area": "Fixed launcher and request identity",
+      "result": "PASS_STATIC",
+      "detail": "process_params selects exactly administrator-root/tools/run_hia_complete_pipeline_source_worker.py with -I -B and forwards the six fixed flags once. The old expected worker/backend/catalog pins and request-json stdin remain; no caller path chooses a Python executable, host, cwd, state root or producer. prepare_request, canonical serialization and mutation_owner_key are unchanged. All six fields enter the canonical profile digest and then request digest. Mutations retain the same tool/request_key durable owner identity, so a changed selection collides rather than silently acquiring another owner; readonly request identities change with their complete request. Frozen process reconstruction still compares all original args/env/stdin/limits."
+    },
+    {
+      "area": "Caller schemas and output scope",
+      "result": "PASS_STATIC",
+      "detail": "Neither file changes the eleven public input schemas or adds a tool. Completed emit/verify responses must carry the selected exact marker, x86_64-unknown-linux-gnu and lowercase elf. Unselected markers, even null-present markers, are rejected; this marker is forbidden on all other completed tool results. Old family markers remain mutually checked. Complete pipeline emission requires object, canonical codegen, nonempty verification receipt references, exact producer name and false linker/native-target/adopted/LLVM/external-assembler flags."
+    },
+    {
+      "area": "Core admission and nonexecution",
+      "result": "PASS_STATIC",
+      "detail": "Completed verification admits only subject={kind:core}, one core_admission claim and no base. The checker claim/method must be Core admission; original checks-count, candidate/base/context, property/validation-profile, installation and native-selection bindings remain. Candidate success requires an explicit core-json import; workspace imports, assembly and patch routes are refused. Completed evaluate/adopt/rollback and direct-lowering inspection are refused. Rejected responses remain legitimate domain refusals. Runtime does not itself parse Core bytes or ELF/object bodies here: the byte-level Core/object/source/receipt connection remains the trusted pinned Hepta worker/producer responsibility, previously reviewed separately."
+    },
+    {
+      "area": "Actual tests and proof limit",
+      "result": "PASS_STATIC_DEFINITIONS_ONLY",
+      "detail": "Six added methods materially test configuration/serialization, exact launch arguments, request ownership, report markers/false flags, Core-only claims and caller-field rejection. They use constructed configurations, artifact references and report JSON; they do not compile actual Core, run the pipeline image, inspect a produced object, start a worker, or establish MCP/Native success. The normal-catalog test definitions require a positive report template to be accepted before checking its single-field mutations, while C703 follows explicit refusal assertions; individual is_err cases may be rejected by the schema before a specific binding branch."
+    }
+  ],
+  "test_coverage": [
+    {
+      "id": "complete_pipeline_source_has_a_closed_exclusive_six_field_operator_tuple",
+      "coverage": "All64 field-presence masks; null omission roundtrip;24 wrong-type values; unknown enum; eight existing selection fixtures mixed with all six fields; source-root mismatch, state/outside paths, malformed pins and manifest/cold alias rejection.",
+      "limit": "No live remote path or file access; ARM/Worker-release family rejection is also directly evident in the production prefix predicates."
+    },
+    {
+      "id": "complete_pipeline_source_uses_fixed_isolated_launcher_and_keeps_request_ownership",
+      "coverage": "Fixed isolated launcher/cwd, six exact flags once, no module launcher or HEPTA_HIA owner environment; stable mutation key and changed profile/request digests; altered four manifest/cold fields change readonly identity.",
+      "limit": "Prepared request values only; no process is launched."
+    },
+    {
+      "id": "complete_pipeline_source_object_results_preserve_exact_selection_and_nonexecution",
+      "coverage": "Normal positive complete-pipeline report;13 marker/target/producer/flag mutations; executable/empty-receipt/machine-plan refusals; rejection under unselected or other producer profiles.",
+      "limit": "Synthetic artifact/reference report, not generated object verification."
+    },
+    {
+      "id": "complete_pipeline_source_verification_is_only_complete_core_admission",
+      "coverage": "Positive Core report; three non-Core claims, non-null base, changed checker method/installation/native-selection and unregistered marker rejection.",
+      "limit": "The existing scoped proof fixture supplies the report; no new Core verifier or proof runs."
+    },
+    {
+      "id": "complete_pipeline_source_candidates_require_core_json_without_granting_execution",
+      "coverage": "No completed execution/adoption/rollback/lowering inspection; actual domain rejection remains admissible; positive core-json import and assembly/workspace/patch result refusals.",
+      "limit": "Response-binding controls, not an end-to-end pre-launch denial test."
+    },
+    {
+      "id": "complete_pipeline_operator_fields_are_not_caller_inputs_or_unselected_markers",
+      "coverage": "Each of six operator fields rejected as a caller hia_artifact input; eleven-tool count retained; marker rejection on seven other completed tools and unselected verify/emit.",
+      "limit": "The complete eleven input-schema equality is separately enforced by the frozen official-generation/Source8 method, not exhaustively reimplemented by this one test."
+    }
+  ],
+  "metadata_boundary": {
+    "actual_rustfmt_after_bytes_reviewed": true,
+    "rustfmt_execution_receipt_scope": "The supplied format index reports one successful formatter invocation and zero Rust tests. This peer read the index and exact patch/after bodies; it did not independently audit the formatter's private terminal artifacts.",
+    "runtime_catalog_and_family_and_REA": "Pending actual generated Hepta catalog copy and official Runtime projection. The old copied catalog cannot qualify the new marker/result contract; do not hand-edit derived hashes.",
+    "product_gate": "Rust compile/test and a real same-source stdio/worker acceptance remain separate future gates. Neither old a4b8/adc CI nor Hepta Source8 transfers them."
+  },
+  "read_scope": "Full author before/after bundle and17 hunks; complete formatted provider body; all22 format hunks; six appended test methods plus their existing configuration/emission/proof/report/C703 helpers; full-byte hashing of both complete formatted files and exact old test-prefix comparison; exact actual adc before-file reads. No full Runtime tree or unchanged entire test suite semantic audit repeated.",
+  "not_performed": {
+    "Cargo": 0,
+    "Rust_tests": 0,
+    "Source": 0,
+    "Native": 0,
+    "MCP": 0,
+    "product_or_solver_execution": 0,
+    "original_Actions_endpoints": 0,
+    "artifact_downloads": 0,
+    "ref_writes": 0
+  }
+}

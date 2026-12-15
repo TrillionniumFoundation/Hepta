@@ -1,8 +1,8 @@
-# 全 Core 自托管：基线缺口与 R2 推进
+# 全 Core 自托管：能力边界与接线进展
 
 ## 结论与固定范围
 
-**R53更新：** 下表保留b602的实现职责基线。后继 [5be8](https://github.com/TrillionniumFoundation/Hepta/commit/5be8e3072c78153abc8f4177ad27455a3e435e57) 已修复workspace pipeline的保管边界，专项Source9实际通过；CI116两轮正式生成也已实际通过。公开API接缝已另行实现并组成a246515静态候选，Source14与Native1待执行；它仍不能被推为默认API、MCP或安装迁移完成。[R2复核](audit/evidence/v38/pipeline-r2-root-review.json)、[正式生成](audit/evidence/v38/ci116-r2-generation-root-review.json)
+**R54更新：** 下表保留b602职责基线。公开pipeline的Source14实测14/14通过，CI119正式生成发布86b；86b自身Formal154通过，其组合Source随后因正常namespace导入与封闭来源要求冲突而失败。37fa保留全部selector并将两类Source单独运行，附入CI122两轮一致的实际生成产物；该轮Agent Source8仍在120秒超时，5方法ok、后续未完成。Runtime948397接线已发布，Rust/真实MCP仍须各自验收。LAN三个对象由hosted路径生成，不能计为完整Core、composite/nominal或宿主服务退役。[最新完整状态](CURRENT.md)、[Source失败](audit/evidence/v38/ci121-86b-source-root-review.json)、[Source8](audit/evidence/v38/ci122-source8-root-review.json)
 
 
 本稿固定 Hepta `b6020051d146601d8ba2a270f9d0f76c0331ec47`，树 `2ae3add5a324e44976ffabbcd09109ee20fa765f`。它已完成官方派生同步；本稿不替其后续 Source、Formal、Native 或 MCP 运行下结论。SUPPORT 的 `whole_HIA_language_self_hosted=false` 仍准确：有限编译器固定点、若干原生组件与完整语言／产品入口贯通，是不同验收对象。[S1]

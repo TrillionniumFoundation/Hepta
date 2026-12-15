@@ -1,0 +1,141 @@
+{
+  "schema": "hia.audit.desktop-c-abi-root-activation.v1",
+  "status": "ONE_PREPARATION_ONE_LINK_AND_CONDITIONAL_ONE_RUN_ADMITTED_NOT_EXECUTED",
+  "source": {
+    "commit": "799a9e0ec2a1417a772714e6559774639a91093d",
+    "tree": "7335339ab07b79a1bde5cc1792a08354a9d0702d",
+    "files": 260,
+    "bytes": 4050120,
+    "map_git_blob": "ad7280b6f344267355efac73750c9fe4352cd3b7"
+  },
+  "index": {
+    "bytes": 4591,
+    "sha256": "6fce8bc308a8060bfe45b36124b096af1369addf910b2652834fadc8427db1b1",
+    "git_blob": "b34392bacd3583bae30cf7900df638f09d53759e"
+  },
+  "full_bundle": {
+    "bytes": 94282,
+    "sha256": "514428224f8bef31f1f4d10366e52aa6dba7f20ba608d5432cee5507d0401ccd",
+    "git_blob": "b22510d044033b7d7e38045b217772512606a1c3"
+  },
+  "independent_peer": {
+    "bytes": 11289,
+    "sha256": "ad1a579f6ce7e8205bd60fd0a1153dc2bc1b700f56cb7ca7a8529a8a2f79271b",
+    "git_blob": "beb8a4eac0c2c11bfc08704e55a5be0c8029e9f9"
+  },
+  "r2_root": {
+    "bytes": 12031,
+    "sha256": "0d42d44f5f4270bc454d7604faea78f5a1392587ae4a50488314dae23671d369",
+    "git_blob": "e89c97a4d4c7ed7cdb2d2d2c4bed2521f261e7af"
+  },
+  "r2_independent_peer": {
+    "bytes": 18383,
+    "sha256": "f3f74451ac6682b2f1f92f003b93e0eac3b4e0ce5e749b5c792f7883602cbc6d",
+    "git_blob": "9590f18a9f3aab52f9dc84070bbd12521d376c50"
+  },
+  "r2_lossless_identity_preparation_join": true,
+  "controller": {
+    "bytes": 19156,
+    "sha256": "c094b5a3a09fad545da06094f9e31d14cbcd559c8541bee7bb355af41afe65f4",
+    "git_blob": "31b8346fa0dcd25c13fb88fced925b9ebd08cc0a"
+  },
+  "preparation_script": {
+    "bytes": 4192,
+    "sha256": "ec1aef478afcdc1e05ce039e49f6d9ba3a13ae00c9da7ce53272f3dd49837877",
+    "git_blob": "090f943587da88b43aaf5d3cbd11d85250e8e785"
+  },
+  "disabled": {
+    "bytes": 3177,
+    "sha256": "4aa766cd3cc497a95a4090978095d905dff805302bd53a9d65b5fe754aedc29d",
+    "git_blob": "b15f28552bf6c229636e2779dfa40a79d6037a59"
+  },
+  "active": {
+    "bytes": 3176,
+    "sha256": "4fb98d458e7c48041e1b3808b5e24068ba46f7f109b0f24e4aae2a0d6a64a7bb",
+    "git_blob": "0d97b2f94342737cf3761dcb22ad24bb4ceb9fee"
+  },
+  "strict_review": {
+    "full_paths": 3,
+    "full_hunks": 3,
+    "delta_paths": 2,
+    "delta_hunks": 6,
+    "forward_and_reverse_exact": true,
+    "complete_initial_controller_and_final_delta_and_preparer_read": true
+  },
+  "originals": {
+    "object": {
+      "bytes": 1024,
+      "sha256": "ab60626e219b63a2bc5f3ddaf38fc76329980d8a0d85500528550d222178b146",
+      "git_blob": "ec3447138048b9ebac376269cff5dc13e4e454c8"
+    },
+    "caller": {
+      "bytes": 1145,
+      "sha256": "6ff9e119c3d58ea3a2ca3f233067dad8044aed4e84311de5aee9a0d4483f013a",
+      "git_blob": "6cf782fd2eddbfec2e9f5fdf97221e02d0ca983f"
+    },
+    "expected": {
+      "bytes": 144,
+      "sha256": "bff47b9abab9568b67a3823f0dc7aba073acc44dbe76563b0bd801527d42e7ef",
+      "git_blob": "849c1a2ad53217e12fc94822cd6d088c8cc22678"
+    }
+  },
+  "jobs": {
+    "host": "desktop",
+    "preparation_key": "hia-lan-cabi-799a-desktop-prep-a6095-v1",
+    "link_key": "hia-lan-cabi-799a-desktop-link-a6095-v1",
+    "run_key": "hia-lan-cabi-799a-desktop-run-a6095-v1",
+    "preparation_seconds": 33,
+    "link_memory_bytes": 536870912,
+    "run_memory_bytes": 268435456,
+    "cpu_quota_percent": 100,
+    "nice": 10
+  },
+  "outer_protocol": {
+    "link": {
+      "memory_max_bytes": 536870912,
+      "timeout_seconds": 120,
+      "cpu_quota_percent": 100,
+      "nice": 10
+    },
+    "run": {
+      "memory_max_bytes": 268435456,
+      "timeout_rule": "remaining original link-started120s deadline",
+      "cpu_quota_percent": 100,
+      "nice": 10
+    },
+    "run_requires_original_link_terminal": {
+      "state": "succeeded",
+      "exit_code": 0,
+      "timed_out": false,
+      "cancelled": false,
+      "output_complete": true,
+      "output_durable": true,
+      "terminal_publication_confirmed": true
+    },
+    "unknown_policy": "follow original durable identity read-only; never restart",
+    "acceptance": "both original outer terminal0 and complete original records"
+  },
+  "limits": {
+    "case_seconds": 120,
+    "post_seconds": 30,
+    "link_seconds": 30,
+    "target_seconds": 5,
+    "cleanup_seconds": 3,
+    "caller_alarm_seconds": 3,
+    "link_stream_bytes": 65536,
+    "target_stream_bytes": 4096,
+    "executable_bytes": 1048576,
+    "record_bytes": 1048576
+  },
+  "conditions": [
+    "Actual desktop AST and complete preparation records must succeed before link.",
+    "Link original durable terminal must be succeeded, exit0, not timed out/cancelled, complete and durable with terminal publication, and result/completion/input pins joined before run.",
+    "Run uses remaining original link-started120s absolute deadline; no reset or retry. An UNKNOWN job is followed only by original identity.",
+    "Both ordinary jobs must receive the specified actual memory/CPU/nice/timeout settings; matching JSON declarations alone are insufficient.",
+    "Retain original full stdout/stderr and linked binary, source/tool/input identities and all result/failure records. Public projections omit private IDs and are labeled.",
+    "No HIA regeneration, other-device or App execution, installation or ambient override cleanup is included."
+  ],
+  "qualified_now": false,
+  "link_executions_at_admission": 0,
+  "target_executions_at_admission": 0
+}

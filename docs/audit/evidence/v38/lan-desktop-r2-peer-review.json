@@ -1,0 +1,548 @@
+{
+  "schema": "hia.audit.lan-c-abi-inputs-and-r2-object-stage-independent-peer.v1",
+  "repository": "TrillionniumFoundation/Hepta",
+  "conclusion": "No confirmed discrepancy in the fixed eight-input oracle, three retained hosted objects, or R2 original-record joins. This is not C linkage, target execution, a cross-device ABI qualification, or a performance result.",
+  "source": {
+    "commit": "799a9e0ec2a1417a772714e6559774639a91093d",
+    "tree": "7335339ab07b79a1bde5cc1792a08354a9d0702d",
+    "file_count": 260,
+    "total_bytes": 4050120
+  },
+  "reviewed_capsules": {
+    "r1": {
+      "bytes": 135671,
+      "sha256": "118fa70047d018db48b956b79a36a38587e14cc5c9f7c471a0411471e73293ae",
+      "git_blob": "7e9b6b7ae632dbe05fac0209c8672327d4fedd4e"
+    },
+    "r2": {
+      "bytes": 309538,
+      "sha256": "e5f2aa5e1fad61de55e2f7d6f91261f6f1f8966fc34dfd72252cb4dbff700a0a",
+      "git_blob": "9999855493ec499f5e7668ce05a96c844be8dcec"
+    },
+    "r2_index": {
+      "bytes": 6610,
+      "sha256": "ef196760611f145e8aa997cc1493fc8ca162df300314d5fc4e67989fe7dc336b",
+      "git_blob": "afff2193f50d37f1565f2712693fdefdf1704d37"
+    }
+  },
+  "inputs": {
+    "portable.core.json": {
+      "bytes": 1920,
+      "sha256": "f7d344e4b5119f31f349bc47c6722595ed543d427df0e2cb9b9911fe14e4f7d5",
+      "git_blob": "647fb1eb84fab97ecf29bc960e1d848c42487459"
+    },
+    "caller.c": {
+      "bytes": 1145,
+      "sha256": "6ff9e119c3d58ea3a2ca3f233067dad8044aed4e84311de5aee9a0d4483f013a",
+      "git_blob": "6cf782fd2eddbfec2e9f5fdf97221e02d0ca983f"
+    },
+    "expected.stdout": {
+      "bytes": 144,
+      "sha256": "bff47b9abab9568b67a3823f0dc7aba073acc44dbe76563b0bd801527d42e7ef",
+      "git_blob": "849c1a2ad53217e12fc94822cd6d088c8cc22678"
+    }
+  },
+  "oracle": {
+    "rows": [
+      {
+        "input_decimal": "0",
+        "input_hex": "00000000",
+        "product_decimal": "0",
+        "sum_decimal": "1",
+        "output_decimal": "1",
+        "output_hex": "00000001"
+      },
+      {
+        "input_decimal": "1",
+        "input_hex": "00000001",
+        "product_decimal": "3",
+        "sum_decimal": "4",
+        "output_decimal": "4",
+        "output_hex": "00000004"
+      },
+      {
+        "input_decimal": "2",
+        "input_hex": "00000002",
+        "product_decimal": "6",
+        "sum_decimal": "7",
+        "output_decimal": "7",
+        "output_hex": "00000007"
+      },
+      {
+        "input_decimal": "3",
+        "input_hex": "00000003",
+        "product_decimal": "9",
+        "sum_decimal": "10",
+        "output_decimal": "10",
+        "output_hex": "0000000a"
+      },
+      {
+        "input_decimal": "2147483647",
+        "input_hex": "7fffffff",
+        "product_decimal": "6442450941",
+        "sum_decimal": "6442450942",
+        "output_decimal": "2147483646",
+        "output_hex": "7ffffffe"
+      },
+      {
+        "input_decimal": "2147483648",
+        "input_hex": "80000000",
+        "product_decimal": "6442450944",
+        "sum_decimal": "6442450945",
+        "output_decimal": "2147483649",
+        "output_hex": "80000001"
+      },
+      {
+        "input_decimal": "4294967294",
+        "input_hex": "fffffffe",
+        "product_decimal": "12884901882",
+        "sum_decimal": "12884901883",
+        "output_decimal": "4294967291",
+        "output_hex": "fffffffb"
+      },
+      {
+        "input_decimal": "4294967295",
+        "input_hex": "ffffffff",
+        "product_decimal": "12884901885",
+        "sum_decimal": "12884901886",
+        "output_decimal": "4294967294",
+        "output_hex": "fffffffe"
+      }
+    ],
+    "bytes_equal": true,
+    "pin": {
+      "bytes": 144,
+      "sha256": "bff47b9abab9568b67a3823f0dc7aba073acc44dbe76563b0bd801527d42e7ef",
+      "git_blob": "849c1a2ad53217e12fc94822cd6d088c8cc22678"
+    },
+    "calculation": "Independent BigInt ((x * 3) + 1) mod 2^32; no product or native execution."
+  },
+  "arithmetic_scope": {
+    "expression": "uint32_t((uint64_t)x * 3 + 1)",
+    "core": "Primitive-v8 calculate(u32)->u32, int.mul.wrap by 3 then int.add.wrap by 1, one return, no declared effects.",
+    "maximum_intermediate_decimal": "12884901886",
+    "rationale": "The C uint64_t intermediate cannot overflow for any uint32_t input. Conversion to uint32_t is modulo 2^32, matching the two explicit Core wrap operations. The independent eight rows equal all 144 bytes of expected.stdout.",
+    "execution_claim": "expected.stdout is an input oracle, not actual C execution output. Eight rows are finite samples; they are not an all-input equivalence proof."
+  },
+  "actual_stage": {
+    "inventory": {
+      "logical_records": 59,
+      "unique_bodies": 31,
+      "utf8": 28,
+      "binary": 3,
+      "logical_bytes": 956352,
+      "unique_bytes": 258452
+    },
+    "named_stage_originals": 52,
+    "result": {
+      "bytes": 3878,
+      "sha256": "ebe4cb0e1c3a56941ea364dcaf478ad58293409882cde360f2cf72fc4bfeb05c",
+      "git_blob": "ea362af2f68579395b236f8e17f3952b12769ce3"
+    },
+    "completion": {
+      "bytes": 313,
+      "sha256": "3481372a4b9e1dc4ab843bbb5466ed41e8262c5983308d572b0a6d11e8aff390",
+      "git_blob": "2f16fbbdbc1e2f39f4d73e75a4beb4c44d2e4f8e"
+    },
+    "commands": {
+      "bytes": 2657,
+      "sha256": "0ac7b16981121a9fa6ca49faaf7d8c8e1a71011f77eebc5220953a7ef401b59b",
+      "git_blob": "144b24506c111371adc686f719f82f6530273bb0"
+    },
+    "outer_stdout": {
+      "bytes": 287,
+      "sha256": "6ab2dbf035377eb4f23d27ed35c79d1a131ffed28974e9d1b9048c6a2cfb269b",
+      "git_blob": "2d7dc64e37664ec026377fc566e0df5f9fd59dcc"
+    },
+    "outer_stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "outer_terminal_projection": {
+      "bytes": 1357,
+      "sha256": "b674856ee0986c24796ab8e27d369ac53d7a0f006c08fae08ba9f059ba36c8f2",
+      "git_blob": "58c415ae4f025745e499c69608eb4f99882f6bc2"
+    },
+    "parent_and_children_exitcode": 0,
+    "child_stdout_stderr_bytes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "original_case_completion_seconds": 2.527581871021539,
+    "child_results": [
+      {
+        "profile": "linux-x64",
+        "seconds": 0.5418503088876605,
+        "ok": true,
+        "object": {
+          "bytes": 1024,
+          "git_blob": "ec3447138048b9ebac376269cff5dc13e4e454c8",
+          "name": "linux-x64.o",
+          "sha256": "ab60626e219b63a2bc5f3ddaf38fc76329980d8a0d85500528550d222178b146"
+        },
+        "receipt": {
+          "bytes": 3833,
+          "git_blob": "cc12e8332492ed91987641f5b2645e040681f75a",
+          "sha256": "19134f4f4032f5388ed264ecc895ccbccde2d61b7111818f989c8136dfa844ff"
+        }
+      },
+      {
+        "profile": "mac-arm64",
+        "seconds": 0.5882811769843102,
+        "ok": true,
+        "object": {
+          "bytes": 524,
+          "git_blob": "f489ac11d8c43778f00ba60828e1f2f40cba7697",
+          "name": "mac-arm64.o",
+          "sha256": "cdf111c634628e1741daa2c77f18722eca6a76ccfa3522d60d5c30643e935978"
+        },
+        "receipt": {
+          "bytes": 1996,
+          "git_blob": "dbc42dc96a69d31890737274017ff7125bc34f8d",
+          "sha256": "ff6803cda2557aa353c41c557c0cd90a15b99c96dea7355e812fd6a230903df0"
+        }
+      },
+      {
+        "profile": "android-arm64",
+        "seconds": 0.6044014790095389,
+        "ok": true,
+        "object": {
+          "bytes": 864,
+          "git_blob": "465d0bac83ea4c29b85a402d11445958c9601114",
+          "name": "android-arm64.o",
+          "sha256": "0bed00e43c1ac3aca3a42d7a42111253db3a29866ea1b06cc194abecde256c40"
+        },
+        "receipt": {
+          "bytes": 2183,
+          "git_blob": "12f9d469ee6645815c4680cf0119ec14b90172b0",
+          "sha256": "c9fa1c8f6be4d5141d2e9df78a1c6ba4de3cf7cbcc258fc130ba34c02c8253da"
+        }
+      }
+    ],
+    "c_links_requested": 0,
+    "target_invocations_requested": 0,
+    "mechanical_joins": [
+      {
+        "name": "59 logical / 31 unique / byte totals",
+        "pass": true
+      },
+      {
+        "name": "52 named stage originals",
+        "pass": true
+      },
+      {
+        "name": "result identity joins index",
+        "pass": true
+      },
+      {
+        "name": "parent success and exact 3 profiles",
+        "pass": true
+      },
+      {
+        "name": "no requested C link or target run",
+        "pass": true
+      },
+      {
+        "name": "complete result marker pin",
+        "pass": true
+      },
+      {
+        "name": "eight source raw bodies equal",
+        "pass": true
+      },
+      {
+        "name": "linux-x64 child nested parent equality",
+        "pass": true
+      },
+      {
+        "name": "linux-x64 completion/raw streams",
+        "pass": true
+      },
+      {
+        "name": "linux-x64 exact request/command/capture",
+        "pass": true
+      },
+      {
+        "name": "linux-x64 canonical Core input equality",
+        "pass": true
+      },
+      {
+        "name": "linux-x64 object/receipt pin",
+        "pass": true
+      },
+      {
+        "name": "mac-arm64 child nested parent equality",
+        "pass": true
+      },
+      {
+        "name": "mac-arm64 completion/raw streams",
+        "pass": true
+      },
+      {
+        "name": "mac-arm64 exact request/command/capture",
+        "pass": true
+      },
+      {
+        "name": "mac-arm64 canonical Core input equality",
+        "pass": true
+      },
+      {
+        "name": "mac-arm64 object/receipt pin",
+        "pass": true
+      },
+      {
+        "name": "android-arm64 child nested parent equality",
+        "pass": true
+      },
+      {
+        "name": "android-arm64 completion/raw streams",
+        "pass": true
+      },
+      {
+        "name": "android-arm64 exact request/command/capture",
+        "pass": true
+      },
+      {
+        "name": "android-arm64 canonical Core input equality",
+        "pass": true
+      },
+      {
+        "name": "android-arm64 object/receipt pin",
+        "pass": true
+      }
+    ],
+    "loaded_source_joins": {
+      "count": 83,
+      "per_profile": {
+        "linux-x64": 37,
+        "mac-arm64": 22,
+        "android-arm64": 24
+      },
+      "source_files": 260,
+      "source_bytes": 4050120,
+      "snapshot_families": {
+        "source": {
+          "count": 8,
+          "byte_equal": true,
+          "pin": {
+            "bytes": 95555,
+            "sha256": "ee9c792f56d52d3e320fa4b677b9379ae2e74268ae81cfe028e1663c918db334",
+            "git_blob": "f9f72c42d6f02017e0eb9ad72c6160dd4c9ac585"
+          }
+        },
+        "controls": {
+          "count": 8,
+          "byte_equal": true,
+          "pin": {
+            "bytes": 3837,
+            "sha256": "b4be48808762afd024bb56912eeddbbab20e5808af21dc15b00cf6e20f639b36",
+            "git_blob": "4e61f0e04c5e042265e995ce95885aa1057139eb"
+          }
+        },
+        "python": {
+          "count": 8,
+          "byte_equal": true,
+          "pin": {
+            "bytes": 308,
+            "sha256": "82125f191a0c3c8d7d954caa71a725d7628dd80ed8fbde74b74562d6d725416a",
+            "git_blob": "8913f3e5c50dae762e304698169a378757c7754d"
+          }
+        }
+      },
+      "arm_text_equal": true
+    },
+    "canonical_core_join": {
+      "canonical_pin": {
+        "bytes": 668,
+        "sha256": "a04aea81ed2c98695c914e15cd78d16126b094b3df7a0ef485c2f23b948235bf",
+        "git_blob": "6c789fe8d2a4124042c0ac899bea8c62371f0f9a"
+      },
+      "producer_core_sha256": "a04aea81ed2c98695c914e15cd78d16126b094b3df7a0ef485c2f23b948235bf",
+      "producer_input_sha256": "a04aea81ed2c98695c914e15cd78d16126b094b3df7a0ef485c2f23b948235bf",
+      "both_equal": true
+    },
+    "raw_identity_rule": "All eight bodies per source/control/Python snapshot family were compared as exact original UTF-8 strings. Nanosecond identity numbers were not rounded through a JavaScript Number for equality claims.",
+    "representation_boundary": "The public outer-terminal records are explicit selected-field projections. No claim to have reread private durable-job transport envelopes is made."
+  },
+  "binary_observations": [
+    {
+      "profile": "linux-x64",
+      "object_pin": {
+        "bytes": 1024,
+        "sha256": "ab60626e219b63a2bc5f3ddaf38fc76329980d8a0d85500528550d222178b146",
+        "git_blob": "ec3447138048b9ebac376269cff5dc13e4e454c8"
+      },
+      "format": "ELF64",
+      "type": 1,
+      "machine": 62,
+      "section_count": 7,
+      "text_offset": 64,
+      "text_bytes": 247,
+      "text_sha256": "8f6f93433b6cb879e8a1300ba0ea832a7e8a09c1dad426a9a9176bfcff7c0cf3",
+      "symbols": [
+        {
+          "name": "calculate",
+          "binding": 1,
+          "type": 2,
+          "section": 1,
+          "defined": true
+        },
+        {
+          "name": "abort",
+          "binding": 1,
+          "type": 0,
+          "section": 0,
+          "defined": false
+        }
+      ]
+    },
+    {
+      "profile": "mac-arm64",
+      "object_pin": {
+        "bytes": 524,
+        "sha256": "cdf111c634628e1741daa2c77f18722eca6a76ccfa3522d60d5c30643e935978",
+        "git_blob": "f489ac11d8c43778f00ba60828e1f2f40cba7697"
+      },
+      "format": "MACHO64",
+      "cpu_type": 16777228,
+      "file_type": 1,
+      "load_commands": [
+        25,
+        50,
+        2,
+        11
+      ],
+      "text_offset": 320,
+      "text_bytes": 172,
+      "text_sha256": "fdf56363e131af0d494bacedc4027f32497cca656fa45409d58e2932738eea2c",
+      "symbols": [
+        {
+          "name": "_calculate",
+          "defined": true,
+          "section": 1,
+          "type": 15
+        }
+      ],
+      "relocations": 0
+    },
+    {
+      "profile": "android-arm64",
+      "object_pin": {
+        "bytes": 864,
+        "sha256": "0bed00e43c1ac3aca3a42d7a42111253db3a29866ea1b06cc194abecde256c40",
+        "git_blob": "465d0bac83ea4c29b85a402d11445958c9601114"
+      },
+      "format": "ELF64",
+      "type": 1,
+      "machine": 183,
+      "section_count": 7,
+      "text_offset": 64,
+      "text_bytes": 172,
+      "text_sha256": "fdf56363e131af0d494bacedc4027f32497cca656fa45409d58e2932738eea2c",
+      "symbols": [
+        {
+          "name": "calculate",
+          "binding": 1,
+          "type": 2,
+          "section": 1,
+          "defined": true
+        }
+      ]
+    }
+  ],
+  "abi_boundaries": [
+    {
+      "profile": "linux-x64",
+      "format": "ELF64 little-endian relocatable ET_REL, e_machine=62",
+      "symbol": "calculate",
+      "imports": [
+        "abort"
+      ],
+      "planned_use": "The separately reviewed desktop x86_64-linux-gnu C driver must supply the ordinary SysV/Linux calling environment and libc linkage. No link or call was performed in R2."
+    },
+    {
+      "profile": "mac-arm64",
+      "format": "Mach-O64 relocatable, CPU_TYPE_ARM64",
+      "symbol": "_calculate",
+      "imports": [],
+      "planned_use": "Darwin C symbol spelling and the existing finite scalar A64 emitter are visible in source and object. No macOS link, load, or C call is established by this desktop object-stage."
+    },
+    {
+      "profile": "android-arm64",
+      "format": "ELF64 little-endian relocatable ET_REL, e_machine=183",
+      "symbol": "calculate",
+      "imports": [],
+      "planned_use": "The existing finite A64 scalar object profile is distinct from an Android loader, Bionic/JNI/App, or device execution. No Android link or call occurred."
+    }
+  ],
+  "source_readset": [
+    {
+      "path": "hepta/hia_core_api.py",
+      "bytes": 13002,
+      "sha256": "f207c85b8a63c2387ac26966de0befd48706fdfad32e531229735fa9317c625a",
+      "git_blob": "13c9329a617c92e5de3c9cadb00116cf06f85487"
+    },
+    {
+      "path": "hepta/hia_arm64_scalar.py",
+      "bytes": 14040,
+      "sha256": "3e8d14c1e8c004b018b4fe4ff501d09eed33d23ca980b59c67069b284b23b284",
+      "git_blob": "e9078de375b9235f32d112d5b6bdcb4ad1375f59"
+    },
+    {
+      "path": "hepta/hia_android_arm64_scalar.py",
+      "bytes": 7100,
+      "sha256": "d6509a26e58a873d8397f67613af8fa1d6361ba7634cd46d80033c348bf9cf1b",
+      "git_blob": "14eddeb88d5f86031782eb1f49ed87d65fc644e4"
+    },
+    {
+      "path": "hepta/hia_machine_aarch64_macho.py",
+      "bytes": 7274,
+      "sha256": "1bb62a114f63f63f8d88701df5119bc0751e43eb371095b5d5ac5447f5690fe5",
+      "git_blob": "2b61c8683c5668ff96482346cd72bfa750c5dfd4"
+    },
+    {
+      "path": "emit_objects.py",
+      "bytes": 23280,
+      "sha256": "9087e33acfe9808b7a2b54f1364a9a8ff27b943229ff8deeab5322de7d287bd6",
+      "git_blob": "4b8048886ac0f5c4e66d8fb482c804d229e11c59"
+    },
+    {
+      "path": "prepare_tools.py",
+      "bytes": 9782,
+      "sha256": "6c47061aa08b981967fe32ad9c45229ea110fb1e78f1e89229c198ee312d91e1",
+      "git_blob": "c53c55b3f64a00c90f28a70e5dadc39d19e23543"
+    },
+    {
+      "path": "capture-lib/hepta/clang_capture.py",
+      "bytes": 17604,
+      "sha256": "6934e8a2f2dc0c53c135f590dce48811d14482d4c1b9c30cd5083505bd93ea6a",
+      "git_blob": "91cdfcda1e9ad21eb5c6489f29963088a686ebfe"
+    },
+    {
+      "path": "desktop-tools.original.json",
+      "bytes": 28751,
+      "sha256": "1534aeafd2f5285c244526b3d5e13bc6421e0b78db35e21d70f651873412b116",
+      "git_blob": "6c25da01637a22d8190d01907ece307fac0eb079"
+    }
+  ],
+  "source_model_scope": "The Mac and Android objects contain exactly equal 172-byte A64 text but different container/symbol conventions. The finite emitter uses its existing closed scalar register/frame subset; this observation does not establish all AArch64 ISA/ABI behavior or portability of one binary.",
+  "tool_scope": "The original desktop tool inventory is an observation of named files and version/path queries. It is not a complete transitive compiler/loader/OS provenance proof: helper programs, system headers, unlisted libraries, kernel and hardware remain trusted.",
+  "historical_r1": "Original R1 HOLD remains. Its first Linux object was produced but rejected by the old no-import expectation; the following profiles did not run. Accepting the existing abort import in R2 does not rewrite R1.",
+  "reviewer_actions": {
+    "product_executions": 0,
+    "tests": 0,
+    "Native": 0,
+    "solver": 0,
+    "links": 0,
+    "target_runs": 0,
+    "Actions_original_endpoint_requests": 0,
+    "artifact_downloads": 0,
+    "ref_writes": 0
+  },
+  "remaining": "A separate fixed desktop link/run controller and its eventual original terminal/streams are required for the C ABI sample. No new stage is authorized by this review."
+}

@@ -1,0 +1,62 @@
+{
+  "schema": "hia.audit.lan-phone-timeout-help-observation.v1",
+  "status": "READONLY_HELP_OBSERVED_RETURN125; TARGET_UNEXECUTED",
+  "host_role": "Existing ai395 ADB route to the previously observed single private phone",
+  "argv_public": [
+    "/usr/bin/adb",
+    "-s",
+    "<PRIVATE_PHONE_SERIAL>",
+    "shell",
+    "-T",
+    "/system/bin/toybox",
+    "timeout",
+    "--help"
+  ],
+  "runtime": {
+    "state": "failed",
+    "exit_code": 125,
+    "timed_out": false,
+    "output_complete": true,
+    "output_durable": true,
+    "terminal_publication_confirmed": true,
+    "launch_reused": false
+  },
+  "stdout": {
+    "bytes": 665,
+    "sha256": "2b0be019c3a80ac4dfc4180259ac4dbc3356ca5af73a7fcb602c8a3477a08a62",
+    "git_blob": "56fa145f7da02ab5219aed5c16b8f04ee44262a0",
+    "complete": true,
+    "content": "Toybox 0.8.12-android multicall binary (see toybox --help)\n\nusage: timeout [-iv] [-k DURATION] [-s SIGNAL] DURATION COMMAND...\n\nRun command line as a child process, sending child a signal if the\ncommand doesn't exit soon enough.\n\nDURATION can be a decimal fraction. An optional suffix can be \"m\"\n(minutes), \"h\" (hours), \"d\" (days), or \"s\" (seconds, the default).\n\n-i\tOnly kill for inactivity (restart timeout when command produces output)\n-k\tSend KILL signal if child still running this long after first signal\n-s\tSend specified signal (default TERM)\n-v\tVerbose\n--foreground       Don't create new process group\n--preserve-status  Exit with the child's exit status\n"
+  },
+  "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "complete": true,
+    "content": ""
+  },
+  "original_tool_record_pins": {
+    "private_request": {
+      "bytes": 280,
+      "sha256": "5b25b379a9ecd0e4ed7820f8d7d9ecad09403c7f188a51db4578d41feeb6d7ef",
+      "git_blob": "fb3ad9d27425c72db8a11a51999083822a0c8f7f"
+    },
+    "start_raw": {
+      "bytes": 1309,
+      "sha256": "a4bf5d27bb283159abd022f317ae469c70aa4a78ae47fa87b986cfd4c56b71db",
+      "git_blob": "d8e3e7d9ac148235aa8cc1d48c6de08c1534abd5"
+    },
+    "status_raw": {
+      "bytes": 953,
+      "sha256": "5ab81eb1c345beeaa6d39c97c9124b1197a2fcde4fa005e1e9d5ad1deb0bc835",
+      "git_blob": "70d592b90927593d349e997e0e5d4f001ad558ae"
+    },
+    "read0_raw": {
+      "bytes": 2566,
+      "sha256": "1cbc55e72569563dd1262f222ec99c9941dc45f67916817ab6c5e9f310c1f491",
+      "git_blob": "f7ebbf7552075f4437a90f70922ccd72991e3bb0"
+    }
+  },
+  "privacy": "Serial, private job identity, remote job directory, launch nonce and SSH target omitted. Original tool records retained in current controller state and durable runtime job; separate private archive not yet made while executor offline.",
+  "scope": "One readonly help query, no automatic retry. Return125 is retained, not relabelled as success. Shows the existing timeout command's documented argv, not actual kill/deadline enforcement, HIA object/native execution, linking, installation or device qualification."
+}

@@ -1,0 +1,532 @@
+{
+  "schema": "hepta.audit.complete-pipeline-agent-integration-static-peer.v1",
+  "verdict": "NO_CONFIRMED_STATIC_BLOCKER_IN_REVIEWED_HEPTA_INTEGRATION_SCOPE",
+  "execution": "NOT_RUN_BY_THIS_PEER",
+  "input": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "index": {
+      "bytes": 12978,
+      "sha256": "1b7180763ddd798925e73ab0731ba0dd8df3b7ea9bead442cc9e9c6fd587d907",
+      "git_blob": "9cb7e13f65be5b38a5154674f9a73357d5b13ddc"
+    },
+    "bundle": {
+      "bytes": 1683374,
+      "sha256": "8e49fb79ae7dd636d3faf28116a868a7eaeed7f57e722856389e924a2a6fca8f",
+      "git_blob": "29538b406d7bea70cf30924165f303e0fd892af4"
+    },
+    "patch": {
+      "bytes": 133078,
+      "sha256": "937d9580a76948ce31210b57669931349621c9dfdefa016d312a197005175305",
+      "git_blob": "f7cc4a4b4ab769049f9403b89cbc0a351cebbb94"
+    },
+    "actual_base": {
+      "commit": "799a9e0ec2a1417a772714e6559774639a91093d",
+      "tree": "7335339ab07b79a1bde5cc1792a08354a9d0702d"
+    },
+    "candidate_declared": {
+      "tree": "bc15e619229a7791a2b67508986bc3ea9d9d1dba",
+      "file_count": 3454,
+      "total_bytes": 94213428,
+      "complete_map": {
+        "bytes": 954917,
+        "sha256": "b26a0e0202ecba856bff7a49434e93c20ddc31d917ba4d060b82eb04c5ccc074",
+        "git_blob": "073f376bdcff6fb9622b893c951259332de229b0"
+      }
+    }
+  },
+  "scope": {
+    "independently_reviewed": [
+      "hepta/hia_agent_service.py",
+      "hepta/hia_agent_worker.py",
+      "hepta/hia_agent_contract.py",
+      "tools/run_hia_complete_pipeline_source_worker.py",
+      "tools/generate_hia_agent_native_contract.py",
+      "tests/test_hia_agent_execution_request_binding.py",
+      "tests/test_hia_agent_journal_native.py",
+      "tools/hia_selfhost_contract.py",
+      ".github/workflows/hia-core.yml",
+      "docs/HIA_COMPLETE_PIPELINE_AGENT_SOURCE_V1.md"
+    ],
+    "reused_exact_prior_scope": [
+      "hepta/hia_complete_pipeline_producer.py",
+      "hepta/hia_complete_pipeline_agent.py",
+      "tests/test_hia_complete_pipeline_agent.py"
+    ],
+    "prior_reviews": [
+      {
+        "repository": "TrillionniumFoundation/Hepta",
+        "git_blob": "e9e87a6f4039db8c4d1f4b2321735433de375615"
+      },
+      {
+        "repository": "TrillionniumFoundation/Hepta",
+        "git_blob": "364b2e2e9b2482a32cac5bab1f9f4626b7889377"
+      }
+    ],
+    "full_tree_boundary": "This peer independently checked all 21 embedded complete before/after bodies and the strict 13-path/50-hunk transformation. Existing before pins were joined to the complete actual 799 author map read during CI119. The full candidate tree is the author's declared identity; Root performs independent complete-tree reconstruction. No duplicate full-tree claim is made here.",
+    "runtime_boundary": "Runtime two-file provider/test integration is reviewed separately by Root and is not approved by this Hepta-only peer."
+  },
+  "mechanical": {
+    "complete_embedded_bodies": 21,
+    "paths": 13,
+    "hunks": 50,
+    "all_full_body_size_sha256_git_verified": true,
+    "all_forward_reverse": true,
+    "all_existing_before_join_actual_799": true,
+    "per_path": [
+      {
+        "path": "hepta/hia_complete_pipeline_producer.py",
+        "hunks": 1,
+        "before_pin": null,
+        "after_pin": {
+          "bytes": 14650,
+          "sha256": "06a733ceb329e4755ff7516eff5949d16765c11494ab3a8ca5b5576e5ff4d681",
+          "git_blob": "97636efe61efedaecccad550e9cf46854e7f161d"
+        },
+        "strict_forward": true,
+        "strict_reverse": true,
+        "actual_799_map_join": true
+      },
+      {
+        "path": "hepta/hia_complete_pipeline_agent.py",
+        "hunks": 1,
+        "before_pin": null,
+        "after_pin": {
+          "bytes": 27598,
+          "sha256": "137dbe946cf59d7f2c089fa9209b73719c190d80dee5d858e823a388c8fa25cd",
+          "git_blob": "c17c9b1758487eb78ae65442af98dd7569a6f176"
+        },
+        "strict_forward": true,
+        "strict_reverse": true,
+        "actual_799_map_join": true
+      },
+      {
+        "path": "hepta/hia_agent_service.py",
+        "hunks": 35,
+        "before_pin": {
+          "bytes": 235507,
+          "sha256": "b126ff278aa06469f392d772a1698da12c2b024efb200171779d5ce11a40c230",
+          "git_blob": "2a5b75ac0d81e44eefc69fb2f23f603f1cfca120"
+        },
+        "after_pin": {
+          "bytes": 246981,
+          "sha256": "3c1c49703450c29db6db73e94dedfb863e1a486cfcbb7adb316c9aa6bb4d43c2",
+          "git_blob": "e7d7fe969e95c5860de83f8bb95ca3fc91a7c49c"
+        },
+        "strict_forward": true,
+        "strict_reverse": true,
+        "actual_799_map_join": true
+      },
+      {
+        "path": "hepta/hia_agent_worker.py",
+        "hunks": 2,
+        "before_pin": {
+          "bytes": 24983,
+          "sha256": "b4c88b60e8eec341a8c370708bcab2d937c073a300c70a854b909192c4543612",
+          "git_blob": "17389b752056cf951a6586eae9fe91bbd09c9c48"
+        },
+        "after_pin": {
+          "bytes": 27904,
+          "sha256": "269ae9ff1d356bc12a237b6c6d565037267b6ba9bb77442acebb280114c010b3",
+          "git_blob": "bd2fcb1e1c18b2bd4089265156b214a24926b20e"
+        },
+        "strict_forward": true,
+        "strict_reverse": true,
+        "actual_799_map_join": true
+      },
+      {
+        "path": "hepta/hia_agent_contract.py",
+        "hunks": 1,
+        "before_pin": {
+          "bytes": 30563,
+          "sha256": "0ec6bcf5b1cc8d749095f7e368fff556c5f59437212403d60f97f1539991bea2",
+          "git_blob": "119a344698d9bea6c5e49dc874694b3e46669a48"
+        },
+        "after_pin": {
+          "bytes": 30918,
+          "sha256": "8b25bd1c2c98e0fc6a64fd5258c71a3b3bcd4d67cd4e9529f85e4b63649aeace",
+          "git_blob": "2f2c7a58f3692a17234101cf086d532ea119ba2e"
+        },
+        "strict_forward": true,
+        "strict_reverse": true,
+        "actual_799_map_join": true
+      },
+      {
+        "path": "tools/run_hia_complete_pipeline_source_worker.py",
+        "hunks": 1,
+        "before_pin": null,
+        "after_pin": {
+          "bytes": 467,
+          "sha256": "0254b148b64a5a7d6ff21ddda23293d40db4723677f15f453800cdc23e9d4dd3",
+          "git_blob": "517978c35e8c021b323a00696b5941281e477617"
+        },
+        "strict_forward": true,
+        "strict_reverse": true,
+        "actual_799_map_join": true
+      },
+      {
+        "path": "tools/generate_hia_agent_native_contract.py",
+        "hunks": 2,
+        "before_pin": {
+          "bytes": 75345,
+          "sha256": "988eb5f82111cc688ea9b319ce7bb5d5de7ee60b4ff28ec70f986c89064be419",
+          "git_blob": "d5f067aa32de669e2ff37d44cf13a38a9f6a0986"
+        },
+        "after_pin": {
+          "bytes": 81226,
+          "sha256": "ea2c793d7995ffa4aa98bb9a2d296bac6e2e2f8700f8902a8a14447f047d9b09",
+          "git_blob": "ebb1235c3ce249935e5c7d1d7f59fed27dfa8d65"
+        },
+        "strict_forward": true,
+        "strict_reverse": true,
+        "actual_799_map_join": true
+      },
+      {
+        "path": "tests/test_hia_agent_execution_request_binding.py",
+        "hunks": 1,
+        "before_pin": {
+          "bytes": 9915,
+          "sha256": "f62c108f14df5198ce3260b785378ffc56388a9fa1c2a988bac784cf54ff67d7",
+          "git_blob": "093b412247eac1bdce927d09e8d20c9369ad1cf9"
+        },
+        "after_pin": {
+          "bytes": 9959,
+          "sha256": "3c190967d43c2fc617e1ed8015c4ae12d0b6b3bac7bb105030a6f1091094e4b4",
+          "git_blob": "63819d45f27c51872e9f295e2dec102c6ab60efa"
+        },
+        "strict_forward": true,
+        "strict_reverse": true,
+        "actual_799_map_join": true
+      },
+      {
+        "path": "tests/test_hia_agent_journal_native.py",
+        "hunks": 2,
+        "before_pin": {
+          "bytes": 65185,
+          "sha256": "44e1a76627b683e6f33e627419722cf48a6261100d95b2de5210b563ab6d4c7c",
+          "git_blob": "04ad92e5a6c512fff06216ad7f46b077c3ceaf5c"
+        },
+        "after_pin": {
+          "bytes": 67276,
+          "sha256": "a91a93f0013bd32594abc9376772a5818f22406870dc7d6faedd62ea089aa92c",
+          "git_blob": "65e3c10f10687bc5ad8f4814ab9b21535a134fe8"
+        },
+        "strict_forward": true,
+        "strict_reverse": true,
+        "actual_799_map_join": true
+      },
+      {
+        "path": "tests/test_hia_complete_pipeline_agent.py",
+        "hunks": 1,
+        "before_pin": null,
+        "after_pin": {
+          "bytes": 33512,
+          "sha256": "b14af7877eed5c60c0313d5b645f506e0e2f6e0c3d21e867ebd1ca384b8027e4",
+          "git_blob": "d06d5df9e9a65f4150f6e66cc44e722780748c30"
+        },
+        "strict_forward": true,
+        "strict_reverse": true,
+        "actual_799_map_join": true
+      },
+      {
+        "path": "tools/hia_selfhost_contract.py",
+        "hunks": 1,
+        "before_pin": {
+          "bytes": 169025,
+          "sha256": "100d82fa27b1d74fc93efa7ae83dac951791a275dcb25a3a5020d42e84c1d71d",
+          "git_blob": "a599ae5d4f193d715a15f22395758826e829a5a4"
+        },
+        "after_pin": {
+          "bytes": 169183,
+          "sha256": "55a49cbfbad0845b0efb1a8e2b84705d9e8f0be2d9890cc33b71e9143a03f57b",
+          "git_blob": "ef731daaaa24046bf8d99352c841c4f2558defba"
+        },
+        "strict_forward": true,
+        "strict_reverse": true,
+        "actual_799_map_join": true
+      },
+      {
+        "path": ".github/workflows/hia-core.yml",
+        "hunks": 1,
+        "before_pin": {
+          "bytes": 78047,
+          "sha256": "3c74b8627bcd84e0f507ab4771cd3f6792b42ae47f8f0c7dcec696d87189633c",
+          "git_blob": "70a2acd332a0b87c33be532eb528cf47dad8a7e7"
+        },
+        "after_pin": {
+          "bytes": 78136,
+          "sha256": "76e32c5999dca1ab07d451a5c94caac470a1d6c98ca325101830192c5f052cd6",
+          "git_blob": "dabb7e4e6d7d98573c04f4dbbf8775c85f87b826"
+        },
+        "strict_forward": true,
+        "strict_reverse": true,
+        "actual_799_map_join": true
+      },
+      {
+        "path": "docs/HIA_COMPLETE_PIPELINE_AGENT_SOURCE_V1.md",
+        "hunks": 1,
+        "before_pin": null,
+        "after_pin": {
+          "bytes": 5907,
+          "sha256": "95c45642e3d2c8d3aa9bf3f0cf1742606bd7435e99067f670e18d6de9749afee",
+          "git_blob": "2b66c907a6c2c5c20d8e7565f5efe9c69f3c7b49"
+        },
+        "strict_forward": true,
+        "strict_reverse": true,
+        "actual_799_map_join": true
+      }
+    ],
+    "textual_function_comparison": {
+      "hepta/hia_agent_service.py": {
+        "methods_before": 85,
+        "methods_after": 85,
+        "changed": [
+          "_selected_proof_fields",
+          "_reject_hosted_execution",
+          "_journal_request_binding",
+          "_check_journal_replay_identity",
+          "__init__",
+          "_profiles",
+          "_verification_examples",
+          "call",
+          "_reference_call",
+          "_program",
+          "_raw_intake_budget",
+          "_context",
+          "_hia_context",
+          "_hia_inspect",
+          "_hia_candidate",
+          "_hia_verify",
+          "_verification",
+          "_replay_verification",
+          "_compile",
+          "_hia_emit",
+          "_build_inputs",
+          "inspect_slot"
+        ],
+        "same_count": 63,
+        "same": [
+          "_hosted_scalar_proof",
+          "_selfhost_shared",
+          "_selfhost_leaf",
+          "_scalar_delivery",
+          "_selfhost_execution",
+          "_execution_profile",
+          "_execution_owner",
+          "_hosted_scalar_fields",
+          "_hosted_scalar_fields_match",
+          "_hosted_proof_fields",
+          "close",
+          "_examples",
+          "_error",
+          "_profile",
+          "_check_raw_intake",
+          "_raw_intake_fields",
+          "_budget",
+          "_consume_attempt",
+          "_reference_consume_attempt",
+          "_remaining_ms",
+          "_hia_describe",
+          "_hia_artifact",
+          "_hia_read",
+          "_behavior_equivalence",
+          "_subject",
+          "_compile_hosted_scalar",
+          "_compile_selfhost",
+          "_compile_selfhost_shared",
+          "_native",
+          "_build_receipt",
+          "_validate_native_build",
+          "_execution_inputs",
+          "_run_selfhost_execution",
+          "_check_execution_evaluation",
+          "_selfhost_shared_validation",
+          "_check_selfhost_shared_build",
+          "_native_refinement_binding",
+          "_independent_native_refinement",
+          "_check_native_refinement_evidence",
+          "_arm64_object_proof_inputs",
+          "_arm64_verification_budget",
+          "_arm64_object_refinement",
+          "_check_machine_queries",
+          "_required_claims",
+          "_cost_ledger",
+          "_hia_evaluate",
+          "_slot_snapshot",
+          "_reference_slot_snapshot",
+          "_conditional_slot",
+          "_reference_slot_conditional",
+          "_hia_adopt",
+          "_reference_adoption_evaluation",
+          "_reference_adoption_net_benefit",
+          "_reference_slot_adopt",
+          "_hia_rollback",
+          "_reference_slot_rollback",
+          "acquire_slot",
+          "_reference_slot_acquire",
+          "_lease",
+          "_reference_slot_lease",
+          "invoke_lease",
+          "release_slot",
+          "_reference_slot_release"
+        ]
+      },
+      "hepta/hia_agent_worker.py": {
+        "methods_before": 4,
+        "methods_after": 4,
+        "changed": [
+          "main"
+        ],
+        "same_count": 3,
+        "same": [
+          "_run",
+          "_reference_run",
+          "_reference_admission"
+        ]
+      },
+      "hepta/hia_agent_contract.py": {
+        "methods_before": 8,
+        "methods_after": 8,
+        "changed": [
+          "installation_manifest"
+        ],
+        "same_count": 7,
+        "same": [
+          "catalog",
+          "check_vocabulary",
+          "_schema_literal_equal",
+          "validate",
+          "_valid",
+          "input_diagnostic",
+          "obj"
+        ]
+      }
+    },
+    "comparison_method": "Textual named method/function ranges plus strict complete-file patch verification; no product import, AST/test execution, generator or runtime was run.",
+    "static_invariants": {
+      "execution_fixture_only_none_addition": true,
+      "execution_test_ids_equal": true,
+      "journal_test_ids_equal": true,
+      "journal_test_count": 22,
+      "generator_preexisting_definition_prefix_unchanged": true,
+      "generator_new_block_no_inputSchema_assignment": true,
+      "prior_reviewed_three_bodies": {
+        "producer": true,
+        "bridge": true,
+        "tests": true
+      }
+    }
+  },
+  "findings": [
+    {
+      "area": "Administrator selection and worker entry",
+      "sources": [
+        "hepta/hia_agent_worker.py:main",
+        "tools/run_hia_complete_pipeline_source_worker.py"
+      ],
+      "assessment": "PASS_STATIC",
+      "detail": "The six explicit operator fields are required together; the profile is closed, supplied root must be absolute/canonical and equal the actually loaded producer ROOT. Any old native helper, selfhost, hosted, Typed, Resource or compiler-owned selection is rejected before the new scope. It uses the fixed source launcher and _reference_run without entering a legacy helper scope or erasing environment selections. The three existing worker execution/admission functions remain byte-identical."
+    },
+    {
+      "area": "Actual installation and backend identity",
+      "sources": [
+        "hepta/hia_agent_contract.py:installation_manifest",
+        "hepta/hia_complete_pipeline_producer.py:backend_identity/source_binding/check_selection"
+      ],
+      "assessment": "PASS_STATIC",
+      "detail": "The existing installed Python/resource hashing remains; the added producer can only replace an empty producer selection after fresh check_selection. Its backend identity includes the actual worker identity and complete selected description, including exact source/manifest/cold/executable identity. New modules change installed identity through the existing hepta/*.py traversal. This is a source-export selection, not an installed-package or default-profile alias."
+    },
+    {
+      "area": "Service identity, durable key ownership and replay",
+      "sources": [
+        "hepta/hia_agent_service.py:__init__/call/_journal_request_binding/_check_journal_replay_identity/_reference_call"
+      ],
+      "assessment": "PASS_STATIC",
+      "detail": "Construction and call reject mixed or changed selected producer objects. Only the selected route adds complete_pipeline_source_backend to the request digest; tool/key ownership and historical records remain unchanged. Completed replay rereads actual installation identity and invokes the exact retained bridge. Unknown/running records still refuse relaunch. The new replay hook is under the selected-and-completed condition; it does not replace the three prior retained readers."
+    },
+    {
+      "area": "Context and discoverable scope",
+      "sources": [
+        "hepta/hia_agent_service.py:_profiles/_verification_examples/_hia_context/_context"
+      ],
+      "assessment": "PASS_STATIC",
+      "detail": "Issued workload is compile-only with no baseline or foreign buffers. The objective is artifact_bytes with exactly core_admission and no net-benefit requirement. Target/profile/installation and selected entry are retained. Examples are actual primitive-v8 identity Core; description explicitly keeps target execution, whole-native delivery, installation and MCP transport qualification false. Caller schemas do not add operator path fields."
+    },
+    {
+      "area": "Core proof production and consumption",
+      "sources": [
+        "hepta/hia_agent_service.py:_hia_verify/_verification/_replay_verification"
+      ],
+      "assessment": "PASS_STATIC",
+      "detail": "The new selection accepts only core subject, no base and the single core_admission claim. It uses the reviewed candidate admission/data path, retains complete_pipeline_admission and rechecks the same record through the existing proof contract. Context/candidate/installation, selected marker, target, original evidence, assumptions and exact proof binding remain joined. Evidence carrying the new admission marker is rejected by unselected services. Retained valid refuted evidence is rejected by the actual proof consumer, as recorded in the prior addendum; no independent outer-any(proved) branch coverage is claimed."
+    },
+    {
+      "area": "Emission and execution refusal",
+      "sources": [
+        "hepta/hia_agent_service.py:_hia_emit/_compile/_build_inputs/_reject_hosted_execution/inspect_slot"
+      ],
+      "assessment": "PASS_STATIC",
+      "detail": "Emission and retained readback dispatch only to the reviewed new bridge. The direct emitter fallback is explicitly rejected for this producer. Existing evaluate/adopt/rollback/acquire/invoke/release methods remain unchanged and enter _reject_hosted_execution, which now rejects this selection; inspect_slot also rejects. No slot, execution or machine-refinement authority is derived from a receipt."
+    },
+    {
+      "area": "Budget and first-cause boundaries",
+      "sources": [
+        "hepta/hia_agent_service.py:_raw_intake_budget/_hia_verify/_verification/_replay_verification",
+        "hepta/hia_complete_pipeline_producer.py:admit_core/build_core"
+      ],
+      "assessment": "PASS_STATIC_WITH_EXISTING_LIMITS",
+      "detail": "The service applies the frozen context budget around admission/retained proof consumption and before replay publication. The already-reviewed producer charges preparation before forwarding the remaining relative allowance to the unchanged public API. This is not a proof of a hard end-to-end MCP deadline. The bridge retains actual inner capture and first cause; the integration does not alter that code or fabricate stderr bodies."
+    },
+    {
+      "area": "Catalog conditional branch",
+      "sources": [
+        "tools/generate_hia_agent_native_contract.py"
+      ],
+      "assessment": "PASS_STATIC_EXECUTION_PENDING",
+      "detail": "All existing definition text before the insertion is unchanged. The added transform touches hia_verify/hia_emit outputSchema plus three tool descriptions; every previous result is deep-copied into the complete else branch. With the new marker present, x86_64-unknown-linux-gnu/elf are required, incompatible selected markers are forbidden, emit requires the new backend and linker_used=false, and verification is restricted to Core admission. Common false execution/adoption fields remain. All eleven input schemas are untouched by the added transform. The new schema fixtures include missing marker/target/format, mixed family, wrong backend/linker/authority and caller operator-field refusal."
+    },
+    {
+      "area": "Old fixture and journal controls",
+      "sources": [
+        "tests/test_hia_agent_execution_request_binding.py:_service",
+        "tests/test_hia_agent_journal_native.py:JournalSourceTests"
+      ],
+      "assessment": "PASS_STATIC_EXECUTION_PENDING",
+      "detail": "The fake service's only change is complete_pipeline_source=None; its existing method IDs and assertions are unchanged. The journal module preserves the same 22 existing test method IDs across its classes and the old three retained reader checks. Its assertion helper and existing negative-control method are extended: one exact selected/completed pipeline replay import/call is permitted, with four new mutations for wrong owner/module/arguments and misplaced replay. These definitions were read, not run; a static AST shape guard does not prove arbitrary imported bridge code."
+    },
+    {
+      "area": "Source registration and ordinary selector",
+      "sources": [
+        "tools/hia_selfhost_contract.py:SOURCE_FILES/file_digests",
+        ".github/workflows/hia-core.yml"
+      ],
+      "assessment": "PASS_STATIC_EXECUTION_PENDING",
+      "detail": "SOURCE_FILES adds exactly the new guide, Source8 test module and fixed launcher. The two new hepta modules are included by the unchanged complete Python-package traversal. The existing Source selector adds exactly CompletePipelineAgentSourceTests; no Native selector or existing invocation/budget is changed. The official derived metadata has not yet been generated for this author source."
+    }
+  ],
+  "qualification": {
+    "producer_bridge_source8_exact_body_reuse": true,
+    "source8_count": 8,
+    "source8_executed": false,
+    "old_test_executed": false,
+    "official_generation_executed": false,
+    "rust_execution": false,
+    "Native_execution": false,
+    "MCP_execution": false,
+    "installer_or_installed_package_validation": false,
+    "original_actions_endpoint_requests": 0,
+    "ref_writes": 0
+  },
+  "required_next_evidence": [
+    "Carry the 13 source changes onto the intended published descendant without reverting the separately generated SUPPORT. Produce the new official catalog/schema/journal/coverage/SUPPORT through the original generators.",
+    "This intentional catalog extension must allow a new whole-catalog result. Do not reuse CI119's whole-catalog-before/after-equal assertion. Preserve exact eleven input schemas and complete old else branches, then require two official rounds to converge on identical complete maps and output bytes.",
+    "Run the existing explicit Source8 selector only after real current_sources and generated source authority are consistent. The current static peer and prior Source14 do not supply that result.",
+    "Copy the actual generated catalog into Runtime and perform its required family/REA projections and normal Rust checks before any same-source MCP qualification. Root's separate Runtime review is required.",
+    "A real same-source compiler/object and MCP path has not been executed by this candidate. Do not inherit old fixed-f0 or earlier common-gate qualification."
+  ],
+  "nonclaims": [
+    "No full-Core compiler correctness, final machine refinement, absolute sandbox guarantee, universal performance advantage or execution permission follows from these source changes.",
+    "No alteration of old Source14 R1 failure/R2 pass, CI114 failure or CI119 metadata-only outcome.",
+    "No claim to a complete inventory of every unmodified test fake/constructor outside this fixed changed-file review. Ordinary formal/Source/Native and Runtime gates remain separate."
+  ],
+  "sealed_input_status": "Author source candidate only; derived outputs stale and Source/Rust/Native/MCP not executed."
+}

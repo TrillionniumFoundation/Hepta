@@ -1,0 +1,189 @@
+{
+  "schema": "hia.audit.ci121-complete-pipeline-source-process-isolation.v1",
+  "status": "STATIC_AUTHOR_CANDIDATE_NO_EXECUTION",
+  "evidence": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "source_commit": "86b6350b3905692156ce584a7f29eea680316765",
+    "original_log": {
+      "bytes": 339344,
+      "sha256": "0ac3d6693eba0078aa77286aafa4f3ba1a609ef1865b3f47ed021c95501723e4",
+      "git_blob": "8a0e3ad06049be5fbdbfc3c7c9e8d7ba28799e9d"
+    },
+    "job_id": "152502155000",
+    "run_id": "49533067270"
+  },
+  "cause": {
+    "import_path": "tests/test_hia_public_completion_v1.py:16 -> tools.provider_adapter.public_completion_v1 -> tools.provider_adapter.openai_chat",
+    "import_timing": "The single loadTestsFromNames(names) imports every selected test module before running the first test. PublicCompletionOfflineTests is selected in the same aggregate as CompletePipelineSourceTests.",
+    "namespace": "The exact 86b tools/provider_adapter/__init__.py path returns NOT_FOUND. The ordinary package import therefore creates a namespace package with no concrete __file__. No sys.modules mutation appears in the entire PublicCompletionOfflineTests module.",
+    "refusal": "_loaded_source_binding checks every loaded tools.* origin and requires a real expected .py or __init__.py path. The normal namespace import is outside this closed source-export process profile and is refused before native compilation.",
+    "observed_failure": "All 13 original error records stop at the fixture call to _loaded_source_binding(ROOT); 5 distinct methods are affected (3 direct errors and 10 subtest errors). Four other CompletePipelineSourceTests methods report ok. The public-completion test methods execute later, so their method cleanup cannot explain the prior refusal.",
+    "wrong_explanations_rejected": [
+      "No evidence that the public-completion test injected or leaked a fake module.",
+      "No added __init__.py, module deletion, origin rewrite, namespace whitelist, or weakened production guard.",
+      "The failure is not a compiler/native or actual object execution result."
+    ]
+  },
+  "evidence_sources": [
+    {
+      "path": "hepta/hia_complete_pipeline_source.py",
+      "bytes": 14636,
+      "sha256": "69a02404229c24b143e6ec67cfa1d11be6005559aef8668155fc16dea7db8a4a",
+      "git_blob": "301cf9d6c802efaca2e841a91449fdc924677974"
+    },
+    {
+      "path": "tests/test_hia_complete_pipeline_source.py",
+      "bytes": 37758,
+      "sha256": "ed594a8b52af6ca035e9b6de0a2f7e4bb0a159623c823fc07a1cf12edb4f83f8",
+      "git_blob": "257764ec7d12f6160653fe3c7d852eb79980cd86"
+    },
+    {
+      "path": "tests/test_hia_public_completion_v1.py",
+      "bytes": 21319,
+      "sha256": "f63092c7b2621f9b0741ba6c816096c6f6784dcc2a5ec0ce452cced5e353f627",
+      "git_blob": "dbb35c2d78dcee6bedd3854291f966948ef6ce28"
+    },
+    {
+      "path": "tools/provider_adapter/public_completion_v1.py",
+      "bytes": 18535,
+      "sha256": "2120730f262df79bab41ca25ce0c271373d1122b6996850ed60da944fb9fae67",
+      "git_blob": "f612946d7a33639e806e11aee3a772262eb41221"
+    },
+    {
+      "path": "tools/run_hia_unittest_gate.py",
+      "bytes": 1309,
+      "sha256": "269ae81a37262fc2ddc7437b02371f4f3b4aebb7e2f68c6596bf5ae1d7d91282",
+      "git_blob": "e75ad2f4ce1400190fb87564e5dbf52effa511e1"
+    },
+    {
+      "path": ".github/workflows/hia-core.yml",
+      "bytes": 78047,
+      "sha256": "3c74b8627bcd84e0f507ab4771cd3f6792b42ae47f8f0c7dcec696d87189633c",
+      "git_blob": "70a2acd332a0b87c33be532eb528cf47dad8a7e7"
+    },
+    {
+      "path": "tests/test_hia_integrated_workflow.py",
+      "bytes": 44031,
+      "sha256": "82e32e13a42d908a8483330b85180b9392f389d3a4f5b8b6ee1a3850e7b5a7b4",
+      "git_blob": "f87d078ad210b06b67f90f6d5877ec7fc6904382"
+    }
+  ],
+  "candidate": {
+    "comparison_workflow": {
+      "bytes": 78136,
+      "sha256": "76e32c5999dca1ab07d451a5c94caac470a1d6c98ca325101830192c5f052cd6",
+      "git_blob": "dabb7e4e6d7d98573c04f4dbbf8775c85f87b826"
+    },
+    "after": {
+      "bytes": 78432,
+      "sha256": "08da3e7472d851c2ca3e40f63ba6f0daf7a1b67d7a86b74264de8ce224d0c9a3",
+      "git_blob": "52a93a4e821dfcd6e9a0cca8d3e2f1936674fb7d"
+    },
+    "patch": {
+      "bytes": 1795,
+      "sha256": "47c3b6455309516a922b76a1d7a5107e479dc02c0f937967802e708249399c82",
+      "git_blob": "343f4aab33a20ec62b6b12933a48321b50f654b3"
+    },
+    "path": ".github/workflows/hia-core.yml",
+    "paths": 1,
+    "hunks": 2,
+    "exact_relocated_selectors": [
+      "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests",
+      "tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests"
+    ],
+    "behavior": "Each relocated class uses its own ordinary Python invocation of the existing run_hia_unittest_gate.py. Neither process imports the aggregate public-completion test module merely because the aggregate selects it.",
+    "before_aggregate_selectors": 149,
+    "after_aggregate_selectors": 147,
+    "source_selector_multiset_equal": true,
+    "each_relocated_selector_count": 1,
+    "native_job_byte_equal": true,
+    "strict_forward": true,
+    "strict_reverse": true,
+    "gate": "Existing supervisor requires a nonempty suite, expected==testsRun, successful result, and no errors/failures/skips/expectedFailures/unexpectedSuccesses.",
+    "native_route": "CompletePipelineNativeTests remains selected by the original separate workspace gate with the three existing workspace modules. That command does not directly select PublicCompletionOfflineTests; no new Native change or execution is claimed.",
+    "metadata": "Workflow source identity changes; any registered SUPPORT projection must later be generated by the official mechanism. No SHA was edited by hand."
+  },
+  "original_error_records": [
+    {
+      "test": "test_completed_capture_and_exact_object_inventory_precede_publication",
+      "qualified": "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_completed_capture_and_exact_object_inventory_precede_publication",
+      "line": "2026-12-15T12:40:06.8067313Z ERROR: test_completed_capture_and_exact_object_inventory_precede_publication (tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_completed_capture_and_exact_object_inventory_precede_publication)"
+    },
+    {
+      "test": "test_legacy_pipeline_keeps_original_receipt_caps_and_default_authority",
+      "qualified": "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_legacy_pipeline_keeps_original_receipt_caps_and_default_authority",
+      "line": "2026-12-15T12:40:06.8086166Z ERROR: test_legacy_pipeline_keeps_original_receipt_caps_and_default_authority (tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_legacy_pipeline_keeps_original_receipt_caps_and_default_authority)"
+    },
+    {
+      "test": "test_manifest_origin_and_registered_source_fail_closed_before_publish",
+      "qualified": "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_manifest_origin_and_registered_source_fail_closed_before_publish",
+      "line": "2026-12-15T12:40:06.8096107Z ERROR: test_manifest_origin_and_registered_source_fail_closed_before_publish (tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_manifest_origin_and_registered_source_fail_closed_before_publish)"
+    },
+    {
+      "test": "test_original_deadline_and_two_output_rollback_cover_final_work",
+      "qualified": "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_original_deadline_and_two_output_rollback_cover_final_work",
+      "line": "2026-12-15T12:40:06.8106150Z ERROR: test_original_deadline_and_two_output_rollback_cover_final_work (tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_original_deadline_and_two_output_rollback_cover_final_work) (case='admission-late')"
+    },
+    {
+      "test": "test_original_deadline_and_two_output_rollback_cover_final_work",
+      "qualified": "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_original_deadline_and_two_output_rollback_cover_final_work",
+      "line": "2026-12-15T12:40:06.8115909Z ERROR: test_original_deadline_and_two_output_rollback_cover_final_work (tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_original_deadline_and_two_output_rollback_cover_final_work) (case='child-late')"
+    },
+    {
+      "test": "test_original_deadline_and_two_output_rollback_cover_final_work",
+      "qualified": "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_original_deadline_and_two_output_rollback_cover_final_work",
+      "line": "2026-12-15T12:40:06.8126168Z ERROR: test_original_deadline_and_two_output_rollback_cover_final_work (tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_original_deadline_and_two_output_rollback_cover_final_work) (case='object-inspection-late')"
+    },
+    {
+      "test": "test_original_deadline_and_two_output_rollback_cover_final_work",
+      "qualified": "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_original_deadline_and_two_output_rollback_cover_final_work",
+      "line": "2026-12-15T12:40:06.8136189Z ERROR: test_original_deadline_and_two_output_rollback_cover_final_work (tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_original_deadline_and_two_output_rollback_cover_final_work) (case='second-publication-error')"
+    },
+    {
+      "test": "test_original_deadline_and_two_output_rollback_cover_final_work",
+      "qualified": "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_original_deadline_and_two_output_rollback_cover_final_work",
+      "line": "2026-12-15T12:40:06.8146234Z ERROR: test_original_deadline_and_two_output_rollback_cover_final_work (tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_original_deadline_and_two_output_rollback_cover_final_work) (case='final-close-late')"
+    },
+    {
+      "test": "test_refusal_translation_preserves_original_partial_capture_and_first_cause",
+      "qualified": "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_refusal_translation_preserves_original_partial_capture_and_first_cause",
+      "line": "2026-12-15T12:40:06.8156544Z ERROR: test_refusal_translation_preserves_original_partial_capture_and_first_cause (tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_refusal_translation_preserves_original_partial_capture_and_first_cause) (code='E_HIA_SELFHOST_COMPILE', status=2)"
+    },
+    {
+      "test": "test_refusal_translation_preserves_original_partial_capture_and_first_cause",
+      "qualified": "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_refusal_translation_preserves_original_partial_capture_and_first_cause",
+      "line": "2026-12-15T12:40:06.8167079Z ERROR: test_refusal_translation_preserves_original_partial_capture_and_first_cause (tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_refusal_translation_preserves_original_partial_capture_and_first_cause) (code='E_HIA_SELFHOST_COMPILE', status=3)"
+    },
+    {
+      "test": "test_refusal_translation_preserves_original_partial_capture_and_first_cause",
+      "qualified": "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_refusal_translation_preserves_original_partial_capture_and_first_cause",
+      "line": "2026-12-15T12:40:06.8177474Z ERROR: test_refusal_translation_preserves_original_partial_capture_and_first_cause (tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_refusal_translation_preserves_original_partial_capture_and_first_cause) (code='E_HIA_SELFHOST_COMPILE', status=1)"
+    },
+    {
+      "test": "test_refusal_translation_preserves_original_partial_capture_and_first_cause",
+      "qualified": "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_refusal_translation_preserves_original_partial_capture_and_first_cause",
+      "line": "2026-12-15T12:40:06.8187645Z ERROR: test_refusal_translation_preserves_original_partial_capture_and_first_cause (tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_refusal_translation_preserves_original_partial_capture_and_first_cause) (code='E_HIA_SELFHOST_TIMEOUT', status=2)"
+    },
+    {
+      "test": "test_refusal_translation_preserves_original_partial_capture_and_first_cause",
+      "qualified": "tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_refusal_translation_preserves_original_partial_capture_and_first_cause",
+      "line": "2026-12-15T12:40:06.8197834Z ERROR: test_refusal_translation_preserves_original_partial_capture_and_first_cause (tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests.test_refusal_translation_preserves_original_partial_capture_and_first_cause) (code='E_HIA_SELFHOST_OUTPUT_LIMIT', status=3)"
+    }
+  ],
+  "retained_limits": {
+    "production_guards_unchanged": true,
+    "product_and_test_bodies_unchanged": true,
+    "existing_workflow_budgets_unchanged": true,
+    "ordinary_five_profiles_unchanged": true,
+    "none_of": [
+      "test execution",
+      "AST/product import",
+      "Native",
+      "solver",
+      "Lean",
+      "Actions endpoint request",
+      "ref write"
+    ]
+  },
+  "acceptance_remaining": "Static correction only. Later own-source formal gates must demonstrate the isolated Source9 and Source8 each complete with original IDs and zero anomalies, plus the unchanged remaining aggregate. Historical CI121 FAIL remains."
+}

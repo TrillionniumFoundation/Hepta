@@ -1,0 +1,250 @@
+{
+  "schema": "hia.audit.desktop-cabi-root-full-evidence-review.v1",
+  "status": "PASS_FINITE_DESKTOP_LINUX_C_ABI",
+  "source": {
+    "commit": "799a9e0ec2a1417a772714e6559774639a91093d",
+    "tree": "7335339ab07b79a1bde5cc1792a08354a9d0702d",
+    "source_map": {
+      "bytes": 66047,
+      "sha256": "cb3f1fb325fbcf0b591010774bc1a8eff13451ed45b488350b32d2bb1c6c6067",
+      "git_blob": "ad7280b6f344267355efac73750c9fe4352cd3b7"
+    }
+  },
+  "index": {
+    "bytes": 15675,
+    "sha256": "8511b2927eee524f3c6242ca16c76fb1f6abe928cb1dfcccd654254aa7dd981e",
+    "git_blob": "a4c4e52d7a6f980d4c36227a0e233a2e6c58aff7"
+  },
+  "capsule": {
+    "bytes": 557058,
+    "sha256": "69bf3ee779b40e33065b1fc13f051ccbf18dee3529723dd2fc422b7b8e90648f",
+    "git_blob": "c04bf29a992b56a0e37a08b1f901ac59d9691811"
+  },
+  "original_admission": {
+    "bytes": 5315,
+    "sha256": "70457cf549b634f5ddf4a12aa678700a83399be32d9e3649373c9a32863ef737",
+    "git_blob": "7cee313c1bfdad3c340f642597d0693a606792dd"
+  },
+  "transport": {
+    "bodies": 34,
+    "logical": 45,
+    "unique_bytes": 485328,
+    "logical_bytes": 849338,
+    "all_pins": true
+  },
+  "data": {
+    "full_source": 260,
+    "source_bytes": 4050120,
+    "loaded_modules_each_stage": 4,
+    "four_snapshots_byte_equal": true,
+    "prep_observation_lossless_equal": true,
+    "controls_exact": true,
+    "executable_identity_lossless_equal": true,
+    "same120_deadline": true
+  },
+  "raw_private_wire": {
+    "pin": {
+      "bytes": 73147,
+      "sha256": "fea67aca2a0affb1547014484414a04421ccb683e0603909fcf004dd22f837ae",
+      "git_blob": "42c0a46bf08f1dab7623e65377382af416be73ce"
+    },
+    "full_original_9_responses_parsed_and_joined": true,
+    "published_projection_derived_fields_exact": true,
+    "original_response_identity_and_complete_streams": [
+      {
+        "phase": "prep",
+        "terminal0": true,
+        "streams_complete": true,
+        "original_identity_bound": true,
+        "projection_exact": true
+      },
+      {
+        "phase": "link",
+        "terminal0": true,
+        "streams_complete": true,
+        "original_identity_bound": true,
+        "projection_exact": true
+      },
+      {
+        "phase": "run",
+        "terminal0": true,
+        "streams_complete": true,
+        "original_identity_bound": true,
+        "projection_exact": true
+      }
+    ],
+    "public_body_omitted": true
+  },
+  "binary": {
+    "text_bytes": 247,
+    "unchanged_nonrelocation_bytes": 239,
+    "relocation_bytes": 8,
+    "relocations": [
+      {
+        "offset": 168,
+        "symbol": "abort",
+        "type": "R_X86_64_PLT32",
+        "addend": -4,
+        "expected_displacement": -732,
+        "actual_displacement": -732,
+        "target_relative_address": 4144
+      },
+      {
+        "offset": 226,
+        "symbol": "__hia_native_fn_0",
+        "type": "R_X86_64_PLT32",
+        "addend": -4,
+        "expected_displacement": -230,
+        "actual_displacement": -230,
+        "target_relative_address": 4704
+      }
+    ],
+    "full_HIA_text_embedded_and_relocated": true,
+    "ELF64_ET_DYN_x86_64": true,
+    "stack_nonexecutable": true,
+    "no_write_execute_PT_LOAD": true
+  },
+  "actual_executable": {
+    "bytes": 16344,
+    "sha256": "a2c5564aff74ee0a7e950d72d69c0c81e09de4d5361e2f263f944a952d95d5a7",
+    "git_blob": "518d432815dda693e51c1066c76496e90d548935"
+  },
+  "after_run_same_complete_bytes": true,
+  "actual_stdout": {
+    "bytes": 144,
+    "sha256": "bff47b9abab9568b67a3823f0dc7aba073acc44dbe76563b0bd801527d42e7ef",
+    "git_blob": "849c1a2ad53217e12fc94822cd6d088c8cc22678"
+  },
+  "oracle": {
+    "expression": "(3*x+1) modulo2^32",
+    "inputs_hex": [
+      "00000000",
+      "00000001",
+      "00000002",
+      "00000003",
+      "7fffffff",
+      "80000000",
+      "fffffffe",
+      "ffffffff"
+    ],
+    "root_independent_bigint_equality": true
+  },
+  "phases": {
+    "prep": {
+      "definitions": 11,
+      "parsed": true,
+      "product_imports": 0
+    },
+    "link": {
+      "case_deadline_monotonic": 2690783.372570889,
+      "case_elapsed_seconds": 0.9060879689641297,
+      "case_started_monotonic": 2690663.372570889,
+      "errors": [],
+      "executable": {
+        "bytes": 16344,
+        "git_blob": "518d432815dda693e51c1066c76496e90d548935",
+        "sha256": "a2c5564aff74ee0a7e950d72d69c0c81e09de4d5361e2f263f944a952d95d5a7"
+      },
+      "executable_identity": [
+        2050,
+        37020519,
+        16344,
+        1797340569187987500,
+        1797340569188005000,
+        448
+      ],
+      "finite_execution_qualified": false,
+      "finite_inputs": 8,
+      "hia_builds": 0,
+      "link_invocations": 1,
+      "mode": "link",
+      "ok": true,
+      "phase_wall_seconds": 0.906087419949472,
+      "runtime_tcb": "Listed tool files are observed. Compiler helper processes, system headers, unlisted dynamic libraries, loader, kernel and hardware remain trusted.",
+      "schema": "hia.audit.desktop-c-abi-phase.v1",
+      "source_commit": "799a9e0ec2a1417a772714e6559774639a91093d",
+      "source_tree": "7335339ab07b79a1bde5cc1792a08354a9d0702d",
+      "target_invocations": 0,
+      "target_semantics": "C uint32_t wrapping integer ABI only"
+    },
+    "run": {
+      "actual_stdout": {
+        "bytes": 144,
+        "git_blob": "849c1a2ad53217e12fc94822cd6d088c8cc22678",
+        "sha256": "bff47b9abab9568b67a3823f0dc7aba073acc44dbe76563b0bd801527d42e7ef"
+      },
+      "case_deadline_monotonic": 2690783.372570889,
+      "case_elapsed_seconds": 15.839751373976469,
+      "case_started_monotonic": 2690663.372570889,
+      "errors": [],
+      "executable": {
+        "bytes": 16344,
+        "git_blob": "518d432815dda693e51c1066c76496e90d548935",
+        "sha256": "a2c5564aff74ee0a7e950d72d69c0c81e09de4d5361e2f263f944a952d95d5a7"
+      },
+      "executable_identity": [
+        2050,
+        37020519,
+        16344,
+        1797340569187987500,
+        1797340569188005000,
+        448
+      ],
+      "finite_execution_qualified": true,
+      "finite_inputs": 8,
+      "hia_builds": 0,
+      "link_invocations": 0,
+      "link_result": {
+        "bytes": 1077,
+        "git_blob": "5c012e381f4dc7fd986f995e70d4895eec994dc9",
+        "sha256": "a2a9a59bedd8682771326968d814315a20df425ba5d3f5c01fa99a3a6e9198c0"
+      },
+      "mode": "run",
+      "ok": true,
+      "phase_wall_seconds": 0.952717246953398,
+      "runtime_tcb": "Listed tool files are observed. Compiler helper processes, system headers, unlisted dynamic libraries, loader, kernel and hardware remain trusted.",
+      "schema": "hia.audit.desktop-c-abi-phase.v1",
+      "source_commit": "799a9e0ec2a1417a772714e6559774639a91093d",
+      "source_tree": "7335339ab07b79a1bde5cc1792a08354a9d0702d",
+      "target_invocations": 1,
+      "target_semantics": "C uint32_t wrapping integer ABI only"
+    },
+    "completion": {
+      "case_deadline_monotonic": 2690783.372570889,
+      "case_elapsed_seconds": 15.849336523097008,
+      "mode": "run",
+      "ok": true,
+      "result": {
+        "bytes": 1444,
+        "git_blob": "5154daf7e4c7e9dfb60e23704d403d7595227f3a",
+        "sha256": "2476795e124748e43365de246c808e1a6b8ef5b81682c8b48bea7fd084b9c1df"
+      }
+    }
+  },
+  "bounds": {
+    "case120_shared": true,
+    "link30": true,
+    "run5": true,
+    "caller_alarm3": true,
+    "cleanup3": true,
+    "post30": true,
+    "link512MiB": true,
+    "run256MiB": true,
+    "one_link": true,
+    "one_target_invocation_with8_inputs": true,
+    "automatic_retries": 0
+  },
+  "scope": [
+    "One finite u32 wrapping C ABI on the observed desktop, generated from the fixed799 source subset.",
+    "Both original host process wire and task-generated evidence bodies were read; privacy projections were compared to originals.",
+    "247 HIA text bytes independently joined to final PIE:239 identical bytes and8 bytes matching the two expected symbol relocations.",
+    "Case15.849336523seconds includes orchestration and readback; it is not a target benchmark.",
+    "System headers, unlisted compiler helpers/libraries, libc implementation, loader, kernel, hardware and capture substrate remain trusted.",
+    "No whole-Core selfhosting, all-input proof, all-machine safety, Rust/C++ performance comparison, Mac/Android target run or production installation follows."
+  ],
+  "history": {
+    "R1": "HOLD preserved",
+    "old_copy": "UNKNOWN preserved, no restart"
+  },
+  "root_review_product_execution": false
+}

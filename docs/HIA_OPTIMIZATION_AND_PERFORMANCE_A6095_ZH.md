@@ -74,3 +74,15 @@ CI114的b602/a4b8完整cold在原180秒预算内超时，清理实际完成。38
 已选改动只消除三类冗余复制：observer消费完整workspace尾部改为memoryview；精确bytes拼帧采用一次join，bytes子类保留原运算和错误行为；归档复用同一份完整canonical manifest bytes及其digest。完整wire、所有17项字段、独立ZIP回放、原件新鲜读取和容器hash均保留。workspace-view原Source8已实际通过；之后组合源码自己的完整observer9项加archive15项也实际通过，24/24、0skip，两项原文范围独立。组合补丁已发布376dcc；这些单元结果不证明cold提速。[Source8](audit/evidence/v38/observer-view-source8-root-review.json)、[组合Source24原件](audit/evidence/v38/combined-copy-source24-capsule.json)、[组合独审连接](audit/evidence/v38/combined-copy-source24-root-peer-join.json)
 
 原记录中的3,234,856,960字节是累计workspace载荷；它不是可归因的耗时。墙钟减native时间还混合了调度、进程、IPC与重叠，不能用来预测复制补丁的提速，更不能当生成机器码优于C++/Rust的比较。新的完整cold结果及相同语义的目标性能实测仍须独立取得。
+
+## R54：新增实现与性能结论的边界
+
+公开pipeline的Source14通过，CI119正式生成通过，86b Formal154通过。37fa保留CI122实际生成结果并修正组合Source隔离；Agent Source8的120秒超时仍在定位。反复的来源读取是源码可见的成本，尚未测得其占比或证明为超时首因。NDU成本表须计入这类校验、失败和诊断成本。[Source8原结果](audit/evidence/v38/ci122-source8-root-review.json)、[最新状态](CURRENT.md)
+
+LAN R2已实际生成Linux x64 1,024 B、macOS ARM64 524 B、Android ARM64 864 B三种对象，源码和完整二进制已独立接合。方法的2.53秒是对象生成阶段观察，不是目标程序运行时间；尚无同语义C++/Rust强基线或重复计时。对象字节数、栈帧和不同ISA的文本长度均不能推出速度优势。[完整对象复核](audit/evidence/v38/lan-desktop-r2-root-review.json)
+
+下一项性能验收仍须固定同算法、整数语义、检查、ABI与硬件，分别记录代码大小、栈/寄存器、稳态与尾延迟、构建和证明成本，并把模型推理、候选搜索、失败尝试和测量成本纳入NDU净收益。编译器后端保持确定性，Agent可显式选择算法/数据布局/融合/专门化和受检机器计划；目前不存在覆盖所有程序的全局最优或普遍胜过Rust/C++结论。
+
+## R54桌面ABI观察的成本边界
+
+固定799来源生成的Linux x64对象已由独立C caller完成8项有限输入调用，247 B HIA代码及两处链接重定位已接合到最终PIE。记录的15.849秒是包含链接、控制与中间读回的case时长，不是函数延迟或吞吐量；没有因此声称快于Rust/C++。同一大报告的分页成本正在由CI123实际原记录定位，也不能把读取优化冒充机器代码优化。[桌面ABI原件复核](audit/evidence/v38/lan-desktop-c-root-review.json)
