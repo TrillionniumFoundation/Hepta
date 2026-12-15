@@ -1,0 +1,60 @@
+name: Read original aa912 failed cold journals only
+on:
+  push:
+    branches:
+      - audit/hia-aa912-original-journal-data-reader-38b4-v1
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: hia-aa912-original-journal-data-reader-38b4-v1
+  cancel-in-progress: false
+jobs:
+  data-only-original-journals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out only the fixed data reader and original format fixtures
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          path: reader
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+      - name: Select the same CPython version as the original observer
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.12'
+          check-latest: false
+      - name: Download the one existing failed original artifact
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HIA_DOWNLOAD_ROOT: ${{ runner.temp }}/hia-aa912-journal-original-${{ github.run_id }}-${{ github.run_attempt }}
+          HIA_READBACK_OUTPUT: ${{ runner.temp }}/hia-aa912-journal-readback-${{ github.run_id }}-${{ github.run_attempt }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          python -I -B "$GITHUB_WORKSPACE/reader/download_original.py"
+      - name: Decode original journals with Python standard library only
+        shell: bash
+        run: |
+          set -euo pipefail
+          env -i PATH="$PATH" HOME="$HOME" LANG=C.UTF-8 \
+            PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 \
+            HIA_ORIGINAL_ARCHIVE="$RUNNER_TEMP/hia-aa912-journal-original-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/original.zip" \
+            HIA_READBACK_OUTPUT="$RUNNER_TEMP/hia-aa912-journal-readback-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            HIA_ACTIONS_RUN_ID="$GITHUB_RUN_ID" HIA_ACTIONS_RUN_ATTEMPT="$GITHUB_RUN_ATTEMPT" \
+            python -I -B "$GITHUB_WORKSPACE/reader/read_journals.py"
+      - name: Retain exact original journal copies and data-only reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-aa912-original-journal-data-readback-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-aa912-journal-readback-${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 30
+          compression-level: 6

@@ -1,0 +1,102 @@
+{
+  "schema": "hia.aa912.original-failed-cold.data-reader-inputs.v1",
+  "original": {
+    "run_id": 49483320956,
+    "job_id": 152331927728,
+    "artifact_id": 16853137678,
+    "runner": "0c6efbae4f8d90e9b89587a0db1b245521f95e1a",
+    "source": "aa91273099b1b7e4b358d7e4e19bb2b3263753d3",
+    "conclusion": "failure"
+  },
+  "pins": {
+    "archive": {
+      "bytes": 307922874,
+      "sha256": "edbe89b65492ff567a65cc7a0f691418ecf2bff62c39f13643a7c60f4d20b31c",
+      "git_blob": "8c07fc4841a19389df3fea55576a872384e96e98"
+    },
+    "manifest": {
+      "bytes": 731187,
+      "sha256": "f1f95f508131163999de667067f07e293d4a9bf52c00072756a2925068e13885",
+      "git_blob": "20ef61ad37a548d39676b0174e2d8410e0cf7558"
+    },
+    "phases": {
+      "bytes": 30779,
+      "sha256": "500d6ec63c51f86e3f5de42a8e7520cfe6c1c2f588c11d5d511a1bc28cb58e93",
+      "git_blob": "c4c84dabe9784a34f398b57c53029f37a06dce1d"
+    },
+    "codec": {
+      "bytes": 15956,
+      "sha256": "d5efd66650d918b44b3592f060aa3bca553a86be9c5ac9b0d738ae88eecbc273",
+      "git_blob": "5ee1ef7bf39559a083ce61c1777e4104442356b9"
+    }
+  },
+  "format_sources": [
+    {
+      "path": "tools/generate_hia_cold_qualification_driver.py",
+      "git_blob": "40435e8e793d0846c846b87deb34480a5be43f8d"
+    },
+    {
+      "path": "tools/generate_hia_subprocess.py",
+      "git_blob": "0a62c83f75cd09333f9bb6ff453811253786df85"
+    },
+    {
+      "path": "tools/generate_hia_cold_qualification_plan.py",
+      "git_blob": "9155e4051ea4f44834e28ef3dcd006c5dd0fa8ab"
+    },
+    {
+      "path": "tools/generate_hia_cold_master_archive.py",
+      "git_blob": "b68a8f9fca2a69b9e6ed68b082785dde0a71d298"
+    },
+    {
+      "path": "tools/hia_cold_journal_backrefs.py",
+      "git_blob": "761ff13fb2517dc0598c4a43c9a81ba6780b91d2"
+    }
+  ],
+  "scope": {
+    "original_artifact_download_only": true,
+    "no_native_execution": true,
+    "no_product_checkout": true,
+    "no_product_reexecution": true,
+    "token_only_download_step": true,
+    "original_product_budget_seconds": 180,
+    "original_cleanup_seconds": 3,
+    "original_phase_workers": 2,
+    "data_analysis_job_limit_minutes": 15,
+    "limits_are_separate": true,
+    "whole_journal_count": 34,
+    "three_unsealed_raw_journals_copied": true
+  },
+  "qualification": {
+    "fullcold_passed": false,
+    "original_gate_status_unchanged": true,
+    "archive_bytes_alone_do_not_prove_seal_success": true
+  },
+  "local_execution": {
+    "status": "NOT_EXECUTED_ENVIRONMENT_OFFLINE",
+    "record": {
+      "observed": "exec_command failed: CreateProcess { message: \"Rejected(\\\"Failed to create unified exec process: exec-server transport disconnected; failed to resume exec-server session: recovery timed out after 45s\\\")\" }",
+      "operation": "write data-only journal reader; execution was not launched",
+      "native_product_rerun": false
+    }
+  },
+  "files": [
+    {
+      "path": "read_journals.py",
+      "bytes": 21008,
+      "sha256": "95d28065b84344306df4a1497097df4f077db79c5f1c75d5a1ea7d0790805597",
+      "git_blob": "8b8cc61d41817f167f67c6fba5620a9010f5b6de"
+    },
+    {
+      "path": "download_original.py",
+      "bytes": 4062,
+      "sha256": "b68dea039297d12aceeaf94738fbb9e1ede32bd40f6015aecbee529b173130de",
+      "git_blob": "651623c707b167bad7a3f655f62eab903514f846"
+    },
+    {
+      "path": ".github/workflows/hia-aa912-original-journal-data-reader-38b4.yml",
+      "bytes": 2693,
+      "sha256": "6a75ce8170278d92f4a93cc2e504c6fb602d2fc5d5202c44d0118e7442c1d63e",
+      "git_blob": "58360804fba714c109b171428897e8febfd9dc49"
+    }
+  ]
+}
