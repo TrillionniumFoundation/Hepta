@@ -113,3 +113,68 @@ source integration, at evidence commits
 `d73e5b209db8d194ae094eed6cd7206c9a6f503f`. Their actual successes remain limited
 to their identified source/profile and do not substitute for a new run of this
 formal source candidate.
+
+## Additional model correspondence profile
+
+A second, explicit entry point now prepares the named translation and the
+certificate model in one kernel input:
+
+```sh
+python -I -S -B tools/qualify_hia_selected_model_bridge.py \
+  --lean /absolute/path/to/lean-4.19.0-linux/bin/lean \
+  --core formal/selected_u32_bias.core.hepta \
+  --output-directory /absolute/new/model-bridge-evidence
+```
+
+This entry point leaves the named-translation tool, its 28-dependency profile,
+the seven top-level models and their 114-theorem qualifier unchanged. The
+existing formal workflow is unchanged. Adding this source does not run any
+workflow or grant this new profile a terminal qualification.
+
+The four added mathematical files are exact source copies of the two reviewed
+external SSA models and the explicit environment/compiler bridge. Their 63
+theorems supplement the prior 26 generic theorems. The bridge's general 89
+theorems were kernel-checked at evidence commit
+`8306e50fdbd59d74ebe01e95172a6a025a002fc8`; that result does not by itself
+qualify this new source adapter.
+
+The adapter calls the unchanged real exporter once for each of the same two
+valid source inputs. It retains every original export field and the complete
+28-dependency named-binding input. The latter is an exact prefix of the extended
+input. The actual instruction map supplies the certificate's input registers,
+row indices, operand vectors, output registers, emitted operations and return
+register. Incorrect in-range metadata is not repaired by this renderer; the
+kernel must reject it. Names come from the retained independent raw-Core
+projection and the proved `toSsa` conversion.
+
+Five additional per-input theorems require certificate acceptance, exact
+source decoding, equality between the certificate's register Program and the
+actual emitted Program, exact compilation to that Program, and all-input
+three-way semantic agreement. The last two apply the general
+`checked_certificate_compiles` and
+`checked_certificate_three_way_agreement` lemmas directly. Each positive
+prints 96 dependencies: 89 generic, the two retained named bindings and these
+five additional bindings.
+
+The explicit wrong-return negative retains the original raw input and actual
+map. It changes only the target's return register. Both the original named
+acceptance equality and the new actual-export equality must fail at their
+specific `rfl` sites. Exactly five dependent binding theorems may acquire
+`sorryAx`; all other 91 dependencies must equal the original positive.
+The negative is mathematical test data and is never called a production export.
+
+The entry point uses the same three Lean invocations, each capped at 60 seconds,
+the same one-MiB data/stream bounds and 781 checker/support files. It observes
+all 45 source inputs and the original Core input before and after, including
+failure. The receipt reader recreates the two exports and compares all retained
+files and complete process observations; it starts no Lean, VM or native
+process. `SELECTED_MODEL_BRIDGE_EVIDENCE` selects an existing completed report
+for the three dedicated evidence controls. Five other controls inspect source
+data without running Lean.
+
+The generic compiler implication is one-way: an accepted certificate implies
+the exact named compilation. This is not a proof that Python always generates
+a certificate that will be accepted. JSON parsing, Python projection, exporter
+correctness in general, receipt authenticity, ISA emission and loaded-machine
+behavior remain separate boundaries. No claim about these boundaries, or about
+whole-language or installed self-rebuild safety, follows from this profile.
