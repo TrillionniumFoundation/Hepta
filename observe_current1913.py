@@ -23,11 +23,11 @@ import time
 import traceback
 
 INPUT = {
-    "head": "cf0d361cd56e951b539e84e526e4256bb25cac78",
-    "tree": "0c88be257a1ee7674ac0144993d7479a27d11458",
+    "head": '1c4823c96d1223ced35020124fc4467e92bdf9c5',
+    "tree": 'd62ba5cbf0c34b6c2cd15e7ce6b7713ca0d4b2df',
     "source_count": 11344,
-    "source_bytes": 722047908,
-    "expected_tests": 52,
+    "source_bytes": 722051881,
+    "expected_tests": 53,
     "inner_seconds": 180,
     "cleanup_seconds": 3,
     "test_selectors": [
@@ -44,9 +44,9 @@ INPUT = {
     "native_authority_sha256": "08f2fa3ea89c9e0cc62570c21c9a216d2a170a4f6493a380a1d26a55d7c16e2c"
 }
 # Complete actual contract bytes and its exact changed native inputs are bound at freeze.
-PENDING_NATIVE_CONTRACT_PIN = {"bytes":376045,"sha256":"817a18508f4e43eac908430f6693c68067a06b1f53060e595850eb01ff2b53e5"}
-EXPECTED_CHANGED_NATIVE_INPUTS = ["docs/HIA_AGENT_MACRO_POLICY.md","examples/hia_bootstrap/cli_discovery_json.hepta","examples/hia_bootstrap/cold_master_archive.hepta","examples/hia_bootstrap/core_cli/capabilities.hepta"]
-RUNNER_BRANCH = "audit/hia-final-common-source-actions-38b4-v1"
+PENDING_NATIVE_CONTRACT_PIN = {'bytes': 376045, 'sha256': '817a18508f4e43eac908430f6693c68067a06b1f53060e595850eb01ff2b53e5'}
+EXPECTED_CHANGED_NATIVE_INPUTS = ['docs/HIA_AGENT_MACRO_POLICY.md', 'examples/hia_bootstrap/cli_discovery_json.hepta', 'examples/hia_bootstrap/cold_master_archive.hepta', 'examples/hia_bootstrap/core_cli/capabilities.hepta']
+RUNNER_BRANCH = "audit/hia-final-common-source53-actions-38b4-v1"
 RUNNER_FILES = (".github/workflows/hia-current1913-source.yml", "observe_current1913.py")
 TEST_OWNER_PIN = {"bytes":2144,"sha256":"676e0ff104eb97552f33198c9104b476e90ff521576f469bf13093f1fa57881e"}
 EXPECTED_CLASSES = ["ColdSmallRecordAuthorTests"]
@@ -69,7 +69,7 @@ EVIDENCE = args.evidence.absolute()
 TMP = EVIDENCE.parent / "tmp"
 if any(value is None for value in (INPUT["head"], INPUT["tree"], INPUT["source_count"],
         INPUT["source_bytes"], PENDING_NATIVE_CONTRACT_PIN, EXPECTED_CHANGED_NATIVE_INPUTS)):
-    raise ValueError("final source52 input identity and exact pending contract relation are unbound")
+    raise ValueError("final source53 input identity and exact pending contract relation are unbound")
 if EVIDENCE.exists() or TMP.exists():
     raise ValueError("the unique evidence and temporary directories must not exist")
 EVIDENCE.mkdir(mode=0o700, parents=True)
@@ -91,7 +91,7 @@ report = {
     "source_tree": INPUT["tree"],
     "source_count": INPUT["source_count"],
     "source_bytes": INPUT["source_bytes"],
-    "expected_tests": 52,
+    "expected_tests": 53,
     "test_seconds": 180,
     "cleanup_seconds": 3,
     "cleanup_escalation_seconds": 3,
