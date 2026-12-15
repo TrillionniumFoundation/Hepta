@@ -54,6 +54,15 @@ jobs:
               --lean "$RUNNER_TEMP/hia-proof-checker/lean-4.19.0-linux/bin/lean" \
               --output-directory "$RUNNER_TEMP/hia-$profile"
           done
+      - name: Check named SSA translation independently of the fixed specification
+        env:
+          SELECTED_NAMED_EVIDENCE: ${{ runner.temp }}/hia-selected-named-translation
+        run: |
+          set -eu
+          python -I -S -B tools/qualify_hia_selected_named_translation.py \
+            --lean "$RUNNER_TEMP/hia-proof-checker/lean-4.19.0-linux/bin/lean" \
+            --output-directory "$SELECTED_NAMED_EVIDENCE"
+          python -B tools/run_hia_unittest_gate.py tests.test_hia_selected_named_translation
       - name: Replay retained hosted scalar proof controls
         run: |
           set -euo pipefail
@@ -117,6 +126,7 @@ jobs:
           path: |
             ${{ runner.temp }}/hia-formal-inventory/
             ${{ runner.temp }}/hia-selected_formal/
+            ${{ runner.temp }}/hia-selected-named-translation/
             ${{ runner.temp }}/hia-register_safety/
             ${{ runner.temp }}/hia-initialization_prefix/
             ${{ runner.temp }}/hia-proof-checker/installation.json
