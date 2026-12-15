@@ -2,7 +2,7 @@ import struct, base64, fcntl, gzip, hashlib, io, json, os, platform, shutil, sta
 from pathlib import Path, PurePosixPath
 assert sys.platform=="linux" and sys.version_info[:2]==(3,12)
 assert os.environ.get("GITHUB_EVENT_NAME")=="push"
-assert os.environ.get("GITHUB_REF")=="refs/heads/audit/hia-1242-cold-journal-reader-actions-38b4-v1"
+assert os.environ.get("GITHUB_REF")=="refs/heads/audit/hia-1242-cold-journal-reader-actions-38b4-v2"
 assert os.environ.get("GITHUB_RUN_ATTEMPT")=="1"
 assert os.environ.get("GITHUB_REPOSITORY")=="TrillionniumFoundation/Hepta"
 audit=Path(__file__).resolve().parent
@@ -154,20 +154,41 @@ def small_bytes(raw):
  return dict(pin(raw),base64=base64.b64encode(raw).decode()) if len(raw)<=8192 else pin(raw)
 
 def scan_journal(raw,name):
- cursor=0;logical=bytearray();chunks=0;chunk_error=None
+ cursor=0;logical=bytearray();chunks=0;chunk_error=None;backrefs=0;by_offset={};cache={}
+ def fingerprint(encoded):
+  value=14695981039346656037;at=0;mask=(1<<64)-1
+  while len(encoded)-at>=8:
+   value=((value^struct.unpack_from('<Q',encoded,at)[0])*1099511628211)&mask;at+=8
+  for byte in encoded[at:]:value=((value^byte)*1099511628211)&mask
+  return value
  if raw[:8]==b'HIAQJL01':logical.extend(raw);cursor=len(raw)
  while cursor<len(raw):
   try:
    assert len(raw)-cursor>=32,"short chunk header"
    magic,size,payload,mode=struct.unpack_from("<8s3Q",raw,cursor)
-   assert magic in (OLD,NEW) and 0<size<=MAX_RAW and payload<=MAX_ENCODED-32
+   assert 0<size<=MAX_RAW and payload<=MAX_ENCODED-32
    end=cursor+32+payload;assert end<=len(raw),"short chunk payload"
-   part=decode(raw[cursor:end]);assert len(part)==size
+   if magic==b'HIAQAZ03':
+    assert payload==8 and mode==3,"back-reference header"
+    target,=struct.unpack_from("<Q",raw,cursor+32)
+    assert target<cursor and cursor-target>=64 and target in by_offset,"prior literal chunk boundary"
+    previous_end,previous_size=by_offset[target]
+    assert previous_end<=cursor and previous_size==size and 64<=previous_end-target<=MAX_ENCODED,"prior complete matching chunk"
+    encoded=raw[target:previous_end];digest=fingerprint(encoded)
+    assert cache.get(digest&8191)==(digest,target+1,len(encoded)),"current prior-chunk cache identity"
+    part=decode(encoded);backrefs+=1
+   else:
+    assert magic in (OLD,NEW),"literal codec profile"
+    part=decode(raw[cursor:end])
+    by_offset[cursor]=(end,size)
+    if end-cursor>=64:
+     digest=fingerprint(raw[cursor:end]);cache[digest&8191]=(digest,cursor+1,end-cursor)
+   assert len(part)==size
    assert len(logical)+len(part)<=128*1024*1024
    logical.extend(part);cursor=end;chunks+=1
   except BaseException as error:
    chunk_error={"offset":cursor,"error":repr(error),"remaining_bytes":len(raw)-cursor};break
- raw_logical=bytes(logical);at=0;count=0;last=[];first=[];bad=[];operations={};record_error=None
+ raw_logical=bytes(logical);at=0;count=0;last=[];first=[];bad=[];operations={};record_error=None;rows=[];objects={}
  while at<len(raw_logical):
   try:
    assert len(raw_logical)-at>=64,"short record header"
@@ -180,28 +201,44 @@ def scan_journal(raw,name):
    payload=raw_logical[at+64+h[4]*8:begin];value=raw_logical[begin:end]
    row={"index":h[1],"op":h[2],"id":h[3],"args":args,"failure":h[7],
         "logical_offset":at,"record":pin(raw_logical[at:end]),"payload":small_bytes(payload),"result":small_bytes(value)}
+   rows.append({k:v for k,v in row.items() if k not in ("payload","result")}|
+               {"payload":pin(payload),"result":pin(value),"payload_offset":at+64+h[4]*8,"result_offset":begin})
    if count<3:first.append(row)
    last.append(row);last=last[-12:]
    if h[7]:
     assert len(bad)<64
+    row["argument_objects"]=[]
+    for identifier in args:
+     if identifier in objects:
+      original=objects[identifier];body=raw_logical[original["start"]:original["end"]]
+      filename="decoded/"+name+"/failure-"+str(h[1])+"-argument-"+str(identifier)+".bin"
+      save(filename,body)
+      row["argument_objects"].append({"id":identifier,"produced_at_index":original["index"],"file":filename,**small_bytes(body)})
     bad.append(row)
     save("decoded/"+name+"/failure-"+str(h[1])+"-record.bin",raw_logical[at:end])
     save("decoded/"+name+"/failure-"+str(h[1])+"-payload.bin",payload)
     save("decoded/"+name+"/failure-"+str(h[1])+"-result.bin",value)
+   if h[3]:objects[h[3]]={"index":h[1],"start":begin,"end":end}
    operations[str(h[2])]=operations.get(str(h[2]),0)+1
    count+=1;at=end
   except BaseException as error:
    record_error={"offset":at,"error":repr(error),"remaining_bytes":len(raw_logical)-at};break
- return {"physical":pin(raw),"logical":pin(raw_logical),"chunks":chunks,"consumed_physical_bytes":cursor,
-         "chunk_error":chunk_error,"record_error":record_error,"records":count,"consumed_logical_bytes":at,
+ rows_pin=save("decoded/"+name+"/records.json",canon(rows))
+ return {"physical":pin(raw),"logical":pin(raw_logical),"chunks":chunks,"literal_chunks":len(by_offset),"backrefs":backrefs,
+         "consumed_physical_bytes":cursor,"chunk_error":chunk_error,"record_error":record_error,
+         "records":count,"consumed_logical_bytes":at,"record_inventory":rows_pin,
          "valid_record_prefix":pin(raw_logical[:at]),"operations":operations,
          "first_records":first,"last_records":last,"nonzero_failure_fields":bad}
 
-result={"schema":"hepta.audit.original-cold-journal-readback.v1","status":"RUNNING","original_run_id":49431346334,
+result={"schema":"hepta.audit.original-cold-journal-readback.v2","status":"RUNNING","original_run_id":49431346334,
  "original_job_id":152157000710,"artifact_id":16829446700,"source_reexecuted":False,"native_executed":False,
  "qualification_transferred":False,"reader_run_id":run_id,"runner_head":head,"runner_files":runner,
  "decoder_origin":{"source_git_blob":"5ee1ef7bf39559a083ce61c1777e4104442356b9",
- "source_sha256":"d5efd66650d918b44b3592f060aa3bca553a86be9c5ac9b0d738ae88eecbc273"},
+ "source_sha256":"d5efd66650d918b44b3592f060aa3bca553a86be9c5ac9b0d738ae88eecbc273",
+ "backref_driver_git_blob":"40435e8e793d0846c846b87deb34480a5be43f8d",
+ "backref_helper_git_blob":"761ff13fb2517dc0598c4a43c9a81ba6780b91d2",
+ "backref_archive_git_blob":"b68a8f9fca2a69b9e6ed68b082785dde0a71d298",
+ "scope":"read actual prior literal chunk at exact physical boundary and current 8192-slot cache identity; no execution-result memo"},
  "complete_upstream_manifest_git_blob":"3fbd007c4014f7052fe47bf01a79998eb839642a",
  "archive":expected_archive}
 members={}
@@ -239,19 +276,11 @@ finally:
  print("HIA_COLD_JOURNAL_SUMMARY "+json.dumps(result,sort_keys=True),flush=True)
 
 assert result["status"]=="PASS"
-courier_files=[]
-for p in sorted(root.rglob("*")):
- if not p.is_file():continue
- b=p.read_bytes();courier_files.append({"path":p.relative_to(root).as_posix(),**pin(b),"base64":base64.b64encode(b).decode()})
-courier_raw=canon({"schema":"hepta.audit.exact-original-files-courier.v1","files":courier_files})
-assert len(courier_raw)<=64*1024*1024
-courier=gzip.compress(courier_raw,compresslevel=9,mtime=0)
-assert len(courier)<=6*1024*1024,len(courier)
-save("ORIGINALS.json.gz",courier)
-header={"container":pin(courier),"uncompressed":pin(courier_raw),"files":len(courier_files)}
-print("HIA_COMPRESSED_COURIER_BEGIN "+json.dumps(header,sort_keys=True),flush=True)
-for offset in range(0,len(courier),12288):
- print("HIA_COMPRESSED_COURIER_CHUNK "+json.dumps({"offset":offset,"base64":base64.b64encode(courier[offset:offset+12288]).decode()},sort_keys=True),flush=True)
-print("HIA_COMPRESSED_COURIER_END "+json.dumps(header,sort_keys=True),flush=True)
+# Preserve every exact raw member and decoded failure operand in the artifact.
+# Transport only the compact result and selected failed buffers through the log.
+for p in sorted((root/"decoded").rglob("failure-*.bin")):
+ raw=p.read_bytes()
+ if len(raw)<=65536:
+  print("HIA_COLD_FAILURE_BUFFER "+json.dumps({"path":p.relative_to(root).as_posix(),**pin(raw),"base64":base64.b64encode(raw).decode()},sort_keys=True),flush=True)
 assert {n:{"bytes":len((audit/n).read_bytes()),"sha256":hashlib.sha256((audit/n).read_bytes()).hexdigest(),
  "git_blob":hashlib.sha1(b"blob "+str(len((audit/n).read_bytes())).encode()+b"\0"+(audit/n).read_bytes()).hexdigest()} for n in runner}==runner
