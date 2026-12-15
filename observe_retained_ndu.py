@@ -1,11 +1,11 @@
-"""Observe seven original v7 controls and explicit current-workspace refusal."""
+"""Observe thirteen original NDU source/custody controls and actual successor refusal."""
 from pathlib import Path
 import argparse, gzip, hashlib, importlib.metadata, json, os, platform
 import re, signal, stat, subprocess, sys, time, traceback
 
-HEAD = "51f1f61a773111675c6bcab66a996a115e2615d1"
-TREE = "624018734463a77b204e05f0e3f46a07220f3021"
-GROUPS = (("v7-history-controls", ("tests.test_hia_behavior_source_history",), 8),)
+HEAD = "4ba1ecfc91be4f227abb15c84a7cbb205c122163"
+TREE = "3e5ae12933091811d32e40d89a84a9c502322bd2"
+GROUPS = (("ndu-v99-source-controls", ("tests.test_hia_current_composition_ndu",), 14),)
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--source", required=True, type=Path)
@@ -20,7 +20,7 @@ TMP.mkdir(mode=0o700)
 os.environ.update(TMPDIR=str(TMP), PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1")
 sys.dont_write_bytecode = True
 START = time.monotonic()
-report = {"schema": "hepta.hia.fixed-v7-history-observation.v1",
+report = {"schema": "hepta.hia.retained-ndu-source-observation.v1",
           "head": HEAD, "tree": TREE, "passed": False, "calls": [],
           "scope": __doc__, "platform": platform.platform(), "python": sys.version,
           "run_id": os.environ.get("GITHUB_RUN_ID"),
@@ -72,7 +72,7 @@ def source_map():
             raise ValueError("source bytes, mode or physical identity differ: " + str(path))
         rows.append({"path": name.decode(), "mode": mode, "git_blob": actual,
                      **pin(raw), "physical": physical(before)})
-    if len(rows) != 11228 or sum(x["bytes"] for x in rows) != 703816303:
+    if len(rows) != 11228 or sum(x["bytes"] for x in rows) != 703816994:
         raise ValueError("complete source inventory differs")
     return rows
 
