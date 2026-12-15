@@ -1,0 +1,112 @@
+{
+  "schema": "hepta.audit.current-module-closure-analysis.v1",
+  "source_head": "c5ba1b963bc6c0b993c4b0ed79591526fa154d94",
+  "support_contract": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+  "scope": "read-only contract analysis; proposed next implementation unit; no new product execution",
+  "claims": {
+    "compiler_correctness_formally_proved": false,
+    "native_execution_is_security_sandboxed": false,
+    "support_declaration_is_execution_evidence": false,
+    "whole_HIA_language_self_hosted": false
+  },
+  "compiler_limits": {
+    "functions": 128,
+    "blocks_total": 1536,
+    "instructions": 8192,
+    "source_bytes": 1048576,
+    "output_capacity_bytes": 1048576,
+    "export_signature": "0..16 non-unit scalar parameters; zero or one scalar/unit result",
+    "function_results": 6,
+    "parameters_or_arguments": 16
+  },
+  "module_graph": {
+    "calls": 16384,
+    "exports": 1024,
+    "functions": 1024,
+    "host_boundaries": [
+      "JSON framing",
+      "Core materialization and verification",
+      "filesystem/build/custody",
+      "installation"
+    ],
+    "import_alias_index": "same admitted scratch; exact owner/name comparison; first duplicate precedence",
+    "imports": 4096,
+    "input_bytes": 8388608,
+    "modules": 1024,
+    "nominal_type_linking_complete": false,
+    "original_external_export_names_preserved": true,
+    "policy": "native names/privacy/import/call/entry/cycle/order; no host resolver fallback",
+    "schema": "hepta.hia.core-workspace.v1",
+    "source": "examples/hia_bootstrap/core_module_graph.hepta",
+    "whole_module_build_install_complete": false
+  },
+  "static_linker": {
+    "common_data": {
+      "alignment": "power of two from 1 through 4096 bytes",
+      "allocation": "only selected commons, after all symbol resolution, in zero-filled nonexecutable RW storage",
+      "binding": "STB_GLOBAL",
+      "excluded": [
+        "local or weak SHN_COMMON",
+        "function/section/file/TLS or target-specific common types",
+        "zero, non-power-of-two or greater-than-4096 alignment"
+      ],
+      "merge": "maximum size and maximum alignment, independently of input order",
+      "relocations": "original NONE/64/PC32/PLT32/32/32S validation and narrowing checks",
+      "resolution": "defined strong > common > weak; duplicate strong definitions refused",
+      "section_index": "SHN_COMMON",
+      "size": "unsigned st_size; zero permitted; final allocation bounded by output_bytes",
+      "types": [
+        "STT_NOTYPE",
+        "STT_OBJECT",
+        "STT_COMMON"
+      ]
+    },
+    "compiler_limits_changed": false,
+    "general_linker_complete": false,
+    "input_bytes": 8388608,
+    "machine_code_correctness_verified": false,
+    "output_bytes": 8388608,
+    "profile": "hepta.hia.elf-static-linker.v2-common-data",
+    "refusal_output_unchanged": true,
+    "source": "examples/hia_bootstrap/elf_static_linker.hepta",
+    "support_declaration_is_execution_evidence": false,
+    "target": "ELF64 little-endian x86-64 ET_REL to Linux ET_EXEC",
+    "wire_magic": "HIALNK01",
+    "workspace_bytes": 16777216
+  },
+  "still_not_implemented_in_compiler_profile": [
+    {
+      "area": "general_core_checker",
+      "items": [
+        "unbounded result arities and composite resource-bearing results",
+        "module graph",
+        "general module grammar",
+        "all resource combinations"
+      ],
+      "status": "not_implemented"
+    },
+    {
+      "area": "general_object_linking",
+      "items": [
+        "arbitrary external symbols and relocations",
+        "resource-bearing public signatures",
+        "general linker",
+        "additional ELF targets"
+      ],
+      "status": "not_implemented"
+    }
+  ],
+  "inference": "Independent module parsing and object linking components do not establish the full compiler module pipeline. The current public scalar export ABI does not directly represent all owned/borrowed multi-result internal signatures.",
+  "proposed_acceptance": [
+    "closed per-module interface and effects/loan-origin contracts",
+    "native materialization and verification before object generation",
+    "actual object and relocation emission by HIA successors",
+    "HIA linker consumes matching admitted interfaces and object bytes",
+    "cross-module scalar and resource ABI cases with original refusals",
+    "same program under different module partitions and recursive-call observations",
+    "own same-source cold and installed runtime qualification"
+  ],
+  "implemented_by_this_note": false,
+  "new_gate_run": false,
+  "all_core_blockers_closed": false
+}

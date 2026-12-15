@@ -1,0 +1,67 @@
+{
+  "schema": "hepta.audit.normal-package-workflow-planning-failure.v1",
+  "original": {
+    "run_id": 49632388855,
+    "run_attempt": 1,
+    "head": "d664e64c584f6bc0226d75fa261890700e3efe0c",
+    "tree": "0dfb995744dd29f1445f3e2f6cd93a156e66776e",
+    "branch": "audit/hia-current53-normal-package-38b4-v1",
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-12-15T19:51:46Z",
+    "updated_at": "2026-12-15T19:51:46Z",
+    "check_suite_id": 134168823391,
+    "official_jobs_count": 0,
+    "official_artifacts_count": 0
+  },
+  "observed": {
+    "normal_author_result_observed": false,
+    "job_log_available": false,
+    "artifact_available": false,
+    "replay_or_new_workflow_by_reviewer": false,
+    "product_execution_by_reviewer": false
+  },
+  "workflow": {
+    "git_blob": "f034156db92cb91e87da27fae6b897ec4057d906",
+    "bytes": 3298,
+    "offending_key": "jobs.normal-package.env.HIA_PACKAGE_OBSERVATION_ROOT",
+    "line": 20,
+    "expression": "${{ runner.temp }}/hia-package-normal-${{ github.run_id }}-${{ github.run_attempt }}"
+  },
+  "documented_source_error": {
+    "source": "https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#context-availability",
+    "source_retrieval_reference": "turn696309308view1",
+    "allowed_job_env_contexts": [
+      "github",
+      "needs",
+      "strategy",
+      "matrix",
+      "vars",
+      "secrets",
+      "inputs"
+    ],
+    "runner_context_allowed_at_step_env_run_with": true,
+    "violation": "The job-level environment contains a runner-context reference; this context is not permitted at that workflow key.",
+    "exact_server_annotation_observed": false,
+    "classification": "Documented workflow-context violation, consistent with completed failure and zero jobs; not a normal-author test failure."
+  },
+  "lookup_limits": {
+    "public_check_suite_endpoints_rejected_by_connector": "INVALID_ARGUMENT: endpoint not supported",
+    "public_run_page_unavailable_to_web_reader": true,
+    "no_job_id_invented": true,
+    "no_error_stderr_or_artifact_fabricated": true
+  },
+  "correction_scope": {
+    "proposed": "Set the same runner-local paths in an ordinary runner step through GITHUB_ENV; retain fixed source, observer, ownership, budgets and eight tests.",
+    "regenerate_input_workflow_pin_and_publisher_binding": true,
+    "normal_observer_changes_required": false,
+    "product_source_changes_required": false,
+    "successful_gate_claim": false
+  },
+  "review_followup": {
+    "prior_source_review": "bda09a8ae40e02ab89b79f0aea8dfd45a1289f35",
+    "prior_workflow_context_availability_not_caught": true,
+    "prior_static_GO_not_overwritten": true,
+    "original_failed_run_preserved": true
+  }
+}
