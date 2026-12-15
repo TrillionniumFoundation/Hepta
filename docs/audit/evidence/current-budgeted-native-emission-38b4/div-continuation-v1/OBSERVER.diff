@@ -1,0 +1,50 @@
+--- retained-observation-001
++++ continuation-002
+@@ -1,4 +1,4 @@
+-"""Build the existing declared div compiler, then compile only the retained linker input."""
++"""Continue the normal div profile from its actual successful v9 Core output."""
+ from pathlib import Path
+ import gzip,hashlib,json,os,platform,signal,struct,subprocess,time,zipfile
+ ROOT=Path(__file__).resolve().parent
+@@ -6,6 +6,7 @@
+ ARCHIVE=BASE/"native-continuation-001/after-prepare-normal61-original-001/ORIGINAL_ARTIFACT.zip"
+ SOURCE=BASE/"platform-38b4/current-budgeted-object-003/linker-profile-diagnosis/seed_div_backend.hepta"
+ PREVIOUS=BASE/"current-budgeted-native-emission-001"
++CORE_OBSERVATION=BASE/"current-budgeted-native-div-emission-001"
+ IMAGES={
+  "assembly":("fresh-preseed/bootstrap/hia-seed-assembly",2253647,"671a968198e651e79e87a17a1ca3cf2fddcfaaf37572666479b9057ff670968c"),
+  "projector":("fresh-preseed/bootstrap/hia-seed-projector",418284,"bded06c364aa15811da6f3d005b31e06342df6261705db636692d73f41e37369"),
+@@ -56,9 +57,23 @@
+  assert pin(linker_source)==dict(bytes=127320,sha256="82f26b9f4a5587404210c964825876c2cd8555255796cdffe4462b32499b954f",git_blob="824cf52c90b50897cf30a8b1969a38d2e0222ba1")
+  flags=dict(div=b"int.div" in linker_source or b"int.rem" in linker_source,bulk=b"buffer.move_within" in linker_source,word=b"buffer.store.u64.le" in linker_source or b"buffer.store.u64.be" in linker_source,endian=b"buffer.load.u64.be" in linker_source or b"buffer.store.u64.be" in linker_source)
+  assert flags==dict(div=True,bulk=False,word=False,endian=False)
+- result=dict(schema="hepta.current-budgeted-declared-div-emission.v1",status="STARTED",seed_source_head="1c4823c96d1223ced35020124fc4467e92bdf9c5",source_candidate="3dafdf1b1fbe8839121d961bf23e2c81563598a1",seed_transport_source_head="27cf72205df9af0c740f13c1f54acc078ee2b0df",seed_transport_run=49664052864,seed_transport_artifact=16939965597,normal_profile_source_git="90079799b03378fd17cbe6b9264490a6a816c438",selected_profile="div",profile_flags=flags,calls=[],images={},prior_failed_observation_preserved=True,prior_linker_input=pin(projected),front_and_object_reexecuted=False,linker_assembly_and_projection_reexecuted=False,linker_output_executed=False,installed_entry_executed=False,whole_core_selfhost_qualified=False,host=dict(system=platform.system(),machine=platform.machine(),release=platform.release()))
++ core_path=CORE_OBSERVATION/"calls/seed-div-core.stdout.bin"
++ core=core_path.read_bytes()
++ assert pin(core)==dict(bytes=315476,sha256="262d789e6051a3d479b98077c665c808e556ceafa42a52638d86adc6d940a36b",git_blob="bdff05592f1da8491dde6bf21b9a9baf24a08508")
++ previous_result=CORE_OBSERVATION/"RESULT.json"
++ assert pin(previous_result.read_bytes())==dict(bytes=5904,sha256="1e2c840e70f945c1239b72e30d82c0fc87aec68123bee43d57e29a0b3252d4ae",git_blob="45c6c2f4388a84504ffe228ad61a2c772b76c868")
++ original=json.loads(previous_result.read_bytes())
++ assert original["status"]=="FAIL" and original["error"]=="AssertionError: " and len(original["calls"])==1
++ call=original["calls"][0]
++ assert call["label"]=="seed-div-core" and call["returncode"]==0 and not call["timed_out"] and call["root_reaped"] and not call["group_present_after_cleanup"] and call["stderr"]["bytes"]==0
++ assert call["stdout"]==pin(core)
++ source_schema=seed.splitlines()[0].split()[1].decode("ascii")
++ assert source_schema=="hepta.hia.program.v9" and json.loads(core)["schema"]==source_schema
++ result=dict(schema="hepta.current-budgeted-declared-div-emission-continuation.v1",status="STARTED",seed_source_head="1c4823c96d1223ced35020124fc4467e92bdf9c5",source_candidate="3dafdf1b1fbe8839121d961bf23e2c81563598a1",seed_transport_source_head="27cf72205df9af0c740f13c1f54acc078ee2b0df",seed_transport_run=49664052864,seed_transport_artifact=16939965597,normal_profile_source_git="90079799b03378fd17cbe6b9264490a6a816c438",selected_profile="div",profile_flags=flags,calls=[],images={},prior_failed_observation_preserved=True,prior_linker_input=pin(projected),front_and_object_reexecuted=False,linker_assembly_and_projection_reexecuted=False,linker_output_executed=False,installed_entry_executed=False,whole_core_selfhost_qualified=False,host=dict(system=platform.system(),machine=platform.machine(),release=platform.release()))
++ result.update(retained_actual_seed_core=pin(core),retained_core_original_result=pin(previous_result.read_bytes()),declared_seed_schema=source_schema,previous_observer_schema_assumption_wrong=True,previous_observation_unchanged=True,seed_assembly_reexecuted=False)
+  (ROOT/"images").mkdir(mode=0o700);(ROOT/"work").mkdir(mode=0o700)
+  inputs={"source:seed-div":SOURCE,"source:linker":PREVIOUS/"calls/linker-core.stdin.bin","input:linker-projected":PREVIOUS/"calls/linker-flat.stdin.bin"}
++ inputs.update({"input:actual-seed-core":core_path,"input:previous-result":previous_result,"input:previous-observer":CORE_OBSERVATION/"observe.py"})
+  with zipfile.ZipFile(ARCHIVE) as z:
+   rows=json.loads(gzip.decompress(z.read("SOURCE_BEFORE.json.gz")));entry=next(r for r in rows if r["path"]=="examples/hia_bootstrap/seed_div_backend.hepta")
+   assert entry["git_blob"]==pin(seed)["git_blob"] and entry["sha256"]==pin(seed)["sha256"]
+@@ -69,8 +84,6 @@
+    result["images"][name]=dict(original_member=member,pin=pin(raw));inputs["image:"+name]=p
+  before={k:stamp(p) for k,p in inputs.items()};result["inputs_before"]=before;error=None
+  try:
+-  core=run("seed-div-core","assembly",["--agent-compact"],seed,result)
+-  assert json.loads(core)["schema"]=="hepta.hia.program.v8"
+   wire=run("seed-div-project","projector",[],b"["+core+b',"f0",1]',result);assert wire[:8]==b"HIAERW02"
+   flat=run("seed-div-flat-v1","base",[],wire,result);assert flat and len(flat)<(1<<20)
+   image=run("seed-div-transport","filter",[],b"HIAFLT01"+struct.pack("<Q",len(flat))+flat,result)

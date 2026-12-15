@@ -1,0 +1,219 @@
+{
+  "schema": "hepta.current-budgeted-native-emission-original-readback.v1",
+  "status": "EMISSION_PASS_WITH_PRIOR_FAILURES_PRESERVED",
+  "source_candidate": "3dafdf1b1fbe8839121d961bf23e2c81563598a1",
+  "observations": [
+    {
+      "directory": "current-budgeted-native-emission-001",
+      "result": {
+        "bytes": 15686,
+        "sha256": "2ef7795e5b52e879c26f0668e6e55ffa8256123a18c2d00634ef037d09800ec6",
+        "git_blob": "5ac3b1e31cdbb35f46fbfe4617e8f8c3d3d45262"
+      },
+      "status": "FAIL",
+      "error": "RuntimeError: native source build failed: linker-flat",
+      "wall_ns": 4552795661,
+      "call_count": 9
+    },
+    {
+      "directory": "current-budgeted-native-div-emission-001",
+      "result": {
+        "bytes": 5904,
+        "sha256": "1e2c840e70f945c1239b72e30d82c0fc87aec68123bee43d57e29a0b3252d4ae",
+        "git_blob": "45c6c2f4388a84504ffe228ad61a2c772b76c868"
+      },
+      "status": "FAIL",
+      "error": "AssertionError: ",
+      "wall_ns": 827944750,
+      "call_count": 1
+    },
+    {
+      "directory": "current-budgeted-native-div-emission-002",
+      "result": {
+        "bytes": 14504,
+        "sha256": "f804288763b48058be317dc9bb99b1eb32f4fd30b1199931511dc48005f71d76",
+        "git_blob": "89d1782b56a8f016284024a3ac6cd9d650342eed"
+      },
+      "status": "NATIVE_DIV_LINKER_EMISSION_PASS",
+      "error": null,
+      "wall_ns": 676006065,
+      "call_count": 4
+    }
+  ],
+  "actual_call_count": 14,
+  "full_streams_read": 42,
+  "calls": [
+    {
+      "observation": "current-budgeted-native-emission-001",
+      "label": "frontend-core",
+      "returncode": 0,
+      "wall_ns": 1238483005
+    },
+    {
+      "observation": "current-budgeted-native-emission-001",
+      "label": "frontend-project",
+      "returncode": 0,
+      "wall_ns": 367374312
+    },
+    {
+      "observation": "current-budgeted-native-emission-001",
+      "label": "frontend-flat",
+      "returncode": 0,
+      "wall_ns": 116142471
+    },
+    {
+      "observation": "current-budgeted-native-emission-001",
+      "label": "object-core",
+      "returncode": 0,
+      "wall_ns": 1265275672
+    },
+    {
+      "observation": "current-budgeted-native-emission-001",
+      "label": "object-project",
+      "returncode": 0,
+      "wall_ns": 516704311
+    },
+    {
+      "observation": "current-budgeted-native-emission-001",
+      "label": "object-flat",
+      "returncode": 0,
+      "wall_ns": 75077999
+    },
+    {
+      "observation": "current-budgeted-native-emission-001",
+      "label": "linker-core",
+      "returncode": 0,
+      "wall_ns": 548240535
+    },
+    {
+      "observation": "current-budgeted-native-emission-001",
+      "label": "linker-project",
+      "returncode": 0,
+      "wall_ns": 158397615
+    },
+    {
+      "observation": "current-budgeted-native-emission-001",
+      "label": "linker-flat",
+      "returncode": 2,
+      "wall_ns": 3314542
+    },
+    {
+      "observation": "current-budgeted-native-div-emission-001",
+      "label": "seed-div-core",
+      "returncode": 0,
+      "wall_ns": 504039038
+    },
+    {
+      "observation": "current-budgeted-native-div-emission-002",
+      "label": "seed-div-project",
+      "returncode": 0,
+      "wall_ns": 191695839
+    },
+    {
+      "observation": "current-budgeted-native-div-emission-002",
+      "label": "seed-div-flat-v1",
+      "returncode": 0,
+      "wall_ns": 94776051
+    },
+    {
+      "observation": "current-budgeted-native-div-emission-002",
+      "label": "seed-div-transport",
+      "returncode": 0,
+      "wall_ns": 4260750
+    },
+    {
+      "observation": "current-budgeted-native-div-emission-002",
+      "label": "linker-flat-div",
+      "returncode": 0,
+      "wall_ns": 107154583
+    }
+  ],
+  "programs": [
+    {
+      "module": "frontend",
+      "source": {
+        "bytes": 203000,
+        "sha256": "51e54b8bbe1a9a563aa115638b15a9ce4fdf0aa33f175cdfe01437f27ea2fe08",
+        "git_blob": "eebfdb72fe6c2f016b7d88d26fe6a25c5eadd33d"
+      },
+      "core": {
+        "bytes": 509962,
+        "sha256": "1a10045d9a3bc45942e01a5528c134276230074b8d382001390cbf51ebdfd6fa",
+        "git_blob": "2f97d390647e0a58b3b753ffc2093fa3c4128cf3"
+      },
+      "canonical_byte_equal": true,
+      "projected": {
+        "bytes": 337368,
+        "sha256": "8f115e7ae800f1ac5105c481c5d4c6fcae83882317e5c751e8ffc2d882216389",
+        "git_blob": "2bd4288df97e332aaab78e85f139a61775687372"
+      },
+      "native_flat": {
+        "bytes": 128666,
+        "sha256": "1e54cdfcbea2e532502745cd0d974e240432c5b567d3902562a5124996bc9b55",
+        "git_blob": "238552bdb667b36be8f76eab444961d705e94915"
+      }
+    },
+    {
+      "module": "object",
+      "source": {
+        "bytes": 265435,
+        "sha256": "627958246957ab92399823bd439f9e5912652f314fedac72535545904aa85b0d",
+        "git_blob": "a0458accdc7615ee4358f072e6e668d0a7a2aaf4"
+      },
+      "core": {
+        "bytes": 665664,
+        "sha256": "10419f9e48ae8317872306d0b40a6a7837816bd4afdf87fdf37b6a2a948e191c",
+        "git_blob": "dd06cbd26a6faf24217221c34eaeec383f7a9549"
+      },
+      "canonical_byte_equal": true,
+      "projected": {
+        "bytes": 448120,
+        "sha256": "239ebf4fc802eeae68b35468f028a3c4a714496ed973703bb777627975a1bbe1",
+        "git_blob": "fd796d57d4d91ced642c0b5726f906b39d801985"
+      },
+      "native_flat": {
+        "bytes": 178344,
+        "sha256": "ea55f2f198e2c64b2b766157fca879a26976700525cdcda796674245ef659cfa",
+        "git_blob": "f356d24e1fe36deb74c9258718035115bb963168"
+      }
+    },
+    {
+      "module": "linker",
+      "source": {
+        "bytes": 127320,
+        "sha256": "82f26b9f4a5587404210c964825876c2cd8555255796cdffe4462b32499b954f",
+        "git_blob": "824cf52c90b50897cf30a8b1969a38d2e0222ba1"
+      },
+      "core": {
+        "bytes": 317513,
+        "sha256": "3e64031edfde1e4d714620e39ed26e5c1877d3061b04542ad727a89a27241efa",
+        "git_blob": "e11a9fec164171bab59b88936aea1de8c4152e99"
+      },
+      "canonical_byte_equal": true,
+      "projected": {
+        "bytes": 197128,
+        "sha256": "e9d0d78c68a104eaa437bd2fd1786923cafe0d132185c509189ad411bffedc45",
+        "git_blob": "5ef4d1e7b770a4ce5d8d0326ebb0316abbe4c6bc"
+      },
+      "native_flat": {
+        "bytes": 167174,
+        "sha256": "97888d693db5824886611a634d6bcf37fc4aa6bc5055955a15367b6be46665e5",
+        "git_blob": "656d63cce405dc607d3ebbef9537f26980e69621"
+      }
+    }
+  ],
+  "constructed_div_compiler": {
+    "bytes": 152644,
+    "sha256": "4ba57a9b184434e9e929434e65d92a7468e8d03b355181cf19a221fb689a6aef",
+    "git_blob": "34c817a0ef512430af356a4c50c935ae4b58d4ea"
+  },
+  "whole_helpers_byte_identical": true,
+  "old_observation_one_issue": "A bulk-word compiler was selected for a source that requires the declared div profile. The actual linker call returned 2; its internal rejecting machine branch is not localized by empty stderr.",
+  "old_observation_two_issue": "The observer asserted v8 after successful assembly of a source declaring v9. The compiler returned 0; this is an observer assertion failure.",
+  "successful_steps_not_reexecuted": true,
+  "final_module_outputs_executed": false,
+  "installed_entry_fixture": false,
+  "whole_core_selfhost_qualified": false,
+  "performance_claimed": false,
+  "historical_descendant_inventory_complete": false
+}
