@@ -1,6 +1,6 @@
 """Observe the complete narrow-journal source gate on an independent fixed GitHub checkout.
 
-The audit branch is only a runner. Product bytes always belong to the fixed 866adb source commit.
+The audit branch is only a runner. Product bytes always belong to the fixed 37a199 source commit.
 This does not execute or qualify a native constructor, cold build or delivery.
 """
 from __future__ import annotations
@@ -23,11 +23,11 @@ import time
 import traceback
 
 INPUT = {
-    "head": "866adb290d6ccabdec3313cb3f3430ad92e734a2",
-    "tree": "aab19b64e1359ff0d25f32a062ed77f3deec60e2",
+    "head": "37a199ad68948ed996592e737a69dcf61f225937",
+    "tree": "943c74edf7c5bbdfd1258ea9bafc5d59c12bbafc",
     "source_count": 11246,
-    "source_bytes": 704629685,
-    "expected_tests": 32,
+    "source_bytes": 704635043,
+    "expected_tests": 45,
     "inner_seconds": 180,
     "cleanup_seconds": 3,
     "test_selectors": [
@@ -37,11 +37,12 @@ INPUT = {
         "tests.test_hia_cold_codec_word_reductions",
         "tests.test_hia_cold_driver_frame",
         "tests.test_hia_cold_codec_loops",
-        "tests.test_hia_cold_bulk_word.ColdBulkWordScopeTests.test_driver_only_put_changes_and_original_partial_trap_order_remains"
+        "tests.test_hia_cold_bulk_word.ColdBulkWordScopeTests.test_driver_only_put_changes_and_original_partial_trap_order_remains",
+        "tests.test_hia_current_composition_ndu_profile"
     ],
     "native_authority_sha256": "08f2fa3ea89c9e0cc62570c21c9a216d2a170a4f6493a380a1d26a55d7c16e2c"
 }
-RUNNER_BRANCH = "audit/hia-short-arguments-source-actions-38b4-v1"
+RUNNER_BRANCH = "audit/hia-authority-serialization-source-actions-38b4-v1"
 RUNNER_FILES = (".github/workflows/hia-current1913-source.yml", "observe_current1913.py")
 TEST_OWNER_PIN = {"bytes":2144,"sha256":"676e0ff104eb97552f33198c9104b476e90ff521576f469bf13093f1fa57881e"}
 EXPECTED_CLASSES = ["ColdSmallRecordAuthorTests"]
@@ -77,13 +78,13 @@ ENV = {"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C",
        "GIT_CONFIG_GLOBAL": "/dev/null"}
 started = time.monotonic()
 report = {
-    "schema": "hepta.audit.current1913-short-arguments-actions-source-controls.v1",
+    "schema": "hepta.audit.current1913-authority-serialization-actions-source-controls.v1",
     "passed": False,
     "source_head": INPUT["head"],
     "source_tree": INPUT["tree"],
     "source_count": INPUT["source_count"],
     "source_bytes": INPUT["source_bytes"],
-    "expected_tests": 32,
+    "expected_tests": 45,
     "test_seconds": 180,
     "cleanup_seconds": 3,
     "cleanup_escalation_seconds": 3,

@@ -1,12 +1,12 @@
-name: Current1913 narrow journal source controls
+name: Current1913 fixed authority serialization source controls
 on:
   push:
     branches:
-      - audit/hia-short-arguments-source-actions-38b4-v1
+      - audit/hia-authority-serialization-source-actions-38b4-v1
 permissions:
   contents: read
 concurrency:
-  group: hia-short-arguments-source-actions-38b4-v1
+  group: hia-authority-serialization-source-actions-38b4-v1
   cancel-in-progress: false
 jobs:
   complete-source-controls:
@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: TrillionniumFoundation/Hepta
-          ref: 866adb290d6ccabdec3313cb3f3430ad92e734a2
+          ref: 37a199ad68948ed996592e737a69dcf61f225937
           path: product
           persist-credentials: false
           fetch-depth: 1
@@ -48,7 +48,7 @@ jobs:
           python -m venv "$RUNNER_TEMP/hia-current1913-venv"
           "$RUNNER_TEMP/hia-current1913-venv/bin/python" -m pip install --no-cache-dir \
             jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0
-      - name: Run all thirty original and two narrow-boundary source controls once
+      - name: Run all thirty-two journal controls and thirteen current NDU source controls once
         timeout-minutes: 8
         shell: bash
         run: |
@@ -57,13 +57,13 @@ jobs:
             "$GITHUB_WORKSPACE/audit/observe_current1913.py" \
             --audit-root "$GITHUB_WORKSPACE/audit" \
             --source "$GITHUB_WORKSPACE/product" \
-            --evidence "$RUNNER_TEMP/hia-short-arguments-controls-frame-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/evidence"
+            --evidence "$RUNNER_TEMP/hia-authority-serialization-controls-frame-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/evidence"
       - name: Preserve complete source maps, owner output and the actual result
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: hia-short-arguments-controls-frame-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/hia-short-arguments-controls-frame-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
+          name: hia-authority-serialization-controls-frame-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-authority-serialization-controls-frame-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 30
