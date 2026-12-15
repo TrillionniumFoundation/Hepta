@@ -1,0 +1,64 @@
+{
+  "schema": "hia.audit.cold-stage-reader-root-activation.v1",
+  "scope": "Second bounded read of the fixed original CI87 archive, not a product qualification replay",
+  "repository": "TrillionniumFoundation/Hepta",
+  "parent": "824c0a56a5c3308d9d32e14d110ce3f90c31161f",
+  "parent_tree": "76122b9739474f031f513c6ce49c1d8b43834b18",
+  "branch": "audit/hia-cold-stages-readonly-a6095",
+  "active_tree": "9c3f8975d646befcf75db2a65da385891b2c22bc",
+  "active_files": [
+    {
+      "path": ".github/scripts/hia_ci87_cold_failure_read_a6095.py",
+      "bytes": 51640,
+      "sha256": "6051c4b92d5720f771489f8bf51ce8b6fd1d8c7e7d856821365c07e93faa8419",
+      "git_blob": "1d183c9aa01c9e950a1e6541d941b6fe7b674d10"
+    },
+    {
+      "path": ".github/scripts/hia_ci87_cold_failure_read_a6095_plan.json",
+      "bytes": 10781,
+      "sha256": "3070a1e6decdc2caf01a1d1e18174d6570360120ffeed9c87f4e627ef5b3beec",
+      "git_blob": "dd3b742b708d001afa799d9ad21676f0990828ad"
+    },
+    {
+      "path": ".github/workflows/hia-cold-failure-readonly-a6095.yml",
+      "bytes": 9146,
+      "sha256": "4a26cd4ef62009e3425afbd929dcd22f1125bc08240dd83a4c7ce4d5714c4709",
+      "git_blob": "7be13e2fc34ae9f92934f834696fa62398a6bfd2"
+    }
+  ],
+  "independent_peer": {
+    "bytes": 14851,
+    "sha256": "a1b63bbc97d41398303cce8866ef3aab5b1b994aaf1fd495406e3c3e128b98f1",
+    "git_blob": "7d51630dd52b8f08db74979768de51d6d0a6a85a"
+  },
+  "strict_root": {
+    "paths": 3,
+    "hunks": 25,
+    "tree": "4fa8cfd4fc816f0ed309ffb30419ae38f227275f",
+    "base_tree": "76122b9739474f031f513c6ce49c1d8b43834b18"
+  },
+  "selection_join": {
+    "selected": 58,
+    "metadata_absent": 13,
+    "raw_sum": 803873,
+    "total_with_directory": 1790174,
+    "all_directory_rows_exact": true
+  },
+  "activation": {
+    "reader_unchanged": true,
+    "plan_enabled": true,
+    "job_gates": 1,
+    "plan_hash_replacements": 3,
+    "limits_unchanged": true,
+    "no_product_replay": true
+  },
+  "checks": {
+    "complete_actual_active_tree_get_equal": true,
+    "three_file_only_evidence_tree": true,
+    "reader_unchanged_after_review": true,
+    "archive_bytes_not_executed": true,
+    "product_replay": false,
+    "protected_budgets_unchanged": true
+  },
+  "state": "STATICALLY_REVIEWED_ACTIVATION_READY_ACTUAL_READ_NOT_RUN"
+}

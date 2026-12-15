@@ -1,0 +1,1065 @@
+{
+  "schema": "hia.audit.ci96-root-actual-semantic-review.v1",
+  "conclusion": "BOUNDED_GENERIC_ORIGINAL_CHECKER_SOUNDNESS_ACTUALLY_KERNEL_CHECKED",
+  "original": {
+    "bytes": 1083113,
+    "sha256": "bf216962e5ace28dc671f3259e5da35ded45dd3f61e0e33a9d3dd164fcd0866f",
+    "git_blob": "332672e9bfeadfb64a4bad78cc5bcbe892a492a8"
+  },
+  "manifest": {
+    "bytes": 35715,
+    "sha256": "d9fc51d39fb9561136cc3d99d6c8ab8f3b48976f8b0328d8a8c92f9e26de5da1",
+    "git_blob": "179343272ccb8e2e2b95b1e7c2773f4702dc34fd"
+  },
+  "report": {
+    "bytes": 83058,
+    "sha256": "b19639e0f591d1459517da3ae7a1209663d4a612be784fd8b32162d24ac41daa",
+    "git_blob": "18b38cbc2bb6f046f0517565049d24d2004d683b"
+  },
+  "completion": {
+    "bytes": 645,
+    "sha256": "f570b4de9262de2427104ac30f594ef768d3501d2c45e44118226698109076df",
+    "git_blob": "fe0383a2388d8771458d565064881102281b7ea0"
+  },
+  "plan": {
+    "bytes": 13307,
+    "sha256": "b74bd7824ef5b545c9a8c2a9a1425908a3fe1c4358a43de1f1d721637127fc6d",
+    "git_blob": "9fbd3785e2464ea64c75aa8635d04cfa7a9b4a4e"
+  },
+  "source": {
+    "all_blob_mode_size_sha_checks": true,
+    "complete_working_rows_sha256": "ad9a76c5d75f3d17dde306c21a526d0238fce4f81640741334842b71cba2c2b5",
+    "file_count": 3402,
+    "head": "b9adf40dd7974132e9b8bc54d17063eb988a7bca",
+    "parent": "e3675e4e1ccec0ae3f62fc48c29591ec7affe21a",
+    "total_bytes": 92423123,
+    "tree": "7bfebe94a9d197af4c0a9737199e89c90a37cff1"
+  },
+  "carrier": {
+    "all_blob_mode_size_sha_checks": true,
+    "complete_working_rows_sha256": "828483beb38534657376b0eb43d7f390dfc428cc42b5a042e5049fdb562fc171",
+    "file_count": 9598,
+    "head": "1291b1d185508e8efec61aa155993a2c0267d998",
+    "parent": "afa46b43a4c305079911666f87dbf8f8729a525f",
+    "total_bytes": 403439121,
+    "tree": "5868879640ba61444e76e44ac952e362db0e1ac9"
+  },
+  "positive_theorems": [
+    "HiaSelectedCore.run_append",
+    "HiaSelectedCore.read_defined",
+    "HiaSelectedCore.evaluate_total",
+    "HiaSelectedCore.executeOne_total",
+    "HiaSelectedCore.run_total",
+    "HiaSelectedCore.execute_total",
+    "HiaSelectedCore.read_append_existing",
+    "HiaSelectedCore.dead_literal_preserves",
+    "HiaSelectedSsaReflection.selected_certificate_checked",
+    "HiaSelectedSsaReflection.selected_register_well_formed",
+    "HiaSelectedSsaReflection.selected_register_correct",
+    "HiaSelectedSsaReflection.selected_ssa_correct",
+    "HiaSelectedSsaReflection.selected_semantics_agree",
+    "HiaSelectedSsaReflection.selected_reflection",
+    "HiaSelectedSsaReflection.selected_register_total",
+    "HiaSelectedSsaReflection.wrong_operand_order_rejected",
+    "HiaSelectedSsaReflection.wrong_output_slot_rejected",
+    "HiaSelectedSsaReflection.wrong_return_register_rejected",
+    "HiaSelectedSsaReflection.wrong_literal_rejected",
+    "HiaSelectedSsaReflection.wrong_output_slot_program_unchanged",
+    "HiaSelectedSsaReflection.wrong_output_slot_still_meets_specification",
+    "HiaSelectedSsaReflection.wrong_return_register_still_meets_specification",
+    "HiaSsaCertificateSoundness.aligned_length",
+    "HiaSsaCertificateSoundness.aligned_append",
+    "HiaSsaCertificateSoundness.position_bound",
+    "HiaSsaCertificateSoundness.aligned_read",
+    "HiaSsaCertificateSoundness.aligned_missing",
+    "HiaSsaCertificateSoundness.bind_arguments_aligned",
+    "HiaSsaCertificateSoundness.checked_operation_valid",
+    "HiaSsaCertificateSoundness.checked_operation_agrees",
+    "HiaSsaCertificateSoundness.check_rows_cons_facts",
+    "HiaSsaCertificateSoundness.check_certificate_facts",
+    "HiaSsaCertificateSoundness.checked_rows_valid",
+    "HiaSsaCertificateSoundness.checked_rows_simulate",
+    "HiaSsaCertificateSoundness.checked_certificate_well_formed",
+    "HiaSsaCertificateSoundness.checked_certificate_semantics",
+    "HiaSsaCertificateSoundness.checked_certificate_total",
+    "HiaSsaCertificateSoundness.checked_certificate_soundness",
+    "HiaSsaCertificateSoundness.selected_reflection_from_generic",
+    "HiaSsaCertificateSoundness.selected_specification_from_generic"
+  ],
+  "positive_dependencies": {
+    "HiaSelectedCore.run_append": [
+      "propext"
+    ],
+    "HiaSelectedCore.read_defined": [
+      "propext"
+    ],
+    "HiaSelectedCore.evaluate_total": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedCore.executeOne_total": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedCore.run_total": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedCore.execute_total": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedCore.read_append_existing": [
+      "propext"
+    ],
+    "HiaSelectedCore.dead_literal_preserves": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaReflection.selected_certificate_checked": [
+      "propext"
+    ],
+    "HiaSelectedSsaReflection.selected_register_well_formed": [
+      "propext"
+    ],
+    "HiaSelectedSsaReflection.selected_register_correct": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaReflection.selected_ssa_correct": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaReflection.selected_semantics_agree": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaReflection.selected_reflection": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaReflection.selected_register_total": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaReflection.wrong_operand_order_rejected": [
+      "propext"
+    ],
+    "HiaSelectedSsaReflection.wrong_output_slot_rejected": [
+      "propext"
+    ],
+    "HiaSelectedSsaReflection.wrong_return_register_rejected": [
+      "propext"
+    ],
+    "HiaSelectedSsaReflection.wrong_literal_rejected": [
+      "propext"
+    ],
+    "HiaSelectedSsaReflection.wrong_output_slot_program_unchanged": [
+      "propext"
+    ],
+    "HiaSelectedSsaReflection.wrong_output_slot_still_meets_specification": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSelectedSsaReflection.wrong_return_register_still_meets_specification": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.aligned_length": [
+      "propext"
+    ],
+    "HiaSsaCertificateSoundness.aligned_append": [],
+    "HiaSsaCertificateSoundness.position_bound": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.aligned_read": [
+      "propext"
+    ],
+    "HiaSsaCertificateSoundness.aligned_missing": [
+      "propext"
+    ],
+    "HiaSsaCertificateSoundness.bind_arguments_aligned": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.checked_operation_valid": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.checked_operation_agrees": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.check_rows_cons_facts": [
+      "propext"
+    ],
+    "HiaSsaCertificateSoundness.check_certificate_facts": [
+      "propext"
+    ],
+    "HiaSsaCertificateSoundness.checked_rows_valid": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.checked_rows_simulate": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.checked_certificate_well_formed": [
+      "propext",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.checked_certificate_semantics": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.checked_certificate_total": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.checked_certificate_soundness": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.selected_reflection_from_generic": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "HiaSsaCertificateSoundness.selected_specification_from_generic": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "processes": [
+    {
+      "label": "lean-positive",
+      "returncode": 0,
+      "wall_seconds": 1.7847082500000013,
+      "stdout": {
+        "bytes": 3560,
+        "git_blob": "1347740242ffdd00b79e113cd561de8e36c07de7",
+        "sha256": "780352f14b6a2bda1363b110749d3eba660bb718d9aa6282d5d66205111d28a0"
+      },
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "cleanup": {
+        "general_descendant_ECHILD": null,
+        "group_absent": true,
+        "leader_held_through_last_signal": true,
+        "leader_reaped": true,
+        "observed_group": 2523,
+        "observed_session": 2523,
+        "pipes_eof": true,
+        "signal_sent": true
+      }
+    },
+    {
+      "label": "lean-wrong-operand-order",
+      "returncode": 1,
+      "wall_seconds": 1.7476792639999914,
+      "stdout": {
+        "bytes": 3902,
+        "git_blob": "75f338238f75a965751972a1a47eee835b7ab1a6",
+        "sha256": "f8e7c7658874a5ef470f69ef0e018e2de2a72c9fd83d54fd755eb9d184d4b85d"
+      },
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "cleanup": {
+        "general_descendant_ECHILD": null,
+        "group_absent": true,
+        "leader_held_through_last_signal": true,
+        "leader_reaped": true,
+        "observed_group": 2545,
+        "observed_session": 2545,
+        "pipes_eof": true,
+        "signal_sent": true
+      }
+    },
+    {
+      "label": "lean-wrong-output-slot",
+      "returncode": 1,
+      "wall_seconds": 1.8109719050000024,
+      "stdout": {
+        "bytes": 3896,
+        "git_blob": "1492d31c8dc0b9252705739bb929feda8c255d80",
+        "sha256": "56782df26fd974597c6cfd2c51d5f6a22df253dc914ebbf967bfb99005ff70f4"
+      },
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "cleanup": {
+        "general_descendant_ECHILD": null,
+        "group_absent": true,
+        "leader_held_through_last_signal": true,
+        "leader_reaped": true,
+        "observed_group": 2569,
+        "observed_session": 2569,
+        "pipes_eof": true,
+        "signal_sent": true
+      }
+    },
+    {
+      "label": "lean-wrong-return-register",
+      "returncode": 1,
+      "wall_seconds": 2.0319877490000096,
+      "stdout": {
+        "bytes": 3908,
+        "git_blob": "cfee1d59d5c6a1e20efcc6e74f9eb877b04fb1b4",
+        "sha256": "fa497cee408a6585a913ed2ef063e0cb50d688cb44f8cfb95ac90164de8961d9"
+      },
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "cleanup": {
+        "general_descendant_ECHILD": null,
+        "group_absent": true,
+        "leader_held_through_last_signal": true,
+        "leader_reaped": true,
+        "observed_group": 2593,
+        "observed_session": 2593,
+        "pipes_eof": true,
+        "signal_sent": true
+      }
+    },
+    {
+      "label": "lean-wrong-literal",
+      "returncode": 1,
+      "wall_seconds": 1.899322103000003,
+      "stdout": {
+        "bytes": 3885,
+        "git_blob": "ce2363abdc1ef9017eb1c1902373906beaf348e2",
+        "sha256": "0a51b13f87989829bde56c4e6abc1948694ad19ba3f1c4dd0a316ee100a8455b"
+      },
+      "stderr": {
+        "bytes": 0,
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "cleanup": {
+        "general_descendant_ECHILD": null,
+        "group_absent": true,
+        "leader_held_through_last_signal": true,
+        "leader_reaped": true,
+        "observed_group": 2616,
+        "observed_session": 2616,
+        "pipes_eof": true,
+        "signal_sent": true
+      }
+    }
+  ],
+  "actual_wall_seconds": 29.779660059999998,
+  "phase_count": 31,
+  "source_controls": {
+    "passed": 6,
+    "scope": "synthetic text/parser controls, not actual Lean",
+    "tests": [
+      {
+        "id": "positive-40-and-intended-negative-41",
+        "ok": true
+      },
+      {
+        "id": "positive-nonzero-rejected",
+        "ok": true
+      },
+      {
+        "id": "negative-wrong-error-location-rejected",
+        "ok": true
+      },
+      {
+        "id": "negative-unchanged-theorem-sorry-rejected",
+        "ok": true
+      },
+      {
+        "id": "negative-wrong-return-rejected",
+        "ok": true
+      },
+      {
+        "id": "missing-dependency-row-rejected",
+        "ok": true
+      }
+    ]
+  },
+  "scope": {
+    "accepted_language": "Unchanged original two-u32-argument, 1..128 instruction literal/add/sub SSA certificate checker",
+    "existing_formal_counts_changed": false,
+    "generic_certificate_soundness_target": true,
+    "loader_or_rx_refinement": false,
+    "native_execution": false,
+    "original_seven_models_replayed": false,
+    "python_exporter_verified": false,
+    "python_verifier_soundness": false,
+    "selected_fixed_instantiation_retained": true,
+    "whole_core": false
+  },
+  "selected_full_names": 65,
+  "unique_selected_bodies": 53,
+  "additional_pin_only_members": 89,
+  "assertions_passed": 316,
+  "assertions": [
+    "154 unique rows / 65 selected / 89 pin only",
+    "body:outer/result.json",
+    "manifest:outer/result.json",
+    "body:outer/stdout",
+    "manifest:outer/stdout",
+    "body:outer/stderr",
+    "manifest:outer/stderr",
+    "body:task/report.json",
+    "manifest:task/report.json",
+    "body:task/completion.json",
+    "manifest:task/completion.json",
+    "body:task/artifact-index.json",
+    "manifest:task/artifact-index.json",
+    "body:task/prepared/prepared-inputs.json",
+    "manifest:task/prepared/prepared-inputs.json",
+    "body:task/source-parser-controls.json",
+    "manifest:task/source-parser-controls.json",
+    "body:task/source-before.json",
+    "manifest:task/source-before.json",
+    "body:task/source-after.json",
+    "manifest:task/source-after.json",
+    "body:task/carrier-before.json",
+    "manifest:task/carrier-before.json",
+    "body:task/carrier-after.json",
+    "manifest:task/carrier-after.json",
+    "body:task/hosted-tools-before.json",
+    "manifest:task/hosted-tools-before.json",
+    "body:task/lean-support-before.json",
+    "manifest:task/lean-support-before.json",
+    "body:task/lean-support-after.json",
+    "manifest:task/lean-support-after.json",
+    "body:task/installation.json",
+    "manifest:task/installation.json",
+    "body:task/original-model-source-inventory.json",
+    "manifest:task/original-model-source-inventory.json",
+    "body:task/check-plan.json",
+    "manifest:task/check-plan.json",
+    "body:task/preparation-plan-active.json",
+    "manifest:task/preparation-plan-active.json",
+    "body:task/prepared/positive.lean",
+    "manifest:task/prepared/positive.lean",
+    "body:task/prepared/wrong-operand-order.lean",
+    "manifest:task/prepared/wrong-operand-order.lean",
+    "body:task/prepared/wrong-output-slot.lean",
+    "manifest:task/prepared/wrong-output-slot.lean",
+    "body:task/prepared/wrong-return-register.lean",
+    "manifest:task/prepared/wrong-return-register.lean",
+    "body:task/prepared/wrong-literal.lean",
+    "manifest:task/prepared/wrong-literal.lean",
+    "body:task/prepared/source.core.hepta",
+    "manifest:task/prepared/source.core.hepta",
+    "body:task/prepared/canonical.core.hepta",
+    "manifest:task/prepared/canonical.core.hepta",
+    "body:task/prepared/original-register-export.lean",
+    "manifest:task/prepared/original-register-export.lean",
+    "body:task/prepared/instruction-map.json",
+    "manifest:task/prepared/instruction-map.json",
+    "body:task/prepared/composition.json",
+    "manifest:task/prepared/composition.json",
+    "body:task/lean-positive.request.json",
+    "manifest:task/lean-positive.request.json",
+    "body:task/lean-wrong-operand-order.request.json",
+    "manifest:task/lean-wrong-operand-order.request.json",
+    "body:task/lean-wrong-output-slot.request.json",
+    "manifest:task/lean-wrong-output-slot.request.json",
+    "body:task/lean-wrong-return-register.request.json",
+    "manifest:task/lean-wrong-return-register.request.json",
+    "body:task/lean-wrong-literal.request.json",
+    "manifest:task/lean-wrong-literal.request.json",
+    "body:task/lean-positive.json",
+    "manifest:task/lean-positive.json",
+    "body:task/lean-wrong-operand-order.json",
+    "manifest:task/lean-wrong-operand-order.json",
+    "body:task/lean-wrong-output-slot.json",
+    "manifest:task/lean-wrong-output-slot.json",
+    "body:task/lean-wrong-return-register.json",
+    "manifest:task/lean-wrong-return-register.json",
+    "body:task/lean-wrong-literal.json",
+    "manifest:task/lean-wrong-literal.json",
+    "body:task/lean-positive.stdout",
+    "manifest:task/lean-positive.stdout",
+    "body:task/lean-wrong-operand-order.stdout",
+    "manifest:task/lean-wrong-operand-order.stdout",
+    "body:task/lean-wrong-output-slot.stdout",
+    "manifest:task/lean-wrong-output-slot.stdout",
+    "body:task/lean-wrong-return-register.stdout",
+    "manifest:task/lean-wrong-return-register.stdout",
+    "body:task/lean-wrong-literal.stdout",
+    "manifest:task/lean-wrong-literal.stdout",
+    "body:task/lean-positive.stderr",
+    "manifest:task/lean-positive.stderr",
+    "body:task/lean-wrong-operand-order.stderr",
+    "manifest:task/lean-wrong-operand-order.stderr",
+    "body:task/lean-wrong-output-slot.stderr",
+    "manifest:task/lean-wrong-output-slot.stderr",
+    "body:task/lean-wrong-return-register.stderr",
+    "manifest:task/lean-wrong-return-register.stderr",
+    "body:task/lean-wrong-literal.stderr",
+    "manifest:task/lean-wrong-literal.stderr",
+    "body:task/prepare-inputs.request.json",
+    "manifest:task/prepare-inputs.request.json",
+    "body:task/prepare-inputs.json",
+    "manifest:task/prepare-inputs.json",
+    "body:task/prepare-inputs.stdout",
+    "manifest:task/prepare-inputs.stdout",
+    "body:task/prepare-inputs.stderr",
+    "manifest:task/prepare-inputs.stderr",
+    "body:task/install-fixed-lean.request.json",
+    "manifest:task/install-fixed-lean.request.json",
+    "body:task/install-fixed-lean.json",
+    "manifest:task/install-fixed-lean.json",
+    "body:task/install-fixed-lean.stdout",
+    "manifest:task/install-fixed-lean.stdout",
+    "body:task/install-fixed-lean.stderr",
+    "manifest:task/install-fixed-lean.stderr",
+    "body:task/private-venv.request.json",
+    "manifest:task/private-venv.request.json",
+    "body:task/private-venv.json",
+    "manifest:task/private-venv.json",
+    "body:task/private-venv.stdout",
+    "manifest:task/private-venv.stdout",
+    "body:task/private-venv.stderr",
+    "manifest:task/private-venv.stderr",
+    "body:task/python-dependency.request.json",
+    "manifest:task/python-dependency.request.json",
+    "body:task/python-dependency.json",
+    "manifest:task/python-dependency.json",
+    "body:task/python-dependency.stdout",
+    "manifest:task/python-dependency.stdout",
+    "body:task/python-dependency.stderr",
+    "manifest:task/python-dependency.stderr",
+    "body:task/report.json",
+    "body:task/completion.json",
+    "body:outer/result.json",
+    "body:task/prepared/prepared-inputs.json",
+    "body:task/artifact-index.json",
+    "body:task/check-plan.json",
+    "exact active plan",
+    "source carrier tools checker stable",
+    "body:task/source-before.json",
+    "body:task/source-after.json",
+    "source b9ad full identity",
+    "body:task/carrier-before.json",
+    "body:task/carrier-after.json",
+    "carrier 1291 full identity",
+    "prepared report completion outer pins",
+    "body:outer/stdout",
+    "outer stream stdout",
+    "body:outer/stderr",
+    "outer stream stderr",
+    "bounded successful completion",
+    "no Native or owner qualification",
+    "40 distinct declared targets",
+    "old prefix unchanged",
+    "old 22 positive exact",
+    "body:task/prepared/positive.lean",
+    "positive exact independent reconstruction",
+    "body:task/prepared/wrong-operand-order.lean",
+    "negative reconstruction wrong-operand-order.lean",
+    "unchanged legacy assertion wrong-operand-order.lean",
+    "body:task/prepared/wrong-output-slot.lean",
+    "negative reconstruction wrong-output-slot.lean",
+    "unchanged legacy assertion wrong-output-slot.lean",
+    "body:task/prepared/wrong-return-register.lean",
+    "negative reconstruction wrong-return-register.lean",
+    "unchanged legacy assertion wrong-return-register.lean",
+    "body:task/prepared/wrong-literal.lean",
+    "negative reconstruction wrong-literal.lean",
+    "unchanged legacy assertion wrong-literal.lean",
+    "body:task/prepared/canonical.core.hepta",
+    "prepared file canonical.core.hepta",
+    "body:task/prepared/composition.json",
+    "prepared file composition.json",
+    "body:task/prepared/instruction-map.json",
+    "prepared file instruction-map.json",
+    "body:task/prepared/original-register-export.lean",
+    "prepared file original-register-export.lean",
+    "body:task/prepared/positive.lean",
+    "prepared file positive.lean",
+    "body:task/prepared/source.core.hepta",
+    "prepared file source.core.hepta",
+    "body:task/prepared/wrong-literal.lean",
+    "prepared file wrong-literal.lean",
+    "body:task/prepared/wrong-operand-order.lean",
+    "prepared file wrong-operand-order.lean",
+    "body:task/prepared/wrong-output-slot.lean",
+    "prepared file wrong-output-slot.lean",
+    "body:task/prepared/wrong-return-register.lean",
+    "prepared file wrong-return-register.lean",
+    "body:task/lean-positive.stdout",
+    "distinct dependency rows",
+    "positive40 original dependency result",
+    "positive exact axiom set",
+    "body:task/lean-positive.json",
+    "body:task/lean-positive.request.json",
+    "body:task/lean-positive.stdout",
+    "body:task/lean-positive.stderr",
+    "request identity lean-positive",
+    "actual Lean argv lean-positive",
+    "full original streams lean-positive",
+    "custody and 60 second bounds lean-positive",
+    "body:task/lean-wrong-operand-order.json",
+    "body:task/lean-wrong-operand-order.request.json",
+    "body:task/lean-wrong-operand-order.stdout",
+    "body:task/lean-wrong-operand-order.stderr",
+    "request identity lean-wrong-operand-order",
+    "actual Lean argv lean-wrong-operand-order",
+    "full original streams lean-wrong-operand-order",
+    "custody and 60 second bounds lean-wrong-operand-order",
+    "distinct dependency rows",
+    "41 rows original 40 equal lean-wrong-operand-order",
+    "only intended error lean-wrong-operand-order",
+    "body:task/prepared/wrong-operand-order.lean",
+    "report negative join lean-wrong-operand-order",
+    "body:task/lean-wrong-output-slot.json",
+    "body:task/lean-wrong-output-slot.request.json",
+    "body:task/lean-wrong-output-slot.stdout",
+    "body:task/lean-wrong-output-slot.stderr",
+    "request identity lean-wrong-output-slot",
+    "actual Lean argv lean-wrong-output-slot",
+    "full original streams lean-wrong-output-slot",
+    "custody and 60 second bounds lean-wrong-output-slot",
+    "distinct dependency rows",
+    "41 rows original 40 equal lean-wrong-output-slot",
+    "only intended error lean-wrong-output-slot",
+    "body:task/prepared/wrong-output-slot.lean",
+    "report negative join lean-wrong-output-slot",
+    "body:task/lean-wrong-return-register.json",
+    "body:task/lean-wrong-return-register.request.json",
+    "body:task/lean-wrong-return-register.stdout",
+    "body:task/lean-wrong-return-register.stderr",
+    "request identity lean-wrong-return-register",
+    "actual Lean argv lean-wrong-return-register",
+    "full original streams lean-wrong-return-register",
+    "custody and 60 second bounds lean-wrong-return-register",
+    "distinct dependency rows",
+    "41 rows original 40 equal lean-wrong-return-register",
+    "only intended error lean-wrong-return-register",
+    "body:task/prepared/wrong-return-register.lean",
+    "report negative join lean-wrong-return-register",
+    "body:task/lean-wrong-literal.json",
+    "body:task/lean-wrong-literal.request.json",
+    "body:task/lean-wrong-literal.stdout",
+    "body:task/lean-wrong-literal.stderr",
+    "request identity lean-wrong-literal",
+    "actual Lean argv lean-wrong-literal",
+    "full original streams lean-wrong-literal",
+    "custody and 60 second bounds lean-wrong-literal",
+    "distinct dependency rows",
+    "41 rows original 40 equal lean-wrong-literal",
+    "only intended error lean-wrong-literal",
+    "body:task/prepared/wrong-literal.lean",
+    "report negative join lean-wrong-literal",
+    "31 unique actual phase receipts",
+    "phase custody source-before-head",
+    "phase custody source-before-parent",
+    "phase custody source-before-tree",
+    "phase custody source-before-leaves",
+    "phase custody source-before-status",
+    "phase custody carrier-before-head",
+    "phase custody carrier-before-parent",
+    "phase custody carrier-before-tree",
+    "phase custody carrier-before-leaves",
+    "phase custody carrier-before-status",
+    "phase custody carrier-parent-leaves",
+    "phase custody carrier-parent-tree",
+    "phase custody private-venv",
+    "body:task/private-venv.json",
+    "actual phase receipt private-venv",
+    "phase custody python-dependency",
+    "body:task/python-dependency.json",
+    "actual phase receipt python-dependency",
+    "phase custody prepare-inputs",
+    "body:task/prepare-inputs.json",
+    "actual phase receipt prepare-inputs",
+    "phase custody install-fixed-lean",
+    "body:task/install-fixed-lean.json",
+    "actual phase receipt install-fixed-lean",
+    "phase custody lean-positive",
+    "body:task/lean-positive.json",
+    "actual phase receipt lean-positive",
+    "phase custody lean-wrong-operand-order",
+    "body:task/lean-wrong-operand-order.json",
+    "actual phase receipt lean-wrong-operand-order",
+    "phase custody lean-wrong-output-slot",
+    "body:task/lean-wrong-output-slot.json",
+    "actual phase receipt lean-wrong-output-slot",
+    "phase custody lean-wrong-return-register",
+    "body:task/lean-wrong-return-register.json",
+    "actual phase receipt lean-wrong-return-register",
+    "phase custody lean-wrong-literal",
+    "body:task/lean-wrong-literal.json",
+    "actual phase receipt lean-wrong-literal",
+    "phase custody source-after-head",
+    "phase custody source-after-parent",
+    "phase custody source-after-tree",
+    "phase custody source-after-leaves",
+    "phase custody source-after-status",
+    "phase custody carrier-after-head",
+    "phase custody carrier-after-parent",
+    "phase custody carrier-after-tree",
+    "phase custody carrier-after-leaves",
+    "phase custody carrier-after-status",
+    "body:task/lean-support-before.json",
+    "body:task/lean-support-after.json",
+    "body:task/lean-support-before.json",
+    "full Lean support fresh identity after",
+    "780 required Lean support files join full installed inventory",
+    "Lean executable and installation receipt join inventory",
+    "body:task/installation.json",
+    "fixed Lean release archive and executable",
+    "149 artifact rows actual manifest",
+    "body:task/original-model-source-inventory.json",
+    "114 old theorems 7 models not replayed",
+    "body:task/source-parser-controls.json",
+    "six synthetic controls separate"
+  ],
+  "remaining": [
+    "Python exporter and verifier refinement",
+    "final machine code loader and RX refinement",
+    "whole Core and all platforms",
+    "General descendant ECHILD is null, not established by these Lean child receipts"
+  ],
+  "all_named_pins": {
+    "outer/result.json": {
+      "bytes": 997,
+      "sha256": "853851c5bdb71535846736897f1de6c7b1c4fecd3cf1da35ff616650f00a7381",
+      "git_blob": "03b2920c4fb49ed256827f858dc185f67de26d68"
+    },
+    "outer/stdout": {
+      "bytes": 593,
+      "sha256": "79d72d57087668834ecd9d1c3ebe4a5d8f412cdf2846167b2e76ed6ed867d338",
+      "git_blob": "85a8deb5adc279f68594d7f79400516a64f065c5"
+    },
+    "outer/stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "task/report.json": {
+      "bytes": 83058,
+      "sha256": "b19639e0f591d1459517da3ae7a1209663d4a612be784fd8b32162d24ac41daa",
+      "git_blob": "18b38cbc2bb6f046f0517565049d24d2004d683b"
+    },
+    "task/completion.json": {
+      "bytes": 645,
+      "sha256": "f570b4de9262de2427104ac30f594ef768d3501d2c45e44118226698109076df",
+      "git_blob": "fe0383a2388d8771458d565064881102281b7ea0"
+    },
+    "task/artifact-index.json": {
+      "bytes": 33365,
+      "sha256": "240f2e99342d17c0d52e0b7626c467536149608c4cd72a6b3eec1843af571b41",
+      "git_blob": "3a6b6c03fe91ac3ffa5c2bb59498313e0540f4eb"
+    },
+    "task/prepared/prepared-inputs.json": {
+      "bytes": 13306,
+      "sha256": "56c94db0cab6a2cb2d880fbf69484a6167daa297ef4ff3c9a7d6272a851ef0fc",
+      "git_blob": "fa8ec9c1d185490e43a38e6c57d845b921fd9437"
+    },
+    "task/source-parser-controls.json": {
+      "bytes": 574,
+      "sha256": "4715ddfa4b7e967324d829d46cf99edabde31441228f070474effb54fe62cf39",
+      "git_blob": "b46e583dcc694dc7e948111c7c3aa7622b8c7810"
+    },
+    "task/source-before.json": {
+      "bytes": 359,
+      "sha256": "6591367d74ccf85a74c8887c7cace9aa7507edeeabf06c65389ed21ca9e02efe",
+      "git_blob": "7984cf5dfc334ebed49b527c056ded5c35022989"
+    },
+    "task/source-after.json": {
+      "bytes": 359,
+      "sha256": "6591367d74ccf85a74c8887c7cace9aa7507edeeabf06c65389ed21ca9e02efe",
+      "git_blob": "7984cf5dfc334ebed49b527c056ded5c35022989"
+    },
+    "task/carrier-before.json": {
+      "bytes": 360,
+      "sha256": "e932269787dabe120d405ca3bce88cd65e6bfb42d3a669201f37187dc8d34654",
+      "git_blob": "6238a71da246318d4a7d24e7d0963032a3aa9e74"
+    },
+    "task/carrier-after.json": {
+      "bytes": 360,
+      "sha256": "e932269787dabe120d405ca3bce88cd65e6bfb42d3a669201f37187dc8d34654",
+      "git_blob": "6238a71da246318d4a7d24e7d0963032a3aa9e74"
+    },
+    "task/hosted-tools-before.json": {
+      "bytes": 1262,
+      "sha256": "c1d57fd7a5c97af370b63f4c811746633e4b8d9631eb2f35d9f2503d55afd602",
+      "git_blob": "977e81b43fc1c6baf35ff5c4e372b8ff91cf38be"
+    },
+    "task/lean-support-before.json": {
+      "bytes": 317008,
+      "sha256": "ea1d0401aa2cfe1b91892fcbcd64e9bf3d69f5881a71672a5c984d1f92e47527",
+      "git_blob": "cc1e2941352e53570de02918a394d4b4c7ba4862"
+    },
+    "task/lean-support-after.json": {
+      "bytes": 221,
+      "sha256": "043a4c4092ce8fe4f6c2c644385272dbf03f422b5f15b00f3a5ae968b1db6bbf",
+      "git_blob": "1e3dbc8993bf382af72eaf08f149e4b91ae443dc"
+    },
+    "task/installation.json": {
+      "bytes": 406,
+      "sha256": "d92fb78c116041f0a6bcc624a003e1b051b07dc50d306495384242a4ae34fe86",
+      "git_blob": "1865af45c2f57aa26eca57105c1d7684a78345a4"
+    },
+    "task/original-model-source-inventory.json": {
+      "bytes": 6346,
+      "sha256": "5af2d92a90304212186fd79bc18ecfe50962a1ff1f29becf8cecb6523e82dd5c",
+      "git_blob": "762d91697348c4f3e2c03c220f6e0a929d1aab3d"
+    },
+    "task/check-plan.json": {
+      "bytes": 13307,
+      "sha256": "b74bd7824ef5b545c9a8c2a9a1425908a3fe1c4358a43de1f1d721637127fc6d",
+      "git_blob": "9fbd3785e2464ea64c75aa8635d04cfa7a9b4a4e"
+    },
+    "task/preparation-plan-active.json": {
+      "bytes": 2081,
+      "sha256": "ad1dea1be92b8bff4bf3b50fe9f652ea12d5724fbb6f1cf2b443a6157c04f295",
+      "git_blob": "3e929c0c965c208eee820801748a4848389838bb"
+    },
+    "task/prepared/positive.lean": {
+      "bytes": 37853,
+      "sha256": "3d04e018d41978eed1c0cb2a253be086069c21567d355ca58e9eec5194c0d3f9",
+      "git_blob": "248d470c661e3b795c3467c9ec7def7578b97d86"
+    },
+    "task/prepared/wrong-operand-order.lean": {
+      "bytes": 38098,
+      "sha256": "e5951a104252d23e970398a0ddce5285c0e9a52100b349e1d2890c2f95300598",
+      "git_blob": "70f2a3fd83b5d69ba984f538a84f2afca218a3da"
+    },
+    "task/prepared/wrong-output-slot.lean": {
+      "bytes": 38092,
+      "sha256": "bd4a5fef034e41a6abb38a8190f8025ef9e927aaaca34e49c8e7a14ff0607b51",
+      "git_blob": "c5714e54ee9dedb0bdce7e75398447da4f14a0a3"
+    },
+    "task/prepared/wrong-return-register.lean": {
+      "bytes": 38104,
+      "sha256": "aae2ad25d601e2345161e012449c93ccb741a0da3ef9489490334fd87f8f1201",
+      "git_blob": "cf967d0cd683ec660819a05b26243eb10bcd7e62"
+    },
+    "task/prepared/wrong-literal.lean": {
+      "bytes": 38081,
+      "sha256": "5d735c91f62e42ee28cf319bd0b3c2fdb92905486046f02d4a5a6c1c20dcd50f",
+      "git_blob": "7c50387ba526b02f1065d6c6c55c0e7c6165249b"
+    },
+    "task/prepared/source.core.hepta": {
+      "bytes": 1017,
+      "sha256": "e06a4ecd471ce2381140b51e89a08d39eed9809cea9e84788b4a7dff57d0d377",
+      "git_blob": "1e1e912cb6d4389771cf1881d96380a95edbd580"
+    },
+    "task/prepared/canonical.core.hepta": {
+      "bytes": 745,
+      "sha256": "dc4bd02b9ef128369c341128ccf151e2e844ca5a1d4addc9024b605cdc4ff340",
+      "git_blob": "ba75f248ab842694bf53ff339a98232136f41bf7"
+    },
+    "task/prepared/original-register-export.lean": {
+      "bytes": 2456,
+      "sha256": "d30267e190df402b6b93aa280aaa0d6f0307504d2eee253f27b6bee4d63fa377",
+      "git_blob": "effcdbca3f3119261c3c19b8b951969e0bc5d7e1"
+    },
+    "task/prepared/instruction-map.json": {
+      "bytes": 1781,
+      "sha256": "9f66183b0a2221b3a72135c7fba23aa4893623bb73d5e3fce577d25778991b12",
+      "git_blob": "6d5fa6cded546928b6032f3fd6991b1479b22489"
+    },
+    "task/prepared/composition.json": {
+      "bytes": 5458,
+      "sha256": "11bc12f8afdfd5eabc9cb261d1a529c61c496dcd36f2f521b2bc64843845632f",
+      "git_blob": "f97c02c6497ef5b1a4b1015a779a5550b2070f3e"
+    },
+    "task/lean-positive.request.json": {
+      "bytes": 779,
+      "sha256": "f5b73e0814db137ddcc85739fe68ce53245731ec4657af035986794d4c3dfdc7",
+      "git_blob": "228759993d1dc27accaa0e556dee6b112c5a90a3"
+    },
+    "task/lean-wrong-operand-order.request.json": {
+      "bytes": 801,
+      "sha256": "eb34b81e6207211cf969010234ed8fb63aca835555628b153c4f9894afda305f",
+      "git_blob": "1d6547988259db43d28eef74840beb628931efd2"
+    },
+    "task/lean-wrong-output-slot.request.json": {
+      "bytes": 797,
+      "sha256": "fa5247f4913a4dbf32555ba9b438c712889dd412057075bacf042e3c5d22d6da",
+      "git_blob": "97ddc1618c9664fda3fd49c1fbd842f823ff104d"
+    },
+    "task/lean-wrong-return-register.request.json": {
+      "bytes": 805,
+      "sha256": "6158db245aea63d4056595a2a61d6e7ba7a986e50f0fc2d3fa3440543337a60a",
+      "git_blob": "64748fd58b33b1467e9cc0c8ae8fd9f5a6566ab8"
+    },
+    "task/lean-wrong-literal.request.json": {
+      "bytes": 789,
+      "sha256": "e538ec84ec2d53879f841a8d6fb48399d6b8e056068245ae5e2e43b836b2ce6b",
+      "git_blob": "93744226354e37234377633724c5c88cd82f5f04"
+    },
+    "task/lean-positive.json": {
+      "bytes": 1464,
+      "sha256": "ae45ef487ea57c29b9bf9a9f01d872ed5d3db3035b3df6b16d05d9948c68faa3",
+      "git_blob": "c371d0e81094e9fbfdd30d93d17246abca8375d2"
+    },
+    "task/lean-wrong-operand-order.json": {
+      "bytes": 1486,
+      "sha256": "2c97bcbe9b17912f4022d1e7891ce01a8b07dd9541f72419ccf77fdc605cf4ab",
+      "git_blob": "f7a4704c23d151547ba0b076c63f3daf6b436b36"
+    },
+    "task/lean-wrong-output-slot.json": {
+      "bytes": 1482,
+      "sha256": "5115dc19650743b74b3f9c75f0e28a22b893e16c542b9b2405710e5dbc0bd586",
+      "git_blob": "908e6fea00f59c239094ddcdb70c106ed4a35bdd"
+    },
+    "task/lean-wrong-return-register.json": {
+      "bytes": 1490,
+      "sha256": "a6f96448b68e4b02a6120856942ddb92ddac02096280cf439948b84afe89b306",
+      "git_blob": "220ac57478a1f2c7a6691c454e0ea5066ee5d90c"
+    },
+    "task/lean-wrong-literal.json": {
+      "bytes": 1473,
+      "sha256": "81a05031c09b585a097cf1290974df0e23decd6a6cb891737589f3e83c2b36c4",
+      "git_blob": "91ce1886d5376cebab5292ef12a3ef2de107bcbf"
+    },
+    "task/lean-positive.stdout": {
+      "bytes": 3560,
+      "sha256": "780352f14b6a2bda1363b110749d3eba660bb718d9aa6282d5d66205111d28a0",
+      "git_blob": "1347740242ffdd00b79e113cd561de8e36c07de7"
+    },
+    "task/lean-wrong-operand-order.stdout": {
+      "bytes": 3902,
+      "sha256": "f8e7c7658874a5ef470f69ef0e018e2de2a72c9fd83d54fd755eb9d184d4b85d",
+      "git_blob": "75f338238f75a965751972a1a47eee835b7ab1a6"
+    },
+    "task/lean-wrong-output-slot.stdout": {
+      "bytes": 3896,
+      "sha256": "56782df26fd974597c6cfd2c51d5f6a22df253dc914ebbf967bfb99005ff70f4",
+      "git_blob": "1492d31c8dc0b9252705739bb929feda8c255d80"
+    },
+    "task/lean-wrong-return-register.stdout": {
+      "bytes": 3908,
+      "sha256": "fa497cee408a6585a913ed2ef063e0cb50d688cb44f8cfb95ac90164de8961d9",
+      "git_blob": "cfee1d59d5c6a1e20efcc6e74f9eb877b04fb1b4"
+    },
+    "task/lean-wrong-literal.stdout": {
+      "bytes": 3885,
+      "sha256": "0a51b13f87989829bde56c4e6abc1948694ad19ba3f1c4dd0a316ee100a8455b",
+      "git_blob": "ce2363abdc1ef9017eb1c1902373906beaf348e2"
+    },
+    "task/lean-positive.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "task/lean-wrong-operand-order.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "task/lean-wrong-output-slot.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "task/lean-wrong-return-register.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "task/lean-wrong-literal.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "task/prepare-inputs.request.json": {
+      "bytes": 1402,
+      "sha256": "bc71119f47cafce5306ccb23074c11da96d6dd9358f5b4ac44f295980b0786ce",
+      "git_blob": "3dd5d3b8426e53354675cbc874eb51dae96b967f"
+    },
+    "task/prepare-inputs.json": {
+      "bytes": 2086,
+      "sha256": "56e7751be488b2000e285de54efbcaa50e23f69d883bc3be669463e5d14d7f32",
+      "git_blob": "c9deb5e7fb3b36429158e71bc864e273012d68e6"
+    },
+    "task/prepare-inputs.stdout": {
+      "bytes": 123,
+      "sha256": "1324c67b8051a275f94b967cc16653fe0ab683f6c0a7b4d3f2be1454c4c75d15",
+      "git_blob": "44725a53702edd58a2a9938aeb4350cee3943ec4"
+    },
+    "task/prepare-inputs.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "task/install-fixed-lean.request.json": {
+      "bytes": 868,
+      "sha256": "0647e6584d56050d0a4f008afbb3ca6995b6b4e6f9a0c036d85c889d5d3b2464",
+      "git_blob": "f99b72fefbd08ab2fa3621bf336336ac276de5c3"
+    },
+    "task/install-fixed-lean.json": {
+      "bytes": 1550,
+      "sha256": "5e564820f6c0fa7431c3396864fa6493741af4c2663cafa220273a46ad4a4afc",
+      "git_blob": "42dcc6be1937d89b3e438818dee987f803c1df17"
+    },
+    "task/install-fixed-lean.stdout": {
+      "bytes": 394,
+      "sha256": "d55e624f6986aa6b621d327d3656d2725cb7eca2b1acb84fc9630a0ab0f412a3",
+      "git_blob": "a0675709ff9bbe0a0486ee4ea4721444ec7e247d"
+    },
+    "task/install-fixed-lean.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "task/private-venv.request.json": {
+      "bytes": 705,
+      "sha256": "814fa7dce0204c07ec6673d3fab9c4d380bb8a5ae680b89a0c6a2f856251b6a6",
+      "git_blob": "a02458c7ecb0b260de16aec301a2d80f81fd18e8"
+    },
+    "task/private-venv.json": {
+      "bytes": 1384,
+      "sha256": "367e67981e60621a5ddf457463aec892174345e35c896569480468e482a7aeb4",
+      "git_blob": "3204d13a7dc81ac8acc50902f6579cc439f85191"
+    },
+    "task/private-venv.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "task/private-venv.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    "task/python-dependency.request.json": {
+      "bytes": 825,
+      "sha256": "f30c46a6403d74ccc6ef00c5b600d231e3694ad8f0bfdc42897ca40c4246d48c",
+      "git_blob": "7ce1f1e27a987b076d2713a500224199c04a8154"
+    },
+    "task/python-dependency.json": {
+      "bytes": 1510,
+      "sha256": "907b5e78c7286033623c4d706ce08d391bfb02d463c5d63f7e97b3c956b14108",
+      "git_blob": "6f79abfbc52088423e420c7ad611b652e62e0660"
+    },
+    "task/python-dependency.stdout": {
+      "bytes": 1208,
+      "sha256": "73ce142c190212d6445458d8e8bc34e563f9d2ecbc26bfd7ce56453a29f08674",
+      "git_blob": "957f8c5c3b2bdbcbb849e1d934cfb1d766eb654a"
+    },
+    "task/python-dependency.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    }
+  }
+}

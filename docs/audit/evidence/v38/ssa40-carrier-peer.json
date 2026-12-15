@@ -1,0 +1,455 @@
+{
+  "schema": "hia.audit.generic-ssa-40-41-transport-independent-peer.v1",
+  "reviewer": "runtime_agent_audit",
+  "status": "NO_CONFIRMED_STATIC_BLOCKER_IN_REQUESTED_SCOPE",
+  "scope": "Prepared-input reconstruction, four exact negative error bindings, changed run integration and Source parser controls; no new execution and no repeat whole-tree review.",
+  "subject": {
+    "index": {
+      "bytes": 8506,
+      "sha256": "64c547f535d5738ee51831306e0f8df675cc8a87bd38affcd260d9ec0ee692b7",
+      "git_blob": "180cf8b8bb88f3f62d207fd283f41bfca43a820c"
+    },
+    "bundle": {
+      "bytes": 1229098,
+      "sha256": "fb6b7b7a0a6940d86e2044f5abb3eaf6df8b80aea4c8792e943d368e8b81f950",
+      "git_blob": "b9146bc825f58d76b6e30252f0f87b76acba5a84"
+    },
+    "method": {
+      "bytes": 65181,
+      "sha256": "92f8887be80862c33e1f69e1e0c0107aaac4cca110f32b8ea04b3f182ae6d8ca",
+      "git_blob": "a4a9d861bf766b5aeffb9dffc02b80c631455be7"
+    },
+    "plan": {
+      "bytes": 13308,
+      "sha256": "eb38fcf6450f21e5b704263847015f1fd2b627d7f70c0dd7f14c1f7b60d378b0",
+      "git_blob": "79d2defd20e63f1b6f7d1157e65ac605b2cf1e00"
+    },
+    "workflow": {
+      "bytes": 19606,
+      "sha256": "9e237f5f5a22b382f54de8b4f24ea843b77605fed05906bee16f356b6716014f",
+      "git_blob": "6af5eb80148c54980fe7ea7a33ca5531768643f0"
+    },
+    "actual_source": "b9adf40dd7974132e9b8bc54d17063eb988a7bca",
+    "actual_source_tree": "7bfebe94a9d197af4c0a9737199e89c90a37cff1",
+    "source_parent": "e3675e4e1ccec0ae3f62fc48c29591ec7affe21a",
+    "unchanged_content_base": "2f338f92064e5b67f2d3b77f15ab4469ab4a67b1"
+  },
+  "full_body_access": {
+    "carrier_three_afters": "Separate exact Git full GETs equal the full bundle bodies and recomputed pins.",
+    "CI83_three_befores": "Complete before bodies in the full-GET bundle, every bytes/SHA256/Git pin independently recomputed.",
+    "additional_source_reads": [
+      "formal/HiaSelectedCore.lean",
+      "formal/HiaRegisterSafety.lean",
+      "docs/audit/components/selected_ssa_reflection_v1/HiaSelectedSsaReflection.lean",
+      "docs/audit/components/selected_ssa_reflection_v1/prepare.py",
+      "docs/audit/components/selected_ssa_certificate_soundness_v1/HiaSsaCertificateSoundness.lean",
+      "docs/audit/components/selected_ssa_certificate_soundness_v1/prepare.py",
+      "docs/audit/components/selected_ssa_certificate_soundness_v1/plan.json",
+      "tools/qualify_hia_formal_inventory.py"
+    ]
+  },
+  "strict_CI83_delta": {
+    "patch": {
+      "bytes": 38364,
+      "sha256": "0e13aae5a675cf477e678e72054bf1209d86d938908c24db94df9bc063ca55dd",
+      "git_blob": "4c5531fd6c22380490a36070c20b9da0c26a2baa"
+    },
+    "files": 3,
+    "hunks": 33,
+    "rows": [
+      {
+        "path": ".github/scripts/hia_selected_ssa_certificate_soundness_check_a6095.py",
+        "hunks": 20,
+        "forward": true,
+        "reverse": true
+      },
+      {
+        "path": "docs/audit/components/selected_ssa_certificate_soundness_v1/check-plan.json",
+        "hunks": 5,
+        "forward": true,
+        "reverse": true
+      },
+      {
+        "path": ".github/workflows/hia-selected-ssa-certificate-soundness-a6095.yml",
+        "hunks": 8,
+        "forward": true,
+        "reverse": true
+      }
+    ]
+  },
+  "function_inventory": {
+    "count": 25,
+    "unchanged": 21,
+    "rows": [
+      {
+        "name": "require",
+        "equal": true
+      },
+      {
+        "name": "wire",
+        "equal": true
+      },
+      {
+        "name": "pin",
+        "equal": true
+      },
+      {
+        "name": "check_time",
+        "equal": true
+      },
+      {
+        "name": "signature",
+        "equal": true
+      },
+      {
+        "name": "read_file",
+        "equal": true
+      },
+      {
+        "name": "save",
+        "equal": true
+      },
+      {
+        "name": "save_json",
+        "equal": true
+      },
+      {
+        "name": "require_custody",
+        "equal": true
+      },
+      {
+        "name": "run_child",
+        "equal": true
+      },
+      {
+        "name": "git",
+        "equal": true
+      },
+      {
+        "name": "tree_rows",
+        "equal": true
+      },
+      {
+        "name": "true_tree",
+        "equal": true
+      },
+      {
+        "name": "snapshot",
+        "equal": true
+      },
+      {
+        "name": "observed_tool",
+        "equal": true
+      },
+      {
+        "name": "original_modules",
+        "equal": true
+      },
+      {
+        "name": "validate_kernel_result",
+        "equal": false
+      },
+      {
+        "name": "validate_prepared",
+        "equal": false
+      },
+      {
+        "name": "checker_identity",
+        "equal": true
+      },
+      {
+        "name": "controlled_source_checks",
+        "equal": false
+      },
+      {
+        "name": "artifact_inventory",
+        "equal": true
+      },
+      {
+        "name": "strict_plan",
+        "equal": true
+      },
+      {
+        "name": "interrupted_by_transport",
+        "equal": true
+      },
+      {
+        "name": "run",
+        "equal": false
+      },
+      {
+        "name": "main",
+        "equal": true
+      }
+    ],
+    "no_reexecution_of_original_custody_or_support_helpers": true
+  },
+  "prepared_inputs": {
+    "receipt_is_not_kernel_authority": true,
+    "closed_schema": "hia.audit.selected-ssa-certificate-soundness-prepared-inputs.v1",
+    "must_have": {
+      "status": "PREPARED_NOT_KERNEL_CHECKED",
+      "actual_kernel": null,
+      "kernel_returncode": null,
+      "kernel_checked": false
+    },
+    "actual_15_source_pins_and_4_legacy_components_compared": true,
+    "component_parent_and_content_base_distinct": true,
+    "fixed_component_parent": {
+      "commit": "e3675e4e1ccec0ae3f62fc48c29591ec7affe21a",
+      "tree": "0b00482636876fd128f6d140b82819d03cf25c36"
+    },
+    "fixed_content_base": {
+      "commit": "2f338f92064e5b67f2d3b77f15ab4469ab4a67b1",
+      "tree": "9c9c34ea948af14fa1ab79b5ea017403cf28fae8",
+      "map": {
+        "bytes": 937917,
+        "sha256": "a9f81917260c9b961f354fd2a61ee686f039b2c127dcf6bdf6b69d71ba7c64a3",
+        "git_blob": "1f2588fae7193a8cf7a04144b11416c6cbbd435a"
+      }
+    },
+    "exact_directory_inventory": true,
+    "all_bodies_full_read_and_pinned": true,
+    "combined_input_plus_receipt_bound": 1048576,
+    "selected_Core_source_full_equality": true,
+    "independent_reconstruction": "Four fixed Lean bodies are read and pinned again. Carrier assembles the exact old prefix plus new generic fragment, exact40 #print axioms trailer, and each original false-certificate assertion. All five prepared Lean bodies must be byte equal, not merely receipt-hash equal.",
+    "composition_record": "Exact old prefix, old positive input, new fragment, theorem list, four assertion hashes and computed error coordinates must equal both composition.json and the repeated receipt fields.",
+    "all_scope_flags_required_false": [
+      "python_exporter_refinement_proved",
+      "python_verifier_soundness_proved",
+      "generic_certificate_soundness_kernel_checked",
+      "llvm_or_native_refinement_proved",
+      "whole_language_soundness_proved",
+      "existing_formal_qualification_counts_changed"
+    ],
+    "preparation_active_copy": {
+      "bytes": 2081,
+      "sha256": "ad1dea1be92b8bff4bf3b50fe9f652ea12d5724fbb6f1cf2b443a6157c04f295",
+      "git_blob": "3e929c0c965c208eee820801748a4848389838bb"
+    },
+    "preparation_copy_mutation": "Only the frozen source preparation plan's enabled false becomes true in a separate task evidence file; published source remains unchanged and its exact approved pin is checked.",
+    "static_text_reconstruction": [
+      {
+        "file": "positive.lean",
+        "pin": {
+          "bytes": 37853,
+          "sha256": "3d04e018d41978eed1c0cb2a253be086069c21567d355ca58e9eec5194c0d3f9",
+          "git_blob": "248d470c661e3b795c3467c9ec7def7578b97d86"
+        },
+        "printed_dependencies": 40
+      },
+      {
+        "file": "wrong-operand-order.lean",
+        "pin": {
+          "bytes": 38098,
+          "sha256": "e5951a104252d23e970398a0ddce5285c0e9a52100b349e1d2890c2f95300598",
+          "git_blob": "70f2a3fd83b5d69ba984f538a84f2afca218a3da"
+        },
+        "assertion": "HiaSelectedSsaReflection.wrong_operand_order_accepted",
+        "certificate": "wrongOperandOrder",
+        "error_line": 794,
+        "error_column": 2,
+        "declaration_line": 792,
+        "printed_dependencies": 41,
+        "tail_pin": {
+          "bytes": 177,
+          "sha256": "618c4c9027967d14870f83c009be3170d99aa1f5d62d4cdf10c046c2f60ff97a",
+          "git_blob": "c8d838a96163879707116316ba55b08adcc0bf6d"
+        },
+        "legacy_tail_exact": true
+      },
+      {
+        "file": "wrong-output-slot.lean",
+        "pin": {
+          "bytes": 38092,
+          "sha256": "bd4a5fef034e41a6abb38a8190f8025ef9e927aaaca34e49c8e7a14ff0607b51",
+          "git_blob": "c5714e54ee9dedb0bdce7e75398447da4f14a0a3"
+        },
+        "assertion": "HiaSelectedSsaReflection.wrong_output_slot_accepted",
+        "certificate": "wrongOutputSlot",
+        "error_line": 794,
+        "error_column": 2,
+        "declaration_line": 792,
+        "printed_dependencies": 41,
+        "tail_pin": {
+          "bytes": 173,
+          "sha256": "31471e40fa6cc072bd3be8f0655df08b43d2ef55e6fc5259a4e714ebea3b49ec",
+          "git_blob": "3145cc061a009b730bc874cce958f26cc17e24f5"
+        },
+        "legacy_tail_exact": true
+      },
+      {
+        "file": "wrong-return-register.lean",
+        "pin": {
+          "bytes": 38104,
+          "sha256": "aae2ad25d601e2345161e012449c93ccb741a0da3ef9489490334fd87f8f1201",
+          "git_blob": "cf967d0cd683ec660819a05b26243eb10bcd7e62"
+        },
+        "assertion": "HiaSelectedSsaReflection.wrong_return_register_accepted",
+        "certificate": "wrongReturnRegister",
+        "error_line": 794,
+        "error_column": 2,
+        "declaration_line": 792,
+        "printed_dependencies": 41,
+        "tail_pin": {
+          "bytes": 181,
+          "sha256": "374d106a048ac903db562bdd3c1e49e8879585fcdc39fe04f46cc5845d4f0a40",
+          "git_blob": "503e908087d0e58990a183a77bcab29e9a369429"
+        },
+        "legacy_tail_exact": true
+      },
+      {
+        "file": "wrong-literal.lean",
+        "pin": {
+          "bytes": 38081,
+          "sha256": "5d735c91f62e42ee28cf319bd0b3c2fdb92905486046f02d4a5a6c1c20dcd50f",
+          "git_blob": "7c50387ba526b02f1065d6c6c55c0e7c6165249b"
+        },
+        "assertion": "HiaSelectedSsaReflection.wrong_literal_accepted",
+        "certificate": "wrongLiteral",
+        "error_line": 794,
+        "error_column": 2,
+        "declaration_line": 792,
+        "printed_dependencies": 41,
+        "tail_pin": {
+          "bytes": 166,
+          "sha256": "8aeb533a357666016dab024df1e20426cdf29ca596d27751d8fdb2947379d0fe",
+          "git_blob": "c5e8def0458792a8d555d85e12188e328aca06c4"
+        },
+        "legacy_tail_exact": true
+      }
+    ],
+    "static_reconstruction_is_not_preparer_or_Lean_execution": true
+  },
+  "negative_result_contract": {
+    "positive_requires": {
+      "complete_streams": true,
+      "returncode": 0,
+      "dependency_rows": 40,
+      "exact_unique_named_targets": true,
+      "allowed_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "no_error_token": true,
+      "no_sorryAx": true
+    },
+    "negative_requires": {
+      "complete_streams": true,
+      "returncode": 1,
+      "dependency_rows": 41,
+      "all_original40_dependency_lists_equal_positive": true,
+      "sorryAx_only_permitted_in_the_added_intended_assertion": true,
+      "exactly_one_located_error": true,
+      "location": {
+        "line": 794,
+        "column": 2
+      },
+      "path": "Exact current prepared path or its exact basename only.",
+      "message": "The one error must be decide proving the fixed proposition false.",
+      "source_shape": "Unique intended theorem; fixed checkCertificate selectedSsa certificate = true := by; next line exactly two-space decide; following original namespace end."
+    },
+    "parser_dependency_source": "Original tools.qualify_hia_formal_inventory.dependencies requires exact cardinality and names, rejects unreviewed axioms, and rejects any error/sorryAx in a positive run.",
+    "negative_case_pairs": [
+      {
+        "file": "wrong-operand-order.lean",
+        "assertion": "HiaSelectedSsaReflection.wrong_operand_order_accepted",
+        "certificate": "wrongOperandOrder"
+      },
+      {
+        "file": "wrong-output-slot.lean",
+        "assertion": "HiaSelectedSsaReflection.wrong_output_slot_accepted",
+        "certificate": "wrongOutputSlot"
+      },
+      {
+        "file": "wrong-return-register.lean",
+        "assertion": "HiaSelectedSsaReflection.wrong_return_register_accepted",
+        "certificate": "wrongReturnRegister"
+      },
+      {
+        "file": "wrong-literal.lean",
+        "assertion": "HiaSelectedSsaReflection.wrong_literal_accepted",
+        "certificate": "wrongLiteral"
+      }
+    ],
+    "positive_failure_stops_before_negatives": true,
+    "incomplete_or_additional_errors_not_accepted": true,
+    "allowed_axioms_unchanged": true
+  },
+  "source_controls": {
+    "semantic_controls": 6,
+    "definitions_only_here": true,
+    "literal_ID_precision": "Five original labels are unchanged. The first label explicitly changes positive-22-and-intended-negative-23 to positive-40-and-intended-negative-41; do not call all six literal strings unchanged.",
+    "checks": [
+      "valid synthetic40/41 text parses",
+      "positive nonzero rejected",
+      "negative wrong line and independently wrong column rejected inside existing location control",
+      "sorryAx in an unchanged theorem rejected",
+      "negative wrong return rejected",
+      "missing dependency row rejected"
+    ],
+    "new_wrong_column_case_uses_3_against_required_2": true,
+    "no_real_kernel_success_inferred": true
+  },
+  "run_join": {
+    "original_modules_and_fixed_checker_identity_functions_byte_identical": true,
+    "original_7_model_inventory_and_114_declarations_not_replayed_or_expanded": true,
+    "original22_targets_retained_as_first22_of40": true,
+    "positive40_and_four_negative41_required_before_success": true,
+    "prepared_set_checked_again_after_all_kernel_runs": true,
+    "checker_and_required_support_complete_before_after_equality": true,
+    "source_controller_and_hosted_tool_before_after_equality": true,
+    "generic_success_flag_set_only_after_all_acceptance_joins": true,
+    "finalization_failure_remains_nonzero_and_requires_outer_completion_join": true,
+    "HOME_inherited_in_method_and_workflow": true,
+    "no_original_budget_change": true
+  },
+  "default_disabled": {
+    "method_POLICY_ENABLED": false,
+    "plan_enabled": false,
+    "workflow_job_gate": false,
+    "BINDINGS_exactly_plan_excluding_enabled_and_method": true
+  },
+  "limits": {
+    "whole_seconds": 660,
+    "post_seconds": 30,
+    "cleanup_seconds": 3,
+    "git_seconds": 10,
+    "prepare_seconds": 30,
+    "venv_seconds": 30,
+    "pip_seconds": 60,
+    "install_seconds": 180,
+    "lean_seconds": 60,
+    "lean_combined_output_bytes": 1048576,
+    "other_combined_output_bytes": 1048576,
+    "git_combined_output_bytes": 4194304,
+    "one_source_file_bytes": 16777216,
+    "one_tool_file_bytes": 67108864,
+    "checkout_bytes": 536870912,
+    "artifact_bytes": 25165824,
+    "transport_seconds": 690,
+    "job_minutes": 15,
+    "installed_file_bytes": 536870912,
+    "installed_total_bytes": 2147483648
+  },
+  "boundaries": [
+    "No Python, AST, Source control, preparer, Lean, Native, installation, download, workflow or reference write was performed by this peer.",
+    "The five reconstructed input pins are static calculations from frozen source bytes, not observed prepared files or kernel results.",
+    "No whole9598/3402-tree recomputation is claimed in this narrow peer; Root and author hold those separate checks.",
+    "Accepted claims remain the fixed two-u32-argument, 1..128 literal/add/sub named-SSA certificate model. No Python exporter soundness, whole Core, arbitrary compiler, native or loader refinement follows.",
+    "Old CI83 proves its own original22 scope only; it does not sign the new18 claims or this new40/41 run."
+  ],
+  "confirmed_required_code_fixes": [],
+  "executed": {
+    "Python": 0,
+    "AST": 0,
+    "Source": 0,
+    "preparer": 0,
+    "Lean": 0,
+    "Native": 0,
+    "refs": 0,
+    "commits": 0,
+    "original_Actions_endpoints": 0
+  }
+}

@@ -2,7 +2,7 @@
 
 **结论：HIA 已具有独立语言语义、直接机器码路径和有实际证据的限定自举；“整套 Core 已完全自托管”“全语言绝对安全”“全局性能超过 Rust/C++”“一份代码已经覆盖全部局域网设备”仍未成立。** 本版把已执行结果、已发布源码、静态审阅和后续目标分开记录。整体状态为 **OPEN**。
 
-**最新同源状态：** [Hepta97750a09](https://github.com/TrillionniumFoundation/Hepta/commit/97750a09f9de5728e8859a57597ae56b42575571) 自身Source969、Formal152通过；CI95完整owner确认Native cold为原180秒超时，清理／ECHILD成立。Runtime实际fmt／check成功及catalog修复已发布为[53083f5f](https://github.com/TrillionniumFoundation/hepta-runtime/commit/53083f5ff4f8df996006ba74e970d9976d12e604)，Source44／自身Rust／共同MCP尚待执行。通用SSA候选b9ad已发布，尚无实际Lean。当前结论以11.13及[CURRENT](../CURRENT.md)为准，旧提交保留历史范围。
+**最新同源状态：** Hepta97750的原180秒cold失败仍成立，CI101确认有限三代固定点和部分阶段成功。Runtime官方Source44已通过并采用实际ledger为1073，自身Rust在途、共同MCP仍HOLD。b9ad通用SSA由CI96实际通过40／41严格正反例。以11.14及[CURRENT](../CURRENT.md)为准，旧段保留历史范围。
 
 
 已取得普通 Source／Formal／Native 完整结果的产品提交为 [Hepta 2f338f92](https://github.com/TrillionniumFoundation/Hepta/commit/2f338f92064e5b67f2d3b77f15ab4469ab4a67b1)。它承接以 f633 为父的 5ea10125 六项作者修改，再加入正式生成的 SUPPORT；完整最终树为 `9c9c34ea948af14fa1ab79b5ea017403cf28fae8`，3,394 文件、92,332,666 B。托管 CI70 的专项 Source15 和 13 个阶段已实际通过；本提交自己的正式 Source961（14 组、961 个唯一方法、无失败／错误／跳过）和 Formal152 也已通过；CI80 普通 Native 原日志现已核为 66 组、1,630 次通过观察／1,507 个唯一 ID，cold 11/11、language 1,242/1,242、keyword 5,163 分列。Source15 与正式 Source 使用各自选择器，不拼接计数；新的两秒执行结果另由下述 CI81 的原件授予，不能由 Source／普通 Native 结果推定。[CI70](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49408299864)、[CI70 完整原件复核](evidence/v38/ci70-source15-root-review.json)、[2f Source／CI73](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49410366958/job/152083656469)、[2f Formal／CI72](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49410366955/job/152083655830)
@@ -12,7 +12,7 @@
 [Runtime d83590fe](https://github.com/TrillionniumFoundation/hepta-runtime/commit/d83590fe004b587a3470aeadba7cf63040fea5d8) 和固定 f633 的 [f08b4459](https://github.com/TrillionniumFoundation/hepta-runtime/commit/f08b445998eb23c53b8ae6155ff2ab9d399dd772) 均已取得各自正式 Rust CI 成功原日志。CI74 的 f08 两组 nextest 为 2,790／2,745 次通过，合计 5,535 次通过观察、2,792 个唯一 (binary,id)，另有 46／34 个 skip 摘要；这不能覆盖其 full-f0 专项失败。CI75 从已有捕获归档恢复了原 f08／f633 的有限正文：公开编译／链接成功，小输入报告在原两秒内通过，完整历史输入的原两秒 owner 超时，cleanup／ECHILD 成立，机器目标是否已经进入仍未判定。截至该历史段封存时，原日志台账跟踪 90 个不同作业、91 次工具请求；CI71 的两次原日志请求均 Transport closed、无正文，这个历史不因后续恢复而改写。首次 JSON 编码对照为 349.925→340.135 ms，完整 child 为 1.156632→1.182663 秒，也未证明端到端提速。[CI74 完整复核](evidence/v38/ci74-f08-rust-root-review.json)、[CI74 独立 peer](evidence/v38/ci74-f08-rust-peer.json)、[CI75 恢复范围](evidence/v38/ci75-original-recovery-root-review.json)、[成本观察](evidence/v38/bounded-json-cost-r2-root-review.json)
 
 
-**最新进展：** [Runtime c55baf08](https://github.com/TrillionniumFoundation/hepta-runtime/commit/c55baf083b249e72be402f553631cf936ef85004) 固定 Hepta 2f 的 CI81 已实际通过两个输入：小输入与完整历史编译器输入都由原 owner 在两秒内完成。完整输入仍是原 AFE 466,227 B，输出 673,413 B；从请求开始到观察退出为 **1.961436555 秒**，余量 **38.563445 毫秒**，完整清理与 ECHILD 成立。Root 与独立 peer 已核完整 37 个小记录正文、57 个名称及请求—owner—stdout—parent—最终结果关系。这关闭了该固定源码、两固定输入的一次执行门；单次普通托管机观察不证明稳定延迟、任意输入等价、通用 Agent 编译入口或整个宿主退役。[CI81 原始记录复核](evidence/v38/ci81-2f-owned-root-review.json)、[独立复核](evidence/v38/ci81-2f-owned-peer.json)
+**既有固定输入结果：** [Runtime c55baf08](https://github.com/TrillionniumFoundation/hepta-runtime/commit/c55baf083b249e72be402f553631cf936ef85004) 固定 Hepta 2f 的 CI81 已实际通过两个输入：小输入与完整历史编译器输入都由原 owner 在两秒内完成。完整输入仍是原 AFE 466,227 B，输出 673,413 B；从请求开始到观察退出为 **1.961436555 秒**，余量 **38.563445 毫秒**，完整清理与 ECHILD 成立。Root 与独立 peer 已核完整 37 个小记录正文、57 个名称及请求—owner—stdout—parent—最终结果关系。这关闭了该固定源码、两固定输入的一次执行门；单次普通托管机观察不证明稳定延迟、任意输入等价、通用 Agent 编译入口或整个宿主退役。[CI81 原始记录复核](evidence/v38/ci81-2f-owned-root-review.json)、[独立复核](evidence/v38/ci81-2f-owned-peer.json)
 
 selected SSA reflection 的首次实际检查 CI82 失败已保留。最小修订 [Hepta e3675e4e](https://github.com/TrillionniumFoundation/Hepta/commit/e3675e4e1ccec0ae3f62fc48c29591ec7affe21a) 随后由 [Runtime 18b95b70](https://github.com/TrillionniumFoundation/hepta-runtime/commit/18b95b708ade760f57eff4ead97bef813530969b) 执行 CI83，现已取得 **SELECTED_REFLECTION_KERNEL_CHECKED**：正例 22 项依赖报告通过，四负例各 23 项且仅其新增错误断言失败。14 项新定理覆盖一个固定四操作程序，其中语义结论对任意两个 BitVec32 输入成立；尚不覆盖通用 exporter、全部后端或最终机器码。Root 和独立同行已分别核原件，完整新结果见 11.9。[CI83 原件复核](evidence/v38/ci83-reflection-r2-root-review.json)、[独立复核](evidence/v38/ci83-reflection-r2-peer.json)、[CI82 原失败](evidence/v38/ci82-reflection-root-review.json)
 
@@ -442,18 +442,51 @@ phase-index为18,166 B，B0为87,722 B，B1为1,683 B，B2/B3/M1/M2/M3各1,675 B
 
 原日志台账现为95个不同作业、96次请求；仅CI71记录过两次Transport closed，后续不再请求其endpoint。V45续接记录早于CI95最终Root复核，其中NOT_SEALED作为历史原件保留，由本节a5f041f…完整复核补足。
 
+### 11.14 CI96—101：当前实际证明、源码投影与自举阶段结果
+
+以下取代先前段落中的待执行状态；原失败及各版本范围继续保留。
+
+#### 当前实际结果
+
+| 对象 | 已完成 | 当前边界 |
+|---|---|---|
+| [Hepta97750](https://github.com/TrillionniumFoundation/Hepta/commit/97750a09f9de5728e8859a57597ae56b42575571) | 自身Source969、Formal152通过；原cold的owner、58个阶段原件及完整目录已恢复。 | 总cold仍6/11、原180秒超时；最终qualification缺失，后续Native跳过。 |
+| [Runtime1073](https://github.com/TrillionniumFoundation/hepta-runtime/commit/1073f32b68eb36eb934cd1b437fb0072c898f574) | 固定53083的官方两轮生成与Source44通过，实际ledger已采用；9,758文件／408,478,945 B。 | [自身Rust在途](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49453547689)，共同MCP仍HOLD。 |
+| [Heptab9ad](https://github.com/TrillionniumFoundation/Hepta/commit/b9adf40dd7974132e9b8bc54d17063eb988a7bca) | CI96实际Lean：40项正例通过，四负例各41项且仅指定断言被拒绝。 | 受限SSA／register证明；未覆盖Python exporter、最终机器码或全Core。 |
+
+#### 自举阶段取证
+
+[CI101 Root复核](evidence/v38/ci101-stage-root-review.json)核208项关系：58个原成员与7,002项目录，59名称／56唯一正文／1,790,174 B，全部选定成员大小、SHA、CRC对应。原B1=B2=B3，各677,119 B；修改后M1≠M2=M3。38阶段中32份完整process收据返回0，multi-original另有335项PASS报告及原owner回收returncode=0。其外层归档收据仍缺，modified-multi及最终qualification仍未完成，不能据局部成功改写总失败。
+
+[CI95原owner](evidence/v38/ci95-recovered/hia-cold.cold/process-owner.json)的180秒超时保持；清理47.022961毫秒、ECHILD成立。qualification开始至首个names阶段启动为52.514921秒，仍需分解。并行阶段墙钟、嵌套native计时不是可相加的CPU时间。本次只读取原归档，没有重跑产品或放宽预算。
+
+#### Runtime实际生成与测试
+
+[Source44 Root](evidence/v38/source44-root-review.json)和[独立审阅](evidence/v38/source44-peer.json)确认15 catalog＋29 REA测试全过、0skip；三片完整恢复35名称／24唯一正文／7,968,064 B。两轮派生文件原字节一致，最终四份全图一致。
+
+373条源码登记仅更新两个路径，其余371条不变；family正文及历史资格字段保留。[1073发布核验](evidence/v38/runtime1073-publication.json)确认以53083为唯一父，仅ledger一文件／两hunk改变，实际tree94d2ce84。REA仍229 OPEN／0 qualified、raw NOT_REVERIFIED。原Rust工作流、150分钟、两feature模式、nextest零重试和release保持。历史80a的2,830唯一Rust身份不转授新提交。
+
+#### 通用SSA实际证明
+
+[CI96 Root](evidence/v38/ci96-generic-ssa-root-review.json)核316项关系，[独立复核](evidence/v38/ci96-generic-ssa-peer.json)一致。40项＝保留22项＋新增18项（16条通用结果、2个实例推论）；四负例原40项依赖逐项相同，唯一错误在794:2的错误接受断言。正例无sorryAx，基础公理为propext、Quot.sound、Classical.choice。
+
+证明覆盖原checker接受的两个u32参数、1至128条literal/add/sub直线SSA程序：寄存器程序良构，且对任意两个Word输入，两种解释器结果相同并有定义。完整方法29.77966006秒（原值取小数位）；65正文完整恢复，另89成员仅pin。原七模型／114项库存未重跑或相加。Lean进程收据的general_descendant_ECHILD仍为null。
+
+
+独立阶段审阅补充：32已完成进程区间覆盖118.882778秒，其中双worker118.264409秒、单worker0.618369秒、零worker0秒；累计worker墙钟237.147217秒不是CPU。32份归档在cleanup前7.340084秒已结束，不能将最终超时直接归为仍在归档。[阶段peer](evidence/v38/ci101-stage-peer.json)
+
 ## 12. 下一步按依赖推进
 
-| 顺序 | 当前状态 | 关闭条件 |
-|---|---|---|
-| 1 | 97750自身Source969／Formal152通过，原180秒Native超时和清理已确认 | 读原阶段收据确定耗时，保留失败与预算；最小修复后取得同源Native及安装结果。 |
-| 2 | Runtime实际fmt／check成功，d058及测试修复53083已推送 | 固定53083执行官方family／REA两轮生成和Source44，采用实际产物，再取得自身Rust结果。 |
-| 3 | common仍HOLD，完整catalog相等门保留 | 两仓自身门通过后，同源同catalog实际验收Agent discovery／candidate／verify／emit／evaluate／adopt／rollback。 |
-| 4 | CI83固定SSA通过，b9ad通用18新声明无实际Lean | 执行40／41严格正反例，再连接exporter、编码、链接与装载，保留失败原件。 |
-| 5 | 全Core宿主退役、NDU净收益和普遍性能优势未成立 | 逐职责替代和真实调用；同语义同预算比较，计入生成、证明、搜索及失败成本。 |
-| 6 | 逐设备完整交付未建立 | OS／ISA／ABI及系统接口分别验收，Linux、macOS、Windows、Android、GPU和NPU各有证据。 |
+| 工作 | 关闭条件 |
+|---|---|
+| Hepta cold | 定位前置与阶段成本，最小修复后通过同源完整Native及安装，保留180秒与两worker。 |
+| Runtime | 完成1073自身Rust，保留失败、skip及精确测试身份。 |
+| Agent闭环 | 两仓自身门通过后，同源同catalog验收discover／candidate／verify／emit／evaluate／adopt／rollback。 |
+| 证明接线 | 实际Core与mapping绑定已证明checker，再覆盖机器编码、ABI、链接与装载。 |
+| NDU与全Core | 修复预算和失败成本缺口，计入搜索／证明成本测净收益；逐职责替代宿主。 |
+| 全部设备 | 分别验证Linux、macOS、Windows、Android、GPU和NPU的OS／ISA／ABI与系统接口。 |
 
-整体仍为OPEN，没有全部blocker已关闭、绝对安全或40小时连续执行已完成的结论。
+历史Runtimec55＋Hepta2f的两固定输入仍保留原两秒门结果，完整历史输入请求到退出1.961436555秒；不推成任意输入或稳定性能。原日志台账101作业／102次请求，CI71两次Transport closed已耗尽。旧Source12仍UNKNOWN、Source15未启动、CI68无终态，不并发重启。没有全部blocker闭合、绝对安全或40小时连续执行已完成的结论。
 
 ## 参考与证据入口
 

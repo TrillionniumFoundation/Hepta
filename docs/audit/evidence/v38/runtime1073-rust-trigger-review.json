@@ -1,0 +1,246 @@
+{
+  "schema": "hepta.audit.source44-normal-rust-publication-plan.v1",
+  "state": "ACTUAL_OUTPUT_REVIEWED_AWAIT_ROOT_COMMIT",
+  "parent": "53083f5ff4f8df996006ba74e970d9976d12e604",
+  "commit": null,
+  "expected_tree": "94d2ce84d88fb1abdc03aab16abc516a18f8b6fa",
+  "files": 9758,
+  "total_bytes": 408478945,
+  "sole_delta": {
+    "path": "docs/rea-native/compatibility/REA_6_8_0_LEDGER.json",
+    "before": {
+      "bytes": 792075,
+      "sha256": "4eb9a530626685e6ee82e03c0a559840f99b3ddbf4bc44e6eb6155ffccf8f0e1",
+      "git_blob": "a4821a1bf90434333872d437c4f000166a832f8a"
+    },
+    "after": {
+      "bytes": 792075,
+      "sha256": "07c2bfc460e8bf08d23078494196f12b5a076f704267bcd49c85ef4b4ba66ad5",
+      "git_blob": "f3d00479be9a6a0ed2188794fd7633c8c5ec7f8b"
+    },
+    "strict_patch": {
+      "paths": 1,
+      "hunks": 2,
+      "replaced_lines": 5,
+      "full_forward_reverse_exact": true,
+      "pin": {
+        "bytes": 1399,
+        "sha256": "2d30515f86f3bcc141120a4e47c575050d71985b68ceff1a4d497f9711d3ea0b",
+        "git_blob": "998b85235483a1a193b895f7fa383c0f67751ff8"
+      }
+    }
+  },
+  "publisher": "Root only",
+  "branch": "fix/hia-runtime-integration-a6095",
+  "last_observed_ref": "80a404c0f6d35d37f384e5125c7423ab13de7923",
+  "publish": "Fresh ref read and expected-head non-force fast-forward. 80a is parent of8cad; 8cad->d0583->53083->new ledger-only child.",
+  "commit_message": "chore(rea): regenerate source projection after reviewed Runtime merge",
+  "skip_directive": "New qualification head must contain no skip directive; do not reuse the skip-ci author heads53083/d0583/8cad as qualified heads.",
+  "ci": {
+    "bytes": 24380,
+    "sha256": "d0498750678f3a91a370d18e2c0e0350772c55ea9868f7a9ee3c3d6a44adda6f",
+    "git_blob": "362d59d08f453d487b443438eb4e57e05307228f"
+  },
+  "ci_equals_80a_full_bytes": true,
+  "workflow_changes": 0,
+  "reviewed_workflows": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "pin": {
+        "bytes": 24380,
+        "sha256": "d0498750678f3a91a370d18e2c0e0350772c55ea9868f7a9ee3c3d6a44adda6f",
+        "git_blob": "362d59d08f453d487b443438eb4e57e05307228f"
+      },
+      "head": "name: Hepta Runtime CI\n\non:\n  push:\n    branches:\n      - main\n      - hepta-runtime-base\n      - 'feature/**'\n      - 'feat/**'\n      - 'codex/**'\n      - 'fix/**'\n      - 'perf/**'\n      - 'experiment/**'\n  pull_request:\n    branches:\n      - main\n      - hepta-runtime-base\n      - feature/rea-native-foundation-20261102\n      - feature/rea-runtime-unified-20261103\n      - work/native-runtime-convergence-20261030\n      # Stacked WSP branches require the same prospective-merge gate.\n      - 'feature/**'\n      # Candidate branches are protected by exact HEAD and synthetic-merge gates.\n      # Stacked fix and integration PRs otherwise receive no CI event.\n      - 'fix/**'\n      - 'perf/**'\n      - 'experiment/**'\n      - 'dot/**'\n      - 'codex/**'\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\n# Oxc qualification produced 8.4 GB of incremental state; retain normal\n# debug/test semantics while avoiding duplicate CI incremental caches.\nenv:\n  CARGO_INCREMENTAL: '0'\n  # The integrated library and test harness are both large; compiling them\n  # together was killed during consolidation. Preserve the declared profiles\n  # while serializing build jobs (test execution is independently isolated).\n  CARGO_BUILD_JOBS: '1'\n\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}\n  cancel-in-progress: true\n\n",
+      "job_guards": [
+        "    if: github.event_name == 'pull_request'"
+      ]
+    },
+    {
+      "path": ".github/workflows/cloud-compute.yml",
+      "pin": {
+        "bytes": 1062,
+        "sha256": "4a175ad95098e722ea9c3cb3b0b338a959824fa2ebee8265345a555d9ffe1f76",
+        "git_blob": "732a873b06794874dc408a090d86829b2b61811c"
+      },
+      "head": "name: Cloud Compute Offline Tests\n\non:\n  push:\n    paths:\n      - 'tools/cloud-compute/**'\n      - '.github/workflows/cloud-compute.yml'\n  pull_request:\n    paths:\n      - 'tools/cloud-compute/**'\n      - '.github/workflows/cloud-compute.yml'\n\npermissions:\n  contents: read\n\n",
+      "job_guards": []
+    },
+    {
+      "path": ".github/workflows/hia-audited-candidate-integration.yml",
+      "pin": {
+        "bytes": 25505,
+        "sha256": "717ed42996f25a2d290e57258dba2791f1fe563531667d06c7af00e5ac7933da",
+        "git_blob": "114f6ca55fa4fe805a6865c341b746d15b0ef9df"
+      },
+      "head": "name: HIA audited candidate native integration\n\non:\n  push:\n    branches:\n      - main\n      - 'audit/hia-audited-candidate-*'\n      - 'audit/runtime-current-main-typed-a6095'\n    paths:\n      # Shared transport, admission, process ownership and output observation\n      # are part of the HIA route even when no hia_* file changes.\n      - 'src/**'\n      - 'Cargo.toml'\n      - 'Cargo.lock'\n      - 'vendor/**'\n      - 'deploy/hia_mcp_catalog.py'\n      - 'deploy/mcp_tool_contract.py'\n      - 'deploy/contracts/hepta-hia-agent-native-v1.json'\n      - 'tests/hia_mcp_catalog_tests.py'\n      - 'tests/hia_native_helper_mcp_integration.py'\n      - 'tests/test_hia_native_helper_mcp_integration.py'\n      - '.github/workflows/hia-audited-candidate-integration.yml'\n  pull_request:\n    paths:\n      - 'src/**'\n      - 'Cargo.toml'\n      - 'Cargo.lock'\n      - 'vendor/**'\n      - 'deploy/hia_mcp_catalog.py'\n      - 'deploy/mcp_tool_contract.py'\n      - 'deploy/contracts/hepta-hia-agent-native-v1.json'\n      - 'tests/hia_mcp_catalog_tests.py'\n      - 'tests/hia_native_helper_mcp_integration.py'\n      - 'tests/test_hia_native_helper_mcp_integration.py'\n      - '.github/workflows/hia-audited-candidate-integration.yml'\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\nenv:\n  # Freeze this feature pair; historical results retain their original source pins.\n  # The exact producer must still pass all existing Runtime admission checks.\n  HEPTA_SOURCE_SHA: 'f633278170d7c82d09fd13548fdad017cc6827f7'\n  CARGO_INCREMENTAL: '0'\n  CARGO_PROFILE_DEV_DEBUG: '0'\n  CARGO_PROFILE_TEST_DEBUG: '0'\n  PYTHONDONTWRITEBYTECODE: '1'\n\n",
+      "job_guards": []
+    },
+    {
+      "path": ".github/workflows/hia-common-native-integration.yml",
+      "pin": {
+        "bytes": 24029,
+        "sha256": "520b93b2be98f3dfcdb94a58398a9b2d676623508cd829ef4642822161454f71",
+        "git_blob": "db412c9f220210ea283a0ad93056eba21d10af6b"
+      },
+      "head": "name: HIA common candidate native integration\n\non:\n  push:\n    branches:\n      - 'codex/hia-native-helper-runtime-*'\n      - 'codex/hia-three-loop-*'\n  pull_request:\n    paths:\n      - 'src/mcp/hia_*'\n      - 'tests/hia_native_helper_mcp_integration.py'\n      - 'tests/test_hia_native_helper_mcp_integration.py'\n      - '.github/workflows/hia-common-native-integration.yml'\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\nenv:\n  # The proof selection producer must match the admitted Runtime binding.\n  HEPTA_SOURCE_SHA: '208aaa493ddcb8f29aa8d2e64afe989eec9fd631'\n  CARGO_INCREMENTAL: '0'\n  CARGO_PROFILE_DEV_DEBUG: '0'\n  CARGO_PROFILE_TEST_DEBUG: '0'\n  PYTHONDONTWRITEBYTECODE: '1'\n\n",
+      "job_guards": [
+        "    if: ${{ false }}"
+      ]
+    },
+    {
+      "path": ".github/workflows/hia-compiler-owned-gha-a6095.yml",
+      "pin": {
+        "bytes": 8004,
+        "sha256": "3d7177821231ab99413038158c088af5fd7b0bb6ebcd8216daaf395b0b801cde",
+        "git_blob": "9b0a03ab0270866f92df0a636126ab12c598bb75"
+      },
+      "head": "name: HIA fixed full-f0 compiler-owned GHA qualification A6095\n\non:\n  push:\n    branches:\n      - fix/hia-compiler-owned-gha-a6095\n    paths:\n      - .github/workflows/hia-compiler-owned-gha-a6095.yml\n      - .github/scripts/qualify_compiler_owned_gha_a6095.py\n      - .github/scripts/hia_compiler_owned_gha_owner_a6095.py\n      - .github/scripts/hia_compiler_owned_gha_a6095.py\n      - .github/scripts/hia_compiler_owned_gha_plan_a6095.json\n      - .github/scripts/hia_compiler_owned_gha_source_map_a6095.json\n      - .github/scripts/test_hia_compiler_owned_gha_a6095.py\n\npermissions:\n  contents: read\n\nconcurrency:\n  group: compiler-owned-gha-a6095-${{ github.run_id }}\n  cancel-in-progress: false\n\n",
+      "job_guards": [
+        "    if: ${{ true && github.event_name == 'push' && github.ref == 'refs/heads/fix/hia-compiler-owned-gha-a6095' && github.run_attempt == 1 }}"
+      ]
+    },
+    {
+      "path": ".github/workflows/hia-native-helper-contract.yml",
+      "pin": {
+        "bytes": 4408,
+        "sha256": "ad8cdd98d3d5f33682a0a4d70c3dea58cf08f84e4888048dd051f249afaacdf3",
+        "git_blob": "a1da71654f78ee9ea75b4975529f3bb3b393e6ec"
+      },
+      "head": "name: HIA native helper contract\n\non:\n  push:\n    branches:\n      - 'codex/hia-native-helper-runtime-*'\n      - 'codex/hia-three-loop-*'\n  pull_request:\n    paths:\n      - 'src/mcp/hia_*'\n      - 'src/config.rs'\n      - 'build.rs'\n      - 'Cargo.toml'\n      - 'Cargo.lock'\n      - 'src/mcp/server.rs'\n      - 'src/mcp/server_tests.rs'\n      - '.github/workflows/hia-native-helper-contract.yml'\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\nenv:\n  CARGO_BUILD_JOBS: '1'\n  CARGO_INCREMENTAL: '0'\n  CARGO_PROFILE_DEV_DEBUG: '0'\n  CARGO_PROFILE_TEST_DEBUG: '0'\n\n",
+      "job_guards": []
+    },
+    {
+      "path": ".github/workflows/operator-parity.yml",
+      "pin": {
+        "bytes": 22256,
+        "sha256": "5e5d65c82fcd590a6b210b994561986f4c2e0164d5b5168675148ebd1900026f",
+        "git_blob": "ae0f27e03ab0b4eb3bcdce5f50636eaa69ebdc00"
+      },
+      "head": "name: Operator parity qualification\non:\n  push:\n    branches: [feat/operator-parity-20261006, fix/service-scope-20261014, fix/runtime-v10-service-network-lossless-20261014, feat/operator-readonly-inventory-20261014, fix/mac-detached-resource-admission-20261014, feat/v10-dual-read-custody-20261015, feat/v10-original-effect-owner-20261015, fix/v10-original-stream-custody-20261015]\n  workflow_dispatch:\npermissions:\n  contents: read\nconcurrency:\n  group: operator-parity-${{ github.ref }}\n  cancel-in-progress: true\n",
+      "job_guards": []
+    },
+    {
+      "path": ".github/workflows/rea-browser-real.yml",
+      "pin": {
+        "bytes": 7951,
+        "sha256": "102364f8e9af438c2e7f607c89846101c485a2cc14166294b6686d8231cd0cb3",
+        "git_blob": "cab72205e3626dab166993f48d53773d7259ff2b"
+      },
+      "head": "name: REA P4 real Chrome CDP observation reference\n\non:\n  workflow_dispatch:\n  push:\n    branches:\n      - main\n      - 'feature/rea-native-foundation-*'\n    paths:\n      - '.github/workflows/rea-browser-real.yml'\n      - '.github/scripts/rea_browser_session.py'\n      - '.github/scripts/test_rea_browser_session.py'\n\npermissions:\n  contents: read\n\nconcurrency:\n  group: rea-browser-reference-${{ github.ref }}\n  cancel-in-progress: true\n\n",
+      "job_guards": []
+    },
+    {
+      "path": ".github/workflows/rea-crosshost-preview.yml",
+      "pin": {
+        "bytes": 3078,
+        "sha256": "45d86d23843a04e3f4c5be4a2e24447f6715a5f39a070b223235dde90494e3ba",
+        "git_blob": "c23482cadee1d07a611dc4d7df8157b36f37de2c"
+      },
+      "head": "name: REA P5 independent runner native preview cold-recovery reference\n\non:\n  workflow_dispatch:\n  push:\n    branches:\n      - main\n      - 'feature/rea-native-foundation-*'\n    paths:\n      - '.github/workflows/rea-crosshost-preview.yml'\n      - 'scripts/rea-crosshost-preview.py'\n      - 'src/mcp/rea_store.rs'\n      - 'src/mcp/rea_files.rs'\n\npermissions:\n  contents: read\n\nconcurrency:\n  group: rea-crosshost-preview-${{ github.ref }}\n  cancel-in-progress: true\n\n",
+      "job_guards": []
+    },
+    {
+      "path": ".github/workflows/rea-gdb-real.yml",
+      "pin": {
+        "bytes": 5376,
+        "sha256": "bbcae06913ad8f74a6d44efc5ea4679f0674f7acaa2b4cbbe6644b8be28efe58",
+        "git_blob": "fa0e66f51438692720b7505216eb0b27731da74c"
+      },
+      "head": "name: REA P4 real GDB controlled debugger reference\n\non:\n  workflow_dispatch:\n  push:\n    branches:\n      - main\n      - 'feature/rea-native-foundation-*'\n    paths:\n      - '.github/workflows/rea-gdb-real.yml'\n\npermissions:\n  contents: read\n\nconcurrency:\n  group: rea-real-gdb-${{ github.ref }}\n  cancel-in-progress: true\n\n",
+      "job_guards": []
+    },
+    {
+      "path": ".github/workflows/rea-ghidra-real.yml",
+      "pin": {
+        "bytes": 5164,
+        "sha256": "5bfc698b93bf11a62073c01548a6078dfd493a19852a1f4d209679c961de5c21",
+        "git_blob": "99dbca513fbaa19dcc553fcf8c836ce3d1075ec5"
+      },
+      "head": "name: REA P3 pinned real Ghidra headless reference\n\non:\n  workflow_dispatch:\n  push:\n    branches:\n      - main\n      - 'feature/rea-native-foundation-*'\n    paths:\n      - '.github/workflows/rea-ghidra-real.yml'\n\npermissions:\n  contents: read\n\nconcurrency:\n  group: rea-ghidra-reference-${{ github.ref }}\n  cancel-in-progress: true\n\n",
+      "job_guards": []
+    },
+    {
+      "path": ".github/workflows/rea-real-apk.yml",
+      "pin": {
+        "bytes": 7805,
+        "sha256": "48d2d28ab8caca525a6aea55a2513e420970526acaaaedb979cf69bb039fab43",
+        "git_blob": "a8e35874db0d5353b20a459d510c93894b54de3b"
+      },
+      "head": "name: REA P2 real Android APK signing reference\n\non:\n  workflow_dispatch:\n  push:\n    branches:\n      - main\n      - 'feature/rea-native-foundation-*'\n    paths:\n      - '.github/workflows/rea-real-apk.yml'\n      - 'src/mcp/rea_zip.rs'\n\npermissions:\n  contents: read\n\nconcurrency:\n  group: rea-real-apk-${{ github.ref }}\n  cancel-in-progress: true\n\n",
+      "job_guards": []
+    },
+    {
+      "path": ".github/workflows/rea-reference.yml",
+      "pin": {
+        "bytes": 5154,
+        "sha256": "5f3ef32612fec37415bfb04ee8b5ee6a7a911dc8eb04107d1bb06a77e60f2646",
+        "git_blob": "27da9521ac78d816b3362143c499442a2558a442"
+      },
+      "head": "name: REA 6.8.0 upstream MCP reference\n\non:\n  workflow_dispatch:\n  push:\n    branches:\n      - main\n      - 'feature/rea-native-foundation-*'\n    paths:\n      - '.github/workflows/rea-reference.yml'\n      - 'scripts/rea-reference-oracle.mjs'\n      - 'scripts/rea-source-package-diff.mjs'\n      - 'scripts/rea-number-reference.mjs'\n      - 'src/mcp/rea_evidence.rs'\n      - 'src/mcp/rea_evidence_tests.rs'\n      - 'docs/rea-native/STATUS.md'\n\npermissions:\n  contents: read\n\nconcurrency:\n  group: rea-reference-${{ github.ref }}\n  cancel-in-progress: true\n\n",
+      "job_guards": []
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "pin": {
+        "bytes": 4872,
+        "sha256": "d4a1bae5a9ed6b9e9b8bbe14f7152be41c7d57ab722e3ed457ca083db6ceef13",
+        "git_blob": "50cebfbd543f6d182cbd97995e52dc6313b9a3ba"
+      },
+      "head": "name: Private release validation\n\n# This fork does not publish upstream packages or inherit upstream secrets.\non:\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\n",
+      "job_guards": []
+    },
+    {
+      "path": ".github/workflows/repository-hygiene.yml",
+      "pin": {
+        "bytes": 10350,
+        "sha256": "6af73b57259e24d5f01f4716d609cb4ecfa54e1f1fc4f498da850d924d911323",
+        "git_blob": "90b1baf16a41eac0d6a2164fff76ef9101eee0f4"
+      },
+      "head": "name: Repository Hygiene\n\non:\n  push:\n    branches: [main, 'codex/**']\n    paths:\n      - 'archives/**'\n      - 'docs/qualification/**'\n      - 'docs/rea-native/compatibility/**'\n      - 'scripts/*verify_rust_consolidation.py'\n      - 'deploy/dc_replacement_gate.py'\n      - 'deploy/mcp_tool_contract.py'\n      - 'deploy/hia_mcp_catalog.py'\n      - 'deploy/mac_hia_activation.py'\n      - 'tests/**'\n      - 'deploy/chatgpt_mcp_bridge.py'\n      - 'deploy/readonly-bridge/**'\n      - 'deploy/dc_compat/gnome_window_install.py'\n      - 'deploy/dc_compat/gnome_window_extension/**'\n      - 'LICENSE'\n      - 'tools/x230/**'\n      - 'Cargo.toml'\n      - '.github/workflows/repository-hygiene.yml'\n  pull_request:\n    paths:\n      - 'archives/**'\n      - 'docs/qualification/**'\n      - 'docs/rea-native/compatibility/**'\n      - 'scripts/*verify_rust_consolidation.py'\n      - 'deploy/dc_replacement_gate.py'\n      - 'deploy/mcp_tool_contract.py'\n      - 'deploy/hia_mcp_catalog.py'\n      - 'deploy/mac_hia_activation.py'\n      - 'tests/**'\n      - 'deploy/chatgpt_mcp_bridge.py'\n      - 'deploy/readonly-bridge/**'\n      - 'deploy/dc_compat/gnome_window_install.py'\n      - 'deploy/dc_compat/gnome_window_extension/**'\n      - 'LICENSE'\n      - 'tools/x230/**'\n      - 'Cargo.toml'\n      - '.github/workflows/repository-hygiene.yml'\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}\n  cancel-in-progress: true\n\n",
+      "job_guards": []
+    },
+    {
+      "path": ".github/workflows/runtime-capacity-shadow.yml",
+      "pin": {
+        "bytes": 744,
+        "sha256": "aa31209025463d83a6a1eb72f59f094e5514f05de1c1cb3cf8ec095ddc586cda",
+        "git_blob": "06fc25103b8a070c5424a107ac04896d7d6023b8"
+      },
+      "head": "name: Runtime capacity shadow\non:\n  pull_request:\n    paths:\n      - 'deploy/runtime_capacity.py'\n      - 'tests/runtime_capacity_tests.py'\n      - 'docs/R22_CAPACITY_SHADOW_20261016.md'\n      - '.github/workflows/runtime-capacity-shadow.yml'\n  workflow_dispatch:\npermissions:\n  contents: read\n",
+      "job_guards": []
+    }
+  ],
+  "only_matching_push_workflow": ".github/workflows/ci.yml",
+  "cloud_path_filter": {
+    "old80a_tree": "1ff295dbb1d4ca1d7daae8e5347aed5cd0a0d582",
+    "current53083_tree": "1ff295dbb1d4ca1d7daae8e5347aed5cd0a0d582",
+    "unchanged": true,
+    "files": 36
+  },
+  "job": "runtime-head-ci",
+  "timeout_minutes": 150,
+  "checkout": "Original github.sha exact-head assertion before Rust",
+  "Rust": "Unchanged1.95.0/nextest0.9.137; fmt/check/clippy both feature sets; locked nextest all-targets all-features and no-default, test-threads1/retries0/no-fail-fast; original release build and smoke/artifact steps.",
+  "concurrency": "Existing same-ref cancel-in-progress:true; keep ref stable during the fresh run.",
+  "separate_PR_gate": "runtime-merge-ci remains PR-only and needs its own future prospective-merge evidence.",
+  "own_Rust_requires_Hepta_pair_change": false,
+  "HIA_boundaries": "Common remains literal false at208; audited remainsf633; compiler-owned dedicated branch does not match. Own Rust is not HIA Native/MCP qualification.",
+  "historical_CI84": {
+    "source": "80a404c0f6d35d37f384e5125c7423ab13de7923",
+    "raw_blob": "92f647cdc330fcc18a131ed0eb452eaa6b307bb2",
+    "raw_repository": "TrillionniumFoundation/Hepta",
+    "all_features": {
+      "pass": 2828,
+      "skip": 46
+    },
+    "no_default": {
+      "pass": 2783,
+      "skip": 34
+    },
+    "counts_not_new_expectations": true,
+    "qualification_transferred": false
+  },
+  "fresh_run": "Root must observe the new actual head, terminal result and actual test IDs/skips; no inherited success.",
+  "no_peer_execution_or_ref_write": true
+}
