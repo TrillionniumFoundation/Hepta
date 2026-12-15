@@ -1,5 +1,7 @@
 # Paired HIA trial
 
+[配套版本、独立工具入口及复验步骤](HIA_R2_INTEGRATION_ZH.md)
+
 The fixed, byte-identical JSON catalog is the public boundary. Compare the
 installed Worker manifest to the release pins, then compare every tool and both
 schemas with the live Rust router. A matching list only establishes discovery.
