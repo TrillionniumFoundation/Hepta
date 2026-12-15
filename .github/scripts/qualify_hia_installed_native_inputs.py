@@ -6,11 +6,13 @@ installation and output, using the frozen installed-input profile.
 """
 from hashlib import sha1, sha256
 import argparse
+import importlib.util
 import json
 import os
 from pathlib import Path
-import subprocess
+import stat
 import sys
+import time
 import tarfile
 import traceback
 
@@ -58,7 +60,7 @@ def assemble(output, expected_parts_sha):
     return archive
 
 
-def unpack(archive, output):
+def read_inventory(archive):
     raw = (ROOT / EVIDENCE / "INVENTORY.json").read_bytes()
     m.require(sha256(raw).hexdigest() == INVENTORY_SHA, "independent complete inventory differs")
     inventory = m.read_json(raw)
@@ -66,8 +68,12 @@ def unpack(archive, output):
               and inventory["file_count"] == len(inventory["files"]) == 1897
               and inventory["source_count"] == 1889 and inventory["total_bytes"] == 683934198
               and inventory["archive"] == m.pin(archive.read_bytes()), "capsule inventory identity differs")
+    return inventory
+
+
+def unpack(archive, output, inventory, physical):
     output.mkdir(mode=0o700)
-    found, physical = set(), {}
+    found = set()
     with tarfile.open(archive, "r|xz") as tar:
         for item in tar:
             m.require(item.isfile() and item.name.startswith("retained/"), "non-regular archive member")
@@ -95,7 +101,8 @@ def unpack(archive, output):
             found.add(relative)
     m.require(found == set(inventory["files"]), "capsule omitted declared inputs")
     proof = {"schema": "hepta.audit.installed-input-capsule-unpack.v1", "passed": True,
-             "inventory": m.pin(raw), "file_count": len(found), "total_bytes": inventory["total_bytes"],
+             "inventory": {"bytes": 478942, "sha256": INVENTORY_SHA},
+             "file_count": len(found), "total_bytes": inventory["total_bytes"],
              "physical_sha256": sha256(m.json_bytes(physical)).hexdigest(),
              "source_head": SOURCE_HEAD, "source_count": 1889}
     return inventory, physical, proof
@@ -112,6 +119,225 @@ def outer_command(payload, work, arguments):
             *arguments]
 
 
+
+def stable_stream_pin(path, maximum=None):
+    """Hash a whole descriptor-bound regular file without retaining its body."""
+    path = Path(path).absolute()
+    parent, descriptor = m.open_directory(path.parent), None
+    try:
+        descriptor = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                             dir_fd=parent)
+        before = os.fstat(descriptor)
+        m.require(stat.S_ISREG(before.st_mode) and before.st_uid == os.geteuid()
+                  and before.st_nlink == 1 and before.st_size >= 0,
+                  "observer requires one owned regular file: " + str(path))
+        m.require(maximum is None or before.st_size <= maximum,
+                  "observer file exceeds its declared extent: " + str(path))
+        digest, count = sha256(), 0
+        while block := os.read(descriptor, min(1048576, before.st_size - count + 1)):
+            digest.update(block)
+            count += len(block)
+            m.require(count <= before.st_size, "observer file grew: " + str(path))
+        after = os.fstat(descriptor)
+        final = os.stat(path.name, dir_fd=parent, follow_symlinks=False)
+        m.require(count == before.st_size and m.identity(before) == m.identity(after) == m.identity(final),
+                  "observer file identity changed while read: " + str(path))
+        return {"bytes": count, "sha256": digest.hexdigest()}, m.identity(before)
+    finally:
+        if descriptor is not None:
+            os.close(descriptor)
+        os.close(parent)
+
+
+def prepare_outer_owner(output):
+    """Select a separate CI owner; the product's 1830+3 owner is untouched."""
+    original_path = ROOT / "tools/hia_selfhost_process_owner.py"
+    original = m.capture(original_path, mode=0o644)
+    m.require(m.pin(original[0]) == {
+        "bytes": 17601,
+        "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2"},
+        "complete original outer supervisor differs")
+    edits = (
+        (b'SCHEMA = "hepta.hia.selfhost-process-owner.v1"\n',
+         b'SCHEMA = "hepta.audit.installed-inputs-observer-owner.v1"\n'),
+        (b"QUALIFICATION_SECONDS = 180\n", b"QUALIFICATION_SECONDS = 1920\n"),
+    )
+    selected = original[0]
+    for before, after in edits:
+        m.require(selected.count(before) == 1, "outer owner declaration is not unique")
+        selected = selected.replace(before, after, 1)
+    inverse = selected
+    for before, after in reversed(edits):
+        m.require(inverse.count(after) == 1, "outer owner inverse is not unique")
+        inverse = inverse.replace(after, before, 1)
+    m.require(inverse == original[0], "complete original owner inverse differs")
+    selected_path = output / "outer-owner.py"
+    m.create(selected_path, selected)
+    selected_capture = m.capture(selected_path, mode=0o400)
+    spec = importlib.util.spec_from_file_location("hia_installed_inputs_outer_owner", selected_path)
+    m.require(spec is not None and spec.loader is not None, "outer owner module loader unavailable")
+    owner = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(owner)
+
+    def guard():
+        m.require(m.capture(original_path, mode=0o644) == original
+                  and m.capture(selected_path, mode=0o400) == selected_capture,
+                  "complete original or selected outer owner changed")
+        m.require(owner.SCHEMA == "hepta.audit.installed-inputs-observer-owner.v1"
+                  and owner.QUALIFICATION_SECONDS == 1920 and owner.CLEANUP_SECONDS == 3,
+                  "independent outer owner declarations changed")
+
+    guard()
+    relation = {"schema": owner.SCHEMA, "original_source": m.pin(original[0]),
+                "selected_source": m.pin(selected), "complete_byte_inverse_verified": True,
+                "changed_declarations": ["SCHEMA", "QUALIFICATION_SECONDS"],
+                "stage_seconds": [600, 180, 1920], "cleanup_seconds": 3,
+                "product_qualification_seconds": 1830, "product_cleanup_seconds": 3,
+                "product_profile_changed": False}
+    return owner, guard, relation
+
+
+def run_observed(command, *, label, timeout, owner, source_guard, log_dir, report, cwd):
+    row = {"label": label, "argv": command, "outer_observer_timeout": timeout,
+           "outer_observer_cleanup_seconds": 3, "started_ns": time.monotonic_ns(),
+           "returncode": None, "terminal_status": None, "timed_out": None}
+    report["commands"].append(row)
+    stdout, stderr = log_dir / (label + ".stdout"), log_dir / (label + ".stderr")
+    receipt = log_dir / (label + ".OWNER.json")
+    owned, original_error = None, None
+    try:
+        source_guard()
+        owned = owner.run_owned(command, cwd=cwd,
+            env={"PATH": "/usr/bin", "LC_ALL": "C", "PYTHONDONTWRITEBYTECODE": "1"},
+            stdout_path=stdout, stderr_path=stderr, receipt_path=receipt,
+            qualification_seconds=timeout, cleanup_seconds=3)
+        row["owner"] = owned
+        row["returncode"] = owned.get("returncode")
+        row["terminal_status"] = owned.get("status")
+        row["timed_out"] = owned.get("timed_out")
+        m.require(owned.get("status") == "OWNED_PROCESS_COMPLETED"
+                  and owned.get("returncode") == 0
+                  and owned.get("supervisor_returncode") == 0
+                  and owned.get("exit_observed_before_deadline") is True
+                  and owned.get("cleanup", {}).get("complete") is True
+                  and owned.get("cleanup", {}).get("observed_echild") is True,
+                  "original native profile failed: " + label)
+    except BaseException as error:
+        original_error = error
+        row["error"] = traceback.format_exc()
+        raise
+    finally:
+        errors = []
+        for key, path in (("stdout", stdout), ("stderr", stderr),
+                          ("owner_receipt", receipt),
+                          ("owner_stdout", Path(str(receipt) + ".stdout.log")),
+                          ("owner_stderr", Path(str(receipt) + ".stderr.log"))):
+            try:
+                row[key] = stable_stream_pin(path)[0]
+            except BaseException:
+                errors.append({"item": key, "path": str(path), "error": traceback.format_exc()})
+        try:
+            source_guard()
+        except BaseException:
+            errors.append({"item": "outer_owner_source", "error": traceback.format_exc()})
+        row["finished_ns"] = time.monotonic_ns()
+        row["evidence_complete"] = not errors
+        row["observation_errors"] = errors
+        if errors and original_error is None:
+            raise RuntimeError("outer native stage evidence incomplete: " + label)
+
+
+def observe_payload_after(payload, inventory, physical):
+    """Attempt every declared input even when earlier reads or stages failed."""
+    result = {"schema": "hepta.audit.installed-input-transport-after.v1", "passed": False,
+              "attempted": inventory is not None, "expected_files": 0, "observed_files": 0,
+              "files": {}, "errors": []}
+    if inventory is None:
+        result["errors"].append({"item": "inventory", "error": "complete inventory was not admitted"})
+        return result
+    result["expected_files"] = len(inventory["files"])
+    for name, expected in sorted(inventory["files"].items()):
+        row = {"passed": False, "content_complete": False}
+        result["files"][name] = row
+        try:
+            actual, identity = stable_stream_pin(payload / name, expected["bytes"])
+            row.update(pin=actual, physical=list(identity), content_complete=True)
+            expected_pin = {key: expected[key] for key in ("bytes", "sha256")}
+            row["content_equal"] = actual == expected_pin
+            row["physical_equal"] = name in physical and identity == tuple(physical[name])
+            row["mode_equal"] = stat.S_IMODE(identity[m.FILE_FIELDS.index("st_mode")]) == expected["mode"]
+            row["passed"] = row["content_equal"] and row["physical_equal"] and row["mode_equal"]
+            result["observed_files"] += 1
+            if not row["passed"]:
+                result["errors"].append({"item": name, "error": "complete content, mode or physical identity differs"})
+        except BaseException:
+            row["error"] = traceback.format_exc()
+            try:
+                row["physical_after_error"] = list(m.identity((payload / name).stat(follow_symlinks=False)))
+            except BaseException:
+                row["physical_error"] = traceback.format_exc()
+            result["errors"].append({"item": name, "error": row["error"]})
+    # The declared bytes are all checked above; also reject new or redirected
+    # paths. Unexpected paths do not become additional admitted payload.
+    try:
+        actual_names, actual_directories, unexpected_directories = set(), set(), []
+        expected_directories = {str(parent) for name in inventory["files"]
+                                for parent in Path(name).parents if str(parent) != "."}
+        for base, directories, files in os.walk(payload, followlinks=False):
+            for name in directories:
+                path = Path(base) / name
+                actual_directories.add(str(path.relative_to(payload)))
+                if path.is_symlink():
+                    unexpected_directories.append(str(path.relative_to(payload)))
+            for name in files:
+                actual_names.add(str((Path(base) / name).relative_to(payload)))
+        result["exact_file_set"] = (actual_names == set(inventory["files"])
+                                    and actual_directories == expected_directories
+                                    and not unexpected_directories)
+        result["extra_directories"] = sorted(actual_directories - expected_directories)
+        result["missing_directories"] = sorted(expected_directories - actual_directories)
+        result["extra_files"] = sorted(actual_names - set(inventory["files"]))
+        result["missing_files"] = sorted(set(inventory["files"]) - actual_names)
+        result["redirected_directories"] = unexpected_directories
+        if not result["exact_file_set"]:
+            result["errors"].append({"item": "file_set", "error": "transport path inventory differs"})
+    except BaseException:
+        result["errors"].append({"item": "file_set", "error": traceback.format_exc()})
+    result["passed"] = (not result["errors"] and result["observed_files"] == result["expected_files"])
+    return result
+
+
+def finish_report(report, output, payload, inventory, physical, original_error):
+    """Record final observations without replacing an existing stage failure."""
+    errors = []
+    try:
+        after = observe_payload_after(payload, inventory, physical)
+        report["transport_preserved"] = after["passed"]
+        after_raw = m.json_bytes(after)
+        m.create(output / "transport/PAYLOAD_AFTER.json", after_raw)
+        report["transport_after"] = m.pin(after_raw)
+        if not after["passed"]:
+            errors.append("complete transported input observation failed")
+    except BaseException:
+        report["transport_preserved"] = False
+        errors.append(traceback.format_exc())
+    if errors:
+        report["passed"] = False
+    report["final_observation_errors"] = errors
+    try:
+        m.create(output / "RESULT.json", m.json_bytes(report))
+    except BaseException:
+        report["passed"] = False
+        errors.append("RESULT publication failed: " + traceback.format_exc())
+    try:
+        print(json.dumps(report, sort_keys=True), flush=True)
+    except BaseException:
+        report["passed"] = False
+        errors.append("stdout publication failed: " + traceback.format_exc())
+    if errors and original_error is None:
+        raise RuntimeError("final installed-input observation failed; see retained RESULT")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--parts-sha256", required=True)
@@ -125,26 +351,23 @@ def main():
               "profile": m.PROFILE, "source_head": SOURCE_HEAD, "source_count": 1889,
               "current_1913_qualification_granted": False, "production_activated": False,
               "qualification_seconds": 1830, "cleanup_seconds": 3, "commands": []}
+    inventory, physical, original_error = None, {}, None
+    payload, work = output / "transport/unpacked/retained", output / "work"
     try:
         profile = (ROOT / "tools/hia_installed_native_inputs.py").read_bytes()
         m.require(sha256(profile).hexdigest() == PROFILE_SHA, "reviewed profile source differs")
         for name in ("transport", "work", "logs"):
             (output / name).mkdir(mode=0o700)
         archive = assemble(output / "transport", args.parts_sha256)
-        inventory, physical, proof = unpack(archive, output / "transport/unpacked")
+        inventory = read_inventory(archive)
+        inventory, physical, proof = unpack(archive, output / "transport/unpacked", inventory, physical)
         m.create(output / "transport/UNPACK.json", m.json_bytes(proof))
-        payload, work = output / "transport/unpacked/retained", output / "work"
+        owner, owner_guard, relation = prepare_outer_owner(output)
+        report["outer_owner_source"] = relation
         def run(label, arguments, timeout):
-            command = outer_command(payload, work, arguments)
-            row = {"label": label, "argv": command, "outer_observer_timeout": timeout}
-            report["commands"].append(row)
-            with (output / "logs" / (label + ".stdout")).open("xb") as stdout, \
-                    (output / "logs" / (label + ".stderr")).open("xb") as stderr:
-                child = subprocess.run(command, stdout=stdout, stderr=stderr, timeout=timeout)
-            row["returncode"] = child.returncode
-            row["stdout"] = m.pin((output / "logs" / (label + ".stdout")).read_bytes())
-            row["stderr"] = m.pin((output / "logs" / (label + ".stderr")).read_bytes())
-            m.require(child.returncode == 0, "original native profile failed: " + label)
+            run_observed(outer_command(payload, work, arguments), label=label, timeout=timeout,
+                         owner=owner, source_guard=owner_guard, log_dir=output / "logs",
+                         report=report, cwd=ROOT)
         run("install", ["install", "--post-receipt", ORIGINAL + "/chain/qualification.json",
             "--post-sha256", POST_SHA, "--construction-receipt", ORIGINAL + "/construction/qualification.json",
             "--construction-sha256", CONSTRUCTION_SHA, "--output", "/work/installed",
@@ -167,19 +390,16 @@ def main():
                   and result["owner"]["cleanup"]["complete"] is True
                   and result["child"]["owned_inputs_only"] is True
                   and result["child"]["source_count"] == 1889, "full installed rebuild did not pass")
-        after = {name: m.identity((payload / name).stat(follow_symlinks=False))
-                 for name in inventory["files"]}
-        m.require(after == physical, "original transported payload identity changed")
         report.update(passed=True, complete_owned_installation=True, original_inputs_unavailable=True,
                       actual_installed_native_rebuild=True, exact_package_rebuilt=True,
                       installation_preserved=True, transport_preserved=True,
                       result=m.pin(result_raw), package=result["child"]["package"])
-    except BaseException:
+    except BaseException as error:
+        original_error = error
         report["error"] = traceback.format_exc()
         raise
     finally:
-        m.create(output / "RESULT.json", m.json_bytes(report))
-        print(json.dumps(report, sort_keys=True), flush=True)
+        finish_report(report, output, payload, inventory, physical, original_error)
 
 
 if __name__ == "__main__":
