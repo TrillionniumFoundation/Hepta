@@ -1,0 +1,158 @@
+{
+  "byte_comparisons": {
+    "all_eight_observer_functions_complete_bytes_unchanged": true,
+    "complete_function_bytes_unchanged": 15,
+    "inventory_inverse_equal": true,
+    "normal_observer_original": {
+      "bytes": 8475,
+      "git_blob": "e74b0edff9550025595f80e64974f1bbd4eb516c"
+    },
+    "observer_five_slot_complete_inverse": true,
+    "only_partial_function_changed": "inventory",
+    "original_fixed_blob_helper": {
+      "bytes": 2459,
+      "complete_bytes_unchanged": true,
+      "git_blob": "57b136aa2baee2bbe630dd7de7e86ca8c1774843",
+      "sha256": "2433a72e255e79be0cca59fa369cf6c0a800fd77f5abcddcd1784ed928154a14"
+    },
+    "partial_functions_total": 16,
+    "preflight_workflow_and_INPUTS_unchanged_by_exception_preservation_fix": true,
+    "publisher_INPUTS_PIN_matches_complete_actual_binding": true
+  },
+  "files": {
+    ".github/workflows/hia-normal-package.yml": {
+      "bytes": 3298,
+      "git_blob": "f034156db92cb91e87da27fae6b897ec4057d906",
+      "sha256": "955cc544551762cbf7c28542ee79ba53830a891d50ca5545e2ae2079e1b8c6a8"
+    },
+    "INPUTS.json": {
+      "bytes": 1439,
+      "git_blob": "df4ef3188f366839650d7b8e10722bad99f9d3a4",
+      "sha256": "eec2d131ff083518639116a749225edce69bad5ee2e7a6c834cd3e27c231e3aa"
+    },
+    "observe_normal_package.py": {
+      "bytes": 8488,
+      "git_blob": "20d97cf91f26339b2f1568b1143ade2b08e4fd1c",
+      "sha256": "008e95898125720d50ca66e58f773a819d832c90fb305afbffdcfb4eb2705246"
+    },
+    "prepare_package_input.py": {
+      "bytes": 2927,
+      "git_blob": "575ec53a910b23a9e724831d12a449039ff96d4d",
+      "sha256": "7777ec2ef4c7e68409a0ee61b8934ec00c1305f30e9a950b28876297348f93dd"
+    },
+    "publish_normal_package_data.py": {
+      "bytes": 33265,
+      "git_blob": "bd7cd3690bad1502332c1d67f4d0514dda37da25",
+      "sha256": "a26f43991f5d8feb4e3156d8b66329bde2d2120c5025d6019efc7de293ef1e4b"
+    }
+  },
+  "fixes_reviewed": [
+    {
+      "correction": "capture_if_present catches lstat absence/error; all remaining declared paths are attempted.",
+      "finding": "Original/support path existence checks could raise before per-item capture exception handling."
+    },
+    {
+      "correction": "Local write failures are recorded and publication is attempted; receipt local failure still prints the returned public readback identity and exits nonzero.",
+      "finding": "Local MANIFEST/READBACK write failure could prevent subsequent raw Git publication and receipt."
+    }
+  ],
+  "network_scope": {
+    "HIA_DATA_TOKEN_in_publisher_step_only": true,
+    "complete_raw_byte_GET_after_POST": true,
+    "maximum_file_bytes": 33554432,
+    "maximum_total_captured_bytes": 134217728,
+    "method_and_paths": [
+      "POST /repos/TrillionniumFoundation/Hepta/git/blobs",
+      "GET /repos/TrillionniumFoundation/Hepta/git/blobs/<computed_blob_sha>"
+    ],
+    "product_gate_budgets_unchanged": true,
+    "redirects_refused": true,
+    "refs_commits_or_workflow_mutation_calls": 0,
+    "repository": "TrillionniumFoundation/Hepta",
+    "token_removed_from_environment": true
+  },
+  "original_execution_contract": {
+    "action_owner": "parent /root; no dispatch by this reviewer",
+    "cleanup_seconds": [
+      3,
+      3
+    ],
+    "controls": 8,
+    "historical_descendant_inventory_complete": false,
+    "new_publisher_project_imports": 0,
+    "new_publisher_subprocesses": 0,
+    "original_owner_claim_not_expanded": true,
+    "publisher_native_vm_worker_installed_execution": false,
+    "required_skips": 0,
+    "seconds_each": 180,
+    "sole_normal_observer_stages": [
+      "generate",
+      "check",
+      "controls"
+    ],
+    "workflow_branch": "audit/hia-current53-normal-package-38b4-v1"
+  },
+  "precise_scope": [
+    "Complete source reading, fixed-input comparison, and independent standard-library byte/AST analysis only.",
+    "No reviewed project module, publisher, normal author, source-control suite, HIA, native program, VM, Worker or installed fixture was executed by this review.",
+    "The normal gate and actual transport must still produce their own new originals.",
+    "The preceding failed source52 remains 51 OK, 1 ERROR, no skips; it is not the required new source53.",
+    "Successful data publication alone does not grant source53, normal native prepare, cold, ordinary delivery, installation or whole-repository qualification.",
+    "No workflow or source gate was activated by this review."
+  ],
+  "preservation_and_validation": {
+    "after_generate_check_controls_complete_maps_byte_equal_required": true,
+    "any_original_validation_failure_keeps_actual_captured_raw_publication": true,
+    "each_original_and_support_lstat_read_exception_collected_and_remaining_members_attempted": true,
+    "executed_python_code_attested": false,
+    "full_input_map_count_bytes_modes_Git_tree_and_actual_raw_commit_checked": true,
+    "historical_source_physical_maps_only": true,
+    "history_endpoints_independently_verified_by_transport": false,
+    "inventory_walk_errors_collected": true,
+    "missing_members_recorded_not_fabricated": true,
+    "optional_actual_failure_file": "AFTER_FAILURE.json",
+    "original_FAIL_never_upgraded": true,
+    "original_file_bytes_and_physical_identity_rechecked_after_publication": true,
+    "original_result_and_streams_published_first": true,
+    "preflight_support_files": 4,
+    "required_success_originals": 18,
+    "retained_runner_files": 5,
+    "source_bytes_reread_by_publisher": false,
+    "source_maps": [
+      "BEFORE.json",
+      "AFTER_GENERATE.json",
+      "AFTER_CHECK.json",
+      "AFTER_CONTROLS.json"
+    ],
+    "stage_argv_owner_limits_sidecars_stream_pins_and_success_predicate_checked": true,
+    "three_outputs_full_bytes_bound_to_original_after_map_and_top_report": true,
+    "unittest_eight_zero_fail_error_skip_and_complete_stderr_required": true
+  },
+  "prior_partial_publisher": {
+    "bytes": 18745,
+    "git_blob": "be7e357dbdcb5de4fab49c06acbaf6ee28485703",
+    "sha256": "9a9be75b9e1102dc02ae28d2eadd34432defbbd989125ceff633d6a756e1fabf"
+  },
+  "retained": {
+    "fixed_Git_commit_metadata_independently_reread": true,
+    "head": "d869ec9e0b24d858e50cf1d133604bcb1210e50b",
+    "tree": "5cfd3f02d3c156686bb3c5ccee9283a1eaa1cefc"
+  },
+  "reviewer": "/root/verification_platform_recovery",
+  "schema": "hepta.audit.normal-package-bound-runner-independent-source-review.v1",
+  "source": {
+    "bytes": 709247002,
+    "files": 11342,
+    "full_metadata_merkle_and_exact_changes_reviewed_before_context_update": true,
+    "head": "c5ba1b963bc6c0b993c4b0ed79591526fa154d94",
+    "physical_source_checkout_read_by_this_review": false,
+    "repeated_in_this_review": false,
+    "tree": "c15c2f8884d44074892c747485dc8fc753fa0937"
+  },
+  "status": "SOURCE_REVIEW_GO",
+  "unexecuted_first_bound_draft": {
+    "bytes": 31894,
+    "git_blob": "06bc2b78d6a36e64ba3964217e2e30081a11aab7",
+    "runner_ref_or_execution_created": false
+  }
+}

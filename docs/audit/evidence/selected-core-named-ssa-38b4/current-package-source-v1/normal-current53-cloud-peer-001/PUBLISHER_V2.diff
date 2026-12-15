@@ -1,0 +1,98 @@
+--- bound-v1
++++ bound-v2
+@@ -448,12 +448,21 @@
+         report["missing_original_members"] = sorted(set(ORIGINALS) - set(actual))
+     except Exception as error:
+         report["capture_errors"].append({"path": "original", "error": type(error).__name__ + ": " + str(error)})
++    def capture_if_present(label, path):
++        try:
++            path.lstat()
++        except FileNotFoundError:
++            return
++        except Exception as error:
++            report["capture_errors"].append({"path": label,
++                                            "error": type(error).__name__ + ": " + str(error)})
++            return
++        capture(label, path)
++
+     for name in (*ORIGINALS, *OPTIONAL_ORIGINALS):
+-        if (original_root / name).exists() or (original_root / name).is_symlink():
+-            capture("original/" + name, original_root / name)
++        capture_if_present("original/" + name, original_root / name)
+     for name in SUPPORT:
+-        if (root / name).exists() or (root / name).is_symlink():
+-            capture("support/" + name, root / name)
++        capture_if_present("support/" + name, root / name)
+     reader_files = ("INPUTS.json", "observe_normal_package.py", "prepare_package_input.py",
+                     "publish_normal_package_data.py", ".github/workflows/hia-normal-package.yml")
+     for name in reader_files:
+@@ -515,13 +524,19 @@
+         "source_bytes_reread": False, "whole_native_delivery_qualified": False,
+     }
+     manifest_raw = wire(manifest)
+-    save_new(destination, "MANIFEST.json", manifest_raw)
++    try:
++        save_new(destination, "MANIFEST.json", manifest_raw)
++    except Exception as error:
++        report["retained_data_errors"].append({"path": "local/MANIFEST.json",
++                                               "error": type(error).__name__ + ": " + str(error)})
+     try:
+         report["manifest"] = publish_blob(manifest_raw)
+     except Exception as error:
+         report["publication_errors"].append({"path": "MANIFEST.json",
+                                              "error": type(error).__name__ + ": " + str(error)})
+         report["publication_complete"] = False
++    report["data_integrity_passed"] = not (
++        report["capture_errors"] or report["validation_errors"] or report["retained_data_errors"])
+     report["status"] = (
+         "ORIGINAL_NORMAL_PASS_DATA_PUBLISHED" if report["data_integrity_passed"]
+         and report["publication_complete"] and report["original_success_accepted"] else
+@@ -529,28 +544,43 @@
+         and report["publication_complete"] and report.get("original_status_reported") == "FAIL" else
+         "ORIGINAL_DATA_INCOMPLETE_OR_INCONSISTENT")
+     report["wall_ns"] = time.monotonic_ns() - started
++    report["readback_local_copy_complete"] = True
+     readback_raw = wire(report)
+-    save_new(destination, "READBACK.json", readback_raw)
++    try:
++        save_new(destination, "READBACK.json", readback_raw)
++    except Exception as error:
++        report["readback_local_copy_complete"] = False
++        report["retained_data_errors"].append({"path": "local/READBACK.json",
++                                               "error": type(error).__name__ + ": " + str(error)})
++        report["data_integrity_passed"] = False
++        report["status"] = "ORIGINAL_DATA_INCOMPLETE_OR_INCONSISTENT"
++        readback_raw = wire(report)
+     try:
+         receipt = {"schema": "hepta.normal-package-data-publication-receipt.v1",
+                    "status": report["status"], "original_success_accepted": report["original_success_accepted"],
+                    "data_integrity_passed": report["data_integrity_passed"],
+                    "publication_complete": report["publication_complete"],
+                    "readback": publish_blob(readback_raw)}
+-        save_new(destination, "RECEIPT.json", wire(receipt))
+-        print(json.dumps(receipt, sort_keys=True))
+     except Exception as error:
+         failure = {"schema": "hepta.normal-package-data-publication-receipt.v1",
+                    "status": "READBACK_PUBLICATION_INCOMPLETE",
+                    "original_success_accepted": False, "publication_complete": False,
+                    "error": type(error).__name__ + ": " + str(error)}
+-        if not (destination / "RECEIPT.json").exists():
++        try:
+             save_new(destination, "RECEIPT.json", wire(failure))
++        except Exception as local_error:
++            failure["local_receipt_copy_error"] = type(local_error).__name__ + ": " + str(local_error)
+         print(json.dumps(failure, sort_keys=True))
+         DATA_TOKEN = None
+         return 1
++    try:
++        save_new(destination, "RECEIPT.json", wire(receipt))
++    except Exception as error:
++        receipt["local_receipt_copy_error"] = type(error).__name__ + ": " + str(error)
++    print(json.dumps(receipt, sort_keys=True))
+     DATA_TOKEN = None
+-    return 0 if report["data_integrity_passed"] and report["publication_complete"] else 1
++    return 0 if (report["data_integrity_passed"] and report["publication_complete"]
++                 and "local_receipt_copy_error" not in receipt) else 1
+ 
+ 
+ if __name__ == "__main__":
