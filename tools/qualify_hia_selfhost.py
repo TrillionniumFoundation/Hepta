@@ -507,8 +507,9 @@ def qualification_phase(request_path):
         expected_inputs.add("sample_image")
     if set(request["inputs"]) != expected_inputs:
         raise ValueError("qualification phase input inventory differs")
-    validate_contract()
-    before = source_manifest()
+    contract = validate_contract()
+    before = {**contract["source_identity"]["files"],
+              CONTRACT_PATH: digest((ROOT / CONTRACT_PATH).read_bytes())}
     if _phase_manifest_digest(before) != request["source_manifest_sha256"]:
         raise ValueError("qualification phase source identity differs")
     data = _read_phase_inputs(request["inputs"])
