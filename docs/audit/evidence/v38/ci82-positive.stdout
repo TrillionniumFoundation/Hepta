@@ -1,0 +1,62 @@
+/home/runner/work/_temp/hia-selected-ssa-reflection-task-49428918999-1/evidence/prepared/positive.lean:330:2: error: failed to synthesize
+  Decidable (WellFormed (registerProgram selectedCertificate) 2)
+
+Additional diagnostic information may be available using the `set_option diagnostics true` command.
+/home/runner/work/_temp/hia-selected-ssa-reflection-task-49428918999-1/evidence/prepared/positive.lean:335:2: error: invalid 'simp', proposition expected
+  List Word → Nat → Option Word
+/home/runner/work/_temp/hia-selected-ssa-reflection-task-49428918999-1/evidence/prepared/positive.lean:334:34: error: unsolved goals
+x y : Word
+⊢ ((((HiaSelectedCore.read [x, y] 0).bind
+              ((Option.map fun value => [x, y, value]) ∘ fun a =>
+                (HiaSelectedCore.read [x, y] 1).bind fun b => some (a + b))).bind
+          fun x =>
+          ((HiaSelectedCore.read (x ++ [17#32]) 2).bind
+                ((Option.map fun value => x ++ [17#32, value]) ∘ fun a =>
+                  (HiaSelectedCore.read (x ++ [17#32]) 3).bind fun b => some (a + b))).bind
+            fun x =>
+            (HiaSelectedCore.read x 4).bind
+              ((Option.map fun value => x ++ [value]) ∘ fun a =>
+                (HiaSelectedCore.read x 3).bind fun b => some (a - b))).bind
+      fun registers => HiaSelectedCore.read registers 5) =
+    some (x + y)
+/home/runner/work/_temp/hia-selected-ssa-reflection-task-49428918999-1/evidence/prepared/positive.lean:421:2: error: invalid 'simp', proposition expected
+  List Word → Nat → Option Word
+/home/runner/work/_temp/hia-selected-ssa-reflection-task-49428918999-1/evidence/prepared/positive.lean:420:34: error: unsolved goals
+x y : Word
+⊢ ((((HiaSelectedCore.read [x, y] 0).bind
+              ((Option.map fun value => [x, y, value]) ∘ fun a =>
+                (HiaSelectedCore.read [x, y] 1).bind fun b => some (a + b))).bind
+          fun x =>
+          ((HiaSelectedCore.read (x ++ [17#32]) 2).bind
+                ((Option.map fun value => x ++ [17#32, value]) ∘ fun a =>
+                  (HiaSelectedCore.read (x ++ [17#32]) 3).bind fun b => some (a + b))).bind
+            fun x =>
+            (HiaSelectedCore.read x 4).bind
+              ((Option.map fun value => x ++ [value]) ∘ fun a =>
+                (HiaSelectedCore.read x 3).bind fun b => some (a - b))).bind
+      fun registers => HiaSelectedCore.read registers 2) =
+    some (x + y)
+'HiaSelectedCore.run_append' depends on axioms: [propext]
+'HiaSelectedCore.read_defined' depends on axioms: [propext]
+'HiaSelectedCore.evaluate_total' depends on axioms: [propext, Quot.sound]
+'HiaSelectedCore.executeOne_total' depends on axioms: [propext, Quot.sound]
+'HiaSelectedCore.run_total' depends on axioms: [propext, Quot.sound]
+'HiaSelectedCore.execute_total' depends on axioms: [propext, Quot.sound]
+'HiaSelectedCore.read_append_existing' depends on axioms: [propext]
+'HiaSelectedCore.dead_literal_preserves' depends on axioms: [propext, Quot.sound]
+'HiaSelectedSsaReflection.selected_certificate_checked' depends on axioms: [propext]
+'HiaSelectedSsaReflection.selected_register_well_formed' depends on axioms: [propext, sorryAx]
+'HiaSelectedSsaReflection.selected_register_correct' depends on axioms: [propext, sorryAx, Quot.sound]
+'HiaSelectedSsaReflection.selected_ssa_correct' depends on axioms: [propext, Quot.sound]
+'HiaSelectedSsaReflection.selected_semantics_agree' depends on axioms: [propext, sorryAx, Quot.sound]
+'HiaSelectedSsaReflection.selected_reflection' depends on axioms: [propext, sorryAx, Quot.sound]
+'HiaSelectedSsaReflection.selected_register_total' depends on axioms: [propext, sorryAx, Quot.sound]
+'HiaSelectedSsaReflection.wrong_operand_order_rejected' depends on axioms: [propext]
+'HiaSelectedSsaReflection.wrong_output_slot_rejected' depends on axioms: [propext]
+'HiaSelectedSsaReflection.wrong_return_register_rejected' depends on axioms: [propext]
+'HiaSelectedSsaReflection.wrong_literal_rejected' depends on axioms: [propext]
+'HiaSelectedSsaReflection.wrong_output_slot_program_unchanged' depends on axioms: [propext]
+'HiaSelectedSsaReflection.wrong_output_slot_still_meets_specification' depends on axioms: [propext, sorryAx, Quot.sound]
+'HiaSelectedSsaReflection.wrong_return_register_still_meets_specification' depends on axioms: [propext,
+ sorryAx,
+ Quot.sound]

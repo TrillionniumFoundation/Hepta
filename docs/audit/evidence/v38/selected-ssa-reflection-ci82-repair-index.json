@@ -1,0 +1,184 @@
+{
+  "schema": "hia.audit.selected-ssa-ci82-proof-repair-index.v1",
+  "status": "SOURCE_ONLY_UNEXECUTED_PROOF_REPAIR",
+  "repository": "TrillionniumFoundation/Hepta",
+  "base_commit": "e19e93fc6bd67bf1daae8fed71bcf278faaae110",
+  "base_tree": "b31da4fb02c6006156244f0cb55711ceb5f996aa",
+  "bundle": {
+    "bytes": 77683,
+    "sha256": "6efd3b9d82f1262ea5cc8dbcd45837494ae6c75cf30de2939add304d3f55c9cb",
+    "git_blob": "287aeede799bb348c9277b671415ee411441f778"
+  },
+  "patch": {
+    "bytes": 2906,
+    "sha256": "a2c3683bf151caed512da9b91f98189dd0a0f302c433bdb35d776d4ca36ce9b5",
+    "git_blob": "3da87405de367cab3699b38af120b7ef6648f07b"
+  },
+  "files": [
+    {
+      "path": "docs/audit/components/selected_ssa_reflection_v1/HiaSelectedSsaReflection.lean",
+      "mode": "100644",
+      "before": {
+        "bytes": 9922,
+        "sha256": "901d7c292f61e51c9869506a15791f9665fc77f03a9eaebea2b108275a7ef17f",
+        "git_blob": "a93b0fdbb64892aecb6ad6e381743188853eeb08"
+      },
+      "after": {
+        "bytes": 10082,
+        "sha256": "715dc98923b712cd4c7f4c9967532aa4212859186dd2982c168b3bf47606b6b9",
+        "git_blob": "e4fd1a4db19c3c261107a0d60c558a1b48383c0a"
+      }
+    },
+    {
+      "path": "docs/audit/components/selected_ssa_reflection_v1/prepare.py",
+      "mode": "100644",
+      "before": {
+        "bytes": 20090,
+        "sha256": "eedb743c59889ddb5ecbadc7b83edacc494b3ba3c918e45f526244f63b8aeb79",
+        "git_blob": "4e293ebeb09fda59acb02387b47ca360e8bfd45f"
+      },
+      "after": {
+        "bytes": 20091,
+        "sha256": "4c67751cafd8f07989122c6c2c20351a66f964f49e9645ddf6329bb09b5599ab",
+        "git_blob": "2d6d38e34f4305e09f31649968e34adb339459f4"
+      }
+    },
+    {
+      "path": "docs/audit/components/selected_ssa_reflection_v1/plan.json",
+      "mode": "100644",
+      "before": {
+        "bytes": 665,
+        "sha256": "c3bd1af078a032ac4dfc3d053e9359d438b252668ac9565be432693e2013a74b",
+        "git_blob": "259a902bff43d61f11a42ef76e0bd49370b7ccc6"
+      },
+      "after": {
+        "bytes": 666,
+        "sha256": "088b3b59860d05a25478078ced8921c267f94be609640ae689d1a8e12b7b5aaf",
+        "git_blob": "0f5f6d7ce0d93a56c9a9a4223f7e72f3ca2708fd"
+      }
+    }
+  ],
+  "strict_replay": [
+    {
+      "path": "docs/audit/components/selected_ssa_reflection_v1/HiaSelectedSsaReflection.lean",
+      "hunks": 2,
+      "forward": true,
+      "reverse": true
+    },
+    {
+      "path": "docs/audit/components/selected_ssa_reflection_v1/prepare.py",
+      "hunks": 1,
+      "forward": true,
+      "reverse": true
+    },
+    {
+      "path": "docs/audit/components/selected_ssa_reflection_v1/plan.json",
+      "hunks": 1,
+      "forward": true,
+      "reverse": true
+    }
+  ],
+  "preserved_failure_evidence": [
+    {
+      "role": "ci82-original",
+      "repository": "TrillionniumFoundation/hepta-runtime",
+      "bytes": 793905,
+      "sha256": "a11023ca3305779c9b2439b977387bf5d27777a1cc986a6de7941bef53dcb49e",
+      "git_blob": "264f3dda2227c4fea59da7686eadbb87080aa879"
+    },
+    {
+      "role": "positive",
+      "repository": "TrillionniumFoundation/Hepta",
+      "bytes": 18167,
+      "sha256": "22f641942bdb1614083ca984a8c435b0380415847634bf174c7827e2c94756d3",
+      "git_blob": "89bb449a217f9f41a78073367c3e0d2a70ac3c3e"
+    },
+    {
+      "role": "stdout",
+      "repository": "TrillionniumFoundation/Hepta",
+      "bytes": 4322,
+      "sha256": "26e91b624d548de7c4bb0366d4f20d41814b42fa3e773121ac10443a6462f5ac",
+      "git_blob": "16d43bb474e83c42af55e6285c752677bfaa13ea"
+    },
+    {
+      "role": "report",
+      "repository": "TrillionniumFoundation/Hepta",
+      "bytes": 32997,
+      "sha256": "3277654c4dc4d7522ebd3f0601293fab9018ac24f61bc980e0db0e829943f6f6",
+      "git_blob": "377a690bf0fcaf327534ab7a1ddc38a25a8aa10b"
+    },
+    {
+      "role": "parser-controls",
+      "repository": "TrillionniumFoundation/Hepta",
+      "bytes": 574,
+      "sha256": "5790d27beb31dfe36c1bcdcfbed0ea0ec142e0b15f12597b2126ea38547145c4",
+      "git_blob": "39baaaccd51693ac6f741f4ac1cdf626ef88a40c"
+    }
+  ],
+  "proof_changes": [
+    {
+      "theorem": "selected_register_well_formed",
+      "before": "decide",
+      "after": "simp [HiaSelectedCore.WellFormed, HiaSelectedCore.ValidCode, HiaSelectedCore.ValidOperation, registerProgram, selectedCertificate]",
+      "reason": "The original positive kernel failed to synthesize Decidable for the unexpanded WellFormed proposition. Unfold only the existing validity definitions for the fixed constant certificate."
+    },
+    {
+      "theorem": "selected_register_correct",
+      "before": "read",
+      "after": "HiaSelectedCore.read",
+      "reason": "Disambiguate the exact existing register-machine definition in the simp list."
+    },
+    {
+      "theorem": "wrong_return_register_still_meets_specification",
+      "before": "read",
+      "after": "HiaSelectedCore.read",
+      "reason": "Same actual elaboration failure; the proposition and program are unchanged."
+    }
+  ],
+  "unchanged": {
+    "theorem_claims": 14,
+    "fixed_selected_data": true,
+    "eight_original_model_theorems": true,
+    "positive22_and_four_negative23_acceptance": true,
+    "all_preparer_function_text": true,
+    "fifteen_required_source_pins": true,
+    "original_seven_models_and_114_inventory": true,
+    "allowed_axioms_and_no_custom_axiom_policy": true,
+    "all_budgets": true,
+    "disabled_component_plan": true,
+    "runtime_checker_parser_and_workflow": true,
+    "component_readme": true
+  },
+  "actual_old_failure": {
+    "positive_returncode": 1,
+    "positive_wall_seconds": 1.1274718280000045,
+    "negative_attempts": 0,
+    "positive_dependency_rows": 22,
+    "new_theorems_depending_on_sorryAx": 7,
+    "synthetic_parser_controls_passed": 6
+  },
+  "activation_preview": {
+    "scope": "Only a byte pin calculation for a later Root-reviewed transport rebind. It does not authorize or perform preparation or kernel execution.",
+    "preparation_plan_enabled_true_pin": {
+      "bytes": 665,
+      "sha256": "2dd75337baad4881b1ca843bb854abfbcb1c3afc6a3c715c095359d46d389ab6",
+      "git_blob": "2702188fa77d52d3c92034a53c04b8a32938ac65"
+    },
+    "body_written_to_repository": false
+  },
+  "verification": {
+    "actual_base_full_get": true,
+    "new_blobs_full_get": true,
+    "strict_forward_reverse": true,
+    "new_python_ast": 0,
+    "new_source": 0,
+    "new_lean": 0,
+    "new_native": 0,
+    "refs": 0
+  },
+  "limitations": [
+    "This is an actual-source repair for the observed elaboration errors, not a claim that the new proof terms have passed the Lean kernel.",
+    "Root must use an actual new Hepta commit and rebind the corresponding carrier/plan source identity before a new qualification; no new commit identity is predicted here.",
+    "CI82 remains FAILED and all its original evidence is retained. The default component plan remains disabled."
+  ]
+}

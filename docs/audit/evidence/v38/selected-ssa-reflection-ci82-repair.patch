@@ -1,0 +1,60 @@
+diff --git a/docs/audit/components/selected_ssa_reflection_v1/HiaSelectedSsaReflection.lean b/docs/audit/components/selected_ssa_reflection_v1/HiaSelectedSsaReflection.lean
+--- a/docs/audit/components/selected_ssa_reflection_v1/HiaSelectedSsaReflection.lean
++++ b/docs/audit/components/selected_ssa_reflection_v1/HiaSelectedSsaReflection.lean
+@@ -162,13 +162,14 @@
+ 
+ theorem selected_register_well_formed :
+     WellFormed (registerProgram selectedCertificate) 2 := by
+-  decide
++  simp [HiaSelectedCore.WellFormed, HiaSelectedCore.ValidCode,
++    HiaSelectedCore.ValidOperation, registerProgram, selectedCertificate]
+ 
+ theorem selected_register_correct (x y : Word) :
+     execute (registerProgram selectedCertificate) [x, y] =
+       some (specification x y) := by
+   simp [registerProgram, selectedCertificate, execute, run, executeOne,
+-    evaluate, read, specification, BitVec.add_sub_cancel]
++    evaluate, HiaSelectedCore.read, specification, BitVec.add_sub_cancel]
+ 
+ theorem selected_ssa_correct (x y : Word) :
+     executeSsa selectedSsa [x, y] = some (specification x y) := by
+@@ -254,6 +255,6 @@
+     execute (registerProgram wrongReturnRegister) [x, y] =
+       some (specification x y) := by
+   simp [wrongReturnRegister, registerProgram, selectedCertificate, execute,
+-    run, executeOne, evaluate, read, specification]
++    run, executeOne, evaluate, HiaSelectedCore.read, specification]
+ 
+ end HiaSelectedSsaReflection
+diff --git a/docs/audit/components/selected_ssa_reflection_v1/prepare.py b/docs/audit/components/selected_ssa_reflection_v1/prepare.py
+--- a/docs/audit/components/selected_ssa_reflection_v1/prepare.py
++++ b/docs/audit/components/selected_ssa_reflection_v1/prepare.py
+@@ -117,9 +117,9 @@
+     }
+   ],
+   "fragment": {
+-    "bytes": 9922,
+-    "sha256": "901d7c292f61e51c9869506a15791f9665fc77f03a9eaebea2b108275a7ef17f",
+-    "git_blob": "a93b0fdbb64892aecb6ad6e381743188853eeb08"
++    "bytes": 10082,
++    "sha256": "715dc98923b712cd4c7f4c9967532aa4212859186dd2982c168b3bf47606b6b9",
++    "git_blob": "e4fd1a4db19c3c261107a0d60c558a1b48383c0a"
+   },
+   "positive_theorems": [
+     "HiaSelectedCore.run_append",
+diff --git a/docs/audit/components/selected_ssa_reflection_v1/plan.json b/docs/audit/components/selected_ssa_reflection_v1/plan.json
+--- a/docs/audit/components/selected_ssa_reflection_v1/plan.json
++++ b/docs/audit/components/selected_ssa_reflection_v1/plan.json
+@@ -9,9 +9,9 @@
+     "git_blob": "1f2588fae7193a8cf7a04144b11416c6cbbd435a"
+   },
+   "fragment": {
+-    "bytes": 9922,
+-    "sha256": "901d7c292f61e51c9869506a15791f9665fc77f03a9eaebea2b108275a7ef17f",
+-    "git_blob": "a93b0fdbb64892aecb6ad6e381743188853eeb08"
++    "bytes": 10082,
++    "sha256": "715dc98923b712cd4c7f4c9967532aa4212859186dd2982c168b3bf47606b6b9",
++    "git_blob": "e4fd1a4db19c3c261107a0d60c558a1b48383c0a"
+   },
+   "kernel_execution": false,
+   "native_execution": false,

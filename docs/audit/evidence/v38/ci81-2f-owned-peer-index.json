@@ -1,0 +1,134 @@
+{
+  "schema": "hia.audit.ci81-original-evidence-peer-index.v1",
+  "repository": "TrillionniumFoundation/hepta-runtime",
+  "review": {
+    "bytes": 51263,
+    "sha256": "093328f794533af6e293658d1cd5a30114857aa2534dbf3cb2f27dc77727995b",
+    "git_blob": "d1b136b3e7e558871971d1bdcf87bd208ef097c4"
+  },
+  "review_full_GET_verified": true,
+  "original_log": {
+    "bytes": 224452,
+    "sha256": "2f62520bce1012d72304025b57d90fdc17e7925ded6cbe85ce08b5ab221dd4f6",
+    "git_blob": "d0cf0a6649bcd464bd810bdafa32174cc67c4051"
+  },
+  "run_id": "49428083816",
+  "job_id_reported_by_root": "152145672891",
+  "controller_commit": "c55baf083b249e72be402f553631cf936ef85004",
+  "product_commit": "2f338f92064e5b67f2d3b77f15ab4469ab4a67b1",
+  "product_tree": "9c9c34ea948af14fa1ab79b5ea017403cf28fae8",
+  "verdict": "FINITE_CI81_EVIDENCE_JOINS_PASS_WITH_EXPLICIT_UNREAD_BODY_BOUNDARIES",
+  "original_status": "TWO_FIXED_INPUTS_COMPILED_UNDER_OWNED_RWW",
+  "decoded": {
+    "unique_bodies": 37,
+    "unique_raw_bytes": 95430,
+    "emitted_aliases": 57,
+    "missing_failure_alternatives": 3,
+    "named_pin_only_large_reports": 3
+  },
+  "source12": {
+    "passed": 12,
+    "total": 12,
+    "stderr_seconds": 0.072,
+    "original_stdout": "4e4569fac1852441545d906df8a42520e2e259744797c2fd6bcde5263b65a1eb"
+  },
+  "mechanical_review_checks": 110,
+  "all_mechanical_checks_pass": true,
+  "cases": [
+    {
+      "case": "small-bytesum",
+      "input": {
+        "bytes": 1116,
+        "sha256": "74bbcc3a6e0ac0962ec32017f4d8c971c91bca0f53c3de7846d65de6194ce4ae",
+        "git_blob": "42be2bfea96bb287e3f82d3ea11dc0b60cbd9d72"
+      },
+      "resource_bytes": [
+        1116,
+        1048576,
+        1048576
+      ],
+      "aggregate_bytes": 2098268,
+      "produced": {
+        "bytes": 1636,
+        "git_blob": "d9df6027382a0a7506c302c20771c37cce8f4b6f",
+        "sha256": "96c5ae0234e2e093f5e009a173a98fbd4a32b7b9392deb8fc32c20afd1622aeb"
+      },
+      "owner_original": {
+        "bytes": 1428,
+        "sha256": "bf7097755a9b487052813a05ccf6ca5fc83ac6f935eb503887e2c4de7eb62e0c",
+        "git_blob": "f8502cd9dcf6dc82bdaa2b63d3d43cd3d69f6f39"
+      },
+      "parent": {
+        "bytes": 12176,
+        "sha256": "819dd0b4377bdfa015418363fcd0ca77a36e5419b76c7f13e53237ee9f0a895e",
+        "git_blob": "a52e20a75135e3b05a08742e67d5fc22eaf8af6b"
+      },
+      "original_owner_seconds": 2,
+      "request_to_exit_observation_ns": 1545860669,
+      "child_started_to_exit_observation_ns": 1502543163,
+      "cleanup_elapsed_ns": 6125471,
+      "remaining_original_deadline_ns": 454139331,
+      "returncode": 0,
+      "cleanup_complete": true,
+      "ECHILD_confirmed": true
+    },
+    {
+      "case": "full-selfhost",
+      "input": {
+        "bytes": 466227,
+        "sha256": "afe63724c1df9cd8aeccdac8909c345ce2fd589815a8aea563cec45e96773b76",
+        "git_blob": "87bcf08aeec70fb62379ad18ec1e7d7169167685"
+      },
+      "resource_bytes": [
+        466227,
+        1048576,
+        1048576
+      ],
+      "aggregate_bytes": 2563379,
+      "produced": {
+        "bytes": 673413,
+        "git_blob": "b91a2ef28f32a0310067cc5e1f067c70424945f8",
+        "sha256": "9f5b9d548974b60156912bc56a9660a62a87b8021f8be3db305ad99d0c0e9c3e"
+      },
+      "owner_original": {
+        "bytes": 1428,
+        "sha256": "f30ab77b9609e11b3ad0713ac97d6307540c6f2577877666de831353eec18faf",
+        "git_blob": "2a201f941441914e66a4b81e6a821e4abd2d36da"
+      },
+      "parent": {
+        "bytes": 12196,
+        "sha256": "29e2c1c729554b3609c426821ae48e238ab57b09aa47c907411d3a5cb1a6a817",
+        "git_blob": "09683cdaa90ab18501ae73cb830623c59f7c9f19"
+      },
+      "original_owner_seconds": 2,
+      "request_to_exit_observation_ns": 1961436555,
+      "child_started_to_exit_observation_ns": 1915594844,
+      "cleanup_elapsed_ns": 6195149,
+      "remaining_original_deadline_ns": 38563445,
+      "returncode": 0,
+      "cleanup_complete": true,
+      "ECHILD_confirmed": true
+    }
+  ],
+  "active_input_bytes_not_used_as_full_target": 469038,
+  "original_historical_input_bytes": 466227,
+  "native_entries": 2,
+  "bounds": {
+    "cold": 180,
+    "build": 180,
+    "compiler": 20,
+    "target": 2,
+    "cleanup": 3,
+    "per_region_bytes": 1048576,
+    "aggregate_bytes": 3145728
+  },
+  "read_boundary": "All emitted 37 text bodies fully read; large cold/compile/build reports, raw binary outputs/shared buffers and whole ZIP remain unread. The four recorded expected source-snapshot pins were recomputed from the published map, not falsely called new original readback.",
+  "public_scope": "Finite fixed historical f0; ordinary hosted environment only. No general equivalence, new active-f0 qualification, three-generation v2 bootstrap, private runtime, installed/MCP or arbitrary Agent entry claim. Historical failures and UNKNOWN tasks unchanged.",
+  "reviewer_activity": {
+    "new_tests": 0,
+    "native": 0,
+    "Actions_endpoints": 0,
+    "artifact_downloads": 0,
+    "ref_writes": 0
+  }
+}

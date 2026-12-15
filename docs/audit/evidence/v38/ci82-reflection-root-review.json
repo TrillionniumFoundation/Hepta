@@ -1,0 +1,136 @@
+{
+  "schema": "hia.audit.ci82.selected-reflection-root-review.v1",
+  "status": "ACTUAL_POSITIVE_KERNEL_REJECTED",
+  "source_commit": "e19e93fc6bd67bf1daae8fed71bcf278faaae110",
+  "carrier_commit": "f07fba875708bd3ce34a3e413c1ec8673be0864e",
+  "run_id": 49428918999,
+  "job_id": 152148597034,
+  "original_log": {
+    "bytes": 793905,
+    "sha256": "a11023ca3305779c9b2439b977387bf5d27777a1cc986a6de7941bef53dcb49e",
+    "git_blob": "264f3dda2227c4fea59da7686eadbb87080aa879"
+  },
+  "capsule": {
+    "bytes": 591168,
+    "sha256": "f1adb0b486094c1ee96bc042c4210ff83131afcd7db48ea63b954fca1194607e",
+    "git_blob": "c66e3c148386284f830893eb63bd83306b78361a"
+  },
+  "reservation": {
+    "bytes": 2182,
+    "sha256": "cd47d0445fb33493c2641681b0efc47a256c73c68b9003d2d901baf35581cc15",
+    "git_blob": "ba200fd3cfe66d60a76e9b950dc37b5dbdaf676f"
+  },
+  "framing": {
+    "complete": true,
+    "status": "LIMITED_SELECTED_BODIES",
+    "complete_bodies": 45,
+    "manifest": {
+      "bytes": 23949,
+      "sha256": "58bf007ed5813f13234d6fd213dab456181a98fd3071e9438a2e44f73f2b8f6e",
+      "git_blob": "5993c201f420952e3c7173eef0d1de9ff16e1981"
+    },
+    "payload": {
+      "bytes": 726376,
+      "sha256": "4d0e793d3fcca8829e80ed6ecdd54bd2df9b6b49de6c18cc59f5860733b9a206",
+      "git_blob": "93e81b8e25cccb36a7fdc25aea55ca332d7a361c"
+    }
+  },
+  "actual": {
+    "kernel_checked": false,
+    "report_status": "REJECTED",
+    "error": {
+      "message": "positive kernel return differs",
+      "type": "ValueError"
+    },
+    "positive_returncode": 1,
+    "positive_wall_seconds": 1.1274718280000045,
+    "negative_attempts": 0,
+    "phases": [
+      {
+        "label": "private-venv",
+        "returncode": 0,
+        "wall_seconds": 2.691109705999999
+      },
+      {
+        "label": "python-dependency",
+        "returncode": 0,
+        "wall_seconds": 0.8935972800000016
+      },
+      {
+        "label": "prepare-inputs",
+        "returncode": 0,
+        "wall_seconds": 0.1489647430000005
+      },
+      {
+        "label": "install-fixed-lean",
+        "returncode": 0,
+        "wall_seconds": 6.923823990999999
+      },
+      {
+        "label": "lean-positive",
+        "returncode": 1,
+        "wall_seconds": 1.1274718280000045
+      }
+    ],
+    "positive_source": {
+      "bytes": 18167,
+      "sha256": "22f641942bdb1614083ca984a8c435b0380415847634bf174c7827e2c94756d3",
+      "git_blob": "89bb449a217f9f41a78073367c3e0d2a70ac3c3e"
+    },
+    "positive_stdout": {
+      "bytes": 4322,
+      "sha256": "26e91b624d548de7c4bb0366d4f20d41814b42fa3e773121ac10443a6462f5ac",
+      "git_blob": "16d43bb474e83c42af55e6285c752677bfaa13ea"
+    },
+    "report": {
+      "bytes": 32997,
+      "sha256": "3277654c4dc4d7522ebd3f0601293fab9018ac24f61bc980e0db0e829943f6f6",
+      "git_blob": "377a690bf0fcaf327534ab7a1ddc38a25a8aa10b"
+    },
+    "completion": {
+      "bytes": 597,
+      "sha256": "10898c07290412d12f2b5f780c08b02b570aab3d3d38e7a34b022059c3a3a124",
+      "git_blob": "c965dfa16bbff5a68c2a8492263ba9c49a803ded"
+    },
+    "outer": {
+      "bytes": 1053,
+      "sha256": "02cf46076278d79152668e4ffdb58bcf542435a1481a6949dc51a90b5086ab8f",
+      "git_blob": "943a119c12458464c4d193e489bda844166e031e"
+    }
+  },
+  "diagnosis": {
+    "actual_failure_lines": [
+      330,
+      335,
+      421
+    ],
+    "failures": [
+      "Decidable (WellFormed (registerProgram selectedCertificate) 2) could not be synthesized by decide",
+      "Unqualified read is invalid as the intended simplification declaration in two proof bodies"
+    ],
+    "new_theorems_with_sorryAx": 7,
+    "new_theorems_qualified": 0,
+    "old_model_inventory_replayed": false
+  },
+  "repair_candidate": {
+    "index": {
+      "bytes": 6869,
+      "sha256": "375d207420eff8a7b19b5823dae64c3ff3c4c42e320bc0d3788b236cf02fd8c1",
+      "git_blob": "a14eae838c71ae60d3b40afc531f36edb362e36c"
+    },
+    "bundle": {
+      "bytes": 77683,
+      "sha256": "6efd3b9d82f1262ea5cc8dbcd45837494ae6c75cf30de2939add304d3f55c9cb",
+      "git_blob": "287aeede799bb348c9277b671415ee411441f778"
+    },
+    "status": "SOURCE_ONLY_UNEXECUTED"
+  },
+  "scope": {
+    "only_fixed_selected_source": true,
+    "full_backend_correctness": false,
+    "absolute_safety": false,
+    "native_execution": false,
+    "endpoint_refetch": false
+  },
+  "original_stdout_preserved_verbatim": "/home/runner/work/_temp/hia-selected-ssa-reflection-task-49428918999-1/evidence/prepared/positive.lean:330:2: error: failed to synthesize\n  Decidable (WellFormed (registerProgram selectedCertificate) 2)\n\nAdditional diagnostic information may be available using the `set_option diagnostics true` command.\n/home/runner/work/_temp/hia-selected-ssa-reflection-task-49428918999-1/evidence/prepared/positive.lean:335:2: error: invalid 'simp', proposition expected\n  List Word → Nat → Option Word\n/home/runner/work/_temp/hia-selected-ssa-reflection-task-49428918999-1/evidence/prepared/positive.lean:334:34: error: unsolved goals\nx y : Word\n⊢ ((((HiaSelectedCore.read [x, y] 0).bind\n              ((Option.map fun value => [x, y, value]) ∘ fun a =>\n                (HiaSelectedCore.read [x, y] 1).bind fun b => some (a + b))).bind\n          fun x =>\n          ((HiaSelectedCore.read (x ++ [17#32]) 2).bind\n                ((Option.map fun value => x ++ [17#32, value]) ∘ fun a =>\n                  (HiaSelectedCore.read (x ++ [17#32]) 3).bind fun b => some (a + b))).bind\n            fun x =>\n            (HiaSelectedCore.read x 4).bind\n              ((Option.map fun value => x ++ [value]) ∘ fun a =>\n                (HiaSelectedCore.read x 3).bind fun b => some (a - b))).bind\n      fun registers => HiaSelectedCore.read registers 5) =\n    some (x + y)\n/home/runner/work/_temp/hia-selected-ssa-reflection-task-49428918999-1/evidence/prepared/positive.lean:421:2: error: invalid 'simp', proposition expected\n  List Word → Nat → Option Word\n/home/runner/work/_temp/hia-selected-ssa-reflection-task-49428918999-1/evidence/prepared/positive.lean:420:34: error: unsolved goals\nx y : Word\n⊢ ((((HiaSelectedCore.read [x, y] 0).bind\n              ((Option.map fun value => [x, y, value]) ∘ fun a =>\n                (HiaSelectedCore.read [x, y] 1).bind fun b => some (a + b))).bind\n          fun x =>\n          ((HiaSelectedCore.read (x ++ [17#32]) 2).bind\n                ((Option.map fun value => x ++ [17#32, value]) ∘ fun a =>\n                  (HiaSelectedCore.read (x ++ [17#32]) 3).bind fun b => some (a + b))).bind\n            fun x =>\n            (HiaSelectedCore.read x 4).bind\n              ((Option.map fun value => x ++ [value]) ∘ fun a =>\n                (HiaSelectedCore.read x 3).bind fun b => some (a - b))).bind\n      fun registers => HiaSelectedCore.read registers 2) =\n    some (x + y)\n'HiaSelectedCore.run_append' depends on axioms: [propext]\n'HiaSelectedCore.read_defined' depends on axioms: [propext]\n'HiaSelectedCore.evaluate_total' depends on axioms: [propext, Quot.sound]\n'HiaSelectedCore.executeOne_total' depends on axioms: [propext, Quot.sound]\n'HiaSelectedCore.run_total' depends on axioms: [propext, Quot.sound]\n'HiaSelectedCore.execute_total' depends on axioms: [propext, Quot.sound]\n'HiaSelectedCore.read_append_existing' depends on axioms: [propext]\n'HiaSelectedCore.dead_literal_preserves' depends on axioms: [propext, Quot.sound]\n'HiaSelectedSsaReflection.selected_certificate_checked' depends on axioms: [propext]\n'HiaSelectedSsaReflection.selected_register_well_formed' depends on axioms: [propext, sorryAx]\n'HiaSelectedSsaReflection.selected_register_correct' depends on axioms: [propext, sorryAx, Quot.sound]\n'HiaSelectedSsaReflection.selected_ssa_correct' depends on axioms: [propext, Quot.sound]\n'HiaSelectedSsaReflection.selected_semantics_agree' depends on axioms: [propext, sorryAx, Quot.sound]\n'HiaSelectedSsaReflection.selected_reflection' depends on axioms: [propext, sorryAx, Quot.sound]\n'HiaSelectedSsaReflection.selected_register_total' depends on axioms: [propext, sorryAx, Quot.sound]\n'HiaSelectedSsaReflection.wrong_operand_order_rejected' depends on axioms: [propext]\n'HiaSelectedSsaReflection.wrong_output_slot_rejected' depends on axioms: [propext]\n'HiaSelectedSsaReflection.wrong_return_register_rejected' depends on axioms: [propext]\n'HiaSelectedSsaReflection.wrong_literal_rejected' depends on axioms: [propext]\n'HiaSelectedSsaReflection.wrong_output_slot_program_unchanged' depends on axioms: [propext]\n'HiaSelectedSsaReflection.wrong_output_slot_still_meets_specification' depends on axioms: [propext, sorryAx, Quot.sound]\n'HiaSelectedSsaReflection.wrong_return_register_still_meets_specification' depends on axioms: [propext,\n sorryAx,\n Quot.sound]\n"
+}

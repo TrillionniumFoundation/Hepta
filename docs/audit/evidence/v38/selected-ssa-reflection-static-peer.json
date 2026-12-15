@@ -1,0 +1,473 @@
+{
+  "schema": "hia.audit.selected-ssa-reflection-independent-static-peer.v1",
+  "reviewer": "runtime_agent_audit",
+  "status": "NO_CONFIRMED_STATIC_BLOCKER_IN_NARROW_REVIEW_KERNEL_UNEXECUTED",
+  "repository": "TrillionniumFoundation/Hepta",
+  "input_index": {
+    "bytes": 5104,
+    "sha256": "d53338a965c3bfc8316a03fbb905e9669c3e3b9f48d8b73f6cae0983652424e0",
+    "git_blob": "3ae536f0431d482958bcfd3e3b7934eddc5b0fbb"
+  },
+  "input_bundle": {
+    "bytes": 142443,
+    "sha256": "9dbdcb2ce668673443f4046f851e08db2189a65c5a97c9c4e892d95c4cd4a9ab",
+    "git_blob": "026f03d06887ba1aadf0e69fbccff883e951fd7a"
+  },
+  "base": {
+    "commit": "2f338f92064e5b67f2d3b77f15ab4469ab4a67b1",
+    "tree": "9c9c34ea948af14fa1ab79b5ea017403cf28fae8",
+    "files": 3394,
+    "total_bytes": 92332666,
+    "map": {
+      "bytes": 937917,
+      "sha256": "a9f81917260c9b961f354fd2a61ee686f039b2c127dcf6bdf6b69d71ba7c64a3",
+      "git_blob": "1f2588fae7193a8cf7a04144b11416c6cbbd435a"
+    }
+  },
+  "scope": "Full new Lean fragment, preparer/plan/README; exact selected Core plus unchanged SelectedCore/RegisterSafety/exporter; original dependency parser and selected-formal controls. No repeat of complete repository map/tree review.",
+  "read_receipts": [
+    {
+      "path": "docs/audit/components/selected_ssa_reflection_v1/HiaSelectedSsaReflection.lean",
+      "bytes": 9922,
+      "sha256": "901d7c292f61e51c9869506a15791f9665fc77f03a9eaebea2b108275a7ef17f",
+      "git_blob": "a93b0fdbb64892aecb6ad6e381743188853eeb08",
+      "full_GET_equal": true
+    },
+    {
+      "path": "docs/audit/components/selected_ssa_reflection_v1/prepare.py",
+      "bytes": 20090,
+      "sha256": "eedb743c59889ddb5ecbadc7b83edacc494b3ba3c918e45f526244f63b8aeb79",
+      "git_blob": "4e293ebeb09fda59acb02387b47ca360e8bfd45f",
+      "full_GET_equal": true
+    },
+    {
+      "path": "docs/audit/components/selected_ssa_reflection_v1/plan.json",
+      "bytes": 665,
+      "sha256": "c3bd1af078a032ac4dfc3d053e9359d438b252668ac9565be432693e2013a74b",
+      "git_blob": "259a902bff43d61f11a42ef76e0bd49370b7ccc6",
+      "full_GET_equal": true
+    },
+    {
+      "path": "docs/audit/components/selected_ssa_reflection_v1/README.md",
+      "bytes": 9513,
+      "sha256": "808d8b00aa4866977f35e7029bc9dd49c4f3bef4ae08b68afe9ec2b9164e9749",
+      "git_blob": "dd04e11e2b01ba838179e265ccdcf11a5cad504b",
+      "full_GET_equal": true
+    },
+    {
+      "path": "formal/HiaSelectedCore.lean",
+      "bytes": 1968,
+      "sha256": "6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d",
+      "git_blob": "2f8db797ea34f0341c764c94545aee8c35d7413b",
+      "full_GET_equal": true
+    },
+    {
+      "path": "formal/HiaRegisterSafety.lean",
+      "bytes": 4951,
+      "sha256": "40f10041a8031f5f459d30229d42528b2f990d88c0035b5c6d31d76608f7b10a",
+      "git_blob": "b76f2d94d9975dde2449a59d0829628ad1900435",
+      "full_GET_equal": true
+    },
+    {
+      "path": "formal/selected_u32_bias.core.hepta",
+      "bytes": 1017,
+      "sha256": "e06a4ecd471ce2381140b51e89a08d39eed9809cea9e84788b4a7dff57d0d377",
+      "git_blob": "1e1e912cb6d4389771cf1881d96380a95edbd580",
+      "full_GET_equal": true
+    },
+    {
+      "path": "tools/qualify_hia_selected_formal.py",
+      "bytes": 20613,
+      "sha256": "f0fa4994e631cb912cbce2d2785650ea989992883e8afcffbd381553f16a704f",
+      "git_blob": "9b8a54ad45d0c19a5aac7cc6455331504fab6df4",
+      "full_GET_equal": true
+    },
+    {
+      "path": "tools/qualify_hia_formal_inventory.py",
+      "bytes": 13926,
+      "sha256": "df33d10b4bba4ad1fc03026063d43092fb3bfc6ade7a6941f203d3eeb518e102",
+      "git_blob": "d0311ac153686081a4b4591f11da2bfd07e3a619",
+      "full_GET_equal": true
+    },
+    {
+      "path": "tests/test_hia_selected_formal.py",
+      "bytes": 5839,
+      "sha256": "ff59e2917299009106662fa2c5ff1b4ef64bd5bd3500723bbd6820de89e6e246",
+      "git_blob": "784cc2385558bc517ab732d1357e88ade8fe1906",
+      "full_GET_equal": true
+    }
+  ],
+  "findings": {
+    "confirmed_blockers": [],
+    "proof_status": "The statements and proof strategy are nonvacuous on static reading. No actual Lean elaboration, tactic success, kernel checking or axiom output has been observed for this candidate.",
+    "declarations_defined": 14,
+    "positive_dependency_targets_defined": 22,
+    "negative_inputs_defined": 4,
+    "current_kernel_checked": false,
+    "theorem_table_columns": [
+      "name",
+      "Lean_line_one_based",
+      "static_reasoning"
+    ],
+    "theorem_table": [
+      [
+        "selected_certificate_checked",
+        159,
+        "Closed exact certificate acceptance by decide; it has no hypothesis and checks the named source against the explicit positional certificate."
+      ],
+      [
+        "selected_register_well_formed",
+        163,
+        "Closed WellFormed statement for the four emitted operations, arity2/result5; no false premise or copied successful receipt."
+      ],
+      [
+        "selected_register_correct",
+        167,
+        "All x,y:BitVec32. Evaluates the actual four register operations and uses BitVec.add_sub_cancel to reach the independent addition specification."
+      ],
+      [
+        "selected_ssa_correct",
+        173,
+        "All x,y:BitVec32. Evaluates names with readSsa/bindArguments/runSsa independently of registerProgram/checkCertificate, then cancels the bias."
+      ],
+      [
+        "selected_semantics_agree",
+        178,
+        "Rewrites the two independently stated fixed-case semantics theorems. It is not a proof of arbitrary checker soundness."
+      ],
+      [
+        "selected_reflection",
+        183,
+        "Unconditional conjunction of certificate acceptance, WellFormed, both semantics equality and addition specification; not an implication from an impossible assumption."
+      ],
+      [
+        "selected_register_total",
+        192,
+        "Applies the unchanged generic execute_total theorem to the already established WellFormed fixed program; [x,y].length reduces to2."
+      ],
+      [
+        "wrong_operand_order_rejected",
+        224,
+        "Closed false result for the first row's [1,0]/add1 0 versus source left,right; exact named order is checked even though add is commutative."
+      ],
+      [
+        "wrong_output_slot_rejected",
+        228,
+        "Closed false result because row0 claims slot3 while the next append slot after the two input names is2."
+      ],
+      [
+        "wrong_return_register_rejected",
+        232,
+        "Closed false result because the source result restored resolves to5, while the certificate claims2."
+      ],
+      [
+        "wrong_literal_rejected",
+        236,
+        "Closed false result for source Word17 versus emitted Word18 at instruction1; constructor/literal comparison is explicit."
+      ],
+      [
+        "wrong_output_slot_program_unchanged",
+        243,
+        "Definitional equality: registerProgram maps only emitted operations and the certificate result; row resultRegister metadata does not change execution."
+      ],
+      [
+        "wrong_output_slot_still_meets_specification",
+        247,
+        "Uses the preceding program equality and selected_register_correct for all x,y. Shows a mapping violation can preserve the arithmetic requirement."
+      ],
+      [
+        "wrong_return_register_still_meets_specification",
+        253,
+        "Executes the same four operations but reads slot2, the original sum, for all x,y. Its arithmetic result still meets the requirement while exact result-name mapping fails."
+      ]
+    ],
+    "structural_lean_review": [
+      "Word is the original BitVec32 type, a nonempty input domain; the all-input theorems have no contradictory or restrictive hypotheses.",
+      "The new namespace opens the unchanged HiaSelectedCore namespace after both original source files. No new import, custom axiom, sorry/admit or native_decide occurs in the fixed fragment.",
+      "Recursive position/readSsa/distinctNames/checkRows/bindArguments/runSsa decrease their inspected lists. No obvious structural-recursion error was identified by source reading; elaboration is still pending.",
+      "selected_register_total's WellFormed arity2 matches the definitional length of [x,y]; the unchanged generic totality theorem is applied rather than replaced.",
+      "The rfl metadata-equality theorem is consistent with registerProgram ignoring operationIndex/operandRegisters/resultRegister row metadata and retaining only emitted code and the certificate's final result register."
+    ],
+    "mapping_checks": [
+      {
+        "Lean_lines": "40-47,75-80",
+        "checks": "Concrete name-to-position lookup, two distinct input names, 1..128 instructions and inputRegisters=[0,1]."
+      },
+      {
+        "Lean_lines": "49-62",
+        "checks": "Match source and emitted operation constructors. Literal Word values equal and literal operand vector empty. add/sub resolve each source name to the corresponding emitted a,b and require the full [a,b] operand vector."
+      },
+      {
+        "Lean_lines": "64-73",
+        "checks": "Reject an output name already present; exact operationIndex, exact next append slot, exact operation, equal source/certificate row lengths. Extend names in source order."
+      },
+      {
+        "Lean_lines": "81-84",
+        "checks": "The source's returned name resolves in parameters plus actual source output names to the certificate's exact final result register."
+      },
+      {
+        "Lean_lines": "90-131",
+        "checks": "Independent named SSA interpreter: bind exact argument arity, read names, reject duplicate definitions, evaluate add/sub/literal and return the named result. It does not invoke the checker or positional evaluator."
+      }
+    ],
+    "fixed_source_binding": {
+      "kind": "Static V8 text/JSON comparison only; no product preparation/Source/Lean execution",
+      "new_names": [
+        "selected_certificate_checked",
+        "selected_register_well_formed",
+        "selected_register_correct",
+        "selected_ssa_correct",
+        "selected_semantics_agree",
+        "selected_reflection",
+        "selected_register_total",
+        "wrong_operand_order_rejected",
+        "wrong_output_slot_rejected",
+        "wrong_return_register_rejected",
+        "wrong_literal_rejected",
+        "wrong_output_slot_program_unchanged",
+        "wrong_output_slot_still_meets_specification",
+        "wrong_return_register_still_meets_specification"
+      ],
+      "positive_names": [
+        "HiaSelectedCore.run_append",
+        "HiaSelectedCore.read_defined",
+        "HiaSelectedCore.evaluate_total",
+        "HiaSelectedCore.executeOne_total",
+        "HiaSelectedCore.run_total",
+        "HiaSelectedCore.execute_total",
+        "HiaSelectedCore.read_append_existing",
+        "HiaSelectedCore.dead_literal_preserves",
+        "HiaSelectedSsaReflection.selected_certificate_checked",
+        "HiaSelectedSsaReflection.selected_register_well_formed",
+        "HiaSelectedSsaReflection.selected_register_correct",
+        "HiaSelectedSsaReflection.selected_ssa_correct",
+        "HiaSelectedSsaReflection.selected_semantics_agree",
+        "HiaSelectedSsaReflection.selected_reflection",
+        "HiaSelectedSsaReflection.selected_register_total",
+        "HiaSelectedSsaReflection.wrong_operand_order_rejected",
+        "HiaSelectedSsaReflection.wrong_output_slot_rejected",
+        "HiaSelectedSsaReflection.wrong_return_register_rejected",
+        "HiaSelectedSsaReflection.wrong_literal_rejected",
+        "HiaSelectedSsaReflection.wrong_output_slot_program_unchanged",
+        "HiaSelectedSsaReflection.wrong_output_slot_still_meets_specification",
+        "HiaSelectedSsaReflection.wrong_return_register_still_meets_specification"
+      ],
+      "mapping": [
+        {
+          "index": 0,
+          "source": "int.add.wrap",
+          "named_operands": [
+            "left",
+            "right"
+          ],
+          "operand_slots": [
+            0,
+            1
+          ],
+          "output_name": "sum",
+          "result_slot": 2,
+          "emitted": ".add 0 1",
+          "value": null
+        },
+        {
+          "index": 1,
+          "source": "const",
+          "named_operands": [],
+          "operand_slots": [],
+          "output_name": "bias",
+          "result_slot": 3,
+          "emitted": ".literal (BitVec.ofNat 32 17)",
+          "value": 17
+        },
+        {
+          "index": 2,
+          "source": "int.add.wrap",
+          "named_operands": [
+            "sum",
+            "bias"
+          ],
+          "operand_slots": [
+            2,
+            3
+          ],
+          "output_name": "biased",
+          "result_slot": 4,
+          "emitted": ".add 2 3",
+          "value": null
+        },
+        {
+          "index": 3,
+          "source": "int.sub.wrap",
+          "named_operands": [
+            "biased",
+            "bias"
+          ],
+          "operand_slots": [
+            4,
+            3
+          ],
+          "output_name": "restored",
+          "result_slot": 5,
+          "emitted": ".sub 4 3",
+          "value": null
+        }
+      ],
+      "result_name": "restored",
+      "result_slot": 5,
+      "fixed_data_pin": {
+        "bytes": 949,
+        "sha256": "5483d0577a8ac89218290cdfa38d6086c896081bbca478d1862f3746a1f4c4bc",
+        "git_blob": "2b8885baf8e126f9d9213dcc4580af7de171615d"
+      },
+      "exact_fixed_data_matches": true,
+      "new_theorem_count": 14,
+      "positive_inventory_count": 22,
+      "negative_controls": [
+        {
+          "file": "wrong-operand-order.lean",
+          "certificate": "wrongOperandOrder",
+          "theorem": "wrong_operand_order_accepted"
+        },
+        {
+          "file": "wrong-output-slot.lean",
+          "certificate": "wrongOutputSlot",
+          "theorem": "wrong_output_slot_accepted"
+        },
+        {
+          "file": "wrong-return-register.lean",
+          "certificate": "wrongReturnRegister",
+          "theorem": "wrong_return_register_accepted"
+        },
+        {
+          "file": "wrong-literal.lean",
+          "certificate": "wrongLiteral",
+          "theorem": "wrong_literal_accepted"
+        }
+      ],
+      "plan": {
+        "schema": "hia.audit.selected-ssa-reflection-preparation.v1",
+        "enabled": false,
+        "base_commit": "2f338f92064e5b67f2d3b77f15ab4469ab4a67b1",
+        "base_tree": "9c9c34ea948af14fa1ab79b5ea017403cf28fae8",
+        "source_map": {
+          "bytes": 937917,
+          "sha256": "a9f81917260c9b961f354fd2a61ee686f039b2c127dcf6bdf6b69d71ba7c64a3",
+          "git_blob": "1f2588fae7193a8cf7a04144b11416c6cbbd435a"
+        },
+        "fragment": {
+          "bytes": 9922,
+          "sha256": "901d7c292f61e51c9869506a15791f9665fc77f03a9eaebea2b108275a7ef17f",
+          "git_blob": "a93b0fdbb64892aecb6ad6e381743188853eeb08"
+        },
+        "kernel_execution": false,
+        "native_execution": false,
+        "product_qualification": false
+      },
+      "explanation": "The four-row named data and certificate section were reconstructed as a static V8 comparison from the exact JSON source and the read original exporter algorithm; the949-byte section matches exactly. This is not a run of prepare.py/export_program/Lean.",
+      "preparer_lines": "254-292,295-334,347-419",
+      "original_exporter_preserved": "The future prepare call invokes the unchanged export_program(sources[SELECTED]), preserving actual verify_core, explicit primitive Core, u32/signature/effect, operation/straight-line and original model guards.",
+      "additional_pairing": "It requires function params==entry-block params, full row.hia_operation JSON==the corresponding checked operation, and a closed canonical grammar for emitted literal/add/sub text. It then requires the entire named-data/certificate rendering equal the reviewed pinned fragment section.",
+      "identity_precision": "The full map file itself is pinned, but prepare.py reads and verifies15 required source files, not every checkout file or actual Git HEAD. README/receipt state this limit. A future controller must bind the complete exact checkout and component separately."
+    },
+    "negative_controls": {
+      "defined": [
+        {
+          "file": "wrong-operand-order.lean",
+          "certificate": "wrongOperandOrder",
+          "theorem": "wrong_operand_order_accepted"
+        },
+        {
+          "file": "wrong-output-slot.lean",
+          "certificate": "wrongOutputSlot",
+          "theorem": "wrong_output_slot_accepted"
+        },
+        {
+          "file": "wrong-return-register.lean",
+          "certificate": "wrongReturnRegister",
+          "theorem": "wrong_return_register_accepted"
+        },
+        {
+          "file": "wrong-literal.lean",
+          "certificate": "wrongLiteral",
+          "theorem": "wrong_literal_accepted"
+        }
+      ],
+      "construction": "prepare.py lines320-331 appends one distinct theorem asserting checkCertificate selectedSsa wrongX=true by decide to the complete unchanged positive definitions, then prints all22 positive dependencies plus the new assertion. Each receipt starts actual_returncode=null.",
+      "exact_difference": [
+        {
+          "certificate": "wrongOperandOrder",
+          "difference": "row0 operandRegisters [0,1]→[1,0] and emitted add0 1→add1 0",
+          "first_decisive_check": "position left [left,right]=some1 is false"
+        },
+        {
+          "certificate": "wrongOutputSlot",
+          "difference": "row0 resultRegister2→3; emitted operations/result register otherwise unchanged",
+          "first_decisive_check": "row.resultRegister=names.length fails at3≠2"
+        },
+        {
+          "certificate": "wrongReturnRegister",
+          "difference": "certificate final resultRegister5→2",
+          "first_decisive_check": "position restored [left,right,sum,bias,biased,restored]=some2 is false"
+        },
+        {
+          "certificate": "wrongLiteral",
+          "difference": "instruction1 emitted literal17→18; named source literal17 unchanged",
+          "first_decisive_check": "source Word17=emitted Word18 is false"
+        }
+      ],
+      "not_claimed": "The new four negative files have not run; their expected returncode1 is a future condition, not an observation. Existing selected-profile arithmetic mutations and historical kernel results do not cover them.",
+      "meaning": "The additional explicit output-slot and return-register arithmetic theorems demonstrate that exact mapping is stricter than result equality. The negative controls are not merely arbitrary syntax failures."
+    },
+    "axioms": {
+      "original_parser_pin": {
+        "bytes": 13926,
+        "sha256": "df33d10b4bba4ad1fc03026063d43092fb3bfc6ade7a6941f203d3eeb518e102",
+        "git_blob": "d0311ac153686081a4b4591f11da2bfd07e3a619"
+      },
+      "original_parser_lines": "49,162-174",
+      "allowed_positive": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "positive_requirement": "Original dependencies(log,expected,broken=False) requires the complete exact dependency-name set/count and excludes error: and sorryAx. For this component the expected list must be the defined22 names, not the old two-theorem selected-formal inventory.",
+      "negative_behavior": "broken=True adds sorryAx to the parser's permitted set for that rejected run; by itself it permits that dependency on any theorem. Therefore the future controller must also compare the22 unchanged theorem dependency reports to the positive report, and bind the actual failure to the23rd intended assertion.",
+      "future_gate_precision": "Require actual positive rc0 with22 complete reports, each negative actual rc1/error at its intended assertion with23 complete reports, and the unchanged22 reports equal the positive. A target failed-goal/sorryAx report belongs only to the rejected negative. Do not broaden ALLOWED_AXIOMS or accept a negative run as a positive proof.",
+      "old_inventory_guard": "The original model_code/assemble_models rejects string literals and admits only the seven fixed formal models. This named-string fragment stays outside that inventory and requires its own exact source admission; it must not silently pass the old no-string profile.",
+      "actual_positive_axioms": null,
+      "actual_negative_axioms": null
+    },
+    "preparation_state": {
+      "plan_enabled": false,
+      "kernel_execution": false,
+      "native_execution": false,
+      "product_qualification": false,
+      "closed_plan_check": "prepare.py lines352-363 requires a separately approved enabled preparation plan with fixed source/fragment pins and all three qualification fields still false.",
+      "receipt_status": "PREPARED_NOT_KERNEL_CHECKED",
+      "actual_prepare": null,
+      "actual_python_ast": null,
+      "actual_source_tests": null,
+      "actual_kernel": null,
+      "bounds": "Existing future Lean lock4.19.0,60seconds/1MiB per invocation and support identity remain a future controller obligation; this preparer has no Lean/kernel/native invocation entry."
+    },
+    "claim_boundaries": [
+      "Fixed four-operation selected named SSA case only; no generic theorem that every checkCertificate-accepted program preserves semantics.",
+      "Python parsing, verification, exporter and renderer correctness are audited/hash-bound rather than proved by these declarations.",
+      "No arbitrary CFG, resources, traps, memory, concurrency, LLVM/ISA/ABI/loader/RX or hostile-host claim.",
+      "The existing Source961/Formal152 counts and V38 OPEN are unchanged; fourteen declarations are not fourteen completed proof results."
+    ]
+  },
+  "static_recomputation_only": {
+    "file_hashes": true,
+    "new_theorem_inventory": true,
+    "fixed_named_data": true,
+    "actual_Python_AST": 0,
+    "actual_preparation": 0,
+    "actual_Source": 0,
+    "actual_Lean": 0,
+    "actual_Native": 0,
+    "Actions_requests": 0,
+    "ref_writes": 0,
+    "full_map_replay": 0
+  }
+}

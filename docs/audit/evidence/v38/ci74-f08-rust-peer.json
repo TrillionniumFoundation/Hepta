@@ -1,0 +1,820 @@
+{
+  "schema": "hia.audit.ci74-f08-rust-exact-head-independent-log-peer.v1",
+  "repository": "TrillionniumFoundation/hepta-runtime",
+  "status": "EXACT_HEAD_RUST_CI_ORIGINAL_LOG_CONFIRMED_WITH_REPORTED_SKIPS",
+  "reviewer": "runtime_agent_audit",
+  "review_kind": "Independent complete sealed-original-log parse; no new execution",
+  "subject": {
+    "run_id": 49398994703,
+    "job_id": 152043278699,
+    "source_commit": "f08b445998eb23c53b8ae6155ff2ab9d399dd772",
+    "terminal_metadata": {
+      "conclusion": "SUCCESS",
+      "source": "Root's already-observed original run/job metadata; this reviewer did not query Actions APIs"
+    },
+    "source_head_guard": {
+      "line_zero_based": 204,
+      "text": "SOURCE_HEAD_SHA=f08b445998eb23c53b8ae6155ff2ab9d399dd772"
+    }
+  },
+  "original_log": {
+    "bytes": 1333625,
+    "sha256": "ed496b12ccf6007f69fc6ef3117f7bcaa29ad4ee804a9d2ca37a216463167b43",
+    "git_blob": "1ac6f8420fdcf33a6e4aa9c50ec1b756c5030442",
+    "read_scope": "Entire exact Git blob; UTF-8 byte count, SHA256 and Git blob SHA independently recomputed; original bytes unchanged"
+  },
+  "complete_inventories": {
+    "rust": {
+      "bytes": 767621,
+      "sha256": "32802782ba251388c247792063c8db13389a78dd5b3f4fde6535b1457e9d9733",
+      "git_blob": "84bf6404ddd819a04c614523e8968c6a2b1b4f27",
+      "created_and_full_GET_equal": true,
+      "rows": 5535,
+      "contains": "Every PASS row in original group/order: feature group, ordinal, exact log line, numeric seconds parsed from the log, binary, full test name; complete unique/intersection/feature-only sets and binary counts"
+    },
+    "python": {
+      "bytes": 192430,
+      "sha256": "23f44d7fe653f3b8aa57b928af3fd62e3f0cea7b7d361f2d2d0af81ef094c570",
+      "git_blob": "354736b7ad3317460095c231b5157189635ef471",
+      "created_and_full_GET_equal": true,
+      "groups": 34,
+      "contains": "Every group command, named row, dot/skip progress symbol, Ran/result summary, source line, passed/skipped denominator; no fabricated anonymous test names"
+    }
+  },
+  "parser": {
+    "performed_in": "Pure JavaScript over already sealed UTF-8 text; no shell, subprocess, Source/native test, repository import or artifact extraction",
+    "log_line_numbering": "zero-based split by LF",
+    "original_line_count": 9175,
+    "leading_bom_locations": [
+      0
+    ],
+    "normalization": "Only remove a leading U+FEFF before parsing a provider timestamp and ANSI SGR in the parsed body. The original Git blob is never normalized or rewritten.",
+    "rust_rows": "^\\s*(PASS|FAIL|SKIP|LEAK|TIMEOUT|EXECFAIL)\\s+\\[\\s*([0-9.]+)s\\]\\s+\\(\\s*(\\d+)\\/(\\d+)\\)\\s+(\\S+)\\s+(.+)$",
+    "rust_validations": [
+      "Match each run-ID/Starting/ordered row sequence/Summary.",
+      "All observed ordinals are exactly 1..N, each printed denominator is N, and each status is PASS.",
+      "Unique ID means exact (binary, full printed test name), not the feature-qualified tuple.",
+      "Within-group sets have no duplicate IDs. Cross-group intersections and differences are independently calculated.",
+      "No unparsed nextest status row remains; no ##[error] line in this log."
+    ],
+    "python_validations": [
+      "Associate each echoed Python command with its subsequent unittest output and Ran/result pair in original order.",
+      "Count complete named ok rows plus exact progress symbols; require this to equal each Ran denominator.",
+      "Preserve s progress/OK(skipped=1) rather than manufacturing a passing or named test.",
+      "Do not infer a global unique test count from groups or anonymous progress."
+    ],
+    "rust_duration_precision": "Inventory seconds are numeric values parsed from the original PASS rows; whitespace and trailing-zero spelling are preserved only in the original log."
+  },
+  "toolchain": {
+    "rustc": {
+      "line": 228,
+      "text": "rustc 1.95.0 (59807616e 2026-04-14)"
+    },
+    "cargo": {
+      "line": 229,
+      "text": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)"
+    },
+    "nextest": {
+      "line": 1728,
+      "text": "cargo-nextest 0.9.137 (75ddba7e9 2026-05-26)"
+    },
+    "python": {
+      "command": "/usr/bin/python3",
+      "exact_version": "NOT_PRINTED_AS_AN_EXPLICIT_VERSION_IN_THIS_LOG",
+      "note": "The CI74 Python counts are exact log observations; they are not an independently established Python 3.14 qualification."
+    }
+  },
+  "rust": {
+    "invocations": [
+      {
+        "mode": "all-features",
+        "command": "cargo nextest run --locked --all-targets --all-features --test-threads 1 --retries 0 --no-fail-fast"
+      },
+      {
+        "mode": "no-default-features",
+        "command": "cargo nextest run --locked --all-targets --no-default-features --test-threads 1 --retries 0 --no-fail-fast"
+      }
+    ],
+    "groups": [
+      {
+        "feature_mode": "all-features",
+        "run_id": "4c3d160c-a698-456d-80e9-c067e619a3f2",
+        "profile": "default",
+        "start_line": 2108,
+        "summary_line": 4900,
+        "run": 2790,
+        "passed": 2790,
+        "skipped": 46,
+        "seconds": 296.414,
+        "unique_binary_test_ids": 2790,
+        "within_group_duplicates": 0,
+        "ordered_ordinals": "1..2790",
+        "printed_denominator": 2790,
+        "announced_binaries": 20,
+        "pass_bearing_binaries": 14,
+        "pass_counts_by_binary": {
+          "hepta-runtime": 2681,
+          "hepta-runtime::rea_application_external": 1,
+          "hepta-runtime::rea_artifact_zip_worker": 2,
+          "hepta-runtime::rea_asar_external": 2,
+          "hepta-runtime::rea_evidence_checkpoint_external": 1,
+          "hepta-runtime::rea_javascript_graph_external": 2,
+          "hepta-runtime::rea_mcp_external": 2,
+          "hepta-runtime::rea_model_session_external": 1,
+          "hepta-runtime::rea_model_worker": 4,
+          "hepta-runtime::rea_web_external": 1,
+          "hepta-runtime::rea_worker": 4,
+          "hepta-runtime::bin/hepta-effect-ownerctl": 18,
+          "hepta-runtime::bin/hepta-runtime": 18,
+          "hepta-runtime::bin/hepta-runtime-jobctl": 53
+        },
+        "unparsed_status_rows": 0
+      },
+      {
+        "feature_mode": "no-default-features",
+        "run_id": "9a94167e-7108-4c10-a8db-7e182aaff3e3",
+        "profile": "default",
+        "start_line": 5848,
+        "summary_line": 8595,
+        "run": 2745,
+        "passed": 2745,
+        "skipped": 34,
+        "seconds": 291.952,
+        "unique_binary_test_ids": 2745,
+        "within_group_duplicates": 0,
+        "ordered_ordinals": "1..2745",
+        "printed_denominator": 2745,
+        "announced_binaries": 19,
+        "pass_bearing_binaries": 3,
+        "pass_counts_by_binary": {
+          "hepta-runtime": 2674,
+          "hepta-runtime::bin/hepta-effect-ownerctl": 18,
+          "hepta-runtime::bin/hepta-runtime-jobctl": 53
+        },
+        "unparsed_status_rows": 0
+      }
+    ],
+    "totals": {
+      "passing_observations": 5535,
+      "distinct_binary_test_ids": 2792,
+      "intersection_ids_run_in_both_feature_modes": 2743,
+      "all_features_only_ids": 47,
+      "no_default_features_only_ids": 2,
+      "reported_skipped_observations": 80,
+      "unique_skipped_ids": null,
+      "skipped_ids_printed": false
+    },
+    "no_default_only_ids": [
+      "hepta-runtime mcp::fs::remote::remote_unavailable_tests::local_io_remains_available_without_remote_filesystem_support",
+      "hepta-runtime mcp::fs::remote::remote_unavailable_tests::remote_operations_reject_both_schemes_without_touching_local_files"
+    ],
+    "qualifications": [
+      "5535 is the number of passing observations across feature modes, not unique binary/test IDs.",
+      "The original group announcements report 20 and 19 binaries; actual PASS rows cover 14 and 3 respectively. Unprinted/skipped binaries are not assigned invented names or results.",
+      "46 and 34 skipped counts are retained separately. No identities or skip reasons are inferred for them.",
+      "There are no observed failing/timeout nextest rows in this original log; this does not convert skipped tests into executed tests."
+    ]
+  },
+  "python": {
+    "groups": 34,
+    "observations": 948,
+    "passed": 947,
+    "skipped": 1,
+    "named_observations": 738,
+    "unnamed_observations": 210,
+    "global_unique": null,
+    "printed_named_id_strings_distinct": 738,
+    "anonymous_progress": {
+      "passed": 209,
+      "skipped": 1,
+      "names_unavailable": 210
+    },
+    "ordered_group_table": [
+      [
+        1,
+        "/usr/bin/python3 -B -m unittest discover -s scripts -p 'test_runtime_ci_contract.py' -v",
+        6,
+        6,
+        0,
+        0.002,
+        6,
+        250,
+        252
+      ],
+      [
+        2,
+        "/usr/bin/python3 -B -m unittest discover -s scripts -p 'test_source_byte_boundary.py' -v",
+        6,
+        6,
+        0,
+        0.003,
+        6,
+        261,
+        263
+      ],
+      [
+        3,
+        "/usr/bin/python3 -B -m unittest discover -s scripts -p 'test_qualification_path_fence.py' -v",
+        6,
+        6,
+        0,
+        0.004,
+        6,
+        272,
+        274
+      ],
+      [
+        4,
+        "/usr/bin/python3 -B -m unittest discover -s scripts -p 'test_local_qualification.py' -v",
+        33,
+        33,
+        0,
+        5.518,
+        33,
+        310,
+        312
+      ],
+      [
+        5,
+        "/usr/bin/python3 -B tests/hia_mcp_catalog_tests.py -v",
+        11,
+        11,
+        0,
+        0.672,
+        11,
+        326,
+        328
+      ],
+      [
+        6,
+        "/usr/bin/python3 tests/file_capabilities.py",
+        9,
+        9,
+        0,
+        0.74,
+        0,
+        4910,
+        4912
+      ],
+      [
+        7,
+        "/usr/bin/python3 -B tests/rea_compatibility_ledger_tests.py -v",
+        29,
+        29,
+        0,
+        0.159,
+        29,
+        4953,
+        4955
+      ],
+      [
+        8,
+        "/usr/bin/python3 -B -m unittest discover -s tests -p 'rea_*tests.py' -v",
+        362,
+        362,
+        0,
+        8.876,
+        362,
+        5329,
+        5331
+      ],
+      [
+        9,
+        "/usr/bin/python3 -B tests/runtime_registry_page_tests.py",
+        29,
+        29,
+        0,
+        36.313,
+        29,
+        5386,
+        5388
+      ],
+      [
+        10,
+        "/usr/bin/python3 -B tests/test_native_canary_resume.py",
+        10,
+        10,
+        0,
+        1.593,
+        0,
+        5391,
+        5393
+      ],
+      [
+        11,
+        "/usr/bin/python3 -B tests/chatgpt_v11_layered_read_tests.py",
+        24,
+        24,
+        0,
+        0.246,
+        24,
+        5420,
+        5422
+      ],
+      [
+        12,
+        "/usr/bin/python3 -B tests/chatgpt_v11_process_start_concurrency_tests.py",
+        15,
+        15,
+        0,
+        0.159,
+        15,
+        5440,
+        5442
+      ],
+      [
+        13,
+        "/usr/bin/python3 -B tests/chatgpt_v11_v4_session_binding_tests.py",
+        14,
+        14,
+        0,
+        1.754,
+        14,
+        5459,
+        5461
+      ],
+      [
+        14,
+        "/usr/bin/python3 -B tests/runtime_workflow_owner_tests.py",
+        15,
+        15,
+        0,
+        0.1,
+        15,
+        5479,
+        5481
+      ],
+      [
+        15,
+        "/usr/bin/python3 -B tests/chatgpt_v10_single_v4_effect_tests.py",
+        8,
+        8,
+        0,
+        0.037,
+        8,
+        5492,
+        5494
+      ],
+      [
+        16,
+        "/usr/bin/python3 -B tests/chatgpt_v10_stream_custody_tests.py",
+        18,
+        18,
+        0,
+        0.054,
+        18,
+        5515,
+        5517
+      ],
+      [
+        17,
+        "/usr/bin/python3 -B tests/test_computer_http.py",
+        19,
+        19,
+        0,
+        1.007,
+        0,
+        5520,
+        5522
+      ],
+      [
+        18,
+        "/usr/bin/python3 -B tests/full_operator_facade_tests.py",
+        31,
+        31,
+        0,
+        10.242,
+        31,
+        5556,
+        5558
+      ],
+      [
+        19,
+        "/usr/bin/python3 -B tests/full_operator_cancel_tests.py",
+        29,
+        29,
+        0,
+        18.185,
+        0,
+        5561,
+        5563
+      ],
+      [
+        20,
+        "/usr/bin/python3 -B tests/chatgpt_request_identity_tests.py",
+        21,
+        21,
+        0,
+        3.193,
+        0,
+        5566,
+        5568
+      ],
+      [
+        21,
+        "/usr/bin/python3 -B tests/full_operator_session_recovery_tests.py",
+        17,
+        17,
+        0,
+        8.714,
+        17,
+        5588,
+        5590
+      ],
+      [
+        22,
+        "/usr/bin/python3 -B tests/rea_browser_capture_tests.py",
+        22,
+        22,
+        0,
+        0.277,
+        0,
+        5593,
+        5595
+      ],
+      [
+        23,
+        "/usr/bin/python3 -B deploy/maintenance_20261017/native_rollout_tests.py",
+        15,
+        15,
+        0,
+        0.167,
+        0,
+        5598,
+        5600
+      ],
+      [
+        24,
+        "/usr/bin/python3 -B deploy/maintenance_20261017/recover_control_channel_tests.py",
+        33,
+        33,
+        0,
+        0.082,
+        0,
+        5603,
+        5605
+      ],
+      [
+        25,
+        "/usr/bin/python3 -B -m unittest discover -s tools/x230/20261028 -p '*_tests.py' -v",
+        57,
+        57,
+        0,
+        4.261,
+        57,
+        5674,
+        5676
+      ],
+      [
+        26,
+        "/usr/bin/python3 -B -m unittest discover -s tools/x230/20261029 -p '*_tests.py' -v",
+        6,
+        6,
+        0,
+        0.012,
+        6,
+        5685,
+        5687
+      ],
+      [
+        27,
+        "/usr/bin/python3 -B -m unittest discover -s tools/x230/20261030 -p '*_tests.py' -v",
+        35,
+        35,
+        0,
+        0.982,
+        35,
+        5725,
+        5727
+      ],
+      [
+        28,
+        "/usr/bin/python3 -B tests/dc_readonly_inventory_collector_tests.py",
+        19,
+        19,
+        0,
+        1.388,
+        0,
+        5744,
+        5746
+      ],
+      [
+        29,
+        "/usr/bin/python3 -B tests/chatgpt_bridge_stdio_tests.py",
+        16,
+        16,
+        0,
+        9.469,
+        16,
+        5765,
+        5767
+      ],
+      [
+        30,
+        "/usr/bin/python3 -B tests/chatgpt_bridge_http_tests.py",
+        4,
+        4,
+        0,
+        2.188,
+        0,
+        5770,
+        5772
+      ],
+      [
+        31,
+        "/usr/bin/python3 -B tests/search_worker_tests.py",
+        17,
+        16,
+        1,
+        3.176,
+        0,
+        5775,
+        5777
+      ],
+      [
+        32,
+        "/usr/bin/python3 -B tests/tunnel_client_patch_tests.py",
+        5,
+        5,
+        0,
+        0.038,
+        0,
+        5780,
+        5782
+      ],
+      [
+        33,
+        "/usr/bin/python3 -B tests/tunnel_deployment_config_tests.py",
+        2,
+        2,
+        0,
+        0.005,
+        0,
+        5785,
+        5787
+      ],
+      [
+        34,
+        "/usr/bin/python3 -B tests/runtime_http_probe_tests.py",
+        5,
+        5,
+        0,
+        0.522,
+        0,
+        5790,
+        5792
+      ]
+    ],
+    "one_skip": {
+      "group": 31,
+      "command": "/usr/bin/python3 -B tests/search_worker_tests.py",
+      "observations": 17,
+      "passed": 16,
+      "skipped": 1,
+      "seconds": 3.176,
+      "progress": "...........s.....",
+      "progress_line": 5773,
+      "summary_line": 5775,
+      "result_line": 5777,
+      "identity": "NOT_PRINTED",
+      "reason": "NOT_PRINTED"
+    },
+    "hia_catalog": {
+      "group": 5,
+      "observations": 11,
+      "passed": 11,
+      "seconds": 0.672,
+      "complete_ids_location": "group 5 of the sealed Python inventory"
+    },
+    "interpretation": "948 observations = 947 passes + 1 explicit skip. 738 rows expose a printed identifier; 210 have only progress characters. No claim of 948 globally unique tests.",
+    "ordered_group_columns": [
+      "group",
+      "command",
+      "observations",
+      "passed",
+      "skipped",
+      "seconds",
+      "named_rows",
+      "summary_line",
+      "result_line"
+    ]
+  },
+  "build_and_lint_gates": {
+    "gates": [
+      {
+        "command": "cargo fmt --all -- --check",
+        "step_start": 329,
+        "outputs": []
+      },
+      {
+        "command": "cargo check --locked --all-targets --all-features",
+        "step_start": 336,
+        "outputs": [
+          {
+            "line": 981,
+            "text": "    Finished `dev` profile [optimized + debuginfo] target(s) in 3m 10s"
+          }
+        ]
+      },
+      {
+        "command": "cargo check --locked --all-targets --no-default-features",
+        "step_start": 982,
+        "outputs": [
+          {
+            "line": 1032,
+            "text": "    Finished `dev` profile [optimized + debuginfo] target(s) in 1m 31s"
+          }
+        ]
+      },
+      {
+        "command": "cargo clippy --locked --all-targets --all-features -- -D warnings",
+        "step_start": 1033,
+        "outputs": [
+          {
+            "line": 1041,
+            "text": "    Finished `dev` profile [optimized + debuginfo] target(s) in 1m 32s"
+          }
+        ]
+      },
+      {
+        "command": "cargo clippy --locked --all-targets --no-default-features -- -D warnings",
+        "step_start": 1042,
+        "outputs": [
+          {
+            "line": 1050,
+            "text": "    Finished `dev` profile [optimized + debuginfo] target(s) in 1m 27s"
+          }
+        ]
+      },
+      {
+        "command": "cargo build --locked --all-features --release --bins --examples",
+        "step_start": 8596,
+        "outputs": [
+          {
+            "line": 8920,
+            "text": "    Finished `release` profile [optimized] target(s) in 11m 05s"
+          }
+        ]
+      }
+    ],
+    "interpretation": "Original commands and completed build outputs are present. fmt emits no error/output and execution proceeds to both check and Clippy modes, both nextest groups, and release. Terminal SUCCESS is Root's metadata observation. No separate step API was requested by this reviewer.",
+    "release_profile": "optimized",
+    "release_build_elapsed": "11m 05s",
+    "release_image_sha256": "86b8e0c4de9e132b6a1fb9e03b85ab344761de0d5237549f75e2d7e520d6bab1",
+    "release_image_hash_source": "Actual JS cancellation and backpressure JSON log records, not a separately downloaded binary"
+  },
+  "release_harnesses": {
+    "javascript_cancellation": {
+      "evidence_lines": [
+        8940,
+        8941,
+        8942,
+        8943,
+        8944,
+        8945
+      ],
+      "actual_phases": [
+        "runtime_copy_verified",
+        "baseline_mcp_worker_succeeded",
+        "owned_worker_sigstop_confirmed",
+        "cancellation_observed",
+        "same_owner_recovery_succeeded"
+      ],
+      "cancellation_passed": true,
+      "elapsed_seconds": 0.021434373,
+      "qualification_record_sha256": "76dc2fd9764cc5e66d4073960375c80cd01370d67fd0d6aac4a4150b4050218d",
+      "qualified_in_this_harness": true,
+      "cleanup": {
+        "worker_present_before_harness_cleanup": false,
+        "manual_worker_sigkill_sent": false,
+        "worker_proc_absent_before_parent_close": true,
+        "parent_alive_before_close": true,
+        "owner_children_before_close": [],
+        "parent": {
+          "shutdown": "stdin_eof",
+          "exit_code": 0,
+          "owner_reaped": true,
+          "reader_threads_joined": true,
+          "reader_errors": []
+        },
+        "observed_worker_absent_at_end": true
+      },
+      "boundary": "This is the release JavaScript worker cancellation/same-owner-recovery smoke scope. The complete qualification artifact body was not fetched/read, and this is not compiler-owned/full-f0 qualification."
+    },
+    "mcp_diagnostic_backpressure": {
+      "evidence_line": 9129,
+      "report_bytes": 5614,
+      "report_sha256": "a5840d1d4029031e3467d20e02b26ee85edd138be4fad677f7f261cd2d631b70",
+      "status": "PASS",
+      "source_commit": "f08b445998eb23c53b8ae6155ff2ab9d399dd772",
+      "image_sha256": "86b8e0c4de9e132b6a1fb9e03b85ab344761de0d5237549f75e2d7e520d6bab1",
+      "all_replies_before_stderr_release": true,
+      "case_summary": [
+        {
+          "trace_enabled": false,
+          "before_release_elapsed_ns": 79761954,
+          "after_release_elapsed_ns": 158836,
+          "actual_audit_trace_seen": false,
+          "dispatch_refused": true,
+          "returncode": 0,
+          "error": null
+        },
+        {
+          "trace_enabled": true,
+          "before_release_elapsed_ns": 79250930,
+          "after_release_elapsed_ns": 133308,
+          "actual_audit_trace_seen": true,
+          "dispatch_refused": true,
+          "returncode": 0,
+          "error": null
+        }
+      ],
+      "boundary": "These are the two trace-off/trace-on diagnostic-backpressure cases reported in the log. The complete 5614-byte report was not read. They do not establish the new compiler-owned Agent/MCP or Native route."
+    },
+    "rea_preview": {
+      "commands_start_line": 8976,
+      "commands_end_line": 9079,
+      "retained_contract": {
+        "record_format": "hepta.rea.preview.v1",
+        "wasm_preview": true,
+        "zip_apk_structural_preview": true,
+        "rea_evidence_compatible": false,
+        "coverage_status": "partial"
+      },
+      "evidence_lines": [
+        8982,
+        8985,
+        8986,
+        9046,
+        9047,
+        9059,
+        9060
+      ],
+      "boundaries": [
+        "The original release step asserts partial preview and incompatible REA evidence; these limits remain unchanged.",
+        "The ZIP/APK signing-block example checks structural framing only, not cryptographic verification.",
+        "Original step commands include sandbox and invalid-input controls, and the run proceeds through uploads. Individual preview/sandbox JSON files were not downloaded/read.",
+        "No whole-REA equivalence, arbitrary native execution or whole-product qualification is inferred."
+      ]
+    }
+  },
+  "upload_metadata_only": [
+    {
+      "name": "rea-js-cancellation-runtime-head-ci-f08b445998eb23c53b8ae6155ff2ab9d399dd772-1",
+      "artifact_id": 16821431835,
+      "bytes": 12323,
+      "zip_sha256": "e7616485af754ad021c2770974ba5180df0c38329f1ae2c4c26c21a7d7fb2145",
+      "sha_line": 8971,
+      "finalized_line": 8973,
+      "upload_line": 8974,
+      "source": "Exact original upload-action log only",
+      "downloaded_by_this_review": false,
+      "archive_bytes_independently_verified": false,
+      "contents_read": false
+    },
+    {
+      "name": "rea-zip-preview-f08b445998eb23c53b8ae6155ff2ab9d399dd772-1",
+      "artifact_id": 16821072242,
+      "bytes": 5373,
+      "zip_sha256": "c15851e6ef83f83e3d597ff35420c37c7bca95eea3a844990f85628938d7f2d1",
+      "sha_line": 9104,
+      "finalized_line": 9106,
+      "upload_line": 9107,
+      "source": "Exact original upload-action log only",
+      "downloaded_by_this_review": false,
+      "archive_bytes_independently_verified": false,
+      "contents_read": false
+    },
+    {
+      "name": "mcp-diagnostic-backpressure-runtime-head-ci-f08b445998eb23c53b8ae6155ff2ab9d399dd772-1",
+      "artifact_id": 16821301978,
+      "bytes": 5383,
+      "zip_sha256": "7fedf830faf41f996f4e5c0fbeb46f42cef59f55f9ee9c29bf80651c2cf11d2d",
+      "sha_line": 9152,
+      "finalized_line": 9154,
+      "upload_line": 9155,
+      "source": "Exact original upload-action log only",
+      "downloaded_by_this_review": false,
+      "archive_bytes_independently_verified": false,
+      "contents_read": false
+    }
+  ],
+  "conclusion": {
+    "confirmed": "The sealed CI74 log supports the exact f08 Rust CI success with both feature-mode nextest groups and their reported skips, Python denominators above, completed lint/check/release, and the recorded limited release smoke scopes.",
+    "not_confirmed": [
+      "No new compiler-owned full-f0/3MiB Native/2-second qualification.",
+      "No new paired HIA MCP integration qualification.",
+      "No global Python unique-test count or identity/reason for unprinted skips.",
+      "No independent contents/bytes verification of the three uploaded artifacts.",
+      "No transfer to newer Runtime main, another Hepta source tree, or a different head."
+    ],
+    "original_qualification_run_separate": "The compiler-owned qualification run is a separate workflow/result; CI74 success does not change its earlier failure or capture-reader UNKNOWN records.",
+    "changed_source_files": 0,
+    "new_product_execution": 0,
+    "new_tests": 0,
+    "actions_original_log_requests": 0,
+    "actions_metadata_requests": 0,
+    "artifact_downloads": 0,
+    "ref_writes": 0
+  }
+}
