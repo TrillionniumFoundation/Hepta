@@ -18,7 +18,7 @@ from types import CodeType
 
 from hepta import hia_agent_contract as contract
 from tests import hia_native_resource_bindings as original
-from tools import hia_native_final_component_package as package
+from tools import hia_build_profile_current_package as package
 
 ROOT = Path(__file__).resolve().parents[1]
 SELF = 'tests/hia_native_final_resource_binding_scope.py'

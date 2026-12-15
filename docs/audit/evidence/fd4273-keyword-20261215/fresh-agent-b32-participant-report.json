@@ -1,0 +1,336 @@
+{
+  "status": "completed",
+  "created_at_utc": "2026-12-15T06:20:56.888861+00:00",
+  "public_cli": "/tmp/hia-fresh-agent-b32f8a1-fd4273/hia",
+  "cli_command_count": 15,
+  "cli_command_budget": 20,
+  "commands": [
+    {
+      "invocation_index": 1,
+      "argv": [
+        "/tmp/hia-fresh-agent-b32f8a1-fd4273/hia",
+        "--help"
+      ],
+      "exit_code": 0
+    },
+    {
+      "invocation_index": 2,
+      "argv": [
+        "/tmp/hia-fresh-agent-b32f8a1-fd4273/hia",
+        "capabilities"
+      ],
+      "exit_code": 0
+    },
+    {
+      "invocation_index": 3,
+      "argv": [
+        "/tmp/hia-fresh-agent-b32f8a1-fd4273/hia",
+        "catalog",
+        "--help"
+      ],
+      "exit_code": 0
+    },
+    {
+      "invocation_index": 4,
+      "argv": [
+        "/tmp/hia-fresh-agent-b32f8a1-fd4273/hia",
+        "catalog",
+        "--schema",
+        "hepta.hia.program.v8"
+      ],
+      "exit_code": 0
+    },
+    {
+      "invocation_index": 5,
+      "argv": [
+        "/tmp/hia-fresh-agent-b32f8a1-fd4273/hia",
+        "build",
+        "--help"
+      ],
+      "exit_code": 0
+    },
+    {
+      "invocation_index": 6,
+      "argv": [
+        "/tmp/hia-fresh-agent-b32f8a1-fd4273/hia",
+        "verify",
+        "--help"
+      ],
+      "exit_code": 0
+    },
+    {
+      "invocation_index": 7,
+      "argv": [
+        "/tmp/hia-fresh-agent-b32f8a1-fd4273/hia",
+        "import-assembly",
+        "--help"
+      ],
+      "exit_code": 0
+    },
+    {
+      "invocation_index": 8,
+      "argv": [
+        "/tmp/hia-fresh-agent-b32f8a1-fd4273/hia",
+        "check-assembly",
+        "--help"
+      ],
+      "exit_code": 0
+    },
+    {
+      "invocation_index": 9,
+      "argv": [
+        "/tmp/hia-fresh-agent-b32f8a1-fd4273/hia",
+        "verify",
+        "/tmp/hia-fresh-agent-b32f8a1-fd4273/participant/mix_attempt1.core.json"
+      ],
+      "exit_code": 2
+    },
+    {
+      "invocation_index": 10,
+      "argv": [
+        "/tmp/hia-fresh-agent-b32f8a1-fd4273/hia",
+        "verify",
+        "/tmp/hia-fresh-agent-b32f8a1-fd4273/participant/mix_attempt2.core.json"
+      ],
+      "exit_code": 2
+    },
+    {
+      "invocation_index": 11,
+      "argv": [
+        "/tmp/hia-fresh-agent-b32f8a1-fd4273/hia",
+        "verify",
+        "/tmp/hia-fresh-agent-b32f8a1-fd4273/participant/mix.core.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "invocation_index": 12,
+      "command": "/tmp/hia-fresh-agent-b32f8a1-fd4273/hia build /tmp/hia-fresh-agent-b32f8a1-fd4273/participant/mix.core.json --output /tmp/hia-fresh-agent-b32f8a1-fd4273/participant/mix-linux-x86_64.o --backend native --target x86_64-unknown-linux-gnu --kind object",
+      "exit_code": 0
+    },
+    {
+      "invocation_index": 13,
+      "command": "/tmp/hia-fresh-agent-b32f8a1-fd4273/hia build /tmp/hia-fresh-agent-b32f8a1-fd4273/participant/mix.core.json --output /tmp/hia-fresh-agent-b32f8a1-fd4273/participant/mix-linux-aarch64.o --backend aarch64-direct --target aarch64-unknown-linux-gnu --kind object",
+      "exit_code": 0
+    },
+    {
+      "invocation_index": 14,
+      "command": "/tmp/hia-fresh-agent-b32f8a1-fd4273/hia build /tmp/hia-fresh-agent-b32f8a1-fd4273/participant/mix.core.json --output /tmp/hia-fresh-agent-b32f8a1-fd4273/participant/mix-macos-arm64.o --backend macos-arm64-scalar-object-hosted --target arm64-apple-macos13 --kind object",
+      "exit_code": 0
+    },
+    {
+      "invocation_index": 15,
+      "command": "/tmp/hia-fresh-agent-b32f8a1-fd4273/hia build /tmp/hia-fresh-agent-b32f8a1-fd4273/participant/mix.core.json --output /tmp/hia-fresh-agent-b32f8a1-fd4273/participant/mix-android-arm64.o --backend android-arm64-scalar-object-hosted --target aarch64-linux-android --kind object",
+      "exit_code": 0
+    }
+  ],
+  "public_docs_read": [
+    {
+      "path": "/tmp/hia-fresh-agent-b32f8a1-fd4273/frozen/docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "discovery": "capabilities -> build.profiles.selfhost.support_contract",
+      "read_scope": "Initial display was truncated by output limits. Subsequently inspected top-level keys and selected public contract sections: function_shape_application, program_shape_application, native_assembly_source_build, native_scalar_helper_module_text_frontend, and syntax.",
+      "source_identity_paths_followed": false
+    }
+  ],
+  "public_examples_read": [],
+  "public_cli_contracts_used": [
+    "--help",
+    "capabilities",
+    "catalog --schema hepta.hia.program.v8",
+    "build --help",
+    "verify --help",
+    "public verify diagnostics"
+  ],
+  "authored_source": {
+    "path": "/tmp/hia-fresh-agent-b32f8a1-fd4273/participant/mix.core.json",
+    "schema": "hepta.hia.program.v8",
+    "module": "portable_mix",
+    "source_file_sha256": "bcb59864c81fa85eb513b8259ba8d3bbe7328a69f1bcb4228a6ab52426f8c31e",
+    "public_program_sha256": "0da330ce20148834c6c7c9c47dd89112df911727f0b607e70d2a98ebf3ddc000",
+    "export": "mix",
+    "parameter": {
+      "name": "x",
+      "type": "u32"
+    },
+    "result": {
+      "name": "y",
+      "type": "u32"
+    },
+    "formula": "y = (29*x + 0x9e3779b9) modulo 2^32",
+    "bias_decimal": 2654435769,
+    "construction": "Two u32 const operations, one int.mul.wrap, one int.add.wrap, and ret y; one function, one block, no effects.",
+    "same_source_path_and_bytes_used_for_all_builds": true,
+    "mutated_after_successful_verification": false
+  },
+  "encountered_errors": [
+    {
+      "command_index": 9,
+      "source": "/tmp/hia-fresh-agent-b32f8a1-fd4273/participant/mix_attempt1.core.json",
+      "exit_code": 2,
+      "diagnostic": {
+        "code": "E_DRIVER",
+        "message": "E_HIA_FORMAT: block: expected exactly id, ops, params, term",
+        "phase": "driver"
+      },
+      "resolution": "Authored a new attempt using id, ops, and term as block fields; retained the original failed source."
+    },
+    {
+      "command_index": 10,
+      "source": "/tmp/hia-fresh-agent-b32f8a1-fd4273/participant/mix_attempt2.core.json",
+      "exit_code": 2,
+      "diagnostic": {
+        "code": "E_DRIVER",
+        "message": "E_HIA_FORMAT: instruction: expected exactly args, attrs, op, out",
+        "phase": "driver"
+      },
+      "resolution": "Authored the final source using out as the instruction result field; retained the second failed source."
+    }
+  ],
+  "checker_result": {
+    "command_index": 11,
+    "command": [
+      "/tmp/hia-fresh-agent-b32f8a1-fd4273/hia",
+      "verify",
+      "/tmp/hia-fresh-agent-b32f8a1-fd4273/participant/mix.core.json"
+    ],
+    "exit_code": 0,
+    "ok": true,
+    "status": "standalone_core_checked",
+    "schema": "hepta.hia.program-verification.v1",
+    "profile": "closed-ssa-parameter-loan-returns-64-v8",
+    "functions_checked": 1,
+    "blocks_checked": 1,
+    "native_executed": false,
+    "public_scalar_entrypoints": [
+      "mix"
+    ],
+    "typed_closed_ssa_checked": true,
+    "primitive_core_rechecked": true,
+    "backend_refinement_proved": false,
+    "whole_language_soundness_proved": false,
+    "input_sha256": "0da330ce20148834c6c7c9c47dd89112df911727f0b607e70d2a98ebf3ddc000",
+    "program_sha256": "0da330ce20148834c6c7c9c47dd89112df911727f0b607e70d2a98ebf3ddc000",
+    "note": "Selected fields from the public verifier response; the wrapper retains the original complete CLI output."
+  },
+  "outputs": [
+    {
+      "target": "x86_64-unknown-linux-gnu",
+      "backend": "native",
+      "profile": "hepta.hia.program.direct-linux-x86_64.v1",
+      "path": "/tmp/hia-fresh-agent-b32f8a1-fd4273/participant/mix-linux-x86_64.o",
+      "kind": "object",
+      "format": "ELF64",
+      "bytes": 1024,
+      "sha256": "4e303d176dcdc86ff3e6ebc0406d9745f80cd74396a5c7ddcadea0149c72bf61",
+      "matches_public_receipt": true,
+      "cli_exit_code": 0,
+      "public_status": "native_emitted_not_executed",
+      "public_ok": true,
+      "public_input_sha256": "0da330ce20148834c6c7c9c47dd89112df911727f0b607e70d2a98ebf3ddc000",
+      "public_core_sha256": "0da330ce20148834c6c7c9c47dd89112df911727f0b607e70d2a98ebf3ddc000",
+      "exports": [
+        "mix"
+      ],
+      "binary_inventory": {
+        "defined": [
+          "mix"
+        ],
+        "undefined": [
+          "abort"
+        ]
+      }
+    },
+    {
+      "target": "aarch64-unknown-linux-gnu",
+      "backend": "aarch64-direct",
+      "profile": "hepta.hia.program.direct-linux-aarch64-main-reference.v1",
+      "path": "/tmp/hia-fresh-agent-b32f8a1-fd4273/participant/mix-linux-aarch64.o",
+      "kind": "object",
+      "format": "ELF64",
+      "bytes": 1088,
+      "sha256": "bdffe5341b28791969d19c5ef11dfcc707a84d0b3e51c366642f5b4221799cf1",
+      "matches_public_receipt": true,
+      "cli_exit_code": 0,
+      "public_status": "native_emitted_not_executed",
+      "public_ok": true,
+      "public_input_sha256": "0da330ce20148834c6c7c9c47dd89112df911727f0b607e70d2a98ebf3ddc000",
+      "public_core_sha256": "0da330ce20148834c6c7c9c47dd89112df911727f0b607e70d2a98ebf3ddc000",
+      "exports": [
+        "mix"
+      ],
+      "binary_inventory": {
+        "defined": [
+          "mix"
+        ],
+        "undefined": [
+          "abort"
+        ]
+      }
+    },
+    {
+      "target": "arm64-apple-macos13",
+      "backend": "macos-arm64-scalar-object-hosted",
+      "profile": "hepta.hia.program.macos-arm64-scalar-object-hosted.v1",
+      "path": "/tmp/hia-fresh-agent-b32f8a1-fd4273/participant/mix-macos-arm64.o",
+      "kind": "object",
+      "format": "MACHO64",
+      "bytes": 518,
+      "sha256": "a77b235eb7373a8374ba0b37ddeb17d0173b3f93262925de9e11f50602d0df5e",
+      "matches_public_receipt": true,
+      "cli_exit_code": 0,
+      "public_status": "hosted_direct_macos_arm64_scalar_object_published",
+      "public_ok": true,
+      "public_input_sha256": "0da330ce20148834c6c7c9c47dd89112df911727f0b607e70d2a98ebf3ddc000",
+      "public_core_sha256": "0da330ce20148834c6c7c9c47dd89112df911727f0b607e70d2a98ebf3ddc000",
+      "exports": [
+        "mix"
+      ],
+      "binary_inventory": null
+    },
+    {
+      "target": "aarch64-linux-android",
+      "backend": "android-arm64-scalar-object-hosted",
+      "profile": "hepta.hia.program.android-arm64-scalar-object-hosted.v1",
+      "path": "/tmp/hia-fresh-agent-b32f8a1-fd4273/participant/mix-android-arm64.o",
+      "kind": "object",
+      "format": "ELF64",
+      "bytes": 856,
+      "sha256": "9b057bcf5cc33eea71cf7fc247b63db81357c5b09c4ec12db0c9e30abcca38f6",
+      "matches_public_receipt": true,
+      "cli_exit_code": 0,
+      "public_status": "hosted_direct_android_arm64_scalar_object_published",
+      "public_ok": true,
+      "public_input_sha256": "0da330ce20148834c6c7c9c47dd89112df911727f0b607e70d2a98ebf3ddc000",
+      "public_core_sha256": "0da330ce20148834c6c7c9c47dd89112df911727f0b607e70d2a98ebf3ddc000",
+      "exports": [
+        "mix"
+      ],
+      "binary_inventory": null
+    }
+  ],
+  "build_command_results_path": "/tmp/hia-fresh-agent-b32f8a1-fd4273/participant/build_command_results.json",
+  "verification_scope": "Read-back byte sizes and SHA-256 hashes of the emitted object files match their public build receipts. No target object was loaded or executed.",
+  "discovery_observations": [
+    "The capability response supplied explicit backend/target/kind selectors for every requested object target.",
+    "The catalog supplied u32 and const/int.mul.wrap/int.add.wrap contracts.",
+    "The help/catalog used did not expose a complete standalone Core JSON authoring example; required block and instruction field names were discovered through two public format diagnostics.",
+    "The explicitly named selfhost support contract was large and mostly about other profiles; its source-identity inventory was not treated as permission to inspect files."
+  ],
+  "boundary_observations": {
+    "implementation_tests_audits_or_methodology_files_opened": false,
+    "other_agents_work_or_prior_chat_context_accessed": false,
+    "additional_agents_spawned": false,
+    "frozen_wrapper_control_or_records_modified": false,
+    "hia_modules_imported_or_internals_invoked": false,
+    "external_compiler_output_used": false,
+    "target_objects_executed": false
+  },
+  "limitations": [
+    "The successful public checker result is an admission/type/structure result; it is not a formal safety or whole-language soundness proof.",
+    "The source expresses the requested modular formula through the documented wrapping operations; no exhaustive input test or independent machine-code equivalence proof was performed.",
+    "Object generation establishes neither native/device execution nor performance, linking, loading, macOS application delivery, Android Bionic/JNI/application delivery, or universal cross-platform coverage.",
+    "macOS and Android results use the advertised hosted scalar object subset, not a self-hosted compiler or full-language backend.",
+    "The Linux object receipts list an undefined abort symbol; runtime linking and execution remain untested.",
+    "All four builds report the same public input/core digest; the raw source-file hash is recorded separately because CLI digest fields identify normalized Core content."
+  ]
+}

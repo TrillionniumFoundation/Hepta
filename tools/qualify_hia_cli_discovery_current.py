@@ -16,7 +16,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 if __package__ in (None, ''):
     sys.path.insert(0, str(ROOT))
-from tools.hia_cli_discovery_source_history import SourceHistory, QUALIFIER, CALLER_QUALIFIER, selected_ast
+from tools.hia_cli_discovery_source_history import QUALIFIER, CALLER_QUALIFIER, selected_ast
+from tools.hia_cli_build_profiles_history import BuildProfilesSourceHistory as SourceHistory
 
 SELF = 'tools/qualify_hia_cli_discovery_current.py'
 CALLER_ENTRY = 'tools/qualify_hia_cli_discovery_current_callers.py'

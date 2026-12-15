@@ -1,0 +1,83 @@
+{
+  "schema": "hepta.audit.resource-closure-source-repair.v1",
+  "base_commit": "b32f8a1f90cee77c64b9caca076d99540c957d69",
+  "commands": [
+    {
+      "command": [
+        "/workspace/scratch/fd4273b2e961/backend-evidence/python/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12",
+        "-B",
+        "tests/test_hia_selfhost_language_coverage.py",
+        "--generate-inventory"
+      ],
+      "returncode": 0,
+      "wall_seconds": 3.066990074,
+      "log": "01.log",
+      "log_sha256": "41f3e861bcc882fe62d5aabeb36d81ba90b099cde80de6ed8c4be3429ebcb54f"
+    },
+    {
+      "command": [
+        "/workspace/scratch/fd4273b2e961/backend-evidence/python/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12",
+        "-B",
+        "tools/generate_hia_selfhost_contract.py"
+      ],
+      "returncode": 0,
+      "wall_seconds": 0.301100037,
+      "log": "02.log",
+      "log_sha256": "31341b8d740e819bcbec6545c026906a72f346f01b83002bb68719fca7edb280"
+    },
+    {
+      "command": [
+        "/workspace/scratch/fd4273b2e961/backend-evidence/python/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12",
+        "-B",
+        "tools/generate_hia_selfhost_contract.py",
+        "--check"
+      ],
+      "returncode": 0,
+      "wall_seconds": 0.271253807,
+      "log": "03.log",
+      "log_sha256": "f12b547983013f9a3caa5261beba6f969d52eacb47aab65f85c70eafb44b7969"
+    },
+    {
+      "command": [
+        "/workspace/scratch/fd4273b2e961/backend-evidence/python/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12",
+        "-B",
+        "tests/test_hia_selfhost_language_coverage.py",
+        "--generate-inventory"
+      ],
+      "returncode": 0,
+      "wall_seconds": 2.766852101,
+      "log": "04.log",
+      "log_sha256": "41f3e861bcc882fe62d5aabeb36d81ba90b099cde80de6ed8c4be3429ebcb54f"
+    },
+    {
+      "command": [
+        "/workspace/scratch/fd4273b2e961/backend-evidence/python/cpython-3.12.14-linux-x86_64-gnu/bin/python3.12",
+        "-B",
+        "tools/run_hia_unittest_gate.py",
+        "tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests",
+        "tests.test_hia_selfhost_language_coverage.SelfhostLanguageSourceTests",
+        "tests.test_hia_selfhost_contract.SelfhostContractTests"
+      ],
+      "returncode": 0,
+      "wall_seconds": 21.792535716,
+      "log": "05.log",
+      "log_sha256": "4535bce7bf95493e9e08729b1a5e2b3c1b74ebd53371a1bb4f9eca7b2e78249d"
+    }
+  ],
+  "files": {
+    "tests/test_hia_agent_installed_resources.py": {
+      "bytes": 52433,
+      "sha256": "b123030fbc821814363b1f100597a6073d2de3eb95db7e5ba148594a20d25ae0"
+    },
+    "docs/HIA_SELFHOST_LANGUAGE_COVERAGE.json": {
+      "bytes": 179888,
+      "sha256": "cd857e9c0dd29010ca40f11af2ccf79ad3a76f4836831602764ffd347d6bd232"
+    },
+    "docs/HIA_SELFHOST_CORE_SUPPORT.json": {
+      "bytes": 228644,
+      "sha256": "4ccfeb7769d95d1911ddc6cd4b6f84e88dc066a547a484c39ad6366a1d667990"
+    }
+  },
+  "native_execution": false,
+  "all_succeeded": true
+}

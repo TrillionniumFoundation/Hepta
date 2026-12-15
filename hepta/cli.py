@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 from . import __version__
-from .hia_core_api import BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP
+from .hia_core_api import BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP, build_profiles
 HIA_AGENT_ACTIONS = ("capabilities", "catalog", "import-assembly", "render-assembly", "check-assembly", "verify", "inspect", "normalize", "build", "patch", "impact", "edit-query", "edit-apply", "edit-batch-query", "edit-batch-apply")
 
 HIA_BUILD_BACKENDS = ("auto", *BUILD_BACKENDS)
@@ -83,6 +83,8 @@ def agent_capabilities():
                   "hosted_arm_object_targets": list(BUILD_TARGETS[1:]),
                   "arm_objects_require_no_native_helpers": True,
                   "available_backends": list(HIA_BUILD_BACKENDS),
+                  "profiles": build_profiles(),
+                  "profiles_scope": "explicit Core API backend/target; auto and development AArch64 CLI selections are described separately",
                   "available_kinds": ["object", "shared"],
                   "auto_object": "selfhost native object from bounded raw Core input; no direct-emitter fallback",
                   "auto_shared": {"selection": "admitted scalar, SIMD or checked Safe Core",

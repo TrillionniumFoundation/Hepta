@@ -1,0 +1,2115 @@
+{
+  "activity": "Consolidation of retained verification evidence and independent static readback; no test rerun during summary generation.",
+  "baseline": {
+    "clean_at_summary": true,
+    "commit": "167e21a84ee86a46d62b0c9ec600eb25cfb42e14",
+    "git_tree": "7d5482be3f88d3e6d92f9a803940d1022ff9b937",
+    "isolated_checkout": "/workspace/scratch/fd4273b2e961/Hepta-verification",
+    "proof_results_apply_to": "The fixed baseline and the exact retained subjects, not automatically to subsequent working-tree changes.",
+    "recorded_clean_after_verification": true,
+    "repository": "https://github.com/TrillionniumFoundation/Hepta"
+  },
+  "client_timezone": "America/New_York",
+  "formal_inventory": {
+    "claims": {
+      "all_retained_lean_models_replayed": true,
+      "changed_model_rejected_by_kernel": true,
+      "isa_elf_abi_implementation_refinement_proved": false,
+      "python_checker_soundness_proved": false,
+      "reviewed_model_source_profile_matched": true,
+      "serialized_receipt_authorizes_execution": false,
+      "theorem_axiom_dependencies_checked": true,
+      "whole_language_soundness_proved": false
+    },
+    "kernel_positive_returncode": 0,
+    "mathematical_negative_controls": [
+      {
+        "generated_lean_sha256": "a8aa91b62b47f2ef64715c2a8a9c0fc5fda0c69f110d8d5c18ff20cdf402aa60",
+        "name": "capability_kind_changed",
+        "output_sha256": "ea52765c1377d3110bf0fc4d76fe0f98a972571efa15292d2ee63073393952b9",
+        "returncode": 1
+      }
+    ],
+    "model_file_count": 7,
+    "models": [
+      {
+        "declarations": 1,
+        "model_file": "formal/HiaSelectedCore.lean",
+        "scope": "Selected straight-line wrapping-u32 register-machine composition.",
+        "source_sha256": "6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d"
+      },
+      {
+        "declarations": 7,
+        "model_file": "formal/HiaRegisterSafety.lean",
+        "scope": "Defined reads, total finite well-formed register execution, logical register growth and dead-literal preservation.",
+        "source_sha256": "40f10041a8031f5f459d30229d42528b2f990d88c0035b5c6d31d76608f7b10a"
+      },
+      {
+        "declarations": 31,
+        "model_file": "formal/HiaCapabilityRenaming.lean",
+        "scope": "Closed finite capability graphs, injective renaming, ranked parent chains and finite traces.",
+        "source_sha256": "8b427bae5f716c3a39945df652f63a75351aab12ee5f32a6b848fbec3997f4dc"
+      },
+      {
+        "declarations": 22,
+        "model_file": "formal/HiaCapabilityLifecycle.lean",
+        "scope": "Structural preservation for allocation, borrowing, transfer and release.",
+        "source_sha256": "e530f7e7bfbfd759a7ac27c81290a5ad1d0b4b524417d185981d47b3fb610020"
+      },
+      {
+        "declarations": 32,
+        "model_file": "formal/HiaCapabilityBorrow.lean",
+        "scope": "Guarded borrow compatibility, suspended ancestor access and finite-trace exclusivity.",
+        "source_sha256": "9435379c47d31f9d6c5349d2ded92bab5a5c145e0eca66a0479df55445924ae3"
+      },
+      {
+        "declarations": 16,
+        "model_file": "formal/HiaInitializationPrefix.lean",
+        "scope": "Mathematical initialized-prefix and fill/read properties.",
+        "source_sha256": "167316fc09da9a871b2fbcb3667966fcc6f9288b7ac1ede2f0aac501c8636278"
+      },
+      {
+        "declarations": 5,
+        "model_file": "formal/HiaNduBudgetErasure.lean",
+        "scope": "Finite deterministic search trees with nonnegative costs and budget erasure; no learned-value accuracy theorem.",
+        "source_sha256": "6f3583caf3c3b952356485884d62d60fc99ca094c172feef153fcd60915d5107"
+      }
+    ],
+    "not_covered": [
+      "Production Python verifier or SMT encoder soundness.",
+      "A refinement theorem for the complete compiler, object/ELF parser, ABI, actual processor or loader.",
+      "Whole-language memory safety, application correctness or universal performance."
+    ],
+    "ok": true,
+    "report": {
+      "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/formal/report.json",
+      "bytes": 45994,
+      "path": "formal/report.json",
+      "sha256": "c503eb55b0f98517733202db719096d03e97e28515202fb7a62cc617dd6e3173"
+    },
+    "status": "kernel_checked_abstract_models",
+    "theorem_declarations_checked": 114
+  },
+  "generated_at_client_timezone": "2026-12-14T22:16:11.459301-05:00",
+  "generated_at_utc": "2026-12-15T03:16:11.459301+00:00",
+  "historical_performance_readback": {
+    "current_byte_checker_commit": "167e21a84ee86a46d62b0c9ec600eb25cfb42e14",
+    "current_hia_artifact_checks": 6,
+    "current_validation_summary": {
+      "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/historical-leaf-current-checker/SUMMARY.json",
+      "bytes": 8969,
+      "path": "historical-leaf-current-checker/SUMMARY.json",
+      "sha256": "419eca679367587cf6455724ba34e9db38008e1ca6f2cca76b049945869911c9"
+    },
+    "currentness_limit": "Six original HIA objects are byte-identical under the baseline emitter and original final images pass its independent checker. This is not a fresh benchmark of the whole current toolchain.",
+    "interpretation": "The two explicit HIA leaf profiles were approximately tied with GCC/Rust for one tiny affine-u8 indirect-call microbenchmark; their reported comparison intervals cross 1. The four non-leaf HIA variants remained roughly 1.86 to 2.01 times the comparator time.",
+    "limitations": [
+      "One small scalar ABI microbenchmark; not whole programs or a language-wide ranking.",
+      "The host CPU is pinned but not reserved; frequency and co-tenancy are uncontrolled.",
+      "HIA actual final ELF independently SMT-checked under its finite model; full-RAX sealed pre-timing observations cover 1024 high/low-bit cases. Timing driver separately checks all256 inputs. This is not a proof of full ISA or compiler correctness.",
+      "Leaf v1/v2 are explicit standalone producer profiles; no MCP/default producer selects them.",
+      "Build, search, model, proof and deployment costs are not included in ns-per-call.",
+      "GCC and Rust comparison uses the same C uint8 ABI; complete-RAX normalization is additionally proved/observed for HIA but is not required from the C/Rust narrow ABI."
+    ],
+    "measured_commit": "c9f3ca809e96df6832f797cce9139e970fd787dc",
+    "measured_finished_at_utc": "2026-12-11T18:31:26.154693+00:00",
+    "measured_started_at_utc": "2026-12-11T18:31:22.278706+00:00",
+    "new_native_execution_performed": false,
+    "new_timing_performed": false,
+    "original_arms": 8,
+    "original_comparison_statistics": [
+      {
+        "label": "hia_add_canonical",
+        "median_ns_per_call": 3.0147195,
+        "paired_median_ratio_to_cpp": 2.011323222510454,
+        "paired_median_ratio_to_rust": 2.010844586055958,
+        "paired_ratio_bootstrap_95_percent": [
+          2.0050399623883406,
+          2.0144520280668123
+        ],
+        "paired_ratio_to_rust_bootstrap_95_percent": [
+          2.007508355757262,
+          2.019406960329725
+        ],
+        "text_bytes": 261
+      },
+      {
+        "label": "hia_mul_canonical",
+        "median_ns_per_call": 2.8383445,
+        "paired_median_ratio_to_cpp": 1.8703959303463118,
+        "paired_median_ratio_to_rust": 1.8712908045886139,
+        "paired_ratio_bootstrap_95_percent": [
+          1.8650224233345283,
+          1.8772568727186443
+        ],
+        "paired_ratio_to_rust_bootstrap_95_percent": [
+          1.8639436997090155,
+          1.878999277855573
+        ],
+        "text_bytes": 247
+      },
+      {
+        "label": "hia_mul_explicit_v3",
+        "median_ns_per_call": 2.8330095,
+        "paired_median_ratio_to_cpp": 1.8621609526586904,
+        "paired_median_ratio_to_rust": 1.8664969522559631,
+        "paired_ratio_bootstrap_95_percent": [
+          1.8611309852749542,
+          1.8693619058974165
+        ],
+        "paired_ratio_to_rust_bootstrap_95_percent": [
+          1.8586831059895117,
+          1.871544043858776
+        ],
+        "text_bytes": 236
+      },
+      {
+        "label": "hia_mul_explicit_v4",
+        "median_ns_per_call": 2.8284055,
+        "paired_median_ratio_to_cpp": 1.8604672671692886,
+        "paired_median_ratio_to_rust": 1.8621456993806516,
+        "paired_ratio_bootstrap_95_percent": [
+          1.8570757241901108,
+          1.8651484317281217
+        ],
+        "paired_ratio_to_rust_bootstrap_95_percent": [
+          1.8566685549583823,
+          1.86830003301056
+        ],
+        "text_bytes": 205
+      },
+      {
+        "label": "hia_leaf_v1",
+        "median_ns_per_call": 1.519878,
+        "paired_median_ratio_to_cpp": 1.0002917628644101,
+        "paired_median_ratio_to_rust": 1.003101610848646,
+        "paired_ratio_bootstrap_95_percent": [
+          0.9977334632544187,
+          1.0026183883927084
+        ],
+        "paired_ratio_to_rust_bootstrap_95_percent": [
+          0.998641094143578,
+          1.0050054168993803
+        ],
+        "text_bytes": 47
+      },
+      {
+        "label": "hia_leaf_v2",
+        "median_ns_per_call": 1.5213605,
+        "paired_median_ratio_to_cpp": 0.9998051261714187,
+        "paired_median_ratio_to_rust": 1.0041026389440397,
+        "paired_ratio_bootstrap_95_percent": [
+          0.9975409538436296,
+          1.0039873165839106
+        ],
+        "paired_ratio_to_rust_bootstrap_95_percent": [
+          0.9949748916891787,
+          1.0056745504592504
+        ],
+        "text_bytes": 38
+      },
+      {
+        "label": "rust_o3_lto",
+        "median_ns_per_call": 1.519232,
+        "paired_median_ratio_to_cpp": 0.9983394546122076,
+        "paired_median_ratio_to_rust": 1.0,
+        "paired_ratio_bootstrap_95_percent": [
+          0.9955648187361432,
+          1.0021373498423878
+        ],
+        "paired_ratio_to_rust_bootstrap_95_percent": [
+          1.0,
+          1.0
+        ]
+      },
+      {
+        "label": "cpp_gcc_o3_lto",
+        "median_ns_per_call": 1.5221625,
+        "paired_median_ratio_to_cpp": 1.0,
+        "paired_median_ratio_to_rust": 1.0016633073851995,
+        "paired_ratio_bootstrap_95_percent": [
+          1.0,
+          1.0
+        ],
+        "paired_ratio_to_rust_bootstrap_95_percent": [
+          0.9978672086788064,
+          1.0044549397290747
+        ]
+      }
+    ],
+    "original_measurement_explanation": {
+      "absolute_path": "/workspace/scratch/fd4273b2e961/Hepta-verification/docs/evidence/hia-audit-20261211/leaf-affine/README.md",
+      "bytes": 5111,
+      "path": "docs/evidence/hia-audit-20261211/leaf-affine/README.md",
+      "sha256": "9e4e90910cf10d8340b816ff94573ef9783942d3d965cd7b01095209713e481d"
+    },
+    "original_measurement_record": {
+      "absolute_path": "/workspace/scratch/fd4273b2e961/Hepta-verification/docs/evidence/hia-audit-20261211/leaf-affine/OBSERVED.json",
+      "bytes": 48489,
+      "path": "docs/evidence/hia-audit-20261211/leaf-affine/OBSERVED.json",
+      "sha256": "92f9cbbb4ee1b68999d75fa43e361130636cfd9fea27b314c06c217ee3b3e220"
+    },
+    "original_measurement_rows": {
+      "absolute_path": "/workspace/scratch/fd4273b2e961/Hepta-verification/docs/evidence/hia-audit-20261211/leaf-affine/measurements.csv",
+      "bytes": 6038,
+      "path": "docs/evidence/hia-audit-20261211/leaf-affine/measurements.csv",
+      "sha256": "39500efdeeb4df1d8981d1ab036b6ba1967a185682020a0f67b90999fc619b78"
+    },
+    "original_raw_measurement_rows": 248,
+    "original_rounds": 31,
+    "original_timing_protocol": {
+      "calls_per_variant_round": 2000000,
+      "clock": "CLOCK_MONOTONIC_RAW",
+      "cpu": 31,
+      "driver": "same unresolved function-pointer ABI call loop for all variants",
+      "order": "deterministically shuffled each round; seed764391",
+      "rounds": 31,
+      "warmup_calls_each_measurement": 200000
+    },
+    "rows": [
+      {
+        "core_sha256": "1b63daed3300b6811ef4045c0e0850eda7aaf683224adbfa0bd068517378d22f",
+        "current_emitter_reproduces_original_object": true,
+        "current_independent_checker_status": "smt_validated",
+        "current_validation_report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/historical-leaf-current-checker/hia_add_canonical.proof.json",
+          "bytes": 17003,
+          "path": "historical-leaf-current-checker/hia_add_canonical.proof.json",
+          "sha256": "23f824f25221d0bcfc46903564e5dab27cd3aed6a9d9649091ca4f45ace9998e"
+        },
+        "final_image_sha256": "2190f5a3d726518d4e6f93ce6afce0b4f472db85d1e596005142335e720665d9",
+        "measured_original_median_ns_per_call": 3.0147195,
+        "measured_original_paired_median_ratio_to_cpp": 2.011323222510454,
+        "measured_original_paired_median_ratio_to_rust": 2.010844586055958,
+        "object_sha256": "ed4e41cb651868c812ee1b1fb01e2cf7d8f14abd378b482b847902b5e713b6c5",
+        "obligation_results": [
+          "sat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "proof_profile": "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v1",
+        "variant": "hia_add_canonical"
+      },
+      {
+        "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+        "current_emitter_reproduces_original_object": true,
+        "current_independent_checker_status": "smt_validated",
+        "current_validation_report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/historical-leaf-current-checker/hia_mul_canonical.proof.json",
+          "bytes": 17004,
+          "path": "historical-leaf-current-checker/hia_mul_canonical.proof.json",
+          "sha256": "cfc3c32670180c76bf9e3f4bd547db3ab421efc6847756bc2da21978bab02d2e"
+        },
+        "final_image_sha256": "5de6547d2afef406dcd1b776054f0081888b482301ab19a36cf20836f0c3ce51",
+        "measured_original_median_ns_per_call": 2.8383445,
+        "measured_original_paired_median_ratio_to_cpp": 1.8703959303463118,
+        "measured_original_paired_median_ratio_to_rust": 1.8712908045886139,
+        "object_sha256": "f8be525298b0539b5201549e1ee11023a695cc5bb7fa47fceb848341144d2290",
+        "obligation_results": [
+          "sat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "proof_profile": "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v1",
+        "variant": "hia_mul_canonical"
+      },
+      {
+        "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+        "current_emitter_reproduces_original_object": true,
+        "current_independent_checker_status": "smt_validated",
+        "current_validation_report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/historical-leaf-current-checker/hia_mul_explicit_v3.proof.json",
+          "bytes": 17007,
+          "path": "historical-leaf-current-checker/hia_mul_explicit_v3.proof.json",
+          "sha256": "88cf71cfa72a223000ee4c84c647c8d4f3290f1fb2943d9e95ca1dbb0a3f9f89"
+        },
+        "final_image_sha256": "0d2fdeff5b9bbad04f57b0d1f42461c7ee247a7a2641fff5831fe5c3a2ec9ab6",
+        "measured_original_median_ns_per_call": 2.8330095,
+        "measured_original_paired_median_ratio_to_cpp": 1.8621609526586904,
+        "measured_original_paired_median_ratio_to_rust": 1.8664969522559631,
+        "object_sha256": "472bc6c45c56e5eccf2a997af75a16f277f8b5b50ccef243bdf80b72fd730971",
+        "obligation_results": [
+          "sat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "proof_profile": "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v1",
+        "variant": "hia_mul_explicit_v3"
+      },
+      {
+        "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+        "current_emitter_reproduces_original_object": true,
+        "current_independent_checker_status": "smt_validated",
+        "current_validation_report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/historical-leaf-current-checker/hia_mul_explicit_v4.proof.json",
+          "bytes": 17004,
+          "path": "historical-leaf-current-checker/hia_mul_explicit_v4.proof.json",
+          "sha256": "3d16c5ddf0ee22c50f886c4a06c1482444935ef74a8d98ecd99df82fd24dd52c"
+        },
+        "final_image_sha256": "51da06a1ddf14940f669b0182ec55c1e4bac095ee6ef06973a48cef23325f4d2",
+        "measured_original_median_ns_per_call": 2.8284055,
+        "measured_original_paired_median_ratio_to_cpp": 1.8604672671692886,
+        "measured_original_paired_median_ratio_to_rust": 1.8621456993806516,
+        "object_sha256": "a184aa20e5da1d6250f0bb35fb01508e468fc6d36e8dc07ea970fff42b98ae5e",
+        "obligation_results": [
+          "sat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "proof_profile": "hia.safe-core.unsigned-acyclic-single-borrow.supplied-elf.x86_64.v1",
+        "variant": "hia_mul_explicit_v4"
+      },
+      {
+        "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+        "current_emitter_reproduces_original_object": true,
+        "current_independent_checker_status": "smt_validated",
+        "current_validation_report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/historical-leaf-current-checker/hia_leaf_v1.proof.json",
+          "bytes": 16593,
+          "path": "historical-leaf-current-checker/hia_leaf_v1.proof.json",
+          "sha256": "affc130e8f939f783483b5a26cd5c840e12264133d34ac8cf406e1988619ff16"
+        },
+        "final_image_sha256": "acc4d05c2113ccd7532485787f88e42f3d92d02b875fb16505fd36a103aeeba9",
+        "measured_original_median_ns_per_call": 1.519878,
+        "measured_original_paired_median_ratio_to_cpp": 1.0002917628644101,
+        "measured_original_paired_median_ratio_to_rust": 1.003101610848646,
+        "object_sha256": "391076e3069b3283d5f0176abdaa49d80f3de3744791aee85826797aa1fc2f60",
+        "obligation_results": [
+          "sat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "proof_profile": "hia.safe-core.pure-u8-scalar-leaf.supplied-elf.x86_64.v1",
+        "variant": "hia_leaf_v1"
+      },
+      {
+        "core_sha256": "a4509f0bb5cd2e08421a6408cc91c721afe9f8478d6513e8cd051f15239c5e43",
+        "current_emitter_reproduces_original_object": true,
+        "current_independent_checker_status": "smt_validated",
+        "current_validation_report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/historical-leaf-current-checker/hia_leaf_v2.proof.json",
+          "bytes": 16706,
+          "path": "historical-leaf-current-checker/hia_leaf_v2.proof.json",
+          "sha256": "c89a0eb56b44bae9a8e678341aded464d705969ef13e926b5177e028e53815f8"
+        },
+        "final_image_sha256": "660ea9a7593cad74e41f3a85a68f9c1adf6e5d5c92f635046b8f784f2e3cdcc6",
+        "measured_original_median_ns_per_call": 1.5213605,
+        "measured_original_paired_median_ratio_to_cpp": 0.9998051261714187,
+        "measured_original_paired_median_ratio_to_rust": 1.0041026389440397,
+        "object_sha256": "f5fd8724b2bbeca8109973f6182c9675b0a1f18423c451f3583156844be4370e",
+        "obligation_results": [
+          "sat",
+          "unsat",
+          "unsat",
+          "unsat",
+          "unsat"
+        ],
+        "proof_profile": "hia.safe-core.pure-u8-scalar-leaf.immediate-alu.supplied-elf.x86_64.v1",
+        "variant": "hia_leaf_v2"
+      }
+    ],
+    "source_inventory_comparison": {
+      "changed": [
+        "hepta/cli.py",
+        "hepta/hia_agent_contract.py",
+        "hepta/hia_agent_journal_native.py",
+        "hepta/hia_agent_runner.py",
+        "hepta/hia_agent_service.py",
+        "hepta/hia_agent_worker.py",
+        "hepta/hia_cli_native.py",
+        "hepta/hia_compiler_producer.py",
+        "hepta/hia_core_admission_native.py",
+        "hepta/hia_core_admission_sources.py",
+        "hepta/hia_core_api.py",
+        "hepta/hia_core_module_graph_native.py",
+        "hepta/hia_json_canonical_native.py",
+        "hepta/hia_json_decode.py",
+        "hepta/hia_native_helpers.py",
+        "hepta/hia_proof_contract.py",
+        "hepta/hia_routes.py",
+        "hepta/hia_safe_core.py",
+        "hepta/hia_safe_core_leaf_elf.py",
+        "hepta/hia_safe_core_loaded.py",
+        "hepta/hia_safe_core_x64.py"
+      ],
+      "changed_count": 21,
+      "current_python_sources_not_in_original_inventory": [
+        "hepta/hia_agent_leaf_execution.py",
+        "hepta/hia_agent_leaf_service.py",
+        "hepta/hia_agent_selfhost_execution.py",
+        "hepta/hia_android_arm64_scalar.py",
+        "hepta/hia_arm64_encoding_native.py",
+        "hepta/hia_arm64_object_container_native.py",
+        "hepta/hia_arm64_object_format.py",
+        "hepta/hia_arm64_object_machine.py",
+        "hepta/hia_arm64_object_proof.py",
+        "hepta/hia_arm64_object_validation.py",
+        "hepta/hia_arm64_scalar.py",
+        "hepta/hia_arm64_scalar_core_json_native.py",
+        "hepta/hia_arm64_scalar_core_native.py",
+        "hepta/hia_arm64_scalar_lowering_native.py",
+        "hepta/hia_arm64_scalar_native.py",
+        "hepta/hia_arm64_scalar_native_lowering.py",
+        "hepta/hia_arm64_scalar_native_object.py",
+        "hepta/hia_arm64_scalar_packet_native.py",
+        "hepta/hia_borrowed_cfg_modules.py",
+        "hepta/hia_borrowed_cfg_native.py",
+        "hepta/hia_borrowed_module_native.py",
+        "hepta/hia_borrowed_modules.py",
+        "hepta/hia_borrowed_write_modules.py",
+        "hepta/hia_borrowed_write_native.py",
+        "hepta/hia_compiler_leaf_producer.py",
+        "hepta/hia_core_json_intake_native.py",
+        "hepta/hia_core_module_graph_image.py",
+        "hepta/hia_hosted_scalar_producer.py",
+        "hepta/hia_machine_aarch64_direct.py",
+        "hepta/hia_machine_aarch64_elf.py",
+        "hepta/hia_machine_aarch64_macho.py",
+        "hepta/hia_native_aarch64_byte_abi.py",
+        "hepta/hia_producer_scope_state.py",
+        "hepta/hia_program_aarch64_direct.py",
+        "hepta/hia_safe_core_selfhost_elf.py",
+        "hepta/hia_scalar_helper_module_frontend_native.py",
+        "hepta/hia_scalar_helper_modules.py",
+        "hepta/hia_scalar_helper_native_frontend.py",
+        "hepta/hia_scalar_helper_native_packet.py",
+        "hepta/hia_scalar_leaf_native.py",
+        "hepta/hia_scalar_leaf_native_shared.py",
+        "hepta/hia_scalar_leaf_protocol.py",
+        "hepta/hia_scalar_module_object_native.py",
+        "hepta/hia_scalar_modules.py",
+        "hepta/hia_selfhost_leaf_proof.py",
+        "hepta/hia_selfhost_scalar_shared.py",
+        "hepta/hia_selfhost_shared_proof.py",
+        "hepta/hia_typed_workspace_agent.py",
+        "hepta/hia_typed_workspace_producer.py",
+        "hepta/hia_v8_leaf_translation.py"
+      ],
+      "missing": [],
+      "missing_count": 0,
+      "recorded_source_count": 191,
+      "unchanged_count": 170
+    }
+  },
+  "independent_code_review": {
+    "additional_consistency_conclusions": [
+      "Final budget arithmetic, exact-boundary behavior, withdrawal, original ranking preservation and no-refund accounting agree between ordinary and native advice.",
+      "All five build_profiles descriptors match dispatcher target/kind/pin requirements and actual primitive/composite restrictions.",
+      "Assembly schema discovery is the intersection of each backend schema domain with the existing v6/v7/v8 assembly domain.",
+      "Native CLI continuation still checks backend/target/compiler selection before input reads.",
+      "Pending source-contract regeneration was not treated as a logic defect."
+    ],
+    "additional_tests_executed_by_this_review": 0,
+    "head": "167e21a84ee86a46d62b0c9ec600eb25cfb42e14",
+    "qualification_limit": "A static review of this file snapshot is not a full fresh CI run, a native NDU execution claim, or deployment qualification. Rebind the snapshot if these files change again.",
+    "reported_findings": [
+      {
+        "compatibility": "Historical advice without the new observation keeps its original limited semantics; normal new abstain/stop/after-native refusal paths do not acquire an invented final continuation.",
+        "id": "native-final-budget-replay",
+        "problem": "Initial campaign replay recomputed the new final allowance only for ordinary advice, not native advice.",
+        "resolution": "Native replay rebuilds the original request from the state and retained ranking instant, replays response/tie selection, recomputes the final allowance, and binds complete ledger, receipt, next state and outer event. Final fields are checked outside the evaluated branch; new continuation/retraction semantics cannot omit the field and be treated as legacy.",
+        "status": "fixed_and_read_back"
+      },
+      {
+        "compatibility": "The existing assembly grammar is preserved; reference CLI and native continuation use the same admission helper.",
+        "id": "assembly-header-separator-compatibility",
+        "problem": "The new CLI grammar dispatcher initially recognized only ASCII header separators, although the existing assembly header regex accepts Unicode whitespace.",
+        "resolution": "The dispatcher now matches the declared header using strict UTF-8 plus the existing Unicode whitespace semantics, and forwards the original bytes to one parser without retry.",
+        "status": "fixed_and_read_back"
+      }
+    ],
+    "review_method": "Read-only inspection of the patch, producer/consumer control flow, original parser grammar and dispatcher; follow-up readback after owner fixes.",
+    "snapshot_files": [
+      {
+        "absolute_path": "/workspace/scratch/fd4273b2e961/Hepta/hepta/hia_agent_macro_policy.py",
+        "bytes": 32255,
+        "path": "hepta/hia_agent_macro_policy.py",
+        "sha256": "73c8fb3c5e65d0df9d3bd1db28a0e390dbbb5066ea0fdb5da2647be00f81f2f2"
+      },
+      {
+        "absolute_path": "/workspace/scratch/fd4273b2e961/Hepta/tools/qualify_hia_macro_campaign.py",
+        "bytes": 60416,
+        "path": "tools/qualify_hia_macro_campaign.py",
+        "sha256": "64924eca0e35585ea88e6a71566d128b7ab4db6080251db8e09bd2b11acbf52f"
+      },
+      {
+        "absolute_path": "/workspace/scratch/fd4273b2e961/Hepta/docs/HIA_AGENT_MACRO_POLICY.md",
+        "bytes": 23345,
+        "path": "docs/HIA_AGENT_MACRO_POLICY.md",
+        "sha256": "f6f48d92293dbe1837462d17f7f9d2ad835c59842ee61241a833d19535c46c0a"
+      },
+      {
+        "absolute_path": "/workspace/scratch/fd4273b2e961/Hepta/hepta/hia_core_api.py",
+        "bytes": 11514,
+        "path": "hepta/hia_core_api.py",
+        "sha256": "0b257e661be0d53fce4e43f6045d0c4d316aac7c57a54c83e7dd4a2efb9c0085"
+      },
+      {
+        "absolute_path": "/workspace/scratch/fd4273b2e961/Hepta/hepta/hia_routes.py",
+        "bytes": 9016,
+        "path": "hepta/hia_routes.py",
+        "sha256": "fd1377b08e7810eb8d6874d0a7d3c2a7da6d620c174bb291292968bc69daf8d8"
+      },
+      {
+        "absolute_path": "/workspace/scratch/fd4273b2e961/Hepta/hepta/cli.py",
+        "bytes": 14605,
+        "path": "hepta/cli.py",
+        "sha256": "8d629110b6611de5313b031d5496371c49663ca8b6d2e8d1c913355fbefc51d6"
+      },
+      {
+        "absolute_path": "/workspace/scratch/fd4273b2e961/Hepta/hepta/hia_cli_native.py",
+        "bytes": 28848,
+        "path": "hepta/hia_cli_native.py",
+        "sha256": "32477583d8be05927b2178ec2281f5bb934364fc5c2104c6b86330157e12d81a"
+      },
+      {
+        "absolute_path": "/workspace/scratch/fd4273b2e961/Hepta/tests/test_hia_agent_macro_policy.py",
+        "bytes": 41316,
+        "path": "tests/test_hia_agent_macro_policy.py",
+        "sha256": "a110e45d6cae89919d2ac05d69e6d6b6cf1062cfe9f4ea3afddd41f5be9ff38e"
+      },
+      {
+        "absolute_path": "/workspace/scratch/fd4273b2e961/Hepta/tests/test_hia_macro_strong_control.py",
+        "bytes": 11354,
+        "path": "tests/test_hia_macro_strong_control.py",
+        "sha256": "32425b5c8f6a9ceba44fbce674178a97b918426cceb15d44aa8ad662dc9400b9"
+      },
+      {
+        "absolute_path": "/workspace/scratch/fd4273b2e961/Hepta/tests/test_hia_build_profiles.py",
+        "bytes": 9440,
+        "path": "tests/test_hia_build_profiles.py",
+        "sha256": "2bc3b6a335a0f89da332d01c260ba51cfe7077688bac4368ee4a85ca4a9bbdae"
+      },
+      {
+        "absolute_path": "/workspace/scratch/fd4273b2e961/Hepta/tests/test_hia_cli_native.py",
+        "bytes": 65559,
+        "path": "tests/test_hia_cli_native.py",
+        "sha256": "c80db6b207a18c19fa20ac611010d7b6d32b578c2ce4b4fda25141cc2b329851"
+      }
+    ],
+    "source_files_written_by_reviewer": [],
+    "tracked_patch_bytes": 46232,
+    "tracked_patch_sha256": "136df5ba5f3f1c2b38eeae1454668790633730d3a191dd3e05bb9066ffc5a908",
+    "untracked_files_bound_separately": "tests/test_hia_build_profiles.py is covered by its file digest even while untracked.",
+    "worktree": "/workspace/scratch/fd4273b2e961/Hepta"
+  },
+  "original_evidence": {
+    "environment": {
+      "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/environment.json",
+      "bytes": 589,
+      "path": "environment.json",
+      "sha256": "a823dc900870d44dc0ec02773e52fba6c554c5e3886f413938024b02515025f9"
+    },
+    "integrity_readback": {
+      "hash_and_size_matches": 305,
+      "manifest_entries": 305,
+      "manifest_self_excluded": true,
+      "mismatched": [],
+      "missing": []
+    },
+    "manifest": {
+      "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/MANIFEST.json",
+      "bytes": 74477,
+      "path": "MANIFEST.json",
+      "sha256": "2ad1ccc742a944f518abb010c56c207a14336ad12438dea74fe3c05cfe64802b"
+    },
+    "root": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a",
+    "summary": {
+      "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/SUMMARY.json",
+      "bytes": 59773,
+      "path": "SUMMARY.json",
+      "sha256": "80cdf1f1e349a4faaa5421853637687a07c091a5d0cf7ceaf72f59201ed7f628"
+    }
+  },
+  "primary_background_sources": [
+    {
+      "url": "https://compcert.org/man/manual001.html",
+      "use": "Semantic preservation is conditional on source/target semantics and assumptions; it does not supply an application specification or universal timing guarantee."
+    },
+    {
+      "url": "https://www.sel4.systems/Verification/assumptions.html",
+      "use": "Formal verification has explicit hardware, boot, low-level and environment assumptions; binary verification reduces supported compiler/linker trust boundaries."
+    },
+    {
+      "url": "https://doc.rust-lang.org/stable/reference/behavior-considered-undefined.html",
+      "use": "Rust unsafe code still must avoid undefined behavior; safe API soundness and FFI assumptions need care."
+    },
+    {
+      "url": "https://users.cs.utah.edu/~regehr/alive2-pldi21.pdf",
+      "use": "Primary research on bounded translation validation and its stated proof scope."
+    },
+    {
+      "url": "https://github.com/AliveToolkit/alive2/blob/master/README.md",
+      "use": "Official Alive2 implementation scope and unsupported transformation boundaries."
+    }
+  ],
+  "register_safety": {
+    "claims": {
+      "actual_before_after_core_reverified": true,
+      "all_well_formed_selected_register_programs_total": true,
+      "backend_or_machine_code_refinement_proved": false,
+      "exact_register_growth_proved": true,
+      "exporter_or_python_verifier_refinement_proved": false,
+      "generic_dead_literal_removal_preserves_value": true,
+      "resource_lifetimes_or_cancellation_proved": false,
+      "selected_rewrite_all_u32_arguments_proved_in_imported_model": true,
+      "whole_language_soundness_proved": false
+    },
+    "counting_note": "The 14 qualification theorem checks reuse model declarations from the 114-theorem inventory and add selected-subject facts. Do not sum them into 128 unique repository theorems.",
+    "limitations": [
+      "The mathematical machine admits straight-line u32 literals and wrapping add/sub with positional registers.",
+      "The generic proof establishes defined register reads, total execution and exact logical register growth, not heap or process memory bounds.",
+      "The selected actual Core has two u32 parameters, one u32 return and one block; its final unused literal is removed.",
+      "Exported Core mapping and production Python checking are re-executed and byte-bound, but their refinement is not machine-proved.",
+      "LLVM, native machine code, ownership, borrowing, traps, FFI, concurrency and cancellation remain outside these theorems.",
+      "A deleted instruction changes evaluator tick counts; this proof does not preserve budget-stop behavior.",
+      "Lean's pinned kernel, standard-library support and host are trusted; retained JSON is not an attestation of an untrusted producer."
+    ],
+    "mathematical_negative_controls": 3,
+    "ok": true,
+    "qualified_theorems": 14,
+    "report": {
+      "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/register-safety/qualification.json",
+      "bytes": 69796,
+      "path": "register-safety/qualification.json",
+      "sha256": "8e2097a75081070da1c95bef2785e12697d0a00b5623f98a95a1bc16b9ff5de1"
+    },
+    "selected_input_domain_size": "18446744073709551616",
+    "status": "passed",
+    "vm_cases": 272
+  },
+  "retained_arm64_object_validation": {
+    "counting_note": "22 object reports are the expanded observations from one of the 18 selected tests; they are not 22 additional unittest cases.",
+    "expected_results_per_object": [
+      "sat",
+      "unsat",
+      "unsat",
+      "unsat",
+      "unsat"
+    ],
+    "final_executable_or_loaded_image_proved": false,
+    "fixtures_per_target": 11,
+    "native_execution_observed": false,
+    "object_reports": 22,
+    "obligations_per_object": 5,
+    "rows": [
+      {
+        "core_sha256": "cce2a42668f401a9eb40d7d0fe358d02f11d0af934299eb08ef63c67efcba32e",
+        "core_source": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/0.core.json",
+          "bytes": 860,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/0.core.json",
+          "sha256": "f05765f5066680eb4d67f71a1b30cb4b76d6715fbd1f30ef87095a9d6b5ea732"
+        },
+        "format": "MACHO64",
+        "function": "hia_portable_u8_added",
+        "object": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/0.o",
+          "bytes": 592,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/0.o",
+          "sha256": "642a72114998f6a89043618c2867fe963c7259d4909eaaadc9cb05164446bbc5"
+        },
+        "obligations": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ],
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/0.result.json",
+          "bytes": 41970,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/0.result.json",
+          "sha256": "b83bcd25bb4f55c39ec0a95c68d529c1a279b7da295d5ab0cdff281390a5c67d"
+        },
+        "status": "smt_validated_not_executed",
+        "target": "arm64-apple-macos13"
+      },
+      {
+        "core_sha256": "cce2a42668f401a9eb40d7d0fe358d02f11d0af934299eb08ef63c67efcba32e",
+        "core_source": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/1.core.json",
+          "bytes": 860,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/1.core.json",
+          "sha256": "f05765f5066680eb4d67f71a1b30cb4b76d6715fbd1f30ef87095a9d6b5ea732"
+        },
+        "format": "ELF64",
+        "function": "hia_portable_u8_added",
+        "object": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/1.o",
+          "bytes": 928,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/1.o",
+          "sha256": "267361c4c98460d26caab2873ba11b40b0c9cbcebb1ee362790ccfcd5ff2d7ea"
+        },
+        "obligations": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ],
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/1.result.json",
+          "bytes": 41928,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/1.result.json",
+          "sha256": "8ffbf29d2315ef45fbe138fa9bf16aa0beb4b729d09575d19a14322bf79a9959"
+        },
+        "status": "smt_validated_not_executed",
+        "target": "aarch64-linux-android"
+      },
+      {
+        "core_sha256": "08d1ecd1d83fcd8d9488a7e5bcec6ea7085df7c518d33586ae2564d7b9d1356f",
+        "core_source": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/10.core.json",
+          "bytes": 887,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/10.core.json",
+          "sha256": "6818074f57e620dbc0764548047516bc172fc173ac84bd5b1f2f8634b9053562"
+        },
+        "format": "MACHO64",
+        "function": "hia_portable_u32_subtracted",
+        "object": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/10.o",
+          "bytes": 598,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/10.o",
+          "sha256": "fc88500c164dd81c081636a916830c101a8fff3126ffc8f053044c510716210a"
+        },
+        "obligations": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ],
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/10.result.json",
+          "bytes": 42177,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/10.result.json",
+          "sha256": "cab6b61be76101b666ed5460414816285c89e85b19026387b9cc60734a22e59c"
+        },
+        "status": "smt_validated_not_executed",
+        "target": "arm64-apple-macos13"
+      },
+      {
+        "core_sha256": "08d1ecd1d83fcd8d9488a7e5bcec6ea7085df7c518d33586ae2564d7b9d1356f",
+        "core_source": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/11.core.json",
+          "bytes": 887,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/11.core.json",
+          "sha256": "6818074f57e620dbc0764548047516bc172fc173ac84bd5b1f2f8634b9053562"
+        },
+        "format": "ELF64",
+        "function": "hia_portable_u32_subtracted",
+        "object": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/11.o",
+          "bytes": 936,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/11.o",
+          "sha256": "2452a28f626ccae54936612f8199c3018ef70f043156e54d2312a0794c3b07d3"
+        },
+        "obligations": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ],
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/11.result.json",
+          "bytes": 42132,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/11.result.json",
+          "sha256": "559a6f8ea0d33628565a5199e573034e14ae9f969bca90c67d371b73a7a486c9"
+        },
+        "status": "smt_validated_not_executed",
+        "target": "aarch64-linux-android"
+      },
+      {
+        "core_sha256": "c36d4cbfbace496b2649ebccf980747ef98f416365eae3a758ad072c9ab3cd99",
+        "core_source": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/12.core.json",
+          "bytes": 887,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/12.core.json",
+          "sha256": "8080d39bb92354ff8ab14127e91261dae945dcd0976629bbe69be6bf1ba9715c"
+        },
+        "format": "MACHO64",
+        "function": "hia_portable_u64_added",
+        "object": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/12.o",
+          "bytes": 537,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/12.o",
+          "sha256": "8974eac2ab5ca869ef397d369894d1c0cec983fa49965082be27f7e3ced6cbef"
+        },
+        "obligations": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ],
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/12.result.json",
+          "bytes": 39789,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/12.result.json",
+          "sha256": "9c249f8e15b0966490b643823f2b233d14d3bc55ec15b30c54de015b328d54bf"
+        },
+        "status": "smt_validated_not_executed",
+        "target": "arm64-apple-macos13"
+      },
+      {
+        "core_sha256": "c36d4cbfbace496b2649ebccf980747ef98f416365eae3a758ad072c9ab3cd99",
+        "core_source": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/13.core.json",
+          "bytes": 887,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/13.core.json",
+          "sha256": "8080d39bb92354ff8ab14127e91261dae945dcd0976629bbe69be6bf1ba9715c"
+        },
+        "format": "ELF64",
+        "function": "hia_portable_u64_added",
+        "object": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/13.o",
+          "bytes": 872,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/13.o",
+          "sha256": "cd1652e27281f6fb32ab80870042b5cbb80be09f7fb0e487060580783fd46ca9"
+        },
+        "obligations": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ],
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/13.result.json",
+          "bytes": 39743,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/13.result.json",
+          "sha256": "0fea80f530675a1d39b865edf1a1da2c3fe0d824251fbb826a33208ddf325204"
+        },
+        "status": "smt_validated_not_executed",
+        "target": "aarch64-linux-android"
+      },
+      {
+        "core_sha256": "53a0c941678cef44f1f06be001d104e71a71b155f693f282b57fe677b29410b5",
+        "core_source": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/14.core.json",
+          "bytes": 897,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/14.core.json",
+          "sha256": "76dedccec3c611ea074973d7bfe182130dbfb546cc7a172623639210b6f8064c"
+        },
+        "format": "MACHO64",
+        "function": "hia_portable_u64_multiplied",
+        "object": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/14.o",
+          "bytes": 542,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/14.o",
+          "sha256": "84127bd975df2105d8f418962de83212310e684ec05c0069f74c9f3489df8ef0"
+        },
+        "obligations": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ],
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/14.result.json",
+          "bytes": 39788,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/14.result.json",
+          "sha256": "0379de5af9d0e02f19eeaba18778a912f743b31749e8d74e056beec2d0f90f19"
+        },
+        "status": "smt_validated_not_executed",
+        "target": "arm64-apple-macos13"
+      },
+      {
+        "core_sha256": "53a0c941678cef44f1f06be001d104e71a71b155f693f282b57fe677b29410b5",
+        "core_source": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/15.core.json",
+          "bytes": 897,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/15.core.json",
+          "sha256": "76dedccec3c611ea074973d7bfe182130dbfb546cc7a172623639210b6f8064c"
+        },
+        "format": "ELF64",
+        "function": "hia_portable_u64_multiplied",
+        "object": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/15.o",
+          "bytes": 880,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/15.o",
+          "sha256": "c70e8c9d409d1c36ca59dc470cb36a150cbe2e629740fee8d9b85fdcb77c4374"
+        },
+        "obligations": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ],
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/15.result.json",
+          "bytes": 39747,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/15.result.json",
+          "sha256": "7ce2f3d74705aabd34afc4043936307b20197808955623c2140d1f7b47b6b0ad"
+        },
+        "status": "smt_validated_not_executed",
+        "target": "aarch64-linux-android"
+      },
+      {
+        "core_sha256": "167ce3edda054ab668ee9ea9a4a94922f86fdc14dcc214f346ed866510349ba7",
+        "core_source": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/16.core.json",
+          "bytes": 897,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/16.core.json",
+          "sha256": "63fc80984014076a2190f2178a134f5a175d290f9c804a75d2d2decc4bb12eb5"
+        },
+        "format": "MACHO64",
+        "function": "hia_portable_u64_subtracted",
+        "object": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/16.o",
+          "bytes": 542,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/16.o",
+          "sha256": "4f797dac51f262decb23d80242d8bed9514d5da57b55e27cbdcd56e652bae202"
+        },
+        "obligations": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ],
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/16.result.json",
+          "bytes": 39785,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/16.result.json",
+          "sha256": "ccd73391d479bc254b36688ea3424bc882348f958c5971a6af227d3d0572b528"
+        },
+        "status": "smt_validated_not_executed",
+        "target": "arm64-apple-macos13"
+      },
+      {
+        "core_sha256": "167ce3edda054ab668ee9ea9a4a94922f86fdc14dcc214f346ed866510349ba7",
+        "core_source": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/17.core.json",
+          "bytes": 897,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/17.core.json",
+          "sha256": "63fc80984014076a2190f2178a134f5a175d290f9c804a75d2d2decc4bb12eb5"
+        },
+        "format": "ELF64",
+        "function": "hia_portable_u64_subtracted",
+        "object": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/17.o",
+          "bytes": 880,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/17.o",
+          "sha256": "2f014b8e801b66c81b775d13ffb4954f038c7de82351b9dfb85ca81513c4ea66"
+        },
+        "obligations": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ],
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/17.result.json",
+          "bytes": 39739,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/17.result.json",
+          "sha256": "76633d0b387443585e2aac8c786de511336ed920210e5a351940a3f2cf0bee56"
+        },
+        "status": "smt_validated_not_executed",
+        "target": "aarch64-linux-android"
+      },
+      {
+        "core_sha256": "d0a1fbd16a905e57e357306bfd4600715cc16a01a4178f1e5bf4e57eeba3b041",
+        "core_source": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/18.core.json",
+          "bytes": 1559,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/18.core.json",
+          "sha256": "5dfedff860f191e535af41f8e4c0c32a6367509bf92cf3e804503131a4048dd7"
+        },
+        "format": "MACHO64",
+        "function": "hia_portable_six_u64",
+        "object": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/18.o",
+          "bytes": 759,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/18.o",
+          "sha256": "0b46eaf01d1bf01ce01760565c27e26231caf48c488dfe788f5ddb994bd570a7"
+        },
+        "obligations": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ],
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/18.result.json",
+          "bytes": 56210,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/18.result.json",
+          "sha256": "4203276d4c7e9891b3b2a104f3bf3af658922decd6f0682362b3a5b462a4de13"
+        },
+        "status": "smt_validated_not_executed",
+        "target": "arm64-apple-macos13"
+      },
+      {
+        "core_sha256": "d0a1fbd16a905e57e357306bfd4600715cc16a01a4178f1e5bf4e57eeba3b041",
+        "core_source": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/19.core.json",
+          "bytes": 1559,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/19.core.json",
+          "sha256": "5dfedff860f191e535af41f8e4c0c32a6367509bf92cf3e804503131a4048dd7"
+        },
+        "format": "ELF64",
+        "function": "hia_portable_six_u64",
+        "object": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/19.o",
+          "bytes": 1096,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/19.o",
+          "sha256": "95d7429e09e0456d4d574c440eeeb1e4ebe1e94bea7672e02fe69728b2621406"
+        },
+        "obligations": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ],
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/19.result.json",
+          "bytes": 56170,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/19.result.json",
+          "sha256": "70625e182188d42e4396283f7ae3b0cc73b950f1c25b12e099a7a33dad1d76e4"
+        },
+        "status": "smt_validated_not_executed",
+        "target": "aarch64-linux-android"
+      },
+      {
+        "core_sha256": "74169a43d45ee65ca492a5cd5b975698985d5e58a5192adb187fbd9ee20dd560",
+        "core_source": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/2.core.json",
+          "bytes": 870,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/2.core.json",
+          "sha256": "abde91359fc6d81de90fe55c3bc7060c3f6a46dc8530451427f44d997178cb42"
+        },
+        "format": "MACHO64",
+        "function": "hia_portable_u8_multiplied",
+        "object": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/2.o",
+          "bytes": 597,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/2.o",
+          "sha256": "f73b090a5fe8b164464910c87b166826605c571ae739f12906bc211916b52a35"
+        },
+        "obligations": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ],
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/2.result.json",
+          "bytes": 41994,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/2.result.json",
+          "sha256": "dbcb8e91349e737d50e8328f74fe6db7af1133bbad9c16f354e5182d4b28b16c"
+        },
+        "status": "smt_validated_not_executed",
+        "target": "arm64-apple-macos13"
+      },
+      {
+        "core_sha256": "77bd1414c1e4e2abfe8b17026f9727aff6551038fdd222c0f71a7e5b532b21ca",
+        "core_source": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/20.core.json",
+          "bytes": 378,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/20.core.json",
+          "sha256": "45266b3560dd5257b5ec925f4214c0f59a5e1755632aea02f14b3ab7d4ca89ee"
+        },
+        "format": "MACHO64",
+        "function": "hia_portable_constant_u64",
+        "object": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/20.o",
+          "bytes": 420,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/20.o",
+          "sha256": "5fb168c757beed5beaae9517e81be78a61dfa7ea2ba92c7a445bb8565badbb01"
+        },
+        "obligations": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ],
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/20.result.json",
+          "bytes": 30901,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/20.result.json",
+          "sha256": "08f386ffe608c3bbb459f566dfb374220c963cfa54d026af400877a5e6c737a9"
+        },
+        "status": "smt_validated_not_executed",
+        "target": "arm64-apple-macos13"
+      },
+      {
+        "core_sha256": "77bd1414c1e4e2abfe8b17026f9727aff6551038fdd222c0f71a7e5b532b21ca",
+        "core_source": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/21.core.json",
+          "bytes": 378,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/21.core.json",
+          "sha256": "45266b3560dd5257b5ec925f4214c0f59a5e1755632aea02f14b3ab7d4ca89ee"
+        },
+        "format": "ELF64",
+        "function": "hia_portable_constant_u64",
+        "object": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/21.o",
+          "bytes": 760,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/21.o",
+          "sha256": "796a3946a0731ffd667a26d5373cf8fcc9d0684c3e36189a1d171de6e7f8581c"
+        },
+        "obligations": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ],
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/21.result.json",
+          "bytes": 30859,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/21.result.json",
+          "sha256": "3396758a22946d4a22e93be85765424d792ef7ee376bef7153aeba2aff7f3706"
+        },
+        "status": "smt_validated_not_executed",
+        "target": "aarch64-linux-android"
+      },
+      {
+        "core_sha256": "74169a43d45ee65ca492a5cd5b975698985d5e58a5192adb187fbd9ee20dd560",
+        "core_source": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/3.core.json",
+          "bytes": 870,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/3.core.json",
+          "sha256": "abde91359fc6d81de90fe55c3bc7060c3f6a46dc8530451427f44d997178cb42"
+        },
+        "format": "ELF64",
+        "function": "hia_portable_u8_multiplied",
+        "object": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/3.o",
+          "bytes": 936,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/3.o",
+          "sha256": "8617598b1dbad09f212cedb8c7160be2e53d9a2a891e09e48bb6406887335685"
+        },
+        "obligations": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ],
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/3.result.json",
+          "bytes": 41953,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/3.result.json",
+          "sha256": "48ac97d6b661c08c943d2e5f50ff08f3b8d9fd29c95fa5d0c26469958679b5d9"
+        },
+        "status": "smt_validated_not_executed",
+        "target": "aarch64-linux-android"
+      },
+      {
+        "core_sha256": "90ee6100c83420a5c4ff95f54edaaa8c3b6f4f88a82039bf629159c401e69ce4",
+        "core_source": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/4.core.json",
+          "bytes": 870,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/4.core.json",
+          "sha256": "950927b535fad25586c86d103b6d3230581b94c55d9b6347e4fff730ea3463db"
+        },
+        "format": "MACHO64",
+        "function": "hia_portable_u8_subtracted",
+        "object": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/4.o",
+          "bytes": 597,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/4.o",
+          "sha256": "19c07dac71b7838ce53bc46015377e7563d8c72628f93e0c541b91a91ab478e8"
+        },
+        "obligations": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ],
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/4.result.json",
+          "bytes": 41991,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/4.result.json",
+          "sha256": "5576e923ce454b2217408b4b7b2bf968be04071e60e634eb71ce4c71f24d7c24"
+        },
+        "status": "smt_validated_not_executed",
+        "target": "arm64-apple-macos13"
+      },
+      {
+        "core_sha256": "90ee6100c83420a5c4ff95f54edaaa8c3b6f4f88a82039bf629159c401e69ce4",
+        "core_source": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/5.core.json",
+          "bytes": 870,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/5.core.json",
+          "sha256": "950927b535fad25586c86d103b6d3230581b94c55d9b6347e4fff730ea3463db"
+        },
+        "format": "ELF64",
+        "function": "hia_portable_u8_subtracted",
+        "object": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/5.o",
+          "bytes": 936,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/5.o",
+          "sha256": "b77e7d77adb480d31504d29c9ba4f23fd09bc2ee24ba6beab36e4f32653e8b04"
+        },
+        "obligations": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ],
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/5.result.json",
+          "bytes": 41948,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/5.result.json",
+          "sha256": "991a5929cce9b6ce60797b3681ee038d9d8b8252f93314d9e82f2af066bbfa6d"
+        },
+        "status": "smt_validated_not_executed",
+        "target": "aarch64-linux-android"
+      },
+      {
+        "core_sha256": "be5b16d8602d936bc9dd5ea1f3523749f2ac0000213e87fe6f2d84c48e32000f",
+        "core_source": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/6.core.json",
+          "bytes": 877,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/6.core.json",
+          "sha256": "61d57772d055186f417db3d195e3c25bc038bdc6072cb90bbe346f6118585163"
+        },
+        "format": "MACHO64",
+        "function": "hia_portable_u32_added",
+        "object": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/6.o",
+          "bytes": 593,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/6.o",
+          "sha256": "1195afc1b41597b898a59b5b234b4089e461b4e3136d91178477f3a9e6f17af9"
+        },
+        "obligations": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ],
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/6.result.json",
+          "bytes": 42154,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/6.result.json",
+          "sha256": "9520584d2bcab787178c62d7177f5193a633f3248d0f2fcf83d4d7d7acd8ca8c"
+        },
+        "status": "smt_validated_not_executed",
+        "target": "arm64-apple-macos13"
+      },
+      {
+        "core_sha256": "be5b16d8602d936bc9dd5ea1f3523749f2ac0000213e87fe6f2d84c48e32000f",
+        "core_source": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/7.core.json",
+          "bytes": 877,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/7.core.json",
+          "sha256": "61d57772d055186f417db3d195e3c25bc038bdc6072cb90bbe346f6118585163"
+        },
+        "format": "ELF64",
+        "function": "hia_portable_u32_added",
+        "object": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/7.o",
+          "bytes": 928,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/7.o",
+          "sha256": "2952ab79a95cc4c72afe5267fc3ed45ecddd1b2dfd89d3dfaf1978c31526ca56"
+        },
+        "obligations": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ],
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/7.result.json",
+          "bytes": 42113,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/7.result.json",
+          "sha256": "c7ed5dd3dab4072685f24b736b0955d43212a1448e123d487d14b9eea6f656a4"
+        },
+        "status": "smt_validated_not_executed",
+        "target": "aarch64-linux-android"
+      },
+      {
+        "core_sha256": "9c0da11f526b960c3b693d77d1aa030b93c89d3fd886e6d0f1bc3cafcf98f07d",
+        "core_source": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/8.core.json",
+          "bytes": 887,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/8.core.json",
+          "sha256": "119963d5abbcfbcff68a15d61a18a354c2e6e6041302228490a91c12c612dffe"
+        },
+        "format": "MACHO64",
+        "function": "hia_portable_u32_multiplied",
+        "object": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/8.o",
+          "bytes": 598,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/8.o",
+          "sha256": "9af63cd641541c343f337402c4496f1af336d9c0d8bacb204dd1a294e6b7c552"
+        },
+        "obligations": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ],
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/8.result.json",
+          "bytes": 42180,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/8.result.json",
+          "sha256": "83378b04de1359f1356e68ba4000e531e0543c31ed7415b0dba628e522001fab"
+        },
+        "status": "smt_validated_not_executed",
+        "target": "arm64-apple-macos13"
+      },
+      {
+        "core_sha256": "9c0da11f526b960c3b693d77d1aa030b93c89d3fd886e6d0f1bc3cafcf98f07d",
+        "core_source": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/9.core.json",
+          "bytes": 887,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/9.core.json",
+          "sha256": "119963d5abbcfbcff68a15d61a18a354c2e6e6041302228490a91c12c612dffe"
+        },
+        "format": "ELF64",
+        "function": "hia_portable_u32_multiplied",
+        "object": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/9.o",
+          "bytes": 936,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/9.o",
+          "sha256": "88379b793bd84eca7067acab17b90ec8ebacac5a4b876ee4fbbc7a4d0745d598"
+        },
+        "obligations": [
+          {
+            "expected": "sat",
+            "name": "caller_precondition_is_satisfiable",
+            "result": "sat"
+          },
+          {
+            "expected": "unsat",
+            "name": "stack_accesses_within_owned_initialized_frame",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "integer_callee_state_and_sp_preserved",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "complete_straight_line_returns_to_restored_lr",
+            "result": "unsat"
+          },
+          {
+            "expected": "unsat",
+            "name": "full_x0_equals_zero_extended_core_result",
+            "result": "unsat"
+          }
+        ],
+        "profile": "hepta.hia.arm64-scalar-supplied-object-semantics.v1",
+        "report": {
+          "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/9.result.json",
+          "bytes": 42142,
+          "path": "arm64-positive/test_same_eleven_portable_cores_in_both_actual_object_formats-v1vk_3i7/9.result.json",
+          "sha256": "0b1c8086bece663cb0569b3b4742224a6ca88b07eee667b53f0c1e21b3198809"
+        },
+        "status": "smt_validated_not_executed",
+        "target": "aarch64-linux-android"
+      }
+    ],
+    "target_counts": [
+      {
+        "format": "ELF64",
+        "reports": 11,
+        "target": "aarch64-linux-android"
+      },
+      {
+        "format": "MACHO64",
+        "reports": 11,
+        "target": "arm64-apple-macos13"
+      }
+    ],
+    "total_retained_obligations": 110,
+    "whole_isa_abi_or_hardware_refinement_proved": false
+  },
+  "retained_x86_safe_core": {
+    "assumptions": [
+      "The caller obeys SysV AMD64, provides a live nonwrapping stack with 16 KiB available below RSP, and uses a conforming return address.",
+      "For ABI-admitted nonempty borrowed ranges the caller supplies a live initialized allocation disjoint from the active stack; mutable ranges are exclusive for the synchronous call.",
+      "The loader maps the inspected file bytes with the checked permissions and resolves the immediately bound abort slot to a nonreturning libc abort; hostile interposition is outside the contract.",
+      "The independent Python Core/x86/ELF models, canonical Core verifier and the identified Z3 implementation are trusted; their refinement to the complete hardware ISA is not kernel-proved.",
+      "Native traps are observed as nonreturning abort, with preceding caller-memory effects retained; distinct HIA trap codes are not promised by the existing native ABI.",
+      "No concurrency, signals, hardware faults, stack exhaustion, timing, side-channel or arbitrary native-caller safety claim is made."
+    ],
+    "attempt": {
+      "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/x86-scalar-positive/attempt.json",
+      "bytes": 25566,
+      "path": "x86-scalar-positive/attempt.json",
+      "sha256": "447677482c8ebdb372c439aa80f209f2df7708cb5984319e96e8775f66c7e675"
+    },
+    "canonical_core": {
+      "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/x86-scalar-positive/core.core.hepta",
+      "bytes": 427,
+      "path": "x86-scalar-positive/core.core.hepta",
+      "sha256": "18e87ce97ca8473508ccf95b8554aec10c04ebd2f8df2b3a77af627a1595ee8a"
+    },
+    "claims": {
+      "acyclic_model_termination_checked": true,
+      "all_input_refinement_in_independent_model": true,
+      "core_abort_and_foreign_memory_effects_preserved": true,
+      "exact_final_image_and_relocations_bound": true,
+      "foreign_memory_access_bounds_checked": true,
+      "foreign_pointer_provenance_or_liveness_proved": false,
+      "machine_checked_isa_refinement_proved": false,
+      "python_checker_soundness_proved": false,
+      "serialized_receipt_authorizes_execution": false,
+      "sysv_saved_registers_and_stack_checked": true,
+      "timing_or_side_channels_proved": false,
+      "whole_language_soundness_proved": false
+    },
+    "complete": true,
+    "final_elf": {
+      "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/x86-scalar-positive/program.so",
+      "bytes": 13720,
+      "path": "x86-scalar-positive/program.so",
+      "sha256": "9f18eeff48339f49d4699513966e5b354a4a478725f2f7c84eda4f0bff584686"
+    },
+    "native_execution_performed_for_this_retained_example": false,
+    "object": {
+      "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/x86-scalar-positive/candidate.o",
+      "bytes": 992,
+      "path": "x86-scalar-positive/candidate.o",
+      "sha256": "59f74cdcf2ffe1690c5b61913c6521b1e8d1e37178a3298cdfe532b999037158"
+    },
+    "obligation_count": 5,
+    "obligations": [
+      {
+        "expected": "sat",
+        "name": "caller_contract_nonvacuous",
+        "result": "sat"
+      },
+      {
+        "expected": "unsat",
+        "name": "machine_memory_access_bounds",
+        "result": "unsat"
+      },
+      {
+        "expected": "unsat",
+        "name": "sysv_stack_alignment_and_preservation",
+        "result": "unsat"
+      },
+      {
+        "expected": "unsat",
+        "name": "all_inputs_reach_a_terminal_model_outcome",
+        "result": "unsat"
+      },
+      {
+        "expected": "unsat",
+        "name": "core_to_final_image_return_abort_and_caller_bytes",
+        "result": "unsat"
+      }
+    ],
+    "ok": true,
+    "profile": "hia.safe-core.unsigned-acyclic-single-borrow.x86_64.v1",
+    "proof_status": "smt_validated",
+    "source": {
+      "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/x86-scalar-positive/source.core.hepta",
+      "bytes": 1131,
+      "path": "x86-scalar-positive/source.core.hepta",
+      "sha256": "a4b603a4aab5b62e90b8109290f2e69d7310d36cd4188be54f5985cc83185db3"
+    },
+    "status": "smt_validated_not_executed",
+    "unproved_obligations": [
+      {
+        "property": "complete_x86_hardware_refinement",
+        "reason": "The independent instruction semantics and ELF/loader model are trusted Python implementations.",
+        "status": "unproved"
+      },
+      {
+        "property": "whole_HIA_language_refinement",
+        "reason": "Only the declared finite Safe Core profile is admitted.",
+        "status": "unproved"
+      },
+      {
+        "property": "foreign_pointer_provenance_and_liveness",
+        "reason": "The synchronous caller supplies the live private allocation and stack.",
+        "status": "assumed"
+      },
+      {
+        "property": "concurrency_signals_faults_and_side_channels",
+        "reason": "These observations lie outside the sequential return/abort/byte model.",
+        "status": "unproved"
+      },
+      {
+        "property": "execution_authorization",
+        "reason": "A mathematical validation receipt does not authorize loading, execution or adoption.",
+        "status": "not_granted"
+      }
+    ],
+    "validation_mode": "independent_supplied_bytes"
+  },
+  "schema": "hepta.audit.verification-summary.v1",
+  "selected_positive_tests": {
+    "log": {
+      "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/positive-tests.log",
+      "bytes": 3403,
+      "path": "positive-tests.log",
+      "sha256": "e74284d3d6346965aab1f02da30c39ac2f557790bd2a72517dc4fae258d42967"
+    },
+    "native_execution_scope": "Named x86 native/loaded-byte tests exercised their intended normal execution paths. The separately retained x86 sample and ARM object proofs below are not native execution observations.",
+    "report": {
+      "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/positive-tests.json",
+      "bytes": 207,
+      "path": "positive-tests.json",
+      "sha256": "1bc31bca18d304bf898b8158de94ea7346ae80b9345db9290640b3f573318f9f"
+    },
+    "results": {
+      "elapsed_seconds": 31.688771055999496,
+      "errors": [],
+      "expected_failures": 0,
+      "expected_tests": 18,
+      "failures": [],
+      "ok": true,
+      "skipped": [],
+      "tests_run": 18,
+      "unexpected_successes": 0
+    },
+    "scope": "18 selected positive tests, not a complete repository test run. The ARM supplied-object test is included in this denominator.",
+    "selection": {
+      "absolute_path": "/workspace/scratch/fd4273b2e961/verification-evidence-167e21a/positive-test-selection.json",
+      "bytes": 2138,
+      "path": "positive-test-selection.json",
+      "sha256": "8fba84e498c3c1330d15a8c833ce5676523d85ec1c4a3c090ab475fb00a0900c"
+    },
+    "test_ids": [
+      "tests.test_hia_translation_validation.ScalarTranslationProofTests.test_wrapping_cancellation_all_widths_and_signs",
+      "tests.test_hia_translation_validation.ScalarTranslationProofTests.test_cfg_phi_and_select_have_identical_all_input_behavior",
+      "tests.test_hia_translation_validation.ScalarTranslationProofTests.test_boolean_bitwise_comparison_and_unit_results",
+      "tests.test_hia_scalar_call_validation.ScalarCallValidationTests.test_actual_direct_calls_and_inline_proposal_prove_first_traps",
+      "tests.test_hia_scalar_totality.ScalarTotalityTests.test_guarded_zero_and_specializations_prove_normal_return",
+      "tests.test_hia_scalar_totality.ScalarCallTotalityTests.test_guarded_calls_prove_selected_totality_without_claiming_callee_totality",
+      "tests.test_hia_bounded_unroll.BoundedUnrollTests.test_actual_fixed_loop_all_inputs_and_independent_interpreter",
+      "tests.test_hia_formal_inventory.FormalInventoryTests.test_current_models_have_unique_complete_qualified_theorems",
+      "tests.test_hia_safe_core.SafeCoreTests.test_all_input_obligations_and_exact_final_bytes_are_bound",
+      "tests.test_hia_safe_core.SafeCoreTests.test_native_wrapping_boundaries_match_independent_math",
+      "tests.test_hia_safe_core.SafeCoreTests.test_checked_add_and_sub_are_proved_at_every_admitted_integer_width",
+      "tests.test_hia_safe_core.SafeCoreTests.test_unsigned_scalar_boolean_bitwise_cast_and_select_models",
+      "tests.test_hia_safe_core.SafeCoreTests.test_all_unsigned_conditions_are_checked_on_actual_final_images",
+      "tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_exact_supplied_bytes_and_scoped_checker_identity_are_bound",
+      "tests.test_hia_safe_core_artifact.SafeCoreArtifactTests.test_emission_and_linking_can_be_disabled_during_consumer_validation",
+      "tests.test_hia_scalar_leaf.ScalarLeafActualTests.test_affine_actual_elf_smt_and_loaded_bytes_all_u8_inputs",
+      "tests.test_hia_scalar_leaf.ScalarLeafActualTests.test_each_admitted_operation_has_real_proof_and_loaded_results",
+      "tests.test_hia_arm64_object_validation.Arm64SuppliedObjectValidationTests.test_same_eleven_portable_cores_in_both_actual_object_formats"
+    ]
+  },
+  "summary_generation": {
+    "new_test_runs": 0,
+    "original_evidence_rehashed": true,
+    "shared_Hepta_source_modified": false
+  },
+  "toolchain": {
+    "environment": {
+      "head": "167e21a84ee86a46d62b0c9ec600eb25cfb42e14",
+      "ld": "GNU ld (GNU Binutils for Debian) 2.44",
+      "lean_binary_sha256": "92c3d35b5bfaa5e0fea413a775d504cf46cd95e1345df61c2274f76779e7e023",
+      "lean_version": "Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+      "working_tree_status": "",
+      "z3_distribution": "4.15.4.0",
+      "z3_engine": "4.15.4",
+      "z3_module": "/workspace/scratch/fd4273b2e961/verification-deps/z3/__init__.py"
+    },
+    "lean_binary_matches_pinned_hash": true,
+    "lean_lock": {
+      "archive_sha256": "6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe",
+      "installed_profile": "Lean proof checker, shared runtime, and listed transitive .olean imports",
+      "lean_binary_sha256": "92c3d35b5bfaa5e0fea413a775d504cf46cd95e1345df61c2274f76779e7e023",
+      "proof_dependencies_file": "proof-dependencies.txt",
+      "publisher_digest_available": false,
+      "tool": "Lean",
+      "url": "https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst",
+      "version": "4.19.0"
+    },
+    "lean_lock_source": {
+      "absolute_path": "/workspace/scratch/fd4273b2e961/Hepta-verification/formal/toolchain-lock.json",
+      "bytes": 517,
+      "path": "formal/toolchain-lock.json",
+      "sha256": "af6824b79535fcf144ff823444649ef218b8af84a211cb2e9fa3082629003036"
+    },
+    "lean_support_manifest_sha256": "71579207c54095efa4d808d9a076274a1831735e746256bedb027b16645028a4",
+    "observed_axiom_dependencies": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "python_qualification_note": "Local Python 3.12.16 differs from the repository CI Python 3.14 environment; these local runs are not a substitute for the complete pinned CI gate.",
+    "z3_solver_identity_from_retained_x86_proof": {
+      "binding_sha256": "47a3218e5e032a0d5b3ea0fdd581a721d1cb64f2ab7b7320549a8e2f41c86f61",
+      "library_sha256": "56d9977b9276bcb8cda9973a14058fcaa9f3bfee14ed57408b9faacd76d4d8f3",
+      "name": "Z3",
+      "version": "4.15.4"
+    }
+  },
+  "uncovered_goal_level_claims": [
+    "No proof of absolute safety for all HIA programs and physical executions.",
+    "No whole-language implementation refinement theorem across parser, Core checker, code generators, linkers, loader, hardware and concurrency.",
+    "No universal safety ordering above Rust, and no proof of universal performance superiority over Rust or C++.",
+    "No whole-core selfhost closure, mobile final-image/runtime delivery, or live deployed catalog synchronization was established by this verification subtask.",
+    "No real native NDU execution or empirical macro optimization benefit was established by the independent patch review.",
+    "No whole-repository test completion is inferred from the 18 selected positive tests."
+  ]
+}

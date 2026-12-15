@@ -88,6 +88,15 @@ incumbent wins ties; stable plan IDs settle other ties. Its own controller cost
 must be included. This finite argmin does not prove calibrated forecasts,
 general search optimality or useful task selection.
 
+The retained reference controllers also recheck continuations at the final
+measured controller instant. They preserve the original recommendation,
+wall/token allowances and complete cost ledger. A continuation that no longer
+fits becomes abstain/stop; an exact boundary fit remains eligible. Campaign
+replay reconstructs this observation without upgrading historical advice that
+lacks it. Later dispatch still consumes time, so actual owners retain their
+original deadlines. This reference repair does not install retired sidecars as
+native owners or establish an NDU performance benefit.
+
 A caller-side dominated-choice guard may retain the incumbent only when no
 feasible supplied continuation has strictly lower scalar cost under that exact
 profile. A feasible improvement, including a zero-cost improvement, still needs

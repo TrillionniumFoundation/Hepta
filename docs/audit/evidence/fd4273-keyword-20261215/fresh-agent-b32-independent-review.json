@@ -1,0 +1,156 @@
+{
+  "schema": "hepta.audit.fresh-agent-independent-readonly-review.v1",
+  "reviewed_at_utc": "2026-12-15T06:39:35.942461+00:00",
+  "reviewer": "/root/backend_audit",
+  "status": "PASS_READONLY_EVIDENCE_REVIEW",
+  "native_rerun": false,
+  "hia_cli_rerun": false,
+  "source_or_report_modified": false,
+  "methods": [
+    "Read original JSON, source, owner/request/output records and report section 14",
+    "Compare every frozen file byte-for-byte with its fixed Git blob and original SHA-256 manifest",
+    "Compare all archive members byte-for-byte with preserved originals and original member manifest",
+    "Compile the trusted owner source to a Python code object without execution and compare the retained pyc code object",
+    "Recompute Core canonical JSON digest using standard JSON only; no HIA modules imported",
+    "Read original caller symbols/disassembly; no target executable invoked"
+  ],
+  "source": {
+    "commit": "b32f8a1f90cee77c64b9caca076d99540c957d69",
+    "tree": "70686b9781897c19a05ca4617e63111f2b674a88",
+    "git_files_byte_compared": 3376,
+    "total_bytes": 91162549,
+    "manifest_sha256": "d8ae0a4961c4e24b788a0d5a6272f05caea7dbf8e381bf9c606728505c64856c",
+    "extra_cache_files": 1,
+    "pyc_source_code_object_equal": true,
+    "readback_sha256": "c56da4b812973dd051b675736433dc1fdb34500931a212d3ff652074f3c5c32d",
+    "readback_script_sha256": "bdc9c152949dfc594c6e9d3eebc11028973a8f3fb33472533146571e157412d2"
+  },
+  "archive": {
+    "path": "/workspace/scratch/fd4273b2e961/audit-evidence/fresh-agent-b32-original-evidence.tar.xz",
+    "bytes": 256300,
+    "sha256": "79f084e44e1b54df401e098afbb9cb05b56b9eac0c2fccb1fbb67a739d31c952",
+    "members": 153,
+    "all_members_regular_unique_and_original_byte_equal": true,
+    "sidecar_manifest_matched": true
+  },
+  "participant": {
+    "report_sha256": "63ce9a1881e4ad9e0e2b999f63d9dbb7b71599501c188f21a091cbd0ab9231f6",
+    "cli_calls": 15,
+    "budget": 20,
+    "help_discovery_calls": 8,
+    "verification_calls": 3,
+    "object_build_calls": 4,
+    "successes": 13,
+    "retained_format_failures": 2,
+    "format_failure_command_numbers": [
+      9,
+      10
+    ],
+    "original_request_receipt_bindings_verified": 15,
+    "cleanup_complete_echild_leader_reaped": 15,
+    "limits_seconds": {
+      "qualification": 30,
+      "cleanup": 3
+    },
+    "conceptual_order_disagreements": [
+      [
+        2,
+        3
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "original_record_order_authoritative": true,
+    "raw_source_sha256": "bcb59864c81fa85eb513b8259ba8d3bbe7328a69f1bcb4228a6ab52426f8c31e",
+    "canonical_core_sha256": "0da330ce20148834c6c7c9c47dd89112df911727f0b607e70d2a98ebf3ddc000"
+  },
+  "objects": [
+    {
+      "name": "mix-linux-x86_64.o",
+      "format": "ELF64",
+      "machine": 62,
+      "bytes": 1024,
+      "sha256": "4e303d176dcdc86ff3e6ebc0406d9745f80cd74396a5c7ddcadea0149c72bf61",
+      "profile": "hepta.hia.program.direct-linux-x86_64.v1",
+      "target": "x86_64-unknown-linux-gnu"
+    },
+    {
+      "name": "mix-linux-aarch64.o",
+      "format": "ELF64",
+      "machine": 183,
+      "bytes": 1088,
+      "sha256": "bdffe5341b28791969d19c5ef11dfcc707a84d0b3e51c366642f5b4221799cf1",
+      "profile": "hepta.hia.program.direct-linux-aarch64-main-reference.v1",
+      "target": "aarch64-unknown-linux-gnu"
+    },
+    {
+      "name": "mix-macos-arm64.o",
+      "format": "MACHO64",
+      "machine": 16777228,
+      "bytes": 518,
+      "sha256": "a77b235eb7373a8374ba0b37ddeb17d0173b3f93262925de9e11f50602d0df5e",
+      "profile": "hepta.hia.program.macos-arm64-scalar-object-hosted.v1",
+      "target": "arm64-apple-macos13"
+    },
+    {
+      "name": "mix-android-arm64.o",
+      "format": "ELF64",
+      "machine": 183,
+      "bytes": 856,
+      "sha256": "9b057bcf5cc33eea71cf7fc247b63db81357c5b09c4ec12db0c9e30abcca38f6",
+      "profile": "hepta.hia.program.android-arm64-scalar-object-hosted.v1",
+      "target": "aarch64-linux-android"
+    }
+  ],
+  "root_native_observation": {
+    "read_only_replayed_evidence": true,
+    "target": "x86_64-unknown-linux-gnu",
+    "original_owner_count": 2,
+    "original_returncodes": [
+      0,
+      0
+    ],
+    "cleanup_complete_echild_leader_reaped": 2,
+    "caller_source_sha256": "2841be515ea73b0a0f77d47aac6ca788c6eebd93840620c2e4f2be643ba5d626",
+    "linked_caller_sha256": "8dcc2818e9b1fd4c80de94294319b7825dcfd5219b779c77dc40f4e0faf7a433",
+    "result": {
+      "status": "PASS",
+      "edge_cases": 12,
+      "deterministic_cases": 4096,
+      "total_cases": 4108,
+      "all_u32_inputs_exhausted": false
+    },
+    "oracle_review": "uint64_t multiplication/addition followed by uint32_t conversion implements the specified modulo 2^32 formula without overflow in uint64_t; unsigned 32-bit xorshift shifts are 13, 17 and 5. Failure returns precede the PASS print.",
+    "maximum_pre_conversion_oracle_value": 127208487324,
+    "caller_main_disassembly_calls_original_mix_in_both_loops": true,
+    "caller_compile_scope": "C oracle and link only, with the preserved HIA object as an input; no C replacement body for mix"
+  },
+  "scope": {
+    "entry": "fixed-checkout Python-hosted public CLI",
+    "not_installed_native_cli": true,
+    "not_mcp_or_ssh": true,
+    "not_keyword_selfhost_producer": true,
+    "arm_objects_executed": false,
+    "all_u32_inputs_exhausted": false,
+    "formal_equivalence_or_whole_language_safety_proved": false,
+    "performance_measured": false,
+    "whole_device_delivery_qualified": false,
+    "os_access_isolation": false,
+    "prior_model_training_excluded": false,
+    "non_cli_file_access_independently_audited_by_these_command_records": false
+  },
+  "report_review": {
+    "path": "/workspace/scratch/fd4273b2e961/Hepta/docs/audit/HIA_ARCHITECTURE_AUDIT_20261214_FD4273_ZH.md",
+    "section": "14",
+    "section_sha256": "fe23cc88d09326ef492cada23897eb56411fdbec36a18ebabac368e7913f4465",
+    "no_material_overclaim_found": true,
+    "blocking_findings": [],
+    "nonblocking_notes": [
+      "The wording 两个并行发现调用 can be made precise as 两组并行发现调用（2/3、4/5）; four command indices differ between the conceptual report and original record allocation order.",
+      "The original CLI records substantiate commands and outputs, while the no-history setup and non-CLI reading boundary rely on the controlling-agent setup and participant account; the report already states procedural rather than OS isolation.",
+      "3376 frozen Git files are checked against fixed source bytes; this is not proof that every possible installed/imported dependency or interpreter is formally identical to its source. No such stronger claim is made."
+    ]
+  }
+}

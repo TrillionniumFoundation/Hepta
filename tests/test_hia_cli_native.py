@@ -937,11 +937,15 @@ class CliNativeTests(unittest.TestCase):
                     self.assertEqual(actual[0][1]["target"], target)
 
     def test_hia_continuation_emits_actual_platform_objects_in_hosted_environment(self):
+        from itertools import product
+        from hepta.hia_agent_assembly import render_assembly
         from tools.qualify_hia_macos_arm64_scalar import fixtures
         folder = self.folder / "platform-objects"
         folder.mkdir(mode=0o700)
         source = folder / "scalar.core.hepta"
         source.write_text(json.dumps(fixtures()[0]["document"]))
+        assembly = folder / "scalar.hepta"
+        assembly.write_text(render_assembly(fixtures()[0]["document"]))
         cases = (
             ("native", "x86_64-unknown-linux-gnu", 11, "ELF64", 62),
             ("aarch64-direct", "aarch64-unknown-linux-gnu", 44, "ELF64", 183),
@@ -950,10 +954,11 @@ class CliNativeTests(unittest.TestCase):
         )
         real_effect = CliSession._effect
         rows = []
-        for backend, target, command, object_format, machine in cases:
-            with self.subTest(backend=backend):
-                output = folder / (backend + ".o")
-                argv = ["build", str(source), "-o", str(output),
+        for case, (syntax, input_path) in product(cases, (("core-json", source), ("assembly", assembly))):
+            backend, target, command, object_format, machine = case
+            with self.subTest(backend=backend, syntax=syntax):
+                output = folder / (backend + "." + syntax + ".o")
+                argv = ["build", str(input_path), "-o", str(output),
                         "--backend", backend, "--target", target]
                 entered = []
                 def effect(session, operation, *args):
@@ -983,6 +988,7 @@ class CliNativeTests(unittest.TestCase):
                     self.assertEqual(struct.unpack_from("<II", data), (0xFEEDFACF, machine))
                     self.assertEqual(struct.unpack_from("<I", data, 12)[0], 1)
                 rows.append({"backend": backend, "target": target, "format": object_format,
+                             "input_syntax": syntax,
                              "machine": machine, "artifact_sha256": sha256(data).hexdigest(),
                              "actual_native_effects": entered})
         self.observations.append({"test": self.id(), "objects": rows,

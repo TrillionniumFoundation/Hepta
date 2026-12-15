@@ -13,7 +13,7 @@ def route_inventory():
     versions.pop("legacy_nominal", None)
     versions["admitted_primitive_schemas"] = ["hepta.hia.program.v" + str(v) for v in range(1, 10)]
     latest = versions["latest_core_schema"].rsplit(".", 1)[-1]
-    return {"schema":"hepta.hia.routes.v2", "inputs":[
+    inventory = {"schema":"hepta.hia.routes.v2", "inputs":[
                 {"route":"standalone-hia", "input":"primitive v1-" + latest + " / composite v1-v4",
                  "adapter":"hepta.hia_program.verify_program", "admission":"supported",
                  "origin_required":False},
@@ -35,7 +35,7 @@ def route_inventory():
             "authority":"hepta.hia_program.verify_program", "implicit_fallback_allowed":False,
             "backends":[
                 {"backend":"direct-machine","entry":"hepta.hia_program_native.build_program_machine",
-                 "same_standalone_core":True,"selection":"hia build --kind object, or explicit --backend native; direct API",
+                 "same_standalone_core":True,"selection":"explicit hia build --backend native or Core API backend=native",
                  "llvm_ir_used":False,"assembler_used":False,"fallback_used":False},
                 {"backend":"verified-machine","entry":"hepta.hia_verified_kernel.build_verified_kernel",
                  "same_standalone_core":True,"selection":"hia build --kind shared with default --backend auto",
@@ -49,7 +49,7 @@ def route_inventory():
                  "selection":"hia build --backend selfhost or explicit Core API; compiler manifest and SHA256 required",
                  "profile":"hepta.hia.program.selfhost-elf-linux-x86_64.v1",
                  "target":"x86_64-unknown-linux-gnu","kinds":["object"],
-                 "input":"bounded primitive Core v8 with scalar exports",
+                 "input":"bounded primitive Core v6-v9 with scalar exports; nominal and public/D compiler selections retain their own manifests",
                  "required_options":["manifest","manifest_sha256"],
                  "hosted_admission_and_publication":True,
                  "whole_language_self_hosted":False,"whole_native_delivery_qualified":False,
@@ -59,9 +59,9 @@ def route_inventory():
                  "entry":"hepta.hia_program_aarch64_direct.build_program_aarch64_direct",
                  "same_standalone_core":True,
                  "selection":"hia build --backend aarch64-direct or explicit hosted Core API",
-                 "profile":"hepta.hia.program.direct-linux-aarch64-reference.v1",
+                 "profile":"hepta.hia.program.direct-linux-aarch64-main-reference.v1",
                  "target":"aarch64-unknown-linux-gnu","kinds":["object"],"format":"ELF64",
-                 "input":"explicit primitive v1-v9; current scalar, control-flow and byte/word-resource operations",
+                 "input":"explicit primitive v1-v8; current scalar, control-flow and byte-resource operations",
                  "producer":"hosted-python","hosted_admission_and_publication":True,
                  "self_hosted":False,"mcp_producer_available":False,
                  "native_execution_established":False,"whole_native_delivery_qualified":False,
@@ -106,6 +106,19 @@ def route_inventory():
                 {"backend":"interpreter","entry":"hepta.hia_program_runtime.execute_program",
                  "same_standalone_core":True,"selection":"explicit reference/research tool only",
                  "agent_entry_allowed":False,"fallback_used":False}] }
+    from .hia_core_api import build_profiles
+    profiles = build_profiles()
+    for route in inventory["backends"]:
+        # Preserve the historical route name while publishing the exact public
+        # API/CLI selector. Research routes are not public build selections.
+        backend = "native" if route["backend"] == "direct-machine" else route["backend"]
+        if backend in profiles:
+            route["build_backend"] = backend
+            route["build_profile"] = profiles[backend]
+            route["profile"] = profiles[backend]["profile"]
+            route["target"] = profiles[backend]["target"]
+            route["kinds"] = list(profiles[backend]["kinds"])
+    return inventory
 
 def admit_route(route, payload, **context):
     if context:raise RouteRejected("E_HIA_ROUTE_CONTEXT: standalone inputs accept no source override")

@@ -25,6 +25,7 @@ from hepta.hia_schema import PRIMITIVE_PROFILES
 from hepta.hia_agent_assembly import render_assembly
 from tools.generate_hia_selfhost import Builder,compact_authoring_cfg,total_scalar_functions
 from tools.generate_hia_sha256 import source_program as sha_source
+from tools.hia_build_profiles_source import DATA_SOURCES, build_profiles_from_source
 # Exact R20 authoring helper is private to this component. The retained
 # streaming-SHA owner and its generator keep their current baseline bytes.
 STREAM_WORD_HELPERS = r'''
@@ -103,8 +104,9 @@ class Table:
         if value is None:return self.add(0,0,0)
         if type(value)is bool:return self.add(1,0,int(value))
         if type(value)is int:
-            assert 0<=value<65536
-            return self.add(2,0,value)
+            if not 0 <= value < (1 << 64):
+                raise ValueError('discovery integer must be an unsigned 64-bit value')
+            return self.add(2 if value < 65536 else 10,0,value)
         if type(value)is str:
             raw=value.encode('ascii')
             return self.add(3,0,raw)
@@ -139,6 +141,8 @@ class Table:
                     for child in data:payload.extend(struct.pack('<H',child))
                 elif kind==9:
                     value=HEX_HASH;n=64
+                elif kind==10:
+                    n=8;payload.extend(struct.pack('<Q',data))
                 else:raise ValueError(kind)
             headers.append(struct.pack('<BBHHH',kind,flags,value,n,extra))
         return b''.join(headers)+payload
@@ -160,6 +164,7 @@ def metadata_domain(schema_version=None):
 _CAPABILITY_DEFAULTS = {'agent-extended-v1': 'native', 'native-c703-v1': 'auto'}
 _CAPABILITY_NAMES = frozenset((
     'BUILD_TARGETS', 'HIA_BUILD_BACKENDS', '_default_build_backend', 'extended_contract',
+    'build_profiles',
 ))
 
 
@@ -283,11 +288,15 @@ def _current_capability_bindings(tree, capfn, actions):
 
     expected_import = ast.parse(
         'from .hia_core_api import BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP\n').body[0]
+    profiles_import = ast.parse(
+        'from .hia_core_api import BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP, build_profiles\n').body[0]
     imports = [node for node in tree.body if isinstance(node, ast.ImportFrom)
                and any((alias.asname or alias.name) in ('BUILD_BACKENDS', 'BUILD_TARGETS')
                        for alias in node.names)]
-    if len(imports) != 1 or not _capability_ast_equal(imports[0], expected_import):
+    if len(imports) != 1 or not any(_capability_ast_equal(imports[0], item)
+                                  for item in (expected_import, profiles_import)):
         raise ValueError('unsupported Core capability constant import')
+    include_profiles = _capability_ast_equal(imports[0], profiles_import)
     for name, expression in (
             ('HIA_BUILD_BACKENDS', '("auto", *BUILD_BACKENDS)'),
             ('HIA_BUILD_TARGETS', 'BUILD_TARGETS')):
@@ -303,6 +312,8 @@ def _current_capability_bindings(tree, capfn, actions):
         '_default_build_backend': defaults[0], 'agent_capabilities': capfn,
         'list': None,  # These calls use the unshadowed builtin.
     }
+    if include_profiles:
+        allowed_cli['build_profiles'] = imports[0]
     for name in ('HIA_AGENT_ACTIONS', 'HIA_BUILD_BACKENDS', 'HIA_BUILD_TARGETS'):
         value = _capability_assignment(tree, name)
         allowed_cli[name] = next(node for node in tree.body
@@ -324,25 +335,33 @@ def _current_capability_bindings(tree, capfn, actions):
         constants[name] = value
     _check_capability_module_bindings(api_tree, allowed_api)
 
+    # Reject an unreviewed descriptor source before installation-profile I/O.
+    projected_profiles = (build_profiles_from_source(BASE, _check_capability_module_bindings)
+                          if include_profiles else None)
+
     # Existing closed read-only installation admission, never the CLI policy.
     from hepta.hia_agent_contract_profile import installed_contract_profile
     profile = installed_contract_profile()
     if type(profile) is not str or profile not in _CAPABILITY_DEFAULTS:
         raise ValueError('unsupported capability installation profile')
-    return {
+    bindings = {
         'HIA_AGENT_ACTIONS': actions,
         'BUILD_TARGETS': constants['BUILD_TARGETS'],
         'HIA_BUILD_BACKENDS': ('auto', *constants['BUILD_BACKENDS']),
         'extended_contract': profile == 'agent-extended-v1',
         '_default_build_backend': _CAPABILITY_DEFAULTS[profile],
     }
+    if include_profiles:
+        bindings['build_profiles'] = projected_profiles
+    return bindings
 
 
 def _project_current_capability(node, bindings):
     """Interpret reviewed data forms, without eval or CLI policy execution."""
     if isinstance(node, ast.Constant) and type(node.value) in (str, int, bool, type(None)):
         return node.value
-    if isinstance(node, ast.Name) and node.id in bindings and node.id != '_default_build_backend':
+    if isinstance(node, ast.Name) and node.id in bindings \
+            and node.id not in ('_default_build_backend', 'build_profiles'):
         return bindings[node.id]
     if isinstance(node, (ast.List, ast.Tuple)):
         values = [_project_current_capability(item, bindings) for item in node.elts]
@@ -364,6 +383,8 @@ def _project_current_capability(node, bindings):
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and not node.keywords:
         if node.func.id == '_default_build_backend' and not node.args:
             return bindings['_default_build_backend']
+        if node.func.id == 'build_profiles' and not node.args and 'build_profiles' in bindings:
+            return bindings['build_profiles']
         if node.func.id == 'list' and len(node.args) == 1:
             argument = node.args[0]
             allowed = (isinstance(argument, ast.Name)
@@ -846,6 +867,27 @@ def source_program(*, capabilities=None, schema_version=None):
     raw=table.encode()
     assert TABLE_BASE+len(raw)<STACK_BASE
     source=SEMANTICS
+    if any(kind == 10 for kind, _, _ in table.nodes):
+        # Preserve every historical small-integer source byte. New integers
+        # read their payload through an explicit full-width helper: get/put
+        # below are deliberately narrowed for cursor and stack cells only.
+        before = 'if kind == 2:\n                    integer(w, value)'
+        after = ('if kind == 2 or kind == 10:\n'
+                 '                    if kind == 10:\n'
+                 '                        value = table_integer(w, value)\n'
+                 '                    integer(w, value)')
+        if source.count(before) != 1:
+            raise ValueError('discovery complete integer rendering branch differs')
+        source = source.replace(before, after)
+        source += '''
+def table_integer(w:mutbuf, at:u64) -> u64:
+    value = 0
+    index = 0
+    while index < 8:
+        value = value | (byte(w, at + index) << (index * 8))
+        index = index + 1
+    return value
+'''
     constants={'MAGIC':MAGIC,'WORK_BYTES':WORK_BYTES,'TABLE_BASE':TABLE_BASE,'STACK_BASE':STACK_BASE,
                'JSON_BASE':JSON_BASE,'JSON_BYTES':JSON_BYTES,'COUNT_AT':COUNT_AT,'RAW_HASH':RAW_HASH,
                'HEX_HASH':HEX_HASH,'NODE_COUNT':len(table.nodes),'CAP_ROOT':cap,'CAT_ROOT':cat,
@@ -878,9 +920,35 @@ def source_program(*, capabilities=None, schema_version=None):
     seed=bytearray(raw)
     seed.extend(bytes((-len(seed))%8))
     chunks=[]
-    for at in range(0,len(seed),8):
-        value=int.from_bytes(seed[at:at+8],'little')
-        if value:chunks.append(f'    put(w, {TABLE_BASE+at}, {value})')
+    word_initializers = 0
+    batched_seed = word_memory and any(kind == 10 for kind, _, _ in table.nodes)
+    if batched_seed:
+        # The expanded current descriptors share one fixed four-word writer.
+        # Literal values stay data; the original compiler ceilings are kept.
+        # Explicit historical byte profiles retain their complete old source.
+        seed.extend(bytes((-len(seed)) % 32))
+        if TABLE_BASE + len(seed) > STACK_BASE:
+            raise ValueError('current metadata seed overlaps the original stack')
+        for at in range(0, len(seed), 32):
+            values = [int.from_bytes(seed[pos:pos + 8], 'little')
+                      for pos in range(at, at + 32, 8)]
+            if any(values):
+                chunks.append(f'    seed_words(w, {TABLE_BASE + at}, '
+                              + ', '.join(str(value) for value in values) + ')')
+                word_initializers += 4
+        source += '''
+def seed_words(w:mutbuf, at:u64, first:u64, second:u64, third:u64, fourth:u64) -> u64:
+    word_store(w, at, first)
+    word_store(w, at + 8, second)
+    word_store(w, at + 16, third)
+    word_store(w, at + 24, fourth)
+    return 0
+'''
+    else:
+        for at in range(0,len(seed),8):
+            value=int.from_bytes(seed[at:at+8],'little')
+            if value:chunks.append(f'    put(w, {TABLE_BASE+at}, {value})')
+        word_initializers = len(chunks)
     pieces=[]
     for k in range(0,len(chunks),128):
         pieces.append(f'def seed_{k//128}(w:mutbuf) -> u64:\n'+'\n'.join(chunks[k:k+128])+'\n    return 0\n')
@@ -888,7 +956,7 @@ def source_program(*, capabilities=None, schema_version=None):
     source+=f'    fill_range(w, {TABLE_BASE}, {len(seed)}, 0)\n'
     for k in range(len(pieces)):source+=f'    seed_{k}(w)\n'
     source+='    return 0\n'+'\n'.join(pieces)
-    metadata={'nodes':len(table.nodes),'seed_bytes':len(raw),'seed_word_initializers':len(chunks),
+    metadata={'nodes':len(table.nodes),'seed_bytes':len(raw),'seed_word_initializers':word_initializers,
               'capabilities_root':cap,'catalog_root':cat,'table_sha256':hashlib.sha256(raw).hexdigest(),
               'schema_count':len(profiles),'instruction_records':len(opcodes),
               'final_json_documents_stored':0,'catalog_digests_stored':0,
@@ -941,8 +1009,8 @@ def put(w:mutbuf, index:u64, value:u64) -> u64:
 # Only the complete reviewed current HIA program selects these two lowerings.
 # Generic document() probes and both explicit historical metadata profiles keep
 # their original helpers, memory widths, traps, and full generated bytes.
-CURRENT_BOUNDED_AST_SHA256 = 'fb882ab9abab50780fd72e6b93624ca76b6194375f2b8132eb7e8e6218689d6f'
-CURRENT_TABLE_SHA256 = '3741f6f3a6cd0ff41d01d9417813bc86130c43af100b9d8361554d78ee1a02aa'
+CURRENT_BOUNDED_AST_SHA256 = '6bccc1be681b219c53257d43433c49870a9eb7d3a561a5c1e883395adb9918da'
+CURRENT_TABLE_SHA256 = '30079000c542af68b0bd76374a5d23fa46e63cc6bc32566bc57802cd32731228'
 CURRENT_TABLE_CALLERS = frozenset(('less_string', 'sort_tables', 'resolve', 'allowed', 'render'))
 CURRENT_TABLE_WORD_HELPERS = r'''
 def u16(w:mutbuf, at:u64) -> u64:
@@ -973,7 +1041,7 @@ def current_table_bounds(table, schema_count):
         if string:
             require(table.nodes[value - 1][0] == 3)
     for kind, flags, data in table.nodes:
-        require(type(kind) is int and 0 <= kind <= 9 and type(flags) is int)
+        require(type(kind) is int and 0 <= kind <= 10 and type(flags) is int)
         require(flags in (0, 1) if kind == 4 else flags == 0)
         if kind in (0, 1, 2):
             require(type(data) is int and 0 <= data < 65536)
@@ -998,6 +1066,8 @@ def current_table_bounds(table, schema_count):
             require(type(data) is tuple and len(data) == (2 if kind == 8 else schema_count))
             for entry in data:
                 child(entry)
+        elif kind == 10:
+            require(type(data) is int and 65536 <= data < (1 << 64))
         else:
             require(data == ())
     raw = table.encode()
@@ -1215,6 +1285,7 @@ def document(source, *, module='cli_discovery_json', word_memory=False):
 
 
 def standalone_capabilities_source():
+    before = identities(standalone=True)
     from tools.generate_hia_agent_stdio import writes
 
     capabilities = capabilities_from_source((BASE / 'hepta/cli.py').read_text())
@@ -1244,18 +1315,31 @@ def put_word(o:mutbuf, at:u64, value:u64) -> u64:
         index = index + 1
     return 0
 '''
-    return render_assembly(document(source, module='native_core_entry_capabilities')).encode()
+    raw = render_assembly(document(source, module='native_core_entry_capabilities')).encode()
+    if identities(standalone=True) != before:
+        raise ValueError('standalone capabilities authoring input changed')
+    return raw
 
-def identities():
+def identities(*, include_build_profiles=False, standalone=False):
     rows=[]
-    for name in DEPENDENCIES:
+    names = DEPENDENCIES
+    if include_build_profiles or standalone:
+        names += (*DATA_SOURCES, 'tools/hia_build_profiles_source.py',
+                  'tools/generate_hia_cli_discovery_json.py')
+    if standalone:
+        names += ('tools/generate_hia_agent_stdio.py',)
+    for name in names:
         data=(BASE/name).read_bytes()
         rows.append({'path':name,'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest(),
                      'git_blob':hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()})
     return rows
 
 def generation(*, capabilities=None, schema_version=None):
-    before=identities()
+    # Default generation binds the complete current descriptor domain before
+    # any CLI source read. Explicit historical metadata never reads those
+    # producers and keeps its original input closure, report and HIA bytes.
+    include_profiles = capabilities is None
+    before=identities(include_build_profiles=include_profiles)
     source,metadata=source_program(capabilities=capabilities,schema_version=schema_version)
     data=document(source, word_memory=capabilities is None and schema_version is None)
     raw=render_assembly(data).encode('utf-8')
@@ -1266,7 +1350,7 @@ def generation(*, capabilities=None, schema_version=None):
     if not (counts['functions']<=128 and counts['blocks']<=1536 and counts['operations']<=8192
             and counts['max_ssa']<=2047 and len(raw)<=1048576):
         raise ValueError('discovery JSON authoring exceeds the unchanged compiler profile')
-    if identities()!=before:
+    if identities(include_build_profiles=include_profiles)!=before:
         raise ValueError('discovery JSON authoring input changed')
     return raw, {'schema':'hepta.hia.cli-discovery-json-generation.v1',
                  'scope':'SOURCE_GENERATION_NOT_RUNTIME_OR_COLD_QUALIFICATION',
