@@ -25,8 +25,8 @@ REQUEST_LIMIT = 128 + SET_LIMIT + DISPATCH_LIMIT
 OUTPUT_BYTES = 4096
 CTX = 240000
 SET_TABLE = 180000
-SET_STATE = 218000
-SET_VOLUMES = 217000
+SET_STATE = 221000
+SET_VOLUMES = 220000
 TABLE = 8192
 ROW = 96
 RECORD = 65536
@@ -128,7 +128,7 @@ def prepare(s:readbuf,w:mutbuf) -> u64:
 def emit(s:readbuf,o:mutbuf,w:mutbuf) -> u32:
     count = word_load(w,CTX+16)
     total = word_load(w,CTX+40)
-    if count == 0 or count > 384 or total == 0 or total > ZIP_LIMIT:
+    if count == 0 or count > MEMBER_LIMIT or total == 0 or total > ZIP_LIMIT:
         return INVALID
     section = word_load(w,CTX+56)
     index = word_load(w,CTX+64)
@@ -277,7 +277,7 @@ def admit_set(s:readbuf,w:mutbuf,base:u64,extent:u64) -> u64:
     volumes = word_load(s,base+16)
     count = word_load(s,base+24)
     manifest = word_load(s,base+32)
-    if volumes == 0 or volumes > 4 or count == 0 or count > 384:
+    if volumes == 0 or volumes > 4 or count == 0 or count > MEMBER_LIMIT:
         return INVALID
     if word_load(s,base+40) != extent or manifest > 131072 or manifest > extent:
         return INVALID
@@ -396,7 +396,11 @@ return total
     literals += literal(16,b'"')
     tree = ast.parse(ENTRY + ADMIT + literals)
     tree.body += [plan,*helpers,*common.body]
-    values = dict(WORK_BYTES=WORK_BYTES,OUTPUT_BYTES=OUTPUT_BYTES,SET_LIMIT=SET_LIMIT,
+    limit = collection.CONSTANTS["MEMBER_LIMIT"]
+    if (SET_TABLE+limit*ROW > SET_VOLUMES or SET_VOLUMES+4*64 > SET_STATE
+            or TABLE+(limit+4)*ROW > RECORD or RECORD+(limit+4)*224 > SET_TABLE):
+        raise ValueError("wheel tables overlap")
+    values = dict(MEMBER_LIMIT=limit,WORK_BYTES=WORK_BYTES,OUTPUT_BYTES=OUTPUT_BYTES,SET_LIMIT=SET_LIMIT,
                   DISPATCH_LIMIT=DISPATCH_LIMIT,REQUEST_LIMIT=REQUEST_LIMIT,
                   CTX=CTX,SET_TABLE=SET_TABLE,SET_STATE=SET_STATE,SET_VOLUMES=SET_VOLUMES,
                   TABLE=TABLE,ROW=ROW,RECORD=RECORD,NAME=NAME,META=META,DIGEST=DIGEST,

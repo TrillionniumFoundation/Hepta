@@ -455,7 +455,7 @@ def wheel_json_pin(w:mutbuf, at:u64, size:u64, digest:u64) -> u64:
     return at + 2
 
 def wheel_receipt(s:readbuf, w:mutbuf) -> u64:
-    if get(w, Z_VERIFIED) != 1 or get(w, W_COUNT) == 0 or get(w, W_COUNT) > 384:
+    if get(w, Z_VERIFIED) != 1 or get(w, W_COUNT) == 0 or get(w, W_COUNT) > 400:
         return 0
     at = wheel_json_text(w, W_JSON, C_JSON_START, L_JSON_START)
     copy(s, w, W_PACKAGE_DIGEST, length(s) - 48, 32)

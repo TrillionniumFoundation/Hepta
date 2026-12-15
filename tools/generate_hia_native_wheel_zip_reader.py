@@ -48,7 +48,7 @@ SOURCE = r'''def wheel_zip(s:readbuf, o:mutbuf, w:mutbuf, phase:u64, r:u64) -> u
     if failed(r):
         return finish(o, w, 74)
     if phase == 7600:
-        if get(w, W_COUNT) == 0 or get(w, W_COUNT) > 384 or get(w, W_VOLUMES) == 0 or get(w, W_VOLUMES) > 4:
+        if get(w, W_COUNT) == 0 or get(w, W_COUNT) > 400 or get(w, W_VOLUMES) == 0 or get(w, W_VOLUMES) > 4:
             return finish(o, w, 65)
         if get(w, W_WHEEL_SIZE) < 22 or get(w, W_WHEEL_SIZE) > W_ZIP_LIMIT or get(w, W_WHEEL_FD) < 3:
             return finish(o, w, 65)
@@ -156,7 +156,7 @@ def zip_payload(s:readbuf, o:mutbuf, w:mutbuf, phase:u64, r:u64) -> u32:
 
 def zip_expected(w:mutbuf) -> u64:
     index = get(w, Z_INDEX)
-    if index >= get(w, W_COUNT) + 4 or index >= 388:
+    if index >= get(w, W_COUNT) + 4 or index >= 404:
         return 0
     row = Z_ROWS + index * Z_ROW_BYTES
     put(w, Z_CONTENT_BASE, 0)

@@ -187,11 +187,24 @@ class NativeWheelCollectionTests(unittest.TestCase):
         package = collection(groups)
         self.verify_zip(self.run_native(request(package,self.original,self.replacement)),groups,package)
 
-    def test_maximum_384_members(self):
+    def test_original_384_members(self):
         rows = [(f"a{i:03d}".encode(),0o400,b"") for i in range(383)] + [(b"hia",0o500,self.original)]
         groups = [rows[i:i+96] for i in range(0,384,96)]
         package = collection(groups)
         self.verify_zip(self.run_native(request(package,self.original,self.replacement)),groups,package)
+
+    def test_collection_total_and_volume_limits(self):
+        for count in (385, 389, 400, 401):
+            rows = [(("a%03d" % i + "x"*123).encode(),0o400,bytes([i%256])) for i in range(count-1)]
+            rows.append((b"hia",0o500,self.original))
+            groups = [rows[:384], rows[384:]]
+            package = collection(groups)
+            raw = request(package,self.original,self.replacement)
+            if count > 400:
+                self.reject(raw)
+            else:
+                self.verify_zip(self.run_native(raw),groups,package)
+            self.reject(request(collection([rows]),self.original,self.replacement))
 
     def test_canonical_extended_volume_count(self):
         rows = [(f"a{i:03d}".encode(),0o400,b"") for i in range(256)] + [(b"hia",0o500,self.original)]

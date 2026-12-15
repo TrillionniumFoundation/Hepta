@@ -14,7 +14,7 @@
 .equ OUTPUT_CAP,4096
 .equ MAP_BYTES,1078341632
 .equ ZIP_LIMIT,1079115776
-.equ MAX_CALLS,1166
+.equ MAX_CALLS,1214
 
 _start:
  cmp QWORD PTR [rsp],1
@@ -101,7 +101,7 @@ archive_hole: .long 0
  mov rcx,[r14+40]
  cmp rcx,5
  jb policy_exit
- cmp rcx,388
+ cmp rcx,404
  ja policy_exit
  cmp QWORD PTR [rbp],0
  jne check_totals

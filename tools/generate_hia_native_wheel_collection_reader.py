@@ -45,7 +45,7 @@ SOURCE = r'''def wheel_package(s:readbuf, o:mutbuf, w:mutbuf, phase:u64, r:u64) 
         volumes = get(w, W_MANIFEST + 16)
         count = get(w, W_MANIFEST + 24)
         size = get(w, W_MANIFEST + 32)
-        if volumes == 0 or volumes > 4 or count == 0 or count > 384:
+        if volumes == 0 or volumes > 4 or count == 0 or count > 400:
             return finish(o, w, 65)
         if get(w, W_MANIFEST + 40) != get(w, W_SIZE) or size > 131072 or size > get(w, W_SIZE):
             return finish(o, w, 65)
