@@ -186,6 +186,76 @@ class ReferenceFixturePreservationTests(unittest.TestCase):
 
 
 class AssemblyConstructionBoundaryTests(unittest.TestCase):
+    def test_reference_execution_keeps_each_vm_admission_canonical_result_and_trap(self):
+        from hepta import hia_program_runtime as runtime
+        from tools.hia_selfhost_references import _execute_reference_assembly
+        source = ('hia-asm.v1 hepta.hia.program.v8 reference_boundary\n'
+                  'exports(add)\n'
+                  'fn add(a:u8,b:u8) -> (u8) effects(trap) entry(start)\n'
+                  'block start(a:u8,b:u8)\n'
+                  '  result:u8 = int.add.checked(a,b)\n'
+                  '  ret(result)\nend\n')
+        checked = assembly.assemble_program(source)
+        arguments = ([0, 0], [254, 1], [255, 1])
+        expected = []
+        for values in arguments:
+            try:
+                expected.append(runtime.execute_program(checked, 'add', values))
+            except runtime.HIAProgramTrap as exc:
+                expected.append(exc.report)
+        self.assertEqual([row['status'] for row in expected], ['returned', 'returned', 'trapped'])
+        self.assertEqual(expected[-1]['error']['code'], 'overflow')
+        verify = runtime.verify_program
+        observed = []
+        def observe(document):
+            self.assertIs(type(document), dict)
+            result = verify(document)
+            observed.append(result.canonical_bytes)
+            return result
+        for spelling in (source, source.encode()):
+            actual = []
+            with patch.object(runtime, 'verify_program', side_effect=observe), patch.object(
+                    assembly, 'verify_program', side_effect=AssertionError('duplicate admission')):
+                for values in arguments:
+                    try:
+                        actual.append(_execute_reference_assembly(spelling, 'add', values))
+                    except runtime.HIAProgramTrap as exc:
+                        actual.append(exc.report)
+            self.assertEqual(actual, expected)
+        self.assertEqual(observed, [checked.canonical_bytes] * 6)
+
+    def test_reference_execution_preserves_source_core_and_entry_refusals(self):
+        from hepta import hia_program_runtime as runtime
+        from tests.test_hia_agent_assembly import SOURCE
+        from tools.hia_selfhost_references import _execute_reference_assembly
+        def original(source, function, arguments):
+            return runtime.execute_program(assembly.assemble_program(source), function, arguments)
+        def refusal(call, source, function, arguments):
+            with self.assertRaises(assembly.HIAProgramRejected) as caught:
+                call(source, function, arguments)
+            exc = caught.exception
+            cause = exc.__cause__
+            return (type(exc), str(exc), exc.code, getattr(exc, 'phase', None),
+                    getattr(exc, 'line', None), type(cause), str(cause),
+                    getattr(cause, 'code', None))
+        invalid_sources = (None, bytearray(SOURCE.encode()), b'\xff', '\ufeff' + SOURCE,
+                           SOURCE.replace('end\n', ''), SOURCE.replace('ret(answer)', 'ret(missing)'),
+                           SOURCE.replace('int.add.wrap', 'not_an_opcode'))
+        for source in invalid_sources:
+            with self.subTest(source=repr(source)[:80]):
+                expected = refusal(original, source, 'missing_entry', [True])
+                # Syntax or Core rejection must still precede VM construction,
+                # even if this invocation also has invalid entry arguments.
+                with patch.object(runtime, '_Machine', side_effect=AssertionError('invalid Core ran')):
+                    actual = refusal(_execute_reference_assembly, source, 'missing_entry', [True])
+                self.assertEqual(actual, expected)
+        for function, arguments in (('missing_entry', [1, 2]), ('total', []),
+                                    ('total', [True, 1]), ('total', [2**32, 1]),
+                                    ('total', None)):
+            with self.subTest(function=function, arguments=arguments):
+                self.assertEqual(refusal(_execute_reference_assembly, SOURCE, function, arguments),
+                                 refusal(original, SOURCE, function, arguments))
+
     def test_batch_construction_cannot_admit_a_bad_helper(self):
         from tools.hia_selfhost_batch import batch_cases
         from tools import hia_selfhost_signed_cases as signed
