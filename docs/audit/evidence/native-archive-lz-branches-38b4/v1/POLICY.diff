@@ -1,0 +1,26 @@
+--- original-policy
++++ candidate-policy
+@@ -997,9 +997,9 @@
+         token = token_word & 255
+         amount = token_word >> 8 & 65535
+         pos = pos + 3
+-        if amount == 0:
+-            return 0
+         if token == 0:
++            if amount == 0:
++                return 0
+             if amount > end - pos or amount > size - out:
+                 return 0
+             pos = pos + amount
+@@ -1007,10 +1007,7 @@
+         else:
+             if token != 1 or amount < 8 or end - pos < 2:
+                 return 0
+-            if end - pos >= 5:
+-                distance = token_word >> 24 & 65535
+-            else:
+-                distance = word_load(w, pos) & 65535
++            distance = token_word >> 24 & 65535
+             pos = pos + 2
+             if distance == 0 or distance > out or amount > size - out:
+                 return 0

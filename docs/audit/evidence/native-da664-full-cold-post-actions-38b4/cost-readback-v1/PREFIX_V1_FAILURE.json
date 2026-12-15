@@ -1,0 +1,10 @@
+{
+  "schema": "hepta.original-evidence-reader-failure.v1",
+  "reader_git": "ada61b900d7983a39bc0e71bc81b613d9d0839a6",
+  "status": "FAIL",
+  "native_or_product_execution": false,
+  "source_or_original_evidence_modified": false,
+  "cause": "First prefix data reader placed the receipt after stdout/stderr; original driver make_result puts the receipt immediately after its 64-byte header.",
+  "correction": "Only receipt offset changed from 64+out+err to 64. v1 remains retained; v2 actual data read completed 26 phases.",
+  "original_product_failure_preserved": "native deadline 180 seconds, later five chain stages unexecuted"
+}
