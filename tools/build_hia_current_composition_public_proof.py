@@ -589,6 +589,7 @@ def build(source_root, root_receipt, output, expected_head):
                       root_receipt=pin(receipt_raw), bootstrap_custody=ROOT_CUSTODY,
                       root_bytes_reused_without_qualification=True)
         loaded_sources()
+        remaining()
         begin("independent-native-compiler")
         boot = preseed.Builder(root, output / "compiler-bootstrap", root_receipt)
         boot.record.update(purpose="INDEPENDENT_COMPILER_B0_ONLY", partial_construction=True,
