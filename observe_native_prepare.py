@@ -1,4 +1,4 @@
-"""Observe one normal native preparation on exact 85fe in an isolated Actions checkout.
+"""Observe one normal native preparation on exact df7 in an isolated Actions checkout.
 
 Original preseed report bytes and images are retained as inputs. A single
 product locator is projected reversibly; no original execution is replayed.
@@ -23,17 +23,19 @@ PREPARATION = OUT / 'preparation'
 PRESEED = OUT / 'locator-preseed'
 PRESEED_OBSERVATION = SUPPLIER / 'preseed-original-observation.json'
 PRESEED_SOURCE = Path('/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/native-keyword-current-616618-contract-source-v1')
-HEAD = '85fe0d59c54c3813f9c774af07c046c852bded25'
-TREE = '1be3818cc5a1105033d83e3da533ca8e15b358b3'
+HEAD = 'df7efdb10f957ae8ecd411ad0f353abf8e6919ea'
+TREE = '76f94c3ed8b6b706c780cd29398f90732cc1992d'
 PROFILE = 'current-composition-ndu-v1'
 SOURCE_PHASE_PROFILE = 'current-source-length-frame-v1'
-RUNNER_BRANCH = 'audit/hia-85fe-normal-prepare-actions-38b4-v1'
-RUNNER_FILES = ('.github/workflows/hia-normal-prepare-85fe.yml', 'observe_native_prepare.py')
+FACTORY_PROFILE = 'current-word-factory-v1'
+RUNNER_BRANCH = 'audit/hia-df7-normal-prepare-actions-38b4-v1'
+RUNNER_FILES = ('.github/workflows/hia-normal-prepare-df7.yml', 'observe_native_prepare.py')
 SUPPLIER_COMMIT = '9dd7c6befa3f82e305783497b6093e68259e0da9'
 SUPPLIER_PREFIX = 'docs/audit/evidence/native-060-actions-preseed-inputs-38b4/'
 SUPPLIER_FILES = json.loads("{\"CUSTODY.json\":{\"bytes\":5069,\"sha256\":\"0e62983995892b3ad7a2251a1a796ace2342e07ff0e2833426923f05e57f7f8b\",\"git_blob\":\"e22fa78b0cea9339c768b1d984ee787fdacc15df\"},\"preseed-original-report.json\":{\"bytes\":67621,\"sha256\":\"5f5fd895c51e4497f5ac167ddeaece3ec8a0089ff8b8361446703df657884d13\",\"git_blob\":\"0368f01e716bc52143d41fd834cd7324ca268125\"},\"preseed-original-observation.json\":{\"bytes\":14196,\"sha256\":\"261247e0a63dcfda0b4e2544beeb3b3138f1330178f96cae2085ab0d862a5104\",\"git_blob\":\"604f4a94e033cf8e7848662fb912a9c4e6e3565b\"},\"source-controls/RESULT.json\":{\"bytes\":7319,\"sha256\":\"8fd975c9a1f41c1461c3a8bce33a83e30e952de8928a8bfb28bc2711d7bc9aa1\",\"git_blob\":\"48627c0dcfc2898ea8e6d147deb40643dc9d3eb1\"},\"source-controls/stderr.bin\":{\"bytes\":1828,\"sha256\":\"f3ded08e02fb82314d50696abe8692b8986c67a7e5e56039f2f4415edae52858\",\"git_blob\":\"4808519333c6ebb221c67ca1818e44e9ecea1830\"},\"source-controls/ARTIFACT_READBACK.json\":{\"bytes\":6006,\"sha256\":\"652ba198c92cbbebdbb9bd55309488ee4d63b31161df148a78093a258b254733\",\"git_blob\":\"3b51110914c884a1723d57a0f36f8afdb9c919e6\"},\"products/hia-source-contract\":{\"bytes\":59728,\"sha256\":\"8d695b0ce40adde9ead0c35c7e4e2fc989d6e0c651899a107080ef8c695ed81f\",\"git_blob\":\"f35963df6fc356368deff19d3e566325f8e8f67e\"},\"products/tmp-build-entry-packer\":{\"bytes\":27828,\"sha256\":\"7052ce4a8a44cf84ac2b5b722b12a34600771d47fe893e193866d9ddd428882e\",\"git_blob\":\"689d904b499d30e1099ca12b77a2c4fc46a20c2d\"},\"products/tmp-build-entry-policy\":{\"bytes\":289224,\"sha256\":\"366ae951604b03cbf7ac27b96326e46607c69c664f2bdbd818c7f4760d3a64d1\",\"git_blob\":\"fce56788eea167714cb262eb5802f4072d8030bb\"},\"products/tmp-cold-sha256-flat\":{\"bytes\":97423,\"sha256\":\"78fbaa063ef5b054e2888332242cb2538a93d4af6daa43b080bbe6ada1b3cc80\",\"git_blob\":\"ec50cb1ccd42a653e638453fe2d9c0b227e26351\"},\"products/tmp-source-bootstrap-entry-packer\":{\"bytes\":27828,\"sha256\":\"87c88553a5c93b67504d4005911dcd3b28d49b5d4265fedaa2528f211af8db62\",\"git_blob\":\"75ac3e5bd25efe7712df7be797c1e648348ca1ef\"},\"products/tmp-source-bootstrap-entry-policy\":{\"bytes\":294473,\"sha256\":\"885901388a9f636691e20989061cc30ffaf4cba2ca4f06820a17b6f349cca2cb\",\"git_blob\":\"b8aca7800fcf38280eabce316bf6fe3782782715\"}}")
-CURRENT_CONTROL_ARTIFACT = {'bytes': 1802544, 'sha256': '7ad7f74e39ed97af93a9d49d868d94ccc6317dd5bcd3281d7d118f1365159682'}
-CURRENT_CONTROL_EXPECTED = json.loads("{\"cleanup_escalation_seconds\": 3, \"cleanup_seconds\": 3, \"command\": [\"/home/runner/work/_temp/hia-85fe-venv/bin/python\", \"-B\", \"tools/run_hia_unittest_gate.py\", \"tests.test_hia_cold_source_phase_plans.ColdExportsSourceLayoutTests\", \"tests.test_hia_cold_source_phase_plans.SourceFrameRecipeProfileTests\", \"tests.test_hia_cold_source_phase_plans.ColdSourcePhasePlanTests.test_regeneration_is_idempotent_and_preserves_other_54_catalog_entries\", \"tests.test_hia_cold_source_phase_plans.ColdSourcePhasePlanTests.test_mismatched_existing_catalog_is_refused_before_publication\", \"tests.test_hia_cold_source_phase_plans.ColdSourcePhasePlanTests.test_metadata_conflicts_duplicates_and_changed_deadlines_are_not_normalized\", \"tests.test_hia_cold_source_phase_plans.ColdSourcePhasePlanTests.test_development_snapshot_includes_the_actual_authors_and_regression\", \"tests.test_hia_cold_source_phase_plans.ColdCoreSourceReferenceTests.test_changed_source_requires_normal_regeneration_without_writing_on_check\"], \"environment\": {\"cpu_affinity_actual\": [0], \"cpu_affinity_before\": [0, 1, 2, 3], \"cpu_quota_changed\": false, \"dependencies\": [{\"name\": \"attrs\", \"version\": \"26.1.0\"}, {\"name\": \"jsonschema\", \"version\": \"4.26.0\"}, {\"name\": \"jsonschema-specifications\", \"version\": \"2025.9.1\"}, {\"name\": \"pip\", \"version\": \"25.0.1\"}, {\"name\": \"referencing\", \"version\": \"0.37.0\"}, {\"name\": \"rpds-py\", \"version\": \"2026.9.1\"}, {\"name\": \"setuptools\", \"version\": \"78.1.1\"}, {\"name\": \"typing_extensions\", \"version\": \"4.16.0\"}, {\"name\": \"z3-solver\", \"version\": \"4.15.4.0\"}], \"executable\": \"/home/runner/work/_temp/hia-85fe-venv/bin/python\", \"image_os\": \"ubuntu24\", \"image_version\": \"20261129.29.1\", \"logical_cpus\": 4, \"new_memory_limit\": null, \"nice_actual\": 10, \"nice_before\": 0, \"platform\": \"Linux-7.0.0-1020-azure-x86_64-with-glibc2.39\", \"provider\": \"GitHub Actions\", \"python\": \"3.12.12 (main, Oct 10 2025, 01:01:16) [GCC 13.3.0]\", \"repository\": \"TrillionniumFoundation/Hepta\", \"run_attempt\": \"1\", \"run_id\": \"49440512045\", \"runner_arch\": \"X64\", \"runner_os\": \"Linux\", \"selected_cpu\": 0, \"trigger_head\": \"da2b0c7beadeee1d0fcc6d619ca95ad3c4ebb5ee\"}, \"expected_tests\": 19, \"native_authority\": {\"bytes\": 114992, \"changed\": false, \"files\": 1913, \"sha256\": \"0e59205db3c29c552a864f2bc171876eb2fe572facb01a803c74d2f594732924\"}, \"native_construct_qualified\": false, \"native_executed\": false, \"original_test_owner\": {\"bytes\": 2142, \"sha256\": \"2db0eb85d2be8d70b2d601287e4e9161c32ae85381a2f8417a6d36d9c24b4437\"}, \"owner_inverse_only_selector_argv\": true, \"passed\": true, \"runner_after\": {\"commit\": {\"bytes\": 523, \"sha256\": \"27b5e91031400ffd7f48d28a9defb4eb0d1f3147732cfee2fbcf619cd74717f9\"}, \"files\": {\".github/workflows/hia-exports-source-85fe.yml\": {\"bytes\": 2843, \"git_blob\": \"1dc486cf661f53ccfcffddf33dcc837d5488189f\", \"git_mode\": \"100644\", \"sha256\": \"21d06e4eec54894f2ebb71c0376e2f195562033d9c25d0cb32ca95cce8bd8b81\"}, \"observe_exports_source.py\": {\"bytes\": 20737, \"git_blob\": \"14040f59a7b78bec94bee1714e906be0f5c20dc4\", \"git_mode\": \"100644\", \"sha256\": \"ce2171df01b54f58da98b3d08355652fedd6de1bf728bb6efac652febea18965\"}}, \"head\": \"da2b0c7beadeee1d0fcc6d619ca95ad3c4ebb5ee\", \"index\": {\"bytes\": 172, \"sha256\": \"addbdc8400832a7fab294d761ac953b1cf4121807722e271758367cb42a8fd4e\"}, \"tree\": \"a27c96426de6b2339cdd17d29f73ca9393d8b62b\"}, \"runner_before\": {\"commit\": {\"bytes\": 523, \"sha256\": \"27b5e91031400ffd7f48d28a9defb4eb0d1f3147732cfee2fbcf619cd74717f9\"}, \"files\": {\".github/workflows/hia-exports-source-85fe.yml\": {\"bytes\": 2843, \"git_blob\": \"1dc486cf661f53ccfcffddf33dcc837d5488189f\", \"git_mode\": \"100644\", \"sha256\": \"21d06e4eec54894f2ebb71c0376e2f195562033d9c25d0cb32ca95cce8bd8b81\"}, \"observe_exports_source.py\": {\"bytes\": 20737, \"git_blob\": \"14040f59a7b78bec94bee1714e906be0f5c20dc4\", \"git_mode\": \"100644\", \"sha256\": \"ce2171df01b54f58da98b3d08355652fedd6de1bf728bb6efac652febea18965\"}}, \"head\": \"da2b0c7beadeee1d0fcc6d619ca95ad3c4ebb5ee\", \"index\": {\"bytes\": 172, \"sha256\": \"addbdc8400832a7fab294d761ac953b1cf4121807722e271758367cb42a8fd4e\"}, \"tree\": \"a27c96426de6b2339cdd17d29f73ca9393d8b62b\"}, \"runner_unchanged\": true, \"schema\": \"hepta.audit.source-exports-layout-actions-source-controls.v1\", \"seconds\": 31.75182164399999, \"source_after\": {\"commit\": {\"bytes\": 673, \"sha256\": \"fe7fe7ca6726e788c51c375860e1285f6897c09287be16ef6ce6c255299b923c\"}, \"files\": 11227, \"head\": \"85fe0d59c54c3813f9c774af07c046c852bded25\", \"index\": {\"bytes\": 1160667, \"sha256\": \"ff047f173aa1c750f2a84e7a6ead9d100e3fdb610669fb583c2b4e811dc3fe38\"}, \"map\": {\"bytes\": 3198984, \"sha256\": \"a2b904fa0aa4b5a74257a8550c9ef8bce2ad27080b3da67aa5efb1a2bbe8dccf\"}, \"map_gzip\": {\"bytes\": 887450, \"sha256\": \"c3733e921d38114d307aa5d85ef359c388560f0b76b47703144fc7d13fd63ce1\"}, \"shallow_checkout\": \"true\", \"source_bytes\": 703601775, \"tree\": \"1be3818cc5a1105033d83e3da533ca8e15b358b3\", \"tree_listing\": {\"bytes\": 1194348, \"sha256\": \"74cbd293acb520d88d72c57537495906810d82a51d4746e4a01289daddb16e14\"}}, \"source_before\": {\"commit\": {\"bytes\": 673, \"sha256\": \"fe7fe7ca6726e788c51c375860e1285f6897c09287be16ef6ce6c255299b923c\"}, \"files\": 11227, \"head\": \"85fe0d59c54c3813f9c774af07c046c852bded25\", \"index\": {\"bytes\": 1160667, \"sha256\": \"ff047f173aa1c750f2a84e7a6ead9d100e3fdb610669fb583c2b4e811dc3fe38\"}, \"map\": {\"bytes\": 3198984, \"sha256\": \"a2b904fa0aa4b5a74257a8550c9ef8bce2ad27080b3da67aa5efb1a2bbe8dccf\"}, \"map_gzip\": {\"bytes\": 887450, \"sha256\": \"c3733e921d38114d307aa5d85ef359c388560f0b76b47703144fc7d13fd63ce1\"}, \"shallow_checkout\": \"true\", \"source_bytes\": 703601775, \"tree\": \"1be3818cc5a1105033d83e3da533ca8e15b358b3\", \"tree_listing\": {\"bytes\": 1194348, \"sha256\": \"74cbd293acb520d88d72c57537495906810d82a51d4746e4a01289daddb16e14\"}}, \"source_bytes\": 703601775, \"source_count\": 11227, \"source_head\": \"85fe0d59c54c3813f9c774af07c046c852bded25\", \"source_only\": true, \"source_tree\": \"1be3818cc5a1105033d83e3da533ca8e15b358b3\", \"source_unchanged\": true, \"test\": {\"echild\": true, \"group_terminal\": true, \"returncode\": 0, \"seconds\": 26.746230365000002, \"skipped\": 0, \"stderr\": {\"bytes\": 4193, \"sha256\": \"ddd0e36926a0c55aa9d031dbf6e2472b14a914cc4ea4ff7ee36f8e8f88e40fc3\"}, \"stdout\": {\"bytes\": 0, \"sha256\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"}, \"tests\": 19, \"timeout\": false, \"waitpid\": null}, \"test_methods\": [\"tests.test_hia_cold_source_phase_plans.ColdExportsSourceLayoutTests.test_complete_original_three_plans_are_reproduced_without_execution\", \"tests.test_hia_cold_source_phase_plans.ColdExportsSourceLayoutTests.test_all_current_graph_differences_are_only_source_layout_arguments\", \"tests.test_hia_cold_source_phase_plans.ColdExportsSourceLayoutTests.test_complete_current_helper_bytes_drive_all_layouts_without_a_cache\", \"tests.test_hia_cold_source_phase_plans.ColdExportsSourceLayoutTests.test_unreviewed_inputs_and_missing_or_ambiguous_helpers_are_refused\", \"tests.test_hia_cold_source_phase_plans.ColdExportsSourceLayoutTests.test_normal_check_refuses_stale_plans_without_writes_then_regenerates\", \"tests.test_hia_cold_source_phase_plans.ColdExportsSourceLayoutTests.test_complete_inventory_and_new_development_dependencies_are_declared\", \"tests.test_hia_cold_source_phase_plans.SourceFrameRecipeProfileTests.test_both_actual_complete_graphs_have_exact_old_and_forward_bytes\", \"tests.test_hia_cold_source_phase_plans.SourceFrameRecipeProfileTests.test_changed_old_call_budget_and_nonframe_literal_are_refused\", \"tests.test_hia_cold_source_phase_plans.SourceFrameRecipeProfileTests.test_frame_must_measure_the_same_live_source_and_keep_all_operations\", \"tests.test_hia_cold_source_phase_plans.SourceFrameRecipeProfileTests.test_recipe_changes_only_the_two_known_node_count_words\", \"tests.test_hia_cold_source_phase_plans.SourceFrameRecipeProfileTests.test_actual_normalizer_is_explicit_and_idempotent_with_old_default_retained\", \"tests.test_hia_cold_source_phase_plans.SourceFrameRecipeProfileTests.test_every_actual_plan_and_the_whole_catalog_are_still_required\", \"tests.test_hia_cold_source_phase_plans.SourceFrameRecipeProfileTests.test_mixed_recipe_counts_changed_deadline_and_changed_metadata_refuse_without_write\", \"tests.test_hia_cold_source_phase_plans.SourceFrameRecipeProfileTests.test_both_public_author_entries_reject_unknown_profile_before_source_access\", \"tests.test_hia_cold_source_phase_plans.ColdSourcePhasePlanTests.test_regeneration_is_idempotent_and_preserves_other_54_catalog_entries\", \"tests.test_hia_cold_source_phase_plans.ColdSourcePhasePlanTests.test_mismatched_existing_catalog_is_refused_before_publication\", \"tests.test_hia_cold_source_phase_plans.ColdSourcePhasePlanTests.test_metadata_conflicts_duplicates_and_changed_deadlines_are_not_normalized\", \"tests.test_hia_cold_source_phase_plans.ColdSourcePhasePlanTests.test_development_snapshot_includes_the_actual_authors_and_regression\", \"tests.test_hia_cold_source_phase_plans.ColdCoreSourceReferenceTests.test_changed_source_requires_normal_regeneration_without_writing_on_check\"], \"test_owner\": {\"bytes\": 2144, \"sha256\": \"676e0ff104eb97552f33198c9104b476e90ff521576f469bf13093f1fa57881e\"}, \"test_seconds\": 180, \"whole_cold_qualified\": false, \"whole_native_delivery_qualified\": false}\n")
+CURRENT_CONTROL_COMMIT = 'f42cf4e528e00f63f7125ffda30cf3051397e93f'
+CURRENT_CONTROL_PREFIX = 'docs/audit/evidence/current-composition-source-controls-38b4-v2/current/'
+CURRENT_CONTROL_FILES = json.loads('{"AFTER-physical.json.gz": {"bytes": 179029, "git_blob": "cb3dab325861b5862b46d07bd01b1c89b3d6d8a6", "sha256": "00e9b916114926af31992d1d0200317134083ed0941703f2c6ff07f009c2cc41"}, "AFTER-source.json.gz": {"bytes": 882476, "git_blob": "f01a9c36ce763b19239d687ccfb9ffbf79c1b138", "sha256": "aeef2d05c788fda14f54bef2cb2d1f104411d693cf5c5c14444ca9ee19071b16"}, "BEFORE-physical.json.gz": {"bytes": 179029, "git_blob": "cb3dab325861b5862b46d07bd01b1c89b3d6d8a6", "sha256": "00e9b916114926af31992d1d0200317134083ed0941703f2c6ff07f009c2cc41"}, "BEFORE-source.json.gz": {"bytes": 882476, "git_blob": "f01a9c36ce763b19239d687ccfb9ffbf79c1b138", "sha256": "aeef2d05c788fda14f54bef2cb2d1f104411d693cf5c5c14444ca9ee19071b16"}, "COMMIT.json": {"bytes": 228, "git_blob": "fcaac6fe715431307d495620000b10bcaaeebfb6", "sha256": "975f4469810062f98d85e269c36fc4c2c76a533c0e0d0672254013cba801ebe1"}, "COMMIT.txt": {"bytes": 621, "git_blob": "cfb64336ce61533daaf0b8a198ff0956a2d200a1", "sha256": "53dd1ffe5c864528560ced28f796c1ae9b53920af6385778f2c01aa69bac17a6"}, "INDEPENDENT_SOURCE_REVIEW.json": {"bytes": 2230, "git_blob": "c80d85a2d21036dbe54ef37ac64a4db33e64c453", "sha256": "23385fd76f7430468a6e28cb8f95802588f405753fee7e3adf52719fdfd5ac4b"}, "RESULT.json": {"bytes": 5553, "git_blob": "750932374769e0b7a3c9b01fbf3c2cd2eaf3d6a6", "sha256": "8a403b05a7ca6397a75e6549d55d2aee0a029ee3a35899e69688be566a17cb34"}, "SELECTION.json": {"bytes": 3429, "git_blob": "a190b0aef69f23a8509a5a2c6d58fead10199b82", "sha256": "dfaa01eb76392ac432ca0cc68038cb11a88e8ab0df5be9dfdf4149976af00bf9"}, "SOURCE_GATE_COMMAND.json": {"bytes": 389, "git_blob": "cf1d9ce70d5e06820c08db64cefbb83b14c914a1", "sha256": "53beebc963ca6643634b9e359b9c27fe7e55fa643b89b4bc601d476f55ec3f72"}, "combined-source-tests.owner.json": {"bytes": 1396, "git_blob": "dcefd8680458c94b8c378b8199d5128ae17295ef", "sha256": "6e2b28741c94963a7cb271aceab504957405bf4a3f68401d4bbfec7659901efd"}, "combined-source-tests.owner.json.request.json": {"bytes": 1329, "git_blob": "e1d5b44ec4ba372eb0f2c0bf8faaa13e4a294956", "sha256": "a453dfc596fd052f3f0bd5ea4be51d5a7e5289dcba52048fe116a71254ca925b"}, "combined-source-tests.stderr": {"bytes": 12085, "git_blob": "89295ab5344ded8c46df9b8db8868793bf6a209d", "sha256": "507be86fa94339d02166e2b8d230af3e5494205c3bad2f3783683c9d5b7e7fed"}, "combined-source-tests.stdout": {"bytes": 0, "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "observe_source_checks.py": {"bytes": 6520, "git_blob": "39e010a50e3cba6937fde7eec0a2e8015176373c", "sha256": "f2c3e35527980e8b1aab352e844316c9dded9327a62be94a44c94c49422e3355"}}')
 PREPARATION_OWNER_PIN = {"bytes":1347,"sha256":"70e628ef528db97d34ef7b41c9d2a94870e9ac14a1b4fc31f129e6481e01a259","git_blob":"6061d10797997cf847d533a15c8b0ace67f4cc4d"}
 EXPECTED_CALL_LABELS = (
     'release-source-dependencies', 'release-stage-recipes', 'worker-native-authority',
@@ -119,19 +121,20 @@ def capture(label, original):
             errors.append({'path': relative.as_posix(), 'error': row['error']})
         rows.append(row)
     rows.sort(key=lambda row: row['path'])
-    assert len(rows) == 11227
+    assert len(rows) == 11239
     unknown = [raw.decode() for raw in git('ls-files', '--others', '-z').split(b'\0') if raw]
     raw = (json.dumps(rows, sort_keys=True, indent=2) + '\n').encode()
     (OUT / (label + '.json.gz')).write_bytes(gzip.compress(raw, mtime=0))
     record = {'path': label + '.json.gz', 'files': len(rows), 'errors': errors,
               'unknown': unknown, 'source_bytes': sum(row.get('bytes', 0) for row in rows), **pin(raw)}
     if original:
-        assert not errors and not unknown and record['source_bytes'] == 703601775
+        assert not errors and not unknown and record['source_bytes'] == 704285344
     return rows, record
 
 report = {'schema': 'hepta.audit.normal-native-contract-preparation-actions.v1',
     'status': 'RUNNING', 'source': str(SOURCE), 'source_head': HEAD, 'before_source_tree': TREE,
     'ndu_construction_profile': PROFILE, 'source_phase_recipe_profile': SOURCE_PHASE_PROFILE,
+    'qualification_factory_profile': FACTORY_PROFILE,
     'source_control_tests_reexecuted': False, 'preseed_reexecuted': False,
     'whole_cold_qualified': False,
     'whole_native_delivery_qualified': False, 'prior_qualification_transferred': False,
@@ -196,137 +199,92 @@ def download_inputs():
     report['retained_input_locations_are_new_physical_custody'] = True
 
 def read_current_source_controls():
-    """Read the original fixed 19-test artifact; never rerun its controls."""
+    """Admit the exact completed 56-test df7 source gate without replay."""
     root = SUPPLIER / 'current-source-controls'
     assert not root.exists()
     root.mkdir(mode=0o700)
-    token = os.environ.pop('HIA_ARTIFACT_TOKEN', None)
+    os.environ.pop('HIA_ARTIFACT_TOKEN', None)
     env.pop('HIA_ARTIFACT_TOKEN', None)
-    require(isinstance(token, str) and bool(token), 'missing read-only artifact token')
-    class ArtifactRedirect(urllib.request.HTTPRedirectHandler):
-        def redirect_request(self, request, fp, code, message, headers, newurl):
-            require(urllib.parse.urlsplit(newurl).scheme == 'https',
-                    'artifact redirect is not HTTPS')
-            selected = super().redirect_request(request, fp, code, message, headers, newurl)
-            if selected is not None:
-                selected.remove_header('Authorization')
-            return selected
-    request = urllib.request.Request(
-        'https://api.github.com/repos/TrillionniumFoundation/Hepta/actions/artifacts/16832369338/zip',
-        headers={'User-Agent': 'Hepta-pinned-source-observer',
-                 'Accept': 'application/vnd.github+json',
-                 'X-GitHub-Api-Version': '2022-11-28',
-                 'Authorization': 'Bearer ' + token})
-    try:
-        with urllib.request.build_opener(ArtifactRedirect()).open(request, timeout=60) as response:
-            raw = response.read(CURRENT_CONTROL_ARTIFACT['bytes'] + 1)
-    except Exception:
-        raise ValueError('fixed source-control artifact download failed') from None
-    finally:
-        request.remove_header('Authorization')
-        token = None
-    assert pin(raw) == CURRENT_CONTROL_ARTIFACT
-    archive_path = SUPPLIER / 'current-source-controls-original.zip'
-    with archive_path.open('xb') as stream:
-        stream.write(raw)
-    retain(archive_path, CURRENT_CONTROL_ARTIFACT)
-    expected_names = {
-        'RESULT.json', 'HIA_NATIVE_SOURCE_AUTHORITY.json',
-        'RUNNER_BEFORE.json', 'RUNNER_AFTER.json',
-        'SOURCE_BEFORE.commit', 'SOURCE_AFTER.commit',
-        'SOURCE_BEFORE.json.gz', 'SOURCE_AFTER.json.gz', 'stdout.bin', 'stderr.bin',
-        'runner/.github/workflows/hia-exports-source-85fe.yml', 'runner/observe_exports_source.py'}
-    members = {}
-    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
-        infos = archive.infolist()
-        assert len(infos) == len(expected_names)
-        assert len({item.filename for item in infos}) == len(infos)
-        assert {item.filename for item in infos} == expected_names
-        assert sum(item.file_size for item in infos) < 2 * 1024 * 1024
-        for item in infos:
-            assert not item.is_dir() and not (item.flag_bits & 1)
-            assert item.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
-            assert stat.S_IFMT(item.external_attr >> 16) in (0, stat.S_IFREG)
-            assert 0 <= item.file_size <= 1024 * 1024
-            data = archive.read(item)
-            assert len(data) == item.file_size and (binascii.crc32(data) & 0xffffffff) == item.CRC
-            path = root / item.filename
-            path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-            with path.open('xb') as stream:
-                stream.write(data)
-            os.chmod(path, 0o644)
-            retain(path, pin(data))
-            members[item.filename] = {**pin(data), 'git_blob': blob(data), 'crc32': item.CRC}
-    def reject_duplicates(pairs):
-        value = {}
-        for key, item in pairs:
-            require(key not in value, 'duplicate source-control JSON key')
-            value[key] = item
-        return value
-    def document(data):
-        return json.loads(data, object_pairs_hook=reject_duplicates,
-                          parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
+    records = {}
+    for name, expected in sorted(CURRENT_CONTROL_FILES.items()):
+        assert not Path(name).is_absolute() and '..' not in Path(name).parts
+        url = ('https://raw.githubusercontent.com/TrillionniumFoundation/Hepta/'
+               + CURRENT_CONTROL_COMMIT + '/' + CURRENT_CONTROL_PREFIX + name)
+        request = urllib.request.Request(url, headers={'User-Agent': 'Hepta-pinned-source-observer'})
+        with urllib.request.urlopen(request, timeout=30) as response:
+            raw = response.read(expected['bytes'] + 1)
+        assert pin(raw) == {key: expected[key] for key in ('bytes', 'sha256')}, name
+        assert blob(raw) == expected['git_blob'], name
+        path = root / name
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with path.open('xb') as stream:
+            stream.write(raw)
+        os.chmod(path, 0o644)
+        retain(path, expected)
+        records[name] = {'public_commit': CURRENT_CONTROL_COMMIT,
+                         'public_path': CURRENT_CONTROL_PREFIX + name, **expected}
     control_raw = ordinary(root / 'RESULT.json')[0]
-    control = document(control_raw)
-    assert control == CURRENT_CONTROL_EXPECTED
-    assert control['environment']['run_id'] == '49440512045'
-    assert control['environment']['run_attempt'] == '1'
-    assert control['environment']['trigger_head'] == 'da2b0c7beadeee1d0fcc6d619ca95ad3c4ebb5ee'
-    assert control['source_before'] == control['source_after']
-    assert control['runner_before'] == control['runner_after']
-    for side in ('BEFORE', 'AFTER'):
-        selected = control['source_' + side.lower()]
-        commit_raw = ordinary(root / ('SOURCE_' + side + '.commit'))[0]
-        assert pin(commit_raw) == selected['commit'] and blob(commit_raw, 'commit') == HEAD
-        compressed = ordinary(root / ('SOURCE_' + side + '.json.gz'))[0]
-        assert pin(compressed) == selected['map_gzip']
-        with gzip.GzipFile(fileobj=io.BytesIO(compressed)) as stream:
-            source_raw = stream.read(selected['map']['bytes'] + 1)
-            assert stream.read(1) == b''
-        assert pin(source_raw) == selected['map']
-        source_map = document(source_raw)
-        assert len(source_map) == 11227
-        assert sum(value['bytes'] for value in source_map.values()) == 703601775
-        assert all(value['nlink'] == 1 and value['git_mode'] in ('100644', '100755')
-                   and value['mode'] == (0o644 if value['git_mode'] == '100644' else 0o755)
-                   for value in source_map.values())
-        runner_raw = ordinary(root / ('RUNNER_' + side + '.json'))[0]
-        assert document(runner_raw) == control['runner_' + side.lower()]
-    assert ordinary(root / 'SOURCE_BEFORE.json.gz')[0] == ordinary(root / 'SOURCE_AFTER.json.gz')[0]
-    assert ordinary(root / 'SOURCE_BEFORE.commit')[0] == ordinary(root / 'SOURCE_AFTER.commit')[0]
-    assert ordinary(root / 'RUNNER_BEFORE.json')[0] == ordinary(root / 'RUNNER_AFTER.json')[0]
-    for name, expected in control['runner_before']['files'].items():
-        data = ordinary(root / 'runner' / name)[0]
-        assert pin(data) == {key: expected[key] for key in ('bytes', 'sha256')}
-        assert blob(data) == expected['git_blob']
-    for name in ('stdout', 'stderr'):
-        assert pin(ordinary(root / (name + '.bin'))[0]) == control['test'][name]
-    authority = ordinary(root / 'HIA_NATIVE_SOURCE_AUTHORITY.json')[0]
-    assert pin(authority) == {key: control['native_authority'][key] for key in ('bytes', 'sha256')}
-    assert document(authority) == json.loads(ordinary(SOURCE / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json')[0])
-    value = {
-        'schema': 'hepta.audit.actions-source-exports-original-artifact-readback.v1',
-        'status': 'PASS', 'workflow_run': 49440512045, 'workflow_job': 152188448307,
-        'artifact_id': 16832369338, 'artifact': {**pin(raw), 'git_blob': blob(raw)},
-        'member_count': len(members), 'members': members,
-        'original_result': {**pin(control_raw), 'git_blob': blob(control_raw)},
-        'source_head': HEAD, 'source_tree': TREE, 'source_files': 11227,
-        'source_bytes': 703601775, 'source_map': control['source_before']['map'],
-        'complete_source_maps_equal': True, 'all_zip_members_crc_size_sha_git_verified': True,
-        'official_log_summary_complete_value_equal': True,
-        'source_gate_reexecuted': False, 'tests': 19, 'skips': 0,
-        'actual_test_seconds': control['test']['seconds'],
-        'source_gate_native_executed': False, 'whole_cold_qualified': False,
-        'whole_native_delivery_qualified': False}
-    readback = root / 'ARTIFACT_READBACK.json'
-    readback.write_bytes(canonical(value))
-    retain(readback)
-    report['current_source_control_artifact'] = value
+    control = json.loads(control_raw)
+    assert control['schema'] == 'hepta.audit.current-source-composition-source-checks.v1'
+    assert control['status'] == 'PASS' and control['source_unchanged'] is True
+    assert control['source_head'] == HEAD and control['source_tree'] == TREE
+    assert control['source_published'] is True and control['expected_tests'] == 56
+    assert control['returncode'] == 0 and control['source_gate_only'] is True
+    assert control['qualification_seconds'] == 120 and control['cleanup_seconds'] == 3
+    assert control['selectors'] == [
+        'tests.test_hia_cold_qualification_helpers',
+        'tests.test_hia_cold_source_phase_plans',
+        'tests.test_hia_current_public_proof_release_sources',
+        'tests.test_hia_selfhost.DisposableChildIoSourceTests']
+    assert len(control['unittest_summaries']) == 1 and control['unittest_summaries'][0][0] == 56
+    assert not any(control[key] for key in ('native_executed', 'whole_native_cold_qualified',
+                                          'ordinary_release_qualified', 'production_activated'))
+    for side in ('before', 'after'):
+        assert control[side]['files'] == 11239 and control[side]['bytes'] == 704285344
+        for kind in ('source', 'physical'):
+            raw = gzip.decompress(ordinary(root / (side.upper() + '-' + kind + '.json.gz'))[0])
+            assert {**pin(raw), 'git_blob': blob(raw)} == control[side][kind]
+            value = json.loads(raw)
+            assert len(value) == 11239
+            if kind == 'source':
+                assert sum(row['bytes'] for row in value.values()) == 704285344
+                assert all(set(row) == {'bytes', 'sha256', 'git_blob', 'git_mode'}
+                           and row['git_mode'] in ('100644', '100755') for row in value.values())
+    for kind in ('source', 'physical'):
+        assert ordinary(root / ('BEFORE-' + kind + '.json.gz'))[0] == ordinary(root / ('AFTER-' + kind + '.json.gz'))[0]
+    assert control['before'] == control['after']
+    for channel in ('stdout', 'stderr'):
+        raw = ordinary(root / ('combined-source-tests.' + channel))[0]
+        assert {**pin(raw), 'git_blob': blob(raw)} == control[channel]
+    stderr = ordinary(root / 'combined-source-tests.stderr')[0].decode('utf-8')
+    assert re.findall(r'(?m)^Ran (\d+) tests in ([0-9.]+)s$', stderr) == [('56', '47.541')]
+    assert stderr.rstrip().endswith('\nOK') and 'skipped=' not in stderr
+    owner_raw = ordinary(root / 'combined-source-tests.owner.json')[0]
+    owner = json.loads(owner_raw)
+    assert pin(owner_raw)['sha256'] == control['owner']['receipt_sha256']
+    assert all(control['owner'][key] == value for key, value in owner.items())
+    assert owner['implementation_sha256'] == '36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2'
+    assert owner['returncode'] == 0 and owner['timed_out'] is False
+    assert owner['qualification_seconds'] == 120 and owner['cleanup_seconds'] == 3
+    assert owner['cleanup']['complete'] and owner['cleanup']['observed_echild']
+    assert owner['cleanup']['leader_reaped'] and owner['cleanup']['remaining_direct_children'] == []
+    assert owner['historical_descendant_inventory_complete'] is False
+    assert pin(ordinary(root / 'combined-source-tests.owner.json.request.json')[0])['sha256'] == owner['request_sha256']
+    commit_raw = ordinary(root / 'COMMIT.txt')[0]
+    assert blob(commit_raw, 'commit') == HEAD
+    report['current_source_control_artifact'] = {
+        'source': HEAD, 'tree': TREE, 'public_commit': CURRENT_CONTROL_COMMIT,
+        'files': records, 'tests': 56, 'status': 'PASS', 'source_gate_reexecuted': False,
+        'original_gate_environment': control['environment'],
+        'same_host_or_python_binary_claimed': False,
+        'whole_cold_qualified': False, 'whole_native_delivery_qualified': False}
     report['retained_prior_source_control_scope'] = {
-        'run': 49407720339, 'tests': 8, 'scope': 'INPUT_PROVENANCE_ONLY',
-        'current_source_qualification_transferred': False}
+        'run': 49440512045, 'source': '85fe0d59c54c3813f9c774af07c046c852bded25',
+        'tests': 19, 'observer_source': '97560a68d46c33b3caa5111e10f87c5af87ce68f',
+        'scope': 'HISTORICAL_ONLY', 'current_source_qualification_transferred': False}
     save()
     return control_raw, root
+
 
 def project_preseed_locator(original_raw):
     original = json.loads(original_raw)
@@ -460,33 +418,24 @@ try:
     download_inputs()
     control_raw, current_controls = read_current_source_controls()
     control = json.loads(control_raw)
-    assert control['passed'] and control['source_unchanged'] and control['runner_unchanged']
-    assert control['source_head'] == HEAD and control['source_tree'] == TREE
-    assert control['source_count'] == 11227 and control['source_bytes'] == 703601775
-    assert control['test']['tests'] == 19 and control['test']['skipped'] == 0
-    assert control['test']['returncode'] == 0 and not control['test']['timeout']
-    assert control['test']['group_terminal'] and control['test']['echild']
-    assert pin(ordinary(current_controls / 'stderr.bin')[0]) == control['test']['stderr']
-    assert control['test_seconds'] == 180 and control['cleanup_seconds'] == control['cleanup_escalation_seconds'] == 3
-    assert not control['native_executed'] and not control['native_construct_qualified']
-    assert not control['whole_cold_qualified'] and not control['whole_native_delivery_qualified']
-    report['source_control_input'] = {'original_run_id': '49440512045',
-        'original_job_id': '152188448307', 'path': str(current_controls / 'RESULT.json'),
-        **pin(control_raw), 'source_only': True, 'reexecuted': False}
+    report['source_control_input'] = {
+        'public_commit': CURRENT_CONTROL_COMMIT, 'path': str(current_controls / 'RESULT.json'),
+        **pin(control_raw), 'tests': 56, 'source_only': True, 'reexecuted': False}
     report['state_before'] = state(SOURCE)
     assert report['state_before']['head'] == HEAD and report['state_before']['head_tree'] == TREE
     assert report['state_before']['status'] == ''
     before, report['source_before'] = capture('SOURCE_BEFORE', True)
     control_map = {row['path']: {'bytes': row['bytes'], 'sha256': row['sha256'],
-        'git_blob': row['git_blob'], 'git_mode': row['mode'],
-        'mode': 0o755 if row['mode'] == '100755' else 0o644, 'nlink': 1} for row in before}
-    control_map_pin = pin(canonical(control_map))
-    assert control_map_pin == control['source_before']['map'] == control['source_after']['map']
-    assert control_map_pin == {'bytes': 3198984, 'sha256': 'a2b904fa0aa4b5a74257a8550c9ef8bce2ad27080b3da67aa5efb1a2bbe8dccf'}
-    assert report['state_before']['index'] == control['source_before']['index']
+        'git_blob': row['git_blob'], 'git_mode': row['mode']} for row in before}
+    control_map_raw = canonical(control_map)
+    control_map_pin = {**pin(control_map_raw), 'git_blob': blob(control_map_raw)}
+    assert control_map_pin == control['before']['source'] == control['after']['source']
+    assert control_map_pin == {'bytes': 2831620,
+        'sha256': 'bb7db8d57a26c8f0f3e1dcbdf14994303e825b4309789538c608f75af8a54aae',
+        'git_blob': 'e4ffe429a8771e93421adff5ea48f0708746df30'}
     commit_raw = git('cat-file', 'commit', HEAD)
     assert blob(commit_raw, 'commit') == HEAD
-    assert pin(commit_raw) == control['source_before']['commit']
+    assert commit_raw == ordinary(current_controls / 'COMMIT.txt')[0]
     tree_raw = git('cat-file', 'tree', TREE)
     assert blob(tree_raw, 'tree') == TREE
     report['source_control_complete_map_match'] = control_map_pin
@@ -550,7 +499,8 @@ try:
     argv = [sys.executable, '-B', '-m', 'tools.hia_native_cold_prepare',
         '--source', str(SOURCE), '--base', HEAD, '--preseed', str(PRESEED),
         '--output', str(PREPARATION), '--ndu-profile', PROFILE,
-        '--source-phase-profile', SOURCE_PHASE_PROFILE]
+        '--source-phase-profile', SOURCE_PHASE_PROFILE,
+        '--qualification-factory-profile', FACTORY_PROFILE]
     begin, timed = time.monotonic(), False
     with (OUT / 'stdout').open('xb') as stdout, (OUT / 'stderr').open('xb') as stderr:
         child = subprocess.Popen(argv, cwd=SOURCE, env=env, stdin=subprocess.DEVNULL,
@@ -586,6 +536,7 @@ try:
     assert body['passed'] and body['source'] == str(SOURCE) and body['base_commit'] == HEAD
     assert body['ndu_construction_profile'] == PROFILE
     assert body['source_phase_recipe_profile'] == SOURCE_PHASE_PROFILE
+    assert body['qualification_factory_profile'] == FACTORY_PROFILE
     assert tuple(row['label'] for row in body['calls']) == EXPECTED_CALL_LABELS
     assert body['native_producer'] == json.loads(locator_raw)['products']['hia-source-contract']
     assert body['source_count'] == 1913 and body['phase_count'] == 60 and body['plan_regeneration_twice_exact']

@@ -1,13 +1,12 @@
-name: Exact 85fe normal native preparation
+name: Exact df7 normal native preparation
 on:
   push:
     branches:
-      - audit/hia-85fe-normal-prepare-actions-38b4-v1
+      - audit/hia-df7-normal-prepare-actions-38b4-v1
 permissions:
   contents: read
-  actions: read
 concurrency:
-  group: hia-85fe-normal-prepare-actions-38b4-v1
+  group: hia-df7-normal-prepare-actions-38b4-v1
   cancel-in-progress: false
 jobs:
   normal-native-preparation:
@@ -29,7 +28,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: TrillionniumFoundation/Hepta
-          ref: 85fe0d59c54c3813f9c774af07c046c852bded25
+          ref: df7efdb10f957ae8ecd411ad0f353abf8e6919ea
           path: product
           persist-credentials: false
           fetch-depth: 1
@@ -44,29 +43,27 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -m 700 "$RUNNER_TEMP/hia-85fe-prepare-dependency-tmp"
-          export TMPDIR="$RUNNER_TEMP/hia-85fe-prepare-dependency-tmp"
-          python -m venv "$RUNNER_TEMP/hia-85fe-prepare-venv"
-          "$RUNNER_TEMP/hia-85fe-prepare-venv/bin/python" -m pip install --no-cache-dir \
+          mkdir -m 700 "$RUNNER_TEMP/hia-df7-prepare-dependency-tmp"
+          export TMPDIR="$RUNNER_TEMP/hia-df7-prepare-dependency-tmp"
+          python -m venv "$RUNNER_TEMP/hia-df7-prepare-venv"
+          "$RUNNER_TEMP/hia-df7-prepare-venv/bin/python" -m pip install --no-cache-dir \
             jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0
       - name: Run the unchanged normal preparation once with complete input and output custody
         timeout-minutes: 13
-        env:
-          HIA_ARTIFACT_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          "$RUNNER_TEMP/hia-85fe-prepare-venv/bin/python" -I -B \
+          "$RUNNER_TEMP/hia-df7-prepare-venv/bin/python" -I -B \
             "$GITHUB_WORKSPACE/audit/observe_native_prepare.py" \
             --audit-root "$GITHUB_WORKSPACE/audit" \
             --source "$GITHUB_WORKSPACE/product" \
-            --evidence "$RUNNER_TEMP/hia-85fe-normal-prepare-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/evidence"
+            --evidence "$RUNNER_TEMP/hia-df7-normal-prepare-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/evidence"
       - name: Preserve all inputs, changed source bytes, eleven call records and the actual result
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: hia-85fe-normal-prepare-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/hia-85fe-normal-prepare-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
+          name: hia-df7-normal-prepare-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-df7-normal-prepare-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 30
