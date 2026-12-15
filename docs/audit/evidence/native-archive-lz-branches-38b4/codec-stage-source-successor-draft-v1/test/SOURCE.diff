@@ -1,0 +1,69 @@
+--- a/tests/test_hia_cold_codec_loops.py
++++ b/tests/test_hia_cold_codec_loops.py
+@@ -20,18 +20,19 @@
+ 
+ 
+ def codec_stage(author, function):
+-    """Observe the codec before the two later, independently checked stages.
++    """Observe the codec before its three later, independently checked stages.
+ 
+-    The payload and token-word stages require the specialized decoder as their
+-    input. Running them after replacing ``specialize`` with an identity is not
+-    a valid baseline. Both sides of the codec comparison stop at this same
+-    boundary. The reproduction control still renders the complete current
+-    archive pipeline, and its later stages retain their own source and data
+-    refusal controls.
++    The payload, token-word and LZ-branch stages require the specialized
++    decoder and each preceding stage as their input. Running them after
++    replacing ``specialize`` with an identity is not a valid baseline. Both
++    sides of the codec comparison stop at this same boundary. The reproduction
++    control still renders the complete current archive pipeline, and its later
++    stages retain their own source and data refusal controls.
+     """
+     if author is archive:
+         with patch.object(author, 'specialize_archive_payload', lambda source: source), \
+-                patch.object(author, 'specialize_archive_lz_word', lambda source: source):
++                patch.object(author, 'specialize_archive_lz_word', lambda source: source), \
++                patch.object(author, 'specialize_archive_lz_branches', lambda source: source):
+             return function()
+     return function()
+ 
+@@ -89,5 +90,38 @@
+                              [ast.dump(node) for node in after['copy_forward'].body[1:]])
+ 
+ 
++class ColdCodecStageBoundaryTests(unittest.TestCase):
++    def test_later_archive_validator_requires_predecessors_and_restores_scope(self):
++        names = ('specialize_archive_payload', 'specialize_archive_lz_word',
++                 'specialize_archive_lz_branches')
++        stages = {name: getattr(archive, name) for name in names}
++        # The real final validator must still refuse a source from which its
++        # payload and token-word predecessors have been removed.
++        with patch.object(archive, names[0], lambda source: source), \
++                patch.object(archive, names[1], lambda source: source):
++            with self.assertRaisesRegex(ValueError, 'complete original opaque validator changed'):
++                archive.source()
++        for name, stage in stages.items():
++            self.assertIs(getattr(archive, name), stage)
++
++        # Both real comparison sides stop before all later archive stages.
++        before = original(archive, lambda: codec_stage(archive, archive.source))
++        after = codec_stage(archive, archive.source)
++        self.assertEqual(set(functions(before)), set(functions(after)))
++        for source in (before, after):
++            self.assertNotIn('archive_unpack_chunk', functions(source))
++            self.assertNotIn('archive_validate_chunk_rle', functions(source))
++        for name, stage in stages.items():
++            self.assertIs(getattr(archive, name), stage)
++
++        # A failed comparison callback must restore those same live objects.
++        def interrupted():
++            raise RuntimeError('codec comparison interrupted')
++        with self.assertRaisesRegex(RuntimeError, 'codec comparison interrupted'):
++            codec_stage(archive, interrupted)
++        for name, stage in stages.items():
++            self.assertIs(getattr(archive, name), stage)
++
++
+ if __name__ == '__main__':
+     unittest.main()
