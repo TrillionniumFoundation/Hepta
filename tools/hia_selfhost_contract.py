@@ -1715,6 +1715,7 @@ SOURCE_FILES = (
     'tests/test_hia_cold_construction_front.py',
     'tests/test_hia_cold_qualification_helpers.py',
     'tests/test_hia_cold_source_phase_plans.py',
+    'tests/fixtures/hia_cold_core_borrowed_u64_source.hepta.gz',
     'tests/test_hia_cold_scalar_cache.py',
     # Complete development authors for the two source-mutating cold phases.
     # These are QA/source-snapshot inputs, not native execution authority.

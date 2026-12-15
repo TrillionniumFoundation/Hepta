@@ -1,6 +1,7 @@
 """Keep the complete original cold graphs while deriving mutation lengths."""
 from hashlib import sha256
 from pathlib import Path
+import gzip
 import json
 import shutil
 import struct
@@ -308,13 +309,12 @@ class ColdCoreSourceReferenceTests(unittest.TestCase):
         self.assertEqual(len(current), 504)
         differences = []
         counts = author.compiler_structure(self.source)
-        from tools import hia_borrowed_u64_cold_profile as current_source
-        self.assertEqual((len(self.source), sha256(self.source).hexdigest()), current_source.COMPILER)
-        self.assertEqual(counts, {"functions": 127, "blocks": 1516,
-                                 "backward_direct_calls": 1156, "direct_tail_self_calls": 1})
-        retained_plan = current_source.plan_predecessor(self.current.pack())
-        self.assertEqual((len(retained_plan), sha256(retained_plan).hexdigest()),
-                         current_source.PREVIOUS_PLAN)
+        self.assertEqual((len(self.source), sha256(self.source).hexdigest()),
+                         (477114, "07ee6df7b1ff1ede23ba23434d1324f0de29dec461b6a24ec7bafc530decf37f"))
+        self.assertEqual(counts, {"functions": 127, "blocks": 1526,
+                                 "backward_direct_calls": 1167, "direct_tail_self_calls": 1})
+        self.assertEqual((len(self.current.pack()), sha256(self.current.pack()).hexdigest()),
+                         (64761, "787285960f7e4ed3406702a175db927d731446a43d50aaef3dee00fb11725ff2"))
         for before, after in zip(old, current):
             if before != after:
                 differences.append(before["index"])
@@ -329,6 +329,30 @@ class ColdCoreSourceReferenceTests(unittest.TestCase):
         self.assertEqual(len(self.old.pack()), len(self.current.pack()))
         self.assertEqual((author.ROOT / (author.PLANS + "reference-core.hiacases")).read_bytes(),
                          self.current.pack())
+
+    def test_complete_borrowed_u64_source_and_plan_regression_remains_admitted(self):
+        from tools import hia_borrowed_u64_cold_profile as retained_source
+
+        # Complete source from the retained 81635e24 supplier, not a synthetic
+        # count fixture. Its original profile and inverse remain unchanged.
+        source = gzip.decompress((author.ROOT / (
+            "tests/fixtures/hia_cold_core_borrowed_u64_source.hepta.gz")).read_bytes())
+        self.assertEqual((len(source), sha256(source).hexdigest()), retained_source.COMPILER)
+        self.assertEqual(author.compiler_structure(source), {
+            "functions": 127, "blocks": 1516,
+            "backward_direct_calls": 1156, "direct_tail_self_calls": 1})
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, raw in ((author.CORE_INPUTS, (author.ROOT / author.CORE_INPUTS).read_bytes()),
+                              (author.COMPILER_SOURCE, source)):
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(raw)
+            plan = author.compose_reference_core(root).pack()
+        self.assertEqual((len(plan), sha256(plan).hexdigest()), retained_source.CURRENT_PLAN)
+        predecessor = retained_source.plan_predecessor(plan)
+        self.assertEqual((len(predecessor), sha256(predecessor).hexdigest()),
+                         retained_source.PREVIOUS_PLAN)
 
     def test_invalid_compiler_source_and_foreign_module_are_refused(self):
         from hepta.hia_program import HIAProgramRejected
