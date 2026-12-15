@@ -1,0 +1,30 @@
+[
+  [
+    "\"\"\"Read one fixed failed source53 artifact as data; never execute repository code.\n\nSuccessful data custody does not change the original failure or qualify a product.\n\"\"\"",
+    "\"\"\"Read one fixed actual source53 artifact as data; never execute repository code.\n\nSuccessful data custody preserves the actual gate result and grants no native qualification.\n\"\"\""
+  ],
+  [
+    "INPUTS_PIN = {\"bytes\":3902,\"sha256\":\"7f64821993e36724a5f76c9eea3760bae46b6e745f812b0649fad0d6d661729d\",\"git_blob\":\"8fbaf3f8cd31fe9678367d72d86e7f560b4a7012\"}",
+    "INPUTS_PIN = None"
+  ],
+  [
+    "result[\"expected_tests\"] == 52",
+    "result[\"expected_tests\"] == 53"
+  ],
+  [
+    "\"this fixed failed original has a different terminal record\"",
+    "\"this fixed actual original has a different terminal record\""
+  ],
+  [
+    "\"exact_52\": test[\"tests\"] == 52 and re.findall(rb\"Ran (\\d+) tests? in\", stderr) == [b\"52\"]",
+    "\"exact_53\": test[\"tests\"] == 53 and re.findall(rb\"Ran (\\d+) tests? in\", stderr) == [b\"53\"]"
+  ],
+  [
+    "    require(report[\"original_source_gate_accepted\"] is False,\n            \"the fixed failed source53 original was incorrectly accepted\")",
+    "    require(report[\"original_source_gate_accepted\"] is BINDING[\"original_terminal\"][\"passed\"],\n            \"the complete gate checks disagree with this fixed actual original terminal\")"
+  ],
+  [
+    "    report[\"status\"] = (\"DATA_READBACK_PASS_WITH_ORIGINAL_SOURCE_GATE_FAIL\"\n                        if report[\"data_integrity_passed\"] and not publication_errors\n                        else \"DATA_READBACK_INCOMPLETE_OR_FAILED\")",
+    "    report[\"status\"] = ((\"DATA_READBACK_PASS_WITH_ORIGINAL_SOURCE_GATE_PASS\"\n                         if report[\"original_source_gate_accepted\"] else\n                         \"DATA_READBACK_PASS_WITH_ORIGINAL_SOURCE_GATE_FAIL\")\n                        if report[\"data_integrity_passed\"] and not publication_errors\n                        else \"DATA_READBACK_INCOMPLETE_OR_FAILED\")"
+  ]
+]
