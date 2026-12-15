@@ -599,7 +599,7 @@ class MacroEntryTests(unittest.TestCase):
             if helper is not None:
                 data["installation"]["native_helpers_sha256"] = helper
             with patch("hepta.hia_agent_macro_policy.time.perf_counter_ns",
-                       side_effect=[0, 100, 200, 300]), patch(
+                       side_effect=[0, 100, 200, 300, 400]), patch(
                     "hepta.hia_agent_macro_policy._native_rank", side_effect=fixture_rank) as rank:
                 result = advise_macro(wire(data), bridge={})
             self.assertEqual(rank.call_count, 1)
