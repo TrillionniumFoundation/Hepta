@@ -461,6 +461,24 @@ class SourceBuilderNativeTests(unittest.TestCase):
             with self.subTest(wire=wire):
                 self.assertEqual(self.run_app(wire, 'inventory', code=16), b'')
 
+    def test_inventory_distinguishes_collection_from_legacy_volume(self):
+        for count in (384, 385, 389, 400, 401):
+            rows = [(f"entry-{i:03}".encode(), sha256(str(i).encode()).digest())
+                    for i in range(count)]
+            payload = b"".join(struct.pack("<QQ", len(name), 64) + name + digest.hex().encode()
+                               for name, digest in reversed(rows))
+            for magic, limit, size in ((b"HIAINV01", 384, 1024 * 1024),
+                                       (b"HIAINV02", 400, 354441207)):
+                with self.subTest(magic=magic, count=count):
+                    wire = struct.pack("<8sQQ", magic, count, size) + payload
+                    if count > limit:
+                        self.assertEqual(self.run_app(wire, "inventory", code=16), b"")
+                    else:
+                        expected = b"".join(bytes([len(name)]) + name + digest
+                                            for name, digest in rows)
+                        expected += struct.pack("<Q8s", size, b"HIAATT01")
+                        self.assertEqual(self.run_app(wire, "inventory"), expected)
+
     def test_named_sources_compile_in_directory_order_and_refuse_invalid_groups(self):
         changed = SMALL.replace(b'"value":7', b'"value":19')
         sources = {'z.hepta': SMALL, 'a-0.hepta': changed, 'a.hepta': SMALL}
