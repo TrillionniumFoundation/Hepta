@@ -322,5 +322,125 @@ class CurrentCompositionCanonicalSourceTests(unittest.TestCase):
         self.assertIn('physical failure', '\n'.join(caught.exception.__notes__))
 
 
+class CurrentCompositionFrontendSourceTests(unittest.TestCase):
+    def test_two_exact_current_sources_recover_complete_retained_bytes(self):
+        from tools import author_hia_current_composition_distribution_frontend as author
+        for name, inverse, before, after in (
+            (author.DISTRIBUTION, author.distribution_predecessor,
+             author.DISTRIBUTION_BEFORE, author.DISTRIBUTION_AFTER),
+            (author.RELEASE_ENTRY, author.release_entry_predecessor,
+             author.RELEASE_ENTRY_BEFORE, author.RELEASE_ENTRY_AFTER),
+        ):
+            actual = raw(name)
+            self.assertEqual(author.pin(actual), after)
+            retained = inverse(actual)
+            self.assertEqual(author.pin(retained), before)
+            self.assertEqual(raw(name), actual)
+            for invalid in (retained, actual + b'\n', actual[:-1], bytearray(actual)):
+                with self.assertRaises(ValueError):
+                    inverse(invalid)
+
+    def test_private_author_programs_keep_all_other_complete_definitions(self):
+        from tools import author_hia_current_composition_distribution_frontend as author
+        original = ast.parse(raw(author.PARENT))
+        selected = author.frontend_program(raw(author.PARENT))
+        old, new = functions(original), functions(selected)
+        self.assertEqual(set(old), set(new))
+        self.assertEqual({name for name in old if current._shape(old[name]) != current._shape(new[name])},
+                         {'_selected_history', 'selected_program', 'main'})
+        for name in set(old) - {'_selected_history', 'selected_program', 'main'}:
+            self.assertEqual(current._shape(old[name]), current._shape(new[name]))
+        typed = author.typed_entry_program(raw(author.TYPED))
+        self.assertEqual([node.name for node in typed.body], ['selected_entry'])
+        original_entry = functions(ast.parse(raw(author.TYPED)))['selected_entry']
+        selected_entry = deepcopy(typed.body[0])
+        insertion = next(i for i, n in enumerate(selected_entry.body)
+                         if isinstance(n, ast.Assign)
+                         and current._shape(n.targets[0]) == current._shape(
+                             ast.parse('retained[_CURRENT_RELEASE_ENTRY] = None').body[0].targets[0]))
+        del selected_entry.body[insertion:insertion + 4]
+        self.assertEqual(current._shape(selected_entry), current._shape(original_entry))
+
+    def test_current_consumers_and_all_inherited_json_helpers_are_preserved(self):
+        from tools import author_hia_current_composition_distribution_frontend as author
+        from tools import generate_hia_native_distribution_entry as entry
+        actual = raw(author.DISTRIBUTION)
+        self.assertEqual(actual.count(author.DISTRIBUTION_GUARD), 2)
+        old = author.distribution_predecessor(actual)
+        before, after = functions(ast.parse(old)), functions(ast.parse(actual))
+        self.assertEqual(set(before), set(after))
+        self.assertEqual({n for n in before if current._shape(before[n]) != current._shape(after[n])},
+                         {'prepare_metadata', '_invoke_distribution'})
+        current_entry = raw(author.RELEASE_ENTRY)
+        previous_entry = author.release_entry_predecessor(current_entry)
+        self.assertEqual([i for i, (a, b) in enumerate(zip(previous_entry, current_entry)) if a != b],
+                         [8117])
+        old_helpers = entry._json_helpers(previous_entry.decode()).encode()
+        new_helpers = entry._json_helpers(current_entry.decode()).encode()
+        self.assertEqual(old_helpers, new_helpers)
+        self.assertEqual(author.pin(new_helpers), author.JSON_HELPERS_PIN)
+        self.assertEqual(len(ast.parse(new_helpers).body), 17)
+
+    def test_actual_normal_frontend_author_generates_five_current_outputs(self):
+        from tempfile import TemporaryDirectory
+        from tools import author_hia_current_composition_distribution_frontend as author
+        head = subprocess.check_output(['/usr/bin/git', '--no-replace-objects', '-C', str(ROOT),
+                                        'rev-parse', 'HEAD'], timeout=30).decode().strip()
+        tree = subprocess.check_output(['/usr/bin/git', '--no-replace-objects', '-C', str(ROOT),
+                                        'rev-parse', 'HEAD^{tree}'], timeout=30).decode().strip()
+        with TemporaryDirectory(prefix='hia-current-frontend-source-control-') as directory:
+            output = Path(directory) / 'authoring'
+            module = 'tools.author_hia_current_composition_distribution_frontend'
+            arguments = ['--source', str(ROOT), '--expected-head', head, '--expected-tree', tree,
+                         '--output', str(output), '--source-profile', author.PROFILE]
+            code = ('import sys,runpy;sys.path.insert(0,' + repr(str(ROOT)) + ');'
+                    'sys.argv=[' + repr(module) + ']+' + repr(arguments)
+                    + ';runpy.run_module(' + repr(module) + ',run_name="__main__")')
+            observed = subprocess.run([sys.executable, '-I', '-B', '-c', code],
+                                      capture_output=True, timeout=120)
+            self.assertEqual(observed.returncode, 0, observed.stderr.decode())
+            report = json.loads((output / 'report.json').read_bytes())
+            self.assertTrue(report['passed'])
+            self.assertTrue(report['normal_source_imports'])
+            self.assertFalse(report['native_executed'])
+            self.assertFalse(report['whole_native_distribution_qualified'])
+            self.assertEqual(report['source_before'], report['source_after'])
+            self.assertEqual(report['source_before']['head'], head)
+            self.assertEqual(report['source_before']['tree'], tree)
+            expected = {'examples/hia_bootstrap/' + role + '.hepta' for role in
+                        ('native_distribution_entry', 'native_distribution_entry_packer',
+                         'native_distribution_entry_bind', 'subprocess_wheel', 'subprocess_wheel_packer')}
+            self.assertEqual(set(report['outputs']), expected)
+            for name in expected:
+                self.assertEqual((output / name).read_bytes(), raw(name))
+                self.assertTrue(report['outputs'][name]['checked_in_bytes_equal'])
+            for name, expected_pin in ((author.DISTRIBUTION, author.DISTRIBUTION_AFTER),
+                                       (author.RELEASE_ENTRY, author.RELEASE_ENTRY_AFTER),
+                                       (author.SELF, author.pin(raw(author.SELF)))):
+                row = report['author_inputs'][name]
+                self.assertEqual((row['bytes'], row['sha256']), expected_pin)
+                captured = report['capture'][str(ROOT / name)]
+                self.assertEqual((captured['bytes'], captured['sha256']), expected_pin)
+            selected = report['entry_layout']['scalar_workspace_frontend_source_selection'][
+                'current_composition_frontend_source_selection']
+            self.assertEqual(selected['profile'], author.PROFILE)
+            self.assertFalse(selected['physical_capture_rows_rewritten'])
+            self.assertFalse(selected['actual_consumer_profile_guards_changed'])
+            self.assertFalse(selected['actual_release_entry_ppid_changed'])
+            self.assertFalse(selected['native_executed'])
+            self.assertEqual(selected['complete_inherited_json_helpers'], author.record(author.JSON_HELPERS_PIN))
+
+    def test_explicit_unknown_frontend_profile_rejects_before_input_reads(self):
+        from tools import author_hia_current_composition_distribution_frontend as author
+        with patch.object(Path, 'read_bytes', side_effect=AssertionError('source accessed')):
+            for profile in ('arbitrary', 'native-unified-runtime-1889-stage37-v1'):
+                with patch.object(sys, 'argv', ['author', '--source-profile', profile]):
+                    with self.assertRaisesRegex(ValueError, 'unknown explicit current frontend profile'):
+                        author.main()
+            with patch.object(sys, 'argv', ['author']):
+                with self.assertRaisesRegex(ValueError, 'one explicit current profile required'):
+                    author.main()
+
+
 if __name__ == '__main__':
     unittest.main()
