@@ -1,15 +1,15 @@
-name: Exact 28ec unified source generation
+name: Exact Extended source normal generation
 on:
   push:
     branches:
-      - audit/hia-unified-28ec-generation-actions-38b4-v2
+      - audit/hia-extended-2d54-normal-generation-38b4-v1
 permissions:
   contents: read
 concurrency:
-  group: hia-unified-28ec-generation-actions-38b4-v2
+  group: hia-extended-2d54-normal-generation-38b4-v1
   cancel-in-progress: false
 jobs:
-  unified-normal-generation:
+  extended-normal-generation:
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     env:
@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: TrillionniumFoundation/Hepta
-          ref: 28ec0d98e8337b22062c7bf6184d5e352e3c9fae
+          ref: 2d54d483e3ba6cbbb554b3832aadd8e763217e77
           path: product
           persist-credentials: false
           fetch-depth: 1
@@ -43,27 +43,27 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -m 700 "$RUNNER_TEMP/hia-28ec-generation-dependency-tmp"
-          export TMPDIR="$RUNNER_TEMP/hia-28ec-generation-dependency-tmp"
-          python -m venv "$RUNNER_TEMP/hia-28ec-generation-venv"
-          "$RUNNER_TEMP/hia-28ec-generation-venv/bin/python" -m pip install --no-cache-dir \
+          mkdir -m 700 "$RUNNER_TEMP/hia-extended-2d54-generation-dependency-tmp"
+          export TMPDIR="$RUNNER_TEMP/hia-extended-2d54-generation-dependency-tmp"
+          python -m venv "$RUNNER_TEMP/hia-extended-2d54-generation-venv"
+          "$RUNNER_TEMP/hia-extended-2d54-generation-venv/bin/python" -m pip install --no-cache-dir \
             jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0
-      - name: Run the original 164 authors and native preparation once with complete custody
+      - name: Run the original 164 authors and hosted contract writer/check once
         timeout-minutes: 58
         shell: bash
         run: |
           set -euo pipefail
-          "$RUNNER_TEMP/hia-28ec-generation-venv/bin/python" -I -B \
-            "$GITHUB_WORKSPACE/audit/observe_native_prepare.py" \
+          "$RUNNER_TEMP/hia-extended-2d54-generation-venv/bin/python" -I -B \
+            "$GITHUB_WORKSPACE/audit/observe_extended_prepare.py" \
             --audit-root "$GITHUB_WORKSPACE/audit" \
             --source "$GITHUB_WORKSPACE/product" \
-            --evidence "$RUNNER_TEMP/hia-28ec-normal-generation-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/evidence"
-      - name: Preserve all inputs, 164 author calls, native preparation records and actual results
+            --evidence "$RUNNER_TEMP/hia-extended-2d54-normal-generation-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/evidence"
+      - name: Preserve all 164 author calls, hosted contract records and complete source maps
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: hia-28ec-normal-generation-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/hia-28ec-normal-generation-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
+          name: hia-extended-2d54-normal-generation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-extended-2d54-normal-generation-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 30

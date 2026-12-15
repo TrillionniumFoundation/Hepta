@@ -1,13 +1,12 @@
-"""Observe 164 normal authors and native preparation on exact 28ec in an isolated checkout.
+"""Normally generate one independently frozen Extended source variant.
 
-Original preseed report bytes and images are retained as inputs. A single
-product locator is projected reversibly; no original execution is replayed.
-The original prepare module, its eleven calls, and all stage budgets remain.
+The original 144+20 author order, complete generated-source controls, per-author
+180+3+3 deadline, and 2700-second total remain. This variant uses its declared
+hosted contract writer and check; no native preseed or native preparation is run.
 """
 from pathlib import Path
-from copy import deepcopy
 import argparse, ast, gzip, hashlib, importlib.metadata, json, os, platform, re, signal
-import stat, subprocess, sys, time, traceback, urllib.request
+import stat, subprocess, sys, time, traceback
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--source', required=True, type=Path)
@@ -18,33 +17,18 @@ SOURCE = args.source.absolute()
 AUDIT = args.audit_root.absolute()
 OUT = args.evidence.absolute()
 TMP = OUT.parent / 'tmp'
-SUPPLIER = OUT / 'inputs'
-PREPARATION = OUT / 'preparation'
-PRESEED = OUT / 'locator-preseed'
-PRESEED_OBSERVATION = SUPPLIER / 'preseed-original-observation.json'
-PRESEED_SOURCE = Path('/home/qq/hia-audit-38b4-20261213/hepta-full-composition-38b4-v1/native-keyword-current-616618-contract-source-v1')
-HEAD = '28ec0d98e8337b22062c7bf6184d5e352e3c9fae'
-TREE = '0523829962b17947e18a486cf0cf501cc886d010'
-PROFILE = 'current-composition-ndu-v1'
-SOURCE_PHASE_PROFILE = 'current-source-length-frame-v1'
-RUNNER_BRANCH = 'audit/hia-unified-28ec-generation-actions-38b4-v2'
-RUNNER_FILES = ('.github/workflows/hia-unified-generation-28ec.yml', 'observe_native_prepare.py', 'normal-plan.json')
-SUPPLIER_COMMIT = '9dd7c6befa3f82e305783497b6093e68259e0da9'
-SUPPLIER_PREFIX = 'docs/audit/evidence/native-060-actions-preseed-inputs-38b4/'
-SUPPLIER_FILES = json.loads("{\"CUSTODY.json\":{\"bytes\":5069,\"sha256\":\"0e62983995892b3ad7a2251a1a796ace2342e07ff0e2833426923f05e57f7f8b\",\"git_blob\":\"e22fa78b0cea9339c768b1d984ee787fdacc15df\"},\"preseed-original-report.json\":{\"bytes\":67621,\"sha256\":\"5f5fd895c51e4497f5ac167ddeaece3ec8a0089ff8b8361446703df657884d13\",\"git_blob\":\"0368f01e716bc52143d41fd834cd7324ca268125\"},\"preseed-original-observation.json\":{\"bytes\":14196,\"sha256\":\"261247e0a63dcfda0b4e2544beeb3b3138f1330178f96cae2085ab0d862a5104\",\"git_blob\":\"604f4a94e033cf8e7848662fb912a9c4e6e3565b\"},\"source-controls/RESULT.json\":{\"bytes\":7319,\"sha256\":\"8fd975c9a1f41c1461c3a8bce33a83e30e952de8928a8bfb28bc2711d7bc9aa1\",\"git_blob\":\"48627c0dcfc2898ea8e6d147deb40643dc9d3eb1\"},\"source-controls/stderr.bin\":{\"bytes\":1828,\"sha256\":\"f3ded08e02fb82314d50696abe8692b8986c67a7e5e56039f2f4415edae52858\",\"git_blob\":\"4808519333c6ebb221c67ca1818e44e9ecea1830\"},\"source-controls/ARTIFACT_READBACK.json\":{\"bytes\":6006,\"sha256\":\"652ba198c92cbbebdbb9bd55309488ee4d63b31161df148a78093a258b254733\",\"git_blob\":\"3b51110914c884a1723d57a0f36f8afdb9c919e6\"},\"products/hia-source-contract\":{\"bytes\":59728,\"sha256\":\"8d695b0ce40adde9ead0c35c7e4e2fc989d6e0c651899a107080ef8c695ed81f\",\"git_blob\":\"f35963df6fc356368deff19d3e566325f8e8f67e\"},\"products/tmp-build-entry-packer\":{\"bytes\":27828,\"sha256\":\"7052ce4a8a44cf84ac2b5b722b12a34600771d47fe893e193866d9ddd428882e\",\"git_blob\":\"689d904b499d30e1099ca12b77a2c4fc46a20c2d\"},\"products/tmp-build-entry-policy\":{\"bytes\":289224,\"sha256\":\"366ae951604b03cbf7ac27b96326e46607c69c664f2bdbd818c7f4760d3a64d1\",\"git_blob\":\"fce56788eea167714cb262eb5802f4072d8030bb\"},\"products/tmp-cold-sha256-flat\":{\"bytes\":97423,\"sha256\":\"78fbaa063ef5b054e2888332242cb2538a93d4af6daa43b080bbe6ada1b3cc80\",\"git_blob\":\"ec50cb1ccd42a653e638453fe2d9c0b227e26351\"},\"products/tmp-source-bootstrap-entry-packer\":{\"bytes\":27828,\"sha256\":\"87c88553a5c93b67504d4005911dcd3b28d49b5d4265fedaa2528f211af8db62\",\"git_blob\":\"75ac3e5bd25efe7712df7be797c1e648348ca1ef\"},\"products/tmp-source-bootstrap-entry-policy\":{\"bytes\":294473,\"sha256\":\"885901388a9f636691e20989061cc30ffaf4cba2ca4f06820a17b6f349cca2cb\",\"git_blob\":\"b8aca7800fcf38280eabce316bf6fe3782782715\"}}")
-PREPARATION_OWNER_PIN = {"bytes":1347,"sha256":"70e628ef528db97d34ef7b41c9d2a94870e9ac14a1b4fc31f129e6481e01a259","git_blob":"6061d10797997cf847d533a15c8b0ace67f4cc4d"}
-EXPECTED_CALL_LABELS = (
-    'release-source-dependencies', 'release-stage-recipes', 'worker-native-authority',
-    'source-qualification-phases', 'native-contract-producer', 'worker-native-authority-check',
-    'source_release_cold_admit-check', 'cold_report_admit-check',
-    'release-stage-recipes-check', 'source-qualification-phases-check', 'release-contract-check',
-)
+HEAD = '2d54d483e3ba6cbbb554b3832aadd8e763217e77'
+TREE = 'b024e4146ec271da4504c37e838ab4e000887bce'
+COMPOSITION_PARENT = '4ba1ecfc91be4f227abb15c84a7cbb205c122163'
+RUNNER_BRANCH = 'audit/hia-extended-2d54-normal-generation-38b4-v1'
+RUNNER_FILES = ('.github/workflows/hia-extended-normal-generation.yml',
+                'observe_extended_prepare.py', 'normal-plan.json')
+HOSTED_CONTRACT = 'docs/HIA_SELFHOST_CORE_SUPPORT.json'
 if OUT.exists() or TMP.exists():
-    raise ValueError('unique preparation evidence and temporary directories must be absent')
+    raise ValueError('unique generation evidence and temporary directories must be absent')
 os.umask(0o022)
 OUT.mkdir(mode=0o700, parents=True)
 TMP.mkdir(mode=0o700)
-SUPPLIER.mkdir(mode=0o700)
 os.environ['TMPDIR'] = str(TMP)
 os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
 os.environ['PYTHONNOUSERSITE'] = '1'
@@ -123,27 +107,27 @@ def capture(label, original):
     record = {'path': label + '.json.gz', 'files': len(rows), 'errors': errors,
               'unknown': unknown, 'source_bytes': sum(row.get('bytes', 0) for row in rows), **pin(raw)}
     if original:
-        assert not errors and not unknown and record['source_bytes'] == 703762754
+        assert not errors and not unknown and record['source_bytes'] == 703776580
     return rows, record
 
-report = {'schema': 'hepta.audit.unified-normal-generation-actions.v1',
+report = {'schema': 'hepta.audit.extended-normal-generation-actions.v1',
     'status': 'RUNNING', 'source': str(SOURCE), 'source_head': HEAD, 'before_source_tree': TREE,
-    'ndu_construction_profile': PROFILE, 'source_phase_recipe_profile': SOURCE_PHASE_PROFILE,
-    'source_control_tests_reexecuted': False, 'preseed_reexecuted': False,
-    'whole_cold_qualified': False,
+    'composition_parent': COMPOSITION_PARENT, 'fixed_profile': 'agent-extended-v1',
+    'source_domain': 'hosted', 'whole_cold_qualified': False, 'whole_worker_qualified': False,
     'whole_native_delivery_qualified': False, 'prior_qualification_transferred': False,
-    'calls': [], 'limits': {'original_module_seconds': 120, 'original_contract_producer_seconds': 30,
-    'outer_preparation_seconds': 600, 'term_wait_seconds': 3, 'kill_wait_seconds': 3,
-    'author_seconds': 180, 'all_authors_and_source_checks_seconds': 2700, 'automatic_retries': 0},
-    'normal_authoring_passed': False, 'normal_author_calls': [], 'old_060_controls_qualified_here': False}
+    'native_preseed_executed': False, 'native_preparation_executed': False,
+    'normal_authoring_passed': False, 'normal_author_calls': [],
+    'limits': {'author_seconds': 180, 'all_authors_and_source_checks_seconds': 2700,
+               'hosted_contract_seconds': 180, 'term_wait_seconds': 3,
+               'kill_wait_seconds': 3, 'automatic_retries': 0}}
 before = None
 runner_before = None
 captured = {}
 allowed = set()
 authority_raw = None
 normal_after = None
-native_allowed = set()
 normal_changed_paths = set()
+hosted_allowed = {HOSTED_CONTRACT}
 
 def retain(path, expected=None, *, identity=True):
     raw, info = ordinary(path)
@@ -164,73 +148,6 @@ def canonical(value):
 
 def blob(raw, kind='blob'):
     return hashlib.sha1(kind.encode() + b' ' + str(len(raw)).encode() + b'\0' + raw).hexdigest()
-
-def download_inputs():
-    records = {}
-    for name, expected in sorted(SUPPLIER_FILES.items()):
-        assert not Path(name).is_absolute() and '..' not in Path(name).parts
-        url = ('https://raw.githubusercontent.com/TrillionniumFoundation/Hepta/' +
-               SUPPLIER_COMMIT + '/' + SUPPLIER_PREFIX + name)
-        request = urllib.request.Request(url, headers={'User-Agent': 'Hepta-pinned-source-observer'})
-        with urllib.request.urlopen(request, timeout=30) as response:
-            raw = response.read(expected['bytes'] + 1)
-        assert pin(raw) == {key: expected[key] for key in ('bytes', 'sha256')}, name
-        assert blob(raw) == expected['git_blob'], name
-        path = SUPPLIER / name
-        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        with path.open('xb') as stream:
-            stream.write(raw)
-        os.chmod(path, 0o755 if name == 'products/hia-source-contract' else 0o644)
-        retain(path, expected)
-        records[name] = {'public_commit': SUPPLIER_COMMIT, 'public_path': SUPPLIER_PREFIX + name,
-                         'local_path': str(path), **expected}
-    custody = json.loads(ordinary(SUPPLIER / 'CUSTODY.json')[0])
-    assert custody['scope'] == 'INPUT_PROVENANCE_ONLY' and custody['original_invocations'] == 61
-    assert not custody['new_preseed_run'] and not custody['normal_prepare_run']
-    assert not custody['whole_cold_qualified'] and not custody['whole_native_delivery_qualified']
-    assert set(custody['products']) == {p.removeprefix('products/')
-                                      for p in SUPPLIER_FILES if p.startswith('products/')}
-    for name, row in custody['products'].items():
-        assert {key: row[key] for key in ('bytes', 'sha256', 'git_blob')} == SUPPLIER_FILES['products/' + name]
-    report['retained_input_custody'] = records
-    report['retained_images_consumed_by_normal_prepare'] = ['hia-source-contract']
-    report['other_five_images'] = 'Full byte custody only; no execution claim in this preparation.'
-    report['retained_input_locations_are_new_physical_custody'] = True
-
-def project_preseed_locator(original_raw):
-    original = json.loads(original_raw)
-    selected = deepcopy(original)
-    product = selected['products']['hia-source-contract']
-    old_path = product['path']
-    new_path = str(SUPPLIER / 'products/hia-source-contract')
-    assert old_path != new_path
-    assert pin(ordinary(Path(new_path))[0]) == {key: product[key] for key in ('bytes', 'sha256')}
-    product['path'] = new_path
-    inverse = deepcopy(selected)
-    inverse['products']['hia-source-contract']['path'] = old_path
-    assert inverse == original
-    def product_field(value):
-        return ('"products": ' + json.dumps(value['products'], sort_keys=True, indent=2).replace('\n', '\n  ')).encode()
-    old_field, new_field = product_field(original), product_field(selected)
-    assert original_raw.count(old_field) == 1
-    selected_raw = original_raw.replace(old_field, new_field)
-    assert selected_raw.count(new_field) == 1 and selected_raw.replace(new_field, old_field) == original_raw
-    assert json.loads(selected_raw) == selected
-    PRESEED.mkdir(mode=0o700)
-    with (PRESEED / 'report.json').open('xb') as stream:
-        stream.write(selected_raw)
-    os.chmod(PRESEED / 'report.json', 0o644)
-    return selected_raw, {
-        'schema': 'hepta.audit.retained-preseed-single-locator-projection.v1',
-        'scope': 'INPUT_LOCATION_ONLY_NOT_A_NEW_PRESEED_RESULT',
-        'original_report': pin(original_raw), 'derived_locator_input': pin(selected_raw),
-        'exact_changed_field': 'products.hia-source-contract.path',
-        'original_path': old_path, 'new_path': new_path,
-        'complete_parsed_inverse_equal': True, 'complete_original_bytes_inverse_equal': True,
-        'all_nonpath_fields_unchanged': True, 'original_report_rewritten': False,
-        'original_invocations_reexecuted': False, 'new_preseed_qualified': False,
-        'whole_cold_qualified': False, 'whole_native_delivery_qualified': False,
-    }
 
 def runner_snapshot(label):
     head = git_at(AUDIT, "rev-parse", "HEAD").decode().strip()
@@ -277,7 +194,7 @@ def setup_runner():
             and not OUT.is_relative_to(SOURCE) and not TMP.is_relative_to(SOURCE)
             and not OUT.is_relative_to(AUDIT) and not TMP.is_relative_to(AUDIT),
             "runner, product and writable evidence must be separate")
-    require(Path(__file__).absolute() == AUDIT / "observe_native_prepare.py",
+    require(Path(__file__).absolute() == AUDIT / "observe_extended_prepare.py",
             "observer was not loaded from the runner checkout")
     available = sorted(os.sched_getaffinity(0))
     require(bool(available), "runner has no allowed CPU")
@@ -325,7 +242,7 @@ KEYWORD_PATHS = tuple("examples/hia_bootstrap/selfhost_keyword_" + suffix + ".he
                                     "v2_table", "v2_core", "v2_bundle_packer"))
 REGISTRATION_PATHS = ("tools/hia_selfhost_contract.py",
                       "docs/HIA_NATIVE_SOURCE_AUTHORITY.json", "MANIFEST.in")
-PLAN_PIN = {"git_blob":"aea6195a0ffe23712ade2d07bb71ad77bd05a170","bytes":68901,"sha256":"4d3560d037380dd474104eb4d071ef9c6bedbe9b273ec62632db94bf297afa6e"}
+PLAN_PIN = {"git_blob":"13b7505ecfc0a17b8a67d884aad3e8f530666461","bytes":69161,"sha256":"24ae5f4cbadac6c25a92a56429a2c47b7f15df9e35060cf6154a60063f244efc"}
 
 def tracked_keyword_registration(initial):
     names = {row["path"]: row for row in initial}
@@ -437,12 +354,12 @@ def fixed_contract_bytes():
              "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json")
     result = {name: ordinary(SOURCE / name)[0] for name in paths}
     expected = {"schema": "hepta.hia.agent.installed-contract-profile.v1",
-                "profile": "native-c703-v1",
-                "catalog_sha256": "5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68"}
+                "profile": "agent-extended-v1",
+                "catalog_sha256": "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29"}
     require(result[paths[0]] == (json.dumps(expected, sort_keys=True,
-            separators=(",", ":")) + "\n").encode(), "fixed native profile differs")
-    require(pin(result[paths[1]]) == {"bytes": 237692, "sha256": expected["catalog_sha256"]},
-            "fixed native catalogue differs")
+            separators=(",", ":")) + "\n").encode(), "fixed Extended profile differs")
+    require(pin(result[paths[1]]) == {"bytes": 330970, "sha256": expected["catalog_sha256"]},
+            "fixed Extended catalogue differs")
     return result
 
 def source_changes(first, second):
@@ -458,7 +375,7 @@ def run_normal_authors(initial):
     require(blob(plan_raw) == PLAN_PIN["git_blob"], "complete normal plan Git identity differs")
     plan = json.loads(plan_raw)
     require(plan["source_commit"] == HEAD and plan["source_tree"] == TREE and
-            plan["fixed_profile"] == "native-c703-v1", "plan belongs to another source")
+            plan["fixed_profile"] == "agent-extended-v1", "plan belongs to another source")
     require(plan["budgets"] == {"author_seconds": 180, "cleanup_seconds": [3, 3],
             "normal_preparation_seconds": 2700, "automatic_retries": 0}, "normal budgets differ")
     names = {row["path"]: row for row in initial}
@@ -496,8 +413,10 @@ def run_normal_authors(initial):
     fixed = fixed_contract_bytes()
     contract_path = SOURCE / "docs/HIA_SELFHOST_CORE_SUPPORT.json"
     original_contract = ordinary(contract_path)[0]
-    require("authoring_authority" in json.loads(original_contract)["source_identity"]["roles"],
-            "native initial contract lacks its declared source domain")
+    roles = json.loads(original_contract)["source_identity"]["roles"]
+    require("authoring_authority" not in roles and
+            roles.get("seed_entry") == "tools/qualify_hia_selfhost.py:build_seed",
+            "initial contract lacks its explicitly hosted source domain")
     report["normal_plan"] = PLAN_PIN
     report["keyword_initial_state"] = {
         "mode": "existing-tracked-exact-source", "paths": list(KEYWORD_PATHS),
@@ -505,9 +424,9 @@ def run_normal_authors(initial):
         "registration": {name: pin(value) for name, value in registration.items()},
         "initial": {name: {key: names[name][key] for key in
                     ("mode", "git_blob", "bytes", "sha256")} for name in KEYWORD_PATHS}}
-    author_call("fixed-native-catalog", [sys.executable, "-B", "-m",
-                "tools.generate_hia_agent_native_contract", "--contract-profile", "native-c703-v1"])
-    require(fixed_contract_bytes() == fixed, "catalog author changed the fixed native profile")
+    author_call("fixed-extended-catalog", [sys.executable, "-B", "-m",
+                "tools.generate_hia_agent_native_contract", "--contract-profile", "agent-extended-v1"])
+    require(fixed_contract_bytes() == fixed, "catalog author changed the fixed Extended profile")
     keyword_bytes = None
     for row in original_144:
         module = row["argv"][3]
@@ -590,155 +509,101 @@ def run_normal_authors(initial):
     allowed.update(normal_changed_paths)
     save()
 
+AUTHOR_OWNER_PIN = {"bytes":2211,"sha256":"9b84d6d87fee681f2a76cb6ea40c961cfd416874336a705253553ffffcd13a5c"}
 
 try:
     setup_runner()
     runner_before = runner_snapshot('RUNNER_BEFORE')
     report['runner_before'] = runner_before
-    own_raw = ordinary(AUDIT / 'observe_native_prepare.py')[0]
-    start = own_raw.index(b'    begin, timed = time.monotonic(), False\n')
-    end = own_raw.index(b"    raw = (PREPARATION / 'report.json').read_bytes()\n", start)
-    assert pin(own_raw[start:end]) == {k: PREPARATION_OWNER_PIN[k] for k in ('bytes', 'sha256')}
-    report['original_preparation_owner'] = PREPARATION_OWNER_PIN
-    download_inputs()
-    control_raw = retain(SUPPLIER / 'source-controls/RESULT.json', SUPPLIER_FILES['source-controls/RESULT.json'])
-    control = json.loads(control_raw)
-    assert control['passed'] and control['source_unchanged'] and control['runner_unchanged']
-    assert control['source_head'] == '06036791342031bb2bc0b408b6a64eb19ef942b9'
-    assert control['source_tree'] == '577edcb99c2bcfeab69e067f615065dd21fca446'
-    assert control['source_count'] == 11227 and control['source_bytes'] == 703586322
-    assert control['test']['tests'] == 8 and control['test']['skipped'] == 0
-    assert control['test']['returncode'] == 0 and not control['test']['timeout']
-    assert control['test']['group_terminal'] and control['test']['echild']
-    assert pin(ordinary(SUPPLIER / 'source-controls/stderr.bin')[0]) == control['test']['stderr']
-    assert control['test_seconds'] == 180 and control['cleanup_seconds'] == control['cleanup_escalation_seconds'] == 3
-    assert not control['native_executed'] and not control['native_construct_qualified']
-    assert not control['whole_cold_qualified'] and not control['whole_native_delivery_qualified']
-    report['source_control_input'] = {'original_run_id': '49407720339',
-        'original_job_id': '152074319719', 'path': str(SUPPLIER / 'source-controls/RESULT.json'),
-        **pin(control_raw), 'source_only': True, 'reexecuted': False,
-        'belongs_to_current_source': False, 'qualification_transferred': False}
+    own_raw = ordinary(AUDIT / 'observe_extended_prepare.py')[0]
+    begin = own_raw.index(b'def author_call(label, argv):\n')
+    end = own_raw.index(b'def fixed_contract_bytes():\n', begin)
+    require(pin(own_raw[begin:end]) == AUTHOR_OWNER_PIN,
+            'the complete original author owner differs')
+    report['original_author_owner'] = AUTHOR_OWNER_PIN
     report['state_before'] = state(SOURCE)
-    assert report['state_before']['head'] == HEAD and report['state_before']['head_tree'] == TREE
-    assert report['state_before']['status'] == ''
+    require(report['state_before']['head'] == HEAD and report['state_before']['head_tree'] == TREE
+            and report['state_before']['status'] == '', 'initial source identity differs')
     before, report['source_before'] = capture('SOURCE_BEFORE', True)
-    commit_raw = git('cat-file', 'commit', HEAD)
-    assert blob(commit_raw, 'commit') == HEAD
-    tree_raw = git('cat-file', 'tree', TREE)
-    assert blob(tree_raw, 'tree') == TREE
+    commit_raw, tree_raw = git('cat-file', 'commit', HEAD), git('cat-file', 'tree', TREE)
+    require(blob(commit_raw, 'commit') == HEAD and blob(tree_raw, 'tree') == TREE,
+            'actual source commit/tree object bytes differ')
+    parents = [line[7:].decode('ascii') for line in commit_raw.split(b'\n\n', 1)[0].splitlines()
+               if line.startswith(b'parent ')]
+    require(parents == [COMPOSITION_PARENT], 'initial variant has another composition parent')
     report['current_public_source_identity'] = {
-        'commit': pin(commit_raw), 'tree': pin(tree_raw),
-        'complete_initial_files_match_public_git': True,
-        'prior_060_map_qualification_transferred': False}
+        'commit': pin(commit_raw), 'tree': pin(tree_raw), 'parents': parents,
+        'complete_initial_files_match_public_git': True}
+    initial_contract = ordinary(SOURCE / HOSTED_CONTRACT)[0]
+    require(pin(initial_contract) == {
+        'bytes': 224212,
+        'sha256': '1a57f8f5c86ae20b1d5c267101ce5c88d46a437f89bd6667ca115b1dc02a2dc5'},
+        'retained hosted initial declaration differs')
+    require(blob(initial_contract) == 'a35bf4e799336fa108a59a0ff80f2c8a8129d0ad',
+            'initial hosted declaration Git bytes differ')
+    require(len(json.loads(initial_contract)['source_identity']['files']) == 1134,
+            'initial declaration provenance differs')
+    report['initial_hosted_declaration'] = {
+        **pin(initial_contract), 'files': 1134, 'is_current_contract': False,
+        'qualification_transferred': False}
     authority_raw = ordinary(SOURCE / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json')[0]
-    assert pin(authority_raw) == {'bytes': 114992, 'sha256':
-        '0e59205db3c29c552a864f2bc171876eb2fe572facb01a803c74d2f594732924'}
-    authority = json.loads(authority_raw)
-    assert set(authority) == {'paths', 'schema'} and len(authority['paths']) == 1913
-    assert authority['paths'] == sorted(set(authority['paths']))
-    allowed = set(authority['paths']) | {
-        'examples/hia_bootstrap/cold_build_plans/build-plan.json',
-        'examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json',
-        'examples/hia_bootstrap/cold_plans/reference-core.json',
-        'examples/hia_bootstrap/cold_report_admit.hepta'}
-    native_allowed = set(allowed)
+    require(pin(authority_raw) == {
+        'bytes': 114992, 'sha256': '0e59205db3c29c552a864f2bc171876eb2fe572facb01a803c74d2f594732924'},
+        'the shared explicit native authority resource differs')
     report['authority_before'] = {'path': 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json',
-                                  'paths': 1913, **pin(authority_raw)}
+                                 'paths': 1913, **pin(authority_raw)}
     run_normal_authors(before)
-    obs_raw = retain(PRESEED_OBSERVATION, {'bytes': 14196, 'sha256':
-        '261247e0a63dcfda0b4e2544beeb3b3138f1330178f96cae2085ab0d862a5104'})
-    obs = json.loads(obs_raw)
-    assert obs['status'] == 'PASS' and obs['actual_source_tree'] == '547eaafc43bc24a1d99281d97731f046a213bfee'
-    assert obs['source'] == str(PRESEED_SOURCE) and obs['source_head'] == '61661862e03f15134015ff290151863175bccc62'
-    assert obs['source_bytes_unchanged'] and obs['source_state_unchanged'] and obs['invocations'] == 61
-    assert not obs['whole_cold_qualified'] and not obs['whole_native_delivery_qualified']
-    seed_raw = retain(SUPPLIER / 'preseed-original-report.json', {'bytes': 67621, 'sha256':
-        '5f5fd895c51e4497f5ac167ddeaece3ec8a0089ff8b8361446703df657884d13'})
-    seed = json.loads(seed_raw)
-    assert pin(seed_raw) == {key: obs['preseed_report'][key] for key in ('bytes', 'sha256')}
-    assert seed['passed'] and seed['source'] == str(PRESEED_SOURCE)
-    assert not seed['historical_qualification_reused'] and not seed['target_or_successor_compiler_used']
-    assert not seed['whole_cold_qualified'] and not seed['whole_native_delivery_qualified']
-    assert len(seed['products']) == 6 and len(seed['sources']) == 16
-    for name, row in seed['products'].items():
-        retain(SUPPLIER / 'products' / name, row)
-    assert set(seed['products']) == {name.removeprefix('products/')
-                                   for name in SUPPLIER_FILES if name.startswith('products/')}
-    assert len(seed['invocations']) == 61 and all(row['returncode'] == 0 for row in seed['invocations'])
-    for name, expected in seed['sources'].items():
-        retain(SOURCE / name, expected, identity=False)
-    assert pin(ordinary(SOURCE / 'tools/hia_native_cold_preseed.py')[0]) == {
-        key: seed['driver'][key] for key in ('bytes', 'sha256')}
-    owner_inputs = seed['current_root_derivations']['hia-cold-process-owner']['authoring_inputs']
-    for name, expected in owner_inputs.items():
-        assert pin(ordinary(SOURCE / name)[0]) == {key: expected[key] for key in ('bytes', 'sha256')}
-    qualification_author = seed['current_root_derivations']['hia-cold-qualification-driver']['independent_reference_author']
-    relative_author = Path(qualification_author['path']).relative_to(PRESEED_SOURCE)
-    assert pin(ordinary(SOURCE / relative_author)[0]) == {
-        key: qualification_author[key] for key in ('bytes', 'sha256')}
-    report['original_preseed_observation'] = {'path': str(PRESEED_OBSERVATION), **pin(obs_raw)}
-    report['original_preseed'] = {'path': str(SUPPLIER / 'preseed-original-report.json'), **pin(seed_raw)}
-    locator_raw, locator_record = project_preseed_locator(seed_raw)
-    retain(PRESEED / 'report.json', pin(locator_raw))
-    report['preseed'] = {'path': str(PRESEED / 'report.json'), **pin(locator_raw)}
-    report['preseed_locator_projection'] = locator_record
-    report['retained_preseed_source'] = str(PRESEED_SOURCE)
-    report['preseed_reuse'] = {'actual_product_count': 6, 'matching_consumed_sources': 16,
-        'matching_preseed_driver': True, 'matching_direct_root_authors': len(owner_inputs) + 1,
-        'preseed_reexecuted': False, 'new_source_qualification_claimed': False}
-    argv = [sys.executable, '-B', '-m', 'tools.hia_native_cold_prepare',
-        '--source', str(SOURCE), '--base', HEAD, '--preseed', str(PRESEED),
-        '--output', str(PREPARATION), '--ndu-profile', PROFILE,
-        '--source-phase-profile', SOURCE_PHASE_PROFILE]
-    begin, timed = time.monotonic(), False
-    with (OUT / 'stdout').open('xb') as stdout, (OUT / 'stderr').open('xb') as stderr:
-        child = subprocess.Popen(argv, cwd=SOURCE, env=env, stdin=subprocess.DEVNULL,
-            stdout=stdout, stderr=stderr, start_new_session=True)
-        try:
-            code = child.wait(timeout=600)
-        except subprocess.TimeoutExpired:
-            timed = True
-            os.killpg(child.pid, signal.SIGTERM)
-            try:
-                code = child.wait(timeout=3)
-            except subprocess.TimeoutExpired:
-                os.killpg(child.pid, signal.SIGKILL)
-                code = child.wait(timeout=3)
-    try:
-        os.killpg(child.pid, 0)
-        absent = False
-    except ProcessLookupError:
-        absent = True
-    try:
-        waitpid = os.waitpid(-1, os.WNOHANG)
-        echild = False
-    except ChildProcessError:
-        waitpid, echild = None, True
-    report['calls'].append({'argv': argv, 'returncode': code, 'timed_out': timed,
-        'wall_seconds': time.monotonic() - begin, 'leader_reaped': child.returncode is not None,
-        'process_group_absent': absent, 'echild': echild, 'waitpid': waitpid,
-        'stdout': pin((OUT / 'stdout').read_bytes()), 'stderr': pin((OUT / 'stderr').read_bytes())})
-    save()
-    assert code == 0 and not timed and absent and echild
-    raw = (PREPARATION / 'report.json').read_bytes()
-    body = json.loads(raw)
-    assert body['passed'] and body['source'] == str(SOURCE) and body['base_commit'] == HEAD
-    assert body['ndu_construction_profile'] == PROFILE
-    assert body['source_phase_recipe_profile'] == SOURCE_PHASE_PROFILE
-    assert tuple(row['label'] for row in body['calls']) == EXPECTED_CALL_LABELS
-    assert body['native_producer'] == json.loads(locator_raw)['products']['hia-source-contract']
-    assert body['source_count'] == 1913 and body['phase_count'] == 60 and body['plan_regeneration_twice_exact']
-    assert not body['whole_cold_qualified'] and not body['whole_native_delivery_qualified']
-    assert not body['target_or_successor_compiler_used']
-    assert all(row['returncode'] == 0 and row['process_ownership']['preparation_completed']
-        and not row['process_ownership'].get('timed_out', False) for row in body['calls'])
-    assert pin((SOURCE / 'docs/HIA_SELFHOST_CORE_SUPPORT.json').read_bytes()) == body['native_contract']
-    report['preparation_report'] = {'path': str(PREPARATION / 'report.json'), **pin(raw)}
-    report['native_contract'] = body['native_contract']
-    report['native_source_count'] = body['source_count']
-    report['normal_preparation_calls'] = len(body['calls'])
-    report['native_contract_generated'] = True
-    assert report['normal_authoring_passed'] and report['normal_authors_completed'] == 164
+    require(report['normal_authors_completed'] == 164 and
+            len(report['normal_author_calls']) == 167,
+            'original 144+20 plus catalogue/inventory/complete controls differ')
+    plan = json.loads(ordinary(AUDIT / 'normal-plan.json')[0])
+    expected_writer = plan['hosted_contract']['source']
+    writer_raw = ordinary(SOURCE / expected_writer['path'])[0]
+    require(pin(writer_raw) == {key: expected_writer[key] for key in ('bytes', 'sha256')}
+            and blob(writer_raw) == expected_writer['git_blob'], 'hosted writer source differs')
+    require(plan['hosted_contract']['writer'] ==
+            ['<fixed-python>', '-B', '-m', 'tools.generate_hia_selfhost_contract'] and
+            plan['hosted_contract']['check'] ==
+            ['<fixed-python>', '-B', '-m', 'tools.generate_hia_selfhost_contract', '--check'],
+            'hosted writer/check argv differs')
+    allowed.add(HOSTED_CONTRACT)
+    write_stdout, _ = author_call('hosted-contract-write',
+        [sys.executable, *plan['hosted_contract']['writer'][1:]])
+    after_write, report['source_after_hosted_write'] = capture('SOURCE_AFTER_HOSTED_WRITE', False)
+    write_changes = source_changes(normal_after, after_write)
+    require(not report['source_after_hosted_write']['errors'] and
+            not report['source_after_hosted_write']['unknown'] and
+            [row['path'] for row in write_changes] == [HOSTED_CONTRACT],
+            'hosted writer changed another output or did not replace its stale declaration')
+    contract_raw = ordinary(SOURCE / HOSTED_CONTRACT)[0]
+    contract = json.loads(contract_raw)
+    roles = contract['source_identity']['roles']
+    require('authoring_authority' not in roles and
+            roles.get('seed_entry') == 'tools/qualify_hia_selfhost.py:build_seed',
+            'normal contract is not in the explicitly hosted domain')
+    declared = contract['source_identity']['files']
+    require(type(declared) is dict and 'tools/qualify_hia_selfhost.py' in declared
+            and HOSTED_CONTRACT not in declared, 'hosted source closure is incomplete or self-referential')
+    final_rows = {row['path']: row for row in after_write}
+    for name, digest in declared.items():
+        require(name in final_rows and final_rows[name]['sha256'] == digest,
+                'hosted declared source digest differs: ' + str(name))
+    write_receipt = json.loads(write_stdout)
+    require(write_receipt['source_domain'] == 'hosted' and write_receipt['mode'] == 'written'
+            and write_receipt['source_files'] == len(declared), 'normal hosted writer receipt differs')
+    check_stdout, _ = author_call('hosted-contract-check',
+        [sys.executable, *plan['hosted_contract']['check'][1:]])
+    check_receipt = json.loads(check_stdout)
+    require(check_receipt['source_domain'] == 'hosted' and check_receipt['mode'] == 'checked'
+            and check_receipt['source_files'] == len(declared), 'normal hosted check receipt differs')
+    checked_rows, report['source_after_hosted_check'] = capture('SOURCE_AFTER_HOSTED_CHECK', False)
+    require(not report['source_after_hosted_check']['errors'] and
+            not report['source_after_hosted_check']['unknown'] and checked_rows == after_write,
+            'hosted contract check changed complete generated source')
+    report['hosted_contract'] = {'path': HOSTED_CONTRACT, 'git_blob': blob(contract_raw),
+                                 **pin(contract_raw), 'declared_source_files': len(declared)}
+    report['hosted_contract_calls'] = 2
+    require(len(report['normal_author_calls']) == 169, 'unexpected total command count')
     report['status'] = 'PASS'
 except BaseException:
     report['status'] = 'FAIL'
@@ -751,14 +616,16 @@ finally:
     if before is not None:
         try:
             after, report['source_after'] = capture('SOURCE_AFTER', False)
-            assert [row['path'] for row in before] == [row['path'] for row in after]
+            require([row['path'] for row in before] == [row['path'] for row in after],
+                    'complete final tracked path inventory differs')
             changes = [{'path': a['path'], 'before': b, 'after': a}
                        for b, a in zip(before, after) if 'error' not in a and a != b]
             report['changed_sources'] = changes
             for change in changes:
                 value = change['after']
                 raw = ordinary(SOURCE / value['path'])[0]
-                assert pin(raw) == {key: value[key] for key in ('bytes', 'sha256')}
+                require(pin(raw) == {key: value[key] for key in ('bytes', 'sha256')},
+                        'changed output bytes differ')
                 target = OUT / 'generated' / value['path']
                 target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
                 with target.open('xb') as stream:
@@ -767,29 +634,34 @@ finally:
             report['changed_source_bytes_preserved'] = len(changes)
             after_errors = report['source_after']['errors']
             unknown = report['source_after']['unknown']
-            if changes or unknown:
-                report['source_modified'] = True
             report['state_after'] = state(SOURCE)
             report['head_index_unchanged'] = all(report['state_before'][key] == report['state_after'][key]
                                                 for key in ('head', 'head_tree', 'index'))
             report['source_modified'] = (True if changes or unknown or not report['head_index_unchanged']
                                           else None if after_errors else False)
-            report['all_changes_within_observed_normal_and_original_native_outputs'] = all(
+            report['all_changes_within_observed_normal_and_hosted_outputs'] = all(
                 row['path'] in allowed for row in changes)
             if normal_after is not None:
-                native_delta = source_changes(normal_after, after)
-                report['native_preparation_changed_sources'] = native_delta
-                report['native_changes_within_original_prepare_outputs'] = all(
-                    row['path'] in native_allowed for row in native_delta)
-                assert report['native_changes_within_original_prepare_outputs']
+                hosted_delta = source_changes(normal_after, after)
+                report['hosted_contract_changed_sources'] = hosted_delta
+                require(all(row['path'] in hosted_allowed for row in hosted_delta),
+                        'post-author changes exceeded the sole hosted contract output')
             if report['normal_authoring_passed']:
-                report['fixed_profile_after_prepare'] = {
+                report['fixed_profile_after_contract'] = {
                     name: pin(raw) for name, raw in fixed_contract_bytes().items()}
-                assert report['fixed_profile_after_prepare'] == report['fixed_profile_after_authors']
-            report['authority_unchanged'] = ordinary(SOURCE / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json')[0] == authority_raw
-            assert not after_errors and not unknown
-            assert report['all_changes_within_observed_normal_and_original_native_outputs']
-            assert report['head_index_unchanged'] and report['authority_unchanged']
+                require(report['fixed_profile_after_contract'] == report['fixed_profile_after_authors'],
+                        'fixed profile changed after its normal author')
+            report['authority_unchanged'] = (
+                ordinary(SOURCE / 'docs/HIA_NATIVE_SOURCE_AUTHORITY.json')[0] == authority_raw)
+            require(not after_errors and not unknown and
+                    report['all_changes_within_observed_normal_and_hosted_outputs'] and
+                    report['head_index_unchanged'] and report['authority_unchanged'],
+                    'complete final source custody differs')
+            manifest = (json.dumps(after, ensure_ascii=False, sort_keys=True,
+                                   separators=(',', ':')) + '\n').encode()
+            (OUT / 'VARIANT_SOURCE_MANIFEST.json').write_bytes(manifest)
+            report['variant_source_manifest'] = pin(manifest)
+            report['registration_not_yet_written'] = True
         except BaseException as error:
             post_errors.append({'phase': 'complete-source-after', 'error': repr(error)})
     captured_after = {}
@@ -799,29 +671,21 @@ finally:
             actual = {'pin': pin(raw), 'stamp': stamp(info),
                       'physical_identity_required': expected['physical_identity_required']}
             captured_after[path] = actual
-            assert actual['pin'] == expected['pin'], path
-            assert not expected['physical_identity_required'] or actual['stamp'] == expected['stamp'], path
+            require(actual['pin'] == expected['pin'], 'captured input bytes differ')
+            require(not expected['physical_identity_required'] or actual['stamp'] == expected['stamp'],
+                    'captured input physical identity differs')
         except BaseException as error:
             post_errors.append({'phase': 'captured-input-after', 'path': path, 'error': repr(error)})
     report['captured_inputs_before'] = captured
     report['captured_inputs_after'] = captured_after
     report['all_captured_inputs_attempted'] = True
-    report['preseed_unchanged'] = (None if str(PRESEED / 'report.json') not in captured else
-        not any(row['phase'] == 'captured-input-after' for row in post_errors))
     if runner_before is not None:
         try:
             report['runner_after'] = runner_snapshot('RUNNER_AFTER')
             report['runner_unchanged'] = report['runner_after'] == runner_before
-            assert report['runner_unchanged']
+            require(report['runner_unchanged'], 'runner source changed')
         except BaseException as error:
             post_errors.append({'phase': 'runner-after', 'error': repr(error)})
-    if (PREPARATION / 'report.json').is_file():
-        try:
-            raw = ordinary(PREPARATION / 'report.json')[0]
-            report['preparation_report'] = {'path': str(PREPARATION / 'report.json'), **pin(raw)}
-            report['inner_preparation_passed'] = json.loads(raw)['passed']
-        except BaseException as error:
-            post_errors.append({'phase': 'original-inner-report', 'error': repr(error)})
     if report['status'] == 'PASS' and not post_errors:
         try:
             env['GIT_INDEX_FILE'] = str(OUT / 'prepared.index')
@@ -829,7 +693,7 @@ finally:
             for row in changes:
                 value = row['after']
                 actual_blob = git('hash-object', '-w', '--', value['path']).decode().strip()
-                assert actual_blob == value['git_blob']
+                require(actual_blob == value['git_blob'], 'final output Git blob differs')
                 git('update-index', '--add', '--cacheinfo', value['mode'], actual_blob, value['path'])
             report['prepared_tree'] = git('write-tree').decode().strip()
         except BaseException as error:
@@ -842,6 +706,7 @@ finally:
     report['wall_seconds'] = time.monotonic() - started
     save()
     print(json.dumps({key: report.get(key) for key in (
-        'status', 'source_head', 'before_source_tree', 'prepared_tree', 'native_source_count',
-        'normal_authors_completed', 'normal_preparation_calls', 'wall_seconds', 'whole_cold_qualified')}, sort_keys=True), flush=True)
+        'status', 'source_head', 'before_source_tree', 'prepared_tree',
+        'normal_authors_completed', 'hosted_contract_calls', 'wall_seconds',
+        'whole_cold_qualified')}, sort_keys=True), flush=True)
 raise SystemExit(0 if report['status'] == 'PASS' else 1)

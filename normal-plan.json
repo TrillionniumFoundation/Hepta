@@ -1,23 +1,95 @@
 {
-  "schema": "hepta.three-source-normal-generation-plan.v1",
-  "status": "UNEXECUTED",
-  "source_commit": "28ec0d98e8337b22062c7bf6184d5e352e3c9fae",
-  "source_tree": "0523829962b17947e18a486cf0cf501cc886d010",
-  "fixed_profile": "native-c703-v1",
-  "native_authority": {
-    "path": "docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
-    "git_blob": "48151a36651136448e81ebffd80a05bcb1d7336d",
-    "bytes": 114992,
-    "mode": "100644",
-    "paths": 1913,
-    "changed_selected_paths_in_authority": []
+  "schema": "hepta.hia.extended-normal-generation-plan.v1",
+  "status": "UNQUALIFIED_PLAN",
+  "source_commit": "2d54d483e3ba6cbbb554b3832aadd8e763217e77",
+  "source_tree": "b024e4146ec271da4504c37e838ab4e000887bce",
+  "composition_parent": "4ba1ecfc91be4f227abb15c84a7cbb205c122163",
+  "source_files": 11228,
+  "source_bytes": 703776580,
+  "fixed_profile": "agent-extended-v1",
+  "original_plan": {
+    "source": "28ec0d98e8337b22062c7bf6184d5e352e3c9fae",
+    "runner": "46f0aa5d55d4904ae9cf73526db50a6c1ba6deb7",
+    "git_blob": "aea6195a0ffe23712ade2d07bb71ad77bd05a170",
+    "sha256": "4d3560d037380dd474104eb4d071ef9c6bedbe9b273ec62632db94bf297afa6e"
   },
-  "no_qualification_transfer": true,
-  "before_capture": [
-    "Independent exact source, complete 11228-file SHA256/Git/mode map",
-    "Fixed native-c703 profile, catalogue and schema captured before author import",
-    "Private output and TMPDIR; original sources are read-only",
-    "HEAD/index fixed; declared generated outputs only"
+  "initial_seed_objects": [
+    {
+      "path": "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+      "before": {
+        "path": "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "6ddb73e18b593ecdb6b09e6c72ed2c49488f24bc",
+        "size": 237692
+      },
+      "after": {
+        "path": "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "3a3d4f3100a3a4d1091f7af806da1049e5ccb18a",
+        "size": 330970
+      },
+      "sha256": "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29",
+      "seed_origin": "6d3c2e817a4074ad1fdf37cde514d575109e3bc0"
+    },
+    {
+      "path": "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json",
+      "before": {
+        "path": "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e9d83a608da2814ca5b8d1738d4c2dadc7eb244c",
+        "size": 13243
+      },
+      "after": {
+        "path": "docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "4e8d465cedff0ced96f1895f8ba848b7f9f5b716",
+        "size": 31381
+      },
+      "sha256": "60471b7386bb521f2b90f1fa801f384e2c793b2bc749200a5638d698145b9152",
+      "seed_origin": "6d3c2e817a4074ad1fdf37cde514d575109e3bc0"
+    },
+    {
+      "path": "docs/HIA_AGENT_NATIVE_CONTRACT_PROFILE.json",
+      "before": {
+        "path": "docs/HIA_AGENT_NATIVE_CONTRACT_PROFILE.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "784c400c46497e580d19aa712e931ee74dfbdfc6",
+        "size": 170
+      },
+      "after": {
+        "path": "docs/HIA_AGENT_NATIVE_CONTRACT_PROFILE.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "cf958837ec278d9c9773cbd69e95bd2a1ad37b0d",
+        "size": 173
+      },
+      "sha256": "b83845577a6d2ae76eb6d5efcd9112c1a277ccdf1d7cf761ff08bd0e4b6abc1a",
+      "seed_origin": "6d3c2e817a4074ad1fdf37cde514d575109e3bc0"
+    },
+    {
+      "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+      "before": {
+        "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "2c964dcc9ff0e1410bd7e3f0aa12b7607f5c1ac3",
+        "size": 376045
+      },
+      "after": {
+        "path": "docs/HIA_SELFHOST_CORE_SUPPORT.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a35bf4e799336fa108a59a0ff80f2c8a8129d0ad",
+        "size": 224212
+      },
+      "sha256": "1a57f8f5c86ae20b1d5c267101ce5c88d46a437f89bd6667ca115b1dc02a2dc5",
+      "seed_origin": "6d3c2e817a4074ad1fdf37cde514d575109e3bc0"
+    }
   ],
   "normal_catalog": {
     "argv": [
@@ -26,7 +98,7 @@
       "-m",
       "tools.generate_hia_agent_native_contract",
       "--contract-profile",
-      "native-c703-v1"
+      "agent-extended-v1"
     ],
     "source": {
       "path": "tools/generate_hia_agent_native_contract.py",
@@ -2634,85 +2706,43 @@
     "expected_methods": 2,
     "no_skip": true
   },
-  "observer_adaptation": {
-    "original_v4_git": "ba421009eb999d3aed01ed27bcc1da49ec5c3536",
-    "reason": "Three keyword_v2 outputs are already tracked in 060 and the composition. Original v4 requires absence.",
-    "production_changes": false,
-    "requirements": [
-      "Explicit tracked-output mode bound to exact initial map; do not delete existing files",
-      "All three keyword_v2 paths must be in SOURCE_FILES, authority, and MANIFEST",
-      "Capture actual six keyword outputs after original author 49; compare bytes again after all authors",
-      "Original 144 order/budgets and implementation/profile/HEAD/index checks unchanged",
-      "Reject every unknown untracked output; old missing-output mode/results unchanged"
-    ]
-  },
-  "generated_conflicts": [
-    "docs/HIA_SELFHOST_CORE_SUPPORT.json",
-    "examples/hia_bootstrap/agent_journal.hepta",
-    "examples/hia_bootstrap/agent_payload_schema.hepta",
-    "examples/hia_bootstrap/agent_plan_schema.hepta",
-    "examples/hia_bootstrap/agent_response_schema.hepta",
-    "examples/hia_bootstrap/agent_schema.hepta",
-    "examples/hia_bootstrap/agent_verify_response_schema.hepta",
-    "examples/hia_bootstrap/cli_discovery_json.hepta"
-  ],
-  "native_normal_prepare": {
-    "source": {
-      "path": "tools/hia_native_cold_prepare.py",
-      "git_blob": "fac12a073c725575b416fcf29691cb7edda4c903",
-      "bytes": 14581,
-      "sha256": "d9ae6a53f09da5204ca33bbe6cba9f8613379b7d3d4a3f172b31332e21270296"
-    },
-    "argv": [
+  "hosted_contract": {
+    "writer": [
       "<fixed-python>",
       "-B",
       "-m",
-      "tools.hia_native_cold_prepare",
-      "--source",
-      "<exact-independent-source>",
-      "--base",
-      "28ec0d98e8337b22062c7bf6184d5e352e3c9fae",
-      "--preseed",
-      "<compatible-preseed-directory>",
-      "--output",
-      "<new-private-preparation-output>",
-      "--ndu-profile",
-      "current-composition-ndu-v1",
-      "--source-phase-profile",
-      "current-source-length-frame-v1"
+      "tools.generate_hia_selfhost_contract"
     ],
-    "after_authors": true,
-    "source_contract_producer": "Actual pinned hia-source-contract executable. The hosted writer is not the native source producer.",
-    "original_child_limits": {
-      "normal_module": 120,
-      "native_contract_producer": 30
+    "check": [
+      "<fixed-python>",
+      "-B",
+      "-m",
+      "tools.generate_hia_selfhost_contract",
+      "--check"
+    ],
+    "source": {
+      "path": "tools/generate_hia_selfhost_contract.py",
+      "git_blob": "f6da215967fe8ee310778fb4a89ab92213a53724",
+      "bytes": 1556,
+      "sha256": "8bba0d916854d169955f54bd23b23bf8ccecf09c55cbd73895578e3dd47b2a99"
     },
-    "internal_sequence": [
-      "release-source-dependencies check",
-      "release-stage-recipes",
-      "worker-native-authority current-composition-ndu-v1",
-      "source-qualification-phases",
-      "two exact pre/post plan+metadata serializations using current-source-length-frame-v1",
-      "cold native source-file list",
-      "60 actual phase-plan catalogue and metadata validation",
-      "cold_report_admit and source_release_cold_admit generation",
-      "actual native HIA source-contract producer",
-      "worker/two admit/stage recipe/phase/release-contract checks",
-      "complete actual 1913 source manifest"
-    ],
-    "preseed_constraints": [
-      "Retain original report exact bytes as provenance",
-      "Compare all 16 source records against current source",
-      "Compare actual native producer bytes/SHA",
-      "A derived locator report may replace only the consumed hia-source-contract path and must invert to complete original bytes",
-      "Relocation does not constitute a new 61-test or cold qualification"
-    ]
+    "source_domain": "hosted",
+    "normal_native_preparation": false
+  },
+  "initial_state": {
+    "keyword_outputs": "six already-tracked files; full initial bytes and existing registration domains must match",
+    "hosted_declaration_only": true,
+    "old_declaration_files": 1134,
+    "qualification_transferred": false
   },
   "final_freeze": [
-    "Complete output diff including all generated resources/development metadata",
-    "Implementation/profile/catalogue/authority inputs unchanged",
-    "Normal source contract produced by appropriate domain producer",
-    "Publish actual complete generated source as exact new commit with full physical/Git map",
-    "Matching-source requested controls/consumers required; old successes separate"
-  ]
+    "All actual generated changes preserved without hand-selected older outputs",
+    "Same fixed Extended catalog/profile/schema-check and complete registration bytes",
+    "Real hosted contract writer and check; complete declared input hashes checked against final source map",
+    "Final generated commit retains the explicit composition parent as an actual direct Git parent",
+    "Eight-field registration written only after actual final source tree and contract identities exist"
+  ],
+  "whole_cold_qualified": false,
+  "whole_worker_qualified": false,
+  "prior_qualification_transferred": false
 }
