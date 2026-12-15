@@ -1,0 +1,10 @@
+--- attempt002/source/HiaSelectedSsaBridgeProof.lean
++++ attempt003/source/HiaSelectedSsaBridgeProof.lean
+@@ -256,6 +256,7 @@
+                 else none) = _
+             rw [if_pos fresh, compiledOperation]
+             rw [fresh_position_scope_agrees names instruction.output fresh]
++            rfl
+           have compiledTail :=
+             ih (names ++ [instruction.output]) (index + 1) rows tailChecked
+           simpa [compileCode, compiledInstruction, compiledTail, List.append_assoc]
