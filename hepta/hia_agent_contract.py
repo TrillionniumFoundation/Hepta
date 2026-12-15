@@ -295,6 +295,13 @@ def installation_manifest():
             raise ValueError("compiler source-export identity cannot mix other producers")
         compiler_source.check_selection()
         producer = compiler_source
+    from .hia_complete_pipeline_producer import selected_complete_pipeline_producer
+    pipeline = selected_complete_pipeline_producer()
+    if pipeline is not None:
+        if producer is not None:
+            raise ValueError("complete pipeline source identity cannot mix other producers")
+        pipeline.check_selection()
+        producer = pipeline
     worker_sha256 = sha256(wire(entries)).hexdigest()
     return {"worker_sha256": worker_sha256,
             "backend_sha256": (_implementation_hash() if producer is None else

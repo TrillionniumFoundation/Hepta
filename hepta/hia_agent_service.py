@@ -47,6 +47,9 @@ from .hia_compiler_owned_source_producer import (
     selected_compiler_owned_source_producer, compiler_owned_source_request_scope,
     PROFILE as COMPILER_OWNED_SOURCE_PROFILE,
 )
+from .hia_complete_pipeline_producer import (
+    selected_complete_pipeline_producer, PROFILE as COMPLETE_PIPELINE_SOURCE_PROFILE,
+)
 from .hia_compiler_owned_agent_contract import (
     CONTRACT_RESOURCE as COMPILER_OWNED_CONTRACT_RESOURCE,
     GUIDE_RESOURCE as COMPILER_OWNED_GUIDE_RESOURCE,
@@ -182,6 +185,9 @@ class HIAAgentService:
                 if name != "hosted_scalar_object_profile"}
 
     def _selected_proof_fields(self):
+        if self.complete_pipeline_source is not None:
+            from .hia_complete_pipeline_agent import selection_fields
+            return selection_fields(self)
         if self.compiler_owned_source is not None:
             from .hia_compiler_owned_source_agent import selection_fields
             return selection_fields(self)
@@ -194,6 +200,10 @@ class HIAAgentService:
         return self._hosted_proof_fields()
 
     def _reject_hosted_execution(self):
+        if self.complete_pipeline_source is not None:
+            reject("E_HIA_COMPLETE_PIPELINE_PROFILE",
+                   "complete source pipeline objects do not enable evaluation, adoption, rollback, slots or target execution",
+                   "execution")
         if self.compiler_owned_source is not None:
             reject("E_HIA_COMPILER_OWNED_SOURCE_PROFILE",
                    "compiler source compilation does not enable evaluation, adoption, rollback, slots or target execution",
@@ -221,6 +231,8 @@ class HIAAgentService:
         binding = {"tool": tool, "arguments": arguments}
         if self.hosted_scalar is not None:
             binding["hosted_scalar_backend"] = self.identities["backend_sha256"]
+        elif self.complete_pipeline_source is not None:
+            binding["complete_pipeline_source_backend"] = self.identities["backend_sha256"]
         elif self.compiler_owned_source is not None:
             binding["compiler_owned_source_backend"] = self.identities["backend_sha256"]
         elif self.resource_workspace is not None:
@@ -233,7 +245,7 @@ class HIAAgentService:
 
     def _check_journal_replay_identity(self):
         if (self.hosted_scalar is not None or self.typed_workspace is not None
-                or self.compiler_owned_source is not None
+                or self.compiler_owned_source is not None or self.complete_pipeline_source is not None
                 or self.resource_workspace is not None or self._selfhost_execution()) and installation_manifest() != self.identities:
             reject("E_HIA_IMPLEMENTATION_STALE", "installed selected producer changed before retained replay")
 
@@ -244,6 +256,14 @@ class HIAAgentService:
         self.typed_workspace = selected_typed_workspace_producer()
         self.resource_workspace = selected_resource_workspace_producer()
         self.compiler_owned_source = selected_compiler_owned_source_producer()
+        self.complete_pipeline_source = selected_complete_pipeline_producer()
+        if self.complete_pipeline_source is not None:
+            self.complete_pipeline_source.check_selection()
+            if any(value is not None for value in (
+                    self.producer, self.hosted_scalar, self.typed_workspace,
+                    self.resource_workspace, self.compiler_owned_source)):
+                reject("E_HIA_COMPLETE_PIPELINE_PROFILE",
+                       "complete pipeline requires an exclusive source-export service selection")
         if self.compiler_owned_source is not None:
             self.compiler_owned_source.check_selection()
             if any(value is not None for value in (
@@ -599,6 +619,18 @@ class HIAAgentService:
                 target_execution_enabled=False)
             bodies["plan"].update(supported_schemas=[], choices="unsupported by the fixed compiler source producer")
             bodies["validation"].update(proof_result_schema=PROOF_SCHEMA, proved_meaning=PROVED_MEANING)
+        if self.complete_pipeline_source is not None:
+            from .hia_complete_pipeline_agent import profile_bodies
+            bodies.update(profile_bodies(self, common))
+            bodies["target"].update(triple="x86_64-unknown-linux-gnu",
+                abi="x86-64 ELF scalar object only; generated object is not executed",
+                operating_system="Linux", features=["complete-source-pipeline-object"])
+            bodies["lowering"].update(
+                rules="public complete source pipeline after actual Core admission",
+                producer=self.complete_pipeline_source.description(), inspection="unsupported",
+                no_failure_fallback=True, target_execution_enabled=False)
+            bodies["plan"].update(supported_schemas=[], choices="unsupported by the complete source pipeline")
+            bodies["validation"].update(proof_result_schema=PROOF_SCHEMA, proved_meaning=PROVED_MEANING)
         self.profiles, self.profile_artifacts = {}, {}
         for name, body in bodies.items():
             ref, artifact = self.store.profile("hia-" + name + "-v1", body)
@@ -612,7 +644,7 @@ class HIAAgentService:
         self.resources = {
             "tool_catalog": self.store.put(catalog_bytes, "discovery"),
             "schema_registry": self.store.json(schema_registry(), "discovery"),
-            "workload_schema": self.store.json(TYPED_COMPILE_WORKLOAD_SCHEMA if (self.compiler_owned_source is not None or self.resource_workspace is not None or self.typed_workspace is not None)
+            "workload_schema": self.store.json(TYPED_COMPILE_WORKLOAD_SCHEMA if (self.complete_pipeline_source is not None or self.compiler_owned_source is not None or self.resource_workspace is not None or self.typed_workspace is not None)
                                                 else WORKLOAD_SCHEMA, "discovery"),
             "objective_schema": self.store.json(OBJECTIVE_SCHEMA, "discovery"),
             "cost_policy_schema": self.store.json(COST_POLICY_SCHEMA, "discovery"),
@@ -658,7 +690,15 @@ class HIAAgentService:
             _agent_resource_path("docs/" + COMPILER_OWNED_GUIDE_FILE).read_bytes(), "discovery")
         from .hia_agent_macro_discovery import macro_policy_guidance
         self.resources["macro_policy"] = self.store.json(macro_policy_guidance(self.identities), "discovery")
-        if self.compiler_owned_source is not None:
+        if self.complete_pipeline_source is not None:
+            examples = self._examples("hepta.hia.program.v8")
+            del examples["assembly"]
+            examples["workload"] = {"schema": "hepta.hia.agent.compile-only-workload.v1", "entry": "identity"}
+            examples["objective"]["required_claims"] = ["core_admission"]
+            examples["objective"]["require_net_benefit"] = False
+            examples["candidate_import_format"] = "core-json"
+            examples["target_executed"] = False
+        elif self.compiler_owned_source is not None:
             from .hia_compiler_owned_source_agent import discovery_examples
             examples = discovery_examples()
         elif self.resource_workspace is not None:
@@ -680,8 +720,10 @@ class HIAAgentService:
                 "E_HIA_REQUEST_CONFLICT": "same key belongs to different arguments", "E_HIA_REQUEST_UNKNOWN": "observe the original runtime job; never relaunch",
                 "E_HIA_ARTIFACT_IDENTITY": "use the complete issued reference", "E_HIA_MACHINE_PLAN": "read plan_schema and supply only checked Core-bound machine choices",
                 "E_HIA_CLAIM_REQUIRED": "requested acceptance proof has no exact qualifying retained receipt",
+                "E_HIA_COMPLETE_PIPELINE_PROFILE": "read issued backend and examples; only primitive-v8 Core, Core admission and complete-pipeline object delivery are available",
                 "E_HIA_COMPILER_OWNED_SOURCE_PROFILE": "read compiler_owned_rww_guide; only the complete fixed original f0 source may be compiled to unexecuted ELF with separate policy/provenance",
-                 "E_HIA_PROFILE": ("use the issued compiler source profile and read compiler_owned_rww_guide; no live resources or execution are accepted"
+                 "E_HIA_PROFILE": ("use the issued complete pipeline source profile; no Agent manifest or local root is accepted" if self.complete_pipeline_source is not None else
+                                   "use the issued compiler source profile and read compiler_owned_rww_guide; no live resources or execution are accepted"
                                    if self.compiler_owned_source is not None else
                                    "use the issued resource workspace profile and read resource_workspace_elf_guide; no live resources or execution are accepted"
                                   if self.resource_workspace is not None else
@@ -697,7 +739,18 @@ class HIAAgentService:
             "read assembly_grammar/core_language and an exact opcode catalog",
             "retain workload, objective and cost-policy JSON as artifacts", "freeze context using discovered profiles",
             "import or patch an explicit Core candidate", "verify requested claims for the exact subject"]
-        if self.compiler_owned_source is not None:
+        if self.complete_pipeline_source is not None:
+            cold_start = [
+                "read the complete tool_catalog, issued profiles and examples; the operator alone chooses source export, pipeline and cold originals",
+                "retain primitive-v8 Core JSON and compile-only-workload.v1 naming one scalar export",
+                "freeze baseline_program=null, artifact_bytes/Core-admission objective and explicit costs",
+                "import core-json; the service retains original Core, closed workspace, source context and complete source/cold/manifest/executable originals",
+                "verify only core_admission; this does not execute the pipeline or prove machine refinement",
+                "emit a canonical object through build_core_pipeline_object; retain both original core.o and workspace.receipt.json",
+                "the outer receipt preserves inner limitations and actual capture metadata; inner stderr bodies are not fabricated",
+                "replay checks complete retained originals and fresh selection without recompiling",
+                "evaluate, adopt, rollback, slots, lowering inspection and generated-object execution remain unavailable"]
+        elif self.compiler_owned_source is not None:
             cold_start = [
                 "read tool_catalog, compiler_owned_rww_contract and compiler_owned_rww_guide; use only issued profile references",
                 "retain the complete canonical workspace from the fixed original f0 constructor; a small example or another source revision is not an admissible candidate",
@@ -803,12 +856,14 @@ class HIAAgentService:
             "cold_start": cold_start,
             "execution_authority": "administrator-installed runtime provider, never supplied context",
             "cold_start_learning_or_net_benefit_proved": False,
-            "consumer_api": ("fixed original compiler unexecuted ELF and separate policy/provenance only; no target execution or live storage authority" if self.compiler_owned_source is not None
+            "consumer_api": ("unexecuted complete-pipeline object and original receipt only; no execution or installation" if self.complete_pipeline_source is not None
+                             else "fixed original compiler unexecuted ELF and separate policy/provenance only; no target execution or live storage authority" if self.compiler_owned_source is not None
                              else "unexecuted resource ELF artifact only; no live storage, slot or execution consumer is enabled" if self.resource_workspace is not None
                              else "unexecuted Typed ELF artifact only; no slot or execution consumer is enabled" if self.typed_workspace is not None
                              else "separate external object consumer; this profile offers no slot execution" if self.hosted_scalar is not None
                              else "HIAAgentService.acquire_slot/invoke_lease/release_slot"),
-            "initial_slot": ("unavailable in the compile-only compiler source profile" if self.compiler_owned_source is not None
+            "initial_slot": ("unavailable in the complete pipeline source object profile" if self.complete_pipeline_source is not None
+                             else "unavailable in the compile-only compiler source profile" if self.compiler_owned_source is not None
                              else "unavailable in the compile-only resource workspace profile" if self.resource_workspace is not None
                              else "unavailable in the compile-only Typed workspace profile" if self.typed_workspace is not None
                              else "unavailable in the hosted ARM64 object profile" if self.hosted_scalar is not None
@@ -851,6 +906,16 @@ class HIAAgentService:
         bindings = {"/request_key": "a unique key for this request; retain it for accepted/unknown recovery",
             "/context": "hia_context.result.context",
             "/candidate": "hia_candidate.result.candidate for the candidate being checked"}
+        if self.complete_pipeline_source is not None:
+            arguments = {**common, "request_key": "replace-example-pipeline-core-request-key",
+                          "subject": {"kind": "core"}, "claims": ["core_admission"]}
+            validate(arguments, self.tools["hia_verify"]["inputSchema"], "verification_examples.pipeline_core")
+            return {"schema": "hepta.hia.agent.verification-request-examples.v1", "tool": "hia_verify",
+                "input_schema_resource": self.resources["tool_catalog"],
+                "example_references_issued": False, "execution_authority_granted": False,
+                "instructions": "Replace references with actual issued complete-pipeline context and candidate results.",
+                "examples": {"pipeline_core": {"arguments": arguments, "bindings": bindings,
+                    "scope": "Whole-Core admission and closed workspace framing; no native entry or machine-refinement proof."}}}
         if self.compiler_owned_source is not None:
             arguments = {**common, "request_key": "replace-example-compiler-core-request-key",
                           "subject": {"kind": "core"}, "claims": ["core_admission"]}
@@ -957,7 +1022,8 @@ class HIAAgentService:
                 selected_hosted_scalar_producer() is not self.hosted_scalar or
                 selected_typed_workspace_producer() is not self.typed_workspace or
                 selected_resource_workspace_producer() is not self.resource_workspace or
-                selected_compiler_owned_source_producer() is not self.compiler_owned_source):
+                selected_compiler_owned_source_producer() is not self.compiler_owned_source or
+                selected_complete_pipeline_producer() is not self.complete_pipeline_source):
             return self._error("unadmitted-" + uuid.uuid4().hex,
                 AgentRejected("E_HIA_PROFILE", "compiler producer scope differs from this service"))
         if self.hosted_scalar is not None:
@@ -978,6 +1044,11 @@ class HIAAgentService:
         if self.compiler_owned_source is not None:
             try:
                 self.compiler_owned_source.check_selection()
+            except ValueError as error:
+                return self._error("unadmitted-" + uuid.uuid4().hex, error)
+        if self.complete_pipeline_source is not None:
+            try:
+                self.complete_pipeline_source.check_selection()
             except ValueError as error:
                 return self._error("unadmitted-" + uuid.uuid4().hex, error)
         with compiler_owned_source_request_scope(self.compiler_owned_source):
@@ -1029,6 +1100,9 @@ class HIAAgentService:
                                         not self._hosted_scalar_fields_match(result)):
                                     reject("E_HIA_RECEIPT_BINDING", "cached object differs from the selected hosted producer")
                                 self._build_inputs(result["build_receipt"], arguments["context"], result["native_artifact"])
+                            if (self.complete_pipeline_source is not None and cached.get("status") == "completed"):
+                                from .hia_complete_pipeline_agent import replay
+                                replay(self, tool, cached["result"], arguments)
                             if (self.compiler_owned_source is not None and cached.get("status") == "completed"):
                                 from .hia_compiler_owned_source_agent import (
                                     candidate_inputs, read_build, selection_fields,
@@ -1155,6 +1229,10 @@ class HIAAgentService:
         return self.store.check_profile(ref, self.profiles[name])
 
     def _program(self, ref, *, with_intake=False, context=None):
+        if self.complete_pipeline_source is not None:
+            from .hia_complete_pipeline_agent import candidate_inputs
+            info = candidate_inputs(self, ref, context, fresh_admission=False)
+            return (info["program"], None, info["canonical"]) if with_intake else info["program"]
         if self.compiler_owned_source is not None:
             from .hia_compiler_owned_source_agent import candidate_inputs
             info = candidate_inputs(self, ref, context, fresh_admission=False)
@@ -1186,7 +1264,7 @@ class HIAAgentService:
         return {"raw_core_intake_observation": observation}
 
     def _raw_intake_budget(self, context):
-        if (self.compiler_owned_source is not None or self.resource_workspace is not None or self.typed_workspace is not None or self.hosted_scalar is not None
+        if (self.complete_pipeline_source is not None or self.compiler_owned_source is not None or self.resource_workspace is not None or self.typed_workspace is not None or self.hosted_scalar is not None
                 and self.hosted_scalar.owner_profile == JSON_CORE_NATIVE_OWNER_PROFILE):
             self._budget(context)
 
@@ -1201,6 +1279,10 @@ class HIAAgentService:
             reject("E_HIA_CONTEXT_STALE", "context binds a different installed implementation", "context")
         for name in ("compiler", "target"):
             self._profile(context[name + "_profile"], name)
+        pipeline = context.get("complete_pipeline_source_profile")
+        if ((self.complete_pipeline_source is None and pipeline is not None)
+                or self.complete_pipeline_source is not None and pipeline != COMPLETE_PIPELINE_SOURCE_PROFILE):
+            reject("E_HIA_CONTEXT_STALE", "context complete pipeline selection differs", "context")
         compiler = context.get("compiler_owned_source_profile")
         if ((self.compiler_owned_source is None and compiler is not None)
                 or self.compiler_owned_source is not None and compiler != COMPILER_OWNED_SOURCE_PROFILE):
@@ -1351,7 +1433,12 @@ class HIAAgentService:
         workload, _ = self.store.get_json(args["workload"])
         objective, _ = self.store.get_json(args["objective"])
         cost_policy, _ = self.store.get_json(args["budget"]["cost_policy"])
-        if self.compiler_owned_source is not None:
+        if self.complete_pipeline_source is not None:
+            validate(workload, TYPED_COMPILE_WORKLOAD_SCHEMA, "workload")
+            if args["baseline_program"] is not None:
+                reject("E_HIA_COMPLETE_PIPELINE_PROFILE", "complete pipeline context has no execution baseline", "context")
+            foreign_buffer_exports = ()
+        elif self.compiler_owned_source is not None:
             validate(workload, TYPED_COMPILE_WORKLOAD_SCHEMA, "workload")
             if args["baseline_program"] is not None or workload["entry"] != "f0":
                 reject("E_HIA_COMPILER_OWNED_SOURCE_PROFILE",
@@ -1374,12 +1461,17 @@ class HIAAgentService:
             reject("E_HIA_HOSTED_SCALAR_PROFILE", "hosted ARM64 contexts admit scalar workloads only", "context")
         if self.producer is not None and foreign_buffer_exports:
             reject("E_HIA_SELFHOST_PROFILE", "selfhost contexts admit scalar workloads only", "context")
-        snapshot_bytes = (0 if self.compiler_owned_source is not None or self.resource_workspace is not None or self.typed_workspace is not None else
+        snapshot_bytes = (0 if self.complete_pipeline_source is not None or self.compiler_owned_source is not None or self.resource_workspace is not None or self.typed_workspace is not None else
             sum(buffer_size(value) for case in workload["cases"]
                 for value in case["arguments"] if type(value) is dict))
         if snapshot_bytes > MAX_WORKLOAD_BUFFER_BYTES:
             reject("E_HIA_BUFFER_BUDGET", "frozen workload exceeds 32 MiB of external byte snapshots", "context")
         validate(objective, OBJECTIVE_SCHEMA, "objective")
+        if self.complete_pipeline_source is not None and (objective["metric"] != "artifact_bytes"
+                or objective["required_claims"] != ["core_admission"]
+                or objective.get("require_net_benefit", False)):
+            reject("E_HIA_COMPLETE_PIPELINE_PROFILE",
+                   "complete pipeline context supports artifact-byte accounting and Core admission only", "context")
         if self.compiler_owned_source is not None and (objective["metric"] != "artifact_bytes"
                 or objective["required_claims"] != ["core_admission"]
                 or objective.get("require_net_benefit", False)):
@@ -1433,6 +1525,11 @@ class HIAAgentService:
         if self.hosted_scalar is not None:
             record["target_observation"].update(scope="worker host only; target hardware was not observed",
                                                  target_hardware_observed=False)
+        if self.complete_pipeline_source is not None:
+            self.complete_pipeline_source.check_selection()
+            record.update(complete_pipeline_source_profile=COMPLETE_PIPELINE_SOURCE_PROFILE,
+                          complete_pipeline_source_entry=workload["entry"],
+                          compile_only=True, execution_workload=False)
         if self.compiler_owned_source is not None:
             self.compiler_owned_source.check_selection()
             record.update(compiler_owned_source_profile=COMPILER_OWNED_SOURCE_PROFILE,
@@ -1468,6 +1565,8 @@ class HIAAgentService:
         if view == "summary":
             result = inspect_program(program)
         elif view == "lowering":
+            if self.complete_pipeline_source is not None:
+                reject("E_HIA_COMPLETE_PIPELINE_PROFILE", "complete pipeline has no direct-emitter lowering inspection", "codegen")
             if self.compiler_owned_source is not None:
                 reject("E_HIA_COMPILER_OWNED_SOURCE_PROFILE",
                        "compiler source lowering inspection cannot invoke a direct emitter", "codegen")
@@ -1510,6 +1609,9 @@ class HIAAgentService:
                 "query_artifact": query, "next_cursor": None}
 
     def _hia_candidate(self, args):
+        if self.complete_pipeline_source is not None:
+            from .hia_complete_pipeline_agent import create_candidate
+            return create_candidate(self, args)
         if self.compiler_owned_source is not None:
             from .hia_compiler_owned_source_agent import create_candidate
             return create_candidate(self, args)
@@ -1736,6 +1838,11 @@ class HIAAgentService:
         return None
 
     def _hia_verify(self, args):
+        if self.complete_pipeline_source is not None and (args["subject"] != {"kind": "core"}
+                or args["claims"] != ["core_admission"] or args["base_program"] is not None):
+            reject("E_HIA_COMPLETE_PIPELINE_PROFILE",
+                   "complete pipeline supports Core admission only; no encoding, equivalence or machine-refinement claim",
+                   "verification")
         if self.compiler_owned_source is not None and (args["subject"] != {"kind": "core"}
                 or args["claims"] != ["core_admission"] or args["base_program"] is not None):
             reject("E_HIA_COMPILER_OWNED_SOURCE_PROFILE",
@@ -1763,7 +1870,12 @@ class HIAAgentService:
         typed_info = None
         resource_info = None
         compiler_info = None
-        if self.compiler_owned_source is not None:
+        pipeline_info = None
+        if self.complete_pipeline_source is not None:
+            from .hia_complete_pipeline_agent import candidate_inputs
+            pipeline_info = candidate_inputs(self, args["candidate"], args["context"], fresh_admission=True)
+            program, raw_intake, original_raw = pipeline_info["program"], None, pipeline_info["canonical"]
+        elif self.compiler_owned_source is not None:
             from .hia_compiler_owned_source_agent import candidate_inputs
             compiler_info = candidate_inputs(self, args["candidate"], args["context"], fresh_admission=True)
             program, raw_intake, original_raw = compiler_info["program"], None, compiler_info["canonical"]
@@ -1794,6 +1906,9 @@ class HIAAgentService:
                 status, domain, evidence = "proved", "Exact canonical Core accepted by the installed whole-program checker; no behavioral or native claim", {
                     "checker": "hepta.hia_program.verify_program", "core_sha256": program.sha256,
                     "input_sha256": program.input_sha256, "canonical_bytes": str(len(program.canonical_bytes))}
+                if pipeline_info is not None:
+                    from .hia_complete_pipeline_agent import core_admission_evidence
+                    evidence["complete_pipeline_admission"] = core_admission_evidence(pipeline_info)
                 if compiler_info is not None:
                     from .hia_compiler_owned_source_agent import core_admission_evidence
                     evidence["compiler_owned_source_admission"] = core_admission_evidence(compiler_info)
@@ -1914,6 +2029,7 @@ class HIAAgentService:
         expected_fields = self._selected_proof_fields()
         for name in ("hosted_scalar_object_proof_profile", "hosted_scalar_object_owner_profile",
                      "typed_scalar_workspace_profile", "resource_workspace_profile", "compiler_owned_source_profile",
+                     "complete_pipeline_source_profile",
                      "target_triple", "object_format"):
             if ((name in record) != (name in expected_fields)
                     or name in expected_fields and record[name] != expected_fields[name]):
@@ -1924,7 +2040,15 @@ class HIAAgentService:
         typed_info = None
         resource_info = None
         compiler_info = None
-        if self.compiler_owned_source is not None:
+        pipeline_info = None
+        if self.complete_pipeline_source is not None:
+            if (record["subject"] != {"kind": "core"} or record["base_program"] is not None
+                    or [check["claim"] for check in record["checks"]] != ["core_admission"]):
+                reject("E_HIA_RECEIPT_BINDING", "pipeline retained proof exceeds Core admission", "verification")
+            from .hia_complete_pipeline_agent import candidate_inputs
+            pipeline_info = candidate_inputs(self, record["candidate"], context, fresh_admission=False)
+            program, _current_intake, original_raw = pipeline_info["program"], None, pipeline_info["canonical"]
+        elif self.compiler_owned_source is not None:
             if (record["subject"] != {"kind": "core"} or record["base_program"] is not None
                     or [check["claim"] for check in record["checks"]] != ["core_admission"]):
                 reject("E_HIA_RECEIPT_BINDING", "compiler retained proof exceeds Core admission", "verification")
@@ -1963,6 +2087,11 @@ class HIAAgentService:
             reject("E_HIA_PROOF_SCOPE", "verification repeats a proof property", "verification")
         for check in record["checks"]:
             evidence, _ = self.store.get_json(check["evidence_artifact"], kind="verification-evidence")
+            if pipeline_info is not None:
+                from .hia_complete_pipeline_agent import check_core_admission_evidence
+                check_core_admission_evidence(evidence, pipeline_info)
+            elif "complete_pipeline_admission" in evidence:
+                reject("E_HIA_RECEIPT_BINDING", "complete pipeline evidence belongs to an unselected producer")
             if compiler_info is not None:
                 from .hia_compiler_owned_source_agent import check_core_admission_evidence
                 check_core_admission_evidence(evidence, compiler_info)
@@ -2021,10 +2150,13 @@ class HIAAgentService:
         expected_fields = self._selected_proof_fields()
         for name in ("hosted_scalar_object_proof_profile", "hosted_scalar_object_owner_profile",
                      "typed_scalar_workspace_profile", "resource_workspace_profile", "compiler_owned_source_profile",
+                     "complete_pipeline_source_profile",
                      "target_triple", "object_format"):
             if ((name in result) != (name in expected_fields)
                     or name in expected_fields and result[name] != expected_fields[name]):
                 reject("E_HIA_PROOF_SCOPE", "cached ARM proof selection or target differs", "verification")
+        if self.complete_pipeline_source is not None and self._remaining_ms(self._context(arguments["context"])) <= 0:
+            reject("E_HIA_BUDGET", "frozen context deadline expired before pipeline proof replay publication", "verification")
         if self.compiler_owned_source is not None and self._remaining_ms(self._context(arguments["context"])) <= 0:
             reject("E_HIA_BUDGET", "frozen context deadline expired before compiler proof replay publication", "verification")
         if self.resource_workspace is not None and self._remaining_ms(self._context(arguments["context"])) <= 0:
@@ -2033,6 +2165,8 @@ class HIAAgentService:
             reject("E_HIA_BUDGET", "frozen context deadline expired before ARM proof replay publication", "verification")
 
     def _compile(self, program, kind, machine_plan, timeout_ms, *, foreign_buffer_exports=()):
+        if self.complete_pipeline_source is not None:
+            reject("E_HIA_COMPLETE_PIPELINE_PROFILE", "complete pipeline requires its retained candidate; no direct-emitter fallback", "codegen")
         if self.compiler_owned_source is not None:
             reject("E_HIA_COMPILER_OWNED_SOURCE_PROFILE",
                    "compiler source emission requires its complete original candidate; no direct-emitter fallback", "codegen")
@@ -2168,6 +2302,9 @@ class HIAAgentService:
             "artifact_sha256": sha256(data).hexdigest(), "commands": linked["commands"]}
 
     def _hia_emit(self, args):
+        if self.complete_pipeline_source is not None:
+            from .hia_complete_pipeline_agent import emit_candidate
+            return emit_candidate(self, args)
         if self.compiler_owned_source is not None:
             from .hia_compiler_owned_source_agent import emit_candidate
             return emit_candidate(self, args)
@@ -2270,6 +2407,9 @@ class HIAAgentService:
 
     def _build_inputs(self, ref, context, artifact):
         """Capture and validate one immutable Core/object/final build observation."""
+        if self.complete_pipeline_source is not None:
+            from .hia_complete_pipeline_agent import read_build
+            return read_build(self, ref, context, artifact)
         if self.compiler_owned_source is not None:
             from .hia_compiler_owned_source_agent import read_build
             return read_build(self, ref, context, artifact)
@@ -2985,7 +3125,7 @@ class HIAAgentService:
 
     def inspect_slot(self, target_slot):
         """Authorized local consumer observation; no user-derived authority."""
-        if self.compiler_owned_source is not None or self.resource_workspace is not None or self.typed_workspace is not None:
+        if self.complete_pipeline_source is not None or self.compiler_owned_source is not None or self.resource_workspace is not None or self.typed_workspace is not None:
             self._reject_hosted_execution()
         return self._slot_snapshot(target_slot)
 

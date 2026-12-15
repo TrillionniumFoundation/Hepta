@@ -640,6 +640,52 @@ _COMPILER_SOURCE_TOOL_DESCRIPTION_SUFFIXES = {
 for _compiler_source_name, _compiler_source_suffix in _COMPILER_SOURCE_TOOL_DESCRIPTION_SUFFIXES.items():
     next(item for item in tools if item['name'] == _compiler_source_name)['description'] += _compiler_source_suffix
 
+# Independently selected source-export complete-pipeline object route. Every
+# existing result remains the complete else; all eleven input schemas stay intact.
+COMPLETE_PIPELINE_SOURCE_PROFILE = 'hepta.hia.agent.complete-pipeline-source-object.v1'
+COMPLETE_PIPELINE_SOURCE_FIELD = 'complete_pipeline_source_profile'
+for name in ('hia_verify', 'hia_emit'):
+    selected_tool = next(item for item in tools if item['name'] == name)
+    result = selected_tool['outputSchema']['properties']['result']
+    original = copy.deepcopy(result)
+    result['properties'][COMPLETE_PIPELINE_SOURCE_FIELD] = {'const': COMPLETE_PIPELINE_SOURCE_PROFILE}
+    selected = {
+        'required': [COMPLETE_PIPELINE_SOURCE_FIELD, 'target_triple', 'object_format'],
+        'properties': {'target_triple': {'const': 'x86_64-unknown-linux-gnu'},
+                       'object_format': {'const': 'elf'}},
+        'not': {'anyOf': [{'required': [field]} for field in (
+            'hosted_scalar_object_profile', 'hosted_scalar_object_owner_profile',
+            'hosted_scalar_object_proof_profile', 'selfhost_delivery_profile',
+            'typed_scalar_workspace_profile', 'resource_workspace_profile',
+            'compiler_owned_source_profile')]},
+    }
+    if name == 'hia_verify':
+        selected['properties'].update({
+            'subject': CORE_SUBJECT,
+            'checks': {'maxItems': 1, 'items': {'properties': {
+                'claim': {'const': 'core_admission'},
+                'subject': {'properties': {'kind': {'const': 'core'},
+                                          'base_program': {'const': None},
+                                          'base_core_sha256': {'const': None}}},
+                'checker': {'properties': {'method': {'const': 'core_admission'}}}}}},
+        })
+    else:
+        result['properties']['codegen_backend']['enum'].append('hia-native-complete-pipeline-source')
+        selected['properties'].update({
+            'codegen_backend': {'const': 'hia-native-complete-pipeline-source'},
+            'linker_used': {'const': False},
+        })
+    result['allOf'] = [{'if': {'required': [COMPLETE_PIPELINE_SOURCE_FIELD]},
+                       'then': selected, 'else': original}]
+
+_PIPELINE_SOURCE_DESCRIPTIONS = {
+    'hia_candidate': ' A separate operator-pinned complete-pipeline source profile imports primitive-v8 core-json only and retains one closed workspace with the exact source, cold report, pipeline manifest and executable originals. No tool argument selects these paths or grants execution authority.',
+    'hia_verify': ' The complete-pipeline source object profile supports only Core admission with a core subject and no base. This performs no native entry and proves no machine refinement.',
+    'hia_emit': ' The complete-pipeline source object profile calls build_core_pipeline_object under its unchanged public deadline, returning hia-native-complete-pipeline-source for an unexecuted canonical object. Both original output files and all inner limitations survive in the outer build receipt. Inner capture metadata is retained without inventing stderr bodies. Replay does not recompile; evaluate, adopt and rollback remain unsupported.',
+}
+for name, suffix in _PIPELINE_SOURCE_DESCRIPTIONS.items():
+    next(item for item in tools if item['name'] == name)['description'] += suffix
+
 catalog = {
     'schema': 'hepta.hia.agent-native-tool-catalog.v1',
     'status': 'implemented_candidate_contract',
@@ -1155,6 +1201,46 @@ if options.runtime_checkout is not None:
                      'source_path': runtime_path,
                      'source_sha256': hashlib.sha256(original).hexdigest(),
                      'scope': 'Catalog shape/integrity only; no runtime tools registered'}
+
+# Closed complete-pipeline result branch and caller-selection refusal controls.
+pipeline_emit = copy.deepcopy(completed)
+pipeline_emit['result'].update(
+    complete_pipeline_source_profile=COMPLETE_PIPELINE_SOURCE_PROFILE,
+    target_triple='x86_64-unknown-linux-gnu', object_format='elf',
+    codegen_backend='hia-native-complete-pipeline-source', linker_used=False)
+pipeline_core = copy.deepcopy(scoped_response)
+pipeline_core['result'].update(
+    complete_pipeline_source_profile=COMPLETE_PIPELINE_SOURCE_PROFILE,
+    target_triple='x86_64-unknown-linux-gnu', object_format='elf')
+for name, response in (('hia_emit', pipeline_emit), ('hia_verify', pipeline_core)):
+    validate_case(name, 'outputSchema', response, True, name + '.complete_pipeline_shape')
+    for key in (COMPLETE_PIPELINE_SOURCE_FIELD, 'target_triple', 'object_format'):
+        bad = copy.deepcopy(response)
+        del bad['result'][key]
+        validate_case(name, 'outputSchema', bad, False, name + '.pipeline_require_' + key)
+    for key, value in (
+            ('compiler_owned_source_profile', COMPILER_OWNED_SOURCE_PROFILE),
+            ('resource_workspace_profile', RESOURCE_WORKSPACE_PROFILE),
+            ('typed_scalar_workspace_profile', TYPED_WORKSPACE_PROFILE),
+            ('hosted_scalar_object_owner_profile', ARM_JSON_CORE_NATIVE_OWNER),
+            ('target_triple', 'aarch64-linux-android'), ('object_format', 'ELF64')):
+        bad = copy.deepcopy(response)
+        bad['result'][key] = value
+        validate_case(name, 'outputSchema', bad, False, name + '.pipeline_reject_' + key)
+for key, value in (('codegen_backend', 'hia-direct'), ('linker_used', True),
+                   ('native_execution_observed', True), ('adopted', True)):
+    bad = copy.deepcopy(pipeline_emit)
+    bad['result'][key] = value
+    validate_case('hia_emit', 'outputSchema', bad, False, 'emit.pipeline_reject_' + key)
+bad = copy.deepcopy(pipeline_core)
+bad['result']['checks'][0]['claim'] = 'lowering_refinement'
+validate_case('hia_verify', 'outputSchema', bad, False, 'verify.pipeline_reject_machine_refinement')
+for field in ('complete_pipeline_source_profile', 'complete_pipeline_source_root',
+              'complete_pipeline_source_manifest', 'complete_pipeline_source_manifest_sha256',
+              'complete_pipeline_source_cold_report', 'complete_pipeline_source_cold_report_sha256'):
+    bad = copy.deepcopy(samples['hia_emit'])
+    bad[field] = '/caller/cannot/select'
+    validate_case('hia_emit', 'inputSchema', bad, False, 'emit.pipeline_reject_caller_' + field)
 
 report = {
     'schema': 'hepta.hia.agent-native-contract-schema-check.v1',
