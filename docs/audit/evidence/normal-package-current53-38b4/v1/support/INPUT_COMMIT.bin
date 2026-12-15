@@ -1,0 +1,10 @@
+tree c15c2f8884d44074892c747485dc8fc753fa0937
+parent cf0d361cd56e951b539e84e526e4256bb25cac78
+author Qian QI <102159240+ProfHepta@users.noreply.github.com> 1797362282 -0500
+committer Qian QI <102159240+ProfHepta@users.noreply.github.com> 1797362282 -0500
+
+test(hia): keep codec comparison at its original stage boundary
+
+The original 52-test source observation had 51 passing tests and one error: the codec baseline omitted its payload and token-word stages but still entered the newly added LZ-branch validator. Stop both comparison sides before all three later stages, retain every original assertion and full current-generation control, and add a focused control proving strict validator rejection and scope restoration.
+
+Reset the package reader to its unbound template and remove the two generated data products so the original normal author must bind this complete input anew. No native or package qualification is inherited.

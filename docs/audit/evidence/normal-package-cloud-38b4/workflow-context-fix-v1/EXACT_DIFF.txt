@@ -1,0 +1,42 @@
+--- before/.github/workflows/hia-normal-package.yml
++++ after/.github/workflows/hia-normal-package.yml
+@@ -17,8 +17,12 @@
+       PYTHONNOUSERSITE: '1'
+       PIP_DISABLE_PIP_VERSION_CHECK: '1'
+       HIA_PACKAGE_SOURCE: ${{ github.workspace }}/product
+-      HIA_PACKAGE_OBSERVATION_ROOT: ${{ runner.temp }}/hia-package-normal-${{ github.run_id }}-${{ github.run_attempt }}
+     steps:
++      - name: Select the run-local observation directory
++        shell: bash
++        run: |
++          set -euo pipefail
++          printf 'HIA_PACKAGE_OBSERVATION_ROOT=%s/hia-package-normal-%s-%s\n' "$RUNNER_TEMP" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+       - name: Check out the fixed observation and data transport
+         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+         with:
+--- before/INPUTS.json
++++ after/INPUTS.json
+@@ -26,9 +26,9 @@
+     "git_blob": "575ec53a910b23a9e724831d12a449039ff96d4d"
+   },
+   "workflow": {
+-    "bytes": 3298,
+-    "sha256": "955cc544551762cbf7c28542ee79ba53830a891d50ca5545e2ae2079e1b8c6a8",
+-    "git_blob": "f034156db92cb91e87da27fae6b897ec4057d906"
++    "bytes": 3446,
++    "sha256": "1a796e43091b8f861ed78eae0c0d1481a7974f8e2dd858e9d83aba8c043f2374",
++    "git_blob": "1606155ec13c3df4b2ecb5d9a5e3be6ae387fe8a"
+   },
+   "publication": {
+     "repository": "TrillionniumFoundation/Hepta",
+--- before/publish_normal_package_data.py
++++ after/publish_normal_package_data.py
+@@ -8,7 +8,7 @@
+ import ast, base64, json, os, re, stat, sys, time
+ import urllib.request
+ 
+-INPUTS_PIN = {'bytes': 1439, 'sha256': 'eec2d131ff083518639116a749225edce69bad5ee2e7a6c834cd3e27c231e3aa', 'git_blob': 'df4ef3188f366839650d7b8e10722bad99f9d3a4'}
++INPUTS_PIN = {'bytes': 1439, 'sha256': '8a4daf4d9e849758123776349b665297eb8eb04d8b78d858006bf20e16e83c62', 'git_blob': 'be4b65928b2d8cc0f3626ce07ebedd6df2e032f4'}
+ REPOSITORY = "TrillionniumFoundation/Hepta"
+ BRANCH = "audit/hia-current53-normal-package-38b4-v1"
+ SOURCE = {"head": "c5ba1b963bc6c0b993c4b0ed79591526fa154d94",
