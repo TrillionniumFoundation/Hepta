@@ -1,0 +1,166 @@
+{
+  "observer": [
+    {
+      "before": "Four original native roots build both policies and the unchanged archiver.",
+      "after": "Four original native roots build one unchanged driver and both archive policies.",
+      "count": 1
+    },
+    {
+      "before": "CANDIDATE_COMMIT = 'b95c60c518c5d21294d9888577554aee29e420ff'",
+      "after": "CANDIDATE_COMMIT = '50703155fb5593e5d402b62092489cd6e5bab40e'\nCANDIDATE_GENERATION_HEAD = '307db4c5cc79d931f86914a502f2dde0895095b8'\nCANDIDATE_ORIGINAL_POLICY_GIT = 'fc14affd404ab0138499dfd013b33031c31d6131'",
+      "count": 1
+    },
+    {
+      "before": "CANDIDATE = dict(bytes=376461, git_blob='c76d2d21e392ad024ddfd9fade4af4692414d048', sha256='cf190d253431fac254f92354d4f3389edd0a93bab93b2bf7d6105c86b7f9b40c')",
+      "after": "CANDIDATE = dict(bytes=217398, git_blob='e1fbdc0ed0fbbfc8cc7faf328194330401ed7467', sha256='76b01a2c076733d744b50118b3d2812ad72ad05215f312537bb21615447b8ac8')",
+      "count": 1
+    },
+    {
+      "before": "ORIGINAL = dict(bytes=375043, git_blob='753d0cc5b3206d9e9297851e53df910f779f785b', sha256='d15aa49f56370ca3504f09ee880807856564853f193cb5a87d1d557a90df42fe')",
+      "after": "ORIGINAL = dict(bytes=218095, git_blob='9e25e4121e0c444e3d552cf2112bff8a9b2678b5', sha256='1f19a143d9df440e63ec56b28d7db7f5866aa6708538b53ce9a3ef5057189207')\nUNCHANGED_DRIVER = dict(bytes=375043, git_blob='753d0cc5b3206d9e9297851e53df910f779f785b', sha256='d15aa49f56370ca3504f09ee880807856564853f193cb5a87d1d557a90df42fe')",
+      "count": 1
+    },
+    {
+      "before": "anchor=Path('/workspace/scratch/38b49c2e4241/runtime-38b4')",
+      "after": "anchor=Path('/workspace/scratch/38b49c2e4241/native-1913-38b4')",
+      "count": 1
+    },
+    {
+      "before": "require(pin(read(root/'examples/hia_bootstrap/cold_qualification_driver.hepta'))==ORIGINAL,'complete original HIA differs')",
+      "after": "require(pin(read(root/'examples/hia_bootstrap/cold_master_archive.hepta'))==ORIGINAL,'complete original archive HIA differs')\n    require(pin(read(root/'examples/hia_bootstrap/cold_qualification_driver.hepta'))==UNCHANGED_DRIVER,'unchanged original driver HIA differs')",
+      "count": 1
+    },
+    {
+      "before": "schema='hepta.audit.native-small-record-component.v3'",
+      "after": "schema='hepta.audit.native-archive-lz-branches-component.v1'",
+      "count": 1
+    },
+    {
+      "before": "schema='hepta.audit.native-small-record-owner.v3'",
+      "after": "schema='hepta.audit.native-archive-lz-branches-owner.v1'",
+      "count": 1
+    },
+    {
+      "before": "prior_execution_success_originals_lost=PRIOR_ARTIFACT_LOSS",
+      "after": "retained_harness_prior_artifact_loss=PRIOR_ARTIFACT_LOSS",
+      "count": 2
+    },
+    {
+      "before": "prior_wide_component_evidence='e38545051bbcf79ced6cb8ca5d41c3c66dcfe59e'",
+      "after": "retained_harness_prior_wide_component_evidence='e38545051bbcf79ced6cb8ca5d41c3c66dcfe59e'",
+      "count": 2
+    },
+    {
+      "before": "candidate_commit=CANDIDATE_COMMIT,candidate=CANDIDATE,original=ORIGINAL,owner_deadline_ns=deadline,",
+      "after": "candidate_commit=CANDIDATE_COMMIT,candidate=CANDIDATE,original=ORIGINAL,owner_deadline_ns=deadline,\n                candidate_generation_head=CANDIDATE_GENERATION_HEAD,original_policy_git=CANDIDATE_ORIGINAL_POLICY_GIT,\n                unchanged_driver=UNCHANGED_DRIVER,archive_only_comparison=True,",
+      "count": 1
+    },
+    {
+      "before": "candidate_commit=CANDIDATE_COMMIT,candidate=pin(read(candidate)),observer=pin(read(__file__)),",
+      "after": "candidate_commit=CANDIDATE_COMMIT,candidate=pin(read(candidate)),observer=pin(read(__file__)),\n                candidate_generation_head=CANDIDATE_GENERATION_HEAD,archive_only_comparison=True,",
+      "count": 1
+    },
+    {
+      "before": "        drivers={}\n        for tag,raw in (('old',source('cold_qualification_driver')),('new',read(candidate))):\n            write(inputs/(tag+'-driver.hepta'),raw,0o400); flat=seeds.compile(raw,'cold-bulk-word'); publish(tag+'-driver.flat',flat)\n            image=seeds.invoke(driver_packer,b'HIAQDP01'+struct.pack('<2Q',len(flat),len(sha))+flat+sha)\n            if tag=='old': require(image==read(bootstrap/'hia-cold-qualification-driver'),'rebuilt original differs from actual aa912 bootstrap')\n            publish(tag+'-driver',image,True); drivers[tag]=image\n        archive_flat=seeds.compile(source('cold_master_archive'),'cold-bulk-word'); publish('archive.flat',archive_flat)\n        archive=seeds.invoke(archive_packer,b'HIAQAP01'+struct.pack('<2Q',len(archive_flat),len(sha))+archive_flat+sha); publish('unchanged-archiver',archive,True)",
+      "after": "        driver_source=source('cold_qualification_driver')\n        write(inputs/'unchanged-driver.hepta',driver_source,0o400)\n        driver_flat=seeds.compile(driver_source,'cold-bulk-word'); publish('unchanged-driver.flat',driver_flat)\n        driver=seeds.invoke(driver_packer,b'HIAQDP01'+struct.pack('<2Q',len(driver_flat),len(sha))+driver_flat+sha)\n        require(driver==read(bootstrap/'hia-cold-qualification-driver'),'rebuilt original differs from actual aa912 bootstrap')\n        publish('unchanged-driver',driver,True)\n        archives={}\n        for tag,raw in (('old',source('cold_master_archive')),('new',read(candidate))):\n            write(inputs/(tag+'-archive.hepta'),raw,0o400)\n            flat=seeds.compile(raw,'cold-bulk-word'); publish(tag+'-archive.flat',flat)\n            image=seeds.invoke(archive_packer,b'HIAQAP01'+struct.pack('<2Q',len(flat),len(sha))+flat+sha)\n            publish(tag+'-archiver',image,True); archives[tag]=image",
+      "count": 1
+    },
+    {
+      "before": "eligible_records=eligible,expected_logical_journal=pin(expected)",
+      "after": "retained_coalescing_eligible_records=eligible,expected_logical_journal=pin(expected)",
+      "count": 1
+    },
+    {
+      "before": "run_driver(group,tag,drivers[tag],plan,sample)",
+      "after": "run_driver(group,tag,driver,plan,sample)",
+      "count": 1
+    },
+    {
+      "before": "receipt,archive,0)",
+      "after": "receipt,archives[tag],0)",
+      "count": 1
+    },
+    {
+      "before": "receipt,archive,74)",
+      "after": "receipt,archives[tag],74)",
+      "count": 1
+    },
+    {
+      "before": "            require(pair['lanes']['old']['physical_chunks']-pair['lanes']['new']['physical_chunks']==eligible,'actual chunk reduction differs from selected records')\n            pair['single_pair_driver_ratio']=pair['lanes']['old']['driver']['elapsed_ns']/pair['lanes']['new']['driver']['elapsed_ns']",
+      "after": "            require(read(output/(group+'-old')/'phase'/'evidence.hiaqj')==read(output/(group+'-new')/'phase'/'evidence.hiaqj'),'matched archive inputs differ in complete physical journal')\n            require(read(output/(group+'-old')/'receipt.bin')==read(output/(group+'-new')/'receipt.bin'),'matched archive inputs differ in complete driver receipt')\n            require(read(output/(group+'-old-archive')/'evidence.hiaqar')==read(output/(group+'-new-archive')/'evidence.hiaqar'),'complete native archive bytes differ')\n            require(read(calls/(group+'-old-archiver')/'stdout.bin')==read(calls/(group+'-new-archiver')/'stdout.bin'),'complete native archive receipts differ')\n            require(pair['lanes']['old']['archive']['members']==pair['lanes']['new']['archive']['members'],'native archive complete member maps differ')\n            for field in ('physical_journal','logical_journal','physical_chunks','backrefs','raw_chunks'):\n                require(pair['lanes']['old'][field]==pair['lanes']['new'][field],'matched driver journal field differs: '+field)\n            pair['complete_physical_inputs_and_archive_outputs_equal']=True\n            pair['single_pair_driver_ratio']=pair['lanes']['old']['driver']['elapsed_ns']/pair['lanes']['new']['driver']['elapsed_ns']\n            pair['single_pair_archive_ratio']=pair['lanes']['old']['archive']['elapsed_ns']/pair['lanes']['new']['archive']['elapsed_ns']",
+      "count": 1
+    }
+  ],
+  "workflow": [
+    {
+      "before": "Finite native short-argument journal component",
+      "after": "Finite native archive LZ branch component",
+      "count": 1
+    },
+    {
+      "before": "audit/hia-native-journal-short-arguments-component-38b4-v3",
+      "after": "audit/hia-native-archive-lz-branches-component-38b4-v1",
+      "count": 1
+    },
+    {
+      "before": "group: hia-native-journal-short-arguments-component-38b4-v3",
+      "after": "group: hia-native-archive-lz-branches-component-38b4-v1",
+      "count": 1
+    },
+    {
+      "before": "/workspace/scratch/38b49c2e4241/runtime-38b4/native-aa912-journal-component-v3-actions",
+      "after": "/workspace/scratch/38b49c2e4241/native-1913-38b4/native-aa912-archive-lz-branches-component-v1-actions",
+      "count": 2
+    },
+    {
+      "before": "dict(bytes=35358,sha256='b1a9b361b4722ff73a8bc72107994a47887fe195cd8df211c74f5b424b7554cf',git_blob='2ead29e2beb9a5e34a94ecf8fa75d5383f9f3073')",
+      "after": "dict(bytes=37425,sha256='dae8995827b4bb34f0f9188af398a69afff1f0a490fcf19eda0615ee6d3aa787',git_blob='36be445d9f96efef996dde60832a60cc20ae9808')",
+      "count": 1
+    },
+    {
+      "before": "https://raw.githubusercontent.com/TrillionniumFoundation/Hepta/b95c60c518c5d21294d9888577554aee29e420ff/docs/audit/evidence/native-cold-small-record-coalescing-38b4/short-arguments-v2/CANDIDATE_DRIVER.hepta",
+      "after": "https://raw.githubusercontent.com/TrillionniumFoundation/Hepta/50703155fb5593e5d402b62092489cd6e5bab40e/docs/audit/evidence/native-archive-lz-branches-38b4/v1/normal-pair-v2/candidate.hepta",
+      "count": 1
+    },
+    {
+      "before": "candidate=response.read(376462)",
+      "after": "candidate=response.read(217399)",
+      "count": 1
+    },
+    {
+      "before": "expected=dict(bytes=376461,git_blob='c76d2d21e392ad024ddfd9fade4af4692414d048',sha256='cf190d253431fac254f92354d4f3389edd0a93bab93b2bf7d6105c86b7f9b40c')",
+      "after": "expected=dict(bytes=217398,git_blob='e1fbdc0ed0fbbfc8cc7faf328194330401ed7467',sha256='76b01a2c076733d744b50118b3d2812ad72ad05215f312537bb21615447b8ac8')",
+      "count": 1
+    },
+    {
+      "before": "CANDIDATE_DRIVER.hepta",
+      "after": "CANDIDATE_ARCHIVE.hepta",
+      "count": 2
+    },
+    {
+      "before": "finite-native-journal-component-actions-inputs.v3",
+      "after": "finite-native-archive-lz-branches-component-actions-inputs.v1",
+      "count": 1
+    },
+    {
+      "before": "candidate_commit='b95c60c518c5d21294d9888577554aee29e420ff'",
+      "after": "candidate_commit='50703155fb5593e5d402b62092489cd6e5bab40e',candidate_generation_head='307db4c5cc79d931f86914a502f2dde0895095b8',archive_only_comparison=True",
+      "count": 1
+    },
+    {
+      "before": "prior_component='e38545051bbcf79ced6cb8ca5d41c3c66dcfe59e'",
+      "after": "retained_harness_prior_component='e38545051bbcf79ced6cb8ca5d41c3c66dcfe59e'",
+      "count": 1
+    },
+    {
+      "before": "hia-aa912-journal-component-v3",
+      "after": "hia-aa912-archive-lz-branches-component-v1",
+      "count": 1
+    },
+    {
+      "before": "native-short-arguments-component-v3-${{ github.run_id }}",
+      "after": "native-archive-lz-branches-component-v1-${{ github.run_id }}",
+      "count": 1
+    }
+  ]
+}

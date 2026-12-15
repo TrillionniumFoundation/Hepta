@@ -1,0 +1,178 @@
+{
+  "schema": "hepta.audit.native-archive-lz-paired-plan.v1",
+  "status": "PREPARED_FOR_INDEPENDENT_REVIEW_NOT_EXECUTED",
+  "requested_action": "After independent review, create exactly one named runner ref; do not rerun any predecessor gate.",
+  "runner_branch": "audit/hia-native-archive-lz-branches-component-38b4-v1",
+  "runner_parent": "0d770e7e9561ee1c501c6a95bc3feecd803f29ea",
+  "runner_tree_is_product_source": false,
+  "baseline": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "source_head": "aa91273099b1b7e4b358d7e4e19bb2b3263753d3",
+    "source_tree": "4631ffb3b1c0f1459361e0c22c1bf33d5c4dc94b",
+    "source_files": 11239,
+    "source_bytes": 704286500,
+    "predecessor_observer": {
+      "git_blob": "2ead29e2beb9a5e34a94ecf8fa75d5383f9f3073",
+      "bytes": 35358,
+      "sha256": "b1a9b361b4722ff73a8bc72107994a47887fe195cd8df211c74f5b424b7554cf"
+    },
+    "predecessor_run": {
+      "run_id": 49509401850,
+      "job_id": 152419888449,
+      "attempt": 1,
+      "result": "SUCCESS",
+      "qualification_transfer": false
+    },
+    "reason": "Use the original matched harness and complete unchanged source, four original seed roots, original unchanged driver and packers. The original archive HIA in aa912 exactly equals the complete preimage used to derive this candidate."
+  },
+  "candidate": {
+    "generation_source": "307db4c5cc79d931f86914a502f2dde0895095b8",
+    "evidence_commit": "50703155fb5593e5d402b62092489cd6e5bab40e",
+    "path": "docs/audit/evidence/native-archive-lz-branches-38b4/v1/normal-pair-v2/candidate.hepta",
+    "hia": {
+      "bytes": 217398,
+      "git_blob": "e1fbdc0ed0fbbfc8cc7faf328194330401ed7467",
+      "sha256": "76b01a2c076733d744b50118b3d2812ad72ad05215f312537bb21615447b8ac8"
+    },
+    "original_hia": {
+      "bytes": 218095,
+      "git_blob": "9e25e4121e0c444e3d552cf2112bff8a9b2678b5",
+      "sha256": "1f19a143d9df440e63ec56b28d7db7f5866aa6708538b53ce9a3ef5057189207"
+    },
+    "original_policy": "fc14affd404ab0138499dfd013b33031c31d6131",
+    "candidate_policy": "57e86989060e41bfe2f76f2662542375ea1c6916",
+    "source_relation": "1f0b4ff60fbb96ea56fe417f0ed8db336b1f18d7",
+    "source_controls": {
+      "methods": 13,
+      "skipped": 0,
+      "original_result": "2ada140560fbcad3a773c2ad6554a8d6a45d2d17",
+      "native_executed": false
+    },
+    "root_source_review": "99b457ef255b748eb4c9ab227d8bc728e80b8b0a",
+    "peer_source_review": "e3f3aedd3c3a814f8a94f8a0a31083f518627955",
+    "changed_hia_functions": [
+      "f44"
+    ],
+    "generation_scope": "Original normal document/render/assemble on a closed source projection; full archive module main was not executed. The earlier import failure is preserved in the evidence parent.",
+    "private_workspace_assumption": true,
+    "read_count_and_arbitrary_fuel_equivalence_claimed": false
+  },
+  "construction": {
+    "original": "two driver images and one archive image",
+    "candidate": "one unchanged driver image and two archive images",
+    "unchanged_driver_hia": {
+      "bytes": 375043,
+      "git_blob": "753d0cc5b3206d9e9297851e53df910f779f785b",
+      "sha256": "d15aa49f56370ca3504f09ee880807856564853f193cb5a87d1d557a90df42fe"
+    },
+    "required_rebuilt_driver_equality": "native/bootstrap/linux-x86_64/bin/hia-cold-qualification-driver",
+    "same_four_original_root_admission": true,
+    "same_native_packer_and_sha_authoring": true,
+    "compile_profile_inventory": {
+      "v1": 2,
+      "word": 2,
+      "cold-endian-shift": 1,
+      "cold-bulk-word": 3
+    },
+    "prior_native_compile_calls": 47,
+    "new_native_compile_calls": "Actual new result only; no prior result is transferred",
+    "packer_sources_unchanged": [
+      "cold_qualification_driver_packer",
+      "cold_master_archive_packer",
+      "cold_sha256_alias_packer"
+    ],
+    "sha_sources_unchanged": [
+      "cold_sha256_stream",
+      "cold_sha256_nonalias_rolling"
+    ]
+  },
+  "workload": {
+    "plan_function": {
+      "bytes": 1267,
+      "git_blob": "000173c0da5ef7ba4b1bb2ac7a82a42bb13f26ea",
+      "sha256": "e28a610167a6938903cb945ba746932eb52b7008d5bd23c3386dc38751ed5af3"
+    },
+    "plans": [
+      "original boundaries, old then new",
+      "original 8192 small records, new then old"
+    ],
+    "plan_and_independent_oracle_bodies_exact": true,
+    "fresh_driver_execution_per_lane": true,
+    "same_driver_for_all_lanes": true,
+    "archive_lane_mapping": "old complete source -> old archive; candidate complete source -> new archive",
+    "native_controls": {
+      "driver": 4,
+      "archive_success": 4,
+      "changed_journal_refusal": 2
+    },
+    "no_added_workload_or_refusal_fixture": true
+  },
+  "acceptance": {
+    "complete_logical_journals_equal_independent_oracle": true,
+    "complete_physical_journals_equal_between_lanes": true,
+    "complete_driver_64byte_receipts_equal": true,
+    "physical_chunk_backref_raw_chunk_counts_equal": true,
+    "complete_native_archives_equal_between_lanes": true,
+    "complete_archive_128byte_receipts_equal": true,
+    "all_actual_members_and_modes_verified_by_original_reader": true,
+    "both_changed_journal_refusals_original_exit74": true,
+    "refusal_requires_empty_stdout_and_archive": true,
+    "original_source_full_bytes_modes_physical_before_after_equal": true,
+    "candidate_and_observer_before_after_equal": true,
+    "sealed_executable_and_input_fd_checks_exact": true,
+    "original_process_owner_and_finally_exact": true,
+    "old_coalescing_reduction_predicate": "Replaced with full equality because the driver is unchanged; the original eligible count is retained only as historical plan classification."
+  },
+  "budgets": {
+    "owner_body_seconds": 180,
+    "owner_cleanup_seconds": 3,
+    "native_compile_seconds": 30,
+    "each_call_bound_by_same_remaining_deadline": true,
+    "original_native_subprocess_ceiling_seconds": 183,
+    "workflow_bind_minutes": 3,
+    "workflow_execute_minutes": 6,
+    "workflow_job_minutes": 15,
+    "durable_compressed_limit_bytes": 12582912,
+    "durable_reserve_bytes": 4194304,
+    "output_preflight_bytes": 268435456,
+    "python": "Original Python 3.12, Linux x86_64",
+    "affinity": "Record actual runner affinity and SC_CLK_TCK as in the original harness; no cross-machine CPU identity claim."
+  },
+  "timing": {
+    "single_pair_per_plan": true,
+    "opposite_orders": true,
+    "archive_elapsed_recorded_separately": true,
+    "same_driver_elapsed_recorded_without_claiming_improvement": true,
+    "slower_candidate_is_recorded_not_hidden": true,
+    "statistical_or_wholecold_speedup_claimed": false
+  },
+  "non_claims": [
+    "No new native execution has occurred.",
+    "No whole cold, post-release, installation, canonical, Runtime-pair, or current-composition qualification.",
+    "No default source selection or normal source-contract update.",
+    "No reuse of a prior compiled candidate image.",
+    "No installation fixture, partly initialized owner, or changed source/decoder acceptance rules."
+  ],
+  "files": {
+    "observer": {
+      "bytes": 37425,
+      "sha256": "dae8995827b4bb34f0f9188af398a69afff1f0a490fcf19eda0615ee6d3aa787",
+      "git_blob": "36be445d9f96efef996dde60832a60cc20ae9808"
+    },
+    "workflow": {
+      "bytes": 6121,
+      "sha256": "9d5a565b881cf4709eb091efde36ceae261ba21505735331a9434c95e0e2a44b",
+      "git_blob": "02d522180e592668f6d69423c95f0132585482e4"
+    },
+    "diff": {
+      "bytes": 19260,
+      "sha256": "4b4b3942d810e7f6507ef3f76091e87dc49ebfed105d110e8072e527c1b30f90",
+      "git_blob": "2e7b3d2520cd2eef2435ecc62b852ec4f134c5a0"
+    },
+    "static": {
+      "bytes": 4938,
+      "sha256": "e80ccd5707e63df1311a8307d7a0c1d06a4a41e394c6ca5701924acfa10450a3",
+      "git_blob": "d1b2b8a1148c25db04f095aa8e0af047726cd4a9"
+    }
+  }
+}
