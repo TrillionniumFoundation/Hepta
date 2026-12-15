@@ -1,6 +1,6 @@
-"""Observe one eight-test source gate on an independent fixed GitHub checkout.
+"""Observe one complete current1913 source gate on an independent fixed GitHub checkout.
 
-The audit branch is only a runner. Product bytes always belong to 060367.
+The audit branch is only a runner. Product bytes always belong to the fixed current1913 source commit.
 This does not execute or qualify a native constructor, cold build or delivery.
 """
 from __future__ import annotations
@@ -23,28 +23,46 @@ import time
 import traceback
 
 INPUT = {
-    "head": "06036791342031bb2bc0b408b6a64eb19ef942b9",
-    "tree": "577edcb99c2bcfeab69e067f615065dd21fca446",
-    "source_count": 11227,
-    "source_bytes": 703586322,
-    "expected_tests": 8,
+    "head": "c8e094668d894f078173c5695a9d8bbe406c3e0f",
+    "tree": "133caa2cde6f103282b70208b93a51e23257246e",
+    "source_count": 11241,
+    "source_bytes": 704279352,
+    "expected_tests": 25,
     "inner_seconds": 180,
     "cleanup_seconds": 3,
-    "test_selector": "tests.test_hia_cold_source_phase_plans.SourceFrameRecipeProfileTests",
+    "test_selector": "tests.test_hia_current_composition_ordinary_profile",
     "native_authority_sha256": "0e59205db3c29c552a864f2bc171876eb2fe572facb01a803c74d2f594732924",
 }
-RUNNER_BRANCH = "audit/hia-060-source-frame-actions-38b4-v1"
-RUNNER_FILES = (".github/workflows/hia-source-frame-060.yml", "observe_source_frame.py")
+RUNNER_BRANCH = "audit/hia-current1913-bound-source-actions-38b4-v1"
+RUNNER_FILES = (".github/workflows/hia-current1913-source.yml", "observe_current1913.py")
 TEST_OWNER_PIN = {"bytes": 2142, "sha256": "2db0eb85d2be8d70b2d601287e4e9161c32ae85381a2f8417a6d36d9c24b4437"}
+EXPECTED_CLASSES = ["CurrentCompositionOrdinaryProfileSourceTests","CurrentCompositionOrdinaryBindingSourceTests"]
 EXPECTED_METHODS = [
-    "test_both_actual_complete_graphs_have_exact_old_and_forward_bytes",
-    "test_changed_old_call_budget_and_nonframe_literal_are_refused",
-    "test_frame_must_measure_the_same_live_source_and_keep_all_operations",
-    "test_recipe_changes_only_the_two_known_node_count_words",
-    "test_actual_normalizer_is_explicit_and_idempotent_with_old_default_retained",
-    "test_every_actual_plan_and_the_whole_catalog_are_still_required",
-    "test_mixed_recipe_counts_changed_deadline_and_changed_metadata_refuse_without_write",
-    "test_both_public_author_entries_reject_unknown_profile_before_source_access"
+    "test_complete_fixed_declaration_keeps_all_obligations_unbound",
+    "test_ordinary_entry_refuses_both_write_modes_and_preserves_registered_bytes",
+    "test_component_entry_refuses_without_reading_supplier_or_creating_output",
+    "test_unknown_and_cross_profile_values_refuse_before_capture",
+    "test_single_binding_or_qualification_bit_cannot_enable_execution",
+    "test_changed_shape_counts_budget_and_duplicate_keys_refuse",
+    "test_fixed_physical_capture_rejects_links_and_oversized_inputs",
+    "test_postflight_runs_and_preserves_the_original_unbound_error",
+    "test_complete_previous_entrypoint_bytes_and_functions_restore",
+    "test_real_public_clis_select_the_unbound_profile_without_output",
+    "test_three_registered_sources_and_explicit_public_cli_choices",
+    "test_fixed_registry_cannot_be_replaced_in_loaded_namespace",
+    "test_complete_relations_replay_and_reject_other_preimages",
+    "test_duplicate_json_nonfinite_and_boolean_byte_sizes_refuse",
+    "test_capture_checks_same_bytes_inode_replacement_and_links",
+    "test_named_comparison_never_replaces_physical_callback",
+    "test_private_complete_classes_preserve_super_defaults_and_original_namespace",
+    "test_complete_program_selection_requires_unique_preimage_and_full_inverse",
+    "test_all_complete_retained_programs_and_selections_replay_inversely",
+    "test_full_supplier_bodies_are_reused_without_dropping_predicates",
+    "test_original_sixty_phase_topology_and_cleanup_remain_required",
+    "test_current_provenance_rejects_old_domain_and_broader_claims",
+    "test_complete_binding_data_schema_is_implemented_without_granting_execution",
+    "test_loaded_factory_defaults_constants_and_full_code_are_checked",
+    "test_complete_frozen_comparison_projects_changed_extra_inputs_before_original_reader"
 ]
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -71,13 +89,13 @@ ENV = {"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C",
        "GIT_CONFIG_GLOBAL": "/dev/null"}
 started = time.monotonic()
 report = {
-    "schema": "hepta.audit.source-frame-recipe-actions-source-controls.v1",
+    "schema": "hepta.audit.current1913-bound-actions-source-controls.v1",
     "passed": False,
     "source_head": INPUT["head"],
     "source_tree": INPUT["tree"],
     "source_count": INPUT["source_count"],
     "source_bytes": INPUT["source_bytes"],
-    "expected_tests": 8,
+    "expected_tests": 25,
     "test_seconds": 180,
     "cleanup_seconds": 3,
     "cleanup_escalation_seconds": 3,
@@ -123,7 +141,7 @@ def ordinary(path):
     require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1, "nonordinary input: " + str(path))
     raw = path.read_bytes()
     after = path.lstat()
-    stamp = lambda x: (x.st_dev, x.st_ino, x.st_mode, x.st_nlink, x.st_size, x.st_mtime_ns, x.st_ctime_ns)
+    stamp = lambda x: (x.st_dev, x.st_ino, x.st_mode, x.st_uid, x.st_gid, x.st_nlink, x.st_size, x.st_mtime_ns, x.st_ctime_ns)
     require(stamp(before) == stamp(after), "changed input: " + str(path))
     return raw, after
 
@@ -151,7 +169,9 @@ def snapshot(label):
                 "source mode differs: " + name)
         require(blob(raw) == expected, "source Git bytes differ: " + name)
         rows[name] = {**pin(raw), "git_blob": expected, "git_mode": mode,
-                      "mode": stat.S_IMODE(info.st_mode), "nlink": info.st_nlink}
+                      "mode": stat.S_IMODE(info.st_mode), "nlink": info.st_nlink,
+                      "physical": [getattr(info, key) for key in ("st_dev", "st_ino", "st_mode",
+                          "st_uid", "st_gid", "st_nlink", "st_size", "st_mtime_ns", "st_ctime_ns")]}
         total += len(raw)
     require(len(rows) == INPUT["source_count"] and total == INPUT["source_bytes"],
             "whole source count/size differs")
@@ -213,7 +233,7 @@ try:
             and not EVIDENCE.is_relative_to(SOURCE) and not TMP.is_relative_to(SOURCE)
             and not EVIDENCE.is_relative_to(AUDIT) and not TMP.is_relative_to(AUDIT),
             "runner, product and writable evidence must be separate")
-    require(Path(__file__).absolute() == AUDIT / "observe_source_frame.py",
+    require(Path(__file__).absolute() == AUDIT / "observe_current1913.py",
             "observer was not loaded from the runner checkout")
     available = sorted(os.sched_getaffinity(0))
     require(bool(available), "runner has no allowed CPU")
@@ -254,7 +274,7 @@ try:
         require(importlib.metadata.version(name) == version, "declared dependency version differs: " + name)
     runner_before = runner_snapshot("RUNNER_BEFORE")
     report["runner_before"] = runner_before
-    own_raw = ordinary(AUDIT / "observe_source_frame.py")[0]
+    own_raw = ordinary(AUDIT / "observe_current1913.py")[0]
     start = own_raw.index(b'\n    argv = [sys.executable, "-B", "tools/run_hia_unittest_gate.py", INPUT["test_selector"]]') + 1
     end_marker = b'    report["passed"] = True\n'
     end = own_raw.index(end_marker, start) + len(end_marker)
@@ -268,15 +288,15 @@ try:
             and len(authority_value["paths"]) == 1913, "actual native authority differs")
     report["native_authority"] = {**pin(authority), "files": 1913, "changed": False}
     (EVIDENCE / "HIA_NATIVE_SOURCE_AUTHORITY.json").write_bytes(authority)
-    test_source = ordinary(SOURCE / "tests/test_hia_cold_source_phase_plans.py")[0]
+    test_source = ordinary(SOURCE / "tests/test_hia_current_composition_ordinary_profile.py")[0]
     module = ast.parse(test_source)
-    classes = [node for node in module.body
-               if isinstance(node, ast.ClassDef) and node.name == "SourceFrameRecipeProfileTests"]
-    require(len(classes) == 1, "source-frame test class differs")
-    names = [node.name for node in classes[0].body
+    classes = [node for node in module.body if isinstance(node, ast.ClassDef)]
+    require([node.name for node in classes] == EXPECTED_CLASSES,
+            "the complete original and new test classes differ")
+    names = [node.name for item in classes for node in item.body
              if isinstance(node, ast.FunctionDef) and node.name.startswith("test_")]
-    require(names == EXPECTED_METHODS and len(set(names)) == 8,
-            "source-frame complete method inventory differs")
+    require(names == EXPECTED_METHODS and len(set(names)) == 25,
+            "current1913 complete method inventory differs")
     report["test_methods"] = names
     save()
     argv = [sys.executable, "-B", "tools/run_hia_unittest_gate.py", INPUT["test_selector"]]
