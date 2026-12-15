@@ -1,0 +1,36 @@
+name: Read actual current public-proof products
+on:
+  push:
+    branches:
+      - audit/hia-public-proof-success-data-38b4-v1
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: hia-public-proof-success-data-38b4-v1
+  cancel-in-progress: false
+jobs:
+  data-only:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify the complete original successful archive and transport fixed data
+        timeout-minutes: 5
+        env:
+          HIA_DATA_TOKEN: ${{ github.token }}
+          HIA_READBACK_OUTPUT: ${{ runner.temp }}/public-proof-success-data
+        run: python3 -I -B read_original.py
+      - name: Retain original success, complete maps and actual product bytes
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: public-proof-success-data-${{ github.run_id }}
+          path: ${{ runner.temp }}/public-proof-success-data/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 30
+          compression-level: 6
