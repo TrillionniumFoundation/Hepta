@@ -7,7 +7,8 @@ No foreign owner or loan can escape through this public ABI.
 """
 from __future__ import annotations
 
-PROFILE = "hepta.hia.program.direct-linux-aarch64-borrowed-bytes-reference.v1"
+PROFILE = "hepta.hia.program.direct-linux-aarch64-borrowed-bytes-main-reference.v1"
+NATIVE_INPUT_PROFILE = "hepta.hia.program.direct-linux-aarch64-borrowed-bytes-reference.v1"
 MAX_EXTENT = 1 << 20
 MAX_RANGES = 8
 ABI_OK, ABI_EXTENT, ABI_NULL, ABI_ADDRESS, ABI_ALIAS = range(5)
