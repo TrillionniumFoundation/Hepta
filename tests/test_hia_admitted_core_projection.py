@@ -167,5 +167,53 @@ class AdmittedCoreProjectionTests(unittest.TestCase):
                 main(args + ["--check"])
 
 
+class ReturnedLoanSignatureTests(unittest.TestCase):
+    def test_same_type_second_parameter_loan_is_unambiguous(self):
+        # The real Core checker uses original formal names, not only types,
+        # when binding a returned loan to one of two identical parameter types.
+        caller_params = [{"name": "first", "type": "readbuf"},
+                         {"name": "second", "type": "readbuf"}]
+        callee_params = [{"name": "unused", "type": "readbuf"},
+                         {"name": "kept", "type": "readbuf"}]
+        caller = {
+            "name": "caller", "params": caller_params, "returns": ["readbuf"],
+            "return_loans": ["second"], "effects": [], "entry": "b0",
+            "blocks": [{"id": "b0", "params": copy.deepcopy(caller_params),
+                "ops": [{"op": "call", "args": ["first", "second"],
+                    "out": [{"name": "returned", "type": "readbuf"}],
+                    "attrs": {"function": "choose_second"}}],
+                "term": {"op": "ret", "values": ["returned"]}}],
+        }
+        callee = {
+            "name": "choose_second", "params": callee_params, "returns": ["readbuf"],
+            "return_loans": ["kept"], "effects": [], "entry": "b0",
+            "blocks": [{"id": "b0", "params": copy.deepcopy(callee_params),
+                       "ops": [], "term": {"op": "ret", "values": ["kept"]}}],
+        }
+        source = {"schema": "hepta.hia.program.v8", "module": "two_origins",
+                  "functions": [caller, callee]}
+        raw = wire(source)
+        assignment = partition([("caller_module", ["caller"]),
+                                ("callee_module", ["choose_second"])])
+        projection = project_linked_core(raw, assignment)
+        self.assertEqual(check_projection(raw, projection.projection_bytes), projection)
+        plan = json.loads(projection.projection_bytes)
+        interface = plan["modules"][0]["imports"][0]["signature"]
+        self.assertEqual(interface["params"], ["readbuf", "readbuf"])
+        self.assertEqual(interface["param_names"], ["unused", "kept"])
+        self.assertEqual(interface["return_loans"], ["kept"])
+        origin_index = interface["param_names"].index(interface["return_loans"][0])
+        self.assertEqual(origin_index, 1)
+        self.assertEqual(caller["blocks"][0]["ops"][0]["args"][origin_index], "second")
+        altered = copy.deepcopy(plan)
+        altered["modules"][0]["imports"][0]["signature"]["param_names"].reverse()
+        with self.assertRaises(CoreProjectionRejected):
+            check_projection(raw, wire(altered))
+        altered = copy.deepcopy(source)
+        altered["functions"][1]["return_loans"] = ["unused"]
+        with self.assertRaises(HIAProgramRejected):
+            project_linked_core(wire(altered), assignment)
+
+
 if __name__ == "__main__":
     unittest.main()

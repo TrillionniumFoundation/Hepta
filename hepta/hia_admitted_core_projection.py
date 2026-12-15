@@ -127,6 +127,7 @@ def _calls(function):
 def _signature(function):
     # Preserve the full interface, including output order and returned origins.
     result = {
+        "param_names": [item["name"] for item in function["params"]],
         "params": [item["type"] for item in function["params"]],
         "returns": list(function["returns"]),
         "effects": list(function["effects"]),
