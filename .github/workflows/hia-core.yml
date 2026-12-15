@@ -25,7 +25,7 @@ jobs:
       - name: Hosted ARM64 Agent object profiles without target execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_hosted_scalar_producer
       - name: Explicit ARM64 object proof selection and non-solving custody controls
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls tests.test_hia_arm64_pie_validation.Arm64PieSourceTests
       - name: Explicit v8 leaf original identity and projection refusal controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_v8_leaf_translation.V8LeafSourceTests
       - name: Explicit execution request identity source controls
@@ -198,6 +198,11 @@ jobs:
                        result.expectedFailures or result.unexpectedSuccesses)
           raise SystemExit(0 if complete and clean and result.wasSuccessful() else 1)
           PY
+      # Each complete-pipeline profile keeps its own loaded-module scope.
+      - name: Complete-pipeline source export controls in an isolated process
+        run: python -B tools/run_hia_unittest_gate.py 'tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests'
+      - name: Native scalar-record source export controls in an isolated process
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_scalar_record_pipeline_source.ScalarRecordPipelineSourceTests
   native:
     runs-on: ubuntu-latest
     steps:
@@ -776,9 +781,17 @@ jobs:
           HEPTA_HIA_TYPED_WORKSPACE_AGENT_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_TYPED_WORKSPACE_AGENT_FIXTURE_EVIDENCE: ${{ runner.temp }}/typed-workspace-agent-fixture
       - name: Native Core workspace JSON materialization and actual ABI
-        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_core_workspace_json_native tests.test_hia_core_workspace_json_cli tests.test_hia_core_workspace_pipeline
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_core_workspace_json_native tests.test_hia_core_workspace_json_cli tests.test_hia_core_workspace_pipeline tests.test_hia_complete_pipeline_source.CompletePipelineNativeTests
         env:
           HEPTA_HIA_CORE_MODULE_GRAPH_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_COMPLETE_PIPELINE_SOURCE_EVIDENCE: ${{ runner.temp }}/hia-complete-pipeline-source
+      - name: Native scalar-record original input to complete primitive object pipeline
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_scalar_record_pipeline_source.ScalarRecordPipelineNativeTests
+        env:
+          HEPTA_HIA_SCALAR_RECORD_PIPELINE_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_SCALAR_RECORD_PIPELINE_EVIDENCE: ${{ runner.temp }}/hia-scalar-record-pipeline
+          HEPTA_HIA_COMPOSITE_FUNCTIONS_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_COMPOSITE_FIXTURE_EVIDENCE: ${{ runner.temp }}/hia-scalar-record-pipeline/native-owner-builds
       - name: Native Core capability edge policy and actual CFG
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_capability_renaming_native
         env:
@@ -1076,6 +1089,8 @@ jobs:
             ${{ runner.temp }}/hia-cli-native/
             ${{ runner.temp }}/hia-cold.cold/
             ${{ runner.temp }}/hia-cold.json
+            ${{ runner.temp }}/hia-complete-pipeline-source/
+            ${{ runner.temp }}/hia-scalar-record-pipeline/
             ${{ runner.temp }}/hia-execution-budget/
             ${{ runner.temp }}/hia-journal-callers.json
             ${{ runner.temp }}/hia-json-wire-callers/
