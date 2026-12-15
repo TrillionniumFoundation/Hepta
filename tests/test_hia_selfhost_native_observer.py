@@ -184,6 +184,73 @@ class NativeObserverTests(unittest.TestCase):
 class NativeObserverFrameSourceTests(unittest.TestCase):
     """Wire and prelaunch controls; no native image is executed here."""
 
+    def test_frame_join_preserves_complete_wire_and_bytes_subclass_operations(self):
+        from unittest.mock import patch
+        from tools import hia_selfhost_native_observer as observer
+
+        def previous_frame(image, source, capacity, workspace_size, workspace_fill, output_fd=None):
+            observer._validate_frame_parameters(
+                image, source, capacity, workspace_size, workspace_fill, output_fd)
+            return b'HIAOBS02'+struct.pack('<6Q',len(image),len(source),capacity,workspace_size,workspace_fill,
+                (1<<64)-1 if output_fd is None else output_fd)+image+source
+
+        cases = (
+            (b"I", b"", 0, 0, 0, None),
+            (b"\0I\xff", b"\xffS\0", 17, 1024, 90, 3),
+            (b"I" * (4 * observer.LIMIT), b"S" * observer.LIMIT,
+             observer.LIMIT, observer.LIMIT, 255, 2147483647),
+        )
+        with patch.object(observer, "execute", side_effect=AssertionError("frame Source cannot execute")):
+            for values in cases:
+                with self.subTest(image_bytes=len(values[0]), source_bytes=len(values[1])):
+                    actual = observer.frame(*values)
+                    expected = previous_frame(*values)
+                    self.assertIs(type(actual), bytes)
+                    self.assertEqual(actual, expected)
+                    self.assertEqual(len(actual), 56 + len(values[0]) + len(values[1]))
+                    self.assertEqual(actual[56:], values[0] + values[1])
+
+            calls = []
+
+            class ReflectedBytes(bytes):
+                def __radd__(self, left):
+                    calls.append((bytes(self), left))
+                    return left + bytes(self) + b"\xf1"
+
+            for image, source in (
+                (ReflectedBytes(b"I"), b"S"),
+                (b"I", ReflectedBytes(b"S")),
+                (ReflectedBytes(b"I"), ReflectedBytes(b"S")),
+            ):
+                with self.subTest(image_type=type(image).__name__, source_type=type(source).__name__):
+                    calls.clear()
+                    expected = previous_frame(image, source, 1, 1, 90)
+                    expected_calls = list(calls)
+                    calls.clear()
+                    self.assertEqual(observer.frame(image, source, 1, 1, 90), expected)
+                    self.assertEqual(calls, expected_calls)
+                    self.assertTrue(calls)
+
+            sentinel = RuntimeError("bytes subclass preserves its refusal")
+
+            class RefusingBytes(bytes):
+                def __radd__(self, left):
+                    raise sentinel
+
+            for function in (previous_frame, observer.frame):
+                for image, source in ((RefusingBytes(b"I"), b"S"), (b"I", RefusingBytes(b"S"))):
+                    with self.assertRaises(RuntimeError) as refused:
+                        function(image, source, 1, 1, 90)
+                    self.assertIs(refused.exception, sentinel)
+
+            class UnreadSource(bytes):
+                def __len__(self):
+                    raise AssertionError("later source must not precede invalid image")
+
+            with patch.object(observer.struct, "pack", side_effect=AssertionError("rejected frame serialized")):
+                with self.assertRaisesRegex(ValueError, "^native observer frame exceeds the unchanged byte ABI limits$"):
+                    observer.frame(b"", UnreadSource(b"S"), 1, 1, 90)
+
     def test_wire_bytes_and_parameter_boundaries_are_unchanged(self):
         from unittest.mock import patch
         from tools import hia_selfhost_native_observer as observer
@@ -510,6 +577,89 @@ class NativeObserverFrameSourceTests(unittest.TestCase):
                     self.assertFalse((root / (current["label"] + ".receipt.json")).exists())
                     self.assertTrue((root / (current["label"] + ".request.json")).is_file())
 
+
+    def test_complete_workspace_header_consumption_avoids_large_bytes_slices(self):
+        import json
+        import subprocess
+        from unittest.mock import patch
+        from tools import hia_selfhost_native_observer as observer
+
+        # Complete wire fixture, with independently written little-endian words.
+        # Neither the field inventory nor expected values come from the parser.
+        workspace = bytearray(b"\xa5" * (1 << 20))
+        for offset, word in (
+            (0, "1032547698badcfe"), (8, "0000000000000080"),
+            (16, "ffffffffffffffff"), (24, "0000000000000000"),
+            (40, "0100000000000000"), (48, "0807060504030201"),
+            (56, "0102030405060708"), (64, "aaaaaaaaaaaaaaaa"),
+            (72, "5555555555555555"), (80, "0100000000000080"),
+            (88, "ffffffffffffff7f"), (96, "8877665544332211"),
+            (104, "1122334455667788"), (112, "efcdab8967452301"),
+            (224, "8796a5b4c3d2e1f0"), (248, "8070605040302010"),
+            (1024, "feffffffffffffff"),
+        ):
+            workspace[offset:offset + 8] = bytes.fromhex(word)
+        workspace[-8:] = bytes.fromhex("dec0addeefbeedfe")
+        before_last_word = {
+            "0": 0xFEDCBA9876543210, "8": 0x8000000000000000,
+            "16": 0xFFFFFFFFFFFFFFFF, "24": 0,
+            "40": 1, "48": 0x0102030405060708,
+            "56": 0x0807060504030201, "64": 0xAAAAAAAAAAAAAAAA,
+            "72": 0x5555555555555555, "80": 0x8000000000000001,
+            "88": 0x7FFFFFFFFFFFFFFF, "96": 0x1122334455667788,
+            "104": 0x8877665544332211, "112": 0x0123456789ABCDEF,
+            "224": 0xF0E1D2C3B4A59687, "248": 0x1020304050607080,
+        }
+        all_words = {**before_last_word, "1024": 0xFFFFFFFFFFFFFFFE}
+
+        class CompleteResponse(bytes):
+            def __getitem__(self, key):
+                if isinstance(key, slice) and len(range(*key.indices(len(self)))) > 4096:
+                    raise AssertionError("parser requested a large owning response slice")
+                return super().__getitem__(key)
+
+        source, expected_output = b"\xffS\0", b"\x11\0\xff\x7f"
+        with tempfile.TemporaryDirectory(prefix="hia-observer-workspace-source-") as directory:
+            root = Path(directory)
+            image, executable = root / "image.bin", root / "observer.bin"
+            image.write_bytes(b"fixture-image")
+            executable.write_bytes(b"fixture-observer")
+            for label, extent, expected in (
+                ("empty", 0, {}),
+                ("short-first-word", 7, {}),
+                ("first-word", 8, {"0": 0xFEDCBA9876543210}),
+                ("short-last-word", 1031, before_last_word),
+                ("complete-last-word", 1032, all_words),
+                ("large-workspace", 1 << 20, all_words),
+            ):
+                with self.subTest(workspace_bytes=extent):
+                    response = CompleteResponse(
+                        b"HIAOBR02" + struct.pack("<2Q", 0xDEADBEEF0000002A, 17)
+                        + source + expected_output + workspace[:extent])
+                    self.assertEqual(len(response), 31 + extent)
+                    completed = subprocess.CompletedProcess(
+                        ["ordinary-complete-frame-fixture"], 0, response, b"")
+                    with patch.object(observer, "execute", return_value=completed) as child:
+                        result, output = observer.invoke(
+                            root, label, executable, image, source,
+                            capacity=4, workspace_size=extent, workspace_fill=90)
+                    child.assert_called_once()
+                    self.assertIsNone(child.call_args.kwargs["output_fd"])
+                    self.assertEqual(result["status"], "returned")
+                    self.assertEqual(result["result_u64"], 0xDEADBEEF0000002A)
+                    self.assertEqual((result["abi_status"], result["core_u32"]), (0xDEADBEEF, 42))
+                    self.assertEqual(result["native_elapsed_ns"], 17)
+                    self.assertEqual(result["workspace_header"], expected)
+                    self.assertTrue(result["source_unchanged"])
+                    self.assertFalse(result["output_unchanged"])
+                    self.assertEqual(result["limits"]["workspace_bytes"], extent)
+                    self.assertIsInstance(output, bytes)
+                    self.assertEqual(output, expected_output)
+                    self.assertEqual((root / (label + ".input.bin")).read_bytes(), source)
+                    self.assertEqual((root / (label + ".output.bin")).read_bytes(), expected_output)
+                    self.assertEqual(json.loads((root / (label + ".stdout.log")).read_text()), result)
+                    self.assertEqual(json.loads((root / (label + ".receipt.json")).read_text()), result)
+                    self.assertEqual((root / (label + ".stderr.log")).read_bytes(), b"")
 
 if __name__=='__main__':
     unittest.main()

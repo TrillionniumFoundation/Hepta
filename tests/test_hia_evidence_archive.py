@@ -43,6 +43,67 @@ class EvidenceArchiveTests(unittest.TestCase):
         real_link(temporary,destination.parent/'old-inode-alias')
         real_link(destination,destination.parent/'new-inode-alias')
 
+    def test_manifest_wire_digest_retains_independent_replay_and_original_reads(self):
+        payload = bytes(range(256)) * 17
+        for tamper in (False, True):
+            with self.subTest(tampered_manifest=tamper), tempfile.TemporaryDirectory() as temporary:
+                root, _ = self.fresh_stage(temporary, payload)
+                unicode_path = root / "unicode-\u96ea.bin"
+                unicode_path.write_bytes(b"\0\xff\x80")
+                unicode_path.chmod(0o700)
+                original_paths = (root / OWNER, root / "nested/bytes", root / "empty", unicode_path)
+                reads = {path: 0 for path in original_paths}
+                wires = []
+                real_read, real_write = Path.read_bytes, zipfile.ZipFile.writestr
+
+                def read_original(path):
+                    if path in reads:
+                        reads[path] += 1
+                    return real_read(path)
+
+                def observe_manifest(archive, member, data, *args, **kwargs):
+                    if member == archive_tools.MANIFEST:
+                        wire = data.encode() if isinstance(data, str) else bytes(data)
+                        wires.append(wire)
+                        if tamper:
+                            changed = json.loads(wire)
+                            changed["native_or_correctness_authority"] = True
+                            data = json.dumps(changed, sort_keys=True, separators=(",", ":")).encode()
+                    return real_write(archive, member, data, *args, **kwargs)
+
+                with patch.object(Path, "read_bytes", new=read_original), \
+                     patch.object(zipfile.ZipFile, "writestr", new=observe_manifest), \
+                     patch.object(archive_tools, "verify_archive", wraps=verify_archive) as replay, \
+                     patch.object(archive_tools, "_archive_sha256", wraps=archive_tools._archive_sha256) as hashes:
+                    if tamper:
+                        with self.assertRaisesRegex(ValueError, "^archive replay differs$"):
+                            archive_completed_stage(root, "fresh")
+                    else:
+                        result = archive_completed_stage(root, "fresh")
+
+                self.assertEqual(len(wires), 1)
+                self.assertEqual(replay.call_count, 1)
+                self.assertEqual(reads, {path: (1 if tamper else 2) for path in original_paths})
+                self.assertEqual(hashes.call_count, 1 if tamper else 3)
+                if tamper:
+                    self.assert_originals_preserved(root, payload)
+                    self.assertEqual(unicode_path.read_bytes(), b"\0\xff\x80")
+                    self.assertFalse(root.with_name(root.name + ".zip").exists())
+                else:
+                    with zipfile.ZipFile(result["archive"]) as archive:
+                        self.assertEqual(archive.read(archive_tools.MANIFEST), wires[0])
+                        self.assertEqual(archive.read("nested/bytes"), payload)
+                        self.assertEqual(archive.read(unicode_path.name), b"\0\xff\x80")
+                    manifest = json.loads(wires[0])
+                    self.assertEqual(wires[0], json.dumps(
+                        manifest, sort_keys=True, separators=(",", ":")).encode())
+                    self.assertEqual(result["manifest_sha256"], sha256(wires[0]).hexdigest())
+                    self.assertEqual(manifest["files"][unicode_path.name]["mode"], 0o700)
+                    self.assertFalse(manifest["native_or_correctness_authority"])
+                    self.assertTrue(result["every_original_byte_verified_before_retirement"])
+                    self.assertFalse(result["qualification_or_production_authority"])
+                    self.assertEqual(read_retained_evidence(root / "nested/bytes"), payload)
+
     def test_exact_binary_modes_and_nested_members_replay(self):
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary)/'new-stage';root.mkdir();(root/OWNER).write_text('fresh')

@@ -102,8 +102,11 @@ def _validate_frame_parameters(image, source, capacity, workspace_size, workspac
 
 def frame(image, source, capacity, workspace_size, workspace_fill, output_fd=None):
     _validate_frame_parameters(image, source, capacity, workspace_size, workspace_fill, output_fd)
-    return b'HIAOBS02'+struct.pack('<6Q',len(image),len(source),capacity,workspace_size,workspace_fill,
-        (1<<64)-1 if output_fd is None else output_fd)+image+source
+    header = b'HIAOBS02'+struct.pack('<6Q',len(image),len(source),capacity,workspace_size,workspace_fill,
+        (1<<64)-1 if output_fd is None else output_fd)
+    if type(image) is bytes and type(source) is bytes:
+        return b''.join((header,image,source))
+    return header+image+source
 
 
 def execute(executable_bytes, request, *, cwd, timeout=20, arguments=(), output_fd=None):
@@ -206,7 +209,7 @@ def invoke(directory, label, observer, image, source, *, capacity, workspace_siz
                         returned, elapsed = struct.unpack_from('<2Q',raw,8)
                         actual_source = raw[24:24+len(source)]
                         output = raw[24+len(source):24+len(source)+capacity]
-                        workspace = raw[24+len(source)+capacity:]
+                        workspace = memoryview(raw)[24+len(source)+capacity:]
                         output_path.write_bytes(output)
                         if actual_source != source:
                             (directory/(label+'.modified-source.bin')).write_bytes(actual_source)

@@ -117,7 +117,10 @@ def archive_completed_stage(directory, token):
                 manifest={'schema':'hepta.hia.lossless-evidence-archive.v1','files':inventory,
                           'unpacked_bytes':total,'source_directory':str(directory),
                           'native_or_correctness_authority':False}
-                archive.writestr(MANIFEST,json.dumps(manifest,sort_keys=True,separators=(',',':')))
+                manifest_wire=json.dumps(manifest,sort_keys=True,separators=(',',':')).encode()
+                manifest_sha256=digest(manifest_wire)
+                archive.writestr(MANIFEST,manifest_wire)
+                del manifest_wire
         os.fsync(descriptor)
         flags=os.O_RDONLY|os.O_CLOEXEC|os.O_NOFOLLOW|os.O_NONBLOCK
         held=os.open(temporary,flags)
@@ -157,7 +160,7 @@ def archive_completed_stage(directory, token):
         receipt={'schema':'hepta.hia.archived-stage.v1','archive':str(destination),
                  'archive_sha256':packed_sha256,'files':len(inventory),
                  'unpacked_bytes':total,'packed_bytes':linked.st_size,
-                 'manifest_sha256':digest(json.dumps(manifest,sort_keys=True,separators=(',',':')).encode()),
+                 'manifest_sha256':manifest_sha256,
                  'every_original_byte_verified_before_retirement':True,
                  'raw_paths_available':False,'recovery':'ZIP member paths relative to original source_directory; replay manifest hashes and modes',
                  'qualification_or_production_authority':False}
