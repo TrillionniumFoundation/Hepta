@@ -1,0 +1,84 @@
+--- c75_original.py
++++ aa912_readback.py
+@@ -1,19 +1,19 @@
+-"""Read the single original c75b construct/export artifact; execute no product.
++"""Read the single original aa912 construct/export artifact; execute no product.
+ 
+ All ZIP members receive a complete CRC/size/SHA256/Git-blob read. Source maps,
+-original call receipts, seven stages, 47 products and 1,913 exported source
++original call receipts, seven stages, 48 products and 1,913 exported source
+ files are checked independently. This reader does not grant cold/delivery scope.
+ """
+ import argparse, gzip, hashlib, io, json, os, stat, time, traceback, zipfile
+ from pathlib import Path, PurePosixPath
+-HEAD = "c75b466ed6ae1b80e7936fc54676198323be67ea"
+-TREE = "392dbe9ee1b357c86ab53918a0ac0be53726de63"
+-SOURCE_BYTES = 703601749
+-NATIVE_SOURCE_BYTES = 350538157
+-RUN_ID = 49453547123
+-JOB_ID = 152232728686
+-ARTIFACT_ID = 16839986588
+-EXPECTED_ARCHIVE = {"bytes":97223812,"sha256":"79706907b0dee6ecfb7e42ceacabc932c0a701ff494280d71948a5e140df4b9e"}
++HEAD = "aa91273099b1b7e4b358d7e4e19bb2b3263753d3"
++TREE = "4631ffb3b1c0f1459361e0c22c1bf33d5c4dc94b"
++SOURCE_BYTES = 704286500
++NATIVE_SOURCE_BYTES = 350589660
++RUN_ID = 49472858864
++JOB_ID = 152297281219
++ARTIFACT_ID = 16848759119
++EXPECTED_ARCHIVE = {"bytes":95792395,"sha256":"f927c6f05ddb7bd3e03545fce3c998d60bbdcdee5d5605f8c79532bc5bd7d37a"}
+ parser = argparse.ArgumentParser(description=__doc__)
+ parser.add_argument("--archive", type=Path, required=True)
+ parser.add_argument("--output", type=Path, required=True)
+@@ -66,7 +66,7 @@
+ "inputs/preparation/after-source-pins.json","build/toolchain/source.manifest.hiasxm",
+ "build/toolchain/toolchain.manifest.hiasxm"
+ }
+-result={"schema":"hepta.audit.c75b-construct-export-original-data-readback.v1","status":"RUNNING",
++result={"schema":"hepta.audit.aa912-construct-export-original-data-readback.v1","status":"RUNNING",
+  "run_id":RUN_ID,"job_id":JOB_ID,"artifact_id":ARTIFACT_ID,"source_reexecuted":False,
+  "native_executed":False,"whole_cold_qualified":False,"whole_native_delivery_qualified":False}
+ try:
+@@ -77,7 +77,7 @@
+  rows=[];members={};seen=set();unique={}
+  with zipfile.ZipFile(io.BytesIO(archive_raw)) as z:
+   infos=z.infolist()
+-  assert len(infos)==2036 and sum(i.file_size for i in infos)<2*1024*1024*1024
++  assert len(infos)==2037 and sum(i.file_size for i in infos)<2*1024*1024*1024
+   for info in infos:
+    path=PurePosixPath(info.filename)
+    assert not path.is_absolute() and ".." not in path.parts and "\\" not in info.filename and not info.is_dir()
+@@ -119,11 +119,11 @@
+  maps=[]
+  for label,key in (("SOURCE_BEFORE","source_before"),("SOURCE_AFTER","source_after")):
+   raw=gzip.decompress(members["observation/"+label+".json.gz"]);rr=json.loads(raw);maps.append(rr)
+-  assert len(rr)==11227 and len({r["path"] for r in rr})==11227
++  assert len(rr)==11239 and len({r["path"] for r in rr})==11239
+   assert all(r["matches_git"] and r["git_blob"]==r["expected_git_blob"] and r["actual_mode"]==(0o755 if r["mode"]=="100755" else 0o644) for r in rr)
+   assert sum(r["bytes"] for r in rr)==SOURCE_BYTES
+   assert tree(rr)==outer["source_tree"]
+-  assert not outer[key]["errors"] and not outer[key]["unknown"] and outer[key]["files"]==11227
++  assert not outer[key]["errors"] and not outer[key]["unknown"] and outer[key]["files"]==11239
+   assert small_pin(pin(raw))==small_pin(outer[key])
+  assert maps[0]==maps[1]
+  build=json.loads(members["build/qualification.json"]);export=json.loads(members["export/qualification.json"])
+@@ -147,8 +147,8 @@
+  assert all(exported[n]["sha256"]==digest for n,digest in source_manifest.items())
+  for name,expected in build["installed"].items():
+   assert small_pin(rowmap["build/toolchain/"+name])==expected
+- assert len(build["installed"])==47 and sum(r["bytes"] for r in exported.values())==NATIVE_SOURCE_BYTES
+- assert small_pin(pin(members["inputs/preparation/report.json"]))=={"bytes":40129,"sha256":"c7318627dd021ba72f77409318d92357df7fc0eb39d77b8a3571843f114cbe40"}
++ assert len(build["installed"])==48 and sum(r["bytes"] for r in exported.values())==NATIVE_SOURCE_BYTES
++ assert small_pin(pin(members["inputs/preparation/report.json"]))=={"bytes":40458,"sha256":"2a917654a41fb84ede9d7c8621d1b93e481bf80811aee9c4c471c736f5436fdb"}
+  for name,raw in members.items():save("members/"+name,raw)
+  manifest={"archive":result["archive"],"members":rows}
+  save("MANIFEST.json",canon(manifest))
+@@ -157,7 +157,7 @@
+   original_outer=pin(members["observation/RESULT.json"]),
+   original_build=pin(members["build/qualification.json"]),
+   original_export=pin(members["export/qualification.json"]),
+-  source_head=HEAD,source_tree=TREE,source_files=11227,source_bytes=SOURCE_BYTES,
++  source_head=HEAD,source_tree=TREE,source_files=11239,source_bytes=SOURCE_BYTES,
+   source_maps_equal=True,independent_source_tree=tree(maps[0]),
+   original_outer_wall_seconds=outer["wall_seconds"],
+   original_calls=[{k:r[k] for k in ("label","returncode","terminal","elapsed_ns","observer_timeout_seconds")} for r in outer["calls"]],
