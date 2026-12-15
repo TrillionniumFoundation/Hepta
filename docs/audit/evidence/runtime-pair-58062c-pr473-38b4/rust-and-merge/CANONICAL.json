@@ -1,0 +1,251 @@
+{
+  "schema": "hepta.audit.runtime-pr473-final-ci-and-merge.v1",
+  "repository": "TrillionniumFoundation/hepta-runtime",
+  "pr": 473,
+  "exact_head": "53eb258870ef1a8991e105854e8591104e13159a",
+  "base_lease": "7616e33b9aab8deca1caa2182f1902400822f2bd",
+  "tested_preview": "89ab45f3083a4a14e8b7f30920221ba22f49e4b9",
+  "merged_main": "7a32775a041bc6c6590fd545ba81775e61a053e4",
+  "identical_source_tree": "d034b229c582238e982be53090e7c546e7f0d43a",
+  "merged_parents": [
+    "7616e33b9aab8deca1caa2182f1902400822f2bd",
+    "53eb258870ef1a8991e105854e8591104e13159a"
+  ],
+  "paired_hepta_source": "58062c5f39e73b652f1979e979e4a7908203dcc6",
+  "audited": {
+    "run_id": 49495039081,
+    "job_id": 152370803705,
+    "status": "completed",
+    "conclusion": "success",
+    "original_artifact_complete_evidence": "902c68085adc5dfeec989ea626a1bc13fc1fc03f",
+    "cold_outer_elapsed_ns": 105652676443,
+    "cold_inner_elapsed_ns": 104947268592,
+    "actual_contract_source_files": 1142,
+    "actual_export_files": 1143,
+    "cold_cases": 5149,
+    "stages_passed": 8
+  },
+  "rust": {
+    "run_id": 49495038761,
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "exact": {
+      "job_id": 152370802717,
+      "source": "53eb258870ef1a8991e105854e8591104e13159a",
+      "profiles": [
+        {
+          "mode": "all-features",
+          "elapsed_seconds_text": "297.075",
+          "tests_run": 2841,
+          "passed": 2841,
+          "skipped": 46
+        },
+        {
+          "mode": "no-default-features",
+          "elapsed_seconds_text": "291.569",
+          "tests_run": 2796,
+          "passed": 2796,
+          "skipped": 34
+        }
+      ],
+      "official_log": {
+        "bytes": 1353614,
+        "sha256": "5040060cddeb876e9875f6290b79e96e51a0e7e822ad741eb377ea9e9c2dc56c",
+        "git_blob": "f4f48022ae2ba99cfe2e703285ec4ba5785d3051"
+      }
+    },
+    "prospective": {
+      "job_id": 152370802311,
+      "source": "89ab45f3083a4a14e8b7f30920221ba22f49e4b9",
+      "profiles": [
+        {
+          "mode": "all-features",
+          "elapsed_seconds_text": "296.876",
+          "tests_run": 2841,
+          "passed": 2841,
+          "skipped": 46
+        },
+        {
+          "mode": "no-default-features",
+          "elapsed_seconds_text": "294.734",
+          "tests_run": 2796,
+          "passed": 2796,
+          "skipped": 34
+        }
+      ],
+      "official_log": {
+        "bytes": 1335987,
+        "sha256": "d2cf0aa6ca1722d83c97143ab5e0baeab61dd1610ebfb6eafb5c4612e489fb1d",
+        "git_blob": "5d75a3efc6784ce1fc6e9ebe915025b524d2dfe3"
+      }
+    },
+    "release_binary": {
+      "bytes": 25466016,
+      "sha256": "190c4e5b0c094acc75af3cde82ae8ad6851f74d64f3129b1896d5f41363d3cb9",
+      "identical_in_both_actual_jobs": true
+    },
+    "all_original_steps_completed_successfully": true,
+    "release_controls": [
+      "Exact and prospective JavaScript MCP cancellation and same-owner recovery",
+      "Exact and prospective stderr-backpressure responses",
+      "Exact shipped binary REA parser and Linux syscall-denial smoke",
+      "Exact independent Python ZIP writer to shipped Rust worker static checks"
+    ],
+    "skipped_tests_preserved": true
+  },
+  "merge_checks": [
+    {
+      "id": 152387248549,
+      "name": "CodeQL",
+      "head_sha": "53eb258870ef1a8991e105854e8591104e13159a",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 152370803705,
+      "name": "Audited candidate cold, language, MCP and native lease integration",
+      "head_sha": "53eb258870ef1a8991e105854e8591104e13159a",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 152370802717,
+      "name": "Rust exact-head validation",
+      "head_sha": "53eb258870ef1a8991e105854e8591104e13159a",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 152370802311,
+      "name": "Rust prospective-merge validation",
+      "head_sha": "53eb258870ef1a8991e105854e8591104e13159a",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 152370795984,
+      "name": "Analyze (python)",
+      "head_sha": "53eb258870ef1a8991e105854e8591104e13159a",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 152370795865,
+      "name": "Analyze (java-kotlin)",
+      "head_sha": "53eb258870ef1a8991e105854e8591104e13159a",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 152370795850,
+      "name": "Analyze (actions)",
+      "head_sha": "53eb258870ef1a8991e105854e8591104e13159a",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 152370795824,
+      "name": "Analyze (javascript-typescript)",
+      "head_sha": "53eb258870ef1a8991e105854e8591104e13159a",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 152370795726,
+      "name": "Analyze (c-cpp)",
+      "head_sha": "53eb258870ef1a8991e105854e8591104e13159a",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 152370795336,
+      "name": "Analyze (rust)",
+      "head_sha": "53eb258870ef1a8991e105854e8591104e13159a",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "original_release_artifacts": [
+    {
+      "artifact_id": 16865589049,
+      "name": "rea-js-cancellation-runtime-merge-ci-89ab45f3083a4a14e8b7f30920221ba22f49e4b9-1",
+      "archive": {
+        "bytes": 12338,
+        "sha256": "b8f76a5a5fedab540d614c65f832af42f1e0875bddfe3714d848017e64506b1c",
+        "git_blob": "53f1edf085c49086e7fad83eb67b9f9be77b5e71"
+      },
+      "files": 14,
+      "complete_crc_sha256_git_readback": true
+    },
+    {
+      "artifact_id": 16865139731,
+      "name": "mcp-diagnostic-backpressure-runtime-merge-ci-89ab45f3083a4a14e8b7f30920221ba22f49e4b9-1",
+      "archive": {
+        "bytes": 5387,
+        "sha256": "0b1d3c1ed34beb0a870e3b0e455e41823670549b7789ba563383e0733691b48b",
+        "git_blob": "7577003c6508b4ed2f69a14485d4f89df3ae1119"
+      },
+      "files": 13,
+      "complete_crc_sha256_git_readback": true
+    },
+    {
+      "artifact_id": 16866293107,
+      "name": "rea-zip-preview-89ab45f3083a4a14e8b7f30920221ba22f49e4b9-1",
+      "archive": {
+        "bytes": 5373,
+        "sha256": "aba854a2de231569cb9cda3d35002102f366744ff5cd8d5976c99cd9d99e01bf",
+        "git_blob": "5494a6fcfc5c09622e60031fcd8bab805bebeefa"
+      },
+      "files": 16,
+      "complete_crc_sha256_git_readback": true
+    },
+    {
+      "artifact_id": 16866013523,
+      "name": "rea-js-cancellation-runtime-head-ci-89ab45f3083a4a14e8b7f30920221ba22f49e4b9-1",
+      "archive": {
+        "bytes": 12370,
+        "sha256": "8c95ada8f4577bcabeff88c82831d0ec68876b967217c919577f2071c46dba62",
+        "git_blob": "1b5ea7165f3290eabec2bdaf9586848eefe835a5"
+      },
+      "files": 14,
+      "complete_crc_sha256_git_readback": true
+    },
+    {
+      "artifact_id": 16865938556,
+      "name": "mcp-diagnostic-backpressure-runtime-head-ci-89ab45f3083a4a14e8b7f30920221ba22f49e4b9-1",
+      "archive": {
+        "bytes": 5385,
+        "sha256": "f61c23b90cf1bf37a4002027d69d74cb0b095c7460104f6888dda21e0d84b06a",
+        "git_blob": "a07e877414860582907ff90592b9b000d056b5d2"
+      },
+      "files": 13,
+      "complete_crc_sha256_git_readback": true
+    }
+  ],
+  "original_release_artifact_members": 70,
+  "artifact_names_are_not_worktree_identity": "Exact-head artifact names inherit the GitHub event preview SHA; exact job logs and actual reports bind the checked-out 53eb head.",
+  "data_transport_failure_preserved": "ARTIFACT-TRANSPORT-503.json",
+  "postmerge": {
+    "runs": [
+      {
+        "id": 49517351213,
+        "name": "Hepta Runtime CI",
+        "status_at_initial_read": "queued",
+        "conclusion_at_initial_read": null
+      },
+      {
+        "id": 49517351145,
+        "name": "HIA audited candidate native integration",
+        "status_at_initial_read": "queued",
+        "conclusion_at_initial_read": null
+      }
+    ],
+    "qualified_by_prior_run": false
+  },
+  "source_merge_confirmed_by_ref_commit_parents_tree_and_pr": true,
+  "whole_hia_qualification": false,
+  "whole_worker_native_qualification": false,
+  "deployment": false,
+  "new_business_retries": 0
+}
