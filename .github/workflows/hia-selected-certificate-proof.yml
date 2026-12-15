@@ -1,0 +1,151 @@
+name: HIA certificate-extended selected proof
+on:
+  push:
+    branches: [audit/hia-certificate-extended-a6095]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hia-certificate-extended-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  selected-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact candidate
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Record exact source before qualification
+        env:
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$EXPECTED_COMMIT"
+          git diff --exit-code HEAD --
+          mkdir "$RUNNER_TEMP/hia-selected-proof-source"
+          git rev-parse HEAD > "$RUNNER_TEMP/hia-selected-proof-source/commit-before.txt"
+          git rev-parse HEAD^{tree} > "$RUNNER_TEMP/hia-selected-proof-source/tree-before.txt"
+          git ls-tree -r -l -z HEAD > "$RUNNER_TEMP/hia-selected-proof-source/tree-before.z"
+      - name: Check unchanged official support and the 29 source controls
+        run: |
+          set -eu
+          python -I -S -B tools/generate_hia_selfhost_contract.py --check
+          python -I -S -B tools/run_hia_unittest_gate.py \
+            tests.test_hia_selected_main_translation.NamedTranslationDataTests \
+            tests.test_hia_selected_main_model_bridge.ModelBridgeDataTests \
+            tests.test_hia_selected_formal.SelectedFormalInputTests \
+            tests.test_hia_selected_certificate_export.SelectedCertificateExportSourceTests \
+            tests.test_hia_selected_complete_export.CompleteExportAdapterSourceTests
+      - name: Install the existing archive-pinned Lean checker privately
+        run: |
+          set -eu
+          sudo apt-get update
+          sudo apt-get install -y zstd
+          python -I -S -B tools/install_hia_proof_checker.py --destination "$RUNNER_TEMP/hia-selected-proof-checker"
+      - name: Preserve the original fixed-specification positive and actual-Core mutation gates
+        run: >-
+          python -I -S -B tools/qualify_hia_selected_formal.py
+          --lean "$RUNNER_TEMP/hia-selected-proof-checker/lean-4.19.0-linux/bin/lean"
+          --output-directory "$RUNNER_TEMP/hia-selected-proof-fixed"
+      - name: Check actual named translations and the derived wrong-return negative
+        run: >-
+          python -I -S -B tools/qualify_hia_selected_main_translation.py
+          --lean "$RUNNER_TEMP/hia-selected-proof-checker/lean-4.19.0-linux/bin/lean"
+          --output-directory "$RUNNER_TEMP/hia-selected-proof-named"
+      - name: Check actual certificate-model bridge and its two binding failures
+        run: >-
+          python -I -S -B tools/qualify_hia_selected_main_model_bridge.py
+          --lean "$RUNNER_TEMP/hia-selected-proof-checker/lean-4.19.0-linux/bin/lean"
+          --output-directory "$RUNNER_TEMP/hia-selected-proof-bridge"
+      - name: Validate the two new complete reports and retained-data refusal controls
+        env:
+          SELECTED_MAIN_NAMED_EVIDENCE: ${{ runner.temp }}/hia-selected-proof-named
+          SELECTED_MAIN_MODEL_BRIDGE_EVIDENCE: ${{ runner.temp }}/hia-selected-proof-bridge
+        run: >-
+          python -I -S -B tools/run_hia_unittest_gate.py
+          tests.test_hia_selected_main_translation.NamedTranslationEvidenceTests
+          tests.test_hia_selected_main_model_bridge.ModelBridgeEvidenceTests
+      - name: Confirm source identity and tracked bytes remain unchanged
+        if: always()
+        env:
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = "$EXPECTED_COMMIT"
+          git diff --exit-code HEAD --
+          git rev-parse HEAD > "$RUNNER_TEMP/hia-selected-proof-source/commit-after.txt"
+          git rev-parse HEAD^{tree} > "$RUNNER_TEMP/hia-selected-proof-source/tree-after.txt"
+          git ls-tree -r -l -z HEAD > "$RUNNER_TEMP/hia-selected-proof-source/tree-after.z"
+          cmp "$RUNNER_TEMP/hia-selected-proof-source/commit-before.txt" "$RUNNER_TEMP/hia-selected-proof-source/commit-after.txt"
+          cmp "$RUNNER_TEMP/hia-selected-proof-source/tree-before.z" "$RUNNER_TEMP/hia-selected-proof-source/tree-after.z"
+      - name: Retain complete bounded proof originals in the job log
+        if: always()
+        run: |
+          python -I -S -B - <<'PY'
+          import base64, hashlib, json, os
+          from pathlib import Path
+          root = Path(os.environ['RUNNER_TEMP'])
+          names = ('hia-selected-proof-source', 'hia-selected-proof-fixed',
+                   'hia-selected-proof-named', 'hia-selected-proof-bridge')
+          entries, missing, total = [], [], 0
+          for name in names:
+              folder = root / name
+              if not folder.is_dir():
+                  missing.append(name)
+                  continue
+              for path in sorted(folder.rglob('*')):
+                  if path.is_symlink():
+                      raise ValueError('symlink outside retained proof contract')
+                  if not path.is_file():
+                      continue
+                  data = path.read_bytes()
+                  total += len(data)
+                  if len(data) > 4 * 1024 * 1024 or total > 16 * 1024 * 1024:
+                      raise ValueError('retained proof original byte budget exceeded')
+                  entries.append({'name': path.relative_to(root).as_posix(),
+                                  'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest(),
+                                  'base64': base64.b64encode(data).decode('ascii')})
+          installation = root / 'hia-selected-proof-checker/installation.json'
+          if installation.is_file():
+              data = installation.read_bytes()
+              if len(data) > 65536:
+                  raise ValueError('installation receipt byte budget exceeded')
+              entries.append({'name': 'hia-selected-proof-checker/installation.json',
+                              'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest(),
+                              'base64': base64.b64encode(data).decode('ascii')})
+          else:
+              missing.append('hia-selected-proof-checker/installation.json')
+          payload = json.dumps({'schema': 'hia.selected-proof.originals.v1',
+                                'files': entries, 'missing': missing,
+                                'no_success_inferred_from_packaging': True},
+                               sort_keys=True, separators=(',', ':')).encode('utf-8')
+          print('HIA_SELECTED_PROOF_ORIGINALS_BEGIN')
+          print(json.dumps({'schema': 'hia.selected-proof.frames.v1',
+                            'bytes': len(payload), 'sha256': hashlib.sha256(payload).hexdigest(),
+                            'part_bytes': 12288}, sort_keys=True, separators=(',', ':')))
+          for offset in range(0, len(payload), 12288):
+              print('HIA_SELECTED_PROOF_PART ' + json.dumps(
+                  {'offset': offset,
+                   'base64': base64.b64encode(payload[offset:offset + 12288]).decode('ascii')},
+                  sort_keys=True, separators=(',', ':')))
+          print('HIA_SELECTED_PROOF_ORIGINALS_END')
+          PY
+      - name: Retain proof originals as an independent artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-selected-certificate-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/hia-selected-proof-source/
+            ${{ runner.temp }}/hia-selected-proof-fixed/
+            ${{ runner.temp }}/hia-selected-proof-named/
+            ${{ runner.temp }}/hia-selected-proof-bridge/
+            ${{ runner.temp }}/hia-selected-proof-checker/installation.json
