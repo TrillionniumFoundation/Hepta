@@ -4,7 +4,7 @@
 
 **Hepta 已有独立的 Core 表示、语义检查和多条直接机器码生成路径，也有真实原生组件、有限自举、MCP 集成与形式化证据；当前还不能称为“全 Core 自举、完整原生产品交付、所有设备可用或全语言编译正确性已经证明”。** 这些是不同的工程命题，必须由各自的实际调用链和原件支持。
 
-完整目录中的 5,054 个 Python 文件、1,803 个 Hepta 文件和 345 个汇编文件只是文件数量，不能解释为语言覆盖率。文件、测试、证明输出数量都不能直接换算成“完成百分比”。本次审计包括精确来源核对、针对性源码审查、正常作者、有限执行及原件复核；它不等于对整个仓库每一行作了形式化证明。
+本次冻结的原生候选目录与不断更新的主分支分别记账；前者有 11,344 项文件，最新主分支的实际证明原件对应 3,428 项 Git 条目。目录大小包含实现、工具、测试、文档与原件，不能解释为语言覆盖率，也不能直接换算成完成百分比。本次审计包括精确来源核对、针对性源码审查、正常作者、有限执行及原件复核，不等于对整仓每一行作了形式化证明。
 
 ## 当前冻结来源与本轮实际结果
 
@@ -21,11 +21,15 @@
 
 最新正常包已冻结为 **27cf72205df9af0c740f13c1f54acc078ee2b0df**，树 **21d6514982d9a055a45e321b7de81a98d41835b2**，共 **11,344 文件、722,051,693 字节**。真实正常 package run **49653875265** 的生成、原检查、8 项控制全部通过；三阶段约 14.803、12.246、17.758 秒，外层 52.746 秒。完整原 ZIP 30 个成员、32,548,549 展开字节、340 份旧端点和两个 Git Merkle 树均已核对；原生合同的 1,912 项输入摘要全部与这份来源一致。[50]
 
-这份来源自己的 source53 原 run **49661615011**、job **152961452148**、attempt 1 已得到 **53 通过、零跳过、rc 0、未超时**；测试 owner 68.411 秒，外层 73.978 秒。完整 12 个原成员、全部来源物理映射、runner、raw commit 与日志对应已核读，待更新原生输入清单为空。仍须接续同来源的 61 次预种、11 项正常准备与 construct/cold/install 原链；前一来源的成功不迁移到这里。[51]
+这份来源自己的 source53 原 run **49661615011**、job **152961452148**、attempt 1 已得到 **53 通过、零跳过、rc 0、未超时**，owner 68.411 秒、外层 73.978 秒。随后同源 run **49664052864**、job **152970173406** 已完成 **61 次 fresh 调用和 11 项 normal 调用全部 rc 0**；各 owner 16.706、78.916 秒，外层 108.872 秒。完整 343 个原成员、51,544,387 展开字节已独立核读。实际前后 Git 根均为 21d65149，`changed_sources=[]`，不需要再造一份新产品源。原合同 1,912 摘要、60 阶段与 1,913 来源域一致。同源 construct/export 的唯一 run **49670329044** 已启动入队，待原件；cold/install 仍需继续。[51] [54]
 
 源码投影的跨模块签名补全为 **fd716859**：仅在真实参数类型之前加入原序的参数名序列，修复两个同类型借用参数的 returned-loan 归属表达。新增真实控制实际通过，原 10 项方法保持不变且未重复运行；源码和独立同行审查均已公开。[52]
 
 归档候选已完成真实 HIA→Core→投影→机器码生成，两份程序共 6 次原生构建调用全部通过。两份 native Core 与完整 portable Core 的原字节一致；候选机器码却增长 3,317 字节、约 2.39%，所以没有登记为性能改进。目标归档代码尚未执行，候选也没有混入上述冻结来源。[53]
+
+当前预算模块候选 **3dafdf1b** 已由正常作者生成三个 HIA 源。frontend／object／linker 的 native Core 均与独立 canonical Core 全字节相同，三者已成功生成直接机器码，分别为 **128,666／178,344／167,174 字节**。错误选择 bulk-word 后端的 rc2，以及观察器错误断言既有 div 编译器为 v8 的失败，均原样保留；按正常 div profile 接续后四次调用成功，未复跑已成功步骤。最终三个模块尚未运行，不把编译成功扩大为完整模块语义或整套自举完成。[55] [56]
+
+最新 Hepta 主分支为 **bd5874ccb94fd4419ce6555224d269672c9d0ac2**。其 13 路径 selected proof 增量的既有原 run **49628926079** 已成功；本审计独立读回 96 份原件和完整日志，核对原 29 项 Source、7 项 Evidence 与九次 Lean 调用，完整 Git 根吻合。该结果属于其自身来源，没有转移给原生候选。[59]
 
 ### 本轮已经落地的修改
 
@@ -34,7 +38,7 @@
 - 已合入有完整旧／新输出比较的 LZ 归档局部变换；原生组件配对通过，完整冷链的预算仍需实测。[18]
 - 主分支已合并 PR1313 的有限具名 SSA 形式化桥接；Runtime 已合并 PR474 的只读 owner/lease 观察与 PR475 的目录配对说明。PR475 的合并后原 CI **49610967832** 已成功：30 个实际步骤成功，两组 nextest 分别为 2,852 通过／46 跳过和 2,807 通过／34 跳过，不能写成零跳过。取消／原 owner 回收／同 owner 恢复和诊断背压消费者使用同一实际 release image；三个原包 43 个成员已全部完整核读。ZIP 结构观察没有扩大为签名验证，整个结果没有扩大为线上部署。[8] [21] [22] [36]
 
-1c4823 是已有 source53 与 61/11 原件的前一来源；1c2a56cd 保留其真实合同，27cf7220 是其后正常生成并通过自身 source53 的完整来源。它们尚未作为完整原生交付合并至 Hepta 主分支。审计文档和原件的发布分支与被测试的产品源码各自固定，避免写报告改变正在验证的源码。
+1c4823 是已有 source53 与 61/11 原件的前一来源；1c2a56cd 保留其真实合同，27cf7220 是其后正常生成并通过自身 source53、fresh61 与 normal11 的完整来源。它们尚未作为完整原生交付合并至 Hepta 主分支。审计文档和原件的发布分支与被测试的产品源码各自固定，避免写报告改变正在验证的源码。
 
 ## 二、独立语言与直接机器码究竟意味着什么
 
@@ -76,7 +80,11 @@ Mac/Android 的小域还限制类型与操作集合，不能把“64 操作”�
 
 当前 `f15→f37` 的 v9 word 读取闭包已经落成最小数据接线候选 **4b209a33**：四个新增文件复用完整 Core/resource admission，实际接纳全部 127 函数，再精确投影 2 函数／2 块／18 操作，保留实际定义、导入、调用位置和其余 125 函数的显式未选记录。唯一一轮 10 项源码控制实际全部通过、零跳过，约 10.754 秒；完整原件、57 个源文件和原物理映射已核读。公开消费者从完整原字节重建关系，拒绝把公开 `VerifiedProgram` 或 `admitted: true` 当作权限。旧 v8 两条 profile 对当前 v9 输入仍实际拒绝。[47] 后续独立审查发现通用 import signature 缺少 returned-loan 所引用的形式参数名；完整 body/pin 与重生检查仍在，实际 f15/f37 不含该情形。后继 fd716859 仅增加 70 字节参数名序列，并加入真实双 readbuf、返回第二个参数的控制，实际 1 项通过／零跳过，57 文件物理前后相同；不扩大成原生对象 ABI 或 whole-Core 自举资格。[52]
 
-这是宿主数据接线，不生成对象、未缩短原生 compiler build。下一层须接当前预算 ABI 的对象消费者，并保留原对象及链接检查：入口初始化原调用预算，跨对象内部调用传递剩余额度，不能每次重新补满。之后处理 `f25→{f38,f39}` 的双 mutbuf 和前向 CFG。完整 Core 的准入结果、全部真实定义／导入、统一预算 ABI 与最终对象需要对应起来。[40] [47]
+上述投影本身属于宿主数据接线。其后新增独立 current-budgeted-word profile，使用当前 RDI 参数槽、RSI 返回槽及 RDX 深度／栈余额 ABI：只有公共入口初始化原预算，内部调用传递剩余额度，不能重新补满。正常作者已生成 frontend、object、linker，采用独立 magic/flags 和 18 字节公共 wrapper。第一次作者因 schema 描述超过原 24 字节 packed 限制而拒绝，实际仅缩短该文本，没有提高容量。后继三作者通过；十项源码控制中九项成功、一项旧命名期望失败，只修正该期望后受影响的一项通过，另外九项没有重复运行。[55]
+
+三个新模块已通过真实 HIA→Core→wire→机器码，独立读者核对三次观察全部 42 个原流。首段第九次调用因选择了不包含 linker div/rem 接受域的 bulk-word 后端而实际 rc2；后继正常 div assembly 实际成功，但观察器错误的 v8 断言中止。最后直接消费该实际 v9 Core 完成余下四步，未改变合法 linker 或覆盖失败。最终模块机器码尚未执行。新 profile 正在接入正常对象／链接链，保留全部来源、typed imports 与原容量，再逐项扩展双 mutbuf、前向 CFG、循环及递归。[56]
+
+不能直接将新机器码放入旧借用 manifest：旧接口固定 v8、旧 magic/flags、13 字节 wrapper 与共同编译器身份；新模块分别由 bulk-word 和 div profile 构建。独立正常入口必须如实保留这些身份和 18 字节预算 wrapper，而不是冒用旧域资格。[40] [47] [55]
 
 因此，下一步应在现有原生管线、标量及有限借用多对象 ABI 上扩展明确的控制流、effect、owner／loan／returned-loan 和多结果接口，保留各模块容量限制，再通过普通发行、实际安装、默认 Agent/Worker 和同源自重建验收。内部资源语义不能直接塞入当前标量公开 ABI；需要独立定义和校验跨对象约束。此外，已逐项核对完整 primitive pipeline：前端与编译器确实接受 v6–v9，旧指南、宿主合同作者和原生 metadata 三处仍写 v6–v8。最窄候选已固定，只改三个 `8→9` 字节，完整逆回原件；没有修改生成的 support 合同。metadata 属于 1,912 项原生合同输入，未来集成会形成新的来源，必须由正常 producer 重新产生合同。当前源码存在 v9 SHA 正例及旧版本 word-op 拒绝控制，但这次只核读代码，未新增原生 v9 pipeline 执行资格。[37][29] [31]
 
@@ -84,7 +92,7 @@ Mac/Android 的小域还限制类型与操作集合，不能把“64 操作”�
 
 现有有限闭环是重要积累，不能据此删除 stage0、宿主、内核、ABI 和加载器等信任边界。扩展到全 Core 时，还需逐项覆盖模块、内存、借用、控制流、外部调用和目标后端；不能靠提高函数数、基本块数或操作数上限，把没有实现的语义变成“支持”。
 
-当前最终来源的后续原门仍待执行。旧 da664 的 `full-cold` 子阶段观测耗时约 **196.766 秒**、入口返回 1；更内层的原生 owner 触发 **180 秒内部期限**、返回 124。这里是不同层级的返回值，后续五个阶段均未执行。[4] 另一个独立安装重建链停在 **rc65**。当前组合已纳入 `getppid` 接受合法 namespace PID 1 的最窄修正，仍保留父进程死亡设置和第二次父身份检查；原始安装失败的 stdout/stderr 均为空，不能据此断言已经证明该修正就是根因并解决 rc65。这些实际失败不能被新源码单测或局部优化覆盖。额外安装入口夹具曾在新执行前被平台自动安全审查拒绝，给出的原因为“possible cybersecurity risk”。没有换机器、ref 或 workflow 重试该夹具；原正常构建链和只读审计继续进行，安装门仍开放。[17]
+当前最终来源已通过正常包、source53、fresh61 与 normal11，construct/export 的唯一原后继正在推进；完整 cold/install 原门仍待验收。旧 da664 的 `full-cold` 子阶段观测耗时约 **196.766 秒**、入口返回 1；更内层的原生 owner 触发 **180 秒内部期限**、返回 124。这里是不同层级的返回值，后续五个阶段均未执行。[4] 另一个独立安装重建链停在 **rc65**。当前组合已纳入 `getppid` 接受合法 namespace PID 1 的最窄修正，仍保留父进程死亡设置和第二次父身份检查；原始安装失败的 stdout/stderr 均为空，不能据此断言已经证明该修正就是根因并解决 rc65。这些实际失败不能被新源码单测或局部优化覆盖。额外安装入口夹具曾在新执行前被平台自动安全审查拒绝，给出的原因为“possible cybersecurity risk”。没有换机器、ref 或 workflow 重试该夹具；原正常构建链和只读审计继续进行，安装门仍开放。[17]
 
 ## 四、MCP 与 contextual AI 优化应该如何协作
 
@@ -107,11 +115,13 @@ MCP 已有的 11 个工具和有限 fresh-agent 任务，说明 Agent 可以通�
 
 更适合这套架构的分工是：Agent 根据工作负载、目标平台与真实反馈提出候选、选择实验和分配预算；确定性工具独立检查候选、执行明确的装配选择；运行时负责实际采用、代际身份、租约和回滚。上下文应包括已冻结的 Core、目标 ISA/OS/ABI、输入分布、机器能力、原预算和依赖身份，不能只指聊天记录。
 
-当前还在落实第十二项只读 `hia_slot_status`。底层已有 `inspect_slot→NativeSlotLedgerStore.snapshot→HIA opcode 2`；缺的是统一目录与真实工具路由。审查发现 Runtime 即使没有显式 request_key，也会给同参只读请求生成持久幂等键，所以重复请求可能只重取旧观察。候选设计用显式 observation_id 区分新观察与原观察重试，状态快照仍不授予采用权限，adopt 的代际 CAS 保持原规则；旧 11-tool catalog 继续按旧域严格解析。这里登记的是已读实现和在做的候选，尚未登记新工具已部署。[48]
+第十二项只读 `hia_slot_status` 已实现两端候选：Hepta **a0bc057e**、Runtime **3e412289**。新 schema 仅接受 catalog 身份、observation_id 和 target_slot，真实路由为 `inspect_slot→NativeSlotLedgerStore.snapshot→HIA opcode 2`。observation_id 同时绑定 Runtime 持久 owner 与 HIA journal：同 ID 恢复原观察，新 ID 才请求新观察；不能靠换 ID 重放终态未知的请求。新交付必须具备真实 job/host/key/digest 和 worker 未复用标记，缺失时保留 UNKNOWN；journal 重取只调整交付副本的 replay 标记。snapshot 不授予采用权限，原 adopt/rollback 与 CAS 保持原字节。[57]
+
+Extended 278 项目录检查、C703 138 项检查和 Runtime 原 15 项目录测试已通过。两个新目录删除末尾工具后均逐字节恢复旧 11 工具目录；旧域按旧规则解析。Root 已读完整源码差异并核对 26 个公开源文件身份。标准格式化、正常 HIA schema/journal 作者和原四模式 Rust CI 正在接续；尚未登记新工具正式构建或线上部署成功。[57]
 
 候选必须说明改了什么、语义为何应保持、预计收益来自哪里。验证失败、预算耗尽或收益不足时，保留旧产物是有效结果。已知失败与 UNKNOWN 都进入账本，缺失成本不能补零。若开发作者内部仍有明确的局部压缩或共享变换，也应登记为工具实现，不能宣传成所有优化都由 Agent 独立完成。
 
-当前还有一个实际部署差异：live `h` 服务的 catalog 是 **613…**，绑定旧 Worker/backend；它不同于当前仓库默认扩展目录，也不代表已安装 PR474 的新 Worker 或当前 1913 原生组合。API、CI、源码和线上服务必须分别记账。这是部署对齐工作，不能用只读 describe 成功代替升级验收。[6]
+实际部署仍有差异：live `h` catalog 为 **61325aad…**，绑定旧 Worker **7f767953…** 与 backend profile **8014880e…**，后端资料明确 self_hosted=false。它不是当前新目录或 1913 原生组合的部署资格。现场三项原请求曾返回 UNKNOWN／accepted；现已沿原 owner/job 查询实际终态，再用完全相同的原参数取回 completed。最终响应与各原 Worker stdout 全字节一致，没有另起 job 或更换请求身份。本次闭合的是这三项原请求恢复。七个配置别名在固定 SSH challenge 中健康，不直接计作七台不同物理设备或手机本地资格。[58]
 
 ## 五、NDU 宏观优化：哪里有潜力，哪里不能作数学跳跃
 
@@ -134,6 +144,8 @@ p^*=\operatorname*{arg\,min}_{p\in P} C(p),
 形式化最有价值的地方，是把结论写成有量词、有前提、有明确模型边界的命题。当前 PR1313 的原 4 个 workflow、6 个 job、268 个步骤成功，是实在的流水线证据；**268 个步骤不等于 268 个覆盖全语言的定理**。[8]
 
 实际已审模型限定于单函数、两个 u32 参数、单基本块，以及 1–128 个常量、加法回绕、减法回绕操作。两份真实导出输入连接到证明产物和模型，错误 return 的负例在指定等式与依赖结论上拒绝，避免只证明一个与真实产物无关的恒真命题。但 parser、Python checker/exporter 实现、全 ISA、完整内存、操作系统和加载链没有因此全部证明。原 f15 证明来源的资格，也不能自动变成当前 1c4823 全树的资格。[8]
+
+最新主分支 **bd5874cc** 又接入完整实际导出与映射验证。其九次原 Lean 调用为五次正例和四次预期拒绝：具名转换两输入各 28 项依赖输出，模型桥接两输入各 96 项；错误 return 的派生负例只影响指定的 2／5 项依赖，另外 26／91 项与正例相同。原固定 x+y 规格的两种真实 Core 变异继续拒绝。所有正例均没有 sorryAx 或额外公理；完整源与 781 项支撑文件前后相同，日志／ZIP 全字节对应已核读。新增通用定理覆盖接受的模型映射并连接实际导出，Python 解析／导出、机器指令和全内存域仍在证明边界外。[59]
 
 上面是 Lean 内核检查的具名 SSA 桥接域，不能把它当成仓库全部 verifier 的范围。现有工程还包括更广的、显式选择的符号验证路线：
 
@@ -190,7 +202,7 @@ leaf 比较保留了完整输入正确性和 ABI 约束，但计时没有包括 
 
 | 出口 | 必须取得的真实证据 |
 | --- | --- |
-| CORE01 正常准备 | 1c4823 的 source53、fresh61、normal11 均已实际通过；它产生的真实合同正进入新 package/source 门；仍须取得同源五个供应输入与匹配资产，完整 ordinary 入口仍需通过原 1830+3 秒门，不能把三个前置步骤当成整门关闭 |
+| CORE01 正常准备 | 27cf7220 自身的正常包、source53、fresh61、normal11 均已通过，合同与来源相符且这轮无源变化；完整 ordinary 的五供应输入、匹配资产与原 1830+3 秒入口仍须验收，前置通过不等于整门关闭 |
 | CORE02 冷链与后续消费 | 同源 construct/export；当前 1913 来源域及 1912 合同输入相符；原 180+3 与 2 workers、60 阶段、固定点及变异关系、后续消费者全部完成 |
 | CORE03 安装后自重建 | 正常安装、验证、导出、自重建和完整发布读取；解决 rc65 的实际来源，不使用宿主回退冒充 |
 | CORE04 已安装接口 | 当前 CLI、Worker、Runtime、MCP 实际调用一致，目录、schema、image 与源码配对完整 |
@@ -204,7 +216,7 @@ leaf 比较保留了完整输入正确性和 ABI 约束，但计时没有包括 
 
 安全结论同样需要单独验证。当前 security_sandboxed 仍为 false；进程隔离、资源上限、摘要和完整清理是具体机制，不能相加后直接称为对恶意程序的完整安全沙箱。系统应保持当前拒绝路径；本阶段优先完成同源实际链，再按明确威胁模型扩展覆盖，而不是先扩大能力宣告。
 
-当前实际完成的是前置子门：正常包、同源 source53、前一来源的原生准备、完整 Core 投影及新归档候选的实际机器码生成。下一步继续同源 61/11→construct/export→完整 cold/post/install 原链，并完成第十二项工具和预算跨模块 profile 的实际代码与控制。原整链的 180 秒超时与已安装 rebuild rc65 都仍待各自原件闭合；九项总出口保持原标准，不能把局部通过相加为全闭环。
+当前实际完成的是前置子门：正常包、同源 source53/fresh61/normal11、完整 Core 投影、三个预算模块及新归档候选的实际机器码生成、第十二项工具的两端源码与目录控制，以及最新主分支有限证明原件复核。下一步继续同源 construct/export→完整 cold/post/install 原链，并完成第十二项工具正式构建与新预算模块的实际对象／链接验证。原整链 180 秒超时与已安装 rebuild rc65 仍待各自原件闭合；九项总出口保持原标准，不把局部通过相加为全闭环。
 
 ---
 
@@ -294,3 +306,10 @@ leaf 比较保留了完整输入正确性和 ABI 约束，但计时没有包括 
 [51]: https://github.com/TrillionniumFoundation/Hepta/blob/1db154160c64e5050afbff53d081eb55c2e5bfde/docs/audit/evidence/native-archive-lz-branches-38b4/after-native-prepare-source53-original-v1/LOCAL_READBACK.json
 [52]: https://github.com/TrillionniumFoundation/Hepta/blob/63397b02577b133b8264a1e2361f8c64e6df1f7e/docs/audit/evidence/selected-core-named-ssa-38b4/current-package-source-v1/current-admitted-projection-002/ORIGINAL_READBACK.json
 [53]: evidence/archive-get-candidate-38b4/v1/native-emission/README.md
+
+[54]: https://github.com/TrillionniumFoundation/Hepta/blob/9f7513a491766b1eff8784d01afc097e1f4a07e2/docs/audit/evidence/after-prepare-normal61-38b4/v1/root-peer/ROOT_REVIEW.json
+[55]: https://github.com/TrillionniumFoundation/Hepta/blob/78b0b6035bfccd2d3eaf356631a55eb233c86a3a/docs/audit/evidence/selected-core-named-ssa-38b4/current-package-source-v1/current-budgeted-object-003/SUMMARY.json
+[56]: https://github.com/TrillionniumFoundation/Hepta/blob/9f7513a491766b1eff8784d01afc097e1f4a07e2/docs/audit/evidence/current-budgeted-native-emission-38b4/readback/README.md
+[57]: https://github.com/TrillionniumFoundation/Hepta/tree/6dea33ca316ead54d798c7f5e439bb59724ee1df/docs/audit/evidence/slot-status-catalog-successor-38b4/v1
+[58]: https://github.com/TrillionniumFoundation/Hepta/blob/768fa462622ff255c081c6b78eaade478b3fe3e6/docs/audit/evidence/live-runtime-readback-38b4/v1/README.md
+[59]: evidence/latest-main-selected-proof-38b4/v1/README.md

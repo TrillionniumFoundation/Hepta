@@ -1,0 +1,151 @@
+{
+  "schema": "hepta.latest-main-selected-proof-original-readback.v1",
+  "status": "COMPLETE_ORIGINAL_READBACK_PASS",
+  "source": "bd5874ccb94fd4419ce6555224d269672c9d0ac2",
+  "parent": [
+    "de567cf3f21b6f80865ee087923d3c24c76a362c"
+  ],
+  "tree": "c2553f81897689f035c337c45c635e8a8440a8bf",
+  "whole_git_tree_entries": 3428,
+  "changed_paths_read": 13,
+  "run": 49628926079,
+  "job": 152844321188,
+  "attempt": 1,
+  "artifact": 16928280689,
+  "original_zip": {
+    "bytes": 702330,
+    "sha256": "74d0c7c0f74ba97408e93739b50c49a6afc7472c63ef08f9d989e8d231c7a81a",
+    "git_blob": "6c885b86daa8bcf1dde3f65cbe3bb47ceee52f7e"
+  },
+  "members": 96,
+  "expanded_bytes": 3445623,
+  "decoded_job_log": {
+    "bytes": 6230976,
+    "sha256": "0604c414107cd8551bdc7b1c5406a6290af0e7a30b83dd7fe5646b172850f739",
+    "git_blob": "96a18cefdc24d244b30a8efc679d8258b46dc5d2"
+  },
+  "original_frame_count": 376,
+  "log_and_artifact_full_bytes_equal": true,
+  "source_controls": [
+    {
+      "count": 29,
+      "seconds": 0.083,
+      "result": "OK",
+      "skipped": 0
+    },
+    {
+      "count": 7,
+      "seconds": 6.812,
+      "result": "OK",
+      "skipped": 0
+    }
+  ],
+  "source_tree_merkle_verified": true,
+  "all_source_tree_bytes_unchanged": true,
+  "profiles": [
+    {
+      "family": "named",
+      "source_count": 34,
+      "support_files": 781,
+      "positive_axiom_outputs_each": 28,
+      "negative_affected_dependency_count": 2,
+      "unchanged_other_negative_dependencies": 26
+    },
+    {
+      "family": "bridge",
+      "source_count": 40,
+      "support_files": 781,
+      "positive_axiom_outputs_each": 96,
+      "negative_affected_dependency_count": 5,
+      "unchanged_other_negative_dependencies": 91
+    }
+  ],
+  "kernel_calls": [
+    {
+      "family": "fixed",
+      "case": "positive",
+      "returncode": 0,
+      "axiom_outputs": 6
+    },
+    {
+      "family": "fixed",
+      "case": "first_add_becomes_sub",
+      "returncode": 1,
+      "expected_rejection": true,
+      "affected_dependencies": [
+        "HiaSelectedCore.selected_program_correct",
+        "HiaSelectedProgramCertificate.actual_ssa_meets_fixed_specification"
+      ]
+    },
+    {
+      "family": "fixed",
+      "case": "return_first_argument",
+      "returncode": 1,
+      "expected_rejection": true,
+      "affected_dependencies": [
+        "HiaSelectedCore.selected_program_correct",
+        "HiaSelectedProgramCertificate.actual_ssa_meets_fixed_specification"
+      ]
+    },
+    {
+      "family": "named",
+      "case": "changed_source",
+      "returncode": 0,
+      "axiom_outputs": 28,
+      "elapsed_ns": "894069510"
+    },
+    {
+      "family": "named",
+      "case": "original",
+      "returncode": 0,
+      "axiom_outputs": 28,
+      "elapsed_ns": "912354109"
+    },
+    {
+      "family": "named",
+      "case": "intentional-target-mismatch",
+      "returncode": 1,
+      "expected_rejection": true,
+      "affected_dependencies": [
+        "HiaNamedSelectedBinding.bound_export_accepted",
+        "HiaNamedSelectedBinding.bound_export_refines"
+      ],
+      "elapsed_ns": "886581734"
+    },
+    {
+      "family": "bridge",
+      "case": "changed_source",
+      "returncode": 0,
+      "axiom_outputs": 96,
+      "elapsed_ns": "2272823286"
+    },
+    {
+      "family": "bridge",
+      "case": "original",
+      "returncode": 0,
+      "axiom_outputs": 96,
+      "elapsed_ns": "2264636174"
+    },
+    {
+      "family": "bridge",
+      "case": "intentional-target-mismatch",
+      "returncode": 1,
+      "expected_rejection": true,
+      "affected_dependencies": [
+        "HiaNamedSelectedBinding.bound_export_accepted",
+        "HiaNamedSelectedBinding.bound_export_refines",
+        "HiaSelectedProductionBridge.actual_compiled_from_certificate",
+        "HiaSelectedProductionBridge.actual_export_matches_certificate",
+        "HiaSelectedProductionBridge.actual_three_way_semantics"
+      ],
+      "elapsed_ns": "2258558766"
+    }
+  ],
+  "lean_executed_by_this_reader": false,
+  "existing_ci_owned_by_this_audit": false,
+  "raw_json_or_python_refinement_proved": false,
+  "isa_elf_abi_or_loaded_image_refinement_proved": false,
+  "whole_language_soundness_proved": false,
+  "qualification_transferred_to_27cf": false,
+  "retained_log_transport_bom_count": 3
+}
