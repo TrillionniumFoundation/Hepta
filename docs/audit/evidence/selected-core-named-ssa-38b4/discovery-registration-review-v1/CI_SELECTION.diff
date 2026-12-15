@@ -1,0 +1,12 @@
+--- a/.github/workflows/hia-core.yml
++++ b/.github/workflows/hia-core.yml
+@@ -159,7 +159,8 @@
+             tests.test_hia_discovery_bootstrap.DiscoveryDocumentPackTests \
+             tests.test_hia_discovery_bootstrap.WorkerBootstrapPublicationTests \
+             tests.test_hia_worker_capsule_author_profiles.CapsuleAuthorProfileTests \
+-            tests.test_hia_discovery_source_history.DiscoverySourceHistoryTests
++            tests.test_hia_discovery_source_history.DiscoverySourceHistoryTests \
++            tests.test_hia_build_profile_source_projection.BuildProfileSourceTests
+       - name: v9 fixed-width memory independent source controls
+         if: ${{ !cancelled() && steps.source_prerequisites.outcome == 'success' }}
+         run: |
