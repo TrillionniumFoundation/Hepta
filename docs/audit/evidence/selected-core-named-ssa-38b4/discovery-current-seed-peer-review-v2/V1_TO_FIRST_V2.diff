@@ -1,0 +1,119 @@
+--- frozen-v1
++++ observed-v2
+@@ -335,6 +335,10 @@
+         constants[name] = value
+     _check_capability_module_bindings(api_tree, allowed_api)
+ 
++    # Reject an unreviewed descriptor source before installation-profile I/O.
++    projected_profiles = (build_profiles_from_source(BASE, _check_capability_module_bindings)
++                          if include_profiles else None)
++
+     # Existing closed read-only installation admission, never the CLI policy.
+     from hepta.hia_agent_contract_profile import installed_contract_profile
+     profile = installed_contract_profile()
+@@ -348,8 +352,7 @@
+         '_default_build_backend': _CAPABILITY_DEFAULTS[profile],
+     }
+     if include_profiles:
+-        bindings['build_profiles'] = build_profiles_from_source(
+-            BASE, _check_capability_module_bindings)
++        bindings['build_profiles'] = projected_profiles
+     return bindings
+ 
+ 
+@@ -917,9 +920,35 @@
+     seed=bytearray(raw)
+     seed.extend(bytes((-len(seed))%8))
+     chunks=[]
+-    for at in range(0,len(seed),8):
+-        value=int.from_bytes(seed[at:at+8],'little')
+-        if value:chunks.append(f'    put(w, {TABLE_BASE+at}, {value})')
++    word_initializers = 0
++    batched_seed = word_memory and any(kind == 10 for kind, _, _ in table.nodes)
++    if batched_seed:
++        # The expanded current descriptors share one fixed four-word writer.
++        # Literal values stay data; the original compiler ceilings are kept.
++        # Explicit historical byte profiles retain their complete old source.
++        seed.extend(bytes((-len(seed)) % 32))
++        if TABLE_BASE + len(seed) > STACK_BASE:
++            raise ValueError('current metadata seed overlaps the original stack')
++        for at in range(0, len(seed), 32):
++            values = [int.from_bytes(seed[pos:pos + 8], 'little')
++                      for pos in range(at, at + 32, 8)]
++            if any(values):
++                chunks.append(f'    seed_words(w, {TABLE_BASE + at}, '
++                              + ', '.join(str(value) for value in values) + ')')
++                word_initializers += 4
++        source += '''
++def seed_words(w:mutbuf, at:u64, first:u64, second:u64, third:u64, fourth:u64) -> u64:
++    word_store(w, at, first)
++    word_store(w, at + 8, second)
++    word_store(w, at + 16, third)
++    word_store(w, at + 24, fourth)
++    return 0
++'''
++    else:
++        for at in range(0,len(seed),8):
++            value=int.from_bytes(seed[at:at+8],'little')
++            if value:chunks.append(f'    put(w, {TABLE_BASE+at}, {value})')
++        word_initializers = len(chunks)
+     pieces=[]
+     for k in range(0,len(chunks),128):
+         pieces.append(f'def seed_{k//128}(w:mutbuf) -> u64:\n'+'\n'.join(chunks[k:k+128])+'\n    return 0\n')
+@@ -927,7 +956,7 @@
+     source+=f'    fill_range(w, {TABLE_BASE}, {len(seed)}, 0)\n'
+     for k in range(len(pieces)):source+=f'    seed_{k}(w)\n'
+     source+='    return 0\n'+'\n'.join(pieces)
+-    metadata={'nodes':len(table.nodes),'seed_bytes':len(raw),'seed_word_initializers':len(chunks),
++    metadata={'nodes':len(table.nodes),'seed_bytes':len(raw),'seed_word_initializers':word_initializers,
+               'capabilities_root':cap,'catalog_root':cat,'table_sha256':hashlib.sha256(raw).hexdigest(),
+               'schema_count':len(profiles),'instruction_records':len(opcodes),
+               'final_json_documents_stored':0,'catalog_digests_stored':0,
+@@ -1256,6 +1285,7 @@
+ 
+ 
+ def standalone_capabilities_source():
++    before = identities(standalone=True)
+     from tools.generate_hia_agent_stdio import writes
+ 
+     capabilities = capabilities_from_source((BASE / 'hepta/cli.py').read_text())
+@@ -1285,13 +1315,18 @@
+         index = index + 1
+     return 0
+ '''
+-    return render_assembly(document(source, module='native_core_entry_capabilities')).encode()
+-
+-def identities(*, include_build_profiles=False):
++    raw = render_assembly(document(source, module='native_core_entry_capabilities')).encode()
++    if identities(standalone=True) != before:
++        raise ValueError('standalone capabilities authoring input changed')
++    return raw
++
++def identities(*, include_build_profiles=False, standalone=False):
+     rows=[]
+     names = DEPENDENCIES
+-    if include_build_profiles:
++    if include_build_profiles or standalone:
+         names += (*DATA_SOURCES, 'tools/hia_build_profiles_source.py')
++    if standalone:
++        names += ('tools/generate_hia_agent_stdio.py',)
+     for name in names:
+         data=(BASE/name).read_bytes()
+         rows.append({'path':name,'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest(),
+@@ -1299,12 +1334,10 @@
+     return rows
+ 
+ def generation(*, capabilities=None, schema_version=None):
+-    # Explicit historical metadata never reads the new producer descriptions.
+-    # Keep its original input closure and full report, as well as HIA bytes.
+-    include_profiles = capabilities is None and any(
+-        isinstance(node, ast.ImportFrom) and node.module == 'hia_core_api'
+-        and node.level == 1 and any(alias.name == 'build_profiles' for alias in node.names)
+-        for node in ast.parse((BASE / 'hepta/cli.py').read_text()).body)
++    # Default generation binds the complete current descriptor domain before
++    # any CLI source read. Explicit historical metadata never reads those
++    # producers and keeps its original input closure, report and HIA bytes.
++    include_profiles = capabilities is None
+     before=identities(include_build_profiles=include_profiles)
+     source,metadata=source_program(capabilities=capabilities,schema_version=schema_version)
+     data=document(source, word_memory=capabilities is None and schema_version is None)
