@@ -1,12 +1,12 @@
-name: Current1913 fixed authority and release-entry source controls
+name: Final common source original fifty-two controls
 on:
   push:
     branches:
-      - audit/hia-authority-entry-source-actions-38b4-v1
+      - audit/hia-final-common-source-actions-38b4-v1
 permissions:
   contents: read
 concurrency:
-  group: hia-authority-entry-source-actions-38b4-v1
+  group: hia-final-common-source-actions-38b4-v1
   cancel-in-progress: false
 jobs:
   complete-source-controls:
@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: TrillionniumFoundation/Hepta
-          ref: 5b9134b9c512d7c273149db8d0ecb88d017ce196
+          ref: UNBOUND_FINAL_PRODUCT_COMMIT
           path: product
           persist-credentials: false
           fetch-depth: 1
