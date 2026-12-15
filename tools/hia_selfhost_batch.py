@@ -65,7 +65,12 @@ def batch_cases(cases, maximum=12):
                         raise ValueError("fixture buffer indices must be unshared constant usize values")
                 names={"v0":"v0","v1":"v1","v2":"v2"}
                 for instruction in instructions:
-                    op=deepcopy(instruction)
+                    # The parser gives outputs only immutable name/type text.
+                    # Detach the containers we rename, retain a full copy of
+                    # arbitrary attributes, and build fresh arguments once.
+                    op=instruction.copy()
+                    op["out"]=[output.copy() for output in instruction["out"]]
+                    op["attrs"]=deepcopy(instruction["attrs"])
                     op["args"]=[names[v] for v in instruction["args"]]
                     for old,out in zip(instruction["out"],op["out"]):
                         fresh="v"+str(serial);serial+=1

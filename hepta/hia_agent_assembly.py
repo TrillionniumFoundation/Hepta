@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from hashlib import sha256
 import json
+import os
 import re
 
 from .hia_json_preflight import preflight_hia_json
@@ -123,7 +124,32 @@ def _attrs(value, line):
     try:
         preflight_hia_json(value, max_nodes=MAX_ATTRIBUTE_NODES,
                           max_depth=MAX_ATTRIBUTE_DEPTH)
-        attrs = decode_json(value)
+        from . import hia_native_helpers
+        if (not os.environ.get("HEPTA_HIA_JSON_PREFLIGHT_MANIFEST")
+                and not os.environ.get("HEPTA_HIA_JSON_DECODE_MANIFEST")
+                and hia_native_helpers._CORE_ARM64_BINDING is None
+                and len(value) <= MAX_LINE_BYTES
+                and len(value.encode("utf-8")) <= MAX_LINE_BYTES):
+            # This fresh, stricter scan already excludes duplicate keys and
+            # nonfinite numbers. The same stdlib decoder constructs the value;
+            # a second scan with the broader Agent budgets adds no admission.
+            # Any Core binding, including non-JSON profiles, keeps the original
+            # owner/check path. Probing it here would move its failures outside
+            # decode_json's original wrapping.
+            try:
+                attrs = json.loads(value)
+            except OverflowError as exc:
+                raise HIAEditRejected(
+                    "E_HIA_EDIT: JSON node/depth budget exceeded before decoding"
+                ) from exc
+            except ValueError as exc:
+                raise HIAEditRejected("E_HIA_EDIT: invalid JSON: " + str(exc)) from exc
+            except RecursionError as exc:
+                raise HIAEditRejected("E_HIA_EDIT: invalid JSON") from exc
+        else:
+            # Preserve all selected/broken native owners and their checks.
+            # Larger direct internal calls retain the original byte budget.
+            attrs = decode_json(value)
     except (ValueError, OverflowError, HIAEditRejected) as exc:
         raise HIAAssemblyRejected("attributes require bounded strict JSON", line=line) from exc
     if type(attrs) is not dict:

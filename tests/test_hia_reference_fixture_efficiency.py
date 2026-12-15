@@ -186,6 +186,94 @@ class ReferenceFixturePreservationTests(unittest.TestCase):
 
 
 class AssemblyConstructionBoundaryTests(unittest.TestCase):
+    def test_batch_copies_preserve_wrapper_bytes_and_detach_mutated_containers(self):
+        from tools.hia_selfhost_batch import batch_cases
+        source = '''hia-asm.v1 hepta.hia.program.v8 batch_copy
+fn f0(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
+block b0(v0:readbuf,v1:mutbuf,v2:mutbuf)
+  v3:usize = const() {"value":0}
+  v4:u8 = buffer.load(v0,v3)
+  v5:usize = const() {"value":0}
+  _ = buffer.store(v1,v5,v4)
+  v6:u32 = const() {"value":0}
+  ret(v6)
+end
+'''
+        # Captured with the original whole-instruction deepcopy. This also
+        # freezes rebased byte offsets, constant sharing and SSA numbering.
+        expected = '''hia-asm.v1 hepta.hia.program.v8 batch_copy
+fn f0(v0:readbuf,v1:mutbuf,v2:mutbuf) -> (u32) effects(read,write,trap) entry(b0)
+block b0(v0:readbuf,v1:mutbuf,v2:mutbuf)
+  v3:usize = const() {"value":0}
+  v4:u8 = buffer.load(v0,v3)
+  _ = buffer.store(v1,v3,v4)
+  v5:u32 = const() {"value":0}
+  v6:usize = const() {"value":1}
+  v7:u8 = buffer.load(v0,v6)
+  _ = buffer.store(v1,v6,v7)
+  v8:u32 = const() {"value":0}
+  ret(v8)
+end
+'''
+        parse, render = assembly._parse_assembly_document, assembly._render_assembly_document
+        for nested_attributes in (False, True):
+            with self.subTest(nested_attributes=nested_attributes):
+                actual_source = source
+                if nested_attributes:
+                    # Construction accepts syntax, not Core. A nested unknown
+                    # attribute must stay detached and still fail admission.
+                    actual_source = source.replace('buffer.load(v0,v3)',
+                        'buffer.load(v0,v3) {"metadata":{"values":[1]}}')
+                cases = [{"id": "copy-" + str(value), "program": "copy", "source": actual_source,
+                          "source_hex": bytes([value]).hex(), "initial_hex": "a5",
+                          "expected_hex": bytes([value]).hex(), "expected_values": [value]}
+                         for value in (1, 2)]
+                original_cases = deepcopy(cases)
+                parsed, before, rendered = [], [], []
+
+                def capture_parse(raw):
+                    document = parse(raw)
+                    parsed.append(document)
+                    before.append(deepcopy(document))
+                    return document
+
+                def capture_render(document):
+                    rendered.append(document)
+                    return render(document)
+
+                with patch.object(assembly, '_parse_assembly_document', side_effect=capture_parse), \
+                        patch.object(assembly, '_render_assembly_document', side_effect=capture_render), \
+                        patch.object(assembly, 'verify_program',
+                                     side_effect=AssertionError('fixture admitted Core')):
+                    result = batch_cases(cases)
+                self.assertEqual(cases, original_cases)
+                self.assertEqual(parsed, before)
+                self.assertEqual((len(parsed), len(rendered), len(result)), (1, 1, 1))
+                self.assertEqual((result[0]['source_hex'], result[0]['initial_hex'],
+                                  result[0]['expected_hex']), ('0102', 'a5a5', '0102'))
+                ops = rendered[0]['functions'][0]['blocks'][0]['ops']
+                loads = [op for op in ops if op['op'] == 'buffer.load']
+                # A second use of the same parsed fixture must not alias the
+                # first use's renamed argument list, output dict or attrs.
+                self.assertEqual(len(loads), 2)
+                for field in ('args', 'out', 'attrs'):
+                    self.assertIsNot(loads[0][field], loads[1][field])
+                self.assertIsNot(loads[0]['out'][0], loads[1]['out'][0])
+                loads[0]['args'].append('changed')
+                loads[0]['out'][0]['name'] = 'changed'
+                if nested_attributes:
+                    loads[0]['attrs']['metadata']['values'].append(2)
+                    self.assertEqual(loads[1]['attrs']['metadata']['values'], [1])
+                    with self.assertRaises(assembly.HIAAssemblyRejected) as caught:
+                        assembly.assemble_program(result[0]['source'])
+                    self.assertEqual((caught.exception.code, caught.exception.phase),
+                                     ('E_HIA_FORMAT', 'core_verification'))
+                else:
+                    self.assertEqual(result[0]['source'], expected)
+                    assembly.assemble_program(result[0]['source'])
+                self.assertEqual(parsed, before)
+                self.assertEqual(cases, original_cases)
+
     def test_batch_construction_cannot_admit_a_bad_helper(self):
         from tools.hia_selfhost_batch import batch_cases
         from tools import hia_selfhost_signed_cases as signed

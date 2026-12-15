@@ -281,7 +281,9 @@
     "ordinary CLI explicit assembly admission",
     "preserve explicitly declared selfhost export order",
     "delivery-only Agent lifecycle discovery correction",
-    "avoid redundant JSON decoding of fully checked unescaped object keys"
+    "avoid redundant JSON decoding of fully checked unescaped object keys",
+    "avoid a second wider JSON scan after each fresh strict assembly attribute preflight on the bounded reference path",
+    "copy fixture instruction containers once while retaining deep copies of arbitrary nested attributes"
   ],
   "observations": {
     "baseline_cold": {
@@ -1426,6 +1428,869 @@
       "report_sha256": "f95aab05b48333a23c871cd33cbaa3373a9622ae6e2f4214921fb80681587f13",
       "qualified": false,
       "note": "Same unchanged 180+3 budgets. Different non-paired execution conditions; stage-count change is not a controlled speedup estimate."
+    },
+    "official_ci_first_candidate": {
+      "archive_sha256": "bf18e53b4d1fda9448bcea2aebdd806e6c6f38d4b5cfbe0abc43f79e0ae141a6",
+      "artifact_id": 16839847337,
+      "attempt": 1,
+      "checked_out_merge_commit": "ae528d29f8ac808f8a19b479bac30c0352dd4ecf",
+      "cleanup_complete": true,
+      "cleanup_ms": 25.988505,
+      "head_and_merge_tree": "2e09feed66a00a5da0cbdd24323fbfff78afa61e",
+      "head_commit": "132648a7f44d5acc77a978b6ed29154b17c9b925",
+      "interpretation": "The last phase worker returned zero and produced its PASS report, but its archive/phase seal and final aggregate report did not finish before the original deadline. This remains a failed original qualification; exact post-worker instruction at termination is not observable.",
+      "job_id": 152234326012,
+      "last_phase": {
+        "checks_passed": 53,
+        "checks_total": 53,
+        "family": "explicit-traps",
+        "label": "modified",
+        "process_elapsed_s": 1.605898757,
+        "process_finish_s": 179.891624507,
+        "process_returncode": 0,
+        "report_status": "PASS",
+        "sealed_s": null,
+        "start_s": 178.285726792
+      },
+      "local_candidate": {
+        "outer_wall_s": 180.85240263,
+        "pending": [
+          {
+            "compiler_label": "original",
+            "family": "multi",
+            "state": "pending"
+          },
+          {
+            "compiler_label": "modified",
+            "family": "multi",
+            "state": "pending"
+          },
+          {
+            "compiler_label": "original",
+            "family": "keyword",
+            "state": "pending"
+          },
+          {
+            "compiler_label": "modified",
+            "family": "keyword",
+            "state": "pending"
+          },
+          {
+            "compiler_label": "original",
+            "family": "explicit-traps",
+            "state": "pending"
+          },
+          {
+            "compiler_label": "modified",
+            "family": "explicit-traps",
+            "state": "pending"
+          }
+        ],
+        "sealed_phases": 32
+      },
+      "nested_aggregate_report_exists": false,
+      "official_and_local_candidate_source_manifests_equal": true,
+      "original_job_rerun": false,
+      "outer_checks_passed": 6,
+      "outer_checks_total": 11,
+      "outer_status": "FAIL",
+      "outer_wall_s": 180.162916109,
+      "phase_check_results_true": 5068,
+      "phase_checks_total": 5068,
+      "phase_inventory": 38,
+      "phase_process_reports_pass": 38,
+      "phases": [
+        {
+          "checks_passed": 257,
+          "checks_total": 257,
+          "family": "names",
+          "label": "modified",
+          "process_elapsed_s": 20.186755451,
+          "process_finish_s": 70.074648102,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 73.03748992,
+          "start_s": 49.887893203
+        },
+        {
+          "checks_passed": 257,
+          "checks_total": 257,
+          "family": "names",
+          "label": "original",
+          "process_elapsed_s": 20.12823171,
+          "process_finish_s": 70.016171615,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 71.522163145,
+          "start_s": 49.887941157
+        },
+        {
+          "checks_passed": 348,
+          "checks_total": 348,
+          "family": "exports",
+          "label": "original",
+          "process_elapsed_s": 2.636684455,
+          "process_finish_s": 72.66888812,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 73.414413007,
+          "start_s": 70.032204297
+        },
+        {
+          "checks_passed": 348,
+          "checks_total": 348,
+          "family": "exports",
+          "label": "modified",
+          "process_elapsed_s": 2.676922856,
+          "process_finish_s": 72.831153767,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 73.747749328,
+          "start_s": 70.154231332
+        },
+        {
+          "checks_passed": 137,
+          "checks_total": 137,
+          "family": "chain",
+          "label": "original",
+          "process_elapsed_s": 14.720783412,
+          "process_finish_s": 87.39903656,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 89.148821748,
+          "start_s": 72.678253999
+        },
+        {
+          "checks_passed": 137,
+          "checks_total": 137,
+          "family": "chain",
+          "label": "modified",
+          "process_elapsed_s": 14.922218169,
+          "process_finish_s": 87.964433834,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 90.870037839,
+          "start_s": 73.042216126
+        },
+        {
+          "checks_passed": 326,
+          "checks_total": 326,
+          "family": "signed",
+          "label": "original",
+          "process_elapsed_s": 16.982110273,
+          "process_finish_s": 104.443272745,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 106.608081676,
+          "start_s": 87.461163494
+        },
+        {
+          "checks_passed": 326,
+          "checks_total": 326,
+          "family": "signed",
+          "label": "modified",
+          "process_elapsed_s": 17.600096851,
+          "process_finish_s": 105.647903172,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 108.447821291,
+          "start_s": 88.047806751
+        },
+        {
+          "checks_passed": 368,
+          "checks_total": 368,
+          "family": "scalar-casts",
+          "label": "original",
+          "process_elapsed_s": 15.200722391,
+          "process_finish_s": 119.662549338,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 121.610249355,
+          "start_s": 104.461827999
+        },
+        {
+          "checks_passed": 368,
+          "checks_total": 368,
+          "family": "scalar-casts",
+          "label": "modified",
+          "process_elapsed_s": 14.870847291,
+          "process_finish_s": 120.533690273,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 123.724809247,
+          "start_s": 105.662843463
+        },
+        {
+          "checks_passed": 72,
+          "checks_total": 72,
+          "family": "cli",
+          "label": "original",
+          "process_elapsed_s": 21.013605227,
+          "process_finish_s": 140.690143188,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 141.342186847,
+          "start_s": 119.676539133
+        },
+        {
+          "checks_passed": 68,
+          "checks_total": 68,
+          "family": "cli",
+          "label": "modified",
+          "process_elapsed_s": 17.119394135,
+          "process_finish_s": 137.673873124,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 138.209246987,
+          "start_s": 120.55448
+        },
+        {
+          "checks_passed": 77,
+          "checks_total": 77,
+          "family": "owned",
+          "label": "original",
+          "process_elapsed_s": 7.419162357,
+          "process_finish_s": 145.103438072,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 145.899708833,
+          "start_s": 137.684276997
+        },
+        {
+          "checks_passed": 77,
+          "checks_total": 77,
+          "family": "owned",
+          "label": "modified",
+          "process_elapsed_s": 7.288553199,
+          "process_finish_s": 147.988846288,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 148.859241885,
+          "start_s": 140.700294171
+        },
+        {
+          "checks_passed": 13,
+          "checks_total": 13,
+          "family": "capacity",
+          "label": "original",
+          "process_elapsed_s": 8.570065893,
+          "process_finish_s": 153.686660051,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 153.805124784,
+          "start_s": 145.11659525
+        },
+        {
+          "checks_passed": 13,
+          "checks_total": 13,
+          "family": "capacity",
+          "label": "modified",
+          "process_elapsed_s": 8.31557465,
+          "process_finish_s": 156.318347604,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 156.438227258,
+          "start_s": 148.002773926
+        },
+        {
+          "checks_passed": 26,
+          "checks_total": 26,
+          "family": "cfg",
+          "label": "original",
+          "process_elapsed_s": 1.745345496,
+          "process_finish_s": 155.440175078,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 155.581295997,
+          "start_s": 153.694830674
+        },
+        {
+          "checks_passed": 26,
+          "checks_total": 26,
+          "family": "cfg",
+          "label": "modified",
+          "process_elapsed_s": 2.166708464,
+          "process_finish_s": 157.628206122,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 157.799979726,
+          "start_s": 155.46149875
+        },
+        {
+          "checks_passed": 11,
+          "checks_total": 11,
+          "family": "elf",
+          "label": "original",
+          "process_elapsed_s": 3.268324583,
+          "process_finish_s": 159.596268753,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 159.704751735,
+          "start_s": 156.327945182
+        },
+        {
+          "checks_passed": 11,
+          "checks_total": 11,
+          "family": "elf",
+          "label": "modified",
+          "process_elapsed_s": 3.243771271,
+          "process_finish_s": 160.879485058,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 161.00463315,
+          "start_s": 157.635714809
+        },
+        {
+          "checks_passed": 97,
+          "checks_total": 97,
+          "family": "bulk",
+          "label": "original",
+          "process_elapsed_s": 1.540053356,
+          "process_finish_s": 161.146346114,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 161.83441847,
+          "start_s": 159.60629389
+        },
+        {
+          "checks_passed": 97,
+          "checks_total": 97,
+          "family": "bulk",
+          "label": "modified",
+          "process_elapsed_s": 1.609296345,
+          "process_finish_s": 162.498749443,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 163.378975055,
+          "start_s": 160.889453459
+        },
+        {
+          "checks_passed": 71,
+          "checks_total": 71,
+          "family": "loan",
+          "label": "original",
+          "process_elapsed_s": 1.286561573,
+          "process_finish_s": 162.44184897,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 162.751673785,
+          "start_s": 161.155288529
+        },
+        {
+          "checks_passed": 71,
+          "checks_total": 71,
+          "family": "loan",
+          "label": "modified",
+          "process_elapsed_s": 1.26583389,
+          "process_finish_s": 163.721229155,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 164.03961612,
+          "start_s": 162.455396327
+        },
+        {
+          "checks_passed": 16,
+          "checks_total": 16,
+          "family": "resource",
+          "label": "original",
+          "process_elapsed_s": 0.721692745,
+          "process_finish_s": 163.228695966,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 163.531694019,
+          "start_s": 162.507003642
+        },
+        {
+          "checks_passed": 16,
+          "checks_total": 16,
+          "family": "resource",
+          "label": "modified",
+          "process_elapsed_s": 0.680921983,
+          "process_finish_s": 163.914754434,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 164.157164085,
+          "start_s": 163.233832892
+        },
+        {
+          "checks_passed": 17,
+          "checks_total": 17,
+          "family": "tail",
+          "label": "original",
+          "process_elapsed_s": 0.672036013,
+          "process_finish_s": 164.400530588,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 164.507120078,
+          "start_s": 163.728495366
+        },
+        {
+          "checks_passed": 17,
+          "checks_total": 17,
+          "family": "tail",
+          "label": "modified",
+          "process_elapsed_s": 0.651543074,
+          "process_finish_s": 164.572147597,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 164.702717651,
+          "start_s": 163.920605565
+        },
+        {
+          "checks_passed": 152,
+          "checks_total": 152,
+          "family": "select",
+          "label": "original",
+          "process_elapsed_s": 1.204718491,
+          "process_finish_s": 165.615325112,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 166.187782335,
+          "start_s": 164.410607602
+        },
+        {
+          "checks_passed": 152,
+          "checks_total": 152,
+          "family": "select",
+          "label": "modified",
+          "process_elapsed_s": 1.123516223,
+          "process_finish_s": 165.708846875,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 166.704880224,
+          "start_s": 164.585331373
+        },
+        {
+          "checks_passed": 116,
+          "checks_total": 116,
+          "family": "effects",
+          "label": "original",
+          "process_elapsed_s": 2.14486809,
+          "process_finish_s": 167.769926183,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 168.979654929,
+          "start_s": 165.625058504
+        },
+        {
+          "checks_passed": 116,
+          "checks_total": 116,
+          "family": "effects",
+          "label": "modified",
+          "process_elapsed_s": 1.982654333,
+          "process_finish_s": 167.700634229,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 168.388094856,
+          "start_s": 165.717980848
+        },
+        {
+          "checks_passed": 335,
+          "checks_total": 335,
+          "family": "multi",
+          "label": "original",
+          "process_elapsed_s": 8.153589423,
+          "process_finish_s": 175.86512133,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 177.098190713,
+          "start_s": 167.711532919
+        },
+        {
+          "checks_passed": 335,
+          "checks_total": 335,
+          "family": "multi",
+          "label": "modified",
+          "process_elapsed_s": 8.153884317,
+          "process_finish_s": 175.932394767,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 178.270174384,
+          "start_s": 167.778510941
+        },
+        {
+          "checks_passed": 44,
+          "checks_total": 44,
+          "family": "keyword",
+          "label": "original",
+          "process_elapsed_s": 1.848077086,
+          "process_finish_s": 177.725112957,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 178.395268787,
+          "start_s": 175.877036171
+        },
+        {
+          "checks_passed": 44,
+          "checks_total": 44,
+          "family": "keyword",
+          "label": "modified",
+          "process_elapsed_s": 2.004334212,
+          "process_finish_s": 178.004560287,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 178.521565038,
+          "start_s": 176.000226627
+        },
+        {
+          "checks_passed": 53,
+          "checks_total": 53,
+          "family": "explicit-traps",
+          "label": "original",
+          "process_elapsed_s": 1.628913037,
+          "process_finish_s": 179.361160733,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": 179.6330417,
+          "start_s": 177.732248788
+        },
+        {
+          "checks_passed": 53,
+          "checks_total": 53,
+          "family": "explicit-traps",
+          "label": "modified",
+          "process_elapsed_s": 1.605898757,
+          "process_finish_s": 179.891624507,
+          "process_returncode": 0,
+          "report_status": "PASS",
+          "sealed_s": null,
+          "start_s": 178.285726792
+        }
+      ],
+      "production_source_modified": false,
+      "qualification_budget_changed": false,
+      "reference_pretty_bytes": 31337783,
+      "reference_same_data_compact_bytes": 27887455,
+      "references": [
+        {
+          "family": "signed",
+          "reference_sha256": "9173097ab604e5fb04fda2a14ea037d5d9e040aaa2b61b792c159a3bd2be3a74",
+          "wall_s": 11.769379935
+        },
+        {
+          "family": "scalar-casts",
+          "reference_sha256": "46247c837dbf4925d0d0e5d3bda234079ee19766f82c1f5b25b4f8e7073d4a72",
+          "wall_s": 10.332499698
+        },
+        {
+          "family": "keyword",
+          "reference_sha256": "b14f2edcdfb09cbe5907fa089d84de7ff7540a2d4a007d4cc31248d9ab3f62ab",
+          "wall_s": 9.93490366
+        },
+        {
+          "family": "names",
+          "reference_sha256": "f978d405c375b435c9acdb98b0761996e64dd8736eea86dbf83de8fee0fb99b9",
+          "wall_s": 8.802125785
+        },
+        {
+          "family": "exports",
+          "reference_sha256": "82e5be12485bf363ef2394a5e38a026973a35479f1eafe4eb790ebecf41c5922",
+          "wall_s": 7.360288073
+        },
+        {
+          "family": "capacity",
+          "reference_sha256": "92270ffe171bacf24e466c534ca60717837b99fa05293d1ca55f331407aaaa35",
+          "wall_s": 6.244019272
+        },
+        {
+          "family": "multi",
+          "reference_sha256": "6a0405e62d04aa9e50b334b83fabdce38f0e1dabe7249c804647fb2ca2dc3e2a",
+          "wall_s": 3.684255655
+        },
+        {
+          "family": "effects",
+          "reference_sha256": "03bf8cb4c46956c1944b5ed3217e61321f3e0467ef810e10850fb8c6b334680f",
+          "wall_s": 1.365198985
+        },
+        {
+          "family": "cli",
+          "reference_sha256": "63fe04f7f12bdb2db648ff3b10630d504d6462da4b0dbb65cda358bfa5ef076f",
+          "wall_s": 1.263712515
+        },
+        {
+          "family": "cfg",
+          "reference_sha256": "cea4edade7b3b7990cf2fbc49a01d12206d137cc1529164bac56a63fbb18f821",
+          "wall_s": 0.892631763
+        },
+        {
+          "family": "bulk",
+          "reference_sha256": "4bf62081f9a8db0746cb6cf7b80feac5bf362f493ccfc152672aeacb481f4104",
+          "wall_s": 0.825658145
+        },
+        {
+          "family": "loan",
+          "reference_sha256": "8aff8f60774fb5b3cf49c7d240769ad8d771eed97be9d71514f3cc1c50d34797",
+          "wall_s": 0.548617431
+        },
+        {
+          "family": "core",
+          "reference_sha256": "202ba69d1cd4a815aeab2f7c9891024f96e63d6784a8bd8d557be625885a5cc7",
+          "wall_s": 0.318689064
+        },
+        {
+          "family": "select",
+          "reference_sha256": "af9e38f602624dce85d9bd070dca2e48a3754c21fc5249ae7ab29b430bf80d0d",
+          "wall_s": 0.286752016
+        },
+        {
+          "family": "tail",
+          "reference_sha256": "ec8cb4c611ad05193d8df737b74bad3a4218ecd714ff0649405de169fa260a3a",
+          "wall_s": 0.260723978
+        },
+        {
+          "family": "resource",
+          "reference_sha256": "8dc1fe12c5ef9c62b760ae62721aad337e6963010a93e508927ddfbb3c6eed6e",
+          "wall_s": 0.239583023
+        },
+        {
+          "family": "explicit-traps",
+          "reference_sha256": "446f9984d906e70153ce8a0211812a4c87bc408af837eb274d6e9dc0d4386808",
+          "wall_s": 0.221648583
+        }
+      ],
+      "repository": "TrillionniumFoundation/Hepta",
+      "run_id": 49454013596,
+      "schema": "hepta.audit.official-cold-timeout-diagnosis.v1",
+      "sealed_phases": 37,
+      "source_manifest_entries": 1139,
+      "time_from_last_worker_completion_to_cleanup_ms": 43.932654,
+      "run_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49454013596",
+      "job_url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49454013596/job/152234326012",
+      "push_run_id": 49453932164,
+      "push_cold_step_observed": "success; complete native workflow was still in progress at this observation"
+    },
+    "official_main_baseline_ci": {
+      "source_commit": "167e21a84ee86a46d62b0c9ec600eb25cfb42e14",
+      "core_run": {
+        "id": 49284797537,
+        "conclusion": "success",
+        "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49284797537"
+      },
+      "formal_run": {
+        "id": 49284797471,
+        "conclusion": "success",
+        "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49284797471"
+      },
+      "scope": "Prior completed original main runs; not the new candidate or Runtime pair qualification."
+    },
+    "official_first_candidate_formal": {
+      "source_commit": "132648a7f44d5acc77a978b6ed29154b17c9b925",
+      "run_id": 49453932211,
+      "job_id": 152234046978,
+      "conclusion": "success",
+      "kernel_checked_abstract_models": true,
+      "theorem_count": 114,
+      "scope": "Seven retained abstract models, original mutation gates, exact final-byte checks, independent ARM64 object checks and loaded-byte binding. Does not prove the full production checker or whole-language semantics.",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49453932211"
+    },
+    "official_first_candidate_source": {
+      "source_commit": "132648a7f44d5acc77a978b6ed29154b17c9b925",
+      "run_id": 49453932164,
+      "job_id": 152234048082,
+      "conclusion": "success",
+      "completed_steps": 27,
+      "main_unittest_group_tests": 662,
+      "main_unittest_group_seconds": 490.812,
+      "scope": "Original push source job only; native workflow remained in progress.",
+      "url": "https://github.com/TrillionniumFoundation/Hepta/actions/runs/49453932164/job/152234048082"
+    },
+    "followup_integrated_regression": {
+      "returncode": 0,
+      "wall_seconds": 112.56525549199978,
+      "source_unchanged": true,
+      "source_members": 1139,
+      "contract_sha256": "3bc872d98bd27afa1dc760b2267a6bebb8066fa81116bc0c5264080d8f62e8a0",
+      "fixture_scope": "EXPLICIT_DEVELOPMENT_ONLY_FROM_FAILED_BASELINE_COLD",
+      "tests_run": 99,
+      "tests_expected": 99,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "unittest_seconds": 111.841,
+      "scope": "Final frozen follow-up source; includes original 72-test integration scope plus seven attribute equivalence/owner tests and 20 fixture/signed-reference tests. Explicit development compiler only; not strict cold admission."
+    },
+    "followup_source_contract": {
+      "status": "PASS",
+      "source_members": 1138,
+      "contract_sha256": "3bc872d98bd27afa1dc760b2267a6bebb8066fa81116bc0c5264080d8f62e8a0",
+      "core_only_source_gate": "PASS"
+    },
+    "followup_cold": {
+      "status": "FAIL",
+      "returncode": -9,
+      "wall_seconds": 181.939184898,
+      "checks": {
+        "export_manifest_matches_qualification": false,
+        "isolated_python_without_site": false,
+        "nested_full_qualification_pass": false,
+        "nested_process_exit_zero": false,
+        "no_ancestor_git_identity": false,
+        "no_bytecode_cache_created": true,
+        "no_inherited_home_or_python_cache": true,
+        "no_inherited_seed_or_successor_images": true,
+        "origin_hashes_preserved": true,
+        "owned_process_tree_cleanup_confirmed": true,
+        "source_export_hashes_preserved": true
+      },
+      "source_manifest_entries": 1139,
+      "source_manifest_sha256": "18114b720b7524b094463087255e72a72bce39776e0a553e5f74e1c5b696ba29",
+      "contract_sha256": "3bc872d98bd27afa1dc760b2267a6bebb8066fa81116bc0c5264080d8f62e8a0",
+      "qualification_wall_limit_seconds": 180,
+      "cleanup_wall_limit_seconds": 3,
+      "owner_status": "QUALIFICATION_TIMEOUT",
+      "cleanup_complete": true,
+      "cleanup_seconds": 0.279161978,
+      "sealed_phases": 9,
+      "total_phases": 38,
+      "pending_phases": [
+        {
+          "family": "scalar-casts",
+          "compiler_label": "modified",
+          "state": "pending"
+        },
+        {
+          "family": "cli",
+          "compiler_label": "original",
+          "state": "pending"
+        },
+        {
+          "family": "cli",
+          "compiler_label": "modified",
+          "state": "pending"
+        },
+        {
+          "family": "owned",
+          "compiler_label": "original",
+          "state": "pending"
+        },
+        {
+          "family": "owned",
+          "compiler_label": "modified",
+          "state": "pending"
+        },
+        {
+          "family": "capacity",
+          "compiler_label": "original",
+          "state": "pending"
+        },
+        {
+          "family": "capacity",
+          "compiler_label": "modified",
+          "state": "pending"
+        },
+        {
+          "family": "cfg",
+          "compiler_label": "original",
+          "state": "pending"
+        },
+        {
+          "family": "cfg",
+          "compiler_label": "modified",
+          "state": "pending"
+        },
+        {
+          "family": "elf",
+          "compiler_label": "original",
+          "state": "pending"
+        },
+        {
+          "family": "elf",
+          "compiler_label": "modified",
+          "state": "pending"
+        },
+        {
+          "family": "bulk",
+          "compiler_label": "original",
+          "state": "pending"
+        },
+        {
+          "family": "bulk",
+          "compiler_label": "modified",
+          "state": "pending"
+        },
+        {
+          "family": "loan",
+          "compiler_label": "original",
+          "state": "pending"
+        },
+        {
+          "family": "loan",
+          "compiler_label": "modified",
+          "state": "pending"
+        },
+        {
+          "family": "resource",
+          "compiler_label": "original",
+          "state": "pending"
+        },
+        {
+          "family": "resource",
+          "compiler_label": "modified",
+          "state": "pending"
+        },
+        {
+          "family": "tail",
+          "compiler_label": "original",
+          "state": "pending"
+        },
+        {
+          "family": "tail",
+          "compiler_label": "modified",
+          "state": "pending"
+        },
+        {
+          "family": "select",
+          "compiler_label": "original",
+          "state": "pending"
+        },
+        {
+          "family": "select",
+          "compiler_label": "modified",
+          "state": "pending"
+        },
+        {
+          "family": "effects",
+          "compiler_label": "original",
+          "state": "pending"
+        },
+        {
+          "family": "effects",
+          "compiler_label": "modified",
+          "state": "pending"
+        },
+        {
+          "family": "multi",
+          "compiler_label": "original",
+          "state": "pending"
+        },
+        {
+          "family": "multi",
+          "compiler_label": "modified",
+          "state": "pending"
+        },
+        {
+          "family": "keyword",
+          "compiler_label": "original",
+          "state": "pending"
+        },
+        {
+          "family": "keyword",
+          "compiler_label": "modified",
+          "state": "pending"
+        },
+        {
+          "family": "explicit-traps",
+          "compiler_label": "original",
+          "state": "pending"
+        },
+        {
+          "family": "explicit-traps",
+          "compiler_label": "modified",
+          "state": "pending"
+        }
+      ],
+      "interpretation": "This original follow-up remains FAIL. The number of sealed phases is not a controlled performance comparison. Original source/export hashes and cleanup passed; no complete nested qualification report was admitted.",
+      "concurrent_local_activity": "Older baseline cold evidence was moved unchanged from workspace to /tmp to preserve it while relieving observed workspace capacity pressure. This was not a paired timing experiment."
     }
   },
   "open_acceptance": [
@@ -1442,5 +2307,25 @@
     "blocking_finding": "selfhost builder and Agent receipt checker disagreed on explicit exports ordering",
     "resolution": "receipt checker aligned; real Agent emit and retained encoding regression added",
     "final_regression_pending": false
+  },
+  "initial_publication": {
+    "commit": "132648a7f44d5acc77a978b6ed29154b17c9b925",
+    "tree": "2e09feed66a00a5da0cbdd24323fbfff78afa61e",
+    "pull_request": 1310,
+    "url": "https://github.com/TrillionniumFoundation/Hepta/pull/1310",
+    "draft": true,
+    "merged": false
+  },
+  "followup_independent_review": {
+    "status": "PASS",
+    "production_semantics_or_owner_blockers_found": false,
+    "scope": "Read-only review of two optimization patches, error/cause preservation, native owner routing and mutable container isolation. No qualification claim.",
+    "files": {
+      "hepta/hia_agent_assembly.py": "c23837381f799f55e6e228c0b56071e19ed34976169dc659acc9b7c162832899",
+      "tests/test_hia_agent_assembly.py": "007b0866d81e7d9df1e2fe5247e0a10615887f235ab18a7563ddb859ece186a1",
+      "tools/hia_selfhost_batch.py": "fc01acd708ce1cdbdf1a4798cab6af5e4d6338f32a8b1efecbe232f4c5104aed",
+      "tests/test_hia_reference_fixture_efficiency.py": "90e49c572f1ac3cc230d1e7d737eb57968dd25bf31cccdf555e56dd3cbceac89"
+    },
+    "maintenance_condition": "Selective fixture copying relies on the parser output having only immutable name/type values in output dictionaries. New mutable fields require a renewed review."
   }
 }

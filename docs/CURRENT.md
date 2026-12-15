@@ -9,6 +9,17 @@ base is Hepta `167e21a84ee86a46d62b0c9ec600eb25cfb42e14` paired for inspection w
 Runtime `70ff5927b1605cef632ea5c15c2bd6847a2d4886`; this is not a claim that this
 pair has completed a new joint release qualification.
 
+The first review candidate is `132648a7f44d5acc77a978b6ed29154b17c9b925`,
+published in [draft PR #1310](https://github.com/TrillionniumFoundation/Hepta/pull/1310).
+Its original push source job and formal job passed, including kernel replay of
+114 retained abstract-model theorems. The push cold step passed, while the
+original PR cold attempt timed out after all 38 phase processes returned zero:
+37 phase archives were sealed and the final aggregate was absent. The last
+worker finished only 43.93 ms before cleanup began. That PR attempt remains a
+failure; successful phase reports do not substitute for completed qualification.
+The prior main Core and formal runs also passed. Full source-specific results,
+the original failure artifact identity and follow-up changes are in the review.
+
 The inspected main tree has 3,339 tracked files and 202 `.hepta` files. Actual
 classic selfhost source uses **125 functions / 1,475 blocks / 8,190 operations**
 under the unchanged 128 / 1,536 / 8,192 limits: only **two operations remain**.

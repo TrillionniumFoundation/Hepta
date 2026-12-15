@@ -143,6 +143,26 @@ proof contract 明示依赖 Python checker、decoder、ISA/loader 模型、Z3、
 
 本轮尝试读取已配置 runtime 的 effective config、host list 和 HIA manifest，均返回 MCP internal error；因此没有取得当前部署身份，也未做生产激活。仓库实现证据与在线部署状态保持分开。
 
+### 首次推送后的官方 CI 观察
+
+首次修复已推送为 `132648a7f44d5acc77a978b6ed29154b17c9b925`，对应 [draft PR #1310](https://github.com/TrillionniumFoundation/Hepta/pull/1310)。原主线 `167e21a` 的 [Core run 49284797537](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49284797537) 与 [formal run 49284797471](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49284797471) 已完整成功，不能把本机一次超时写成主线没有任何成功资格记录。
+
+首个候选的 push source job 已全部成功，其中主要 source/reference 单元测试组为 662 项；[formal run 49453932211](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49453932211) 也已成功，实际执行了 114 条抽象模型定理的 Lean kernel replay、原有 mutation gates、限定最终字节／ARM 对象验证及 loaded-byte binding。它不扩大这些模型、验证器和测试的原有证明范围。
+
+同一首个候选 tree `2e09feed66a00a5da0cbdd24323fbfff78afa61e` 的 [push run 49453932164](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49453932164) 冷启动步骤通过；[PR 原 run 49454013596](https://github.com/TrillionniumFoundation/Hepta/actions/runs/49454013596) 的冷启动则在 **180.163 秒**失败。PR 实际 merge checkout 与 head 的 tree 相同，其 1,139 项源码／契约哈希也与本机 candidate 完全一致。官方 CPython 是 **3.14.10**，因此这次不是本机 patch-version 未在资格名单的问题。
+
+原 artifact 进一步显示：**38 个 phase 子进程均返回 0，38 份 phase 报告均 PASS，报告内 5,068/5,068 项检查为真；但只完成 37/38 个 phase 的证据封存，最终 aggregate 不存在。**最后的 `explicit-traps-modified` 在相对 qualification 开始 179.8916 秒退出，距离 owner 开始清理仅约 **43.93 毫秒**；其 600 个原始文件仍在，尚无封存完成标记。相邻同类阶段退出后的封存耗时约 271.9 毫秒。证据可定位到最后 phase 执行后、封存／汇总完成前这一段，不能声称已知终止瞬间的具体指令。
+
+因此该 PR 原运行仍是 FAIL。phase 检查计数不替代完整资格，push 的成功步骤也不抹去 PR 失败。原始 ZIP SHA256 为 `bf18e53b4d1fda9448bcea2aebdd806e6c6f38d4b5cfbe0abc43f79e0ae141a6`；完整诊断和阶段时序保存在结构化记录中。后续优化应减少实际重复工作并建立时间余量，保留原门限、用例、worker 数、source binding 和证据封存要求。
+
+### 后续修复与统一源码复测
+
+后续又完成两处有界优化：assembly attributes 每次仍先做原 2,048 nodes／16 depth 严格预检，仅在两个 native selector 均未选择、没有 Core binding、UTF-8 输入不超过 16 KiB 时省略第二次较宽预算的重复扫描；所有 native owner、较大输入及原有错误 cause 链保留原路径。reference fixture 复制独立的指令／输出容器，一次生成重命名参数，任意嵌套属性仍完整深复制。独立复核未发现语义、错误顺序、owner 路由或新增可变别名阻塞项。后者依赖当前 parser 的封闭输出形状，今后增加可变字段需重新审查。
+
+统一冻结源码下 **99/99 项回归通过，0 skip**，unittest 耗时 111.841 秒，外层 wall 112.565 秒；1,139 项源码／契约哈希前后完全一致。它包括初始整合范围、七项属性等价／owner 测试，以及完整 fixture 与 signed/scalar-casts 参考检查。两份完整 reference payload 仍匹配原既定 SHA。契约 SHA256 为 `3bc872d98bd27afa1dc760b2267a6bebb8066fa81116bc0c5264080d8f62e8a0`。这里使用明确 development compiler fixture，不能代替严格 cold admission。
+
+随后新的本机原预算 cold **仍为 FAIL**：outer elapsed **181.939 秒**，owner 为 `QUALIFICATION_TIMEOUT`，仅封存 **9/38** 个阶段；源码／导出未改变，清理完整，耗时约 279.2 毫秒。该轮期间观察到 workspace 磁盘余量下降，并把旧轮证据原样移到临时空间以释放容量；没有形成受控配对实验。阶段数变化既不能证明提速，也不足以单独判定代码性能回退或断言是宿主争用。资格超时仍然开放，后续需看固定源码在官方受支持环境中的完整结果。
+
 ## 10. 下一步与语法升级
 
 | 优先级 | 工作 | 完成条件 |
