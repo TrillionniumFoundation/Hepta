@@ -1,0 +1,33 @@
+--- a/docs/HIA_CORE_WORKSPACE_PIPELINE.md
++++ b/docs/HIA_CORE_WORKSPACE_PIPELINE.md
+@@ -10,7 +10,7 @@
+ workspace JSON path and its original public names, privacy, cycle and capture
+ avoidance policy. Default selections remain unchanged; there is no host fallback.
+ 
+-The compiler pipeline accepts **primitive v6–v8**. All modules in one workspace
++The compiler pipeline accepts **primitive v6–v9**. All modules in one workspace
+ must declare the same version. Older schemas and nominal types are refused,
+ never silently upgraded or erased. The compiler retains each version's feature
+ rules and its existing capacity limits.
+--- a/tools/hia_selfhost_contract.py
++++ b/tools/hia_selfhost_contract.py
+@@ -7012,7 +7012,7 @@
+             "source": "examples/hia_bootstrap/core_workspace_pipeline_packer.hepta",
+             "selection": "explicit standalone hia-workspace-compile or pipeline-manifest; defaults unchanged; no fallback",
+             "stages": ["current native workspace JSON policy/materialization", "mandatory full primitive native Core admission", "native Core frontend", "mandatory native semantic compiler"],
+-            "Core_profile": "primitive v6-v8 with one explicit version for all modules; older schemas and nominal types refused",
++            "Core_profile": "primitive v6-v9 with one explicit version for all modules; older schemas and nominal types refused",
+             "wire_and_linked_JSON_bytes": 8388608,
+             "assembly_and_object_bytes": 1048576,
+             "trusted_application_bundle_bytes": 4198400,
+--- a/docs/HIA_NATIVE_SELFHOST_METADATA.json
++++ b/docs/HIA_NATIVE_SELFHOST_METADATA.json
+@@ -921,7 +921,7 @@
+     "whole_native_workspace_qualified": false
+   },
+   "core_workspace_pipeline_application": {
+-    "Core_profile": "primitive v6-v8 with one explicit version for all modules; older schemas and nominal types refused",
++    "Core_profile": "primitive v6-v9 with one explicit version for all modules; older schemas and nominal types refused",
+     "assembly_and_object_bytes": 1048576,
+     "atomic_stdout_publication": false,
+     "existing_compiler_and_qualification_child_caps_changed": false,

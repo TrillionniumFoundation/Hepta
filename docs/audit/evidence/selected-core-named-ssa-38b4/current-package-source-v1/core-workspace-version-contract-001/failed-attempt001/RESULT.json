@@ -1,0 +1,16 @@
+{
+  "schema": "hepta.source-data-check-attempt.v1",
+  "attempt": 1,
+  "scope": "Independent stdlib source/data observer only; no project execution",
+  "checker": {
+    "bytes": 7937,
+    "git_blob": "6b9d1375451d27f9ba61c549772644a302bb7ce3",
+    "sha256": "5e40dde39aad681f4f6f1138f7c895e538acb6188ab0b677945dd240defb09c1"
+  },
+  "exit_code": 1,
+  "exec_chunk_id": "c8c743",
+  "wall_time_seconds": 0.010394511,
+  "output": "Traceback (most recent call last):\n  File \"/workspace/scratch/38b49c2e4241/platform-38b4/core-workspace-version-contract-001/check_candidate_sources.py\", line 42, in <module>\n    assert source_map[\"errors\"] == []\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+  "diagnosis": "Observer assumed empty errors was a list. The fixed original AFTER_GENERATE snapshot uses the empty object {}. Candidate source files were not changed; original product result remains unchanged.",
+  "correction": "Require errors == {} for the exact fixed original map; no relaxation to nonempty errors."
+}
