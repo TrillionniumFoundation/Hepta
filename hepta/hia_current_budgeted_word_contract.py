@@ -10,7 +10,7 @@ import json
 from .hia_admitted_core_projection import CURRENT_PROFILE, CURRENT_SOURCE, check_projection
 
 PROFILE = "hia.current-budgeted-word-slots.v1-linux-x86_64"
-INPUT_SCHEMA = "hepta.hia.budget-word-json.v1"
+INPUT_SCHEMA = "hepta.hia.bw-json.v1"
 REQUEST_SCHEMA = "hepta.hia.current-budgeted-word-requests.v1"
 MAGIC = int.from_bytes(b"HIACBW01", "little")
 LINK_MAGIC = int.from_bytes(b"HIACBL01", "little")
