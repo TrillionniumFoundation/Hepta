@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | R2 语言、自举、工具和验证器 | [Hepta 08ea279](https://github.com/TrillionniumFoundation/Hepta/tree/08ea279d79cdb5231cc3c2cc7798abe6fb8d590c) | [自举步骤](HIA_R2_V9_BRIDGE.md)、[本地发行和恢复](HIA_PAIRED_TRIAL.md) |
 | 独立的 12 工具入口和 Worker | [hepta-runtime 1a5782c](https://github.com/TrillionniumFoundation/hepta-runtime/tree/1a5782c4cef7e74a24a10e4f252df3875a761c7c) | [安装与工具契约](https://github.com/TrillionniumFoundation/hepta-runtime/tree/1a5782c4cef7e74a24a10e4f252df3875a761c7c/hia/authoring/r2_agent) |
-| 原生发行包与 Wheel | [Hepta 60a09b4](https://github.com/TrillionniumFoundation/Hepta/tree/60a09b4185076eb9fcb7114e0eae755118596e6b) | 分卷总数上限 4，总成员上限 400，单卷上限 384 个成员和 256 MiB |
+| 原生发行包与 Wheel | [Hepta 5a5f880](https://github.com/TrillionniumFoundation/Hepta/tree/5a5f8808151c616eaa4245567b6f6c9d20e7e955) | 分卷总数上限 4，总成员上限 400，单卷上限 384 个成员和 256 MiB |
 
 ## 语言和自举
 
@@ -79,12 +79,18 @@ x86-64 ELF 的对应关系，当前覆盖无环、单基本块、无符号标量
 set -eu
 python3 -B -m unittest tests.test_hia_native_continuation_source \
   tests.test_hia_source_build.SourceBuilderSourceTests.test_complete_generated_sources_and_disjoint_fixed_layout \
+  tests.test_hia_source_build.SourceBuilderSourceTests.test_only_recognized_cold_envelopes_reach_source_contract_admission \
+  tests.test_hia_source_build.SourceBuilderNativeTests.test_inventory_builders_rebuild_each_other_from_exact_policy_sources \
   tests.test_hia_source_build.SourceBuilderNativeTests.test_source_inventory_orders_independent_digests_and_rejects_ambiguous_rows \
   tests.test_hia_source_build.SourceBuilderNativeTests.test_inventory_distinguishes_collection_from_legacy_volume
+python3 -B -m tools.hia_native_continuation_prepare --check-profile
 ```
 
 清单测试按成员名排序后逐字节核对摘要、总长度和尾标。源码档案绑定到
-[3c7a5f9](https://github.com/TrillionniumFoundation/Hepta/commit/3c7a5f9ee7a78fd38a6e5e92b56078c1ee06b235)。
+[6a7dabd](https://github.com/TrillionniumFoundation/Hepta/commit/6a7dabdaa43cce0c8a8d851e388450fcbc6cc204)。
+14 个发行阶段中有 12 个导入 `hia-source-build`，每个阶段只更新该构建器的摘要。
+另外两个服务租约阶段保持原样。用新旧策略分别重建两个构建器，可以复核新版本
+和历史版本各自的摘要。源码选择检查保留历史输入，不继承旧版的发行验收结果。
 只有为该输入重新生成原生发行契约并完成冷启动，才能继续验收安装和再构建。
 
 ## 性能与下一步验收
