@@ -8,7 +8,7 @@ The exact predecessor is `257f9665bbd2eb1db3ea2ad0680ced891455d351`. Current evi
 
 The proof graph retains 943 nodes, 346 comparisons and four publications. Thirty typed identity literals and two kit-prefix slice extents change. Capture names, double-compilation comparisons, native run order, publications and all other operands remain. The complete graph is still 54,202 bytes. The rank-consumer graph retains 954 nodes and two publications; only its imported facade length and digest change.
 
-Each Q2 catalog changes record 1 only: the complete product length and four full-width u64 SHA-256 words. All other functions and records remain. No native source-authority path is added. The existing metadata path stays in place, with a distinct schema/profile and complete recoverable old `constructor-dispatch-v99` metadata.
+The proof Q2 catalog changes record 1. The constructor Q2 catalog changes records 1 and 2: its normalizer and scalar-proof product respectively. Each selected record changes only the complete product length and four full-width u64 SHA-256 words. The current scalar-proof product is 3,483,371 bytes; retaining the previous 3,481,995-byte scalar record beside a current normalizer is rejected. Constructor records 3 and 4, all other functions and all other operands remain. No native source-authority path is added. The existing metadata path stays in place, with a distinct schema/profile and complete recoverable old `constructor-dispatch-v99` metadata.
 
 ## Reproduction and remaining work
 

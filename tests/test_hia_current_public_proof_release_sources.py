@@ -85,7 +85,7 @@ class CurrentPublicProofReleaseSourcesTests(unittest.TestCase):
                                   ("construction-readback.json", "native-calls.json", "consumer-readback.json")))
         cls.files = {name: (ROOT / name).read_bytes() for name in names}
         cls.profile = json.loads(cls.files[PROFILE])
-        if sha256(cls.files[PROFILE]).hexdigest() != "e82f5de7295fcad484266fde36e271926d367ad1b01c501e858646fab0b30dfa":
+        if sha256(cls.files[PROFILE]).hexdigest() != "ed6cf092f167b70e684a28d89e66079becd38f62f12eb0104c57deb4eb64d919":
             raise AssertionError("reviewed complete profile differs")
         cls.previous = {name: prior_bytes(cls.files[name], cls.profile["relations"][name]) for name in PATHS}
         for name in PATHS:
@@ -165,27 +165,47 @@ class CurrentPublicProofReleaseSourcesTests(unittest.TestCase):
         self.assertEqual(new[940], (8, 0, (577, 578), b""))
         self.assertEqual(new[943], (8, 0, (579, 580), b""))
 
-    def test_q2_unsigned_record_one_words_and_all_other_functions_are_preserved(self):
+    def test_q2_unsigned_selected_record_words_and_all_other_functions_are_preserved(self):
         variables = (b"v12", b"v26", b"v30", b"v34", b"v38")
         constants = re.compile(rb'(?m)^  (v[0-9]+):u64 = const\(\) \{"value":([0-9]+)\}\n')
-        for path, product in ((PROOF_Q2, "hia-rank-public-proof.bin"), (CONSTRUCTOR_Q2, "hia-nominal-constructor")):
+        records = {PROOF_Q2: {b"f1": "hia-rank-public-proof.bin"},
+                   CONSTRUCTOR_Q2: {b"f1": "hia-nominal-constructor", b"f2": "hia-native-scalar-proof"}}
+        for path, selected in records.items():
             with self.subTest(catalog=path):
                 before, after = functions(self.previous[path]), functions(self.files[path])
                 self.assertEqual(set(before), set(after))
-                for name in before.keys() - {b"f1"}:
+                for name in before.keys() - selected.keys():
                     self.assertEqual(before[name], after[name])
-                size, digest = PRODUCTS[product]
-                raw_digest = bytes.fromhex(digest)
-                expected = (size, *(int.from_bytes(raw_digest[i:i + 8], "little") for i in range(0, 32, 8)))
-                values = {m[1]: int(m[2]) for m in constants.finditer(after[b"f1"])}
-                self.assertEqual(tuple(values[name] for name in variables), expected)
-                self.assertTrue(all(0 <= value < 2**64 for value in expected))
-                self.assertTrue(any(value >= 2**63 for value in expected[1:]))
                 mask = lambda raw: constants.sub(lambda m: b"<identity " + m[1] + b">\n" if m[1] in variables else m[0], raw)
-                self.assertEqual(mask(before[b"f1"]), mask(after[b"f1"]))
-                self.assertEqual(self.previous[path].replace(before[b"f1"], mask(before[b"f1"]), 1),
-                                 self.files[path].replace(after[b"f1"], mask(after[b"f1"]), 1))
-                self.assertEqual(sum(a != b for a, b in zip(before[b"f1"].splitlines(), after[b"f1"].splitlines(), strict=True)), 5)
+                masked_old, masked_new = self.previous[path], self.files[path]
+                for function, product in selected.items():
+                    size, digest = PRODUCTS[product]
+                    raw_digest = bytes.fromhex(digest)
+                    expected = (size, *(int.from_bytes(raw_digest[i:i + 8], "little") for i in range(0, 32, 8)))
+                    values = {m[1]: int(m[2]) for m in constants.finditer(after[function])}
+                    self.assertEqual(tuple(values[name] for name in variables), expected)
+                    self.assertTrue(all(0 <= value < 2**64 for value in expected))
+                    if function == b"f1":
+                        self.assertTrue(any(value >= 2**63 for value in expected[1:]))
+                    self.assertTrue(any(value > 2**53 for value in expected[1:]))
+                    self.assertEqual(mask(before[function]), mask(after[function]))
+                    masked_old = masked_old.replace(before[function], mask(before[function]), 1)
+                    masked_new = masked_new.replace(after[function], mask(after[function]), 1)
+                    self.assertEqual(sum(a != b for a, b in zip(before[function].splitlines(), after[function].splitlines(), strict=True)), 5)
+                self.assertEqual(masked_old, masked_new)
+                self.assertEqual(self.profile["q2_changed_records"][path],
+                                 {"record_ids": [int(name[1:]) for name in selected],
+                                  "identity_constants": 5 * len(selected)})
+
+    def test_previous_scalar_catalog_record_cannot_mix_with_current_constructor(self):
+        current = functions(self.files[CONSTRUCTOR_Q2])
+        previous = functions(self.previous[CONSTRUCTOR_Q2])
+        stale = self.files[CONSTRUCTOR_Q2].replace(current[b"f2"], previous[b"f2"], 1)
+        self.assertNotEqual(stale, self.files[CONSTRUCTOR_Q2])
+        self.assertEqual(functions(stale)[b"f1"], current[b"f1"])
+        mixed = dict(self.files, **{CONSTRUCTOR_Q2: stale})
+        with self.assertRaises(ValueError):
+            self.author.predecessors(mixed.__getitem__)
 
     def test_mixed_generations_and_a_self_consistent_forged_profile_are_rejected(self):
         for path in PATHS:

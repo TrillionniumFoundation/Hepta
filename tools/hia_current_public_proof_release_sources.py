@@ -15,7 +15,7 @@ import struct
 
 PROFILE = "current-public-proof-composition-v1"
 PROFILE_PATH = "docs/HIA_CURRENT_PUBLIC_PROOF_RELEASE_SOURCES_V1.json"
-PROFILE_SHA256 = "e82f5de7295fcad484266fde36e271926d367ad1b01c501e858646fab0b30dfa"
+PROFILE_SHA256 = "ed6cf092f167b70e684a28d89e66079becd38f62f12eb0104c57deb4eb64d919"
 ROOT = Path(__file__).resolve().parents[1]
 BOOT = "examples/hia_bootstrap/"
 GRAPH = BOOT + "release_stage_proof.hiastd"
@@ -336,9 +336,11 @@ def consumer_graph(raw, old_product, product):
     return encode_graph(published, result)
 
 
-def depot_catalog(raw, before, after):
-    require(raw.count(b"\nfn f1(") == 1, "one record-id-1 emitter required")
-    start = raw.index(b"\nfn f1(") + 1
+def depot_catalog(raw, before, after, *, record_id=1):
+    require(type(record_id) is int and record_id in (1, 2), "selected Q2 identity record required")
+    marker = ("\nfn f" + str(record_id) + "(").encode()
+    require(raw.count(marker) == 1, "one selected record emitter required")
+    start = raw.index(marker) + 1
     end = raw.index(b"\nend\n", start) + len(b"\nend\n")
     body = original = raw[start:end]
     def words(value):
@@ -426,6 +428,9 @@ def generate(previous, read):
     for path, product in ((PROOF_CATALOG, "hia-rank-public-proof.bin"),
                           (CONSTRUCTOR_CATALOG, "hia-nominal-constructor")):
         result[path] = depot_catalog(previous[path], old_products[product], products[product])
+    result[CONSTRUCTOR_CATALOG] = depot_catalog(
+        result[CONSTRUCTOR_CATALOG], old_products["hia-native-scalar-proof"],
+        products["hia-native-scalar-proof"], record_id=2)
     relations = {path: relation(previous[path], result[path], graph=path.endswith(".hiastd"),
                                metadata_file=path == METADATA) for path in PATHS}
     value = {"schema": "hepta.hia.current-public-proof-release-sources.v1", "profile": PROFILE,
@@ -440,7 +445,9 @@ def generate(previous, read):
              "rank_consumer_graph": {"nodes": 954, "publications": 2,
                                      "changed_literal_nodes": [939, 942],
                                      "operation_and_operand_inventory_unchanged": True},
-             "q2_changed_record_ids": [1], "q2_changed_constants_per_catalog": 5,
+             "q2_changed_records": {
+                 PROOF_CATALOG: {"record_ids": [1], "identity_constants": 5},
+                 CONSTRUCTOR_CATALOG: {"record_ids": [1, 2], "identity_constants": 10}},
              "complete_source_inverse_and_forward_verified": True,
              "native_operations_removed": False, "native_comparisons_removed": False,
              "native_limits_changed": False, "native_source_authority_paths_added": [],
