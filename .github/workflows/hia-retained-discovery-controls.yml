@@ -1,0 +1,67 @@
+name: HIA retained C703 discovery controls
+on:
+  push:
+    branches:
+      - audit/hia-retained-discovery-controls-38b4-v1
+permissions:
+  contents: read
+concurrency:
+  group: hia-retained-discovery-controls-38b4-v1
+  cancel-in-progress: false
+jobs:
+  retained-controls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - name: Check out the isolated observation source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Check out the exact retained-oracle correction
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: 94cb9f4857cb5c7fc5e70fadc21f46baefb58f47
+          path: product
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.14.10'
+          check-latest: false
+      - name: Install the original pinned hosted verification prerequisites
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v ld
+          python -m venv "$RUNNER_TEMP/hia-retained-discovery-venv"
+          "$RUNNER_TEMP/hia-retained-discovery-venv/bin/python" -m pip install --no-cache-dir \
+            setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
+      - name: Run all six original discovery methods once
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/hia-retained-discovery-venv/bin/python" -I -B \
+            "$GITHUB_WORKSPACE/audit/observe_discovery.py" \
+            --source "$GITHUB_WORKSPACE/product" \
+            --evidence "$RUNNER_TEMP/hia-retained-discovery-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - name: Preserve every original result and complete source maps
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-retained-discovery-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-retained-discovery-${{ github.run_id }}-${{ github.run_attempt }}/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 30
+          compression-level: 6
