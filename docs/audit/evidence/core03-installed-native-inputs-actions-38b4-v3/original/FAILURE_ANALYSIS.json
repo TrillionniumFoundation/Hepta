@@ -1,0 +1,347 @@
+{
+  "actual_cold": {
+    "bytes": 260558,
+    "mode": 256,
+    "path": "inputs/final-cold.json",
+    "sha256": "54106a932eb6fdbcd08e379fcc3fb355c121f478ab8708831235e8dbfec72198"
+  },
+  "actual_compiler": {
+    "bytes": 646696,
+    "mode": 256,
+    "path": "inputs/B3.flat",
+    "sha256": "cb47c1688d72db1fa8ea6867629125a7a2332ae7af3a3135904175c891c4fc03"
+  },
+  "actual_native_entry": {
+    "bytes": 330573,
+    "mode": 320,
+    "sha256": "5a66a3747e2188314ac8ac75a8098cd7d052402014bd9de7273ba4f3aeb622ff"
+  },
+  "archive": {
+    "bytes": 172349650,
+    "git_blob": "6a9cce541056df32a145676fd874647bcf1a51df",
+    "sha256": "4936f3d154df71b578cfac1d3dd6d631a57b9b9819c6f2109d37356b10d716a1"
+  },
+  "budget_changed": false,
+  "checks": {
+    "complete_1889_sources_6_controls_373_members_installed": {
+      "passed": true
+    },
+    "complete_1897_transport_preserved": {
+      "passed": true
+    },
+    "environment_source_and_binary_preservation_before_after": {
+      "passed": true
+    },
+    "install_original_owner": {
+      "passed": true
+    },
+    "verify_original_owner": {
+      "passed": true
+    }
+  },
+  "complete_crc_members": 2331,
+  "current1913_qualification_granted": false,
+  "data_checks_passed": true,
+  "data_only": true,
+  "job_id": 152414640760,
+  "native-rebuild": {
+    "argv": [
+      "/usr/bin/bwrap",
+      "--unshare-all",
+      "--die-with-parent",
+      "--new-session",
+      "--cap-drop",
+      "ALL",
+      "--ro-bind",
+      "/home/runner/work/_temp/core03-installed-inputs-full/work/installed",
+      "/installed",
+      "--bind",
+      "/home/runner/work/_temp/core03-installed-inputs-full/work/rebuild",
+      "/output",
+      "--proc",
+      "/proc",
+      "--dev",
+      "/dev",
+      "--dir",
+      "/tmp",
+      "--chdir",
+      "/installed",
+      "--clearenv",
+      "--setenv",
+      "PATH",
+      "",
+      "--setenv",
+      "HOME",
+      "/tmp",
+      "--setenv",
+      "TMPDIR",
+      "/tmp",
+      "--info-fd",
+      "4",
+      "--block-fd",
+      "5",
+      "/installed/depot/9b3ed9936cbbb4dc35b7cc92c2fb6e32cd7c857ed4d2530006e9b33a8c3da6ba/hia-release-build",
+      "--output",
+      "/output/rebuilt",
+      "--compiler",
+      "/installed/inputs/B3.flat",
+      "--cold-report",
+      "/installed/inputs/final-cold.json",
+      "--source",
+      "/installed/project/source",
+      "--timeout-seconds",
+      "1800"
+    ],
+    "isolation": {
+      "child_pid": 2634,
+      "namespaces": {
+        "mnt": "mnt:[4026532303]",
+        "net": "net:[4026532370]",
+        "pid": "pid:[4026532308]"
+      },
+      "original_inputs_unavailable": [
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/qualification.json",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/release/store.hiapack",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/source-bootstrap/source.manifest.hiasxm",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/construction/qualification.json",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/construction/toolchain/hia-cold-source-export",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/final-cold.json",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/base/B3.flat",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-source-export/run/source"
+      ],
+      "passed": true,
+      "root_entries": [
+        "dev",
+        "installed",
+        "output",
+        "proc",
+        "tmp"
+      ],
+      "root_identity": [
+        47,
+        2
+      ]
+    },
+    "result": {
+      "bytes": 2714,
+      "git_blob": "64ff6df3fd125fdbec41189c0157b642696278fb",
+      "sha256": "87389f630a31cfab3d330c7a43bebe964d98cf2bf036a7e712564b9247776d76"
+    },
+    "returncode": 65,
+    "stderr": {
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "native-source-verify": {
+    "argv": [
+      "/usr/bin/bwrap",
+      "--unshare-all",
+      "--die-with-parent",
+      "--new-session",
+      "--cap-drop",
+      "ALL",
+      "--ro-bind",
+      "/home/runner/work/_temp/core03-installed-inputs-full/work/installed",
+      "/installed",
+      "--bind",
+      "/home/runner/work/_temp/core03-installed-inputs-full/work/rebuild",
+      "/output",
+      "--proc",
+      "/proc",
+      "--dev",
+      "/dev",
+      "--dir",
+      "/tmp",
+      "--chdir",
+      "/installed",
+      "--clearenv",
+      "--setenv",
+      "PATH",
+      "",
+      "--setenv",
+      "HOME",
+      "/tmp",
+      "--setenv",
+      "TMPDIR",
+      "/tmp",
+      "--info-fd",
+      "8",
+      "--block-fd",
+      "9",
+      "/installed/bin/hia-cold-source-export"
+    ],
+    "isolation": {
+      "child_pid": 2629,
+      "namespaces": {
+        "mnt": "mnt:[4026532303]",
+        "net": "net:[4026532309]",
+        "pid": "pid:[4026532307]"
+      },
+      "original_inputs_unavailable": [
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/qualification.json",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/release/store.hiapack",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/source-bootstrap/source.manifest.hiasxm",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/construction/qualification.json",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/construction/toolchain/hia-cold-source-export",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/final-cold.json",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/base/B3.flat",
+        "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-source-export/run/source"
+      ],
+      "passed": true,
+      "root_entries": [
+        "dev",
+        "installed",
+        "output",
+        "proc",
+        "tmp"
+      ],
+      "root_identity": [
+        46,
+        2
+      ]
+    },
+    "result": {
+      "bytes": 2415,
+      "git_blob": "dede43f90dfb9afc37eec06c032c151364ae0e62",
+      "sha256": "820ee5ab66d7b8709c25fd7a355275a2997c955e51f61587f526b2efcde091f5"
+    },
+    "returncode": 0,
+    "stderr": {
+      "bytes": 0,
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 128,
+      "git_blob": "dd996d4710d621a0ee78269ee460fdee60f49155",
+      "sha256": "72c752c6058f0b6b809384973cfb7334c31334a43de8a32f20257ae6539da30a"
+    }
+  },
+  "native_rebuild_stdin": {
+    "captured_stdin_artifact": false,
+    "configured_transport": "subprocess.DEVNULL",
+    "native_protocol": "argv encoded by fixed .S transport",
+    "source": "frozen isolated_run default stdin=None"
+  },
+  "original_materialization_state": "UNKNOWN",
+  "original_product_passed": false,
+  "owned_tree_preserved": true,
+  "product_executions": 0,
+  "product_owner": {
+    "cleanup": {
+      "attempted": true,
+      "complete": true,
+      "deadline_exceeded": false,
+      "elapsed_ns": 8939092,
+      "errors": [],
+      "leader_reaped": true,
+      "observed_echild": true,
+      "remaining_direct_children": [],
+      "started_ns": 197699159430
+    },
+    "cleanup_seconds": 3,
+    "exit_observed_before_deadline": true,
+    "qualification_seconds": 1830,
+    "returncode": 1,
+    "status": "QUALIFICATION_FAILED",
+    "timed_out": false
+  },
+  "rebuild_child_report_present": false,
+  "retained_check_functions": {
+    "check_install": {
+      "bytes": 2912,
+      "git_blob": "f9c8871560496c4596752cb0659a53aa8d3c4e74",
+      "sha256": "dc95e7d801f93d63956b9fb442222222c9545398ccdaa8ce49486c471f0a65ab"
+    },
+    "check_transport": {
+      "bytes": 1098,
+      "git_blob": "597079d70f26ed4f88690cbeb87e0819e69808ed",
+      "sha256": "cae12b34738e6bed5a66873432fc74570b94b7c010f1a3180488917164651c4b"
+    }
+  },
+  "root_cause": "UNKNOWN: native release-build rc65",
+  "run_id": 49507872047,
+  "schema": "hepta.audit.installed-v3-original-failure-data-analysis.v1",
+  "source_head": "81635e24f56c18120f7430bece161452324a6718",
+  "stages": [
+    {
+      "cleanup": {
+        "attempted": true,
+        "complete": true,
+        "deadline_exceeded": false,
+        "elapsed_ns": 8406303,
+        "errors": [],
+        "leader_reaped": true,
+        "observed_echild": true,
+        "remaining_direct_children": [],
+        "started_ns": 182058041909
+      },
+      "cleanup_seconds": 3,
+      "label": "install",
+      "observer_elapsed_ns": 130830790462,
+      "owner": {
+        "bytes": 1717,
+        "sha256": "cdbc5e397dd8fb689ded50ade847f9067803728bea389eb424f1f7a970bf6586"
+      },
+      "qualification_elapsed_ns": 130780266699,
+      "qualification_seconds": 600,
+      "returncode": 0,
+      "timed_out": false
+    },
+    {
+      "cleanup": {
+        "attempted": true,
+        "complete": true,
+        "deadline_exceeded": false,
+        "elapsed_ns": 8619975,
+        "errors": [],
+        "leader_reaped": true,
+        "observed_echild": true,
+        "remaining_direct_children": [],
+        "started_ns": 182855648224
+      },
+      "cleanup_seconds": 3,
+      "label": "verify",
+      "observer_elapsed_ns": 817582928,
+      "owner": {
+        "bytes": 1725,
+        "sha256": "173943f290e969549bdb3d989ddb655c916139ff2d912667db4183ee6f66af81"
+      },
+      "qualification_elapsed_ns": 746840502,
+      "qualification_seconds": 180,
+      "returncode": 0,
+      "timed_out": false
+    },
+    {
+      "cleanup": {
+        "attempted": true,
+        "complete": true,
+        "deadline_exceeded": false,
+        "elapsed_ns": 8278065,
+        "errors": [],
+        "leader_reaped": true,
+        "observed_echild": true,
+        "remaining_direct_children": [],
+        "started_ns": 198463563000
+      },
+      "cleanup_seconds": 3,
+      "label": "rebuild",
+      "observer_elapsed_ns": 15602610611,
+      "owner": {
+        "bytes": 1425,
+        "sha256": "5445f047ed98bd1186ed1a3e37cf95f631ea42d8c14d4026b874b507c08bcc23"
+      },
+      "qualification_elapsed_ns": 15535270589,
+      "qualification_seconds": 1920,
+      "returncode": 1,
+      "timed_out": false
+    }
+  ]
+}

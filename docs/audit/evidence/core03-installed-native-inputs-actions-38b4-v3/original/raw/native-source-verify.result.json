@@ -1,0 +1,78 @@
+{
+  "argv": [
+    "/usr/bin/bwrap",
+    "--unshare-all",
+    "--die-with-parent",
+    "--new-session",
+    "--cap-drop",
+    "ALL",
+    "--ro-bind",
+    "/home/runner/work/_temp/core03-installed-inputs-full/work/installed",
+    "/installed",
+    "--bind",
+    "/home/runner/work/_temp/core03-installed-inputs-full/work/rebuild",
+    "/output",
+    "--proc",
+    "/proc",
+    "--dev",
+    "/dev",
+    "--dir",
+    "/tmp",
+    "--chdir",
+    "/installed",
+    "--clearenv",
+    "--setenv",
+    "PATH",
+    "",
+    "--setenv",
+    "HOME",
+    "/tmp",
+    "--setenv",
+    "TMPDIR",
+    "/tmp",
+    "--info-fd",
+    "8",
+    "--block-fd",
+    "9",
+    "/installed/bin/hia-cold-source-export"
+  ],
+  "isolation": {
+    "child_pid": 2629,
+    "namespaces": {
+      "mnt": "mnt:[4026532303]",
+      "net": "net:[4026532309]",
+      "pid": "pid:[4026532307]"
+    },
+    "original_inputs_unavailable": [
+      "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/qualification.json",
+      "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/release/store.hiapack",
+      "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/source-bootstrap/source.manifest.hiasxm",
+      "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/construction/qualification.json",
+      "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/construction/toolchain/hia-cold-source-export",
+      "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/final-cold.json",
+      "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-cold-storage/cold/qualification/base/B3.flat",
+      "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/native-source-export/run/source"
+    ],
+    "passed": true,
+    "root_entries": [
+      "dev",
+      "installed",
+      "output",
+      "proc",
+      "tmp"
+    ],
+    "root_identity": [
+      46,
+      2
+    ]
+  },
+  "returncode": 0,
+  "stderr": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "stdout": {
+    "bytes": 128,
+    "sha256": "72c752c6058f0b6b809384973cfb7334c31334a43de8a32f20257ae6539da30a"
+  }
+}

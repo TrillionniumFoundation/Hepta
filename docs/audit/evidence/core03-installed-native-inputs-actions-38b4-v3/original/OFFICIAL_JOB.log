@@ -1,0 +1,324 @@
+﻿2026-12-15T09:41:50.3798144Z Current runner version: '2.338.2'
+2026-12-15T09:41:50.3830211Z ##[group]Runner Image Provisioner
+2026-12-15T09:41:50.3831356Z Hosted Compute Agent
+2026-12-15T09:41:50.3832121Z Version: 20261207.648
+2026-12-15T09:41:50.3833255Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-15T09:41:50.3834186Z Build Date: 2026-12-07T12:11:09Z
+2026-12-15T09:41:50.3835150Z Worker ID: {4931c4fa-1e36-43b2-8f7d-6a26a1e6448d}
+2026-12-15T09:41:50.3836073Z Region: eastus2
+2026-12-15T09:41:50.3836796Z Cloud: Azure
+2026-12-15T09:41:50.3837991Z ##[endgroup]
+2026-12-15T09:41:50.3839748Z ##[group]Operating System
+2026-12-15T09:41:50.3840533Z Ubuntu
+2026-12-15T09:41:50.3841424Z 22.04.5
+2026-12-15T09:41:50.3842107Z LTS
+2026-12-15T09:41:50.3842878Z ##[endgroup]
+2026-12-15T09:41:50.3843786Z ##[group]Runner Image
+2026-12-15T09:41:50.3844540Z Image: ubuntu-22.04
+2026-12-15T09:41:50.3845371Z Version: 20261207.385.1
+2026-12-15T09:41:50.3846974Z Included Software: https://github.com/actions/runner-images/blob/ubuntu22/20261207.385/images/ubuntu/Ubuntu2204-Readme.md
+2026-12-15T09:41:50.3849109Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu22%2F20261207.385
+2026-12-15T09:41:50.3850312Z ##[endgroup]
+2026-12-15T09:41:50.3851791Z ##[group]GITHUB_TOKEN Permissions
+2026-12-15T09:41:50.3854514Z Contents: read
+2026-12-15T09:41:50.3855391Z Metadata: read
+2026-12-15T09:41:50.3856136Z ##[endgroup]
+2026-12-15T09:41:50.3858657Z Secret source: Actions
+2026-12-15T09:41:50.3859868Z Cache mode: write
+2026-12-15T09:41:50.3860825Z Prepare workflow directory
+2026-12-15T09:41:50.4242216Z Prepare all required actions
+2026-12-15T09:41:50.4324254Z Getting action download info
+2026-12-15T09:41:50.8994699Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-15T09:41:50.9876861Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-15T09:41:51.2242584Z Complete job name: actual-installed-rebuild
+2026-12-15T09:41:51.3051096Z ##[group]Run actions/checkout@v4
+2026-12-15T09:41:51.3051931Z with:
+2026-12-15T09:41:51.3052388Z   ref: 97298963a067d6c19771e44b4fcbee6710143404
+2026-12-15T09:41:51.3053148Z   fetch-depth: 1
+2026-12-15T09:41:51.3053648Z   persist-credentials: false
+2026-12-15T09:41:51.3054165Z   repository: TrillionniumFoundation/Hepta
+2026-12-15T09:41:51.3057775Z   token: ***
+2026-12-15T09:41:51.3058189Z   ssh-strict: true
+2026-12-15T09:41:51.3058611Z   ssh-user: git
+2026-12-15T09:41:51.3059012Z   clean: true
+2026-12-15T09:41:51.3059423Z   sparse-checkout-cone-mode: true
+2026-12-15T09:41:51.3059907Z   fetch-tags: false
+2026-12-15T09:41:51.3060321Z   show-progress: true
+2026-12-15T09:41:51.3060737Z   lfs: false
+2026-12-15T09:41:51.3061140Z   submodules: false
+2026-12-15T09:41:51.3061559Z   set-safe-directory: true
+2026-12-15T09:41:51.3062018Z   allow-unsafe-pr-checkout: false
+2026-12-15T09:41:51.3062714Z ##[endgroup]
+2026-12-15T09:41:51.4586172Z Syncing repository: TrillionniumFoundation/Hepta
+2026-12-15T09:41:51.4588209Z ##[group]Getting Git version info
+2026-12-15T09:41:51.4588908Z Working directory is '/home/runner/work/Hepta/Hepta'
+2026-12-15T09:41:51.4589848Z [command]/usr/bin/git version
+2026-12-15T09:41:51.4620907Z git version 2.56.1
+2026-12-15T09:41:51.4641704Z ##[endgroup]
+2026-12-15T09:41:51.4651034Z Temporarily overriding HOME='/home/runner/work/_temp/b2e498d0-94f8-47c6-b2e8-d1d99c62654f' before making global git config changes
+2026-12-15T09:41:51.4653266Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-15T09:41:51.4655989Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta
+2026-12-15T09:41:51.4696259Z Deleting the contents of '/home/runner/work/Hepta/Hepta'
+2026-12-15T09:41:51.4705078Z ##[group]Initializing the repository
+2026-12-15T09:41:51.4706047Z [command]/usr/bin/git init /home/runner/work/Hepta/Hepta
+2026-12-15T09:41:51.4778945Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-15T09:41:51.4780243Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-15T09:41:51.4781537Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-15T09:41:51.4782620Z hint: call:
+2026-12-15T09:41:51.4783548Z hint:
+2026-12-15T09:41:51.4784463Z hint: 	git config --global init.defaultBranch <name>
+2026-12-15T09:41:51.4785523Z hint:
+2026-12-15T09:41:51.4786506Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-15T09:41:51.4788116Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-15T09:41:51.4789351Z hint:
+2026-12-15T09:41:51.4790074Z hint: 	git branch -m <name>
+2026-12-15T09:41:51.4790857Z hint:
+2026-12-15T09:41:51.4791901Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-15T09:41:51.4793807Z Initialized empty Git repository in /home/runner/work/Hepta/Hepta/.git/
+2026-12-15T09:41:51.4796771Z [command]/usr/bin/git remote add origin https://github.com/TrillionniumFoundation/Hepta
+2026-12-15T09:41:51.4867140Z ##[endgroup]
+2026-12-15T09:41:51.4868409Z ##[group]Disabling automatic garbage collection
+2026-12-15T09:41:51.4869499Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-15T09:41:51.4911117Z ##[endgroup]
+2026-12-15T09:41:51.4912166Z ##[group]Setting up auth
+2026-12-15T09:41:51.4917100Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T09:41:51.4961247Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T09:41:51.5288791Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T09:41:51.5315655Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T09:41:51.5545245Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T09:41:51.5582798Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-15T09:41:51.5807677Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-15T09:41:51.5848406Z ##[endgroup]
+2026-12-15T09:41:51.5849140Z ##[group]Fetching the repository
+2026-12-15T09:41:51.5855999Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 97298963a067d6c19771e44b4fcbee6710143404
+2026-12-15T09:42:00.1602824Z From https://github.com/TrillionniumFoundation/Hepta
+2026-12-15T09:42:00.1603767Z  * branch            97298963a067d6c19771e44b4fcbee6710143404 -> FETCH_HEAD
+2026-12-15T09:42:00.1606268Z ##[endgroup]
+2026-12-15T09:42:00.1606879Z ##[group]Determining the checkout info
+2026-12-15T09:42:00.1608946Z ##[endgroup]
+2026-12-15T09:42:00.1614769Z [command]/usr/bin/git sparse-checkout disable
+2026-12-15T09:42:00.1683205Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-15T09:42:00.1750686Z ##[group]Checking out the ref
+2026-12-15T09:42:00.1755090Z [command]/usr/bin/git checkout --progress --force 97298963a067d6c19771e44b4fcbee6710143404
+2026-12-15T09:42:00.2601680Z Note: switching to '97298963a067d6c19771e44b4fcbee6710143404'.
+2026-12-15T09:42:00.2602004Z 
+2026-12-15T09:42:00.2602199Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-15T09:42:00.2602638Z changes and commit them, and you can discard any commits you make in this
+2026-12-15T09:42:00.2603647Z state without impacting any branches by switching back to a branch.
+2026-12-15T09:42:00.2603901Z 
+2026-12-15T09:42:00.2604750Z If you want to create a new branch to retain commits you create, you may
+2026-12-15T09:42:00.2605458Z do so (now or later) by using -c with the switch command. Example:
+2026-12-15T09:42:00.2605802Z 
+2026-12-15T09:42:00.2606373Z   git switch -c <new-branch-name>
+2026-12-15T09:42:00.2606702Z 
+2026-12-15T09:42:00.2607061Z Or undo this operation with:
+2026-12-15T09:42:00.2607314Z 
+2026-12-15T09:42:00.2607496Z   git switch -
+2026-12-15T09:42:00.2607695Z 
+2026-12-15T09:42:00.2607873Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-15T09:42:00.2608124Z 
+2026-12-15T09:42:00.2608377Z HEAD is now at 9729896 audit: admit both original namespace domains before the unchanged installed rebuild gate
+2026-12-15T09:42:00.2610758Z ##[endgroup]
+2026-12-15T09:42:00.2652500Z [command]/usr/bin/git log -1 --format=%H
+2026-12-15T09:42:00.2679435Z 97298963a067d6c19771e44b4fcbee6710143404
+2026-12-15T09:42:00.2687044Z ##[group]Removing auth
+2026-12-15T09:42:00.2689712Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T09:42:00.2720912Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T09:42:00.2937792Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T09:42:00.2962779Z http.https://github.com/.extraheader
+2026-12-15T09:42:00.2969367Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-15T09:42:00.3002083Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T09:42:00.3214363Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T09:42:00.3245519Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-15T09:42:00.3455283Z ##[endgroup]
+2026-12-15T09:42:00.3631347Z ##[group]Run set -euo pipefail
+2026-12-15T09:42:00.3631702Z [36;1mset -euo pipefail[0m
+2026-12-15T09:42:00.3631940Z [36;1msudo apt-get update[0m
+2026-12-15T09:42:00.3632292Z [36;1msudo apt-get install --no-install-recommends -y bubblewrap=0.6.1-1ubuntu0.3[0m
+2026-12-15T09:42:00.3632661Z [36;1mtest "$(uname -m)" = x86_64[0m
+2026-12-15T09:42:00.3633101Z [36;1m/usr/bin/python3 --version[0m
+2026-12-15T09:42:00.3633413Z [36;1mtest -z "$(git status --porcelain=v1)"[0m
+2026-12-15T09:42:00.3821019Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-15T09:42:00.3821336Z ##[endgroup]
+2026-12-15T09:42:00.4696708Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-15T09:42:00.4987033Z Hit:2 http://azure.archive.ubuntu.com/ubuntu jammy InRelease
+2026-12-15T09:42:00.4988214Z Get:6 https://packages.microsoft.com/ubuntu/22.04/prod jammy InRelease [3632 B]
+2026-12-15T09:42:00.5017931Z Get:3 http://azure.archive.ubuntu.com/ubuntu jammy-updates InRelease [128 kB]
+2026-12-15T09:42:00.5085504Z Get:4 http://azure.archive.ubuntu.com/ubuntu jammy-backports InRelease [127 kB]
+2026-12-15T09:42:00.5119855Z Get:5 http://azure.archive.ubuntu.com/ubuntu jammy-security InRelease [129 kB]
+2026-12-15T09:42:00.6324666Z Get:7 https://packages.microsoft.com/ubuntu/22.04/prod jammy/main arm64 Packages [960 kB]
+2026-12-15T09:42:00.6480169Z Get:8 https://packages.microsoft.com/ubuntu/22.04/prod jammy/main amd64 Packages [1253 kB]
+2026-12-15T09:42:00.6577535Z Get:9 https://packages.microsoft.com/ubuntu/22.04/prod jammy/main armhf Packages [23.8 kB]
+2026-12-15T09:42:00.7056624Z Get:10 http://azure.archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages [4089 kB]
+2026-12-15T09:42:00.7224433Z Get:11 http://azure.archive.ubuntu.com/ubuntu jammy-updates/main Translation-en [597 kB]
+2026-12-15T09:42:00.7248062Z Get:12 http://azure.archive.ubuntu.com/ubuntu jammy-updates/restricted amd64 Packages [7045 kB]
+2026-12-15T09:42:00.7526016Z Get:13 http://azure.archive.ubuntu.com/ubuntu jammy-updates/restricted Translation-en [1349 kB]
+2026-12-15T09:42:00.7592298Z Get:14 http://azure.archive.ubuntu.com/ubuntu jammy-updates/universe amd64 Packages [1328 kB]
+2026-12-15T09:42:00.7650065Z Get:15 http://azure.archive.ubuntu.com/ubuntu jammy-updates/universe Translation-en [341 kB]
+2026-12-15T09:42:00.8599777Z Get:16 http://azure.archive.ubuntu.com/ubuntu jammy-security/main amd64 Packages [3834 kB]
+2026-12-15T09:42:00.8750903Z Get:17 http://azure.archive.ubuntu.com/ubuntu jammy-security/main Translation-en [534 kB]
+2026-12-15T09:42:00.8778931Z Get:18 http://azure.archive.ubuntu.com/ubuntu jammy-security/restricted amd64 Packages [6800 kB]
+2026-12-15T09:42:00.9064622Z Get:19 http://azure.archive.ubuntu.com/ubuntu jammy-security/restricted Translation-en [1303 kB]
+2026-12-15T09:42:00.9551465Z Get:20 http://azure.archive.ubuntu.com/ubuntu jammy-security/universe amd64 Packages [1100 kB]
+2026-12-15T09:42:00.9600302Z Get:21 http://azure.archive.ubuntu.com/ubuntu jammy-security/universe Translation-en [255 kB]
+2026-12-15T09:42:07.8417919Z Fetched 31.2 MB in 3s (10.8 MB/s)
+2026-12-15T09:42:09.4666377Z Reading package lists...
+2026-12-15T09:42:09.5270395Z Reading package lists...
+2026-12-15T09:42:09.8837161Z Building dependency tree...
+2026-12-15T09:42:09.8846982Z Reading state information...
+2026-12-15T09:42:10.0506622Z The following NEW packages will be installed:
+2026-12-15T09:42:10.0510134Z   bubblewrap
+2026-12-15T09:42:10.0659594Z 0 upgraded, 1 newly installed, 0 to remove and 90 not upgraded.
+2026-12-15T09:42:10.0660105Z Need to get 46.3 kB of archives.
+2026-12-15T09:42:10.0660555Z After this operation, 132 kB of additional disk space will be used.
+2026-12-15T09:42:10.0660940Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-15T09:42:10.0940442Z Get:2 http://azure.archive.ubuntu.com/ubuntu jammy-updates/main amd64 bubblewrap amd64 0.6.1-1ubuntu0.3 [46.3 kB]
+2026-12-15T09:42:10.3687684Z Fetched 46.3 kB in 0s (1147 kB/s)
+2026-12-15T09:42:10.3898932Z Selecting previously unselected package bubblewrap.
+2026-12-15T09:42:10.4174178Z (Reading database ... 
+2026-12-15T09:42:10.4183750Z (Reading database ... 5%
+2026-12-15T09:42:10.4184112Z (Reading database ... 10%
+2026-12-15T09:42:10.4184418Z (Reading database ... 15%
+2026-12-15T09:42:10.4184765Z (Reading database ... 20%
+2026-12-15T09:42:10.4185072Z (Reading database ... 25%
+2026-12-15T09:42:10.4185372Z (Reading database ... 30%
+2026-12-15T09:42:10.4185658Z (Reading database ... 35%
+2026-12-15T09:42:10.4185974Z (Reading database ... 40%
+2026-12-15T09:42:10.4186310Z (Reading database ... 45%
+2026-12-15T09:42:10.4186623Z (Reading database ... 50%
+2026-12-15T09:42:10.5616966Z (Reading database ... 55%
+2026-12-15T09:42:10.8188188Z (Reading database ... 60%
+2026-12-15T09:42:11.0229422Z (Reading database ... 65%
+2026-12-15T09:42:11.2187968Z (Reading database ... 70%
+2026-12-15T09:42:11.3912237Z (Reading database ... 75%
+2026-12-15T09:42:11.5671513Z (Reading database ... 80%
+2026-12-15T09:42:11.8372106Z (Reading database ... 85%
+2026-12-15T09:42:12.0698425Z (Reading database ... 90%
+2026-12-15T09:42:12.4062005Z (Reading database ... 95%
+2026-12-15T09:42:12.4062321Z (Reading database ... 100%
+2026-12-15T09:42:12.4062630Z (Reading database ... 263483 files and directories currently installed.)
+2026-12-15T09:42:12.4123816Z Preparing to unpack .../bubblewrap_0.6.1-1ubuntu0.3_amd64.deb ...
+2026-12-15T09:42:12.4228903Z Unpacking bubblewrap (0.6.1-1ubuntu0.3) ...
+2026-12-15T09:42:12.4874535Z Setting up bubblewrap (0.6.1-1ubuntu0.3) ...
+2026-12-15T09:42:12.4920075Z Processing triggers for man-db (2.10.2-1) ...
+2026-12-15T09:42:12.4938548Z Not building database; man-db/auto-update is not 'true'.
+2026-12-15T09:42:12.9896237Z 
+2026-12-15T09:42:12.9896785Z Running kernel seems to be up-to-date.
+2026-12-15T09:42:12.9897111Z 
+2026-12-15T09:42:12.9897251Z No services need to be restarted.
+2026-12-15T09:42:12.9897494Z 
+2026-12-15T09:42:12.9897633Z No containers need to be restarted.
+2026-12-15T09:42:12.9897869Z 
+2026-12-15T09:42:12.9898059Z No user sessions are running outdated binaries.
+2026-12-15T09:42:12.9898332Z 
+2026-12-15T09:42:12.9898726Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-15T09:42:14.4692880Z Python 3.10.12
+2026-12-15T09:42:14.6159205Z ##[group]Run set -euo pipefail
+2026-12-15T09:42:14.6159495Z [36;1mset -euo pipefail[0m
+2026-12-15T09:42:14.6159867Z [36;1m/usr/bin/python3 -I -S -B .github/scripts/check_hia_installed_namespace_environment.py \[0m
+2026-12-15T09:42:14.6160398Z [36;1m  --source-sha256 649031c09deed8a5cdbd4f6d0b204664e551130df7315b0bf62433dd98025aaa \[0m
+2026-12-15T09:42:14.6160833Z [36;1m  --output "$RUNNER_TEMP/core03-environment-preflight"[0m
+2026-12-15T09:42:14.6212073Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-15T09:42:14.6212368Z ##[endgroup]
+2026-12-15T09:42:15.2470360Z ##[group]Run set -euo pipefail
+2026-12-15T09:42:15.2470649Z [36;1mset -euo pipefail[0m
+2026-12-15T09:42:15.2470851Z [36;1mumask 077[0m
+2026-12-15T09:42:15.2471180Z [36;1m/usr/bin/python3 -I -S -B .github/scripts/check_hia_installed_namespace_environment.py \[0m
+2026-12-15T09:42:15.2471722Z [36;1m  --source-sha256 649031c09deed8a5cdbd4f6d0b204664e551130df7315b0bf62433dd98025aaa \[0m
+2026-12-15T09:42:15.2472110Z [36;1m  --verify-environment BEFORE_NATIVE \[0m
+2026-12-15T09:42:15.2472417Z [36;1m  --output "$RUNNER_TEMP/core03-environment-preflight"[0m
+2026-12-15T09:42:15.2472821Z [36;1m/usr/bin/python3 -I -S -B .github/scripts/qualify_hia_installed_native_inputs.py \[0m
+2026-12-15T09:42:15.2473539Z [36;1m  --parts-sha256 af5868c5a39e9bc734266c31fa0eb21608dec33599da2854346b2ce64b167eff \[0m
+2026-12-15T09:42:15.2473926Z [36;1m  --rebuild-observer host-owned-inputs \[0m
+2026-12-15T09:42:15.2474228Z [36;1m  --output "$RUNNER_TEMP/core03-installed-inputs-full"[0m
+2026-12-15T09:42:15.2525108Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-15T09:42:15.2525393Z ##[endgroup]
+2026-12-15T09:44:53.8993057Z {"cleanup_seconds": 3, "commands": [{"argv": ["/usr/bin/bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--ro-bind", "/usr", "/usr", "--ro-bind", "/lib", "/lib", "--ro-bind", "/lib64", "/lib64", "--proc", "/proc", "--dev", "/dev", "--dir", "/tmp", "--ro-bind", "/home/runner/work/Hepta/Hepta", "/candidate", "--ro-bind", "/home/runner/work/_temp/core03-installed-inputs-full/transport/unpacked/retained", "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1", "--bind", "/home/runner/work/_temp/core03-installed-inputs-full/work", "/work", "--chdir", "/candidate", "--clearenv", "--setenv", "PATH", "/usr/bin", "--setenv", "PYTHONDONTWRITEBYTECODE", "1", "/usr/bin/python3", "-I", "-S", "-B", "/candidate/tools/hia_installed_native_inputs.py", "install", "--post-receipt", "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/chain/qualification.json", "--post-sha256", "01fae7a860c21fb8a087f45774e489f3850b2d34db03eb2a71bc5f70799eaa2c", "--construction-receipt", "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1/construction/qualification.json", "--construction-sha256", "c9a2799b968863e09794264f43b8cc914d1018fbbc01926a4c072f6310ef248c", "--output", "/work/installed", "--evidence", "/work/install-evidence"], "evidence_complete": true, "finished_ns": 182076401982, "label": "install", "observation_errors": [], "outer_observer_cleanup_seconds": 3, "outer_observer_timeout": 600, "owner": {"child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required", "cleanup": {"attempted": true, "complete": true, "deadline_exceeded": false, "elapsed_ns": 8406303, "errors": [], "leader_reaped": true, "observed_echild": true, "remaining_direct_children": [], "started_ns": 182058041909}, "cleanup_seconds": 3, "direct_and_adopted_children": [{"pgid": 2522, "pid": 2523, "ppid": 2522, "sid": 2522, "start_ticks": 5127}, {"pgid": 2524, "pid": 2524, "ppid": 2522, "sid": 2524, "start_ticks": 5127}], "event_overflow": false, "events": [{"kind": "qualification_started", "monotonic_ns": 51277772767, "pid": 2523}, {"kind": "owned_child_observed", "monotonic_ns": 51277817043, "pgid": 2522, "pid": 2523, "ppid": 2522, "sid": 2522, "start_ticks": 5127}, {"kind": "qualification_exit_observed", "monotonic_ns": 182058039466, "pid": 2523, "si_code": 1, "si_status": 0}, {"kind": "owned_child_observed", "monotonic_ns": 182062452038, "pgid": 2524, "pid": 2524, "ppid": 2522, "sid": 2524, "start_ticks": 5127}, {"kind": "owned_child_reaped", "monotonic_ns": 182062509846, "pid": 2523, "returncode": 0, "start_ticks": 5127}, {"kind": "owned_child_reaped", "monotonic_ns": 182062565329, "pid": 2524, "returncode": 0, "start_ticks": 5127}], "exit_observed_before_deadline": true, "historical_descendant_inventory_complete": false, "implementation_sha256": "df0ae62457868e494cbaa764c615ebcbb844ec27f89f7ff99f92903cfb1f3c41", "interrupted_signals": [], "parent_pid": 2518, "platform": "linux", "qualification_pid": 2523, "qualification_seconds": 600, "qualification_started": true, "receipt_sha256": "cdbc5e397dd8fb689ded50ade847f9067803728bea389eb424f1f7a970bf6586", "request_sha256": "64b0b0f7756eb7ec221a156f60e706a07fd031994550dc71b1f8b88cfb636545", "returncode": 0, "schema": "hepta.audit.installed-inputs-observer-owner.v1", "status": "OWNED_PROCESS_COMPLETED", "subreaper_enabled": true, "supervisor_pid": 2522, "supervisor_returncode": 0, "timed_out": false}, "owner_receipt": {"bytes": 1717, "sha256": "cdbc5e397dd8fb689ded50ade847f9067803728bea389eb424f1f7a970bf6586"}, "owner_stderr": {"bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "owner_stdout": {"bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "returncode": 0, "started_ns": 51245611520, "stderr": {"bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "stdout": {"bytes": 2114, "sha256": "35f05ab031a35b7aa7257a31e358591cf53e6816879d42939f1537a09005e584"}, "terminal_status": "OWNED_PROCESS_COMPLETED", "timed_out": false}, {"argv": ["/usr/bin/bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--ro-bind", "/usr", "/usr", "--ro-bind", "/lib", "/lib", "--ro-bind", "/lib64", "/lib64", "--proc", "/proc", "--dev", "/dev", "--dir", "/tmp", "--ro-bind", "/home/runner/work/Hepta/Hepta", "/candidate", "--ro-bind", "/home/runner/work/_temp/core03-installed-inputs-full/transport/unpacked/retained", "/home/qq/hia-audit-38b4-20261213/native-unified-1889-prepared-v1-38b4/frozen-81635e24-v1", "--bind", "/home/runner/work/_temp/core03-installed-inputs-full/work", "/work", "--chdir", "/candidate", "--clearenv", "--setenv", "PATH", "/usr/bin", "--setenv", "PYTHONDONTWRITEBYTECODE", "1", "/usr/bin/python3", "-I", "-S", "-B", "/candidate/tools/hia_installed_native_inputs.py", "verify", "--installed", "/work/installed", "--manifest-sha256", "007dc2be57e58afcf27c867d075ec560b87dc3d3dc2080afef55cbbffe7a7abf"], "evidence_complete": true, "finished_ns": 182894209769, "label": "verify", "observation_errors": [], "outer_observer_cleanup_seconds": 3, "outer_observer_timeout": 180, "owner": {"child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required", "cleanup": {"attempted": true, "complete": true, "deadline_exceeded": false, "elapsed_ns": 8619975, "errors": [], "leader_reaped": true, "observed_echild": true, "remaining_direct_children": [], "started_ns": 182855648224}, "cleanup_seconds": 3, "direct_and_adopted_children": [{"pgid": 2619, "pid": 2620, "ppid": 2619, "sid": 2619, "start_ticks": 18210}, {"pgid": 2621, "pid": 2621, "ppid": 2619, "sid": 2621, "start_ticks": 18211}], "event_overflow": false, "events": [{"kind": "qualification_started", "monotonic_ns": 182108805438, "pid": 2620}, {"kind": "owned_child_observed", "monotonic_ns": 182108851107, "pgid": 2619, "pid": 2620, "ppid": 2619, "sid": 2619, "start_ticks": 18210}, {"kind": "qualification_exit_observed", "monotonic_ns": 182855645940, "pid": 2620, "si_code": 1, "si_status": 0}, {"kind": "owned_child_observed", "monotonic_ns": 182860233567, "pgid": 2621, "pid": 2621, "ppid": 2619, "sid": 2621, "start_ticks": 18211}, {"kind": "owned_child_reaped", "monotonic_ns": 182860289201, "pid": 2620, "returncode": 0, "start_ticks": 18210}, {"kind": "owned_child_reaped", "monotonic_ns": 182860344875, "pid": 2621, "returncode": 0, "start_ticks": 18211}], "exit_observed_before_deadline": true, "historical_descendant_inventory_complete": false, "implementation_sha256": "df0ae62457868e494cbaa764c615ebcbb844ec27f89f7ff99f92903cfb1f3c41", "interrupted_signals": [], "parent_pid": 2518, "platform": "linux", "qualification_pid": 2620, "qualification_seconds": 180, "qualification_started": true, "receipt_sha256": "173943f290e969549bdb3d989ddb655c916139ff2d912667db4183ee6f66af81", "request_sha256": "387a441ac8bd1e1783b65b65c03d1f659b316f68a67d93846fb3e5381f0cb0ef", "returncode": 0, "schema": "hepta.audit.installed-inputs-observer-owner.v1", "status": "OWNED_PROCESS_COMPLETED", "subreaper_enabled": true, "supervisor_pid": 2619, "supervisor_returncode": 0, "timed_out": false}, "owner_receipt": {"bytes": 1725, "sha256": "173943f290e969549bdb3d989ddb655c916139ff2d912667db4183ee6f66af81"}, "owner_stderr": {"bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "owner_stdout": {"bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "returncode": 0, "started_ns": 182076626841, "stderr": {"bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "stdout": {"bytes": 343, "sha256": "c477676cd84d2fb245798bcec5f71c6768d178277390cb551a47e8999d2baa52"}, "terminal_status": "OWNED_PROCESS_COMPLETED", "timed_out": false}, {"argv": ["/usr/bin/python3", "-I", "-S", "-B", "/home/runner/work/Hepta/Hepta/tools/hia_installed_native_inputs.py", "rebuild", "--installed", "/home/runner/work/_temp/core03-installed-inputs-full/work/installed", "--manifest-sha256", "007dc2be57e58afcf27c867d075ec560b87dc3d3dc2080afef55cbbffe7a7abf", "--output", "/home/runner/work/_temp/core03-installed-inputs-full/work/rebuild"], "error": "Traceback (most recent call last):\n  File \"/home/runner/work/Hepta/Hepta/.github/scripts/qualify_hia_installed_native_inputs.py\", line 235, in run_observed\n    m.require(owned.get(\"status\") == \"OWNED_PROCESS_COMPLETED\"\n  File \"/home/runner/work/Hepta/Hepta/tools/hia_installed_native_inputs.py\", line 69, in require\n    raise ValueError(message)\nValueError: original native profile failed: rebuild\n", "evidence_complete": true, "finished_ns": 198496972629, "label": "rebuild", "observation_errors": [], "outer_observer_cleanup_seconds": 3, "outer_observer_timeout": 1920, "owner": {"child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required", "cleanup": {"attempted": true, "complete": true, "deadline_exceeded": false, "elapsed_ns": 8278065, "errors": [], "leader_reaped": true, "observed_echild": true, "remaining_direct_children": [], "started_ns": 198463563000}, "cleanup_seconds": 3, "direct_and_adopted_children": [{"pgid": 2623, "pid": 2624, "ppid": 2623, "sid": 2623, "start_ticks": 18292}], "event_overflow": false, "events": [{"kind": "qualification_started", "monotonic_ns": 182928289587, "pid": 2624}, {"kind": "owned_child_observed", "monotonic_ns": 182928334204, "pgid": 2623, "pid": 2624, "ppid": 2623, "sid": 2623, "start_ticks": 18292}, {"kind": "qualification_exit_observed", "monotonic_ns": 198463560176, "pid": 2624, "si_code": 1, "si_status": 1}, {"kind": "owned_child_reaped", "monotonic_ns": 198467995065, "pid": 2624, "returncode": 1, "start_ticks": 18292}], "exit_observed_before_deadline": true, "historical_descendant_inventory_complete": false, "implementation_sha256": "df0ae62457868e494cbaa764c615ebcbb844ec27f89f7ff99f92903cfb1f3c41", "interrupted_signals": [], "parent_pid": 2518, "platform": "linux", "qualification_pid": 2624, "qualification_seconds": 1920, "qualification_started": true, "receipt_sha256": "5445f047ed98bd1186ed1a3e37cf95f631ea42d8c14d4026b874b507c08bcc23", "request_sha256": "f17ed32686304af4ded55265bcb4a39d395c5f0c921b24aa6eb380f2b2b2d590", "returncode": 1, "schema": "hepta.audit.installed-inputs-observer-owner.v1", "status": "QUALIFICATION_FAILED", "subreaper_enabled": true, "supervisor_pid": 2623, "supervisor_returncode": 1, "timed_out": false}, "owner_receipt": {"bytes": 1425, "sha256": "5445f047ed98bd1186ed1a3e37cf95f631ea42d8c14d4026b874b507c08bcc23"}, "owner_stderr": {"bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "owner_stdout": {"bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "returncode": 1, "started_ns": 182894362018, "stderr": {"bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "stdout": {"bytes": 4259, "sha256": "c4e79f818a267ea4bcc91bca068799d4c16c962002715369ee9605ea238c871d"}, "terminal_status": "QUALIFICATION_FAILED", "timed_out": false}], "current_1913_qualification_granted": false, "error": "Traceback (most recent call last):\n  File \"/home/runner/work/Hepta/Hepta/.github/scripts/qualify_hia_installed_native_inputs.py\", line 428, in main\n    run(\"rebuild\", [\"rebuild\", \"--installed\", \"/work/installed\", \"--manifest-sha256\", expected,\n  File \"/home/runner/work/Hepta/Hepta/.github/scripts/qualify_hia_installed_native_inputs.py\", line 414, in run\n    run_observed(command, label=label, timeout=timeout,\n  File \"/home/runner/work/Hepta/Hepta/.github/scripts/qualify_hia_installed_native_inputs.py\", line 235, in run_observed\n    m.require(owned.get(\"status\") == \"OWNED_PROCESS_COMPLETED\"\n  File \"/home/runner/work/Hepta/Hepta/tools/hia_installed_native_inputs.py\", line 69, in require\n    raise ValueError(message)\nValueError: original native profile failed: rebuild\n", "final_observation_errors": [], "installation_manifest": {"bytes": 67907, "sha256": "007dc2be57e58afcf27c867d075ec560b87dc3d3dc2080afef55cbbffe7a7abf"}, "outer_owner_source": {"changed_declarations": ["SCHEMA", "QUALIFICATION_SECONDS"], "cleanup_seconds": 3, "complete_byte_inverse_verified": true, "original_source": {"bytes": 17601, "sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2"}, "product_cleanup_seconds": 3, "product_profile_changed": false, "product_qualification_seconds": 1830, "schema": "hepta.audit.installed-inputs-observer-owner.v1", "selected_source": {"bytes": 17613, "sha256": "df0ae62457868e494cbaa764c615ebcbb844ec27f89f7ff99f92903cfb1f3c41"}, "stage_seconds": [600, 180, 1920]}, "passed": false, "production_activated": false, "profile": "installed-native-inputs-v1", "public_parts_sha256": "af5868c5a39e9bc734266c31fa0eb21608dec33599da2854346b2ce64b167eff", "qualification_seconds": 1830, "rebuild_observer": "host-owned-inputs", "schema": "hepta.audit.installed-native-inputs-full.v1", "source_count": 1889, "source_head": "81635e24f56c18120f7430bece161452324a6718", "transport_after": {"bytes": 1061918, "sha256": "1ddf5b49321be6feda0bb43e967490b25ba4d4bc75a3f09ef4acc3c253c726ed"}, "transport_preserved": true, "transport_profile": "public-git-parts-v1"}
+2026-12-15T09:44:53.9048378Z Traceback (most recent call last):
+2026-12-15T09:44:53.9048840Z   File "/home/runner/work/Hepta/Hepta/.github/scripts/qualify_hia_installed_native_inputs.py", line 452, in <module>
+2026-12-15T09:44:53.9049271Z     main()
+2026-12-15T09:44:53.9049620Z   File "/home/runner/work/Hepta/Hepta/.github/scripts/qualify_hia_installed_native_inputs.py", line 428, in main
+2026-12-15T09:44:53.9050137Z     run("rebuild", ["rebuild", "--installed", "/work/installed", "--manifest-sha256", expected,
+2026-12-15T09:44:53.9050844Z   File "/home/runner/work/Hepta/Hepta/.github/scripts/qualify_hia_installed_native_inputs.py", line 414, in run
+2026-12-15T09:44:53.9051539Z     run_observed(command, label=label, timeout=timeout,
+2026-12-15T09:44:53.9052282Z   File "/home/runner/work/Hepta/Hepta/.github/scripts/qualify_hia_installed_native_inputs.py", line 235, in run_observed
+2026-12-15T09:44:53.9053303Z     m.require(owned.get("status") == "OWNED_PROCESS_COMPLETED"
+2026-12-15T09:44:53.9053768Z   File "/home/runner/work/Hepta/Hepta/tools/hia_installed_native_inputs.py", line 69, in require
+2026-12-15T09:44:53.9054139Z     raise ValueError(message)
+2026-12-15T09:44:53.9054381Z ValueError: original native profile failed: rebuild
+2026-12-15T09:44:53.9064702Z ##[error]Process completed with exit code 1.
+2026-12-15T09:44:53.9108029Z ##[group]Run set -euo pipefail
+2026-12-15T09:44:53.9108309Z [36;1mset -euo pipefail[0m
+2026-12-15T09:44:53.9108679Z [36;1m/usr/bin/python3 -I -S -B .github/scripts/check_hia_installed_namespace_environment.py \[0m
+2026-12-15T09:44:53.9109188Z [36;1m  --source-sha256 649031c09deed8a5cdbd4f6d0b204664e551130df7315b0bf62433dd98025aaa \[0m
+2026-12-15T09:44:53.9109573Z [36;1m  --verify-environment AFTER_NATIVE \[0m
+2026-12-15T09:44:53.9109874Z [36;1m  --output "$RUNNER_TEMP/core03-environment-preflight"[0m
+2026-12-15T09:44:53.9160359Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-15T09:44:53.9160669Z ##[endgroup]
+2026-12-15T09:44:53.9976923Z ##[group]Run actions/upload-artifact@v4
+2026-12-15T09:44:53.9977184Z with:
+2026-12-15T09:44:53.9977510Z   name: hia-installed-native-inputs-old1889-97298963a067d6c19771e44b4fcbee6710143404-1
+2026-12-15T09:44:53.9977907Z   if-no-files-found: error
+2026-12-15T09:44:53.9978117Z   include-hidden-files: true
+2026-12-15T09:44:53.9978427Z   compression-level: 1
+2026-12-15T09:44:53.9978618Z   retention-days: 14
+2026-12-15T09:44:53.9979933Z   path: /home/runner/work/_temp/core03-installed-inputs-full/RESULT.json
+/home/runner/work/_temp/core03-installed-inputs-full/transport/UNPACK.json
+/home/runner/work/_temp/core03-installed-inputs-full/transport/PAYLOAD_AFTER.json
+/home/runner/work/_temp/core03-installed-inputs-full/outer-owner.py
+/home/runner/work/_temp/core03-installed-inputs-full/work/
+/home/runner/work/_temp/core03-installed-inputs-full/logs/
+/home/runner/work/_temp/core03-environment-preflight/
+
+2026-12-15T09:44:53.9981276Z   overwrite: false
+2026-12-15T09:44:53.9981488Z ##[endgroup]
+2026-12-15T09:44:54.1441536Z (node:2642) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-15T09:44:54.1442459Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-15T09:44:54.3898251Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-15T09:44:54.3900664Z The least common ancestor is /home/runner/work/_temp. This will be the root directory of the artifact
+2026-12-15T09:44:54.3901355Z With the provided path, there will be 2331 files uploaded
+2026-12-15T09:44:54.3905622Z Artifact name is valid!
+2026-12-15T09:44:54.3906181Z Root directory input is valid!
+2026-12-15T09:44:54.6123583Z Beginning upload of artifact content to blob storage
+2026-12-15T09:44:54.9939642Z (node:2642) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-15T09:44:55.1421548Z Uploaded bytes 8388608
+2026-12-15T09:44:55.3848056Z Uploaded bytes 16777216
+2026-12-15T09:44:55.6547374Z Uploaded bytes 25165824
+2026-12-15T09:44:55.9183336Z Uploaded bytes 33554432
+2026-12-15T09:44:56.2518943Z Uploaded bytes 41943040
+2026-12-15T09:44:56.5100262Z Uploaded bytes 50331648
+2026-12-15T09:44:56.7489698Z Uploaded bytes 58720256
+2026-12-15T09:44:57.0046147Z Uploaded bytes 67108864
+2026-12-15T09:44:57.3077811Z Uploaded bytes 75497472
+2026-12-15T09:44:57.6285816Z Uploaded bytes 83886080
+2026-12-15T09:44:57.9689024Z Uploaded bytes 92274688
+2026-12-15T09:44:58.2782365Z Uploaded bytes 100663296
+2026-12-15T09:44:58.7291772Z Uploaded bytes 109051904
+2026-12-15T09:44:59.1456354Z Uploaded bytes 117440512
+2026-12-15T09:44:59.7147982Z Uploaded bytes 125829120
+2026-12-15T09:45:00.1000929Z Uploaded bytes 134217728
+2026-12-15T09:45:00.6037840Z Uploaded bytes 142606336
+2026-12-15T09:45:00.8292264Z Uploaded bytes 150994944
+2026-12-15T09:45:01.1690763Z Uploaded bytes 159383552
+2026-12-15T09:45:01.4940291Z Uploaded bytes 167772160
+2026-12-15T09:45:01.8520442Z Uploaded bytes 172349650
+2026-12-15T09:45:01.8678542Z Finished uploading artifact content to blob storage!
+2026-12-15T09:45:01.8680945Z SHA256 digest of uploaded artifact zip is 4936f3d154df71b578cfac1d3dd6d631a57b9b9819c6f2109d37356b10d716a1
+2026-12-15T09:45:01.8683133Z Finalizing artifact upload
+2026-12-15T09:45:02.2632090Z Artifact hia-installed-native-inputs-old1889-97298963a067d6c19771e44b4fcbee6710143404-1.zip successfully finalized. Artifact ID 16864896667
+2026-12-15T09:45:02.2633344Z Artifact hia-installed-native-inputs-old1889-97298963a067d6c19771e44b4fcbee6710143404-1 has been successfully uploaded! Final size is 172349650 bytes. Artifact ID is 16864896667
+2026-12-15T09:45:02.2640512Z Artifact download URL: https://github.com/TrillionniumFoundation/Hepta/actions/runs/49507872047/artifacts/16864896667
+2026-12-15T09:45:02.2925213Z Post job cleanup.
+2026-12-15T09:45:02.3674334Z [command]/usr/bin/git version
+2026-12-15T09:45:02.3712337Z git version 2.56.1
+2026-12-15T09:45:02.3744979Z Temporarily overriding HOME='/home/runner/work/_temp/92c237f6-a2b1-421e-aae7-8e97470acfab' before making global git config changes
+2026-12-15T09:45:02.3756677Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-15T09:45:02.3757630Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta
+2026-12-15T09:45:02.3796946Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T09:45:02.3834010Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T09:45:02.4083910Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T09:45:02.4134993Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T09:45:02.4399067Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T09:45:02.4436739Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-15T09:45:02.4836277Z Cleaning up orphan processes
+2026-12-15T09:45:02.5166674Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
