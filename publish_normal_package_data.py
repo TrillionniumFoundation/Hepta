@@ -8,7 +8,7 @@ from hashlib import sha1, sha256
 import ast, base64, json, os, re, stat, sys, time
 import urllib.request
 
-INPUTS_PIN = {'bytes': 1439, 'sha256': 'eec2d131ff083518639116a749225edce69bad5ee2e7a6c834cd3e27c231e3aa', 'git_blob': 'df4ef3188f366839650d7b8e10722bad99f9d3a4'}
+INPUTS_PIN = {'bytes': 1439, 'sha256': '8a4daf4d9e849758123776349b665297eb8eb04d8b78d858006bf20e16e83c62', 'git_blob': 'be4b65928b2d8cc0f3626ce07ebedd6df2e032f4'}
 REPOSITORY = "TrillionniumFoundation/Hepta"
 BRANCH = "audit/hia-current53-normal-package-38b4-v1"
 SOURCE = {"head": "c5ba1b963bc6c0b993c4b0ed79591526fa154d94",

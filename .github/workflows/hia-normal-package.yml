@@ -17,8 +17,12 @@ jobs:
       PYTHONNOUSERSITE: '1'
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
       HIA_PACKAGE_SOURCE: ${{ github.workspace }}/product
-      HIA_PACKAGE_OBSERVATION_ROOT: ${{ runner.temp }}/hia-package-normal-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
+      - name: Select the run-local observation directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'HIA_PACKAGE_OBSERVATION_ROOT=%s/hia-package-normal-%s-%s\n' "$RUNNER_TEMP" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
       - name: Check out the fixed observation and data transport
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
