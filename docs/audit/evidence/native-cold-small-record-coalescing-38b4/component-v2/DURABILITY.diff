@@ -1,0 +1,191 @@
+--- v1/observe_component.py
++++ v2/observe_component.py
+@@ -11,10 +11,71 @@
+ HEAD = 'aa91273099b1b7e4b358d7e4e19bb2b3263753d3'
+ TREE = '4631ffb3b1c0f1459361e0c22c1bf33d5c4dc94b'
+ CANDIDATE_COMMIT = '6580ed32a692a866a9b17cf4e5de0016149a3560'
++PRIOR_ARTIFACT_LOSS = 'ad79f31a425cc0def70db93dbb7ad74c0c03a574'
+ CANDIDATE = dict(bytes=375927, git_blob='bc60b7506e333a5376f0bce3b932c1ba3447e086', sha256='7690ea7a89bb9fc1137b1dfe6ca00e201499df922c4c120849ce93aa82d45ff8')
+ ORIGINAL = dict(bytes=375043, git_blob='753d0cc5b3206d9e9297851e53df910f779f785b', sha256='d15aa49f56370ca3504f09ee880807856564853f193cb5a87d1d557a90df42fe')
+ ENV = dict(PATH='/usr/bin:/bin', LANG='C', LC_ALL='C', TZ='UTC', PYTHONDONTWRITEBYTECODE='1', GIT_OPTIONAL_LOCKS='0')
+ U64 = (1 << 64) - 1
++DURABLE = None
++MAX_COMPRESSED = 12 << 20
++RESERVE = 4 << 20
++
++def durable_begin(path, create):
++    global DURABLE
++    selected=Path(path).absolute()
++    anchor=Path('/workspace/scratch/38b49c2e4241/runtime-38b4')
++    require(selected.is_relative_to(anchor),'durable evidence must use retained task volume')
++    if create:
++        require(not selected.exists() and shutil.disk_usage(selected.parent).free>=MAX_COMPRESSED+RESERVE,
++                'new durable directory and 16 MiB actual evidence space required')
++        selected.mkdir(mode=0o700); (selected/'objects').mkdir(mode=0o700)
++    else: require(selected.is_dir() and (selected/'objects').is_dir(),'durable parent capture absent')
++    DURABLE=selected
++
++def persist(role,raw,mode=0o600):
++    if DURABLE is None: return
++    info=pin(raw); target=DURABLE/'objects'/(info['git_blob']+'.gz')
++    if target.exists():
++        encoded=read(target); require(gzip.decompress(encoded)==raw,'existing durable object differs')
++    else:
++        encoded=gzip.compress(raw,compresslevel=6,mtime=0)
++        used=sum(p.stat().st_size for p in (DURABLE/'objects').iterdir())
++        require(used+len(encoded)<=MAX_COMPRESSED and shutil.disk_usage(DURABLE).free>=len(encoded)+RESERVE,
++                'durable evidence bound or reserved space exhausted')
++        fd=os.open(target,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o400)
++        with os.fdopen(fd,'wb') as stream:
++            stream.write(encoded); stream.flush(); os.fsync(stream.fileno())
++        require(gzip.decompress(read(target))==raw,'durable full object readback differs')
++        directory=os.open(target.parent,os.O_RDONLY|os.O_DIRECTORY)
++        try: os.fsync(directory)
++        finally: os.close(directory)
++    event=dict(role=role,raw=info,mode=mode,object=target.name,compressed=pin(encoded),pid=os.getpid())
++    fd=os.open(DURABLE/'CAPTURES.jsonl',os.O_WRONLY|os.O_CREAT|os.O_APPEND|os.O_NOFOLLOW,0o600)
++    with os.fdopen(fd,'ab') as stream:
++        stream.write(wire(event)); stream.flush(); os.fsync(stream.fileno())
++
++def persist_small(path,name):
++    path=Path(path)
++    if not path.is_file(): return
++    raw=read(path); persist(name,raw,stat.S_IMODE(path.stat().st_mode)); target=DURABLE/name
++    if target.exists():
++        require(read(target)==raw,'fixed durable original differs'); return
++    fd=os.open(target,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o400)
++    with os.fdopen(fd,'wb') as stream:
++        stream.write(raw); stream.flush(); os.fsync(stream.fileno())
++
++def durable_check():
++    events=[json.loads(line) for line in read(DURABLE/'CAPTURES.jsonl').splitlines()]; seen={}
++    for event in events:
++        name=event['object']
++        if name not in seen:
++            encoded=read(DURABLE/'objects'/name); raw=gzip.decompress(encoded)
++            require(pin(encoded)==event['compressed'] and pin(raw)==event['raw'],'durable object readback differs')
++            seen[name]=event['raw']
++        else: require(seen[name]==event['raw'],'durable object alias differs')
++    return dict(events=len(events),unique_objects=len(seen),raw_unique_bytes=sum(x['bytes'] for x in seen.values()),
++                compressed_bytes=sum(p.stat().st_size for p in (DURABLE/'objects').iterdir()),
++                full_object_readback=True,manifest=pin(read(DURABLE/'CAPTURES.jsonl')))
+ 
+ def require(value, message):
+     if not value:
+@@ -32,6 +93,7 @@
+         stream.write(raw); stream.flush(); os.fsync(stream.fileno())
+     os.chmod(path, mode)
+     require(Path(path).read_bytes() == raw, 'published bytes differ')
++    persist(str(path),raw,mode)
+     return pin(raw)
+ 
+ def identity(st):
+@@ -184,6 +246,7 @@
+     return b''.join(parts),publications,eligible
+ 
+ def component(args):
++    durable_begin(args.durable,False)
+     root=Path(args.source).resolve(strict=True); candidate=Path(args.candidate).resolve(strict=True); output=Path(args.output).resolve(strict=True)
+     require(pin(read(candidate))==CANDIDATE,'complete candidate HIA differs')
+     require(pin(read(root/'examples/hia_bootstrap/cold_qualification_driver.hepta'))==ORIGINAL,'complete original HIA differs')
+@@ -192,7 +255,8 @@
+     deadline=request['deadline_ns']; sys.path.insert(0,str(root))
+     from tools.generate_hia_cold_qualification_plan import Plan
+     from tools.hia_native_seed_test_support import NativeSeeds,PINS
+-    report=dict(schema='hepta.audit.native-small-record-component.v1',passed=False,source_head=HEAD,source_tree=TREE,
++    report=dict(schema='hepta.audit.native-small-record-component.v2',passed=False,source_head=HEAD,source_tree=TREE,
++                prior_execution_success_originals_lost=PRIOR_ARTIFACT_LOSS,
+                 candidate_commit=CANDIDATE_COMMIT,candidate=CANDIDATE,original=ORIGINAL,owner_deadline_ns=deadline,
+                 body_seconds=180,cleanup_seconds=3,native_compiler_calls=[],native_controls=[],pairs=[],
+                 whole_cold_qualified=False,runtime_pair_qualified=False,native_execution_result_caching=False,
+@@ -204,6 +268,7 @@
+     def save():
+         report['elapsed_ns']=time.monotonic_ns()-begin
+         (output/'COMPONENT-RESULT.json').write_bytes(wire(report))
++        persist('component-result-checkpoint',wire(report))
+     def publish(name,raw,executable=False):
+         require(name not in published,'duplicate component product'); path=products/name
+         published[name]=write(path,raw,0o500 if executable else 0o400); report['products']=dict(published); return path
+@@ -215,6 +280,7 @@
+         def invoke(self,tool,raw,*argv):
+             tool=Path(tool).absolute(); require(tool.parent in (self.output,products),'compiler must be this run private product')
+             executable=read(tool); index=len(report['native_compiler_calls']); folder=calls/('compile-%03d'%index)
++            persist('compiler-executable:'+str(tool),executable,0o500)
+             folder.mkdir(mode=0o700); write(folder/'input.bin',raw); fd=sealed('component-compiler',executable,True)
+             row=dict(index=index,tool=str(tool),tool_pin=pin(executable),argv=list(argv),input=pin(raw),timeout_seconds=30)
+             report['native_compiler_calls'].append(row); started=time.monotonic_ns()
+@@ -229,6 +295,7 @@
+             finally: os.close(fd); save()
+ 
+     def call_native(name,image,stdin,fds):
++        persist('native-executable:'+name,image,0o500)
+         folder=calls/name; folder.mkdir(mode=0o700); write(folder/'request.bin',stdin)
+         held=[]; started=time.monotonic_ns(); row=dict(name=name,image=pin(image),request=pin(stdin),timeout_seconds=183)
+         report['native_controls'].append(row)
+@@ -260,6 +327,8 @@
+             child,row=call_native(group+'-'+tag+'-driver',image,raw,fds)
+             for fd,value,executable in held: check_fd(fd,value,executable)
+             actual=read(phase/'evidence.hiaqj')
++            for item in phase.iterdir():
++                persist('driver-phase:'+group+'-'+tag+'/'+item.name,read(item),stat.S_IMODE(item.stat().st_mode))
+             require(child.returncode==0 and not child.stderr and len(child.stdout)==64,'native driver did not complete')
+             require(child.stdout[:8]==b'HIAQOK01' and struct.unpack_from('<3Q',child.stdout,8)==(len(plan.nodes),len(plan_raw),len(actual)) and child.stdout[32:]==hashlib.sha256(actual).digest(),'native driver actual receipt differs')
+             write(folder/'plan.bin',plan_raw); write(folder/'receipt.bin',child.stdout)
+@@ -280,6 +349,7 @@
+             child,row=call_native(name+'-archiver',image,raw,fds)
+             for fd,value,executable in held: check_fd(fd,value,executable)
+             archive_raw=read(folder/'evidence.hiaqar'); row['archive']=pin(archive_raw)
++            persist('archive:'+name,archive_raw,stat.S_IMODE((folder/'evidence.hiaqar').stat().st_mode))
+             require(child.returncode==expected_exit and not child.stderr,'native archive result differs')
+             if expected_exit:
+                 require(child.stdout==b'' and archive_raw==b'','rejected archive published success/archive bytes'); return row
+@@ -372,11 +442,13 @@
+     return 0
+ 
+ def observe(args):
++    durable_begin(args.durable,True)
+     root=Path(args.source).resolve(strict=True); candidate=Path(args.candidate).resolve(strict=True); output=Path(args.output).absolute()
+     require(not output.exists() and not output.is_relative_to(root),'new independent output required')
+     require(shutil.disk_usage(output.parent).free>=256<<20,'component space preflight')
+     output.mkdir(mode=0o700)
+-    report=dict(schema='hepta.audit.native-small-record-owner.v1',passed=False,source=str(root),source_head=HEAD,source_tree=TREE,
++    report=dict(schema='hepta.audit.native-small-record-owner.v2',passed=False,source=str(root),source_head=HEAD,source_tree=TREE,
++                prior_execution_success_originals_lost=PRIOR_ARTIFACT_LOSS,
+                 candidate_commit=CANDIDATE_COMMIT,candidate=pin(read(candidate)),observer=pin(read(__file__)),
+                 whole_cold_qualified=False,runtime_pair_qualified=False,body_seconds=180,cleanup_seconds=3)
+     before=None; started=time.monotonic_ns()
+@@ -387,9 +459,12 @@
+         sys.path.insert(0,str(root))
+         from tools import hia_selfhost_process_owner as owner
+         inner=output/'component'; inner.mkdir(mode=0o700)
+-        command=[sys.executable,'-I','-S','-B',str(Path(__file__).resolve()),'--inner','--source',str(root),'--candidate',str(candidate),'--output',str(inner),'--owner-request',str(output/'owner.json.request.json')]
++        command=[sys.executable,'-I','-S','-B',str(Path(__file__).resolve()),'--inner','--source',str(root),'--candidate',str(candidate),'--output',str(inner),'--owner-request',str(output/'owner.json.request.json'),'--durable',str(DURABLE)]
+         receipt=owner.run_owned(command,cwd=str(output),env=dict(ENV),stdout_path=output/'component.stdout',stderr_path=output/'component.stderr',receipt_path=output/'owner.json',qualification_seconds=180,cleanup_seconds=3)
+         report['owner']=receipt
++        for name in ('owner.json','owner.json.request.json','owner.json.stdout.log','owner.json.stderr.log','component.stdout','component.stderr'):
++            persist_small(output/name,name)
++        persist_small(inner/'COMPONENT-RESULT.json','COMPONENT-RESULT.json')
+         require(receipt.get('status')=='OWNED_PROCESS_COMPLETED' and receipt.get('returncode')==0 and receipt.get('supervisor_returncode')==0 and receipt.get('cleanup',{}).get('complete') is True and receipt.get('cleanup',{}).get('observed_echild') is True,'component owner did not return complete success')
+         component_result=read(inner/'COMPONENT-RESULT.json'); report['component_result']=pin(component_result)
+         require(json.loads(component_result)['passed'] is True,'finite native component failed')
+@@ -405,12 +480,19 @@
+         except BaseException:
+             report['source_after_error']=traceback.format_exc(); report['passed']=False
+         report['elapsed_ns']=time.monotonic_ns()-started; write(output/'RESULT.json',wire(report))
++        persist_small(output/'RESULT.json','RESULT.json')
++        custody=durable_check()
++        target=DURABLE/'CUSTODY.json'
++        fd=os.open(target,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o400)
++        with os.fdopen(fd,'wb') as stream:
++            stream.write(wire(custody)); stream.flush(); os.fsync(stream.fileno())
+         print(json.dumps(dict(passed=report['passed'],result=str(output/'RESULT.json'),result_pin=pin(wire(report)))),flush=True)
+     return 0 if report['passed'] else 1
+ 
+ if __name__=='__main__':
+     parser=argparse.ArgumentParser(description=__doc__)
+     parser.add_argument('--source',required=True); parser.add_argument('--candidate',required=True)
+-    parser.add_argument('--output',required=True); parser.add_argument('--owner-request'); parser.add_argument('--inner',action='store_true')
++    parser.add_argument('--output',required=True); parser.add_argument('--durable',required=True)
++    parser.add_argument('--owner-request'); parser.add_argument('--inner',action='store_true')
+     selected=parser.parse_args()
+     raise SystemExit(component(selected) if selected.inner else observe(selected))
