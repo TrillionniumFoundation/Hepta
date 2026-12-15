@@ -2,11 +2,11 @@ name: Current1913 complete source controls
 on:
   push:
     branches:
-      - audit/hia-current1913-bound-source-actions-38b4-v3
+      - audit/hia-current1913-bound-source-actions-38b4-v4
 permissions:
   contents: read
 concurrency:
-  group: hia-current1913-bound-source-actions-38b4-v3
+  group: hia-current1913-bound-source-actions-38b4-v4
   cancel-in-progress: false
 jobs:
   complete-source-controls:
@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: TrillionniumFoundation/Hepta
-          ref: a489430287afa021f20772adaffb407267bd8cd0
+          ref: e6b15bd24a2ba2b39a778ab4417c83c8142a0188
           path: product
           persist-credentials: false
           fetch-depth: 1

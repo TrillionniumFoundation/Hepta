@@ -23,17 +23,17 @@ import time
 import traceback
 
 INPUT = {
-    "head": "a489430287afa021f20772adaffb407267bd8cd0",
-    "tree": "5bace687c326a57970c8918ecd740e9a9a4d3a6e",
+    "head": "e6b15bd24a2ba2b39a778ab4417c83c8142a0188",
+    "tree": "424d584a6f5ae0bbe8d791f48902da3b5236bee0",
     "source_count": 11244,
-    "source_bytes": 704442971,
+    "source_bytes": 704443176,
     "expected_tests": 27,
     "inner_seconds": 180,
     "cleanup_seconds": 3,
     "test_selector": "tests.test_hia_current_composition_ordinary_profile",
     "native_authority_sha256": "0e59205db3c29c552a864f2bc171876eb2fe572facb01a803c74d2f594732924",
 }
-RUNNER_BRANCH = "audit/hia-current1913-bound-source-actions-38b4-v3"
+RUNNER_BRANCH = "audit/hia-current1913-bound-source-actions-38b4-v4"
 RUNNER_FILES = (".github/workflows/hia-current1913-source.yml", "observe_current1913.py")
 TEST_OWNER_PIN = {"bytes": 2142, "sha256": "2db0eb85d2be8d70b2d601287e4e9161c32ae85381a2f8417a6d36d9c24b4437"}
 EXPECTED_CLASSES = ["CurrentCompositionOrdinaryProfileSourceTests","CurrentCompositionOrdinaryBindingSourceTests"]
