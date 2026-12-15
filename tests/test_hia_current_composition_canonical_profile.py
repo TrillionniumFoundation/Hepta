@@ -3,6 +3,8 @@ import ast
 from copy import deepcopy
 import json
 from pathlib import Path
+import subprocess
+import sys
 from types import ModuleType, SimpleNamespace
 import unittest
 from unittest.mock import patch
@@ -67,28 +69,43 @@ def normal_fixture():
                  'qualification_factory_profile': 'current-word-factory-v1'}
 
 
+def actual_selection():
+    """Read actual committed bytes under the reader's original -I -B discipline."""
+    selected = current._Selection(current.PROFILE)
+    try:
+        exported = selected.program('--export')
+        bound = selected.program('--bind')
+        assert bound.PROFILE == current.PROFILE
+        assert bound.modules().retained is selected.original.retained
+        assert bound.modules().export.check_preparation_selection.__self__ is selected
+        assert bound.modules().export.reviewed_metadata.__self__ is selected
+        assert exported.__file__ == str(ROOT / current.EXPORT)
+        selected.checked_readers(bound.modules(), selected.source.read)
+        authority = json.loads(raw(current.AUTHORITY))['paths']
+        assert len(authority) == 1913 and set(authority).issubset(selected.source.inputs)
+        for name, expected in ((current.METADATA, current.METADATA_PIN),
+                               (current.AUTHORITY, current.AUTHORITY_PIN)):
+            captured = selected.capture.rows[str(ROOT / name)]
+            assert (captured['bytes'], captured['sha256']) == expected
+        assert raw(current.SELF) == current.EXECUTED_SOURCE
+        return {'actual_sources': len(authority), 'readers': ['--export', '--bind'],
+                'native_executed': False, 'publication_executed': False}
+    finally:
+        selected.verify()
+
+
 class CurrentCompositionCanonicalSourceTests(unittest.TestCase):
     def test_actual_committed_source_selects_both_private_readers_without_native_execution(self):
-        selected = current._Selection(current.PROFILE)
-        try:
-            exported = selected.program('--export')
-            bound = selected.program('--bind')
-            self.assertEqual(bound.PROFILE, current.PROFILE)
-            self.assertEqual(bound.modules().retained, selected.original.retained)
-            self.assertIs(bound.modules().export.check_preparation_selection.__self__, selected)
-            self.assertIs(bound.modules().export.reviewed_metadata.__self__, selected)
-            self.assertEqual(exported.__file__, str(ROOT / current.EXPORT))
-            selected.checked_readers(bound.modules(), selected.source.read)
-            authority = json.loads(raw(current.AUTHORITY))['paths']
-            self.assertEqual(len(authority), 1913)
-            self.assertTrue(set(authority).issubset(selected.source.inputs))
-            for name, expected in ((current.METADATA, current.METADATA_PIN),
-                                   (current.AUTHORITY, current.AUTHORITY_PIN)):
-                captured = selected.capture.rows[str(ROOT / name)]
-                self.assertEqual((captured['bytes'], captured['sha256']), expected)
-            self.assertEqual(raw(current.SELF), current.EXECUTED_SOURCE)
-        finally:
-            selected.verify()
+        code = ('import sys,json;sys.path.insert(0,' + repr(str(ROOT)) + ');'
+                'from tests.test_hia_current_composition_canonical_profile import actual_selection;'
+                'print(json.dumps(actual_selection(),sort_keys=True))')
+        observed = subprocess.run([sys.executable, '-I', '-B', '-c', code],
+                                  cwd=ROOT, capture_output=True, timeout=120)
+        self.assertEqual(observed.returncode, 0, observed.stderr.decode(errors='replace'))
+        self.assertEqual(observed.stderr, b'')
+        self.assertEqual(json.loads(observed.stdout), {'actual_sources': 1913,
+                         'readers': ['--export', '--bind'], 'native_executed': False,
+                         'publication_executed': False})
 
     def test_fixed_native_catalog_and_profile_use_actual_bytes(self):
         current._native_profile(raw)
