@@ -1,13 +1,13 @@
-name: Read actual current public-proof products
+name: Transport fixed original 58062c cold ZIP
 on:
   push:
     branches:
-      - audit/hia-public-proof-success-data-38b4-v1
+      - audit/hia-58062c-original-zip-transport-38b4-v1
 permissions:
   contents: write
   actions: read
 concurrency:
-  group: hia-public-proof-success-data-38b4-v1
+  group: hia-58062c-original-zip-transport-38b4-v1
   cancel-in-progress: false
 jobs:
   data-only:
@@ -18,18 +18,19 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 1
-      - name: Verify the complete original successful archive and transport fixed data
+      - name: Transport only the exact original ZIP and verify complete public bytes
         timeout-minutes: 5
         env:
           HIA_DATA_TOKEN: ${{ github.token }}
-          HIA_READBACK_OUTPUT: ${{ runner.temp }}/public-proof-success-data
+          HIA_READBACK_OUTPUT: ${{ runner.temp }}/fixed-58062c-original-zip
+          HIA_READER_SHA256: '6e1d448c2eefbe5ef19f3166a28ead100882f657e458112e2506fcd482de8190'
         run: python3 -I -B read_original.py
-      - name: Retain original success, complete maps and actual product bytes
+      - name: Preserve the data-only transport result
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: public-proof-success-data-${{ github.run_id }}
-          path: ${{ runner.temp }}/public-proof-success-data/
+          name: fixed-58062c-original-zip-transport-${{ github.run_id }}
+          path: ${{ runner.temp }}/fixed-58062c-original-zip/
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 30
