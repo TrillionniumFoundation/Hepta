@@ -1,0 +1,165 @@
+{
+  "all_original_failure_results_preserved": true,
+  "failure_classification": "Both terminal native executions use the full-cold absolute deadline and record the existing pre-fork deadline branch; not a leaf compiler result mismatch.",
+  "original_owner": {
+    "bytes": 720,
+    "git_blob": "480e65bd14e75487ac6cbd9b552db0b33a24f0d5",
+    "sha256": "036461956980d48a88c8ed08539bc2027aa043cb4223479aa415eeda9e7ab53d"
+  },
+  "phase14_and_encoder_full_sources": {
+    "encode_receipt": "def encode_receipt(w:mutbuf) -> u64:\n    raw = get(w, 336)\n    signal = raw & 127\n    code = choose(signal == 0, raw >> 8, 0 - signal)\n    if get(w, 40) == 0:\n        code = 18446744073709551360\n    put(w, 4096, 3544423351558687048)\n    put(w, 4104, code)\n    put(w, 4112, get(w, 32))\n    put(w, 4120, raw)\n    put(w, 4128, get(w, 40))\n    put(w, 4136, get(w, 256))\n    put(w, 4144, get(w, 264))\n    put(w, 4152, get(w, 280))\n    put(w, 4160, get(w, 288))\n    put(w, 4168, get(w, 272))\n    put(w, 4176, get(w, 296))\n    put(w, 4184, get(w, 432))\n    complete = get(w, 304) != 0 and get(w, 312) != 0 and get(w, 272) == 0 and get(w, 296) == 0 and get(w, 440) == 0\n    complete = complete and get(w, 256) == get(w, 264) and get(w, 280) == get(w, 288)\n    put(w, 4192, choose(complete, 1, 0))\n    put(w, 4200, choose(get(w, 344) == 3, 1, 0))\n    put(w, 4208, get(w, 128) * 1000000000 + get(w, 136) - get(w, 24))\n    put(w, 4216, get(w, 448))\n    return 0",
+    "prepare_owner": "def prepare_owner(s:readbuf, o:mutbuf, w:mutbuf, phase:u64, result:u64) -> u32:\n    if failed(result):\n        return 0\n    if phase == 7:\n        index = get(w, 416)\n        put(w, 72 + 16 * index, getn(w, 768, 4))\n        put(w, 80 + 16 * index, getn(w, 772, 4))\n        return call(o, w, 8, 72, getn(w, 768, 4), 4, 2048, 0, 0, 0, 0)\n    if phase == 8:\n        index = get(w, 416) + 1\n        put(w, 416, index)\n        if index < 3:\n            return call(o, w, 7, 293, 768, 524288, 0, 0, 0, 0, 3)\n        put(w, 784, 16386)\n        return call(o, w, 9, 14, 0, 784, 792, 8, 0, 0, 60)\n    if phase == 9:\n        return call(o, w, 10, 157, 1, 15, 0, 0, 0, 0, 0)\n    if phase == 10:\n        return call(o, w, 11, 110, 0, 0, 0, 0, 0, 0, 0)\n    if phase == 11:\n        if result != uint(s, 8):\n            return 0\n        return call(o, w, 12, 289, 18446744073709551615, 784, 8, 526336, 0, 0, 12)\n    if phase == 12:\n        put(w, 64, result)\n        return call(o, w, 13, 283, 1, 526336, 0, 0, 0, 0, 0)\n    if phase == 13:\n        put(w, 56, result)\n        return call(o, w, 14, 228, 1, 128, 0, 0, 0, 0, 12)\n    if phase == 14:\n        now = get(w, 128) * 1000000000 + get(w, 136)\n        put(w, 24, now)\n        if now >= uint(s, 16):\n            put(w, 32, 1)\n            put(w, 304, 1)\n            put(w, 312, 1)\n            return call(o, w, 42, 74, uint(s, 40), 0, 0, 0, 0, 0, 0)\n        timer_value(w, uint(s, 16))\n        return call(o, w, 15, 286, get(w, 56), 1, 1536, 0, 0, 0, 48)\n    if phase == 15:\n        return relocate(o, w, 16, 2048, uint(s, 72) + 1, 8192)\n    if phase == 16:\n        return relocate(o, w, 17, 2688, uint(s, 80) + 1, 8832)\n    return call(o, w, 170, 39, 0, 0, 0, 0, 0, 0, 0)"
+  },
+  "product_execution": false,
+  "rows": [
+    {
+      "journal_status": 74,
+      "node_index": 19315,
+      "op": 5,
+      "phase": "original-scalar-casts",
+      "receipt": {
+        "bytes": 128,
+        "git_blob": "d565298791fd0dca5995b58c587f12e3a0b1adcf",
+        "sha256": "e9ddfae5dbb04dfd86cd8c03444c91a126ed558ed59d4f5390e3c13eacc083a7"
+      },
+      "receipt_qwords": [
+        3544423351558687048,
+        18446744073709551360,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        4607,
+        0
+      ],
+      "request": {
+        "bytes": 239,
+        "git_blob": "dfe6bdd0fd0f756667afc95eae637965b1f0bed8",
+        "sha256": "cbe72c4e0eb4cb73ef12ebc1f2f390271406474e600226dc3118528f82d2d4b9"
+      },
+      "request_qwords": [
+        3544405840977021256,
+        22478,
+        331282414824,
+        71,
+        117,
+        118,
+        119,
+        125,
+        120,
+        1,
+        4,
+        16777216,
+        16777216,
+        3000000000,
+        0,
+        0
+      ],
+      "root_owner_deadline_ns": 331282414824,
+      "same_absolute_deadline": true,
+      "source_interpretation": {
+        "capture_complete": 1,
+        "pre_fork_deadline_branch": "prepare_owner phase14 now >= uint(s,16)",
+        "stop_reason": 1,
+        "stream_fsync_complete": 1,
+        "subprocess_owner_elapsed_ns": 4607,
+        "subprocess_return_sentinel": -256,
+        "target_child_pid": 0,
+        "target_child_reaped": 0,
+        "target_child_was_not_forked": true
+      },
+      "whole_result": {
+        "bytes": 439,
+        "git_blob": "7b99204f74661f1c4e50fab7e4be77d5245e8166",
+        "sha256": "687a5062ead687374e569a98c554a414417e624ea9ffd6daa190a47eba8b562a"
+      },
+      "whole_result_base64": "SElBUVJSMDEAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAA7wAAAAAAAAAAAAAAAAAAAEhJQVNCUjAxAP////////8BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAD/EQAAAAAAAAAAAAAAAAAApaWlpaWlpaVISUFTVUIwMc5XAAAAAAAA6Hz4IU0AAABHAAAAAAAAAHUAAAAAAAAAdgAAAAAAAAB3AAAAAAAAAH0AAAAAAAAAeAAAAAAAAAABAAAAAAAAAAQAAAAAAAAAAAAAAQAAAAAAAAABAAAAAABe0LIAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAY2hpbGQABQAAAAAAAABQQVRIPQAMAAAAAAAAAExBTkc9Qy5VVEYtOAAOAAAAAAAAAExDX0FMTD1DLlVURi04AAYAAAAAAAAAVFo9VVRDAEhJQVBGRDAxAQAAAAAAAABuAAAAAAAAAA=="
+    },
+    {
+      "journal_status": 74,
+      "node_index": 17248,
+      "op": 5,
+      "phase": "modified-scalar-casts",
+      "receipt": {
+        "bytes": 128,
+        "git_blob": "d1cc3407b0888850cf9944455de361033936644f",
+        "sha256": "4ce26dc55a366cb229edbe43d26e45b82f0972c04273cf7615d3524f7a60b53e"
+      },
+      "receipt_qwords": [
+        3544423351558687048,
+        18446744073709551360,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        6220,
+        0
+      ],
+      "request": {
+        "bytes": 239,
+        "git_blob": "12b099dffe59dcb2fc2db2de2d810442b18431fa",
+        "sha256": "9d63af857cf27d27005e07a5ff028373a38c11f6a49aa0ad284737c43f1d52b9"
+      },
+      "request_qwords": [
+        3544405840977021256,
+        22477,
+        331282414824,
+        71,
+        103,
+        104,
+        105,
+        82,
+        106,
+        1,
+        4,
+        16777216,
+        16777216,
+        3000000000,
+        0,
+        0
+      ],
+      "root_owner_deadline_ns": 331282414824,
+      "same_absolute_deadline": true,
+      "source_interpretation": {
+        "capture_complete": 1,
+        "pre_fork_deadline_branch": "prepare_owner phase14 now >= uint(s,16)",
+        "stop_reason": 1,
+        "stream_fsync_complete": 1,
+        "subprocess_owner_elapsed_ns": 6220,
+        "subprocess_return_sentinel": -256,
+        "target_child_pid": 0,
+        "target_child_reaped": 0,
+        "target_child_was_not_forked": true
+      },
+      "whole_result": {
+        "bytes": 439,
+        "git_blob": "ee592c8b5e11d88686c9e8b45e574b19cdcdc7ef",
+        "sha256": "d95df4c5685f68fecd5245ed17381a1d2039908087e07762c0a9a04e8b84fd46"
+      },
+      "whole_result_base64": "SElBUVJSMDEAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAA7wAAAAAAAAAAAAAAAAAAAEhJQVNCUjAxAP////////8BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAABMGAAAAAAAAAAAAAAAAAAApaWlpaWlpaVISUFTVUIwMc1XAAAAAAAA6Hz4IU0AAABHAAAAAAAAAGcAAAAAAAAAaAAAAAAAAABpAAAAAAAAAFIAAAAAAAAAagAAAAAAAAABAAAAAAAAAAQAAAAAAAAAAAAAAQAAAAAAAAABAAAAAABe0LIAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAY2hpbGQABQAAAAAAAABQQVRIPQAMAAAAAAAAAExBTkc9Qy5VVEYtOAAOAAAAAAAAAExDX0FMTD1DLlVURi04AAYAAAAAAAAAVFo9VVRDAEhJQVBGRDAxAQAAAAAAAABgAAAAAAAAAA=="
+    }
+  ],
+  "run_id": 49550659308,
+  "schema": "hepta.original-failed-cold-terminal-subprocess-readback.v1",
+  "subprocess_author": {
+    "bytes": 24405,
+    "git_blob": "0a62c83f75cd09333f9bb6ff453811253786df85",
+    "sha256": "759771fe3446a36a51cac901aa1c3240031864c38b4d49e38d6527236db3002e"
+  }
+}
