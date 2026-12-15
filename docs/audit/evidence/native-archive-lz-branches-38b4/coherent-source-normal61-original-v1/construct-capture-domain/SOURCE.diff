@@ -1,0 +1,37 @@
+--- original-unbound/read_original.py
++++ captured-count-unbound/read_original.py
+@@ -27,6 +27,7 @@
+ SOURCE_COUNT = None
+ SOURCE_BYTES = None
+ NATIVE_SOURCE_BYTES = None
++CAPTURED_INPUT_COUNT = None
+ OBSERVER_BLOB = None
+ HEADER_NAMES = ('magic status owner_pid request_parent_pid started_ns deadline_ns timeout_seconds '
+     'cleanup_budget_ns leader_pid leader_returncode deadline_expired leader_terminal_observed '
+@@ -131,7 +132,7 @@
+ assert all(value is not None for value in (
+     ARCHIVE_BYTES, ARCHIVE_SHA, HEAD, TREE, RUNNER, RUNNER_TREE, SOURCE, EVIDENCE,
+     RUN_ID, JOB_ID, ARTIFACT_ID, ARCHIVE_MEMBERS, EXPANDED_BYTES, SOURCE_COUNT,
+-    SOURCE_BYTES, NATIVE_SOURCE_BYTES, OBSERVER_BLOB,
++    SOURCE_BYTES, NATIVE_SOURCE_BYTES, CAPTURED_INPUT_COUNT, OBSERVER_BLOB,
+ )), 'actual construct/export data inputs are UNBOUND'
+ 
+ OUT.mkdir(mode=0o700, exist_ok=False)
+@@ -229,7 +230,7 @@
+         source_index={r['path']:r for r in before}
+         assert outer['captured_inputs_before']==outer['captured_inputs_after']
+         captured=outer['captured_inputs_before']
+-        assert len(captured)==1948
++        assert len(captured)==CAPTURED_INPUT_COUNT
+         for path,row in captured.items():
+             assert len(row['physical_stamp'])==8 and all(type(x) is int for x in row['physical_stamp'])
+             assert row['physical_stamp'][-1]==1
+@@ -362,7 +363,7 @@
+             original_outer_seconds=outer['wall_seconds'],source_files=len(before),source_bytes=SOURCE_BYTES,
+             source_bytes_modes_and_git_tree_before_after_equal=True,
+             captured_physical_input_count=len(captured),captured_physical_before_after_equal=True,
+-            physical_scope=f'All 1948 explicitly captured inputs have complete original physical stamps; all {SOURCE_COUNT} source records retain bytes/mode/Git, not an invented full physical snapshot.',
++            physical_scope=f'All {CAPTURED_INPUT_COUNT} explicitly captured inputs have complete original physical stamps; all {SOURCE_COUNT} source records retain bytes/mode/Git, not an invented full physical snapshot.',
+             runner_before_after_equal=True,original_calls=[dict(label=r['label'],returncode=r['returncode'],
+                 elapsed_ns=r['elapsed_ns'],limit_seconds=r['observer_timeout_seconds'],
+                 leader_terminal=r['leader_terminal'],process_group_terminal=r['process_group_terminal']) for r in outer['calls']],
