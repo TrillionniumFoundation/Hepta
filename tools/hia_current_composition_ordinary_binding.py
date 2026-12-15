@@ -18,6 +18,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import stat
+import struct
 import sys
 from types import CodeType, FunctionType, MappingProxyType, ModuleType, SimpleNamespace
 
@@ -261,9 +262,10 @@ def validate_registry(value):
     for item in view["products"].values():
         checked_pin(item)
     normal = view["normal_generation"]
-    _keys(normal, ("report", "manifest", "base_commit"), "complete normal generation custody required")
+    _keys(normal, ("report", "manifest", "binary_manifest", "base_commit"),
+          "complete normal generation custody required")
     digest(normal["base_commit"], 40)
-    for key in ("report", "manifest"):
+    for key in ("report", "manifest", "binary_manifest"):
         _keys(normal[key], ("path", "pin"), "fixed normal-generation input required")
         name = path_name(normal[key]["path"])
         expected = checked_pin(normal[key]["pin"])
@@ -681,15 +683,17 @@ def check_normal_generation(binding, capture, native):
     selected = binding["views"]["normal_generation"]
     raw = capture.read(selected["report"]["path"])
     manifest_raw = capture.read(selected["manifest"]["path"])
+    binary_raw = capture.read(selected["binary_manifest"]["path"])
     require(pin(raw) == selected["report"]["pin"]
-            and pin(manifest_raw) == selected["manifest"]["pin"],
+            and pin(manifest_raw) == selected["manifest"]["pin"]
+            and pin(binary_raw) == selected["binary_manifest"]["pin"],
             "complete original normal-preparation bytes differ")
     record, manifest = document(raw), document(manifest_raw)
     require(record["schema"] == "hepta.hia.current-native-source-preparation.v1"
             and record["passed"] is True and record["development_authoring"] is True
             and record["base_commit"] == selected["base_commit"]
             and record["source_count"] == 1913
-            and record["source_manifest"] == pin(manifest_raw)
+            and record["source_manifest"] == pin(binary_raw)
             and record["source_authority"] == AUTHORITY_PIN
             and record["native_contract"] == binding["source"]["contract"]
             and record["ndu_construction_profile"] == "current-composition-ndu-v1"
@@ -698,7 +702,18 @@ def check_normal_generation(binding, capture, native):
             and record["whole_cold_qualified"] is False
             and record["whole_native_delivery_qualified"] is False,
             "normal-preparation source/profile/scope differs")
-    require(manifest == native, "complete normal-preparation native manifest differs")
+    require(manifest == native and len(native) == 1913,
+            "complete normal-preparation native manifest differs")
+    files = binding["source"]["native_files"]
+    require(set(files) == set(native)
+            and all(files[name]["sha256"] == digest for name, digest in native.items()),
+            "normal-preparation source pins differ from the actual native map")
+    expected_binary = b"HIASXM01" + struct.pack("<3Q", len(native), 1, 0) + b"".join(
+        struct.pack("<2Q", len(name.encode("ascii")), files[name]["bytes"]) +
+        bytes.fromhex(digest) + name.encode("ascii") for name, digest in sorted(native.items()))
+    require(binary_raw == expected_binary
+            and record["source_bytes"] == sum(files[name]["bytes"] for name in native),
+            "complete normal-preparation binary manifest differs")
     labels = ("release-source-dependencies", "release-stage-recipes", "worker-native-authority",
         "source-qualification-phases", "native-contract-producer", "worker-native-authority-check",
         "source_release_cold_admit-check", "cold_report_admit-check", "release-stage-recipes-check",
