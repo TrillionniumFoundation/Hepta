@@ -100,6 +100,9 @@ def _fixture(folder, *, now=100.0):
     executable = root / "hia-workspace-compile"
     executable.write_bytes(code)
     executable.chmod(0o600)
+    # The data-only writer lazily imports product helpers. Finish it before
+    # freezing the actual loaded-source authority for this fixture.
+    obj = _object()
     # Only the authority lookup is controlled. Loaded product origins and
     # their file hashes are real; the five native source rows are unit data.
     paths = source._loaded_source_binding(ROOT)
@@ -120,7 +123,7 @@ def _fixture(folder, *, now=100.0):
     return SimpleNamespace(root=root, output=parent / "result", code=code,
                            executable=executable, sources=sources, metadata=metadata,
                            manifest=manifest, pin=sha256(manifest.read_bytes()).hexdigest(),
-                           wire=wire, context=context, deadline=deadline, obj=_object())
+                           wire=wire, context=context, deadline=deadline, obj=obj)
 
 
 def _invoke(fixture, **changes):
