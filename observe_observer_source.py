@@ -1,11 +1,11 @@
-"""Observe thirteen original NDU source/custody controls and actual successor refusal."""
+"""Observe complete cold observer source relations and retained frame source controls; no native qualification."""
 from pathlib import Path
 import argparse, gzip, hashlib, importlib.metadata, json, os, platform
 import re, signal, stat, subprocess, sys, time, traceback
 
-HEAD = "4ba1ecfc91be4f227abb15c84a7cbb205c122163"
-TREE = "3e5ae12933091811d32e40d89a84a9c502322bd2"
-GROUPS = (("ndu-v99-source-controls", ("tests.test_hia_current_composition_ndu",), 14),)
+HEAD = "257f9665bbd2eb1db3ea2ad0680ced891455d351"
+TREE = "88b45aef53a65fbd0461f136ad5e4996b7e9d09b"
+GROUPS = (("cold-observer-source-controls", ("tests.test_hia_cold_native_transport_control_sources", "tests.test_hia_cold_native_transport_controls.ColdNativeTransportControlsSourceTests", "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests"), 23),)
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--source", required=True, type=Path)
@@ -20,7 +20,7 @@ TMP.mkdir(mode=0o700)
 os.environ.update(TMPDIR=str(TMP), PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1")
 sys.dont_write_bytecode = True
 START = time.monotonic()
-report = {"schema": "hepta.hia.retained-ndu-source-observation.v1",
+report = {"schema": "hepta.hia.cold-observer-source-relation-observation.v1",
           "head": HEAD, "tree": TREE, "passed": False, "calls": [],
           "scope": __doc__, "platform": platform.platform(), "python": sys.version,
           "run_id": os.environ.get("GITHUB_RUN_ID"),
@@ -72,7 +72,7 @@ def source_map():
             raise ValueError("source bytes, mode or physical identity differ: " + str(path))
         rows.append({"path": name.decode(), "mode": mode, "git_blob": actual,
                      **pin(raw), "physical": physical(before)})
-    if len(rows) != 11228 or sum(x["bytes"] for x in rows) != 703816994:
+    if len(rows) != 11228 or sum(x["bytes"] for x in rows) != 703871758:
         raise ValueError("complete source inventory differs")
     return rows
 

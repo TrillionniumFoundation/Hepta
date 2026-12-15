@@ -1,12 +1,12 @@
-name: HIA retained NDU fixture controls
+name: HIA cold observer source relations
 on:
   push:
     branches:
-      - audit/hia-retained-ndu-fixture-controls-38b4-v1
+      - audit/hia-cold-observer-source-relations-38b4-v1
 permissions:
   contents: read
 concurrency:
-  group: hia-retained-ndu-fixture-controls-38b4-v1
+  group: hia-cold-observer-source-relations-38b4-v1
   cancel-in-progress: false
 jobs:
   retained-controls:
@@ -24,11 +24,11 @@ jobs:
           path: audit
           persist-credentials: false
           fetch-depth: 1
-      - name: Check out the exact retained NDU fixture correction
+      - name: Check out the exact observer source relation correction
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: TrillionniumFoundation/Hepta
-          ref: 4ba1ecfc91be4f227abb15c84a7cbb205c122163
+          ref: 257f9665bbd2eb1db3ea2ad0680ced891455d351
           path: product
           persist-credentials: false
           fetch-depth: 1
@@ -43,24 +43,24 @@ jobs:
         run: |
           set -euo pipefail
           command -v ld
-          python -m venv "$RUNNER_TEMP/hia-retained-ndu-venv"
-          "$RUNNER_TEMP/hia-retained-ndu-venv/bin/python" -m pip install --no-cache-dir \
+          python -m venv "$RUNNER_TEMP/hia-observer-source-venv"
+          "$RUNNER_TEMP/hia-observer-source-venv/bin/python" -m pip install --no-cache-dir \
             setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
-      - name: Run thirteen original controls and actual successor refusal once
+      - name: Run 23 source relation and frame controls once
         timeout-minutes: 12
         shell: bash
         run: |
           set -euo pipefail
-          "$RUNNER_TEMP/hia-retained-ndu-venv/bin/python" -I -B \
-            "$GITHUB_WORKSPACE/audit/observe_retained_ndu.py" \
+          "$RUNNER_TEMP/hia-observer-source-venv/bin/python" -I -B \
+            "$GITHUB_WORKSPACE/audit/observe_observer_source.py" \
             --source "$GITHUB_WORKSPACE/product" \
-            --evidence "$RUNNER_TEMP/hia-retained-ndu-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            --evidence "$RUNNER_TEMP/hia-observer-source-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
       - name: Preserve every original result and complete source maps
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: hia-retained-ndu-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/hia-retained-ndu-${{ github.run_id }}-${{ github.run_attempt }}/
+          name: hia-observer-source-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-observer-source-${{ github.run_id }}-${{ github.run_attempt }}/
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 30
