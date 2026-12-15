@@ -68,6 +68,28 @@ def normal_fixture():
 
 
 class CurrentCompositionCanonicalSourceTests(unittest.TestCase):
+    def test_actual_committed_source_selects_both_private_readers_without_native_execution(self):
+        selected = current._Selection(current.PROFILE)
+        try:
+            exported = selected.program('--export')
+            bound = selected.program('--bind')
+            self.assertEqual(bound.PROFILE, current.PROFILE)
+            self.assertEqual(bound.modules().retained, selected.original.retained)
+            self.assertIs(bound.modules().export.check_preparation_selection.__self__, selected)
+            self.assertIs(bound.modules().export.reviewed_metadata.__self__, selected)
+            self.assertEqual(exported.__file__, str(ROOT / current.EXPORT))
+            selected.checked_readers(bound.modules(), selected.source.read)
+            authority = json.loads(raw(current.AUTHORITY))['paths']
+            self.assertEqual(len(authority), 1913)
+            self.assertTrue(set(authority).issubset(selected.source.inputs))
+            for name, expected in ((current.METADATA, current.METADATA_PIN),
+                                   (current.AUTHORITY, current.AUTHORITY_PIN)):
+                captured = selected.capture.rows[str(ROOT / name)]
+                self.assertEqual((captured['bytes'], captured['sha256']), expected)
+            self.assertEqual(raw(current.SELF), current.EXECUTED_SOURCE)
+        finally:
+            selected.verify()
+
     def test_fixed_native_catalog_and_profile_use_actual_bytes(self):
         current._native_profile(raw)
         actual = raw(current.PROFILE_RESOURCE)
