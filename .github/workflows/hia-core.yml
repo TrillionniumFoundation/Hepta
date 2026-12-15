@@ -24,6 +24,8 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main
       - name: Hosted ARM64 Agent object profiles without target execution
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_hosted_scalar_producer
+      - name: Supplied AArch64 static linked-function byte relation controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_final_image
       - name: Explicit ARM64 object proof selection and non-solving custody controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls
       - name: Explicit v8 leaf original identity and projection refusal controls
@@ -500,6 +502,8 @@ jobs:
         env:
           HEPTA_HIA_MACHINE_ENCODING_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
           HEPTA_HIA_MACHINE_ENCODING_FIXTURE_EVIDENCE: ${{ runner.temp }}/machine-encoding-fixture
+      - name: Supplied AArch64 linked-function and fresh object proof controls
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_linked_validation
       - name: Native HIA A64 encoding and explicit object identity controls
         run: |
           python -B - <<'PYA64ENCODING'
