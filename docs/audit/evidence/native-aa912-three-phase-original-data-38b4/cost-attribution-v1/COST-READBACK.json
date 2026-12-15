@@ -1,0 +1,3462 @@
+{
+  "counts": {
+    "mode0_elapsed_ns": 205938394870,
+    "nodes": 367024,
+    "observed_between_request_gap_ns": 88526915268,
+    "observed_gap_count": 16497,
+    "op5": 19179
+  },
+  "cpu_tick_units": "Raw kernel SIGCHLD ticks retained. 100 USER_HZ conversion is illustrative, consistent with strace annotations, not a separately observed runner CLK_TCK measurement.",
+  "duplicate_cpu_reports": {
+    "41002": 2,
+    "41006": 2
+  },
+  "exec_roles": {
+    "/home/runner/work/_temp/hia-aa91": {
+      "cpu_rows": 0,
+      "exec_count": 1,
+      "missing": [
+        2475
+      ],
+      "system_ticks": 0,
+      "user_ticks": 0
+    },
+    "archive": {
+      "cpu_rows": 30,
+      "exec_count": 31,
+      "missing": [
+        40976
+      ],
+      "system_ticks": 127,
+      "user_ticks": 5829
+    },
+    "child": {
+      "cpu_rows": 19181,
+      "exec_count": 19181,
+      "missing": [],
+      "system_ticks": 26,
+      "user_ticks": 12476
+    },
+    "hia-cold-child": {
+      "cpu_rows": 19179,
+      "exec_count": 19181,
+      "missing": [
+        41001,
+        41005
+      ],
+      "system_ticks": 0,
+      "user_ticks": 0
+    },
+    "hia-cold-cli": {
+      "cpu_rows": 2,
+      "exec_count": 2,
+      "missing": [],
+      "system_ticks": 32,
+      "user_ticks": 785
+    },
+    "phase_driver": {
+      "cpu_rows": 34,
+      "exec_count": 34,
+      "missing": [],
+      "system_ticks": 1102,
+      "user_ticks": 7556
+    },
+    "scheduler": {
+      "cpu_rows": 1,
+      "exec_count": 1,
+      "missing": [],
+      "system_ticks": 45,
+      "user_ticks": 2024
+    }
+  },
+  "limitations": [
+    "CPU sums and overlapping worker intervals are not phase wall times.",
+    "Only adjacent unclamped mode0 requests provide exact intervals.",
+    "Gap includes scheduling, launch, journal/hash/copy and intervening nodes; not isolated pack cost.",
+    "30/31 archives have CPU observations; pid40976 is missing.",
+    "CLI node100 has no completion record or actual image binding; extra execs do not supply it.",
+    "Zero CPU ticks is not proof of no CPU cost. No performance gain or qualification claimed."
+  ],
+  "original_artifact": 16853137678,
+  "original_job": 152331927728,
+  "original_run": 49483320956,
+  "owner": {
+    "cleanup_seconds": 3,
+    "deadline_ns": 272868178694,
+    "exit_code": 124,
+    "start_ns": 92868178694,
+    "status": 2,
+    "stop_ns": 272870031246,
+    "wall_seconds": 180,
+    "workers": 2
+  },
+  "phase_input_pins": [
+    {
+      "op5": {
+        "bytes": 2936452,
+        "git_blob": "1e2fe3cb7ea8d5de40ced53eb4636066f1629cc1",
+        "sha256": "3c1427a661f3313cd4e865b9f6fcb215ba6bb4588af22a7f50986666c759a009"
+      },
+      "phase": "modified-multi",
+      "result": {
+        "bytes": 21086,
+        "git_blob": "a826b78a9d285d5f63535d3b4f387936dbb85bd7",
+        "sha256": "6bd37008384917320c8ce31cedb06b5b81a64ddbeb8bffad0552ae93f65e16d6"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 14824,
+        "git_blob": "cea4e3c4c506f26e8aac6cd50517137985a6f057",
+        "sha256": "80111cbda8aef0fed64ce9b13c900c0afc910078f6089e0adb5ad473caf14b78"
+      },
+      "phase": "modified-cli",
+      "result": {
+        "bytes": 21735,
+        "git_blob": "7f4ba0bfbf868f0cdf4281503fdfff492de486ee",
+        "sha256": "f6fcd8b4dce28fcb77eb8741a8031236cc3a419ef009315390b3ee3ad3cacbae"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 14822,
+        "git_blob": "af492bc039f129ae5c42c5091253550bc4785377",
+        "sha256": "209a7f6a963a6620f854269a692c897fb57804554d785eb754bacd72d039e147"
+      },
+      "phase": "original-cli",
+      "result": {
+        "bytes": 21738,
+        "git_blob": "e4ccf5a123d6dde6450196ecb7f4fc1329f5bbab",
+        "sha256": "9108b47dcfc36d7556264f4a754a72f25587b58a5c88c8eb51c1fb48bddaf138"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 1932676,
+        "git_blob": "329d747748435adedf00a919e9314f7b1879614d",
+        "sha256": "074ac4bbe8e17c3f1cea7a1b784134dd276e53f85256c6e3eb281fb72ec4a78a"
+      },
+      "phase": "reference-signed",
+      "result": {
+        "bytes": 21888,
+        "git_blob": "b7fe6ce74be18f9dea0cf460974872ce8ad2b46e",
+        "sha256": "1b80d89d6aef2bbdf76502bf1eef1e6b72ec9241b6614e10055280df608ee3fd"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 73067,
+        "git_blob": "799566bdb07e26aabd73b3fc8cb45819c71bd588",
+        "sha256": "41b42b8282ebacbeffad8a5c0491b41cfec608652d73e1adc5954dd21bf34459"
+      },
+      "phase": "reference-capacity",
+      "result": {
+        "bytes": 22220,
+        "git_blob": "d06e5c66e67361b19aa58afcf68e8104ce9c61f6",
+        "sha256": "fbe352b85cbf06874644b39f0d5abe6f267f7c8a453b32976f1cee6ae6f13580"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 2355068,
+        "git_blob": "2a1bfd059b8dd77746767f518d1cae1961b87f07",
+        "sha256": "b2eea5eb3ebac5bbe599938996ec34eb3b836bc0e562ec66d97005a6f79655c3"
+      },
+      "phase": "reference-scalar-casts",
+      "result": {
+        "bytes": 21906,
+        "git_blob": "308236bc0ff930eda0aafd45ee01ffbf12399034",
+        "sha256": "0b9450f0fe5f30426231fa12091139b2b595acffc7c333f02d8748839374acb4"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 649735,
+        "git_blob": "323d7afbc0c08dc741de715ec81294df57489b6b",
+        "sha256": "2c7de41c87aeed6e992dfe0be9a6f29a8a7b5db8841ed76c5b471695361bca32"
+      },
+      "phase": "reference-keyword",
+      "result": {
+        "bytes": 22289,
+        "git_blob": "7059b1f8af7e154dc9b2a9f6f32ce6c674f66b9b",
+        "sha256": "3e3502b803a65a6484072bcbac4e42105a3e834c0b7aab050114941c8ac5764d"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 1236823,
+        "git_blob": "b60ee22c3bc1c391148c811d0a2c207d476905fe",
+        "sha256": "b6c399ab5186fd3ca7610dac2beffcf0338926c0ad5dfbf14ba25e5779d56d13"
+      },
+      "phase": "reference-names",
+      "result": {
+        "bytes": 23008,
+        "git_blob": "4d6c4f9bd6aaadbd47e37c88652216344dc477fe",
+        "sha256": "ace8bfa918f0a2bbff35eb9d18c99ba461c3f55c9c464992c1ec3c78451040bf"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 2480253,
+        "git_blob": "38d58acc1a555a7ba333a6d0667a2f29876ec413",
+        "sha256": "b9ef7cc3d6a2b1157d5bb76437cbcb9b8b46d29986d9a7a451412f71ce3ddcdf"
+      },
+      "phase": "reference-multi",
+      "result": {
+        "bytes": 22301,
+        "git_blob": "077750499795312736b2d5f1b60ff6d919f0e49b",
+        "sha256": "3f7ef42191d4adcdfbdaf25cfe4833530001b6cdef433a3334ce4fa32aad5cd8"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 46253,
+        "git_blob": "f8dddaeebe55ed9e9354033fa1280bcfdb85cc57",
+        "sha256": "463c2037c81b1a73c727ac7243a36a4fb4040a39e3e00eb569ac32bb0e912837"
+      },
+      "phase": "reference-cli",
+      "result": {
+        "bytes": 21991,
+        "git_blob": "26f39f8fac338338348214c395420c8dbb4a60a7",
+        "sha256": "d8409ab9af3454c7b3709298b4381a4aa3d51cff9d23980f946a99898a92213b"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 2416765,
+        "git_blob": "d1b167b7b12130714409af1abf6e05da1932fd17",
+        "sha256": "38c44ad9d278a215575fb7107563495a212dc609e2e04085c9f344534283a617"
+      },
+      "phase": "reference-exports",
+      "result": {
+        "bytes": 24202,
+        "git_blob": "43fd1903f3810a757ba7a80e50efec2c6ec9efdd",
+        "sha256": "b90331924c6257cf9c58e8223a8e06a62ce9940ec348e4ea492ece74154fd37e"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 835817,
+        "git_blob": "743f723b00a4b1bad881cac55a7449cfd3ea8198",
+        "sha256": "ce19ff6a6703dc51440cf7a1d98ac04e6668df10993bb98815fe723c81432bab"
+      },
+      "phase": "reference-chain",
+      "result": {
+        "bytes": 24185,
+        "git_blob": "36384f3c3e534f6a6f6e737595be4bec8de5943f",
+        "sha256": "5dde4fb447b80efa7c35eee593321551afd272af0d9efe3035b98044549a7086"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 160439,
+        "git_blob": "6134f94050fb98be86186015827e9f3e17429514",
+        "sha256": "6fe1e6ef9e72337c5fbfaf0ec2b11197487d6e9ab89805d1eff55dc55f823fcc"
+      },
+      "phase": "reference-observers",
+      "result": {
+        "bytes": 23090,
+        "git_blob": "f57876bebdcc3af1eb4e053001a8c3727ebfd437",
+        "sha256": "63dc84731af07ca318216dc87e8e4dbdb197b2b681fa840338b2d33df5faf463"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 1770699,
+        "git_blob": "8a61109a70a47d42363755ca28ae3f31b2058af6",
+        "sha256": "1d01890c41d95e5203db78fb351ff5af378dddb503e739397262c782553d850f"
+      },
+      "phase": "reference-effects",
+      "result": {
+        "bytes": 22290,
+        "git_blob": "fe1179aeff8ea2db3ccf2503ea4ccc44b438e097",
+        "sha256": "0ac29d09cd145bf7d2d14f6ab7637127b22591a994a2cea50f31d20f38738d03"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 425417,
+        "git_blob": "c53dbb6859de485429edc1f309d1dceb3b099867",
+        "sha256": "c799262beeb2ec0199a0de4acc4773d91ea1b9d39830b7d533a41ac9e39dfd7c"
+      },
+      "phase": "reference-tail",
+      "result": {
+        "bytes": 25763,
+        "git_blob": "5063539cadefe6beebfe89b62e9d70458138ebb4",
+        "sha256": "e385e2c217ff4d823672381ebd32c3df6226497e13fe83fbf069fd307176c39e"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 80080,
+        "git_blob": "a9eeeca20f5002dd5690d01d05a833ed7411c507",
+        "sha256": "fadf9d53fbb720a22027a2bc546f2ef543c8af02f1ec0bc6a3a67e323965df3c"
+      },
+      "phase": "reference-core",
+      "result": {
+        "bytes": 22346,
+        "git_blob": "3ab45740499b8e2cdd290df149a858bc19a54a9b",
+        "sha256": "9cb14e0ac81082cc8bef5df4f9367cf77b0dafb1fa90245d3fcd3adaff326643"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 240135,
+        "git_blob": "19fc513b37ca1b7e56fc5ada3c2950744d4f74bd",
+        "sha256": "5ff47591f56e605e5a53cfc8fa052957bd43b83e119f5df53d97728816229db5"
+      },
+      "phase": "reference-cfg",
+      "result": {
+        "bytes": 22227,
+        "git_blob": "75041ef0a189b05adffd50ccde34510a1b3b6364",
+        "sha256": "a9a0329583600d884e21c85c72e1844a45d326b02a444eba6ac369b5a78ac5b6"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 867474,
+        "git_blob": "ca51f878e13b5597b3eb777c30101e4ea8f64673",
+        "sha256": "2e7e2d80299f2a8c61e0705ea2566c29871f3ab9d762747a405e0a6ffff9a51c"
+      },
+      "phase": "reference-bulk",
+      "result": {
+        "bytes": 21834,
+        "git_blob": "c86e2f5c5d9176a8202f52ee108f130d04df6aee",
+        "sha256": "7ceb9ecdd2b6bc1b02f303662ef7a5519a90ce9cc9515a00242708acdaff8b46"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 84799,
+        "git_blob": "0ff0749e196a7d76a738da172feeee1c4504d98d",
+        "sha256": "b12615ffcd2cf86c4b6926556c189101c2501e8abe0b8c2f91d6adff7629d861"
+      },
+      "phase": "reference-allocator",
+      "result": {
+        "bytes": 22204,
+        "git_blob": "87dde8432c71b21c7f035535019345f3993296b9",
+        "sha256": "051a66cdd7299f003ac1d477c3af88b71f90d4f9cb267f668126c3926d5d34c3"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 539626,
+        "git_blob": "8f0d2b50557d83954e2f2c6643145396ca5b47e6",
+        "sha256": "386c9e26f1760215a97574213ea8ed55438e0e44817d2de5e8bf8d12d48f86bb"
+      },
+      "phase": "reference-loan",
+      "result": {
+        "bytes": 22220,
+        "git_blob": "a1581c5cc3a0c644e058047cca2e6d2c450ffc3e",
+        "sha256": "856e6bcc737d4ab6afcd5719ce53aa740021ec1f51852914949ffac5b74b07eb"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 964595,
+        "git_blob": "ecdd1553233eb5f5ae0239d0bd13e181f5aa5e15",
+        "sha256": "80afb4478e116c4a94f9f968e5b21066f9ef692a455e300e0295ae62358fa232"
+      },
+      "phase": "reference-select",
+      "result": {
+        "bytes": 22200,
+        "git_blob": "631169fb0f0eec9fba2a32beaf2611470f565473",
+        "sha256": "f8f5ac64b1865f91cc6195d19eddf1bbb1c5600de9bfdbde9c746e59f547ef13"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 472401,
+        "git_blob": "ec7af8506e2f10e9974c192a2a0313eed3f85786",
+        "sha256": "34aef6fe88cd4c5a3411af95827109e415f975065d46c3a45b10030474baa9d5"
+      },
+      "phase": "reference-owned",
+      "result": {
+        "bytes": 23213,
+        "git_blob": "421d551af463fb0337ba6b3bbe6ebd0a9645b8ea",
+        "sha256": "dc9c9cb734ed4448c3e21f36d83a64bb98fb3c4c36afd2376462290f7103b340"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 133096,
+        "git_blob": "b0a72a0c02d39538816b2791ea6a7bc812ebb149",
+        "sha256": "44d08493102556f8d47909cbc5e7661122831301ff1fe2b86dbf09b57aefd81d"
+      },
+      "phase": "reference-resource",
+      "result": {
+        "bytes": 21764,
+        "git_blob": "c1fdfc4ee3849ffc37769a34a66095d46a3aed1f",
+        "sha256": "5b21fbd22da21aaf91c3966d006718877c49b4f2fac2806692e01bcbe76be6e4"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 212774,
+        "git_blob": "82f319f0eeb18e6cdd5f174f4e62eb0b3df23b01",
+        "sha256": "f2d2651da568bcf044de96691468b7db35dd3540458861bb32f9d2277e425651"
+      },
+      "phase": "reference-explicit-traps",
+      "result": {
+        "bytes": 22116,
+        "git_blob": "c0566d753631f8f8f3e0d6637cb4f94855f1463b",
+        "sha256": "75539a11201ccee7592d5e9bfdbb5a755fa0b8809edd40e70f511a856a2e123b"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 433354,
+        "git_blob": "a6849c5bdd7be1dfac7ff6195e866cb8699e1cb9",
+        "sha256": "17fca66d268030b004a0ac2590fe83ba7c5b8d28772335865f52d96df3264297"
+      },
+      "phase": "base",
+      "result": {
+        "bytes": 25487,
+        "git_blob": "e48f743ec6805e2172b379d4df3d044dced2c842",
+        "sha256": "266b5da22d3906af9571f6979bf373858e63b0e62839036521c88976b32ad5b9"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 2849841,
+        "git_blob": "c4c6c4c4bfac30f215623fa64a9e2de21641b300",
+        "sha256": "1d7fa119d2a2b5553b840b873f67a9e1e9deea70ff04f2c6ead17551e0343135"
+      },
+      "phase": "modified-signed",
+      "result": {
+        "bytes": 22009,
+        "git_blob": "68a7cd6f747dc0233c53f0052d161c52f109adc3",
+        "sha256": "e9a7f607ebf8d95a259149b06f953ff6c14fa9a3d46ad44ff12899cf915325dc"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 2849819,
+        "git_blob": "c5217961869c39caf294d1b1d2abed03689ecebb",
+        "sha256": "5d88d656b8b89ab7dffce6a05d8911a7fb65efd6963de779f6980fbd65b7a415"
+      },
+      "phase": "original-signed",
+      "result": {
+        "bytes": 22008,
+        "git_blob": "a23c140272e9714a3d75a363c12624ddffa30f40",
+        "sha256": "b685ed82e1ece57c280b5151c239c266b73ec12dba4a27c00a6cbd020cbd044a"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 3009668,
+        "git_blob": "28fa6f2aacadf4f2c1eb64f0699892ac22448bfe",
+        "sha256": "11322012d5818a3e193a367ddf790bf3a36388237f2946a9cb41480ba99ee744"
+      },
+      "phase": "modified-scalar-casts",
+      "result": {
+        "bytes": 21929,
+        "git_blob": "fe07c20c561b90ff02ffa5e42ec822f725ce273a",
+        "sha256": "29c1b7e0ca6ea07e2392c07750e292583aeed8db4c4e27478cec89346df4a242"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 3009680,
+        "git_blob": "05629ce4a77aee2d4cb90831e4c49ea85ff0321b",
+        "sha256": "257e64b2f3f47cdeeafbcf3006ccc3bec5c3c5f53ca93ccbb5874cd702c7abca"
+      },
+      "phase": "original-scalar-casts",
+      "result": {
+        "bytes": 21930,
+        "git_blob": "d532351a6adaa8cba27640693c194b8c2db66ed5",
+        "sha256": "0f48e33d5a7f323930bdfd885977569ec72b75ed3caf96b8146c67ed2567c435"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 2139359,
+        "git_blob": "4ed1cf949d520729e98898ce2e082ecb570e54f4",
+        "sha256": "b04cf27eb4e43c242a2d3d08a55178c63753d0aba79c899997fee14767d812e7"
+      },
+      "phase": "modified-names",
+      "result": {
+        "bytes": 22163,
+        "git_blob": "96e0fa0c8b2a60016ddbb77f4532aee0c5b15fe1",
+        "sha256": "c53c67af2386190695783d4c4d7d0b0b8c2eada8dc4bedce940594ded22bc5ab"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 2139245,
+        "git_blob": "0feeaeef4b1a8bdc2089810e0443392bfb09164a",
+        "sha256": "cd33fd1c9881042a5f83917b439fc121841c1620de3a6ae3ab7a7df18e9b1174"
+      },
+      "phase": "original-names",
+      "result": {
+        "bytes": 22159,
+        "git_blob": "34f4aabee6be3a3eb5d4212896695b8d87c62b0f",
+        "sha256": "b367270be828233ddb99fc2ed1bd4f3ccb4f4e2da0de4e9ddccec9865ed799a6"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 3095312,
+        "git_blob": "2dd28c7a782266096a2c867fd9c797b321b25371",
+        "sha256": "b6718ad5ecb0b2a34e044bfa9a3eb52411068994a48305434b9cf6f70a77cad3"
+      },
+      "phase": "original-chain",
+      "result": {
+        "bytes": 26599,
+        "git_blob": "026bedd2c3f1582cfa7ecb930413b4d382071946",
+        "sha256": "f121b3edb8fecb3e974e0abc3974bba8d01c5a9eb901f08a5cb5b5219dcf84f4"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 3094942,
+        "git_blob": "d897992ae143a630b9d4b0a5abc63afde3cce7bd",
+        "sha256": "235a9ff79159681f89388d8f4079c01de8aae8485cf671748be468771e86065b"
+      },
+      "phase": "modified-chain",
+      "result": {
+        "bytes": 26598,
+        "git_blob": "eb65f5c57dd5bcfdc9f65316898d4678d1a68447",
+        "sha256": "423a1a89a53ab22ee17c662b091693f51dee57e6f72eecef5d4244a8df3f358e"
+      }
+    },
+    {
+      "op5": {
+        "bytes": 2936416,
+        "git_blob": "d2eda669e0e80c9bb46bf1a7c386b9553680ec2c",
+        "sha256": "e99d75cf86ccb05f185b3fd94c97033ec45c3f9fd804acba1e79a15108149497"
+      },
+      "phase": "original-multi",
+      "result": {
+        "bytes": 21905,
+        "git_blob": "c60a948f44928dd1ab28de7c3ef822f1ef418cd3",
+        "sha256": "d932dbaf6b35e43c7471cdadefe5e35e6179e95b3228853447b725b0d1af9eff"
+      }
+    }
+  ],
+  "phases": [
+    {
+      "archive_bytes_exist": false,
+      "cpu_ticks": [
+        368,
+        72
+      ],
+      "exact_request_count": 0,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 103755,
+        "pid": 36141,
+        "raw": "36141 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 23937,
+      "first_request_after_owner_ns": null,
+      "largest_gaps": [],
+      "last_request_after_owner_ns": null,
+      "mode0_elapsed_ns": 4804532295,
+      "mode1": [],
+      "nodes": 23937,
+      "observed_gap_count": 0,
+      "observed_gap_ns": 0,
+      "op5": 1208,
+      "operation_counts": {
+        "1": 14,
+        "10": 3257,
+        "11": 4466,
+        "13": 97,
+        "14": 2163,
+        "15": 52,
+        "16": 166,
+        "2": 7150,
+        "3": 808,
+        "4": 1796,
+        "5": 1208,
+        "6": 1275,
+        "7": 721,
+        "8": 299,
+        "9": 465
+      },
+      "phase": "modified-multi",
+      "physical": {
+        "back_reference_chunks": 10938,
+        "chunks": 109883,
+        "complete_physical_bytes": 16354017,
+        "decode_cache_hits": 1225,
+        "logical_bytes": 732651269,
+        "normal_chunks": 98945,
+        "partial_physical_tail": null
+      },
+      "pid": 36141,
+      "sigchld": [
+        {
+          "line": 118876,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=36141, si_uid=1001, si_status=0, si_utime=368 /* 3.68 s */, si_stime=72 /* 0.72 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": false,
+      "cpu_ticks": [
+        52,
+        2
+      ],
+      "exact_request_count": 0,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 118866,
+        "pid": 40977,
+        "raw": "40977 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH <unfinished ...>",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 836,
+      "first_request_after_owner_ns": null,
+      "largest_gaps": [],
+      "last_request_after_owner_ns": null,
+      "mode0_elapsed_ns": 988009289,
+      "mode1": [
+        {
+          "leader_pid": 40992,
+          "node": 72,
+          "owner_pid": 40991,
+          "pre_publish_is_not_terminal": true,
+          "pre_publish_ns": 272139562560,
+          "start_ns": 271068593252,
+          "stop_ns": 272129524723
+        }
+      ],
+      "nodes": 100,
+      "observed_gap_count": 0,
+      "observed_gap_ns": 0,
+      "op5": 6,
+      "operation_counts": {
+        "1": 5,
+        "10": 12,
+        "11": 15,
+        "14": 12,
+        "2": 33,
+        "4": 7,
+        "5": 6,
+        "6": 6,
+        "7": 4
+      },
+      "phase": "modified-cli",
+      "physical": {
+        "back_reference_chunks": 194,
+        "chunks": 1115,
+        "complete_physical_bytes": 5224666,
+        "decode_cache_hits": 166,
+        "logical_bytes": 14052435,
+        "normal_chunks": 921,
+        "partial_physical_tail": null
+      },
+      "pid": 40977,
+      "sigchld": [
+        {
+          "line": 118957,
+          "raw": "2488  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=40977, si_uid=1001, si_status=SIGTERM, si_utime=52 /* 0.52 s */, si_stime=2 /* 0.02 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": false,
+      "cpu_ticks": [
+        56,
+        2
+      ],
+      "exact_request_count": 0,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 118877,
+        "pid": 40980,
+        "raw": "40980 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 988,
+      "first_request_after_owner_ns": null,
+      "largest_gaps": [],
+      "last_request_after_owner_ns": null,
+      "mode0_elapsed_ns": 1277577743,
+      "mode1": [
+        {
+          "leader_pid": 40998,
+          "node": 72,
+          "owner_pid": 40997,
+          "pre_publish_is_not_terminal": true,
+          "pre_publish_ns": 272622417361,
+          "start_ns": 271720775534,
+          "stop_ns": 272615846927
+        }
+      ],
+      "nodes": 100,
+      "observed_gap_count": 0,
+      "observed_gap_ns": 0,
+      "op5": 6,
+      "operation_counts": {
+        "1": 5,
+        "10": 12,
+        "11": 15,
+        "14": 12,
+        "2": 33,
+        "4": 7,
+        "5": 6,
+        "6": 6,
+        "7": 4
+      },
+      "phase": "original-cli",
+      "physical": {
+        "back_reference_chunks": 194,
+        "chunks": 1115,
+        "complete_physical_bytes": 5224633,
+        "decode_cache_hits": 166,
+        "logical_bytes": 14052435,
+        "normal_chunks": 921,
+        "partial_physical_tail": null
+      },
+      "pid": 40980,
+      "sigchld": [
+        {
+          "line": 118952,
+          "raw": "2488  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=40980, si_uid=1001, si_status=SIGTERM, si_utime=56 /* 0.56 s */, si_stime=2 /* 0.02 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        264,
+        24
+      ],
+      "exact_request_count": 796,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 7,
+        "pid": 2490,
+        "raw": "2490  execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH <unfinished ...>",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 15953,
+      "first_request_after_owner_ns": 3191425044,
+      "largest_gaps": [
+        {
+          "a": 9844,
+          "b": 9859,
+          "gap_ns": 11247426,
+          "previous_result_bytes": 148511
+        },
+        {
+          "a": 9692,
+          "b": 9707,
+          "gap_ns": 10342424,
+          "previous_result_bytes": 147375
+        },
+        {
+          "a": 3292,
+          "b": 3307,
+          "gap_ns": 10309079,
+          "previous_result_bytes": 127455
+        },
+        {
+          "a": 3452,
+          "b": 3467,
+          "gap_ns": 10120218,
+          "previous_result_bytes": 129903
+        }
+      ],
+      "last_request_after_owner_ns": 14351613754,
+      "mode0_elapsed_ns": 8980717819,
+      "mode1": [],
+      "nodes": 15953,
+      "observed_gap_count": 795,
+      "observed_gap_ns": 2179922780,
+      "op5": 796,
+      "operation_counts": {
+        "1": 13,
+        "10": 322,
+        "11": 1796,
+        "13": 170,
+        "14": 2388,
+        "15": 256,
+        "2": 2406,
+        "3": 532,
+        "4": 474,
+        "5": 796,
+        "6": 1392,
+        "7": 5408
+      },
+      "phase": "reference-signed",
+      "physical": {
+        "back_reference_chunks": 4911,
+        "chunks": 42020,
+        "complete_physical_bytes": 19673381,
+        "decode_cache_hits": 3236,
+        "logical_bytes": 78603982,
+        "normal_chunks": 37109,
+        "partial_physical_tail": null
+      },
+      "pid": 2490,
+      "sigchld": [
+        {
+          "line": 4995,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2490, si_uid=1001, si_status=0, si_utime=264 /* 2.64 s */, si_stime=24 /* 0.24 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        128,
+        4
+      ],
+      "exact_request_count": 30,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 8,
+        "pid": 2491,
+        "raw": "2491  execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH <unfinished ...>",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 501,
+      "first_request_after_owner_ns": 3237133328,
+      "largest_gaps": [
+        {
+          "a": 148,
+          "b": 170,
+          "gap_ns": 116200083,
+          "previous_result_bytes": 1940731
+        },
+        {
+          "a": 199,
+          "b": 221,
+          "gap_ns": 113277486,
+          "previous_result_bytes": 1940732
+        },
+        {
+          "a": 132,
+          "b": 148,
+          "gap_ns": 48423784,
+          "previous_result_bytes": 746633
+        },
+        {
+          "a": 182,
+          "b": 199,
+          "gap_ns": 40067840,
+          "previous_result_bytes": 415
+        }
+      ],
+      "last_request_after_owner_ns": 14074356456,
+      "mode0_elapsed_ns": 10265604935,
+      "mode1": [],
+      "nodes": 501,
+      "observed_gap_count": 29,
+      "observed_gap_ns": 572081885,
+      "op5": 30,
+      "operation_counts": {
+        "1": 13,
+        "10": 16,
+        "11": 76,
+        "13": 14,
+        "14": 90,
+        "15": 18,
+        "2": 88,
+        "3": 36,
+        "4": 14,
+        "5": 30,
+        "6": 64,
+        "7": 42
+      },
+      "phase": "reference-capacity",
+      "physical": {
+        "back_reference_chunks": 1506,
+        "chunks": 4346,
+        "complete_physical_bytes": 6428370,
+        "decode_cache_hits": 1152,
+        "logical_bytes": 50466496,
+        "normal_chunks": 2840,
+        "partial_physical_tail": null
+      },
+      "pid": 2491,
+      "sigchld": [
+        {
+          "line": 4761,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2491, si_uid=1001, si_status=0, si_utime=128 /* 1.28 s */, si_stime=4 /* 0.04 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        243,
+        28
+      ],
+      "exact_request_count": 970,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 4768,
+        "pid": 4072,
+        "raw": "4072  execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH <unfinished ...>",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 19391,
+      "first_request_after_owner_ns": 15055758508,
+      "largest_gaps": [
+        {
+          "a": 404,
+          "b": 420,
+          "gap_ns": 23065079,
+          "previous_result_bytes": 95874
+        },
+        {
+          "a": 308,
+          "b": 324,
+          "gap_ns": 18161579,
+          "previous_result_bytes": 95152
+        },
+        {
+          "a": 484,
+          "b": 500,
+          "gap_ns": 17991698,
+          "previous_result_bytes": 95740
+        },
+        {
+          "a": 660,
+          "b": 676,
+          "gap_ns": 17700701,
+          "previous_result_bytes": 95963
+        }
+      ],
+      "last_request_after_owner_ns": 27623324768,
+      "mode0_elapsed_ns": 10098139783,
+      "mode1": [],
+      "nodes": 19391,
+      "observed_gap_count": 969,
+      "observed_gap_ns": 2469868354,
+      "op5": 970,
+      "operation_counts": {
+        "1": 13,
+        "10": 388,
+        "11": 2192,
+        "13": 194,
+        "14": 2910,
+        "15": 310,
+        "2": 2910,
+        "3": 622,
+        "4": 582,
+        "5": 970,
+        "6": 1668,
+        "7": 6632
+      },
+      "phase": "reference-scalar-casts",
+      "physical": {
+        "back_reference_chunks": 5366,
+        "chunks": 49439,
+        "complete_physical_bytes": 18498886,
+        "decode_cache_hits": 3562,
+        "logical_bytes": 71170998,
+        "normal_chunks": 44073,
+        "partial_physical_tail": null
+      },
+      "pid": 4072,
+      "sigchld": [
+        {
+          "line": 12451,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4072, si_uid=1001, si_status=0, si_utime=243 /* 2.43 s */, si_stime=28 /* 0.28 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        163,
+        12
+      ],
+      "exact_request_count": 268,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 4996,
+        "pid": 4149,
+        "raw": "4149  execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 10822,
+      "first_request_after_owner_ns": 15598498102,
+      "largest_gaps": [
+        {
+          "a": 324,
+          "b": 340,
+          "gap_ns": 34503581,
+          "previous_result_bytes": 228105
+        },
+        {
+          "a": 372,
+          "b": 388,
+          "gap_ns": 33008333,
+          "previous_result_bytes": 211311
+        },
+        {
+          "a": 9770,
+          "b": 10049,
+          "gap_ns": 30842387,
+          "previous_result_bytes": 415
+        },
+        {
+          "a": 308,
+          "b": 324,
+          "gap_ns": 28786355,
+          "previous_result_bytes": 192650
+        }
+      ],
+      "last_request_after_owner_ns": 28931067981,
+      "mode0_elapsed_ns": 11680925759,
+      "mode1": [],
+      "nodes": 10822,
+      "observed_gap_count": 267,
+      "observed_gap_ns": 1652103812,
+      "op5": 268,
+      "operation_counts": {
+        "1": 13,
+        "10": 103,
+        "11": 639,
+        "13": 36,
+        "14": 804,
+        "15": 170,
+        "2": 835,
+        "3": 373,
+        "4": 165,
+        "5": 268,
+        "6": 572,
+        "7": 6844
+      },
+      "phase": "reference-keyword",
+      "physical": {
+        "back_reference_chunks": 3623,
+        "chunks": 27298,
+        "complete_physical_bytes": 12069017,
+        "decode_cache_hits": 1705,
+        "logical_bytes": 58043722,
+        "normal_chunks": 23675,
+        "partial_physical_tail": null
+      },
+      "pid": 4149,
+      "sigchld": [
+        {
+          "line": 13261,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4149, si_uid=1001, si_status=0, si_utime=163 /* 1.63 s */, si_stime=12 /* 0.12 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        87,
+        15
+      ],
+      "exact_request_count": 510,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 12453,
+        "pid": 6599,
+        "raw": "6599  execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 8224,
+      "first_request_after_owner_ns": 28253084867,
+      "largest_gaps": [
+        {
+          "a": 8156,
+          "b": 8171,
+          "gap_ns": 67318920,
+          "previous_result_bytes": 1189850
+        },
+        {
+          "a": 8,
+          "b": 21,
+          "gap_ns": 56312189,
+          "previous_result_bytes": 477521
+        },
+        {
+          "a": 8180,
+          "b": 8189,
+          "gap_ns": 45440624,
+          "previous_result_bytes": 1513126
+        },
+        {
+          "a": 8189,
+          "b": 8203,
+          "gap_ns": 37140869,
+          "previous_result_bytes": 1189850
+        }
+      ],
+      "last_request_after_owner_ns": 38059850720,
+      "mode0_elapsed_ns": 9202806418,
+      "mode1": [],
+      "nodes": 8224,
+      "observed_gap_count": 509,
+      "observed_gap_ns": 1929422619,
+      "op5": 510,
+      "operation_counts": {
+        "1": 8,
+        "10": 254,
+        "11": 1447,
+        "12": 4,
+        "14": 1530,
+        "15": 106,
+        "2": 1669,
+        "3": 530,
+        "4": 258,
+        "5": 510,
+        "6": 868,
+        "7": 1040
+      },
+      "phase": "reference-names",
+      "physical": {
+        "back_reference_chunks": 3770,
+        "chunks": 22877,
+        "complete_physical_bytes": 6116510,
+        "decode_cache_hits": 1487,
+        "logical_bytes": 29242166,
+        "normal_chunks": 19107,
+        "partial_physical_tail": null
+      },
+      "pid": 6599,
+      "sigchld": [
+        {
+          "line": 21940,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=6599, si_uid=1001, si_status=0, si_utime=87 /* 0.87 s */, si_stime=15 /* 0.15 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        157,
+        27
+      ],
+      "exact_request_count": 1022,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 13263,
+        "pid": 6865,
+        "raw": "6865  execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 18600,
+      "first_request_after_owner_ns": 29714848233,
+      "largest_gaps": [
+        {
+          "a": 2788,
+          "b": 2804,
+          "gap_ns": 17443963,
+          "previous_result_bytes": 41819
+        },
+        {
+          "a": 788,
+          "b": 804,
+          "gap_ns": 17204280,
+          "previous_result_bytes": 28012
+        },
+        {
+          "a": 836,
+          "b": 852,
+          "gap_ns": 16050781,
+          "previous_result_bytes": 27946
+        },
+        {
+          "a": 772,
+          "b": 788,
+          "gap_ns": 15722787,
+          "previous_result_bytes": 28011
+        }
+      ],
+      "last_request_after_owner_ns": 38205629286,
+      "mode0_elapsed_ns": 6369232978,
+      "mode1": [],
+      "nodes": 18600,
+      "observed_gap_count": 1021,
+      "observed_gap_ns": 2122039105,
+      "op5": 1022,
+      "operation_counts": {
+        "1": 13,
+        "10": 447,
+        "11": 2450,
+        "13": 263,
+        "14": 3066,
+        "15": 590,
+        "2": 3069,
+        "3": 1185,
+        "4": 575,
+        "5": 1022,
+        "6": 2062,
+        "7": 3858
+      },
+      "phase": "reference-multi",
+      "physical": {
+        "back_reference_chunks": 5625,
+        "chunks": 47778,
+        "complete_physical_bytes": 10748624,
+        "decode_cache_hits": 2858,
+        "logical_bytes": 38540862,
+        "normal_chunks": 42153,
+        "partial_physical_tail": null
+      },
+      "pid": 6865,
+      "sigchld": [
+        {
+          "line": 21856,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=6865, si_uid=1001, si_status=0, si_utime=157 /* 1.57 s */, si_stime=27 /* 0.27 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        25,
+        1
+      ],
+      "exact_request_count": 19,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 21858,
+        "pid": 9700,
+        "raw": "9700  execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH <unfinished ...>",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 309,
+      "first_request_after_owner_ns": 38664447579,
+      "largest_gaps": [
+        {
+          "a": 209,
+          "b": 219,
+          "gap_ns": 39327378,
+          "previous_result_bytes": 1162039
+        },
+        {
+          "a": 176,
+          "b": 209,
+          "gap_ns": 20108912,
+          "previous_result_bytes": 567
+        },
+        {
+          "a": 239,
+          "b": 250,
+          "gap_ns": 16666798,
+          "previous_result_bytes": 977791
+        },
+        {
+          "a": 219,
+          "b": 229,
+          "gap_ns": 16595372,
+          "previous_result_bytes": 977971
+        }
+      ],
+      "last_request_after_owner_ns": 44494194189,
+      "mode0_elapsed_ns": 5630695749,
+      "mode1": [],
+      "nodes": 309,
+      "observed_gap_count": 18,
+      "observed_gap_ns": 200707189,
+      "op5": 19,
+      "operation_counts": {
+        "1": 4,
+        "10": 8,
+        "11": 55,
+        "12": 1,
+        "14": 57,
+        "15": 4,
+        "2": 59,
+        "3": 20,
+        "4": 9,
+        "5": 19,
+        "6": 31,
+        "7": 42
+      },
+      "phase": "reference-cli",
+      "physical": {
+        "back_reference_chunks": 375,
+        "chunks": 1639,
+        "complete_physical_bytes": 1208979,
+        "decode_cache_hits": 360,
+        "logical_bytes": 14628232,
+        "normal_chunks": 1264,
+        "partial_physical_tail": null
+      },
+      "pid": 9700,
+      "sigchld": [
+        {
+          "line": 26744,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=9700, si_uid=1001, si_status=0, si_utime=25 /* 0.25 s */, si_stime=1 /* 0.01 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        129,
+        27
+      ],
+      "exact_request_count": 1000,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 21941,
+        "pid": 9727,
+        "raw": "9727  execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 19310,
+      "first_request_after_owner_ns": 40042320141,
+      "largest_gaps": [
+        {
+          "a": 34,
+          "b": 43,
+          "gap_ns": 36797945,
+          "previous_result_bytes": 575
+        },
+        {
+          "a": 15760,
+          "b": 15801,
+          "gap_ns": 25498191,
+          "previous_result_bytes": 559
+        },
+        {
+          "a": 3,
+          "b": 16,
+          "gap_ns": 25470567,
+          "previous_result_bytes": 31817
+        },
+        {
+          "a": 5647,
+          "b": 5681,
+          "gap_ns": 19784301,
+          "previous_result_bytes": 559
+        }
+      ],
+      "last_request_after_owner_ns": 46777069297,
+      "mode0_elapsed_ns": 4287236645,
+      "mode1": [],
+      "nodes": 19310,
+      "observed_gap_count": 999,
+      "observed_gap_ns": 2448203602,
+      "op5": 1000,
+      "operation_counts": {
+        "1": 6,
+        "10": 1095,
+        "11": 3557,
+        "12": 5,
+        "13": 1,
+        "14": 3000,
+        "15": 309,
+        "2": 3509,
+        "3": 1543,
+        "4": 976,
+        "5": 1000,
+        "6": 1646,
+        "7": 2663
+      },
+      "phase": "reference-exports",
+      "physical": {
+        "back_reference_chunks": 8720,
+        "chunks": 52936,
+        "complete_physical_bytes": 6650285,
+        "decode_cache_hits": 2225,
+        "logical_bytes": 66921340,
+        "normal_chunks": 44216,
+        "partial_physical_tail": null
+      },
+      "pid": 9727,
+      "sigchld": [
+        {
+          "line": 28148,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=9727, si_uid=1001, si_status=0, si_utime=129 /* 1.29 s */, si_stime=27 /* 0.27 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        30,
+        8
+      ],
+      "exact_request_count": 345,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 26747,
+        "pid": 11329,
+        "raw": "11329 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 5554,
+      "first_request_after_owner_ns": 44625562093,
+      "largest_gaps": [
+        {
+          "a": 31,
+          "b": 40,
+          "gap_ns": 27924328,
+          "previous_result_bytes": 1663
+        },
+        {
+          "a": 276,
+          "b": 284,
+          "gap_ns": 13589554,
+          "previous_result_bytes": 3831
+        },
+        {
+          "a": 14,
+          "b": 31,
+          "gap_ns": 10930686,
+          "previous_result_bytes": 1543
+        },
+        {
+          "a": 284,
+          "b": 296,
+          "gap_ns": 10454683,
+          "previous_result_bytes": 567
+        }
+      ],
+      "last_request_after_owner_ns": 55096090485,
+      "mode0_elapsed_ns": 9947611168,
+      "mode1": [],
+      "nodes": 5554,
+      "observed_gap_count": 344,
+      "observed_gap_ns": 523332288,
+      "op5": 345,
+      "operation_counts": {
+        "1": 5,
+        "10": 138,
+        "11": 959,
+        "12": 1,
+        "13": 69,
+        "14": 1035,
+        "2": 1243,
+        "3": 329,
+        "4": 277,
+        "5": 345,
+        "6": 613,
+        "7": 540
+      },
+      "phase": "reference-chain",
+      "physical": {
+        "back_reference_chunks": 1708,
+        "chunks": 14552,
+        "complete_physical_bytes": 2084363,
+        "decode_cache_hits": 597,
+        "logical_bytes": 3996962,
+        "normal_chunks": 12844,
+        "partial_physical_tail": null
+      },
+      "pid": 11329,
+      "sigchld": [
+        {
+          "line": 33769,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=11329, si_uid=1001, si_status=0, si_utime=30 /* 0.30 s */, si_stime=8 /* 0.08 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        40,
+        5
+      ],
+      "exact_request_count": 66,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 28150,
+        "pid": 11797,
+        "raw": "11797 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 3659,
+      "first_request_after_owner_ns": 47200204433,
+      "largest_gaps": [
+        {
+          "a": 42,
+          "b": 51,
+          "gap_ns": 30628923,
+          "previous_result_bytes": 61455
+        },
+        {
+          "a": 13,
+          "b": 25,
+          "gap_ns": 30440526,
+          "previous_result_bytes": 69872
+        },
+        {
+          "a": 376,
+          "b": 666,
+          "gap_ns": 25330269,
+          "previous_result_bytes": 1583
+        },
+        {
+          "a": 51,
+          "b": 341,
+          "gap_ns": 24835968,
+          "previous_result_bytes": 1583
+        }
+      ],
+      "last_request_after_owner_ns": 52865082504,
+      "mode0_elapsed_ns": 5241433026,
+      "mode1": [],
+      "nodes": 3659,
+      "observed_gap_count": 65,
+      "observed_gap_ns": 427761918,
+      "op5": 66,
+      "operation_counts": {
+        "1": 12,
+        "10": 67,
+        "11": 249,
+        "12": 4,
+        "13": 3,
+        "14": 198,
+        "15": 22,
+        "2": 260,
+        "3": 1255,
+        "4": 95,
+        "5": 66,
+        "6": 136,
+        "7": 1292
+      },
+      "phase": "reference-observers",
+      "physical": {
+        "back_reference_chunks": 663,
+        "chunks": 9833,
+        "complete_physical_bytes": 2650673,
+        "decode_cache_hits": 252,
+        "logical_bytes": 11336254,
+        "normal_chunks": 9170,
+        "partial_physical_tail": null
+      },
+      "pid": 11797,
+      "sigchld": [
+        {
+          "line": 28610,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=11797, si_uid=1001, si_status=0, si_utime=40 /* 0.40 s */, si_stime=5 /* 0.05 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        70,
+        17
+      ],
+      "exact_request_count": 729,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 28612,
+        "pid": 11951,
+        "raw": "11951 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 12302,
+      "first_request_after_owner_ns": 53208556791,
+      "largest_gaps": [
+        {
+          "a": 788,
+          "b": 804,
+          "gap_ns": 16999818,
+          "previous_result_bytes": 928
+        },
+        {
+          "a": 804,
+          "b": 820,
+          "gap_ns": 15352242,
+          "previous_result_bytes": 7366
+        },
+        {
+          "a": 836,
+          "b": 852,
+          "gap_ns": 15049313,
+          "previous_result_bytes": 7366
+        },
+        {
+          "a": 756,
+          "b": 772,
+          "gap_ns": 14654844,
+          "previous_result_bytes": 928
+        }
+      ],
+      "last_request_after_owner_ns": 56118097146,
+      "mode0_elapsed_ns": 1785985096,
+      "mode1": [],
+      "nodes": 12302,
+      "observed_gap_count": 728,
+      "observed_gap_ns": 1124294165,
+      "op5": 729,
+      "operation_counts": {
+        "1": 13,
+        "10": 364,
+        "11": 1759,
+        "13": 263,
+        "14": 2187,
+        "15": 402,
+        "2": 2151,
+        "3": 770,
+        "4": 365,
+        "5": 729,
+        "6": 1459,
+        "7": 1840
+      },
+      "phase": "reference-effects",
+      "physical": {
+        "back_reference_chunks": 3680,
+        "chunks": 31593,
+        "complete_physical_bytes": 4177309,
+        "decode_cache_hits": 1626,
+        "logical_bytes": 15604594,
+        "normal_chunks": 27913,
+        "partial_physical_tail": null
+      },
+      "pid": 11951,
+      "sigchld": [
+        {
+          "line": 35824,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=11951, si_uid=1001, si_status=0, si_utime=70 /* 0.70 s */, si_stime=17 /* 0.17 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        35,
+        5
+      ],
+      "exact_request_count": 175,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 33775,
+        "pid": 13550,
+        "raw": "13550 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 2807,
+      "first_request_after_owner_ns": 55365315980,
+      "largest_gaps": [
+        {
+          "a": 2480,
+          "b": 2512,
+          "gap_ns": 21317967,
+          "previous_result_bytes": 415
+        },
+        {
+          "a": 2470,
+          "b": 2480,
+          "gap_ns": 19463394,
+          "previous_result_bytes": 559
+        },
+        {
+          "a": 2527,
+          "b": 2535,
+          "gap_ns": 18901071,
+          "previous_result_bytes": 1831
+        },
+        {
+          "a": 2512,
+          "b": 2527,
+          "gap_ns": 17225157,
+          "previous_result_bytes": 1823
+        }
+      ],
+      "last_request_after_owner_ns": 60451502034,
+      "mode0_elapsed_ns": 4544071725,
+      "mode1": [],
+      "nodes": 2807,
+      "observed_gap_count": 174,
+      "observed_gap_ns": 542574096,
+      "op5": 175,
+      "operation_counts": {
+        "1": 13,
+        "10": 86,
+        "11": 428,
+        "12": 15,
+        "13": 57,
+        "14": 525,
+        "15": 102,
+        "2": 503,
+        "3": 184,
+        "4": 89,
+        "5": 175,
+        "6": 341,
+        "7": 289
+      },
+      "phase": "reference-tail",
+      "physical": {
+        "back_reference_chunks": 825,
+        "chunks": 7784,
+        "complete_physical_bytes": 1986604,
+        "decode_cache_hits": 546,
+        "logical_bytes": 11691954,
+        "normal_chunks": 6959,
+        "partial_physical_tail": null
+      },
+      "pid": 13550,
+      "sigchld": [
+        {
+          "line": 39158,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=13550, si_uid=1001, si_status=0, si_utime=35 /* 0.35 s */, si_stime=5 /* 0.05 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        24,
+        1
+      ],
+      "exact_request_count": 33,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 35827,
+        "pid": 14217,
+        "raw": "14217 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 504,
+      "first_request_after_owner_ns": 56335609357,
+      "largest_gaps": [
+        {
+          "a": 478,
+          "b": 488,
+          "gap_ns": 42245862,
+          "previous_result_bytes": 1189850
+        },
+        {
+          "a": 467,
+          "b": 478,
+          "gap_ns": 24069030,
+          "previous_result_bytes": 1884
+        },
+        {
+          "a": 31,
+          "b": 40,
+          "gap_ns": 15932768,
+          "previous_result_bytes": 1007
+        },
+        {
+          "a": 2,
+          "b": 14,
+          "gap_ns": 8383261,
+          "previous_result_bytes": 3685
+        }
+      ],
+      "last_request_after_owner_ns": 57592610796,
+      "mode0_elapsed_ns": 1174143490,
+      "mode1": [],
+      "nodes": 504,
+      "observed_gap_count": 32,
+      "observed_gap_ns": 143954386,
+      "op5": 33,
+      "operation_counts": {
+        "1": 7,
+        "10": 14,
+        "11": 89,
+        "12": 1,
+        "14": 99,
+        "15": 5,
+        "2": 101,
+        "3": 25,
+        "4": 15,
+        "5": 33,
+        "6": 52,
+        "7": 63
+      },
+      "phase": "reference-core",
+      "physical": {
+        "back_reference_chunks": 214,
+        "chunks": 1611,
+        "complete_physical_bytes": 1723151,
+        "decode_cache_hits": 162,
+        "logical_bytes": 5685841,
+        "normal_chunks": 1397,
+        "partial_physical_tail": null
+      },
+      "pid": 14217,
+      "sigchld": [
+        {
+          "line": 36525,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=14217, si_uid=1001, si_status=0, si_utime=24 /* 0.24 s */, si_stime=1 /* 0.01 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        35,
+        2
+      ],
+      "exact_request_count": 99,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 36527,
+        "pid": 14443,
+        "raw": "14443 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 1653,
+      "first_request_after_owner_ns": 57975955241,
+      "largest_gaps": [
+        {
+          "a": 36,
+          "b": 52,
+          "gap_ns": 14465347,
+          "previous_result_bytes": 28308
+        },
+        {
+          "a": 20,
+          "b": 36,
+          "gap_ns": 13587276,
+          "previous_result_bytes": 21622
+        },
+        {
+          "a": 116,
+          "b": 132,
+          "gap_ns": 12890403,
+          "previous_result_bytes": 246198
+        },
+        {
+          "a": 100,
+          "b": 116,
+          "gap_ns": 8419154,
+          "previous_result_bytes": 47767
+        }
+      ],
+      "last_request_after_owner_ns": 59020107589,
+      "mode0_elapsed_ns": 852715129,
+      "mode1": [],
+      "nodes": 1653,
+      "observed_gap_count": 98,
+      "observed_gap_ns": 191854843,
+      "op5": 99,
+      "operation_counts": {
+        "1": 13,
+        "10": 49,
+        "11": 233,
+        "13": 37,
+        "14": 297,
+        "15": 47,
+        "2": 300,
+        "3": 99,
+        "4": 50,
+        "5": 99,
+        "6": 198,
+        "7": 231
+      },
+      "phase": "reference-cfg",
+      "physical": {
+        "back_reference_chunks": 458,
+        "chunks": 4796,
+        "complete_physical_bytes": 2147089,
+        "decode_cache_hits": 306,
+        "logical_bytes": 10862628,
+        "normal_chunks": 4338,
+        "partial_physical_tail": null
+      },
+      "pid": 14443,
+      "sigchld": [
+        {
+          "line": 37153,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=14443, si_uid=1001, si_status=0, si_utime=35 /* 0.35 s */, si_stime=2 /* 0.02 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        50,
+        6
+      ],
+      "exact_request_count": 358,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 37155,
+        "pid": 14651,
+        "raw": "14651 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 5518,
+      "first_request_after_owner_ns": 59390521650,
+      "largest_gaps": [
+        {
+          "a": 260,
+          "b": 276,
+          "gap_ns": 14322163,
+          "previous_result_bytes": 7749
+        },
+        {
+          "a": 5178,
+          "b": 5197,
+          "gap_ns": 11697700,
+          "previous_result_bytes": 415
+        },
+        {
+          "a": 244,
+          "b": 260,
+          "gap_ns": 11561844,
+          "previous_result_bytes": 7749
+        },
+        {
+          "a": 5197,
+          "b": 5212,
+          "gap_ns": 9625957,
+          "previous_result_bytes": 8375
+        }
+      ],
+      "last_request_after_owner_ns": 60655651085,
+      "mode0_elapsed_ns": 791810094,
+      "mode1": [],
+      "nodes": 5518,
+      "observed_gap_count": 357,
+      "observed_gap_ns": 473759915,
+      "op5": 358,
+      "operation_counts": {
+        "1": 13,
+        "10": 150,
+        "11": 806,
+        "13": 92,
+        "14": 1074,
+        "15": 122,
+        "2": 1108,
+        "3": 280,
+        "4": 208,
+        "5": 358,
+        "6": 664,
+        "7": 643
+      },
+      "phase": "reference-bulk",
+      "physical": {
+        "back_reference_chunks": 1569,
+        "chunks": 14465,
+        "complete_physical_bytes": 2840187,
+        "decode_cache_hits": 909,
+        "logical_bytes": 11531431,
+        "normal_chunks": 12896,
+        "partial_physical_tail": null
+      },
+      "pid": 14651,
+      "sigchld": [
+        {
+          "line": 39406,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=14651, si_uid=1001, si_status=0, si_utime=50 /* 0.50 s */, si_stime=6 /* 0.06 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        14,
+        1
+      ],
+      "exact_request_count": 35,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 39160,
+        "pid": 15320,
+        "raw": "15320 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 575,
+      "first_request_after_owner_ns": 60603057252,
+      "largest_gaps": [
+        {
+          "a": 31,
+          "b": 40,
+          "gap_ns": 19755443,
+          "previous_result_bytes": 4111
+        },
+        {
+          "a": 353,
+          "b": 369,
+          "gap_ns": 18184928,
+          "previous_result_bytes": 903
+        },
+        {
+          "a": 2,
+          "b": 14,
+          "gap_ns": 13958943,
+          "previous_result_bytes": 4161
+        },
+        {
+          "a": 369,
+          "b": 377,
+          "gap_ns": 11490081,
+          "previous_result_bytes": 1023
+        }
+      ],
+      "last_request_after_owner_ns": 65286905107,
+      "mode0_elapsed_ns": 4502264642,
+      "mode1": [],
+      "nodes": 575,
+      "observed_gap_count": 34,
+      "observed_gap_ns": 182404469,
+      "op5": 35,
+      "operation_counts": {
+        "1": 5,
+        "10": 14,
+        "11": 95,
+        "12": 1,
+        "13": 7,
+        "14": 105,
+        "2": 127,
+        "3": 27,
+        "4": 29,
+        "5": 35,
+        "6": 59,
+        "7": 71
+      },
+      "phase": "reference-allocator",
+      "physical": {
+        "back_reference_chunks": 121,
+        "chunks": 1622,
+        "complete_physical_bytes": 952821,
+        "decode_cache_hits": 77,
+        "logical_bytes": 2467391,
+        "normal_chunks": 1501,
+        "partial_physical_tail": null
+      },
+      "pid": 15320,
+      "sigchld": [
+        {
+          "line": 45358,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=15320, si_uid=1001, si_status=0, si_utime=14 /* 0.14 s */, si_stime=1 /* 0.01 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        36,
+        5
+      ],
+      "exact_request_count": 223,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 39414,
+        "pid": 15399,
+        "raw": "15399 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 3690,
+      "first_request_after_owner_ns": 60936325808,
+      "largest_gaps": [
+        {
+          "a": 276,
+          "b": 292,
+          "gap_ns": 13707912,
+          "previous_result_bytes": 8247
+        },
+        {
+          "a": 308,
+          "b": 324,
+          "gap_ns": 13468375,
+          "previous_result_bytes": 8642
+        },
+        {
+          "a": 20,
+          "b": 36,
+          "gap_ns": 13405029,
+          "previous_result_bytes": 7929
+        },
+        {
+          "a": 292,
+          "b": 308,
+          "gap_ns": 12801366,
+          "previous_result_bytes": 8146
+        }
+      ],
+      "last_request_after_owner_ns": 61979746636,
+      "mode0_elapsed_ns": 683016641,
+      "mode1": [],
+      "nodes": 3690,
+      "observed_gap_count": 222,
+      "observed_gap_ns": 360826088,
+      "op5": 223,
+      "operation_counts": {
+        "1": 13,
+        "10": 97,
+        "11": 504,
+        "13": 68,
+        "14": 669,
+        "15": 87,
+        "2": 708,
+        "3": 215,
+        "4": 126,
+        "5": 223,
+        "6": 446,
+        "7": 534
+      },
+      "phase": "reference-loan",
+      "physical": {
+        "back_reference_chunks": 1004,
+        "chunks": 9808,
+        "complete_physical_bytes": 2078110,
+        "decode_cache_hits": 536,
+        "logical_bytes": 9589607,
+        "normal_chunks": 8804,
+        "partial_physical_tail": null
+      },
+      "pid": 15399,
+      "sigchld": [
+        {
+          "line": 40891,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=15399, si_uid=1001, si_status=0, si_utime=36 /* 0.36 s */, si_stime=5 /* 0.05 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        42,
+        10
+      ],
+      "exact_request_count": 400,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 40893,
+        "pid": 15890,
+        "raw": "15890 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 6745,
+      "first_request_after_owner_ns": 62340257281,
+      "largest_gaps": [
+        {
+          "a": 20,
+          "b": 36,
+          "gap_ns": 14087874,
+          "previous_result_bytes": 918
+        },
+        {
+          "a": 128,
+          "b": 145,
+          "gap_ns": 10236830,
+          "previous_result_bytes": 415
+        },
+        {
+          "a": 68,
+          "b": 84,
+          "gap_ns": 4868397,
+          "previous_result_bytes": 924
+        },
+        {
+          "a": 2861,
+          "b": 2895,
+          "gap_ns": 3541821,
+          "previous_result_bytes": 415
+        }
+      ],
+      "last_request_after_owner_ns": 63130952103,
+      "mode0_elapsed_ns": 328272308,
+      "mode1": [],
+      "nodes": 6745,
+      "observed_gap_count": 399,
+      "observed_gap_ns": 462826575,
+      "op5": 400,
+      "operation_counts": {
+        "1": 13,
+        "10": 146,
+        "11": 920,
+        "13": 36,
+        "14": 1200,
+        "15": 230,
+        "2": 1326,
+        "3": 588,
+        "4": 254,
+        "5": 400,
+        "6": 902,
+        "7": 730
+      },
+      "phase": "reference-select",
+      "physical": {
+        "back_reference_chunks": 2599,
+        "chunks": 17553,
+        "complete_physical_bytes": 2162861,
+        "decode_cache_hits": 1042,
+        "logical_bytes": 8076613,
+        "normal_chunks": 14954,
+        "partial_physical_tail": null
+      },
+      "pid": 15890,
+      "sigchld": [
+        {
+          "line": 43297,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=15890, si_uid=1001, si_status=0, si_utime=42 /* 0.42 s */, si_stime=10 /* 0.10 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        25,
+        3
+      ],
+      "exact_request_count": 195,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 43299,
+        "pid": 16693,
+        "raw": "16693 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 3135,
+      "first_request_after_owner_ns": 63344502900,
+      "largest_gaps": [
+        {
+          "a": 503,
+          "b": 519,
+          "gap_ns": 14248423,
+          "previous_result_bytes": 1679
+        },
+        {
+          "a": 492,
+          "b": 503,
+          "gap_ns": 14232506,
+          "previous_result_bytes": 1925
+        },
+        {
+          "a": 31,
+          "b": 40,
+          "gap_ns": 14167568,
+          "previous_result_bytes": 1663
+        },
+        {
+          "a": 584,
+          "b": 600,
+          "gap_ns": 13619002,
+          "previous_result_bytes": 1679
+        }
+      ],
+      "last_request_after_owner_ns": 64007721851,
+      "mode0_elapsed_ns": 283386818,
+      "mode1": [],
+      "nodes": 3135,
+      "observed_gap_count": 194,
+      "observed_gap_ns": 380213337,
+      "op5": 195,
+      "operation_counts": {
+        "1": 5,
+        "10": 78,
+        "11": 541,
+        "12": 1,
+        "13": 39,
+        "14": 585,
+        "2": 703,
+        "3": 183,
+        "4": 157,
+        "5": 195,
+        "6": 345,
+        "7": 303
+      },
+      "phase": "reference-owned",
+      "physical": {
+        "back_reference_chunks": 894,
+        "chunks": 8276,
+        "complete_physical_bytes": 1515852,
+        "decode_cache_hits": 371,
+        "logical_bytes": 3120508,
+        "normal_chunks": 7382,
+        "partial_physical_tail": null
+      },
+      "pid": 16693,
+      "sigchld": [
+        {
+          "line": 44473,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=16693, si_uid=1001, si_status=0, si_utime=25 /* 0.25 s */, si_stime=3 /* 0.03 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        23,
+        1
+      ],
+      "exact_request_count": 55,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 44475,
+        "pid": 17085,
+        "raw": "17085 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 832,
+      "first_request_after_owner_ns": 64329626158,
+      "largest_gaps": [
+        {
+          "a": 20,
+          "b": 36,
+          "gap_ns": 13802518,
+          "previous_result_bytes": 2896
+        },
+        {
+          "a": 68,
+          "b": 84,
+          "gap_ns": 6150731,
+          "previous_result_bytes": 2896
+        },
+        {
+          "a": 100,
+          "b": 116,
+          "gap_ns": 4994848,
+          "previous_result_bytes": 2896
+        },
+        {
+          "a": 36,
+          "b": 52,
+          "gap_ns": 4703453,
+          "previous_result_bytes": 2896
+        }
+      ],
+      "last_request_after_owner_ns": 64524199001,
+      "mode0_elapsed_ns": 93831738,
+      "mode1": [],
+      "nodes": 832,
+      "observed_gap_count": 54,
+      "observed_gap_ns": 101142791,
+      "op5": 55,
+      "operation_counts": {
+        "1": 13,
+        "10": 23,
+        "11": 123,
+        "13": 14,
+        "14": 165,
+        "15": 17,
+        "2": 170,
+        "3": 41,
+        "4": 32,
+        "5": 55,
+        "6": 100,
+        "7": 79
+      },
+      "phase": "reference-resource",
+      "physical": {
+        "back_reference_chunks": 212,
+        "chunks": 2549,
+        "complete_physical_bytes": 1130528,
+        "decode_cache_hits": 155,
+        "logical_bytes": 7276731,
+        "normal_chunks": 2337,
+        "partial_physical_tail": null
+      },
+      "pid": 17085,
+      "sigchld": [
+        {
+          "line": 44809,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=17085, si_uid=1001, si_status=0, si_utime=23 /* 0.23 s */, si_stime=1 /* 0.01 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        23,
+        2
+      ],
+      "exact_request_count": 88,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 44811,
+        "pid": 17197,
+        "raw": "17197 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 1368,
+      "first_request_after_owner_ns": 64893096590,
+      "largest_gaps": [
+        {
+          "a": 132,
+          "b": 148,
+          "gap_ns": 2874857,
+          "previous_result_bytes": 1079
+        },
+        {
+          "a": 68,
+          "b": 84,
+          "gap_ns": 2574879,
+          "previous_result_bytes": 1077
+        },
+        {
+          "a": 988,
+          "b": 998,
+          "gap_ns": 1941957,
+          "previous_result_bytes": 559
+        },
+        {
+          "a": 510,
+          "b": 538,
+          "gap_ns": 1914669,
+          "previous_result_bytes": 415
+        }
+      ],
+      "last_request_after_owner_ns": 65043519135,
+      "mode0_elapsed_ns": 58602473,
+      "mode1": [],
+      "nodes": 1368,
+      "observed_gap_count": 87,
+      "observed_gap_ns": 92327968,
+      "op5": 88,
+      "operation_counts": {
+        "1": 13,
+        "10": 36,
+        "11": 206,
+        "13": 20,
+        "14": 264,
+        "15": 46,
+        "2": 272,
+        "3": 102,
+        "4": 52,
+        "5": 88,
+        "6": 178,
+        "7": 91
+      },
+      "phase": "reference-explicit-traps",
+      "physical": {
+        "back_reference_chunks": 373,
+        "chunks": 4047,
+        "complete_physical_bytes": 1206459,
+        "decode_cache_hits": 233,
+        "logical_bytes": 7230783,
+        "normal_chunks": 3674,
+        "partial_physical_tail": null
+      },
+      "pid": 17197,
+      "sigchld": [
+        {
+          "line": 45343,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=17197, si_uid=1001, si_status=0, si_utime=23 /* 0.23 s */, si_stime=2 /* 0.02 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        141,
+        28
+      ],
+      "exact_request_count": 179,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 45362,
+        "pid": 17378,
+        "raw": "17378 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 3398,
+      "first_request_after_owner_ns": 65490989818,
+      "largest_gaps": [
+        {
+          "a": 43,
+          "b": 62,
+          "gap_ns": 87901778,
+          "previous_result_bytes": 2574697
+        },
+        {
+          "a": 116,
+          "b": 134,
+          "gap_ns": 52526380,
+          "previous_result_bytes": 2574697
+        },
+        {
+          "a": 2840,
+          "b": 2854,
+          "gap_ns": 51105221,
+          "previous_result_bytes": 2176334
+        },
+        {
+          "a": 2,
+          "b": 15,
+          "gap_ns": 49016048,
+          "previous_result_bytes": 1189850
+        }
+      ],
+      "last_request_after_owner_ns": 76922731843,
+      "mode0_elapsed_ns": 9866217032,
+      "mode1": [],
+      "nodes": 3398,
+      "observed_gap_count": 178,
+      "observed_gap_ns": 1566799636,
+      "op5": 179,
+      "operation_counts": {
+        "1": 21,
+        "10": 501,
+        "11": 557,
+        "12": 14,
+        "13": 3,
+        "14": 297,
+        "15": 3,
+        "16": 3,
+        "2": 1225,
+        "3": 23,
+        "4": 268,
+        "5": 179,
+        "6": 185,
+        "7": 110,
+        "8": 3,
+        "9": 6
+      },
+      "phase": "base",
+      "physical": {
+        "back_reference_chunks": 5359,
+        "chunks": 36931,
+        "complete_physical_bytes": 12759648,
+        "decode_cache_hits": 403,
+        "logical_bytes": 454662159,
+        "normal_chunks": 31572,
+        "partial_physical_tail": null
+      },
+      "pid": 17378,
+      "sigchld": [
+        {
+          "line": 46438,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=17378, si_uid=1001, si_status=0, si_utime=141 /* 1.41 s */, si_stime=28 /* 0.28 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        843,
+        107
+      ],
+      "exact_request_count": 1176,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 46443,
+        "pid": 17739,
+        "raw": "17739 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH <unfinished ...>",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 22544,
+      "first_request_after_owner_ns": 79583400182,
+      "largest_gaps": [
+        {
+          "a": 11681,
+          "b": 11699,
+          "gap_ns": 24479308,
+          "previous_result_bytes": 2156022
+        },
+        {
+          "a": 841,
+          "b": 859,
+          "gap_ns": 24477777,
+          "previous_result_bytes": 2146517
+        },
+        {
+          "a": 5227,
+          "b": 5245,
+          "gap_ns": 24304007,
+          "previous_result_bytes": 2146525
+        },
+        {
+          "a": 1162,
+          "b": 1180,
+          "gap_ns": 23809108,
+          "previous_result_bytes": 2146504
+        }
+      ],
+      "last_request_after_owner_ns": 97018147751,
+      "mode0_elapsed_ns": 8942984020,
+      "mode1": [],
+      "nodes": 22544,
+      "observed_gap_count": 1175,
+      "observed_gap_ns": 8492864626,
+      "op5": 1176,
+      "operation_counts": {
+        "1": 14,
+        "10": 3008,
+        "11": 4138,
+        "13": 150,
+        "14": 2154,
+        "15": 52,
+        "16": 52,
+        "2": 7216,
+        "3": 378,
+        "4": 1634,
+        "5": 1176,
+        "6": 1194,
+        "7": 918,
+        "8": 204,
+        "9": 256
+      },
+      "phase": "modified-signed",
+      "physical": {
+        "back_reference_chunks": 16184,
+        "chunks": 131706,
+        "complete_physical_bytes": 49099359,
+        "decode_cache_hits": 1775,
+        "logical_bytes": 1171734964,
+        "normal_chunks": 115522,
+        "partial_physical_tail": null
+      },
+      "pid": 17739,
+      "sigchld": [
+        {
+          "line": 61171,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=17739, si_uid=1001, si_status=0, si_utime=843 /* 8.43 s */, si_stime=107 /* 1.07 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        846,
+        106
+      ],
+      "exact_request_count": 1176,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 46442,
+        "pid": 17740,
+        "raw": "17740 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH <unfinished ...>",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 22544,
+      "first_request_after_owner_ns": 79586395541,
+      "largest_gaps": [
+        {
+          "a": 28,
+          "b": 46,
+          "gap_ns": 25044980,
+          "previous_result_bytes": 2146481
+        },
+        {
+          "a": 11410,
+          "b": 11428,
+          "gap_ns": 24953519,
+          "previous_result_bytes": 2156543
+        },
+        {
+          "a": 841,
+          "b": 859,
+          "gap_ns": 24405465,
+          "previous_result_bytes": 2146517
+        },
+        {
+          "a": 11681,
+          "b": 11699,
+          "gap_ns": 24176252,
+          "previous_result_bytes": 2156022
+        }
+      ],
+      "last_request_after_owner_ns": 97000810382,
+      "mode0_elapsed_ns": 8912766341,
+      "mode1": [],
+      "nodes": 22544,
+      "observed_gap_count": 1175,
+      "observed_gap_ns": 8502513994,
+      "op5": 1176,
+      "operation_counts": {
+        "1": 14,
+        "10": 3008,
+        "11": 4138,
+        "13": 150,
+        "14": 2154,
+        "15": 52,
+        "16": 52,
+        "2": 7216,
+        "3": 378,
+        "4": 1634,
+        "5": 1176,
+        "6": 1194,
+        "7": 918,
+        "8": 204,
+        "9": 256
+      },
+      "phase": "original-signed",
+      "physical": {
+        "back_reference_chunks": 16191,
+        "chunks": 131706,
+        "complete_physical_bytes": 49100942,
+        "decode_cache_hits": 1775,
+        "logical_bytes": 1171734964,
+        "normal_chunks": 115515,
+        "partial_physical_tail": null
+      },
+      "pid": 17740,
+      "sigchld": [
+        {
+          "line": 61165,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=17740, si_uid=1001, si_status=0, si_utime=846 /* 8.46 s */, si_stime=106 /* 1.06 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        779,
+        100
+      ],
+      "exact_request_count": 1242,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 61167,
+        "pid": 22509,
+        "raw": "22509 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH <unfinished ...>",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 23768,
+      "first_request_after_owner_ns": 99290228386,
+      "largest_gaps": [
+        {
+          "a": 7666,
+          "b": 7684,
+          "gap_ns": 47258721,
+          "previous_result_bytes": 2128037
+        },
+        {
+          "a": 11378,
+          "b": 11410,
+          "gap_ns": 46546542,
+          "previous_result_bytes": 415
+        },
+        {
+          "a": 7855,
+          "b": 7887,
+          "gap_ns": 46437417,
+          "previous_result_bytes": 415
+        },
+        {
+          "a": 7887,
+          "b": 7905,
+          "gap_ns": 46153655,
+          "previous_result_bytes": 2128031
+        }
+      ],
+      "last_request_after_owner_ns": 123447167799,
+      "mode0_elapsed_ns": 12268681440,
+      "mode1": [],
+      "nodes": 23768,
+      "observed_gap_count": 1241,
+      "observed_gap_ns": 11889047246,
+      "op5": 1242,
+      "operation_counts": {
+        "1": 14,
+        "10": 3146,
+        "11": 4396,
+        "13": 108,
+        "14": 2298,
+        "15": 58,
+        "16": 58,
+        "2": 7546,
+        "3": 342,
+        "4": 1718,
+        "5": 1242,
+        "6": 1242,
+        "7": 1038,
+        "8": 252,
+        "9": 310
+      },
+      "phase": "modified-scalar-casts",
+      "physical": {
+        "back_reference_chunks": 14403,
+        "chunks": 126764,
+        "complete_physical_bytes": 42160927,
+        "decode_cache_hits": 1675,
+        "logical_bytes": 1036585216,
+        "normal_chunks": 112361,
+        "partial_physical_tail": null
+      },
+      "pid": 22509,
+      "sigchld": [
+        {
+          "line": 76751,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=22509, si_uid=1001, si_status=0, si_utime=779 /* 7.79 s */, si_stime=100 /* 1.00 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        783,
+        98
+      ],
+      "exact_request_count": 1242,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 61172,
+        "pid": 22510,
+        "raw": "22510 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 23768,
+      "first_request_after_owner_ns": 99521895374,
+      "largest_gaps": [
+        {
+          "a": 5769,
+          "b": 5787,
+          "gap_ns": 48365700,
+          "previous_result_bytes": 2128023
+        },
+        {
+          "a": 6113,
+          "b": 6128,
+          "gap_ns": 48215563,
+          "previous_result_bytes": 21814
+        },
+        {
+          "a": 6229,
+          "b": 6261,
+          "gap_ns": 47492891,
+          "previous_result_bytes": 415
+        },
+        {
+          "a": 9752,
+          "b": 9784,
+          "gap_ns": 45155260,
+          "previous_result_bytes": 415
+        }
+      ],
+      "last_request_after_owner_ns": 123452136225,
+      "mode0_elapsed_ns": 12263359355,
+      "mode1": [],
+      "nodes": 23768,
+      "observed_gap_count": 1241,
+      "observed_gap_ns": 11667630436,
+      "op5": 1242,
+      "operation_counts": {
+        "1": 14,
+        "10": 3146,
+        "11": 4396,
+        "13": 108,
+        "14": 2298,
+        "15": 58,
+        "16": 58,
+        "2": 7546,
+        "3": 342,
+        "4": 1718,
+        "5": 1242,
+        "6": 1242,
+        "7": 1038,
+        "8": 252,
+        "9": 310
+      },
+      "phase": "original-scalar-casts",
+      "physical": {
+        "back_reference_chunks": 14400,
+        "chunks": 126764,
+        "complete_physical_bytes": 42122618,
+        "decode_cache_hits": 1672,
+        "logical_bytes": 1036585216,
+        "normal_chunks": 112364,
+        "partial_physical_tail": null
+      },
+      "pid": 22510,
+      "sigchld": [
+        {
+          "line": 76757,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=22510, si_uid=1001, si_status=0, si_utime=783 /* 7.83 s */, si_stime=98 /* 0.98 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        516,
+        72
+      ],
+      "exact_request_count": 883,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 76753,
+        "pid": 27486,
+        "raw": "27486 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH <unfinished ...>",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 19314,
+      "first_request_after_owner_ns": 124934450684,
+      "largest_gaps": [
+        {
+          "a": 19064,
+          "b": 19082,
+          "gap_ns": 380150199,
+          "previous_result_bytes": 2897973
+        },
+        {
+          "a": 19151,
+          "b": 19169,
+          "gap_ns": 177938302,
+          "previous_result_bytes": 2897978
+        },
+        {
+          "a": 19046,
+          "b": 19064,
+          "gap_ns": 170513244,
+          "previous_result_bytes": 800797
+        },
+        {
+          "a": 19248,
+          "b": 19266,
+          "gap_ns": 157271655,
+          "previous_result_bytes": 2574706
+        }
+      ],
+      "last_request_after_owner_ns": 148484213469,
+      "mode0_elapsed_ns": 14457944611,
+      "mode1": [
+        {
+          "leader_pid": 31003,
+          "node": 19196,
+          "owner_pid": 31002,
+          "pre_publish_is_not_terminal": true,
+          "pre_publish_ns": 239704263248,
+          "start_ns": 238796475066,
+          "stop_ns": 239697757607
+        }
+      ],
+      "nodes": 19314,
+      "observed_gap_count": 881,
+      "observed_gap_ns": 8128448919,
+      "op5": 884,
+      "operation_counts": {
+        "1": 11,
+        "10": 2385,
+        "11": 3394,
+        "14": 1566,
+        "15": 106,
+        "16": 106,
+        "2": 5340,
+        "3": 1272,
+        "4": 1512,
+        "5": 884,
+        "6": 1151,
+        "7": 1057,
+        "8": 212,
+        "9": 318
+      },
+      "phase": "modified-names",
+      "physical": {
+        "back_reference_chunks": 9905,
+        "chunks": 94210,
+        "complete_physical_bytes": 32398908,
+        "decode_cache_hits": 1222,
+        "logical_bytes": 693884249,
+        "normal_chunks": 84305,
+        "partial_physical_tail": null
+      },
+      "pid": 27486,
+      "sigchld": [
+        {
+          "line": 88124,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=27486, si_uid=1001, si_status=0, si_utime=516 /* 5.16 s */, si_stime=72 /* 0.72 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        507,
+        72
+      ],
+      "exact_request_count": 883,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 76758,
+        "pid": 27487,
+        "raw": "27487 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 19314,
+      "first_request_after_owner_ns": 125072570887,
+      "largest_gaps": [
+        {
+          "a": 19064,
+          "b": 19082,
+          "gap_ns": 262312730,
+          "previous_result_bytes": 2897973
+        },
+        {
+          "a": 19151,
+          "b": 19169,
+          "gap_ns": 191101699,
+          "previous_result_bytes": 2897978
+        },
+        {
+          "a": 19134,
+          "b": 19151,
+          "gap_ns": 155995497,
+          "previous_result_bytes": 800802
+        },
+        {
+          "a": 19248,
+          "b": 19266,
+          "gap_ns": 155218258,
+          "previous_result_bytes": 2574706
+        }
+      ],
+      "last_request_after_owner_ns": 147994684911,
+      "mode0_elapsed_ns": 14297152038,
+      "mode1": [
+        {
+          "leader_pid": 30997,
+          "node": 19196,
+          "owner_pid": 30996,
+          "pre_publish_is_not_terminal": true,
+          "pre_publish_ns": 239146287703,
+          "start_ns": 238248446047,
+          "stop_ns": 239139433964
+        }
+      ],
+      "nodes": 19314,
+      "observed_gap_count": 881,
+      "observed_gap_ns": 7671706009,
+      "op5": 884,
+      "operation_counts": {
+        "1": 11,
+        "10": 2385,
+        "11": 3394,
+        "14": 1566,
+        "15": 106,
+        "16": 106,
+        "2": 5340,
+        "3": 1272,
+        "4": 1512,
+        "5": 884,
+        "6": 1151,
+        "7": 1057,
+        "8": 212,
+        "9": 318
+      },
+      "phase": "original-names",
+      "physical": {
+        "back_reference_chunks": 9915,
+        "chunks": 94210,
+        "complete_physical_bytes": 32366134,
+        "decode_cache_hits": 1220,
+        "logical_bytes": 693884249,
+        "normal_chunks": 84295,
+        "partial_physical_tail": null
+      },
+      "pid": 27487,
+      "sigchld": [
+        {
+          "line": 87746,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=27487, si_uid=1001, si_status=0, si_utime=507 /* 5.07 s */, si_stime=72 /* 0.72 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        326,
+        82
+      ],
+      "exact_request_count": 1155,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 87748,
+        "pid": 31029,
+        "raw": "31029 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 21424,
+      "first_request_after_owner_ns": 149079960537,
+      "largest_gaps": [
+        {
+          "a": 21,
+          "b": 51,
+          "gap_ns": 70556858,
+          "previous_result_bytes": 415
+        },
+        {
+          "a": 17180,
+          "b": 17196,
+          "gap_ns": 35507855,
+          "previous_result_bytes": 2098091
+        },
+        {
+          "a": 13341,
+          "b": 13362,
+          "gap_ns": 32826881,
+          "previous_result_bytes": 415
+        },
+        {
+          "a": 910,
+          "b": 931,
+          "gap_ns": 32031538,
+          "previous_result_bytes": 415
+        }
+      ],
+      "last_request_after_owner_ns": 159993698904,
+      "mode0_elapsed_ns": 8329712988,
+      "mode1": [],
+      "nodes": 21424,
+      "observed_gap_count": 1154,
+      "observed_gap_ns": 6241340825,
+      "op5": 1276,
+      "operation_counts": {
+        "1": 21,
+        "10": 1976,
+        "11": 3357,
+        "12": 14,
+        "13": 76,
+        "14": 3003,
+        "15": 2,
+        "16": 138,
+        "17": 14,
+        "2": 5062,
+        "3": 1110,
+        "4": 1513,
+        "5": 1276,
+        "6": 1732,
+        "7": 1702,
+        "8": 138,
+        "9": 290
+      },
+      "phase": "original-chain",
+      "physical": {
+        "back_reference_chunks": 11141,
+        "chunks": 108753,
+        "complete_physical_bytes": 14455493,
+        "decode_cache_hits": 1819,
+        "logical_bytes": 851589530,
+        "normal_chunks": 97612,
+        "partial_physical_tail": null
+      },
+      "pid": 31029,
+      "sigchld": [
+        {
+          "line": 103750,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=31029, si_uid=1001, si_status=0, si_utime=326 /* 3.26 s */, si_stime=82 /* 0.82 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        338,
+        80
+      ],
+      "exact_request_count": 1177,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 88129,
+        "pid": 31156,
+        "raw": "31156 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 21424,
+      "first_request_after_owner_ns": 149876727470,
+      "largest_gaps": [
+        {
+          "a": 21,
+          "b": 51,
+          "gap_ns": 60231934,
+          "previous_result_bytes": 415
+        },
+        {
+          "a": 141,
+          "b": 164,
+          "gap_ns": 58590251,
+          "previous_result_bytes": 415
+        },
+        {
+          "a": 17450,
+          "b": 17466,
+          "gap_ns": 34012954,
+          "previous_result_bytes": 2098098
+        },
+        {
+          "a": 13840,
+          "b": 13858,
+          "gap_ns": 28164778,
+          "previous_result_bytes": 2098076
+        }
+      ],
+      "last_request_after_owner_ns": 159997024849,
+      "mode0_elapsed_ns": 8106657927,
+      "mode1": [],
+      "nodes": 21424,
+      "observed_gap_count": 1176,
+      "observed_gap_ns": 5784941392,
+      "op5": 1276,
+      "operation_counts": {
+        "1": 21,
+        "10": 1976,
+        "11": 3357,
+        "12": 14,
+        "13": 76,
+        "14": 3003,
+        "15": 2,
+        "16": 138,
+        "17": 14,
+        "2": 5062,
+        "3": 1110,
+        "4": 1513,
+        "5": 1276,
+        "6": 1732,
+        "7": 1702,
+        "8": 138,
+        "9": 290
+      },
+      "phase": "modified-chain",
+      "physical": {
+        "back_reference_chunks": 11118,
+        "chunks": 108753,
+        "complete_physical_bytes": 14499570,
+        "decode_cache_hits": 1821,
+        "logical_bytes": 851589530,
+        "normal_chunks": 97635,
+        "partial_physical_tail": null
+      },
+      "pid": 31156,
+      "sigchld": [
+        {
+          "line": 103754,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=31156, si_uid=1001, si_status=0, si_utime=338 /* 3.38 s */, si_stime=80 /* 0.80 s */} ---"
+        }
+      ]
+    },
+    {
+      "archive_bytes_exist": true,
+      "cpu_ticks": [
+        358,
+        77
+      ],
+      "exact_request_count": 0,
+      "exec": {
+        "argv0": "hia-cold-master",
+        "exec_fd": 3,
+        "line": 103752,
+        "pid": 36140,
+        "raw": "36140 execveat(3, \"\", [\"hia-cold-master\"], 0x7f8a81958b38 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "phase_driver"
+      },
+      "expected_nodes": 23937,
+      "first_request_after_owner_ns": null,
+      "largest_gaps": [],
+      "last_request_after_owner_ns": null,
+      "mode0_elapsed_ns": 4620295357,
+      "mode1": [],
+      "nodes": 23937,
+      "observed_gap_count": 0,
+      "observed_gap_ns": 0,
+      "op5": 1208,
+      "operation_counts": {
+        "1": 14,
+        "10": 3257,
+        "11": 4466,
+        "13": 97,
+        "14": 2163,
+        "15": 52,
+        "16": 166,
+        "2": 7150,
+        "3": 808,
+        "4": 1796,
+        "5": 1208,
+        "6": 1275,
+        "7": 721,
+        "8": 299,
+        "9": 465
+      },
+      "phase": "original-multi",
+      "physical": {
+        "back_reference_chunks": 10942,
+        "chunks": 109883,
+        "complete_physical_bytes": 16354704,
+        "decode_cache_hits": 1224,
+        "logical_bytes": 732651269,
+        "normal_chunks": 98941,
+        "partial_physical_tail": null
+      },
+      "pid": 36140,
+      "sigchld": [
+        {
+          "line": 118864,
+          "raw": "2489  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=36140, si_uid=1001, si_status=0, si_utime=358 /* 3.58 s */, si_stime=77 /* 0.77 s */} ---"
+        }
+      ]
+    }
+  ],
+  "product_edits": false,
+  "product_execution": false,
+  "raw_pins": {
+    "chain/cold/process-owner.receipt": {
+      "bytes": 1440,
+      "git_blob": "ef79064121e64d35ab0a46c5ba07afc4a2ce228d",
+      "sha256": "a2e3ccf76c8faf711528aa39e6844d534ee7b99eb6a314579598d10b9d19176d"
+    },
+    "chain/full-cold.exec.trace": {
+      "bytes": 9453021,
+      "git_blob": "0deb6e9d207e058fc8781e1dd45e8e37f2ea14a6",
+      "sha256": "0f6f0cb628b2bf668849ca50e512c54a8a137c4b882a9ead875ec553617fa7bc"
+    },
+    "chain/full-cold.resources.jsonl": {
+      "bytes": 66210,
+      "git_blob": "07851f5e5a850cddaec2eb5deabaf90ad0b90de8",
+      "sha256": "8111871155eaa2d21075073c88a2d40879bc2a3fd56acf347925e1937e367b1b"
+    }
+  },
+  "reader_result": {
+    "bytes": 27684,
+    "git_blob": "1a072f3ebd61e85a4ed7576c0ffc59694253bbea",
+    "sha256": "326c7691ad22c080706f66da22e4a7a33545b50ed7236643806d219c9eeae4e9"
+  },
+  "reader_run": 49492031551,
+  "resources": {
+    "first_within": {
+      "child_cgroup": "0::/system.slice/hosted-compute-agent.service\n",
+      "child_cgroup_counters": {
+        "cpu.max": "max 100000\n",
+        "cpu.pressure": "some avg10=0.01 avg60=0.04 avg300=0.00 total=141153\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=43278\n",
+        "cpu.stat": "usage_usec 38256364\nuser_usec 33738251\nsystem_usec 4518112\nnice_usec 14725000\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+        "io.pressure": "some avg10=5.85 avg60=2.70 avg300=0.71 total=2429244\nfull avg10=5.85 avg60=2.69 avg300=0.70 total=2424604\n",
+        "memory.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n"
+      },
+      "cpu_pressure": "some avg10=0.09 avg60=0.50 avg300=0.28 total=1302086\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "disk_counters": [
+        " 259       0 nvme0n1 16578 7650 1360742 6434 35948 70749 10722171 593915 0 24483 600790 366 0 151944 243 19 195"
+      ],
+      "host_cpu_counters": "cpu  2538 1473 1062 29234 2422 0 106 0 0 0",
+      "io_pressure": "some avg10=9.04 avg60=8.68 avg300=3.02 total=10785212\nfull avg10=8.96 avg60=8.42 avg300=2.89 total=10288613\n",
+      "loadavg": "1.02 0.34 0.12 2/256 2486",
+      "memory": {
+        "Dirty": "182852 kB",
+        "MemAvailable": "15231244 kB",
+        "SwapFree": "3145724 kB",
+        "Writeback": "164 kB"
+      },
+      "memory_pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "monotonic_ns": 93438992296,
+      "observed_child_pid": 2475,
+      "read_only": true,
+      "storage": {
+        "/home/runner/work/_temp/hia-aa912-full-cold-post-49483320956-1/evidence/chain": {
+          "available_bytes": 88374005760,
+          "block_size": 4096,
+          "device": 66305
+        }
+      },
+      "utc": "2026-12-15T07:07:31.097630+00:00"
+    },
+    "last_within": {
+      "child_cgroup": "0::/system.slice/hosted-compute-agent.service\n",
+      "child_cgroup_counters": {
+        "cpu.max": "max 100000\n",
+        "cpu.pressure": "some avg10=49.11 avg60=37.62 avg300=14.98 total=56088020\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=161980\n",
+        "cpu.stat": "usage_usec 369357309\nuser_usec 332926495\nsystem_usec 36430813\nnice_usec 312565000\ncore_sched.force_idle_usec 0\nnr_periods 0\nnr_throttled 0\nthrottled_usec 0\nnr_bursts 0\nburst_usec 0\n",
+        "io.pressure": "some avg10=1.53 avg60=1.49 avg300=0.91 total=4661101\nfull avg10=0.37 avg60=0.87 avg300=0.68 total=3675327\n",
+        "memory.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n"
+      },
+      "cpu_pressure": "some avg10=46.18 avg60=37.24 avg300=15.13 total=57059073\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "disk_counters": [
+        " 259       0 nvme0n1 16580 7650 1360998 6435 41047 75666 12812971 714567 0 29496 722152 402 0 152384 953 19 195"
+      ],
+      "host_cpu_counters": "cpu  2627 31257 4277 65635 2775 0 1086 0 0 0",
+      "io_pressure": "some avg10=1.43 avg60=1.88 avg300=2.22 total=13220377\nfull avg10=0.47 avg60=1.22 avg300=1.91 total=11657383\n",
+      "loadavg": "2.99 1.50 0.61 4/260 40698",
+      "memory": {
+        "Dirty": "33080 kB",
+        "MemAvailable": "15050880 kB",
+        "SwapFree": "3145724 kB",
+        "Writeback": "0 kB"
+      },
+      "memory_pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "monotonic_ns": 268493786946,
+      "observed_child_pid": 2475,
+      "read_only": true,
+      "storage": {
+        "/home/runner/work/_temp/hia-aa912-full-cold-post-49483320956-1/evidence/chain": {
+          "available_bytes": 87462359040,
+          "block_size": 4096,
+          "device": 66305
+        }
+      },
+      "utc": "2026-12-15T07:10:26.152428+00:00"
+    },
+    "not_exclusive_cold_counters": true,
+    "sample_count": 39,
+    "within_owner_window_count": 36
+  },
+  "role_source": {
+    "binding": "actual fd3 driver; fd4 archive; fd7 scheduler",
+    "git_blob": "66a9d1d9eaaaf99e92ed1ccef3fddde907a9125d",
+    "path": "tools/generate_hia_cold_master.py"
+  },
+  "schema": "aa912-original-cost-attribution.v1",
+  "source": "aa91273099b1b7e4b358d7e4e19bb2b3263753d3",
+  "status": "READONLY_DATA_CORRELATION_COMPLETE_ORIGINAL_GATE_FAILED",
+  "unrecorded_child_execs": [
+    {
+      "cpu_ticks": [
+        48,
+        0
+      ],
+      "exec": {
+        "argv0": "child",
+        "exec_fd": 27,
+        "line": 118935,
+        "pid": 41002,
+        "raw": "41002 execveat(27, \"\", [\"child\"], 0x7f60bc2fdb80 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "child"
+      },
+      "image_node_binding_not_recorded": true,
+      "pid": 41002,
+      "sigchld": [
+        {
+          "line": 118961,
+          "raw": "41001 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=41002, si_uid=1001, si_status=SIGKILL, si_utime=48 /* 0.48 s */, si_stime=0} ---"
+        },
+        {
+          "line": 118964,
+          "raw": "2488  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=41002, si_uid=1001, si_status=SIGKILL, si_utime=48 /* 0.48 s */, si_stime=0} ---"
+        }
+      ]
+    },
+    {
+      "cpu_ticks": [
+        11,
+        0
+      ],
+      "exec": {
+        "argv0": "child",
+        "exec_fd": 28,
+        "line": 118947,
+        "pid": 41006,
+        "raw": "41006 execveat(28, \"\", [\"child\"], 0x7fbd08fa4b80 /* 4 vars */, AT_EMPTY_PATH) = 0",
+        "role": "child"
+      },
+      "image_node_binding_not_recorded": true,
+      "pid": 41006,
+      "sigchld": [
+        {
+          "line": 118960,
+          "raw": "41005 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=41006, si_uid=1001, si_status=SIGKILL, si_utime=11 /* 0.11 s */, si_stime=0} ---"
+        },
+        {
+          "line": 118965,
+          "raw": "2488  --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_KILLED, si_pid=41006, si_uid=1001, si_status=SIGKILL, si_utime=11 /* 0.11 s */, si_stime=0} ---"
+        }
+      ]
+    }
+  ]
+}
