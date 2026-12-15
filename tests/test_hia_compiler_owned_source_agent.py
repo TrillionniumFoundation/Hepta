@@ -340,6 +340,7 @@ class CompilerOwnedSourceAgentSourceTests(unittest.TestCase):
 
     def test_compile_only_refusals_precede_execution_and_direct_emitter_consumers(self):
         service = object.__new__(HIAAgentService)
+        service.complete_pipeline_source = None
         service.compiler_owned_source = SimpleNamespace(profile=producer.PROFILE)
         service.resource_workspace = service.typed_workspace = service.hosted_scalar = service.producer = None
         with no_target_processes():
@@ -373,6 +374,9 @@ class CompilerOwnedSourceAgentSourceTests(unittest.TestCase):
         self.assertEqual(sha256(_canonical(inputs)).hexdigest(), CALLER_INPUT_SCHEMAS_SHA256)
         for name in ("hia_verify", "hia_emit"):
             result = next(row for row in actual["tools"] if row["name"] == name)["outputSchema"]["properties"]["result"]
+            pipeline_branch = result["allOf"][0]
+            self.assertEqual(pipeline_branch["if"], {"required": ["complete_pipeline_source_profile"]})
+            result = pipeline_branch["else"]
             selected = result["allOf"][0]
             self.assertEqual(selected["if"], {"required": ["compiler_owned_source_profile"]})
             old = selected["else"]
