@@ -174,7 +174,13 @@ class CurrentBudgetedWordTests(unittest.TestCase):
     def test_frontend_and_linker_preserve_other_complete_functions(self):
         old, new = functions(old_frontend.source_program()), functions(frontend_author.source_program())
         self.assertEqual(set(old), set(new))
-        self.assertEqual({name for name in old if old[name] != new[name]}, {"pack_module"})
+        self.assertEqual({name for name in old if old[name] != new[name]}, {"pack_module", "mp_prefix"})
+        old_prefix = author.definition(old_frontend.source_program(), "mp_prefix")
+        new_prefix = author.definition(frontend_author.source_program(), "mp_prefix")
+        old_magic = "put(o, 0, " + str(old_frontend.MAGIC) + ")"
+        new_magic = "put(o, 0, " + str(contract.MAGIC) + ")"
+        self.assertEqual(old_prefix.count(old_magic), 1)
+        self.assertEqual(new_prefix, old_prefix.replace(old_magic, new_magic, 1))
         self.assertEqual(frontend_author.PACKET, old_frontend.PACKET)
         self.assertEqual(frontend_author.KEYS, old_frontend.KEYS)
         old, new = functions(old_linker.source_program()), functions(linker_author.source_program())
