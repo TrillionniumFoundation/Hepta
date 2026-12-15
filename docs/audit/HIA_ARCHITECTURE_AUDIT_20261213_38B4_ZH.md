@@ -6,7 +6,7 @@
 
 **HIA 已有独立低层语言、自有直接机器码后端和真实的有限自举。整套 core、普通交付、Worker 持久生命周期和全部目标平台尚未完成统一闭环。** Agent 可以成为优化决策的主体；形式化验证可以提供明确模型下的强保证；当前证据不能支持无条件绝对安全、全场景严格超过 Rust/C++ 或所有局域网设备通用。
 
-**源码归属：** 原生配方生成后来源为 1242cc64，已通过实际 construct/export；统一正常生成产物为 0879dd8c；来源登记与 ARM 夹具修复为 6bb0fe1e；Extended eae66990 具有自己的有限 cold/schema 资格；ordinary v15 来源门通过但整入口超时；Runtime 已合并为 70ff5927，合并后 cold 超时仍 OPEN。Android 保留原来源资格。文件数量不是重写百分比。
+**源码归属：** 原生 1242 已完成 construct/export，随后原 full-cold 返回 1；统一正常产物 0879 与修复合成为 dd537，65＋7 门独立通过；51f/4ba/257 分别完成固定夹具与完整来源关系修复。Extended 正常作者成功后的来源正在冻结。ordinary 原超时、安装后独立重建和 Runtime native cold 超时仍 OPEN；Runtime 完整 Rust 已成功。Android 保留原来源资格。文件数量不表示重写百分比。
 
 | 用户问题 | 审计判断 |
 | --- | --- |
@@ -22,25 +22,26 @@
 
 ## 当前实际结果
 
-观察：2026-12-14 19:21:51 EST / 2026-12-15 00:21:51 UTC。主线重新回读为 Hepta 167e21a8、Runtime 70ff5927。下列结果各自绑定明确源码；完整产品资格仍 OPEN。
+观察：2026-12-14 20:15:23 EST / 2026-12-15 01:15:23 UTC。主线重新回读为 Hepta 167e21a8、Runtime 70ff5927。各项资格绑定明确源码与原调用，完整产品仍 OPEN。
 
-| 工作 | 当前实际结果 | 未闭合的门 |
+| 工作 | 实际结果 | 未闭合工作 |
 | --- | --- | --- |
-| 正常 prepare | 060 的原 11 调用全部成功，外层 102.115 秒；两个实际 recipe/contract 差量冻结为 1242cc64，完整 11,227 来源已核 | 先前 25f 配方节点数失败保留 |
-| 原生 construct/export | 1242 的两个公共入口均返回零，外层 140.103 秒，全源前后不变，原预算不变 | 继续消费同次产物进入 cold/post；该来源尚无整链资格。首次目录错误及后续证据运输失败分别保留 |
-| 统一源码生成 | 28ec 的 144＋20 原作者、配套校验及 11 次 native prepare 全部成功，528.443 秒；20 个真实差量冻结为 0879dd8c，11,228 文件/703,810,472 字节，根侧整树重算一致 | 合入来源登记修复，处理 discovery、来源历史、audit manifest 和 Extended 变体登记，再验收精确新来源 |
-| 来源登记修复 | 十模块自己的执行帧已补原允许输入登记；原 35 项标量＋7 项身份测试 PASS。后继 6bb 仅修 ARM profile/CLI 夹具，15 项 ARM PASS，全部零 skip | 没有扩大输入域或改 verifier；当前结果尚未转移至统一源码 |
-| C703 discovery | 94cb 仅修测试，冻结原 C703 完整参考方法，保留六 section 及不完整扩展对拒绝 | 原六方法门已启动，尚无结果；production service 未改 |
-| Extended 资格 | eae 原 cold 11/11 PASS；同一 B3 三份 schema 映像的 152 个原生案例匹配保留 VM；原件 59/59 分片公开 | 属于 eae 的有限资格；不推广至统一来源、全部输入或完整 Worker |
-| ordinary 整入口 | v15 完整 26 项来源门 PASS，871.311 秒，原 900+3 及全来源检查保留 | 原 1,830+3 整入口真实超时，外层 1,832.984 秒、return -9，清理成功；未提高预算或替换结果 |
-| 安装独立性 | 旧 373 成员包仅覆盖 1,889 来源中的 17 个，缺失 1,872 源码及独立 B3/cold/authority。新增 installed-native-inputs-v1 已通过八项实际 exporter/隔离控制和完整输入准入 | 完整旧包与源码已完成运输封装；真正隔离安装和安装后重建仍待执行。宿主运输实现为 Python，不能称全部工具链原生 HIA |
-| Runtime 合并 | PR #470 已合并为 70ff5927；此前 70d 与合并预览均完成原完整 CI。每套 all-features 2,841 PASS/46 skip，no-default 2,796 PASS/34 skip；两 native、四 helper 模式均 PASS | 合并后 audited native 冷构建在原 180 秒门超时，主线不能记为全绿；完整 Rust 原测试仍在运行 |
-| Runtime 停点 | 原 B1/B2/B3 已生成，均 673,413 字节且 hash 相同；35 相位完成归档，keyword-modified 已返回零但未汇总；显式 traps 两侧缺终态 | outer generations=[] 表示未汇总；child 已禁 core dump，根因尚未确定。后续 Typed 为 SKIP、集成为 HOLD |
-| Android 真机 | 原来源 11 程序/868 调用、22 份文本与 22 次 r-xp 映射结果保留 | 全 ABI、JNI/App、手机编译宿主、GPU/NPU、Windows/iOS 和同源发布仍 OPEN |
+| 原生正常生成与 construct/export | 1242 原 11 次 prepare、construct/export 均通过；93,165,455 字节原件已完整校验，42 个证据文件公开 | 同次产物的 cold 首因修复 |
+| 原生 cold/post | 原 full-cold 在 53.411 秒返回 1，未超预算，全 source 不变，owner 完整清理 | 后五阶段未执行。原记录的 buffer 长度 1,834 与下一计划要求 2,638 不符，沿正常作者入口定位 |
+| 统一来源合成 | dd537 合入 20 个真实产物差量及 12 个修复路径，11,228 文件/703,815,525 字节已核；65 单测＋7 原 check 全 PASS、零 skip | 完整 cold 和产品资格 |
+| C703 discovery | 94cb 原六方法 PASS；dd537 六方法再次独立 PASS；原零调用 preflight 失败保留 | 当前 service 未被改成旧接口 |
+| 固定版本夹具 | v7 原七方法＋当前 checkout 拒绝共 8 PASS；NDU 原 13 方法＋当前声明拒绝共 14 PASS | 当前 Typed carrier 与 constructor 新语义/来源资格 |
+| cold observer 来源链 | 257f 补齐两条完整源码的正向/逆向字节关系，23 项 PASS；原 44/47 调用和预算不变 | 完整 native transport/product 门 |
+| Extended 正常生成 | 2d54 实际 164 作者、2 次完整一致性测试、hosted 写/check 成功，273.224 秒 | 冻结实际完整产物与原件；原 eae 有限 cold/schema 资格不转移 |
+| ordinary 整入口 | v15 原 26 项来源门 PASS；原 1,830+3 秒整入口 TIMEOUT，清理成功 | 完整普通入口，原预算保留 |
+| 安装独立性 | 输入 profile 的 8 项实际控制通过；外层观察器补齐失败流、清理和 finally 全输入检查，4 项失败控制 PASS | 原包缺少 1,872 源码；原运输 29/61 片公开，完整安装后重建尚未启动 |
+| Runtime 合并后 Rust | 70ff all-features 2,841 PASS/46 skip，no-default 2,796 PASS/34 skip；release 与实际二进制检查通过 | 原 audited native 180 秒 cold TIMEOUT 保留；Typed SKIP、集成 HOLD |
+| Runtime cold 停点 | 原 B1/B2/B3 都是 673,413 字节且 hash 相同；35 相位归档，keyword-modified 返回零但未汇总 | explicit traps 两侧缺终态，原因未决 |
+| Android 与其余平台 | 原 11 程序/868 调用、22 文本与 22 r-xp 映射真机证据保留 | 全 ABI、JNI/App、手机编译宿主、GPU/NPU、Windows/iOS 与统一发布 |
 
-当前记录见 [PROGRESS.json](evidence/root-composition-review-20261214-38b4-v12/PROGRESS.json) 及 [原件索引](evidence/root-composition-review-20261214-38b4-v12/README.md)。[上一快照](https://github.com/TrillionniumFoundation/Hepta/commit/281d782a6e05ea80d2b52e836f810bf388188040)保留原失败与观察。源码：[1242](https://github.com/TrillionniumFoundation/Hepta/commit/1242cc64b2d2d9eb09380e267b39c314dc0f2738)、[0879](https://github.com/TrillionniumFoundation/Hepta/commit/0879dd8ca97961d7150bc66fa14f1d60f1e4abfc)、[6bb](https://github.com/TrillionniumFoundation/Hepta/commit/6bb0fe1e1b910047e6884d25d789fd9b7ebd74de)、[安装输入实现](https://github.com/TrillionniumFoundation/Hepta/commit/19a43dda4fa6fed059ac2b0487a501060a4be2f1)、[已合并 Runtime PR](https://github.com/TrillionniumFoundation/hepta-runtime/pull/470)。
+[当前机器记录](evidence/root-composition-review-20261214-38b4-v13/PROGRESS.json)、[原件与来源索引](evidence/root-composition-review-20261214-38b4-v13/README.md)。[上一快照](https://github.com/TrillionniumFoundation/Hepta/commit/35d3316977ac6f95a396845c4af84d2cc72438ba)保留旧观察与原失败。新代码：[v7 夹具](https://github.com/TrillionniumFoundation/Hepta/commit/51f1f61a773111675c6bcab66a996a115e2615d1)、[NDU 夹具](https://github.com/TrillionniumFoundation/Hepta/commit/4ba1ecfc91be4f227abb15c84a7cbb205c122163)、[完整来源关系](https://github.com/TrillionniumFoundation/Hepta/commit/257f9665bbd2eb1db3ea2ad0680ced891455d351)、[原 cold 首个不符](https://github.com/TrillionniumFoundation/Hepta/commit/b727df0b2bf8047d45f1a5ca5d63a9f17c7abaea)、[已合并 Runtime PR](https://github.com/TrillionniumFoundation/hepta-runtime/pull/470)。
 
-本地执行环境离线，工作通过实际可用的 Git、Actions 和远端作业继续。FAIL、UNKNOWN、SKIP 保留；未建每小时任务，未以运输或局部测试代替产品资格，未宣称已连续运行 40 小时。
+本地执行环境离线，实际开发通过 Git、Actions 和远端作业继续。环境重置后只恢复原公开证据，不重复成功或 UNKNOWN 任务。未创建每小时任务，未宣称已连续运行 40 小时；FAIL、UNKNOWN、SKIP 和未执行阶段分别保留。
 
 ## 一、独立语言与直接机器码后端
 

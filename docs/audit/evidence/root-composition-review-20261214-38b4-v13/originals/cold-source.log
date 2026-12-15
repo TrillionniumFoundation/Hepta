@@ -1,0 +1,455 @@
+﻿2026-12-15T00:54:37.9991550Z Current runner version: '2.338.2'
+2026-12-15T00:54:38.0016766Z ##[group]Runner Image Provisioner
+2026-12-15T00:54:38.0017741Z Hosted Compute Agent
+2026-12-15T00:54:38.0018365Z Version: 20261111.635
+2026-12-15T00:54:38.0019274Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-15T00:54:38.0020067Z Build Date: 2026-11-11T01:49:01Z
+2026-12-15T00:54:38.0020757Z Worker ID: {ccfa4c27-4bf9-46e7-932d-aedebfc8229c}
+2026-12-15T00:54:38.0022064Z Region: southcentralus
+2026-12-15T00:54:38.0022739Z Cloud: Azure
+2026-12-15T00:54:38.0023311Z ##[endgroup]
+2026-12-15T00:54:38.0025027Z ##[group]Operating System
+2026-12-15T00:54:38.0025656Z Ubuntu
+2026-12-15T00:54:38.0026254Z 24.04.5
+2026-12-15T00:54:38.0026800Z LTS
+2026-12-15T00:54:38.0027327Z ##[endgroup]
+2026-12-15T00:54:38.0027939Z ##[group]Runner Image
+2026-12-15T00:54:38.0028540Z Image: ubuntu-24.04
+2026-12-15T00:54:38.0029246Z Version: 20261129.29.1
+2026-12-15T00:54:38.0030480Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-15T00:54:38.0032395Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-15T00:54:38.0033372Z ##[endgroup]
+2026-12-15T00:54:38.0034554Z ##[group]GITHUB_TOKEN Permissions
+2026-12-15T00:54:38.0036819Z Contents: read
+2026-12-15T00:54:38.0037504Z Metadata: read
+2026-12-15T00:54:38.0038106Z ##[endgroup]
+2026-12-15T00:54:38.0040101Z Secret source: Actions
+2026-12-15T00:54:38.0041516Z Cache mode: write
+2026-12-15T00:54:38.0042492Z Prepare workflow directory
+2026-12-15T00:54:38.0436117Z Prepare all required actions
+2026-12-15T00:54:38.0523451Z Getting action download info
+2026-12-15T00:54:38.4997658Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-15T00:54:38.7815669Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-15T00:54:38.8605033Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-15T00:54:39.0796670Z Complete job name: retained-controls
+2026-12-15T00:54:39.1708162Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-15T00:54:39.1709325Z with:
+2026-12-15T00:54:39.1709842Z   ref: 3dc1a68e74ea089ac305100ebd6c850977868fbb
+2026-12-15T00:54:39.1710463Z   path: audit
+2026-12-15T00:54:39.1711120Z   persist-credentials: false
+2026-12-15T00:54:39.1711670Z   fetch-depth: 1
+2026-12-15T00:54:39.1712200Z   repository: TrillionniumFoundation/Hepta
+2026-12-15T00:54:39.1716153Z   token: ***
+2026-12-15T00:54:39.1716619Z   ssh-strict: true
+2026-12-15T00:54:39.1717098Z   ssh-user: git
+2026-12-15T00:54:39.1717556Z   clean: true
+2026-12-15T00:54:39.1718044Z   sparse-checkout-cone-mode: true
+2026-12-15T00:54:39.1718607Z   fetch-tags: false
+2026-12-15T00:54:39.1719086Z   show-progress: true
+2026-12-15T00:54:39.1719558Z   lfs: false
+2026-12-15T00:54:39.1720032Z   submodules: false
+2026-12-15T00:54:39.1720514Z   set-safe-directory: true
+2026-12-15T00:54:39.1721412Z env:
+2026-12-15T00:54:39.1721896Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-15T00:54:39.1722496Z   PYTHONNOUSERSITE: 1
+2026-12-15T00:54:39.1723020Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-15T00:54:39.1723574Z ##[endgroup]
+2026-12-15T00:54:39.4469897Z Syncing repository: TrillionniumFoundation/Hepta
+2026-12-15T00:54:39.4473579Z ##[group]Getting Git version info
+2026-12-15T00:54:39.4474719Z Working directory is '/home/runner/work/Hepta/Hepta/audit'
+2026-12-15T00:54:39.4476326Z [command]/usr/bin/git version
+2026-12-15T00:54:39.4605450Z git version 2.56.1
+2026-12-15T00:54:39.4630508Z ##[endgroup]
+2026-12-15T00:54:39.4646187Z Temporarily overriding HOME='/home/runner/work/_temp/c0017c35-4424-4baa-9aee-8b8049e9b8ea' before making global git config changes
+2026-12-15T00:54:39.4649534Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-15T00:54:39.4653107Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta/audit
+2026-12-15T00:54:39.4709651Z ##[group]Initializing the repository
+2026-12-15T00:54:39.4716126Z [command]/usr/bin/git init /home/runner/work/Hepta/Hepta/audit
+2026-12-15T00:54:39.4847498Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-15T00:54:39.4851184Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-15T00:54:39.4853768Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-15T00:54:39.4855756Z hint: call:
+2026-12-15T00:54:39.4857306Z hint:
+2026-12-15T00:54:39.4859314Z hint: 	git config --global init.defaultBranch <name>
+2026-12-15T00:54:39.4861591Z hint:
+2026-12-15T00:54:39.4864000Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-15T00:54:39.4866573Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-15T00:54:39.4869251Z hint:
+2026-12-15T00:54:39.4870530Z hint: 	git branch -m <name>
+2026-12-15T00:54:39.4872955Z hint:
+2026-12-15T00:54:39.4875591Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-15T00:54:39.4880032Z Initialized empty Git repository in /home/runner/work/Hepta/Hepta/audit/.git/
+2026-12-15T00:54:39.4886817Z [command]/usr/bin/git remote add origin https://github.com/TrillionniumFoundation/Hepta
+2026-12-15T00:54:39.4937040Z ##[endgroup]
+2026-12-15T00:54:39.4940666Z ##[group]Disabling automatic garbage collection
+2026-12-15T00:54:39.4944020Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-15T00:54:39.4985341Z ##[endgroup]
+2026-12-15T00:54:39.4988544Z ##[group]Setting up auth
+2026-12-15T00:54:39.4993812Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T00:54:39.5036459Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T00:54:39.5452200Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T00:54:39.5519383Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T00:54:39.5768058Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-15T00:54:39.5819604Z ##[endgroup]
+2026-12-15T00:54:39.5821651Z ##[group]Fetching the repository
+2026-12-15T00:54:39.5833610Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 3dc1a68e74ea089ac305100ebd6c850977868fbb
+2026-12-15T00:54:39.8715541Z From https://github.com/TrillionniumFoundation/Hepta
+2026-12-15T00:54:39.8717731Z  * branch            3dc1a68e74ea089ac305100ebd6c850977868fbb -> FETCH_HEAD
+2026-12-15T00:54:39.8725401Z ##[endgroup]
+2026-12-15T00:54:39.8727822Z ##[group]Determining the checkout info
+2026-12-15T00:54:39.8729945Z ##[endgroup]
+2026-12-15T00:54:39.8734199Z [command]/usr/bin/git sparse-checkout disable
+2026-12-15T00:54:39.8806750Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-15T00:54:39.8848226Z ##[group]Checking out the ref
+2026-12-15T00:54:39.8852753Z [command]/usr/bin/git checkout --progress --force 3dc1a68e74ea089ac305100ebd6c850977868fbb
+2026-12-15T00:54:39.8900335Z Note: switching to '3dc1a68e74ea089ac305100ebd6c850977868fbb'.
+2026-12-15T00:54:39.8901876Z 
+2026-12-15T00:54:39.8902802Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-15T00:54:39.8905083Z changes and commit them, and you can discard any commits you make in this
+2026-12-15T00:54:39.8907364Z state without impacting any branches by switching back to a branch.
+2026-12-15T00:54:39.8908696Z 
+2026-12-15T00:54:39.8909571Z If you want to create a new branch to retain commits you create, you may
+2026-12-15T00:54:39.8912823Z do so (now or later) by using -c with the switch command. Example:
+2026-12-15T00:54:39.8914128Z 
+2026-12-15T00:54:39.8914658Z   git switch -c <new-branch-name>
+2026-12-15T00:54:39.8915672Z 
+2026-12-15T00:54:39.8916192Z Or undo this operation with:
+2026-12-15T00:54:39.8916959Z 
+2026-12-15T00:54:39.8917391Z   git switch -
+2026-12-15T00:54:39.8918081Z 
+2026-12-15T00:54:39.8919111Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-15T00:54:39.8920493Z 
+2026-12-15T00:54:39.8922056Z HEAD is now at 3dc1a68 audit(hia): run 23 source relation and frame controls on exact 257f966
+2026-12-15T00:54:39.8925972Z ##[endgroup]
+2026-12-15T00:54:39.8973542Z [command]/usr/bin/git log -1 --format=%H
+2026-12-15T00:54:39.9008540Z 3dc1a68e74ea089ac305100ebd6c850977868fbb
+2026-12-15T00:54:39.9018350Z ##[group]Removing auth
+2026-12-15T00:54:39.9022473Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T00:54:39.9063798Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T00:54:39.9301984Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T00:54:39.9335562Z http.https://github.com/.extraheader
+2026-12-15T00:54:39.9344416Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-15T00:54:39.9389994Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T00:54:39.9621344Z ##[endgroup]
+2026-12-15T00:54:40.0122011Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-15T00:54:40.0123581Z with:
+2026-12-15T00:54:40.0124519Z   repository: TrillionniumFoundation/Hepta
+2026-12-15T00:54:40.0125855Z   ref: 257f9665bbd2eb1db3ea2ad0680ced891455d351
+2026-12-15T00:54:40.0127092Z   path: product
+2026-12-15T00:54:40.0127998Z   persist-credentials: false
+2026-12-15T00:54:40.0129030Z   fetch-depth: 1
+2026-12-15T00:54:40.0129900Z   lfs: false
+2026-12-15T00:54:40.0130737Z   submodules: false
+2026-12-15T00:54:40.0139941Z   token: ***
+2026-12-15T00:54:40.0140903Z   ssh-strict: true
+2026-12-15T00:54:40.0141789Z   ssh-user: git
+2026-12-15T00:54:40.0142642Z   clean: true
+2026-12-15T00:54:40.0143534Z   sparse-checkout-cone-mode: true
+2026-12-15T00:54:40.0144642Z   fetch-tags: false
+2026-12-15T00:54:40.0145536Z   show-progress: true
+2026-12-15T00:54:40.0146495Z   set-safe-directory: true
+2026-12-15T00:54:40.0147460Z env:
+2026-12-15T00:54:40.0148296Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-15T00:54:40.0149388Z   PYTHONNOUSERSITE: 1
+2026-12-15T00:54:40.0150376Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-15T00:54:40.0151548Z ##[endgroup]
+2026-12-15T00:54:40.1104641Z Syncing repository: TrillionniumFoundation/Hepta
+2026-12-15T00:54:40.1116265Z ##[group]Getting Git version info
+2026-12-15T00:54:40.1118594Z Working directory is '/home/runner/work/Hepta/Hepta/product'
+2026-12-15T00:54:40.1160437Z [command]/usr/bin/git version
+2026-12-15T00:54:40.1206905Z git version 2.56.1
+2026-12-15T00:54:40.1233659Z ##[endgroup]
+2026-12-15T00:54:40.1249957Z Temporarily overriding HOME='/home/runner/work/_temp/44c46265-c4cb-4012-9449-b5a0953af179' before making global git config changes
+2026-12-15T00:54:40.1255273Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-15T00:54:40.1259391Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta/product
+2026-12-15T00:54:40.1293874Z ##[group]Initializing the repository
+2026-12-15T00:54:40.1299310Z [command]/usr/bin/git init /home/runner/work/Hepta/Hepta/product
+2026-12-15T00:54:40.1345862Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-15T00:54:40.1348961Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-15T00:54:40.1352110Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-15T00:54:40.1354381Z hint: call:
+2026-12-15T00:54:40.1356127Z hint:
+2026-12-15T00:54:40.1357998Z hint: 	git config --global init.defaultBranch <name>
+2026-12-15T00:54:40.1359985Z hint:
+2026-12-15T00:54:40.1362273Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-15T00:54:40.1365275Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-15T00:54:40.1368441Z hint:
+2026-12-15T00:54:40.1369962Z hint: 	git branch -m <name>
+2026-12-15T00:54:40.1371942Z hint:
+2026-12-15T00:54:40.1374431Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-15T00:54:40.1378464Z Initialized empty Git repository in /home/runner/work/Hepta/Hepta/product/.git/
+2026-12-15T00:54:40.1385539Z [command]/usr/bin/git remote add origin https://github.com/TrillionniumFoundation/Hepta
+2026-12-15T00:54:40.1434822Z ##[endgroup]
+2026-12-15T00:54:40.1437332Z ##[group]Disabling automatic garbage collection
+2026-12-15T00:54:40.1439591Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-15T00:54:40.1477998Z ##[endgroup]
+2026-12-15T00:54:40.1481043Z ##[group]Setting up auth
+2026-12-15T00:54:40.1485294Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T00:54:40.1537070Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T00:54:40.1851234Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T00:54:40.1907525Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T00:54:40.2183003Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-15T00:54:40.2240387Z ##[endgroup]
+2026-12-15T00:54:40.2243019Z ##[group]Fetching the repository
+2026-12-15T00:54:40.2253577Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 257f9665bbd2eb1db3ea2ad0680ced891455d351
+2026-12-15T00:55:00.6964844Z From https://github.com/TrillionniumFoundation/Hepta
+2026-12-15T00:55:00.6965921Z  * branch            257f9665bbd2eb1db3ea2ad0680ced891455d351 -> FETCH_HEAD
+2026-12-15T00:55:00.6973550Z ##[endgroup]
+2026-12-15T00:55:00.6975347Z ##[group]Determining the checkout info
+2026-12-15T00:55:00.6977204Z ##[endgroup]
+2026-12-15T00:55:00.6985541Z [command]/usr/bin/git sparse-checkout disable
+2026-12-15T00:55:00.7049182Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-15T00:55:00.7096533Z ##[group]Checking out the ref
+2026-12-15T00:55:00.7102038Z [command]/usr/bin/git checkout --progress --force 257f9665bbd2eb1db3ea2ad0680ced891455d351
+2026-12-15T00:55:01.7282238Z Updating files:  30% (3459/11228)
+2026-12-15T00:55:01.7726395Z Updating files:  31% (3481/11228)
+2026-12-15T00:55:01.8174576Z Updating files:  32% (3593/11228)
+2026-12-15T00:55:01.8694080Z Updating files:  33% (3706/11228)
+2026-12-15T00:55:01.9160599Z Updating files:  34% (3818/11228)
+2026-12-15T00:55:01.9596379Z Updating files:  35% (3930/11228)
+2026-12-15T00:55:02.0026228Z Updating files:  36% (4043/11228)
+2026-12-15T00:55:02.0818247Z Updating files:  37% (4155/11228)
+2026-12-15T00:55:02.1243504Z Updating files:  38% (4267/11228)
+2026-12-15T00:55:02.1727492Z Updating files:  39% (4379/11228)
+2026-12-15T00:55:02.2239194Z Updating files:  40% (4492/11228)
+2026-12-15T00:55:02.2675451Z Updating files:  41% (4604/11228)
+2026-12-15T00:55:02.2983752Z Updating files:  42% (4716/11228)
+2026-12-15T00:55:02.3088872Z Updating files:  43% (4829/11228)
+2026-12-15T00:55:02.3182338Z Updating files:  44% (4941/11228)
+2026-12-15T00:55:02.3262894Z Updating files:  45% (5053/11228)
+2026-12-15T00:55:02.3361672Z Updating files:  46% (5165/11228)
+2026-12-15T00:55:02.3454836Z Updating files:  47% (5278/11228)
+2026-12-15T00:55:02.3573529Z Updating files:  48% (5390/11228)
+2026-12-15T00:55:02.3680248Z Updating files:  49% (5502/11228)
+2026-12-15T00:55:02.3912913Z Updating files:  50% (5614/11228)
+2026-12-15T00:55:02.4033905Z Updating files:  51% (5727/11228)
+2026-12-15T00:55:02.4509867Z Updating files:  52% (5839/11228)
+2026-12-15T00:55:02.4825805Z Updating files:  53% (5951/11228)
+2026-12-15T00:55:02.5326352Z Updating files:  54% (6064/11228)
+2026-12-15T00:55:02.5502460Z Updating files:  55% (6176/11228)
+2026-12-15T00:55:02.5791726Z Updating files:  56% (6288/11228)
+2026-12-15T00:55:02.5951339Z Updating files:  57% (6400/11228)
+2026-12-15T00:55:02.6064000Z Updating files:  58% (6513/11228)
+2026-12-15T00:55:02.6169406Z Updating files:  59% (6625/11228)
+2026-12-15T00:55:02.6279769Z Updating files:  60% (6737/11228)
+2026-12-15T00:55:02.6378548Z Updating files:  61% (6850/11228)
+2026-12-15T00:55:02.6485354Z Updating files:  62% (6962/11228)
+2026-12-15T00:55:02.6583383Z Updating files:  63% (7074/11228)
+2026-12-15T00:55:02.6670327Z Updating files:  64% (7186/11228)
+2026-12-15T00:55:02.6759926Z Updating files:  65% (7299/11228)
+2026-12-15T00:55:02.6851174Z Updating files:  66% (7411/11228)
+2026-12-15T00:55:02.6950678Z Updating files:  67% (7523/11228)
+2026-12-15T00:55:02.7058715Z Updating files:  68% (7636/11228)
+2026-12-15T00:55:02.7170594Z Updating files:  69% (7748/11228)
+2026-12-15T00:55:02.7223361Z Updating files:  70% (7860/11228)
+2026-12-15T00:55:02.7264157Z Updating files:  70% (7924/11228)
+2026-12-15T00:55:02.7337297Z Updating files:  71% (7972/11228)
+2026-12-15T00:55:02.7417789Z Updating files:  72% (8085/11228)
+2026-12-15T00:55:02.7505498Z Updating files:  73% (8197/11228)
+2026-12-15T00:55:02.7601537Z Updating files:  74% (8309/11228)
+2026-12-15T00:55:02.7681907Z Updating files:  75% (8421/11228)
+2026-12-15T00:55:02.7785439Z Updating files:  76% (8534/11228)
+2026-12-15T00:55:02.7875055Z Updating files:  77% (8646/11228)
+2026-12-15T00:55:02.7946456Z Updating files:  78% (8758/11228)
+2026-12-15T00:55:02.8033751Z Updating files:  79% (8871/11228)
+2026-12-15T00:55:02.8125473Z Updating files:  80% (8983/11228)
+2026-12-15T00:55:02.8210263Z Updating files:  81% (9095/11228)
+2026-12-15T00:55:02.8299924Z Updating files:  82% (9207/11228)
+2026-12-15T00:55:02.8402606Z Updating files:  83% (9320/11228)
+2026-12-15T00:55:02.8501243Z Updating files:  84% (9432/11228)
+2026-12-15T00:55:02.8599319Z Updating files:  85% (9544/11228)
+2026-12-15T00:55:02.8674640Z Updating files:  86% (9657/11228)
+2026-12-15T00:55:02.8762716Z Updating files:  87% (9769/11228)
+2026-12-15T00:55:02.8851938Z Updating files:  88% (9881/11228)
+2026-12-15T00:55:02.8936760Z Updating files:  89% (9993/11228)
+2026-12-15T00:55:02.9014595Z Updating files:  90% (10106/11228)
+2026-12-15T00:55:02.9118627Z Updating files:  91% (10218/11228)
+2026-12-15T00:55:02.9206478Z Updating files:  92% (10330/11228)
+2026-12-15T00:55:02.9300538Z Updating files:  93% (10443/11228)
+2026-12-15T00:55:02.9407582Z Updating files:  94% (10555/11228)
+2026-12-15T00:55:02.9508549Z Updating files:  95% (10667/11228)
+2026-12-15T00:55:02.9586478Z Updating files:  96% (10779/11228)
+2026-12-15T00:55:02.9685612Z Updating files:  97% (10892/11228)
+2026-12-15T00:55:02.9783147Z Updating files:  98% (11004/11228)
+2026-12-15T00:55:02.9898491Z Updating files:  99% (11116/11228)
+2026-12-15T00:55:02.9898886Z Updating files: 100% (11228/11228)
+2026-12-15T00:55:02.9899245Z Updating files: 100% (11228/11228), done.
+2026-12-15T00:55:03.0001482Z Note: switching to '257f9665bbd2eb1db3ea2ad0680ced891455d351'.
+2026-12-15T00:55:03.0002195Z 
+2026-12-15T00:55:03.0002570Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-15T00:55:03.0003233Z changes and commit them, and you can discard any commits you make in this
+2026-12-15T00:55:03.0003846Z state without impacting any branches by switching back to a branch.
+2026-12-15T00:55:03.0004519Z 
+2026-12-15T00:55:03.0004764Z If you want to create a new branch to retain commits you create, you may
+2026-12-15T00:55:03.0005344Z do so (now or later) by using -c with the switch command. Example:
+2026-12-15T00:55:03.0005680Z 
+2026-12-15T00:55:03.0005819Z   git switch -c <new-branch-name>
+2026-12-15T00:55:03.0006033Z 
+2026-12-15T00:55:03.0006166Z Or undo this operation with:
+2026-12-15T00:55:03.0006382Z 
+2026-12-15T00:55:03.0006490Z   git switch -
+2026-12-15T00:55:03.0006651Z 
+2026-12-15T00:55:03.0006921Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-15T00:55:03.0007323Z 
+2026-12-15T00:55:03.0007590Z HEAD is now at 257f966 fix(hia): bind the reviewed native observer frame successor
+2026-12-15T00:55:03.0126629Z ##[endgroup]
+2026-12-15T00:55:03.0176949Z [command]/usr/bin/git log -1 --format=%H
+2026-12-15T00:55:03.0211250Z 257f9665bbd2eb1db3ea2ad0680ced891455d351
+2026-12-15T00:55:03.0221441Z ##[group]Removing auth
+2026-12-15T00:55:03.0225573Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T00:55:03.0272459Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T00:55:03.0529039Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T00:55:03.0561311Z http.https://github.com/.extraheader
+2026-12-15T00:55:03.0569821Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-15T00:55:03.0614066Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T00:55:03.0865616Z ##[endgroup]
+2026-12-15T00:55:03.1065438Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+2026-12-15T00:55:03.1065864Z with:
+2026-12-15T00:55:03.1066093Z   python-version: 3.14.10
+2026-12-15T00:55:03.1066341Z   check-latest: false
+2026-12-15T00:55:03.1068669Z   token: ***
+2026-12-15T00:55:03.1068892Z   update-environment: true
+2026-12-15T00:55:03.1069157Z   allow-prereleases: false
+2026-12-15T00:55:03.1069405Z   freethreaded: false
+2026-12-15T00:55:03.1069614Z env:
+2026-12-15T00:55:03.1069818Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-15T00:55:03.1070068Z   PYTHONNOUSERSITE: 1
+2026-12-15T00:55:03.1070299Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-15T00:55:03.1070551Z ##[endgroup]
+2026-12-15T00:55:03.2466070Z ##[group]Installed versions
+2026-12-15T00:55:03.2505424Z (node:2523) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-15T00:55:03.2506681Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-15T00:55:03.2507506Z Successfully set up CPython (3.14.10)
+2026-12-15T00:55:03.2509081Z ##[endgroup]
+2026-12-15T00:55:03.2653285Z ##[group]Run set -euo pipefail
+2026-12-15T00:55:03.2653693Z [36;1mset -euo pipefail[0m
+2026-12-15T00:55:03.2653967Z [36;1mcommand -v ld[0m
+2026-12-15T00:55:03.2654448Z [36;1mpython -m venv "$RUNNER_TEMP/hia-observer-source-venv"[0m
+2026-12-15T00:55:03.2655119Z [36;1m"$RUNNER_TEMP/hia-observer-source-venv/bin/python" -m pip install --no-cache-dir \[0m
+2026-12-15T00:55:03.2655779Z [36;1m  setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0[0m
+2026-12-15T00:55:03.2784542Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-15T00:55:03.2784910Z env:
+2026-12-15T00:55:03.2785129Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-15T00:55:03.2785395Z   PYTHONNOUSERSITE: 1
+2026-12-15T00:55:03.2785639Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-15T00:55:03.2785979Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T00:55:03.2786437Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-15T00:55:03.2786935Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T00:55:03.2787540Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T00:55:03.2788211Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T00:55:03.2788630Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-15T00:55:03.2788965Z ##[endgroup]
+2026-12-15T00:55:03.2914306Z /usr/bin/ld
+2026-12-15T00:55:08.2261959Z Collecting setuptools==78.1.1
+2026-12-15T00:55:08.3084851Z   Downloading setuptools-78.1.1-py3-none-any.whl.metadata (6.5 kB)
+2026-12-15T00:55:08.3328595Z Collecting wheel==0.46.3
+2026-12-15T00:55:08.3460178Z   Downloading wheel-0.46.3-py3-none-any.whl.metadata (2.4 kB)
+2026-12-15T00:55:08.3755585Z Collecting z3-solver==4.15.4.0
+2026-12-15T00:55:08.3880180Z   Downloading z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (602 bytes)
+2026-12-15T00:55:08.4090095Z Collecting jsonschema==4.26.0
+2026-12-15T00:55:08.4207430Z   Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+2026-12-15T00:55:08.4411425Z Collecting packaging>=24.0 (from wheel==0.46.3)
+2026-12-15T00:55:08.4520491Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-15T00:55:08.4673705Z Collecting attrs>=22.2.0 (from jsonschema==4.26.0)
+2026-12-15T00:55:08.4788826Z   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+2026-12-15T00:55:08.4950114Z Collecting jsonschema-specifications>=2023.03.6 (from jsonschema==4.26.0)
+2026-12-15T00:55:08.5061003Z   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+2026-12-15T00:55:08.5295913Z Collecting referencing>=0.28.4 (from jsonschema==4.26.0)
+2026-12-15T00:55:08.5407699Z   Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+2026-12-15T00:55:08.8095471Z Collecting rpds-py>=0.25.0 (from jsonschema==4.26.0)
+2026-12-15T00:55:08.8212071Z   Downloading rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+2026-12-15T00:55:08.8372394Z Downloading setuptools-78.1.1-py3-none-any.whl (1.3 MB)
+2026-12-15T00:55:08.8831861Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 52.9 MB/s  0:00:00
+2026-12-15T00:55:08.8938200Z Downloading wheel-0.46.3-py3-none-any.whl (30 kB)
+2026-12-15T00:55:08.9050456Z Downloading z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (29.3 MB)
+2026-12-15T00:55:09.0626743Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 29.3/29.3 MB 186.9 MB/s  0:00:00
+2026-12-15T00:55:09.0744882Z Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+2026-12-15T00:55:09.0856461Z Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+2026-12-15T00:55:09.0966504Z Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+2026-12-15T00:55:09.1077214Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-15T00:55:09.1196053Z Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+2026-12-15T00:55:09.1313148Z Downloading rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (371 kB)
+2026-12-15T00:55:09.2006386Z Installing collected packages: z3-solver, setuptools, rpds-py, packaging, attrs, wheel, referencing, jsonschema-specifications, jsonschema
+2026-12-15T00:55:10.9842464Z 
+2026-12-15T00:55:10.9859283Z Successfully installed attrs-26.1.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 packaging-26.4 referencing-0.37.0 rpds-py-2026.9.1 setuptools-78.1.1 wheel-0.46.3 z3-solver-4.15.4.0
+2026-12-15T00:55:11.0651946Z ##[group]Run set -euo pipefail
+2026-12-15T00:55:11.0652289Z [36;1mset -euo pipefail[0m
+2026-12-15T00:55:11.0652641Z [36;1m"$RUNNER_TEMP/hia-observer-source-venv/bin/python" -I -B \[0m
+2026-12-15T00:55:11.0653103Z [36;1m  "$GITHUB_WORKSPACE/audit/observe_observer_source.py" \[0m
+2026-12-15T00:55:11.0653510Z [36;1m  --source "$GITHUB_WORKSPACE/product" \[0m
+2026-12-15T00:55:11.0653983Z [36;1m  --evidence "$RUNNER_TEMP/hia-observer-source-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"[0m
+2026-12-15T00:55:11.0695697Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-15T00:55:11.0696044Z env:
+2026-12-15T00:55:11.0696422Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-15T00:55:11.0696683Z   PYTHONNOUSERSITE: 1
+2026-12-15T00:55:11.0696922Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-15T00:55:11.0697254Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T00:55:11.0697699Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-15T00:55:11.0698182Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T00:55:11.0698579Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T00:55:11.0698967Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T00:55:11.0699369Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-15T00:55:11.0699700Z ##[endgroup]
+2026-12-15T00:55:14.4242387Z {"actual_tests": 23, "argv": ["/home/runner/work/_temp/hia-observer-source-venv/bin/python", "-B", "tools/run_hia_unittest_gate.py", "tests.test_hia_cold_native_transport_control_sources", "tests.test_hia_cold_native_transport_controls.ColdNativeTransportControlsSourceTests", "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests"], "echild": true, "expected_tests": 23, "leader_reaped": true, "name": "cold-observer-source-controls", "passed": true, "process_group_absent": true, "returncode": 0, "started": true, "stderr": {"bytes": 5023, "sha256": "1f84912b5b4a9a7bdaaa24395497cf1e3395b24320337167bdd8415bdabfbd00"}, "stdout": {"bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "timed_out": false, "waitpid": null, "wall_seconds": 0.8160068620000018}
+2026-12-15T00:55:15.9824695Z {"calls": [{"actual_tests": 23, "argv": ["/home/runner/work/_temp/hia-observer-source-venv/bin/python", "-B", "tools/run_hia_unittest_gate.py", "tests.test_hia_cold_native_transport_control_sources", "tests.test_hia_cold_native_transport_controls.ColdNativeTransportControlsSourceTests", "tests.test_hia_selfhost_native_observer.NativeObserverFrameSourceTests"], "echild": true, "expected_tests": 23, "leader_reaped": true, "name": "cold-observer-source-controls", "passed": true, "process_group_absent": true, "returncode": 0, "started": true, "stderr": {"bytes": 5023, "sha256": "1f84912b5b4a9a7bdaaa24395497cf1e3395b24320337167bdd8415bdabfbd00"}, "stdout": {"bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}, "timed_out": false, "waitpid": null, "wall_seconds": 0.8160068620000018}], "dependencies": {"jsonschema": "4.26.0", "setuptools": "78.1.1", "wheel": "0.46.3", "z3-solver": "4.15.4.0"}, "fixed_profile": {"catalog_sha256": "5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68", "profile": "native-c703-v1", "schema": "hepta.hia.agent.installed-contract-profile.v1"}, "group_deadline_seconds": 180, "head": "257f9665bbd2eb1db3ea2ad0680ced891455d351", "kill_reap_seconds": 3, "passed": true, "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39", "python": "3.14.10 (main, Oct 26 2026, 14:19:15) [GCC 13.3.0]", "run_attempt": "1", "run_id": "49433425786", "runner_head": "3dc1a68e74ea089ac305100ebd6c850977868fbb", "schema": "hepta.hia.cold-observer-source-relation-observation.v1", "scope": "Observe complete cold observer source relations and retained frame source controls; no native qualification.", "source_after": {"compressed": {"bytes": 984655, "sha256": "a17f23f522871cde2cdceb8174cba775e072a003f681be4668a9e7e9ff35c938"}, "expanded": {"bytes": 3362707, "sha256": "5f3fd05965b1b119ddeb7fa09dc8e1cc736585b9f2ed34b35775af82b1b9ed17"}}, "source_before": {"compressed": {"bytes": 984655, "sha256": "a17f23f522871cde2cdceb8174cba775e072a003f681be4668a9e7e9ff35c938"}, "expanded": {"bytes": 3362707, "sha256": "5f3fd05965b1b119ddeb7fa09dc8e1cc736585b9f2ed34b35775af82b1b9ed17"}}, "source_unchanged": true, "term_grace_seconds": 3, "tree": "88b45aef53a65fbd0461f136ad5e4996b7e9d09b", "wall_seconds": 4.829043033999994}
+2026-12-15T00:55:15.9837924Z HIA_ORIGINAL_STREAM {"base64": "", "bytes": 0, "channel": "stdout", "group": "cold-observer-source-controls", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+2026-12-15T00:55:16.0167904Z HIA_ORIGINAL_STREAM {"base64": "dGVzdF9hbGxfZm91cnRlZW5fZXhpc3RpbmdfdGVzdF9ib2RpZXNfcmVtYWluX2V4YWN0X2FuZF9zZXZlbl9hcmVfYWRkaXRpb25hbCAodGVzdHMudGVzdF9oaWFfY29sZF9uYXRpdmVfdHJhbnNwb3J0X2NvbnRyb2xfc291cmNlcy5Db2xkTmF0aXZlT2JzZXJ2ZXJTb3VyY2VTdWNjZXNzb3JUZXN0cy50ZXN0X2FsbF9mb3VydGVlbl9leGlzdGluZ190ZXN0X2JvZGllc19yZW1haW5fZXhhY3RfYW5kX3NldmVuX2FyZV9hZGRpdGlvbmFsKSAuLi4gb2sKdGVzdF9jaGFuZ2VkX2NvbXBsZXRlX2N1cnJlbnRfZmlsZXNfYXJlX3JlZnVzZWQgKHRlc3RzLnRlc3RfaGlhX2NvbGRfbmF0aXZlX3RyYW5zcG9ydF9jb250cm9sX3NvdXJjZXMuQ29sZE5hdGl2ZU9ic2VydmVyU291cmNlU3VjY2Vzc29yVGVzdHMudGVzdF9jaGFuZ2VkX2NvbXBsZXRlX2N1cnJlbnRfZmlsZXNfYXJlX3JlZnVzZWQpIC4uLiBvawp0ZXN0X2N1cnJlbnRfY29tcGxldGVfc291cmNlX3Byb2ZpbGVfcmV0YWluc19vcmlnaW5hbDQ0X2FuZF9hY3R1YWxfcGlucyAodGVzdHMudGVzdF9oaWFfY29sZF9uYXRpdmVfdHJhbnNwb3J0X2NvbnRyb2xfc291cmNlcy5Db2xkTmF0aXZlT2JzZXJ2ZXJTb3VyY2VTdWNjZXNzb3JUZXN0cy50ZXN0X2N1cnJlbnRfY29tcGxldGVfc291cmNlX3Byb2ZpbGVfcmV0YWluc19vcmlnaW5hbDQ0X2FuZF9hY3R1YWxfcGlucykgLi4uIG9rCnRlc3RfbmF0aXZlX2ludmVyc2VfcmV0YWluc19jb21wbGV0ZV9leGVjdXRlX2N1c3RvZHlfYW5kX3dpcmVfc291cmNlICh0ZXN0cy50ZXN0X2hpYV9jb2xkX25hdGl2ZV90cmFuc3BvcnRfY29udHJvbF9zb3VyY2VzLkNvbGROYXRpdmVPYnNlcnZlclNvdXJjZVN1Y2Nlc3NvclRlc3RzLnRlc3RfbmF0aXZlX2ludmVyc2VfcmV0YWluc19jb21wbGV0ZV9leGVjdXRlX2N1c3RvZHlfYW5kX3dpcmVfc291cmNlKSAuLi4gb2sKdGVzdF9yZWxhdGlvbl9tZXRhZGF0YV9hbmRfc3BsaWNlc19jYW5ub3RfYmVfcmVib3VuZCAodGVzdHMudGVzdF9oaWFfY29sZF9uYXRpdmVfdHJhbnNwb3J0X2NvbnRyb2xfc291cmNlcy5Db2xkTmF0aXZlT2JzZXJ2ZXJTb3VyY2VTdWNjZXNzb3JUZXN0cy50ZXN0X3JlbGF0aW9uX21ldGFkYXRhX2FuZF9zcGxpY2VzX2Nhbm5vdF9iZV9yZWJvdW5kKSAuLi4gb2sKdGVzdF93cm9uZ19vcmlnaW5hbF9hdXRob3JpdHlfc3RpbGxfcmVmdXNlc19hZnRlcl9jb21wbGV0ZV9pbnZlcnNlICh0ZXN0cy50ZXN0X2hpYV9jb2xkX25hdGl2ZV90cmFuc3BvcnRfY29udHJvbF9zb3VyY2VzLkNvbGROYXRpdmVPYnNlcnZlclNvdXJjZVN1Y2Nlc3NvclRlc3RzLnRlc3Rfd3Jvbmdfb3JpZ2luYWxfYXV0aG9yaXR5X3N0aWxsX3JlZnVzZXNfYWZ0ZXJfY29tcGxldGVfaW52ZXJzZSkgLi4uIG9rCnRlc3RfYW1iaWd1b3VzX2N5Y2xpY19hbmRfZXNjYXBpbmdfZGVjbGFyYXRpb25zX2FyZV9yZWplY3RlZCAodGVzdHMudGVzdF9oaWFfY29sZF9uYXRpdmVfdHJhbnNwb3J0X2NvbnRyb2xfc291cmNlcy5Db2xkTmF0aXZlVHJhbnNwb3J0Q29udHJvbFNvdXJjZVRlc3RzLnRlc3RfYW1iaWd1b3VzX2N5Y2xpY19hbmRfZXNjYXBpbmdfZGVjbGFyYXRpb25zX2FyZV9yZWplY3RlZCkgLi4uIG9rCnRlc3RfYmVmb3JlX2FmdGVyX3NvdXJjZV9tYXBfbWlzbWF0Y2hfaXNfcmVqZWN0ZWQgKHRlc3RzLnRlc3RfaGlhX2NvbGRfbmF0aXZlX3RyYW5zcG9ydF9jb250cm9sX3NvdXJjZXMuQ29sZE5hdGl2ZVRyYW5zcG9ydENvbnRyb2xTb3VyY2VUZXN0cy50ZXN0X2JlZm9yZV9hZnRlcl9zb3VyY2VfbWFwX21pc21hdGNoX2lzX3JlamVjdGVkKSAuLi4gb2sKdGVzdF9jb21wbGV0ZV9jYXB0dXJlZF9ob3N0ZWRfYnl0ZXNfYXJlX3JlY2hlY2tlZCAodGVzdHMudGVzdF9oaWFfY29sZF9uYXRpdmVfdHJhbnNwb3J0X2NvbnRyb2xfc291cmNlcy5Db2xkTmF0aXZlVHJhbnNwb3J0Q29udHJvbFNvdXJjZVRlc3RzLnRlc3RfY29tcGxldGVfY2FwdHVyZWRfaG9zdGVkX2J5dGVzX2FyZV9yZWNoZWNrZWQpIC4uLiBvawp0ZXN0X2NvbXBsZXRlX25hdGl2ZV9ob3N0ZWRfYW5kX2N1cnJlbnRfcHl0aG9uX2RvbWFpbnMgKHRlc3RzLnRlc3RfaGlhX2NvbGRfbmF0aXZlX3RyYW5zcG9ydF9jb250cm9sX3NvdXJjZXMuQ29sZE5hdGl2ZVRyYW5zcG9ydENvbnRyb2xTb3VyY2VUZXN0cy50ZXN0X2NvbXBsZXRlX25hdGl2ZV9ob3N0ZWRfYW5kX2N1cnJlbnRfcHl0aG9uX2RvbWFpbnMpIC4uLiBvawp0ZXN0X2V4dHJhX3NlbGZfc2lnbmVkX2lucHV0X2lzX3JlamVjdGVkICh0ZXN0cy50ZXN0X2hpYV9jb2xkX25hdGl2ZV90cmFuc3BvcnRfY29udHJvbF9zb3VyY2VzLkNvbGROYXRpdmVUcmFuc3BvcnRDb250cm9sU291cmNlVGVzdHMudGVzdF9leHRyYV9zZWxmX3NpZ25lZF9pbnB1dF9pc19yZWplY3RlZCkgLi4uIG9rCnRlc3RfbGl0ZXJhbF9pbnZlbnRvcnlfZG9lc19ub3RfZXhlY3V0ZV9zb3VyY2UgKHRlc3RzLnRlc3RfaGlhX2NvbGRfbmF0aXZlX3RyYW5zcG9ydF9jb250cm9sX3NvdXJjZXMuQ29sZE5hdGl2ZVRyYW5zcG9ydENvbnRyb2xTb3VyY2VUZXN0cy50ZXN0X2xpdGVyYWxfaW52ZW50b3J5X2RvZXNfbm90X2V4ZWN1dGVfc291cmNlKSAuLi4gb2sKdGVzdF9tYXRjaGluZ19yZXBvcnRfcGluX2Nhbm5vdF9yZXBsYWNlX25hdGl2ZV9jb250cmFjdF9pZGVudGl0eSAodGVzdHMudGVzdF9oaWFfY29sZF9uYXRpdmVfdHJhbnNwb3J0X2NvbnRyb2xfc291cmNlcy5Db2xkTmF0aXZlVHJhbnNwb3J0Q29udHJvbFNvdXJjZVRlc3RzLnRlc3RfbWF0Y2hpbmdfcmVwb3J0X3Bpbl9jYW5ub3RfcmVwbGFjZV9uYXRpdmVfY29udHJhY3RfaWRlbnRpdHkpIC4uLiBvawp0ZXN0X21pc3NpbmdfbmF0aXZlX2NvbnRyYWN0X21lbWJlcl9pc19yZWplY3RlZCAodGVzdHMudGVzdF9oaWFfY29sZF9uYXRpdmVfdHJhbnNwb3J0X2NvbnRyb2xfc291cmNlcy5Db2xkTmF0aXZlVHJhbnNwb3J0Q29udHJvbFNvdXJjZVRlc3RzLnRlc3RfbWlzc2luZ19uYXRpdmVfY29udHJhY3RfbWVtYmVyX2lzX3JlamVjdGVkKSAuLi4gb2sKdGVzdF90ZXJtaW5hbF9weXRob25faW52ZW50b3J5X2FkZGl0aW9uX2lzX2RldGVjdGVkICh0ZXN0cy50ZXN0X2hpYV9jb2xkX25hdGl2ZV90cmFuc3BvcnRfY29udHJvbF9zb3VyY2VzLkNvbGROYXRpdmVUcmFuc3BvcnRDb250cm9sU291cmNlVGVzdHMudGVzdF90ZXJtaW5hbF9weXRob25faW52ZW50b3J5X2FkZGl0aW9uX2lzX2RldGVjdGVkKSAuLi4gb2sKdGVzdF9hbGxfb3JpZ2luYWwzNl9kZWZpbml0aW9uc19hbmRfY29tcGxldGVfZXhlY3V0YWJsZV9pbnB1dF9pbnZlbnRvcnkgKHRlc3RzLnRlc3RfaGlhX2NvbGRfbmF0aXZlX3RyYW5zcG9ydF9jb250cm9scy5Db2xkTmF0aXZlVHJhbnNwb3J0Q29udHJvbHNTb3VyY2VUZXN0cy50ZXN0X2FsbF9vcmlnaW5hbDM2X2RlZmluaXRpb25zX2FuZF9jb21wbGV0ZV9leGVjdXRhYmxlX2lucHV0X2ludmVudG9yeSkgLi4uIG9rCnRlc3RfZGlnZXN0X3JldXNlX2lzX3Blcl9pbnZvY2F0aW9uX2FuZF9sYXRlX2N1c3RvZHlfc3RpbGxfY2hlY2tlZCAodGVzdHMudGVzdF9oaWFfc2VsZmhvc3RfbmF0aXZlX29ic2VydmVyLk5hdGl2ZU9ic2VydmVyRnJhbWVTb3VyY2VUZXN0cy50ZXN0X2RpZ2VzdF9yZXVzZV9pc19wZXJfaW52b2NhdGlvbl9hbmRfbGF0ZV9jdXN0b2R5X3N0aWxsX2NoZWNrZWQpIC4uLiBvawp0ZXN0X2ludmFsaWRfcmVxdWVzdF9vcl9wcmVpbWFnZV9wcmVjZWRlc19jYXB0dXJlX2FuZF9jaGlsZCAodGVzdHMudGVzdF9oaWFfc2VsZmhvc3RfbmF0aXZlX29ic2VydmVyLk5hdGl2ZU9ic2VydmVyRnJhbWVTb3VyY2VUZXN0cy50ZXN0X2ludmFsaWRfcmVxdWVzdF9vcl9wcmVpbWFnZV9wcmVjZWRlc19jYXB0dXJlX2FuZF9jaGlsZCkgLi4uIG9rCnRlc3RfaW52b2tlX3JldXNlc19pbW11dGFibGVfcmVxdWVzdF9kaWdlc3RzX2Zvcl9yZXR1cm5lZF9yZXNwb25zZSAodGVzdHMudGVzdF9oaWFfc2VsZmhvc3RfbmF0aXZlX29ic2VydmVyLk5hdGl2ZU9ic2VydmVyRnJhbWVTb3VyY2VUZXN0cy50ZXN0X2ludm9rZV9yZXVzZXNfaW1tdXRhYmxlX3JlcXVlc3RfZGlnZXN0c19mb3JfcmV0dXJuZWRfcmVzcG9uc2UpIC4uLiBvawp0ZXN0X2ludm9rZV9yZXVzZXNfcmVxdWVzdF9kaWdlc3RzX2Zvcl9mYWlsZWRfYW5kX3JldGFpbmVkX291dHB1dCAodGVzdHMudGVzdF9oaWFfc2VsZmhvc3RfbmF0aXZlX29ic2VydmVyLk5hdGl2ZU9ic2VydmVyRnJhbWVTb3VyY2VUZXN0cy50ZXN0X2ludm9rZV9yZXVzZXNfcmVxdWVzdF9kaWdlc3RzX2Zvcl9mYWlsZWRfYW5kX3JldGFpbmVkX291dHB1dCkgLi4uIG9rCnRlc3RfaW52b2tlX3NlcmlhbGl6ZXNfb25jZV93aXRoX3RoZV9jYXB0dXJlX2Rlc2NyaXB0b3JfYW5kX3JldmFsaWRhdGVzICh0ZXN0cy50ZXN0X2hpYV9zZWxmaG9zdF9uYXRpdmVfb2JzZXJ2ZXIuTmF0aXZlT2JzZXJ2ZXJGcmFtZVNvdXJjZVRlc3RzLnRlc3RfaW52b2tlX3NlcmlhbGl6ZXNfb25jZV93aXRoX3RoZV9jYXB0dXJlX2Rlc2NyaXB0b3JfYW5kX3JldmFsaWRhdGVzKSAuLi4gb2sKdGVzdF9wYXJhbWV0ZXJfcmVqZWN0aW9uc19rZWVwX3RoZV9vcmlnaW5hbF90eXBlX2FuZF9yYW5nZV9jb250cmFjdCAodGVzdHMudGVzdF9oaWFfc2VsZmhvc3RfbmF0aXZlX29ic2VydmVyLk5hdGl2ZU9ic2VydmVyRnJhbWVTb3VyY2VUZXN0cy50ZXN0X3BhcmFtZXRlcl9yZWplY3Rpb25zX2tlZXBfdGhlX29yaWdpbmFsX3R5cGVfYW5kX3JhbmdlX2NvbnRyYWN0KSAuLi4gb2sKdGVzdF93aXJlX2J5dGVzX2FuZF9wYXJhbWV0ZXJfYm91bmRhcmllc19hcmVfdW5jaGFuZ2VkICh0ZXN0cy50ZXN0X2hpYV9zZWxmaG9zdF9uYXRpdmVfb2JzZXJ2ZXIuTmF0aXZlT2JzZXJ2ZXJGcmFtZVNvdXJjZVRlc3RzLnRlc3Rfd2lyZV9ieXRlc19hbmRfcGFyYW1ldGVyX2JvdW5kYXJpZXNfYXJlX3VuY2hhbmdlZCkgLi4uIG9rCgotLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tClJhbiAyMyB0ZXN0cyBpbiAwLjU1N3MKCk9LCg==", "bytes": 5023, "channel": "stderr", "group": "cold-observer-source-controls", "sha256": "1f84912b5b4a9a7bdaaa24395497cf1e3395b24320337167bdd8415bdabfbd00"}
+2026-12-15T00:55:16.0550471Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-15T00:55:16.0551081Z with:
+2026-12-15T00:55:16.0551312Z   name: hia-observer-source-49433425786-1
+2026-12-15T00:55:16.0551704Z   path: /home/runner/work/_temp/hia-observer-source-49433425786-1/
+2026-12-15T00:55:16.0552074Z   if-no-files-found: error
+2026-12-15T00:55:16.0552325Z   include-hidden-files: true
+2026-12-15T00:55:16.0552569Z   retention-days: 30
+2026-12-15T00:55:16.0552821Z   compression-level: 6
+2026-12-15T00:55:16.0553038Z   overwrite: false
+2026-12-15T00:55:16.0553237Z env:
+2026-12-15T00:55:16.0553442Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-15T00:55:16.0553684Z   PYTHONNOUSERSITE: 1
+2026-12-15T00:55:16.0553916Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-15T00:55:16.0554236Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T00:55:16.0554665Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-15T00:55:16.0555132Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T00:55:16.0555518Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T00:55:16.0555915Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-15T00:55:16.0556468Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-15T00:55:16.0556791Z ##[endgroup]
+2026-12-15T00:55:16.2197466Z (node:2636) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-15T00:55:16.2198352Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-15T00:55:16.2284797Z With the provided path, there will be 7 files uploaded
+2026-12-15T00:55:16.2286329Z Artifact name is valid!
+2026-12-15T00:55:16.2287401Z Root directory input is valid!
+2026-12-15T00:55:16.5288436Z Beginning upload of artifact content to blob storage
+2026-12-15T00:55:16.6295080Z (node:2636) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-15T00:55:17.0085740Z Uploaded bytes 1976817
+2026-12-15T00:55:17.0479736Z Finished uploading artifact content to blob storage!
+2026-12-15T00:55:17.0481109Z SHA256 digest of uploaded artifact zip is a8f519d8a75d1f68741c78b56c735c0fd2487daff9e122963acd000ff1285bb0
+2026-12-15T00:55:17.0483487Z Finalizing artifact upload
+2026-12-15T00:55:17.4002659Z Artifact hia-observer-source-49433425786-1.zip successfully finalized. Artifact ID 16830425373
+2026-12-15T00:55:17.4003872Z Artifact hia-observer-source-49433425786-1 has been successfully uploaded! Final size is 1976817 bytes. Artifact ID is 16830425373
+2026-12-15T00:55:17.4009888Z Artifact download URL: https://github.com/TrillionniumFoundation/Hepta/actions/runs/49433425786/artifacts/16830425373
+2026-12-15T00:55:17.4209084Z Post job cleanup.
+2026-12-15T00:55:17.5405997Z (node:2649) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-15T00:55:17.5406884Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-15T00:55:17.5532461Z Post job cleanup.
+2026-12-15T00:55:17.6691811Z [command]/usr/bin/git version
+2026-12-15T00:55:17.6738618Z git version 2.56.1
+2026-12-15T00:55:17.6797109Z Temporarily overriding HOME='/home/runner/work/_temp/78a311d4-5ae6-41aa-bd03-96a356fea64a' before making global git config changes
+2026-12-15T00:55:17.6800395Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-15T00:55:17.6805596Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta/product
+2026-12-15T00:55:17.6862824Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T00:55:17.6936068Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T00:55:17.7341286Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T00:55:17.7408484Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T00:55:17.7917186Z Post job cleanup.
+2026-12-15T00:55:17.8761423Z [command]/usr/bin/git version
+2026-12-15T00:55:17.8842880Z git version 2.56.1
+2026-12-15T00:55:17.8888135Z Temporarily overriding HOME='/home/runner/work/_temp/4d7502ba-aeee-46dc-be92-07edd69bf7f7' before making global git config changes
+2026-12-15T00:55:17.8889793Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-15T00:55:17.8894607Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/Hepta/Hepta/audit
+2026-12-15T00:55:17.8948527Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T00:55:17.8990164Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-15T00:55:17.9323359Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T00:55:17.9393061Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-15T00:55:17.9806350Z Cleaning up orphan processes
+2026-12-15T00:55:18.0309376Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
