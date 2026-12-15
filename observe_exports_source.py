@@ -1,6 +1,6 @@
-"""Observe one eight-test source gate on an independent fixed GitHub checkout.
+"""Observe nineteen source controls on an independent fixed GitHub checkout.
 
-The audit branch is only a runner. Product bytes always belong to 060367.
+The audit branch is only a runner. Product bytes always belong to 85fe0d59.
 This does not execute or qualify a native constructor, cold build or delivery.
 """
 from __future__ import annotations
@@ -23,28 +23,72 @@ import time
 import traceback
 
 INPUT = {
-    "head": "06036791342031bb2bc0b408b6a64eb19ef942b9",
-    "tree": "577edcb99c2bcfeab69e067f615065dd21fca446",
+    "head": "85fe0d59c54c3813f9c774af07c046c852bded25",
+    "tree": "1be3818cc5a1105033d83e3da533ca8e15b358b3",
     "source_count": 11227,
-    "source_bytes": 703586322,
-    "expected_tests": 8,
+    "source_bytes": 703601775,
+    "expected_tests": 19,
     "inner_seconds": 180,
     "cleanup_seconds": 3,
-    "test_selector": "tests.test_hia_cold_source_phase_plans.SourceFrameRecipeProfileTests",
+    "test_selectors": [
+        "tests.test_hia_cold_source_phase_plans.ColdExportsSourceLayoutTests",
+        "tests.test_hia_cold_source_phase_plans.SourceFrameRecipeProfileTests",
+        "tests.test_hia_cold_source_phase_plans.ColdSourcePhasePlanTests.test_regeneration_is_idempotent_and_preserves_other_54_catalog_entries",
+        "tests.test_hia_cold_source_phase_plans.ColdSourcePhasePlanTests.test_mismatched_existing_catalog_is_refused_before_publication",
+        "tests.test_hia_cold_source_phase_plans.ColdSourcePhasePlanTests.test_metadata_conflicts_duplicates_and_changed_deadlines_are_not_normalized",
+        "tests.test_hia_cold_source_phase_plans.ColdSourcePhasePlanTests.test_development_snapshot_includes_the_actual_authors_and_regression",
+        "tests.test_hia_cold_source_phase_plans.ColdCoreSourceReferenceTests.test_changed_source_requires_normal_regeneration_without_writing_on_check"
+    ],
     "native_authority_sha256": "0e59205db3c29c552a864f2bc171876eb2fe572facb01a803c74d2f594732924",
 }
-RUNNER_BRANCH = "audit/hia-060-source-frame-actions-38b4-v1"
-RUNNER_FILES = (".github/workflows/hia-source-frame-060.yml", "observe_source_frame.py")
-TEST_OWNER_PIN = {"bytes": 2142, "sha256": "2db0eb85d2be8d70b2d601287e4e9161c32ae85381a2f8417a6d36d9c24b4437"}
-EXPECTED_METHODS = [
-    "test_both_actual_complete_graphs_have_exact_old_and_forward_bytes",
-    "test_changed_old_call_budget_and_nonframe_literal_are_refused",
-    "test_frame_must_measure_the_same_live_source_and_keep_all_operations",
-    "test_recipe_changes_only_the_two_known_node_count_words",
-    "test_actual_normalizer_is_explicit_and_idempotent_with_old_default_retained",
-    "test_every_actual_plan_and_the_whole_catalog_are_still_required",
-    "test_mixed_recipe_counts_changed_deadline_and_changed_metadata_refuse_without_write",
-    "test_both_public_author_entries_reject_unknown_profile_before_source_access"
+RUNNER_BRANCH = "audit/hia-85fe-exports-source-actions-38b4-v1"
+RUNNER_FILES = (".github/workflows/hia-exports-source-85fe.yml", "observe_exports_source.py")
+TEST_OWNER_PIN = {"bytes": 2144, "sha256": "676e0ff104eb97552f33198c9104b476e90ff521576f469bf13093f1fa57881e"}
+ORIGINAL_TEST_OWNER_PIN = {"bytes": 2142, "sha256": "2db0eb85d2be8d70b2d601287e4e9161c32ae85381a2f8417a6d36d9c24b4437"}
+EXPECTED_GROUPS = [
+    {
+        "class": "ColdExportsSourceLayoutTests",
+        "complete": True,
+        "methods": [
+            "test_complete_original_three_plans_are_reproduced_without_execution",
+            "test_all_current_graph_differences_are_only_source_layout_arguments",
+            "test_complete_current_helper_bytes_drive_all_layouts_without_a_cache",
+            "test_unreviewed_inputs_and_missing_or_ambiguous_helpers_are_refused",
+            "test_normal_check_refuses_stale_plans_without_writes_then_regenerates",
+            "test_complete_inventory_and_new_development_dependencies_are_declared"
+        ]
+    },
+    {
+        "class": "SourceFrameRecipeProfileTests",
+        "complete": True,
+        "methods": [
+            "test_both_actual_complete_graphs_have_exact_old_and_forward_bytes",
+            "test_changed_old_call_budget_and_nonframe_literal_are_refused",
+            "test_frame_must_measure_the_same_live_source_and_keep_all_operations",
+            "test_recipe_changes_only_the_two_known_node_count_words",
+            "test_actual_normalizer_is_explicit_and_idempotent_with_old_default_retained",
+            "test_every_actual_plan_and_the_whole_catalog_are_still_required",
+            "test_mixed_recipe_counts_changed_deadline_and_changed_metadata_refuse_without_write",
+            "test_both_public_author_entries_reject_unknown_profile_before_source_access"
+        ]
+    },
+    {
+        "class": "ColdSourcePhasePlanTests",
+        "complete": False,
+        "methods": [
+            "test_regeneration_is_idempotent_and_preserves_other_54_catalog_entries",
+            "test_mismatched_existing_catalog_is_refused_before_publication",
+            "test_metadata_conflicts_duplicates_and_changed_deadlines_are_not_normalized",
+            "test_development_snapshot_includes_the_actual_authors_and_regression"
+        ]
+    },
+    {
+        "class": "ColdCoreSourceReferenceTests",
+        "complete": False,
+        "methods": [
+            "test_changed_source_requires_normal_regeneration_without_writing_on_check"
+        ]
+    }
 ]
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -71,13 +115,13 @@ ENV = {"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C",
        "GIT_CONFIG_GLOBAL": "/dev/null"}
 started = time.monotonic()
 report = {
-    "schema": "hepta.audit.source-frame-recipe-actions-source-controls.v1",
+    "schema": "hepta.audit.source-exports-layout-actions-source-controls.v1",
     "passed": False,
     "source_head": INPUT["head"],
     "source_tree": INPUT["tree"],
     "source_count": INPUT["source_count"],
     "source_bytes": INPUT["source_bytes"],
-    "expected_tests": 8,
+    "expected_tests": 19,
     "test_seconds": 180,
     "cleanup_seconds": 3,
     "cleanup_escalation_seconds": 3,
@@ -213,7 +257,7 @@ try:
             and not EVIDENCE.is_relative_to(SOURCE) and not TMP.is_relative_to(SOURCE)
             and not EVIDENCE.is_relative_to(AUDIT) and not TMP.is_relative_to(AUDIT),
             "runner, product and writable evidence must be separate")
-    require(Path(__file__).absolute() == AUDIT / "observe_source_frame.py",
+    require(Path(__file__).absolute() == AUDIT / "observe_exports_source.py",
             "observer was not loaded from the runner checkout")
     available = sorted(os.sched_getaffinity(0))
     require(bool(available), "runner has no allowed CPU")
@@ -254,12 +298,18 @@ try:
         require(importlib.metadata.version(name) == version, "declared dependency version differs: " + name)
     runner_before = runner_snapshot("RUNNER_BEFORE")
     report["runner_before"] = runner_before
-    own_raw = ordinary(AUDIT / "observe_source_frame.py")[0]
-    start = own_raw.index(b'\n    argv = [sys.executable, "-B", "tools/run_hia_unittest_gate.py", INPUT["test_selector"]]') + 1
+    own_raw = ordinary(AUDIT / "observe_exports_source.py")[0]
+    start = own_raw.index(b'\n    argv = [sys.executable, "-B", "tools/run_hia_unittest_gate.py", *INPUT["test_selectors"]]') + 1
     end_marker = b'    report["passed"] = True\n'
     end = own_raw.index(end_marker, start) + len(end_marker)
-    require(pin(own_raw[start:end]) == TEST_OWNER_PIN, "original complete 2142-byte test owner changed")
-    report["original_test_owner"] = TEST_OWNER_PIN
+    owner = own_raw[start:end]
+    require(pin(owner) == TEST_OWNER_PIN, "complete 2144-byte selected test owner changed")
+    require(owner.count(b'*INPUT["test_selectors"]') == 1
+            and pin(owner.replace(b'*INPUT["test_selectors"]', b'INPUT["test_selector"]'))
+            == ORIGINAL_TEST_OWNER_PIN, "the original owner changed beyond the selector argv")
+    report["test_owner"] = TEST_OWNER_PIN
+    report["original_test_owner"] = ORIGINAL_TEST_OWNER_PIN
+    report["owner_inverse_only_selector_argv"] = True
     before = snapshot("SOURCE_BEFORE")
     report["source_before"] = before
     authority = ordinary(SOURCE / "docs/HIA_NATIVE_SOURCE_AUTHORITY.json")[0]
@@ -270,16 +320,30 @@ try:
     (EVIDENCE / "HIA_NATIVE_SOURCE_AUTHORITY.json").write_bytes(authority)
     test_source = ordinary(SOURCE / "tests/test_hia_cold_source_phase_plans.py")[0]
     module = ast.parse(test_source)
-    classes = [node for node in module.body
-               if isinstance(node, ast.ClassDef) and node.name == "SourceFrameRecipeProfileTests"]
-    require(len(classes) == 1, "source-frame test class differs")
-    names = [node.name for node in classes[0].body
-             if isinstance(node, ast.FunctionDef) and node.name.startswith("test_")]
-    require(names == EXPECTED_METHODS and len(set(names)) == 8,
-            "source-frame complete method inventory differs")
-    report["test_methods"] = names
+    selectors, identities = [], []
+    for group in EXPECTED_GROUPS:
+        classes = [node for node in module.body
+                   if isinstance(node, ast.ClassDef) and node.name == group["class"]]
+        require(len(classes) == 1, "declared source-control class differs")
+        names = [node.name for node in classes[0].body
+                 if isinstance(node, ast.FunctionDef) and node.name.startswith("test_")]
+        require(len(names) == len(set(names)), "source-control methods are duplicated")
+        if group["complete"]:
+            require(names == group["methods"], "complete source-control class inventory differs")
+            selectors.append("tests.test_hia_cold_source_phase_plans." + group["class"])
+        else:
+            require(all(name in names for name in group["methods"]),
+                    "explicit retained source-control method missing")
+            selectors.extend("tests.test_hia_cold_source_phase_plans." + group["class"] + "." + name
+                             for name in group["methods"])
+        identities.extend("tests.test_hia_cold_source_phase_plans." + group["class"] + "." + name
+                          for name in group["methods"])
+    require(selectors == INPUT["test_selectors"]
+            and len(identities) == len(set(identities)) == INPUT["expected_tests"],
+            "the complete selected nineteen-test source inventory differs")
+    report["test_methods"] = identities
     save()
-    argv = [sys.executable, "-B", "tools/run_hia_unittest_gate.py", INPUT["test_selector"]]
+    argv = [sys.executable, "-B", "tools/run_hia_unittest_gate.py", *INPUT["test_selectors"]]
     report["command"] = argv
     begin = time.monotonic()
     with (EVIDENCE / "stdout.bin").open("xb") as stdout, (EVIDENCE / "stderr.bin").open("xb") as stderr:
