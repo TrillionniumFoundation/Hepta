@@ -23,6 +23,15 @@ FORBIDDEN_MODULES=frozenset({
 # names; changing those names would not be a source migration.
 ACTIVE_SOURCE_ROOTS = frozenset({'examples', 'tests', 'formal', 'benchmarks'})
 CORE_SOURCE_SCHEMA = re.compile(r'hepta\.hia\.(?:program|composite)\.v[0-9]+\Z')
+DOCUMENTED_SCRIPT = re.compile(r'\b(?:tools|tests)/[\w/.-]+\.py\b')
+ABSOLUTE_WEB_REFERENCE = re.compile(r'''https?://[^\s<>()`"']+''', re.IGNORECASE)
+
+
+def _documented_local_scripts(text):
+    """A path inside an absolute web reference belongs to that remote source."""
+    remote_spans = [match.span() for match in ABSOLUTE_WEB_REFERENCE.finditer(text)]
+    return [match.group() for match in DOCUMENTED_SCRIPT.finditer(text)
+            if not any(start <= match.start() < end for start, end in remote_spans)]
 
 
 def _is_active_json_source(path, relative):
@@ -121,7 +130,7 @@ def check(root=ROOT):
             # A genuine ./hepta or /path/hepta invocation remains forbidden.
             if re.search(r'(?<![\w.])hepta[ \t]+(?:hia|check|build|run|lower)\b',text):
                 problems.append('removed CLI instruction: '+str(p.relative_to(root)))
-            for reference in re.findall(r'\b(?:tools|tests)/[\w/.-]+\.py\b',text):
+            for reference in _documented_local_scripts(text):
                 if not (root/reference).is_file():
                     problems.append(f'{p.relative_to(root)}: absent documented script {reference}')
     for name in ['docs/HIA_SOURCE_SCALAR_EXPORTS_20261028.md',

@@ -43,6 +43,37 @@ class CoreOnlyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'absent test selector'):
                 check(root)
 
+    def test_fixed_history_and_cross_repository_urls_are_remote_source_references(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            for name in ('pyproject.toml','docs/HIA_CORE_ONLY_SCOPE.json'):
+                target=root/name;target.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(ROOT/name,target)
+            (root/'docs/START.md').write_text(
+                '[Historical implementation](https://github.com/TrillionniumFoundation/Hepta/'
+                'blob/8b09f6f660ab873e0d328ea959ea8253532b605b/tools/hia_keyword_compiler_admission.py)\n'
+                '<https://github.com/TrillionniumFoundation/hepta-runtime/'
+                'blob/cd828b0139bff7be183b8f614de28362eb5059b7/tests/hia_native_helper_mcp_integration.py>\n'
+                '`HTTPS://example.invalid/tools/remote_only.py`\n')
+            self.assertEqual(check(root)['status'],'PASS')
+
+    def test_remote_reference_does_not_hide_an_adjacent_missing_local_script(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            for name in ('pyproject.toml','docs/HIA_CORE_ONLY_SCOPE.json'):
+                target=root/name;target.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(ROOT/name,target)
+            remote='[Historical source](https://example.invalid/tools/remote_only.py)'
+            for local in ('python tools/deleted_source_driver.py',
+                          '`tools/deleted_source_driver.py`',
+                          '[Local source](../tools/deleted_source_driver.py)',
+                          'tests/deleted_source_driver.py'):
+                for separator in (' ', '\n'):
+                    with self.subTest(local=local, separator=separator):
+                        (root/'docs/START.md').write_text(remote+separator+local+'\n')
+                        with self.assertRaisesRegex(ValueError,'absent documented script'):
+                            check(root)
+
     def test_relative_alias_import_of_removed_parser_refuses(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)
