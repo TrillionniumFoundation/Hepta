@@ -13,7 +13,7 @@ def route_inventory():
     versions.pop("legacy_nominal", None)
     versions["admitted_primitive_schemas"] = ["hepta.hia.program.v" + str(v) for v in range(1, 9)]
     latest = versions["latest_core_schema"].rsplit(".", 1)[-1]
-    return {"schema":"hepta.hia.routes.v2", "inputs":[
+    inventory = {"schema":"hepta.hia.routes.v2", "inputs":[
                 {"route":"standalone-hia", "input":"primitive v1-" + latest + " / composite v1-v4",
                  "adapter":"hepta.hia_program.verify_program", "admission":"supported",
                  "origin_required":False},
@@ -99,6 +99,18 @@ def route_inventory():
                 {"backend":"interpreter","entry":"hepta.hia_program_runtime.execute_program",
                  "same_standalone_core":True,"selection":"explicit reference/research tool only",
                  "agent_entry_allowed":False,"fallback_used":False}] }
+    from .hia_core_api import build_profiles
+    profiles = build_profiles()
+    for route in inventory["backends"]:
+        # Preserve the historical route name while publishing the exact public
+        # API/CLI selector. Research routes are not public build selections.
+        backend = "native" if route["backend"] == "direct-machine" else route["backend"]
+        if backend in profiles:
+            route["build_backend"] = backend
+            route["build_profile"] = profiles[backend]
+            route["target"] = profiles[backend]["target"]
+            route["kinds"] = list(profiles[backend]["kinds"])
+    return inventory
 
 def admit_route(route, payload, **context):
     if context:raise RouteRejected("E_HIA_ROUTE_CONTEXT: standalone inputs accept no source override")

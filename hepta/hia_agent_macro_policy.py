@@ -245,18 +245,45 @@ def ordinary_plan_selection(data, *, elapsed_ns=0):
     return result
 
 
+def _recheck_advice_budget(data, totals, result, elapsed_ns):
+    """Withdraw only a continuation that no longer fits the measured allowance.
+
+    Ranking and receipt preparation consume time after their initial budget
+    observation. Preserve that ranking as evidence, but do not return its stale
+    next action. This samples the caller interval; operation owners must still
+    recheck at dispatch, and retaining the incumbent proves no future cost.
+    """
+    if result["status"] != "ADVISORY" or result["selected_id"] == "abstain":
+        return
+    plan = next(row for row in data["plans"] if row["id"] == result["selected_id"])
+    remaining_wall = data["budget"]["wall_ns"] - totals["observed_wall_ns"] - elapsed_ns
+    remaining_tokens = data["budget"]["model_tokens"] - totals["observed_model_tokens"]
+    planned_wall = plan["remaining_cost_ns"] + plan["uncertainty_ns"]
+    feasible = planned_wall <= remaining_wall and plan["model_tokens"] <= remaining_tokens
+    result["final_budget_check"] = {
+        "observed_elapsed_ns": elapsed_ns, "remaining_wall_ns": remaining_wall,
+        "remaining_model_tokens": remaining_tokens, "selected_plan_id": plan["id"],
+        "planned_wall_ns": planned_wall, "planned_model_tokens": plan["model_tokens"],
+        "feasible": feasible,
+    }
+    if not feasible:
+        result.update(selected_id="abstain", next_action="stop", reason="budget_exhausted_after_controller")
+        if "disposition" in result:
+            result["disposition"] = "keep_existing"
+
+
 def advise_ordinary(raw):
     """Costed deterministic baseline; no native/provider call or side effect."""
     started = time.perf_counter_ns()
     data = _decode(raw)
-    _state(data)
+    totals = _state(data)
     next_entry_id = "controller." + str(len(data["ledger"]))
     if next_entry_id in {row["id"] for row in data["ledger"]}:
         _fail("controller ledger id collision")
     if len(data["ledger"]) >= 4096:
         _fail("controller ledger capacity exhausted")
-    # The budget observation has an explicit instant. Selection and hashing
-    # remain charged after that instant; operation owners recheck on dispatch.
+    # Keep the ranking instant distinct from the final measured allowance.
+    # Operation owners must still recheck on dispatch.
     decision_elapsed = time.perf_counter_ns() - started
     selected = ordinary_plan_selection(data, elapsed_ns=decision_elapsed)
     result = {"schema": "hepta.hia.agent.ordinary-advice.v1", "state_sha256": digest(data),
@@ -266,6 +293,7 @@ def advise_ordinary(raw):
               "native_ndu_evaluated": False, "net_benefit_established": False, **selected}
     elapsed = time.perf_counter_ns() - started
     result["controller_wall_ns"] = elapsed
+    _recheck_advice_budget(data, totals, result, elapsed)
     entry = {"id": next_entry_id, "phase": "controller",
              "status": "completed" if result["status"] == "ADVISORY" else "rejected",
              "wall_ns": elapsed, "model_tokens": 0, "receipt_sha256": digest(result)}
@@ -339,6 +367,7 @@ def advise_macro(raw, *, bridge=None, timeout_ns=1_000_000_000,
                    "generation": data["generation"], "resource_cap_q32": ns_to_ms_q32(max(remaining, 0)),
                    "candidates": rows}
         result["native_request"] = request
+        result["decision_elapsed_ns"] = elapsed
         if skip_dominated_native:
             # All state, cost, resource and Q32 checks above still run. This
             # predicate belongs only to hia-total-cost-ms-v1: one minimized
@@ -391,6 +420,7 @@ def advise_macro(raw, *, bridge=None, timeout_ns=1_000_000_000,
     if (result.get("native_dispatch_guard", {}).get("skip_native")
             and elapsed > data["budget"]["wall_ns"] - totals["observed_wall_ns"]):
         result.update(status="BLOCKED", reason="budget_exhausted_after_stop_guard")
+    _recheck_advice_budget(data, totals, result, elapsed)
     evidence = {key: value for key, value in result.items() if key not in {"next_state", "ledger_entry"}}
     entry = {"id": next_entry_id, "phase": "controller",
              "status": "completed" if result["status"] == "ADVISORY" else "rejected",

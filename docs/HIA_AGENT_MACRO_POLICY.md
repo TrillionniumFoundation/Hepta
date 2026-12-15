@@ -60,6 +60,26 @@ time or remaining model tokens, and minimizes the complete conservative
 remaining cost. Keeping the incumbent wins ties; plan IDs make other ties
 independent of input order. Its own measured controller interval is retained.
 
+Both ordinary and native advice recheck a selected continuation at the final
+measured controller instant. `final_budget_check` retains the selected plan and
+its conservative wall/token costs alongside the remaining allowances. A plan
+that fit during ranking but no longer fits after the observed controller work
+is withdrawn to `abstain` / `stop`, with reason
+`budget_exhausted_after_controller`; no alternative is silently selected. The
+native response and selection record remain unchanged, and all measured work
+stays in the next-state ledger. An exact boundary fit remains eligible, including
+a zero-cost forecast with zero remaining time. This observation is not a hard
+deadline guarantee: receipt serialization and later dispatch still take time,
+and the actual operation owner must recheck before execution.
+The campaign replay checks this final observation when the original ordinary
+or native advice retains it. For native advice, the retained ranking instant
+also reconstructs the exact original request before replaying its response,
+caller tie selection and final allowance. Its complete next-state ledger must
+preserve the original budget, every prior attempt and the measured controller
+cost within the outer charged event. Historical advice without that field
+keeps its original ranking semantics; replay does not upgrade it to the new
+budget guarantee.
+
 ```sh
 python tools/hia_agent_macro_policy.py ordinary \
   --input /absolute/path/to/macro-state.json \

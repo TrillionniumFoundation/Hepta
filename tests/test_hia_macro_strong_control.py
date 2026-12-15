@@ -97,6 +97,83 @@ class StrongOrdinaryTests(unittest.TestCase):
         self.assertEqual(second["observed_costs"]["observed_wall_ns"], 1048)
         self.assertEqual(second["ledger_entry"]["id"], "controller.2")
 
+    def test_final_controller_cost_withdraws_a_stale_plan_without_refunding_work(self):
+        data = state()
+        data["budget"] = {"wall_ns": 2000, "model_tokens": 10000}
+        data["plans"] = [self.candidate("measure", 600, uncertainty=100)]
+        # The plan fits at selection (900 ns left), but only 699 ns remain
+        # after the measured controller interval. No native code runs here.
+        with patch("hepta.hia_agent_macro_policy.time.perf_counter_ns", side_effect=[0, 100, 301]):
+            result = advise_ordinary(wire(data))
+        self.assertEqual(result["selected_id"], "abstain")
+        self.assertEqual(result["next_action"], "stop")
+        self.assertEqual(result["disposition"], "keep_existing")
+        self.assertEqual(result["reason"], "budget_exhausted_after_controller")
+        check = result["final_budget_check"]
+        self.assertEqual(check["selected_plan_id"], "measure")
+        self.assertEqual(check["remaining_wall_ns"], 699)
+        self.assertEqual(check["planned_wall_ns"], 700)
+        self.assertFalse(check["feasible"])
+        self.assertEqual(result["observed_costs"]["observed_wall_ns"], 1301)
+        self.assertEqual(result["next_state"]["budget"], data["budget"])
+        self.assertEqual(result["ledger_entry"]["receipt_sha256"], digest({k: v for k, v in result.items()
+            if k not in {"ledger_entry", "next_state", "observed_costs"}}))
+        self.assertFalse(result["execution_authorized"])
+
+    def test_final_controller_check_retains_exact_boundary_and_positive_margin(self):
+        for elapsed, cost, expected_remaining in ((300, 700, 700), (299, 700, 701), (1000, 0, 0)):
+            data = state()
+            data["budget"] = {"wall_ns": 2000, "model_tokens": 10000}
+            data["plans"] = [self.candidate("measure", cost)]
+            with self.subTest(elapsed=elapsed, cost=cost), patch(
+                    "hepta.hia_agent_macro_policy.time.perf_counter_ns", side_effect=[0, 100, elapsed]):
+                result = advise_ordinary(wire(data))
+            self.assertEqual(result["selected_id"], "measure")
+            self.assertEqual(result["next_action"], "evaluate")
+            self.assertTrue(result["final_budget_check"]["feasible"])
+            self.assertEqual(result["final_budget_check"]["remaining_wall_ns"], expected_remaining)
+            self.assertEqual(result["observed_costs"]["observed_wall_ns"], 1000 + elapsed)
+
+    def test_controller_overrun_keeps_next_state_cost_on_repeat(self):
+        data = state()
+        data["budget"] = {"wall_ns": 2000, "model_tokens": 10000}
+        data["plans"] = [self.candidate("measure", 1)]
+        with patch("hepta.hia_agent_macro_policy.time.perf_counter_ns", side_effect=[0, 100, 1001]):
+            result = advise_ordinary(wire(data))
+        self.assertEqual(result["selected_id"], "abstain")
+        self.assertEqual(result["final_budget_check"]["remaining_wall_ns"], -1)
+        self.assertEqual(result["observed_costs"]["observed_wall_ns"], 2001)
+        with patch("hepta.hia_agent_macro_policy.time.perf_counter_ns", side_effect=[2000, 2010, 2020]):
+            repeated = advise_ordinary(wire(result["next_state"]))
+        self.assertEqual(repeated["reason"], "lifecycle_budget_exhausted")
+        self.assertEqual(repeated["observed_costs"]["observed_wall_ns"], 2021)
+
+    def test_campaign_replays_final_withdrawal_and_exact_boundary(self):
+        from tools.qualify_hia_macro_campaign import _validate_ordinary_advice
+        for elapsed, selected in ((301, "abstain"), (300, "measure")):
+            data = state()
+            data["budget"] = {"wall_ns": 2000, "model_tokens": 10000}
+            data["plans"] = [self.candidate("measure", 700)]
+            with self.subTest(elapsed=elapsed), patch(
+                    "hepta.hia_agent_macro_policy.time.perf_counter_ns", side_effect=[0, 100, elapsed]):
+                result = advise_ordinary(wire(data))
+            self.assertEqual(result["selected_id"], selected)
+            _validate_ordinary_advice(data, result, selected, elapsed + 1)
+
+    def test_campaign_preserves_historical_ranking_without_inventing_a_final_observation(self):
+        from tools.qualify_hia_macro_campaign import _validate_ordinary_advice
+        data = state()
+        data["budget"] = {"wall_ns": 2000, "model_tokens": 10000}
+        data["plans"] = [self.candidate("measure", 700)]
+        historical = {"schema": "hepta.hia.agent.ordinary-advice.v1",
+            "state_sha256": digest(data), "policy": "full_budget_argmin",
+            "decision_elapsed_ns": 100, "controller_wall_ns": 301,
+            "authority": "DENY_ALL", "execution_authorized": False,
+            "native_ndu_evaluated": False, **ordinary_plan_selection(data, elapsed_ns=100)}
+        self.assertEqual(historical["selected_id"], "measure")
+        _validate_ordinary_advice(data, historical, "measure", 302)
+        self.assertNotIn("final_budget_check", historical)
+
     def test_native_campaign_ordinary_uses_all_budget_feasible_plans(self):
         from tools.qualify_hia_macro_campaign import _decision
         data = state()

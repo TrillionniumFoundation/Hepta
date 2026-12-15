@@ -373,7 +373,7 @@ class CliSession:
         elif operation == 3:
             result = self.common["read_bounded"](field(a, b), limit=c)
         elif operation == 4:
-            result = self.common["verify_program"](value(a))
+            result = self.common["admit_program_input"](value(a))
         elif operation == 5:
             result = self.common["assemble_program"](value(a))
         elif operation == 6:
@@ -477,11 +477,11 @@ class CliSession:
                     linker="cc" if arguments.backend == "native" else None,
                     manifest=arguments.selfhost_manifest,
                     manifest_sha256=arguments.selfhost_manifest_sha256)
-            from .hia_program import verify_program
             from .hia_program_tools import (
                 read_bounded, decode_json, inspect_program, apply_program_patch, publish_program,
             )
-            self.common.update(verify_program=verify_program, read_bounded=read_bounded,
+            self.common.update(admit_program_input=self.cli._admit_program_input,
+                               read_bounded=read_bounded,
                                decode_json=decode_json, inspect_program=inspect_program,
                                apply_program_patch=apply_program_patch, publish_program=publish_program)
             return zero

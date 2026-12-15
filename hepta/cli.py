@@ -8,7 +8,7 @@ import subprocess
 import sys
 import tempfile
 from . import __version__
-from .hia_core_api import BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP
+from .hia_core_api import BUILD_BACKENDS, BUILD_TARGETS, BUILD_TARGET_HELP, build_profiles
 HIA_AGENT_ACTIONS = ("capabilities", "catalog", "import-assembly", "render-assembly", "check-assembly", "verify", "inspect", "normalize", "build", "patch", "impact", "edit-query", "edit-apply", "edit-batch-query", "edit-batch-apply")
 
 HIA_BUILD_BACKENDS = BUILD_BACKENDS
@@ -30,6 +30,7 @@ def agent_capabilities():
                   "hosted_arm_object_targets": list(BUILD_TARGETS[1:]),
                   "arm_objects_require_no_native_helpers": True,
                   "available_backends": list(HIA_BUILD_BACKENDS),
+                  "profiles": build_profiles(),
                   "aarch64_direct": {"target": "aarch64-unknown-linux-gnu",
                                      "kind": "object", "self_hosted": False,
                                      "native_execution_qualified": False},
@@ -55,6 +56,19 @@ def agent_capabilities():
 
 def output_json(value):
     print(json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True))
+
+def _admit_program_input(raw: bytes):
+    """Select the declared input grammar once; each parser keeps its full checks."""
+    from .hia_agent_assembly import WIRE_HEADER, assemble_program
+    from .hia_program import verify_program
+    header = WIRE_HEADER.encode("ascii")
+    source = raw.lstrip(b" \t\r\n")
+    if source.startswith(header):
+        declared = source.decode("utf-8")
+        # The existing assembly header uses Unicode \s; retain its separators.
+        if len(declared) == len(WIRE_HEADER) or declared[len(WIRE_HEADER)].isspace():
+            return assemble_program(raw)
+    return verify_program(raw)
 
 def publish_json_view(value, destination):
     """No-replace publication of a checked, non-executable agent JSON view."""
@@ -123,7 +137,6 @@ def _reference_hia_main(argv=None):
         if args.hia_action=="capabilities":
             output_json(agent_capabilities())
             return 0
-        from .hia_program import verify_program
         from .hia_program_tools import read_bounded, decode_json, inspect_program, apply_program_patch, publish_program
         if args.hia_action == 'catalog':
             from .hia_opcodes import opcode_catalog
@@ -140,7 +153,7 @@ def _reference_hia_main(argv=None):
                 program = assemble_program(raw)
                 output_json(publish_program(program, args.output) if args.output else program.as_dict())
                 return 0
-            program = verify_program(raw)
+            program = _admit_program_input(raw)
             text = render_assembly(program)
             if args.output:
                 from .artifact_publication import publish_verified
@@ -162,7 +175,7 @@ def _reference_hia_main(argv=None):
             else:
                 print(text, end='')
             return 0
-        program = verify_program(read_bounded(args.input))
+        program = _admit_program_input(read_bounded(args.input))
         if args.hia_action == 'edit-batch-query':
             from .hia_edit_batch import prepare_batch
             query = prepare_batch(program, decode_json(read_bounded(args.selections)))
