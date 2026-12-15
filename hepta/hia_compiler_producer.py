@@ -88,8 +88,10 @@ class SelfhostProducer:
         """Check the retained producer observation against the exact subject."""
         from .hia_agent_store import reject
         selected = self.description()
-        exports = sorted(program.scalar_entrypoints)
         value = program.as_dict()
+        # Reconstruct the builder's exact wire: explicit export order belongs
+        # to the Core input; only implicit entrypoints receive a sorted default.
+        exports = value["exports"] if "exports" in value else sorted(program.scalar_entrypoints)
         value["exports"] = exports
         compiler_wire = _wire(value)
         expected = {"schema": "hepta.hia.program.selfhost-native.v1", "ok": True,

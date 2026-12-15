@@ -648,6 +648,7 @@ class HIAAgentService:
             cold_start += ["import explicit primitive v8 Core with scalar exports; emit a canonical object",
                 "verify encoding by rerunning the same operator-pinned producer",
                 "retain the object and producer-bound build receipt; this profile does not support shared evaluation or adoption"]
+        selfhost_delivery_only = self.producer is not None and not self._selfhost_execution()
         self.manifest = self.store.json({"schema": "hepta.hia.agent.manifest.v1",
             "status": "implemented_bounded_profiles", "catalog_sha256": self.catalog_sha256,
             "installation": self.identities, "profiles": self.profiles,
@@ -657,9 +658,11 @@ class HIAAgentService:
             "cold_start_learning_or_net_benefit_proved": False,
             "consumer_api": ("unexecuted Typed ELF artifact only; no slot or execution consumer is enabled" if self.typed_workspace is not None
                              else "separate external object consumer; this profile offers no slot execution" if self.hosted_scalar is not None
+                             else "unexecuted selfhost artifact only; no slot or execution consumer is enabled" if selfhost_delivery_only
                              else "HIAAgentService.acquire_slot/invoke_lease/release_slot"),
             "initial_slot": ("unavailable in the compile-only Typed workspace profile" if self.typed_workspace is not None
                              else "unavailable in the hosted ARM64 object profile" if self.hosted_scalar is not None
+                              else "unavailable in the selected selfhost delivery profile" if selfhost_delivery_only
                              else "expected 0/0 retains the evaluation baseline at generation 0; candidate starts generation 1"),
             "unknown_external_costs": "null and incomplete, never inferred as zero"}, "discovery")
 

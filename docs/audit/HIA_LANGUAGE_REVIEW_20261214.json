@@ -1,0 +1,1446 @@
+{
+  "schema": "hepta.hia.language-review.v1",
+  "review_date": "2026-12-14",
+  "timezone": "America/New_York",
+  "scope": "full-tree inventory and targeted source audit; not a line-by-line proof or whole-release qualification",
+  "source_baselines": {
+    "Hepta": {
+      "commit": "167e21a84ee86a46d62b0c9ec600eb25cfb42e14",
+      "tree": "7d5482be3f88d3e6d92f9a803940d1022ff9b937"
+    },
+    "hepta-runtime": {
+      "commit": "70ff5927b1605cef632ea5c15c2bd6847a2d4886",
+      "tree": "4b1f8793faf5daca5f786f6c40ea04c86e903064"
+    }
+  },
+  "inventory": {
+    "Hepta": {
+      "tracked_files": 3339,
+      "by_extension": {
+        "(none)": 38,
+        ".5-4B__LICENSE": 1,
+        ".MIT": 2,
+        ".S": 12,
+        ".base64": 3,
+        ".c": 68,
+        ".cpp": 6,
+        ".csv": 2,
+        ".gz": 8,
+        ".h": 14,
+        ".hepta": 202,
+        ".hex": 12,
+        ".hpp": 2,
+        ".in": 1,
+        ".inc": 2,
+        ".jinja": 1,
+        ".json": 765,
+        ".jsonl": 1,
+        ".ld": 1,
+        ".lean": 8,
+        ".lock": 5,
+        ".log": 207,
+        ".md": 430,
+        ".patch": 2,
+        ".py": 1344,
+        ".rs": 49,
+        ".sha256": 1,
+        ".smt2": 55,
+        ".so": 1,
+        ".stderr": 10,
+        ".stdout": 15,
+        ".toml": 6,
+        ".txt": 49,
+        ".xz": 9,
+        ".yml": 6,
+        ".zip": 1
+      },
+      "files_by_top_level": {
+        ".gitattributes": 1,
+        ".github": 5,
+        ".gitignore": 1,
+        "MANIFEST.in": 1,
+        "Makefile": 1,
+        "README.md": 1,
+        "benchmarks": 92,
+        "docs": 846,
+        "evidence": 1,
+        "examples": 216,
+        "experiments": 396,
+        "formal": 15,
+        "hepta": 241,
+        "pyproject.toml": 1,
+        "review-evidence": 331,
+        "rust": 54,
+        "setup.py": 1,
+        "tests": 673,
+        "toolchain-lock.json": 1,
+        "tools": 461
+      },
+      "bytes_by_top_level": {
+        ".gitattributes": 1082,
+        ".github": 86615,
+        ".gitignore": 157,
+        "MANIFEST.in": 10327,
+        "Makefile": 347,
+        "README.md": 7128,
+        "benchmarks": 1174201,
+        "docs": 14230592,
+        "evidence": 127258,
+        "examples": 24206432,
+        "experiments": 7093718,
+        "formal": 108145,
+        "hepta": 3720655,
+        "pyproject.toml": 426,
+        "review-evidence": 21405666,
+        "rust": 498811,
+        "setup.py": 2839,
+        "tests": 11137454,
+        "toolchain-lock.json": 1449,
+        "tools": 5887093
+      },
+      "git_tree_inventory_sha256": "019ca52a3065def317c56bd6143d544b6b7262b9b541abc8b75aac8531fd2b8c",
+      "python_ast": {
+        "parsed": 1344,
+        "lines": 346876,
+        "parse_failures": 0,
+        "baseline_only": true
+      },
+      "production_python_modules": 241
+    },
+    "hepta-runtime": {
+      "tracked_files": 9750,
+      "by_extension": {
+        "(none)": 26,
+        ".S": 254,
+        ".apk": 23,
+        ".append": 10,
+        ".b64": 24,
+        ".bin": 23,
+        ".c": 50,
+        ".cjs": 4,
+        ".cpp": 1,
+        ".diff": 2,
+        ".example": 3,
+        ".exit": 37,
+        ".gz": 151,
+        ".h": 35,
+        ".har": 9,
+        ".hepta": 676,
+        ".hia": 2,
+        ".http": 1,
+        ".in": 1,
+        ".input": 1,
+        ".jar": 2,
+        ".java": 10,
+        ".js": 20,
+        ".json": 3691,
+        ".jsonl": 39,
+        ".ld": 1,
+        ".lock": 74,
+        ".log": 712,
+        ".map": 16,
+        ".md": 543,
+        ".mjs": 25,
+        ".npz": 8,
+        ".o": 8,
+        ".orig": 1,
+        ".part-000": 12,
+        ".part-001": 6,
+        ".part-002": 4,
+        ".part-003": 1,
+        ".part-004": 1,
+        ".patch": 36,
+        ".pseudo": 199,
+        ".py": 1989,
+        ".raw": 1,
+        ".rs": 645,
+        ".service": 4,
+        ".sh": 4,
+        ".so": 3,
+        ".stderr": 99,
+        ".stdin": 3,
+        ".stdout": 90,
+        ".tbl": 1,
+        ".toml": 16,
+        ".ts": 8,
+        ".tsv": 1,
+        ".tsx": 2,
+        ".txt": 95,
+        ".xml": 1,
+        ".xz": 2,
+        ".yaml": 2,
+        ".yml": 36,
+        ".zip": 2,
+        ".zst": 4
+      },
+      "files_by_top_level": {
+        ".agents": 4,
+        ".github": 19,
+        ".gitignore": 1,
+        ".pre-commit-config.yaml": 1,
+        "AGENTS.md": 1,
+        "CHANGELOG.md": 1,
+        "CONTRIBUTING.md": 1,
+        "Cargo.lock": 1,
+        "Cargo.toml": 1,
+        "LICENSE": 1,
+        "LICENSES": 1,
+        "Makefile": 1,
+        "README.md": 1,
+        "SECURITY.md": 1,
+        "archives": 92,
+        "build.rs": 1,
+        "config": 9,
+        "deploy": 115,
+        "doc": 5,
+        "docs": 4069,
+        "evidence": 1,
+        "examples": 2,
+        "experiments": 238,
+        "hia": 3929,
+        "qualification": 71,
+        "rustfmt.toml": 1,
+        "scripts": 62,
+        "server.json": 1,
+        "src": 508,
+        "tests": 404,
+        "tools": 114,
+        "vendor": 66,
+        "workers": 27
+      },
+      "bytes_by_top_level": {
+        ".agents": 23186,
+        ".github": 159790,
+        ".gitignore": 487,
+        ".pre-commit-config.yaml": 1694,
+        "AGENTS.md": 6703,
+        "CHANGELOG.md": 29003,
+        "CONTRIBUTING.md": 2466,
+        "Cargo.lock": 90188,
+        "Cargo.toml": 4259,
+        "LICENSE": 11357,
+        "LICENSES": 1064,
+        "Makefile": 690,
+        "README.md": 19327,
+        "SECURITY.md": 1398,
+        "archives": 5806957,
+        "build.rs": 955,
+        "config": 9787,
+        "deploy": 3213439,
+        "doc": 27521,
+        "docs": 139130171,
+        "evidence": 183121,
+        "examples": 4783,
+        "experiments": 12288162,
+        "hia": 218070712,
+        "qualification": 1035156,
+        "rustfmt.toml": 17,
+        "scripts": 1249733,
+        "server.json": 467,
+        "src": 9966473,
+        "tests": 12323870,
+        "tools": 2013830,
+        "vendor": 503110,
+        "workers": 272960
+      },
+      "git_tree_inventory_sha256": "47bc2ce84165c3fc5b325217065d0169ed4a52b2099dc96a7b14f8680c40f79e"
+    }
+  },
+  "selfhost_capacity": {
+    "profile": "selfhost-core-linux-x86_64-v93-owned-buffer-exec",
+    "limits": {
+      "functions": 128,
+      "blocks": 1536,
+      "operations": 8192
+    },
+    "classic": {
+      "functions": 125,
+      "blocks": 1475,
+      "operations": 8190,
+      "remaining_operations": 2
+    },
+    "keyword_semantic": {
+      "functions": 125,
+      "blocks": 1466,
+      "operations": 7791,
+      "remaining_operations": 401
+    }
+  },
+  "claims": {
+    "independent_typed_abstract_assembly": true,
+    "direct_x86_64_object_backend": true,
+    "bounded_native_selfhost_implemented": true,
+    "whole_language_self_hosted": false,
+    "whole_worker_self_hosted": false,
+    "universal_safety_proved": false,
+    "general_rust_cpp_performance_superiority_established": false,
+    "all_desktop_mobile_applications_delivered": false,
+    "ndu_real_task_net_benefit_established": false
+  },
+  "changes": [
+    "ordinary CLI explicit assembly admission",
+    "preserve explicitly declared selfhost export order",
+    "delivery-only Agent lifecycle discovery correction",
+    "avoid redundant JSON decoding of fully checked unescaped object keys"
+  ],
+  "observations": {
+    "baseline_cold": {
+      "status": "FAIL",
+      "source_commit": "167e21a84ee86a46d62b0c9ec600eb25cfb42e14",
+      "python": "3.12.16",
+      "seconds": 180.598924414,
+      "qualification_budget_seconds": 180,
+      "cleanup_budget_seconds": 3,
+      "process_status": "QUALIFICATION_TIMEOUT",
+      "checks": {
+        "export_manifest_matches_qualification": false,
+        "isolated_python_without_site": false,
+        "nested_full_qualification_pass": false,
+        "nested_process_exit_zero": false,
+        "no_ancestor_git_identity": false,
+        "no_bytecode_cache_created": true,
+        "no_inherited_home_or_python_cache": true,
+        "no_inherited_seed_or_successor_images": true,
+        "origin_hashes_preserved": true,
+        "owned_process_tree_cleanup_confirmed": true,
+        "source_export_hashes_preserved": true
+      },
+      "cleanup_complete": true,
+      "phase_states": {
+        "completed": 6,
+        "pending": 32
+      },
+      "raw_report_sha256": "6a343a9fa2eef70cea004fcecb792135ae50ed4d30f6bcae6245650086653722",
+      "generated_images": {
+        "B1": {
+          "sha256": "42a041509bf4c692912e24ff21ed8fb2ad8cf6051ab38de39b9f67369193b28d",
+          "bytes": 677119
+        },
+        "B2": {
+          "sha256": "42a041509bf4c692912e24ff21ed8fb2ad8cf6051ab38de39b9f67369193b28d",
+          "bytes": 677119
+        },
+        "B3": {
+          "sha256": "42a041509bf4c692912e24ff21ed8fb2ad8cf6051ab38de39b9f67369193b28d",
+          "bytes": 677119
+        },
+        "M1": {
+          "sha256": "f459d3a3dec5271d1bb4caa59f2127edaec588b8586def7a9324f3e36145bcaf",
+          "bytes": 677119
+        },
+        "M2": {
+          "sha256": "7b795907c45ab1d33cd04152df33db9ecaef507a85df9e90bd0ea4d942dfc232",
+          "bytes": 677119
+        },
+        "M3": {
+          "sha256": "7b795907c45ab1d33cd04152df33db9ecaef507a85df9e90bd0ea4d942dfc232",
+          "bytes": 677119
+        }
+      },
+      "generated_images_are_qualified": false,
+      "note": "Outer missing checks do not independently establish isolation defects; complete nested qualification was unavailable after timeout."
+    },
+    "backend_development_before_preflight": {
+      "returncode": 0,
+      "scope": "EXPLICIT_DEVELOPMENT_ONLY_FROM_FAILED_BASELINE_COLD",
+      "whole_native_delivery_qualified": false,
+      "sources_unchanged": true,
+      "after_sha256": {
+        "hepta/cli.py": "3d317ab2ed26828ec68dc5b4b839f79b46d3efff6ed493cbdc670a20fedb9857",
+        "hepta/hia_cli_native.py": "91614d5dcbbc213c91c92e8f39bd3a982fb078ef4700c04c2cc172e98f09895d",
+        "hepta/hia_program_selfhost.py": "f45ead9f35cd96194b580a429de87524c63f15745722f363bec310975ca53500",
+        "tests/test_hia_agent_entry.py": "8ef0b75f932840fee22155f113b5e00760aaaf6e6a3b361642e81da39d92e252",
+        "tests/test_hia_cli_native.py": "618d2d01121ec9428fce2015b31e20917e457e04427d9fe239f204420f69add3",
+        "tests/test_hia_program_selfhost.py": "53d4dc7de7f9e15ea0e9d346d43c1cb2cb569e2da8ca327555500f646dc693bc",
+        "examples/hia_bootstrap/selfhost.hepta": "510783fa234defb5ea27c19f48463ceee7c0664f04283ad12bfe6d61d56f8c8b",
+        "docs/HIA_SELFHOST_CORE_SUPPORT.json": "9cd8615a621830df43243ec3a896fb5c889e37d84fd454120468e4e472534db0"
+      }
+    },
+    "agent_discovery_before_preflight": {
+      "schema": "audit.agent-discovery-regression-observation.v1",
+      "status": "PASS",
+      "tests": [
+        "tests.test_hia_agent_tool_discovery.ToolDiscoveryTests.test_complete_paged_catalog_is_the_exact_server_contract",
+        "tests.test_hia_agent_tool_discovery.ToolDiscoveryTests.test_discovered_examples_keep_conditional_and_identity_requirements",
+        "tests.test_hia_agent_selfhost_producer.AgentSelfhostProducerTests.test_discovery_example_matches_the_selected_producer_and_builds",
+        "tests.test_hia_agent_selfhost_producer.AgentSelfhostProducerTests.test_discovery_slot_guidance_requires_the_explicit_execution_profile",
+        "tests.test_hia_agent_selfhost_shared.AgentSelfhostSharedTests.test_discovery_and_actual_emit_separate_raw_object_from_proved_shared"
+      ],
+      "runner": "python -B -m unittest",
+      "test_count": 5,
+      "observed_wall_seconds": 16.579,
+      "exit_code": 0,
+      "observed_stdout": ".....\n----------------------------------------------------------------------\nRan 5 tests in 16.579s\n\nOK\n",
+      "python_version": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+      "fixture": {
+        "kind": "DEVELOPMENT_COMPILER",
+        "path": "/workspace/scratch/f742ca4db810/validation/baseline-cold.cold/qualification.evidence/B3.image.bin",
+        "sha256": "42a041509bf4c692912e24ff21ed8fb2ad8cf6051ab38de39b9f67369193b28d",
+        "cold_qualified": false,
+        "origin": "original 167e21a source-only cold attempt; overall qualification timed out at its unchanged 180-second budget"
+      },
+      "verification_dependency": {
+        "z3_solver": "4.15.4.0",
+        "pythonpath": "/workspace/scratch/f742ca4db810/validation-deps"
+      },
+      "changed_files_sha256": {
+        "hepta/hia_agent_service.py": "52ee6f56ccb0ab29cb48fa2932bda001307674a57147da90116b77207aacb8e7",
+        "tests/test_hia_agent_selfhost_producer.py": "28e35293a9f266d71508f2bdcb55fd4f30cf3a3c23fbc20bb38d01acf422fc88",
+        "tests/test_hia_agent_selfhost_shared.py": "dec0f5591077e7e63ba76d62c2dbc4fbcca1b553d4dc8919da20b7f90e43986f",
+        "tests/test_hia_agent_tool_discovery.py": "761fa9b9dfbcb5945d2e111832e71f2f163250d697246d88705e0aca414c911a"
+      },
+      "scope": "Discovery semantics and actual object/proved-shared emission regressions. Does not establish cold qualification, source-only closure, whole-worker self hosting or production lifecycle acceptance."
+    },
+    "runtime_original_ci_failure": {
+      "schema": "audit.runtime.failed-gate-observation.v1",
+      "run_url": "https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49418260662/job/152111513861",
+      "artifact_id": 16822537203,
+      "artifact_sha256": "a133e15c705d943a155021f65c7233947ae232d828319fafdb8bca43126de034",
+      "original_run_preserved": true,
+      "rerun_performed": false,
+      "stage_outcomes": {
+        "cold_cleanup_seconds": 3,
+        "cold_failure_does_not_suppress_independent_provider_tests": true,
+        "cold_wall_seconds": 180,
+        "hepta_source": "dafd797f12c3175241d5977166a243db51b2cea7",
+        "original_stage_outcomes": {
+          "build": "success",
+          "cold": "failure",
+          "integration": "failure",
+          "language": "success",
+          "source_controls": "success"
+        },
+        "production_activated": false,
+        "runtime_source": "70ff5927b1605cef632ea5c15c2bd6847a2d4886",
+        "schema": "hepta.runtime.common-candidate-stages.v1",
+        "status": "HOLD",
+        "typed_failure_does_not_suppress_original_provider_diagnostics": true,
+        "typed_profile": "hepta.hia.agent.typed-scalar-workspace-elf.v1",
+        "typed_stage_outcomes": {
+          "typed_agent": "skipped",
+          "typed_installed": "skipped",
+          "typed_selection": "skipped"
+        },
+        "typed_target_execution_requested": false,
+        "whole_worker_native": false
+      },
+      "cold": {
+        "schema": "hepta.hia.selfhost-cold-replay.v1",
+        "status": "FAIL",
+        "checks": {
+          "export_manifest_matches_qualification": false,
+          "isolated_python_without_site": false,
+          "nested_full_qualification_pass": false,
+          "nested_process_exit_zero": false,
+          "no_ancestor_git_identity": false,
+          "no_bytecode_cache_created": true,
+          "no_inherited_home_or_python_cache": true,
+          "no_inherited_seed_or_successor_images": true,
+          "origin_hashes_preserved": true,
+          "owned_process_tree_cleanup_confirmed": true,
+          "source_export_hashes_preserved": true
+        },
+        "returncode": -9,
+        "generation_sha256": [],
+        "modified_generation_sha256": [],
+        "process_owner": {
+          "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+          "cleanup": {
+            "attempted": true,
+            "complete": true,
+            "deadline_exceeded": false,
+            "elapsed_ns": 77411133,
+            "errors": [],
+            "leader_reaped": true,
+            "observed_echild": true,
+            "remaining_direct_children": [],
+            "started_ns": 575008888515
+          },
+          "cleanup_seconds": 3,
+          "direct_and_adopted_children": [
+            {
+              "pgid": 17478,
+              "pid": 17479,
+              "ppid": 17478,
+              "sid": 17478,
+              "start_ticks": 39508
+            },
+            {
+              "pgid": 17478,
+              "pid": 25026,
+              "ppid": 17478,
+              "sid": 17478,
+              "start_ticks": 57406
+            },
+            {
+              "pgid": 17478,
+              "pid": 25083,
+              "ppid": 17478,
+              "sid": 17478,
+              "start_ticks": 57483
+            },
+            {
+              "pgid": 17478,
+              "pid": 25095,
+              "ppid": 17478,
+              "sid": 17478,
+              "start_ticks": 57502
+            }
+          ],
+          "event_overflow": false,
+          "events": [
+            {
+              "kind": "qualification_started",
+              "monotonic_ns": 395084124716,
+              "pid": 17479
+            },
+            {
+              "kind": "owned_child_observed",
+              "monotonic_ns": 395084193236,
+              "pgid": 17478,
+              "pid": 17479,
+              "ppid": 17478,
+              "sid": 17478,
+              "start_ticks": 39508
+            },
+            {
+              "kind": "owned_child_sigkill",
+              "monotonic_ns": 575017957515,
+              "pid": 17479,
+              "start_ticks": 39508
+            },
+            {
+              "kind": "owned_child_observed",
+              "monotonic_ns": 575050772377,
+              "pgid": 17478,
+              "pid": 25026,
+              "ppid": 17478,
+              "sid": 17478,
+              "start_ticks": 57406
+            },
+            {
+              "kind": "owned_child_sigkill",
+              "monotonic_ns": 575050794729,
+              "pid": 25026,
+              "start_ticks": 57406
+            },
+            {
+              "kind": "owned_child_observed",
+              "monotonic_ns": 575050847558,
+              "pgid": 17478,
+              "pid": 25083,
+              "ppid": 17478,
+              "sid": 17478,
+              "start_ticks": 57483
+            },
+            {
+              "kind": "owned_child_sigkill",
+              "monotonic_ns": 575050858339,
+              "pid": 25083,
+              "start_ticks": 57483
+            },
+            {
+              "kind": "owned_child_reaped",
+              "monotonic_ns": 575050932839,
+              "pid": 17479,
+              "returncode": -9,
+              "start_ticks": 39508
+            },
+            {
+              "kind": "owned_child_observed",
+              "monotonic_ns": 575066418710,
+              "pgid": 17478,
+              "pid": 25095,
+              "ppid": 17478,
+              "sid": 17478,
+              "start_ticks": 57502
+            },
+            {
+              "kind": "owned_child_sigkill",
+              "monotonic_ns": 575066428849,
+              "pid": 25095,
+              "start_ticks": 57502
+            },
+            {
+              "kind": "owned_child_reaped",
+              "monotonic_ns": 575066476919,
+              "pid": 25083,
+              "returncode": -9,
+              "start_ticks": 57483
+            },
+            {
+              "kind": "owned_child_reaped",
+              "monotonic_ns": 575066523176,
+              "pid": 25026,
+              "returncode": -9,
+              "start_ticks": 57406
+            },
+            {
+              "kind": "owned_child_reaped",
+              "monotonic_ns": 575081817186,
+              "pid": 25095,
+              "returncode": -9,
+              "start_ticks": 57502
+            }
+          ],
+          "exit_observed_before_deadline": false,
+          "historical_descendant_inventory_complete": false,
+          "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+          "interrupted_signals": [],
+          "parent_pid": 17476,
+          "platform": "linux",
+          "qualification_pid": 17479,
+          "qualification_seconds": 180,
+          "qualification_started": true,
+          "receipt_sha256": "9048486bbb729337cd98fbc1cf5d73fa9bd6c9d658edf3b107317929bfb48e84",
+          "request_sha256": "5e46a27bf5449a374fcfeb16171c236335604e0690b859eefff7c9407b04afb6",
+          "returncode": -9,
+          "schema": "hepta.hia.selfhost-process-owner.v1",
+          "status": "QUALIFICATION_TIMEOUT",
+          "subreaper_enabled": true,
+          "supervisor_pid": 17478,
+          "supervisor_returncode": 1,
+          "timed_out": true
+        }
+      },
+      "phase_observations": {
+        "requested": 38,
+        "completed": 36,
+        "incomplete": [
+          "phase-explicit-traps-modified",
+          "phase-explicit-traps-original"
+        ],
+        "completed_phases": [
+          {
+            "phase": "phase-names-original",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 20706979454,
+            "started_monotonic_ns": 449760773650,
+            "completed_monotonic_ns": 470467751882,
+            "passed_checks": 257,
+            "total_checks": 257
+          },
+          {
+            "phase": "phase-names-modified",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 20739938128,
+            "started_monotonic_ns": 449761269456,
+            "completed_monotonic_ns": 470501207113,
+            "passed_checks": 257,
+            "total_checks": 257
+          },
+          {
+            "phase": "phase-exports-original",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 2921288944,
+            "started_monotonic_ns": 470482698373,
+            "completed_monotonic_ns": 473403986786,
+            "passed_checks": 348,
+            "total_checks": 348
+          },
+          {
+            "phase": "phase-exports-modified",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 2942129594,
+            "started_monotonic_ns": 470608467275,
+            "completed_monotonic_ns": 473550596318,
+            "passed_checks": 348,
+            "total_checks": 348
+          },
+          {
+            "phase": "phase-chain-original",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 15946881451,
+            "started_monotonic_ns": 473411266848,
+            "completed_monotonic_ns": 489358147277,
+            "passed_checks": 137,
+            "total_checks": 137
+          },
+          {
+            "phase": "phase-chain-modified",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 15989306909,
+            "started_monotonic_ns": 473886478499,
+            "completed_monotonic_ns": 489875785038,
+            "passed_checks": 137,
+            "total_checks": 137
+          },
+          {
+            "phase": "phase-signed-original",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 17750742491,
+            "started_monotonic_ns": 489430846106,
+            "completed_monotonic_ns": 507181587354,
+            "passed_checks": 326,
+            "total_checks": 326
+          },
+          {
+            "phase": "phase-signed-modified",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 18462649483,
+            "started_monotonic_ns": 489950902382,
+            "completed_monotonic_ns": 508413551414,
+            "passed_checks": 326,
+            "total_checks": 326
+          },
+          {
+            "phase": "phase-scalar-casts-original",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 15095891628,
+            "started_monotonic_ns": 507200567378,
+            "completed_monotonic_ns": 522296458064,
+            "passed_checks": 368,
+            "total_checks": 368
+          },
+          {
+            "phase": "phase-scalar-casts-modified",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 15252607147,
+            "started_monotonic_ns": 508431887472,
+            "completed_monotonic_ns": 523684494199,
+            "passed_checks": 368,
+            "total_checks": 368
+          },
+          {
+            "phase": "phase-cli-original",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 13633362377,
+            "started_monotonic_ns": 522316872302,
+            "completed_monotonic_ns": 535950232996,
+            "passed_checks": 22,
+            "total_checks": 22
+          },
+          {
+            "phase": "phase-cli-modified",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 9043468390,
+            "started_monotonic_ns": 523706043592,
+            "completed_monotonic_ns": 532749510729,
+            "passed_checks": 18,
+            "total_checks": 18
+          },
+          {
+            "phase": "phase-owned-original",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 7687115512,
+            "started_monotonic_ns": 532756364455,
+            "completed_monotonic_ns": 540443478605,
+            "passed_checks": 77,
+            "total_checks": 77
+          },
+          {
+            "phase": "phase-owned-modified",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 7783720919,
+            "started_monotonic_ns": 535957110992,
+            "completed_monotonic_ns": 543740830608,
+            "passed_checks": 77,
+            "total_checks": 77
+          },
+          {
+            "phase": "phase-capacity-original",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 8438961334,
+            "started_monotonic_ns": 540452570687,
+            "completed_monotonic_ns": 548891530849,
+            "passed_checks": 13,
+            "total_checks": 13
+          },
+          {
+            "phase": "phase-capacity-modified",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 8530682416,
+            "started_monotonic_ns": 543750224986,
+            "completed_monotonic_ns": 552280906199,
+            "passed_checks": 13,
+            "total_checks": 13
+          },
+          {
+            "phase": "phase-cfg-original",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 1779967636,
+            "started_monotonic_ns": 548901816339,
+            "completed_monotonic_ns": 550681782923,
+            "passed_checks": 26,
+            "total_checks": 26
+          },
+          {
+            "phase": "phase-cfg-modified",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 1778631108,
+            "started_monotonic_ns": 550700749371,
+            "completed_monotonic_ns": 552479379186,
+            "passed_checks": 26,
+            "total_checks": 26
+          },
+          {
+            "phase": "phase-elf-original",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 3306274608,
+            "started_monotonic_ns": 552290268500,
+            "completed_monotonic_ns": 555596542136,
+            "passed_checks": 11,
+            "total_checks": 11
+          },
+          {
+            "phase": "phase-elf-modified",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 3219031818,
+            "started_monotonic_ns": 552487314170,
+            "completed_monotonic_ns": 555706345587,
+            "passed_checks": 11,
+            "total_checks": 11
+          },
+          {
+            "phase": "phase-bulk-original",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 1719221494,
+            "started_monotonic_ns": 555606965921,
+            "completed_monotonic_ns": 557326185992,
+            "passed_checks": 97,
+            "total_checks": 97
+          },
+          {
+            "phase": "phase-bulk-modified",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 1755972520,
+            "started_monotonic_ns": 555712105891,
+            "completed_monotonic_ns": 557468078031,
+            "passed_checks": 97,
+            "total_checks": 97
+          },
+          {
+            "phase": "phase-loan-original",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 1483583807,
+            "started_monotonic_ns": 557335345881,
+            "completed_monotonic_ns": 558818929097,
+            "passed_checks": 71,
+            "total_checks": 71
+          },
+          {
+            "phase": "phase-loan-modified",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 1317249744,
+            "started_monotonic_ns": 557475200677,
+            "completed_monotonic_ns": 558792450060,
+            "passed_checks": 71,
+            "total_checks": 71
+          },
+          {
+            "phase": "phase-resource-original",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 740760318,
+            "started_monotonic_ns": 558799853797,
+            "completed_monotonic_ns": 559540613745,
+            "passed_checks": 16,
+            "total_checks": 16
+          },
+          {
+            "phase": "phase-resource-modified",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 648892947,
+            "started_monotonic_ns": 558859872031,
+            "completed_monotonic_ns": 559508764597,
+            "passed_checks": 16,
+            "total_checks": 16
+          },
+          {
+            "phase": "phase-tail-original",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 597054925,
+            "started_monotonic_ns": 559514614511,
+            "completed_monotonic_ns": 560111668584,
+            "passed_checks": 17,
+            "total_checks": 17
+          },
+          {
+            "phase": "phase-tail-modified",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 689973012,
+            "started_monotonic_ns": 559696221338,
+            "completed_monotonic_ns": 560386192496,
+            "passed_checks": 17,
+            "total_checks": 17
+          },
+          {
+            "phase": "phase-select-original",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 1231820249,
+            "started_monotonic_ns": 560124662573,
+            "completed_monotonic_ns": 561356481720,
+            "passed_checks": 152,
+            "total_checks": 152
+          },
+          {
+            "phase": "phase-select-modified",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 1297160220,
+            "started_monotonic_ns": 560396938319,
+            "completed_monotonic_ns": 561694097938,
+            "passed_checks": 152,
+            "total_checks": 152
+          },
+          {
+            "phase": "phase-effects-original",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 2180841169,
+            "started_monotonic_ns": 561366562834,
+            "completed_monotonic_ns": 563547402590,
+            "passed_checks": 116,
+            "total_checks": 116
+          },
+          {
+            "phase": "phase-effects-modified",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 2342425334,
+            "started_monotonic_ns": 561703000313,
+            "completed_monotonic_ns": 564045425166,
+            "passed_checks": 116,
+            "total_checks": 116
+          },
+          {
+            "phase": "phase-multi-original",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 8540587593,
+            "started_monotonic_ns": 563559187918,
+            "completed_monotonic_ns": 572099774148,
+            "passed_checks": 335,
+            "total_checks": 335
+          },
+          {
+            "phase": "phase-multi-modified",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 8629930552,
+            "started_monotonic_ns": 564061264159,
+            "completed_monotonic_ns": 572691194361,
+            "passed_checks": 335,
+            "total_checks": 335
+          },
+          {
+            "phase": "phase-keyword-original",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 1944266694,
+            "started_monotonic_ns": 572116662698,
+            "completed_monotonic_ns": 574060929022,
+            "passed_checks": 44,
+            "total_checks": 44
+          },
+          {
+            "phase": "phase-keyword-modified",
+            "status": "PASS",
+            "returncode": 0,
+            "wall_elapsed_ns": 2039810113,
+            "started_monotonic_ns": 572705136646,
+            "completed_monotonic_ns": 574744946007,
+            "passed_checks": 44,
+            "total_checks": 44
+          }
+        ]
+      },
+      "integration": {
+        "status": "HOLD",
+        "error": {
+          "message": "unchanged-budget cold qualification is incomplete; native integration remains HOLD",
+          "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/hepta-runtime/hepta-runtime/tests/hia_native_helper_mcp_integration.py\", line 3843, in main\n    compiler, cold_bytes, report[\"cold_source_binding\"] = admit_cold_compiler(\n                                                          ~~~~~~~~~~~~~~~~~~~^\n        hepta, args.cold_report)\n        ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/hepta-runtime/hepta-runtime/tests/hia_native_helper_mcp_integration.py\", line 223, in admit_cold_compiler\n    require(type(cold) is dict and cold.get(\"schema\") == \"hepta.hia.selfhost-cold-replay.v1\"\n    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n            and cold.get(\"status\") == \"COLD_SELFHOST_REPLAY_PASS\"\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<4 lines>...\n            and all(value is True for value in cold[\"checks\"].values()),\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n            \"unchanged-budget cold qualification is incomplete; native integration remains HOLD\")\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/runner/work/hepta-runtime/hepta-runtime/tests/hia_native_helper_mcp_integration.py\", line 49, in require\n    raise RuntimeError(message)\nRuntimeError: unchanged-budget cold qualification is incomplete; native integration remains HOLD\n",
+          "type": "RuntimeError"
+        },
+        "elapsed_ns": "609700976",
+        "checks": {},
+        "transport_sessions": [],
+        "cleanup_errors": [],
+        "sources": {
+          "hepta": {
+            "commit": "dafd797f12c3175241d5977166a243db51b2cea7",
+            "tree": "37ab1fd742e3c487c79fc9bca0ef92bc1bb7fcf4"
+          },
+          "runtime": {
+            "commit": "70ff5927b1605cef632ea5c15c2bd6847a2d4886",
+            "tree": "4b1f8793faf5daca5f786f6c40ea04c86e903064"
+          }
+        }
+      },
+      "interpretation": [
+        "Cold process reached the original 180-second qualification deadline; the process owner confirmed cleanup.",
+        "Thirty-six of thirty-eight phase workers completed successfully; explicit-traps original and modified did not complete.",
+        "Missing outer generation hashes and five false outer checks reflect absent completed nested qualification; they are not evidence of an independently observed isolation violation.",
+        "Integration failed at cold compiler admission, before opening transport sessions. The record does not demonstrate a transport or native lease implementation defect.",
+        "The failing paired run used Hepta dafd797f12c3175241d5977166a243db51b2cea7, not audited latest-main Hepta167e21a84ee86a46d62b0c9ec600eb25cfb42e14."
+      ]
+    },
+    "formal_inventory": {
+      "tests_passed": 7,
+      "skipped": 0,
+      "seconds": 0.064,
+      "lean_kernel_replay": false
+    },
+    "platform_objects": {
+      "tests_passed": 36,
+      "skipped": 0,
+      "seconds": 14.863,
+      "native_arm_hardware_run": false,
+      "qemu_run": false
+    },
+    "historical_performance_reanalysis": {
+      "source_commit": "c9f3ca809e96df6832f797cce9139e970fd787dc",
+      "path": "docs/evidence/hia-audit-20261211/leaf-affine/measurements.csv",
+      "rows": 248,
+      "rounds": 31,
+      "arms": 8,
+      "calls_per_arm": 2000000,
+      "new_benchmark_run": false,
+      "median_ns_per_call": {
+        "hia_canonical_add": 3.0147195,
+        "hia_canonical_mul": 2.8383445,
+        "hia_leaf_v1": 1.519878,
+        "hia_leaf_v2": 1.5213605,
+        "rust_o3_lto": 1.519232,
+        "gcc_o3_lto": 1.5221625
+      }
+    },
+    "integrated_regression": {
+      "exit_code": 0,
+      "wall_seconds": 36.70059109700014,
+      "sources_unchanged": true,
+      "source_files": 1139,
+      "source_contract_sha256": "35ffd668c36d840141397d1a999a7e7595d16215c4dab69772969d141bec531c",
+      "scope": "targeted development regressions; not cold/release qualification",
+      "test_summary": "71 passed, zero skips; exact original log retained with the local observation",
+      "tests_passed": 71,
+      "skipped": 0,
+      "stderr_sha256": "5deaeda9fb85c5423aa97fb04d08db2e86c40c6cc1d7899a92c8502272ee1d90",
+      "phase": "before independent review correction"
+    },
+    "json_preflight": {
+      "schema": "hepta.audit.selected-tests.v1",
+      "module": "tests.test_hia_json_preflight",
+      "tests_run": 10,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "unittest_elapsed_seconds": 1.231,
+      "source_sha256": {
+        "hepta/hia_json_preflight.py": "f5bf0be4745de22d4aff15918d3a4fc72a4f419b2171899ad9ebba0e0919252b",
+        "tests/test_hia_json_preflight.py": "92e8333a6168f6d02fce8e81977510f43d81778d57f516bbf9b7e0b2f94b6754"
+      },
+      "observation_source": "Original unittest tool output."
+    },
+    "safe_core_positive_tests": {
+      "schema": "hepta.audit.selected-positive-tests.v1",
+      "tests": [
+        "tests.test_hia_safe_core.SafeCoreTests.test_all_input_obligations_and_exact_final_bytes_are_bound",
+        "tests.test_hia_safe_core.SafeCoreTests.test_native_wrapping_boundaries_match_independent_math",
+        "tests.test_hia_safe_core.SafeCoreTests.test_checked_add_and_sub_are_proved_at_every_admitted_integer_width",
+        "tests.test_hia_safe_core.SafeCoreTests.test_unsigned_scalar_boolean_bitwise_cast_and_select_models",
+        "tests.test_hia_safe_core.SafeCoreTests.test_all_unsigned_conditions_are_checked_on_actual_final_images",
+        "tests.test_hia_safe_core.SafeCoreTests.test_readonly_bounds_abort_matches_native_model_without_assuming_in_bounds_inputs",
+        "tests.test_hia_safe_core.SafeCoreTests.test_saved_smt_queries_replay_with_the_bound_solver"
+      ],
+      "tests_run": 7,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "unittest_elapsed_seconds": 5.18,
+      "solver_distribution": "z3-solver==4.15.4.0",
+      "solver_module_path": "/workspace/scratch/f742ca4db810/validation-deps",
+      "source_snapshot": "main167 archive before JSON-key optimization",
+      "whole_language_soundness_proved": false,
+      "proof_artifacts_from_unittest_retained": false,
+      "observation_source": "Original unittest tool output; temporary test artifacts were removed by its existing cleanup."
+    },
+    "signed_reference_measurement": {
+      "schema": "hepta.audit.source-reference-measurement.v1",
+      "source_root": "/workspace/scratch/f742ca4db810/Hepta",
+      "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+      "source_manifest_sha256": "646def6c9f78faf4897cb389867efe417eb1aacbd4db5d4d917a33b7fe0948eb",
+      "reference_payload_sha256": "9173097ab604e5fb04fda2a14ea037d5d9e040aaa2b61b792c159a3bd2be3a74",
+      "baseline_payload_sha256": "9173097ab604e5fb04fda2a14ea037d5d9e040aaa2b61b792c159a3bd2be3a74",
+      "same_payload": true,
+      "worker_wall_elapsed_ns": 18735693663,
+      "baseline_worker_wall_elapsed_ns": 26569893244,
+      "outer_elapsed_ns": 18934607502,
+      "profiler_enabled": false,
+      "tracer_enabled": false,
+      "sample_count": 1,
+      "native_code_executed": false,
+      "whole_cold_requalification": false,
+      "timing_scope": "One independent signed reference sample; no paired/randomized environment control, no global speedup claim.",
+      "inventory": {
+        "cases": 52,
+        "refusals": 18,
+        "traps": 100
+      }
+    },
+    "cold_timing": {
+      "schema": "hepta.audit.cold-readonly-diagnosis.v1",
+      "source_commit_as_supplied": "167e21a84ee86a46d62b0c9ec600eb25cfb42e14",
+      "source_manifest_entries": 1139,
+      "original_outer_report": "/workspace/scratch/f742ca4db810/validation/baseline-cold.json",
+      "original_report_sha256": "6a343a9fa2eef70cea004fcecb792135ae50ed4d30f6bcae6245650086653722",
+      "status": "FAIL",
+      "wall_elapsed_s": 180.598924414,
+      "limit_s": 180,
+      "checks_passed": 6,
+      "checks_total": 11,
+      "phase_count": 38,
+      "phases_completed": 6,
+      "phase_exceptions": 0,
+      "qualification_start_monotonic_ns": 7008977423038,
+      "references": [
+        {
+          "family": "signed",
+          "wall_s": 26.569893244,
+          "payload_sha256": "9173097ab604e5fb04fda2a14ea037d5d9e040aaa2b61b792c159a3bd2be3a74"
+        },
+        {
+          "family": "keyword",
+          "wall_s": 21.067847293,
+          "payload_sha256": "b14f2edcdfb09cbe5907fa089d84de7ff7540a2d4a007d4cc31248d9ab3f62ab"
+        },
+        {
+          "family": "scalar-casts",
+          "wall_s": 16.741663825,
+          "payload_sha256": "46247c837dbf4925d0d0e5d3bda234079ee19766f82c1f5b25b4f8e7073d4a72"
+        },
+        {
+          "family": "exports",
+          "wall_s": 9.785661582,
+          "payload_sha256": "82e5be12485bf363ef2394a5e38a026973a35479f1eafe4eb790ebecf41c5922"
+        },
+        {
+          "family": "capacity",
+          "wall_s": 9.568546301,
+          "payload_sha256": "92270ffe171bacf24e466c534ca60717837b99fa05293d1ca55f331407aaaa35"
+        },
+        {
+          "family": "names",
+          "wall_s": 9.461037609,
+          "payload_sha256": "f978d405c375b435c9acdb98b0761996e64dd8736eea86dbf83de8fee0fb99b9"
+        },
+        {
+          "family": "multi",
+          "wall_s": 8.215285539,
+          "payload_sha256": "6a0405e62d04aa9e50b334b83fabdce38f0e1dabe7249c804647fb2ca2dc3e2a"
+        },
+        {
+          "family": "effects",
+          "wall_s": 4.380435105,
+          "payload_sha256": "03bf8cb4c46956c1944b5ed3217e61321f3e0467ef810e10850fb8c6b334680f"
+        },
+        {
+          "family": "cli",
+          "wall_s": 2.014463888,
+          "payload_sha256": "63fe04f7f12bdb2db648ff3b10630d504d6462da4b0dbb65cda358bfa5ef076f"
+        },
+        {
+          "family": "cfg",
+          "wall_s": 1.336697206,
+          "payload_sha256": "cea4edade7b3b7990cf2fbc49a01d12206d137cc1529164bac56a63fbb18f821"
+        },
+        {
+          "family": "bulk",
+          "wall_s": 1.311469706,
+          "payload_sha256": "4bf62081f9a8db0746cb6cf7b80feac5bf362f493ccfc152672aeacb481f4104"
+        },
+        {
+          "family": "loan",
+          "wall_s": 0.892043447,
+          "payload_sha256": "8aff8f60774fb5b3cf49c7d240769ad8d771eed97be9d71514f3cc1c50d34797"
+        },
+        {
+          "family": "select",
+          "wall_s": 0.523046123,
+          "payload_sha256": "af9e38f602624dce85d9bd070dca2e48a3754c21fc5249ae7ab29b430bf80d0d"
+        },
+        {
+          "family": "core",
+          "wall_s": 0.518165562,
+          "payload_sha256": "202ba69d1cd4a815aeab2f7c9891024f96e63d6784a8bd8d557be625885a5cc7"
+        },
+        {
+          "family": "resource",
+          "wall_s": 0.381242828,
+          "payload_sha256": "8dc1fe12c5ef9c62b760ae62721aad337e6963010a93e508927ddfbb3c6eed6e"
+        },
+        {
+          "family": "tail",
+          "wall_s": 0.379490289,
+          "payload_sha256": "ec8cb4c611ad05193d8df737b74bad3a4218ecd714ff0649405de169fa260a3a"
+        },
+        {
+          "family": "explicit-traps",
+          "wall_s": 0.33179075,
+          "payload_sha256": "446f9984d906e70153ce8a0211812a4c87bc408af837eb274d6e9dc0d4386808"
+        }
+      ],
+      "reference_worker_wall_sum_s": 113.478780297,
+      "phases": [
+        {
+          "family": "names",
+          "compiler_label": "original",
+          "start_s": 91.218751451,
+          "finish_s": 134.341312281,
+          "sealed_s": 135.922925268,
+          "wall_s": 43.122562727
+        },
+        {
+          "family": "names",
+          "compiler_label": "modified",
+          "start_s": 91.22085111,
+          "finish_s": 127.730326786,
+          "sealed_s": 129.319413321,
+          "wall_s": 36.509476358
+        },
+        {
+          "family": "exports",
+          "compiler_label": "original",
+          "start_s": 127.757089758,
+          "finish_s": 131.585926663,
+          "sealed_s": 132.006695453,
+          "wall_s": 3.828837208
+        },
+        {
+          "family": "exports",
+          "compiler_label": "modified",
+          "start_s": 131.613898538,
+          "finish_s": 135.552663862,
+          "sealed_s": 136.400235504,
+          "wall_s": 3.9387656
+        },
+        {
+          "family": "chain",
+          "compiler_label": "original",
+          "start_s": 134.375333996,
+          "finish_s": 164.536676005,
+          "sealed_s": 166.741925435,
+          "wall_s": 30.161342501
+        },
+        {
+          "family": "chain",
+          "compiler_label": "modified",
+          "start_s": 135.58298481,
+          "finish_s": 164.922869282,
+          "sealed_s": 168.871662036,
+          "wall_s": 29.339884753
+        }
+      ],
+      "new_whole_cold_execution": false,
+      "original_evidence_modified": false,
+      "production_source_modified_by_timing_analysis": false,
+      "scope": "Read-only diagnosis of the unchanged baseline artifacts; a later source optimization is described separately."
+    },
+    "safe_core_retained_replay": {
+      "artifact_sha256": {
+        "addition.core.json": "5f987a3b824b083c48681cee424337c1466f3fcf02875666b2c148e5249800cc",
+        "addition.o": "59f74cdcf2ffe1690c5b61913c6521b1e8d1e37178a3298cdfe532b999037158",
+        "addition.so": "9f18eeff48339f49d4699513966e5b354a4a478725f2f7c84eda4f0bff584686",
+        "compilation.json": "35a11f749127d2d9d42122f1e1a15f589f4692aed74173609acc394d1fad8c6c",
+        "validation.json": "7e9f87149f38f1430cf7af9591cba38f61868b286242de732d1814c11c110679"
+      },
+      "claims": {
+        "acyclic_model_termination_checked": true,
+        "all_input_refinement_in_independent_model": true,
+        "core_abort_and_foreign_memory_effects_preserved": true,
+        "exact_final_image_and_relocations_bound": true,
+        "foreign_memory_access_bounds_checked": true,
+        "foreign_pointer_provenance_or_liveness_proved": false,
+        "machine_checked_isa_refinement_proved": false,
+        "python_checker_soundness_proved": false,
+        "serialized_receipt_authorizes_execution": false,
+        "sysv_saved_registers_and_stack_checked": true,
+        "timing_or_side_channels_proved": false,
+        "whole_language_soundness_proved": false
+      },
+      "new_native_execution": false,
+      "results": [
+        "sat",
+        "unsat",
+        "unsat",
+        "unsat",
+        "unsat"
+      ],
+      "saved_query_replay": [
+        {
+          "actual": "sat",
+          "expected": "sat",
+          "matches": true,
+          "query_file": "00-caller_contract_nonvacuous.smt2"
+        },
+        {
+          "actual": "unsat",
+          "expected": "unsat",
+          "matches": true,
+          "query_file": "01-machine_memory_access_bounds.smt2"
+        },
+        {
+          "actual": "unsat",
+          "expected": "unsat",
+          "matches": true,
+          "query_file": "02-sysv_stack_alignment_and_preservation.smt2"
+        },
+        {
+          "actual": "unsat",
+          "expected": "unsat",
+          "matches": true,
+          "query_file": "03-all_inputs_reach_a_terminal_model_outcome.smt2"
+        },
+        {
+          "actual": "unsat",
+          "expected": "unsat",
+          "matches": true,
+          "query_file": "04-core_to_final_image_return_abort_and_caller_bytes.smt2"
+        }
+      ],
+      "schema": "hepta.audit.retained-positive-safe-core.v1",
+      "solver_version": "4.15.4",
+      "source_root": "/workspace/scratch/f742ca4db810/validation/baseline-cold.cold/source",
+      "source_scope": "Original main167 cold source export before the JSON-key optimization.",
+      "status": "smt_validated",
+      "whole_language_proof": false
+    },
+    "source_contract": {
+      "status": "PASS",
+      "source_members": 1138,
+      "contract_sha256": "92f429c1c53946341f54e07d9b243f282839aa4f817db2fadbc5f841400417b3"
+    },
+    "native_cli_source_gate_local": {
+      "tests_run": 3,
+      "passed": 2,
+      "failed": 1,
+      "skipped": 0,
+      "seconds": 6.21,
+      "cause": "Exact CPython 3.12.16 is outside supported native CLI profiles 3.12.14, 3.14.4, 3.14.10",
+      "profile_allowlist_modified": false,
+      "qualification": false
+    },
+    "configured_runtime_live_reads": {
+      "operations": [
+        "effective_config",
+        "host_list",
+        "hia_describe manifest"
+      ],
+      "result": "all returned MCP -32603 Internal error",
+      "installation_identity_observed": false,
+      "production_activation": false,
+      "note": "Connector/runtime boundary unavailable in this session; not an identified repository transport defect."
+    },
+    "final_integrated_regression": {
+      "exit_code": 0,
+      "wall_seconds": 26.433923063001203,
+      "sources_unchanged": true,
+      "source_files": 1139,
+      "source_contract_sha256": "92f429c1c53946341f54e07d9b243f282839aa4f817db2fadbc5f841400417b3",
+      "scope": "targeted development regressions; not cold/release qualification",
+      "test_summary": "72 passed, zero skips, including real Agent non-lexical export emission and retained receipt verification",
+      "tests_passed": 72,
+      "skipped": 0,
+      "stderr_sha256": "4c4aede5b1928394466301ae4dd6cf1404f344552d87b75364d77ab33a794a35"
+    },
+    "candidate_cold": {
+      "status": "FAIL",
+      "seconds": 180.85240263,
+      "qualification_budget_seconds": 180,
+      "cleanup_budget_seconds": 3,
+      "process_status": "QUALIFICATION_TIMEOUT",
+      "source_preserved": true,
+      "export_preserved": true,
+      "cleanup_complete": true,
+      "checks": {
+        "export_manifest_matches_qualification": false,
+        "isolated_python_without_site": false,
+        "nested_full_qualification_pass": false,
+        "nested_process_exit_zero": false,
+        "no_ancestor_git_identity": false,
+        "no_bytecode_cache_created": true,
+        "no_inherited_home_or_python_cache": true,
+        "no_inherited_seed_or_successor_images": true,
+        "origin_hashes_preserved": true,
+        "owned_process_tree_cleanup_confirmed": true,
+        "source_export_hashes_preserved": true
+      },
+      "phase_states": {
+        "completed": 32,
+        "pending": 6
+      },
+      "incomplete_phases": [
+        {
+          "family": "multi",
+          "compiler_label": "original"
+        },
+        {
+          "family": "multi",
+          "compiler_label": "modified"
+        },
+        {
+          "family": "keyword",
+          "compiler_label": "original"
+        },
+        {
+          "family": "keyword",
+          "compiler_label": "modified"
+        },
+        {
+          "family": "explicit-traps",
+          "compiler_label": "original"
+        },
+        {
+          "family": "explicit-traps",
+          "compiler_label": "modified"
+        }
+      ],
+      "report_sha256": "f95aab05b48333a23c871cd33cbaa3373a9622ae6e2f4214921fb80681587f13",
+      "qualified": false,
+      "note": "Same unchanged 180+3 budgets. Different non-paired execution conditions; stage-count change is not a controlled speedup estimate."
+    }
+  },
+  "open_acceptance": [
+    "source-matched complete release qualification",
+    "module capacity and general backend composition",
+    "retirement of remaining hosted production owners",
+    "checker implementation soundness",
+    "real-task Agent and NDU cost/benefit evaluation",
+    "complete per-platform application deployment and recovery"
+  ],
+  "review_candidate_release_qualified": false,
+  "ci_at_publication": "not_yet_run_for_this_candidate",
+  "independent_review": {
+    "blocking_finding": "selfhost builder and Agent receipt checker disagreed on explicit exports ordering",
+    "resolution": "receipt checker aligned; real Agent emit and retained encoding regression added",
+    "final_regression_pending": false
+  }
+}

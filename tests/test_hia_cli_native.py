@@ -641,6 +641,11 @@ class CliNativeTests(unittest.TestCase):
             ["edit-batch-query", "program.core.hepta", "--selections", "selections.json"],
             ["edit-batch-apply", "program.core.hepta", "--query", "batch.json", "--response", "batch-response.json"],
         ]
+        # Ordinary actions accept either explicit assembly or Core JSON. Keep
+        # the same native continuation, admission and publication comparisons.
+        cases += [["program.hepta" if item in {"program.core.hepta", "雪.hia"} else item
+                   for item in argv] for argv in cases
+                  if any(item in {"program.core.hepta", "雪.hia"} for item in argv)]
         output_actions = {"import-assembly", "render-assembly", "normalize", "patch",
                           "edit-query", "edit-apply", "edit-batch-query", "edit-batch-apply"}
         cases += [argv + ["-o", "published"] for argv in cases if argv[0] in output_actions]

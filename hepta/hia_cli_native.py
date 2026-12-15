@@ -373,7 +373,7 @@ class CliSession:
         elif operation == 3:
             result = self.common["read_bounded"](field(a, b), limit=c)
         elif operation == 4:
-            result = self.common["verify_program"](value(a))
+            result = self.cli._admit_cli_input(value(a))
         elif operation == 5:
             result = self.common["assemble_program"](value(a))
         elif operation == 6:

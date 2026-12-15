@@ -1,6 +1,43 @@
 # HIA: current implementation and acceptance
 
-## Current fixed-source status — 2026-12-13
+## Current audited source status — 2026-12-14
+
+The [current language and toolchain review](audit/HIA_LANGUAGE_REVIEW_20261214_ZH.md)
+and [structured observations](audit/HIA_LANGUAGE_REVIEW_20261214.json) distinguish
+source capability, development regressions and release qualification. The audit
+base is Hepta `167e21a84ee86a46d62b0c9ec600eb25cfb42e14` paired for inspection with
+Runtime `70ff5927b1605cef632ea5c15c2bd6847a2d4886`; this is not a claim that this
+pair has completed a new joint release qualification.
+
+The inspected main tree has 3,339 tracked files and 202 `.hepta` files. Actual
+classic selfhost source uses **125 functions / 1,475 blocks / 8,190 operations**
+under the unchanged 128 / 1,536 / 8,192 limits: only **two operations remain**.
+The separate keyword semantic component uses **125 / 1,466 / 7,791**. Earlier
+capacity and device observations below retain their original source identities.
+
+Main has an independent typed abstract assembly, direct x64 object generation,
+bounded selfhosting and eleven discoverable Agent tools. The review fixes
+ordinary CLI assembly admission, explicit selfhost export ordering and misleading
+delivery-only slot guidance. It does not make the public Worker, persistence,
+every backend or the complete language wholly HIA-owned. Independent R2 work
+with a different compiler capacity, preview syntax and twelve-tool catalog is
+not part of this inspected main snapshot.
+
+The original 167e source-only cold attempt on local CPython 3.12.16 reached the
+unchanged 180-second deadline with complete cleanup and unchanged source. Its
+generated fixed-point bytes do not substitute for the incomplete qualification.
+Runtime's original [audited run 49418260662](https://github.com/TrillionniumFoundation/hepta-runtime/actions/runs/49418260662)
+pinned a different Hepta source, `dafd797f12c3175241d5977166a243db51b2cea7`, and also
+timed out in cold qualification; subsequent MCP integration remained HOLD before
+opening a transport session. These are retained failed observations, not evidence
+of a successful current pair or an observed MCP transport defect.
+
+Whole-language/Worker selfhosting, broad platform application delivery, checker
+soundness, real-task NDU net benefit and general performance superiority remain
+separate open goals. Exact tests and later candidate observations are recorded in
+the structured review; no development result silently upgrades release status.
+
+## Historical fixed-source status — 2026-12-13
 
 **The bounded HIA native leaf/selfhost integration is now merged. Whole-language and whole-worker HIA ownership, universal safety, general performance superiority and complete mobile/desktop delivery remain open.** Source implementation, observed execution and release qualification below refer to distinct fixed commits.
 

@@ -423,7 +423,9 @@ def build_program_selfhost(document, output, *, manifest, manifest_sha256,
     value = program.as_dict()
     if value["schema"] != "hepta.hia.program.v8" or program.structured_bytes is not None:
         _reject("E_HIA_SELFHOST_PROFILE", "selfhost accepts explicit primitive Core v8, not nominal input")
-    exports = sorted(program.scalar_entrypoints)
+    # The explicit list is part of the Core input and native assembly contract.
+    # Only implicit entrypoints need a deterministic default order.
+    exports = value["exports"] if "exports" in value else sorted(program.scalar_entrypoints)
     functions = {function["name"]: function for function in value["functions"]}
     if not 1 <= len(exports) <= 128:
         _reject("E_HIA_SELFHOST_PROFILE", "selfhost requires one to 128 scalar entrypoints")
