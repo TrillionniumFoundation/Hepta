@@ -2,11 +2,11 @@ name: Normal current package author and original controls
 on:
   push:
     branches:
-      - audit/hia-current53-normal-package-38b4-v1
+      - audit/hia-after-normal53-package-38b4-v1
 permissions:
   contents: write
 concurrency:
-  group: hia-current53-normal-package-38b4-v1
+  group: hia-after-normal53-package-38b4-v1
   cancel-in-progress: false
 jobs:
   normal-package:
@@ -34,7 +34,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: TrillionniumFoundation/Hepta
-          ref: c5ba1b963bc6c0b993c4b0ed79591526fa154d94
+          ref: eef512b1173168e3dac589ffc03b816ce419d3df
           path: product
           persist-credentials: false
           fetch-depth: 1
@@ -76,7 +76,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: hia-current53-normal-package-${{ github.run_id }}-${{ github.run_attempt }}
+          name: hia-after-normal53-package-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ env.HIA_PACKAGE_OBSERVATION_ROOT }}/
           include-hidden-files: true
           if-no-files-found: error

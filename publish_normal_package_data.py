@@ -8,14 +8,11 @@ from hashlib import sha1, sha256
 import ast, base64, json, os, re, stat, sys, time
 import urllib.request
 
-INPUTS_PIN = {'bytes': 1439, 'sha256': '8a4daf4d9e849758123776349b665297eb8eb04d8b78d858006bf20e16e83c62', 'git_blob': 'be4b65928b2d8cc0f3626ce07ebedd6df2e032f4'}
+INPUTS_PIN = {'bytes': 1437, 'sha256': '38940a6ef9b8d6c206d739bf5fa9e93c8a90ecf60e4fed426f69ac992cf2edb1', 'git_blob': '34df2f069930c9974986ffd80e73570726ecd41d'}
 REPOSITORY = "TrillionniumFoundation/Hepta"
-BRANCH = "audit/hia-current53-normal-package-38b4-v1"
-SOURCE = {"head": "c5ba1b963bc6c0b993c4b0ed79591526fa154d94",
-          "tree": "c15c2f8884d44074892c747485dc8fc753fa0937",
-          "files": 11342, "bytes": 709247002}
-OBSERVER = {"bytes": 8488, "git_blob": "20d97cf91f26339b2f1568b1143ade2b08e4fd1c",
-            "sha256": "008e95898125720d50ca66e58f773a819d832c90fb305afbffdcfb4eb2705246"}
+BRANCH = 'audit/hia-after-normal53-package-38b4-v1'
+SOURCE = {'head': 'eef512b1173168e3dac589ffc03b816ce419d3df', 'tree': '0591696d1114d0eb275c7137e6e144d52d2f44fc', 'files': 11342, 'bytes': 709247002}
+OBSERVER = {'bytes': 8488, 'sha256': 'c68fc3c5ceb1397ccea6d385c9cc3a1fca35691e327ebda373e87ba978363bb2', 'git_blob': '9d7cb2452492c80b0fa4212c1244fecbcd2a1932'}
 PREFLIGHT = {"bytes": 2927, "git_blob": "575ec53a910b23a9e724831d12a449039ff96d4d",
              "sha256": "7777ec2ef4c7e68409a0ee61b8934ec00c1305f30e9a950b28876297348f93dd"}
 RETAINED_HEAD = "d869ec9e0b24d858e50cf1d133604bcb1210e50b"

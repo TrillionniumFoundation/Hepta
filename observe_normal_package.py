@@ -5,8 +5,8 @@ import hashlib, json, os, signal, stat, subprocess, sys, time, traceback
 ROOT = Path(os.environ['HIA_PACKAGE_OBSERVATION_ROOT']).absolute()
 SOURCE = Path(os.environ['HIA_PACKAGE_SOURCE']).absolute()
 REPO = SOURCE
-HEAD = 'c5ba1b963bc6c0b993c4b0ed79591526fa154d94'
-TREE = 'c15c2f8884d44074892c747485dc8fc753fa0937'
+HEAD = 'eef512b1173168e3dac589ffc03b816ce419d3df'
+TREE = '0591696d1114d0eb275c7137e6e144d52d2f44fc'
 OUT = ROOT / 'normal-author-001'
 GENERATED = {
  'tools/hia_build_profile_current_package.py',
