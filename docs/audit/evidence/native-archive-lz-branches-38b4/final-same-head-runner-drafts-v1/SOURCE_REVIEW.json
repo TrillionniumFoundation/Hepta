@@ -1,0 +1,191 @@
+{
+  "schema": "hepta.audit.final-normal-runner-static.v1",
+  "status": "PASS_STATIC_UNBOUND",
+  "source_imported": false,
+  "native_executed": false,
+  "workflow_or_ref_created": false,
+  "before": {
+    "observe_native_prepare.py": {
+      "bytes": 52011,
+      "sha256": "b52fb5cc05e6edca293b259066087ee5a6415e85f78a62eb6c65bf22326d952b",
+      "git_blob": "b6d1ae494c650152c6b71c8c923db63bb1b860d0"
+    },
+    ".github/workflows/hia-fresh-preseed-normal.yml": {
+      "bytes": 3010,
+      "sha256": "603c02a29409fdefe8fa15fb98131ca8240106a6b1d6ab4e99c0dd323543dbed",
+      "git_blob": "87cb61593a72cf68a8bf74a7917614b348b4ef8f"
+    },
+    "observe_native_construct_export.py": {
+      "bytes": 53993,
+      "sha256": "745235b44a13122c0a6f169b578c96666695df648a6ec07c094f115b90ab7e70",
+      "git_blob": "9093b3e7390e32f0729b89a249e2f2c643915516"
+    },
+    ".github/workflows/hia-construct-export-authority-entry.yml": {
+      "bytes": 3375,
+      "sha256": "75a6ae4771a3e04ff2c8afede1e00e04b91498bae152d7223f6345d642f45e6a",
+      "git_blob": "1a615cd7739e3ec177b6798f046513cccf7dc7ff"
+    }
+  },
+  "after": {
+    "observe_native_prepare.py": {
+      "bytes": 51985,
+      "sha256": "652bb5514c286408fa72ec77b82b940c66837406cb1808650844a4423caf4c5e",
+      "git_blob": "06b8e30dcdf6de646dbb4982a15d4669679b66af"
+    },
+    ".github/workflows/hia-fresh-preseed-normal.yml": {
+      "bytes": 2985,
+      "sha256": "159d7b0ebfcd625a093c9cb8a4c85b3a996bf9603ee02976a684523d08df5d55",
+      "git_blob": "6584d80d11a8174593412f8582cd7151b2a9f466"
+    }
+  },
+  "observer_replacements": [
+    {
+      "label": "final source HEAD and full-map extents",
+      "before": "HEAD = '5b9134b9c512d7c273149db8d0ecb88d017ce196'",
+      "after": "# Bind these literals only to the final source and its actual source52 original.\nHEAD = None\nSOURCE_COUNT = None\nSOURCE_BYTES = None",
+      "occurrences": 1
+    },
+    {
+      "label": "final source tree",
+      "before": "TREE = 'a9bf82a65c945918194e53c88372e963c432f960'",
+      "after": "TREE = None",
+      "occurrences": 1
+    },
+    {
+      "label": "dedicated future runner branch",
+      "before": "RUNNER_BRANCH = 'audit/hia-authority-entry-fresh-preseed-normal-actions-38b4-v1'",
+      "after": "RUNNER_BRANCH = 'audit/hia-final-common-fresh-preseed-normal-actions-38b4-v1'",
+      "occurrences": 1
+    },
+    {
+      "label": "SOURCE_CONTROL_HEAD",
+      "before": "SOURCE_CONTROL_HEAD = '6a481ae730e2a0f674c24c2844640ffa719e82ea'",
+      "after": "SOURCE_CONTROL_HEAD = None",
+      "occurrences": 1
+    },
+    {
+      "label": "SOURCE_CONTROL_TREE",
+      "before": "SOURCE_CONTROL_TREE = '7b948d1a06667a51a9fce42be331e0fe000fc81e'",
+      "after": "SOURCE_CONTROL_TREE = None",
+      "occurrences": 1
+    },
+    {
+      "label": "SOURCE_CONTROL_RUN",
+      "before": "SOURCE_CONTROL_RUN = 49522808508",
+      "after": "SOURCE_CONTROL_RUN = None",
+      "occurrences": 1
+    },
+    {
+      "label": "SOURCE_CONTROL_JOB",
+      "before": "SOURCE_CONTROL_JOB = 152466485990",
+      "after": "SOURCE_CONTROL_JOB = None",
+      "occurrences": 1
+    },
+    {
+      "label": "final source52 artifact, original seven-root transport unchanged",
+      "before": "BOUND_INPUTS = {'root_transport': {'commit': 'a9796f70e97bf96363186886ad62233e89bb18bf', 'path': 'docs/audit/evidence/current1913-short-arguments-preseed-inputs-38b4/v1/preseed-inputs-v1/original-seven-roots-transport.zip', 'bytes': 325975, 'sha256': '4404c61a68198f65cfa3dbb43ac2fe9803a6ae912f8da635275b473e7ca4f37f', 'git_blob': '6ccdbcba26b6527c4e5d707437167e86371ee3dd'}, 'source_control': {'commit': '4dda661203faecffb27911e9336d824ef5e682d3', 'path': 'docs/audit/evidence/current1913-authority-entry-source52-originals-38b4/v1/source52-original-49522808508.zip', 'bytes': 2062956, 'sha256': 'f5b2d8c7003bee5f8af4fa793ea88a598ec769689cdd779434d3941fc6591e84', 'git_blob': 'e2a2cfce5e4643df8cb320e1f0e725cad16ec941'}}",
+      "after": "BOUND_INPUTS = {'root_transport': {'commit': 'a9796f70e97bf96363186886ad62233e89bb18bf', 'path': 'docs/audit/evidence/current1913-short-arguments-preseed-inputs-38b4/v1/preseed-inputs-v1/original-seven-roots-transport.zip', 'bytes': 325975, 'sha256': '4404c61a68198f65cfa3dbb43ac2fe9803a6ae912f8da635275b473e7ca4f37f', 'git_blob': '6ccdbcba26b6527c4e5d707437167e86371ee3dd'}, 'source_control': None}",
+      "occurrences": 1
+    },
+    {
+      "label": "exact current source denominator statement 1",
+      "before": "    assert len(rows) == 11247\n",
+      "after": "    assert len(rows) == SOURCE_COUNT\n",
+      "occurrences": 1
+    },
+    {
+      "label": "exact current source denominator statement 2",
+      "before": "        assert not errors and not unknown and record['source_bytes'] == 704642940\n",
+      "after": "        assert not errors and not unknown and record['source_bytes'] == SOURCE_BYTES\n",
+      "occurrences": 1
+    },
+    {
+      "label": "exact current source denominator statement 3",
+      "before": "            and result['source_count'] == 11247 and result['source_bytes'] == 704642940\n",
+      "after": "            and result['source_count'] == SOURCE_COUNT and result['source_bytes'] == SOURCE_BYTES\n",
+      "occurrences": 1
+    },
+    {
+      "label": "exact current source denominator statement 4",
+      "before": "        require(len(rows) == 11247 and sum(row['bytes'] for row in rows.values()) == 704642940,\n",
+      "after": "        require(len(rows) == SOURCE_COUNT and sum(row['bytes'] for row in rows.values()) == SOURCE_BYTES,\n",
+      "occurrences": 1
+    },
+    {
+      "label": "explicit unbound refusal before any output or product operation",
+      "before": "if OUT.exists() or TMP.exists():",
+      "after": "if any(value is None for value in (HEAD, TREE, SOURCE_COUNT, SOURCE_BYTES,\n        SOURCE_CONTROL_HEAD, SOURCE_CONTROL_TREE, SOURCE_CONTROL_RUN, SOURCE_CONTROL_JOB,\n        BOUND_INPUTS['source_control'])):\n    raise ValueError('final source and its actual source52 originals are unbound; no native stage may run')\nif OUT.exists() or TMP.exists():",
+      "occurrences": 1
+    }
+  ],
+  "workflow_replacements": [
+    {
+      "label": "display name",
+      "before": "name: Fresh authority-and-entry preseed and normal preparation",
+      "after": "name: Fresh final-source preseed and normal preparation",
+      "occurrences": 1
+    },
+    {
+      "label": "only future runner branch",
+      "before": "      - audit/hia-authority-entry-fresh-preseed-normal-actions-38b4-v1",
+      "after": "      - audit/hia-final-common-fresh-preseed-normal-actions-38b4-v1",
+      "occurrences": 1
+    },
+    {
+      "label": "independent concurrency group",
+      "before": "  group: hia-authority-entry-fresh-preseed-normal-actions-38b4-v1",
+      "after": "  group: hia-final-common-fresh-preseed-normal-actions-38b4-v1",
+      "occurrences": 1
+    },
+    {
+      "label": "unbound product checkout",
+      "before": "          ref: 5b9134b9c512d7c273149db8d0ecb88d017ce196",
+      "after": "          ref: UNBOUND_FINAL_PRODUCT_COMMIT",
+      "occurrences": 1
+    }
+  ],
+  "complete_observer_inverse_equal": true,
+  "complete_workflow_inverse_equal": true,
+  "functions_total": 20,
+  "functions_full_bytes_equal": 18,
+  "changed_functions": [
+    "capture",
+    "read_source_control"
+  ],
+  "changed_function_scope": "Only four exact denominator statements (three count and three byte-total occurrences), replaced by frozen target declaration slots.",
+  "owner_block": {
+    "bytes": 1347,
+    "sha256": "70e628ef528db97d34ef7b41c9d2a94870e9ac14a1b4fc31f129e6481e01a259",
+    "git_blob": "6061d10797997cf847d533a15c8b0ace67f4cc4d"
+  },
+  "owner_blocks_count": 2,
+  "complete_except_finally_tail": {
+    "bytes": 5398,
+    "sha256": "a1c77062cc597a1d38a166474e58263ebf8c55bb2cbf838b569c1cb6848416c9",
+    "git_blob": "788a45dbc35d0a343f9030525a7e04a3783ca814"
+  },
+  "source52_tests": 52,
+  "source52_test_seconds": 180,
+  "source52_cleanup_seconds": [
+    3,
+    3
+  ],
+  "native_preseed_calls": 61,
+  "seed_sources": 16,
+  "seed_products": 6,
+  "normal_calls": 11,
+  "native_preseed_each_seconds": 30,
+  "host_modules_seconds": 120,
+  "native_contract_seconds": 30,
+  "two_outer_owner_seconds": [
+    600,
+    600
+  ],
+  "term_seconds": 3,
+  "kill_seconds": 3,
+  "diff": {
+    "bytes": 12576,
+    "sha256": "a681b7e4c7e66285d4cfca01c67e2e718005b5b527ccf91042c9c0b4515f5755",
+    "git_blob": "a4a8701d11b478832be0a784c90b5c98308ab7ba"
+  }
+}

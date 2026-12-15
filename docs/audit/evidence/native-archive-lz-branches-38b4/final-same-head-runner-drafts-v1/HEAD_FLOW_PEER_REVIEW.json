@@ -1,0 +1,64 @@
+{
+  "schema": "hepta.runtime-peer.current-cold-owner-head-dataflow.v1",
+  "status": "NO_CURRENT_GIT_HEAD_EMBEDDING_IN_REVIEWED_OWNER_POLICY_OR_NATIVE_BYTES",
+  "source": "307db4c5cc79d931f86914a502f2dde0895095b8",
+  "sources": [
+    {
+      "path": "tools/hia_cold_owner_source_root.py",
+      "git_blob": "b3f52ec19202061460e2ef70c237662eea901989",
+      "bytes": 14452,
+      "sha256": "191bdc0c5608fb0976d8c64c9e7f5cc82d2263936ae79a660e93b9ae10520286"
+    },
+    {
+      "path": "tools/hia_native_cold_preseed.py",
+      "git_blob": "90079799b03378fd17cbe6b9264490a6a816c438",
+      "bytes": 17142,
+      "sha256": "60b2c24d6a7592f38cfde3d2c4dd08acfaecd9255401344706ab3c1118e83bdb"
+    },
+    {
+      "path": "tools/generate_hia_cold_replay_owner.py",
+      "git_blob": "66381098f066c542fa45d2f014547269ca998a63",
+      "bytes": 28345,
+      "sha256": "cc5a678d05c20cbf4e835ca3209dc4774f8bbccfd2bce2157a822ddec89428b1"
+    }
+  ],
+  "scope": {
+    "source_only": true,
+    "source_files_read_in_full": true,
+    "project_modules_imported": false,
+    "tests_executed": false,
+    "native_executed": false,
+    "normal_11_other_writers_reviewed_here": false
+  },
+  "findings": [
+    {
+      "id": "HEAD_IS_ADMISSION_INPUT",
+      "detail": "load_current_owner_helper reads the actual HEAD and selects the committed helper via ls-tree/cat-file. It requires exact Git blob bytes plus source mode/owner/single-link/no-symlink/descriptor stamp and HEAD stability. Therefore HEAD is not unused: it authorizes which actual helper code may execute. These checks remain necessary."
+    },
+    {
+      "id": "HEAD_NOT_PASSED_TO_DERIVER",
+      "detail": "The helper exec namespace contains only __name__ and __file__. load_current_owner_helper returns derive_current_owner plus separate helper metadata. Builder.construct calls owner_deriver(self) before copying owner_helper['source_head'] into the returned owner_derivation report. The current HEAD string is not passed to the policy, flat compiler, packer frame, or reference_image."
+    },
+    {
+      "id": "OWNER_REFERENCE_DATAFLOW",
+      "detail": "derive_current_owner reads fixed preseed/helper/owner-author/syscall-adapter and the historical owner. The reference generated policy is render_assembly(document(policy_source(), OWNER_ROLE)); the complete result must equal actual cold_replay_owner.hepta. In the complete 28345-byte author, policy_source performs substitutions of four fixed integer constants and adds the fixed constants function. It reads no Git HEAD or current commit text. Template/packer-source functions are not called by this derivation."
+    },
+    {
+      "id": "NATIVE_DATAFLOW",
+      "detail": "The actual owner product is built through the original eight labels: owner core/project/flat-v1; packer core/project/flat-v1/v1-filter; current-process-owner. Inputs are complete HIA bytes, the fixed compact [core,'f0',1] wire, generated flat bytes, and HIACOP01 plus the policy length/policy. No current Git HEAD text is added. The Python reference image is comparison-only; the selected product is native packer stdout."
+    },
+    {
+      "id": "REPORT_ONLY_STORAGE_OF_HEAD",
+      "detail": "Only after the product and derivation exist does Builder.construct add helper_git_blob and helper_source_head to current_root_derivations['hia-cold-process-owner'], then save report.json. Other report fields retain source/author/product paths, pins and invocation receipts. This metadata is outside the tracked owner HIA/native policy bytes."
+    },
+    {
+      "id": "SCOPE_AND_FRESHNESS",
+      "detail": "The above excludes self-reference through the current commit string within this exact owner chain, conditional on the fixed complete helper/author/HIA/roots. It is not a proof that every normal11 output is independent of HEAD. The downstream exporter still requires helper_source_head equal the actual source HEAD. Equal reproduced binary bytes therefore do not authorize relabeling an old preseed report or skipping a required fresh same-source derivation."
+    }
+  ],
+  "qualification": {
+    "native_owner_reexecuted": false,
+    "new_61_or_11_run": false,
+    "whole_cold_qualified": false
+  }
+}

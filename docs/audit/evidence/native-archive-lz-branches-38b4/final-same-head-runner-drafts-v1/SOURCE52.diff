@@ -1,0 +1,87 @@
+--- a/observe_current1913.py
++++ b/observe_current1913.py
+@@ -23,10 +23,10 @@
+ import traceback
+ 
+ INPUT = {
+-    "head": "5b9134b9c512d7c273149db8d0ecb88d017ce196",
+-    "tree": "a9bf82a65c945918194e53c88372e963c432f960",
+-    "source_count": 11247,
+-    "source_bytes": 704642940,
++    "head": None,
++    "tree": None,
++    "source_count": None,
++    "source_bytes": None,
+     "expected_tests": 52,
+     "inner_seconds": 180,
+     "cleanup_seconds": 3,
+@@ -43,7 +43,10 @@
+     ],
+     "native_authority_sha256": "08f2fa3ea89c9e0cc62570c21c9a216d2a170a4f6493a380a1d26a55d7c16e2c"
+ }
+-RUNNER_BRANCH = "audit/hia-authority-entry-source-actions-38b4-v1"
++# Complete actual contract bytes and its exact changed native inputs are bound at freeze.
++PENDING_NATIVE_CONTRACT_PIN = None
++EXPECTED_CHANGED_NATIVE_INPUTS = None
++RUNNER_BRANCH = "audit/hia-final-common-source-actions-38b4-v1"
+ RUNNER_FILES = (".github/workflows/hia-current1913-source.yml", "observe_current1913.py")
+ TEST_OWNER_PIN = {"bytes":2144,"sha256":"676e0ff104eb97552f33198c9104b476e90ff521576f469bf13093f1fa57881e"}
+ EXPECTED_CLASSES = ["ColdSmallRecordAuthorTests"]
+@@ -64,6 +67,9 @@
+ AUDIT = args.audit_root.absolute()
+ EVIDENCE = args.evidence.absolute()
+ TMP = EVIDENCE.parent / "tmp"
++if any(value is None for value in (INPUT["head"], INPUT["tree"], INPUT["source_count"],
++        INPUT["source_bytes"], PENDING_NATIVE_CONTRACT_PIN, EXPECTED_CHANGED_NATIVE_INPUTS)):
++    raise ValueError("final source52 input identity and exact pending contract relation are unbound")
+ if EVIDENCE.exists() or TMP.exists():
+     raise ValueError("the unique evidence and temporary directories must not exist")
+ EVIDENCE.mkdir(mode=0o700, parents=True)
+@@ -292,8 +298,7 @@
+     # The current native contract producer has not executed for these new inputs.
+     contract_path = "docs/HIA_SELFHOST_CORE_SUPPORT.json"
+     contract_raw = ordinary(SOURCE / contract_path)[0]
+-    require(pin(contract_raw) == {"bytes": 376045, "sha256":
+-            "879af6888e246eb424be61e7c0be4947f5c348e1d3e0c731286ced74f81c7222"},
++    require(pin(contract_raw) == PENDING_NATIVE_CONTRACT_PIN,
+             "the retained pending native contract was replaced")
+     contract = json.loads(contract_raw)
+     native_files = contract["source_identity"]["files"]
+@@ -303,9 +308,7 @@
+     captured = json.loads(gzip.decompress((EVIDENCE / "SOURCE_BEFORE.json.gz").read_bytes()))
+     changed_inputs = sorted(name for name, digest in native_files.items()
+                             if captured[name]["sha256"] != digest)
+-    require(changed_inputs == ["docs/HIA_NATIVE_SOURCE_AUTHORITY.json",
+-                               "examples/hia_bootstrap/cold_qualification_driver.hepta",
+-                               "examples/hia_bootstrap/release_build_entry.hepta"],
++    require(changed_inputs == EXPECTED_CHANGED_NATIVE_INPUTS,
+             "unexpected unproduced native contract input")
+     report["pending_native_contract"] = {
+         "old_contract": pin(contract_raw), "source_inputs": 1912,
+--- a/.github/workflows/hia-current1913-source.yml
++++ b/.github/workflows/hia-current1913-source.yml
+@@ -1,12 +1,12 @@
+-name: Current1913 fixed authority and release-entry source controls
++name: Final common source original fifty-two controls
+ on:
+   push:
+     branches:
+-      - audit/hia-authority-entry-source-actions-38b4-v1
++      - audit/hia-final-common-source-actions-38b4-v1
+ permissions:
+   contents: read
+ concurrency:
+-  group: hia-authority-entry-source-actions-38b4-v1
++  group: hia-final-common-source-actions-38b4-v1
+   cancel-in-progress: false
+ jobs:
+   complete-source-controls:
+@@ -28,7 +28,7 @@
+         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+         with:
+           repository: TrillionniumFoundation/Hepta
+-          ref: 5b9134b9c512d7c273149db8d0ecb88d017ce196
++          ref: UNBOUND_FINAL_PRODUCT_COMMIT
+           path: product
+           persist-credentials: false
+           fetch-depth: 1
