@@ -1,12 +1,12 @@
-name: Exact 1242 native construct and export
+name: Exact c75b native construct and export
 on:
   push:
     branches:
-      - audit/hia-1242-construct-export-actions-38b4-v2
+      - audit/hia-c75b-construct-export-actions-38b4-v1
 permissions:
   contents: read
 concurrency:
-  group: hia-1242-construct-export-actions-38b4-v2
+  group: hia-c75b-construct-export-actions-38b4-v1
   cancel-in-progress: false
 jobs:
   native-construction-and-export:
@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: TrillionniumFoundation/Hepta
-          ref: 1242cc64b2d2d9eb09380e267b39c314dc0f2738
+          ref: c75b466ed6ae1b80e7936fc54676198323be67ea
           path: product
           persist-credentials: false
           fetch-depth: 1
@@ -43,10 +43,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -m 700 "$RUNNER_TEMP/hia-1242-construct-dependency-tmp"
-          export TMPDIR="$RUNNER_TEMP/hia-1242-construct-dependency-tmp"
-          python -m venv "$RUNNER_TEMP/hia-1242-construct-venv"
-          "$RUNNER_TEMP/hia-1242-construct-venv/bin/python" -m pip install --no-cache-dir \
+          mkdir -m 700 "$RUNNER_TEMP/hia-c75b-construct-dependency-tmp"
+          export TMPDIR="$RUNNER_TEMP/hia-c75b-construct-dependency-tmp"
+          python -m venv "$RUNNER_TEMP/hia-c75b-construct-venv"
+          "$RUNNER_TEMP/hia-c75b-construct-venv/bin/python" -m pip install --no-cache-dir \
             jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0
           if [ ! -x /usr/bin/strace ]; then
             sudo -n apt-get update
@@ -58,18 +58,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -m 700 "$RUNNER_TEMP/hia-1242-construct-export-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          "$RUNNER_TEMP/hia-1242-construct-venv/bin/python" -I -B \
+          mkdir -m 700 "$RUNNER_TEMP/hia-c75b-construct-export-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          "$RUNNER_TEMP/hia-c75b-construct-venv/bin/python" -I -B \
             "$GITHUB_WORKSPACE/audit/observe_native_construct_export.py" \
             --audit-root "$GITHUB_WORKSPACE/audit" \
             --source "$GITHUB_WORKSPACE/product" \
-            --evidence "$RUNNER_TEMP/hia-1242-construct-export-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/evidence"
+            --evidence "$RUNNER_TEMP/hia-c75b-construct-export-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/evidence"
       - name: Retain all original reports, inputs, native products, exported source and process traces
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: hia-1242-construct-export-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/hia-1242-construct-export-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
+          name: hia-c75b-construct-export-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-c75b-construct-export-${{ github.run_id }}-${{ github.run_attempt }}/evidence/
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 30
