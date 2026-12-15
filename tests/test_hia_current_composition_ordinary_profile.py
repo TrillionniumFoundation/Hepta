@@ -806,5 +806,82 @@ class CurrentCompositionOrdinaryBindingSourceTests(unittest.TestCase):
             selected.freeze_exports()
 
 
+    def test_one_engine_runtime_values_remain_permitted_through_complete_view_aliases(self):
+        binding, views = self.modules()
+        owner = object.__new__(binding.Session)
+        owner.closed = False
+        selected = object.__new__(views._Views)
+        selected.owner, selected.selection = owner, {"control": "synthetic-real-view-aliases"}
+        selected.selection_bytes = binding.canonical(selected.selection)
+        selected.histories, selected.namespaces, selected.guards = [], {}, []
+        selected.export_guards = ()
+        for name in views.EXPORTED_VIEWS:
+            exported = selected.retain(name, {"settings": {"current": 1}})
+            setattr(selected, name, exported)
+        engine = selected.engine_view
+        engine.LIMIT, engine.PER_CALL = 1830, 120
+        for field in views.RUNTIME_ENGINE_FIELDS:
+            setattr(engine, field, None)
+        # These are the real private factory's exported object references.
+        selected.constructor_view.engine = engine
+        selected.replay_view.constructor = selected.constructor_view
+        selected.replay_view.current = selected.current_view
+        selected.replay_view.generation = selected.generation_view
+        selected.replay_view.components = selected.component_view
+        selected.physical_view.replay = selected.replay_view
+        selected.source_view.generation = selected.generation_view
+        selected.source_view.constructor = selected.current_view
+        selected.source_view.physical_evidence = selected.physical_view
+        # Identically named fields on any other namespace have no exception.
+        unrelated = SimpleNamespace(**{field: None for field in views.RUNTIME_ENGINE_FIELDS})
+        selected.constructor_view.other_namespace = unrelated
+        selected.guards = [(value, dict(value)) for value in selected.namespaces.values()]
+        selected.freeze_exports()
+        selected.verify()
+        before = vars(engine).copy()
+        try:
+            for field in views.RUNTIME_ENGINE_FIELDS:
+                setattr(engine, field, object())
+            selected.verify()
+            for field in views.RUNTIME_ENGINE_FIELDS:
+                with self.subTest(other_namespace=field):
+                    try:
+                        setattr(unrelated, field, object())
+                        with self.assertRaisesRegex(binding.BindingRefused, "bindings/code/data"):
+                            selected.verify()
+                    finally:
+                        setattr(unrelated, field, None)
+                    selected.verify()
+            for field in views.RUNTIME_ENGINE_FIELDS:
+                ordered = vars(engine).copy()
+                with self.subTest(missing_engine_field=field):
+                    try:
+                        delattr(engine, field)
+                        with self.assertRaisesRegex(binding.BindingRefused, "runtime field domain"):
+                            selected.verify()
+                    finally:
+                        vars(engine).clear()
+                        vars(engine).update(ordered)
+                    selected.verify()
+            try:
+                selected.constructor_view.engine = SimpleNamespace(**vars(engine))
+                with self.assertRaisesRegex(binding.BindingRefused, "bindings/code/data"):
+                    selected.verify()
+            finally:
+                selected.constructor_view.engine = engine
+            selected.verify()
+            try:
+                engine.PER_CALL = 121
+                with self.assertRaisesRegex(binding.BindingRefused, "bindings/code/data"):
+                    selected.verify()
+            finally:
+                engine.PER_CALL = 120
+            selected.verify()
+        finally:
+            vars(engine).clear()
+            vars(engine).update(before)
+        selected.verify()
+
+
 if __name__ == "__main__":
     unittest.main()

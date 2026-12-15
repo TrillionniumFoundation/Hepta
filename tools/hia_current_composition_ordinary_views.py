@@ -150,6 +150,47 @@ def _constructor_slice(raw):
     return "".join(text.splitlines(keepends=True)[first[0].lineno - 1:last[0].end_lineno])
 
 
+def _export_state(value, engine, seen=None):
+    """Full live view state; only the one engine's eight runtime values vary."""
+    if seen is None:
+        seen = set()
+    kind = type(value)
+    if kind in (type(None), bool, int, str, bytes):
+        return kind, value
+    identity = id(value)
+    if identity in seen:
+        return "cycle", value
+    seen.add(identity)
+    if value is engine:
+        require(kind is SimpleNamespace and RUNTIME_ENGINE_FIELDS <= vars(value).keys(),
+                "complete private engine runtime field domain changed")
+        fields = vars(value)
+        return ("selected-engine", value, tuple(fields),
+                _export_state({key: item for key, item in fields.items()
+                               if key not in RUNTIME_ENGINE_FIELDS}, engine, seen))
+    if kind in (tuple, list):
+        return kind, tuple(_export_state(item, engine, seen) for item in value)
+    if kind is dict:
+        return kind, tuple((_export_state(key, engine, seen), _export_state(item, engine, seen))
+                           for key, item in value.items())
+    if kind is FunctionType:
+        return (kind, value, value.__code__, value.__globals__,
+                _export_state(value.__defaults__, engine, seen),
+                _export_state(value.__kwdefaults__, engine, seen),
+                None if value.__closure__ is None else tuple(
+                    _export_state(cell.cell_contents, engine, seen) for cell in value.__closure__))
+    if kind is SimpleNamespace:
+        return kind, value, _export_state(vars(value), engine, seen)
+    if kind is type:
+        return kind, value, value.__mro__, _export_state(dict(vars(value)), engine, seen)
+    if kind in (staticmethod, classmethod):
+        return kind, value, _export_state(value.__func__, engine, seen)
+    if kind is property:
+        return kind, value, tuple(_export_state(item, engine, seen)
+                                 for item in (value.fget, value.fset, value.fdel))
+    return "identity", value
+
+
 class _Views:
     def __init__(self, owner):
         require(type(owner) is admission.Session and owner.phase == "admitted" and not owner.closed,
@@ -189,9 +230,8 @@ class _Views:
         for name, exported, before in self.export_guards:
             require(getattr(self, name) is exported and type(exported) is SimpleNamespace,
                     "private exported view identity changed: " + name)
-            selected = {key: value for key, value in vars(exported).items()
-                        if name != "engine_view" or key not in RUNTIME_ENGINE_FIELDS}
-            require(admission._value_state(selected) == before,
+        for name, exported, before in self.export_guards:
+            require(_export_state(exported, self.engine_view) == before,
                     "private exported view bindings/code/data changed: " + name)
 
     def freeze_exports(self):
@@ -200,9 +240,7 @@ class _Views:
         for name in EXPORTED_VIEWS:
             exported = getattr(self, name)
             require(type(exported) is SimpleNamespace, "complete private exported view required")
-            selected = {key: value for key, value in vars(exported).items()
-                        if name != "engine_view" or key not in RUNTIME_ENGINE_FIELDS}
-            rows.append((name, exported, admission._value_state(selected)))
+            rows.append((name, exported, _export_state(exported, self.engine_view)))
         self.export_guards = tuple(rows)
 
     def retain(self, name, namespace):
