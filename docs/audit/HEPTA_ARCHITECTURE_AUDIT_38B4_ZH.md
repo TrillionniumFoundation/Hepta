@@ -1,0 +1,185 @@
+# Hepta / HIA 架构审计：独立语言、原生生成、自举与实际验收
+
+## 一、目前可以作出的工程结论
+
+**Hepta 已有独立的 Core 表示、语义检查和多条直接机器码生成路径，也有真实原生组件、有限自举、MCP 集成与形式化证据；当前还不能称为“全 Core 自举、完整原生产品交付、所有设备可用或全语言编译正确性已经证明”。** 这些是不同的工程命题，必须由各自的实际调用链和原件支持。
+
+本轮最终冻结来源是 **cf0d361c**，完整树为 11,344 个文件、722,047,908 字节。正常 package 作者、原检查入口和 8 项控制分别实际耗时约 30.285、18.003、25.733 秒，外层约 94.460 秒，三份输出均来自正常作者并完成原字节核对。这证明本次源码关系与数据生成能够成立；该来源自己的 **source52 已按双人独立复核后的固定 runner 激活**，原 run 为 49617478916、attempt 1；本稿绑定时仍等待实际结果，61 次预种、11 项正常准备尚未执行。准备完成或任务已启动都不计为通过，历史来源上的成功也不迁移到新来源。[1] [20]
+
+完整目录中的 5,054 个 Python 文件、1,803 个 Hepta 文件和 345 个汇编文件只是文件数量，不能解释为语言覆盖率。文件、测试、证明输出数量都不能直接换算成“完成百分比”。本次审计包括精确来源核对、针对性源码审查、正常作者、有限执行及原件复核；它不等于对整个仓库每一行作了形式化证明。
+
+最新独立审查已固定最终源码与 runner，但当前待绑定的原生输入准确为四项：macro policy 文档、discovery 的 Hepta 产物、cold archive 的 Hepta 产物、core_cli capabilities。它们需要按真实正常生成字节接入，而不是按同名文件或旧报告补齐。来源关系证明回答“这些输入从哪里来”，实际消费门回答“这些输入能否在原合同内工作”，两者都不可省。
+
+### 本轮已经落地的修改
+
+- 已将五个公开 build provider 的真实能力、目标和选项接到发现资料；重写重复的发现数据生成，使产物保持在原 8,192 操作上限内，并保留旧版本完整输出比较。相关源码与数据均在 cf0 组合中。
+- 已实现当前组合的构建资料选择与正常作者，保留当前物理输入和历史比较缓冲区的区别；正常生成、原 `--check` 与 8 项控制实际通过，公开完整三份产物和独立核读。[1]
+- 已合入有完整旧／新输出比较的 LZ 归档局部变换；原生组件配对通过，完整冷链的预算仍需实测。[18]
+- 主分支已合并 PR1313 的有限具名 SSA 形式化桥接；Runtime 已合并 PR474 的只读 owner/lease 观察与 PR475 的目录配对说明。PR475 后续主分支 CI 继续按其自己的实际结果记录，尚未用这些合并替代线上安装。[8] [21] [22]
+
+cf0 是已公有的组合源码，尚未作为完整原生交付合并至 Hepta 主分支。审计文档和原件的发布分支与被测试的产品源码各自固定，避免写报告改变正在验证的源码。
+
+## 二、独立语言与直接机器码究竟意味着什么
+
+HIA 更精确的定位是**面向 Agent 的有类型抽象汇编与 Core 语言**：它保留 SSA、显式控制流、类型、effect、借用与资源语义，再降到具体 ISA。“智能化”来自 Agent 对上下文的使用、显式机器方案及验证反馈；机器码本身没有自动学习含义。
+
+独立语言可以用 Python、Rust 或其他宿主实现编译器。判断关键是：程序是否有自己的语法或 Core 数据形式、类型与操作语义、合法性规则，以及从这些规则到执行结果的明确映射。编译器用什么语言实现，属于另一个维度。
+
+Hepta 的直接生成路线确实可以把已接纳的 Core 写成目标指令与目标文件，不经 LLVM codegen 或外部汇编器。但“直接机器码”不自动代表编译器本体也是原生程序，更不代表所有输出都是可直接启动的应用。当前公开 API 明确区分五个 provider：[2]
+
+| Provider | 生成器与目标 | 已声明的范围 |
+| --- | --- | --- |
+| x86 `native` | 宿主 Python 直接生成 x86-64 ELF | object/shared；shared 在指定 Linux 环境仍使用外部链接器 |
+| `selfhost` | HIA 原生编译器，Linux x86-64 LP64 | 显式清单与摘要绑定的受限 v6–v9 自举域，object-only |
+| `aarch64-direct` | 宿主直接生成 Linux AArch64 对象 | 受限 v1–v8 Core 域，object-only |
+| macOS scalar | 宿主生成对应平台对象 | 非默认；v8 单函数、单基本块、最多 6 参数和 64 操作 |
+| Android scalar | 宿主生成 Android 目标对象 | 同类受限 scalar 域；不因此取得手机应用或本机执行资格 |
+
+Mac/Android 的小域还限制类型与操作集合，不能把“64 操作”理解为任意 64 条 Core 操作。API 中的目标、backend、profile 和清单必须匹配；不匹配时拒绝，不能偷偷换解释器或另一种 backend。仓库中用于研究或参考的其他路线，也不能扩大这五个公开 provider 的合同。
+
+目前更准确的定位是：**有独立语义锚点、若干直接后端和显式能力域的语言系统**。宿主作者、外部链接步骤、受限原生编译域仍须如实登记；“不经过 LLVM”本身既不证明正确性，也不证明性能优势。当前 whole-language selfhost 和 backend-refinement 声明仍为 false。[2]
+
+可以把候选搜索和盈利性选择交给 Agent，保留确定性的汇编／生成器。该生成器仍须正确完成语义降级、指令编码、寄存器约束、重定位和对象格式。把工具称作汇编器并不会消除这些实现义务，也不会消除需要信任或证明的代码。当前显式 machine plan 已支持受限布局、指令形式与寄存器位置选择，后端验证方案；它没有执行通用的自动盈利性搜索。[23]
+
+这条路线的优势是机器选择显式、产物可以精确复核，适合小而稳定的能力域；代价是目标编码、寄存器约束、重定位、ABI 和错误路径都要逐项维护。后端短小只会减少需要审查的实现量，不会自动减少语义义务。语言独立性、编译器原生化、生产可用性应分别验收。
+
+## 三、“全 Core 自举”还差哪种闭环
+
+自举不能只看仓库里有没有编译器的 Hepta 文件，也不能只看编译器是否复制出相同字节。需要明确哪份源代码、由哪个真实编译器处理、经过哪些阶段，最终哪份机器码在执行。
+
+有意义的闭环至少包含：正常作者生成真实源；已有原生编译器编译后继；后继继续编译自己；各代产物与语义观测按合同收敛；再做一个真实语义变化，确认变化进入新机器码且能形成新的稳定结果。原 B1/B2/B3 与变异代 M1/M2/M3 的关系，就是为排除“始终返回旧产物”这类假闭环。源摘要、编译输入、实际 image、完整输出、子进程终态与清理都要来自同一链。[3]
+
+字节固定点是很强的可复现性证据，但不是独立的正确性证明：一个始终产生同一错误程序的编译器也可能稳定。需要把固定点与真实变异、独立语义判断、失败输入及运行结果结合。对历史源码作完整可逆投影，也只是解释来源关系；不能把投影出的历史缓冲区说成当前磁盘源码，或当作当前安装者已经消费过它。
+
+现有有限闭环是重要积累，不能据此删除 stage0、宿主、内核、ABI 和加载器等信任边界。扩展到全 Core 时，还需逐项覆盖模块、内存、借用、控制流、外部调用和目标后端；不能靠提高函数数、基本块数或操作数上限，把没有实现的语义变成“支持”。
+
+当前最终来源的后续原门仍待执行。旧 da664 的 `full-cold` 子阶段观测耗时约 **196.766 秒**、入口返回 1；更内层的原生 owner 触发 **180 秒内部期限**、返回 124。这里是不同层级的返回值，后续五个阶段均未执行。[4] 另一个独立安装重建链停在 **rc65**。这些实际失败不能被新源码单测或局部优化覆盖。额外安装入口夹具曾在新执行前被平台自动安全审查拒绝，给出的原因为“possible cybersecurity risk”。没有换机器、ref 或 workflow 重试该夹具；原正常构建链和只读审计继续进行，安装门仍开放。[17]
+
+## 四、MCP 与 contextual AI 优化应该如何协作
+
+MCP 已有的 11 个工具和有限 fresh-agent 任务，说明 Agent 可以通过真实接口发现、提交、检查或消费部分能力；它们不是“AI 已经优化整个语言”的证明。MCP 标准提供工具发现、描述、输入输出和调用协议，本身不证明工具正确、目标程序等价或优化有收益。[5]
+
+更适合这套架构的分工是：Agent 根据工作负载、目标平台与真实反馈提出候选、选择实验和分配预算；确定性工具独立检查候选、执行明确的装配选择；运行时负责实际采用、代际身份、租约和回滚。上下文应包括已冻结的 Core、目标 ISA/OS/ABI、输入分布、机器能力、原预算和依赖身份，不能只指聊天记录。
+
+候选必须说明改了什么、语义为何应保持、预计收益来自哪里。验证失败、预算耗尽或收益不足时，保留旧产物是有效结果。已知失败与 UNKNOWN 都进入账本，缺失成本不能补零。若开发作者内部仍有明确的局部压缩或共享变换，也应登记为工具实现，不能宣传成所有优化都由 Agent 独立完成。
+
+当前还有一个实际部署差异：live `h` 服务的 catalog 是 **613…**，绑定旧 Worker/backend；它不同于当前仓库默认扩展目录，也不代表已安装 PR474 的新 Worker 或当前 1913 原生组合。API、CI、源码和线上服务必须分别记账。这是部署对齐工作，不能用只读 describe 成功代替升级验收。[6]
+
+## 五、NDU 宏观优化：哪里有潜力，哪里不能作数学跳跃
+
+当前 macro guidance 是有限计划的全成本与不确定性评估。它明确没有完成递归效用评估，也没有学得宏观动态模型；建议不授予执行或采用权限，缺少要求的 native evaluator 时仍然阻塞。[7] [19]
+
+还必须区分 canonical native 与 agent-extended/reference：文档明确把旧 advise_macro、advise_ordinary sidecar 和 provider campaign 归为研究控制器，宿主实现不是已安装原生入口；discovery 中保留的 Python advise 命令属于调用方指导，并未注册成新的 MCP 工具。原生账本支持不能被解释为整个宏控制器已原生化，发现资料要按真实安装 profile 解读。
+
+这里有一个必须守住的比较原则。若两个决策器面对同一候选集合 \(P\)、同一目标函数 \(C\)，普通基线已经正确穷举并选择
+\[
+p^*=\operatorname*{arg\,min}_{p\in P} C(p),
+\]
+那么另一个正确排序器不可能选出该集合中严格更低的目标值。给排序器换一个名字，不产生数学上的额外收益。控制器自身的运行开销当然可以改进，但必须实际测量并进入总成本，不能混同于选到了更优的既有候选。
+
+真正值得研究的是改变信息与搜索过程：提出原池中没有的更好候选；更准确预测后续成本；用较少实验识别无望分支；安排多阶段预算；把可复用经验摊销到足够多任务。每一种都需要同 Agent、同任务、同原预算、强普通基线和完整失败账本。
+
+本轮保管的旧四臂、8 任务观察，按固定、贪心、强普通、NDU 的顺序，正确完成数为 **2/7/6/7**，结论仍是 HOLD。它没有建立 NDU 的经济优势；“某次 evaluator 成功”“建议被采用”与“总任务收益为正”也不是同一件事。当前源码合同对全成本、未知值和强普通比较的要求，应继续保留，不能为了产出胜率而缩减对照或忽略失败。[7]
+
+## 六、形式化与 Rust：两者能保证什么
+
+形式化最有价值的地方，是把结论写成有量词、有前提、有明确模型边界的命题。当前 PR1313 的原 4 个 workflow、6 个 job、268 个步骤成功，是实在的流水线证据；**268 个步骤不等于 268 个覆盖全语言的定理**。[8]
+
+实际已审模型限定于单函数、两个 u32 参数、单基本块，以及 1–128 个常量、加法回绕、减法回绕操作。两份真实导出输入连接到证明产物和模型，错误 return 的负例在指定等式与依赖结论上拒绝，避免只证明一个与真实产物无关的恒真命题。但 parser、Python checker/exporter 实现、全 ISA、完整内存、操作系统和加载链没有因此全部证明。原 f15 证明来源的资格，也不能自动变成最终 cf0 全树的资格。[8]
+
+模型内的证明在前提满足时可以覆盖该域允许的全部输入；两份实际导出检查的是模型与真实产物的连接，不能把它误说成只测两个数值，也不能反过来把模型外程序纳入已证范围。后续关键是逐步连接实际解析、检查、导出、代码生成、加载和执行，每增加一层都明确其假设及反例控制。
+
+CompCert 提供的参照是明确支持域内的编译语义保持；seL4 提供的参照是明确配置、假设和实现层之间的精化。它们的价值来自精确合同、可信基和完整证明链，不能只借项目名称就推导 Hepta 已有相同保证。[9] [14]
+
+Rust 能显著改善工程中的内存与并发安全边界，但编译通过、Clippy、单元测试和 release 成功，都不能自动证明业务状态机或编译语义正确。`unsafe`、FFI 与系统接口仍有必须满足的条件。[10] Verus 可以针对受支持 Rust 程序与显式规格验证功能性质；Kani 可以用 harness 和模型检查寻找反例或证明指定域内性质。二者也有语言、模型、资源和可信基边界，不会自动验证整个 Rust 编译器与操作系统。[15] [16]
+
+**目前不能用 verifier 承诺代码的无条件绝对安全，也没有证据证明 HIA 总体安全性超过 Rust。** 可以追求的增强保证应逐项列出，例如特定域内的功能正确性、无越界、无未声明副作用、有限终止性和最终机器码精化，再与明确的 Rust 基线比较。硬件、模型、加载器和外部调用的假设仍须满足。
+
+对于可以静态证明的义务，证明检查可放在构建阶段，不必每次执行都运行求解器；但输入范围、并发、资源和边界检查中无法静态消除的成本仍然存在。后续应按全 HIA 目标把实际职责交给 HIA 原生作者与运行时，同时让独立检查器和证明产物逐层缩小可信范围。Rust 及其验证工具可作工程参照和独立对照，不能用语言名称代替每项性质的比较。
+
+## 七、性能需要分层判断
+
+已有结果足以支持继续优化，但不足以支持“普遍快于 Rust/C++”。
+
+| 证据层 | 实际观察 | 可作出的结论 |
+| --- | --- | --- |
+| matched affine 微基准 | canonical 约慢 1.9–2.0 倍 | 包装、归一化和调用路径仍有成本 [11] |
+| 显式 leaf 微基准 | HIA 约 1.52 ns；Rust/C++ 也约 1.52 ns，配对区间包含 1 | 该小函数在该有限运行中统计相近，没有稳定领先证据 [11] |
+| 本轮 LZ 原生组件 | 47 次编译调用、10 项控制通过；两组 archive 单次约改善 4.39%、5.52% | 狭窄变换在同机配对中有收益，尚非全冷链结论 [18] |
+| 原完整冷链 | da664 首阶段内部 180 秒超时 | 全链预算问题仍需在真实链上闭合 [4] |
+
+leaf 比较保留了完整输入正确性和 ABI 约束，但计时没有包括 AI、搜索、证明、编译、传输和部署成本。[11] LZ 配对中还有一次相同 driver 变慢，提示单次运行存在环境变动，不能只摘 archive 的正值，也不能跨机器拼接 old/new 比率。[18]
+
+端到端收益应看：一次性搜索、验证、构建、传输、安装与维护成本，加上未来执行次数乘以每次运行成本。可用 \(T_{total}=T_{search}+T_{prove}+T_{build}+T_{deploy}+N T_{run}\) 表示同一工作负载的总成本。若每次执行实际节省 \(\Delta T_{run}>0\)，额外前期成本为 \(\Delta T_{upfront}\)，至少需要 \(N>\Delta T_{upfront}/\Delta T_{run}\) 才可能回本；这只是成本恒等关系，不是已取得的实验收益。
+
+内核快一点，在调用很少时可能回不了本；稍慢但省掉大量构建或传输，也可能更适合某个任务。应分别报告冷启动、稳态、总任务成本和尾部延迟，保留重复测量、失败及原预算。已有 source-only 压缩或组件成绩不能清除旧全链超时。
+
+## 八、LAN 与手机：连得到、能生成、能运行是三件事
+
+**共同支持子集中的一份 HIA 源程序，可以分别生成不同平台的产物；目前完整 HIA 产品还不能覆盖局域网内包括手机的所有设备。** 跨平台至少要同时匹配 ISA、操作系统、调用 ABI、对象格式、加载方式和实际能力。Android 官方 ABI 定义包含指令集、寄存器与栈约定、数据布局及二进制接口；“都是 ARM64”不足以互换 Linux、Android 和 Apple 平台产物。[12]
+
+目前 7 个 LAN 别名健康，可以支持后续任务规划；别名可能指向同一物理机器，Mac/main 也不能未经核实算作两台独立设备。健康检查只证明对应连接或工具可响应，不证明最新产品已安装、全部指令域支持或持久恢复正常。手机通过网络调用服务器工具，与手机本地加载和执行生成代码，也应明确区分。
+
+历史 Android 观察覆盖 **11 个程序、868 个有限调用场景**，包括特定加载字节、寄存器/ABI 和清理观察。这是有用的真机证据，但不是全语言、完整应用/JNI、长期后台运行、商店分发或所有 Android 设备的资格。当前 hosted scalar object 路由也不能直接冒称手机原生执行通过。[13]
+
+给新 Agent 的机器可读描述应当列出精确 Hepta 配对、profile、目标 ISA/OS/ABI、object-only 或 executable、宿主能力和缺失能力时的错误。缺少目标 helper、profile 不符或设备能力不足时，保留明确拒绝；避免自动选一台别的机器，再把远端成功写成目标设备成功。
+
+## 九、下一阶段验收应当怎样推进
+
+建议按既有九项出口顺序闭合，先让最终来源真正走完原链，再扩大语言或设备域。以下是待验收工作，不是本稿已经执行的结果。[3]
+
+| 出口 | 必须取得的真实证据 |
+| --- | --- |
+| CORE01 正常准备 | 当前源码自己的 source52、fresh61、normal11；取得当前五个供应输入与匹配资产，完整 ordinary 入口仍需通过原 1830+3 秒门，不能把三个前置步骤当成整门关闭 |
+| CORE02 冷链与后续消费 | 同源 construct/export；当前 1913 来源域及 1912 合同输入相符；原 180+3 与 2 workers、60 阶段、固定点及变异关系、后续消费者全部完成 |
+| CORE03 安装后自重建 | 正常安装、验证、导出、自重建和完整发布读取；解决 rc65 的实际来源，不使用宿主回退冒充 |
+| CORE04 已安装接口 | 当前 CLI、Worker、Runtime、MCP 实际调用一致，目录、schema、image 与源码配对完整 |
+| CORE05 跨重启选择 | 持久选择驱动真实 Worker；旧 lease 仍绑定旧代，新请求采用新代；丢收据保留原 key/owner/sequence 和 UNKNOWN |
+| CORE06 退役与回收 | 最后 lease 前不能回收；pending/UNKNOWN 占用容量；只凭持有身份回收，旧清理失败不逆转成功发布 |
+| CORE07 实质自举 | 编译器、packer、recipe、authority 的正常作者和真实语义变化进入机器码，形成可观察的后继固定点 |
+| CORE08 Core 覆盖 | 每个承诺的类型、操作、内存、模块与后端域都有正例和拒绝例，不以提高限额代替实现 |
+| CORE09 目标平台 | 每个承诺平台完成来源到真实加载、ABI、任务输出、持久行为与清理的完整链，网络健康和对象生成分开记账 |
+
+恢复语义尤其不能靠重试“刷绿”：原请求终态未知时保留 UNKNOWN，不换 key 自动重放；已 BOUND 也不等于完成；原 owner 的终态应在外层清理前实际观察。此前加入的只读 owner/lease 观察改善了诊断能力，但并不单独完成整个已安装 Worker 链。
+
+安全结论同样需要单独验证。当前 security_sandboxed 仍为 false；进程隔离、资源上限、摘要和完整清理是具体机制，不能相加后直接称为对恶意程序的完整安全沙箱。系统应保持当前拒绝路径；本阶段优先完成同源实际链，再按明确威胁模型扩展覆盖，而不是先扩大能力宣告。
+
+当前本地执行环境离线，GitHub 与云端流程仍可用，原 source52 已启动，后续沿真实结果继续。云端任务启动、报告写完、代码推送均不代替验收。九项出口保持其原标准；未完成部分不登记为关闭。
+
+---
+
+## 依据与边界说明
+
+下列链接固定到本轮实际源码或原证据；官方文档仅用于解释方法与平台边界，不给 Hepta 转授资格。四臂旧观测、最新 LAN 健康与尚未执行的最终来源门禁沿用本轮根审计账；没有据此新增执行结果。
+
+[1]: https://github.com/TrillionniumFoundation/Hepta/blob/aab9eeec3e374069fc30a633a9d4eb36cb90d142/docs/audit/evidence/current-bound-source-38b4/v1/NORMAL_AUTHOR_INDEPENDENT_READBACK.json
+[2]: https://github.com/TrillionniumFoundation/Hepta/blob/cf0d361cd56e951b539e84e526e4256bb25cac78/hepta/hia_routes.py
+[3]: https://github.com/TrillionniumFoundation/Hepta/blob/94967acbec8e928eed4c39b09c8f0a4ae4b8dc06/docs/audit/plans/CORE_CLOSURE_PLAN_C703_38B4.json
+[4]: https://github.com/TrillionniumFoundation/Hepta/blob/f2dc5ec7effe7ecbe2582095663c71f15a61e083/docs/audit/evidence/native-da664-full-cold-post-actions-38b4/journal-progress-v1/original/qualification.json
+[5]: https://modelcontextprotocol.io/specification/2025-11-25/server/tools
+[6]: https://github.com/TrillionniumFoundation/hepta-runtime/blob/ba08732ea9f948914baf799e7c4b7466d37a4514/docs/audit/evidence/runtime-pr475-catalog-docs-38b4/v1/deployment/DEPLOYMENT-BLOCKER.json
+[7]: https://github.com/TrillionniumFoundation/Hepta/blob/cf0d361cd56e951b539e84e526e4256bb25cac78/docs/HIA_AGENT_MACRO_POLICY.md
+[8]: https://github.com/TrillionniumFoundation/Hepta/pull/1313
+[9]: https://compcert.org/man/manual001.html
+[10]: https://doc.rust-lang.org/reference/behavior-considered-undefined.html
+[11]: https://github.com/TrillionniumFoundation/Hepta/blob/cf0d361cd56e951b539e84e526e4256bb25cac78/docs/evidence/hia-audit-20261211/leaf-affine/README.md
+[12]: https://developer.android.com/ndk/guides/abis
+[13]: https://github.com/TrillionniumFoundation/Hepta/commit/593c4d6aebbe1e6785fea8f398f2e1546c3aa705
+[14]: https://sel4.systems/Verification/
+[15]: https://verus-lang.github.io/verus/guide/
+[16]: https://model-checking.github.io/kani/
+[17]: https://github.com/TrillionniumFoundation/Hepta/blob/d945d7cea48a1d4a44e7eeb9566372a0a5fac922/docs/audit/evidence/root-composition-review-38b4-v20/PROGRESS.json
+[18]: https://github.com/TrillionniumFoundation/Hepta/blob/f2dc5ec7effe7ecbe2582095663c71f15a61e083/docs/audit/evidence/native-archive-lz-branches-38b4/native-pair-v1/originals/readback/selected/originals/COMPONENT-RESULT.json
+
+[19]: https://github.com/TrillionniumFoundation/Hepta/blob/cf0d361cd56e951b539e84e526e4256bb25cac78/hepta/hia_agent_macro_discovery.py
+
+补充源码与原件：
+
+- [最终来源与正常作者摘要](https://github.com/TrillionniumFoundation/Hepta/blob/aab9eeec3e374069fc30a633a9d4eb36cb90d142/docs/audit/evidence/current-bound-source-38b4/v1/SUMMARY.json)
+- [公开 build API 与实际 profile](https://github.com/TrillionniumFoundation/Hepta/blob/cf0d361cd56e951b539e84e526e4256bb25cac78/hepta/hia_core_api.py)
+- [NDU 当前能力声明](https://github.com/TrillionniumFoundation/Hepta/blob/cf0d361cd56e951b539e84e526e4256bb25cac78/hepta/hia_agent_macro_discovery.py)
+
+[20]: https://github.com/TrillionniumFoundation/Hepta/actions/runs/49617478916
+[21]: https://github.com/TrillionniumFoundation/hepta-runtime/pull/474
+[22]: https://github.com/TrillionniumFoundation/hepta-runtime/pull/475
+[23]: https://github.com/TrillionniumFoundation/Hepta/blob/cf0d361cd56e951b539e84e526e4256bb25cac78/docs/HIA_AGENT_MACHINE_PLANS.md
