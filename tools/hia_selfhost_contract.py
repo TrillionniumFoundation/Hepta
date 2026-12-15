@@ -1016,6 +1016,8 @@ NATIVE_RELEASE_LIFECYCLE_FILES = (
 SOURCE_FILES = (
     # Explicit current1913 ordinary interface; execution remains unbound.
     "docs/HIA_CURRENT_COMPOSITION_ORDINARY_V1.json",
+    "tools/hia_current_composition_canonical_profile.py",
+    "tests/test_hia_current_composition_canonical_profile.py",
     "tests/test_hia_current_composition_ordinary_profile.py",
     "tools/hia_current_composition_ordinary_profile.py",
     "tools/hia_current_composition_ordinary_binding.py",
