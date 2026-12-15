@@ -39,6 +39,9 @@ PINS = {
     OBSERVER: (34094, "19bddd2913950b9c9f7f517e2729822b1c27ccb8a9947c0988c87e73bb6c402e"),
     AUTHOR: (15180, "f3fdacc2b7bbcfc4370c1bc1429da2d98b6e8cc6752cffa21137d3a2217c607a"),
 }
+# Exact schema-first bytes emitted by synchronize_authorities for this 1913 set.
+CURRENT_AUTHORITY_WRITER_PIN = (
+    114992, "08f2fa3ea89c9e0cc62570c21c9a216d2a170a4f6493a380a1d26a55d7c16e2c")
 REPORT_EXPANDED = (263201, "21480e49f4c012a24dec3b7cc1053263993cea2c1b745af20c0802d02078ea8d")
 CALLS_EXPANDED = (141810, "ae318ad9c287e43bb25d708ad06d97154be690be5e82f0c0208a1eb8e8e4d810")
 OBSERVED_HEAD = "2e364aa1602cbdf56e81c85b3a2b6debf8715466"
@@ -161,6 +164,14 @@ def _captured_namespace(raw, path, name):
     return namespace
 
 
+def _actual_authority(captured):
+    """Keep either fixed serialization as the actual physically captured input."""
+    raw = captured.read(AUTHORITY)
+    require(pin(raw) in (PINS[AUTHORITY], CURRENT_AUTHORITY_WRITER_PIN),
+            "complete declared authority serialization differs")
+    return raw
+
+
 def checked_observation(captured):
     report_raw = gzip.decompress(captured.exact(REPORT))
     calls_raw = gzip.decompress(captured.exact(CALLS))
@@ -238,7 +249,7 @@ def checked_observation(captured):
             and set(report["changed_complete_products"]) == {"normalizer", "proof", "context"},
             "complete retained-to-current declaration replay differs")
     from tools.hia_native_worker_source_authority import parse_native_source_authority
-    paths = parse_native_source_authority(captured.exact(AUTHORITY))
+    paths = parse_native_source_authority(_actual_authority(captured))
     require(len(paths) == 1913 and RANK in paths and set(sources) <= set(paths)
             and all(not name.endswith(".py") for name in paths),
             "fixed current native source authority differs")
