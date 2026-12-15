@@ -1,0 +1,109 @@
+{
+  "schema": "hepta.audit.source52-original-failure-independent-cause.v1",
+  "scope": "READ_ONLY_ORIGINALS_AND_SOURCE_NO_EXECUTION",
+  "original": {
+    "run_id": 49617478916,
+    "attempt": 1,
+    "job_id": 152803313557,
+    "artifact": {
+      "id": 16918260695,
+      "name": "hia-authority-entry-controls-frame-49617478916-1",
+      "bytes": 2079028,
+      "sha256": "10fa22b4c200eb7ab6b71997ea7e077f49dc2fce5ed5bb126980ad69a255250d",
+      "git_blob": "362fe5798945ee8fa1eb6daf1acdc8b605dc49b7"
+    },
+    "stderr": {
+      "bytes": 12282,
+      "sha256": "46a20f383e50478dcfb943237ab427ad24f94c7fcad0cbad69f1f50781fda7d8",
+      "git_blob": "beb9da118722eb582c20835521a743b2e6a52927"
+    },
+    "result": {
+      "bytes": 9155,
+      "sha256": "318a1f47de8bf3e5c8ccc83f97a423cbdcb49cf179ab0b98d1d8bb84e9779f10",
+      "git_blob": "23f83fa68e6516c4b014d84772fce9e65e27d997"
+    },
+    "native_data_reader": {
+      "bytes": 4399,
+      "sha256": "e85c290d2025505528ce5c1b446d5088470799bb3de34c8aa795a615888d0e7d",
+      "git_blob": "52d301fc23f36d22dfaef3b684ec2e0e60abb99a"
+    }
+  },
+  "observations": {
+    "original_source_gate_passed": false,
+    "tests": 52,
+    "ok": 51,
+    "errors": 1,
+    "failures": 0,
+    "skips": 0,
+    "owner_seconds": 65.44135861199999,
+    "returncode": 1,
+    "timeout": false,
+    "group_terminal": true,
+    "echild": true,
+    "source_unchanged": true,
+    "runner_unchanged": true
+  },
+  "sources": [
+    {
+      "path": "tests/test_hia_cold_codec_loops.py",
+      "bytes": 4720,
+      "sha256": "14db8d541679bdb7ff8b10b07c79ee65a00daa4c8c59a8aea7c7338d438423a0",
+      "git_blob": "b190a00b63c908e2b4871698b8529a711cf83339"
+    },
+    {
+      "path": "tools/generate_hia_cold_master_archive.py",
+      "bytes": 22757,
+      "sha256": "ff08e868779d3506dbc126cc95318b9167c901f99d22cf7a2bcbfc392d99d69b",
+      "git_blob": "f1ec3c73087ec1d47b37794f3fdb785d6a8098a6"
+    },
+    {
+      "path": "tools/hia_cold_archive_lz_branches.py",
+      "bytes": 5462,
+      "sha256": "b38f35a2a059e8c3d7ab47ee0960f4aa609e3359f458e3ad5b7b17850ec32e0f",
+      "git_blob": "0671be2d2854ab12bb31e3191bfd3bdca222f2b0"
+    },
+    {
+      "path": "tools/hia_cold_codec_loops.py",
+      "bytes": 10843,
+      "sha256": "e93ade66b49555b8c4652f8eb202e0aaa7c473d39ecfbeff3ffae07a543c642b",
+      "git_blob": "97d5b567d78a8e3d3e6ec1994f8f5dd195378e32"
+    }
+  ],
+  "cause": [
+    "Only test_other_actor_logic_and_all_original_decoder_tests_stay_equal errored. The original stderr contains exactly 51 other successful tests, including all13 NDU and7 release-entry tests.",
+    "The retained test original() makes archive.specialize the identity only while rendering the baseline.",
+    "The test codec_stage() disables specialize_archive_payload and specialize_archive_lz_word symmetrically on both sides of its codec-only comparison.",
+    "The current default archive.source() now applies specialize_archive_lz_branches after these two stages. That third stage is not removed by the retained codec-stage helper.",
+    "The new stage accepts one complete original opaque-validator AST. The intermediate codec-only historical source fails this exact admission; the original ValueError is the preserved complete validator guard.",
+    "The default complete pipeline reproduction control passed in the original source52 run. That source-data result is not native execution or whole-cold qualification."
+  ],
+  "minimal_candidate_boundary": [
+    "Keep all production code, complete new validator rejection, normal complete source reproduction and original three test method bodies/assertions unchanged.",
+    "Add the third later-stage identity only inside the test helper's existing symmetric codec-only capture; update its stage-count explanation.",
+    "Do not label this proposed source-only correction as a passed successor gate. Keep the entire original52 failure and owner streams."
+  ],
+  "package_followup": {
+    "test_path_in_native_authority_1913": false,
+    "python_archive_author_in_native_authority_1913": false,
+    "new_python_branch_helper_in_native_authority_1913": false,
+    "whole_package_input_bound": true,
+    "existing_source_input": {
+      "head": "478453fa9bd2cffbabc4f70bdbeeae7bbb1d4fb7",
+      "tree": "5d25905ac6ed3e9746467c1825e96c7630eaf987"
+    },
+    "normal_author": {
+      "bytes": 9401,
+      "sha256": "b624d77a2dd5fc792b7f2c883b8b0aa5b63b6974e1bd4c0d1646476db72dda90",
+      "git_blob": "f608801deef3c82b399d5a1a4027a63f826b85f1"
+    },
+    "actual_guards": "outputs() rejects any GENERATED path in the input Git index, requires the exact SELF None template, and captures every fixed Git input before producing SELF+PROFILE+HISTORY.",
+    "followup": "Use a new real commit from the existing ungenerated input with only the reviewed test-helper source change; run the unchanged authorized data author/check/eight controls and freeze the three actual outputs. Do not silently patch bound cf0 or borrow its profile/source52 qualification."
+  },
+  "reader": {
+    "cloud_run": 49621930944,
+    "cloud_job": 152819284345,
+    "identity_preserved": true,
+    "second_cloud_run_started": false,
+    "original_package_download_repeated_by_this_reviewer": false
+  }
+}
