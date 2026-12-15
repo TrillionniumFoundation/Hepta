@@ -1,0 +1,1108 @@
+--- a/hepta/docs/HIA_AGENT_NATIVE_RUNTIME_CONTRACT.md
++++ b/hepta/docs/HIA_AGENT_NATIVE_RUNTIME_CONTRACT.md
+@@ -502,3 +502,44 @@
+ and [resources](https://modelcontextprotocol.io/specification/2026-07-28/server/resources).
+ Use the runtime's negotiated supported protocol rather than forcing a protocol
+ upgrade as a side effect of adding this application contract.
++
++
++## Slot observation catalogue successor
++
++The catalogue successor adds `hia_slot_status` after the eleven existing tools.
++The exact old ecba and native-C703 5fa catalogues remain separate observation-only
++domains for already persisted Runtime owners. They do not admit this twelfth tool.
++The new tool is an Agent artifact-slot observation, not an installed-Worker release
++selection or a replacement for its administrative status protocol.
++
++Supply the current `catalog_sha256`, a nonempty `observation_id`, and `target_slot`.
++The Runtime durable owner is keyed by the tool and observation ID; the native Agent
++journal likewise uses that ID instead of `request_key`. Identical retries read the
++original owner and retained snapshot. A changed slot, catalogue, or profile with
++the same ID conflicts with its original request. A genuinely new observation uses
++a new ID. An UNKNOWN original request is preserved without a replacement launch;
++allocating another ID is not recovery of that original request.
++
++The native slot ledger's existing opcode 2 supplies generation, epoch, active
++artifact, context, and active-lease count. The public route requires that selected
++native ledger and refuses a reference fallback. Its coherent read uses the
++existing store transaction and retains normal journal/owner bookkeeping. It
++does not execute an artifact, adopt, roll back, release an Agent artifact lease,
++or retire its code. The enclosing Worker job retains its existing installed-release
++lease admission and terminal-consumer lifecycle.
++
++The response echoes `observation_id` and always sets
++`snapshot_is_adoption_authority` to false. A direct Worker report has
++`observation_delivery: worker_observation`; its `snapshot_replayed` field reports
++whether the Agent journal supplied an old snapshot. The Runtime authenticates the
++original request and native job before adding `observation_operation` and marking
++`new_observation` or `original_observation`. A new marker requires an actual native
++`reused: false` admission receipt and no Worker snapshot replay. Absence before
++admission, a timestamp, and eventual successful completion are insufficient.
++
++This is a point-in-time observation. Adopt and rollback still compare the supplied
++generation/epoch against current state through the unchanged conditional ledger
++operation and require their original evidence. A snapshot never grants adoption
++authority or extends a lease. New catalogue, schema, journal, and Worker images
++require normal generation and their own qualification before installation; an
++old catalogue's passed tests do not qualify this successor.
+--- a/hepta/hepta/hia_agent_contract_profile.py
++++ b/hepta/hepta/hia_agent_contract_profile.py
+@@ -19,8 +19,8 @@
+ PROFILE_RESOURCE = "docs/HIA_AGENT_NATIVE_CONTRACT_PROFILE.json"
+ CATALOG_RESOURCE = "docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json"
+ _CATALOGS = {
+-    EXTENDED: ("ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29", 330970),
+-    NATIVE_C703: ("5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68", 237692),
++    EXTENDED: ("4347678d9b2987a0f78556fa63d9a9f4a6a4440cbb3e73fb5305a29636bd93c9", 349720),
++    NATIVE_C703: ("b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87", 256442),
+ }
+ _LOCK = threading.Lock()
+ _CAPTURE = None
+--- a/hepta/hepta/hia_agent_journal_native.py
++++ b/hepta/hepta/hia_agent_journal_native.py
+@@ -47,7 +47,7 @@
+ CONTEXT_NONE, CONTEXT_READ, CONTEXT_BUDGET, CONTEXT_CANDIDATE = range(4)
+ TOOLS = ('hia_describe', 'hia_artifact', 'hia_read', 'hia_context', 'hia_inspect',
+          'hia_candidate', 'hia_verify', 'hia_emit', 'hia_evaluate',
+-         'hia_adopt', 'hia_rollback', 'hia_resource_read')
++         'hia_adopt', 'hia_rollback', 'hia_slot_status', 'hia_resource_read')
+ _TOOL_EFFECTS = tuple(attrgetter('_' + name) for name in TOOLS[:-1])
+ 
+ 
+@@ -390,7 +390,7 @@
+                    11: {CONTINUE, REFUSE}, 12: {CONTINUE, REFUSE}}
+         if (word(0) != MAGIC or code not in actions[stage] or word(48) != code
+                 or word(8) not in {0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11}
+-                or word(16) > 12 or word(24) > 1 or word(32) > 1 or word(40) > 1
++                or word(16) > 13 or word(24) > 1 or word(32) > 1 or word(40) > 1
+                 or word(264) > 2 or word(272) != len(response) or word(280) != len(cost)
+                 or word(288) > 3):
+             raise RuntimeError('invalid native journal instruction')
+@@ -792,6 +792,8 @@
+                         service._check_journal_replay_identity()
+                         if replay.action == VERIFY_REPLAY:
+                             service._replay_verification(cached, arguments)
++                        if tool == "hia_slot_status":
++                            return service._replay_slot_status(cached, arguments)
+                         return cached
+             finally:
+                 finish_sql_cleanup()
+--- a/hepta/hepta/hia_agent_service.py
++++ b/hepta/hepta/hia_agent_service.py
+@@ -915,7 +915,8 @@
+                 reject("E_HIA_TOOL", "unknown HIA tool")
+             # A syntactically valid key is claimed even when later validation
+             # rejects the request. Changed retry arguments cannot reuse it.
+-            candidate_key = arguments.get("request_key") if type(arguments) is dict else None
++            key_field = "observation_id" if tool == "hia_slot_status" else "request_key"
++            candidate_key = arguments.get(key_field) if type(arguments) is dict else None
+             if type(candidate_key) is str and 1 <= len(candidate_key) <= 192:
+                 key = digest({"tool": tool, "key": candidate_key})
+                 with self.store.transaction():
+@@ -963,6 +964,8 @@
+                                             or retained["output_kind"] != arguments["output_kind"]
+                                             or retained["verification_receipts"] != arguments["verification_receipts"]):
+                                         reject("E_HIA_RECEIPT_BINDING", "cached Typed build differs from the original request")
++                            if tool == "hia_slot_status":
++                                return self._replay_slot_status(cached, arguments)
+                             return cached
+                         reject("E_HIA_REQUEST_UNKNOWN", "original request has durable intent but no confirmed terminal result",
+                                retry_action="observe_original")
+@@ -4352,6 +4355,34 @@
+         return {"target_slot": slot, "current": {"generation": row["generation"], "epoch": row["epoch"]},
+                 "active_artifact": decode_data(version["artifact"]), "context": row["context_id"],
+                 "in_flight_leases": count, "snapshot_is_adoption_authority": False}
++
++    def _hia_slot_status(self, args):
++        # This new public route has no Python/reference slot fallback. The
++        # existing native snapshot uses ledger opcode 2; adoption remains opcode 3.
++        if self._slot_ledger is None:
++            reject("E_HIA_NATIVE_SLOT_LEDGER_REQUIRED", "slot observation requires the selected native slot ledger",
++                   retry_action="choose_supported_profile")
++        with self.store.transaction():
++            snapshot = self.inspect_slot(args["target_slot"])
++        return {**snapshot, "observation_id": args["observation_id"],
++                "snapshot_replayed": False, "observation_delivery": "worker_observation",
++                "observation_operation": None}
++
++    def _replay_slot_status(self, cached, arguments):
++        # The persisted original response remains unchanged. Only this decoded
++        # delivery copy records that no fresh snapshot was taken for this retry.
++        if cached.get("status") == "completed":
++            result = cached["result"]
++            if (result.get("observation_id") != arguments.get("observation_id")
++                    or result.get("target_slot") != arguments.get("target_slot")
++                    or result.get("snapshot_is_adoption_authority") is not False
++                    or result.get("snapshot_replayed") is not False
++                    or result.get("observation_delivery") != "worker_observation"
++                    or result.get("observation_operation") is not None):
++                reject("E_HIA_RECEIPT_BINDING", "retained slot observation differs from its original request")
++            result["snapshot_replayed"] = True
++            self._validate_tool_response("hia_slot_status", cached)
++        return cached
+ 
+     def inspect_slot(self, target_slot):
+         from .hia_native_helpers import check_installed_contract_selection
+--- a/hepta/tools/generate_hia_agent_journal.py
++++ b/hepta/tools/generate_hia_agent_journal.py
+@@ -26,7 +26,7 @@
+ PRIVATE_BYTES = 32768
+ TOOLS = ('hia_describe', 'hia_artifact', 'hia_read', 'hia_context',
+          'hia_inspect', 'hia_candidate', 'hia_verify', 'hia_emit',
+-         'hia_evaluate', 'hia_adopt', 'hia_rollback', 'hia_resource_read')
++         'hia_evaluate', 'hia_adopt', 'hia_rollback', 'hia_slot_status', 'hia_resource_read')
+ MAGIC = int.from_bytes(b'HIAJRN02', 'little')
+ 
+ ENTRY = r'''
+@@ -339,7 +339,7 @@
+         if phase != 3 and phase != 4:
+             return 4294967293
+         role = get(w, p + 16)
+-        if role < 1 or role > 11:
++        if role < 1 or role > 12:
+             return 4294967293
+         put(w, p + 328, role)
+         put(w, p + 8, 10)
+@@ -506,11 +506,14 @@
+         return refuse(w, 5)
+     if code == 0:
+         return refuse(w, 1)
+-    if code == 12:
++    if code == 13:
+         put(w, p + 8, 7)
+         return instruction(w, 7)
+     put(w, p + 32, choose(code == 10 or code == 11, 1, 0))
+-    key = field(w, arguments, 3)
++    key_field = 3
++    if code == 12:
++        key_field = 9
++    key = field(w, arguments, key_field)
+     if key != 18446744073709551615:
+         record = 64 + key * 56
+         if get(w, record) == 4:
+@@ -912,7 +915,7 @@
+         entry, recipes, catalog_program(),
+         matcher('tool_code', TOOLS),
+         matcher('field_code', ('tool', 'arguments', 'request_key', 'digest', 'status', 'state', 'error',
+-                               'selfhost_execution_backend')),
++                               'selfhost_execution_backend', 'observation_id')),
+         matcher('value_code', ('completed', 'rejected')),
+         literal('key_prefix', b'{"key":'), literal('key_tool', b',"tool":'),
+         literal('cost_prefix', b'{"error":'), literal('null_literal', b'null'),
+--- a/hepta/tools/generate_hia_agent_native_contract.py
++++ b/hepta/tools/generate_hia_agent_native_contract.py
+@@ -18,11 +18,11 @@
+ PROFILES = {
+     "agent-extended-v1": (
+         "generate_hia_agent_native_contract_extended.py",
+-        "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29",
++        "4347678d9b2987a0f78556fa63d9a9f4a6a4440cbb3e73fb5305a29636bd93c9",
+     ),
+     "native-c703-v1": (
+         "generate_hia_agent_native_contract_c703.py",
+-        "5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68",
++        "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
+     ),
+ }
+ 
+--- a/hepta/tools/generate_hia_agent_native_contract_c703.py
++++ b/hepta/tools/generate_hia_agent_native_contract_c703.py
+@@ -383,6 +383,32 @@
+           'active_artifact': ARTIFACT, 'rollback_receipt': ARTIFACT,
+           'future_calls_only': {'const': True}, 'past_effects_reversed': {'const': False}}))
+ 
++tool('hia_slot_status',
++     'Observe an Agent artifact slot through the selected native slot ledger. '
++     'Supply a new observation_id for a new observation; retry the identical ID and '
++     'arguments to retrieve that original observation, including after a lost reply. '
++     'An unknown original operation is retained and never replaced automatically. '
++     'The result is a snapshot, never adoption authority: adopt/rollback still require '
++     'their original generation/epoch compare-and-swap and evidence. This is not '
++     'the controller installed-Worker release selector. No reference fallback is used.',
++     obj({'catalog_sha256': SHA, 'observation_id': IDENT, 'target_slot': IDENT}),
++     obj({'observation_id': IDENT, 'target_slot': IDENT, 'current': CURRENT,
++          'active_artifact': nullable(ARTIFACT), 'context': nullable(IDENT),
++          'in_flight_leases': {'type': 'integer', 'minimum': 0, 'maximum': 18446744073709551615},
++          'snapshot_is_adoption_authority': {'const': False},
++          'snapshot_replayed': {'type': 'boolean'},
++          'observation_delivery': enum('worker_observation', 'new_observation', 'original_observation'),
++          'observation_operation': nullable(OPERATION)},
++         oneOf=[
++             {'properties': {'observation_delivery': {'const': 'worker_observation'},
++                             'observation_operation': {'type': 'null'}}},
++             {'properties': {'observation_delivery': {'const': 'new_observation'},
++                             'snapshot_replayed': {'const': False},
++                             'observation_operation': OPERATION}},
++             {'properties': {'observation_delivery': {'const': 'original_observation'},
++                             'observation_operation': OPERATION}},
++         ]), readonly=True)
++
+ catalog = {
+     'schema': 'hepta.hia.agent-native-tool-catalog.v1',
+     'status': 'implemented_candidate_contract',
+@@ -431,6 +457,8 @@
+ context = {'id': 'fixture:context', 'sha256': 'c' * 64}
+ cmn = {'catalog_sha256': 'd' * 64, 'context': context}
+ samples = {
++    'hia_slot_status': {'catalog_sha256': 'd' * 64, 'observation_id': 'fixture:observation',
++                        'target_slot': 'fixture:slot'},
+     'hia_describe': {'section': 'manifest'},
+     'hia_artifact': {'catalog_sha256': 'd' * 64, 'request_key': 'fixture:request',
+                      'artifact_profile': profile, 'source': {'kind': 'utf8', 'text': 'fixture only'}},
+@@ -655,6 +683,47 @@
+     bad['result']['checks'][0][key] = None
+     validate_case('hia_verify', 'outputSchema', bad, False, 'verify.retained_' + key + '_required')
+ 
++# Slot-observation wire controls do not invoke a Worker or native ledger.
++slot_input = {'catalog_sha256': 'd' * 64, 'observation_id': 'fixture:observation',
++              'target_slot': 'fixture:slot'}
++validate_case('hia_slot_status', 'inputSchema', slot_input, True, 'slot_status.closed_input')
++for name, value in [('request_key', 'legacy-key'), ('expected_current', {'generation': '0', 'epoch': '0'}),
++                    ('host', 'caller-selected'), ('native_helpers_manifest', '/caller/path')]:
++    validate_case('hia_slot_status', 'inputSchema', {**slot_input, name: value}, False,
++                  'slot_status.reject_caller_' + name)
++for value in ['', None, False, 'x' * 193, 'contains space']:
++    validate_case('hia_slot_status', 'inputSchema', {**slot_input, 'observation_id': value}, False,
++                  'slot_status.reject_observation_id.' + repr(value)[:20])
++slot_response = {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'fixture:report',
++    'status': 'completed', 'result': {'observation_id': 'fixture:observation',
++        'target_slot': 'fixture:slot', 'current': {'generation': '0', 'epoch': '0'},
++        'active_artifact': None, 'context': None, 'in_flight_leases': 0,
++        'snapshot_is_adoption_authority': False, 'snapshot_replayed': False,
++        'observation_delivery': 'worker_observation', 'observation_operation': None}}
++validate_case('hia_slot_status', 'outputSchema', slot_response, True, 'slot_status.native_absent_snapshot')
++for field, value in [('snapshot_is_adoption_authority', True), ('in_flight_leases', False),
++                     ('in_flight_leases', -1), ('snapshot_replayed', 0)]:
++    changed_slot = copy.deepcopy(slot_response)
++    changed_slot['result'][field] = value
++    validate_case('hia_slot_status', 'outputSchema', changed_slot, False,
++                  'slot_status.reject_result.' + field + '.' + repr(value))
++slot_operation = {'host': 'worker', 'job_id': 'original-job', 'request_sha256': 'e' * 64,
++                  'report_artifact': None}
++for delivery, replayed in [('new_observation', False), ('original_observation', False),
++                           ('original_observation', True)]:
++    changed_slot = copy.deepcopy(slot_response)
++    changed_slot['result'].update(observation_delivery=delivery,
++        snapshot_replayed=replayed, observation_operation=slot_operation)
++    validate_case('hia_slot_status', 'outputSchema', changed_slot, True,
++                  'slot_status.delivery.' + delivery + '.' + str(replayed))
++    changed_slot['result']['observation_operation'] = None
++    validate_case('hia_slot_status', 'outputSchema', changed_slot, False,
++                  'slot_status.delivery_requires_operation.' + delivery + '.' + str(replayed))
++changed_slot = copy.deepcopy(slot_response)
++changed_slot['result'].update(observation_delivery='new_observation', snapshot_replayed=True,
++                              observation_operation=slot_operation)
++validate_case('hia_slot_status', 'outputSchema', changed_slot, False, 'slot_status.no_new_from_worker_replay')
++
+ runtime_check = {'status': 'not_run'}
+ if options.runtime_checkout is not None:
+     runtime_commit = '02c390876d4681ddfb90bb9dd6269bbf4e6f6419'
+--- a/hepta/tools/generate_hia_agent_native_contract_extended.py
++++ b/hepta/tools/generate_hia_agent_native_contract_extended.py
+@@ -509,6 +509,32 @@
+     result['allOf'] = [{'if': {'required': [TYPED_WORKSPACE_FIELD]},
+                        'then': selected, 'else': original}]
+ 
++tool('hia_slot_status',
++     'Observe an Agent artifact slot through the selected native slot ledger. '
++     'Supply a new observation_id for a new observation; retry the identical ID and '
++     'arguments to retrieve that original observation, including after a lost reply. '
++     'An unknown original operation is retained and never replaced automatically. '
++     'The result is a snapshot, never adoption authority: adopt/rollback still require '
++     'their original generation/epoch compare-and-swap and evidence. This is not '
++     'the controller installed-Worker release selector. No reference fallback is used.',
++     obj({'catalog_sha256': SHA, 'observation_id': IDENT, 'target_slot': IDENT}),
++     obj({'observation_id': IDENT, 'target_slot': IDENT, 'current': CURRENT,
++          'active_artifact': nullable(ARTIFACT), 'context': nullable(IDENT),
++          'in_flight_leases': {'type': 'integer', 'minimum': 0, 'maximum': 18446744073709551615},
++          'snapshot_is_adoption_authority': {'const': False},
++          'snapshot_replayed': {'type': 'boolean'},
++          'observation_delivery': enum('worker_observation', 'new_observation', 'original_observation'),
++          'observation_operation': nullable(OPERATION)},
++         oneOf=[
++             {'properties': {'observation_delivery': {'const': 'worker_observation'},
++                             'observation_operation': {'type': 'null'}}},
++             {'properties': {'observation_delivery': {'const': 'new_observation'},
++                             'snapshot_replayed': {'const': False},
++                             'observation_operation': OPERATION}},
++             {'properties': {'observation_delivery': {'const': 'original_observation'},
++                             'observation_operation': OPERATION}},
++         ]), readonly=True)
++
+ catalog = {
+     'schema': 'hepta.hia.agent-native-tool-catalog.v1',
+     'status': 'implemented_candidate_contract',
+@@ -557,6 +583,8 @@
+ context = {'id': 'fixture:context', 'sha256': 'c' * 64}
+ cmn = {'catalog_sha256': 'd' * 64, 'context': context}
+ samples = {
++    'hia_slot_status': {'catalog_sha256': 'd' * 64, 'observation_id': 'fixture:observation',
++                        'target_slot': 'fixture:slot'},
+     'hia_describe': {'section': 'manifest'},
+     'hia_artifact': {'catalog_sha256': 'd' * 64, 'request_key': 'fixture:request',
+                      'artifact_profile': profile, 'source': {'kind': 'utf8', 'text': 'fixture only'}},
+@@ -941,6 +969,47 @@
+ bad['result']['checks'][0]['claim'] = 'lowering_refinement'
+ validate_case('hia_verify', 'outputSchema', bad, False, 'verify.typed_cannot_claim_machine_refinement')
+ 
++# Slot-observation wire controls do not invoke a Worker or native ledger.
++slot_input = {'catalog_sha256': 'd' * 64, 'observation_id': 'fixture:observation',
++              'target_slot': 'fixture:slot'}
++validate_case('hia_slot_status', 'inputSchema', slot_input, True, 'slot_status.closed_input')
++for name, value in [('request_key', 'legacy-key'), ('expected_current', {'generation': '0', 'epoch': '0'}),
++                    ('host', 'caller-selected'), ('native_helpers_manifest', '/caller/path')]:
++    validate_case('hia_slot_status', 'inputSchema', {**slot_input, name: value}, False,
++                  'slot_status.reject_caller_' + name)
++for value in ['', None, False, 'x' * 193, 'contains space']:
++    validate_case('hia_slot_status', 'inputSchema', {**slot_input, 'observation_id': value}, False,
++                  'slot_status.reject_observation_id.' + repr(value)[:20])
++slot_response = {'contract_version': 'hepta.hia.agent-native.v1', 'request_id': 'fixture:report',
++    'status': 'completed', 'result': {'observation_id': 'fixture:observation',
++        'target_slot': 'fixture:slot', 'current': {'generation': '0', 'epoch': '0'},
++        'active_artifact': None, 'context': None, 'in_flight_leases': 0,
++        'snapshot_is_adoption_authority': False, 'snapshot_replayed': False,
++        'observation_delivery': 'worker_observation', 'observation_operation': None}}
++validate_case('hia_slot_status', 'outputSchema', slot_response, True, 'slot_status.native_absent_snapshot')
++for field, value in [('snapshot_is_adoption_authority', True), ('in_flight_leases', False),
++                     ('in_flight_leases', -1), ('snapshot_replayed', 0)]:
++    changed_slot = copy.deepcopy(slot_response)
++    changed_slot['result'][field] = value
++    validate_case('hia_slot_status', 'outputSchema', changed_slot, False,
++                  'slot_status.reject_result.' + field + '.' + repr(value))
++slot_operation = {'host': 'worker', 'job_id': 'original-job', 'request_sha256': 'e' * 64,
++                  'report_artifact': None}
++for delivery, replayed in [('new_observation', False), ('original_observation', False),
++                           ('original_observation', True)]:
++    changed_slot = copy.deepcopy(slot_response)
++    changed_slot['result'].update(observation_delivery=delivery,
++        snapshot_replayed=replayed, observation_operation=slot_operation)
++    validate_case('hia_slot_status', 'outputSchema', changed_slot, True,
++                  'slot_status.delivery.' + delivery + '.' + str(replayed))
++    changed_slot['result']['observation_operation'] = None
++    validate_case('hia_slot_status', 'outputSchema', changed_slot, False,
++                  'slot_status.delivery_requires_operation.' + delivery + '.' + str(replayed))
++changed_slot = copy.deepcopy(slot_response)
++changed_slot['result'].update(observation_delivery='new_observation', snapshot_replayed=True,
++                              observation_operation=slot_operation)
++validate_case('hia_slot_status', 'outputSchema', changed_slot, False, 'slot_status.no_new_from_worker_replay')
++
+ runtime_check = {'status': 'not_run'}
+ if options.runtime_checkout is not None:
+     runtime_commit = '02c390876d4681ddfb90bb9dd6269bbf4e6f6419'
+--- a/hepta/tools/generate_hia_agent_schema.py
++++ b/hepta/tools/generate_hia_agent_schema.py
+@@ -28,6 +28,8 @@
+ # Other catalogues, including native-c703 and retained fixtures, keep the
+ # original authoring path and complete generated bytes.
+ SHARED_RULE_CATALOG = 'ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29'
++# Closed successor only; the retained eleven-tool authoring path remains exact.
++SHARED_SLOT_OBSERVATION_CATALOG = '4347678d9b2987a0f78556fa63d9a9f4a6a4440cbb3e73fb5305a29636bd93c9'
+ TYPES = {'string': 4, 'array': 5, 'object': 6, 'null': 0}
+ PATTERNS = {
+     '^(0|[1-9][0-9]{0,19})$': 1,
+@@ -687,7 +689,8 @@
+ 
+ 
+ def source_program(raw, *, profile='input'):
+-    shared = profile in ('input', 'response', 'verify') and sha256(raw).hexdigest() == SHARED_RULE_CATALOG
++    shared = (profile in ('input', 'response', 'verify')
++              and sha256(raw).hexdigest() in (SHARED_RULE_CATALOG, SHARED_SLOT_OBSERVATION_CATALOG))
+     catalog = Catalog(shared_leaves=shared)
+     receipt = ''
+     if shared and profile == 'response':
+--- a/runtime/deploy/hia_mcp_catalog.py
++++ b/runtime/deploy/hia_mcp_catalog.py
+@@ -2,7 +2,7 @@
+ # Copyright 2026 TrillionniumFoundation; SPDX-License-Identifier: Apache-2.0
+ """Freeze the registered HIA contract and verify an actual native tools/list.
+ 
+-The HIA-only contract is an explicit 11-tool allowlist for consumers that select
++The HIA-only contract is an explicit 12-tool allowlist for consumers that select
+ this family. It does not replace the full-operator facade's whole-catalog pin or
+ publish additional tools through the separate public gateway policy.
+ """
+@@ -30,7 +30,7 @@
+         raise ValueError("Unknown reviewed HIA build contract profile") from None
+ TOOL_NAMES = frozenset({
+     "hia_describe", "hia_artifact", "hia_read", "hia_context", "hia_inspect",
+-    "hia_candidate", "hia_verify", "hia_emit", "hia_evaluate", "hia_adopt", "hia_rollback",
++    "hia_candidate", "hia_verify", "hia_emit", "hia_evaluate", "hia_adopt", "hia_rollback", "hia_slot_status",
+ })
+ 
+ 
+@@ -52,7 +52,7 @@
+         value = value["result"]
+     if isinstance(value, dict):
+         # An exact family comparison needs the complete observation. A page
+-        # can contain all eleven known tools while later pages add HIA routes.
++        # can contain all twelve known tools while later pages add HIA routes.
+         # MCP only signals the final page by omitting this opaque cursor.
+         if "nextCursor" in value:
+             raise ValueError("Complete tools/list required; collect every page before verification")
+--- a/runtime/src/mcp/hia_contract.rs
++++ b/runtime/src/mcp/hia_contract.rs
+@@ -35,6 +35,20 @@
+ 	"hia_evaluate",
+ 	"hia_adopt",
+ 	"hia_rollback",
++	"hia_slot_status",
++];
++pub(super) const LEGACY_TOOLS: &[&str] = &[
++	"hia_describe",
++	"hia_artifact",
++	"hia_read",
++	"hia_context",
++	"hia_inspect",
++	"hia_candidate",
++	"hia_verify",
++	"hia_emit",
++	"hia_evaluate",
++	"hia_adopt",
++	"hia_rollback",
+ ];
+ 
+ struct ToolSchemas {
+@@ -48,13 +62,13 @@
+ 	patterns: BTreeMap<String, Regex>,
+ }
+ 
+-fn parse_catalog(bytes: &[u8]) -> Catalog {
++fn parse_catalog(bytes: &[u8], expected_tools: &[&str]) -> Catalog {
+ 	let source: Value = serde_json::from_slice(bytes).expect("embedded HIA catalog JSON");
+ 	let mut patterns = BTreeMap::new();
+ 	let mut tools = BTreeMap::new();
+ 	for tool in source["tools"].as_array().expect("embedded HIA tool array") {
+ 		let name = tool["name"].as_str().expect("embedded HIA tool name");
+-		assert!(TOOLS.contains(&name), "unregistered embedded HIA tool");
++		assert!(expected_tools.contains(&name), "unregistered embedded HIA tool");
+ 		for kind in ["inputSchema", "outputSchema"] {
+ 			validate_vocabulary(&tool[kind], &mut patterns)
+ 				.expect("unsupported embedded HIA schema vocabulary");
+@@ -82,13 +96,13 @@
+ 			"duplicate HIA tool"
+ 		);
+ 	}
+-	assert_eq!(tools.len(), TOOLS.len(), "incomplete embedded HIA catalog");
++	assert_eq!(tools.len(), expected_tools.len(), "incomplete embedded HIA catalog");
+ 	Catalog { tools, patterns }
+ }
+ 
+ fn catalog() -> &'static Catalog {
+ 	static CATALOG: OnceLock<Catalog> = OnceLock::new();
+-	CATALOG.get_or_init(|| parse_catalog(CATALOG_BYTES))
++	CATALOG.get_or_init(|| parse_catalog(CATALOG_BYTES, TOOLS))
+ }
+ 
+ #[cfg(any(test, not(hia_c703_native_contract)))]
+@@ -97,9 +111,19 @@
+ #[cfg(not(hia_c703_native_contract))]
+ const RETAINED_EF881_BYTES: &[u8] = include_bytes!("hia_tool_catalog_retained_ef881_v1.json");
+ 
++#[cfg(not(hia_c703_native_contract))]
++const RETAINED_CURRENT_11_BYTES: &[u8] = include_bytes!("hia_tool_catalog_retained_ecba_v1.json");
++#[cfg(hia_c703_native_contract)]
++const RETAINED_CURRENT_11_BYTES: &[u8] = include_bytes!("hia_tool_catalog_retained_c703_5fa_v1.json");
++#[cfg(not(hia_c703_native_contract))]
++const RETAINED_CURRENT_11_SHA256: &str = "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29";
++#[cfg(hia_c703_native_contract)]
++const RETAINED_CURRENT_11_SHA256: &str = "5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68";
++
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+ enum ContractKind {
+ 	Current,
++	RetainedCurrent11,
+ 	#[cfg(not(hia_c703_native_contract))]
+ 	RetainedEf881,
+ }
+@@ -122,6 +146,9 @@
+ 		if digest == catalog_sha256() {
+ 			return Ok(Self::current());
+ 		}
++        if digest == RETAINED_CURRENT_11_SHA256 {
++            return Ok(Self { kind: ContractKind::RetainedCurrent11 });
++        }
+ 		#[cfg(not(hia_c703_native_contract))]
+ 		if digest == RETAINED_EF881_SHA256 {
+ 			return Ok(Self {
+@@ -135,9 +162,17 @@
+ 		self.kind == ContractKind::Current
+ 	}
+ 
++    pub(crate) fn excludes_typed_workspace_profile(self) -> bool {
++        #[cfg(not(hia_c703_native_contract))]
++        { self.kind == ContractKind::RetainedEf881 }
++        #[cfg(hia_c703_native_contract)]
++        { false }
++    }
++
+ 	pub(crate) fn sha256(self) -> String {
+ 		match self.kind {
+ 			ContractKind::Current => catalog_sha256(),
++			ContractKind::RetainedCurrent11 => RETAINED_CURRENT_11_SHA256.to_owned(),
+ 			#[cfg(not(hia_c703_native_contract))]
+ 			ContractKind::RetainedEf881 => RETAINED_EF881_SHA256.to_owned(),
+ 		}
+@@ -146,13 +181,21 @@
+ 	fn catalog(self) -> &'static Catalog {
+ 		match self.kind {
+ 			ContractKind::Current => catalog(),
++            ContractKind::RetainedCurrent11 => {
++                static RETAINED: OnceLock<Catalog> = OnceLock::new();
++                RETAINED.get_or_init(|| {
++                    assert_eq!(RETAINED_CURRENT_11_BYTES.len(), if C703_CONTRACT_SELECTED { 237692 } else { 330970 });
++                    assert_eq!(sha256(RETAINED_CURRENT_11_BYTES), RETAINED_CURRENT_11_SHA256);
++                    parse_catalog(RETAINED_CURRENT_11_BYTES, LEGACY_TOOLS)
++                })
++            }
+ 			#[cfg(not(hia_c703_native_contract))]
+ 			ContractKind::RetainedEf881 => {
+ 				static RETAINED: OnceLock<Catalog> = OnceLock::new();
+ 				RETAINED.get_or_init(|| {
+ 					assert_eq!(RETAINED_EF881_BYTES.len(), 254082);
+ 					assert_eq!(sha256(RETAINED_EF881_BYTES), RETAINED_EF881_SHA256);
+-					parse_catalog(RETAINED_EF881_BYTES)
++					parse_catalog(RETAINED_EF881_BYTES, LEGACY_TOOLS)
+ 				})
+ 			}
+ 		}
+--- a/runtime/src/mcp/hia_contract_retained_tests.rs
++++ b/runtime/src/mcp/hia_contract_retained_tests.rs
+@@ -126,7 +126,7 @@
+ fn hia_retained_ef881_router_compatibility_is_the_exact_reviewed_additive_delta() {
+ 	let old: Value = serde_json::from_slice(RETAINED_EF881_BYTES).unwrap();
+ 	let current: Value = serde_json::from_slice(CATALOG_BYTES).unwrap();
+-	assert_eq!(old["tools"].as_array().unwrap().len(), TOOLS.len());
++	assert_eq!(old["tools"].as_array().unwrap().len(), LEGACY_TOOLS.len());
+ 	assert_eq!(current["tools"].as_array().unwrap().len(), TOOLS.len());
+ 	for old_tool in old["tools"].as_array().unwrap() {
+ 		let name = old_tool["name"].as_str().unwrap();
+--- a/runtime/src/mcp/hia_contract_tests.rs
++++ b/runtime/src/mcp/hia_contract_tests.rs
+@@ -342,10 +342,10 @@
+ }
+ 
+ #[test]
+-fn versioned_arm_owner_catalog_retains_eleven_closed_caller_schemas() {
++fn versioned_arm_owner_catalog_retains_twelve_closed_caller_schemas() {
+ 	let catalog: Value = serde_json::from_slice(CATALOG_BYTES).unwrap();
+ 	let tools = catalog["tools"].as_array().unwrap();
+-	assert_eq!(tools.len(), 11);
++	assert_eq!(tools.len(), 12);
+ 	let admin_fields = [
+ 		"hosted_scalar_object_profile",
+ 		"hosted_scalar_object_proof_profile",
+@@ -718,11 +718,11 @@
+ 	let c703 = include_bytes!("hia_tool_catalog_c703_native_v1.json");
+ 	assert_eq!(
+ 		sha256(default),
+-		"ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29"
++		"4347678d9b2987a0f78556fa63d9a9f4a6a4440cbb3e73fb5305a29636bd93c9"
+ 	);
+ 	assert_eq!(
+ 		sha256(c703),
+-		"5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68"
++		"b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87"
+ 	);
+ 	let selected: &[u8] = if C703_CONTRACT_SELECTED {
+ 		c703
+@@ -743,7 +743,7 @@
+ 			tool["outputSchema"].as_object().unwrap()
+ 		);
+ 	}
+-	assert_eq!(catalog["tools"].as_array().unwrap().len(), 11);
++	assert_eq!(catalog["tools"].as_array().unwrap().len(), 12);
+ }
+ 
+ #[test]
+@@ -872,7 +872,7 @@
+ 		arbitrary[field] = json!("/caller/cannot/supply");
+ 		assert!(validate_input("hia_emit", &arbitrary).is_err(), "{field}");
+ 	}
+-	assert_eq!(TOOLS.len(), 11);
++	assert_eq!(TOOLS.len(), 12);
+ }
+ 
+ /// Wire-schema fixtures only; no graph, module object, linker or ELF is executed.
+@@ -985,3 +985,44 @@
+ 		.push(second);
+ 	assert!(validate_output("hia_verify", &extra).is_err());
+ }
++
++
++#[test]
++fn slot_successor_preserves_each_original_eleven_tool_definition() {
++    let old: Value = serde_json::from_slice(RETAINED_CURRENT_11_BYTES).unwrap();
++    let new: Value = serde_json::from_slice(CATALOG_BYTES).unwrap();
++    let previous = old["tools"].as_array().unwrap();
++    let current = new["tools"].as_array().unwrap();
++    assert_eq!(previous.len(), 11);
++    assert_eq!(current.len(), 12);
++    assert_eq!(previous.as_slice(), &current[..11]);
++    assert_eq!(current[11]["name"], "hia_slot_status");
++    let retained = ContractView::for_retained_owner(RETAINED_CURRENT_11_SHA256).unwrap();
++    assert!(!retained.is_current());
++    assert!(!retained.excludes_typed_workspace_profile());
++    retained.validate_input("hia_describe", &json!({"section":"manifest"})).unwrap();
++    let observation = json!({"catalog_sha256":catalog_sha256(),
++        "observation_id":"observation:1","target_slot":"slot:one"});
++    validate_input("hia_slot_status", &observation).unwrap();
++    assert!(retained.validate_input("hia_slot_status", &observation).is_err());
++    #[cfg(not(hia_c703_native_contract))]
++    assert!(ContractView::for_retained_owner(RETAINED_EF881_SHA256).unwrap().excludes_typed_workspace_profile());
++}
++
++#[test]
++fn slot_observation_schema_has_no_caller_host_or_cas_authority() {
++    let original = json!({"catalog_sha256":catalog_sha256(),
++        "observation_id":"observation:1","target_slot":"slot:one"});
++    validate_input("hia_slot_status", &original).unwrap();
++    for field in ["host", "request_key", "expected_current", "worker_release_manifest",
++                  "native_helpers_manifest", "context"] {
++        let mut changed = original.clone();
++        changed[field] = json!("caller-value");
++        assert!(validate_input("hia_slot_status", &changed).is_err(), "{field}");
++    }
++    let schema = input_schema("hia_slot_status");
++    assert_eq!(schema["additionalProperties"], false);
++    let output = output_schema("hia_slot_status");
++    let result = &output["properties"]["result"];
++    assert_eq!(result["properties"]["snapshot_is_adoption_authority"], json!({"const":false}));
++}
+--- a/runtime/src/mcp/hia_provider.rs
++++ b/runtime/src/mcp/hia_provider.rs
+@@ -767,6 +767,11 @@
+ 		return Ok(());
+ 	}
+ 	match tool {
++        "hia_slot_status" => {
++            bail!(TypedWorkspaceScopeError(
++                "HIA Typed workspace profile does not select native slot observation"
++            ));
++        }
+ 		"hia_evaluate" | "hia_adopt" | "hia_rollback" => {
+ 			bail!(TypedWorkspaceScopeError(
+ 				"HIA Typed workspace request does not admit execution or activation"
+@@ -828,6 +833,9 @@
+ 		bail!("HIA catalog changed; discover the current contract before creating a request");
+ 	}
+ 	validate_typed_request_scope(tool, &arguments, &profile)?;
++    if tool == "hia_slot_status" && profile.native_helpers_manifest.is_none() {
++        bail!("slot observation requires the pinned native helper selection");
++    }
+ 	if tool == "hia_artifact" {
+ 		normalize_capture_path(&mut arguments, workdir, &profile, config)?;
+ 	}
+@@ -851,7 +859,10 @@
+ 		Some(key) => json!({"tool":tool,"key":key}),
+ 		None => json!({"tool":tool,"readonly_request_sha256":request_sha256}),
+ 	};
+-	let key = format!("hia-agent-{}", sha256(&canonical(&identity)?));
++    let key = match slot_observation_owner_key(tool, &worker.arguments)? {
++        Some(key) => key,
++        None => format!("hia-agent-{}", sha256(&canonical(&identity)?)),
++    };
+ 	let params = process_params(&profile, &worker, &transport_arguments_sha256, &key)?;
+ 	Ok(PreparedRequest {
+ 		params,
+@@ -1055,6 +1066,28 @@
+ 		.transpose()
+ }
+ 
++/// An observation is a durable request, not a cache keyed only by slot contents.
++/// The complete payload/profile deliberately stay outside this owner key so a
++/// changed retry collides with its original admitted request instead of reading again.
++pub(crate) fn slot_observation_owner_key(tool: &str, arguments: &Value) -> Result<Option<String>> {
++    if tool != "hia_slot_status" {
++        return Ok(None);
++    }
++    arguments.get("observation_id").and_then(Value::as_str).map(|id| {
++        Ok(format!("hia-agent-{}", sha256(&canonical(
++            &json!({"tool": tool, "observation_id": id})
++        )?)))
++    }).transpose()
++}
++
++fn durable_request_owner_key(tool: &str, arguments: &Value) -> Result<Option<String>> {
++    if tool == "hia_slot_status" {
++        slot_observation_owner_key(tool, arguments)
++    } else {
++        mutation_owner_key(tool, arguments)
++    }
++}
++
+ impl PreparedRequest {
+ 	pub(crate) fn validate_frozen(&self, tool: &str, original: &Value) -> Result<()> {
+ 		self.validate_frozen_with_contract(tool, original, ContractView::current())
+@@ -1068,7 +1101,7 @@
+ 	) -> Result<()> {
+ 		contract.validate_input(tool, original)?;
+ 		contract.validate_input(tool, &self.worker.arguments)?;
+-		if !contract.is_current()
++		if contract.excludes_typed_workspace_profile()
+ 			&& serde_json::to_value(&self.profile)?
+ 				.as_object()
+ 				.context("frozen HIA profile is not an object")?
+@@ -1114,7 +1147,10 @@
+ 			Some(key) => json!({"tool":tool,"key":key}),
+ 			None => json!({"tool":tool,"readonly_request_sha256":self.worker.request_sha256}),
+ 		};
+-		let key = format!("hia-agent-{}", sha256(&canonical(&identity)?));
++        let key = match slot_observation_owner_key(tool, &self.worker.arguments)? {
++            Some(key) => key,
++            None => format!("hia-agent-{}", sha256(&canonical(&identity)?)),
++        };
+ 		let expected = process_params(
+ 			&self.profile,
+ 			&self.worker,
+@@ -1159,6 +1195,21 @@
+ 		bail!("HIA Typed workspace delivery does not admit completed execution or activation");
+ 	}
+ 	let result = &response["result"];
++    if tool == "hia_slot_status" {
++        if profile.native_helpers_manifest.is_none()
++            || result["observation_id"] != arguments["observation_id"]
++            || result["target_slot"] != arguments["target_slot"]
++            || result["snapshot_is_adoption_authority"] != false
++            || result["snapshot_replayed"].as_bool().is_none()
++            || result["observation_delivery"] != "worker_observation"
++            || !result["observation_operation"].is_null()
++            || ["generation", "epoch"].iter().any(|field| {
++                result["current"][*field].as_str().and_then(|value| value.parse::<u64>().ok()).is_none()
++            })
++        {
++            bail!("slot observation report differs from its original request or native profile");
++        }
++    }
+ 	// Verification has no emission-profile marker in the unchanged public schema.
+ 	// Keep the main-line refusal while adding separately selected ARM result fields.
+ 	if tool == "hia_verify" && result.get("hosted_scalar_object_profile").is_some() {
+@@ -1725,6 +1776,40 @@
+ 	observe_prepared_with_contract(ContractView::current(), prepared, raw).await
+ }
+ 
++fn slot_observation_delivery(
++    contract: ContractView,
++    prepared: &PreparedRequest,
++    mut response: Value,
++    operation: Value,
++    reused: Option<bool>,
++) -> Result<Value> {
++    if prepared.worker.tool != "hia_slot_status" || response["status"] != "completed" {
++        return Ok(response);
++    }
++    let Some(reused) = reused else {
++        return pending_with_contract(contract, prepared, operation, Some((
++            "HIA_OBSERVATION_DELIVERY_UNKNOWN",
++            "The native owner did not establish original-request reuse. Retain this observation ID and operation; no fresh observation is claimed.",
++        )));
++    };
++    let replayed = response["result"]["snapshot_replayed"].as_bool()
++        .context("slot observation omitted its Worker journal replay state")?;
++    response["result"]["observation_delivery"] = json!(if reused || replayed {
++        "original_observation"
++    } else {
++        "new_observation"
++    });
++    response["result"]["observation_operation"] = operation;
++    contract.validate_output(&prepared.worker.tool, &response)?;
++    Ok(response)
++}
++
++fn new_slot_observation_admission(prepared: &PreparedRequest, expected_job: &str, raw: &Value) -> bool {
++    prepared.worker.tool == "hia_slot_status"
++        && raw["reused"].as_bool() == Some(false)
++        && operation(prepared, raw).is_ok_and(|value| value["job_id"] == expected_job)
++}
++
+ async fn observe_prepared_with_contract(
+ 	contract: ContractView,
+ 	prepared: PreparedRequest,
+@@ -1750,7 +1835,9 @@
+ 					&& matches!(response["error"]["code"].as_str(), Some("E_HIA_REQUEST_UNKNOWN" | "E_HIA_TERMINATION_UNKNOWN")) => {
+ 					pending_with_contract(contract, &prepared, original_operation, Some(("HIA_REQUEST_UNKNOWN", "The worker retained an uncertain durable intent or could not confirm native-child termination. Its original operation is preserved; do not repeat the effect with a new key.")))
+ 				}
+-				Ok(response) => Ok(response),
++                Ok(response) => slot_observation_delivery(
++                    contract, &prepared, response, original_operation, raw["reused"].as_bool()
++                ),
+ 				Err(_) => pending_with_contract(contract, &prepared, original_operation, Some(("HIA_REPORT_INVALID", "Original worker report is incomplete, mismatched or outside the declared schema. No domain success is admitted; retain and inspect this original job."))),
+ 			}
+ 		}
+@@ -1864,7 +1951,7 @@
+ 	use super::runtime::hia_release_owner::{self, Admission, Authority};
+ 	// A complete existing mutation binding was already checked by execute().
+ 	// Only a previously unbound request may read the operator's new manifest.
+-	if let Some(key) = mutation_owner_key(tool, &arguments)? {
++	if let Some(key) = durable_request_owner_key(tool, &arguments)? {
+ 		if super::runtime::jobs::hia_owner_present_any_host(&key).await? {
+ 			bail!("an original HIA owner predates the complete release binding; retain that original job and key, not a replacement release");
+ 		}
+@@ -1907,7 +1994,22 @@
+ 	// reported as a clean pre-admission failure followed by another execution.
+ 	let owner = lock.read().await?;
+ 	match (started, owner) {
+-		(_, Some(owner)) => observe_frozen(owner, lock.clone(), tool, &arguments, config).await,
++        (started, Some(owner)) => {
++            // Only the real native admission receipt can distinguish a new
++            // owner from a simultaneous/retained binding. An earlier absence,
++            // timestamp, or successful terminal report is not that evidence.
++            let newly_admitted = started.as_ref().ok()
++                .and_then(|raw| serde_json::from_str::<Value>(raw).ok())
++                .is_some_and(|raw| new_slot_observation_admission(&owner.prepared, &owner.job_id, &raw));
++            let prepared = owner.prepared.clone();
++            let operation = retained_operation(&owner);
++            let response = observe_frozen(owner, lock.clone(), tool, &arguments, config).await?;
++            if newly_admitted {
++                slot_observation_delivery(ContractView::current(), &prepared, response, operation, Some(false))
++            } else {
++                Ok(response)
++            }
++        }
+ 		(Ok(_), None) => bail!(
+ 			"native job publication lost its complete original HIA owner; no replacement execution"
+ 		),
+@@ -1915,14 +2017,14 @@
+ 	}
+ }
+ 
+-/// A selected mutation first consults its durable original owner. A new
++/// A selected mutation or slot observation first consults its durable original owner. A new
+ /// operator manifest cannot change the old stdin, profile, host or effect.
+ pub(super) async fn execute(tool: &str, arguments: Value, workdir: &Path) -> Result<Value> {
+ 	let config = runtime_config()?;
+ 	let selected = config.hia_worker.as_ref().is_some_and(|profile| {
+ 		profile.worker_release_manifest.is_some() || profile.worker_release_sha256.is_some()
+ 	});
+-	let mutation = mutation_owner_key(tool, &arguments)?;
++	let mutation = durable_request_owner_key(tool, &arguments)?;
+ 	let mut held = None;
+ 	if let Some(key) = mutation {
+ 		held = super::runtime::hia_release_owner::acquire(&key, selected).await?;
+--- a/runtime/src/mcp/hia_provider_tests.rs
++++ b/runtime/src/mcp/hia_provider_tests.rs
+@@ -386,7 +386,7 @@
+ 		),
+ 		(
+ 			true,
+-			"5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68".to_owned()
++			"b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87".to_owned()
+ 		)
+ 	);
+ }
+@@ -5885,7 +5885,7 @@
+ 			"{field}"
+ 		);
+ 	}
+-	assert_eq!(hia_contract::TOOLS.len(), 11);
++	assert_eq!(hia_contract::TOOLS.len(), 12);
+ }
+ 
+ #[test]
+@@ -6398,3 +6398,144 @@
+ 	.unwrap();
+ 	assert_eq!(response, original);
+ }
++
++
++fn slot_status_arguments(id: &str, slot: &str) -> Value {
++    json!({"catalog_sha256":hia_contract::catalog_sha256(),
++           "observation_id":id,"target_slot":slot})
++}
++
++fn slot_status_prepared() -> PreparedRequest {
++    prepare_request(&native_config(), "hia_slot_status",
++        slot_status_arguments("observation:1", "slot:one"), Path::new("/controller")).unwrap()
++}
++
++fn slot_status_response(prepared: &PreparedRequest, replayed: bool) -> Value {
++    json!({"contract_version":hia_contract::CONTRACT_VERSION,"request_id":"slot-observation",
++        "status":"completed","result":{
++            "observation_id":prepared.worker.arguments["observation_id"],
++            "target_slot":prepared.worker.arguments["target_slot"],
++            "current":{"generation":"0","epoch":"0"},
++            "active_artifact":null,"context":null,"in_flight_leases":0,
++            "snapshot_is_adoption_authority":false,"snapshot_replayed":replayed,
++            "observation_delivery":"worker_observation","observation_operation":null}})
++}
++
++fn slot_status_operation(prepared: &PreparedRequest) -> Value {
++    json!({"host":prepared.params.host,"job_id":"original-slot-job",
++           "request_sha256":prepared.worker.request_sha256,"report_artifact":null})
++}
++
++#[test]
++fn slot_observation_identity_is_durable_and_changed_retries_collide() {
++    let first = slot_status_prepared();
++    let repeat = slot_status_prepared();
++    assert_eq!(first.params.idempotency_key, repeat.params.idempotency_key);
++    assert_eq!(first.params.stdin, repeat.params.stdin);
++    assert_eq!(first.params.idempotency_key,
++        durable_request_owner_key("hia_slot_status", &first.worker.arguments).unwrap());
++    let key = first.params.idempotency_key.as_ref().unwrap();
++    assert!(key.starts_with("hia-agent-"));
++    assert_eq!(key.len(), 74);
++    let changed = slot_status_arguments("observation:1", "slot:two");
++    let changed_request = prepare_request(&native_config(), "hia_slot_status",
++        changed.clone(), Path::new("/controller")).unwrap();
++    assert_eq!(first.params.idempotency_key, changed_request.params.idempotency_key);
++    assert_ne!(first.worker.request_sha256, changed_request.worker.request_sha256);
++    assert!(first.validate_frozen("hia_slot_status", &changed).is_err());
++    let fresh = prepare_request(&native_config(), "hia_slot_status",
++        slot_status_arguments("observation:2", "slot:one"), Path::new("/controller")).unwrap();
++    assert_ne!(first.params.idempotency_key, fresh.params.idempotency_key);
++    let mut profile = native_config();
++    profile.hia_worker.as_mut().unwrap().worker_sha256 = "f".repeat(64);
++    let changed_profile = prepare_request(&profile, "hia_slot_status",
++        first.worker.arguments.clone(), Path::new("/controller")).unwrap();
++    assert_eq!(first.params.idempotency_key, changed_profile.params.idempotency_key);
++    assert_ne!(first.worker.request_sha256, changed_profile.worker.request_sha256);
++    assert!(mutation_owner_key("hia_slot_status", &first.worker.arguments).unwrap().is_none());
++}
++
++#[test]
++fn slot_observation_rejects_missing_native_selection_and_legacy_request_keys() {
++    let arguments = slot_status_arguments("observation:1", "slot:one");
++    assert!(prepare_request(&config(), "hia_slot_status", arguments.clone(), Path::new("/controller")).is_err());
++    let mut changed = arguments.clone();
++    changed["request_key"] = json!("legacy-key");
++    assert!(prepare_request(&native_config(), "hia_slot_status", changed, Path::new("/controller")).is_err());
++    for id in [json!(null), json!(false), json!(""), json!("x".repeat(193))] {
++        let mut changed = arguments.clone();
++        changed["observation_id"] = id;
++        assert!(prepare_request(&native_config(), "hia_slot_status", changed, Path::new("/controller")).is_err());
++    }
++}
++
++#[test]
++fn slot_worker_report_binds_observation_slot_and_original_native_profile() {
++    let request = slot_status_prepared();
++    let mut report = rejected_report(&request);
++    report["native_helpers_sha256"] = json!(request.profile.native_helpers_sha256);
++    report["response"] = slot_status_response(&request, false);
++    validate_report(&request, &serde_json::to_vec(&report).unwrap(), 0).unwrap();
++    for (field, value) in [
++        ("observation_id", json!("other-observation")),
++        ("target_slot", json!("slot:other")),
++        ("snapshot_is_adoption_authority", json!(true)),
++        ("snapshot_replayed", json!(0)),
++        ("observation_delivery", json!("new_observation")),
++        ("observation_operation", slot_status_operation(&request)),
++    ] {
++        let mut changed = report.clone();
++        changed["response"]["result"][field] = value;
++        assert!(validate_report(&request, &serde_json::to_vec(&changed).unwrap(), 0).is_err(), "{field}");
++    }
++    let mut changed = report;
++    changed["response"]["result"]["current"]["generation"] = json!("18446744073709551616");
++    assert!(validate_report(&request, &serde_json::to_vec(&changed).unwrap(), 0).is_err());
++}
++
++#[test]
++fn slot_delivery_uses_actual_owner_reuse_and_keeps_worker_replay_distinct() {
++    let request = slot_status_prepared();
++    let op = slot_status_operation(&request);
++    for (reused, worker_replayed, expected) in [
++        (false, false, "new_observation"),
++        (true, false, "original_observation"),
++        (false, true, "original_observation"),
++        (true, true, "original_observation"),
++    ] {
++        let raw = slot_status_response(&request, worker_replayed);
++        let result = slot_observation_delivery(ContractView::current(), &request,
++            raw.clone(), op.clone(), Some(reused)).unwrap();
++        assert_eq!(result["result"]["observation_delivery"], expected);
++        assert_eq!(result["result"]["snapshot_replayed"], worker_replayed);
++        assert_eq!(result["result"]["observation_operation"], op);
++        assert_eq!(result["result"]["observation_id"], request.worker.arguments["observation_id"]);
++        assert_eq!(raw["result"]["observation_delivery"], "worker_observation");
++    }
++    let unknown = slot_observation_delivery(ContractView::current(), &request,
++        slot_status_response(&request, false), op.clone(), None).unwrap();
++    assert_eq!(unknown["status"], "unknown");
++    assert_eq!(unknown["operation"], op);
++    assert!(unknown.get("result").is_none());
++}
++
++#[test]
++fn slot_new_admission_marker_requires_exact_native_job_binding() {
++    let request = slot_status_prepared();
++    let raw = json!({"reused":false,"job":{
++        "id":"original-slot-job","host":request.params.host,
++        "idempotency_key":request.params.idempotency_key,
++        "request_digest":super::super::runtime::jobs::request_digest(&request.params).unwrap()}});
++    assert!(new_slot_observation_admission(&request, "original-slot-job", &raw));
++    assert!(!new_slot_observation_admission(&request, "another-job", &raw));
++    for value in [json!(true), json!(0), json!(null)] {
++        let mut changed = raw.clone();
++        changed["reused"] = value;
++        assert!(!new_slot_observation_admission(&request, "original-slot-job", &changed));
++    }
++    for field in ["id", "host", "idempotency_key", "request_digest"] {
++        let mut changed = raw.clone();
++        changed["job"][field] = json!("changed");
++        assert!(!new_slot_observation_admission(&request, "original-slot-job", &changed));
++    }
++}
+--- a/runtime/src/mcp/server.rs
++++ b/runtime/src/mcp/server.rs
+@@ -201,6 +201,7 @@
+ 	"hia_evaluate",
+ 	"hia_adopt",
+ 	"hia_rollback",
++	"hia_slot_status",
+ 	"execution_shadow_admit",
+ 	"effective_config",
+ 	"usage_stats",
+@@ -728,6 +729,21 @@
+ 	) -> Result<CallToolResult, ErrorData> {
+ 		self.dispatch_hia("hia_rollback", arguments, &context).await
+ 	}
++
++    #[tool(
++        title = "HIA SLOT STATUS",
++        input_schema = hia_contract::input_schema("hia_slot_status"),
++        output_schema = hia_contract::output_schema("hia_slot_status"),
++        annotations(read_only_hint = true, destructive_hint = false, idempotent_hint = true, open_world_hint = false),
++        description = hia_contract::description("hia_slot_status")
++    )]
++    async fn hia_slot_status(
++        &self,
++        Parameters(arguments): Parameters<serde_json::Value>,
++        context: RequestContext<RoleServer>,
++    ) -> Result<CallToolResult, ErrorData> {
++        self.dispatch_hia("hia_slot_status", arguments, &context).await
++    }
+ 
+ 	#[tool(
+ 		title = "Read Redacted Effective Configuration",
+--- a/runtime/tests/hia_mcp_catalog_tests.py
++++ b/runtime/tests/hia_mcp_catalog_tests.py
+@@ -21,7 +21,7 @@
+     def test_complete_registered_catalog_and_frozen_contract_still_match(self):
+         actual = registered_tools()
+         # JSON object order is not part of identity. Unrelated tool families
+-        # remain outside this explicit eleven-tool contract.
++        # remain outside this explicit twelve-tool contract.
+         reordered = json.loads(json.dumps(actual, sort_keys=True))
+         self.assertEqual(verify_native({"result": {"tools": reordered}}), actual)
+         extra = {"name": "unrelated_tool"}
+@@ -128,15 +128,15 @@
+         import hashlib
+         from hia_mcp_catalog import catalog_path
+         # Default catalog source: 4bc0f4e2e06e4372abb40f26530fe15b20509ee7.
+-        # The explicit C703 build contract remains a distinct, unchanged file.
++        # The explicit C703 build contract remains a distinct fixed catalogue.
+         expected = {
+-            "default": "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29",
+-            "c703-native-v1": "5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68",
++            "default": "4347678d9b2987a0f78556fa63d9a9f4a6a4440cbb3e73fb5305a29636bd93c9",
++            "c703-native-v1": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
+         }
+         for profile, pin in expected.items():
+             self.assertEqual(hashlib.sha256(catalog_path(profile).read_bytes()).hexdigest(), pin)
+             tools = registered_tools(profile)
+-            self.assertEqual(len(tools), 11)
++            self.assertEqual(len(tools), 12)
+             self.assertEqual(verify_native({"tools": tools}, profile), tools)
+             ToolContract(freeze(profile)).verify_integrity()
+         self.assertEqual(freeze(), freeze("default"))

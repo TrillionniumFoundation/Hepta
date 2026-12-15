@@ -1,0 +1,463 @@
+{
+  "schema": "hia.slot-observation.catalog-controls.v1",
+  "status": "PASS",
+  "calls": [
+    {
+      "label": "normal-agent-extended-v1",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-m",
+        "tools.generate_hia_agent_native_contract",
+        "--contract-profile",
+        "agent-extended-v1"
+      ],
+      "cwd": "/workspace/scratch/38b49c2e4241/runtime-38b4/slot-status-v1/after/hepta",
+      "timeout_seconds": 30,
+      "elapsed_ns": 1464454827,
+      "exit_code": 0,
+      "stdout": {
+        "bytes": 648,
+        "sha256": "61a1a03a08e475c351553cb558eb8a9cfe96663c954979c80bf6169ef4c495d4",
+        "git_blob": "0a601bf5c5d18b3e415b52a29eeae96b02106e44"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      }
+    },
+    {
+      "label": "normal-native-c703-v1",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-m",
+        "tools.generate_hia_agent_native_contract",
+        "--contract-profile",
+        "native-c703-v1"
+      ],
+      "cwd": "/workspace/scratch/38b49c2e4241/runtime-38b4/slot-status-v1/after/hepta",
+      "timeout_seconds": 30,
+      "elapsed_ns": 989375454,
+      "exit_code": 0,
+      "stdout": {
+        "bytes": 645,
+        "sha256": "463186e692e2939a90d7707d8950fd099c81cddc9271cdbce8594c4fd03e454f",
+        "git_blob": "5d3cfc67811b3bd8a272d6410a26b0419018b6db"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      }
+    },
+    {
+      "label": "runtime-freeze-default",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "deploy/hia_mcp_catalog.py",
+        "--build-contract-profile",
+        "default",
+        "--output",
+        "deploy/contracts/hepta-hia-agent-native-v1.json"
+      ],
+      "cwd": "/workspace/scratch/38b49c2e4241/runtime-38b4/slot-status-v1/after/runtime",
+      "timeout_seconds": 30,
+      "elapsed_ns": 147870455,
+      "exit_code": 0,
+      "stdout": {
+        "bytes": 342,
+        "sha256": "0dc9dbf0ef3fa7d6dde7e96dce7d7211d9e5ddf5e9a7476767631e43a9830880",
+        "git_blob": "1f4784546333e122371ef4b345b6305fc273f95b"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      }
+    },
+    {
+      "label": "runtime-freeze-c703-native-v1",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "deploy/hia_mcp_catalog.py",
+        "--build-contract-profile",
+        "c703-native-v1",
+        "--output",
+        "deploy/contracts/hepta-hia-c703-native-v1.json"
+      ],
+      "cwd": "/workspace/scratch/38b49c2e4241/runtime-38b4/slot-status-v1/after/runtime",
+      "timeout_seconds": 30,
+      "elapsed_ns": 91242042,
+      "exit_code": 0,
+      "stdout": {
+        "bytes": 342,
+        "sha256": "91c6b19bdfada150a9a6b615073b5cfb2ae9968bc0928e5a9d2cd7a23cdbeb18",
+        "git_blob": "413755e012b8dbc9f58e4a827111c35bc3af245d"
+      },
+      "stderr": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      }
+    },
+    {
+      "label": "runtime-existing-catalog-controls",
+      "argv": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "tests/hia_mcp_catalog_tests.py",
+        "-v"
+      ],
+      "cwd": "/workspace/scratch/38b49c2e4241/runtime-38b4/slot-status-v1/after/runtime",
+      "timeout_seconds": 30,
+      "elapsed_ns": 1028118758,
+      "exit_code": 0,
+      "stdout": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      "stderr": {
+        "bytes": 2560,
+        "sha256": "74de5659f8397b031cc88126a4648a9450e9214c77cb71f9335f709491f249f5",
+        "git_blob": "f402badcc77995e65fff5c83e8b4d3cc2942b410"
+      }
+    }
+  ],
+  "normal_profiles": {
+    "agent-extended-v1": {
+      "outputs": {
+        "HIA_AGENT_NATIVE_TOOL_CATALOG.json": {
+          "bytes": 349720,
+          "sha256": "4347678d9b2987a0f78556fa63d9a9f4a6a4440cbb3e73fb5305a29636bd93c9",
+          "git_blob": "76282e95b80f694d7392c959afd9f687c21f2310"
+        },
+        "HIA_AGENT_NATIVE_CONTRACT_PROFILE.json": {
+          "bytes": 173,
+          "sha256": "9e50f664a03549d6dd4331f86c82df74cdf6c24eb48cd2345585a196347eb762",
+          "git_blob": "e13d076b150881b3edd1511bfd5e60db723b310d"
+        },
+        "HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json": {
+          "bytes": 34551,
+          "sha256": "e108b046d7cc3cbbc0fd5c9af26380dfade9b5fea82c8e1b7e2c1e59912baf13",
+          "git_blob": "4cd057a47ae1e65325a31acfcc8c3983eff11c65"
+        }
+      },
+      "tool_count": 12,
+      "schema_count": 24,
+      "check_count": 278,
+      "claims": {
+        "wire_schema_checks_passed": true,
+        "runtime_tools_registered": false,
+        "runtime_integration_tested": false,
+        "direct_native_execution_tested": false,
+        "agent_cold_start_tested": false,
+        "net_optimization_gain_measured": false
+      }
+    },
+    "native-c703-v1": {
+      "outputs": {
+        "HIA_AGENT_NATIVE_TOOL_CATALOG.json": {
+          "bytes": 256442,
+          "sha256": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
+          "git_blob": "ddb1d01b2836d2818964615fa4c33ee6f3605939"
+        },
+        "HIA_AGENT_NATIVE_CONTRACT_PROFILE.json": {
+          "bytes": 170,
+          "sha256": "02cbe8aa30335eca9ec396cb8e1381e5c174d39273efa2ac7c1863285fb0f818",
+          "git_blob": "188590d780bf26f610ededc05b97a6b29107d826"
+        },
+        "HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json": {
+          "bytes": 16413,
+          "sha256": "ef03f7f8d397baccd4c34e462a46ce9a6d1c4404adf85ae3dde02d923bdb4840",
+          "git_blob": "28a9e521c1ba1822aa68354ddcbdfd0c02f6c221"
+        }
+      },
+      "tool_count": 12,
+      "schema_count": 24,
+      "check_count": 138,
+      "claims": {
+        "wire_schema_checks_passed": true,
+        "runtime_tools_registered": false,
+        "runtime_integration_tested": false,
+        "direct_native_execution_tested": false,
+        "agent_cold_start_tested": false,
+        "net_optimization_gain_measured": false
+      }
+    }
+  },
+  "before": {
+    "hepta/tools/hia_retained_proof_method.py": {
+      "bytes": 7136,
+      "sha256": "27612a34ecb8c5d7a45c24d9f792003c122031d4e6e9b074568e37378d0edc0b",
+      "git_blob": "80bffadbd695e81604db6b182aaba2ac3c7488ab"
+    },
+    "hepta/tools/generate_hia_agent_journal.py": {
+      "bytes": 35713,
+      "sha256": "056260c365cda01936726e295835d160c3f1650eb8271363d7756b87f059f0c2",
+      "git_blob": "112d6e662eec148e98d5bc2b9a72a7a2352b292f"
+    },
+    "hepta/tools/generate_hia_agent_native_contract.py": {
+      "bytes": 2777,
+      "sha256": "37983c4d36f6bfa9c03f030e9388dcca95497ce92d3220d9116f9f9a3df5e348",
+      "git_blob": "8558702c6ceacd34918c6b8e03b64dfe82cba476"
+    },
+    "hepta/tools/generate_hia_agent_native_contract_c703.py": {
+      "bytes": 47737,
+      "sha256": "a8a51428cadfdf5876aaf3f5af0a269c68df188c239ef572ee86a47442964aa3",
+      "git_blob": "7025ebdb15746db40cde14e931a3c9895fa7e24f"
+    },
+    "hepta/tools/generate_hia_agent_native_contract_extended.py": {
+      "bytes": 68679,
+      "sha256": "a986280117e7426f6be1df6fd026dd8595fcdc41972ed72da3c8a1e96528e482",
+      "git_blob": "678dc9eb2b2f14959459fdab899088aa56cd7792"
+    },
+    "hepta/docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json": {
+      "bytes": 13657,
+      "sha256": "4dd2a80dbebe1207b6b1c64fbf94ff0ed2cd7cec8bbb26eec63f17924fff2bc5",
+      "git_blob": "a410b1ac9aa4550ac49fe0eb2ac945d0f51465ee"
+    },
+    "hepta/docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json": {
+      "bytes": 256442,
+      "sha256": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
+      "git_blob": "ddb1d01b2836d2818964615fa4c33ee6f3605939"
+    },
+    "hepta/docs/HIA_AGENT_NATIVE_RUNTIME_CONTRACT.md": {
+      "bytes": 33932,
+      "sha256": "07b4430347f6be2f0704e9c94ce2ab05a86ed114b52f6b33501291616d45ab80",
+      "git_blob": "d9cc13241912ade88f8281d661417ae9a2054587"
+    },
+    "hepta/hepta/hia_agent_service.py": {
+      "bytes": 412377,
+      "sha256": "830457b40e63fe96e33f294e06505643d427758458102c29a262ebaa450a423d",
+      "git_blob": "33875127ae8c52b3e2b82d35b1d8eabf4f08812f"
+    },
+    "hepta/hepta/hia_agent_journal_native.py": {
+      "bytes": 42670,
+      "sha256": "ad28fba234ddb83f92c55b9e68c09bbe81b110d3cf9a29666cca83cb6dfe1de7",
+      "git_blob": "5c13576dbad6725ae5141b0bb6cec22a75f285b1"
+    },
+    "hepta/hepta/hia_agent_contract_profile.py": {
+      "bytes": 4694,
+      "sha256": "60feba0af97f784f63b6f3d30863596df71c0196adf8872302cb12edeea86747",
+      "git_blob": "4382716affc14677cbaade9f40c1e743b30d4bd9"
+    },
+    "runtime/deploy/mcp_tool_contract.py": {
+      "bytes": 4903,
+      "sha256": "b94224b8f5d0b922a534a98d9234c6ba5ba7cc030b01a284813f468f512fa560",
+      "git_blob": "f44a5233e12816c0b641da080f947d7225dff0e1"
+    },
+    "runtime/deploy/hia_mcp_catalog.py": {
+      "bytes": 5696,
+      "sha256": "af4bcfcc17128f481eb40980f51b8da79099749fe6b2d19310a05748e0ba4b25",
+      "git_blob": "d0b38d54168bad2798f5235c3fa59f037b82800d"
+    },
+    "runtime/tests/hia_mcp_catalog_tests.py": {
+      "bytes": 9316,
+      "sha256": "8625957f1c415b58a3e0c0eacc746b48a275b6c816951638b5592d2f55878fc1",
+      "git_blob": "425b7b18b26ba7e4afa83d09519c0945e929e4e0"
+    },
+    "runtime/src/mcp/hia_tool_catalog_c703_native_v1.json": {
+      "bytes": 256442,
+      "sha256": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
+      "git_blob": "ddb1d01b2836d2818964615fa4c33ee6f3605939"
+    },
+    "runtime/src/mcp/hia_tool_catalog.json": {
+      "bytes": 349720,
+      "sha256": "4347678d9b2987a0f78556fa63d9a9f4a6a4440cbb3e73fb5305a29636bd93c9",
+      "git_blob": "76282e95b80f694d7392c959afd9f687c21f2310"
+    },
+    "runtime/src/mcp/hia_tool_catalog_retained_ecba_v1.json": {
+      "bytes": 330970,
+      "sha256": "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29",
+      "git_blob": "3a3d4f3100a3a4d1091f7af806da1049e5ccb18a"
+    },
+    "runtime/src/mcp/hia_contract_tests.rs": {
+      "bytes": 37005,
+      "sha256": "5adeb872ec4fb3895b90e1c6dfb346ee71259af5764a0e9ab83e13420e411352",
+      "git_blob": "df10e0cfff06b95a1b3c69f79a6240331898b24f"
+    },
+    "runtime/src/mcp/hia_contract.rs": {
+      "bytes": 17329,
+      "sha256": "a29a69f274c27aed4fffacb9d43bc00fb6839d9f2763279e06265387f80a89e6",
+      "git_blob": "56307d4161a4cd086c221b32a8b0ff27b6cdc39e"
+    },
+    "runtime/src/mcp/hia_provider_tests.rs": {
+      "bytes": 227013,
+      "sha256": "a174d69314f0835845d6c83cf968c576f7d02f16f442485897dbc89311ab3598",
+      "git_blob": "b0d0b1da7fce6a22112923aff1860ab8214c92a1"
+    },
+    "runtime/src/mcp/hia_provider.rs": {
+      "bytes": 76486,
+      "sha256": "e0884d0ee0b1f0e8a598299d171b3202c34eb389357d2ce45422de3bc957fc60",
+      "git_blob": "620ef5dd273b2ae940fba57646bfbc5c5641494f"
+    },
+    "runtime/src/mcp/hia_tool_catalog_retained_c703_5fa_v1.json": {
+      "bytes": 237692,
+      "sha256": "5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68",
+      "git_blob": "6ddb73e18b593ecdb6b09e6c72ed2c49488f24bc"
+    },
+    "runtime/src/mcp/hia_contract_retained_tests.rs": {
+      "bytes": 7352,
+      "sha256": "75b9a224ac1e6ebce33ba2bbcd57b5d671a9c357660dff6fc4fea1839091876a",
+      "git_blob": "3797e0f969910b9d8059daaaade781f9a7fbf43d"
+    },
+    "runtime/src/mcp/server.rs": {
+      "bytes": 191813,
+      "sha256": "61ae77792045b3177c2d5b60c8998cce13c61fb03ffb15c67f15161e5d631824",
+      "git_blob": "51c3deeaa110ecc7714f1c9b65e0f4902c1add63"
+    }
+  },
+  "after": {
+    "hepta/tools/hia_retained_proof_method.py": {
+      "bytes": 7136,
+      "sha256": "27612a34ecb8c5d7a45c24d9f792003c122031d4e6e9b074568e37378d0edc0b",
+      "git_blob": "80bffadbd695e81604db6b182aaba2ac3c7488ab"
+    },
+    "hepta/tools/generate_hia_agent_journal.py": {
+      "bytes": 35713,
+      "sha256": "056260c365cda01936726e295835d160c3f1650eb8271363d7756b87f059f0c2",
+      "git_blob": "112d6e662eec148e98d5bc2b9a72a7a2352b292f"
+    },
+    "hepta/tools/generate_hia_agent_native_contract.py": {
+      "bytes": 2777,
+      "sha256": "37983c4d36f6bfa9c03f030e9388dcca95497ce92d3220d9116f9f9a3df5e348",
+      "git_blob": "8558702c6ceacd34918c6b8e03b64dfe82cba476"
+    },
+    "hepta/tools/generate_hia_agent_native_contract_c703.py": {
+      "bytes": 47737,
+      "sha256": "a8a51428cadfdf5876aaf3f5af0a269c68df188c239ef572ee86a47442964aa3",
+      "git_blob": "7025ebdb15746db40cde14e931a3c9895fa7e24f"
+    },
+    "hepta/tools/generate_hia_agent_native_contract_extended.py": {
+      "bytes": 68679,
+      "sha256": "a986280117e7426f6be1df6fd026dd8595fcdc41972ed72da3c8a1e96528e482",
+      "git_blob": "678dc9eb2b2f14959459fdab899088aa56cd7792"
+    },
+    "hepta/docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json": {
+      "bytes": 16413,
+      "sha256": "ef03f7f8d397baccd4c34e462a46ce9a6d1c4404adf85ae3dde02d923bdb4840",
+      "git_blob": "28a9e521c1ba1822aa68354ddcbdfd0c02f6c221"
+    },
+    "hepta/docs/HIA_AGENT_NATIVE_CONTRACT_PROFILE.json": {
+      "bytes": 170,
+      "sha256": "02cbe8aa30335eca9ec396cb8e1381e5c174d39273efa2ac7c1863285fb0f818",
+      "git_blob": "188590d780bf26f610ededc05b97a6b29107d826"
+    },
+    "hepta/docs/HIA_AGENT_NATIVE_TOOL_CATALOG.json": {
+      "bytes": 256442,
+      "sha256": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
+      "git_blob": "ddb1d01b2836d2818964615fa4c33ee6f3605939"
+    },
+    "hepta/docs/HIA_AGENT_NATIVE_RUNTIME_CONTRACT.md": {
+      "bytes": 33932,
+      "sha256": "07b4430347f6be2f0704e9c94ce2ab05a86ed114b52f6b33501291616d45ab80",
+      "git_blob": "d9cc13241912ade88f8281d661417ae9a2054587"
+    },
+    "hepta/hepta/hia_agent_service.py": {
+      "bytes": 412377,
+      "sha256": "830457b40e63fe96e33f294e06505643d427758458102c29a262ebaa450a423d",
+      "git_blob": "33875127ae8c52b3e2b82d35b1d8eabf4f08812f"
+    },
+    "hepta/hepta/hia_agent_journal_native.py": {
+      "bytes": 42670,
+      "sha256": "ad28fba234ddb83f92c55b9e68c09bbe81b110d3cf9a29666cca83cb6dfe1de7",
+      "git_blob": "5c13576dbad6725ae5141b0bb6cec22a75f285b1"
+    },
+    "hepta/hepta/hia_agent_contract_profile.py": {
+      "bytes": 4694,
+      "sha256": "60feba0af97f784f63b6f3d30863596df71c0196adf8872302cb12edeea86747",
+      "git_blob": "4382716affc14677cbaade9f40c1e743b30d4bd9"
+    },
+    "runtime/deploy/mcp_tool_contract.py": {
+      "bytes": 4903,
+      "sha256": "b94224b8f5d0b922a534a98d9234c6ba5ba7cc030b01a284813f468f512fa560",
+      "git_blob": "f44a5233e12816c0b641da080f947d7225dff0e1"
+    },
+    "runtime/deploy/hia_mcp_catalog.py": {
+      "bytes": 5696,
+      "sha256": "af4bcfcc17128f481eb40980f51b8da79099749fe6b2d19310a05748e0ba4b25",
+      "git_blob": "d0b38d54168bad2798f5235c3fa59f037b82800d"
+    },
+    "runtime/tests/hia_mcp_catalog_tests.py": {
+      "bytes": 9316,
+      "sha256": "8625957f1c415b58a3e0c0eacc746b48a275b6c816951638b5592d2f55878fc1",
+      "git_blob": "425b7b18b26ba7e4afa83d09519c0945e929e4e0"
+    },
+    "runtime/deploy/contracts/hepta-hia-agent-native-v1.json": {
+      "bytes": 348848,
+      "sha256": "cc1448ed56250ab31387352e794acd89e396ff5f524c7f93ce3ed729b1017c03",
+      "git_blob": "93a005846eccd1627297875b592d4065b2418621"
+    },
+    "runtime/deploy/contracts/hepta-hia-c703-native-v1.json": {
+      "bytes": 255559,
+      "sha256": "c4f3ecad6190a37e99176a5866547591672487943b83712e989a7809822f3a47",
+      "git_blob": "02dbfe301c9c23f9d409d3913ac906b33c648478"
+    },
+    "runtime/src/mcp/hia_tool_catalog_c703_native_v1.json": {
+      "bytes": 256442,
+      "sha256": "b3719dd074a659a0e1be76eaa244ef770437e7d83c6b14977e236b3267bf1c87",
+      "git_blob": "ddb1d01b2836d2818964615fa4c33ee6f3605939"
+    },
+    "runtime/src/mcp/hia_tool_catalog.json": {
+      "bytes": 349720,
+      "sha256": "4347678d9b2987a0f78556fa63d9a9f4a6a4440cbb3e73fb5305a29636bd93c9",
+      "git_blob": "76282e95b80f694d7392c959afd9f687c21f2310"
+    },
+    "runtime/src/mcp/hia_tool_catalog_retained_ecba_v1.json": {
+      "bytes": 330970,
+      "sha256": "ecbaecaa9cf622ce7a0c3513a8da9861998176f55c9c45a6bb82b7ff9c22cf29",
+      "git_blob": "3a3d4f3100a3a4d1091f7af806da1049e5ccb18a"
+    },
+    "runtime/src/mcp/hia_contract_tests.rs": {
+      "bytes": 37005,
+      "sha256": "5adeb872ec4fb3895b90e1c6dfb346ee71259af5764a0e9ab83e13420e411352",
+      "git_blob": "df10e0cfff06b95a1b3c69f79a6240331898b24f"
+    },
+    "runtime/src/mcp/hia_contract.rs": {
+      "bytes": 17329,
+      "sha256": "a29a69f274c27aed4fffacb9d43bc00fb6839d9f2763279e06265387f80a89e6",
+      "git_blob": "56307d4161a4cd086c221b32a8b0ff27b6cdc39e"
+    },
+    "runtime/src/mcp/hia_provider_tests.rs": {
+      "bytes": 227013,
+      "sha256": "a174d69314f0835845d6c83cf968c576f7d02f16f442485897dbc89311ab3598",
+      "git_blob": "b0d0b1da7fce6a22112923aff1860ab8214c92a1"
+    },
+    "runtime/src/mcp/hia_provider.rs": {
+      "bytes": 76486,
+      "sha256": "e0884d0ee0b1f0e8a598299d171b3202c34eb389357d2ce45422de3bc957fc60",
+      "git_blob": "620ef5dd273b2ae940fba57646bfbc5c5641494f"
+    },
+    "runtime/src/mcp/hia_tool_catalog_retained_c703_5fa_v1.json": {
+      "bytes": 237692,
+      "sha256": "5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68",
+      "git_blob": "6ddb73e18b593ecdb6b09e6c72ed2c49488f24bc"
+    },
+    "runtime/src/mcp/hia_contract_retained_tests.rs": {
+      "bytes": 7352,
+      "sha256": "75b9a224ac1e6ebce33ba2bbcd57b5d671a9c357660dff6fc4fea1839091876a",
+      "git_blob": "3797e0f969910b9d8059daaaade781f9a7fbf43d"
+    },
+    "runtime/src/mcp/server.rs": {
+      "bytes": 191813,
+      "sha256": "61ae77792045b3177c2d5b60c8998cce13c61fb03ffb15c67f15161e5d631824",
+      "git_blob": "51c3deeaa110ecc7714f1c9b65e0f4902c1add63"
+    }
+  },
+  "changed": [
+    "hepta/docs/HIA_AGENT_NATIVE_CONTRACT_PROFILE.json",
+    "hepta/docs/HIA_AGENT_NATIVE_CONTRACT_SCHEMA_CHECK.json",
+    "runtime/deploy/contracts/hepta-hia-agent-native-v1.json",
+    "runtime/deploy/contracts/hepta-hia-c703-native-v1.json"
+  ],
+  "all_other_source_bytes_exact": true,
+  "rust_controls_executed": false,
+  "native_hia_generation": false,
+  "native_execution": false,
+  "installed_worker_execution": false
+}
