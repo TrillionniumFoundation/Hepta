@@ -1,0 +1,238 @@
+{
+  "schema": "hia.audit.macro-dispatch-budget-independent-static-peer.v1",
+  "repository": "TrillionniumFoundation/Hepta",
+  "review_kind": "Source-text and already-sealed evidence review only",
+  "base_commit": "97750a09f9de5728e8859a57597ae56b42575571",
+  "status": "DISPATCH_CHANGE_STATICALLY_SUPPORTED_WITH_CONFIRMED_UNCOVERED_LEGACY_FIXTURE_HOLD",
+  "reviewed_index": {
+    "bytes": 10202,
+    "sha256": "b76ea9ce1f4c2d0c0c569e2b976bbc6aacb84b952b85a9180cefde83ad4861c1",
+    "git_blob": "6dd99c35b0579eca7664a289f0675c3497fe4bea"
+  },
+  "reviewed_bundle": {
+    "bytes": 215312,
+    "sha256": "4a5fe8a7f8bfa38292cc2639a936f473f7ae795b597be227f58c14a29ffd61b6",
+    "git_blob": "ab8ca2509bbb04feca739b487f76642ce0544b4f"
+  },
+  "strict_patch": {
+    "bytes": 7721,
+    "sha256": "da0a1306687b8dad7a75c62c9f6faa9317785cdf6a44d6c949e10b5a39d188f8",
+    "git_blob": "cf6a183bf908c59513bb2ffbf957d7b43ffec725",
+    "paths": 3,
+    "hunks": 3,
+    "checks": [
+      {
+        "path": "hepta/hia_agent_macro_policy.py",
+        "hunks": 1,
+        "forward": true,
+        "reverse": true
+      },
+      {
+        "path": "tests/test_hia_agent_macro_policy.py",
+        "hunks": 1,
+        "forward": true,
+        "reverse": true
+      },
+      {
+        "path": "docs/HIA_AGENT_MACRO_POLICY.md",
+        "hunks": 1,
+        "forward": true,
+        "reverse": true
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "hepta/hia_agent_macro_policy.py",
+      "before": {
+        "bytes": 30587,
+        "sha256": "21a546c1ee3cbea63a6e1b72913d27f071040c77797b321ca417dbe50bfcd536",
+        "git_blob": "be3539811cf81f30f19f5593f1f36e296f0903ea"
+      },
+      "after": {
+        "bytes": 31007,
+        "sha256": "7526e02eb11e137554c5ad85f170cf2c4cc3766750ceb8ecbea511521c4aa4d3",
+        "git_blob": "8f256b5d93d632b351373fbb2722be2be329241f"
+      }
+    },
+    {
+      "path": "tests/test_hia_agent_macro_policy.py",
+      "before": {
+        "bytes": 34115,
+        "sha256": "677195d4f7faea1e8053c6736767944de32758b91d9d955bdeee61b629229b67",
+        "git_blob": "e258cd549236cc70d1b75d076c769fedfb0b186d"
+      },
+      "after": {
+        "bytes": 37931,
+        "sha256": "ed7699cdba3054a17c084bb0007c4325cd71b61a12e85d2c047d9e0c68405384",
+        "git_blob": "d9144b79a48b3aa664d9ddf609c4ab2b0936fd78"
+      }
+    },
+    {
+      "path": "docs/HIA_AGENT_MACRO_POLICY.md",
+      "before": {
+        "bytes": 21975,
+        "sha256": "aa0a7fa804cc4380eb09bd7a19c3d13768f96e33c6d18c5b385c04f8b588b355",
+        "git_blob": "2c4decc2729a7ed23b195d2197b569506bae18d2"
+      },
+      "after": {
+        "bytes": 22481,
+        "sha256": "7fd6e812340423698c0e8b3b16a3238a3a141765434cd897337021551b88f593",
+        "git_blob": "a5c4e17921041c51c1641ce49c2b4f7d5815354a"
+      }
+    }
+  ],
+  "production_functions": {
+    "count": 16,
+    "unchanged": [
+      "_fail",
+      "wire",
+      "digest",
+      "_shape",
+      "_integer",
+      "_sha",
+      "_id",
+      "_duplicates",
+      "_decode",
+      "_budget",
+      "ledger_totals",
+      "_state",
+      "ordinary_plan_selection",
+      "advise_ordinary",
+      "assess_macro_comparison"
+    ],
+    "changed": [
+      "advise_macro"
+    ]
+  },
+  "findings": [
+    {
+      "id": "DISPATCH_REMAINDER",
+      "status": "SUPPORTED",
+      "detail": "The sole production function change recomputes the original wall allowance minus retained ledger costs and all elapsed invocation time immediately before real native dispatch. Request construction/hash costs are therefore included in the relative timeout. The request remains the original decision snapshot."
+    },
+    {
+      "id": "PRESERVED_BRANCHES",
+      "status": "SUPPORTED",
+      "detail": "No-feasible-strict-improvement and already-exhausted cases do not invoke the new clock observation. The no-native advisory branch, fixed owner/ranker API, final remaining-budget check, ledger cost accounting, and original allowance remain unchanged."
+    },
+    {
+      "id": "RELATIVE_TIMEOUT_LIMITATION",
+      "status": "EXPLICIT",
+      "detail": "This is admission arithmetic, not an end-to-end hard deadline. Relative-call scheduling and process startup may still overshoot. The updated documentation says so and makes no native timing or physical-quota claim."
+    },
+    {
+      "id": "SOURCE_FIXTURE_UNCOVERED",
+      "status": "CONFIRMED_HOLD",
+      "discovered_by": "Backend independent 17b integration review; independently confirmed here by reading the exact retained test and the five call sites",
+      "test_id": "tests.test_hia_agent_macro_policy.MacroEntryTests.test_native_helper_selection_is_bound_without_changing_legacy_identity",
+      "detail": "The retained test provides [0, 100, 200, 300]. Its successful evaluate path now reaches five perf_counter_ns calls: started, initial elapsed, dispatch remainder, final selected-continuation remainder, and final cost. The fifth consumes a missing mocked value and would raise StopIteration. This test is not in the six observed Source IDs. No new run is claimed by this peer.",
+      "minimal_followup": "Extend only the controlled clock sequence by the fifth value while preserving all existing assertions. Root has placed generation for the 17b source on HOLD and delegated a separate controlled before/after Source check. This peer does not pre-certify that future result."
+    }
+  ],
+  "test_semantics": [
+    "The exhaustion control exercises exact exhaustion and overshoot with both stopping-guard modes, refuses the mocked native call, and retains rejected cost accounting.",
+    "The remaining-budget control checks preparation cost 400000, old ledger cost 1000, native timeout min(caller cap,599000), and final cost421000 including a mocked20000 native interval.",
+    "The existing overrun/failure/guard controls remain meaningful. Their mocked results are not actual native qualification."
+  ],
+  "original_evidence": [
+    {
+      "name": "before.stderr",
+      "bytes": 11629,
+      "sha256": "150a2957a5dc625807f8674d645f365e4abefb279f3f33a55f132ee8fd06de3b",
+      "git_blob": "2804a1d5f288fe8d24d07afc59be884fbf335842",
+      "complete_blob_fetched_and_hashed": true
+    },
+    {
+      "name": "after.stderr",
+      "bytes": 1150,
+      "sha256": "2385c747464e10db3e1ae5028c4c62b6c6d1ada89bd5ec6229577c780368e10d",
+      "git_blob": "2350e741170a632aa17a6e9d02a1c96f4df26260",
+      "complete_blob_fetched_and_hashed": true
+    },
+    {
+      "name": "before.result.json",
+      "bytes": 16884,
+      "sha256": "0b9f4e148a597a3b8d49bc91e81709496dd94903ff0760bd18e13251bda5807f",
+      "git_blob": "a2997d57ed84f29fa81b62f0068576aa40355ce8",
+      "complete_blob_fetched_and_hashed": true
+    },
+    {
+      "name": "after.result.json",
+      "bytes": 17335,
+      "sha256": "e19b3b8b20b8d19acdc73e574843544ff0c2598d19e164c2b53c96e06d8a8138",
+      "git_blob": "5fae1fbabcb5c769ad784e3e5474573f084b3179",
+      "complete_blob_fetched_and_hashed": true
+    }
+  ],
+  "source_observations": {
+    "scope": "Exact21-file import closure plus unchanged official unittest gate; no full installed/source authority",
+    "before": {
+      "ids": [
+        "tests.test_hia_agent_macro_policy.MacroAdviceTests.test_request_preparation_exhaustion_blocks_native_and_is_charged",
+        "tests.test_hia_agent_macro_policy.MacroAdviceTests.test_request_preparation_reduces_native_timeout_without_renewal"
+      ],
+      "gate_exit_code": 1,
+      "unittest_methods": 2,
+      "failures": 6,
+      "errors": 0,
+      "unittest_seconds": 0.016,
+      "observed_child_seconds": 0.3649241789989901,
+      "source_before_after_equal": true,
+      "effect_audit": {
+        "foreign_library": 0,
+        "mapping": 0,
+        "network": 0,
+        "subprocess": 0
+      }
+    },
+    "after": {
+      "ids": [
+        "tests.test_hia_agent_macro_policy.MacroAdviceTests.test_request_preparation_exhaustion_blocks_native_and_is_charged",
+        "tests.test_hia_agent_macro_policy.MacroAdviceTests.test_request_preparation_reduces_native_timeout_without_renewal",
+        "tests.test_hia_agent_macro_policy.MacroAdviceTests.test_native_runtime_overrun_abstains_without_refund",
+        "tests.test_hia_agent_macro_policy.MacroAdviceTests.test_native_failure_remains_in_costed_next_state",
+        "tests.test_hia_agent_macro_policy.MacroStopGuardTests.test_guard_preserves_q32_conversion_and_budget_checks",
+        "tests.test_hia_agent_macro_policy.MacroStopGuardTests.test_guard_overrun_and_repeated_calls_keep_all_actual_cost"
+      ],
+      "gate_exit_code": 0,
+      "unittest_methods": 6,
+      "failures": 0,
+      "errors": 0,
+      "unittest_seconds": 0.021,
+      "observed_child_seconds": 0.3511412299994845,
+      "source_before_after_equal": true,
+      "effect_audit": {
+        "foreign_library": 0,
+        "mapping": 0,
+        "network": 0,
+        "subprocess": 0
+      }
+    },
+    "python": {
+      "version": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+      "pin": {
+        "bytes": 13363368,
+        "git_blob": "fc1b02c448b9d7b4e425bb1b33437054a674e437",
+        "sha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796"
+      }
+    },
+    "ctypes_bootstrap": "stdlib imported before effect audit; no product loaded then",
+    "prior_r1": {
+      "name": "r1-capsule",
+      "bytes": 50968,
+      "sha256": "2816a10faeafb3986a686a1745ab9ac9990310a25ae28b3e8a1f8b4feb0c8ac8",
+      "git_blob": "eff4a37b6d4db9c7b08d05995a018b09d4cdf81f"
+    },
+    "evidence_limit": "This peer reread the four listed complete original Git bodies and their contained source/tool observations. It did not independently rerun the test process, read all private original transport records, or obtain a new installed/Native result."
+  },
+  "peer_actions": {
+    "product_imports": 0,
+    "Source_runs": 0,
+    "Lean_runs": 0,
+    "Native_runs": 0,
+    "Actions_log_requests": 0,
+    "ref_writes": 0
+  },
+  "current_generation_status": "17b binding remains an unexecuted intermediate checkpoint. A fixture successor and a newly pinned author-map are required before the pending generation carrier is finalized."
+}

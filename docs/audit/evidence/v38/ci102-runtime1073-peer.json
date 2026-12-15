@@ -1,0 +1,354 @@
+{
+  "schema": "hia.audit.runtime1073-ci102-independent-peer.v1",
+  "scope": "Independent complete retained original-log analysis; no product execution or original endpoint access",
+  "status": "EXACT_HEAD_RUST_JOB_SUCCESS_WITH_PRESERVED_SKIPS_AND_SCOPE_LIMITS",
+  "repository": "TrillionniumFoundation/hepta-runtime",
+  "source_commit": "1073f32b68eb36eb934cd1b437fb0072c898f574",
+  "source_tree": "94d2ce84d88fb1abdc03aab16abc516a18f8b6fa",
+  "run_id": 49453547689,
+  "job_id": 152232730653,
+  "original": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "bytes": 1365739,
+    "sha256": "646c963f0fa3a531a7637a475c54c6accd0d704552564c55eba682f9ca25bbe2",
+    "git_blob": "29a9fe18b972fb1e50b1cb932b7a84c831cee519",
+    "custody": "Root original raw UTF-8 string in local envelope; independently recomputed all three byte identities before parsing"
+  },
+  "original_access": {
+    "reviewer_original_endpoint_calls": 0,
+    "reviewer_artifact_downloads": 0,
+    "git_original_fetches": 0,
+    "source": "Root's local once-retrieved original plus 30-step terminal metadata"
+  },
+  "metadata": {
+    "status": "completed",
+    "conclusion": "success",
+    "steps_observed": 30,
+    "all_steps_completed_success": 30,
+    "failed_cancelled_or_skipped_steps": 0,
+    "prospective_merge_job": "outside this exact-head original; no conclusion inferred"
+  },
+  "workflow": {
+    "path": ".github/workflows/ci.yml",
+    "git_blob": "362d59d08f453d487b443438eb4e57e05307228f",
+    "timeout_minutes": 150,
+    "rust_toolchain": "1.95.0",
+    "nextest_version": "0.9.137",
+    "nextest_retries": 0,
+    "nextest_threads": 1,
+    "no_fail_fast": true
+  },
+  "parser": {
+    "raw_unchanged": true,
+    "provider_bom_lines": [
+      1
+    ],
+    "normalization": "Only derived parser view removes the U+FEFF before the first timestamp, timestamp and ANSI rendering. Original bytes remain unchanged.",
+    "untimestamped_provider_header_continuations": [
+      9107,
+      9108
+    ],
+    "continuation_meaning": "The two exact multiline artifact exclusion paths in the upload header; retained as text, never parsed as result rows.",
+    "nextest": "Exact binary label plus test name; every ordinal 1..denominator is present once in original order. No unmatched nonseparator rows inside either run.",
+    "python": "Each Ran/OK group matched by order to its actual command; verbose rows or complete progress dot rows agree with each denominator.",
+    "parse_development": "Read-only parser initially rejected the two untimestamped upload-header continuations, Unicode nextest separator, and displayed two-line cargo command; only parser normalization was corrected. No original, product, test or qualification was rerun."
+  },
+  "rust_groups": [
+    {
+      "mode": "all-features",
+      "command": "cargo nextest run --locked --all-targets --all-features --test-threads 1 --retries 0 --no-fail-fast",
+      "start_line": 2087,
+      "summary_line": 4968,
+      "declared_binaries": 20,
+      "observed_pass_binaries": {
+        "hepta-runtime": 2770,
+        "hepta-runtime::bin/hepta-effect-ownerctl": 18,
+        "hepta-runtime::bin/hepta-runtime": 18,
+        "hepta-runtime::bin/hepta-runtime-jobctl": 53,
+        "hepta-runtime::rea_application_external": 1,
+        "hepta-runtime::rea_artifact_zip_worker": 2,
+        "hepta-runtime::rea_asar_external": 2,
+        "hepta-runtime::rea_evidence_checkpoint_external": 1,
+        "hepta-runtime::rea_javascript_graph_external": 2,
+        "hepta-runtime::rea_mcp_external": 2,
+        "hepta-runtime::rea_model_session_external": 1,
+        "hepta-runtime::rea_model_worker": 4,
+        "hepta-runtime::rea_web_external": 1,
+        "hepta-runtime::rea_worker": 4
+      },
+      "observations": 2879,
+      "unique": 2879,
+      "duplicates": 0,
+      "passed": 2879,
+      "skipped_summary": 46,
+      "skipped_ids": "NOT_LISTED_IN_ORIGINAL_LOG",
+      "summary_wall_seconds": "283.413"
+    },
+    {
+      "mode": "no-default-features",
+      "command": "cargo nextest run --locked --all-targets --no-default-features --test-threads 1 --retries 0 --no-fail-fast",
+      "start_line": 5916,
+      "summary_line": 8752,
+      "declared_binaries": 19,
+      "observed_pass_binaries": {
+        "hepta-runtime": 2763,
+        "hepta-runtime::bin/hepta-effect-ownerctl": 18,
+        "hepta-runtime::bin/hepta-runtime-jobctl": 53
+      },
+      "observations": 2834,
+      "unique": 2834,
+      "duplicates": 0,
+      "passed": 2834,
+      "skipped_summary": 34,
+      "skipped_ids": "NOT_LISTED_IN_ORIGINAL_LOG",
+      "summary_wall_seconds": "276.221"
+    }
+  ],
+  "rust_cross_feature": {
+    "pass_observations": 5713,
+    "unique_pass_ids": 2881,
+    "shared_ids": 2832,
+    "all_features_only_count": 47,
+    "no_default_features_only_count": 2,
+    "symmetric_difference": 49,
+    "skipped_summary_counts": [
+      46,
+      34
+    ],
+    "skipped_ids": null,
+    "skips_boundary": "The original reports 46 and 34 skipped tests only in Starting/Summary. No SKIP ID rows or skip reasons are present. Counts are retained separately and are not passed tests."
+  },
+  "python": {
+    "groups": 34,
+    "observations": 952,
+    "passed": 951,
+    "skipped": 1,
+    "named_observations": 742,
+    "named_unique_ids": 742,
+    "dot_only_observations": 210,
+    "whole_suite_unique_ids": null,
+    "skip": {
+      "command": "/usr/bin/python3 -B tests/search_worker_tests.py",
+      "observations": 17,
+      "passed": 16,
+      "skipped": 1,
+      "id": null,
+      "reason": null,
+      "progress": "...........s.....",
+      "boundary": "The dot-only original does not name the skipped test or its reason."
+    },
+    "catalog": {
+      "path": "tests/hia_mcp_catalog_tests.py",
+      "actual_methods": 15,
+      "passed": 15,
+      "scope": "This exact 1073 job, including fixed default/C703 and leaf/ARM catalog expectations; no old Source40/Source44 result substituted."
+    },
+    "ledger_tests": {
+      "path": "tests/rea_compatibility_ledger_tests.py",
+      "actual_methods": 29,
+      "passed": 29
+    },
+    "rea_discovery_tests": {
+      "pattern": "rea_*tests.py",
+      "observations": 362,
+      "passed": 362
+    },
+    "whole_suite_note": "952 is an observation denominator across 34 commands; it is not asserted to be 952 unique test IDs."
+  },
+  "gates": [
+    {
+      "gate": "source HEAD binding",
+      "status": "success",
+      "evidence": "raw checked-out full SHA and EXPECTED_HEAD_SHA; terminal step3 success"
+    },
+    {
+      "gate": "cargo fmt --all -- --check",
+      "status": "success",
+      "step": 6
+    },
+    {
+      "gate": "locked cargo check all targets",
+      "features": [
+        "all-features",
+        "no-default-features"
+      ],
+      "status": "success",
+      "steps": [
+        7,
+        8
+      ]
+    },
+    {
+      "gate": "locked cargo clippy all targets, -D warnings",
+      "features": [
+        "all-features",
+        "no-default-features"
+      ],
+      "status": "success",
+      "steps": [
+        9,
+        10
+      ]
+    },
+    {
+      "gate": "both original nextest feature runs",
+      "status": "success",
+      "steps": [
+        13,
+        20
+      ],
+      "boundaries": "All PASS IDs and original skipped denominators retained"
+    },
+    {
+      "gate": "release all-features --bins --examples",
+      "status": "success",
+      "step": 21,
+      "original_finished_text": "Finished `release` profile [optimized] target(s) in 9m 20s"
+    }
+  ],
+  "release_observations": {
+    "release_image_sha256": "4b8c7cd0c1582e076199aa1166803414f0e5a2f7b0e2331494ee397e13df14b4",
+    "javascript_cancellation": {
+      "step": 22,
+      "status": "success",
+      "raw_json_phases": [
+        "runtime_copy_verified",
+        "baseline_mcp_worker_succeeded",
+        "owned_worker_sigstop_confirmed",
+        "cancellation_observed",
+        "same_owner_recovery_succeeded"
+      ],
+      "cancellation_elapsed_seconds": 0.020974131,
+      "qualified_reported": true,
+      "qualification_json_sha256": "ec988cb6c8cba75fa82e6cd2fb3e8614bfeda876193f6efffb866527bd22c891",
+      "cleanup": {
+        "worker_absent_before_cleanup": true,
+        "manual_worker_sigkill_sent": false,
+        "parent_exit_code": 0,
+        "parent_reaped": true,
+        "reader_threads_joined": true,
+        "reader_errors": [],
+        "worker_absent_at_end": true
+      },
+      "boundary": "Actual release JavaScript worker cancellation/recovery scope only. Qualification JSON/ZIP itself was not separately fetched."
+    },
+    "rea_release_smoke": {
+      "step": 24,
+      "status": "success",
+      "evidence": "The original full command assertions and terminal step success.",
+      "checks": [
+        "minimal WASM preview",
+        "file_and_network_syscalls_denied probe",
+        "truncated ELF nonzero exit with no stdout and nonempty stderr"
+      ],
+      "coverage_status": "partial",
+      "rea_evidence_compatible": false,
+      "boundary": "Redirected smoke JSON bodies are not printed in the log; no broad isolation or native backend parity claim."
+    },
+    "zip_worker_static": {
+      "step": 25,
+      "status": "success",
+      "good_fixture_entries": 4,
+      "checks": [
+        "Python-written ZIP inert APK role hints",
+        "APK signing-block framing only",
+        "four malformed archives refused with empty stdout and nonempty stderr"
+      ],
+      "malformed_cases": [
+        "truncated",
+        "duplicate",
+        "bad-apk-signing-block",
+        "bad-local-crc"
+      ],
+      "coverage_status": "partial",
+      "rea_evidence_compatible": false,
+      "cryptographic_signature_verified": false,
+      "boundary": "Assertions and successful original step support static worker framing behavior; fixture artifact bytes were not downloaded."
+    },
+    "stderr_backpressure": {
+      "step": 27,
+      "status": "PASS",
+      "source_commit": "1073f32b68eb36eb934cd1b437fb0072c898f574",
+      "report_sha256": "31d212bf046250fb12a51b736342ca9e9cc9183dd5dde0344e69fbcd04f5bec5",
+      "report_bytes": 5614,
+      "all_replies_before_stderr_release": true,
+      "cases": [
+        {
+          "trace_enabled": false,
+          "actual_audit_trace_seen": false,
+          "dispatch_refused": true,
+          "returncode": 0,
+          "error": null
+        },
+        {
+          "trace_enabled": true,
+          "actual_audit_trace_seen": true,
+          "dispatch_refused": true,
+          "returncode": 0,
+          "error": null
+        }
+      ],
+      "boundary": "Actual two-case release MCP diagnostic backpressure observation; not compiler-owned HIA MCP qualification."
+    }
+  },
+  "rea_mapping": {
+    "mapping_check": "PASS",
+    "published_tools": 229,
+    "qualified_tools": 0,
+    "open_tools": 229,
+    "parity_gate": "OPEN",
+    "raw_reference_authenticity": "NOT_REVERIFIED",
+    "native_interfaces": 37,
+    "families": 18,
+    "implementation_counts": {
+      "absent": 187,
+      "partial_operation": 23,
+      "related_facility": 19
+    }
+  },
+  "artifacts": [
+    {
+      "name": "rea-js-cancellation-runtime-head-ci-1073f32b68eb36eb934cd1b437fb0072c898f574-1",
+      "file_count_claimed": 14,
+      "bytes_claimed": 12340,
+      "artifact_id": 16843722633,
+      "sha256_claimed": "2b613a9ba93c82861114dab7ca6567ef3a39956344bb561394cee34f2fa3d9bc",
+      "scope": "publication metadata in original log; ZIP bytes not retrieved or verified",
+      "line": 9103
+    },
+    {
+      "name": "rea-zip-preview-1073f32b68eb36eb934cd1b437fb0072c898f574-1",
+      "file_count_claimed": 16,
+      "bytes_claimed": 5376,
+      "artifact_id": 16843482904,
+      "sha256_claimed": "9d739aac27967b0e298279395e665e541df7f7f3ee58935003fe59a61703d0b7",
+      "scope": "publication metadata in original log; ZIP bytes not retrieved or verified",
+      "line": 9239
+    },
+    {
+      "name": "mcp-diagnostic-backpressure-runtime-head-ci-1073f32b68eb36eb934cd1b437fb0072c898f574-1",
+      "file_count_claimed": 13,
+      "bytes_claimed": 5388,
+      "artifact_id": 16843184822,
+      "sha256_claimed": "cbab2fa507fd446d446989ae903ec55fa188cdb4c39d150120cc1492df13e373",
+      "scope": "publication metadata in original log; ZIP bytes not retrieved or verified",
+      "line": 9287
+    }
+  ],
+  "inventory": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "bytes": 644628,
+    "sha256": "a585833a787d1b02f1d3dcc4a78a93fe7591ce528dc4927b0386fd0683eeaf2d",
+    "git_blob": "2190395e9ddf00e3db8deb2ae6297f1f9c39a80a",
+    "contents": "Complete sorted Rust test-ID dictionary; both original ordered execution-index lists, durations and original line numbers; all 34 Python groups and visible IDs; original command headers, terminal steps and JSON observations. Exact JSON integer text preserved in locally produced bytes."
+  },
+  "nonclaims": [
+    "No qualification transfer from CI84/CI74 or earlier feature counts.",
+    "No HIA compiler-owned/full-f0 Native or MCP execution is established by this Rust job.",
+    "No same-source joint Hepta/Runtime MCP gate is established.",
+    "No artifact ZIP byte/CRC validation or artifact content review was performed.",
+    "No claim that all declared test binaries emitted named PASS rows: Starting reports20/19 binaries, while14/3 labels have PASS rows.",
+    "No Source/Rust/Native rerun, ref write, workflow launch or original Actions log request by this reviewer."
+  ],
+  "local_status": "Complete inventory and this review retained in isolated audit_state/runtime_agent_ci102_peer; product trees unchanged"
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "hia.audit.compact-reference-root-review.v1",
+  "base": "97750a09f9de5728e8859a57597ae56b42575571",
+  "patch": {
+    "bytes": 9625,
+    "sha256": "92e70d5ce1ece3eab661a1d79f81ab31cc5227a78cdf44bdfad74cf2cb5b410a",
+    "git_blob": "93bea51c81479856423562186d56123c17d50282"
+  },
+  "strict_paths": 2,
+  "strict_hunks": 3,
+  "source": {
+    "actual_ids": [
+      "tests.test_hia_selfhost.SelfhostSourceTests.test_reference_process_envelopes_refuse_changed_identity_payload_and_provenance",
+      "tests.test_hia_selfhost.SelfhostSourceTests.test_reference_writers_keep_complete_payload_and_fresh_identity"
+    ],
+    "tests": 2,
+    "unittest_seconds": 0.098,
+    "method_seconds": 0.4435284849987511,
+    "exit_code": 0,
+    "materialized_files": 1331,
+    "all_materialized_pins_join_base_or_two_changed_files": true,
+    "actual_loaded_modules": 39,
+    "all_loaded_module_pins_join_materialized": true,
+    "unchanged_observation": true,
+    "reported_cleanup": {
+      "complete": true,
+      "echild": true,
+      "elapsed_seconds": 0.00006895399928907864
+    }
+  },
+  "originals": {
+    "stderr": {
+      "bytes": 492,
+      "sha256": "88126ec5d4dbc3408b2d7b1b4e880799854fda2a3151edfc4a8fdf78cc73dd0d",
+      "git_blob": "a05276ca269c42a39c47abfd5fc71903874ea267"
+    },
+    "result": {
+      "bytes": 838,
+      "sha256": "e52c19f44c7c6cc925f1a56eeaba1f82c875186dd3ef9da06baa420d08f0f198",
+      "git_blob": "2c479650f84dabc0c4ac6744e29fefa73f98e73c"
+    },
+    "child": {
+      "bytes": 10614,
+      "sha256": "f0271055167250c4afd5c1c56b721b3a524c46f09eeea2047ed0bdbeb5da75b3",
+      "git_blob": "1ddf07c09123bd1da8320662e8f9faaf53520a42"
+    },
+    "source_map": {
+      "bytes": 311243,
+      "sha256": "ea3b1f505d9b99ae423cab75ed5a606bd292693a6d48e529925431596b101885",
+      "git_blob": "8e98738b4b2ae24b06d06fc19aaba08856a6067c"
+    }
+  },
+  "implementation": [
+    "Only two outer JSON writers change to compact dumps plus original LF; sorted keys and default Unicode/number conversion retained.",
+    "Fresh17 worker inventory, two-worker cap, independent VM construction, snapshots, envelope validation and fresh raw report hashes unchanged.",
+    "Keyword internal ordinary-reference indentation2 byte binding and compilation receipt writers unchanged; Source invokes original materializer.",
+    "Controlled Source uses mocked worker/native boundaries, real file writer/readers and thread scheduling; no VM or Native qualification.",
+    "No speed or180-second cold qualification claim; own whole Native required after official metadata generation."
+  ],
+  "status": "SOURCE2_REVIEWED_COLD_PERFORMANCE_UNMEASURED"
+}

@@ -1,0 +1,27 @@
+test_native_helper_selection_is_bound_without_changing_legacy_identity (tests.test_hia_agent_macro_policy.MacroEntryTests.test_native_helper_selection_is_bound_without_changing_legacy_identity) ... ERROR
+
+======================================================================
+ERROR: test_native_helper_selection_is_bound_without_changing_legacy_identity (tests.test_hia_agent_macro_policy.MacroEntryTests.test_native_helper_selection_is_bound_without_changing_legacy_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hia-17b-ndu-clock-fix-r1/r2/before/source/tests/test_hia_agent_macro_policy.py", line 604, in test_native_helper_selection_is_bound_without_changing_legacy_identity
+    result = advise_macro(wire(data), bridge={})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hia-17b-ndu-clock-fix-r1/r2/before/source/hepta/hia_agent_macro_policy.py", line 395, in advise_macro
+    elapsed = time.perf_counter_ns() - started
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py", line 1200, in _execute_mock_call
+    result = next(effect)
+             ^^^^^^^^^^^^
+StopIteration
+
+----------------------------------------------------------------------
+Ran 1 test in 0.036s
+
+FAILED (errors=1)

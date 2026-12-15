@@ -1,0 +1,579 @@
+{
+  "schema": "hia.audit.selected-core-mapping-certificate-independent-peer.v1",
+  "reviewer": "runtime_agent_audit",
+  "repository": "TrillionniumFoundation/Hepta",
+  "status": "NO_CONFIRMED_STATIC_BLOCKER_IN_REVIEWED_SCOPE",
+  "purpose": "Independent review of the actual Core and mapping renderer, connection to immutable Lean checker/soundness components, original two Core mutation controls, dependency restrictions, and the existing Source9 records.",
+  "execution_by_reviewer": {
+    "source": 0,
+    "python": 0,
+    "lean": 0,
+    "native": 0,
+    "workflow": 0,
+    "actions_original_requests": 0,
+    "ref_writes": 0,
+    "product_writes": 0
+  },
+  "author_index": {
+    "bytes": 8700,
+    "sha256": "9faf3d34290c1a0c7cddd88c9866e7af8831f59b715b055a8cdf0c3b9c276245",
+    "git_blob": "add98379d7b1942cd82140a155735636a19189e3"
+  },
+  "author_bundle": {
+    "bytes": 312804,
+    "sha256": "5430540a2e63ea691c594a7c948c23b87c8d64eeaadbcef50b293c46288332e0",
+    "git_blob": "add858c5a758794e763bbfd23c7838b6d9ff7f39"
+  },
+  "source_capsule": {
+    "bytes": 60129,
+    "sha256": "6a188fd792f52eea2973bfa5d61b7c534ca3948a7e3164959d5f2feedac75624",
+    "git_blob": "5bc6a449f409a313192655d9c42c99ba66f6685a"
+  },
+  "source_pack": {
+    "bytes": 427178,
+    "sha256": "132ff1f206d7dc9b16133b300fba83c945927f4f6b74f3fd610f12112991545c",
+    "git_blob": "82ddc7a20c20b2b7ed7323e51e3592f6e1e3bb2c"
+  },
+  "base": {
+    "commit": "97750a09f9de5728e8859a57597ae56b42575571",
+    "tree": "b9a4ec8002278d9c92fe7f077e09802f7d46475e",
+    "file_count": 3401,
+    "total_bytes": 92441328
+  },
+  "candidate": {
+    "commit": null,
+    "git_tree": "4d73b2e3291a44ad63a58af23d048d2eb8e8c9a1",
+    "file_count": 3411,
+    "total_bytes": 92556922,
+    "full_git_leaf_map": {
+      "bytes": 657104,
+      "sha256": "6eb262e33650097dd102069429d699a475e03428ae6721c0ffede7a15c676e9f",
+      "git_blob": "097c1e0ab7e1a1544d49f4d3bced7e46553ab041"
+    },
+    "map_kind": "All leaves have actual Git blob/mode/bytes. SHA256 is added for all eleven candidate paths. Old 3400 bodies were not redundantly fetched; their complete Git identities remain base."
+  },
+  "mechanical": {
+    "full_after_and_existing_before_read": true,
+    "strict_paths": 11,
+    "strict_hunks": 17,
+    "forward_and_reverse_equal": true,
+    "true_nul_candidate_tree": "4d73b2e3291a44ad63a58af23d048d2eb8e8c9a1",
+    "file_count": 3411,
+    "total_bytes": 92556922,
+    "original_unchanged_leaves": 3400,
+    "qualifier_functions": {
+      "method": "literal top-level function spans, including unchanged adjacent decorators",
+      "same": [
+        "digest",
+        "require",
+        "_json",
+        "_model_text",
+        "mutation_documents",
+        "theorem_dependencies",
+        "_source_identity",
+        "_support_identity",
+        "_run_lean",
+        "native_case_arguments",
+        "_native",
+        "main"
+      ],
+      "changed": [
+        "export_program",
+        "qualify",
+        "validate_report"
+      ],
+      "before_count": 15,
+      "after_count": 15
+    },
+    "original_exporter_prefix_through_generated_old_program_and_theorem_byte_equal": true,
+    "eight_components_independently_fetched_at_actual_origin_and_byte_equal": [
+      {
+        "path": "docs/audit/components/selected_ssa_reflection_v1/HiaSelectedSsaReflection.lean",
+        "origin_commit": "b9adf40dd7974132e9b8bc54d17063eb988a7bca",
+        "bytes": 10082,
+        "sha256": "715dc98923b712cd4c7f4c9967532aa4212859186dd2982c168b3bf47606b6b9",
+        "git_blob": "e4fd1a4db19c3c261107a0d60c558a1b48383c0a",
+        "byte_equal": true
+      },
+      {
+        "path": "docs/audit/components/selected_ssa_reflection_v1/prepare.py",
+        "origin_commit": "b9adf40dd7974132e9b8bc54d17063eb988a7bca",
+        "bytes": 20091,
+        "sha256": "4c67751cafd8f07989122c6c2c20351a66f964f49e9645ddf6329bb09b5599ab",
+        "git_blob": "2d6d38e34f4305e09f31649968e34adb339459f4",
+        "byte_equal": true
+      },
+      {
+        "path": "docs/audit/components/selected_ssa_reflection_v1/plan.json",
+        "origin_commit": "b9adf40dd7974132e9b8bc54d17063eb988a7bca",
+        "bytes": 666,
+        "sha256": "088b3b59860d05a25478078ced8921c267f94be609640ae689d1a8e12b7b5aaf",
+        "git_blob": "0f5f6d7ce0d93a56c9a9a4223f7e72f3ca2708fd",
+        "byte_equal": true
+      },
+      {
+        "path": "docs/audit/components/selected_ssa_reflection_v1/README.md",
+        "origin_commit": "b9adf40dd7974132e9b8bc54d17063eb988a7bca",
+        "bytes": 9513,
+        "sha256": "808d8b00aa4866977f35e7029bc9dd49c4f3bef4ae08b68afe9ec2b9164e9749",
+        "git_blob": "dd04e11e2b01ba838179e265ccdcf11a5cad504b",
+        "byte_equal": true
+      },
+      {
+        "path": "docs/audit/components/selected_ssa_certificate_soundness_v1/HiaSsaCertificateSoundness.lean",
+        "origin_commit": "b9adf40dd7974132e9b8bc54d17063eb988a7bca",
+        "bytes": 18366,
+        "sha256": "12a28d9e33997b38c0b5c61693645ca792c14791cb767e7b5a5eea008c32f988",
+        "git_blob": "b5fadb6c34cca2a37515c5195b3c6eea413420ac",
+        "byte_equal": true
+      },
+      {
+        "path": "docs/audit/components/selected_ssa_certificate_soundness_v1/prepare.py",
+        "origin_commit": "b9adf40dd7974132e9b8bc54d17063eb988a7bca",
+        "bytes": 19130,
+        "sha256": "dfe979cd0e83536bcf6f2f84c6f7d3a000a3ecd87c69ad4661ceed68860e2e22",
+        "git_blob": "753072dba348cf5f2c91df38a800f1a568ec6981",
+        "byte_equal": true
+      },
+      {
+        "path": "docs/audit/components/selected_ssa_certificate_soundness_v1/plan.json",
+        "origin_commit": "b9adf40dd7974132e9b8bc54d17063eb988a7bca",
+        "bytes": 2082,
+        "sha256": "7d08ac50d46f3b668714697d5eae411a6090b9250ac1f370e3181cdbb73d671a",
+        "git_blob": "448b6a356762da99dc6a55c5a8206c503e2f1462",
+        "byte_equal": true
+      },
+      {
+        "path": "docs/audit/components/selected_ssa_certificate_soundness_v1/README.md",
+        "origin_commit": "b9adf40dd7974132e9b8bc54d17063eb988a7bca",
+        "bytes": 10527,
+        "sha256": "bd057ffa896995c8e667228c1e08374d7bd2683285490bad01635708dbfbee9c",
+        "git_blob": "f5c10e5c9b5a8ebe90c7f4e265a2239bc531f4db",
+        "byte_equal": true
+      }
+    ],
+    "changed_paths": [
+      {
+        "path": "tools/qualify_hia_selected_formal.py",
+        "hunks": 7,
+        "before": "9b8a54ad45d0c19a5aac7cc6455331504fab6df4",
+        "after": "f0cedc264b087c4e879656996c7e6366bb7757e9",
+        "strict": true
+      },
+      {
+        "path": "tools/hia_selected_certificate.py",
+        "hunks": 1,
+        "before": null,
+        "after": "155aadb3e887e860ee65d1d693267689a4f868ee",
+        "strict": true
+      },
+      {
+        "path": "tests/test_hia_selected_certificate_export.py",
+        "hunks": 1,
+        "before": null,
+        "after": "323be57ba158ec120168b992d9e3a1ae08eefd55",
+        "strict": true
+      },
+      {
+        "path": "docs/audit/components/selected_ssa_reflection_v1/HiaSelectedSsaReflection.lean",
+        "hunks": 1,
+        "before": null,
+        "after": "e4fd1a4db19c3c261107a0d60c558a1b48383c0a",
+        "strict": true
+      },
+      {
+        "path": "docs/audit/components/selected_ssa_reflection_v1/prepare.py",
+        "hunks": 1,
+        "before": null,
+        "after": "2d6d38e34f4305e09f31649968e34adb339459f4",
+        "strict": true
+      },
+      {
+        "path": "docs/audit/components/selected_ssa_reflection_v1/plan.json",
+        "hunks": 1,
+        "before": null,
+        "after": "0f5f6d7ce0d93a56c9a9a4223f7e72f3ca2708fd",
+        "strict": true
+      },
+      {
+        "path": "docs/audit/components/selected_ssa_reflection_v1/README.md",
+        "hunks": 1,
+        "before": null,
+        "after": "dd04e11e2b01ba838179e265ccdcf11a5cad504b",
+        "strict": true
+      },
+      {
+        "path": "docs/audit/components/selected_ssa_certificate_soundness_v1/HiaSsaCertificateSoundness.lean",
+        "hunks": 1,
+        "before": null,
+        "after": "b5fadb6c34cca2a37515c5195b3c6eea413420ac",
+        "strict": true
+      },
+      {
+        "path": "docs/audit/components/selected_ssa_certificate_soundness_v1/prepare.py",
+        "hunks": 1,
+        "before": null,
+        "after": "753072dba348cf5f2c91df38a800f1a568ec6981",
+        "strict": true
+      },
+      {
+        "path": "docs/audit/components/selected_ssa_certificate_soundness_v1/plan.json",
+        "hunks": 1,
+        "before": null,
+        "after": "448b6a356762da99dc6a55c5a8206c503e2f1462",
+        "strict": true
+      },
+      {
+        "path": "docs/audit/components/selected_ssa_certificate_soundness_v1/README.md",
+        "hunks": 1,
+        "before": null,
+        "after": "f5c10e5c9b5a8ebe90c7f4e265a2239bc531f4db",
+        "strict": true
+      }
+    ]
+  },
+  "semantic_findings": [
+    {
+      "area": "Actual SSA and mapping are independently rendered",
+      "finding": "The original exporter first verifies explicit primitive Core and retains its one-function/two-u32/no-effects/one-straight-line-block/1..128 literal-or-wrapping-add/sub profile. New actualSsa names, operations and return are read from that verified Core; actualCertificate indices, operands, result slots and emitted operations are read from the original mapping. Each mapping row also canonically binds its hia_operation to the corresponding Core operation. In-range wrong mappings are preserved for the checker, not repaired."
+    },
+    {
+      "area": "Closed render boundary",
+      "finding": "Identifiers use the existing bounded ASCII rule and exclude __hia_. Naturals reject bool/non-int; operand lists and operation count are bounded. Emitted register-operation text is parsed and required to equal its canonical closed form. The new helper does not interpolate arbitrary Lean. The original proof-model prefix and two-theorem print suffix are required before extension; all four proof-source size/SHA identities are checked. The combined input retains the existing one-MiB limit."
+    },
+    {
+      "area": "First bridge is an actual finite check",
+      "finding": "actual_certificate_checked requires checkCertificate actualSsa actualCertificate = true by decide. It does not replace actual data with the historical fixed audit fixture or take acceptance as a caller premise."
+    },
+    {
+      "area": "rfl binds the old exported register program",
+      "finding": "actual_export_matches_certificate requires HiaSelectedCore.selectedProgram = registerProgram actualCertificate by rfl. The original exporter prefix, selectedProgram, fixed specification theorem, and original print statements are byte-preserved. The separate checkCertificate obligation checks mapping metadata which registerProgram itself does not inspect."
+    },
+    {
+      "area": "Independent SSA semantics",
+      "finding": "actual_export_matches_ssa rewrites the exact old exported Program using the rfl bridge, then instantiates the unchanged checked_certificate_soundness theorem on actualSsa/actualCertificate and actual_certificate_checked. Its extracted .2 x y then .1 matches the actual generic theorem type. The old register machine and named SSA machine remain distinct definitions."
+    },
+    {
+      "area": "External specification bridge",
+      "finding": "actual_ssa_meets_fixed_specification rewrites through actual_export_matches_ssa and uses the original selected_program_correct. There is no new fixed fixture used as a substitute for the actual Core, and no new axiom or sorry introduced by the bridge text. This is static structural review; these four new obligations have not been run through Lean."
+    },
+    {
+      "area": "Original two negative Core mutations retained",
+      "finding": "mutation_documents remains byte-identical and still changes the first actual wrapping addition to subtraction, and the actual return to the first argument. Original denominator two and one-positive-plus-two-negative Lean calls remain. Both mutated actual programs are re-exported, so their SSA/certificate correspondence may still be valid while the old external specification must fail."
+    },
+    {
+      "area": "Negative dependency precision",
+      "finding": "The original two-theorem parser is unchanged. A negative must retain the original run_append dependency list exactly and reach selected_program_correct with sorryAx under the old rule. For the four new theorem names, inventory must be exact, each of the first three dependency lists must exactly equal the positive list, and only the fourth may include sorryAx (which must be present), alongside the standard allowed axioms. A broad broken=True permission is not applied to all four."
+    },
+    {
+      "area": "Positive dependency precision",
+      "finding": "The four new names are unique/exact; missing, duplicate or extra namespace theorem entries are rejected. Positive dependencies permit only propext, Quot.sound, Classical.choice and reject error: or sorryAx. Synthetic dependency strings in Source tests are parser fixtures and are not presented as kernel evidence."
+    },
+    {
+      "area": "Retained report remains revalidated",
+      "finding": "validate_report re-exports the retained actual source, compares canonical Core, full positive and two negative Lean inputs, mapping, source identities, output hashes, original and new dependency inventories, fixed claims and scope. It does not accept preparation_only metadata as an execution or proof authorization."
+    },
+    {
+      "area": "Original runtime and claims boundary",
+      "finding": "_run_lean, _native, native cases, binary/support identity functions, original mutation function, original source tests and main are byte-identical. Per-Lean 60 seconds/one-MiB output and original three calls remain. No new Native call or whole-language/Python/LLVM/native refinement claim is added."
+    }
+  ],
+  "source_test_review": {
+    "source_pack_scope": "37 exact files, not a full checkout or installed distribution qualification",
+    "source_pack_and_snapshot_rows_verified": 37,
+    "each_body_size_sha_git_verified": true,
+    "all_old_rows_match_actual_97750_and_all_changed_rows_match_candidate": true,
+    "before_after_snapshot_byte_equal": true,
+    "tool_before_after_public_bytes_and_original_pins_equal": true,
+    "result": {
+      "bytes": 2822,
+      "sha256": "de50825f0214b620786b4d8f82fe8f4acd479b84b337af077469b83199dc661c",
+      "git_blob": "bf63c8569aef1f47fa755e4fb846c0fc2f765750"
+    },
+    "stderr": {
+      "bytes": 1870,
+      "sha256": "582087117de5e3f101a4e37da8e785bb4ad097f8fc21e839386a4194569153e8",
+      "git_blob": "11a921130d148fe38dd320cf3040fbc7a9fa0ccd"
+    },
+    "stdout": {
+      "bytes": 47,
+      "sha256": "42d96a6069097e8110cdda5acdf2a2dd9c1ba2b4c79f5c5d7f998c110ee821e1",
+      "git_blob": "fc06fa56a42d0004a26fa4a7f451fd76ad0b8733"
+    },
+    "actual_unique_ids": [
+      "SelectedFormalInputTests.test_export_uses_actual_instruction_order_and_independent_machine",
+      "SelectedFormalInputTests.test_changed_real_opcode_changes_the_imported_program_but_not_specification",
+      "SelectedFormalInputTests.test_export_profile_rejects_checked_arithmetic_wrong_width_and_branch",
+      "SelectedFormalInputTests.test_fake_lean_is_rejected_before_it_can_print_a_claim",
+      "SelectedCertificateExportSourceTests.test_actual_names_operations_and_return_are_not_the_fixed_audit_fixture",
+      "SelectedCertificateExportSourceTests.test_wrong_mapping_is_preserved_for_kernel_obligations_and_not_repaired",
+      "SelectedCertificateExportSourceTests.test_reviewed_proof_source_identity_is_required_before_extension",
+      "SelectedCertificateExportSourceTests.test_dependency_parser_rejects_missing_extra_axioms_and_broad_negative_allowance",
+      "SelectedCertificateExportSourceTests.test_validator_requires_new_proofs_and_original_mutations_without_authority_promotion"
+    ],
+    "ids_equal_expected_original_order": true,
+    "old_input_methods": 4,
+    "new_source_methods": 5,
+    "tests_run": 9,
+    "passed": 9,
+    "skipped": 0,
+    "unittest_seconds": 0.105,
+    "method_seconds": 0.32533420999970986,
+    "outer_exit_code": 0,
+    "python_version": "3.12.16",
+    "audit": {
+      "mmap": 0,
+      "named_library": 0,
+      "network": 0,
+      "process": 0,
+      "stdlib_ctypes_bootstrap": 1
+    },
+    "lean_runs": 0,
+    "native_runs": 0,
+    "new_test_meaning": [
+      "Actual renamed SSA and an additional unused constant are rendered; 128 operations accepted and 129 rejected.",
+      "Incorrect in-range operand/output/return/emitted mappings are preserved for kernel obligations; malformed numbers/text are rejected and caller mapping is not aliased.",
+      "Altered reviewed proof bytes are rejected.",
+      "New dependency parser refuses missing/duplicate/extra/unexpected axioms, first-three negative contamination or changed otherwise-allowed dependencies, and absent final expected sorryAx.",
+      "Retained report requires new dependencies and original two mutations, original model and first-three dependency equality, exact mapping and unpromoted claims."
+    ],
+    "not_executed": "The unchanged Kernel tests were not selected. No new Lean bridge, Native execution, whole-repository qualification, or performance claim follows from these nine tests."
+  },
+  "publication_projection": {
+    "resolved": true,
+    "change": "Only outer-tool-response.json chunk_id is masked as <private> and marked explicit_projection. The exact original identity is retained. No other evidence, result, source, patch, candidate tree or execution changed.",
+    "verified": {
+      "capsule_pin": {
+        "bytes": 60129,
+        "sha256": "6a188fd792f52eea2973bfa5d61b7c534ca3948a7e3164959d5f2feedac75624",
+        "git_blob": "5bc6a449f409a313192655d9c42c99ba66f6685a"
+      },
+      "bundle_pin": {
+        "bytes": 312804,
+        "sha256": "5430540a2e63ea691c594a7c948c23b87c8d64eeaadbcef50b293c46288332e0",
+        "git_blob": "add858c5a758794e763bbfd23c7838b6d9ff7f39"
+      },
+      "index_pin": {
+        "bytes": 8700,
+        "sha256": "9faf3d34290c1a0c7cddd88c9866e7af8831f59b715b055a8cdf0c3b9c276245",
+        "git_blob": "add98379d7b1942cd82140a155735636a19189e3"
+      },
+      "only_record_changed": [
+        {
+          "path": "outer-tool-response.json",
+          "original": {
+            "bytes": 388,
+            "sha256": "b7ff9326624127e218a32e0ba1fbb8a7edcf6e6f3d27d328e322e67da1832320",
+            "git_blob": "b77d89882e8138cf73e2ac3cb00a1adc68544ea1"
+          },
+          "public": {
+            "bytes": 391,
+            "sha256": "1cc7cc149426c50b246abd3893a51ca5265ecbd2ef20c88405a9fc370ae3066a",
+            "git_blob": "6f7316962ef761cd9bb5bd338d716d492d0efa70"
+          },
+          "representation": "explicit_projection"
+        }
+      ],
+      "representations": {
+        "explicit_projection": 5,
+        "original_bytes": 8
+      },
+      "all_product_files_and_patch_and_tree_unchanged": true,
+      "source_results_and_other_originals_unchanged": true,
+      "new_execution": false
+    },
+    "records": [
+      {
+        "path": "prepare-result.json",
+        "representation": "explicit_projection",
+        "original": {
+          "bytes": 13204,
+          "sha256": "b43a0df8ee6076d6b8b3cbc1c1fb11019536181ab55f733c8b7cbd718599ad95",
+          "git_blob": "08ca7c82dd7a973072571c708f91ad0e9b940e01"
+        },
+        "public": {
+          "bytes": 13145,
+          "sha256": "688dc803ae98adf272ca2c658c2311ee468cc5b89c1fead95344d4420b43eceb",
+          "git_blob": "bbc930ebc5c57a367abe116cb44e22902e822a40"
+        }
+      },
+      {
+        "path": "outer-tool-request.json",
+        "representation": "explicit_projection",
+        "original": {
+          "bytes": 294,
+          "sha256": "a162630c429f042ef7cbd6ff542cdbd231b512113465666e06e85c4cb56e0575",
+          "git_blob": "f036520cd968db31e44550555b757ae9fb17f659"
+        },
+        "public": {
+          "bytes": 234,
+          "sha256": "cf80c4a53bc99d2201e883d2555626063a5d2bff7a377b796b62a9adab731c8c",
+          "git_blob": "ff41ec9ed275a92d4b63b25284ac04e3e3008e0a"
+        }
+      },
+      {
+        "path": "outer-tool-response.json",
+        "representation": "explicit_projection",
+        "original": {
+          "bytes": 388,
+          "sha256": "b7ff9326624127e218a32e0ba1fbb8a7edcf6e6f3d27d328e322e67da1832320",
+          "git_blob": "b77d89882e8138cf73e2ac3cb00a1adc68544ea1"
+        },
+        "public": {
+          "bytes": 391,
+          "sha256": "1cc7cc149426c50b246abd3893a51ca5265ecbd2ef20c88405a9fc370ae3066a",
+          "git_blob": "6f7316962ef761cd9bb5bd338d716d492d0efa70"
+        }
+      },
+      {
+        "path": "source-evidence-r1/request.json",
+        "representation": "original_bytes",
+        "original": {
+          "bytes": 1816,
+          "sha256": "d7b8c0c3b627824feb85af4519be87b888f13997490d7954244ffc160aa1597e",
+          "git_blob": "4998243aa786f53315184c894fc0af077c243e2d"
+        },
+        "public": {
+          "bytes": 1816,
+          "sha256": "d7b8c0c3b627824feb85af4519be87b888f13997490d7954244ffc160aa1597e",
+          "git_blob": "4998243aa786f53315184c894fc0af077c243e2d"
+        }
+      },
+      {
+        "path": "source-evidence-r1/result.json",
+        "representation": "original_bytes",
+        "original": {
+          "bytes": 2822,
+          "sha256": "de50825f0214b620786b4d8f82fe8f4acd479b84b337af077469b83199dc661c",
+          "git_blob": "bf63c8569aef1f47fa755e4fb846c0fc2f765750"
+        },
+        "public": {
+          "bytes": 2822,
+          "sha256": "de50825f0214b620786b4d8f82fe8f4acd479b84b337af077469b83199dc661c",
+          "git_blob": "bf63c8569aef1f47fa755e4fb846c0fc2f765750"
+        }
+      },
+      {
+        "path": "source-evidence-r1/stdout.txt",
+        "representation": "original_bytes",
+        "original": {
+          "bytes": 47,
+          "sha256": "42d96a6069097e8110cdda5acdf2a2dd9c1ba2b4c79f5c5d7f998c110ee821e1",
+          "git_blob": "fc06fa56a42d0004a26fa4a7f451fd76ad0b8733"
+        },
+        "public": {
+          "bytes": 47,
+          "sha256": "42d96a6069097e8110cdda5acdf2a2dd9c1ba2b4c79f5c5d7f998c110ee821e1",
+          "git_blob": "fc06fa56a42d0004a26fa4a7f451fd76ad0b8733"
+        }
+      },
+      {
+        "path": "source-evidence-r1/stderr.txt",
+        "representation": "original_bytes",
+        "original": {
+          "bytes": 1870,
+          "sha256": "582087117de5e3f101a4e37da8e785bb4ad097f8fc21e839386a4194569153e8",
+          "git_blob": "11a921130d148fe38dd320cf3040fbc7a9fa0ccd"
+        },
+        "public": {
+          "bytes": 1870,
+          "sha256": "582087117de5e3f101a4e37da8e785bb4ad097f8fc21e839386a4194569153e8",
+          "git_blob": "11a921130d148fe38dd320cf3040fbc7a9fa0ccd"
+        }
+      },
+      {
+        "path": "source-evidence-r1/source-before.json",
+        "representation": "original_bytes",
+        "original": {
+          "bytes": 7796,
+          "sha256": "fc4994d5ae4f69dead19fdad90c35ba9a0d8ee54983af5260cc132068d27166c",
+          "git_blob": "dc912ad58c4ec441eed166b695158244f981656a"
+        },
+        "public": {
+          "bytes": 7796,
+          "sha256": "fc4994d5ae4f69dead19fdad90c35ba9a0d8ee54983af5260cc132068d27166c",
+          "git_blob": "dc912ad58c4ec441eed166b695158244f981656a"
+        }
+      },
+      {
+        "path": "source-evidence-r1/source-after.json",
+        "representation": "original_bytes",
+        "original": {
+          "bytes": 7796,
+          "sha256": "fc4994d5ae4f69dead19fdad90c35ba9a0d8ee54983af5260cc132068d27166c",
+          "git_blob": "dc912ad58c4ec441eed166b695158244f981656a"
+        },
+        "public": {
+          "bytes": 7796,
+          "sha256": "fc4994d5ae4f69dead19fdad90c35ba9a0d8ee54983af5260cc132068d27166c",
+          "git_blob": "dc912ad58c4ec441eed166b695158244f981656a"
+        }
+      },
+      {
+        "path": "source-evidence-r1/tool-before.json",
+        "representation": "explicit_projection",
+        "original": {
+          "bytes": 322,
+          "sha256": "0e8b1a07031d8587424058f8d184e4e6b236de82d1842acbd895b752dc4157c0",
+          "git_blob": "d7d43984f04ddfdda054ff399089886af8b2946c"
+        },
+        "public": {
+          "bytes": 263,
+          "sha256": "36087f219779fb122ac26b9a39e22dc619dfb264d157aa3bc099c2b380697eca",
+          "git_blob": "eeaf9da475a0286e7178b06ef10e63b19e1b3347"
+        }
+      },
+      {
+        "path": "source-evidence-r1/tool-after.json",
+        "representation": "explicit_projection",
+        "original": {
+          "bytes": 322,
+          "sha256": "0e8b1a07031d8587424058f8d184e4e6b236de82d1842acbd895b752dc4157c0",
+          "git_blob": "d7d43984f04ddfdda054ff399089886af8b2946c"
+        },
+        "public": {
+          "bytes": 263,
+          "sha256": "36087f219779fb122ac26b9a39e22dc619dfb264d157aa3bc099c2b380697eca",
+          "git_blob": "eeaf9da475a0286e7178b06ef10e63b19e1b3347"
+        }
+      },
+      {
+        "path": "run_source.py",
+        "representation": "original_bytes",
+        "original": {
+          "bytes": 7056,
+          "sha256": "e914a156378e95db1719d4ed0e1ff5bc27dfab4310cc94b69840bb2a6255e4bd",
+          "git_blob": "5bc4835d008ca8ac0be2ade48cdb7776acdcf8bb"
+        },
+        "public": {
+          "bytes": 7056,
+          "sha256": "e914a156378e95db1719d4ed0e1ff5bc27dfab4310cc94b69840bb2a6255e4bd",
+          "git_blob": "5bc4835d008ca8ac0be2ade48cdb7776acdcf8bb"
+        }
+      },
+      {
+        "path": "prepare_source.py",
+        "representation": "original_bytes",
+        "original": {
+          "bytes": 2301,
+          "sha256": "fa2eaf2fe7d010eda8b47740bb573b6212baee5ec4e4bcb137fd29469ecd0e59",
+          "git_blob": "aec4c4e6a821717d47d8e4727ff4d5e87c6872f7"
+        },
+        "public": {
+          "bytes": 2301,
+          "sha256": "fa2eaf2fe7d010eda8b47740bb573b6212baee5ec4e4bcb137fd29469ecd0e59",
+          "git_blob": "aec4c4e6a821717d47d8e4727ff4d5e87c6872f7"
+        }
+      }
+    ],
+    "private_archive_boundary": "Author reports a 14-member private archive; this reviewer checked public capsule bodies and retained original pins, not remote archive bytes."
+  },
+  "remaining_boundaries": [
+    "The selected renderer covers the existing two-u32 straight-line profile, not every Core construct or native code.",
+    "Python renderer/verifier refinement is explicitly not proved; the new source-to-certificate link is hash-bound preparation until the actual selected qualifier's unchanged Lean calls validate the new combined inputs.",
+    "The copied eight components preserve their historical content-base and disabled preparation plans. Copying does not confer fresh qualification on this candidate.",
+    "SUPPORT and catalog are unchanged from 97750 and this candidate remains ungenerated/stale; adjacent Source selector and official metadata generation are Root-owned integration steps.",
+    "Historical generic SSA proof results and unrelated Source/Native results are not transferred to the new four bridge declarations.",
+    "No remaining confirmed static blocker was found within the eleven-path/Source9 scope. This statement is not a kernel success or approval to run Native."
+  ]
+}

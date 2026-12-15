@@ -1,0 +1,308 @@
+{
+  "schema": "hia-selected-certificate-source-evidence.v1",
+  "base": {
+    "commit": "97750a09f9de5728e8859a57597ae56b42575571",
+    "tree": "b9a4ec8002278d9c92fe7f077e09802f7d46475e"
+  },
+  "candidate": {
+    "tree": "4d73b2e3291a44ad63a58af23d048d2eb8e8c9a1",
+    "file_count": 3411,
+    "total_bytes": 92556922
+  },
+  "execution": {
+    "status": "SOURCE_PASS",
+    "tests": 9,
+    "old_input_tests": 4,
+    "new_source_tests": 5,
+    "unittest_seconds": 0.105,
+    "method_wall_seconds": 0.32533420999970986,
+    "outer_returncode": 0,
+    "python_version": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "process": 0,
+    "named_library": 0,
+    "mmap": 0,
+    "network": 0,
+    "standard_library_ctypes_dlopen_none": 1,
+    "lean": 0,
+    "native": 0
+  },
+  "source_inputs": {
+    "is_complete_repository_export": false,
+    "description": "37-file exact pinned import and test closure, with full source-before/after snapshots; all old closure bodies equal actual97750",
+    "source_pack": {
+      "bytes": 427178,
+      "sha256": "132ff1f206d7dc9b16133b300fba83c945927f4f6b74f3fd610f12112991545c",
+      "git_blob": "82ddc7a20c20b2b7ed7323e51e3592f6e1e3bb2c"
+    },
+    "paths": [
+      "hepta/__init__.py",
+      "hepta/hia_program.py",
+      "hepta/hia_schema.py",
+      "hepta/hia_program_runtime.py",
+      "tools/evidence_checks.py",
+      "hepta/hia_json_preflight.py",
+      "hepta/hia_json_decode.py",
+      "hepta/hia_json_canonical_native.py",
+      "hepta/hia_sha256_native.py",
+      "hepta/hia_capability_flow.py",
+      "hepta/hia_opcodes.py",
+      "hepta/hia_bounded_memory.py",
+      "hepta/hia_json_decode_native.py",
+      "hepta/hia_json_preflight_native.py",
+      "hepta/hia_native_helpers.py",
+      "hepta/hia_function_shape_native.py",
+      "hepta/hia_instruction_policy_native.py",
+      "hepta/hia_program_shape_native.py",
+      "hepta/hia_core_admission_native.py",
+      "pyproject.toml",
+      "formal/HiaSelectedCore.lean",
+      "formal/HiaRegisterSafety.lean",
+      "formal/selected_u32_bias.core.hepta",
+      "formal/toolchain-lock.json",
+      "formal/proof-dependencies.txt",
+      "docs/audit/components/selected_ssa_reflection_v1/HiaSelectedSsaReflection.lean",
+      "docs/audit/components/selected_ssa_reflection_v1/prepare.py",
+      "docs/audit/components/selected_ssa_reflection_v1/plan.json",
+      "docs/audit/components/selected_ssa_reflection_v1/README.md",
+      "docs/audit/components/selected_ssa_certificate_soundness_v1/HiaSsaCertificateSoundness.lean",
+      "docs/audit/components/selected_ssa_certificate_soundness_v1/prepare.py",
+      "docs/audit/components/selected_ssa_certificate_soundness_v1/plan.json",
+      "docs/audit/components/selected_ssa_certificate_soundness_v1/README.md",
+      "tests/test_hia_selected_formal.py",
+      "tools/hia_selected_certificate.py",
+      "tools/qualify_hia_selected_formal.py",
+      "tests/test_hia_selected_certificate_export.py"
+    ]
+  },
+  "records": [
+    {
+      "path": "prepare-result.json",
+      "original": {
+        "bytes": 13204,
+        "sha256": "b43a0df8ee6076d6b8b3cbc1c1fb11019536181ab55f733c8b7cbd718599ad95",
+        "git_blob": "08ca7c82dd7a973072571c708f91ad0e9b940e01"
+      },
+      "public": {
+        "bytes": 13145,
+        "sha256": "688dc803ae98adf272ca2c658c2311ee468cc5b89c1fead95344d4420b43eceb",
+        "git_blob": "bbc930ebc5c57a367abe116cb44e22902e822a40"
+      },
+      "representation": "explicit_projection",
+      "redacted_fields": [
+        "python_executable_path"
+      ],
+      "body": "{\n  \"base\": \"97750a09f9de5728e8859a57597ae56b42575571\",\n  \"files\": [\n    {\n      \"bytes\": 93,\n      \"git_blob\": \"e6552fb9c70e53bf50f4887bfc1cbaa1ee0c7d5e\",\n      \"origin\": \"actual97750\",\n      \"parsed\": true,\n      \"path\": \"hepta/__init__.py\",\n      \"sha256\": \"43cd8172431b605cf0dde08fded7f88fce808aab7018b2b0158334c114ff7fec\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 46366,\n      \"git_blob\": \"9c8005d31fd651a73da9a1e2d3eda63752efdbb2\",\n      \"origin\": \"actual97750\",\n      \"parsed\": true,\n      \"path\": \"hepta/hia_program.py\",\n      \"sha256\": \"0def9c55955ed61ece92eaad9ef6f244e812c7b92f3e877227db7173f8045288\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 5652,\n      \"git_blob\": \"28a7de9d1317a720f09e066427631b957bfdf16b\",\n      \"origin\": \"actual97750\",\n      \"parsed\": true,\n      \"path\": \"hepta/hia_schema.py\",\n      \"sha256\": \"b6bd0864fbe2a90e8f2f705da1d81c8b1afae001d8608f54f8f1fca477cdf253\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 29957,\n      \"git_blob\": \"dd24880949eef55aa7516ddafe9e023c09ec48d6\",\n      \"origin\": \"actual97750\",\n      \"parsed\": true,\n      \"path\": \"hepta/hia_program_runtime.py\",\n      \"sha256\": \"ce39be78627f253447f1d4e4b3272ba6689c594c31b22e3be204b1fcfea2ca56\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 3814,\n      \"git_blob\": \"d1aa9de6214da6a1f14f801c7c588890444b6078\",\n      \"origin\": \"actual97750\",\n      \"parsed\": true,\n      \"path\": \"tools/evidence_checks.py\",\n      \"sha256\": \"720a9f55e73e3af3467918efabf0db8b5ff85da8ab07c3efd115d8b1423bd3d7\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 9696,\n      \"git_blob\": \"53da30b76d3fd5c07dd7aece3363994ee4ae41a7\",\n      \"origin\": \"actual97750\",\n      \"parsed\": true,\n      \"path\": \"hepta/hia_json_preflight.py\",\n      \"sha256\": \"a416fd10b755bbc0ae106e57076a940ee9c4732bd6a156ccf6bd50872d7b6f30\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 2842,\n      \"git_blob\": \"065b32ce7d725fd92f537804b529975b6cf81851\",\n      \"origin\": \"actual97750\",\n      \"parsed\": true,\n      \"path\": \"hepta/hia_json_decode.py\",\n      \"sha256\": \"0f122e34ed779ed7eb1e2ed43e3cba18c0e6ff342c47a2d7c83cab5e8aec2e7e\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 3780,\n      \"git_blob\": \"9f501e85533be956b67e9d0b2b53c24f1d8cd78c\",\n      \"origin\": \"actual97750\",\n      \"parsed\": true,\n      \"path\": \"hepta/hia_json_canonical_native.py\",\n      \"sha256\": \"002480a3af657bc6d28668d742a2f94425686db294b724ccbd9fe283b503357d\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 2312,\n      \"git_blob\": \"2ef1b301edd4ba5982ae0a914fa72e17f98acbba\",\n      \"origin\": \"actual97750\",\n      \"parsed\": true,\n      \"path\": \"hepta/hia_sha256_native.py\",\n      \"sha256\": \"0f7fd574dfcc886e559c594eccb8f2aec163154a3c61080aabe9a93332a02013\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 3064,\n      \"git_blob\": \"145fa7b3a79531f9db65527d60677cc5831ddb25\",\n      \"origin\": \"actual97750\",\n      \"parsed\": true,\n      \"path\": \"hepta/hia_capability_flow.py\",\n      \"sha256\": \"305b5f747761f72c57dd5ff726ef6ef1350242cbdd5524931b7548eb5d7a5587\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 20723,\n      \"git_blob\": \"eb2d086258503e6e4e9b5aa16ccb059eebe1d4b3\",\n      \"origin\": \"actual97750\",\n      \"parsed\": true,\n      \"path\": \"hepta/hia_opcodes.py\",\n      \"sha256\": \"05d09dad1057b9a929389ac80de1fddf533652e63160434ace41818c22f0289b\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 2744,\n      \"git_blob\": \"35deffb3582a10ab46728d6300f7244e0d616687\",\n      \"origin\": \"actual97750\",\n      \"parsed\": true,\n      \"path\": \"hepta/hia_bounded_memory.py\",\n      \"sha256\": \"3413e3f7dfb77b7672eba6b99b1a2320cb6bd61c3842f37976ee4507ed1a4a3d\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 6764,\n      \"git_blob\": \"f67656b83e27e5aad6fdf5bcbfd0dd978dff7d67\",\n      \"origin\": \"actual97750\",\n      \"parsed\": true,\n      \"path\": \"hepta/hia_json_decode_native.py\",\n      \"sha256\": \"5ed167e86808547e48e0d4cf75b97d678e421dda7f388adb2bdf82b7e7e4dbca\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 9406,\n      \"git_blob\": \"585946dad868dea2c2977a66ba5d0e714e924238\",\n      \"origin\": \"actual97750\",\n      \"parsed\": true,\n      \"path\": \"hepta/hia_json_preflight_native.py\",\n      \"sha256\": \"18fb7c914eee26f24a0a8600e75a15e91a95469ca5bfc3e9793e2246b48932ea\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 62934,\n      \"git_blob\": \"35a98b28528fee027339ef63d7d752e42edc16e0\",\n      \"origin\": \"actual97750\",\n      \"parsed\": true,\n      \"path\": \"hepta/hia_native_helpers.py\",\n      \"sha256\": \"c7112386b20bc372bdff9cdaa980a2bf360632d9b75132e224b559cebe29bf85\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 3974,\n      \"git_blob\": \"17552169e6926ee31e4ebb56be20ea5aaebdf07a\",\n      \"origin\": \"actual97750\",\n      \"parsed\": true,\n      \"path\": \"hepta/hia_function_shape_native.py\",\n      \"sha256\": \"c13520b9aa18f0fb52167e0d35f4cf67e5c57cf5b3156c881847141eb32b3bed\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 3257,\n      \"git_blob\": \"0661c7dfeb093c5b1fded258a2addaaf077a9c88\",\n      \"origin\": \"actual97750\",\n      \"parsed\": true,\n      \"path\": \"hepta/hia_instruction_policy_native.py\",\n      \"sha256\": \"73e771f4819199849f2d6148ec9d6e6c1ad9e90c847e6f95c7f32214e5e30e23\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 2704,\n      \"git_blob\": \"9225668cc917645cc3b11f8306fbabf8812637b3\",\n      \"origin\": \"actual97750\",\n      \"parsed\": true,\n      \"path\": \"hepta/hia_program_shape_native.py\",\n      \"sha256\": \"e69825796cea37b008f585d589f597cd40efa74e42ba4d8ea6dfecb8a1cffb0a\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 6418,\n      \"git_blob\": \"39da379fd2909d7b1fa9405ed42f8cc80313ec65\",\n      \"origin\": \"actual97750\",\n      \"parsed\": true,\n      \"path\": \"hepta/hia_core_admission_native.py\",\n      \"sha256\": \"e0d795bda755a5b4895ccfb37eec1de19a6db9b5077432c04660bb8162e71f82\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 426,\n      \"git_blob\": \"ca913dcef0c60ef1b3d27447e25f732e4dcd517f\",\n      \"origin\": \"actual97750\",\n      \"path\": \"pyproject.toml\",\n      \"sha256\": \"97b48ef4d10f96bab48f1149d8f4093e4080c4bfb9cb361a9e4951bbbf54eb0e\"\n    },\n    {\n      \"bytes\": 1968,\n      \"git_blob\": \"2f8db797ea34f0341c764c94545aee8c35d7413b\",\n      \"origin\": \"actual97750\",\n      \"path\": \"formal/HiaSelectedCore.lean\",\n      \"sha256\": \"6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d\"\n    },\n    {\n      \"bytes\": 4951,\n      \"git_blob\": \"b76f2d94d9975dde2449a59d0829628ad1900435\",\n      \"origin\": \"actual97750\",\n      \"path\": \"formal/HiaRegisterSafety.lean\",\n      \"sha256\": \"40f10041a8031f5f459d30229d42528b2f990d88c0035b5c6d31d76608f7b10a\"\n    },\n    {\n      \"bytes\": 1017,\n      \"git_blob\": \"1e1e912cb6d4389771cf1881d96380a95edbd580\",\n      \"origin\": \"actual97750\",\n      \"path\": \"formal/selected_u32_bias.core.hepta\",\n      \"sha256\": \"e06a4ecd471ce2381140b51e89a08d39eed9809cea9e84788b4a7dff57d0d377\"\n    },\n    {\n      \"bytes\": 517,\n      \"git_blob\": \"86c50142561c3ab67dfa69ae051c09bc54649ebb\",\n      \"origin\": \"actual97750\",\n      \"path\": \"formal/toolchain-lock.json\",\n      \"sha256\": \"af6824b79535fcf144ff823444649ef218b8af84a211cb2e9fa3082629003036\"\n    },\n    {\n      \"bytes\": 22994,\n      \"git_blob\": \"80d85e9b40a4ca2117ee1ef87bf19c04d476cd3b\",\n      \"origin\": \"actual97750\",\n      \"path\": \"formal/proof-dependencies.txt\",\n      \"sha256\": \"77616e1c541092ffc3f6c32b02cf37746bef0466732c381e99e28de1b23310fa\"\n    },\n    {\n      \"bytes\": 10082,\n      \"git_blob\": \"e4fd1a4db19c3c261107a0d60c558a1b48383c0a\",\n      \"origin\": \"immutable b9ad component\",\n      \"path\": \"docs/audit/components/selected_ssa_reflection_v1/HiaSelectedSsaReflection.lean\",\n      \"sha256\": \"715dc98923b712cd4c7f4c9967532aa4212859186dd2982c168b3bf47606b6b9\"\n    },\n    {\n      \"bytes\": 20091,\n      \"git_blob\": \"2d6d38e34f4305e09f31649968e34adb339459f4\",\n      \"origin\": \"immutable b9ad component\",\n      \"parsed\": true,\n      \"path\": \"docs/audit/components/selected_ssa_reflection_v1/prepare.py\",\n      \"sha256\": \"4c67751cafd8f07989122c6c2c20351a66f964f49e9645ddf6329bb09b5599ab\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 666,\n      \"git_blob\": \"0f5f6d7ce0d93a56c9a9a4223f7e72f3ca2708fd\",\n      \"origin\": \"immutable b9ad component\",\n      \"path\": \"docs/audit/components/selected_ssa_reflection_v1/plan.json\",\n      \"sha256\": \"088b3b59860d05a25478078ced8921c267f94be609640ae689d1a8e12b7b5aaf\"\n    },\n    {\n      \"bytes\": 9513,\n      \"git_blob\": \"dd04e11e2b01ba838179e265ccdcf11a5cad504b\",\n      \"origin\": \"immutable b9ad component\",\n      \"path\": \"docs/audit/components/selected_ssa_reflection_v1/README.md\",\n      \"sha256\": \"808d8b00aa4866977f35e7029bc9dd49c4f3bef4ae08b68afe9ec2b9164e9749\"\n    },\n    {\n      \"bytes\": 18366,\n      \"git_blob\": \"b5fadb6c34cca2a37515c5195b3c6eea413420ac\",\n      \"origin\": \"immutable b9ad component\",\n      \"path\": \"docs/audit/components/selected_ssa_certificate_soundness_v1/HiaSsaCertificateSoundness.lean\",\n      \"sha256\": \"12a28d9e33997b38c0b5c61693645ca792c14791cb767e7b5a5eea008c32f988\"\n    },\n    {\n      \"bytes\": 19130,\n      \"git_blob\": \"753072dba348cf5f2c91df38a800f1a568ec6981\",\n      \"origin\": \"immutable b9ad component\",\n      \"parsed\": true,\n      \"path\": \"docs/audit/components/selected_ssa_certificate_soundness_v1/prepare.py\",\n      \"sha256\": \"dfe979cd0e83536bcf6f2f84c6f7d3a000a3ecd87c69ad4661ceed68860e2e22\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 2082,\n      \"git_blob\": \"448b6a356762da99dc6a55c5a8206c503e2f1462\",\n      \"origin\": \"immutable b9ad component\",\n      \"path\": \"docs/audit/components/selected_ssa_certificate_soundness_v1/plan.json\",\n      \"sha256\": \"7d08ac50d46f3b668714697d5eae411a6090b9250ac1f370e3181cdbb73d671a\"\n    },\n    {\n      \"bytes\": 10527,\n      \"git_blob\": \"f5c10e5c9b5a8ebe90c7f4e265a2239bc531f4db\",\n      \"origin\": \"immutable b9ad component\",\n      \"path\": \"docs/audit/components/selected_ssa_certificate_soundness_v1/README.md\",\n      \"sha256\": \"bd057ffa896995c8e667228c1e08374d7bd2683285490bad01635708dbfbee9c\"\n    },\n    {\n      \"bytes\": 5839,\n      \"git_blob\": \"784cc2385558bc517ab732d1357e88ade8fe1906\",\n      \"origin\": \"actual97750\",\n      \"parsed\": true,\n      \"path\": \"tests/test_hia_selected_formal.py\",\n      \"sha256\": \"ff59e2917299009106662fa2c5ff1b4ef64bd5bd3500723bbd6820de89e6e246\",\n      \"test_ids\": [\n        \"SelectedFormalInputTests.test_export_uses_actual_instruction_order_and_independent_machine\",\n        \"SelectedFormalInputTests.test_changed_real_opcode_changes_the_imported_program_but_not_specification\",\n        \"SelectedFormalInputTests.test_export_profile_rejects_checked_arithmetic_wrong_width_and_branch\",\n        \"SelectedFormalInputTests.test_fake_lean_is_rejected_before_it_can_print_a_claim\",\n        \"SelectedFormalKernelTests.test_real_kernel_proves_all_inputs_and_rejects_changed_actual_core\",\n        \"SelectedFormalKernelTests.test_receipts_cannot_drop_mutations_or_promote_the_claim\",\n        \"SelectedFormalKernelTests.test_changed_generated_file_is_rejected_even_with_unmodified_receipt\"\n      ]\n    },\n    {\n      \"bytes\": 10758,\n      \"git_blob\": \"155aadb3e887e860ee65d1d693267689a4f868ee\",\n      \"origin\": \"new source candidate\",\n      \"parsed\": true,\n      \"path\": \"tools/hia_selected_certificate.py\",\n      \"sha256\": \"f505878bc048360df01be6d07721bb6a00cdaf415d6973a439d35c055ebf467a\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 21946,\n      \"git_blob\": \"f0cedc264b087c4e879656996c7e6366bb7757e9\",\n      \"origin\": \"new source candidate\",\n      \"parsed\": true,\n      \"path\": \"tools/qualify_hia_selected_formal.py\",\n      \"sha256\": \"a87bc207e2fe25482947dfd437324fe53c8b9c70ce04ec4375fd6ce1d36a71c0\",\n      \"test_ids\": []\n    },\n    {\n      \"bytes\": 13046,\n      \"git_blob\": \"323be57ba158ec120168b992d9e3a1ae08eefd55\",\n      \"origin\": \"new source candidate\",\n      \"parsed\": true,\n      \"path\": \"tests/test_hia_selected_certificate_export.py\",\n      \"sha256\": \"acfd0e4f386529d947fe336608f6d46dbc6d6fcf4d9ade7c359a966567b6d4fe\",\n      \"test_ids\": [\n        \"SelectedCertificateExportSourceTests.test_actual_names_operations_and_return_are_not_the_fixed_audit_fixture\",\n        \"SelectedCertificateExportSourceTests.test_wrong_mapping_is_preserved_for_kernel_obligations_and_not_repaired\",\n        \"SelectedCertificateExportSourceTests.test_reviewed_proof_source_identity_is_required_before_extension\",\n        \"SelectedCertificateExportSourceTests.test_dependency_parser_rejects_missing_extra_axioms_and_broad_negative_allowance\",\n        \"SelectedCertificateExportSourceTests.test_validator_requires_new_proofs_and_original_mutations_without_authority_promotion\"\n      ]\n    }\n  ],\n  \"lean_executions\": 0,\n  \"native_executions\": 0,\n  \"pack\": {\n    \"bytes\": 427178,\n    \"git_blob\": \"82ddc7a20c20b2b7ed7323e51e3592f6e1e3bb2c\",\n    \"sha256\": \"132ff1f206d7dc9b16133b300fba83c945927f4f6b74f3fd610f12112991545c\"\n  },\n  \"python\": {\n    \"bytes\": 13363368,\n    \"executable\": \"<observed-python>\",\n    \"git_blob\": \"fc1b02c448b9d7b4e425bb1b33437054a674e437\",\n    \"sha256\": \"ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796\",\n    \"version\": \"3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]\"\n  },\n  \"schema\": \"hia-selected-certificate-preparation.v1\",\n  \"source_subset\": true,\n  \"source_tests_started\": false,\n  \"status\": \"PREPARED_AST_ONLY\"\n}\n"
+    },
+    {
+      "path": "outer-tool-request.json",
+      "original": {
+        "bytes": 294,
+        "sha256": "a162630c429f042ef7cbd6ff542cdbd231b512113465666e06e85c4cb56e0575",
+        "git_blob": "f036520cd968db31e44550555b757ae9fb17f659"
+      },
+      "public": {
+        "bytes": 234,
+        "sha256": "cf80c4a53bc99d2201e883d2555626063a5d2bff7a377b796b62a9adab731c8c",
+        "git_blob": "ff41ec9ed275a92d4b63b25284ac04e3e3008e0a"
+      },
+      "representation": "explicit_projection",
+      "redacted_fields": [
+        "task_root_path"
+      ],
+      "body": "{\n  \"cmd\": \"env -i PATH=\\\"$PATH\\\" HOME=\\\"$HOME\\\" LANG=C.UTF-8 LC_ALL=C.UTF-8 PYTHONHASHSEED=0 PYTHONDONTWRITEBYTECODE=1 python3 -I -B run_source.py\",\n  \"workdir\": \"<task-root>\",\n  \"max_output_tokens\": 3000,\n  \"yield_time_ms\": 10000\n}\n"
+    },
+    {
+      "path": "outer-tool-response.json",
+      "original": {
+        "bytes": 388,
+        "sha256": "b7ff9326624127e218a32e0ba1fbb8a7edcf6e6f3d27d328e322e67da1832320",
+        "git_blob": "b77d89882e8138cf73e2ac3cb00a1adc68544ea1"
+      },
+      "public": {
+        "bytes": 391,
+        "sha256": "1cc7cc149426c50b246abd3893a51ca5265ecbd2ef20c88405a9fc370ae3066a",
+        "git_blob": "6f7316962ef761cd9bb5bd338d716d492d0efa70"
+      },
+      "representation": "explicit_projection",
+      "redacted_fields": [
+        "chunk_id"
+      ],
+      "body": "{\n  \"chunk_id\": \"<private>\",\n  \"wall_time_seconds\": 0.298490056,\n  \"exit_code\": 0,\n  \"original_token_count\": 60,\n  \"output\": \"{\\\"result\\\": {\\\"bytes\\\": 2822, \\\"git_blob\\\": \\\"bf63c8569aef1f47fa755e4fb846c0fc2f765750\\\", \\\"sha256\\\": \\\"de50825f0214b620786b4d8f82fe8f4acd479b84b337af077469b83199dc661c\\\"}, \\\"status\\\": \\\"SOURCE_PASS\\\", \\\"tests_run\\\": 9, \\\"wall_seconds\\\": 0.32533420999970986}\\n\"\n}\n"
+    },
+    {
+      "path": "source-evidence-r1/request.json",
+      "original": {
+        "bytes": 1816,
+        "sha256": "d7b8c0c3b627824feb85af4519be87b888f13997490d7954244ffc160aa1597e",
+        "git_blob": "4998243aa786f53315184c894fc0af077c243e2d"
+      },
+      "public": {
+        "bytes": 1816,
+        "sha256": "d7b8c0c3b627824feb85af4519be87b888f13997490d7954244ffc160aa1597e",
+        "git_blob": "4998243aa786f53315184c894fc0af077c243e2d"
+      },
+      "representation": "original_bytes",
+      "redacted_fields": [],
+      "body": "{\n  \"kernel_tests_selected\": false,\n  \"lean_runs\": 0,\n  \"method\": {\n    \"bytes\": 7056,\n    \"git_blob\": \"5bc4835d008ca8ac0be2ade48cdb7776acdcf8bb\",\n    \"sha256\": \"e914a156378e95db1719d4ed0e1ff5bc27dfab4310cc94b69840bb2a6255e4bd\"\n  },\n  \"native_runs\": 0,\n  \"pack\": {\n    \"bytes\": 427178,\n    \"git_blob\": \"82ddc7a20c20b2b7ed7323e51e3592f6e1e3bb2c\",\n    \"sha256\": \"132ff1f206d7dc9b16133b300fba83c945927f4f6b74f3fd610f12112991545c\"\n  },\n  \"python\": {\n    \"bytes\": 13363368,\n    \"git_blob\": \"fc1b02c448b9d7b4e425bb1b33437054a674e437\",\n    \"sha256\": \"ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796\"\n  },\n  \"schema\": \"hia-selected-certificate-source-request.v1\",\n  \"scope\": \"nine pure Source controls; four preserved input controls and five new certificate controls\",\n  \"selectors\": [\n    \"SelectedFormalInputTests.test_export_uses_actual_instruction_order_and_independent_machine\",\n    \"SelectedFormalInputTests.test_changed_real_opcode_changes_the_imported_program_but_not_specification\",\n    \"SelectedFormalInputTests.test_export_profile_rejects_checked_arithmetic_wrong_width_and_branch\",\n    \"SelectedFormalInputTests.test_fake_lean_is_rejected_before_it_can_print_a_claim\",\n    \"SelectedCertificateExportSourceTests.test_actual_names_operations_and_return_are_not_the_fixed_audit_fixture\",\n    \"SelectedCertificateExportSourceTests.test_wrong_mapping_is_preserved_for_kernel_obligations_and_not_repaired\",\n    \"SelectedCertificateExportSourceTests.test_reviewed_proof_source_identity_is_required_before_extension\",\n    \"SelectedCertificateExportSourceTests.test_dependency_parser_rejects_missing_extra_axioms_and_broad_negative_allowance\",\n    \"SelectedCertificateExportSourceTests.test_validator_requires_new_proofs_and_original_mutations_without_authority_promotion\"\n  ],\n  \"timeout_seconds\": 30\n}\n"
+    },
+    {
+      "path": "source-evidence-r1/result.json",
+      "original": {
+        "bytes": 2822,
+        "sha256": "de50825f0214b620786b4d8f82fe8f4acd479b84b337af077469b83199dc661c",
+        "git_blob": "bf63c8569aef1f47fa755e4fb846c0fc2f765750"
+      },
+      "public": {
+        "bytes": 2822,
+        "sha256": "de50825f0214b620786b4d8f82fe8f4acd479b84b337af077469b83199dc661c",
+        "git_blob": "bf63c8569aef1f47fa755e4fb846c0fc2f765750"
+      },
+      "representation": "original_bytes",
+      "redacted_fields": [],
+      "body": "{\n  \"audit\": {\n    \"mmap\": 0,\n    \"named_library\": 0,\n    \"network\": 0,\n    \"process\": 0,\n    \"stdlib_ctypes_bootstrap\": 1\n  },\n  \"error\": null,\n  \"expected_ids\": [\n    \"SelectedFormalInputTests.test_export_uses_actual_instruction_order_and_independent_machine\",\n    \"SelectedFormalInputTests.test_changed_real_opcode_changes_the_imported_program_but_not_specification\",\n    \"SelectedFormalInputTests.test_export_profile_rejects_checked_arithmetic_wrong_width_and_branch\",\n    \"SelectedFormalInputTests.test_fake_lean_is_rejected_before_it_can_print_a_claim\",\n    \"SelectedCertificateExportSourceTests.test_actual_names_operations_and_return_are_not_the_fixed_audit_fixture\",\n    \"SelectedCertificateExportSourceTests.test_wrong_mapping_is_preserved_for_kernel_obligations_and_not_repaired\",\n    \"SelectedCertificateExportSourceTests.test_reviewed_proof_source_identity_is_required_before_extension\",\n    \"SelectedCertificateExportSourceTests.test_dependency_parser_rejects_missing_extra_axioms_and_broad_negative_allowance\",\n    \"SelectedCertificateExportSourceTests.test_validator_requires_new_proofs_and_original_mutations_without_authority_promotion\"\n  ],\n  \"lean_runs\": 0,\n  \"native_runs\": 0,\n  \"observed_ids\": [\n    \"SelectedFormalInputTests.test_export_uses_actual_instruction_order_and_independent_machine\",\n    \"SelectedFormalInputTests.test_changed_real_opcode_changes_the_imported_program_but_not_specification\",\n    \"SelectedFormalInputTests.test_export_profile_rejects_checked_arithmetic_wrong_width_and_branch\",\n    \"SelectedFormalInputTests.test_fake_lean_is_rejected_before_it_can_print_a_claim\",\n    \"SelectedCertificateExportSourceTests.test_actual_names_operations_and_return_are_not_the_fixed_audit_fixture\",\n    \"SelectedCertificateExportSourceTests.test_wrong_mapping_is_preserved_for_kernel_obligations_and_not_repaired\",\n    \"SelectedCertificateExportSourceTests.test_reviewed_proof_source_identity_is_required_before_extension\",\n    \"SelectedCertificateExportSourceTests.test_dependency_parser_rejects_missing_extra_axioms_and_broad_negative_allowance\",\n    \"SelectedCertificateExportSourceTests.test_validator_requires_new_proofs_and_original_mutations_without_authority_promotion\"\n  ],\n  \"schema\": \"hia-selected-certificate-source-result.v1\",\n  \"source_unchanged\": true,\n  \"status\": \"SOURCE_PASS\",\n  \"stderr\": {\n    \"bytes\": 1870,\n    \"git_blob\": \"11a921130d148fe38dd320cf3040fbc7a9fa0ccd\",\n    \"sha256\": \"582087117de5e3f101a4e37da8e785bb4ad097f8fc21e839386a4194569153e8\"\n  },\n  \"stdout\": {\n    \"bytes\": 47,\n    \"git_blob\": \"fc06fa56a42d0004a26fa4a7f451fd76ad0b8733\",\n    \"sha256\": \"42d96a6069097e8110cdda5acdf2a2dd9c1ba2b4c79f5c5d7f998c110ee821e1\"\n  },\n  \"synthetic_dependency_logs_are_parser_fixtures\": true,\n  \"tests_run\": 9,\n  \"tool_unchanged\": true,\n  \"wall_seconds\": 0.32533420999970986\n}\n"
+    },
+    {
+      "path": "source-evidence-r1/stdout.txt",
+      "original": {
+        "bytes": 47,
+        "sha256": "42d96a6069097e8110cdda5acdf2a2dd9c1ba2b4c79f5c5d7f998c110ee821e1",
+        "git_blob": "fc06fa56a42d0004a26fa4a7f451fd76ad0b8733"
+      },
+      "public": {
+        "bytes": 47,
+        "sha256": "42d96a6069097e8110cdda5acdf2a2dd9c1ba2b4c79f5c5d7f998c110ee821e1",
+        "git_blob": "fc06fa56a42d0004a26fa4a7f451fd76ad0b8733"
+      },
+      "representation": "original_bytes",
+      "redacted_fields": [],
+      "body": "SOURCE_ONLY_SELECTED_CERTIFICATE_CONTROLS_PASS\n"
+    },
+    {
+      "path": "source-evidence-r1/stderr.txt",
+      "original": {
+        "bytes": 1870,
+        "sha256": "582087117de5e3f101a4e37da8e785bb4ad097f8fc21e839386a4194569153e8",
+        "git_blob": "11a921130d148fe38dd320cf3040fbc7a9fa0ccd"
+      },
+      "public": {
+        "bytes": 1870,
+        "sha256": "582087117de5e3f101a4e37da8e785bb4ad097f8fc21e839386a4194569153e8",
+        "git_blob": "11a921130d148fe38dd320cf3040fbc7a9fa0ccd"
+      },
+      "representation": "original_bytes",
+      "redacted_fields": [],
+      "body": "test_export_uses_actual_instruction_order_and_independent_machine (old_input.SelectedFormalInputTests.test_export_uses_actual_instruction_order_and_independent_machine) ... ok\ntest_changed_real_opcode_changes_the_imported_program_but_not_specification (old_input.SelectedFormalInputTests.test_changed_real_opcode_changes_the_imported_program_but_not_specification) ... ok\ntest_export_profile_rejects_checked_arithmetic_wrong_width_and_branch (old_input.SelectedFormalInputTests.test_export_profile_rejects_checked_arithmetic_wrong_width_and_branch) ... ok\ntest_fake_lean_is_rejected_before_it_can_print_a_claim (old_input.SelectedFormalInputTests.test_fake_lean_is_rejected_before_it_can_print_a_claim) ... ok\ntest_actual_names_operations_and_return_are_not_the_fixed_audit_fixture (new_certificate.SelectedCertificateExportSourceTests.test_actual_names_operations_and_return_are_not_the_fixed_audit_fixture) ... ok\ntest_wrong_mapping_is_preserved_for_kernel_obligations_and_not_repaired (new_certificate.SelectedCertificateExportSourceTests.test_wrong_mapping_is_preserved_for_kernel_obligations_and_not_repaired) ... ok\ntest_reviewed_proof_source_identity_is_required_before_extension (new_certificate.SelectedCertificateExportSourceTests.test_reviewed_proof_source_identity_is_required_before_extension) ... ok\ntest_dependency_parser_rejects_missing_extra_axioms_and_broad_negative_allowance (new_certificate.SelectedCertificateExportSourceTests.test_dependency_parser_rejects_missing_extra_axioms_and_broad_negative_allowance) ... ok\ntest_validator_requires_new_proofs_and_original_mutations_without_authority_promotion (new_certificate.SelectedCertificateExportSourceTests.test_validator_requires_new_proofs_and_original_mutations_without_authority_promotion) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.105s\n\nOK\n"
+    },
+    {
+      "path": "source-evidence-r1/source-before.json",
+      "original": {
+        "bytes": 7796,
+        "sha256": "fc4994d5ae4f69dead19fdad90c35ba9a0d8ee54983af5260cc132068d27166c",
+        "git_blob": "dc912ad58c4ec441eed166b695158244f981656a"
+      },
+      "public": {
+        "bytes": 7796,
+        "sha256": "fc4994d5ae4f69dead19fdad90c35ba9a0d8ee54983af5260cc132068d27166c",
+        "git_blob": "dc912ad58c4ec441eed166b695158244f981656a"
+      },
+      "representation": "original_bytes",
+      "redacted_fields": [],
+      "body": "{\n  \"docs/audit/components/selected_ssa_certificate_soundness_v1/HiaSsaCertificateSoundness.lean\": {\n    \"bytes\": 18366,\n    \"git_blob\": \"b5fadb6c34cca2a37515c5195b3c6eea413420ac\",\n    \"sha256\": \"12a28d9e33997b38c0b5c61693645ca792c14791cb767e7b5a5eea008c32f988\"\n  },\n  \"docs/audit/components/selected_ssa_certificate_soundness_v1/README.md\": {\n    \"bytes\": 10527,\n    \"git_blob\": \"f5c10e5c9b5a8ebe90c7f4e265a2239bc531f4db\",\n    \"sha256\": \"bd057ffa896995c8e667228c1e08374d7bd2683285490bad01635708dbfbee9c\"\n  },\n  \"docs/audit/components/selected_ssa_certificate_soundness_v1/plan.json\": {\n    \"bytes\": 2082,\n    \"git_blob\": \"448b6a356762da99dc6a55c5a8206c503e2f1462\",\n    \"sha256\": \"7d08ac50d46f3b668714697d5eae411a6090b9250ac1f370e3181cdbb73d671a\"\n  },\n  \"docs/audit/components/selected_ssa_certificate_soundness_v1/prepare.py\": {\n    \"bytes\": 19130,\n    \"git_blob\": \"753072dba348cf5f2c91df38a800f1a568ec6981\",\n    \"sha256\": \"dfe979cd0e83536bcf6f2f84c6f7d3a000a3ecd87c69ad4661ceed68860e2e22\"\n  },\n  \"docs/audit/components/selected_ssa_reflection_v1/HiaSelectedSsaReflection.lean\": {\n    \"bytes\": 10082,\n    \"git_blob\": \"e4fd1a4db19c3c261107a0d60c558a1b48383c0a\",\n    \"sha256\": \"715dc98923b712cd4c7f4c9967532aa4212859186dd2982c168b3bf47606b6b9\"\n  },\n  \"docs/audit/components/selected_ssa_reflection_v1/README.md\": {\n    \"bytes\": 9513,\n    \"git_blob\": \"dd04e11e2b01ba838179e265ccdcf11a5cad504b\",\n    \"sha256\": \"808d8b00aa4866977f35e7029bc9dd49c4f3bef4ae08b68afe9ec2b9164e9749\"\n  },\n  \"docs/audit/components/selected_ssa_reflection_v1/plan.json\": {\n    \"bytes\": 666,\n    \"git_blob\": \"0f5f6d7ce0d93a56c9a9a4223f7e72f3ca2708fd\",\n    \"sha256\": \"088b3b59860d05a25478078ced8921c267f94be609640ae689d1a8e12b7b5aaf\"\n  },\n  \"docs/audit/components/selected_ssa_reflection_v1/prepare.py\": {\n    \"bytes\": 20091,\n    \"git_blob\": \"2d6d38e34f4305e09f31649968e34adb339459f4\",\n    \"sha256\": \"4c67751cafd8f07989122c6c2c20351a66f964f49e9645ddf6329bb09b5599ab\"\n  },\n  \"formal/HiaRegisterSafety.lean\": {\n    \"bytes\": 4951,\n    \"git_blob\": \"b76f2d94d9975dde2449a59d0829628ad1900435\",\n    \"sha256\": \"40f10041a8031f5f459d30229d42528b2f990d88c0035b5c6d31d76608f7b10a\"\n  },\n  \"formal/HiaSelectedCore.lean\": {\n    \"bytes\": 1968,\n    \"git_blob\": \"2f8db797ea34f0341c764c94545aee8c35d7413b\",\n    \"sha256\": \"6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d\"\n  },\n  \"formal/proof-dependencies.txt\": {\n    \"bytes\": 22994,\n    \"git_blob\": \"80d85e9b40a4ca2117ee1ef87bf19c04d476cd3b\",\n    \"sha256\": \"77616e1c541092ffc3f6c32b02cf37746bef0466732c381e99e28de1b23310fa\"\n  },\n  \"formal/selected_u32_bias.core.hepta\": {\n    \"bytes\": 1017,\n    \"git_blob\": \"1e1e912cb6d4389771cf1881d96380a95edbd580\",\n    \"sha256\": \"e06a4ecd471ce2381140b51e89a08d39eed9809cea9e84788b4a7dff57d0d377\"\n  },\n  \"formal/toolchain-lock.json\": {\n    \"bytes\": 517,\n    \"git_blob\": \"86c50142561c3ab67dfa69ae051c09bc54649ebb\",\n    \"sha256\": \"af6824b79535fcf144ff823444649ef218b8af84a211cb2e9fa3082629003036\"\n  },\n  \"hepta/__init__.py\": {\n    \"bytes\": 93,\n    \"git_blob\": \"e6552fb9c70e53bf50f4887bfc1cbaa1ee0c7d5e\",\n    \"sha256\": \"43cd8172431b605cf0dde08fded7f88fce808aab7018b2b0158334c114ff7fec\"\n  },\n  \"hepta/hia_bounded_memory.py\": {\n    \"bytes\": 2744,\n    \"git_blob\": \"35deffb3582a10ab46728d6300f7244e0d616687\",\n    \"sha256\": \"3413e3f7dfb77b7672eba6b99b1a2320cb6bd61c3842f37976ee4507ed1a4a3d\"\n  },\n  \"hepta/hia_capability_flow.py\": {\n    \"bytes\": 3064,\n    \"git_blob\": \"145fa7b3a79531f9db65527d60677cc5831ddb25\",\n    \"sha256\": \"305b5f747761f72c57dd5ff726ef6ef1350242cbdd5524931b7548eb5d7a5587\"\n  },\n  \"hepta/hia_core_admission_native.py\": {\n    \"bytes\": 6418,\n    \"git_blob\": \"39da379fd2909d7b1fa9405ed42f8cc80313ec65\",\n    \"sha256\": \"e0d795bda755a5b4895ccfb37eec1de19a6db9b5077432c04660bb8162e71f82\"\n  },\n  \"hepta/hia_function_shape_native.py\": {\n    \"bytes\": 3974,\n    \"git_blob\": \"17552169e6926ee31e4ebb56be20ea5aaebdf07a\",\n    \"sha256\": \"c13520b9aa18f0fb52167e0d35f4cf67e5c57cf5b3156c881847141eb32b3bed\"\n  },\n  \"hepta/hia_instruction_policy_native.py\": {\n    \"bytes\": 3257,\n    \"git_blob\": \"0661c7dfeb093c5b1fded258a2addaaf077a9c88\",\n    \"sha256\": \"73e771f4819199849f2d6148ec9d6e6c1ad9e90c847e6f95c7f32214e5e30e23\"\n  },\n  \"hepta/hia_json_canonical_native.py\": {\n    \"bytes\": 3780,\n    \"git_blob\": \"9f501e85533be956b67e9d0b2b53c24f1d8cd78c\",\n    \"sha256\": \"002480a3af657bc6d28668d742a2f94425686db294b724ccbd9fe283b503357d\"\n  },\n  \"hepta/hia_json_decode.py\": {\n    \"bytes\": 2842,\n    \"git_blob\": \"065b32ce7d725fd92f537804b529975b6cf81851\",\n    \"sha256\": \"0f122e34ed779ed7eb1e2ed43e3cba18c0e6ff342c47a2d7c83cab5e8aec2e7e\"\n  },\n  \"hepta/hia_json_decode_native.py\": {\n    \"bytes\": 6764,\n    \"git_blob\": \"f67656b83e27e5aad6fdf5bcbfd0dd978dff7d67\",\n    \"sha256\": \"5ed167e86808547e48e0d4cf75b97d678e421dda7f388adb2bdf82b7e7e4dbca\"\n  },\n  \"hepta/hia_json_preflight.py\": {\n    \"bytes\": 9696,\n    \"git_blob\": \"53da30b76d3fd5c07dd7aece3363994ee4ae41a7\",\n    \"sha256\": \"a416fd10b755bbc0ae106e57076a940ee9c4732bd6a156ccf6bd50872d7b6f30\"\n  },\n  \"hepta/hia_json_preflight_native.py\": {\n    \"bytes\": 9406,\n    \"git_blob\": \"585946dad868dea2c2977a66ba5d0e714e924238\",\n    \"sha256\": \"18fb7c914eee26f24a0a8600e75a15e91a95469ca5bfc3e9793e2246b48932ea\"\n  },\n  \"hepta/hia_native_helpers.py\": {\n    \"bytes\": 62934,\n    \"git_blob\": \"35a98b28528fee027339ef63d7d752e42edc16e0\",\n    \"sha256\": \"c7112386b20bc372bdff9cdaa980a2bf360632d9b75132e224b559cebe29bf85\"\n  },\n  \"hepta/hia_opcodes.py\": {\n    \"bytes\": 20723,\n    \"git_blob\": \"eb2d086258503e6e4e9b5aa16ccb059eebe1d4b3\",\n    \"sha256\": \"05d09dad1057b9a929389ac80de1fddf533652e63160434ace41818c22f0289b\"\n  },\n  \"hepta/hia_program.py\": {\n    \"bytes\": 46366,\n    \"git_blob\": \"9c8005d31fd651a73da9a1e2d3eda63752efdbb2\",\n    \"sha256\": \"0def9c55955ed61ece92eaad9ef6f244e812c7b92f3e877227db7173f8045288\"\n  },\n  \"hepta/hia_program_runtime.py\": {\n    \"bytes\": 29957,\n    \"git_blob\": \"dd24880949eef55aa7516ddafe9e023c09ec48d6\",\n    \"sha256\": \"ce39be78627f253447f1d4e4b3272ba6689c594c31b22e3be204b1fcfea2ca56\"\n  },\n  \"hepta/hia_program_shape_native.py\": {\n    \"bytes\": 2704,\n    \"git_blob\": \"9225668cc917645cc3b11f8306fbabf8812637b3\",\n    \"sha256\": \"e69825796cea37b008f585d589f597cd40efa74e42ba4d8ea6dfecb8a1cffb0a\"\n  },\n  \"hepta/hia_schema.py\": {\n    \"bytes\": 5652,\n    \"git_blob\": \"28a7de9d1317a720f09e066427631b957bfdf16b\",\n    \"sha256\": \"b6bd0864fbe2a90e8f2f705da1d81c8b1afae001d8608f54f8f1fca477cdf253\"\n  },\n  \"hepta/hia_sha256_native.py\": {\n    \"bytes\": 2312,\n    \"git_blob\": \"2ef1b301edd4ba5982ae0a914fa72e17f98acbba\",\n    \"sha256\": \"0f7fd574dfcc886e559c594eccb8f2aec163154a3c61080aabe9a93332a02013\"\n  },\n  \"pyproject.toml\": {\n    \"bytes\": 426,\n    \"git_blob\": \"ca913dcef0c60ef1b3d27447e25f732e4dcd517f\",\n    \"sha256\": \"97b48ef4d10f96bab48f1149d8f4093e4080c4bfb9cb361a9e4951bbbf54eb0e\"\n  },\n  \"tests/test_hia_selected_certificate_export.py\": {\n    \"bytes\": 13046,\n    \"git_blob\": \"323be57ba158ec120168b992d9e3a1ae08eefd55\",\n    \"sha256\": \"acfd0e4f386529d947fe336608f6d46dbc6d6fcf4d9ade7c359a966567b6d4fe\"\n  },\n  \"tests/test_hia_selected_formal.py\": {\n    \"bytes\": 5839,\n    \"git_blob\": \"784cc2385558bc517ab732d1357e88ade8fe1906\",\n    \"sha256\": \"ff59e2917299009106662fa2c5ff1b4ef64bd5bd3500723bbd6820de89e6e246\"\n  },\n  \"tools/evidence_checks.py\": {\n    \"bytes\": 3814,\n    \"git_blob\": \"d1aa9de6214da6a1f14f801c7c588890444b6078\",\n    \"sha256\": \"720a9f55e73e3af3467918efabf0db8b5ff85da8ab07c3efd115d8b1423bd3d7\"\n  },\n  \"tools/hia_selected_certificate.py\": {\n    \"bytes\": 10758,\n    \"git_blob\": \"155aadb3e887e860ee65d1d693267689a4f868ee\",\n    \"sha256\": \"f505878bc048360df01be6d07721bb6a00cdaf415d6973a439d35c055ebf467a\"\n  },\n  \"tools/qualify_hia_selected_formal.py\": {\n    \"bytes\": 21946,\n    \"git_blob\": \"f0cedc264b087c4e879656996c7e6366bb7757e9\",\n    \"sha256\": \"a87bc207e2fe25482947dfd437324fe53c8b9c70ce04ec4375fd6ce1d36a71c0\"\n  }\n}\n"
+    },
+    {
+      "path": "source-evidence-r1/source-after.json",
+      "original": {
+        "bytes": 7796,
+        "sha256": "fc4994d5ae4f69dead19fdad90c35ba9a0d8ee54983af5260cc132068d27166c",
+        "git_blob": "dc912ad58c4ec441eed166b695158244f981656a"
+      },
+      "public": {
+        "bytes": 7796,
+        "sha256": "fc4994d5ae4f69dead19fdad90c35ba9a0d8ee54983af5260cc132068d27166c",
+        "git_blob": "dc912ad58c4ec441eed166b695158244f981656a"
+      },
+      "representation": "original_bytes",
+      "redacted_fields": [],
+      "body": "{\n  \"docs/audit/components/selected_ssa_certificate_soundness_v1/HiaSsaCertificateSoundness.lean\": {\n    \"bytes\": 18366,\n    \"git_blob\": \"b5fadb6c34cca2a37515c5195b3c6eea413420ac\",\n    \"sha256\": \"12a28d9e33997b38c0b5c61693645ca792c14791cb767e7b5a5eea008c32f988\"\n  },\n  \"docs/audit/components/selected_ssa_certificate_soundness_v1/README.md\": {\n    \"bytes\": 10527,\n    \"git_blob\": \"f5c10e5c9b5a8ebe90c7f4e265a2239bc531f4db\",\n    \"sha256\": \"bd057ffa896995c8e667228c1e08374d7bd2683285490bad01635708dbfbee9c\"\n  },\n  \"docs/audit/components/selected_ssa_certificate_soundness_v1/plan.json\": {\n    \"bytes\": 2082,\n    \"git_blob\": \"448b6a356762da99dc6a55c5a8206c503e2f1462\",\n    \"sha256\": \"7d08ac50d46f3b668714697d5eae411a6090b9250ac1f370e3181cdbb73d671a\"\n  },\n  \"docs/audit/components/selected_ssa_certificate_soundness_v1/prepare.py\": {\n    \"bytes\": 19130,\n    \"git_blob\": \"753072dba348cf5f2c91df38a800f1a568ec6981\",\n    \"sha256\": \"dfe979cd0e83536bcf6f2f84c6f7d3a000a3ecd87c69ad4661ceed68860e2e22\"\n  },\n  \"docs/audit/components/selected_ssa_reflection_v1/HiaSelectedSsaReflection.lean\": {\n    \"bytes\": 10082,\n    \"git_blob\": \"e4fd1a4db19c3c261107a0d60c558a1b48383c0a\",\n    \"sha256\": \"715dc98923b712cd4c7f4c9967532aa4212859186dd2982c168b3bf47606b6b9\"\n  },\n  \"docs/audit/components/selected_ssa_reflection_v1/README.md\": {\n    \"bytes\": 9513,\n    \"git_blob\": \"dd04e11e2b01ba838179e265ccdcf11a5cad504b\",\n    \"sha256\": \"808d8b00aa4866977f35e7029bc9dd49c4f3bef4ae08b68afe9ec2b9164e9749\"\n  },\n  \"docs/audit/components/selected_ssa_reflection_v1/plan.json\": {\n    \"bytes\": 666,\n    \"git_blob\": \"0f5f6d7ce0d93a56c9a9a4223f7e72f3ca2708fd\",\n    \"sha256\": \"088b3b59860d05a25478078ced8921c267f94be609640ae689d1a8e12b7b5aaf\"\n  },\n  \"docs/audit/components/selected_ssa_reflection_v1/prepare.py\": {\n    \"bytes\": 20091,\n    \"git_blob\": \"2d6d38e34f4305e09f31649968e34adb339459f4\",\n    \"sha256\": \"4c67751cafd8f07989122c6c2c20351a66f964f49e9645ddf6329bb09b5599ab\"\n  },\n  \"formal/HiaRegisterSafety.lean\": {\n    \"bytes\": 4951,\n    \"git_blob\": \"b76f2d94d9975dde2449a59d0829628ad1900435\",\n    \"sha256\": \"40f10041a8031f5f459d30229d42528b2f990d88c0035b5c6d31d76608f7b10a\"\n  },\n  \"formal/HiaSelectedCore.lean\": {\n    \"bytes\": 1968,\n    \"git_blob\": \"2f8db797ea34f0341c764c94545aee8c35d7413b\",\n    \"sha256\": \"6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d\"\n  },\n  \"formal/proof-dependencies.txt\": {\n    \"bytes\": 22994,\n    \"git_blob\": \"80d85e9b40a4ca2117ee1ef87bf19c04d476cd3b\",\n    \"sha256\": \"77616e1c541092ffc3f6c32b02cf37746bef0466732c381e99e28de1b23310fa\"\n  },\n  \"formal/selected_u32_bias.core.hepta\": {\n    \"bytes\": 1017,\n    \"git_blob\": \"1e1e912cb6d4389771cf1881d96380a95edbd580\",\n    \"sha256\": \"e06a4ecd471ce2381140b51e89a08d39eed9809cea9e84788b4a7dff57d0d377\"\n  },\n  \"formal/toolchain-lock.json\": {\n    \"bytes\": 517,\n    \"git_blob\": \"86c50142561c3ab67dfa69ae051c09bc54649ebb\",\n    \"sha256\": \"af6824b79535fcf144ff823444649ef218b8af84a211cb2e9fa3082629003036\"\n  },\n  \"hepta/__init__.py\": {\n    \"bytes\": 93,\n    \"git_blob\": \"e6552fb9c70e53bf50f4887bfc1cbaa1ee0c7d5e\",\n    \"sha256\": \"43cd8172431b605cf0dde08fded7f88fce808aab7018b2b0158334c114ff7fec\"\n  },\n  \"hepta/hia_bounded_memory.py\": {\n    \"bytes\": 2744,\n    \"git_blob\": \"35deffb3582a10ab46728d6300f7244e0d616687\",\n    \"sha256\": \"3413e3f7dfb77b7672eba6b99b1a2320cb6bd61c3842f37976ee4507ed1a4a3d\"\n  },\n  \"hepta/hia_capability_flow.py\": {\n    \"bytes\": 3064,\n    \"git_blob\": \"145fa7b3a79531f9db65527d60677cc5831ddb25\",\n    \"sha256\": \"305b5f747761f72c57dd5ff726ef6ef1350242cbdd5524931b7548eb5d7a5587\"\n  },\n  \"hepta/hia_core_admission_native.py\": {\n    \"bytes\": 6418,\n    \"git_blob\": \"39da379fd2909d7b1fa9405ed42f8cc80313ec65\",\n    \"sha256\": \"e0d795bda755a5b4895ccfb37eec1de19a6db9b5077432c04660bb8162e71f82\"\n  },\n  \"hepta/hia_function_shape_native.py\": {\n    \"bytes\": 3974,\n    \"git_blob\": \"17552169e6926ee31e4ebb56be20ea5aaebdf07a\",\n    \"sha256\": \"c13520b9aa18f0fb52167e0d35f4cf67e5c57cf5b3156c881847141eb32b3bed\"\n  },\n  \"hepta/hia_instruction_policy_native.py\": {\n    \"bytes\": 3257,\n    \"git_blob\": \"0661c7dfeb093c5b1fded258a2addaaf077a9c88\",\n    \"sha256\": \"73e771f4819199849f2d6148ec9d6e6c1ad9e90c847e6f95c7f32214e5e30e23\"\n  },\n  \"hepta/hia_json_canonical_native.py\": {\n    \"bytes\": 3780,\n    \"git_blob\": \"9f501e85533be956b67e9d0b2b53c24f1d8cd78c\",\n    \"sha256\": \"002480a3af657bc6d28668d742a2f94425686db294b724ccbd9fe283b503357d\"\n  },\n  \"hepta/hia_json_decode.py\": {\n    \"bytes\": 2842,\n    \"git_blob\": \"065b32ce7d725fd92f537804b529975b6cf81851\",\n    \"sha256\": \"0f122e34ed779ed7eb1e2ed43e3cba18c0e6ff342c47a2d7c83cab5e8aec2e7e\"\n  },\n  \"hepta/hia_json_decode_native.py\": {\n    \"bytes\": 6764,\n    \"git_blob\": \"f67656b83e27e5aad6fdf5bcbfd0dd978dff7d67\",\n    \"sha256\": \"5ed167e86808547e48e0d4cf75b97d678e421dda7f388adb2bdf82b7e7e4dbca\"\n  },\n  \"hepta/hia_json_preflight.py\": {\n    \"bytes\": 9696,\n    \"git_blob\": \"53da30b76d3fd5c07dd7aece3363994ee4ae41a7\",\n    \"sha256\": \"a416fd10b755bbc0ae106e57076a940ee9c4732bd6a156ccf6bd50872d7b6f30\"\n  },\n  \"hepta/hia_json_preflight_native.py\": {\n    \"bytes\": 9406,\n    \"git_blob\": \"585946dad868dea2c2977a66ba5d0e714e924238\",\n    \"sha256\": \"18fb7c914eee26f24a0a8600e75a15e91a95469ca5bfc3e9793e2246b48932ea\"\n  },\n  \"hepta/hia_native_helpers.py\": {\n    \"bytes\": 62934,\n    \"git_blob\": \"35a98b28528fee027339ef63d7d752e42edc16e0\",\n    \"sha256\": \"c7112386b20bc372bdff9cdaa980a2bf360632d9b75132e224b559cebe29bf85\"\n  },\n  \"hepta/hia_opcodes.py\": {\n    \"bytes\": 20723,\n    \"git_blob\": \"eb2d086258503e6e4e9b5aa16ccb059eebe1d4b3\",\n    \"sha256\": \"05d09dad1057b9a929389ac80de1fddf533652e63160434ace41818c22f0289b\"\n  },\n  \"hepta/hia_program.py\": {\n    \"bytes\": 46366,\n    \"git_blob\": \"9c8005d31fd651a73da9a1e2d3eda63752efdbb2\",\n    \"sha256\": \"0def9c55955ed61ece92eaad9ef6f244e812c7b92f3e877227db7173f8045288\"\n  },\n  \"hepta/hia_program_runtime.py\": {\n    \"bytes\": 29957,\n    \"git_blob\": \"dd24880949eef55aa7516ddafe9e023c09ec48d6\",\n    \"sha256\": \"ce39be78627f253447f1d4e4b3272ba6689c594c31b22e3be204b1fcfea2ca56\"\n  },\n  \"hepta/hia_program_shape_native.py\": {\n    \"bytes\": 2704,\n    \"git_blob\": \"9225668cc917645cc3b11f8306fbabf8812637b3\",\n    \"sha256\": \"e69825796cea37b008f585d589f597cd40efa74e42ba4d8ea6dfecb8a1cffb0a\"\n  },\n  \"hepta/hia_schema.py\": {\n    \"bytes\": 5652,\n    \"git_blob\": \"28a7de9d1317a720f09e066427631b957bfdf16b\",\n    \"sha256\": \"b6bd0864fbe2a90e8f2f705da1d81c8b1afae001d8608f54f8f1fca477cdf253\"\n  },\n  \"hepta/hia_sha256_native.py\": {\n    \"bytes\": 2312,\n    \"git_blob\": \"2ef1b301edd4ba5982ae0a914fa72e17f98acbba\",\n    \"sha256\": \"0f7fd574dfcc886e559c594eccb8f2aec163154a3c61080aabe9a93332a02013\"\n  },\n  \"pyproject.toml\": {\n    \"bytes\": 426,\n    \"git_blob\": \"ca913dcef0c60ef1b3d27447e25f732e4dcd517f\",\n    \"sha256\": \"97b48ef4d10f96bab48f1149d8f4093e4080c4bfb9cb361a9e4951bbbf54eb0e\"\n  },\n  \"tests/test_hia_selected_certificate_export.py\": {\n    \"bytes\": 13046,\n    \"git_blob\": \"323be57ba158ec120168b992d9e3a1ae08eefd55\",\n    \"sha256\": \"acfd0e4f386529d947fe336608f6d46dbc6d6fcf4d9ade7c359a966567b6d4fe\"\n  },\n  \"tests/test_hia_selected_formal.py\": {\n    \"bytes\": 5839,\n    \"git_blob\": \"784cc2385558bc517ab732d1357e88ade8fe1906\",\n    \"sha256\": \"ff59e2917299009106662fa2c5ff1b4ef64bd5bd3500723bbd6820de89e6e246\"\n  },\n  \"tools/evidence_checks.py\": {\n    \"bytes\": 3814,\n    \"git_blob\": \"d1aa9de6214da6a1f14f801c7c588890444b6078\",\n    \"sha256\": \"720a9f55e73e3af3467918efabf0db8b5ff85da8ab07c3efd115d8b1423bd3d7\"\n  },\n  \"tools/hia_selected_certificate.py\": {\n    \"bytes\": 10758,\n    \"git_blob\": \"155aadb3e887e860ee65d1d693267689a4f868ee\",\n    \"sha256\": \"f505878bc048360df01be6d07721bb6a00cdaf415d6973a439d35c055ebf467a\"\n  },\n  \"tools/qualify_hia_selected_formal.py\": {\n    \"bytes\": 21946,\n    \"git_blob\": \"f0cedc264b087c4e879656996c7e6366bb7757e9\",\n    \"sha256\": \"a87bc207e2fe25482947dfd437324fe53c8b9c70ce04ec4375fd6ce1d36a71c0\"\n  }\n}\n"
+    },
+    {
+      "path": "source-evidence-r1/tool-before.json",
+      "original": {
+        "bytes": 322,
+        "sha256": "0e8b1a07031d8587424058f8d184e4e6b236de82d1842acbd895b752dc4157c0",
+        "git_blob": "d7d43984f04ddfdda054ff399089886af8b2946c"
+      },
+      "public": {
+        "bytes": 263,
+        "sha256": "36087f219779fb122ac26b9a39e22dc619dfb264d157aa3bc099c2b380697eca",
+        "git_blob": "eeaf9da475a0286e7178b06ef10e63b19e1b3347"
+      },
+      "representation": "explicit_projection",
+      "redacted_fields": [
+        "python_executable_path"
+      ],
+      "body": "{\n  \"bytes\": 13363368,\n  \"git_blob\": \"fc1b02c448b9d7b4e425bb1b33437054a674e437\",\n  \"path\": \"<observed-python>\",\n  \"sha256\": \"ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796\",\n  \"version\": \"3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]\"\n}\n"
+    },
+    {
+      "path": "source-evidence-r1/tool-after.json",
+      "original": {
+        "bytes": 322,
+        "sha256": "0e8b1a07031d8587424058f8d184e4e6b236de82d1842acbd895b752dc4157c0",
+        "git_blob": "d7d43984f04ddfdda054ff399089886af8b2946c"
+      },
+      "public": {
+        "bytes": 263,
+        "sha256": "36087f219779fb122ac26b9a39e22dc619dfb264d157aa3bc099c2b380697eca",
+        "git_blob": "eeaf9da475a0286e7178b06ef10e63b19e1b3347"
+      },
+      "representation": "explicit_projection",
+      "redacted_fields": [
+        "python_executable_path"
+      ],
+      "body": "{\n  \"bytes\": 13363368,\n  \"git_blob\": \"fc1b02c448b9d7b4e425bb1b33437054a674e437\",\n  \"path\": \"<observed-python>\",\n  \"sha256\": \"ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796\",\n  \"version\": \"3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]\"\n}\n"
+    },
+    {
+      "path": "run_source.py",
+      "original": {
+        "bytes": 7056,
+        "sha256": "e914a156378e95db1719d4ed0e1ff5bc27dfab4310cc94b69840bb2a6255e4bd",
+        "git_blob": "5bc4835d008ca8ac0be2ade48cdb7776acdcf8bb"
+      },
+      "public": {
+        "bytes": 7056,
+        "sha256": "e914a156378e95db1719d4ed0e1ff5bc27dfab4310cc94b69840bb2a6255e4bd",
+        "git_blob": "5bc4835d008ca8ac0be2ade48cdb7776acdcf8bb"
+      },
+      "representation": "original_bytes",
+      "redacted_fields": [],
+      "body": "\"\"\"One bounded, source-only test run. No Lean, native target, or subprocess.\"\"\"\nimport contextlib\nimport hashlib\nimport importlib.util\nimport json\nimport os\nfrom pathlib import Path\nimport signal\nimport sys\nimport time\nimport unittest\n\nROOT = Path(__file__).resolve().parent\nSOURCE = ROOT / \"source\"\nEVIDENCE = ROOT / \"source-evidence-r1\"\nEVIDENCE.mkdir(exist_ok=False)\nSTARTED = time.monotonic()\naudit_counts = {\"stdlib_ctypes_bootstrap\": 0, \"process\": 0, \"named_library\": 0,\n                \"mmap\": 0, \"network\": 0}\nbootstrap = True\ndef audit(event, args):\n    if event == \"ctypes.dlopen\":\n        if bootstrap and args == (None,):\n            audit_counts[\"stdlib_ctypes_bootstrap\"] += 1\n            if audit_counts[\"stdlib_ctypes_bootstrap\"] > 1:\n                raise RuntimeError(\"unexpected repeated stdlib ctypes bootstrap\")\n        else:\n            audit_counts[\"named_library\"] += 1\n            raise RuntimeError(\"library loading is outside Source scope\")\n    elif event in {\"subprocess.Popen\", \"os.system\", \"os.posix_spawn\", \"os.fork\", \"os.forkpty\"}:\n        audit_counts[\"process\"] += 1\n        raise RuntimeError(\"child execution is outside Source scope\")\n    elif event == \"mmap.__new__\":\n        audit_counts[\"mmap\"] += 1\n        raise RuntimeError(\"memory mapping is outside Source scope\")\n    elif event.startswith(\"socket.\"):\n        audit_counts[\"network\"] += 1\n        raise RuntimeError(\"network is outside Source scope\")\nsys.addaudithook(audit)\nimport ctypes\nbootstrap = False\ndef pin(raw):\n    return {\"bytes\": len(raw), \"sha256\": hashlib.sha256(raw).hexdigest(),\n            \"git_blob\": hashlib.sha1(b\"blob \" + str(len(raw)).encode() + b\"\\0\" + raw).hexdigest()}\ndef save(name, value):\n    (EVIDENCE / name).write_text(json.dumps(value, sort_keys=True, indent=2) + \"\\n\")\ndef snapshot(pack):\n    result = {}\n    for name, record in pack[\"files\"].items():\n        raw = (SOURCE / name).read_bytes()\n        result[name] = pin(raw)\n        assert all(result[name][key] == record[key] for key in result[name]), name\n    return result\ndef expired(signum, frame):\n    raise TimeoutError(\"Source-only 30-second wall limit\")\nsignal.signal(signal.SIGALRM, expired)\nsignal.setitimer(signal.ITIMER_REAL, 30)\npack = json.loads((ROOT / \"source-pack.json\").read_bytes())\ntool_path = Path(sys.executable).resolve(strict=True)\ntool_before = pin(tool_path.read_bytes())\nsave(\"tool-before.json\", {\"path\": str(tool_path), \"version\": sys.version, **tool_before})\nbefore = snapshot(pack)\nsave(\"source-before.json\", before)\nsys.path.insert(0, str(SOURCE))\nexpected = [\n    \"SelectedFormalInputTests.test_export_uses_actual_instruction_order_and_independent_machine\",\n    \"SelectedFormalInputTests.test_changed_real_opcode_changes_the_imported_program_but_not_specification\",\n    \"SelectedFormalInputTests.test_export_profile_rejects_checked_arithmetic_wrong_width_and_branch\",\n    \"SelectedFormalInputTests.test_fake_lean_is_rejected_before_it_can_print_a_claim\",\n    \"SelectedCertificateExportSourceTests.test_actual_names_operations_and_return_are_not_the_fixed_audit_fixture\",\n    \"SelectedCertificateExportSourceTests.test_wrong_mapping_is_preserved_for_kernel_obligations_and_not_repaired\",\n    \"SelectedCertificateExportSourceTests.test_reviewed_proof_source_identity_is_required_before_extension\",\n    \"SelectedCertificateExportSourceTests.test_dependency_parser_rejects_missing_extra_axioms_and_broad_negative_allowance\",\n    \"SelectedCertificateExportSourceTests.test_validator_requires_new_proofs_and_original_mutations_without_authority_promotion\",\n]\nsave(\"request.json\", {\"schema\": \"hia-selected-certificate-source-request.v1\",\n    \"selectors\": expected, \"timeout_seconds\": 30, \"pack\": pin((ROOT / \"source-pack.json\").read_bytes()),\n    \"python\": tool_before, \"method\": pin(Path(__file__).read_bytes()),\n    \"scope\": \"nine pure Source controls; four preserved input controls and five new certificate controls\",\n    \"kernel_tests_selected\": False, \"lean_runs\": 0, \"native_runs\": 0})\nstatus, error, observed, tests_run = \"FAILED\", None, [], 0\nclass Result(unittest.TextTestResult):\n    def startTest(self, test):\n        observed.append(\".\".join(test.id().split(\".\")[-2:]))\n        super().startTest(test)\ntry:\n    with (EVIDENCE / \"stdout.txt\").open(\"w\") as out, (EVIDENCE / \"stderr.txt\").open(\"w\") as err:\n        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):\n            modules = {}\n            for label, name in ((\"old_input\", \"test_hia_selected_formal.py\"),\n                                (\"new_certificate\", \"test_hia_selected_certificate_export.py\")):\n                spec = importlib.util.spec_from_file_location(label, SOURCE / \"tests\" / name)\n                module = importlib.util.module_from_spec(spec)\n                sys.modules[label] = module\n                spec.loader.exec_module(module)\n                modules[label] = module\n            suite = unittest.TestSuite()\n            for selector in expected:\n                class_name, method = selector.split(\".\", 1)\n                module = modules[\"old_input\" if class_name == \"SelectedFormalInputTests\" else \"new_certificate\"]\n                suite.addTest(getattr(module, class_name)(method))\n            result = unittest.TextTestRunner(verbosity=2, stream=err, resultclass=Result).run(suite)\n            tests_run = result.testsRun\n            assert observed == expected and tests_run == len(expected)\n            assert result.wasSuccessful() and not result.skipped\n            print(\"SOURCE_ONLY_SELECTED_CERTIFICATE_CONTROLS_PASS\")\n    status = \"SOURCE_PASS\"\nexcept Exception as exc:\n    error = {\"type\": type(exc).__name__, \"message\": str(exc)}\nfinally:\n    after = snapshot(pack)\n    save(\"source-after.json\", after)\n    tool_after = pin(tool_path.read_bytes())\n    save(\"tool-after.json\", {\"path\": str(tool_path), \"version\": sys.version, **tool_after})\n    if after != before or tool_before != tool_after:\n        status, error = \"FAILED\", {\"type\": \"IdentityChanged\", \"message\": \"source or Python changed\"}\n    elapsed = time.monotonic() - STARTED\n    if elapsed > 30:\n        status, error = \"FAILED\", {\"type\": \"TimeoutError\", \"message\": \"Source wall limit exceeded\"}\n    record = {\"schema\": \"hia-selected-certificate-source-result.v1\", \"status\": status,\n        \"error\": error, \"expected_ids\": expected, \"observed_ids\": observed,\n        \"tests_run\": tests_run, \"wall_seconds\": elapsed, \"audit\": audit_counts,\n        \"source_unchanged\": after == before, \"tool_unchanged\": tool_before == tool_after,\n        \"lean_runs\": 0, \"native_runs\": 0, \"synthetic_dependency_logs_are_parser_fixtures\": True,\n        \"stdout\": pin((EVIDENCE / \"stdout.txt\").read_bytes()),\n        \"stderr\": pin((EVIDENCE / \"stderr.txt\").read_bytes())}\n    save(\"result.json\", record)\n    signal.setitimer(signal.ITIMER_REAL, 0)\nprint(json.dumps({\"status\": status, \"tests_run\": tests_run, \"wall_seconds\": elapsed,\n                  \"result\": pin((EVIDENCE / \"result.json\").read_bytes())}, sort_keys=True))\nraise SystemExit(0 if status == \"SOURCE_PASS\" else 1)\n"
+    },
+    {
+      "path": "prepare_source.py",
+      "original": {
+        "bytes": 2301,
+        "sha256": "fa2eaf2fe7d010eda8b47740bb573b6212baee5ec4e4bcb137fd29469ecd0e59",
+        "git_blob": "aec4c4e6a821717d47d8e4727ff4d5e87c6872f7"
+      },
+      "public": {
+        "bytes": 2301,
+        "sha256": "fa2eaf2fe7d010eda8b47740bb573b6212baee5ec4e4bcb137fd29469ecd0e59",
+        "git_blob": "aec4c4e6a821717d47d8e4727ff4d5e87c6872f7"
+      },
+      "representation": "original_bytes",
+      "redacted_fields": [],
+      "body": "\"\"\"Materialize and parse a pinned source subset; never import product code.\"\"\"\nimport ast\nimport hashlib\nimport json\nfrom pathlib import Path\nimport sys\n\nROOT = Path(__file__).resolve().parent\nPACK_SHA = \"132ff1f206d7dc9b16133b300fba83c945927f4f6b74f3fd610f12112991545c\"\ndef pin(data):\n    return {\"bytes\": len(data), \"sha256\": hashlib.sha256(data).hexdigest(),\n            \"git_blob\": hashlib.sha1(b\"blob \" + str(len(data)).encode() + b\"\\0\" + data).hexdigest()}\nraw = (ROOT / \"source-pack.json\").read_bytes()\nassert pin(raw)[\"sha256\"] == PACK_SHA\npack = json.loads(raw)\nsource = ROOT / \"source\"\nsource.mkdir(exist_ok=False)\nobservations = []\nfor name, record in pack[\"files\"].items():\n    path = Path(name)\n    assert not path.is_absolute() and \"..\" not in path.parts\n    body = record[\"body\"].encode(\"utf-8\")\n    assert all(pin(body)[key] == record[key] for key in (\"bytes\", \"sha256\", \"git_blob\"))\n    target = source / path\n    target.parent.mkdir(parents=True, exist_ok=True)\n    with target.open(\"xb\") as stream:\n        stream.write(body)\n    assert target.read_bytes() == body\n    row = {\"path\": name, **pin(body), \"origin\": record[\"origin\"]}\n    if name.endswith(\".py\"):\n        module = ast.parse(body, filename=name)\n        row[\"parsed\"] = True\n        row[\"test_ids\"] = [node.name + \".\" + child.name for node in module.body\n            if isinstance(node, ast.ClassDef) for child in node.body\n            if isinstance(child, ast.FunctionDef) and child.name.startswith(\"test_\")]\n    observations.append(row)\nexecutable = Path(sys.executable).resolve(strict=True)\nassert executable.stat().st_size <= 64 * 1024 * 1024\nidentity = {\"version\": sys.version, \"executable\": str(executable), **pin(executable.read_bytes())}\nresult = {\"schema\": \"hia-selected-certificate-preparation.v1\", \"status\": \"PREPARED_AST_ONLY\",\n          \"source_subset\": True, \"base\": pack[\"base_commit\"], \"pack\": pin(raw),\n          \"python\": identity, \"files\": observations, \"source_tests_started\": False,\n          \"lean_executions\": 0, \"native_executions\": 0}\n(ROOT / \"prepare-result.json\").write_text(json.dumps(result, indent=2, sort_keys=True) + \"\\n\")\nprint(json.dumps({\"status\": result[\"status\"], \"files\": len(observations),\n                  \"python_version\": sys.version, \"tests_started\": False}, sort_keys=True))\n"
+    }
+  ],
+  "limits": [
+    "Synthetic dependency logs are parser fixtures, never kernel evidence.",
+    "The new four bridge theorems have not been run through Lean.",
+    "The original old seven test method bodies are unchanged; this run selected only the four pure input methods.",
+    "No original Actions endpoint, native image, compiler, or ref operation was used."
+  ],
+  "projection_successor": {
+    "prior_capsule": "9387ba7e43bde194998762c51936aa5bebbcd0dc",
+    "change": "Only mask private tool chunk_id in the public outer response and retain the original identity; all source/test/original evidence bytes unchanged.",
+    "tests_rerun": false
+  }
+}

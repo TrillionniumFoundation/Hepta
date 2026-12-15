@@ -1,0 +1,89 @@
+{
+  "schema": "hia.audit.clock-fixture-root-review.v1",
+  "status": "ACTUAL_BEFORE_STOPITERATION_AFTER_SOURCE1_PASS",
+  "source_before": {
+    "commit": "17b230dc7c2321b3a181d5365931049b5d7d0210",
+    "tree": "d5b20a61faac27d6e210ccaf0c141d2a313cfaa1"
+  },
+  "source_after": {
+    "repository": "TrillionniumFoundation/Hepta",
+    "branch": "audit/hia-common-source-merge-a6095",
+    "commit": "bf66eb9d8d5214055bc88b58cd15254889a5bbfe",
+    "tree": "412b0fc85c8b87e1b978298365840fa9a564f249",
+    "parent": "17b230dc7c2321b3a181d5365931049b5d7d0210",
+    "files": 3411,
+    "bytes": 92569797,
+    "exact_ref_readback": true,
+    "source1": {
+      "bytes": 12711,
+      "sha256": "01d38e120829420f198d0a8eee69776e984ea1c860b06479c47a0894b6d6c8fd",
+      "git_blob": "7d4f8637aaa11bcef68bc8a610f463f7559e2629"
+    },
+    "source1_before": "EXPECTED_STOPITERATION",
+    "source1_after": "PASS",
+    "official_generation": "PENDING",
+    "combined_Source_Formal_Native": "NOT_STARTED"
+  },
+  "index": {
+    "bytes": 12711,
+    "sha256": "01d38e120829420f198d0a8eee69776e984ea1c860b06479c47a0894b6d6c8fd",
+    "git_blob": "7d4f8637aaa11bcef68bc8a610f463f7559e2629"
+  },
+  "bundle": {
+    "bytes": 109725,
+    "sha256": "c6e37f22478bf404d67f0be396fad2bc8d6c93d65bfce5620b450155fa176462",
+    "git_blob": "b3f22a200498be1fe97983783fdfc762bdd1db9a"
+  },
+  "strict_patch": {
+    "paths": 1,
+    "hunks": 1,
+    "forward": true,
+    "reverse": true,
+    "only_change": "Add 400 as the fifth pre-existing helper-identity mock clock observation; +5 bytes; all assertions and production unchanged"
+  },
+  "actual_before": {
+    "stderr": {
+      "bytes": 1821,
+      "sha256": "2d27e62f146c828174e07196d0680b164f55710ecd89a462aa136faf10680295",
+      "git_blob": "60b770c17e2e9d231429d7e87ff7e98227359780"
+    },
+    "result": {
+      "bytes": 839,
+      "sha256": "6428607ea3a52061334bf06f30f407c5c9064bc0d8aa0dc82c83cef8bd17eeb0",
+      "git_blob": "1888a182e6bd3e961c41828130112ece72542714"
+    },
+    "body_entered": true,
+    "returncode": 1,
+    "error": "StopIteration at the final ledger time observation"
+  },
+  "actual_after": {
+    "stderr": {
+      "bytes": 298,
+      "sha256": "b239baecce2d066fe91a45fff52b573243d824425a5f723e7c8996c563dec094",
+      "git_blob": "55294ee3e744dce2e4ef37c81b17e4c3b9702cf6"
+    },
+    "result": {
+      "bytes": 838,
+      "sha256": "69fbb2b5546fbeae8b22adf85173266e827d3cfa804e78ad216829fc1491285a",
+      "git_blob": "84f0f97b92d30b8fc4a03f0e3e7741fae0673f99"
+    },
+    "returncode": 0,
+    "unique_methods": 1,
+    "skip": 0
+  },
+  "source_identity": {
+    "materialized_sources": 22,
+    "loaded_modules": 21,
+    "before_and_after_all_join_actual_Git_tree": true,
+    "source_and_tools_unchanged": true
+  },
+  "prior_import_failure": {
+    "preserved": true,
+    "target_body_entered": false,
+    "not_used_as_StopIteration_evidence": true
+  },
+  "limits": [
+    "This is one affected existing test, not a replay of Source6 or the complete Source suite.",
+    "No production Native, Lean, official generation or complete product qualification ran in this local control."
+  ]
+}
