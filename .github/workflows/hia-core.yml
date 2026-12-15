@@ -54,6 +54,11 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_program_selfhost_deadline
       - name: Macro planning identity, final budget and campaign replay controls
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_macro_policy tests.test_hia_macro_strong_control tests.test_hia_macro_campaign
+      # Each complete-pipeline profile keeps its own loaded-module scope.
+      - name: Complete-pipeline source export controls in an isolated process
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests
+      - name: Complete-pipeline Agent controls in an isolated process
+        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests
       - name: Core source and independent reference controls
         run: |
           python -B - <<'PY'
@@ -82,8 +87,6 @@ jobs:
               'tests.test_hia_core_workspace_json_native.CoreWorkspaceJsonSourceTests',
               'tests.test_hia_core_workspace_json_cli.CoreWorkspaceJsonCliSourceTests',
               'tests.test_hia_core_workspace_pipeline.CoreWorkspacePipelineSourceTests',
-              'tests.test_hia_complete_pipeline_source.CompletePipelineSourceTests',
-              'tests.test_hia_complete_pipeline_agent.CompletePipelineAgentSourceTests',
               'tests.test_hia_agent_identity_native.AgentIdentitySourceTests',
               'tests.test_hia_agent_slice_native.AgentSliceSourceTests',
               'tests.test_hia_agent_installed_resources.AgentInstalledResourceSourceTests',

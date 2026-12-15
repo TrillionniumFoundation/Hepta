@@ -1,16 +1,16 @@
 {
   "schema": "hepta.hia.agent-native-contract-schema-check.v1",
   "scope": "Design-time JSON Schema and fixture validation only; no HIA/runtime implementation executed",
-  "catalog_sha256": "597fcaee0ba4b2581a6c756fdb13f629cdc1e8b88a91ec759d8c6e9923e34b83",
+  "catalog_sha256": "270ff722fc01a64fbad8e028ac19c4c1eb1188bdce5e8d9e2525d178c371f846",
   "document_sha256": "e6de4da096638b374fdd500db1a10304bbd1216a075dbf6cf7db39cc3d1e7084",
-  "generator_sha256": "988eb5f82111cc688ea9b319ce7bb5d5de7ee60b4ff28ec70f986c89064be419",
+  "generator_sha256": "ea2c793d7995ffa4aa98bb9a2d296bac6e2e2f8700f8902a8a14447f047d9b09",
   "jsonschema_version": "4.26.0",
   "runtime_catalog_check": {
     "status": "not_run"
   },
   "tool_count": 11,
   "schema_count": 22,
-  "check_count": 284,
+  "check_count": 315,
   "checks": [
     {
       "case": "hia_describe.inputSchema.well_formed",
@@ -1406,6 +1406,161 @@
     },
     {
       "case": "hia_verify.resource_cannot_omit_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.complete_pipeline_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_emit.pipeline_require_complete_pipeline_source_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.pipeline_require_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.pipeline_require_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.pipeline_reject_compiler_owned_source_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.pipeline_reject_resource_workspace_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.pipeline_reject_typed_scalar_workspace_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.pipeline_reject_hosted_scalar_object_owner_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.pipeline_reject_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_emit.pipeline_reject_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.complete_pipeline_shape",
+      "passed": true,
+      "expected": "accept"
+    },
+    {
+      "case": "hia_verify.pipeline_require_complete_pipeline_source_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.pipeline_require_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.pipeline_require_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.pipeline_reject_compiler_owned_source_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.pipeline_reject_resource_workspace_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.pipeline_reject_typed_scalar_workspace_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.pipeline_reject_hosted_scalar_object_owner_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.pipeline_reject_target_triple",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "hia_verify.pipeline_reject_object_format",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.pipeline_reject_codegen_backend",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.pipeline_reject_linker_used",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.pipeline_reject_native_execution_observed",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.pipeline_reject_adopted",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "verify.pipeline_reject_machine_refinement",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.pipeline_reject_caller_complete_pipeline_source_profile",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.pipeline_reject_caller_complete_pipeline_source_root",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.pipeline_reject_caller_complete_pipeline_source_manifest",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.pipeline_reject_caller_complete_pipeline_source_manifest_sha256",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.pipeline_reject_caller_complete_pipeline_source_cold_report",
+      "passed": true,
+      "expected": "reject"
+    },
+    {
+      "case": "emit.pipeline_reject_caller_complete_pipeline_source_cold_report_sha256",
       "passed": true,
       "expected": "reject"
     }
