@@ -8,6 +8,58 @@ import tempfile
 import unittest
 from tools.check_hia_core_only import check, ROOT
 
+class DocumentedScriptReferenceTests(unittest.TestCase):
+    def check_document(self, text, *, script=None):
+        with tempfile.TemporaryDirectory(prefix='hia-document-owner-') as directory:
+            root = Path(directory)
+            for name in ('pyproject.toml', 'docs/HIA_CORE_ONLY_SCOPE.json'):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / name, target)
+            audit = root / 'docs/audit/references.md'
+            audit.parent.mkdir()
+            audit.write_text(text)
+            if script is not None:
+                target = root / script
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text('# current local script\n')
+            return check(root)
+
+    def test_external_complete_urls_do_not_claim_local_scripts(self):
+        for url in (
+            'https://github.com/TrillionniumFoundation/hepta-runtime/blob/'
+            'cd828b0139bff7be183b8f614de28362eb5059b7/tests/hia_native_helper_mcp_integration.py',
+            'https://raw.githubusercontent.com/another/Hepta/main/tools/foreign.py',
+            'https://example.org/tests/foreign.py?source=tools/also_foreign.py#L10',
+        ):
+            with self.subTest(url=url):
+                self.assertEqual(self.check_document('[source](' + url + ')')['status'], 'PASS')
+
+    def test_same_repository_urls_still_require_existing_scripts(self):
+        for url in (
+            'https://github.com/TrillionniumFoundation/Hepta/blob/main/tests/missing.py#L10',
+            'https://raw.githubusercontent.com/TrillionniumFoundation/Hepta/main/tools/missing.py',
+            'HTTPS://GITHUB.COM/trillionniumfoundation/HEPTA/blob/main/%74ests/missing.py',
+        ):
+            with self.subTest(url=url), self.assertRaisesRegex(ValueError, 'absent documented script'):
+                self.check_document('[source](' + url + ')')
+
+    def test_existing_local_scripts_work_in_relative_and_owned_url_forms(self):
+        text = ('python tools/current.py\n'
+                '[source](https://github.com/TrillionniumFoundation/Hepta/blob/main/tools/current.py)\n')
+        self.assertEqual(self.check_document(text, script='tools/current.py')['status'], 'PASS')
+
+    def test_external_url_does_not_hide_an_adjacent_missing_local_script(self):
+        text = ('[external](https://github.com/other/project/blob/main/tests/foreign.py) '
+                '`python tools/missing_local.py`\n')
+        with self.assertRaisesRegex(ValueError, 'absent documented script tools/missing_local.py'):
+            self.check_document(text)
+
+    def test_incomplete_url_does_not_hide_a_missing_local_script(self):
+        with self.assertRaisesRegex(ValueError, 'absent documented script tests/missing.py'):
+            self.check_document('https:///tests/missing.py')
+
+
 class CoreOnlyTests(unittest.TestCase):
     def test_removed_source_fixture_is_refused_without_any_deleted_import(self):
         import shutil
