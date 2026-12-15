@@ -10,7 +10,7 @@ Artifact **16842349300** is the original 61,946,206-byte ZIP, SHA256 **b653676eb
 
 The ZIP omitted exactly three source files below .github/workflows. These omissions remain recorded in the unchanged original archive and readback. The original uploader lacked include-hidden-files. No replacement source bytes were inserted into that ZIP.
 
-A separate data-only observer a21a603398e30b20592837340940dfd01f6a4ded, run 49467358896, is transporting this same completed archive into four ordered Git blobs. At this checkpoint its result is pending; the Git identity above is a verified content identity, not a claim that the entire raw ZIP object has already been published. This data observer executes no native or repository product code and creates no refs. Its source is included under raw-zip-transport.
+The separate data-only observer a21a603398e30b20592837340940dfd01f6a4ded, run 49467358896 / job 152278979815, completed in 19.562069092 seconds. It downloaded the same exact original archive, verified all 2,002 ZIP member CRCs and published four ordered chunks under raw-zip. Every chunk was fetched back through the Git blob API and compared byte for byte. Concatenating the four parts recreates the exact original 61,946,206-byte ZIP and its SHA256/Git identity above. The single whole-ZIP Git object was not created; the four chunks are the published transport. The observer executed no native or repository product code and created no refs. Its complete source, result, terminal metadata and official log are included under raw-zip-transport. This publication adds data custody only; the original qualification and omitted three hidden files remain unchanged.
 
 ## Independent three-file supplement
 
