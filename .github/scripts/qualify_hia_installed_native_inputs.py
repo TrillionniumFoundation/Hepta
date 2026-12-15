@@ -60,6 +60,23 @@ def assemble(output, expected_parts_sha):
     return archive
 
 
+
+def retained_capsule(source, output):
+    """Copy the already retained exact capsule; this grants no public-parts claim."""
+    original = m.capture(source, mode=0o400)
+    m.require(m.pin(original[0]) == {"bytes": 63813660, "sha256": ARCHIVE_SHA},
+              "retained original capsule commitment differs")
+    target = output / "payload.tar.xz"
+    m.create(target, original[0])
+    m.require(m.capture(source, mode=0o400) == original,
+              "retained original capsule changed during transport")
+    return target, {"schema": "hepta.audit.same-retained-capsule-transport.v1",
+                    "source": str(source.absolute()), "source_pin": m.pin(original[0]),
+                    "source_physical_identity": list(original[1]),
+                    "complete_byte_copy_verified": True,
+                    "public_capsule_parts_verified_at_launch": False}
+
+
 def read_inventory(archive):
     raw = (ROOT / EVIDENCE / "INVENTORY.json").read_bytes()
     m.require(sha256(raw).hexdigest() == INVENTORY_SHA, "independent complete inventory differs")
@@ -340,7 +357,9 @@ def finish_report(report, output, payload, inventory, physical, original_error):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--parts-sha256", required=True)
+    transport = parser.add_mutually_exclusive_group(required=True)
+    transport.add_argument("--parts-sha256")
+    transport.add_argument("--retained-capsule", type=Path)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     os.umask(0o077)
@@ -358,7 +377,14 @@ def main():
         m.require(sha256(profile).hexdigest() == PROFILE_SHA, "reviewed profile source differs")
         for name in ("transport", "work", "logs"):
             (output / name).mkdir(mode=0o700)
-        archive = assemble(output / "transport", args.parts_sha256)
+        if args.retained_capsule is not None:
+            archive, transport_proof = retained_capsule(args.retained_capsule, output / "transport")
+            report["transport_profile"] = "same-retained-capsule-v1"
+            report["retained_capsule_transport"] = transport_proof
+        else:
+            archive = assemble(output / "transport", args.parts_sha256)
+            report["transport_profile"] = "public-git-parts-v1"
+            report["public_parts_sha256"] = args.parts_sha256
         inventory = read_inventory(archive)
         inventory, physical, proof = unpack(archive, output / "transport/unpacked", inventory, physical)
         m.create(output / "transport/UNPACK.json", m.json_bytes(proof))
