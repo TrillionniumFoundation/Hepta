@@ -1,0 +1,82 @@
+{
+  "schema": "hepta.audit.installed-input-h-recovery.v1",
+  "known_original_full_terminal": {
+    "at_unix_ms": 1797301451327,
+    "audit_recorded": true,
+    "automatic_retry": false,
+    "cancelled": false,
+    "exit_code": 1,
+    "job_id": "1a2778275e9-10ced-1c21e",
+    "launch_nonce": "5f3e9f53a85d2293ad42ee296221f929",
+    "log_bytes": {
+      "stderr": {
+        "seen": 2151,
+        "stored": 2151
+      },
+      "stdout": {
+        "seen": 17057,
+        "stored": 17057
+      }
+    },
+    "log_errors": {
+      "stderr": null,
+      "stdout": null
+    },
+    "log_synced": {
+      "stderr": true,
+      "stdout": true
+    },
+    "log_truncated": {
+      "stderr": false,
+      "stdout": false
+    },
+    "output_complete": true,
+    "output_durable": true,
+    "state": "failed",
+    "terminal_publication_confirmed": true,
+    "terminal_publication_protocol": 1,
+    "timed_out": false
+  },
+  "new_materialization": {
+    "idempotency_key": "verification-core03-owned-inputs-full-local-materialization-v2-38b4",
+    "request_git_blob": "05643c38ef8effa9a043faae1a10a4d35e5383c0",
+    "observed_status": "UNKNOWN",
+    "job_id": null,
+    "replayed": false
+  },
+  "materialization_source_commit": "ec3fc0bc6629a550c111016e63d5597f4a42e4ac",
+  "approved_observer_commit": "df9d3e57a9afd7fa138ef9108abd3dbf7a9a8d7d",
+  "approved_observer_sha256": "920622c94f62fdb3efaa97f8817f2bc809e0eb92601761d92bab36a6aab78747",
+  "read_only_recovery_response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "tool call error: tool call failed for `codex_apps/h.process_list`\n\nCaused by:\n    Mcp error: -32603: Internal error"
+      }
+    ],
+    "isError": true
+  },
+  "h_host_list_response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "tool call error: tool call failed for `codex_apps/h.host_list`\n\nCaused by:\n    Mcp error: -32603: Internal error"
+      }
+    ],
+    "isError": true
+  },
+  "follow_up": "Recover the same materialization through read-only process identity and exact files. Start one frozen full gate only after source materialization and fresh capsule identity are established.",
+  "full_gate_started": false,
+  "source_inputs_changed": false,
+  "limits": {
+    "native": 1830,
+    "cleanup": 3,
+    "outer": [
+      600,
+      180,
+      1920
+    ],
+    "members": 384,
+    "package_bytes": 536870912
+  }
+}
