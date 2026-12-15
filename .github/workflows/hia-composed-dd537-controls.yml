@@ -1,12 +1,12 @@
-name: HIA proof input binding repair controls
+name: HIA composed native source controls
 on:
   push:
     branches:
-      - audit/hia-input-binding-repair-actions-38b4-v1
+      - audit/hia-composed-dd537-controls-38b4-v1
 permissions:
   contents: read
 concurrency:
-  group: hia-input-binding-repair-actions-38b4-v1
+  group: hia-composed-dd537-controls-38b4-v1
   cancel-in-progress: false
 jobs:
   retained-controls:
@@ -24,11 +24,11 @@ jobs:
           path: audit
           persist-credentials: false
           fetch-depth: 1
-      - name: Check out the exact eleven-file repair
+      - name: Check out the exact composed product source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: TrillionniumFoundation/Hepta
-          ref: 0a3030885aae11fe71af9b24c28b61a19ce239ee
+          ref: dd537b5c25501bb2215026d42e6c06ff602bc53f
           path: product
           persist-credentials: false
           fetch-depth: 1
@@ -43,24 +43,24 @@ jobs:
         run: |
           set -euo pipefail
           command -v ld
-          python -m venv "$RUNNER_TEMP/hia-input-binding-venv"
-          "$RUNNER_TEMP/hia-input-binding-venv/bin/python" -m pip install --no-cache-dir \
+          python -m venv "$RUNNER_TEMP/hia-composed-dd537-venv"
+          "$RUNNER_TEMP/hia-composed-dd537-venv/bin/python" -m pip install --no-cache-dir \
             setuptools==78.1.1 wheel==0.46.3 z3-solver==4.15.4.0 jsonschema==4.26.0
-      - name: Run the retained ARM, scalar and input identity gates once
+      - name: Run 65 original unit controls and seven read-only checks once
         timeout-minutes: 12
         shell: bash
         run: |
           set -euo pipefail
-          "$RUNNER_TEMP/hia-input-binding-venv/bin/python" -I -B \
-            "$GITHUB_WORKSPACE/audit/observe_input_binding.py" \
+          "$RUNNER_TEMP/hia-composed-dd537-venv/bin/python" -I -B \
+            "$GITHUB_WORKSPACE/audit/observe_composed_source.py" \
             --source "$GITHUB_WORKSPACE/product" \
-            --evidence "$RUNNER_TEMP/hia-input-binding-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+            --evidence "$RUNNER_TEMP/hia-composed-dd537-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
       - name: Preserve every original result and complete source maps
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: hia-input-binding-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/hia-input-binding-${{ github.run_id }}-${{ github.run_attempt }}/
+          name: hia-composed-dd537-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hia-composed-dd537-${{ github.run_id }}-${{ github.run_attempt }}/
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 30

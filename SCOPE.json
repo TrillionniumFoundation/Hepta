@@ -1,0 +1,101 @@
+{
+  "schema": "hepta.hia.composed-source-controls-plan.v1",
+  "source": {
+    "commit": "dd537b5c25501bb2215026d42e6c06ff602bc53f",
+    "tree": "6f9be9ed84742ac9f2709fedd94c752179414859",
+    "files": 11228,
+    "bytes": 703815525,
+    "profile": "native-c703-v1",
+    "catalog_sha256": "5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68"
+  },
+  "original_unit_owner": {
+    "runner": "ddb391be8f9a5ea74a54dededfabb631ea256d49",
+    "blob": "33ce0e5b346343f330ad077ce2df693b1a106534",
+    "group_timeout": 180,
+    "term": 3,
+    "kill_reap": 3
+  },
+  "original_discovery_owner": {
+    "runner": "b058022546dc2722427ccf6cace0a7036544e136",
+    "blob": "55b7cff386403bed67b0663c7b39eeb831563aaf"
+  },
+  "original_readonly_calls": {
+    "source": "28ec0d98e8337b22062c7bf6184d5e352e3c9fae",
+    "result_blob": "0d27160ea6ff7e649bc7317ef9e409b31170f8dc",
+    "timeout": 120,
+    "term": 3,
+    "kill_reap": 3,
+    "labels": [
+      "release-source-dependencies",
+      "worker-native-authority-check",
+      "source_release_cold_admit-check",
+      "cold_report_admit-check",
+      "release-stage-recipes-check",
+      "source-qualification-phases-check",
+      "release-contract-check"
+    ]
+  },
+  "groups": [
+    {
+      "name": "arm64-source",
+      "selectors": [
+        "tests.test_hia_arm64_scalar"
+      ],
+      "count": 15
+    },
+    {
+      "name": "retained-scalar",
+      "selectors": [
+        "tests.test_hia_scalar_leaf",
+        "tests.test_hia_scalar_leaf_immediates",
+        "tests.test_hia_selfhost_scalar_shared"
+      ],
+      "count": 35
+    },
+    {
+      "name": "input-identity",
+      "selectors": [
+        "tests.test_hia_verified_input_identity"
+      ],
+      "count": 7
+    },
+    {
+      "name": "retained-discovery",
+      "selectors": [
+        "tests.test_hia_agent_tool_discovery"
+      ],
+      "count": 6
+    },
+    {
+      "name": "generated-consistency",
+      "selectors": [
+        "tests.test_hia_agent_schema_native.AgentSchemaSourceTests.test_generated_source_matches_catalog",
+        "tests.test_hia_agent_schema_native.AgentSchemaSourceTests.test_transitive_catalog_derived_sources_match"
+      ],
+      "count": 2
+    }
+  ],
+  "expected_tests": 65,
+  "read_only_checks": 7,
+  "requirements": {
+    "zero_skips": true,
+    "plain_unittest_OK": true,
+    "source_full_bytes_modes_physical_before_after": true,
+    "profile_canonical_bytes": true,
+    "normal_authors_rerun": false,
+    "native_producer_rerun": false,
+    "cold_execution": false,
+    "worker_execution": false,
+    "extended_qualification": false
+  },
+  "observer": {
+    "bytes": 11070,
+    "sha256": "d0fb1900ffb1c5ff1f1c683c643905daafe59a3085366c9f5a177ce98289fbb6",
+    "git_blob": "5f9c94c4885a0ba2c155ceee97a5bb9f0840a2a8"
+  },
+  "workflow": {
+    "bytes": 2591,
+    "sha256": "2a04f4b7fc02f424a62e77ee32fc57c3b6726c854b02e9e7275c9e9fa70a2ad0",
+    "git_blob": "9ebf2082fe64f4f15a5af5839e87f712ba6b0596"
+  }
+}
