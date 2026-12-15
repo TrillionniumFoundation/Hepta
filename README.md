@@ -1,9 +1,9 @@
-# Retained Extended source and original archive transport
+# Extended original evidence archives
 
-The Git parent chain anchors actual Extended source d9b90e3c8870e49444d51fbb0b45127ff14a345e and exact canonical registration candidate 44b9c2a5f26d838431f2839acef9167596cd2fd7. This is an evidence-only tree, not a product checkout.
+Both original Actions ZIPs are preserved losslessly in 31 public Git JSON parts: 19 generation parts and 12 contract parts. PUBLIC_MANIFEST.json supplies exact original identities, byte offsets, raw part hashes, and Git object identities. Decode and concatenate in offset order, then check the whole original ZIP SHA-256 and Git blob before extraction.
 
-Original generation run 49434501930 performed 164 authors and 169 total calls. Source-controls run 49439100882 performed 23 + 2 tests and two normal hosted-contract calls. Those original outcomes and all prior failures remain unchanged.
+The original generation run performed 144 + 20 = 164 authors and 169 total calls. The later run performed 25 source tests and two normal hosted-contract commands. FINAL_IDENTITY.json fixes the real d9b90e3 Extended source and the separate 44b9c2a5 registration candidate. These original results remain scoped to their exact sources.
 
-Read-only transport run 49444293153 succeeded for both retained ZIPs. The 5,798,139-byte contract ZIP was reconstructed from its complete official log and matched the original whole SHA/Git and all 17 independently read host chunks; its 12 JSON parts are fully public and read back. Two reads of the larger generation log returned Transport closed. The exact underlying cause is unestablished. The only current workflow emits two fixed disjoint byte ranges of that same generation ZIP, validating its original complete identity in each reader. It executes no product, author, native image, Worker, or qualification test.
+The transport jobs only read fixed retained artifacts and emitted their bytes. They did not execute native code, a Worker, product tests, or any qualification. Their prior tool-level log transport errors remain recorded. Product source refs and original UNKNOWN records were not changed.
 
-Source generation, source tests and byte transport are separate evidence scopes. They do not grant native cold, installed Worker, release, or production activation qualification. FINAL_IDENTITY.json and TRANSPORT_CONTINUATION.json retain the exact source and observation boundaries.
+This final evidence tree has no active workflow; the completed transport workflow is retained under provenance. No native or Worker qualification follows from successful data transport.
