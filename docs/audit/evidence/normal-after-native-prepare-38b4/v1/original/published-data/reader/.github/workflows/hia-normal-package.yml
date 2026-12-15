@@ -1,0 +1,84 @@
+name: Normal current package author and original controls
+on:
+  push:
+    branches:
+      - audit/hia-after-normal53-package-38b4-v1
+permissions:
+  contents: write
+concurrency:
+  group: hia-after-normal53-package-38b4-v1
+  cancel-in-progress: false
+jobs:
+  normal-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HIA_PACKAGE_SOURCE: ${{ github.workspace }}/product
+    steps:
+      - name: Select the run-local observation directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf 'HIA_PACKAGE_OBSERVATION_ROOT=%s/hia-package-normal-%s-%s\n' "$RUNNER_TEMP" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
+      - name: Check out the fixed observation and data transport
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          path: audit
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Check out the complete actual package input
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: TrillionniumFoundation/Hepta
+          ref: eef512b1173168e3dac589ffc03b816ce419d3df
+          path: product
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+      - name: Select CPython 3.12.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.12'
+          check-latest: false
+      - name: Prepare fixed hosted prerequisites and retained Git objects
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/hia-package-normal-venv"
+          "$RUNNER_TEMP/hia-package-normal-venv/bin/python" -m pip install --no-cache-dir jsonschema==4.26.0 setuptools==78.1.1 z3-solver==4.15.4.0
+          git -C "$GITHUB_WORKSPACE/product" fetch --no-tags --depth=1 https://github.com/TrillionniumFoundation/Hepta.git d869ec9e0b24d858e50cf1d133604bcb1210e50b
+      - name: Capture the complete fixed input index without project imports
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -S -B "$GITHUB_WORKSPACE/audit/prepare_package_input.py"
+      - name: Run original normal author, original check and eight controls once
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/hia-package-normal-venv/bin/python" -I -B "$GITHUB_WORKSPACE/audit/observe_normal_package.py"
+      - name: Preserve actual normal observation data in fixed Git blobs
+        if: ${{ always() }}
+        timeout-minutes: 8
+        shell: bash
+        env:
+          HIA_DATA_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python -I -S -B "$GITHUB_WORKSPACE/audit/publish_normal_package_data.py"
+      - name: Preserve all actual originals and transport results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hia-after-normal53-package-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.HIA_PACKAGE_OBSERVATION_ROOT }}/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 6
