@@ -1,0 +1,1417 @@
+diff --git a/.github/workflows/hia-core.yml b/.github/workflows/hia-core.yml
+--- a/.github/workflows/hia-core.yml
++++ b/.github/workflows/hia-core.yml
+@@ -24,6 +24,8 @@
+         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_aarch64_main
+       - name: Hosted ARM64 Agent object profiles without target execution
+         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_hosted_scalar_producer
++      - name: Supplied AArch64 static linked-function byte relation controls
++        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_final_image
+       - name: Explicit ARM64 object proof selection and non-solving custody controls
+         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_agent_arm64_object_proof.AgentArm64ProofControls
+       - name: Explicit v8 leaf original identity and projection refusal controls
+@@ -500,6 +502,8 @@
+         env:
+           HEPTA_HIA_MACHINE_ENCODING_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+           HEPTA_HIA_MACHINE_ENCODING_FIXTURE_EVIDENCE: ${{ runner.temp }}/machine-encoding-fixture
++      - name: Supplied AArch64 linked-function and fresh object proof controls
++        run: python -B tools/run_hia_unittest_gate.py tests.test_hia_arm64_linked_validation
+       - name: Native HIA A64 encoding and explicit object identity controls
+         run: |
+           python -B - <<'PYA64ENCODING'
+diff --git a/MANIFEST.in b/MANIFEST.in
+--- a/MANIFEST.in
++++ b/MANIFEST.in
+@@ -14,6 +14,9 @@
+ include docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md
+ include docs/HIA_AGENT_ARM64_OBJECT_PROOF_V1.md
+ include tools/check_hia_arm64_scalar_object.py
++include tools/check_hia_arm64_linked_function.py
++include docs/HIA_ARM64_LINKED_FUNCTION_V1.md
++include tests/fixtures/hia_arm64_linked_retained.json.gz
+ include docs/HIA_ARM64_NATIVE_ENCODING.md
+ include docs/HIA_ARM64_NATIVE_OBJECT_CONTAINER.md
+ include docs/HIA_ARM64_NATIVE_SCALAR_LOWERING.md
+diff --git a/hepta/hia_agent_contract.py b/hepta/hia_agent_contract.py
+--- a/hepta/hia_agent_contract.py
++++ b/hepta/hia_agent_contract.py
+@@ -238,7 +238,10 @@
+ 
+ # Explicit executable Python validation resource, source-bound like the worker.
+ # An installed worker must not rely on a development checkout/tools directory.
+-OBJECT_VALIDATION_FILES = ('tools/check_hia_arm64_scalar_object.py',)
++OBJECT_VALIDATION_FILES = (
++    'tools/check_hia_arm64_scalar_object.py',
++    'tools/check_hia_arm64_linked_function.py',
++)
+ 
+ 
+ def catalog():
+diff --git a/tests/test_hia_agent_installed_resources.py b/tests/test_hia_agent_installed_resources.py
+--- a/tests/test_hia_agent_installed_resources.py
++++ b/tests/test_hia_agent_installed_resources.py
+@@ -13,6 +13,8 @@
+     'tests/fixtures/hia_selfhost_original_afe63724.hepta',
+     'docs/HIA_NATIVE_SCALAR_LEAF_V1.md',
+     'docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md',
++    'docs/HIA_ARM64_LINKED_FUNCTION_V1.md',
++    'tests/fixtures/hia_arm64_linked_retained.json.gz',
+ )
+ BUNDLED_SOURCE_BINDINGS={
+     'borrowed_module_object':('hepta.hia_borrowed_module_native','borrowed-object'),
+diff --git a/tools/hia_selfhost_contract.py b/tools/hia_selfhost_contract.py
+--- a/tools/hia_selfhost_contract.py
++++ b/tools/hia_selfhost_contract.py
+@@ -39,6 +39,11 @@
+     'tools/hia_selfhost_keyword_names.py',
+     'tests/test_hia_selfhost_keyword_modules.py',
+     'tests/test_hia_selfhost_keyword_delivery.py',
++    'docs/HIA_ARM64_LINKED_FUNCTION_V1.md',
++    'tools/check_hia_arm64_linked_function.py',
++    'tests/test_hia_arm64_final_image.py',
++    'tests/test_hia_arm64_linked_validation.py',
++    'tests/fixtures/hia_arm64_linked_retained.json.gz',
+     'docs/HIA_ARM64_SUPPLIED_OBJECT_VALIDATION.md',
+     'tools/check_hia_arm64_scalar_object.py',
+     'tests/test_hia_arm64_object_validation.py',
+diff --git a/docs/HIA_ARM64_LINKED_FUNCTION_V1.md b/docs/HIA_ARM64_LINKED_FUNCTION_V1.md
+new file mode 100644
+--- /dev/null
++++ b/docs/HIA_ARM64_LINKED_FUNCTION_V1.md
+@@ -0,0 +1,139 @@
++# Explicit AArch64 linked-function validation
++
++This independent read-only profile binds a complete supplied scalar object
++function to the corresponding file bytes and declared RX segment in one static
++AArch64 ELF64 ET_EXEC. It then invokes the existing supplied-object validator,
++with its original five fresh SMT obligations and the same total deadline.
++
++A successful result identifies the whole final file by SHA256 and size. The
++semantic claim covers only the one complete HIA function. It does not prove the
++startup code, observer, other functions, operating system, whole executable or
++actual loaded bytes. It grants no execution, adoption, lease or retirement
++authority. Existing ARM Agent execution refusals and object-only proof profiles
++are unchanged.
++
++## Explicit API and CLI
++
++The new proof profile is:
++
++`hepta.hia.arm64-scalar-supplied-linked-function-semantics.v1`
++
++Only the target `aarch64-linux-android` is admitted by this first slice.
++
++```python
++from hepta.hia_arm64_linked_validation import (
++    PROFILE, validate_arm64_linked_function,
++)
++
++result = validate_arm64_linked_function(
++    core_bytes, object_bytes, final_elf_bytes,
++    target="aarch64-linux-android", profile=PROFILE,
++    timeout_ms=15000,
++)
++```
++
++The command captures bounded ordinary files in an owned Python child and retains
++all three exact inputs, the full nested object report and five SMT queries:
++
++```sh
++python -B tools/check_hia_arm64_linked_function.py \
++  --profile hepta.hia.arm64-scalar-supplied-linked-function-semantics.v1 \
++  --target aarch64-linux-android \
++  --source supplied.core.json --object supplied.o \
++  --final-image linked.elf --output new-evidence-directory
++```
++
++Optional `--source-sha256`, `--object-sha256` and `--final-image-sha256`
++pin the captured inputs. The output directory must be new under an existing
++ordinary parent. The original default 15000 ms and 100–60000 ms configured
++budget remain; input capture, relation checking, solver work, cleanup and final
++publication share one deadline. The owner reserves the original three seconds
++for child cleanup and 0.25 seconds for publication. An insufficient window
++refuses before starting a child.
++
++The command's zero exit and exact stdout receipt SHA are required for a terminal
++success. A retained partial file always has `ok=false` and requires a
++successful owner terminal; it is not an approval token. The unchanged platform
++capture owner and any platform helper are included in before/after source
++identity. Its inherited environment is not rewritten, and the independent
++validator still refuses selected native helper configuration.
++
++## File binding
++
++The object is admitted by the original closed ARM64 scalar object binder:
++at most 64 KiB, at most 4096 text bytes, one ordinary C export, no imports and no
++relocations. The Core restriction remains primitive v8, one straight-line
++function, at most six unsigned scalar parameters, one unsigned scalar result,
++and at most 64 unsigned constant/add/subtract/multiply wrapping operations.
++
++The final ELF limit is 16 MiB with at most 32 program headers, 4096 section
++headers and 65536 symbols. It must be little-endian AArch64 ET_EXEC with ordinary
++complete section and symbol tables. Section names and symbol strings are
++bounded; extended-index tables and unsupported roles refuse.
++
++The exact global default-visible STT_FUNC extent must lie within its complete
++nonwritable executable section. Its file interval and virtual interval must
++correspond under the same unique RX PT_LOAD. All function bytes must equal the
++original object's complete text. Literal and rounded LOAD virtual ranges and
++file-backed LOAD aliases are rejected when ambiguous. LOAD alignment is limited
++to 16, 32 or 64 KiB. BSS cannot provide function bytes. An explicit nonexecuting
++GNU_STACK is required.
++
++The closed static layout rejects interpreter/dynamic headers, nonempty
++relocations, undefined external symbols, writable executable mappings,
++constructors, TLS and unwind sections. Opaque read-only merged-string data
++(`SHF_ALLOC | SHF_MERGE | SHF_STRINGS`) is admitted as data; none of its
++contents is part of the function semantics. The ELF entry must be file-backed
++in declared RX bytes, but its behavior is not proved.
++
++## Separate proof scope
++
++The new report nests the original object report verbatim. Its original
++`final_image_checked=false` and `loaded_image_checked=false` remain.
++The new relation records `final_function_bytes_bound=true` only after
++complete immutable byte binding. These fields remain false:
++
++- `whole_final_executable_semantics_proved`
++- `loaded_image_checked`
++- `runtime_mapping_permissions_checked`
++- `execution_authority_granted`
++- `whole_isa_proved` and `whole_abi_proved`
++
++The original caller assumptions still apply: a private live initialized stack
++region, aligned SP and valid LR; trusted independent Core/A64 models, Python and
++pinned Z3; no concurrency, signals, timing, FP/SIMD or whole-platform safety
++claim. File source identities do not prove correspondence to loaded checker
++memory.
++
++The API is independent of the Agent proof catalog. No new MCP tool argument,
++operator execution selector or loaded-image capability is introduced.
++
++## Retained inputs and controls
++
++The test capsule preserves actual bytes from public commit
++`7be4bd6bd976c23dcbe489fdab5507696f7cf6d3`, under
++`docs/audit/evidence/common-7e9761f6-android-retained/`:
++
++| Input | Original SHA256 |
++| --- | --- |
++| Android original evidence ZIP | `656c4b3302e5d1d72719c949f020023a813cb2763d6db6946dd5c359b8841f1c` |
++| Retained subject ZIP | `c50568b041d76923468e4662c8e5867ba2601b1406dce3134741b4f31aafd640` |
++| Complete retained subject manifest | `910b2106bb72eaaa2fed52b891b527ae2648d01f1c264c1acf25514483cd44a7` |
++| Static linked observer ELF | `e2cf8d682faafc47c78f1e8b69435a431e6131e2e5f6fdfdedad7a87a97b6310` |
++
++The eleven object/Core pairs were produced under source `7e9761f6`.
++Those historical observations are input provenance only. Tests on a new source
++do not inherit the old producer, cold, platform execution or mapping claims.
++
++Controls use the retained real ELF and harmless metadata or byte mutations:
++header and target mismatch, symbol size/visibility/duplicates, range and
++permission mismatch, overlapping mappings, BSS, dynamic/relocation metadata,
++missing bytes, changed function bytes, incorrect Core semantics, pin mismatch
++and deadline exhaustion. A different opaque data byte can retain function
++binding while changing whole-file identity; this explicitly tests the limited
++semantic claim. No changed ELF is executed.
++
++The guide and retained capsule are source-distribution inputs. Only the
++read-only CLI is registered in the existing installed validation-resource role.
++Qualification receipts must name the exact new source and actual attempted
++gates; this document is not a successful test or cold-start receipt.
+diff --git a/hepta/hia_arm64_final_image.py b/hepta/hia_arm64_final_image.py
+new file mode 100644
+--- /dev/null
++++ b/hepta/hia_arm64_final_image.py
+@@ -0,0 +1,264 @@
++"""Bind one supplied AArch64 scalar function to immutable static ELF bytes.
++
++This file relation is not a loader, whole-executable proof or execution
++capability. Object admission remains the original closed supplied-byte profile.
++"""
++from __future__ import annotations
++
++from dataclasses import dataclass
++from hashlib import sha256
++import json
++import struct
++
++from .hia_arm64_object_format import bind_arm64_scalar_object
++
++PROFILE = "hepta.hia.arm64-static-linked-function.v1"
++TARGET = "aarch64-linux-android"
++MAX_FINAL_BYTES = 16 * 1024 * 1024
++_U64 = (1 << 64) - 1
++
++
++class Arm64FinalImageUnsupported(ValueError):
++    """Final bytes do not establish the closed linked-function relation."""
++
++
++def require(condition, message):
++    if not condition:
++        raise Arm64FinalImageUnsupported("E_HIA_ARM64_LINKED_FUNCTION: " + message)
++
++
++def _unpack(data, pattern, offset):
++    size = struct.calcsize(pattern)
++    require(type(offset) is int and 0 <= offset <= len(data) - size,
++            "truncated or out-of-range ELF structure")
++    return struct.unpack_from(pattern, data, offset)
++
++
++def _extent(start, size, limit, label):
++    require(0 <= start <= limit and 0 <= size <= limit - start,
++            label + " exceeds its nonwrapping extent")
++    return start, start + size
++
++
++def _overlap(left, right):
++    return left[0] < left[1] and right[0] < right[1] and max(left[0], right[0]) < min(left[1], right[1])
++
++
++def _disjoint(intervals, label):
++    rows = sorted(row for row in intervals if row[0] != row[1])
++    require(all(left[1] <= right[0] for left, right in zip(rows, rows[1:])), label + " overlap")
++
++
++def _string(table, offset):
++    require(0 <= offset < len(table), "string offset is outside its table")
++    end = table.find(b"\0", offset, min(len(table), offset + 257))
++    require(end >= offset, "symbol or section string exceeds 256 bytes or is not terminated")
++    return table[offset:end]
++
++
++def _canonical(value):
++    return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("utf-8")
++
++
++@dataclass(frozen=True)
++class BoundArm64FinalImage:
++    """Immutable bytes and records; properties return independent copies."""
++
++    text: bytes
++    object_binding_bytes: bytes
++    binding_bytes: bytes
++
++    @property
++    def object_binding(self):
++        return json.loads(self.object_binding_bytes)
++
++    @property
++    def binding(self):
++        return json.loads(self.binding_bytes)
++
++
++def _elf(data, export, expected_text):
++    header = _unpack(data, "<16sHHIQQQIHHHHHH", 0)
++    (ident, typ, machine, version, entry, phoff, shoff, flags,
++     ehsize, phsize, phnum, shsize, shnum, shnames) = header
++    require(ident == b"\x7fELF" + bytes([2, 1, 1, 0]) + bytes(8)
++            and (typ, machine, version, flags, ehsize) == (2, 183, 1, 0, 64),
++            "only ordinary little-endian AArch64 ELF64 ET_EXEC is supported")
++    require(phsize == 56 and 1 <= phnum <= 32 and phoff >= 64 and phoff % 8 == 0,
++            "complete bounded program headers are required")
++    require(shsize == 64 and 1 < shnum <= 4096 and 0 < shnames < shnum
++            and shoff >= 64 and shoff % 8 == 0, "complete ordinary section headers required")
++    ph_range = _extent(phoff, phnum * phsize, len(data), "program headers")
++    sh_range = _extent(shoff, shnum * shsize, len(data), "section headers")
++    require(sh_range[1] == len(data), "section table must exactly end the closed static ELF")
++    _disjoint([(0, 64), ph_range, sh_range], "ELF header tables")
++    rows = [_unpack(data, "<IIQQQQIIQQ", shoff + i * shsize) for i in range(shnum)]
++    require(rows[0] == (0,) * 10, "null section must be empty")
++    section_ranges = []
++    for row in rows[1:]:
++        name, kind, section_flags, address, offset, size, link, info, align, entsize = row
++        require(kind in (1, 2, 3, 4, 8, 9), "dynamic or unsupported section type")
++        require(align in (0, 1) or align & (align - 1) == 0, "invalid section alignment")
++        require(align <= 65536 and (align <= 1 or address % align == 0),
++                "section virtual alignment differs")
++        require(link < shnum and section_flags in (0, 2, 3, 6, 0x32),
++                "unsupported section links or flags")
++        if section_flags == 0x32:
++            require(kind == 1, "merged string flags are limited to opaque read-only PROGBITS data")
++        _extent(address, size, _U64, "section virtual range")
++        if kind in (4, 9):
++            require(size == 0 and section_flags == 0, "final relocations are not admitted")
++        if kind != 8:
++            interval = _extent(offset, size, len(data), "section file range")
++            require(align <= 1 or offset % align == 0, "section file alignment differs")
++            if size:
++                require(not any(_overlap(interval, table) for table in ((0, 64), ph_range, sh_range)),
++                        "section aliases ELF header tables")
++                section_ranges.append(interval)
++        else:
++            require(section_flags == 3 and offset <= len(data), "NOBITS must be allocated writable data")
++        if kind in (2, 3):
++            require(section_flags == 0 and address == 0, "metadata must not be allocated")
++    _disjoint(section_ranges, "file-backed sections")
++    name_row = rows[shnames]
++    require(name_row[1] == 3 and name_row[5] > 1, "ordinary section-name strings required")
++    names = data[name_row[4]:name_row[4] + name_row[5]]
++    require(names[:1] == b"\0" and names[-1:] == b"\0", "complete section-name strings required")
++    forbidden = (b".interp", b".dynamic", b".dynsym", b".dynstr", b".hash", b".gnu.hash",
++                 b".plt", b".got", b".init", b".fini", b".tdata", b".tbss", b".eh_frame")
++    section_names = []
++    for row in rows:
++        name = _string(names, row[0])
++        require(all(byte < 128 for byte in name), "section names must be ordinary ASCII")
++        require(not (row[5] and any(name == word or name.startswith(word + b".") for word in forbidden)),
++                "dynamic linkage, constructors, TLS or unwind sections are outside this profile")
++        section_names.append(name)
++
++    loads, stacks = [], []
++    for index in range(phnum):
++        row = _unpack(data, "<IIQQQQQQ", phoff + index * phsize)
++        kind, protection, offset, address, physical, files, memory, alignment = row
++        require(kind in (1, 0x6474e551), "only static LOAD and nonexecuting STACK headers are admitted")
++        if kind == 0x6474e551:
++            require(protection == 6 and (offset, address, physical, files, memory) == (0, 0, 0, 0, 0)
++                    and alignment in (0, 16), "ordinary nonexecuting stack declaration required")
++            stacks.append(index)
++            continue
++        require(protection in (4, 5, 6) and files <= memory and memory > 0,
++                "LOAD must be nonempty R, RX or RW, never writable executable")
++        require(alignment in (16384, 32768, 65536) and offset % alignment == address % alignment
++                and physical == address, "LOAD alignment or physical address differs")
++        file_range = _extent(offset, files, len(data), "LOAD file range")
++        virtual_range = _extent(address, memory, _U64, "LOAD virtual range")
++        loads.append({"index": index, "flags": protection, "file_offset": offset,
++                      "virtual_address": address, "file_bytes": files, "memory_bytes": memory,
++                      "alignment": alignment, "file_range": file_range, "virtual_range": virtual_range})
++    require(loads and len(stacks) == 1, "static LOADs and exactly one nonexecuting STACK required")
++    _disjoint([row["file_range"] for row in loads], "LOAD file ranges")
++    _disjoint([row["virtual_range"] for row in loads], "LOAD virtual ranges")
++    # Reject page aliases even if literal byte intervals are disjoint.
++    granule = max(row["alignment"] for row in loads)
++    pages = [(row["virtual_address"] // granule * granule,
++              (row["virtual_address"] + row["memory_bytes"] + granule - 1) // granule * granule)
++             for row in loads]
++    _disjoint(pages, "rounded LOAD virtual ranges")
++    require(entry != 0 and entry % 4 == 0 and len([row for row in loads
++        if row["flags"] == 5 and row["virtual_address"] <= entry
++        and entry + 4 <= row["virtual_address"] + row["file_bytes"]]) == 1,
++        "ELF entry must be file-backed within one declared RX LOAD")
++    # These are declared file mappings, not observed kernel mappings.
++    for row in rows[1:]:
++        if not row[2] & 2 or row[5] == 0:
++            continue
++        expected_flags = 5 if row[2] & 4 else 6 if row[2] & 1 else None
++        require(not (row[2] & 1 and row[2] & 4), "allocated writable executable section")
++        candidates = [load for load in loads if
++            load["virtual_address"] <= row[3] and row[3] + row[5] <= load["virtual_address"] + load["memory_bytes"]
++            and (expected_flags is None or load["flags"] == expected_flags)]
++        require(len(candidates) == 1, "allocated section lacks one compatible complete LOAD")
++        load = candidates[0]
++        if row[1] != 8:
++            require(load["file_offset"] <= row[4] and row[4] + row[5] <= load["file_offset"] + load["file_bytes"]
++                    and row[4] - load["file_offset"] == row[3] - load["virtual_address"],
++                    "section file and virtual ranges do not identify the same LOAD bytes")
++    symbols = [(index, row) for index, row in enumerate(rows) if row[1] == 2]
++    require(len(symbols) == 1, "exactly one ordinary symbol table is required")
++    symbol_index, symtab = symbols[0]
++    require(symtab[9] == 24 and symtab[5] % 24 == 0 and 1 <= symtab[5] // 24 <= 65536
++            and 0 < symtab[6] < shnum and rows[symtab[6]][1] == 3
++            and 0 < symtab[7] <= symtab[5] // 24, "bounded ordinary symbols and strings required")
++    strings_row = rows[symtab[6]]
++    strings = data[strings_row[4]:strings_row[4] + strings_row[5]]
++    require(strings[:1] == b"\0" and strings[-1:] == b"\0", "complete symbol string table required")
++    matches, functions = [], []
++    for position in range(symtab[4], symtab[4] + symtab[5], 24):
++        symbol = _unpack(data, "<IBBHQQ", position)
++        name_offset, info, visibility, section_index, value, size = symbol
++        name = _string(strings, name_offset)
++        if position == symtab[4]:
++            require(symbol == (0, 0, 0, 0, 0, 0), "null symbol must be empty")
++        require(info >> 4 in (0, 1, 2) and info & 15 in (0, 1, 2, 3, 4)
++                and visibility in (0, 1, 2, 3), "unsupported symbol binding, type or visibility")
++        require(section_index < shnum or section_index == 0xfff1,
++                "extended, common or unknown symbol section index")
++        require(not (section_index == 0 and name),
++                "undefined named symbols are outside the static profile")
++        if name == export.encode("ascii"):
++            matches.append((position, symbol))
++        if info & 15 == 2 and section_index != 0 and size:
++            _extent(value, size, _U64, "function virtual range")
++            functions.append((position, (value, value + size)))
++    require(len(matches) == 1, "export must identify exactly one ordinary symbol")
++    symbol_offset, symbol = matches[0]
++    _, info, visibility, section_index, value, size = symbol
++    require(info == 0x12 and visibility == 0 and 0 < section_index < shnum
++            and size == len(expected_text) and value % 4 == 0,
++            "export must be a default-visible global STT_FUNC with the exact whole object extent")
++    section = rows[section_index]
++    require(section[1] == 1 and section[2] == 6 and section[9] == 0,
++            "function section must be ordinary allocated nonwritable executable bytes")
++    require(section[3] <= value and value + size <= section[3] + section[5],
++            "whole function virtual range escapes its section")
++    file_offset = section[4] + value - section[3]
++    require(file_offset % 4 == 0 and file_offset + size <= section[4] + section[5],
++            "whole function file range escapes its section")
++    _extent(file_offset, size, len(data), "function file range")
++    require(not any(position != symbol_offset and _overlap(interval, (value, value + size))
++                    for position, interval in functions),
++            "another function symbol aliases the HIA function range")
++    candidates = [row for row in loads if row["flags"] == 5
++        and row["file_offset"] <= file_offset and file_offset + size <= row["file_offset"] + row["file_bytes"]
++        and row["virtual_address"] <= value and value + size <= row["virtual_address"] + row["file_bytes"]
++        and file_offset - row["file_offset"] == value - row["virtual_address"]]
++    require(len(candidates) == 1, "whole function must name the same file and virtual interval in one RX LOAD")
++    text = data[file_offset:file_offset + size]
++    require(text == expected_text, "every final function byte must equal the supplied object's complete text")
++    segment = candidates[0]
++    return text, {
++        "elf_type": "ET_EXEC", "machine": "EM_AARCH64", "byte_order": "little",
++        "entry_symbol": export, "symbol_table_index": symbol_index, "symbol_file_offset": symbol_offset,
++        "section_index": section_index, "section_name": section_names[section_index].decode("ascii"),
++        "function_file_offset": file_offset, "function_virtual_address": value, "function_bytes": size,
++        "elf_entry_virtual_address": entry, "load_segment_index": segment["index"],
++        "load_file_offset": segment["file_offset"], "load_virtual_address": segment["virtual_address"],
++        "load_file_bytes": segment["file_bytes"], "load_memory_bytes": segment["memory_bytes"],
++        "load_alignment": segment["alignment"], "declared_segment_permissions": "RX",
++        "nonexecuting_stack_declared": True, "imports": [], "relocations": [],
++        "runtime_mapping_permissions_checked": False,
++    }
++
++
++def bind_arm64_scalar_final_image(object_bytes, final_bytes, export, target):
++    """Bind immutable object text to one complete final static ELF function."""
++    require(type(target) is str and target == TARGET, "linked profile supports only aarch64-linux-android")
++    require(type(final_bytes) is bytes and 64 <= len(final_bytes) <= MAX_FINAL_BYTES,
++            "final ELF must be immutable bytes between 64 bytes and 16 MiB")
++    bound_object = bind_arm64_scalar_object(object_bytes, export, target)
++    text, binding = _elf(final_bytes, export, bound_object.text)
++    binding.update(profile=PROFILE, target=target, format="ELF64",
++                   object_sha256=sha256(object_bytes).hexdigest(), object_bytes=len(object_bytes),
++                   final_image_sha256=sha256(final_bytes).hexdigest(), final_image_bytes=len(final_bytes),
++                   text_sha256=sha256(text).hexdigest(), final_function_bytes_bound=True,
++                   whole_final_executable_semantics_proved=False, loaded_image_checked=False,
++                   execution_authority_granted=False, whole_abi_proved=False)
++    return BoundArm64FinalImage(text, _canonical(bound_object.binding), _canonical(binding))
+diff --git a/hepta/hia_arm64_linked_validation.py b/hepta/hia_arm64_linked_validation.py
+new file mode 100644
+--- /dev/null
++++ b/hepta/hia_arm64_linked_validation.py
+@@ -0,0 +1,147 @@
++"""Explicit supplied Core/object/static-final-function validation.
++
++The original object proof remains nested with its false final/live flags.
++No target code is loaded or executed, and this profile grants no authority.
++"""
++from __future__ import annotations
++
++from hashlib import sha256
++import json
++from pathlib import Path
++import time
++
++from . import hia_arm64_object_validation as object_validation
++from .hia_arm64_object_format import Arm64ObjectUnsupported, MAX_OBJECT_BYTES
++from .hia_arm64_final_image import (
++    Arm64FinalImageUnsupported, MAX_FINAL_BYTES, TARGET, bind_arm64_scalar_final_image,
++)
++from .hia_program import HIAProgramRejected
++
++PROFILE = "hepta.hia.arm64-scalar-supplied-linked-function-semantics.v1"
++SCHEMA = "hepta.hia.arm64-linked-function-validation.v1"
++CHECKER_SOURCE_FILES = tuple(dict.fromkeys((
++    *object_validation.CHECKER_SOURCE_FILES,
++    "hia_arm64_final_image.py", "hia_arm64_linked_validation.py",
++)))
++ASSUMPTIONS = (*object_validation.ASSUMPTIONS,
++    "One complete function interval in immutable static ELF bytes is bound; other executable instructions and startup are not proved.",
++    "Declared ELF RX flags are file metadata, not an observation of actual loaded permissions or bytes.",
++    "This profile does not authorize linking, loading, execution, adoption or any ARM Agent operation.")
++_SCOPE = {
++    "supplied_object_only": False, "re_emission_used": False,
++    "whole_final_executable_semantics_proved": False, "loaded_image_checked": False,
++    "runtime_mapping_permissions_checked": False, "native_execution_observed": False,
++    "execution_authority_granted": False, "adopted": False,
++    "whole_isa_proved": False, "whole_abi_proved": False,
++    "fp_simd_proved": False, "lean_kernel_proved": False,
++    "loaded_python_correspondence_proved": False, "mcp_arm_execution_enabled": False,
++}
++
++
++def _checker_identity(budget):
++    object_validation._selection()
++    files, root = {}, Path(__file__).resolve().parent
++    for name in CHECKER_SOURCE_FILES:
++        path = root / name
++        if path.is_symlink():
++            raise RuntimeError("linked checker source must be an ordinary installed file")
++        files[name] = object_validation.capture_regular(path, 8 * 1024 * 1024, budget)
++    return {"files": files, "sha256": sha256(json.dumps(
++        files, sort_keys=True, separators=(",", ":")).encode()).hexdigest()}
++
++
++def _digest(data, maximum):
++    return sha256(data).hexdigest() if type(data) is bytes and len(data) <= maximum else None
++
++
++def _validate(source, object_bytes, final_bytes, target, profile, budget, query_directory):
++    result = {
++        "schema": SCHEMA, "profile": PROFILE, "ok": False, "status": "unknown",
++        "target": target, "timeout_ms": budget.timeout_ms, "scope": dict(_SCOPE),
++        "assumptions": list(ASSUMPTIONS), "claims": {},
++        "input_sha256": _digest(source, object_validation.MAX_CORE_BYTES),
++        "object_sha256": _digest(object_bytes, MAX_OBJECT_BYTES),
++        "final_image_sha256": _digest(final_bytes, MAX_FINAL_BYTES),
++        "final_function_bytes_bound": False,
++    }
++    directory = None
++
++    def progress():
++        if directory is not None:
++            diagnostic = dict(result, ok=False, status="partial_diagnostic", claims={},
++                computed_ok=result["ok"], computed_status=result["status"],
++                finality={"terminal": False, "requires_successful_owner_terminal": True})
++            object_validation._save(directory / "validation.json", diagnostic)
++
++    try:
++        budget.check()
++        if type(profile) is not str or profile != PROFILE:
++            raise Arm64FinalImageUnsupported("one exact explicit linked-function proof profile is required")
++        if type(target) is not str or target != TARGET:
++            raise Arm64FinalImageUnsupported("linked-function proof supports only aarch64-linux-android")
++        if query_directory is not None:
++            directory = Path(query_directory)
++            directory.mkdir(parents=False, exist_ok=False)
++            progress()
++        result["checker_before"] = _checker_identity(budget)
++        checked, function, _ = object_validation._core(source, budget)
++        result["core_sha256"] = sha256(checked.canonical_bytes).hexdigest()
++        bound = bind_arm64_scalar_final_image(object_bytes, final_bytes, function["name"], target)
++        budget.check()
++        result["linked_binding"] = bound.binding
++        result["final_function_bytes_bound"] = True
++        # The same Budget object includes capture, binding, the original five
++        # fresh solver obligations, recheck and report publication.
++        nested = object_validation._validate(source, object_bytes, target, budget,
++            None if directory is None else directory / "object")
++        result["object_validation"] = nested
++        result["object_query_directory"] = "object" if directory is not None else None
++        budget.check()
++        again = bind_arm64_scalar_final_image(object_bytes, final_bytes, function["name"], target)
++        if again != bound or nested.get("object_binding") != bound.object_binding:
++            raise RuntimeError("complete object/final function relation changed or differs from the semantic subject")
++        result["checker_after"] = _checker_identity(budget)
++        if result["checker_after"] != result["checker_before"]:
++            raise RuntimeError("linked checker source identity changed during validation")
++        budget.check()
++        if nested.get("ok") is True and nested.get("status") == "smt_validated_not_executed":
++            if (nested.get("core_sha256") != result["core_sha256"]
++                    or nested.get("input_sha256") != result["input_sha256"]
++                    or nested.get("object_sha256") != result["object_sha256"]
++                    or nested.get("target") != target
++                    or nested.get("scope", {}).get("final_image_checked") is not False
++                    or nested.get("scope", {}).get("loaded_image_checked") is not False):
++                raise RuntimeError("original object proof identity or object-only scope differs")
++            result.update(ok=True, status="linked_function_smt_validated_not_executed", claims={
++                **nested["claims"], "same_complete_function_bytes": True,
++                "unique_declared_rx_file_virtual_mapping": True})
++        else:
++            result.update(status=nested.get("status", "unknown"),
++                          error=nested.get("error", {"type": "ObjectProofNotEstablished",
++                                                     "message": "original object proof did not pass"}))
++        progress()
++        budget.check()
++    except Exception as exc:
++        result.update(ok=False, claims={}, status=(
++            "unsupported" if isinstance(exc, (Arm64FinalImageUnsupported, Arm64ObjectUnsupported))
++            else "rejected" if isinstance(exc, HIAProgramRejected) else "unknown"),
++            error={"type": type(exc).__name__, "message": str(exc)})
++    result["elapsed_seconds"] = time.monotonic() - budget.started
++    try:
++        progress()
++        budget.check()
++    except Exception as exc:
++        result.update(ok=False, claims={}, status="unknown",
++                      publication_error={"type": type(exc).__name__, "message": str(exc)})
++        try:
++            progress()
++        except OSError:
++            pass
++    return result
++
++
++def validate_arm64_linked_function(source, object_bytes, final_bytes, *,
++                                  target, profile, timeout_ms=15000, query_directory=None):
++    """Consume supplied bytes with one original proof budget and explicit scope."""
++    return _validate(source, object_bytes, final_bytes, target, profile,
++                     object_validation.Budget(timeout_ms), query_directory)
+diff --git a/tests/test_hia_arm64_final_image.py b/tests/test_hia_arm64_final_image.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_hia_arm64_final_image.py
+@@ -0,0 +1,248 @@
++"""Supplied retained ELF relation controls; no target machine code is executed."""
++import base64
++from dataclasses import FrozenInstanceError
++import gzip
++from hashlib import sha256
++import json
++from pathlib import Path
++import struct
++import unittest
++from unittest.mock import patch
++
++from hepta.hia_arm64_final_image import (
++    Arm64FinalImageUnsupported, MAX_FINAL_BYTES, TARGET, bind_arm64_scalar_final_image,
++)
++from hepta.hia_arm64_object_format import Arm64ObjectUnsupported, bind_arm64_scalar_object
++
++ROOT = Path(__file__).resolve().parents[1]
++FIXTURE_SHA256 = "5c5401fdab95d7e2940fe2792f7c7b587c294b19ce78fce54fb59791daf8b77f"
++
++
++def retained():
++    raw = (ROOT / "tests/fixtures/hia_arm64_linked_retained.json.gz").read_bytes()
++    if sha256(raw).hexdigest() != FIXTURE_SHA256:
++        raise AssertionError("retained test input capsule changed")
++    value = json.loads(gzip.decompress(raw))
++    if value["schema"] != "hepta.hia.arm64-linked-retained-fixtures.v1":
++        raise AssertionError("retained test input schema differs")
++
++    def decode(row):
++        result = base64.b64decode(row["base64"], validate=True)
++        if len(result) != row["bytes"] or sha256(result).hexdigest() != row["sha256"]:
++            raise AssertionError("retained input full bytes differ from its original identity")
++        return result
++
++    manifest = json.loads(decode(value["subjects_manifest"]))
++    final = decode(value["final_image"])
++    subjects = [(row["name"], decode(row["core"]), decode(row["object"])) for row in value["subjects"]]
++    if len(subjects) != 11 or len({name for name, _, _ in subjects}) != 11:
++        raise AssertionError("all eleven retained subjects required")
++    for row, (name, core, obj) in zip(value["subjects"], subjects):
++        actual = [entry for entry in manifest["subjects"] if entry["name"] == name and entry["target"] == TARGET]
++        if len(actual) != 1 or actual[0]["object"]["sha256"] != sha256(obj).hexdigest() or (
++                actual[0]["canonical_core"]["sha256"] != sha256(core).hexdigest()):
++            raise AssertionError("fixture input does not match its retained producer subject")
++    return value, final, subjects
++
++
++def metadata(image, name):
++    header = struct.unpack_from("<16sHHIQQQIHHHHHH", image)
++    sections = [struct.unpack_from("<IIQQQQIIQQ", image, header[6] + index * 64)
++                for index in range(header[12])]
++    symbols = next(row for row in sections if row[1] == 2)
++    strings = sections[symbols[6]]
++    table = image[strings[4]:strings[4] + strings[5]]
++    found = []
++    for position in range(symbols[4], symbols[4] + symbols[5], 24):
++        row = struct.unpack_from("<IBBHQQ", image, position)
++        if table[row[0]:table.find(b"\0", row[0])] == name.encode():
++            found.append((position, row))
++    if len(found) != 1:
++        raise AssertionError("fixture symbol is ambiguous")
++    return header, sections, symbols, found[0]
++
++
++def changed(image, offset, pattern, *values):
++    result = bytearray(image)
++    struct.pack_into(pattern, result, offset, *values)
++    return bytes(result)
++
++
++class Arm64FinalFunctionBindingTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.fixture, cls.final, cls.subjects = retained()
++
++    def setUp(self):
++        self.name, self.core, self.obj = self.subjects[0]
++        self.header, self.sections, self.symbols, self.symbol = metadata(self.final, self.name)
++
++    def bind(self, final=None, obj=None, name=None, target=TARGET):
++        return bind_arm64_scalar_final_image(
++            self.obj if obj is None else obj, self.final if final is None else final,
++            self.name if name is None else name, target)
++
++    def refuse(self, data):
++        with self.assertRaises(Arm64FinalImageUnsupported):
++            self.bind(data)
++
++    def test_all_eleven_actual_retained_objects_bind_complete_unique_final_functions(self):
++        self.assertTrue(self.fixture["historical_results_are_input_provenance_only"])
++        self.assertEqual(self.fixture["producer_source"]["commit"], "7e9761f656f1ebb271f60927faa6514afbc70fcd")
++        self.assertEqual(sha256(self.final).hexdigest(), "e2cf8d682faafc47c78f1e8b69435a431e6131e2e5f6fdfdedad7a87a97b6310")
++        for name, core, obj in self.subjects:
++            with self.subTest(name=name):
++                bound = self.bind(obj=obj, name=name)
++                original = bind_arm64_scalar_object(obj, name, TARGET)
++                self.assertEqual(bound.text, original.text)
++                self.assertEqual(bound.object_binding, original.binding)
++                row = bound.binding
++                self.assertEqual(self.final[row["function_file_offset"]:
++                    row["function_file_offset"] + row["function_bytes"]], original.text)
++                self.assertEqual(row["function_file_offset"] - row["load_file_offset"],
++                                 row["function_virtual_address"] - row["load_virtual_address"])
++                self.assertEqual(row["declared_segment_permissions"], "RX")
++                self.assertTrue(row["final_function_bytes_bound"])
++                for field in ("whole_final_executable_semantics_proved", "loaded_image_checked",
++                              "execution_authority_granted", "runtime_mapping_permissions_checked",
++                              "whole_abi_proved"):
++                    self.assertIs(row[field], False)
++                self.assertIs(original.binding["final_image_checked"], False)
++                self.assertIs(original.binding["loaded_image_checked"], False)
++
++    def test_bound_bytes_and_record_are_immutable_and_no_emitter_is_used(self):
++        with patch("hepta.hia_android_arm64_scalar.emit_android_arm64_scalar_object",
++                   side_effect=AssertionError("producer used")), patch(
++                   "hepta.hia_machine_aarch64_elf.write_elf_object",
++                   side_effect=AssertionError("writer used")):
++            bound = self.bind()
++        with self.assertRaises(FrozenInstanceError):
++            bound.text = b""
++        copy = bound.binding
++        copy["function_bytes"] = 0
++        self.assertNotEqual(bound.binding["function_bytes"], 0)
++        with self.assertRaises(Arm64FinalImageUnsupported):
++            self.bind(bytearray(self.final))
++        with self.assertRaises(Arm64ObjectUnsupported):
++            self.bind(obj=bytearray(self.obj))
++
++    def test_header_format_unknown_target_and_complete_file_extent_refuse(self):
++        cases = [b"", self.final[:63], self.final[:-1], self.final + b"\0",
++                 changed(self.final, 16, "<H", 1), changed(self.final, 18, "<H", 62),
++                 changed(self.final, 4, "<B", 1), changed(self.final, 5, "<B", 2),
++                 changed(self.final, 48, "<I", 1), changed(self.final, 56, "<H", 0),
++                 changed(self.final, 60, "<H", 0), bytes(MAX_FINAL_BYTES + 1)]
++        for data in cases:
++            with self.subTest(size=len(data)):
++                self.refuse(data)
++        for target in ("arm64-apple-macos13", "aarch64-linux-gnu", None, 1):
++            with self.subTest(target=target), self.assertRaises(Arm64FinalImageUnsupported):
++                self.bind(target=target)
++
++    def test_exact_export_extent_visibility_and_symbol_uniqueness_refuse(self):
++        position, row = self.symbol
++        cases = [
++            changed(self.final, position + 16, "<Q", row[5] - 4),
++            changed(self.final, position + 8, "<Q", row[4] + 4),
++            changed(self.final, position + 4, "<B", 2),
++            changed(self.final, position + 5, "<B", 2),
++            changed(self.final, position + 6, "<H", 0),
++        ]
++        # Harmless metadata-only duplicate of the existing symbol.
++        other = self.symbols[4] + 24
++        duplicate = bytearray(self.final)
++        duplicate[other:other + 24] = duplicate[position:position + 24]
++        cases.append(bytes(duplicate))
++        for data in cases:
++            self.refuse(data)
++        with self.assertRaises((Arm64FinalImageUnsupported, Arm64ObjectUnsupported)):
++            self.bind(name=self.name + "_absent")
++
++    def test_complete_file_virtual_rx_mapping_and_aliases_refuse(self):
++        bound = self.bind().binding
++        ph = self.header[5] + bound["load_segment_index"] * 56
++        rx = struct.unpack_from("<IIQQQQQQ", self.final, ph)
++        rw = self.header[5] + 56
++        cases = [changed(self.final, ph + 4, "<I", flags) for flags in (4, 6, 7)]
++        cases += [
++            changed(self.final, ph + 8, "<Q", rx[2] + 4),
++            changed(self.final, ph + 16, "<Q", rx[3] + rx[7]),
++            changed(self.final, ph + 32, "<Q", bound["function_file_offset"] - rx[2] + bound["function_bytes"] - 4),
++            changed(self.final, ph + 48, "<Q", 4096),
++            changed(self.final, 24, "<Q", 0),
++            changed(self.final, self.header[5] + 2 * 56 + 4, "<I", 7),
++        ]
++        overlapping = bytearray(self.final)
++        overlapping[rw:rw + 56] = overlapping[ph:ph + 56]
++        cases.append(bytes(overlapping))
++        for data in cases:
++            self.refuse(data)
++
++    def test_section_range_bss_dynamic_relocations_and_symbol_alias_refuse(self):
++        position, symbol = self.symbol
++        section_position = self.header[6] + symbol[3] * 64
++        section = self.sections[symbol[3]]
++        cases = [
++            changed(self.final, section_position + 4, "<I", 8),
++            changed(self.final, section_position + 8, "<Q", 7),
++            changed(self.final, section_position + 24, "<Q", section[4] + 16),
++            changed(self.final, section_position + 32, "<Q", symbol[4] - section[3] + symbol[5] - 4),
++            changed(self.final, self.header[5] + 56, "<I", 2),
++            changed(self.final, self.header[5] + 56, "<I", 3),
++        ]
++        # Reinterpret ordinary retained read-only data as nonempty RELA.
++        cases.append(changed(self.final, self.header[6] + 2 * 64 + 4, "<I", 4))
++        other_functions = []
++        for offset in range(self.symbols[4], self.symbols[4] + self.symbols[5], 24):
++            other = struct.unpack_from("<IBBHQQ", self.final, offset)
++            if offset != position and other[1] & 15 == 2 and other[3] != 0 and other[5] != 0:
++                other_functions.append(offset)
++        self.assertTrue(other_functions)
++        alias = bytearray(self.final)
++        struct.pack_into("<QQ", alias, other_functions[0] + 8, symbol[4], symbol[5])
++        cases.append(bytes(alias))
++        for data in cases:
++            self.refuse(data)
++
++    def test_every_function_byte_binds_but_other_data_is_not_a_semantic_claim(self):
++        bound = self.bind()
++        start = bound.binding["function_file_offset"]
++        for offset in (start, start + len(bound.text) - 1):
++            altered = bytearray(self.final)
++            altered[offset] ^= 1
++            self.refuse(bytes(altered))
++        # An unrelated opaque rodata byte can differ: it changes whole-file
++        # identity, while the admitted function bytes stay exactly the same.
++        data_section = self.sections[2]
++        self.assertEqual(data_section[2], 0x32)
++        altered = bytearray(self.final)
++        altered[data_section[4]] ^= 1
++        another = self.bind(bytes(altered))
++        self.assertEqual(another.text, bound.text)
++        self.assertNotEqual(another.binding["final_image_sha256"], bound.binding["final_image_sha256"])
++        self.assertIs(another.binding["whole_final_executable_semantics_proved"], False)
++        self.assertIs(another.binding["execution_authority_granted"], False)
++
++    def test_truncated_tables_strings_and_undefined_externals_refuse(self):
++        cases = [
++            changed(self.final, 32, "<Q", len(self.final) - 16),
++            changed(self.final, 40, "<Q", len(self.final) - 16),
++            changed(self.final, self.header[6] + 4 * 64 + 56, "<Q", 16),
++            changed(self.final, self.symbol[0], "<I", (1 << 32) - 1),
++        ]
++        # A distinct existing named definition cannot become an unresolved import.
++        other = self.symbols[4] + (self.symbols[7] * 24)
++        if other == self.symbol[0]:
++            other += 24
++        self.assertLess(other, self.symbols[4] + self.symbols[5])
++        row = struct.unpack_from("<IBBHQQ", self.final, other)
++        self.assertNotEqual(row[0], 0)
++        altered = bytearray(self.final)
++        struct.pack_into("<BBH", altered, other + 4, 0x12, 0, 0)
++        cases.append(bytes(altered))
++        for data in cases:
++            self.refuse(data)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_hia_arm64_linked_validation.py b/tests/test_hia_arm64_linked_validation.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_hia_arm64_linked_validation.py
+@@ -0,0 +1,214 @@
++"""Fresh original five obligations plus supplied static-function binding.
++
++Only Python/Z3 and the owned validator child run. Retained A64 is never loaded.
++"""
++from copy import deepcopy
++from hashlib import sha256
++import json
++import os
++from pathlib import Path
++import tempfile
++import time
++import unittest
++from unittest.mock import patch
++
++from hepta import hia_arm64_linked_validation as linked
++from hepta import hia_arm64_object_validation as original
++from hepta.hia_arm64_final_image import TARGET
++from tests.test_hia_arm64_final_image import ROOT, retained
++from tools import check_hia_arm64_linked_function as command
++
++
++class Arm64LinkedFunctionValidationTests(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.fixture, cls.final, cls.subjects = retained()
++
++    def setUp(self):
++        base = os.environ.get("HEPTA_HIA_ARM64_LINKED_EVIDENCE")
++        if base:
++            self.root = Path(tempfile.mkdtemp(prefix=self._testMethodName + "-", dir=base))
++        else:
++            temporary = tempfile.TemporaryDirectory(prefix="hia-arm64-linked-")
++            self.addCleanup(temporary.cleanup)
++            self.root = Path(temporary.name).resolve()
++        self.name, self.core, self.obj = self.subjects[0]
++        self.index = 0
++
++    def validate(self, core=None, obj=None, final=None, **kwargs):
++        index = self.index
++        self.index += 1
++        result = linked.validate_arm64_linked_function(
++            self.core if core is None else core, self.obj if obj is None else obj,
++            self.final if final is None else final, target=kwargs.pop("target", TARGET),
++            profile=kwargs.pop("profile", linked.PROFILE),
++            query_directory=self.root / ("queries-" + str(index)), **kwargs)
++        (self.root / (str(index) + ".result.json")).write_text(
++            json.dumps(result, sort_keys=True, indent=2) + "\n")
++        return result
++
++    def assert_validated(self, result):
++        self.assertTrue(result["ok"], result.get("error", result.get("publication_error")))
++        self.assertEqual(result["status"], "linked_function_smt_validated_not_executed")
++        self.assertEqual(result["schema"], linked.SCHEMA)
++        self.assertEqual(result["profile"], linked.PROFILE)
++        self.assertTrue(result["final_function_bytes_bound"])
++        self.assertEqual(result["checker_before"], result["checker_after"])
++        nested = result["object_validation"]
++        self.assertTrue(nested["ok"])
++        self.assertEqual(nested["schema"], original.SCHEMA)
++        self.assertEqual(nested["profile"], original.PROFILE)
++        self.assertEqual([row["result"] for row in nested["obligations"]], ["sat"] + ["unsat"] * 4)
++        self.assertEqual(nested["checker_before"], nested["checker_after"])
++        self.assertEqual(nested["solver_before"], nested["solver_after"])
++        self.assertIs(nested["scope"]["supplied_object_only"], True)
++        for key in ("final_image_checked", "loaded_image_checked", "native_execution_observed",
++                    "adopted", "whole_isa_proved", "whole_abi_proved"):
++            self.assertIs(nested["scope"][key], False)
++        for key, value in result["scope"].items():
++            self.assertIs(value, False, key)
++        self.assertEqual(nested["timeout_ms"], result["timeout_ms"])
++        for row in nested["obligations"]:
++            self.assertEqual(row["smt2_sha256"], sha256(row["smt2"].encode()).hexdigest())
++            self.assertLessEqual(row["timeout_ms"], result["timeout_ms"])
++
++    def test_all_eleven_retained_subjects_get_fresh_same_input_five_obligations(self):
++        for name, core, obj in self.subjects:
++            with self.subTest(name=name):
++                result = self.validate(core, obj)
++                self.assert_validated(result)
++                self.assertEqual(result["input_sha256"], sha256(core).hexdigest())
++                self.assertEqual(result["object_sha256"], sha256(obj).hexdigest())
++                self.assertEqual(result["final_image_sha256"], sha256(self.final).hexdigest())
++                self.assertEqual(result["linked_binding"]["object_sha256"], result["object_sha256"])
++                self.assertEqual(result["linked_binding"]["final_image_sha256"], result["final_image_sha256"])
++
++    def test_validator_consumes_supplied_bytes_without_hosted_reemission(self):
++        with patch("hepta.hia_android_arm64_scalar.emit_android_arm64_scalar_object",
++                   side_effect=AssertionError("producer used")), patch(
++                   "hepta.hia_machine_aarch64_elf.write_elf_object",
++                   side_effect=AssertionError("writer used")):
++            result = self.validate()
++        self.assert_validated(result)
++
++    def test_matching_linkage_cannot_turn_a_refuted_core_into_approval(self):
++        name, core, obj = next(row for row in self.subjects if row[0] == "hia_portable_constant_u64")
++        document = json.loads(core)
++        operations = document["functions"][0]["blocks"][0]["ops"]
++        self.assertEqual(len(operations), 1)
++        self.assertEqual(operations[0]["op"], "const")
++        operations[0]["attrs"]["value"] = (operations[0]["attrs"]["value"] + 1) % (1 << 64)
++        result = self.validate(json.dumps(document, sort_keys=True, separators=(",", ":")).encode(), obj)
++        self.assertFalse(result["ok"])
++        self.assertTrue(result["final_function_bytes_bound"])
++        self.assertEqual(result["status"], "refuted")
++        self.assertEqual([row["result"] for row in result["object_validation"]["obligations"]],
++                         ["sat", "unsat", "unsat", "unsat", "sat"])
++        self.assertEqual(result["claims"], {})
++
++    def test_unsupported_final_profile_target_and_deadline_fail_before_solver(self):
++        for kwargs in ({"final": self.final[:-1]}, {"profile": original.PROFILE},
++                       {"profile": None}, {"target": "arm64-apple-macos13"}):
++            with self.subTest(kwargs=list(kwargs)):
++                result = self.validate(**kwargs)
++                self.assertFalse(result["ok"])
++                self.assertEqual(result["status"], "unsupported")
++                self.assertNotIn("object_validation", result)
++        budget = original.Budget(100)
++        budget.deadline = budget.started - 1
++        result = linked._validate(self.core, self.obj, self.final, TARGET, linked.PROFILE, budget, None)
++        self.assertFalse(result["ok"])
++        self.assertEqual(result["error"]["type"], "ValidationDeadline")
++        self.assertNotIn("object_validation", result)
++        for timeout in (99, 60001, True):
++            with self.subTest(timeout=timeout), self.assertRaises(ValueError):
++                linked.validate_arm64_linked_function(self.core, self.obj, self.final,
++                    target=TARGET, profile=linked.PROFILE, timeout_ms=timeout)
++
++    def input_files(self):
++        paths = {}
++        for name, data in (("source", self.core), ("object", self.obj), ("final_image", self.final)):
++            path = self.root / name
++            path.write_bytes(data)
++            paths[name] = path
++        return paths
++
++    def test_read_only_cli_retains_all_inputs_queries_and_original_owned_deadline(self):
++        paths = self.input_files()
++        pins = {name: sha256(path.read_bytes()).hexdigest() for name, path in paths.items()}
++        result = command.check(paths["source"], paths["object"], paths["final_image"],
++            self.root / "cli", target=TARGET, profile=linked.PROFILE, expected_sha256=pins)
++        self.assertTrue(result["ok"], result.get("error"))
++        self.assert_validated(result["validation"])
++        self.assertEqual(set(result["inputs"]), {"source", "object", "final_image"})
++        for name, row in result["inputs"].items():
++            self.assertEqual(row["sha256"], pins[name])
++            self.assertEqual((self.root / "cli" / row["snapshot"]).read_bytes(), paths[name].read_bytes())
++        self.assertEqual(result["owner_before"], result["owner_after"])
++        self.assertEqual(result["process"]["returncode"], 0)
++        self.assertTrue(result["process"]["leader_reaped"])
++        self.assertTrue(result["process"]["cleanup_confirmed"])
++        self.assertEqual(result["process"]["cleanup_budget_seconds"], 3.0)
++        self.assertEqual(result["timeout_ms"], 15000)
++        self.assertTrue(result["final_function_bytes_bound"])
++        for key in ("compiler_invoked", "linker_invoked", "native_execution_observed",
++                    "adopted", "loaded_image_checked", "execution_authority_granted",
++                    "whole_final_executable_semantics_proved"):
++            self.assertIs(result[key], False)
++        raw = (self.root / "cli" / "attempt.json").read_bytes()
++        self.assertEqual(sha256(raw).hexdigest(), result["published_receipt_sha256"])
++        for module, location in result["import_locations"].items():
++            self.assertTrue(Path(location).is_relative_to(ROOT / "hepta"), (module, location))
++        self.assertEqual(len(list((self.root / "cli" / "queries" / "object").glob("*.smt2"))), 5)
++        diagnostic = json.loads((self.root / "cli" / "queries" / "validation.json").read_bytes())
++        self.assertFalse(diagnostic["ok"])
++        self.assertFalse(diagnostic["finality"]["terminal"])
++
++    def test_cli_pin_mismatch_is_retained_and_never_reaches_solver(self):
++        paths = self.input_files()
++        result = command.check(paths["source"], paths["object"], paths["final_image"],
++            self.root / "wrong-pin", target=TARGET, profile=linked.PROFILE,
++            expected_sha256={"final_image": "0" * 64})
++        self.assertFalse(result["ok"])
++        self.assertEqual(result["process"]["returncode"], 1)
++        self.assertTrue(result["process"]["cleanup_confirmed"])
++        self.assertNotIn("validation", result)
++        self.assertFalse((self.root / "wrong-pin" / "queries").exists())
++        self.assertIn("SHA256 differs", result["error"]["message"])
++        self.assertEqual(result["inputs"]["final_image"]["sha256"], sha256(self.final).hexdigest())
++
++    def test_cli_unknown_profile_and_exhausted_budget_start_no_child(self):
++        paths = self.input_files()
++        for index, options in enumerate(({"profile": original.PROFILE, "timeout_ms": 15000},
++                                         {"profile": linked.PROFILE, "timeout_ms": 100})):
++            result = command.check(paths["source"], paths["object"], paths["final_image"],
++                self.root / ("no-child-" + str(index)), target=TARGET, **options)
++            self.assertFalse(result["ok"])
++            self.assertIs(result["process"]["started"], False)
++            self.assertNotIn("worker_report", result)
++            self.assertEqual(result["inputs"], {})
++
++    def test_changed_checker_identity_cannot_keep_successful_object_proof(self):
++        # Source drift is a refusal even after a real successful object proof.
++        actual = linked._checker_identity
++        count = 0
++
++        def drifting(budget):
++            nonlocal count
++            result = actual(budget)
++            count += 1
++            if count == 2:
++                result = deepcopy(result)
++                result["sha256"] = "0" * 64
++            return result
++
++        with patch.object(linked, "_checker_identity", side_effect=drifting):
++            result = self.validate()
++        self.assertFalse(result["ok"])
++        self.assertTrue(result["object_validation"]["ok"])
++        self.assertEqual(result["claims"], {})
++        self.assertIn("source identity changed", result["error"]["message"])
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tools/check_hia_arm64_linked_function.py b/tools/check_hia_arm64_linked_function.py
+new file mode 100644
+--- /dev/null
++++ b/tools/check_hia_arm64_linked_function.py
+@@ -0,0 +1,299 @@
++"""Validate supplied ARM64 Core/object/final-function bytes; never execute them.
++
++An owned Python child captures the inputs, models the actual object and retains
++queries. One owner deadline includes capture, solver work, cleanup and final
++publication. Its receipt is not permission to link, load or adopt code.
++"""
++from __future__ import annotations
++
++import argparse
++from datetime import datetime, timezone
++from hashlib import sha256
++import json
++import os
++from pathlib import Path
++import re
++import sys
++import time
++
++ROOT = Path(__file__).resolve().parents[1]
++if ROOT.name == "_data" and ROOT.parent.name == "hepta":
++    # Explicit wheel resource layout: <installation>/hepta/_data/tools/.
++    ROOT = ROOT.parent.parent
++if __package__ in {None, ""}:
++    sys.path.insert(0, str(ROOT))
++
++from hepta import clang_capture
++from hepta import hia_arm64_object_validation as object_validator_module
++from hepta import hia_arm64_linked_validation as validator_module
++from hepta import hia_arm64_final_image as final_image_module
++from hepta.hia_arm64_object_format import MAX_OBJECT_BYTES
++from hepta.hia_arm64_final_image import MAX_FINAL_BYTES, TARGET
++from hepta.hia_arm64_linked_validation import PROFILE, SCHEMA, _validate
++TARGETS = (TARGET,)
++from hepta.hia_arm64_object_validation import (
++    Budget, MAX_CORE_BYTES, ValidationDeadline, _save, capture_regular,
++)
++
++MAX_REPORT_BYTES = 36 * 1024 * 1024
++CLEANUP_SECONDS = 3.0
++PUBLICATION_RESERVE_SECONDS = 0.25
++_DIGEST = re.compile(r"[0-9a-f]{64}\Z")
++
++
++def _now():
++    return datetime.now(timezone.utc).isoformat()
++
++
++def _owner_identity(budget):
++    capture_path = Path(clang_capture.__file__).resolve()
++    identity = {"tool": capture_regular(Path(__file__).resolve(), 1024 * 1024, budget),
++                "process_capture": capture_regular(capture_path, 1024 * 1024, budget),
++                "validation_owner_helpers": capture_regular(Path(validator_module.__file__).resolve(), 1024 * 1024, budget),
++                "object_validation_helpers": capture_regular(Path(object_validator_module.__file__).resolve(), 1024 * 1024, budget),
++                "final_image_binding": capture_regular(Path(final_image_module.__file__).resolve(), 1024 * 1024, budget)}
++    # The dispatcher launches these existing platform owners from separate
++    # source files. Bind the selected helper before and after its lifecycle.
++    helper = ("windows_capture.py" if os.name == "nt" else
++              "darwin_capture.py" if sys.platform == "darwin" else None)
++    if helper is not None:
++        identity["platform_process_capture"] = {
++            "file": helper, **capture_regular(capture_path.with_name(helper), 1024 * 1024, budget)}
++    return identity
++
++
++def _import_locations():
++    return {name: str(Path(sys.modules[name].__file__).resolve()) for name in (
++        "hepta", "hepta.clang_capture", "hepta.hia_arm64_object_validation",
++        "hepta.hia_arm64_object_format", "hepta.hia_arm64_object_machine",
++        "hepta.hia_arm64_linked_validation", "hepta.hia_arm64_final_image")}
++
++
++def _worker(request):
++    destination = Path(request["output"])
++    budget = Budget(request["timeout_ms"], deadline=request["deadline"])
++    record = {"schema": "hepta.hia.arm64-linked-function-worker.v1", "ok": False,
++              "status": "unknown", "inputs": {}, "started_utc": _now(),
++              "outer_owner_terminal_required": True, "native_execution_observed": False}
++    record["import_locations"] = _import_locations()
++    try:
++        snapshots = {}
++        for kind, name, limit in (("source", "source.core.hepta", MAX_CORE_BYTES),
++                                  ("object", "candidate.o", MAX_OBJECT_BYTES),
++                                  ("final_image", "candidate.elf", MAX_FINAL_BYTES)):
++            data, identity = capture_regular(request[kind], limit, budget, retain=True)
++            snapshots[kind] = data
++            with (destination / name).open("xb") as stream:
++                stream.write(data)
++            record["inputs"][kind] = {**identity, "snapshot": name}
++            _save(destination / "worker.json", record)
++            pin = request["expected_sha256"].get(kind)
++            if pin is not None and identity["sha256"] != pin:
++                raise ValueError("supplied " + kind + " SHA256 differs from its expected identity")
++            budget.check()
++        validation = _validate(snapshots["source"], snapshots["object"], snapshots["final_image"],
++                               request["target"], request["profile"], budget, destination / "queries")
++        record["validation"] = validation
++        for kind in ("source", "object", "final_image"):
++            identity = capture_regular(destination / record["inputs"][kind]["snapshot"],
++                                       {"source": MAX_CORE_BYTES, "object": MAX_OBJECT_BYTES, "final_image": MAX_FINAL_BYTES}[kind], budget)
++            if identity != {key: record["inputs"][kind][key] for key in ("bytes", "sha256")}:
++                raise RuntimeError("retained immutable " + kind + " snapshot changed")
++        record.update(ok=validation["ok"], status=validation["status"])
++    except Exception as exc:
++        record.update(ok=False, status="unknown", error={"type": type(exc).__name__, "message": str(exc)})
++    record.update(completed_utc=_now(), elapsed_seconds=time.monotonic() - budget.started)
++    try:
++        _save(destination / "worker.json", record)
++        budget.check()
++    except Exception as exc:
++        record.update(ok=False, status="unknown",
++                      publication_error={"type": type(exc).__name__, "message": str(exc)})
++        try:
++            _save(destination / "worker.json", record)
++        except OSError:
++            pass
++    print(json.dumps({"ok": record["ok"], "status": record["status"]}, sort_keys=True))
++    return 0 if record["ok"] and time.monotonic() < budget.deadline else 1
++
++
++def _streams(destination, stdout, stderr, record, totals=None):
++    for name, data in (("stdout", stdout), ("stderr", stderr)):
++        (destination / ("worker." + name)).write_bytes(data)
++        record[name] = {"bytes": len(data), "sha256": sha256(data).hexdigest(),
++                        "total_bytes": len(data) if totals is None else totals[name]}
++
++
++def check(source, object_path, final_image, output, *, target, profile, timeout_ms=15000, expected_sha256=None):
++    budget = Budget(timeout_ms)
++    destination = Path(output).absolute()
++    if destination.parent.resolve() != destination.parent:
++        raise ValueError("evidence parent must not traverse a symlink")
++    destination.mkdir(parents=False, exist_ok=False, mode=0o700)
++    record = {"schema": "hepta.hia.arm64-linked-function-check.v1", "ok": False,
++              "status": "running", "started_utc": _now(), "timeout_ms": timeout_ms,
++              "target": target, "profile": profile, "inputs": {}, "compiler_invoked": False,
++              "linker_invoked": False, "native_execution_observed": False, "adopted": False,
++              "final_image_checked": False, "loaded_image_checked": False,
++              "final_function_bytes_bound": False, "whole_final_executable_semantics_proved": False,
++              "execution_authority_granted": False,
++              "finality": {"requires_command_exit_zero": True,
++                           "requires_stdout_receipt_sha256_match": True,
++                           "isolated_file_is_execution_authority": False},
++              "deadline_scope": "owner-entry-through-input-capture-queries-cleanup-and-terminal-publication",
++              "parent_io_deadline_enforcement": "cooperative_checks",
++              "child_deadline_enforcement": "owned_process_lifecycle",
++              "process": {"started": False, "leader_reaped": False, "cleanup_confirmed": False,
++                          "detached_descendant_containment": False}}
++    record["import_locations"] = _import_locations()
++    result_path = destination / "attempt.json"
++    _save(result_path, record)
++    try:
++        budget.check()
++        if type(target) is not str or target not in TARGETS:
++            raise ValueError("one exact supported ARM64 linked-function target is required")
++        if type(profile) is not str or profile != PROFILE:
++            raise ValueError("one exact explicit linked-function profile is required")
++        pins = {} if expected_sha256 is None else expected_sha256
++        if (type(pins) is not dict or set(pins) - {"source", "object", "final_image"}
++                or any(type(value) is not str or _DIGEST.fullmatch(value) is None for value in pins.values())):
++            raise ValueError("expected identities must be lowercase source/object/final_image SHA256 values")
++        record["owner_before"] = _owner_identity(budget)
++        child_deadline = budget.deadline - CLEANUP_SECONDS - PUBLICATION_RESERVE_SECONDS
++        child_timeout = child_deadline - time.monotonic()
++        if child_timeout <= 0:
++            raise ValidationDeadline("total deadline has no remaining child/cleanup/publication window")
++        request = {"source": str(Path(source).absolute()), "object": str(Path(object_path).absolute()),
++                   "final_image": str(Path(final_image).absolute()), "profile": profile,
++                   "output": str(destination), "target": target, "timeout_ms": timeout_ms,
++                   "deadline": child_deadline, "expected_sha256": pins}
++        request_text = json.dumps(request, sort_keys=True, separators=(",", ":"))
++        if len(request_text.encode()) > 16384:
++            raise ValueError("request exceeds 16 KiB")
++        (destination / "request.json").write_text(request_text + "\n", encoding="utf-8")
++        argv = [sys.executable, "-B", str(Path(__file__).resolve()), "--worker"]
++        record["process"].update(argv=argv, timeout_seconds=child_timeout,
++                                  cleanup_budget_seconds=CLEANUP_SECONDS)
++        _save(result_path, record)
++        # Recompute after all parent preparation. The absolute child deadline
++        # in stdin and the capture window name the same remaining interval.
++        child_timeout = child_deadline - time.monotonic()
++        if child_timeout <= 0:
++            raise ValidationDeadline("child deadline expired during request publication")
++        record["process"]["timeout_seconds"] = child_timeout
++        record["process"]["launch_state"] = "requested"
++        record["process"]["started"] = None
++        # Inherit the unchanged environment through the existing platform
++        # owner. The worker must still reject any selected native helpers.
++        completed = clang_capture.run_bounded(
++            argv, input_text=request_text, timeout=child_timeout,
++            stdout_limit=65536, stderr_limit=131072, stdin_limit=16384)
++        record["process"].update(returncode=completed.returncode, leader_reaped=True,
++                                  cleanup_confirmed=True, started=True, launch_state="completed")
++        _streams(destination, completed.raw_stdout if completed.raw_stdout is not None else completed.stdout.encode(),
++                 completed.raw_stderr if completed.raw_stderr is not None else completed.stderr.encode(), record["process"])
++        budget.check()
++        raw, identity = capture_regular(destination / "worker.json", MAX_REPORT_BYTES, budget, retain=True)
++        worker = json.loads(raw)
++        record["worker_report"] = {"bytes": identity["bytes"], "sha256": identity["sha256"], "path": "worker.json"}
++        record["inputs"] = worker.get("inputs", {})
++        if "validation" in worker:
++            record["validation"] = worker["validation"]
++        record["owner_after"] = _owner_identity(budget)
++        if record["owner_before"] != record["owner_after"]:
++            raise RuntimeError("owner source identity changed during the child lifecycle")
++        validation = worker.get("validation", {})
++        if worker.get("schema") != "hepta.hia.arm64-linked-function-worker.v1":
++            raise RuntimeError("owned worker returned an unexpected worker schema")
++        if not validation and worker.get("ok") is not True:
++            record.update(status=worker.get("status", "unknown"),
++                          error=worker.get("error", {"message": "worker stopped before validation"}))
++        elif validation.get("schema") != SCHEMA:
++            raise RuntimeError("owned worker did not complete the validation schema")
++        elif completed.returncode != 0 or worker.get("ok") is not True or validation.get("ok") is not True:
++            record.update(status=worker.get("status", "unknown"),
++                          error=worker.get("error", validation.get("error", {"message": "owned validation did not pass"})))
++        elif (validation["status"] != "linked_function_smt_validated_not_executed"
++              or validation["input_sha256"] != record["inputs"]["source"]["sha256"]
++              or validation["object_sha256"] != record["inputs"]["object"]["sha256"]
++              or validation["final_image_sha256"] != record["inputs"]["final_image"]["sha256"]
++              or validation["profile"] != profile or validation["final_function_bytes_bound"] is not True
++              or validation["target"] != target):
++            raise RuntimeError("worker validation identity differs from the captured request")
++        else:
++            nested = validation["object_validation"]
++            if (nested["ok"] is not True or nested["status"] != "smt_validated_not_executed"
++                    or nested["scope"]["final_image_checked"] is not False
++                    or nested["scope"]["loaded_image_checked"] is not False
++                    or [row["result"] for row in nested["obligations"]] != ["sat"] + ["unsat"] * 4
++                    or [row["expected"] for row in nested["obligations"]] != ["sat"] + ["unsat"] * 4):
++                raise RuntimeError("original five-obligation object proof or scope differs")
++            record.update(ok=True, status="linked_function_smt_validated_not_executed",
++                          final_function_bytes_bound=True)
++        budget.check()
++    except Exception as exc:
++        record.update(ok=False, status="unknown", error={"type": type(exc).__name__, "message": str(exc)})
++        failure = getattr(exc, "capture", None)
++        if failure is not None:
++            record["process"].update(returncode=failure.returncode, capture_error=getattr(exc, "code", None))
++            try:
++                _streams(destination, failure.stdout, failure.stderr, record["process"],
++                         {"stdout": failure.stdout_total_bytes, "stderr": failure.stderr_total_bytes})
++            except OSError as retention:
++                record["process"]["stream_retention_error"] = str(retention)
++        if getattr(exc, "capture_error", None) is not None:
++            record["process"]["capture_retention_error"] = exc.capture_error
++        if (destination / "queries" / "validation.json").is_file():
++            record["partial_validation_path"] = "queries/validation.json"
++    record.update(completed_utc=_now(), elapsed_seconds=time.monotonic() - budget.started)
++    try:
++        _save(result_path, record)
++        budget.check()
++        published = capture_regular(result_path, MAX_REPORT_BYTES, budget)
++        budget.check()
++    except Exception as exc:
++        record.update(ok=False, status="unknown",
++                      publication_error={"type": type(exc).__name__, "message": str(exc)})
++        _save(result_path, record)
++        published = None
++    # Return-only fields: the hash names the already published exact bytes.
++    # A file left behind by a killed owner has no successful process terminal.
++    record["published_receipt_sha256"] = None if published is None else published["sha256"]
++    record["owner_deadline_monotonic"] = budget.deadline
++    return record
++
++
++def main(argv=None):
++    if argv is None and sys.argv[1:] == ["--worker"]:
++        raw = sys.stdin.buffer.read(16385)
++        if len(raw) > 16384:
++            raise ValueError("worker request exceeds 16 KiB")
++        return _worker(json.loads(raw))
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--source", required=True)
++    parser.add_argument("--object", dest="object_path", required=True)
++    parser.add_argument("--final-image", required=True)
++    parser.add_argument("--profile", choices=(PROFILE,), required=True)
++    parser.add_argument("--target", choices=tuple(TARGETS), required=True)
++    parser.add_argument("--output", required=True, help="new evidence directory under an existing parent")
++    parser.add_argument("--timeout-ms", type=int, default=15000)
++    parser.add_argument("--source-sha256")
++    parser.add_argument("--object-sha256")
++    parser.add_argument("--final-image-sha256")
++    args = parser.parse_args(argv)
++    pins = {name: getattr(args, name + "_sha256") for name in ("source", "object", "final_image")
++            if getattr(args, name + "_sha256") is not None}
++    result = check(args.source, args.object_path, args.final_image, args.output,
++                   target=args.target, profile=args.profile, timeout_ms=args.timeout_ms, expected_sha256=pins)
++    on_time = time.monotonic() < result["owner_deadline_monotonic"]
++    print(json.dumps({"ok": result["ok"] and on_time,
++                      "status": result["status"] if on_time else "unknown", "inputs": result["inputs"],
++                      "output": str(Path(args.output).absolute()), "error": result.get("error"),
++                      "receipt_sha256": result["published_receipt_sha256"],
++                      "elapsed_seconds": time.monotonic() - (result["owner_deadline_monotonic"] - args.timeout_ms / 1000)},
++                     sort_keys=True), flush=True)
++    return 0 if result["ok"] and time.monotonic() < result["owner_deadline_monotonic"] else 1
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())

@@ -1,0 +1,225 @@
+diff --git a/.github/scripts/hia_selected_ssa_reflection_a6095.py b/.github/scripts/hia_selected_ssa_reflection_a6095.py
+--- a/.github/scripts/hia_selected_ssa_reflection_a6095.py
++++ b/.github/scripts/hia_selected_ssa_reflection_a6095.py
+@@ -32,18 +32,20 @@
+     "parent_tree": "2e0847051b89ea662940f0f2d631af7d5e7f952f",
+     "parent_files": 9594,
+     "parent_bytes": 402403112,
+-    "ref": "refs/heads/audit/hia-selected-ssa-reflection-a6095",
++    "ref": "refs/heads/audit/hia-selected-ssa-reflection-r2-a6095",
+     "event": "push",
+     "attempt": 1
+   },
+   "source": {
+     "repository": "TrillionniumFoundation/Hepta",
+-    "commit": "e19e93fc6bd67bf1daae8fed71bcf278faaae110",
+-    "tree": "b31da4fb02c6006156244f0cb55711ceb5f996aa",
+-    "parent": "2f338f92064e5b67f2d3b77f15ab4469ab4a67b1",
+-    "parent_tree": "9c9c34ea948af14fa1ab79b5ea017403cf28fae8",
++    "commit": "e3675e4e1ccec0ae3f62fc48c29591ec7affe21a",
++    "tree": "0b00482636876fd128f6d140b82819d03cf25c36",
++    "parent": "e19e93fc6bd67bf1daae8fed71bcf278faaae110",
++    "parent_tree": "b31da4fb02c6006156244f0cb55711ceb5f996aa",
+     "files": 3398,
+-    "bytes": 92372856,
++    "bytes": 92373018,
++    "base_commit": "2f338f92064e5b67f2d3b77f15ab4469ab4a67b1",
++    "base_tree": "9c9c34ea948af14fa1ab79b5ea017403cf28fae8",
+     "base_files": 3394,
+     "base_bytes": 92332666,
+     "base_map": {
+@@ -55,23 +57,23 @@
+       {
+         "path": "docs/audit/components/selected_ssa_reflection_v1/HiaSelectedSsaReflection.lean",
+         "mode": "100644",
+-        "bytes": 9922,
+-        "sha256": "901d7c292f61e51c9869506a15791f9665fc77f03a9eaebea2b108275a7ef17f",
+-        "git_blob": "a93b0fdbb64892aecb6ad6e381743188853eeb08"
++        "bytes": 10082,
++        "sha256": "715dc98923b712cd4c7f4c9967532aa4212859186dd2982c168b3bf47606b6b9",
++        "git_blob": "e4fd1a4db19c3c261107a0d60c558a1b48383c0a"
+       },
+       {
+         "path": "docs/audit/components/selected_ssa_reflection_v1/prepare.py",
+         "mode": "100644",
+-        "bytes": 20090,
+-        "sha256": "eedb743c59889ddb5ecbadc7b83edacc494b3ba3c918e45f526244f63b8aeb79",
+-        "git_blob": "4e293ebeb09fda59acb02387b47ca360e8bfd45f"
++        "bytes": 20091,
++        "sha256": "4c67751cafd8f07989122c6c2c20351a66f964f49e9645ddf6329bb09b5599ab",
++        "git_blob": "2d6d38e34f4305e09f31649968e34adb339459f4"
+       },
+       {
+         "path": "docs/audit/components/selected_ssa_reflection_v1/plan.json",
+         "mode": "100644",
+-        "bytes": 665,
+-        "sha256": "c3bd1af078a032ac4dfc3d053e9359d438b252668ac9565be432693e2013a74b",
+-        "git_blob": "259a902bff43d61f11a42ef76e0bd49370b7ccc6"
++        "bytes": 666,
++        "sha256": "088b3b59860d05a25478078ced8921c267f94be609640ae689d1a8e12b7b5aaf",
++        "git_blob": "0f5f6d7ce0d93a56c9a9a4223f7e72f3ca2708fd"
+       },
+       {
+         "path": "docs/audit/components/selected_ssa_reflection_v1/README.md",
+@@ -90,9 +92,9 @@
+     "component": "docs/audit/components/selected_ssa_reflection_v1"
+   },
+   "preparation_active_plan": {
+-    "bytes": 664,
+-    "sha256": "06fd27a32aea495d9c4a175423ea2670325109ebad54d756bf3d0d7d53f654b5",
+-    "git_blob": "8e6e668d72463e06fdbfe36f4fdf937f658f4a1e"
++    "bytes": 665,
++    "sha256": "2dd75337baad4881b1ca843bb854abfbcb1c3afc6a3c715c095359d46d389ab6",
++    "git_blob": "2702188fa77d52d3c92034a53c04b8a32938ac65"
+   },
+   "toolchain": {
+     "tool": "Lean",
+@@ -736,8 +738,8 @@
+                 for row in BINDINGS["preparation_required_sources"]}
+     require(receipt["source_files"] == required,
+             "preparer required-source observations differ")
+-    expected_reference = {"commit": BINDINGS["source"]["parent"],
+-                          "tree": BINDINGS["source"]["parent_tree"],
++    expected_reference = {"commit": BINDINGS["source"]["base_commit"],
++                          "tree": BINDINGS["source"]["base_tree"],
+                           "source_map": BINDINGS["source"]["base_map"]}
+     require(receipt["base_source_reference"] == expected_reference
+             and receipt["positive_theorems"] == BINDINGS["positive_theorems"]
+diff --git a/docs/audit/components/selected_ssa_reflection_v1/check-plan.json b/docs/audit/components/selected_ssa_reflection_v1/check-plan.json
+--- a/docs/audit/components/selected_ssa_reflection_v1/check-plan.json
++++ b/docs/audit/components/selected_ssa_reflection_v1/check-plan.json
+@@ -6,18 +6,20 @@
+     "parent_tree": "2e0847051b89ea662940f0f2d631af7d5e7f952f",
+     "parent_files": 9594,
+     "parent_bytes": 402403112,
+-    "ref": "refs/heads/audit/hia-selected-ssa-reflection-a6095",
++    "ref": "refs/heads/audit/hia-selected-ssa-reflection-r2-a6095",
+     "event": "push",
+     "attempt": 1
+   },
+   "source": {
+     "repository": "TrillionniumFoundation/Hepta",
+-    "commit": "e19e93fc6bd67bf1daae8fed71bcf278faaae110",
+-    "tree": "b31da4fb02c6006156244f0cb55711ceb5f996aa",
+-    "parent": "2f338f92064e5b67f2d3b77f15ab4469ab4a67b1",
+-    "parent_tree": "9c9c34ea948af14fa1ab79b5ea017403cf28fae8",
++    "commit": "e3675e4e1ccec0ae3f62fc48c29591ec7affe21a",
++    "tree": "0b00482636876fd128f6d140b82819d03cf25c36",
++    "parent": "e19e93fc6bd67bf1daae8fed71bcf278faaae110",
++    "parent_tree": "b31da4fb02c6006156244f0cb55711ceb5f996aa",
+     "files": 3398,
+-    "bytes": 92372856,
++    "bytes": 92373018,
++    "base_commit": "2f338f92064e5b67f2d3b77f15ab4469ab4a67b1",
++    "base_tree": "9c9c34ea948af14fa1ab79b5ea017403cf28fae8",
+     "base_files": 3394,
+     "base_bytes": 92332666,
+     "base_map": {
+@@ -29,23 +31,23 @@
+       {
+         "path": "docs/audit/components/selected_ssa_reflection_v1/HiaSelectedSsaReflection.lean",
+         "mode": "100644",
+-        "bytes": 9922,
+-        "sha256": "901d7c292f61e51c9869506a15791f9665fc77f03a9eaebea2b108275a7ef17f",
+-        "git_blob": "a93b0fdbb64892aecb6ad6e381743188853eeb08"
++        "bytes": 10082,
++        "sha256": "715dc98923b712cd4c7f4c9967532aa4212859186dd2982c168b3bf47606b6b9",
++        "git_blob": "e4fd1a4db19c3c261107a0d60c558a1b48383c0a"
+       },
+       {
+         "path": "docs/audit/components/selected_ssa_reflection_v1/prepare.py",
+         "mode": "100644",
+-        "bytes": 20090,
+-        "sha256": "eedb743c59889ddb5ecbadc7b83edacc494b3ba3c918e45f526244f63b8aeb79",
+-        "git_blob": "4e293ebeb09fda59acb02387b47ca360e8bfd45f"
++        "bytes": 20091,
++        "sha256": "4c67751cafd8f07989122c6c2c20351a66f964f49e9645ddf6329bb09b5599ab",
++        "git_blob": "2d6d38e34f4305e09f31649968e34adb339459f4"
+       },
+       {
+         "path": "docs/audit/components/selected_ssa_reflection_v1/plan.json",
+         "mode": "100644",
+-        "bytes": 665,
+-        "sha256": "c3bd1af078a032ac4dfc3d053e9359d438b252668ac9565be432693e2013a74b",
+-        "git_blob": "259a902bff43d61f11a42ef76e0bd49370b7ccc6"
++        "bytes": 666,
++        "sha256": "088b3b59860d05a25478078ced8921c267f94be609640ae689d1a8e12b7b5aaf",
++        "git_blob": "0f5f6d7ce0d93a56c9a9a4223f7e72f3ca2708fd"
+       },
+       {
+         "path": "docs/audit/components/selected_ssa_reflection_v1/README.md",
+@@ -64,9 +66,9 @@
+     "component": "docs/audit/components/selected_ssa_reflection_v1"
+   },
+   "preparation_active_plan": {
+-    "bytes": 664,
+-    "sha256": "06fd27a32aea495d9c4a175423ea2670325109ebad54d756bf3d0d7d53f654b5",
+-    "git_blob": "8e6e668d72463e06fdbfe36f4fdf937f658f4a1e"
++    "bytes": 665,
++    "sha256": "2dd75337baad4881b1ca843bb854abfbcb1c3afc6a3c715c095359d46d389ab6",
++    "git_blob": "2702188fa77d52d3c92034a53c04b8a32938ac65"
+   },
+   "toolchain": {
+     "tool": "Lean",
+@@ -275,8 +277,8 @@
+   ],
+   "enabled": true,
+   "method": {
+-    "bytes": 58252,
+-    "sha256": "69a5700d7722f964e7c8a856c393f5732e57d7333c1b99af99c96e0dea1f2c6d",
+-    "git_blob": "4ae1e2f36b8a603793be2d8326b7b93165bf5359"
++    "bytes": 58383,
++    "sha256": "18c517d8fab7ab8e73980c4d7e4327e5654e669b678eaba472943de72612abbe",
++    "git_blob": "82d1743db529fb5ab317014f9d3283a6a793da4b"
+   }
+ }
+diff --git a/.github/workflows/hia-selected-ssa-reflection-a6095.yml b/.github/workflows/hia-selected-ssa-reflection-a6095.yml
+--- a/.github/workflows/hia-selected-ssa-reflection-a6095.yml
++++ b/.github/workflows/hia-selected-ssa-reflection-a6095.yml
+@@ -2,7 +2,7 @@
+ 
+ on:
+   push:
+-    branches: [audit/hia-selected-ssa-reflection-a6095]
++    branches: [audit/hia-selected-ssa-reflection-r2-a6095]
+     paths:
+       - .github/workflows/hia-selected-ssa-reflection-a6095.yml
+       - .github/scripts/hia_selected_ssa_reflection_a6095.py
+@@ -19,7 +19,7 @@
+       ${{ true &&
+           github.repository == 'TrillionniumFoundation/hepta-runtime' &&
+           github.event_name == 'push' &&
+-          github.ref == 'refs/heads/audit/hia-selected-ssa-reflection-a6095' &&
++          github.ref == 'refs/heads/audit/hia-selected-ssa-reflection-r2-a6095' &&
+           github.run_attempt == '1' }}
+     runs-on: ubuntu-24.04
+     timeout-minutes: 15
+@@ -35,7 +35,7 @@
+         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+         with:
+           repository: TrillionniumFoundation/Hepta
+-          ref: e19e93fc6bd67bf1daae8fed71bcf278faaae110
++          ref: e3675e4e1ccec0ae3f62fc48c29591ec7affe21a
+           path: hepta-source
+           fetch-depth: 2
+           persist-credentials: false
+@@ -50,8 +50,8 @@
+           umask 077
+           cd "$GITHUB_WORKSPACE/controller"
+           printf '%s\n' \
+-            '69a5700d7722f964e7c8a856c393f5732e57d7333c1b99af99c96e0dea1f2c6d  .github/scripts/hia_selected_ssa_reflection_a6095.py' \
+-            '47c5fbbbd68065323f09e8275723bbb3bec955f87e35901fec3edab0e855c556  docs/audit/components/selected_ssa_reflection_v1/check-plan.json' \
++            '18c517d8fab7ab8e73980c4d7e4327e5654e669b678eaba472943de72612abbe  .github/scripts/hia_selected_ssa_reflection_a6095.py' \
++            'c0365b4636856d33319cc2fb20291cbe549b14bd3caf89d3da59041df29bf0fa  docs/audit/components/selected_ssa_reflection_v1/check-plan.json' \
+             'a9f81917260c9b961f354fd2a61ee686f039b2c127dcf6bdf6b69d71ba7c64a3  docs/audit/components/selected_ssa_reflection_v1/hepta-base-map.json' \
+             | sha256sum --check --strict -
+           transport="$RUNNER_TEMP/hia-selected-ssa-reflection-transport-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+@@ -84,7 +84,7 @@
+               "$python_executable" -I -B "$method" \
+               --controller-root "$controller" --source-root "$source" \
+               --task-root "$HIA_SSA_TASK" --plan "$plan" \
+-              --approved-plan-sha256 '47c5fbbbd68065323f09e8275723bbb3bec955f87e35901fec3edab0e855c556' \
++              --approved-plan-sha256 'c0365b4636856d33319cc2fb20291cbe549b14bd3caf89d3da59041df29bf0fa' \
+               --expected-controller "$AUDIT_CONTROLLER_SHA" \
+               --event-name "$AUDIT_EVENT_NAME" --event-ref "$AUDIT_EVENT_REF" \
+               --run-id "$AUDIT_RUN_ID" --run-attempt "$AUDIT_RUN_ATTEMPT" \
