@@ -1,4 +1,4 @@
-"""Consume the exact successful 1242 construction through the original full chain.
+"""Consume the exact successful c75b construction through the original full chain.
 
 This external observer restores original artifact bytes with explicit new physical
 custody, then invokes the complete unmodified cold/post/release/install main once.
@@ -24,35 +24,28 @@ import urllib.parse
 import urllib.request
 import zipfile
 
-HEAD = '1242cc64b2d2d9eb09380e267b39c314dc0f2738'
-TREE = '71b410ab4689f08e301e8c539e6a615f460a34a3'
+HEAD = 'c75b466ed6ae1b80e7936fc54676198323be67ea'
+TREE = '392dbe9ee1b357c86ab53918a0ac0be53726de63'
 COUNT = 11227
-SOURCE_BYTES = 703586322
+SOURCE_BYTES = 703601749
 AUTHORITY_SHA256 = '0e59205db3c29c552a864f2bc171876eb2fe572facb01a803c74d2f594732924'
-RUNNER_BRANCH = 'audit/hia-1242-full-cold-post-actions-38b4-v1'
-RUNNER_FILES = ('.github/workflows/hia-1242-full-cold-post.yml', 'observe_native_cold_post.py')
-ORIGINAL_RUN = 49424757914
-ORIGINAL_JOB = 152134115218
-ORIGINAL_RUNNER = '7f287136f1394265cf0b5ab75ea2cb4c76295c66'
-ARTIFACT_ID = 16826027248
-ARTIFACT_PIN = dict(bytes=93165455, sha256='08fe3f4cf92593a44a45f5042335ebf93a217b285454cbc721f2c7740deacba0',
-                    git_blob='40841c3c62cf30bcab1040ec56932039b54ff7a9')
+RUNNER_BRANCH = 'audit/hia-c75b-full-cold-post-actions-38b4-v1'
+RUNNER_FILES = ('.github/workflows/hia-c75b-full-cold-post.yml', 'observe_native_cold_post.py')
+ORIGINAL_RUN = 49453547123
+ORIGINAL_JOB = 152232728686
+ORIGINAL_RUNNER = '317e0838aa9a98baf582198e530941bfbf234f06'
+ARTIFACT_ID = 16839986588
+ARTIFACT_PIN = {'bytes': 97223812, 'sha256': '79706907b0dee6ecfb7e42ceacabc932c0a701ff494280d71948a5e140df4b9e', 'git_blob': '19d2cd346263d3e9a3c8bfc1867464f65ab87bd2'}
 ARCHIVE_MEMBERS = 2036
-ARCHIVE_BYTES = 441866393
-CUSTODY_COMMIT = 'a92ab88b851bd7ed4aa326281aeb39cb6e82daf1'
-CUSTODY_PREFIX = 'docs/audit/evidence/native-1242-construct-export-actions-38b4/'
-MANIFEST_PIN = dict(bytes=714523, sha256='6d1857b3536bb0ea59bdbcf8ee533682aabfe5b57a1152758bafcea082269519',
-                    git_blob='b0e41342b9ba26f97cf0efde5f4580e6db07f5a0')
-ORIGINAL_PINS = {
-    'observation/RESULT.json': dict(bytes=1867283, sha256='7e08af3c351229a3f255477a899113975b10c24276fbdc9b124fb83e59ae12ac'),
-    'build/qualification.json': dict(bytes=18449, sha256='4efd19f337f9383e6726f856b3b0bac4312347f20877b4ee51ca40d89c76b0d5'),
-    'export/qualification.json': dict(bytes=2745, sha256='7fc18fbeab50defbe998a3837ba3b63cc7046e36f2592e794783af7d2193c045'),
-    'inputs/preparation/report.json': dict(bytes=39863, sha256='a329d54799cf520ad5e18e80d4a7a6af7d8ecdcadcc498da4049ae82a6c3bb68'),
-}
+ARCHIVE_BYTES = 446005516
+CUSTODY_COMMIT = '0b5e1fa7a36d5421bcc8da8af694634aef400476'
+CUSTODY_PREFIX = 'docs/audit/evidence/native-c75b-construct-export-actions-38b4/'
+MANIFEST_PIN = {'bytes': 714520, 'sha256': '5ff57a64ce84e625c9ad963f2bccde2e832d967b4cdad538a8242798edf23aa2', 'git_blob': '2232c7a997fa3cd24042016f6344b641fe4093e7'}
+ORIGINAL_PINS = {'observation/RESULT.json': {'bytes': 1867160, 'sha256': '74522d88ecac7bcce78443c590917458695f24953d488ad7b4dbf1a7684870c6'}, 'build/qualification.json': {'bytes': 18451, 'sha256': 'b2b8f53be00df84c05e34270c9a8079ced8a2a630c9e6d5806566196be510730'}, 'export/qualification.json': {'bytes': 2745, 'sha256': '8fa3ead138c4b0eac7259cc5bf49e911d7f7cbc61d09fc9b8ab13995edf14473'}, 'inputs/preparation/report.json': {'bytes': 40129, 'sha256': 'c7318627dd021ba72f77409318d92357df7fc0eb39d77b8a3571843f114cbe40'}}
 CHAIN_PIN = dict(bytes=40341, sha256='fb49df0f0c99de6b39368c4465fd937c7997cd16e18e93dec27d40459e7f11cb',
                  git_blob='2a173b1f21d6c168be659f4da62b59d543ada94e')
 CHAIN_MAIN_PIN = dict(bytes=22518, sha256='40c41a342592b8ddfb2092de8635a8b5faf43b500689645e38f6084057afe146')
-ORIGINAL_SUPPLIER = Path('/home/runner/work/_temp/hia-1242-construct-export-49424757914-1/evidence')
+ORIGINAL_SUPPLIER = Path('/home/runner/work/_temp/hia-c75b-construct-export-49453547123-1/evidence')
 ORIGINAL_PRODUCT = Path('/home/runner/work/Hepta/Hepta/product')
 EXPECTED_PHASES = 60
 EXPECTED_NODES = 479890
@@ -563,7 +556,7 @@ def admit_original_inputs(authority):
         assert actual['sha256'] == digest and actual['mode'] == 0o400
         assert raw[:4] != b'\x7fELF' and path.suffix.lower() not in ('.py', '.pyc', '.rs', '.flat', '.so', '.o', '.elf', '.whl')
         exported_bytes += actual['bytes']
-    assert exported_bytes == exported['source_bytes'] == 350538158
+    assert exported_bytes == exported['source_bytes'] == 350538157
     post_plan = read_json(retain(SOURCE / 'examples/hia_bootstrap/cold_source_bootstrap_plans/build-plan.json'))
     assert post_plan['release_format'] == 'collection' and len(post_plan['stages']) == 1
     assert len([r for r in post_plan['publications'] if r['flags'] == 1]) == 9
