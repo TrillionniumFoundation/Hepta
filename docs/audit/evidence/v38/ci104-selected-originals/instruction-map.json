@@ -1,0 +1,132 @@
+{
+  "function": "add_with_cancelled_bias",
+  "input_registers": [
+    0,
+    1
+  ],
+  "instructions": [
+    {
+      "hia_operation": {
+        "args": [
+          "left",
+          "right"
+        ],
+        "attrs": {},
+        "op": "int.add.wrap",
+        "out": [
+          {
+            "name": "sum",
+            "type": "u32"
+          }
+        ]
+      },
+      "lean_operation": ".add 0 1",
+      "operand_registers": [
+        0,
+        1
+      ],
+      "operation_index": 0,
+      "result_register": 2
+    },
+    {
+      "hia_operation": {
+        "args": [],
+        "attrs": {
+          "value": 17
+        },
+        "op": "const",
+        "out": [
+          {
+            "name": "bias",
+            "type": "u32"
+          }
+        ]
+      },
+      "lean_operation": ".literal (BitVec.ofNat 32 17)",
+      "operand_registers": [],
+      "operation_index": 1,
+      "result_register": 3
+    },
+    {
+      "hia_operation": {
+        "args": [
+          "sum",
+          "bias"
+        ],
+        "attrs": {},
+        "op": "int.add.wrap",
+        "out": [
+          {
+            "name": "biased",
+            "type": "u32"
+          }
+        ]
+      },
+      "lean_operation": ".add 2 3",
+      "operand_registers": [
+        2,
+        3
+      ],
+      "operation_index": 2,
+      "result_register": 4
+    },
+    {
+      "hia_operation": {
+        "args": [
+          "biased",
+          "bias"
+        ],
+        "attrs": {},
+        "op": "int.sub.wrap",
+        "out": [
+          {
+            "name": "restored",
+            "type": "u32"
+          }
+        ]
+      },
+      "lean_operation": ".sub 4 3",
+      "operand_registers": [
+        4,
+        3
+      ],
+      "operation_index": 3,
+      "result_register": 5
+    }
+  ],
+  "result_register": 5,
+  "ssa_certificate": {
+    "certificate_theorems": [
+      "actual_certificate_checked",
+      "actual_export_matches_certificate",
+      "actual_export_matches_ssa",
+      "actual_ssa_meets_fixed_specification"
+    ],
+    "combined_lean_sha256": "f57ca60e8e99aeeb64b6510efcf59132b0618b47dc4f83b0fffd60a2a74c3aa2",
+    "data_sha256": "dc9a0d5a54cade54cd800fb6f7a50f1db5adb1af516b80719683cd35c7c4d240",
+    "generic_theorem": "HiaSsaCertificateSoundness.checked_certificate_soundness",
+    "llvm_or_native_refinement_proved": false,
+    "original_export_sha256": "d30267e190df402b6b93aa280aaa0d6f0307504d2eee253f27b6bee4d63fa377",
+    "preparation_only": true,
+    "proof_sources": {
+      "docs/audit/components/selected_ssa_certificate_soundness_v1/HiaSsaCertificateSoundness.lean": {
+        "bytes": 18366,
+        "sha256": "12a28d9e33997b38c0b5c61693645ca792c14791cb767e7b5a5eea008c32f988"
+      },
+      "docs/audit/components/selected_ssa_reflection_v1/HiaSelectedSsaReflection.lean": {
+        "bytes": 10082,
+        "sha256": "715dc98923b712cd4c7f4c9967532aa4212859186dd2982c168b3bf47606b6b9"
+      },
+      "formal/HiaRegisterSafety.lean": {
+        "bytes": 4951,
+        "sha256": "40f10041a8031f5f459d30229d42528b2f990d88c0035b5c6d31d76608f7b10a"
+      },
+      "formal/HiaSelectedCore.lean": {
+        "bytes": 1968,
+        "sha256": "6e3ead9a3b3dc54a9a0aaa1748b4efc3274bbe8a24387fdc5702cb2ef7059b4d"
+      }
+    },
+    "python_exporter_refinement_proved": false,
+    "schema": "hepta.hia.selected-ssa-certificate.v1"
+  }
+}

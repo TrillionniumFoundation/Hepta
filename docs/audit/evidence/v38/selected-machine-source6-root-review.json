@@ -1,0 +1,180 @@
+{
+  "schema": "hia.audit.selected-machine-source6-root-review.v1",
+  "status": "SOURCE_ONLY_PASS_WITH_RETAINED_R1_SUPERVISOR_FAILURE",
+  "product_base": "1f8f4cc5d6eff42dd951c3b09eee404b0c23f13b",
+  "input_index": {
+    "bytes": 5856,
+    "sha256": "2a762507ef00631673592176f40a0eeda5ee201df9bf604b008a74164d5a2180",
+    "git_blob": "42055ee8654a3593e9227a15dd2eb4def8463ebc"
+  },
+  "r1_capsule": {
+    "bytes": 620330,
+    "sha256": "2d6142e9c4563b344b8961caf9c5be7509d4de9dd8ce3f3f8866f38536cb4433",
+    "git_blob": "4d7fc5be80f5a8f778b34e7968e17f9d2a40c5d7"
+  },
+  "r2_capsule": {
+    "bytes": 413224,
+    "sha256": "e859dd931e222ac02a6dbe1c4633d27ec884a90513d99503221b4745cc395d9c",
+    "git_blob": "43e2843003575f7d49fd3545147c5f24ab257a75"
+  },
+  "candidate_bundle": {
+    "bytes": 165404,
+    "sha256": "3bc9ab9f1c3d8ab7016c8dfd66804bad6b8e87179e743bbbded513fc849670b8",
+    "git_blob": "cd611f5bfa430cc66b9bc673bf448ce5f4708207"
+  },
+  "root_checks": {
+    "public_records": 60,
+    "original_byte_records": 35,
+    "explicit_projection_records": 25,
+    "input_joins": 494,
+    "loaded_module_joins": 62,
+    "source_files_per_attempt": 247,
+    "loaded_modules_per_attempt": 31,
+    "supervisor_strict_forward_reverse": true,
+    "product_and_parent_unchanged_between_attempts": true,
+    "source_tools_controls_before_after_equal": true,
+    "source6_ids": [
+      "tests.test_hia_selected_machine_validation.SelectedMachineBridgeSourceTests.test_actual_export_projects_closed_register_data",
+      "tests.test_hia_selected_machine_validation.SelectedMachineBridgeSourceTests.test_different_source_and_mapping_are_rejected",
+      "tests.test_hia_selected_machine_validation.SelectedMachineBridgeSourceTests.test_register_reference_normalizes_high_bits_and_rejects_forward_reads",
+      "tests.test_hia_selected_machine_validation.SelectedMachineBridgeSourceTests.test_one_deadline_and_original_five_obligations_are_retained",
+      "tests.test_hia_selected_machine_validation.SelectedMachineBridgeSourceTests.test_unknown_incomplete_wrong_subject_or_missing_query_cannot_pass",
+      "tests.test_hia_selected_machine_validation.SelectedMachineBridgeSourceTests.test_late_success_and_changed_sources_are_rejected"
+    ],
+    "command": {
+      "argv": [
+        "<runtime-python-root>/bin/python3.12",
+        "-I",
+        "-B",
+        "<private-task-root>/candidate/source6-r2/source6_child.py",
+        "<private-task-root>/candidate/source6-r2/request-private.json"
+      ],
+      "capture_cap_exceeded": false,
+      "cleanup": {
+        "ECHILD_claimed": false,
+        "escaped_descendants_excluded": false,
+        "exit_code": 0,
+        "leader_reaped": true,
+        "scope": "original process group and leader only",
+        "seconds": 0.05025180400116369,
+        "signals": [
+          {
+            "leader_not_reaped": true,
+            "pgid": "<private>",
+            "sid": "<private>",
+            "signal": 15
+          },
+          {
+            "leader_not_reaped": true,
+            "pgid": "<private>",
+            "sid": "<private>",
+            "signal": 9
+          }
+        ],
+        "status": "GROUP_SIGNALED_AND_LEADER_REAPED"
+      },
+      "cleanup_failure": null,
+      "cleanup_seconds": 3,
+      "exit_code": 0,
+      "label": "source6",
+      "leader_observed_without_reaping": true,
+      "original_failure": null,
+      "per_command_seconds": 30,
+      "seconds": 1.0586205760009761,
+      "status": "EXIT_ZERO",
+      "stderr": {
+        "available": true,
+        "complete": true,
+        "observed_prefix": null,
+        "observed_size": 1300,
+        "over_acceptance_cap": false,
+        "pin": {
+          "bytes": 1300,
+          "git_blob": "cab0897981d6768900060ff810bfeeb6d38e3ef3",
+          "sha256": "ab15210525827078f6a5a43e0240defbcc5780dc4db2b7242271528efc49ff0d"
+        },
+        "stable": true
+      },
+      "stdout": {
+        "available": true,
+        "complete": true,
+        "observed_prefix": null,
+        "observed_size": 204,
+        "over_acceptance_cap": false,
+        "pin": {
+          "bytes": 204,
+          "git_blob": "7575ff5d7dce436ac15fdc332aa7d876b7c5d9fc",
+          "sha256": "0ba49d2a235cd70b71b2a0c8f9dd6f5be66b10b2d2210db2801ee4e43088e4d5"
+        },
+        "stable": true
+      },
+      "timed_out": false
+    },
+    "child_pin": {
+      "bytes": 3788,
+      "git_blob": "714c4c9308e33435f0e72bb09b72b8687bdb34bc",
+      "sha256": "5af91ab554877eaeb314f2a5e78b88bcc8c5dd14c472454a5845b78b22299aea"
+    },
+    "unittest_stderr_pin": {
+      "bytes": 1300,
+      "git_blob": "cab0897981d6768900060ff810bfeeb6d38e3ef3",
+      "sha256": "ab15210525827078f6a5a43e0240defbcc5780dc4db2b7242271528efc49ff0d"
+    },
+    "raw_streams_join": true,
+    "inner_marker_join": true,
+    "private_archive_original_bodies_read_by_root": false
+  },
+  "attempts": {
+    "r1": {
+      "methods_entered": 6,
+      "ok_lines": 5,
+      "errors": 1,
+      "status": "HOLD",
+      "failure": "The source-only profile hook incorrectly rejected SafeCoreRejected.__init__; the second method did not complete its later subcases. A profile callback exception can disable later profiling, so the other OK lines are not a complete guarded qualification."
+    },
+    "r2": {
+      "methods_entered": 6,
+      "ok_lines": 6,
+      "errors": 0,
+      "failures": 0,
+      "skips": 0,
+      "status": "SOURCE6_PASS",
+      "unittest_seconds": 0.194,
+      "outer_seconds": 1.5361306369995873,
+      "original_outer_returncode": 0,
+      "audit_counts": {
+        "child_process": 0,
+        "ctypes_symbol_or_call": 0,
+        "forbidden_product_call": 0,
+        "mmap": 0,
+        "named_library": 0,
+        "network": 0,
+        "solver_import": 0,
+        "source_write": 0,
+        "stdlib_ctypes_dlopen_none": 1
+      }
+    }
+  },
+  "change_between_attempts": {
+    "supervision_only": true,
+    "paths": 1,
+    "hunks": 1,
+    "constructor_qualnames": [
+      "_Theory.__init__",
+      "Executor.__init__"
+    ],
+    "product_three_after_bodies_unchanged": true,
+    "six_test_methods_unchanged": true,
+    "parent_method_unchanged": true,
+    "reviewed_supervisor_unchanged": true,
+    "budgets_unchanged": true
+  },
+  "limits": [
+    "The root fully checked 60 public record bodies: 35 original-byte records and 25 explicitly labeled projections. Their original-byte and public-body identities are distinct where projected.",
+    "The root did not reopen the private ZIP original bodies after their local copies were lost; successful prior retention and private archive pins are recorded separately. No redacted body is called an original-byte record.",
+    "Actual Source preparation/export paths executed, including strict mapping and closed register data. Orchestration validation reports in these controls were mocked.",
+    "No actual SMT, Lean process, native candidate or ELF parser ran. No machine-semantic, execution-authority or whole-language proof follows.",
+    "Cleanup confirms the original process group and leader only; neither ECHILD nor exclusion of every escaped descendant is claimed."
+  ],
+  "next": "Use the existing Formal machine-proof step for actual selected Core/object/final-ELF validation, preserve all six SMT bodies and original solver results, and join to the same actual Lean input identity."
+}

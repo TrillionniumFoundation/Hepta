@@ -1,0 +1,220 @@
+{
+  "schema": "hia.audit.runtime-common-source-official-check-coverage.v1",
+  "repository": "TrillionniumFoundation/hepta-runtime",
+  "status": "SUFFICIENT_EXISTING_CHECKS_FOR_EXPECTED_ZERO_DERIVED_DRIFT_NO_NEW_SOURCE44_CARRIER",
+  "decision": {
+    "base_commit": "1073f32b68eb36eb934cd1b437fb0072c898f574",
+    "base_tree": "94d2ce84d88fb1abdc03aab16abc516a18f8b6fa",
+    "unpublished_r2_author_tree": "27ae8bdba3182dcf3bbab50851fe0292f6dba05a",
+    "r2_index": "c3abb4e0d8efa14c3bd6b4ba02bc9ea40efd2dde",
+    "r2_complete_bundle": "f5465f74686c29eea304bd73e31ade326301c11e",
+    "r2_map": "c3f7968483ad2a9110cec52b608c17219a924db6",
+    "paired_hepta_commit": "1f8f4cc5d6eff42dd951c3b09eee404b0c23f13b",
+    "paired_hepta_tree": "ca3c2d55245b6c03c7db95f53e18710d1a3c9fc3",
+    "recommendation": "Publish the three reviewed R2 paths with the existing common job explicitly activated, on one actual commit matching both existing push workflows. Preserve all original steps and budgets. Do not modify either derived metadata file and do not create or execute a new Source44 carrier.",
+    "future_result": "PENDING_ACTUAL_NEW_COMMIT_AND_BOTH_EXISTING_WORKFLOW_RESULTS",
+    "old_ci102_is_not_transferred": true
+  },
+  "exact_additional_read_only_inputs": [
+    {
+      "key": "ci",
+      "pin": {
+        "bytes": 24380,
+        "sha256": "d0498750678f3a91a370d18e2c0e0350772c55ea9868f7a9ee3c3d6a44adda6f",
+        "git_blob": "362d59d08f453d487b443438eb4e57e05307228f"
+      }
+    },
+    {
+      "key": "catalog_tests",
+      "pin": {
+        "bytes": 10864,
+        "sha256": "ecc7e5d3e8b28be2efc0412191834377dcabef029cd7cc509a2d56c7d1ed4279",
+        "git_blob": "d1d4700020e6ca8812ccec877884c7680d0482b5"
+      }
+    }
+  ],
+  "previous_read_only_and_execution_evidence": {
+    "original_ci102": {
+      "repository": "TrillionniumFoundation/Hepta",
+      "git_blob": "29a9fe18b972fb1e50b1cb932b7a84c831cee519",
+      "bytes": 1365739,
+      "sha256": "646c963f0fa3a531a7637a475c54c6accd0d704552564c55eba682f9ca25bbe2",
+      "run_id": 49453547689,
+      "job_id": 152232730653,
+      "head": "1073f32b68eb36eb934cd1b437fb0072c898f574"
+    },
+    "zero_input_delta_static_review": "9ba6d95ddb2630d66f01243740aded0f0287fd44",
+    "completed_source5_r1_r2_handoff": "82b5d204802f33f05e2d0559d74c631f6f4528ab",
+    "existing_common_workflow_before": "db412c9f220210ea283a0ad93056eba21d10af6b",
+    "common_workflow_r2_same_as_r1": "f2cf8ca591228978c5de10a2fd8f01d6bb61757d",
+    "complete_new_common_workflow_static_peer": "293e500804a0dc340c703b93dc43c0713e1182d3"
+  },
+  "exact_existing_steps": [
+    {
+      "workflow": ".github/workflows/ci.yml",
+      "jobs": [
+        "runtime-head-ci",
+        "runtime-merge-ci"
+      ],
+      "name": "Local qualification guard regressions",
+      "ci102_metadata_step": 5,
+      "relevant_command": "/usr/bin/python3 -B tests/hia_mcp_catalog_tests.py -v",
+      "other_four_guard_commands_retained": true,
+      "controls": 15,
+      "family_comparison": {
+        "method": "HiaCatalogTests.test_complete_registered_catalog_and_frozen_contract_still_match",
+        "read_committed_path": "deploy/contracts/hepta-hia-agent-native-v1.json",
+        "operations": [
+          "registered_tools() reads the complete selected default catalog",
+          "verify_native validates the complete registration and permits unrelated non-HIA families only",
+          "canonical(freeze()) is compared with canonical(json.loads(committed family bytes))",
+          "ToolContract(frozen).verify_integrity() independently validates the committed family contract"
+        ],
+        "comparison_is": "complete canonical typed JSON equality and integrity, not a write/re-serialization",
+        "exact_raw_catalog_pins_tested": {
+          "default": "597fcaee0ba4b2581a6c756fdb13f629cdc1e8b88a91ec759d8c6e9923e34b83",
+          "c703_native_v1": "5fa3f5dd168df0eb4c3017df5326d916da0983ccc70c9ad2f4d862bb9913ca68"
+        },
+        "profile_and_boolean_type_controls_preserved": true
+      },
+      "original_ci102_observation": {
+        "unique_ids": 15,
+        "skips": 0,
+        "summary_seconds": 0.382,
+        "status": "OK"
+      }
+    },
+    {
+      "workflow": ".github/workflows/ci.yml",
+      "jobs": [
+        "runtime-head-ci",
+        "runtime-merge-ci"
+      ],
+      "name": "Frozen REA local mapping checks",
+      "ci102_metadata_step": 15,
+      "shell_fail_closed": "set -euo pipefail",
+      "commands": [
+        "/usr/bin/python3 -B tests/rea_compatibility_ledger_tests.py -v",
+        "/usr/bin/python3 -B scripts/rea_compatibility_ledger.py check-mapping"
+      ],
+      "controls": 29,
+      "official_operation": "check_mapping rebuilds the current mapping through official assemble_ledger with the frozen snapshots, checks current mapped source inventory, then compares the complete stored ledger value. No generate/write/restore or upstream reauthentication is invoked.",
+      "original_ci102_observation": {
+        "unique_ids": 29,
+        "skips": 0,
+        "summary_seconds": 0.111,
+        "status": "OK",
+        "mapping_check": "PASS",
+        "raw_reference_authenticity": "NOT_REVERIFIED",
+        "parity_gate": "OPEN",
+        "published_tools": 229,
+        "qualified_tools": 0,
+        "open_tools": 229,
+        "native_interfaces": 37,
+        "families": 18,
+        "implementation_counts": {
+          "absent": 187,
+          "partial_operation": 23,
+          "related_facility": 19
+        }
+      }
+    },
+    {
+      "workflow": ".github/workflows/ci.yml",
+      "name": "REA qualification evidence regressions",
+      "ci102_metadata_step": 16,
+      "command": "/usr/bin/python3 -B -m unittest discover -s tests -p 'rea_*tests.py' -v",
+      "scope": "Repeats the same 29 ledger controls among the broader suite. These repetitions do not increase the original 44 independent IDs."
+    },
+    {
+      "workflow": ".github/workflows/hia-common-native-integration.yml",
+      "job": "common-native",
+      "name": "Reject foreign cold sources and cached or hidden import substitutions",
+      "id": "source_controls",
+      "shell_fail_closed": "set -euo pipefail",
+      "command": "python -I -B tests/test_hia_native_helper_mcp_integration.py -v 2>&1 | tee \"$RUNNER_TEMP/hia-common-stage/source-admission-tests.log\"",
+      "scope": "Runs the complete actual checked-out harness test module, so it includes all four new CompilerOwnedSourceMcpControls and the retained CombinedProfileFailureRetentionTests method. It does not replace the 15+29 Rust-workflow controls.",
+      "ordering": "Before building and executing the same candidate's common native/MCP stages.",
+      "old_restore_step": "Restore original reviewed catalog checker source only executes git fetch --no-tags --depth=1 origin 02c390876d4681ddfb90bb9dd6269bbf4e6f6419; it does not checkout or rewrite any source body.",
+      "future_scope": "All old default/Typed/Resource steps and the reviewed new four-v2-owner preparation plus compiler-source compile-only scene remain in the existing workflow. No future PASS is inferred."
+    }
+  ],
+  "no_new_projection_required": {
+    "exact_changed_paths": [
+      "tests/hia_native_helper_mcp_integration.py",
+      "tests/test_hia_native_helper_mcp_integration.py",
+      ".github/workflows/hia-common-native-integration.yml"
+    ],
+    "mapped_source_rows": 373,
+    "mapped_rows_changed": 0,
+    "mapped_rows_unchanged": 373,
+    "changed_path_intersection_with_mapped_inventory": [],
+    "all_12_frozen_source44_required_files_unchanged": true,
+    "official_family_generator": "7ca2fd722682b13f8f5c9fb7189ec23008cfc8a9",
+    "official_ledger_generator": "de03a8cde67595b6f99c505c01540b61da6cf052",
+    "committed_family": "b8a00ea2f6d58fb6f507f70c150fc857e6c80303",
+    "committed_ledger": "f3d00479be9a6a0ed2188794fd7633c8c5ec7f8b",
+    "default_catalog": "4b1902705afcbc4ccb2cc0891d1c1ebe4cc046ff",
+    "inference": "All declared projection inputs and current derived bytes remain identical to actual1073. The direct official current-source check and full family equality test therefore provide the appropriate new-SHA regression checks without inventing a stale output or hand-editing hashes.",
+    "dormant_new_source44_plan": "3070877160d64150c51bf09fb9c8dd1508aeec42",
+    "dormant_plan_enabled": false,
+    "new_projection_or_source44_execution": 0
+  },
+  "exact_controls": {
+    "catalog15": [
+      "hia_mcp_catalog_tests.BuildContractProfileTests.test_build_contract_selection_is_closed_and_does_not_read_an_arbitrary_path",
+      "hia_mcp_catalog_tests.BuildContractProfileTests.test_c703_is_an_explicit_exact_catalog_not_a_union_or_default_replacement",
+      "hia_mcp_catalog_tests.BuildContractProfileTests.test_default_profile_preserves_the_reviewed_leaf_and_arm_result_contracts",
+      "hia_mcp_catalog_tests.BuildContractProfileTests.test_other_build_contract_cannot_pass_actual_registration_comparison",
+      "hia_mcp_catalog_tests.ContractIndexTests.test_contract_count_requires_integer_type",
+      "hia_mcp_catalog_tests.ContractIndexTests.test_independent_equal_typed_index_remains_valid",
+      "hia_mcp_catalog_tests.ContractIndexTests.test_independent_index_boolean_number_aliases_are_rejected",
+      "hia_mcp_catalog_tests.HiaCatalogTests.test_all_operation_hints_require_the_original_boolean_type",
+      "hia_mcp_catalog_tests.HiaCatalogTests.test_complete_catalog_without_cursor_preserves_supported_capture_shapes",
+      "hia_mcp_catalog_tests.HiaCatalogTests.test_complete_registered_catalog_and_frozen_contract_still_match",
+      "hia_mcp_catalog_tests.HiaCatalogTests.test_malformed_definitions_and_annotations_fail_as_contract_errors",
+      "hia_mcp_catalog_tests.HiaCatalogTests.test_missing_duplicate_or_additional_hia_routes_are_rejected",
+      "hia_mcp_catalog_tests.HiaCatalogTests.test_nested_schema_number_cannot_be_replaced_with_boolean",
+      "hia_mcp_catalog_tests.HiaCatalogTests.test_nonterminal_catalog_page_is_not_a_complete_registration",
+      "hia_mcp_catalog_tests.HiaCatalogTests.test_schema_boolean_cannot_be_replaced_with_equal_python_integer"
+    ],
+    "ledger29": "The exact original Source44 LedgerIntegrityTests list; previously compared with actual CI102 ordered rows4990-5018.",
+    "aggregate_unique": 44,
+    "required_new_run_acceptance": "Review all 44 expected IDs and zero skips in the new actual log, plus successful official check-mapping. A green job label alone does not substitute for that evidence."
+  },
+  "minimal_publication_route": {
+    "rust_push_patterns": [
+      "main",
+      "hepta-runtime-base",
+      "feature/**",
+      "feat/**",
+      "codex/**",
+      "fix/**",
+      "perf/**",
+      "experiment/**"
+    ],
+    "common_push_patterns": [
+      "codex/hia-native-helper-runtime-*",
+      "codex/hia-three-loop-*"
+    ],
+    "common_and_rust_match_example": "codex/hia-three-loop-compiler-source-a6095",
+    "example_is_name_match_only_not_a_ref_or_other_workflow_audit": true,
+    "checkout_identity": "Both existing workflows use github.event.pull_request.head.sha || github.sha and verify actual checked-out HEAD.",
+    "exact_head_rust_job_minutes": 150,
+    "common_job_minutes": 45,
+    "nextest_retries": 0,
+    "nextest_test_threads": 1,
+    "both_feature_modes_and_fmt_clippy_release_preserved": true,
+    "ordinary_push_merge_job": "runtime-merge-ci is restricted to pull_request; the push runs exact-head validation.",
+    "no_other_workflow_or_budget_patch_needed": true,
+    "concurrency": "Keep the new ref stable while collecting its result. Existing Rust concurrency cancels in-progress work on the same workflow/ref.",
+    "no_ref_created_or_updated_by_this_review": true
+  },
+  "limits": [
+    "Existing normal CI does not perform the Source44 export supervisor's two write rounds, full-map preservation or separate whole-wall protocol. None is represented as executed.",
+    "The family comparison and official ledger check compare complete parsed/canonical values; they are not claims that a serialization writer ran. Exact candidate file pins separately establish that both committed derived byte strings are unchanged.",
+    "The original1073 tests and the local Source5 results establish their exact past scopes only. Actual new Runtime SHA, Hepta1f8 common pairing, all old profiles and the new compiler-source scene still require their own observed outcomes.",
+    "No Native, MCP, SSH, workflow, upstream reference authentication, original Actions endpoint or new Source test was run in this review.",
+    "The local read-only search was rejected by the disconnected exec transport before a process was created. Root explicitly authorized the two exact Git blob reads used for the final source audit."
+  ]
+}

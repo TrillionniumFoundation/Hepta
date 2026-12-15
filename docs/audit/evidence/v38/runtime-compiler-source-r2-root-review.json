@@ -1,0 +1,214 @@
+{
+  "schema": "hia.audit.runtime-compiler-mcp-r2-root-activation-review.v1",
+  "status": "READY_FOR_ACTUAL_PAIRED_COMMON_AND_OWN_RUST_RUN_NOT_YET_EXECUTED",
+  "base_commit": "1073f32b68eb36eb934cd1b437fb0072c898f574",
+  "base_tree": "94d2ce84d88fb1abdc03aab16abc516a18f8b6fa",
+  "paired_hepta_commit": "1f8f4cc5d6eff42dd951c3b09eee404b0c23f13b",
+  "author_index": {
+    "bytes": 3749,
+    "sha256": "97295e04259958f1026e1618e17fa1c122fd59cd1ce3a24f25bbfda00245e277",
+    "git_blob": "c3abb4e0d8efa14c3bd6b4ba02bc9ea40efd2dde"
+  },
+  "author_bundle": {
+    "bytes": 1839353,
+    "sha256": "3b3e2c494afe0a5767f3f76a476de4d4b80b29c3de6a346d599ef59f64559a6a",
+    "git_blob": "f5465f74686c29eea304bd73e31ade326301c11e"
+  },
+  "root_strict_replay": {
+    "candidate_tree": "27ae8bdba3182dcf3bbab50851fe0292f6dba05a",
+    "files": 9758,
+    "bytes": 408549128,
+    "paths": 3,
+    "hunks": 16,
+    "fixture_delta": {
+      "bytes": 738,
+      "sha256": "6d9bffb1403cf2ab521d9e43042abb7401f0211288ca153f1e2e86c450ee31ad",
+      "git_blob": "d5b2c3221955c365da696e59d9720ac8315b7833"
+    },
+    "production_harness_and_workflow_unchanged": true
+  },
+  "previous_static_review": {
+    "bytes": 9356,
+    "sha256": "ca788dc3191757a8056364bc75794a89383bf48879b8cf83f173e7c65f8c23d4",
+    "git_blob": "cbc996fc4ef57ee1e340dc3a24452f12f3ce3e80"
+  },
+  "source5_public_review": {
+    "capsules": [
+      {
+        "revision": "r1",
+        "pin": {
+          "bytes": 941315,
+          "sha256": "f7cf026ce7a47ed15158951456fb3c82a9d372c8ce32d65eead859329cf6bc28",
+          "git_blob": "55c92b048909929254ce0a7ecc6b75a4edfd3771"
+        },
+        "records": 22,
+        "bodies": 19,
+        "original_aliases": 13,
+        "projection_aliases": 9
+      },
+      {
+        "revision": "r2",
+        "pin": {
+          "bytes": 941304,
+          "sha256": "34c11aeaef35f847574710da8414733878d0d259041285bab79a6e6bae935d82",
+          "git_blob": "35c315d44854ec942bc2708e71f54327d2c4e18f"
+        },
+        "records": 23,
+        "bodies": 19,
+        "original_aliases": 14,
+        "projection_aliases": 9
+      }
+    ],
+    "all_public_bodies_and_records_rehashed": true,
+    "all_before_after_equal": true,
+    "stream_original_pin_binding": true,
+    "executed_r2_source_bytes_equal_author": true,
+    "method_delta": "Only DISABLED_PLAN_GIT literal changes; all other method bytes identical.",
+    "supervisor_unchanged": true,
+    "active_plans_only_enabled_boolean": true,
+    "r1": {
+      "status": "HOLD",
+      "entered": 5,
+      "passed_methods": 4,
+      "failed_subtest_methods": 1,
+      "exit_code": 1,
+      "timed_out": false,
+      "summary_seconds": 0.168,
+      "phase_seconds": 0.5768507840002712,
+      "method_seconds": 0.7053127910003241,
+      "reason": "Wrong typed_workspace_profile negative fixture key; production selector uses typed_scalar_workspace_profile."
+    },
+    "r2": {
+      "status": "PASS",
+      "ids": [
+        "__main__.CompilerOwnedSourceMcpControls.test_selection_requires_complete_fixed_source_and_excludes_installed_profiles",
+        "__main__.CompilerOwnedSourceMcpControls.test_manifest_capture_selects_v2_schemas_and_rejects_v1_or_changed_bytes",
+        "__main__.CompilerOwnedSourceMcpControls.test_replay_reuses_three_original_requests_and_rejects_changed_results",
+        "__main__.CompilerOwnedSourceMcpControls.test_worker_report_requires_closed_helper_free_original_binding",
+        "__main__.CombinedProfileFailureRetentionTests.test_unknown_outputs_keep_resource_arm_and_original_clients"
+      ],
+      "passed": 5,
+      "errors": 0,
+      "failures": 0,
+      "skips": 0,
+      "exit_code": 0,
+      "timed_out": false,
+      "summary_seconds": 0.195,
+      "phase_seconds": 0.7837871780029673,
+      "method_seconds": 0.9767881939988001,
+      "cleanup": {
+        "ECHILD_claimed": false,
+        "escaped_descendants_excluded": false,
+        "exit_code": 0,
+        "leader_reaped": true,
+        "scope": "original process group and leader only",
+        "seconds": 0.05036373199982336,
+        "signals": [
+          {
+            "leader_not_reaped": true,
+            "pgid": 6,
+            "sid": 6,
+            "signal": 15
+          },
+          {
+            "leader_not_reaped": true,
+            "pgid": 6,
+            "sid": 6,
+            "signal": 9
+          }
+        ],
+        "status": "GROUP_SIGNALED_AND_LEADER_REAPED"
+      }
+    },
+    "root_full_private_zip_reread": false,
+    "independent_peer_full_private_zip_review": {
+      "bytes": 51141,
+      "sha256": "8d94bd6515e29e7f6b8463ee9775fbd49cd1af1e0a45003d7ce198940d872cd1",
+      "git_blob": "3410945781b130192664601c18c5e5c939560be3"
+    },
+    "projection_caveat": "R1 stderr and some other public bodies are explicit projections, not original bytes; command pins join their declared original pins. Root rehashed all public bodies. The peer read all 45 retained private original records. Generic standard interpreter path remains in projected argv despite the broad boundary wording.",
+    "new_Native_or_MCP_qualification": false
+  },
+  "official_derived_checks": {
+    "decision": "Use existing complete family comparison plus official REA check-mapping in this new commit own Rust CI; all 373 mapped inputs and both derived files are unchanged.",
+    "coverage": {
+      "bytes": 12740,
+      "sha256": "aa0be681d483a0f16a471f57dd1d739b2f3ec0de4f6d97119821215490e639c7",
+      "git_blob": "3dd2a756b3799fc849ac11dea8b023ee1291db6c"
+    },
+    "new_Source44_carrier": 0,
+    "prior_review_projection_requirement": "Superseded by complete unchanged-input coverage; no derived-file hash edits."
+  },
+  "hepta_gate_preconditions": {
+    "formal": {
+      "status": "PASS",
+      "original": {
+        "bytes": 76629,
+        "sha256": "4bf17d18365dd92f01d78441feb702a5aa8c5910695abf2770986d4852ff550f",
+        "git_blob": "e08aeac0fc2a779c72faa301398c3ac1a8825734"
+      },
+      "review": {
+        "bytes": 39804,
+        "sha256": "831b85173201956152b2f5ab2e21ca9cc9dd8ead3e8eee3e26ed24db0164a2be",
+        "git_blob": "376866c153c789a2d38c6c92ab55bf02834807b5"
+      }
+    },
+    "source": {
+      "status": "PASS",
+      "original": {
+        "bytes": 297077,
+        "sha256": "90a6bb344d5d4cc556e0eeccd15f9000f4113d918730071e7432a396ef2e8d70",
+        "git_blob": "bc96776a64e70ac4c25fe0ec06020cb332dfcb78"
+      },
+      "review": {
+        "bytes": 285259,
+        "sha256": "79353f0bc0f39951980f01da0375c33c018f47c89fe7b51753c22e4ff926420b",
+        "git_blob": "c4612d842f584245f8dff0d638b19b4310ac6525"
+      }
+    },
+    "native": {
+      "status": "PASS",
+      "original": {
+        "bytes": 593789,
+        "sha256": "4595b2b78a2675c88e87e2b94d6ad95a2b53adfd35566d23fbac8fa704a0f50a",
+        "git_blob": "78d3072abb7173213509f51813a327ba669d7ebb"
+      },
+      "review": {
+        "bytes": 504968,
+        "sha256": "7cf05b5632f72b6af5ce8aac099e17db90563689bdcc5236e523b0399643d546",
+        "git_blob": "123e3d4d2615dfc76838bb5a8bbbaf4c5d0b8d39"
+      },
+      "peer": {
+        "bytes": 9807,
+        "sha256": "ee1b19f262ba2c657c1b8de1813691fd24f34c83a9e974c2e2ff3024b3630e0c",
+        "git_blob": "a53d93557dc0d9d390704d652e8620bcb0d06893"
+      },
+      "artifact_bodies_pending": true
+    }
+  },
+  "activation": {
+    "workflow_before": {
+      "bytes": 44316,
+      "sha256": "93286ef6bc16cbd17e43e4e5c3632ccb61690c7b9ea1e4c6cf03b75955d4c4ea",
+      "git_blob": "f2cf8ca591228978c5de10a2fd8f01d6bb61757d"
+    },
+    "workflow_after": {
+      "bytes": 44220,
+      "sha256": "22826d1136d2d5d51a5c111cd7766250cd1fda1b514ee99b06d60ed3444015b4",
+      "git_blob": "3f01c0fc56abc87a5929fd6c6667467415337868"
+    },
+    "only_change": "Replace stale author HOLD comments and exact job if false with explanatory comments and if true; all step bodies, 45-minute limit, permissions and HEPTA_SOURCE_SHA unchanged.",
+    "tree": "9895cfc49d0b51fce0074393d2d9f558279bb24e",
+    "files": 9758,
+    "bytes": 408549032,
+    "proposed_branch": "codex/hia-three-loop-common-a6095",
+    "new_Rust_result": "PENDING",
+    "new_common_result": "PENDING"
+  },
+  "limits": [
+    "The five local Source controls use mocks; they do not execute four native compiler owners or MCP.",
+    "No earlier Rust or common result is transferred to the new Runtime commit.",
+    "Compiler-source scene qualifies candidate/verify/emit only if its own original run passes; it does not grant f0 execution or RWW authority.",
+    "Native1f8 log verification is complete; the two uploaded Native artifact ZIP bodies remain unread."
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "actual_checked_unchanged_dependencies": [
+    {
+      "bytes": 46366,
+      "git_blob": "9c8005d31fd651a73da9a1e2d3eda63752efdbb2",
+      "path": "hepta/hia_program.py",
+      "sha256": "0def9c55955ed61ece92eaad9ef6f244e812c7b92f3e877227db7173f8045288"
+    },
+    {
+      "bytes": 52502,
+      "git_blob": "b5ffa3f9266cf5c8e6bfb8cf90050bf58a1dd973",
+      "path": "hepta/hia_program_native.py",
+      "sha256": "df9b5dd322ff0d4fa896704fcba042ced1fa4361d52fa335bf2411bab1b3a05b"
+    },
+    {
+      "bytes": 35425,
+      "git_blob": "2cf7fefd65a8a19274b3daa15f5668e2d59b15ad",
+      "path": "hepta/hia_safe_core.py",
+      "sha256": "48457d4dbedda017bf841484c4b9baf429adc2b214cdf7cb65af839ef2442cca"
+    },
+    {
+      "bytes": 22267,
+      "git_blob": "d549e1bafdb976a60b8c43c74dc3918daea11f6f",
+      "path": "hepta/hia_safe_core_elf.py",
+      "sha256": "2f6ef7c6ade26d54d3d02ba1f35e450086a4c1ea81b60dbeb3f1f0b30a07cb6f"
+    },
+    {
+      "bytes": 22046,
+      "git_blob": "2015937f9f504a6fb9d2dd3194fa27c199563f95",
+      "path": "hepta/hia_safe_core_x64.py",
+      "sha256": "765eb15c829524b96179f6cc52d55784aca97bde890214d4b5ba4485d2f50581"
+    },
+    {
+      "bytes": 21946,
+      "git_blob": "f0cedc264b087c4e879656996c7e6366bb7757e9",
+      "path": "tools/qualify_hia_selected_formal.py",
+      "sha256": "a87bc207e2fe25482947dfd437324fe53c8b9c70ce04ec4375fd6ce1d36a71c0"
+    },
+    {
+      "bytes": 10758,
+      "git_blob": "155aadb3e887e860ee65d1d693267689a4f868ee",
+      "path": "tools/hia_selected_certificate.py",
+      "sha256": "f505878bc048360df01be6d07721bb6a00cdaf415d6973a439d35c055ebf467a"
+    },
+    {
+      "bytes": 1017,
+      "git_blob": "1e1e912cb6d4389771cf1881d96380a95edbd580",
+      "path": "formal/selected_u32_bias.core.hepta",
+      "sha256": "e06a4ecd471ce2381140b51e89a08d39eed9809cea9e84788b4a7dff57d0d377"
+    },
+    {
+      "bytes": 4319,
+      "git_blob": "673297c2dd235f079f97841610c6ca6e5c44bdd4",
+      "path": ".github/workflows/hia-formal.yml",
+      "sha256": "17f23947a311614b68c7e67c5e3ab11c488cabdd1a77e82da9e9396c2219fa6d"
+    }
+  ],
+  "confirmed_interference_in_selected_path": null,
+  "executions": {
+    "Lean": 0,
+    "Native": 0,
+    "SMT": 0,
+    "Source_tests": 0,
+    "compiler": 0,
+    "product_imports": 0,
+    "refs": 0
+  },
+  "findings": [
+    "build_profiles adds descriptions for the existing five explicit backend keys and checks their targets; proof/native-delivery flags remain false. It does not add the selected certificate wrapper as a generally selectable backend.",
+    "The direct-machine route keeps its old name and receives the existing native build selector. Interpreter/direct-llvm research routes are not promoted into build selections.",
+    "CLI grammar selection delegates declared assembly to the existing full assembler, otherwise the existing full Core verifier, with no retry after an assembly rejection. The native CLI bridge operation4 delegates to that same admission function.",
+    "The selected wrapper uses the exact original JSON bytes, current exporter and direct emitter/compiler calls. It does not call the new CLI admission function, build_profiles, build_core or route_inventory. The exact fixed dependencies listed here remain the original1f8 bytes in Backend final main merge.",
+    "The only overlapping author path with the selected-machine candidate is hia-core.yml: its exact Source6 selector addition must be combined with main selectors by Root. No SUPPORT hash is edited here."
+  ],
+  "limits": "AST and source/diff reading only; no proof that every new discovery branch runs on every installed environment.",
+  "main_commit": "a860309959ca8a37475ec9b239ac566687b0a826",
+  "old_build_dispatch_functions_byte_identical": [
+    "_validate_build_selection",
+    "build_core",
+    "execute_core"
+  ],
+  "ours_commit": "1f8f4cc5d6eff42dd951c3b09eee404b0c23f13b",
+  "schema": "hia.audit.selected-machine-main-api-compatibility.v1",
+  "scope": "read-only CLI/profile/route compatibility with the fixed selected machine wrapper; not full API or merged-product qualification",
+  "sources": [
+    {
+      "bytes": 14605,
+      "git_blob": "4a41cd47726c196d1d430d7ad1433167e8ca56cd",
+      "path": "hepta/cli.py",
+      "sha256": "8d629110b6611de5313b031d5496371c49663ca8b6d2e8d1c913355fbefc51d6"
+    },
+    {
+      "bytes": 28848,
+      "git_blob": "9bfb418119301130e54b8a3ec765edb14f4fd40b",
+      "path": "hepta/hia_cli_native.py",
+      "sha256": "32477583d8be05927b2178ec2281f5bb934364fc5c2104c6b86330157e12d81a"
+    },
+    {
+      "bytes": 11514,
+      "git_blob": "3e218ba3b9b982daad38ae2bf0ed913ac2e50711",
+      "path": "hepta/hia_core_api.py",
+      "sha256": "0b257e661be0d53fce4e43f6045d0c4d316aac7c57a54c83e7dd4a2efb9c0085"
+    },
+    {
+      "bytes": 9016,
+      "git_blob": "45feabc7c7b87a951da63f1eb1e70c9219cf4929",
+      "path": "hepta/hia_routes.py",
+      "sha256": "fd1377b08e7810eb8d6874d0a7d3c2a7da6d620c174bb291292968bc69daf8d8"
+    },
+    {
+      "bytes": 9440,
+      "git_blob": "bd1c0c1e21d89d72f302089d5b934a89fa305d41",
+      "path": "tests/test_hia_build_profiles.py",
+      "sha256": "2bc3b6a335a0f89da332d01c260ba51cfe7077688bac4368ee4a85ca4a9bbdae"
+    }
+  ]
+}
