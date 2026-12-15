@@ -1,0 +1,28 @@
+test_failed_parent_death_setup_refuses_before_parent_recheck (parent_controls_retained.ReleaseEntryParentTests.test_failed_parent_death_setup_refuses_before_parent_recheck) ... ok
+test_front_end_itself_still_cannot_be_pid_one (parent_controls_retained.ReleaseEntryParentTests.test_front_end_itself_still_cannot_be_pid_one) ... ok
+test_invisible_out_of_range_and_error_parents_refuse_before_prctl (parent_controls_retained.ReleaseEntryParentTests.test_invisible_out_of_range_and_error_parents_refuse_before_prctl) ... ok
+test_original_deadline_and_clock_refusals_are_preserved (parent_controls_retained.ReleaseEntryParentTests.test_original_deadline_and_clock_refusals_are_preserved) ... ok
+test_owner_request_uses_front_end_pid_and_unchanged_deadline (parent_controls_retained.ReleaseEntryParentTests.test_owner_request_uses_front_end_pid_and_unchanged_deadline) ... ok
+test_parent_change_after_setup_never_reaches_self_pid (parent_controls_retained.ReleaseEntryParentTests.test_parent_change_after_setup_never_reaches_self_pid) ... ok
+test_visible_namespace_init_and_other_parents_keep_death_and_race_checks (parent_controls_retained.ReleaseEntryParentTests.test_visible_namespace_init_and_other_parents_keep_death_and_race_checks) ... 
+  test_visible_namespace_init_and_other_parents_keep_death_and_race_checks (parent_controls_retained.ReleaseEntryParentTests.test_visible_namespace_init_and_other_parents_keep_death_and_race_checks) (parent=1) ... FAIL
+
+======================================================================
+FAIL: test_visible_namespace_init_and_other_parents_keep_death_and_race_checks (parent_controls_retained.ReleaseEntryParentTests.test_visible_namespace_init_and_other_parents_keep_death_and_race_checks) (parent=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hia-release-entry-parent1-candidate-38b4/candidate/tests/test_hia_release_build_entry_parent.py", line 66, in test_visible_namespace_init_and_other_parents_keep_death_and_race_checks
+    self.assertEqual(self.step(2, parent), (157, 1, 15, 0, 0, 0, 0, 0))
+AssertionError: Tuples differ: (60, 65, 0, 0, 0, 0, 0, 0) != (157, 1, 15, 0, 0, 0, 0, 0)
+
+First differing element 0:
+60
+157
+
+- (60, 65, 0, 0, 0, 0, 0, 0)
++ (157, 1, 15, 0, 0, 0, 0, 0)
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.409s
+
+FAILED (failures=1)
