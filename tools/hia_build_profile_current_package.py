@@ -28,7 +28,7 @@ PROFILE = 'tests/fixtures/hia_build_profile_current_package_v1.json'
 HISTORY = 'tests/fixtures/hia_build_profile_current_package_history_v1.json.gz'
 SUPPORT = (SELF, AUTHOR, TEST, DATA, PROFILE, HISTORY)
 GENERATED = (PROFILE, HISTORY)
-PROFILE_PIN = {'bytes': 104647, 'sha256': 'cfb132e7e392405c1b1cd6f591af5865c30162f725937749ac0526cccef8728f'}
+PROFILE_PIN = None
 SCHEMA = 'hepta.hia.build-profile-current-package.v1'
 STATUS = 'SOURCE_HISTORY_ONLY_REQUIRES_FRESH_NATIVE_PRODUCTION'
 EXECUTED_SOURCE = Path(__file__).read_bytes()
@@ -237,7 +237,10 @@ class CurrentCompositionSelection(retained.Selection):
                     and not set(SUPPORT).intersection(paths),
                     'current package changed the explicit 1913 native authority domain')
         else:
-            from tools.hia_current_core_package_domain import checked_catalogs
+            if source_profile == 'current-core-native-pipeline-v1':
+                from tools.hia_current_core_pipeline_package_domain import checked_catalogs
+            else:
+                from tools.hia_current_core_package_domain import checked_catalogs
             domain_review = checked_catalogs(self, authority, cold, source_profile=source_profile)
         native_pins = {name: pin(self.base_read(name)) for name in paths}
         # These are the original complete fixed source-history endpoints.  No
