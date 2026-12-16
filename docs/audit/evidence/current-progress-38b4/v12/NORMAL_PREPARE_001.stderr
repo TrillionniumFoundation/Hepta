@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/scratch/38b49c2e4241/root-vm-current-profile-001/source/tools/hia_native_cold_prepare.py", line 248, in <module>
+    main()
+  File "/workspace/scratch/38b49c2e4241/root-vm-current-profile-001/source/tools/hia_native_cold_prepare.py", line 129, in main
+    module("worker-native-authority", "tools.generate_hia_native_worker_sources", ndu_arguments)
+  File "/workspace/scratch/38b49c2e4241/root-vm-current-profile-001/source/tools/hia_native_cold_prepare.py", line 97, in module
+    return invoke(label, [sys.executable, "-I", "-B", "-c", code])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/38b49c2e4241/root-vm-current-profile-001/source/tools/hia_native_cold_prepare.py", line 90, in invoke
+    raise RuntimeError("preparation child ownership did not complete: " + str(ownership.get("status")))
+RuntimeError: preparation child ownership did not complete: QUALIFICATION_FAILED

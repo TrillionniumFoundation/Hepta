@@ -1,0 +1,140 @@
+{
+  "actual_changed_sources": [],
+  "actual_changes_match_normal_preparation_report": true,
+  "all_source_changes_within_native_authority_or_plan_metadata": true,
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "-m",
+    "tools.hia_native_cold_prepare",
+    "--source",
+    "/workspace/scratch/38b49c2e4241/root-vm-current-profile-001/source",
+    "--base",
+    "ccb39caca667f00c3341fa690e30bf916aec5529",
+    "--preseed",
+    "/workspace/scratch/38b49c2e4241/root-vm-current-profile-001/preseed-inputs",
+    "--output",
+    "/workspace/scratch/38b49c2e4241/root-vm-current-profile-001/normal-prepare-attempt001/preparation",
+    "--ndu-profile",
+    "current-composition-ndu-v1",
+    "--source-phase-profile",
+    "current-source-length-frame-v1",
+    "--qualification-factory-profile",
+    "current-word-factory-v1",
+    "--reference-vm-profile",
+    "current-guarded-word-v1"
+  ],
+  "cleanup_seconds": 3,
+  "elapsed_ns": 19582809511,
+  "error": "Traceback (most recent call last):\n  File \"/workspace/scratch/38b49c2e4241/root-vm-current-profile-001/observe_prepare.py\", line 93, in main\n    assert receipt[\"status\"] == \"OWNED_PROCESS_COMPLETED\" and receipt[\"returncode\"] == 0\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+  "inputs_unchanged": true,
+  "installed_entry_executed": false,
+  "normal_entry": "tools.hia_native_cold_prepare",
+  "owner": {
+    "child_enumeration": "bounded proc PPID scan; final kernel waitid ECHILD required",
+    "cleanup": {
+      "attempted": true,
+      "complete": true,
+      "deadline_exceeded": false,
+      "elapsed_ns": 1702234,
+      "errors": [],
+      "leader_reaped": true,
+      "observed_echild": true,
+      "remaining_direct_children": [],
+      "started_ns": 6743767146812
+    },
+    "cleanup_seconds": 3,
+    "direct_and_adopted_children": [
+      {
+        "pgid": 29,
+        "pid": 30,
+        "ppid": 29,
+        "sid": 29,
+        "start_ticks": 673518
+      }
+    ],
+    "event_overflow": false,
+    "events": [
+      {
+        "kind": "qualification_started",
+        "monotonic_ns": 6735181400826,
+        "pid": 30
+      },
+      {
+        "kind": "owned_child_observed",
+        "monotonic_ns": 6735181446387,
+        "pgid": 29,
+        "pid": 30,
+        "ppid": 29,
+        "sid": 29,
+        "start_ticks": 673518
+      },
+      {
+        "kind": "qualification_exit_observed",
+        "monotonic_ns": 6743767142232,
+        "pid": 30,
+        "si_code": 1,
+        "si_status": 1
+      },
+      {
+        "kind": "owned_child_reaped",
+        "monotonic_ns": 6743768536454,
+        "pid": 30,
+        "returncode": 1,
+        "start_ticks": 673518
+      }
+    ],
+    "exit_observed_before_deadline": true,
+    "historical_descendant_inventory_complete": false,
+    "implementation_sha256": "36946082b3345f45ee2b28f1f810a22936d182a586cd0404154dfb01b3bd53a2",
+    "interrupted_signals": [],
+    "parent_pid": 2,
+    "platform": "linux",
+    "qualification_pid": 30,
+    "qualification_seconds": 180,
+    "qualification_started": true,
+    "receipt_sha256": "52617413da594140ef2174b540cf5f75db36d0704f8c004a3b9192b4a84af485",
+    "request_sha256": "43593c185c84398dcf9c3c17b6ea6a275b93a7aac8460aa709f4a7ed2f793800",
+    "returncode": 1,
+    "schema": "hepta.hia.selfhost-process-owner.v1",
+    "status": "QUALIFICATION_FAILED",
+    "subreaper_enabled": true,
+    "supervisor_pid": 29,
+    "supervisor_returncode": 1,
+    "timed_out": false
+  },
+  "owner_seconds": 180,
+  "passed": false,
+  "physically_changed_sources": [
+    "examples/hia_bootstrap/release_stage_additional.hiastd",
+    "examples/hia_bootstrap/release_stage_agent_helpers.hiastd",
+    "examples/hia_bootstrap/release_stage_constructor.hiastd",
+    "examples/hia_bootstrap/release_stage_core_companions.hiastd",
+    "examples/hia_bootstrap/release_stage_ndu_evaluator.hiastd",
+    "examples/hia_bootstrap/release_stage_read_adapters/cost.S",
+    "examples/hia_bootstrap/release_stage_read_adapters/read-external.S",
+    "examples/hia_bootstrap/release_stage_read_adapters/read-store.S",
+    "examples/hia_bootstrap/release_stage_read_adapters/read.S",
+    "examples/hia_bootstrap/release_stage_sources.tsv",
+    "examples/hia_bootstrap/source_agent_helper_manifest.hepta",
+    "examples/hia_bootstrap/source_agent_helper_stage.hepta"
+  ],
+  "preseed_reexecuted": false,
+  "previous_preseed_products_used_as_inputs_only": true,
+  "prior_qualification_transferred": false,
+  "schema": "hepta.audit.current-reference-word-normal-preparation.v1",
+  "source_head": "ccb39caca667f00c3341fa690e30bf916aec5529",
+  "source_read_errors": {},
+  "source_tree": "658d0bd7826e6bce6131f48bdd5d92a759de0aab",
+  "stderr": {
+    "bytes": 1085,
+    "git_blob": "b127a7a4efdc1599d336e152f1f25515036c52fb",
+    "sha256": "a92c45ae1e6dd361137be5ff6cef9aef0b30bb9e9c320fe13fef632bc56ddcbd"
+  },
+  "stdout": {
+    "bytes": 131,
+    "git_blob": "8afcd750ff050aa3254d957c0c362e5833df05c4",
+    "sha256": "e5f8cb30a7df1161986df66138a713e9f34b2ba5e55a0970f31b206369098fc0"
+  },
+  "whole_cold_qualified": false
+}
