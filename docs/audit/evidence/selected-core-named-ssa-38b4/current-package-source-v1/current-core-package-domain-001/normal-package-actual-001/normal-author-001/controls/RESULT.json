@@ -1,0 +1,38 @@
+{
+  "argv": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-I",
+    "-B",
+    "-c",
+    "import json,sys,unittest\nfrom pathlib import Path\nsys.path.insert(0,sys.argv[2])\nsuite=unittest.defaultTestLoader.loadTestsFromName('tests.test_hia_current_core_package_domain.CurrentCorePackageSourceTests')\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nvalue={'tests_run':result.testsRun,'failures':len(result.failures),'errors':len(result.errors),'skipped':len(result.skipped),'successful':result.wasSuccessful()}\nPath(sys.argv[1]).write_text(json.dumps(value,indent=2)+'\\n')\nraise SystemExit(0 if result.wasSuccessful() and result.testsRun==8 and not result.skipped else 1)\n",
+    "/workspace/scratch/38b49c2e4241/platform-38b4/current-core-package-normal-001/normal-author-001/TESTS.json",
+    "/tmp/hia-current-core-package-domain-001/checkout"
+  ],
+  "cleanup": [],
+  "cleanup_errors": [],
+  "cleanup_grace_seconds": [
+    3,
+    3
+  ],
+  "cwd": "/tmp/hia-current-core-package-domain-001/checkout",
+  "exception": null,
+  "historical_descendant_inventory_complete": false,
+  "process_group_present_after_cleanup": false,
+  "residual_process_group_after_root_wait": false,
+  "returncode": 0,
+  "root_process_reaped": true,
+  "stderr": {
+    "bytes": 1675,
+    "git_blob": "ac0516633189c527f1ff23605db8de246324e066",
+    "sha256": "caf2a6d268b97c15d4165404cd1d07e8052c97424d5a8f58e45d5d5c83719502"
+  },
+  "stdout": {
+    "bytes": 0,
+    "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "successful": true,
+  "timed_out": false,
+  "timeout_seconds": 180,
+  "wall_ns": 53356035666
+}
