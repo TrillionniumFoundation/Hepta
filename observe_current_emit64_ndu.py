@@ -1,12 +1,12 @@
-"""Run the selected normal NDU constructor with its original component limits.
+"""Observe the current emit64 NDU constructor with the original component limits.
 
-Only fixed root transport and an outer 1200-second observer are added here.
-The source module keeps all five 180-second phases and 120/20/30-second calls.
+An external, separately reviewed data reader prepares the same seven roots.
+This observer reads their complete new physical files, preserves the original
+1200-second owner and all five 180-second phases plus 120/20/30-second calls.
 """
 from pathlib import Path
 import argparse
 import ast
-import base64
 from collections import Counter
 import hashlib
 import json
@@ -18,24 +18,28 @@ import subprocess
 import sys
 import time
 import traceback
-import urllib.request
 
-SOURCE_HEAD = '47e6609d0df60ba7862f833e6908a290274ee57e'
-SOURCE_TREE = '281f06ed0551e0798d785901596a020c6d308e5c'
-SOURCE_COUNT = 11348
-SOURCE_BYTES = 722402927
-SOURCE_BASE = '1c220c2be4a640d2861fea48610cb55d8998d1d3'
-SOURCE_ENTRY = 'tools/build_hia_current_base_ndu.py'
-SOURCE_ENTRY_PIN = {'bytes': 34092, 'sha256': '5a8b6b787d19cc50639c2bf0490a0ab447f0cd9cf9367650ba508eb72904b113', 'git_blob': 'e70f47ac2a257fb8febb27ee6c9640bc1ff6de4e'}
-RECEIPT_PIN = {'bytes': 1919, 'sha256': '17911a1aed245c9f3409817046301aca805aa976126c84bd52d06902f1ded51c', 'git_blob': '712b349fa9e0c1057358205498e6848224a90611'}
-EVIDENCE = Path('/home/runner/work/_temp/hia-current-base-ndu-38b4-v1')
-ROOTS = [{"bytes":2253647,"git_blob":"d158dc426261df61635677f0a862cd93c7cf0fc6","mode":320,"name":"hia-seed-assembly","path":"/home/runner/work/_temp/hia-current-base-ndu-38b4-v1/roots/hia-seed-assembly","sha256":"671a968198e651e79e87a17a1ca3cf2fddcfaaf37572666479b9057ff670968c"},{"bytes":418284,"git_blob":"bb7477ab9733433b89bcb825346544abdb82e0a0","mode":320,"name":"hia-seed-projector","path":"/home/runner/work/_temp/hia-current-base-ndu-38b4-v1/roots/hia-seed-projector","sha256":"bded06c364aa15811da6f3d005b31e06342df6261705db636692d73f41e37369"},{"bytes":150975,"git_blob":"c48a3608c635c4e4054f6495df3e954cc4024844","mode":320,"name":"hia-seed-backend","path":"/home/runner/work/_temp/hia-current-base-ndu-38b4-v1/roots/hia-seed-backend","sha256":"d7d02d3dcd889c18e95645857df2b36871319ed11734df2ab4d9a8f42a1b66fb"},{"bytes":14373,"git_blob":"f6a53305dc9ff5e92cd183f23d06155104973ee8","mode":320,"name":"hia-seed-filter-pack","path":"/home/runner/work/_temp/hia-current-base-ndu-38b4-v1/roots/hia-seed-filter-pack","sha256":"bd9f7c5d09a044737c549f860a581bb44e9d5e007fd9dd1ce15524cafff918f0"},{"bytes":515477,"git_blob":"cc578fbf18fc32649b19ac9b2c5d1d6c08fe83ba","mode":320,"name":"hia-cold-qualification-driver","path":"/home/runner/work/_temp/hia-current-base-ndu-38b4-v1/roots/hia-cold-qualification-driver","sha256":"a741e4a0bc27f7f5bd4820080913f80a999957e4fa51b49df1655c26977693de"},{"bytes":155730,"git_blob":"c6628c3cb45c245c02cfe3d529142cfed7f2c71b","mode":320,"name":"hia-independent-subprocess","path":"/home/runner/work/_temp/hia-current-base-ndu-38b4-v1/roots/hia-independent-subprocess","sha256":"85d1e1a6b05351a4bc35ec210b69fa86d32ea7f63dfb629c477d93af606ee99b"},{"bytes":169691,"git_blob":"b5ee5bc2f9dd4d70ed3ce430d23f5d4511170d4c","mode":320,"name":"hia-cold-process-owner","path":"/home/runner/work/_temp/hia-current-base-ndu-38b4-v1/roots/hia-cold-process-owner","sha256":"c1afe45376530e8a59b40164b85ee54a129d158fccf33fc45d0f7f91818d49c6"}]
+SOURCE_HEAD = '0cf296e856837b809e7d007f6f29575282e573f0'
+SOURCE_TREE = 'f2a889c5c658694e379503d9bd5944eb467968f2'
+SOURCE_COUNT = 11493
+SOURCE_BYTES = 728246453
+SOURCE_BASE = '62e2f964eee0d70fad1e8008377222e1eb5da619'
+SOURCE_ENTRY = 'tools/build_hia_current_emit64_ndu.py'
+SOURCE_ENTRY_PIN = {'bytes': 34198, 'sha256': 'b9a182a15ea7e2ab618ccd4c734fd11df2241a3e68028473e926ae56062106ee', 'git_blob': '6cdec5fc3e1e084931a24a3544c45d3c6aca2e71'}
+RECEIPT_PIN = {'bytes': 1933, 'sha256': '08071317c377e5dfaff2defd9d2532787f8cf238b87db13fcd8afb47868e11c4', 'git_blob': '55ab658c9e632429dcb20884a811fc8d71a5008a'}
+EVIDENCE = Path('/home/runner/work/_temp/hia-current-emit64-ndu-38b4-v1')
+ROOTS = [{'bytes': 2253647, 'git_blob': 'd158dc426261df61635677f0a862cd93c7cf0fc6', 'mode': 320, 'name': 'hia-seed-assembly', 'path': '/home/runner/work/_temp/hia-current-emit64-ndu-38b4-v1/roots/hia-seed-assembly', 'sha256': '671a968198e651e79e87a17a1ca3cf2fddcfaaf37572666479b9057ff670968c'}, {'bytes': 418284, 'git_blob': 'bb7477ab9733433b89bcb825346544abdb82e0a0', 'mode': 320, 'name': 'hia-seed-projector', 'path': '/home/runner/work/_temp/hia-current-emit64-ndu-38b4-v1/roots/hia-seed-projector', 'sha256': 'bded06c364aa15811da6f3d005b31e06342df6261705db636692d73f41e37369'}, {'bytes': 150975, 'git_blob': 'c48a3608c635c4e4054f6495df3e954cc4024844', 'mode': 320, 'name': 'hia-seed-backend', 'path': '/home/runner/work/_temp/hia-current-emit64-ndu-38b4-v1/roots/hia-seed-backend', 'sha256': 'd7d02d3dcd889c18e95645857df2b36871319ed11734df2ab4d9a8f42a1b66fb'}, {'bytes': 14373, 'git_blob': 'f6a53305dc9ff5e92cd183f23d06155104973ee8', 'mode': 320, 'name': 'hia-seed-filter-pack', 'path': '/home/runner/work/_temp/hia-current-emit64-ndu-38b4-v1/roots/hia-seed-filter-pack', 'sha256': 'bd9f7c5d09a044737c549f860a581bb44e9d5e007fd9dd1ce15524cafff918f0'}, {'bytes': 515477, 'git_blob': 'cc578fbf18fc32649b19ac9b2c5d1d6c08fe83ba', 'mode': 320, 'name': 'hia-cold-qualification-driver', 'path': '/home/runner/work/_temp/hia-current-emit64-ndu-38b4-v1/roots/hia-cold-qualification-driver', 'sha256': 'a741e4a0bc27f7f5bd4820080913f80a999957e4fa51b49df1655c26977693de'}, {'bytes': 155730, 'git_blob': 'c6628c3cb45c245c02cfe3d529142cfed7f2c71b', 'mode': 320, 'name': 'hia-independent-subprocess', 'path': '/home/runner/work/_temp/hia-current-emit64-ndu-38b4-v1/roots/hia-independent-subprocess', 'sha256': '85d1e1a6b05351a4bc35ec210b69fa86d32ea7f63dfb629c477d93af606ee99b'}, {'bytes': 169691, 'git_blob': 'b5ee5bc2f9dd4d70ed3ce430d23f5d4511170d4c', 'mode': 320, 'name': 'hia-cold-process-owner', 'path': '/home/runner/work/_temp/hia-current-emit64-ndu-38b4-v1/roots/hia-cold-process-owner', 'sha256': 'c1afe45376530e8a59b40164b85ee54a129d158fccf33fc45d0f7f91818d49c6'}]
 PHASES = ('independent-native-compiler', 'native-source-builder', 'current-discovery',
           'original-complete-construction-1', 'original-complete-construction-2')
 CALL_COUNTS = {'native-source-builder': 5, 'current-discovery': 64,
                'original-complete-construction-1': 68, 'original-complete-construction-2': 68}
-RUNNER_FILES = ('.github/workflows/hia-current-base-ndu.yml', 'observe_current_base_ndu.py',
-                'root-transport-locators.json')
+RUNNER_FILES = ('.github/workflows/hia-current-emit64-ndu.yml', 'observe_current_emit64_ndu.py', 'root-transport-locators.json', 'prepare_roots.py', 'prepare_roots_ci.sh')
+
+PREPARE_PIN = {'bytes': 18300, 'sha256': '14d5911c81b15c6bc93445f6c4657d1a78b367a9d0b594fa4650beb0f674afb8', 'git_blob': 'c1643353d1df320b2e066391325792faf6971147'}
+CUSTODY_HEAD = '4b934c1e400d4e7561d0cff6ba1c7bb64623843b'
+CUSTODY_TREE = '9e68f95250a282f1ada4f27adf7f876b30f39ce1'
+CUSTODY_FILES = {'docs/audit/evidence/current-core-native-pipeline-38b4/private-header1919-v1/fresh-same-head-originals-v1/ARTIFACT_MANIFEST.json': {'bytes': 111359, 'git_blob': '33f77532d3f37f1a2efcef8aea7ff0176056c92e', 'sha256': '50efd19779963a76c56ddf6adb386989bcf793fe75ec23b3708388f4ab1e5f4e'}, 'docs/audit/evidence/current-core-native-pipeline-38b4/private-header1919-v1/fresh-same-head-originals-v1/artifact/part-000.bin': {'bytes': 3145728, 'sha256': 'd4325e2d02bc0b6dd5e95ffa4868942317a7a2475b79654f52c4d651a792a8e8', 'git_blob': '34c33bfd5daaf14c200aa7cd079e20c4cf7d4152'}, 'docs/audit/evidence/current-core-native-pipeline-38b4/private-header1919-v1/fresh-same-head-originals-v1/artifact/part-001.bin': {'bytes': 3145728, 'sha256': 'ad90f9402c685a285046bb7ce4f8bc943f270e77b5a889217f3d43c478ce2617', 'git_blob': '69028e54a86185c1186146f4a16c1445f7ff312b'}, 'docs/audit/evidence/current-core-native-pipeline-38b4/private-header1919-v1/fresh-same-head-originals-v1/artifact/part-002.bin': {'bytes': 3145728, 'sha256': 'f11466473fc4e8b203a828e50b5520874f3b4a2aad6ac22d4c0b2fdf46f36ee8', 'git_blob': '09328d5007c67d51e4ed4863809d2a055fbd19fd'}, 'docs/audit/evidence/current-core-native-pipeline-38b4/private-header1919-v1/fresh-same-head-originals-v1/artifact/part-003.bin': {'bytes': 282403, 'sha256': '602b6d87a283500df7ffa23a5ad02a5ffce30065610ea2cb6877f5b309c52784', 'git_blob': '30b51c4bb9fba8efd89e4a9317644328047b2fe9'}}
+PHYSICAL_FIELDS = ('dev', 'ino', 'mode', 'nlink', 'uid', 'gid', 'size', 'mtime_ns', 'ctime_ns')
 
 def require(condition, message):
     if not condition:
@@ -72,22 +76,26 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--audit-root', type=Path, required=True)
+    parser.add_argument('--custody-root', type=Path, required=True)
     args = parser.parse_args()
     source, audit = args.source.resolve(strict=True), args.audit_root.resolve(strict=True)
+    custody = args.custody_root.resolve(strict=True)
     require(sys.platform == 'linux' and platform.machine() == 'x86_64' and sys.version_info[:3] == (3, 12, 12),
             'original fixed Linux/CPython host differs')
     require(Path(os.environ['RUNNER_TEMP']).resolve(strict=True) == EVIDENCE.parent,
             'fixed root-locator parent differs')
     require(os.environ.get('GITHUB_REPOSITORY') == 'TrillionniumFoundation/Hepta'
             and os.environ.get('GITHUB_RUN_ATTEMPT') == '1', 'unique original run/repository differs')
-    require(not EVIDENCE.exists() and source != audit and not source.is_relative_to(audit)
-            and not audit.is_relative_to(source) and not EVIDENCE.is_relative_to(source)
-            and not EVIDENCE.is_relative_to(audit), 'source/output separation differs')
+    require(EVIDENCE.is_dir() and {path.name for path in EVIDENCE.iterdir()}
+            == {'roots', 'ci', 'root-transport-locators.json', 'PREPARE_READBACK.json'},
+            'fresh external root preparation inventory differs')
+    require(source != audit and source != custody and audit != custody
+            and all(not left.is_relative_to(right) for left, right in
+                    ((source, audit), (audit, source), (source, custody), (custody, source),
+                     (audit, custody), (custody, audit), (EVIDENCE, source),
+                     (EVIDENCE, audit), (EVIDENCE, custody))), 'source/output separation differs')
     os.umask(0o022)
-    EVIDENCE.mkdir(mode=0o700)
-    (EVIDENCE / 'roots').mkdir(mode=0o700)
     (EVIDENCE / 'inputs').mkdir(mode=0o700)
-    (EVIDENCE / 'root-api').mkdir(mode=0o700)
     env = dict(os.environ)
     for name in ('GITHUB_TOKEN', 'GH_TOKEN', 'HIA_ARTIFACT_TOKEN', 'ACTIONS_RUNTIME_TOKEN',
                  'ACTIONS_ID_TOKEN_REQUEST_TOKEN', 'PYTHONPATH', 'PYTHONHOME', 'GIT_DIR',
@@ -97,7 +105,7 @@ def main():
                GIT_OPTIONAL_LOCKS='0', GIT_TERMINAL_PROMPT='0',
                GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL='/dev/null')
     captured = {}
-    report = {'schema': 'hepta.audit.current-base-ndu-normal-actions.v1', 'status': 'RUNNING',
+    report = {'schema': 'hepta.audit.current-emit64-ndu-normal-actions.v1', 'status': 'RUNNING',
               'source_head': SOURCE_HEAD, 'source_tree': SOURCE_TREE,
               'source_base': SOURCE_BASE, 'source': str(source),
               'run_id': int(os.environ['GITHUB_RUN_ID']), 'run_attempt': 1,
@@ -168,7 +176,63 @@ def main():
     try:
         runner_before = runner_snapshot()
         report['runner_before'] = runner_before
-        require(Path(__file__).resolve() == audit / 'observe_current_base_ndu.py', 'selected observer path differs')
+        require(Path(__file__).resolve() == audit / 'observe_current_emit64_ndu.py', 'selected observer path differs')
+        require(git(custody, 'rev-parse', 'HEAD').decode().strip() == CUSTODY_HEAD
+                and git(custody, 'rev-parse', 'HEAD^{tree}').decode().strip() == CUSTODY_TREE,
+                'fixed public root-custody checkout differs')
+        require(not git(custody, 'status', '--porcelain=v1', '--untracked-files=all')
+                and not git(custody, 'ls-files', '--others', '-z'), 'root-custody checkout changed')
+        prep_raw = retain(EVIDENCE / 'PREPARE_READBACK.json')
+        prep = json.loads(prep_raw)
+        require(prep['schema'] == 'hepta.hia.emit64-ndu-seven-root-data-preparation.v1'
+                and prep['passed'] is True and prep['scope'] == 'DATA_PREPARATION_ONLY'
+                and prep['input_mode'] == 'FIXED_PUBLIC_CONTENT_DIRECTORY'
+                and prep['custody_commit_content_locator'] == CUSTODY_HEAD
+                and prep['prepared_root_count'] == 7 and prep['prepared_root_bytes'] == 3678177
+                and prep['member_count'] == 333 and prep['member_bytes'] == 47911927
+                and prep['selected_root_member_prefix'] == 'inputs/original-roots/'
+                and prep['current_bootstrap_selected'] is False
+                and prep['complete_input_readback_unchanged'] is True
+                and prep['complete_prepared_output_readback_unchanged'] is True,
+                'external root data preparation differs')
+        require(all(prep[key] is False for key in ('root_execution', 'historical_61_calls_reused',
+                    'historical_ndu_qualification_reused', 'whole_cold_qualified',
+                    'whole_native_release_qualified', 'installed_release_qualified', 'worker_qualified'))
+                and all(prep[key] == 0 for key in ('native_calls', 'network_calls', 'subprocess_calls')),
+                'external data preparation granted execution or qualification')
+        expected_inputs = {str(audit / 'prepare_roots.py'): PREPARE_PIN,
+                           **{str(custody / name): value for name, value in CUSTODY_FILES.items()}}
+        require(prep['explicit_file_inputs_before'] == prep['explicit_file_inputs_after']
+                and set(prep['explicit_file_inputs_before']) == set(expected_inputs),
+                'complete external preparation input inventory differs')
+        for name, expected in expected_inputs.items():
+            retain(Path(name), expected)
+            declared = prep['explicit_file_inputs_before'][name]
+            actual = captured[name]
+            require(declared['path'] == name
+                    and {key: declared[key] for key in ('bytes', 'sha256', 'git_blob')} == actual['pin']
+                    and declared['physical'] == dict(zip(PHYSICAL_FIELDS, actual['physical'], strict=True)),
+                    'external preparation input physical continuity differs')
+        expected_outputs = {str(EVIDENCE / 'roots' / row['name']) for row in ROOTS}
+        expected_outputs |= {str(EVIDENCE / 'root-transport-locators.json'),
+                             str(EVIDENCE / 'ci/root-transport-locators.json'),
+                             str(EVIDENCE / 'ci/DECLARATION.json')}
+        require(prep['prepared_outputs_before'] == prep['prepared_outputs_after']
+                and set(prep['prepared_outputs_before']) == expected_outputs,
+                'complete external preparation output inventory differs')
+        for name, declared in prep['prepared_outputs_before'].items():
+            retain(Path(name), declared)
+            require(declared['path'] == name
+                    and declared['physical'] == dict(zip(PHYSICAL_FIELDS, captured[name]['physical'], strict=True)),
+                    'external prepared root/receipt physical continuity differs')
+        require(prep['ci_receipt_declaration']['physical_ci_roots_observed'] is False
+                and prep['ci_receipt_declaration']['declared_receipt'] == RECEIPT_PIN,
+                'input declaration is not the fixed unqualified new locator')
+        report.update(external_root_preparation=pin(prep_raw),
+                      external_root_preparation_execution=False,
+                      fixed_public_root_custody_head=CUSTODY_HEAD,
+                      fixed_public_root_custody_tree=CUSTODY_TREE,
+                      external_root_physical_continuity_observed=True)
         require(git(source, 'rev-parse', 'HEAD').decode().strip() == SOURCE_HEAD
                 and git(source, 'rev-parse', 'HEAD^{tree}').decode().strip() == SOURCE_TREE,
                 'complete actual source identity differs')
@@ -193,33 +257,23 @@ def main():
                 and constants['ROOT_RECEIPT'] == {key: RECEIPT_PIN[key] for key in ('bytes', 'sha256')},
                 'selected constructor/receipt relation differs')
         receipt_raw = retain(audit / 'root-transport-locators.json', RECEIPT_PIN)
+        require(retain(EVIDENCE / 'root-transport-locators.json', RECEIPT_PIN) == receipt_raw
+                and retain(EVIDENCE / 'ci/root-transport-locators.json', RECEIPT_PIN) == receipt_raw,
+                'both new physical receipts differ from the fixed declaration')
+        require({path.name for path in (EVIDENCE / 'roots').iterdir()}
+                == {row['name'] for row in ROOTS}, 'new root physical inventory differs')
         receipt = json.loads(receipt_raw)
         require(len(receipt['bootstrap']) == len(ROOTS) == 7, 'original seven roots required')
         for row, expected in zip(receipt['bootstrap'], ROOTS, strict=True):
             require(all(row[key] == expected[key] for key in ('name', 'path', 'bytes', 'sha256')),
                     'root receipt differs from fixed original inventory')
             require(row['path'] == str(EVIDENCE / 'roots' / row['name']), 'root escapes fixed destination')
-            url = 'https://api.github.com/repos/TrillionniumFoundation/Hepta/git/blobs/' + expected['git_blob']
-            request = urllib.request.Request(url, headers={
-                'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28',
-                'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
-                'User-Agent': 'Hepta-fixed-normal-NDU-root-transport'})
-            with urllib.request.urlopen(request, timeout=30) as response:
-                require(response.status == 200, 'fixed public root blob GET failed')
-                response_raw = response.read()
-            (EVIDENCE / 'root-api' / (row['name'] + '.json')).write_bytes(response_raw)
-            value = json.loads(response_raw)
-            require(value['sha'] == expected['git_blob'] and value['size'] == expected['bytes']
-                    and value['encoding'] == 'base64', 'root API metadata differs')
-            raw = base64.b64decode(''.join(value['content'].split()), validate=True)
-            check(raw, expected)
             destination = Path(row['path'])
-            with destination.open('xb') as stream:
-                stream.write(raw)
-            destination.chmod(0o500)
-            require(retain(destination, expected) == raw and stat.S_IMODE(destination.stat().st_mode) == 0o500,
+            raw = retain(destination, expected)
+            require(stat.S_IMODE(destination.stat().st_mode) == 0o500,
                     'root complete physical bytes or mode differ')
-            report['root_transports'].append({'name': row['name'], 'api_response': pin(response_raw),
+            report['root_transports'].append({'name': row['name'],
+                                              'origin': 'external-complete-data-preparation',
                                               'actual': pin(raw), 'mode': 0o500})
             save()
         receipt_path = EVIDENCE / 'inputs/root-transport-locators.json'
@@ -227,7 +281,7 @@ def main():
             stream.write(receipt_raw)
         retain(receipt_path, RECEIPT_PIN)
         product = EVIDENCE / 'product'
-        argv = [sys.executable, '-B', '-m', 'tools.build_hia_current_base_ndu',
+        argv = [sys.executable, '-B', '-m', 'tools.build_hia_current_emit64_ndu',
                 '--source-root', str(source), '--root-receipt', str(receipt_path),
                 '--output', str(product), '--expected-head', SOURCE_HEAD]
         report['argv'] = argv
