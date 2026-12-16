@@ -1142,7 +1142,7 @@ def with_raw_index_bypass(source):
 
 
 def policy_source(*, word=True, digest_memo=True, raw_index_bypass=None, codec_word_reductions=None,
-                  codec_lz_dictionary=None, small_records=None):
+                  codec_lz_dictionary=None, small_records=None, raw_index_samples=None):
     if type(digest_memo) is not bool:
         raise ValueError("digest_memo must be an explicit boolean")
     # Retained frame/word controls select their complete historical author
@@ -1173,6 +1173,12 @@ def policy_source(*, word=True, digest_memo=True, raw_index_bypass=None, codec_w
         raise ValueError('small_records must be an explicit boolean')
     if small_records and not complete_small_record_profile:
         raise ValueError('small records require the complete current word profile')
+    if raw_index_samples is None:
+        raw_index_samples = complete_small_record_profile and small_records
+    if type(raw_index_samples) is not bool:
+        raise ValueError('raw index samples must be an explicit boolean')
+    if raw_index_samples and not (complete_small_record_profile and small_records):
+        raise ValueError('raw index samples require the complete current driver profile')
     from tools.hia_cold_chunk_digest_memo import add_digest_memo
     body = add_digest_memo(SOURCE) if digest_memo else SOURCE
     if raw_index_bypass:
@@ -1220,6 +1226,9 @@ def policy_source(*, word=True, digest_memo=True, raw_index_bypass=None, codec_w
     if small_records:
         from tools.hia_cold_small_record_coalescing import coalesce_small_records
         text = coalesce_small_records(text)
+    if raw_index_samples:
+        from tools.hia_cold_raw_index_samples import sample_raw_index
+        text = sample_raw_index(text)
     return text
 
 

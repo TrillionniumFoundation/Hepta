@@ -237,7 +237,9 @@ class CurrentCompositionSelection(retained.Selection):
                     and not set(SUPPORT).intersection(paths),
                     'current package changed the explicit 1913 native authority domain')
         else:
-            if source_profile == 'native-budgeted-core-native-pipeline-v1':
+            if source_profile == 'native-budgeted-core-emit64-raw32-v1':
+                from tools.hia_native_budgeted_core_optimized_package_domain import checked_catalogs
+            elif source_profile == 'native-budgeted-core-native-pipeline-v1':
                 from tools.hia_native_budgeted_core_pipeline_package_domain import checked_catalogs
             elif source_profile == 'private-header-core-native-pipeline-v1':
                 from tools.hia_private_header_core_pipeline_package_domain import checked_catalogs

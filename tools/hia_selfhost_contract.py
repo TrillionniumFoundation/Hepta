@@ -5207,6 +5207,18 @@ SOURCE_FILES = (
     'tests/test_hia_v8_leaf_translation.py',
     'docs/HIA_NATIVE_CLI_CONTROL_RECOVERY_20261111.md',
     'tests/test_hia_agent_macro_policy.py',
+    'tools/hia_cold_raw_index_samples.py',
+    'tests/test_hia_cold_raw_index_samples.py',
+    'docs/HIA_COLD_RAW_INDEX_SAMPLES.md',
+    'tests/test_hia_selfhost_emit_word64.py',
+    'tools/hia_current_emit64_ndu_profile.py',
+    'tools/build_hia_current_emit64_ndu.py',
+    'tools/hia_native_budgeted_core_optimized_profile.py',
+    'tools/hia_native_budgeted_core_optimized_prepare.py',
+    'tools/generate_hia_native_budgeted_optimized_worker_sources.py',
+    'tools/hia_native_budgeted_core_optimized_package_domain.py',
+    'tests/test_hia_native_budgeted_core_optimized_profile.py',
+    'docs/HIA_NATIVE_BUDGETED_CORE_EMIT64_RAW32.md',
 )
 
 
