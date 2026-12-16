@@ -27,9 +27,13 @@ def main():
     parser.add_argument("--ndu-profile", choices=("current-composition-ndu-v1",))
     parser.add_argument("--source-phase-profile", choices=("current-source-length-frame-v1",))
     parser.add_argument("--qualification-factory-profile", choices=("current-word-factory-v1",))
+    parser.add_argument("--reference-vm-profile", choices=("current-guarded-word-v1",))
     args = parser.parse_args()
     if args.qualification_factory_profile is not None and args.source_phase_profile != "current-source-length-frame-v1":
         parser.error("qualification factory profile requires the explicit current source-phase profile")
+    if args.reference_vm_profile is not None and (args.source_phase_profile != "current-source-length-frame-v1"
+            or args.qualification_factory_profile != "current-word-factory-v1"):
+        parser.error("current reference VM profile requires the current source-phase and factory profiles")
     source = args.source.resolve(strict=True)
     if source != Path(__file__).resolve().parents[1]:
         raise ValueError("preparation must run from the selected source directory")
@@ -61,6 +65,8 @@ def main():
         report["source_phase_recipe_profile"] = args.source_phase_profile
     if args.qualification_factory_profile is not None:
         report["qualification_factory_profile"] = args.qualification_factory_profile
+    if args.reference_vm_profile is not None:
+        report["reference_vm_profile"] = args.reference_vm_profile
     def save():
         (output / "report.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     def invoke(label, command, raw=None, timeout=120, child_env=None):
@@ -95,6 +101,8 @@ def main():
         module("release-source-dependencies", "tools.hia_native_release_dependencies", ["--check-source-files"])
         from tools.hia_native_worker_source_authority import load_native_source_authority, _object
         from tools.generate_hia_cold_toolchain_build import generate, encode_metadata, phase_sources, AUTHORITY, RECIPE, POST_RECIPE, BUNDLE_RECIPE
+        if args.reference_vm_profile is not None:
+            from tools.hia_reference_word_current_cold_profile import generate
         from tools.generate_hia_cold_source_bootstrap import build_plans
         from tools.generate_hia_cold_report_admit import render, validate_catalog, CHECKS
         from tools.generate_hia_source_release_cold_admit import native_authority_contract, CONTRACT_PATH
@@ -125,6 +133,9 @@ def main():
         plan_output_names = {AUTHORITY, RECIPE, POST_RECIPE, *extras}
         if args.source_phase_profile is not None:
             plan_output_names.add(BUNDLE_RECIPE)
+        if args.reference_vm_profile is not None:
+            from tools.hia_reference_word_current_cold_profile import CURRENT_BUNDLE
+            plan_output_names.add(CURRENT_BUNDLE)
         first_plan_outputs = None
         for repetition in range(2):
             pre = generate(source, source_phase_profile=args.source_phase_profile,
