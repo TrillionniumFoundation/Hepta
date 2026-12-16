@@ -1,0 +1,12 @@
+--- test_source_original.py
++++ tests/test_hia_current_budgeted_cfg_profile.py
+@@ -174,7 +174,8 @@
+         actual = definitions(linker_author.source_program())
+         self.assertEqual(set(previous), set(actual))
+         self.assertEqual({n for n in previous if previous[n] != actual[n]},
+-                         {'link','objects','read_symbol','headers','borrowed_entry_name','borrowed_descriptor'})
++                         {'link','objects','headers','borrowed_entry_name','borrowed_descriptor'})
++        self.assertEqual(previous['read_symbol'], actual['read_symbol'])
+         self.assertNotEqual(contract.ELF_FLAGS, retained_contract.ELF_FLAGS)
+         self.assertNotEqual(contract.NAMESPACE_PREFIX, retained_contract.NAMESPACE_PREFIX)
+         source = linker_author.source_program()
