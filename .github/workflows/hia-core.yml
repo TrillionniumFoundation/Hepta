@@ -258,6 +258,13 @@ jobs:
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_fd_transfer.FdTransferNativeTests
         env:
           HEPTA_HIA_FD_TRANSFER_COLD_REPORT: ${{ runner.temp }}/hia-cold.json
+          HEPTA_HIA_FD_TRANSFER_EVIDENCE: ${{ runner.temp }}/hia-fd-transfer-evidence
+      - name: Preserve inherited-fd execution evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hia-fd-transfer-evidence
+          path: ${{ runner.temp }}/hia-fd-transfer-evidence
       - name: Execute v9 through classic and keyword compiler layouts
         run: python -B tools/run_hia_unittest_gate.py tests.test_hia_word_memory_selfhost
         env:

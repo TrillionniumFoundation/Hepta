@@ -16,6 +16,7 @@ from hepta.hia_agent_assembly import assemble_program, render_assembly
 from hepta.hia_program_runtime import _Machine, _Owner, _View
 from tools.generate_hia_fd_transfer import document
 from tools.build_hia_fd_transfer import build
+from tools.build_hia_json_preflight import current_sources
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'examples/hia_bootstrap/fd_transfer_policy.hepta'
@@ -130,8 +131,16 @@ class FdTransferNativeTests(unittest.TestCase):
         for payload, expected in observations():
             if vm_policy(payload) != (80, expected):
                 raise AssertionError('independent state observation failed')
-        cls.temp = tempfile.TemporaryDirectory(prefix='hia-fd-transfer-')
-        cls.root = Path(cls.temp.name)
+        evidence = os.environ.get('HEPTA_HIA_FD_TRANSFER_EVIDENCE')
+        if evidence:
+            cls.root = Path(evidence)
+            if not cls.root.is_absolute():
+                raise AssertionError('native evidence must be a fresh absolute directory')
+            cls.root.mkdir(mode=0o700)
+            cls.temp = None
+        else:
+            cls.temp = tempfile.TemporaryDirectory(prefix='hia-fd-transfer-')
+            cls.root = Path(cls.temp.name)
         cold_value = os.environ.get('HEPTA_HIA_FD_TRANSFER_COLD_REPORT')
         if not cold_value:
             raise AssertionError('a fresh matching-source cold report is required')
@@ -150,6 +159,8 @@ class FdTransferNativeTests(unittest.TestCase):
         policy_library = cls.root/'policy.so'
         subprocess.run(['ld', '-shared', '-z', 'defs', '-z', 'noexecstack', '--build-id=none',
                         str(cls.root/'build/fd-transfer-policy.o'), '-o', str(policy_library)], check=True)
+        cls.policy_identity = {'sha256': sha256(policy_library.read_bytes()).hexdigest(),
+                               'bytes': policy_library.stat().st_size}
         cls.policy_library = ctypes.CDLL(str(policy_library))
         cls.policy = cls.policy_library.f0
         cls.policy.argtypes = [ctypes.c_void_p, ctypes.c_uint64, ctypes.c_void_p, ctypes.c_uint64,
@@ -162,7 +173,21 @@ class FdTransferNativeTests(unittest.TestCase):
             raw = (cls.root/'build'/name).read_bytes()
             if sha256(raw).hexdigest() != identity['sha256'] or len(raw) != identity['bytes']:
                 raise AssertionError('native artifact changed during observation')
-        cls.temp.cleanup()
+        policy = cls.root/'policy.so'
+        if (sha256(policy.read_bytes()).hexdigest() != cls.policy_identity['sha256']
+                or policy.stat().st_size != cls.policy_identity['bytes']
+                or current_sources() != cls.report['source_manifest']):
+            raise AssertionError('native policy or source custody changed during observation')
+        custody = {'schema': 'hepta.hia.inherited-fd-transfer-observation-custody.v1',
+                   'source_and_artifacts_unchanged': True,
+                   'build_record_sha256': sha256(cls.record.read_bytes()).hexdigest(),
+                   'compiler_sha256': cls.report['compiler_sha256'],
+                   'cold_report_sha256': cls.report['cold_report_sha256'],
+                   'artifacts': cls.report['artifacts'], 'direct_policy': cls.policy_identity,
+                   'complete_unittest_result_still_required': True}
+        (cls.root/'observation-custody.json').write_text(json.dumps(custody, indent=2)+'\n')
+        if cls.temp is not None:
+            cls.temp.cleanup()
 
     def owned_state(self):
         raw = ctypes.create_string_buffer(CANARY + bytes(80) + CANARY, 112)

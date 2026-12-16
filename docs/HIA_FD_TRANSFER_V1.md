@@ -27,6 +27,7 @@ python -B tools/build_hia_fd_transfer.py \
   --compiler /absolute/new/cold.cold/qualification.evidence/B3.image.bin \
   --cold-report /absolute/new/cold.json --output /absolute/new/fd-transfer
 HEPTA_HIA_FD_TRANSFER_COLD_REPORT=/absolute/new/cold.json \
+HEPTA_HIA_FD_TRANSFER_EVIDENCE=/absolute/new/fd-native-evidence \
   python -B tools/run_hia_unittest_gate.py tests.test_hia_fd_transfer.FdTransferNativeTests
 ~~~
 
@@ -125,6 +126,13 @@ not resumable through the public API. Durable exactly-once recovery needs a
 separate protocol; it must not blindly retry this operation.
 
 ## Evidence and remaining acceptance
+
+An optional `HEPTA_HIA_FD_TRANSFER_EVIDENCE` absolute path retains the exact
+observed archive/images, build record, independent direct-policy image, static
+EINTR fixtures and syscall traces in a fresh directory. CI uploads this directory
+even when a later check fails. The final custody record confirms unchanged
+source and artifact bytes; qualification still requires the complete unittest
+result with no errors, failures or skips.
 
 Source controls compare complete HIA Core VM output against independently
 specified state observations, including u64 boundaries, overreported syscall
