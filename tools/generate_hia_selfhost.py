@@ -1281,6 +1281,8 @@ def emit_bytes(o:mutbuf, w:mutbuf, x:u64, remaining:u64) -> u64:
                 store(o, pos + 1, (x >> 8) & 255)
                 store(o, pos + 2, (x >> 16) & 255)
                 store(o, pos + 3, (x >> 24) & 255)
+            elif remaining == 8:
+                word_store(o, pos, x)
             else:
                 i = 0
                 while i < remaining:

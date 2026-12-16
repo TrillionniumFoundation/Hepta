@@ -1,0 +1,152 @@
+{
+  "authoring_generator": {
+    "bytes": 96354,
+    "git_blob": "a24fa26fdef602a293a85f5363aaddb4a43e4425",
+    "sha256": "d38a731dde52007d9b02bb6cfc26af8d3f48e1d5aee20cb4f44a0391f3374b97"
+  },
+  "change": {
+    "budget_changed": false,
+    "core_function": "f45",
+    "fallback_changed": false,
+    "function": "emit_bytes",
+    "function_count": 127,
+    "function_names_equal": true,
+    "operation": "Use existing checked buffer.store.u64.le only when phase=2, remaining=8, and the existing full-capacity guard has passed.",
+    "other_126_core_functions_equal": true
+  },
+  "hosted_semantic_controls": {
+    "coverage": [
+      "little-endian bytes for representative u64 values, widths 0/1/4/7/8/9 and 16 alignments",
+      "scan/layout phases preserve output and cursor rules",
+      "all short eight-byte capacities preserve ordered prefix writes, cursor and trap"
+    ],
+    "failed_initial_harness_attempt": {
+      "cause": "Test harness omitted existing byte primitive; corrected harness only, candidate unchanged.",
+      "errors": 562
+    },
+    "formal_proof": false,
+    "parameterized_invocations": 722,
+    "test_methods_passed": 3
+  },
+  "native_component": {
+    "all_full_output_buffer_bytes": 1048576,
+    "all_full_output_buffers_match_expected_baseline_or_candidate": true,
+    "baseline_reproduction_exact": true,
+    "benchmark_scope": "One full 127-function compiler source, 7 alternating-order pairs; no whole-cold speedup claim.",
+    "candidate_fixed_point_exact": true,
+    "candidate_image": {
+      "bytes": 650904,
+      "git_blob": "b8fdeaad340a1126438d3b0088ef88b881f4485d",
+      "sha256": "ec1517bb81ae24c2d562ab7a7639127e213ce01b85b05a01cf7e2c290be4e15d"
+    },
+    "child": {
+      "bytes": 8166,
+      "git_blob": "31e1a1d33141893dd871af23830c781c693c92e1",
+      "sha256": "6d13ae6885f6bb3f6197b319083f86ecc9018e71a998ebfa23eef3d97ded3f9f"
+    },
+    "hosted_loader_used": true,
+    "median_candidate_over_baseline": 0.9538233601721999,
+    "median_ns": {
+      "baseline": 619313534,
+      "candidate": 590715716
+    },
+    "original_image_origin": {
+      "artifact_id": 17034424864,
+      "original_full_cold_result": "FAIL",
+      "run_id": 49869637611
+    },
+    "original_source_machine_bytes_identical": true,
+    "passed": true,
+    "timings_ns": {
+      "baseline": [
+        603693027,
+        651880342,
+        676906272,
+        619313534,
+        607091808,
+        596442331,
+        751324931
+      ],
+      "candidate": [
+        511916305,
+        642360967,
+        601147737,
+        583241681,
+        573392249,
+        599667621,
+        590715716
+      ]
+    }
+  },
+  "native_limits": {
+    "native_calls": 18,
+    "native_calls_retried": 0,
+    "native_failures": 0,
+    "output_bytes": 1048576,
+    "parent_per_call_seconds": 20,
+    "unchanged_child_address_bytes": 268435456,
+    "unchanged_child_cpu_seconds": 10,
+    "unchanged_child_stack_bytes": 8388608,
+    "workspace_bytes": 1048576
+  },
+  "observed_original_costs": {
+    "all_recorded_argv_match_actual_requests": true,
+    "artifact_id": 17034424864,
+    "assembly": {
+      "calls": 1591,
+      "elapsed_ns_sum": 75335493814,
+      "ge_1s_calls": 10,
+      "ge_1s_elapsed_ns_sum": 23498842748,
+      "stdout_bytes": 49800854,
+      "stdout_ge_1mib_calls": 9,
+      "stdout_ge_1mib_elapsed_ns_sum": 20281033118
+    },
+    "calls_ge_1s": {
+      "assembly": 10,
+      "observer": 3,
+      "vm": 3,
+      "vm_30m": 1
+    },
+    "elapsed_sums_are_not_wall_time": true,
+    "observer": {
+      "calls": 2084,
+      "elapsed_ns_sum": 68803437152,
+      "ge_1s_calls": 3,
+      "ge_1s_elapsed_ns_sum": 3279733444,
+      "stdout_bytes": 2268559366,
+      "stdout_ge_1mib_calls": 1193,
+      "stdout_ge_1mib_elapsed_ns_sum": 66682018479
+    },
+    "original_full_cold_result": "FAIL",
+    "recorded_calls": 13763,
+    "run_id": 49869637611,
+    "source_mapping": {
+      "assembly": "Original bundle recipe binds assembly to role 53, qualification_assembly; built by tools/generate_hia_cold_toolchain_build.py stage_semantic from FRONT modules, including seed_front_bulk syntax, admission and JSON canonical components.",
+      "direct_backend": "tools/generate_hia_selfhost.py source_program -> emit8 -> emit_bytes (f45); source-level loop inspected, no per-function sampling profile claimed.",
+      "observer": "The byte-ABI observer wraps the current compiler; HIAOBS02/HIAOBR02 carries the full source, output and workspace. Large stdout is not a measurement of emitted machine-code length."
+    },
+    "stdout_ge_1mib_calls": {
+      "assembly": 9,
+      "generated_observer": 1,
+      "observer": 1193
+    }
+  },
+  "qualification": {
+    "cross_platform_speedup_claimed": false,
+    "full_core_closed": false,
+    "installed_qualified": false,
+    "normal_release_source_authorities_refreshed": false,
+    "whole_cold_qualified": false,
+    "whole_cold_speedup_claimed": false
+  },
+  "remaining_gate": "Integrate current source authorities and generated artifacts under the ordinary build, then rerun the unchanged complete qualification. The original failed cold is retained as a failure.",
+  "schema": "hepta.selfhost-emit-word64-candidate-summary.v1",
+  "scope": "Independent public compiler source candidate and local bounded component experiment; not a normal release or complete cold qualification.",
+  "source": {
+    "bytes": 477501,
+    "git_blob": "bae085c6a1f26db6e32bb976cc314f2bc0339629",
+    "sha256": "18382c05e9ec42e0fdad06f03be6c4aacfd164dbd190b0a6b8a35a11df93dd23"
+  },
+  "source_parent": "352d4edc034859c31fc18eb33c47b36e7d79ee65",
+  "source_parent_tree": "6af70ab8737fd0326fb34ca4b0a5728c84902939"
+}
