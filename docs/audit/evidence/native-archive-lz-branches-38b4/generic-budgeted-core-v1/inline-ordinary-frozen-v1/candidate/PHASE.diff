@@ -1,0 +1,49 @@
+--- retained128/candidate/component_phase.py
++++ inline8724/candidate/component_phase.py
+@@ -1,4 +1,4 @@
+-"""One experimental compiler semantic phase; emitted machine code remains data."""
++"""One explicit generic-inline compiler phase; emitted machine code remains data."""
+ from pathlib import Path
+ import argparse
+ import hashlib
+@@ -13,7 +13,7 @@
+ sys.path.insert(0, str(HERE))
+ from observation_io import capture, error_record, parse_json, pin, require_pin, save_json, save_raw
+ 
+-INPUTS_PIN = {"bytes":188541,"git_blob":"30a9e7f5ad665e4b0bf8ce1a871abdb47cfff229","sha256":"a9e87dd1096f7373dd82c3a45c7cc9eee7f893b1eafb0ae5836a7244512b85b1"}
++INPUTS_PIN = {"bytes":197165,"git_blob":"b4e734800704a4e1d4ad8ff357e7ea1f96fe73a2","sha256":"09a39e42cdebdcb3371e6760556ca830cef45027d1e6ba178e8bed77d8ea6b69"}
+ PHASES = ('prepare', 'compile', 'inspect')
+ 
+ 
+@@ -64,7 +64,7 @@
+     parser.add_argument('spec_sha256')
+     args = parser.parse_args()
+     out = args.out.absolute()
+-    record = {'schema': 'hepta.audit.private-header.compiler-semantic-phase.v1', 'phase': args.phase,
++    record = {'schema': 'hepta.audit.generic-inline.compiler-semantic-phase.v1', 'phase': args.phase,
+               'success': False, 'native_component_calls': 0,
+               'target_executed': None if args.phase == 'compile' else False,
+               'compiler_api_call_attempted': False, 'installed_entry_executed': False,
+@@ -97,11 +97,11 @@
+             raise ValueError('ambient native selection is not empty')
+         record['no_ambient_selection_before'] = True
+         if args.phase == 'prepare':
+-            from tools.prepare_hia_private_header_core_experiment import main as prepare_main
++            from tools.prepare_hia_generic_inline_compiler_experiment import main as prepare_main
+             manifest = out / 'compiler.manifest.json'
+             original_argv = sys.argv
+             try:
+-                sys.argv = [str(source / 'tools/prepare_hia_private_header_core_experiment.py'),
++                sys.argv = [str(source / 'tools/prepare_hia_generic_inline_compiler_experiment.py'),
+                             '--build-root', config['build_root'], '--output', str(manifest)]
+                 status = prepare_main()
+             finally:
+@@ -117,7 +117,7 @@
+             record['source_signature'] = value['signature']
+             record['selected_original_files'] = value['files']
+         elif args.phase == 'compile':
+-            from hepta.hia_private_header_core_experiment import CurrentCoreCompilerSelection, NativeCurrentCoreCompiler
++            from hepta.hia_generic_inline_compiler_experiment import CurrentCoreCompilerSelection, NativeCurrentCoreCompiler
+             manifest_raw = read_bound('selected_manifest', spec['manifest'])
+             input_raw = read_bound('actual_compiler_input', spec['input'])
+             require_pin(input_raw, config['actual_input'])

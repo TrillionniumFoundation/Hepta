@@ -1,0 +1,66 @@
+--- retained128/candidate/observe_compiler.py
++++ inline8724/candidate/observe_compiler.py
+@@ -1,4 +1,4 @@
+-"""Observe one fixed experimental compiler call; emitted machine code remains data."""
++"""Observe the complete 8724-operation compiler on one valid full HIA input."""
+ from pathlib import Path
+ import hashlib
+ import json
+@@ -18,7 +18,7 @@
+     save_json, save_raw, snapshot_paths, snapshot_tree, parent_identity, stamp,
+ )
+ 
+-INPUTS_PIN = {"bytes":188541,"git_blob":"30a9e7f5ad665e4b0bf8ce1a871abdb47cfff229","sha256":"a9e87dd1096f7373dd82c3a45c7cc9eee7f893b1eafb0ae5836a7244512b85b1"}
++INPUTS_PIN = {"bytes":197165,"git_blob":"b4e734800704a4e1d4ad8ff357e7ea1f96fe73a2","sha256":"09a39e42cdebdcb3371e6760556ca830cef45027d1e6ba178e8bed77d8ea6b69"}
+ PHASES = ('prepare', 'compile', 'inspect')
+ OBSERVER_FILES = {"INPUTS.json", "DECLARED_INPUTS.json", "prepare_local_inputs.py", "observation_io.py",
+                   "component_phase.py", "observe_compiler.py", "HOST_INTERPRETER.json"}
+@@ -261,11 +261,15 @@
+     if (build_review['status'] != 'COMPLETE_ORIGINAL_DATA_READBACK_PASS'
+             or build_review['component_result'] != originals['RESULT.json']
+             or build_review['original_phases'] != 7 or build_review['original_component_calls'] != 5
+-            or build_review['complete_source_files'] != 155
++            or build_review['complete_source_files'] != 170
+             or build_review['image'] != config['expected_build_image']
+             or build_review['native_calls_run'] != 0 or build_review['project_imported'] is not False
+             or build_review['complete_object_text_with_only_real_relocations_matches_final_image'] is not True
+-            or build_review['normal_component_production_or_cold_qualification_claimed'] is not False):
++            or build_review['normal_component_production_or_cold_qualification_claimed'] is not False
++            or build_review['source_relation']['functions'] != 128
++            or build_review['source_relation']['blocks'] != 1527
++            or build_review['source_relation']['operations'] != 8724
++            or build_review['source_relation']['all_1017_external_relocations_in_exact_source_call_order'] is not True):
+         raise ValueError('actual isolated two-object construction data relation differs')
+     reference_review_raw, _ = capture(Path(config['reference_readback_path']))
+     require_pin(reference_review_raw, config['reference']['prior_data_readback']['pin'])
+@@ -390,10 +394,10 @@
+ 
+ 
+ def main():
+-    out = Path("/tmp/hia-private-header-core128-001/ordinary-experiment-v2/candidate/attempt001")
++    out = Path("/tmp/hia-generic-budgeted-core-001/inline-ordinary-v1/candidate/attempt001")
+     out.mkdir(mode=0o700)
+     os.umask(0o077)
+-    result = {"schema": "hepta.audit.private-header.compiler-semantic-observation.v1",
++    result = {"schema": "hepta.audit.generic-inline.compiler-semantic-observation.v1",
+               "status": "FAIL", "success": False, "phases": [],
+               "native_calls_requested": 1, "target_execution_requested": True,
+               "target_executed": False, "compiler_api_call_attempted": False,
+@@ -419,7 +423,7 @@
+         config = parse_json(config_raw)
+         observer_raw, _ = capture(HERE / "OBSERVER_FILES.json")
+         observer_manifest = parse_json(observer_raw)
+-        if (observer_manifest["schema"] != "hepta.audit.private-header.compiler-observer-files.v1"
++        if (observer_manifest["schema"] != "hepta.audit.generic-inline.compiler-observer-files.v1"
+                 or set(observer_manifest["files"]) != OBSERVER_FILES):
+             raise ValueError("observer file manifest differs")
+         for path, expected in observer_manifest["files"].items():
+@@ -433,7 +437,7 @@
+         result["source_tree"] = config["source_tree"]
+         result["limits"] = config["limits"]
+         result["environment_recovery"] = config["recovery"]
+-        if (config["schema"] != "hepta.audit.private-header.compiler-observation-inputs.v1"
++        if (config["schema"] != "hepta.audit.generic-inline.compiler-observation-inputs.v1"
+                 or config["new_native_component_calls"] != 1
+                 or config["installed_entry_requested"] is not False
+                 or config["manifest_is_compiler_correctness_proof"] is not False
