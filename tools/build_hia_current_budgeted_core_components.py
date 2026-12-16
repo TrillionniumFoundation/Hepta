@@ -10,7 +10,7 @@ import argparse
 import json
 from pathlib import Path
 
-from tools.build_hia_json_preflight import build_batch
+from tools.hia_current_core_component_custody import build_current_components
 
 
 CANDIDATES = (
@@ -26,10 +26,11 @@ def main():
     parser.add_argument('--cold-report', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    manifests = build_batch(args.output.resolve(), args.compiler.resolve(),
-                            args.cold_report.resolve(), candidates=CANDIDATES)
+    manifests, production_record = build_current_components(
+        args.output.resolve(), args.compiler.resolve(), args.cold_report.resolve())
     print(json.dumps({'schema': 'hepta.hia.current-budgeted-core-components.v1',
                       'manifests': {role: str(manifests[role]) for role in CANDIDATES},
+                      'production_record': str(production_record),
                       'produced_component_images_invoked': False,
                       'target_compiler_constructed': False,
                       'default_provider_activated': False}, sort_keys=True))
