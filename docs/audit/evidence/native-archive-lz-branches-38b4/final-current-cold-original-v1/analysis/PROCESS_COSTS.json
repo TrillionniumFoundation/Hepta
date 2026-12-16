@@ -1,0 +1,837 @@
+{
+  "actual_archives_present": 22,
+  "actual_journals_present": 24,
+  "complete_observed_phase_pid_mapping": 24,
+  "exec_counts": {
+    "execve": 1,
+    "execveat": 19943
+  },
+  "inputs": {
+    "EXEC_DECOMPOSITION.json": {
+      "bytes": 32827,
+      "git_blob": "ecc67e708887d14fa7d480254cdf9cced3264a23",
+      "sha256": "b159a7490e5a0c1f403c049355a445557eb4290003c581e430515c6a4bab1c60"
+    },
+    "PHASE_PREFIX_MAP.json": {
+      "bytes": 39422,
+      "git_blob": "c9cfd8a0c0e1f0b98bc49ff83ffde5ad8a64262f",
+      "sha256": "83ba38c0a26b15fafd1c0c87c78da01ee4cf9c4bab999bdf54a134af62c45e07"
+    },
+    "full-cold.exec.trace": {
+      "bytes": 4893961,
+      "git_blob": "818b02bd9e383c9369434253964978faa65392a4",
+      "sha256": "9345401238444ea9562043bb452b9e33bbebb52d505ffe6b78d6590ddf5bd95e"
+    }
+  },
+  "limitations": [
+    "SIGCHLD CPU annotations are retained raw sums, not wall-time measurements or an independently isolated process budget.",
+    "Missing CPU records and zero-tick subprocess owners do not establish zero cost.",
+    "Archiver invocation lacks a phase label in this trace; per-archive identity is not inferred from PID order.",
+    "Existing .hiaqar files are retained bytes; presence alone does not prove the complete cold gate."
+  ],
+  "matched_tick_annotations": 1941,
+  "per_archive_phase_pid_assignment_claimed": false,
+  "phase_rows": [
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 51,
+        "user_ticks": 337,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 17555,
+      "phase": "base",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 179,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 179
+      },
+      "target_signals": {
+        "None": 179
+      },
+      "target_statuses": {
+        "0": 179
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 179,
+        "system_ticks": 2,
+        "user_ticks": 1168,
+        "with_sigchld_cpu": 179
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 239,
+        "user_ticks": 1636,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 17965,
+      "phase": "modified-signed",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1176,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 1176
+      },
+      "target_signals": {
+        "None": 1076,
+        "SIGILL": 100
+      },
+      "target_statuses": {
+        "0": 1076,
+        "None": 100
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1176,
+        "system_ticks": 0,
+        "user_ticks": 1252,
+        "with_sigchld_cpu": 1176
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 241,
+        "user_ticks": 1625,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 17966,
+      "phase": "original-signed",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1176,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 1176
+      },
+      "target_signals": {
+        "None": 1076,
+        "SIGILL": 100
+      },
+      "target_statuses": {
+        "0": 1076,
+        "None": 100
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1176,
+        "system_ticks": 0,
+        "user_ticks": 1256,
+        "with_sigchld_cpu": 1176
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 2,
+        "user_ticks": 32,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 14866,
+      "phase": "reference-allocator",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 35,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 35
+      },
+      "target_signals": {
+        "None": 35
+      },
+      "target_statuses": {
+        "0": 35
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 35,
+        "system_ticks": 0,
+        "user_ticks": 225,
+        "with_sigchld_cpu": 35
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 25,
+        "user_ticks": 98,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 14827,
+      "phase": "reference-bulk",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 358,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 358
+      },
+      "target_signals": {
+        "None": 358
+      },
+      "target_statuses": {
+        "0": 324,
+        "2": 34
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 358,
+        "system_ticks": 0,
+        "user_ticks": 53,
+        "with_sigchld_cpu": 358
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 10,
+        "user_ticks": 255,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 2665,
+      "phase": "reference-capacity",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 30,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 30
+      },
+      "target_signals": {
+        "None": 30
+      },
+      "target_statuses": {
+        "0": 28,
+        "2": 2
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 30,
+        "system_ticks": 27,
+        "user_ticks": 2326,
+        "with_sigchld_cpu": 30
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 6,
+        "user_ticks": 74,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 14562,
+      "phase": "reference-cfg",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 99,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 99
+      },
+      "target_signals": {
+        "None": 99
+      },
+      "target_statuses": {
+        "0": 85,
+        "2": 14
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 99,
+        "system_ticks": 0,
+        "user_ticks": 146,
+        "with_sigchld_cpu": 99
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 18,
+        "user_ticks": 69,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 11684,
+      "phase": "reference-chain",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 345,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 345
+      },
+      "target_signals": {
+        "None": 345
+      },
+      "target_statuses": {
+        "0": 345
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 345,
+        "system_ticks": 1,
+        "user_ticks": 478,
+        "with_sigchld_cpu": 345
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 3,
+        "user_ticks": 51,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 9879,
+      "phase": "reference-cli",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 19,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 19
+      },
+      "target_signals": {
+        "None": 19
+      },
+      "target_statuses": {
+        "0": 19
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 19,
+        "system_ticks": 11,
+        "user_ticks": 1080,
+        "with_sigchld_cpu": 19
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 2,
+        "user_ticks": 50,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 14561,
+      "phase": "reference-core",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 33,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 33
+      },
+      "target_signals": {
+        "None": 33
+      },
+      "target_statuses": {
+        "0": 29,
+        "2": 4
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 33,
+        "system_ticks": 3,
+        "user_ticks": 237,
+        "with_sigchld_cpu": 33
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 43,
+        "user_ticks": 142,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 12708,
+      "phase": "reference-effects",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 729,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 729
+      },
+      "target_signals": {
+        "None": 729
+      },
+      "target_statuses": {
+        "0": 666,
+        "2": 63
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 729,
+        "system_ticks": 0,
+        "user_ticks": 110,
+        "with_sigchld_cpu": 729
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 6,
+        "user_ticks": 51,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 17376,
+      "phase": "reference-explicit-traps",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 88,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 88
+      },
+      "target_signals": {
+        "None": 88
+      },
+      "target_statuses": {
+        "0": 82,
+        "2": 6
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 88,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 88
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 69,
+        "user_ticks": 251,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 9906,
+      "phase": "reference-exports",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1000,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 1000
+      },
+      "target_signals": {
+        "None": 1000
+      },
+      "target_statuses": {
+        "0": 1000
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1000,
+        "system_ticks": 0,
+        "user_ticks": 488,
+        "with_sigchld_cpu": 1000
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 32,
+        "user_ticks": 329,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 4327,
+      "phase": "reference-keyword",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 268,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 268
+      },
+      "target_signals": {
+        "None": 268
+      },
+      "target_statuses": {
+        "0": 268
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 268,
+        "system_ticks": 2,
+        "user_ticks": 1344,
+        "with_sigchld_cpu": 268
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 12,
+        "user_ticks": 76,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 15617,
+      "phase": "reference-loan",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 223,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 223
+      },
+      "target_signals": {
+        "None": 223
+      },
+      "target_statuses": {
+        "0": 184,
+        "2": 39
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 223,
+        "system_ticks": 0,
+        "user_ticks": 29,
+        "with_sigchld_cpu": 223
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 68,
+        "user_ticks": 310,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 7454,
+      "phase": "reference-multi",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1022,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 1022
+      },
+      "target_signals": {
+        "None": 1022
+      },
+      "target_statuses": {
+        "0": 981,
+        "2": 41
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1022,
+        "system_ticks": 0,
+        "user_ticks": 665,
+        "with_sigchld_cpu": 1022
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 36,
+        "user_ticks": 173,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 5930,
+      "phase": "reference-names",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 510,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 510
+      },
+      "target_signals": {
+        "None": 510
+      },
+      "target_statuses": {
+        "0": 471,
+        "2": 39
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 510,
+        "system_ticks": 12,
+        "user_ticks": 1309,
+        "with_sigchld_cpu": 510
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 10,
+        "user_ticks": 83,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 11972,
+      "phase": "reference-observers",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 66,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 66
+      },
+      "target_signals": {
+        "None": 66
+      },
+      "target_statuses": {
+        "0": 66
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 66,
+        "system_ticks": 0,
+        "user_ticks": 348,
+        "with_sigchld_cpu": 66
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 11,
+        "user_ticks": 50,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 16646,
+      "phase": "reference-owned",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 195,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 195
+      },
+      "target_signals": {
+        "None": 195
+      },
+      "target_statuses": {
+        "0": 195
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 195,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 195
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 3,
+        "user_ticks": 49,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 17122,
+      "phase": "reference-resource",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 55,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 55
+      },
+      "target_signals": {
+        "None": 55
+      },
+      "target_statuses": {
+        "0": 50,
+        "2": 5
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 55,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 55
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 74,
+        "user_ticks": 497,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 4314,
+      "phase": "reference-scalar-casts",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 970,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 970
+      },
+      "target_signals": {
+        "None": 970
+      },
+      "target_statuses": {
+        "0": 970
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 970,
+        "system_ticks": 0,
+        "user_ticks": 1314,
+        "with_sigchld_cpu": 970
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 25,
+        "user_ticks": 79,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 15664,
+      "phase": "reference-select",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 400,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 400
+      },
+      "target_signals": {
+        "None": 400
+      },
+      "target_statuses": {
+        "0": 374,
+        "2": 26
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 400,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 400
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 59,
+        "user_ticks": 520,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 2664,
+      "phase": "reference-signed",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 796,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 796
+      },
+      "target_signals": {
+        "None": 796
+      },
+      "target_statuses": {
+        "0": 778,
+        "2": 18
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 796,
+        "system_ticks": 0,
+        "user_ticks": 1542,
+        "with_sigchld_cpu": 796
+      }
+    },
+    {
+      "driver": {
+        "missing_cpu_pids": [],
+        "observed_processes": 1,
+        "system_ticks": 13,
+        "user_ticks": 74,
+        "with_sigchld_cpu": 1
+      },
+      "driver_pid": 12898,
+      "phase": "reference-tail",
+      "subprocess_owners": {
+        "missing_cpu_pids": [],
+        "observed_processes": 175,
+        "system_ticks": 0,
+        "user_ticks": 0,
+        "with_sigchld_cpu": 175
+      },
+      "target_signals": {
+        "None": 175
+      },
+      "target_statuses": {
+        "0": 172,
+        "2": 3
+      },
+      "targets": {
+        "missing_cpu_pids": [],
+        "observed_processes": 175,
+        "system_ticks": 1,
+        "user_ticks": 258,
+        "with_sigchld_cpu": 175
+      }
+    }
+  ],
+  "product_executed": false,
+  "role_cpu_annotations": [
+    {
+      "missing_cpu_pids": [],
+      "observed_processes": 24,
+      "role": "phase_drivers",
+      "system_ticks": 1058,
+      "user_ticks": 6911,
+      "with_sigchld_cpu": 24
+    },
+    {
+      "missing_cpu_pids": [],
+      "observed_processes": 22,
+      "role": "phase_archivers",
+      "system_ticks": 80,
+      "user_ticks": 3427,
+      "with_sigchld_cpu": 22
+    },
+    {
+      "missing_cpu_pids": [],
+      "observed_processes": 1,
+      "role": "master",
+      "system_ticks": 97,
+      "user_ticks": 1582,
+      "with_sigchld_cpu": 1
+    }
+  ],
+  "run_id": 49752910836,
+  "schema": "hepta.actual-failed-cold-process-role-costs.v1",
+  "source_head": "1900c0382b5bd5a4fd4dc6d39f94f0c3a46b17b0",
+  "target_cpu_annotations": {
+    "missing_cpu_pids": [],
+    "observed_processes": 9947,
+    "system_ticks": 59,
+    "user_ticks": 15628,
+    "with_sigchld_cpu": 9947
+  },
+  "ticks_per_annotated_second": 100,
+  "timestamps_or_syscall_durations_present": false,
+  "whole_cold_qualified": false
+}
