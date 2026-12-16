@@ -1,0 +1,20 @@
+--- v1/read_original.py
++++ v2/read_original.py
+@@ -10,7 +10,7 @@
+ 
+ ROOT = pathlib.Path(__file__).resolve().parent
+ ARCHIVE = ROOT / "original.zip"
+-OUT = ROOT / "full-readback-v1"
++OUT = ROOT / "full-readback-v2"
+ SOURCE = "352d4edc034859c31fc18eb33c47b36e7d79ee65"
+ TREE = "6af70ab8737fd0326fb34ca4b0a5728c84902939"
+ RUNNER = "33159db330d73d9477ca18a9ae307f66de2222c8"
+@@ -218,7 +218,7 @@
+                     same_pin(row, source_data[0][rel])
+                     assert stamp == physical_data[0][rel]
+                     captured_sources += 1
+-            assert captured_sources == 1928
++            assert captured_sources == 1930
+             restoration = obj("observation/RESTORATION.json")
+             same_pin(by_name["observation/RESTORATION.json"], original["restoration"], ("bytes", "sha256"))
+             original_manifest = obj("inputs/ORIGINAL_MEMBER_MANIFEST.json")
