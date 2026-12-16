@@ -1,0 +1,72 @@
+{
+  "schema": "hepta.audit.live-mcp-discovery-observation.v1",
+  "input": {
+    "tool": "hia_describe",
+    "section": "manifest",
+    "max_bytes": 8192
+  },
+  "original_job": {
+    "host": "x230",
+    "job_id": "1a1be0a6eb4-138b0-7f7",
+    "report_artifact": null,
+    "request_sha256": "288457d6c23f4c0e6679a7d67014a8f92c05fc3a62a0d8a5eef20c8862ab75c4"
+  },
+  "initial_status": "unknown",
+  "initial_error": "HIA_OPERATION_UNKNOWN",
+  "original_terminal": {
+    "state": "failed",
+    "exit_code": 127,
+    "at_unix_ms": 1794189718554,
+    "automatic_retry": false,
+    "timed_out": false,
+    "terminal_publication_confirmed": true,
+    "terminal_publication_protocol": 1,
+    "launch_error_kind": "ENOENT for original configured interpreter; private path omitted"
+  },
+  "original_streams": {
+    "stdout": {
+      "bytes_hex": "",
+      "eof": true,
+      "next_offset": 0,
+      "offset": 0,
+      "size": 0,
+      "text": ""
+    },
+    "stderr": {
+      "bytes_hex": "",
+      "eof": true,
+      "next_offset": 0,
+      "offset": 0,
+      "size": 0,
+      "text": ""
+    }
+  },
+  "same_request_followup": {
+    "status": "unknown",
+    "error": {
+      "code": "HIA_OBSERVATION_UNAVAILABLE",
+      "details_artifact": null,
+      "message": "Complete terminal output could not be authenticated. stage=initial_publication cause=publication_invalid elapsed_us=4386277 initial_us=4386277 read_us=0 final_us=0 page_reads=0 validated_pages=0 windows=0 prefix_stdout=0 prefix_stderr=0. Observe this exact original request; a disconnected observation does not establish termination.",
+      "phase": "runtime_observation",
+      "retry_action": "observe_original"
+    }
+  },
+  "current_original_interpreter": {
+    "exists": true,
+    "bytes": 8020928,
+    "mode": 493,
+    "sha256": "e50d468e8b0adfb05733f5b87b3cff34829c4a8c1aea50c865aa8bdfe4bb150f",
+    "private_path_omitted": true
+  },
+  "source_findings": {
+    "read_only_request_identity_already_contains_profile_and_catalog": true,
+    "mutation_identity_intentionally_retains_request_key": true,
+    "old_terminal_v1_not_current_authenticated_report": true
+  },
+  "product_replayed": false,
+  "request_identity_changed": false,
+  "server_restarted": false,
+  "missing_current_interpreter_claimed": false,
+  "source_bug_claimed": false,
+  "required_followup": "Paired current catalog and Worker deployment followed by actual first discovery; retain old original terminal history."
+}
